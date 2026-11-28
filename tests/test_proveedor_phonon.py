@@ -50,10 +50,11 @@ def _ficha(base, identificador, idioma, voces, proveedor="phonon",
 
 
 class _TTSFalso:
-    def __init__(self, model, lang, quant):
+    def __init__(self, model, lang, quant, temperature=None):
         self.model = str(model)
         self.lang = lang
         self.quant = quant
+        self.temperature = temperature
         self.sample_rate = 24000
         self.voices = ["default"]
         self.agregadas = []
@@ -244,6 +245,10 @@ class TestSintetizador(BasePhonon):
                          str(self.base / "a-es" / "Ana.safetensors"))
         self.assertEqual(self.falso.hilos, [motor_local.HILOS_SINTESIS])
         self.assertEqual(self.sintetizador.tasa, 24000)
+
+    def test_el_modelo_se_crea_con_temperatura_06(self):
+        self.assertTrue(self.sintetizador.elegir_voz(0))
+        self.assertEqual(self.falso.creados[0].temperature, 0.6)
 
     def test_volver_a_un_paquete_no_lo_carga_de_nuevo(self):
         self.assertTrue(self.sintetizador.elegir_voz(0))

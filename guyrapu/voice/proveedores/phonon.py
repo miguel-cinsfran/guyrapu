@@ -36,6 +36,7 @@ _MSG_SIN_AVX2 = N_("El procesador de este equipo no admite las voces de Phonon."
 
 _TASA_PREDETERMINADA = 24000
 _RANGO_VELOCIDAD = (0.86, 1.29)
+_TEMPERATURA = 0.6
 
 # Puntos medidos el 13/11/2026: más allá de -0.45 Phonon vuelve a ir más
 # lento, así que el resto de la velocidad lo pone el estiramiento.
@@ -176,7 +177,7 @@ class SintetizadorPhonon:
             _fijar_hilos(self._ptts)
             modelo = self._ptts.TTS(
                 model=str(voz.carpeta), lang=voz.idioma[:2].lower(),
-                quant="q8_0")
+                quant="q8_0", temperature=_TEMPERATURA)
             for otra in self._voces:
                 if otra.paquete == voz.paquete:
                     modelo.add_voice(otra.nombre, str(otra.archivo))
