@@ -20,7 +20,7 @@ prismatoid>=0.18.4,<0.19
 sounddevice==0.5.6
 
 # Motor de las voces Phonon descargables.
-ptts==0.7.1
+ptts==0.8.0
 
 # Piper sintetiza en local los modelos ONNX de la carpeta de voces.
 piper-tts==1.8.0

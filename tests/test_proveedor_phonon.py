@@ -3,6 +3,7 @@
 """Pruebas del proveedor de voz Phonon, con ptts reemplazado por un doble."""
 
 import json
+import math
 import shutil
 import tempfile
 import threading
@@ -384,6 +385,24 @@ class TestModeloReal(BasePhonon):
             self.assertLess(primero, 0.3)
         finally:
             motor.cerrar()
+
+    def test_la_frase_empieza_sin_estallido(self):
+        self._armar_paquete_real()
+        sintetizador = phonon.SintetizadorPhonon()
+        try:
+            self.assertTrue(sintetizador.elegir_voz(0))
+            tasa = sintetizador.tasa
+            trozos = sintetizador.sintetizar("Hola, esto es una prueba.", 1.0)
+            muestras = [float(x) for trozo in trozos for x in trozo]
+        finally:
+            sintetizador.cerrar()
+        inicial = muestras[:int(tasa * 0.005)]
+        pico_inicial = 20 * math.log10(max(abs(x) for x in inicial))
+        pico_total = 20 * math.log10(max(abs(x) for x in muestras))
+        self.assertLess(pico_inicial, -60,
+                        f"primeros 5 ms a {pico_inicial:.1f} dBFS")
+        self.assertGreater(pico_total, -20,
+                           f"pico de la frase a {pico_total:.1f} dBFS")
 
 
 if __name__ == "__main__":
