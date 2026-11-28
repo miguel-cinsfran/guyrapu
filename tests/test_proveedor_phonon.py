@@ -321,7 +321,7 @@ class TestModeloReal(BasePhonon):
                 return carpeta
         return None
 
-    def test_habla_con_el_modelo_instalado(self):
+    def _armar_paquete_real(self):
         if not self.MODELO.is_dir():
             self.skipTest("no está la caché de phonon-40m-es")
         try:
@@ -355,6 +355,10 @@ class TestModeloReal(BasePhonon):
         }
         (carpeta / "paquete.json").write_text(
             json.dumps(ficha, ensure_ascii=False), encoding="utf-8")
+        return carpeta
+
+    def test_habla_con_el_modelo_instalado(self):
+        self._armar_paquete_real()
         with mock.patch(
                 "guyrapu.voice.reproductor_pcm.ReproductorPCM",
                 _ReproductorFalso):
