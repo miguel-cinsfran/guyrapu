@@ -309,8 +309,8 @@ class TestRespaldoSeConserva(unittest.TestCase):
                               return_value=cerrar_ok),
             mock.patch.object(correr.seguridad, "Vigilante",
                               return_value=mock.Mock(cortado=False)),
-            mock.patch.object(correr, "_programar_respaldo",
-                              return_value=True),
+            mock.patch.object(correr.seguridad, "programar_respaldo",
+                              return_value=mock.Mock()),
             mock.patch.object(correr, "_con_canario", return_value=0),
             mock.patch.object(correr.seguridad,
                               "borrar_respaldo") as borrar,
@@ -395,3 +395,69 @@ class TestDevolverMain(unittest.TestCase):
     def test_si_no_devuelve_deja_la_tarea_de_respaldo(self):
         borrar = self._main(False)
         borrar.assert_not_called()
+
+
+class ClienteFalso:
+    """Un cliente que manda órdenes por `_pedir`, como el de NVDA."""
+
+    def __init__(self):
+        self.ordenes = 0
+
+    def _pedir(self, **orden):
+        self.ordenes += 1
+        return {"ok": True}
+
+    def paso(self, gesto):
+        return self._pedir(orden="tecla", gesto=gesto)
+
+
+class TestRespaldoVivo(unittest.TestCase):
+
+    AHORA = datetime(2026, 11, 16, 12, 0, 30)
+
+    def test_el_plazo_de_fabrica_es_tres_minutos(self):
+        self.assertEqual(seguridad.RESPALDO_MINUTOS, 3)
+
+    def test_el_momento_redondea_hacia_arriba_al_minuto(self):
+        self.assertEqual(seguridad.momento_respaldo(3, self.AHORA),
+                         datetime(2026, 11, 16, 12, 4))
+
+    def _respaldo(self, relojes):
+        crear = mock.Mock(return_value=(True, ""))
+        respaldo = seguridad.Respaldo(
+            3, '"python" "devolver.py"', crear=crear,
+            reloj=mock.Mock(side_effect=relojes), ahora=lambda: self.AHORA)
+        return respaldo, crear
+
+    def test_se_crea_a_tres_minutos_y_se_renueva_al_avanzar(self):
+        respaldo, crear = self._respaldo([0, 10, 40, 50])
+        respaldo.crear()
+        respaldo.avanzar()
+        respaldo.avanzar()
+        respaldo.avanzar()
+        self.assertEqual(crear.call_count, 2)
+        self.assertEqual([llamada.args[1] for llamada in crear.call_args_list],
+                         [datetime(2026, 11, 16, 12, 4)] * 2)
+
+    def test_sin_avance_no_se_renueva(self):
+        respaldo, crear = self._respaldo([0, 10])
+        respaldo.crear()
+        respaldo.avanzar()
+        crear.assert_called_once()
+
+    def test_una_orden_al_lector_renueva_el_respaldo(self):
+        cliente = ClienteFalso()
+        respaldo = mock.Mock()
+        seguridad.vigilar_ordenes(cliente, respaldo)
+        cliente.paso("tab")
+        self.assertEqual(cliente.ordenes, 1)
+        respaldo.avanzar.assert_called_once()
+
+    def test_programar_respaldo_instala_ganchos_y_devuelve_el_respaldo(self):
+        vigilante = mock.Mock()
+        with mock.patch.object(seguridad, "crear_respaldo",
+                               return_value=(True, "")):
+            respaldo = seguridad.programar_respaldo(vigilante, 3)
+        vigilante.iniciar.assert_called_once()
+        self.assertIsInstance(respaldo, seguridad.Respaldo)
+

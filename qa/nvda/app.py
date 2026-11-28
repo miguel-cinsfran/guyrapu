@@ -217,6 +217,11 @@ def agregar_argumentos(analizador) -> None:
                             metavar="NOMBRE",
                             help="recorre esas ventanas de la aplicación, "
                                  "en el orden dado")
+    analizador.add_argument("--pasadas", type=int, default=2,
+                            help="pasadas para las ventanas no recorridas")
+    analizador.add_argument("--confirmar", action="store_true",
+                            help="relee en la sesión las transcripciones "
+                                 "distintas")
 
 
 def _pid(banco) -> int:
@@ -248,7 +253,8 @@ def _contestar_cuadro_previo(entrada):
             f"en el cuadro «{entrada['titulo']}»")
 
 
-def _intentar_ventana(banco, cliente, entrada, pid, catalogo, aprobar):
+def _intentar_ventana(banco, cliente, entrada, pid, catalogo, aprobar,
+                      resultado=None):
     from qa.nvda.correr import _lineas_de_ventana
 
     nombre = entrada["nombre"]
@@ -273,25 +279,23 @@ def _intentar_ventana(banco, cliente, entrada, pid, catalogo, aprobar):
         "pid": pid,
         "primero": entrada["primero"],
     }
-    if entrada.get("primero_lista"):
-        datos_ventana["primero_lista"] = entrada["primero_lista"]
-    if entrada.get("pulsar"):
-        datos_ventana["pulsar"] = entrada["pulsar"]
-    if entrada.get("pagina"):
-        datos_ventana["pagina"] = entrada["pagina"]
-        datos_ventana["paginas"] = (entrada["paginas"] if "paginas" in entrada
-                                   else _paginas_de_interaccion())
-    if entrada.get("acciones"):
-        datos_ventana["acciones"] = entrada["acciones"]
+    for clave in ("primero_lista", "pulsar", "pagina", "acciones"):
+        if entrada.get(clave):
+            datos_ventana[clave] = entrada[clave]
+            if clave == "pagina":
+                datos_ventana["paginas"] = (
+                    entrada["paginas"] if "paginas" in entrada
+                    else _paginas_de_interaccion())
     opciones = {"tope": entrada["tope"]} if "tope" in entrada else {}
     datos = recorrido.conducir(cliente, datos_ventana, **opciones)
     banco.pedir("cerrar_ventana", ventana=entrada["titulo"], tiempo=10.0)
     hallazgos = reglas.analizar(datos, catalogo)
     lineas = _lineas_de_ventana(nombre, datos, hallazgos)
-    diferencia = transcripcion.comparar(
-        nombre,
-        transcripcion.texto(datos, entrada.get("valor_variable") or ()),
-        aprobar)
+    texto_nuevo = transcripcion.texto(
+        datos, entrada.get("valor_variable") or ())
+    if resultado is not None:
+        resultado.setdefault("lecturas", {})[nombre] = texto_nuevo
+    diferencia = transcripcion.comparar(nombre, texto_nuevo, aprobar)
     if diferencia:
         lineas.append(f"transcripción distinta en «{nombre}»:")
         lineas.extend(diferencia.splitlines())
@@ -299,12 +303,13 @@ def _intentar_ventana(banco, cliente, entrada, pid, catalogo, aprobar):
     return lineas, False
 
 
-def _ventana(banco, cliente, entrada, pid, catalogo, aprobar):
+def _ventana(banco, cliente, entrada, pid, catalogo, aprobar,
+             resultado=None):
     """Recorre la ventana y reintenta si el primer plano se pierde."""
     for intento in range(INTENTOS):
         try:
             return _intentar_ventana(
-                banco, cliente, entrada, pid, catalogo, aprobar)
+                banco, cliente, entrada, pid, catalogo, aprobar, resultado)
         except _SinFrente as falla:
             if intento == INTENTOS - 1:
                 raise InstrumentoRoto(str(falla)) from None
@@ -317,20 +322,28 @@ def _ventana(banco, cliente, entrada, pid, catalogo, aprobar):
             time.sleep(ESPERA_REINTENTO)
 
 
-def recorrer(cliente, args, iniciales=(), revisar=None) -> list:
-    seleccion = list(ventanas_app.VENTANAS)
+def seleccion(args) -> list:
+    """Las ventanas pedidas, en el orden dado, o todas si no se pidió ninguna."""
+    entradas = list(ventanas_app.VENTANAS)
     pedidas = getattr(args, "ventana", None) or ()
-    if pedidas:
-        conocidas = {entrada["nombre"]: entrada for entrada in seleccion}
-        for nombre in pedidas:
-            if nombre not in conocidas:
-                raise InstrumentoRoto(f"no hay ventana «{nombre}»")
-        seleccion = [conocidas[nombre] for nombre in pedidas]
+    if not pedidas:
+        return entradas
+    conocidas = {entrada["nombre"]: entrada for entrada in entradas}
+    for nombre in pedidas:
+        if nombre not in conocidas:
+            raise InstrumentoRoto(f"no hay ventana «{nombre}»")
+    return [conocidas[nombre] for nombre in pedidas]
+
+
+def recorrer_pasada(cliente, args, lineas, revisar=None, resultado=None,
+                    perdonar=False):
+    """Arranca la app, recorre sus ventanas y escribe en `lineas`."""
     aprobar = bool(getattr(args, "aprobar", False))
     catalogo = reglas.leer_catalogo_ingles()
-    lineas = list(iniciales)
-    lineas.append("== ventanas de la aplicación ==")
-    diferentes = False
+    if resultado is not None:
+        resultado.setdefault("recorridas", set())
+        resultado.setdefault("diferentes", set())
+        resultado.setdefault("lecturas", {})
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as base:
         banco = Aplicacion(Path(base))
         try:
@@ -340,16 +353,39 @@ def recorrer(cliente, args, iniciales=(), revisar=None) -> list:
                     raise InstrumentoRoto(
                         "la aplicación no abrió su ventana principal")
                 pid = _pid(banco)
-                for entrada in seleccion:
+                for entrada in seleccion(args):
                     print(f"ventana {entrada['nombre']}", flush=True)
                     if revisar is not None:
                         revisar()
-                    nuevas, distinta = _ventana(
-                        banco, cliente, entrada, pid, catalogo, aprobar)
+                    try:
+                        if resultado is None:
+                            nuevas, distinta = _ventana(
+                                banco, cliente, entrada, pid, catalogo,
+                                aprobar)
+                        else:
+                            nuevas, distinta = _ventana(
+                                banco, cliente, entrada, pid, catalogo,
+                                aprobar, resultado)
+                    except InstrumentoRoto as exc:
+                        if not perdonar:
+                            raise
+                        print(f"sin recorrer {entrada['nombre']}: {exc}",
+                              flush=True)
+                        continue
+                    if resultado is not None:
+                        resultado["recorridas"].add(entrada["nombre"])
+                        if distinta:
+                            resultado["diferentes"].add(entrada["nombre"])
                     lineas.extend(nuevas)
-                    diferentes = diferentes or distinta
         finally:
             banco.cerrar()
-    if diferentes:
+    return lineas
+
+
+def recorrer(cliente, args, iniciales=(), revisar=None) -> list:
+    lineas = list(iniciales)
+    lineas.append("== ventanas de la aplicación ==")
+    recorrer_pasada(cliente, args, lineas, revisar)
+    if any("transcripción distinta" in linea for linea in lineas):
         raise TranscripcionCambiada(lineas)
     return lineas

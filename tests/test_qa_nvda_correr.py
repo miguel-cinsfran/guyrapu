@@ -565,8 +565,8 @@ class TestRegistro(unittest.TestCase):
             mock.patch.object(
                 correr.seguridad, "Vigilante",
                 return_value=mock.Mock(cortado=False)),
-            mock.patch.object(correr, "_programar_respaldo",
-                              return_value=True),
+            mock.patch.object(correr.seguridad, "programar_respaldo",
+                              return_value=mock.Mock()),
             mock.patch.object(correr, "_con_canario", return_value=codigo),
             mock.patch.object(correr.devolver, "ejecutar_devolucion",
                               return_value=True),
@@ -760,3 +760,131 @@ class TestPrism(unittest.TestCase):
             error.getvalue().strip(),
             "Falta el paquete prism: corré el carril con uv run python "
             "qa/nvda/correr.py.")
+
+
+class TestUnaSesion(unittest.TestCase):
+
+    def _ejecutar(self, una_pc=False, falla=False, con_canario=None):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        args = SimpleNamespace(app=True, canario=False, reglas=False,
+                               ventana=["a"], pasadas=2, confirmar=True,
+                               aprobar=False, sin_espera=False,
+                               una_pc=una_pc, respaldo_minutos=3,
+                               informe=None)
+        cerrar = mock.Mock(return_value=True)
+        lanzar = mock.Mock()
+        devolucion = mock.Mock(return_value=True)
+        vistos = []
+
+        def recorrer(_cliente, _args, _iniciales=(), revisar=None):
+            vistos.append(1)
+            self.assertEqual(cerrar.call_count, 1)
+            self.assertEqual(lanzar.call_count, 1)
+            revisar()
+            if falla:
+                raise correr.InstrumentoRoto("la pasada revientó")
+            return ["linea"]
+
+        with contextlib.ExitStack() as pila:
+            for parche in (
+                mock.patch.object(correr, "_guardia", return_value=None),
+                mock.patch.object(
+                    correr, "_elegir_copia",
+                    return_value=(Path("copia"), INSTALADO, "usar")),
+                mock.patch.object(correr.perfil, "version_esperada",
+                                  return_value="2026.3.1"),
+                mock.patch.object(correr.perfil, "ruta_estado",
+                                  return_value=Path(carpeta.name) /
+                                  "estado.json"),
+                mock.patch.object(correr.perfil, "armar_perfil"),
+                mock.patch.object(
+                    correr.nvda_local, "nvda_en_marcha",
+                    return_value={"pid": 1, "ejecutable": INSTALADO}),
+                mock.patch.object(correr.nvda_local, "cerrar", cerrar),
+                mock.patch.object(correr.nvda_local, "lanzar", lanzar),
+                mock.patch.object(correr, "_conectar",
+                                  return_value=mock.Mock()),
+                mock.patch.object(correr, "_canario",
+                                  return_value=["canario"]),
+                mock.patch.object(correr.pasadas, "recorrer",
+                                  side_effect=recorrer),
+                mock.patch.object(
+                    correr.seguridad, "Vigilante",
+                    return_value=mock.Mock(cortado=False)),
+                mock.patch.object(correr.seguridad, "programar_respaldo",
+                                  return_value=mock.Mock()),
+                mock.patch.object(correr.seguridad, "borrar_respaldo"),
+                mock.patch.object(correr.seguridad, "anotar_fin_limpio"),
+                mock.patch.object(correr.devolver, "ejecutar_devolucion",
+                                  devolucion),
+                mock.patch.object(correr, "_escribir_informe",
+                                  return_value=Path("informe")),
+                mock.patch.object(correr, "_copiar_registro"),
+                mock.patch("builtins.print"),
+            ):
+                pila.enter_context(parche)
+            generar = pila.enter_context(mock.patch.object(
+                correr.pitido, "generar", return_value=Path("pitido.wav")))
+            repetidor = pila.enter_context(mock.patch.object(
+                correr.pitido, "Repetidor"))
+            if con_canario is not None:
+                pila.enter_context(mock.patch.object(
+                    correr, "_con_canario", side_effect=con_canario))
+                with self.assertRaises(RuntimeError):
+                    correr.ejecutar(args)
+                codigo = None
+            else:
+                codigo = correr.ejecutar(args)
+        return SimpleNamespace(
+            codigo=codigo, cerrar=cerrar, lanzar=lanzar,
+            devolucion=devolucion, vistos=vistos, generar=generar,
+            repetidor=repetidor)
+
+    def test_cerrar_y_devolver_ocurren_una_vez_con_dos_pasadas_y_confirmar(self):
+        resultado = self._ejecutar()
+        self.assertEqual(resultado.codigo, correr.COD_OK)
+        self.assertEqual(resultado.cerrar.call_count, 1)
+        self.assertEqual(resultado.lanzar.call_count, 1)
+        self.assertEqual(resultado.devolucion.call_count, 1)
+
+    def test_una_pasada_que_revienta_no_cierra_ni_devuelve_dos_veces(self):
+        resultado = self._ejecutar(falla=True)
+        self.assertEqual(resultado.codigo, correr.COD_INSTRUMENTO)
+        self.assertEqual(resultado.cerrar.call_count, 1)
+        self.assertEqual(resultado.devolucion.call_count, 1)
+
+    def test_con_una_pc_el_pitido_empieza_y_para(self):
+        resultado = self._ejecutar(una_pc=True)
+        resultado.generar.assert_called_once()
+        resultado.repetidor.assert_called_once_with(Path("pitido.wav"))
+        resultado.repetidor.return_value.iniciar.assert_called_once_with()
+        resultado.repetidor.return_value.detener.assert_called_once_with()
+
+    def test_sin_una_pc_no_suena(self):
+        resultado = self._ejecutar(una_pc=False)
+        resultado.generar.assert_not_called()
+        resultado.repetidor.assert_not_called()
+
+    def test_el_pitido_para_aunque_la_corrida_reviente(self):
+        resultado = self._ejecutar(
+            una_pc=True, con_canario=RuntimeError("revientó"))
+        resultado.repetidor.return_value.detener.assert_called_once_with()
+        resultado.devolucion.assert_called_once()
+
+
+class TestOpcionesDePasadas(unittest.TestCase):
+
+    def test_las_opciones_de_pasadas_llegan_a_los_argumentos(self):
+        with mock.patch.object(correr, "ejecutar", return_value=0) as ejecutar:
+            correr.main(["--app", "--pasadas", "4", "--confirmar"])
+        args = ejecutar.call_args.args[0]
+        self.assertEqual(args.pasadas, 4)
+        self.assertTrue(args.confirmar)
+
+    def test_de_fabricas_dos_pasadas_y_sin_confirmar(self):
+        with mock.patch.object(correr, "ejecutar", return_value=0) as ejecutar:
+            correr.main(["--app"])
+        args = ejecutar.call_args.args[0]
+        self.assertEqual(args.pasadas, 2)
+        self.assertFalse(args.confirmar)

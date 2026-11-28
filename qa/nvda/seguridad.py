@@ -17,7 +17,9 @@ from __future__ import annotations
 import ctypes
 import json
 import subprocess
+import sys
 import threading
+import time
 from ctypes import wintypes
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -29,7 +31,8 @@ WH_KEYBOARD_LL = 13
 WH_MOUSE_LL = 14
 WM_QUIT = 0x0012
 NOMBRE_RESPALDO = "GuyrapuCarrilNVDA"
-RESPALDO_MINUTOS = 45
+RESPALDO_MINUTOS = 3
+RENOVACION_SEGUNDOS = 30.0
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -184,7 +187,11 @@ def escribir_estado(ruta, estado) -> None:
 
 
 def momento_respaldo(minutos, ahora=None) -> datetime:
-    return (ahora or datetime.now()) + timedelta(minutes=minutos)
+    """El plazo redondeado hacia arriba: `schtasks` solo entiende minutos."""
+    momento = (ahora or datetime.now()) + timedelta(minutes=minutos)
+    if momento.second or momento.microsecond:
+        momento = momento.replace(second=0, microsecond=0) + timedelta(minutes=1)
+    return momento
 
 
 def fecha_local(momento) -> str:
@@ -224,6 +231,64 @@ def borrar_respaldo(nombre) -> bool:
     except subprocess.TimeoutExpired:
         return False
     return proceso.returncode == 0
+
+
+class Respaldo:
+    """Mantiene viva la tarea que devuelve el NVDA si el carril se cuelga.
+
+    Solo se renueva cuando el carril avanza. No hay temporizador libre: si el
+    carril deja de mandar órdenes, la tarea vence por su cuenta y devuelve el
+    lector aunque el guion siga colgado.
+    """
+
+    def __init__(self, minutos, linea, crear=None, reloj=None, ahora=None):
+        self._minutos = minutos
+        self._linea = linea
+        self._crear = crear or crear_respaldo
+        self._reloj = reloj or time.monotonic
+        self._ahora = ahora or datetime.now
+        self._ultimo = None
+
+    def crear(self, ahora=None):
+        self._ultimo = self._reloj() if ahora is None else ahora
+        return self._crear(NOMBRE_RESPALDO,
+                           momento_respaldo(self._minutos, self._ahora()),
+                           self._linea)
+
+    def avanzar(self):
+        ahora = self._reloj()
+        if self._ultimo is None or ahora - self._ultimo < RENOVACION_SEGUNDOS:
+            return False
+        return self.crear(ahora)
+
+
+def vigilar_ordenes(cliente, respaldo) -> None:
+    """Renueva el respaldo cuando una orden termina de llegar al lector."""
+    original = cliente._pedir
+
+    def pedir(*args, **kwargs):
+        resultado = original(*args, **kwargs)
+        respaldo.avanzar()
+        return resultado
+
+    cliente._pedir = pedir
+
+
+def programar_respaldo(vigilante, minutos, crear=None, reloj=None, ahora=None):
+    """Instala los ganchos y deja la primera tarea de devolución."""
+    try:
+        vigilante.iniciar()
+    except RuntimeError as exc:
+        print(f"No se pudieron instalar los ganchos de entrada: {exc}")
+        return None
+    linea = linea_comando(sys.executable,
+                          Path(__file__).with_name("devolver.py"))
+    respaldo = Respaldo(minutos, linea, crear=crear, reloj=reloj, ahora=ahora)
+    creado, detalle = respaldo.crear()
+    if not creado:
+        print(f"No se pudo programar el respaldo: {detalle}")
+        return None
+    return respaldo
 
 
 class Vigilante:

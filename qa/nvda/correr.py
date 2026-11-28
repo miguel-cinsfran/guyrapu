@@ -27,7 +27,7 @@ if str(RAIZ) not in sys.path:
 
 from qa.nvda import cliente as cliente_nvda  # noqa: E402
 from qa.nvda import (app, canario, devolver, nvda_local, perfil,  # noqa: E402
-                     recorrido, reglas, seguridad, trampas)
+                     pasadas, pitido, recorrido, reglas, seguridad, trampas)
 from qa.nvda.recorrido import InstrumentoRoto  # noqa: E402
 
 COD_OK = 0
@@ -57,9 +57,11 @@ class ReglasFallidas(InstrumentoRoto):
         self.lineas = lineas
 
 
-def _revisar(vigilante) -> None:
+def _revisar(vigilante, respaldo=None) -> None:
     if vigilante.cortado:
         raise Cortado()
+    if respaldo is not None:
+        respaldo.avanzar()
 
 
 def _unir_habla(eventos) -> str:
@@ -139,7 +141,7 @@ def _canario(cliente, vigilante) -> list:
 
 
 def _corrida(args, vigilante, ruta_copia, ruta_perfil, accion, instalado,
-             actual) -> list:
+             actual, respaldo=None) -> list:
     if not nvda_local.cerrar(actual):
         raise InstrumentoRoto(
             "el NVDA de la PC no terminó de cerrarse; no se arranca la copia")
@@ -154,10 +156,12 @@ def _corrida(args, vigilante, ruta_copia, ruta_perfil, accion, instalado,
         ["-c", str(ruta_perfil), "-f", str(perfil.ruta_registro()),
          "-l", "10"])
     cliente = _conectar(vigilante, ruta_perfil / "carril.json")
+    if respaldo is not None:
+        seguridad.vigilar_ordenes(cliente, respaldo)
     if getattr(args, "app", False):
-        return app.recorrer(cliente, args,
-                            _canario(cliente, vigilante),
-                            lambda: _revisar(vigilante))
+        return pasadas.recorrer(cliente, args,
+                                _canario(cliente, vigilante),
+                                lambda: _revisar(vigilante, respaldo))
     if getattr(args, "reglas", False):
         lineas = _canario(cliente, vigilante)
         return _reglas(cliente, vigilante, lineas)
@@ -288,29 +292,14 @@ def _elegir_copia(version):
     return ruta_copia, instalado, accion
 
 
-def _programar_respaldo(vigilante, minutos) -> bool:
-    try:
-        vigilante.iniciar()
-    except RuntimeError as exc:
-        print(f"No se pudieron instalar los ganchos de entrada: {exc}")
-        return False
-    momento = seguridad.momento_respaldo(minutos)
-    linea = seguridad.linea_comando(
-        sys.executable, Path(__file__).with_name("devolver.py"))
-    creado, detalle = seguridad.crear_respaldo(
-        seguridad.NOMBRE_RESPALDO, momento, linea)
-    if not creado:
-        print(f"No se pudo programar el respaldo: {detalle}")
-    return creado
-
-
 def _con_canario(args, vigilante, ruta_copia, accion, instalado,
-                 actual) -> int:
+                 actual, respaldo=None) -> int:
     codigo = COD_OK
     lineas = []
     try:
         lineas = _corrida(args, vigilante, ruta_copia,
-                          perfil.ruta_perfil(), accion, instalado, actual)
+                          perfil.ruta_perfil(), accion, instalado, actual,
+                          respaldo)
     except Cortado:
         print("Cortado por teclado o ratón físico: se devuelve el NVDA.")
         codigo = COD_CORTE
@@ -362,15 +351,22 @@ def ejecutar(args) -> int:
     vigilante = seguridad.Vigilante()
     codigo = COD_OK
     ruta_informe = None
+    repetidor = None
     try:
-        if not _programar_respaldo(vigilante, args.respaldo_minutos):
+        respaldo = seguridad.programar_respaldo(
+            vigilante, args.respaldo_minutos)
+        if respaldo is None:
             codigo = COD_RESPALDO
             return codigo
+        repetidor = pitido.iniciar(RAIZ / "qa" / "salida" / "nvda",
+                                   getattr(args, "una_pc", False))
         codigo = _con_canario(args, vigilante, ruta_copia, accion,
-                              instalado, actual)
+                              instalado, actual, respaldo)
         ruta_informe = getattr(args, "informe", None)
         return codigo
     finally:
+        if repetidor is not None:
+            repetidor.detener()
         vigilante.detener()
         if not vigilante.cortado:
             seguridad.anotar_fin_limpio(perfil.ruta_fin_limpio())
