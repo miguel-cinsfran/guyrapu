@@ -74,6 +74,15 @@ _FLECHAS_A_FLAC = (_VALORES_FORMATO.index("flac")
                    - _VALORES_FORMATO.index("mp4"))
 
 
+def _menu_de_lista(fila, primera):
+    """Abre el menú de una lista, baja a su primera opción y lo cierra."""
+    return [
+        {"control": fila, "gesto": "shift+f10", "espera": "Contexto"},
+        {"control": "Contexto", "gesto": "downArrow", "espera": primera},
+        {"control": primera, "gesto": "escape", "espera": fila},
+    ]
+
+
 def _acciones_sonidos():
     """Las filas del catálogo en el orden visible y la secuencia pedida."""
     familias = dict(FAMILIAS)
@@ -84,11 +93,7 @@ def _acciones_sonidos():
                 for nombre, familia in filas]
     primera = buscar_prefijo(nombres, 1, "n")
     fin_cola = buscar_prefijo(nombres, primera + 1, "f")
-    return [
-        {"control": visibles[0], "gesto": "shift+f10",
-         "espera": "Reproducir sonido"},
-        {"control": "Reproducir sonido", "gesto": "escape",
-         "espera": visibles[0]},
+    return _menu_de_lista(visibles[0], "Reproducir sonido") + [
         {"control": visibles[0], "gesto": "n", "espera": nombres[primera]},
         {"control": visibles[primera], "gesto": "space",
          "espera": visibles[primera]},
@@ -109,12 +114,7 @@ VENTANAS = (
         "menu": "Interacción > Mensajes automáticos",
         "titulo": "Interacción",
         "primero": _VACIO_PROGRAMADOS,
-        "acciones": [
-            {"control": _VACIO_PROGRAMADOS, "gesto": "shift+f10",
-             "espera": "Agregar"},
-            {"control": "Agregar", "gesto": "escape",
-             "espera": _VACIO_PROGRAMADOS},
-        ],
+        "acciones": _menu_de_lista(_VACIO_PROGRAMADOS, "Agregar"),
     },
     {
         "nombre": "comandos",
@@ -139,10 +139,7 @@ VENTANAS = (
              "espera": "el historial está vacío"},
             {"control": "Eliminar (el historial está vacío)",
              "espera": "el historial está vacío"},
-            {"control": _VACIO_HISTORIAL, "gesto": "shift+f10",
-             "espera": "Conectar"},
-            {"control": "Conectar\tEnter", "gesto": "escape",
-             "espera": _VACIO_HISTORIAL},
+            *_menu_de_lista(_VACIO_HISTORIAL, "Conectar"),
         ],
     },
     {
@@ -174,12 +171,8 @@ VENTANAS = (
         "menu": "Ver > Preguntar a la IA sobre la imagen…",
         "titulo": _("Preguntar a la IA"),
         "primero": "Mensaje",
-        "acciones": [
-            {"control": _(ventana_ia.FILA_GUIA), "gesto": "shift+f10",
-             "espera": "Ver mensaje completo"},
-            {"control": "Ver mensaje completo…\tEnter", "gesto": "escape",
-             "espera": _(ventana_ia.FILA_GUIA)},
-        ],
+        "acciones": _menu_de_lista(_(ventana_ia.FILA_GUIA),
+                                   "Ver mensaje completo…"),
     },
     {
         "nombre": "voces",

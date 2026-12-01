@@ -204,8 +204,9 @@ class TestVentanas(unittest.TestCase):
               "el historial está vacío"),
              ("Eliminar (el historial está vacío)",
               "el historial está vacío"),
-             (historial["primero"], "Conectar"),
-             ("Conectar\tEnter", historial["primero"])])
+             (historial["primero"], "Contexto"),
+             ("Contexto", "Conectar"),
+             ("Conectar", historial["primero"])])
 
     def test_las_cuatro_paginas_de_interaccion_tienen_su_entrada(self):
         esperadas = {
@@ -271,6 +272,8 @@ class TestVentanas(unittest.TestCase):
                       for entrada in ventanas_app.VENTANAS}
         self.assertEqual(por_nombre["preferencias_sonidos"]["acciones"], [
             {"control": visibles[0], "gesto": "shift+f10",
+             "espera": "Contexto"},
+            {"control": "Contexto", "gesto": "downArrow",
              "espera": "Reproducir sonido"},
             {"control": "Reproducir sonido", "gesto": "escape",
              "espera": visibles[0]},
@@ -344,36 +347,31 @@ class TestVentanas(unittest.TestCase):
     def test_las_listas_con_entrada_abren_su_menu_contextual(self):
         from guyrapu.ai import ventana_ia
         from guyrapu.core.idioma import _
-        from guyrapu.ui import menu_lista
-        from guyrapu.ui.lista_pura import Accion
-
-        def menu_visible(texto, tecla=None):
-            accion = Accion("prueba", texto, lambda: None, tecla=tecla)
-            return menu_lista.etiqueta_de_menu(accion).replace("&", "")
 
         por_nombre = {entrada["nombre"]: entrada
                       for entrada in ventanas_app.VENTANAS}
         primeras = {
-            "historial": ("Conectar", _("&Conectar"), "intro"),
-            "ia": ("Ver mensaje completo",
-                   _("Ver mensaje completo…"), "intro"),
-            "interaccion": ("Agregar", _("A&gregar"), None),
+            "historial": _("&Conectar").replace("&", ""),
+            "ia": _("Ver mensaje completo…"),
+            "interaccion": _("A&gregar").replace("&", ""),
         }
-        for nombre, (primera, texto, tecla) in primeras.items():
+        for nombre, primera in primeras.items():
             with self.subTest(nombre=nombre):
                 entrada = por_nombre[nombre]
-                menu, cierre = entrada["acciones"][-2:]
-                self.assertEqual(menu["gesto"], "shift+f10")
-                self.assertEqual(menu["espera"], primera)
-                self.assertEqual(cierre["gesto"], "escape")
+                menu, abrir, cierre = entrada["acciones"][-3:]
                 if nombre == "ia":
                     vacio = _(ventana_ia.FILA_GUIA)
                 else:
                     vacio = entrada["primero"]
-                self.assertEqual(menu["control"], vacio)
-                self.assertEqual(cierre["control"],
-                                 menu_visible(texto, tecla))
-                self.assertEqual(cierre["espera"], vacio)
+                self.assertEqual(
+                    (menu["control"], menu["gesto"], menu["espera"]),
+                    (vacio, "shift+f10", "Contexto"))
+                self.assertEqual(
+                    (abrir["control"], abrir["gesto"], abrir["espera"]),
+                    ("Contexto", "downArrow", primera))
+                self.assertEqual(
+                    (cierre["control"], cierre["gesto"], cierre["espera"]),
+                    (primera, "escape", vacio))
 
     def test_cada_pagina_de_interaccion_se_puede_pedir_sola(self):
         for pedida in ("palabras", "encuestas", "preguntas", "medios"):
