@@ -275,6 +275,14 @@ class ColaPantalla:
         """Si no hay nada en el vídeo, ni tarjeta ni encuesta visibles."""
         return self._visible is None and self._encuesta_visible is None
 
+    def texto_visible(self) -> str:
+        """El texto de la pieza visible o de la encuesta fija, si hay."""
+        if self._visible is not None:
+            return self._visible.texto
+        if self._encuesta_visible is not None:
+            return self._encuesta_visible.texto
+        return ""
+
     def _frase_fija(self) -> str:
         """La frase de F2 para la pieza fija, según lo que sea."""
         if self._encuesta_visible.tipo == "metas":

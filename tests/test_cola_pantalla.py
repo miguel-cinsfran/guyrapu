@@ -478,6 +478,28 @@ class TestCaducidad(unittest.TestCase):
             registro.output[0])
 
 
+class TestTextoVisible(unittest.TestCase):
+
+    def test_sin_nada_visible_devuelve_vacio(self):
+        self.assertEqual(ColaPantalla().texto_visible(), "")
+
+    def test_con_una_tarjeta_visible_devuelve_su_texto(self):
+        cola = ColaPantalla()
+        pieza = _pieza("Aviso")
+        cola.agregar(pieza)
+        cola.ordenes(0)
+        cola.mostrada(pieza, 0)
+        self.assertEqual(cola.texto_visible(), "Aviso")
+
+    def test_con_la_encuesta_fija_visible_devuelve_su_texto(self):
+        cola = ColaPantalla()
+        encuesta = _pieza("¿Sí o no?", 0, "encuesta")
+        cola.fijar_encuesta(encuesta)
+        cola.ordenes(0)
+        cola.mostrada(encuesta, 0)
+        self.assertEqual(cola.texto_visible(), "¿Sí o no?")
+
+
 class TestVideoLibre(unittest.TestCase):
 
     def test_p3_sin_nada_visible_el_video_esta_libre(self):

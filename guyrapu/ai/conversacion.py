@@ -28,6 +28,12 @@ CORTA = "corta"
 MEDIA = "media"
 LARGA = "larga"
 
+# Traductores: lo que Guyrapu muestra en el vídeo; {texto} es el de la pieza.
+MOSTRANDO = N_("Guyrapu está mostrando en el vídeo: {texto}.")
+# Traductores: pedido a la IA cuando Guyrapu muestra una pieza en el vídeo.
+PEDIDO_VIDEO = N_("Dime si esa pieza se lee bien, dónde está y si tapa algo "
+                  "importante. Fíjate en una cara o en texto de otra fuente.")
+
 _BASE_POR_LARGO = {CORTA: 400, MEDIA: 900, LARGA: 2000}
 _EXTRA_RAZONAMIENTO = 4000
 
@@ -55,6 +61,16 @@ def prompt_sistema(descripcion_escena):
         return base
     return (base + "\n\n" + _("Lo que OBS informa de la escena al aire:")
             + "\n" + descripcion_escena)
+
+
+def descripcion_con_video(descripcion_escena, texto):
+    """La descripción de OBS con lo que Guyrapu muestra, si lo hay."""
+    if not texto:
+        return descripcion_escena
+    pieza = _(MOSTRANDO).format(texto=texto)
+    pedido = _(PEDIDO_VIDEO)
+    partes = [descripcion_escena, pieza + " " + pedido]
+    return "\n\n".join(parte for parte in partes if parte)
 
 
 def max_tokens(largo, piensa, tope_salida):

@@ -61,6 +61,7 @@ class CapaVideo:
         self._en_cola = 0
         self._visible = None
         self._mostrando = False
+        self._aviso = None
         self._encuesta = None
         self._metas = None
         self._timer = wx.Timer(frame)
@@ -143,6 +144,9 @@ class CapaVideo:
     def describir(self) -> str:
         """La frase de F2 sobre lo que hay en el vídeo."""
         return self.cola.describir()
+
+    def avisar_confirmadas(self, aviso):
+        self._aviso = aviso
 
     def estado(self) -> dict:
         """Pausa, silencio y pánico vigentes, para las casillas del menú."""
@@ -354,6 +358,8 @@ class CapaVideo:
             pieza.tipo, pieza.datos.get("nombre")))
         self.cola.mostrada(pieza, self._reloj())
         self._visible = pieza
+        if self._aviso is not None:
+            self._aviso(pieza.texto)
         self._mostrando = False
         if self._en_cola > 0:
             self._en_cola -= 1

@@ -476,9 +476,9 @@
       "nombre": "Enviar",
       "etiqueta": "Enviar",
       "rect": [
-        435,
+        229,
         295,
-        96,
+        130,
         23
       ],
       "visible": true,
@@ -498,15 +498,43 @@
       ]
     },
     {
+      "id": -319900,
+      "padre": -31992,
+      "clase": "wxButton",
+      "nombre": "Describir cómo se ve",
+      "etiqueta": "Describir cómo se ve",
+      "rect": [
+        367,
+        295,
+        130,
+        23
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        109,
+        15
+      ]
+    },
+    {
       "id": -31976,
       "padre": -31992,
       "clase": "wxButton",
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        539,
+        505,
         295,
-        96,
+        130,
         23
       ],
       "visible": true,

@@ -235,6 +235,21 @@ class TestMostrarYOcultar(Base):
         self.assertEqual(self.anuncios,
                          [("En el vídeo: Saludo.", "aviso")])
 
+    def test_avisa_a_quien_se_suscriba_el_texto_confirmado(self):
+        avisos = []
+        self.capa.avisar_confirmadas(avisos.append)
+        self.capa.agregar(self._mensaje(texto="Hola"))
+        self._atender()
+        self.assertEqual(avisos, ["Hola"])
+
+    def test_al_dejar_de_avisar_no_llega_ningun_texto(self):
+        avisos = []
+        self.capa.avisar_confirmadas(avisos.append)
+        self.capa.avisar_confirmadas(None)
+        self.capa.agregar(self._mensaje(texto="Hola"))
+        self._atender()
+        self.assertEqual(avisos, [])
+
     def test_la_salida_va_antes_de_ocultar(self):
         self.capa.agregar(self._mensaje(estilo="tarjeta"))
         self._atender()

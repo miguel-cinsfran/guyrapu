@@ -32,6 +32,8 @@ from guyrapu.obs import obs_captura_ia
 from guyrapu.obs import obs_cliente
 from guyrapu.obs.obs_panel import GestorPanelObs
 from guyrapu.player import fotograma_video
+from guyrapu.ui import ensayo_captura
+from guyrapu.ui import gui_envio_chat
 from guyrapu.ui import ia_agregar_captura
 from guyrapu.ui import ia_privacidad
 from guyrapu.ui import ia_ventana
@@ -44,6 +46,10 @@ logger = diagnostico.obtener_logger(__name__)
 
 # Traductores: aviso cuando ya hay una consulta rápida en curso; se anuncia sin abrir nada.
 TEXTO_EN_CURSO = N_("Consulta rápida en curso.")
+# Traductores: nombre de la captura guardada que se manda a la IA.
+ETIQUETA_ULTIMA = N_("Última prueba")
+# Traductores: empieza la respuesta cuando la IA describe la captura guardada.
+PREFIJO_ULTIMA = N_("Última prueba, ya fuera del vídeo: ")
 
 
 class ConsultaRapida:
@@ -60,6 +66,7 @@ class ConsultaRapida:
             self._marco = lambda: frame
         self._en_curso = False
         self._decir_analizando = True
+        self._prefijo = ""
         self._guardada = None
         self._temporizador = wx.Timer(frame)
         frame.Bind(wx.EVT_TIMER, self._al_temporizador, self._temporizador)
@@ -89,6 +96,7 @@ class ConsultaRapida:
         if self._en_curso:
             anunciar(_(TEXTO_EN_CURSO))
             return
+        self._prefijo = ""
         if not obs_activacion.obs_esta_en_ejecucion():
             reproductor = fotograma_video.reproductor_de(marco)
             if not fotograma_video.muestra_video(reproductor):
@@ -100,16 +108,27 @@ class ConsultaRapida:
                 self._capturar_video_en_hilo, "ConsultaRapidaFotograma",
                 args=(reproductor,)).start()
             return
+        texto = gui_envio_chat.capa_de_video(marco).cola.texto_visible()
+        if not texto and getattr(marco, "_ensayo", False):
+            ultima = ensayo_captura.ultima(marco)
+            if ultima is not None:
+                self._prefijo = _(PREFIJO_ULTIMA)
+                self._en_curso = True
+                diagnostico.crear_hilo(
+                    self._ultima_en_hilo, "ConsultaRapidaUltima",
+                    args=(ultima,)).start()
+                return
         self._en_curso = True
         diagnostico.crear_hilo(
-            self._capturar_en_hilo, "ConsultaRapidaCapturar").start()
+            self._capturar_en_hilo, "ConsultaRapidaCapturar",
+            args=(texto,)).start()
 
     def tomar_conversacion(self):
         tomada = self._guardada
         self._guardada = None
         return tomada
 
-    def _capturar_en_hilo(self) -> None:
+    def _capturar_en_hilo(self, texto) -> None:
         cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
         try:
             cliente.conectar()
@@ -129,7 +148,20 @@ class ConsultaRapida:
                 logger.warning("ConsultaRapida: no se pudo cerrar OBS: %s",
                                fallo)
         wx.CallAfter(self._vuelta_captura, opcion, captura,
-                     self._descripcion_escena())
+                     self._descripcion_para(texto))
+
+    def _descripcion_para(self, texto) -> str:
+        return conversacion.descripcion_con_video(
+            self._descripcion_escena(), texto)
+
+    def _ultima_en_hilo(self, ultima) -> None:
+        etiqueta = _(ETIQUETA_ULTIMA)
+        opcion = obs_captura_ia.OpcionCaptura(etiqueta, etiqueta,
+                                              ultima.ancho, ultima.alto)
+        captura = obs_captura_ia.Captura(ultima.jpeg, ultima.ancho,
+                                         ultima.alto, False)
+        wx.CallAfter(self._vuelta_captura, opcion, captura,
+                     self._descripcion_para(ultima.texto))
 
     def _capturar_video_en_hilo(self, reproductor) -> None:
         try:
@@ -235,6 +267,9 @@ class ConsultaRapida:
             return
         self._frenar_avisos()
         self._en_curso = False
+        if self._prefijo:
+            respuesta.texto = self._prefijo + respuesta.texto
+            self._prefijo = ""
         try:
             texto = consulta.consultar(charla, preparada, clave,
                                        enviar=lambda *args: respuesta)

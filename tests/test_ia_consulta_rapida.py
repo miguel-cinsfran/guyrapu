@@ -20,6 +20,7 @@ except Exception:
 
 from guyrapu.ai import consulta
 from guyrapu.ai import protocolos
+from guyrapu.interaction.cola_pantalla import ColaPantalla, Pieza
 from guyrapu.player import fotograma_video
 from guyrapu.ui import ia_consulta_rapida as rapida
 from tests.pseudo_prueba import con_pseudo
@@ -94,6 +95,9 @@ class TestConsultaRapida(unittest.TestCase):
             fuente="Escena", etiqueta="Escena al aire: Juego")
         self.captura = SimpleNamespace(jpeg=b"jpg-falso", negra=False,
                                        motivo="", fuente_motivo="")
+        self.capa = SimpleNamespace(cola=ColaPantalla())
+        self.marco._capa_video = self.capa
+        self.marco._ensayo = False
         self.m_cliente = mock.Mock()
         self.m_gestor = mock.Mock()
         self.m_gestor.descripcion_escena.return_value = (
@@ -187,6 +191,65 @@ class TestConsultaRapida(unittest.TestCase):
         desde.assert_not_called()
         capturar.assert_not_called()
         self.assertTrue(rapida.tomar_conversacion(self.marco)[0].filas)
+
+    def test_p2_con_una_pieza_visible_suma_su_texto_con_o_sin_ensayo(self):
+        pieza = Pieza(tipo="mensaje", texto="Hola a todos", segundos=10,
+                      datos={})
+        self.capa.cola.agregar(pieza)
+        self.capa.cola.ordenes(0)
+        self.capa.cola.mostrada(pieza, 0)
+        for en_ensayo in (False, True):
+            with self.subTest(en_ensayo=en_ensayo):
+                rapida._INSTANCIAS.clear()
+                self.m_anunciar.reset_mock()
+                self.marco._ensayo = en_ensayo
+                rapida.consultar(self.marco)
+                rapida.obs_captura_ia.capturar.assert_called()
+                descripcion = rapida.consulta.preparar.call_args.args[5]
+                self.assertIn(
+                    "Guyrapu está mostrando en el vídeo: Hola a todos.",
+                    descripcion)
+                self.m_anunciar.assert_called_once_with("Se ve bien.")
+
+    def test_p2_con_la_encuesta_fija_usa_su_texto(self):
+        encuesta = Pieza(tipo="encuesta", texto="¿Sí o no?", segundos=0,
+                         datos={})
+        self.capa.cola.fijar_encuesta(encuesta)
+        self.capa.cola.ordenes(0)
+        self.capa.cola.mostrada(encuesta, 0)
+        rapida.consultar(self.marco)
+        descripcion = rapida.consulta.preparar.call_args.args[5]
+        self.assertIn("Guyrapu está mostrando en el vídeo: ¿Sí o no?.",
+                      descripcion)
+
+    def test_p3_sin_pieza_con_ultima_usa_la_guardada_y_prefija(self):
+        self.marco._ensayo = True
+        ultima = SimpleNamespace(jpeg=b"jpeg-guardado", ancho=800, alto=600,
+                                 texto="La tarjeta")
+        with mock.patch.object(rapida.ensayo_captura, "ultima",
+                               return_value=ultima):
+            rapida.consultar(self.marco)
+        rapida.obs_captura_ia.capturar.assert_not_called()
+        descripcion = rapida.consulta.preparar.call_args.args[5]
+        self.assertIn("Guyrapu está mostrando en el vídeo: La tarjeta.",
+                      descripcion)
+        self.m_anunciar.assert_called_once_with(
+            "Última prueba, ya fuera del vídeo: Se ve bien.")
+        charla, _descripcion = rapida.tomar_conversacion(self.marco)
+        self.assertEqual(charla.mensajes[0].imagen, b"jpeg-guardado")
+        self.assertIn(
+            "Respuesta: Última prueba, ya fuera del vídeo: Se ve bien.",
+            charla.filas)
+
+    def test_p4_sin_pieza_ni_ultima_hace_lo_de_siempre(self):
+        self.marco._ensayo = True
+        with mock.patch.object(rapida.ensayo_captura, "ultima",
+                               return_value=None):
+            rapida.consultar(self.marco)
+        rapida.obs_captura_ia.capturar.assert_called_once()
+        descripcion = rapida.consulta.preparar.call_args.args[5]
+        self.assertEqual(descripcion, "Escena con una cámara.")
+        self.m_anunciar.assert_called_once_with("Se ve bien.")
 
     def _con_video_en_el_reproductor(self):
         reproductor = mock.Mock()

@@ -65,8 +65,8 @@ class TestCampos(Base):
         self.assertEqual(controles, [
             ventana.cho_plataforma, ventana.cho_tipo, ventana.cho_rol,
             ventana.txt_autor, ventana.txt_regalo, ventana.txt_cantidad,
-            ventana.txt_mensaje, ventana.btn_enviar, ventana.btn_cerrar,
-            ventana.lista_resultados])
+            ventana.txt_mensaje, ventana.btn_enviar, ventana.btn_describir,
+            ventana.btn_cerrar, ventana.lista_resultados])
 
     def test_cada_control_tiene_su_nombre_accesible(self):
         ventana = self._ventana(self._frame())
@@ -74,7 +74,8 @@ class TestCampos(Base):
             "cho_plataforma": "Plataforma", "cho_tipo": "Tipo", "cho_rol": "Rol",
             "txt_autor": "Autor", "txt_regalo": "Nombre del regalo",
             "txt_cantidad": "Cantidad", "txt_mensaje": "Mensaje",
-            "btn_enviar": "Enviar", "btn_cerrar": "Cerrar",
+            "btn_enviar": "Enviar", "btn_describir": "Describir cómo se ve",
+            "btn_cerrar": "Cerrar",
             "lista_resultados": "Resultados",
         }
         for atributo, nombre in nombres.items():
@@ -91,6 +92,13 @@ class TestCampos(Base):
             ensayo_ventana.abrir(frame)
         self.assertTrue(frame._ensayo)
         self.assertEqual(abierta, [frame])
+
+    def test_abrir_la_ventana_empieza_a_recordar_la_ultima_prueba(self):
+        frame = self._frame()
+        with mock.patch.object(ensayo_ventana.ensayo_captura,
+                               "empezar") as empezar:
+            self._ventana(frame)
+        empezar.assert_called_once_with(frame, frame._capa_video)
 
     def test_el_foco_al_abrir_esta_en_mensaje_con_los_valores_de_fabrica(self):
         ventana = self._ventana(self._frame())
@@ -164,15 +172,35 @@ class TestEnviar(Base):
         self.assertEqual(registro.monto, "100 diamantes")
 
 
+class TestDescribir(Base):
+
+    def test_el_boton_esta_con_su_nombre_accesible(self):
+        ventana = self._ventana(self._frame())
+        self.assertEqual(ventana.btn_describir.GetName(),
+                         "Describir cómo se ve")
+
+    def test_pulsarlo_llama_a_la_consulta_rapida_y_deja_el_foco(self):
+        frame = self._frame()
+        ventana = self._ventana(frame)
+        with mock.patch.object(ensayo_ventana.ia_consulta_rapida,
+                               "consultar") as consultar:
+            self._pulsar(ventana.btn_describir)
+        consultar.assert_called_once_with(frame)
+        self.assertIs(wx.Window.FindFocus(), ventana.btn_describir)
+
+
 class TestCerrar(Base):
     def test_cerrar_termina_el_ensayo_con_la_limpieza_completa(self):
         frame = self._frame()
         ventana = self._ventana(frame)
-        with mock.patch.object(ensayo_ventana, "anunciar"):
+        with mock.patch.object(ensayo_ventana, "anunciar"), \
+                mock.patch.object(ensayo_ventana.ensayo_captura,
+                                  "descartar") as descartar:
             self._pulsar(ventana.btn_cerrar)
         self.assertFalse(frame._ensayo)
         frame._reiniciar_datos_sesion.assert_called_once_with()
         frame._capa_video.vaciar.assert_called_once_with()
+        descartar.assert_called_once_with(frame, frame._capa_video)
         frame._encuesta_en_vivo._descartar.assert_called_once_with()
         frame._preguntas_en_vivo.cola.vaciar.assert_called_once_with()
         self.assertTrue(ventana.cerrado)

@@ -286,6 +286,21 @@ msgstr ""
 "simple positions like top left or center, and briefly mention colors and "
 "decorations."
 
+#. Traductores: lo que Guyrapu muestra en el vídeo; {texto} es el de la pieza.
+#: guyrapu/ai/conversacion.py
+#, python-brace-format
+msgid "Guyrapu está mostrando en el vídeo: {texto}."
+msgstr "Guyrapu is showing on the video: {texto}."
+
+#. Traductores: pedido a la IA cuando Guyrapu muestra una pieza en el vídeo.
+#: guyrapu/ai/conversacion.py
+msgid ""
+"Dime si esa pieza se lee bien, dónde está y si tapa algo importante. Fíjate"
+" en una cara o en texto de otra fuente."
+msgstr ""
+"Tell me whether that piece is easy to read, where it is and whether it "
+"covers anything important. Look for a face or text from another source."
+
 #: guyrapu/ai/conversacion.py
 msgid ""
 "Eres el asistente de un streamer. Responde siempre en español, en prosa "
@@ -10909,14 +10924,39 @@ msgstr ""
 "No results. What responded to each test message appears here. Type a "
 "message and use Send."
 
+#. Traductores: título y texto del aviso previo a la prueba cuando OBS está
+#. cerrado.
+#: guyrapu/ui/ensayo_ventana.py
+msgid "Prueba sin directo"
+msgstr "Test without a live stream"
+
+#: guyrapu/ui/ensayo_ventana.py
+msgid ""
+"OBS está cerrado. Las alertas, los comandos y las metas responden igual, "
+"pero no se ven en el vídeo hasta abrir OBS."
+msgstr ""
+"OBS is closed. Alerts, commands and goals respond the same, but they do not"
+" appear on the video until you open OBS."
+
+#. Traductores: los tres botones del aviso, con letras de acceso distintas.
+#: guyrapu/ui/ensayo_ventana.py
+msgid "&Abrir OBS"
+msgstr "&Open OBS"
+
+#: guyrapu/ui/ensayo_ventana.py
+msgid "&Continuar sin OBS"
+msgstr "Continue &without OBS"
+
+#: guyrapu/ui/ensayo_ventana.py guyrapu/ui/escena_disenos.py
+#: guyrapu/ui/musica_dialogo_enlace.py guyrapu/ui/musica_editor_lista.py
+#: guyrapu/ui/restream_dialogos_destino.py
+msgid "Cance&lar"
+msgstr "&Cancel"
+
 #. Traductores: motivo de no poder probar sin directo estando conectado.
 #: guyrapu/ui/ensayo_ventana.py
 msgid "Desconecta el directo para probar sin él."
 msgstr "Disconnect the live stream to test without it."
-
-#: guyrapu/ui/ensayo_ventana.py
-msgid "Prueba sin directo"
-msgstr "Test without a live stream"
 
 #: guyrapu/ui/ensayo_ventana.py
 msgid "P&lataforma:"
@@ -10950,6 +10990,10 @@ msgstr "&Message:"
 #: guyrapu/ui/ensayo_ventana.py
 msgid "En&viar"
 msgstr "&Send"
+
+#: guyrapu/ui/ensayo_ventana.py
+msgid "Descri&bir cómo se ve"
+msgstr "Descri&be how it looks"
 
 #: guyrapu/ui/ensayo_ventana.py
 msgid "Res&ultados:"
@@ -11270,11 +11314,6 @@ msgstr "Sa&ve as…"
 #: guyrapu/ui/escena_disenos.py
 msgid "Eli&minar"
 msgstr "&Delete"
-
-#: guyrapu/ui/escena_disenos.py guyrapu/ui/musica_dialogo_enlace.py
-#: guyrapu/ui/musica_editor_lista.py guyrapu/ui/restream_dialogos_destino.py
-msgid "Cance&lar"
-msgstr "&Cancel"
 
 #: guyrapu/ui/escena_disenos.py
 #, python-brace-format
@@ -13753,6 +13792,16 @@ msgstr "Video frame"
 msgid "Consulta rápida en curso."
 msgstr "Quick question in progress."
 
+#. Traductores: nombre de la captura guardada que se manda a la IA.
+#: guyrapu/ui/ia_consulta_rapida.py
+msgid "Última prueba"
+msgstr "Last test"
+
+#. Traductores: empieza la respuesta cuando la IA describe la captura guardada.
+#: guyrapu/ui/ia_consulta_rapida.py
+msgid "Última prueba, ya fuera del vídeo: "
+msgstr "Last test, already off the video: "
+
 #: guyrapu/ui/ia_guardar_conversacion.py
 msgid "Guardar conversación"
 msgstr "Save conversation"
@@ -16179,10 +16228,6 @@ msgid "Traducir al"
 msgstr "Translate to"
 
 #: guyrapu/ui/preferencias_musica.py
-msgid "Responder en el chat cuando un pedido no se agrega"
-msgstr "Reply in chat when a request is not added"
-
-#: guyrapu/ui/preferencias_musica.py
 msgid "Pedidos del público"
 msgstr "Audience requests"
 
@@ -16229,6 +16274,10 @@ msgstr "Pending requests in total:"
 #: guyrapu/ui/preferencias_musica.py
 msgid "Pedidos pendientes en total"
 msgstr "Pending requests in total"
+
+#: guyrapu/ui/preferencias_musica.py
+msgid "Responder en el chat cuando un pedido no se agrega"
+msgstr "Reply in chat when a request is not added"
 
 #: guyrapu/ui/preferencias_musica.py
 msgid "Rechazar temas con palabras blo&queadas"
@@ -17856,21 +17905,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#: guyrapu/ui/ensayo_ventana.py
-msgid ""
-"OBS está cerrado. Las alertas, los comandos y las metas responden igual, "
-"pero no se ven en el vídeo hasta abrir OBS."
-msgstr ""
-"OBS is closed. Alerts, commands and goals respond the same, but they do not"
-" appear on the video until you open OBS."
-
-#. Traductores: los tres botones del aviso, con letras de acceso distintas.
-#: guyrapu/ui/ensayo_ventana.py
-msgid "&Abrir OBS"
-msgstr "&Open OBS"
-
-#: guyrapu/ui/ensayo_ventana.py
-msgid "&Continuar sin OBS"
-msgstr "Continue &without OBS"
 

@@ -15,8 +15,9 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.interaction import ensayo, informe_ensayo
 from guyrapu.obs import obs_activacion, obs_cliente, obs_lanzador
 from guyrapu.ui import (
-    ayuda_manual, confirmar, encuesta_en_vivo, formulario, gui_envio_chat,
-    lista_acciones, preguntas_en_vivo, tecla_escape)
+    ayuda_manual, confirmar, encuesta_en_vivo, ensayo_captura, formulario,
+    gui_envio_chat, ia_consulta_rapida, lista_acciones, preguntas_en_vivo,
+    tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.paleta import pintar_ventana
@@ -43,7 +44,9 @@ def terminar(frame):
     """Cierra el ensayo con la limpieza de una desconexión y lo que esta no toca."""
     frame._ensayo = False
     frame._reiniciar_datos_sesion()
-    gui_envio_chat.capa_de_video(frame).vaciar()
+    capa = gui_envio_chat.capa_de_video(frame)
+    capa.vaciar()
+    ensayo_captura.descartar(frame, capa)
     encuesta_en_vivo.descartar(frame)
     preguntas_en_vivo.vaciar(frame)
 
@@ -110,6 +113,7 @@ class VentanaEnsayo(wx.Dialog):
         self._frame = frame
         self.cerrado = False
         self._resultados = []
+        ensayo_captura.empezar(frame, gui_envio_chat.capa_de_video(frame))
         self._crear_controles()
         self._actualizar_tipos()
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
@@ -143,9 +147,12 @@ class VentanaEnsayo(wx.Dialog):
         self.btn_enviar = self._boton(panel, _("En&viar"))
         self.btn_enviar.SetDefault()
         self.btn_enviar.Bind(wx.EVT_BUTTON, self._enviar)
+        self.btn_describir = self._boton(panel, _("Descri&bir cómo se ve"))
+        self.btn_describir.Bind(wx.EVT_BUTTON, self._describir)
         self.btn_cerrar = self._boton(panel, _("&Cerrar"))
         self.btn_cerrar.Bind(wx.EVT_BUTTON, self._cerrar)
-        formulario.agregar_pie(vs, [self.btn_enviar, self.btn_cerrar])
+        formulario.agregar_pie(vs, [self.btn_enviar, self.btn_describir,
+                                    self.btn_cerrar])
         self._agregar(vs, panel, _("Res&ultados:"), "lista_resultados",
                       wx.ListBox)
         vs.GetChildren()[-1].SetProportion(1)
@@ -212,6 +219,10 @@ class VentanaEnsayo(wx.Dialog):
         self._frame.chat_vivo.encolar(registro)
         self.txt_mensaje.SetValue("")
         self.txt_mensaje.SetFocus()
+
+    def _describir(self, _evento=None):
+        self.btn_describir.SetFocus()
+        ia_consulta_rapida.consultar(self._frame)
 
     def agregar_resultado(self, registro, texto):
         """Escribe un resultado al final de la lista, con hora y mensaje."""

@@ -115,6 +115,29 @@ class TestPreguntaYPrompt(unittest.TestCase):
         self.assertNotIn("\n", conversacion.prompt_sistema(""))
 
 
+class TestDescripcionConVideo(unittest.TestCase):
+
+    def test_sin_texto_devuelve_la_descripcion(self):
+        self.assertEqual(
+            conversacion.descripcion_con_video("Juego al aire", ""),
+            "Juego al aire")
+        self.assertEqual(conversacion.descripcion_con_video("", ""), "")
+
+    def test_con_texto_suma_la_pieza_despues_de_la_escena(self):
+        texto = conversacion.descripcion_con_video("Juego al aire", "Hola")
+        self.assertIn("Juego al aire", texto)
+        self.assertIn("Guyrapu está mostrando en el vídeo: Hola.", texto)
+        self.assertLess(texto.index("Juego al aire"),
+                        texto.index("Guyrapu está mostrando"))
+
+    def test_con_texto_pide_leer_donde_esta_y_si_tapa(self):
+        texto = conversacion.descripcion_con_video("", "Hola")
+        for parte in ("se lee bien", "dónde está", "tapa algo importante",
+                      "una cara", "texto de otra fuente"):
+            with self.subTest(parte=parte):
+                self.assertIn(parte, texto)
+
+
 class TestMaxTokens(unittest.TestCase):
 
     def test_presupuestos(self):
