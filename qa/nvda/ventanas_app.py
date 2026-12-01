@@ -48,15 +48,11 @@ ATAJOS_FIJOS = (
     "Región siguiente: F6 (fija)",
     "Región anterior: Mayús+F6 (fija)",
     "Leer el último mensaje del chat: Ctrl+Mayús+1 (fija)",
-    "Leer el mensaje 2 desde el final del chat: Ctrl+Mayús+2 (fija)",
-    "Leer el mensaje 3 desde el final del chat: Ctrl+Mayús+3 (fija)",
-    "Leer el mensaje 4 desde el final del chat: Ctrl+Mayús+4 (fija)",
-    "Leer el mensaje 5 desde el final del chat: Ctrl+Mayús+5 (fija)",
-    "Leer el mensaje 6 desde el final del chat: Ctrl+Mayús+6 (fija)",
-    "Leer el mensaje 7 desde el final del chat: Ctrl+Mayús+7 (fija)",
-    "Leer el mensaje 8 desde el final del chat: Ctrl+Mayús+8 (fija)",
-    "Leer el mensaje 9 desde el final del chat: Ctrl+Mayús+9 (fija)",
-    "Leer el mensaje 10 desde el final del chat: Ctrl+Mayús+0 (fija)",
+    *(
+        f"Leer el mensaje {n} desde el final del chat: "
+        f"Ctrl+Mayús+{tecla} (fija)"
+        for n, tecla in zip(range(2, 11), "234567890")
+    ),
     "Filtro anterior del chat: Ctrl+Mayús+' (fija)",
     "Filtro siguiente del chat: Ctrl+Mayús+¡ (fija)",
 )
@@ -93,6 +89,8 @@ VENTANAS = (
         "acciones": [
             {"control": _VACIO_PROGRAMADOS, "gesto": "shift+f10",
              "espera": "Agregar"},
+            {"control": "Agregar", "gesto": "escape",
+             "espera": _VACIO_PROGRAMADOS},
         ],
     },
     {
@@ -120,6 +118,8 @@ VENTANAS = (
              "espera": "el historial está vacío"},
             {"control": _VACIO_HISTORIAL, "gesto": "shift+f10",
              "espera": "Conectar"},
+            {"control": "Conectar", "gesto": "escape",
+             "espera": _VACIO_HISTORIAL},
         ],
     },
     {
@@ -154,6 +154,8 @@ VENTANAS = (
         "acciones": [
             {"control": _(ventana_ia.FILA_GUIA), "gesto": "shift+f10",
              "espera": "Ver mensaje completo"},
+            {"control": "Ver mensaje completo…", "gesto": "escape",
+             "espera": _(ventana_ia.FILA_GUIA)},
         ],
     },
     {
@@ -264,6 +266,8 @@ VENTANAS = (
              "gesto": "space", "espera": "Fin de la cola de música"},
             {"control": "Fin de la cola de música; Familia: Música",
              "gesto": "shift+f10", "espera": "Reproducir sonido"},
+            {"control": "Reproducir sonido", "gesto": "escape",
+             "espera": "Fin de la cola de música; Familia: Música"},
         ],
     },
     {

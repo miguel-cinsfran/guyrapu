@@ -204,7 +204,8 @@ class TestVentanas(unittest.TestCase):
               "el historial está vacío"),
              ("Eliminar (el historial está vacío)",
               "el historial está vacío"),
-             (historial["primero"], "Conectar")])
+             (historial["primero"], "Conectar"),
+             ("Conectar", historial["primero"])])
 
     def test_las_cuatro_paginas_de_interaccion_tienen_su_entrada(self):
         esperadas = {
@@ -274,6 +275,8 @@ class TestVentanas(unittest.TestCase):
              "gesto": "space", "espera": "Fin de la cola de música"},
             {"control": "Fin de la cola de música; Familia: Música",
              "gesto": "shift+f10", "espera": "Reproducir sonido"},
+            {"control": "Reproducir sonido", "gesto": "escape",
+             "espera": "Fin de la cola de música; Familia: Música"},
         ])
 
     def test_preferencias_atajos_activa_cada_atajo_fijo(self):
@@ -342,14 +345,20 @@ class TestVentanas(unittest.TestCase):
         for nombre, primera in primeras.items():
             with self.subTest(nombre=nombre):
                 entrada = por_nombre[nombre]
-                accion = entrada["acciones"][-1]
-                self.assertEqual(accion["gesto"], "shift+f10")
-                self.assertEqual(accion["espera"], primera)
+                menu, cierre = entrada["acciones"][-2:]
+                self.assertEqual(menu["gesto"], "shift+f10")
+                self.assertEqual(menu["espera"], primera)
+                self.assertEqual(cierre["gesto"], "escape")
                 if nombre == "ia":
-                    self.assertEqual(accion["control"],
-                                     _(ventana_ia.FILA_GUIA))
+                    vacio = _(ventana_ia.FILA_GUIA)
+                    self.assertEqual(menu["control"], vacio)
+                    self.assertEqual(cierre["control"],
+                                     "Ver mensaje completo…")
                 else:
-                    self.assertEqual(accion["control"], entrada["primero"])
+                    vacio = entrada["primero"]
+                    self.assertEqual(menu["control"], vacio)
+                    self.assertEqual(cierre["control"], primera)
+                self.assertEqual(cierre["espera"], vacio)
 
     def test_cada_pagina_de_interaccion_se_puede_pedir_sola(self):
         for pedida in ("palabras", "encuestas", "preguntas", "medios"):
