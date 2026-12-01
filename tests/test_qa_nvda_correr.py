@@ -659,6 +659,8 @@ class TestApp(unittest.TestCase):
             mock.patch.object(correr.nvda_local, "lanzar"),
             mock.patch.object(correr.perfil, "armar_perfil"),
             mock.patch.object(correr.app, "Aplicacion", AplicacionFalsa),
+            mock.patch.object(correr.app.banco_app, "dialogo_nativo",
+                              return_value=None),
             mock.patch.object(correr.app.recorrido, "conducir",
                               side_effect=conducir),
             mock.patch.object(correr.app.reglas, "leer_catalogo_ingles",
