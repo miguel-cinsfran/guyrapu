@@ -18,3 +18,4 @@ tecla=shift+tab fase=vuelta dijo='Guardar claves botón Alt+ a' foco={nombre='Gu
 tecla=shift+tab fase=vuelta dijo='Secreto de cliente OAuth: edición contraseña Alt+ s en blanco' foco={nombre='Secreto de cliente OAuth:', rol='EDITABLETEXT', estados=['FOCUSABLE', 'PROTECTED'], valor='', atajo='Alt+s'}
 tecla=shift+tab fase=vuelta dijo='ID de cliente OAuth: edición Alt+ o en blanco' foco={nombre='ID de cliente OAuth:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+o'}
 tecla=shift+tab fase=vuelta dijo='Clave de API: edición Alt+ v en blanco' foco={nombre='Clave de API:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+v'}
+tecla=space fase=accion dijo='No hay sesión iniciada.' foco={nombre='Cerrar sesión (no hay sesión iniciada)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+e'} espera='No hay sesión iniciada' oída=True

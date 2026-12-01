@@ -22,3 +22,10 @@ tecla=shift+tab fase=vuelta dijo='Cantidad: cuadro combinado 20 contraído Alt+ 
 tecla=shift+tab fase=vuelta dijo='Mostrar filtros casilla de verificación sin marcar Alt+ l' foco={nombre='Mostrar filtros', rol='CHECKBOX', estados=['FOCUSABLE'], valor='', atajo='Alt+l'}
 tecla=shift+tab fase=vuelta dijo='Buscar botón Alt+ b' foco={nombre='Buscar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+b'}
 tecla=shift+tab fase=vuelta dijo='Buscar o pegar enlace: cuadro combinado contraído edición Alt+ u en blanco' foco={nombre='', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+u'}
+tecla=downArrow fase=accion dijo='Vídeo WebM' foco={nombre='Formato:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Vídeo WebM', atajo='Alt+f'}
+tecla=downArrow fase=accion dijo='Audio original' foco={nombre='Formato:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Audio original', atajo='Alt+f'}
+tecla=downArrow fase=accion dijo='Audio MP3' foco={nombre='Formato:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Audio MP3', atajo='Alt+f'}
+tecla=downArrow fase=accion dijo='Audio M4A' foco={nombre='Formato:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Audio M4A', atajo='Alt+f'}
+tecla=downArrow fase=accion dijo='Audio Opus' foco={nombre='Formato:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Audio Opus', atajo='Alt+f'}
+tecla=downArrow fase=accion dijo='Audio FLAC' foco={nombre='Formato:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Audio FLAC', atajo='Alt+f'}
+tecla=tab fase=accion dijo='Calidad: cuadro combinado Este formato no tiene calidad para elegir contraído Alt+ d' foco={nombre='Calidad:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Este formato no tiene calidad para elegir', atajo='Alt+d'} espera='Este formato no tiene calidad para elegir' oída=True
