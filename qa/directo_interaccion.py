@@ -24,6 +24,7 @@ if _RUTA_QA not in sys.path:
     sys.path.insert(0, _RUTA_QA)
 from directo_chat import mensaje_en_respuesta  # noqa: E402
 from directo_real import ARRANQUE_NORMAL  # noqa: E402
+from ventanas_escritorio import buscar  # noqa: E402
 
 DATOS = ("comandos", "disparadores", "encuestas", "metas")
 MARCA = "QA_DIRECTO_INTERACCION"
@@ -248,10 +249,9 @@ def _rotulo_limpio(texto) -> str:
 
 
 def _menu_item(principal, rotulo, segundos=20):
-    from pywinauto import Desktop
     fin = time.time() + segundos
     while time.time() < fin:
-        raices = [principal] + list(Desktop(backend="uia").windows())
+        raices = [principal] + buscar()
         for raiz in raices:
             for control in raiz.descendants(control_type="MenuItem"):
                 if rotulo.lower() in _rotulo_limpio(

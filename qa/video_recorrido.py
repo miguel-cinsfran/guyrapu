@@ -16,6 +16,7 @@ from pathlib import Path
 
 import antes_de_transmitir
 import directo_real as dr
+import ventanas_escritorio
 import video_chrome
 import video_consentimiento
 from video_controles import (FalloPaso, activar_item, activar_menu, buscar,
@@ -89,22 +90,15 @@ def sesion_guardada(ruta_datos, segundos: int = 0) -> bool:
 
 def ventana_principal(segundos: int = 90):
     """Ventana principal cuyo título empieza con «Guyrapu»."""
-    from pywinauto import Desktop
     fin = time.time() + segundos
     vistos = set()
     while time.time() < fin:
-        try:
-            for ventana in Desktop(backend="uia").windows():
-                try:
-                    titulo = (ventana.window_text() or "").strip()
-                except Exception:
-                    continue
-                if titulo.startswith("Guyrapu"):
-                    return ventana
-                if titulo:
-                    vistos.add(titulo)
-        except Exception:
-            pass
+        for handle, titulo, _pid in ventanas_escritorio.ventanas_visibles():
+            titulo = (titulo or "").strip()
+            if titulo.startswith("Guyrapu"):
+                return ventanas_escritorio.contenedor(handle)
+            if titulo:
+                vistos.add(titulo)
         time.sleep(0.5)
     raise RuntimeError("no apareció la ventana principal que empieza con "
                        f"«Guyrapu»; vistas: {sorted(vistos)}")

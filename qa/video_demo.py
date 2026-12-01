@@ -24,6 +24,7 @@ import video_chrome  # noqa: E402
 import video_consentimiento  # noqa: E402
 import video_montaje as montaje  # noqa: E402
 from conducir import contestar_salir_si_aparece  # noqa: E402
+from ventanas_escritorio import buscar  # noqa: E402
 from video_recorrido import (  # noqa: E402
     DEMO_PRIVACIDAD, DEMO_TITULO, Corte, FalloPaso, Recorrido,
     cliente_de_la_copia, consentir, iniciar, minimizar_consola, paso_de,
@@ -36,8 +37,7 @@ _SIN_GUARDAR = SimpleNamespace(guardar_campo=lambda *args: None)
 
 
 def _no_molestar():
-    from pywinauto import Desktop
-    for ventana in Desktop(backend="uia").windows():
+    for ventana in buscar():
         try:
             for control in ventana.descendants():
                 try:

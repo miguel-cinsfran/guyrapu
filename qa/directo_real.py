@@ -48,6 +48,7 @@ sys.path.insert(0, str(RAIZ / "qa"))
 from guyrapu.core.config import APP_NAME  # noqa: E402
 
 from antes_de_transmitir import _dialogo_hijo, esperar_directo  # noqa: E402
+from ventanas_escritorio import buscar  # noqa: E402
 from conducir import contestar_salir_si_aparece
 
 PREFIJO_TITULO = "Prueba de Guyrapu"
@@ -467,18 +468,11 @@ def _escritorio():
 
 
 def _ventana(titulo_parcial: str, segundos: int = 30):
-    from pywinauto import Desktop
     fin = time.time() + segundos
     while time.time() < fin:
-        try:
-            for ventana in Desktop(backend="uia").windows():
-                try:
-                    if titulo_parcial in (ventana.window_text() or ""):
-                        return ventana
-                except Exception:
-                    pass
-        except Exception:
-            pass
+        encontradas = buscar(titulo=titulo_parcial)
+        if encontradas:
+            return encontradas[0]
         time.sleep(0.5)
     raise RuntimeError(f"no apareció la ventana «{titulo_parcial}»")
 

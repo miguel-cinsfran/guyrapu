@@ -28,6 +28,7 @@ from sonda import VAR_DESTINO, VAR_ORDENES, VAR_RESULTADOS  # noqa: E402
 import capturas  # noqa: E402
 import foco_ventanas  # noqa: E402
 import fugas_banco  # noqa: E402
+from ventanas_escritorio import contenedor, ventanas_visibles  # noqa: E402
 
 TIEMPO_ORDEN = 20.0
 _TIEMPOS: list[dict] = []
@@ -446,16 +447,13 @@ def _candidatas_uia(Desktop):
     El tope por reloj no protegia de esto: una sola pasada tarda mas que el
     tope entero y no se puede interrumpir desde fuera.
     """
-    raices = list(Desktop(backend="uia").windows(top_level_only=True))
-    for w in raices:
-        yield w
-    for w in raices:
-        try:
-            if not es_ventana_de_la_app(w.element_info.name):
-                continue
-        except Exception:
+    raices = ventanas_visibles()
+    for handle, _titulo, _pid in raices:
+        yield contenedor(handle)
+    for handle, titulo, _pid in raices:
+        if not es_ventana_de_la_app(titulo):
             continue
-        for d in w.descendants():
+        for d in contenedor(handle).descendants():
             yield d
 
 

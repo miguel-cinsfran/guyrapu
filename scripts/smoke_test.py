@@ -41,6 +41,7 @@ from guyrapu.core.config import APP_NAME  # noqa: E402
 # El mutex vive en instancia.py, que es puro y no arrastra wx: una sola
 # fuente en vez del nombre duplicado.
 from guyrapu.core.instancia import _NOMBRE_MUTEX as _MUTEX_INSTANCIA  # noqa: E402
+from qa.ventanas_escritorio import contenedor, es_descendiente, ventanas_visibles  # noqa: E402
 
 # Tipos de control que deben tener SIEMPRE un nombre accesible (lo que NVDA
 # anuncia al llegar a ellos con Tab). Si alguno aparece sin nombre, es un fallo
@@ -111,9 +112,6 @@ _MENSAJE_INSTANCIA_ABIERTA = (
 # arrancar (imports de wx, libVLC), y un plazo corto daba falsos negativos.
 _PLAZO_VENTANA = 40
 
-# Tope al subir por el mapa de padres: un ciclo no puede colgar la fase 3.
-_TOPE_PROFUNDIDAD = 256
-
 
 def ventana_es_de_la_aplicacion(titulo: str, nombre_proceso: str) -> bool:
     """Indica si título y proceso identifican la ventana de la aplicación."""
@@ -145,30 +143,6 @@ def hay_otra_instancia_abierta(nombre: str = _MUTEX_INSTANCIA) -> bool:
         return ctypes.get_last_error() == _ERROR_ACCESS_DENIED
     except Exception:
         return False
-
-
-def es_descendiente(pid: int, raiz: int, padres: dict[int, int]) -> bool:
-    """Indica si pid es raiz o desciende de ella según el mapa de padres.
-
-    El mapa es pid -> ppid, una foto de los procesos en un instante. Sube
-    por los padres con tope de profundidad, así un ciclo en el mapa devuelve
-    False en vez de colgarse.
-    """
-    if pid == raiz:
-        return True
-    vistos = set()
-    actual = pid
-    for _ in range(_TOPE_PROFUNDIDAD):
-        if actual in vistos:
-            return False
-        vistos.add(actual)
-        padre = padres.get(actual)
-        if padre is None:
-            return False
-        if padre == raiz:
-            return True
-        actual = padre
-    return False
 
 
 def mensaje_fallo_ventana(proceso_vivo: bool, ventanas_ajenas: list,
@@ -360,7 +334,7 @@ def fase3_accesibilidad() -> bool:
         return True
     try:
         import time
-        from pywinauto import Application, Desktop
+        from pywinauto import Application
     except ImportError:
         print("  [saltada] pywinauto no está instalado.  pip install pywinauto")
         return True
@@ -381,32 +355,27 @@ def fase3_accesibilidad() -> bool:
     ventanas_ajenas = []
 
     def _buscar_ventana(raiz=None, padres=None):
-        # Iteramos los top-level del escritorio y casamos por título. Es más
-        # fiable con backend UIA que window(title_re=...).exists(), y nos da
-        # directamente el wrapper sobre el que recorrer descendientes.
+        # Enumeramos por win32 y armamos el contenedor UIA solo de la
+        # candidata: recorrer el escritorio con UI Automation se cuelga
+        # esperando a cualquier ventana ajena que no conteste.
         # Con raiz conocida, las ventanas con ese título que no sean del árbol
         # lanzado se ignoran (quedan anotadas para el mensaje de fallo).
-        try:
-            for w in Desktop(backend="uia").windows():
-                try:
-                    titulo = w.window_text() or ""
-                    if not titulo.startswith(_PREFIJO_TITULO):
-                        continue
-                    pid = w.element_info.process_id
-                    nombre_proceso = _nombre_proceso(pid)
-                    # El título no basta: una carpeta abierta puede llamarse igual.
-                    if not ventana_es_de_la_aplicacion(titulo, nombre_proceso):
-                        ventanas_ajenas.append(nombre_proceso or "desconocido")
-                        continue
-                    if (raiz is not None and padres is not None
-                            and not es_descendiente(pid, raiz, padres)):
-                        ventanas_ajenas.append(f"proceso {pid}")
-                        continue
-                    return w
-                except Exception:
+        for handle, titulo, pid in ventanas_visibles():
+            try:
+                if not titulo.startswith(_PREFIJO_TITULO):
                     continue
-        except Exception:
-            pass
+                nombre_proceso = _nombre_proceso(pid)
+                # El título no basta: una carpeta abierta puede llamarse igual.
+                if not ventana_es_de_la_aplicacion(titulo, nombre_proceso):
+                    ventanas_ajenas.append(nombre_proceso or "desconocido")
+                    continue
+                if (raiz is not None and padres is not None
+                        and not es_descendiente(pid, raiz, padres)):
+                    ventanas_ajenas.append(f"proceso {pid}")
+                    continue
+                return contenedor(handle)
+            except Exception:
+                continue
         return None
 
     # Si ya hay una ventana de la aplicación, es del dueño u otra corrida:
