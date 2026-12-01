@@ -11,10 +11,10 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import _, N_
 
 # Las dos entradas del menú de eventos comparten esta etiqueta.
-ABRIR_DIRECTO = _("&Abrir directo")
+ABRIR_DIRECTO = N_("&Abrir directo")
 
 
 def menu_destino(destino, acciones):
@@ -36,9 +36,9 @@ def menu_evento(acciones, enlaces):
     _accion(menu, _("&Copiar enlaces") + "\tCtrl+C", acciones.copiar)
     _accion(menu, _("Copiar &información"), acciones.copiar_informacion)
     if len(enlaces) > 1:
-        menu.AppendSubMenu(_menu_enlaces(acciones, enlaces), ABRIR_DIRECTO)
+        menu.AppendSubMenu(_menu_enlaces(acciones, enlaces), _(ABRIR_DIRECTO))
     else:
-        _accion(menu, ABRIR_DIRECTO, acciones.abrir)
+        _accion(menu, _(ABRIR_DIRECTO), acciones.abrir)
     _accion(menu, _("&Estadísticas") + "\tEnter", acciones.estadisticas)
     return menu
 

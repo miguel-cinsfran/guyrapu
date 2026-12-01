@@ -1340,6 +1340,25 @@ class PruebaPaginaEventos(unittest.TestCase):
             [elemento.GetItemLabel()
              for elemento in abrir.GetSubMenu().GetMenuItems()])
 
+    def test_abrir_directo_sale_en_el_idioma_vigente_al_armar_el_menu(self):
+        from guyrapu.ui import restream_menus
+
+        acciones = mock.Mock()
+        with con_pseudo():
+            unico = restream_menus.menu_evento(
+                acciones, [("TikTok: uno", "https://a")])
+            self.addCleanup(unico.Destroy)
+            con_hijos = restream_menus.menu_evento(
+                acciones, [("TikTok: uno", "https://a"),
+                           ("YouTube: dos", "https://b")])
+            self.addCleanup(con_hijos.Destroy)
+            rotulos = [elemento.GetItemLabel()
+                       for elemento in unico.GetMenuItems()]
+            rotulos_hijos = [elemento.GetItemLabel()
+                             for elemento in con_hijos.GetMenuItems()]
+        self.assertIn("[¡&Abrir directo!]", rotulos)
+        self.assertIn("[¡&Abrir directo!]", rotulos_hijos)
+
     def test_p12_copiar_informacion_copia_el_detalle(self):
         evento = self._evento()
         pagina = self._pagina(leer_eventos=lambda tipo: [evento])
