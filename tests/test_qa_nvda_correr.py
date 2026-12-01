@@ -19,8 +19,8 @@ from types import SimpleNamespace
 from unittest import mock
 
 from qa import foco_ventanas
-from qa.nvda import (canario, correr, devolver, nvda_local, seguridad,
-                     trampas, ventanas_app)
+from qa.nvda import (canario, correr, devolver, nvda_local, pasadas,
+                     seguridad, trampas, ventanas_app)
 
 INSTALADO = r"C:\Program Files\NVDA\nvda.exe"
 SONDAS = [nombre for nombre, datos in trampas.VENTANAS.items()
@@ -507,6 +507,31 @@ class TestReglas(unittest.TestCase):
         self.assertEqual(codigo, correr.COD_INSTRUMENTO)
         lineas = escribir.call_args[0][0]
         self.assertTrue(any("Otra" in linea for linea in lineas))
+
+
+class TestVentanasSinRecorrer(unittest.TestCase):
+
+    def test_el_informe_conserva_las_lineas_y_sale_instrumento(self):
+        lineas = ["--- a: A ---",
+                  "sin recorrer b: no se llegó con Tab a X"]
+        error = pasadas.VentanasSinRecorrer(["b"], lineas)
+        informe = mock.Mock(return_value=Path("informe"))
+        with (
+            mock.patch.object(correr, "_corrida", side_effect=error),
+            mock.patch.object(correr, "_escribir_informe", informe),
+            mock.patch("builtins.print"),
+        ):
+            codigo = correr._con_canario(
+                SimpleNamespace(), mock.Mock(cortado=False), Path("copia"),
+                "usar", INSTALADO, None)
+        self.assertEqual(codigo, correr.COD_INSTRUMENTO)
+        self.assertNotIn(codigo,
+                         (correr.COD_OK, correr.app.COD_TRANSCRIPCION))
+        escritas = informe.call_args.args[0]
+        self.assertIn("--- a: A ---", escritas)
+        self.assertIn("sin recorrer b: no se llegó con Tab a X", escritas)
+        self.assertTrue(any("instrumento roto" in linea
+                            for linea in escritas))
 
 
 class TestInformeDeTiempos(unittest.TestCase):

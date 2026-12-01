@@ -369,8 +369,9 @@ def recorrer_pasada(cliente, args, lineas, revisar=None, resultado=None,
                     except InstrumentoRoto as exc:
                         if not perdonar:
                             raise
-                        print(f"sin recorrer {entrada['nombre']}: {exc}",
-                              flush=True)
+                        motivo = f"sin recorrer {entrada['nombre']}: {exc}"
+                        print(motivo, flush=True)
+                        lineas.append(motivo)
                         continue
                     if resultado is not None:
                         resultado["recorridas"].add(entrada["nombre"])

@@ -10,7 +10,6 @@ ventana es agregar una entrada.
 
 from __future__ import annotations
 
-from guyrapu.ai import ventana_ia
 from guyrapu.core.eventos_sonido import CATALOGO, FAMILIAS, NOMBRES
 from guyrapu.core.idioma import _
 from guyrapu.downloads.opciones_formato import (
@@ -74,12 +73,12 @@ _FLECHAS_A_FLAC = (_VALORES_FORMATO.index("flac")
                    - _VALORES_FORMATO.index("mp4"))
 
 
-def _menu_de_lista(fila, primera):
+def _menu_de_lista(fila, primera, opcion):
     """Abre el menú de una lista, baja a su primera opción y lo cierra."""
     return [
         {"control": fila, "gesto": "shift+f10", "espera": "Contexto"},
         {"control": "Contexto", "gesto": "downArrow", "espera": primera},
-        {"control": primera, "gesto": "escape", "espera": fila},
+        {"control": opcion, "gesto": "escape", "espera": fila},
     ]
 
 
@@ -93,7 +92,8 @@ def _acciones_sonidos():
                 for nombre, familia in filas]
     primera = buscar_prefijo(nombres, 1, "n")
     fin_cola = buscar_prefijo(nombres, primera + 1, "f")
-    return _menu_de_lista(visibles[0], "Reproducir sonido") + [
+    return _menu_de_lista(
+        visibles[0], "Reproducir sonido", "Reproducir sonido") + [
         {"control": visibles[0], "gesto": "n", "espera": nombres[primera]},
         {"control": visibles[primera], "gesto": "space",
          "espera": visibles[primera]},
@@ -114,7 +114,6 @@ VENTANAS = (
         "menu": "Interacción > Mensajes automáticos",
         "titulo": "Interacción",
         "primero": _VACIO_PROGRAMADOS,
-        "acciones": _menu_de_lista(_VACIO_PROGRAMADOS, "Agregar"),
     },
     {
         "nombre": "comandos",
@@ -139,7 +138,7 @@ VENTANAS = (
              "espera": "el historial está vacío"},
             {"control": "Eliminar (el historial está vacío)",
              "espera": "el historial está vacío"},
-            *_menu_de_lista(_VACIO_HISTORIAL, "Conectar"),
+            *_menu_de_lista(_VACIO_HISTORIAL, "Conectar", "Conectar\tEnter"),
         ],
     },
     {
@@ -171,8 +170,6 @@ VENTANAS = (
         "menu": "Ver > Preguntar a la IA sobre la imagen…",
         "titulo": _("Preguntar a la IA"),
         "primero": "Mensaje",
-        "acciones": _menu_de_lista(_(ventana_ia.FILA_GUIA),
-                                   "Ver mensaje completo…"),
     },
     {
         "nombre": "voces",

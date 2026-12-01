@@ -206,7 +206,7 @@ class TestVentanas(unittest.TestCase):
               "el historial está vacío"),
              (historial["primero"], "Contexto"),
              ("Contexto", "Conectar"),
-             ("Conectar", historial["primero"])])
+             ("Conectar\tEnter", historial["primero"])])
 
     def test_las_cuatro_paginas_de_interaccion_tienen_su_entrada(self):
         esperadas = {
@@ -344,34 +344,25 @@ class TestVentanas(unittest.TestCase):
             [{"control": "Formato:", "gesto": "downArrow"}] * flechas
             + [{"control": "Formato:", "gesto": "tab", "espera": calidad}])
 
-    def test_las_listas_con_entrada_abren_su_menu_contextual(self):
-        from guyrapu.ai import ventana_ia
+    def test_historial_abre_su_menu_contextual(self):
         from guyrapu.core.idioma import _
 
         por_nombre = {entrada["nombre"]: entrada
                       for entrada in ventanas_app.VENTANAS}
-        primeras = {
-            "historial": _("&Conectar").replace("&", ""),
-            "ia": _("Ver mensaje completo…"),
-            "interaccion": _("A&gregar").replace("&", ""),
-        }
-        for nombre, primera in primeras.items():
-            with self.subTest(nombre=nombre):
-                entrada = por_nombre[nombre]
-                menu, abrir, cierre = entrada["acciones"][-3:]
-                if nombre == "ia":
-                    vacio = _(ventana_ia.FILA_GUIA)
-                else:
-                    vacio = entrada["primero"]
-                self.assertEqual(
-                    (menu["control"], menu["gesto"], menu["espera"]),
-                    (vacio, "shift+f10", "Contexto"))
-                self.assertEqual(
-                    (abrir["control"], abrir["gesto"], abrir["espera"]),
-                    ("Contexto", "downArrow", primera))
-                self.assertEqual(
-                    (cierre["control"], cierre["gesto"], cierre["espera"]),
-                    (primera, "escape", vacio))
+        entrada = por_nombre["historial"]
+        menu, abrir, cierre = entrada["acciones"][-3:]
+        primera = _("&Conectar").replace("&", "")
+        self.assertEqual(
+            (menu["control"], menu["gesto"], menu["espera"]),
+            (entrada["primero"], "shift+f10", "Contexto"))
+        self.assertEqual(
+            (abrir["control"], abrir["gesto"], abrir["espera"]),
+            ("Contexto", "downArrow", primera))
+        self.assertEqual(
+            (cierre["control"], cierre["gesto"], cierre["espera"]),
+            ("Conectar\tEnter", "escape", entrada["primero"]))
+        self.assertNotIn("acciones", por_nombre["ia"])
+        self.assertNotIn("acciones", por_nombre["interaccion"])
 
     def test_cada_pagina_de_interaccion_se_puede_pedir_sola(self):
         for pedida in ("palabras", "encuestas", "preguntas", "medios"):
@@ -533,6 +524,29 @@ class TestVentana(unittest.TestCase):
             app._ventana(BancoFalso(True), mock.Mock(), entrada,
                          7, set(), False)
         self.assertEqual(visto["acciones"], entrada["acciones"])
+
+    def test_recorrer_pasada_perdonada_deja_el_motivo_en_las_lineas(self):
+        entrada = ventanas_app.VENTANAS[0]
+        lineas = []
+        resultado = {}
+        with (
+            mock.patch.object(app, "Aplicacion", return_value=mock.Mock()),
+            mock.patch.object(app, "seleccion", return_value=[entrada]),
+            mock.patch.object(app, "_pid", return_value=7),
+            mock.patch.object(
+                app, "_ventana",
+                side_effect=app.InstrumentoRoto(
+                    "no se llegó con Tab a X")),
+            mock.patch.object(app.reglas, "leer_catalogo_ingles",
+                              return_value=set()),
+            mock.patch("builtins.print"),
+        ):
+            app.recorrer_pasada(
+                mock.Mock(), SimpleNamespace(ventana=None, aprobar=False),
+                lineas, perdonar=True, resultado=resultado)
+        self.assertIn("sin recorrer preferencias: no se llegó con Tab a X",
+                      lineas)
+        self.assertNotIn("preferencias", resultado["recorridas"])
 
     def test_contesta_el_cuadro_previo_si_aparece(self):
         entrada = next(item for item in ventanas_app.VENTANAS

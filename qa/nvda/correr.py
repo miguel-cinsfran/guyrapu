@@ -313,6 +313,7 @@ def _con_canario(args, vigilante, ruta_copia, accion, instalado,
         codigo = app.COD_TRANSCRIPCION
     except InstrumentoRoto as exc:
         print(f"Instrumento roto: {exc}")
+        lineas = getattr(exc, "lineas", lineas)
         lineas.append(f"instrumento roto: {exc}")
         codigo = COD_INSTRUMENTO
     ruta = _escribir_informe(lineas)

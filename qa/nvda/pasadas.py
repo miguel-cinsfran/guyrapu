@@ -14,6 +14,16 @@ import copy
 from qa.nvda import app, transcripcion
 
 
+class VentanasSinRecorrer(app.InstrumentoRoto):
+    """Quedaron ventanas pedidas sin recorrer en ninguna pasada."""
+
+    def __init__(self, faltantes, lineas):
+        super().__init__(
+            "sin recorrer "
+            + ", ".join(f"«{nombre}»" for nombre in faltantes))
+        self.lineas = lineas
+
+
 def _confirmar(cliente, args, nombres, lecturas, lineas, revisar):
     """La segunda lectura de cada ventana distinta decide su candidata."""
     if not nombres:
@@ -65,9 +75,7 @@ def recorrer(cliente, args, iniciales=(), revisar=None) -> list:
                    revisar)
     faltantes = [nombre for nombre in nombres if nombre not in recorridas]
     if faltantes:
-        raise app.InstrumentoRoto(
-            "sin recorrer "
-            + ", ".join(f"«{nombre}»" for nombre in faltantes))
+        raise VentanasSinRecorrer(faltantes, lineas)
     if diferentes:
         raise app.TranscripcionCambiada(lineas)
     return lineas
