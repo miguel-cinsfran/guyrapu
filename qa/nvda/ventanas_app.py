@@ -11,9 +11,11 @@ ventana es agregar una entrada.
 from __future__ import annotations
 
 from guyrapu.ai import ventana_ia
+from guyrapu.core.eventos_sonido import CATALOGO, FAMILIAS, NOMBRES
 from guyrapu.core.idioma import _
 from guyrapu.downloads.opciones_formato import (
     FORMATOS, etiquetas_de_calidad)
+from guyrapu.ui.busqueda_lista import buscar_prefijo
 
 # Los nombres de las categorías de Preferencias, en el orden de la app.
 PAGINAS_PREFERENCIAS = (
@@ -56,11 +58,9 @@ ATAJOS_FIJOS = (
 )
 
 # En una lista, el primero es el elemento seleccionado, no la lista. Los
-# primeros de Atajos, Cola de lectura y Lectura salen de los valores de
-# fábrica: el carril abre la app con una carpeta de datos aislada y vacía.
-# Los textos de lista vacía de historial y mensajes automáticos son copias
-# del VACIO de su módulo de guyrapu/ui: importarlos exigiría wx acá, donde
-# no se usa. test_qa_nvda_app los vigila.
+# primeros de Atajos, Cola y Lectura salen de fábrica: el carril abre la
+# app con datos aislados y vacíos. Los vacíos de historial y mensajes son
+# copias de guyrapu/ui porque importarlos exigiría wx acá. Los vigila la prueba.
 _VACIO_HISTORIAL = (
     "No hay entradas de YouTube. Aquí aparecen los directos y vídeos de "
     "YouTube que hayas visto. Conecta un directo o abre un vídeo para verlos "
@@ -72,6 +72,31 @@ _VACIO_PROGRAMADOS = (
 _VALORES_FORMATO = [valor for _etiqueta, valor in FORMATOS]
 _FLECHAS_A_FLAC = (_VALORES_FORMATO.index("flac")
                    - _VALORES_FORMATO.index("mp4"))
+
+
+def _acciones_sonidos():
+    """Las filas del catálogo en el orden visible y la secuencia pedida."""
+    familias = dict(FAMILIAS)
+    filas = [(_(NOMBRES[evento.clave]), _(familias[evento.familia]))
+             for evento in CATALOGO]
+    nombres = [nombre for nombre, _familia in filas]
+    visibles = [f"{nombre}; Familia: {familia}"
+                for nombre, familia in filas]
+    primera = buscar_prefijo(nombres, 1, "n")
+    fin_cola = buscar_prefijo(nombres, primera + 1, "f")
+    return [
+        {"control": visibles[0], "gesto": "shift+f10",
+         "espera": "Reproducir sonido"},
+        {"control": "Reproducir sonido", "gesto": "escape",
+         "espera": visibles[0]},
+        {"control": visibles[0], "gesto": "n", "espera": nombres[primera]},
+        {"control": visibles[primera], "gesto": "space",
+         "espera": visibles[primera]},
+        {"control": visibles[primera], "gesto": "f",
+         "espera": nombres[fin_cola]},
+    ]
+
+
 VENTANAS = (
     {
         "nombre": "preferencias",
@@ -242,29 +267,7 @@ VENTANAS = (
         "primero": "Tema de sonido:",
         "pagina": "Sonidos",
         "paginas": PAGINAS_PREFERENCIAS,
-        "acciones": [
-            {"control": "Acción completada; Familia: Completado",
-             "gesto": "space",
-             "espera": "Acción completada; Familia: Completado"},
-            {"control": "Acción completada; Familia: Completado",
-             "gesto": "f", "espera": "Formatos no disponibles"},
-            {"control": "Formatos no disponibles; Familia: Error",
-             "gesto": "i"},
-            {"control": "Fin del directo; Familia: Transmisión y directo",
-             "gesto": "n"},
-            {"control": "Fin del directo; Familia: Transmisión y directo",
-             "gesto": "space"},
-            {"control": "Fin del directo; Familia: Transmisión y directo",
-             "gesto": "d"},
-            {"control": "Fin del directo; Familia: Transmisión y directo",
-             "gesto": "e"},
-            {"control": "Fin del directo; Familia: Transmisión y directo",
-             "gesto": "space", "espera": "Fin de la cola de música"},
-            {"control": "Fin de la cola de música; Familia: Música",
-             "gesto": "shift+f10", "espera": "Reproducir sonido"},
-            {"control": "Reproducir sonido", "gesto": "escape",
-             "espera": "Fin de la cola de música; Familia: Música"},
-        ],
+        "acciones": _acciones_sonidos(),
     },
     {
         "nombre": "preferencias_atajos",

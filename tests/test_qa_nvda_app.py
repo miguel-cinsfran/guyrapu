@@ -250,32 +250,44 @@ class TestVentanas(unittest.TestCase):
                      gui_preferencias.PreferenciasDialog._entradas(falso)]
         self.assertEqual(list(ventanas_app.PAGINAS_PREFERENCIAS), etiquetas)
 
-    def test_las_acciones_de_sonidos_recorren_menu_letra_y_casilla(self):
-        entrada = next(e for e in ventanas_app.VENTANAS
-                       if e["nombre"] == "preferencias_sonidos")
-        self.assertEqual(entrada["acciones"], [
-            {"control": "Acción completada; Familia: Completado",
-             "gesto": "space",
-             "espera": "Acción completada; Familia: Completado"},
-            {"control": "Acción completada; Familia: Completado",
-             "gesto": "f", "espera": "Formatos no disponibles"},
-            {"control": "Formatos no disponibles; Familia: Error",
-             "gesto": "i"},
-            {"control": "Fin del directo; Familia: Transmisión y directo",
-             "gesto": "n"},
-            {"control": "Fin del directo; Familia: Transmisión y directo",
-             "gesto": "space"},
-            {"control": "Fin del directo; Familia: Transmisión y directo",
-             "gesto": "d"},
-            {"control": "Fin del directo; Familia: Transmisión y directo",
-             "gesto": "e"},
-            {"control": "Fin del directo; Familia: Transmisión y directo",
-             "gesto": "space", "espera": "Fin de la cola de música"},
-            {"control": "Fin de la cola de música; Familia: Música",
-             "gesto": "shift+f10", "espera": "Reproducir sonido"},
+    def test_las_acciones_de_sonidos_siguen_el_orden_del_catalogo(self):
+        from guyrapu.core.eventos_sonido import CATALOGO, FAMILIAS, NOMBRES
+        from guyrapu.core.idioma import _
+        from guyrapu.downloads import opciones_formato
+        from guyrapu.ui.busqueda_lista import buscar_prefijo
+
+        familias = dict(FAMILIAS)
+        filas = [(_(NOMBRES[evento.clave]),
+                  _(familias[evento.familia]))
+                 for evento in CATALOGO]
+        nombres = [nombre for nombre, _familia in filas]
+        visibles = [f"{nombre}; Familia: {familia}"
+                    for nombre, familia in filas]
+        primera = buscar_prefijo(nombres, 1, "n")
+        fin_cola = buscar_prefijo(nombres, primera + 1, "f")
+        self.assertEqual(nombres[fin_cola], _(NOMBRES["musica_fin"]))
+
+        por_nombre = {entrada["nombre"]: entrada
+                      for entrada in ventanas_app.VENTANAS}
+        self.assertEqual(por_nombre["preferencias_sonidos"]["acciones"], [
+            {"control": visibles[0], "gesto": "shift+f10",
+             "espera": "Reproducir sonido"},
             {"control": "Reproducir sonido", "gesto": "escape",
-             "espera": "Fin de la cola de música; Familia: Música"},
+             "espera": visibles[0]},
+            {"control": visibles[0], "gesto": "n",
+             "espera": nombres[primera]},
+            {"control": visibles[primera], "gesto": "space",
+             "espera": visibles[primera]},
+            {"control": visibles[primera], "gesto": "f",
+             "espera": nombres[fin_cola]},
         ])
+
+        valores = [valor for _etiqueta, valor in opciones_formato.FORMATOS]
+        flechas = valores.index("flac") - valores.index("mp4")
+        self.assertEqual(
+            [paso["control"]
+             for paso in por_nombre["descargas"]["acciones"][:flechas]],
+            ["Formato:"] * flechas)
 
     def test_preferencias_atajos_activa_cada_atajo_fijo(self):
         from guyrapu.core import config as cfg
@@ -332,15 +344,22 @@ class TestVentanas(unittest.TestCase):
     def test_las_listas_con_entrada_abren_su_menu_contextual(self):
         from guyrapu.ai import ventana_ia
         from guyrapu.core.idioma import _
+        from guyrapu.ui import menu_lista
+        from guyrapu.ui.lista_pura import Accion
+
+        def menu_visible(texto, tecla=None):
+            accion = Accion("prueba", texto, lambda: None, tecla=tecla)
+            return menu_lista.etiqueta_de_menu(accion).replace("&", "")
 
         por_nombre = {entrada["nombre"]: entrada
                       for entrada in ventanas_app.VENTANAS}
         primeras = {
-            "historial": "Conectar",
-            "ia": "Ver mensaje completo",
-            "interaccion": "Agregar",
+            "historial": ("Conectar", _("&Conectar"), "intro"),
+            "ia": ("Ver mensaje completo",
+                   _("Ver mensaje completo…"), "intro"),
+            "interaccion": ("Agregar", _("A&gregar"), None),
         }
-        for nombre, primera in primeras.items():
+        for nombre, (primera, texto, tecla) in primeras.items():
             with self.subTest(nombre=nombre):
                 entrada = por_nombre[nombre]
                 menu, cierre = entrada["acciones"][-2:]
@@ -349,16 +368,11 @@ class TestVentanas(unittest.TestCase):
                 self.assertEqual(cierre["gesto"], "escape")
                 if nombre == "ia":
                     vacio = _(ventana_ia.FILA_GUIA)
-                    self.assertEqual(menu["control"], vacio)
-                    self.assertEqual(cierre["control"],
-                                     "Ver mensaje completo…\tEnter")
                 else:
                     vacio = entrada["primero"]
-                    self.assertEqual(menu["control"], vacio)
-                    self.assertEqual(
-                        cierre["control"],
-                        "Conectar\tEnter" if nombre == "historial"
-                        else primera)
+                self.assertEqual(menu["control"], vacio)
+                self.assertEqual(cierre["control"],
+                                 menu_visible(texto, tecla))
                 self.assertEqual(cierre["espera"], vacio)
 
     def test_cada_pagina_de_interaccion_se_puede_pedir_sola(self):
