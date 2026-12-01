@@ -879,15 +879,31 @@ class TestBuscador(unittest.TestCase):
         gui_descargas._registrados.clear()
         gui_descargas._dialogo_activo = None
 
-    def _dialogo(self, entradas=None, url_inicial=None, abrir_en_app=None,
-                 musica=None):
+    def _dialogo(self, entradas=None, abrir_en_app=None, musica=None):
         parches = list(TestPaginaUnica._sin_disco(self, entradas))
         for parche in parches:
             parche.start()
             self.addCleanup(parche.stop)
+        marco = wx.Frame(None, size=(940, 700))
+        pagina = descargas_buscador.PaginaBuscador(
+            marco, lambda *_a, **_k: 0, gui_descargas.paths.busquedas_recientes(),
+            abrir_en_app, musica)
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(pagina, 1, wx.EXPAND)
+        marco.SetSizer(caja)
+        marco.pagina_buscador = pagina
+        self.addCleanup(destruir, marco)
+        self.addCleanup(setattr, gui_descargas, "_dialogo_activo", None)
+        self.addCleanup(descargas.reiniciar_gestor)
+        return marco
+
+    def _dialogo_completo(self, url_inicial=None):
+        parches = list(TestPaginaUnica._sin_disco(self))
+        for parche in parches:
+            parche.start()
+            self.addCleanup(parche.stop)
         dialogo = gui_descargas.GestorDescargasDialog(
-            None, url_inicial=url_inicial, abrir_en_app=abrir_en_app,
-            musica=musica)
+            None, url_inicial=url_inicial)
         self.addCleanup(destruir, dialogo)
         self.addCleanup(setattr, gui_descargas, "_dialogo_activo", None)
         self.addCleanup(descargas.reiniciar_gestor)
@@ -938,7 +954,7 @@ class TestBuscador(unittest.TestCase):
                 for llamada in buscador_tandas.anunciar.call_args_list]
 
     def test_dos_pestanas_con_buscador_primero(self):
-        dialogo = self._dialogo()
+        dialogo = self._dialogo_completo()
         self.assertEqual(dialogo.pestanas.GetPageCount(), 2)
         self.assertEqual(dialogo.pestanas.GetPageText(0), "Buscar en YouTube")
         self.assertEqual(dialogo.pestanas.GetPageText(1), "Descargas")
@@ -1472,7 +1488,8 @@ class TestBuscador(unittest.TestCase):
         self._con_busqueda(_respuesta_busqueda([]))
         with mock.patch.object(
                 gui_descargas.GestorDescargasDialog, "agregar_urls") as agregar:
-            dialogo = self._dialogo(url_inicial="https://youtu.be/inicial")
+            dialogo = self._dialogo_completo(
+                url_inicial="https://youtu.be/inicial")
         self.assertEqual(dialogo.pagina_buscador.campo.GetValue(),
                          "https://youtu.be/inicial")
         agregar.assert_not_called()
