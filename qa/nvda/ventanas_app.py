@@ -53,8 +53,6 @@ ATAJOS_FIJOS = (
         f"Ctrl+Mayús+{tecla} (fija)"
         for n, tecla in zip(range(2, 11), "234567890")
     ),
-    "Filtro anterior del chat: Ctrl+Mayús+' (fija)",
-    "Filtro siguiente del chat: Ctrl+Mayús+¡ (fija)",
 )
 
 # En una lista, el primero es el elemento seleccionado, no la lista. Los
@@ -118,7 +116,7 @@ VENTANAS = (
              "espera": "el historial está vacío"},
             {"control": _VACIO_HISTORIAL, "gesto": "shift+f10",
              "espera": "Conectar"},
-            {"control": "Conectar", "gesto": "escape",
+            {"control": "Conectar\tEnter", "gesto": "escape",
              "espera": _VACIO_HISTORIAL},
         ],
     },
@@ -131,7 +129,7 @@ VENTANAS = (
         "acciones": (
             [{"control": "Formato:", "gesto": "downArrow"}]
             * _FLECHAS_A_FLAC
-            + [{"control": "Calidad:", "gesto": "space",
+            + [{"control": "Formato:", "gesto": "tab",
                 "espera": etiquetas_de_calidad("flac")[0]}]
         ),
     },
@@ -154,7 +152,7 @@ VENTANAS = (
         "acciones": [
             {"control": _(ventana_ia.FILA_GUIA), "gesto": "shift+f10",
              "espera": "Ver mensaje completo"},
-            {"control": "Ver mensaje completo…", "gesto": "escape",
+            {"control": "Ver mensaje completo…\tEnter", "gesto": "escape",
              "espera": _(ventana_ia.FILA_GUIA)},
         ],
     },
@@ -245,8 +243,6 @@ VENTANAS = (
         "pagina": "Sonidos",
         "paginas": PAGINAS_PREFERENCIAS,
         "acciones": [
-            {"control": "Acción completada; Familia: Completado",
-             "gesto": "upArrow"},
             {"control": "Acción completada; Familia: Completado",
              "gesto": "space",
              "espera": "Acción completada; Familia: Completado"},

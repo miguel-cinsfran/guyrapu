@@ -70,12 +70,12 @@ class TestPasadas(unittest.TestCase):
         self.assertIn("--- a: A ---", lineas)
         self.assertIn("--- b: B ---", lineas)
 
-    def test_una_ventana_que_nunca_se_recorre_se_dice_en_el_informe(self):
-        _vistos, lineas, _ = self._correr(
-            self._args(ventana=["a", "b"], pasadas=2),
-            [{"recorridas": ("a",)}, {"recorridas": ("a",)}])
-        self.assertTrue(any("sin recorrer «b»" in linea
-                            for linea in lineas))
+    def test_una_ventana_que_nunca_se_recorre_corta_la_corrida(self):
+        with self.assertRaises(app.InstrumentoRoto) as capturado:
+            self._correr(
+                self._args(ventana=["a", "b"], pasadas=2),
+                [{"recorridas": ("a",)}, {"recorridas": ("a",)}])
+        self.assertIn("sin recorrer «b»", str(capturado.exception))
 
     def test_todas_recorridas_en_la_primera_no_hay_segunda_pasada(self):
         vistos, _lineas, _ = self._correr(

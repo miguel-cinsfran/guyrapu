@@ -205,7 +205,7 @@ class TestVentanas(unittest.TestCase):
              ("Eliminar (el historial está vacío)",
               "el historial está vacío"),
              (historial["primero"], "Conectar"),
-             ("Conectar", historial["primero"])])
+             ("Conectar\tEnter", historial["primero"])])
 
     def test_las_cuatro_paginas_de_interaccion_tienen_su_entrada(self):
         esperadas = {
@@ -255,8 +255,6 @@ class TestVentanas(unittest.TestCase):
                        if e["nombre"] == "preferencias_sonidos")
         self.assertEqual(entrada["acciones"], [
             {"control": "Acción completada; Familia: Completado",
-             "gesto": "upArrow"},
-            {"control": "Acción completada; Familia: Completado",
              "gesto": "space",
              "espera": "Acción completada; Familia: Completado"},
             {"control": "Acción completada; Familia: Completado",
@@ -293,10 +291,11 @@ class TestVentanas(unittest.TestCase):
             {paso["espera"] for paso in accion["acciones"]},
             {"Este atajo es fijo"})
         defaults = cfg.todos_los_atajos_default()
+        sin_teclado = {"chat_filtro_anterior", "chat_filtro_siguiente"}
         esperados = []
         for _titulo, acciones in cfg.ATAJOS_GRUPOS:
             for nombre in acciones:
-                if nombre not in cfg.ATAJOS_FIJOS:
+                if nombre not in cfg.ATAJOS_FIJOS or nombre in sin_teclado:
                     continue
                 etiqueta = atajos_captura.etiqueta_boton(
                     atajos_captura.etiqueta_de_accion(nombre),
@@ -328,8 +327,7 @@ class TestVentanas(unittest.TestCase):
         self.assertEqual(
             por_nombre["descargas"]["acciones"],
             [{"control": "Formato:", "gesto": "downArrow"}] * flechas
-            + [{"control": "Calidad:", "gesto": "space",
-                "espera": calidad}])
+            + [{"control": "Formato:", "gesto": "tab", "espera": calidad}])
 
     def test_las_listas_con_entrada_abren_su_menu_contextual(self):
         from guyrapu.ai import ventana_ia
@@ -353,11 +351,14 @@ class TestVentanas(unittest.TestCase):
                     vacio = _(ventana_ia.FILA_GUIA)
                     self.assertEqual(menu["control"], vacio)
                     self.assertEqual(cierre["control"],
-                                     "Ver mensaje completo…")
+                                     "Ver mensaje completo…\tEnter")
                 else:
                     vacio = entrada["primero"]
                     self.assertEqual(menu["control"], vacio)
-                    self.assertEqual(cierre["control"], primera)
+                    self.assertEqual(
+                        cierre["control"],
+                        "Conectar\tEnter" if nombre == "historial"
+                        else primera)
                 self.assertEqual(cierre["espera"], vacio)
 
     def test_cada_pagina_de_interaccion_se_puede_pedir_sola(self):

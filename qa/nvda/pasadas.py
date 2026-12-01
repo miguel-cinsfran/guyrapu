@@ -63,9 +63,11 @@ def recorrer(cliente, args, iniciales=(), revisar=None) -> list:
     if getattr(args, "confirmar", False):
         _confirmar(cliente, args, sorted(diferentes), lecturas, lineas,
                    revisar)
-    for nombre in nombres:
-        if nombre not in recorridas:
-            lineas.append(f"sin recorrer «{nombre}»")
+    faltantes = [nombre for nombre in nombres if nombre not in recorridas]
+    if faltantes:
+        raise app.InstrumentoRoto(
+            "sin recorrer "
+            + ", ".join(f"«{nombre}»" for nombre in faltantes))
     if diferentes:
         raise app.TranscripcionCambiada(lineas)
     return lineas
