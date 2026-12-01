@@ -24,6 +24,14 @@ logger = diagnostico.obtener_logger(__name__)
 _MS_RESET_BUSQUEDA = 900
 
 
+def _tiene_casillas(control) -> bool:
+    """Si la lista deja marcar filas, donde el espacio es de la casilla."""
+    if isinstance(control, wx.CheckListBox):
+        return True
+    consultar = getattr(control, "HasCheckBoxes", None)
+    return bool(consultar()) if consultar is not None else False
+
+
 class _BusquedaAlTeclear:
     """Buffer de teclas y temporizador de reseteo de una lista. Uno por
     control (instalar_busqueda_tipo lo crea al enganchar el evento)."""
@@ -38,6 +46,22 @@ class _BusquedaAlTeclear:
         self._buffer = ""
         self._timer = None
 
+    def _parar_temporizador(self) -> None:
+        if self._timer is not None:
+            try:
+                self._timer.Stop()
+            except Exception as exc:
+                logger.debug("No se pudo parar el temporizador de búsqueda: %s", exc)
+
+    def _espacio_de_la_casilla(self) -> bool:
+        """Con casillas el espacio es de la casilla: corta la búsqueda."""
+        if not _tiene_casillas(self._listbox):
+            return False
+        self._parar_temporizador()
+        self._buffer = ""
+        self._timer = None
+        return True
+
     def _on_char(self, event) -> None:
         # Combinaciones con Ctrl/Alt son atajos, no texto de búsqueda.
         if event.ControlDown() or event.AltDown():
@@ -51,18 +75,18 @@ class _BusquedaAlTeclear:
         if not ch.isprintable():
             event.Skip()
             return
-        if ch == " " and not self._buffer:
-            # Espacio con el buffer vacío: no es inicio de búsqueda, que se
-            # comporte como en cualquier lista (no lo consumimos).
-            event.Skip()
-            return
+        if ch == " ":
+            if self._espacio_de_la_casilla():
+                event.Skip()
+                return
+            if not self._buffer:
+                # Espacio con el buffer vacío: no es inicio de búsqueda, que se
+                # comporte como en cualquier lista (no lo consumimos).
+                event.Skip()
+                return
 
         self._buffer += ch
-        if self._timer is not None:
-            try:
-                self._timer.Stop()
-            except Exception as exc:
-                logger.debug("No se pudo parar el temporizador de búsqueda: %s", exc)
+        self._parar_temporizador()
         self._timer = wx.CallLater(_MS_RESET_BUSQUEDA, self._resetear_buffer)
 
         textos = self._obtener_textos()

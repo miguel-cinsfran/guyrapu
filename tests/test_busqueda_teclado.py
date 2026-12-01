@@ -14,11 +14,12 @@ from guyrapu.ui import busqueda_teclado
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
 
 
-def _lista(textos, seleccion=None):
+def _lista(textos, seleccion=None, casillas=False):
     listbox = mock.Mock()
     if seleccion is None:
         seleccion = busqueda_teclado.wx.NOT_FOUND
     listbox.GetSelection.return_value = seleccion
+    listbox.HasCheckBoxes.return_value = casillas
     return listbox
 
 
@@ -30,8 +31,8 @@ def _tecla(letra, ctrl=False, alt=False):
     return evento
 
 
-def _instalar(textos, seleccion=None):
-    listbox = _lista(textos, seleccion)
+def _instalar(textos, seleccion=None, casillas=False):
+    listbox = _lista(textos, seleccion, casillas)
     instalar_busqueda_tipo(listbox, lambda: list(textos))
     manejador = listbox.Bind.call_args.args[1]
     return listbox, manejador
@@ -105,6 +106,47 @@ class TestBusquedaAlTeclear(unittest.TestCase):
         evento.Skip.assert_called_once_with()
         anunciar.assert_not_called()
         programar.assert_not_called()
+
+    def test_p1_espacio_con_casillas_no_suma_a_la_busqueda(self):
+        textos = ["Ana: hola, 12:00", "Miguel: buenas, 12:01"]
+        listbox, manejador = _instalar(textos, casillas=True)
+        evento = _tecla(" ")
+
+        with mock.patch.object(busqueda_teclado.wx, "CallLater"), \
+                mock.patch.object(busqueda_teclado, "anunciar") as anunciar:
+            manejador(_tecla("m"))
+            anunciar.reset_mock()
+            manejador(evento)
+
+        evento.Skip.assert_called_once_with()
+        anunciar.assert_not_called()
+        listbox.SetSelection.assert_called_once_with(1)
+
+    def test_p2_tras_el_espacio_la_letra_busca_desde_cero(self):
+        textos = ["Beto: hola, 12:00", "Ana: chau, 12:01"]
+        listbox, manejador = _instalar(textos, casillas=True)
+
+        with mock.patch.object(busqueda_teclado.wx, "CallLater"), \
+                mock.patch.object(busqueda_teclado, "anunciar") as anunciar:
+            manejador(_tecla("b"))
+            anunciar.reset_mock()
+            manejador(_tecla(" "))
+            manejador(_tecla("a"))
+
+        listbox.SetSelection.assert_called_with(1)
+        anunciar.assert_called_with("Ana: chau, 12:01")
+
+    def test_p3_sin_casillas_el_espacio_se_suma_a_la_busqueda(self):
+        textos = ["Ana García: hola, 12:00"]
+        listbox, manejador = _instalar(textos)
+
+        with mock.patch.object(busqueda_teclado.wx, "CallLater"), \
+                mock.patch.object(busqueda_teclado, "anunciar") as anunciar:
+            for letra in "ana g":
+                manejador(_tecla(letra))
+
+        listbox.SetSelection.assert_called_with(0)
+        anunciar.assert_called_with("Ana García: hola, 12:00")
 
     def test_segunda_letra_que_ya_coincide_no_mueve(self):
         textos = ["Miguel: hola, 12:00", "Ana: chau, 12:01"]

@@ -27,6 +27,9 @@ class ListaCtrlEnvuelta:
             return None
         return getattr(self._control, nombre)
 
+    def HasCheckBoxes(self):
+        return self._control.HasCheckBoxes()
+
     def GetSelection(self):
         propio = self._propio("GetSelection")
         if propio is not None:

@@ -38,6 +38,11 @@ class PruebaSelecciones(unittest.TestCase):
         self.control.Select(3, False)
         self.assertEqual(self.lista.GetSelections(), [])
 
+    def test_has_checkboxes_delega_en_el_control(self):
+        self.assertFalse(self.lista.HasCheckBoxes())
+        self.control.EnableCheckBoxes(True)
+        self.assertTrue(self.lista.HasCheckBoxes())
+
 
 class PruebaListaComoListBox(unittest.TestCase):
 
