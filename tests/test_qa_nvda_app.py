@@ -280,7 +280,7 @@ class TestVentanas(unittest.TestCase):
             {"control": visibles[0], "gesto": "n",
              "espera": nombres[primera]},
             {"control": visibles[primera], "gesto": "space",
-             "espera": visibles[primera]},
+             "espera": "sin marcar"},
             {"control": visibles[primera], "gesto": "f",
              "espera": nombres[fin_cola]},
         ])
