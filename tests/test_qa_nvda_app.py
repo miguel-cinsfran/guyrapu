@@ -203,7 +203,8 @@ class TestVentanas(unittest.TestCase):
             [("Conectar (el historial está vacío)",
               "el historial está vacío"),
              ("Eliminar (el historial está vacío)",
-              "el historial está vacío")])
+              "el historial está vacío"),
+             (historial["primero"], "Conectar")])
 
     def test_las_cuatro_paginas_de_interaccion_tienen_su_entrada(self):
         esperadas = {
@@ -248,15 +249,107 @@ class TestVentanas(unittest.TestCase):
                      gui_preferencias.PreferenciasDialog._entradas(falso)]
         self.assertEqual(list(ventanas_app.PAGINAS_PREFERENCIAS), etiquetas)
 
-    def test_las_acciones_de_atajos_y_sonidos(self):
+    def test_las_acciones_de_sonidos_recorren_menu_letra_y_casilla(self):
+        entrada = next(e for e in ventanas_app.VENTANAS
+                       if e["nombre"] == "preferencias_sonidos")
+        self.assertEqual(entrada["acciones"], [
+            {"control": "Acción completada; Familia: Completado",
+             "gesto": "upArrow"},
+            {"control": "Acción completada; Familia: Completado",
+             "gesto": "space",
+             "espera": "Acción completada; Familia: Completado"},
+            {"control": "Acción completada; Familia: Completado",
+             "gesto": "f", "espera": "Formatos no disponibles"},
+            {"control": "Formatos no disponibles; Familia: Error",
+             "gesto": "i"},
+            {"control": "Fin del directo; Familia: Transmisión y directo",
+             "gesto": "n"},
+            {"control": "Fin del directo; Familia: Transmisión y directo",
+             "gesto": "space"},
+            {"control": "Fin del directo; Familia: Transmisión y directo",
+             "gesto": "d"},
+            {"control": "Fin del directo; Familia: Transmisión y directo",
+             "gesto": "e"},
+            {"control": "Fin del directo; Familia: Transmisión y directo",
+             "gesto": "space", "espera": "Fin de la cola de música"},
+            {"control": "Fin de la cola de música; Familia: Música",
+             "gesto": "shift+f10", "espera": "Reproducir sonido"},
+        ])
+
+    def test_preferencias_atajos_activa_cada_atajo_fijo(self):
+        from guyrapu.core import config as cfg
+        from guyrapu.ui import atajos_captura
+
         por_nombre = {entrada["nombre"]: entrada
                       for entrada in ventanas_app.VENTANAS}
-        self.assertEqual(por_nombre["preferencias_atajos"]["acciones"],
-                         [{"control": "Bajar velocidad de la voz: F9 (fija)",
-                           "espera": "Este atajo es fijo"}])
-        self.assertEqual(por_nombre["preferencias_sonidos"]["acciones"],
-                         [{"control": "Acción completada; Familia: Completado",
-                           "gesto": "upArrow"}])
+        accion = por_nombre["preferencias_atajos"]
+        self.assertEqual(
+            [paso["control"] for paso in accion["acciones"]],
+            list(ventanas_app.ATAJOS_FIJOS))
+        self.assertEqual(
+            {paso["espera"] for paso in accion["acciones"]},
+            {"Este atajo es fijo"})
+        defaults = cfg.todos_los_atajos_default()
+        esperados = []
+        for _titulo, acciones in cfg.ATAJOS_GRUPOS:
+            for nombre in acciones:
+                if nombre not in cfg.ATAJOS_FIJOS:
+                    continue
+                etiqueta = atajos_captura.etiqueta_boton(
+                    atajos_captura.etiqueta_de_accion(nombre),
+                    defaults[nombre])
+                esperados.append(etiqueta + " (fija)")
+        self.assertEqual(list(ventanas_app.ATAJOS_FIJOS), esperados)
+
+    def test_preferencias_youtube_cerrar_sesion_dice_el_motivo(self):
+        from guyrapu.capture import redaccion
+        from guyrapu.ui import preferencias_api
+
+        motivo = preferencias_api.motivo_cerrar_sesion(False)
+        por_nombre = {entrada["nombre"]: entrada
+                      for entrada in ventanas_app.VENTANAS}
+        self.assertEqual(por_nombre["preferencias_youtube"]["acciones"], [{
+            "control": redaccion.etiqueta_con_motivo(
+                "Cerrar sesión", motivo),
+            "espera": motivo,
+        }])
+
+    def test_descargas_con_audio_flac_muestra_la_calidad_sin_opciones(self):
+        from guyrapu.downloads import opciones_formato
+
+        valores = [valor for _etiqueta, valor in opciones_formato.FORMATOS]
+        flechas = valores.index("flac") - valores.index("mp4")
+        calidad = opciones_formato.etiquetas_de_calidad("flac")[0]
+        por_nombre = {entrada["nombre"]: entrada
+                      for entrada in ventanas_app.VENTANAS}
+        self.assertEqual(
+            por_nombre["descargas"]["acciones"],
+            [{"control": "Formato:", "gesto": "downArrow"}] * flechas
+            + [{"control": "Calidad:", "gesto": "space",
+                "espera": calidad}])
+
+    def test_las_listas_con_entrada_abren_su_menu_contextual(self):
+        from guyrapu.ai import ventana_ia
+        from guyrapu.core.idioma import _
+
+        por_nombre = {entrada["nombre"]: entrada
+                      for entrada in ventanas_app.VENTANAS}
+        primeras = {
+            "historial": "Conectar",
+            "ia": "Ver mensaje completo",
+            "interaccion": "Agregar",
+        }
+        for nombre, primera in primeras.items():
+            with self.subTest(nombre=nombre):
+                entrada = por_nombre[nombre]
+                accion = entrada["acciones"][-1]
+                self.assertEqual(accion["gesto"], "shift+f10")
+                self.assertEqual(accion["espera"], primera)
+                if nombre == "ia":
+                    self.assertEqual(accion["control"],
+                                     _(ventana_ia.FILA_GUIA))
+                else:
+                    self.assertEqual(accion["control"], entrada["primero"])
 
     def test_cada_pagina_de_interaccion_se_puede_pedir_sola(self):
         for pedida in ("palabras", "encuestas", "preguntas", "medios"):
