@@ -17,8 +17,8 @@
     480
   ],
   "pantalla": [
-    1600,
-    852
+    1360,
+    720
   ],
   "controles": [
     {
@@ -465,7 +465,7 @@
         "peso": 400
       },
       "texto_px": [
-        120,
+        119,
         15
       ]
     },
@@ -562,7 +562,7 @@
       "rect": [
         188,
         26,
-        175,
+        176,
         16
       ],
       "visible": false,
@@ -577,7 +577,7 @@
         "peso": 400
       },
       "texto_px": [
-        174,
+        175,
         15
       ]
     },
@@ -702,7 +702,7 @@
       "rect": [
         188,
         26,
-        88,
+        89,
         16
       ],
       "visible": false,
@@ -717,7 +717,7 @@
         "peso": 400
       },
       "texto_px": [
-        87,
+        88,
         15
       ]
     },
@@ -2565,7 +2565,7 @@
         "peso": 400
       },
       "texto_px": [
-        190,
+        191,
         15
       ]
     },
@@ -3517,7 +3517,7 @@
         "peso": 400
       },
       "texto_px": [
-        229,
+        231,
         15
       ]
     },
@@ -3978,7 +3978,7 @@
       "rect": [
         188,
         338,
-        31,
+        32,
         16
       ],
       "visible": false,
@@ -3993,7 +3993,7 @@
         "peso": 400
       },
       "texto_px": [
-        30,
+        31,
         15
       ]
     },
@@ -4762,7 +4762,7 @@
       "rect": [
         188,
         178,
-        228,
+        227,
         16
       ],
       "visible": false,
@@ -4777,7 +4777,7 @@
         "peso": 400
       },
       "texto_px": [
-        227,
+        226,
         15
       ]
     },
@@ -4917,7 +4917,7 @@
         "peso": 400
       },
       "texto_px": [
-        69,
+        70,
         15
       ]
     },
@@ -4930,7 +4930,7 @@
       "rect": [
         188,
         342,
-        47,
+        48,
         16
       ],
       "visible": false,
@@ -4945,7 +4945,7 @@
         "peso": 400
       },
       "texto_px": [
-        46,
+        47,
         15
       ]
     },
@@ -5042,7 +5042,7 @@
       "rect": [
         188,
         452,
-        59,
+        60,
         16
       ],
       "visible": false,
@@ -5057,7 +5057,7 @@
         "peso": 400
       },
       "texto_px": [
-        58,
+        59,
         15
       ]
     },
@@ -6498,7 +6498,7 @@
       "rect": [
         188,
         69,
-        158,
+        157,
         15
       ],
       "visible": false,
@@ -6513,7 +6513,7 @@
         "peso": 400
       },
       "texto_px": [
-        136,
+        135,
         15
       ]
     },
@@ -6526,7 +6526,7 @@
       "rect": [
         188,
         96,
-        153,
+        154,
         15
       ],
       "visible": false,
@@ -6541,7 +6541,7 @@
         "peso": 400
       },
       "texto_px": [
-        131,
+        132,
         15
       ]
     },
@@ -6610,7 +6610,7 @@
       "rect": [
         188,
         177,
-        164,
+        165,
         15
       ],
       "visible": false,
@@ -6625,7 +6625,7 @@
         "peso": 400
       },
       "texto_px": [
-        142,
+        143,
         15
       ]
     },
@@ -7198,7 +7198,7 @@
       "rect": [
         188,
         744,
-        177,
+        178,
         15
       ],
       "visible": false,
@@ -7213,7 +7213,7 @@
         "peso": 400
       },
       "texto_px": [
-        155,
+        156,
         15
       ]
     },
@@ -7241,7 +7241,7 @@
         "peso": 400
       },
       "texto_px": [
-        71,
+        70,
         15
       ]
     },
@@ -7282,7 +7282,7 @@
       "rect": [
         188,
         53,
-        233,
+        232,
         16
       ],
       "visible": false,
@@ -7297,7 +7297,7 @@
         "peso": 400
       },
       "texto_px": [
-        232,
+        231,
         15
       ]
     },
@@ -7338,7 +7338,7 @@
       "rect": [
         188,
         108,
-        157,
+        156,
         16
       ],
       "visible": false,
@@ -7353,7 +7353,7 @@
         "peso": 400
       },
       "texto_px": [
-        156,
+        155,
         15
       ]
     },
@@ -8010,7 +8010,7 @@
       "rect": [
         188,
         46,
-        476,
+        477,
         23
       ],
       "visible": false,
@@ -8036,9 +8036,9 @@
       "nombre": "Examinar…",
       "etiqueta": "Examinar…",
       "rect": [
-        669,
+        670,
         46,
-        79,
+        78,
         23
       ],
       "visible": false,
@@ -8053,7 +8053,7 @@
         "peso": 400
       },
       "texto_px": [
-        58,
+        57,
         15
       ]
     },
@@ -8760,6 +8760,34 @@
     {
       "id": -31682,
       "padre": -31685,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Duración máxima de un pedido (minutos):",
+      "rect": [
+        201,
+        698,
+        225,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        224,
+        15
+      ]
+    },
+    {
+      "id": -31681,
+      "padre": -31685,
       "clase": "wxSpinCtrl",
       "nombre": "Duración máxima de un pedido, en minutos",
       "etiqueta": "",
@@ -8786,63 +8814,7 @@
       ]
     },
     {
-      "id": -31681,
-      "padre": -31685,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Duración máxima de un pedido (minutos):",
-      "rect": [
-        201,
-        698,
-        226,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        225,
-        15
-      ]
-    },
-    {
       "id": -31680,
-      "padre": -31685,
-      "clase": "wxSpinCtrl",
-      "nombre": "Pedidos pendientes por persona",
-      "etiqueta": "",
-      "rect": [
-        201,
-        773,
-        96,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31679,
       "padre": -31685,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -8870,14 +8842,14 @@
       ]
     },
     {
-      "id": -31678,
+      "id": -31679,
       "padre": -31685,
       "clase": "wxSpinCtrl",
-      "nombre": "Pedidos pendientes en total",
+      "nombre": "Pedidos pendientes por persona",
       "etiqueta": "",
       "rect": [
         201,
-        828,
+        773,
         96,
         23
       ],
@@ -8898,7 +8870,7 @@
       ]
     },
     {
-      "id": -31677,
+      "id": -31678,
       "padre": -31685,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -8923,6 +8895,34 @@
       "texto_px": [
         149,
         15
+      ]
+    },
+    {
+      "id": -31677,
+      "padre": -31685,
+      "clase": "wxSpinCtrl",
+      "nombre": "Pedidos pendientes en total",
+      "etiqueta": "",
+      "rect": [
+        201,
+        828,
+        96,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
       ]
     },
     {
@@ -9074,7 +9074,7 @@
       "rect": [
         188,
         46,
-        493,
+        494,
         23
       ],
       "visible": false,
@@ -9100,9 +9100,9 @@
       "nombre": "Examinar…",
       "etiqueta": "Examinar…",
       "rect": [
-        686,
+        687,
         46,
-        79,
+        78,
         23
       ],
       "visible": false,
@@ -9117,7 +9117,7 @@
         "peso": 400
       },
       "texto_px": [
-        58,
+        57,
         15
       ]
     },
@@ -10082,7 +10082,7 @@
       "rect": [
         188,
         420,
-        136,
+        135,
         16
       ],
       "visible": false,
@@ -10097,7 +10097,7 @@
         "peso": 400
       },
       "texto_px": [
-        135,
+        134,
         15
       ]
     },
@@ -10138,7 +10138,7 @@
       "rect": [
         188,
         475,
-        167,
+        168,
         16
       ],
       "visible": false,
@@ -10153,7 +10153,7 @@
         "peso": 400
       },
       "texto_px": [
-        166,
+        167,
         15
       ]
     },
@@ -10237,7 +10237,7 @@
         "peso": 400
       },
       "texto_px": [
-        84,
+        85,
         15
       ]
     },
@@ -10552,12 +10552,40 @@
     {
       "id": -31618,
       "padre": -31630,
+      "clase": "wxCheckBox",
+      "nombre": "Captura de ventana que sigue la ventana activa",
+      "etiqueta": "Captura de ventana que sigue la ventana activa",
+      "rect": [
+        188,
+        327,
+        577,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        248,
+        15
+      ]
+    },
+    {
+      "id": -31617,
+      "padre": -31630,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Espera entre clips del chat (minutos):",
       "rect": [
         188,
-        327,
+        354,
         195,
         16
       ],
@@ -10578,14 +10606,14 @@
       ]
     },
     {
-      "id": -31617,
+      "id": -31616,
       "padre": -31630,
       "clase": "wxSpinCtrl",
       "nombre": "Espera entre clips del chat",
       "etiqueta": "",
       "rect": [
         188,
-        347,
+        374,
         96,
         23
       ],
@@ -10606,14 +10634,14 @@
       ]
     },
     {
-      "id": -31616,
+      "id": -31615,
       "padre": -31630,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Puerto del chat en el vídeo:",
       "rect": [
         188,
-        382,
+        409,
         144,
         16
       ],
@@ -10634,14 +10662,14 @@
       ]
     },
     {
-      "id": -31615,
+      "id": -31614,
       "padre": -31630,
       "clase": "wxSpinCtrl",
       "nombre": "Puerto del chat en el vídeo",
       "etiqueta": "",
       "rect": [
         188,
-        402,
+        429,
         96,
         23
       ],
@@ -10662,14 +10690,14 @@
       ]
     },
     {
-      "id": -31614,
+      "id": -31613,
       "padre": -31630,
       "clase": "wxButton",
       "nombre": "Activar servidor WebSocket de OBS",
       "etiqueta": "Activar servidor WebSocket de OBS",
       "rect": [
         188,
-        437,
+        464,
         206,
         23
       ],
@@ -10690,7 +10718,7 @@
       ]
     },
     {
-      "id": -31613,
+      "id": -31612,
       "padre": -31992,
       "clase": "wxScrolledWindow",
       "nombre": "PagCamara",
@@ -10718,8 +10746,8 @@
       ]
     },
     {
-      "id": -31612,
-      "padre": -31613,
+      "id": -31611,
+      "padre": -31612,
       "clase": "wxCheckBox",
       "nombre": "AvisarEncuadre",
       "etiqueta": "Avisar si el rostro queda fuera del encuadre",
@@ -10746,8 +10774,8 @@
       ]
     },
     {
-      "id": -31611,
-      "padre": -31613,
+      "id": -31610,
+      "padre": -31612,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Cámara de OBS:",
@@ -10774,8 +10802,8 @@
       ]
     },
     {
-      "id": -31610,
-      "padre": -31613,
+      "id": -31609,
+      "padre": -31612,
       "clase": "wxChoice",
       "nombre": "Cámara de OBS",
       "etiqueta": "",
@@ -10802,8 +10830,8 @@
       ]
     },
     {
-      "id": -31609,
-      "padre": -31613,
+      "id": -31608,
+      "padre": -31612,
       "clase": "wxCheckBox",
       "nombre": "InvertirCamara",
       "etiqueta": "Invertir izquierda y derecha",
@@ -10830,8 +10858,8 @@
       ]
     },
     {
-      "id": -31608,
-      "padre": -31613,
+      "id": -31607,
+      "padre": -31612,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Sonido de la guía:",
@@ -10858,8 +10886,8 @@
       ]
     },
     {
-      "id": -31607,
-      "padre": -31613,
+      "id": -31606,
+      "padre": -31612,
       "clase": "wxChoice",
       "nombre": "Sonido de la guía",
       "etiqueta": "",
@@ -10886,8 +10914,8 @@
       ]
     },
     {
-      "id": -31606,
-      "padre": -31613,
+      "id": -31605,
+      "padre": -31612,
       "clase": "wxCheckBox",
       "nombre": "CamaraAtajosGlobales",
       "etiqueta": "Usar atajos de cámara en cualquier aplicación",
@@ -10914,8 +10942,8 @@
       ]
     },
     {
-      "id": -31605,
-      "padre": -31613,
+      "id": -31604,
+      "padre": -31612,
       "clase": "wxCheckBox",
       "nombre": "EscenaAtajosGlobales",
       "etiqueta": "Describir la escena y consultar a la IA en cualquier aplicación",
