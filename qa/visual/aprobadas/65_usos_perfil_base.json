@@ -5,20 +5,20 @@
   "pagina": null,
   "png": "65_usos_perfil_base.png",
   "tamano": [
-    492,
+    494,
     148
   ],
   "cliente": [
-    476,
+    478,
     109
   ],
   "tamano_minimo": [
-    476,
+    478,
     -1
   ],
   "pantalla": [
-    1600,
-    852
+    1360,
+    720
   ],
   "controles": [
     {
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        492,
+        494,
         148
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        476,
+        478,
         109
       ],
       "visible": true,
@@ -86,7 +86,7 @@
       "rect": [
         16,
         16,
-        218,
+        219,
         15
       ],
       "visible": true,
@@ -101,7 +101,7 @@
         "peso": 400
       },
       "texto_px": [
-        125,
+        126,
         15
       ]
     },
@@ -112,9 +112,9 @@
       "nombre": "Transmitir en vertical (ahora: Vertical)",
       "etiqueta": "Transmitir en vertical (ahora: Vertical)",
       "rect": [
-        242,
+        243,
         16,
-        218,
+        219,
         15
       ],
       "visible": true,
@@ -129,7 +129,7 @@
         "peso": 400
       },
       "texto_px": [
-        196,
+        197,
         15
       ]
     },
@@ -142,7 +142,7 @@
       "rect": [
         16,
         39,
-        218,
+        219,
         15
       ],
       "visible": true,
@@ -168,7 +168,7 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        260,
+        262,
         70,
         96,
         23
@@ -196,7 +196,7 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        364,
+        366,
         70,
         96,
         23

@@ -17,8 +17,8 @@
     -1
   ],
   "pantalla": [
-    1600,
-    852
+    1360,
+    720
   ],
   "controles": [
     {
@@ -142,7 +142,7 @@
       "rect": [
         16,
         71,
-        27,
+        28,
         16
       ],
       "visible": true,
@@ -157,7 +157,7 @@
         "peso": 400
       },
       "texto_px": [
-        26,
+        27,
         15
       ]
     },
@@ -498,7 +498,7 @@
       ]
     },
     {
-      "id": -319900,
+      "id": -31976,
       "padre": -31992,
       "clase": "wxButton",
       "nombre": "Describir cómo se ve",
@@ -526,7 +526,7 @@
       ]
     },
     {
-      "id": -31976,
+      "id": -31975,
       "padre": -31992,
       "clase": "wxButton",
       "nombre": "Cerrar",
@@ -554,7 +554,7 @@
       ]
     },
     {
-      "id": -31975,
+      "id": -31974,
       "padre": -31992,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -582,7 +582,7 @@
       ]
     },
     {
-      "id": -31974,
+      "id": -31973,
       "padre": -31992,
       "clase": "wxListBox",
       "nombre": "Resultados",

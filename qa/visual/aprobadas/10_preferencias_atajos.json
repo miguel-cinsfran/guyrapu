@@ -2747,7 +2747,7 @@
         188,
         2517,
         560,
-        376
+        411
       ],
       "visible": true,
       "habilitado": true,
@@ -3047,13 +3047,41 @@
     },
     {
       "id": -31886,
+      "padre": -31897,
+      "clase": "wxButton",
+      "nombre": "Atajo_diseno_volver_a_aplicar",
+      "etiqueta": "Volver a aplicar el diseño: Ctrl+Alt+Mayús+D",
+      "rect": [
+        201,
+        2892,
+        534,
+        23
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        237,
+        15
+      ]
+    },
+    {
+      "id": -31885,
       "padre": -31965,
       "clase": "wxStaticBox",
       "nombre": "groupBox",
       "etiqueta": "Ventana y navegación (fijos)",
       "rect": [
         188,
-        2913,
+        2948,
         560,
         131
       ],
@@ -3074,14 +3102,14 @@
       ]
     },
     {
-      "id": -31885,
-      "padre": -31886,
+      "id": -31884,
+      "padre": -31885,
       "clase": "wxButton",
       "nombre": "Atajo_salir",
       "etiqueta": "Salir de la aplicación: Alt+F4 (fija)",
       "rect": [
         201,
-        2938,
+        2973,
         534,
         23
       ],
@@ -3102,14 +3130,14 @@
       ]
     },
     {
-      "id": -31884,
-      "padre": -31886,
+      "id": -31883,
+      "padre": -31885,
       "clase": "wxButton",
       "nombre": "Atajo_region_siguiente",
       "etiqueta": "Región siguiente: F6 (fija)",
       "rect": [
         201,
-        2973,
+        3008,
         534,
         23
       ],
@@ -3130,14 +3158,14 @@
       ]
     },
     {
-      "id": -31883,
-      "padre": -31886,
+      "id": -31882,
+      "padre": -31885,
       "clase": "wxButton",
       "nombre": "Atajo_region_anterior",
       "etiqueta": "Región anterior: Mayús+F6 (fija)",
       "rect": [
         201,
-        3008,
+        3043,
         534,
         23
       ],
@@ -3158,14 +3186,14 @@
       ]
     },
     {
-      "id": -31882,
+      "id": -31881,
       "padre": -31965,
       "clase": "wxStaticBox",
       "nombre": "groupBox",
       "etiqueta": "Recientes y filtro del chat (fijos)",
       "rect": [
         188,
-        3064,
+        3099,
         560,
         446
       ],
@@ -3186,14 +3214,14 @@
       ]
     },
     {
-      "id": -31881,
-      "padre": -31882,
+      "id": -31880,
+      "padre": -31881,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_1",
       "etiqueta": "Leer el último mensaje del chat: Ctrl+Mayús+1 (fija)",
       "rect": [
         201,
-        3089,
+        3124,
         534,
         23
       ],
@@ -3214,39 +3242,11 @@
       ]
     },
     {
-      "id": -31880,
-      "padre": -31882,
+      "id": -31879,
+      "padre": -31881,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_2",
       "etiqueta": "Leer el mensaje 2 desde el final del chat: Ctrl+Mayús+2 (fija)",
-      "rect": [
-        201,
-        3124,
-        534,
-        23
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#E2E8E8",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        316,
-        15
-      ]
-    },
-    {
-      "id": -31879,
-      "padre": -31882,
-      "clase": "wxButton",
-      "nombre": "Atajo_chat_reciente_3",
-      "etiqueta": "Leer el mensaje 3 desde el final del chat: Ctrl+Mayús+3 (fija)",
       "rect": [
         201,
         3159,
@@ -3271,10 +3271,10 @@
     },
     {
       "id": -31878,
-      "padre": -31882,
+      "padre": -31881,
       "clase": "wxButton",
-      "nombre": "Atajo_chat_reciente_4",
-      "etiqueta": "Leer el mensaje 4 desde el final del chat: Ctrl+Mayús+4 (fija)",
+      "nombre": "Atajo_chat_reciente_3",
+      "etiqueta": "Leer el mensaje 3 desde el final del chat: Ctrl+Mayús+3 (fija)",
       "rect": [
         201,
         3194,
@@ -3299,10 +3299,10 @@
     },
     {
       "id": -31877,
-      "padre": -31882,
+      "padre": -31881,
       "clase": "wxButton",
-      "nombre": "Atajo_chat_reciente_5",
-      "etiqueta": "Leer el mensaje 5 desde el final del chat: Ctrl+Mayús+5 (fija)",
+      "nombre": "Atajo_chat_reciente_4",
+      "etiqueta": "Leer el mensaje 4 desde el final del chat: Ctrl+Mayús+4 (fija)",
       "rect": [
         201,
         3229,
@@ -3327,10 +3327,10 @@
     },
     {
       "id": -31876,
-      "padre": -31882,
+      "padre": -31881,
       "clase": "wxButton",
-      "nombre": "Atajo_chat_reciente_6",
-      "etiqueta": "Leer el mensaje 6 desde el final del chat: Ctrl+Mayús+6 (fija)",
+      "nombre": "Atajo_chat_reciente_5",
+      "etiqueta": "Leer el mensaje 5 desde el final del chat: Ctrl+Mayús+5 (fija)",
       "rect": [
         201,
         3264,
@@ -3355,10 +3355,10 @@
     },
     {
       "id": -31875,
-      "padre": -31882,
+      "padre": -31881,
       "clase": "wxButton",
-      "nombre": "Atajo_chat_reciente_7",
-      "etiqueta": "Leer el mensaje 7 desde el final del chat: Ctrl+Mayús+7 (fija)",
+      "nombre": "Atajo_chat_reciente_6",
+      "etiqueta": "Leer el mensaje 6 desde el final del chat: Ctrl+Mayús+6 (fija)",
       "rect": [
         201,
         3299,
@@ -3383,10 +3383,10 @@
     },
     {
       "id": -31874,
-      "padre": -31882,
+      "padre": -31881,
       "clase": "wxButton",
-      "nombre": "Atajo_chat_reciente_8",
-      "etiqueta": "Leer el mensaje 8 desde el final del chat: Ctrl+Mayús+8 (fija)",
+      "nombre": "Atajo_chat_reciente_7",
+      "etiqueta": "Leer el mensaje 7 desde el final del chat: Ctrl+Mayús+7 (fija)",
       "rect": [
         201,
         3334,
@@ -3411,10 +3411,10 @@
     },
     {
       "id": -31873,
-      "padre": -31882,
+      "padre": -31881,
       "clase": "wxButton",
-      "nombre": "Atajo_chat_reciente_9",
-      "etiqueta": "Leer el mensaje 9 desde el final del chat: Ctrl+Mayús+9 (fija)",
+      "nombre": "Atajo_chat_reciente_8",
+      "etiqueta": "Leer el mensaje 8 desde el final del chat: Ctrl+Mayús+8 (fija)",
       "rect": [
         201,
         3369,
@@ -3439,13 +3439,41 @@
     },
     {
       "id": -31872,
-      "padre": -31882,
+      "padre": -31881,
+      "clase": "wxButton",
+      "nombre": "Atajo_chat_reciente_9",
+      "etiqueta": "Leer el mensaje 9 desde el final del chat: Ctrl+Mayús+9 (fija)",
+      "rect": [
+        201,
+        3404,
+        534,
+        23
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        316,
+        15
+      ]
+    },
+    {
+      "id": -31871,
+      "padre": -31881,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_10",
       "etiqueta": "Leer el mensaje 10 desde el final del chat: Ctrl+Mayús+0 (fija)",
       "rect": [
         201,
-        3404,
+        3439,
         534,
         23
       ],
@@ -3466,14 +3494,14 @@
       ]
     },
     {
-      "id": -31871,
-      "padre": -31882,
+      "id": -31870,
+      "padre": -31881,
       "clase": "wxButton",
       "nombre": "Atajo_chat_filtro_anterior",
       "etiqueta": "Filtro anterior del chat: Ctrl+Mayús+<tecla sc0c> (fija)",
       "rect": [
         201,
-        3439,
+        3474,
         534,
         23
       ],
@@ -3494,14 +3522,14 @@
       ]
     },
     {
-      "id": -31870,
-      "padre": -31882,
+      "id": -31869,
+      "padre": -31881,
       "clase": "wxButton",
       "nombre": "Atajo_chat_filtro_siguiente",
       "etiqueta": "Filtro siguiente del chat: Ctrl+Mayús+<tecla sc0d> (fija)",
       "rect": [
         201,
-        3474,
+        3509,
         534,
         23
       ],
@@ -3522,14 +3550,14 @@
       ]
     },
     {
-      "id": -31869,
+      "id": -31868,
       "padre": -31965,
       "clase": "wxButton",
       "nombre": "RestablecerAtajos",
       "etiqueta": "Restablecer atajos de fábrica",
       "rect": [
         188,
-        3522,
+        3557,
         170,
         23
       ],
@@ -3550,7 +3578,7 @@
       ]
     },
     {
-      "id": -31868,
+      "id": -31867,
       "padre": -31992,
       "clase": "wxScrolledWindow",
       "nombre": "PagVoz",
@@ -3578,8 +3606,8 @@
       ]
     },
     {
-      "id": -31867,
-      "padre": -31868,
+      "id": -31866,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Motor de voz:",
@@ -3606,8 +3634,8 @@
       ]
     },
     {
-      "id": -31866,
-      "padre": -31868,
+      "id": -31865,
+      "padre": -31867,
       "clase": "wxChoice",
       "nombre": "Motor de voz",
       "etiqueta": "",
@@ -3634,8 +3662,8 @@
       ]
     },
     {
-      "id": -31865,
-      "padre": -31868,
+      "id": -31864,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Clave de ElevenLabs:",
@@ -3662,8 +3690,8 @@
       ]
     },
     {
-      "id": -31864,
-      "padre": -31868,
+      "id": -31863,
+      "padre": -31867,
       "clase": "wxTextCtrl",
       "nombre": "Clave de ElevenLabs",
       "etiqueta": "",
@@ -3690,8 +3718,8 @@
       ]
     },
     {
-      "id": -31863,
-      "padre": -31868,
+      "id": -31862,
+      "padre": -31867,
       "clase": "wxButton",
       "nombre": "Comprobar clave",
       "etiqueta": "Comprobar clave",
@@ -3718,8 +3746,8 @@
       ]
     },
     {
-      "id": -31862,
-      "padre": -31868,
+      "id": -31861,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Voz principal:",
@@ -3746,8 +3774,8 @@
       ]
     },
     {
-      "id": -31861,
-      "padre": -31868,
+      "id": -31860,
+      "padre": -31867,
       "clase": "wxChoice",
       "nombre": "Voz principal",
       "etiqueta": "",
@@ -3774,8 +3802,8 @@
       ]
     },
     {
-      "id": -31860,
-      "padre": -31868,
+      "id": -31859,
+      "padre": -31867,
       "clase": "wxButton",
       "nombre": "Administrar voces…",
       "etiqueta": "Administrar voces…",
@@ -3802,8 +3830,8 @@
       ]
     },
     {
-      "id": -31859,
-      "padre": -31868,
+      "id": -31858,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Salida de audio de la voz (Phonon y Piper):",
@@ -3830,8 +3858,8 @@
       ]
     },
     {
-      "id": -31858,
-      "padre": -31868,
+      "id": -31857,
+      "padre": -31867,
       "clase": "wxChoice",
       "nombre": "Salida de audio de la voz (Phonon y Piper)",
       "etiqueta": "",
@@ -3858,8 +3886,8 @@
       ]
     },
     {
-      "id": -31857,
-      "padre": -31868,
+      "id": -31856,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Velocidad:",
@@ -3886,8 +3914,8 @@
       ]
     },
     {
-      "id": -31856,
-      "padre": -31868,
+      "id": -31855,
+      "padre": -31867,
       "clase": "wxSlider",
       "nombre": "Velocidad de la voz",
       "etiqueta": "",
@@ -3914,8 +3942,8 @@
       ]
     },
     {
-      "id": -31855,
-      "padre": -31868,
+      "id": -31854,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Volumen:",
@@ -3942,8 +3970,8 @@
       ]
     },
     {
-      "id": -31854,
-      "padre": -31868,
+      "id": -31853,
+      "padre": -31867,
       "clase": "wxSlider",
       "nombre": "Volumen de la voz",
       "etiqueta": "",
@@ -3970,8 +3998,8 @@
       ]
     },
     {
-      "id": -31853,
-      "padre": -31868,
+      "id": -31852,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Tono:",
@@ -3998,8 +4026,8 @@
       ]
     },
     {
-      "id": -31852,
-      "padre": -31868,
+      "id": -31851,
+      "padre": -31867,
       "clase": "wxSlider",
       "nombre": "Tono de la voz",
       "etiqueta": "",
@@ -4026,8 +4054,8 @@
       ]
     },
     {
-      "id": -31851,
-      "padre": -31868,
+      "id": -31850,
+      "padre": -31867,
       "clase": "wxButton",
       "nombre": "Probar voz",
       "etiqueta": "Probar voz",
@@ -4054,8 +4082,8 @@
       ]
     },
     {
-      "id": -31850,
-      "padre": -31868,
+      "id": -31849,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Límite de caracteres por sesión (0 sin límite):",
@@ -4082,8 +4110,8 @@
       ]
     },
     {
-      "id": -31849,
-      "padre": -31868,
+      "id": -31848,
+      "padre": -31867,
       "clase": "wxSpinCtrl",
       "nombre": "Límite de caracteres de ElevenLabs",
       "etiqueta": "",
@@ -4110,8 +4138,8 @@
       ]
     },
     {
-      "id": -31848,
-      "padre": -31868,
+      "id": -31847,
+      "padre": -31867,
       "clase": "wxCheckBox",
       "nombre": "Solo lo importante con ElevenLabs",
       "etiqueta": "Usar ElevenLabs solo con Super Chats, miembros, cofres, propietario y moderadores",
@@ -4138,8 +4166,8 @@
       ]
     },
     {
-      "id": -31847,
-      "padre": -31868,
+      "id": -31846,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Voz de Windows de respaldo:",
@@ -4166,8 +4194,8 @@
       ]
     },
     {
-      "id": -31846,
-      "padre": -31868,
+      "id": -31845,
+      "padre": -31867,
       "clase": "wxChoice",
       "nombre": "Voz de Windows de respaldo",
       "etiqueta": "",
@@ -4194,8 +4222,8 @@
       ]
     },
     {
-      "id": -31845,
-      "padre": -31868,
+      "id": -31844,
+      "padre": -31867,
       "clase": "wxStaticBox",
       "nombre": "groupBox",
       "etiqueta": "Voz secundaria",
@@ -4222,8 +4250,8 @@
       ]
     },
     {
-      "id": -31844,
-      "padre": -31845,
+      "id": -31843,
+      "padre": -31844,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Motor de voz:",
@@ -4250,8 +4278,8 @@
       ]
     },
     {
-      "id": -31843,
-      "padre": -31845,
+      "id": -31842,
+      "padre": -31844,
       "clase": "wxChoice",
       "nombre": "Motor de la voz secundaria",
       "etiqueta": "",
@@ -4278,8 +4306,8 @@
       ]
     },
     {
-      "id": -31842,
-      "padre": -31845,
+      "id": -31841,
+      "padre": -31844,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Voz:",
@@ -4306,8 +4334,8 @@
       ]
     },
     {
-      "id": -31841,
-      "padre": -31845,
+      "id": -31840,
+      "padre": -31844,
       "clase": "wxChoice",
       "nombre": "Voz secundaria",
       "etiqueta": "",
@@ -4334,8 +4362,8 @@
       ]
     },
     {
-      "id": -31840,
-      "padre": -31845,
+      "id": -31839,
+      "padre": -31844,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Velocidad:",
@@ -4362,8 +4390,8 @@
       ]
     },
     {
-      "id": -31839,
-      "padre": -31845,
+      "id": -31838,
+      "padre": -31844,
       "clase": "wxSlider",
       "nombre": "Velocidad de la voz secundaria",
       "etiqueta": "",
@@ -4390,8 +4418,8 @@
       ]
     },
     {
-      "id": -31838,
-      "padre": -31845,
+      "id": -31837,
+      "padre": -31844,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Volumen:",
@@ -4418,8 +4446,8 @@
       ]
     },
     {
-      "id": -31837,
-      "padre": -31845,
+      "id": -31836,
+      "padre": -31844,
       "clase": "wxSlider",
       "nombre": "Volumen de la voz secundaria",
       "etiqueta": "",
@@ -4446,8 +4474,8 @@
       ]
     },
     {
-      "id": -31836,
-      "padre": -31845,
+      "id": -31835,
+      "padre": -31844,
       "clase": "wxButton",
       "nombre": "Probar voz secundaria",
       "etiqueta": "Probar voz secundaria",
@@ -4474,8 +4502,8 @@
       ]
     },
     {
-      "id": -31835,
-      "padre": -31845,
+      "id": -31834,
+      "padre": -31844,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Voz de Windows de respaldo:",
@@ -4502,8 +4530,8 @@
       ]
     },
     {
-      "id": -31834,
-      "padre": -31845,
+      "id": -31833,
+      "padre": -31844,
       "clase": "wxChoice",
       "nombre": "Voz de Windows de respaldo de la voz secundaria",
       "etiqueta": "",
@@ -4530,7 +4558,7 @@
       ]
     },
     {
-      "id": -31833,
+      "id": -31832,
       "padre": -31992,
       "clase": "wxScrolledWindow",
       "nombre": "PagLectura",
@@ -4558,8 +4586,8 @@
       ]
     },
     {
-      "id": -31832,
-      "padre": -31833,
+      "id": -31831,
+      "padre": -31832,
       "clase": "wxRadioBox",
       "nombre": "Formato de lectura",
       "etiqueta": "Formato de lectura",
@@ -4586,8 +4614,8 @@
       ]
     },
     {
-      "id": -31831,
-      "padre": -31832,
+      "id": -31830,
+      "padre": -31831,
       "clase": "wxRadioButton",
       "nombre": "radioButton",
       "etiqueta": "Nombre y mensaje",
@@ -4614,8 +4642,8 @@
       ]
     },
     {
-      "id": -31830,
-      "padre": -31832,
+      "id": -31829,
+      "padre": -31831,
       "clase": "wxRadioButton",
       "nombre": "radioButton",
       "etiqueta": "Mensaje y después el nombre",
@@ -4642,8 +4670,8 @@
       ]
     },
     {
-      "id": -31829,
-      "padre": -31832,
+      "id": -31828,
+      "padre": -31831,
       "clase": "wxRadioButton",
       "nombre": "radioButton",
       "etiqueta": "Solo el mensaje",
@@ -4670,8 +4698,8 @@
       ]
     },
     {
-      "id": -31828,
-      "padre": -31832,
+      "id": -31827,
+      "padre": -31831,
       "clase": "wxRadioButton",
       "nombre": "radioButton",
       "etiqueta": "Solo el nombre",
@@ -4698,8 +4726,8 @@
       ]
     },
     {
-      "id": -31827,
-      "padre": -31833,
+      "id": -31826,
+      "padre": -31832,
       "clase": "wxCheckBox",
       "nombre": "LimpiarEmojis",
       "etiqueta": "Omitir emojis en la lista y al leer",
@@ -4726,8 +4754,8 @@
       ]
     },
     {
-      "id": -31826,
-      "padre": -31833,
+      "id": -31825,
+      "padre": -31832,
       "clase": "wxCheckBox",
       "nombre": "EliminarURLs",
       "etiqueta": "Omitir enlaces al leer",
@@ -4754,8 +4782,8 @@
       ]
     },
     {
-      "id": -31825,
-      "padre": -31833,
+      "id": -31824,
+      "padre": -31832,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Longitud máxima del mensaje (caracteres):",
@@ -4782,8 +4810,8 @@
       ]
     },
     {
-      "id": -31824,
-      "padre": -31833,
+      "id": -31823,
+      "padre": -31832,
       "clase": "wxSpinCtrl",
       "nombre": "Longitud máxima del mensaje",
       "etiqueta": "",
@@ -4810,8 +4838,8 @@
       ]
     },
     {
-      "id": -31823,
-      "padre": -31833,
+      "id": -31822,
+      "padre": -31832,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Leer los mensajes recientes con:",
@@ -4838,8 +4866,8 @@
       ]
     },
     {
-      "id": -31822,
-      "padre": -31833,
+      "id": -31821,
+      "padre": -31832,
       "clase": "wxChoice",
       "nombre": "Leer los mensajes recientes con",
       "etiqueta": "",
@@ -4866,8 +4894,8 @@
       ]
     },
     {
-      "id": -31821,
-      "padre": -31833,
+      "id": -31820,
+      "padre": -31832,
       "clase": "wxCheckBox",
       "nombre": "LecturaAtajosGlobales",
       "etiqueta": "Usar atajos del chat en cualquier aplicación",
@@ -4894,8 +4922,8 @@
       ]
     },
     {
-      "id": -31820,
-      "padre": -31833,
+      "id": -31819,
+      "padre": -31832,
       "clase": "wxCheckBox",
       "nombre": "Traducir chat",
       "etiqueta": "Traducir chat",
@@ -4922,8 +4950,8 @@
       ]
     },
     {
-      "id": -31819,
-      "padre": -31833,
+      "id": -31818,
+      "padre": -31832,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Traducir:",
@@ -4950,8 +4978,8 @@
       ]
     },
     {
-      "id": -31818,
-      "padre": -31833,
+      "id": -31817,
+      "padre": -31832,
       "clase": "wxChoice",
       "nombre": "Traducir",
       "etiqueta": "",
@@ -4978,8 +5006,8 @@
       ]
     },
     {
-      "id": -31817,
-      "padre": -31833,
+      "id": -31816,
+      "padre": -31832,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Idioma original:",
@@ -5006,8 +5034,8 @@
       ]
     },
     {
-      "id": -31816,
-      "padre": -31833,
+      "id": -31815,
+      "padre": -31832,
       "clase": "wxChoice",
       "nombre": "Idioma original",
       "etiqueta": "",
@@ -5034,8 +5062,8 @@
       ]
     },
     {
-      "id": -31815,
-      "padre": -31833,
+      "id": -31814,
+      "padre": -31832,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Traducir al:",
@@ -5062,8 +5090,8 @@
       ]
     },
     {
-      "id": -31814,
-      "padre": -31833,
+      "id": -31813,
+      "padre": -31832,
       "clase": "wxChoice",
       "nombre": "Traducir al",
       "etiqueta": "",
@@ -5090,7 +5118,7 @@
       ]
     },
     {
-      "id": -31813,
+      "id": -31812,
       "padre": -31992,
       "clase": "wxScrolledWindow",
       "nombre": "PagCola",
@@ -5118,8 +5146,8 @@
       ]
     },
     {
-      "id": -31812,
-      "padre": -31813,
+      "id": -31811,
+      "padre": -31812,
       "clase": "wxRadioBox",
       "nombre": "Estrategia de la cola",
       "etiqueta": "Estrategia de la cola",
@@ -5146,8 +5174,8 @@
       ]
     },
     {
-      "id": -31811,
-      "padre": -31812,
+      "id": -31810,
+      "padre": -31811,
       "clase": "wxRadioButton",
       "nombre": "radioButton",
       "etiqueta": "Leer todos los mensajes",
@@ -5174,8 +5202,8 @@
       ]
     },
     {
-      "id": -31810,
-      "padre": -31812,
+      "id": -31809,
+      "padre": -31811,
       "clase": "wxRadioButton",
       "nombre": "radioButton",
       "etiqueta": "Descartar los más antiguos si se acumulan",
@@ -5202,8 +5230,8 @@
       ]
     },
     {
-      "id": -31809,
-      "padre": -31813,
+      "id": -31808,
+      "padre": -31812,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Tamaño máximo de la cola:",
@@ -5230,8 +5258,8 @@
       ]
     },
     {
-      "id": -31808,
-      "padre": -31813,
+      "id": -31807,
+      "padre": -31812,
       "clase": "wxSpinCtrl",
       "nombre": "Tamaño máximo de la cola",
       "etiqueta": "",
@@ -5258,8 +5286,8 @@
       ]
     },
     {
-      "id": -31807,
-      "padre": -31813,
+      "id": -31806,
+      "padre": -31812,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Leer solo el nombre desde esta cantidad de mensajes en cola:",
@@ -5286,8 +5314,8 @@
       ]
     },
     {
-      "id": -31806,
-      "padre": -31813,
+      "id": -31805,
+      "padre": -31812,
       "clase": "wxSpinCtrl",
       "nombre": "Leer solo el nombre desde esta cantidad de mensajes en cola",
       "etiqueta": "",
@@ -5314,8 +5342,8 @@
       ]
     },
     {
-      "id": -31805,
-      "padre": -31813,
+      "id": -31804,
+      "padre": -31812,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Con 0, esta opción queda desactivada.",
@@ -5342,7 +5370,7 @@
       ]
     },
     {
-      "id": -31804,
+      "id": -31803,
       "padre": -31992,
       "clase": "wxScrolledWindow",
       "nombre": "PagEventos",
@@ -5370,44 +5398,16 @@
       ]
     },
     {
-      "id": -31803,
-      "padre": -31804,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Super Chats y regalos:",
-      "rect": [
-        188,
-        29,
-        117,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        116,
-        15
-      ]
-    },
-    {
       "id": -31802,
-      "padre": -31804,
-      "clase": "wxChoice",
-      "nombre": "Super Chats y regalos",
+      "padre": -31803,
+      "clase": "wxListCtrl",
+      "nombre": "Eventos",
       "etiqueta": "",
       "rect": [
-        397,
+        188,
         26,
-        351,
-        23
+        577,
+        126
       ],
       "visible": false,
       "habilitado": true,
@@ -5427,14 +5427,14 @@
     },
     {
       "id": -31801,
-      "padre": -31804,
+      "padre": -31803,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Membresías:",
+      "etiqueta": "Aviso:",
       "rect": [
         188,
-        64,
-        68,
+        167,
+        33,
         16
       ],
       "visible": false,
@@ -5449,20 +5449,20 @@
         "peso": 400
       },
       "texto_px": [
-        67,
+        32,
         15
       ]
     },
     {
       "id": -31800,
-      "padre": -31804,
+      "padre": -31803,
       "clase": "wxChoice",
-      "nombre": "Membresías",
+      "nombre": "Aviso",
       "etiqueta": "",
       "rect": [
-        397,
-        61,
-        351,
+        225,
+        164,
+        540,
         23
       ],
       "visible": false,
@@ -5483,70 +5483,42 @@
     },
     {
       "id": -31799,
-      "padre": -31804,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Entradas al directo:",
+      "padre": -31803,
+      "clase": "wxStaticBox",
+      "nombre": "groupBox",
+      "etiqueta": "Agrupación",
       "rect": [
         188,
-        99,
-        101,
-        16
+        207,
+        577,
+        177
       ],
       "visible": false,
       "habilitado": true,
       "enfocable": false,
-      "fg": "#1C2629",
+      "fg": "#0B6E63",
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
         "puntos": 9,
         "px": 12,
-        "peso": 400
+        "peso": 700
       },
       "texto_px": [
-        100,
+        63,
         15
       ]
     },
     {
       "id": -31798,
-      "padre": -31804,
-      "clase": "wxChoice",
-      "nombre": "Entradas al directo",
-      "etiqueta": "",
-      "rect": [
-        397,
-        96,
-        351,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31797,
-      "padre": -31804,
+      "padre": -31803,
       "clase": "wxCheckBox",
       "nombre": "Agrupar entradas",
       "etiqueta": "Agrupar entradas",
       "rect": [
-        397,
-        131,
-        351,
+        201,
+        232,
+        551,
         15
       ],
       "visible": false,
@@ -5566,15 +5538,15 @@
       ]
     },
     {
-      "id": -31796,
-      "padre": -31804,
+      "id": -31797,
+      "padre": -31803,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Agrupar entradas durante (segundos):",
       "rect": [
-        188,
-        161,
         201,
+        262,
+        205,
         16
       ],
       "visible": false,
@@ -5594,15 +5566,15 @@
       ]
     },
     {
-      "id": -31795,
-      "padre": -31804,
+      "id": -31796,
+      "padre": -31803,
       "clase": "wxSpinCtrl",
       "nombre": "Agrupar entradas durante, en segundos",
       "etiqueta": "",
       "rect": [
-        397,
-        158,
-        46,
+        410,
+        259,
+        96,
         23
       ],
       "visible": false,
@@ -5622,15 +5594,15 @@
       ]
     },
     {
-      "id": -31794,
-      "padre": -31804,
+      "id": -31795,
+      "padre": -31803,
       "clase": "wxCheckBox",
       "nombre": "Avisar al momento la primera entrada",
       "etiqueta": "Avisar al momento la primera entrada",
       "rect": [
-        397,
-        193,
-        351,
+        201,
+        294,
+        551,
         15
       ],
       "visible": false,
@@ -5650,71 +5622,15 @@
       ]
     },
     {
-      "id": -31793,
-      "padre": -31804,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Me gusta:",
-      "rect": [
-        188,
-        223,
-        53,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        52,
-        15
-      ]
-    },
-    {
-      "id": -31792,
-      "padre": -31804,
-      "clase": "wxChoice",
-      "nombre": "Me gusta",
-      "etiqueta": "",
-      "rect": [
-        397,
-        220,
-        351,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31791,
-      "padre": -31804,
+      "id": -31794,
+      "padre": -31803,
       "clase": "wxCheckBox",
       "nombre": "Agrupar me gusta",
       "etiqueta": "Agrupar me gusta",
       "rect": [
-        397,
-        255,
-        351,
+        201,
+        321,
+        551,
         15
       ],
       "visible": false,
@@ -5734,14 +5650,14 @@
       ]
     },
     {
-      "id": -31790,
-      "padre": -31804,
+      "id": -31793,
+      "padre": -31803,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Agrupar me gusta durante (segundos):",
       "rect": [
-        188,
-        285,
+        201,
+        351,
         205,
         16
       ],
@@ -5762,15 +5678,15 @@
       ]
     },
     {
-      "id": -31789,
-      "padre": -31804,
+      "id": -31792,
+      "padre": -31803,
       "clase": "wxSpinCtrl",
       "nombre": "Agrupar me gusta durante, en segundos",
       "etiqueta": "",
       "rect": [
-        397,
-        282,
-        46,
+        410,
+        348,
+        96,
         23
       ],
       "visible": false,
@@ -5790,27 +5706,27 @@
       ]
     },
     {
-      "id": -31788,
-      "padre": -31804,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Seguidores nuevos:",
+      "id": -31791,
+      "padre": -31803,
+      "clase": "wxStaticBox",
+      "nombre": "groupBox",
+      "etiqueta": "Varias plataformas",
       "rect": [
         188,
-        320,
-        103,
-        16
+        404,
+        577,
+        88
       ],
       "visible": false,
       "habilitado": true,
       "enfocable": false,
-      "fg": "#1C2629",
+      "fg": "#0B6E63",
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
         "puntos": 9,
         "px": 12,
-        "peso": 400
+        "peso": 700
       },
       "texto_px": [
         102,
@@ -5818,378 +5734,14 @@
       ]
     },
     {
-      "id": -31787,
-      "padre": -31804,
-      "clase": "wxChoice",
-      "nombre": "Seguidores nuevos",
-      "etiqueta": "",
-      "rect": [
-        397,
-        317,
-        351,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31786,
-      "padre": -31804,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Directo compartido:",
-      "rect": [
-        188,
-        355,
-        107,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        106,
-        15
-      ]
-    },
-    {
-      "id": -31785,
-      "padre": -31804,
-      "clase": "wxChoice",
-      "nombre": "Directo compartido",
-      "etiqueta": "",
-      "rect": [
-        397,
-        352,
-        351,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31784,
-      "padre": -31804,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Cofres:",
-      "rect": [
-        188,
-        390,
-        38,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        37,
-        15
-      ]
-    },
-    {
-      "id": -31783,
-      "padre": -31804,
-      "clase": "wxChoice",
-      "nombre": "Cofres",
-      "etiqueta": "",
-      "rect": [
-        397,
-        387,
-        351,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31782,
-      "padre": -31804,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Encuestas:",
-      "rect": [
-        188,
-        425,
-        56,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        55,
-        15
-      ]
-    },
-    {
-      "id": -31781,
-      "padre": -31804,
-      "clase": "wxChoice",
-      "nombre": "Encuestas",
-      "etiqueta": "",
-      "rect": [
-        397,
-        422,
-        351,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31780,
-      "padre": -31804,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Metas:",
-      "rect": [
-        188,
-        460,
-        36,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        35,
-        15
-      ]
-    },
-    {
-      "id": -31779,
-      "padre": -31804,
-      "clase": "wxChoice",
-      "nombre": "Metas",
-      "etiqueta": "",
-      "rect": [
-        397,
-        457,
-        351,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31778,
-      "padre": -31804,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Batallas:",
-      "rect": [
-        188,
-        495,
-        44,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        43,
-        15
-      ]
-    },
-    {
-      "id": -31777,
-      "padre": -31804,
-      "clase": "wxChoice",
-      "nombre": "Batallas",
-      "etiqueta": "",
-      "rect": [
-        397,
-        492,
-        351,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31776,
-      "padre": -31804,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Comandos del chat:",
-      "rect": [
-        188,
-        530,
-        107,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        106,
-        15
-      ]
-    },
-    {
-      "id": -31775,
-      "padre": -31804,
-      "clase": "wxChoice",
-      "nombre": "Comandos del chat",
-      "etiqueta": "",
-      "rect": [
-        397,
-        527,
-        351,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31774,
-      "padre": -31804,
+      "id": -31790,
+      "padre": -31803,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Sonido propio de cada plataforma:",
       "rect": [
-        188,
-        565,
+        201,
+        432,
         184,
         16
       ],
@@ -6210,15 +5762,15 @@
       ]
     },
     {
-      "id": -31773,
-      "padre": -31804,
+      "id": -31789,
+      "padre": -31803,
       "clase": "wxChoice",
       "nombre": "Sonido propio de cada plataforma",
       "etiqueta": "",
       "rect": [
-        397,
-        562,
-        351,
+        389,
+        429,
+        363,
         23
       ],
       "visible": false,
@@ -6238,15 +5790,15 @@
       ]
     },
     {
-      "id": -31772,
-      "padre": -31804,
+      "id": -31788,
+      "padre": -31803,
       "clase": "wxCheckBox",
       "nombre": "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats",
       "etiqueta": "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats",
       "rect": [
-        188,
-        597,
-        560,
+        201,
+        464,
+        551,
         15
       ],
       "visible": false,
@@ -6266,7 +5818,7 @@
       ]
     },
     {
-      "id": -31771,
+      "id": -31787,
       "padre": -31992,
       "clase": "wxScrolledWindow",
       "nombre": "PagFiltros",
@@ -6294,8 +5846,8 @@
       ]
     },
     {
-      "id": -31770,
-      "padre": -31771,
+      "id": -31786,
+      "padre": -31787,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Palabras silenciadas (separadas por comas):",
@@ -6322,8 +5874,8 @@
       ]
     },
     {
-      "id": -31769,
-      "padre": -31771,
+      "id": -31785,
+      "padre": -31787,
       "clase": "wxTextCtrl",
       "nombre": "Palabras silenciadas",
       "etiqueta": "",
@@ -6350,8 +5902,8 @@
       ]
     },
     {
-      "id": -31768,
-      "padre": -31771,
+      "id": -31784,
+      "padre": -31787,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Usuarios silenciados (separados por comas):",
@@ -6378,8 +5930,8 @@
       ]
     },
     {
-      "id": -31767,
-      "padre": -31771,
+      "id": -31783,
+      "padre": -31787,
       "clase": "wxTextCtrl",
       "nombre": "Usuarios silenciados",
       "etiqueta": "",
@@ -6406,8 +5958,8 @@
       ]
     },
     {
-      "id": -31766,
-      "padre": -31771,
+      "id": -31782,
+      "padre": -31787,
       "clase": "wxStaticText",
       "nombre": "NotaFiltros",
       "etiqueta": "Estos filtros ocultan y no leen los mensajes que contengan esas palabras o de esos\nusuarios. Se aplican a partir del próximo mensaje.",
@@ -6434,7 +5986,7 @@
       ]
     },
     {
-      "id": -31765,
+      "id": -31781,
       "padre": -31992,
       "clase": "wxScrolledWindow",
       "nombre": "PagEstado",
@@ -6462,8 +6014,8 @@
       ]
     },
     {
-      "id": -31764,
-      "padre": -31765,
+      "id": -31780,
+      "padre": -31781,
       "clase": "wxStaticText",
       "nombre": "NotaEstado",
       "etiqueta": "Elige qué dice la tecla F2 (estado de sesión). Marca lo que quieras oír; por defecto, los\ndatos del vídeo y del chat. El orden en que se dice es fijo.",
@@ -6490,22 +6042,22 @@
       ]
     },
     {
-      "id": -31763,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_estado",
-      "etiqueta": "Estado de conexión y tipo",
+      "id": -31779,
+      "padre": -31781,
+      "clase": "wxListCtrl",
+      "nombre": "Lo que dice F2",
+      "etiqueta": "",
       "rect": [
         188,
         69,
-        157,
-        15
+        577,
+        423
       ],
       "visible": false,
       "habilitado": true,
       "enfocable": true,
       "fg": "#1C2629",
-      "bg": "#F0F0F0",
+      "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
         "puntos": 9,
@@ -6513,712 +6065,12 @@
         "peso": 400
       },
       "texto_px": [
-        135,
-        15
+        0,
+        0
       ]
     },
     {
-      "id": -31762,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_titulo",
-      "etiqueta": "Título del vídeo o directo",
-      "rect": [
-        188,
-        96,
-        154,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        132,
-        15
-      ]
-    },
-    {
-      "id": -31761,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_canal",
-      "etiqueta": "Canal o autor",
-      "rect": [
-        188,
-        123,
-        93,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        71,
-        15
-      ]
-    },
-    {
-      "id": -31760,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_espectadores",
-      "etiqueta": "Espectadores ahora y en total",
-      "rect": [
-        188,
-        150,
-        176,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        154,
-        15
-      ]
-    },
-    {
-      "id": -31759,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_tiempo_directo",
-      "etiqueta": "Tiempo que lleva el directo",
-      "rect": [
-        188,
-        177,
-        165,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        143,
-        15
-      ]
-    },
-    {
-      "id": -31758,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_desfase_directo",
-      "etiqueta": "Retraso del reproductor respecto al directo",
-      "rect": [
-        188,
-        204,
-        246,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        224,
-        15
-      ]
-    },
-    {
-      "id": -31757,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_mensajes_leidos",
-      "etiqueta": "Mensajes leídos",
-      "rect": [
-        188,
-        231,
-        105,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        83,
-        15
-      ]
-    },
-    {
-      "id": -31756,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_aportes",
-      "etiqueta": "Super Chats / regalos",
-      "rect": [
-        188,
-        258,
-        134,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        112,
-        15
-      ]
-    },
-    {
-      "id": -31755,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_encuesta",
-      "etiqueta": "Encuesta en curso",
-      "rect": [
-        188,
-        285,
-        117,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        95,
-        15
-      ]
-    },
-    {
-      "id": -31754,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_batalla",
-      "etiqueta": "Batalla en curso",
-      "rect": [
-        188,
-        312,
-        105,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        83,
-        15
-      ]
-    },
-    {
-      "id": -31753,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_meta",
-      "etiqueta": "Meta",
-      "rect": [
-        188,
-        339,
-        49,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        27,
-        15
-      ]
-    },
-    {
-      "id": -31752,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_en_cola",
-      "etiqueta": "Mensajes en cola de lectura",
-      "rect": [
-        188,
-        366,
-        167,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        145,
-        15
-      ]
-    },
-    {
-      "id": -31751,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_voz",
-      "etiqueta": "Velocidad y volumen de la voz",
-      "rect": [
-        188,
-        393,
-        182,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        160,
-        15
-      ]
-    },
-    {
-      "id": -31750,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_lectura_silenciada",
-      "etiqueta": "Aviso de lectura silenciada",
-      "rect": [
-        188,
-        420,
-        161,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        139,
-        15
-      ]
-    },
-    {
-      "id": -31749,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_overlay",
-      "etiqueta": "Chat en el vídeo para transmitir",
-      "rect": [
-        188,
-        447,
-        187,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        165,
-        15
-      ]
-    },
-    {
-      "id": -31748,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_video",
-      "etiqueta": "Lo que se ve en el vídeo",
-      "rect": [
-        188,
-        474,
-        147,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        125,
-        15
-      ]
-    },
-    {
-      "id": -31747,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_programados",
-      "etiqueta": "Mensajes automáticos",
-      "rect": [
-        188,
-        501,
-        140,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        118,
-        15
-      ]
-    },
-    {
-      "id": -31746,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_comandos",
-      "etiqueta": "Comandos respondidos",
-      "rect": [
-        188,
-        528,
-        148,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        126,
-        15
-      ]
-    },
-    {
-      "id": -31745,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_descartados",
-      "etiqueta": "Mensajes descartados",
-      "rect": [
-        188,
-        555,
-        137,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        115,
-        15
-      ]
-    },
-    {
-      "id": -31744,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_obs_transmision",
-      "etiqueta": "Estado de la transmisión de OBS",
-      "rect": [
-        188,
-        582,
-        191,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        169,
-        15
-      ]
-    },
-    {
-      "id": -31743,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_obs_grabacion",
-      "etiqueta": "Estado de la grabación de OBS",
-      "rect": [
-        188,
-        609,
-        182,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        160,
-        15
-      ]
-    },
-    {
-      "id": -31742,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_obs_escena",
-      "etiqueta": "Escena actual en OBS",
-      "rect": [
-        188,
-        636,
-        134,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        112,
-        15
-      ]
-    },
-    {
-      "id": -31741,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_musica",
-      "etiqueta": "Música que suena",
-      "rect": [
-        188,
-        663,
-        117,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        95,
-        15
-      ]
-    },
-    {
-      "id": -31740,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_igualando",
-      "etiqueta": "Igualación del volumen de la música",
-      "rect": [
-        188,
-        690,
-        215,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        193,
-        15
-      ]
-    },
-    {
-      "id": -31739,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_camara",
-      "etiqueta": "Encuadre de cámara",
-      "rect": [
-        188,
-        717,
-        129,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        107,
-        15
-      ]
-    },
-    {
-      "id": -31738,
-      "padre": -31765,
-      "clase": "wxCheckBox",
-      "nombre": "EstadoComponente_cuota_youtube",
-      "etiqueta": "Cuota de YouTube usada hoy",
-      "rect": [
-        188,
-        744,
-        178,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        156,
-        15
-      ]
-    },
-    {
-      "id": -31737,
+      "id": -31778,
       "padre": -31992,
       "clase": "wxScrolledWindow",
       "nombre": "PagConexion",
@@ -7246,8 +6098,8 @@
       ]
     },
     {
-      "id": -31736,
-      "padre": -31737,
+      "id": -31777,
+      "padre": -31778,
       "clase": "wxCheckBox",
       "nombre": "Reconectar automáticamente",
       "etiqueta": "Reconectar automáticamente",
@@ -7274,8 +6126,8 @@
       ]
     },
     {
-      "id": -31735,
-      "padre": -31737,
+      "id": -31776,
+      "padre": -31778,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Espera máxima entre intentos, en segundos:",
@@ -7302,8 +6154,8 @@
       ]
     },
     {
-      "id": -31734,
-      "padre": -31737,
+      "id": -31775,
+      "padre": -31778,
       "clase": "wxSpinCtrl",
       "nombre": "Espera máxima entre intentos, en segundos",
       "etiqueta": "",
@@ -7330,8 +6182,8 @@
       ]
     },
     {
-      "id": -31733,
-      "padre": -31737,
+      "id": -31774,
+      "padre": -31778,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Número máximo de intentos:",
@@ -7358,8 +6210,8 @@
       ]
     },
     {
-      "id": -31732,
-      "padre": -31737,
+      "id": -31773,
+      "padre": -31778,
       "clase": "wxSpinCtrl",
       "nombre": "Número máximo de intentos",
       "etiqueta": "",
@@ -7386,7 +6238,7 @@
       ]
     },
     {
-      "id": -31731,
+      "id": -31772,
       "padre": -31992,
       "clase": "wxScrolledWindow",
       "nombre": "PagApi",
@@ -7414,8 +6266,8 @@
       ]
     },
     {
-      "id": -31730,
-      "padre": -31731,
+      "id": -31771,
+      "padre": -31772,
       "clase": "wxStaticText",
       "nombre": "IntroApi",
       "etiqueta": "La clave de API permite leer comentarios sin iniciar sesión. Con la sesión iniciada\ntambién se puede moderar el chat, enviar mensajes y comentar.",
@@ -7442,8 +6294,8 @@
       ]
     },
     {
-      "id": -31729,
-      "padre": -31731,
+      "id": -31770,
+      "padre": -31772,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Clave de API:",
@@ -7470,8 +6322,8 @@
       ]
     },
     {
-      "id": -31728,
-      "padre": -31731,
+      "id": -31769,
+      "padre": -31772,
       "clase": "wxTextCtrl",
       "nombre": "Clave de API de YouTube",
       "etiqueta": "",
@@ -7498,8 +6350,8 @@
       ]
     },
     {
-      "id": -31727,
-      "padre": -31731,
+      "id": -31768,
+      "padre": -31772,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "ID de cliente OAuth:",
@@ -7526,8 +6378,8 @@
       ]
     },
     {
-      "id": -31726,
-      "padre": -31731,
+      "id": -31767,
+      "padre": -31772,
       "clase": "wxTextCtrl",
       "nombre": "ID de cliente OAuth",
       "etiqueta": "",
@@ -7554,8 +6406,8 @@
       ]
     },
     {
-      "id": -31725,
-      "padre": -31731,
+      "id": -31766,
+      "padre": -31772,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Secreto de cliente OAuth:",
@@ -7582,8 +6434,8 @@
       ]
     },
     {
-      "id": -31724,
-      "padre": -31731,
+      "id": -31765,
+      "padre": -31772,
       "clase": "wxTextCtrl",
       "nombre": "Secreto de cliente OAuth",
       "etiqueta": "",
@@ -7610,8 +6462,8 @@
       ]
     },
     {
-      "id": -31723,
-      "padre": -31731,
+      "id": -31764,
+      "padre": -31772,
       "clase": "wxStaticText",
       "nombre": "EstadoSesion",
       "etiqueta": "Estado: sin sesión. Solo lectura de comentarios (si hay clave de API).",
@@ -7638,8 +6490,8 @@
       ]
     },
     {
-      "id": -31722,
-      "padre": -31731,
+      "id": -31763,
+      "padre": -31772,
       "clase": "wxButton",
       "nombre": "GuardarClaves",
       "etiqueta": "Guardar claves",
@@ -7666,8 +6518,8 @@
       ]
     },
     {
-      "id": -31721,
-      "padre": -31731,
+      "id": -31762,
+      "padre": -31772,
       "clase": "wxButton",
       "nombre": "IniciarSesion",
       "etiqueta": "Iniciar sesión",
@@ -7694,8 +6546,8 @@
       ]
     },
     {
-      "id": -31720,
-      "padre": -31731,
+      "id": -31761,
+      "padre": -31772,
       "clase": "wxButton",
       "nombre": "CerrarSesion",
       "etiqueta": "Cerrar sesión (no hay sesión iniciada)",
@@ -7722,8 +6574,8 @@
       ]
     },
     {
-      "id": -31719,
-      "padre": -31731,
+      "id": -31760,
+      "padre": -31772,
       "clase": "wxButton",
       "nombre": "AbrirGuia",
       "etiqueta": "Abrir guía",
@@ -7750,1715 +6602,7 @@
       ]
     },
     {
-      "id": -31718,
-      "padre": -31992,
-      "clase": "wxScrolledWindow",
-      "nombre": "PagReproductor",
-      "etiqueta": "PagReproductor",
-      "rect": [
-        172,
-        10,
-        609,
-        498
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F3F6F6",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        86,
-        15
-      ]
-    },
-    {
-      "id": -31717,
-      "padre": -31718,
-      "clase": "wxCheckBox",
-      "nombre": "AutoplayReproductor",
-      "etiqueta": "Reproducir audio automáticamente al conectar",
-      "rect": [
-        188,
-        26,
-        271,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        249,
-        15
-      ]
-    },
-    {
-      "id": -31716,
-      "padre": -31718,
-      "clase": "wxCheckBox",
-      "nombre": "SoloAudioReproductor",
-      "etiqueta": "Reproducir solo el audio, sin imagen",
-      "rect": [
-        188,
-        53,
-        214,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        192,
-        15
-      ]
-    },
-    {
-      "id": -31715,
-      "padre": -31718,
-      "clase": "wxCheckBox",
-      "nombre": "MostrarBotonesReproductor",
-      "etiqueta": "Mostrar botones del reproductor",
-      "rect": [
-        188,
-        80,
-        194,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        172,
-        15
-      ]
-    },
-    {
-      "id": -31714,
-      "padre": -31718,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Tamaño máximo de la caché de vídeo, en megabytes:",
-      "rect": [
-        188,
-        107,
-        284,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        283,
-        15
-      ]
-    },
-    {
-      "id": -31713,
-      "padre": -31718,
-      "clase": "wxSpinCtrl",
-      "nombre": "Tamaño máximo de la caché de vídeo en megabytes",
-      "etiqueta": "",
-      "rect": [
-        188,
-        127,
-        96,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31712,
-      "padre": -31992,
-      "clase": "wxScrolledWindow",
-      "nombre": "PagMusica",
-      "etiqueta": "PagMusica",
-      "rect": [
-        172,
-        10,
-        609,
-        498
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F3F6F6",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        58,
-        15
-      ]
-    },
-    {
-      "id": -31711,
-      "padre": -31712,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Carpeta de música:",
-      "rect": [
-        188,
-        26,
-        102,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        101,
-        15
-      ]
-    },
-    {
-      "id": -31710,
-      "padre": -31712,
-      "clase": "wxDirPickerCtrl",
-      "nombre": "Carpeta de música",
-      "etiqueta": "",
-      "rect": [
-        188,
-        46,
-        560,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31709,
-      "padre": -31710,
-      "clase": "wxTextCtrl",
-      "nombre": "Carpeta de música",
-      "etiqueta": "",
-      "rect": [
-        188,
-        46,
-        477,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31708,
-      "padre": -31710,
-      "clase": "wxGenericDirButton",
-      "nombre": "Examinar…",
-      "etiqueta": "Examinar…",
-      "rect": [
-        670,
-        46,
-        78,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#E2E8E8",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        57,
-        15
-      ]
-    },
-    {
-      "id": -31707,
-      "padre": -31712,
-      "clase": "wxCheckBox",
-      "nombre": "MusicaAleatorio",
-      "etiqueta": "Orden aleatorio",
-      "rect": [
-        188,
-        81,
-        560,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        82,
-        15
-      ]
-    },
-    {
-      "id": -31706,
-      "padre": -31712,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Repetir:",
-      "rect": [
-        188,
-        108,
-        41,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        40,
-        15
-      ]
-    },
-    {
-      "id": -31705,
-      "padre": -31712,
-      "clase": "wxChoice",
-      "nombre": "Repetir la música",
-      "etiqueta": "",
-      "rect": [
-        188,
-        128,
-        560,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31704,
-      "padre": -31712,
-      "clase": "wxCheckBox",
-      "nombre": "MusicaRetomar",
-      "etiqueta": "Recordar última lista al abrir",
-      "rect": [
-        188,
-        163,
-        560,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        147,
-        15
-      ]
-    },
-    {
-      "id": -31703,
-      "padre": -31712,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Fundido entre canciones, en segundos:",
-      "rect": [
-        188,
-        190,
-        207,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        206,
-        15
-      ]
-    },
-    {
-      "id": -31702,
-      "padre": -31712,
-      "clase": "wxSpinCtrl",
-      "nombre": "Fundido entre canciones, en segundos",
-      "etiqueta": "",
-      "rect": [
-        188,
-        210,
-        96,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31701,
-      "padre": -31712,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Anunciar al cambiar de canción:",
-      "rect": [
-        188,
-        245,
-        171,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        170,
-        15
-      ]
-    },
-    {
-      "id": -31700,
-      "padre": -31712,
-      "clase": "wxChoice",
-      "nombre": "Anunciar al cambiar de canción",
-      "etiqueta": "",
-      "rect": [
-        188,
-        265,
-        560,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31699,
-      "padre": -31712,
-      "clase": "wxCheckBox",
-      "nombre": "MusicaDecirPausa",
-      "etiqueta": "Anunciar pausa, reanudación y vuelta al comienzo",
-      "rect": [
-        188,
-        300,
-        560,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        265,
-        15
-      ]
-    },
-    {
-      "id": -31698,
-      "padre": -31712,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Volumen de la música:",
-      "rect": [
-        188,
-        327,
-        121,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        120,
-        15
-      ]
-    },
-    {
-      "id": -31697,
-      "padre": -31712,
-      "clase": "wxSlider",
-      "nombre": "Volumen de la música",
-      "etiqueta": "",
-      "rect": [
-        188,
-        347,
-        280,
-        24
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F3F6F6",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31696,
-      "padre": -31712,
-      "clase": "wxCheckBox",
-      "nombre": "Igualar volumen de las canciones",
-      "etiqueta": "Igualar volumen de las canciones",
-      "rect": [
-        188,
-        383,
-        276,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        175,
-        15
-      ]
-    },
-    {
-      "id": -31695,
-      "padre": -31712,
-      "clase": "wxCheckBox",
-      "nombre": "Preguntar al abrir Música si igualar el volumen",
-      "etiqueta": "Preguntar al abrir Música si igualar el volumen",
-      "rect": [
-        472,
-        383,
-        276,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        244,
-        15
-      ]
-    },
-    {
-      "id": -31694,
-      "padre": -31712,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Volumen de la música al bajarla:",
-      "rect": [
-        188,
-        410,
-        171,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        170,
-        15
-      ]
-    },
-    {
-      "id": -31693,
-      "padre": -31712,
-      "clase": "wxSlider",
-      "nombre": "Volumen de la música al bajarla",
-      "etiqueta": "",
-      "rect": [
-        188,
-        430,
-        280,
-        24
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F3F6F6",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31692,
-      "padre": -31712,
-      "clase": "wxCheckBox",
-      "nombre": "Bajar música mientras habla la voz",
-      "etiqueta": "Bajar música mientras habla la voz",
-      "rect": [
-        188,
-        466,
-        276,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        181,
-        15
-      ]
-    },
-    {
-      "id": -31691,
-      "padre": -31712,
-      "clase": "wxCheckBox",
-      "nombre": "Bajar música mientras suena un medio",
-      "etiqueta": "Bajar música mientras suena un medio",
-      "rect": [
-        472,
-        466,
-        276,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        204,
-        15
-      ]
-    },
-    {
-      "id": -31690,
-      "padre": -31712,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Salida de audio de la música:",
-      "rect": [
-        188,
-        493,
-        153,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        152,
-        15
-      ]
-    },
-    {
-      "id": -31689,
-      "padre": -31712,
-      "clase": "wxChoice",
-      "nombre": "Salida de audio de la música",
-      "etiqueta": "",
-      "rect": [
-        188,
-        513,
-        560,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31688,
-      "padre": -31712,
-      "clase": "wxButton",
-      "nombre": "Buscar salidas de audio",
-      "etiqueta": "Buscar salidas de audio",
-      "rect": [
-        188,
-        548,
-        143,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#E2E8E8",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        122,
-        15
-      ]
-    },
-    {
-      "id": -31687,
-      "padre": -31712,
-      "clase": "wxCheckBox",
-      "nombre": "MusicaAtajosGlobales",
-      "etiqueta": "Usar atajos de música en cualquier aplicación",
-      "rect": [
-        188,
-        583,
-        276,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        239,
-        15
-      ]
-    },
-    {
-      "id": -31686,
-      "padre": -31712,
-      "clase": "wxCheckBox",
-      "nombre": "Usar teclas multimedia del teclado",
-      "etiqueta": "Usar teclas multimedia del teclado",
-      "rect": [
-        472,
-        583,
-        276,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        181,
-        15
-      ]
-    },
-    {
-      "id": -31685,
-      "padre": -31712,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
-      "etiqueta": "Pedidos del público",
-      "rect": [
-        188,
-        618,
-        560,
-        300
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#0B6E63",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 700
-      },
-      "texto_px": [
-        106,
-        15
-      ]
-    },
-    {
-      "id": -31684,
-      "padre": -31685,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Reproducir pedidos:",
-      "rect": [
-        201,
-        643,
-        107,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        106,
-        15
-      ]
-    },
-    {
-      "id": -31683,
-      "padre": -31685,
-      "clase": "wxChoice",
-      "nombre": "Reproducir pedidos",
-      "etiqueta": "",
-      "rect": [
-        201,
-        663,
-        534,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31682,
-      "padre": -31685,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Duración máxima de un pedido (minutos):",
-      "rect": [
-        201,
-        698,
-        225,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        224,
-        15
-      ]
-    },
-    {
-      "id": -31681,
-      "padre": -31685,
-      "clase": "wxSpinCtrl",
-      "nombre": "Duración máxima de un pedido, en minutos",
-      "etiqueta": "",
-      "rect": [
-        201,
-        718,
-        96,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31680,
-      "padre": -31685,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Pedidos pendientes por persona:",
-      "rect": [
-        201,
-        753,
-        173,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        172,
-        15
-      ]
-    },
-    {
-      "id": -31679,
-      "padre": -31685,
-      "clase": "wxSpinCtrl",
-      "nombre": "Pedidos pendientes por persona",
-      "etiqueta": "",
-      "rect": [
-        201,
-        773,
-        96,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31678,
-      "padre": -31685,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Pedidos pendientes en total:",
-      "rect": [
-        201,
-        808,
-        150,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        149,
-        15
-      ]
-    },
-    {
-      "id": -31677,
-      "padre": -31685,
-      "clase": "wxSpinCtrl",
-      "nombre": "Pedidos pendientes en total",
-      "etiqueta": "",
-      "rect": [
-        201,
-        828,
-        96,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31676,
-      "padre": -31685,
-      "clase": "wxCheckBox",
-      "nombre": "Responder en el chat cuando un pedido no se agrega",
-      "etiqueta": "Responder en el chat cuando un pedido no se agrega",
-      "rect": [
-        201,
-        863,
-        534,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        280,
-        15
-      ]
-    },
-    {
-      "id": -31675,
-      "padre": -31685,
-      "clase": "wxCheckBox",
-      "nombre": "Rechazar temas con palabras bloqueadas",
-      "etiqueta": "Rechazar temas con palabras bloqueadas",
-      "rect": [
-        201,
-        890,
-        534,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        216,
-        15
-      ]
-    },
-    {
-      "id": -31674,
-      "padre": -31992,
-      "clase": "wxScrolledWindow",
-      "nombre": "PagDescargas",
-      "etiqueta": "PagDescargas",
-      "rect": [
-        172,
-        10,
-        609,
-        498
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F3F6F6",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        73,
-        15
-      ]
-    },
-    {
-      "id": -31673,
-      "padre": -31674,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Carpeta de descargas:",
-      "rect": [
-        188,
-        26,
-        116,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        115,
-        15
-      ]
-    },
-    {
-      "id": -31672,
-      "padre": -31674,
-      "clase": "wxDirPickerCtrl",
-      "nombre": "Carpeta de descargas",
-      "etiqueta": "",
-      "rect": [
-        188,
-        46,
-        577,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31671,
-      "padre": -31672,
-      "clase": "wxTextCtrl",
-      "nombre": "Carpeta de descargas",
-      "etiqueta": "",
-      "rect": [
-        188,
-        46,
-        494,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31670,
-      "padre": -31672,
-      "clase": "wxGenericDirButton",
-      "nombre": "Examinar…",
-      "etiqueta": "Examinar…",
-      "rect": [
-        687,
-        46,
-        78,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#E2E8E8",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        57,
-        15
-      ]
-    },
-    {
-      "id": -31669,
-      "padre": -31674,
-      "clase": "wxCheckBox",
-      "nombre": "DescargasNumerar",
-      "etiqueta": "Numerar archivos de listas",
-      "rect": [
-        188,
-        81,
-        284,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        139,
-        15
-      ]
-    },
-    {
-      "id": -31668,
-      "padre": -31674,
-      "clase": "wxCheckBox",
-      "nombre": "DescargasCarpetaLista",
-      "etiqueta": "Carpeta propia para cada lista",
-      "rect": [
-        480,
-        81,
-        284,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        156,
-        15
-      ]
-    },
-    {
-      "id": -31667,
-      "padre": -31674,
-      "clase": "wxCheckBox",
-      "nombre": "DescargasPreguntarAlTerminar",
-      "etiqueta": "Preguntar si se abre la carpeta al terminar la cola",
-      "rect": [
-        188,
-        104,
-        284,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        254,
-        15
-      ]
-    },
-    {
-      "id": -31666,
-      "padre": -31674,
-      "clase": "wxCheckBox",
-      "nombre": "DescargasAnunciarProgreso",
-      "etiqueta": "Anunciar progreso de las descargas",
-      "rect": [
-        188,
-        131,
-        577,
-        15
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        186,
-        15
-      ]
-    },
-    {
-      "id": -31665,
-      "padre": -31674,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Nombre de los archivos:",
-      "rect": [
-        188,
-        158,
-        129,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        128,
-        15
-      ]
-    },
-    {
-      "id": -31664,
-      "padre": -31674,
-      "clase": "wxChoice",
-      "nombre": "Nombre de los archivos",
-      "etiqueta": "",
-      "rect": [
-        188,
-        178,
-        577,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31663,
-      "padre": -31674,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Descargas simultáneas:",
-      "rect": [
-        188,
-        213,
-        123,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        122,
-        15
-      ]
-    },
-    {
-      "id": -31662,
-      "padre": -31674,
-      "clase": "wxSpinCtrl",
-      "nombre": "Descargas simultáneas",
-      "etiqueta": "",
-      "rect": [
-        188,
-        233,
-        96,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31661,
-      "padre": -31674,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Límite de velocidad en MB/s, 0 sin límite:",
-      "rect": [
-        188,
-        268,
-        217,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        216,
-        15
-      ]
-    },
-    {
-      "id": -31660,
-      "padre": -31674,
-      "clase": "wxSpinCtrl",
-      "nombre": "Límite de velocidad en MB/s",
-      "etiqueta": "",
-      "rect": [
-        188,
-        288,
-        96,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31659,
-      "padre": -31674,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Canal de actualización de yt-dlp:",
-      "rect": [
-        188,
-        323,
-        173,
-        16
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        172,
-        15
-      ]
-    },
-    {
-      "id": -31658,
-      "padre": -31674,
-      "clase": "wxChoice",
-      "nombre": "Canal de actualización de yt-dlp",
-      "etiqueta": "",
-      "rect": [
-        188,
-        343,
-        577,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31657,
+      "id": -31759,
       "padre": -31992,
       "clase": "wxScrolledWindow",
       "nombre": "PagIA",
@@ -9486,8 +6630,8 @@
       ]
     },
     {
-      "id": -31656,
-      "padre": -31657,
+      "id": -31758,
+      "padre": -31759,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Proveedor:",
@@ -9514,8 +6658,8 @@
       ]
     },
     {
-      "id": -31655,
-      "padre": -31657,
+      "id": -31757,
+      "padre": -31759,
       "clase": "wxChoice",
       "nombre": "ProveedorIA",
       "etiqueta": "",
@@ -9542,8 +6686,8 @@
       ]
     },
     {
-      "id": -31654,
-      "padre": -31657,
+      "id": -31756,
+      "padre": -31759,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Dirección del servicio:",
@@ -9570,8 +6714,8 @@
       ]
     },
     {
-      "id": -31653,
-      "padre": -31657,
+      "id": -31755,
+      "padre": -31759,
       "clase": "wxTextCtrl",
       "nombre": "DireccionIA",
       "etiqueta": "",
@@ -9598,8 +6742,8 @@
       ]
     },
     {
-      "id": -31652,
-      "padre": -31657,
+      "id": -31754,
+      "padre": -31759,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Clave:",
@@ -9626,8 +6770,8 @@
       ]
     },
     {
-      "id": -31651,
-      "padre": -31657,
+      "id": -31753,
+      "padre": -31759,
       "clase": "wxTextCtrl",
       "nombre": "EstadoClaveIA",
       "etiqueta": "",
@@ -9654,8 +6798,8 @@
       ]
     },
     {
-      "id": -31650,
-      "padre": -31657,
+      "id": -31752,
+      "padre": -31759,
       "clase": "wxTextCtrl",
       "nombre": "ClaveIA",
       "etiqueta": "",
@@ -9682,8 +6826,8 @@
       ]
     },
     {
-      "id": -31649,
-      "padre": -31657,
+      "id": -31751,
+      "padre": -31759,
       "clase": "wxButton",
       "nombre": "GuardarClaveIA",
       "etiqueta": "Guardar clave",
@@ -9710,8 +6854,8 @@
       ]
     },
     {
-      "id": -31648,
-      "padre": -31657,
+      "id": -31750,
+      "padre": -31759,
       "clase": "wxButton",
       "nombre": "NuevaClaveIA",
       "etiqueta": "Escribir una clave nueva",
@@ -9738,8 +6882,8 @@
       ]
     },
     {
-      "id": -31647,
-      "padre": -31657,
+      "id": -31749,
+      "padre": -31759,
       "clase": "wxButton",
       "nombre": "BorrarClaveIA",
       "etiqueta": "Eliminar clave guardada",
@@ -9766,8 +6910,8 @@
       ]
     },
     {
-      "id": -31646,
-      "padre": -31657,
+      "id": -31748,
+      "padre": -31759,
       "clase": "wxButton",
       "nombre": "Comprobar clave",
       "etiqueta": "Comprobar clave",
@@ -9794,8 +6938,8 @@
       ]
     },
     {
-      "id": -31645,
-      "padre": -31657,
+      "id": -31747,
+      "padre": -31759,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Modelo:",
@@ -9822,8 +6966,8 @@
       ]
     },
     {
-      "id": -31644,
-      "padre": -31657,
+      "id": -31746,
+      "padre": -31759,
       "clase": "wxChoice",
       "nombre": "ModeloIA",
       "etiqueta": "",
@@ -9850,8 +6994,8 @@
       ]
     },
     {
-      "id": -31643,
-      "padre": -31657,
+      "id": -31745,
+      "padre": -31759,
       "clase": "wxCheckBox",
       "nombre": "SoloGratuitosIA",
       "etiqueta": "Solo gratuitos",
@@ -9878,8 +7022,8 @@
       ]
     },
     {
-      "id": -31642,
-      "padre": -31657,
+      "id": -31744,
+      "padre": -31759,
       "clase": "wxButton",
       "nombre": "ActualizarModelosIA",
       "etiqueta": "Actualizar lista de modelos",
@@ -9906,8 +7050,8 @@
       ]
     },
     {
-      "id": -31641,
-      "padre": -31657,
+      "id": -31743,
+      "padre": -31759,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Otro modelo:",
@@ -9934,8 +7078,8 @@
       ]
     },
     {
-      "id": -31640,
-      "padre": -31657,
+      "id": -31742,
+      "padre": -31759,
       "clase": "wxTextCtrl",
       "nombre": "OtroModeloIA",
       "etiqueta": "",
@@ -9962,8 +7106,8 @@
       ]
     },
     {
-      "id": -31639,
-      "padre": -31657,
+      "id": -31741,
+      "padre": -31759,
       "clase": "wxStaticText",
       "nombre": "AvisoModeloIA",
       "etiqueta": "",
@@ -9990,8 +7134,8 @@
       ]
     },
     {
-      "id": -31638,
-      "padre": -31657,
+      "id": -31740,
+      "padre": -31759,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Instrucción para las capturas:",
@@ -10018,8 +7162,8 @@
       ]
     },
     {
-      "id": -31637,
-      "padre": -31657,
+      "id": -31739,
+      "padre": -31759,
       "clase": "wxTextCtrl",
       "nombre": "PreguntaIA",
       "etiqueta": "",
@@ -10046,8 +7190,8 @@
       ]
     },
     {
-      "id": -31636,
-      "padre": -31657,
+      "id": -31738,
+      "padre": -31759,
       "clase": "wxButton",
       "nombre": "RestablecerPreguntaIA",
       "etiqueta": "Restablecer instrucción",
@@ -10074,8 +7218,8 @@
       ]
     },
     {
-      "id": -31635,
-      "padre": -31657,
+      "id": -31737,
+      "padre": -31759,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Extensión de la respuesta:",
@@ -10102,8 +7246,8 @@
       ]
     },
     {
-      "id": -31634,
-      "padre": -31657,
+      "id": -31736,
+      "padre": -31759,
       "clase": "wxChoice",
       "nombre": "LargoIA",
       "etiqueta": "",
@@ -10130,8 +7274,8 @@
       ]
     },
     {
-      "id": -31633,
-      "padre": -31657,
+      "id": -31735,
+      "padre": -31759,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Tiempo de espera en segundos:",
@@ -10158,8 +7302,8 @@
       ]
     },
     {
-      "id": -31632,
-      "padre": -31657,
+      "id": -31734,
+      "padre": -31759,
       "clase": "wxSpinCtrl",
       "nombre": "TiempoIA",
       "etiqueta": "",
@@ -10186,8 +7330,8 @@
       ]
     },
     {
-      "id": -31631,
-      "padre": -31657,
+      "id": -31733,
+      "padre": -31759,
       "clase": "wxCheckBox",
       "nombre": "DecirAnalizandoIA",
       "etiqueta": "Anunciar «Analizando» mientras espera",
@@ -10214,7 +7358,7 @@
       ]
     },
     {
-      "id": -31630,
+      "id": -31732,
       "padre": -31992,
       "clase": "wxScrolledWindow",
       "nombre": "PagTransmision",
@@ -10242,15 +7386,15 @@
       ]
     },
     {
-      "id": -31629,
-      "padre": -31630,
+      "id": -31731,
+      "padre": -31732,
       "clase": "wxCheckBox",
       "nombre": "AvisarSobrecargaObs",
       "etiqueta": "Avisar si OBS se sobrecarga",
       "rect": [
         188,
         26,
-        577,
+        560,
         15
       ],
       "visible": false,
@@ -10270,15 +7414,15 @@
       ]
     },
     {
-      "id": -31628,
-      "padre": -31630,
+      "id": -31730,
+      "padre": -31732,
       "clase": "wxCheckBox",
       "nombre": "TituloEstadoObs",
       "etiqueta": "Mostrar en el título de la ventana si se transmite o se graba",
       "rect": [
         188,
         53,
-        577,
+        560,
         15
       ],
       "visible": false,
@@ -10298,8 +7442,8 @@
       ]
     },
     {
-      "id": -31627,
-      "padre": -31630,
+      "id": -31729,
+      "padre": -31732,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Perfil para transmitir en horizontal:",
@@ -10326,15 +7470,15 @@
       ]
     },
     {
-      "id": -31626,
-      "padre": -31630,
+      "id": -31728,
+      "padre": -31732,
       "clase": "wxChoice",
       "nombre": "Perfil para transmitir en horizontal",
       "etiqueta": "",
       "rect": [
         188,
         100,
-        577,
+        560,
         23
       ],
       "visible": false,
@@ -10354,8 +7498,8 @@
       ]
     },
     {
-      "id": -31625,
-      "padre": -31630,
+      "id": -31727,
+      "padre": -31732,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Perfil para transmitir en vertical:",
@@ -10382,15 +7526,15 @@
       ]
     },
     {
-      "id": -31624,
-      "padre": -31630,
+      "id": -31726,
+      "padre": -31732,
       "clase": "wxChoice",
       "nombre": "Perfil para transmitir en vertical",
       "etiqueta": "",
       "rect": [
         188,
         155,
-        577,
+        560,
         23
       ],
       "visible": false,
@@ -10410,8 +7554,8 @@
       ]
     },
     {
-      "id": -31623,
-      "padre": -31630,
+      "id": -31725,
+      "padre": -31732,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Perfil para grabar:",
@@ -10438,15 +7582,15 @@
       ]
     },
     {
-      "id": -31622,
-      "padre": -31630,
+      "id": -31724,
+      "padre": -31732,
       "clase": "wxChoice",
       "nombre": "Perfil para grabar",
       "etiqueta": "",
       "rect": [
         188,
         210,
-        577,
+        560,
         23
       ],
       "visible": false,
@@ -10466,8 +7610,8 @@
       ]
     },
     {
-      "id": -31621,
-      "padre": -31630,
+      "id": -31723,
+      "padre": -31732,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Clips:",
@@ -10494,15 +7638,15 @@
       ]
     },
     {
-      "id": -31620,
-      "padre": -31630,
+      "id": -31722,
+      "padre": -31732,
       "clase": "wxChoice",
       "nombre": "Clips",
       "etiqueta": "",
       "rect": [
         188,
         265,
-        577,
+        560,
         23
       ],
       "visible": false,
@@ -10522,15 +7666,15 @@
       ]
     },
     {
-      "id": -31619,
-      "padre": -31630,
+      "id": -31721,
+      "padre": -31732,
       "clase": "wxCheckBox",
       "nombre": "Permitir !clip en el chat",
       "etiqueta": "Permitir !clip en el chat",
       "rect": [
         188,
         300,
-        577,
+        560,
         15
       ],
       "visible": false,
@@ -10550,15 +7694,15 @@
       ]
     },
     {
-      "id": -31618,
-      "padre": -31630,
+      "id": -31720,
+      "padre": -31732,
       "clase": "wxCheckBox",
       "nombre": "Captura de ventana que sigue la ventana activa",
       "etiqueta": "Captura de ventana que sigue la ventana activa",
       "rect": [
         188,
         327,
-        577,
+        560,
         15
       ],
       "visible": false,
@@ -10578,14 +7722,42 @@
       ]
     },
     {
-      "id": -31617,
-      "padre": -31630,
+      "id": -31719,
+      "padre": -31732,
+      "clase": "wxCheckBox",
+      "nombre": "Mantener diseño de la escena al aire",
+      "etiqueta": "Mantener diseño de la escena al aire",
+      "rect": [
+        188,
+        354,
+        560,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        190,
+        15
+      ]
+    },
+    {
+      "id": -31718,
+      "padre": -31732,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Espera entre clips del chat (minutos):",
       "rect": [
         188,
-        354,
+        381,
         195,
         16
       ],
@@ -10606,14 +7778,14 @@
       ]
     },
     {
-      "id": -31616,
-      "padre": -31630,
+      "id": -31717,
+      "padre": -31732,
       "clase": "wxSpinCtrl",
       "nombre": "Espera entre clips del chat",
       "etiqueta": "",
       "rect": [
         188,
-        374,
+        401,
         96,
         23
       ],
@@ -10634,14 +7806,14 @@
       ]
     },
     {
-      "id": -31615,
-      "padre": -31630,
+      "id": -31716,
+      "padre": -31732,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Puerto del chat en el vídeo:",
       "rect": [
         188,
-        409,
+        436,
         144,
         16
       ],
@@ -10662,14 +7834,14 @@
       ]
     },
     {
-      "id": -31614,
-      "padre": -31630,
+      "id": -31715,
+      "padre": -31732,
       "clase": "wxSpinCtrl",
       "nombre": "Puerto del chat en el vídeo",
       "etiqueta": "",
       "rect": [
         188,
-        429,
+        456,
         96,
         23
       ],
@@ -10690,14 +7862,14 @@
       ]
     },
     {
-      "id": -31613,
-      "padre": -31630,
+      "id": -31714,
+      "padre": -31732,
       "clase": "wxButton",
       "nombre": "Activar servidor WebSocket de OBS",
       "etiqueta": "Activar servidor WebSocket de OBS",
       "rect": [
         188,
-        464,
+        491,
         206,
         23
       ],
@@ -10718,7 +7890,7 @@
       ]
     },
     {
-      "id": -31612,
+      "id": -31713,
       "padre": -31992,
       "clase": "wxScrolledWindow",
       "nombre": "PagCamara",
@@ -10746,8 +7918,8 @@
       ]
     },
     {
-      "id": -31611,
-      "padre": -31612,
+      "id": -31712,
+      "padre": -31713,
       "clase": "wxCheckBox",
       "nombre": "AvisarEncuadre",
       "etiqueta": "Avisar si el rostro queda fuera del encuadre",
@@ -10774,8 +7946,8 @@
       ]
     },
     {
-      "id": -31610,
-      "padre": -31612,
+      "id": -31711,
+      "padre": -31713,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Cámara de OBS:",
@@ -10802,8 +7974,8 @@
       ]
     },
     {
-      "id": -31609,
-      "padre": -31612,
+      "id": -31710,
+      "padre": -31713,
       "clase": "wxChoice",
       "nombre": "Cámara de OBS",
       "etiqueta": "",
@@ -10830,8 +8002,8 @@
       ]
     },
     {
-      "id": -31608,
-      "padre": -31612,
+      "id": -31709,
+      "padre": -31713,
       "clase": "wxCheckBox",
       "nombre": "InvertirCamara",
       "etiqueta": "Invertir izquierda y derecha",
@@ -10858,8 +8030,8 @@
       ]
     },
     {
-      "id": -31607,
-      "padre": -31612,
+      "id": -31708,
+      "padre": -31713,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Sonido de la guía:",
@@ -10886,8 +8058,8 @@
       ]
     },
     {
-      "id": -31606,
-      "padre": -31612,
+      "id": -31707,
+      "padre": -31713,
       "clase": "wxChoice",
       "nombre": "Sonido de la guía",
       "etiqueta": "",
@@ -10914,8 +8086,8 @@
       ]
     },
     {
-      "id": -31605,
-      "padre": -31612,
+      "id": -31706,
+      "padre": -31713,
       "clase": "wxCheckBox",
       "nombre": "CamaraAtajosGlobales",
       "etiqueta": "Usar atajos de cámara en cualquier aplicación",
@@ -10942,8 +8114,8 @@
       ]
     },
     {
-      "id": -31604,
-      "padre": -31612,
+      "id": -31705,
+      "padre": -31713,
       "clase": "wxCheckBox",
       "nombre": "EscenaAtajosGlobales",
       "etiqueta": "Describir la escena y consultar a la IA en cualquier aplicación",
@@ -10967,6 +8139,1714 @@
       "texto_px": [
         318,
         15
+      ]
+    },
+    {
+      "id": -31704,
+      "padre": -31992,
+      "clase": "wxScrolledWindow",
+      "nombre": "PagReproductor",
+      "etiqueta": "PagReproductor",
+      "rect": [
+        172,
+        10,
+        609,
+        498
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F3F6F6",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        86,
+        15
+      ]
+    },
+    {
+      "id": -31703,
+      "padre": -31704,
+      "clase": "wxCheckBox",
+      "nombre": "AutoplayReproductor",
+      "etiqueta": "Reproducir audio automáticamente al conectar",
+      "rect": [
+        188,
+        26,
+        271,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        249,
+        15
+      ]
+    },
+    {
+      "id": -31702,
+      "padre": -31704,
+      "clase": "wxCheckBox",
+      "nombre": "SoloAudioReproductor",
+      "etiqueta": "Reproducir solo el audio, sin imagen",
+      "rect": [
+        188,
+        53,
+        214,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        192,
+        15
+      ]
+    },
+    {
+      "id": -31701,
+      "padre": -31704,
+      "clase": "wxCheckBox",
+      "nombre": "MostrarBotonesReproductor",
+      "etiqueta": "Mostrar botones del reproductor",
+      "rect": [
+        188,
+        80,
+        194,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        172,
+        15
+      ]
+    },
+    {
+      "id": -31700,
+      "padre": -31704,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Tamaño máximo de la caché de vídeo, en megabytes:",
+      "rect": [
+        188,
+        107,
+        284,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        283,
+        15
+      ]
+    },
+    {
+      "id": -31699,
+      "padre": -31704,
+      "clase": "wxSpinCtrl",
+      "nombre": "Tamaño máximo de la caché de vídeo en megabytes",
+      "etiqueta": "",
+      "rect": [
+        188,
+        127,
+        96,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31698,
+      "padre": -31992,
+      "clase": "wxScrolledWindow",
+      "nombre": "PagMusica",
+      "etiqueta": "PagMusica",
+      "rect": [
+        172,
+        10,
+        609,
+        498
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F3F6F6",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        58,
+        15
+      ]
+    },
+    {
+      "id": -31697,
+      "padre": -31698,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Carpeta de música:",
+      "rect": [
+        188,
+        26,
+        102,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        101,
+        15
+      ]
+    },
+    {
+      "id": -31696,
+      "padre": -31698,
+      "clase": "wxDirPickerCtrl",
+      "nombre": "Carpeta de música",
+      "etiqueta": "",
+      "rect": [
+        188,
+        46,
+        560,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31695,
+      "padre": -31696,
+      "clase": "wxTextCtrl",
+      "nombre": "Carpeta de música",
+      "etiqueta": "",
+      "rect": [
+        188,
+        46,
+        477,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31694,
+      "padre": -31696,
+      "clase": "wxGenericDirButton",
+      "nombre": "Examinar…",
+      "etiqueta": "Examinar…",
+      "rect": [
+        670,
+        46,
+        78,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        57,
+        15
+      ]
+    },
+    {
+      "id": -31693,
+      "padre": -31698,
+      "clase": "wxCheckBox",
+      "nombre": "MusicaAleatorio",
+      "etiqueta": "Orden aleatorio",
+      "rect": [
+        188,
+        81,
+        560,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        82,
+        15
+      ]
+    },
+    {
+      "id": -31692,
+      "padre": -31698,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Repetir:",
+      "rect": [
+        188,
+        108,
+        41,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        40,
+        15
+      ]
+    },
+    {
+      "id": -31691,
+      "padre": -31698,
+      "clase": "wxChoice",
+      "nombre": "Repetir la música",
+      "etiqueta": "",
+      "rect": [
+        188,
+        128,
+        560,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31690,
+      "padre": -31698,
+      "clase": "wxCheckBox",
+      "nombre": "MusicaRetomar",
+      "etiqueta": "Recordar última lista al abrir",
+      "rect": [
+        188,
+        163,
+        560,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        147,
+        15
+      ]
+    },
+    {
+      "id": -31689,
+      "padre": -31698,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Fundido entre canciones, en segundos:",
+      "rect": [
+        188,
+        190,
+        207,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        206,
+        15
+      ]
+    },
+    {
+      "id": -31688,
+      "padre": -31698,
+      "clase": "wxSpinCtrl",
+      "nombre": "Fundido entre canciones, en segundos",
+      "etiqueta": "",
+      "rect": [
+        188,
+        210,
+        96,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31687,
+      "padre": -31698,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Anunciar al cambiar de canción:",
+      "rect": [
+        188,
+        245,
+        171,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        170,
+        15
+      ]
+    },
+    {
+      "id": -31686,
+      "padre": -31698,
+      "clase": "wxChoice",
+      "nombre": "Anunciar al cambiar de canción",
+      "etiqueta": "",
+      "rect": [
+        188,
+        265,
+        560,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31685,
+      "padre": -31698,
+      "clase": "wxCheckBox",
+      "nombre": "MusicaDecirPausa",
+      "etiqueta": "Anunciar pausa, reanudación y vuelta al comienzo",
+      "rect": [
+        188,
+        300,
+        560,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        265,
+        15
+      ]
+    },
+    {
+      "id": -31684,
+      "padre": -31698,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Volumen de la música:",
+      "rect": [
+        188,
+        327,
+        121,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        120,
+        15
+      ]
+    },
+    {
+      "id": -31683,
+      "padre": -31698,
+      "clase": "wxSlider",
+      "nombre": "Volumen de la música",
+      "etiqueta": "",
+      "rect": [
+        188,
+        347,
+        280,
+        24
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F3F6F6",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31682,
+      "padre": -31698,
+      "clase": "wxCheckBox",
+      "nombre": "Igualar volumen de las canciones",
+      "etiqueta": "Igualar volumen de las canciones",
+      "rect": [
+        188,
+        383,
+        276,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        175,
+        15
+      ]
+    },
+    {
+      "id": -31681,
+      "padre": -31698,
+      "clase": "wxCheckBox",
+      "nombre": "Preguntar al abrir Música si igualar el volumen",
+      "etiqueta": "Preguntar al abrir Música si igualar el volumen",
+      "rect": [
+        472,
+        383,
+        276,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        244,
+        15
+      ]
+    },
+    {
+      "id": -31680,
+      "padre": -31698,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Volumen de la música al bajarla:",
+      "rect": [
+        188,
+        410,
+        171,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        170,
+        15
+      ]
+    },
+    {
+      "id": -31679,
+      "padre": -31698,
+      "clase": "wxSlider",
+      "nombre": "Volumen de la música al bajarla",
+      "etiqueta": "",
+      "rect": [
+        188,
+        430,
+        280,
+        24
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F3F6F6",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31678,
+      "padre": -31698,
+      "clase": "wxCheckBox",
+      "nombre": "Bajar música mientras habla la voz",
+      "etiqueta": "Bajar música mientras habla la voz",
+      "rect": [
+        188,
+        466,
+        276,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        181,
+        15
+      ]
+    },
+    {
+      "id": -31677,
+      "padre": -31698,
+      "clase": "wxCheckBox",
+      "nombre": "Bajar música mientras suena un medio",
+      "etiqueta": "Bajar música mientras suena un medio",
+      "rect": [
+        472,
+        466,
+        276,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        204,
+        15
+      ]
+    },
+    {
+      "id": -31676,
+      "padre": -31698,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Salida de audio de la música:",
+      "rect": [
+        188,
+        493,
+        153,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        152,
+        15
+      ]
+    },
+    {
+      "id": -31675,
+      "padre": -31698,
+      "clase": "wxChoice",
+      "nombre": "Salida de audio de la música",
+      "etiqueta": "",
+      "rect": [
+        188,
+        513,
+        560,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31674,
+      "padre": -31698,
+      "clase": "wxButton",
+      "nombre": "Buscar salidas de audio",
+      "etiqueta": "Buscar salidas de audio",
+      "rect": [
+        188,
+        548,
+        143,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        122,
+        15
+      ]
+    },
+    {
+      "id": -31673,
+      "padre": -31698,
+      "clase": "wxCheckBox",
+      "nombre": "MusicaAtajosGlobales",
+      "etiqueta": "Usar atajos de música en cualquier aplicación",
+      "rect": [
+        188,
+        583,
+        276,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        239,
+        15
+      ]
+    },
+    {
+      "id": -31672,
+      "padre": -31698,
+      "clase": "wxCheckBox",
+      "nombre": "Usar teclas multimedia del teclado",
+      "etiqueta": "Usar teclas multimedia del teclado",
+      "rect": [
+        472,
+        583,
+        276,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        181,
+        15
+      ]
+    },
+    {
+      "id": -31671,
+      "padre": -31698,
+      "clase": "wxStaticBox",
+      "nombre": "groupBox",
+      "etiqueta": "Pedidos del público",
+      "rect": [
+        188,
+        618,
+        560,
+        300
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#0B6E63",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 700
+      },
+      "texto_px": [
+        106,
+        15
+      ]
+    },
+    {
+      "id": -31670,
+      "padre": -31671,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Reproducir pedidos:",
+      "rect": [
+        201,
+        643,
+        107,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        106,
+        15
+      ]
+    },
+    {
+      "id": -31669,
+      "padre": -31671,
+      "clase": "wxChoice",
+      "nombre": "Reproducir pedidos",
+      "etiqueta": "",
+      "rect": [
+        201,
+        663,
+        534,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31668,
+      "padre": -31671,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Duración máxima de un pedido (minutos):",
+      "rect": [
+        201,
+        698,
+        225,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        224,
+        15
+      ]
+    },
+    {
+      "id": -31667,
+      "padre": -31671,
+      "clase": "wxSpinCtrl",
+      "nombre": "Duración máxima de un pedido, en minutos",
+      "etiqueta": "",
+      "rect": [
+        201,
+        718,
+        96,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31666,
+      "padre": -31671,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Pedidos pendientes por persona:",
+      "rect": [
+        201,
+        753,
+        173,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        172,
+        15
+      ]
+    },
+    {
+      "id": -31665,
+      "padre": -31671,
+      "clase": "wxSpinCtrl",
+      "nombre": "Pedidos pendientes por persona",
+      "etiqueta": "",
+      "rect": [
+        201,
+        773,
+        96,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31664,
+      "padre": -31671,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Pedidos pendientes en total:",
+      "rect": [
+        201,
+        808,
+        150,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        149,
+        15
+      ]
+    },
+    {
+      "id": -31663,
+      "padre": -31671,
+      "clase": "wxSpinCtrl",
+      "nombre": "Pedidos pendientes en total",
+      "etiqueta": "",
+      "rect": [
+        201,
+        828,
+        96,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31662,
+      "padre": -31671,
+      "clase": "wxCheckBox",
+      "nombre": "Responder en el chat cuando un pedido no se agrega",
+      "etiqueta": "Responder en el chat cuando un pedido no se agrega",
+      "rect": [
+        201,
+        863,
+        534,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        280,
+        15
+      ]
+    },
+    {
+      "id": -31661,
+      "padre": -31671,
+      "clase": "wxCheckBox",
+      "nombre": "Rechazar temas con palabras bloqueadas",
+      "etiqueta": "Rechazar temas con palabras bloqueadas",
+      "rect": [
+        201,
+        890,
+        534,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        216,
+        15
+      ]
+    },
+    {
+      "id": -31660,
+      "padre": -31992,
+      "clase": "wxScrolledWindow",
+      "nombre": "PagDescargas",
+      "etiqueta": "PagDescargas",
+      "rect": [
+        172,
+        10,
+        609,
+        498
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F3F6F6",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        73,
+        15
+      ]
+    },
+    {
+      "id": -31659,
+      "padre": -31660,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Carpeta de descargas:",
+      "rect": [
+        188,
+        26,
+        116,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        115,
+        15
+      ]
+    },
+    {
+      "id": -31658,
+      "padre": -31660,
+      "clase": "wxDirPickerCtrl",
+      "nombre": "Carpeta de descargas",
+      "etiqueta": "",
+      "rect": [
+        188,
+        46,
+        577,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31657,
+      "padre": -31658,
+      "clase": "wxTextCtrl",
+      "nombre": "Carpeta de descargas",
+      "etiqueta": "",
+      "rect": [
+        188,
+        46,
+        494,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31656,
+      "padre": -31658,
+      "clase": "wxGenericDirButton",
+      "nombre": "Examinar…",
+      "etiqueta": "Examinar…",
+      "rect": [
+        687,
+        46,
+        78,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        57,
+        15
+      ]
+    },
+    {
+      "id": -31655,
+      "padre": -31660,
+      "clase": "wxCheckBox",
+      "nombre": "DescargasNumerar",
+      "etiqueta": "Numerar archivos de listas",
+      "rect": [
+        188,
+        81,
+        284,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        139,
+        15
+      ]
+    },
+    {
+      "id": -31654,
+      "padre": -31660,
+      "clase": "wxCheckBox",
+      "nombre": "DescargasCarpetaLista",
+      "etiqueta": "Carpeta propia para cada lista",
+      "rect": [
+        480,
+        81,
+        284,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        156,
+        15
+      ]
+    },
+    {
+      "id": -31653,
+      "padre": -31660,
+      "clase": "wxCheckBox",
+      "nombre": "DescargasPreguntarAlTerminar",
+      "etiqueta": "Preguntar si se abre la carpeta al terminar la cola",
+      "rect": [
+        188,
+        104,
+        284,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        254,
+        15
+      ]
+    },
+    {
+      "id": -31652,
+      "padre": -31660,
+      "clase": "wxCheckBox",
+      "nombre": "DescargasAnunciarProgreso",
+      "etiqueta": "Anunciar progreso de las descargas",
+      "rect": [
+        188,
+        131,
+        577,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        186,
+        15
+      ]
+    },
+    {
+      "id": -31651,
+      "padre": -31660,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Nombre de los archivos:",
+      "rect": [
+        188,
+        158,
+        129,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        128,
+        15
+      ]
+    },
+    {
+      "id": -31650,
+      "padre": -31660,
+      "clase": "wxChoice",
+      "nombre": "Nombre de los archivos",
+      "etiqueta": "",
+      "rect": [
+        188,
+        178,
+        577,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31649,
+      "padre": -31660,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Descargas simultáneas:",
+      "rect": [
+        188,
+        213,
+        123,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        122,
+        15
+      ]
+    },
+    {
+      "id": -31648,
+      "padre": -31660,
+      "clase": "wxSpinCtrl",
+      "nombre": "Descargas simultáneas",
+      "etiqueta": "",
+      "rect": [
+        188,
+        233,
+        96,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31647,
+      "padre": -31660,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Límite de velocidad en MB/s, 0 sin límite:",
+      "rect": [
+        188,
+        268,
+        217,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        216,
+        15
+      ]
+    },
+    {
+      "id": -31646,
+      "padre": -31660,
+      "clase": "wxSpinCtrl",
+      "nombre": "Límite de velocidad en MB/s",
+      "etiqueta": "",
+      "rect": [
+        188,
+        288,
+        96,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31645,
+      "padre": -31660,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Canal de actualización de yt-dlp:",
+      "rect": [
+        188,
+        323,
+        173,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        172,
+        15
+      ]
+    },
+    {
+      "id": -31644,
+      "padre": -31660,
+      "clase": "wxChoice",
+      "nombre": "Canal de actualización de yt-dlp",
+      "etiqueta": "",
+      "rect": [
+        188,
+        343,
+        577,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
       ]
     },
     {

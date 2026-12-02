@@ -5,20 +5,20 @@
   "pagina": null,
   "png": "86_directo_youtube_base.png",
   "tamano": [
-    605,
+    607,
     700
   ],
   "cliente": [
-    589,
+    591,
     661
   ],
   "tamano_minimo": [
-    605,
+    607,
     300
   ],
   "pantalla": [
-    1600,
-    852
+    1360,
+    720
   ],
   "controles": [
     {
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        605,
+        607,
         700
       ],
       "visible": true,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        104,
+        105,
         15
       ]
     },
@@ -58,7 +58,7 @@
       "rect": [
         16,
         16,
-        557,
+        559,
         590
       ],
       "visible": true,
@@ -86,7 +86,7 @@
       "rect": [
         16,
         16,
-        34,
+        35,
         16
       ],
       "visible": true,
@@ -101,7 +101,7 @@
         "peso": 400
       },
       "texto_px": [
-        33,
+        34,
         15
       ]
     },
@@ -114,7 +114,7 @@
       "rect": [
         16,
         36,
-        540,
+        542,
         23
       ],
       "visible": true,
@@ -170,7 +170,7 @@
       "rect": [
         16,
         91,
-        540,
+        542,
         57
       ],
       "visible": true,
@@ -226,7 +226,7 @@
       "rect": [
         16,
         180,
-        540,
+        542,
         23
       ],
       "visible": true,
@@ -282,7 +282,7 @@
       "rect": [
         16,
         235,
-        540,
+        542,
         23
       ],
       "visible": true,
@@ -310,7 +310,7 @@
       "rect": [
         16,
         270,
-        266,
+        267,
         15
       ],
       "visible": true,
@@ -325,7 +325,7 @@
         "peso": 400
       },
       "texto_px": [
-        244,
+        245,
         15
       ]
     },
@@ -336,9 +336,9 @@
       "nombre": "Permitir rebobinar",
       "etiqueta": "Permitir rebobinar el directo",
       "rect": [
-        290,
+        291,
         270,
-        266,
+        267,
         15
       ],
       "visible": true,
@@ -394,7 +394,7 @@
       "rect": [
         16,
         317,
-        540,
+        542,
         23
       ],
       "visible": true,
@@ -450,7 +450,7 @@
       "rect": [
         16,
         372,
-        540,
+        542,
         23
       ],
       "visible": true,
@@ -506,7 +506,7 @@
       "rect": [
         16,
         427,
-        540,
+        542,
         27
       ],
       "visible": true,
@@ -618,7 +618,7 @@
       "rect": [
         16,
         513,
-        540,
+        542,
         23
       ],
       "visible": true,
@@ -646,7 +646,7 @@
       "rect": [
         16,
         540,
-        540,
+        542,
         23
       ],
       "visible": true,
@@ -661,7 +661,7 @@
         "peso": 400
       },
       "texto_px": [
-        192,
+        193,
         15
       ]
     },
@@ -702,7 +702,7 @@
       "rect": [
         16,
         595,
-        540,
+        542,
         57
       ],
       "visible": true,
@@ -728,7 +728,7 @@
       "nombre": "Transmitir",
       "etiqueta": "Transmitir",
       "rect": [
-        373,
+        375,
         622,
         96,
         23
@@ -745,7 +745,7 @@
         "peso": 400
       },
       "texto_px": [
-        53,
+        54,
         15
       ]
     },
@@ -756,7 +756,7 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        477,
+        479,
         622,
         96,
         23
