@@ -121,11 +121,7 @@ class PaginaEventos:
             name=_("Aviso"))
         _tc(self.cho_aviso)
         self.cho_aviso.Bind(wx.EVT_CHOICE, self._al_cambiar_aviso)
-        fila = wx.BoxSizer(wx.HORIZONTAL)
-        fila.Add(rotulo, 0, wx.ALIGN_CENTER_VERTICAL)
-        fila.Add(self.cho_aviso, 1, wx.EXPAND | wx.LEFT,
-                 formulario.ETIQUETA_A_CONTROL)
-        formulario.agregar_bloque(contenido, fila)
+        self._fila_eleccion(contenido, rotulo, self.cho_aviso)
 
     def _refrescar_filas(self):
         filas = [
@@ -149,11 +145,15 @@ class PaginaEventos:
         self.chk_agrupar_entradas = self._casilla(
             p, _("Agrupar ent&radas"), _("Agrupar entradas"))
         formulario.agregar_bloque(grupo, self.chk_agrupar_entradas)
+        rotulo_entradas = self._fila_label(
+            p, _("Agrupar entradas durante (segund&os):"))
+        rotulo_me_gusta = self._fila_label(
+            p, _("&Agrupar me gusta durante (segundos):"))
+        self._igualar_etiquetas((rotulo_entradas, rotulo_me_gusta))
         self.sp_segundos_entradas = self._contador(
             p, _("Agrupar entradas durante, en segundos"))
-        self._fila_contador(
-            grupo, p, _("Agrupar entradas durante (segund&os):"),
-            self.sp_segundos_entradas)
+        self._fila_contador(grupo, rotulo_entradas,
+                            self.sp_segundos_entradas)
         self.chk_primera_entrada_al_momento = self._casilla(
             p, _("Av&isar al momento la primera entrada"),
             _("Avisar al momento la primera entrada"))
@@ -163,17 +163,29 @@ class PaginaEventos:
         formulario.agregar_bloque(grupo, self.chk_agrupar_me_gusta)
         self.sp_segundos_me_gusta = self._contador(
             p, _("Agrupar me gusta durante, en segundos"))
-        self._fila_contador(
-            grupo, p, _("&Agrupar me gusta durante (segundos):"),
-            self.sp_segundos_me_gusta)
+        self._fila_contador(grupo, rotulo_me_gusta,
+                            self.sp_segundos_me_gusta)
 
-    def _fila_contador(self, grupo, p, texto, contador):
-        rotulo = self._fila_label(p, texto)
+    @staticmethod
+    def _igualar_etiquetas(rotulos):
+        """Da a las etiquetas el ancho de la más larga, para compartir columna."""
+        ancho = max(rotulo.GetBestSize().GetWidth() for rotulo in rotulos)
+        for rotulo in rotulos:
+            rotulo.SetMinSize((ancho, -1))
+
+    def _fila_contador(self, grupo, rotulo, contador):
         contador.SetMinSize((formulario.ANCHO_NUMERICO, -1))
         fila = wx.BoxSizer(wx.HORIZONTAL)
         fila.Add(rotulo, 0, wx.ALIGN_CENTER_VERTICAL)
         fila.Add(contador, 0, wx.LEFT, formulario.ETIQUETA_A_CONTROL)
         formulario.agregar_bloque(grupo, fila)
+
+    def _fila_eleccion(self, sizer, rotulo, control):
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        fila.Add(rotulo, 0, wx.ALIGN_CENTER_VERTICAL)
+        fila.Add(control, 1, wx.EXPAND | wx.LEFT,
+                 formulario.ETIQUETA_A_CONTROL)
+        formulario.agregar_bloque(sizer, fila)
 
     def _crear_plataformas(self, p, contenido):
         grupo = formulario.agregar_seccion(
@@ -186,7 +198,7 @@ class PaginaEventos:
                 ("nunca", _("Nunca"))),
             name=_("Sonido propio de cada plataforma"))
         _tc(self.cho_sonido_plataformas)
-        formulario.agregar_fila(grupo, rotulo, self.cho_sonido_plataformas)
+        self._fila_eleccion(grupo, rotulo, self.cho_sonido_plataformas)
         self.chk_decir_plataforma = self._casilla(
             p, _("Anunciar &qué plataforma tiene cada mensaje cuando hay varios chats"),
             _("Anunciar qué plataforma tiene cada mensaje cuando hay varios chats"))

@@ -172,6 +172,7 @@ class TestTamanioDeFabrica(BaseEventos):
         dialogo = self._a_fabrica()
         pagina = self._pagina(dialogo, "Eventos del directo")
         objeto = dialogo.pagina_eventos
+        equis = []
         for texto, contador in (
                 ("Agrupar entradas durante (segund&os):",
                  objeto.sp_segundos_entradas),
@@ -196,6 +197,27 @@ class TestTamanioDeFabrica(BaseEventos):
                     - (etiqueta.GetPosition().x
                        + etiqueta.GetSize().width),
                     formulario.ETIQUETA_A_CONTROL)
+                equis.append(contador.GetPosition().x)
+        self.assertEqual(equis[0], equis[1])
+
+    def test_la_etiqueta_de_plataformas_va_a_la_izquierda_del_cuadro(self):
+        dialogo = self._a_fabrica()
+        pagina = self._pagina(dialogo, "Eventos del directo")
+        objeto = dialogo.pagina_eventos
+        etiqueta = [h for h in pagina.GetChildren()
+                    if isinstance(h, wx.StaticText)
+                    and h.GetLabel() == "So&nido propio de cada plataforma:"][0]
+        cuadro = objeto.cho_sonido_plataformas
+        self.assertLess(etiqueta.GetPosition().x, cuadro.GetPosition().x)
+        self.assertLess(etiqueta.GetPosition().y,
+                        cuadro.GetPosition().y + cuadro.GetSize().height)
+        self.assertGreater(
+            etiqueta.GetPosition().y + etiqueta.GetSize().height,
+            cuadro.GetPosition().y)
+        self.assertEqual(
+            cuadro.GetPosition().x
+            - (etiqueta.GetPosition().x + etiqueta.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL)
 
     def test_la_etiqueta_de_aviso_va_a_la_izquierda_del_cuadro(self):
         dialogo = self._a_fabrica()
