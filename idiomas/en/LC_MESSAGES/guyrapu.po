@@ -15751,6 +15751,13 @@ msgstr "Nightly"
 msgid "Canal de actualización de yt-dlp"
 msgstr "yt-dlp update channel"
 
+#. Traductores: fila de la lista de estado sin componentes que mostrar.
+#: guyrapu/ui/preferencias_estado.py
+msgid ""
+"No hay nada que F2 pueda decir. Los componentes se cargan al abrir "
+"Preferencias."
+msgstr "There is nothing F2 can say. The components load when you open Preferences."
+
 #: guyrapu/ui/preferencias_estado.py
 msgid ""
 "Elige qué dice la tecla F2 (estado de sesión). Marca lo que quieras oír; "
@@ -15759,6 +15766,16 @@ msgid ""
 msgstr ""
 "Choose what the F2 key says (session status). Check what you want to hear; "
 "by default, the video and chat data. The speaking order is fixed."
+
+#: guyrapu/ui/preferencias_estado.py
+msgid "&Lo que dice F2:"
+msgstr "&What F2 says:"
+
+#. Traductores: nombre accesible de la lista de lo que dice F2.
+#. Traductores: columna con lo que dice cada componente de F2.
+#: guyrapu/ui/preferencias_estado.py
+msgid "Lo que dice F2"
+msgstr "What F2 says"
 
 #: guyrapu/ui/preferencias_eventos.py
 msgid "&Super Chats y regalos:"
@@ -15783,6 +15800,39 @@ msgstr "Shared l&ive streams:"
 #: guyrapu/ui/preferencias_eventos.py
 msgid "Comandos del c&hat:"
 msgstr "Chat co&mmands:"
+
+#. Traductores: fila de la lista de eventos sin eventos que mostrar.
+#: guyrapu/ui/preferencias_eventos.py
+msgid ""
+"No hay eventos. Aquí aparecen los avisos del directo con su modo. La app "
+"los carga al abrir Preferencias."
+msgstr ""
+"There are no events. Live alerts and their mode appear here. The app loads "
+"them when you open Preferences."
+
+#. Traductores: nombre accesible de la lista de eventos del directo.
+#: guyrapu/ui/preferencias_eventos.py guyrapu/ui/restream_pagina_eventos.py
+#: guyrapu/ui/restream_ventana.py
+msgid "Eventos"
+msgstr "Events"
+
+#. Traductores: columna con el nombre de cada evento del directo.
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Evento"
+msgstr "Event"
+
+#. Traductores: columna con el aviso elegido para cada evento.
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Aviso"
+msgstr "Alert"
+
+#: guyrapu/ui/preferencias_eventos.py
+msgid "A&viso:"
+msgstr "A&lert:"
+
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Agrupación"
+msgstr "Grouping"
 
 #: guyrapu/ui/preferencias_eventos.py
 msgid "Agrupar ent&radas"
@@ -15825,8 +15875,8 @@ msgid "Agrupar me gusta durante, en segundos"
 msgstr "Group likes for, in seconds"
 
 #: guyrapu/ui/preferencias_eventos.py
-msgid "Sonido propio de cada plataforma"
-msgstr "Each platform's own sound"
+msgid "Varias plataformas"
+msgstr "Multiple platforms"
 
 #: guyrapu/ui/preferencias_eventos.py
 msgid "So&nido propio de cada plataforma:"
@@ -15843,6 +15893,10 @@ msgstr "Always"
 #: guyrapu/ui/preferencias_eventos.py
 msgid "Nunca"
 msgstr "Never"
+
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Sonido propio de cada plataforma"
+msgstr "Each platform's own sound"
 
 #: guyrapu/ui/preferencias_eventos.py
 msgid "Anunciar &qué plataforma tiene cada mensaje cuando hay varios chats"
@@ -17164,10 +17218,6 @@ msgstr "Upcoming"
 msgid "Historial"
 msgstr "History"
 
-#: guyrapu/ui/restream_pagina_eventos.py guyrapu/ui/restream_ventana.py
-msgid "Eventos"
-msgstr "Events"
-
 #: guyrapu/ui/restream_pagina_eventos.py
 msgid "&Detalle del evento:"
 msgstr "&Event detail:"
@@ -17970,48 +18020,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#. Traductores: fila de la lista de estado sin componentes que mostrar.
-#: guyrapu/ui/preferencias_estado.py
-msgid ""
-"No hay nada que F2 pueda decir. Los componentes se cargan al abrir "
-"Preferencias."
-msgstr "There is nothing F2 can say. The components load when you open Preferences."
-
-#. Traductores: nombre accesible de la lista de lo que dice F2.
-#. Traductores: columna con lo que dice cada componente de F2.
-#: guyrapu/ui/preferencias_estado.py
-msgid "Lo que dice F2"
-msgstr "What F2 says"
-
-#. Traductores: fila de la lista de eventos sin eventos que mostrar.
-#: guyrapu/ui/preferencias_eventos.py
-msgid ""
-"No hay eventos. Aquí aparecen los avisos del directo con su modo. La app "
-"los carga al abrir Preferencias."
-msgstr ""
-"There are no events. Live alerts and their mode appear here. The app loads "
-"them when you open Preferences."
-
-#. Traductores: columna con el nombre de cada evento del directo.
-#: guyrapu/ui/preferencias_eventos.py
-msgid "Evento"
-msgstr "Event"
-
-#. Traductores: columna con el aviso elegido para cada evento.
-#: guyrapu/ui/preferencias_eventos.py
-msgid "Aviso"
-msgstr "Alert"
-
-#: guyrapu/ui/preferencias_eventos.py
-msgid "A&viso:"
-msgstr "A&lert:"
-
-#: guyrapu/ui/preferencias_eventos.py
-msgid "Agrupación"
-msgstr "Grouping"
-
-#: guyrapu/ui/preferencias_eventos.py
-msgid "Varias plataformas"
-msgstr "Multiple platforms"
 

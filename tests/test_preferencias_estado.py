@@ -104,6 +104,13 @@ class TestPaginaEstado(unittest.TestCase):
                     if isinstance(h, wx.Control) and h.AcceptsFocus()]
         self.assertEqual(con_foco, [pagina._lista])
 
+    def test_la_lista_tiene_su_etiqueta_justo_antes(self):
+        pagina, panel = self._pagina()
+        hijos = list(panel.GetChildren())
+        anterior = hijos[hijos.index(pagina._lista) - 1]
+        self.assertIsInstance(anterior, wx.StaticText)
+        self.assertEqual(anterior.GetLabel(), "&Lo que dice F2:")
+
 
 class TestTamanioDeFabrica(unittest.TestCase):
     """La página entra entera al tamaño de fábrica de Preferencias."""

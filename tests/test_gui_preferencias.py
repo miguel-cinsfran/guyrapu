@@ -900,17 +900,22 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
                     control.GetPosition().y - (
                         etiqueta.GetPosition().y + etiqueta.GetSize().height), 4)
 
-    def test_la_lista_de_estado_separa_doce_pixeles_de_la_nota(self):
+    def test_la_etiqueta_de_estado_separa_doce_de_la_nota_y_cuatro_de_la_lista(self):
         titulo = "Estado (F2)"
         dialogo = self._dialogo(titulo)
         pagina = pagina_por_titulo(dialogo, titulo)
         pagina.Layout()
         nota = [h for h in pagina.GetChildren()
                 if isinstance(h, wx.StaticText) and h.GetName() == "NotaEstado"][0]
+        rotulo = [h for h in pagina.GetChildren()
+                  if isinstance(h, wx.StaticText)
+                  and h.GetLabel() == "&Lo que dice F2:"][0]
         lista = [h for h in pagina.GetChildren()
                  if isinstance(h, wx.ListCtrl)][0]
-        self.assertEqual(lista.GetPosition().y - (
+        self.assertEqual(rotulo.GetPosition().y - (
             nota.GetPosition().y + nota.GetSize().height), 12)
+        self.assertEqual(lista.GetPosition().y - (
+            rotulo.GetPosition().y + rotulo.GetSize().height), 4)
 
     def test_el_primer_control_esta_al_margen_de_su_panel(self):
         dialogo = self._dialogo(*self.TITULOS)

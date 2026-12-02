@@ -44,6 +44,9 @@ class PaginaEstado:
         nota.Wrap(ANCHO_NOTA)
         formulario.agregar_fila(vs, None, nota, expandir=False)
 
+        rotulo = wx.StaticText(p, label=_("&Lo que dice F2:"))
+        rotulo.SetForegroundColour(_T.text)
+
         self._lista = wx.ListCtrl(
             p, style=wx.LC_REPORT | wx.LC_SINGLE_SEL,
             name=_("Lo que dice F2"))
@@ -55,8 +58,7 @@ class PaginaEstado:
         self._lista.EnableCheckBoxes(True)
         self._lista.Bind(wx.EVT_SIZE, self._on_tamanio_lista)
         self._pieza = ListaConAcciones(self._lista, (), _(VACIO))
-        vs.Add(self._lista, 1, wx.EXPAND | wx.TOP,
-               formulario.CONTROL_A_ETIQUETA)
+        formulario.agregar_lista(vs, rotulo, self._lista)
         self._cargar_filas()
 
         formulario.armar_pagina(p, vs)
