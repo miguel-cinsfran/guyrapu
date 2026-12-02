@@ -8,6 +8,7 @@ Sin ventanas: un `pedir` falso guarda cada llamada.
 import unittest
 
 from guyrapu.obs import fuente_nueva
+from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
 
 
 def item(nombre, valor, habilitado=True):
@@ -161,6 +162,18 @@ class CrearTest(unittest.TestCase):
         fondo = doble.primera("SetSceneItemIndex")
         self.assertEqual(fondo[1]["sceneItemIndex"], 0)
 
+    def test_la_pagina_nueva_usa_el_ancho_y_el_alto_del_lienzo(self):
+        doble = Doble(video={"baseWidth": 1080, "baseHeight": 1920})
+        fuente_nueva.crear(
+            doble.pedir, "Escena", "pagina", "Página web",
+            {"direccion": "https://ejemplo.com/dragon.html"})
+        crear = doble.primera("CreateInput")
+        self.assertEqual(crear[1]["inputKind"], "browser_source")
+        self.assertEqual(crear[1]["inputSettings"], {
+            "is_local_file": False,
+            "url": "https://ejemplo.com/dragon.html",
+            "width": 1080, "height": 1920})
+
     def test_el_texto_usa_el_tipo_versionado_y_queda_abajo_al_centro(self):
         doble = Doble(tipos=("monitor_capture", "text_gdiplus_v3"),
                       video={"baseWidth": 1600, "baseHeight": 900})
@@ -252,6 +265,46 @@ class PropiedadesTest(unittest.TestCase):
         self.assertEqual(
             fuente_nueva.propiedades(doble.pedir, "Pantalla"),
             ("pantalla", {"pantalla": "DUMMY"}))
+
+    def test_la_pagina_lee_su_direccion(self):
+        doble = Doble(
+            entradas=({"inputName": "Página web",
+                       "inputKind": "browser_source"},),
+            ajustes={"Página web": {
+                "inputKind": "browser_source",
+                "inputSettings": {
+                    "is_local_file": False,
+                    "url": "https://ejemplo.com/"}}})
+        self.assertEqual(
+            fuente_nueva.propiedades(doble.pedir, "Página web"),
+            ("pagina", {"direccion": "https://ejemplo.com/"}))
+
+    def test_el_chat_en_el_video_sigue_sin_propiedades(self):
+        doble = Doble(
+            entradas=({"inputName": NOMBRE_FUENTE,
+                       "inputKind": "browser_source"},),
+            ajustes={NOMBRE_FUENTE: {
+                "inputKind": "browser_source",
+                "inputSettings": {"url": "http://127.0.0.1:8080/chat"}}})
+        self.assertEqual(
+            fuente_nueva.propiedades(doble.pedir, NOMBRE_FUENTE), ("", {}))
+
+    def test_cambiar_las_propiedades_de_una_pagina_no_manda_tamano(self):
+        doble = Doble(
+            entradas=({"inputName": "Página web",
+                       "inputKind": "browser_source"},),
+            ajustes={"Página web": {
+                "inputKind": "browser_source",
+                "inputSettings": {
+                    "is_local_file": False,
+                    "url": "https://viejo.example/",
+                    "width": 1080, "height": 1920}}})
+        fuente_nueva.aplicar_propiedades(
+            doble.pedir, "Página web", "pagina",
+            {"direccion": "https://nuevo.example/"})
+        escrito = doble.primera("SetInputSettings")
+        self.assertEqual(escrito[1]["inputSettings"], {
+            "is_local_file": False, "url": "https://nuevo.example/"})
 
     def test_una_fuente_de_color_no_tiene_propiedades(self):
         doble = Doble(

@@ -8,34 +8,35 @@ from guyrapu.obs import tipos_fuente
 
 
 class CatalogoTest(unittest.TestCase):
-    def test_tiene_los_nueve_tipos_en_orden(self):
+    def test_tiene_los_diez_tipos_en_orden(self):
         self.assertEqual(
             [tipo.clave for tipo in tipos_fuente.CATALOGO],
             ["camara", "pantalla", "ventana", "juego", "imagen",
-             "multimedia", "texto", "chat", "otra_escena"])
+             "multimedia", "pagina", "texto", "chat", "otra_escena"])
 
     def test_las_etiquetas_del_menu_son_las_del_encargo(self):
         self.assertEqual(
             tipos_fuente.etiquetas_menu(),
             ("&Cámara…", "Captura de &pantalla…", "Captura de &ventana…",
              "Captura de &juego…", "&Imagen…", "&Archivo multimedia…",
-             "&Texto…", "C&hat en el vídeo…", "&Fuente de otra escena…"))
+             "Página &web…", "&Texto…", "C&hat en el vídeo…",
+             "&Fuente de otra escena…"))
 
     def test_los_nombres_propuestos_son_los_del_encargo(self):
         self.assertEqual(
             [tipos_fuente.nombre_propuesto(tipo, ())
              for tipo in tipos_fuente.CATALOGO if tipo.clave != "otra_escena"],
             ["Cámara", "Captura de pantalla", "Captura de ventana",
-             "Captura de juego", "Imagen", "Archivo multimedia", "Texto",
-             "Chat en el vídeo"])
+             "Captura de juego", "Imagen", "Archivo multimedia",
+             "Página web", "Texto", "Chat en el vídeo"])
 
     def test_cada_tipo_tiene_su_lugar(self):
         lugares = {tipo.clave: tipo.lugar for tipo in tipos_fuente.CATALOGO}
         self.assertEqual(lugares, {
             "camara": "camara", "pantalla": "ajustada",
             "ventana": "ventana", "juego": "ajustada", "imagen": "ajustada",
-            "multimedia": "ajustada", "texto": "texto", "chat": "chat",
-            "otra_escena": "otra_escena"})
+            "multimedia": "ajustada", "pagina": "ajustada", "texto": "texto",
+            "chat": "chat", "otra_escena": "otra_escena"})
 
 
 class NombreLibreTest(unittest.TestCase):
@@ -138,6 +139,45 @@ class AjustesTest(unittest.TestCase):
              "looping": True})
 
 
+class AjustesPaginaTest(unittest.TestCase):
+    def test_un_enlace_se_guarda_como_enlace(self):
+        self.assertEqual(
+            tipos_fuente.ajustes(
+                "pagina", {"direccion": "https://ejemplo.com/dragon.html"}),
+            {"is_local_file": False,
+             "url": "https://ejemplo.com/dragon.html"})
+
+    def test_un_archivo_que_existe_se_guarda_como_archivo_local(self):
+        self.assertEqual(
+            tipos_fuente.ajustes("pagina", {"direccion": __file__}),
+            {"is_local_file": True, "local_file": __file__})
+
+    def test_al_crear_suma_el_ancho_y_el_alto(self):
+        self.assertEqual(
+            tipos_fuente.ajustes(
+                "pagina", {"direccion": "http://ejemplo.com/",
+                           "ancho": 1080, "alto": 1920}),
+            {"is_local_file": False, "url": "http://ejemplo.com/",
+             "width": 1080, "height": 1920})
+
+    def test_los_valores_vuelven_en_un_solo_campo(self):
+        for direccion in ("https://ejemplo.com/", __file__):
+            with self.subTest(direccion=direccion):
+                self.assertEqual(
+                    tipos_fuente.valores(
+                        "pagina", tipos_fuente.ajustes(
+                            "pagina", {"direccion": direccion})),
+                    {"direccion": direccion})
+
+    def test_lo_que_no_es_enlace_ni_archivo_se_rechaza(self):
+        self.assertEqual(
+            tipos_fuente.clase_direccion("ni una cosa ni otra"), "")
+        self.assertEqual(
+            tipos_fuente.ajustes(
+                "pagina", {"direccion": "ni una cosa ni otra"}),
+            {})
+
+
 class FiltrarItemsTest(unittest.TestCase):
     def test_saca_deshabilitados_y_vacios(self):
         items = (
@@ -167,6 +207,10 @@ class ClaveDeObsTest(unittest.TestCase):
     def test_reconoce_el_texto_versionado(self):
         self.assertEqual(tipos_fuente.clave_de_obs("text_gdiplus_v3"),
                          "texto")
+
+    def test_reconoce_la_pagina_web(self):
+        self.assertEqual(tipos_fuente.clave_de_obs("browser_source"),
+                         "pagina")
 
     def test_una_fuente_ajena_no_tiene_clave(self):
         self.assertEqual(tipos_fuente.clave_de_obs("color_source_v3"), "")

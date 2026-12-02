@@ -7522,6 +7522,14 @@ msgid "Archivo multimedia"
 msgstr "Media file"
 
 #: guyrapu/obs/tipos_fuente.py
+msgid "Página &web…"
+msgstr "Web &page…"
+
+#: guyrapu/obs/tipos_fuente.py guyrapu/ui/escena_propiedades.py
+msgid "Página web"
+msgstr "Web page"
+
+#: guyrapu/obs/tipos_fuente.py
 msgid "&Texto…"
 msgstr "&Text…"
 
@@ -11698,8 +11706,16 @@ msgid "Una ventana"
 msgstr "A window"
 
 #: guyrapu/ui/escena_propiedades.py
+msgid "&Enlace o archivo:"
+msgstr "&Link or file:"
+
+#: guyrapu/ui/escena_propiedades.py
 msgid "Arch&ivo:"
 msgstr "&File:"
+
+#: guyrapu/ui/escena_propiedades.py
+msgid "E&xaminar…"
+msgstr "&Browse…"
 
 #: guyrapu/ui/escena_propiedades.py
 msgid "&Examinar…"
@@ -11716,6 +11732,14 @@ msgstr "Choose file"
 #: guyrapu/ui/escena_propiedades.py
 msgid "Archivos"
 msgstr "Files"
+
+#: guyrapu/ui/escena_propiedades.py
+msgid ""
+"No es un enlace ni un archivo de este equipo. Escribe un enlace que empiece"
+" con http:// o https://, o elige un archivo con Examinar."
+msgstr ""
+"It is not a link or a file on this computer. Enter a link that starts with "
+"http:// or https://, or choose a file with Browse."
 
 #: guyrapu/ui/escena_propiedades.py
 msgid "Elige un archivo que exista."

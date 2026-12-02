@@ -144,12 +144,13 @@ class DialogoNombre:
 
 
 class MenuTest(unittest.TestCase):
-    def test_tiene_los_nueve_tipos_en_orden(self):
+    def test_tiene_los_diez_tipos_en_orden(self):
         self.assertEqual(
             escena_agregar_fuente.etiquetas_menu(),
             ("&Cámara…", "Captura de &pantalla…", "Captura de &ventana…",
              "Captura de &juego…", "&Imagen…", "&Archivo multimedia…",
-             "&Texto…", "C&hat en el vídeo…", "&Fuente de otra escena…"))
+             "Página &web…", "&Texto…", "C&hat en el vídeo…",
+             "&Fuente de otra escena…"))
 
 
 class NombreTest(unittest.TestCase):
@@ -217,6 +218,26 @@ class AgregarTest(unittest.TestCase):
         self.assertEqual(pagina.cargado, (filas, "Imagen"))
         self.assertIn("Imagen agregada a la escena Principal.", anuncios)
         self.assertGreater(pagina.lst_fuentes.veces, 0)
+
+    def test_agregar_pagina_usa_el_cuadro_de_pagina(self):
+        pagina = Pagina()
+        filas = (SimpleNamespace(nombre="Página web"),)
+        with mock.patch.object(
+                escena_agregar_fuente, "_pedir_nombre",
+                return_value="Página web"), \
+                mock.patch.object(
+                    escena_agregar_fuente.escena_propiedades, "pedir",
+                    return_value={"direccion": "https://ejemplo.com/"}
+                    ) as pedir, \
+                mock.patch.object(fuente_nueva, "crear") as crear, \
+                mock.patch.object(
+                    escena_agregar_fuente.consultas_transmision,
+                    "leer_filas", return_value=filas):
+            escena_agregar_fuente.agregar(pagina, "pagina")
+        pedir.assert_called_once_with(pagina, "pagina", None, {})
+        crear.assert_called_once_with(
+            pagina._gestor._pedir, "Principal", "pagina", "Página web",
+            {"direccion": "https://ejemplo.com/"})
 
     def test_la_fuente_nueva_se_relee_hasta_que_tiene_imagen(self):
         sin_imagen = (fila("Imagen", texto="Imagen, imagen, no muestra imagen"),)
@@ -405,6 +426,19 @@ class PropiedadesTest(unittest.TestCase):
         acciones.propiedades = mock.Mock()
         self.assertTrue(acciones.tecla(EventoTecla(_WXK_RETURN, alt=True)))
         acciones.propiedades.assert_called_once_with()
+
+    def test_las_propiedades_de_una_pagina_abren_su_cuadro(self):
+        pagina = Pagina()
+        with mock.patch.object(
+                fuente_nueva, "propiedades",
+                return_value=("pagina",
+                              {"direccion": "https://ejemplo.com/"})), \
+                mock.patch.object(
+                    escena_agregar_fuente.escena_propiedades, "pedir",
+                    return_value=None) as pedir:
+            escena_agregar_fuente.abrir_propiedades(pagina)
+        pedir.assert_called_once_with(
+            pagina, "pagina", (), {"direccion": "https://ejemplo.com/"})
 
     def test_una_fuente_de_color_avisa_y_no_abre_nada(self):
         pagina = Pagina()

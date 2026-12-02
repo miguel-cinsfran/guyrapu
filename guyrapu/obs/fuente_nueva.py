@@ -12,7 +12,8 @@ from __future__ import annotations
 from guyrapu.core import esperas
 from guyrapu.core.idioma import N_
 from guyrapu.core.tiempo import resolver_tiempo
-from guyrapu.obs import obs_cliente, tipos_fuente, transformar_fuente
+from guyrapu.obs import (
+    fuente_chat, obs_cliente, tipos_fuente, transformar_fuente)
 
 
 NOMBRE_SONDA = N_("Guyrapu, sonda de propiedades")
@@ -197,16 +198,21 @@ def crear(pedir, escena, clave, nombre, valores, parada=None) -> str:
     tipo = tipos_fuente.por_clave(clave)
     if tipo is None:
         return ""
+    lienzo = _datos(pedir, "GetVideoSettings", parada=parada)
+    ajustes_valores = valores
+    if clave == "pagina":
+        ajustes_valores = dict(valores or {})
+        ajustes_valores["ancho"] = lienzo.get("baseWidth", 0)
+        ajustes_valores["alto"] = lienzo.get("baseHeight", 0)
     respuesta = _datos(
         pedir, "CreateInput",
         {"sceneName": escena, "inputName": nombre,
          "inputKind": _tipo_obs(pedir, tipo, parada),
-         "inputSettings": tipos_fuente.ajustes(clave, valores),
+         "inputSettings": tipos_fuente.ajustes(clave, ajustes_valores),
          "sceneItemEnabled": True}, parada)
     identificador = respuesta.get("sceneItemId")
     if identificador is None:
         identificador = _identificador(pedir, escena, nombre, parada)
-    lienzo = _datos(pedir, "GetVideoSettings", parada=parada)
     if identificador is not None:
         _ubicar(pedir, escena, identificador, clave, lienzo, parada)
     return nombre
@@ -247,6 +253,8 @@ def agregar_de_otra(pedir, escena, fuente, parada=None) -> str:
 
 def propiedades(pedir, fuente, parada=None) -> tuple:
     """La clave del tipo de la fuente y los valores actuales de sus ajustes."""
+    if fuente in (fuente_chat.NOMBRE_FUENTE, fuente_chat.NOMBRE_ANTERIOR):
+        return "", {}
     datos = _datos(pedir, "GetInputSettings", {"inputName": fuente}, parada)
     clave = tipos_fuente.clave_de_obs(datos.get("inputKind", ""))
     if not clave:

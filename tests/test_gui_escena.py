@@ -1186,13 +1186,14 @@ class TestVentanaObs(unittest.TestCase):
             len([llamada for llamada in self.gestor.llamadas
                  if llamada[0] == "transformar"]), 3)
 
-    def test_agregar_fuente_abre_el_menu_con_los_nueve_tipos(self):
+    def test_agregar_fuente_abre_el_menu_con_los_diez_tipos(self):
         pagina = self.dialogo._pagina_fuentes
         self.assertEqual(
             self._abrir_menu_agregar(pagina),
             ["Cámara…", "Captura de pantalla…", "Captura de ventana…",
              "Captura de juego…", "Imagen…", "Archivo multimedia…",
-             "Texto…", "Chat en el vídeo…", "Fuente de otra escena…"])
+             "Página web…", "Texto…", "Chat en el vídeo…",
+             "Fuente de otra escena…"])
 
     def test_capturar_ventana_pide_las_ventanas_y_aplica_la_elegida(self):
         pagina = self.dialogo._pagina_fuentes
@@ -1359,6 +1360,42 @@ class TestVentanaObs(unittest.TestCase):
             dialogo._al_aceptar(None)
         dialogo.EndModal.assert_not_called()
         anunciar.assert_called_once_with("Elige un archivo que exista.")
+
+    def test_el_cuadro_de_pagina_tiene_su_campo_y_orden_de_tab(self):
+        dialogo = escena_propiedades.DialogoArchivo(
+            self.dialogo, "pagina", {"direccion": "https://ejemplo.com/"})
+        self.addCleanup(destruir, dialogo)
+        self.assertEqual(dialogo.GetTitle(), "Página web")
+        self.assertEqual(dialogo.txt_archivo.GetValue(),
+                         "https://ejemplo.com/")
+        self.assertEqual(dialogo.txt_archivo.GetName(), "Enlace o archivo")
+        self.assertEqual(dialogo.btn_examinar.GetName(), "Examinar…")
+        self.assertIs(dialogo.FindFocus(), dialogo.txt_archivo)
+        for actual, siguiente in (
+                (dialogo.txt_archivo, dialogo.btn_examinar),
+                (dialogo.btn_examinar, dialogo.btn_aceptar),
+                (dialogo.btn_aceptar, dialogo.btn_cancelar)):
+            with self.subTest(desde=actual.GetName()):
+                actual.SetFocus()
+                actual.Navigate()
+                self.assertIs(wx.Window.FindFocus(), siguiente)
+
+    def test_el_cuadro_de_pagina_devuelve_la_direccion(self):
+        dialogo = escena_propiedades.DialogoArchivo(
+            self.dialogo, "pagina", {"direccion": "http://ejemplo.com/x"})
+        self.addCleanup(destruir, dialogo)
+        self.assertEqual(dialogo._leer(), {"direccion": "http://ejemplo.com/x"})
+
+    def test_el_cuadro_de_pagina_avisa_si_no_es_enlace_ni_archivo(self):
+        dialogo = escena_propiedades.DialogoArchivo(
+            self.dialogo, "pagina", {"direccion": "ni una cosa ni otra"})
+        self.addCleanup(destruir, dialogo)
+        dialogo.EndModal = mock.Mock()
+        with mock.patch.object(escena_propiedades, "anunciar") as anunciar:
+            dialogo._al_aceptar(None)
+        dialogo.EndModal.assert_not_called()
+        anunciar.assert_called_once()
+        self.assertIs(dialogo.FindFocus(), dialogo.txt_archivo)
 
     def test_silenciar_usa_la_fuente_de_la_fila(self):
         pagina = self.dialogo._pagina_audio

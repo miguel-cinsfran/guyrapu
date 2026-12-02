@@ -9,6 +9,7 @@ listas que devuelve OBS.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 from guyrapu.core.idioma import N_, _
@@ -37,6 +38,8 @@ CATALOGO = (
                "image_source", "ajustada"),
     TipoFuente("multimedia", N_("&Archivo multimedia…"),
                N_("Archivo multimedia"), "ffmpeg_source", "ajustada"),
+    TipoFuente("pagina", N_("Página &web…"), N_("Página web"),
+               "browser_source", "ajustada"),
     TipoFuente("texto", N_("&Texto…"), N_("Texto"),
                "text_gdiplus", "texto"),
     TipoFuente("chat", N_("C&hat en el vídeo…"), N_("Chat en el vídeo"),
@@ -55,6 +58,7 @@ _TIPOS_OBS = {
     "game_capture": "juego",
     "image_source": "imagen",
     "ffmpeg_source": "multimedia",
+    "browser_source": "pagina",
 }
 
 
@@ -104,6 +108,16 @@ def hay_captura(filas) -> bool:
     return any(getattr(fila, "tipo", "") in buscados for fila in filas or ())
 
 
+def clase_direccion(direccion) -> str:
+    """'enlace', 'archivo' o vacío según el campo de una página web."""
+    texto = str(direccion or "").strip()
+    if texto.startswith("http://") or texto.startswith("https://"):
+        return "enlace"
+    if texto and os.path.isfile(texto):
+        return "archivo"
+    return ""
+
+
 def ajustes(clave, valores, actual=None) -> dict:
     """Los ajustes de OBS que corresponden a los valores del cuadro."""
     valores = valores or {}
@@ -125,6 +139,19 @@ def ajustes(clave, valores, actual=None) -> dict:
         return {"local_file": valores.get("archivo", ""),
                 "is_local_file": True,
                 "looping": bool(valores.get("repetir", False))}
+    if clave == "pagina":
+        direccion = str(valores.get("direccion", "")).strip()
+        clase = clase_direccion(direccion)
+        if clase == "archivo":
+            ajustes_pagina = {"is_local_file": True, "local_file": direccion}
+        elif clase == "enlace":
+            ajustes_pagina = {"is_local_file": False, "url": direccion}
+        else:
+            return {}
+        if "ancho" in valores and "alto" in valores:
+            ajustes_pagina["width"] = int(valores["ancho"])
+            ajustes_pagina["height"] = int(valores["alto"])
+        return ajustes_pagina
     if clave == "texto":
         fuente = dict((actual or {}).get("font") or {})
         fuente.setdefault("face", "Arial")
@@ -156,6 +183,10 @@ def valores(clave, ajustes_obs) -> dict:
     if clave == "multimedia":
         return {"archivo": str(ajustes_obs.get("local_file") or ""),
                 "repetir": bool(ajustes_obs.get("looping", False))}
+    if clave == "pagina":
+        if ajustes_obs.get("is_local_file"):
+            return {"direccion": str(ajustes_obs.get("local_file") or "")}
+        return {"direccion": str(ajustes_obs.get("url") or "")}
     if clave == "texto":
         fuente = ajustes_obs.get("font") or {}
         return {"texto": str(ajustes_obs.get("text") or ""),

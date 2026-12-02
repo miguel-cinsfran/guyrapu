@@ -504,6 +504,7 @@ class TestLetrasAccesoPropiedades(unittest.TestCase):
                 None, (("Champions", "champions"),), {}),
             escena_propiedades.DialogoArchivo(None, "imagen", {}),
             escena_propiedades.DialogoArchivo(None, "multimedia", {}),
+            escena_propiedades.DialogoArchivo(None, "pagina", {}),
             escena_propiedades.DialogoTexto(None, {}),
         )
         for dialogo in casos:

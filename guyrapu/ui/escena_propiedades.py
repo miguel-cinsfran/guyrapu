@@ -10,6 +10,7 @@ import wx
 
 from guyrapu.capture import redaccion
 from guyrapu.core.idioma import _
+from guyrapu.obs import tipos_fuente
 from guyrapu.ui import (agregar_camara, escena_captura_ventana, formulario,
                         paleta, tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
@@ -19,6 +20,7 @@ from guyrapu.ui.preferencias_comun import (
 _COMODIN_IMAGEN = "*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp"
 _COMODIN_MULTIMEDIA = (
     "*.mp4;*.mkv;*.mov;*.webm;*.avi;*.mp3;*.wav;*.ogg;*.flac;*.m4a")
+_COMODIN_HTML = "*.html;*.htm"
 _TAMANO_MINIMO = 8
 _TAMANO_MAXIMO = 300
 _TAMANO_INICIAL = 72
@@ -230,23 +232,34 @@ class DialogoJuego(DialogoBase):
 
 
 class DialogoArchivo(DialogoBase):
-    """Un archivo con Examinar y, para multimedia, si se repite."""
+    """Un archivo o enlace con Examinar y, para multimedia, si se repite."""
 
     def __init__(self, padre, clave, valores):
         self._clave = clave
-        self._archivo = (valores or {}).get("archivo", "")
-        self._repetir = bool((valores or {}).get("repetir", False))
-        super().__init__(padre, _("Archivo multimedia") if clave == "multimedia"
-                         else _("Imagen"), "DialogoArchivo")
+        self._es_pagina = clave == "pagina"
+        valores = valores or {}
+        self._archivo = valores.get("archivo", "")
+        self._direccion = valores.get("direccion", "")
+        self._repetir = bool(valores.get("repetir", False))
+        titulo = (_("Página web") if self._es_pagina
+                  else _("Archivo multimedia") if clave == "multimedia"
+                  else _("Imagen"))
+        super().__init__(padre, titulo, "DialogoArchivo")
 
     def _crear_controles(self):
-        self.rotulo_archivo = fila_label(self._panel, _("Arch&ivo:"))
+        etiqueta = (_("&Enlace o archivo:") if self._es_pagina
+                    else _("Arch&ivo:"))
+        self.rotulo_archivo = fila_label(self._panel, etiqueta)
         self.txt_archivo = wx.TextCtrl(
-            self._panel, value=self._archivo,
-            name=nombre_de_etiqueta(_("Arch&ivo:")))
+            self._panel,
+            value=self._direccion if self._es_pagina else self._archivo,
+            name=nombre_de_etiqueta(etiqueta))
         nombre_accesible(self.txt_archivo, self.txt_archivo.GetName())
+        etiqueta_examinar = (_("E&xaminar…") if self._es_pagina
+                             else _("&Examinar…"))
         self.btn_examinar = boton(
-            self._panel, _("&Examinar…"), nombre_de_etiqueta(_("&Examinar…")))
+            self._panel, etiqueta_examinar,
+            nombre_de_etiqueta(etiqueta_examinar))
         campo = wx.BoxSizer(wx.HORIZONTAL)
         campo.Add(self.txt_archivo, 1, wx.EXPAND)
         campo.Add(self.btn_examinar, 0, wx.LEFT, 8)
@@ -267,8 +280,11 @@ class DialogoArchivo(DialogoBase):
         self.btn_examinar.Bind(wx.EVT_BUTTON, self._al_examinar)
 
     def _al_examinar(self, _event):
-        comodin = (_COMODIN_MULTIMEDIA if self._clave == "multimedia"
-                   else _COMODIN_IMAGEN)
+        if self._es_pagina:
+            comodin = _COMODIN_HTML
+        else:
+            comodin = (_COMODIN_MULTIMEDIA if self._clave == "multimedia"
+                       else _COMODIN_IMAGEN)
         with wx.FileDialog(
                 self, _("Elegir archivo"),
                 wildcard=_("Archivos") + "|" + comodin,
@@ -278,6 +294,14 @@ class DialogoArchivo(DialogoBase):
 
     def _leer(self):
         archivo = self.txt_archivo.GetValue().strip()
+        if self._es_pagina:
+            if not tipos_fuente.clase_direccion(archivo):
+                anunciar(_("No es un enlace ni un archivo de este equipo. "
+                           "Escribe un enlace que empiece con http:// o "
+                           "https://, o elige un archivo con Examinar."))
+                self.txt_archivo.SetFocus()
+                return None
+            return {"direccion": archivo}
         if not archivo or not os.path.isfile(archivo):
             anunciar(_("Elige un archivo que exista."))
             return None
@@ -333,7 +357,7 @@ def pedir(padre, clave, opciones=None, valores=None):
             _("No hay pantallas para capturar."), "pantalla")
     if clave == "juego":
         return _con_valor(DialogoJuego(padre, opciones, valores))
-    if clave in ("imagen", "multimedia"):
+    if clave in ("imagen", "multimedia", "pagina"):
         return _con_valor(DialogoArchivo(padre, clave, valores))
     if clave == "texto":
         return _con_valor(DialogoTexto(padre, valores))
