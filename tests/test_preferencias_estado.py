@@ -5,13 +5,33 @@
 Abren ventanas.
 """
 
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import wx
 
 from guyrapu.capture import estado_sesion
 from guyrapu.ui.preferencias_estado import PaginaEstado
-from tests.ventanas_prueba import app_de_prueba, destruir
+from guyrapu.voice import motores
+from tests.rutas_temporales import redirigir_rutas
+from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
+                                   pagina_por_titulo)
+
+
+def _acomodar(ventana):
+    """Muestra la ventana y corre sus sizers como la galería, para medir."""
+    ventana.ShowWithoutActivating()
+    ventana.Layout()
+    pendientes = list(ventana.GetChildren())
+    while pendientes:
+        actual = pendientes.pop()
+        sizer = getattr(actual, "GetSizer", None)
+        if callable(sizer) and sizer():
+            actual.Layout()
+        pendientes.extend(actual.GetChildren())
+    wx.SafeYield()
 
 
 class TestPaginaEstado(unittest.TestCase):
@@ -83,6 +103,34 @@ class TestPaginaEstado(unittest.TestCase):
         con_foco = [h for h in panel.GetChildren()
                     if isinstance(h, wx.Control) and h.AcceptsFocus()]
         self.assertEqual(con_foco, [pagina._lista])
+
+
+class TestTamanioDeFabrica(unittest.TestCase):
+    """La página entra entera al tamaño de fábrica de Preferencias."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ruta = Path(self.tmp.name)
+        parche = redirigir_rutas(self.ruta)
+        parche.__enter__()
+        self.addCleanup(parche.__exit__, None, None, None)
+
+    def test_p1_la_pagina_no_se_desplaza_a_tamanio_de_fabrica(self):
+        with mock.patch.object(motores, "listar_voces",
+                               return_value=["Voz de prueba"]):
+            dialogo = armar_preferencias({}, "Estado (F2)")
+        self.addCleanup(destruir, dialogo)
+        indice = next(i for i in range(dialogo.nb.GetPageCount())
+                      if dialogo.nb.GetPageText(i) == "Estado (F2)")
+        dialogo.nb.SetSelection(indice)
+        dialogo.SetSize((807, 600))
+        _acomodar(dialogo)
+
+        pagina = pagina_por_titulo(dialogo, "Estado (F2)")
+        self.assertLessEqual(pagina.GetVirtualSize().height,
+                             pagina.GetClientSize().height)
 
 
 if __name__ == "__main__":

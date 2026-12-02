@@ -17,6 +17,7 @@ import wx
 from guyrapu.core import avisos_tiktok
 from guyrapu.core import config
 from guyrapu.core import config_predeterminada as pred
+from guyrapu.ui import formulario
 from guyrapu.ui import gui, gui_preferencias
 from guyrapu.ui import preferencias_transmision
 from guyrapu.voice import motores
@@ -98,6 +99,19 @@ class BaseEventos(unittest.TestCase):
     def _pagina(self, dialogo, titulo):
         return pagina_por_titulo(dialogo, titulo)
 
+    def _a_fabrica(self, titulo="Eventos del directo"):
+        """Abre Preferencias al tamaño de la galería y deja la página a la vista."""
+        with mock.patch.object(motores, "listar_voces",
+                               return_value=["Voz de prueba"]):
+            dialogo = armar_preferencias({}, titulo)
+        self.addCleanup(destruir, dialogo)
+        indice = next(i for i in range(dialogo.nb.GetPageCount())
+                      if dialogo.nb.GetPageText(i) == titulo)
+        dialogo.nb.SetSelection(indice)
+        dialogo.SetSize((807, 600))
+        _acomodar(dialogo)
+        return dialogo
+
     @staticmethod
     def _elegir_fila(pagina, indice):
         pagina.lista_eventos.Select(indice)
@@ -113,6 +127,20 @@ class BaseEventos(unittest.TestCase):
         pagina.cho_aviso.GetEventHandler().ProcessEvent(evento)
 
 
+def _acomodar(ventana):
+    """Muestra la ventana y corre sus sizers como la galería, para medir."""
+    ventana.ShowWithoutActivating()
+    ventana.Layout()
+    pendientes = list(ventana.GetChildren())
+    while pendientes:
+        actual = pendientes.pop()
+        sizer = getattr(actual, "GetSizer", None)
+        if callable(sizer) and sizer():
+            actual.Layout()
+        pendientes.extend(actual.GetChildren())
+    wx.SafeYield()
+
+
 class TestCategoriaEventos(BaseEventos):
     def test_la_categoria_va_justo_despues_de_la_cola_de_lectura(self):
         dialogo = self._dialogo_completo()
@@ -121,6 +149,72 @@ class TestCategoriaEventos(BaseEventos):
         self.assertIn("Cola de lectura", textos)
         self.assertEqual(textos[textos.index("Cola de lectura") + 1],
                          "Eventos del directo")
+
+
+class TestTamanioDeFabrica(BaseEventos):
+    def test_p2_la_pagina_no_se_desplaza_a_tamanio_de_fabrica(self):
+        dialogo = self._a_fabrica()
+        pagina = self._pagina(dialogo, "Eventos del directo")
+        self.assertLessEqual(pagina.GetVirtualSize().height,
+                             pagina.GetClientSize().height)
+
+    def test_p3_la_columna_evento_alcanza_para_el_texto_mas_largo(self):
+        dialogo = self._a_fabrica()
+        lista = dialogo.pagina_eventos.lista_eventos
+        textos = [lista.GetItemText(indice, 0)
+                  for indice in range(lista.GetItemCount())]
+        mas_largo = max(lista.GetTextExtent(texto)[0] for texto in textos)
+        self.assertGreaterEqual(
+            lista.GetColumnWidth(0),
+            mas_largo + 2 * formulario.ENTRE_CASILLAS)
+
+    def test_p4_cada_contador_va_en_la_fila_de_su_etiqueta(self):
+        dialogo = self._a_fabrica()
+        pagina = self._pagina(dialogo, "Eventos del directo")
+        objeto = dialogo.pagina_eventos
+        for texto, contador in (
+                ("Agrupar entradas durante (segund&os):",
+                 objeto.sp_segundos_entradas),
+                ("&Agrupar me gusta durante (segundos):",
+                 objeto.sp_segundos_me_gusta)):
+            with self.subTest(texto=texto):
+                etiqueta = [h for h in pagina.GetChildren()
+                            if isinstance(h, wx.StaticText)
+                            and h.GetLabel() == texto][0]
+                self.assertEqual(etiqueta.GetPosition().x,
+                                 objeto.chk_agrupar_entradas.GetPosition().x)
+                self.assertLess(etiqueta.GetPosition().x,
+                                contador.GetPosition().x)
+                self.assertLess(etiqueta.GetPosition().y,
+                                contador.GetPosition().y
+                                + contador.GetSize().height)
+                self.assertGreater(
+                    etiqueta.GetPosition().y + etiqueta.GetSize().height,
+                    contador.GetPosition().y)
+                self.assertEqual(
+                    contador.GetPosition().x
+                    - (etiqueta.GetPosition().x
+                       + etiqueta.GetSize().width),
+                    formulario.ETIQUETA_A_CONTROL)
+
+    def test_la_etiqueta_de_aviso_va_a_la_izquierda_del_cuadro(self):
+        dialogo = self._a_fabrica()
+        pagina = self._pagina(dialogo, "Eventos del directo")
+        objeto = dialogo.pagina_eventos
+        etiqueta = [h for h in pagina.GetChildren()
+                    if isinstance(h, wx.StaticText)
+                    and h.GetLabel() == "A&viso:"][0]
+        cuadro = objeto.cho_aviso
+        self.assertLess(etiqueta.GetPosition().x, cuadro.GetPosition().x)
+        self.assertLess(etiqueta.GetPosition().y,
+                        cuadro.GetPosition().y + cuadro.GetSize().height)
+        self.assertGreater(
+            etiqueta.GetPosition().y + etiqueta.GetSize().height,
+            cuadro.GetPosition().y)
+        self.assertEqual(
+            cuadro.GetPosition().x
+            - (etiqueta.GetPosition().x + etiqueta.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL)
 
 
 class TestListaDeEventos(BaseEventos):

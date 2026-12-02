@@ -121,7 +121,11 @@ class PaginaEventos:
             name=_("Aviso"))
         _tc(self.cho_aviso)
         self.cho_aviso.Bind(wx.EVT_CHOICE, self._al_cambiar_aviso)
-        formulario.agregar_fila(contenido, rotulo, self.cho_aviso)
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        fila.Add(rotulo, 0, wx.ALIGN_CENTER_VERTICAL)
+        fila.Add(self.cho_aviso, 1, wx.EXPAND | wx.LEFT,
+                 formulario.ETIQUETA_A_CONTROL)
+        formulario.agregar_bloque(contenido, fila)
 
     def _refrescar_filas(self):
         filas = [
@@ -130,18 +134,26 @@ class PaginaEventos:
             for clave, _fabrica in EVENTOS]
         self._pieza.fijar(filas)
         self.cho_aviso.SetValue(self._avisos[EVENTOS[0][0]])
+        self._fijar_alto_minimo()
+
+    def _fijar_alto_minimo(self):
+        """Deja la lista con la cabecera y cuatro filas de alto como mínimo."""
+        if not self.lista_eventos.GetItemCount():
+            return
+        renglon = self.lista_eventos.GetItemRect(0)
+        self.lista_eventos.SetMinSize(
+            (-1, renglon.y + 4 * renglon.height))
 
     def _crear_agrupacion(self, p, contenido):
         grupo = formulario.agregar_seccion(contenido, p, _("Agrupación"))
         self.chk_agrupar_entradas = self._casilla(
             p, _("Agrupar ent&radas"), _("Agrupar entradas"))
         formulario.agregar_bloque(grupo, self.chk_agrupar_entradas)
-        rotulo = self._fila_label(
-            p, _("Agrupar entradas durante (segund&os):"))
         self.sp_segundos_entradas = self._contador(
             p, _("Agrupar entradas durante, en segundos"))
-        formulario.agregar_fila(grupo, rotulo, self.sp_segundos_entradas,
-                                numerico=True)
+        self._fila_contador(
+            grupo, p, _("Agrupar entradas durante (segund&os):"),
+            self.sp_segundos_entradas)
         self.chk_primera_entrada_al_momento = self._casilla(
             p, _("Av&isar al momento la primera entrada"),
             _("Avisar al momento la primera entrada"))
@@ -149,12 +161,19 @@ class PaginaEventos:
         self.chk_agrupar_me_gusta = self._casilla(
             p, _("Agru&par me gusta"), _("Agrupar me gusta"))
         formulario.agregar_bloque(grupo, self.chk_agrupar_me_gusta)
-        rotulo = self._fila_label(
-            p, _("&Agrupar me gusta durante (segundos):"))
         self.sp_segundos_me_gusta = self._contador(
             p, _("Agrupar me gusta durante, en segundos"))
-        formulario.agregar_fila(grupo, rotulo, self.sp_segundos_me_gusta,
-                                numerico=True)
+        self._fila_contador(
+            grupo, p, _("&Agrupar me gusta durante (segundos):"),
+            self.sp_segundos_me_gusta)
+
+    def _fila_contador(self, grupo, p, texto, contador):
+        rotulo = self._fila_label(p, texto)
+        contador.SetMinSize((formulario.ANCHO_NUMERICO, -1))
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        fila.Add(rotulo, 0, wx.ALIGN_CENTER_VERTICAL)
+        fila.Add(contador, 0, wx.LEFT, formulario.ETIQUETA_A_CONTROL)
+        formulario.agregar_bloque(grupo, fila)
 
     def _crear_plataformas(self, p, contenido):
         grupo = formulario.agregar_seccion(
@@ -195,7 +214,7 @@ class PaginaEventos:
                   for i in range(self.lista_eventos.GetItemCount())]
         medido = max((self.lista_eventos.GetTextExtent(texto)[0]
                       for texto in textos), default=0)
-        primera = min(medido + formulario.ENTRE_CASILLAS, ancho * 3 // 5)
+        primera = min(medido + 2 * formulario.ENTRE_CASILLAS, ancho)
         self.lista_eventos.SetColumnWidth(0, primera)
         self.lista_eventos.SetColumnWidth(1, ancho - primera)
 
