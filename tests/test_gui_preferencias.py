@@ -639,8 +639,8 @@ class TestPaginaDescargas(unittest.TestCase):
 CATEGORIAS = [
     "General", "Interfaz", "Sonidos", "Atajos", "Voces", "Lectura",
     "Cola de lectura", "Eventos del directo", "Filtros", "Estado (F2)",
-    "Conexión", "YouTube", "Reproductor",
-    "Música", "Descargas", "Inteligencia artificial", "OBS", "Cámara"]
+    "Conexión", "YouTube", "Inteligencia artificial", "OBS", "Cámara",
+    "Reproductor", "Música", "Descargas"]
 
 # Lo único que puede quedar pendiente cuando solo General está construida.
 CLAVES_GENERAL = {

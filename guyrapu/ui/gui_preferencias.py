@@ -148,13 +148,13 @@ class PreferenciasDialog(wx.Dialog):
             (_("Estado (F2)"), externa("pagina_estado", PaginaEstado, (self._config,))),
             (_("Conexión"), externa("pagina_conexion", PaginaConexion)),
             (_(CATEGORIA_YOUTUBE), externa("pagina_api", PaginaApi, (self,))),
-            (_("Reproductor"), externa("pagina_reproductor", PaginaReproductor)),
-            (_("Música"), externa("pagina_musica", PaginaMusica, (self, self._config))),
-            (_("Descargas"), externa("pagina_descargas", PaginaDescargasPreferencias)),
             (_("Inteligencia artificial"), externa("pagina_ia", PaginaIA, (self, self._ruta))),
             (_("OBS"), externa("pagina_transmision", PaginaTransmision,
                                (self, self._config))),
             (_("Cámara"), externa("pagina_camara", PaginaCamara, (self, self._config))),
+            (_("Reproductor"), externa("pagina_reproductor", PaginaReproductor)),
+            (_("Música"), externa("pagina_musica", PaginaMusica, (self, self._config))),
+            (_("Descargas"), externa("pagina_descargas", PaginaDescargasPreferencias)),
         )
 
     def _envolver(self, fabrica):

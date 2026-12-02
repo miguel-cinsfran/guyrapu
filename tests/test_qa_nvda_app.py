@@ -82,10 +82,10 @@ class TestVentanas(unittest.TestCase):
              "preferencias_lectura", "preferencias_cola_de_lectura",
              "preferencias_eventos_del_directo", "preferencias_filtros",
              "preferencias_estado_f2", "preferencias_conexion",
-             "preferencias_youtube", "preferencias_reproductor",
-             "preferencias_musica", "preferencias_descargas",
-             "preferencias_inteligencia_artificial", "preferencias_obs",
-             "preferencias_camara"])
+             "preferencias_youtube", "preferencias_inteligencia_artificial",
+             "preferencias_obs", "preferencias_camara",
+             "preferencias_reproductor", "preferencias_musica",
+             "preferencias_descargas"])
         for entrada in ventanas_app.VENTANAS:
             campos = {"nombre", "menu", "titulo", "primero"}
             if "pagina" in entrada:

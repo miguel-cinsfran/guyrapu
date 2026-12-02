@@ -2082,8 +2082,8 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
             [dialogo.nb.GetPageText(i) for i in range(dialogo.nb.GetPageCount())],
             ["General", "Interfaz", "Sonidos", "Atajos", "Voces", "Lectura",
              "Cola de lectura", "Eventos del directo", "Filtros", "Estado (F2)",
-             "Conexión", "YouTube", "Reproductor",
-             "Música", "Descargas", "Inteligencia artificial", "OBS", "Cámara"])
+             "Conexión", "YouTube", "Inteligencia artificial", "OBS", "Cámara",
+             "Reproductor", "Música", "Descargas"])
 
     def test_pagina_general_primera_con_las_cuatro_casillas_en_orden(self):
         dialogo = self.dialogo
