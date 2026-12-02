@@ -150,6 +150,8 @@ ACCIONES = [
            INTERACCION, True, True),
     Accion("interaccion_estado", "ctrl+alt+shift+i", N_("Estado de la interacción"),
            INTERACCION, True, True),
+    Accion("diseno_volver_a_aplicar", "ctrl+alt+shift+d",
+           N_("Volver a aplicar el diseño"), INTERACCION, True, True),
     Accion("salir", "alt+f4", N_("Salir de la aplicación"), FIJOS_NAVEGACION, False, False),
     Accion("region_siguiente", "f6", N_("Región siguiente"), FIJOS_NAVEGACION, False, False),
     Accion("region_anterior", "shift+f6", N_("Región anterior"), FIJOS_NAVEGACION, False, False),

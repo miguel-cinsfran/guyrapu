@@ -192,6 +192,7 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&Transmisión", "Re&stream…", ANY, "normal"),
             ("&Transmisión", "&Grabar también al transmitir", ANY, "check"),
             ("&OBS", "Panel de &OBS…", ANY, "normal"),
+            ("&OBS", "Volver a aplicar el &diseño", ANY, "normal"),
             ("&OBS", "Iniciar o detener g&rabación", ANY, "normal"),
             ("&OBS", "Pa&usar o reanudar grabación", ANY, "normal"),
             ("&OBS", "Guardar cl&ip", ANY, "normal"),
@@ -986,6 +987,8 @@ class TestMenuObs(unittest.TestCase):
         ANY = gui.wx.ID_ANY
         self.assertEqual([
             ("&OBS", "Panel de &OBS…	Ctrl+Shift+O", ANY, "normal"),
+            ("&OBS", "Volver a aplicar el &diseño	Ctrl+Alt+Shift+D",
+             ANY, "normal"),
             ("&OBS", "Iniciar o detener g&rabación	Alt+Shift+G",
              ANY, "normal"),
             ("&OBS", "Pa&usar o reanudar grabación	Alt+Shift+P",

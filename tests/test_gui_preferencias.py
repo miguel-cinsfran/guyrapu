@@ -255,6 +255,26 @@ class TestPaginaObsClips(unittest.TestCase):
         self.assertEqual(
             guardados[("transmision", "seguir_ventana_activa")], "true")
 
+    def test_mantener_el_diseno_apagado_de_fabrica(self):
+        pagina = self._dialogo().pagina_transmision
+        self.assertFalse(pagina.chk_mantener_diseno.GetValue())
+        self.assertEqual(
+            pagina.chk_mantener_diseno.GetLabel(),
+            "&Mantener diseño de la escena al aire")
+        self.assertEqual(
+            pagina.chk_mantener_diseno.GetName(),
+            "Mantener diseño de la escena al aire")
+
+    def test_guardar_mantener_el_diseno_escribe_la_clave(self):
+        pagina = self._dialogo().pagina_transmision
+        pagina.chk_mantener_diseno.SetValue(True)
+        guardados = {}
+        pagina.guardar(
+            lambda seccion, clave, valor: guardados.__setitem__(
+                (seccion, clave), valor), {})
+        self.assertEqual(
+            guardados[("transmision", "mantener_diseno")], "true")
+
     def test_perfil_para_grabar_tiene_su_nombre_y_arranca_en_el_actual(self):
         pagina = self._dialogo().pagina_transmision
         self.assertEqual(pagina.cho_perfil_grabar.GetName(),

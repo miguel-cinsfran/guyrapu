@@ -1123,10 +1123,12 @@ class TestVentanaObs(unittest.TestCase):
         with mock.patch.object(escena_pagina_fuentes.aplicar_diseno,
                                "aplicar_diseno",
                                return_value=([], [])) as aplicar, \
+                mock.patch.object(escena_pagina_fuentes.ultimo_diseno,
+                                  "recordar"), \
                 mock.patch.object(
                     escena_pagina_fuentes.chat_en_video.overlay_servidor,
                     "puerto_actual", return_value=None):
-            pagina._aplicar_diseno_elegido("Principal", diseno)
+            pagina._aplicar_diseno_elegido("Principal", "Diseño", diseno)
         self.assertEqual(aplicar.call_args.args[-1], 9000)
 
     def test_sin_fuentes_para_un_diseno_anuncia_y_no_abre_el_cuadro(self):

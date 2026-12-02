@@ -3201,6 +3201,10 @@ msgid "Estado de la interacción"
 msgstr "Interaction status"
 
 #: guyrapu/core/registro_atajos.py
+msgid "Volver a aplicar el diseño"
+msgstr "Reapply layout"
+
+#: guyrapu/core/registro_atajos.py
 msgid "Salir de la aplicación"
 msgstr "Exit the application"
 
@@ -5459,7 +5463,7 @@ msgstr "Picture-in-picture"
 msgid "Dividida en dos"
 msgstr "Split in two"
 
-#: guyrapu/obs/disenos_fabrica.py
+#: guyrapu/obs/disenos_fabrica.py guyrapu/ui/escena_disenos.py
 #, python-brace-format
 msgid "{fuente} está en dos lugares. Elige otra."
 msgstr "{fuente} is in two places. Select another."
@@ -9356,8 +9360,8 @@ msgstr "At the beginning of the message"
 msgid "En cualquier parte del mensaje"
 msgstr "Anywhere in the message"
 
-#: guyrapu/ui/comando_cuadro.py guyrapu/ui/meta_cuadro.py
-#: guyrapu/ui/seccion_contenido.py
+#: guyrapu/ui/comando_cuadro.py guyrapu/ui/escena_disenos_opciones.py
+#: guyrapu/ui/meta_cuadro.py guyrapu/ui/seccion_contenido.py
 msgid "Ninguno"
 msgstr "None"
 
@@ -10560,6 +10564,15 @@ msgstr "Use {nombre} for"
 msgid "(ahora: {nombre})"
 msgstr "(now: {nombre})"
 
+#. Traductores: aviso cuando la escena al aire no tiene un diseño recordado.
+#: guyrapu/ui/diseno_atajo.py
+msgid ""
+"Esta escena no tiene un diseño aplicado. Aplica uno con Aplicar diseño, en "
+"la pestaña Escena de la ventana de OBS."
+msgstr ""
+"This scene has no layout applied. Apply one with Apply layout, on the Scene"
+" tab of the OBS window."
+
 #: guyrapu/ui/disenos_nombres.py
 msgid "Nombre del diseño:"
 msgstr "Layout name:"
@@ -11184,106 +11197,6 @@ msgid "Elige primero una ventana en Ventana."
 msgstr "First choose a window in Window."
 
 #: guyrapu/ui/escena_disenos.py
-msgid "Automático"
-msgstr "Automatic"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Ajustar"
-msgstr "Fit"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Cubrir"
-msgstr "Cover"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Pequeño, un quinto del ancho"
-msgstr "Small, one fifth of the width"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Mediano, un cuarto del ancho"
-msgstr "Medium, one quarter of the width"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Grande, un tercio del ancho"
-msgstr "Large, one third of the width"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Mitad y mitad"
-msgstr "Half and half"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Dos tercios y un tercio"
-msgstr "Two thirds and one third"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "A la medida de la primera fuente"
-msgstr "Sized to the first source"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Sin chat"
-msgstr "No chat"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Encima de la imagen"
-msgstr "Over the image"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "En una franja a la derecha"
-msgstr "In a strip on the right"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "En una franja inferior"
-msgstr "In a bottom strip"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "&Fuente principal:"
-msgstr "&Main source:"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Ajuste de la fuente principal"
-msgstr "Fit for the main source"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Fuente en la &esquina:"
-msgstr "Source in the c&orner:"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Ajuste de la fuente en la esquina"
-msgstr "Fit for the source in the corner"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Fuente a la &izquierda:"
-msgstr "Source on the le&ft:"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Ajuste de la fuente a la izquierda"
-msgstr "Fit for the source on the left"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Fuente a la de&recha:"
-msgstr "Source on the ri&ght:"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Ajuste de la fuente a la derecha"
-msgstr "Fit for the source on the right"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Fuente &superior:"
-msgstr "&Top source:"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Ajuste de la fuente superior"
-msgstr "Fit for the top source"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Fuente &inferior:"
-msgstr "&Bottom source:"
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Ajuste de la fuente inferior"
-msgstr "Fit for the bottom source"
-
-#: guyrapu/ui/escena_disenos.py
 msgid "Aplicar diseño"
 msgstr "Apply layout"
 
@@ -11363,6 +11276,114 @@ msgstr "Factory layouts cannot be deleted."
 #, python-brace-format
 msgid "Diseño eliminado: {nombre}"
 msgstr "Layout deleted: {nombre}"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Automático"
+msgstr "Automatic"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Ajustar"
+msgstr "Fit"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Cubrir"
+msgstr "Cover"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Pequeño, un quinto del ancho"
+msgstr "Small, one fifth of the width"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Mediano, un cuarto del ancho"
+msgstr "Medium, one quarter of the width"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Grande, un tercio del ancho"
+msgstr "Large, one third of the width"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Mitad y mitad"
+msgstr "Half and half"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Dos tercios y un tercio"
+msgstr "Two thirds and one third"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "A la medida de la primera fuente"
+msgstr "Sized to the first source"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Sin chat"
+msgstr "No chat"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Encima de la imagen"
+msgstr "Over the image"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "En una franja a la derecha"
+msgstr "In a strip on the right"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "En una franja inferior"
+msgstr "In a bottom strip"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "&Fuente principal:"
+msgstr "&Main source:"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Ajuste de la fuente principal"
+msgstr "Fit for the main source"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Fuente en la &esquina:"
+msgstr "Source in the c&orner:"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Ajuste de la fuente en la esquina"
+msgstr "Fit for the source in the corner"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Fuente a la &izquierda:"
+msgstr "Source on the le&ft:"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Ajuste de la fuente a la izquierda"
+msgstr "Fit for the source on the left"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Fuente a la de&recha:"
+msgstr "Source on the ri&ght:"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Ajuste de la fuente a la derecha"
+msgstr "Fit for the source on the right"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Fuente &superior:"
+msgstr "&Top source:"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Ajuste de la fuente superior"
+msgstr "Fit for the top source"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Fuente &inferior:"
+msgstr "&Bottom source:"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Ajuste de la fuente inferior"
+msgstr "Fit for the bottom source"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "F&ondo:"
+msgstr "Backgro&und:"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Ajuste del fondo"
+msgstr "Fit for the background"
 
 #: guyrapu/ui/escena_edicion_fuente.py
 msgid "Chat en el vídeo no se puede cambiar de nombre: Guyrapu lo reconoce por él."
@@ -14493,6 +14514,10 @@ msgid "Panel de &OBS…"
 msgstr "&OBS panel…"
 
 #: guyrapu/ui/menu_obs.py
+msgid "Volver a aplicar el &diseño"
+msgstr "&Reapply layout"
+
+#: guyrapu/ui/menu_obs.py
 msgid "Iniciar o detener g&rabación"
 msgstr "&Start or stop recording"
 
@@ -16589,6 +16614,22 @@ msgid "Permitir {comando} en el chat"
 msgstr "Allow {comando} in chat"
 
 #: guyrapu/ui/preferencias_transmision.py
+msgid "Captura de ventana que &sigue la ventana activa"
+msgstr "Window capture that &follows the active window"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Captura de ventana que sigue la ventana activa"
+msgstr "Window capture that follows the active window"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "&Mantener diseño de la escena al aire"
+msgstr "&Keep layout of the on-air scene"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Mantener diseño de la escena al aire"
+msgstr "Keep layout of the on-air scene"
+
+#: guyrapu/ui/preferencias_transmision.py
 msgid "Espe&ra entre clips del chat (minutos):"
 msgstr "Wa&it between chat clips (minutes):"
 
@@ -17929,20 +17970,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#: guyrapu/ui/escena_disenos_opciones.py
-msgid "F&ondo:"
-msgstr "Backgro&und:"
-
-#: guyrapu/ui/escena_disenos_opciones.py
-msgid "Ajuste del fondo"
-msgstr "Fit for the background"
-
-#: guyrapu/ui/preferencias_transmision.py
-msgid "Captura de ventana que &sigue la ventana activa"
-msgstr "Window capture that &follows the active window"
-
-#: guyrapu/ui/preferencias_transmision.py
-msgid "Captura de ventana que sigue la ventana activa"
-msgstr "Window capture that follows the active window"
 

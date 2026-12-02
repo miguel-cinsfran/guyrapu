@@ -13,7 +13,7 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.music import anuncios
-from guyrapu.ui import atajos_globales, comando_en_directo
+from guyrapu.ui import atajos_globales, comando_en_directo, diseno_atajo
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.atajos_globales import combinacion_ctrl_alt_mayus
 from guyrapu.voice import sound_player as _snd
@@ -33,6 +33,7 @@ ORDEN = (
     "encuesta_cerrar",
     "pregunta_siguiente",
     "interaccion_estado",
+    "diseno_volver_a_aplicar",
 )
 
 # Base de los ids propios para `RegisterHotKey`, lejos de las otras áreas.
@@ -58,6 +59,8 @@ def _acciones(frame):
             lambda: comando_en_directo.pregunta_siguiente(frame),
         "interaccion_estado":
             lambda: comando_en_directo.estado_interaccion(frame),
+        "diseno_volver_a_aplicar":
+            lambda: diseno_atajo.volver_a_aplicar(frame),
     }
 
 

@@ -40,6 +40,13 @@ PESTANA_AUDIO = 3
 PESTANA_GRABACION = 4
 PESTANA_PERFILES = 5
 
+_abierta = False
+
+
+def abierta() -> bool:
+    """Dice si el Panel de OBS de Guyrapu está abierto."""
+    return _abierta
+
 
 class VentanaObs(wx.Dialog):
 
@@ -342,8 +349,11 @@ class VentanaObs(wx.Dialog):
 
 
 def abrir_obs(padre, principal, gestor=None, pestana=PESTANA_ESCENA):
+    global _abierta
     dialogo = VentanaObs(padre, principal, gestor, pestana)
+    _abierta = True
     try:
         dialogo.ShowModal()
     finally:
+        _abierta = False
         dialogo.Destroy()

@@ -17,7 +17,7 @@ from guyrapu.core import config
 from guyrapu.interaction import preguntas
 from guyrapu.interaction.evento import desde_entrante
 from guyrapu.ui import (
-    comando_en_directo, interaccion_atajos, preguntas_en_vivo)
+    comando_en_directo, diseno_atajo, interaccion_atajos, preguntas_en_vivo)
 from guyrapu.ui.atajos_captura import atajo_legible
 from guyrapu.ui.atajos_globales import combinacion_ctrl_alt_mayus
 
@@ -36,6 +36,7 @@ ORDEN = (
     ("encuesta_cerrar", "e"),
     ("pregunta_siguiente", "r"),
     ("interaccion_estado", "i"),
+    ("diseno_volver_a_aplicar", "d"),
 )
 
 MODS = wx.MOD_CONTROL | wx.MOD_ALT | wx.MOD_SHIFT
@@ -102,7 +103,7 @@ class TestInteraccionAtajos(unittest.TestCase):
             atajos.activar_arranque()
         return atajos, ventana
 
-    def test_registra_los_diez_con_su_accion(self):
+    def test_registra_los_once_con_su_accion(self):
         ventana = _Ventana()
         acciones = (
             "alternar_pausa", "saltar", "vaciar", "alternar_silencio",
@@ -110,10 +111,11 @@ class TestInteraccionAtajos(unittest.TestCase):
             "cerrar_encuesta", "pregunta_siguiente", "estado_interaccion")
         parches = [mock.patch.object(comando_en_directo, nombre)
                    for nombre in acciones]
+        parches.append(mock.patch.object(diseno_atajo, "volver_a_aplicar"))
         iniciados = [parche.start() for parche in parches]
         try:
             _atajos, ventana = self._atajos(ventana)
-            self.assertEqual(len(ventana.registrados), 10)
+            self.assertEqual(len(ventana.registrados), 11)
             for accion, letra in ORDEN:
                 indice = interaccion_atajos.ORDEN.index(accion)
                 ident = interaccion_atajos.BASE_IDS + indice

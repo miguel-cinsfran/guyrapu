@@ -100,9 +100,14 @@ def _leer_con_chat(gestor, escena, diseno, puerto):
 
 
 def aplicar(gestor, registro, escena, colocaciones):
-    """Aplica el diseño a la escena y devuelve el estado de cada fuente."""
-    for colocacion in colocaciones:
-        registro.guardar(gestor, escena, colocacion["nombre"])
+    """Aplica el diseño a la escena y devuelve el estado de cada fuente.
+
+    Sin registro no se guarda ninguna instantánea: así vuelven a aplicar el
+    atajo y el guardián, que no deshacen un diseño ya elegido.
+    """
+    if registro is not None:
+        for colocacion in colocaciones:
+            registro.guardar(gestor, escena, colocacion["nombre"])
     for colocacion in colocaciones:
         _aplicar_colocacion(gestor, escena, colocacion)
     for colocacion in reversed(colocaciones):

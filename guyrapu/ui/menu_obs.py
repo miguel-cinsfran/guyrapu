@@ -12,7 +12,8 @@ from guyrapu.core.idioma import _
 from guyrapu.obs import obs_entradas_audio
 from guyrapu.obs import obs_ventana
 from guyrapu.ui import (
-    camara_atajos, comando_cerrar_obs, encuadre_camara, escena_atajos)
+    camara_atajos, comando_cerrar_obs, diseno_atajo, encuadre_camara,
+    escena_atajos)
 from guyrapu.ui.accesibilidad import anunciar
 
 
@@ -63,6 +64,10 @@ def _agregar_comandos(m, frame):
     """Arma los comandos del menú OBS en su orden."""
     frame.mi_obs_panel = m.Append(
         wx.ID_ANY, _("Panel de &OBS…") + frame._accel("abrir_obs"))
+    frame.mi_obs_volver_diseno = m.Append(
+        wx.ID_ANY,
+        _("Volver a aplicar el &diseño")
+        + frame._accel("diseno_volver_a_aplicar"))
     frame.mi_obs_grabar = m.Append(
         wx.ID_ANY,
         _("Iniciar o detener g&rabación") + frame._accel("obs_grabar"))
@@ -102,6 +107,8 @@ def _enlazar(frame, m):
     frame.Bind(wx.EVT_MENU, frame._on_obs_micro, frame.mi_obs_micro)
     frame.Bind(wx.EVT_MENU_OPEN, lambda e: _al_abrir_obs(frame, m, e))
     frame._bind_menu(frame.mi_obs_panel, abrir_obs, frame)
+    frame._bind_menu(frame.mi_obs_volver_diseno,
+                     diseno_atajo.volver_a_aplicar, frame)
     frame._bind_menu(frame.mi_mostrar_obs, mostrar_obs)
     frame._bind_menu(frame.mi_obs_cerrar, cerrar_obs)
     frame._bind_menu(frame.mi_obs_grabar,

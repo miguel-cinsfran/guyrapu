@@ -220,6 +220,19 @@ class AplicarDisenoTest(unittest.TestCase):
             ("Cámara", disenos_escena.ESTADO_LLENA),
             ("Juego", disenos_escena.ESTADO_AJUSTA)])
 
+    def test_con_registro_none_no_se_guardan_instantaneas(self):
+        eventos = []
+        doble = DobleObs(_escena())
+        gestor = GestorQueAnota(doble, eventos)
+        resultado, sin_mover = aplicar_diseno.aplicar_diseno(
+            gestor, None, "Escena", _diseno(), 8730)
+        self.assertNotIn("guardar", [evento[0] for evento in eventos])
+        self.assertEqual(resultado, [
+            (NOMBRE_FUENTE, ""),
+            ("Cámara", disenos_escena.ESTADO_LLENA),
+            ("Juego", disenos_escena.ESTADO_AJUSTA)])
+        self.assertEqual(sin_mover, [])
+
     def test_aplicar_diseno_lee_el_lienzo_y_aplica_lo_calculado(self):
         eventos = []
         doble = DobleObs(_escena())

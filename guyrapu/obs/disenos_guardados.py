@@ -65,14 +65,19 @@ def _motivo_de_descarte(datos):
     return None
 
 
-def _diseno_de(datos):
+def desde_dict(datos):
+    """Convierte una entrada guardada en un `Diseno` y falla si no es válida."""
+    motivo = _motivo_de_descarte(datos)
+    if motivo is not None:
+        raise ValueError(motivo)
     valores = {campo: datos.get(campo, defecto)
                for campo, defecto in _DEFECTOS.items()}
     return Diseno(clase=datos["clase"],
                   modos=dict(datos.get("modos") or {}), **valores)
 
 
-def _a_dict(nombre, diseno):
+def a_dict(nombre, diseno):
+    """Convierte un `Diseno` con su nombre en la entrada que se guarda."""
     return {
         "nombre": nombre,
         "clase": diseno.clase,
@@ -94,7 +99,7 @@ def _a_dict(nombre, diseno):
 def _escribir(disenos, ruta):
     archivos.escribir_json_atomico(
         _ruta_de(ruta),
-        [_a_dict(nombre, diseno) for nombre, diseno in disenos],
+        [a_dict(nombre, diseno) for nombre, diseno in disenos],
         ensure_ascii=False)
 
 
@@ -115,7 +120,7 @@ def cargar(ruta=None) -> list:
         if motivo is not None:
             logger.warning("Se descartó el diseño número %s: %s", indice, motivo)
             continue
-        disenos.append((entrada["nombre"].strip(), _diseno_de(entrada)))
+        disenos.append((entrada["nombre"].strip(), desde_dict(entrada)))
     return disenos
 
 

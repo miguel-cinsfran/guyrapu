@@ -150,6 +150,13 @@ class PaginaTransmision:
             bool(self._config.get("seguir_ventana_activa", False)))
         formulario.agregar_casillas(vs, (self.chk_seguir_ventana,))
 
+        self.chk_mantener_diseno = wx.CheckBox(
+            p, label=_("&Mantener diseño de la escena al aire"),
+            name=_("Mantener diseño de la escena al aire"))
+        self.chk_mantener_diseno.SetValue(
+            bool(self._config.get("mantener_diseno", False)))
+        formulario.agregar_casillas(vs, (self.chk_mantener_diseno,))
+
         rotulo = fila_label(p, _("Espe&ra entre clips del chat (minutos):"))
         self.sp_clips_chat_espera = ContadorAccesible(
             p, min=1, max=60,
@@ -233,6 +240,10 @@ class PaginaTransmision:
         fijar("transmision", "seguir_ventana_activa",
               "true" if seguir else "false")
         en_memoria["seguir_ventana_activa"] = seguir
+        mantener = self.chk_mantener_diseno.GetValue()
+        fijar("transmision", "mantener_diseno",
+              "true" if mantener else "false")
+        en_memoria["mantener_diseno"] = mantener
         minutos = int(self.sp_clips_chat_espera.GetValue())
         fijar("transmision", "clips_chat_espera", str(minutos))
         en_memoria["clips_chat_espera"] = minutos

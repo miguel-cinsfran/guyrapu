@@ -1,0 +1,100 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas del comando que vuelve a aplicar el último diseño de la escena."""
+
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+from guyrapu.obs import disenos_escena
+from guyrapu.ui import diseno_atajo
+
+
+class HiloInmediato:
+    def __init__(self, target, nombre=None, **kwargs):
+        self._target = target
+
+    def start(self):
+        self._target()
+
+
+class GestorFalso:
+    def __init__(self, falla=False):
+        self.falla = falla
+        self.conectado = False
+        self.cerrado = False
+
+    def conectar(self, parada=None):
+        if self.falla:
+            raise RuntimeError("OBS no contesta")
+        self.conectado = True
+
+    def cerrar(self):
+        self.cerrado = True
+
+    def escena_al_aire(self, parada=None):
+        return "Escena"
+
+
+def _ejecutar(gestor, recordado, resultado):
+    with mock.patch.object(diseno_atajo, "GestorPanelObs",
+                           return_value=gestor), \
+            mock.patch.object(diseno_atajo.diagnostico, "crear_hilo",
+                              HiloInmediato), \
+            mock.patch.object(diseno_atajo, "avisar") as avisar, \
+            mock.patch.object(diseno_atajo.ultimo_diseno, "ultimo",
+                              return_value=recordado), \
+            mock.patch.object(diseno_atajo.aplicar_diseno, "aplicar_diseno",
+                              return_value=resultado) as aplicar_mock:
+        diseno_atajo.volver_a_aplicar(
+            SimpleNamespace(_config={"overlay_puerto": 9000}))
+    return avisar, aplicar_mock
+
+
+class TestVolverAAplicar(unittest.TestCase):
+
+    def test_aplica_el_diseno_recordado_sin_registro_y_anuncia_el_resumen(self):
+        diseno = disenos_escena.Diseno(
+            clase="pantalla_completa", principal="Juego")
+        gestor = GestorFalso()
+        avisar, aplicar = _ejecutar(
+            gestor, ("Uno", diseno),
+            ([("Juego", disenos_escena.ESTADO_AJUSTA)], []))
+
+        aplicar.assert_called_once()
+        argumentos = aplicar.call_args.args
+        self.assertIsNone(argumentos[1])
+        self.assertEqual(argumentos[2], "Escena")
+        self.assertEqual(argumentos[3], diseno)
+        frase, sonido = avisar.call_args.args
+        self.assertTrue(frase.startswith("Diseño aplicado: Uno."))
+        self.assertEqual(sonido, "listo")
+        self.assertFalse(avisar.call_args.kwargs.get("error", False))
+        self.assertTrue(gestor.cerrado)
+
+    def test_una_escena_sin_diseno_lo_dice_con_sonido_de_error(self):
+        gestor = GestorFalso()
+        avisar, aplicar = _ejecutar(gestor, None, None)
+
+        aplicar.assert_not_called()
+        frase, sonido = avisar.call_args.args
+        self.assertEqual(frase, diseno_atajo.SIN_DISENO)
+        self.assertEqual(sonido, "error")
+        self.assertTrue(avisar.call_args.kwargs.get("error"))
+
+    def test_si_obs_no_responde_lo_dice_como_los_demas_atajos(self):
+        gestor = GestorFalso(falla=True)
+        with mock.patch.object(
+                diseno_atajo.obs_cliente, "mensaje_de_fallo_obs",
+                return_value="OBS no responde."):
+            avisar, _aplicar = _ejecutar(gestor, None, None)
+
+        frase, sonido = avisar.call_args.args
+        self.assertEqual(frase, "OBS no responde.")
+        self.assertEqual(sonido, "error")
+        self.assertTrue(avisar.call_args.kwargs.get("error"))
+        self.assertTrue(gestor.cerrado)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -13,6 +13,7 @@ from guyrapu.core import config
 from guyrapu.core import carpetas_windows
 from guyrapu.core import paths
 from guyrapu.core import rutas_actualizacion
+from guyrapu.core import rutas_escena
 from tests.rutas_temporales import redirigir_rutas
 
 
@@ -539,6 +540,25 @@ class TestCarpetaMusicaPorDefecto(unittest.TestCase):
     def test_absoluta_queda_igual(self):
         self.assertEqual(paths.resolver_carpeta_musica("C:\\Musica"),
                          "C:\\Musica")
+
+
+class TestRutasEscena(unittest.TestCase):
+    """El archivo del último diseño aplicado por escena."""
+
+    def test_cuelga_de_carpeta_datos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            datos = Path(tmp) / "datos"
+            with mock.patch.object(paths, "carpeta_datos", return_value=datos):
+                self.assertEqual(rutas_escena.disenos_aplicados(),
+                                 datos / "disenos_aplicados.json")
+
+    def test_no_crea_nada_en_disco(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "inexistente"
+            with mock.patch.object(paths, "carpeta_datos",
+                                   return_value=destino):
+                rutas_escena.disenos_aplicados()
+            self.assertFalse(destino.exists())
 
 
 class TestAyudante(unittest.TestCase):

@@ -4,7 +4,8 @@
 
 from __future__ import annotations
 
-from guyrapu.obs import obs_vigilante, seguidor_ventana
+from guyrapu.obs import (
+    chat_en_video, guardian_diseno, obs_vigilante, seguidor_ventana)
 from guyrapu.ui.accesibilidad import anunciar_con_sonido
 
 
@@ -22,6 +23,7 @@ def actualizar(frame):
         frame._obs_vigilante.detener()
         frame._obs_vigilante = None
     _actualizar_seguidor(frame)
+    _actualizar_guardian(frame)
 
 
 def _actualizar_seguidor(frame):
@@ -34,3 +36,24 @@ def _actualizar_seguidor(frame):
     if seguidor is not None:
         seguidor.detener()
         frame._seguidor_ventana = None
+
+
+def _actualizar_guardian(frame):
+    if frame._config.get("mantener_diseno", False):
+        if getattr(frame, "_guardian_diseno", None) is None:
+            frame._guardian_diseno = guardian_diseno.GuardianDiseno(
+                ventana_obs_abierta=_panel_obs_abierto,
+                seguir_ventana=lambda: bool(
+                    frame._config.get("seguir_ventana_activa", False)),
+                puerto=lambda: chat_en_video.puerto_del_panel(frame._config))
+            frame._guardian_diseno.iniciar()
+        return
+    guardian = getattr(frame, "_guardian_diseno", None)
+    if guardian is not None:
+        guardian.detener()
+        frame._guardian_diseno = None
+
+
+def _panel_obs_abierto():
+    from guyrapu.ui import obs_ventana
+    return obs_ventana.abierta()

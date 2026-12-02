@@ -194,6 +194,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "operaciones_obs.py": "opera sobre OBS en un hilo para las ventanas; no abre una propia.",
     "comandos_grabacion.py": "comandos del menú OBS que actúan sobre OBS; no abren ventana.",
     "comandos_clips.py": "comanda el búfer de clips del menú OBS; no abre ventana.",
+    "diseno_atajo.py": (
+        "comando del menú OBS que vuelve a aplicar el último diseño; no abre "
+        "ventana propia."),
     "comandos_en_vivo.py": (
         "atiende los comandos del chat y no abre ventana propia."),
     "disparadores_en_vivo.py": (

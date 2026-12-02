@@ -595,6 +595,12 @@ franja va abajo.
 *Deshacer todos los cambios* devuelve la escena a como estaba al abrir el
 panel.
 
+Guyrapu recuerda el último diseño aplicado en cada escena. Con
+`Ctrl+Alt+Mayús+D`, o con *Volver a aplicar el diseño* en el menú *OBS*,
+lo vuelve a aplicar a la escena al aire. En *Preferencias*, categoría
+*OBS*, *Mantener diseño de la escena al aire* lo devuelve solo a su
+lugar cada vez que una fuente se mueve, cambia de tamaño o de orden.
+
 | Tecla en la lista Escenas | Acción |
 |---|---|
 | `Intro` | Cambiar a esa escena |
@@ -1224,6 +1230,7 @@ tecla de cada acción. `Mayús+F10` abre ese menú en las listas que lo tienen.
 | `Ctrl+Alt+Mayús+E` | Cerrar la encuesta |
 | `Ctrl+Alt+Mayús+R` | Leer la siguiente pregunta |
 | `Ctrl+Alt+Mayús+I` | Estado de la interacción |
+| `Ctrl+Alt+Mayús+D` | Volver a aplicar el último diseño de la escena al aire |
 
 El ensayo *Probar sin directo…* y los atajos globales se explican en
 [Interacción](#interacción).

@@ -491,14 +491,15 @@ class TestParsearAtajos(unittest.TestCase):
         self.assertEqual(detectar_conflictos_atajos({}), [])
         self.assertTrue(all(accion in parsear_atajos({}) for accion in acciones))
 
-    def test_grupo_de_interaccion_en_directo_con_sus_diez_acciones(self):
+    def test_grupo_de_interaccion_en_directo_con_sus_once_acciones(self):
         acciones = dict(ATAJOS_GRUPOS)[
             "Interacción en directo (Ctrl+Alt+Mayús)"]
         self.assertEqual(acciones, [
             "video_pausar", "video_saltar", "video_vaciar",
             "video_silenciar", "video_panico",
             "mensajes_automaticos_alternar", "comandos_pausar",
-            "encuesta_cerrar", "pregunta_siguiente", "interaccion_estado"])
+            "encuesta_cerrar", "pregunta_siguiente", "interaccion_estado",
+            "diseno_volver_a_aplicar"])
         esperados = {
             "video_pausar": "ctrl+alt+shift+p",
             "video_saltar": "ctrl+alt+shift+s",
@@ -510,6 +511,7 @@ class TestParsearAtajos(unittest.TestCase):
             "encuesta_cerrar": "ctrl+alt+shift+e",
             "pregunta_siguiente": "ctrl+alt+shift+r",
             "interaccion_estado": "ctrl+alt+shift+i",
+            "diseno_volver_a_aplicar": "ctrl+alt+shift+d",
         }
         for accion, valor in esperados.items():
             with self.subTest(accion=accion):

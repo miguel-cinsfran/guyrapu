@@ -898,6 +898,12 @@ class TestCargarConfiguracion(unittest.TestCase):
             "[transmision]\nseguir_ventana_activa = true\n")
         self.assertTrue(cfg["seguir_ventana_activa"])
 
+    def test_mantener_el_diseno_apagado_de_fabrica_y_se_lee(self):
+        cfg = self._cargar_en("[voz]\nvoz = 0\n")
+        self.assertFalse(cfg["mantener_diseno"])
+        cfg = self._cargar_en("[transmision]\nmantener_diseno = true\n")
+        self.assertTrue(cfg["mantener_diseno"])
+
     def test_titulo_estado_obs_se_lee_y_sin_la_clave_queda_apagado(self):
         cfg = self._cargar_en("[transmision]\ntitulo_estado_obs = true\n")
         self.assertTrue(cfg["titulo_estado_obs"])

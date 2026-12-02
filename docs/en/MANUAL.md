@@ -1,4 +1,4 @@
-<!-- original: es/MANUAL.md 6fbbe8e5f28ac258e95b9145b69647cb3682643e -->
+<!-- original: es/MANUAL.md 1300e7ecb39f71f401c780ba0b53e8cdc4876d58 -->
 # Guyrapu, user manual
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/MANUAL.md).
@@ -256,6 +256,12 @@ On a vertical canvas, *Split in two* stacks the sources at the top and
 bottom, and the chat in a strip goes at the bottom.
 
 *Undo all changes* returns the scene to how it was when the panel was opened.
+
+Guyrapu remembers the last layout applied in each scene. With
+`Ctrl+Alt+Shift+D`, or with *Reapply layout* in the *OBS* menu, it applies
+it again to the scene on air. In *Preferences*, *OBS* category, *Keep
+layout of the on-air scene* puts back only what moves, changes size or
+changes order.
 
 | Key in the Scenes list | Action |
 |---|---|
@@ -578,6 +584,7 @@ Each family of shortcuts uses its own modifier keys. They all also appear in the
 | `Ctrl+Alt+Shift+E` | Close the poll |
 | `Ctrl+Alt+Shift+R` | Read the next question |
 | `Ctrl+Alt+Shift+I` | Interaction status |
+| `Ctrl+Alt+Shift+D` | Reapply the last layout of the scene on air |
 
 The rehearsal *Test without a live stream…* and the global shortcuts are explained in [Interaction](#interaction).
 

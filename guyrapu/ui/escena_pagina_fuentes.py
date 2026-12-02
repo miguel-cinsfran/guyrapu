@@ -9,7 +9,7 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (
     aplicar_diseno, chat_en_video, consultas_transmision, disenos_fabrica,
-    disenos_guardados, obs_disposicion)
+    disenos_guardados, obs_disposicion, ultimo_diseno)
 from guyrapu.ui import (
     escena_acciones_fuente, escena_agregar_fuente, escena_disenos,
     escena_menu_fuente, escena_version_vertical, lista_acciones)
@@ -178,15 +178,16 @@ class PaginaFuentes(wx.Panel):
             return
         nombre, diseno = elegido
         self._operaciones.en_hilo(
-            lambda: self._aplicar_diseno_elegido(escena, diseno),
+            lambda: self._aplicar_diseno_elegido(escena, nombre, diseno),
             lambda datos: self._diseno_aplicado(nombre, datos))
 
-    def _aplicar_diseno_elegido(self, escena, diseno):
+    def _aplicar_diseno_elegido(self, escena, nombre, diseno):
         config = getattr(getattr(self._ventana, "_principal", None),
                          "_config", None) or {}
         puerto = chat_en_video.puerto_del_panel(config)
         resultado = aplicar_diseno.aplicar_diseno(
             self._gestor, self._registro, escena, diseno, puerto)
+        ultimo_diseno.recordar(escena, nombre, diseno)
         return resultado, consultas_transmision.leer_filas(
             self._gestor, escena)
 

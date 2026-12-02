@@ -67,6 +67,8 @@ def opciones_transmision(p) -> dict:
             p, "transmision", "escena_atajos_globales"),
         "seguir_ventana_activa": leer_booleano(
             p, "transmision", "seguir_ventana_activa"),
+        "mantener_diseno": leer_booleano(
+            p, "transmision", "mantener_diseno"),
         **_opciones_youtube(p),
     }
 
