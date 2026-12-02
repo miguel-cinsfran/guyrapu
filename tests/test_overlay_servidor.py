@@ -289,5 +289,63 @@ class EnvoltorioOverlayTests(unittest.TestCase):
         self.assertFalse(overlay_servidor.esta_encendido())
 
 
+class ApagadoSinEsperaTests(unittest.TestCase):
+    def tearDown(self):
+        overlay_servidor.apagar()
+        hilo = overlay_servidor._APAGADO
+        if hilo is not None:
+            hilo.join(6)
+
+    def test_apagar_vuelve_antes_y_encender_espera(self):
+        empezo = threading.Event()
+        terminar = threading.Event()
+        termino = threading.Event()
+
+        class ServidorLento:
+            puerto = 0
+            _hilo = object()
+
+            def detener(self):
+                empezo.set()
+                terminar.wait(1)
+                termino.set()
+
+        original = overlay_servidor._INSTANCIA
+        overlay_servidor._INSTANCIA = ServidorLento()
+        self.addCleanup(setattr, overlay_servidor, "_INSTANCIA", original)
+        overlay_servidor.apagar()
+        self.assertTrue(empezo.wait(1))
+        self.assertFalse(termino.is_set())
+        self.assertIsNone(overlay_servidor._INSTANCIA)
+        self.assertFalse(overlay_servidor.esta_encendido())
+        self.assertEqual(overlay_servidor._APAGADO.name,
+                         "OverlayServidorApagado")
+        puerto = puerto_libre()
+        resultado = []
+        hilo = threading.Thread(
+            target=lambda: resultado.append(overlay_servidor.encender(puerto)))
+        hilo.start()
+        try:
+            time.sleep(0.1)
+            self.assertEqual(resultado, [])
+            terminar.set()
+            hilo.join(3)
+            self.assertEqual(resultado, [None])
+            self.assertTrue(overlay_servidor.esta_encendido())
+        finally:
+            terminar.set()
+            hilo.join(3)
+
+    def test_apagar_y_volver_a_encender_en_el_mismo_puerto(self):
+        puerto = puerto_libre()
+        overlay_servidor.encender(puerto)
+        self.assertTrue(overlay_servidor.esta_encendido())
+        overlay_servidor.apagar()
+        self.assertFalse(overlay_servidor.esta_encendido())
+        overlay_servidor.encender(puerto)
+        self.assertTrue(overlay_servidor.esta_encendido())
+        self.assertEqual(overlay_servidor.puerto_actual(), puerto)
+
+
 if __name__ == "__main__":
     unittest.main()

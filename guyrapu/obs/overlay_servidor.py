@@ -9,7 +9,7 @@ import queue
 import secrets
 import threading
 
-from guyrapu.core import paths
+from guyrapu.core import diagnostico, paths
 
 INTERVALO_LATIDO = 15
 # Eventos que un espectador puede dejar sin leer antes de que se le corte.
@@ -189,23 +189,43 @@ def _leer_pagina():
 
 
 _INSTANCIA = None
+_APAGADO = None
+
+
+def _detener_instancia(instancia):
+    global _APAGADO
+    try:
+        instancia.detener()
+    finally:
+        if _APAGADO is threading.current_thread():
+            _APAGADO = None
+
+
+def _esperar_apagado():
+    apagado = _APAGADO
+    if apagado is not None:
+        apagado.join(6)
 
 
 def encender(puerto):
     global _INSTANCIA
     if _INSTANCIA is not None and _INSTANCIA._hilo is not None:
         return
+    _esperar_apagado()
     servidor = OverlayServidor(puerto)
     servidor.iniciar()
     _INSTANCIA = servidor
 
 
 def apagar():
-    global _INSTANCIA
-    if _INSTANCIA is None:
+    global _INSTANCIA, _APAGADO
+    instancia = _INSTANCIA
+    if instancia is None:
         return
-    _INSTANCIA.detener()
     _INSTANCIA = None
+    _APAGADO = diagnostico.crear_hilo(
+        _detener_instancia, "OverlayServidorApagado", args=(instancia,))
+    _APAGADO.start()
 
 
 def esta_encendido():
