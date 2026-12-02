@@ -47,7 +47,7 @@ from guyrapu.capture import descartes
 from guyrapu.capture import redaccion  # noqa: F401  (reexport para gui_envio_chat)
 from guyrapu.obs import obs_entradas_audio
 from guyrapu.obs import obs_estado
-from guyrapu.obs import obs_vigilante
+from guyrapu.obs import obs_vigilante  # noqa: F401  (reexport para las pruebas)
 from guyrapu.obs import obs_activacion
 from guyrapu.obs import obs_cliente
 from guyrapu.obs.obs_panel import GestorPanelObs
@@ -533,15 +533,8 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
         gui_aplicar_preferencias.aplicar_en_caliente(self)
 
     def _actualizar_vigilante_obs(self):
-        activos = set(self._config.get("estado_toggles") or ())
-        con_titulo = bool(self._config.get("titulo_estado_obs", False))
-        if con_titulo or _OBS_COMPONENTES.intersection(activos):
-            if self._obs_vigilante is None:
-                self._obs_vigilante = obs_vigilante.VigilanteObs(al_anunciar=anunciar_con_sonido)
-                self._obs_vigilante.iniciar()
-        elif self._obs_vigilante is not None:
-            self._obs_vigilante.detener()
-            self._obs_vigilante = None
+        from guyrapu.ui import gui_vigilancia_obs
+        gui_vigilancia_obs.actualizar(self)
 
     def _on_about(self, event):
         confirmar.avisar(

@@ -2015,6 +2015,7 @@ class TestCategoriasDePreferencias(unittest.TestCase):
             ("transmision", "guia_timbre"),
             ("transmision", "camara_atajos_globales"),
             ("transmision", "escena_atajos_globales"),
+            ("transmision", "seguir_ventana_activa"),
             ("musica", "aleatorio"), ("musica", "repetir"),
             ("musica", "retomar"),
             ("musica", "decir"), ("musica", "decir_pausa"), ("musica", "normalizar"),

@@ -143,6 +143,13 @@ class PaginaTransmision:
         self.chk_clips_chat.SetValue(bool(self._config.get("clips_chat", True)))
         formulario.agregar_casillas(vs, (self.chk_clips_chat,))
 
+        self.chk_seguir_ventana = wx.CheckBox(
+            p, label=_("Captura de ventana que &sigue la ventana activa"),
+            name=_("Captura de ventana que sigue la ventana activa"))
+        self.chk_seguir_ventana.SetValue(
+            bool(self._config.get("seguir_ventana_activa", False)))
+        formulario.agregar_casillas(vs, (self.chk_seguir_ventana,))
+
         rotulo = fila_label(p, _("Espe&ra entre clips del chat (minutos):"))
         self.sp_clips_chat_espera = ContadorAccesible(
             p, min=1, max=60,
@@ -222,6 +229,10 @@ class PaginaTransmision:
         clips_chat = self.chk_clips_chat.GetValue()
         fijar("transmision", "clips_chat", "true" if clips_chat else "false")
         en_memoria["clips_chat"] = clips_chat
+        seguir = self.chk_seguir_ventana.GetValue()
+        fijar("transmision", "seguir_ventana_activa",
+              "true" if seguir else "false")
+        en_memoria["seguir_ventana_activa"] = seguir
         minutos = int(self.sp_clips_chat_espera.GetValue())
         fijar("transmision", "clips_chat_espera", str(minutos))
         en_memoria["clips_chat_espera"] = minutos

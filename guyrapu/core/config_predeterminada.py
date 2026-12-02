@@ -136,6 +136,7 @@ _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
         ("guia_timbre", "normal"),
         ("camara_atajos_globales", "false"),
         ("escena_atajos_globales", "true"),
+        ("seguir_ventana_activa", "false"),
         ("youtube_titulo", ""),
         ("youtube_descripcion", ""),
         ("youtube_privacidad", "unlisted"),

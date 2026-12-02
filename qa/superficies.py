@@ -176,6 +176,9 @@ SIN_ESCENARIO: dict[str, str] = {
         "pieza de armado de la sección Contenido; no abre ventana y la "
         "recorren los escenarios de los cuadros que la usan."),
     "ajuste_tono.py": "comando del menú Voz que ajusta el tono; no abre ventana.",
+    "gui_vigilancia_obs.py": (
+        "decide qué vigilancias de OBS corren según la configuración; lo usa "
+        "la ventana principal y no abre una propia."),
     "lista_acciones.py": (
         "da teclas y menú a una lista; la recorren los escenarios de las "
         "ventanas que la usen."),

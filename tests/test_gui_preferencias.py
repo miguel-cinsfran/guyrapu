@@ -236,6 +236,25 @@ class TestPaginaObsClips(unittest.TestCase):
         self.assertEqual(
             guardados[("transmision", "clips_chat_espera")], "15")
 
+    def test_seguir_la_ventana_activa_apagada_de_fabrica(self):
+        pagina = self._dialogo().pagina_transmision
+        self.assertFalse(pagina.chk_seguir_ventana.GetValue())
+        self.assertEqual(pagina.chk_seguir_ventana.GetLabel(),
+                         "Captura de ventana que &sigue la ventana activa")
+        self.assertEqual(
+            pagina.chk_seguir_ventana.GetName(),
+            "Captura de ventana que sigue la ventana activa")
+
+    def test_guardar_seguir_la_ventana_activa_escribe_la_clave(self):
+        pagina = self._dialogo().pagina_transmision
+        pagina.chk_seguir_ventana.SetValue(True)
+        guardados = {}
+        pagina.guardar(
+            lambda seccion, clave, valor: guardados.__setitem__(
+                (seccion, clave), valor), {})
+        self.assertEqual(
+            guardados[("transmision", "seguir_ventana_activa")], "true")
+
     def test_perfil_para_grabar_tiene_su_nombre_y_arranca_en_el_actual(self):
         pagina = self._dialogo().pagina_transmision
         self.assertEqual(pagina.cho_perfil_grabar.GetName(),

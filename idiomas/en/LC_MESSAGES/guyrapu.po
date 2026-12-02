@@ -17938,3 +17938,11 @@ msgstr "Backgro&und:"
 msgid "Ajuste del fondo"
 msgstr "Fit for the background"
 
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Captura de ventana que &sigue la ventana activa"
+msgstr "Window capture that &follows the active window"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Captura de ventana que sigue la ventana activa"
+msgstr "Window capture that follows the active window"
+

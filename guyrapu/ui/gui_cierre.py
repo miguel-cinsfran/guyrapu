@@ -137,6 +137,10 @@ def actualizar_vigilante_obs_cierre(frame):
     if vigilante is not None:
         vigilante.detener()
         frame._obs_vigilante = None
+    seguidor = getattr(frame, "_seguidor_ventana", None)
+    if seguidor is not None:
+        seguidor.detener()
+        frame._seguidor_ventana = None
 
 
 def comprobar_cierre(frame):
