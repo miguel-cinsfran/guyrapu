@@ -67,6 +67,7 @@ tecla=tab fase=ida dijo='Pausar los comandos del chat: Ctrl+Alt+Mayús+C botón'
 tecla=tab fase=ida dijo='Cerrar la encuesta: Ctrl+Alt+Mayús+E botón' foco={nombre='Cerrar la encuesta: Ctrl+Alt+Mayús+E', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Leer la siguiente pregunta: Ctrl+Alt+Mayús+R botón' foco={nombre='Leer la siguiente pregunta: Ctrl+Alt+Mayús+R', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Estado de la interacción: Ctrl+Alt+Mayús+I botón' foco={nombre='Estado de la interacción: Ctrl+Alt+Mayús+I', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Volver a aplicar el diseño: Ctrl+Alt+Mayús+D botón' foco={nombre='Volver a aplicar el diseño: Ctrl+Alt+Mayús+D', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Ventana y navegación (fijos) agrupación Salir de la aplicación: Alt+F4 (fija) botón' foco={nombre='Salir de la aplicación: Alt+F4 (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Región siguiente: F6 (fija) botón' foco={nombre='Región siguiente: F6 (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Región anterior: Mayús+F6 (fija) botón' foco={nombre='Región anterior: Mayús+F6 (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
@@ -81,7 +82,7 @@ tecla=tab fase=ida dijo='Leer el mensaje 8 desde el final del chat: Ctrl+Mayús+
 tecla=tab fase=ida dijo='Leer el mensaje 9 desde el final del chat: Ctrl+Mayús+9 (fija) botón' foco={nombre='Leer el mensaje 9 desde el final del chat: Ctrl+Mayús+9 (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Leer el mensaje 10 desde el final del chat: Ctrl+Mayús+0 (fija) botón' foco={nombre='Leer el mensaje 10 desde el final del chat: Ctrl+Mayús+0 (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Filtro anterior del chat: Ctrl+Mayús+<tecla sc0c> (fija) botón' foco={nombre="Filtro anterior del chat: Ctrl+Mayús+' (fija)", rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
-tecla=tab fase=ida dijo='Filtro siguiente del chat: Ctrl+Mayús+<tecla sc0d> (fija) botón' foco={nombre='Filtro siguiente del chat: Ctrl+Mayús+¡ (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Filtro siguiente del chat: Ctrl+Mayús+<tecla sc0d> (fija) botón' foco={nombre='Filtro siguiente del chat: Ctrl+Mayús+¿ (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Restablecer atajos de fábrica botón Alt+ r' foco={nombre='Restablecer atajos de fábrica', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+r'}
 tecla=tab fase=ida dijo='Guardar botón Alt+ g' foco={nombre='Guardar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
 tecla=tab fase=ida dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
@@ -91,7 +92,7 @@ tecla=shift+tab fase=vuelta dijo='Categorías lista Atajos 4 de 18' foco={nombre
 tecla=shift+tab fase=vuelta dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=shift+tab fase=vuelta dijo='Guardar botón Alt+ g' foco={nombre='Guardar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
 tecla=shift+tab fase=vuelta dijo='Restablecer atajos de fábrica botón Alt+ r' foco={nombre='Restablecer atajos de fábrica', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+r'}
-tecla=shift+tab fase=vuelta dijo='Recientes y filtro del chat (fijos) agrupación Filtro siguiente del chat: Ctrl+Mayús+<tecla sc0d> (fija) botón' foco={nombre='Filtro siguiente del chat: Ctrl+Mayús+¡ (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Recientes y filtro del chat (fijos) agrupación Filtro siguiente del chat: Ctrl+Mayús+<tecla sc0d> (fija) botón' foco={nombre='Filtro siguiente del chat: Ctrl+Mayús+¿ (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Filtro anterior del chat: Ctrl+Mayús+<tecla sc0c> (fija) botón' foco={nombre="Filtro anterior del chat: Ctrl+Mayús+' (fija)", rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Leer el mensaje 10 desde el final del chat: Ctrl+Mayús+0 (fija) botón' foco={nombre='Leer el mensaje 10 desde el final del chat: Ctrl+Mayús+0 (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Leer el mensaje 9 desde el final del chat: Ctrl+Mayús+9 (fija) botón' foco={nombre='Leer el mensaje 9 desde el final del chat: Ctrl+Mayús+9 (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
@@ -106,7 +107,8 @@ tecla=shift+tab fase=vuelta dijo='Leer el último mensaje del chat: Ctrl+Mayús+
 tecla=shift+tab fase=vuelta dijo='Ventana y navegación (fijos) agrupación Región anterior: Mayús+F6 (fija) botón' foco={nombre='Región anterior: Mayús+F6 (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Región siguiente: F6 (fija) botón' foco={nombre='Región siguiente: F6 (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Salir de la aplicación: Alt+F4 (fija) botón' foco={nombre='Salir de la aplicación: Alt+F4 (fija)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
-tecla=shift+tab fase=vuelta dijo='Interacción en directo (Ctrl+Alt+Mayús) agrupación Estado de la interacción: Ctrl+Alt+Mayús+I botón' foco={nombre='Estado de la interacción: Ctrl+Alt+Mayús+I', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Interacción en directo (Ctrl+Alt+Mayús) agrupación Volver a aplicar el diseño: Ctrl+Alt+Mayús+D botón' foco={nombre='Volver a aplicar el diseño: Ctrl+Alt+Mayús+D', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Estado de la interacción: Ctrl+Alt+Mayús+I botón' foco={nombre='Estado de la interacción: Ctrl+Alt+Mayús+I', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Leer la siguiente pregunta: Ctrl+Alt+Mayús+R botón' foco={nombre='Leer la siguiente pregunta: Ctrl+Alt+Mayús+R', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Cerrar la encuesta: Ctrl+Alt+Mayús+E botón' foco={nombre='Cerrar la encuesta: Ctrl+Alt+Mayús+E', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Pausar los comandos del chat: Ctrl+Alt+Mayús+C botón' foco={nombre='Pausar los comandos del chat: Ctrl+Alt+Mayús+C', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
