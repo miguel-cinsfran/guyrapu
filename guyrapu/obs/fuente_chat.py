@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_
 from guyrapu.obs import obs_cliente
@@ -15,8 +17,56 @@ NOMBRE_FUENTE = N_("Chat en el vídeo")
 NOMBRE_ANTERIOR = "Chat YTChat"
 TIPO_FUENTE = "browser_source"
 
+_EQUIPOS_DEL_PANEL = frozenset(("127.0.0.1", "localhost", "::1"))
+_RUTAS_DEL_PANEL = frozenset(("/chat", "/chat/"))
 
-def fuente_encima_del_panel(elementos, fuente=NOMBRE_FUENTE):
+
+def es_direccion_del_panel(url, puertos) -> bool:
+    """Si la dirección es la del panel de Guyrapu en alguno de los puertos."""
+    try:
+        partes = urlsplit(url or "")
+        puerto = partes.port
+    except ValueError:
+        return False
+    return (partes.scheme == "http"
+            and (partes.hostname or "").casefold() in _EQUIPOS_DEL_PANEL
+            and puerto in puertos
+            and partes.path in _RUTAS_DEL_PANEL)
+
+
+def nombres_del_chat(pedir, puertos, parada=None) -> frozenset:
+    """Los nombres de las fuentes de navegador que dibujan el panel del chat.
+
+    El nombre de fábrica cuenta siempre que sea un navegador. Las demás
+    cuentan si su dirección es la del panel. Si falla la lectura de una
+    fuente, esa fuente no cuenta y el resto sigue.
+    """
+    respuesta = pedir("GetInputList", parada=parada)
+    if isinstance(respuesta, dict) and "responseData" in respuesta:
+        respuesta = respuesta.get("responseData", {}) or {}
+    nombres = set()
+    for entrada in (respuesta.get("inputs", ()) or ()):
+        if entrada.get("inputKind") != TIPO_FUENTE:
+            continue
+        nombre = entrada.get("inputName", "")
+        if not nombre:
+            continue
+        if nombre == NOMBRE_FUENTE:
+            nombres.add(nombre)
+            continue
+        try:
+            datos = pedir("GetInputSettings", {"inputName": nombre}, parada)
+        except obs_cliente.ObsError:
+            continue
+        if isinstance(datos, dict) and "responseData" in datos:
+            datos = datos.get("responseData", {}) or {}
+        ajustes = (datos.get("inputSettings", {}) or {})
+        if es_direccion_del_panel(ajustes.get("url", ""), puertos):
+            nombres.add(nombre)
+    return frozenset(nombres)
+
+
+def fuente_encima_del_panel(elementos, nombres_chat):
     """Nombre de la fuente visible que tapa al panel, o None.
 
     Mira la lista `sceneItems` de `GetSceneItemList` y devuelve la fuente
@@ -25,7 +75,7 @@ def fuente_encima_del_panel(elementos, fuente=NOMBRE_FUENTE):
     tapan fuentes ocultas. Ocultar el panel es decisión de la persona.
     """
     panel = next((elemento for elemento in elementos
-                  if elemento.get("sourceName") == fuente), None)
+                  if elemento.get("sourceName") in nombres_chat), None)
     if panel is None:
         return None
     if not panel.get("sceneItemEnabled", True):
@@ -39,6 +89,22 @@ def fuente_encima_del_panel(elementos, fuente=NOMBRE_FUENTE):
     if not encima:
         return None
     return max(encima, key=lambda elemento: elemento.get("sceneItemIndex", 0)).get("sourceName")
+
+
+def traer_panel_adelante(gestor, escena, elementos, nombres_chat, parada=None):
+    """Sube el panel si otra fuente visible lo tapa en la escena dada.
+
+    Devuelve el nombre de la fuente que lo tapaba, o None si ya estaba
+    arriba. No crea el panel si no existe y no pide nada más a OBS
+    cuando no hay nada encima.
+    """
+    nombre = fuente_encima_del_panel(elementos, nombres_chat)
+    if nombre is None:
+        return None
+    panel = next((elemento for elemento in elementos
+                  if elemento.get("sourceName") in nombres_chat), None)
+    gestor.al_frente(escena, parada, fuente=panel.get("sourceName"))
+    return nombre
 
 
 def renombrar_anterior(pedir, parada=None):

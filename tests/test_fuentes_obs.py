@@ -77,18 +77,20 @@ class MotivoParaNoDuplicarTest(unittest.TestCase):
 
     def test_el_chat_no_se_duplica(self):
         self.assertEqual(
-            fuentes_obs.motivo_para_no_duplicar(NOMBRE_FUENTE, ""),
+            fuentes_obs.motivo_para_no_duplicar(
+                NOMBRE_FUENTE, "", {NOMBRE_FUENTE}),
             "Solo puede haber un chat en el vídeo.")
 
     def test_una_camara_no_se_duplica(self):
         self.assertEqual(
-            fuentes_obs.motivo_para_no_duplicar("Cámara", "cámara"),
+            fuentes_obs.motivo_para_no_duplicar("Cámara", "cámara", frozenset()),
             "Una cámara no se puede abrir dos veces. Para usarla en otra "
             "escena, duplica la escena.")
 
     def test_una_fuente_normal_si_se_duplica(self):
         self.assertEqual(
-            fuentes_obs.motivo_para_no_duplicar("Panel", "navegador"), "")
+            fuentes_obs.motivo_para_no_duplicar(
+                "Panel", "navegador", frozenset()), "")
 
 
 class EliminarYRenombrarTest(unittest.TestCase):
@@ -126,7 +128,8 @@ class DuplicarTest(unittest.TestCase):
         original = elemento("Panel", 7, 0)
         gestor = GestorFalso(cliente, [original])
         nombre = fuentes_obs.duplicar(
-            gestor, "Principal", "Panel", tipo="navegador")
+            gestor, "Principal", "Panel", tipo="navegador",
+            nombres_chat=frozenset())
         self.assertEqual(nombre, "Panel - copia")
         tipos = [tipo for tipo, _datos in cliente.peticiones]
         self.assertEqual(
@@ -153,7 +156,8 @@ class DuplicarTest(unittest.TestCase):
         original = elemento("Panel", 7, 0)
         original["sceneItemTransform"] = dict(TRANSFORMACION_REAL)
         gestor = GestorFalso(cliente, [original])
-        fuentes_obs.duplicar(gestor, "Principal", "Panel", tipo="navegador")
+        fuentes_obs.duplicar(gestor, "Principal", "Panel", tipo="navegador",
+                             nombres_chat=frozenset())
         copiada = cliente.peticiones[3][1]["sceneItemTransform"]
         self.assertNotIn("boundsWidth", copiada)
         self.assertNotIn("boundsHeight", copiada)
@@ -167,14 +171,16 @@ class DuplicarTest(unittest.TestCase):
         gestor = GestorFalso(cliente, [elemento("Panel", 7, 0)])
         self.assertEqual(
             fuentes_obs.duplicar(gestor, "Principal", "Panel",
-                                 tipo="navegador"),
+                                 tipo="navegador",
+                                 nombres_chat=frozenset()),
             "Panel - copia 2")
 
     def test_el_chat_no_se_duplica_y_no_pide_nada(self):
         cliente = ClienteFalso()
         gestor = GestorFalso(cliente, [elemento(NOMBRE_FUENTE, 7, 0)])
         with self.assertRaises(fuentes_obs.NoSePuedeDuplicar):
-            fuentes_obs.duplicar(gestor, "Principal", NOMBRE_FUENTE)
+            fuentes_obs.duplicar(gestor, "Principal", NOMBRE_FUENTE,
+                                 nombres_chat={NOMBRE_FUENTE})
         self.assertEqual(cliente.peticiones, [])
 
     def test_una_camara_conocida_por_el_tipo_no_pide_nada(self):
@@ -182,14 +188,16 @@ class DuplicarTest(unittest.TestCase):
         gestor = GestorFalso(cliente, [elemento("Cámara", 7, 0)])
         with self.assertRaises(fuentes_obs.NoSePuedeDuplicar):
             fuentes_obs.duplicar(
-                gestor, "Principal", "Cámara", tipo="cámara")
+                gestor, "Principal", "Cámara", tipo="cámara",
+                nombres_chat=frozenset())
         self.assertEqual(cliente.peticiones, [])
 
     def test_una_camara_conocida_por_obs_tampoco_se_duplica(self):
         cliente = ClienteFalso(_respuestas_duplicado())
         gestor = GestorFalso(cliente, [elemento("Cámara", 7, 0)])
         with self.assertRaises(fuentes_obs.NoSePuedeDuplicar):
-            fuentes_obs.duplicar(gestor, "Principal", "Cámara")
+            fuentes_obs.duplicar(gestor, "Principal", "Cámara",
+                                 nombres_chat=frozenset())
         self.assertEqual(
             [tipo for tipo, _datos in cliente.peticiones], ["GetInputList"])
 

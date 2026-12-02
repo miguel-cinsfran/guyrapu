@@ -31,6 +31,8 @@ def _gestor_con_datos(transformacion=None, elementos=None):
         {"positionX": 32, "positionY": 18, "alignment": 5}
         if transformacion is None else transformacion)
     gestor.fuentes.return_value = ("Cámara", NOMBRE_FUENTE, "Juego")
+    gestor._pedir.return_value = {"inputs": [
+        {"inputName": NOMBRE_FUENTE, "inputKind": "browser_source"}]}
     if elementos is None:
         elementos = [_elemento("Cámara"), _elemento(NOMBRE_FUENTE)]
     gestor.elementos.return_value = elementos
@@ -59,6 +61,7 @@ class TestRegistroRestablecimiento(unittest.TestCase):
         gestor.reset_mock()
         registro.aplicar(gestor)
         self.assertEqual(gestor.mock_calls, [
+            mock.call._pedir("GetInputList", parada=None),
             mock.call.transformar("Principal", TRANSFORMACION,
                                   fuente=NOMBRE_FUENTE),
             mock.call.redimensionar("Principal", 460, 620),
@@ -74,6 +77,7 @@ class TestRegistroRestablecimiento(unittest.TestCase):
         gestor.reset_mock()
         registro.aplicar(gestor)
         self.assertEqual(gestor.mock_calls, [
+            mock.call._pedir("GetInputList", parada=None),
             mock.call.transformar("Principal", TRANSFORMACION, fuente="Cámara"),
             mock.call.mostrar("Principal", True, fuente="Cámara"),
             mock.call.fijar("Principal", False, fuente="Cámara"),
@@ -87,6 +91,7 @@ class TestRegistroRestablecimiento(unittest.TestCase):
         gestor.reset_mock()
         registro.aplicar(gestor)
         self.assertEqual(gestor.mock_calls, [
+            mock.call._pedir("GetInputList", parada=None),
             mock.call.escalar("Principal", 460, 620, fuente="Cámara"),
             mock.call.mostrar("Principal", True, fuente="Cámara"),
             mock.call.fijar("Principal", False, fuente="Cámara"),

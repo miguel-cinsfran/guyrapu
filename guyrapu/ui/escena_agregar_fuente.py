@@ -218,10 +218,15 @@ def _abrir_ventana(pagina, escena, datos):
         lambda datos: _ventana_aplicada(pagina, datos))
 
 
+def _nombres_chat(pagina):
+    return fuente_chat.nombres_del_chat(
+        pagina._gestor._pedir, chat_en_video.puertos_conocidos())
+
+
 def _usar_ventana_y_leer(pagina, escena, valor, nombre):
     frase = pagina._gestor.usar_ventana(escena, valor, nombre=nombre)
     fuente = consultas_transmision.elegir_fuente(
-        pagina._gestor.fuentes(escena))
+        pagina._gestor.fuentes(escena), _nombres_chat(pagina))
     filas = consultas_transmision.leer_filas(pagina._gestor, escena)
     return frase, fuente, filas
 
@@ -237,7 +242,7 @@ def _agregar_chat(pagina):
     escena = _escena(pagina)
     if not escena or not pagina._operaciones.puede_correr():
         return
-    if fuente_chat.NOMBRE_FUENTE in pagina._gestor.fuentes(escena):
+    if set(pagina._gestor.fuentes(escena)) & _nombres_chat(pagina):
         anunciar(_("Chat en el vídeo ya está en la escena {escena}.").format(
             escena=escena))
         return

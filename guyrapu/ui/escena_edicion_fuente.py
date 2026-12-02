@@ -7,8 +7,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import _
-from guyrapu.obs import consultas_transmision, fuentes_obs
-from guyrapu.obs.obs_panel import NOMBRE_FUENTE
+from guyrapu.obs import chat_en_video, consultas_transmision, fuente_chat, fuentes_obs
 from guyrapu.ui import confirmar, preferencias_camara
 from guyrapu.ui.accesibilidad import anunciar
 
@@ -28,10 +27,6 @@ class AccionesEdicion:
             self._sin_seleccion()
             return
         if self._operaciones.en_vuelo:
-            return
-        if fuente == NOMBRE_FUENTE:
-            anunciar(_("Chat en el vídeo no se puede cambiar de nombre: "
-                       "Guyrapu lo reconoce por él."))
             return
         nuevo = self._pedir_nombre_libre(fuente)
         if nuevo is None:
@@ -90,21 +85,27 @@ class AccionesEdicion:
         if self._operaciones.en_vuelo:
             return
         fila = self._fila()
+        nombres = self._nombres_chat()
         motivo = fuentes_obs.motivo_para_no_duplicar(
-            fuente, fila.tipo if fila is not None else "")
+            fuente, fila.tipo if fila is not None else "", nombres)
         if motivo:
             anunciar(motivo)
             return
         self._operaciones.en_hilo(
-            lambda: self._duplicar_en_hilo(escena, fuente, fila),
+            lambda: self._duplicar_en_hilo(escena, fuente, fila, nombres),
             lambda datos: self._duplicado(datos, fuente))
 
-    def _duplicar_en_hilo(self, escena, fuente, fila):
+    def _duplicar_en_hilo(self, escena, fuente, fila, nombres):
         nombre = fuentes_obs.duplicar(
             self._gestor, escena, fuente,
-            tipo=fila.tipo if fila is not None else "")
+            tipo=fila.tipo if fila is not None else "",
+            nombres_chat=nombres)
         return nombre, consultas_transmision.leer_filas(
             self._gestor, escena)
+
+    def _nombres_chat(self):
+        return fuente_chat.nombres_del_chat(
+            self._gestor._pedir, chat_en_video.puertos_conocidos())
 
     def _duplicado(self, datos, fuente):
         nombre, filas = datos

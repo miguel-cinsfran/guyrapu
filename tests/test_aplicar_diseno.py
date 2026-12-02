@@ -175,7 +175,8 @@ class AplicarDisenoTest(unittest.TestCase):
         colocaciones = disenos_escena.calcular(1600, 900, fuentes,
                                                _diseno(chat))
         resultado = aplicar_diseno.aplicar(
-            gestor, RegistroFalso(eventos), "Escena", colocaciones)
+            gestor, RegistroFalso(eventos), "Escena", colocaciones,
+            {NOMBRE_FUENTE})
         return doble, eventos, colocaciones, resultado
 
     def test_imagen_en_imagen_con_chat_en_franja(self):

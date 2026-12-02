@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from guyrapu.obs import obs_disposicion, obs_grabacion, obs_panel
+from guyrapu.obs import fuente_chat, obs_disposicion, obs_grabacion, obs_panel
 
 
 def elemento(identificador, nombre, indice, x=32, y=882, ancho=460, alto=620,
@@ -40,6 +40,12 @@ class DobleObs:
                   pausa_no_cambia=False, ruta_grabacion="", lienzo=(1600, 900)):
         self.elementos = list(elementos or ())
         self.entradas = list(entradas)
+        if not self.entradas:
+            self.entradas = [
+                {"inputName": obs_panel.NOMBRE_FUENTE,
+                 "inputKind": obs_panel.TIPO_FUENTE}
+                for elemento in self.elementos
+                if elemento.get("sourceName") == obs_panel.NOMBRE_FUENTE]
         self.grupos = dict(grupos or {})
         self.escena = escena
         self.escenas = tuple(escenas if escenas is not None else (escena,))
@@ -138,6 +144,9 @@ class DobleObs:
             self.siguiente_id += 1
             nuevo = elemento(self.siguiente_id, obs_panel.NOMBRE_FUENTE, 0)
             self.elementos.append(nuevo)
+            if tipo == "CreateInput":
+                self.entradas.append({"inputName": obs_panel.NOMBRE_FUENTE,
+                                      "inputKind": obs_panel.TIPO_FUENTE})
             return {"responseData": {"sceneItemId": self.siguiente_id}}
         if tipo == "SetSceneItemIndex":
             identificador = datos["sceneItemId"]
@@ -786,34 +795,34 @@ class FuenteEncimaDelPanelTest(unittest.TestCase):
     def test_panel_arriba_no_devuelve_nada(self):
         elementos = [elemento(1, obs_panel.NOMBRE_FUENTE, 2),
                      elemento(2, "Juego", 1)]
-        self.assertIsNone(obs_panel.fuente_encima_del_panel(elementos))
+        self.assertIsNone(fuente_chat.fuente_encima_del_panel(elementos, {obs_panel.NOMBRE_FUENTE}))
 
     def test_panel_tapado_por_una_visible_devuelve_su_nombre(self):
         elementos = [elemento(1, obs_panel.NOMBRE_FUENTE, 0),
                      elemento(2, "Captura de pantalla", 1)]
-        self.assertEqual(obs_panel.fuente_encima_del_panel(elementos),
+        self.assertEqual(fuente_chat.fuente_encima_del_panel(elementos, {obs_panel.NOMBRE_FUENTE}),
                          "Captura de pantalla")
 
     def test_tapado_solo_por_ocultas_no_devuelve_nada(self):
         elementos = [elemento(1, obs_panel.NOMBRE_FUENTE, 0),
                      elemento(2, "Captura de pantalla", 1, visible=False)]
-        self.assertIsNone(obs_panel.fuente_encima_del_panel(elementos))
+        self.assertIsNone(fuente_chat.fuente_encima_del_panel(elementos, {obs_panel.NOMBRE_FUENTE}))
 
     def test_panel_oculto_no_devuelve_nada(self):
         elementos = [elemento(1, obs_panel.NOMBRE_FUENTE, 0, visible=False),
                      elemento(2, "Captura de pantalla", 1)]
-        self.assertIsNone(obs_panel.fuente_encima_del_panel(elementos))
+        self.assertIsNone(fuente_chat.fuente_encima_del_panel(elementos, {obs_panel.NOMBRE_FUENTE}))
 
     def test_sin_panel_no_devuelve_nada(self):
         elementos = [elemento(2, "Captura de pantalla", 1)]
-        self.assertIsNone(obs_panel.fuente_encima_del_panel(elementos))
+        self.assertIsNone(fuente_chat.fuente_encima_del_panel(elementos, {obs_panel.NOMBRE_FUENTE}))
 
     def test_varias_encima_devuelve_la_de_indice_mas_alto(self):
         elementos = [elemento(1, obs_panel.NOMBRE_FUENTE, 0),
                      elemento(2, "Captura de pantalla", 1),
                      elemento(3, "Captura de ventana", 3),
                      elemento(4, "Aviso", 2)]
-        self.assertEqual(obs_panel.fuente_encima_del_panel(elementos),
+        self.assertEqual(fuente_chat.fuente_encima_del_panel(elementos, {obs_panel.NOMBRE_FUENTE}),
                          "Captura de ventana")
 
 

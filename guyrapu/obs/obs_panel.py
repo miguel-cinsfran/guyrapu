@@ -4,12 +4,11 @@
 
 from __future__ import annotations
 
-from guyrapu.obs import (fuente_chat, obs_disposicion, obs_capas, obs_captura,
-                        geometria_fuente, obs_cliente, obs_destinos,
-                        obs_entradas_audio, obs_escena, obs_grabacion,
-                        obs_prevuelo)
-from guyrapu.obs.fuente_chat import (NOMBRE_FUENTE, TIPO_FUENTE,
-                                      fuente_encima_del_panel)
+from guyrapu.obs import (chat_en_video, fuente_chat, obs_disposicion,
+                        obs_capas, obs_captura, geometria_fuente,
+                        obs_cliente, obs_destinos, obs_entradas_audio,
+                        obs_escena, obs_grabacion, obs_prevuelo)
+from guyrapu.obs.fuente_chat import NOMBRE_FUENTE, TIPO_FUENTE
 
 
 class GestorPanelObs:
@@ -180,15 +179,23 @@ class GestorPanelObs:
         return None
 
     def asegurar_fuente(self, escena, url, ancho, alto, parada=None) -> int:
-        elemento = self._elemento(escena, NOMBRE_FUENTE, parada)
+        nombres = chat_en_video.nombres_del_chat(self, parada)
+        elemento = next((elemento for elemento in self.elementos(escena, parada)
+                         if elemento.get("sourceName") in nombres), None)
         if elemento is None:
-            elemento = self._elemento_en_grupo(escena, NOMBRE_FUENTE, parada)
+            for nombre in nombres:
+                elemento = self._elemento_en_grupo(escena, nombre, parada)
+                if elemento is not None:
+                    break
+        nombre = (elemento["sourceName"] if elemento is not None
+                  else NOMBRE_FUENTE)
         if elemento is not None:
             identificador = elemento["sceneItemId"]
         else:
             entradas = self._pedir("GetInputList", parada=parada).get("inputs", ())
-            entrada = next((entrada for entrada in entradas
-                            if entrada.get("inputName") == NOMBRE_FUENTE), None)
+            por_nombre = {entrada.get("inputName"): entrada
+                          for entrada in entradas}
+            entrada = por_nombre.get(NOMBRE_FUENTE)
             if entrada is not None and entrada.get("inputKind", TIPO_FUENTE) != TIPO_FUENTE:
                 # Reutilizar una fuente ajena con el mismo nombre la rompería
                 # al escribirle la URL del panel.
@@ -210,15 +217,15 @@ class GestorPanelObs:
                 identificador = elemento["sceneItemId"]
 
         self._pedir("SetInputSettings", {
-            "inputName": NOMBRE_FUENTE,
+            "inputName": nombre,
             "inputSettings": {"url": url, "width": ancho, "height": alto},
         }, parada)
         self._pedir("PressInputPropertiesButton", {
-            "inputName": NOMBRE_FUENTE,
+            "inputName": nombre,
             "propertyName": "refreshnocache",
         }, parada)
-        self.al_frente(escena, parada)
-        elemento = self._elemento(escena, NOMBRE_FUENTE, parada)
+        self.al_frente(escena, parada, fuente=nombre)
+        elemento = self._elemento(escena, nombre, parada)
         return elemento["sceneItemId"] if elemento is not None else identificador
 
     def colocar(self, escena, anclaje, parada=None, *, fuente=NOMBRE_FUENTE) -> None:
@@ -326,11 +333,9 @@ class GestorPanelObs:
         """
         escena = self.escena_al_aire(parada)
         elementos = self.elementos(escena, parada)
-        nombre = fuente_encima_del_panel(elementos)
-        if nombre is None:
-            return None
-        self.al_frente(escena, parada)
-        return nombre
+        return fuente_chat.traer_panel_adelante(
+            self, escena, elementos,
+            chat_en_video.nombres_del_chat(self, parada), parada)
 
     def fuentes(self, escena, parada=None) -> tuple:
         if escena not in self.escenas(parada):
@@ -357,7 +362,7 @@ class GestorPanelObs:
         # editable es sourceWidth/sourceHeight: con width, un panel escalado se
         # encogía a la mitad con cada cambio de tamaño. Las demás fuentes se
         # escalan (escalar) y ahí sí manda el tamaño en pantalla.
-        if fuente == NOMBRE_FUENTE:
+        if fuente in chat_en_video.nombres_del_chat(self, parada):
             ancho = transformacion.get("sourceWidth") or rect_panel[2]
             alto = transformacion.get("sourceHeight") or rect_panel[3]
         else:

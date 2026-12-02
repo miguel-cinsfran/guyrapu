@@ -129,6 +129,9 @@ class GestorConCapas(GestorFalso):
             return self._pedir_remove_scene(datos)
         if tipo == "GetSceneItemList":
             return {"sceneItems": self.elementos(datos["sceneName"], parada)}
+        if tipo == "GetInputList":
+            return {"inputs": [{"inputName": "Chat en el vídeo",
+                                "inputKind": "browser_source"}]}
         if tipo == "DuplicateSceneItem":
             return self._pedir_duplicate(datos)
         return {}
@@ -1730,7 +1733,8 @@ class TestVentanaObs(unittest.TestCase):
                                   return_value=filas):
             pagina.acciones_fuente.duplicar()
         duplicar.assert_called_once_with(
-            self.gestor, "Principal", "Juego", tipo="")
+            self.gestor, "Principal", "Juego", tipo="",
+            nombres_chat=frozenset({"Chat en el vídeo"}))
         self.assertEqual(pagina.fuente(), "Juego - copia")
         self.assertIn("Juego duplicada como Juego - copia.", self.anuncios)
 
@@ -1820,18 +1824,24 @@ class TestVentanaObs(unittest.TestCase):
                   if "&" in etiqueta]
         self.assertEqual(len(set(letras)), len(letras))
 
-    def test_renombrar_el_chat_avisa_y_no_pide_nombre_ni_toca_obs(self):
+    def test_renombrar_el_chat_pide_el_nombre_y_lo_cambia(self):
         pagina = self.dialogo._pagina_fuentes
         self._elegir_fuente(pagina, "Chat en el vídeo")
+        filas = (FilaFuente("Chat nuevo", "Chat nuevo", True, False),)
         with mock.patch.object(
-                pagina.acciones_fuente._edicion, "_pedir_nombre") as pedir, \
-                mock.patch.object(fuentes_obs, "renombrar") as renombrar:
+                pagina.acciones_fuente._edicion, "_pedir_nombre",
+                return_value="Chat nuevo") as pedir, \
+                mock.patch.object(fuentes_obs, "renombrar") as renombrar, \
+                mock.patch.object(self.gestor, "filas_escena",
+                                  return_value=filas):
             pagina._tecla_fuente(EventoTecla(wx.WXK_F2))
-        pedir.assert_not_called()
-        renombrar.assert_not_called()
+        pedir.assert_called_once_with("Chat en el vídeo")
+        renombrar.assert_called_once_with(
+            self.gestor, "Principal", "Chat en el vídeo", "Chat nuevo")
+        self.assertEqual(pagina.fuente(), "Chat nuevo")
         self.assertIn(
-            "Chat en el vídeo no se puede cambiar de nombre: Guyrapu lo "
-            "reconoce por él.", self.anuncios)
+            "Chat en el vídeo cambiada a Chat nuevo. El nombre cambia en "
+            "todas las escenas que la usan.", self.anuncios)
 
     def test_escape_cierra(self):
         self.dialogo.EndModal = mock.Mock()

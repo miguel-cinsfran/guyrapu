@@ -11395,10 +11395,6 @@ msgid "Ajuste del fondo"
 msgstr "Fit for the background"
 
 #: guyrapu/ui/escena_edicion_fuente.py
-msgid "Chat en el vídeo no se puede cambiar de nombre: Guyrapu lo reconoce por él."
-msgstr "Chat en el vídeo can't be renamed: Guyrapu recognizes it by its name."
-
-#: guyrapu/ui/escena_edicion_fuente.py
 msgid "Nombre nuevo:"
 msgstr "New name:"
 

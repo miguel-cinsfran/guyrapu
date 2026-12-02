@@ -7,17 +7,18 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from guyrapu.obs import chat_en_video
+from guyrapu.obs import fuente_chat
 from guyrapu.obs import obs_audio
 from guyrapu.obs import obs_disposicion
 from guyrapu.obs import obs_prevuelo
 from guyrapu.obs.obs_destinos import DESTINOS
-from guyrapu.obs.obs_panel import NOMBRE_FUENTE
 
 
-def elegir_fuente(fuentes) -> str:
+def elegir_fuente(fuentes, nombres_chat) -> str:
     """La fuente del chat si está, si no la primera, si no ""."""
-    if NOMBRE_FUENTE in fuentes:
-        return NOMBRE_FUENTE
+    for fuente in fuentes:
+        if fuente in nombres_chat:
+            return fuente
     return fuentes[0] if fuentes else ""
 
 
@@ -100,9 +101,14 @@ class EstadoLeido:
     tiene_chat: bool = False
 
 
+def _nombres_del_chat(gestor):
+    return fuente_chat.nombres_del_chat(
+        gestor._pedir, chat_en_video.puertos_conocidos())
+
+
 def _tiene_chat(gestor) -> bool:
     entradas = gestor._pedir("GetInputList").get("inputs", ()) or ()
-    return chat_en_video.tiene_fuente(entradas)
+    return chat_en_video.tiene_fuente(entradas, _nombres_del_chat(gestor))
 
 
 def leer_estado(gestor, destino="", preferido="") -> EstadoLeido:
@@ -135,7 +141,7 @@ class VentanaAplicada:
 def aplicar_ventana(gestor, escena, valor) -> VentanaAplicada:
     frase = gestor.usar_ventana(escena, valor)
     fuentes = gestor.fuentes(escena)
-    fuente = elegir_fuente(fuentes)
+    fuente = elegir_fuente(fuentes, _nombres_del_chat(gestor))
     snap = gestor.instantanea(escena, fuente=fuente)
     al_aire = gestor.escena_al_aire()
     transmision = gestor.estado_transmision()
@@ -158,7 +164,7 @@ class EscenaLeida:
 
 def leer_escena(gestor, escena) -> EscenaLeida:
     fuentes = gestor.fuentes(escena)
-    fuente = elegir_fuente(fuentes)
+    fuente = elegir_fuente(fuentes, _nombres_del_chat(gestor))
     snap = gestor.instantanea(escena, fuente=fuente)
     return EscenaLeida(
         fuentes=fuentes, fuente=fuente, snap=snap,
@@ -168,7 +174,7 @@ def leer_escena(gestor, escena) -> EscenaLeida:
 
 def aplicar_tamano(gestor, registro, escena, fuente, ancho, alto):
     registro.guardar(gestor, escena, fuente)
-    if fuente == NOMBRE_FUENTE:
+    if fuente in _nombres_del_chat(gestor):
         gestor.redimensionar(escena, ancho, alto)
         aplicado = True
     else:

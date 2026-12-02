@@ -139,7 +139,7 @@ class TestLeerEstado(unittest.TestCase):
             [llamada[0] for llamada in gestor.mock_calls],
             ["escena_al_aire", "estado_transmision", "estado_grabacion",
              "perfil_actual", "entradas_audio", "microfono_especial",
-             "revisar", "silenciada", "_pedir"])
+             "revisar", "silenciada", "_pedir", "_pedir"])
 
 
 class TestAplicarVentana(unittest.TestCase):
@@ -168,8 +168,9 @@ class TestAplicarVentana(unittest.TestCase):
             "Principal", fuente="Chat en el vídeo")
         self.assertEqual(
             [llamada[0] for llamada in gestor.mock_calls],
-            ["usar_ventana", "fuentes", "instantanea", "escena_al_aire",
-             "estado_transmision", "estado_grabacion", "ventanas"])
+            ["usar_ventana", "fuentes", "_pedir", "instantanea",
+             "escena_al_aire", "estado_transmision", "estado_grabacion",
+             "ventanas"])
 
 
 class TestDescripcionDeFuente(unittest.TestCase):
@@ -215,7 +216,8 @@ class TestLeerEscena(unittest.TestCase):
         gestor.filas_escena.assert_called_once_with("Juego")
         self.assertEqual(
             [llamada[0] for llamada in gestor.mock_calls],
-            ["fuentes", "instantanea", "descripcion_escena", "filas_escena"])
+            ["fuentes", "_pedir", "instantanea", "descripcion_escena",
+             "filas_escena"])
 
     def test_leer_filas_pide_las_filas_de_la_escena(self):
         gestor = _gestor()
@@ -228,6 +230,9 @@ class TestAplicarPosicionYTamano(unittest.TestCase):
 
     def test_aplica_el_tamano_y_despues_el_lugar(self):
         gestor = mock.Mock()
+        gestor._pedir.return_value = {"inputs": [
+            {"inputName": "Chat en el vídeo",
+             "inputKind": "browser_source"}]}
         gestor.instantanea.side_effect = (mock.sentinel.tamano,
                                           mock.sentinel.lugar)
         registro = mock.Mock()
@@ -242,6 +247,9 @@ class TestAplicarPosicionYTamano(unittest.TestCase):
 
     def test_con_donde_esta_ahora_solo_aplica_el_tamano(self):
         gestor = mock.Mock()
+        gestor._pedir.return_value = {"inputs": [
+            {"inputName": "Chat en el vídeo",
+             "inputKind": "browser_source"}]}
         gestor.instantanea.return_value = mock.sentinel.tamano
         registro = mock.Mock()
         datos = consultas_transmision.aplicar_posicion_y_tamano(

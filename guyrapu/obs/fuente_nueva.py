@@ -13,7 +13,7 @@ from guyrapu.core import esperas
 from guyrapu.core.idioma import N_
 from guyrapu.core.tiempo import resolver_tiempo
 from guyrapu.obs import (
-    fuente_chat, obs_cliente, tipos_fuente, transformar_fuente)
+    chat_en_video, fuente_chat, obs_cliente, tipos_fuente, transformar_fuente)
 
 
 NOMBRE_SONDA = N_("Guyrapu, sonda de propiedades")
@@ -253,7 +253,10 @@ def agregar_de_otra(pedir, escena, fuente, parada=None) -> str:
 
 def propiedades(pedir, fuente, parada=None) -> tuple:
     """La clave del tipo de la fuente y los valores actuales de sus ajustes."""
-    if fuente in (fuente_chat.NOMBRE_FUENTE, fuente_chat.NOMBRE_ANTERIOR):
+    nombres = fuente_chat.nombres_del_chat(
+        lambda tipo, datos=None, parada=None: _datos(pedir, tipo, datos, parada),
+        chat_en_video.puertos_conocidos(), parada)
+    if fuente in nombres:
         return "", {}
     datos = _datos(pedir, "GetInputSettings", {"inputName": fuente}, parada)
     clave = tipos_fuente.clave_de_obs(datos.get("inputKind", ""))

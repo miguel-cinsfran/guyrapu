@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from guyrapu.obs import chat_en_video
 from guyrapu.obs import disenos_escena
-from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
+from guyrapu.obs import fuente_chat
 
 _TIPO_CAMARA = "dshow_input"
 _TIPOS_CAPTURA = ("game_capture", "monitor_capture", "window_capture")
@@ -22,7 +22,7 @@ def fuentes_de_escena(gestor, escena):
     cada grupo van las visibles antes que las ocultas y, entre iguales, el
     orden de OBS, de abajo hacia arriba.
     """
-    fuentes, _nombres = _leer(gestor, escena)
+    fuentes, _nombres = _leer(gestor, escena, _nombres_chat(gestor))
     return fuentes
 
 
@@ -39,11 +39,11 @@ def fuentes_y_lienzo(gestor, escena):
     return fuentes, lienzo.lienzo_alto > lienzo.lienzo_ancho
 
 
-def _leer(gestor, escena):
+def _leer(gestor, escena, nombres_chat):
     elementos = [
         elemento for elemento in gestor.elementos(escena)
         if elemento.get("inputKind") not in _TIPOS_AUDIO]
-    pares = [(_fuente(elemento),
+    pares = [(_fuente(elemento, nombres_chat),
               elemento.get("sceneItemEnabled", True))
              for elemento in elementos]
     pares.sort(key=lambda par: (
@@ -53,16 +53,16 @@ def _leer(gestor, escena):
              if elemento.get("sceneItemEnabled", True)])
 
 
-def _fuente(elemento):
+def _fuente(elemento, nombres_chat):
     return disenos_escena.Fuente(
         nombre=elemento.get("sourceName", ""),
-        tipo=_tipo(elemento),
+        tipo=_tipo(elemento, nombres_chat),
         ancho=elemento.get("sceneItemTransform", {}).get("sourceWidth", 0) or 0,
         alto=elemento.get("sceneItemTransform", {}).get("sourceHeight", 0) or 0)
 
 
-def _tipo(elemento):
-    if elemento.get("sourceName") == NOMBRE_FUENTE:
+def _tipo(elemento, nombres_chat):
+    if elemento.get("sourceName") in nombres_chat:
         return "chat"
     clase = elemento.get("inputKind")
     if clase in _TIPOS_CAPTURA:
@@ -72,34 +72,41 @@ def _tipo(elemento):
     return "otra"
 
 
+def _nombres_chat(gestor):
+    return fuente_chat.nombres_del_chat(
+        gestor._pedir, chat_en_video.puertos_conocidos())
+
+
 def aplicar_diseno(gestor, registro, escena, diseno, puerto):
     """Calcula el diseño con el lienzo de la escena y lo aplica.
 
     Devuelve los estados de las fuentes colocadas y los nombres de las que
     quedaron como estaban, en el orden de OBS.
     """
-    fuentes, orden_obs = _leer_con_chat(gestor, escena, diseno, puerto)
+    fuentes, orden_obs, nombres_chat = _leer_con_chat(
+        gestor, escena, diseno, puerto, _nombres_chat(gestor))
     if not fuentes:
         raise ValueError("La escena no tiene fuentes")
     lienzo = gestor.instantanea(escena, fuente=fuentes[0].nombre)
     colocaciones = disenos_escena.calcular(
         lienzo.lienzo_ancho, lienzo.lienzo_alto, fuentes, diseno)
-    estados = aplicar(gestor, registro, escena, colocaciones)
+    estados = aplicar(gestor, registro, escena, colocaciones, nombres_chat)
     colocadas = {colocacion["nombre"] for colocacion in colocaciones}
     return estados, [nombre for nombre in orden_obs if nombre not in colocadas]
 
 
-def _leer_con_chat(gestor, escena, diseno, puerto):
+def _leer_con_chat(gestor, escena, diseno, puerto, nombres_chat):
     """Las fuentes de la escena, agregando la del chat si el diseño la pide."""
-    fuentes, orden_obs = _leer(gestor, escena)
+    fuentes, orden_obs = _leer(gestor, escena, nombres_chat)
     if diseno.chat != "ninguno" and not any(
             fuente.tipo == "chat" for fuente in fuentes):
         chat_en_video.agregar_fuente(gestor, escena, puerto)
-        fuentes, orden_obs = _leer(gestor, escena)
-    return fuentes, orden_obs
+        nombres_chat = _nombres_chat(gestor)
+        fuentes, orden_obs = _leer(gestor, escena, nombres_chat)
+    return fuentes, orden_obs, nombres_chat
 
 
-def aplicar(gestor, registro, escena, colocaciones):
+def aplicar(gestor, registro, escena, colocaciones, nombres_chat):
     """Aplica el diseño a la escena y devuelve el estado de cada fuente.
 
     Sin registro no se guarda ninguna instantánea: así vuelven a aplicar el
@@ -109,20 +116,20 @@ def aplicar(gestor, registro, escena, colocaciones):
         for colocacion in colocaciones:
             registro.guardar(gestor, escena, colocacion["nombre"])
     for colocacion in colocaciones:
-        _aplicar_colocacion(gestor, escena, colocacion)
+        _aplicar_colocacion(gestor, escena, colocacion, nombres_chat)
     for colocacion in reversed(colocaciones):
         gestor.al_frente(escena, fuente=colocacion["nombre"])
     return [(colocacion["nombre"],
-             "" if _es_chat(colocacion) else colocacion["estado"])
+             "" if _es_chat(colocacion, nombres_chat) else colocacion["estado"])
             for colocacion in colocaciones]
 
 
-def _es_chat(colocacion):
-    return colocacion["nombre"] == NOMBRE_FUENTE
+def _es_chat(colocacion, nombres_chat):
+    return colocacion["nombre"] in nombres_chat
 
 
-def _aplicar_colocacion(gestor, escena, colocacion):
-    if _es_chat(colocacion):
+def _aplicar_colocacion(gestor, escena, colocacion, nombres_chat):
+    if _es_chat(colocacion, nombres_chat):
         if "ancho" in colocacion:
             gestor.redimensionar(escena, colocacion["ancho"],
                                  colocacion["alto"])

@@ -60,6 +60,9 @@ class Gestor:
     def _pedir(self, tipo, datos=None, parada=None):
         self.llamadas.append((tipo, dict(datos or {})))
         if tipo == "GetInputList":
+            if NOMBRE_FUENTE in self.fuentes_escena:
+                return {"inputs": [{"inputName": NOMBRE_FUENTE,
+                                    "inputKind": "browser_source"}]}
             return {"inputs": []}
         if tipo == "GetSceneList":
             return {"scenes": []}

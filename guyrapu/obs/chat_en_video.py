@@ -9,8 +9,8 @@ preferencia guardada.
 
 from __future__ import annotations
 
-from guyrapu.obs import overlay_servidor
-from guyrapu.obs.fuente_chat import NOMBRE_FUENTE, TIPO_FUENTE
+from guyrapu.obs import fuente_chat, overlay_servidor
+from guyrapu.obs.fuente_chat import TIPO_FUENTE
 
 RUTA_PANEL = "/chat"
 PUERTO_DEFECTO = 8730
@@ -29,18 +29,36 @@ def puerto_del_panel(config=None) -> int:
             or config.get("overlay_puerto", PUERTO_DEFECTO))
 
 
+def puertos_conocidos(config=None) -> frozenset:
+    """Los puertos donde puede estar el panel: servicio, configuración y fábrica."""
+    config = config or {}
+    puertos = {PUERTO_DEFECTO, config.get("overlay_puerto") or PUERTO_DEFECTO}
+    actual = overlay_servidor.puerto_actual()
+    if actual is not None:
+        puertos.add(actual)
+    return frozenset(puertos)
+
+
+def nombres_del_chat(gestor, parada=None) -> frozenset:
+    """Los nombres del chat que hay ahora en OBS, sin caché entre operaciones."""
+    return fuente_chat.nombres_del_chat(
+        gestor._pedir, puertos_conocidos(), parada)
+
+
 def agregar_fuente(gestor, escena, puerto) -> bool:
     """Agrega la fuente del chat a la escena si no está. Devuelve si la agregó."""
-    if NOMBRE_FUENTE in gestor.fuentes(escena):
+    nombres = fuente_chat.nombres_del_chat(
+        gestor._pedir, puertos_conocidos() | {puerto})
+    if set(gestor.fuentes(escena)) & nombres:
         return False
     url = f"http://127.0.0.1:{puerto}{RUTA_PANEL}"
     gestor.asegurar_fuente(escena, url, ANCHO, ALTO)
     return True
 
 
-def tiene_fuente(entradas) -> bool:
-    """Si la lista de `GetInputList` trae la fuente del chat como navegador."""
-    return any(entrada.get("inputName") == NOMBRE_FUENTE
+def tiene_fuente(entradas, nombres_chat) -> bool:
+    """Si la lista de `GetInputList` trae una fuente reconocida como chat."""
+    return any(entrada.get("inputName") in nombres_chat
                and entrada.get("inputKind") == TIPO_FUENTE
                for entrada in entradas or ())
 

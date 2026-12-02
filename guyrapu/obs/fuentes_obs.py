@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from guyrapu.core.idioma import _
 from guyrapu.obs import obs_cliente
-from guyrapu.obs.obs_panel import NOMBRE_FUENTE
 from guyrapu.obs.transformar_fuente import (
     limpiar_transformacion, nombre_de_copia)
 
@@ -15,9 +14,9 @@ class NoSePuedeDuplicar(obs_cliente.ObsError):
     """La fuente no se puede duplicar, y se explica por qué."""
 
 
-def motivo_para_no_duplicar(fuente, tipo) -> str:
+def motivo_para_no_duplicar(fuente, tipo, nombres_chat) -> str:
     """El motivo para no duplicar, o vacío si se puede."""
-    if fuente == NOMBRE_FUENTE:
+    if fuente in nombres_chat:
         return _("Solo puede haber un chat en el vídeo.")
     if str(tipo or "").casefold() == _("cámara").casefold():
         return _("Una cámara no se puede abrir dos veces. Para usarla en "
@@ -40,9 +39,10 @@ def renombrar(gestor, escena, fuente, nuevo, parada=None) -> None:
     }, parada)
 
 
-def duplicar(gestor, escena, fuente, tipo="", parada=None) -> str:
+def duplicar(gestor, escena, fuente, tipo="", parada=None, *,
+             nombres_chat) -> str:
     """Duplica la fuente justo delante de la original y devuelve el nombre."""
-    motivo = motivo_para_no_duplicar(fuente, tipo)
+    motivo = motivo_para_no_duplicar(fuente, tipo, nombres_chat)
     if motivo:
         raise NoSePuedeDuplicar(motivo)
     entradas = _datos(gestor, "GetInputList", parada=parada).get("inputs", ())
@@ -51,7 +51,8 @@ def duplicar(gestor, escena, fuente, tipo="", parada=None) -> str:
         raise obs_cliente.ObsError(
             obs_cliente.mensaje_de_fallo_obs("not found"))
     if entrada.get("inputKind") == "dshow_input":
-        raise NoSePuedeDuplicar(motivo_para_no_duplicar(fuente, _("cámara")))
+        raise NoSePuedeDuplicar(
+            motivo_para_no_duplicar(fuente, _("cámara"), nombres_chat))
     elemento = _elemento(gestor, escena, fuente, parada)
     ajustes = _datos(gestor, "GetInputSettings", {
         "inputName": fuente,

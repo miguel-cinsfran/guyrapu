@@ -11,7 +11,8 @@ abierto.
 from __future__ import annotations
 
 from guyrapu.core import diagnostico
-from guyrapu.obs import fuente_chat, obs_activacion, obs_cliente, obs_panel
+from guyrapu.obs import (
+    chat_en_video, fuente_chat, obs_activacion, obs_cliente, obs_panel)
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -39,17 +40,22 @@ def recargar_fuente_panel(crear_cliente=None, obs_abierto=None) -> bool:
     try:
         cliente = crear_cliente()
         cliente.conectar()
-        fuente_chat.renombrar_anterior(_pedir_sin_sobre(cliente))
+        pedir = _pedir_sin_sobre(cliente)
+        fuente_chat.renombrar_anterior(pedir)
+        nombres = fuente_chat.nombres_del_chat(
+            pedir, chat_en_video.puertos_conocidos())
         respuesta = cliente.pedir("GetInputList")
         entradas = respuesta.get("responseData", {}).get("inputs", ())
-        if not any(entrada.get("inputName") == obs_panel.NOMBRE_FUENTE
-                   and entrada.get("inputKind") == obs_panel.TIPO_FUENTE
-                   for entrada in entradas):
+        fuentes = [entrada for entrada in entradas
+                   if entrada.get("inputName") in nombres
+                   and entrada.get("inputKind") == obs_panel.TIPO_FUENTE]
+        if not fuentes:
             return False
-        cliente.pedir("PressInputPropertiesButton", {
-            "inputName": obs_panel.NOMBRE_FUENTE,
-            "propertyName": "refreshnocache",
-        })
+        for entrada in fuentes:
+            cliente.pedir("PressInputPropertiesButton", {
+                "inputName": entrada.get("inputName"),
+                "propertyName": "refreshnocache",
+            })
         return True
     except Exception as exc:
         logger.debug("No se pudo recargar la fuente del panel en OBS: %s", exc)

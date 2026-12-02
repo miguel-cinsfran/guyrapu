@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from guyrapu.obs.obs_panel import NOMBRE_FUENTE
+from guyrapu.obs import chat_en_video, fuente_chat
 
 
 CLAVES_TRANSFORMACION = (
@@ -28,8 +28,10 @@ class RegistroRestablecimiento:
         self._datos[clave] = _instantanea(gestor, escena, fuente)
 
     def aplicar(self, gestor) -> None:
+        nombres = fuente_chat.nombres_del_chat(
+            gestor._pedir, chat_en_video.puertos_conocidos())
         for (escena, fuente), datos in self._datos.items():
-            self._restaurar_forma(gestor, escena, fuente, datos)
+            self._restaurar_forma(gestor, escena, fuente, datos, nombres)
         capas = sorted(
             (datos["capa"], escena, fuente)
             for (escena, fuente), datos in self._datos.items()
@@ -37,9 +39,12 @@ class RegistroRestablecimiento:
         for capa, escena, fuente in capas:
             gestor.mover_capa(escena, capa, fuente=fuente)
 
-    def _restaurar_forma(self, gestor, escena, fuente, datos) -> None:
+    def _restaurar_forma(self, gestor, escena, fuente, datos, nombres=None) -> None:
+        if nombres is None:
+            nombres = fuente_chat.nombres_del_chat(
+                gestor._pedir, chat_en_video.puertos_conocidos())
         _restaurar_transformacion(gestor, escena, fuente, datos)
-        if fuente == NOMBRE_FUENTE:
+        if fuente in nombres:
             gestor.redimensionar(escena, datos["ancho"], datos["alto"])
         elif not datos["completa"]:
             gestor.escalar(escena, datos["ancho"], datos["alto"], fuente=fuente)

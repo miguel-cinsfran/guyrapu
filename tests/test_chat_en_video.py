@@ -16,9 +16,15 @@ IMAGEN = {"inputName": NOMBRE_FUENTE, "inputKind": "image_source"}
 
 class GestorFalso:
 
-    def __init__(self, fuentes):
+    def __init__(self, fuentes, entradas=()):
         self._fuentes = fuentes
+        self._entradas = list(entradas)
         self.llamadas = []
+
+    def _pedir(self, tipo, datos=None, parada=None):
+        if tipo == "GetInputList":
+            return {"inputs": list(self._entradas)}
+        return {}
 
     def fuentes(self, escena):
         self.llamadas.append(("fuentes", escena))
@@ -31,16 +37,17 @@ class GestorFalso:
 class TestTieneFuente(unittest.TestCase):
 
     def test_la_fuente_del_chat_es_la_del_nombre_y_tipo_conocidos(self):
-        self.assertTrue(chat_en_video.tiene_fuente([CHAT]))
+        self.assertTrue(chat_en_video.tiene_fuente([CHAT], {NOMBRE_FUENTE}))
 
     def test_otro_navegador_con_otro_nombre_no_cuenta(self):
-        self.assertFalse(chat_en_video.tiene_fuente([OTRO_NAVEGADOR]))
+        self.assertFalse(chat_en_video.tiene_fuente(
+            [OTRO_NAVEGADOR], {NOMBRE_FUENTE}))
 
     def test_una_fuente_con_el_mismo_nombre_que_no_es_navegador_no_cuenta(self):
-        self.assertFalse(chat_en_video.tiene_fuente([IMAGEN]))
+        self.assertFalse(chat_en_video.tiene_fuente([IMAGEN], {NOMBRE_FUENTE}))
 
     def test_sin_entradas_no_la_tiene(self):
-        self.assertFalse(chat_en_video.tiene_fuente(()))
+        self.assertFalse(chat_en_video.tiene_fuente((), {NOMBRE_FUENTE}))
 
 
 class TestDecidir(unittest.TestCase):
@@ -102,7 +109,10 @@ class TestAgregarFuente(unittest.TestCase):
               "http://127.0.0.1:9000/chat", 460, 620)])
 
     def test_si_ya_esta_no_la_repone(self):
-        gestor = GestorFalso((NOMBRE_FUENTE,))
+        gestor = GestorFalso(
+            (NOMBRE_FUENTE,),
+            entradas=({"inputName": NOMBRE_FUENTE,
+                       "inputKind": "browser_source"},))
         self.assertFalse(chat_en_video.agregar_fuente(gestor, "Principal", 8730))
         self.assertEqual(gestor.llamadas, [("fuentes", "Principal")])
 

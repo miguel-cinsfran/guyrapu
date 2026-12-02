@@ -12,6 +12,7 @@ from guyrapu.obs import consultas_transmision
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import obs_disposicion
 from guyrapu.obs import obs_prevuelo
+from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
 from guyrapu.obs.obs_escena import FilaFuente
 from guyrapu.ui import confirmar_transmision as modulo_confirmar
 from guyrapu.ui import control_grabacion
@@ -1103,15 +1104,17 @@ class TestElegirFuente(unittest.TestCase):
     def test_prefiere_la_del_chat_si_esta(self):
         self.assertEqual(
             consultas_transmision.elegir_fuente(
-                ("Cámara", consultas_transmision.NOMBRE_FUENTE)),
-            consultas_transmision.NOMBRE_FUENTE)
+                ("Cámara", NOMBRE_FUENTE), {NOMBRE_FUENTE}),
+            NOMBRE_FUENTE)
 
     def test_sin_la_del_chat_devuelve_la_primera(self):
         self.assertEqual(
-            consultas_transmision.elegir_fuente(("Cámara", "Juego")), "Cámara")
+            consultas_transmision.elegir_fuente(
+                ("Cámara", "Juego"), frozenset()), "Cámara")
 
     def test_lista_vacia_devuelve_vacio(self):
-        self.assertEqual(consultas_transmision.elegir_fuente(()), "")
+        self.assertEqual(
+            consultas_transmision.elegir_fuente((), frozenset()), "")
 
 
 if __name__ == "__main__":

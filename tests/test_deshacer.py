@@ -42,6 +42,12 @@ class GestorFalso:
     def fuentes(self, escena, parada=None):
         return tuple(self.nombres)
 
+    def _pedir(self, tipo, datos=None, parada=None):
+        if tipo == "GetInputList":
+            return {"inputs": [{"inputName": "Chat en el vídeo",
+                                "inputKind": "browser_source"}]}
+        return {}
+
     def elementos(self, escena, parada=None):
         return [
             {"sceneItemId": indice + 1, "sourceName": nombre,
