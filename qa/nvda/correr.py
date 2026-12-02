@@ -348,7 +348,7 @@ def ejecutar(args) -> int:
         return COD_VERSION
     actual = nvda_local.nvda_en_marcha()
     ruta_estado = perfil.ruta_estado()
-    seguridad.escribir_estado(ruta_estado, seguridad.estado_inicial(actual))
+    devolver.anotar_estado(ruta_estado, actual, ruta_copia, instalado)
     vigilante = seguridad.Vigilante()
     codigo = COD_OK
     ruta_informe = None

@@ -54,6 +54,21 @@ def decidir_devolucion(estado, actual, ruta_portatil, instalado):
     return "lanzar", anotado
 
 
+def estado_a_devolver(actual, previo, ruta_portatil, instalado):
+    """Lo que hay que dejar anotado antes de cerrar el NVDA de la PC.
+
+    Si lo que corre es la copia portátil que quedó viva de una corrida
+    cortada, no es el NVDA del usuario: se conserva lo que esa corrida anotó
+    o, si no dejó archivo, se da por hecho el instalado encendido.
+    """
+    actual_exe = (actual or {}).get("ejecutable") or ""
+    if actual and perfil.dentro_de(actual_exe, ruta_portatil):
+        if previo is not None:
+            return previo
+        return {"habia": True, "ejecutable": str(instalado), "pid": None}
+    return seguridad.estado_inicial(actual)
+
+
 def leer_estado(ruta):
     try:
         with open(ruta, encoding="utf-8") as archivo:
@@ -63,6 +78,14 @@ def leer_estado(ruta):
     except (OSError, ValueError) as exc:
         print(f"estado del carril ilegible: {exc}")
         return None
+
+
+def anotar_estado(ruta_estado, actual, ruta_portatil, instalado) -> None:
+    """Deja anotado qué NVDA había antes de cerrarlo."""
+    previo = leer_estado(ruta_estado)
+    seguridad.escribir_estado(
+        ruta_estado,
+        estado_a_devolver(actual, previo, ruta_portatil, instalado))
 
 
 def ejecutar_devolucion(ruta_estado, ruta_portatil, instalado) -> bool:
