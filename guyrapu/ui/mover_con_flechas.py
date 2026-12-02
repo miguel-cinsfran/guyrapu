@@ -125,7 +125,7 @@ class MoverConFlechas:
 
     def _anunciar(self, snap):
         anunciar(obs_disposicion.describir(
-            snap, ("posicion", "solape", "fuera")), "ajuste")
+            snap, ("posicion", "solape", "fuera")))
 
     def _salir(self, confirmar):
         decision = self._ajuste.salir(confirmar)
