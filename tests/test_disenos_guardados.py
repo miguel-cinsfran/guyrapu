@@ -40,7 +40,27 @@ class DisenosGuardadosTest(unittest.TestCase):
         self.assertEqual(set(datos[0]), {
             "nombre", "clase", "principal", "secundaria", "izquierda",
             "derecha", "esquina", "tamano", "proporcion", "chat",
-            "esquina_chat", "modos"})
+            "esquina_chat", "modos", "fondo", "modo_fondo"})
+
+    def test_guarda_y_carga_el_fondo(self):
+        diseno = _diseno(fondo="Dragón", modo_fondo="ajustar")
+        disenos_guardados.guardar_diseno("Con fondo", diseno, self.ruta)
+        self.assertEqual(disenos_guardados.cargar(self.ruta),
+                         [("Con fondo", diseno)])
+        datos = json.loads(self.ruta.read_text(encoding="utf-8"))
+        self.assertEqual(datos[0]["fondo"], "Dragón")
+        self.assertEqual(datos[0]["modo_fondo"], "ajustar")
+
+    def test_un_archivo_sin_la_clave_carga_el_fondo_vacio(self):
+        self.ruta.write_text(json.dumps([
+            {"nombre": "Viejo", "clase": "pantalla_completa"}],
+            ensure_ascii=False), encoding="utf-8")
+        cargados = disenos_guardados.cargar(self.ruta)
+        self.assertEqual(
+            cargados,
+            [("Viejo", disenos_escena.Diseno(clase="pantalla_completa"))])
+        self.assertEqual(cargados[0][1].fondo, "")
+        self.assertEqual(cargados[0][1].modo_fondo, "")
 
     def test_conserva_tilde_y_emoji_en_el_nombre(self):
         diseno = _diseno()

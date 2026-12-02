@@ -10,50 +10,20 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core.idioma import N_, _, ngettext
-from guyrapu.obs import disenos_fabrica, disenos_guardados, obs_disposicion
-from guyrapu.obs.disenos_escena import ESQUINAS, Diseno
+from guyrapu.core.idioma import _, ngettext
+from guyrapu.obs import disenos_fabrica, disenos_guardados
+from guyrapu.obs.disenos_escena import Diseno
 from guyrapu.ui import formulario, paleta, tecla_escape
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.disenos_nombres import buscar_guardado as _buscar_guardado
 from guyrapu.ui.disenos_nombres import pedir_nombre as _pedir_nombre
+from guyrapu.ui.escena_disenos_opciones import (
+    _ETIQUETAS_FONDO, _ETIQUETAS_LUGAR, _ETIQUETAS_LUGAR_VERTICAL,
+    _OPCION_NINGUNO, _OPCIONES_AJUSTE, _OPCIONES_CHAT,
+    _OPCIONES_CHAT_VERTICAL, _OPCIONES_ESQUINA, _OPCIONES_REPARTO,
+    _OPCIONES_TAMANO)
 from guyrapu.ui.preferencias_comun import (
     boton, fila_label, lista_con_nombre, nombre_de_etiqueta)
-
-_OPCIONES_AJUSTE = (("", N_("Automático")), ("ajustar", N_("Ajustar")),
-                    ("llenar", N_("Cubrir")))
-_OPCIONES_ESQUINA = tuple(
-    (nombre, N_(obs_disposicion.etiqueta_anclaje(nombre)))
-    for nombre in ESQUINAS)
-_OPCIONES_TAMANO = (
-    ("chica", N_("Pequeño, un quinto del ancho")),
-    ("mediana", N_("Mediano, un cuarto del ancho")),
-    ("grande", N_("Grande, un tercio del ancho")))
-_OPCIONES_REPARTO = (("mitades", N_("Mitad y mitad")),
-                     ("dos_tercios", N_("Dos tercios y un tercio")),
-                     ("a_la_medida", N_("A la medida de la primera fuente")))
-_OPCIONES_CHAT = (
-    ("ninguno", N_("Sin chat")),
-    ("superpuesto", N_("Encima de la imagen")),
-    ("franja", N_("En una franja a la derecha")))
-_OPCIONES_CHAT_VERTICAL = _OPCIONES_CHAT[:2] + (
-    ("franja", N_("En una franja inferior")),)
-_ETIQUETAS_LUGAR = {
-    "principal": (N_("&Fuente principal:"),
-                  N_("Ajuste de la fuente principal")),
-    "secundaria": (N_("Fuente en la &esquina:"),
-                   N_("Ajuste de la fuente en la esquina")),
-    "izquierda": (N_("Fuente a la &izquierda:"),
-                  N_("Ajuste de la fuente a la izquierda")),
-    "derecha": (N_("Fuente a la de&recha:"),
-                N_("Ajuste de la fuente a la derecha")),
-}
-_ETIQUETAS_LUGAR_VERTICAL = {
-    "izquierda": (N_("Fuente &superior:"),
-                  N_("Ajuste de la fuente superior")),
-    "derecha": (N_("Fuente &inferior:"),
-                N_("Ajuste de la fuente inferior")),
-}
 
 
 class DisenoEscenaDialog(wx.Dialog):
@@ -97,6 +67,9 @@ class DisenoEscenaDialog(wx.Dialog):
         for lugar in ("principal", "secundaria", "izquierda", "derecha"):
             self._crear_lugar(caja, lugar, *tabla.get(
                 lugar, _ETIQUETAS_LUGAR[lugar]))
+        self._crear_lugar(
+            caja, "fondo", *_ETIQUETAS_FONDO,
+            [_(_OPCION_NINGUNO)] + self._nombres_fuente)
         self._crear_opciones(caja)
         self._crear_botones(caja)
         self.cho_diseno.Bind(wx.EVT_CHOICE, self._al_elegir_diseno)
@@ -107,12 +80,14 @@ class DisenoEscenaDialog(wx.Dialog):
         self.btn_cancelar.Bind(wx.EVT_BUTTON, self._al_cancelar)
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
 
-    def _crear_lugar(self, caja, lugar, etiqueta, nombre_ajuste):
+    def _crear_lugar(self, caja, lugar, etiqueta, nombre_ajuste,
+                     nombres=None):
         etiqueta = _(etiqueta)
         nombre_ajuste = _(nombre_ajuste)
         rotulo = fila_label(self._panel, etiqueta)
         control = lista_con_nombre(
-            self._panel, etiqueta, self._nombres_fuente)
+            self._panel, etiqueta,
+            self._nombres_fuente if nombres is None else nombres)
         formulario.agregar_fila(caja, rotulo, control)
         rotulo_ajuste = fila_label(self._panel, _("Ajuste:"))
         ajuste = wx.Choice(
@@ -189,10 +164,15 @@ class DisenoEscenaDialog(wx.Dialog):
 
     def _poner_en_controles(self, diseno):
         for lugar, grupo in self._lugares.items():
+            if lugar == "fondo":
+                continue
             nombre = getattr(diseno, lugar, "")
             _seleccionar_fuente(grupo[2], nombre)
             _seleccionar_valor(
                 grupo[5], diseno.modos.get(nombre, ""), _OPCIONES_AJUSTE)
+        _seleccionar_fondo(self.cho_fondo, diseno.fondo)
+        _seleccionar_valor(
+            self.cho_ajuste_fondo, diseno.modo_fondo, _OPCIONES_AJUSTE)
         _seleccionar_valor(self.cho_esquina, diseno.esquina, _OPCIONES_ESQUINA)
         _seleccionar_valor(self.cho_tamano, diseno.tamano, _OPCIONES_TAMANO)
         _seleccionar_valor(
@@ -204,7 +184,7 @@ class DisenoEscenaDialog(wx.Dialog):
     def _actualizar_visibilidad(self):
         lugares = disenos_fabrica.lugares(self._clase)
         for nombre, grupo in self._lugares.items():
-            visible = nombre in lugares
+            visible = nombre == "fondo" or nombre in lugares
             self._mostrar_fila(grupo[0], grupo[1], grupo[2], visible)
             self._mostrar_fila(grupo[3], grupo[4], grupo[5], visible)
         imagen = self._clase == "imagen_en_imagen"
@@ -244,6 +224,11 @@ class DisenoEscenaDialog(wx.Dialog):
             if nombre:
                 modos[nombre] = _valor(
                     self._lugares[lugar][5], _OPCIONES_AJUSTE)
+        fondo = self.cho_fondo.GetStringSelection()
+        if self.cho_fondo.GetSelection() <= 0:
+            fondo = ""
+        modo_fondo = (
+            _valor(self.cho_ajuste_fondo, _OPCIONES_AJUSTE) if fondo else "")
         return Diseno(
             clase=self._clase,
             **valores,
@@ -256,7 +241,7 @@ class DisenoEscenaDialog(wx.Dialog):
                         if self._clase == "dividida" else "mitades"),
             chat=_valor(self.cho_chat, _OPCIONES_CHAT),
             esquina_chat=_valor(self.cho_esquina_chat, _OPCIONES_ESQUINA),
-            modos=modos)
+            modos=modos, fondo=fondo, modo_fondo=modo_fondo)
 
     def _al_elegir_diseno(self, _event):
         indice = self.cho_diseno.GetSelection()
@@ -306,6 +291,13 @@ class DisenoEscenaDialog(wx.Dialog):
             lugar, texto = problema
             anunciar(texto)
             self._enfocar(lugar)
+            return
+        if diseno.fondo and diseno.fondo in (
+                diseno.principal, diseno.secundaria,
+                diseno.izquierda, diseno.derecha):
+            anunciar(_("{fuente} está en dos lugares. Elige otra.").format(
+                fuente=diseno.fondo))
+            self._enfocar("fondo")
             return
         self._elegido = (
             self._nombre_visible(self.cho_diseno.GetSelection()), diseno)
@@ -371,6 +363,11 @@ class DisenoEscenaDialog(wx.Dialog):
 def _seleccionar_fuente(control, nombre):
     if not control.SetStringSelection(nombre):
         control.SetSelection(wx.NOT_FOUND)
+
+
+def _seleccionar_fondo(control, nombre):
+    if not nombre or not control.SetStringSelection(nombre):
+        control.SetSelection(0)
 
 
 def _seleccionar_valor(control, valor, opciones):

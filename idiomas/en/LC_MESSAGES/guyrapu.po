@@ -17930,3 +17930,11 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "F&ondo:"
+msgstr "Backgro&und:"
+
+#: guyrapu/ui/escena_disenos_opciones.py
+msgid "Ajuste del fondo"
+msgstr "Fit for the background"
+

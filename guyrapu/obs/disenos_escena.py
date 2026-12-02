@@ -55,6 +55,8 @@ class Diseno:
     chat: str = "ninguno"
     esquina_chat: str = "inferior-derecha"
     modos: dict = field(default_factory=dict)
+    fondo: str = ""
+    modo_fondo: str = ""
 
 
 def calcular(lienzo_ancho, lienzo_alto, fuentes, diseno):
@@ -73,15 +75,20 @@ def calcular(lienzo_ancho, lienzo_alto, fuentes, diseno):
     lugares, orden = _lugares(area_ancho, area_alto, diseno, por_nombre,
                               vertical)
     chat_fuente = _fuente_chat(diseno, por_nombre)
-    _validar_lugares(lugares, por_nombre, chat_fuente)
+    _validar_lugares(lugares, por_nombre, chat_fuente, diseno.fondo)
     por_lugar = {
         lugar: _resultado(por_nombre[nombre], rect, _modo(diseno, por_nombre[nombre]))
         for lugar, nombre, rect in lugares
     }
     chat = _resultado_chat(lienzo_ancho, lienzo_alto, area_ancho, area_alto,
                            diseno, chat_fuente, vertical)
-    return ([chat] if chat is not None else []) + [por_lugar[lugar]
-                                                   for lugar in orden]
+    resultados = ([chat] if chat is not None else []) + [
+        por_lugar[lugar] for lugar in orden]
+    if diseno.fondo:
+        resultados.append(_resultado(
+            por_nombre[diseno.fondo], (0, 0, lienzo_ancho, lienzo_alto),
+            _modo_fondo(diseno)))
+    return resultados
 
 
 def _validar_diseno(diseno):
@@ -99,6 +106,8 @@ def _validar_diseno(diseno):
     if diseno.clase == "dividida" and diseno.proporcion not in PROPORCIONES:
         raise ValueError(f"Proporción desconocida: {diseno.proporcion}")
     if any(modo not in MODOS for modo in diseno.modos.values()):
+        raise ValueError("Modo de ajuste desconocido")
+    if diseno.modo_fondo not in MODOS:
         raise ValueError("Modo de ajuste desconocido")
 
 
@@ -166,8 +175,10 @@ def _eje_del_primero(eje, otro_eje, proporcion, fuente, vertical):
     return int(round(min(max(deseado, eje / 4), eje * 3 / 4)))
 
 
-def _validar_lugares(lugares, por_nombre, chat_fuente=None):
+def _validar_lugares(lugares, por_nombre, chat_fuente=None, fondo=""):
     nombres = [nombre for _lugar, nombre, _rect in lugares]
+    if fondo:
+        nombres.append(fondo)
     if any(not nombre or nombre not in por_nombre for nombre in nombres):
         raise ValueError("Hay un lugar sin fuente")
     if len(set(nombres)) != len(nombres):
@@ -190,6 +201,10 @@ def _modo(diseno, fuente):
     if modo:
         return modo
     return "llenar" if fuente.tipo == "camara" else "ajustar"
+
+
+def _modo_fondo(diseno):
+    return diseno.modo_fondo or "llenar"
 
 
 def _resultado(fuente, rect, modo):

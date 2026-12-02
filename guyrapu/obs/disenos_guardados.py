@@ -24,6 +24,7 @@ _CAMPOS_VALIDOS = {
     "proporcion": PROPORCIONES,
     "chat": CHATS,
     "esquina_chat": ESQUINAS,
+    "modo_fondo": MODOS,
 }
 _DEFECTOS = {campo.name: campo.default for campo in fields(Diseno)
              if campo.default is not MISSING}
@@ -46,7 +47,7 @@ def _motivo_de_descarte(datos):
         return "la entrada no tiene nombre"
     if datos.get("clase") not in CLASES:
         return f"la clase del diseño {nombre.strip()} es desconocida"
-    for campo in ("principal", "secundaria", "izquierda", "derecha"):
+    for campo in ("principal", "secundaria", "izquierda", "derecha", "fondo"):
         if not isinstance(datos.get(campo, ""), str):
             return f"el campo {campo} del diseño {nombre.strip()} no es texto"
     for campo, permitidos in _CAMPOS_VALIDOS.items():
@@ -85,6 +86,8 @@ def _a_dict(nombre, diseno):
         "chat": diseno.chat,
         "esquina_chat": diseno.esquina_chat,
         "modos": dict(diseno.modos),
+        "fondo": diseno.fondo,
+        "modo_fondo": diseno.modo_fondo,
     }
 
 

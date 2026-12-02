@@ -54,6 +54,12 @@ def _escena():
     return [juego, camara, chat]
 
 
+def _escena_con_fondo():
+    fondo = elemento(6, "Fondo", 3)
+    fondo["inputKind"] = "image_source"
+    return _escena() + [fondo]
+
+
 def _diseno(chat="franja"):
     return disenos_escena.Diseno(
         clase="imagen_en_imagen", principal="Juego", secundaria="Cámara",
@@ -296,6 +302,29 @@ class AplicarDisenoTest(unittest.TestCase):
         _resultado, sin_mover = aplicar_diseno.aplicar_diseno(
             gestor, RegistroFalso(eventos), "Escena", _diseno(), 8730)
         self.assertEqual(sin_mover, ["Extra"])
+
+    def test_el_fondo_pasa_por_el_registro_y_queda_detras(self):
+        eventos = []
+        doble = DobleObs(_escena_con_fondo())
+        gestor = GestorQueAnota(doble, eventos)
+        diseno = disenos_escena.Diseno(
+            clase="imagen_en_imagen", principal="Juego", secundaria="Cámara",
+            chat="franja", fondo="Fondo")
+        aplicar_diseno.aplicar_diseno(
+            gestor, RegistroFalso(eventos), "Escena", diseno, 8730)
+        self.assertIn(("guardar", "Fondo"), eventos)
+        al_frente = [evento[1] for evento in eventos
+                     if evento[0] == "al_frente"]
+        self.assertEqual(al_frente[0], "Fondo")
+        self.assertEqual(al_frente[1:], ["Juego", "Cámara", NOMBRE_FUENTE])
+        escrituras = {
+            llamada[1]["sceneItemId"]: llamada[1]["sceneItemTransform"]
+            for llamada in doble.llamadas
+            if llamada[0] == "SetSceneItemTransform"}
+        self.assertEqual(
+            (escrituras[6]["positionX"], escrituras[6]["positionY"],
+             escrituras[6]["boundsWidth"], escrituras[6]["boundsHeight"]),
+            (0, 0, 1600, 900))
 
     def test_chat_superpuesto_solo_se_coloca(self):
         doble, eventos, colocaciones, _resultado = self._aplicar("superpuesto")

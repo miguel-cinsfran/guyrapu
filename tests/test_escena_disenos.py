@@ -14,6 +14,7 @@ from guyrapu.obs import disenos_escena, disenos_fabrica, disenos_guardados
 from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
 from guyrapu.ui import disenos_nombres
 from guyrapu.ui import escena_disenos
+from guyrapu.ui import escena_disenos_opciones
 from guyrapu.ui import formulario
 from guyrapu.ui import tema
 from tests.rutas_temporales import redirigir_rutas
@@ -287,6 +288,34 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         self.assertEqual(nombre, "Imagen en imagen")
         self.assertEqual(diseno.clase, "dividida")
 
+    def test_el_fondo_empieza_en_ninguno_y_viaja_en_el_diseno(self):
+        dialogo = self._dialogo()
+        self.assertEqual(dialogo.cho_fondo.GetStrings()[0],
+                         escena_disenos_opciones._OPCION_NINGUNO)
+        self.assertEqual(dialogo.cho_fondo.GetStringSelection(),
+                         escena_disenos_opciones._OPCION_NINGUNO)
+        self._elegir(dialogo, _indice("pantalla_completa"))
+        dialogo.cho_fondo.SetStringSelection("Cámara")
+        dialogo.cho_ajuste_fondo.SetSelection(1)
+        diseno = dialogo._diseno_actual()
+        self.assertEqual(diseno.fondo, "Cámara")
+        self.assertEqual(diseno.modo_fondo, "ajustar")
+        dialogo.EndModal = mock.Mock()
+        dialogo._al_aplicar(None)
+        _nombre, elegido = dialogo.diseno_elegido()
+        self.assertEqual(elegido.fondo, "Cámara")
+
+    def test_el_fondo_repetido_no_cierra_y_enfoca_el_fondo(self):
+        dialogo = self._dialogo()
+        self._elegir(dialogo, _indice("pantalla_completa"))
+        dialogo.cho_fondo.SetStringSelection("Juego")
+        dialogo.EndModal = mock.Mock()
+        with mock.patch.object(dialogo.cho_fondo, "SetFocus") as foco:
+            dialogo._al_aplicar(None)
+        dialogo.EndModal.assert_not_called()
+        foco.assert_called_once_with()
+        self.assertIn("Juego está en dos lugares. Elige otra.", self.anuncios)
+
     def test_nombres_accesibles(self):
         dialogo = self._dialogo()
         self.assertEqual(dialogo.cho_diseno.GetName(), "Diseño")
@@ -304,6 +333,9 @@ class DisenoEscenaDialogTest(unittest.TestCase):
                          "Ajuste de la fuente a la izquierda")
         self.assertEqual(dialogo.cho_ajuste_derecha.GetName(),
                          "Ajuste de la fuente a la derecha")
+        self.assertEqual(dialogo.cho_fondo.GetName(), "Fondo")
+        self.assertEqual(dialogo.cho_ajuste_fondo.GetName(),
+                         "Ajuste del fondo")
         self.assertEqual(dialogo.cho_esquina.GetName(), "Esquina")
         self.assertEqual(dialogo.cho_tamano.GetName(), "Tamaño")
         self.assertEqual(dialogo.cho_reparto.GetName(), "Reparto")
@@ -347,7 +379,8 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         self.assertGreaterEqual(ancho, formulario.ANCHO_MINIMO, mensaje)
         self.assertLessEqual(alto, formulario.ALTO_MAXIMO, mensaje)
         pares = [(dialogo.rotulo_diseno, dialogo.cho_diseno)]
-        for lugar in ("principal", "secundaria", "izquierda", "derecha"):
+        for lugar in ("principal", "secundaria", "izquierda", "derecha",
+                      "fondo"):
             grupo = dialogo._lugares[lugar]
             for rotulo, control in ((grupo[1], grupo[2]), (grupo[4], grupo[5])):
                 if control.IsShown():

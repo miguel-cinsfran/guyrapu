@@ -253,6 +253,66 @@ class DisenosEscenaTest(unittest.TestCase):
         self.assertEqual((resultado["boundsWidth"], resultado["boundsHeight"]),
                          (1920, 1080))
 
+    def test_el_fondo_va_ultimo_y_cubre_el_lienzo(self):
+        captura = disenos.Fuente("Captura", "otra", 1920, 1080)
+        video = disenos.Fuente("Vídeo", "otra", 1920, 1080)
+        diseno = disenos.Diseno(
+            clase="pantalla_completa", principal="Captura", fondo="Vídeo")
+        resultados = disenos.calcular(1080, 1920, [captura, video], diseno)
+        self.assertEqual([resultado["nombre"] for resultado in resultados],
+                         ["Captura", "Vídeo"])
+        fondo = resultados[-1]
+        self.assertEqual(
+            (fondo["positionX"], fondo["positionY"],
+             fondo["boundsWidth"], fondo["boundsHeight"]),
+            (0, 0, 1080, 1920))
+        self.assertEqual(fondo["estado"], disenos.ESTADO_LLENA)
+
+    def test_el_fondo_cubre_el_lienzo_con_el_chat_en_franja(self):
+        juego = disenos.Fuente("Juego", "otra", 1920, 1080)
+        chat = disenos.Fuente("Chat", "chat", 460, 620)
+        video = disenos.Fuente("Vídeo", "otra", 1920, 1080)
+        diseno = disenos.Diseno(clase="pantalla_completa", principal="Juego",
+                                chat="franja", fondo="Vídeo")
+        resultados = disenos.calcular(1080, 1920, [juego, chat, video], diseno)
+        fondo = resultados[-1]
+        self.assertEqual(
+            (fondo["positionX"], fondo["positionY"],
+             fondo["boundsWidth"], fondo["boundsHeight"]),
+            (0, 0, 1080, 1920))
+
+    def test_sin_fondo_la_salida_es_igual(self):
+        fuente = disenos.Fuente("Captura", "otra", 1280, 720)
+        diseno = disenos.Diseno(clase="pantalla_completa", principal="Captura")
+        resultados = disenos.calcular(1920, 1080, [fuente], diseno)
+        self.assertEqual(
+            resultados,
+            disenos.calcular(1920, 1080, [fuente], disenos.Diseno(
+                clase="pantalla_completa", principal="Captura", fondo="")))
+        self.assertEqual([resultado["nombre"] for resultado in resultados],
+                         ["Captura"])
+
+    def test_el_modo_del_fondo_no_se_confunde_con_una_fuente_llamada_fondo(self):
+        principal = disenos.Fuente("fondo", "otra", 1920, 1080)
+        video = disenos.Fuente("Vídeo", "otra", 1920, 1080)
+        diseno = disenos.Diseno(
+            clase="pantalla_completa", principal="fondo", fondo="Vídeo",
+            modos={"fondo": "ajustar"}, modo_fondo="")
+        resultados = disenos.calcular(1920, 1080, [principal, video], diseno)
+        por_nombre = {resultado["nombre"]: resultado
+                      for resultado in resultados}
+        self.assertEqual(por_nombre["fondo"]["estado"],
+                         disenos.ESTADO_AJUSTA)
+        self.assertEqual(por_nombre["Vídeo"]["estado"], disenos.ESTADO_LLENA)
+
+    def test_el_fondo_repetido_en_un_lugar_es_error(self):
+        fuente = disenos.Fuente("Fondo", "otra", 1920, 1080)
+        diseno = disenos.Diseno(
+            clase="pantalla_completa", principal="Fondo", fondo="Fondo")
+        with self.assertRaises(ValueError) as capturado:
+            disenos.calcular(1920, 1080, [fuente], diseno)
+        self.assertIn("dos lugares", str(capturado.exception))
+
     def test_errores(self):
         fuente = disenos.Fuente("A", "otra", 640, 480)
         otra = disenos.Fuente("B", "otra", 640, 480)
