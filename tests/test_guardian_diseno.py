@@ -356,6 +356,19 @@ class TestArranque(unittest.TestCase):
         self.assertEqual(inyectado, 9123)
         puerto.assert_called_once_with(frame._config)
 
+    def test_el_guardian_avisa_por_la_interfaz_con_el_sonido_aviso(self):
+        from guyrapu.ui import gui_vigilancia_obs
+
+        frame = self._frame({"mantener_diseno": True})
+        with mock.patch.object(
+                gui_vigilancia_obs.guardian_diseno.GuardianDiseno, "iniciar"), \
+                mock.patch.object(
+                    gui_vigilancia_obs, "anunciar_con_sonido") as anunciar:
+            gui_vigilancia_obs.actualizar(frame)
+            frame._guardian_diseno._al_avisar("Frase de prueba")
+
+        anunciar.assert_called_once_with("Frase de prueba", "aviso")
+
     def test_apagar_la_casilla_detiene_el_guardian(self):
         from guyrapu.ui import gui_vigilancia_obs
 
