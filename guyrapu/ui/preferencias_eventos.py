@@ -147,9 +147,6 @@ class PaginaEventos:
         formulario.agregar_bloque(grupo, self.chk_agrupar_entradas)
         rotulo_entradas = self._fila_label(
             p, _("Agrupar entradas durante (segund&os):"))
-        rotulo_me_gusta = self._fila_label(
-            p, _("&Agrupar me gusta durante (segundos):"))
-        self._igualar_etiquetas((rotulo_entradas, rotulo_me_gusta))
         self.sp_segundos_entradas = self._contador(
             p, _("Agrupar entradas durante, en segundos"))
         self._fila_contador(grupo, rotulo_entradas,
@@ -161,10 +158,13 @@ class PaginaEventos:
         self.chk_agrupar_me_gusta = self._casilla(
             p, _("Agru&par me gusta"), _("Agrupar me gusta"))
         formulario.agregar_bloque(grupo, self.chk_agrupar_me_gusta)
+        rotulo_me_gusta = self._fila_label(
+            p, _("&Agrupar me gusta durante (segundos):"))
         self.sp_segundos_me_gusta = self._contador(
             p, _("Agrupar me gusta durante, en segundos"))
         self._fila_contador(grupo, rotulo_me_gusta,
                             self.sp_segundos_me_gusta)
+        self._igualar_etiquetas((rotulo_entradas, rotulo_me_gusta))
 
     @staticmethod
     def _igualar_etiquetas(rotulos):

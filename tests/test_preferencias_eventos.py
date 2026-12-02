@@ -239,6 +239,26 @@ class TestTamanioDeFabrica(BaseEventos):
             formulario.ETIQUETA_A_CONTROL)
 
 
+class TestEtiquetasEnElOrden(BaseEventos):
+    def test_cada_control_con_etiqueta_tiene_la_etiqueta_antes(self):
+        dialogo = self._a_fabrica()
+        pagina = self._pagina(dialogo, "Eventos del directo")
+        objeto = dialogo.pagina_eventos
+        hijos = list(pagina.GetChildren())
+        for control, texto in (
+                (objeto.cho_aviso, "A&viso:"),
+                (objeto.sp_segundos_entradas,
+                 "Agrupar entradas durante (segund&os):"),
+                (objeto.sp_segundos_me_gusta,
+                 "&Agrupar me gusta durante (segundos):"),
+                (objeto.cho_sonido_plataformas,
+                 "So&nido propio de cada plataforma:")):
+            with self.subTest(texto=texto):
+                anterior = hijos[hijos.index(control) - 1]
+                self.assertIsInstance(anterior, wx.StaticText)
+                self.assertEqual(anterior.GetLabel(), texto)
+
+
 class TestListaDeEventos(BaseEventos):
     def test_la_lista_tiene_una_fila_por_evento_en_orden_con_su_aviso(self):
         cambios = {"evento_superchat": "ocultar",
