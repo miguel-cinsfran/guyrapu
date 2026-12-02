@@ -78,7 +78,7 @@ UMBRAL_CUADROS = 30
 UMBRAL_PROPORCION = 0.05
 
 
-def _porcentaje(diferencia_total, diferencia_perdidos):
+def porcentaje_de_aviso(diferencia_total, diferencia_perdidos):
     """Porcentaje entero de cuadros con problema, o None si no corresponde.
 
     Una diferencia negativa (contador reiniciado) o con pocos cuadros no
@@ -135,19 +135,19 @@ def problemas_en_directo(anterior, actual, estadisticas_anterior=None,
             actual.get("outputActive")):
         avisos.append(("vuelta", _(_FRASE_VUELTA)))
     else:
-        porcentaje = _porcentaje(
+        porcentaje = porcentaje_de_aviso(
             _diferencia(actual, anterior, "outputTotalFrames"),
             _diferencia(actual, anterior, "outputSkippedFrames"))
         if porcentaje is not None:
             avisos.append(("red", _frase_red(porcentaje)))
     if estadisticas is not None and estadisticas_anterior is not None:
         porcentajes = []
-        porcentaje = _porcentaje(
+        porcentaje = porcentaje_de_aviso(
             _diferencia(estadisticas, estadisticas_anterior, "outputTotalFrames"),
             _diferencia(estadisticas, estadisticas_anterior, "outputSkippedFrames"))
         if porcentaje is not None:
             porcentajes.append(porcentaje)
-        porcentaje = _porcentaje(
+        porcentaje = porcentaje_de_aviso(
             _diferencia(estadisticas, estadisticas_anterior, "renderTotalFrames"),
             _diferencia(estadisticas, estadisticas_anterior, "renderSkippedFrames"))
         if porcentaje is not None:

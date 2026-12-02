@@ -28,6 +28,7 @@ from guyrapu.obs import obs_lanzador
 from guyrapu.obs import obs_salida
 from guyrapu.obs import reacciones_supervisor
 from guyrapu.obs import resumen_directo
+from guyrapu.obs import retraso_directo
 from guyrapu.obs.obs_panel import GestorPanelObs
 from guyrapu.obs.reacciones_supervisor import (
     SONIDOS_AVISO, segundos_de_cierre)  # noqa: F401
@@ -110,31 +111,17 @@ class SupervisorTransmision:
         return self._puede_seguir_al_aire
 
     def frase_estado(self) -> str:
-        """Fase actual para F2, sin repetir lo ya anunciado.
+        """Fase actual para F2, sin repetir lo ya anunciado."""
+        return obs_estado.frase_estado(
+            self._ultimo_estado, self._destino, self._destino_confirmado,
+            self._ultima_frase, self._retraso_de().porcentaje())
 
-        Si ya se leyó un estado con transmisión activa, nombra el
-        destino con la duración del último estado; si no, repite la
-        última frase anunciada sin el punto final."""
-        ultimo = self._ultimo_estado
-        if ultimo is not None and bool(ultimo.get("outputActive")):
-            try:
-                frase = obs_estado.frase_transmision(ultimo.get("outputActive"),
-                                                     ultimo.get("outputDuration", 0),
-                                                     ultimo.get("outputSkippedFrames", 0),
-                                                     ultimo.get("outputTotalFrames", 0))
-            except Exception:
-                frase = ""
-            if frase:
-                if self._destino_confirmado is True:
-                    frase = _("{frase}, ya se ve en {destino}").format(frase=frase, destino=self._destino)
-                elif self._destino_confirmado is False:
-                    frase = _("{frase}, sin confirmar en {destino}").format(
-                        frase=frase, destino=self._destino)
-                return _("Directo a {destino}: {frase}").format(destino=self._destino, frase=frase)
-        texto = (self._ultima_frase or "").strip()
-        if texto.endswith("."):
-            texto = texto[:-1].rstrip()
-        return texto
+    def _retraso_de(self):
+        retraso = getattr(self, "_retraso", None)
+        if retraso is None:
+            retraso = retraso_directo.RetrasoDirecto(self._reloj)
+            self._retraso = retraso
+        return retraso
 
     def iniciar(self) -> None:
         if self.activo:
@@ -146,6 +133,7 @@ class SupervisorTransmision:
         self._resumen_primero = None
         self._resumen_ultimo = None
         self._resumen_perfil = None
+        self._retraso = None
         self._salida_confirmada = False
         self._puede_seguir_al_aire = False
         self._reconfirmador = None
@@ -409,14 +397,17 @@ class SupervisorTransmision:
             if estado["anterior"] is not None:
                 self._terminar_transmision(actual)
             return "termina"
+        estadisticas = self._estadisticas(gestor)
+        linea = self._retraso_de().agregar(actual, estadisticas)
+        if linea:
+            logger.info("%s", linea)
         if estado["anterior"] is None:
-            estado["estadisticas"] = self._estadisticas(gestor)
+            estado["estadisticas"] = estadisticas
             self._resumen_primero = (actual, estado["estadisticas"])
             self._resumen_ultimo = self._resumen_primero
             self._resumen_perfil = resumen_directo.datos_del_perfil(
                 getattr(gestor, "_cliente", gestor), self._parada)
         else:
-            estadisticas = self._estadisticas(gestor)
             estado["estadisticas"] = reacciones_supervisor.revisar_directo(
                 estado["anterior"], actual, estado["estadisticas"],
                 estadisticas, avisos, self._avisar_sobrecarga,

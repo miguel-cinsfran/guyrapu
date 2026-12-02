@@ -21,6 +21,34 @@ def frase_transmision(activa, segundos, perdidos, totales) -> str:
     return frase
 
 
+def frase_estado(ultimo, destino, confirmado, ultima_frase, retraso) -> str:
+    """Frase del estado del supervisor para F2, con el retraso del minuto."""
+    if ultimo is not None and bool(ultimo.get("outputActive")):
+        try:
+            frase = frase_transmision(ultimo.get("outputActive"),
+                                      ultimo.get("outputDuration", 0),
+                                      ultimo.get("outputSkippedFrames", 0),
+                                      ultimo.get("outputTotalFrames", 0))
+        except Exception:
+            frase = ""
+        if frase:
+            if confirmado is True:
+                frase = _("{frase}, ya se ve en {destino}").format(
+                    frase=frase, destino=destino)
+            elif confirmado is False:
+                frase = _("{frase}, sin confirmar en {destino}").format(
+                    frase=frase, destino=destino)
+            if retraso is not None:
+                frase += _(", con el {n} por ciento de los fotogramas del "
+                           "último minuto con retraso").format(n=retraso)
+            return _("Directo a {destino}: {frase}").format(
+                destino=destino, frase=frase)
+    texto = (ultima_frase or "").strip()
+    if texto.endswith("."):
+        texto = texto[:-1].rstrip()
+    return texto
+
+
 def frase_grabacion(activa, en_pausa, codigo_tiempo) -> str:
     """Describe el estado de la grabación con el tiempo útil de OBS."""
     if not activa:
