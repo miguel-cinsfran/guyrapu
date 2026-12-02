@@ -57,6 +57,14 @@ class GestorFalso:
             raise RuntimeError("OBS no contesta")
         return [dict(elemento) for elemento in self.elementos_]
 
+    def _pedir(self, tipo, datos=None, parada=None):
+        if tipo != "GetInputList":
+            return {}
+        return {"inputs": [
+            {"inputName": elemento["sourceName"],
+             "inputKind": elemento["inputKind"]}
+            for elemento in self.elementos_]}
+
     def instantanea(self, escena, parada=None, *, fuente=None):
         return SimpleNamespace(lienzo_ancho=self.lienzo[0],
                                lienzo_alto=self.lienzo[1])
