@@ -23,6 +23,8 @@ from qa.nvda import (canario, correr, devolver, nvda_local, pasadas,
                      seguridad, trampas, ventanas_app)
 
 INSTALADO = r"C:\Program Files\NVDA\nvda.exe"
+PORTATIL = r"C:\Local\guyrapu-qa\nvda-2026.3.1"
+PORTATIL_EXE = PORTATIL + r"\nvda.exe"
 SONDAS = [nombre for nombre, datos in trampas.VENTANAS.items()
           if datos.get("sonda")]
 
@@ -99,6 +101,44 @@ class TestGuardia(unittest.TestCase):
         self.assertEqual(resultado.esperar.call_args_list,
                          [mock.call(20.0), mock.call(10.0)])
         resultado.escribir.assert_called_once()
+
+
+class TestEstadoAlEmpezar(unittest.TestCase):
+
+    def test_la_copia_viva_conserva_el_estado_previo(self):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        ruta_estado = Path(carpeta.name) / "estado-carril.json"
+        previo = {"habia": True, "ejecutable": INSTALADO, "pid": 7}
+        ruta_estado.write_text(json.dumps(previo), encoding="utf-8")
+        args = SimpleNamespace(sin_espera=False, una_pc=False,
+                               respaldo_minutos=45, canario=True)
+        with (
+            mock.patch.object(correr, "_guardia", return_value=None),
+            mock.patch.object(
+                correr, "_elegir_copia",
+                return_value=(Path(PORTATIL), INSTALADO, "usar")),
+            mock.patch.object(correr.perfil, "version_esperada",
+                              return_value="2026.3.1"),
+            mock.patch.object(correr.perfil, "ruta_estado",
+                              return_value=ruta_estado),
+            mock.patch.object(
+                correr.nvda_local, "nvda_en_marcha",
+                return_value={"pid": 4, "ejecutable": PORTATIL_EXE}),
+            mock.patch.object(
+                correr.seguridad, "Vigilante",
+                return_value=mock.Mock(cortado=False)),
+            mock.patch.object(correr.seguridad, "crear_respaldo",
+                              return_value=(True, "")),
+            mock.patch.object(correr.seguridad, "borrar_respaldo"),
+            mock.patch.object(correr.devolver, "ejecutar_devolucion",
+                              return_value=True),
+            mock.patch.object(correr, "_con_canario", return_value=0),
+            mock.patch.object(correr.seguridad, "anotar_fin_limpio"),
+        ):
+            correr.ejecutar(args)
+        self.assertEqual(json.loads(ruta_estado.read_text(encoding="utf-8")),
+                         previo)
 
 
 class TestCortado(unittest.TestCase):
