@@ -17971,3 +17971,16 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#. Traductores: fila de la lista de estado sin componentes que mostrar.
+#: guyrapu/ui/preferencias_estado.py
+msgid ""
+"No hay nada que F2 pueda decir. Los componentes se cargan al abrir "
+"Preferencias."
+msgstr "There is nothing F2 can say. The components load when you open Preferences."
+
+#. Traductores: nombre accesible de la lista de lo que dice F2.
+#. Traductores: columna con lo que dice cada componente de F2.
+#: guyrapu/ui/preferencias_estado.py
+msgid "Lo que dice F2"
+msgstr "What F2 says"
+
