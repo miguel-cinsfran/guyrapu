@@ -77,11 +77,29 @@ class GestorFalso:
         pass
 
 
-def _guardian(gestor, ventana_abierta=None, seguir_ventana=None):
+class RelojFalso:
+    def __init__(self, ahora=0.0):
+        self.ahora = ahora
+
+    def __call__(self):
+        return self.ahora
+
+    def avanzar(self, segundos):
+        self.ahora += segundos
+
+
+def _guardian(gestor, ventana_abierta=None, seguir_ventana=None,
+              al_avisar=None, reloj=time.monotonic):
     return guardian_diseno.GuardianDiseno(
         crear_gestor=lambda: gestor,
         ventana_obs_abierta=ventana_abierta,
-        seguir_ventana=seguir_ventana)
+        seguir_ventana=seguir_ventana,
+        al_avisar=al_avisar,
+        reloj=reloj)
+
+
+def _mover(gestor, desplazamiento=2):
+    gestor.elementos_[0]["sceneItemTransform"]["positionX"] += desplazamiento
 
 
 def _elementos_con_chat(desplazamiento=2):
@@ -107,9 +125,14 @@ def _elementos_con_chat(desplazamiento=2):
     return elementos
 
 
-def _ronda(guardian, gestor, recordado=("Uno", DISENO)):
+def _ronda(guardian, gestor, recordado=("Uno", DISENO), logger=None):
     with mock.patch.object(ultimo_diseno, "ultimo", return_value=recordado):
-        guardian._ronda(mock.Mock(), gestor)
+        guardian._ronda(logger or mock.Mock(), gestor)
+
+
+def _aviso(escena="Escena"):
+    return guardian_diseno._(guardian_diseno.FRASE_DISPUTA).format(
+        escena=escena)
 
 
 class TestMantenerDiseno(unittest.TestCase):
@@ -221,6 +244,89 @@ class TestFallo(unittest.TestCase):
             guardian.detener()
         self.assertTrue(vivo)
         logger.warning.assert_not_called()
+
+
+class TestFreno(unittest.TestCase):
+
+    def test_cuatro_rondas_en_30_segundos_frenan_y_avisan_una_vez(self):
+        gestor = GestorFalso([_elemento()])
+        reloj = RelojFalso()
+        avisos = []
+        logger = mock.Mock()
+        guardian = _guardian(gestor, al_avisar=avisos.append, reloj=reloj)
+
+        for _indice in range(4):
+            _mover(gestor)
+            _ronda(guardian, gestor, logger=logger)
+            reloj.avanzar(1)
+
+        self.assertEqual(gestor.aplicaciones, 3)
+        self.assertEqual(avisos, [_aviso()])
+        logger.info.assert_called_once()
+        _formato, escena, veces = logger.info.call_args.args[:3]
+        self.assertEqual(escena, "Escena")
+        self.assertEqual(veces, 4)
+
+        _mover(gestor)
+        _ronda(guardian, gestor, logger=logger)
+        reloj.avanzar(1)
+
+        self.assertEqual(gestor.aplicaciones, 3)
+        self.assertEqual(avisos, [_aviso()])
+        logger.info.assert_called_once()
+
+    def test_rondas_espaciadas_11_segundos_nunca_frenan(self):
+        gestor = GestorFalso([_elemento()])
+        reloj = RelojFalso()
+        avisos = []
+        guardian = _guardian(gestor, al_avisar=avisos.append, reloj=reloj)
+
+        for _indice in range(4):
+            _mover(gestor)
+            _ronda(guardian, gestor)
+            reloj.avanzar(11)
+
+        self.assertEqual(gestor.aplicaciones, 4)
+        self.assertEqual(avisos, [])
+
+    def test_al_cambiar_la_marca_vuelve_a_aplicar(self):
+        gestor = GestorFalso([_elemento()])
+        reloj = RelojFalso()
+        marco = [None]
+        guardian = _guardian(gestor, al_avisar=lambda frase: None,
+                             reloj=reloj)
+
+        with mock.patch.object(ultimo_diseno, "marca",
+                               side_effect=lambda escena: marco[0]):
+            for _indice in range(4):
+                _mover(gestor)
+                _ronda(guardian, gestor)
+                reloj.avanzar(1)
+            self.assertEqual(gestor.aplicaciones, 3)
+
+            marco[0] = 123.0
+            _mover(gestor)
+            _ronda(guardian, gestor)
+
+        self.assertEqual(gestor.aplicaciones, 4)
+
+    def test_otra_escena_no_frenada_sigue_aplicando(self):
+        gestor = GestorFalso([_elemento()])
+        reloj = RelojFalso()
+        guardian = _guardian(gestor, al_avisar=lambda frase: None,
+                             reloj=reloj)
+
+        for _indice in range(4):
+            _mover(gestor)
+            _ronda(guardian, gestor)
+            reloj.avanzar(1)
+        self.assertEqual(gestor.aplicaciones, 3)
+
+        gestor.escena = "Otra"
+        _mover(gestor)
+        _ronda(guardian, gestor)
+
+        self.assertEqual(gestor.aplicaciones, 4)
 
 
 class TestArranque(unittest.TestCase):

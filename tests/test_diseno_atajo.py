@@ -44,11 +44,13 @@ def _ejecutar(gestor, recordado, resultado):
             mock.patch.object(diseno_atajo, "avisar") as avisar, \
             mock.patch.object(diseno_atajo.ultimo_diseno, "ultimo",
                               return_value=recordado), \
+            mock.patch.object(diseno_atajo.ultimo_diseno,
+                              "recordar") as recordar_mock, \
             mock.patch.object(diseno_atajo.aplicar_diseno, "aplicar_diseno",
                               return_value=resultado) as aplicar_mock:
         diseno_atajo.volver_a_aplicar(
             SimpleNamespace(_config={"overlay_puerto": 9000}))
-    return avisar, aplicar_mock
+    return avisar, aplicar_mock, recordar_mock
 
 
 class TestVolverAAplicar(unittest.TestCase):
@@ -57,7 +59,7 @@ class TestVolverAAplicar(unittest.TestCase):
         diseno = disenos_escena.Diseno(
             clase="pantalla_completa", principal="Juego")
         gestor = GestorFalso()
-        avisar, aplicar = _ejecutar(
+        avisar, aplicar, _recordar = _ejecutar(
             gestor, ("Uno", diseno),
             ([("Juego", disenos_escena.ESTADO_AJUSTA)], []))
 
@@ -72,9 +74,19 @@ class TestVolverAAplicar(unittest.TestCase):
         self.assertFalse(avisar.call_args.kwargs.get("error", False))
         self.assertTrue(gestor.cerrado)
 
+    def test_recuerda_el_momento_al_aplicar_el_diseno(self):
+        diseno = disenos_escena.Diseno(
+            clase="pantalla_completa", principal="Juego")
+        gestor = GestorFalso()
+        _avisar, _aplicar, recordar = _ejecutar(
+            gestor, ("Uno", diseno),
+            ([("Juego", disenos_escena.ESTADO_AJUSTA)], []))
+
+        recordar.assert_called_once_with("Escena", "Uno", diseno)
+
     def test_una_escena_sin_diseno_lo_dice_con_sonido_de_error(self):
         gestor = GestorFalso()
-        avisar, aplicar = _ejecutar(gestor, None, None)
+        avisar, aplicar, _recordar = _ejecutar(gestor, None, None)
 
         aplicar.assert_not_called()
         frase, sonido = avisar.call_args.args
@@ -87,7 +99,7 @@ class TestVolverAAplicar(unittest.TestCase):
         with mock.patch.object(
                 diseno_atajo.obs_cliente, "mensaje_de_fallo_obs",
                 return_value="OBS no responde."):
-            avisar, _aplicar = _ejecutar(gestor, None, None)
+            avisar, _aplicar, _recordar = _ejecutar(gestor, None, None)
 
         frase, sonido = avisar.call_args.args
         self.assertEqual(frase, "OBS no responde.")

@@ -9,6 +9,8 @@ guarda un JSON por escena y reutiliza la conversión de `disenos_guardados`.
 
 from __future__ import annotations
 
+import time
+
 from guyrapu.core import archivos, diagnostico, rutas_escena
 from guyrapu.obs import disenos_guardados
 
@@ -18,9 +20,19 @@ logger = diagnostico.obtener_logger(__name__)
 def recordar(escena, nombre, diseno):
     """Guarda el diseño aplicado como el último de esa escena."""
     datos = _leer()
-    datos[escena] = disenos_guardados.a_dict(nombre, diseno)
+    entrada = disenos_guardados.a_dict(nombre, diseno)
+    entrada["aplicado"] = time.time()
+    datos[escena] = entrada
     archivos.escribir_json_atomico(
         rutas_escena.disenos_aplicados(), datos, ensure_ascii=False)
+
+
+def marca(escena):
+    """El momento en que se aplicó el diseño de la escena, o None."""
+    entrada = _leer().get(escena)
+    if not isinstance(entrada, dict):
+        return None
+    return entrada.get("aplicado")
 
 
 def ultimo(escena):

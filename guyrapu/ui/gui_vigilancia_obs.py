@@ -45,7 +45,8 @@ def _actualizar_guardian(frame):
                 ventana_obs_abierta=_panel_obs_abierto,
                 seguir_ventana=lambda: bool(
                     frame._config.get("seguir_ventana_activa", False)),
-                puerto=lambda: chat_en_video.puerto_del_panel(frame._config))
+                puerto=lambda: chat_en_video.puerto_del_panel(frame._config),
+                al_avisar=lambda frase: anunciar_con_sonido(frase, "aviso"))
             frame._guardian_diseno.iniciar()
         return
     guardian = getattr(frame, "_guardian_diseno", None)

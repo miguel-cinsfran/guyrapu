@@ -53,6 +53,19 @@ class TestUltimoDiseno(unittest.TestCase):
         self.ruta.write_text("{ esto no es json", encoding="utf-8")
         self.assertIsNone(ultimo_diseno.ultimo("Escena"))
 
+    def test_recordar_y_marca_devuelven_el_momento(self):
+        with mock.patch.object(ultimo_diseno.time, "time", return_value=123.5):
+            ultimo_diseno.recordar("Escena", "Uno", _diseno())
+        self.assertEqual(ultimo_diseno.marca("Escena"), 123.5)
+
+    def test_una_entrada_sin_aplicado_da_marca_none_y_ultimo_la_lee(self):
+        self.ruta.write_text(
+            '{"Escena": {"nombre": "Uno", "clase": "pantalla_completa",'
+            ' "principal": "Juego"}}',
+            encoding="utf-8")
+        self.assertIsNone(ultimo_diseno.marca("Escena"))
+        self.assertEqual(ultimo_diseno.ultimo("Escena"), ("Uno", _diseno()))
+
     def test_una_entrada_invalida_devuelve_none_sin_romper(self):
         self.ruta.write_text(
             '{"Escena": {"nombre": "Uno", "clase": "desconocida"}}',

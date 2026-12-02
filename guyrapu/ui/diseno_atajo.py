@@ -39,6 +39,7 @@ def _operacion(gestor, config):
     puerto = chat_en_video.puerto_del_panel(config)
     estados, sin_mover = aplicar_diseno.aplicar_diseno(
         gestor, None, escena, diseno, puerto)
+    ultimo_diseno.recordar(escena, nombre, diseno)
     return (disenos_fabrica.resumen(nombre, estados, sin_mover=sin_mover),
             "listo", False)
 

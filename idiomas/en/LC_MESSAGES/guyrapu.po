@@ -5919,6 +5919,15 @@ msgstr "{mes}/{dia}/{anio} {hora}:{minuto}"
 msgid "Grabación guardada: {nombre}"
 msgstr "Recording saved: {nombre}"
 
+#: guyrapu/obs/guardian_diseno.py
+#, python-brace-format
+msgid ""
+"Otra aplicación mueve las fuentes de la escena {escena}. Se dejó de "
+"mantener su diseño hasta que se vuelva a aplicar."
+msgstr ""
+"Another application is moving the sources in scene {escena}. Its layout is "
+"no longer maintained until it is applied again."
+
 #: guyrapu/obs/lienzo_vertical.py guyrapu/obs/obs_cliente.py
 msgid "OBS no pudo completar la operación. Vuelve a intentarlo."
 msgstr "OBS could not complete the operation. Try again."
