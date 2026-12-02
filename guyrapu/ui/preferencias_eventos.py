@@ -217,16 +217,7 @@ class PaginaEventos:
         evento.Skip()
 
     def guardar(self, fijar, memoria):
-        fijar("eventos", "superchat", self._avisos["superchat"])
-        fijar("eventos", "miembro", self._avisos["miembro"])
-        fijar("eventos", "entrada", self._avisos["entrada"])
-        fijar("eventos", "me_gusta", self._avisos["me_gusta"])
-        fijar("eventos", "seguir", self._avisos["seguir"])
-        fijar("eventos", "compartir", self._avisos["compartir"])
-        fijar("eventos", "cofre", self._avisos["cofre"])
-        fijar("eventos", "encuesta", self._avisos["encuesta"])
-        fijar("eventos", "meta", self._avisos["meta"])
-        fijar("eventos", "batalla", self._avisos["batalla"])
-        fijar("eventos", "comando", self._avisos["comando"])
         for clave, _fabrica in EVENTOS:
-            memoria["evento_" + clave] = self._avisos[clave]
+            valor = self._avisos[clave]
+            fijar("eventos", clave, valor)
+            memoria["evento_" + clave] = valor

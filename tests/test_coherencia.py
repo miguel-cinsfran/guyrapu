@@ -17,6 +17,7 @@ from unittest import mock
 from guyrapu.core import tecla_fisica
 from guyrapu.music import atenuacion
 
+from guyrapu.core import avisos_tiktok
 from guyrapu.core import config as cfg
 from guyrapu.core import config_predeterminada as fabrica
 from guyrapu.core import eventos_sonido
@@ -486,6 +487,9 @@ def _pares_con_control():
                 for hijo in ast.walk(nodo):
                     if isinstance(hijo, ast.Return) and hijo.value is not None:
                         con_control.update(_pares_de_cambio(hijo.value))
+    # La página los guarda recorriendo EVENTOS; lo prueba test_preferencias_eventos.
+    con_control.update(("eventos", clave)
+                       for clave, _fabrica in avisos_tiktok.EVENTOS)
     return con_control | _pares_de_atenuacion()
 
 
