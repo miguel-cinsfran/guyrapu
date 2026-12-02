@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de la categoría Eventos del directo y de su guardado.
 
-Abren ventanas. Comprueban el sitio de la categoría, el orden de Tab de la
-página, que guardar escribe en `[eventos]` lo elegido y que Lectura ya no
-tiene listas de eventos.
+Abren ventanas. Comprueban la lista de eventos con su aviso, el cuadro que
+cambia el aviso elegido, los dos grupos de controles y que guardar sigue
+escribiendo en `[eventos]` lo mismo que antes.
 """
 
 import tempfile
@@ -12,8 +12,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import wx
+
 from guyrapu.core import avisos_tiktok
 from guyrapu.core import config
+from guyrapu.core import config_predeterminada as pred
 from guyrapu.ui import gui, gui_preferencias
 from guyrapu.ui import preferencias_transmision
 from guyrapu.voice import motores
@@ -23,43 +26,29 @@ from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
 
 
 # Valores literales, no leídos de la página: así protegen el orden en vez
-# de repetirlo.
+# de repetirlo. (clave, clave en memoria, texto de la fila, valor de fábrica).
 EVENTOS_ESPERADOS = (
-    ("cho_evento_superchat", "evento_superchat", "&Super Chats y regalos:",
-     "Super Chats y regalos"),
-    ("cho_evento_miembro", "evento_miembro", "Mem&bresías:", "Membresías"),
-    ("cho_evento_entrada", "evento_entrada", "&Entradas al directo:",
-     "Entradas al directo"),
-    ("cho_evento_me_gusta", "evento_me_gusta", "Me g&usta:", "Me gusta"),
-    ("cho_evento_seguir", "evento_seguir", "Seguidores nue&vos:",
-     "Seguidores nuevos"),
-    ("cho_evento_compartir", "evento_compartir", "&Directo compartido:",
-     "Directo compartido"),
-    ("cho_evento_cofre", "evento_cofre", "Co&fres:", "Cofres"),
-    ("cho_evento_encuesta", "evento_encuesta", "Encues&tas:", "Encuestas"),
-    ("cho_evento_meta", "evento_meta", "&Metas:", "Metas"),
-    ("cho_evento_batalla", "evento_batalla", "Batal&las:", "Batallas"),
-    ("cho_evento_comando", "evento_comando", "Comandos del c&hat:",
-     "Comandos del chat"),
+    ("superchat", "evento_superchat", "Super Chats y regalos", "principal"),
+    ("miembro", "evento_miembro", "Membresías", "principal"),
+    ("entrada", "evento_entrada", "Entradas al directo", "mostrar"),
+    ("me_gusta", "evento_me_gusta", "Me gusta", "mostrar"),
+    ("seguir", "evento_seguir", "Seguidores nuevos", "principal"),
+    ("compartir", "evento_compartir", "Directo compartido", "principal"),
+    ("cofre", "evento_cofre", "Cofres", "principal"),
+    ("encuesta", "evento_encuesta", "Encuestas", "principal"),
+    ("meta", "evento_meta", "Metas", "principal"),
+    ("batalla", "evento_batalla", "Batallas", "principal"),
+    ("comando", "evento_comando", "Comandos del chat", "lista"),
 )
 
 CONTROLES_EN_ORDEN = (
-    "cho_evento_superchat",
-    "cho_evento_miembro",
-    "cho_evento_entrada",
+    "lista_eventos",
+    "cho_aviso",
     "chk_agrupar_entradas",
     "sp_segundos_entradas",
     "chk_primera_entrada_al_momento",
-    "cho_evento_me_gusta",
     "chk_agrupar_me_gusta",
     "sp_segundos_me_gusta",
-    "cho_evento_seguir",
-    "cho_evento_compartir",
-    "cho_evento_cofre",
-    "cho_evento_encuesta",
-    "cho_evento_meta",
-    "cho_evento_batalla",
-    "cho_evento_comando",
     "cho_sonido_plataformas",
     "chk_decir_plataforma",
 )
@@ -109,6 +98,20 @@ class BaseEventos(unittest.TestCase):
     def _pagina(self, dialogo, titulo):
         return pagina_por_titulo(dialogo, titulo)
 
+    @staticmethod
+    def _elegir_fila(pagina, indice):
+        pagina.lista_eventos.Select(indice)
+        evento = wx.ListEvent(
+            wx.wxEVT_LIST_ITEM_SELECTED, pagina.lista_eventos.GetId())
+        evento.SetIndex(indice)
+        pagina.lista_eventos.GetEventHandler().ProcessEvent(evento)
+
+    @staticmethod
+    def _cambiar_aviso(pagina, valor):
+        pagina.cho_aviso.SetValue(valor)
+        evento = wx.CommandEvent(wx.wxEVT_CHOICE, pagina.cho_aviso.GetId())
+        pagina.cho_aviso.GetEventHandler().ProcessEvent(evento)
+
 
 class TestCategoriaEventos(BaseEventos):
     def test_la_categoria_va_justo_despues_de_la_cola_de_lectura(self):
@@ -119,11 +122,77 @@ class TestCategoriaEventos(BaseEventos):
         self.assertEqual(textos[textos.index("Cola de lectura") + 1],
                          "Eventos del directo")
 
-    def test_la_pagina_tiene_las_listas_y_agrupaciones_en_orden_de_tab(self):
+
+class TestListaDeEventos(BaseEventos):
+    def test_la_lista_tiene_una_fila_por_evento_en_orden_con_su_aviso(self):
+        cambios = {"evento_superchat": "ocultar",
+                   "evento_cofre": "secundaria"}
+        dialogo = self._dialogo(cambios)
+        lista = dialogo.pagina_eventos.lista_eventos
+        self.assertEqual(lista.GetName(), "Eventos")
+        self.assertEqual(
+            [lista.GetColumn(i).GetText()
+             for i in range(lista.GetColumnCount())],
+            ["Evento", "Aviso"])
+        self.assertEqual(lista.GetItemCount(), len(EVENTOS_ESPERADOS))
+        rotulos = dict(avisos_tiktok.MODOS_EVENTO)
+        for indice, (_clave, en_memoria, texto, fabrica) in enumerate(
+                EVENTOS_ESPERADOS):
+            with self.subTest(clave=_clave):
+                valor = cambios.get(en_memoria, fabrica)
+                self.assertEqual(lista.GetItemText(indice, 0), texto)
+                self.assertEqual(lista.GetItemText(indice, 1),
+                                 rotulos[valor])
+
+    def test_al_abrir_la_primera_fila_queda_elegida_y_el_cuadro_muestra_su_aviso(self):
+        dialogo = self._dialogo({"evento_superchat": "ocultar"})
+        pagina = dialogo.pagina_eventos
+        self.assertEqual(pagina.lista_eventos.GetFirstSelected(), 0)
+        self.assertEqual(pagina.cho_aviso.GetName(), "Aviso")
+        self.assertEqual(pagina.cho_aviso.GetValue(), "ocultar")
+
+    def test_elegir_otra_fila_pone_el_cuadro_en_su_aviso(self):
+        dialogo = self._dialogo({"evento_cofre": "secundaria"})
+        pagina = dialogo.pagina_eventos
+        self._elegir_fila(pagina, 6)
+        self.assertEqual(pagina.cho_aviso.GetValue(), "secundaria")
+
+    def test_cambiar_el_cuadro_cambia_la_fila_elegida_y_nada_mas(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_eventos
+        self._elegir_fila(pagina, 3)
+        antes = [pagina.lista_eventos.GetItemText(i, 1)
+                 for i in range(pagina.lista_eventos.GetItemCount())]
+        self._cambiar_aviso(pagina, "ocultar")
+        rotulos = dict(avisos_tiktok.MODOS_EVENTO)
+        for indice in range(len(antes)):
+            with self.subTest(fila=indice):
+                if indice == 3:
+                    self.assertEqual(
+                        pagina.lista_eventos.GetItemText(indice, 1),
+                        rotulos["ocultar"])
+                else:
+                    self.assertEqual(
+                        pagina.lista_eventos.GetItemText(indice, 1),
+                        antes[indice])
+        self.assertEqual(pagina.lista_eventos.GetFirstSelected(), 3)
+
+    def test_una_configuracion_vieja_se_abre_con_sus_avisos(self):
+        dialogo = self._dialogo({"evento_cofre": "secundaria",
+                                 "evento_batalla": "ocultar"})
+        lista = dialogo.pagina_eventos.lista_eventos
+        rotulos = dict(avisos_tiktok.MODOS_EVENTO)
+        self.assertEqual(lista.GetItemText(6, 1), rotulos["secundaria"])
+        self.assertEqual(lista.GetItemText(9, 1), rotulos["ocultar"])
+
+
+class TestOrdenYAccesibilidad(BaseEventos):
+    def test_la_pagina_tiene_los_controles_en_orden_de_tab(self):
         dialogo = self._dialogo()
         pagina = self._pagina(dialogo, "Eventos del directo")
-        por_control = {id(getattr(dialogo, atributo)): atributo
-                       for atributo in CONTROLES_EN_ORDEN}
+        por_control = {
+            id(getattr(dialogo.pagina_eventos, atributo)): atributo
+            for atributo in CONTROLES_EN_ORDEN}
         nombres = []
         pendientes = list(reversed(pagina.GetChildren()))
         while pendientes:
@@ -133,69 +202,21 @@ class TestCategoriaEventos(BaseEventos):
             pendientes.extend(reversed(actual.GetChildren()))
         self.assertEqual(nombres, list(CONTROLES_EN_ORDEN))
 
+    def test_los_dos_grupos_tienen_su_nombre(self):
+        dialogo = self._dialogo()
+        pagina = self._pagina(dialogo, "Eventos del directo")
+        recuadros = [h.GetLabel() for h in pagina.GetChildren()
+                     if isinstance(h, wx.StaticBox)]
+        self.assertEqual(recuadros, ["Agrupación", "Varias plataformas"])
+
+    def test_los_mnemonicos_de_eventos_no_se_repiten(self):
+        dialogo = self._dialogo()
+        pagina = self._pagina(dialogo, "Eventos del directo")
+        letras = _letras_acceso(pagina)
+        self.assertEqual(len(letras), len(set(letras)), letras)
+
 
 class TestControlesEventos(BaseEventos):
-    def test_las_once_listas_tienen_su_nombre_y_su_valor(self):
-        dialogo = self._dialogo({"evento_superchat": "ocultar",
-                                 "evento_cofre": "secundaria"})
-        esperados = {"evento_superchat": "ocultar",
-                     "evento_miembro": "principal",
-                     "evento_entrada": "mostrar",
-                     "evento_me_gusta": "mostrar",
-                     "evento_seguir": "principal",
-                     "evento_compartir": "principal",
-                     "evento_cofre": "secundaria",
-                     "evento_encuesta": "principal",
-                     "evento_meta": "principal",
-                     "evento_batalla": "principal",
-                     "evento_comando": "lista"}
-        for atributo, en_memoria, _etiqueta, nombre in EVENTOS_ESPERADOS:
-            with self.subTest(atributo=atributo):
-                control = getattr(dialogo, atributo)
-                self.assertEqual(control.GetName(), nombre)
-                self.assertEqual(control.GetValue(), esperados[en_memoria])
-
-    def test_cada_lista_ofrece_los_cuatro_modos_en_orden(self):
-        dialogo = self._dialogo()
-        rotulos = [rotulo for _modo, rotulo in
-                   avisos_tiktok.MODOS_EVENTO]
-        for atributo, _en_memoria, _etiqueta, _nombre in EVENTOS_ESPERADOS:
-            with self.subTest(atributo=atributo):
-                control = getattr(dialogo, atributo)
-                self.assertEqual(
-                    [control.GetString(i) for i in range(control.GetCount())],
-                    rotulos)
-
-    def test_las_etiquetas_van_en_el_orden_pedido(self):
-        dialogo = self._dialogo()
-        pagina = self._pagina(dialogo, "Eventos del directo")
-        etiquetas = [h.GetLabel() for h in pagina.GetChildren()
-                     if isinstance(h, gui.wx.StaticText)]
-        esperadas = []
-        for atributo, _m, etiqueta, _n in EVENTOS_ESPERADOS:
-            esperadas.append(etiqueta)
-            if atributo == "cho_evento_entrada":
-                esperadas.append(
-                    "Agrupar entradas durante (segund&os):")
-            if atributo == "cho_evento_me_gusta":
-                esperadas.append("&Agrupar me gusta durante (segundos):")
-        esperadas.append("So&nido propio de cada plataforma:")
-        self.assertEqual(etiquetas, esperadas)
-
-    def test_el_contador_de_me_gusta_va_despues_de_su_lista(self):
-        dialogo = self._dialogo()
-        contador = dialogo.sp_segundos_me_gusta
-        self.assertEqual(contador.GetName(),
-                         "Agrupar me gusta durante, en segundos")
-        self.assertEqual((contador.GetMin(), contador.GetMax()), (1, 120))
-        self.assertEqual(contador.GetValue(), 10)
-        pagina = self._pagina(dialogo, "Eventos del directo")
-        controles = [h for h in pagina.GetChildren()
-                     if isinstance(h, (gui.wx.Choice, gui.wx.SpinCtrl))]
-        indice = controles.index(dialogo.cho_evento_me_gusta)
-        self.assertIs(controles[indice + 1], contador)
-        self.assertIs(controles[indice + 2], dialogo.cho_evento_seguir)
-
     def test_los_controles_de_agrupacion_de_entradas(self):
         dialogo = self._dialogo()
         casilla = dialogo.chk_agrupar_entradas
@@ -206,18 +227,6 @@ class TestControlesEventos(BaseEventos):
             contador.GetName(), "Agrupar entradas durante, en segundos")
         self.assertEqual((contador.GetMin(), contador.GetMax()), (1, 120))
         self.assertEqual(contador.GetValue(), 10)
-        pagina = self._pagina(dialogo, "Eventos del directo")
-        controles = [h for h in pagina.GetChildren()
-                     if isinstance(h, (gui.wx.Choice, gui.wx.SpinCtrl,
-                                       gui.wx.CheckBox))]
-        indice = controles.index(dialogo.cho_evento_entrada)
-        self.assertIs(controles[indice + 1],
-                      dialogo.chk_agrupar_entradas)
-        self.assertIs(controles[indice + 2],
-                      dialogo.sp_segundos_entradas)
-        self.assertIs(controles[indice + 3],
-                      dialogo.chk_primera_entrada_al_momento)
-        self.assertIs(controles[indice + 4], dialogo.cho_evento_me_gusta)
 
     def test_la_casilla_de_primera_entrada_viene_marcada_y_con_su_nombre(self):
         dialogo = self._dialogo()
@@ -252,15 +261,10 @@ class TestControlesEventos(BaseEventos):
         self.assertEqual(
             dialogo.chk_agrupar_me_gusta.GetName(), "Agrupar me gusta")
         self.assertTrue(dialogo.chk_agrupar_me_gusta.GetValue())
-        pagina = self._pagina(dialogo, "Eventos del directo")
-        controles = [h for h in pagina.GetChildren()
-                     if isinstance(h, (gui.wx.Choice, gui.wx.SpinCtrl,
-                                       gui.wx.CheckBox))]
-        indice = controles.index(dialogo.cho_evento_me_gusta)
-        self.assertIs(controles[indice + 1],
-                      dialogo.chk_agrupar_me_gusta)
-        self.assertIs(controles[indice + 2],
-                      dialogo.sp_segundos_me_gusta)
+        self.assertEqual(
+            dialogo.sp_segundos_me_gusta.GetName(),
+            "Agrupar me gusta durante, en segundos")
+        self.assertEqual(dialogo.sp_segundos_me_gusta.GetValue(), 10)
 
     def test_las_casillas_de_agrupacion_tienen_el_fondo_de_la_pagina(self):
         dialogo = self._dialogo()
@@ -280,24 +284,6 @@ class TestControlesEventos(BaseEventos):
             with self.subTest(viejo=viejo):
                 self.assertFalse(hasattr(dialogo, viejo))
 
-    def test_la_grilla_va_directo_en_el_panel_sin_recuadro(self):
-        dialogo = self._dialogo()
-        pagina = self._pagina(dialogo, "Eventos del directo")
-        contenido = pagina.GetSizer().GetChildren()[0].GetSizer()
-        grillas = [it.GetSizer() for it in contenido.GetChildren()
-                   if isinstance(it.GetSizer(), gui.wx.FlexGridSizer)]
-        self.assertEqual(len(grillas), 1)
-        self.assertEqual(grillas[0].GetCols(), 2)
-        for _atributo, _en_memoria, _etiqueta, _nombre in EVENTOS_ESPERADOS:
-            with self.subTest(atributo=_atributo):
-                self.assertIs(getattr(dialogo, _atributo).GetParent(), pagina)
-
-    def test_el_ancho_minimo_de_la_pagina_no_crece(self):
-        # Medido el 24/11/2026 sobre esta página antes de pasarla a las piezas.
-        dialogo = self._dialogo()
-        pagina = self._pagina(dialogo, "Eventos del directo")
-        self.assertLessEqual(pagina.GetSizer().GetMinSize().width, 623)
-
     def test_la_casilla_de_plataformas_no_corta_su_texto(self):
         dialogo = self._dialogo()
         pagina = self._pagina(dialogo, "Eventos del directo")
@@ -305,15 +291,6 @@ class TestControlesEventos(BaseEventos):
         casilla = dialogo.chk_decir_plataforma
         self.assertGreaterEqual(casilla.GetSize().width,
                                 casilla.GetBestSize().width)
-
-    def test_el_hueco_entre_rotulo_y_control_es_de_cuatro_pixeles(self):
-        dialogo = self._dialogo()
-        pagina = self._pagina(dialogo, "Eventos del directo")
-        contenido = pagina.GetSizer().GetChildren()[0].GetSizer()
-        grilla = [it.GetSizer() for it in contenido.GetChildren()
-                  if isinstance(it.GetSizer(), gui.wx.FlexGridSizer)][0]
-        self.assertEqual(grilla.GetHGap(), 4)
-        self.assertEqual(grilla.GetVGap(), 12)
 
     def test_los_controles_de_sonido_y_nombre_de_plataforma(self):
         dialogo = self._dialogo()
@@ -328,17 +305,14 @@ class TestControlesEventos(BaseEventos):
             casilla.GetName(),
             "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats")
         self.assertFalse(casilla.GetValue())
-        pagina = self._pagina(dialogo, "Eventos del directo")
-        controles = [h for h in pagina.GetChildren()
-                     if isinstance(h, (gui.wx.Choice, gui.wx.CheckBox))]
-        indice = controles.index(sonido)
-        self.assertIs(controles[indice + 1], casilla)
 
     def test_guardar_sonido_y_nombre_de_plataforma_en_lectura(self):
         dialogo = self._dialogo()
         dialogo.cho_sonido_plataformas.SetValue("siempre")
         dialogo.chk_decir_plataforma.SetValue(True)
-        with mock.patch.object(gui_preferencias._snd, "reproducir"),                 mock.patch.object(preferencias_transmision, "anunciar"),                 mock.patch.object(dialogo, "EndModal"):
+        with mock.patch.object(gui_preferencias._snd, "reproducir"), \
+                mock.patch.object(preferencias_transmision, "anunciar"), \
+                mock.patch.object(dialogo, "EndModal"):
             dialogo._on_guardar(None)
         self.assertEqual(dialogo._config.get("sonido_plataformas"), "siempre")
         self.assertTrue(dialogo._config.get("decir_plataforma"))
@@ -346,12 +320,6 @@ class TestControlesEventos(BaseEventos):
         parser.read(self.ruta / "config.ini", encoding="utf-8")
         self.assertEqual(parser.get("lectura", "sonido_plataformas"), "siempre")
         self.assertEqual(parser.get("lectura", "decir_plataforma"), "true")
-
-    def test_los_mnemonicos_de_eventos_no_se_repiten(self):
-        dialogo = self._dialogo()
-        pagina = self._pagina(dialogo, "Eventos del directo")
-        letras = _letras_acceso(pagina)
-        self.assertEqual(len(letras), len(set(letras)), letras)
 
 
 class TestLecturaSinEventos(BaseEventos):
@@ -364,9 +332,9 @@ class TestLecturaSinEventos(BaseEventos):
             actual = pendientes.pop()
             nombres.add(actual.GetName())
             pendientes.extend(actual.GetChildren())
-        for atributo, _en_memoria, _etiqueta, _nombre in EVENTOS_ESPERADOS:
-            with self.subTest(atributo=atributo):
-                self.assertNotIn(atributo, nombres)
+        for clave, _en_memoria, _texto, _fabrica in EVENTOS_ESPERADOS:
+            with self.subTest(clave=clave):
+                self.assertNotIn("cho_evento_" + clave, nombres)
         recuadros = [h for h in pagina.GetChildren()
                      if isinstance(h, gui.wx.StaticBox)]
         self.assertFalse(any(c.GetLabel() == "Eventos del directo"
@@ -374,42 +342,29 @@ class TestLecturaSinEventos(BaseEventos):
 
 
 class TestGuardarEventos(BaseEventos):
-    def test_guardar_comandos_del_chat_escribe_la_seccion_eventos(self):
-        dialogo = self._dialogo()
-        self.assertEqual(dialogo.cho_evento_comando.GetValue(), "lista")
-        dialogo.cho_evento_comando.SetValue("principal")
+    def test_guardar_escribe_el_valor_cambiado_y_deja_los_demas(self):
+        dialogo = self._dialogo({"evento_superchat": "ocultar"})
+        pagina = dialogo.pagina_eventos
+        self._elegir_fila(pagina, 3)
+        self._cambiar_aviso(pagina, "secundaria")
         with mock.patch.object(gui_preferencias._snd, "reproducir"), \
                 mock.patch.object(preferencias_transmision, "anunciar"), \
                 mock.patch.object(dialogo, "EndModal"):
             dialogo._on_guardar(None)
-        self.assertEqual(dialogo._config.get("evento_comando"), "principal")
-        parser = config._mk_parser()
-        parser.read(self.ruta / "config.ini", encoding="utf-8")
-        self.assertEqual(parser.get("eventos", "comando"), "principal")
-
-    def test_guardar_encuestas_en_ocultar_escribe_la_seccion_eventos(self):
-        dialogo = self._dialogo()
-        dialogo.cho_evento_superchat.SetValue("ocultar")
-        dialogo.cho_evento_cofre.SetValue("secundaria")
-        dialogo.cho_evento_encuesta.SetValue("ocultar")
-        dialogo.cho_evento_meta.SetValue("secundaria")
-        dialogo.cho_evento_batalla.SetValue("mostrar")
-        with mock.patch.object(gui_preferencias._snd, "reproducir"), \
-                mock.patch.object(preferencias_transmision, "anunciar"), \
-                mock.patch.object(dialogo, "EndModal"):
-            dialogo._on_guardar(None)
+        self.assertEqual(dialogo._config.get("evento_me_gusta"), "secundaria")
         self.assertEqual(dialogo._config.get("evento_superchat"), "ocultar")
-        self.assertEqual(dialogo._config.get("evento_cofre"), "secundaria")
-        self.assertEqual(dialogo._config.get("evento_encuesta"), "ocultar")
-        self.assertEqual(dialogo._config.get("evento_meta"), "secundaria")
-        self.assertEqual(dialogo._config.get("evento_batalla"), "mostrar")
         parser = config._mk_parser()
         parser.read(self.ruta / "config.ini", encoding="utf-8")
+        self.assertEqual(parser.get("eventos", "me_gusta"), "secundaria")
         self.assertEqual(parser.get("eventos", "superchat"), "ocultar")
-        self.assertEqual(parser.get("eventos", "cofre"), "secundaria")
-        self.assertEqual(parser.get("eventos", "encuesta"), "ocultar")
-        self.assertEqual(parser.get("eventos", "meta"), "secundaria")
-        self.assertEqual(parser.get("eventos", "batalla"), "mostrar")
+        for clave, _fabrica in avisos_tiktok.EVENTOS:
+            with self.subTest(clave=clave):
+                self.assertTrue(parser.has_option("eventos", clave))
+
+    def test_los_valores_de_fabrica_coinciden_con_la_config(self):
+        for clave, fabrica in avisos_tiktok.EVENTOS:
+            with self.subTest(clave=clave):
+                self.assertEqual(fabrica, pred.obtener("eventos", clave))
 
 
 if __name__ == "__main__":

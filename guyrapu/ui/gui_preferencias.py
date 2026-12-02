@@ -253,7 +253,7 @@ class PreferenciasDialog(wx.Dialog):
             self._set("cola", "estrategia", estrategia)
             c["estrategia"] = estrategia
         for nombre in ("pagina_transmision", "pagina_camara", "pagina_musica",
-                       "pagina_estado"):
+                       "pagina_estado", "pagina_eventos"):
             pagina = getattr(self, nombre, None)
             if pagina is not None:
                 pagina.guardar(self._set, c)

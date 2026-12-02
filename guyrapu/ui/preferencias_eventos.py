@@ -4,9 +4,11 @@
 
 Por composición, igual que `PaginaLectura`: recibe en el constructor lo que
 necesita del diálogo (el dict de config y dos helpers como funciones) y
-expone `construir(parent)`, que devuelve el panel. Los controles conservan
-nombre, rótulo, `name=` y orden; el diálogo los reexporta como atributos
-propios para las pruebas y la tabla.
+expone `construir(parent)`, que devuelve el panel. La página guarda en su
+`guardar` el aviso elegido de cada evento; los demás controles siguen en la
+tabla de opciones simples. Los controles conservan nombre, rótulo, `name=` y
+orden; el diálogo los reexporta como atributos propios para las pruebas y la
+tabla.
 """
 
 from __future__ import annotations
@@ -17,9 +19,10 @@ from guyrapu.core.avisos_tiktok import EVENTOS, MODOS_EVENTO
 from guyrapu.core import plataformas
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import formulario
-from guyrapu.ui.accesibilidad import ContadorAccesible
-from guyrapu.ui.tema import _T, _tc
-from guyrapu.ui.preferencias_comun import EleccionTexto
+from guyrapu.ui.accesibilidad import ContadorAccesible, nombre_accesible
+from guyrapu.ui.lista_acciones import ListaConAcciones
+from guyrapu.ui.preferencias_comun import EleccionTexto, nombre_de_etiqueta
+from guyrapu.ui.tema import _T, _pintar, _tc
 
 
 _EVENTOS = {
@@ -36,14 +39,15 @@ _EVENTOS = {
     "comando": N_("Comandos del c&hat:"),
 }
 
+# Traductores: fila de la lista de eventos sin eventos que mostrar.
+VACIO = N_(
+    "No hay eventos. Aquí aparecen los avisos del directo con su modo. "
+    "La app los carga al abrir Preferencias.")
 
+
+# Los controles que siguen en la tabla de opciones simples. Los avisos de los
+# eventos salen de la lista y los guarda `guardar`.
 OPCIONES_EVENTOS = (
-    ("cho_evento_superchat", "eventos", "superchat", "evento_superchat",
-     str, "principal"),
-    ("cho_evento_miembro", "eventos", "miembro", "evento_miembro",
-     str, "principal"),
-    ("cho_evento_entrada", "eventos", "entrada", "evento_entrada",
-     str, "mostrar"),
     ("chk_agrupar_entradas", "tiktok", "agrupar_entradas",
      "tiktok_agrupar_entradas", bool, True),
     ("sp_segundos_entradas", "tiktok", "segundos_entradas",
@@ -51,26 +55,10 @@ OPCIONES_EVENTOS = (
     ("chk_primera_entrada_al_momento", plataformas.TIKTOK,
      "primera_entrada_al_momento",
      "tiktok_primera_entrada_al_momento", bool, True),
-    ("cho_evento_me_gusta", "eventos", "me_gusta", "evento_me_gusta",
-     str, "mostrar"),
     ("chk_agrupar_me_gusta", "tiktok", "agrupar_me_gusta",
      "tiktok_agrupar_me_gusta", bool, True),
     ("sp_segundos_me_gusta", "tiktok", "segundos_me_gusta",
      "tiktok_segundos_me_gusta", int, 10),
-    ("cho_evento_seguir", "eventos", "seguir", "evento_seguir",
-     str, "principal"),
-    ("cho_evento_compartir", "eventos", "compartir", "evento_compartir",
-     str, "principal"),
-    ("cho_evento_cofre", "eventos", "cofre", "evento_cofre",
-     str, "principal"),
-    ("cho_evento_encuesta", "eventos", "encuesta", "evento_encuesta",
-     str, "principal"),
-    ("cho_evento_meta", "eventos", "meta", "evento_meta",
-     str, "principal"),
-    ("cho_evento_batalla", "eventos", "batalla", "evento_batalla",
-     str, "principal"),
-    ("cho_evento_comando", "eventos", "comando", "evento_comando",
-     str, "lista"),
     ("cho_sonido_plataformas", "lectura", "sonido_plataformas",
      "sonido_plataformas", str, "varios"),
     ("chk_decir_plataforma", "lectura", "decir_plataforma",
@@ -79,88 +67,166 @@ OPCIONES_EVENTOS = (
 
 
 class PaginaEventos:
-    """Página Eventos del directo: qué se hace con cada evento."""
+    """Página Eventos del directo: la lista de eventos y su aviso."""
 
     def __init__(self, config, fila_label, make_panel):
         self._config = config
         self._fila_label = fila_label
         self._make_panel = make_panel
+        self._avisos = {}
+        self._rotulos_modo = dict(MODOS_EVENTO)
+        self._valores_modo = tuple(valor for valor, _rotulo in MODOS_EVENTO)
 
     def construir(self, parent):
         p = self._make_panel(parent, "PagEventos")
         contenido = wx.BoxSizer(wx.VERTICAL)
-        grilla = wx.FlexGridSizer(
-            0, 2, formulario.CONTROL_A_ETIQUETA,
-            formulario.ETIQUETA_A_CONTROL)
-        grilla.AddGrowableCol(1, 1)
-        for clave, _fabrica in EVENTOS:
-            texto = _(_EVENTOS[clave])
-            grilla.Add(self._fila_label(p, texto), 0,
-                       wx.ALIGN_CENTER_VERTICAL)
-            lista = EleccionTexto(
-                p, [(valor, _(rotulo)) for valor, rotulo in MODOS_EVENTO],
-                name=texto.replace("&", "").rstrip(":"))
-            _tc(lista)
-            setattr(self, "cho_evento_" + clave, lista)
-            grilla.Add(lista, 0, wx.EXPAND)
-            self._agregar_agrupaciones(grilla, p, clave)
-        self._agregar_plataformas(grilla, p)
-        contenido.Add(grilla, 1, wx.EXPAND)
-        formulario.agregar_casillas(contenido, (self.chk_decir_plataforma,))
+        self._cargar_avisos()
+        self._crear_lista(p, contenido)
+        self._crear_aviso(p, contenido)
+        self._refrescar_filas()
+        self._crear_agrupacion(p, contenido)
+        self._crear_plataformas(p, contenido)
         formulario.armar_pagina(p, contenido)
+        self._ajustar_columnas()
         return p
 
-    def _agregar_agrupaciones(self, grilla, p, clave):
-        if clave == "entrada":
-            self._agregar_agrupacion(
-                grilla, p, "agrupar_entradas",
-                _("Agrupar ent&radas"), _("Agrupar entradas"),
-                _("Agrupar entradas durante (segund&os):"),
-                _("Agrupar entradas durante, en segundos"),
-                "sp_segundos_entradas")
-            grilla.Add((0, 0), 0)
-            casilla = wx.CheckBox(
-                p, label=_("Av&isar al momento la primera entrada"),
-                name=_("Avisar al momento la primera entrada"))
-            casilla.SetForegroundColour(_T.text)
-            self.chk_primera_entrada_al_momento = casilla
-            grilla.Add(casilla, 0, wx.EXPAND)
-        if clave == "me_gusta":
-            self._agregar_agrupacion(
-                grilla, p, "agrupar_me_gusta",
-                _("Agru&par me gusta"), _("Agrupar me gusta"),
-                _("&Agrupar me gusta durante (segundos):"),
-                _("Agrupar me gusta durante, en segundos"),
-                "sp_segundos_me_gusta")
+    def _cargar_avisos(self):
+        for clave, fabrica in EVENTOS:
+            valor = self._config.get("evento_" + clave, fabrica)
+            if valor not in self._valores_modo:
+                valor = self._valores_modo[0]
+            self._avisos[clave] = valor
 
-    def _agregar_plataformas(self, grilla, p):
-        texto_sonido = _("Sonido propio de cada plataforma")
-        grilla.Add(self._fila_label(
-            p, _("So&nido propio de cada plataforma:")), 0,
-            wx.ALIGN_CENTER_VERTICAL)
+    def _crear_lista(self, p, contenido):
+        self.lista_eventos = wx.ListCtrl(
+            p, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, name=_("Eventos"))
+        _pintar(self.lista_eventos, _T.field, _T.text)
+        # Traductores: nombre accesible de la lista de eventos del directo.
+        nombre_accesible(self.lista_eventos, _("Eventos"))
+        # Traductores: columna con el nombre de cada evento del directo.
+        self.lista_eventos.InsertColumn(0, _("Evento"))
+        # Traductores: columna con el aviso elegido para cada evento.
+        self.lista_eventos.InsertColumn(1, _("Aviso"))
+        self.lista_eventos.Bind(wx.EVT_SIZE, self._al_tamanio_lista)
+        self.lista_eventos.Bind(wx.EVT_LIST_ITEM_SELECTED,
+                                self._al_elegir_evento)
+        self._pieza = ListaConAcciones(
+            self.lista_eventos, (), _(VACIO))
+        contenido.Add(self.lista_eventos, 1, wx.EXPAND)
+
+    def _crear_aviso(self, p, contenido):
+        rotulo = self._fila_label(p, _("A&viso:"))
+        self.cho_aviso = EleccionTexto(
+            p, [(valor, _(rotulo)) for valor, rotulo in MODOS_EVENTO],
+            name=_("Aviso"))
+        _tc(self.cho_aviso)
+        self.cho_aviso.Bind(wx.EVT_CHOICE, self._al_cambiar_aviso)
+        formulario.agregar_fila(contenido, rotulo, self.cho_aviso)
+
+    def _refrescar_filas(self):
+        filas = [
+            (nombre_de_etiqueta(_(_EVENTOS[clave])),
+             _(self._rotulos_modo[self._avisos[clave]]))
+            for clave, _fabrica in EVENTOS]
+        self._pieza.fijar(filas)
+        self.cho_aviso.SetValue(self._avisos[EVENTOS[0][0]])
+
+    def _crear_agrupacion(self, p, contenido):
+        grupo = formulario.agregar_seccion(contenido, p, _("Agrupación"))
+        self.chk_agrupar_entradas = self._casilla(
+            p, _("Agrupar ent&radas"), _("Agrupar entradas"))
+        formulario.agregar_bloque(grupo, self.chk_agrupar_entradas)
+        rotulo = self._fila_label(
+            p, _("Agrupar entradas durante (segund&os):"))
+        self.sp_segundos_entradas = self._contador(
+            p, _("Agrupar entradas durante, en segundos"))
+        formulario.agregar_fila(grupo, rotulo, self.sp_segundos_entradas,
+                                numerico=True)
+        self.chk_primera_entrada_al_momento = self._casilla(
+            p, _("Av&isar al momento la primera entrada"),
+            _("Avisar al momento la primera entrada"))
+        formulario.agregar_bloque(grupo, self.chk_primera_entrada_al_momento)
+        self.chk_agrupar_me_gusta = self._casilla(
+            p, _("Agru&par me gusta"), _("Agrupar me gusta"))
+        formulario.agregar_bloque(grupo, self.chk_agrupar_me_gusta)
+        rotulo = self._fila_label(
+            p, _("&Agrupar me gusta durante (segundos):"))
+        self.sp_segundos_me_gusta = self._contador(
+            p, _("Agrupar me gusta durante, en segundos"))
+        formulario.agregar_fila(grupo, rotulo, self.sp_segundos_me_gusta,
+                                numerico=True)
+
+    def _crear_plataformas(self, p, contenido):
+        grupo = formulario.agregar_seccion(
+            contenido, p, _("Varias plataformas"))
+        rotulo = self._fila_label(
+            p, _("So&nido propio de cada plataforma:"))
         self.cho_sonido_plataformas = EleccionTexto(
             p, (("varios", _("Solo con varios chats")),
                 ("siempre", _("Siempre")),
                 ("nunca", _("Nunca"))),
-            name=texto_sonido)
+            name=_("Sonido propio de cada plataforma"))
         _tc(self.cho_sonido_plataformas)
-        grilla.Add(self.cho_sonido_plataformas, 0, wx.EXPAND)
-        self.chk_decir_plataforma = wx.CheckBox(
-            p, label=_("Anunciar &qué plataforma tiene cada mensaje cuando hay varios chats"),
-            name=_("Anunciar qué plataforma tiene cada mensaje cuando hay varios chats"))
-        self.chk_decir_plataforma.SetForegroundColour(_T.text)
+        formulario.agregar_fila(grupo, rotulo, self.cho_sonido_plataformas)
+        self.chk_decir_plataforma = self._casilla(
+            p, _("Anunciar &qué plataforma tiene cada mensaje cuando hay varios chats"),
+            _("Anunciar qué plataforma tiene cada mensaje cuando hay varios chats"))
+        formulario.agregar_bloque(grupo, self.chk_decir_plataforma)
 
-    def _agregar_agrupacion(self, grilla, padre, clave, etiqueta, nombre,
-                            etiqueta_contador, nombre_contador, atributo):
-        casilla = wx.CheckBox(padre, label=etiqueta, name=nombre)
+    def _casilla(self, p, etiqueta, nombre):
+        casilla = wx.CheckBox(p, label=etiqueta, name=nombre)
         casilla.SetForegroundColour(_T.text)
-        setattr(self, "chk_" + clave, casilla)
-        grilla.Add((0, 0), 0)
-        grilla.Add(casilla, 0, wx.EXPAND)
-        grilla.Add(self._fila_label(padre, etiqueta_contador), 0,
-                   wx.ALIGN_CENTER_VERTICAL)
-        contador = ContadorAccesible(padre, min=1, max=120,
-                                     name=nombre_contador)
+        return casilla
+
+    def _contador(self, p, nombre):
+        contador = ContadorAccesible(p, min=1, max=120, name=nombre)
         _tc(contador)
-        setattr(self, atributo, contador)
-        grilla.Add(contador, 0)
+        return contador
+
+    def _al_tamanio_lista(self, evento):
+        self._ajustar_columnas()
+        evento.Skip()
+
+    def _ajustar_columnas(self):
+        ancho = self.lista_eventos.GetClientSize().width
+        if ancho <= 0:
+            return
+        textos = [self.lista_eventos.GetItemText(i, 0)
+                  for i in range(self.lista_eventos.GetItemCount())]
+        medido = max((self.lista_eventos.GetTextExtent(texto)[0]
+                      for texto in textos), default=0)
+        primera = min(medido + formulario.ENTRE_CASILLAS, ancho * 3 // 5)
+        self.lista_eventos.SetColumnWidth(0, primera)
+        self.lista_eventos.SetColumnWidth(1, ancho - primera)
+
+    def _al_elegir_evento(self, evento):
+        indice = evento.GetIndex()
+        if 0 <= indice < len(EVENTOS):
+            clave = EVENTOS[indice][0]
+            self.cho_aviso.SetValue(self._avisos[clave])
+        evento.Skip()
+
+    def _al_cambiar_aviso(self, evento):
+        indice = self._pieza.indice()
+        if indice is not None:
+            clave = EVENTOS[indice][0]
+            valor = self.cho_aviso.GetValue()
+            self._avisos[clave] = valor
+            self.lista_eventos.SetItem(
+                indice, 1, _(self._rotulos_modo[valor]))
+        evento.Skip()
+
+    def guardar(self, fijar, memoria):
+        fijar("eventos", "superchat", self._avisos["superchat"])
+        fijar("eventos", "miembro", self._avisos["miembro"])
+        fijar("eventos", "entrada", self._avisos["entrada"])
+        fijar("eventos", "me_gusta", self._avisos["me_gusta"])
+        fijar("eventos", "seguir", self._avisos["seguir"])
+        fijar("eventos", "compartir", self._avisos["compartir"])
+        fijar("eventos", "cofre", self._avisos["cofre"])
+        fijar("eventos", "encuesta", self._avisos["encuesta"])
+        fijar("eventos", "meta", self._avisos["meta"])
+        fijar("eventos", "batalla", self._avisos["batalla"])
+        fijar("eventos", "comando", self._avisos["comando"])
+        for clave, _fabrica in EVENTOS:
+            memoria["evento_" + clave] = self._avisos[clave]

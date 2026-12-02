@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de la tabla de opciones simples de Preferencias.
 
-La lista de 57 va literal en este módulo, no se lee de la tabla nueva:
+La lista de 51 va literal en este módulo, no se lee de la tabla nueva:
 así protege la tabla en vez de repetirla.
 """
 
@@ -34,22 +34,11 @@ OPCIONES_ESPERADAS = [
     ("chk_avisos_cuadro", "ui", "avisos_cuadro", "avisos_cuadro", bool),
     ("chk_emojis", "texto", "limpiar_emojis", "limpiar_emojis", bool),
     ("chk_urls", "texto", "eliminar_urls", "eliminar_urls", bool),
-    ("cho_evento_superchat", "eventos", "superchat", "evento_superchat", str),
-    ("cho_evento_miembro", "eventos", "miembro", "evento_miembro", str),
-    ("cho_evento_entrada", "eventos", "entrada", "evento_entrada", str),
     ("chk_agrupar_entradas", "tiktok", "agrupar_entradas", "tiktok_agrupar_entradas", bool),
     ("sp_segundos_entradas", "tiktok", "segundos_entradas", "tiktok_segundos_entradas", int),
     ("chk_primera_entrada_al_momento", "tiktok", "primera_entrada_al_momento", "tiktok_primera_entrada_al_momento", bool),
-    ("cho_evento_me_gusta", "eventos", "me_gusta", "evento_me_gusta", str),
     ("chk_agrupar_me_gusta", "tiktok", "agrupar_me_gusta", "tiktok_agrupar_me_gusta", bool),
     ("sp_segundos_me_gusta", "tiktok", "segundos_me_gusta", "tiktok_segundos_me_gusta", int),
-    ("cho_evento_seguir", "eventos", "seguir", "evento_seguir", str),
-    ("cho_evento_compartir", "eventos", "compartir", "evento_compartir", str),
-    ("cho_evento_cofre", "eventos", "cofre", "evento_cofre", str),
-    ("cho_evento_encuesta", "eventos", "encuesta", "evento_encuesta", str),
-    ("cho_evento_meta", "eventos", "meta", "evento_meta", str),
-    ("cho_evento_batalla", "eventos", "batalla", "evento_batalla", str),
-    ("cho_evento_comando", "eventos", "comando", "evento_comando", str),
     ("sp_long", "texto", "max_longitud_mensaje", "max_longitud_mensaje", int),
     ("cho_lectura_recientes", "lectura", "recientes", "lectura_recientes", str),
     ("chk_lectura_atajos_globales", "lectura", "atajos_globales", "lectura_atajos_globales", bool),
@@ -124,17 +113,6 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                 config[en_memoria] = {"musica_decir": "artista",
                                       "lectura_recientes": "voz",
                                       "idioma": "es",
-                                      "evento_superchat": "ocultar",
-                                      "evento_miembro": "secundaria",
-                                      "evento_entrada": "ocultar",
-                                      "evento_me_gusta": "secundaria",
-                                      "evento_seguir": "ocultar",
-                                      "evento_compartir": "ocultar",
-                                      "evento_cofre": "secundaria",
-                                      "evento_encuesta": "secundaria",
-                                      "evento_meta": "secundaria",
-                                      "evento_batalla": "secundaria",
-                                      "evento_comando": "principal",
                                       "sonido_plataformas": "siempre",
                                       "traducir_que": "solo_voz",
                                       "traducir_idioma_original": "abreviado",
@@ -144,11 +122,11 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                 config[en_memoria] = por_defecto + 1
         return config
 
-    def test_tabla_tiene_62_filas_sin_repetir_y_cada_atributo_existe(self):
+    def test_tabla_tiene_51_filas_sin_repetir_y_cada_atributo_existe(self):
         tabla = gui_preferencias._OPCIONES_SIMPLES
-        self.assertEqual(len(tabla), 62)
+        self.assertEqual(len(tabla), 51)
         atributos = [fila[0] for fila in tabla]
-        self.assertEqual(len(set(atributos)), 62)
+        self.assertEqual(len(set(atributos)), 51)
         dialogo = self._dialogo()
         for atributo in atributos:
             with self.subTest(atributo=atributo):
@@ -194,17 +172,6 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                 control.SetValue({"musica_decir": "artista",
                                   "lectura_recientes": "voz",
                                   "idioma": "es",
-                                  "evento_superchat": "ocultar",
-                                  "evento_miembro": "secundaria",
-                                  "evento_entrada": "ocultar",
-                                  "evento_me_gusta": "secundaria",
-                                  "evento_seguir": "ocultar",
-                                  "evento_compartir": "ocultar",
-                                  "evento_cofre": "secundaria",
-                                  "evento_encuesta": "secundaria",
-                                  "evento_meta": "secundaria",
-                                  "evento_batalla": "secundaria",
-                                  "evento_comando": "principal",
                                   "traducir_que": "solo_voz",
                                   "traducir_idioma_original": "abreviado",
                                   "traducir_destino": "en"}.get(

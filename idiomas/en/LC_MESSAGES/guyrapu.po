@@ -17984,3 +17984,34 @@ msgstr "There is nothing F2 can say. The components load when you open Preferenc
 msgid "Lo que dice F2"
 msgstr "What F2 says"
 
+#. Traductores: fila de la lista de eventos sin eventos que mostrar.
+#: guyrapu/ui/preferencias_eventos.py
+msgid ""
+"No hay eventos. Aquí aparecen los avisos del directo con su modo. La app "
+"los carga al abrir Preferencias."
+msgstr ""
+"There are no events. Live alerts and their mode appear here. The app loads "
+"them when you open Preferences."
+
+#. Traductores: columna con el nombre de cada evento del directo.
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Evento"
+msgstr "Event"
+
+#. Traductores: columna con el aviso elegido para cada evento.
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Aviso"
+msgstr "Alert"
+
+#: guyrapu/ui/preferencias_eventos.py
+msgid "A&viso:"
+msgstr "A&lert:"
+
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Agrupación"
+msgstr "Grouping"
+
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Varias plataformas"
+msgstr "Multiple platforms"
+
