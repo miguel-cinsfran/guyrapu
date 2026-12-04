@@ -157,6 +157,13 @@ class TestAtender(unittest.TestCase):
             _pedido("obs_profile_set", {"fps": 60}), solo=True)
         self.assertIs(respuesta["ok"], False)
         self.assertEqual(respuesta["parts"][0]["text"], modulo.SOLO_MIRAR)
+    def test_solo_mirar_rechaza_las_dos_herramientas_de_escena(self):
+        for nombre in ("scene_source_set", "scene_undo"):
+            with self.subTest(herramienta=nombre):
+                respuesta = self._atender(_pedido(nombre), solo=True)
+                self.assertIs(respuesta["ok"], False)
+                self.assertEqual(
+                    respuesta["parts"][0]["text"], modulo.SOLO_MIRAR)
 
     def test_sin_solo_mirar_la_de_escritura_no_se_rechaza_por_eso(self):
         registro = ({

@@ -95,10 +95,11 @@ class TestAyudante(unittest.TestCase):
         nombres = [herramienta.name for herramienta in lista.tools]
         self.assertEqual(nombres, [
             "status_get", "guide_get", "scene_list", "scene_get",
-            "scene_image_get", "obs_profile_get", "obs_profile_set",
-            "problem_report_get"])
+            "scene_image_get", "scene_source_set", "scene_undo",
+            "obs_profile_get", "obs_profile_set", "problem_report_get"])
         for herramienta in lista.tools:
-            if herramienta.name == "obs_profile_set":
+            if herramienta.name in ("obs_profile_set", "scene_source_set",
+                                    "scene_undo"):
                 self.assertIs(herramienta.annotations.read_only_hint, False)
                 self.assertIs(herramienta.annotations.destructive_hint, False)
                 continue

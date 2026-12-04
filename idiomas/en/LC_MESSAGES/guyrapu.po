@@ -18483,3 +18483,83 @@ msgstr "Could not build the report: {motivo}"
 msgid "Informar de un &problema…"
 msgstr "Report a &problem…"
 
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "There is no scene named {escena}. The scenes are: {escenas}"
+msgstr "There is no scene named {escena}. The scenes are: {escenas}"
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid ""
+"There is no source named {fuente} in the scene {escena}. The sources are: "
+"{fuentes}"
+msgstr ""
+"There is no source named {fuente} in the scene {escena}. The sources are: "
+"{fuentes}"
+
+#: guyrapu/mcp/obs_escena.py
+msgid ""
+"Guyrapu is streaming: this configures OBS, it does not drive the live "
+"stream. Stop streaming first."
+msgstr ""
+"Guyrapu is streaming: this configures OBS, it does not drive the live "
+"stream. Stop streaming first."
+
+#: guyrapu/mcp/obs_escena.py
+msgid "The argument height_percent is used only with width_percent."
+msgstr "The argument height_percent is used only with width_percent."
+
+#: guyrapu/mcp/obs_escena.py
+msgid "There is nothing to undo."
+msgstr "There is nothing to undo."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Changed {fuente} in the scene {escena}: {cambios}."
+msgstr "Changed {fuente} in the scene {escena}: {cambios}."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Undid the last change in {fuente}."
+msgstr "Undid the last change in {fuente}."
+
+#: guyrapu/mcp/obs_escena.py
+msgid "al frente"
+msgstr "to the front"
+
+#: guyrapu/mcp/obs_escena.py
+msgid "un paso adelante"
+msgstr "one step forward"
+
+#: guyrapu/mcp/obs_escena.py
+msgid "un paso atrás"
+msgstr "one step backward"
+
+#: guyrapu/mcp/obs_escena.py
+msgid "al fondo"
+msgstr "to the back"
+
+#: guyrapu/mcp/obs_escena.py
+msgid "restablecida"
+msgstr "reset"
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format, python-format
+msgid "{p}% del ancho"
+msgstr "{p}% of the width"
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format, python-format
+msgid "{p}% del alto"
+msgstr "{p}% of the height"
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Una aplicación de IA cambió {fuente} en la escena {escena}: {cambios}."
+msgstr "An AI application changed {fuente} in the scene {escena}: {cambios}."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Una aplicación de IA deshizo su último cambio en {fuente}."
+msgstr "An AI application undid its last change in {fuente}."
+

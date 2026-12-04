@@ -5,6 +5,9 @@
 import unittest
 
 from guyrapu.mcp import herramientas
+from guyrapu.obs import obs_disposicion
+
+ESCRITURA = ("scene_source_set", "scene_undo", "obs_profile_set")
 
 
 class TestRegistro(unittest.TestCase):
@@ -13,8 +16,8 @@ class TestRegistro(unittest.TestCase):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
         self.assertEqual(nombres, [
             "status_get", "guide_get", "scene_list", "scene_get",
-            "scene_image_get", "obs_profile_get", "obs_profile_set",
-            "problem_report_get"])
+            "scene_image_get", "scene_source_set", "scene_undo",
+            "obs_profile_get", "obs_profile_set", "problem_report_get"])
 
     def test_no_hay_nombres_repetidos(self):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
@@ -37,15 +40,21 @@ class TestRegistro(unittest.TestCase):
                     with self.subTest(propiedad=nombre):
                         self.assertTrue(regla.get("description", "").strip())
 
-    def test_las_de_lectura_dan_anotaciones_de_lectura(self):
+    def test_las_de_lectura_son_de_lectura_y_las_de_cambio_no(self):
         for entrada in herramientas.REGISTRO:
             if not entrada["lectura"]:
                 continue
             with self.subTest(herramienta=entrada["name"]):
-                self.assertIs(entrada["lectura"], True)
-                self.assertEqual(
-                    herramientas.anotaciones(entrada),
-                    {"readOnlyHint": True, "destructiveHint": False})
+                if entrada["name"] in ESCRITURA:
+                    self.assertIs(entrada["lectura"], False)
+                    self.assertEqual(
+                        herramientas.anotaciones(entrada),
+                        {"readOnlyHint": False, "destructiveHint": False})
+                else:
+                    self.assertIs(entrada["lectura"], True)
+                    self.assertEqual(
+                        herramientas.anotaciones(entrada),
+                        {"readOnlyHint": True, "destructiveHint": False})
 
     def test_obs_profile_set_no_es_de_lectura_y_se_deshace(self):
         entrada = herramientas.buscar("obs_profile_set")
@@ -81,7 +90,8 @@ class TestRegistro(unittest.TestCase):
                 herramientas.buscar(nombre)["hilo"],
                 herramientas.HILO_INTERFAZ)
         for nombre in ("scene_list", "scene_get", "scene_image_get",
-                       "obs_profile_get", "obs_profile_set"):
+                       "scene_source_set", "scene_undo", "obs_profile_get",
+                       "obs_profile_set"):
             self.assertEqual(
                 herramientas.buscar(nombre)["hilo"],
                 herramientas.HILO_TRABAJO)
@@ -123,6 +133,37 @@ class TestRegistro(unittest.TestCase):
             "(winget install --id GitHub.cli) and to sign in (gh auth login). "
             "If the user has no GitHub account, save the report to a file and "
             "tell them where it is."))
+
+
+    def test_scene_source_set_declara_todos_los_cambios(self):
+        entrada = herramientas.buscar("scene_source_set")
+        propiedades = entrada["input_schema"]["properties"]
+        self.assertEqual(entrada["description"], (
+            "Move, resize, show or hide, reorder or fit a source in an OBS "
+            "scene, like the scene editor of Guyrapu. Without scene, the one "
+            "on air. Only what is given changes. Not while streaming. The "
+            "user hears each change, and scene_undo undoes the last one. "
+            "Read scene_get first."))
+        self.assertEqual(propiedades["position"]["enum"],
+                         list(obs_disposicion.ANCLAJES))
+        self.assertEqual(propiedades["layer"]["enum"],
+                         ["front", "forward", "backward", "back"])
+        self.assertEqual(propiedades["fit"]["enum"],
+                         ["center", "fit", "fill", "reset"])
+        self.assertEqual(propiedades["width_percent"]["minimum"], 1)
+        self.assertEqual(propiedades["width_percent"]["maximum"], 100)
+        self.assertEqual(propiedades["height_percent"]["minimum"], 1)
+        self.assertEqual(propiedades["height_percent"]["maximum"], 100)
+        self.assertEqual(propiedades["visible"]["type"], "boolean")
+        self.assertEqual(entrada["input_schema"]["required"], ["source"])
+
+    def test_scene_undo_es_el_que_deshace(self):
+        entrada = herramientas.buscar("scene_undo")
+        self.assertEqual(entrada["description"], (
+            "Undo the last change made with scene_source_set. Not while "
+            "streaming."))
+        self.assertEqual(entrada["input_schema"]["properties"], {})
+        self.assertIs(entrada["lectura"], False)
 
 
 if __name__ == "__main__":

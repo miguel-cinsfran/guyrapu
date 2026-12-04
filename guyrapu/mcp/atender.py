@@ -16,6 +16,7 @@ from guyrapu.mcp import guia
 from guyrapu.mcp import herramientas
 from guyrapu.mcp import informe_problema
 from guyrapu.mcp import obs_lectura
+from guyrapu.mcp import obs_escena
 from guyrapu.mcp import obs_perfil
 from guyrapu.mcp import registro
 
@@ -112,6 +113,14 @@ def _scene_image_get(argumentos, contexto):
     return obs_lectura.imagen(argumentos)
 
 
+def _scene_source_set(argumentos, contexto):
+    return obs_escena.cambiar(argumentos, contexto)
+
+
+def _scene_undo(argumentos, contexto):
+    return obs_escena.deshacer(argumentos, contexto)
+
+
 def _obs_profile_get(argumentos, contexto):
     return obs_lectura.perfil(argumentos)
 
@@ -130,6 +139,8 @@ ATENDER = {
     "scene_list": _scene_list,
     "scene_get": _scene_get,
     "scene_image_get": _scene_image_get,
+    "scene_source_set": _scene_source_set,
+    "scene_undo": _scene_undo,
     "obs_profile_get": _obs_profile_get,
     "obs_profile_set": _obs_profile_set,
     "problem_report_get": _problem_report_get,
