@@ -34,7 +34,7 @@ def _ruta_de(ruta):
     return ruta or paths.disenos_escena()
 
 
-def _normalizar_nombre(nombre):
+def normalizar_nombre(nombre):
     return (nombre or "").strip()[:_TOPE_NOMBRE]
 
 
@@ -130,7 +130,7 @@ def guardar_diseno(nombre, diseno, ruta=None) -> list:
     Un nombre que ya existe, sin distinguir mayúsculas, se reemplaza en su
     lugar y conserva el orden.
     """
-    nombre = _normalizar_nombre(nombre)
+    nombre = normalizar_nombre(nombre)
     if not nombre:
         raise ValueError("El nombre del diseño no puede estar vacío")
     disenos = cargar(ruta)
@@ -146,7 +146,7 @@ def guardar_diseno(nombre, diseno, ruta=None) -> list:
 
 def eliminar_diseno(nombre, ruta=None) -> list:
     """Saca el diseño con ese nombre y devuelve la lista nueva."""
-    buscado = _normalizar_nombre(nombre).casefold()
+    buscado = normalizar_nombre(nombre).casefold()
     disenos = [par for par in cargar(ruta) if par[0].casefold() != buscado]
     _escribir(disenos, ruta)
     return disenos

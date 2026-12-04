@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.mcp import obs_escena
-from guyrapu.obs import (disposiciones_propias, disenos_fabrica,
+from guyrapu.obs import (catalogo_disenos, disposiciones_propias,
                          disenos_guardados, obs_cliente)
 
 GUARDADA = N_("Saved the arrangement {nombre} of the scene {escena}.")
@@ -70,18 +70,10 @@ def esquema_remove():
 
 
 def _nombre(argumentos):
-    nombre = disenos_guardados._normalizar_nombre(argumentos["name"])
+    nombre = disenos_guardados.normalizar_nombre(argumentos["name"])
     if not nombre:
         raise obs_cliente.ObsError(NOMBRE_VACIO)
     return nombre
-
-
-def _ocupados(propias):
-    nombres = [_(fabrica.nombre) for fabrica in disenos_fabrica.FABRICA]
-    nombres.extend(nombre for nombre, _diseno in disenos_guardados.cargar())
-    nombres.extend(nombre for nombre, _entrada in propias)
-    return {disenos_guardados._normalizar_nombre(nombre).casefold()
-            for nombre in nombres}
 
 
 def guardar(argumentos, contexto, fabricante=None):
@@ -91,7 +83,7 @@ def guardar(argumentos, contexto, fabricante=None):
     propias = disposiciones_propias.cargar()
     reemplazar = bool(argumentos.get("replace", False))
     existente = {clave.casefold() for clave, _entrada in propias}
-    if (nombre.casefold() in _ocupados(propias)
+    if (catalogo_disenos.ocupado(nombre, disposiciones=propias)
             and not (reemplazar and nombre.casefold() in existente)):
         raise obs_cliente.ObsError(NOMBRE_EN_USO.format(nombre=nombre))
     with obs_escena.abrir_gestor(fabricante) as gestor:

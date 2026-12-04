@@ -113,7 +113,7 @@ def guardar(nombre, disposicion, ruta=None) -> list:
     Un nombre que ya existe, sin distinguir mayúsculas, se reemplaza en su
     lugar y conserva el orden.
     """
-    nombre = disenos_guardados._normalizar_nombre(nombre)
+    nombre = disenos_guardados.normalizar_nombre(nombre)
     if not nombre:
         raise ValueError("El nombre de la disposición no puede estar vacío")
     disposicion = dict(disposicion, nombre=nombre)
@@ -130,7 +130,7 @@ def guardar(nombre, disposicion, ruta=None) -> list:
 
 def borrar(nombre, ruta=None) -> list:
     """Saca la disposición con ese nombre y devuelve la lista nueva."""
-    buscado = disenos_guardados._normalizar_nombre(nombre).casefold()
+    buscado = disenos_guardados.normalizar_nombre(nombre).casefold()
     disposiciones = [
         par for par in cargar(ruta) if par[0].casefold() != buscado]
     _escribir(disposiciones, ruta)

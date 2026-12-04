@@ -14,10 +14,9 @@ import dataclasses
 from guyrapu.core import config
 from guyrapu.core.idioma import N_, _
 from guyrapu.mcp import obs_escena
-from guyrapu.obs import (aplicar_diseno, chat_en_video, deshacer,
-                         disposiciones_propias, disenos_escena,
-                         disenos_fabrica, disenos_guardados, obs_cliente,
-                         ultimo_diseno)
+from guyrapu.obs import (aplicar_diseno, catalogo_disenos, chat_en_video,
+                         deshacer, disposiciones_propias, disenos_escena,
+                         disenos_fabrica, obs_cliente, ultimo_diseno)
 
 SIN_DISENO = N_(
     "There is no layout named {diseno}. The layouts are: {disenos}")
@@ -87,17 +86,7 @@ def esquema():
 
 
 def _catalogo():
-    catalogo = []
-    for fabrica in disenos_fabrica.FABRICA:
-        catalogo.append(
-            (_(fabrica.nombre), fabrica.diseno, fabrica.papeles, None))
-    for nombre, diseno in disenos_guardados.cargar():
-        papeles = {lugar: disenos_fabrica.PAPEL_PRINCIPAL
-                   for lugar in disenos_fabrica.lugares(diseno.clase)}
-        catalogo.append((nombre, diseno, papeles, None))
-    for nombre, disposicion in disposiciones_propias.cargar():
-        catalogo.append((nombre, None, {}, disposicion))
-    return catalogo
+    return catalogo_disenos.entradas()
 
 
 def _lugares(diseno):
@@ -110,30 +99,32 @@ def _lugares(diseno):
 def listar(argumentos, contexto=None):
     """Los diseños que se pueden aplicar y las disposiciones propias."""
     lineas = []
-    for nombre, diseno, _papeles, disposicion in _catalogo():
-        if disposicion is not None:
+    for entrada in _catalogo():
+        if entrada.tipo == catalogo_disenos.DISPOSICION:
+            disposicion = entrada.disposicion
             fuentes = ", ".join(
-                entrada["nombre"] for entrada in disposicion["fuentes"])
+                fuente["nombre"] for fuente in disposicion["fuentes"])
             lineas.append(
-                f"{nombre}: arrangement; scene: {disposicion['escena']}; "
-                f"sources: {fuentes}")
+                f"{entrada.nombre}: arrangement; "
+                f"scene: {disposicion['escena']}; sources: {fuentes}")
         else:
             lineas.append(
-                f"{nombre}: class {diseno.clase}; places: "
-                f"{', '.join(_lugares(diseno))}")
+                f"{entrada.nombre}: class {entrada.diseno.clase}; places: "
+                f"{', '.join(_lugares(entrada.diseno))}")
     return [{"text": "\n".join(lineas)}]
 
 
 def _elegir(nombre):
     catalogo = _catalogo()
-    for actual, diseno, papeles, disposicion in catalogo:
-        if actual == nombre:
-            return diseno, papeles, disposicion
+    for entrada in catalogo:
+        if entrada.nombre == nombre:
+            return entrada
     raise obs_cliente.ObsError(SIN_DISENO.format(
-        diseno=nombre, disenos=", ".join(item[0] for item in catalogo)))
+        diseno=nombre, disenos=", ".join(item.nombre for item in catalogo)))
 
 
-def _componer(nombre, diseno, papeles, argumentos, fuentes):
+def _componer(entrada, argumentos, fuentes):
+    diseno = entrada.diseno
     lugares = _lugares(diseno)
     valores = {}
     for propiedad, lugar in FUENTES:
@@ -141,12 +132,14 @@ def _componer(nombre, diseno, papeles, argumentos, fuentes):
             continue
         if lugar not in lugares:
             raise obs_cliente.ObsError(LUGAR_AJENO.format(
-                diseno=nombre, lugar=lugar, lugares=", ".join(lugares)))
+                diseno=entrada.nombre, lugar=lugar,
+                lugares=", ".join(lugares)))
         valores[lugar] = argumentos[propiedad]
     if "chat" in argumentos:
         diseno = dataclasses.replace(diseno, chat=argumentos["chat"])
-    return disenos_fabrica.completar(
-        dataclasses.replace(diseno, **valores), papeles, fuentes)
+    diseno = dataclasses.replace(diseno, **valores)
+    return catalogo_disenos.completar(
+        dataclasses.replace(entrada, diseno=diseno), fuentes)
 
 
 def _comprobar_lugares(nombre, escena, diseno, fuentes):
@@ -233,17 +226,17 @@ def aplicar(argumentos, contexto, fabricante=None):
         obs_escena.comprobar_transmision(gestor)
         escena = obs_escena.resolver_escena(gestor, argumentos.get("scene"))
         nombre = argumentos["layout"]
-        diseno, papeles, disposicion = _elegir(nombre)
-        if disposicion is not None:
+        entrada = _elegir(nombre)
+        if entrada.disposicion is not None:
             return _aplicar_disposicion(
-                gestor, escena, nombre, disposicion, argumentos, contexto,
-                avisar)
+                gestor, escena, nombre, entrada.disposicion, argumentos,
+                contexto, avisar)
         fuentes = aplicar_diseno.fuentes_de_escena(gestor, escena)
         for propiedad, _lugar in FUENTES:
             if propiedad in argumentos:
                 obs_escena.comprobar_fuente(
                     gestor, escena, argumentos[propiedad])
-        diseno = _componer(nombre, diseno, papeles, argumentos, fuentes)
+        diseno = _componer(entrada, argumentos, fuentes)
         _comprobar_lugares(nombre, escena, diseno, fuentes)
         pila = deshacer.PilaDeshacer()
         for fuente in fuentes:

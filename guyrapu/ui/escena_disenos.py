@@ -11,7 +11,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import _, ngettext
-from guyrapu.obs import disenos_fabrica, disenos_guardados
+from guyrapu.obs import catalogo_disenos, disenos_fabrica, disenos_guardados
 from guyrapu.obs.disenos_escena import Diseno
 from guyrapu.ui import formulario, paleta, tecla_escape
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
@@ -139,25 +139,18 @@ class DisenoEscenaDialog(wx.Dialog):
                    self.btn_eliminar, self.btn_cancelar])
 
     def _rehacer_lista(self):
-        nombres = [_(fabrica.nombre) for fabrica in self._fabrica]
-        nombres.extend(nombre for nombre, _diseno in self._guardados)
+        self._entradas = catalogo_disenos.entradas(
+            guardados=self._guardados, con_disposiciones=False)
+        nombres = [entrada.nombre for entrada in self._entradas]
         self.cho_diseno.Set(nombres)
         if nombres:
             self.cho_diseno.SetSelection(0)
 
     def _cargar_diseno(self, indice):
-        if not 0 <= indice < len(self._fabrica) + len(self._guardados):
+        if not 0 <= indice < len(self._entradas):
             return
-        if indice < len(self._fabrica):
-            fabrica = self._fabrica[indice]
-            diseno = disenos_fabrica.completar(
-                fabrica.diseno, fabrica.papeles, self._fuentes)
-        else:
-            _nombre, guardado = self._guardados[indice - len(self._fabrica)]
-            papeles = {lugar: disenos_fabrica.PAPEL_PRINCIPAL
-                       for lugar in disenos_fabrica.lugares(guardado.clase)}
-            diseno = disenos_fabrica.completar(
-                guardado, papeles, self._fuentes)
+        diseno = catalogo_disenos.completar(
+            self._entradas[indice], self._fuentes)
         self._clase = diseno.clase
         self._poner_en_controles(diseno)
         self._actualizar_visibilidad()
@@ -207,11 +200,9 @@ class DisenoEscenaDialog(wx.Dialog):
         self._mostrar_fila(fila, rotulo, control, visible)
 
     def _nombre_visible(self, indice):
-        if not 0 <= indice < len(self._fabrica) + len(self._guardados):
+        if not 0 <= indice < len(self._entradas):
             return ""
-        if indice < len(self._fabrica):
-            return _(self._fabrica[indice].nombre)
-        return self._guardados[indice - len(self._fabrica)][0]
+        return self._entradas[indice].nombre
 
     def _diseno_actual(self):
         valores = {"principal": "", "secundaria": "", "izquierda": "",
@@ -251,15 +242,11 @@ class DisenoEscenaDialog(wx.Dialog):
             anunciar(aviso)
 
     def _aviso_de_fuentes(self, indice):
-        if not 0 <= indice < len(self._fabrica) + len(self._guardados):
+        if not 0 <= indice < len(self._entradas):
             return None
-        if indice < len(self._fabrica):
-            fabrica = self._fabrica[indice]
-            nombre = _(fabrica.nombre)
-            clase = fabrica.diseno.clase
-        else:
-            nombre, guardado = self._guardados[indice - len(self._fabrica)]
-            clase = guardado.clase
+        entrada = self._entradas[indice]
+        nombre = entrada.nombre
+        clase = entrada.diseno.clase
         if not disenos_fabrica.faltan_fuentes(clase, self._fuentes):
             return None
         pedidas = len(disenos_fabrica.lugares(clase))
@@ -313,7 +300,7 @@ class DisenoEscenaDialog(wx.Dialog):
         nombre = nombre.strip()
         if not nombre:
             return
-        if self._es_nombre_de_fabrica(nombre):
+        if catalogo_disenos.es_nombre_de_fabrica(nombre):
             anunciar(_("Ese nombre es de un diseño de fábrica. Elige otro."))
             return
         diseno = self._diseno_actual()
@@ -332,10 +319,11 @@ class DisenoEscenaDialog(wx.Dialog):
         indice = self.cho_diseno.GetSelection()
         if indice == wx.NOT_FOUND:
             return
-        if indice < len(self._fabrica):
+        entrada = self._entradas[indice]
+        if entrada.tipo == catalogo_disenos.FABRICA:
             anunciar(_("Los diseños de fábrica no se eliminan."))
             return
-        nombre = self._guardados[indice - len(self._fabrica)][0]
+        nombre = entrada.nombre
         self._guardados = disenos_guardados.eliminar_diseno(nombre)
         self._rehacer_lista()
         self.cho_diseno.SetSelection(0)
@@ -350,14 +338,6 @@ class DisenoEscenaDialog(wx.Dialog):
 
     def _enfocar(self, lugar):
         self._lugares[lugar][2].SetFocus()
-
-    def _es_nombre_de_fabrica(self, nombre):
-        buscado = nombre.casefold()
-        for fabrica in self._fabrica:
-            if buscado in (fabrica.nombre.casefold(),
-                           _(fabrica.nombre).casefold()):
-                return True
-        return False
 
 
 def _seleccionar_fuente(control, nombre):
