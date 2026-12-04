@@ -77,7 +77,9 @@ def calcular(lienzo_ancho, lienzo_alto, fuentes, diseno):
     chat_fuente = _fuente_chat(diseno, por_nombre)
     _validar_lugares(lugares, por_nombre, chat_fuente, diseno.fondo)
     por_lugar = {
-        lugar: _resultado(por_nombre[nombre], rect, _modo(diseno, por_nombre[nombre]))
+        lugar: _resultado(
+            por_nombre[nombre], rect, _modo(diseno, por_nombre[nombre]),
+            _alineacion(lugar, diseno, vertical))
         for lugar, nombre, rect in lugares
     }
     chat = _resultado_chat(lienzo_ancho, lienzo_alto, area_ancho, area_alto,
@@ -126,8 +128,10 @@ def _lugares(area_ancho, area_alto, diseno, por_nombre, vertical):
         return ([("principal", diseno.principal,
                   (0, 0, area_ancho, area_alto))], ["principal"])
     if diseno.clase == "imagen_en_imagen":
-        secundaria = _lugar_secundaria(area_ancho, area_alto, diseno.esquina,
-                                       diseno.tamano)
+        principal = por_nombre.get(diseno.principal)
+        modo = _modo(diseno, principal) if principal is not None else ""
+        visible = _rect_visible(area_ancho, area_alto, principal, modo)
+        secundaria = _lugar_secundaria(visible, diseno.esquina, diseno.tamano)
         return ([("principal", diseno.principal,
                   (0, 0, area_ancho, area_alto)),
                  ("secundaria", diseno.secundaria, secundaria)],
@@ -139,12 +143,25 @@ def _lugares(area_ancho, area_alto, diseno, por_nombre, vertical):
             ["izquierda", "derecha"])
 
 
-def _lugar_secundaria(area_ancho, area_alto, esquina, tamano):
+def _rect_visible(area_ancho, area_alto, fuente, modo):
+    """Rectángulo que ocupa la principal dentro del área, centrado."""
+    if (fuente is None or fuente.ancho <= 0 or fuente.alto <= 0
+            or modo == "llenar"):
+        return (0, 0, area_ancho, area_alto)
+    escala = min(area_ancho / fuente.ancho, area_alto / fuente.alto)
+    ancho = fuente.ancho * escala
+    alto = fuente.alto * escala
+    return ((area_ancho - ancho) / 2, (area_alto - alto) / 2, ancho, alto)
+
+
+def _lugar_secundaria(area, esquina, tamano):
+    x, y, area_ancho, area_alto = area
     ancho = int(round(area_ancho * TAMANOS[tamano]))
     alto = int(round(ancho * 9 / 16))
-    x, y, _mascara = obs_disposicion.coordenadas(esquina, area_ancho, area_alto)
-    izquierda = x if "izquierda" in esquina else x - ancho
-    arriba = y if "superior" in esquina else y - alto
+    px, py, _mascara = obs_disposicion.coordenadas(
+        esquina, area_ancho, area_alto)
+    izquierda = x + (px if "izquierda" in esquina else px - ancho)
+    arriba = y + (py if "superior" in esquina else py - alto)
     return int(round(izquierda)), int(round(arriba)), ancho, alto
 
 
@@ -207,7 +224,16 @@ def _modo_fondo(diseno):
     return diseno.modo_fondo or "llenar"
 
 
-def _resultado(fuente, rect, modo):
+def _alineacion(lugar, diseno, vertical):
+    """Alinea el contenido con la línea que separa las dos partes."""
+    if diseno.clase != "dividida":
+        return 0
+    if vertical:
+        return 8 if lugar == "izquierda" else 4
+    return 2 if lugar == "izquierda" else 1
+
+
+def _resultado(fuente, rect, modo, alineacion=0):
     x, y, ancho, alto = rect
     if modo == "llenar" and fuente.ancho > 0 and fuente.alto > 0:
         recortes = _recortes(fuente.ancho, fuente.alto, ancho, alto)
@@ -221,7 +247,7 @@ def _resultado(fuente, rect, modo):
         "positionY": y,
         "alignment": 5,
         "boundsType": _TIPO_BOUNDS,
-        "boundsAlignment": 0,
+        "boundsAlignment": alineacion,
         "boundsWidth": ancho,
         "boundsHeight": alto,
         "cropLeft": recortes[0],
