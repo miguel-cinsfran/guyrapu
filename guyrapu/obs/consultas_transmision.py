@@ -175,7 +175,7 @@ def leer_escena(gestor, escena) -> EscenaLeida:
 def aplicar_tamano(gestor, registro, escena, fuente, ancho, alto):
     registro.guardar(gestor, escena, fuente)
     if fuente in _nombres_del_chat(gestor):
-        gestor.redimensionar(escena, ancho, alto)
+        gestor.redimensionar(escena, ancho, alto, fuente=fuente)
         aplicado = True
     else:
         aplicado = bool(gestor.escalar(escena, ancho, alto, fuente=fuente))

@@ -29,13 +29,9 @@ class GestorQueAnota(obs_panel.GestorPanelObs):
         self._eventos.append(("transformar", fuente))
         super().transformar(escena, transformacion, parada, fuente=fuente)
 
-    def posicionar(self, escena, x, y, alineacion, parada=None, *, fuente=NOMBRE_FUENTE):
-        self._eventos.append(("posicionar", fuente))
-        super().posicionar(escena, x, y, alineacion, parada, fuente=fuente)
-
-    def redimensionar(self, escena, ancho, alto, parada=None):
-        self._eventos.append(("redimensionar", NOMBRE_FUENTE))
-        super().redimensionar(escena, ancho, alto, parada)
+    def redimensionar(self, escena, ancho, alto, parada=None, *, fuente=NOMBRE_FUENTE):
+        self._eventos.append(("redimensionar", fuente))
+        super().redimensionar(escena, ancho, alto, parada, fuente=fuente)
 
     def al_frente(self, escena, parada=None, *, fuente=NOMBRE_FUENTE):
         self._eventos.append(("al_frente", fuente))
@@ -204,7 +200,9 @@ class AplicarDisenoTest(unittest.TestCase):
         self.assertEqual(escrituras[3], {
             "positionX": por_nombre[NOMBRE_FUENTE]["positionX"],
             "positionY": por_nombre[NOMBRE_FUENTE]["positionY"],
-            "alignment": por_nombre[NOMBRE_FUENTE]["alignment"]})
+            "alignment": por_nombre[NOMBRE_FUENTE]["alignment"],
+            "scaleX": 1.0, "scaleY": 1.0,
+            "boundsType": "OBS_BOUNDS_NONE"})
         tamano = next(llamada[1] for llamada in doble.llamadas
                       if llamada[0] == "SetInputSettings")
         self.assertEqual(
@@ -344,7 +342,7 @@ class AplicarDisenoTest(unittest.TestCase):
         doble, eventos, colocaciones, _resultado = self._aplicar("superpuesto")
         por_nombre = {colocacion["nombre"]: colocacion
                       for colocacion in colocaciones}
-        self.assertIn(("posicionar", NOMBRE_FUENTE), eventos)
+        self.assertIn(("transformar", NOMBRE_FUENTE), eventos)
         self.assertNotIn(("redimensionar", NOMBRE_FUENTE), eventos)
         self.assertNotIn("SetInputSettings",
                          [llamada[0] for llamada in doble.llamadas])

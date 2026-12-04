@@ -64,8 +64,8 @@ class GestorFalso:
         self.transformadas.append((escena, dict(datos), fuente))
         self.formas[fuente].update(datos)
 
-    def redimensionar(self, escena, ancho, alto, parada=None):
-        self.llamadas.append(("redimensionar", escena, ancho, alto))
+    def redimensionar(self, escena, ancho, alto, parada=None, *, fuente=""):
+        self.llamadas.append(("redimensionar", escena, ancho, alto, fuente))
 
     def escalar(self, escena, ancho, alto, parada=None, *, fuente=""):
         self.llamadas.append(("escalar", escena, ancho, alto, fuente))

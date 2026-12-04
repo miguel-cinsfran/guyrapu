@@ -265,16 +265,16 @@ class GestorPanelObs:
         }
         self._transformar_elemento(escena, elemento, transformacion, parada)
 
-    def redimensionar(self, escena, ancho, alto, parada=None) -> None:
+    def redimensionar(self, escena, ancho, alto, parada=None, *, fuente=NOMBRE_FUENTE) -> None:
         # El tamaño vive en la entrada, no en el elemento de la escena; si la
         # entrada no existe, OBS ya contesta 600 y se traduce solo.
         ajustes = self._pedir("GetInputSettings", {
-            "inputName": NOMBRE_FUENTE,
+            "inputName": fuente,
         }, parada).get("inputSettings", {})
         ajustes = dict(ajustes)
         ajustes.update(width=ancho, height=alto)
         self._pedir("SetInputSettings", {
-            "inputName": NOMBRE_FUENTE, "inputSettings": ajustes,
+            "inputName": fuente, "inputSettings": ajustes,
         }, parada)
 
     def escalar(self, escena, ancho, alto, parada=None, *, fuente=NOMBRE_FUENTE) -> bool:

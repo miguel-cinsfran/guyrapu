@@ -130,13 +130,19 @@ def _es_chat(colocacion, nombres_chat):
 
 def _aplicar_colocacion(gestor, escena, colocacion, nombres_chat):
     if _es_chat(colocacion, nombres_chat):
+        transformacion = {
+            "positionX": colocacion["positionX"],
+            "positionY": colocacion["positionY"],
+            "alignment": colocacion["alignment"],
+        }
         if "ancho" in colocacion:
             gestor.redimensionar(escena, colocacion["ancho"],
-                                 colocacion["alto"])
-        gestor.posicionar(escena, colocacion["positionX"],
-                          colocacion["positionY"],
-                          colocacion["alignment"],
-                          fuente=colocacion["nombre"])
+                                 colocacion["alto"],
+                                 fuente=colocacion["nombre"])
+            transformacion.update(scaleX=1.0, scaleY=1.0,
+                                  boundsType="OBS_BOUNDS_NONE")
+        gestor.transformar(escena, transformacion,
+                           fuente=colocacion["nombre"])
         return
     gestor.transformar(
         escena,

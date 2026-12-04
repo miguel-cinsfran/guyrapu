@@ -241,7 +241,7 @@ class TestAplicarPosicionYTamano(unittest.TestCase):
             "inferior-derecha")
         self.assertEqual(datos, (mock.sentinel.lugar, True))
         gestor.redimensionar.assert_called_once_with(
-            "Principal", 800, 600)
+            "Principal", 800, 600, fuente="Chat en el vídeo")
         gestor.colocar.assert_called_once_with(
             "Principal", "inferior-derecha", fuente="Chat en el vídeo")
 

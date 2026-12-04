@@ -3,13 +3,15 @@
 """Pruebas de reconocer el chat por la dirección del panel, sin ventanas."""
 
 import ast
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from guyrapu.obs import (
-    aplicar_diseno, chat_en_video, consultas_transmision, fuente_chat,
-    fuente_nueva, fuentes_obs, obs_cliente, obs_panel, obs_panel_recarga)
+    aplicar_diseno, chat_en_video, consultas_transmision, deshacer,
+    disenos_escena, fuente_chat, fuente_nueva, fuentes_obs, obs_cliente,
+    obs_panel, obs_panel_recarga)
 from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
 from tests.test_obs_panel import DobleObs, elemento
 
@@ -49,6 +51,35 @@ def _lista_de_manu():
     return entradas, urls
 
 
+def _escena_con_chat_reconocido():
+    juego = elemento(1, "Juego", 0, ancho=1600, alto=900,
+                     ancho_fuente=1600, alto_fuente=900)
+    juego["inputKind"] = "game_capture"
+    camara = elemento(2, "Cámara", 1, ancho=640, alto=480,
+                      ancho_fuente=1280, alto_fuente=720)
+    camara["inputKind"] = "dshow_input"
+    chat = elemento(3, "Chat dragón", 2, ancho=460, alto=620,
+                    ancho_fuente=400, alto_fuente=600)
+    chat["inputKind"] = "browser_source"
+    entradas = [
+        {"inputName": "Chat dragón", "inputKind": "browser_source"},
+        {"inputName": "Cámara", "inputKind": "dshow_input"},
+        {"inputName": "Juego", "inputKind": "game_capture"},
+    ]
+    return [juego, camara, chat], entradas, {"Chat dragón": URL_PANEL}
+
+
+def _aplicar_franja():
+    elementos, entradas, urls = _escena_con_chat_reconocido()
+    doble = DobleConAjustes(elementos, entradas, urls)
+    gestor = obs_panel.GestorPanelObs(doble)
+    diseno = disenos_escena.Diseno(
+        clase="imagen_en_imagen", principal="Juego", secundaria="Cámara",
+        chat="franja")
+    aplicar_diseno.aplicar_diseno(gestor, None, "Escena", diseno, 8730)
+    return doble
+
+
 class DobleConAjustes(DobleObs):
     def __init__(self, elementos, entradas, urls):
         super().__init__(elementos, entradas=entradas)
@@ -56,6 +87,7 @@ class DobleConAjustes(DobleObs):
 
     def pedir(self, tipo, datos=None, parada=None):
         if tipo == "GetInputSettings":
+            self.llamadas.append((tipo, datos or {}, parada))
             nombre = (datos or {}).get("inputName", "")
             return {"responseData": {
                 "inputSettings": {"url": self.urls.get(nombre, "")}}}
@@ -255,7 +287,7 @@ class ConsumidoresTest(unittest.TestCase):
         self.assertIs(snap, mock.sentinel.snap)
         self.assertTrue(aplicado)
         gestor.redimensionar.assert_called_once_with(
-            "Gaming dragón", 800, 600)
+            "Gaming dragón", 800, 600, fuente="Chat dragón")
         gestor.escalar.assert_not_called()
 
     def test_motivo_para_no_duplicar_reconoce_la_fuente(self):
@@ -290,6 +322,65 @@ class ConsumidoresTest(unittest.TestCase):
         indices = [datos for tipo, datos, _parada in doble.llamadas
                    if tipo == "SetSceneItemIndex"]
         self.assertEqual(indices[-1]["sceneItemId"], 1)
+
+
+class RedimensionChatTest(unittest.TestCase):
+
+    def test_redimensionar_escribe_la_entrada_indicada_y_la_de_fabrica_por_defecto(self):
+        for fuente, esperado in ((None, NOMBRE_FUENTE),
+                                 ("Chat dragón", "Chat dragón")):
+            with self.subTest(fuente=fuente):
+                entradas, urls = _lista_de_manu()
+                doble = DobleConAjustes(
+                    [elemento(1, "Chat dragón", 0)], entradas, urls)
+                gestor = obs_panel.GestorPanelObs(doble)
+                if fuente is None:
+                    gestor.redimensionar("Escena", 800, 600)
+                else:
+                    gestor.redimensionar("Escena", 800, 600, fuente=fuente)
+                lecturas = [datos["inputName"] for tipo, datos, _parada
+                            in doble.llamadas if tipo == "GetInputSettings"]
+                escrituras = [datos for tipo, datos, _parada
+                              in doble.llamadas if tipo == "SetInputSettings"]
+                self.assertEqual(lecturas, [esperado])
+                self.assertEqual([datos["inputName"] for datos in escrituras],
+                                 [esperado])
+                self.assertEqual(
+                    (escrituras[0]["inputSettings"]["width"],
+                     escrituras[0]["inputSettings"]["height"]), (800, 600))
+
+    def test_diseno_con_franja_redimensiona_el_chat_reconocido(self):
+        doble = _aplicar_franja()
+        nombres = [datos["inputName"] for tipo, datos, _parada
+                   in doble.llamadas if tipo == "SetInputSettings"]
+        self.assertEqual(nombres, ["Chat dragón"])
+
+    def test_franja_deja_la_escala_en_uno_y_sin_cuadro(self):
+        doble = _aplicar_franja()
+        transformacion = next(
+            datos["sceneItemTransform"] for tipo, datos, _parada
+            in doble.llamadas if tipo == "SetSceneItemTransform"
+            and datos["sceneItemId"] == 3)
+        self.assertEqual((transformacion["scaleX"], transformacion["scaleY"]),
+                         (1.0, 1.0))
+        self.assertEqual(transformacion["boundsType"], "OBS_BOUNDS_NONE")
+        self.assertNotIn("boundsWidth", transformacion)
+        self.assertNotIn("boundsHeight", transformacion)
+
+    def test_deshacer_redimensiona_el_chat_reconocido(self):
+        entradas, urls = _lista_de_manu()
+        gestor = mock.Mock()
+        gestor._pedir.side_effect = PedirLista(entradas, urls)
+        gestor.instantanea.return_value = types.SimpleNamespace(
+            ancho=460, alto=620, visible=True, bloqueada=False)
+        gestor.fuentes.return_value = ("Cámara", "Chat dragón")
+        gestor.elementos.return_value = [
+            {"sourceName": "Chat dragón", "sceneItemTransform": {}}]
+        pila = deshacer.PilaDeshacer()
+        pila.guardar(gestor, "Escena", "Chat dragón", "tamaño")
+        pila.deshacer(gestor)
+        gestor.redimensionar.assert_called_once_with(
+            "Escena", 460, 620, fuente="Chat dragón")
 
 
 class MigracionTest(unittest.TestCase):

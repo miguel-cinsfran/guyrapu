@@ -45,7 +45,8 @@ class RegistroRestablecimiento:
                 gestor._pedir, chat_en_video.puertos_conocidos())
         _restaurar_transformacion(gestor, escena, fuente, datos)
         if fuente in nombres:
-            gestor.redimensionar(escena, datos["ancho"], datos["alto"])
+            gestor.redimensionar(escena, datos["ancho"], datos["alto"],
+                                 fuente=fuente)
         elif not datos["completa"]:
             gestor.escalar(escena, datos["ancho"], datos["alto"], fuente=fuente)
         gestor.mostrar(escena, datos["visible"], fuente=fuente)
