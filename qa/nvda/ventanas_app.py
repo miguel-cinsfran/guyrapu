@@ -103,6 +103,46 @@ def _acciones_sonidos():
     ]
 
 
+# Entradas de las páginas de Preferencias que solo cambian en nombre,
+# primero y página. El menú, el título y las páginas son comunes.
+_PAGINAS_SIMPLES = {
+    "preferencias_interfaz": ("Tamaño de letra del chat (8 a 24):", "Interfaz"),
+    "preferencias_voces": ("Motor de voz:", "Voces"),
+    "preferencias_lectura": ("Nombre y mensaje", "Lectura"),
+    "preferencias_cola_de_lectura": (
+        "Descartar los más antiguos si se acumulan", "Cola de lectura"),
+    "preferencias_filtros": (
+        "Palabras silenciadas (separadas por comas):", "Filtros"),
+    "preferencias_estado_f2": ("Estado de conexión y tipo", "Estado (F2)"),
+    "preferencias_conexion": ("Reconectar automáticamente", "Conexión"),
+    "preferencias_inteligencia_artificial": (
+        "Proveedor:", "Inteligencia artificial"),
+    "preferencias_aplicaciones_ia": (
+        "Permitir que una aplicación de IA de este equipo use Guyrapu",
+        "Aplicaciones de IA"),
+    "preferencias_obs": ("Avisar si OBS se sobrecarga", "OBS"),
+    "preferencias_camara": (
+        "Avisar si el rostro queda fuera del encuadre", "Cámara"),
+    "preferencias_reproductor": (
+        "Reproducir audio automáticamente al conectar", "Reproductor"),
+    "preferencias_musica": ("Carpeta de música", "Música"),
+    "preferencias_descargas": ("Carpeta de descargas", "Descargas"),
+}
+
+
+def _pagina(nombre):
+    """La entrada de una página de Preferencias de las simples."""
+    primero, pagina = _PAGINAS_SIMPLES[nombre]
+    return {
+        "nombre": nombre,
+        "menu": "Herramientas > Preferencias",
+        "titulo": "Preferencias",
+        "primero": primero,
+        "pagina": pagina,
+        "paginas": PAGINAS_PREFERENCIAS,
+    }
+
+
 VENTANAS = (
     {
         "nombre": "preferencias",
@@ -243,14 +283,7 @@ VENTANAS = (
         "pagina": "Alertas",
         "pulsar": "Agregar",
     },
-    {
-        "nombre": "preferencias_interfaz",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Tamaño de letra del chat (8 a 24):",
-        "pagina": "Interfaz",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
+    _pagina("preferencias_interfaz"),
     {
         "nombre": "preferencias_sonidos",
         "menu": "Herramientas > Preferencias",
@@ -273,30 +306,9 @@ VENTANAS = (
             for control in ATAJOS_FIJOS
         ],
     },
-    {
-        "nombre": "preferencias_voces",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Motor de voz:",
-        "pagina": "Voces",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
-    {
-        "nombre": "preferencias_lectura",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Nombre y mensaje",
-        "pagina": "Lectura",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
-    {
-        "nombre": "preferencias_cola_de_lectura",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Descartar los más antiguos si se acumulan",
-        "pagina": "Cola de lectura",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
+    _pagina("preferencias_voces"),
+    _pagina("preferencias_lectura"),
+    _pagina("preferencias_cola_de_lectura"),
     {
         "nombre": "preferencias_eventos_del_directo",
         "menu": "Herramientas > Preferencias",
@@ -306,30 +318,9 @@ VENTANAS = (
         "pagina": "Eventos del directo",
         "paginas": PAGINAS_PREFERENCIAS,
     },
-    {
-        "nombre": "preferencias_filtros",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Palabras silenciadas (separadas por comas):",
-        "pagina": "Filtros",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
-    {
-        "nombre": "preferencias_estado_f2",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Estado de conexión y tipo",
-        "pagina": "Estado (F2)",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
-    {
-        "nombre": "preferencias_conexion",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Reconectar automáticamente",
-        "pagina": "Conexión",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
+    _pagina("preferencias_filtros"),
+    _pagina("preferencias_estado_f2"),
+    _pagina("preferencias_conexion"),
     {
         "nombre": "preferencias_youtube",
         "menu": "Herramientas > Preferencias",
@@ -342,61 +333,11 @@ VENTANAS = (
              "espera": "No hay sesión iniciada"},
         ],
     },
-    {
-        "nombre": "preferencias_inteligencia_artificial",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Proveedor:",
-        "pagina": "Inteligencia artificial",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
-    {
-        "nombre": "preferencias_aplicaciones_ia",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Permitir que una aplicación de IA de este equipo use "
-                   "Guyrapu",
-        "pagina": "Aplicaciones de IA",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
-    {
-        "nombre": "preferencias_obs",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Avisar si OBS se sobrecarga",
-        "pagina": "OBS",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
-    {
-        "nombre": "preferencias_camara",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Avisar si el rostro queda fuera del encuadre",
-        "pagina": "Cámara",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
-    {
-        "nombre": "preferencias_reproductor",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Reproducir audio automáticamente al conectar",
-        "pagina": "Reproductor",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
-    {
-        "nombre": "preferencias_musica",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Carpeta de música",
-        "pagina": "Música",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
-    {
-        "nombre": "preferencias_descargas",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Carpeta de descargas",
-        "pagina": "Descargas",
-        "paginas": PAGINAS_PREFERENCIAS,
-    },
+    _pagina("preferencias_inteligencia_artificial"),
+    _pagina("preferencias_aplicaciones_ia"),
+    _pagina("preferencias_obs"),
+    _pagina("preferencias_camara"),
+    _pagina("preferencias_reproductor"),
+    _pagina("preferencias_musica"),
+    _pagina("preferencias_descargas"),
 )
