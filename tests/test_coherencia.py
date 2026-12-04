@@ -404,6 +404,14 @@ def _filas_de_tabla(nodo, tablas):
         for elemento in nodo.elts:
             filas.extend(_filas_de_tabla(elemento, tablas))
         return filas
+    if isinstance(nodo, ast.Call) and len(nodo.args) >= 3:
+        seccion = _texto_de_nodo(nodo.args[1])
+        clave = _texto_de_nodo(nodo.args[2])
+        return [(seccion, clave)] if seccion and clave else []
+    if (isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Name)
+            and nodo.func.id == "tuple" and len(nodo.args) == 1
+            and isinstance(nodo.args[0], ast.GeneratorExp)):
+        return _filas_de_tabla(nodo.args[0].generators[0].iter, tablas)
     if isinstance(nodo, ast.BinOp):
         return (_filas_de_tabla(nodo.left, tablas)
                 + _filas_de_tabla(nodo.right, tablas))
@@ -461,7 +469,8 @@ def _pares_con_control():
                         "OPCIONES_MUSICA",
                         "OPCIONES_LECTURA", "OPCIONES_EVENTOS", "OPCIONES_IA",
                         "OPCIONES_INTERFAZ", "OPCIONES_COLA",
-                        "OPCIONES_CONEXION", "OPCIONES_REPRODUCTOR"):
+                        "OPCIONES_CONEXION", "OPCIONES_REPRODUCTOR",
+                        "CONTROLES_INTERFAZ"):
                     tablas[destino.id] = nodo.value
     for tabla in tablas.values():
         con_control.update(_filas_de_tabla(tabla, tablas))

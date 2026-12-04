@@ -2165,6 +2165,14 @@ msgstr "List only"
 msgid "Desactivado"
 msgstr "Off"
 
+#: guyrapu/core/enlace_incidencia.py
+msgid "Descripción del problema:"
+msgstr "Problem description:"
+
+#: guyrapu/core/enlace_incidencia.py
+msgid "Resultado esperado:"
+msgstr "Expected result:"
+
 #. Traductores: familia de los sonidos de acciones que salen bien.
 #: guyrapu/core/eventos_sonido.py
 msgid "Completado"
@@ -4911,6 +4919,119 @@ msgstr "Repository: miguel-cinsfran/guyrapu"
 msgid "Label: desde-guyrapu"
 msgstr "Label: desde-guyrapu"
 
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "There is no scene named {escena}. The scenes are: {escenas}"
+msgstr "There is no scene named {escena}. The scenes are: {escenas}"
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid ""
+"There is no source named {fuente} in the scene {escena}. The sources are: "
+"{fuentes}"
+msgstr ""
+"There is no source named {fuente} in the scene {escena}. The sources are: "
+"{fuentes}"
+
+#: guyrapu/mcp/obs_escena.py
+msgid ""
+"Guyrapu is streaming: this configures OBS, it does not drive the live "
+"stream. Stop streaming first."
+msgstr ""
+"Guyrapu is streaming: this configures OBS, it does not drive the live "
+"stream. Stop streaming first."
+
+#: guyrapu/mcp/obs_escena.py
+msgid "The argument height_percent is used only with width_percent."
+msgstr "The argument height_percent is used only with width_percent."
+
+#: guyrapu/mcp/obs_escena.py guyrapu/mcp/obs_perfil.py
+msgid "Nothing to change."
+msgstr "Nothing to change."
+
+#: guyrapu/mcp/obs_escena.py
+msgid "There is nothing to undo."
+msgstr "There is nothing to undo."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Changed {fuente} in the scene {escena}: {cambios}."
+msgstr "Changed {fuente} in the scene {escena}: {cambios}."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Undid the last change in {fuente}."
+msgstr "Undid the last change in {fuente}."
+
+#: guyrapu/mcp/obs_escena.py guyrapu/ui/escena_acciones_fuente.py
+#, python-brace-format
+msgid "{fuente} todavía no informa su tamaño."
+msgstr "{fuente} does not report its size yet."
+
+#: guyrapu/mcp/obs_escena.py
+msgid "al frente"
+msgstr "to the front"
+
+#: guyrapu/mcp/obs_escena.py
+msgid "un paso adelante"
+msgstr "one step forward"
+
+#: guyrapu/mcp/obs_escena.py
+msgid "un paso atrás"
+msgstr "one step backward"
+
+#: guyrapu/mcp/obs_escena.py
+msgid "al fondo"
+msgstr "to the back"
+
+#: guyrapu/mcp/obs_escena.py guyrapu/ui/escena_acciones_fuente.py
+msgid "centrada"
+msgstr "centered"
+
+#: guyrapu/mcp/obs_escena.py guyrapu/ui/escena_acciones_fuente.py
+msgid "ajustada al vídeo"
+msgstr "fitted to the video"
+
+#: guyrapu/mcp/obs_escena.py guyrapu/ui/escena_acciones_fuente.py
+msgid "cubre todo el vídeo"
+msgstr "fills the whole video"
+
+#: guyrapu/mcp/obs_escena.py
+msgid "restablecida"
+msgstr "reset"
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format, python-format
+msgid "{p}% del ancho"
+msgstr "{p}% of the width"
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format, python-format
+msgid "{p}% del alto"
+msgstr "{p}% of the height"
+
+#: guyrapu/mcp/obs_escena.py guyrapu/obs/obs_escena.py
+msgid "visible"
+msgstr "visible"
+
+#: guyrapu/mcp/obs_escena.py guyrapu/obs/obs_escena.py
+msgid "oculta"
+msgstr "hidden"
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Una aplicación de IA cambió {fuente} en la escena {escena}: {cambios}."
+msgstr "An AI application changed {fuente} in the scene {escena}: {cambios}."
+
+#: guyrapu/mcp/obs_escena.py guyrapu/ui/escena_acciones_fuente.py
+msgid "No hay nada que deshacer."
+msgstr "There's nothing to undo."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Una aplicación de IA deshizo su último cambio en {fuente}."
+msgstr "An AI application undid its last change in {fuente}."
+
 #: guyrapu/mcp/obs_lectura.py
 #, python-brace-format
 msgid ""
@@ -4946,10 +5067,6 @@ msgstr "Profile: {perfil}"
 #: guyrapu/mcp/obs_lectura.py
 msgid "Allowed values:"
 msgstr "Allowed values:"
-
-#: guyrapu/mcp/obs_perfil.py
-msgid "Nothing to change."
-msgstr "Nothing to change."
 
 #: guyrapu/mcp/obs_perfil.py
 #, python-brace-format
@@ -6911,10 +7028,6 @@ msgid "captura de juego"
 msgstr "game capture"
 
 #: guyrapu/obs/obs_escena.py
-msgid "oculta"
-msgstr "hidden"
-
-#: guyrapu/obs/obs_escena.py
 msgid "sin medir, no está al aire"
 msgstr "not measured, not on air"
 
@@ -6959,10 +7072,6 @@ msgstr "over the whole video"
 #: guyrapu/obs/obs_escena.py
 msgid "posición libre"
 msgstr "free position"
-
-#: guyrapu/obs/obs_escena.py
-msgid "visible"
-msgstr "visible"
 
 #: guyrapu/obs/obs_escena.py
 msgid "posición bloqueada"
@@ -9537,11 +9646,11 @@ msgid "&Cerrar"
 msgstr "&Close"
 
 #: guyrapu/ui/chat_buscar.py guyrapu/ui/chat_participacion.py
-#: guyrapu/ui/dialogo_estado.py guyrapu/ui/gui_actualizacion.py
-#: guyrapu/ui/gui_microfono.py guyrapu/ui/ia_ventana.py
-#: guyrapu/ui/interaccion_ventana.py guyrapu/ui/musica_ventana.py
-#: guyrapu/ui/obs_ventana.py guyrapu/ui/restream_ventana.py
-#: guyrapu/ui/voces_ventana.py
+#: guyrapu/ui/dialogo_estado.py guyrapu/ui/dialogo_informe_problema.py
+#: guyrapu/ui/gui_actualizacion.py guyrapu/ui/gui_microfono.py
+#: guyrapu/ui/ia_ventana.py guyrapu/ui/interaccion_ventana.py
+#: guyrapu/ui/musica_ventana.py guyrapu/ui/obs_ventana.py
+#: guyrapu/ui/restream_ventana.py guyrapu/ui/voces_ventana.py
 msgid "Cerrar"
 msgstr "Close"
 
@@ -9559,7 +9668,8 @@ msgid "Guardar participación"
 msgstr "Save chat participation"
 
 #. Traductores: traduce solo «Archivos de texto»; no cambies «(*.txt)|*.txt».
-#: guyrapu/ui/chat_participacion.py guyrapu/ui/ia_guardar_conversacion.py
+#: guyrapu/ui/chat_participacion.py guyrapu/ui/dialogo_informe_problema.py
+#: guyrapu/ui/ia_guardar_conversacion.py
 msgid "Archivos de texto (*.txt)|*.txt"
 msgstr "Text files (*.txt)|*.txt"
 
@@ -10681,6 +10791,77 @@ msgstr ""
 "There is no status information. The live stream, chat, OBS and music appear"
 " here. Connect to a live stream or open OBS to see it."
 
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Informar de un problema"
+msgstr "Report a problem"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Guardar informe"
+msgstr "Save report"
+
+#. Traductores: {fecha} es AAAA-MM-DD HH-MM, sin dos puntos, que Windows no
+#. acepta en nombres de archivo.
+#: guyrapu/ui/dialogo_informe_problema.py
+#, python-brace-format
+msgid "informe-guyrapu {fecha}.txt"
+msgstr "guyrapu-report {fecha}.txt"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "&Descripción del problema:"
+msgstr "&Problem description:"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Resultado &esperado:"
+msgstr "&Expected result:"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "&Informe de Guyrapu:"
+msgstr "Guyrapu &report:"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Abrir en &GitHub"
+msgstr "Open in &GitHub"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "&Copiar informe"
+msgstr "&Copy report"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Guardar en &archivo…"
+msgstr "Save to &file…"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Informe copiado."
+msgstr "Report copied."
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Formulario abierto en el navegador."
+msgstr "Form opened in the browser."
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid ""
+"El informe no entra en el enlace: está en el portapapeles. Pégalo en el "
+"campo Informe de Guyrapu del formulario."
+msgstr ""
+"The report does not fit in the link: it is on the clipboard. Paste it in "
+"the Guyrapu report field of the form."
+
+#. Traductores: {nombre} es el nombre del archivo elegido.
+#: guyrapu/ui/dialogo_informe_problema.py
+#, python-brace-format
+msgid "Informe guardado en {nombre}."
+msgstr "Report saved to {nombre}."
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "No se pudo guardar el informe."
+msgstr "Could not save the report."
+
+#. Traductores: {motivo} es el error que dio el registro.
+#: guyrapu/ui/dialogo_informe_problema.py
+#, python-brace-format
+msgid "No se pudo armar el informe: {motivo}"
+msgstr "Could not build the report: {motivo}"
+
 #: guyrapu/ui/dialogo_nombre_perfil_obs.py
 msgid "Nombre del perfil"
 msgstr "Profile name"
@@ -11392,29 +11573,12 @@ msgid "posición y tamaño"
 msgstr "position and size"
 
 #: guyrapu/ui/escena_acciones_fuente.py
-#, python-brace-format
-msgid "{fuente} todavía no informa su tamaño."
-msgstr "{fuente} does not report its size yet."
-
-#: guyrapu/ui/escena_acciones_fuente.py
 msgid "posición"
 msgstr "position"
 
 #: guyrapu/ui/escena_acciones_fuente.py
-msgid "centrada"
-msgstr "centered"
-
-#: guyrapu/ui/escena_acciones_fuente.py
 msgid "tamaño"
 msgstr "size"
-
-#: guyrapu/ui/escena_acciones_fuente.py
-msgid "ajustada al vídeo"
-msgstr "fitted to the video"
-
-#: guyrapu/ui/escena_acciones_fuente.py
-msgid "cubre todo el vídeo"
-msgstr "fills the whole video"
 
 #: guyrapu/ui/escena_acciones_fuente.py
 msgid "volteo"
@@ -11447,10 +11611,6 @@ msgstr "size and position"
 #: guyrapu/ui/escena_acciones_fuente.py
 msgid "vuelve a su tamaño y posición originales"
 msgstr "returns to its original size and position"
-
-#: guyrapu/ui/escena_acciones_fuente.py
-msgid "No hay nada que deshacer."
-msgstr "There's nothing to undo."
 
 #: guyrapu/ui/escena_acciones_fuente.py
 #, python-brace-format
@@ -13647,6 +13807,10 @@ msgstr "&Voice licenses"
 #: guyrapu/ui/gui_menu.py
 msgid "&Marcar incidencia"
 msgstr "&Mark issue"
+
+#: guyrapu/ui/gui_menu.py
+msgid "Informar de un &problema…"
+msgstr "Report a &problem…"
 
 #: guyrapu/ui/gui_menu.py
 msgid "Abrir carpeta de &registros"
@@ -16566,12 +16730,9 @@ msgid "&Eliminar clave"
 msgstr "&Delete key"
 
 #: guyrapu/ui/preferencias_interfaz.py
-msgid "Tamaño de &letra del chat (8 a 24):"
-msgstr "Chat &font size (8 to 24):"
-
-#: guyrapu/ui/preferencias_interfaz.py
-msgid "Tamaño de letra del chat"
-msgstr "Chat font size"
+#, python-brace-format
+msgid "Tamaño de &letra del chat ({minimo} a {maximo}):"
+msgstr "Chat &font size ({minimo} to {maximo}):"
 
 #: guyrapu/ui/preferencias_interfaz.py
 msgid "Mostrar total de &Super Chats en la barra de estado"
@@ -18399,167 +18560,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#: guyrapu/core/enlace_incidencia.py
-msgid "Descripción del problema:"
-msgstr "Problem description:"
-
-#: guyrapu/core/enlace_incidencia.py
-msgid "Resultado esperado:"
-msgstr "Expected result:"
-
-#: guyrapu/ui/dialogo_informe_problema.py
-msgid "Informar de un problema"
-msgstr "Report a problem"
-
-#: guyrapu/ui/dialogo_informe_problema.py
-msgid "Guardar informe"
-msgstr "Save report"
-
-#. Traductores: {fecha} es AAAA-MM-DD HH-MM, sin dos puntos, que Windows no
-#. acepta en nombres de archivo.
-#: guyrapu/ui/dialogo_informe_problema.py
-#, python-brace-format
-msgid "informe-guyrapu {fecha}.txt"
-msgstr "guyrapu-report {fecha}.txt"
-
-#: guyrapu/ui/dialogo_informe_problema.py
-msgid "&Descripción del problema:"
-msgstr "&Problem description:"
-
-#: guyrapu/ui/dialogo_informe_problema.py
-msgid "Resultado &esperado:"
-msgstr "&Expected result:"
-
-#: guyrapu/ui/dialogo_informe_problema.py
-msgid "&Informe de Guyrapu:"
-msgstr "Guyrapu &report:"
-
-#: guyrapu/ui/dialogo_informe_problema.py
-msgid "Abrir en &GitHub"
-msgstr "Open in &GitHub"
-
-#: guyrapu/ui/dialogo_informe_problema.py
-msgid "&Copiar informe"
-msgstr "&Copy report"
-
-#: guyrapu/ui/dialogo_informe_problema.py
-msgid "Guardar en &archivo…"
-msgstr "Save to &file…"
-
-#: guyrapu/ui/dialogo_informe_problema.py
-msgid "Informe copiado."
-msgstr "Report copied."
-
-#: guyrapu/ui/dialogo_informe_problema.py
-msgid "Formulario abierto en el navegador."
-msgstr "Form opened in the browser."
-
-#: guyrapu/ui/dialogo_informe_problema.py
-msgid ""
-"El informe no entra en el enlace: está en el portapapeles. Pégalo en el "
-"campo Informe de Guyrapu del formulario."
-msgstr ""
-"The report does not fit in the link: it is on the clipboard. Paste it in "
-"the Guyrapu report field of the form."
-
-#. Traductores: {nombre} es el nombre del archivo elegido.
-#: guyrapu/ui/dialogo_informe_problema.py
-#, python-brace-format
-msgid "Informe guardado en {nombre}."
-msgstr "Report saved to {nombre}."
-
-#: guyrapu/ui/dialogo_informe_problema.py
-msgid "No se pudo guardar el informe."
-msgstr "Could not save the report."
-
-#. Traductores: {motivo} es el error que dio el registro.
-#: guyrapu/ui/dialogo_informe_problema.py
-#, python-brace-format
-msgid "No se pudo armar el informe: {motivo}"
-msgstr "Could not build the report: {motivo}"
-
-#: guyrapu/ui/gui_menu.py
-msgid "Informar de un &problema…"
-msgstr "Report a &problem…"
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid "There is no scene named {escena}. The scenes are: {escenas}"
-msgstr "There is no scene named {escena}. The scenes are: {escenas}"
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid ""
-"There is no source named {fuente} in the scene {escena}. The sources are: "
-"{fuentes}"
-msgstr ""
-"There is no source named {fuente} in the scene {escena}. The sources are: "
-"{fuentes}"
-
-#: guyrapu/mcp/obs_escena.py
-msgid ""
-"Guyrapu is streaming: this configures OBS, it does not drive the live "
-"stream. Stop streaming first."
-msgstr ""
-"Guyrapu is streaming: this configures OBS, it does not drive the live "
-"stream. Stop streaming first."
-
-#: guyrapu/mcp/obs_escena.py
-msgid "The argument height_percent is used only with width_percent."
-msgstr "The argument height_percent is used only with width_percent."
-
-#: guyrapu/mcp/obs_escena.py
-msgid "There is nothing to undo."
-msgstr "There is nothing to undo."
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid "Changed {fuente} in the scene {escena}: {cambios}."
-msgstr "Changed {fuente} in the scene {escena}: {cambios}."
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid "Undid the last change in {fuente}."
-msgstr "Undid the last change in {fuente}."
-
-#: guyrapu/mcp/obs_escena.py
-msgid "al frente"
-msgstr "to the front"
-
-#: guyrapu/mcp/obs_escena.py
-msgid "un paso adelante"
-msgstr "one step forward"
-
-#: guyrapu/mcp/obs_escena.py
-msgid "un paso atrás"
-msgstr "one step backward"
-
-#: guyrapu/mcp/obs_escena.py
-msgid "al fondo"
-msgstr "to the back"
-
-#: guyrapu/mcp/obs_escena.py
-msgid "restablecida"
-msgstr "reset"
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format, python-format
-msgid "{p}% del ancho"
-msgstr "{p}% of the width"
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format, python-format
-msgid "{p}% del alto"
-msgstr "{p}% of the height"
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid "Una aplicación de IA cambió {fuente} en la escena {escena}: {cambios}."
-msgstr "An AI application changed {fuente} in the scene {escena}: {cambios}."
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid "Una aplicación de IA deshizo su último cambio en {fuente}."
-msgstr "An AI application undid its last change in {fuente}."
 
