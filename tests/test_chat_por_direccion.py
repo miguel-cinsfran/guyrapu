@@ -11,7 +11,7 @@ from unittest import mock
 from guyrapu.obs import (
     aplicar_diseno, chat_en_video, consultas_transmision, deshacer,
     disenos_escena, fuente_chat, fuente_nueva, fuentes_obs, obs_cliente,
-    obs_panel, obs_panel_recarga)
+    obs_disposicion, obs_panel, obs_panel_recarga)
 from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
 from tests.test_obs_panel import DobleObs, elemento
 
@@ -281,10 +281,11 @@ class ConsumidoresTest(unittest.TestCase):
         entradas, urls = _lista_de_manu()
         gestor = mock.Mock()
         gestor._pedir.side_effect = PedirLista(entradas, urls)
-        gestor.instantanea.return_value = mock.sentinel.snap
+        aplicada = obs_disposicion.SnapshotPanel(ancho=800, alto=600)
+        gestor.instantanea.return_value = aplicada
         snap, aplicado = consultas_transmision.aplicar_tamano(
             gestor, mock.Mock(), "Gaming dragón", "Chat dragón", 800, 600)
-        self.assertIs(snap, mock.sentinel.snap)
+        self.assertIs(snap, aplicada)
         self.assertTrue(aplicado)
         gestor.redimensionar.assert_called_once_with(
             "Gaming dragón", 800, 600, fuente="Chat dragón")
