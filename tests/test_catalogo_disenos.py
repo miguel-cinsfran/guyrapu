@@ -86,10 +86,18 @@ class CatalogoDisenosTest(unittest.TestCase):
                          ("Juego", "Cámara"))
 
     def test_p3_nombre_de_fabrica_original_y_traducido(self):
-        idioma.instalar("en")
         fabrica = disenos_fabrica.FABRICA[0]
-        self.assertTrue(catalogo_disenos.ocupado(fabrica.nombre))
-        self.assertTrue(catalogo_disenos.ocupado(_(fabrica.nombre)))
+        carpeta = Path(__file__).resolve().parents[1] / "idiomas"
+        anterior = idioma.idioma_actual()
+        try:
+            idioma.instalar("en", carpeta)
+            traducido = _(fabrica.nombre)
+            self.assertNotEqual(traducido, fabrica.nombre)
+            self.assertTrue(catalogo_disenos.ocupado(fabrica.nombre))
+            self.assertTrue(catalogo_disenos.ocupado(traducido))
+        finally:
+            idioma.instalar(anterior)
+        self.assertEqual(idioma.idioma_actual(), anterior)
 
     def test_p3_nombre_de_guardado_y_disposicion_se_normaliza(self):
         disenos_guardados.guardar_diseno(
