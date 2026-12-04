@@ -13,7 +13,8 @@ class TestRegistro(unittest.TestCase):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
         self.assertEqual(nombres, [
             "status_get", "guide_get", "scene_list", "scene_get",
-            "scene_image_get", "obs_profile_get", "problem_report_get"])
+            "scene_image_get", "obs_profile_get", "obs_profile_set",
+            "problem_report_get"])
 
     def test_no_hay_nombres_repetidos(self):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
@@ -36,13 +37,22 @@ class TestRegistro(unittest.TestCase):
                     with self.subTest(propiedad=nombre):
                         self.assertTrue(regla.get("description", "").strip())
 
-    def test_las_dos_son_de_lectura(self):
+    def test_las_de_lectura_dan_anotaciones_de_lectura(self):
         for entrada in herramientas.REGISTRO:
+            if not entrada["lectura"]:
+                continue
             with self.subTest(herramienta=entrada["name"]):
                 self.assertIs(entrada["lectura"], True)
                 self.assertEqual(
                     herramientas.anotaciones(entrada),
                     {"readOnlyHint": True, "destructiveHint": False})
+
+    def test_obs_profile_set_no_es_de_lectura_y_se_deshace(self):
+        entrada = herramientas.buscar("obs_profile_set")
+        self.assertIs(entrada["lectura"], False)
+        self.assertEqual(
+            herramientas.anotaciones(entrada),
+            {"readOnlyHint": False, "destructiveHint": False})
 
     def test_una_de_escritura_da_anotaciones_al_reves(self):
         escritura = {"name": "variable_set", "lectura": False}
@@ -71,7 +81,7 @@ class TestRegistro(unittest.TestCase):
                 herramientas.buscar(nombre)["hilo"],
                 herramientas.HILO_INTERFAZ)
         for nombre in ("scene_list", "scene_get", "scene_image_get",
-                       "obs_profile_get"):
+                       "obs_profile_get", "obs_profile_set"):
             self.assertEqual(
                 herramientas.buscar(nombre)["hilo"],
                 herramientas.HILO_TRABAJO)

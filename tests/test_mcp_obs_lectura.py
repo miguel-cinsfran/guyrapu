@@ -191,6 +191,17 @@ class TestPerfil(unittest.TestCase):
         self.assertIn("p1, p2, p3, p4, p5, p6, p7", texto)
         self.assertIn("a positive integer", texto)
 
+    def test_los_codificadores_permitidos_son_los_de_este_equipo(self):
+        doble = DobleCompleto(
+            perfiles=["Principal"], perfil_actual="Principal")
+        with mock.patch.object(
+                obs_lectura.codificadores_obs, "codificadores_disponibles",
+                return_value=("nvenc", "x264")):
+            texto = obs_lectura.perfil(
+                {}, fabricante=_fabricante(doble))[0]["text"]
+        self.assertIn("codificador: nvenc, x264", texto)
+        self.assertNotIn("qsv", texto)
+
     def test_con_una_salida_en_marcha_devuelve_el_texto_de_obs(self):
         doble = DobleCompleto(
             perfiles=["Principal"], perfil_actual="Principal")

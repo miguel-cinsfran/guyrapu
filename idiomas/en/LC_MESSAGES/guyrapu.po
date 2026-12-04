@@ -4761,6 +4761,11 @@ msgstr "The argument {clave} must be an integer."
 
 #: guyrapu/mcp/atender.py
 #, python-brace-format
+msgid "The argument {clave} must be a boolean."
+msgstr "The argument {clave} must be a boolean."
+
+#: guyrapu/mcp/atender.py
+#, python-brace-format
 msgid "The argument {clave} must be at least {minimo}."
 msgstr "The argument {clave} must be at least {minimo}."
 
@@ -4941,6 +4946,131 @@ msgstr "Profile: {perfil}"
 #: guyrapu/mcp/obs_lectura.py
 msgid "Allowed values:"
 msgstr "Allowed values:"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "Nothing to change."
+msgstr "Nothing to change."
+
+#: guyrapu/mcp/obs_perfil.py
+#, python-brace-format
+msgid "Profile {perfil} already had those values."
+msgstr "Profile {perfil} already had those values."
+
+#: guyrapu/mcp/obs_perfil.py guyrapu/ui/dialogo_ajustes_perfil.py
+msgid ""
+"Este perfil está en modo Avanzado. El codificador, la tasa de bits de vídeo"
+" y el preset se cambian pasándolo a modo Sencillo."
+msgstr ""
+"This profile is in Advanced mode. The encoder, the video bitrate and the "
+"preset are changed by switching it to Simple mode."
+
+#: guyrapu/mcp/obs_perfil.py
+#, python-brace-format
+msgid "Este equipo no tiene disponible el codificador {codificador}."
+msgstr "This computer does not have the {codificador} encoder available."
+
+#: guyrapu/mcp/obs_perfil.py
+#, python-brace-format
+msgid "Una aplicación de IA cambió el perfil {perfil} de OBS: {cambios}."
+msgstr "An AI application changed the OBS profile {perfil}: {cambios}."
+
+#: guyrapu/mcp/obs_perfil.py
+#, python-brace-format
+msgid "{ajuste} de {antes} a {despues}"
+msgstr "{ajuste} from {antes} to {despues}"
+
+#: guyrapu/mcp/obs_perfil.py
+#, python-brace-format
+msgid ""
+"Profile {perfil} changed: {cambios}. To undo, call obs_profile_set with: "
+"{deshacer}."
+msgstr ""
+"Profile {perfil} changed: {cambios}. To undo, call obs_profile_set with: "
+"{deshacer}."
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "ancho del lienzo"
+msgstr "canvas width"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "alto del lienzo"
+msgstr "canvas height"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "ancho de salida"
+msgstr "output width"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "alto de salida"
+msgstr "output height"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "fotogramas por segundo"
+msgstr "frames per second"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "codificador"
+msgstr "encoder"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "tasa de bits de vídeo"
+msgstr "video bitrate"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "tasa de bits de audio"
+msgstr "audio bitrate"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "preset"
+msgstr "preset"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "tasa de bits dinámica"
+msgstr "dynamic bitrate"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "reconectar"
+msgstr "reconnect"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "espera de reconexión"
+msgstr "reconnect delay"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "reintentos"
+msgstr "retries"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "formato de grabación"
+msgstr "recording format"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "calidad de grabación"
+msgstr "recording quality"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "búfer de clips"
+msgstr "clips buffer"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "tiempo del búfer"
+msgstr "buffer duration"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "muestreo"
+msgstr "sample rate"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "canales"
+msgstr "channels"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "sí"
+msgstr "yes"
+
+#: guyrapu/mcp/obs_perfil.py
+msgid "no"
+msgstr "no"
 
 #: guyrapu/music/anuncios.py
 #, python-brace-format
@@ -10352,14 +10482,6 @@ msgstr "Cancel &download"
 #: guyrapu/ui/descargas_listas.py
 msgid "Vaciar l&ista"
 msgstr "Clear l&ist"
-
-#: guyrapu/ui/dialogo_ajustes_perfil.py
-msgid ""
-"Este perfil está en modo Avanzado. El codificador, la tasa de bits de vídeo"
-" y el preset se cambian pasándolo a modo Sencillo."
-msgstr ""
-"This profile is in Advanced mode. The encoder, the video bitrate and the "
-"preset are changed by switching it to Simple mode."
 
 #: guyrapu/ui/dialogo_ajustes_perfil.py
 #, python-brace-format

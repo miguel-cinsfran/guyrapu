@@ -125,6 +125,39 @@ class TestAtender(unittest.TestCase):
         self.assertIn("variable_set", log)
         self.assertIn("refused: Guyrapu lets the AI only look", log)
 
+    def test_un_booleano_del_esquema_se_valida(self):
+        registro = ({
+            "name": "variable_set",
+            "description": "escribe",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "activo": {"type": "boolean", "description": "algo"}
+                },
+                "additionalProperties": False,
+            },
+            "lectura": True,
+        },)
+
+        def escribe(argumentos, contexto):
+            return [{"text": str(argumentos["activo"])}]
+
+        with mock.patch.dict(modulo.ATENDER, {"variable_set": escribe}):
+            respuesta = self._atender(
+                _pedido("variable_set", {"activo": True}), registro=registro)
+        self.assertIs(respuesta["ok"], True)
+        self.assertEqual(respuesta["parts"][0]["text"], "True")
+        respuesta = self._atender(
+            _pedido("variable_set", {"activo": 1}), registro=registro)
+        self.assertIs(respuesta["ok"], False)
+        self.assertIn("activo", respuesta["parts"][0]["text"])
+
+    def test_solo_mirar_rechaza_obs_profile_set(self):
+        respuesta = self._atender(
+            _pedido("obs_profile_set", {"fps": 60}), solo=True)
+        self.assertIs(respuesta["ok"], False)
+        self.assertEqual(respuesta["parts"][0]["text"], modulo.SOLO_MIRAR)
+
     def test_sin_solo_mirar_la_de_escritura_no_se_rechaza_por_eso(self):
         registro = ({
             "name": "variable_set",

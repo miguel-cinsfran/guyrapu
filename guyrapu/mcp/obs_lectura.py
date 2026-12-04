@@ -14,8 +14,8 @@ import contextlib
 import dataclasses
 
 from guyrapu.core.idioma import N_, _
-from guyrapu.obs import ajustes_perfil, obs_captura_ia, obs_panel
-from guyrapu.obs import perfiles_obs, revision_escena
+from guyrapu.obs import ajustes_perfil, codificadores_obs, obs_captura_ia
+from guyrapu.obs import obs_panel, perfiles_obs, revision_escena
 
 SIN_ESCENA = N_(
     "There is no scene named {escena}. The scenes are:\n{escenas}")
@@ -123,7 +123,8 @@ def perfil(argumentos, fabricante=None):
             lineas.append(f"{campo.name}: {getattr(ajustes, campo.name)}")
         lineas.extend([
             _("Allowed values:"),
-            "codificador: " + ", ".join(ajustes_perfil.CODIFICADORES),
+            "codificador: " + ", ".join(
+                codificadores_obs.codificadores_disponibles()),
             "fps: " + ", ".join(
                 str(valor) for valor in ajustes_perfil.FPS_VALIDOS),
             "preset: " + ", ".join(

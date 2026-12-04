@@ -148,6 +148,22 @@ class TestGuiMcp(unittest.TestCase):
         self.assertIs(resultado["valor"]["ok"], True)
         self.assertIn("Version:", resultado["valor"]["parts"][0]["text"])
 
+    def test_el_contexto_lleva_el_aviso_con_su_sonido(self):
+        capturado = {}
+
+        def falso(_pedido, contexto, **_opciones):
+            capturado["contexto"] = contexto
+            return {"ok": True, "parts": [{"text": "listo"}]}
+
+        with mock.patch.object(gui_mcp.atender, "atender", falso), \
+                mock.patch.object(
+                    gui_mcp, "anunciar_con_sonido") as anunciar:
+            gui_mcp._atender(
+                {"tool": "status_get", "arguments": {}},
+                time.monotonic() + 5)
+            capturado["contexto"]["avisar"]("Hola.")
+        anunciar.assert_called_once_with("Hola.", "aviso")
+
     def test_una_herramienta_de_trabajo_no_bloquea_la_interfaz(self):
         self._ventana()
         entro = threading.Event()

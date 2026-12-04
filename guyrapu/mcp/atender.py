@@ -16,6 +16,7 @@ from guyrapu.mcp import guia
 from guyrapu.mcp import herramientas
 from guyrapu.mcp import informe_problema
 from guyrapu.mcp import obs_lectura
+from guyrapu.mcp import obs_perfil
 from guyrapu.mcp import registro
 
 SOLO_MIRAR = N_(
@@ -53,6 +54,8 @@ def _validar(esquema, argumentos):
         if tipo == "integer" and (
                 isinstance(valor, bool) or not isinstance(valor, int)):
             return N_("The argument {clave} must be an integer.").format(clave=clave)
+        if tipo == "boolean" and not isinstance(valor, bool):
+            return N_("The argument {clave} must be a boolean.").format(clave=clave)
         if "minimum" in regla and valor < regla["minimum"]:
             return N_(
                 "The argument {clave} must be at least {minimo}."
@@ -113,6 +116,10 @@ def _obs_profile_get(argumentos, contexto):
     return obs_lectura.perfil(argumentos)
 
 
+def _obs_profile_set(argumentos, contexto):
+    return obs_perfil.cambiar(argumentos, avisar=contexto.get("avisar"))
+
+
 def _problem_report_get(argumentos, contexto):
     return [{"text": informe_problema.leer(argumentos, contexto)}]
 
@@ -124,6 +131,7 @@ ATENDER = {
     "scene_get": _scene_get,
     "scene_image_get": _scene_image_get,
     "obs_profile_get": _obs_profile_get,
+    "obs_profile_set": _obs_profile_set,
     "problem_report_get": _problem_report_get,
 }
 

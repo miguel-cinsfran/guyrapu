@@ -11,6 +11,7 @@ anotaciones del protocolo.
 from __future__ import annotations
 
 from guyrapu.core.idioma import N_
+from guyrapu.mcp import obs_perfil
 
 SUFIJOS = ("_list", "_get", "_set", "_remove", "_run")
 HILO_INTERFAZ = "interfaz"
@@ -149,6 +150,21 @@ REGISTRO = (
         "hilo": HILO_TRABAJO,
     },
     {
+        "name": "obs_profile_set",
+        "description": (
+            "Change settings of an OBS profile. Only the settings given "
+            "change. Without profile, the current one. Not while streaming, "
+            "recording or with the replay buffer on. In Advanced output mode, "
+            "the encoder, video bitrate and preset cannot be changed here. "
+            "The stream key and server cannot be changed. The user hears what "
+            "changed. Read obs_profile_get first for the allowed values."
+        ),
+        "input_schema": obs_perfil.esquema(),
+        "lectura": False,
+        "destructiva": False,
+        "hilo": HILO_TRABAJO,
+    },
+    {
         "name": "problem_report_get",
         "description": (
             "A report of a problem with Guyrapu, to publish as a GitHub "
@@ -208,5 +224,6 @@ def anotaciones(entrada):
     """Las anotaciones del protocolo según si la herramienta solo lee."""
     return {
         "readOnlyHint": bool(entrada["lectura"]),
-        "destructiveHint": not entrada["lectura"],
+        "destructiveHint": bool(entrada.get(
+            "destructiva", not entrada["lectura"])),
     }

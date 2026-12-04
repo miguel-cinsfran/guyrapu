@@ -75,12 +75,17 @@ def _en_hilo_de_trabajo(nombre):
         entrada.get("hilo") == herramientas.HILO_TRABAJO
 
 
+def _avisar(frase):
+    anunciar_con_sonido(frase, "aviso")
+
+
 def _atender(pedido, plazo):
     return atender.atender(
         pedido,
         {
             "version": config.APP_VERSION,
             "idioma": idioma.idioma_actual() or idioma.IDIOMA_ORIGINAL,
+            "avisar": _avisar,
         },
         solo_mirar=config_mcp.solo_mirar,
         plazo=plazo,
