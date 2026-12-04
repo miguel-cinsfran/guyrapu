@@ -4804,18 +4804,18 @@ msgstr "The request was not understood."
 
 #: guyrapu/mcp/clientes.py
 msgid ""
-"Copiado. Pegalo en una terminal y presioná Intro: la aplicación de IA queda"
+"Copiado. Pégalo en una terminal y presiona Intro: la aplicación de IA queda"
 " lista para usar Guyrapu."
 msgstr ""
 "Copied. Paste it in a terminal and press Enter: the AI application is ready"
 " to use Guyrapu."
 
 #: guyrapu/mcp/clientes.py
-msgid "Copiado. Pegalo en tu archivo opencode.json."
+msgid "Copiado. Pégalo en tu archivo opencode.json."
 msgstr "Copied. Paste it in your opencode.json file."
 
 #: guyrapu/mcp/clientes.py
-msgid "Copiado. Pegalo en el archivo de configuración MCP de tu aplicación de IA."
+msgid "Copiado. Pégalo en el archivo de configuración MCP de tu aplicación de IA."
 msgstr "Copied. Paste it in the MCP configuration file of your AI application."
 
 #: guyrapu/mcp/clientes.py

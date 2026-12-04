@@ -33,11 +33,11 @@ class Cliente:
 
 
 INDICACION_TERMINAL = N_(
-    "Copiado. Pegalo en una terminal y presioná Intro: la aplicación de IA "
+    "Copiado. Pégalo en una terminal y presiona Intro: la aplicación de IA "
     "queda lista para usar Guyrapu.")
-INDICACION_OPENCODE = N_("Copiado. Pegalo en tu archivo opencode.json.")
+INDICACION_OPENCODE = N_("Copiado. Pégalo en tu archivo opencode.json.")
 INDICACION_OTRA = N_(
-    "Copiado. Pegalo en el archivo de configuración MCP de tu aplicación "
+    "Copiado. Pégalo en el archivo de configuración MCP de tu aplicación "
     "de IA.")
 
 CLIENTES = (
