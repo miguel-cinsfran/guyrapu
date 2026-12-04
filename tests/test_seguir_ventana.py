@@ -7,7 +7,8 @@ import unittest
 from guyrapu.core.ventana_al_frente import VentanaAlFrente
 from guyrapu.obs import seguir_ventana
 from guyrapu.obs.seguir_ventana import (
-    CLASES_DE_ESCRITORIO, CLASES_DE_PASO, PROGRAMAS_DE_PASO, elegir)
+    CLASES_DE_ESCRITORIO, CLASES_DE_PASO, PROGRAMAS_DE_PASO, elegir,
+    lugar_heredado)
 
 PID_PROPIO = 999
 MONITOR = (0, 0, 1920, 1080)
@@ -88,6 +89,40 @@ class TestPaso(unittest.TestCase):
             elegir(_ventana(clase="shell_traywnd"), True, PID_PROPIO))
         self.assertIsNone(
             elegir(_ventana(programa="OBS64.EXE"), True, PID_PROPIO))
+
+
+class TestLugarHeredado(unittest.TestCase):
+
+    def test_con_cuadro_copia_posicion_alineacion_giro_y_cuadro(self):
+        transformacion = {
+            "positionX": 120.5, "positionY": 64.0, "alignment": 5,
+            "rotation": 90, "boundsType": "OBS_BOUNDS_STRETCH",
+            "boundsWidth": 800, "boundsHeight": 600,
+            "boundsAlignment": 9, "cropLeft": 12, "scaleX": 2}
+
+        self.assertEqual(lugar_heredado(transformacion), {
+            "positionX": 120.5, "positionY": 64.0, "alignment": 5,
+            "rotation": 90, "boundsType": "OBS_BOUNDS_STRETCH",
+            "boundsWidth": 800, "boundsHeight": 600,
+            "boundsAlignment": 9})
+
+    def test_sin_cuadro_usa_el_tamano_visible_sin_deformar(self):
+        transformacion = {
+            "positionX": 10, "positionY": 20, "alignment": 5,
+            "rotation": 45, "boundsType": "OBS_BOUNDS_NONE",
+            "width": 640, "height": 480, "cropRight": 30}
+
+        self.assertEqual(lugar_heredado(transformacion), {
+            "positionX": 10, "positionY": 20, "alignment": 5,
+            "rotation": 45, "boundsType": "OBS_BOUNDS_SCALE_INNER",
+            "boundsWidth": 640, "boundsHeight": 480,
+            "boundsAlignment": 0})
+
+    def test_sin_cuadro_y_sin_tamano_no_devuelve_nada(self):
+        self.assertEqual(lugar_heredado({
+            "boundsType": "OBS_BOUNDS_NONE", "width": 0, "height": 480}), {})
+        self.assertEqual(lugar_heredado({
+            "boundsType": "OBS_BOUNDS_NONE", "width": 640, "height": 0}), {})
 
 
 class TestVentanaMostradaMuerta(unittest.TestCase):

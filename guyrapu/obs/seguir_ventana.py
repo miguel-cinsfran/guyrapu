@@ -23,6 +23,41 @@ ANCHO_MINIMO = 300
 ALTO_MINIMO = 200
 
 
+def lugar_heredado(transformacion) -> dict:
+    """El lugar de la captura que sale, para la captura que entra.
+
+    Sin cuadro delimitador, el tamaño que la fuente ocupaba en el vídeo
+    pasa a ser el cuadro, para que la otra no se deforme. No se copia el
+    recorte: lo decide el seguidor según la ventana que haya que mostrar.
+    """
+    origen = transformacion or {}
+    if origen.get("boundsType") in (None, "", "OBS_BOUNDS_NONE"):
+        ancho = origen.get("width")
+        alto = origen.get("height")
+        if not ancho or not alto:
+            return {}
+        cuadro = {
+            "boundsType": "OBS_BOUNDS_SCALE_INNER",
+            "boundsWidth": ancho,
+            "boundsHeight": alto,
+            "boundsAlignment": 0,
+        }
+    else:
+        cuadro = {
+            "boundsType": origen.get("boundsType"),
+            "boundsWidth": origen.get("boundsWidth"),
+            "boundsHeight": origen.get("boundsHeight"),
+            "boundsAlignment": origen.get("boundsAlignment", 0),
+        }
+    return {
+        "positionX": origen.get("positionX"),
+        "positionY": origen.get("positionY"),
+        "alignment": origen.get("alignment"),
+        "rotation": origen.get("rotation"),
+        **cuadro,
+    }
+
+
 def elegir(ventana, mostrada_viva, pid_propio):
     """Elige qué mostrar: ("ventana", cadena), ("pantalla", recorte) o None.
 

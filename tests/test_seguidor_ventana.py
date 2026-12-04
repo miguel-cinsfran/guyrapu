@@ -147,6 +147,77 @@ class TestAplicacion(unittest.TestCase):
         self.assertEqual(self._pedidos_de(
             _ventana(clase="Shell_TrayWnd"), _elementos()), [])
 
+    def test_al_pasar_de_pantalla_a_ventana_copia_el_lugar_y_luego_muestra(self):
+        elementos = _elementos(ventana_visible=False, pantalla_visible=True)
+        elementos[1]["sceneItemIndex"] = 3
+        elementos[1]["sceneItemTransform"] = {
+            "positionX": 10, "positionY": 20, "alignment": 5,
+            "rotation": 90, "boundsType": "OBS_BOUNDS_NONE",
+            "width": 800, "height": 600}
+        gestor = GestorFalso(elementos)
+        seguidor = _seguidor(gestor, _ventana())
+
+        seguidor._ronda(mock.Mock(), gestor)
+
+        self.assertEqual(gestor.pedidos, [
+            ("SetInputSettings", {
+                "inputName": "Ventana",
+                "inputSettings": {"window": "Juego:Juego:juego.exe"}}),
+            ("SetSceneItemTransform", {
+                "sceneName": "Escena", "sceneItemId": 1,
+                "sceneItemTransform": {
+                    "positionX": 10, "positionY": 20, "alignment": 5,
+                    "rotation": 90, "boundsType": "OBS_BOUNDS_SCALE_INNER",
+                    "boundsWidth": 800, "boundsHeight": 600,
+                    "boundsAlignment": 0}}),
+            ("SetSceneItemIndex", {
+                "sceneName": "Escena", "sceneItemId": 1,
+                "sceneItemIndex": 3}),
+            ("SetSceneItemEnabled", {
+                "sceneName": "Escena", "sceneItemId": 1,
+                "sceneItemEnabled": True}),
+            ("SetSceneItemEnabled", {
+                "sceneName": "Escena", "sceneItemId": 2,
+                "sceneItemEnabled": False}),
+        ])
+
+    def test_cambiar_solo_la_ventana_capturada_no_copia_el_lugar(self):
+        elementos = _elementos()
+        elementos[1]["sceneItemIndex"] = 3
+        elementos[1]["sceneItemTransform"] = {
+            "positionX": 10, "positionY": 20, "boundsType": "OBS_BOUNDS_NONE",
+            "width": 800, "height": 600}
+        gestor = GestorFalso(elementos)
+        seguidor = _seguidor(gestor, _ventana(titulo="Uno"))
+        seguidor._ronda(mock.Mock(), gestor)
+        gestor.pedidos.clear()
+
+        seguidor._leer_ventana = lambda: _ventana(titulo="Dos")
+        seguidor._ronda(mock.Mock(), gestor)
+
+        self.assertEqual([tipo for tipo, _datos in gestor.pedidos],
+                         ["SetInputSettings"])
+
+    def test_si_la_que_entra_ya_estaba_visible_no_copia_el_lugar(self):
+        elementos = _elementos(ventana_visible=True, pantalla_visible=True)
+        elementos[1]["sceneItemIndex"] = 3
+        elementos[1]["sceneItemTransform"] = {
+            "positionX": 10, "positionY": 20, "boundsType": "OBS_BOUNDS_NONE",
+            "width": 800, "height": 600}
+        gestor = GestorFalso(elementos)
+        seguidor = _seguidor(gestor, _ventana())
+
+        seguidor._ronda(mock.Mock(), gestor)
+
+        self.assertEqual(gestor.pedidos, [
+            ("SetInputSettings", {
+                "inputName": "Ventana",
+                "inputSettings": {"window": "Juego:Juego:juego.exe"}}),
+            ("SetSceneItemEnabled", {
+                "sceneName": "Escena", "sceneItemId": 2,
+                "sceneItemEnabled": False}),
+        ])
+
 
 class TestSinFuentes(unittest.TestCase):
 

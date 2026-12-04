@@ -104,12 +104,14 @@ class SeguidorVentana:
             return
         if eleccion[0] == "ventana":
             self._cambiar_ventana(gestor, ventana, eleccion[1])
+            self._copiar_lugar(gestor, escena, pantalla, ventana)
             self._mostrar(gestor, escena, ventana, True)
             if pantalla is not None:
                 self._mostrar(gestor, escena, pantalla, False)
             return
         if pantalla is None:
             return
+        self._copiar_lugar(gestor, escena, ventana, pantalla)
         self._mostrar(gestor, escena, pantalla, True)
         self._recortar(gestor, escena, pantalla, eleccion[1])
         self._mostrar(gestor, escena, ventana, False)
@@ -129,6 +131,21 @@ class SeguidorVentana:
         gestor._pedir("SetInputSettings", {
             "inputName": ventana.get("sourceName", ""),
             "inputSettings": {"window": valor}}, self._parada)
+
+    def _copiar_lugar(self, gestor, escena, sale, entra):
+        if (sale is None or entra is None
+                or not sale.get("sceneItemEnabled", True)
+                or entra.get("sceneItemEnabled", True)):
+            return
+        lugar = seguir_ventana.lugar_heredado(sale.get("sceneItemTransform"))
+        if not lugar:
+            return
+        datos = {"sceneName": escena, "sceneItemId": entra.get("sceneItemId")}
+        gestor._pedir("SetSceneItemTransform", {
+            **datos, "sceneItemTransform": lugar}, self._parada)
+        gestor._pedir("SetSceneItemIndex", {
+            **datos, "sceneItemIndex": sale.get("sceneItemIndex", 0)},
+            self._parada)
 
     def _mostrar(self, gestor, escena, elemento, visible):
         if bool(elemento.get("sceneItemEnabled", True)) == visible:
