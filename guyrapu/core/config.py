@@ -11,10 +11,10 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from guyrapu.core import avisos_tiktok
-from guyrapu.core import config_faltantes
-from guyrapu.core import config_predeterminada
+from guyrapu.core import config_faltantes, config_predeterminada
+from guyrapu.core.catalogo_ajustes import entero
 from guyrapu.core import diagnostico, migracion_escena_global
-from guyrapu.core.ini_tipado import leer_texto, a_entero, leer_entero, leer_booleano, separar_por_comas
+from guyrapu.core.ini_tipado import leer_texto, a_entero, leer_booleano, separar_por_comas
 from guyrapu.core.eventos_sonido import EVENTOS as _EVENTOS_SONIDO
 from guyrapu.core import paths
 from guyrapu.core import sonidos_fabrica
@@ -339,16 +339,16 @@ def _opciones_cola_texto(p) -> dict:
     estrategia = leer_texto(p, "cola", "estrategia").lower()
     if estrategia not in ("todas", "limite"): estrategia = "limite"
     return {
-        "estrategia": estrategia, "tamanio_maximo": leer_entero(p, "cola", "tamanio_maximo", lo=1),
-        "umbral_solo_nombre": leer_entero(p, "cola", "umbral_solo_nombre"),
+        "estrategia": estrategia, "tamanio_maximo": entero(p, "cola", "tamanio_maximo"),
+        "umbral_solo_nombre": entero(p, "cola", "umbral_solo_nombre"),
         "reconectar": leer_booleano(p, "reconexion", "reconectar"),
-        "espera_entre_intentos": leer_entero(p, "reconexion", "espera_entre_intentos", lo=1),
-        "max_intentos": leer_entero(p, "reconexion", "max_intentos"),
+        "espera_entre_intentos": entero(p, "reconexion", "espera_entre_intentos"),
+        "max_intentos": entero(p, "reconexion", "max_intentos"),
         "palabras_silenciadas": separar_por_comas(leer_texto(p, "filtros", "palabras_silenciadas")),
         "usuarios_silenciados": separar_por_comas(leer_texto(p, "filtros", "usuarios_silenciados")),
         "limpiar_emojis": leer_booleano(p, "texto", "limpiar_emojis"),
         "eliminar_urls": leer_booleano(p, "texto", "eliminar_urls"),
-        "max_longitud_mensaje": leer_entero(p, "texto", "max_longitud_mensaje"),
+        "max_longitud_mensaje": entero(p, "texto", "max_longitud_mensaje"),
     }
 
 
@@ -378,7 +378,7 @@ def cargar_configuracion() -> dict:
         "buscar_actualizaciones_al_iniciar": leer_booleano(p, "actualizaciones", "buscar_al_iniciar"),
         "registro_detallado": leer_booleano(p, "diagnostico", "registro_detallado"),  # configurar_logging se adelanta al diccionario.
         "overlay_activo": leer_booleano(p, "overlay", "activo"),
-        "overlay_puerto": leer_entero(p, "overlay", "puerto", lo=1),
+        "overlay_puerto": entero(p, "overlay", "puerto"),
         "obs_microfono": leer_texto(p, "obs", "microfono"),
         # [musica]: biblioteca local y reproducción. La carpeta va como texto libre, igual que en [transmision].
         **_opciones_musica(p),

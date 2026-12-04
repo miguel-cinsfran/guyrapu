@@ -13,6 +13,7 @@ from guyrapu.ui import gui
 from guyrapu.ui import gui_preferencias
 from guyrapu.ui import preferencias_transmision
 from guyrapu.voice import motores
+from guyrapu.core import catalogo_ajustes
 from guyrapu.core import config_predeterminada as pred
 from guyrapu.core import idioma
 from guyrapu.core import musica_decir
@@ -332,6 +333,47 @@ class TestPorDefectoContraFabrica(unittest.TestCase):
                 bool_en_falso = True
         # Cubre al menos una casilla cuyo valor de fábrica es «false».
         self.assertTrue(bool_en_falso)
+
+
+class TestRangoYCatalogo(unittest.TestCase):
+    """Los controles numéricos usan el rango del catálogo y las listas, sus
+    opciones. Abre ventanas, como el resto del módulo."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.ruta = Path.cwd()
+        self.parche_ruta = redirigir_rutas(self.ruta)
+        self.parche_ruta.__enter__()
+        self.addCleanup(self.parche_ruta.__exit__, None, None, None)
+
+    def _dialogo(self):
+        with mock.patch.object(motores, "listar_voces", return_value=["Voz de prueba"]):
+            dialogo = gui_preferencias.PreferenciasDialog(None, {})
+        self.addCleanup(destruir, dialogo)
+        return dialogo
+
+    def test_controles_numericos_usan_el_rango_del_catalogo(self):
+        dialogo = self._dialogo()
+        for atributo, seccion, clave, _en_memoria, tipo, _por_defecto \
+                in gui_preferencias._OPCIONES_SIMPLES:
+            if tipo is not int:
+                continue
+            entrada = catalogo_ajustes.ajuste(seccion, clave)
+            control = getattr(dialogo, atributo)
+            with self.subTest(atributo=atributo):
+                self.assertEqual(control.GetMin(), entrada.minimo)
+                self.assertEqual(control.GetMax(), entrada.maximo)
+
+    def test_listas_usan_las_opciones_del_catalogo(self):
+        dialogo = self._dialogo()
+        for atributo, seccion, clave, _en_memoria, _tipo, _por_defecto \
+                in gui_preferencias._OPCIONES_SIMPLES:
+            entrada = catalogo_ajustes.ajuste(seccion, clave)
+            if entrada.opciones is None:
+                continue
+            control = getattr(dialogo, atributo)
+            with self.subTest(atributo=atributo):
+                self.assertEqual(tuple(control._valores), entrada.opciones)
 
 
 if __name__ == "__main__":

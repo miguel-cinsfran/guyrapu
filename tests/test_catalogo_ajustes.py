@@ -1,0 +1,127 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas del catálogo de ajustes de config.ini.
+
+No abre ventanas ni crea controles. La prueba que abre Preferencias vive en
+`test_preferencias_tabla.py`.
+"""
+
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from guyrapu.core import catalogo_ajustes as cat
+from guyrapu.core import config
+from guyrapu.ui import gui_preferencias
+from tests.rutas_temporales import redirigir_rutas
+
+
+class TestCatalogo(unittest.TestCase):
+
+    def test_una_entrada_por_fila_sin_repetir(self):
+        self.assertEqual(len(cat.AJUSTES), 51)
+        claves = [(a.seccion, a.clave) for a in cat.AJUSTES]
+        self.assertEqual(len(claves), len(set(claves)))
+        for entrada in cat.AJUSTES:
+            with self.subTest(seccion=entrada.seccion, clave=entrada.clave):
+                self.assertIn(entrada.tipo, (bool, int, float, str))
+                if entrada.tipo in (int, float):
+                    self.assertIsNotNone(entrada.minimo)
+                    self.assertIsNotNone(entrada.maximo)
+                if entrada.opciones is not None:
+                    self.assertTrue(
+                        all(isinstance(v, str) for v in entrada.opciones))
+
+    def test_ajuste_busca_y_falla_si_no_esta(self):
+        entrada = cat.ajuste("cola", "tamanio_maximo")
+        self.assertEqual(entrada.en_memoria, "tamanio_maximo")
+        with self.assertRaises(KeyError):
+            cat.ajuste("cola", "no_existe")
+
+
+class TestFabrica(unittest.TestCase):
+
+    def test_fabrica_lee_de_config_predeterminada_y_convierte(self):
+        entrada = cat.ajuste("cola", "tamanio_maximo")
+        with mock.patch.object(
+                cat.config_predeterminada, "obtener", return_value=" 7 ") as leer:
+            self.assertEqual(cat.fabrica(entrada), 7)
+        leer.assert_called_once_with("cola", "tamanio_maximo")
+        casilla = cat.ajuste("reconexion", "reconectar")
+        with mock.patch.object(
+                cat.config_predeterminada, "obtener", return_value="false"):
+            self.assertIs(cat.fabrica(casilla), False)
+
+    def test_fabrica_usa_las_conversiones_especiales(self):
+        self.assertEqual(cat.fabrica(cat.ajuste("musica", "repetir")), "no")
+        self.assertEqual(cat.fabrica(cat.ajuste("musica", "decir")), "titulo")
+
+
+class TestCatalogoContraTabla(unittest.TestCase):
+    """Filas y entradas se corresponden y coinciden sus datos."""
+
+    def test_cada_fila_y_cada_entrada_tienen_par(self):
+        filas = {(sec, clave) for _at, sec, clave, _mem, _tipo, _pf
+                 in gui_preferencias._OPCIONES_SIMPLES}
+        entradas = {(a.seccion, a.clave) for a in cat.AJUSTES}
+        self.assertEqual(filas, entradas)
+
+    def test_fila_coincide_con_la_entrada(self):
+        entradas = {(a.seccion, a.clave): a for a in cat.AJUSTES}
+        for atributo, seccion, clave, en_memoria, tipo, por_defecto \
+                in gui_preferencias._OPCIONES_SIMPLES:
+            with self.subTest(atributo=atributo):
+                entrada = entradas[(seccion, clave)]
+                self.assertEqual(entrada.en_memoria, en_memoria)
+                self.assertIs(entrada.tipo, tipo)
+                self.assertEqual(cat.fabrica(entrada), por_defecto)
+
+
+class TestAcotadoEnLaCarga(unittest.TestCase):
+    """El lector acota el número y descarta la opción que no existe."""
+
+    def _cargar(self, valores):
+        """Escribe un config.ini real en una carpeta temporal y lo carga."""
+        secciones = {}
+        for (seccion, clave), valor in valores.items():
+            secciones.setdefault(seccion, []).append(f"{clave} = {valor}")
+        texto = "\n".join(
+            f"[{seccion}]\n" + "\n".join(pares)
+            for seccion, pares in secciones.items()) + "\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "config.ini").write_text(texto, encoding="utf-8")
+            with redirigir_rutas(tmp):
+                return config.cargar_configuracion()
+
+    def _numericos(self):
+        return [a for a in cat.AJUSTES if a.tipo is int]
+
+    def test_por_debajo_del_minimo_se_acota(self):
+        valores = {(a.seccion, a.clave): str(a.minimo - 1)
+                   for a in self._numericos()}
+        cargada = self._cargar(valores)
+        for entrada in self._numericos():
+            with self.subTest(seccion=entrada.seccion, clave=entrada.clave):
+                self.assertEqual(cargada[entrada.en_memoria], entrada.minimo)
+
+    def test_por_encima_del_maximo_se_acota(self):
+        valores = {(a.seccion, a.clave): str(a.maximo + 1)
+                   for a in self._numericos()}
+        cargada = self._cargar(valores)
+        for entrada in self._numericos():
+            with self.subTest(seccion=entrada.seccion, clave=entrada.clave):
+                self.assertEqual(cargada[entrada.en_memoria], entrada.maximo)
+
+    def test_opcion_desconocida_da_la_fabrica(self):
+        con_opciones = [a for a in cat.AJUSTES if a.opciones is not None]
+        valores = {(a.seccion, a.clave): "no_permitido"
+                   for a in con_opciones}
+        cargada = self._cargar(valores)
+        for entrada in con_opciones:
+            with self.subTest(seccion=entrada.seccion, clave=entrada.clave):
+                self.assertEqual(cargada[entrada.en_memoria], cat.fabrica(entrada))
+
+
+if __name__ == "__main__":
+    unittest.main()

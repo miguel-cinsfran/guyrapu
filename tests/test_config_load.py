@@ -483,10 +483,10 @@ class TestCargarConfiguracion(unittest.TestCase):
         cfg = self._cargar_en("[voz]\nvelocidad = 175\n")
         self.assertFalse(cfg["programados_activo"])
 
-    def test_overlay_puerto_tiene_minimo_uno(self):
+    def test_overlay_puerto_acota_al_minimo_del_control(self):
         cfg = self._cargar_en("[overlay]\nactivo = true\npuerto = 0\n")
         self.assertTrue(cfg["overlay_activo"])
-        self.assertEqual(cfg["overlay_puerto"], 1)
+        self.assertEqual(cfg["overlay_puerto"], 1024)
 
     def test_velocidad_vieja_en_wpm_se_convierte(self):
         cfg = self._cargar_en("[voz]\nvelocidad = 175\n")
