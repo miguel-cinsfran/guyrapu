@@ -613,7 +613,7 @@
       "id": -31973,
       "padre": -31976,
       "clase": "wxCheckBox",
-      "nombre": "MostrarTotalSuperChats",
+      "nombre": "Mostrar total de Super Chats en la barra de estado",
       "etiqueta": "Mostrar total de Super Chats en la barra de estado",
       "rect": [
         188,
@@ -641,7 +641,7 @@
       "id": -31972,
       "padre": -31976,
       "clase": "wxCheckBox",
-      "nombre": "MostrarMetadatos",
+      "nombre": "Mostrar pestaña de información del vídeo",
       "etiqueta": "Mostrar pestaña de información del vídeo",
       "rect": [
         188,
