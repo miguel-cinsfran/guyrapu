@@ -20,6 +20,7 @@ from guyrapu.ai import catalogo
 from guyrapu.core import config
 from guyrapu.core import idioma
 from guyrapu.translation import idiomas as idiomas_traduccion
+from guyrapu.ui.accesibilidad import ContadorAccesible
 from guyrapu.ui import formulario
 from guyrapu.ui import gui_preferencias
 from guyrapu.ui import preferencias_cola
@@ -885,6 +886,10 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
             dialogo = armar_preferencias({}, *titulos)
         self.addCleanup(destruir, dialogo)
         return dialogo
+
+    def test_la_cache_de_video_es_un_contador_accesible(self):
+        dialogo = self._dialogo("Reproductor")
+        self.assertIsInstance(dialogo.sp_cache_video, ContadorAccesible)
 
     def test_el_rotulo_y_su_control_estan_a_cuatro_pixeles(self):
         for titulo, atributo, texto in self.PAGINAS:

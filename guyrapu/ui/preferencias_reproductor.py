@@ -13,7 +13,9 @@ import wx
 from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import _
 from guyrapu.ui import formulario
-from guyrapu.ui.preferencias_comun import crear_panel
+from guyrapu.ui.accesibilidad import ContadorAccesible
+from guyrapu.ui.preferencias_comun import (
+    crear_panel, fila_label, nombre_de_etiqueta)
 
 
 # Filas del reproductor de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma
@@ -46,13 +48,13 @@ class PaginaReproductor:
                                             name="MostrarBotonesReproductor")
         formulario.agregar_fila(vs, None, self.chk_botones_rep, expandir=False)
 
-        etiqueta_cache = wx.StaticText(
-            p, label=_("&Tamaño máximo de la caché de vídeo, en megabytes:"))
+        etiqueta = _("&Tamaño máximo de la caché de vídeo, en megabytes:")
+        rotulo = fila_label(p, etiqueta)
         minimo, maximo = catalogo_ajustes.rango("ui", "cache_video_mb")
-        self.sp_cache_video = wx.SpinCtrl(
+        self.sp_cache_video = ContadorAccesible(
             p, min=minimo, max=maximo,
-            name=_("Tamaño máximo de la caché de vídeo en megabytes"))
-        formulario.agregar_fila(vs, etiqueta_cache, self.sp_cache_video,
+            name=nombre_de_etiqueta(etiqueta))
+        formulario.agregar_fila(vs, rotulo, self.sp_cache_video,
                                 numerico=True)
 
         formulario.armar_pagina(p, vs)
