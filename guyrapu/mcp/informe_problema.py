@@ -218,11 +218,14 @@ def tapar(texto, perfiles, instalacion):
     if not texto:
         return texto
     texto = secretos.tachar(texto)
-    for perfil in perfiles:
-        for variante in _variantes(perfil):
-            texto = _reemplazar(texto, variante, "%USERPROFILE%")
-    for variante in _variantes(instalacion):
-        texto = _reemplazar(texto, variante, "<Guyrapu>")
+    # Lo más largo primero: la instalación suele estar dentro del perfil y,
+    # si se tapa el perfil antes, la ruta de instalación deja de coincidir.
+    rutas = [(variante, "%USERPROFILE%")
+             for perfil in perfiles for variante in _variantes(perfil)]
+    rutas += [(variante, "<Guyrapu>") for variante in _variantes(instalacion)]
+    for variante, reemplazo in sorted(
+            rutas, key=lambda par: len(par[0]), reverse=True):
+        texto = _reemplazar(texto, variante, reemplazo)
     texto = _RE_URL.sub(lambda m: f"{m.group(1)}{m.group(2)}/…", texto)
     texto = _RE_VIDEO.sub("video=[id]", texto)
     texto = _RE_CLAVE_REUTILIZABLE.sub(r"\1[id]", texto)

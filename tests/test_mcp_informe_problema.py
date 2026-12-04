@@ -210,6 +210,25 @@ class TestInforme(unittest.TestCase):
         self.assertNotIn(instalacion, texto)
         self.assertIn("<Guyrapu>", texto)
 
+    def test_p3_tapa_primero_la_instalacion_dentro_del_usuario(self):
+        ahora = datetime.now()
+        perfil = os.environ.get("USERPROFILE") or str(Path.home())
+        instalacion = Path(perfil) / "Desktop" / "Mi carpeta" / "Guyrapu"
+        ruta = str(instalacion / "_internal" / "x.py")
+        ruta_barra = ruta.replace("\\", "/")
+        fuera = str(Path(perfil) / "Documents" / "otro.txt")
+        self._escribir(paths.log_detallado(), [
+            _detallada(ahora, "WARNING", "guyrapu.prueba",
+                       f'File "{ruta}" y "{ruta_barra}" y {fuera}')])
+        with mock.patch.object(paths, "carpeta_instalacion",
+                               return_value=instalacion):
+            texto = self._reporte()
+        self.assertIn("<Guyrapu>\\_internal\\x.py", texto)
+        self.assertIn("<Guyrapu>/_internal/x.py", texto)
+        self.assertIn("%USERPROFILE%\\Documents\\otro.txt", texto)
+        self.assertNotIn(perfil, texto)
+        self.assertNotIn(str(instalacion), texto)
+
     def test_p4_el_tramo_no_pasa_de_40_kb_y_queda_lo_mas_cercano(self):
         ahora = datetime.now()
         lineas = []
