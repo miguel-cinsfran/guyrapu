@@ -470,7 +470,8 @@ def _pares_con_control():
                         "OPCIONES_LECTURA", "OPCIONES_EVENTOS", "OPCIONES_IA",
                         "OPCIONES_INTERFAZ", "OPCIONES_COLA",
                         "OPCIONES_CONEXION", "OPCIONES_REPRODUCTOR",
-                        "CONTROLES_INTERFAZ"):
+                        "CONTROLES_INTERFAZ", "CONTROLES_CONEXION",
+                        "CONTROLES_REPRODUCTOR"):
                     tablas[destino.id] = nodo.value
     for tabla in tablas.values():
         con_control.update(_filas_de_tabla(tabla, tablas))
