@@ -206,6 +206,9 @@ class TestVentanaObs(unittest.TestCase):
         self.asegurar = mock.Mock(side_effect=_asegurar_obs)
         self.parches = [
             mock.patch.object(threading, "Thread", HiloInmediato),
+            # Con hilos inmediatos el servidor real no vuelve de serve_forever.
+            mock.patch.object(escena_pagina_fuentes.chat_en_video.overlay_servidor,
+                              "esta_encendido", return_value=True),
             mock.patch.object(obs_ventana.wx, "CallAfter",
                               lambda funcion, *args: funcion(*args)),
             mock.patch.object(obs_ventana.obs_lanzador, "asegurar_obs",
@@ -1594,11 +1597,8 @@ class TestVentanaObs(unittest.TestCase):
             pagina._tecla_fuente(EventoTecla(ord("Z"), ctrl=True))
         deshacer.assert_called_once_with()
         with mock.patch.object(acciones, "ordenar") as ordenar:
-            for codigo, movimiento in (
-                    (wx.WXK_HOME, "frente"),
-                    (wx.WXK_UP, "adelante"),
-                    (wx.WXK_DOWN, "atras"),
-                    (wx.WXK_END, "fondo")):
+            for codigo in (wx.WXK_HOME, wx.WXK_UP,
+                           wx.WXK_DOWN, wx.WXK_END):
                 pagina._tecla_fuente(EventoTecla(codigo, ctrl=True))
         self.assertEqual(
             [llamada.args[0] for llamada in ordenar.call_args_list],
