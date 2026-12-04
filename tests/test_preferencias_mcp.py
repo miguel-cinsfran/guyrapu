@@ -1,0 +1,153 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas de la página Aplicaciones de IA de Preferencias.
+
+Abre ventanas.
+"""
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from guyrapu.core import paths
+from guyrapu.core.idioma import _
+from guyrapu.mcp import clientes
+from guyrapu.ui import gui_preferencias
+from guyrapu.ui import preferencias_mcp
+from tests.rutas_temporales import redirigir_rutas
+from tests.ventanas_prueba import app_de_prueba, armar_preferencias, destruir
+
+
+class TestPaginaMCP(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.datos = Path(self.tmp.name)
+        self.escribir_config(activo=True, solo_mirar=False)
+        parche = redirigir_rutas(self.datos)
+        parche.__enter__()
+        self.addCleanup(parche.__exit__, None, None, None)
+
+    def escribir_config(self, activo, solo_mirar):
+        (self.datos / "config.ini").write_text(
+            "[mcp]\n"
+            f"activo = {str(activo).lower()}\n"
+            f"solo_mirar = {str(solo_mirar).lower()}\n",
+            encoding="utf-8")
+
+    def _dialogo(self, config=None):
+        dialogo = armar_preferencias(config or {}, "Aplicaciones de IA")
+        self.addCleanup(destruir, dialogo)
+        return dialogo
+
+    def test_las_casillas_muestran_el_estado_del_ini(self):
+        self.escribir_config(activo=True, solo_mirar=True)
+        pagina = self._dialogo().pagina_mcp
+        self.assertTrue(pagina.chk_mcp_activo.GetValue())
+        self.assertTrue(pagina.chk_mcp_solo_mirar.GetValue())
+        self.assertTrue(pagina.chk_mcp_solo_mirar.IsShown())
+
+    def test_guardar_escribe_las_dos_claves(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_mcp
+        pagina.chk_mcp_activo.SetValue(False)
+        pagina.chk_mcp_solo_mirar.SetValue(True)
+        with mock.patch.object(gui_preferencias._snd, "reproducir"), \
+                mock.patch.object(dialogo, "EndModal"):
+            dialogo._on_guardar(None)
+        texto = (self.datos / "config.ini").read_text(encoding="utf-8")
+        self.assertIn("activo = false", texto)
+        self.assertIn("solo_mirar = true", texto)
+
+    def test_solo_mirar_aparece_solo_con_la_primera_marcada(self):
+        pagina = self._dialogo().pagina_mcp
+        self.assertTrue(pagina.chk_mcp_solo_mirar.IsShown())
+        pagina.chk_mcp_activo.SetValue(False)
+        pagina._on_activo(None)
+        self.assertFalse(pagina.chk_mcp_solo_mirar.IsShown())
+        pagina.chk_mcp_activo.SetValue(True)
+        pagina._on_activo(None)
+        self.assertTrue(pagina.chk_mcp_solo_mirar.IsShown())
+
+    def test_solo_mirar_empieza_oculta_si_la_primera_esta_desmarcada(self):
+        self.escribir_config(activo=False, solo_mirar=True)
+        pagina = self._dialogo().pagina_mcp
+        self.assertFalse(pagina.chk_mcp_activo.GetValue())
+        self.assertFalse(pagina.chk_mcp_solo_mirar.IsShown())
+
+    def test_al_ocultar_solo_mirar_el_foco_vuelve_a_permitir(self):
+        pagina = self._dialogo().pagina_mcp
+        with mock.patch.object(pagina.chk_mcp_solo_mirar, "HasFocus",
+                               return_value=True), \
+                mock.patch.object(pagina.chk_mcp_activo, "SetFocus") as foco:
+            pagina.chk_mcp_activo.SetValue(False)
+            pagina._on_activo(None)
+        foco.assert_called_once_with()
+
+    def test_la_lista_ofrece_las_aplicaciones_y_elige_claude_code(self):
+        pagina = self._dialogo().pagina_mcp
+        self.assertEqual(
+            [pagina.cho_mcp_cliente.GetString(i)
+             for i in range(pagina.cho_mcp_cliente.GetCount())],
+            [_(cliente.nombre) for cliente in clientes.CLIENTES])
+        self.assertEqual(pagina.cho_mcp_cliente.GetSelection(), 0)
+        self.assertEqual(pagina.cliente_elegido().id, "claude_code")
+
+    def test_copiar_copia_el_texto_de_la_aplicacion_elegida(self):
+        pagina = self._dialogo().pagina_mcp
+        with mock.patch.object(preferencias_mcp, "copiar_al_portapapeles") as copiar, \
+                mock.patch.object(preferencias_mcp, "anunciar_con_sonido") as anunciar:
+            pagina._on_copiar(None)
+        texto = copiar.call_args.args[0]
+        self.assertIn("claude mcp add --scope user guyrapu --", texto)
+        self.assertIn(f'"{sys.executable}"', texto)
+        self.assertIn('"--mcp"', texto)
+        anunciar.assert_called_once_with(
+            _(clientes.INDICACION_TERMINAL), "listo")
+
+        pagina.cho_mcp_cliente.SetSelection(2)
+        with mock.patch.object(preferencias_mcp, "copiar_al_portapapeles") as copiar, \
+                mock.patch.object(preferencias_mcp, "anunciar_con_sonido") as anunciar:
+            pagina._on_copiar(None)
+        datos = json.loads(copiar.call_args.args[0])
+        self.assertEqual(datos["mcp"]["guyrapu"]["command"][-1], "--mcp")
+        anunciar.assert_called_once_with(
+            _(clientes.INDICACION_OPENCODE), "listo")
+
+    def test_abrir_registro_sin_archivo_lo_anuncia(self):
+        pagina = self._dialogo().pagina_mcp
+        with mock.patch.object(preferencias_mcp.os, "startfile") as abrir, \
+                mock.patch.object(preferencias_mcp, "anunciar_con_sonido") as anunciar:
+            pagina._on_abrir_registro(None)
+        abrir.assert_not_called()
+        anunciar.assert_called_once_with(
+            _("Todavía no hay pedidos de una aplicación de IA."), "aviso")
+
+    def test_abrir_registro_con_archivo_lo_abre(self):
+        (self.datos / "mcp.log").write_text("un pedido\n", encoding="utf-8")
+        pagina = self._dialogo().pagina_mcp
+        with mock.patch.object(preferencias_mcp.os, "startfile") as abrir:
+            pagina._on_abrir_registro(None)
+        abrir.assert_called_once_with(paths.carpeta_datos() / "mcp.log")
+
+    def test_nombres_accesibles_de_los_controles(self):
+        pagina = self._dialogo().pagina_mcp
+        self.assertEqual(
+            pagina.chk_mcp_activo.GetName(),
+            "Permitir que una aplicación de IA de este equipo use Guyrapu")
+        self.assertEqual(
+            pagina.chk_mcp_solo_mirar.GetName(),
+            "Solo mirar: la aplicación de IA no puede cambiar nada")
+        self.assertEqual(pagina.cho_mcp_cliente.GetName(), "Aplicación de IA")
+        self.assertEqual(pagina.btn_mcp_copiar.GetName(), "Copiar configuración")
+        self.assertEqual(pagina.btn_mcp_registro.GetName(),
+                         "Abrir registro de pedidos")
+
+
+if __name__ == "__main__":
+    unittest.main()

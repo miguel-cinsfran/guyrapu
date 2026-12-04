@@ -141,6 +141,7 @@ SUPERFICIES = {
     "preferencias_ia.py": "preferencias",
     "preferencias_ia_clave.py": "preferencias",
     "preferencias_ia_lista.py": "preferencias",
+    "preferencias_mcp.py": "preferencias",
     "preferencias_lectura.py": "preferencias",
     "preferencias_eventos.py": "preferencias",
     "preferencias_transmision.py": "preferencias",

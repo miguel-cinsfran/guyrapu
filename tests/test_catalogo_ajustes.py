@@ -20,7 +20,7 @@ from tests.rutas_temporales import redirigir_rutas
 class TestCatalogo(unittest.TestCase):
 
     def test_una_entrada_por_fila_sin_repetir(self):
-        self.assertEqual(len(cat.AJUSTES), 51)
+        self.assertEqual(len(cat.AJUSTES), 53)
         claves = [(a.seccion, a.clave) for a in cat.AJUSTES]
         self.assertEqual(len(claves), len(set(claves)))
         for entrada in cat.AJUSTES:

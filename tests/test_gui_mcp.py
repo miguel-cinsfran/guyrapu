@@ -16,7 +16,9 @@ from unittest import mock
 from guyrapu.core import paths
 from guyrapu.mcp import puerta
 from guyrapu.player import reproductor
+from guyrapu.ui import encuadre_camara
 from guyrapu.ui import gui
+from guyrapu.ui import gui_aplicar_preferencias
 from guyrapu.ui import gui_cierre
 from guyrapu.ui import gui_mcp
 from guyrapu.ui import gui_sesion
@@ -78,6 +80,13 @@ class TestGuiMcp(unittest.TestCase):
         self.app.Yield()
         return frame
 
+    def _escribir_activo(self, activo):
+        (self.datos / "config.ini").write_text(
+            "[mcp]\n"
+            f"activo = {str(activo).lower()}\n"
+            "solo_mirar = false\n",
+            encoding="utf-8")
+
     def _bombear_hasta(self, hilo, limite=10):
         tope = time.monotonic() + limite
         while hilo.is_alive() and time.monotonic() < tope:
@@ -136,6 +145,52 @@ class TestGuiMcp(unittest.TestCase):
         self._bombear_hasta(hilo)
         self.assertIs(resultado["valor"]["ok"], True)
         self.assertIn("Version:", resultado["valor"]["parts"][0]["text"])
+
+    def _aplicar_en_caliente(self, frame):
+        apartes = (
+            "_reconstruir_atajos_y_menu",
+            "_aplicar_voz",
+            "_aplicar_ajustes_de_voz",
+            "_aplicar_interfaz_y_vista",
+            "_aplicar_reproductor",
+            "_aplicar_musica",
+            "_aplicar_recientes",
+            "_aplicar_camara_atajos",
+            "_aplicar_escena_atajos",
+        )
+        dobles = {nombre: mock.DEFAULT for nombre in apartes}
+        with mock.patch.multiple(gui_aplicar_preferencias, **dobles), \
+                mock.patch.object(encuadre_camara, "aplicar_preferencia"), \
+                mock.patch.object(frame, "_actualizar_vigilante_obs"), \
+                mock.patch.object(gui, "anunciar"):
+            gui_aplicar_preferencias.aplicar_en_caliente(frame)
+
+    def test_aplicar_en_caliente_abre_y_cierra_el_canal(self):
+        frame = self._ventana()
+        self.assertIsNotNone(puerta.leer())
+
+        self._escribir_activo(False)
+        self._aplicar_en_caliente(frame)
+        self.assertIsNone(puerta.leer())
+
+        self._escribir_activo(True)
+        self._aplicar_en_caliente(frame)
+        abierta = puerta.leer()
+        self.assertIsNotNone(abierta)
+        puerto, clave = abierta
+        resultado = {}
+
+        def pedir():
+            try:
+                resultado["valor"] = _pedir(puerto, clave, "status_get")
+            except Exception as error:
+                resultado["error"] = error
+
+        hilo = threading.Thread(target=pedir)
+        hilo.start()
+        self._bombear_hasta(hilo)
+        self.assertNotIn("error", resultado, resultado.get("error"))
+        self.assertIs(resultado["valor"]["ok"], True)
 
 
 if __name__ == "__main__":

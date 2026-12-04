@@ -58,6 +58,16 @@ def apagar(frame):
     frame._mcp = None
 
 
+def sincronizar(frame):
+    """Abre o cierra el canal si `[mcp] activo` ya no coincide con su estado."""
+    encendido = vars(frame).get("_mcp") is not None
+    if config_mcp.activo():
+        if not encendido:
+            encender(frame)
+    elif encendido:
+        apagar(frame)
+
+
 def _despachar(pedido, plazo):
     resultado = {}
     listo = threading.Event()

@@ -32,6 +32,8 @@ def aplicar_en_caliente(frame):
     _aplicar_recientes(frame)
     _aplicar_camara_atajos(frame)
     _aplicar_escena_atajos(frame)
+    from guyrapu.ui import gui_mcp
+    gui_mcp.sincronizar(frame)
     frame._actualizar_vigilante_obs()
     from guyrapu.ui import gui as _gui
     _gui.anunciar(_("Preferencias aplicadas"))

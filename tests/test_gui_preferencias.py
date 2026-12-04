@@ -639,8 +639,8 @@ class TestPaginaDescargas(unittest.TestCase):
 CATEGORIAS = [
     "General", "Interfaz", "Sonidos", "Atajos", "Voces", "Lectura",
     "Cola de lectura", "Eventos del directo", "Filtros", "Estado (F2)",
-    "Conexión", "YouTube", "Inteligencia artificial", "OBS", "Cámara",
-    "Reproductor", "Música", "Descargas"]
+    "Conexión", "YouTube", "Inteligencia artificial", "Aplicaciones de IA",
+    "OBS", "Cámara", "Reproductor", "Música", "Descargas"]
 
 # Lo único que puede quedar pendiente cuando solo General está construida.
 CLAVES_GENERAL = {
@@ -697,7 +697,7 @@ class TestPreferenciasPerezosas(unittest.TestCase):
         self.assertEqual(textos, CATEGORIAS)
         libro = dialogo._libro_perezoso
         self.assertTrue(libro.construida(0))
-        for i in range(1, 18):
+        for i in range(1, 19):
             self.assertFalse(libro.construida(i))
 
     def test_guardar_solo_escribe_lo_construido(self):

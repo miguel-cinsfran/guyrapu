@@ -4802,6 +4802,46 @@ msgstr "The request is too large; nothing was done."
 msgid "The request was not understood."
 msgstr "The request was not understood."
 
+#: guyrapu/mcp/clientes.py
+msgid ""
+"Copiado. Pegalo en una terminal y presioná Intro: la aplicación de IA queda"
+" lista para usar Guyrapu."
+msgstr ""
+"Copied. Paste it in a terminal and press Enter: the AI application is ready"
+" to use Guyrapu."
+
+#: guyrapu/mcp/clientes.py
+msgid "Copiado. Pegalo en tu archivo opencode.json."
+msgstr "Copied. Paste it in your opencode.json file."
+
+#: guyrapu/mcp/clientes.py
+msgid "Copiado. Pegalo en el archivo de configuración MCP de tu aplicación de IA."
+msgstr "Copied. Paste it in the MCP configuration file of your AI application."
+
+#: guyrapu/mcp/clientes.py
+msgid "Claude Code"
+msgstr "Claude Code"
+
+#: guyrapu/mcp/clientes.py
+msgid "Codex"
+msgstr "Codex"
+
+#: guyrapu/mcp/clientes.py
+msgid "opencode"
+msgstr "opencode"
+
+#: guyrapu/mcp/clientes.py
+msgid "Claude Desktop"
+msgstr "Claude Desktop"
+
+#: guyrapu/mcp/clientes.py
+msgid "Cursor"
+msgstr "Cursor"
+
+#: guyrapu/mcp/clientes.py
+msgid "Otra aplicación"
+msgstr "Other application"
+
 #: guyrapu/mcp/herramientas.py
 msgid ""
 "Guyrapu reads YouTube and TikTok live chat aloud for blind streamers, and "
@@ -13681,6 +13721,10 @@ msgid "Estado (F2)"
 msgstr "Status (F2)"
 
 #: guyrapu/ui/gui_preferencias.py
+msgid "Aplicaciones de IA"
+msgstr "AI applications"
+
+#: guyrapu/ui/gui_preferencias.py
 msgid "OBS"
 msgstr "OBS"
 
@@ -16436,6 +16480,30 @@ msgstr "Translate &into:"
 #: guyrapu/ui/preferencias_lectura.py
 msgid "Traducir al"
 msgstr "Translate to"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "&Permitir que una aplicación de IA de este equipo use Guyrapu"
+msgstr "A&llow an AI application on this computer to use Guyrapu"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "&Solo mirar: la aplicación de IA no puede cambiar nada"
+msgstr "&View only: the AI application cannot change anything"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "&Aplicación de IA:"
+msgstr "&AI application:"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "Copiar con&figuración"
+msgstr "Copy con&figuration"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "Abrir &registro de pedidos"
+msgstr "Open the &request log"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "Todavía no hay pedidos de una aplicación de IA."
+msgstr "There are no requests from an AI application yet."
 
 #: guyrapu/ui/preferencias_musica.py
 msgid "Pedidos del público"

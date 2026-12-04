@@ -15,6 +15,7 @@ import wx
 from guyrapu.core import avisos_preferencias
 from guyrapu.core import diagnostico
 from guyrapu.core import config as cfg
+from guyrapu.core import config_mcp
 from guyrapu.core import paths
 from guyrapu.core.ini_tipado import separar_por_comas
 from guyrapu.core.idioma import N_, _
@@ -35,6 +36,7 @@ from guyrapu.ui.preferencias_descargas import PaginaDescargasPreferencias
 from guyrapu.ui.preferencias_lectura import OPCIONES_LECTURA, PaginaLectura
 from guyrapu.ui.preferencias_eventos import OPCIONES_EVENTOS, PaginaEventos
 from guyrapu.ui.preferencias_ia import PaginaIA
+from guyrapu.ui.preferencias_mcp import PaginaMCP
 from guyrapu.ui.preferencias_sonidos import PaginaSonidos
 from guyrapu.ui.preferencias_voz import PaginaVoz
 from guyrapu.ui.preferencias_interfaz import OPCIONES_INTERFAZ, PaginaInterfaz
@@ -72,7 +74,10 @@ _OPCIONES_SIMPLES = (
         ("chk_avisar_sobrecarga", "transmision", "avisar_sobrecarga", "avisar_sobrecarga", bool, True),
         ("chk_titulo_estado_obs", "transmision", "titulo_estado_obs", "titulo_estado_obs", bool, False),
     )
-) + OPCIONES_MUSICA
+) + OPCIONES_MUSICA + (
+    ("chk_mcp_activo", "mcp", "activo", "mcp_activo", bool, False),
+    ("chk_mcp_solo_mirar", "mcp", "solo_mirar", "mcp_solo_mirar", bool, False),
+)
 
 
 class PreferenciasDialog(wx.Dialog):
@@ -84,6 +89,11 @@ class PreferenciasDialog(wx.Dialog):
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
                          name="DialogoPreferencias")
         self._config = config
+        # [mcp] no se carga en `config.cargar_configuracion`; el canal la relee
+        # del ini en cada pedido. Se vuelca acá para que la tabla común muestre
+        # el estado real de las dos casillas de Aplicaciones de IA.
+        self._config.setdefault("mcp_activo", config_mcp.activo())
+        self._config.setdefault("mcp_solo_mirar", config_mcp.solo_mirar())
         self._ruta = paths.config_ini()
         self._cambios = False
         self._pendientes = []
@@ -149,6 +159,7 @@ class PreferenciasDialog(wx.Dialog):
             (_("Conexión"), externa("pagina_conexion", PaginaConexion)),
             (_(CATEGORIA_YOUTUBE), externa("pagina_api", PaginaApi, (self,))),
             (_("Inteligencia artificial"), externa("pagina_ia", PaginaIA, (self, self._ruta))),
+            (_("Aplicaciones de IA"), externa("pagina_mcp", PaginaMCP, (self._config,))),
             (_("OBS"), externa("pagina_transmision", PaginaTransmision,
                                (self, self._config))),
             (_("Cámara"), externa("pagina_camara", PaginaCamara, (self, self._config))),

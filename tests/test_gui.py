@@ -2030,6 +2030,7 @@ class TestCategoriasDePreferencias(unittest.TestCase):
             ("musica", "pedidos_donde"), ("musica", "pedidos_duracion"),
             ("musica", "pedidos_persona"), ("musica", "pedidos_total"),
             ("musica", "pedidos_responder"), ("musica", "pedidos_bloquear"),
+            ("mcp", "activo"), ("mcp", "solo_mirar"),
         ]
         esperadas.extend(("estado", componente)
                           for componente in preferencias_estado.estado_sesion.COMPONENTES)
@@ -2076,13 +2077,14 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
 
     _buscar = staticmethod(TestCategoriasDePreferencias._buscar)
 
-    def test_tiene_dieciocho_categorias_en_el_orden_acordado(self):
+    def test_tiene_diecinueve_categorias_en_el_orden_acordado(self):
         dialogo = self.dialogo
         self.assertEqual(
             [dialogo.nb.GetPageText(i) for i in range(dialogo.nb.GetPageCount())],
             ["General", "Interfaz", "Sonidos", "Atajos", "Voces", "Lectura",
              "Cola de lectura", "Eventos del directo", "Filtros", "Estado (F2)",
-             "Conexión", "YouTube", "Inteligencia artificial", "OBS", "Cámara",
+             "Conexión", "YouTube", "Inteligencia artificial",
+             "Aplicaciones de IA", "OBS", "Cámara",
              "Reproductor", "Música", "Descargas"])
 
     def test_pagina_general_primera_con_las_cuatro_casillas_en_orden(self):

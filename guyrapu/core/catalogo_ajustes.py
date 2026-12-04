@@ -93,6 +93,8 @@ AJUSTES: tuple[Ajuste, ...] = (
     Ajuste("musica", "volumen_atenuado", "musica_volumen_atenuado", int, 0, 100),
     Ajuste("musica", "atajos_globales", "musica_atajos_globales", bool),
     Ajuste("musica", "teclas_multimedia", "musica_teclas_multimedia", bool),
+    Ajuste("mcp", "activo", "mcp_activo", bool),
+    Ajuste("mcp", "solo_mirar", "mcp_solo_mirar", bool),
 )
 
 

@@ -31,6 +31,7 @@ PAGINAS_PREFERENCIAS = (
     _("Conexión"),
     _("YouTube"),
     _("Inteligencia artificial"),
+    _("Aplicaciones de IA"),
     _("OBS"),
     _("Cámara"),
     _("Reproductor"),
@@ -347,6 +348,15 @@ VENTANAS = (
         "titulo": "Preferencias",
         "primero": "Proveedor:",
         "pagina": "Inteligencia artificial",
+        "paginas": PAGINAS_PREFERENCIAS,
+    },
+    {
+        "nombre": "preferencias_aplicaciones_ia",
+        "menu": "Herramientas > Preferencias",
+        "titulo": "Preferencias",
+        "primero": "Permitir que una aplicación de IA de este equipo use "
+                   "Guyrapu",
+        "pagina": "Aplicaciones de IA",
         "paginas": PAGINAS_PREFERENCIAS,
     },
     {
