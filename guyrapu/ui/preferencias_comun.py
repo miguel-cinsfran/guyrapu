@@ -71,37 +71,6 @@ def crear_panel(parent, name):
     return p
 
 
-def _rotulos_de(ventana):
-    for hijo in ventana.GetChildren():
-        if isinstance(hijo, wx.StaticText):
-            yield hijo
-        yield from _rotulos_de(hijo)
-
-
-def _igualar_rotulos(zona):
-    rotulos = list(_rotulos_de(zona))
-    ancho = max((rotulo.GetBestSize().GetWidth() for rotulo in rotulos),
-                default=0)
-    for rotulo in rotulos:
-        rotulo.SetMinSize((ancho, -1))
-
-
-def ajustar_zona(ventana, zona, contenido):
-    """Recalcula el alto mínimo de la zona según lo que está visible."""
-    alto = min(contenido.CalcMin().GetHeight(),
-               wx.Display(ventana).GetClientArea().GetHeight() - 120)
-    zona.SetMinSize((-1, alto))
-
-
-def fijar_zona(ventana, zona, contenido):
-    """Fija el sizer de la zona y un alto que no tape la barra de tareas."""
-    zona.SetSizer(contenido)
-    _igualar_rotulos(zona)
-    # Fit mide un ScrolledWindow por su mínimo, no por su contenido: sin
-    # este mínimo el diálogo nace colapsado y solo se ven los botones.
-    ajustar_zona(ventana, zona, contenido)
-
-
 def fila_label(p, texto):
     lbl = wx.StaticText(p, label=texto)
     lbl.SetForegroundColour(_T.text)
