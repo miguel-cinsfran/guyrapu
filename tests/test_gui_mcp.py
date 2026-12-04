@@ -13,6 +13,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import wx
+
 from guyrapu.core import paths
 from guyrapu.mcp import puerta
 from guyrapu.player import reproductor
@@ -145,6 +147,41 @@ class TestGuiMcp(unittest.TestCase):
         self._bombear_hasta(hilo)
         self.assertIs(resultado["valor"]["ok"], True)
         self.assertIn("Version:", resultado["valor"]["parts"][0]["text"])
+
+    def test_una_herramienta_de_trabajo_no_bloquea_la_interfaz(self):
+        self._ventana()
+        entro = threading.Event()
+        liberar = threading.Event()
+
+        def lento(_pedido, _contexto, **_opciones):
+            entro.set()
+            liberar.wait(5)
+            return {"ok": True, "parts": [{"text": "listo"}]}
+
+        resultado = {}
+
+        def correr():
+            resultado["valor"] = gui_mcp._despachar(
+                {"tool": "scene_list", "arguments": {}},
+                time.monotonic() + 10)
+
+        with mock.patch.object(gui_mcp.atender, "atender", lento):
+            hilo = threading.Thread(target=correr)
+            hilo.start()
+            self.assertTrue(entro.wait(5), "no llegó al hilo de trabajo")
+            marcador = threading.Event()
+            inicio = time.monotonic()
+            wx.CallAfter(marcador.set)
+            while not marcador.is_set() and time.monotonic() - inicio < 3:
+                self.app.Yield()
+                time.sleep(0.01)
+            self.assertTrue(
+                marcador.is_set(),
+                "la interfaz no atendió mientras la herramienta esperaba")
+            self.assertLess(time.monotonic() - inicio, 3.0)
+            liberar.set()
+            hilo.join(5)
+        self.assertEqual(resultado["valor"]["parts"][0]["text"], "listo")
 
     def _aplicar_en_caliente(self, frame):
         apartes = (

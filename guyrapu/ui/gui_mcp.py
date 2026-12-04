@@ -18,6 +18,7 @@ from guyrapu.core import config_mcp
 from guyrapu.core import idioma
 from guyrapu.core.idioma import _
 from guyrapu.mcp import atender
+from guyrapu.mcp import herramientas
 from guyrapu.mcp import puerta
 from guyrapu.mcp.canal import Canal
 from guyrapu.ui.accesibilidad import anunciar_con_sonido
@@ -68,21 +69,33 @@ def sincronizar(frame):
         apagar(frame)
 
 
+def _en_hilo_de_trabajo(nombre):
+    entrada = herramientas.buscar(nombre)
+    return entrada is not None and \
+        entrada.get("hilo") == herramientas.HILO_TRABAJO
+
+
+def _atender(pedido, plazo):
+    return atender.atender(
+        pedido,
+        {
+            "version": config.APP_VERSION,
+            "idioma": idioma.idioma_actual() or idioma.IDIOMA_ORIGINAL,
+        },
+        solo_mirar=config_mcp.solo_mirar,
+        plazo=plazo,
+    )
+
+
 def _despachar(pedido, plazo):
+    if _en_hilo_de_trabajo(pedido.get("tool")):
+        return _atender(pedido, plazo)
     resultado = {}
     listo = threading.Event()
 
     def _correr():
         try:
-            resultado["valor"] = atender.atender(
-                pedido,
-                {
-                    "version": config.APP_VERSION,
-                    "idioma": idioma.idioma_actual() or idioma.IDIOMA_ORIGINAL,
-                },
-                solo_mirar=config_mcp.solo_mirar,
-                plazo=plazo,
-            )
+            resultado["valor"] = _atender(pedido, plazo)
         finally:
             listo.set()
 

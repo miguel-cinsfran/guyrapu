@@ -3,6 +3,7 @@
 """Pruebas del ayudante MCP por stdio contra un canal real."""
 
 import asyncio
+import base64
 import os
 import sys
 import tempfile
@@ -70,6 +71,10 @@ async def _solo_estatus(cliente):
     return await cliente.call_tool("status_get", {})
 
 
+async def _solo_imagen(cliente):
+    return await cliente.call_tool("scene_image_get", {})
+
+
 class TestAyudante(unittest.TestCase):
 
     def test_initialize_lista_herramientas_y_responde_status(self):
@@ -88,7 +93,9 @@ class TestAyudante(unittest.TestCase):
                 lista, estatus = asyncio.run(
                     _conectar(entorno, _usar))
         nombres = [herramienta.name for herramienta in lista.tools]
-        self.assertEqual(nombres, ["status_get", "guide_get"])
+        self.assertEqual(nombres, [
+            "status_get", "guide_get", "scene_list", "scene_get",
+            "scene_image_get", "obs_profile_get"])
         for herramienta in lista.tools:
             self.assertIs(herramienta.annotations.read_only_hint, True)
             self.assertIs(herramienta.annotations.destructive_hint, False)
@@ -126,6 +133,34 @@ class TestAyudante(unittest.TestCase):
                               mode="legacy"))
         self.assertIsNotNone(demora, "el pedido no llegó al canal")
         self.assertLess(demora, 2.0)
+
+    def test_una_parte_de_imagen_llega_como_image_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            datos = Path(tmp) / "datos"
+            python = Path(tmp) / "python"
+            datos.mkdir()
+            python.mkdir()
+            entorno = _entorno(datos, python)
+            imagen = base64.b64encode(b"JPEG").decode("ascii")
+
+            def despachar(_pedido, _plazo):
+                return {"ok": True, "parts": [
+                    {"image": imagen, "mime": "image/jpeg"},
+                    {"text": "Scene: Juego. 1280x720."},
+                ]}
+
+            clave = puerta.nueva_clave()
+            canal = Canal(despachar, clave)
+            puerto = canal.iniciar()
+            self.addCleanup(canal.detener)
+            with redirigir_rutas(datos):
+                puerta.escribir(puerto, clave)
+                respuesta = asyncio.run(_conectar(entorno, _solo_imagen))
+        self.assertIs(respuesta.is_error, False)
+        self.assertEqual(respuesta.content[0].type, "image")
+        self.assertEqual(respuesta.content[0].mime_type, "image/jpeg")
+        self.assertEqual(respuesta.content[0].data, imagen)
+        self.assertEqual(respuesta.content[1].text, "Scene: Juego. 1280x720.")
 
     def test_sin_puerta_responde_is_error_y_que_hacer(self):
         with tempfile.TemporaryDirectory() as tmp:

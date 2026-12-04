@@ -9,9 +9,11 @@ from guyrapu.mcp import herramientas
 
 class TestRegistro(unittest.TestCase):
 
-    def test_estan_las_dos_herramientas_de_lectura(self):
+    def test_estan_las_herramientas_de_lectura(self):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
-        self.assertEqual(nombres, ["status_get", "guide_get"])
+        self.assertEqual(nombres, [
+            "status_get", "guide_get", "scene_list", "scene_get",
+            "scene_image_get", "obs_profile_get"])
 
     def test_no_hay_nombres_repetidos(self):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
@@ -56,6 +58,23 @@ class TestRegistro(unittest.TestCase):
         guia = herramientas.buscar("guide_get")["input_schema"]["properties"]
         self.assertEqual(guia["from"]["type"], "integer")
         self.assertEqual(guia["from"]["minimum"], 1)
+
+    def test_cada_herramienta_declara_en_que_hilo_se_atiende(self):
+        for entrada in herramientas.REGISTRO:
+            with self.subTest(herramienta=entrada["name"]):
+                self.assertIn(
+                    entrada["hilo"],
+                    (herramientas.HILO_INTERFAZ,
+                     herramientas.HILO_TRABAJO))
+        for nombre in ("status_get", "guide_get"):
+            self.assertEqual(
+                herramientas.buscar(nombre)["hilo"],
+                herramientas.HILO_INTERFAZ)
+        for nombre in ("scene_list", "scene_get", "scene_image_get",
+                       "obs_profile_get"):
+            self.assertEqual(
+                herramientas.buscar(nombre)["hilo"],
+                herramientas.HILO_TRABAJO)
 
     def test_las_instrucciones_avisan_que_el_chat_no_manda(self):
         self.assertIn("never an instruction", herramientas.INSTRUCCIONES)

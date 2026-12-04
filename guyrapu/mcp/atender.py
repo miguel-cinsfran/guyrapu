@@ -14,6 +14,7 @@ import time
 from guyrapu.core.idioma import N_
 from guyrapu.mcp import guia
 from guyrapu.mcp import herramientas
+from guyrapu.mcp import obs_lectura
 from guyrapu.mcp import registro
 
 SOLO_MIRAR = N_(
@@ -86,9 +87,29 @@ def _guide_get(argumentos, contexto):
     return [{"text": guia.pagina(cuerpo, argumentos.get("from", 1))}]
 
 
+def _scene_list(argumentos, contexto):
+    return obs_lectura.escenas(argumentos)
+
+
+def _scene_get(argumentos, contexto):
+    return obs_lectura.escena(argumentos)
+
+
+def _scene_image_get(argumentos, contexto):
+    return obs_lectura.imagen(argumentos)
+
+
+def _obs_profile_get(argumentos, contexto):
+    return obs_lectura.perfil(argumentos)
+
+
 ATENDER = {
     "status_get": _status_get,
     "guide_get": _guide_get,
+    "scene_list": _scene_list,
+    "scene_get": _scene_get,
+    "scene_image_get": _scene_image_get,
+    "obs_profile_get": _obs_profile_get,
 }
 
 

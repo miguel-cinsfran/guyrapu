@@ -59,8 +59,9 @@ async def _llamar(_contexto, parametros):
 
 
 def _contenido(parte):
-    if "image_png" in parte:
-        return types.ImageContent(data=parte["image_png"], mime_type="image/png")
+    if "image" in parte:
+        return types.ImageContent(
+            data=parte["image"], mime_type=parte.get("mime", "image/jpeg"))
     return types.TextContent(text=str(parte.get("text", "")))
 
 
