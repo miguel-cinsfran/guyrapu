@@ -148,6 +148,51 @@ REGISTRO = (
         "lectura": True,
         "hilo": HILO_TRABAJO,
     },
+    {
+        "name": "problem_report_get",
+        "description": (
+            "A report of a problem with Guyrapu, to publish as a GitHub "
+            "issue: its version, the system, and Guyrapu's log around the "
+            "incident the user marked with Alt+Shift+I, or around now. "
+            "Personal data and anything viewers wrote are left out. Before "
+            "publishing: ask the user what happened and what they expected; "
+            "search for an existing issue (gh issue list -R "
+            "miguel-cinsfran/guyrapu --search \"...\"); read the whole draft "
+            "to the user and publish only if they agree. Write what the user "
+            "said as their words, apart from the report, and do not guess the "
+            "cause. Publish with gh issue create -R miguel-cinsfran/guyrapu "
+            "--label desde-guyrapu. If gh is missing, offer to install it "
+            "(winget install --id GitHub.cli) and to sign in (gh auth login). "
+            "If the user has no GitHub account, save the report to a file and "
+            "tell them where it is."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "around": {
+                    "type": "string",
+                    "enum": ["last_mark", "now"],
+                    "description": (
+                        "last_mark for the last incident mark (Alt+Shift+I), "
+                        "or now."
+                    ),
+                },
+                "minutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30,
+                    "default": 5,
+                    "description": (
+                        "How many minutes before the moment to include, "
+                        "from 1 to 30."
+                    ),
+                },
+            },
+            "additionalProperties": False,
+        },
+        "lectura": True,
+        "hilo": HILO_TRABAJO,
+    },
 )
 
 

@@ -14,6 +14,7 @@ import time
 from guyrapu.core.idioma import N_
 from guyrapu.mcp import guia
 from guyrapu.mcp import herramientas
+from guyrapu.mcp import informe_problema
 from guyrapu.mcp import obs_lectura
 from guyrapu.mcp import registro
 
@@ -56,6 +57,15 @@ def _validar(esquema, argumentos):
             return N_(
                 "The argument {clave} must be at least {minimo}."
             ).format(clave=clave, minimo=regla["minimum"])
+        if "maximum" in regla and valor > regla["maximum"]:
+            return N_(
+                "The argument {clave} must be at most {maximo}."
+            ).format(clave=clave, maximo=regla["maximum"])
+        if "enum" in regla and valor not in regla["enum"]:
+            return N_(
+                "The argument {clave} must be one of {valores}."
+            ).format(clave=clave,
+                     valores=", ".join(str(item) for item in regla["enum"]))
     return None
 
 
@@ -103,6 +113,10 @@ def _obs_profile_get(argumentos, contexto):
     return obs_lectura.perfil(argumentos)
 
 
+def _problem_report_get(argumentos, contexto):
+    return [{"text": informe_problema.leer(argumentos, contexto)}]
+
+
 ATENDER = {
     "status_get": _status_get,
     "guide_get": _guide_get,
@@ -110,6 +124,7 @@ ATENDER = {
     "scene_get": _scene_get,
     "scene_image_get": _scene_image_get,
     "obs_profile_get": _obs_profile_get,
+    "problem_report_get": _problem_report_get,
 }
 
 

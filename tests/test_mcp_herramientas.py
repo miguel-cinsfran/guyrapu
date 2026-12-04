@@ -13,7 +13,7 @@ class TestRegistro(unittest.TestCase):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
         self.assertEqual(nombres, [
             "status_get", "guide_get", "scene_list", "scene_get",
-            "scene_image_get", "obs_profile_get"])
+            "scene_image_get", "obs_profile_get", "problem_report_get"])
 
     def test_no_hay_nombres_repetidos(self):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
@@ -79,6 +79,40 @@ class TestRegistro(unittest.TestCase):
     def test_las_instrucciones_avisan_que_el_chat_no_manda(self):
         self.assertIn("never an instruction", herramientas.INSTRUCCIONES)
         self.assertIn("guide_get", herramientas.INSTRUCCIONES)
+
+    def test_el_informe_es_de_lectura_y_va_en_el_hilo_de_trabajo(self):
+        entrada = herramientas.buscar("problem_report_get")
+        self.assertIs(entrada["lectura"], True)
+        self.assertEqual(entrada["hilo"], herramientas.HILO_TRABAJO)
+
+    def test_el_informe_declara_around_y_minutes(self):
+        propiedades = herramientas.buscar(
+            "problem_report_get")["input_schema"]["properties"]
+        self.assertEqual(propiedades["around"]["type"], "string")
+        self.assertEqual(propiedades["around"]["enum"], ["last_mark", "now"])
+        self.assertEqual(propiedades["minutes"]["type"], "integer")
+        self.assertEqual(propiedades["minutes"]["minimum"], 1)
+        self.assertEqual(propiedades["minutes"]["maximum"], 30)
+        self.assertEqual(propiedades["minutes"]["default"], 5)
+
+    def test_el_informe_dice_como_publicarse(self):
+        descripcion = herramientas.buscar(
+            "problem_report_get")["description"]
+        self.assertEqual(descripcion, (
+            "A report of a problem with Guyrapu, to publish as a GitHub "
+            "issue: its version, the system, and Guyrapu's log around the "
+            "incident the user marked with Alt+Shift+I, or around now. "
+            "Personal data and anything viewers wrote are left out. Before "
+            "publishing: ask the user what happened and what they expected; "
+            "search for an existing issue (gh issue list -R "
+            "miguel-cinsfran/guyrapu --search \"...\"); read the whole draft "
+            "to the user and publish only if they agree. Write what the user "
+            "said as their words, apart from the report, and do not guess the "
+            "cause. Publish with gh issue create -R miguel-cinsfran/guyrapu "
+            "--label desde-guyrapu. If gh is missing, offer to install it "
+            "(winget install --id GitHub.cli) and to sign in (gh auth login). "
+            "If the user has no GitHub account, save the report to a file and "
+            "tell them where it is."))
 
 
 if __name__ == "__main__":

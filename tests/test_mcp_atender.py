@@ -208,6 +208,20 @@ class TestAtender(unittest.TestCase):
             linea,
             r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\techo_get\tdone\n$")
 
+    def test_minutes_del_informe_fuera_de_rango_se_rechaza(self):
+        for valor in (0, 31):
+            with self.subTest(valor=valor):
+                respuesta = self._atender(
+                    _pedido("problem_report_get", {"minutes": valor}))
+                self.assertIs(respuesta["ok"], False)
+                self.assertIn("minutes", respuesta["parts"][0]["text"])
+
+    def test_around_del_informe_desconocido_se_rechaza(self):
+        respuesta = self._atender(
+            _pedido("problem_report_get", {"around": "ayer"}))
+        self.assertIs(respuesta["ok"], False)
+        self.assertIn("around", respuesta["parts"][0]["text"])
+
     def test_cada_herramienta_del_registro_tiene_atencion_y_argumentos(self):
         for entrada in herramientas.REGISTRO:
             with self.subTest(herramienta=entrada["name"]):
