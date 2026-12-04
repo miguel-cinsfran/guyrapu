@@ -32,12 +32,26 @@ class TestSecciones(unittest.TestCase):
 
     def test_el_cuerpo_va_del_titulo_al_siguiente(self):
         cuerpo = guia.cuerpo(MANUAL, "El chat")
-        self.assertTrue(cuerpo.startswith("## <a id=\"chat\"></a>El chat"))
+        self.assertTrue(cuerpo.startswith("## El chat"))
         self.assertIn("### Eventos", cuerpo)
         self.assertNotIn("Voces", cuerpo)
 
     def test_una_seccion_que_no_existe_no_tiene_cuerpo(self):
         self.assertIsNone(guia.cuerpo(MANUAL, "No existe"))
+
+    def test_el_cuerpo_quita_el_ancla_html_en_cualquier_linea(self):
+        texto = (
+            "# Guyrapu\n"
+            "## <a id=\"panel-obs\"></a>Panel de OBS\n"
+            "Texto.\n"
+            "### <a id=\"general\"></a>General\n"
+            "Más texto.\n"
+        )
+        cuerpo = guia.cuerpo(texto, "Panel de OBS")
+        self.assertNotIn("<a", cuerpo)
+        self.assertIn("## Panel de OBS", cuerpo)
+        self.assertIn("### General", cuerpo)
+        self.assertNotIn("<a", guia.pagina(cuerpo, 1))
 
 
 class TestPagina(unittest.TestCase):

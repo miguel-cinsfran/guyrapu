@@ -8,9 +8,13 @@ se arma cada página de 48 KB con su aviso de qué líneas lleva.
 
 from __future__ import annotations
 
+import re
+
 from guyrapu.core import rutas_mcp
 
 MOST_BYTES = 48 * 1024
+
+_ANCLA = re.compile(r"<a\b[^>]*>.*?</a>")
 
 
 def leer(idioma):
@@ -20,12 +24,7 @@ def leer(idioma):
 
 def _titulo(linea):
     """El título de una línea `##`, sin el ancla HTML escrita a mano."""
-    texto = linea[3:]
-    if texto.startswith("<a"):
-        cierre = texto.find("</a>")
-        if cierre != -1:
-            texto = texto[cierre + 4:]
-    return texto.strip()
+    return _ANCLA.sub("", linea[3:]).strip()
 
 
 def secciones(texto):
@@ -49,7 +48,7 @@ def cuerpo(texto, titulo):
         if lineas[indice].startswith("## "):
             fin = indice
             break
-    return "\n".join(lineas[inicio:fin])
+    return "\n".join(_ANCLA.sub("", linea) for linea in lineas[inicio:fin])
 
 
 def _cortar(linea):
