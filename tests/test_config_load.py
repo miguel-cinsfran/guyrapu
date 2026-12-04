@@ -626,6 +626,10 @@ class TestCargarConfiguracion(unittest.TestCase):
         cfg = self._cargar_en("[voz]\nelevenlabs_tope = -5\n")
         self.assertEqual(cfg["elevenlabs_tope"], 0)
 
+    def test_elevenlabs_tope_mayor_al_maximo_del_control_se_acota(self):
+        cfg = self._cargar_en("[voz]\nelevenlabs_tope = 5000000\n")
+        self.assertEqual(cfg["elevenlabs_tope"], 1000000)
+
     def test_elevenlabs_config_ausente_usa_los_defaults(self):
         cfg = self._cargar_en("[voz]\nvolumen = 1.0\n")
         self.assertEqual(cfg["voz_respaldo"], "")

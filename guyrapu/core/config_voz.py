@@ -57,7 +57,7 @@ def opciones_voz(p, ruta) -> dict:
         "volumen": leer_decimal(p, "voz", "volumen"),
         "tono": leer_entero(p, "voz", "tono", lo=0, hi=100),
         "voz_respaldo": leer_texto(p, "voz", "voz_respaldo"),
-        "elevenlabs_tope": leer_entero(p, "voz", "elevenlabs_tope", lo=0),
+        "elevenlabs_tope": leer_entero(p, "voz", "elevenlabs_tope", lo=0, hi=1000000),
         "elevenlabs_solo_importantes": leer_booleano(p, "voz", "elevenlabs_solo_importantes"),
     }
 
