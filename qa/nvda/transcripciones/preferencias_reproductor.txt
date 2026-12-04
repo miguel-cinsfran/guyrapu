@@ -3,9 +3,9 @@ tecla=tab fase=ida dijo='Mostrar botones del reproductor casilla de verificació
 tecla=tab fase=ida dijo='Tamaño máximo de la caché de vídeo, en megabytes: edición Alt+ t seleccionado 1024' foco={nombre='Tamaño máximo de la caché de vídeo, en megabytes:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='1024', atajo='Alt+t'}
 tecla=tab fase=ida dijo='Guardar botón Alt+ g' foco={nombre='Guardar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
 tecla=tab fase=ida dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
-tecla=tab fase=ida dijo='Categorías lista Reproductor 16 de 18' foco={nombre='Reproductor', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Categorías lista Reproductor 17 de 19' foco={nombre='Reproductor', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Reproducir audio automáticamente al conectar casilla de verificación marcado Alt+ r' foco={nombre='Reproducir audio automáticamente al conectar', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+r'}
-tecla=shift+tab fase=vuelta dijo='Categorías lista Reproductor 16 de 18' foco={nombre='Reproductor', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Categorías lista Reproductor 17 de 19' foco={nombre='Reproductor', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=shift+tab fase=vuelta dijo='Guardar botón Alt+ g' foco={nombre='Guardar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
 tecla=shift+tab fase=vuelta dijo='Tamaño máximo de la caché de vídeo, en megabytes: edición Alt+ t seleccionado 1024' foco={nombre='Tamaño máximo de la caché de vídeo, en megabytes:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='1024', atajo='Alt+t'}
