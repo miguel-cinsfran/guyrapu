@@ -1,0 +1,117 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas del ayudante MCP por stdio contra un canal real."""
+
+import asyncio
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from mcp import Client
+from mcp.client.stdio import StdioServerParameters
+
+from guyrapu.core import config
+from guyrapu.mcp import atender
+from guyrapu.mcp import ayudante
+from guyrapu.mcp import puerta
+from guyrapu.mcp.canal import Canal
+from tests.rutas_temporales import redirigir_rutas
+
+RAIZ = Path(__file__).resolve().parent.parent
+
+_SITE = """\
+import os, sys
+raiz = os.environ["GUYRAPU_PRUEBAS_RAIZ"]
+datos = os.environ["GUYRAPU_PRUEBAS_DATOS"]
+sys.path.insert(0, raiz)
+from pathlib import Path
+from guyrapu.core import paths
+paths.carpeta_instalacion = lambda: Path(datos)
+paths.carpeta_datos = lambda: Path(datos)
+"""
+
+
+def _entorno(datos, carpeta_python):
+    (carpeta_python / "sitecustomize.py").write_text(_SITE, encoding="utf-8")
+    entorno = dict(os.environ)
+    entorno.update({
+        "PYTHONPATH": str(carpeta_python),
+        "GUYRAPU_PRUEBAS_RAIZ": str(RAIZ),
+        "GUYRAPU_PRUEBAS_DATOS": str(datos),
+        "GUYRAPU_IDIOMA": "es",
+        "PYTHONWARNINGS": "ignore",
+    })
+    return entorno
+
+
+def _parametros(entorno):
+    return StdioServerParameters(
+        command=sys.executable, args=["main.py", "--mcp"],
+        env=entorno, cwd=str(RAIZ))
+
+
+def _despachar(pedido, plazo):
+    return atender.atender(
+        pedido, {"version": config.APP_VERSION, "idioma": "es"},
+        solo_mirar=lambda: False, plazo=plazo)
+
+
+async def _usar(cliente):
+    lista = await cliente.list_tools()
+    estatus = await cliente.call_tool("status_get", {})
+    return lista, estatus
+
+
+async def _solo_estatus(cliente):
+    return await cliente.call_tool("status_get", {})
+
+
+class TestAyudante(unittest.TestCase):
+
+    def test_initialize_lista_herramientas_y_responde_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            datos = Path(tmp) / "datos"
+            python = Path(tmp) / "python"
+            datos.mkdir()
+            python.mkdir()
+            entorno = _entorno(datos, python)
+            clave = puerta.nueva_clave()
+            canal = Canal(_despachar, clave)
+            puerto = canal.iniciar()
+            self.addCleanup(canal.detener)
+            with redirigir_rutas(datos):
+                puerta.escribir(puerto, clave)
+                lista, estatus = asyncio.run(
+                    _conectar(entorno, _usar))
+        nombres = [herramienta.name for herramienta in lista.tools]
+        self.assertEqual(nombres, ["status_get", "guide_get"])
+        for herramienta in lista.tools:
+            self.assertIs(herramienta.annotations.read_only_hint, True)
+            self.assertIs(herramienta.annotations.destructive_hint, False)
+        self.assertIs(estatus.is_error, False)
+        texto = estatus.content[0].text
+        self.assertIn("Version: " + config.APP_VERSION, texto)
+        self.assertIn("Interface language: es", texto)
+        self.assertIn("AI may only look:", texto)
+
+    def test_sin_puerta_responde_is_error_y_que_hacer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            datos = Path(tmp) / "datos"
+            python = Path(tmp) / "python"
+            datos.mkdir()
+            python.mkdir()
+            entorno = _entorno(datos, python)
+            estatus = asyncio.run(_conectar(entorno, _solo_estatus))
+        self.assertIs(estatus.is_error, True)
+        self.assertEqual(estatus.content[0].text, ayudante.CERRADO)
+
+
+async def _conectar(entorno, accion):
+    async with Client(_parametros(entorno), read_timeout_seconds=30) as cliente:
+        return await accion(cliente)
+
+
+if __name__ == "__main__":
+    unittest.main()

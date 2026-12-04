@@ -35,4 +35,9 @@ def _correr_otros_modos(argv):
     if argv and argv[0] == "--animador":
         from guyrapu.obs import animador
         return animador.principal(argv[1:])
+    # Modo MCP: habla con una aplicación de IA por stdio, también antes que
+    # todo, sin logging, sin mutex ni ventanas.
+    if argv and argv[0] == "--mcp":
+        from guyrapu.mcp import ayudante
+        return ayudante.principal(argv[1:])
     return None

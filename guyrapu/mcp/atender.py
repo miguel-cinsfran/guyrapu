@@ -1,0 +1,128 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Decide y ejecuta un pedido de la IA ya recibido.
+
+Una sola razón para cambiar: qué se rechaza y cómo se ejecuta cada
+herramienta. La validación es la misma para todas: nombre, solo mirar,
+esquema y, al final, la atención de esa herramienta.
+"""
+
+from __future__ import annotations
+
+import time
+
+from guyrapu.core.idioma import N_
+from guyrapu.mcp import guia
+from guyrapu.mcp import herramientas
+from guyrapu.mcp import registro
+
+SOLO_MIRAR = N_(
+    "Guyrapu lets the AI only look, not change anything: the user chooses "
+    "that in Preferences."
+)
+VENCIDO = N_("Guyrapu did not answer in time; nothing was done.")
+
+
+def _primera_linea(error):
+    lineas = str(error).splitlines()
+    return lineas[0] if lineas else repr(error)
+
+
+def _rechazo(herramienta, motivo):
+    registro.escribir(herramienta, motivo)
+    return {"ok": False, "parts": [{"text": motivo}]}
+
+
+def _validar(esquema, argumentos):
+    """El motivo por el que los argumentos no sirven, o None si sirven."""
+    if not isinstance(argumentos, dict):
+        return N_("The arguments must be an object.")
+    propiedades = esquema.get("properties", {})
+    for clave in argumentos:
+        if clave not in propiedades:
+            return N_("Unknown argument: {clave}.").format(clave=clave)
+    for clave, regla in propiedades.items():
+        if clave not in argumentos:
+            continue
+        valor = argumentos[clave]
+        tipo = regla.get("type")
+        if tipo == "string" and not isinstance(valor, str):
+            return N_("The argument {clave} must be a string.").format(clave=clave)
+        if tipo == "integer" and (
+                isinstance(valor, bool) or not isinstance(valor, int)):
+            return N_("The argument {clave} must be an integer.").format(clave=clave)
+        if "minimum" in regla and valor < regla["minimum"]:
+            return N_(
+                "The argument {clave} must be at least {minimo}."
+            ).format(clave=clave, minimo=regla["minimum"])
+    return None
+
+
+def _status_get(argumentos, contexto):
+    solo = "yes" if contexto["solo_mirar"] else "no"
+    texto = N_(
+        "Version: {version}\n"
+        "Interface language: {idioma}\n"
+        "AI may only look: {solo}"
+    ).format(
+        version=contexto["version"],
+        idioma=contexto["idioma"],
+        solo=solo,
+    )
+    return [{"text": texto}]
+
+
+def _guide_get(argumentos, contexto):
+    texto = guia.leer(contexto["idioma"])
+    seccion = argumentos.get("section")
+    if seccion is None:
+        return [{"text": "\n".join(guia.secciones(texto))}]
+    cuerpo = guia.cuerpo(texto, seccion)
+    if cuerpo is None:
+        listado = "\n".join(guia.secciones(texto))
+        return [{"text": (
+            f"There is no section named {seccion}. The sections are:\n"
+            f"{listado}")}]
+    return [{"text": guia.pagina(cuerpo, argumentos.get("from", 1))}]
+
+
+ATENDER = {
+    "status_get": _status_get,
+    "guide_get": _guide_get,
+}
+
+
+def atender(pedido, contexto, *, solo_mirar, plazo=None,
+            registro_herramientas=None):
+    """Devuelve `{"ok": bool, "parts": [...]}` y anota el pedido."""
+    entradas = herramientas.REGISTRO if registro_herramientas is None \
+        else registro_herramientas
+    nombre = pedido.get("tool")
+    argumentos = pedido.get("arguments") or {}
+    if plazo is not None and time.monotonic() > plazo:
+        return _rechazo(nombre, VENCIDO)
+    entrada = next(
+        (candidata for candidata in entradas
+         if candidata["name"] == nombre), None)
+    if entrada is None:
+        return _rechazo(
+            nombre, N_("Unknown tool: {nombre}.").format(nombre=nombre))
+    try:
+        solo = bool(solo_mirar())
+    except Exception as error:
+        return _rechazo(nombre, _primera_linea(error))
+    if not entrada["lectura"] and solo:
+        return _rechazo(nombre, SOLO_MIRAR)
+    problema = _validar(entrada["input_schema"], argumentos)
+    if problema is not None:
+        return _rechazo(nombre, problema)
+    manejador = ATENDER.get(nombre)
+    if manejador is None:
+        return _rechazo(
+            nombre, N_("Unknown tool: {nombre}.").format(nombre=nombre))
+    try:
+        partes = manejador(argumentos, {**contexto, "solo_mirar": solo})
+    except Exception as error:
+        return _rechazo(nombre, _primera_linea(error))
+    registro.escribir(nombre)
+    return {"ok": True, "parts": partes}

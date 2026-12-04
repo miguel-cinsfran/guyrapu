@@ -165,6 +165,24 @@ def _musica(archivo: str) -> bool:
     return archivo.startswith("guyrapu/music/")
 
 
+def _mcp(archivo: str) -> bool:
+    return archivo.startswith("guyrapu/mcp/")
+
+
+def detectar_mcp_sin_wx(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
+    hallazgos = []
+    for nodo in ast.walk(arbol):
+        if isinstance(nodo, ast.Import):
+            hallazgos.extend(
+                Hallazgo(archivo, nodo.lineno)
+                for alias in nodo.names
+                if alias.name == "wx" or alias.name.startswith("wx."))
+        elif (isinstance(nodo, ast.ImportFrom)
+              and (nodo.module or "").startswith("wx")):
+            hallazgos.append(Hallazgo(archivo, nodo.lineno))
+    return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
+
+
 def detectar_volumen_sin_atenuar(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
     """Todo volumen que llega a VLC pasa por `atenuado`, salvo el 0 del fundido."""
     hallazgos = []
@@ -442,5 +460,12 @@ REGLAS = (
                 "guyrapu/youtube/cuota.py": 1,
             }),
         },
+    ),
+    Regla(
+        id="R28",
+        prohibido="guyrapu/mcp/ no importa wx",
+        detectar=detectar_mcp_sin_wx,
+        pendientes={},
+        ambito=_mcp,
     ),
 )

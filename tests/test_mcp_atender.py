@@ -1,0 +1,240 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas de la decisión y la ejecución de un pedido ya recibido."""
+
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from guyrapu.core import rutas_mcp
+from guyrapu.mcp import atender as modulo
+from guyrapu.mcp import herramientas
+from tests.rutas_temporales import redirigir_rutas
+
+MANUAL = (
+    "# Guyrapu\n"
+    "\n"
+    "## Uso\n"
+    "Texto de uso.\n"
+    "Segunda línea.\n"
+    "Tercera línea.\n"
+    "## Preguntas\n"
+    "Texto de preguntas.\n"
+)
+
+CONTEXTO = {"version": "1.2.3", "idioma": "es"}
+
+
+def _pedido(herramienta, argumentos=None):
+    return {"tool": herramienta, "arguments": argumentos or {}}
+
+
+class TestAtender(unittest.TestCase):
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        ruta = Path(self._tmp.name) / "docs" / "es"
+        ruta.mkdir(parents=True)
+        (ruta / "MANUAL.md").write_text(MANUAL, encoding="utf-8")
+        self._redirigir = redirigir_rutas(Path(self._tmp.name))
+        self._redirigir.__enter__()
+        self.addCleanup(self._redirigir.__exit__, None, None, None)
+
+    def _atender(self, pedido, solo=False, plazo=None, registro=None):
+        return modulo.atender(
+            pedido, CONTEXTO, solo_mirar=lambda: solo, plazo=plazo,
+            registro_herramientas=registro or herramientas.REGISTRO)
+
+    def test_status_get_dice_version_idioma_y_si_solo_mira(self):
+        respuesta = self._atender(_pedido("status_get"))
+        texto = respuesta["parts"][0]["text"]
+        self.assertIs(respuesta["ok"], True)
+        self.assertIn("Version: 1.2.3", texto)
+        self.assertIn("Interface language: es", texto)
+        self.assertIn("AI may only look: no", texto)
+
+    def test_status_get_dice_cuando_solo_mira(self):
+        texto = self._atender(_pedido("status_get"), solo=True)["parts"][0]["text"]
+        self.assertIn("AI may only look: yes", texto)
+
+    def test_guide_get_sin_seccion_lista_las_secciones(self):
+        respuesta = self._atender(_pedido("guide_get"))
+        self.assertIs(respuesta["ok"], True)
+        self.assertEqual(respuesta["parts"][0]["text"], "Uso\nPreguntas")
+
+    def test_guide_get_con_seccion_da_esa_seccion(self):
+        respuesta = self._atender(
+            _pedido("guide_get", {"section": "Uso"}))
+        texto = respuesta["parts"][0]["text"]
+        self.assertIn("Texto de uso.", texto)
+        self.assertNotIn("Texto de preguntas.", texto)
+        self.assertIn("(Lines 1 to 4 of 4.)", texto)
+
+    def test_guide_get_con_from_sigue_desde_esa_linea(self):
+        respuesta = self._atender(
+            _pedido("guide_get", {"section": "Uso", "from": 3}))
+        texto = respuesta["parts"][0]["text"]
+        self.assertNotIn("(Lines 1", texto)
+        self.assertIn("(Lines 3 to 4 of 4.)", texto)
+
+    def test_una_seccion_que_no_existe_responde_la_lista(self):
+        respuesta = self._atender(
+            _pedido("guide_get", {"section": "No existe"}))
+        texto = respuesta["parts"][0]["text"]
+        self.assertIn("Uso", texto)
+        self.assertIn("Preguntas", texto)
+
+    def test_una_herramienta_desconocida_se_rechaza(self):
+        respuesta = self._atender(_pedido("no_existe_get"))
+        self.assertIs(respuesta["ok"], False)
+        self.assertIn("no_existe_get", respuesta["parts"][0]["text"])
+
+    def test_un_argumento_que_el_esquema_no_acepta_se_rechaza(self):
+        respuesta = self._atender(_pedido("status_get", {"sobra": 1}))
+        self.assertIs(respuesta["ok"], False)
+        self.assertIn("sobra", respuesta["parts"][0]["text"])
+
+    def test_un_argumento_del_tipo_equivocado_se_rechaza(self):
+        respuesta = self._atender(_pedido("guide_get", {"from": "tres"}))
+        self.assertIs(respuesta["ok"], False)
+        self.assertIn("from", respuesta["parts"][0]["text"])
+
+    def test_from_menor_que_uno_se_rechaza(self):
+        respuesta = self._atender(_pedido("guide_get", {"from": 0}))
+        self.assertIs(respuesta["ok"], False)
+        self.assertIn("from", respuesta["parts"][0]["text"])
+
+    def test_solo_mirar_rechaza_una_herramienta_de_escritura(self):
+        registro = ({
+            "name": "variable_set",
+            "description": "escribe",
+            "input_schema": {
+                "type": "object", "properties": {},
+                "additionalProperties": False,
+            },
+            "lectura": False,
+        },)
+        respuesta = self._atender(
+            _pedido("variable_set"), solo=True, registro=registro)
+        self.assertIs(respuesta["ok"], False)
+        self.assertEqual(respuesta["parts"][0]["text"], modulo.SOLO_MIRAR)
+        log = rutas_mcp.registro().read_text(encoding="utf-8")
+        self.assertIn("variable_set", log)
+        self.assertIn("refused: Guyrapu lets the AI only look", log)
+
+    def test_sin_solo_mirar_la_de_escritura_no_se_rechaza_por_eso(self):
+        registro = ({
+            "name": "variable_set",
+            "description": "escribe",
+            "input_schema": {
+                "type": "object", "properties": {},
+                "additionalProperties": False,
+            },
+            "lectura": False,
+        },)
+        respuesta = self._atender(
+            _pedido("variable_set"), solo=False, registro=registro)
+        self.assertNotEqual(respuesta["parts"][0]["text"], modulo.SOLO_MIRAR)
+
+    def test_un_pedido_vencido_no_se_ejecuta(self):
+        ejecutada = []
+
+        def espia(argumentos, contexto):
+            ejecutada.append(True)
+            return [{"text": "no"}]
+
+        registro = ({
+            "name": "fake_get",
+            "description": "prueba",
+            "input_schema": {
+                "type": "object", "properties": {},
+                "additionalProperties": False,
+            },
+            "lectura": True,
+        },)
+        with mock.patch.dict(modulo.ATENDER, {"fake_get": espia}):
+            respuesta = self._atender(
+                _pedido("fake_get"), plazo=time.monotonic() - 1,
+                registro=registro)
+        self.assertEqual([], ejecutada)
+        self.assertEqual(respuesta["parts"][0]["text"], modulo.VENCIDO)
+        self.assertIs(respuesta["ok"], False)
+
+    def test_una_excepcion_se_convierte_en_rechazo_con_su_primera_linea(self):
+        def revienta(argumentos, contexto):
+            raise RuntimeError("boom\nsegunda línea")
+
+        registro = ({
+            "name": "boom_get",
+            "description": "prueba",
+            "input_schema": {
+                "type": "object", "properties": {},
+                "additionalProperties": False,
+            },
+            "lectura": True,
+        },)
+        with mock.patch.dict(modulo.ATENDER, {"boom_get": revienta}):
+            respuesta = self._atender(_pedido("boom_get"), registro=registro)
+        self.assertIs(respuesta["ok"], False)
+        self.assertEqual(respuesta["parts"][0]["text"], "boom")
+
+    def test_el_registro_no_guarda_argumentos_ni_respuesta(self):
+        secreto = "clave-secreta-123"
+
+        def ecos(argumentos, contexto):
+            return [{"text": secreto}]
+
+        registro = ({
+            "name": "echo_get",
+            "description": "prueba",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "secreto": {"type": "string", "description": "algo"}
+                },
+                "additionalProperties": False,
+            },
+            "lectura": True,
+        },)
+        with mock.patch.dict(modulo.ATENDER, {"echo_get": ecos}):
+            self._atender(_pedido("echo_get", {"secreto": secreto}),
+                          registro=registro)
+        linea = rutas_mcp.registro().read_text(encoding="utf-8")
+        self.assertNotIn(secreto, linea)
+        self.assertRegex(
+            linea,
+            r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\techo_get\tdone\n$")
+
+    def test_cada_herramienta_del_registro_tiene_atencion_y_argumentos(self):
+        for entrada in herramientas.REGISTRO:
+            with self.subTest(herramienta=entrada["name"]):
+                self.assertIn(entrada["name"], modulo.ATENDER)
+                for nombre, regla in entrada["input_schema"]["properties"].items():
+                    with self.subTest(propiedad=nombre):
+                        self.assertTrue(regla.get("description", "").strip())
+
+
+class TestRegistro(unittest.TestCase):
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self._redirigir = redirigir_rutas(Path(self._tmp.name))
+        self._redirigir.__enter__()
+        self.addCleanup(self._redirigir.__exit__, None, None, None)
+
+    def test_pasado_un_mib_rota_el_archivo(self):
+        from guyrapu.mcp import registro
+        ruta = rutas_mcp.registro()
+        ruta.write_bytes(b"x" * (registro.LIMITE + 1))
+        registro.escribir("status_get")
+        self.assertTrue((Path(self._tmp.name) / "mcp.log.1").is_file())
+        self.assertLess(ruta.stat().st_size, 1024)
+        self.assertIn("\tstatus_get\tdone", ruta.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

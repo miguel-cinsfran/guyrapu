@@ -230,6 +230,10 @@ _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
         ("privacidad_aceptada", "false"),
         ("decir_analizando", "true"),
     ]),
+    ("mcp", [
+        ("activo", "false"),
+        ("solo_mirar", "false"),
+    ]),
 ]
 
 # Comentarios útiles por sección (breves y prácticos)

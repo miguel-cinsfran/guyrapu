@@ -14,6 +14,7 @@ from guyrapu.core import carpetas_windows
 from guyrapu.core import paths
 from guyrapu.core import rutas_actualizacion
 from guyrapu.core import rutas_escena
+from guyrapu.core import rutas_mcp
 from tests.rutas_temporales import redirigir_rutas
 
 
@@ -558,6 +559,42 @@ class TestRutasEscena(unittest.TestCase):
             with mock.patch.object(paths, "carpeta_datos",
                                    return_value=destino):
                 rutas_escena.disenos_aplicados()
+            self.assertFalse(destino.exists())
+
+
+class TestRutasMcp(unittest.TestCase):
+    """La puerta, el registro y el manual del servidor MCP."""
+
+    def test_puerta_y_registro_cuelgan_de_carpeta_datos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            datos = Path(tmp) / "datos"
+            with mock.patch.object(paths, "carpeta_datos", return_value=datos):
+                self.assertEqual(rutas_mcp.puerta(), datos / "mcp.puerta")
+                self.assertEqual(rutas_mcp.registro(), datos / "mcp.log")
+
+    def test_manual_cuelga_de_instalacion_y_cae_al_español(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            instalacion = Path(tmp) / "app"
+            with mock.patch.object(paths, "carpeta_instalacion",
+                                   return_value=instalacion):
+                self.assertEqual(rutas_mcp.manual("en"),
+                                 instalacion / "docs" / "es" / "MANUAL.md")
+                (instalacion / "docs" / "en").mkdir(parents=True)
+                (instalacion / "docs" / "en" / "MANUAL.md").write_text(
+                    "manual", encoding="utf-8")
+                self.assertEqual(rutas_mcp.manual("en"),
+                                 instalacion / "docs" / "en" / "MANUAL.md")
+
+    def test_no_crea_nada_en_disco(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "inexistente"
+            with mock.patch.object(paths, "carpeta_datos",
+                                   return_value=destino), \
+                 mock.patch.object(paths, "carpeta_instalacion",
+                                   return_value=destino):
+                rutas_mcp.puerta()
+                rutas_mcp.registro()
+                rutas_mcp.manual("es")
             self.assertFalse(destino.exists())
 
 

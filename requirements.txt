@@ -84,3 +84,8 @@ numpy>=2.3
 # usuario instale nada. Si falta, las descargas de audio fallan con un error
 # 3-vías claro (sonido + anunciar() + texto en GUI).
 imageio-ffmpeg>=0.5
+
+# ── Servidor MCP (aplicaciones de IA) ──────────────────────────────────────
+# Lo usa el modo --mcp para hablar MCP por stdio. Trae httpx2, un paquete
+# aparte que no toca el httpx<1 que necesitan pytchat y TikTokLive.
+mcp==2.3.0

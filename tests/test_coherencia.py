@@ -335,6 +335,8 @@ LEIDAS_FUERA = {
     ("sesion", "version_atajos"): "la lee y la escribe la migración de atajos (atajos.py:294 y 303)",
     ("sesion", "version_sonidos"): "la lee y la escribe la migración de sonidos (sonidos_fabrica.py)",
     ("sesion", "version_escena_global"): "la lee y la escribe la migración de escena fuera de la app (migracion_escena_global.py)",
+    ("mcp", "activo"): "la lee config_mcp.activo (config_mcp.py)",
+    ("mcp", "solo_mirar"): "la lee config_mcp.solo_mirar (config_mcp.py)",
 }
 
 # Pares sin control a propósito que solo migran configuraciones viejas.

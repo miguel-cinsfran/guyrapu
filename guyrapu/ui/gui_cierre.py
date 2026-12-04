@@ -87,6 +87,8 @@ def _abandonar_supervisor(frame):
 def apagar(frame):
     frame._apagando = True
     frame._alive = False
+    from guyrapu.ui import gui_mcp
+    gui_mcp.apagar(frame)
     if fin_pendiente.leer(paths.fin_pendiente()):
         finalizar_aparte.lanzar()
     diagnostico.registrar_cierre_pedido(frame._diagnostico_parada)

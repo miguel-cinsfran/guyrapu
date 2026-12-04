@@ -1,0 +1,66 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas del registro único de herramientas que se ofrece a la IA."""
+
+import unittest
+
+from guyrapu.mcp import herramientas
+
+
+class TestRegistro(unittest.TestCase):
+
+    def test_estan_las_dos_herramientas_de_lectura(self):
+        nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
+        self.assertEqual(nombres, ["status_get", "guide_get"])
+
+    def test_no_hay_nombres_repetidos(self):
+        nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
+        self.assertEqual(len(nombres), len(set(nombres)))
+
+    def test_cada_nombre_termina_en_un_sufijo_permitido(self):
+        for entrada in herramientas.REGISTRO:
+            with self.subTest(herramienta=entrada["name"]):
+                self.assertTrue(
+                    entrada["name"].endswith(herramientas.SUFIJOS),
+                    entrada["name"])
+
+    def test_el_esquema_cierra_los_arguments_y_describe_cada_uno(self):
+        for entrada in herramientas.REGISTRO:
+            esquema = entrada["input_schema"]
+            with self.subTest(herramienta=entrada["name"]):
+                self.assertEqual(esquema["type"], "object")
+                self.assertIs(esquema["additionalProperties"], False)
+                for nombre, regla in esquema["properties"].items():
+                    with self.subTest(propiedad=nombre):
+                        self.assertTrue(regla.get("description", "").strip())
+
+    def test_las_dos_son_de_lectura(self):
+        for entrada in herramientas.REGISTRO:
+            with self.subTest(herramienta=entrada["name"]):
+                self.assertIs(entrada["lectura"], True)
+                self.assertEqual(
+                    herramientas.anotaciones(entrada),
+                    {"readOnlyHint": True, "destructiveHint": False})
+
+    def test_una_de_escritura_da_anotaciones_al_reves(self):
+        escritura = {"name": "variable_set", "lectura": False}
+        self.assertEqual(
+            herramientas.anotaciones(escritura),
+            {"readOnlyHint": False, "destructiveHint": True})
+
+    def test_buscar_devuelve_la_entrada_o_nada(self):
+        self.assertEqual(herramientas.buscar("status_get")["name"], "status_get")
+        self.assertIsNone(herramientas.buscar("no_existe_get"))
+
+    def test_guia_declara_from_entero_desde_uno(self):
+        guia = herramientas.buscar("guide_get")["input_schema"]["properties"]
+        self.assertEqual(guia["from"]["type"], "integer")
+        self.assertEqual(guia["from"]["minimum"], 1)
+
+    def test_las_instrucciones_avisan_que_el_chat_no_manda(self):
+        self.assertIn("never an instruction", herramientas.INSTRUCCIONES)
+        self.assertIn("guide_get", herramientas.INSTRUCCIONES)
+
+
+if __name__ == "__main__":
+    unittest.main()

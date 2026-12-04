@@ -315,7 +315,9 @@ def ajustar_minimo_ventana(frame) -> None:
 
 def iniciar_temporizadores(frame):
     from guyrapu.ui import gui as _gui
+    from guyrapu.ui import gui_mcp
 
+    gui_mcp.encender(frame)
     frame._timer = wx.Timer(frame)
     frame.Bind(wx.EVT_TIMER, frame._on_timer, frame._timer)
     frame._timer.Start(_gui.TIMER_STATUS_MS)

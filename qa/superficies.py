@@ -12,6 +12,7 @@ SUPERFICIES = {
     "gui.py": "principal",
     "gui_cierre.py": "principal",
     "gui_construccion.py": "principal",
+    "gui_mcp.py": "principal",
     "gui_sesion.py": "principal",
     "capa_video.py": "principal",
     "chat_acciones.py": "principal",
