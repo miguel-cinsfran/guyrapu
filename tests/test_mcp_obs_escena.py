@@ -237,6 +237,16 @@ class TestCambiar(unittest.TestCase):
         self.assertIn("Juego", texto)
         self.assertIn("Problems:", texto)
 
+    def test_el_lugar_va_con_minuscula_inicial_en_la_frase(self):
+        dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)
+        avisos = []
+        self._cambiar(
+            dobles, {"source": "Juego", "position": "superior-derecha"},
+            avisos)
+        self.assertEqual(
+            avisos, ["Una aplicación de IA cambió Juego en la escena "
+                     "Escena: arriba a la derecha."])
+
     def test_si_el_tamano_no_se_aplica_lo_explica_sin_decir_que_cambio(self):
         dobles = DobleEscena(
             elementos=[elemento(11, "Juego", 0, x=0, y=0, ancho=0, alto=0,

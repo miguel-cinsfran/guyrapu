@@ -150,7 +150,8 @@ def _cambios(argumentos):
             es.append(_("{p}% del alto").format(p=alto))
             en.append(f"{alto}% of the height")
         if posicion is not None:
-            es.append(obs_disposicion.etiqueta_anclaje(posicion))
+            etiqueta = obs_disposicion.etiqueta_anclaje(posicion)
+            es.append(etiqueta[:1].lower() + etiqueta[1:])
             en.append(f"position {posicion}")
         lista.append({"funcion": _posicion_y_tamano, "tipo": "tamano",
                       "es": es, "en": en})
