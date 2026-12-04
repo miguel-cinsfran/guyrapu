@@ -265,7 +265,8 @@ class TestAprobar(Base):
 class TestGeometriaUnica(unittest.TestCase):
 
     def test_una_sola_carpeta_y_leeme(self):
-        self.assertEqual(len(list(visual.APROBADAS.glob("*.json"))), 95)
+        # La galería no expone la lista de capturas sin abrir las ventanas.
+        self.assertEqual(len(list(visual.APROBADAS.glob("*.json"))), 96)
         self.assertEqual(list(visual.APROBADAS.glob("*/*.json")), [])
         texto = (visual.APROBADAS / "LEEME.txt").read_text(encoding="utf-8")
         self.assertIn("una sola", texto)
