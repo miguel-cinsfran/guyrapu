@@ -18609,3 +18609,12 @@ msgstr "Undid the layout {diseno} from the scene {escena}."
 msgid "Una aplicación de IA deshizo el diseño {diseno} de la escena {escena}."
 msgstr "An AI application undid the layout {diseno} from the scene {escena}."
 
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid ""
+"The layout {diseno} cannot fill the place {lugar} in the scene {escena}. "
+"The sources are: {fuentes}"
+msgstr ""
+"The layout {diseno} cannot fill the place {lugar} in the scene {escena}. "
+"The sources are: {fuentes}"
+

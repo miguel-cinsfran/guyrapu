@@ -6,6 +6,7 @@ import copy
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from guyrapu.core.idioma import _
 from guyrapu.mcp import atender
@@ -268,6 +269,42 @@ class TestDisenos(unittest.TestCase):
                          "main_source": "Fantasma"}, [])
         self.assertIn("Fantasma", str(contexto.exception))
         self.assertIn("Juego", str(contexto.exception))
+
+    def test_un_fallo_al_recordar_deshace_y_no_deja_paso(self):
+        previo = Diseno(clase="pantalla_completa", principal="Camara")
+        ultimo_diseno.recordar(ESCENA, "Anterior", previo)
+        elementos = _elementos()
+        original = copy.deepcopy(elementos)
+        dobles = DobleFusion(elementos=elementos, escena=ESCENA)
+        avisos = []
+        with mock.patch.object(
+                ultimo_diseno, "recordar",
+                side_effect=FileNotFoundError("sin carpeta data")):
+            with self.assertRaises(FileNotFoundError):
+                self._aplicar(
+                    dobles, {"layout": _("Pantalla completa")}, avisos)
+        self.assertEqual(_estado(dobles.elementos), _estado(original))
+        self.assertTrue(obs_escena._PASOS.vacia)
+        self.assertEqual(ultimo_diseno.ultimo(ESCENA), ("Anterior", previo))
+        self.assertEqual([], avisos)
+
+    def test_un_lugar_sin_fuente_se_rechaza_antes_de_tocar_obs(self):
+        dobles = DobleEscena(
+            elementos=[elemento(10, "Juego", 1, x=0, y=0,
+                                ancho=1600, alto=900)],
+            escena=ESCENA)
+        avisos = []
+        with self.assertRaises(obs_cliente.ObsError) as contexto:
+            self._aplicar(
+                dobles, {"layout": _("Imagen en imagen")}, avisos)
+        mensaje = str(contexto.exception)
+        self.assertIn(_("Imagen en imagen"), mensaje)
+        self.assertIn("secundaria", mensaje)
+        self.assertIn("Juego", mensaje)
+        self.assertEqual([], avisos)
+        self.assertTrue(obs_escena._PASOS.vacia)
+        self.assertEqual([], [tipo for (tipo, _datos, _parada) in dobles.llamadas
+                              if tipo.startswith("Set")])
 
 
 if __name__ == "__main__":

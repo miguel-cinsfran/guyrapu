@@ -23,6 +23,9 @@ SIN_DISENO = N_(
 LUGAR_AJENO = N_(
     "The layout {diseno} does not use the place {lugar}. Its places are: "
     "{lugares}")
+SIN_LUGAR = N_(
+    "The layout {diseno} cannot fill the place {lugar} in the scene "
+    "{escena}. The sources are: {fuentes}")
 APLICADO = N_("Applied the layout {diseno} to the scene {escena}.")
 LUGARES = N_("Sources: {fuentes}.")
 SIN_MOVER = N_("Not moved: {fuentes}.")
@@ -123,6 +126,15 @@ def _componer(nombre, diseno, papeles, argumentos, fuentes):
         dataclasses.replace(diseno, **valores), papeles, fuentes)
 
 
+def _comprobar_lugares(nombre, escena, diseno, fuentes):
+    for lugar in _lugares(diseno):
+        if not getattr(diseno, lugar, ""):
+            raise obs_cliente.ObsError(SIN_LUGAR.format(
+                diseno=nombre, lugar=lugar, escena=escena,
+                fuentes=", ".join(fuente.nombre for fuente in fuentes)
+                or "none"))
+
+
 def _config(contexto):
     configuracion = contexto.get("config")
     if configuracion is not None:
@@ -160,6 +172,7 @@ def aplicar(argumentos, contexto, fabricante=None):
                 obs_escena.comprobar_fuente(
                     gestor, escena, argumentos[propiedad])
         diseno = _componer(nombre, diseno, papeles, argumentos, fuentes)
+        _comprobar_lugares(nombre, escena, diseno, fuentes)
         pila = deshacer.PilaDeshacer()
         for fuente in fuentes:
             pila.guardar(gestor, escena, fuente.nombre, "ai_layout")
@@ -172,11 +185,11 @@ def aplicar(argumentos, contexto, fabricante=None):
         try:
             _estados, sin_mover = aplicar_diseno.aplicar_diseno(
                 gestor, None, escena, diseno, puerto)
+            ultimo_diseno.recordar(escena, nombre, diseno)
+            obs_escena.apilar_diseno(pila, escena, nombre, previo)
         except Exception:
             _deshacer_todo(gestor, pila)
             raise
-        ultimo_diseno.recordar(escena, nombre, diseno)
-        obs_escena.apilar_diseno(pila, escena, nombre, previo)
         avisar(_(
             "Una aplicación de IA aplicó el diseño {diseno} a la escena "
             "{escena}.").format(diseno=nombre, escena=escena))
