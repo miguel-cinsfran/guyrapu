@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from guyrapu.core.idioma import N_
 from guyrapu.mcp import obs_diseno
+from guyrapu.mcp import obs_disposiciones
 from guyrapu.mcp import obs_escena
 from guyrapu.mcp import obs_perfil
 
@@ -224,7 +225,8 @@ REGISTRO = (
         "name": "scene_layout_list",
         "description": (
             "The scene layouts that can be applied: the factory ones, then "
-            "the saved ones, each with its name, its class and its places."
+            "the saved ones, then the arrangements, each with its name and "
+            "what it uses."
         ),
         "input_schema": {
             "type": "object",
@@ -237,16 +239,43 @@ REGISTRO = (
     {
         "name": "scene_layout_set",
         "description": (
-            "Apply a scene layout to an OBS scene, chosen by its name from "
-            "scene_layout_list. Without scene, the one on air. The source for "
-            "each place can be chosen; the rest are assigned as the scene "
-            "editor does. The chat mode can be changed. Not while streaming. "
-            "The user hears it, and scene_undo undoes the whole layout. Read "
+            "Apply a scene layout or an arrangement to an OBS scene, chosen "
+            "by its name from scene_layout_list. Without scene, the one on "
+            "air. For a layout, the source for each place can be chosen; the "
+            "rest are assigned as the scene editor does, and the chat mode "
+            "can be changed. An arrangement takes neither places nor chat "
+            "mode. Not while streaming. The user hears it, and scene_undo "
+            "undoes the whole layout or arrangement. Read "
             "scene_layout_list first."
         ),
         "input_schema": obs_diseno.esquema(),
         "lectura": False,
         "destructiva": False,
+        "hilo": HILO_TRABAJO,
+    },
+    {
+        "name": "scene_arrangement_set",
+        "description": (
+            "Save how a scene of OBS is arranged right now, with the position, "
+            "size, crop, layer and visibility of each source, under a name. "
+            "Without scene, the one on air. A name already used is rejected "
+            "unless replace is true and it is another arrangement. Works "
+            "while streaming. The user hears it."
+        ),
+        "input_schema": obs_disposiciones.esquema_set(),
+        "lectura": False,
+        "destructiva": False,
+        "hilo": HILO_TRABAJO,
+    },
+    {
+        "name": "scene_arrangement_remove",
+        "description": (
+            "Remove a saved arrangement by its name. Works while streaming. "
+            "The user hears it."
+        ),
+        "input_schema": obs_disposiciones.esquema_remove(),
+        "lectura": False,
+        "destructiva": True,
         "hilo": HILO_TRABAJO,
     },
     {

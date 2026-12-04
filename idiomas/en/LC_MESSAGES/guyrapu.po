@@ -4919,6 +4919,134 @@ msgstr "Repository: miguel-cinsfran/guyrapu"
 msgid "Label: desde-guyrapu"
 msgstr "Label: desde-guyrapu"
 
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "There is no layout named {diseno}. The layouts are: {disenos}"
+msgstr "There is no layout named {diseno}. The layouts are: {disenos}"
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid ""
+"The layout {diseno} does not use the place {lugar}. Its places are: "
+"{lugares}"
+msgstr ""
+"The layout {diseno} does not use the place {lugar}. Its places are: "
+"{lugares}"
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid ""
+"The layout {diseno} cannot fill the place {lugar} in the scene {escena}. "
+"The sources are: {fuentes}"
+msgstr ""
+"The layout {diseno} cannot fill the place {lugar} in the scene {escena}. "
+"The sources are: {fuentes}"
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "Applied the layout {diseno} to the scene {escena}."
+msgstr "Applied the layout {diseno} to the scene {escena}."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "Sources: {fuentes}."
+msgstr "Sources: {fuentes}."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "Not moved: {fuentes}."
+msgstr "Not moved: {fuentes}."
+
+#: guyrapu/mcp/obs_diseno.py
+msgid "The chat source was added to the scene; undo does not remove it."
+msgstr "The chat source was added to the scene; undo does not remove it."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "Applied the arrangement {disposicion} to the scene {escena}."
+msgstr "Applied the arrangement {disposicion} to the scene {escena}."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid ""
+"The scene canvas is {ancho}x{alto}; the arrangement was saved with "
+"{ancho_guardado}x{alto_guardado} and is applied unscaled."
+msgstr ""
+"The scene canvas is {ancho}x{alto}; the arrangement was saved with "
+"{ancho_guardado}x{alto_guardado} and is applied unscaled."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "Not in the scene: {fuentes}."
+msgstr "Not in the scene: {fuentes}."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "Left as they were: {fuentes}."
+msgstr "Left as they were: {fuentes}."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "The arrangement {disposicion} does not use places."
+msgstr "The arrangement {disposicion} does not use places."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "The arrangement {disposicion} does not change the chat mode."
+msgstr "The arrangement {disposicion} does not change the chat mode."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid ""
+"Una aplicación de IA aplicó la disposición {disposicion} a la escena "
+"{escena}."
+msgstr ""
+"An AI application applied the arrangement {disposicion} to the scene "
+"{escena}."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "Una aplicación de IA aplicó el diseño {diseno} a la escena {escena}."
+msgstr "An AI application applied the layout {diseno} to the scene {escena}."
+
+#: guyrapu/mcp/obs_disposiciones.py
+#, python-brace-format
+msgid "Saved the arrangement {nombre} of the scene {escena}."
+msgstr "Saved the arrangement {nombre} of the scene {escena}."
+
+#: guyrapu/mcp/obs_disposiciones.py
+#, python-brace-format
+msgid "Removed the arrangement {nombre}."
+msgstr "Removed the arrangement {nombre}."
+
+#: guyrapu/mcp/obs_disposiciones.py
+#, python-brace-format
+msgid ""
+"There is no arrangement named {nombre}. The arrangements are: "
+"{disposiciones}"
+msgstr ""
+"There is no arrangement named {nombre}. The arrangements are: "
+"{disposiciones}"
+
+#: guyrapu/mcp/obs_disposiciones.py
+#, python-brace-format
+msgid "The name {nombre} is already used by a layout or another arrangement."
+msgstr "The name {nombre} is already used by a layout or another arrangement."
+
+#: guyrapu/mcp/obs_disposiciones.py
+msgid "The name of the arrangement cannot be empty."
+msgstr "The name of the arrangement cannot be empty."
+
+#: guyrapu/mcp/obs_disposiciones.py
+#, python-brace-format
+msgid "Una aplicación de IA guardó la disposición {nombre} de la escena {escena}."
+msgstr "An AI application saved the arrangement {nombre} of the scene {escena}."
+
+#: guyrapu/mcp/obs_disposiciones.py
+#, python-brace-format
+msgid "Una aplicación de IA borró la disposición {nombre}."
+msgstr "An AI application removed the arrangement {nombre}."
+
 #: guyrapu/mcp/obs_escena.py
 #, python-brace-format
 msgid "There is no scene named {escena}. The scenes are: {escenas}"
@@ -4962,6 +5090,16 @@ msgstr "Changed {fuente} in the scene {escena}: {cambios}."
 #, python-brace-format
 msgid "Undid the last change in {fuente}."
 msgstr "Undid the last change in {fuente}."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Undid the layout {diseno} from the scene {escena}."
+msgstr "Undid the layout {diseno} from the scene {escena}."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Undid the arrangement {disposicion} from the scene {escena}."
+msgstr "Undid the arrangement {disposicion} from the scene {escena}."
 
 #: guyrapu/mcp/obs_escena.py guyrapu/ui/escena_acciones_fuente.py
 #, python-brace-format
@@ -5026,6 +5164,20 @@ msgstr "An AI application changed {fuente} in the scene {escena}: {cambios}."
 #: guyrapu/mcp/obs_escena.py guyrapu/ui/escena_acciones_fuente.py
 msgid "No hay nada que deshacer."
 msgstr "There's nothing to undo."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid ""
+"Una aplicación de IA deshizo la disposición {disposicion} de la escena "
+"{escena}."
+msgstr ""
+"An AI application undid the arrangement {disposicion} from the scene "
+"{escena}."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Una aplicación de IA deshizo el diseño {diseno} de la escena {escena}."
+msgstr "An AI application undid the layout {diseno} from the scene {escena}."
 
 #: guyrapu/mcp/obs_escena.py
 #, python-brace-format
@@ -17091,10 +17243,6 @@ msgstr "Show player &buttons"
 msgid "&Tamaño máximo de la caché de vídeo, en megabytes:"
 msgstr "&Maximum video cache size, in megabytes:"
 
-#: guyrapu/ui/preferencias_reproductor.py
-msgid "Tamaño máximo de la caché de vídeo en megabytes"
-msgstr "Maximum video cache size in megabytes"
-
 #. Traductores: fila de la lista de sonidos sin eventos que mostrar.
 #: guyrapu/ui/preferencias_sonidos.py
 msgid ""
@@ -18560,61 +18708,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#: guyrapu/mcp/obs_diseno.py
-#, python-brace-format
-msgid "There is no layout named {diseno}. The layouts are: {disenos}"
-msgstr "There is no layout named {diseno}. The layouts are: {disenos}"
-
-#: guyrapu/mcp/obs_diseno.py
-#, python-brace-format
-msgid ""
-"The layout {diseno} does not use the place {lugar}. Its places are: "
-"{lugares}"
-msgstr ""
-"The layout {diseno} does not use the place {lugar}. Its places are: "
-"{lugares}"
-
-#: guyrapu/mcp/obs_diseno.py
-#, python-brace-format
-msgid "Applied the layout {diseno} to the scene {escena}."
-msgstr "Applied the layout {diseno} to the scene {escena}."
-
-#: guyrapu/mcp/obs_diseno.py
-#, python-brace-format
-msgid "Sources: {fuentes}."
-msgstr "Sources: {fuentes}."
-
-#: guyrapu/mcp/obs_diseno.py
-#, python-brace-format
-msgid "Not moved: {fuentes}."
-msgstr "Not moved: {fuentes}."
-
-#: guyrapu/mcp/obs_diseno.py
-msgid "The chat source was added to the scene; undo does not remove it."
-msgstr "The chat source was added to the scene; undo does not remove it."
-
-#: guyrapu/mcp/obs_diseno.py
-#, python-brace-format
-msgid "Una aplicación de IA aplicó el diseño {diseno} a la escena {escena}."
-msgstr "An AI application applied the layout {diseno} to the scene {escena}."
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid "Undid the layout {diseno} from the scene {escena}."
-msgstr "Undid the layout {diseno} from the scene {escena}."
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid "Una aplicación de IA deshizo el diseño {diseno} de la escena {escena}."
-msgstr "An AI application undid the layout {diseno} from the scene {escena}."
-
-#: guyrapu/mcp/obs_diseno.py
-#, python-brace-format
-msgid ""
-"The layout {diseno} cannot fill the place {lugar} in the scene {escena}. "
-"The sources are: {fuentes}"
-msgstr ""
-"The layout {diseno} cannot fill the place {lugar} in the scene {escena}. "
-"The sources are: {fuentes}"
 

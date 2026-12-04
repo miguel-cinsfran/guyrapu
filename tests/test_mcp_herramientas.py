@@ -8,7 +8,9 @@ from guyrapu.mcp import herramientas
 from guyrapu.obs import obs_disposicion
 
 ESCRITURA = ("scene_source_set", "scene_undo", "scene_layout_set",
+             "scene_arrangement_set", "scene_arrangement_remove",
              "obs_profile_set")
+DESTRUCTIVAS = ("scene_arrangement_remove",)
 
 
 class TestRegistro(unittest.TestCase):
@@ -18,8 +20,9 @@ class TestRegistro(unittest.TestCase):
         self.assertEqual(nombres, [
             "status_get", "guide_get", "scene_list", "scene_get",
             "scene_image_get", "scene_source_set", "scene_undo",
-            "scene_layout_list", "scene_layout_set", "obs_profile_get",
-            "obs_profile_set", "problem_report_get"])
+            "scene_layout_list", "scene_layout_set", "scene_arrangement_set",
+            "scene_arrangement_remove", "obs_profile_get", "obs_profile_set",
+            "problem_report_get"])
 
     def test_no_hay_nombres_repetidos(self):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
@@ -46,11 +49,12 @@ class TestRegistro(unittest.TestCase):
         for entrada in herramientas.REGISTRO:
             with self.subTest(herramienta=entrada["name"]):
                 es_escritura = entrada["name"] in ESCRITURA
+                destructiva = entrada["name"] in DESTRUCTIVAS
                 self.assertIs(entrada["lectura"], not es_escritura)
                 self.assertEqual(
                     herramientas.anotaciones(entrada),
                     {"readOnlyHint": not es_escritura,
-                     "destructiveHint": False})
+                     "destructiveHint": destructiva})
 
     def test_obs_profile_set_no_es_de_lectura_y_se_deshace(self):
         entrada = herramientas.buscar("obs_profile_set")
@@ -87,7 +91,8 @@ class TestRegistro(unittest.TestCase):
                 herramientas.HILO_INTERFAZ)
         for nombre in ("scene_list", "scene_get", "scene_image_get",
                        "scene_source_set", "scene_undo", "scene_layout_list",
-                       "scene_layout_set", "obs_profile_get",
+                       "scene_layout_set", "scene_arrangement_set",
+                       "scene_arrangement_remove", "obs_profile_get",
                        "obs_profile_set"):
             self.assertEqual(
                 herramientas.buscar(nombre)["hilo"],

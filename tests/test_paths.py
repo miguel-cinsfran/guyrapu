@@ -552,6 +552,8 @@ class TestRutasEscena(unittest.TestCase):
             with mock.patch.object(paths, "carpeta_datos", return_value=datos):
                 self.assertEqual(rutas_escena.disenos_aplicados(),
                                  datos / "disenos_aplicados.json")
+                self.assertEqual(rutas_escena.disposiciones_propias(),
+                                 datos / "disposiciones_propias.json")
 
     def test_no_crea_nada_en_disco(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -559,6 +561,7 @@ class TestRutasEscena(unittest.TestCase):
             with mock.patch.object(paths, "carpeta_datos",
                                    return_value=destino):
                 rutas_escena.disenos_aplicados()
+                rutas_escena.disposiciones_propias()
             self.assertFalse(destino.exists())
 
 

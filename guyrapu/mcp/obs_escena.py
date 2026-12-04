@@ -36,6 +36,8 @@ CAMBIADO = N_(
     "Changed {fuente} in the scene {escena}: {cambios}.")
 DESHECHO = N_("Undid the last change in {fuente}.")
 DESHECHO_DISENO = N_("Undid the layout {diseno} from the scene {escena}.")
+DESHECHO_DISPOSICION = N_(
+    "Undid the arrangement {disposicion} from the scene {escena}.")
 SIN_TAMANO = N_("{fuente} todavía no informa su tamaño.")
 
 POSICIONES = tuple(obs_disposicion.ANCLAJES)
@@ -103,9 +105,9 @@ _PASOS = PilaPasos()
 _RESTABLECIMIENTO = restablecimiento.RegistroRestablecimiento()
 
 
-def apilar_diseno(pila, escena, nombre, previo):
-    """Apila el paso de un diseño aplicado por la IA."""
-    _PASOS.apilar(Paso(pila, (escena, nombre, previo)))
+def apilar_diseno(pila, escena, nombre, previo, disposicion=False):
+    """Apila el paso de un diseño o una disposición aplicados por la IA."""
+    _PASOS.apilar(Paso(pila, (escena, nombre, previo, disposicion)))
 
 
 @contextlib.contextmanager
@@ -311,11 +313,18 @@ def deshacer(argumentos, contexto, fabricante=None):
             avisar(_("No hay nada que deshacer."))
             return [{"text": SIN_DESHACER}]
         if paso.diseno is not None:
-            escena_paso, nombre, previo = paso.diseno
+            escena_paso, nombre, previo, es_disposicion = paso.diseno
             while not paso.pila.vacia:
                 paso.pila.deshacer(gestor)
             _reponer_ultimo(escena_paso, previo)
             _PASOS.sacar()
+            if es_disposicion:
+                avisar(_(
+                    "Una aplicación de IA deshizo la disposición {disposicion} "
+                    "de la escena {escena}.").format(
+                        disposicion=nombre, escena=escena_paso))
+                return [{"text": DESHECHO_DISPOSICION.format(
+                    disposicion=nombre, escena=escena_paso)}]
             avisar(_(
                 "Una aplicación de IA deshizo el diseño {diseno} de la "
                 "escena {escena}.").format(

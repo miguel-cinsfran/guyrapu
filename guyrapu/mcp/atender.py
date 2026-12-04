@@ -16,6 +16,7 @@ from guyrapu.mcp import guia
 from guyrapu.mcp import herramientas
 from guyrapu.mcp import informe_problema
 from guyrapu.mcp import obs_diseno
+from guyrapu.mcp import obs_disposiciones
 from guyrapu.mcp import obs_lectura
 from guyrapu.mcp import obs_escena
 from guyrapu.mcp import obs_perfil
@@ -130,6 +131,14 @@ def _scene_layout_set(argumentos, contexto):
     return obs_diseno.aplicar(argumentos, contexto)
 
 
+def _scene_arrangement_set(argumentos, contexto):
+    return obs_disposiciones.guardar(argumentos, contexto)
+
+
+def _scene_arrangement_remove(argumentos, contexto):
+    return obs_disposiciones.borrar(argumentos, contexto)
+
+
 def _obs_profile_get(argumentos, contexto):
     return obs_lectura.perfil(argumentos)
 
@@ -152,6 +161,8 @@ ATENDER = {
     "scene_undo": _scene_undo,
     "scene_layout_list": _scene_layout_list,
     "scene_layout_set": _scene_layout_set,
+    "scene_arrangement_set": _scene_arrangement_set,
+    "scene_arrangement_remove": _scene_arrangement_remove,
     "obs_profile_get": _obs_profile_get,
     "obs_profile_set": _obs_profile_set,
     "problem_report_get": _problem_report_get,

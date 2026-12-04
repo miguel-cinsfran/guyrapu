@@ -15,8 +15,9 @@ from guyrapu.core import config
 from guyrapu.core.idioma import N_, _
 from guyrapu.mcp import obs_escena
 from guyrapu.obs import (aplicar_diseno, chat_en_video, deshacer,
-                         disenos_escena, disenos_fabrica, disenos_guardados,
-                         obs_cliente, ultimo_diseno)
+                         disposiciones_propias, disenos_escena,
+                         disenos_fabrica, disenos_guardados, obs_cliente,
+                         ultimo_diseno)
 
 SIN_DISENO = N_(
     "There is no layout named {diseno}. The layouts are: {disenos}")
@@ -31,6 +32,17 @@ LUGARES = N_("Sources: {fuentes}.")
 SIN_MOVER = N_("Not moved: {fuentes}.")
 CHAT_AGREGADO = N_(
     "The chat source was added to the scene; undo does not remove it.")
+APLICADA_DISPOSICION = N_(
+    "Applied the arrangement {disposicion} to the scene {escena}.")
+LIENZO_AJENO = N_(
+    "The scene canvas is {ancho}x{alto}; the arrangement was saved with "
+    "{ancho_guardado}x{alto_guardado} and is applied unscaled.")
+SALTADAS = N_("Not in the scene: {fuentes}.")
+SIN_FOTO = N_("Left as they were: {fuentes}.")
+NO_LUGARES = N_(
+    "The arrangement {disposicion} does not use places.")
+NO_CHAT = N_(
+    "The arrangement {disposicion} does not change the chat mode.")
 
 FUENTES = (
     ("main_source", "principal"),
@@ -77,11 +89,14 @@ def esquema():
 def _catalogo():
     catalogo = []
     for fabrica in disenos_fabrica.FABRICA:
-        catalogo.append((_(fabrica.nombre), fabrica.diseno, fabrica.papeles))
+        catalogo.append(
+            (_(fabrica.nombre), fabrica.diseno, fabrica.papeles, None))
     for nombre, diseno in disenos_guardados.cargar():
         papeles = {lugar: disenos_fabrica.PAPEL_PRINCIPAL
                    for lugar in disenos_fabrica.lugares(diseno.clase)}
-        catalogo.append((nombre, diseno, papeles))
+        catalogo.append((nombre, diseno, papeles, None))
+    for nombre, disposicion in disposiciones_propias.cargar():
+        catalogo.append((nombre, None, {}, disposicion))
     return catalogo
 
 
@@ -93,19 +108,27 @@ def _lugares(diseno):
 
 
 def listar(argumentos, contexto=None):
-    """Los diseños que se pueden aplicar, de fábrica y guardados."""
-    lineas = [
-        f"{nombre}: class {diseno.clase}; places: "
-        f"{', '.join(_lugares(diseno))}"
-        for nombre, diseno, _papeles in _catalogo()]
+    """Los diseños que se pueden aplicar y las disposiciones propias."""
+    lineas = []
+    for nombre, diseno, _papeles, disposicion in _catalogo():
+        if disposicion is not None:
+            fuentes = ", ".join(
+                entrada["nombre"] for entrada in disposicion["fuentes"])
+            lineas.append(
+                f"{nombre}: arrangement; scene: {disposicion['escena']}; "
+                f"sources: {fuentes}")
+        else:
+            lineas.append(
+                f"{nombre}: class {diseno.clase}; places: "
+                f"{', '.join(_lugares(diseno))}")
     return [{"text": "\n".join(lineas)}]
 
 
 def _elegir(nombre):
     catalogo = _catalogo()
-    for actual, diseno, papeles in catalogo:
+    for actual, diseno, papeles, disposicion in catalogo:
         if actual == nombre:
-            return diseno, papeles
+            return diseno, papeles, disposicion
     raise obs_cliente.ObsError(SIN_DISENO.format(
         diseno=nombre, disenos=", ".join(item[0] for item in catalogo)))
 
@@ -158,14 +181,63 @@ def _respuesta(nombre, escena, diseno, sin_mover, agrega_chat):
     return "\n".join(partes)
 
 
+def _respuesta_disposicion(nombre, escena, disposicion, lienzo, saltadas,
+                           sin_foto):
+    partes = [APLICADA_DISPOSICION.format(disposicion=nombre, escena=escena)]
+    if (lienzo.lienzo_ancho, lienzo.lienzo_alto) != (
+            disposicion["ancho"], disposicion["alto"]):
+        partes.append(LIENZO_AJENO.format(
+            ancho=lienzo.lienzo_ancho, alto=lienzo.lienzo_alto,
+            ancho_guardado=disposicion["ancho"],
+            alto_guardado=disposicion["alto"]))
+    if sin_foto:
+        partes.append(SIN_FOTO.format(fuentes=", ".join(sin_foto)))
+    if saltadas:
+        partes.append(SALTADAS.format(fuentes=", ".join(saltadas)))
+    return "\n".join(partes)
+
+
+def _aplicar_disposicion(gestor, escena, nombre, disposicion, argumentos,
+                         contexto, avisar):
+    if any(propiedad in argumentos for propiedad, _lugar in FUENTES):
+        raise obs_cliente.ObsError(NO_LUGARES.format(disposicion=nombre))
+    if "chat" in argumentos:
+        raise obs_cliente.ObsError(NO_CHAT.format(disposicion=nombre))
+    actuales = set(gestor.fuentes(escena))
+    pila = deshacer.PilaDeshacer()
+    for entrada in disposicion["fuentes"]:
+        if entrada["nombre"] in actuales:
+            pila.guardar(gestor, escena, entrada["nombre"], "ai_layout")
+    previo = ultimo_diseno.ultimo(escena)
+    lienzo = gestor.instantanea(escena)
+    try:
+        saltadas, sin_foto = disposiciones_propias.aplicar(
+            gestor, disposicion, escena)
+        ultimo_diseno.olvidar(escena)
+        obs_escena.apilar_diseno(
+            pila, escena, nombre, previo, disposicion=True)
+    except Exception:
+        _deshacer_todo(gestor, pila)
+        raise
+    avisar(_(
+        "Una aplicación de IA aplicó la disposición {disposicion} a la "
+        "escena {escena}.").format(disposicion=nombre, escena=escena))
+    return [{"text": _respuesta_disposicion(
+        nombre, escena, disposicion, lienzo, saltadas, sin_foto)}]
+
+
 def aplicar(argumentos, contexto, fabricante=None):
-    """Aplica un diseño a una escena de OBS y lo deja para deshacer."""
+    """Aplica un diseño o una disposición propia y lo deja para deshacer."""
     avisar = contexto["avisar"]
     with obs_escena.abrir_gestor(fabricante) as gestor:
         obs_escena.comprobar_transmision(gestor)
         escena = obs_escena.resolver_escena(gestor, argumentos.get("scene"))
         nombre = argumentos["layout"]
-        diseno, papeles = _elegir(nombre)
+        diseno, papeles, disposicion = _elegir(nombre)
+        if disposicion is not None:
+            return _aplicar_disposicion(
+                gestor, escena, nombre, disposicion, argumentos, contexto,
+                avisar)
         fuentes = aplicar_diseno.fuentes_de_escena(gestor, escena)
         for propiedad, _lugar in FUENTES:
             if propiedad in argumentos:
