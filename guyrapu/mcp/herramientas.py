@@ -11,6 +11,7 @@ anotaciones del protocolo.
 from __future__ import annotations
 
 from guyrapu.core.idioma import N_
+from guyrapu.mcp import obs_diseno
 from guyrapu.mcp import obs_escena
 from guyrapu.mcp import obs_perfil
 
@@ -215,6 +216,35 @@ REGISTRO = (
             "properties": {},
             "additionalProperties": False,
         },
+        "lectura": False,
+        "destructiva": False,
+        "hilo": HILO_TRABAJO,
+    },
+    {
+        "name": "scene_layout_list",
+        "description": (
+            "The scene layouts that can be applied: the factory ones, then "
+            "the saved ones, each with its name, its class and its places."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False,
+        },
+        "lectura": True,
+        "hilo": HILO_TRABAJO,
+    },
+    {
+        "name": "scene_layout_set",
+        "description": (
+            "Apply a scene layout to an OBS scene, chosen by its name from "
+            "scene_layout_list. Without scene, the one on air. The source for "
+            "each place can be chosen; the rest are assigned as the scene "
+            "editor does. The chat mode can be changed. Not while streaming. "
+            "The user hears it, and scene_undo undoes the whole layout. Read "
+            "scene_layout_list first."
+        ),
+        "input_schema": obs_diseno.esquema(),
         "lectura": False,
         "destructiva": False,
         "hilo": HILO_TRABAJO,

@@ -27,6 +27,14 @@ def recordar(escena, nombre, diseno):
         rutas_escena.disenos_aplicados(), datos, ensure_ascii=False)
 
 
+def olvidar(escena):
+    """Deja de recordar el diseño aplicado en esa escena."""
+    datos = _leer()
+    if datos.pop(escena, None) is not None:
+        archivos.escribir_json_atomico(
+            rutas_escena.disenos_aplicados(), datos, ensure_ascii=False)
+
+
 def marca(escena):
     """El momento en que se aplicó el diseño de la escena, o None."""
     entrada = _leer().get(escena)

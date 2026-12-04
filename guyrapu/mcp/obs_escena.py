@@ -11,12 +11,14 @@ propios de la IA.
 from __future__ import annotations
 
 import contextlib
+from dataclasses import dataclass
 
 from guyrapu.core.idioma import N_, _
-from guyrapu.obs import (consultas_transmision, deshacer, fuentes_obs,
-                         obs_cliente, obs_disposicion, obs_panel,
-                         restablecimiento, revision_escena, tamano_relativo,
-                         transformar_fuente)
+from guyrapu.obs import (consultas_transmision, fuentes_obs, obs_cliente,
+                         obs_disposicion, obs_panel, restablecimiento,
+                         revision_escena, tamano_relativo,
+                         transformar_fuente, ultimo_diseno)
+from guyrapu.obs.deshacer import PilaDeshacer
 
 SIN_ESCENA = N_(
     "There is no scene named {escena}. The scenes are: {escenas}")
@@ -33,6 +35,7 @@ SIN_DESHACER = N_("There is nothing to undo.")
 CAMBIADO = N_(
     "Changed {fuente} in the scene {escena}: {cambios}.")
 DESHECHO = N_("Undid the last change in {fuente}.")
+DESHECHO_DISENO = N_("Undid the layout {diseno} from the scene {escena}.")
 SIN_TAMANO = N_("{fuente} todavía no informa su tamaño.")
 
 POSICIONES = tuple(obs_disposicion.ANCLAJES)
@@ -65,12 +68,48 @@ _AJUSTE = {
     "reset": (_restablecer, N_("restablecida"), "reset"),
 }
 
-_PILA = deshacer.PilaDeshacer()
+
+@dataclass
+class Paso:
+    """Un paso: las fuentes que tocó y, si fue un diseño, el previo."""
+
+    pila: PilaDeshacer
+    diseno: tuple | None = None
+
+
+class PilaPasos:
+    """Los pasos de escena de la IA, del más viejo al más nuevo."""
+
+    def __init__(self):
+        self._pasos = []
+
+    @property
+    def vacia(self) -> bool:
+        return not self._pasos
+
+    @property
+    def ultimo(self):
+        return self._pasos[-1] if self._pasos else None
+
+    def apilar(self, paso) -> None:
+        self._pasos.append(paso)
+
+    def sacar(self) -> None:
+        if self._pasos:
+            self._pasos.pop()
+
+
+_PASOS = PilaPasos()
 _RESTABLECIMIENTO = restablecimiento.RegistroRestablecimiento()
 
 
+def apilar_diseno(pila, escena, nombre, previo):
+    """Apila el paso de un diseño aplicado por la IA."""
+    _PASOS.apilar(Paso(pila, (escena, nombre, previo)))
+
+
 @contextlib.contextmanager
-def _gestor(fabricante):
+def abrir_gestor(fabricante):
     gestor = (fabricante or obs_panel.GestorPanelObs)()
     try:
         gestor.conectar()
@@ -79,12 +118,12 @@ def _gestor(fabricante):
         gestor.cerrar()
 
 
-def _comprobar_transmision(gestor):
+def comprobar_transmision(gestor):
     if gestor._pedir("GetStreamStatus").get("outputActive"):
         raise obs_cliente.ObsError(EN_VIVO)
 
 
-def _escena(gestor, pedida):
+def resolver_escena(gestor, pedida):
     if pedida is None:
         return gestor.escena_al_aire()
     escenas = gestor.escenas()
@@ -94,7 +133,7 @@ def _escena(gestor, pedida):
     return pedida
 
 
-def _comprobar_fuente(gestor, escena, fuente):
+def comprobar_fuente(gestor, escena, fuente):
     fuentes = gestor.fuentes(escena)
     if not fuente or fuente not in fuentes:
         raise obs_cliente.ObsError(SIN_FUENTE.format(
@@ -212,18 +251,19 @@ def _respuesta(gestor, escena, fuente, cambios, sin_tamano):
 def cambiar(argumentos, contexto, fabricante=None):
     """Acomoda una fuente de una escena de OBS con lo que pida el pedido."""
     avisar = contexto["avisar"]
-    with _gestor(fabricante) as gestor:
-        _comprobar_transmision(gestor)
-        escena = _escena(gestor, argumentos.get("scene"))
+    with abrir_gestor(fabricante) as gestor:
+        comprobar_transmision(gestor)
+        escena = resolver_escena(gestor, argumentos.get("scene"))
         fuente = argumentos.get("source")
-        _comprobar_fuente(gestor, escena, fuente)
+        comprobar_fuente(gestor, escena, fuente)
         if (argumentos.get("height_percent") is not None
                 and argumentos.get("width_percent") is None):
             raise obs_cliente.ObsError(ALTO_SIN_ANCHO)
         cambios = _cambios(argumentos)
         if not cambios:
             return [{"text": NADA}]
-        _PILA.guardar(gestor, escena, fuente, "ai_change")
+        pila = PilaDeshacer()
+        pila.guardar(gestor, escena, fuente, "ai_change")
         realizados = []
         sin_tamano = False
         try:
@@ -237,8 +277,9 @@ def cambiar(argumentos, contexto, fabricante=None):
                     sin_tamano = True
                 realizados.extend(zip(es, en))
         except Exception:
-            _PILA.deshacer(gestor)
+            pila.deshacer(gestor)
             raise
+        _PASOS.apilar(Paso(pila))
         textos_es = [texto for texto, _en in realizados]
         textos_en = [texto for _es, texto in realizados]
         if textos_es:
@@ -253,15 +294,36 @@ def cambiar(argumentos, contexto, fabricante=None):
             gestor, escena, fuente, textos_en, sin_tamano)}]
 
 
+def _reponer_ultimo(escena, previo):
+    if previo is None:
+        ultimo_diseno.olvidar(escena)
+    else:
+        ultimo_diseno.recordar(escena, previo[0], previo[1])
+
+
 def deshacer(argumentos, contexto, fabricante=None):
-    """Deshace el último cambio que hizo la IA desde que se abrió el canal."""
+    """Deshace el último paso que hizo la IA desde que se abrió el canal."""
     avisar = contexto["avisar"]
-    with _gestor(fabricante) as gestor:
-        _comprobar_transmision(gestor)
-        if _PILA.vacia:
+    with abrir_gestor(fabricante) as gestor:
+        comprobar_transmision(gestor)
+        paso = _PASOS.ultimo
+        if paso is None:
             avisar(_("No hay nada que deshacer."))
             return [{"text": SIN_DESHACER}]
-        cambio = _PILA.deshacer(gestor)
+        if paso.diseno is not None:
+            escena_paso, nombre, previo = paso.diseno
+            while not paso.pila.vacia:
+                paso.pila.deshacer(gestor)
+            _reponer_ultimo(escena_paso, previo)
+            _PASOS.sacar()
+            avisar(_(
+                "Una aplicación de IA deshizo el diseño {diseno} de la "
+                "escena {escena}.").format(
+                    diseno=nombre, escena=escena_paso))
+            return [{"text": DESHECHO_DISENO.format(
+                diseno=nombre, escena=escena_paso)}]
+        cambio = paso.pila.deshacer(gestor)
+        _PASOS.sacar()
         avisar(_(
             "Una aplicación de IA deshizo su último cambio en "
             "{fuente}.").format(fuente=cambio.fuente))

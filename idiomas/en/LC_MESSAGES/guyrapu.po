@@ -18561,3 +18561,51 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "There is no layout named {diseno}. The layouts are: {disenos}"
+msgstr "There is no layout named {diseno}. The layouts are: {disenos}"
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid ""
+"The layout {diseno} does not use the place {lugar}. Its places are: "
+"{lugares}"
+msgstr ""
+"The layout {diseno} does not use the place {lugar}. Its places are: "
+"{lugares}"
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "Applied the layout {diseno} to the scene {escena}."
+msgstr "Applied the layout {diseno} to the scene {escena}."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "Sources: {fuentes}."
+msgstr "Sources: {fuentes}."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "Not moved: {fuentes}."
+msgstr "Not moved: {fuentes}."
+
+#: guyrapu/mcp/obs_diseno.py
+msgid "The chat source was added to the scene; undo does not remove it."
+msgstr "The chat source was added to the scene; undo does not remove it."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "Una aplicación de IA aplicó el diseño {diseno} a la escena {escena}."
+msgstr "An AI application applied the layout {diseno} to the scene {escena}."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Undid the layout {diseno} from the scene {escena}."
+msgstr "Undid the layout {diseno} from the scene {escena}."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Una aplicación de IA deshizo el diseño {diseno} de la escena {escena}."
+msgstr "An AI application undid the layout {diseno} from the scene {escena}."
+

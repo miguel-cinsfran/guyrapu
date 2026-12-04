@@ -7,7 +7,7 @@ import unittest
 
 from guyrapu.mcp import atender
 from guyrapu.mcp import obs_escena
-from guyrapu.obs import deshacer, obs_cliente, restablecimiento
+from guyrapu.obs import obs_cliente, restablecimiento
 from tests.test_mcp_obs_lectura import DobleCompleto, _fabricante
 from tests.test_obs_panel import elemento
 
@@ -67,7 +67,7 @@ class DobleFallaAjuste(DobleFusion):
 class TestCambiar(unittest.TestCase):
 
     def setUp(self):
-        obs_escena._PILA = deshacer.PilaDeshacer()
+        obs_escena._PASOS = obs_escena.PilaPasos()
         obs_escena._RESTABLECIMIENTO = (
             restablecimiento.RegistroRestablecimiento())
 
@@ -82,7 +82,7 @@ class TestCambiar(unittest.TestCase):
         partes = self._cambiar(dobles, {"source": "Juego"}, avisos)
         self.assertEqual(partes[0]["text"], "Nothing to change.")
         self.assertEqual([], avisos)
-        self.assertTrue(obs_escena._PILA.vacia)
+        self.assertTrue(obs_escena._PASOS.vacia)
         self.assertEqual([], [tipo for (tipo, _datos, _p) in dobles.llamadas
                               if tipo.startswith("Set")])
 
@@ -181,7 +181,7 @@ class TestCambiar(unittest.TestCase):
             self._cambiar(dobles, {
                 "source": "Juego", "width_percent": 50, "fit": "fit"}, avisos)
         self.assertEqual(dobles.elementos[1], original[1])
-        self.assertTrue(obs_escena._PILA.vacia)
+        self.assertTrue(obs_escena._PASOS.vacia)
         self.assertEqual([], avisos)
 
     def test_con_transmision_en_marcha_rechaza_sin_cambiar_ni_avisar(self):
@@ -193,7 +193,7 @@ class TestCambiar(unittest.TestCase):
                 dobles, {"source": "Juego", "visible": False}, avisos)
         self.assertIn("streaming", str(contexto.exception))
         self.assertEqual([], avisos)
-        self.assertTrue(obs_escena._PILA.vacia)
+        self.assertTrue(obs_escena._PASOS.vacia)
         self.assertEqual([], [tipo for (tipo, _datos, _p) in dobles.llamadas
                               if tipo.startswith("Set")])
 
