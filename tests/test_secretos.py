@@ -73,6 +73,11 @@ class TestTacharFormasConocidas(unittest.TestCase):
                 "valor eyJhbGciOi.eyJzdWIi.abc_def-123 fin"),
             "valor [tachado] fin")
 
+    def test_clave_con_prefijo_sk(self):
+        self.assertEqual(
+            secretos.tachar("valor sk-" + "a" * 20 + " fin"),
+            "valor [tachado] fin")
+
 
 class TestTacharRtmp(unittest.TestCase):
 

@@ -34,6 +34,7 @@ _RE_JWT = re.compile(r"eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
 _RE_YA29 = re.compile(r"ya29\.[A-Za-z0-9._-]+")
 _RE_REFRESH = re.compile(r"1//[A-Za-z0-9_-]+")
 _RE_AIZA = re.compile(r"AIza[A-Za-z0-9_-]{35}")
+_RE_SK = re.compile(r"sk-[A-Za-z0-9_-]{16,}")
 
 
 def _ocultar_campos(texto: str) -> str:
@@ -58,7 +59,8 @@ def tachar(texto: str) -> str:
     texto = _RE_JWT.sub(TACHADO, texto)
     texto = _RE_YA29.sub(TACHADO, texto)
     texto = _RE_REFRESH.sub(TACHADO, texto)
-    return _RE_AIZA.sub(TACHADO, texto)
+    texto = _RE_AIZA.sub(TACHADO, texto)
+    return _RE_SK.sub(TACHADO, texto)
 
 
 class FormatoTachado(logging.Formatter):
