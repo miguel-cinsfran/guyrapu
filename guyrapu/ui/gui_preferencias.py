@@ -79,7 +79,7 @@ _FILAS_SIMPLES = (
     ("chk_mcp_activo", "mcp", "activo"),
     ("chk_mcp_solo_mirar", "mcp", "solo_mirar"),
 )
-
+_PUERTO_FABRICA = catalogo_ajustes.fabrica(catalogo_ajustes.ajuste("overlay", "puerto"))
 _OPCIONES_SIMPLES = tuple(
     catalogo_ajustes.fila(*fila) for fila in _FILAS_SIMPLES)
 
@@ -301,7 +301,7 @@ class PreferenciasDialog(wx.Dialog):
         self._pendientes = []
         self._fallo_guardado = False
         registro_detallado_inicial = bool(c.get("registro_detallado", True))
-        puerto_anterior = int(c.get("overlay_puerto", 8730))
+        puerto_anterior = int(c.get("overlay_puerto", _PUERTO_FABRICA))
         motor_no_disponible = self._volcar_controles(c)
 
         if hasattr(self, "pagina_sonidos") and not self.pagina_sonidos.guardar():
@@ -315,7 +315,7 @@ class PreferenciasDialog(wx.Dialog):
             self._fallo_guardado,
             motor_no_disponible,
             c.get("registro_detallado", True) != registro_detallado_inicial,
-            (c.get("overlay_puerto", 8730) != puerto_anterior
+            (c.get("overlay_puerto", _PUERTO_FABRICA) != puerto_anterior
              and c.get("overlay_activo", False)))
         self.EndModal(wx.ID_OK)
 
