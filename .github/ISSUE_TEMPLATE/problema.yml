@@ -1,0 +1,28 @@
+name: Problema
+description: Algo de Guyrapu no funciona como esperabas.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: Qué pasó
+      description: Con tus palabras, qué hiciste y qué hizo Guyrapu.
+    validations:
+      required: true
+  - type: textarea
+    id: que-esperabas
+    attributes:
+      label: Qué esperabas
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Cómo repetirlo
+      description: Los pasos, si los sabes. Si pasó una sola vez, dilo.
+  - type: textarea
+    id: informe
+    attributes:
+      label: Informe de Guyrapu
+      description: Si una aplicación de IA armó el informe desde Guyrapu, va acá tal cual.
+      render: text
