@@ -86,7 +86,7 @@ class TestVentanas(unittest.TestCase):
              "preferencias_aplicaciones_ia",
              "preferencias_obs", "preferencias_camara",
              "preferencias_reproductor", "preferencias_musica",
-             "preferencias_descargas"])
+             "preferencias_descargas", "informe_problema"])
         for entrada in ventanas_app.VENTANAS:
             campos = {"nombre", "menu", "titulo", "primero"}
             if "pagina" in entrada:
@@ -113,7 +113,7 @@ class TestVentanas(unittest.TestCase):
             self.assertTrue(all(entrada[clave]
                                 for clave in ("nombre", "menu", "titulo")))
         self.assertEqual(
-            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 34)
+            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 35)
         self.assertEqual(ventanas_app.VENTANAS[0]["titulo"], "Preferencias")
         self.assertEqual(ventanas_app.VENTANAS[0]["primero"], "General")
         self.assertEqual(ventanas_app.VENTANAS[1]["titulo"], "Interacción")

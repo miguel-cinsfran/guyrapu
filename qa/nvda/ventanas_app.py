@@ -340,4 +340,10 @@ VENTANAS = (
     _pagina("preferencias_reproductor"),
     _pagina("preferencias_musica"),
     _pagina("preferencias_descargas"),
+    {
+        "nombre": "informe_problema",
+        "menu": "Ayuda > Informar de un problema…",
+        "titulo": "Informar de un problema",
+        "primero": "Descripción del problema",
+    },
 )
