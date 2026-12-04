@@ -8397,7 +8397,7 @@
       "id": -31695,
       "padre": -31696,
       "clase": "wxCheckBox",
-      "nombre": "AutoplayReproductor",
+      "nombre": "Reproducir audio automáticamente al conectar",
       "etiqueta": "Reproducir audio automáticamente al conectar",
       "rect": [
         188,
@@ -8425,7 +8425,7 @@
       "id": -31694,
       "padre": -31696,
       "clase": "wxCheckBox",
-      "nombre": "SoloAudioReproductor",
+      "nombre": "Reproducir solo el audio, sin imagen",
       "etiqueta": "Reproducir solo el audio, sin imagen",
       "rect": [
         188,
@@ -8453,7 +8453,7 @@
       "id": -31693,
       "padre": -31696,
       "clase": "wxCheckBox",
-      "nombre": "MostrarBotonesReproductor",
+      "nombre": "Mostrar botones del reproductor",
       "etiqueta": "Mostrar botones del reproductor",
       "rect": [
         188,
@@ -8509,7 +8509,7 @@
       "id": -31691,
       "padre": -31696,
       "clase": "wxSpinCtrl",
-      "nombre": "Tamaño máximo de la caché de vídeo en megabytes",
+      "nombre": "Tamaño máximo de la caché de vídeo, en megabytes",
       "etiqueta": "",
       "rect": [
         188,
