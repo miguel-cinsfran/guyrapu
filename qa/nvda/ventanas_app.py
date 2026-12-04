@@ -345,5 +345,7 @@ VENTANAS = (
         "menu": "Ayuda > Informar de un problema…",
         "titulo": "Informar de un problema",
         "primero": "Descripción del problema:",
+        # El informe trae la hora del momento y el entorno de la PC.
+        "valor_variable": ["Informe de Guyrapu:"],
     },
 )
