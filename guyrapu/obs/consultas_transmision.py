@@ -6,12 +6,17 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from guyrapu.core import esperas
+from guyrapu.core.tiempo import resolver_tiempo
 from guyrapu.obs import chat_en_video
 from guyrapu.obs import fuente_chat
 from guyrapu.obs import obs_audio
 from guyrapu.obs import obs_disposicion
 from guyrapu.obs import obs_prevuelo
 from guyrapu.obs.obs_destinos import DESTINOS
+
+_ESPERA_TAMANO = 3.0
+_CADA_TAMANO = 0.1
 
 
 def elegir_fuente(fuentes, nombres_chat) -> str:
@@ -172,14 +177,31 @@ def leer_escena(gestor, escena) -> EscenaLeida:
         filas=leer_filas(gestor, escena))
 
 
-def aplicar_tamano(gestor, registro, escena, fuente, ancho, alto):
+def aplicar_tamano(gestor, registro, escena, fuente, ancho, alto,
+                   reloj=None, dormir=None):
     registro.guardar(gestor, escena, fuente)
     if fuente in _nombres_del_chat(gestor):
         gestor.redimensionar(escena, ancho, alto, fuente=fuente)
         aplicado = True
+        snap = _esperar_tamano(
+            gestor, escena, fuente, ancho, alto, reloj, dormir)
     else:
         aplicado = bool(gestor.escalar(escena, ancho, alto, fuente=fuente))
-    return gestor.instantanea(escena, fuente=fuente), aplicado
+        snap = gestor.instantanea(escena, fuente=fuente)
+    return snap, aplicado
+
+
+def _esperar_tamano(gestor, escena, fuente, ancho, alto, reloj, dormir):
+    # OBS aplica el tamaño nuevo de un navegador con demora: justo después de
+    # redimensionar, la instantánea todavía devuelve el viejo (medido el
+    # 04/12/2026 con una fuente de 480x1080 pedida a 400x900, que tardó unos
+    # 2 s). Se espera hasta el tope y si no llega se devuelve la última.
+    resultado = esperas.esperar(
+        lambda: gestor.instantanea(escena, fuente=fuente),
+        lambda snap: (snap.ancho, snap.alto) == (ancho, alto),
+        cadencia=esperas.Fija(_CADA_TAMANO), plazo=_ESPERA_TAMANO,
+        tiempo=resolver_tiempo(reloj, dormir))
+    return resultado.valor
 
 
 def aplicar_posicion_y_tamano(gestor, registro, escena, fuente, ancho, alto,

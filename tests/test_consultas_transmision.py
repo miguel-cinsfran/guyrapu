@@ -5,6 +5,7 @@
 import unittest
 from unittest import mock
 
+from guyrapu.core.tiempo import TiempoDoble
 from guyrapu.obs import consultas_transmision
 from guyrapu.obs import obs_disposicion
 from guyrapu.obs import obs_prevuelo
@@ -233,8 +234,9 @@ class TestAplicarPosicionYTamano(unittest.TestCase):
         gestor._pedir.return_value = {"inputs": [
             {"inputName": "Chat en el vídeo",
              "inputKind": "browser_source"}]}
-        gestor.instantanea.side_effect = (mock.sentinel.tamano,
-                                          mock.sentinel.lugar)
+        gestor.instantanea.side_effect = (
+            obs_disposicion.SnapshotPanel(ancho=800, alto=600),
+            mock.sentinel.lugar)
         registro = mock.Mock()
         datos = consultas_transmision.aplicar_posicion_y_tamano(
             gestor, registro, "Principal", "Chat en el vídeo", 800, 600,
@@ -250,12 +252,51 @@ class TestAplicarPosicionYTamano(unittest.TestCase):
         gestor._pedir.return_value = {"inputs": [
             {"inputName": "Chat en el vídeo",
              "inputKind": "browser_source"}]}
-        gestor.instantanea.return_value = mock.sentinel.tamano
+        gestor.instantanea.return_value = obs_disposicion.SnapshotPanel(
+            ancho=800, alto=600)
         registro = mock.Mock()
         datos = consultas_transmision.aplicar_posicion_y_tamano(
             gestor, registro, "Principal", "Chat en el vídeo", 800, 600, "")
-        self.assertEqual(datos, (mock.sentinel.tamano, True))
+        self.assertEqual(datos, (
+            obs_disposicion.SnapshotPanel(ancho=800, alto=600), True))
         gestor.colocar.assert_not_called()
+
+
+class TestAplicarTamanoDelChat(unittest.TestCase):
+
+    def _gestor(self, instantaneas):
+        gestor = mock.Mock()
+        gestor._pedir.return_value = {"inputs": [
+            {"inputName": "Chat en el vídeo",
+             "inputKind": "browser_source"}]}
+        gestor.instantanea.side_effect = instantaneas
+        return gestor
+
+    @staticmethod
+    def _snap(ancho, alto):
+        return obs_disposicion.SnapshotPanel(ancho=ancho, alto=alto)
+
+    def test_espera_hasta_que_obs_informa_el_tamano_nuevo(self):
+        gestor = self._gestor([
+            self._snap(480, 1080), self._snap(480, 1080),
+            self._snap(400, 900)])
+        tiempo = TiempoDoble()
+        snap, aplicado = consultas_transmision.aplicar_tamano(
+            gestor, mock.Mock(), "Principal", "Chat en el vídeo", 400, 900,
+            reloj=tiempo.ahora, dormir=tiempo.dormir)
+        self.assertEqual((snap.ancho, snap.alto), (400, 900))
+        self.assertIs(aplicado, True)
+        self.assertEqual(gestor.instantanea.call_count, 3)
+        self.assertEqual(tiempo.dormidas, [0.1, 0.1])
+
+    def test_si_vence_el_tope_devuelve_la_ultima_instantanea(self):
+        gestor = self._gestor([self._snap(480, 1080)] * 40)
+        tiempo = TiempoDoble()
+        snap, _aplicado = consultas_transmision.aplicar_tamano(
+            gestor, mock.Mock(), "Principal", "Chat en el vídeo", 400, 900,
+            reloj=tiempo.ahora, dormir=tiempo.dormir)
+        self.assertEqual((snap.ancho, snap.alto), (480, 1080))
+        self.assertEqual(sum(tiempo.dormidas), 3.0)
 
 
 if __name__ == "__main__":
