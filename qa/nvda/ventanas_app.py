@@ -344,6 +344,6 @@ VENTANAS = (
         "nombre": "informe_problema",
         "menu": "Ayuda > Informar de un problema…",
         "titulo": "Informar de un problema",
-        "primero": "Descripción del problema",
+        "primero": "Descripción del problema:",
     },
 )

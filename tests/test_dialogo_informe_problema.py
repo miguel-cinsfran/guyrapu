@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlparse
 from unittest import mock
 
 from tests.ventanas_prueba import app_de_prueba, destruir
+from guyrapu.core.idioma import _
 
 try:
     import wx
@@ -101,6 +102,22 @@ class TestDialogoInformeProblema(unittest.TestCase):
         self.assertEqual(dialogo.campo_informe.GetValue(), TEXTO)
         self.assertTrue(
             dialogo.campo_informe.GetWindowStyle() & wx.TE_READONLY)
+
+    def test_cada_campo_tiene_su_rotulo_justo_antes(self):
+        dialogo = self._dialogo()
+        pares = (
+            (dialogo.campo_descripcion, _("&Descripción del problema:")),
+            (dialogo.campo_esperado, _("Resultado &esperado:")),
+            (dialogo.campo_informe, _("&Informe de Guyrapu:")),
+        )
+        hijos = list(dialogo.panel.GetChildren())
+        for campo, rotulo in pares:
+            with self.subTest(campo=rotulo):
+                posicion = hijos.index(campo)
+                self.assertGreater(posicion, 0)
+                anterior = hijos[posicion - 1]
+                self.assertIsInstance(anterior, wx.StaticText)
+                self.assertEqual(anterior.GetLabel(), rotulo)
 
     def test_copiar_lleva_lo_escrito_y_el_informe_y_lo_anuncia(self):
         dialogo = self._dialogo()

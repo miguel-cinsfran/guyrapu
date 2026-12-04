@@ -73,30 +73,30 @@ class DialogoInformeProblema(wx.Dialog):
         self.panel = panel
         vs = wx.BoxSizer(wx.VERTICAL)
 
+        rotulo_descripcion = wx.StaticText(
+            panel, label=_(ROTULO_DESCRIPCION))
         self.campo_descripcion = wx.TextCtrl(
             panel, style=wx.TE_MULTILINE,
             name=nombre_de_etiqueta(_(ROTULO_DESCRIPCION)))
         self.campo_descripcion.SetMinSize((-1, ALTO_CAMPO))
-        formulario.agregar_fila(
-            vs, wx.StaticText(panel, label=_(ROTULO_DESCRIPCION)),
-            self.campo_descripcion)
+        formulario.agregar_fila(vs, rotulo_descripcion,
+                                self.campo_descripcion)
 
+        rotulo_esperado = wx.StaticText(
+            panel, label=_(ROTULO_ESPERABAS))
         self.campo_esperado = wx.TextCtrl(
             panel, style=wx.TE_MULTILINE,
             name=nombre_de_etiqueta(_(ROTULO_ESPERABAS)))
         self.campo_esperado.SetMinSize((-1, ALTO_CAMPO))
-        formulario.agregar_fila(
-            vs, wx.StaticText(panel, label=_(ROTULO_ESPERABAS)),
-            self.campo_esperado)
+        formulario.agregar_fila(vs, rotulo_esperado, self.campo_esperado)
 
+        rotulo_informe = wx.StaticText(panel, label=_(ROTULO_INFORME))
         self.campo_informe = wx.TextCtrl(
             panel, style=wx.TE_MULTILINE | wx.TE_READONLY,
             name=nombre_de_etiqueta(_(ROTULO_INFORME)))
         self.campo_informe.SetValue(self._informe)
         self.campo_informe.SetMinSize((-1, ALTO_INFORME))
-        formulario.agregar_lista(
-            vs, wx.StaticText(panel, label=_(ROTULO_INFORME)),
-            self.campo_informe)
+        formulario.agregar_lista(vs, rotulo_informe, self.campo_informe)
 
         self.btn_github = wx.Button(
             panel, label=_(BTN_GITHUB),
