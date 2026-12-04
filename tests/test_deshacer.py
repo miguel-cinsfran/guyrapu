@@ -163,7 +163,7 @@ class InstantaneaTest(unittest.TestCase):
 
     def test_usa_la_misma_instantanea_que_el_restablecimiento(self):
         gestor = GestorFalso()
-        datos = restablecimiento._instantanea(gestor, "Principal", "Juego")
+        datos = restablecimiento.instantanea(gestor, "Principal", "Juego")
         self.assertTrue(datos["completa"])
         self.assertEqual(datos["capa"], 0)
         self.assertEqual(datos["ancho"], 460)

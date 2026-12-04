@@ -39,14 +39,14 @@ class PilaDeshacer:
             return
         self._cambios.append(Cambio(
             escena=escena, fuente=fuente, accion=accion,
-            datos=restablecimiento._instantanea(gestor, escena, fuente)))
+            datos=restablecimiento.instantanea(gestor, escena, fuente)))
 
     def deshacer(self, gestor):
         """Reaplica el último cambio y lo saca. Si OBS falla, lo conserva."""
         if not self._cambios:
             return None
         cambio = self._cambios[-1]
-        _RESTAURADOR._restaurar_forma(
+        _RESTAURADOR.restaurar_forma(
             gestor, cambio.escena, cambio.fuente, cambio.datos)
         if cambio.datos["capa"] is not None:
             gestor.mover_capa(

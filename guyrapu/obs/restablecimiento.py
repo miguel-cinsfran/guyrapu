@@ -25,13 +25,13 @@ class RegistroRestablecimiento:
         clave = escena, fuente
         if not fuente or clave in self._datos:
             return
-        self._datos[clave] = _instantanea(gestor, escena, fuente)
+        self._datos[clave] = instantanea(gestor, escena, fuente)
 
     def aplicar(self, gestor) -> None:
         nombres = fuente_chat.nombres_del_chat(
             gestor._pedir, chat_en_video.puertos_conocidos())
         for (escena, fuente), datos in self._datos.items():
-            self._restaurar_forma(gestor, escena, fuente, datos, nombres)
+            self.restaurar_forma(gestor, escena, fuente, datos, nombres)
         capas = sorted(
             (datos["capa"], escena, fuente)
             for (escena, fuente), datos in self._datos.items()
@@ -39,7 +39,7 @@ class RegistroRestablecimiento:
         for capa, escena, fuente in capas:
             gestor.mover_capa(escena, capa, fuente=fuente)
 
-    def _restaurar_forma(self, gestor, escena, fuente, datos, nombres=None) -> None:
+    def restaurar_forma(self, gestor, escena, fuente, datos, nombres=None) -> None:
         if nombres is None:
             nombres = fuente_chat.nombres_del_chat(
                 gestor._pedir, chat_en_video.puertos_conocidos())
@@ -53,7 +53,7 @@ class RegistroRestablecimiento:
         gestor.fijar(escena, datos["bloqueada"], fuente=fuente)
 
 
-def _instantanea(gestor, escena, fuente):
+def instantanea(gestor, escena, fuente):
     snap = gestor.instantanea(escena, fuente=fuente)
     fuentes = gestor.fuentes(escena)
     capa = (len(fuentes) - 1 - fuentes.index(fuente)
