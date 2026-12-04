@@ -64,6 +64,15 @@ class BordesImagenEnImagenTest(unittest.TestCase):
         self.assertEqual(
             (camara["boundsWidth"], camara["boundsHeight"]), (270, 152))
 
+    def test_esquina_de_la_banda_vertical_centrada(self):
+        juego = disenos.Fuente("Juego", "otra", 1080, 1920)
+        camara = self._camara(
+            (1920, 1080), juego, modos={"Juego": "ajustar"})
+        self.assertEqual(
+            (camara["positionX"], camara["positionY"]), (1100, 972))
+        self.assertEqual(
+            (camara["boundsWidth"], camara["boundsHeight"]), (152, 86))
+
     def test_principal_que_llena_usa_el_area_entera(self):
         juego = disenos.Fuente("Juego", "otra", 1920, 1080)
         camara = self._camara(
