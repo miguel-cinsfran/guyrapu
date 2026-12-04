@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import socket
 
+import anyio
 import mcp_types as types
 from mcp.server.lowlevel.server import Server
 from mcp.server.stdio import stdio_server
@@ -52,7 +53,8 @@ async def _listar(_contexto, _parametros):
 
 
 async def _llamar(_contexto, parametros):
-    contenido, error = _pedir(parametros.name, parametros.arguments or {})
+    contenido, error = await anyio.to_thread.run_sync(
+        _pedir, parametros.name, parametros.arguments or {})
     return types.CallToolResult(content=contenido, is_error=error)
 
 

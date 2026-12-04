@@ -6,6 +6,8 @@ import asyncio
 import os
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -96,6 +98,35 @@ class TestAyudante(unittest.TestCase):
         self.assertIn("Interface language: es", texto)
         self.assertIn("AI may only look:", texto)
 
+    def test_un_ping_responde_mientras_un_tools_call_espera(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            datos = Path(tmp) / "datos"
+            python = Path(tmp) / "python"
+            datos.mkdir()
+            python.mkdir()
+            entorno = _entorno(datos, python)
+            entro = threading.Event()
+            liberar = threading.Event()
+
+            def lento(pedido, plazo):
+                entro.set()
+                liberar.wait(10)
+                return {"ok": True, "parts": [{"text": "listo"}]}
+
+            clave = puerta.nueva_clave()
+            canal = Canal(lento, clave)
+            puerto = canal.iniciar()
+            self.addCleanup(canal.detener)
+            with redirigir_rutas(datos):
+                puerta.escribir(puerto, clave)
+                demora = asyncio.run(
+                    _conectar(entorno,
+                              lambda cliente: _ping_mientras(
+                                  cliente, entro, liberar),
+                              mode="legacy"))
+        self.assertIsNotNone(demora, "el pedido no llegó al canal")
+        self.assertLess(demora, 2.0)
+
     def test_sin_puerta_responde_is_error_y_que_hacer(self):
         with tempfile.TemporaryDirectory() as tmp:
             datos = Path(tmp) / "datos"
@@ -108,9 +139,25 @@ class TestAyudante(unittest.TestCase):
         self.assertEqual(estatus.content[0].text, ayudante.CERRADO)
 
 
-async def _conectar(entorno, accion):
-    async with Client(_parametros(entorno), read_timeout_seconds=30) as cliente:
+async def _conectar(entorno, accion, mode="auto"):
+    async with Client(
+            _parametros(entorno), read_timeout_seconds=30,
+            mode=mode) as cliente:
         return await accion(cliente)
+
+
+async def _ping_mientras(cliente, entro, liberar):
+    llamada = asyncio.create_task(cliente.call_tool("status_get", {}))
+    try:
+        if not await asyncio.to_thread(entro.wait, 5):
+            return None
+        inicio = time.monotonic()
+        await asyncio.wait_for(cliente.send_ping(), timeout=2)
+        demora = time.monotonic() - inicio
+    finally:
+        liberar.set()
+    await asyncio.wait_for(llamada, timeout=10)
+    return demora
 
 
 if __name__ == "__main__":
