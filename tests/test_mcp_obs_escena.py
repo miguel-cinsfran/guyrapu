@@ -237,6 +237,19 @@ class TestCambiar(unittest.TestCase):
         self.assertIn("Juego", texto)
         self.assertIn("Problems:", texto)
 
+    def test_si_el_tamano_no_se_aplica_lo_explica_sin_decir_que_cambio(self):
+        dobles = DobleEscena(
+            elementos=[elemento(11, "Juego", 0, x=0, y=0, ancho=0, alto=0,
+                                ancho_fuente=0, alto_fuente=0)],
+            escena=ESCENA)
+        avisos = []
+        respuesta = self._cambiar(
+            dobles, {"source": "Juego", "width_percent": 25}, avisos)
+        self.assertEqual(avisos, ["Juego todavía no informa su tamaño."])
+        texto = respuesta[0]["text"]
+        self.assertNotIn("25%", texto)
+        self.assertIn("Juego todavía no informa su tamaño.", texto)
+
     def test_undo_anuncia_la_fuente_y_sin_nada_lo_dice(self):
         dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)
         avisos = []

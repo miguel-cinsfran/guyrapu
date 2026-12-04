@@ -33,6 +33,7 @@ SIN_DESHACER = N_("There is nothing to undo.")
 CAMBIADO = N_(
     "Changed {fuente} in the scene {escena}: {cambios}.")
 DESHECHO = N_("Undid the last change in {fuente}.")
+SIN_TAMANO = N_("{fuente} todavía no informa su tamaño.")
 
 POSICIONES = tuple(obs_disposicion.ANCLAJES)
 CAPAS = {
@@ -107,13 +108,14 @@ def _posicion_y_tamano(gestor, escena, fuente, argumentos):
     if ancho_pct is None:
         _RESTABLECIMIENTO.guardar(gestor, escena, fuente)
         gestor.colocar(escena, posicion, fuente=fuente)
-        return
+        return None
     snap = gestor.instantanea(escena, fuente=fuente)
     ancho, alto = tamano_relativo.a_pixeles(
         ancho_pct, argumentos.get("height_percent"), snap.lienzo_ancho,
         snap.lienzo_alto, snap.ancho, snap.alto)
-    consultas_transmision.aplicar_posicion_y_tamano(
+    _snap, aplicado = consultas_transmision.aplicar_posicion_y_tamano(
         gestor, _RESTABLECIMIENTO, escena, fuente, ancho, alto, posicion)
+    return aplicado
 
 
 def _aplicar_ajuste(gestor, escena, fuente, argumentos):
@@ -150,18 +152,24 @@ def _cambios(argumentos):
         if posicion is not None:
             es.append(obs_disposicion.etiqueta_anclaje(posicion))
             en.append(f"position {posicion}")
-        lista.append((_posicion_y_tamano, ", ".join(es), ", ".join(en)))
+        lista.append({"funcion": _posicion_y_tamano, "tipo": "tamano",
+                      "es": es, "en": en})
     if argumentos.get("fit") is not None:
         _calculo, frase, ingles = _AJUSTE[argumentos["fit"]]
-        lista.append((_aplicar_ajuste, _(frase), ingles))
+        lista.append({"funcion": _aplicar_ajuste, "tipo": "otro",
+                      "es": [_(frase)], "en": [ingles]})
     if argumentos.get("layer") is not None:
         movimiento = CAPAS[argumentos["layer"]]
-        lista.append(
-            (_ordenar, _(_FRASE_CAPA[movimiento]), _CAPA_EN[movimiento]))
+        lista.append({"funcion": _ordenar, "tipo": "otro",
+                      "es": [_(_FRASE_CAPA[movimiento])],
+                      "en": [_CAPA_EN[movimiento]]})
     if argumentos.get("visible") is not None:
         visible = bool(argumentos["visible"])
-        lista.append((_mostrar, _("visible") if visible else _("oculta"),
-                      "visible" if visible else "hidden"))
+        lista.append({
+            "funcion": _mostrar, "tipo": "otro",
+            "es": [_("visible") if visible else _("oculta")],
+            "en": ["visible" if visible else "hidden"],
+        })
     return lista
 
 
@@ -182,9 +190,13 @@ def _hallazgos(gestor, escena):
         lienzo.get("baseHeight", 0))
 
 
-def _respuesta(gestor, escena, fuente, cambios):
-    partes = [CAMBIADO.format(
-        fuente=fuente, escena=escena, cambios=", ".join(cambios))]
+def _respuesta(gestor, escena, fuente, cambios, sin_tamano):
+    partes = []
+    if cambios:
+        partes.append(CAMBIADO.format(
+            fuente=fuente, escena=escena, cambios=", ".join(cambios)))
+    if sin_tamano:
+        partes.append(_(SIN_TAMANO).format(fuente=fuente))
     linea = _linea_de_fuente(gestor, escena, fuente)
     if linea:
         partes.append(linea)
@@ -211,20 +223,33 @@ def cambiar(argumentos, contexto, fabricante=None):
         if not cambios:
             return [{"text": NADA}]
         _PILA.guardar(gestor, escena, fuente, "ai_change")
+        realizados = []
+        sin_tamano = False
         try:
-            for operacion, _es, _en in cambios:
-                operacion(gestor, escena, fuente, argumentos)
+            for cambio in cambios:
+                resultado = cambio["funcion"](
+                    gestor, escena, fuente, argumentos)
+                es, en = list(cambio["es"]), list(cambio["en"])
+                if cambio["tipo"] == "tamano" and resultado is False:
+                    if argumentos.get("width_percent") is not None:
+                        es, en = es[1:], en[1:]
+                    sin_tamano = True
+                realizados.extend(zip(es, en))
         except Exception:
             _PILA.deshacer(gestor)
             raise
-        avisar(_(
-            "Una aplicación de IA cambió {fuente} en la escena {escena}: "
-            "{cambios}.").format(
-                fuente=fuente, escena=escena,
-                cambios=", ".join(es for _operacion, es, _en in cambios)))
+        textos_es = [texto for texto, _en in realizados]
+        textos_en = [texto for _es, texto in realizados]
+        if textos_es:
+            avisar(_(
+                "Una aplicación de IA cambió {fuente} en la escena {escena}: "
+                "{cambios}.").format(
+                    fuente=fuente, escena=escena,
+                    cambios=", ".join(textos_es)))
+        elif sin_tamano:
+            avisar(_(SIN_TAMANO).format(fuente=fuente))
         return [{"text": _respuesta(
-            gestor, escena, fuente,
-            [en for _operacion, _es, en in cambios])}]
+            gestor, escena, fuente, textos_en, sin_tamano)}]
 
 
 def deshacer(argumentos, contexto, fabricante=None):
