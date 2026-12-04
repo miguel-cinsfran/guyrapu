@@ -3,7 +3,9 @@
 """Pruebas de la herramienta MCP que cambia los ajustes de un perfil de OBS."""
 
 import dataclasses
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from guyrapu.core import idioma
@@ -11,6 +13,7 @@ from guyrapu.mcp import atender as modulo_atender
 from guyrapu.mcp import obs_perfil
 from guyrapu.obs import ajustes_perfil, obs_cliente, perfiles_obs
 from guyrapu.ui import dialogo_ajustes_perfil
+from tests.rutas_temporales import redirigir_rutas
 from tests.test_perfil_en_disco import carpeta_de_perfiles, crear_perfil, \
     secciones_reales
 from tests.test_perfiles_obs import ClienteFalso
@@ -56,6 +59,11 @@ class TestCambiar(unittest.TestCase):
     def setUp(self):
         idioma.instalar(idioma.IDIOMA_ORIGINAL)
         self.addCleanup(idioma._reiniciar)
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self._redirigir = redirigir_rutas(Path(self._tmp.name))
+        self._redirigir.__enter__()
+        self.addCleanup(self._redirigir.__exit__, None, None, None)
         self._disponibles = mock.patch.object(
             obs_perfil.codificadores_obs, "codificadores_disponibles",
             return_value=ajustes_perfil.CODIFICADORES)
