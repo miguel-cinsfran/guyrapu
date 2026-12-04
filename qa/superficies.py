@@ -45,6 +45,7 @@ SUPERFICIES = {
     "gui_envio_chat.py": "redactar",
     "gui_estado.py": "principal",
     "dialogo_estado.py": "principal",
+    "dialogo_informe_problema.py": "principal",
     "gui_historial.py": "historial",
     "gui_grabaciones.py": "grabacion",
     "obs_ventana.py": "escena",

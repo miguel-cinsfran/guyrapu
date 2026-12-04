@@ -18400,3 +18400,86 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#: guyrapu/core/enlace_incidencia.py
+msgid "Descripción del problema:"
+msgstr "Problem description:"
+
+#: guyrapu/core/enlace_incidencia.py
+msgid "Resultado esperado:"
+msgstr "Expected result:"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Informar de un problema"
+msgstr "Report a problem"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Guardar informe"
+msgstr "Save report"
+
+#. Traductores: {fecha} es AAAA-MM-DD HH-MM, sin dos puntos, que Windows no
+#. acepta en nombres de archivo.
+#: guyrapu/ui/dialogo_informe_problema.py
+#, python-brace-format
+msgid "informe-guyrapu {fecha}.txt"
+msgstr "guyrapu-report {fecha}.txt"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "&Descripción del problema:"
+msgstr "&Problem description:"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Resultado &esperado:"
+msgstr "&Expected result:"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "&Informe de Guyrapu:"
+msgstr "Guyrapu &report:"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Abrir en &GitHub"
+msgstr "Open in &GitHub"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "&Copiar informe"
+msgstr "&Copy report"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Guardar en &archivo…"
+msgstr "Save to &file…"
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Informe copiado."
+msgstr "Report copied."
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "Formulario abierto en el navegador."
+msgstr "Form opened in the browser."
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid ""
+"El informe no entra en el enlace: está en el portapapeles. Pégalo en el "
+"campo Informe de Guyrapu del formulario."
+msgstr ""
+"The report does not fit in the link: it is on the clipboard. Paste it in "
+"the Guyrapu report field of the form."
+
+#. Traductores: {nombre} es el nombre del archivo elegido.
+#: guyrapu/ui/dialogo_informe_problema.py
+#, python-brace-format
+msgid "Informe guardado en {nombre}."
+msgstr "Report saved to {nombre}."
+
+#: guyrapu/ui/dialogo_informe_problema.py
+msgid "No se pudo guardar el informe."
+msgstr "Could not save the report."
+
+#. Traductores: {motivo} es el error que dio el registro.
+#: guyrapu/ui/dialogo_informe_problema.py
+#, python-brace-format
+msgid "No se pudo armar el informe: {motivo}"
+msgstr "Could not build the report: {motivo}"
+
+#: guyrapu/ui/gui_menu.py
+msgid "Informar de un &problema…"
+msgstr "Report a &problem…"
+

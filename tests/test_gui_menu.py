@@ -245,6 +245,7 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("A&yuda", "&Guía de configuración de la API", ANY, "normal"),
             ("A&yuda", "&Licencias de las voces", ANY, "normal"),
             ("A&yuda", "&Marcar incidencia", ANY, "normal"),
+            ("A&yuda", "Informar de un &problema…", ANY, "normal"),
             ("A&yuda", "Abrir carpeta de &registros", ANY, "normal"),
             ("A&yuda", "&Buscar actualizaciones…", ANY, "normal"),
             ("A&yuda", "&Acerca de…", gui.wx.ID_ABOUT, "normal"),
@@ -1325,6 +1326,20 @@ class TestLetrasMenuEnIngles(unittest.TestCase):
 
         entradas = cc.construir_entradas_reales()
         self.assertEqual(cc.faltas_letras_repetidas(entradas), [])
+
+
+class TestMenuInformeProblema(unittest.TestCase):
+    """La entrada de Ayuda abre el cuadro de Informar de un problema."""
+
+    def test_la_entrada_llama_a_abrir(self):
+        from guyrapu.ui import dialogo_informe_problema
+
+        _, lista, frame = _construir_lista(con_frame=True)
+        self.assertIn(("A&yuda", "Informar de un &problema…",
+                       gui.wx.ID_ANY, "normal"), lista)
+        enlace = next(llamada for llamada in frame._bind_menu.call_args_list
+                      if llamada.args[1] is dialogo_informe_problema.abrir)
+        self.assertIs(enlace.args[2], frame)
 
 
 if __name__ == "__main__":

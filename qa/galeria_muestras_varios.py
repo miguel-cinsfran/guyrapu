@@ -82,6 +82,24 @@ def _estado(datos):
     return dialogo_estado.DialogoEstado(None, lineas)
 
 
+def _informe_problema(datos):
+    from unittest import mock
+
+    from guyrapu.ui import dialogo_informe_problema
+
+    datos.pila.enter_context(mock.patch.object(
+        dialogo_informe_problema.informe_problema, "leer",
+        return_value="Guyrapu report\nVersion: 3.0.0-beta.10\n"
+                     "Log (3 lines, 0 left out):\n"
+                     "2026-12-04 09:00:00,000 INFO guyrapu.ui.gui: inicio"))
+    cuadro = dialogo_informe_problema.DialogoInformeProblema(None)
+    cuadro.campo_descripcion.SetValue(
+        "Al abrir el chat del directo la lectura se detiene.")
+    cuadro.campo_esperado.SetValue(
+        "Que la lectura siga con los mensajes nuevos.")
+    return cuadro
+
+
 def _formato(datos):
     from guyrapu.downloads import formatos_reales
     from guyrapu.ui import elegir_formato
@@ -118,5 +136,7 @@ _registrar("elegir_destino", "DialogoElegirDestino", "con_datos",
 _registrar("editor_lista", "DialogoEditorLista", "con_datos", _editor_lista)
 _registrar("enlace", "DialogoEnlace", "con_datos", _enlace)
 _registrar("estado", "DialogoEstado", "con_datos", _estado)
+_registrar("informe_problema", "DialogoInformeProblema", "con_datos",
+           _informe_problema)
 _registrar("formato", "DialogoFormato", "con_datos", _formato)
 _registrar("redactar", "DialogoRedactar", "con_datos", _redactar)

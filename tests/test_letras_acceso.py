@@ -934,5 +934,34 @@ class TestLetrasAccesoInteraccionEnIngles(TestLetrasAccesoInteraccion):
         del cls._ingles
 
 
+class TestLetrasAccesoInformeProblema(unittest.TestCase):
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def test_cuadro_sin_letras_repetidas(self):
+        from guyrapu.ui import dialogo_informe_problema
+
+        with mock.patch.object(dialogo_informe_problema.informe_problema,
+                               "leer", return_value="Informe."):
+            dialogo = dialogo_informe_problema.DialogoInformeProblema(None)
+        self.addCleanup(destruir, dialogo)
+        self.assertEqual(letras_repetidas(dialogo), {})
+
+
+class TestLetrasAccesoInformeProblemaEnIngles(
+        TestLetrasAccesoInformeProblema):
+    # Gemela en inglés: repite las pruebas sin copiarlas.
+
+    @classmethod
+    def setUpClass(cls):
+        cls._ingles = ingles()
+        cls._ingles.__enter__()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._ingles.__exit__(None, None, None)
+        del cls._ingles
+
+
 if __name__ == "__main__":
     unittest.main()

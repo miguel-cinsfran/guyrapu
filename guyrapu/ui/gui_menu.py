@@ -19,6 +19,7 @@ from guyrapu.core import paquetes_catalogo
 from guyrapu.core import paths
 from guyrapu.ui import ajuste_tono, ayuda_manual
 from guyrapu.ui import confirmar
+from guyrapu.ui import dialogo_informe_problema
 from guyrapu.ui import menu_interaccion
 from guyrapu.ui import menu_obs
 from guyrapu.ui import menu_reproductor
@@ -60,7 +61,6 @@ def construir_menu(frame):
     menu_obs.construir(frame, mb)
     menu_interaccion.construir(frame, mb)
 
-    # Música
     _construir_menu_musica(frame, mb)
 
     # Herramientas
@@ -216,6 +216,7 @@ def _construir_menu_ayuda(frame, mb):
     # Traductores: entrada del menú Ayuda, abre la licencia de cada paquete de voces.
     mi_licencias = m.Append(wx.ID_ANY, _("&Licencias de las voces"))
     mi_incidente = m.Append(wx.ID_ANY, _("&Marcar incidencia") + frame._accel("marcar_incidencia"))
+    mi_informe = m.Append(wx.ID_ANY, _("Informar de un &problema…"))
     mi_registros = m.Append(wx.ID_ANY, _("Abrir carpeta de &registros"))
     mi_actualizar_app = m.Append(wx.ID_ANY, _("&Buscar actualizaciones…"))
     mi_about = m.Append(wx.ID_ABOUT, _("&Acerca de…"))
@@ -231,6 +232,7 @@ def _construir_menu_ayuda(frame, mb):
         paquetes_catalogo.URL_LICENCIAS), mi_licencias)
     frame.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(
         frame._on_marcar_incidencia, None), mi_incidente)
+    frame._bind_menu(mi_informe, dialogo_informe_problema.abrir, frame)
     frame.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(
         abrir_carpeta_registros, frame), mi_registros)
     frame.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(
