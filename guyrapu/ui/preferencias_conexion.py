@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import _
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import ContadorAccesible
@@ -19,10 +20,9 @@ from guyrapu.ui.preferencias_comun import crear_panel, fila_label
 # Filas de reconexión de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma tabla,
 # mismo orden.
 OPCIONES_CONEXION = (
-    ("chk_reconectar", "reconexion", "reconectar", "reconectar", bool, True),
-    ("sp_espera_reconexion", "reconexion", "espera_entre_intentos",
-     "espera_entre_intentos", int, 15),
-    ("sp_max_intentos", "reconexion", "max_intentos", "max_intentos", int, 20),
+    ("chk_reconectar", "reconexion", "reconectar"),
+    ("sp_espera_reconexion", "reconexion", "espera_entre_intentos"),
+    ("sp_max_intentos", "reconexion", "max_intentos"),
 )
 
 
@@ -39,15 +39,18 @@ class PaginaConexion:
         formulario.agregar_fila(vs, None, self.chk_reconectar, expandir=False)
 
         rotulo = fila_label(p, _("&Espera máxima entre intentos, en segundos:"))
+        minimo, maximo = catalogo_ajustes.rango(
+            "reconexion", "espera_entre_intentos")
         self.sp_espera_reconexion = ContadorAccesible(
-            p, min=1, max=300,
+            p, min=minimo, max=maximo,
             name=_("Espera máxima entre intentos, en segundos"))
         formulario.agregar_fila(vs, rotulo, self.sp_espera_reconexion,
                                 numerico=True)
 
         rotulo = fila_label(p, _("Número máximo de &intentos:"))
+        minimo, maximo = catalogo_ajustes.rango("reconexion", "max_intentos")
         self.sp_max_intentos = ContadorAccesible(
-            p, min=0, max=100,
+            p, min=minimo, max=maximo,
             name=_("Número máximo de intentos"))
         formulario.agregar_fila(vs, rotulo, self.sp_max_intentos, numerico=True)
 

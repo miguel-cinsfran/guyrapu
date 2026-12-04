@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.core import catalogo_ajustes
 from guyrapu.core import diagnostico, musica_decir
 from guyrapu.core import config as cfg
 from guyrapu.core import config_musica
@@ -26,25 +27,22 @@ from guyrapu.ui.preferencias_comun import EleccionTexto, crear_panel, fila_label
 
 # Filas de música de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma tabla, mismo orden.
 OPCIONES_MUSICA = (
-    ("chk_musica_aleatorio", "musica", "aleatorio", "musica_aleatorio", bool, False),
-    ("chk_musica_repetir", "musica", "repetir", "musica_repetir", str, "no"),
-    ("chk_musica_retomar", "musica", "retomar", "musica_retomar", bool, True),
-    ("sp_musica_cruce", "musica", "cruce", "musica_cruce", int, 6),
-    ("cho_musica_decir", "musica", "decir", "musica_decir", str, "titulo"),
-    ("chk_musica_decir_pausa", "musica", "decir_pausa", "musica_decir_pausa", bool, True),
-    ("sp_musica_volumen", "musica", "volumen", "musica_volumen", int, 50),
-    ("chk_musica_normalizar", "musica", "normalizar", "musica_normalizar", bool, True),
-    ("chk_musica_preguntar_igualar", "musica", "preguntar_igualar", "musica_preguntar_igualar", bool, True),
+    ("chk_musica_aleatorio", "musica", "aleatorio"),
+    ("chk_musica_repetir", "musica", "repetir"),
+    ("chk_musica_retomar", "musica", "retomar"),
+    ("sp_musica_cruce", "musica", "cruce"),
+    ("cho_musica_decir", "musica", "decir"),
+    ("chk_musica_decir_pausa", "musica", "decir_pausa"),
+    ("sp_musica_volumen", "musica", "volumen"),
+    ("chk_musica_normalizar", "musica", "normalizar"),
+    ("chk_musica_preguntar_igualar", "musica", "preguntar_igualar"),
 ) + tuple(
-    (f"chk_musica_atenuar_{fuente.id}", "musica", f"atenuar_{fuente.id}",
-     f"musica_atenuar_{fuente.id}", bool, fuente.fabrica)
+    (f"chk_musica_atenuar_{fuente.id}", "musica", f"atenuar_{fuente.id}")
     for fuente in atenuacion.FUENTES
 ) + (
-    ("sp_musica_volumen_atenuado", "musica", "volumen_atenuado",
-     "musica_volumen_atenuado", int, atenuacion.VOLUMEN_FABRICA),
-    ("chk_musica_atajos_globales", "musica", "atajos_globales", "musica_atajos_globales", bool, False),
-    ("chk_musica_teclas_multimedia", "musica", "teclas_multimedia",
-     "musica_teclas_multimedia", bool, True),
+    ("sp_musica_volumen_atenuado", "musica", "volumen_atenuado"),
+    ("chk_musica_atajos_globales", "musica", "atajos_globales"),
+    ("chk_musica_teclas_multimedia", "musica", "teclas_multimedia"),
 )
 
 
@@ -168,8 +166,9 @@ class PaginaMusica:
         formulario.agregar_casillas(vs, (self.chk_musica_retomar,))
 
         rotulo = fila_label(p, _("&Fundido entre canciones, en segundos:"))
+        minimo, maximo = catalogo_ajustes.rango("musica", "cruce")
         self.sp_musica_cruce = ContadorAccesible(
-            p, min=0, max=12,
+            p, min=minimo, max=maximo,
             name=_("Fundido entre canciones, en segundos"))
         formulario.agregar_fila(vs, rotulo, self.sp_musica_cruce, numerico=True)
 
@@ -190,8 +189,9 @@ class PaginaMusica:
 
     def _musica_audio(self, p, vs):
         rotulo = fila_label(p, _("&Volumen de la música:"))
+        minimo, maximo = catalogo_ajustes.rango("musica", "volumen")
         self.sp_musica_volumen = deslizador_accesible(
-            p, minimo=0, maximo=100, inicial=0, paso=1,
+            p, minimo=minimo, maximo=maximo, inicial=0, paso=1,
             nombre=_("Volumen de la música"))
         formulario.agregar_fila(vs, rotulo, self.sp_musica_volumen,
                                 expandir=False)
@@ -233,9 +233,11 @@ class PaginaMusica:
 
     def _atenuacion(self, p, vs):
         rotulo = fila_label(p, _("V&olumen de la música al bajarla:"))
+        minimo, maximo = catalogo_ajustes.rango("musica", "volumen_atenuado")
         self.sp_musica_volumen_atenuado = deslizador_accesible(
-            p, minimo=0, maximo=100, inicial=atenuacion.VOLUMEN_FABRICA,
-            paso=1, nombre=_("Volumen de la música al bajarla"))
+            p, minimo=minimo, maximo=maximo,
+            inicial=atenuacion.VOLUMEN_FABRICA, paso=1,
+            nombre=_("Volumen de la música al bajarla"))
         formulario.agregar_fila(
             vs, rotulo, self.sp_musica_volumen_atenuado, expandir=False)
 

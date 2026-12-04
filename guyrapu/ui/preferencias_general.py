@@ -30,8 +30,8 @@ from guyrapu.ui.tema import _tc
 # Fila de idioma de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma tabla,
 # mismo orden.
 OPCIONES_GENERAL = (
-    ("cho_idioma", "ui", "idioma", "idioma", str, "windows"),
-    ("chk_avisos_cuadro", "ui", "avisos_cuadro", "avisos_cuadro", bool, False),
+    ("cho_idioma", "ui", "idioma"),
+    ("chk_avisos_cuadro", "ui", "avisos_cuadro"),
 )
 
 

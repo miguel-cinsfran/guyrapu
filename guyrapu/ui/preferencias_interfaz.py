@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import _
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import ContadorAccesible
@@ -19,9 +20,9 @@ from guyrapu.ui.preferencias_comun import crear_panel, fila_label
 # Filas de interfaz de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma tabla,
 # mismo orden.
 OPCIONES_INTERFAZ = (
-    ("sp_fuente", "ui", "tamanio_fuente_chat", "tamanio_fuente_chat", int, 12),
-    ("chk_total_sc", "ui", "mostrar_total_superchats", "mostrar_total_superchats", bool, True),
-    ("chk_metadatos", "ui", "mostrar_metadatos", "mostrar_metadatos", bool, True),
+    ("sp_fuente", "ui", "tamanio_fuente_chat"),
+    ("chk_total_sc", "ui", "mostrar_total_superchats"),
+    ("chk_metadatos", "ui", "mostrar_metadatos"),
 )
 
 
@@ -33,7 +34,9 @@ class PaginaInterfaz:
         vs = wx.BoxSizer(wx.VERTICAL)
 
         rotulo = fila_label(p, _("Tamaño de &letra del chat (8 a 24):"))
-        self.sp_fuente = ContadorAccesible(p, min=8, max=24, name=_("Tamaño de letra del chat"))
+        minimo, maximo = catalogo_ajustes.rango("ui", "tamanio_fuente_chat")
+        self.sp_fuente = ContadorAccesible(
+            p, min=minimo, max=maximo, name=_("Tamaño de letra del chat"))
         formulario.agregar_fila(vs, rotulo, self.sp_fuente, numerico=True)
 
         self.chk_total_sc = wx.CheckBox(

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.core import catalogo_ajustes
 from guyrapu.core import diagnostico
 from guyrapu.core.comando_clip import COMANDO as COMANDO_CLIP
 from guyrapu.core.diagnostico import crear_hilo as _crear_hilo
@@ -171,8 +172,9 @@ class PaginaTransmision:
 
     def _agregar_puerto(self, p, vs):
         rotulo = fila_label(p, _("&Puerto del chat en el vídeo:"))
+        minimo, maximo = catalogo_ajustes.rango("overlay", "puerto")
         self.sp_puerto_overlay = ContadorAccesible(
-            p, min=1024, max=65535,
+            p, min=minimo, max=maximo,
             name=_("Puerto del chat en el vídeo"))
         formulario.agregar_fila(vs, rotulo, self.sp_puerto_overlay,
                                 numerico=True)

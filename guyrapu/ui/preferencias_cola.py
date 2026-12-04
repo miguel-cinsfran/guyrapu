@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import _
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import ContadorAccesible
@@ -19,8 +20,8 @@ from guyrapu.ui.preferencias_comun import crear_panel, fila_label
 # Filas de la cola de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma tabla,
 # mismo orden.
 OPCIONES_COLA = (
-    ("sp_cola_maxima", "cola", "tamanio_maximo", "tamanio_maximo", int, 15),
-    ("sp_umbral_nombre", "cola", "umbral_solo_nombre", "umbral_solo_nombre", int, 0),
+    ("sp_cola_maxima", "cola", "tamanio_maximo"),
+    ("sp_umbral_nombre", "cola", "umbral_solo_nombre"),
 )
 
 
@@ -44,13 +45,16 @@ class PaginaCola:
         formulario.agregar_fila(vs, None, self.rb_estrategia, expandir=False)
 
         rotulo = fila_label(p, _("Tamaño &máximo de la cola:"))
+        minimo, maximo = catalogo_ajustes.rango("cola", "tamanio_maximo")
         self.sp_cola_maxima = ContadorAccesible(
-            p, min=1, max=500,
+            p, min=minimo, max=maximo,
             name=_("Tamaño máximo de la cola"))
         formulario.agregar_fila(vs, rotulo, self.sp_cola_maxima, numerico=True)
 
         rotulo = fila_label(p, _("Leer solo el &nombre desde esta cantidad de mensajes en cola:"))
-        self.sp_umbral_nombre = ContadorAccesible(p, min=0, max=500,
+        minimo, maximo = catalogo_ajustes.rango("cola", "umbral_solo_nombre")
+        self.sp_umbral_nombre = ContadorAccesible(
+            p, min=minimo, max=maximo,
             name=_("Leer solo el nombre desde esta cantidad de mensajes en cola"))
         formulario.agregar_fila(vs, rotulo, self.sp_umbral_nombre, numerico=True)
         nota = wx.StaticText(p, label=_("Con 0, esta opción queda desactivada."))

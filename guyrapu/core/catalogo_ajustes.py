@@ -125,6 +125,13 @@ def fabrica(entrada: Ajuste):
     return _convertir(entrada, texto)
 
 
+def fila(atributo: str, seccion: str, clave: str) -> tuple:
+    """La fila de una tabla de Preferencias, con los datos de la entrada."""
+    entrada = ajuste(seccion, clave)
+    return (atributo, entrada.seccion, entrada.clave, entrada.en_memoria,
+            entrada.tipo, fabrica(entrada))
+
+
 def _convertir(entrada: Ajuste, texto: str):
     if entrada.tipo is bool:
         return texto.strip().lower() in ("true", "yes", "1", "on")

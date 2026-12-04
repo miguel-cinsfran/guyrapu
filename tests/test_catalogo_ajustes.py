@@ -58,6 +58,30 @@ class TestFabrica(unittest.TestCase):
         self.assertEqual(cat.fabrica(cat.ajuste("musica", "decir")), "titulo")
 
 
+class TestFilasDelCatalogo(unittest.TestCase):
+    """La fila de Preferencias se arma con el catálogo, no se copia."""
+
+    TABLAS = ("OPCIONES_GENERAL", "OPCIONES_MUSICA", "OPCIONES_LECTURA",
+              "OPCIONES_EVENTOS", "OPCIONES_INTERFAZ", "OPCIONES_COLA",
+              "OPCIONES_CONEXION", "OPCIONES_REPRODUCTOR")
+
+    def test_fila_devuelve_la_tupla_de_seis_del_catalogo(self):
+        entrada = cat.ajuste("ui", "tamanio_fuente_chat")
+        self.assertEqual(
+            cat.fila("sp_fuente", "ui", "tamanio_fuente_chat"),
+            ("sp_fuente", "ui", "tamanio_fuente_chat", entrada.en_memoria,
+             entrada.tipo, cat.fabrica(entrada)))
+
+    def test_cada_fila_nombra_solo_el_control_la_seccion_y_la_clave(self):
+        for nombre in self.TABLAS:
+            for fila in getattr(gui_preferencias, nombre):
+                with self.subTest(tabla=nombre, fila=fila):
+                    self.assertEqual(len(fila), 3)
+        for fila in gui_preferencias._FILAS_SIMPLES:
+            with self.subTest(fila=fila):
+                self.assertEqual(len(fila), 3)
+
+
 class TestCatalogoContraTabla(unittest.TestCase):
     """Filas y entradas se corresponden y coinciden sus datos."""
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.avisos_tiktok import EVENTOS, MODOS_EVENTO
+from guyrapu.core import catalogo_ajustes
 from guyrapu.core import plataformas
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import formulario
@@ -48,21 +49,14 @@ VACIO = N_(
 # Los controles que siguen en la tabla de opciones simples. Los avisos de los
 # eventos salen de la lista y los guarda `guardar`.
 OPCIONES_EVENTOS = (
-    ("chk_agrupar_entradas", "tiktok", "agrupar_entradas",
-     "tiktok_agrupar_entradas", bool, True),
-    ("sp_segundos_entradas", "tiktok", "segundos_entradas",
-     "tiktok_segundos_entradas", int, 10),
+    ("chk_agrupar_entradas", "tiktok", "agrupar_entradas"),
+    ("sp_segundos_entradas", "tiktok", "segundos_entradas"),
     ("chk_primera_entrada_al_momento", plataformas.TIKTOK,
-     "primera_entrada_al_momento",
-     "tiktok_primera_entrada_al_momento", bool, True),
-    ("chk_agrupar_me_gusta", "tiktok", "agrupar_me_gusta",
-     "tiktok_agrupar_me_gusta", bool, True),
-    ("sp_segundos_me_gusta", "tiktok", "segundos_me_gusta",
-     "tiktok_segundos_me_gusta", int, 10),
-    ("cho_sonido_plataformas", "lectura", "sonido_plataformas",
-     "sonido_plataformas", str, "varios"),
-    ("chk_decir_plataforma", "lectura", "decir_plataforma",
-     "decir_plataforma", bool, False),
+     "primera_entrada_al_momento"),
+    ("chk_agrupar_me_gusta", "tiktok", "agrupar_me_gusta"),
+    ("sp_segundos_me_gusta", "tiktok", "segundos_me_gusta"),
+    ("cho_sonido_plataformas", "lectura", "sonido_plataformas"),
+    ("chk_decir_plataforma", "lectura", "decir_plataforma"),
 )
 
 
@@ -148,7 +142,8 @@ class PaginaEventos:
         rotulo_entradas = self._fila_label(
             p, _("Agrupar entradas durante (segund&os):"))
         self.sp_segundos_entradas = self._contador(
-            p, _("Agrupar entradas durante, en segundos"))
+            p, plataformas.TIKTOK, "segundos_entradas",
+            _("Agrupar entradas durante, en segundos"))
         self._fila_contador(grupo, rotulo_entradas,
                             self.sp_segundos_entradas)
         self.chk_primera_entrada_al_momento = self._casilla(
@@ -161,7 +156,8 @@ class PaginaEventos:
         rotulo_me_gusta = self._fila_label(
             p, _("&Agrupar me gusta durante (segundos):"))
         self.sp_segundos_me_gusta = self._contador(
-            p, _("Agrupar me gusta durante, en segundos"))
+            p, plataformas.TIKTOK, "segundos_me_gusta",
+            _("Agrupar me gusta durante, en segundos"))
         self._fila_contador(grupo, rotulo_me_gusta,
                             self.sp_segundos_me_gusta)
         self._igualar_etiquetas((rotulo_entradas, rotulo_me_gusta))
@@ -209,8 +205,10 @@ class PaginaEventos:
         casilla.SetForegroundColour(_T.text)
         return casilla
 
-    def _contador(self, p, nombre):
-        contador = ContadorAccesible(p, min=1, max=120, name=nombre)
+    def _contador(self, p, seccion, clave, nombre):
+        minimo, maximo = catalogo_ajustes.rango(seccion, clave)
+        contador = ContadorAccesible(
+            p, min=minimo, max=maximo, name=nombre)
         _tc(contador)
         return contador
 

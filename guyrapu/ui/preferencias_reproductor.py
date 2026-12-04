@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import _
 from guyrapu.ui import formulario
 from guyrapu.ui.preferencias_comun import crear_panel
@@ -18,11 +19,10 @@ from guyrapu.ui.preferencias_comun import crear_panel
 # Filas del reproductor de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma
 # tabla, mismo orden.
 OPCIONES_REPRODUCTOR = (
-    ("chk_autoplay", "ui", "autoplay_reproductor", "autoplay_reproductor", bool, True),
-    ("chk_solo_audio", "ui", "reproductor_solo_audio", "reproductor_solo_audio", bool, True),
-    ("chk_botones_rep", "ui", "mostrar_botones_reproductor",
-     "mostrar_botones_reproductor", bool, True),
-    ("sp_cache_video", "ui", "cache_video_mb", "cache_video_mb", int, 1024),
+    ("chk_autoplay", "ui", "autoplay_reproductor"),
+    ("chk_solo_audio", "ui", "reproductor_solo_audio"),
+    ("chk_botones_rep", "ui", "mostrar_botones_reproductor"),
+    ("sp_cache_video", "ui", "cache_video_mb"),
 )
 
 
@@ -48,8 +48,9 @@ class PaginaReproductor:
 
         etiqueta_cache = wx.StaticText(
             p, label=_("&Tamaño máximo de la caché de vídeo, en megabytes:"))
+        minimo, maximo = catalogo_ajustes.rango("ui", "cache_video_mb")
         self.sp_cache_video = wx.SpinCtrl(
-            p, min=0, max=20000,
+            p, min=minimo, max=maximo,
             name=_("Tamaño máximo de la caché de vídeo en megabytes"))
         formulario.agregar_fila(vs, etiqueta_cache, self.sp_cache_video,
                                 numerico=True)

@@ -457,7 +457,7 @@ def _pares_con_control():
             destinos = nodo.targets if isinstance(nodo, ast.Assign) else [nodo.target]
             for destino in destinos:
                 if isinstance(destino, ast.Name) and destino.id in (
-                        "_OPCIONES_SIMPLES", "OPCIONES_GENERAL",
+                        "_FILAS_SIMPLES", "_OPCIONES_SIMPLES", "OPCIONES_GENERAL",
                         "OPCIONES_MUSICA",
                         "OPCIONES_LECTURA", "OPCIONES_EVENTOS", "OPCIONES_IA",
                         "OPCIONES_INTERFAZ", "OPCIONES_COLA",

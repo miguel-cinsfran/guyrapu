@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core import config_predeterminada as pred
+from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import N_, _
 from guyrapu.translation import idiomas
 from guyrapu.ui import formulario
@@ -34,17 +34,15 @@ _FORMATOS = [
 # Filas de lectura de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma tabla,
 # mismo orden.
 OPCIONES_LECTURA = (
-    ("chk_emojis", "texto", "limpiar_emojis", "limpiar_emojis", bool, True),
-    ("chk_urls", "texto", "eliminar_urls", "eliminar_urls", bool, True),
-    ("sp_long", "texto", "max_longitud_mensaje", "max_longitud_mensaje", int,
-     int(pred.obtener("texto", "max_longitud_mensaje"))),
-    ("cho_lectura_recientes", "lectura", "recientes", "lectura_recientes", str, "lector"),
-    ("chk_lectura_atajos_globales", "lectura", "atajos_globales", "lectura_atajos_globales", bool, False),
-    ("chk_traducir", "lectura", "traducir_chat", "traducir_chat", bool, False),
-    ("cho_traducir_que", "lectura", "traducir_que", "traducir_que", str, "voz_lista"),
-    ("cho_traducir_idioma", "lectura", "traducir_idioma_original",
-     "traducir_idioma_original", str, "completo"),
-    ("cho_traducir_destino", "lectura", "traducir_destino", "traducir_destino", str, "interfaz"),
+    ("chk_emojis", "texto", "limpiar_emojis"),
+    ("chk_urls", "texto", "eliminar_urls"),
+    ("sp_long", "texto", "max_longitud_mensaje"),
+    ("cho_lectura_recientes", "lectura", "recientes"),
+    ("chk_lectura_atajos_globales", "lectura", "atajos_globales"),
+    ("chk_traducir", "lectura", "traducir_chat"),
+    ("cho_traducir_que", "lectura", "traducir_que"),
+    ("cho_traducir_idioma", "lectura", "traducir_idioma_original"),
+    ("cho_traducir_destino", "lectura", "traducir_destino"),
 )
 
 
@@ -82,8 +80,10 @@ class PaginaLectura:
 
         rotulo = self._fila_label(
             p, _("&Longitud máxima del mensaje (caracteres):"))
-        self.sp_long = ContadorAccesible(p, min=20, max=1000,
-                                   name=_("Longitud máxima del mensaje"))
+        minimo, maximo = catalogo_ajustes.rango("texto", "max_longitud_mensaje")
+        self.sp_long = ContadorAccesible(
+            p, min=minimo, max=maximo,
+            name=_("Longitud máxima del mensaje"))
         _tc(self.sp_long)
         formulario.agregar_fila(vs, rotulo, self.sp_long, numerico=True)
 

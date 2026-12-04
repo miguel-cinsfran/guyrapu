@@ -13,6 +13,7 @@ from functools import partial
 import wx
 
 from guyrapu.core import avisos_preferencias
+from guyrapu.core import catalogo_ajustes
 from guyrapu.core import diagnostico
 from guyrapu.core import config as cfg
 from guyrapu.core import config_mcp
@@ -54,30 +55,33 @@ CATEGORIA_YOUTUBE = N_("YouTube")
 # Opciones que se guardan y se cargan con el mismo molde (leer el control,
 # escribir el texto en el ini y copiar el valor a la config en memoria; y al
 # revés, volcar la config en el control). Lo que no sigue ese molde va a mano
-# en `_on_guardar`. El último campo es el valor de fábrica de
-# `config_predeterminada`, ya convertido al tipo de la fila: es el que se
-# escribe en el control cuando la config no trae la clave o la trae ilegible.
-# `tests/test_preferencias_tabla.py` lo compara con el de fábrica para que no
-# se separen.
-_OPCIONES_SIMPLES = (
+# en `_on_guardar`. Cada fila nombra el control, la sección y la clave del
+# ini; el nombre en memoria, el tipo y el valor de fábrica salen del
+# catálogo. El de fábrica es el que se escribe en el control cuando la config
+# no trae la clave o la trae ilegible, y `test_preferencias_tabla` lo compara
+# con el de `config_predeterminada` para que no se separen.
+_FILAS_SIMPLES = (
     OPCIONES_INTERFAZ
     + OPCIONES_REPRODUCTOR
 ) + OPCIONES_GENERAL + OPCIONES_LECTURA + OPCIONES_EVENTOS + (
     OPCIONES_COLA
     + OPCIONES_CONEXION
     + (
-        ("chk_buscar_actualizaciones", "actualizaciones", "buscar_al_iniciar", "buscar_actualizaciones_al_iniciar", bool, True),
-        ("chk_confirmar_salida", "ui", "confirmar_salida", "confirmar_salida", bool, True),
-        ("chk_sonido_inicio", "ui", "sonido_inicio", "sonido_inicio", bool, True),
-        ("chk_registro_detallado", "diagnostico", "registro_detallado", "registro_detallado", bool, True),
-        ("sp_puerto_overlay", "overlay", "puerto", "overlay_puerto", int, 8730),
-        ("chk_avisar_sobrecarga", "transmision", "avisar_sobrecarga", "avisar_sobrecarga", bool, True),
-        ("chk_titulo_estado_obs", "transmision", "titulo_estado_obs", "titulo_estado_obs", bool, False),
+        ("chk_buscar_actualizaciones", "actualizaciones", "buscar_al_iniciar"),
+        ("chk_confirmar_salida", "ui", "confirmar_salida"),
+        ("chk_sonido_inicio", "ui", "sonido_inicio"),
+        ("chk_registro_detallado", "diagnostico", "registro_detallado"),
+        ("sp_puerto_overlay", "overlay", "puerto"),
+        ("chk_avisar_sobrecarga", "transmision", "avisar_sobrecarga"),
+        ("chk_titulo_estado_obs", "transmision", "titulo_estado_obs"),
     )
 ) + OPCIONES_MUSICA + (
-    ("chk_mcp_activo", "mcp", "activo", "mcp_activo", bool, False),
-    ("chk_mcp_solo_mirar", "mcp", "solo_mirar", "mcp_solo_mirar", bool, False),
+    ("chk_mcp_activo", "mcp", "activo"),
+    ("chk_mcp_solo_mirar", "mcp", "solo_mirar"),
 )
+
+_OPCIONES_SIMPLES = tuple(
+    catalogo_ajustes.fila(*fila) for fila in _FILAS_SIMPLES)
 
 
 class PreferenciasDialog(wx.Dialog):
