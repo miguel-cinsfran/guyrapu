@@ -68,9 +68,8 @@ class PaginaMCP:
             p, label=_("Abrir &registro de pedidos"),
             name=nombre_de_etiqueta(_("Abrir &registro de pedidos")))
         self.btn_mcp_registro.Bind(wx.EVT_BUTTON, self._on_abrir_registro)
-        formulario.agregar_bloque(
-            vs, fila_botones((self.btn_mcp_copiar,
-                              self.btn_mcp_registro)))
+        botones = fila_botones((self.btn_mcp_copiar, self.btn_mcp_registro))
+        formulario.agregar_fila(vs, None, botones, expandir=False)
 
         self.chk_mcp_activo.SetValue(
             bool(self._config.get("mcp_activo", False)))
