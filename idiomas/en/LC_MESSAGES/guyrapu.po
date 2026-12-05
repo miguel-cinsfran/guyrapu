@@ -5204,6 +5204,63 @@ msgstr "Changed the filters of {fuente}: {detalle}"
 
 #: guyrapu/mcp/audio_obs.py
 #, python-brace-format
+msgid ""
+"The devices of {fuente}, with the default of Windows and the current one "
+"marked:"
+msgstr ""
+"The devices of {fuente}, with the default of Windows and the current one "
+"marked:"
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid ""
+"There is no device named {dispositivo} for {fuente}. The devices are: "
+"{dispositivos}"
+msgstr ""
+"There is no device named {dispositivo} for {fuente}. The devices are: "
+"{dispositivos}"
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "Changed the device of {fuente} to {dispositivo}. It was {anterior}."
+msgstr "Changed the device of {fuente} to {dispositivo}. It was {anterior}."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "Set the audio monitoring of {fuente} to {monitorizacion}. It was {anterior}."
+msgstr "Set the audio monitoring of {fuente} to {monitorizacion}. It was {anterior}."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid ""
+"Asked OBS to set the audio monitoring of {fuente} to {pedido}, but OBS left"
+" it as {dejado}. It was {anterior}."
+msgstr ""
+"Asked OBS to set the audio monitoring of {fuente} to {pedido}, but OBS left"
+" it as {dejado}. It was {anterior}."
+
+#: guyrapu/mcp/audio_obs.py
+msgid "The microphone is receiving sound."
+msgstr "The microphone is receiving sound."
+
+#: guyrapu/mcp/audio_obs.py
+msgid ""
+"The microphone is getting no sound. Check which one is chosen in Windows or"
+" in OBS."
+msgstr ""
+"The microphone is getting no sound. Check which one is chosen in Windows or"
+" in OBS."
+
+#: guyrapu/mcp/audio_obs.py
+msgid "Could not tell whether the microphone is getting sound."
+msgstr "Could not tell whether the microphone is getting sound."
+
+#: guyrapu/mcp/audio_obs.py
+msgid "The microphone is muted in OBS."
+msgstr "The microphone is muted in OBS."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
 msgid "{aplicacion} silenció {fuente}."
 msgstr "{aplicacion} muted {fuente}."
 
@@ -5221,6 +5278,16 @@ msgstr "{aplicacion} changed the volume of {fuente} to {porcentaje} %."
 #, python-brace-format
 msgid "{aplicacion} cambió los filtros de {fuente}: {detalle}"
 msgstr "{aplicacion} changed the filters of {fuente}: {detalle}"
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "{aplicacion} cambió el dispositivo de {fuente} a {dispositivo}."
+msgstr "{aplicacion} changed the device of {fuente} to {dispositivo}."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "{aplicacion} cambió la monitorización de {fuente}: {estado}"
+msgstr "{aplicacion} changed the audio monitoring of {fuente}: {estado}"
 
 #: guyrapu/mcp/ayudante.py
 msgid ""
@@ -6876,6 +6943,18 @@ msgstr "Frames per second: {antes} to {despues}."
 #, python-brace-format
 msgid "Salida: {ancho} por {alto} a {nuevo_ancho} por {nuevo_alto}."
 msgstr "Output: {ancho} by {alto} to {nuevo_ancho} by {nuevo_alto}."
+
+#: guyrapu/obs/escucha_microfono.py
+msgid "Monitorización desactivada"
+msgstr "Audio monitoring disabled"
+
+#: guyrapu/obs/escucha_microfono.py
+msgid "Solo monitorización (salida silenciada)"
+msgstr "Monitor Only (mute output)"
+
+#: guyrapu/obs/escucha_microfono.py
+msgid "Monitorización activada"
+msgstr "Audio monitoring enabled"
 
 #: guyrapu/obs/escucha_microfono.py
 msgid "La monitorización ya estaba activada en OBS."

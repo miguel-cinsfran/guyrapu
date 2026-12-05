@@ -10,10 +10,19 @@ from unittest import mock
 
 from guyrapu.mcp import atender
 from guyrapu.mcp import audio_obs
+from guyrapu.obs import escucha_microfono
 from guyrapu.obs import obs_cliente
+from guyrapu.obs import obs_entradas_audio
 from tests.rutas_temporales import redirigir_rutas
 
 CONTEXTO = {"version": "1.2.3", "idioma": "es", "config": {}}
+
+DISPOSITIVOS = {
+    "Mic/Aux": (("Predeterminado", "default"),
+                ("Micrófono (USB)", "{mic-2}")),
+    "Audio del escritorio": (("Predeterminado", "default"),
+                             ("Altavoces (Realtek)", "{spk-2}")),
+}
 
 
 def _db(multiplicador):
@@ -28,10 +37,12 @@ def filtro(nombre, tipo, activo=True, ajustes=None):
 
 
 class DobleCliente:
-    """OBS de prueba con silencio, volumen y filtros de verdad."""
+    """OBS de prueba con silencio, volumen, filtros y dispositivos de verdad."""
 
     def __init__(self, fuentes=("Mic/Aux", "Audio del escritorio"),
-                 silencios=None, volumenes=None, filtros=None):
+                 silencios=None, volumenes=None, filtros=None,
+                 dispositivos=None, actuales=None, monitoring=None,
+                 monitor_forzado=None):
         self.fuentes = list(fuentes)
         self.silencios = {nombre: False for nombre in fuentes}
         self.silencios.update(silencios or {})
@@ -39,6 +50,13 @@ class DobleCliente:
         self.volumenes.update(volumenes or {})
         self.filtros = {nombre: list((filtros or {}).get(nombre, ()))
                         for nombre in fuentes}
+        self.dispositivos = dict(dispositivos or DISPOSITIVOS)
+        self.actuales = {nombre: "" for nombre in fuentes}
+        self.actuales.update(actuales or {})
+        self.monitoring = {nombre: escucha_microfono.NINGUNA
+                           for nombre in fuentes}
+        self.monitoring.update(monitoring or {})
+        self.monitor_forzado = monitor_forzado
         self.transmitiendo = False
         self.llamadas = []
         self.conectado = False
@@ -60,6 +78,29 @@ class DobleCliente:
                 "inputMuted": self.silencios[datos["inputName"]]}}
         if tipo == "SetInputMute":
             self.silencios[datos["inputName"]] = bool(datos["inputMuted"])
+            return {"responseData": {}}
+        if tipo == "GetInputSettings":
+            return {"responseData": {
+                "inputKind": "",
+                "inputSettings": {
+                    "device_id": self.actuales[datos["inputName"]]}}}
+        if tipo == "SetInputSettings":
+            self.actuales[datos["inputName"]] = (
+                datos["inputSettings"]["device_id"])
+            return {"responseData": {}}
+        if tipo == "GetInputPropertiesListPropertyItems":
+            pares = self.dispositivos.get(datos["inputName"], ())
+            return {"responseData": {"propertyItems": [
+                {"itemName": nombre, "itemValue": valor}
+                for nombre, valor in pares]}}
+        if tipo == "GetInputAudioMonitorType":
+            return {"responseData": {
+                "monitorType": self.monitoring[datos["inputName"]]}}
+        if tipo == "SetInputAudioMonitorType":
+            pedido = datos["monitorType"]
+            forzado = self.monitor_forzado or {}
+            self.monitoring[datos["inputName"]] = forzado.get(
+                pedido, pedido)
             return {"responseData": {}}
         if tipo == "GetInputVolume":
             multiplicador, db = self.volumenes[datos["inputName"]]
@@ -128,6 +169,196 @@ class TestLista(unittest.TestCase):
     def test_p1_es_de_lectura(self):
         entrada = atender.herramientas.buscar("audio_list")
         self.assertIs(entrada["lectura"], True)
+
+
+class TestDispositivos(unittest.TestCase):
+
+    def test_p1_lista_dos_dispositivos_marcando_actual_y_predeterminado(self):
+        cliente = DobleCliente(actuales={"Mic/Aux": "{mic-2}"})
+        partes = audio_obs.dispositivos_de(
+            {"source": "Mic/Aux"}, _contexto([]),
+            crear_cliente=_fabricante(cliente))
+        texto = partes[0]["text"]
+        self.assertIn("Predeterminado (default) (default of Windows)", texto)
+        self.assertIn("Micrófono (USB) ({mic-2}) (current)", texto)
+
+    def test_p1_sin_dispositivo_fijo_el_predeterminado_es_el_actual(self):
+        cliente = DobleCliente(actuales={"Mic/Aux": ""})
+        texto = audio_obs.dispositivos_de(
+            {"source": "Mic/Aux"}, _contexto([]),
+            crear_cliente=_fabricante(cliente))[0]["text"]
+        self.assertIn(
+            "Predeterminado (default) (default of Windows) (current)", texto)
+
+    def test_p1_sirve_para_una_fuente_de_salida(self):
+        cliente = DobleCliente(actuales={"Audio del escritorio": "{spk-2}"})
+        texto = audio_obs.dispositivos_de(
+            {"source": "Audio del escritorio"}, _contexto([]),
+            crear_cliente=_fabricante(cliente))[0]["text"]
+        self.assertIn("Altavoces (Realtek) ({spk-2}) (current)", texto)
+
+    def test_p1_es_de_lectura(self):
+        entrada = atender.herramientas.buscar("audio_devices_get")
+        self.assertIs(entrada["lectura"], True)
+
+
+class TestCambioDispositivo(unittest.TestCase):
+
+    def test_p2_cambia_uno_de_la_lista_por_su_nombre_y_avisa(self):
+        cliente = DobleCliente(actuales={"Mic/Aux": "default"})
+        avisos = []
+        with mock.patch.object(
+                obs_entradas_audio, "senal_microfono", return_value=True):
+            partes = audio_obs.cambiar(
+                {"source": "Mic/Aux", "device": "Micrófono (USB)"},
+                _contexto(avisos, "claude-code"),
+                crear_cliente=_fabricante(cliente))
+        self.assertEqual(cliente.actuales["Mic/Aux"], "{mic-2}")
+        self.assertEqual(cliente.pedidos("SetInputSettings"), [
+            {"inputName": "Mic/Aux",
+             "inputSettings": {"device_id": "{mic-2}"}, "overlay": True}])
+        texto = partes[0]["text"]
+        self.assertIn("Micrófono (USB)", texto)
+        self.assertIn("It was Predeterminado", texto)
+        self.assertEqual(avisos, [
+            "Claude Code cambió el dispositivo de Mic/Aux a "
+            "Micrófono (USB)."])
+
+    def test_p2_acepta_el_identificador(self):
+        cliente = DobleCliente(actuales={"Mic/Aux": "default"})
+        with mock.patch.object(
+                obs_entradas_audio, "senal_microfono", return_value=True):
+            audio_obs.cambiar(
+                {"source": "Mic/Aux", "device": "{mic-2}"}, _contexto([]),
+                crear_cliente=_fabricante(cliente))
+        self.assertEqual(cliente.actuales["Mic/Aux"], "{mic-2}")
+
+    def test_p2_un_dispositivo_que_no_esta_se_rechaza_con_la_lista(self):
+        cliente = DobleCliente()
+        with self.assertRaises(obs_cliente.ObsError) as contexto:
+            audio_obs.cambiar(
+                {"source": "Mic/Aux", "device": "Altavoces"},
+                _contexto([]), crear_cliente=_fabricante(cliente))
+        self.assertIn("Micrófono (USB)", str(contexto.exception))
+        self.assertEqual(cliente.pedidos("SetInputSettings"), [])
+
+
+class TestMonitorizacion(unittest.TestCase):
+
+    def test_p3_cada_valor_manda_el_tipo_de_obs_que_corresponde(self):
+        for clave, tipo, desde in (
+                ("off", escucha_microfono.NINGUNA,
+                 escucha_microfono.MONITOR_Y_SALIDA),
+                ("monitor_only", escucha_microfono.SOLO_MONITOR,
+                 escucha_microfono.NINGUNA),
+                ("monitor_and_output", escucha_microfono.MONITOR_Y_SALIDA,
+                 escucha_microfono.NINGUNA)):
+            with self.subTest(valor=clave):
+                cliente = DobleCliente(monitoring={"Mic/Aux": desde})
+                audio_obs.cambiar(
+                    {"source": "Mic/Aux", "monitoring": clave},
+                    _contexto([]), crear_cliente=_fabricante(cliente))
+                self.assertEqual(cliente.pedidos("SetInputAudioMonitorType"), [
+                    {"inputName": "Mic/Aux", "monitorType": tipo}])
+
+    def test_p6_dice_el_anterior_y_avisa_con_la_aplicacion(self):
+        cliente = DobleCliente(monitoring={
+            "Mic/Aux": escucha_microfono.SOLO_MONITOR})
+        avisos = []
+        partes = audio_obs.cambiar(
+            {"source": "Mic/Aux", "monitoring": "monitor_and_output"},
+            _contexto(avisos, "claude-code"),
+            crear_cliente=_fabricante(cliente))
+        texto = partes[0]["text"]
+        self.assertIn("Monitor and Output", texto)
+        self.assertIn("Monitor Only (mute output)", texto)
+        self.assertEqual(avisos, [
+            "Claude Code cambió la monitorización de Mic/Aux: "
+            "Monitorización activada"])
+
+    def test_si_obs_deja_otro_tipo_dice_el_pedido_y_lo_que_quedo(self):
+        cliente = DobleCliente(monitor_forzado={
+            escucha_microfono.SOLO_MONITOR:
+                escucha_microfono.MONITOR_Y_SALIDA})
+        avisos = []
+        partes = audio_obs.cambiar(
+            {"source": "Mic/Aux", "monitoring": "monitor_only"},
+            _contexto(avisos, "claude-code"),
+            crear_cliente=_fabricante(cliente))
+        texto = partes[0]["text"]
+        self.assertIn("Monitor Only (mute output)", texto)
+        self.assertIn("Monitor and Output", texto)
+        self.assertIn("OBS left", texto)
+        self.assertEqual(cliente.pedidos("GetInputAudioMonitorType"), [
+            {"inputName": "Mic/Aux"}, {"inputName": "Mic/Aux"}])
+        self.assertEqual(avisos, [
+            "Claude Code cambió la monitorización de Mic/Aux: "
+            "Monitorización activada"])
+
+
+class TestSenal(unittest.TestCase):
+
+    def _cambiar(self, cliente, avisos=None):
+        return audio_obs.cambiar(
+            {"source": "Mic/Aux", "device": "{mic-2}"},
+            _contexto(avisos if avisos is not None else []),
+            crear_cliente=_fabricante(cliente))
+
+    def test_p4_silenciado_lo_dice_sin_medir(self):
+        cliente = DobleCliente(silencios={"Mic/Aux": True})
+        with mock.patch.object(
+                obs_entradas_audio, "senal_microfono") as medir:
+            texto = self._cambiar(cliente)[0]["text"]
+        medir.assert_not_called()
+        self.assertIn("muted in OBS", texto)
+
+    def test_p4_sin_senal_mide_y_lo_dice(self):
+        cliente = DobleCliente()
+        with mock.patch.object(
+                obs_entradas_audio, "senal_microfono",
+                return_value=False) as medir:
+            texto = self._cambiar(cliente)[0]["text"]
+        medir.assert_called_once_with("Mic/Aux")
+        self.assertIn("getting no sound", texto)
+
+    def test_p4_con_senal_lo_dice(self):
+        cliente = DobleCliente()
+        with mock.patch.object(
+                obs_entradas_audio, "senal_microfono", return_value=True):
+            texto = self._cambiar(cliente)[0]["text"]
+        self.assertIn("receiving sound", texto)
+
+    def test_p4_si_no_se_pudo_medir_lo_dice(self):
+        cliente = DobleCliente()
+        with mock.patch.object(
+                obs_entradas_audio, "senal_microfono", return_value=None):
+            texto = self._cambiar(cliente)[0]["text"]
+        self.assertIn("Could not tell", texto)
+
+    def test_p4_una_fuente_de_salida_no_se_mide(self):
+        cliente = DobleCliente()
+        with mock.patch.object(
+                obs_entradas_audio, "senal_microfono") as medir:
+            audio_obs.cambiar(
+                {"source": "Audio del escritorio",
+                 "device": "Altavoces (Realtek)"}, _contexto([]),
+                crear_cliente=_fabricante(cliente))
+        medir.assert_not_called()
+
+
+class TestListaMonitorizacion(unittest.TestCase):
+
+    def test_p5_suma_la_monitorizacion_de_cada_fuente(self):
+        cliente = DobleCliente(monitoring={
+            "Mic/Aux": escucha_microfono.MONITOR_Y_SALIDA})
+        texto = audio_obs.listar(
+            {}, _contexto([]), crear_cliente=_fabricante(cliente))[0]["text"]
+        self.assertIn(
+            "Mic/Aux: active, 100%, 0.0 dB, monitoring: Monitor and Output",
+            texto)
+        self.assertIn(
+            "Audio del escritorio: active, 100%, 0.0 dB, "
+            "monitoring: Monitor Off", texto)
 
 
 class TestCambio(unittest.TestCase):
@@ -267,12 +498,14 @@ class TestRegistro(unittest.TestCase):
         self._redirigir.__enter__()
         self.addCleanup(self._redirigir.__exit__, None, None, None)
 
-    def test_las_tres_estan_con_su_esquema_y_marcas(self):
+    def test_las_cuatro_estan_con_su_esquema_y_marcas(self):
         for nombre, lectura, propiedades in (
                 ("audio_list", True, set()),
-                ("audio_set", False, {"source", "muted", "volume_percent"}),
+                ("audio_set", False, {"source", "muted", "volume_percent",
+                                      "device", "monitoring"}),
                 ("audio_filters_set", False,
-                 {"source", "noise_suppression", "noise_gate", "gain_db"})):
+                 {"source", "noise_suppression", "noise_gate", "gain_db"}),
+                ("audio_devices_get", True, {"source"})):
             with self.subTest(herramienta=nombre):
                 entrada = atender.herramientas.buscar(nombre)
                 self.assertIsNotNone(entrada)
@@ -315,6 +548,36 @@ class TestRegistro(unittest.TestCase):
                 self.assertIs(respuesta["ok"], False)
                 self.assertEqual(
                     respuesta["parts"][0]["text"], atender.SOLO_MIRAR)
+
+    def test_p3_por_atender_cambia_la_monitorizacion(self):
+        cliente = DobleCliente()
+        avisos = []
+        with mock.patch.object(
+                audio_obs, "_cliente_por_defecto", return_value=cliente):
+            respuesta = atender.atender(
+                {"tool": "audio_set",
+                 "arguments": {"source": "Mic/Aux",
+                               "monitoring": "monitor_only"}},
+                {**CONTEXTO, "avisar": avisos.append},
+                solo_mirar=lambda: False)
+        self.assertIs(respuesta["ok"], True)
+        self.assertEqual(cliente.pedidos("SetInputAudioMonitorType"), [
+            {"inputName": "Mic/Aux",
+             "monitorType": escucha_microfono.SOLO_MONITOR}])
+        self.assertEqual(avisos, [
+            "Una aplicación de IA cambió la monitorización de Mic/Aux: "
+            "Solo monitorización (salida silenciada)"])
+
+    def test_audio_devices_get_no_se_rechaza_con_solo_mirar(self):
+        cliente = DobleCliente()
+        with mock.patch.object(
+                audio_obs, "_cliente_por_defecto", return_value=cliente):
+            respuesta = atender.atender(
+                {"tool": "audio_devices_get",
+                 "arguments": {"source": "Mic/Aux"}},
+                {**CONTEXTO, "avisar": lambda _frase: None},
+                solo_mirar=lambda: True)
+        self.assertIs(respuesta["ok"], True)
 
 
 if __name__ == "__main__":

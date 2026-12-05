@@ -46,7 +46,8 @@ class TestRegistro(unittest.TestCase):
             "source_rename", "source_capture_set",
             "obs_profile_get", "obs_profile_set", "problem_report_get",
             "settings_list", "settings_set",
-            "audio_list", "audio_set", "audio_filters_set"])
+            "audio_list", "audio_devices_get", "audio_set",
+            "audio_filters_set"])
 
     def test_no_hay_nombres_repetidos(self):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
