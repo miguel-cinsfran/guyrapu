@@ -14,6 +14,7 @@ from guyrapu.core import carpetas_windows
 from guyrapu.core import paths
 from guyrapu.core import rutas_actualizacion
 from guyrapu.core import rutas_escena
+from guyrapu.core import rutas_fondos
 from guyrapu.core import rutas_mcp
 from tests.rutas_temporales import redirigir_rutas
 
@@ -562,6 +563,26 @@ class TestRutasEscena(unittest.TestCase):
                                    return_value=destino):
                 rutas_escena.disenos_aplicados()
                 rutas_escena.disposiciones_propias()
+            self.assertFalse(destino.exists())
+
+
+class TestRutasFondos(unittest.TestCase):
+    """La carpeta de la galería de fondos de fábrica."""
+
+    def test_cuelga_de_carpeta_instalacion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            instalacion = Path(tmp) / "app"
+            with mock.patch.object(paths, "carpeta_instalacion",
+                                   return_value=instalacion):
+                self.assertEqual(rutas_fondos.carpeta_fondos(),
+                                 instalacion / "fondos")
+
+    def test_no_crea_nada_en_disco(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "inexistente"
+            with mock.patch.object(paths, "carpeta_instalacion",
+                                   return_value=destino):
+                rutas_fondos.carpeta_fondos()
             self.assertFalse(destino.exists())
 
 

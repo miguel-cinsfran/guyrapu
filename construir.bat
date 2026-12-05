@@ -115,6 +115,7 @@ robocopy "sounds" "%OUT%\sounds" /E /NFL /NDL /NJH /NJS /NP >nul
 robocopy "docs"   "%OUT%\docs"   /E /NFL /NDL /NJH /NJS /NP >nul
 robocopy "web"    "%OUT%\web"    /E /NFL /NDL /NJH /NJS /NP >nul
 robocopy "modelos" "%OUT%\modelos" /E /NFL /NDL /NJH /NJS /NP >nul
+robocopy "fondos" "%OUT%\fondos" /E /NFL /NDL /NJH /NJS /NP >nul
 echo == Compilando los catalogos de traduccion ==
 REM Sin .po no hace nada y no es error: el paquete sale sin idiomas.
 call uv run python scripts\traducciones.py compilar
@@ -235,6 +236,8 @@ if exist "%OUT%\config.ini" ( echo ERROR: config.ini quedo en el paquete y pisar
 if not exist "%OUT%\_internal\googleapiclient\discovery_cache\documents\youtube.v3.json" ( echo ERROR: falta youtube.v3.json en el discovery cache; la app no podria hablar con la API. & pause & exit /b 1 )
 if not exist "%OUT%\_internal\prism\_native\_prism_cffi.pyd" ( echo ERROR: falta _prism_cffi.pyd en prism\_native; sin Prism la app arrancaria sin voz ni lector de pantalla. & pause & exit /b 1 )
 if not exist "%OUT%\modelos\face_detection_yunet_2023mar.onnx" ( echo ERROR: falta el modelo del detector de rostros en modelos; el encuadre de camara no funcionaria. & pause & exit /b 1 )
+call uv run python -c "import sys;from pathlib import Path;from guyrapu.obs import galeria_fondos;base=Path(r'%OUT%\fondos');faltan=[fondo.archivo for fondo in galeria_fondos.FONDOS if not (base / fondo.archivo).is_file()];print('ERROR: falta en el paquete el fondo ' + ', '.join(faltan) + '; la galeria no estaria completa.') if faltan else None;sys.exit(1 if faltan else 0)"
+if errorlevel 1 ( pause & exit /b 1 )
 REM Cada .po del repositorio tiene que viajar compilado en el paquete.
 for /D %%c in ("idiomas\*") do if exist "%%c\LC_MESSAGES\guyrapu.po" if not exist "%OUT%\idiomas\%%~nxc\LC_MESSAGES\guyrapu.mo" ( echo ERROR: falta el catalogo compilado de %%~nxc en el paquete. & pause & exit /b 1 )
 echo == Comprobando que el paquete carga lo critico ==

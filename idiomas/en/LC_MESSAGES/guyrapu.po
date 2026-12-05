@@ -19515,3 +19515,69 @@ msgstr ""
 msgid "The camera {fuente} is already in the scene {escena}. Nothing changed."
 msgstr "The camera {fuente} is already in the scene {escena}. Nothing changed."
 
+#: guyrapu/obs/galeria_fondos.py
+msgid "Azul de noche"
+msgstr "Night Blue"
+
+#: guyrapu/obs/galeria_fondos.py
+msgid ""
+"Degradado liso de azul marino muy oscuro a azul acero, sin dibujos. Hace "
+"resaltar a la persona."
+msgstr ""
+"Smooth gradient from very dark navy blue to steel blue, with no drawings. "
+"It makes the person stand out."
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Gris de estudio"
+msgstr "Studio Gray"
+
+#: guyrapu/obs/galeria_fondos.py
+msgid ""
+"Gris medio detrás de la persona que se oscurece hacia los bordes, como la "
+"luz de un estudio de fotos."
+msgstr ""
+"Medium gray behind the person that darkens toward the edges, like the light"
+" of a photo studio."
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Violeta profundo"
+msgstr "Deep Violet"
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Degradado liso de violeta casi negro a violeta oscuro, sin dibujos."
+msgstr "Smooth gradient from almost black violet to dark violet, with no drawings."
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Turquesa oscuro"
+msgstr "Dark Turquoise"
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Degradado liso de azul verdoso muy oscuro a turquesa tenue, sin dibujos."
+msgstr ""
+"Smooth gradient from very dark blue-green to muted turquoise, with no "
+"drawings."
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Luces suaves"
+msgstr "Soft Lights"
+
+#: guyrapu/obs/galeria_fondos.py
+msgid ""
+"Manchas de azul y violeta oscuros que se mueven muy despacio, como luces "
+"desenfocadas."
+msgstr ""
+"Dark blue and violet patches that move very slowly, like out-of-focus "
+"lights."
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Aurora"
+msgstr "Aurora"
+
+#: guyrapu/obs/galeria_fondos.py
+msgid ""
+"Franjas de turquesa, azul y violeta oscuros que ondulan despacio, como una "
+"aurora de noche."
+msgstr ""
+"Dark turquoise, blue and violet bands that ripple slowly, like a nighttime "
+"aurora."
+
