@@ -139,69 +139,7 @@ REGISTRO = (
             "user hears each change, and scene_undo undoes the last one. "
             "Read scene_get first."
         ),
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "source": {
-                    "type": "string",
-                    "description": "The name of the source to change.",
-                },
-                "scene": {
-                    "type": "string",
-                    "description": (
-                        "The name of the scene. Without it, the one on air."
-                    ),
-                },
-                "position": {
-                    "type": "string",
-                    "enum": list(obs_escena.POSICIONES),
-                    "description": (
-                        "One of the nine places of the scene editor."
-                    ),
-                },
-                "width_percent": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 100,
-                    "description": (
-                        "The width of the source as a percentage of the "
-                        "video width, from 1 to 100."
-                    ),
-                },
-                "height_percent": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 100,
-                    "description": (
-                        "The height of the source as a percentage of the "
-                        "video height, from 1 to 100. Only with "
-                        "width_percent; without it the width keeps the "
-                        "aspect."
-                    ),
-                },
-                "visible": {
-                    "type": "boolean",
-                    "description": "Whether the source is shown or hidden.",
-                },
-                "layer": {
-                    "type": "string",
-                    "enum": list(obs_escena.CAPAS),
-                    "description": (
-                        "front, forward, backward or back in the order of "
-                        "the scene."
-                    ),
-                },
-                "fit": {
-                    "type": "string",
-                    "enum": list(obs_escena.AJUSTES),
-                    "description": (
-                        "center, fit, fill or reset the source in the video."
-                    ),
-                },
-            },
-            "required": ["source"],
-            "additionalProperties": False,
-        },
+        "input_schema": obs_escena.esquema(),
         "lectura": False,
         "destructiva": False,
         "hilo": HILO_TRABAJO,
