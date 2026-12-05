@@ -1,0 +1,234 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Cómo la IA lee y cambia los ajustes de Guyrapu.
+
+Una sola razón para cambiar: qué aceptan, qué rechazan y qué responden
+`settings_list` y `settings_set`, con las mismas reglas y el mismo camino
+que Guardar en Preferencias. Sin wx: recibe por el contexto la función que
+aplica un ajuste, la que lee su valor y la que dice si Preferencias está
+abierto.
+"""
+
+from __future__ import annotations
+
+import json
+
+from guyrapu.core import avisos_preferencias
+from guyrapu.core import catalogo_ajustes
+from guyrapu.core import categorias_preferencias
+from guyrapu.core.idioma import N_, _
+
+# Ninguna se cambia por MCP: las decide el usuario, o son secretas.
+BLOQUEADAS = (
+    ("mcp", "activo"),
+    ("mcp", "solo_mirar"),
+    ("ia", "privacidad_aceptada"),
+)
+PARTES_SECRETAS = ("clave", "credencial", "contraseña", "secreto", "token")
+
+# Lo que la IA le dice al usuario cuando el cambio no rige en el acto: un
+# texto por cada aviso que sepa dar `aviso_de_ajuste`.
+AVISOS_IA = {
+    avisos_preferencias.REINICIO: N_(
+        "It will apply when Guyrapu restarts."),
+    avisos_preferencias.PUERTO: N_(
+        "It will apply when the chat panel is turned off and on again."),
+}
+
+BLOQUEADA = N_(
+    "That setting is decided by the user in Preferences; the AI cannot "
+    "change it."
+)
+PREFERENCIAS_ABIERTA = N_(
+    "Preferences is open; close it before changing settings, or what the "
+    "user has not saved would be overwritten."
+)
+TEXTO_LIBRE = N_(
+    "Setting {clave} is free text and can only be changed by the user in "
+    "Preferences."
+)
+VALOR_NO_ACEPTADO = N_(
+    "The value for {clave} is not accepted: expected {acepta}."
+)
+DESCONOCIDA = N_("Unknown setting: {clave}.")
+CAMBIO_IA = N_(
+    "Setting {clave} changed from {antes} to {despues}. To undo, call "
+    "settings_set with: {deshacer}."
+)
+
+
+def esquema_list():
+    """El esquema de argumentos de `settings_list`."""
+    return {
+        "type": "object",
+        "properties": {
+            "category": {
+                "type": "string",
+                "description": (
+                    "Only the settings of this category, as settings_list "
+                    "shows it. Without it, every category."
+                ),
+            },
+        },
+        "additionalProperties": False,
+    }
+
+
+def esquema_set():
+    """El esquema de argumentos de `settings_set`."""
+    return {
+        "type": "object",
+        "properties": {
+            "key": {
+                "type": "string",
+                "description": (
+                    "The key of the setting, as settings_list shows it: "
+                    "section.name."
+                ),
+            },
+            "value": {
+                "type": "string",
+                "description": (
+                    "The new value, as text: true or false for a checkbox, "
+                    "the number for a number, one of the allowed values for "
+                    "a list."
+                ),
+            },
+        },
+        "required": ["key", "value"],
+        "additionalProperties": False,
+    }
+
+
+def _tipo(entrada):
+    if entrada.tipo is bool:
+        return "boolean"
+    if entrada.tipo is int:
+        return "integer"
+    if entrada.tipo is float:
+        return "number"
+    return "string"
+
+
+def _fila(entrada, contexto):
+    actual = contexto["leer_ajuste"](entrada)
+    fila = {
+        "key": f"{entrada.seccion}.{entrada.clave}",
+        "label": _(entrada.rotulo),
+        "category": _(entrada.categoria),
+        "type": _tipo(entrada),
+        "current": catalogo_ajustes.texto_ini(entrada, actual),
+        "factory": catalogo_ajustes.texto_ini(
+            entrada, catalogo_ajustes.fabrica(entrada)),
+    }
+    if entrada.opciones is not None:
+        fila["values"] = list(entrada.opciones)
+    elif entrada.tipo is bool:
+        fila["values"] = ["true", "false"]
+    elif entrada.tipo in (int, float):
+        fila["range"] = [entrada.minimo, entrada.maximo]
+    return fila
+
+
+def listar(argumentos, contexto):
+    """Los ajustes del catálogo agrupados por categoría de Preferencias."""
+    filtro = argumentos.get("category")
+    grupos = []
+    for categoria in categorias_preferencias.CATEGORIAS:
+        nombre = _(categoria)
+        if filtro is not None and filtro not in (nombre, categoria):
+            continue
+        filas = [_fila(entrada, contexto)
+                 for entrada in catalogo_ajustes.AJUSTES
+                 if entrada.categoria == categoria]
+        if filas:
+            grupos.append({"category": nombre, "settings": filas})
+    return [{"text": json.dumps(
+        {"categories": grupos}, ensure_ascii=False)}]
+
+
+def _prohibida(entrada):
+    if entrada.categoria == categorias_preferencias.APLICACIONES_DE_IA:
+        return True
+    if (entrada.seccion, entrada.clave) in BLOQUEADAS:
+        return True
+    nombre = entrada.clave.lower()
+    return any(parte in nombre for parte in PARTES_SECRETAS)
+
+
+def _acepta(entrada):
+    if entrada.tipo is bool:
+        return "true or false"
+    if entrada.opciones is not None:
+        return "one of: " + ", ".join(entrada.opciones)
+    if entrada.tipo is int:
+        base = "a whole number"
+    elif entrada.tipo is float:
+        base = "a number"
+    else:
+        return "a text"
+    if entrada.minimo is not None and entrada.maximo is not None:
+        return f"{base} from {entrada.minimo} to {entrada.maximo}"
+    return base
+
+
+def _valor_usuario(valor):
+    if isinstance(valor, bool):
+        return _("sí") if valor else _("no")
+    return str(valor)
+
+
+def _buscar(clave):
+    if not isinstance(clave, str) or "." not in clave:
+        raise ValueError(_(DESCONOCIDA).format(clave=clave))
+    seccion, nombre = clave.split(".", 1)
+    try:
+        return catalogo_ajustes.ajuste(seccion, nombre)
+    except KeyError:
+        raise ValueError(_(DESCONOCIDA).format(clave=clave)) from None
+
+
+def cambiar(argumentos, contexto):
+    """Cambia un ajuste y responde el valor anterior para deshacer."""
+    clave = argumentos.get("key")
+    entrada = _buscar(clave)
+    if _prohibida(entrada):
+        raise ValueError(_(BLOQUEADA))
+    if contexto["preferencias_abiertas"]():
+        raise ValueError(_(PREFERENCIAS_ABIERTA))
+    if entrada.tipo is str and entrada.opciones is None:
+        raise ValueError(_(TEXTO_LIBRE).format(clave=clave))
+    try:
+        valor = catalogo_ajustes.convertir(entrada, argumentos.get("value"))
+    except (TypeError, ValueError):
+        raise ValueError(_(VALOR_NO_ACEPTADO).format(
+            clave=clave, acepta=_acepta(entrada))) from None
+
+    anterior = contexto["leer_ajuste"](entrada)
+    if valor == anterior:
+        return [{"text": (
+            f"Setting {clave} was already "
+            f"{catalogo_ajustes.texto_ini(entrada, anterior)}.")}]
+
+    contexto["aplicar_ajuste"](entrada, catalogo_ajustes.texto_ini(entrada, valor))
+    avisar = contexto.get("avisar")
+    if avisar is not None:
+        avisar(_(
+            "Una aplicación de IA cambió {rotulo}, en {categoria}, a "
+            "{valor}.").format(
+                rotulo=_(entrada.rotulo),
+                categoria=_(entrada.categoria),
+                valor=_valor_usuario(valor)))
+
+    deshacer = {"key": clave,
+                "value": catalogo_ajustes.texto_ini(entrada, anterior)}
+    texto = _(CAMBIO_IA).format(
+        clave=clave,
+        antes=catalogo_ajustes.texto_ini(entrada, anterior),
+        despues=catalogo_ajustes.texto_ini(entrada, valor),
+        deshacer=json.dumps(deshacer, ensure_ascii=False))
+    aviso = avisos_preferencias.aviso_de_ajuste(
+        entrada.seccion, entrada.clave, contexto["config"]())
+    if aviso is not None:
+        texto += " " + _(AVISOS_IA[aviso])
+    return [{"text": texto}]

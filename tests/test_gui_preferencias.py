@@ -23,6 +23,7 @@ from guyrapu.core import idioma
 from guyrapu.translation import idiomas as idiomas_traduccion
 from guyrapu.ui.accesibilidad import ContadorAccesible
 from guyrapu.ui import formulario
+from guyrapu.ui import gui_aplicar_preferencias
 from guyrapu.ui import gui_preferencias
 from guyrapu.ui import preferencias_cola
 from guyrapu.ui import preferencias_conexion
@@ -759,6 +760,8 @@ class TestPreferenciasPerezosas(unittest.TestCase):
                 indice = self.nb.GetSelection()
                 self.elegida = (self.nb.GetPageText(indice),
                                 self._libro_perezoso.construida(indice))
+                self.abiertas_al_mostrar = \
+                    gui_aplicar_preferencias.preferencias_abiertas()
                 return wx.ID_CANCEL
 
         with mock.patch.object(gui_preferencias, "PreferenciasDialog",
@@ -768,6 +771,8 @@ class TestPreferenciasPerezosas(unittest.TestCase):
         dialogo = DialogoEspia.instancias[0]
         self.assertTrue(dialogo.perezosa)
         self.assertEqual(dialogo.elegida, ("YouTube", True))
+        self.assertTrue(dialogo.abiertas_al_mostrar)
+        self.assertFalse(gui_aplicar_preferencias.preferencias_abiertas())
 
 
 class TestCasillaTeclasMultimedia(unittest.TestCase):

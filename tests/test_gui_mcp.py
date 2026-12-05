@@ -261,6 +261,64 @@ class TestGuiMcp(unittest.TestCase):
         self.assertIs(respuesta["ok"], True)
         anunciar.assert_called_once_with("Hola", "aviso")
 
+    def test_el_contexto_lleva_el_aplicador_de_ajustes(self):
+        frame = self._ventana()
+        capturado = {}
+
+        def falso(_pedido, contexto, **_opciones):
+            capturado.update(contexto)
+            return {"ok": True, "parts": [{"text": "listo"}]}
+
+        with mock.patch.object(gui_mcp.atender, "atender", falso):
+            gui_mcp._atender(
+                {"tool": "settings_list", "arguments": {}},
+                time.monotonic() + 5, frame)
+        self.assertTrue(callable(capturado["aplicar_ajuste"]))
+        self.assertTrue(callable(capturado["leer_ajuste"]))
+        self.assertIs(capturado["preferencias_abiertas"](), False)
+
+    def test_p3_settings_set_cambia_la_fuente_como_guardar(self):
+        frame = self._ventana()
+        apartes = (
+            "_reconstruir_atajos_y_menu",
+            "_aplicar_voz",
+            "_aplicar_ajustes_de_voz",
+            "_aplicar_reproductor",
+            "_aplicar_musica",
+            "_aplicar_recientes",
+            "_aplicar_camara_atajos",
+            "_aplicar_escena_atajos",
+        )
+        dobles = {nombre: mock.DEFAULT for nombre in apartes}
+        resultado = {}
+
+        def correr():
+            try:
+                resultado["valor"] = gui_mcp._despachar(
+                    {"tool": "settings_set",
+                     "arguments": {"key": "ui.tamanio_fuente_chat",
+                                   "value": "18"}},
+                    time.monotonic() + 10, frame=frame)
+            except Exception as error:
+                resultado["error"] = error
+
+        with mock.patch.multiple(gui_aplicar_preferencias, **dobles), \
+                mock.patch.object(encuadre_camara, "aplicar_preferencia"), \
+                mock.patch.object(frame, "_actualizar_vigilante_obs"), \
+                mock.patch.object(gui_mcp, "anunciar_con_sonido"), \
+                mock.patch.object(gui, "anunciar"):
+            hilo = threading.Thread(target=correr)
+            hilo.start()
+            self._bombear_hasta(hilo)
+        self.assertNotIn("error", resultado, resultado.get("error"))
+        respuesta = resultado["valor"]
+        self.assertIs(respuesta["ok"], True)
+        self.assertEqual(frame._config["tamanio_fuente_chat"], 18)
+        self.assertEqual(frame.lb_chat.GetFont().GetPointSize(), 18)
+        self.assertIn(
+            "tamanio_fuente_chat = 18",
+            (self.datos / "config.ini").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

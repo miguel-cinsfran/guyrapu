@@ -11,6 +11,7 @@ anotaciones del protocolo.
 from __future__ import annotations
 
 from guyrapu.core.idioma import N_
+from guyrapu.mcp import ajustes_mcp
 from guyrapu.mcp import obs_diseno
 from guyrapu.mcp import obs_disposiciones
 from guyrapu.mcp import obs_escena
@@ -297,6 +298,34 @@ REGISTRO = (
         },
         "lectura": True,
         "hilo": HILO_TRABAJO,
+    },
+    {
+        "name": "settings_list",
+        "description": (
+            "The settings of Guyrapu, grouped by Preferences category, each "
+            "with its key, its label, its type, its range or allowed values, "
+            "and its current and factory values. Without category, all of "
+            "them."
+        ),
+        "input_schema": ajustes_mcp.esquema_list(),
+        "lectura": True,
+        "hilo": HILO_INTERFAZ,
+    },
+    {
+        "name": "settings_set",
+        "description": (
+            "Change a setting of Guyrapu by its key, like Save in "
+            "Preferences: it is saved, applied at once and said aloud. The "
+            "value is checked against the type, range and allowed values of "
+            "settings_list. The answer gives the previous value, to put it "
+            "back with another settings_set. Settings of AI applications, "
+            "free text and secrets cannot be changed, and not while "
+            "Preferences is open. Read settings_list first."
+        ),
+        "input_schema": ajustes_mcp.esquema_set(),
+        "lectura": False,
+        "destructiva": False,
+        "hilo": HILO_INTERFAZ,
     },
 )
 

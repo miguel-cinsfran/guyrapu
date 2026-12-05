@@ -12,6 +12,7 @@ from __future__ import annotations
 import time
 
 from guyrapu.core.idioma import N_
+from guyrapu.mcp import ajustes_mcp
 from guyrapu.mcp import guia
 from guyrapu.mcp import herramientas
 from guyrapu.mcp import informe_problema
@@ -151,6 +152,14 @@ def _problem_report_get(argumentos, contexto):
     return [{"text": informe_problema.leer(argumentos, contexto)}]
 
 
+def _settings_list(argumentos, contexto):
+    return ajustes_mcp.listar(argumentos, contexto)
+
+
+def _settings_set(argumentos, contexto):
+    return ajustes_mcp.cambiar(argumentos, contexto)
+
+
 ATENDER = {
     "status_get": _status_get,
     "guide_get": _guide_get,
@@ -166,6 +175,8 @@ ATENDER = {
     "obs_profile_get": _obs_profile_get,
     "obs_profile_set": _obs_profile_set,
     "problem_report_get": _problem_report_get,
+    "settings_list": _settings_list,
+    "settings_set": _settings_set,
 }
 
 

@@ -22,6 +22,7 @@ from guyrapu.core import paths
 from guyrapu.core.ini_tipado import separar_por_comas
 from guyrapu.core.idioma import _
 from guyrapu.ui import atajos_captura, ayuda_manual, confirmar
+from guyrapu.ui import gui_aplicar_preferencias
 from guyrapu.voice import sound_player as _snd
 from guyrapu.ui.gui import _T, _tc, nombre_accesible
 from guyrapu.ui.libro_perezoso import LibroPerezoso
@@ -329,12 +330,13 @@ class PreferenciasDialog(wx.Dialog):
 
         _snd.reproducir("error" if self._fallo_guardado else "copiar")
 
+        cambiados = []
+        if c.get("registro_detallado", True) != registro_detallado_inicial:
+            cambiados.append(("diagnostico", "registro_detallado"))
+        if c.get("overlay_puerto", _PUERTO_FABRICA) != puerto_anterior:
+            cambiados.append(("overlay", "puerto"))
         self.avisos = avisos_preferencias.avisos_al_guardar(
-            self._fallo_guardado,
-            motor_no_disponible,
-            c.get("registro_detallado", True) != registro_detallado_inicial,
-            (c.get("overlay_puerto", _PUERTO_FABRICA) != puerto_anterior
-             and c.get("overlay_activo", False)))
+            self._fallo_guardado, motor_no_disponible, cambiados, c)
         self.EndModal(wx.ID_OK)
 
     def hubo_cambios(self) -> bool:
@@ -355,6 +357,7 @@ def abrir_preferencias(parent, config: dict, pagina=None, avisos=None) -> bool:
     """
     idioma_previo = config.get("idioma")
     dlg = PreferenciasDialog(parent, config, perezosa=True)
+    gui_aplicar_preferencias.marcar_preferencias(True)
     try:
         if pagina:
             try:
@@ -368,6 +371,7 @@ def abrir_preferencias(parent, config: dict, pagina=None, avisos=None) -> bool:
         if res == wx.ID_OK and avisos is not None:
             avisos.extend(dlg.avisos)
     finally:
+        gui_aplicar_preferencias.marcar_preferencias(False)
         dlg.Destroy()
     if res == wx.ID_OK and config.get("idioma") != idioma_previo:
         ofrecer_reinicio(parent)

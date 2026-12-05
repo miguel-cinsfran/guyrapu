@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import threading
 import time
+from functools import partial
 
 import wx
 
@@ -34,7 +35,7 @@ def encender(frame):
     if not config_mcp.activo():
         return
     clave = puerta.nueva_clave()
-    canal = Canal(_despachar, clave)
+    canal = Canal(partial(_despachar, frame=frame), clave)
     try:
         puerto = canal.iniciar()
         puerta.escribir(puerto, clave)
@@ -79,28 +80,51 @@ def _avisar(frase):
     anunciar_con_sonido(frase, "aviso")
 
 
-def _atender(pedido, plazo):
+def _leer_ajuste(frame, entrada):
+    from guyrapu.ui import gui_aplicar_preferencias
+    return gui_aplicar_preferencias.leer_ajuste(frame, entrada)
+
+
+def _leer_config(frame):
+    return frame._config
+
+
+def _aplicar_ajuste(frame, entrada, texto):
+    from guyrapu.ui import gui_aplicar_preferencias
+    return gui_aplicar_preferencias.aplicar_ajuste(frame, entrada, texto)
+
+
+def _preferencias_abiertas():
+    from guyrapu.ui import gui_aplicar_preferencias
+    return gui_aplicar_preferencias.preferencias_abiertas()
+
+
+def _atender(pedido, plazo, frame=None):
     return atender.atender(
         pedido,
         {
             "version": config.APP_VERSION,
             "idioma": idioma.idioma_actual() or idioma.IDIOMA_ORIGINAL,
             "avisar": _avisar,
+            "leer_ajuste": partial(_leer_ajuste, frame),
+            "aplicar_ajuste": partial(_aplicar_ajuste, frame),
+            "preferencias_abiertas": _preferencias_abiertas,
+            "config": partial(_leer_config, frame),
         },
         solo_mirar=config_mcp.solo_mirar,
         plazo=plazo,
     )
 
 
-def _despachar(pedido, plazo):
+def _despachar(pedido, plazo, frame=None):
     if _en_hilo_de_trabajo(pedido.get("tool")):
-        return _atender(pedido, plazo)
+        return _atender(pedido, plazo, frame)
     resultado = {}
     listo = threading.Event()
 
     def _correr():
         try:
-            resultado["valor"] = _atender(pedido, plazo)
+            resultado["valor"] = _atender(pedido, plazo, frame)
         finally:
             listo.set()
 

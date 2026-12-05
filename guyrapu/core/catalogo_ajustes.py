@@ -244,6 +244,43 @@ def fila(atributo: str, seccion: str, clave: str) -> tuple:
             entrada.tipo, fabrica(entrada))
 
 
+def convertir(entrada: Ajuste, texto: str):
+    """El valor del tipo de la entrada, dentro de su rango y sus opciones.
+
+    Levanta ValueError si el texto no sirve. Es la misma validación para lo
+    que llega de Preferencias y de una aplicación de IA.
+    """
+    if not isinstance(texto, str):
+        raise ValueError("el valor debe ser texto")
+    crudo = texto.strip()
+    if entrada.tipo is bool:
+        if crudo.lower() == "true":
+            return True
+        if crudo.lower() == "false":
+            return False
+        raise ValueError("se esperaba true o false")
+    if entrada.tipo is int:
+        valor = int(crudo)
+    elif entrada.tipo is float:
+        valor = float(crudo)
+    else:
+        if entrada.opciones is not None and crudo not in entrada.opciones:
+            raise ValueError("valor fuera de las opciones")
+        return crudo
+    if entrada.minimo is not None and valor < entrada.minimo:
+        raise ValueError("valor por debajo del mínimo")
+    if entrada.maximo is not None and valor > entrada.maximo:
+        raise ValueError("valor por encima del máximo")
+    return valor
+
+
+def texto_ini(entrada: Ajuste, valor) -> str:
+    """El valor como se escribe en config.ini, con el tipo de la entrada."""
+    if entrada.tipo is bool:
+        return "true" if valor else "false"
+    return str(valor)
+
+
 def _convertir(entrada: Ajuste, texto: str):
     if entrada.tipo is bool:
         return texto.strip().lower() in ("true", "yes", "1", "on")

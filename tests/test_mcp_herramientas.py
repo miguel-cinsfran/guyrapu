@@ -9,7 +9,7 @@ from guyrapu.obs import obs_disposicion
 
 ESCRITURA = ("scene_source_set", "scene_undo", "scene_layout_set",
              "scene_arrangement_set", "scene_arrangement_remove",
-             "obs_profile_set")
+             "obs_profile_set", "settings_set")
 DESTRUCTIVAS = ("scene_arrangement_remove",)
 
 
@@ -22,7 +22,7 @@ class TestRegistro(unittest.TestCase):
             "scene_image_get", "scene_source_set", "scene_undo",
             "scene_layout_list", "scene_layout_set", "scene_arrangement_set",
             "scene_arrangement_remove", "obs_profile_get", "obs_profile_set",
-            "problem_report_get"])
+            "problem_report_get", "settings_list", "settings_set"])
 
     def test_no_hay_nombres_repetidos(self):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
@@ -85,7 +85,8 @@ class TestRegistro(unittest.TestCase):
                     entrada["hilo"],
                     (herramientas.HILO_INTERFAZ,
                      herramientas.HILO_TRABAJO))
-        for nombre in ("status_get", "guide_get"):
+        for nombre in ("status_get", "guide_get", "settings_list",
+                       "settings_set"):
             self.assertEqual(
                 herramientas.buscar(nombre)["hilo"],
                 herramientas.HILO_INTERFAZ)

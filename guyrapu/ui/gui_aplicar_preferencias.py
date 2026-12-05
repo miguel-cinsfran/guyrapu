@@ -12,13 +12,64 @@ módulo en el momento de la llamada, nunca con un `from` directo.
 
 from __future__ import annotations
 
+from guyrapu.core import config as cfg
+from guyrapu.core import config_mcp
 from guyrapu.core import diagnostico
+from guyrapu.core import catalogo_ajustes
+from guyrapu.core import paths
 from guyrapu.core.idioma import _
 from guyrapu.ui import encuadre_camara
 from guyrapu.ui import tema
 
 
 logger = diagnostico.obtener_logger(__name__)
+
+# Cuántos cuadros de Preferencias hay abiertos: con alguno, la IA no cambia
+# ajustes, porque lo que el usuario tiene sin guardar se pisaría.
+_abiertas = 0
+
+# Claves que no se cargan en la config en memoria y se leen de su fuente.
+_DE_CONFIG_MCP = {
+    "mcp_activo": config_mcp.activo,
+    "mcp_solo_mirar": config_mcp.solo_mirar,
+}
+
+
+def marcar_preferencias(abierto):
+    """Suma o resta un cuadro de Preferencias abierto."""
+    global _abiertas
+    _abiertas = max(0, _abiertas + (1 if abierto else -1))
+
+
+def preferencias_abiertas():
+    return _abiertas > 0
+
+
+def leer_ajuste(frame, entrada):
+    """El valor que la config en memoria tiene para la entrada del catálogo."""
+    if entrada.en_memoria in frame._config:
+        return frame._config[entrada.en_memoria]
+    leer = _DE_CONFIG_MCP.get(entrada.en_memoria)
+    if leer is not None:
+        return leer()
+    return catalogo_ajustes.fabrica(entrada)
+
+
+def aplicar_ajuste(frame, entrada, texto):
+    """Cambia un ajuste suelto como Guardar de Preferencias.
+
+    Escribe la clave en config.ini, actualiza la config en memoria y aplica en
+    caliente por el mismo camino que Guardar. Devuelve el valor anterior.
+    """
+    anterior = leer_ajuste(frame, entrada)
+    if not cfg.guardar_opciones(
+            paths.config_ini(),
+            [(entrada.seccion, entrada.clave, texto)]):
+        raise ValueError("Guyrapu could not save config.ini.")
+    frame._config[entrada.en_memoria] = catalogo_ajustes.convertir(
+        entrada, texto)
+    aplicar_en_caliente(frame)
+    return anterior
 
 
 def aplicar_en_caliente(frame):

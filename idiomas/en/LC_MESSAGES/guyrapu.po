@@ -2053,6 +2053,18 @@ msgid "{atributo} según {motor}: {valor}."
 msgstr "{atributo} according to {motor}: {valor}."
 
 #: guyrapu/core/avisos_preferencias.py
+msgid "El cambio del registro detallado se aplica al reiniciar la aplicación."
+msgstr "The detailed logging change applies when the application restarts."
+
+#: guyrapu/core/avisos_preferencias.py
+msgid ""
+"El puerto del chat en el vídeo se aplica al desactivarlo y volver a "
+"activarlo desde el panel de transmisión."
+msgstr ""
+"The chat on video port applies when you turn it off and on again from the "
+"broadcast panel."
+
+#: guyrapu/core/avisos_preferencias.py
 msgid "Preferencias guardadas."
 msgstr "Preferences saved."
 
@@ -2067,18 +2079,6 @@ msgstr ""
 #: guyrapu/core/avisos_preferencias.py
 msgid "El motor elegido no está disponible, se conserva el anterior."
 msgstr "The chosen engine is not available, keeping the previous one."
-
-#: guyrapu/core/avisos_preferencias.py
-msgid "El cambio del registro detallado se aplica al reiniciar la aplicación."
-msgstr "The detailed logging change applies when the application restarts."
-
-#: guyrapu/core/avisos_preferencias.py
-msgid ""
-"El puerto del chat en el vídeo se aplica al desactivarlo y volver a "
-"activarlo desde el panel de transmisión."
-msgstr ""
-"The chat on video port applies when you turn it off and on again from the "
-"broadcast panel."
 
 #: guyrapu/core/avisos_red.py
 msgid ""
@@ -5018,6 +5018,67 @@ msgstr "it is already in the queue"
 msgid "el título contiene una palabra bloqueada"
 msgstr "the title contains a blocked word"
 
+#: guyrapu/mcp/ajustes_mcp.py
+msgid "It will apply when Guyrapu restarts."
+msgstr "It will apply when Guyrapu restarts."
+
+#: guyrapu/mcp/ajustes_mcp.py
+msgid "It will apply when the chat panel is turned off and on again."
+msgstr "It will apply when the chat panel is turned off and on again."
+
+#: guyrapu/mcp/ajustes_mcp.py
+msgid "That setting is decided by the user in Preferences; the AI cannot change it."
+msgstr "That setting is decided by the user in Preferences; the AI cannot change it."
+
+#: guyrapu/mcp/ajustes_mcp.py
+msgid ""
+"Preferences is open; close it before changing settings, or what the user "
+"has not saved would be overwritten."
+msgstr ""
+"Preferences is open; close it before changing settings, or what the user "
+"has not saved would be overwritten."
+
+#: guyrapu/mcp/ajustes_mcp.py
+#, python-brace-format
+msgid ""
+"Setting {clave} is free text and can only be changed by the user in "
+"Preferences."
+msgstr ""
+"Setting {clave} is free text and can only be changed by the user in "
+"Preferences."
+
+#: guyrapu/mcp/ajustes_mcp.py
+#, python-brace-format
+msgid "The value for {clave} is not accepted: expected {acepta}."
+msgstr "The value for {clave} is not accepted: expected {acepta}."
+
+#: guyrapu/mcp/ajustes_mcp.py
+#, python-brace-format
+msgid "Unknown setting: {clave}."
+msgstr "Unknown setting: {clave}."
+
+#: guyrapu/mcp/ajustes_mcp.py
+#, python-brace-format
+msgid ""
+"Setting {clave} changed from {antes} to {despues}. To undo, call "
+"settings_set with: {deshacer}."
+msgstr ""
+"Setting {clave} changed from {antes} to {despues}. To undo, call "
+"settings_set with: {deshacer}."
+
+#: guyrapu/mcp/ajustes_mcp.py guyrapu/mcp/obs_perfil.py
+msgid "sí"
+msgstr "yes"
+
+#: guyrapu/mcp/ajustes_mcp.py guyrapu/mcp/obs_perfil.py
+msgid "no"
+msgstr "no"
+
+#: guyrapu/mcp/ajustes_mcp.py
+#, python-brace-format
+msgid "Una aplicación de IA cambió {rotulo}, en {categoria}, a {valor}."
+msgstr "An AI application changed {rotulo}, in {categoria}, to {valor}."
+
 #: guyrapu/mcp/atender.py
 msgid ""
 "Guyrapu lets the AI only look, not change anything: the user chooses that "
@@ -5614,14 +5675,6 @@ msgstr "sample rate"
 #: guyrapu/mcp/obs_perfil.py
 msgid "canales"
 msgstr "channels"
-
-#: guyrapu/mcp/obs_perfil.py
-msgid "sí"
-msgstr "yes"
-
-#: guyrapu/mcp/obs_perfil.py
-msgid "no"
-msgstr "no"
 
 #: guyrapu/music/anuncios.py
 #, python-brace-format
