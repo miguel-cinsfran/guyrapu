@@ -1,16 +1,16 @@
 {
-  "muestra": "elegir_destino",
-  "clase": "DialogoElegirDestino",
-  "variante": "con_datos",
+  "muestra": "nombre_perfil",
+  "clase": "DialogoNombrePerfil",
+  "variante": "con_orientacion",
   "pagina": null,
-  "png": "90_elegir_destino_base.png",
+  "png": "84_nombre_perfil_base.png",
   "tamano": [
     456,
-    153
+    262
   ],
   "cliente": [
     440,
-    114
+    223
   ],
   "tamano_minimo": [
     440,
@@ -25,13 +25,13 @@
       "id": -31994,
       "padre": null,
       "clase": "wxDialog",
-      "nombre": "DialogoElegirDestino",
-      "etiqueta": "Transmitir a",
+      "nombre": "DialogoNombrePerfil",
+      "etiqueta": "Nombre del perfil",
       "rect": [
         0,
         0,
         456,
-        153
+        262
       ],
       "visible": true,
       "habilitado": true,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        62,
+        93,
         15
       ]
     },
@@ -53,13 +53,13 @@
       "id": -31993,
       "padre": null,
       "clase": "wxPanel",
-      "nombre": "PanelElegirDestino",
-      "etiqueta": "PanelElegirDestino",
+      "nombre": "PanelNombrePerfil",
+      "etiqueta": "PanelNombrePerfil",
       "rect": [
         0,
         0,
         440,
-        114
+        223
       ],
       "visible": true,
       "habilitado": true,
@@ -73,7 +73,7 @@
         "peso": 400
       },
       "texto_px": [
-        98,
+        100,
         15
       ]
     },
@@ -82,11 +82,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Transmitir a:",
+      "etiqueta": "Nombre:",
       "rect": [
         16,
         16,
-        66,
+        48,
         16
       ],
       "visible": true,
@@ -101,15 +101,15 @@
         "peso": 400
       },
       "texto_px": [
-        65,
+        47,
         15
       ]
     },
     {
       "id": -31991,
       "padre": -31993,
-      "clase": "wxChoice",
-      "nombre": "Transmitir a",
+      "clase": "wxTextCtrl",
+      "nombre": "Nombre",
       "etiqueta": "",
       "rect": [
         16,
@@ -136,16 +136,100 @@
     {
       "id": -31990,
       "padre": -31993,
+      "clase": "wxRadioBox",
+      "nombre": "Orientación",
+      "etiqueta": "Orientación",
+      "rect": [
+        16,
+        71,
+        408,
+        69
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#000000",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        62,
+        15
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31990,
+      "clase": "wxRadioButton",
+      "nombre": "radioButton",
+      "etiqueta": "Horizontal",
+      "rect": [
+        26,
+        93,
+        77,
+        15
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        55,
+        15
+      ]
+    },
+    {
+      "id": -31988,
+      "padre": -31990,
+      "clase": "wxRadioButton",
+      "nombre": "radioButton",
+      "etiqueta": "Vertical",
+      "rect": [
+        26,
+        115,
+        61,
+        15
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        39,
+        15
+      ]
+    },
+    {
+      "id": -31987,
+      "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Usuario de TikTok:",
+      "etiqueta": "",
       "rect": [
-        0,
-        0,
-        97,
+        16,
+        152,
+        408,
         16
       ],
-      "visible": false,
+      "visible": true,
       "habilitado": true,
       "enfocable": false,
       "fg": "#1C2629",
@@ -157,47 +241,19 @@
         "peso": 400
       },
       "texto_px": [
-        96,
-        15
-      ]
-    },
-    {
-      "id": -31989,
-      "padre": -31993,
-      "clase": "wxTextCtrl",
-      "nombre": "Usuario de TikTok",
-      "etiqueta": "amigo",
-      "rect": [
         0,
-        0,
-        110,
-        23
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        34,
-        15
+        0
       ]
     },
     {
       "id": 5100,
       "padre": -31993,
       "clase": "wxButton",
-      "nombre": "Continuar",
-      "etiqueta": "Continuar",
+      "nombre": "Crear",
+      "etiqueta": "Crear",
       "rect": [
         224,
-        75,
+        184,
         96,
         23
       ],
@@ -213,7 +269,7 @@
         "peso": 400
       },
       "texto_px": [
-        53,
+        28,
         15
       ]
     },
@@ -225,7 +281,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         328,
-        75,
+        184,
         96,
         23
       ],

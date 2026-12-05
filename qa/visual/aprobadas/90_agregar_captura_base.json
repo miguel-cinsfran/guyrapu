@@ -1,16 +1,16 @@
 {
-  "muestra": "formato",
-  "clase": "DialogoFormato",
+  "muestra": "agregar_captura",
+  "clase": "DialogoAgregarCaptura",
   "variante": "con_datos",
   "pagina": null,
-  "png": "95_formato_base.png",
+  "png": "90_agregar_captura_base.png",
   "tamano": [
     456,
-    202
+    345
   ],
   "cliente": [
     440,
-    163
+    306
   ],
   "tamano_minimo": [
     440,
@@ -25,13 +25,13 @@
       "id": -31994,
       "padre": null,
       "clase": "wxDialog",
-      "nombre": "DialogoFormato",
-      "etiqueta": "Elegir formato",
+      "nombre": "DialogoAgregarCaptura",
+      "etiqueta": "Agregar captura",
       "rect": [
         0,
         0,
         456,
-        202
+        345
       ],
       "visible": true,
       "habilitado": true,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        75,
+        85,
         15
       ]
     },
@@ -53,13 +53,13 @@
       "id": -31993,
       "padre": null,
       "clase": "wxPanel",
-      "nombre": "PanelFormato",
-      "etiqueta": "PanelFormato",
+      "nombre": "PanelAgregarCaptura",
+      "etiqueta": "PanelAgregarCaptura",
       "rect": [
         0,
         0,
         440,
-        163
+        306
       ],
       "visible": true,
       "habilitado": true,
@@ -73,7 +73,7 @@
         "peso": 400
       },
       "texto_px": [
-        74,
+        113,
         15
       ]
     },
@@ -82,11 +82,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Formatos:",
+      "etiqueta": "Capturar de:",
       "rect": [
         16,
         16,
-        54,
+        66,
         16
       ],
       "visible": true,
@@ -101,21 +101,21 @@
         "peso": 400
       },
       "texto_px": [
-        53,
+        65,
         15
       ]
     },
     {
       "id": -31991,
       "padre": -31993,
-      "clase": "wxListBox",
-      "nombre": "Formatos",
+      "clase": "wxChoice",
+      "nombre": "Capturar de",
       "etiqueta": "",
       "rect": [
         16,
         36,
         408,
-        72
+        23
       ],
       "visible": true,
       "habilitado": true,
@@ -134,14 +134,42 @@
       ]
     },
     {
+      "id": -31990,
+      "padre": -31993,
+      "clase": "wxStaticBitmap",
+      "nombre": "Vista previa",
+      "etiqueta": "",
+      "rect": [
+        16,
+        71,
+        408,
+        180
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#000000",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
       "id": 5100,
       "padre": -31993,
       "clase": "wxButton",
-      "nombre": "Descargar",
-      "etiqueta": "Descargar",
+      "nombre": "Capturar",
+      "etiqueta": "Capturar",
       "rect": [
         224,
-        124,
+        267,
         96,
         23
       ],
@@ -157,7 +185,7 @@
         "peso": 400
       },
       "texto_px": [
-        52,
+        46,
         15
       ]
     },
@@ -169,7 +197,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         328,
-        124,
+        267,
         96,
         23
       ],

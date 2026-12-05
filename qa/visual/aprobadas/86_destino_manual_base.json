@@ -1,16 +1,16 @@
 {
-  "muestra": "microfono_obs",
-  "clase": "MicrofonoObsDialog",
+  "muestra": "destino_manual",
+  "clase": "DialogoDestinoManual",
   "variante": "con_datos",
   "pagina": null,
-  "png": "81_microfono_obs_base.png",
+  "png": "86_destino_manual_base.png",
   "tamano": [
     456,
-    208
+    318
   ],
   "cliente": [
     440,
-    169
+    279
   ],
   "tamano_minimo": [
     440,
@@ -25,13 +25,13 @@
       "id": -31994,
       "padre": null,
       "clase": "wxDialog",
-      "nombre": "DialogoMicrofonoObs",
-      "etiqueta": "Micrófono de OBS",
+      "nombre": "DialogoDestinoManual",
+      "etiqueta": "Agregar destino manual",
       "rect": [
         0,
         0,
         456,
-        208
+        318
       ],
       "visible": true,
       "habilitado": true,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        97,
+        127,
         15
       ]
     },
@@ -53,13 +53,13 @@
       "id": -31993,
       "padre": null,
       "clase": "wxPanel",
-      "nombre": "panel",
-      "etiqueta": "panel",
+      "nombre": "PanelDestinoManual",
+      "etiqueta": "PanelDestinoManual",
       "rect": [
         0,
         0,
         440,
-        169
+        279
       ],
       "visible": true,
       "habilitado": true,
@@ -73,7 +73,7 @@
         "peso": 400
       },
       "texto_px": [
-        29,
+        109,
         15
       ]
     },
@@ -82,11 +82,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Fuente de OBS:",
+      "etiqueta": "Plataforma:",
       "rect": [
         16,
         16,
-        81,
+        62,
         16
       ],
       "visible": true,
@@ -101,7 +101,7 @@
         "peso": 400
       },
       "texto_px": [
-        80,
+        61,
         15
       ]
     },
@@ -109,7 +109,7 @@
       "id": -31991,
       "padre": -31993,
       "clase": "wxChoice",
-      "nombre": "Fuente de OBS",
+      "nombre": "Plataforma",
       "etiqueta": "",
       "rect": [
         16,
@@ -138,11 +138,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Dispositivo:",
+      "etiqueta": "Nombre:",
       "rect": [
         16,
         71,
-        62,
+        48,
         16
       ],
       "visible": true,
@@ -157,15 +157,15 @@
         "peso": 400
       },
       "texto_px": [
-        61,
+        47,
         15
       ]
     },
     {
       "id": -31989,
       "padre": -31993,
-      "clase": "wxChoice",
-      "nombre": "Dispositivo",
+      "clase": "wxTextCtrl",
+      "nombre": "Nombre",
       "etiqueta": "",
       "rect": [
         16,
@@ -192,12 +192,124 @@
     {
       "id": -31988,
       "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Servidor:",
+      "rect": [
+        16,
+        126,
+        47,
+        16
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        46,
+        15
+      ]
+    },
+    {
+      "id": -31987,
+      "padre": -31993,
+      "clase": "wxTextCtrl",
+      "nombre": "Servidor",
+      "etiqueta": "",
+      "rect": [
+        16,
+        146,
+        408,
+        23
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31986,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Clave de transmisión:",
+      "rect": [
+        16,
+        181,
+        114,
+        16
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        113,
+        15
+      ]
+    },
+    {
+      "id": -31985,
+      "padre": -31993,
+      "clase": "wxTextCtrl",
+      "nombre": "Clave de transmisión",
+      "etiqueta": "",
+      "rect": [
+        16,
+        201,
+        408,
+        23
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 5100,
+      "padre": -31993,
       "clase": "wxButton",
-      "nombre": "Aplicar",
-      "etiqueta": "Aplicar",
+      "nombre": "Aceptar",
+      "etiqueta": "Aceptar",
       "rect": [
         224,
-        130,
+        240,
         96,
         23
       ],
@@ -213,7 +325,7 @@
         "peso": 400
       },
       "texto_px": [
-        37,
+        41,
         15
       ]
     },
@@ -221,11 +333,11 @@
       "id": 5101,
       "padre": -31993,
       "clase": "wxButton",
-      "nombre": "Cerrar",
-      "etiqueta": "Cerrar",
+      "nombre": "Cancelar",
+      "etiqueta": "Cancelar",
       "rect": [
         328,
-        130,
+        240,
         96,
         23
       ],
@@ -241,7 +353,7 @@
         "peso": 400
       },
       "texto_px": [
-        32,
+        46,
         15
       ]
     }

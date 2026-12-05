@@ -1,16 +1,16 @@
 {
-  "muestra": "redactar",
-  "clase": "DialogoRedactar",
+  "muestra": "microfono_obs",
+  "clase": "MicrofonoObsDialog",
   "variante": "con_datos",
   "pagina": null,
-  "png": "96_redactar_base.png",
+  "png": "82_microfono_obs_base.png",
   "tamano": [
     456,
-    202
+    208
   ],
   "cliente": [
     440,
-    163
+    169
   ],
   "tamano_minimo": [
     440,
@@ -25,13 +25,13 @@
       "id": -31994,
       "padre": null,
       "clase": "wxDialog",
-      "nombre": "DialogoRedactar",
-      "etiqueta": "Redactar",
+      "nombre": "DialogoMicrofonoObs",
+      "etiqueta": "Micrófono de OBS",
       "rect": [
         0,
         0,
         456,
-        202
+        208
       ],
       "visible": true,
       "habilitado": true,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        46,
+        97,
         15
       ]
     },
@@ -53,13 +53,13 @@
       "id": -31993,
       "padre": null,
       "clase": "wxPanel",
-      "nombre": "PanelRedactar",
-      "etiqueta": "PanelRedactar",
+      "nombre": "panel",
+      "etiqueta": "panel",
       "rect": [
         0,
         0,
         440,
-        163
+        169
       ],
       "visible": true,
       "habilitado": true,
@@ -73,7 +73,7 @@
         "peso": 400
       },
       "texto_px": [
-        75,
+        29,
         15
       ]
     },
@@ -81,12 +81,12 @@
       "id": -31992,
       "padre": -31993,
       "clase": "wxStaticText",
-      "nombre": "EtiquetaRedaccion",
-      "etiqueta": "Comentario:",
+      "nombre": "staticText",
+      "etiqueta": "Fuente de OBS:",
       "rect": [
         16,
         16,
-        67,
+        81,
         16
       ],
       "visible": true,
@@ -101,21 +101,21 @@
         "peso": 400
       },
       "texto_px": [
-        66,
+        80,
         15
       ]
     },
     {
       "id": -31991,
       "padre": -31993,
-      "clase": "wxTextCtrl",
-      "nombre": "Texto del comentario",
+      "clase": "wxChoice",
+      "nombre": "Fuente de OBS",
       "etiqueta": "",
       "rect": [
         16,
         36,
         408,
-        72
+        23
       ],
       "visible": true,
       "habilitado": true,
@@ -136,12 +136,68 @@
     {
       "id": -31990,
       "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Dispositivo:",
+      "rect": [
+        16,
+        71,
+        62,
+        16
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        61,
+        15
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31993,
+      "clase": "wxChoice",
+      "nombre": "Dispositivo",
+      "etiqueta": "",
+      "rect": [
+        16,
+        91,
+        408,
+        23
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31988,
+      "padre": -31993,
       "clase": "wxButton",
-      "nombre": "Publicar",
-      "etiqueta": "Publicar",
+      "nombre": "Aplicar",
+      "etiqueta": "Aplicar",
       "rect": [
         224,
-        124,
+        130,
         96,
         23
       ],
@@ -157,7 +213,7 @@
         "peso": 400
       },
       "texto_px": [
-        43,
+        37,
         15
       ]
     },
@@ -165,11 +221,11 @@
       "id": 5101,
       "padre": -31993,
       "clase": "wxButton",
-      "nombre": "Cancelar",
-      "etiqueta": "Cancelar",
+      "nombre": "Cerrar",
+      "etiqueta": "Cerrar",
       "rect": [
         328,
-        124,
+        130,
         96,
         23
       ],
@@ -185,7 +241,7 @@
         "peso": 400
       },
       "texto_px": [
-        46,
+        32,
         15
       ]
     }

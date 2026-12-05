@@ -1,16 +1,16 @@
 {
-  "muestra": "nombre_perfil",
-  "clase": "DialogoNombrePerfil",
-  "variante": "con_orientacion",
+  "muestra": "formato",
+  "clase": "DialogoFormato",
+  "variante": "con_datos",
   "pagina": null,
-  "png": "83_nombre_perfil_base.png",
+  "png": "96_formato_base.png",
   "tamano": [
     456,
-    262
+    202
   ],
   "cliente": [
     440,
-    223
+    163
   ],
   "tamano_minimo": [
     440,
@@ -25,13 +25,13 @@
       "id": -31994,
       "padre": null,
       "clase": "wxDialog",
-      "nombre": "DialogoNombrePerfil",
-      "etiqueta": "Nombre del perfil",
+      "nombre": "DialogoFormato",
+      "etiqueta": "Elegir formato",
       "rect": [
         0,
         0,
         456,
-        262
+        202
       ],
       "visible": true,
       "habilitado": true,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        93,
+        75,
         15
       ]
     },
@@ -53,13 +53,13 @@
       "id": -31993,
       "padre": null,
       "clase": "wxPanel",
-      "nombre": "PanelNombrePerfil",
-      "etiqueta": "PanelNombrePerfil",
+      "nombre": "PanelFormato",
+      "etiqueta": "PanelFormato",
       "rect": [
         0,
         0,
         440,
-        223
+        163
       ],
       "visible": true,
       "habilitado": true,
@@ -73,7 +73,7 @@
         "peso": 400
       },
       "texto_px": [
-        100,
+        74,
         15
       ]
     },
@@ -82,11 +82,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Nombre:",
+      "etiqueta": "Formatos:",
       "rect": [
         16,
         16,
-        48,
+        54,
         16
       ],
       "visible": true,
@@ -101,21 +101,21 @@
         "peso": 400
       },
       "texto_px": [
-        47,
+        53,
         15
       ]
     },
     {
       "id": -31991,
       "padre": -31993,
-      "clase": "wxTextCtrl",
-      "nombre": "Nombre",
+      "clase": "wxListBox",
+      "nombre": "Formatos",
       "etiqueta": "",
       "rect": [
         16,
         36,
         408,
-        23
+        72
       ],
       "visible": true,
       "habilitado": true,
@@ -134,126 +134,14 @@
       ]
     },
     {
-      "id": -31990,
-      "padre": -31993,
-      "clase": "wxRadioBox",
-      "nombre": "Orientación",
-      "etiqueta": "Orientación",
-      "rect": [
-        16,
-        71,
-        408,
-        69
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#000000",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        62,
-        15
-      ]
-    },
-    {
-      "id": -31989,
-      "padre": -31990,
-      "clase": "wxRadioButton",
-      "nombre": "radioButton",
-      "etiqueta": "Horizontal",
-      "rect": [
-        26,
-        93,
-        77,
-        15
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        55,
-        15
-      ]
-    },
-    {
-      "id": -31988,
-      "padre": -31990,
-      "clase": "wxRadioButton",
-      "nombre": "radioButton",
-      "etiqueta": "Vertical",
-      "rect": [
-        26,
-        115,
-        61,
-        15
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        39,
-        15
-      ]
-    },
-    {
-      "id": -31987,
-      "padre": -31993,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "",
-      "rect": [
-        16,
-        152,
-        408,
-        16
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
       "id": 5100,
       "padre": -31993,
       "clase": "wxButton",
-      "nombre": "Crear",
-      "etiqueta": "Crear",
+      "nombre": "Descargar",
+      "etiqueta": "Descargar",
       "rect": [
         224,
-        184,
+        124,
         96,
         23
       ],
@@ -269,7 +157,7 @@
         "peso": 400
       },
       "texto_px": [
-        28,
+        52,
         15
       ]
     },
@@ -281,7 +169,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         328,
-        184,
+        124,
         96,
         23
       ],

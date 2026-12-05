@@ -1,19 +1,19 @@
 {
-  "muestra": "perfil_restream",
-  "clase": "DialogoPerfilRestream",
+  "muestra": "informe_problema",
+  "clase": "DialogoInformeProblema",
   "variante": "con_datos",
   "pagina": null,
-  "png": "86_perfil_restream_base.png",
+  "png": "95_informe_problema_base.png",
   "tamano": [
-    456,
-    363
+    592,
+    686
   ],
   "cliente": [
-    440,
-    324
+    576,
+    647
   ],
   "tamano_minimo": [
-    440,
+    576,
     -1
   ],
   "pantalla": [
@@ -25,13 +25,13 @@
       "id": -31994,
       "padre": null,
       "clase": "wxDialog",
-      "nombre": "DialogoPerfilRestream",
-      "etiqueta": "Editar perfil de Restream",
+      "nombre": "DialogoInformeProblema",
+      "etiqueta": "Informar de un problema",
       "rect": [
         0,
         0,
-        456,
-        363
+        592,
+        686
       ],
       "visible": true,
       "habilitado": true,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        128,
+        133,
         15
       ]
     },
@@ -53,13 +53,13 @@
       "id": -31993,
       "padre": null,
       "clase": "wxPanel",
-      "nombre": "PanelPerfilRestream",
-      "etiqueta": "PanelPerfilRestream",
+      "nombre": "PanelInformeProblema",
+      "etiqueta": "PanelInformeProblema",
       "rect": [
         0,
         0,
-        440,
-        324
+        576,
+        647
       ],
       "visible": true,
       "habilitado": true,
@@ -73,7 +73,7 @@
         "peso": 400
       },
       "texto_px": [
-        105,
+        122,
         15
       ]
     },
@@ -82,11 +82,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Nombre:",
+      "etiqueta": "Descripción del problema:",
       "rect": [
         16,
         16,
-        48,
+        139,
         16
       ],
       "visible": true,
@@ -101,7 +101,7 @@
         "peso": 400
       },
       "texto_px": [
-        47,
+        138,
         15
       ]
     },
@@ -109,13 +109,13 @@
       "id": -31991,
       "padre": -31993,
       "clase": "wxTextCtrl",
-      "nombre": "Nombre",
-      "etiqueta": "Canal",
+      "nombre": "Descripción del problema",
+      "etiqueta": "",
       "rect": [
         16,
         36,
-        408,
-        23
+        544,
+        96
       ],
       "visible": true,
       "habilitado": true,
@@ -129,8 +129,8 @@
         "peso": 400
       },
       "texto_px": [
-        30,
-        15
+        0,
+        0
       ]
     },
     {
@@ -138,11 +138,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Orientación:",
+      "etiqueta": "Resultado esperado:",
       "rect": [
         16,
-        71,
-        66,
+        144,
+        107,
         16
       ],
       "visible": true,
@@ -157,21 +157,21 @@
         "peso": 400
       },
       "texto_px": [
-        65,
+        106,
         15
       ]
     },
     {
       "id": -31989,
       "padre": -31993,
-      "clase": "wxChoice",
-      "nombre": "Orientación",
+      "clase": "wxTextCtrl",
+      "nombre": "Resultado esperado",
       "etiqueta": "",
       "rect": [
         16,
-        91,
-        408,
-        23
+        164,
+        544,
+        96
       ],
       "visible": true,
       "habilitado": true,
@@ -192,125 +192,13 @@
     {
       "id": -31988,
       "padre": -31993,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
-      "etiqueta": "Destinos",
-      "rect": [
-        16,
-        134,
-        408,
-        53
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#0B6E63",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 700
-      },
-      "texto_px": [
-        48,
-        15
-      ]
-    },
-    {
-      "id": -31987,
-      "padre": -31988,
-      "clase": "wxCheckBox",
-      "nombre": "TikTok: uno",
-      "etiqueta": "TikTok: uno",
-      "rect": [
-        29,
-        159,
-        187,
-        15
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        61,
-        15
-      ]
-    },
-    {
-      "id": -31986,
-      "padre": -31988,
-      "clase": "wxCheckBox",
-      "nombre": "YouTube: dos",
-      "etiqueta": "YouTube: dos",
-      "rect": [
-        224,
-        159,
-        187,
-        15
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        72,
-        15
-      ]
-    },
-    {
-      "id": -31985,
-      "padre": -31993,
-      "clase": "wxCheckBox",
-      "nombre": "YouTube, el canal de tu sesión de Google",
-      "etiqueta": "YouTube, el canal de tu sesión de Google",
-      "rect": [
-        16,
-        199,
-        408,
-        15
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#1C2629",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        216,
-        15
-      ]
-    },
-    {
-      "id": -31984,
-      "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Chat que lee Guyrapu:",
+      "etiqueta": "Informe de Guyrapu:",
       "rect": [
         16,
-        226,
-        118,
+        272,
+        110,
         16
       ],
       "visible": true,
@@ -325,21 +213,21 @@
         "peso": 400
       },
       "texto_px": [
-        117,
+        109,
         15
       ]
     },
     {
-      "id": -31983,
+      "id": -31987,
       "padre": -31993,
-      "clase": "wxChoice",
-      "nombre": "Chat que lee Guyrapu",
+      "clase": "wxTextCtrl",
+      "nombre": "Informe de Guyrapu",
       "etiqueta": "",
       "rect": [
         16,
-        246,
-        408,
-        23
+        292,
+        544,
+        300
       ],
       "visible": true,
       "habilitado": true,
@@ -358,43 +246,15 @@
       ]
     },
     {
-      "id": 5100,
+      "id": -31986,
       "padre": -31993,
       "clase": "wxButton",
-      "nombre": "Guardar",
-      "etiqueta": "Guardar",
+      "nombre": "Abrir en GitHub",
+      "etiqueta": "Abrir en GitHub",
       "rect": [
-        224,
-        285,
-        96,
-        23
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#FFFFFF",
-      "bg": "#0B6E63",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        42,
-        15
-      ]
-    },
-    {
-      "id": 5101,
-      "padre": -31993,
-      "clase": "wxButton",
-      "nombre": "Cancelar",
-      "etiqueta": "Cancelar",
-      "rect": [
-        328,
-        285,
-        96,
+        16,
+        608,
+        130,
         23
       ],
       "visible": true,
@@ -409,7 +269,91 @@
         "peso": 400
       },
       "texto_px": [
-        46,
+        83,
+        15
+      ]
+    },
+    {
+      "id": -31985,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Copiar informe",
+      "etiqueta": "Copiar informe",
+      "rect": [
+        154,
+        608,
+        130,
+        23
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        80,
+        15
+      ]
+    },
+    {
+      "id": -31984,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Guardar en archivo…",
+      "etiqueta": "Guardar en archivo…",
+      "rect": [
+        292,
+        608,
+        130,
+        23
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        109,
+        15
+      ]
+    },
+    {
+      "id": 5101,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Cerrar",
+      "etiqueta": "Cerrar",
+      "rect": [
+        430,
+        608,
+        130,
+        23
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        32,
         15
       ]
     }

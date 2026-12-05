@@ -1,19 +1,19 @@
 {
-  "muestra": "meta_destino",
-  "clase": "DialogoMetaDestino",
+  "muestra": "editor_lista",
+  "clase": "DialogoEditorLista",
   "variante": "con_datos",
   "pagina": null,
-  "png": "84_meta_destino_base.png",
+  "png": "92_editor_lista_base.png",
   "tamano": [
-    456,
-    242
+    508,
+    572
   ],
   "cliente": [
-    440,
-    203
+    492,
+    533
   ],
   "tamano_minimo": [
-    440,
+    492,
     -1
   ],
   "pantalla": [
@@ -25,13 +25,13 @@
       "id": -31994,
       "padre": null,
       "clase": "wxDialog",
-      "nombre": "DialogoMetaDestino",
-      "etiqueta": "Cambiar título",
+      "nombre": "EditorLista",
+      "etiqueta": "Editar lista",
       "rect": [
         0,
         0,
-        456,
-        242
+        508,
+        572
       ],
       "visible": true,
       "habilitado": true,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        76,
+        54,
         15
       ]
     },
@@ -53,13 +53,13 @@
       "id": -31993,
       "padre": null,
       "clase": "wxPanel",
-      "nombre": "PanelMetaDestino",
-      "etiqueta": "PanelMetaDestino",
+      "nombre": "PanelEditorLista",
+      "etiqueta": "PanelEditorLista",
       "rect": [
         0,
         0,
-        440,
-        203
+        492,
+        533
       ],
       "visible": true,
       "habilitado": true,
@@ -73,7 +73,7 @@
         "peso": 400
       },
       "texto_px": [
-        96,
+        84,
         15
       ]
     },
@@ -82,11 +82,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Título:",
+      "etiqueta": "Nombre:",
       "rect": [
         16,
         16,
-        34,
+        48,
         16
       ],
       "visible": true,
@@ -101,7 +101,7 @@
         "peso": 400
       },
       "texto_px": [
-        33,
+        47,
         15
       ]
     },
@@ -109,12 +109,12 @@
       "id": -31991,
       "padre": -31993,
       "clase": "wxTextCtrl",
-      "nombre": "Título",
-      "etiqueta": "Charlas",
+      "nombre": "Nombre de la lista",
+      "etiqueta": "",
       "rect": [
         16,
         36,
-        408,
+        460,
         23
       ],
       "visible": true,
@@ -129,8 +129,8 @@
         "peso": 400
       },
       "texto_px": [
-        39,
-        15
+        0,
+        0
       ]
     },
     {
@@ -138,11 +138,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Descripción:",
+      "etiqueta": "Canciones de la lista:",
       "rect": [
         16,
         71,
-        66,
+        111,
         16
       ],
       "visible": true,
@@ -157,21 +157,21 @@
         "peso": 400
       },
       "texto_px": [
-        65,
+        110,
         15
       ]
     },
     {
       "id": -31989,
       "padre": -31993,
-      "clase": "wxTextCtrl",
-      "nombre": "Descripción",
-      "etiqueta": "Charlas del sábado",
+      "clase": "wxListCtrl",
+      "nombre": "Canciones de la lista",
+      "etiqueta": "",
       "rect": [
         16,
         91,
-        408,
-        57
+        460,
+        120
       ],
       "visible": true,
       "habilitado": true,
@@ -185,19 +185,131 @@
         "peso": 400
       },
       "texto_px": [
-        99,
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31988,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Buscar:",
+      "rect": [
+        16,
+        223,
+        39,
+        16
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        38,
         15
+      ]
+    },
+    {
+      "id": -31987,
+      "padre": -31993,
+      "clase": "wxTextCtrl",
+      "nombre": "Buscar canciones",
+      "etiqueta": "",
+      "rect": [
+        16,
+        243,
+        460,
+        23
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31986,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Todas las canciones:",
+      "rect": [
+        16,
+        278,
+        108,
+        16
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        107,
+        15
+      ]
+    },
+    {
+      "id": -31985,
+      "padre": -31993,
+      "clase": "wxListCtrl",
+      "nombre": "Todas las canciones",
+      "etiqueta": "",
+      "rect": [
+        16,
+        298,
+        460,
+        180
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
       ]
     },
     {
       "id": 5100,
       "padre": -31993,
       "clase": "wxButton",
-      "nombre": "Aceptar",
-      "etiqueta": "Aceptar",
+      "nombre": "Guardar",
+      "etiqueta": "Guardar",
       "rect": [
-        224,
-        164,
+        276,
+        494,
         96,
         23
       ],
@@ -213,7 +325,7 @@
         "peso": 400
       },
       "texto_px": [
-        41,
+        42,
         15
       ]
     },
@@ -224,8 +336,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        328,
-        164,
+        380,
+        494,
         96,
         23
       ],

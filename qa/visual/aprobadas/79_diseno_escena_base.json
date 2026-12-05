@@ -138,6 +138,34 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
+      "etiqueta": "Pone cada fuente como estaba al guardar la disposición.",
+      "rect": [
+        0,
+        0,
+        298,
+        16
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        297,
+        15
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
       "etiqueta": "Fuente principal:",
       "rect": [
         16,
@@ -162,7 +190,7 @@
       ]
     },
     {
-      "id": -31989,
+      "id": -31988,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Fuente principal",
@@ -190,7 +218,7 @@
       ]
     },
     {
-      "id": -31988,
+      "id": -31987,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -218,7 +246,7 @@
       ]
     },
     {
-      "id": -31987,
+      "id": -31986,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Ajuste de la fuente principal",
@@ -246,7 +274,7 @@
       ]
     },
     {
-      "id": -31986,
+      "id": -31985,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -274,7 +302,7 @@
       ]
     },
     {
-      "id": -31985,
+      "id": -31984,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Fuente en la esquina",
@@ -302,7 +330,7 @@
       ]
     },
     {
-      "id": -31984,
+      "id": -31983,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -330,7 +358,7 @@
       ]
     },
     {
-      "id": -31983,
+      "id": -31982,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Ajuste de la fuente en la esquina",
@@ -358,7 +386,7 @@
       ]
     },
     {
-      "id": -31982,
+      "id": -31981,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -386,7 +414,7 @@
       ]
     },
     {
-      "id": -31981,
+      "id": -31980,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Fuente a la izquierda",
@@ -414,7 +442,7 @@
       ]
     },
     {
-      "id": -31980,
+      "id": -31979,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -442,7 +470,7 @@
       ]
     },
     {
-      "id": -31979,
+      "id": -31978,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Ajuste de la fuente a la izquierda",
@@ -470,7 +498,7 @@
       ]
     },
     {
-      "id": -31978,
+      "id": -31977,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -498,7 +526,7 @@
       ]
     },
     {
-      "id": -31977,
+      "id": -31976,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Fuente a la derecha",
@@ -526,7 +554,7 @@
       ]
     },
     {
-      "id": -31976,
+      "id": -31975,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -554,7 +582,7 @@
       ]
     },
     {
-      "id": -31975,
+      "id": -31974,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Ajuste de la fuente a la derecha",
@@ -582,7 +610,7 @@
       ]
     },
     {
-      "id": -31974,
+      "id": -31973,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -610,7 +638,7 @@
       ]
     },
     {
-      "id": -31973,
+      "id": -31972,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Fondo",
@@ -638,7 +666,7 @@
       ]
     },
     {
-      "id": -31972,
+      "id": -31971,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -666,7 +694,7 @@
       ]
     },
     {
-      "id": -31971,
+      "id": -31970,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Ajuste del fondo",
@@ -694,7 +722,7 @@
       ]
     },
     {
-      "id": -31970,
+      "id": -31969,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -722,7 +750,7 @@
       ]
     },
     {
-      "id": -31969,
+      "id": -31968,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Esquina",
@@ -750,7 +778,7 @@
       ]
     },
     {
-      "id": -31968,
+      "id": -31967,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -778,7 +806,7 @@
       ]
     },
     {
-      "id": -31967,
+      "id": -31966,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Tamaño",
@@ -806,7 +834,7 @@
       ]
     },
     {
-      "id": -31966,
+      "id": -31965,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -834,7 +862,7 @@
       ]
     },
     {
-      "id": -31965,
+      "id": -31964,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Reparto",
@@ -862,7 +890,7 @@
       ]
     },
     {
-      "id": -31964,
+      "id": -31963,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -890,7 +918,7 @@
       ]
     },
     {
-      "id": -31963,
+      "id": -31962,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Chat",
@@ -918,7 +946,7 @@
       ]
     },
     {
-      "id": -31962,
+      "id": -31961,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -946,7 +974,7 @@
       ]
     },
     {
-      "id": -31961,
+      "id": -31960,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Esquina del chat",
@@ -1002,7 +1030,7 @@
       ]
     },
     {
-      "id": -31960,
+      "id": -31959,
       "padre": -31993,
       "clase": "wxButton",
       "nombre": "Guardar como…",
@@ -1030,7 +1058,7 @@
       ]
     },
     {
-      "id": -31959,
+      "id": -31958,
       "padre": -31993,
       "clase": "wxButton",
       "nombre": "Eliminar",

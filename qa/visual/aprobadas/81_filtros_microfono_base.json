@@ -1,16 +1,16 @@
 {
-  "muestra": "agregar_captura",
-  "clase": "DialogoAgregarCaptura",
+  "muestra": "filtros_microfono",
+  "clase": "FiltrosMicrofonoDialog",
   "variante": "con_datos",
   "pagina": null,
-  "png": "89_agregar_captura_base.png",
+  "png": "81_filtros_microfono_base.png",
   "tamano": [
     456,
-    345
+    180
   ],
   "cliente": [
     440,
-    306
+    141
   ],
   "tamano_minimo": [
     440,
@@ -25,13 +25,13 @@
       "id": -31994,
       "padre": null,
       "clase": "wxDialog",
-      "nombre": "DialogoAgregarCaptura",
-      "etiqueta": "Agregar captura",
+      "nombre": "DialogoFiltrosMicrofono",
+      "etiqueta": "Filtros del micrófono: Mic/Aux",
       "rect": [
         0,
         0,
         456,
-        345
+        180
       ],
       "visible": true,
       "habilitado": true,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        85,
+        162,
         15
       ]
     },
@@ -53,13 +53,13 @@
       "id": -31993,
       "padre": null,
       "clase": "wxPanel",
-      "nombre": "PanelAgregarCaptura",
-      "etiqueta": "PanelAgregarCaptura",
+      "nombre": "panel",
+      "etiqueta": "panel",
       "rect": [
         0,
         0,
         440,
-        306
+        141
       ],
       "visible": true,
       "habilitado": true,
@@ -73,20 +73,76 @@
         "peso": 400
       },
       "texto_px": [
-        113,
+        29,
         15
       ]
     },
     {
       "id": -31992,
       "padre": -31993,
-      "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Capturar de:",
+      "clase": "wxCheckBox",
+      "nombre": "Eliminación de ruido",
+      "etiqueta": "Eliminación de ruido",
       "rect": [
         16,
         16,
-        66,
+        200,
+        15
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        109,
+        15
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Puerta anti-ruidos",
+      "etiqueta": "Puerta anti-ruidos",
+      "rect": [
+        224,
+        16,
+        200,
+        15
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 9,
+        "px": 12,
+        "peso": 400
+      },
+      "texto_px": [
+        95,
+        15
+      ]
+    },
+    {
+      "id": -31990,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Ganancia:",
+      "rect": [
+        16,
+        43,
+        53,
         16
       ],
       "visible": true,
@@ -101,19 +157,19 @@
         "peso": 400
       },
       "texto_px": [
-        65,
+        52,
         15
       ]
     },
     {
-      "id": -31991,
+      "id": -31989,
       "padre": -31993,
       "clase": "wxChoice",
-      "nombre": "Capturar de",
+      "nombre": "Ganancia",
       "etiqueta": "",
       "rect": [
         16,
-        36,
+        63,
         408,
         23
       ],
@@ -134,42 +190,14 @@
       ]
     },
     {
-      "id": -31990,
-      "padre": -31993,
-      "clase": "wxStaticBitmap",
-      "nombre": "Vista previa",
-      "etiqueta": "",
-      "rect": [
-        16,
-        71,
-        408,
-        180
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#000000",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
       "id": 5100,
       "padre": -31993,
       "clase": "wxButton",
-      "nombre": "Capturar",
-      "etiqueta": "Capturar",
+      "nombre": "Aceptar",
+      "etiqueta": "Aceptar",
       "rect": [
         224,
-        267,
+        102,
         96,
         23
       ],
@@ -185,7 +213,7 @@
         "peso": 400
       },
       "texto_px": [
-        46,
+        41,
         15
       ]
     },
@@ -197,7 +225,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         328,
-        267,
+        102,
         96,
         23
       ],
