@@ -176,6 +176,11 @@ class CapturaTest(unittest.TestCase):
         self._redirigir.__enter__()
         self.addCleanup(self._redirigir.__exit__, None, None, None)
 
+    def _config(self, fuentes_en_vivo):
+        texto = ("true" if fuentes_en_vivo else "false")
+        (Path(self._tmp.name) / "config.ini").write_text(
+            "[mcp]\nfuentes_en_vivo = " + texto + "\n", encoding="utf-8")
+
     def test_p3_cambia_la_opcion_con_los_ajustes_del_tipo(self):
         cliente = _cliente()
         avisos = []
@@ -210,6 +215,38 @@ class CapturaTest(unittest.TestCase):
                 fabricante=_fabricante(cliente))
         self.assertIn("source_options_get", str(error.exception))
         self.assertNotIn("SetInputSettings", _tipos(cliente))
+
+    def test_p3_sin_permiso_en_vivo_en_la_escena_actual_rechaza_sin_cambiar(self):
+        self._config(False)
+        cliente = _cliente(transmitiendo=True)
+        with self.assertRaises(obs_cliente.ObsError) as error:
+            fuentes_edicion.cambiar_captura(
+                {"source": "Captura", "option": NUEVO}, _contexto([]),
+                fabricante=_fabricante(cliente))
+        texto = str(error.exception)
+        self.assertIn("does not allow", texto)
+        self.assertIn("another scene", texto)
+        self.assertIn("scene_switch", texto)
+        self.assertNotIn("SetInputSettings", _tipos(cliente))
+        self.assertNotIn("SetSceneItemEnabled", _tipos(cliente))
+
+    def test_p3_sin_permiso_fuera_del_caso_sigue_cambiando(self):
+        self._config(False)
+        casos = (
+            ("Otra escena en vivo", _cliente(
+                escenas=("Escena", "Otra"), transmitiendo=True), "Otra"),
+            ("Sin transmisión", _cliente(transmitiendo=False), "Escena"),
+        )
+        for nombre, cliente, escena in casos:
+            with self.subTest(caso=nombre):
+                argumentos = {"source": "Captura", "option": NUEVO}
+                if escena != cliente.escena:
+                    cliente.elementos["Otra"] = [_elemento(2, "Captura")]
+                    argumentos["scene"] = escena
+                partes = fuentes_edicion.cambiar_captura(
+                    argumentos, _contexto([]), fabricante=_fabricante(cliente))
+                self.assertIn("Champions, de juego.exe", partes[0]["text"])
+                self.assertNotIn("hidden", partes[0]["text"])
 
     def test_p4_en_vivo_en_la_escena_actual_oculta_antes_de_aplicar(self):
         cliente = _cliente(transmitiendo=True)

@@ -22,7 +22,7 @@ from tests.rutas_temporales import redirigir_rutas
 class TestCatalogo(unittest.TestCase):
 
     def test_una_entrada_por_fila_sin_repetir(self):
-        self.assertEqual(len(cat.AJUSTES), 54)
+        self.assertEqual(len(cat.AJUSTES), 55)
         claves = [(a.seccion, a.clave) for a in cat.AJUSTES]
         self.assertEqual(len(claves), len(set(claves)))
         for entrada in cat.AJUSTES:
@@ -59,6 +59,23 @@ class TestCatalogo(unittest.TestCase):
         with self.assertRaises(ValueError):
             ajustes_mcp.cambiar(
                 {"key": "mcp.avisos", "value": "sonido"}, contexto)
+
+    def test_fuentes_en_vivo_esta_en_aplicaciones_de_ia_y_la_ia_no_lo_cambia(self):
+        entrada = cat.ajuste("mcp", "fuentes_en_vivo")
+        self.assertEqual(entrada.categoria,
+                         categorias_preferencias.APLICACIONES_DE_IA)
+        self.assertIs(entrada.tipo, bool)
+        contexto = {
+            "leer_ajuste": lambda _entrada: True,
+            "aplicar_ajuste": lambda _entrada, _texto: self.fail(
+                "no debía aplicarse"),
+            "preferencias_abiertas": lambda: False,
+            "avisar": None,
+            "config": lambda: {},
+        }
+        with self.assertRaises(ValueError):
+            ajustes_mcp.cambiar(
+                {"key": "mcp.fuentes_en_vivo", "value": "false"}, contexto)
 
 
 class TestFabrica(unittest.TestCase):

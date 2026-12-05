@@ -156,6 +156,7 @@ def cambiar_captura(argumentos, contexto, fabricante=None):
     opcion = (argumentos.get("option") or "").strip()
     with obs_escena.abrir_gestor(fabricante) as gestor:
         escena = obs_escena.resolver_escena(gestor, argumentos.get("scene"))
+        fuentes_mcp.comprobar_en_vivo(gestor, escena)
         obs_escena.comprobar_fuente(gestor, escena, fuente)
         clave, valores = fuente_nueva.propiedades(gestor._pedir, fuente)
         if clave not in TIPOS_CAPTURA:

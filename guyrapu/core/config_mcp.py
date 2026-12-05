@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Lee la sección [mcp] de config.ini.
 
-Una sola razón para cambiar: cómo se leen `activo`, `solo_mirar` y `avisos`.
+Una sola razón para cambiar: cómo se leen `activo`, `solo_mirar`,
+`fuentes_en_vivo` y `avisos`.
 Se leen de nuevo en cada uso para que un cambio valga sin reiniciar la app.
 """
 
@@ -31,6 +32,11 @@ def activo():
 def solo_mirar():
     """Si la IA solo puede mirar y no cambiar nada."""
     return ini_tipado.leer_booleano(_parser(), "mcp", "solo_mirar")
+
+
+def fuentes_en_vivo():
+    """Si la IA puede agregar o recapturar fuentes en la escena actual en vivo."""
+    return ini_tipado.leer_booleano(_parser(), "mcp", "fuentes_en_vivo")
 
 
 def avisos():

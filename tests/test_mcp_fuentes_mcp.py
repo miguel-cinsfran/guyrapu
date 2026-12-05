@@ -122,6 +122,11 @@ class AgregarTest(unittest.TestCase):
         redirigir.__enter__()
         self.addCleanup(redirigir.__exit__, None, None, None)
 
+    def _config(self, fuentes_en_vivo):
+        texto = ("true" if fuentes_en_vivo else "false")
+        (Path(self._tmp.name) / "config.ini").write_text(
+            "[mcp]\nfuentes_en_vivo = " + texto + "\n", encoding="utf-8")
+
     def _agregar(self, clave, datos, cliente=None, avisos=None,
                  cliente_ia=None):
         cliente = cliente or Cliente(
@@ -224,6 +229,41 @@ class AgregarTest(unittest.TestCase):
         cliente, _avisos, _partes = self._agregar(
             "ventana", {"name": "Captura", "option": VALOR})
         self.assertIs(_creada(cliente, "Captura")["sceneItemEnabled"], True)
+
+    def test_p3_sin_permiso_en_vivo_en_la_escena_actual_rechaza_sin_crear(self):
+        self._config(False)
+        cliente = Cliente(transmitiendo=True, opciones={
+            "window": [item(VENTANA, VALOR)]})
+        with self.assertRaises(obs_cliente.ObsError) as error:
+            fuentes_mcp.agregar(
+                {"type": "ventana", "name": "Captura", "option": VALOR},
+                _contexto([]), fabricante=_fabricante(cliente))
+        texto = str(error.exception)
+        self.assertIn("does not allow", texto)
+        self.assertIn("another scene", texto)
+        self.assertIn("scene_switch", texto)
+        self.assertNotIn(
+            "CreateInput", [tipo for tipo, _datos in cliente.llamadas])
+
+    def test_p3_sin_permiso_fuera_del_caso_sigue_agregando(self):
+        self._config(False)
+        casos = (
+            ("Otra escena en vivo", Cliente(
+                escenas=("Escena", "Otra"), transmitiendo=True,
+                opciones={"window": [item(VENTANA, VALOR)]}), "Otra"),
+            ("Sin transmisión", Cliente(
+                opciones={"window": [item(VENTANA, VALOR)]}), "Escena"),
+        )
+        for nombre, cliente, escena in casos:
+            with self.subTest(caso=nombre):
+                datos = {"type": "ventana", "name": "Captura",
+                         "option": VALOR}
+                if escena != "Escena":
+                    datos["scene"] = escena
+                fuentes_mcp.agregar(
+                    datos, _contexto([]), fabricante=_fabricante(cliente))
+                self.assertIs(
+                    _creada(cliente, "Captura")["sceneItemEnabled"], True)
 
     def test_p4_el_aviso_empieza_con_la_aplicacion(self):
         _cliente, avisos, _partes = self._agregar(

@@ -541,6 +541,25 @@ class TestAvisosMcp(unittest.TestCase):
         self.assertEqual(self._leer("raro"), "sonido_y_texto")
 
 
+class TestFuentesEnVivoMcp(unittest.TestCase):
+    def test_fabrica_permite_fuentes_en_vivo(self):
+        self.assertEqual(pred.obtener("mcp", "fuentes_en_vivo"), "true")
+
+    def _leer(self, texto):
+        from guyrapu.core import config_mcp
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "config.ini").write_text(texto, encoding="utf-8")
+            with redirigir_rutas(Path(tmp)):
+                return config_mcp.fuentes_en_vivo()
+
+    def test_lee_el_valor_guardado(self):
+        self.assertIs(self._leer("[mcp]\nfuentes_en_vivo = false\n"), False)
+        self.assertIs(self._leer("[mcp]\nfuentes_en_vivo = true\n"), True)
+
+    def test_un_ini_sin_la_clave_usa_la_fabrica(self):
+        self.assertIs(self._leer("[mcp]\nactivo = true\n"), True)
+
+
 class TestConfigFaltantesAlLeer(unittest.TestCase):
     """`config_mcp.avisos` relee su clave del ini en cada uso, como las
     casillas; un ini viejo sin la clave cae al valor de fábrica."""

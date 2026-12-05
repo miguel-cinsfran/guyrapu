@@ -2378,6 +2378,10 @@ msgstr "Allow an AI application on this computer to use Guyrapu"
 msgid "Solo mirar: la aplicación de IA no puede cambiar nada"
 msgstr "View only: the AI application cannot change anything"
 
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Agregar fuentes y cambiar lo que capturan mientras transmites"
+msgstr "Add sources and change what they capture while transmitting"
+
 #: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_mcp.py
 msgid "Avisar los cambios de la aplicación de IA"
 msgstr "Notify changes made by the AI application"
@@ -5478,6 +5482,16 @@ msgstr "{aplicacion} added {fuente} to the scene {escena}."
 #, python-brace-format
 msgid "{aplicacion} agregó {fuente} a la escena {escena}, oculta hasta comprobarla."
 msgstr "{aplicacion} added {fuente} to the scene {escena}, hidden until checked."
+
+#: guyrapu/mcp/fuentes_mcp.py
+msgid ""
+"The user does not allow adding sources or changing what they capture in the"
+" current scene while streaming. Do it in another scene and then switch to "
+"it with scene_switch."
+msgstr ""
+"The user does not allow adding sources or changing what they capture in the"
+" current scene while streaming. Do it in another scene and then switch to "
+"it with scene_switch."
 
 #: guyrapu/mcp/herramientas.py
 msgid ""
@@ -17650,6 +17664,10 @@ msgstr "Sound only"
 #: guyrapu/ui/preferencias_mcp.py
 msgid "No avisar"
 msgstr "Do not notify"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "Agregar fuentes y cambiar lo que capturan mientras &transmites"
+msgstr "Add sources and change what they capture while &transmitting"
 
 #: guyrapu/ui/preferencias_mcp.py
 msgid "Todavía no hay pedidos de una aplicación de IA."

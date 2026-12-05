@@ -80,6 +80,7 @@ _FILAS_SIMPLES = (
 ) + OPCIONES_MUSICA + (
     ("chk_mcp_activo", "mcp", "activo"),
     ("chk_mcp_solo_mirar", "mcp", "solo_mirar"),
+    ("chk_mcp_fuentes_en_vivo", "mcp", "fuentes_en_vivo"),
     ("cho_mcp_avisos", "mcp", "avisos"),
 )
 _PUERTO_FABRICA = catalogo_ajustes.fabrica(catalogo_ajustes.ajuste("overlay", "puerto"))
@@ -101,6 +102,8 @@ class PreferenciasDialog(wx.Dialog):
         # el estado real de los controles de Aplicaciones de IA.
         self._config.setdefault("mcp_activo", config_mcp.activo())
         self._config.setdefault("mcp_solo_mirar", config_mcp.solo_mirar())
+        self._config.setdefault(
+            "mcp_fuentes_en_vivo", config_mcp.fuentes_en_vivo())
         self._config.setdefault("mcp_avisos", config_mcp.avisos())
         self._ruta = paths.config_ini()
         self._cambios = False

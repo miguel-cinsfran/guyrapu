@@ -337,6 +337,7 @@ LEIDAS_FUERA = {
     ("sesion", "version_escena_global"): "la lee y la escribe la migración de escena fuera de la app (migracion_escena_global.py)",
     ("mcp", "activo"): "la lee config_mcp.activo (config_mcp.py)",
     ("mcp", "solo_mirar"): "la lee config_mcp.solo_mirar (config_mcp.py)",
+    ("mcp", "fuentes_en_vivo"): "la lee config_mcp.fuentes_en_vivo (config_mcp.py)",
     ("mcp", "avisos"): "la lee config_mcp.avisos (config_mcp.py)",
 }
 

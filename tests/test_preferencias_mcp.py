@@ -33,7 +33,8 @@ class TestPaginaMCP(unittest.TestCase):
         parche.__enter__()
         self.addCleanup(parche.__exit__, None, None, None)
 
-    def escribir_config(self, activo, solo_mirar, avisos=None):
+    def escribir_config(self, activo, solo_mirar, avisos=None,
+                        fuentes_en_vivo=None):
         lineas = [
             "[mcp]",
             f"activo = {str(activo).lower()}",
@@ -41,6 +42,8 @@ class TestPaginaMCP(unittest.TestCase):
         ]
         if avisos is not None:
             lineas.append(f"avisos = {avisos}")
+        if fuentes_en_vivo is not None:
+            lineas.append(f"fuentes_en_vivo = {str(fuentes_en_vivo).lower()}")
         (self.datos / "config.ini").write_text(
             "\n".join(lineas) + "\n", encoding="utf-8")
 
@@ -67,6 +70,35 @@ class TestPaginaMCP(unittest.TestCase):
         texto = (self.datos / "config.ini").read_text(encoding="utf-8")
         self.assertIn("activo = false", texto)
         self.assertIn("solo_mirar = true", texto)
+
+    def test_la_casilla_de_fuentes_en_vivo_viene_marcada(self):
+        pagina = self._dialogo().pagina_mcp
+        self.assertTrue(pagina.chk_mcp_fuentes_en_vivo.GetValue())
+
+    def test_la_casilla_de_fuentes_en_vivo_muestra_el_ini(self):
+        self.escribir_config(activo=True, solo_mirar=False,
+                             fuentes_en_vivo=False)
+        pagina = self._dialogo().pagina_mcp
+        self.assertFalse(pagina.chk_mcp_fuentes_en_vivo.GetValue())
+
+    def test_guardar_escribe_fuentes_en_vivo(self):
+        dialogo = self._dialogo()
+        dialogo.pagina_mcp.chk_mcp_fuentes_en_vivo.SetValue(False)
+        with mock.patch.object(gui_preferencias._snd, "reproducir"), \
+                mock.patch.object(dialogo, "EndModal"):
+            dialogo._on_guardar(None)
+        texto = (self.datos / "config.ini").read_text(encoding="utf-8")
+        self.assertIn("fuentes_en_vivo = false", texto)
+
+    def test_la_casilla_de_fuentes_en_vivo_se_oculta_con_permitir(self):
+        pagina = self._dialogo().pagina_mcp
+        self.assertTrue(pagina.chk_mcp_fuentes_en_vivo.IsShown())
+        pagina.chk_mcp_activo.SetValue(False)
+        pagina._on_activo(None)
+        self.assertFalse(pagina.chk_mcp_fuentes_en_vivo.IsShown())
+        pagina.chk_mcp_activo.SetValue(True)
+        pagina._on_activo(None)
+        self.assertTrue(pagina.chk_mcp_fuentes_en_vivo.IsShown())
 
     def test_solo_mirar_aparece_solo_con_la_primera_marcada(self):
         pagina = self._dialogo().pagina_mcp
@@ -182,6 +214,9 @@ class TestPaginaMCP(unittest.TestCase):
         self.assertEqual(
             pagina.chk_mcp_solo_mirar.GetName(),
             "Solo mirar: la aplicación de IA no puede cambiar nada")
+        self.assertEqual(
+            pagina.chk_mcp_fuentes_en_vivo.GetName(),
+            "Agregar fuentes y cambiar lo que capturan mientras transmites")
         self.assertEqual(pagina.cho_mcp_cliente.GetName(), "Aplicación de IA")
         self.assertEqual(pagina.cho_mcp_avisos.GetName(),
                          "Avisar los cambios de la aplicación de IA")

@@ -54,6 +54,7 @@ class PaginaMCP:
         formulario.agregar_bloque(vs, self._fila_solo_mirar, junto=True)
 
         self._crear_avisos(p, vs)
+        self._crear_fuentes(p, vs)
 
         rotulo = fila_label(p, _("&Aplicación de IA:"))
         self.cho_mcp_cliente = lista_con_nombre(
@@ -99,6 +100,16 @@ class PaginaMCP:
                               formulario.ETIQUETA_A_CONTROL)
         formulario.agregar_bloque(vs, self._fila_avisos, junto=True)
 
+    def _crear_fuentes(self, p, vs):
+        etiqueta = _("Agregar fuentes y cambiar lo que capturan mientras "
+                     "&transmites")
+        self.chk_mcp_fuentes_en_vivo = wx.CheckBox(
+            p, label=etiqueta, name=nombre_de_etiqueta(etiqueta))
+        self._fila_fuentes_en_vivo = wx.BoxSizer(wx.VERTICAL)
+        self._fila_fuentes_en_vivo.Add(self.chk_mcp_fuentes_en_vivo, 0,
+                                       wx.EXPAND)
+        formulario.agregar_bloque(vs, self._fila_fuentes_en_vivo, junto=True)
+
     def _on_activo(self, event):
         self._mostrar_dependientes()
 
@@ -106,6 +117,7 @@ class PaginaMCP:
         visible = bool(self.chk_mcp_activo.GetValue())
         mostrar_fila(self._fila_solo_mirar, visible, self.chk_mcp_activo)
         mostrar_fila(self._fila_avisos, visible, self.chk_mcp_activo)
+        mostrar_fila(self._fila_fuentes_en_vivo, visible, self.chk_mcp_activo)
 
     def cliente_elegido(self):
         indice = self.cho_mcp_cliente.GetSelection()

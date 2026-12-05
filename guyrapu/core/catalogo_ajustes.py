@@ -208,6 +208,10 @@ AJUSTES: tuple[Ajuste, ...] = (
     Ajuste("mcp", "solo_mirar", "mcp_solo_mirar", bool,
            rotulo=N_("Solo mirar: la aplicación de IA no puede cambiar nada"),
            categoria=categorias_preferencias.APLICACIONES_DE_IA),
+    Ajuste("mcp", "fuentes_en_vivo", "mcp_fuentes_en_vivo", bool,
+           rotulo=N_("Agregar fuentes y cambiar lo que capturan mientras "
+                     "transmites"),
+           categoria=categorias_preferencias.APLICACIONES_DE_IA),
     Ajuste("mcp", "avisos", "mcp_avisos", str,
            opciones=config_mcp.MODOS,
            rotulo=N_("Avisar los cambios de la aplicación de IA"),

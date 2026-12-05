@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 
+from guyrapu.core import config_mcp
 from guyrapu.core.idioma import N_, _
 from guyrapu.mcp import clientes
 from guyrapu.mcp import obs_escena
@@ -66,6 +67,10 @@ AVISO = N_("{aplicacion} agregó {fuente} a la escena {escena}.")
 AVISO_OCULTA = N_(
     "{aplicacion} agregó {fuente} a la escena {escena}, oculta hasta "
     "comprobarla.")
+NO_EN_VIVO = N_(
+    "The user does not allow adding sources or changing what they capture in "
+    "the current scene while streaming. Do it in another scene and then "
+    "switch to it with scene_switch.")
 
 
 def esquema_opciones():
@@ -216,6 +221,17 @@ def entra_oculta(gestor, escena):
     return escena == gestor.escena_al_aire()
 
 
+def comprobar_en_vivo(gestor, escena):
+    """Rechaza la edición en la escena actual en vivo si el usuario no la permite."""
+    if config_mcp.fuentes_en_vivo():
+        return
+    if not gestor._pedir("GetStreamStatus").get("outputActive"):
+        return
+    if escena != gestor.escena_al_aire():
+        return
+    raise obs_cliente.ObsError(NO_EN_VIVO)
+
+
 def _respuesta(nombre, escena, que, oculta):
     if oculta:
         return OCULTA.format(fuente=nombre, escena=escena, que=que)
@@ -250,6 +266,7 @@ def agregar(argumentos, contexto, fabricante=None):
     valores = _valores(clave, argumentos)
     with obs_escena.abrir_gestor(fabricante) as gestor:
         escena = obs_escena.resolver_escena(gestor, argumentos.get("scene"))
+        comprobar_en_vivo(gestor, escena)
         ocupados = fuente_nueva.nombres_ocupados(gestor._pedir)
         if nombre.casefold() in {otro.casefold() for otro in ocupados}:
             raise obs_cliente.ObsError(NOMBRE_EN_USO.format(nombre=nombre))

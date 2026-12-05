@@ -2031,6 +2031,7 @@ class TestCategoriasDePreferencias(unittest.TestCase):
             ("musica", "pedidos_persona"), ("musica", "pedidos_total"),
             ("musica", "pedidos_responder"), ("musica", "pedidos_bloquear"),
             ("mcp", "activo"), ("mcp", "solo_mirar"), ("mcp", "avisos"),
+            ("mcp", "fuentes_en_vivo"),
         ]
         esperadas.extend(("estado", componente)
                           for componente in preferencias_estado.estado_sesion.COMPONENTES)

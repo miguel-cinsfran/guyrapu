@@ -26,7 +26,6 @@ from guyrapu.core import atajos_predeterminados
 from guyrapu.core import avisos_tiktok
 from guyrapu.core import paths
 
-# Orden canónico: sección -> lista ordenada de (clave, valor)
 _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
     ("voz", [
         ("motor", "sapi"),
@@ -233,6 +232,7 @@ _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
     ("mcp", [
         ("activo", "false"),
         ("solo_mirar", "false"),
+        ("fuentes_en_vivo", "true"),
         ("avisos", "sonido_y_texto"),
     ]),
 ]
