@@ -19407,3 +19407,90 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#: guyrapu/obs/fondo_lectura.py
+msgid "una parte pequeña"
+msgstr "a small part"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "un quinto"
+msgstr "a fifth"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "un cuarto"
+msgstr "a quarter"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "un tercio"
+msgstr "a third"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "la mitad"
+msgstr "half"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "dos tercios"
+msgstr "two thirds"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "tres cuartos"
+msgstr "three quarters"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "casi todo"
+msgstr "almost all"
+
+#. Traductores: fondo virtual, la persona está a la izquierda.
+#: guyrapu/obs/fondo_lectura.py
+msgid "a la izquierda"
+msgstr "on the left"
+
+#. Traductores: fondo virtual, la persona está a la derecha.
+#: guyrapu/obs/fondo_lectura.py
+msgid "a la derecha"
+msgstr "on the right"
+
+#. Traductores: fondo virtual, la persona está centrada.
+#: guyrapu/obs/fondo_lectura.py
+msgid "en el centro"
+msgstr "in the center"
+
+#. Traductores: fondo virtual, la captura no trae canal alfa.
+#: guyrapu/obs/fondo_lectura.py
+msgid "La captura no trae canal alfa: no se puede saber."
+msgstr "The capture has no alpha channel: it cannot be known."
+
+#. Traductores: fondo virtual, no se detecta a la persona.
+#: guyrapu/obs/fondo_lectura.py
+msgid "No se ve a nadie."
+msgstr "Nobody can be seen."
+
+#. Traductores: fondo virtual, el fondo sigue tapando a la persona.
+#: guyrapu/obs/fondo_lectura.py
+msgid "El fondo no se está eliminando."
+msgstr "The background is not being removed."
+
+#. Traductores: fondo virtual, {parte} es cuánto ocupa la persona y
+#. {lado} hacia qué lado está.
+#: guyrapu/obs/fondo_lectura.py
+#, python-brace-format
+msgid "Se te ve en {parte} del cuadro, {lado}."
+msgstr "You can be seen in {parte} of the picture, {lado}."
+
+#. Traductores: fondo virtual, {bordes} son los lados que toca.
+#: guyrapu/obs/fondo_lectura.py
+#, python-brace-format
+msgid "Toca el borde {bordes}."
+msgstr "Touches the {bordes} edge."
+
+#: guyrapu/obs/formas_fondo.py
+msgid "IA del complemento"
+msgstr "Plugin AI"
+
+#: guyrapu/obs/formas_fondo.py
+msgid "Tela verde"
+msgstr "Green screen"
+
+#: guyrapu/obs/formas_fondo.py
+msgid "NVIDIA"
+msgstr "NVIDIA"
+

@@ -8,10 +8,23 @@ Lo usa la revisión previa a transmitir con la captura ya decodificada.
 
 import struct
 import zlib
+from dataclasses import dataclass
 
 
 # Un píxel con algún canal por encima de esto ya es imagen, no negro.
 _UMBRAL_NEGRO = 16
+# Un píxel cuenta como opaco por encima de la mitad del alfa.
+_UMBRAL_OPACO = 127
+
+
+@dataclass(frozen=True, slots=True)
+class MedidaAlfa:
+    """Qué parte del PNG está opaca, en fracciones del ancho y el alto."""
+
+    tiene_alfa: bool
+    opacos: float
+    rectangulo: tuple
+    centro: tuple
 
 
 def _paeth(izquierda, arriba, diagonal) -> int:
@@ -139,6 +152,82 @@ def _pixeles_vacios(crudo: bytes, ancho, alto, color):
             return False
         anterior = linea
     return True
+
+
+def _opacos(crudo: bytes, ancho, alto, color):
+    """Cuenta y rectángulo de los píxeles opacos, o None si el largo no
+    coincide con las dimensiones de la cabecera."""
+    por_pixel = 3 if color == 2 else 4
+    paso = ancho * por_pixel
+    if len(crudo) != alto * (1 + paso):
+        return None
+    anterior = bytearray(paso)
+    desplazamiento = 0
+    cuenta = 0
+    izquierda = arriba = None
+    derecha = abajo = 0
+    for y in range(alto):
+        codigo = crudo[desplazamiento]
+        desplazamiento += 1
+        linea = bytearray(crudo[desplazamiento:desplazamiento + paso])
+        desplazamiento += paso
+        if not _revertir_filtro(codigo, linea, anterior, por_pixel):
+            return None
+        for x in range(ancho):
+            base = x * por_pixel
+            alfa = linea[base + 3] if color == 6 else 255
+            if alfa <= _UMBRAL_OPACO:
+                continue
+            cuenta += 1
+            if izquierda is None or x < izquierda:
+                izquierda = x
+            if x > derecha:
+                derecha = x
+            if arriba is None or y < arriba:
+                arriba = y
+            if y > abajo:
+                abajo = y
+        anterior = linea
+    return cuenta, izquierda, arriba, derecha, abajo
+
+
+def medir_alfa(datos: bytes) -> MedidaAlfa | None:
+    """Qué parte del PNG está opaca, o None si no se puede leer.
+
+    `opacos` es la fracción de píxeles con alfa mayor que 127. El
+    rectángulo y el centro van en fracciones del ancho y el alto. Un PNG
+    sin canal alfa deja `opacos` en 0.0 y el rectángulo en cero.
+    """
+    try:
+        trozos = _trozos_png(datos)
+        if trozos is None:
+            return None
+        (ancho, alto, profundidad, color, compresion, filtro, entrelazado,
+         idat) = trozos
+        if not _formato_soportado(profundidad, color, compresion, filtro,
+                                  entrelazado):
+            return None
+        if not _tamanio_razonable(ancho, alto):
+            return None
+        recuento = _opacos(zlib.decompress(idat), ancho, alto, color)
+        if recuento is None:
+            return None
+        cuenta, izquierda, arriba, derecha, abajo = recuento
+        if color == 2:
+            return MedidaAlfa(False, 0.0, (0.0, 0.0, 0.0, 0.0), (0.0, 0.0))
+        if not cuenta:
+            return MedidaAlfa(True, 0.0, (0.0, 0.0, 0.0, 0.0), (0.0, 0.0))
+        rectangulo = (
+            izquierda / ancho,
+            arriba / alto,
+            (derecha - izquierda + 1) / ancho,
+            (abajo - arriba + 1) / alto,
+        )
+        centro = (rectangulo[0] + rectangulo[2] / 2,
+                  rectangulo[1] + rectangulo[3] / 2)
+        return MedidaAlfa(True, cuenta / (ancho * alto), rectangulo, centro)
+    except Exception:
+        return None
 
 
 def imagen_vacia_png(datos: bytes) -> bool | None:

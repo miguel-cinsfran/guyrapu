@@ -8,7 +8,7 @@ import unittest
 import zlib
 
 from guyrapu.obs import obs_png
-from guyrapu.obs.obs_png import imagen_vacia_png
+from guyrapu.obs.obs_png import imagen_vacia_png, medir_alfa
 from guyrapu.obs.obs_prevuelo import EntradaAudio
 from tests.png_prueba import armar_png, png_plano
 
@@ -120,6 +120,53 @@ class ImagenVaciaPngTest(unittest.TestCase):
 
     def test_paeth_elige_arriba(self):
         self.assertEqual(obs_png._paeth(100, 0, 90), 0)
+
+
+class MedirAlfaTest(unittest.TestCase):
+    def test_todo_transparente_no_tiene_persona(self):
+        medidas = medir_alfa(png_plano(4, 4, (10, 20, 30, 0)))
+        self.assertIsNotNone(medidas)
+        self.assertTrue(medidas.tiene_alfa)
+        self.assertEqual(medidas.opacos, 0.0)
+        self.assertEqual(medidas.rectangulo, (0.0, 0.0, 0.0, 0.0))
+
+    def test_hay_alfa_aunque_este_todo_opaco(self):
+        medidas = medir_alfa(png_plano(2, 2, (10, 20, 30, 255)))
+        self.assertTrue(medidas.tiene_alfa)
+        self.assertEqual(medidas.opacos, 1.0)
+
+    def test_mitad_izquierda_opaca(self):
+        png = armar_png(4, 2, lambda x, y: (10, 20, 30, 255)
+                        if x < 2 else (10, 20, 30, 0))
+        medidas = medir_alfa(png)
+        self.assertTrue(medidas.tiene_alfa)
+        self.assertEqual(medidas.opacos, 0.5)
+        self.assertEqual(medidas.rectangulo, (0.0, 0.0, 0.5, 1.0))
+        self.assertEqual(medidas.centro, (0.25, 0.5))
+
+    def test_rectangulo_y_centro_en_fracciones(self):
+        png = armar_png(4, 4, lambda x, y: (10, 20, 30, 255)
+                        if x >= 2 and 1 <= y <= 2 else (10, 20, 30, 0))
+        medidas = medir_alfa(png)
+        self.assertEqual(medidas.rectangulo, (0.5, 0.25, 0.5, 0.5))
+        self.assertEqual(medidas.centro, (0.75, 0.5))
+
+    def test_el_alfa_bajo_no_cuenta_como_opaco(self):
+        png = armar_png(2, 2, lambda x, y: (10, 20, 30, 127))
+        medidas = medir_alfa(png)
+        self.assertEqual(medidas.opacos, 0.0)
+        png = armar_png(2, 2, lambda x, y: (10, 20, 30, 128))
+        medidas = medir_alfa(png)
+        self.assertEqual(medidas.opacos, 1.0)
+
+    def test_un_png_sin_alfa_no_llega_a_saberlo(self):
+        medidas = medir_alfa(png_plano(2, 2, (10, 20, 30), False))
+        self.assertIsNotNone(medidas)
+        self.assertFalse(medidas.tiene_alfa)
+
+    def test_un_png_roto_da_none(self):
+        self.assertIsNone(medir_alfa(b"esto no es un png"))
+        self.assertIsNone(medir_alfa(b""))
 
 
 if __name__ == "__main__":
