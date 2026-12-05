@@ -8288,9 +8288,11 @@ msgstr ""
 
 #: guyrapu/obs/revision_escena.py
 msgid ""
-"Para acomodar la escena, usa Aplicar diseño, en la pestaña Escena del Panel"
-" de OBS."
-msgstr "To arrange the scene, use Apply layout, on the Scene tab of the OBS panel."
+"Para ajustar la posición y el tamaño de las fuentes, usa Aplicar diseño, en"
+" la pestaña Escena del Panel de OBS."
+msgstr ""
+"To adjust the position and size of the sources, use Apply layout, on the "
+"Scene tab of the OBS panel."
 
 #: guyrapu/obs/revision_tarjeta.py
 #, python-brace-format
@@ -12854,11 +12856,11 @@ msgstr "Choose the profile to broadcast vertically first, in Preferences, Broadc
 #: guyrapu/ui/escena_version_vertical.py
 #, python-brace-format
 msgid ""
-"Ya existe la escena {escena} vertical. Para acomodarla, usa Aplicar diseño "
-"sobre ella."
+"Ya existe la escena {escena} vertical. Para ajustar sus fuentes, usa "
+"Aplicar diseño sobre ella."
 msgstr ""
-"The scene {escena} vertical already exists. To arrange it, use Apply layout"
-" on it."
+"The vertical scene {escena} already exists. To adjust its sources, use "
+"Apply layout on it."
 
 #: guyrapu/ui/escena_version_vertical.py
 msgid "Creando la versión vertical…"

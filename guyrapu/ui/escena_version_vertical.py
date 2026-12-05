@@ -24,8 +24,8 @@ MENSAJE_SIN_PERFIL = N_(
     "Elige primero el perfil para transmitir en vertical, en Preferencias, "
     "Transmisión.")
 MENSAJE_YA_EXISTE = N_(
-    "Ya existe la escena {escena} vertical. Para acomodarla, usa Aplicar "
-    "diseño sobre ella.")
+    "Ya existe la escena {escena} vertical. Para ajustar sus fuentes, usa "
+    "Aplicar diseño sobre ella.")
 MENSAJE_EMPEZANDO = N_("Creando la versión vertical…")
 MENSAJE_CANCELADA = N_("Versión vertical cancelada.")
 MENSAJE_CREADA = N_(

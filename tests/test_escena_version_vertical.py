@@ -166,8 +166,8 @@ class CrearTest(unittest.TestCase):
         escena_version_vertical.crear(pagina)
         self.assertEqual(
             self.anuncios,
-            ["Ya existe la escena Escena vertical. Para acomodarla, usa "
-             "Aplicar diseño sobre ella."])
+            ["Ya existe la escena Escena vertical. Para ajustar sus fuentes, "
+             "usa Aplicar diseño sobre ella."])
         escena_version_vertical.escenas_obs.duplicar.assert_not_called()
 
     def test_crea_con_las_mismas_fuentes_aplica_el_diseno_y_vuelve(self):
