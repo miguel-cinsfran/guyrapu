@@ -141,7 +141,8 @@ class TestServidorLocal(unittest.TestCase):
         abrir = _abrir_con(
             lambda estado: [("/callback", {"code": CODIGO, "state": estado})],
             salida, visto)
-        codigo, redirect_uri = oauth.esperar_codigo(abrir, plazo=5)
+        codigo, redirect_uri = oauth.esperar_codigo(
+            abrir, plazo=5, puertos=(0,))
         self.assertEqual(codigo, CODIGO)
         self.assertTrue(redirect_uri.startswith("http://127.0.0.1:"))
         self.assertTrue(redirect_uri.endswith(oauth.RUTA_VUELTA))
@@ -157,7 +158,8 @@ class TestServidorLocal(unittest.TestCase):
                 ("/otra", {"code": CODIGO, "state": estado}),
                 ("/callback", {"code": CODIGO, "state": estado}),
             ], salida)
-        codigo, _redirect_uri = oauth.esperar_codigo(abrir, plazo=5)
+        codigo, _redirect_uri = oauth.esperar_codigo(
+            abrir, plazo=5, puertos=(0,))
         self.assertEqual(codigo, CODIGO)
         self.assertTrue(_hasta(lambda: len(salida) == 2))
         self.assertEqual(salida[0][0], 404)
@@ -170,7 +172,8 @@ class TestServidorLocal(unittest.TestCase):
                 ("/callback", {"code": CODIGO, "state": "equivocado"}),
                 ("/callback", {"code": CODIGO, "state": estado}),
             ], salida)
-        codigo, _redirect_uri = oauth.esperar_codigo(abrir, plazo=5)
+        codigo, _redirect_uri = oauth.esperar_codigo(
+            abrir, plazo=5, puertos=(0,))
         self.assertEqual(codigo, CODIGO)
         self.assertTrue(_hasta(lambda: len(salida) == 2))
         self.assertEqual(salida[0][0], 400)
@@ -183,7 +186,7 @@ class TestServidorLocal(unittest.TestCase):
                 ("/callback", {"error": "access_denied", "state": estado})],
             salida)
         with self.assertRaises(oauth.InicioCancelado):
-            oauth.esperar_codigo(abrir, plazo=5)
+            oauth.esperar_codigo(abrir, plazo=5, puertos=(0,))
         self.assertTrue(_hasta(lambda: len(salida) == 1))
         self.assertEqual(salida[0][0], 200)
         self.assertIn("No se completó el inicio de sesión", salida[0][1])
@@ -192,7 +195,7 @@ class TestServidorLocal(unittest.TestCase):
         puerto = {}
         with self.assertRaises(oauth.PlazoVencido):
             oauth.esperar_codigo(lambda url: _solo_puerto(url, puerto),
-                                 plazo=1.0)
+                                 plazo=1.0, puertos=(0,))
         with socket.socket() as libre:
             libre.bind(("127.0.0.1", puerto["puerto"]))
 
@@ -200,7 +203,8 @@ class TestServidorLocal(unittest.TestCase):
         parada = threading.Event()
         parada.set()
         with self.assertRaises(oauth.PlazoVencido):
-            oauth.esperar_codigo(lambda url: None, plazo=5, parada=parada)
+            oauth.esperar_codigo(lambda url: None, plazo=5, parada=parada,
+                                 puertos=(0,))
 
     def test_p4_la_parada_corta_la_espera_y_libera_el_puerto(self):
         parada = threading.Event()
@@ -212,39 +216,40 @@ class TestServidorLocal(unittest.TestCase):
 
         inicio = time.monotonic()
         with self.assertRaises(oauth.PlazoVencido):
-            oauth.esperar_codigo(abrir, plazo=60, parada=parada)
+            oauth.esperar_codigo(abrir, plazo=60, parada=parada, puertos=(0,))
         self.assertLess(time.monotonic() - inicio, 3.0)
         with socket.socket() as libre:
             libre.bind(("127.0.0.1", puerto["puerto"]))
 
     def test_p2_puerto_ocupado_usa_el_siguiente(self):
-        ocupado = _ocupar(oauth.PUERTOS[0])
+        ocupado = _ocupar_libre()
         if ocupado is None:
-            self.skipTest(f"el puerto {oauth.PUERTOS[0]} ya está ocupado")
+            self.skipTest("no se pudo reservar un puerto libre")
         self.addCleanup(ocupado.close)
-        if not _libre(oauth.PUERTOS[1]):
-            self.skipTest(f"el puerto {oauth.PUERTOS[1]} ya está ocupado")
+        primero = ocupado.getsockname()[1]
         salida = []
         abrir = _abrir_con(
             lambda estado: [("/callback", {"code": CODIGO, "state": estado})],
             salida)
-        codigo, redirect_uri = oauth.esperar_codigo(abrir, plazo=5)
+        codigo, redirect_uri = oauth.esperar_codigo(
+            abrir, plazo=5, puertos=(primero, 0))
         self.assertEqual(codigo, CODIGO)
-        self.assertEqual(urlsplit(redirect_uri).port, oauth.PUERTOS[1])
+        self.assertNotEqual(urlsplit(redirect_uri).port, primero)
 
     def test_p2_los_dos_puertos_ocupados_es_error_propio(self):
         ocupados = []
         try:
-            for puerto in oauth.PUERTOS:
-                tomado = _ocupar(puerto)
+            for _ in range(2):
+                tomado = _ocupar_libre()
                 if tomado is None:
-                    self.skipTest(f"el puerto {puerto} ya está ocupado")
+                    self.skipTest("no se pudo reservar un puerto libre")
                 ocupados.append(tomado)
         finally:
             for tomado in ocupados:
                 self.addCleanup(tomado.close)
+        puertos = tuple(tomado.getsockname()[1] for tomado in ocupados)
         with self.assertRaises(oauth.PuertosOcupados) as salida:
-            oauth.esperar_codigo(lambda url: None, plazo=1)
+            oauth.esperar_codigo(lambda url: None, plazo=1, puertos=puertos)
         self.assertIn("47615", str(salida.exception))
         self.assertIn("47616", str(salida.exception))
 
@@ -254,22 +259,15 @@ def _solo_puerto(url, destino):
     destino["puerto"] = urlsplit(consulta["redirect_uri"][0]).port
 
 
-def _ocupar(puerto):
+def _ocupar_libre():
+    """Socket que ocupa un puerto libre que da el sistema."""
     tomado = socket.socket()
     try:
-        tomado.bind(("127.0.0.1", puerto))
+        tomado.bind(("127.0.0.1", 0))
     except OSError:
         tomado.close()
         return None
     return tomado
-
-
-def _libre(puerto):
-    sonda = _ocupar(puerto)
-    if sonda is None:
-        return False
-    sonda.close()
-    return True
 
 
 class TestServicio(unittest.TestCase):
@@ -399,7 +397,8 @@ class TestSinSecretos(unittest.TestCase):
         errores = io.StringIO()
         with self.assertLogs(oauth.logger, level="DEBUG") as registro, \
                 contextlib.redirect_stderr(errores):
-            codigo, _redirect_uri = oauth.esperar_codigo(abrir, plazo=5)
+            codigo, _redirect_uri = oauth.esperar_codigo(abrir, plazo=5,
+                                                     puertos=(0,))
         textos = "\n".join(registro.output) + errores.getvalue()
         self.assertNotIn(codigo, textos)
         self.assertNotIn(visto["state"], textos)

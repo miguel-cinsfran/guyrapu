@@ -3,6 +3,7 @@
 """Pruebas de la cuenta de Restream: conectar, desconectar y canales."""
 
 import contextlib
+import functools
 import http.server
 import json
 import tempfile
@@ -93,8 +94,13 @@ class TestCuenta(unittest.TestCase):
         self.addCleanup(cuenta._reiniciar)
 
     def _conectar(self, visto=None):
+        # El puerto de vuelta lo elige el sistema: la tanda corre grupos en
+        # procesos paralelos y los puertos fijos los comparten con otras
+        # pruebas de OAuth.
+        esperar = functools.partial(oauth.esperar_codigo, puertos=(0,))
         with _servicio() as servicio, \
-                mock.patch.object(oauth, "SERVICIO", servicio):
+                mock.patch.object(oauth, "SERVICIO", servicio), \
+                mock.patch.object(oauth, "esperar_codigo", esperar):
             cuenta.conectar(abrir=_abrir_con(visto))
 
     def _sesion_conectada(self):
