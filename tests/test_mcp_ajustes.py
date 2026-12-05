@@ -195,9 +195,12 @@ class TestCambiar(unittest.TestCase):
         self.contexto = _contexto(
             self.config, aplicador=self.aplicador, avisos=self.avisos)
 
-    def _cambiar(self, clave, valor):
+    def _cambiar(self, clave, valor, cliente=None):
+        contexto = self.contexto
+        if cliente is not None:
+            contexto = {**contexto, "client": cliente}
         return ajustes_mcp.cambiar(
-            {"key": clave, "value": valor}, self.contexto)
+            {"key": clave, "value": valor}, contexto)
 
     def test_p2_cambia_un_ajuste_valido(self):
         partes = self._cambiar("ui.tamanio_fuente_chat", "18")
@@ -307,6 +310,13 @@ class TestCambiar(unittest.TestCase):
         self._cambiar("ui.tamanio_fuente_chat", "18")
         self.assertEqual(self.avisos, [
             "Una aplicación de IA cambió Tamaño de letra del chat, en "
+            "Interfaz, a 18."])
+
+    def test_el_aviso_empieza_con_el_nombre_del_cliente(self):
+        self._cambiar("ui.tamanio_fuente_chat", "18",
+                      cliente="claude-code")
+        self.assertEqual(self.avisos, [
+            "Claude Code cambió Tamaño de letra del chat, en "
             "Interfaz, a 18."])
 
     def test_p8_una_casilla_se_dice_con_si_o_no(self):

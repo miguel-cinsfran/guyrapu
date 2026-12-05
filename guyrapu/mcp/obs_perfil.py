@@ -15,6 +15,7 @@ import dataclasses
 import json
 
 from guyrapu.core.idioma import N_, _
+from guyrapu.mcp import clientes
 from guyrapu.obs import ajustes_perfil, codificadores_obs, obs_panel, perfiles_obs
 
 NADA_QUE_CAMBIAR = N_("Nothing to change.")
@@ -25,7 +26,7 @@ AVANZADO = N_(
 SIN_CODIFICADOR = N_(
     "Este equipo no tiene disponible el codificador {codificador}.")
 CAMBIO = N_(
-    "Una aplicación de IA cambió el perfil {perfil} de OBS: {cambios}.")
+    "{aplicacion} cambió el perfil {perfil} de OBS: {cambios}.")
 DETALLE = N_("{ajuste} de {antes} a {despues}")
 CAMBIO_IA = N_(
     "Profile {perfil} changed: {cambios}. To undo, call obs_profile_set "
@@ -177,7 +178,7 @@ def _frase_ia(perfil, cambios):
         deshacer=json.dumps(deshacer, ensure_ascii=False))
 
 
-def cambiar(argumentos, fabricante=None, avisar=None):
+def cambiar(argumentos, fabricante=None, avisar=None, aplicacion=None):
     """Aplica los ajustes pedidos y devuelve las partes para la IA."""
     pedidos = {nombre: argumentos[nombre]
                for nombre, _etiqueta, _regla in CAMPOS
@@ -200,5 +201,6 @@ def cambiar(argumentos, fabricante=None, avisar=None):
         perfiles_obs.guardar_ajustes(cliente, nuevos, objetivo)
         if avisar is not None:
             avisar(_(CAMBIO).format(
+                aplicacion=clientes.nombre(aplicacion),
                 perfil=objetivo, cambios=_frase_cambios(cambios)))
         return [{"text": _frase_ia(objetivo, cambios)}]

@@ -52,10 +52,18 @@ async def _listar(_contexto, _parametros):
     return types.ListToolsResult(tools=_herramientas())
 
 
-async def _llamar(_contexto, parametros):
+async def _llamar(contexto, parametros):
     contenido, error = await anyio.to_thread.run_sync(
-        _pedir, parametros.name, parametros.arguments or {})
+        _pedir, parametros.name, parametros.arguments or {},
+        _cliente(contexto))
     return types.CallToolResult(content=contenido, is_error=error)
+
+
+def _cliente(contexto):
+    """El nombre con que se presentó el cliente en `initialize`, o None."""
+    parametros = contexto.session.client_params
+    info = parametros.client_info if parametros is not None else None
+    return info.name if info is not None else None
 
 
 def _contenido(parte):
@@ -77,7 +85,7 @@ def _leer_linea(conexion):
     return datos.split(b"\n", 1)[0].decode("utf-8")
 
 
-def _pedir(nombre, argumentos):
+def _pedir(nombre, argumentos, cliente=None):
     abierta = puerta.leer()
     if abierta is None:
         return [types.TextContent(text=CERRADO)], True
@@ -86,9 +94,10 @@ def _pedir(nombre, argumentos):
         with socket.create_connection(
                 ("127.0.0.1", puerto), timeout=CONECTAR) as conexion:
             conexion.settimeout(LEER)
-            pedido = json.dumps(
-                {"key": clave, "tool": nombre, "arguments": argumentos})
-            conexion.sendall((pedido + "\n").encode("utf-8"))
+            pedido = {"key": clave, "tool": nombre, "arguments": argumentos}
+            if cliente is not None:
+                pedido["client"] = cliente
+            conexion.sendall((json.dumps(pedido) + "\n").encode("utf-8"))
             linea = _leer_linea(conexion)
     except OSError:
         return [types.TextContent(text=CERRADO)], True

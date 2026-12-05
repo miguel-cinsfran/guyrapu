@@ -71,10 +71,12 @@ class TestCambiar(unittest.TestCase):
         obs_escena._RESTABLECIMIENTO = (
             restablecimiento.RegistroRestablecimiento())
 
-    def _cambiar(self, dobles, argumentos, avisos):
+    def _cambiar(self, dobles, argumentos, avisos, contexto=None):
+        base = {"avisar": avisos.append}
+        if contexto:
+            base.update(contexto)
         return obs_escena.cambiar(
-            argumentos, {"avisar": avisos.append},
-            fabricante=_fabricante(dobles))
+            argumentos, base, fabricante=_fabricante(dobles))
 
     def test_sin_nada_para_cambiar_no_toca_ni_avisa(self):
         dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)
@@ -236,6 +238,16 @@ class TestCambiar(unittest.TestCase):
         texto = respuesta[0]["text"]
         self.assertIn("Juego", texto)
         self.assertIn("Problems:", texto)
+
+    def test_el_aviso_del_cambio_empieza_con_el_nombre_del_cliente(self):
+        dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)
+        avisos = []
+        self._cambiar(
+            dobles, {"source": "Juego", "visible": False}, avisos,
+            contexto={"client": "claude-code"})
+        self.assertEqual(
+            avisos, ["Claude Code cambió Juego en la escena "
+                     "Escena: oculta."])
 
     def test_el_lugar_va_con_minuscula_inicial_en_la_frase(self):
         dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)

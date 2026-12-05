@@ -27,12 +27,15 @@ def _leer_linea(conexion):
     return datos.split(b"\n", 1)[0].decode("utf-8")
 
 
-def _pedir(puerto, clave, herramienta, argumentos=None, timeout=3.0):
+def _pedir(puerto, clave, herramienta, argumentos=None, timeout=3.0,
+           cliente=None):
     with socket.create_connection(("127.0.0.1", puerto), timeout=timeout) as conexion:
         conexion.settimeout(timeout)
-        pedido = json.dumps(
-            {"key": clave, "tool": herramienta, "arguments": argumentos or {}})
-        conexion.sendall((pedido + "\n").encode("utf-8"))
+        pedido = {"key": clave, "tool": herramienta,
+                  "arguments": argumentos or {}}
+        if cliente is not None:
+            pedido["client"] = cliente
+        conexion.sendall((json.dumps(pedido) + "\n").encode("utf-8"))
         linea = _leer_linea(conexion)
     return json.loads(linea)
 
@@ -62,6 +65,22 @@ class TestCanal(unittest.TestCase):
         respuesta = _pedir(puerto, "a" * 48, "status_get")
         self.assertIs(respuesta["ok"], True)
         self.assertEqual(respuesta["parts"][0]["text"], "eco status_get")
+
+    def test_p1_el_pedido_lleva_el_nombre_del_cliente_al_despachar(self):
+        vistos = []
+        _canal, puerto = self._arrancar(
+            despachar=lambda pedido, plazo: vistos.append(pedido) or
+            {"ok": True, "parts": [{"text": "eco"}]})
+        _pedir(puerto, "a" * 48, "status_get", cliente="claude-code")
+        self.assertEqual(vistos[0].get("client"), "claude-code")
+
+    def test_p1_un_pedido_sin_el_campo_sigue_andando_sin_nombre(self):
+        vistos = []
+        _canal, puerto = self._arrancar(
+            despachar=lambda pedido, plazo: vistos.append(pedido) or
+            {"ok": True, "parts": [{"text": "eco"}]})
+        _pedir(puerto, "a" * 48, "status_get")
+        self.assertNotIn("client", vistos[0])
 
     def test_con_la_clave_mala_rechaza(self):
         _canal, puerto = self._arrancar()

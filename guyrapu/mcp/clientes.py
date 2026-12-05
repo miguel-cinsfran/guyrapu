@@ -1,10 +1,11 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Qué pide cada aplicación de IA para usar Guyrapu.
+"""Qué se sabe de cada aplicación de IA que usa Guyrapu.
 
-Una sola razón para cambiar: el texto con el que se configura cada
-aplicación de IA. Es un registro: sumar una aplicación es sumar su entrada.
-Puro: sin wx, para que lo lean la interfaz y las pruebas sin ventanas.
+Una sola razón para cambiar: lo que se conoce de cada aplicación de IA, el
+texto con el que se configura y el nombre con el que se presenta. Es un
+registro: sumar una aplicación es sumar su entrada. Puro: sin wx, para que
+lo lean la interfaz y las pruebas sin ventanas.
 """
 
 from __future__ import annotations
@@ -12,14 +13,48 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 
-from guyrapu.core.idioma import N_
-
+from guyrapu.core.idioma import N_, _
 
 # Las formas del texto que se copia.
 CLAUDE = "claude"
 CODEX = "codex"
 OPENCODE = "opencode"
 MCP_SERVERS = "mcpServers"
+
+# El nombre con que se presenta cada cliente en `initialize`, y cómo se dice.
+# Medido el 05/12/2026 para `claude-code` y `opencode`; `codex-mcp-client` y
+# `claude-ai` van con el nombre de su binario y su documentación.
+NOMBRES = {
+    "claude-code": N_("Claude Code"),
+    "claude-ai": N_("Claude"),
+    "opencode": N_("opencode"),
+    "codex-mcp-client": N_("Codex"),
+}
+GENERICO = N_("Una aplicación de IA")
+MAX_NOMBRE = 40
+_PERMITIDOS = frozenset(" .-_")
+
+
+def presentado(valor):
+    """El nombre que se presentó, limpio para poder anotarlo o leerlo."""
+    if not isinstance(valor, str):
+        return ""
+    return "".join(
+        caracter for caracter in valor
+        if caracter.isalnum() or caracter in _PERMITIDOS
+    ).strip()[:MAX_NOMBRE].strip()
+
+
+def nombre(valor):
+    """Cómo se dice la aplicación que se presentó, o el genérico."""
+    if isinstance(valor, str) and valor in NOMBRES:
+        return _(NOMBRES[valor])
+    return presentado(valor) or _(GENERICO)
+
+
+def de_contexto(contexto):
+    """Cómo se dice la aplicación que hizo el pedido, leída del contexto."""
+    return nombre(contexto.get("client"))
 
 
 @dataclass(frozen=True)

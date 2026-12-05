@@ -54,6 +54,12 @@ def _cambiar(cliente, argumentos, avisos):
         argumentos, fabricante=_fabricante(cliente), avisar=avisos)
 
 
+def _cambiar_por(cliente, argumentos, avisos, presentado):
+    return obs_perfil.cambiar(
+        argumentos, fabricante=_fabricante(cliente), avisar=avisos,
+        aplicacion=presentado)
+
+
 class TestCambiar(unittest.TestCase):
 
     def setUp(self):
@@ -181,7 +187,8 @@ class TestCambiar(unittest.TestCase):
             respuesta = modulo_atender.atender(
                 {"tool": "obs_profile_set", "arguments": {"fps": 60}},
                 {**CONTEXTO, "avisar": avisos}, solo_mirar=lambda: False)
-        cambiar.assert_called_once_with({"fps": 60}, avisar=avisos)
+        cambiar.assert_called_once_with(
+            {"fps": 60}, avisar=avisos, aplicacion=None)
         self.assertIs(respuesta["ok"], True)
 
     def test_p5_avisa_y_responde_el_antes_para_deshacer(self):
@@ -200,6 +207,14 @@ class TestCambiar(unittest.TestCase):
                  Avisos())
         despues = perfiles_obs.leer_ajustes(cliente, "A")
         self.assertEqual((despues.fps, despues.preset), (30, "veryfast"))
+
+    def test_el_aviso_empieza_con_el_nombre_del_cliente(self):
+        cliente = self._cliente(("A",), actual="A")
+        avisos = Avisos()
+        _cambiar_por(cliente, {"fps": 60}, avisos, "claude-code")
+        self.assertEqual(avisos.llamadas, [
+            "Claude Code cambió el perfil A de OBS: "
+            "fotogramas por segundo de 30 a 60."])
 
     def test_si_los_valores_ya_eran_esos_no_guarda_ni_avisa(self):
         cliente = self._cliente(("A",), actual="A")

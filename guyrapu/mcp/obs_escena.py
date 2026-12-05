@@ -14,6 +14,7 @@ import contextlib
 from dataclasses import dataclass
 
 from guyrapu.core.idioma import N_, _
+from guyrapu.mcp import clientes
 from guyrapu.obs import (consultas_transmision, fuentes_obs, obs_cliente,
                          obs_disposicion, obs_panel, restablecimiento,
                          revision_escena, tamano_relativo,
@@ -347,10 +348,10 @@ def cambiar(argumentos, contexto, fabricante=None):
         textos_en = [texto for _es, texto in realizados]
         if textos_es:
             avisar(_(
-                "Una aplicación de IA cambió {fuente} en la escena {escena}: "
+                "{aplicacion} cambió {fuente} en la escena {escena}: "
                 "{cambios}.").format(
-                    fuente=fuente, escena=escena,
-                    cambios=", ".join(textos_es)))
+                    aplicacion=clientes.de_contexto(contexto), fuente=fuente,
+                    escena=escena, cambios=", ".join(textos_es)))
         elif sin_tamano:
             avisar(_(SIN_TAMANO).format(fuente=fuente))
         return [{"text": _respuesta(
@@ -367,6 +368,7 @@ def _reponer_ultimo(escena, previo):
 def deshacer(argumentos, contexto, fabricante=None):
     """Deshace el último paso que hizo la IA desde que se abrió el canal."""
     avisar = contexto["avisar"]
+    aplicacion = clientes.de_contexto(contexto)
     with abrir_gestor(fabricante) as gestor:
         comprobar_transmision(gestor)
         paso = _PASOS.ultimo
@@ -381,20 +383,20 @@ def deshacer(argumentos, contexto, fabricante=None):
             _PASOS.sacar()
             if es_disposicion:
                 avisar(_(
-                    "Una aplicación de IA deshizo la disposición {disposicion} "
-                    "de la escena {escena}.").format(
-                        disposicion=nombre, escena=escena_paso))
+                    "{aplicacion} deshizo la disposición {disposicion} de la "
+                    "escena {escena}.").format(
+                        aplicacion=aplicacion, disposicion=nombre, escena=escena_paso))
                 return [{"text": DESHECHO_DISPOSICION.format(
                     disposicion=nombre, escena=escena_paso)}]
             avisar(_(
-                "Una aplicación de IA deshizo el diseño {diseno} de la "
-                "escena {escena}.").format(
-                    diseno=nombre, escena=escena_paso))
+                "{aplicacion} deshizo el diseño {diseno} de la escena "
+                "{escena}.").format(
+                    aplicacion=aplicacion, diseno=nombre, escena=escena_paso))
             return [{"text": DESHECHO_DISENO.format(
                 diseno=nombre, escena=escena_paso)}]
         cambio = paso.pila.deshacer(gestor)
         _PASOS.sacar()
         avisar(_(
-            "Una aplicación de IA deshizo su último cambio en "
-            "{fuente}.").format(fuente=cambio.fuente))
+            "{aplicacion} deshizo su último cambio en "
+            "{fuente}.").format(aplicacion=aplicacion, fuente=cambio.fuente))
         return [{"text": DESHECHO.format(fuente=cambio.fuente)}]

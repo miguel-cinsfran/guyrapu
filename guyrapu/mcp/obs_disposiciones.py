@@ -10,6 +10,7 @@ lee OBS y borrar no lo toca: ninguna de las dos interrumpe una transmisión.
 from __future__ import annotations
 
 from guyrapu.core.idioma import N_, _
+from guyrapu.mcp import clientes
 from guyrapu.mcp import obs_escena
 from guyrapu.obs import (catalogo_disenos, disposiciones_propias,
                          disenos_guardados, obs_cliente)
@@ -91,8 +92,10 @@ def guardar(argumentos, contexto, fabricante=None):
         disposicion = disposiciones_propias.capturar(gestor, escena)
     disposiciones_propias.guardar(nombre, disposicion)
     avisar(_(
-        "Una aplicación de IA guardó la disposición {nombre} de la escena "
-        "{escena}.").format(nombre=nombre, escena=escena))
+        "{aplicacion} guardó la disposición {nombre} de la escena "
+        "{escena}.").format(
+            aplicacion=clientes.de_contexto(contexto),
+            nombre=nombre, escena=escena))
     return [{"text": GUARDADA.format(nombre=nombre, escena=escena)}]
 
 
@@ -109,6 +112,7 @@ def borrar(argumentos, contexto):
             or "none"))
     disposiciones_propias.borrar(nombre)
     avisar(_(
-        "Una aplicación de IA borró la disposición {nombre}.").format(
+        "{aplicacion} borró la disposición {nombre}.").format(
+            aplicacion=clientes.de_contexto(contexto),
             nombre=nombre))
     return [{"text": BORRADA.format(nombre=nombre)}]

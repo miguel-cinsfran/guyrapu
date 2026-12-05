@@ -184,8 +184,11 @@ class Canal:
         if not isinstance(argumentos, dict):
             return {"ok": False, "parts": [{"text": "The arguments must be an object."}]}
         plazo = time.monotonic() + self._timeout_respuesta
-        return self._despachar(
-            {"tool": herramienta, "arguments": argumentos}, plazo)
+        despacho = {"tool": herramienta, "arguments": argumentos}
+        cliente = pedido.get("client")
+        if isinstance(cliente, str):
+            despacho["client"] = cliente
+        return self._despachar(despacho, plazo)
 
     def _rechazo(self, conexion, texto):
         self._responder(conexion, {"ok": False, "parts": [{"text": texto}]})

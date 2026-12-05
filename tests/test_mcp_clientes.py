@@ -5,6 +5,7 @@
 import json
 import unittest
 
+from guyrapu.core import idioma
 from guyrapu.mcp import clientes
 
 
@@ -57,6 +58,30 @@ class TestConfiguracion(unittest.TestCase):
                 else:
                     self.assertEqual(
                         cliente.indicacion, clientes.INDICACION_OTRA)
+
+
+class TestNombre(unittest.TestCase):
+
+    def setUp(self):
+        idioma.instalar(idioma.IDIOMA_ORIGINAL)
+        self.addCleanup(idioma._reiniciar)
+
+    def test_p2_cada_conocido_se_dice_como_se_escribe(self):
+        self.assertEqual(clientes.nombre("claude-code"), "Claude Code")
+        self.assertEqual(clientes.nombre("claude-ai"), "Claude")
+        self.assertEqual(clientes.nombre("opencode"), "opencode")
+        self.assertEqual(clientes.nombre("codex-mcp-client"), "Codex")
+
+    def test_p2_un_desconocido_se_dice_tal_cual_limpio_y_recortado(self):
+        self.assertEqual(clientes.nombre("  Mi\\Cliente\n"), "MiCliente")
+        self.assertEqual(clientes.nombre("a" * 60), "a" * 40)
+        self.assertEqual(clientes.nombre("mi-cliente_2.0"), "mi-cliente_2.0")
+
+    def test_p2_vacio_o_ausente_es_una_aplicacion_de_ia(self):
+        for valor in ("", "   ", None, "\n\t", 7):
+            with self.subTest(valor=valor):
+                self.assertEqual(
+                    clientes.nombre(valor), clientes.GENERICO)
 
 
 if __name__ == "__main__":

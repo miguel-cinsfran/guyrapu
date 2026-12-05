@@ -36,8 +36,8 @@ def _primera_linea(error):
     return lineas[0] if lineas else repr(error)
 
 
-def _rechazo(herramienta, motivo):
-    registro.escribir(herramienta, motivo)
+def _rechazo(herramienta, motivo, cliente=None):
+    registro.escribir(herramienta, motivo, cliente)
     return {"ok": False, "parts": [{"text": motivo}]}
 
 
@@ -150,7 +150,9 @@ def _obs_profile_get(argumentos, contexto):
 
 
 def _obs_profile_set(argumentos, contexto):
-    return obs_perfil.cambiar(argumentos, avisar=contexto.get("avisar"))
+    return obs_perfil.cambiar(
+        argumentos, avisar=contexto.get("avisar"),
+        aplicacion=contexto.get("client"))
 
 
 def _problem_report_get(argumentos, contexto):
@@ -193,30 +195,34 @@ def atender(pedido, contexto, *, solo_mirar, plazo=None,
         else registro_herramientas
     nombre = pedido.get("tool")
     argumentos = pedido.get("arguments") or {}
+    cliente = pedido.get("client")
     if plazo is not None and time.monotonic() > plazo:
-        return _rechazo(nombre, VENCIDO)
+        return _rechazo(nombre, VENCIDO, cliente)
     entrada = next(
         (candidata for candidata in entradas
          if candidata["name"] == nombre), None)
     if entrada is None:
         return _rechazo(
-            nombre, N_("Unknown tool: {nombre}.").format(nombre=nombre))
+            nombre, N_("Unknown tool: {nombre}.").format(nombre=nombre),
+            cliente)
     try:
         solo = bool(solo_mirar())
     except Exception as error:
-        return _rechazo(nombre, _primera_linea(error))
+        return _rechazo(nombre, _primera_linea(error), cliente)
     if not entrada["lectura"] and solo:
-        return _rechazo(nombre, SOLO_MIRAR)
+        return _rechazo(nombre, SOLO_MIRAR, cliente)
     problema = _validar(entrada["input_schema"], argumentos)
     if problema is not None:
-        return _rechazo(nombre, problema)
+        return _rechazo(nombre, problema, cliente)
     manejador = ATENDER.get(nombre)
     if manejador is None:
         return _rechazo(
-            nombre, N_("Unknown tool: {nombre}.").format(nombre=nombre))
+            nombre, N_("Unknown tool: {nombre}.").format(nombre=nombre),
+            cliente)
     try:
-        partes = manejador(argumentos, {**contexto, "solo_mirar": solo})
+        partes = manejador(argumentos, {
+            **contexto, "solo_mirar": solo, "client": cliente})
     except Exception as error:
-        return _rechazo(nombre, _primera_linea(error))
-    registro.escribir(nombre)
+        return _rechazo(nombre, _primera_linea(error), cliente)
+    registro.escribir(nombre, cliente=cliente)
     return {"ok": True, "parts": partes}

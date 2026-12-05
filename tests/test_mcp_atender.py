@@ -107,6 +107,29 @@ class TestAtender(unittest.TestCase):
         self.assertIs(respuesta["ok"], False)
         self.assertIn("from", respuesta["parts"][0]["text"])
 
+    def test_p1_el_nombre_del_cliente_llega_al_contexto_del_manejador(self):
+        vistos = []
+
+        def espia(argumentos, contexto):
+            vistos.append(contexto.get("client"))
+            return [{"text": "ok"}]
+
+        registro = ({
+            "name": "fake_get",
+            "description": "prueba",
+            "input_schema": {
+                "type": "object", "properties": {},
+                "additionalProperties": False,
+            },
+            "lectura": True,
+        },)
+        with mock.patch.dict(modulo.ATENDER, {"fake_get": espia}):
+            self._atender(
+                {"tool": "fake_get", "arguments": {},
+                 "client": "claude-code"}, registro=registro)
+            self._atender(_pedido("fake_get"), registro=registro)
+        self.assertEqual(vistos, ["claude-code", None])
+
     def test_solo_mirar_rechaza_una_herramienta_de_escritura(self):
         registro = ({
             "name": "variable_set",
@@ -288,6 +311,14 @@ class TestRegistro(unittest.TestCase):
         self.assertTrue((Path(self._tmp.name) / "mcp.log.1").is_file())
         self.assertLess(ruta.stat().st_size, 1024)
         self.assertIn("\tstatus_get\tdone", ruta.read_text(encoding="utf-8"))
+
+    def test_p4_anota_el_nombre_presentado(self):
+        modulo.atender(
+            {"tool": "status_get", "arguments": {},
+             "client": "claude-code"},
+            CONTEXTO, solo_mirar=lambda: False)
+        linea = rutas_mcp.registro().read_text(encoding="utf-8")
+        self.assertIn("\tstatus_get\tdone\tclaude-code", linea)
 
 
 if __name__ == "__main__":

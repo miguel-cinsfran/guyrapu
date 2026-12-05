@@ -96,10 +96,12 @@ class TestDisenos(unittest.TestCase):
         self.addCleanup(self._redirigir.__exit__, None, None, None)
         obs_escena._PASOS = obs_escena.PilaPasos()
 
-    def _aplicar(self, dobles, argumentos, avisos):
+    def _aplicar(self, dobles, argumentos, avisos, contexto=None):
+        base = {**CONTEXTO, "avisar": avisos.append}
+        if contexto:
+            base.update(contexto)
         return obs_diseno.aplicar(
-            argumentos, {**CONTEXTO, "avisar": avisos.append},
-            fabricante=_fabricante(dobles))
+            argumentos, base, fabricante=_fabricante(dobles))
 
     def test_p1_lista_fabrica_y_guardados_con_nombre_clase_y_lugares(self):
         disenos_guardados.guardar_diseno(
@@ -256,6 +258,16 @@ class TestDisenos(unittest.TestCase):
         self.assertEqual(
             avisos[-1], "Una aplicación de IA deshizo el diseño Pantalla "
             "completa de la escena Escena.")
+
+    def test_el_aviso_del_diseno_empieza_con_el_nombre_del_cliente(self):
+        dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)
+        avisos = []
+        self._aplicar(
+            dobles, {"layout": _("Pantalla completa")}, avisos,
+            contexto={"client": "claude-code"})
+        self.assertEqual(
+            avisos, ["Claude Code aplicó el diseño Pantalla completa "
+                     "a la escena Escena."])
 
     def test_p10_diseno_y_fuente_que_no_existen_se_rechazan_con_la_lista(self):
         dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)

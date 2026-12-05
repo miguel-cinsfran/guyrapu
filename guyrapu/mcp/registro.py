@@ -12,11 +12,12 @@ from __future__ import annotations
 from datetime import datetime
 
 from guyrapu.core import rutas_mcp
+from guyrapu.mcp import clientes
 
 LIMITE = 1024 * 1024
 
 
-def escribir(herramienta, motivo=None):
+def escribir(herramienta, motivo=None, cliente=None):
     """Anota un pedido hecho (`done`) o rechazado, con su primer motivo."""
     ruta = rutas_mcp.registro()
     if ruta.exists() and ruta.stat().st_size > LIMITE:
@@ -26,5 +27,10 @@ def escribir(herramienta, motivo=None):
         lineas = str(motivo).splitlines()
         resultado = "refused: " + (lineas[0] if lineas else "")
     cuando = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    aplicacion = clientes.presentado(cliente) if cliente is not None else None
     with ruta.open("a", encoding="utf-8", newline="\n") as archivo:
-        archivo.write(f"{cuando}\t{herramienta}\t{resultado}\n")
+        if aplicacion is None:
+            archivo.write(f"{cuando}\t{herramienta}\t{resultado}\n")
+        else:
+            archivo.write(
+                f"{cuando}\t{herramienta}\t{resultado}\t{aplicacion}\n")

@@ -50,13 +50,17 @@ def _completos():
     return elementos
 
 
-def _contexto(avisos):
-    return {**CONTEXTO, "avisar": avisos.append}
+def _contexto(avisos, cliente=None):
+    base = {**CONTEXTO, "avisar": avisos.append}
+    if cliente is not None:
+        base["client"] = cliente
+    return base
 
 
-def _guardar(dobles, argumentos, avisos):
+def _guardar(dobles, argumentos, avisos, cliente=None):
     return obs_disposiciones.guardar(
-        argumentos, _contexto(avisos), fabricante=_fabricante(dobles))
+        argumentos, _contexto(avisos, cliente),
+        fabricante=_fabricante(dobles))
 
 
 def _aplicar(dobles, argumentos, avisos):
@@ -234,6 +238,17 @@ class TestDisposiciones(unittest.TestCase):
             "Una aplicación de IA deshizo la disposición Foto de la escena "
             "Escena.",
             "Una aplicación de IA borró la disposición Foto.",
+        ])
+
+    def test_los_avisos_empiezan_con_el_nombre_del_cliente(self):
+        dobles = self._dobles()
+        avisos = []
+        _guardar(dobles, {"name": "Foto"}, avisos, cliente="claude-code")
+        obs_disposiciones.borrar(
+            {"name": "Foto"}, _contexto(avisos, cliente="claude-code"))
+        self.assertEqual(avisos, [
+            "Claude Code guardó la disposición Foto de la escena Escena.",
+            "Claude Code borró la disposición Foto.",
         ])
 
 

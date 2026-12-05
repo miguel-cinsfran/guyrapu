@@ -14,6 +14,7 @@ from pathlib import Path
 
 from mcp import Client
 from mcp.client.stdio import StdioServerParameters
+import mcp_types as types
 
 from guyrapu.core import config
 from guyrapu.mcp import atender
@@ -187,11 +188,36 @@ class TestAyudante(unittest.TestCase):
         self.assertIs(estatus.is_error, True)
         self.assertEqual(estatus.content[0].text, ayudante.CERRADO)
 
+    def test_p1_manda_el_nombre_con_el_que_se_presento_el_cliente(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            datos = Path(tmp) / "datos"
+            python = Path(tmp) / "python"
+            datos.mkdir()
+            python.mkdir()
+            entorno = _entorno(datos, python)
+            vistos = []
 
-async def _conectar(entorno, accion, mode="auto"):
+            def despachar(pedido, plazo):
+                vistos.append(pedido)
+                return {"ok": True, "parts": [{"text": "eco"}]}
+
+            clave = puerta.nueva_clave()
+            canal = Canal(despachar, clave)
+            puerto = canal.iniciar()
+            self.addCleanup(canal.detener)
+            info = types.Implementation(name="claude-code", version="2")
+            with redirigir_rutas(datos):
+                puerta.escribir(puerto, clave)
+                estatus = asyncio.run(
+                    _conectar(entorno, _solo_estatus, info=info))
+        self.assertIs(estatus.is_error, False)
+        self.assertEqual(vistos[0].get("client"), "claude-code")
+
+
+async def _conectar(entorno, accion, mode="auto", info=None):
     async with Client(
             _parametros(entorno), read_timeout_seconds=30,
-            mode=mode) as cliente:
+            mode=mode, client_info=info) as cliente:
         return await accion(cliente)
 
 

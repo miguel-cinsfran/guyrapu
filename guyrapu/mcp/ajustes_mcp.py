@@ -17,6 +17,7 @@ from guyrapu.core import avisos_preferencias
 from guyrapu.core import catalogo_ajustes
 from guyrapu.core import categorias_preferencias
 from guyrapu.core.idioma import N_, _
+from guyrapu.mcp import clientes
 
 # Ninguna se cambia por MCP: las decide el usuario, o son secretas.
 BLOQUEADAS = (
@@ -251,8 +252,9 @@ def cambiar(argumentos, contexto):
     avisar = contexto.get("avisar")
     if avisar is not None:
         avisar(_(
-            "Una aplicación de IA cambió {rotulo}, en {categoria}, a "
+            "{aplicacion} cambió {rotulo}, en {categoria}, a "
             "{valor}.").format(
+                aplicacion=clientes.de_contexto(contexto),
                 rotulo=_(entrada.rotulo),
                 categoria=_(entrada.categoria),
                 valor=_valor_usuario(valor)))

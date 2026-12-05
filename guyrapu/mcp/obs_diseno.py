@@ -13,6 +13,7 @@ import dataclasses
 
 from guyrapu.core import config
 from guyrapu.core.idioma import N_, _
+from guyrapu.mcp import clientes
 from guyrapu.mcp import obs_escena
 from guyrapu.obs import (aplicar_diseno, catalogo_disenos, chat_en_video,
                          deshacer, disposiciones_propias, disenos_escena,
@@ -213,8 +214,10 @@ def _aplicar_disposicion(gestor, escena, nombre, disposicion, argumentos,
         _deshacer_todo(gestor, pila)
         raise
     avisar(_(
-        "Una aplicación de IA aplicó la disposición {disposicion} a la "
-        "escena {escena}.").format(disposicion=nombre, escena=escena))
+        "{aplicacion} aplicó la disposición {disposicion} a la "
+        "escena {escena}.").format(
+            aplicacion=clientes.de_contexto(contexto),
+            disposicion=nombre, escena=escena))
     return [{"text": _respuesta_disposicion(
         nombre, escena, disposicion, lienzo, saltadas, sin_foto)}]
 
@@ -256,7 +259,9 @@ def aplicar(argumentos, contexto, fabricante=None):
             _deshacer_todo(gestor, pila)
             raise
         avisar(_(
-            "Una aplicación de IA aplicó el diseño {diseno} a la escena "
-            "{escena}.").format(diseno=nombre, escena=escena))
+            "{aplicacion} aplicó el diseño {diseno} a la escena "
+            "{escena}.").format(
+                aplicacion=clientes.de_contexto(contexto),
+                diseno=nombre, escena=escena))
         return [{"text": _respuesta(
             nombre, escena, diseno, sin_mover, agrega_chat)}]
