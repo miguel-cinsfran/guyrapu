@@ -28,23 +28,6 @@ PYTHON = RAIZ / ".venv" / "Scripts" / "python.exe"
 SALIDA = RAIZ / "qa" / "salida" / "mcp-real.txt"
 OPENCODE = shutil.which("opencode") or "opencode"
 
-SITE = """\
-import os, sys
-from pathlib import Path
-raiz = os.environ["GUYRAPU_QA_RAIZ"]
-datos = Path(os.environ["GUYRAPU_QA_DATOS"])
-config_obs = os.environ["GUYRAPU_QA_OBS_CONFIG_DIR"]
-sys.path.insert(0, raiz)
-from guyrapu.core import paths
-paths.carpeta_instalacion = lambda: datos
-paths.carpeta_datos = lambda: datos
-_original = paths.carpeta_obs
-def _carpeta_obs(tipo):
-    os.environ["APPDATA"] = config_obs
-    return _original(tipo)
-paths.carpeta_obs = _carpeta_obs
-"""
-
 
 def config_opencode(raiz, python, ambiente):
     """La configuración aislada: el proveedor del repo, el MCP y el agente."""
@@ -171,19 +154,6 @@ def informe(datos):
     return "\n".join(lineas) + "\n"
 
 
-def _preparar(tmp):
-    datos, python, opencode_dir = (tmp / "datos", tmp / "python",
-                                   tmp / "opencode")
-    for carpeta in (datos, python, opencode_dir):
-        carpeta.mkdir(parents=True)
-    (datos / "config.ini").write_text(
-        "[mcp]\nactivo = true\nsolo_mirar = false\n\n"
-        "[ui]\ntamanio_fuente_chat = 12\n", encoding="utf-8")
-    shutil.copytree(RAIZ / "docs", datos / "docs")
-    (python / "sitecustomize.py").write_text(SITE, encoding="utf-8")
-    return datos, python, opencode_dir
-
-
 def _ambiente(datos, python, carpeta_config):
     return dict(os.environ, PYTHONPATH=str(python),
                 GUYRAPU_QA_RAIZ=str(RAIZ),
@@ -284,11 +254,17 @@ def _resumen(resultados, pedidos):
     return lineas
 
 
-def _iniciar(ctx):
+def _iniciar(ctx, con_ia=False):
+    import mcp_datos
     import obs_aparte
+    if con_ia:
+        motivo = mcp_datos.comprobar_clave()
+        if motivo:
+            ctx["nota"] = motivo
+            return 2
     tmp = Path(tempfile.mkdtemp(prefix="mcp-real-"))
     ctx["tmp"] = tmp
-    datos, python, opencode_dir = _preparar(tmp)
+    datos, python, opencode_dir = mcp_datos.preparar(tmp, con_ia=con_ia)
     ctx.update(datos=datos, python=python, opencode_dir=opencode_dir)
     ctx["ambiente"] = _ambiente(datos, python, obs_aparte.carpeta_config())
     ctx["ambiente_opencode"] = entorno_opencode(dict(os.environ))
@@ -367,7 +343,7 @@ def _correr(args):
     ctx = {}
     codigo = 2
     try:
-        codigo = _iniciar(ctx)
+        codigo = _iniciar(ctx, args.con_ia)
         if codigo == 0:
             resultados = []
             for pedido in pedidos:
@@ -392,6 +368,9 @@ def main(argv=None):
     parser.add_argument("--veces", type=int, default=VECES)
     parser.add_argument("--solo", default="")
     parser.add_argument("--modelo", default=MODELO)
+    parser.add_argument("--con-ia", action="store_true",
+                        dest="con_ia",
+                        help="usa la IA de Guyrapu con la clave de Gemini")
     args = parser.parse_args(argv)
     return _correr(args)
 
