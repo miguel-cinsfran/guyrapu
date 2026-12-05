@@ -132,6 +132,7 @@ class TestRegistro(unittest.TestCase):
         self.assertIn("small is a fifth", herramientas.INSTRUCCIONES)
         self.assertIn("medium a quarter", herramientas.INSTRUCCIONES)
         self.assertIn("large a third", herramientas.INSTRUCCIONES)
+        self.assertIn("of the canvas width", herramientas.INSTRUCCIONES)
 
     def test_el_informe_es_de_lectura_y_va_en_el_hilo_de_trabajo(self):
         entrada = herramientas.buscar("problem_report_get")

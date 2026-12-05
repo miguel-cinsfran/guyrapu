@@ -216,8 +216,7 @@ def revisar(elementos, lienzo_ancho, lienzo_alto) -> Hallazgos:
             hubo_encuadre = True
             hubo_problema = hubo_problema or vacio >= _VACIO_PROBLEMA
     if hubo_encuadre:
-        consejo = _("Para ajustar la posición y el tamaño de las fuentes, "
-                    "usa Aplicar diseño, en la pestaña Escena del Panel de "
-                    "OBS.")
+        consejo = _("Para ajustar las fuentes, usa Aplicar diseño en la pestaña "
+                    "Escena del Panel de OBS.")
         (problemas if hubo_problema else avisos).append(consejo)
     return Hallazgos(tuple(problemas), tuple(avisos))

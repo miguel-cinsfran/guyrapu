@@ -5243,7 +5243,7 @@ msgid ""
 "provider and key. That spends the user's AI quota. A model that can see "
 "images should prefer scene_image_get instead. When the user asks for a "
 "small, medium or large source in a corner without a number, use Guyrapu's "
-"sizes: small is a fifth, medium a quarter and large a third of the video "
+"sizes: small is a fifth, medium a quarter and large a third of the canvas "
 "width."
 msgstr ""
 "Guyrapu reads YouTube and TikTok live chat aloud for blind streamers, and "
@@ -5258,7 +5258,7 @@ msgstr ""
 "provider and key. That spends the user's AI quota. A model that can see "
 "images should prefer scene_image_get instead. When the user asks for a "
 "small, medium or large source in a corner without a number, use Guyrapu's "
-"sizes: small is a fifth, medium a quarter and large a third of the video "
+"sizes: small is a fifth, medium a quarter and large a third of the canvas "
 "width."
 
 #: guyrapu/mcp/informe_problema.py
@@ -8409,11 +8409,9 @@ msgstr ""
 
 #: guyrapu/obs/revision_escena.py
 msgid ""
-"Para ajustar la posición y el tamaño de las fuentes, usa Aplicar diseño, en"
-" la pestaña Escena del Panel de OBS."
-msgstr ""
-"To adjust the position and size of the sources, use Apply layout, on the "
-"Scene tab of the OBS panel."
+"Para ajustar las fuentes, usa Aplicar diseño en la pestaña Escena del Panel"
+" de OBS."
+msgstr "To adjust the sources, use Apply layout on the Scene tab of the OBS panel."
 
 #: guyrapu/obs/revision_tarjeta.py
 #, python-brace-format

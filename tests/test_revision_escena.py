@@ -6,8 +6,8 @@ import unittest
 
 from guyrapu.obs import revision_escena
 
-ACOMODAR = ("Para ajustar la posición y el tamaño de las fuentes, usa "
-            "Aplicar diseño, en la pestaña Escena del Panel de OBS.")
+ACOMODAR = ("Para ajustar las fuentes, usa Aplicar diseño en la pestaña "
+            "Escena del Panel de OBS.")
 
 
 def elemento(nombre, indice, *, pos=(0, 0), origen=(400, 200),

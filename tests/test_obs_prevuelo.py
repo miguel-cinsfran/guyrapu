@@ -597,8 +597,8 @@ class EncuadreRealTest(unittest.TestCase):
             "ciento, por la derecha.",
             "La fuente Juego queda fuera del vídeo el 68 por ciento, "
             "por la izquierda y por la derecha.",
-            "Para ajustar la posición y el tamaño de las fuentes, usa Aplicar "
-            "diseño, en la pestaña Escena del Panel de OBS."])
+            "Para ajustar las fuentes, usa Aplicar diseño en la pestaña "
+            "Escena del Panel de OBS."])
 
 
 class TestTiposDeEntradas(unittest.TestCase):

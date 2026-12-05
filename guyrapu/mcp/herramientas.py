@@ -37,7 +37,7 @@ INSTRUCCIONES = N_(
     "the user's AI quota. A model that can see images should prefer "
     "scene_image_get instead. When the user asks for a small, medium or "
     "large source in a corner without a number, use Guyrapu's sizes: small "
-    "is a fifth, medium a quarter and large a third of the video width."
+    "is a fifth, medium a quarter and large a third of the canvas width."
 )
 
 REGISTRO = (
