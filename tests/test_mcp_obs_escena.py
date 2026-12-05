@@ -3,11 +3,16 @@
 """Pruebas de las herramientas MCP que acomodan fuentes de una escena de OBS."""
 
 import copy
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from guyrapu.mcp import atender
 from guyrapu.mcp import obs_escena
-from guyrapu.obs import obs_cliente, restablecimiento
+from guyrapu.obs import obs_cliente, restablecimiento, ultimo_diseno
+from guyrapu.obs.disenos_escena import Diseno
+from tests.rutas_temporales import redirigir_rutas
 from tests.test_mcp_obs_lectura import DobleCompleto, _fabricante
 from tests.test_obs_panel import elemento
 
@@ -67,6 +72,11 @@ class DobleFallaAjuste(DobleFusion):
 class TestCambiar(unittest.TestCase):
 
     def setUp(self):
+        self._temporal = tempfile.TemporaryDirectory()
+        self.addCleanup(self._temporal.cleanup)
+        self._redirigir = redirigir_rutas(Path(self._temporal.name))
+        self._redirigir.__enter__()
+        self.addCleanup(self._redirigir.__exit__, None, None, None)
         obs_escena._PASOS = obs_escena.PilaPasos()
         obs_escena._RESTABLECIMIENTO = (
             restablecimiento.RegistroRestablecimiento())
@@ -186,18 +196,14 @@ class TestCambiar(unittest.TestCase):
         self.assertTrue(obs_escena._PASOS.vacia)
         self.assertEqual([], avisos)
 
-    def test_con_transmision_en_marcha_rechaza_sin_cambiar_ni_avisar(self):
+    def test_con_transmision_en_marcha_cambia_igual(self):
         dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)
         dobles.transmitiendo = True
         avisos = []
-        with self.assertRaises(obs_cliente.ObsError) as contexto:
-            self._cambiar(
-                dobles, {"source": "Juego", "visible": False}, avisos)
-        self.assertIn("streaming", str(contexto.exception))
-        self.assertEqual([], avisos)
-        self.assertTrue(obs_escena._PASOS.vacia)
-        self.assertEqual([], [tipo for (tipo, _datos, _p) in dobles.llamadas
-                              if tipo.startswith("Set")])
+        self._cambiar(
+            dobles, {"source": "Juego", "visible": False}, avisos)
+        self.assertEqual(len(_llamadas(dobles, "SetSceneItemEnabled")), 1)
+        self.assertIn("cambió Juego", avisos[-1])
 
     def test_una_escena_que_no_existe_rechaza_con_la_lista(self):
         dobles = DobleEscena(
@@ -286,12 +292,66 @@ class TestCambiar(unittest.TestCase):
             {}, {"avisar": avisos.append}, fabricante=_fabricante(dobles))
         self.assertEqual(respuesta[0]["text"], "There is nothing to undo.")
 
-    def test_scene_undo_con_transmision_en_marcha_rechaza(self):
+    def test_scene_undo_con_transmision_en_marcha_deshace(self):
         dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)
+        avisos = []
+        self._cambiar(
+            dobles, {"source": "Juego", "visible": False}, avisos)
         dobles.transmitiendo = True
-        with self.assertRaises(obs_cliente.ObsError):
-            obs_escena.deshacer(
-                {}, {"avisar": lambda _frase: None}, fabricante=_fabricante(dobles))
+        obs_escena.deshacer(
+            {}, {"avisar": avisos.append}, fabricante=_fabricante(dobles))
+        self.assertEqual(
+            avisos[-1],
+            "Una aplicación de IA deshizo su último cambio en Juego.")
+
+    def _diseno(self):
+        return Diseno(clase="pantalla_completa", principal="Juego")
+
+    def test_p3_transformar_en_una_escena_con_diseno_recordado_lo_olvida(self):
+        ultimo_diseno.recordar(ESCENA, "Anterior", self._diseno())
+        dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)
+        respuesta = self._cambiar(
+            dobles, {"source": "Juego", "position": "centro"}, [])
+        self.assertIsNone(ultimo_diseno.ultimo(ESCENA))
+        self.assertIn("no longer keeps the layout", respuesta[0]["text"])
+
+    def test_p3_el_aviso_dice_que_dejo_de_mantener_el_diseno(self):
+        ultimo_diseno.recordar(ESCENA, "Anterior", self._diseno())
+        dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)
+        avisos = []
+        self._cambiar(dobles, {"source": "Juego", "visible": False}, avisos)
+        self.assertEqual(avisos, [
+            "Una aplicación de IA cambió Juego en la escena Escena: oculta. "
+            "Guyrapu dejó de mantener el diseño de la escena Escena. Deshacer "
+            "lo vuelve a mantener."])
+        avisos = []
+        self._cambiar(
+            DobleEscena(elementos=_elementos(), escena=ESCENA),
+            {"source": "Juego", "visible": False}, avisos)
+        self.assertNotIn("dejó de mantener", avisos[-1])
+
+    def test_p3_deshacer_vuelve_la_fuente_y_el_diseno(self):
+        ultimo_diseno.recordar(ESCENA, "Anterior", self._diseno())
+        elementos = _elementos()
+        original = copy.deepcopy(elementos)
+        dobles = DobleFusion(elementos=elementos, escena=ESCENA)
+        self._cambiar(dobles, {"source": "Juego", "position": "centro"}, [])
+        self.assertIsNone(ultimo_diseno.ultimo(ESCENA))
+        obs_escena.deshacer(
+            {}, {"avisar": lambda _frase: None},
+            fabricante=_fabricante(dobles))
+        self.assertEqual(dobles.elementos[1], original[1])
+        self.assertEqual(
+            ultimo_diseno.ultimo(ESCENA), ("Anterior", self._diseno()))
+
+    def test_p3_sin_diseno_recordado_no_toca_el_ultimo(self):
+        dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)
+        with mock.patch.object(ultimo_diseno, "olvidar") as olvidar, \
+                mock.patch.object(ultimo_diseno, "recordar") as recordar:
+            self._cambiar(
+                dobles, {"source": "Juego", "position": "centro"}, [])
+        olvidar.assert_not_called()
+        recordar.assert_not_called()
 
 
 class TestRegistro(unittest.TestCase):

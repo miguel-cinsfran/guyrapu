@@ -175,18 +175,16 @@ class TestDisenos(unittest.TestCase):
                     dobles, NOMBRE_FUENTE)["sceneItemTransform"]["positionX"]
                 self.assertEqual(posicion, x)
 
-    def test_p4_con_transmision_rechaza_sin_tocar_obs(self):
+    def test_p4_con_transmision_aplica_igual(self):
         dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)
         dobles.transmitiendo = True
         avisos = []
-        with self.assertRaises(obs_cliente.ObsError) as contexto:
-            self._aplicar(
-                dobles, {"layout": _("Pantalla completa")}, avisos)
-        self.assertIn("streaming", str(contexto.exception))
-        self.assertEqual([], avisos)
-        self.assertTrue(obs_escena._PASOS.vacia)
-        self.assertEqual([], [tipo for (tipo, _datos, _parada) in dobles.llamadas
-                              if tipo.startswith("Set")])
+        self._aplicar(
+            dobles, {"layout": _("Pantalla completa")}, avisos)
+        self.assertEqual(
+            avisos, ["Una aplicación de IA aplicó el diseño Pantalla completa "
+                     "a la escena Escena."])
+        self.assertFalse(obs_escena._PASOS.vacia)
 
     def test_p5_solo_mirar_rechaza_aplicar_y_deja_listar(self):
         def atender_pedido(nombre, argumentos, solo):

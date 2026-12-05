@@ -5244,7 +5244,10 @@ msgid ""
 "images should prefer scene_image_get instead. When the user asks for a "
 "small, medium or large source in a corner without a number, use Guyrapu's "
 "sizes: small is a fifth, medium a quarter and large a third of the canvas "
-"width."
+"width. While streaming, change one thing at a time. Check how it looks "
+"first with the text of scene_get, which gives its framing problems. Use an "
+"image or a description only if that is not enough. Undo the change if it "
+"got worse."
 msgstr ""
 "Guyrapu reads YouTube and TikTok live chat aloud for blind streamers, and "
 "drives OBS for them. These tools work on the Guyrapu that is open, as its "
@@ -5259,7 +5262,10 @@ msgstr ""
 "images should prefer scene_image_get instead. When the user asks for a "
 "small, medium or large source in a corner without a number, use Guyrapu's "
 "sizes: small is a fifth, medium a quarter and large a third of the canvas "
-"width."
+"width. While streaming, change one thing at a time. Check how it looks "
+"first with the text of scene_get, which gives its framing problems. Use an "
+"image or a description only if that is not enough. Undo the change if it "
+"got worse."
 
 #: guyrapu/mcp/informe_problema.py
 msgid "Guyrapu report"
@@ -5446,14 +5452,6 @@ msgstr ""
 "{fuentes}"
 
 #: guyrapu/mcp/obs_escena.py
-msgid ""
-"Guyrapu is streaming: this configures OBS, it does not drive the live "
-"stream. Stop streaming first."
-msgstr ""
-"Guyrapu is streaming: this configures OBS, it does not drive the live "
-"stream. Stop streaming first."
-
-#: guyrapu/mcp/obs_escena.py
 msgid "The argument height_percent is used only with width_percent."
 msgstr "The argument height_percent is used only with width_percent."
 
@@ -5469,6 +5467,11 @@ msgstr "There is nothing to undo."
 #, python-brace-format
 msgid "Changed {fuente} in the scene {escena}: {cambios}."
 msgstr "Changed {fuente} in the scene {escena}: {cambios}."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "Guyrapu no longer keeps the layout of {escena}. Undo restores it."
+msgstr "Guyrapu no longer keeps the layout of {escena}. Undo restores it."
 
 #: guyrapu/mcp/obs_escena.py
 #, python-brace-format
@@ -5540,11 +5543,6 @@ msgstr "visible"
 msgid "oculta"
 msgstr "hidden"
 
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid "{aplicacion} cambió {fuente} en la escena {escena}: {cambios}."
-msgstr "{aplicacion} changed {fuente} in the scene {escena}: {cambios}."
-
 #: guyrapu/mcp/obs_escena.py guyrapu/ui/escena_acciones_fuente.py
 msgid "No hay nada que deshacer."
 msgstr "There's nothing to undo."
@@ -5578,6 +5576,25 @@ msgstr "Renamed the scene {antes} to {escena}."
 #, python-brace-format
 msgid "Duplicated the scene {origen} as {escena}."
 msgstr "Duplicated the scene {origen} as {escena}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "Switched to the scene {escena}."
+msgstr "Switched to the scene {escena}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "The scene {escena} is already the current scene."
+msgstr "The scene {escena} is already the current scene."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid ""
+"Guyrapu dejó de mantener el diseño de la escena {escena}. Deshacer lo "
+"vuelve a mantener."
+msgstr ""
+"Guyrapu stopped keeping the layout of the scene {escena}. Undo keeps it "
+"again."
 
 #: guyrapu/mcp/obs_escenas.py
 #, python-brace-format
@@ -5621,6 +5638,11 @@ msgstr ""
 
 #: guyrapu/mcp/obs_escenas.py
 #, python-brace-format
+msgid "{aplicacion} cambió {fuente} en la escena {escena}: {cambios}."
+msgstr "{aplicacion} changed {fuente} in the scene {escena}: {cambios}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
 msgid "{aplicacion} creó la escena {escena}."
 msgstr "{aplicacion} created the scene {escena}."
 
@@ -5633,6 +5655,11 @@ msgstr "{aplicacion} renamed the scene {antes} to {escena}."
 #, python-brace-format
 msgid "{aplicacion} duplicó la escena {origen} como {escena}."
 msgstr "{aplicacion} duplicated the scene {origen} as {escena}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "{aplicacion} cambió a la escena {escena}."
+msgstr "{aplicacion} switched to the scene {escena}."
 
 #: guyrapu/mcp/obs_escenas.py
 #, python-brace-format

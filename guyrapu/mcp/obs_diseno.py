@@ -226,7 +226,6 @@ def aplicar(argumentos, contexto, fabricante=None):
     """Aplica un diseño o una disposición propia y lo deja para deshacer."""
     avisar = contexto["avisar"]
     with obs_escena.abrir_gestor(fabricante) as gestor:
-        obs_escena.comprobar_transmision(gestor)
         escena = obs_escena.resolver_escena(gestor, argumentos.get("scene"))
         nombre = argumentos["layout"]
         entrada = _elegir(nombre)

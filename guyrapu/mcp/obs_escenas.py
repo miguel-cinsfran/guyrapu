@@ -17,6 +17,11 @@ from guyrapu.obs import escenas_obs, nombres_escena, obs_cliente
 CREADA = N_("Created the scene {escena}.")
 RENOMBRADA = N_("Renamed the scene {antes} to {escena}.")
 DUPLICADA = N_("Duplicated the scene {origen} as {escena}.")
+CAMBIADA = N_("Switched to the scene {escena}.")
+YA_ACTUAL = N_("The scene {escena} is already the current scene.")
+DISENO_SOLTADO = N_(
+    "Guyrapu dejó de mantener el diseño de la escena {escena}. Deshacer lo "
+    "vuelve a mantener.")
 ELIMINADA = N_("Removed the scene {escena}.")
 INTACTA = N_("The scene is already named {escena}.")
 ESCENAS = N_("The scenes are:\n{escenas}")
@@ -72,6 +77,13 @@ def esquema_eliminar():
         ("scene", "The name of the scene to remove."), requeridas=("scene",))
 
 
+def esquema_cambiar():
+    """El esquema de argumentos de `scene_switch`."""
+    return _esquema(
+        ("scene", "The name of the scene to make the current scene."),
+        requeridas=("scene",))
+
+
 def _comprobar_nombre(nombre, ocupados, excepto=""):
     problema = nombres_escena.validar_nombre(nombre, ocupados, excepto)
     if problema == nombres_escena.NOMBRE_VACIO:
@@ -94,6 +106,18 @@ def _respuesta(gestor, frase):
               for nombre in gestor.escenas()]
     return [{"text": frase + "\n" + ESCENAS.format(
         escenas="\n".join(lineas))}]
+
+
+def aviso_de_cambio(contexto, fuente, escena, cambios, previo):
+    """El aviso del cambio, con la frase del diseño que se dejó de mantener."""
+    frase = _(
+        "{aplicacion} cambió {fuente} en la escena {escena}: "
+        "{cambios}.").format(
+            aplicacion=clientes.de_contexto(contexto), fuente=fuente,
+            escena=escena, cambios=", ".join(cambios))
+    if previo is not None:
+        frase += " " + _(DISENO_SOLTADO).format(escena=escena)
+    return frase
 
 
 def crear(argumentos, contexto, fabricante=None):
@@ -143,6 +167,20 @@ def duplicar(argumentos, contexto, fabricante=None):
             origen=origen, escena=nombre))
 
 
+def cambiar_escena(argumentos, contexto, fabricante=None):
+    """Pone al aire la escena que pide la IA, si no lo está ya."""
+    avisar = contexto["avisar"]
+    with obs_escena.abrir_gestor(fabricante) as gestor:
+        nombre = argumentos["scene"]
+        _comprobar_escena(nombre, gestor.escenas())
+        if nombre == gestor.escena_al_aire():
+            return _respuesta(gestor, YA_ACTUAL.format(escena=nombre))
+        gestor.poner_escena_al_aire(nombre)
+        avisar(_("{aplicacion} cambió a la escena {escena}.").format(
+            aplicacion=clientes.de_contexto(contexto), escena=nombre))
+        return _respuesta(gestor, CAMBIADA.format(escena=nombre))
+
+
 def eliminar(argumentos, contexto, fabricante=None):
     """Elimina una escena que no sea la única."""
     avisar = contexto["avisar"]
@@ -190,6 +228,13 @@ _HERRAMIENTAS = (
         descripcion=(
             "Duplicate a scene of OBS with its sources, under the given "
             "name. Works while streaming. The user hears it.")), duplicar),
+    (_entrada(
+        "scene_switch",
+        esquema_cambiar(),
+        descripcion=(
+            "Switch OBS to another scene. Works while streaming. If it is "
+            "already the current scene, it says so and changes nothing. The "
+            "user hears it.")), cambiar_escena),
     (_entrada(
         "scene_remove",
         esquema_eliminar(),

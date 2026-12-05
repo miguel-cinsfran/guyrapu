@@ -211,7 +211,7 @@ class TestDisposiciones(unittest.TestCase):
                 self.assertEqual(
                     respuesta["parts"][0]["text"], atender.SOLO_MIRAR)
 
-    def test_p8_guardar_y_borrar_andan_al_aire_y_aplicar_se_rechaza(self):
+    def test_p8_guardar_borrar_y_aplicar_andan_al_aire(self):
         dobles = self._dobles()
         dobles.transmitiendo = True
         avisos = []
@@ -220,10 +220,9 @@ class TestDisposiciones(unittest.TestCase):
         obs_disposiciones.borrar({"name": "Foto"}, _contexto(avisos))
         self.assertEqual(disposiciones_propias.cargar(), [])
         _guardar(dobles, {"name": "Foto"}, avisos)
-        with self.assertRaises(obs_cliente.ObsError) as contexto:
-            _aplicar(dobles, {"layout": "Foto"}, avisos)
-        self.assertIn("streaming", str(contexto.exception))
-        self.assertTrue(obs_escena._PASOS.vacia)
+        _aplicar(dobles, {"layout": "Foto"}, avisos)
+        self.assertIn("aplicó la disposición", avisos[-1])
+        self.assertFalse(obs_escena._PASOS.vacia)
 
     def test_p9_avisa_guardar_borrar_aplicar_y_deshacer(self):
         dobles = self._dobles()

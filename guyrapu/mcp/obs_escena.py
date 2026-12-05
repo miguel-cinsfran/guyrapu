@@ -26,15 +26,13 @@ SIN_ESCENA = N_(
 SIN_FUENTE = N_(
     "There is no source named {fuente} in the scene {escena}. The sources "
     "are: {fuentes}")
-EN_VIVO = N_(
-    "Guyrapu is streaming: this configures OBS, it does not drive the live "
-    "stream. Stop streaming first.")
 ALTO_SIN_ANCHO = N_(
     "The argument height_percent is used only with width_percent.")
 NADA = N_("Nothing to change.")
 SIN_DESHACER = N_("There is nothing to undo.")
 CAMBIADO = N_(
     "Changed {fuente} in the scene {escena}: {cambios}.")
+DISENO_OLVIDADO = N_("Guyrapu no longer keeps the layout of {escena}. Undo restores it.")
 DESHECHO = N_("Undid the last change in {fuente}.")
 DESHECHO_DISENO = N_("Undid the layout {diseno} from the scene {escena}.")
 DESHECHO_DISPOSICION = N_(
@@ -135,10 +133,11 @@ _AJUSTE = {
 
 @dataclass
 class Paso:
-    """Un paso: las fuentes que tocó y, si fue un diseño, el previo."""
+    """Un paso: las fuentes que tocó, el diseño previo y el olvidado."""
 
     pila: PilaDeshacer
     diseno: tuple | None = None
+    olvidado: tuple | None = None
 
 
 class PilaPasos:
@@ -180,11 +179,6 @@ def abrir_gestor(fabricante):
         yield gestor
     finally:
         gestor.cerrar()
-
-
-def comprobar_transmision(gestor):
-    if gestor._pedir("GetStreamStatus").get("outputActive"):
-        raise obs_cliente.ObsError(EN_VIVO)
 
 
 def resolver_escena(gestor, pedida):
@@ -294,11 +288,13 @@ def _hallazgos(gestor, escena):
         lienzo.get("baseHeight", 0))
 
 
-def _respuesta(gestor, escena, fuente, cambios, sin_tamano):
+def _respuesta(gestor, escena, fuente, cambios, sin_tamano, olvido=False):
     partes = []
     if cambios:
         partes.append(CAMBIADO.format(
             fuente=fuente, escena=escena, cambios=", ".join(cambios)))
+    if olvido:
+        partes.append(DISENO_OLVIDADO.format(escena=escena))
     if sin_tamano:
         partes.append(_(SIN_TAMANO).format(fuente=fuente))
     linea = _linea_de_fuente(gestor, escena, fuente)
@@ -316,7 +312,6 @@ def cambiar(argumentos, contexto, fabricante=None):
     """Acomoda una fuente de una escena de OBS con lo que pida el pedido."""
     avisar = contexto["avisar"]
     with abrir_gestor(fabricante) as gestor:
-        comprobar_transmision(gestor)
         escena = resolver_escena(gestor, argumentos.get("scene"))
         fuente = argumentos.get("source")
         comprobar_fuente(gestor, escena, fuente)
@@ -343,19 +338,20 @@ def cambiar(argumentos, contexto, fabricante=None):
         except Exception:
             pila.deshacer(gestor)
             raise
-        _PASOS.apilar(Paso(pila))
         textos_es = [texto for texto, _en in realizados]
         textos_en = [texto for _es, texto in realizados]
+        previo = ultimo_diseno.ultimo(escena) if textos_es else None
+        if previo is not None:
+            ultimo_diseno.olvidar(escena)
+        _PASOS.apilar(Paso(pila, olvidado=(escena, previo) if previo else None))
         if textos_es:
-            avisar(_(
-                "{aplicacion} cambió {fuente} en la escena {escena}: "
-                "{cambios}.").format(
-                    aplicacion=clientes.de_contexto(contexto), fuente=fuente,
-                    escena=escena, cambios=", ".join(textos_es)))
+            from guyrapu.mcp import obs_escenas
+            avisar(obs_escenas.aviso_de_cambio(
+                contexto, fuente, escena, textos_es, previo))
         elif sin_tamano:
             avisar(_(SIN_TAMANO).format(fuente=fuente))
         return [{"text": _respuesta(
-            gestor, escena, fuente, textos_en, sin_tamano)}]
+            gestor, escena, fuente, textos_en, sin_tamano, previo is not None)}]
 
 
 def _reponer_ultimo(escena, previo):
@@ -370,7 +366,6 @@ def deshacer(argumentos, contexto, fabricante=None):
     avisar = contexto["avisar"]
     aplicacion = clientes.de_contexto(contexto)
     with abrir_gestor(fabricante) as gestor:
-        comprobar_transmision(gestor)
         paso = _PASOS.ultimo
         if paso is None:
             avisar(_("No hay nada que deshacer."))
@@ -395,6 +390,8 @@ def deshacer(argumentos, contexto, fabricante=None):
             return [{"text": DESHECHO_DISENO.format(
                 diseno=nombre, escena=escena_paso)}]
         cambio = paso.pila.deshacer(gestor)
+        if paso.olvidado is not None:
+            _reponer_ultimo(*paso.olvidado)
         _PASOS.sacar()
         avisar(_(
             "{aplicacion} deshizo su último cambio en "

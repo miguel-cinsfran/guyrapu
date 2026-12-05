@@ -19,7 +19,7 @@ from guyrapu.mcp import obs_escenas
 from guyrapu.mcp import obs_perfil
 
 SUFIJOS = ("_list", "_get", "_set", "_remove", "_run", "_undo", "_create",
-           "_rename", "_duplicate")
+           "_rename", "_duplicate", "_switch")
 HILO_INTERFAZ = "interfaz"
 HILO_TRABAJO = "trabajo"
 
@@ -37,7 +37,11 @@ INSTRUCCIONES = N_(
     "the user's AI quota. A model that can see images should prefer "
     "scene_image_get instead. When the user asks for a small, medium or "
     "large source in a corner without a number, use Guyrapu's sizes: small "
-    "is a fifth, medium a quarter and large a third of the canvas width."
+    "is a fifth, medium a quarter and large a third of the canvas width. "
+    "While streaming, change one thing at a time. Check how it looks first "
+    "with the text of scene_get, which gives its framing problems. Use an "
+    "image or a description only if that is not enough. Undo the change if "
+    "it got worse."
 )
 
 REGISTRO = (
@@ -177,7 +181,7 @@ REGISTRO = (
         "description": (
             "Move, resize, show or hide, reorder or fit a source in an OBS "
             "scene, like the scene editor of Guyrapu. Without scene, the "
-            "current scene. Only what is given changes. Not while streaming. "
+            "current scene. Only what is given changes. Works while streaming. "
             "The user hears each change, and scene_undo undoes the last one. "
             "Read scene_get first."
         ),
@@ -189,7 +193,7 @@ REGISTRO = (
     {
         "name": "scene_undo",
         "description": (
-            "Undo the last change made with scene_source_set. Not while "
+            "Undo the last change made with scene_source_set. Works while "
             "streaming."
         ),
         "input_schema": {
@@ -224,7 +228,7 @@ REGISTRO = (
             "scene. For a layout, the source for each place can be chosen; the "
             "rest are assigned as the scene editor does, and the chat mode "
             "can be changed. An arrangement takes neither places nor chat "
-            "mode. Not while streaming. The user hears it, and scene_undo "
+            "mode. Works while streaming. The user hears it, and scene_undo "
             "undoes the whole layout or arrangement. Read "
             "scene_layout_list first."
         ),

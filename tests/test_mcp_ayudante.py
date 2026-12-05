@@ -100,15 +100,15 @@ class TestAyudante(unittest.TestCase):
             "scene_undo",
             "scene_layout_list", "scene_layout_set", "scene_arrangement_set",
             "scene_arrangement_remove", "scene_create", "scene_rename",
-            "scene_duplicate", "scene_remove", "obs_profile_get",
-            "obs_profile_set", "problem_report_get", "settings_list",
-            "settings_set"])
+            "scene_duplicate", "scene_switch", "scene_remove",
+            "obs_profile_get", "obs_profile_set", "problem_report_get",
+            "settings_list", "settings_set"])
         for herramienta in lista.tools:
             if herramienta.name in ("obs_profile_set", "scene_source_set",
                                     "scene_undo", "scene_layout_set",
                                     "scene_arrangement_set", "scene_create",
                                     "scene_rename", "scene_duplicate",
-                                    "settings_set"):
+                                    "scene_switch", "settings_set"):
                 self.assertIs(herramienta.annotations.read_only_hint, False)
                 self.assertIs(herramienta.annotations.destructive_hint, False)
                 continue

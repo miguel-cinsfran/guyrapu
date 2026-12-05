@@ -48,6 +48,9 @@ class DobleEscenas:
                 {"sceneName": nombre} for nombre in self.escenas]}}
         if tipo == "GetCurrentProgramScene":
             return {"responseData": {"currentProgramSceneName": self.escena}}
+        if tipo == "SetCurrentProgramScene":
+            self.escena = datos["sceneName"]
+            return {"responseData": {}}
         if tipo == "GetStreamStatus":
             return {"responseData": {"outputActive": self.transmitiendo}}
         if tipo == "CreateScene":
@@ -245,11 +248,53 @@ class TestEscenas(unittest.TestCase):
         self.assertIn("hide the sources", str(contexto.exception))
         self.assertEqual(_llamadas(dobles, "RemoveScene"), [])
 
+    def test_p2_scene_switch_cambia_la_escena_y_avisa(self):
+        dobles = DobleEscenas()
+        avisos = []
+        partes = obs_escenas.cambiar_escena(
+            {"scene": "Otra"}, _contexto(avisos),
+            fabricante=_fabricante(dobles))
+        self.assertEqual(dobles.escena, "Otra")
+        self.assertEqual(_llamadas(dobles, "SetCurrentProgramScene"),
+                         [{"sceneName": "Otra"}])
+        self.assertEqual(
+            avisos[-1], "Una aplicación de IA cambió a la escena Otra.")
+        self.assertIn("Otra (current scene)", partes[0]["text"])
+
+    def test_p2_scene_switch_si_ya_es_la_actual_no_pide_nada(self):
+        dobles = DobleEscenas(escena="Escena")
+        avisos = []
+        partes = obs_escenas.cambiar_escena(
+            {"scene": "Escena"}, _contexto(avisos),
+            fabricante=_fabricante(dobles))
+        self.assertEqual(_llamadas(dobles, "SetCurrentProgramScene"), [])
+        self.assertEqual(avisos, [])
+        self.assertIn("already the current scene", partes[0]["text"])
+
+    def test_p2_scene_switch_en_vivo_cambia(self):
+        dobles = DobleEscenas()
+        dobles.transmitiendo = True
+        obs_escenas.cambiar_escena(
+            {"scene": "Otra"}, _contexto([]),
+            fabricante=_fabricante(dobles))
+        self.assertEqual(dobles.escena, "Otra")
+
+    def test_p2_scene_switch_rechaza_una_escena_que_no_existe(self):
+        dobles = DobleEscenas()
+        with self.assertRaises(obs_cliente.ObsError) as contexto:
+            obs_escenas.cambiar_escena(
+                {"scene": "Fantasma"}, _contexto([]),
+                fabricante=_fabricante(dobles))
+        self.assertIn("Fantasma", str(contexto.exception))
+        self.assertIn("Escena", str(contexto.exception))
+        self.assertEqual(_llamadas(dobles, "SetCurrentProgramScene"), [])
+
     def test_p5_solo_mirar_rechaza_las_cuatro(self):
         for nombre, argumentos in (
                 ("scene_create", {"name": "Nueva"}),
                 ("scene_rename", {"scene": "Escena", "name": "Nueva"}),
                 ("scene_duplicate", {"scene": "Escena", "name": "Nueva"}),
+                ("scene_switch", {"scene": "Otra"}),
                 ("scene_remove", {"scene": "Otra"})):
             with self.subTest(herramienta=nombre):
                 respuesta = atender.atender(
@@ -292,6 +337,7 @@ class TestRegistro(unittest.TestCase):
                 ("scene_create", False, {"name"}),
                 ("scene_rename", False, {"scene", "name"}),
                 ("scene_duplicate", False, {"scene", "name"}),
+                ("scene_switch", False, {"scene"}),
                 ("scene_remove", True, {"scene"})):
             with self.subTest(herramienta=nombre):
                 entrada = herramientas.buscar(nombre)
@@ -307,7 +353,8 @@ class TestRegistro(unittest.TestCase):
                 self.assertIn(nombre, atender.ATENDER)
 
     def test_las_descripciones_dicen_cual_funciona_en_vivo(self):
-        for nombre in ("scene_create", "scene_rename", "scene_duplicate"):
+        for nombre in ("scene_create", "scene_rename", "scene_duplicate",
+                       "scene_switch"):
             with self.subTest(herramienta=nombre):
                 self.assertIn(
                     "Works while streaming.",

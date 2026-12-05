@@ -10,7 +10,7 @@ from guyrapu.obs import obs_disposicion
 ESCRITURA = ("scene_source_set", "scene_undo", "scene_layout_set",
              "scene_arrangement_set", "scene_arrangement_remove",
              "scene_create", "scene_rename", "scene_duplicate",
-             "scene_remove", "obs_profile_set", "settings_set")
+             "scene_switch", "scene_remove", "obs_profile_set", "settings_set")
 DESTRUCTIVAS = ("scene_arrangement_remove", "scene_remove")
 CON_ESCENA = ("scene_get", "scene_image_get", "scene_description_get",
               "scene_source_set", "scene_layout_set", "scene_arrangement_set")
@@ -37,9 +37,9 @@ class TestRegistro(unittest.TestCase):
             "scene_undo",
             "scene_layout_list", "scene_layout_set", "scene_arrangement_set",
             "scene_arrangement_remove", "scene_create", "scene_rename",
-            "scene_duplicate", "scene_remove", "obs_profile_get",
-            "obs_profile_set", "problem_report_get", "settings_list",
-            "settings_set"])
+            "scene_duplicate", "scene_switch", "scene_remove",
+            "obs_profile_get", "obs_profile_set", "problem_report_get",
+            "settings_list", "settings_set"])
 
     def test_no_hay_nombres_repetidos(self):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
@@ -111,7 +111,7 @@ class TestRegistro(unittest.TestCase):
                        "scene_description_get", "scene_source_set",
                        "scene_undo", "scene_layout_list", "scene_layout_set",
                        "scene_arrangement_set", "scene_arrangement_remove",
-                       "obs_profile_get", "obs_profile_set"):
+                       "scene_switch", "obs_profile_get", "obs_profile_set"):
             self.assertEqual(
                 herramientas.buscar(nombre)["hilo"],
                 herramientas.HILO_TRABAJO)
@@ -195,7 +195,7 @@ class TestRegistro(unittest.TestCase):
         self.assertEqual(entrada["description"], (
             "Move, resize, show or hide, reorder or fit a source in an OBS "
             "scene, like the scene editor of Guyrapu. Without scene, the "
-            "current scene. Only what is given changes. Not while streaming. "
+            "current scene. Only what is given changes. Works while streaming. "
             "The user hears each change, and scene_undo undoes the last one. "
             "Read scene_get first."))
         self.assertEqual(propiedades["position"]["enum"],
@@ -214,10 +214,17 @@ class TestRegistro(unittest.TestCase):
     def test_scene_undo_es_el_que_deshace(self):
         entrada = herramientas.buscar("scene_undo")
         self.assertEqual(entrada["description"], (
-            "Undo the last change made with scene_source_set. Not while "
+            "Undo the last change made with scene_source_set. Works while "
             "streaming."))
         self.assertEqual(entrada["input_schema"]["properties"], {})
         self.assertIs(entrada["lectura"], False)
+
+    def test_las_instrucciones_piden_cambiar_una_cosa_y_comprobar_el_texto(self):
+        for frase in ("change one thing at a time", "the text of scene_get",
+                      "only if that is not enough",
+                      "Undo the change if it got worse"):
+            with self.subTest(frase=frase):
+                self.assertIn(frase, herramientas.INSTRUCCIONES)
 
 
 if __name__ == "__main__":
