@@ -151,8 +151,7 @@ PEDIDOS = (
         JUEGO),
     Pedido(
         "Cámara pequeña abajo a la derecha",
-        ("Achicá la cámara a menos de la mitad y ponela abajo a la derecha "
-         "en la escena Juego.",),
+        ("Poné la cámara chiquita abajo a la derecha en la escena Juego.",),
         JUEGO, camara_abajo_derecha),
     Pedido(
         "Ocultar la cámara",
