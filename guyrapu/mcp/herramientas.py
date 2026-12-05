@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from guyrapu.core.idioma import N_
 from guyrapu.mcp import ajustes_mcp
+from guyrapu.mcp import audio_obs
 from guyrapu.mcp import obs_diseno
 from guyrapu.mcp import obs_disposiciones
 from guyrapu.mcp import obs_escena
@@ -373,6 +374,7 @@ REGISTRO = (
         "destructiva": False,
         "hilo": HILO_INTERFAZ,
     },
+    *audio_obs.REGISTRO,
 )
 
 

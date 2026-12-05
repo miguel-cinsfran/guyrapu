@@ -1,5 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
+import math
 import unittest
 from unittest import mock
 
@@ -24,12 +25,19 @@ ENTRADAS_MANU = (
 )
 
 
+def _db_de(multiplicador):
+    if multiplicador <= 0:
+        return -100.0
+    return 20 * math.log10(multiplicador)
+
+
 class DobleCliente:
     def __init__(self, entradas=(), silencios=None, ajustes=None,
                  propiedades=None, especial="Mic/Aux",
-                 fallo_especial=False):
+                 fallo_especial=False, volumenes=None):
         self.entradas = list(entradas)
         self.silencios = dict(silencios or {})
+        self.volumenes = dict(volumenes or {})
         self.ajustes = dict(ajustes or {})
         self.propiedades = dict(propiedades or {})
         self.especial = especial
@@ -56,6 +64,22 @@ class DobleCliente:
             nombre = datos["inputName"]
             self.silencios[nombre] = not self.silencios[nombre]
             return {"responseData": {"inputMuted": self.silencios[nombre]}}
+        if tipo == "SetInputMute":
+            nombre = datos["inputName"]
+            self.silencios[nombre] = bool(datos["inputMuted"])
+            return {"responseData": {}}
+        if tipo == "GetInputVolume":
+            nombre = datos["inputName"]
+            if nombre not in self.volumenes:
+                raise RuntimeError("No es una fuente de audio")
+            multiplicador, db = self.volumenes[nombre]
+            return {"responseData": {"inputVolumeMul": multiplicador,
+                                     "inputVolumeDb": db}}
+        if tipo == "SetInputVolume":
+            nombre = datos["inputName"]
+            multiplicador = datos["inputVolumeMul"]
+            self.volumenes[nombre] = (multiplicador, _db_de(multiplicador))
+            return {"responseData": {}}
         if tipo == "GetInputSettings":
             return {"responseData": dict(self.ajustes)}
         if tipo == "GetInputPropertiesListPropertyItems":
@@ -134,6 +158,35 @@ class SilencioTest(unittest.TestCase):
         cliente = DobleCliente(silencios={"Mic/Aux": False})
         self.assertTrue(obs_entradas_audio.alternar_silencio(cliente, "Mic/Aux"))
         self.assertTrue(cliente.silencios["Mic/Aux"])
+
+
+class VolumenTest(unittest.TestCase):
+    def test_lee_el_multiplicador_y_los_db(self):
+        cliente = DobleCliente(volumenes={"Mic/Aux": (0.5, -6.0)})
+        self.assertEqual(obs_entradas_audio.volumen(cliente, "Mic/Aux"),
+                         (0.5, -6.0))
+
+    def test_cambia_con_el_multiplicador_y_devuelve_lo_que_quedo(self):
+        cliente = DobleCliente(volumenes={"Mic/Aux": (1.0, 0.0)})
+        multiplicador, db = obs_entradas_audio.cambiar_volumen(
+            cliente, "Mic/Aux", 0.5)
+        self.assertEqual(multiplicador, 0.5)
+        self.assertAlmostEqual(db, -6.0206, places=3)
+        self.assertEqual(
+            [tipo for tipo, _datos, _parada in cliente.llamadas],
+            ["SetInputVolume", "GetInputVolume"])
+
+    def test_fija_el_silencio_sin_alternar(self):
+        cliente = DobleCliente(silencios={"Mic/Aux": False})
+        self.assertTrue(
+            obs_entradas_audio.fijar_silencio(cliente, "Mic/Aux", True))
+        self.assertTrue(cliente.silencios["Mic/Aux"])
+        self.assertFalse(
+            obs_entradas_audio.fijar_silencio(cliente, "Mic/Aux", False))
+        self.assertFalse(cliente.silencios["Mic/Aux"])
+        self.assertEqual(
+            [tipo for tipo, _datos, _parada in cliente.llamadas],
+            ["SetInputMute", "SetInputMute"])
 
 
 class EntradasAudioTest(unittest.TestCase):

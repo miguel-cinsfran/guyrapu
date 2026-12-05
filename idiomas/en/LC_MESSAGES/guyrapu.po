@@ -5159,6 +5159,65 @@ msgstr ""
 msgid "Unknown tool: {nombre}."
 msgstr "Unknown tool: {nombre}."
 
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "There is no audio source named {fuente}. The audio sources are: {fuentes}"
+msgstr "There is no audio source named {fuente}. The audio sources are: {fuentes}"
+
+#: guyrapu/mcp/audio_obs.py guyrapu/mcp/obs_escena.py guyrapu/mcp/obs_perfil.py
+msgid "Nothing to change."
+msgstr "Nothing to change."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "Muted {fuente}; it was active."
+msgstr "Muted {fuente}; it was active."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "Unmuted {fuente}; it was muted."
+msgstr "Unmuted {fuente}; it was muted."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "The audio source {fuente} was already muted."
+msgstr "The audio source {fuente} was already muted."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "The audio source {fuente} was already active."
+msgstr "The audio source {fuente} was already active."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "Set the volume of {fuente} to {porcentaje}%. It was {anterior}%."
+msgstr "Set the volume of {fuente} to {porcentaje}%. It was {anterior}%."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "Changed the filters of {fuente}: {detalle}"
+msgstr "Changed the filters of {fuente}: {detalle}"
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "{aplicacion} silenció {fuente}."
+msgstr "{aplicacion} muted {fuente}."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "{aplicacion} activó {fuente}."
+msgstr "{aplicacion} unmuted {fuente}."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "{aplicacion} cambió el volumen de {fuente} a {porcentaje} %."
+msgstr "{aplicacion} changed the volume of {fuente} to {porcentaje} %."
+
+#: guyrapu/mcp/audio_obs.py
+#, python-brace-format
+msgid "{aplicacion} cambió los filtros de {fuente}: {detalle}"
+msgstr "{aplicacion} changed the filters of {fuente}: {detalle}"
+
 #: guyrapu/mcp/ayudante.py
 msgid ""
 "Guyrapu is not open, or does not let an AI application use it: open "
@@ -5454,10 +5513,6 @@ msgstr ""
 #: guyrapu/mcp/obs_escena.py
 msgid "The argument height_percent is used only with width_percent."
 msgstr "The argument height_percent is used only with width_percent."
-
-#: guyrapu/mcp/obs_escena.py guyrapu/mcp/obs_perfil.py
-msgid "Nothing to change."
-msgstr "Nothing to change."
 
 #: guyrapu/mcp/obs_escena.py
 msgid "There is nothing to undo."

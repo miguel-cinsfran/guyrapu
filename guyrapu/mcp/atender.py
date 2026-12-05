@@ -13,6 +13,7 @@ import time
 
 from guyrapu.core.idioma import N_
 from guyrapu.mcp import ajustes_mcp
+from guyrapu.mcp import audio_obs
 from guyrapu.mcp import guia
 from guyrapu.mcp import herramientas
 from guyrapu.mcp import informe_problema
@@ -187,6 +188,7 @@ ATENDER = {
     "settings_list": _settings_list,
     "settings_set": _settings_set,
     **obs_escenas.MANEJADORES,
+    **audio_obs.MANEJADORES,
 }
 
 

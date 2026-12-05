@@ -105,6 +105,29 @@ def alternar_silencio(cliente, fuente, parada=None) -> bool:
     return bool(datos.get("inputMuted", False))
 
 
+def fijar_silencio(cliente, fuente, silenciar, parada=None) -> bool:
+    """Deja el silencio en el valor pedido, sin alternarlo."""
+    cliente.pedir("SetInputMute",
+                  {"inputName": fuente, "inputMuted": bool(silenciar)},
+                  parada)
+    return bool(silenciar)
+
+
+def volumen(cliente, fuente, parada=None) -> tuple:
+    """El multiplicador y los dB del volumen de la fuente."""
+    datos = _datos(cliente, "GetInputVolume", {"inputName": fuente}, parada)
+    return (float(datos.get("inputVolumeMul", 0.0)),
+            float(datos.get("inputVolumeDb", 0.0)))
+
+
+def cambiar_volumen(cliente, fuente, multiplicador, parada=None) -> tuple:
+    """Fija el volumen por el multiplicador y devuelve lo que quedó en OBS."""
+    cliente.pedir("SetInputVolume",
+                  {"inputName": fuente, "inputVolumeMul": multiplicador},
+                  parada)
+    return volumen(cliente, fuente, parada)
+
+
 AVISO_SIN_MICROFONO = N_("OBS no tiene ningún micrófono. Elige uno en el Panel "
                          "de OBS, pestaña Audio, Elegir micrófono.")
 
