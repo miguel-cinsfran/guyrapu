@@ -142,6 +142,21 @@ class PilaDeshacerTest(unittest.TestCase):
         self.assertTrue(self.pila.vacia)
         self.assertEqual(self.gestor.llamadas, [])
 
+    def test_deshacer_un_cambio_con_marco_vuelve_al_marco_de_antes(self):
+        fuente = "Cámara"
+        original = transformacion()
+        original.update(boundsType="OBS_BOUNDS_SCALE_INNER",
+                        boundsWidth=960, boundsHeight=540)
+        self.gestor.formas[fuente] = dict(original)
+        self.pila.guardar(self.gestor, "Principal", fuente, "tamaño")
+        self.gestor.formas[fuente].update(boundsWidth=640, boundsHeight=360)
+        self.pila.deshacer(self.gestor)
+        self.assertEqual(self.gestor.formas[fuente]["boundsType"],
+                         "OBS_BOUNDS_SCALE_INNER")
+        self.assertEqual(self.gestor.formas[fuente]["boundsWidth"], 960)
+        self.assertEqual(self.gestor.formas[fuente]["boundsHeight"], 540)
+        self.assertEqual(self.gestor.formas[fuente]["scaleX"], original["scaleX"])
+
     def test_cambiar_nombre_actualiza_los_cambios_guardados(self):
         self.pila.guardar(self.gestor, "Principal", "Cámara", "posición")
         self.pila.guardar(self.gestor, "Juego", "Cámara", "giro")

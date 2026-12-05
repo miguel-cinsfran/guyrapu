@@ -5,7 +5,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from guyrapu.obs import fuente_chat, obs_disposicion, obs_grabacion, obs_panel
+from guyrapu.obs import (consultas_transmision, fuente_chat, obs_disposicion,
+                         obs_grabacion, obs_panel)
 
 
 def elemento(identificador, nombre, indice, x=32, y=882, ancho=460, alto=620,
@@ -158,7 +159,8 @@ class DobleObs:
         if tipo == "SetSceneItemTransform":
             for item in self.elementos:
                 if item["sceneItemId"] == datos["sceneItemId"]:
-                    item["sceneItemTransform"] = datos["sceneItemTransform"]
+                    item["sceneItemTransform"].update(
+                        datos["sceneItemTransform"])
         if tipo == "SetSceneItemEnabled":
             for item in self.elementos:
                 if item["sceneItemId"] == datos["sceneItemId"]:
@@ -627,6 +629,28 @@ class GestorPanelObsTest(unittest.TestCase):
         self.assertFalse(self.gestor(doble).escalar("Escena", 640, 360))
         self.assertNotIn("SetSceneItemTransform",
                          [llamada[0] for llamada in doble.llamadas])
+
+    def test_escalar_con_marco_manda_el_tamano_del_marco(self):
+        doble = DobleObs([elemento(2, "Cámara", 1, ancho=960, alto=540,
+                                   ancho_fuente=1280, alto_fuente=720,
+                                   bounds_type="OBS_BOUNDS_SCALE_INNER",
+                                   bounds_width=960, bounds_height=540)])
+        self.assertTrue(self.gestor(doble).escalar("Escena", 640, 360,
+                                                   fuente="Cámara"))
+        llamada = next(llamada for llamada in doble.llamadas
+                       if llamada[0] == "SetSceneItemTransform")
+        self.assertEqual(llamada[1]["sceneItemTransform"],
+                         {"boundsWidth": 640, "boundsHeight": 360})
+
+    def test_aplicar_tamano_con_marco_mide_lo_pedido(self):
+        doble = DobleObs([elemento(2, "Cámara", 0, ancho=960, alto=540,
+                                   ancho_fuente=1280, alto_fuente=720,
+                                   bounds_type="OBS_BOUNDS_SCALE_INNER",
+                                   bounds_width=960, bounds_height=540)])
+        snap, aplicado = consultas_transmision.aplicar_tamano(
+            self.gestor(doble), mock.Mock(), "Escena", "Cámara", 640, 360)
+        self.assertTrue(aplicado)
+        self.assertEqual((round(snap.ancho), round(snap.alto)), (640, 360))
 
     def test_perfil_actual_devuelve_el_perfil_en_uso(self):
         doble = DobleObs(perfiles=["TikTok", "YouTube"],

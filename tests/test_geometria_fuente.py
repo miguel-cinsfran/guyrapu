@@ -155,6 +155,26 @@ class CropToBoundsTest(unittest.TestCase):
         self.assertAlmostEqual(medida.alto, 200, delta=0.6)
 
 
+class CamposDeTamanoTest(unittest.TestCase):
+    def test_con_marco_ajusta_el_marco(self):
+        datos = geometria_fuente.campos_de_tamano(transformacion(
+            scaleX=0.75, scaleY=0.75,
+            boundsType="OBS_BOUNDS_SCALE_INNER",
+            boundsWidth=960, boundsHeight=540), 640, 360)
+        self.assertEqual(datos, {"boundsWidth": 640, "boundsHeight": 360})
+
+    def test_sin_marco_escala_como_hoy(self):
+        datos = geometria_fuente.campos_de_tamano(
+            transformacion(sourceWidth=1280, sourceHeight=720,
+                           boundsType="OBS_BOUNDS_NONE"), 640, 360)
+        self.assertEqual(datos, {"scaleX": 0.5, "scaleY": 0.5})
+
+    def test_sin_marco_y_sin_tamano_de_fuente_no_devuelve_nada(self):
+        self.assertIsNone(geometria_fuente.campos_de_tamano(
+            transformacion(sourceWidth=0, sourceHeight=0,
+                           boundsType="OBS_BOUNDS_NONE"), 640, 360))
+
+
 class RectanguloDibujadoTest(unittest.TestCase):
     def test_con_marco_usa_la_medida(self):
         rect = geometria_fuente.rectangulo_dibujado(transformacion(

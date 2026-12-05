@@ -279,13 +279,11 @@ class GestorPanelObs:
 
     def escalar(self, escena, ancho, alto, parada=None, *, fuente=NOMBRE_FUENTE) -> bool:
         elemento = self._elemento_obligatorio(escena, fuente, parada)
-        escala = obs_disposicion.escala_para(
-            ancho, alto, elemento["sceneItemTransform"].get("sourceWidth", 0),
-            elemento["sceneItemTransform"].get("sourceHeight", 0))
-        if escala is None:
+        campos = geometria_fuente.campos_de_tamano(
+            elemento["sceneItemTransform"], ancho, alto)
+        if campos is None:
             return False
-        self._transformar_elemento(escena, elemento,
-                                   {"scaleX": escala[0], "scaleY": escala[1]}, parada)
+        self._transformar_elemento(escena, elemento, campos, parada)
         return True
 
     def mostrar(self, escena, visible, parada=None, *, fuente=NOMBRE_FUENTE) -> None:

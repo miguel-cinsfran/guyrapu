@@ -51,6 +51,29 @@ class Medida:
         return self.izquierda, self.arriba, self.ancho, self.alto
 
 
+def campos_de_tamano(transformacion, ancho_deseado, alto_deseado):
+    """Los campos del transform que cambian el tamaño de una fuente.
+
+    Con un marco activo manda el marco, porque OBS lo dibuja con
+    boundsWidth y boundsHeight e ignora la escala. Sin marco, escala. Con
+    marco no hace falta que la fuente informe su tamaño. Devuelve None si
+    no hay marco y la fuente no informa tamaño.
+    """
+    if _tiene_marco(transformacion):
+        return {"boundsWidth": ancho_deseado, "boundsHeight": alto_deseado}
+    escala = obs_disposicion.escala_para(
+        ancho_deseado, alto_deseado,
+        _numero(transformacion.get("sourceWidth")),
+        _numero(transformacion.get("sourceHeight")))
+    if escala is None:
+        return None
+    return {"scaleX": escala[0], "scaleY": escala[1]}
+
+
+def _tiene_marco(transformacion) -> bool:
+    return _tipo(transformacion.get("boundsType")) not in ("", _NINGUNO)
+
+
 def _numero(valor) -> float:
     try:
         return float(valor or 0)
