@@ -2165,6 +2165,308 @@ msgstr "List only"
 msgid "Desactivado"
 msgstr "Off"
 
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Tamaño de letra del chat"
+msgstr "Font size"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Mostrar total de Super Chats en la barra de estado"
+msgstr "Show the Super Chat total in the status bar"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Mostrar pestaña de información del vídeo"
+msgstr "Show the video information tab"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Reproducir audio automáticamente al conectar"
+msgstr "Play audio automatically on connect"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Reproducir solo el audio, sin imagen"
+msgstr "Play sound only, without the picture"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/player/reproductor.py
+msgid "Mostrar botones del reproductor"
+msgstr "Show player buttons"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Tamaño máximo de la caché de vídeo, en megabytes"
+msgstr "Maximum video cache size, in megabytes"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_general.py
+#: guyrapu/ui/voces_ventana.py
+msgid "Idioma"
+msgstr "Language"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_general.py
+msgid "Mostrar avisos importantes también en un cuadro de mensaje"
+msgstr "Also show important notices in a message box"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Omitir emojis en la lista y al leer"
+msgstr "Skip emojis in the list and when reading"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Omitir enlaces al leer"
+msgstr "Skip links when reading"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Longitud máxima del mensaje (caracteres)"
+msgstr "Maximum message length (characters)"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_lectura.py
+msgid "Leer los mensajes recientes con"
+msgstr "Read recent messages with"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Usar atajos del chat en cualquier aplicación"
+msgstr "Use chat shortcuts in any application"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_lectura.py
+msgid "Traducir chat"
+msgstr "Translate chat"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_lectura.py
+msgid "Traducir"
+msgstr "Translate"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_lectura.py
+msgid "Idioma original"
+msgstr "Original language"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_lectura.py
+msgid "Traducir al"
+msgstr "Translate to"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_eventos.py
+msgid "Agrupar entradas"
+msgstr "Group joins"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Agrupar entradas durante (segundos)"
+msgstr "Group joins for (seconds)"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_eventos.py
+msgid "Avisar al momento la primera entrada"
+msgstr "Notify the first join immediately"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_eventos.py
+msgid "Agrupar me gusta"
+msgstr "Group likes"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Agrupar me gusta durante (segundos)"
+msgstr "Group likes for (seconds)"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_eventos.py
+msgid "Sonido propio de cada plataforma"
+msgstr "Each platform's own sound"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_eventos.py
+msgid "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats"
+msgstr "Announce which platform each message has when there are multiple chats"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_cola.py
+msgid "Tamaño máximo de la cola"
+msgstr "Maximum queue size"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_cola.py
+msgid "Leer solo el nombre desde esta cantidad de mensajes en cola"
+msgstr "Read only the name from this many queued messages"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Reconectar automáticamente"
+msgstr "Reconnect automatically"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Espera máxima entre intentos, en segundos"
+msgstr "Maximum wait between tries, in seconds"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Número máximo de intentos"
+msgstr "Maximum number of tries"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_general.py
+msgid "Buscar actualizaciones al iniciar"
+msgstr "Check for updates at startup"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_general.py
+msgid "Preguntar antes de salir si hay un chat conectado o una transmisión en curso"
+msgstr "Ask before quitting if a chat is connected or a broadcast is in progress"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_general.py
+msgid "Reproducir sonido de inicio"
+msgstr "Play startup sound"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_general.py
+msgid "Guardar un registro detallado para diagnosticar errores"
+msgstr "Save a detailed log for diagnosing errors"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_transmision.py
+msgid "Puerto del chat en el vídeo"
+msgstr "Chat on video port"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Avisar si OBS se sobrecarga"
+msgstr "Warn if OBS is overloaded"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Mostrar en el título de la ventana si se transmite o se graba"
+msgstr "Show streaming or recording in the title of the window"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Orden aleatorio"
+msgstr "Shuffle"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Repetir"
+msgstr "Repeat"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Recordar última lista al abrir"
+msgstr "Remember the last playlist on open"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
+msgid "Fundido entre canciones, en segundos"
+msgstr "Crossfade between songs, in seconds"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
+msgid "Anunciar al cambiar de canción"
+msgstr "Announce when the song changes"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Anunciar pausa, reanudación y vuelta al comienzo"
+msgstr "Announce pause, resume, and restart"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
+msgid "Volumen de la música"
+msgstr "Music volume"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
+msgid "Igualar volumen de las canciones"
+msgstr "Match song volume"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
+msgid "Preguntar al abrir Música si igualar el volumen"
+msgstr "Ask when opening Music whether to match volume"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Bajar música mientras habla la voz"
+msgstr "Lower music while the voice speaks"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Bajar música mientras suena un medio"
+msgstr "Lower music while media plays"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
+msgid "Volumen de la música al bajarla"
+msgstr "Music volume when lowered"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Usar atajos de música en cualquier aplicación"
+msgstr "Use music shortcuts in any application"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
+msgid "Usar teclas multimedia del teclado"
+msgstr "Use keyboard media keys"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Permitir que una aplicación de IA de este equipo use Guyrapu"
+msgstr "Allow an AI application on this computer to use Guyrapu"
+
+#: guyrapu/core/catalogo_ajustes.py
+msgid "Solo mirar: la aplicación de IA no puede cambiar nada"
+msgstr "View only: the AI application cannot change anything"
+
+#: guyrapu/core/categorias_preferencias.py guyrapu/ui/obs_ventana.py
+msgid "General"
+msgstr "General"
+
+#: guyrapu/core/categorias_preferencias.py
+msgid "Interfaz"
+msgstr "Interface"
+
+#. Traductores: nombre accesible de la lista de sonidos.
+#: guyrapu/core/categorias_preferencias.py guyrapu/ui/preferencias_sonidos.py
+msgid "Sonidos"
+msgstr "Sounds"
+
+#: guyrapu/core/categorias_preferencias.py
+msgid "Atajos"
+msgstr "Shortcuts"
+
+#: guyrapu/core/categorias_preferencias.py guyrapu/ui/voces_ventana.py
+msgid "Voces"
+msgstr "Voices"
+
+#: guyrapu/core/categorias_preferencias.py
+msgid "Lectura"
+msgstr "Reading"
+
+#: guyrapu/core/categorias_preferencias.py
+msgid "Cola de lectura"
+msgstr "Reading queue"
+
+#: guyrapu/core/categorias_preferencias.py
+msgid "Eventos del directo"
+msgstr "Live events"
+
+#: guyrapu/core/categorias_preferencias.py
+msgid "Filtros"
+msgstr "Filters"
+
+#: guyrapu/core/categorias_preferencias.py
+msgid "Estado (F2)"
+msgstr "Status (F2)"
+
+#. Traductores: regiones que recorre F6 en la ventana principal.
+#: guyrapu/core/categorias_preferencias.py guyrapu/ui/gui.py
+msgid "Conexión"
+msgstr "Connection"
+
+#: guyrapu/core/categorias_preferencias.py guyrapu/restream/resumen_cuenta.py
+msgid "YouTube"
+msgstr "YouTube"
+
+#. Traductores: familia de los sonidos de la inteligencia artificial.
+#: guyrapu/core/categorias_preferencias.py guyrapu/core/eventos_sonido.py
+msgid "Inteligencia artificial"
+msgstr "Artificial intelligence"
+
+#: guyrapu/core/categorias_preferencias.py
+msgid "Aplicaciones de IA"
+msgstr "AI applications"
+
+#: guyrapu/core/categorias_preferencias.py
+msgid "OBS"
+msgstr "OBS"
+
+#: guyrapu/core/categorias_preferencias.py guyrapu/obs/obs_camara_nueva.py
+#: guyrapu/obs/tipos_fuente.py
+msgid "Cámara"
+msgstr "Camera"
+
+#. Traductores: panel del reproductor.
+#: guyrapu/core/categorias_preferencias.py guyrapu/player/reproductor.py
+#: guyrapu/ui/gui.py
+msgid "Reproductor"
+msgstr "Player"
+
+#. Traductores: familia de los sonidos de la música.
+#. Traductores: título de la ventana de música; una sola palabra.
+#. Traductores: título del diálogo que confirma el borrado; una sola palabra.
+#: guyrapu/core/categorias_preferencias.py guyrapu/core/eventos_sonido.py
+#: guyrapu/ui/musica_ventana.py guyrapu/ui/musica_ventana_acciones.py
+#: guyrapu/youtube/emision.py
+msgid "Música"
+msgstr "Music"
+
+#. Traductores: familia de los sonidos de las descargas.
+#: guyrapu/core/categorias_preferencias.py guyrapu/core/eventos_sonido.py
+#: guyrapu/ui/gui_descargas.py
+msgid "Descargas"
+msgstr "Downloads"
+
 #: guyrapu/core/enlace_incidencia.py
 msgid "Descripción del problema:"
 msgstr "Problem description:"
@@ -2220,26 +2522,6 @@ msgstr "Broadcast and live stream"
 #: guyrapu/ui/disparador_cuadro.py guyrapu/ui/mensaje_automatico_cuadro.py
 msgid "Chat"
 msgstr "Chat"
-
-#. Traductores: familia de los sonidos de las descargas.
-#: guyrapu/core/eventos_sonido.py guyrapu/ui/gui_descargas.py
-#: guyrapu/ui/gui_preferencias.py
-msgid "Descargas"
-msgstr "Downloads"
-
-#. Traductores: familia de los sonidos de la inteligencia artificial.
-#: guyrapu/core/eventos_sonido.py guyrapu/ui/gui_preferencias.py
-msgid "Inteligencia artificial"
-msgstr "Artificial intelligence"
-
-#. Traductores: familia de los sonidos de la música.
-#. Traductores: título de la ventana de música; una sola palabra.
-#. Traductores: título del diálogo que confirma el borrado; una sola palabra.
-#: guyrapu/core/eventos_sonido.py guyrapu/ui/gui_preferencias.py
-#: guyrapu/ui/musica_ventana.py guyrapu/ui/musica_ventana_acciones.py
-#: guyrapu/youtube/emision.py
-msgid "Música"
-msgstr "Music"
 
 #. Traductores: familia de los sonidos de los indicadores.
 #: guyrapu/core/eventos_sonido.py
@@ -6720,11 +7002,6 @@ msgstr "There is no camera in OBS."
 msgid "La cámara de OBS no está en la escena actual."
 msgstr "The OBS camera is not in the current scene."
 
-#: guyrapu/obs/obs_camara_nueva.py guyrapu/obs/tipos_fuente.py
-#: guyrapu/ui/gui_preferencias.py
-msgid "Cámara"
-msgstr "Camera"
-
 #: guyrapu/obs/obs_camara_nueva.py
 msgid "Guyrapu, lista de cámaras"
 msgstr "Guyrapu, camera list"
@@ -8373,11 +8650,6 @@ msgstr "Could not pause"
 msgid "No se pudo reanudar"
 msgstr "Could not resume"
 
-#. Traductores: panel del reproductor.
-#: guyrapu/player/reproductor.py guyrapu/ui/gui.py guyrapu/ui/gui_preferencias.py
-msgid "Reproductor"
-msgstr "Player"
-
 #: guyrapu/player/reproductor.py
 msgid ""
 "Reproductor no disponible: falta VLC. Instala VLC (videolan.org) y la "
@@ -8459,10 +8731,6 @@ msgstr ""
 #: guyrapu/player/reproductor.py
 msgid "Ocultar botones del reproductor"
 msgstr "Hide player buttons"
-
-#: guyrapu/player/reproductor.py
-msgid "Mostrar botones del reproductor"
-msgstr "Show player buttons"
 
 #: guyrapu/player/reproductor.py
 msgid "Botones del reproductor visibles"
@@ -9016,12 +9284,6 @@ msgstr "There are no profiles yet. Create them on the Profiles tab."
 #, python-brace-format
 msgid "{nombre}, {orientacion}"
 msgstr "{nombre}, {orientacion}"
-
-#. Traductores: nombre de la categoría de Preferencias con la sesión de
-#. YouTube.
-#: guyrapu/restream/resumen_cuenta.py guyrapu/ui/gui_preferencias.py
-msgid "YouTube"
-msgstr "YouTube"
 
 #: guyrapu/restream/resumen_cuenta.py
 msgid ", sin destinos"
@@ -12822,11 +13084,6 @@ msgstr ""
 " stream link and press Connect (Alt+C). On YouTube you can read the chat "
 "and the comments; on TikTok, the live chat."
 
-#. Traductores: regiones que recorre F6 en la ventana principal.
-#: guyrapu/ui/gui.py guyrapu/ui/gui_preferencias.py
-msgid "Conexión"
-msgstr "Connection"
-
 #: guyrapu/ui/gui.py guyrapu/ui/seccion_contenido.py
 msgid "Contenido"
 msgstr "Content"
@@ -14253,55 +14510,6 @@ msgstr "Categories"
 #: guyrapu/ui/restream_perfil.py
 msgid "&Guardar"
 msgstr "&Save"
-
-#: guyrapu/ui/gui_preferencias.py guyrapu/ui/obs_ventana.py
-msgid "General"
-msgstr "General"
-
-#: guyrapu/ui/gui_preferencias.py
-msgid "Interfaz"
-msgstr "Interface"
-
-#. Traductores: nombre accesible de la lista de sonidos.
-#: guyrapu/ui/gui_preferencias.py guyrapu/ui/preferencias_sonidos.py
-msgid "Sonidos"
-msgstr "Sounds"
-
-#: guyrapu/ui/gui_preferencias.py
-msgid "Atajos"
-msgstr "Shortcuts"
-
-#: guyrapu/ui/gui_preferencias.py guyrapu/ui/voces_ventana.py
-msgid "Voces"
-msgstr "Voices"
-
-#: guyrapu/ui/gui_preferencias.py
-msgid "Lectura"
-msgstr "Reading"
-
-#: guyrapu/ui/gui_preferencias.py
-msgid "Cola de lectura"
-msgstr "Reading queue"
-
-#: guyrapu/ui/gui_preferencias.py
-msgid "Eventos del directo"
-msgstr "Live events"
-
-#: guyrapu/ui/gui_preferencias.py
-msgid "Filtros"
-msgstr "Filters"
-
-#: guyrapu/ui/gui_preferencias.py
-msgid "Estado (F2)"
-msgstr "Status (F2)"
-
-#: guyrapu/ui/gui_preferencias.py
-msgid "Aplicaciones de IA"
-msgstr "AI applications"
-
-#: guyrapu/ui/gui_preferencias.py
-msgid "OBS"
-msgstr "OBS"
 
 #: guyrapu/ui/gui_preferencias.py
 msgid ""
@@ -16370,16 +16578,8 @@ msgid "Tamaño &máximo de la cola:"
 msgstr "&Maximum queue size:"
 
 #: guyrapu/ui/preferencias_cola.py
-msgid "Tamaño máximo de la cola"
-msgstr "Maximum queue size"
-
-#: guyrapu/ui/preferencias_cola.py
 msgid "Leer solo el &nombre desde esta cantidad de mensajes en cola:"
 msgstr "Read only the &name from this many queued messages:"
-
-#: guyrapu/ui/preferencias_cola.py
-msgid "Leer solo el nombre desde esta cantidad de mensajes en cola"
-msgstr "Read only the name from this many queued messages"
 
 #: guyrapu/ui/preferencias_cola.py
 msgid "Con 0, esta opción queda desactivada."
@@ -16553,10 +16753,6 @@ msgid "Agrupar ent&radas"
 msgstr "Group &arrivals"
 
 #: guyrapu/ui/preferencias_eventos.py
-msgid "Agrupar entradas"
-msgstr "Group joins"
-
-#: guyrapu/ui/preferencias_eventos.py
 msgid "Agrupar entradas durante (segund&os):"
 msgstr "Group joins for (secon&ds):"
 
@@ -16569,16 +16765,8 @@ msgid "Av&isar al momento la primera entrada"
 msgstr "Notify the first &join immediately"
 
 #: guyrapu/ui/preferencias_eventos.py
-msgid "Avisar al momento la primera entrada"
-msgstr "Notify the first join immediately"
-
-#: guyrapu/ui/preferencias_eventos.py
 msgid "Agru&par me gusta"
 msgstr "Gro&up likes"
-
-#: guyrapu/ui/preferencias_eventos.py
-msgid "Agrupar me gusta"
-msgstr "Group likes"
 
 #: guyrapu/ui/preferencias_eventos.py
 msgid "&Agrupar me gusta durante (segundos):"
@@ -16609,16 +16797,8 @@ msgid "Nunca"
 msgstr "Never"
 
 #: guyrapu/ui/preferencias_eventos.py
-msgid "Sonido propio de cada plataforma"
-msgstr "Each platform's own sound"
-
-#: guyrapu/ui/preferencias_eventos.py
 msgid "Anunciar &qué plataforma tiene cada mensaje cuando hay varios chats"
 msgstr "Announce &which platform each message has when there are multiple chats"
-
-#: guyrapu/ui/preferencias_eventos.py
-msgid "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats"
-msgstr "Announce which platform each message has when there are multiple chats"
 
 #: guyrapu/ui/preferencias_filtros.py
 msgid "&Palabras silenciadas (separadas por comas):"
@@ -16648,10 +16828,6 @@ msgstr ""
 msgid "El idioma nuevo se aplica al reiniciar la aplicación."
 msgstr "The new language takes effect when the application restarts."
 
-#: guyrapu/ui/preferencias_general.py guyrapu/ui/voces_ventana.py
-msgid "Idioma"
-msgstr "Language"
-
 #: guyrapu/ui/preferencias_general.py
 msgid "&Reiniciar ahora"
 msgstr "&Restart now"
@@ -16665,16 +16841,8 @@ msgid "Mostrar a&visos importantes también en un cuadro de mensaje"
 msgstr "Also show important &notices in a message box"
 
 #: guyrapu/ui/preferencias_general.py
-msgid "Mostrar avisos importantes también en un cuadro de mensaje"
-msgstr "Also show important notices in a message box"
-
-#: guyrapu/ui/preferencias_general.py
 msgid "Buscar &actualizaciones al iniciar"
 msgstr "Check for &updates at startup"
-
-#: guyrapu/ui/preferencias_general.py
-msgid "Buscar actualizaciones al iniciar"
-msgstr "Check for updates at startup"
 
 #: guyrapu/ui/preferencias_general.py
 msgid ""
@@ -16683,24 +16851,12 @@ msgid ""
 msgstr "Ask before &quitting if a chat is connected or a broadcast is in progress"
 
 #: guyrapu/ui/preferencias_general.py
-msgid "Preguntar antes de salir si hay un chat conectado o una transmisión en curso"
-msgstr "Ask before quitting if a chat is connected or a broadcast is in progress"
-
-#: guyrapu/ui/preferencias_general.py
 msgid "Reproducir sonido de &inicio"
 msgstr "Play startup s&ound"
 
 #: guyrapu/ui/preferencias_general.py
-msgid "Reproducir sonido de inicio"
-msgstr "Play startup sound"
-
-#: guyrapu/ui/preferencias_general.py
 msgid "Guardar un registro &detallado para diagnosticar errores"
 msgstr "Save a &detailed log for diagnosing errors"
-
-#: guyrapu/ui/preferencias_general.py
-msgid "Guardar un registro detallado para diagnosticar errores"
-msgstr "Save a detailed log for diagnosing errors"
 
 #: guyrapu/ui/preferencias_general.py
 msgid "Canal de actuali&zación:"
@@ -16986,16 +17142,8 @@ msgid "La voz de la app"
 msgstr "The app voice"
 
 #: guyrapu/ui/preferencias_lectura.py
-msgid "Leer los mensajes recientes con"
-msgstr "Read recent messages with"
-
-#: guyrapu/ui/preferencias_lectura.py
 msgid "Usar atajos del chat en cual&quier aplicación"
 msgstr "Use chat shortcuts in any a&pplication"
-
-#: guyrapu/ui/preferencias_lectura.py
-msgid "Traducir chat"
-msgstr "Translate chat"
 
 #: guyrapu/ui/preferencias_lectura.py
 msgid "Tra&ducir:"
@@ -17008,10 +17156,6 @@ msgstr "The voice and the list"
 #: guyrapu/ui/preferencias_lectura.py
 msgid "Solo la voz"
 msgstr "Voice only"
-
-#: guyrapu/ui/preferencias_lectura.py
-msgid "Traducir"
-msgstr "Translate"
 
 #: guyrapu/ui/preferencias_lectura.py
 msgid "&Idioma original:"
@@ -17030,16 +17174,8 @@ msgid "No decirlo"
 msgstr "Do not say it"
 
 #: guyrapu/ui/preferencias_lectura.py
-msgid "Idioma original"
-msgstr "Original language"
-
-#: guyrapu/ui/preferencias_lectura.py
 msgid "Traducir &al:"
 msgstr "Translate &into:"
-
-#: guyrapu/ui/preferencias_lectura.py
-msgid "Traducir al"
-msgstr "Translate to"
 
 #: guyrapu/ui/preferencias_mcp.py
 msgid "&Permitir que una aplicación de IA de este equipo use Guyrapu"
@@ -17166,10 +17302,6 @@ msgid "&Fundido entre canciones, en segundos:"
 msgstr "Crossfade &between songs, in seconds:"
 
 #: guyrapu/ui/preferencias_musica.py
-msgid "Fundido entre canciones, en segundos"
-msgstr "Crossfade between songs, in seconds"
-
-#: guyrapu/ui/preferencias_musica.py
 msgid "Anunciar al cambiar &de canción:"
 msgstr "Announce when the so&ng changes:"
 
@@ -17190,20 +17322,12 @@ msgid "Solo el artista"
 msgstr "The artist only"
 
 #: guyrapu/ui/preferencias_musica.py
-msgid "Anunciar al cambiar de canción"
-msgstr "Announce when the song changes"
-
-#: guyrapu/ui/preferencias_musica.py
 msgid "A&nunciar pausa, reanudación y vuelta al comienzo"
 msgstr "Announc&e pause, resume, and restart"
 
 #: guyrapu/ui/preferencias_musica.py
 msgid "&Volumen de la música:"
 msgstr "Music vol&ume:"
-
-#: guyrapu/ui/preferencias_musica.py
-msgid "Volumen de la música"
-msgstr "Music volume"
 
 #: guyrapu/ui/preferencias_musica.py
 msgid "Salida de a&udio de la música:"
@@ -17226,24 +17350,12 @@ msgid "&Igualar volumen de las canciones"
 msgstr "Match son&g volume"
 
 #: guyrapu/ui/preferencias_musica.py
-msgid "Igualar volumen de las canciones"
-msgstr "Match song volume"
-
-#: guyrapu/ui/preferencias_musica.py
 msgid "Pr&eguntar al abrir Música si igualar el volumen"
 msgstr "Ask when opening Music whether to matc&h volume"
 
 #: guyrapu/ui/preferencias_musica.py
-msgid "Preguntar al abrir Música si igualar el volumen"
-msgstr "Ask when opening Music whether to match volume"
-
-#: guyrapu/ui/preferencias_musica.py
 msgid "V&olumen de la música al bajarla:"
 msgstr "Music volume &when lowered:"
-
-#: guyrapu/ui/preferencias_musica.py
-msgid "Volumen de la música al bajarla"
-msgstr "Music volume when lowered"
 
 #: guyrapu/ui/preferencias_musica.py
 msgid "Usar atajos de música en cualquier a&plicación"
@@ -17252,10 +17364,6 @@ msgstr "Use music shortcuts &in any application"
 #: guyrapu/ui/preferencias_musica.py
 msgid "Usar &teclas multimedia del teclado"
 msgstr "Use &keyboard media keys"
-
-#: guyrapu/ui/preferencias_musica.py
-msgid "Usar teclas multimedia del teclado"
-msgstr "Use keyboard media keys"
 
 #: guyrapu/ui/preferencias_musica.py
 msgid "Se encontró 1 salida de audio"
@@ -17425,10 +17533,6 @@ msgstr "Wait between chat clips"
 #: guyrapu/ui/preferencias_transmision.py
 msgid "&Puerto del chat en el vídeo:"
 msgstr "Chat on video &port:"
-
-#: guyrapu/ui/preferencias_transmision.py
-msgid "Puerto del chat en el vídeo"
-msgstr "Chat on video port"
 
 #: guyrapu/ui/preferencias_transmision.py
 msgid "&Activar servidor WebSocket de OBS"

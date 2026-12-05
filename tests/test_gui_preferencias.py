@@ -17,6 +17,7 @@ from unittest import mock
 import wx
 
 from guyrapu.ai import catalogo
+from guyrapu.core import categorias_preferencias
 from guyrapu.core import config
 from guyrapu.core import idioma
 from guyrapu.translation import idiomas as idiomas_traduccion
@@ -700,6 +701,12 @@ class TestPreferenciasPerezosas(unittest.TestCase):
         self.assertTrue(libro.construida(0))
         for i in range(1, 19):
             self.assertFalse(libro.construida(i))
+
+    def test_las_categorias_del_dialogo_salen_de_la_tabla_comun(self):
+        dialogo = self._dialogo()
+        textos = [dialogo.nb.GetPageText(i)
+                  for i in range(dialogo.nb.GetPageCount())]
+        self.assertEqual(textos, list(categorias_preferencias.CATEGORIAS))
 
     def test_guardar_solo_escribe_lo_construido(self):
         dialogo = self._dialogo(

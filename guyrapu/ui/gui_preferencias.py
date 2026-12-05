@@ -14,12 +14,13 @@ import wx
 
 from guyrapu.core import avisos_preferencias
 from guyrapu.core import catalogo_ajustes
+from guyrapu.core import categorias_preferencias
 from guyrapu.core import diagnostico
 from guyrapu.core import config as cfg
 from guyrapu.core import config_mcp
 from guyrapu.core import paths
 from guyrapu.core.ini_tipado import separar_por_comas
-from guyrapu.core.idioma import N_, _
+from guyrapu.core.idioma import _
 from guyrapu.ui import atajos_captura, ayuda_manual, confirmar
 from guyrapu.voice import sound_player as _snd
 from guyrapu.ui.gui import _T, _tc, nombre_accesible
@@ -50,7 +51,7 @@ from guyrapu.ui.preferencias_filtros import PaginaFiltros
 logger = diagnostico.obtener_logger(__name__)
 
 # Traductores: nombre de la categoría de Preferencias con la sesión de YouTube.
-CATEGORIA_YOUTUBE = N_("YouTube")
+CATEGORIA_YOUTUBE = categorias_preferencias.YOUTUBE
 
 # Opciones que se guardan y se cargan con el mismo molde (leer el control,
 # escribir el texto en el ini y copiar el valor a la config en memoria; y al
@@ -147,29 +148,46 @@ class PreferenciasDialog(wx.Dialog):
             return self._envolver(
                 partial(self._pagina_de, atributo, clase, argumentos))
         return (
-            (_("General"), externa("pagina_general", PaginaGeneral, (self,))),
-            (_("Interfaz"), externa("pagina_interfaz", PaginaInterfaz)),
-            (_("Sonidos"), externa("pagina_sonidos", PaginaSonidos)),
-            (_("Atajos"), externa("pagina_atajos", PaginaAtajos, (self, self._config))),
-            (_("Voces"), externa("pagina_voz", PaginaVoz, (self, self._config))),
-            (_("Lectura"), externa("pagina_lectura", PaginaLectura,
-                                   (self._config, fila_label, crear_panel))),
-            (_("Cola de lectura"), externa("pagina_cola", PaginaCola,
-                                           (self._config,))),
-            (_("Eventos del directo"), externa("pagina_eventos", PaginaEventos,
-                                                (self._config, fila_label, crear_panel))),
-            (_("Filtros"), externa("pagina_filtros", PaginaFiltros, (self._config,))),
-            (_("Estado (F2)"), externa("pagina_estado", PaginaEstado, (self._config,))),
-            (_("Conexión"), externa("pagina_conexion", PaginaConexion)),
+            (_(categorias_preferencias.GENERAL),
+             externa("pagina_general", PaginaGeneral, (self,))),
+            (_(categorias_preferencias.INTERFAZ),
+             externa("pagina_interfaz", PaginaInterfaz)),
+            (_(categorias_preferencias.SONIDOS),
+             externa("pagina_sonidos", PaginaSonidos)),
+            (_(categorias_preferencias.ATAJOS),
+             externa("pagina_atajos", PaginaAtajos, (self, self._config))),
+            (_(categorias_preferencias.VOCES),
+             externa("pagina_voz", PaginaVoz, (self, self._config))),
+            (_(categorias_preferencias.LECTURA),
+             externa("pagina_lectura", PaginaLectura,
+                     (self._config, fila_label, crear_panel))),
+            (_(categorias_preferencias.COLA_DE_LECTURA),
+             externa("pagina_cola", PaginaCola, (self._config,))),
+            (_(categorias_preferencias.EVENTOS_DEL_DIRECTO),
+             externa("pagina_eventos", PaginaEventos,
+                     (self._config, fila_label, crear_panel))),
+            (_(categorias_preferencias.FILTROS),
+             externa("pagina_filtros", PaginaFiltros, (self._config,))),
+            (_(categorias_preferencias.ESTADO),
+             externa("pagina_estado", PaginaEstado, (self._config,))),
+            (_(categorias_preferencias.CONEXION),
+             externa("pagina_conexion", PaginaConexion)),
             (_(CATEGORIA_YOUTUBE), externa("pagina_api", PaginaApi, (self,))),
-            (_("Inteligencia artificial"), externa("pagina_ia", PaginaIA, (self, self._ruta))),
-            (_("Aplicaciones de IA"), externa("pagina_mcp", PaginaMCP, (self._config,))),
-            (_("OBS"), externa("pagina_transmision", PaginaTransmision,
-                               (self, self._config))),
-            (_("Cámara"), externa("pagina_camara", PaginaCamara, (self, self._config))),
-            (_("Reproductor"), externa("pagina_reproductor", PaginaReproductor)),
-            (_("Música"), externa("pagina_musica", PaginaMusica, (self, self._config))),
-            (_("Descargas"), externa("pagina_descargas", PaginaDescargasPreferencias)),
+            (_(categorias_preferencias.INTELIGENCIA_ARTIFICIAL),
+             externa("pagina_ia", PaginaIA, (self, self._ruta))),
+            (_(categorias_preferencias.APLICACIONES_DE_IA),
+             externa("pagina_mcp", PaginaMCP, (self._config,))),
+            (_(categorias_preferencias.OBS),
+             externa("pagina_transmision", PaginaTransmision,
+                     (self, self._config))),
+            (_(categorias_preferencias.CAMARA),
+             externa("pagina_camara", PaginaCamara, (self, self._config))),
+            (_(categorias_preferencias.REPRODUCTOR),
+             externa("pagina_reproductor", PaginaReproductor)),
+            (_(categorias_preferencias.MUSICA),
+             externa("pagina_musica", PaginaMusica, (self, self._config))),
+            (_(categorias_preferencias.DESCARGAS),
+             externa("pagina_descargas", PaginaDescargasPreferencias)),
         )
 
     def _envolver(self, fabrica):

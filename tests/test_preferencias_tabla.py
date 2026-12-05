@@ -12,13 +12,17 @@ from unittest import mock
 from guyrapu.ui import gui
 from guyrapu.ui import gui_preferencias
 from guyrapu.ui import preferencias_transmision
+from guyrapu.ui.pagina_declarada import _RANGO_EN_EL_ROTULO
+from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from guyrapu.voice import motores
 from guyrapu.core import catalogo_ajustes
 from guyrapu.core import config_predeterminada as pred
 from guyrapu.core import idioma
 from guyrapu.core import musica_decir
+from guyrapu.core.idioma import _
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, armar_preferencias, destruir
+from tests.ventanas_prueba import (
+    app_de_prueba, armar_preferencias, destruir, pagina_por_titulo)
 from pathlib import Path
 
 
@@ -85,6 +89,44 @@ VALORES_SPIN = {
     "sp_puerto_overlay": 9000,
     "sp_musica_volumen": 80,
 }
+
+
+def _esta_en_la_pagina(control, panel) -> bool:
+    actual = control
+    while actual is not None:
+        if actual is panel:
+            return True
+        actual = actual.GetParent()
+    return False
+
+
+def _rotulo_del_control(control):
+    """El texto de la casilla o el del rótulo que precede al control."""
+    if isinstance(control, gui.wx.CheckBox):
+        return control.GetLabel()
+    sizer = control.GetContainingSizer()
+    if sizer is not None:
+        hermanos = sizer.GetChildren()
+        for indice, elemento in enumerate(hermanos):
+            if elemento.GetWindow() is control and indice:
+                anterior = hermanos[indice - 1].GetWindow()
+                if isinstance(anterior, gui.wx.StaticText):
+                    return anterior.GetLabel()
+    return ""
+
+
+def _rotulo_limpio(texto, entrada) -> str:
+    """Aplica al rótulo las mismas limpiezas que ya usa la interfaz."""
+    texto = nombre_de_etiqueta(texto)
+    if entrada.minimo is not None and entrada.maximo is not None:
+        # El rótulo ya viene formateado; el patrón de las plantillas espera
+        # los nombres de los huecos, así que se pasan y se restauran.
+        texto = texto.replace(str(entrada.minimo), "{minimo}", 1)
+        texto = texto.replace(str(entrada.maximo), "{maximo}", 1)
+        texto = _RANGO_EN_EL_ROTULO.sub("", texto)
+        texto = texto.replace("{minimo}", str(entrada.minimo))
+        texto = texto.replace("{maximo}", str(entrada.maximo))
+    return " ".join(texto.split())
 
 
 class TestTablaOpcionesSimples(unittest.TestCase):
@@ -222,6 +264,21 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                 self.assertTrue(hasattr(dialogo, atributo))
                 self.assertIsNotNone(getattr(dialogo, atributo))
                 self.assertIsNot(pred.obtener(seccion, clave, marca), marca)
+
+    def test_cada_ajuste_muestra_su_rotulo_en_la_pagina_de_su_categoria(self):
+        dialogo = self._dialogo()
+        atributos = {(seccion, clave): atributo
+                     for atributo, seccion, clave, *_resto
+                     in gui_preferencias._OPCIONES_SIMPLES}
+        for entrada in catalogo_ajustes.AJUSTES:
+            with self.subTest(seccion=entrada.seccion, clave=entrada.clave):
+                control = getattr(
+                    dialogo, atributos[(entrada.seccion, entrada.clave)])
+                pagina = pagina_por_titulo(dialogo, _(entrada.categoria))
+                self.assertTrue(_esta_en_la_pagina(control, pagina))
+                self.assertEqual(
+                    _(entrada.rotulo),
+                    _rotulo_limpio(_rotulo_del_control(control), entrada))
 
 
 class TestIdiomaEnPreferencias(unittest.TestCase):
