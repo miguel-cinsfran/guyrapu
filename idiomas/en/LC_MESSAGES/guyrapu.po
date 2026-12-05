@@ -19581,3 +19581,63 @@ msgstr ""
 "Dark turquoise, blue and violet bands that ripple slowly, like a nighttime "
 "aurora."
 
+#: guyrapu/obs/complemento_fondo.py
+msgid "Instalado por otro camino. Dos copias del mismo filtro chocan."
+msgstr "Installed by another route. Two copies of the same filter clash."
+
+#: guyrapu/obs/complemento_fondo.py
+#, python-brace-format
+msgid "Instalado por Guyrapu, versión {version}."
+msgstr "Installed by Guyrapu, version {version}."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "El complemento para eliminar el fondo de la cámara no está instalado."
+msgstr "The plugin for removing the camera background is not installed."
+
+#: guyrapu/obs/complemento_fondo.py
+#, python-brace-format
+msgid "El complemento trae una ruta fuera de lugar: {entrada}."
+msgstr "The plugin contains an out-of-place path: {entrada}."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "El tamaño del complemento no coincide."
+msgstr "The plugin size does not match."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "La suma del complemento no coincide."
+msgstr "The plugin checksum does not match."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid ""
+"Complemento instalado. Hay que cerrar y volver a abrir OBS para que lo "
+"cargue."
+msgstr "Plugin installed. Close and reopen OBS so it loads it."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "El complemento ya estaba instalado."
+msgstr "The plugin was already installed."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "Sin conexión. Comprueba la conexión e inténtalo de nuevo."
+msgstr "No connection. Check the connection and try again."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "No se pudo instalar el complemento."
+msgstr "Could not install the plugin."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "El complemento no está instalado."
+msgstr "The plugin is not installed."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "Instalado por otro camino. No se elimina desde Guyrapu."
+msgstr "Installed by another route. It is not removed from Guyrapu."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "No se pudo eliminar el complemento."
+msgstr "Could not remove the plugin."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "Complemento eliminado."
+msgstr "Plugin removed."
+

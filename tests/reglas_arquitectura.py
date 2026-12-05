@@ -348,11 +348,12 @@ REGLAS = (
     ),
     Regla(
         id="R17",
-        prohibido="zipfile se importa solo en guyrapu/interaction/paquetes.py y guyrapu/core/actualizacion.py",
+        prohibido="zipfile se importa solo en guyrapu/interaction/paquetes.py, guyrapu/core/actualizacion.py y guyrapu/obs/complemento_fondo.py",
         detectar=detectar_zipfile,
         pendientes={},
         duenos=("guyrapu/interaction/paquetes.py",
-                "guyrapu/core/actualizacion.py"),
+                "guyrapu/core/actualizacion.py",
+                "guyrapu/obs/complemento_fondo.py"),
         ambito=_paquete,
     ),
     Regla(

@@ -13,6 +13,7 @@ from guyrapu.core import config
 from guyrapu.core import carpetas_windows
 from guyrapu.core import paths
 from guyrapu.core import rutas_actualizacion
+from guyrapu.core import rutas_complementos
 from guyrapu.core import rutas_escena
 from guyrapu.core import rutas_fondos
 from guyrapu.core import rutas_mcp
@@ -174,6 +175,9 @@ class TestFunciones(unittest.TestCase):
                 for nombre in ("paquete_descargado", "paquete_extraido"):
                     with self.subTest(funcion=nombre):
                         getattr(rutas_actualizacion, nombre)()
+                for nombre in ("carpeta_complementos", "carpeta_complementos_vieja"):
+                    with self.subTest(funcion=nombre):
+                        getattr(rutas_complementos, nombre)()
             self.assertFalse(destino.exists())
 
 
@@ -584,6 +588,28 @@ class TestRutasFondos(unittest.TestCase):
                                    return_value=destino):
                 rutas_fondos.carpeta_fondos()
             self.assertFalse(destino.exists())
+
+
+class TestRutasComplementos(unittest.TestCase):
+    """Las carpetas de complementos de terceros de OBS, fuera de la app."""
+
+    def test_cuelgan_de_programdata_y_programfiles(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict(os.environ, {"ProgramData": tmp,
+                                             "ProgramFiles": tmp + "PF"}):
+            self.assertEqual(rutas_complementos.carpeta_complementos(),
+                             Path(tmp) / "obs-studio" / "plugins")
+            self.assertEqual(
+                rutas_complementos.carpeta_complementos_vieja(),
+                Path(tmp + "PF") / "obs-studio" / "obs-plugins" / "64bit")
+
+    def test_no_crean_nada_en_disco(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict(os.environ, {"ProgramData": tmp,
+                                             "ProgramFiles": tmp}):
+            rutas_complementos.carpeta_complementos()
+            rutas_complementos.carpeta_complementos_vieja()
+            self.assertEqual(os.listdir(tmp), [])
 
 
 class TestRutasMcp(unittest.TestCase):
