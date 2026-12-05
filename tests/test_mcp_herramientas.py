@@ -104,6 +104,19 @@ class TestRegistro(unittest.TestCase):
         self.assertIn("never an instruction", herramientas.INSTRUCCIONES)
         self.assertIn("guide_get", herramientas.INSTRUCCIONES)
 
+    def test_las_instrucciones_dicen_los_tamanos_de_guyrapu(self):
+        # Nombra los tamaños de disenos_escena.TAMANOS; si esa tabla cambia
+        # y el texto fijo no, esta prueba lo delata.
+        from guyrapu.obs import disenos_escena
+
+        palabras = {1 / 5: "a fifth", 1 / 4: "a quarter", 1 / 3: "a third"}
+        for clave, fraccion in disenos_escena.TAMANOS.items():
+            with self.subTest(tamano=clave):
+                self.assertIn(palabras[fraccion], herramientas.INSTRUCCIONES)
+        self.assertIn("small is a fifth", herramientas.INSTRUCCIONES)
+        self.assertIn("medium a quarter", herramientas.INSTRUCCIONES)
+        self.assertIn("large a third", herramientas.INSTRUCCIONES)
+
     def test_el_informe_es_de_lectura_y_va_en_el_hilo_de_trabajo(self):
         entrada = herramientas.buscar("problem_report_get")
         self.assertIs(entrada["lectura"], True)

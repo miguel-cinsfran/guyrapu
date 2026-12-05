@@ -33,7 +33,9 @@ INSTRUCCIONES = N_(
     "describes the scene in text with Guyrapu's AI, from Preferences, "
     "Artificial intelligence, with the user's provider and key. That spends "
     "the user's AI quota. A model that can see images should prefer "
-    "scene_image_get instead."
+    "scene_image_get instead. When the user asks for a small, medium or "
+    "large source in a corner without a number, use Guyrapu's sizes: small "
+    "is a fifth, medium a quarter and large a third of the video width."
 )
 
 REGISTRO = (
