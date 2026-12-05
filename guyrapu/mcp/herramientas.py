@@ -15,9 +15,11 @@ from guyrapu.mcp import ajustes_mcp
 from guyrapu.mcp import obs_diseno
 from guyrapu.mcp import obs_disposiciones
 from guyrapu.mcp import obs_escena
+from guyrapu.mcp import obs_escenas
 from guyrapu.mcp import obs_perfil
 
-SUFIJOS = ("_list", "_get", "_set", "_remove", "_run", "_undo")
+SUFIJOS = ("_list", "_get", "_set", "_remove", "_run", "_undo", "_create",
+           "_rename", "_duplicate")
 HILO_INTERFAZ = "interfaz"
 HILO_TRABAJO = "trabajo"
 
@@ -256,6 +258,7 @@ REGISTRO = (
         "destructiva": True,
         "hilo": HILO_TRABAJO,
     },
+    *obs_escenas.REGISTRO,
     {
         "name": "obs_profile_get",
         "description": (

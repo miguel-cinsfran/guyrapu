@@ -9,8 +9,9 @@ from guyrapu.obs import obs_disposicion
 
 ESCRITURA = ("scene_source_set", "scene_undo", "scene_layout_set",
              "scene_arrangement_set", "scene_arrangement_remove",
-             "obs_profile_set", "settings_set")
-DESTRUCTIVAS = ("scene_arrangement_remove",)
+             "scene_create", "scene_rename", "scene_duplicate",
+             "scene_remove", "obs_profile_set", "settings_set")
+DESTRUCTIVAS = ("scene_arrangement_remove", "scene_remove")
 CON_ESCENA = ("scene_get", "scene_image_get", "scene_description_get",
               "scene_source_set", "scene_layout_set", "scene_arrangement_set")
 
@@ -35,8 +36,10 @@ class TestRegistro(unittest.TestCase):
             "scene_image_get", "scene_description_get", "scene_source_set",
             "scene_undo",
             "scene_layout_list", "scene_layout_set", "scene_arrangement_set",
-            "scene_arrangement_remove", "obs_profile_get", "obs_profile_set",
-            "problem_report_get", "settings_list", "settings_set"])
+            "scene_arrangement_remove", "scene_create", "scene_rename",
+            "scene_duplicate", "scene_remove", "obs_profile_get",
+            "obs_profile_set", "problem_report_get", "settings_list",
+            "settings_set"])
 
     def test_no_hay_nombres_repetidos(self):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]

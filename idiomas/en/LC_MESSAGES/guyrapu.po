@@ -2378,6 +2378,10 @@ msgstr "Allow an AI application on this computer to use Guyrapu"
 msgid "Solo mirar: la aplicación de IA no puede cambiar nada"
 msgstr "View only: the AI application cannot change anything"
 
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_mcp.py
+msgid "Avisar los cambios de la aplicación de IA"
+msgstr "Notify changes made by the AI application"
+
 #: guyrapu/core/categorias_preferencias.py guyrapu/ui/obs_ventana.py
 msgid "General"
 msgstr "General"
@@ -5083,6 +5087,11 @@ msgstr "yes"
 msgid "no"
 msgstr "no"
 
+#: guyrapu/mcp/ajustes_mcp.py
+#, python-brace-format
+msgid "{aplicacion} cambió {rotulo}, en {categoria}, a {valor}."
+msgstr "{aplicacion} changed {rotulo}, in {categoria}, to {valor}."
+
 #: guyrapu/mcp/atender.py
 msgid ""
 "Guyrapu lets the AI only look, not change anything: the user chooses that "
@@ -5173,6 +5182,26 @@ msgid "The request was not understood."
 msgstr "The request was not understood."
 
 #: guyrapu/mcp/clientes.py
+msgid "Claude Code"
+msgstr "Claude Code"
+
+#: guyrapu/mcp/clientes.py
+msgid "Claude"
+msgstr "Claude"
+
+#: guyrapu/mcp/clientes.py
+msgid "opencode"
+msgstr "opencode"
+
+#: guyrapu/mcp/clientes.py
+msgid "Codex"
+msgstr "Codex"
+
+#: guyrapu/mcp/clientes.py
+msgid "Una aplicación de IA"
+msgstr "An AI application"
+
+#: guyrapu/mcp/clientes.py
 msgid ""
 "Copiado. Pégalo en una terminal y presiona Intro: la aplicación de IA queda"
 " lista para usar Guyrapu."
@@ -5187,18 +5216,6 @@ msgstr "Copied. Paste it in your opencode.json file."
 #: guyrapu/mcp/clientes.py
 msgid "Copiado. Pégalo en el archivo de configuración MCP de tu aplicación de IA."
 msgstr "Copied. Paste it in the MCP configuration file of your AI application."
-
-#: guyrapu/mcp/clientes.py
-msgid "Claude Code"
-msgstr "Claude Code"
-
-#: guyrapu/mcp/clientes.py
-msgid "Codex"
-msgstr "Codex"
-
-#: guyrapu/mcp/clientes.py
-msgid "opencode"
-msgstr "opencode"
 
 #: guyrapu/mcp/clientes.py
 msgid "Claude Desktop"
@@ -5366,6 +5383,16 @@ msgstr "The arrangement {disposicion} does not use places."
 msgid "The arrangement {disposicion} does not change the chat mode."
 msgstr "The arrangement {disposicion} does not change the chat mode."
 
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "{aplicacion} aplicó la disposición {disposicion} a la escena {escena}."
+msgstr "{aplicacion} applied the arrangement {disposicion} to the scene {escena}."
+
+#: guyrapu/mcp/obs_diseno.py
+#, python-brace-format
+msgid "{aplicacion} aplicó el diseño {diseno} a la escena {escena}."
+msgstr "{aplicacion} applied the layout {diseno} to the scene {escena}."
+
 #: guyrapu/mcp/obs_disposiciones.py
 #, python-brace-format
 msgid "Saved the arrangement {nombre} of the scene {escena}."
@@ -5394,7 +5421,17 @@ msgstr "The name {nombre} is already used by a layout or another arrangement."
 msgid "The name of the arrangement cannot be empty."
 msgstr "The name of the arrangement cannot be empty."
 
-#: guyrapu/mcp/obs_escena.py
+#: guyrapu/mcp/obs_disposiciones.py
+#, python-brace-format
+msgid "{aplicacion} guardó la disposición {nombre} de la escena {escena}."
+msgstr "{aplicacion} saved the arrangement {nombre} of the scene {escena}."
+
+#: guyrapu/mcp/obs_disposiciones.py
+#, python-brace-format
+msgid "{aplicacion} borró la disposición {nombre}."
+msgstr "{aplicacion} removed the arrangement {nombre}."
+
+#: guyrapu/mcp/obs_escena.py guyrapu/mcp/obs_escenas.py
 #, python-brace-format
 msgid "There is no scene named {escena}. The scenes are: {escenas}"
 msgstr "There is no scene named {escena}. The scenes are: {escenas}"
@@ -5503,9 +5540,104 @@ msgstr "visible"
 msgid "oculta"
 msgstr "hidden"
 
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "{aplicacion} cambió {fuente} en la escena {escena}: {cambios}."
+msgstr "{aplicacion} changed {fuente} in the scene {escena}: {cambios}."
+
 #: guyrapu/mcp/obs_escena.py guyrapu/ui/escena_acciones_fuente.py
 msgid "No hay nada que deshacer."
 msgstr "There's nothing to undo."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "{aplicacion} deshizo la disposición {disposicion} de la escena {escena}."
+msgstr "{aplicacion} undid the arrangement {disposicion} from the scene {escena}."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "{aplicacion} deshizo el diseño {diseno} de la escena {escena}."
+msgstr "{aplicacion} undid the layout {diseno} from the scene {escena}."
+
+#: guyrapu/mcp/obs_escena.py
+#, python-brace-format
+msgid "{aplicacion} deshizo su último cambio en {fuente}."
+msgstr "{aplicacion} undid its last change in {fuente}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "Created the scene {escena}."
+msgstr "Created the scene {escena}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "Renamed the scene {antes} to {escena}."
+msgstr "Renamed the scene {antes} to {escena}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "Duplicated the scene {origen} as {escena}."
+msgstr "Duplicated the scene {origen} as {escena}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "Removed the scene {escena}."
+msgstr "Removed the scene {escena}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "The scene is already named {escena}."
+msgstr "The scene is already named {escena}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid ""
+"The scenes are:\n"
+"{escenas}"
+msgstr ""
+"The scenes are:\n"
+"{escenas}"
+
+#: guyrapu/mcp/obs_escenas.py
+msgid "The name of the scene cannot be empty."
+msgstr "The name of the scene cannot be empty."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "The name {nombre} is already used by another scene."
+msgstr "The name {nombre} is already used by another scene."
+
+#: guyrapu/mcp/obs_escenas.py
+msgid "Guyrapu cannot remove the only scene."
+msgstr "Guyrapu cannot remove the only scene."
+
+#: guyrapu/mcp/obs_escenas.py
+msgid ""
+"Guyrapu is streaming: hide the sources instead of removing the scene, and "
+"remove it after the stream."
+msgstr ""
+"Guyrapu is streaming: hide the sources instead of removing the scene, and "
+"remove it after the stream."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "{aplicacion} creó la escena {escena}."
+msgstr "{aplicacion} created the scene {escena}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "{aplicacion} cambió el nombre de la escena {antes} a {escena}."
+msgstr "{aplicacion} renamed the scene {antes} to {escena}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "{aplicacion} duplicó la escena {origen} como {escena}."
+msgstr "{aplicacion} duplicated the scene {origen} as {escena}."
+
+#: guyrapu/mcp/obs_escenas.py
+#, python-brace-format
+msgid "{aplicacion} eliminó la escena {escena}."
+msgstr "{aplicacion} removed the scene {escena}."
 
 #: guyrapu/mcp/obs_lectura.py
 #, python-brace-format
@@ -5560,6 +5692,11 @@ msgstr ""
 #, python-brace-format
 msgid "Este equipo no tiene disponible el codificador {codificador}."
 msgstr "This computer does not have the {codificador} encoder available."
+
+#: guyrapu/mcp/obs_perfil.py
+#, python-brace-format
+msgid "{aplicacion} cambió el perfil {perfil} de OBS: {cambios}."
+msgstr "{aplicacion} changed the OBS profile {perfil}: {cambios}."
 
 #: guyrapu/mcp/obs_perfil.py
 #, python-brace-format
@@ -17228,6 +17365,22 @@ msgid "Abrir &registro de pedidos"
 msgstr "Open the &request log"
 
 #: guyrapu/ui/preferencias_mcp.py
+msgid "A&visar los cambios de la aplicación de IA:"
+msgstr "&Notify changes made by the AI application:"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "Con sonido y texto"
+msgstr "With sound and text"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "Solo con sonido"
+msgstr "Sound only"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "No avisar"
+msgstr "Do not notify"
+
+#: guyrapu/ui/preferencias_mcp.py
 msgid "Todavía no hay pedidos de una aplicación de IA."
 msgstr "There are no requests from an AI application yet."
 
@@ -18885,82 +19038,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_mcp.py
-msgid "Avisar los cambios de la aplicación de IA"
-msgstr "Notify changes made by the AI application"
-
-#: guyrapu/ui/preferencias_mcp.py
-msgid "A&visar los cambios de la aplicación de IA:"
-msgstr "&Notify changes made by the AI application:"
-
-#: guyrapu/ui/preferencias_mcp.py
-msgid "Con sonido y texto"
-msgstr "With sound and text"
-
-#: guyrapu/ui/preferencias_mcp.py
-msgid "Solo con sonido"
-msgstr "Sound only"
-
-#: guyrapu/ui/preferencias_mcp.py
-msgid "No avisar"
-msgstr "Do not notify"
-
-#: guyrapu/mcp/ajustes_mcp.py
-#, python-brace-format
-msgid "{aplicacion} cambió {rotulo}, en {categoria}, a {valor}."
-msgstr "{aplicacion} changed {rotulo}, in {categoria}, to {valor}."
-
-#: guyrapu/mcp/clientes.py
-msgid "Claude"
-msgstr "Claude"
-
-#: guyrapu/mcp/clientes.py
-msgid "Una aplicación de IA"
-msgstr "An AI application"
-
-#: guyrapu/mcp/obs_diseno.py
-#, python-brace-format
-msgid "{aplicacion} aplicó la disposición {disposicion} a la escena {escena}."
-msgstr "{aplicacion} applied the arrangement {disposicion} to the scene {escena}."
-
-#: guyrapu/mcp/obs_diseno.py
-#, python-brace-format
-msgid "{aplicacion} aplicó el diseño {diseno} a la escena {escena}."
-msgstr "{aplicacion} applied the layout {diseno} to the scene {escena}."
-
-#: guyrapu/mcp/obs_disposiciones.py
-#, python-brace-format
-msgid "{aplicacion} guardó la disposición {nombre} de la escena {escena}."
-msgstr "{aplicacion} saved the arrangement {nombre} of the scene {escena}."
-
-#: guyrapu/mcp/obs_disposiciones.py
-#, python-brace-format
-msgid "{aplicacion} borró la disposición {nombre}."
-msgstr "{aplicacion} removed the arrangement {nombre}."
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid "{aplicacion} cambió {fuente} en la escena {escena}: {cambios}."
-msgstr "{aplicacion} changed {fuente} in the scene {escena}: {cambios}."
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid "{aplicacion} deshizo la disposición {disposicion} de la escena {escena}."
-msgstr "{aplicacion} undid the arrangement {disposicion} from the scene {escena}."
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid "{aplicacion} deshizo el diseño {diseno} de la escena {escena}."
-msgstr "{aplicacion} undid the layout {diseno} from the scene {escena}."
-
-#: guyrapu/mcp/obs_escena.py
-#, python-brace-format
-msgid "{aplicacion} deshizo su último cambio en {fuente}."
-msgstr "{aplicacion} undid its last change in {fuente}."
-
-#: guyrapu/mcp/obs_perfil.py
-#, python-brace-format
-msgid "{aplicacion} cambió el perfil {perfil} de OBS: {cambios}."
-msgstr "{aplicacion} changed the OBS profile {perfil}: {cambios}."
 

@@ -21,6 +21,7 @@ from guyrapu.mcp import obs_disposiciones
 from guyrapu.mcp import obs_lectura
 from guyrapu.mcp import obs_descripcion_ia
 from guyrapu.mcp import obs_escena
+from guyrapu.mcp import obs_escenas
 from guyrapu.mcp import obs_perfil
 from guyrapu.mcp import registro
 
@@ -185,6 +186,7 @@ ATENDER = {
     "problem_report_get": _problem_report_get,
     "settings_list": _settings_list,
     "settings_set": _settings_set,
+    **obs_escenas.MANEJADORES,
 }
 
 
