@@ -30,8 +30,14 @@ class EntradaDiseno:
     papeles: dict = field(default_factory=dict)
     disposicion: dict | None = None
 
+    @property
+    def etiqueta(self):
+        if self.tipo == DISPOSICION:
+            return _("{nombre} (disposición)").format(nombre=self.nombre)
+        return self.nombre
 
-def entradas(guardados=None, con_disposiciones=True):
+
+def entradas(guardados=None, con_disposiciones=True, disposiciones=None):
     """Las entradas elegibles en el orden del cuadro."""
     lista = []
     for fabrica in disenos_fabrica.FABRICA:
@@ -43,7 +49,7 @@ def entradas(guardados=None, con_disposiciones=True):
             nombre=nombre, tipo=GUARDADO, diseno=diseno,
             papeles=_papeles_de(diseno.clase)))
     if con_disposiciones:
-        for nombre, disposicion in _disposiciones(None):
+        for nombre, disposicion in _disposiciones(disposiciones):
             lista.append(EntradaDiseno(
                 nombre=nombre, tipo=DISPOSICION, disposicion=disposicion))
     return lista

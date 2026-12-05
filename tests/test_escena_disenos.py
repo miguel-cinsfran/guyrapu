@@ -10,7 +10,8 @@ from unittest import mock
 import wx
 
 from guyrapu.core import idioma
-from guyrapu.obs import disenos_escena, disenos_fabrica, disenos_guardados
+from guyrapu.obs import (catalogo_disenos, disenos_escena, disenos_fabrica,
+                         disenos_guardados, disposiciones_propias)
 from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
 from guyrapu.ui import disenos_nombres
 from guyrapu.ui import escena_disenos
@@ -27,6 +28,10 @@ def _fuentes():
         disenos_escena.Fuente("Cámara", "camara", 1280, 720),
         disenos_escena.Fuente(NOMBRE_FUENTE, "chat", 460, 620),
     ]
+
+
+def _disposicion(escena="Principal"):
+    return {"escena": escena, "ancho": 1600, "alto": 900, "fuentes": []}
 
 
 def _indice(clave):
@@ -62,10 +67,11 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         aviso.start()
         self.addCleanup(aviso.stop)
 
-    def _dialogo(self, guardados=None, fuentes=None, vertical=False):
+    def _dialogo(self, guardados=None, fuentes=None, vertical=False,
+                 disposiciones=()):
         dialogo = escena_disenos.DisenoEscenaDialog(
             None, _fuentes() if fuentes is None else fuentes, guardados or [],
-            vertical)
+            vertical, disposiciones)
         self.addCleanup(destruir, dialogo)
         return dialogo
 
@@ -287,6 +293,75 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         nombre, diseno = dialogo.diseno_elegido()
         self.assertEqual(nombre, "Imagen en imagen")
         self.assertEqual(diseno.clase, "dividida")
+
+    def test_p4_las_disposiciones_van_despues_de_los_guardados(self):
+        guardado = disenos_escena.Diseno(clase="pantalla_completa")
+        dialogo = self._dialogo(
+            [("Mío", guardado)], disposiciones=[("Foto", _disposicion())])
+        nombres = dialogo.cho_diseno.GetStrings()
+        self.assertEqual(nombres[-2:], ["Mío", "Foto (disposición)"])
+        self.assertEqual(dialogo._entradas[-1].tipo,
+                         catalogo_disenos.DISPOSICION)
+
+    def test_p5_con_una_disposicion_elegida_no_quedan_filas_visibles(self):
+        dialogo = self._dialogo(disposiciones=[("Foto", _disposicion())])
+        self._elegir(dialogo, len(dialogo._entradas) - 1)
+        dialogo.Show()
+        wx.SafeYield()
+        ocultos = (
+            dialogo.cho_principal, dialogo.cho_ajuste_principal,
+            dialogo.cho_secundaria, dialogo.cho_ajuste_secundaria,
+            dialogo.cho_izquierda, dialogo.cho_ajuste_izquierda,
+            dialogo.cho_derecha, dialogo.cho_ajuste_derecha,
+            dialogo.cho_fondo, dialogo.cho_ajuste_fondo,
+            dialogo.cho_esquina, dialogo.cho_tamano, dialogo.cho_reparto,
+            dialogo.cho_chat, dialogo.cho_esquina_chat)
+        for control in ocultos:
+            self.assertFalse(control.IsShownOnScreen(), control.GetName())
+        self.assertTrue(dialogo.cho_diseno.IsShownOnScreen())
+        self.assertTrue(dialogo.btn_aplicar.IsShownOnScreen())
+        dialogo.cho_diseno.SetFocus()
+        dialogo.cho_diseno.Navigate()
+        self.assertIs(wx.Window.FindFocus(), dialogo.btn_aplicar)
+        dialogo.Hide()
+
+    def test_p5_aceptar_con_una_disposicion_la_devuelve(self):
+        dialogo = self._dialogo(disposiciones=[("Foto", _disposicion())])
+        self._elegir(dialogo, len(dialogo._entradas) - 1)
+        dialogo.EndModal = mock.Mock()
+        dialogo._al_aplicar(None)
+        self.assertEqual(dialogo.diseno_elegido().tipo,
+                         catalogo_disenos.DISPOSICION)
+        self.assertEqual(dialogo.diseno_elegido().nombre, "Foto")
+        dialogo.EndModal.assert_called_once_with(wx.ID_OK)
+
+    def test_p7_eliminar_una_disposicion_la_borra(self):
+        disposiciones_propias.guardar("Foto", _disposicion())
+        dialogo = self._dialogo(
+            disposiciones=disposiciones_propias.cargar())
+        self._elegir(dialogo, len(dialogo._entradas) - 1)
+        dialogo._al_eliminar(None)
+        self.assertEqual(disposiciones_propias.cargar(), [])
+        self.assertNotIn("Foto (disposición)", dialogo.cho_diseno.GetStrings())
+        self.assertEqual(dialogo.cho_diseno.GetSelection(), 0)
+        self.assertIn("Disposición eliminada: Foto.", self.anuncios)
+
+    def test_p8_guardar_como_con_una_disposicion_no_guarda(self):
+        dialogo = self._dialogo(disposiciones=[("Foto", _disposicion())])
+        self._elegir(dialogo, len(dialogo._entradas) - 1)
+        with mock.patch.object(escena_disenos, "_pedir_nombre") as pedir:
+            dialogo._al_guardar(None)
+        pedir.assert_not_called()
+        self.assertEqual(disenos_guardados.cargar(), [])
+        self.assertIn("Para guardar una disposición, usa Guardar "
+                      "disposición…, en la página Escena.", self.anuncios)
+
+    def test_p9_en_vertical_no_aparecen_disposiciones(self):
+        disposiciones_propias.guardar("Foto", _disposicion())
+        dialogo = self._dialogo(vertical=True)
+        self.assertFalse(any(
+            entrada.tipo == catalogo_disenos.DISPOSICION
+            for entrada in dialogo._entradas))
 
     def test_el_fondo_empieza_en_ninguno_y_viaja_en_el_diseno(self):
         dialogo = self._dialogo()

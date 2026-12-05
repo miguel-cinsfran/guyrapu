@@ -167,6 +167,26 @@ def _diseno(datos):
     return escena_disenos.DisenoEscenaDialog(None, fuentes, [], False)
 
 
+def _diseno_disposicion(datos):
+    from guyrapu.obs import disenos_escena
+    from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
+    from guyrapu.ui import escena_disenos
+
+    fuentes = [
+        disenos_escena.Fuente("Juego", "otra", 1600, 900),
+        disenos_escena.Fuente("Cámara", "camara", 1280, 720),
+        disenos_escena.Fuente(NOMBRE_FUENTE, "chat", 460, 620),
+    ]
+    disposicion = {"escena": "Principal", "ancho": 1600, "alto": 900,
+                   "fuentes": []}
+    dialogo = escena_disenos.DisenoEscenaDialog(
+        None, fuentes, [], False, disposiciones=[("Foto", disposicion)])
+    indice = dialogo.cho_diseno.GetCount() - 1
+    dialogo.cho_diseno.SetSelection(indice)
+    dialogo._cargar_diseno(indice)
+    return dialogo
+
+
 def _filtros(datos):
     from guyrapu.obs.filtros_microfono import Estado
     from guyrapu.ui import escena_filtros
@@ -220,6 +240,8 @@ _registrar("juego", "DialogoJuego", "con_datos", _juego)
 _registrar("archivo_escena", "DialogoArchivo", "con_datos", _archivo_escena)
 _registrar("texto_escena", "DialogoTexto", "con_datos", _texto_escena)
 _registrar("diseno_escena", "DisenoEscenaDialog", "con_datos", _diseno)
+_registrar("diseno_escena_disposicion", "DisenoEscenaDialog",
+           "con_disposicion", _diseno_disposicion)
 _registrar("filtros_microfono", "FiltrosMicrofonoDialog", "con_datos",
            _filtros)
 _registrar("microfono_obs", "MicrofonoObsDialog", "con_datos", _microfono)

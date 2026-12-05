@@ -8,11 +8,13 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (
-    aplicar_diseno, chat_en_video, consultas_transmision, disenos_fabrica,
-    disenos_guardados, obs_disposicion, ultimo_diseno)
+    aplicar_diseno, catalogo_disenos, chat_en_video, consultas_transmision,
+    disenos_fabrica, disenos_guardados, disposiciones_propias,
+    obs_disposicion, ultimo_diseno)
 from guyrapu.ui import (
-    escena_acciones_fuente, escena_agregar_fuente, escena_disenos,
-    escena_menu_fuente, escena_version_vertical, lista_acciones)
+    confirmar, disenos_nombres, escena_acciones_fuente, escena_agregar_fuente,
+    escena_disenos, escena_menu_fuente, escena_version_vertical,
+    lista_acciones)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
 
@@ -42,7 +44,9 @@ class PaginaFuentes(wx.Panel):
         self._crear_controles()
         self.acciones_fuente = escena_acciones_fuente.AccionesFuente(self)
         self._mover = self.acciones_fuente.mover
-        self.acciones = (self.btn_diseno, self.btn_agregar, self.btn_restaurar)
+        self.acciones = (
+            self.btn_diseno, self.btn_guardar_disposicion, self.btn_agregar,
+            self.btn_restaurar)
         self._enlazar_eventos()
 
     @property
@@ -69,12 +73,15 @@ class PaginaFuentes(wx.Panel):
 
     def _crear_botones(self, caja):
         self.btn_diseno = _boton_obs(self, _("&Aplicar diseño…"))
+        self.btn_guardar_disposicion = _boton_obs(
+            self, _("Guardar &disposición…"))
         self.btn_agregar = boton(
             self, _("Agregar f&uente…"),
             nombre_de_etiqueta(_("Agregar f&uente…")))
         self.btn_restaurar = _boton_obs(self, _("Deshacer todos los cambi&os"))
         fila = wx.WrapSizer(wx.HORIZONTAL, flags=0)
-        for control in (self.btn_diseno, self.btn_agregar, self.btn_restaurar):
+        for control in (self.btn_diseno, self.btn_guardar_disposicion,
+                        self.btn_agregar, self.btn_restaurar):
             fila.Add(control, 0, wx.RIGHT, 8)
         caja.Add(fila, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
 
@@ -82,6 +89,8 @@ class PaginaFuentes(wx.Panel):
         self.lst_fuentes.Bind(wx.EVT_KEY_DOWN, self._tecla_fuente)
         self.lst_fuentes.Bind(wx.EVT_CONTEXT_MENU, self._menu_contextual)
         self.btn_diseno.Bind(wx.EVT_BUTTON, self._aplicar_diseno)
+        self.btn_guardar_disposicion.Bind(
+            wx.EVT_BUTTON, self._guardar_disposicion)
         self.btn_agregar.Bind(wx.EVT_BUTTON, self._agregar_fuente)
         self.btn_restaurar.Bind(wx.EVT_BUTTON, self._restaurar)
 
@@ -171,10 +180,18 @@ class PaginaFuentes(wx.Panel):
             anunciar(_("La escena no tiene fuentes para un diseño."))
             return
         guardados = disenos_guardados.cargar()
+        disposiciones = disposiciones_propias.cargar()
         elegido = escena_disenos.pedir_diseno(
-            self, fuentes, guardados, vertical)
+            self, fuentes, guardados, vertical,
+            disposiciones=disposiciones)
         self.btn_diseno.SetFocus()
         if elegido is None:
+            return
+        if isinstance(elegido, catalogo_disenos.EntradaDiseno):
+            self._operaciones.en_hilo(
+                lambda: self._aplicar_disposicion_elegida(escena, elegido),
+                lambda datos: self._disposicion_aplicada(
+                    elegido.nombre, datos))
             return
         nombre, diseno = elegido
         self._operaciones.en_hilo(
@@ -196,6 +213,74 @@ class PaginaFuentes(wx.Panel):
         self.cargar(filas, self.fuente())
         anunciar(disenos_fabrica.resumen(
             nombre, resultado[0], sin_mover=resultado[1]))
+
+    def _aplicar_disposicion_elegida(self, escena, entrada):
+        actuales = set(self._gestor.fuentes(escena))
+        for fuente in entrada.disposicion["fuentes"]:
+            if fuente["nombre"] in actuales:
+                self._registro.guardar(
+                    self._gestor, escena, fuente["nombre"])
+        saltadas, sin_foto = disposiciones_propias.aplicar(
+            self._gestor, entrada.disposicion, escena)
+        ultimo_diseno.olvidar(escena)
+        return saltadas, sin_foto, consultas_transmision.leer_filas(
+            self._gestor, escena)
+
+    def _disposicion_aplicada(self, nombre, datos):
+        saltadas, sin_foto, filas = datos
+        self.cargar(filas, self.fuente())
+        partes = [_("Disposición aplicada: {nombre}.").format(nombre=nombre)]
+        if saltadas:
+            partes.append(_("No están en la escena: {fuentes}.").format(
+                fuentes=", ".join(saltadas)))
+        if sin_foto:
+            partes.append(_("Quedaron como estaban: {fuentes}.").format(
+                fuentes=", ".join(sin_foto)))
+        anunciar(" ".join(partes))
+
+    def _guardar_disposicion(self, _event):
+        if not self._operaciones.puede_correr():
+            return
+        escena = self._escena()
+        if not escena:
+            anunciar(_("Sin selección"))
+            return
+        nombre = disenos_nombres.pedir_nombre(self, escena)
+        self.btn_guardar_disposicion.SetFocus()
+        if nombre is None:
+            return
+        nombre = disenos_guardados.normalizar_nombre(nombre)
+        if not nombre:
+            return
+        guardados = disenos_guardados.cargar()
+        disposiciones = disposiciones_propias.cargar()
+        if catalogo_disenos.ocupado(
+                nombre, guardados=guardados, con_disposiciones=False):
+            anunciar(_("Ese nombre ya lo usa un diseño. Elige otro."))
+            return
+        if catalogo_disenos.ocupado(
+                nombre, guardados=guardados, disposiciones=disposiciones):
+            if not self._preguntar_reemplazo_disposicion(nombre):
+                return
+        self._operaciones.en_hilo(
+            lambda: self._guardar_disposicion_en_hilo(escena, nombre),
+            lambda _datos: self._disposicion_guardada(nombre))
+
+    def _preguntar_reemplazo_disposicion(self, nombre):
+        return confirmar.preguntar(
+            self,
+            _("Ya hay una disposición llamada {nombre}. ¿Quieres "
+              "reemplazarla?").format(nombre=nombre),
+            _("Guardar disposición"), _("&Sí"), _("&No"),
+            predeterminado_si=False)
+
+    def _guardar_disposicion_en_hilo(self, escena, nombre):
+        foto = disposiciones_propias.capturar(self._gestor, escena)
+        return disposiciones_propias.guardar(nombre, foto)
+
+    def _disposicion_guardada(self, nombre):
+        self.btn_guardar_disposicion.SetFocus()
+        anunciar(_("Disposición guardada: {nombre}.").format(nombre=nombre))
 
     def _agregar_fuente(self, _event):
         escena_agregar_fuente.mostrar_menu(self, self.btn_agregar)

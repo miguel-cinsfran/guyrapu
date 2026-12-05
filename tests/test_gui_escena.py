@@ -2,15 +2,17 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de la ventana Escena sin conectar con OBS."""
 
+import tempfile
 import threading
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import wx
 
 from guyrapu.obs import (
-    disenos_escena, disenos_guardados, fuentes_obs, obs_capas, obs_cliente,
-    obs_disposicion)
+    catalogo_disenos, disenos_escena, disenos_fabrica, disenos_guardados,
+    disposiciones_propias, fuentes_obs, obs_capas, obs_cliente, obs_disposicion)
 from guyrapu.obs.obs_escena import FilaFuente
 from guyrapu.ui import escena_acciones_fuente
 from guyrapu.ui import escena_agregar_fuente
@@ -32,6 +34,7 @@ from guyrapu.ui import lista_acciones
 from guyrapu.ui import mover_con_flechas
 from guyrapu.ui import operaciones_obs
 from guyrapu.ui import tema
+from tests.rutas_temporales import redirigir_rutas
 from tests.test_gui_transmision import (
     Evento, EventoTecla, GestorFalso, HiloInmediato)
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -251,6 +254,32 @@ class TestVentanaObs(unittest.TestCase):
     def _pulsar(self, boton):
         boton.GetEventHandler().ProcessEvent(
             wx.CommandEvent(wx.EVT_BUTTON.typeId, boton.GetId()))
+
+    def _aislar_rutas(self):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        parche = redirigir_rutas(Path(carpeta.name))
+        parche.__enter__()
+        self.addCleanup(parche.__exit__, None, None, None)
+
+    def _disposicion_de_foto(self):
+        transformacion = {
+            "positionX": 500, "positionY": 400, "alignment": 5,
+            "rotation": 0, "scaleX": 1, "scaleY": 1,
+            "boundsType": "OBS_BOUNDS_NONE", "boundsAlignment": 0,
+            "boundsWidth": 0, "boundsHeight": 0, "cropLeft": 0,
+            "cropRight": 0, "cropTop": 0, "cropBottom": 0}
+        return {
+            "escena": "Principal", "ancho": 1600, "alto": 900,
+            "fuentes": [
+                {"nombre": "Juego",
+                 "foto": {"transformacion": transformacion, "completa": True,
+                          "ancho": 400, "alto": 300, "visible": True,
+                          "bloqueada": False, "capa": 0}},
+                {"nombre": "Fantasma",
+                 "foto": {"transformacion": transformacion, "completa": True,
+                          "ancho": 400, "alto": 300, "visible": True,
+                          "bloqueada": False, "capa": 0}}]}
 
     def _elegir(self, lista):
         lista.GetEventHandler().ProcessEvent(
@@ -1155,6 +1184,115 @@ class TestVentanaObs(unittest.TestCase):
             self._pulsar(pagina.btn_diseno)
         self.assertIn("Sin selección", self.anuncios)
 
+    def test_p1_guardar_disposicion_pide_la_escena_y_la_captura(self):
+        self._aislar_rutas()
+        pagina = self.dialogo._pagina_fuentes
+        foto = self._disposicion_de_foto()
+        with mock.patch.object(
+                escena_pagina_fuentes.disenos_nombres, "pedir_nombre",
+                return_value="Foto") as pedir, \
+                mock.patch.object(
+                    escena_pagina_fuentes.disposiciones_propias, "capturar",
+                    return_value=foto) as capturar, \
+                mock.patch.object(
+                    escena_pagina_fuentes.disposiciones_propias, "guardar",
+                    return_value=[("Foto", foto)]) as guardar:
+            self._pulsar(pagina.btn_guardar_disposicion)
+        pedir.assert_called_once_with(pagina, "Principal")
+        capturar.assert_called_once_with(self.gestor, "Principal")
+        guardar.assert_called_once_with("Foto", foto)
+
+    def test_p3_guardar_disposicion_lo_anuncia(self):
+        self._aislar_rutas()
+        pagina = self.dialogo._pagina_fuentes
+        foto = self._disposicion_de_foto()
+        with mock.patch.object(
+                escena_pagina_fuentes.disenos_nombres, "pedir_nombre",
+                return_value="Foto"), \
+                mock.patch.object(
+                    escena_pagina_fuentes.disposiciones_propias, "capturar",
+                    return_value=foto), \
+                mock.patch.object(
+                    escena_pagina_fuentes.disposiciones_propias, "guardar",
+                    return_value=[("Foto", foto)]):
+            self._pulsar(pagina.btn_guardar_disposicion)
+        self.assertIn("Disposición guardada: Foto.", self.anuncios)
+
+    def test_p2_rechaza_un_nombre_de_diseno(self):
+        self._aislar_rutas()
+        pagina = self.dialogo._pagina_fuentes
+        disenos_guardados.guardar_diseno(
+            "Mío", disenos_escena.Diseno(clase="pantalla_completa"))
+        for nombre in (disenos_fabrica.FABRICA[0].nombre, "Mío"):
+            self.anuncios.clear()
+            with mock.patch.object(
+                    escena_pagina_fuentes.disenos_nombres, "pedir_nombre",
+                    return_value=nombre), \
+                    mock.patch.object(
+                        escena_pagina_fuentes.disposiciones_propias,
+                        "capturar") as capturar:
+                self._pulsar(pagina.btn_guardar_disposicion)
+            capturar.assert_not_called()
+            self.assertIn("Ese nombre ya lo usa un diseño. Elige otro.",
+                          self.anuncios)
+
+    def test_p2_pregunta_antes_de_reemplazar_una_disposicion(self):
+        self._aislar_rutas()
+        pagina = self.dialogo._pagina_fuentes
+        foto = self._disposicion_de_foto()
+        disposiciones_propias.guardar("Foto", foto)
+        for reemplazar in (False, True):
+            self.anuncios.clear()
+            with mock.patch.object(
+                    escena_pagina_fuentes.disenos_nombres, "pedir_nombre",
+                    return_value="Foto"), \
+                    mock.patch.object(
+                        escena_pagina_fuentes.confirmar, "preguntar",
+                        return_value=reemplazar) as preguntar, \
+                    mock.patch.object(
+                        escena_pagina_fuentes.disposiciones_propias,
+                        "capturar", return_value=foto) as capturar, \
+                    mock.patch.object(
+                        escena_pagina_fuentes.disposiciones_propias,
+                        "guardar", return_value=[("Foto", foto)]) as guardar:
+                self._pulsar(pagina.btn_guardar_disposicion)
+            preguntar.assert_called_once()
+            if reemplazar:
+                capturar.assert_called_once()
+                guardar.assert_called_once()
+            else:
+                capturar.assert_not_called()
+                guardar.assert_not_called()
+
+    def test_p6_aplicar_una_disposicion_y_deshacer_la_devuelve(self):
+        self._aislar_rutas()
+        pagina = self.dialogo._pagina_fuentes
+        foto = self._disposicion_de_foto()
+        entrada = catalogo_disenos.EntradaDiseno(
+            nombre="Foto", tipo=catalogo_disenos.DISPOSICION,
+            disposicion=foto)
+        with mock.patch.object(escena_disenos, "pedir_diseno",
+                               return_value=entrada), \
+                mock.patch.object(
+                    escena_pagina_fuentes.disposiciones_propias, "cargar",
+                    return_value=[("Foto", foto)]), \
+                mock.patch.object(
+                    escena_pagina_fuentes.ultimo_diseno, "olvidar") as olvidar, \
+                mock.patch.object(pagina.btn_diseno, "SetFocus"):
+            self._pulsar(pagina.btn_diseno)
+        olvidar.assert_called_once_with("Principal")
+        self.assertIn(
+            "Disposición aplicada: Foto. No están en la escena: Fantasma. "
+            "Quedaron como estaban: Cámara, Chat en el vídeo.", self.anuncios)
+        self.assertIn(("transformar", "Juego"), self.gestor.fuentes_enviadas)
+        self.gestor.llamadas.clear()
+        self._pulsar(pagina.btn_restaurar)
+        esperado = {"positionX": 32, "positionY": 18, "alignment": 5,
+                    "scaleX": 1, "scaleY": 1}
+        self.assertIn(("transformar", "Principal", esperado),
+                      self.gestor.llamadas)
+        self.assertIn("Cambios deshechos", self.anuncios)
+
     def test_mover_anuncia_el_lugar_y_despues_la_descripcion(self):
         pagina = self.dialogo._pagina_fuentes
         self._elegir_fuente(pagina, "Chat en el vídeo")
@@ -1457,6 +1595,8 @@ class TestVentanaObs(unittest.TestCase):
         fuentes = self.dialogo._pagina_fuentes
         self.assertEqual(fuentes.lst_fuentes.GetName(), "Fuentes")
         self.assertEqual(fuentes.btn_diseno.GetName(), "Aplicar diseño…")
+        self.assertEqual(fuentes.btn_guardar_disposicion.GetName(),
+                         "Guardar disposición…")
         self.assertEqual(fuentes.btn_agregar.GetName(), "Agregar fuente…")
         self.assertEqual(fuentes.btn_restaurar.GetName(),
                          "Deshacer todos los cambios")
@@ -1472,7 +1612,7 @@ class TestVentanaObs(unittest.TestCase):
     def test_orden_de_tab_de_cada_pestana(self):
         self.assertEqual(self._nombres(self.dialogo._pagina_escena), [
             "Escenas", "Cambiar escena", "Agregar escena…", "Fuentes",
-            "Aplicar diseño…", "Agregar fuente…",
+            "Aplicar diseño…", "Guardar disposición…", "Agregar fuente…",
             "Deshacer todos los cambios"])
         self.assertEqual(self._nombres(self.dialogo._pagina_audio), [
             "Fuentes de audio", "Silenciar", "Elegir micrófono…",
@@ -1879,8 +2019,8 @@ class TestVentanaObs(unittest.TestCase):
                 (escena, escena.lst_escenas,
                  (escena.btn_cambiar, escena.btn_agregar)),
                 (fuentes, fuentes.lst_fuentes,
-                 (fuentes.btn_diseno, fuentes.btn_agregar,
-                  fuentes.btn_restaurar))):
+                 (fuentes.btn_diseno, fuentes.btn_guardar_disposicion,
+                  fuentes.btn_agregar, fuentes.btn_restaurar))):
             with self.subTest(pagina=pagina.GetName()):
                 pagina.Layout()
                 self.assertEqual(
@@ -1902,7 +2042,8 @@ class TestVentanaObs(unittest.TestCase):
                 (escena.btn_cambiar, escena.btn_agregar),
                 (escena.btn_agregar, fuentes.lst_fuentes),
                 (fuentes.lst_fuentes, fuentes.btn_diseno),
-                (fuentes.btn_diseno, fuentes.btn_agregar),
+                (fuentes.btn_diseno, fuentes.btn_guardar_disposicion),
+                (fuentes.btn_guardar_disposicion, fuentes.btn_agregar),
                 (fuentes.btn_agregar, fuentes.btn_restaurar)):
             with self.subTest(desde=actual.GetName()):
                 actual.SetFocus()

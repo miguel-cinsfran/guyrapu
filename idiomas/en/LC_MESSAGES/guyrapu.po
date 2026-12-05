@@ -5997,6 +5997,11 @@ msgstr "Testing the computer with {nombre}: {ajustes}…"
 msgid "Creando el perfil {nombre}…"
 msgstr "Creating the profile {nombre}…"
 
+#: guyrapu/obs/catalogo_disenos.py
+#, python-brace-format
+msgid "{nombre} (disposición)"
+msgstr "{nombre} (arrangement)"
+
 #: guyrapu/obs/descripcion_estilo.py
 #, python-brace-format, python-format
 msgid "{nombre}. Fuente {fuente}, tamaño {tamano} % del lado menor del vídeo."
@@ -10307,16 +10312,16 @@ msgid "Ya hay comandos llamados {nombres}. ¿Quieres reemplazarlos?"
 msgstr "Commands named {nombres} already exist. Replace them?"
 
 #: guyrapu/ui/comandos_ventana.py guyrapu/ui/disparadores_ventana.py
-#: guyrapu/ui/encuestas_ventana.py guyrapu/ui/estilo_cuadro.py
-#: guyrapu/ui/medios_ventana.py guyrapu/ui/mensajes_automaticos_ventana.py
-#: guyrapu/ui/metas_ventana.py
+#: guyrapu/ui/encuestas_ventana.py guyrapu/ui/escena_pagina_fuentes.py
+#: guyrapu/ui/estilo_cuadro.py guyrapu/ui/medios_ventana.py
+#: guyrapu/ui/mensajes_automaticos_ventana.py guyrapu/ui/metas_ventana.py
 msgid "&Sí"
 msgstr "&Yes"
 
 #: guyrapu/ui/comandos_ventana.py guyrapu/ui/disparadores_ventana.py
-#: guyrapu/ui/encuestas_ventana.py guyrapu/ui/estilo_cuadro.py
-#: guyrapu/ui/medios_ventana.py guyrapu/ui/mensajes_automaticos_ventana.py
-#: guyrapu/ui/metas_ventana.py
+#: guyrapu/ui/encuestas_ventana.py guyrapu/ui/escena_pagina_fuentes.py
+#: guyrapu/ui/estilo_cuadro.py guyrapu/ui/medios_ventana.py
+#: guyrapu/ui/mensajes_automaticos_ventana.py guyrapu/ui/metas_ventana.py
 msgid "&No"
 msgstr "&No"
 
@@ -11922,6 +11927,10 @@ msgstr ""
 "source."
 
 #: guyrapu/ui/escena_disenos.py
+msgid "Para guardar una disposición, usa Guardar disposición…, en la página Escena."
+msgstr "To save an arrangement, use Save arrangement…, on the Scene page."
+
+#: guyrapu/ui/escena_disenos.py
 msgid "Ese nombre es de un diseño de fábrica. Elige otro."
 msgstr "That name belongs to a factory layout. Select another."
 
@@ -11933,6 +11942,11 @@ msgstr "Layout saved: {nombre}"
 #: guyrapu/ui/escena_disenos.py
 msgid "Los diseños de fábrica no se eliminan."
 msgstr "Factory layouts cannot be deleted."
+
+#: guyrapu/ui/escena_disenos.py
+#, python-brace-format
+msgid "Disposición eliminada: {nombre}."
+msgstr "Arrangement deleted: {nombre}."
 
 #: guyrapu/ui/escena_disenos.py
 #, python-brace-format
@@ -12357,6 +12371,10 @@ msgid "&Aplicar diseño…"
 msgstr "Appl&y layout…"
 
 #: guyrapu/ui/escena_pagina_fuentes.py
+msgid "Guardar &disposición…"
+msgstr "S&ave arrangement…"
+
+#: guyrapu/ui/escena_pagina_fuentes.py
 msgid "Agregar f&uente…"
 msgstr "A&dd source…"
 
@@ -12367,6 +12385,39 @@ msgstr "&Undo all changes"
 #: guyrapu/ui/escena_pagina_fuentes.py guyrapu/ui/escena_version_vertical.py
 msgid "La escena no tiene fuentes para un diseño."
 msgstr "The scene does not have sources for a layout."
+
+#: guyrapu/ui/escena_pagina_fuentes.py
+#, python-brace-format
+msgid "Disposición aplicada: {nombre}."
+msgstr "Arrangement applied: {nombre}."
+
+#: guyrapu/ui/escena_pagina_fuentes.py
+#, python-brace-format
+msgid "No están en la escena: {fuentes}."
+msgstr "Not in the scene: {fuentes}."
+
+#: guyrapu/ui/escena_pagina_fuentes.py
+#, python-brace-format
+msgid "Quedaron como estaban: {fuentes}."
+msgstr "Left as they were: {fuentes}."
+
+#: guyrapu/ui/escena_pagina_fuentes.py
+msgid "Ese nombre ya lo usa un diseño. Elige otro."
+msgstr "That name is already used by a layout. Select another."
+
+#: guyrapu/ui/escena_pagina_fuentes.py
+#, python-brace-format
+msgid "Ya hay una disposición llamada {nombre}. ¿Quieres reemplazarla?"
+msgstr "An arrangement named {nombre} already exists. Replace it?"
+
+#: guyrapu/ui/escena_pagina_fuentes.py
+msgid "Guardar disposición"
+msgstr "Save arrangement"
+
+#: guyrapu/ui/escena_pagina_fuentes.py
+#, python-brace-format
+msgid "Disposición guardada: {nombre}."
+msgstr "Arrangement saved: {nombre}."
 
 #: guyrapu/ui/escena_pagina_fuentes.py
 msgid "Cambios deshechos"
@@ -16335,24 +16386,12 @@ msgid "&Reconectar automáticamente"
 msgstr "&Reconnect automatically"
 
 #: guyrapu/ui/preferencias_conexion.py
-msgid "Reconectar automáticamente"
-msgstr "Reconnect automatically"
-
-#: guyrapu/ui/preferencias_conexion.py
 msgid "&Espera máxima entre intentos, en segundos:"
 msgstr "&Maximum wait between tries, in seconds:"
 
 #: guyrapu/ui/preferencias_conexion.py
-msgid "Espera máxima entre intentos, en segundos"
-msgstr "Maximum wait between tries, in seconds"
-
-#: guyrapu/ui/preferencias_conexion.py
 msgid "Número máximo de &intentos:"
 msgstr "Maximum number of &tries:"
-
-#: guyrapu/ui/preferencias_conexion.py
-msgid "Número máximo de intentos"
-msgstr "Maximum number of tries"
 
 #: guyrapu/ui/preferencias_descargas.py
 msgid "Carpeta de &descargas:"

@@ -11,7 +11,8 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import _, ngettext
-from guyrapu.obs import catalogo_disenos, disenos_fabrica, disenos_guardados
+from guyrapu.obs import (catalogo_disenos, disenos_fabrica, disenos_guardados,
+                         disposiciones_propias)
 from guyrapu.obs.disenos_escena import Diseno
 from guyrapu.ui import formulario, paleta, tecla_escape
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
@@ -29,15 +30,16 @@ from guyrapu.ui.preferencias_comun import (
 class DisenoEscenaDialog(wx.Dialog):
     """Elige un diseño, ajusta cada lugar y devuelve el diseño armado."""
 
-    def __init__(self, padre, fuentes, guardados, vertical=False):
+    def __init__(self, padre, fuentes, guardados, vertical=False,
+                 disposiciones=()):
         super().__init__(padre, title=_("Aplicar diseño"),
                          name="DialogoDisenoEscena")
         self._fuentes = list(fuentes)
         self._guardados = list(guardados)
+        self._disposiciones = list(disposiciones)
         self._vertical = vertical
         self._opciones_chat = (
             _OPCIONES_CHAT_VERTICAL if vertical else _OPCIONES_CHAT)
-        self._fabrica = disenos_fabrica.FABRICA
         self._elegido = None
         self._clase = "pantalla_completa"
         self._nombres_fuente = [fuente.nombre for fuente in self._fuentes
@@ -140,8 +142,8 @@ class DisenoEscenaDialog(wx.Dialog):
 
     def _rehacer_lista(self):
         self._entradas = catalogo_disenos.entradas(
-            guardados=self._guardados, con_disposiciones=False)
-        nombres = [entrada.nombre for entrada in self._entradas]
+            guardados=self._guardados, disposiciones=self._disposiciones)
+        nombres = [entrada.etiqueta for entrada in self._entradas]
         self.cho_diseno.Set(nombres)
         if nombres:
             self.cho_diseno.SetSelection(0)
@@ -149,10 +151,13 @@ class DisenoEscenaDialog(wx.Dialog):
     def _cargar_diseno(self, indice):
         if not 0 <= indice < len(self._entradas):
             return
-        diseno = catalogo_disenos.completar(
-            self._entradas[indice], self._fuentes)
-        self._clase = diseno.clase
-        self._poner_en_controles(diseno)
+        entrada = self._entradas[indice]
+        if entrada.tipo == catalogo_disenos.DISPOSICION:
+            self._clase = None
+        else:
+            diseno = catalogo_disenos.completar(entrada, self._fuentes)
+            self._clase = diseno.clase
+            self._poner_en_controles(diseno)
         self._actualizar_visibilidad()
 
     def _poner_en_controles(self, diseno):
@@ -177,16 +182,17 @@ class DisenoEscenaDialog(wx.Dialog):
     def _actualizar_visibilidad(self):
         lugares = disenos_fabrica.lugares(self._clase)
         for nombre, grupo in self._lugares.items():
-            visible = nombre == "fondo" or nombre in lugares
+            visible = self._clase is not None and (
+                nombre == "fondo" or nombre in lugares)
             self._mostrar_fila(grupo[0], grupo[1], grupo[2], visible)
             self._mostrar_fila(grupo[3], grupo[4], grupo[5], visible)
         imagen = self._clase == "imagen_en_imagen"
         self._mostrar_opcion("esquina", imagen)
         self._mostrar_opcion("tamano", imagen)
         self._mostrar_opcion("reparto", self._clase == "dividida")
-        self._mostrar_opcion(
-            "esquina_chat",
-            _valor(self.cho_chat, _OPCIONES_CHAT) == "superpuesto")
+        self._mostrar_opcion("chat", self._clase is not None)
+        self._mostrar_opcion("esquina_chat", self._clase is not None and _valor(
+            self.cho_chat, _OPCIONES_CHAT) == "superpuesto")
         self.Layout()
 
     def _mostrar_fila(self, fila, rotulo, control, visible):
@@ -245,6 +251,8 @@ class DisenoEscenaDialog(wx.Dialog):
         if not 0 <= indice < len(self._entradas):
             return None
         entrada = self._entradas[indice]
+        if entrada.tipo == catalogo_disenos.DISPOSICION:
+            return None
         nombre = entrada.nombre
         clase = entrada.diseno.clase
         if not disenos_fabrica.faltan_fuentes(clase, self._fuentes):
@@ -267,7 +275,13 @@ class DisenoEscenaDialog(wx.Dialog):
         event.Skip()
 
     def _al_aplicar(self, _event):
-        aviso = self._aviso_de_fuentes(self.cho_diseno.GetSelection())
+        indice = self.cho_diseno.GetSelection()
+        entrada = self._entradas[indice] if indice >= 0 else None
+        if entrada is not None and entrada.tipo == catalogo_disenos.DISPOSICION:
+            self._elegido = entrada
+            self.EndModal(wx.ID_OK)
+            return
+        aviso = self._aviso_de_fuentes(indice)
         if aviso is not None:
             anunciar(aviso)
             return
@@ -292,6 +306,11 @@ class DisenoEscenaDialog(wx.Dialog):
 
     def _al_guardar(self, _event):
         indice = self.cho_diseno.GetSelection()
+        if (0 <= indice < len(self._entradas)
+                and self._entradas[indice].tipo == catalogo_disenos.DISPOSICION):
+            anunciar(_("Para guardar una disposición, usa Guardar disposición…, "
+                       "en la página Escena."))
+            return
         nombre = _pedir_nombre(
             self,
             self._nombre_visible(indice) if indice != wx.NOT_FOUND else "")
@@ -309,26 +328,29 @@ class DisenoEscenaDialog(wx.Dialog):
         guardado = _buscar_guardado(self._guardados, nombre)
         if guardado is None:
             guardado = len(self._guardados) - 1
-        self.cho_diseno.SetSelection(len(self._fabrica) + guardado)
+        self.cho_diseno.SetSelection(len(disenos_fabrica.FABRICA) + guardado)
         self._clase = diseno.clase
         self._actualizar_visibilidad()
         anunciar(_("Diseño guardado: {nombre}").format(
             nombre=self._guardados[guardado][0]))
 
     def _al_eliminar(self, _event):
-        indice = self.cho_diseno.GetSelection()
-        if indice == wx.NOT_FOUND:
+        if not 0 <= self.cho_diseno.GetSelection() < len(self._entradas):
             return
-        entrada = self._entradas[indice]
+        entrada = self._entradas[self.cho_diseno.GetSelection()]
         if entrada.tipo == catalogo_disenos.FABRICA:
             anunciar(_("Los diseños de fábrica no se eliminan."))
             return
-        nombre = entrada.nombre
-        self._guardados = disenos_guardados.eliminar_diseno(nombre)
+        if entrada.tipo == catalogo_disenos.DISPOSICION:
+            self._disposiciones = disposiciones_propias.borrar(entrada.nombre)
+            aviso = _("Disposición eliminada: {nombre}.")
+        else:
+            self._guardados = disenos_guardados.eliminar_diseno(entrada.nombre)
+            aviso = _("Diseño eliminado: {nombre}")
         self._rehacer_lista()
         self.cho_diseno.SetSelection(0)
         self._cargar_diseno(0)
-        anunciar(_("Diseño eliminado: {nombre}").format(nombre=nombre))
+        anunciar(aviso.format(nombre=entrada.nombre))
 
     def _al_cancelar(self, _event):
         self.EndModal(wx.ID_CANCEL)
@@ -366,9 +388,10 @@ def _valor(control, opciones):
     return opciones[0][0]
 
 
-def pedir_diseno(padre, fuentes, guardados, vertical=False):
-    """Abre el cuadro y devuelve (nombre, Diseno), o None si se cancela."""
-    dialogo = DisenoEscenaDialog(padre, fuentes, guardados, vertical)
+def pedir_diseno(padre, fuentes, guardados, vertical=False, disposiciones=()):
+    """Abre el cuadro y devuelve el diseño o la disposición, o None."""
+    dialogo = DisenoEscenaDialog(padre, fuentes, guardados, vertical,
+                                 disposiciones)
     try:
         if dialogo.ShowModal() == wx.ID_OK:
             return dialogo.diseno_elegido()
