@@ -183,33 +183,7 @@ def _transformacion(base_ancho, base_alto) -> dict:
             "boundsWidth": base_ancho / 2, "boundsHeight": base_alto / 2}
 
 
-def descripcion(cliente, escena, nombre) -> str:
-    """La descripción corta de dónde quedó la cámara, como en su anuncio."""
-    snap = obs_panel.GestorPanelObs(cliente).instantanea(escena, fuente=nombre)
-    if not snap.ancho or not snap.alto:
-        return ""
-    componentes = tuple(
-        componente for componente in obs_disposicion.COMPONENTES
-        if componente not in ("conexion", "escena", "transparencia"))
-    return obs_disposicion.describir_fuente(nombre, snap, componentes, "corto")
-
-
-def agregar(cliente, escena, valor, parada=None, nombre=""):
-    """Agrega la cámara y devuelve su nombre y si era nueva."""
-    existente = _camara_existente(cliente, valor, parada)
-    if existente:
-        return existente, False
-    if not nombre:
-        nombre = _nombre_nuevo(cliente, parada)
-    respuesta = cliente.pedir(
-        "CreateInput", {"sceneName": escena, "inputName": nombre,
-                        "inputKind": "dshow_input",
-                        "inputSettings": {"video_device_id": valor},
-                        "sceneItemEnabled": True}, parada=parada)
-    identificador = (respuesta.get("responseData", {}) or {}).get(
-        "sceneItemId")
-    if identificador is None:
-        identificador = _identificador(cliente, escena, nombre, parada)
+def _ubicar(cliente, escena, identificador, parada=None) -> None:
     cliente.pedir("SetSceneItemIndex",
                   {"sceneName": escena, "sceneItemId": identificador,
                    "sceneItemIndex": _indice_mas_alto(cliente, escena,
@@ -222,4 +196,51 @@ def agregar(cliente, escena, valor, parada=None, nombre=""):
          "sceneItemTransform": _transformacion(
              lienzo.get("baseWidth", 0), lienzo.get("baseHeight", 0))},
         parada=parada)
+
+
+def descripcion(cliente, escena, nombre) -> str:
+    """La descripción corta de dónde quedó la cámara, como en su anuncio."""
+    snap = obs_panel.GestorPanelObs(cliente).instantanea(escena, fuente=nombre)
+    if not snap.ancho or not snap.alto:
+        return ""
+    componentes = tuple(
+        componente for componente in obs_disposicion.COMPONENTES
+        if componente not in ("conexion", "escena", "transparencia"))
+    return obs_disposicion.describir_fuente(nombre, snap, componentes, "corto")
+
+
+def agregar_existente(cliente, escena, nombre, parada=None, oculta=False):
+    """Pone en la escena una cámara que ya está en OBS, al frente y abajo."""
+    respuesta = cliente.pedir(
+        "CreateSceneItem", {"sceneName": escena, "sourceName": nombre},
+        parada=parada)
+    identificador = (respuesta.get("responseData", {}) or {}).get(
+        "sceneItemId")
+    if identificador is None:
+        identificador = _identificador(cliente, escena, nombre, parada)
+    if oculta:
+        cliente.pedir("SetSceneItemEnabled",
+                      {"sceneName": escena, "sceneItemId": identificador,
+                       "sceneItemEnabled": False}, parada=parada)
+    _ubicar(cliente, escena, identificador, parada)
+    return nombre
+
+
+def agregar(cliente, escena, valor, parada=None, nombre="", oculta=False):
+    """Agrega la cámara y devuelve su nombre y si era nueva."""
+    existente = _camara_existente(cliente, valor, parada)
+    if existente:
+        return existente, False
+    if not nombre:
+        nombre = _nombre_nuevo(cliente, parada)
+    respuesta = cliente.pedir(
+        "CreateInput", {"sceneName": escena, "inputName": nombre,
+                        "inputKind": "dshow_input",
+                        "inputSettings": {"video_device_id": valor},
+                        "sceneItemEnabled": not oculta}, parada=parada)
+    identificador = (respuesta.get("responseData", {}) or {}).get(
+        "sceneItemId")
+    if identificador is None:
+        identificador = _identificador(cliente, escena, nombre, parada)
+    _ubicar(cliente, escena, identificador, parada)
     return nombre, True

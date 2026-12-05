@@ -26,6 +26,7 @@ class Doble:
         self.video = dict(video or {"baseWidth": 1600, "baseHeight": 900})
         self.falla_lista = falla_lista
         self.retiene_sonda = retiene_sonda
+        self.conectado = True
         self.llamadas = []
         self.siguiente_id = 40
 
@@ -58,6 +59,20 @@ class Doble:
                 "sceneItemEnabled": datos.get("sceneItemEnabled", True),
                 "sceneItemIndex": 0})
             return {"responseData": {"sceneItemId": self.siguiente_id}}
+        if tipo == "CreateSceneItem":
+            self.siguiente_id += 1
+            self.elementos.append({
+                "sceneItemId": self.siguiente_id,
+                "sourceName": datos.get("sourceName", ""),
+                "sceneItemEnabled": True,
+                "sceneItemIndex": 0})
+            return {"responseData": {"sceneItemId": self.siguiente_id}}
+        if tipo == "SetSceneItemEnabled":
+            for elemento in self.elementos:
+                if elemento.get("sceneItemId") == datos.get("sceneItemId"):
+                    elemento["sceneItemEnabled"] = datos.get(
+                        "sceneItemEnabled", True)
+            return {"responseData": {}}
         if tipo == "RemoveSceneItem":
             identificador = datos.get("sceneItemId")
             self.elementos = [elemento for elemento in self.elementos
@@ -211,6 +226,66 @@ class AgregarTest(unittest.TestCase):
         crear = next(llamada for llamada in doble.llamadas
                      if llamada[0] == "CreateInput")
         self.assertEqual(crear[1]["inputName"], "Mi cámara")
+
+    def test_agrega_oculta_cuando_se_pide(self):
+        doble = Doble()
+        obs_camara_nueva.agregar(doble, "Escena", "abc123", oculta=True)
+        crear = next(llamada for llamada in doble.llamadas
+                     if llamada[0] == "CreateInput")
+        self.assertIs(crear[1]["sceneItemEnabled"], False)
+
+    def test_agrega_existente_al_frente_y_abajo_a_la_derecha(self):
+        doble = Doble(
+            elementos=({"sceneItemId": 1, "sourceName": "Fondo",
+                        "sceneItemIndex": 0},
+                       {"sceneItemId": 2, "sourceName": "Texto",
+                        "sceneItemIndex": 1}),
+            video={"baseWidth": 1080, "baseHeight": 1920})
+        self.assertEqual(
+            obs_camara_nueva.agregar_existente(doble, "Escena", "Mi cámara"),
+            "Mi cámara")
+        crear = next(llamada for llamada in doble.llamadas
+                     if llamada[0] == "CreateSceneItem")
+        self.assertEqual(crear[1], {"sceneName": "Escena",
+                                    "sourceName": "Mi cámara"})
+        self.assertNotIn("CreateInput", doble.tipos())
+        indice = next(llamada for llamada in doble.llamadas
+                      if llamada[0] == "SetSceneItemIndex")
+        self.assertEqual(indice[1]["sceneItemIndex"], 1)
+        x, y, _mascara = obs_disposicion.coordenadas(
+            "inferior-derecha", 1080, 1920)
+        transformacion = next(llamada for llamada in doble.llamadas
+                              if llamada[0] == "SetSceneItemTransform")
+        self.assertEqual(transformacion[1]["sceneItemTransform"][
+            "positionX"], x)
+        self.assertEqual(transformacion[1]["sceneItemTransform"][
+            "positionY"], y)
+
+    def test_agrega_existente_oculta_cuando_se_pide(self):
+        doble = Doble()
+        obs_camara_nueva.agregar_existente(
+            doble, "Escena", "Mi cámara", oculta=True)
+        self.assertEqual(doble.elementos[0]["sceneItemEnabled"], False)
+
+    def test_descripcion_dice_donde_quedo_la_camara(self):
+        doble = Doble(elementos=({
+            "sceneItemId": 1, "sourceName": "Mi cámara",
+            "sceneItemEnabled": True,
+            "sceneItemTransform": {
+                "positionX": 1058.4, "positionY": 1881.6, "alignment": 10,
+                "boundsAlignment": 10,
+                "sourceWidth": 640, "sourceHeight": 360,
+                "boundsType": "OBS_BOUNDS_SCALE_INNER",
+                "boundsWidth": 540, "boundsHeight": 303}},
+            ), video={"baseWidth": 1080, "baseHeight": 1920})
+        texto = obs_camara_nueva.descripcion(doble, "Escena", "Mi cámara")
+        self.assertTrue(texto.startswith("Mi cámara."), texto)
+        self.assertIn("abajo a la derecha", texto.casefold())
+
+    def test_descripcion_sin_tamano_no_dice_nada(self):
+        doble = Doble()
+        self.assertEqual(
+            obs_camara_nueva.descripcion(doble, "Escena", "Mi cámara"), "")
 
 
 if __name__ == "__main__":

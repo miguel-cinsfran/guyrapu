@@ -15,14 +15,15 @@ from guyrapu.core import config_mcp
 from guyrapu.core.idioma import N_, _
 from guyrapu.mcp import clientes
 from guyrapu.mcp import obs_escena
+from guyrapu.mcp import obs_lectura
 from guyrapu.obs import (fuente_nueva, obs_camara_nueva, obs_captura,
-                         obs_cliente)
+                         obs_captura_ia, obs_cliente)
 
-# Los tipos que se pueden agregar sin abrir ventanas: los que pasan por
-# `fuente_nueva.crear`. La cámara queda fuera porque su alta vive en la
-# interfaz, en `guyrapu/ui/agregar_camara.py`.
+# Los tipos que se pueden agregar sin abrir ventanas. La cámara va por
+# `obs_camara_nueva.agregar`, el mismo camino que «Agregar cámara» de la
+# interfaz, que tampoco abre ventanas.
 TIPOS = ("pantalla", "ventana", "juego", "imagen", "multimedia", "pagina",
-         "texto")
+         "texto", "camara")
 # Los tipos que tienen algo entre lo que elegir.
 CON_OPCIONES = ("pantalla", "ventana", "juego", "camara")
 
@@ -63,6 +64,14 @@ QUE_IMAGEN = N_("the image {archivo}")
 QUE_MULTIMEDIA = N_("the media file {archivo}")
 QUE_PAGINA = N_("the web page {url}")
 QUE_TEXTO = N_("the text {texto}")
+CAMARA_AGREGADA = N_(
+    "Added the camera {fuente} to the scene {escena}.")
+CAMARA_OCULTA = N_(
+    "Added the camera {fuente} to the scene {escena}, hidden because it is "
+    "the current scene while streaming. Check what it shows, then make it "
+    "visible with scene_source_set.")
+CAMARA_YA_ESTA = N_(
+    "The camera {fuente} is already in the scene {escena}. Nothing changed.")
 AVISO = N_("{aplicacion} agregó {fuente} a la escena {escena}.")
 AVISO_OCULTA = N_(
     "{aplicacion} agregó {fuente} a la escena {escena}, oculta hasta "
@@ -98,7 +107,7 @@ _PROPIEDADES = {
         "enum": list(TIPOS),
         "description": (
             "The type of source: pantalla, ventana, juego, imagen, "
-            "multimedia, pagina, or texto."),
+            "multimedia, pagina, texto, or camara."),
     },
     "name": {
         "type": "string",
@@ -113,7 +122,7 @@ _PROPIEDADES = {
         "type": "string",
         "description": (
             "The value of the chosen option from source_options_get, "
-            "for pantalla, ventana, or juego."),
+            "for pantalla, ventana, juego, or camara."),
     },
     "file": {
         "type": "string",
@@ -221,6 +230,70 @@ def entra_oculta(gestor, escena):
     return escena == gestor.escena_al_aire()
 
 
+def _camara_en_escena(gestor, escena, nombre) -> bool:
+    return any(elemento.get("sourceName", "") == nombre
+               for elemento in gestor.elementos(escena))
+
+
+def _motivo_negra(gestor, nombre) -> str:
+    """El motivo de una captura negra de la cámara sola, o vacío."""
+    try:
+        captura = obs_captura_ia.capturar(
+            gestor._cliente,
+            obs_captura_ia.OpcionCaptura(nombre, nombre, 0, 0))
+    except Exception:
+        return ""
+    return obs_lectura.motivo_de_negra(captura)
+
+
+def _respuesta_camara(gestor, escena, nombre, oculta):
+    texto = _(CAMARA_OCULTA if oculta else CAMARA_AGREGADA).format(
+        fuente=nombre, escena=escena)
+    descripcion = obs_camara_nueva.descripcion(
+        gestor._cliente, escena, nombre)
+    if descripcion:
+        texto += " " + descripcion
+    motivo = _motivo_negra(gestor, nombre)
+    if motivo:
+        texto += " " + motivo
+    return texto
+
+
+def _agregar_camara(argumentos, contexto, fabricante):
+    """Agrega una cámara con el camino de «Agregar cámara» de la interfaz."""
+    opcion = _obligatorio(argumentos, "option", FALTA_OPCION, "camara")
+    nombre = (argumentos.get("name") or "").strip()
+    with obs_escena.abrir_gestor(fabricante) as gestor:
+        escena = obs_escena.resolver_escena(gestor, argumentos.get("scene"))
+        comprobar_en_vivo(gestor, escena)
+        pares = opciones_de_fuente(gestor, escena, "camara")
+        if opcion not in {valor for _nombre, valor in pares}:
+            raise obs_cliente.ObsError(
+                OPCION_DESCONOCIDA.format(valor=opcion))
+        actual = obs_camara_nueva.camaras_existentes(
+            gestor._cliente).get(opcion)
+        if actual and _camara_en_escena(gestor, escena, actual):
+            return [{"text": CAMARA_YA_ESTA.format(
+                fuente=actual, escena=escena)}]
+        if not actual:
+            ocupados = fuente_nueva.nombres_ocupados(gestor._pedir)
+            if nombre.casefold() in {otro.casefold() for otro in ocupados}:
+                raise obs_cliente.ObsError(
+                    NOMBRE_EN_USO.format(nombre=nombre))
+        oculta = entra_oculta(gestor, escena)
+        if actual:
+            nombre = obs_camara_nueva.agregar_existente(
+                gestor._cliente, escena, actual, oculta=oculta)
+        else:
+            obs_camara_nueva.agregar(
+                gestor._cliente, escena, opcion, nombre=nombre, oculta=oculta)
+        avisar = contexto["avisar"]
+        avisar(_(AVISO_OCULTA if oculta else AVISO).format(
+            aplicacion=clientes.de_contexto(contexto), fuente=nombre,
+            escena=escena))
+        return [{"text": _respuesta_camara(gestor, escena, nombre, oculta)}]
+
+
 def comprobar_en_vivo(gestor, escena):
     """Rechaza la edición en la escena actual en vivo si el usuario no la permite."""
     if config_mcp.fuentes_en_vivo():
@@ -263,6 +336,8 @@ def agregar(argumentos, contexto, fabricante=None):
     nombre = (argumentos.get("name") or "").strip()
     if not nombre:
         raise obs_cliente.ObsError(NOMBRE_VACIO)
+    if clave == "camara":
+        return _agregar_camara(argumentos, contexto, fabricante)
     valores = _valores(clave, argumentos)
     with obs_escena.abrir_gestor(fabricante) as gestor:
         escena = obs_escena.resolver_escena(gestor, argumentos.get("scene"))
@@ -306,11 +381,12 @@ _HERRAMIENTAS = (
         esquema_agregar(),
         descripcion=(
             "Add a source to an OBS scene, like Add source in the OBS panel: "
-            "screen, window or game capture, image, media file, web page, or "
-            "text. Without scene, the current scene. While streaming in the "
-            "current scene the source enters hidden: check what it shows, "
-            "then make it visible with scene_source_set. The name cannot "
-            "repeat another source, ignoring case. The user hears it."),
+            "screen, window or game capture, image, media file, web page, "
+            "text, or camera. Without scene, the current scene. While "
+            "streaming in the current scene the source enters hidden: check "
+            "what it shows, then make it visible with scene_source_set. The "
+            "name cannot repeat another source, ignoring case. The user "
+            "hears it."),
         lectura=False), agregar),
 )
 

@@ -19494,3 +19494,24 @@ msgstr "Green screen"
 msgid "NVIDIA"
 msgstr "NVIDIA"
 
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "Added the camera {fuente} to the scene {escena}."
+msgstr "Added the camera {fuente} to the scene {escena}."
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid ""
+"Added the camera {fuente} to the scene {escena}, hidden because it is the "
+"current scene while streaming. Check what it shows, then make it visible "
+"with scene_source_set."
+msgstr ""
+"Added the camera {fuente} to the scene {escena}, hidden because it is the "
+"current scene while streaming. Check what it shows, then make it visible "
+"with scene_source_set."
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "The camera {fuente} is already in the scene {escena}. Nothing changed."
+msgstr "The camera {fuente} is already in the scene {escena}. Nothing changed."
+

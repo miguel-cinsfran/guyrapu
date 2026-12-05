@@ -6,11 +6,13 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from guyrapu.mcp import atender
 from guyrapu.mcp import fuentes_mcp
 from guyrapu.mcp import herramientas
-from guyrapu.obs import obs_cliente, obs_panel
+from guyrapu.obs import obs_captura_ia, obs_cliente, obs_panel
+from guyrapu.obs import obs_camara_nueva
 from tests.rutas_temporales import redirigir_rutas
 from tests.test_fuente_nueva import Doble, item
 
@@ -32,6 +34,7 @@ class Cliente(Doble):
     def __init__(self, escena="Escena", escenas=("Escena",),
                  transmitiendo=False, opciones=None, **kwargs):
         super().__init__(**kwargs)
+        self.conectado = True
         self.escena = escena
         self.escenas_lista = list(escenas)
         self.transmitiendo = transmitiendo
@@ -60,7 +63,22 @@ class Cliente(Doble):
             self.llamadas.append((tipo, datos))
             return {"responseData": {"propertyItems": list(
                 self.opciones.get(datos.get("propertyName", ""), []))}}
-        return super().pedir(tipo, datos, parada)
+        respuesta = super().pedir(tipo, datos, parada)
+        if tipo in ("CreateInput", "CreateSceneItem"):
+            self._dar_transformacion(tipo, datos, respuesta)
+        return respuesta
+
+    def _dar_transformacion(self, tipo, datos, respuesta):
+        identificador = (respuesta.get("responseData", {}) or {}).get(
+            "sceneItemId")
+        escena = datos.get("sceneName", "")
+        for elemento in self.elementos.get(escena, ()):
+            if elemento.get("sceneItemId") == identificador:
+                elemento.setdefault("sceneItemTransform", {
+                    "positionX": 0, "positionY": 0, "alignment": 0,
+                    "sourceWidth": 640, "sourceHeight": 360,
+                    "boundsType": "OBS_BOUNDS_SCALE_INNER",
+                    "boundsWidth": 540, "boundsHeight": 303})
 
 
 def _fabricante(cliente):
@@ -176,14 +194,112 @@ class AgregarTest(unittest.TestCase):
         self.assertIs(entrada["destructiva"], False)
         self.assertEqual(entrada["hilo"], herramientas.HILO_TRABAJO)
 
-    def test_p2_la_camara_queda_fuera_de_source_add(self):
-        cliente = Cliente()
+    def _agregar_camara(self, datos, cliente=None, avisos=None):
+        cliente = cliente or Cliente(opciones={"video_device_id": [
+            item("Cámara HD", "camara-1")]})
+        avisos = [] if avisos is None else avisos
+        partes = fuentes_mcp.agregar(
+            {"type": "camara", **datos}, _contexto(avisos),
+            fabricante=_fabricante(cliente))
+        return cliente, avisos, partes
+
+    def _camera_creadas(self, cliente):
+        return [datos for tipo, datos in cliente.llamadas
+                if tipo == "CreateInput"
+                and datos.get("inputKind") == "dshow_input"
+                and datos.get("inputName") != obs_camara_nueva.NOMBRE_SONDA]
+
+    def test_p1_agrega_la_camara_con_el_dispositivo_elegido(self):
+        cliente, avisos, partes = self._agregar_camara(
+            {"name": "Cámara", "option": "camara-1"})
+        creadas = self._camera_creadas(cliente)
+        self.assertEqual(len(creadas), 1)
+        self.assertEqual(creadas[0]["inputName"], "Cámara")
+        self.assertEqual(creadas[0]["inputSettings"],
+                         {"video_device_id": "camara-1"})
+        tipos = [tipo for tipo, _datos in cliente.llamadas]
+        self.assertIn("SetSceneItemIndex", tipos)
+        self.assertIn("SetSceneItemTransform", tipos)
+        self.assertIn("Added the camera Cámara to the scene Escena", _texto(partes))
+        self.assertEqual(
+            avisos[-1], "Una aplicación de IA agregó Cámara a la escena Escena.")
+
+    def test_p1_rechaza_una_opcion_que_no_esta_en_la_lista(self):
+        cliente = Cliente(opciones={"video_device_id": [
+            item("Cámara HD", "camara-1")]})
+        with self.assertRaises(obs_cliente.ObsError):
+            fuentes_mcp.agregar(
+                {"type": "camara", "name": "Cámara", "option": "otra"},
+                _contexto([]), fabricante=_fabricante(cliente))
+        self.assertEqual(self._camera_creadas(cliente), [])
+
+    def test_p2_agrega_la_camara_existente_a_otra_escena_sin_crear_otra(self):
+        cliente = Cliente(
+            escenas=("Escena", "Otra"),
+            opciones={"video_device_id": [item("Cámara HD", "camara-1")]},
+            entradas=({"inputName": "Mi cámara", "inputKind": "dshow_input"},),
+            ajustes={"Mi cámara": {"video_device_id": "camara-1"}})
+        _cliente, _avisos, partes = self._agregar_camara(
+            {"name": "Cámara", "option": "camara-1", "scene": "Otra"},
+            cliente=cliente)
+        self.assertEqual(self._camera_creadas(cliente), [])
+        creado = next(datos for tipo, datos in cliente.llamadas
+                      if tipo == "CreateSceneItem")
+        self.assertEqual(creado["sourceName"], "Mi cámara")
+        self.assertEqual(creado["sceneName"], "Otra")
+        self.assertIn("Mi cámara", _texto(partes))
+
+    def test_p2_no_toca_nada_si_la_camara_ya_esta_en_la_escena(self):
+        cliente = Cliente(
+            opciones={"video_device_id": [item("Cámara HD", "camara-1")]},
+            entradas=({"inputName": "Mi cámara", "inputKind": "dshow_input"},),
+            ajustes={"Mi cámara": {"video_device_id": "camara-1"}})
+        cliente.elementos.setdefault("Escena", []).append({
+            "sceneItemId": 7, "sourceName": "Mi cámara",
+            "sceneItemIndex": 0})
+        _cliente, _avisos, partes = self._agregar_camara(
+            {"name": "Cámara", "option": "camara-1"}, cliente=cliente)
+        tipos = [tipo for tipo, _datos in cliente.llamadas]
+        self.assertEqual(self._camera_creadas(cliente), [])
+        self.assertNotIn("CreateSceneItem", tipos)
+        self.assertIn("already in the scene Escena", _texto(partes))
+        self.assertIn("Nothing changed", _texto(partes))
+
+    def test_p3_camara_en_vivo_en_la_escena_actual_rechaza_sin_permiso(self):
+        self._config(False)
+        cliente = Cliente(
+            transmitiendo=True,
+            opciones={"video_device_id": [item("Cámara HD", "camara-1")]})
         with self.assertRaises(obs_cliente.ObsError):
             fuentes_mcp.agregar(
                 {"type": "camara", "name": "Cámara", "option": "camara-1"},
                 _contexto([]), fabricante=_fabricante(cliente))
         self.assertNotIn(
             "CreateInput", [tipo for tipo, _datos in cliente.llamadas])
+
+    def test_p3_camara_en_vivo_en_la_escena_actual_entra_oculta(self):
+        cliente, avisos, partes = self._agregar_camara(
+            {"name": "Cámara", "option": "camara-1"},
+            cliente=Cliente(transmitiendo=True, opciones={
+                "video_device_id": [item("Cámara HD", "camara-1")]}))
+        creada = _creada(cliente, "Cámara")
+        self.assertIs(creada["sceneItemEnabled"], False)
+        self.assertIn("hidden", _texto(partes))
+        self.assertEqual(
+            avisos[-1],
+            "Una aplicación de IA agregó Cámara a la escena Escena, "
+            "oculta hasta comprobarla.")
+
+    def test_p4_dice_negra_con_una_captura_negra_de_doble(self):
+        cliente = Cliente(opciones={"video_device_id": [
+            item("Cámara HD", "camara-1")]})
+        captura = obs_captura_ia.Captura(b"JPEG", 640, 360, True)
+        with mock.patch.object(obs_captura_ia, "capturar",
+                               return_value=captura):
+            _cliente, _avisos, partes = self._agregar_camara(
+                {"name": "Cámara", "option": "camara-1"}, cliente=cliente)
+        self.assertIn("It is black", _texto(partes))
+        self.assertIn("Cámara", _texto(partes))
 
     def test_p4_rechaza_un_nombre_repetido_sin_distinguir_mayusculas(self):
         cliente = Cliente(entradas=(
