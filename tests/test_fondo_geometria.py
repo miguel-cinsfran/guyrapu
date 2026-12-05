@@ -128,6 +128,79 @@ class AlineadoTest(unittest.TestCase):
         camara = transformacion(positionX=300, positionY=300)
         self.assertFalse(fondo_geometria.alineado(camara, None))
 
+    def test_misma_posicion_pero_otro_tamano_no_esta_alineado(self):
+        camara = transformacion(
+            sourceWidth=800, sourceHeight=600, width=800, height=600,
+            positionX=800, positionY=450)
+        fondo = fondo_geometria.transformacion_fondo(camara)
+        fondo["boundsType"] = "OBS_BOUNDS_SCALE_INNER"
+        fondo["boundsWidth"] = 400
+        fondo["boundsHeight"] = 300
+        self.assertFalse(fondo_geometria.alineado(camara, fondo))
+
+
+def _elemento(nombre, identificador, indice, **cambios):
+    transformada = transformacion(**cambios)
+    return {"sourceName": nombre, "sceneItemId": identificador,
+            "sceneItemIndex": indice, "sceneItemEnabled": True,
+            "sceneItemTransform": transformada}
+
+
+class PedidosFondoTest(unittest.TestCase):
+
+    def _tipos(self, pedidos):
+        return [tipo for tipo, _datos in pedidos]
+
+    def test_ya_alineado_no_pide_nada(self):
+        camara = _elemento("Cámara", 1, 1)
+        transformada = fondo_geometria.transformacion_fondo(
+            camara["sceneItemTransform"])
+        fondo = _elemento("Fondo", 2, 0)
+        fondo["sceneItemTransform"] = transformada
+        self.assertEqual(fondo_geometria.pedidos_fondo(
+            [fondo, camara], "Cámara", "Fondo"), [])
+
+    def test_corrige_el_indice_si_otra_fuente_quedo_en_medio(self):
+        medio = _elemento("Juego", 3, 1)
+        camara = _elemento("Cámara", 1, 2)
+        fondo = _elemento("Fondo", 2, 0)
+        fondo["sceneItemTransform"] = fondo_geometria.transformacion_fondo(
+            camara["sceneItemTransform"])
+        pedidos = fondo_geometria.pedidos_fondo(
+            [fondo, medio, camara], "Cámara", "Fondo")
+        self.assertEqual(self._tipos(pedidos), ["SetSceneItemIndex"])
+        self.assertEqual(pedidos[0][1]["sceneItemIndex"], 1)
+        self.assertEqual(pedidos[0][1]["sceneItemId"], 2)
+
+    def test_corrige_el_tamano_y_deja_el_indice(self):
+        camara = _elemento("Cámara", 1, 1, boundsType="OBS_BOUNDS_SCALE_INNER",
+                           boundsWidth=1600, boundsHeight=900,
+                           sourceWidth=800, sourceHeight=600)
+        fondo = _elemento("Fondo", 2, 0)
+        pedidos = fondo_geometria.pedidos_fondo([fondo, camara],
+                                                "Cámara", "Fondo")
+        self.assertEqual(self._tipos(pedidos), ["SetSceneItemTransform"])
+        self.assertEqual(pedidos[0][1]["sceneItemTransform"]["boundsType"],
+                         "OBS_BOUNDS_SCALE_OUTER")
+
+    def test_copia_la_visibilidad_si_difiere(self):
+        camara = _elemento("Cámara", 1, 1)
+        camara["sceneItemEnabled"] = False
+        fondo = _elemento("Fondo", 2, 0)
+        fondo["sceneItemTransform"] = fondo_geometria.transformacion_fondo(
+            camara["sceneItemTransform"])
+        pedidos = fondo_geometria.pedidos_fondo([fondo, camara],
+                                                "Cámara", "Fondo")
+        self.assertEqual(self._tipos(pedidos), ["SetSceneItemEnabled"])
+        self.assertFalse(pedidos[0][1]["sceneItemEnabled"])
+
+    def test_sin_la_camara_o_sin_el_fondo_no_pide_nada(self):
+        camara = _elemento("Cámara", 1, 1)
+        self.assertEqual(fondo_geometria.pedidos_fondo(
+            [camara], "Cámara", "Fondo"), [])
+        self.assertEqual(fondo_geometria.pedidos_fondo(
+            [_elemento("Fondo", 2, 0)], "Cámara", "Fondo"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

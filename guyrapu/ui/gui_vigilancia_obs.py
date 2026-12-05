@@ -5,7 +5,8 @@
 from __future__ import annotations
 
 from guyrapu.obs import (
-    chat_en_video, guardian_diseno, obs_vigilante, seguidor_ventana)
+    chat_en_video, guardian_diseno, obs_vigilante, seguidor_fondo,
+    seguidor_ventana)
 from guyrapu.ui.accesibilidad import anunciar_con_sonido
 
 
@@ -14,7 +15,8 @@ def actualizar(frame):
     from guyrapu.ui import gui as _gui
     activos = set(frame._config.get("estado_toggles") or ())
     con_titulo = bool(frame._config.get("titulo_estado_obs", False))
-    if con_titulo or _gui._OBS_COMPONENTES.intersection(activos):
+    vigilando = con_titulo or bool(_gui._OBS_COMPONENTES.intersection(activos))
+    if vigilando:
         if frame._obs_vigilante is None:
             frame._obs_vigilante = obs_vigilante.VigilanteObs(
                 al_anunciar=anunciar_con_sonido)
@@ -23,6 +25,7 @@ def actualizar(frame):
         frame._obs_vigilante.detener()
         frame._obs_vigilante = None
     _actualizar_seguidor(frame)
+    _actualizar_seguidor_fondo(frame, vigilando)
     _actualizar_guardian(frame)
 
 
@@ -36,6 +39,18 @@ def _actualizar_seguidor(frame):
     if seguidor is not None:
         seguidor.detener()
         frame._seguidor_ventana = None
+
+
+def _actualizar_seguidor_fondo(frame, vigilando):
+    if vigilando:
+        if getattr(frame, "_seguidor_fondo", None) is None:
+            frame._seguidor_fondo = seguidor_fondo.SeguidorFondo()
+            frame._seguidor_fondo.iniciar()
+        return
+    seguidor = getattr(frame, "_seguidor_fondo", None)
+    if seguidor is not None:
+        seguidor.detener()
+        frame._seguidor_fondo = None
 
 
 def _actualizar_guardian(frame):

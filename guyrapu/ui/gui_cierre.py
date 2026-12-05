@@ -147,6 +147,10 @@ def actualizar_vigilante_obs_cierre(frame):
     if guardian is not None:
         guardian.detener()
         frame._guardian_diseno = None
+    fondo = getattr(frame, "_seguidor_fondo", None)
+    if fondo is not None:
+        fondo.detener()
+        frame._seguidor_fondo = None
 
 
 def comprobar_cierre(frame):

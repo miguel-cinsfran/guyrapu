@@ -79,3 +79,43 @@ def alineado(camara, fondo) -> bool:
     del_fondo = geometria_fuente.rectangulo_dibujado(fondo)
     return all(abs(valor - referencia) <= _TOLERANCIA
                for valor, referencia in zip(dibujado, del_fondo))
+
+
+def pedidos_fondo(elementos, camara, fondo) -> list:
+    """Los pedidos que dejan el fondo justo debajo de su cámara.
+
+    Recibe los `sceneItems` de la escena y los nombres de la cámara y el
+    fondo. Devuelve solo los pedidos que cambian algo, como pares
+    (tipo, datos) listos para OBS. Los datos llevan el `sceneItemId` del
+    fondo; la escena la agrega quien los manda.
+    """
+    por_nombre = {elemento.get("sourceName"): elemento
+                  for elemento in elementos or ()}
+    item_camara = por_nombre.get(camara)
+    item_fondo = por_nombre.get(fondo)
+    if item_camara is None or item_fondo is None:
+        return []
+    resultado = []
+    transformacion = transformacion_fondo(
+        item_camara.get("sceneItemTransform") or {})
+    if transformacion is not None and not alineado(
+            item_camara.get("sceneItemTransform") or {},
+            item_fondo.get("sceneItemTransform") or {}):
+        resultado.append(("SetSceneItemTransform", {
+            "sceneItemId": item_fondo["sceneItemId"],
+            "sceneItemTransform": transformacion}))
+    ordenados = sorted(elementos, key=lambda e: e.get("sceneItemIndex", 0))
+    sin_fondo = [elemento for elemento in ordenados
+                 if elemento.get("sourceName") != fondo]
+    destino = next((posicion for posicion, elemento in enumerate(sin_fondo)
+                    if elemento.get("sourceName") == camara), 0)
+    if item_fondo.get("sceneItemIndex") != destino:
+        resultado.append(("SetSceneItemIndex", {
+            "sceneItemId": item_fondo["sceneItemId"],
+            "sceneItemIndex": destino}))
+    visible = bool(item_camara.get("sceneItemEnabled", True))
+    if bool(item_fondo.get("sceneItemEnabled", True)) != visible:
+        resultado.append(("SetSceneItemEnabled", {
+            "sceneItemId": item_fondo["sceneItemId"],
+            "sceneItemEnabled": visible}))
+    return resultado

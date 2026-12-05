@@ -19641,3 +19641,29 @@ msgstr "Could not remove the plugin."
 msgid "Complemento eliminado."
 msgstr "Plugin removed."
 
+#. Traductores: nombre visible de la fuente de fondo, con la cámara.
+#: guyrapu/obs/fondo_camara.py
+#, python-brace-format
+msgid "Fondo de {camara}"
+msgstr "Background of {camara}"
+
+#: guyrapu/obs/fondo_camara.py
+msgid ""
+"Falta el complemento de IA o una tela verde para quitar el fondo de la "
+"cámara."
+msgstr "The AI plugin or a green screen is missing to remove the camera background."
+
+#: guyrapu/obs/fondo_camara.py
+#, python-brace-format
+msgid "No se encuentra el archivo del fondo: {archivo}."
+msgstr "The background file was not found: {archivo}."
+
+#: guyrapu/obs/fondo_camara.py
+#, python-brace-format
+msgid "El archivo {archivo} no es del tipo {modo} que se pidió para el fondo."
+msgstr "The file {archivo} is not of the type {modo} requested for the background."
+
+#: guyrapu/obs/fondo_camara.py
+msgid "La captura de la cámara no se pudo leer: no se puede saber."
+msgstr "The camera capture could not be read: it cannot be known."
+
