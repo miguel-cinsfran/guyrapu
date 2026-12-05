@@ -7,13 +7,38 @@ La ventana principal los dice al recuperar el foco; acá solo se deciden.
 
 from __future__ import annotations
 
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import N_, _
+
+REINICIO = N_(
+    "El cambio del registro detallado se aplica al reiniciar la aplicación.")
+PUERTO = N_(
+    "El puerto del chat en el vídeo se aplica al desactivarlo y volver a "
+    "activarlo desde el panel de transmisión.")
+
+
+def aviso_de_ajuste(seccion: str, clave: str, config: dict):
+    """El aviso sin traducir que deja cambiar un ajuste con esta config, o None.
+
+    Puro: sin wx. Decide lo mismo para Guardar de Preferencias y para la
+    aplicación de IA.
+    """
+    if (seccion, clave) == ("diagnostico", "registro_detallado"):
+        return REINICIO
+    # El servidor del panel ya escucha en el puerto viejo; no se reinicia
+    # solo, así que se avisa dónde se aplica.
+    if (seccion, clave) == ("overlay", "puerto") and \
+            config.get("overlay_activo", False):
+        return PUERTO
+    return None
 
 
 def avisos_al_guardar(fallo_guardado: bool, motor_no_disponible: bool,
-                      registro_cambiado: bool,
-                      puerto_cambiado_con_panel: bool) -> list[str]:
-    """Los avisos que la ventana principal dice después de guardar."""
+                      cambiados, config: dict) -> list[str]:
+    """Los avisos que la ventana principal dice después de guardar.
+
+    `cambiados` es la lista de `(seccion, clave)` que cambiaron; cada uno
+    aporta su aviso, si corresponde, según `aviso_de_ajuste`.
+    """
     # Los avisos se juntan acá y los dice la ventana principal una sola vez,
     # ya con el foco de vuelta en ella: anunciarlos antes de cerrar hacía que
     # el cambio de foco los cortara entre sí.
@@ -23,12 +48,8 @@ def avisos_al_guardar(fallo_guardado: bool, motor_no_disponible: bool,
     avisos = [guardado if not fallo_guardado else fallo]
     if motor_no_disponible:
         avisos.append(_("El motor elegido no está disponible, se conserva el anterior."))
-    if registro_cambiado:
-        avisos.append(_("El cambio del registro detallado se aplica al reiniciar "
-                        "la aplicación."))
-    # El servidor del panel ya escucha en el puerto viejo; no se reinicia
-    # solo, así que se avisa dónde se aplica.
-    if puerto_cambiado_con_panel:
-        avisos.append(_("El puerto del chat en el vídeo se aplica al desactivarlo y "
-                        "volver a activarlo desde el panel de transmisión."))
+    for seccion, clave in cambiados:
+        aviso = aviso_de_ajuste(seccion, clave, config)
+        if aviso is not None:
+            avisos.append(_(aviso))
     return avisos
