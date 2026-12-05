@@ -57,39 +57,62 @@ _CAPA_EN = {
 }
 
 
-def _propiedad(descripcion, tipo="string", **extra):
-    return {"type": tipo, **extra, "description": descripcion}
+_PROPIEDADES = {
+    "source": {
+        "type": "string",
+        "description": "The name of the source to change.",
+    },
+    "scene": {
+        "type": "string",
+        "description": (
+            "The name of the scene. Without it, the one on air."),
+    },
+    "position": {
+        "type": "string",
+        "enum": list(POSICIONES),
+        "description": "One of the nine places of the scene editor.",
+    },
+    "width_percent": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": (
+            "The width of the source as a percentage of the video "
+            "width, from 1 to 100."),
+    },
+    "height_percent": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": (
+            "The height of the source as a percentage of the video "
+            "height, from 1 to 100. Only with width_percent; without "
+            "it the width keeps the aspect."),
+    },
+    "visible": {
+        "type": "boolean",
+        "description": "Whether the source is shown or hidden.",
+    },
+    "layer": {
+        "type": "string",
+        "enum": list(CAPAS),
+        "description": (
+            "front, forward, backward or back in the order of the "
+            "scene."),
+    },
+    "fit": {
+        "type": "string",
+        "enum": list(AJUSTES),
+        "description": "center, fit, fill or reset the source in the video.",
+    },
+}
 
 
 def esquema():
     """El esquema de argumentos de `scene_source_set`."""
     return {
         "type": "object",
-        "properties": {
-            "source": _propiedad("The name of the source to change."),
-            "scene": _propiedad(
-                "The name of the scene. Without it, the one on air."),
-            "position": _propiedad(
-                "One of the nine places of the scene editor.",
-                enum=list(POSICIONES)),
-            "width_percent": _propiedad(
-                "The width of the source as a percentage of the video "
-                "width, from 1 to 100.",
-                tipo="integer", minimum=1, maximum=100),
-            "height_percent": _propiedad(
-                "The height of the source as a percentage of the video "
-                "height, from 1 to 100. Only with width_percent; without "
-                "it the width keeps the aspect.",
-                tipo="integer", minimum=1, maximum=100),
-            "visible": _propiedad(
-                "Whether the source is shown or hidden.", tipo="boolean"),
-            "layer": _propiedad(
-                "front, forward, backward or back in the order of the "
-                "scene.", enum=list(CAPAS)),
-            "fit": _propiedad(
-                "center, fit, fill or reset the source in the video.",
-                enum=list(AJUSTES)),
-        },
+        "properties": dict(_PROPIEDADES),
         "required": ["source"],
         "additionalProperties": False,
     }
