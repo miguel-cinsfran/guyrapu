@@ -41,7 +41,6 @@ class DisenoEscenaDialog(wx.Dialog):
         self._opciones_chat = (
             _OPCIONES_CHAT_VERTICAL if vertical else _OPCIONES_CHAT)
         self._elegido = None
-        self._clase = "pantalla_completa"
         self._nombres_fuente = [fuente.nombre for fuente in self._fuentes
                                 if fuente.tipo != "chat"]
         self._lugares = {}
@@ -311,9 +310,7 @@ class DisenoEscenaDialog(wx.Dialog):
             anunciar(_("Para guardar una disposición, usa Guardar disposición…, "
                        "en la página Escena."))
             return
-        nombre = _pedir_nombre(
-            self,
-            self._nombre_visible(indice) if indice != wx.NOT_FOUND else "")
+        nombre = _pedir_nombre(self, self._nombre_visible(indice))
         if nombre is None:
             return
         nombre = nombre.strip()
