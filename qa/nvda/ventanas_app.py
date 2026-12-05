@@ -130,7 +130,7 @@ _PAGINAS_SIMPLES = {
 }
 
 
-def _pagina(nombre):
+def _pagina(nombre, **extra):
     """La entrada de una página de Preferencias de las simples."""
     primero, pagina = _PAGINAS_SIMPLES[nombre]
     return {
@@ -140,6 +140,7 @@ def _pagina(nombre):
         "primero": primero,
         "pagina": pagina,
         "paginas": PAGINAS_PREFERENCIAS,
+        **extra,
     }
 
 
@@ -334,7 +335,10 @@ VENTANAS = (
         ],
     },
     _pagina("preferencias_inteligencia_artificial"),
-    _pagina("preferencias_aplicaciones_ia"),
+    _pagina("preferencias_aplicaciones_ia", ajustes=[
+        # Desmarcada, el carril no recorre «Solo mirar» ni la lista de avisos.
+        {"seccion": "mcp", "clave": "activo", "valor": "true"},
+    ]),
     _pagina("preferencias_obs"),
     _pagina("preferencias_camara"),
     _pagina("preferencias_reproductor"),

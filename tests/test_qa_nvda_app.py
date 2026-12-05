@@ -990,6 +990,7 @@ class TestPreparar(unittest.TestCase):
                 esperado = config_predeterminada.datos()
                 esperado["musica"]["preguntar_igualar"] = "false"
                 esperado["musica"]["carpeta"] = str(aislada / "musica")
+                esperado["mcp"]["activo"] = "true"
                 self.assertEqual(_leer_config(aislada / "config.ini"),
                                  esperado)
 
@@ -1012,6 +1013,7 @@ class TestPreparar(unittest.TestCase):
             esperado = config_predeterminada.datos()
             esperado["musica"]["preguntar_igualar"] = "false"
             esperado["musica"]["carpeta"] = str(aislada / "musica")
+            esperado["mcp"]["activo"] = "true"
             self.assertEqual(_leer_config(aislada / "config.ini"), esperado)
 
     def test_aislar_datos_aplica_los_ajustes_de_la_entrada_sin_tocar_el_real(self):
