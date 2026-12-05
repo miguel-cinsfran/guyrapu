@@ -16,7 +16,6 @@ from guyrapu.obs import obs_camara
 from guyrapu.obs import obs_camara_nueva
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import obs_disposicion
-from guyrapu.obs import obs_panel
 from guyrapu.ui.accesibilidad import anunciar
 
 
@@ -27,16 +26,6 @@ def _escena_al_aire(cliente):
     datos = cliente.pedir("GetCurrentProgramScene")
     return (datos.get("responseData", {}) or {}).get(
         "currentProgramSceneName", "") or ""
-
-
-def _descripcion(cliente, escena, nombre):
-    snap = obs_panel.GestorPanelObs(cliente).instantanea(escena, fuente=nombre)
-    if not snap.ancho or not snap.alto:
-        return ""
-    componentes = tuple(
-        componente for componente in obs_disposicion.COMPONENTES
-        if componente not in ("conexion", "escena", "transparencia"))
-    return obs_disposicion.describir_fuente(nombre, snap, componentes, "corto")
 
 
 def cerrar_cliente(cliente):
@@ -146,7 +135,7 @@ def _agregar_camara_en_obs(ventana, al_agregar, valor, nombre=""):
         if not nueva:
             wx.CallAfter(_camara_ya_esta, ventana, nombre)
             return
-        descripcion = _descripcion(cliente, escena, nombre)
+        descripcion = obs_camara_nueva.descripcion(cliente, escena, nombre)
         fuentes = obs_camara.fuentes_video(cliente)
     except Exception as exc:
         wx.CallAfter(anunciar, obs_cliente.mensaje_de_fallo_obs(exc))

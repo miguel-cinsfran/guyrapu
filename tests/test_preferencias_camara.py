@@ -8,7 +8,6 @@ Abren ventanas.
 import unittest
 from unittest import mock
 
-from guyrapu.obs import obs_disposicion
 from guyrapu.ui import agregar_camara
 from guyrapu.ui import gui_preferencias
 from guyrapu.ui import preferencias_camara
@@ -281,10 +280,8 @@ class TestPaginaCamara(unittest.TestCase):
                                   return_value=(("EasyCamera", "abc"),)), \
                 mock.patch.object(agregar_camara.obs_camara_nueva,
                                   "agregar", return_value=("Cámara", True)), \
-                mock.patch.object(agregar_camara.obs_panel,
-                                  "GestorPanelObs"), \
-                mock.patch.object(agregar_camara.obs_disposicion,
-                                  "describir_fuente",
+                mock.patch.object(agregar_camara.obs_camara_nueva,
+                                  "descripcion",
                                   return_value="Cámara. Se ve completa."), \
                 mock.patch.object(agregar_camara.obs_camara,
                                   "fuentes_video", return_value=("Cámara",)), \
@@ -307,9 +304,6 @@ class TestPaginaCamara(unittest.TestCase):
     def test_sin_tamano_anuncia_la_frase_fija_y_no_se_ve_completa(self):
         dialogo = self._dialogo({})
         cliente = mock.Mock()
-        gestor = mock.Mock()
-        gestor.instantanea.return_value = obs_disposicion.SnapshotPanel(
-            conectado=True)
         with mock.patch.object(agregar_camara.obs_cliente, "ClienteObs",
                                return_value=cliente), \
                 mock.patch.object(agregar_camara.obs_cliente,
@@ -318,8 +312,8 @@ class TestPaginaCamara(unittest.TestCase):
                                   return_value="Escena"), \
                 mock.patch.object(agregar_camara.obs_camara_nueva,
                                   "agregar", return_value=("Cámara", True)), \
-                mock.patch.object(agregar_camara.obs_panel,
-                                  "GestorPanelObs", return_value=gestor), \
+                mock.patch.object(agregar_camara.obs_camara_nueva,
+                                  "descripcion", return_value=""), \
                 mock.patch.object(agregar_camara.obs_camara,
                                   "fuentes_video", return_value=("Cámara",)), \
                 mock.patch.object(agregar_camara.wx, "CallAfter",
@@ -337,10 +331,6 @@ class TestPaginaCamara(unittest.TestCase):
     def test_con_tamano_anuncia_la_frase_fija_y_la_descripcion(self):
         dialogo = self._dialogo({})
         cliente = mock.Mock()
-        gestor = mock.Mock()
-        gestor.instantanea.return_value = obs_disposicion.SnapshotPanel(
-            conectado=True, ancho=540, alto=303, lienzo_ancho=1080,
-            lienzo_alto=1920)
         with mock.patch.object(agregar_camara.obs_cliente, "ClienteObs",
                                return_value=cliente), \
                 mock.patch.object(agregar_camara.obs_cliente,
@@ -349,10 +339,8 @@ class TestPaginaCamara(unittest.TestCase):
                                   return_value="Escena"), \
                 mock.patch.object(agregar_camara.obs_camara_nueva,
                                   "agregar", return_value=("Cámara", True)), \
-                mock.patch.object(agregar_camara.obs_panel,
-                                  "GestorPanelObs", return_value=gestor), \
-                mock.patch.object(agregar_camara.obs_disposicion,
-                                  "describir_fuente",
+                mock.patch.object(agregar_camara.obs_camara_nueva,
+                                  "descripcion",
                                   return_value="Cámara. Abajo a la derecha."), \
                 mock.patch.object(agregar_camara.obs_camara,
                                   "fuentes_video", return_value=("Cámara",)), \

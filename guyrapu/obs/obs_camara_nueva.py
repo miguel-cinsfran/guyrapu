@@ -11,7 +11,7 @@ from __future__ import annotations
 from guyrapu.core import esperas
 from guyrapu.core.idioma import N_, _
 from guyrapu.core.tiempo import resolver_tiempo
-from guyrapu.obs import obs_cliente, obs_disposicion, tipos_fuente
+from guyrapu.obs import obs_cliente, obs_disposicion, obs_panel, tipos_fuente
 
 
 NOMBRE_CAMARA = N_("Cámara")
@@ -181,6 +181,17 @@ def _transformacion(base_ancho, base_alto) -> dict:
             "boundsType": "OBS_BOUNDS_SCALE_INNER",
             "boundsAlignment": alineacion,
             "boundsWidth": base_ancho / 2, "boundsHeight": base_alto / 2}
+
+
+def descripcion(cliente, escena, nombre) -> str:
+    """La descripción corta de dónde quedó la cámara, como en su anuncio."""
+    snap = obs_panel.GestorPanelObs(cliente).instantanea(escena, fuente=nombre)
+    if not snap.ancho or not snap.alto:
+        return ""
+    componentes = tuple(
+        componente for componente in obs_disposicion.COMPONENTES
+        if componente not in ("conexion", "escena", "transparencia"))
+    return obs_disposicion.describir_fuente(nombre, snap, componentes, "corto")
 
 
 def agregar(cliente, escena, valor, parada=None, nombre=""):
