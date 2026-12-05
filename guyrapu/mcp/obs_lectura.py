@@ -78,29 +78,39 @@ def escena(argumentos, fabricante=None):
         return [{"text": "\n\n".join(partes)}]
 
 
+def opcion_de_captura(gestor, pedida):
+    """La opción a capturar: la pedida, o la de la escena al aire."""
+    cliente = gestor._cliente
+    opciones = obs_captura_ia.opciones(cliente)
+    al_aire = opciones[0].fuente
+    if pedida is not None and pedida != al_aire:
+        lienzo = gestor._pedir("GetVideoSettings")
+        return obs_captura_ia.OpcionCaptura(
+            pedida, pedida, int(lienzo.get("baseWidth") or 0),
+            int(lienzo.get("baseHeight") or 0))
+    return opciones[0]
+
+
+def motivo_de_negra(captura):
+    """Por qué salió negra la captura, o vacío si no salió negra."""
+    if captura.negra is not True:
+        return ""
+    if captura.motivo == "sin_fuente":
+        return _(SIN_FUENTE)
+    if captura.motivo == "sin_elegir":
+        return _(SIN_ELEGIR).format(fuente=captura.fuente_motivo)
+    return _(SIN_MOTIVO)
+
+
 def imagen(argumentos, fabricante=None):
     pedida = argumentos.get("scene")
     with _gestor(fabricante) as gestor:
-        cliente = gestor._cliente
-        opciones = obs_captura_ia.opciones(cliente)
-        al_aire = opciones[0].fuente
-        if pedida is not None and pedida != al_aire:
-            lienzo = gestor._pedir("GetVideoSettings")
-            opcion = obs_captura_ia.OpcionCaptura(
-                pedida, pedida, int(lienzo.get("baseWidth") or 0),
-                int(lienzo.get("baseHeight") or 0))
-        else:
-            opcion = opciones[0]
-        captura = obs_captura_ia.capturar(cliente, opcion)
+        opcion = opcion_de_captura(gestor, pedida)
+        captura = obs_captura_ia.capturar(gestor._cliente, opcion)
         texto = _("Scene: {fuente}. {ancho}x{alto}.").format(
             fuente=opcion.fuente, ancho=captura.ancho, alto=captura.alto)
-        if captura.negra is True:
-            if captura.motivo == "sin_fuente":
-                motivo = SIN_FUENTE
-            elif captura.motivo == "sin_elegir":
-                motivo = SIN_ELEGIR.format(fuente=captura.fuente_motivo)
-            else:
-                motivo = SIN_MOTIVO
+        motivo = motivo_de_negra(captura)
+        if motivo:
             texto += " " + motivo
         return [
             {"image": base64.b64encode(captura.jpeg).decode("ascii"),

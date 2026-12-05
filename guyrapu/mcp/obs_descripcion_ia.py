@@ -48,28 +48,6 @@ def _gestor(fabricante):
         gestor.cerrar()
 
 
-def _opcion(gestor, pedida):
-    cliente = gestor._cliente
-    opciones = obs_captura_ia.opciones(cliente)
-    al_aire = opciones[0].fuente
-    if pedida is not None and pedida != al_aire:
-        lienzo = gestor._pedir("GetVideoSettings")
-        return obs_captura_ia.OpcionCaptura(
-            pedida, pedida, int(lienzo.get("baseWidth") or 0),
-            int(lienzo.get("baseHeight") or 0))
-    return opciones[0]
-
-
-def _motivo(captura):
-    if captura.negra is not True:
-        return ""
-    if captura.motivo == "sin_fuente":
-        return _(obs_lectura.SIN_FUENTE)
-    if captura.motivo == "sin_elegir":
-        return _(obs_lectura.SIN_ELEGIR).format(fuente=captura.fuente_motivo)
-    return _(obs_lectura.SIN_MOTIVO)
-
-
 def _clave(ajustes):
     try:
         return claves.leer(ajustes.proveedor)
@@ -94,9 +72,9 @@ def describir(argumentos, _contexto=None):
     charla = conversacion.Conversacion()
     with _gestor(None) as gestor:
         descripcion = gestor.descripcion_escena(pedida)
-        opcion = _opcion(gestor, pedida)
+        opcion = obs_lectura.opcion_de_captura(gestor, pedida)
         captura = obs_captura_ia.capturar(gestor._cliente, opcion)
-    motivo = _motivo(captura)
+    motivo = obs_lectura.motivo_de_negra(captura)
     if motivo:
         raise ErrorDescripcion(motivo)
     charla.agregar_captura(captura.jpeg, opcion.fuente,
