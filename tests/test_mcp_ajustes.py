@@ -59,6 +59,16 @@ def _listar(argumentos, contexto):
     return json.loads(partes[0]["text"])
 
 
+def _valor_valido(entrada):
+    if entrada.tipo is bool:
+        return "true"
+    if entrada.opciones:
+        return entrada.opciones[0]
+    if entrada.tipo is str:
+        return "texto"
+    return str(entrada.minimo if entrada.minimo is not None else 0)
+
+
 class TestListar(unittest.TestCase):
 
     def setUp(self):
@@ -112,6 +122,61 @@ class TestListar(unittest.TestCase):
             {ajuste["key"] for ajuste in grupos[0]["settings"]},
             {f"{a.seccion}.{a.clave}" for a in cat.AJUSTES
              if a.categoria == categorias_preferencias.INTERFAZ})
+
+    def test_p1_los_ajustes_no_cambiables_lo_dicen(self):
+        ajustes = {ajuste["key"]: ajuste
+                   for grupo in _listar({}, _contexto(self.config))["categories"]
+                   for ajuste in grupo["settings"]}
+        self.assertIs(ajustes["ui.idioma"]["changeable"], False)
+        self.assertIs(ajustes["mcp.activo"]["changeable"], False)
+        self.assertNotIn("changeable", ajustes["ui.tamanio_fuente_chat"])
+
+    def test_p2_las_categorias_sin_ajustes_se_nombran_con_nota(self):
+        respuesta = _listar({}, _contexto(self.config))
+        esperadas = [_(c) for c in (
+            categorias_preferencias.SONIDOS,
+            categorias_preferencias.ATAJOS,
+            categorias_preferencias.VOCES,
+            categorias_preferencias.FILTROS,
+            categorias_preferencias.ESTADO,
+            categorias_preferencias.YOUTUBE,
+            categorias_preferencias.INTELIGENCIA_ARTIFICIAL,
+            categorias_preferencias.CAMARA,
+            categorias_preferencias.DESCARGAS,
+        )]
+        self.assertEqual(respuesta["not_available"], esperadas)
+        nota = respuesta["not_available_note"]
+        self.assertIn(_("Preferences"), nota)
+        self.assertIn("AI", nota)
+        self.assertIn("read", nota)
+        self.assertIn("change", nota)
+
+    def test_p3_al_pedir_una_categoria_sin_catalogo_lo_explica(self):
+        respuesta = _listar({"category": _("Voces")}, _contexto(self.config))
+        self.assertEqual(respuesta["categories"], [])
+        self.assertEqual(respuesta["not_available"], [_("Voces")])
+        nota = respuesta["not_available_note"]
+        self.assertIn(_("Voces"), nota)
+        self.assertIn(_("Preferences"), nota)
+
+    def test_p4_changeable_coincide_con_lo_que_settings_set_rechaza(self):
+        filas = {f["key"]: f
+                 for g in _listar({}, _contexto(self.config))["categories"]
+                 for f in g["settings"]}
+        for entrada in cat.AJUSTES:
+            clave = f"{entrada.seccion}.{entrada.clave}"
+            config = {}
+            with self.subTest(clave=clave):
+                try:
+                    ajustes_mcp.cambiar(
+                        {"key": clave, "value": _valor_valido(entrada)},
+                        _contexto(config, aplicador=Aplicador(config)))
+                except ValueError:
+                    rechazado = True
+                else:
+                    rechazado = False
+                self.assertEqual(
+                    filas[clave].get("changeable", True) is False, rechazado)
 
 
 class TestCambiar(unittest.TestCase):

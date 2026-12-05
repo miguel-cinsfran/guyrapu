@@ -5060,6 +5060,15 @@ msgstr "Unknown setting: {clave}."
 #: guyrapu/mcp/ajustes_mcp.py
 #, python-brace-format
 msgid ""
+"The {categorias} categories exist in Preferences, but an AI application "
+"cannot read or change them yet. The user changes them in Preferences."
+msgstr ""
+"The {categorias} categories exist in Preferences, but an AI application "
+"cannot read or change them yet. The user changes them in Preferences."
+
+#: guyrapu/mcp/ajustes_mcp.py
+#, python-brace-format
+msgid ""
 "Setting {clave} changed from {antes} to {despues}. To undo, call "
 "settings_set with: {deshacer}."
 msgstr ""

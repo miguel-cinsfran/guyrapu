@@ -51,6 +51,10 @@ VALOR_NO_ACEPTADO = N_(
     "The value for {clave} is not accepted: expected {acepta}."
 )
 DESCONOCIDA = N_("Unknown setting: {clave}.")
+NO_DISPONIBLE = N_(
+    "The {categorias} categories exist in Preferences, but an AI application "
+    "cannot read or change them yet. The user changes them in Preferences."
+)
 CAMBIO_IA = N_(
     "Setting {clave} changed from {antes} to {despues}. To undo, call "
     "settings_set with: {deshacer}."
@@ -127,7 +131,21 @@ def _fila(entrada, contexto):
         fila["values"] = ["true", "false"]
     elif entrada.tipo in (int, float):
         fila["range"] = [entrada.minimo, entrada.maximo]
+    if not _cambiable(entrada):
+        fila["changeable"] = False
     return fila
+
+
+def _sin_catalogo(filtro):
+    con_ajustes = {entrada.categoria for entrada in catalogo_ajustes.AJUSTES}
+    nombres = []
+    for categoria in categorias_preferencias.CATEGORIAS:
+        if categoria in con_ajustes:
+            continue
+        nombre = _(categoria)
+        if filtro is None or filtro in (categoria, nombre):
+            nombres.append(nombre)
+    return nombres
 
 
 def listar(argumentos, contexto):
@@ -143,8 +161,13 @@ def listar(argumentos, contexto):
                  if entrada.categoria == categoria]
         if filas:
             grupos.append({"category": nombre, "settings": filas})
-    return [{"text": json.dumps(
-        {"categories": grupos}, ensure_ascii=False)}]
+    sin_catalogo = _sin_catalogo(filtro)
+    respuesta = {"categories": grupos}
+    if sin_catalogo:
+        respuesta["not_available"] = sin_catalogo
+        respuesta["not_available_note"] = _(NO_DISPONIBLE).format(
+            categorias=", ".join(sin_catalogo))
+    return [{"text": json.dumps(respuesta, ensure_ascii=False)}]
 
 
 def _prohibida(entrada):
@@ -154,6 +177,19 @@ def _prohibida(entrada):
         return True
     nombre = entrada.clave.lower()
     return any(parte in nombre for parte in PARTES_SECRETAS)
+
+
+def _motivo(entrada):
+    """Por qué la IA no puede cambiar el ajuste, o None si puede."""
+    if _prohibida(entrada):
+        return BLOQUEADA
+    if entrada.tipo is str and entrada.opciones is None:
+        return TEXTO_LIBRE
+    return None
+
+
+def _cambiable(entrada):
+    return _motivo(entrada) is None
 
 
 def _acepta(entrada):
@@ -192,11 +228,12 @@ def cambiar(argumentos, contexto):
     """Cambia un ajuste y responde el valor anterior para deshacer."""
     clave = argumentos.get("key")
     entrada = _buscar(clave)
-    if _prohibida(entrada):
+    motivo = _motivo(entrada)
+    if motivo is BLOQUEADA:
         raise ValueError(_(BLOQUEADA))
     if contexto["preferencias_abiertas"]():
         raise ValueError(_(PREFERENCIAS_ABIERTA))
-    if entrada.tipo is str and entrada.opciones is None:
+    if not _cambiable(entrada):
         raise ValueError(_(TEXTO_LIBRE).format(clave=clave))
     try:
         valor = catalogo_ajustes.convertir(entrada, argumentos.get("value"))
