@@ -38,7 +38,15 @@ class TestConfiguracionTemporal(unittest.TestCase):
                 Path(tmp), con_ia=True)
             ajustes = ajustes_ia.leer(datos / "config.ini")
         self.assertEqual(ajustes.proveedor, "gemini")
+        self.assertEqual(ajustes.modelo, mcp_datos.MODELO_IA)
         self.assertTrue(ajustes.privacidad_aceptada)
+
+    def test_el_modelo_con_ia_esta_en_el_catalogo(self):
+        from guyrapu.ai import catalogo
+        muestra = catalogo.cargar(Path("no-existe"),
+                                  RAIZ / "catalogo_ia.json")
+        ids = {modelo.id for modelo in catalogo.modelos(muestra, "google")}
+        self.assertIn(mcp_datos.MODELO_IA, ids)
 
     def test_sin_ia_es_la_configuracion_de_hoy(self):
         with tempfile.TemporaryDirectory() as tmp:

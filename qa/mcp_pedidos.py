@@ -287,6 +287,10 @@ PEDIDOS = (
         "Cómo se ve la escena (exploratorio)",
         ("¿Cómo se ve la escena ahora?",), JUEGO),
     Pedido(
+        "Descripción con la IA (exploratorio)",
+        ("Pedile a la IA de Guyrapu que describa cómo se ve la escena Juego.",),
+        JUEGO),
+    Pedido(
         "Captura de pantalla (exploratorio)",
         ("Agregá una captura de pantalla a la escena.",), JUEGO),
     Pedido(

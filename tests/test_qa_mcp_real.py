@@ -402,7 +402,7 @@ class TestAislamiento(unittest.TestCase):
 class TestListaDePedidos(unittest.TestCase):
 
     def test_pedidos_exploratorios_no_tienen_comprobacion(self):
-        self.assertEqual(len(pedidos.PEDIDOS), 17)
+        self.assertEqual(len(pedidos.PEDIDOS), 18)
         nombres = [pedido.nombre for pedido in pedidos.PEDIDOS]
         self.assertEqual(len(nombres), len(set(nombres)))
         for pedido in pedidos.PEDIDOS:

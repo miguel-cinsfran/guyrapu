@@ -16,6 +16,7 @@ from guyrapu.ai import claves
 
 RAIZ = Path(__file__).resolve().parent.parent
 PROVEEDOR_IA = "gemini"
+MODELO_IA = "gemini-2.5-flash-lite"
 
 SITE = """\
 import os, sys
@@ -38,8 +39,8 @@ CONFIGURACION = (
     "[mcp]\nactivo = true\nsolo_mirar = false\n\n"
     "[ui]\ntamanio_fuente_chat = 12\n")
 CONFIGURACION_IA = (
-    "\n[ia]\nproveedor = {}\nprivacidad_aceptada = true\n".format(
-        PROVEEDOR_IA))
+    "\n[ia]\nproveedor = {}\nmodelo = {}\nprivacidad_aceptada = true\n".format(
+        PROVEEDOR_IA, MODELO_IA))
 
 
 def preparar(tmp, con_ia=False):
