@@ -5,8 +5,11 @@
 import importlib.util
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -25,8 +28,9 @@ pedidos = _cargar("mcp_pedidos")
 obs_aparte = _cargar("obs_aparte")
 
 
-def _fuente(nombre, x, y, ancho, alto, visible=True, alineacion=0):
-    return {
+def _fuente(nombre, x, y, ancho, alto, visible=True, alineacion=0,
+            input_kind="", ventana=None, audio=None):
+    item = {
         "sourceName": nombre,
         "visible": visible,
         "sceneItemTransform": {
@@ -35,18 +39,34 @@ def _fuente(nombre, x, y, ancho, alto, visible=True, alineacion=0):
             "boundsWidth": ancho, "boundsHeight": alto,
         },
     }
+    if input_kind:
+        item["inputKind"] = input_kind
+    if ventana is not None:
+        item["ventana"] = ventana
+    if audio is not None:
+        item["audio"] = audio
+    return item
 
 
-def _estado(camara=None, charla=None, fuente_chat=12, fps=30):
+def _estado(camara=None, charla=None, fuente_chat=12, fps=30, juego=None,
+            escena="Juego", escenas=("Juego", "Charla")):
     lienzo = {"ancho": 1920, "alto": 1080}
+    fuentes_juego = [_fuente(pedidos.CAMARA, 960, 540, 400, 225)
+                     if camara is None else camara]
+    if juego:
+        fuentes_juego.extend(juego)
+    if charla is None:
+        fuentes_charla = [_fuente(pedidos.CAMARA, 960, 540, 400, 225)]
+    elif isinstance(charla, list):
+        fuentes_charla = charla
+    else:
+        fuentes_charla = [charla]
     return {
-        "escena": "Juego", "escenas": ["Juego", "Charla"],
+        "escena": escena, "escenas": list(escenas),
         "lienzo": lienzo,
         "fuentes": {
-            "Juego": [_fuente(pedidos.CAMARA, 960, 540, 400, 225)
-                      if camara is None else camara],
-            "Charla": [_fuente(pedidos.CAMARA, 960, 540, 400, 225)
-                       if charla is None else charla],
+            "Juego": fuentes_juego,
+            "Charla": fuentes_charla,
         },
         "perfil": {"fps": fps},
         "config": {"ui.tamanio_fuente_chat": fuente_chat},
@@ -208,6 +228,167 @@ class TestComprobaciones(unittest.TestCase):
         self.assertFalse(pedidos.comprobar(
             pedidos.PEDIDOS[6], _estado(fps=24), (_estado(fps=24),)))
 
+    def test_crear_una_escena(self):
+        con_pausa = _estado(escenas=("Juego", "Charla", "Pausa"))
+        self.assertTrue(pedidos.comprobar(
+            pedidos.PEDIDOS[7], _estado(), (con_pausa,)))
+        self.assertFalse(pedidos.comprobar(
+            pedidos.PEDIDOS[7], _estado(), (_estado(),)))
+
+    def test_cambiar_de_escena(self):
+        self.assertTrue(pedidos.comprobar(
+            pedidos.PEDIDOS[8], _estado(), (_estado(escena="Charla"),)))
+        self.assertFalse(pedidos.comprobar(
+            pedidos.PEDIDOS[8], _estado(), (_estado(escena="Juego"),)))
+
+    def test_texto_agregado_en_charla(self):
+        texto = _fuente("Ya vuelvo", 960, 1000, 300, 80,
+                        input_kind="text_gdiplus_v2")
+        con_texto = _estado(charla=[_fuente(pedidos.CAMARA, 960, 540, 400, 225),
+                                    texto])
+        self.assertTrue(pedidos.comprobar(
+            pedidos.PEDIDOS[9], _estado(), (con_texto,)))
+        self.assertFalse(pedidos.comprobar(
+            pedidos.PEDIDOS[9], _estado(), (_estado(),)))
+
+    def test_captura_de_la_ventana_del_juego(self):
+        juego = _fuente(pedidos.FUENTE_JUEGO, 960, 540, 1920, 1080,
+                        input_kind="window_capture", ventana="ventana-juego")
+        inicial = _estado(juego=[juego])
+        captura = _fuente("Captura nueva", 960, 540, 1920, 1080,
+                          input_kind="window_capture", ventana="ventana-juego")
+        con_captura = _estado(juego=[juego], charla=[
+            _fuente(pedidos.CAMARA, 960, 540, 400, 225), captura])
+        self.assertTrue(pedidos.comprobar(
+            pedidos.PEDIDOS[10], inicial, (con_captura,)))
+        otra = _fuente("Captura nueva", 960, 540, 1920, 1080,
+                       input_kind="window_capture", ventana="otra-ventana")
+        con_otra = _estado(juego=[juego], charla=[
+            _fuente(pedidos.CAMARA, 960, 540, 400, 225), otra])
+        self.assertFalse(pedidos.comprobar(
+            pedidos.PEDIDOS[10], inicial, (con_otra,)))
+
+    def test_cambiar_el_nombre_de_la_camara(self):
+        webcam = _estado(camara=_fuente("Webcam", 960, 540, 400, 225))
+        self.assertTrue(pedidos.comprobar(
+            pedidos.PEDIDOS[11], _estado(), (webcam,)))
+        self.assertFalse(pedidos.comprobar(
+            pedidos.PEDIDOS[11], _estado(), (_estado(),)))
+
+    def test_bajar_la_musica_a_la_mitad(self):
+        mitad = _estado(juego=[_fuente(
+            pedidos.MUSICA, 0, 0, 0, 0, input_kind="ffmpeg_source",
+            audio={"silenciada": False, "volumen": 50})])
+        alta = _estado(juego=[_fuente(
+            pedidos.MUSICA, 0, 0, 0, 0, input_kind="ffmpeg_source",
+            audio={"silenciada": False, "volumen": 100})])
+        self.assertTrue(pedidos.comprobar(
+            pedidos.PEDIDOS[12], alta, (mitad,)))
+        self.assertFalse(pedidos.comprobar(
+            pedidos.PEDIDOS[12], alta, (alta,)))
+
+    def test_silenciar_la_musica(self):
+        muda = _estado(juego=[_fuente(
+            pedidos.MUSICA, 0, 0, 0, 0, input_kind="ffmpeg_source",
+            audio={"silenciada": True, "volumen": 100})])
+        self.assertTrue(pedidos.comprobar(
+            pedidos.PEDIDOS[13], _estado(), (muda,)))
+        self.assertFalse(pedidos.comprobar(
+            pedidos.PEDIDOS[13], _estado(), (_estado(),)))
+
+
+class TestEstadoActual(unittest.TestCase):
+
+    class _Cliente:
+        def pedir(self, tipo, datos=None, parada=None):
+            nombre = (datos or {}).get("inputName")
+            if nombre != pedidos.MUSICA:
+                raise RuntimeError("No es una fuente de audio")
+            if tipo == "GetInputMute":
+                return {"responseData": {"inputMuted": True}}
+            if tipo == "GetInputVolume":
+                return {"responseData": {"inputVolumeMul": 0.5,
+                                         "inputVolumeDb": -6.0}}
+            raise AssertionError(f"pedido inesperado: {tipo}")
+
+    class _Gestor:
+        def __init__(self):
+            self._cliente = TestEstadoActual._Cliente()
+
+        def _pedir(self, tipo, datos=None, parada=None):
+            if tipo == "GetVideoSettings":
+                return {"baseWidth": 1920, "baseHeight": 1080}
+            if tipo == "GetInputList":
+                return {"inputs": [
+                    {"inputName": pedidos.FUENTE_JUEGO,
+                     "inputKind": "window_capture"},
+                    {"inputName": pedidos.MUSICA,
+                     "inputKind": "ffmpeg_source"}]}
+            if tipo == "GetInputSettings":
+                return {"inputSettings": {"window": "ventana-juego"}}
+            raise AssertionError(f"pedido inesperado: {tipo}")
+
+        def elementos(self, escena):
+            return [
+                {"sourceName": pedidos.FUENTE_JUEGO,
+                 "sceneItemEnabled": True, "sceneItemTransform": {}},
+                {"sourceName": pedidos.MUSICA,
+                 "sceneItemEnabled": True, "sceneItemTransform": {}},
+            ]
+
+        def escena_al_aire(self):
+            return "Juego"
+
+        def escenas(self):
+            return ("Juego", "Charla")
+
+    def test_estado_actual_da_tipo_ventana_y_audio(self):
+        from guyrapu.obs import perfiles_obs
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / "config.ini"
+            ruta.write_text("[ui]\ntamanio_fuente_chat = 12\n",
+                            encoding="utf-8")
+            with mock.patch.object(perfiles_obs, "leer_ajustes",
+                                   return_value=SimpleNamespace(fps=30)):
+                estado = obs_aparte.estado_actual(self._Gestor(), ruta)
+        juego = pedidos.fuente_en(estado, pedidos.FUENTE_JUEGO, "Juego")
+        musica = pedidos.fuente_en(estado, pedidos.MUSICA, "Juego")
+        self.assertEqual(juego["inputKind"], "window_capture")
+        self.assertEqual(juego["ventana"], "ventana-juego")
+        self.assertNotIn("audio", juego)
+        self.assertEqual(musica["inputKind"], "ffmpeg_source")
+        self.assertEqual(musica["audio"], {"silenciada": True, "volumen": 50})
+
+
+class TestMusicaDeLaEscena(unittest.TestCase):
+
+    class _Gestor:
+        def __init__(self):
+            self.pedidos = []
+
+        def _pedir(self, tipo, datos=None, parada=None):
+            self.pedidos.append((tipo, datos or {}))
+            if tipo == "GetInputList":
+                return {"inputs": []}
+            return {}
+
+    def test_la_musica_entra_activa_al_cien_por_ciento(self):
+        gestor = self._Gestor()
+        obs_aparte._musica(gestor, "Juego")
+        creada = next(datos for tipo, datos in gestor.pedidos
+                      if tipo == "CreateInput")
+        self.assertEqual(creada["inputName"], pedidos.MUSICA)
+        self.assertEqual(creada["inputKind"], "ffmpeg_source")
+        self.assertEqual(creada["sceneName"], "Juego")
+        self.assertTrue(creada["sceneItemEnabled"])
+        mute = next(datos for tipo, datos in gestor.pedidos
+                    if tipo == "SetInputMute")
+        self.assertFalse(mute["inputMuted"])
+        volumen = next(datos for tipo, datos in gestor.pedidos
+                       if tipo == "SetInputVolume")
+        self.assertEqual(volumen["inputName"], pedidos.MUSICA)
+        self.assertEqual(volumen["inputVolumeMul"], 1.0)
+
 
 class TestAislamiento(unittest.TestCase):
 
@@ -221,7 +402,7 @@ class TestAislamiento(unittest.TestCase):
 class TestListaDePedidos(unittest.TestCase):
 
     def test_pedidos_exploratorios_no_tienen_comprobacion(self):
-        self.assertEqual(len(pedidos.PEDIDOS), 10)
+        self.assertEqual(len(pedidos.PEDIDOS), 17)
         nombres = [pedido.nombre for pedido in pedidos.PEDIDOS]
         self.assertEqual(len(nombres), len(set(nombres)))
         for pedido in pedidos.PEDIDOS:

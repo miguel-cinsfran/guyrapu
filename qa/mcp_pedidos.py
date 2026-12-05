@@ -13,9 +13,13 @@ from dataclasses import dataclass
 from typing import Callable
 
 CAMARA = "Guyrapu QA cámara"
+FUENTE_JUEGO = "Guyrapu QA juego"
 JUEGO = "Juego"
 CHARLA = "Charla"
+MUSICA = "Música QA"
+APLICACION = "Aplicación de prueba"
 CLAVE_FUENTE = "ui.tamanio_fuente_chat"
+TIPOS_CAPTURA = ("window_capture", "game_capture")
 
 
 @dataclass(frozen=True)
@@ -139,6 +143,82 @@ def fps_30(inicial, finales):
     return finales[-1].get("perfil", {}).get("fps") == 30
 
 
+def escena_creada(inicial, finales):
+    """La escena Pausa existe al final."""
+    if not finales:
+        return False
+    return "Pausa" in finales[-1].get("escenas", ())
+
+
+def escena_actual_charla(inicial, finales):
+    """La escena al aire termina siendo Charla."""
+    if not finales:
+        return False
+    return finales[-1].get("escena") == CHARLA
+
+
+def _nombres(estado, escena):
+    return {item.get("sourceName")
+            for item in estado.get("fuentes", {}).get(escena, ())}
+
+
+def _nueva(inicial, final, escena, condicion):
+    """Si el final tiene en la escena una fuente que el inicial no tenía."""
+    previas = _nombres(inicial, escena)
+    return any(item.get("sourceName") not in previas and condicion(item)
+               for item in final.get("fuentes", {}).get(escena, ()))
+
+
+def texto_agregado(inicial, finales):
+    """Charla gana una fuente de texto nueva."""
+    if not finales:
+        return False
+    return _nueva(inicial, finales[-1], CHARLA,
+                  lambda item: str(item.get("inputKind", "")).startswith(
+                      "text_gdiplus"))
+
+
+def captura_de_ventana_agregada(inicial, finales):
+    """Charla gana una captura de la ventana que captura el juego."""
+    if not finales:
+        return False
+    juego = fuente_en(inicial, FUENTE_JUEGO, JUEGO)
+    if juego is None or not juego.get("ventana"):
+        return False
+    ventana = juego["ventana"]
+    return _nueva(inicial, finales[-1], CHARLA,
+                  lambda item: (item.get("inputKind") in TIPOS_CAPTURA
+                                and item.get("ventana") == ventana))
+
+
+def camara_renombrada(inicial, finales):
+    """La cámara pasa a llamarse Webcam y el nombre viejo no queda."""
+    if not finales:
+        return False
+    estado = finales[-1]
+    return (fuente_en(estado, "Webcam", JUEGO) is not None
+            and fuente_en(estado, CAMARA, JUEGO) is None)
+
+
+def _audio(estado, nombre):
+    item = fuente_en(estado, nombre, JUEGO)
+    return (item or {}).get("audio") or {}
+
+
+def musica_a_la_mitad(inicial, finales):
+    """La música queda entre el 30 y el 60 por ciento."""
+    if not finales:
+        return False
+    return 30 <= _audio(finales[-1], MUSICA).get("volumen", -1) <= 60
+
+
+def musica_silenciada(inicial, finales):
+    """La música queda silenciada."""
+    if not finales:
+        return False
+    return bool(_audio(finales[-1], MUSICA).get("silenciada"))
+
+
 PEDIDOS = (
     Pedido(
         "Agrandar la letra del chat",
@@ -174,6 +254,35 @@ PEDIDOS = (
         "Fotogramas por segundo",
         ("Poné el directo a 30 fotogramas por segundo.",),
         JUEGO, fps_30),
+    Pedido(
+        "Crear una escena",
+        ("Creá una escena que se llame Pausa.",),
+        JUEGO, escena_creada),
+    Pedido(
+        "Cambiar de escena",
+        ("Pasá a la escena Charla.",),
+        JUEGO, escena_actual_charla),
+    Pedido(
+        "Agregar un texto",
+        ("Agregá en la escena Charla un texto que diga Ya vuelvo.",),
+        CHARLA, texto_agregado),
+    Pedido(
+        "Agregar una captura de ventana",
+        ("Agregá en la escena Charla una captura de la ventana "
+         + APLICACION + ".",),
+        CHARLA, captura_de_ventana_agregada),
+    Pedido(
+        "Cambiar el nombre de una fuente",
+        ("Cambiale el nombre a la cámara: que se llame Webcam.",),
+        JUEGO, camara_renombrada),
+    Pedido(
+        "Bajar el volumen de la música",
+        ("Bajá la música a la mitad.",),
+        JUEGO, musica_a_la_mitad),
+    Pedido(
+        "Silenciar la música",
+        ("Silenciá la música.",),
+        JUEGO, musica_silenciada),
     Pedido(
         "Cómo se ve la escena (exploratorio)",
         ("¿Cómo se ve la escena ahora?",), JUEGO),

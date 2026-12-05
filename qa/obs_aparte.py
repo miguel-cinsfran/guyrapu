@@ -16,7 +16,8 @@ import subprocess
 import time
 from pathlib import Path
 
-from mcp_pedidos import CAMARA as FUENTE_CAMARA
+from mcp_pedidos import APLICACION, CAMARA as FUENTE_CAMARA
+from mcp_pedidos import MUSICA
 
 ORIGEN = Path("C:/Program Files/obs-studio")
 LOCAL = Path(os.environ.get("LOCALAPPDATA")
@@ -28,7 +29,6 @@ ARGUMENTOS = ("--portable", "--multi", "--minimize-to-tray",
 JUEGO = "Juego"
 CHARLA = "Charla"
 CAMARA = "Cámara de prueba"
-APLICACION = "Aplicación de prueba"
 FUENTE_JUEGO = "Guyrapu QA juego"
 COLOR_CAMARA = "00C000"
 COLOR_JUEGO = "C000C0"
@@ -247,9 +247,27 @@ def _limpiar_entradas(gestor):
     """Quita las entradas de la corrida anterior, que OBS conserva."""
     entradas = gestor._pedir("GetInputList").get("inputs", ()) or ()
     nombres = {entrada.get("inputName") for entrada in entradas}
-    for nombre in (FUENTE_CAMARA, FUENTE_JUEGO, PANEL):
+    for nombre in (FUENTE_CAMARA, FUENTE_JUEGO, PANEL, MUSICA):
         if nombre in nombres:
             gestor._pedir("RemoveInput", {"inputName": nombre})
+
+
+def _musica(gestor, escena):
+    """Un archivo multimedia vacío como fuente de audio, activa y al 100 %."""
+    entradas = {entrada.get("inputName") for entrada in
+                gestor._pedir("GetInputList").get("inputs", ()) or ()}
+    if MUSICA in entradas:
+        gestor._pedir("CreateSceneItem", {
+            "sceneName": escena, "sourceName": MUSICA})
+    else:
+        gestor._pedir("CreateInput", {
+            "sceneName": escena, "inputName": MUSICA,
+            "inputKind": "ffmpeg_source",
+            "inputSettings": {"is_local_file": True, "local_file": ""},
+            "sceneItemEnabled": True})
+    gestor._pedir("SetInputMute", {"inputName": MUSICA, "inputMuted": False})
+    gestor._pedir("SetInputVolume", {"inputName": MUSICA,
+                                     "inputVolumeMul": 1.0})
 
 
 def _fijar_fps(gestor, fps):
@@ -286,6 +304,40 @@ def preparar_estado(gestor, nombre=JUEGO):
                  ancho // 2, alto // 2, camara_ancho,
                  round(camara_ancho * 9 / 16))
         gestor.al_frente(escena, fuente=FUENTE_CAMARA)
+    _musica(gestor, JUEGO)
+
+
+def _audio_de(gestor, nombre):
+    """El silencio y el volumen de la fuente, o None si no es de audio."""
+    from guyrapu.obs import obs_entradas_audio
+    try:
+        silenciada = obs_entradas_audio.silenciada(gestor._cliente, nombre)
+        multiplicador, _db = obs_entradas_audio.volumen(
+            gestor._cliente, nombre)
+    except Exception:
+        return None
+    return {"silenciada": silenciada,
+            "volumen": int(round(multiplicador * 100))}
+
+
+def _fuente(item, entradas, gestor):
+    """Una fuente del estado: visibilidad, tipo, ventana y audio."""
+    nombre = item.get("sourceName", "")
+    clase = entradas.get(nombre, {}).get("inputKind", "")
+    fuente = {
+        "sourceName": nombre,
+        "visible": bool(item.get("sceneItemEnabled", True)),
+        "sceneItemTransform": dict(item.get("sceneItemTransform") or {}),
+        "inputKind": clase,
+    }
+    if clase in ("window_capture", "game_capture"):
+        ajustes = gestor._pedir("GetInputSettings", {"inputName": nombre})
+        fuente["ventana"] = (ajustes.get("inputSettings") or {}).get(
+            "window", "")
+    audio = _audio_de(gestor, nombre)
+    if audio is not None:
+        fuente["audio"] = audio
+    return fuente
 
 
 def estado_actual(gestor, ruta_ini):
@@ -293,13 +345,12 @@ def estado_actual(gestor, ruta_ini):
     from guyrapu.obs import perfiles_obs
     import configparser
     lienzo = gestor._pedir("GetVideoSettings") or {}
+    entradas = {entrada.get("inputName", ""): entrada for entrada in
+                gestor._pedir("GetInputList").get("inputs", ()) or ()}
     fuentes = {}
     for escena in (JUEGO, CHARLA):
-        fuentes[escena] = [{
-            "sourceName": item.get("sourceName", ""),
-            "visible": bool(item.get("sceneItemEnabled", True)),
-            "sceneItemTransform": dict(item.get("sceneItemTransform") or {}),
-        } for item in gestor.elementos(escena)]
+        fuentes[escena] = [_fuente(item, entradas, gestor)
+                           for item in gestor.elementos(escena)]
     parser = configparser.ConfigParser(interpolation=None)
     parser.read(ruta_ini, encoding="utf-8")
     return {
