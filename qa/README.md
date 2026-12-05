@@ -258,6 +258,39 @@ pregunta, la respuesta completa, los segundos y si pasó, y un resumen
 con la cantidad de pasos y de fallos. Sale con 0 si todo pasó, 1 si
 algo falló y 2 si se negó a correr.
 
+## Prueba del MCP con una aplicación de IA real
+
+`qa/mcp_real.py` hace de aplicación de IA: un modelo real corre en opencode
+dentro de una carpeta vacía y pide cosas a Guyrapu por el MCP con las palabras
+que usaría un streamer ciego. No ve el código ni el repositorio, solo las
+herramientas de Guyrapu. Comprueba el resultado en OBS y en `config.ini`, no
+lo que dice el modelo.
+
+    python qa/mcp_real.py --veces 1
+    python qa/mcp_real.py --solo "Fotogramas por segundo"
+    python qa/mcp_real.py --modelo otro/modelo
+
+`qa/obs_aparte.py` copia `C:\Program Files\obs-studio` con enlaces duros en
+`%LOCALAPPDATA%\guyrapu-qa\obs-portatil`, rehace la copia si cambió la versión
+y la arranca con el websocket en el puerto 4466, sin contraseña. El OBS del
+dueño no se toca. Los pedidos y sus comprobaciones viven en
+`qa/mcp_pedidos.py`; los que no tienen comprobación se corren y se informan,
+sin aprobar ni reprobar.
+
+Antes de cada pedido el OBS queda con las escenas «Juego» y «Charla», las dos
+ventanas de color y el panel de chat, sin capturas del escritorio del dueño.
+Cada pedido se corre tres veces por defecto, siempre desde su estado de
+partida. Si Guyrapu fuera a conectarse al puerto 4455 o el agente permitiera
+una herramienta ajena, no corre nada y sale con 2. Sale con 1 si falló una
+comprobación y con 0 si pasaron todas.
+
+El informe se reescribe en `qa/salida/mcp-real.txt`: fecha, modelo y versión
+de opencode, por corrida las llamadas con sus argumentos y el comienzo de la
+respuesta, los errores, el texto final, los segundos, los tokens y el costo, y
+al final el resumen y el costo total. Al terminar cierra Guyrapu, el OBS de
+prueba y las ventanas de color, y borra las carpetas temporales. Gasta
+consultas del proveedor y abre ventanas: se corre a mano, en la PC de pruebas.
+
 ## Cómo funciona
 
 Son dos piezas.
