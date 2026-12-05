@@ -162,6 +162,20 @@ class CrearTest(unittest.TestCase):
         fondo = doble.primera("SetSceneItemIndex")
         self.assertEqual(fondo[1]["sceneItemIndex"], 0)
 
+    def test_crea_oculta_cuando_se_pide_y_visible_por_defecto(self):
+        oculta = Doble()
+        fuente_nueva.crear(
+            oculta.pedir, "Escena", "imagen", "Imagen",
+            {"archivo": "C:/foto.png"}, oculta=True)
+        self.assertIs(
+            oculta.primera("CreateInput")[1]["sceneItemEnabled"], False)
+        visible = Doble()
+        fuente_nueva.crear(
+            visible.pedir, "Escena", "imagen", "Imagen",
+            {"archivo": "C:/foto.png"})
+        self.assertIs(
+            visible.primera("CreateInput")[1]["sceneItemEnabled"], True)
+
     def test_la_pagina_nueva_usa_el_ancho_y_el_alto_del_lienzo(self):
         doble = Doble(video={"baseWidth": 1080, "baseHeight": 1920})
         fuente_nueva.crear(

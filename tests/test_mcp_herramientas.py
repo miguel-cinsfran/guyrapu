@@ -10,11 +10,12 @@ from guyrapu.obs import obs_disposicion
 ESCRITURA = ("scene_source_set", "scene_undo", "scene_layout_set",
              "scene_arrangement_set", "scene_arrangement_remove",
              "scene_create", "scene_rename", "scene_duplicate",
-             "scene_switch", "scene_remove", "obs_profile_set", "settings_set",
-             "audio_set", "audio_filters_set")
+             "scene_switch", "scene_remove", "source_add", "obs_profile_set",
+             "settings_set", "audio_set", "audio_filters_set")
 DESTRUCTIVAS = ("scene_arrangement_remove", "scene_remove")
 CON_ESCENA = ("scene_get", "scene_image_get", "scene_description_get",
-              "scene_source_set", "scene_layout_set", "scene_arrangement_set")
+              "scene_source_set", "scene_layout_set", "scene_arrangement_set",
+              "source_add")
 
 
 def _textos(nodo):
@@ -39,6 +40,7 @@ class TestRegistro(unittest.TestCase):
             "scene_layout_list", "scene_layout_set", "scene_arrangement_set",
             "scene_arrangement_remove", "scene_create", "scene_rename",
             "scene_duplicate", "scene_switch", "scene_remove",
+            "source_options_get", "source_add",
             "obs_profile_get", "obs_profile_set", "problem_report_get",
             "settings_list", "settings_set",
             "audio_list", "audio_set", "audio_filters_set"])
@@ -113,7 +115,8 @@ class TestRegistro(unittest.TestCase):
                        "scene_description_get", "scene_source_set",
                        "scene_undo", "scene_layout_list", "scene_layout_set",
                        "scene_arrangement_set", "scene_arrangement_remove",
-                       "scene_switch", "obs_profile_get", "obs_profile_set",
+                       "scene_switch", "source_options_get", "source_add",
+                       "obs_profile_get", "obs_profile_set",
                        "audio_list", "audio_set", "audio_filters_set"):
             self.assertEqual(
                 herramientas.buscar(nombre)["hilo"],

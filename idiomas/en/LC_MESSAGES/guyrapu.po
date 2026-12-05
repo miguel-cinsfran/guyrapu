@@ -19119,3 +19119,118 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid ""
+"Guyrapu cannot add a source of type {tipo} from an AI application. The "
+"types are: {tipos}"
+msgstr ""
+"Guyrapu cannot add a source of type {tipo} from an AI application. The "
+"types are: {tipos}"
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid ""
+"Guyrapu cannot list options for a source of type {tipo}. The types are: "
+"{tipos}"
+msgstr ""
+"Guyrapu cannot list options for a source of type {tipo}. The types are: "
+"{tipos}"
+
+#: guyrapu/mcp/fuentes_mcp.py
+msgid "The name of the source cannot be empty."
+msgstr "The name of the source cannot be empty."
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "The name {nombre} is already used by another source."
+msgstr "The name {nombre} is already used by another source."
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid ""
+"The source of type {tipo} needs option, the value of one of the options of "
+"source_options_get."
+msgstr ""
+"The source of type {tipo} needs option, the value of one of the options of "
+"source_options_get."
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "The source of type {tipo} needs file, the path of a file on this computer."
+msgstr "The source of type {tipo} needs file, the path of a file on this computer."
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "The source of type {tipo} needs url, a link or a file on this computer."
+msgstr "The source of type {tipo} needs url, a link or a file on this computer."
+
+#: guyrapu/mcp/fuentes_mcp.py
+msgid "The source of type texto needs text."
+msgstr "The source of type texto needs text."
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "The option {valor} is not available. Read source_options_get again."
+msgstr "The option {valor} is not available. Read source_options_get again."
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "Added the source {fuente} to the scene {escena}. It shows {que}."
+msgstr "Added the source {fuente} to the scene {escena}. It shows {que}."
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid ""
+"Added the source {fuente} to the scene {escena}, hidden because it is the "
+"current scene while streaming. It shows {que}. Check what it shows, then "
+"make it visible with scene_source_set."
+msgstr ""
+"Added the source {fuente} to the scene {escena}, hidden because it is the "
+"current scene while streaming. It shows {que}. Check what it shows, then "
+"make it visible with scene_source_set."
+
+#: guyrapu/mcp/fuentes_mcp.py
+msgid "any game in full screen"
+msgstr "any game in full screen"
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "the window {legible}"
+msgstr "the window {legible}"
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "the screen {nombre}"
+msgstr "the screen {nombre}"
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "the image {archivo}"
+msgstr "the image {archivo}"
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "the media file {archivo}"
+msgstr "the media file {archivo}"
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "the web page {url}"
+msgstr "the web page {url}"
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "the text {texto}"
+msgstr "the text {texto}"
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "{aplicacion} agregó {fuente} a la escena {escena}."
+msgstr "{aplicacion} added {fuente} to the scene {escena}."
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "{aplicacion} agregó {fuente} a la escena {escena}, oculta hasta comprobarla."
+msgstr "{aplicacion} added {fuente} to the scene {escena}, hidden until checked."
+

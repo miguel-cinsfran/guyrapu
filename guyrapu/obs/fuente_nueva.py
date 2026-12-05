@@ -193,7 +193,8 @@ def _ubicar(pedir, escena, identificador, clave, lienzo, parada):
                "sceneItemIndex": 0}, parada)
 
 
-def crear(pedir, escena, clave, nombre, valores, parada=None) -> str:
+def crear(pedir, escena, clave, nombre, valores, parada=None,
+          oculta=False) -> str:
     """Crea la fuente con los ajustes ya elegidos y la deja en su lugar."""
     tipo = tipos_fuente.por_clave(clave)
     if tipo is None:
@@ -209,7 +210,7 @@ def crear(pedir, escena, clave, nombre, valores, parada=None) -> str:
         {"sceneName": escena, "inputName": nombre,
          "inputKind": _tipo_obs(pedir, tipo, parada),
          "inputSettings": tipos_fuente.ajustes(clave, ajustes_valores),
-         "sceneItemEnabled": True}, parada)
+         "sceneItemEnabled": not oculta}, parada)
     identificador = respuesta.get("sceneItemId")
     if identificador is None:
         identificador = _identificador(pedir, escena, nombre, parada)
