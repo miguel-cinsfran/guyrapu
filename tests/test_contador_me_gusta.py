@@ -10,6 +10,7 @@ from guyrapu.capture import contador_me_gusta
 class TestContadorMeGusta(unittest.TestCase):
     def setUp(self):
         contador_me_gusta.reiniciar()
+        self.addCleanup(contador_me_gusta.reiniciar)
 
     def test_total_menor_no_baja_el_guardado(self):
         contador_me_gusta.anotar(1001)
