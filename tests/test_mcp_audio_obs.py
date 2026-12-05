@@ -6,6 +6,7 @@ import math
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from guyrapu.mcp import atender
 from guyrapu.mcp import audio_obs
@@ -283,6 +284,23 @@ class TestRegistro(unittest.TestCase):
                 self.assertIs(esquema["additionalProperties"], False)
                 self.assertEqual(set(esquema["properties"]), propiedades)
                 self.assertIn(nombre, atender.ATENDER)
+
+    def test_p2_volume_percent_fuera_de_rango_se_rechaza_sin_pedir_a_obs(self):
+        for valor in (150, -1):
+            with self.subTest(valor=valor):
+                with mock.patch.object(
+                        audio_obs, "_cliente_por_defecto",
+                        side_effect=AssertionError("pidió a OBS")) as fabrica:
+                    respuesta = atender.atender(
+                        {"tool": "audio_set",
+                         "arguments": {"source": "Mic/Aux",
+                                       "volume_percent": valor}},
+                        {**CONTEXTO, "avisar": lambda _frase: None},
+                        solo_mirar=lambda: False)
+                self.assertIs(respuesta["ok"], False)
+                self.assertIn(
+                    "volume_percent", respuesta["parts"][0]["text"])
+                fabrica.assert_not_called()
 
     def test_p4_solo_mirar_rechaza_los_dos_cambios(self):
         for nombre, argumentos in (
