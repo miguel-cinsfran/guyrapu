@@ -19,7 +19,8 @@ class TestRegistro(unittest.TestCase):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
         self.assertEqual(nombres, [
             "status_get", "guide_get", "scene_list", "scene_get",
-            "scene_image_get", "scene_source_set", "scene_undo",
+            "scene_image_get", "scene_description_get", "scene_source_set",
+            "scene_undo",
             "scene_layout_list", "scene_layout_set", "scene_arrangement_set",
             "scene_arrangement_remove", "obs_profile_get", "obs_profile_set",
             "problem_report_get", "settings_list", "settings_set"])
@@ -91,10 +92,10 @@ class TestRegistro(unittest.TestCase):
                 herramientas.buscar(nombre)["hilo"],
                 herramientas.HILO_INTERFAZ)
         for nombre in ("scene_list", "scene_get", "scene_image_get",
-                       "scene_source_set", "scene_undo", "scene_layout_list",
-                       "scene_layout_set", "scene_arrangement_set",
-                       "scene_arrangement_remove", "obs_profile_get",
-                       "obs_profile_set"):
+                       "scene_description_get", "scene_source_set",
+                       "scene_undo", "scene_layout_list", "scene_layout_set",
+                       "scene_arrangement_set", "scene_arrangement_remove",
+                       "obs_profile_get", "obs_profile_set"):
             self.assertEqual(
                 herramientas.buscar(nombre)["hilo"],
                 herramientas.HILO_TRABAJO)
