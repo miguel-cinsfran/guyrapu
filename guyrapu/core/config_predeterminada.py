@@ -233,6 +233,7 @@ _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
     ("mcp", [
         ("activo", "false"),
         ("solo_mirar", "false"),
+        ("avisos", "sonido_y_texto"),
     ]),
 ]
 

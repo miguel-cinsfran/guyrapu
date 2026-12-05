@@ -32,6 +32,7 @@ _abiertas = 0
 _DE_CONFIG_MCP = {
     "mcp_activo": config_mcp.activo,
     "mcp_solo_mirar": config_mcp.solo_mirar,
+    "mcp_avisos": config_mcp.avisos,
 }
 
 

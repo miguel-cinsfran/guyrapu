@@ -23,6 +23,7 @@ from guyrapu.mcp import herramientas
 from guyrapu.mcp import puerta
 from guyrapu.mcp.canal import Canal
 from guyrapu.ui.accesibilidad import anunciar_con_sonido
+from guyrapu.voice import sound_player as _snd
 
 
 def _primera_linea(error):
@@ -77,6 +78,12 @@ def _en_hilo_de_trabajo(nombre):
 
 
 def _avisar(frase):
+    modo = config_mcp.avisos()
+    if modo == "ninguno":
+        return
+    if modo == "sonido":
+        _snd.reproducir("aviso")
+        return
     anunciar_con_sonido(frase, "aviso")
 
 

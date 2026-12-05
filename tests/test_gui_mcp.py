@@ -89,6 +89,14 @@ class TestGuiMcp(unittest.TestCase):
             "solo_mirar = false\n",
             encoding="utf-8")
 
+    def _escribir_avisos(self, avisos):
+        (self.datos / "config.ini").write_text(
+            "[mcp]\n"
+            "activo = true\n"
+            "solo_mirar = false\n"
+            f"avisos = {avisos}\n",
+            encoding="utf-8")
+
     def _bombear_hasta(self, hilo, limite=10):
         tope = time.monotonic() + limite
         while hilo.is_alive() and time.monotonic() < tope:
@@ -163,6 +171,30 @@ class TestGuiMcp(unittest.TestCase):
                 time.monotonic() + 5)
             capturado["contexto"]["avisar"]("Hola.")
         anunciar.assert_called_once_with("Hola.", "aviso")
+
+    def test_p3_con_sonido_y_texto_anuncia_y_suena(self):
+        self._escribir_avisos("sonido_y_texto")
+        with mock.patch.object(gui_mcp, "anunciar_con_sonido") as anunciar, \
+                mock.patch.object(gui_mcp._snd, "reproducir") as sonar:
+            gui_mcp._avisar("Hola.")
+        anunciar.assert_called_once_with("Hola.", "aviso")
+        sonar.assert_not_called()
+
+    def test_p3_solo_con_sonido_suena_sin_anunciar_texto(self):
+        self._escribir_avisos("sonido")
+        with mock.patch.object(gui_mcp, "anunciar_con_sonido") as anunciar, \
+                mock.patch.object(gui_mcp._snd, "reproducir") as sonar:
+            gui_mcp._avisar("Hola.")
+        sonar.assert_called_once_with("aviso")
+        anunciar.assert_not_called()
+
+    def test_p3_sin_aviso_no_suena_ni_anuncia(self):
+        self._escribir_avisos("ninguno")
+        with mock.patch.object(gui_mcp, "anunciar_con_sonido") as anunciar, \
+                mock.patch.object(gui_mcp._snd, "reproducir") as sonar:
+            gui_mcp._avisar("Hola.")
+        sonar.assert_not_called()
+        anunciar.assert_not_called()
 
     def test_una_herramienta_de_trabajo_no_bloquea_la_interfaz(self):
         self._ventana()

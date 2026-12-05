@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from guyrapu.core import categorias_preferencias
+from guyrapu.core import config_mcp
 from guyrapu.core import config_predeterminada
 from guyrapu.core import musica_decir
 from guyrapu.core import plataformas
@@ -206,6 +207,10 @@ AJUSTES: tuple[Ajuste, ...] = (
            categoria=categorias_preferencias.APLICACIONES_DE_IA),
     Ajuste("mcp", "solo_mirar", "mcp_solo_mirar", bool,
            rotulo=N_("Solo mirar: la aplicación de IA no puede cambiar nada"),
+           categoria=categorias_preferencias.APLICACIONES_DE_IA),
+    Ajuste("mcp", "avisos", "mcp_avisos", str,
+           opciones=config_mcp.MODOS,
+           rotulo=N_("Avisar los cambios de la aplicación de IA"),
            categoria=categorias_preferencias.APLICACIONES_DE_IA),
 )
 

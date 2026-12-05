@@ -33,12 +33,16 @@ class TestPaginaMCP(unittest.TestCase):
         parche.__enter__()
         self.addCleanup(parche.__exit__, None, None, None)
 
-    def escribir_config(self, activo, solo_mirar):
+    def escribir_config(self, activo, solo_mirar, avisos=None):
+        lineas = [
+            "[mcp]",
+            f"activo = {str(activo).lower()}",
+            f"solo_mirar = {str(solo_mirar).lower()}",
+        ]
+        if avisos is not None:
+            lineas.append(f"avisos = {avisos}")
         (self.datos / "config.ini").write_text(
-            "[mcp]\n"
-            f"activo = {str(activo).lower()}\n"
-            f"solo_mirar = {str(solo_mirar).lower()}\n",
-            encoding="utf-8")
+            "\n".join(lineas) + "\n", encoding="utf-8")
 
     def _dialogo(self, config=None):
         dialogo = armar_preferencias(config or {}, "Aplicaciones de IA")
@@ -88,6 +92,41 @@ class TestPaginaMCP(unittest.TestCase):
             pagina.chk_mcp_activo.SetValue(False)
             pagina._on_activo(None)
         foco.assert_called_once_with()
+
+    def test_la_lista_de_avisos_muestra_el_valor_guardado(self):
+        self.escribir_config(activo=True, solo_mirar=False, avisos="ninguno")
+        pagina = self._dialogo().pagina_mcp
+        self.assertEqual(pagina.cho_mcp_avisos.GetValue(), "ninguno")
+        self.assertEqual(pagina.cho_mcp_avisos.GetStringSelection(),
+                         "No avisar")
+
+    def test_la_lista_de_avisos_viene_con_sonido_y_texto(self):
+        pagina = self._dialogo().pagina_mcp
+        self.assertEqual(pagina.cho_mcp_avisos.GetValue(), "sonido_y_texto")
+        self.assertEqual(
+            [pagina.cho_mcp_avisos.GetString(i)
+             for i in range(pagina.cho_mcp_avisos.GetCount())],
+            ["Con sonido y texto", "Solo con sonido", "No avisar"])
+
+    def test_guardar_escribe_los_avisos_elegidos(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_mcp
+        pagina.cho_mcp_avisos.SetValue("sonido")
+        with mock.patch.object(gui_preferencias._snd, "reproducir"), \
+                mock.patch.object(dialogo, "EndModal"):
+            dialogo._on_guardar(None)
+        texto = (self.datos / "config.ini").read_text(encoding="utf-8")
+        self.assertIn("avisos = sonido", texto)
+
+    def test_la_lista_de_avisos_se_oculta_con_permitir(self):
+        pagina = self._dialogo().pagina_mcp
+        self.assertTrue(pagina.cho_mcp_avisos.IsShown())
+        pagina.chk_mcp_activo.SetValue(False)
+        pagina._on_activo(None)
+        self.assertFalse(pagina.cho_mcp_avisos.IsShown())
+        pagina.chk_mcp_activo.SetValue(True)
+        pagina._on_activo(None)
+        self.assertTrue(pagina.cho_mcp_avisos.IsShown())
 
     def test_la_lista_ofrece_las_aplicaciones_y_elige_claude_code(self):
         pagina = self._dialogo().pagina_mcp
@@ -144,6 +183,8 @@ class TestPaginaMCP(unittest.TestCase):
             pagina.chk_mcp_solo_mirar.GetName(),
             "Solo mirar: la aplicación de IA no puede cambiar nada")
         self.assertEqual(pagina.cho_mcp_cliente.GetName(), "Aplicación de IA")
+        self.assertEqual(pagina.cho_mcp_avisos.GetName(),
+                         "Avisar los cambios de la aplicación de IA")
         self.assertEqual(pagina.btn_mcp_copiar.GetName(), "Copiar configuración")
         self.assertEqual(pagina.btn_mcp_registro.GetName(),
                          "Abrir registro de pedidos")

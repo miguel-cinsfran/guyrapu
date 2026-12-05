@@ -80,6 +80,7 @@ _FILAS_SIMPLES = (
 ) + OPCIONES_MUSICA + (
     ("chk_mcp_activo", "mcp", "activo"),
     ("chk_mcp_solo_mirar", "mcp", "solo_mirar"),
+    ("cho_mcp_avisos", "mcp", "avisos"),
 )
 _PUERTO_FABRICA = catalogo_ajustes.fabrica(catalogo_ajustes.ajuste("overlay", "puerto"))
 _OPCIONES_SIMPLES = tuple(
@@ -97,9 +98,10 @@ class PreferenciasDialog(wx.Dialog):
         self._config = config
         # [mcp] no se carga en `config.cargar_configuracion`; el canal la relee
         # del ini en cada pedido. Se vuelca acá para que la tabla común muestre
-        # el estado real de las dos casillas de Aplicaciones de IA.
+        # el estado real de los controles de Aplicaciones de IA.
         self._config.setdefault("mcp_activo", config_mcp.activo())
         self._config.setdefault("mcp_solo_mirar", config_mcp.solo_mirar())
+        self._config.setdefault("mcp_avisos", config_mcp.avisos())
         self._ruta = paths.config_ini()
         self._cambios = False
         self._pendientes = []

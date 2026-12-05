@@ -18944,3 +18944,23 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_mcp.py
+msgid "Avisar los cambios de la aplicación de IA"
+msgstr "Notify changes made by the AI application"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "A&visar los cambios de la aplicación de IA:"
+msgstr "&Notify changes made by the AI application:"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "Con sonido y texto"
+msgstr "With sound and text"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "Solo con sonido"
+msgstr "Sound only"
+
+#: guyrapu/ui/preferencias_mcp.py
+msgid "No avisar"
+msgstr "Do not notify"
+

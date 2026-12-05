@@ -12,7 +12,9 @@ from pathlib import Path
 from unittest import mock
 
 from guyrapu.core import catalogo_ajustes as cat
+from guyrapu.core import categorias_preferencias
 from guyrapu.core import config
+from guyrapu.mcp import ajustes_mcp
 from guyrapu.ui import gui_preferencias
 from tests.rutas_temporales import redirigir_rutas
 
@@ -20,7 +22,7 @@ from tests.rutas_temporales import redirigir_rutas
 class TestCatalogo(unittest.TestCase):
 
     def test_una_entrada_por_fila_sin_repetir(self):
-        self.assertEqual(len(cat.AJUSTES), 53)
+        self.assertEqual(len(cat.AJUSTES), 54)
         claves = [(a.seccion, a.clave) for a in cat.AJUSTES]
         self.assertEqual(len(claves), len(set(claves)))
         for entrada in cat.AJUSTES:
@@ -38,6 +40,25 @@ class TestCatalogo(unittest.TestCase):
         self.assertEqual(entrada.en_memoria, "tamanio_maximo")
         with self.assertRaises(KeyError):
             cat.ajuste("cola", "no_existe")
+
+    def test_avisos_esta_en_aplicaciones_de_ia_y_la_ia_no_lo_cambia(self):
+        entrada = cat.ajuste("mcp", "avisos")
+        self.assertEqual(entrada.categoria,
+                         categorias_preferencias.APLICACIONES_DE_IA)
+        self.assertEqual(entrada.opciones,
+                         ("sonido_y_texto", "sonido", "ninguno"))
+        self.assertEqual(entrada.tipo, str)
+        contexto = {
+            "leer_ajuste": lambda _entrada: "sonido_y_texto",
+            "aplicar_ajuste": lambda _entrada, _texto: self.fail(
+                "no debía aplicarse"),
+            "preferencias_abiertas": lambda: False,
+            "avisar": None,
+            "config": lambda: {},
+        }
+        with self.assertRaises(ValueError):
+            ajustes_mcp.cambiar(
+                {"key": "mcp.avisos", "value": "sonido"}, contexto)
 
 
 class TestFabrica(unittest.TestCase):
@@ -138,7 +159,9 @@ class TestAcotadoEnLaCarga(unittest.TestCase):
                 self.assertEqual(cargada[entrada.en_memoria], entrada.maximo)
 
     def test_opcion_desconocida_da_la_fabrica(self):
-        con_opciones = [a for a in cat.AJUSTES if a.opciones is not None]
+        # [mcp] lo lee config_mcp en cada uso, no config.cargar_configuracion.
+        con_opciones = [a for a in cat.AJUSTES
+                        if a.opciones is not None and a.seccion != "mcp"]
         valores = {(a.seccion, a.clave): "no_permitido"
                    for a in con_opciones}
         cargada = self._cargar(valores)

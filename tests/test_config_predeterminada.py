@@ -520,6 +520,40 @@ class TestValoresDeFabricaCompartidos(unittest.TestCase):
         self.assertEqual(pred.obtener("ia", "proveedor"), ia.PREDETERMINADO)
 
 
+class TestAvisosMcp(unittest.TestCase):
+    def test_fabrica_avisa_los_cambios_con_sonido_y_texto(self):
+        self.assertEqual(pred.obtener("mcp", "avisos"), "sonido_y_texto")
+
+    def _leer(self, valor):
+        from guyrapu.core import config_mcp
+        with tempfile.TemporaryDirectory() as tmp:
+            texto = "[mcp]\navisos = " + valor + "\n"
+            (Path(tmp) / "config.ini").write_text(texto, encoding="utf-8")
+            with redirigir_rutas(Path(tmp)):
+                return config_mcp.avisos()
+
+    def test_lee_los_tres_valores(self):
+        for valor in ("sonido_y_texto", "sonido", "ninguno"):
+            with self.subTest(valor=valor):
+                self.assertEqual(self._leer(valor), valor)
+
+    def test_un_valor_desconocido_avisa_con_sonido_y_texto(self):
+        self.assertEqual(self._leer("raro"), "sonido_y_texto")
+
+
+class TestConfigFaltantesAlLeer(unittest.TestCase):
+    """`config_mcp.avisos` relee su clave del ini en cada uso, como las
+    casillas; un ini viejo sin la clave cae al valor de fábrica."""
+
+    def test_un_ini_sin_la_clave_usa_sonido_y_texto(self):
+        from guyrapu.core import config_mcp
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "config.ini").write_text(
+                "[mcp]\nactivo = true\n", encoding="utf-8")
+            with redirigir_rutas(Path(tmp)):
+                self.assertEqual(config_mcp.avisos(), "sonido_y_texto")
+
+
 class TestEventosDelRegistro(unittest.TestCase):
     def test_seccion_eventos_viene_de_avisos_tiktok(self):
         from guyrapu.core import avisos_tiktok

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de la tabla de opciones simples de Preferencias.
 
-La lista de 53 va literal en este módulo, no se lee de la tabla nueva:
+La lista de 54 va literal en este módulo, no se lee de la tabla nueva:
 así protege la tabla en vez de repetirla.
 """
 
@@ -157,6 +157,7 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                                       "lectura_recientes": "voz",
                                       "idioma": "es",
                                       "sonido_plataformas": "siempre",
+                                      "mcp_avisos": "sonido",
                                       "traducir_que": "solo_voz",
                                       "traducir_idioma_original": "abreviado",
                                       "traducir_destino": "en"}.get(
@@ -165,11 +166,11 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                 config[en_memoria] = por_defecto + 1
         return config
 
-    def test_tabla_tiene_53_filas_sin_repetir_y_cada_atributo_existe(self):
+    def test_tabla_tiene_54_filas_sin_repetir_y_cada_atributo_existe(self):
         tabla = gui_preferencias._OPCIONES_SIMPLES
-        self.assertEqual(len(tabla), 53)
+        self.assertEqual(len(tabla), 54)
         atributos = [fila[0] for fila in tabla]
-        self.assertEqual(len(set(atributos)), 53)
+        self.assertEqual(len(set(atributos)), 54)
         dialogo = self._dialogo()
         for atributo in atributos:
             with self.subTest(atributo=atributo):
@@ -363,6 +364,8 @@ class TestPorDefectoContraFabrica(unittest.TestCase):
             if clave == "recientes":
                 return (texto if texto in ("lector", "voz") else "lector")
             if clave == "idioma":
+                return texto
+            if clave == "avisos":
                 return texto
             if clave == "sonido_plataformas":
                 return texto if texto in ("varios", "siempre", "nunca") else "varios"
