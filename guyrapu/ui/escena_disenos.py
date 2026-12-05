@@ -38,8 +38,6 @@ class DisenoEscenaDialog(wx.Dialog):
         self._guardados = list(guardados)
         self._disposiciones = list(disposiciones)
         self._vertical = vertical
-        self._opciones_chat = (
-            _OPCIONES_CHAT_VERTICAL if vertical else _OPCIONES_CHAT)
         self._elegido = None
         self._nombres_fuente = [fuente.nombre for fuente in self._fuentes
                                 if fuente.tipo != "chat"]
@@ -63,6 +61,9 @@ class DisenoEscenaDialog(wx.Dialog):
         self.cho_diseno = lista_con_nombre(self._panel, _("&Diseño:"))
         self.rotulo_diseno = fila_label(self._panel, _("&Diseño:"))
         formulario.agregar_fila(caja, self.rotulo_diseno, self.cho_diseno)
+        self.nota_disposicion = wx.StaticText(self._panel, label=_(
+            "Pone cada fuente como estaba al guardar la disposición."))
+        formulario.agregar_nota(caja, self.nota_disposicion)
         tabla = (_ETIQUETAS_LUGAR_VERTICAL if self._vertical
                  else _ETIQUETAS_LUGAR)
         for lugar in ("principal", "secundaria", "izquierda", "derecha"):
@@ -110,7 +111,8 @@ class DisenoEscenaDialog(wx.Dialog):
         self.cho_reparto = self._opcion(
             caja, "reparto", _("Re&parto:"), _OPCIONES_REPARTO)
         self.cho_chat = self._opcion(
-            caja, "chat", _("&Chat:"), self._opciones_chat)
+            caja, "chat", _("&Chat:"),
+            _OPCIONES_CHAT_VERTICAL if self._vertical else _OPCIONES_CHAT)
         self.cho_esquina_chat = self._opcion(
             caja, "esquina_chat", _("Esquina del c&hat:"), _OPCIONES_ESQUINA)
 
@@ -192,6 +194,7 @@ class DisenoEscenaDialog(wx.Dialog):
         self._mostrar_opcion("chat", self._clase is not None)
         self._mostrar_opcion("esquina_chat", self._clase is not None and _valor(
             self.cho_chat, _OPCIONES_CHAT) == "superpuesto")
+        self.nota_disposicion.Show(self._clase is None)
         self.Layout()
 
     def _mostrar_fila(self, fila, rotulo, control, visible):

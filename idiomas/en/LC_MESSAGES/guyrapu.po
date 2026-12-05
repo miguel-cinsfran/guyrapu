@@ -11872,6 +11872,10 @@ msgid "&Diseño:"
 msgstr "&Layout:"
 
 #: guyrapu/ui/escena_disenos.py
+msgid "Pone cada fuente como estaba al guardar la disposición."
+msgstr "Sets each source as it was when the arrangement was saved."
+
+#: guyrapu/ui/escena_disenos.py
 msgid "Ajuste:"
 msgstr "Fit:"
 

@@ -325,6 +325,21 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         self.assertIs(wx.Window.FindFocus(), dialogo.btn_aplicar)
         dialogo.Hide()
 
+    def test_la_disposicion_cubre_el_cuadro_y_muestra_la_nota(self):
+        dialogo = self._dialogo(disposiciones=[("Foto", _disposicion())])
+        tamano = dialogo.GetClientSize()
+        self._elegir(dialogo, len(dialogo._entradas) - 1)
+        dialogo.Show()
+        wx.SafeYield()
+        dialogo.Layout()
+        self.assertEqual(dialogo.GetClientSize(), tamano)
+        self.assertEqual(dialogo._panel.GetSize(), dialogo.GetClientSize())
+        self.assertTrue(dialogo.nota_disposicion.IsShownOnScreen())
+        self._elegir(dialogo, 0)
+        dialogo.Layout()
+        self.assertFalse(dialogo.nota_disposicion.IsShownOnScreen())
+        dialogo.Hide()
+
     def test_p5_aceptar_con_una_disposicion_la_devuelve(self):
         dialogo = self._dialogo(disposiciones=[("Foto", _disposicion())])
         self._elegir(dialogo, len(dialogo._entradas) - 1)
