@@ -13,11 +13,16 @@ import os
 from pathlib import Path
 
 
+def _unidad_del_sistema() -> str:
+    """La letra de la unidad de Windows, sin dos puntos; `C` si la variable falta."""
+    return (os.environ.get("SystemDrive") or "C:").rstrip(":\\/")
+
+
 def carpeta_complementos() -> Path:
     """La carpeta que OBS 30 o posterior lee para los complementos de terceros."""
     datos = os.environ.get("ProgramData")
     if not datos:
-        datos = Path.home() / "AppData" / "Local"
+        datos = f"{_unidad_del_sistema()}:\\ProgramData"
     return Path(datos) / "obs-studio" / "plugins"
 
 
@@ -25,5 +30,5 @@ def carpeta_complementos_vieja() -> Path:
     """Donde el instalador viejo del complemento dejaba la DLL de 64 bits."""
     programas = os.environ.get("ProgramFiles")
     if not programas:
-        programas = Path.home() / "Program Files"
+        programas = f"{_unidad_del_sistema()}:\\Program Files"
     return Path(programas) / "obs-studio" / "obs-plugins" / "64bit"

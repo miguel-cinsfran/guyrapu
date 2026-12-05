@@ -611,6 +611,25 @@ class TestRutasComplementos(unittest.TestCase):
             rutas_complementos.carpeta_complementos_vieja()
             self.assertEqual(os.listdir(tmp), [])
 
+    def test_sin_programdata_usa_el_programdata_de_la_unidad_del_sistema(self):
+        with mock.patch.dict(os.environ, {"SystemDrive": "D:"}, clear=True):
+            self.assertEqual(
+                rutas_complementos.carpeta_complementos(),
+                Path("D:/ProgramData") / "obs-studio" / "plugins")
+
+    def test_sin_programdata_ni_systemdrive_usa_c(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(
+                rutas_complementos.carpeta_complementos(),
+                Path("C:/ProgramData") / "obs-studio" / "plugins")
+
+    def test_sin_programfiles_usa_program_files_de_la_unidad_del_sistema(self):
+        with mock.patch.dict(os.environ, {"SystemDrive": "D:"}, clear=True):
+            self.assertEqual(
+                rutas_complementos.carpeta_complementos_vieja(),
+                Path("D:/Program Files") / "obs-studio" / "obs-plugins"
+                / "64bit")
+
 
 class TestRutasMcp(unittest.TestCase):
     """La puerta, el registro y el manual del servidor MCP."""
