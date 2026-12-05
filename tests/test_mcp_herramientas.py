@@ -11,6 +11,19 @@ ESCRITURA = ("scene_source_set", "scene_undo", "scene_layout_set",
              "scene_arrangement_set", "scene_arrangement_remove",
              "obs_profile_set", "settings_set")
 DESTRUCTIVAS = ("scene_arrangement_remove",)
+CON_ESCENA = ("scene_get", "scene_image_get", "scene_description_get",
+              "scene_source_set", "scene_layout_set", "scene_arrangement_set")
+
+
+def _textos(nodo):
+    if isinstance(nodo, str):
+        yield nodo
+    elif isinstance(nodo, dict):
+        for valor in nodo.values():
+            yield from _textos(valor)
+    elif isinstance(nodo, (list, tuple)):
+        for valor in nodo:
+            yield from _textos(valor)
 
 
 class TestRegistro(unittest.TestCase):
@@ -152,14 +165,34 @@ class TestRegistro(unittest.TestCase):
             "tell them where it is."))
 
 
+    def test_ningun_texto_del_registro_dice_on_air(self):
+        for entrada in herramientas.REGISTRO:
+            textos = [entrada["description"]]
+            textos.extend(_textos(entrada["input_schema"]))
+            for texto in textos:
+                with self.subTest(herramienta=entrada["name"]):
+                    self.assertNotIn("on air", texto)
+
+    def test_las_descripciones_sin_escena_dicen_la_escena_actual(self):
+        for nombre in CON_ESCENA:
+            entrada = herramientas.buscar(nombre)
+            with self.subTest(herramienta=nombre):
+                self.assertIn(
+                    "Without scene, the current scene.",
+                    entrada["description"])
+                self.assertEqual(
+                    entrada["input_schema"]["properties"]["scene"]
+                    ["description"],
+                    "The name of the scene. Without it, the current scene.")
+
     def test_scene_source_set_declara_todos_los_cambios(self):
         entrada = herramientas.buscar("scene_source_set")
         propiedades = entrada["input_schema"]["properties"]
         self.assertEqual(entrada["description"], (
             "Move, resize, show or hide, reorder or fit a source in an OBS "
-            "scene, like the scene editor of Guyrapu. Without scene, the one "
-            "on air. Only what is given changes. Not while streaming. The "
-            "user hears each change, and scene_undo undoes the last one. "
+            "scene, like the scene editor of Guyrapu. Without scene, the "
+            "current scene. Only what is given changes. Not while streaming. "
+            "The user hears each change, and scene_undo undoes the last one. "
             "Read scene_get first."))
         self.assertEqual(propiedades["position"]["enum"],
                          list(obs_disposicion.ANCLAJES))

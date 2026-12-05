@@ -142,7 +142,10 @@ class TestDisposiciones(unittest.TestCase):
         self.assertLess(texto.index("Guardado"), texto.index("Foto"))
         linea = next(linea for linea in texto.splitlines()
                      if linea.startswith("Foto:"))
-        self.assertIn("arrangement", linea)
+        self.assertEqual(
+            linea, "Foto: saved arrangement of the scene Escena, "
+                   "with sources Camara, Juego, Fondo")
+        self.assertNotIn("arrangement;", linea)
 
     def test_p6_aplica_una_disposicion_por_su_nombre(self):
         original = _completos()

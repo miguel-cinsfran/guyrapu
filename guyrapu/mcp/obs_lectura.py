@@ -50,7 +50,7 @@ def escenas(argumentos, fabricante=None):
         for nombre in nombres:
             marcas = []
             if nombre == al_aire:
-                marcas.append("(on air)")
+                marcas.append("(current scene)")
             if nombre == vista:
                 marcas.append("(preview)")
             lineas.append(" ".join([nombre] + marcas))
@@ -79,7 +79,7 @@ def escena(argumentos, fabricante=None):
 
 
 def opcion_de_captura(gestor, pedida):
-    """La opción a capturar: la pedida, o la de la escena al aire."""
+    """La opción a capturar: la pedida, o la de la escena actual."""
     cliente = gestor._cliente
     opciones = obs_captura_ia.opciones(cliente)
     al_aire = opciones[0].fuente

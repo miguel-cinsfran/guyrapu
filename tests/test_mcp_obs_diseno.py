@@ -119,6 +119,27 @@ class TestDisenos(unittest.TestCase):
         self.assertIn("dividida", texto)
         self.assertIn("izquierda, derecha", texto)
 
+    def test_p1_cada_diseno_dice_su_clase_y_sus_lugares_en_una_frase(self):
+        disenos_guardados.guardar_diseno(
+            "Mi diseño", Diseno(clase="dividida", izquierda="Juego",
+                                derecha="Camara"))
+        texto = obs_diseno.listar({})[0]["text"]
+        lineas = texto.splitlines()
+        self.assertIn(
+            f"{_('Pantalla completa')}: layout of type pantalla_completa, "
+            "with places principal", lineas)
+        self.assertIn(
+            f"{_('Imagen en imagen')}: layout of type imagen_en_imagen, "
+            "with places principal, secundaria", lineas)
+        self.assertIn(
+            f"{_('Dividida en dos')}: layout of type dividida, "
+            "with places izquierda, derecha", lineas)
+        self.assertIn(
+            "Mi diseño: layout of type dividida, "
+            "with places izquierda, derecha", lineas)
+        self.assertNotIn("class ", texto)
+        self.assertNotIn("; places", texto)
+
     def test_p2_aplica_la_fuente_elegida_y_si_falta_la_asigna_solo(self):
         with self.subTest(elegida=True):
             dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)

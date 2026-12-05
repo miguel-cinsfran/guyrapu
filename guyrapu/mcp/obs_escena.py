@@ -66,7 +66,7 @@ _PROPIEDADES = {
     "scene": {
         "type": "string",
         "description": (
-            "The name of the scene. Without it, the one on air."),
+            "The name of the scene. Without it, the current scene."),
     },
     "position": {
         "type": "string",

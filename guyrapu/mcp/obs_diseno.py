@@ -64,7 +64,7 @@ def esquema():
         "scene": {
             "type": "string",
             "description": (
-                "The name of the scene. Without it, the one on air."),
+                "The name of the scene. Without it, the current scene."),
         },
         "chat": {
             "type": "string",
@@ -106,12 +106,12 @@ def listar(argumentos, contexto=None):
             fuentes = ", ".join(
                 fuente["nombre"] for fuente in disposicion["fuentes"])
             lineas.append(
-                f"{entrada.nombre}: arrangement; "
-                f"scene: {disposicion['escena']}; sources: {fuentes}")
+                f"{entrada.nombre}: saved arrangement of the scene "
+                f"{disposicion['escena']}, with sources {fuentes}")
         else:
             lineas.append(
-                f"{entrada.nombre}: class {entrada.diseno.clase}; places: "
-                f"{', '.join(_lugares(entrada.diseno))}")
+                f"{entrada.nombre}: layout of type {entrada.diseno.clase}, "
+                f"with places {', '.join(_lugares(entrada.diseno))}")
     return [{"text": "\n".join(lineas)}]
 
 

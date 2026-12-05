@@ -75,13 +75,13 @@ class TestEscenas(unittest.TestCase):
             escenas=("Juego", "Chat", "Cam"), escena="Juego",
             estudio=True, vista="Chat")
         texto = obs_lectura.escenas({}, fabricante=_fabricante(doble))[0]["text"]
-        self.assertEqual(texto, "Juego (on air)\nChat (preview)\nCam")
+        self.assertEqual(texto, "Juego (current scene)\nChat (preview)\nCam")
         self.assertFalse(doble.conectado)
 
     def test_sin_modo_estudio_no_pide_vista_previa(self):
         doble = DobleCompleto(escenas=("Juego", "Chat"), escena="Juego")
         texto = obs_lectura.escenas({}, fabricante=_fabricante(doble))[0]["text"]
-        self.assertEqual(texto, "Juego (on air)\nChat")
+        self.assertEqual(texto, "Juego (current scene)\nChat")
         tipos = [tipo for (tipo, _datos, _parada) in doble.llamadas]
         self.assertNotIn("GetCurrentPreviewScene", tipos)
 
