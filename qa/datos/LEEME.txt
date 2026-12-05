@@ -1,0 +1,10 @@
+Retrato de prueba para medir el fondo virtual de la cámara.
+
+Archivo: qa/datos/retrato-nasa.jpg (1280 x 1600 píxeles).
+Título en Wikimedia Commons: File:Warren Hoburg official portrait.jpg
+Origen: https://commons.wikimedia.org/wiki/File:Warren_Hoburg_official_portrait.jpg
+Descarga (una sola vez, a 1280 píxeles de ancho):
+https://commons.wikimedia.org/wiki/Special:FilePath/Warren%20Hoburg%20official%20portrait.jpg?width=1280
+Autor: NASA / Bill Stafford, foto del 22/08/2017 (JSC2017-E-118314).
+Licencia: PD-USGov-NASA, dominio público (se comprobó en la página del
+archivo el 05/12/2026, donde figura la plantilla PD-USGov-NASA).
