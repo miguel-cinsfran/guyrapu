@@ -274,7 +274,7 @@ class TestAplicador(unittest.TestCase):
     def test_p3_escribe_el_ini_actualiza_la_memoria_y_aplica_en_caliente(self):
         frame = SimpleNamespace(_config={"tamanio_fuente_chat": 16})
         with mock.patch.object(
-                gui_aplicar_preferencias, "aplicar_en_caliente") as aplicar:
+                gui_aplicar_preferencias, "aplicar_cambios") as aplicar:
             anterior = gui_aplicar_preferencias.aplicar_ajuste(
                 frame, _entrada("ui.tamanio_fuente_chat"), "18")
         self.assertEqual(anterior, 16)

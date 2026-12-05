@@ -68,11 +68,19 @@ def aplicar_ajuste(frame, entrada, texto):
         raise ValueError("Guyrapu could not save config.ini.")
     frame._config[entrada.en_memoria] = catalogo_ajustes.convertir(
         entrada, texto)
-    aplicar_en_caliente(frame)
+    aplicar_cambios(frame)
     return anterior
 
 
 def aplicar_en_caliente(frame):
+    """Aplica lo guardado en Preferencias y anuncia que se aplicó."""
+    aplicar_cambios(frame)
+    from guyrapu.ui import gui as _gui
+    _gui.anunciar(_("Preferencias aplicadas"))
+
+
+def aplicar_cambios(frame):
+    """Aplica en caliente la config en memoria, sin anunciar."""
     voces_actuales = _reconstruir_atajos_y_menu(frame)
     _aplicar_voz(frame, voces_actuales)
     _aplicar_ajustes_de_voz(frame)
@@ -86,8 +94,6 @@ def aplicar_en_caliente(frame):
     from guyrapu.ui import gui_mcp
     gui_mcp.sincronizar(frame)
     frame._actualizar_vigilante_obs()
-    from guyrapu.ui import gui as _gui
-    _gui.anunciar(_("Preferencias aplicadas"))
 
 
 def _reconstruir_atajos_y_menu(frame):

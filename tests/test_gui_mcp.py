@@ -319,6 +319,43 @@ class TestGuiMcp(unittest.TestCase):
             "tamanio_fuente_chat = 18",
             (self.datos / "config.ini").read_text(encoding="utf-8"))
 
+    def test_settings_set_no_anuncia_preferencias_y_si_el_aviso_de_la_ia(self):
+        frame = self._ventana()
+        apartes = (
+            "_reconstruir_atajos_y_menu",
+            "_aplicar_voz",
+            "_aplicar_ajustes_de_voz",
+            "_aplicar_interfaz_y_vista",
+            "_aplicar_reproductor",
+            "_aplicar_musica",
+            "_aplicar_recientes",
+            "_aplicar_camara_atajos",
+            "_aplicar_escena_atajos",
+        )
+        dobles = {nombre: mock.DEFAULT for nombre in apartes}
+        resultado = {}
+
+        def correr():
+            resultado["valor"] = gui_mcp._despachar(
+                {"tool": "settings_set",
+                 "arguments": {"key": "ui.tamanio_fuente_chat",
+                               "value": "18"}},
+                time.monotonic() + 10, frame=frame)
+
+        with mock.patch.multiple(gui_aplicar_preferencias, **dobles), \
+                mock.patch.object(encuadre_camara, "aplicar_preferencia"), \
+                mock.patch.object(frame, "_actualizar_vigilante_obs"), \
+                mock.patch.object(gui, "anunciar") as anunciar, \
+                mock.patch.object(gui_mcp, "anunciar_con_sonido") as avisar:
+            hilo = threading.Thread(target=correr)
+            hilo.start()
+            self._bombear_hasta(hilo)
+        self.assertIs(resultado["valor"]["ok"], True)
+        anunciar.assert_not_called()
+        avisar.assert_called_once_with(
+            "Una aplicación de IA cambió Tamaño de letra del chat, en "
+            "Interfaz, a 18.", "aviso")
+
 
 if __name__ == "__main__":
     unittest.main()
