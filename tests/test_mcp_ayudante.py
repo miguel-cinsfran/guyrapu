@@ -101,7 +101,8 @@ class TestAyudante(unittest.TestCase):
             "scene_layout_list", "scene_layout_set", "scene_arrangement_set",
             "scene_arrangement_remove", "scene_create", "scene_rename",
             "scene_duplicate", "scene_switch", "scene_remove",
-            "source_options_get", "source_add",
+            "source_options_get", "source_add", "source_remove",
+            "source_rename", "source_capture_set",
             "obs_profile_get", "obs_profile_set", "problem_report_get",
             "settings_list", "settings_set",
             "audio_list", "audio_set", "audio_filters_set"])
@@ -111,13 +112,15 @@ class TestAyudante(unittest.TestCase):
                                     "scene_arrangement_set", "scene_create",
                                     "scene_rename", "scene_duplicate",
                                     "scene_switch", "source_add",
+                                    "source_rename",
+                                    "source_capture_set",
                                     "settings_set", "audio_set",
                                     "audio_filters_set"):
                 self.assertIs(herramienta.annotations.read_only_hint, False)
                 self.assertIs(herramienta.annotations.destructive_hint, False)
                 continue
             if herramienta.name in ("scene_arrangement_remove",
-                                    "scene_remove"):
+                                    "scene_remove", "source_remove"):
                 self.assertIs(herramienta.annotations.read_only_hint, False)
                 self.assertIs(herramienta.annotations.destructive_hint, True)
                 continue

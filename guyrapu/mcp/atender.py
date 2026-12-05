@@ -14,6 +14,7 @@ import time
 from guyrapu.core.idioma import N_
 from guyrapu.mcp import ajustes_mcp
 from guyrapu.mcp import audio_obs
+from guyrapu.mcp import fuentes_edicion
 from guyrapu.mcp import fuentes_mcp
 from guyrapu.mcp import guia
 from guyrapu.mcp import herramientas
@@ -191,6 +192,7 @@ ATENDER = {
     **obs_escenas.MANEJADORES,
     **audio_obs.MANEJADORES,
     **fuentes_mcp.MANEJADORES,
+    **fuentes_edicion.MANEJADORES,
 }
 
 

@@ -137,7 +137,7 @@ def esquema_agregar():
     }
 
 
-def _opciones(gestor, escena, clave):
+def opciones_de_fuente(gestor, escena, clave):
     """Los pares (nombre, valor) entre los que se elige para ese tipo."""
     if clave == "ventana":
         return obs_captura.ventanas(gestor._cliente, escena)[0]
@@ -182,23 +182,23 @@ def _valores(clave, argumentos):
     return {"texto": str(argumentos["text"]), "tamano": 72}
 
 
-def _legible(gestor, escena, clave, valor):
+def legible(gestor, escena, clave, valor):
     """El nombre legible de la opción elegida, o un error si ya no está."""
-    for nombre, opcion in _opciones(gestor, escena, clave):
+    for nombre, opcion in opciones_de_fuente(gestor, escena, clave):
         if opcion == valor:
             return nombre
     raise obs_cliente.ObsError(OPCION_DESCONOCIDA.format(valor=valor))
 
 
-def _que_muestra(gestor, escena, clave, valores):
+def que_muestra(gestor, escena, clave, valores):
     """Qué muestra la fuente nueva, en texto para el modelo."""
     if clave == "juego" and valores["modo"] != "window":
         return QUE_JUEGO
     if clave in ("ventana", "juego"):
-        return QUE_VENTANA.format(legible=_legible(
+        return QUE_VENTANA.format(legible=legible(
             gestor, escena, clave, valores["ventana"]))
     if clave == "pantalla":
-        return QUE_PANTALLA.format(nombre=_legible(
+        return QUE_PANTALLA.format(nombre=legible(
             gestor, escena, "pantalla", valores["pantalla"]))
     if clave == "imagen":
         return QUE_IMAGEN.format(archivo=valores["archivo"])
@@ -209,7 +209,7 @@ def _que_muestra(gestor, escena, clave, valores):
     return QUE_TEXTO.format(texto=valores["texto"])
 
 
-def _oculta(gestor, escena):
+def entra_oculta(gestor, escena):
     """Si la fuente entra oculta: en vivo y en la escena actual."""
     if not gestor._pedir("GetStreamStatus").get("outputActive"):
         return False
@@ -230,7 +230,7 @@ def opciones(argumentos, contexto, fabricante=None):
             tipo=clave, tipos=", ".join(CON_OPCIONES)))
     with obs_escena.abrir_gestor(fabricante) as gestor:
         escena = gestor.escena_al_aire()
-        pares = _opciones(gestor, escena, clave)
+        pares = opciones_de_fuente(gestor, escena, clave)
     return [{"text": json.dumps(
         {"type": clave,
          "options": [{"name": nombre, "value": valor}
@@ -253,8 +253,8 @@ def agregar(argumentos, contexto, fabricante=None):
         ocupados = fuente_nueva.nombres_ocupados(gestor._pedir)
         if nombre.casefold() in {otro.casefold() for otro in ocupados}:
             raise obs_cliente.ObsError(NOMBRE_EN_USO.format(nombre=nombre))
-        que = _que_muestra(gestor, escena, clave, valores)
-        oculta = _oculta(gestor, escena)
+        que = que_muestra(gestor, escena, clave, valores)
+        oculta = entra_oculta(gestor, escena)
         fuente_nueva.crear(
             gestor._pedir, escena, clave, nombre, valores, oculta=oculta)
         avisar = contexto["avisar"]

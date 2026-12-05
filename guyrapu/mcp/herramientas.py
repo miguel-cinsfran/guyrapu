@@ -13,6 +13,7 @@ from __future__ import annotations
 from guyrapu.core.idioma import N_
 from guyrapu.mcp import ajustes_mcp
 from guyrapu.mcp import audio_obs
+from guyrapu.mcp import fuentes_edicion
 from guyrapu.mcp import fuentes_mcp
 from guyrapu.mcp import obs_diseno
 from guyrapu.mcp import obs_disposiciones
@@ -266,6 +267,7 @@ REGISTRO = (
     },
     *obs_escenas.REGISTRO,
     *fuentes_mcp.REGISTRO,
+    *fuentes_edicion.REGISTRO,
     {
         "name": "obs_profile_get",
         "description": (
