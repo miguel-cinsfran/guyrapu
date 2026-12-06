@@ -12,7 +12,8 @@ import wx
 
 from guyrapu.obs import (
     catalogo_disenos, disenos_escena, disenos_fabrica, disenos_guardados,
-    disposiciones_propias, fuentes_obs, obs_capas, obs_cliente, obs_disposicion)
+    disposiciones_propias, fuentes_obs, obs_capas, obs_cliente,
+    obs_disposicion, tipos_fuente)
 from guyrapu.obs.obs_escena import FilaFuente
 from guyrapu.ui import escena_acciones_fuente
 from guyrapu.ui import escena_agregar_fuente
@@ -827,6 +828,22 @@ class TestVentanaObs(unittest.TestCase):
                  if item.GetItemLabelText()]
         self.assertFalse(items[0].IsChecked())
         self.assertTrue(items[1].IsChecked())
+
+    def test_el_menu_muestra_el_fondo_de_la_camara(self):
+        nombre = tipos_fuente.por_clave("camara").nombre
+        camara = FilaFuente(nombre, nombre, True, False, tipo=nombre)
+        menu = escena_menu_fuente.menu_de_fuente(camara, mock.Mock())
+        self.addCleanup(menu.Destroy)
+        etiquetas = [item.GetItemLabelText() for item in _items_del_menu(menu)]
+        self.assertIn("Fondo de la cámara…", etiquetas)
+
+    def test_el_menu_de_otra_fuente_no_muestra_el_fondo(self):
+        nombre = tipos_fuente.por_clave("juego").nombre
+        fila = FilaFuente(nombre, nombre, True, False, tipo=nombre)
+        menu = escena_menu_fuente.menu_de_fuente(fila, mock.Mock())
+        self.addCleanup(menu.Destroy)
+        etiquetas = [item.GetItemLabelText() for item in _items_del_menu(menu)]
+        self.assertNotIn("Fondo de la cámara…", etiquetas)
 
     def test_el_submenu_ordenar_no_repite_letras_de_acceso(self):
         fila = FilaFuente("Juego", "Juego", True, False)

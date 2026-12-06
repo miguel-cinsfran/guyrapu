@@ -11,7 +11,8 @@ from guyrapu.obs import (
     consultas_transmision, deshacer, fuentes_obs, tamano_relativo,
     transformar_fuente)
 from guyrapu.ui import (
-    escena_agregar_fuente, escena_edicion_fuente, escena_tamano)
+    escena_agregar_fuente, escena_edicion_fuente, escena_fondo,
+    escena_tamano)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.mover_con_flechas import MoverConFlechas
 
@@ -273,6 +274,10 @@ class AccionesFuente:
 
     def propiedades(self):
         escena_agregar_fuente.abrir_propiedades(self._pagina)
+
+    def fondo_camara(self):
+        """Abre el cuadro del fondo virtual de la cámara elegida."""
+        escena_fondo.abrir(self._pagina, self._fila())
 
     def duplicar(self):
         self._edicion.duplicar()

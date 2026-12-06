@@ -7418,12 +7418,6 @@ msgid "Fondo de {camara}"
 msgstr "Background of {camara}"
 
 #: guyrapu/obs/fondo_camara.py
-msgid ""
-"Falta el complemento de IA o una tela verde para quitar el fondo de la "
-"cámara."
-msgstr "The AI plugin or a green screen is missing to remove the camera background."
-
-#: guyrapu/obs/fondo_camara.py
 #, python-brace-format
 msgid "No se encuentra el archivo del fondo: {archivo}."
 msgstr "The background file was not found: {archivo}."
@@ -19723,4 +19717,131 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
+
+#: guyrapu/obs/fondo_camara.py
+msgid ""
+"Falta el complemento de IA o una tela verde para eliminar el fondo de la "
+"cámara."
+msgstr "The AI plugin or a green screen is missing to remove the camera background."
+
+#: guyrapu/obs/fondo_opciones.py
+msgid "Eliminar el fondo"
+msgstr "Remove background"
+
+#: guyrapu/obs/fondo_opciones.py
+msgid "Desenfocar el fondo"
+msgstr "Blur background"
+
+#: guyrapu/obs/fondo_opciones.py
+msgid "falta el complemento"
+msgstr "plugin is missing"
+
+#: guyrapu/obs/fondo_opciones.py
+msgid "este OBS no la tiene"
+msgstr "this OBS doesn't have it"
+
+#: guyrapu/obs/fondo_opciones.py
+#, python-brace-format
+msgid "{nombre}: {descripcion}"
+msgstr "{nombre}: {descripcion}"
+
+#: guyrapu/obs/fondo_opciones.py
+#, python-brace-format
+msgid "{nombre}, {motivo}"
+msgstr "{nombre}, {motivo}"
+
+#: guyrapu/obs/fondo_opciones.py
+#, python-brace-format
+msgid "Fondo desenfocado, intensidad {intensidad}"
+msgstr "Background blurred, intensity {intensidad}"
+
+#: guyrapu/obs/fondo_opciones.py
+#, python-brace-format
+msgid "Imagen de fondo: {archivo}"
+msgstr "Background image: {archivo}"
+
+#: guyrapu/obs/fondo_opciones.py
+#, python-brace-format
+msgid "Vídeo de fondo: {archivo}"
+msgstr "Background video: {archivo}"
+
+#: guyrapu/obs/fondo_opciones.py
+#, python-brace-format
+msgid "Fondo eliminado con {forma}"
+msgstr "Background removed with {forma}"
+
+#: guyrapu/ui/escena_fondo.py
+#, python-brace-format
+msgid "Fondo de {camara}: {resumen}. {frase}"
+msgstr "Background of {camara}: {resumen}. {frase}"
+
+#: guyrapu/ui/escena_fondo.py
+msgid "Instalando el complemento de IA"
+msgstr "Installing the AI plugin"
+
+#: guyrapu/ui/escena_fondo.py
+msgid "Descargando el complemento de IA…"
+msgstr "Downloading the AI plugin…"
+
+#: guyrapu/ui/escena_fondo.py
+#, python-brace-format
+msgid "Descargando el complemento de IA: {porcentaje} por ciento."
+msgstr "Downloading the AI plugin: {porcentaje} percent."
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "No hay fondos de este tipo. Usa Examinar para elegir un archivo propio."
+msgstr "There are no backgrounds of this type. Use Browse to choose your own file."
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+#, python-brace-format
+msgid "Fondo de la cámara: {camara}"
+msgstr "Camera background: {camara}"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "&Fondo:"
+msgstr "&Background:"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "&Desenfoque:"
+msgstr "Bl&ur:"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "&Galería:"
+msgstr "Ga&llery:"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "&Archivo:"
+msgstr "&File:"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "F&orma de eliminar el fondo:"
+msgstr "Removal &method:"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "&Instalar complemento de IA…"
+msgstr "&Install AI plugin…"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "Co&mprobación:"
+msgstr "Chec&k:"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "Acep&tar"
+msgstr "Accep&t"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "Elegir archivo de fondo"
+msgstr "Choose background file"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "Elige un archivo para el fondo."
+msgstr "Choose a file for the background."
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "Esa forma de eliminar el fondo no está disponible en este OBS."
+msgstr "That background removal method is not available in this OBS."
+
+#: guyrapu/ui/escena_menu_fuente.py
+msgid "&Fondo de la cámara…"
+msgstr "&Camera background…"
 

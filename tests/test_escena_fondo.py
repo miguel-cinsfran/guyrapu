@@ -1,0 +1,240 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Cuadro Fondo de la cámara y su apertura desde la pestaña Escena.
+
+Abre ventanas: se corre en la PC de pruebas, no en la del dueño.
+"""
+
+import unittest
+from unittest import mock
+
+import wx
+
+from guyrapu.obs import fondo_opciones
+from guyrapu.obs.fondo_camara import Estado
+from guyrapu.ui import escena_fondo, escena_fondo_dialogo
+from tests.letras_acceso import letras_repetidas
+from tests.ventanas_prueba import app_de_prueba, destruir
+
+TODO = ("background_removal", "chroma_key_filter",
+        "nv_greenscreen_filter", "nv_background_blur_filter")
+
+
+def _dialogo(estado=None, tipos=TODO, instalado=True):
+    return escena_fondo_dialogo.FondoCamaraDialog(
+        None, "Cámara", estado or Estado(), "Se te ve en la mitad.", tipos,
+        instalado)
+
+
+class TestFondoCamaraDialog(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _abrir(self, **datos):
+        dialogo = _dialogo(**datos)
+        self.addCleanup(destruir, dialogo)
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        wx.Yield()
+        return dialogo
+
+    def test_titulo_con_la_camara(self):
+        dialogo = self._abrir()
+        self.assertEqual(dialogo.GetTitle(), "Fondo de la cámara: Cámara")
+
+    def test_abre_en_sin_cambios_con_el_foco_en_el_fondo(self):
+        dialogo = self._abrir()
+        self.assertEqual(dialogo.cho_fondo.GetStringSelection(), "Sin cambios")
+        self.assertIs(wx.Window.FindFocus(), dialogo.cho_fondo)
+
+    def test_muestra_la_comprobacion_recibida(self):
+        dialogo = self._abrir()
+        self.assertEqual(dialogo.txt_comprobacion.GetValue(),
+                         "Se te ve en la mitad.")
+
+    def test_nombres_accesibles_exactos(self):
+        dialogo = self._abrir()
+        esperados = (
+            (dialogo.cho_fondo, "Fondo"),
+            (dialogo.des_desenfoque, "Desenfoque"),
+            (dialogo.lst_galeria, "Galería"),
+            (dialogo.txt_archivo, "Archivo"),
+            (dialogo.btn_examinar, "Examinar…"),
+            (dialogo.cho_forma, "Forma de eliminar el fondo"),
+            (dialogo.btn_instalar, "Instalar complemento de IA…"),
+            (dialogo.txt_comprobacion, "Comprobación"),
+            (dialogo.btn_aceptar, "Aceptar"),
+            (dialogo.btn_cancelar, "Cancelar"),
+        )
+        for control, nombre in esperados:
+            self.assertEqual(control.GetName(), nombre)
+
+    def test_la_ventana_no_repite_letras_de_acceso(self):
+        dialogo = self._abrir()
+        self.assertEqual(letras_repetidas(dialogo), {})
+
+    def test_con_sin_cambios_solo_se_ven_el_fondo_y_la_comprobacion(self):
+        dialogo = self._abrir()
+        self.assertFalse(dialogo.des_desenfoque.IsShown())
+        self.assertFalse(dialogo.lst_galeria.IsShown())
+        self.assertFalse(dialogo.txt_archivo.IsShown())
+        self.assertFalse(dialogo.cho_forma.IsShown())
+        self.assertTrue(dialogo.txt_comprobacion.IsShown())
+
+    def test_desenfocar_muestra_el_desenfoque_y_la_forma(self):
+        dialogo = self._abrir()
+        self._elegir_modo(dialogo, "Desenfocar el fondo")
+        self.assertTrue(dialogo.des_desenfoque.IsShown())
+        self.assertFalse(dialogo.lst_galeria.IsShown())
+        self.assertTrue(dialogo.cho_forma.IsShown())
+        self.assertNotIn("Tela verde", dialogo.cho_forma.GetStrings())
+
+    def test_imagen_muestra_galeria_archivo_y_forma(self):
+        dialogo = self._abrir()
+        self._elegir_modo(dialogo, "Imagen")
+        self.assertTrue(dialogo.lst_galeria.IsShown())
+        self.assertTrue(dialogo.txt_archivo.IsShown())
+        self.assertTrue(dialogo.cho_forma.IsShown())
+        self.assertFalse(dialogo.des_desenfoque.IsShown())
+        self.assertIn("Tela verde", dialogo.cho_forma.GetStrings())
+
+    def test_video_llena_la_galeria_con_los_videos(self):
+        dialogo = self._abrir()
+        self._elegir_modo(dialogo, "Vídeo")
+        self.assertEqual(len(dialogo.lst_galeria.GetStrings()), 2)
+
+    def test_sin_complemento_ofrece_instalar(self):
+        dialogo = self._abrir(instalado=False)
+        self.assertTrue(dialogo.btn_instalar.IsShown())
+
+    def test_con_complemento_no_ofrece_instalar(self):
+        dialogo = self._abrir(instalado=True)
+        self.assertFalse(dialogo.btn_instalar.IsShown())
+
+    def test_sin_ninguna_forma_la_lista_dice_que_falta(self):
+        dialogo = self._abrir(tipos=())
+        self._elegir_modo(dialogo, "Eliminar el fondo")
+        self.assertTrue(dialogo.cho_forma.IsShown())
+        self.assertEqual(len(dialogo.cho_forma.GetStrings()), 3)
+        for texto in dialogo.cho_forma.GetStrings():
+            self.assertIn("este OBS no la tiene", texto)
+
+    def test_aceptar_imagen_sin_archivo_dice_que_falta_y_no_cierra(self):
+        dialogo = self._abrir()
+        self._elegir_modo(dialogo, "Imagen")
+        dialogo.EndModal = mock.Mock()
+        with mock.patch.object(escena_fondo_dialogo, "anunciar") as anunciar:
+            dialogo._al_aceptar(None)
+        dialogo.EndModal.assert_not_called()
+        anunciar.assert_called_once()
+        self.assertIs(wx.Window.FindFocus(), dialogo.lst_galeria)
+
+    def test_aceptar_una_forma_no_disponible_no_aplica(self):
+        dialogo = self._abrir(tipos=("chroma_key_filter",))
+        self._elegir_modo(dialogo, "Eliminar el fondo")
+        dialogo.cho_forma.SetSelection(0)
+        dialogo.EndModal = mock.Mock()
+        with mock.patch.object(escena_fondo_dialogo, "anunciar"):
+            dialogo._al_aceptar(None)
+        dialogo.EndModal.assert_not_called()
+
+    def test_aceptar_devuelve_lo_elegido(self):
+        dialogo = self._abrir()
+        self._elegir_modo(dialogo, "Desenfocar el fondo")
+        dialogo.des_desenfoque.SetValue(40)
+        dialogo.EndModal = mock.Mock()
+        dialogo._al_aceptar(None)
+        dialogo.EndModal.assert_called_once_with(wx.ID_OK)
+        self.assertEqual(dialogo.eleccion_elegida(),
+                         fondo_opciones.Eleccion(
+                             modo="desenfocar", forma="ia", intensidad=40.0))
+
+    @staticmethod
+    def _elegir_modo(dialogo, texto):
+        indice = dialogo.cho_fondo.FindString(texto)
+        dialogo.cho_fondo.SetSelection(indice)
+        dialogo.cho_fondo.GetEventHandler().ProcessEvent(
+            wx.CommandEvent(wx.EVT_CHOICE.typeId, dialogo.cho_fondo.GetId()))
+
+
+class _Operaciones:
+    cerrando = False
+    en_vuelo = False
+
+    def puede_correr(self):
+        return True
+
+    def en_hilo(self, funcion, al_terminar=None):
+        resultado = funcion()
+        if al_terminar is not None:
+            al_terminar(resultado)
+
+
+class _Gestor:
+
+    def _pedir(self, tipo, datos=None, parada=None):
+        return {"responseData": {"sourceFilterKinds": list(TODO)}}
+
+
+class _Lista:
+    def __init__(self):
+        self.foco = 0
+
+    def SetFocus(self):
+        self.foco += 1
+
+
+class _Pagina:
+
+    def __init__(self):
+        self._gestor = _Gestor()
+        self._operaciones = _Operaciones()
+        self.lst_fuentes = _Lista()
+
+
+class _Fila:
+    nombre = "Cámara"
+    tipo = "cámara"
+
+
+class TestEscenaFondo(unittest.TestCase):
+
+    def test_aceptar_aplica_lo_elegido_y_anuncia_la_frase(self):
+        pagina = _Pagina()
+        elegido = fondo_opciones.Eleccion(modo="quitar", forma="ia")
+        with mock.patch.object(escena_fondo.fondo_camara, "estado",
+                               return_value=Estado()), \
+                mock.patch.object(escena_fondo.fondo_camara, "medir",
+                                  return_value=(None, "Se te ve.")), \
+                mock.patch.object(escena_fondo.fondo_camara, "aplicar") as \
+                aplicar, \
+                mock.patch.object(escena_fondo_dialogo, "pedir_fondo",
+                                  return_value=elegido), \
+                mock.patch.object(escena_fondo, "anunciar") as anunciar:
+            escena_fondo.abrir(pagina, _Fila())
+        aplicar.assert_called_once()
+        argumentos = aplicar.call_args.args
+        self.assertEqual(argumentos[1], "Cámara")
+        self.assertEqual(argumentos[2], "quitar")
+        self.assertEqual(anunciar.call_args.args[0],
+                         "Fondo de Cámara: Fondo eliminado con IA del "
+                         "complemento. Se te ve.")
+
+    def test_cancelar_no_aplica_nada_y_devuelve_el_foco(self):
+        pagina = _Pagina()
+        with mock.patch.object(escena_fondo.fondo_camara, "estado",
+                               return_value=Estado()), \
+                mock.patch.object(escena_fondo.fondo_camara, "medir",
+                                  return_value=(None, "Se te ve.")), \
+                mock.patch.object(escena_fondo.fondo_camara, "aplicar") as \
+                aplicar, \
+                mock.patch.object(escena_fondo_dialogo, "pedir_fondo",
+                                  return_value=None):
+            escena_fondo.abrir(pagina, _Fila())
+        aplicar.assert_not_called()
+        self.assertGreaterEqual(pagina.lst_fuentes.foco, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

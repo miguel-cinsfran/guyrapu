@@ -47,8 +47,8 @@ CLASES_PEDIDAS = {
     "DialogoPruebaEquipo", "DialogoRedactar", "DialogoResultadoPrueba",
     "DialogoResultadoPruebaConexion", "DialogoResumenAsistente",
     "DialogoTexto", "DialogoUsosPerfil", "DisenoEscenaDialog",
-    "FiltrosMicrofonoDialog", "MicrofonoObsDialog", "TamanoFuenteDialog",
-    "VentanaEspera",
+    "FiltrosMicrofonoDialog", "FondoCamaraDialog", "MicrofonoObsDialog",
+    "TamanoFuenteDialog", "VentanaEspera",
 }
 
 

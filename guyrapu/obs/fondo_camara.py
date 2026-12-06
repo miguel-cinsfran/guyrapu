@@ -34,7 +34,7 @@ _VIDEO = "ffmpeg_source"
 _CLASES = {"imagen": _IMAGEN, "video": _VIDEO}
 
 FALTA_FORMA = N_(
-    "Falta el complemento de IA o una tela verde para quitar el fondo de "
+    "Falta el complemento de IA o una tela verde para eliminar el fondo de "
     "la cámara.")
 ARCHIVO_FALTA = N_("No se encuentra el archivo del fondo: {archivo}.")
 ARCHIVO_MODO = N_(
@@ -238,7 +238,7 @@ def _comprobar_archivo(modo, archivo):
 def aplicar(cliente, camara, modo, archivo=None, forma="", intensidad=50):
     """Deja la cámara con el fondo pedido, o sin fondo con `ninguno`."""
     if modo not in formas_fondo.MODOS:
-        raise ValueError(f"modo de fondo desconocido: {modo!r}")
+        raise ValueError("modo de fondo desconocido: %r" % (modo,))
     filtros = _datos(cliente, "GetSourceFilterList",
                      {"sourceName": camara}).get("filters", ()) or ()
     uuid = _uuid(cliente, camara)

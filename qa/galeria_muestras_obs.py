@@ -195,6 +195,34 @@ def _filtros(datos):
         None, "Mic/Aux", Estado(True, False, 6))
 
 
+def _fondo_camara_imagen(datos):
+    from guyrapu.obs.fondo_camara import Estado
+    from guyrapu.ui import escena_fondo_dialogo
+
+    tipos = ("background_removal", "chroma_key_filter",
+             "nv_greenscreen_filter", "nv_background_blur_filter")
+    dialogo = escena_fondo_dialogo.FondoCamaraDialog(
+        None, "Cámara", Estado(), "Se te ve en la mitad del cuadro.",
+        tipos, True)
+    dialogo.cho_fondo.SetSelection(3)
+    dialogo._rellenar_galeria()
+    dialogo._actualizar_visibilidad()
+    return dialogo
+
+
+def _fondo_camara_eliminar_sin_complemento(datos):
+    from guyrapu.obs.fondo_camara import Estado
+    from guyrapu.ui import escena_fondo_dialogo
+
+    tipos = ("chroma_key_filter",)
+    dialogo = escena_fondo_dialogo.FondoCamaraDialog(
+        None, "Cámara", Estado(modo="quitar"), "El fondo no se está "
+        "eliminando.", tipos, False)
+    dialogo.cho_fondo.SetSelection(1)
+    dialogo._actualizar_visibilidad()
+    return dialogo
+
+
 def _microfono(datos):
     from guyrapu.ui import gui_microfono
 
@@ -244,6 +272,10 @@ _registrar("diseno_escena_disposicion", "DisenoEscenaDialog",
            "con_disposicion", _diseno_disposicion)
 _registrar("filtros_microfono", "FiltrosMicrofonoDialog", "con_datos",
            _filtros)
+_registrar("fondo_camara_imagen", "FondoCamaraDialog", "con_galeria",
+           _fondo_camara_imagen)
+_registrar("fondo_camara_eliminar", "FondoCamaraDialog", "sin_complemento",
+           _fondo_camara_eliminar_sin_complemento)
 _registrar("microfono_obs", "MicrofonoObsDialog", "con_datos", _microfono)
 _registrar("tamano_fuente", "TamanoFuenteDialog", "con_datos",
            _tamano_fuente)

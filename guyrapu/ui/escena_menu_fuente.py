@@ -7,6 +7,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import _
+from guyrapu.obs import tipos_fuente
 
 
 def menu_de_fuente(fila, acciones):
@@ -14,9 +15,17 @@ def menu_de_fuente(fila, acciones):
     menu = wx.Menu()
     _casillas(menu, fila, acciones)
     _edicion(menu, acciones)
+    if _es_camara(fila):
+        menu.AppendSeparator()
+        _accion(menu, _("&Fondo de la cámara…"), acciones.fondo_camara)
     menu.AppendSubMenu(_menu_transformar(acciones), _("&Transformar"))
     menu.AppendSubMenu(_menu_ordenar(acciones), _("&Ordenar"))
     return menu
+
+
+def _es_camara(fila):
+    nombre = _(tipos_fuente.por_clave("camara").nombre)
+    return str(getattr(fila, "tipo", "")).casefold() == nombre.casefold()
 
 
 def _casillas(menu, fila, acciones):

@@ -114,6 +114,8 @@ SUPERFICIES = {
     "escena_escucha.py": "escena",
     "escena_tamano.py": "escena",
     "escena_filtros.py": "escena",
+    "escena_fondo.py": "escena",
+    "escena_fondo_dialogo.py": "escena",
     "escena_disenos.py": "escena",
     "disenos_nombres.py": "escena",
     "control_grabacion.py": "transmision",
