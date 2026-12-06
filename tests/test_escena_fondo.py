@@ -250,8 +250,10 @@ class TestEscenaFondo(unittest.TestCase):
             intensidad=30.0)
         with mock.patch.object(escena_fondo.fondo_camara, "estado",
                                return_value=Estado()), \
-                mock.patch.object(escena_fondo.fondo_camara, "medir",
-                                  return_value=(None, "Se te ve.")), \
+                mock.patch.object(escena_fondo.fondo_camara,
+                                  "medir_con_espera",
+                                  return_value=(Estado(modo="imagen"),
+                                                "Se te ve.")), \
                 mock.patch.object(escena_fondo.fondo_camara, "aplicar") as \
                 aplicar, \
                 mock.patch.object(escena_fondo_dialogo, "pedir_fondo",
@@ -268,6 +270,24 @@ class TestEscenaFondo(unittest.TestCase):
         self.assertEqual(anunciar.call_args.args[0],
                          "Fondo de Cámara: Imagen de fondo: noche.png. "
                          "Se te ve.")
+
+    def test_aceptar_mide_esperando_a_que_obs_dibuje(self):
+        pagina = _Pagina()
+        elegido = fondo_opciones.Eleccion(modo="quitar", forma="ia")
+        with mock.patch.object(escena_fondo.fondo_camara, "estado",
+                               return_value=Estado()), \
+                mock.patch.object(escena_fondo.fondo_camara, "aplicar"), \
+                mock.patch.object(escena_fondo.fondo_camara,
+                                  "medir_con_espera",
+                                  return_value=(Estado(modo="quitar"),
+                                                "Se te ve.")) as medir, \
+                mock.patch.object(escena_fondo_dialogo, "pedir_fondo",
+                                  return_value=elegido), \
+                mock.patch.object(escena_fondo, "anunciar"):
+            escena_fondo.abrir(pagina, _Fila())
+        medir.assert_called_once()
+        self.assertEqual(medir.call_args.args[1], "Cámara")
+        self.assertEqual(medir.call_args.args[2], "quitar")
 
     def test_cancelar_no_aplica_nada_y_devuelve_el_foco(self):
         pagina = _Pagina()

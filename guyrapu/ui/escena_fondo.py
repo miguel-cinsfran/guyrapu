@@ -80,7 +80,7 @@ def _aplicar(pagina, camara, elegido):
     fondo_camara.aplicar(
         cliente, camara, elegido.modo, elegido.archivo or None,
         elegido.forma, elegido.intensidad)
-    _medida, frase = fondo_camara.medir(cliente, camara)
+    _estado, frase = fondo_camara.medir_con_espera(cliente, camara, elegido.modo)
     return frase
 
 
