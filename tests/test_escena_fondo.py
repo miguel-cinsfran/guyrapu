@@ -245,7 +245,9 @@ class TestEscenaFondo(unittest.TestCase):
 
     def test_aceptar_aplica_lo_elegido_y_anuncia_la_frase(self):
         pagina = _Pagina()
-        elegido = fondo_opciones.Eleccion(modo="quitar", forma="ia")
+        elegido = fondo_opciones.Eleccion(
+            modo="imagen", archivo="C:/fondos/noche.png", forma="ia",
+            intensidad=30.0)
         with mock.patch.object(escena_fondo.fondo_camara, "estado",
                                return_value=Estado()), \
                 mock.patch.object(escena_fondo.fondo_camara, "medir",
@@ -259,10 +261,13 @@ class TestEscenaFondo(unittest.TestCase):
         aplicar.assert_called_once()
         argumentos = aplicar.call_args.args
         self.assertEqual(argumentos[1], "Cámara")
-        self.assertEqual(argumentos[2], "quitar")
+        self.assertEqual(argumentos[2], "imagen")
+        self.assertEqual(argumentos[3], "C:/fondos/noche.png")
+        self.assertEqual(argumentos[4], "ia")
+        self.assertEqual(argumentos[5], 30.0)
         self.assertEqual(anunciar.call_args.args[0],
-                         "Fondo de Cámara: Fondo eliminado con IA del "
-                         "complemento. Se te ve.")
+                         "Fondo de Cámara: Imagen de fondo: noche.png. "
+                         "Se te ve.")
 
     def test_cancelar_no_aplica_nada_y_devuelve_el_foco(self):
         pagina = _Pagina()
