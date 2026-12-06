@@ -14,6 +14,7 @@ import base64
 import os
 from dataclasses import dataclass
 
+from guyrapu.core import esperas
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (fondo_geometria, fondo_lectura, formas_fondo,
                          obs_cliente, obs_png)
@@ -27,6 +28,11 @@ CLAVE_CAMARA = "guyrapu_camara"
 
 # Traductores: nombre visible de la fuente de fondo, con la cámara.
 NOMBRE_FONDO = N_("Fondo de {camara}")
+
+# OBS dibuja con el filtro nuevo un momento después de aplicarlo: la medida
+# se vuelve a pedir hasta un segundo y medio antes de responder.
+ESPERA_MEDIDA = 1.5
+PASO_MEDIDA = 0.25
 
 MONITOR_NINGUNA = "OBS_MONITORING_TYPE_NONE"
 _IMAGEN = "image_source"
@@ -329,6 +335,26 @@ def medir(cliente, camara):
     if medida is None:
         return None, _(CAPTURA_ILEGIBLE)
     return medida, fondo_lectura.frase(medida)
+
+
+def medir_con_espera(cliente, camara, modo, parada=None):
+    """El estado y la medida, esperando a que OBS dibuje con el filtro nuevo.
+
+    Vuelve a leer hasta que el fondo quedó en `modo` y la captura se puede
+    medir, hasta un segundo y medio. Devuelve (estado, frase).
+    """
+    def consultar():
+        return (estado(cliente, camara), medir(cliente, camara))
+
+    resultado = esperas.esperar(
+        consultar,
+        lambda valor: valor[0].modo == modo and valor[1][0] is not None,
+        cadencia=esperas.Fija(PASO_MEDIDA), parada=parada,
+        plazo=ESPERA_MEDIDA)
+    nuevo, (medida, frase) = resultado.valor
+    if medida is None:
+        frase = _(CAPTURA_ILEGIBLE)
+    return nuevo, frase
 
 
 def _decodificar(texto):

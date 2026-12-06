@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 
-from guyrapu.core import esperas
 from guyrapu.core.idioma import N_, _
 from guyrapu.mcp import clientes
 from guyrapu.mcp import fuentes_mcp
@@ -22,11 +21,6 @@ from guyrapu.obs import (fondo_camara, formas_fondo, galeria_fondos,
 
 # Igual que herramientas.HILO_TRABAJO: importarlo desde acá sería circular.
 HILO_TRABAJO = "trabajo"
-
-# OBS dibuja con el filtro nuevo después de aplicarlo: se vuelve a medir
-# hasta un segundo y medio antes de responder.
-ESPERA_MEDIDA = 1.5
-PASO_MEDIDA = 0.25
 
 # Los modos que acepta la herramienta y los de la tabla de formas.
 MODOS = {
@@ -233,22 +227,6 @@ def _intensidad(argumentos, modo, estado):
     return 50
 
 
-def _medir(cliente, camara, modo):
-    """El estado y la medida, esperando a que OBS dibuje con el filtro nuevo."""
-    def consultar():
-        return (fondo_camara.estado(cliente, camara),
-                fondo_camara.medir(cliente, camara))
-
-    resultado = esperas.esperar(
-        consultar,
-        lambda valor: valor[0].modo == modo and valor[1][0] is not None,
-        cadencia=esperas.Fija(PASO_MEDIDA), plazo=ESPERA_MEDIDA)
-    estado, (medida, frase) = resultado.valor
-    if medida is None:
-        frase = _(fondo_camara.CAPTURA_ILEGIBLE)
-    return estado, frase
-
-
 def cambiar(argumentos, contexto, fabricante=None):
     """Cambia el fondo de la cámara y devuelve el anterior y la medida."""
     avisar = contexto["avisar"]
@@ -273,7 +251,7 @@ def cambiar(argumentos, contexto, fabricante=None):
             forma, intensidad)
         avisar(_(AVISO).format(
             aplicacion=clientes.de_contexto(contexto), camara=camara))
-        nuevo, frase = _medir(cliente, camara, modo)
+        nuevo, frase = fondo_camara.medir_con_espera(cliente, camara, modo)
     return [{"text": json.dumps({
         "camera": camara,
         "previous": _fondo_json(estado),
