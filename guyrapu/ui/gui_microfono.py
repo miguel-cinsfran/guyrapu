@@ -11,6 +11,8 @@ de aplicar, para probar otro dispositivo.
 
 from __future__ import annotations
 
+import threading
+
 import wx
 
 from guyrapu.capture import redaccion
@@ -159,6 +161,7 @@ class MicrofonoObsDialog(wx.Dialog):
                          name="DialogoMicrofonoObs")
         self._padre = padre
         self._valores = []
+        self._parada = threading.Event()
         panel = wx.Panel(self)
         vs = wx.BoxSizer(wx.VERTICAL)
         self.rotulo_fuente = fila_label(panel, _("&Fuente de OBS:"))
@@ -277,6 +280,7 @@ class MicrofonoObsDialog(wx.Dialog):
             return
         valor = self._valores[indice]
         nombre = self.cho_dispositivo.GetStringSelection()
+        parada = self._parada
         self._cambiar_aplicando(True)
 
         def aplicar():
@@ -287,14 +291,17 @@ class MicrofonoObsDialog(wx.Dialog):
                 if obs_entradas_audio.silenciada(cliente, fuente):
                     senal = "silenciada"
                 else:
-                    senal = obs_entradas_audio.senal_microfono(fuente)
+                    senal = obs_entradas_audio.senal_microfono(
+                        fuente, parada=parada)
             except Exception as exc:
-                wx.CallAfter(
-                    self._fallo_aplicacion,
-                    obs_cliente.mensaje_de_fallo_obs(exc))
+                if not parada.is_set():
+                    wx.CallAfter(
+                        self._fallo_aplicacion,
+                        obs_cliente.mensaje_de_fallo_obs(exc))
             else:
-                wx.CallAfter(
-                    self._aplicacion_lista, fuente, nombre, senal)
+                if not parada.is_set():
+                    wx.CallAfter(
+                        self._aplicacion_lista, fuente, nombre, senal)
             finally:
                 _cerrar(cliente)
 
@@ -334,6 +341,7 @@ class MicrofonoObsDialog(wx.Dialog):
         self._padre._config["obs_microfono"] = fuente
 
     def _al_cerrar(self, _event) -> None:
+        self._parada.set()
         self._espera_de_microfono().detener()
         self.EndModal(wx.ID_CANCEL)
 

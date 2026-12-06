@@ -152,14 +152,14 @@ def alternar_microfono(gestor, preferido) -> tuple:
     return texto, fuente, estado
 
 
-def _medir_eventos(fabrica, segundos) -> list | None:
+def _medir_eventos(fabrica, segundos, parada=None) -> list | None:
     """Crea el cliente, conecta y escucha los medidores del websocket.
     Devuelve None si la medición no se pudo hacer; siempre cierra."""
     cliente = None
     try:
         cliente = fabrica()
         cliente.conectar()
-        return cliente.escuchar("InputVolumeMeters", segundos)
+        return cliente.escuchar("InputVolumeMeters", segundos, parada)
     except Exception as exc:
         logger.debug("No se pudo medir la señal del micrófono: %s", exc)
         return None
@@ -171,14 +171,15 @@ def _medir_eventos(fabrica, segundos) -> list | None:
                 logger.debug("No se pudo cerrar la medición de OBS: %s", exc)
 
 
-def senal_microfono(fuente, segundos=3.0, crear_cliente=None) -> bool | None:
+def senal_microfono(fuente, segundos=3.0, crear_cliente=None,
+                    parada=None) -> bool | None:
     """Escucha el medidor de la fuente en OBS durante unos segundos y
-    dice si entró señal. None si la medición no se puede hacer."""
+    dice si entró señal. None si la medición no se puede hacer o se detuvo."""
     fabrica = crear_cliente or (
         lambda: obs_cliente.ClienteObs(
             obs_cliente.leer_ajustes(), suscripciones=SUSCRIPCION_METROS))
-    eventos = _medir_eventos(fabrica, segundos)
-    if eventos is None:
+    eventos = _medir_eventos(fabrica, segundos, parada)
+    if eventos is None or (parada is not None and parada.is_set()):
         return None
     try:
         return obs_audio.tiene_senal(eventos, fuente)

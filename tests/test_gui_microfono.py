@@ -283,6 +283,45 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
             dialogo.btn_cerrar.GetEventHandler().ProcessEvent(evento)
         fin.assert_called_once_with(wx.ID_CANCEL)
 
+    def test_cerrar_pone_la_parada_del_cuadro(self):
+        dialogo = self._dialogo()
+        with mock.patch.object(dialogo, "EndModal") as fin:
+            evento = wx.CommandEvent(wx.EVT_BUTTON.typeId,
+                                     dialogo.btn_cerrar.GetId())
+            dialogo.btn_cerrar.GetEventHandler().ProcessEvent(evento)
+        fin.assert_called_once_with(wx.ID_CANCEL)
+        self.assertTrue(dialogo._parada.is_set())
+
+    def test_cerrar_durante_la_escucha_no_escribe_en_el_cuadro(self):
+        dialogo = self._dialogo()
+        funciones = []
+        with mock.patch.object(gui_microfono, "_conectar"), \
+                mock.patch.object(gui_microfono.obs_entradas_audio,
+                                  "cambiar_dispositivo"), \
+                mock.patch.object(gui_microfono.obs_entradas_audio,
+                                  "silenciada", return_value=False), \
+                mock.patch.object(gui_microfono.obs_entradas_audio,
+                                  "senal_microfono") as medicion, \
+                mock.patch.object(gui_microfono, "guardar_opcion"), \
+                mock.patch.object(gui_microfono, "anunciar"), \
+                mock.patch.object(gui_microfono._snd, "reproducir"), \
+                mock.patch.object(gui_microfono.wx, "CallAfter") \
+                as call_after, \
+                mock.patch.object(gui_microfono.diagnostico, "crear_hilo",
+                                  side_effect=lambda f, n: funciones.append(f)
+                                  or mock.Mock()):
+            evento = wx.CommandEvent(wx.EVT_BUTTON.typeId,
+                                     dialogo.btn_aplicar.GetId())
+            dialogo.btn_aplicar.GetEventHandler().ProcessEvent(evento)
+            with mock.patch.object(dialogo, "EndModal"):
+                evento = wx.CommandEvent(wx.EVT_BUTTON.typeId,
+                                         dialogo.btn_cerrar.GetId())
+                dialogo.btn_cerrar.GetEventHandler().ProcessEvent(evento)
+            funciones[0]()
+            medicion.assert_called_once()
+            self.assertIs(medicion.call_args.kwargs["parada"], dialogo._parada)
+        call_after.assert_not_called()
+
     def test_cambiar_fuente_recarga_con_cliente_nuevo(self):
         dialogo = self._dialogo()
         cliente = mock.Mock()

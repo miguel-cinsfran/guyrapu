@@ -1,6 +1,7 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
 import math
+import threading
 import unittest
 from unittest import mock
 
@@ -304,6 +305,8 @@ class ClienteSenal:
         self.conectado = False
         self.escuchado = None
         self.cerrado = False
+        self.parada_recibida = None
+        self.al_escuchar = None
 
     def conectar(self, parada=None):
         if self.fallo_conectar:
@@ -312,8 +315,13 @@ class ClienteSenal:
 
     def escuchar(self, tipo, segundos, parada=None):
         self.escuchado = (tipo, segundos)
+        self.parada_recibida = parada
         if self.fallo_escuchar:
             raise self.fallo_escuchar
+        if self.al_escuchar is not None:
+            self.al_escuchar()
+        if parada is not None and parada.is_set():
+            return []
         return self.eventos
 
     def cerrar(self):
@@ -360,6 +368,22 @@ class SenalMicrofonoTest(unittest.TestCase):
         cliente = ClienteSenal()
         self._medir(cliente, segundos=5.0)
         self.assertEqual(cliente.escuchado, ("InputVolumeMeters", 5.0))
+
+    def test_la_parada_corta_la_escucha_y_da_nada(self):
+        eventos = [{"inputs": [
+            {"inputName": "Mic/Aux", "inputLevelsMul": [[0.0, 0.02, 0.049]]}]}]
+        for puesta_antes in (True, False):
+            with self.subTest(puesta_antes=puesta_antes):
+                parada = threading.Event()
+                cliente = ClienteSenal(eventos=eventos)
+                if puesta_antes:
+                    parada.set()
+                else:
+                    cliente.al_escuchar = parada.set
+                self.assertIsNone(obs_entradas_audio.senal_microfono(
+                    "Mic/Aux", crear_cliente=lambda: cliente, parada=parada))
+                self.assertIs(cliente.parada_recibida, parada)
+                self.assertTrue(cliente.cerrado)
 
 
 class MicrofonoPorAtajoTest(unittest.TestCase):
