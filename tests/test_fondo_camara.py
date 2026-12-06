@@ -234,6 +234,34 @@ class Doble:
         return None
 
 
+class DobleOBSReal(Doble):
+    """Como el OBS medido: RemoveInput solo saca la entrada de la escena al aire.
+
+    La entrada y el elemento de las demás escenas siguen (medido el 05/12/2026
+    contra OBS 33.0.3). Solo desaparecen del todo con RemoveSceneItem en cada
+    escena y después RemoveInput.
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.al_aire = next(iter(self.escenas))
+
+    def _RemoveInput(self, datos):
+        nombre = datos.get("inputName", "")
+        self.escenas[self.al_aire] = [
+            elemento for elemento in self.escenas[self.al_aire]
+            if elemento["sourceName"] != nombre]
+        self._renumerar(self.al_aire)
+        if not any(elemento["sourceName"] == nombre
+                   for elementos in self.escenas.values()
+                   for elemento in elementos):
+            self.entradas.pop(nombre, None)
+        return {}
+
+    def _GetCurrentProgramScene(self, datos):
+        return {"currentProgramSceneName": self.al_aire}
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.carpeta = tempfile.TemporaryDirectory()
@@ -293,6 +321,21 @@ class AplicarFiltroTest(Base):
         self.assertEqual(doble.pedidos("CreateSourceFilter"), [])
         self.assertEqual(doble.pedidos("CreateInput"), [])
         self.assertEqual(doble.filtros[CAMARA], [])
+
+    def test_ninguno_quita_el_fondo_de_todas_las_escenas_y_la_entrada(self):
+        # OBS no borra la entrada con RemoveInput si sigue en una escena: solo
+        # desaparece de la escena al aire (medido el 05/12/2026).
+        doble = DobleOBSReal()
+        ruta = self.archivo("fondo.png")
+        fondo_camara.aplicar(doble, CAMARA, "imagen", ruta, "tela_verde", 50)
+        nombre = doble.fondo_de()
+        self.assertIsNotNone(nombre)
+        fondo_camara.aplicar(doble, CAMARA, "ninguno")
+        self.assertNotIn(nombre, doble.entradas)
+        for escena in doble.escenas:
+            nombres = [elemento["sourceName"]
+                       for elemento in doble.escenas[escena]]
+            self.assertNotIn(nombre, nombres, escena)
 
 
 class AplicarImagenVideoTest(Base):

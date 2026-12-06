@@ -153,7 +153,22 @@ def _entradas_fondo(cliente, uuid):
 
 
 def _limpiar_fondos(cliente, uuid):
+    # RemoveInput no borra una entrada que sigue en una escena: solo la saca
+    # de la escena al aire y responde éxito (medido el 05/12/2026 contra OBS
+    # 33.0.3). Se quita el elemento de cada escena y después la entrada, como
+    # `obs_camara_nueva._quitar_sonda`.
     for nombre in _entradas_fondo(cliente, uuid):
+        for escena in _datos(cliente, "GetSceneList").get(
+                "scenes", ()) or ():
+            nombre_escena = escena.get("sceneName", "")
+            elementos = _datos(cliente, "GetSceneItemList", {
+                "sceneName": nombre_escena}).get("sceneItems", ()) or ()
+            for elemento in elementos:
+                if (elemento.get("sourceName") == nombre
+                        and elemento.get("sceneItemId") is not None):
+                    _datos(cliente, "RemoveSceneItem", {
+                        "sceneName": nombre_escena,
+                        "sceneItemId": elemento.get("sceneItemId")})
         _datos(cliente, "RemoveInput", {"inputName": nombre})
 
 
