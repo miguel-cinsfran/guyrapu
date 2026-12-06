@@ -19845,3 +19845,7 @@ msgstr "That background removal method is not available in this OBS."
 msgid "&Fondo de la cámara…"
 msgstr "&Camera background…"
 
+#: guyrapu/obs/fondo_opciones.py
+msgid "IA"
+msgstr "AI"
+

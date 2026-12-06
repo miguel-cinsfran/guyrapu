@@ -19,9 +19,10 @@ from guyrapu.ui.lista_acciones import ListaConVacio
 from guyrapu.ui.preferencias_comun import (
     boton, fila_label, lista_con_nombre, mostrar_control, nombre_de_etiqueta)
 
-# El campo de solo lectura va en varias líneas: en Windows, uno de una sola
-# línea se queda fuera del orden de Tab.
-_PROPIEDADES_TEXTO = wx.TE_MULTILINE | wx.TE_READONLY
+# Los dos campos son de solo lectura, y en Windows esos salen del Tab si van
+# en una sola línea: se hacen multilínea, sin barras, con el alto de dos
+# líneas. Así la ruta del archivo se parte y se ve entera.
+_PROPIEDADES_TEXTO = wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL
 
 VACIO_GALERIA = N_(
     "No hay fondos de este tipo. Usa Examinar para elegir un archivo propio.")
@@ -102,14 +103,17 @@ class FondoCamaraDialog(wx.Dialog):
         self.txt_archivo = wx.TextCtrl(
             self._panel, style=_PROPIEDADES_TEXTO,
             name=nombre_de_etiqueta(etiqueta))
+        self.txt_archivo.SetMinSize(
+            (-1, 2 * self.txt_archivo.GetCharHeight() + 8))
         nombre_accesible(self.txt_archivo, self.txt_archivo.GetName())
         etiqueta_examinar = _("E&xaminar…")
         self.btn_examinar = boton(
             self._panel, etiqueta_examinar,
             nombre_de_etiqueta(etiqueta_examinar))
         campo = wx.BoxSizer(wx.HORIZONTAL)
-        campo.Add(self.txt_archivo, 1, wx.EXPAND)
-        campo.Add(self.btn_examinar, 0, wx.LEFT, formulario.ENTRE_COLUMNAS)
+        campo.Add(self.txt_archivo, 1, wx.EXPAND | wx.ALIGN_TOP)
+        campo.Add(self.btn_examinar, 0,
+                  wx.LEFT | wx.ALIGN_TOP, formulario.ENTRE_COLUMNAS)
         self._fila_archivo = wx.BoxSizer(wx.VERTICAL)
         formulario.agregar_fila(
             self._fila_archivo, self.rotulo_archivo, campo)
@@ -130,7 +134,7 @@ class FondoCamaraDialog(wx.Dialog):
             self._panel, etiqueta, nombre_de_etiqueta(etiqueta))
         self._fila_instalar = wx.BoxSizer(wx.VERTICAL)
         formulario.agregar_fila(
-            self._fila_instalar, None, self.btn_instalar)
+            self._fila_instalar, None, self.btn_instalar, expandir=False)
         formulario.agregar_bloque(caja, self._fila_instalar)
 
     def _crear_comprobacion(self, caja, comprobacion):
@@ -139,12 +143,13 @@ class FondoCamaraDialog(wx.Dialog):
         self.txt_comprobacion = wx.TextCtrl(
             self._panel, style=_PROPIEDADES_TEXTO,
             name=nombre_de_etiqueta(etiqueta))
+        self.txt_comprobacion.SetMinSize(
+            (-1, 2 * self.txt_comprobacion.GetCharHeight() + 8))
         nombre_accesible(
             self.txt_comprobacion, self.txt_comprobacion.GetName())
         self.txt_comprobacion.SetValue(comprobacion)
         formulario.agregar_fila(
-            caja, self.rotulo_comprobacion, self.txt_comprobacion,
-            expandir=False)
+            caja, self.rotulo_comprobacion, self.txt_comprobacion)
 
     def _crear_botones(self, caja):
         self.btn_aceptar = boton(
@@ -190,6 +195,8 @@ class FondoCamaraDialog(wx.Dialog):
         self.lista_galeria.fijar(
             [texto for _id, texto in filas],
             indice if 0 <= indice < len(filas) else None)
+        if indice < 0:
+            self.lst_galeria.SetSelection(wx.NOT_FOUND)
 
     def _al_elegir_galeria(self, _event):
         indice = self.lst_galeria.GetSelection()

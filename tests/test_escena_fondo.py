@@ -120,6 +120,17 @@ class TestFondoCamaraDialog(unittest.TestCase):
         for texto in dialogo.cho_forma.GetStrings():
             self.assertIn("este OBS no la tiene", texto)
 
+    def test_el_archivo_es_multilinea_sin_dontwrap_y_sin_barras(self):
+        dialogo = self._abrir()
+        self._elegir_modo(dialogo, "Imagen")
+        estilo = dialogo.txt_archivo.GetWindowStyleFlag()
+        self.assertFalse(estilo & wx.TE_DONTWRAP)
+        self.assertTrue(estilo & wx.TE_MULTILINE)
+        self.assertTrue(estilo & wx.TE_NO_VSCROLL)
+        self.assertGreaterEqual(
+            dialogo.txt_archivo.GetSize().height,
+            2 * dialogo.txt_archivo.GetCharHeight())
+
     def test_aceptar_imagen_sin_archivo_dice_que_falta_y_no_cierra(self):
         dialogo = self._abrir()
         self._elegir_modo(dialogo, "Imagen")
@@ -149,6 +160,38 @@ class TestFondoCamaraDialog(unittest.TestCase):
         self.assertEqual(dialogo.eleccion_elegida(),
                          fondo_opciones.Eleccion(
                              modo="desenfocar", forma="ia", intensidad=40.0))
+
+    def test_sin_archivo_la_galeria_no_deja_una_fila_elegida(self):
+        dialogo = self._abrir(estado=Estado(modo="imagen"))
+        self.assertEqual(dialogo.txt_archivo.GetValue(), "")
+        self.assertEqual(dialogo.lst_galeria.GetSelection(), wx.NOT_FOUND)
+
+    def test_elegir_una_fila_llena_el_archivo_con_su_ruta(self):
+        dialogo = self._abrir()
+        self._elegir_modo(dialogo, "Imagen")
+        dialogo.lst_galeria.SetSelection(1)
+        dialogo.lst_galeria.GetEventHandler().ProcessEvent(
+            wx.CommandEvent(wx.EVT_LISTBOX.typeId,
+                            dialogo.lst_galeria.GetId()))
+        fila = fondo_opciones.filas_galeria("imagen")[1]
+        self.assertEqual(
+            dialogo.txt_archivo.GetValue(),
+            str(fondo_opciones.ruta_de_fila("imagen", fila[0])))
+
+    def test_abrir_con_imagen_de_la_galeria_deja_fila_y_archivo(self):
+        fila = fondo_opciones.filas_galeria("imagen")[1]
+        ruta = str(fondo_opciones.ruta_de_fila("imagen", fila[0]))
+        dialogo = self._abrir(estado=Estado(
+            modo="imagen", forma="ia", archivo=ruta))
+        self.assertEqual(dialogo.txt_archivo.GetValue(), ruta)
+        self.assertEqual(dialogo.lst_galeria.GetSelection(), 1)
+        self.assertEqual(dialogo.lst_galeria.GetStringSelection(), fila[1])
+
+    def test_una_forma_sin_complemento_dice_ia_falta_el_complemento(self):
+        dialogo = self._abrir(instalado=False, tipos=())
+        self._elegir_modo(dialogo, "Eliminar el fondo")
+        self.assertEqual(dialogo.cho_forma.GetStringSelection(),
+                         "IA, falta el complemento")
 
     @staticmethod
     def _elegir_modo(dialogo, texto):

@@ -70,11 +70,11 @@ class FormasTest(unittest.TestCase):
         self.assertIn("este OBS no la tiene", por_id["ia"].etiqueta)
         self.assertTrue(por_id["tela_verde"].disponible)
 
-    def test_sin_complemento_la_ia_dice_que_falta(self):
+    def test_sin_complemento_la_ia_dice_ia_falta_el_complemento(self):
         formas = fondo_opciones.formas_para("quitar", TODO, False)
         ia = next(forma for forma in formas if forma.id == "ia")
         self.assertFalse(ia.disponible)
-        self.assertIn("falta el complemento", ia.etiqueta)
+        self.assertEqual(ia.etiqueta, "IA, falta el complemento")
 
     def test_la_tela_verde_no_se_ofrece_para_desenfocar(self):
         formas = fondo_opciones.formas_para("desenfocar", TODO, True)

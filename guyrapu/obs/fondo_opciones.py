@@ -28,6 +28,8 @@ _MODO_FORMA = {"imagen": "quitar", "video": "quitar"}
 
 FALTA_COMPLEMENTO = N_("falta el complemento")
 SIN_FORMA_OBS = N_("este OBS no la tiene")
+# La IA sin el complemento se nombra corta, como la pide el cuadro.
+NOMBRE_IA = N_("IA")
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,10 +112,11 @@ def formas_para(modo, tipos_disponibles, complemento_instalado):
 def _etiqueta_forma_con(forma, disponible, complemento_instalado):
     if disponible:
         return _(forma.nombre)
-    motivo = (FALTA_COMPLEMENTO if forma.id == "ia"
-              and not complemento_instalado else SIN_FORMA_OBS)
+    if forma.id == "ia" and not complemento_instalado:
+        return _("{nombre}, {motivo}").format(
+            nombre=_(NOMBRE_IA), motivo=_(FALTA_COMPLEMENTO))
     return _("{nombre}, {motivo}").format(
-        nombre=_(forma.nombre), motivo=_(motivo))
+        nombre=_(forma.nombre), motivo=_(SIN_FORMA_OBS))
 
 
 def forma_disponible(identificador, tipos_disponibles, complemento_instalado,

@@ -196,17 +196,17 @@ def _filtros(datos):
 
 
 def _fondo_camara_imagen(datos):
+    from guyrapu.obs import fondo_opciones
     from guyrapu.obs.fondo_camara import Estado
     from guyrapu.ui import escena_fondo_dialogo
 
     tipos = ("background_removal", "chroma_key_filter",
              "nv_greenscreen_filter", "nv_background_blur_filter")
+    fila = fondo_opciones.filas_galeria("imagen")[1]
+    ruta = str(fondo_opciones.ruta_de_fila("imagen", fila[0]))
     dialogo = escena_fondo_dialogo.FondoCamaraDialog(
-        None, "Cámara", Estado(), "Se te ve en la mitad del cuadro.",
-        tipos, True)
-    dialogo.cho_fondo.SetSelection(3)
-    dialogo._rellenar_galeria()
-    dialogo._actualizar_visibilidad()
+        None, "Cámara", Estado(modo="imagen", forma="ia", archivo=ruta),
+        "Se te ve en la mitad del cuadro.", tipos, True)
     return dialogo
 
 
