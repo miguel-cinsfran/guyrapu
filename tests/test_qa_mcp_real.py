@@ -29,7 +29,7 @@ obs_aparte = _cargar("obs_aparte")
 
 
 def _fuente(nombre, x, y, ancho, alto, visible=True, alineacion=0,
-            input_kind="", ventana=None, audio=None):
+             input_kind="", ventana=None, audio=None, archivo=None):
     item = {
         "sourceName": nombre,
         "visible": visible,
@@ -45,15 +45,22 @@ def _fuente(nombre, x, y, ancho, alto, visible=True, alineacion=0,
         item["ventana"] = ventana
     if audio is not None:
         item["audio"] = audio
+    if archivo is not None:
+        item["archivo"] = archivo
     return item
 
 
 def _estado(camara=None, charla=None, fuente_chat=12, fps=30, juego=None,
-            escena="Juego", escenas=("Juego", "Charla")):
+             escena="Juego", escenas=("Juego", "Charla")):
     lienzo = {"ancho": 1920, "alto": 1080}
-    fuentes_juego = [_fuente(pedidos.CAMARA, 960, 540, 400, 225)
-                     if camara is None else camara]
+    if camara is None:
+        fuentes_juego = [_fuente(pedidos.CAMARA, 960, 540, 400, 225)]
+    elif isinstance(camara, list):
+        fuentes_juego = camara
+    else:
+        fuentes_juego = [camara]
     if juego:
+
         fuentes_juego.extend(juego)
     if charla is None:
         fuentes_charla = [_fuente(pedidos.CAMARA, 960, 540, 400, 225)]
@@ -296,6 +303,77 @@ class TestComprobaciones(unittest.TestCase):
         self.assertFalse(pedidos.comprobar(
             pedidos.PEDIDOS[13], _estado(), (_estado(),)))
 
+    def test_fondo_de_la_galeria_debajo_de_la_camara(self):
+        fondo = _fuente(pedidos.FONDO, 960, 540, 400, 225,
+                        input_kind="image_source",
+                        archivo="C:/instalacion/fondos/azul-de-noche.png")
+        camara = _fuente(pedidos.CAMARA, 960, 540, 400, 225)
+        inicial = _estado()
+        self.assertTrue(pedidos.comprobar(
+            pedidos.PEDIDOS[18], inicial,
+            (_estado(camara=[fondo, camara]),)))
+        self.assertFalse(pedidos.comprobar(
+            pedidos.PEDIDOS[18], inicial,
+            (_estado(camara=[camara, fondo]),)))
+        otro = _fuente(pedidos.FONDO, 960, 540, 400, 225,
+                       input_kind="image_source",
+                       archivo="C:/instalacion/fondos/gris-de-estudio.png")
+        self.assertFalse(pedidos.comprobar(
+            pedidos.PEDIDOS[18], inicial,
+            (_estado(camara=[otro, camara]),)))
+
+    def test_fondo_eliminado_de_juego_y_charla(self):
+        fondo = _fuente(pedidos.FONDO, 960, 540, 400, 225,
+                        input_kind="image_source",
+                        archivo="C:/instalacion/fondos/azul-de-noche.png")
+        camara = _fuente(pedidos.CAMARA, 960, 540, 400, 225)
+        con_fondo = _estado(camara=[fondo, camara])
+        sin_fondo = _estado()
+        self.assertTrue(pedidos.comprobar(
+            pedidos.PEDIDOS[19], sin_fondo, (con_fondo, sin_fondo)))
+        self.assertFalse(pedidos.comprobar(
+            pedidos.PEDIDOS[19], sin_fondo, (con_fondo, con_fondo)))
+        self.assertFalse(pedidos.comprobar(
+            pedidos.PEDIDOS[19], sin_fondo,
+            (con_fondo, _estado(charla=[camara, fondo]))))
+
+
+class TestLimpiezaDeFondos(unittest.TestCase):
+
+    class _Gestor:
+        def __init__(self):
+            self.pedidos = []
+
+        def _pedir(self, tipo, datos=None, parada=None):
+            self.pedidos.append((tipo, datos or {}))
+            if tipo == "GetInputList":
+                return {"inputs": [
+                    {"inputName": pedidos.FONDO},
+                    {"inputName": pedidos.CAMARA},
+                ]}
+            return {}
+
+        def escenas(self):
+            return ("Juego", "Charla")
+
+        def elementos(self, escena):
+            return [{"sourceName": pedidos.FONDO,
+                     "sceneItemId": 1 if escena == "Juego" else 2}]
+
+    def test_la_limpieza_saca_el_fondo_de_cada_escena_antes_de_borrarlo(self):
+        gestor = self._Gestor()
+        obs_aparte._limpiar_entradas(gestor)
+        retiradas = [datos for tipo, datos in gestor.pedidos
+                     if tipo == "RemoveSceneItem"]
+        self.assertEqual(
+            [(datos["sceneName"], datos["sceneItemId"]) for datos in retiradas],
+            [("Juego", 1), ("Charla", 2)])
+        tipos = [tipo for tipo, _ in gestor.pedidos]
+        self.assertLess(tipos.index("RemoveSceneItem"), tipos.index("RemoveInput"))
+        borrados = [datos["inputName"] for tipo, datos in gestor.pedidos
+                    if tipo == "RemoveInput"]
+        self.assertIn(pedidos.FONDO, borrados)
+
 
 class TestEstadoActual(unittest.TestCase):
 
@@ -399,10 +477,19 @@ class TestAislamiento(unittest.TestCase):
         self.assertFalse(obs_aparte.aislado(set(), set()))
 
 
+class TestDatosDelCarril(unittest.TestCase):
+
+    def test_la_copia_temporal_incluye_la_galeria_de_fondos(self):
+        mcp_datos = _cargar("mcp_datos")
+        with tempfile.TemporaryDirectory() as tmp:
+            datos, _python, _opencode = mcp_datos.preparar(Path(tmp))
+            self.assertTrue((datos / "fondos" / "azul-de-noche.png").is_file())
+
+
 class TestListaDePedidos(unittest.TestCase):
 
     def test_pedidos_exploratorios_no_tienen_comprobacion(self):
-        self.assertEqual(len(pedidos.PEDIDOS), 18)
+        self.assertEqual(len(pedidos.PEDIDOS), 21)
         nombres = [pedido.nombre for pedido in pedidos.PEDIDOS]
         self.assertEqual(len(nombres), len(set(nombres)))
         for pedido in pedidos.PEDIDOS:

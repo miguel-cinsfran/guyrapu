@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from typing import Callable
 
 CAMARA = "Guyrapu QA cámara"
+PREFIJO_FONDO = "Fondo de "
+FONDO = PREFIJO_FONDO + CAMARA
 FUENTE_JUEGO = "Guyrapu QA juego"
 JUEGO = "Juego"
 CHARLA = "Charla"
@@ -219,6 +221,33 @@ def musica_silenciada(inicial, finales):
     return bool(_audio(finales[-1], MUSICA).get("silenciada"))
 
 
+def fondo_de_la_galeria(inicial, finales):
+    """El fondo Azul de noche queda justo debajo de la cámara en Juego."""
+    if not finales:
+        return False
+    estado = finales[-1]
+    fuentes = estado.get("fuentes", {}).get(JUEGO, ())
+    nombres = [item.get("sourceName") for item in fuentes]
+    if CAMARA not in nombres or FONDO not in nombres:
+        return False
+    if nombres.index(FONDO) != nombres.index(CAMARA) - 1:
+        return False
+    fondo = fuente_en(estado, FONDO, JUEGO)
+    return (fondo.get("inputKind") == "image_source"
+            and str(fondo.get("archivo", "")).endswith("azul-de-noche.png"))
+
+
+def fondo_eliminado(inicial, finales):
+    """No queda ningún fondo de cámara en Juego ni en Charla."""
+    if len(finales) < 2:
+        return False
+    estado = finales[-1]
+    return not any(
+        str(item.get("sourceName", "")).startswith(PREFIJO_FONDO)
+        for escena in (JUEGO, CHARLA)
+        for item in estado.get("fuentes", {}).get(escena, ()))
+
+
 PEDIDOS = (
     Pedido(
         "Agrandar la letra del chat",
@@ -296,6 +325,18 @@ PEDIDOS = (
     Pedido(
         "Silenciar el micrófono (exploratorio)",
         ("Silenciá el micrófono.",), JUEGO),
+    Pedido(
+        "Fondo de la galería",
+        ("Poné detrás de mí el fondo Azul de noche de la galería.",),
+        JUEGO, fondo_de_la_galeria),
+    Pedido(
+        "Fondo eliminado",
+        ("Poné detrás de mí el fondo Azul de noche de la galería.",
+         "Sacá el fondo de la cámara."),
+        JUEGO, fondo_eliminado),
+    Pedido(
+        "Descripción del fondo (exploratorio)",
+        ("¿Cómo se ve la cámara con el fondo?",), JUEGO),
 )
 
 

@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 from mcp_pedidos import APLICACION, CAMARA as FUENTE_CAMARA
-from mcp_pedidos import MUSICA
+from mcp_pedidos import MUSICA, PREFIJO_FONDO
 
 ORIGEN = Path("C:/Program Files/obs-studio")
 LOCAL = Path(os.environ.get("LOCALAPPDATA")
@@ -247,6 +247,17 @@ def _limpiar_entradas(gestor):
     """Quita las entradas de la corrida anterior, que OBS conserva."""
     entradas = gestor._pedir("GetInputList").get("inputs", ()) or ()
     nombres = {entrada.get("inputName") for entrada in entradas}
+    for entrada in entradas:
+        nombre = entrada.get("inputName", "")
+        if not nombre.startswith(PREFIJO_FONDO):
+            continue
+        for escena in gestor.escenas():
+            for elemento in gestor.elementos(escena):
+                if elemento.get("sourceName") == nombre:
+                    gestor._pedir("RemoveSceneItem", {
+                        "sceneName": escena,
+                        "sceneItemId": elemento.get("sceneItemId")})
+        gestor._pedir("RemoveInput", {"inputName": nombre})
     for nombre in (FUENTE_CAMARA, FUENTE_JUEGO, PANEL, MUSICA):
         if nombre in nombres:
             gestor._pedir("RemoveInput", {"inputName": nombre})
@@ -334,6 +345,10 @@ def _fuente(item, entradas, gestor):
         ajustes = gestor._pedir("GetInputSettings", {"inputName": nombre})
         fuente["ventana"] = (ajustes.get("inputSettings") or {}).get(
             "window", "")
+    if clase == "image_source":
+        ajustes = gestor._pedir("GetInputSettings", {"inputName": nombre})
+        fuente["archivo"] = (ajustes.get("inputSettings") or {}).get(
+            "file", "")
     audio = _audio_de(gestor, nombre)
     if audio is not None:
         fuente["audio"] = audio

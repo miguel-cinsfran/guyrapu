@@ -52,6 +52,7 @@ def preparar(tmp, con_ia=False):
     texto = CONFIGURACION + (CONFIGURACION_IA if con_ia else "")
     (datos / "config.ini").write_text(texto, encoding="utf-8")
     shutil.copytree(RAIZ / "docs", datos / "docs")
+    shutil.copytree(RAIZ / "fondos", datos / "fondos")
     (python / "sitecustomize.py").write_text(SITE, encoding="utf-8")
     return datos, python, opencode_dir
 
