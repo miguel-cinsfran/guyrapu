@@ -12,13 +12,10 @@ from __future__ import annotations
 
 from guyrapu.core.idioma import N_
 from guyrapu.mcp import ajustes_mcp
-from guyrapu.mcp import audio_obs
-from guyrapu.mcp import fuentes_edicion
-from guyrapu.mcp import fuentes_mcp
+from guyrapu.mcp import familias_mcp
 from guyrapu.mcp import obs_diseno
 from guyrapu.mcp import obs_disposiciones
 from guyrapu.mcp import obs_escena
-from guyrapu.mcp import obs_escenas
 from guyrapu.mcp import obs_perfil
 
 SUFIJOS = ("_list", "_get", "_set", "_remove", "_run", "_undo", "_create",
@@ -265,9 +262,6 @@ REGISTRO = (
         "destructiva": True,
         "hilo": HILO_TRABAJO,
     },
-    *obs_escenas.REGISTRO,
-    *fuentes_mcp.REGISTRO,
-    *fuentes_edicion.REGISTRO,
     {
         "name": "obs_profile_get",
         "description": (
@@ -378,7 +372,8 @@ REGISTRO = (
         "destructiva": False,
         "hilo": HILO_INTERFAZ,
     },
-    *audio_obs.REGISTRO,
+    *(entrada for familia in familias_mcp.FAMILIAS
+      for entrada in familia.REGISTRO),
 )
 
 

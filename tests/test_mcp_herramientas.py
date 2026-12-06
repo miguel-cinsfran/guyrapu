@@ -40,12 +40,13 @@ class TestRegistro(unittest.TestCase):
             "scene_image_get", "scene_description_get", "scene_source_set",
             "scene_undo",
             "scene_layout_list", "scene_layout_set", "scene_arrangement_set",
-            "scene_arrangement_remove", "scene_create", "scene_rename",
+            "scene_arrangement_remove",
+            "obs_profile_get", "obs_profile_set", "problem_report_get",
+            "settings_list", "settings_set",
+            "scene_create", "scene_rename",
             "scene_duplicate", "scene_switch", "scene_remove",
             "source_options_get", "source_add", "source_remove",
             "source_rename", "source_capture_set",
-            "obs_profile_get", "obs_profile_set", "problem_report_get",
-            "settings_list", "settings_set",
             "audio_list", "audio_devices_get", "audio_set",
             "audio_filters_set"])
 
