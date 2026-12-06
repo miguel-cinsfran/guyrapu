@@ -12,7 +12,8 @@ ESCRITURA = ("scene_source_set", "scene_undo", "scene_layout_set",
              "scene_create", "scene_rename", "scene_duplicate",
              "scene_switch", "scene_remove", "source_add", "source_remove",
              "source_rename", "source_capture_set", "obs_profile_set",
-             "settings_set", "audio_set", "audio_filters_set")
+             "settings_set", "audio_set", "audio_filters_set",
+             "camera_background_set")
 DESTRUCTIVAS = ("scene_arrangement_remove", "scene_remove",
                 "source_remove")
 CON_ESCENA = ("scene_get", "scene_image_get", "scene_description_get",
@@ -48,7 +49,8 @@ class TestRegistro(unittest.TestCase):
             "source_options_get", "source_add", "source_remove",
             "source_rename", "source_capture_set",
             "audio_list", "audio_devices_get", "audio_set",
-            "audio_filters_set"])
+            "audio_filters_set", "camera_background_get",
+            "camera_background_set"])
 
     def test_no_hay_nombres_repetidos(self):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
@@ -124,7 +126,8 @@ class TestRegistro(unittest.TestCase):
                        "source_remove", "source_rename",
                        "source_capture_set",
                        "obs_profile_get", "obs_profile_set",
-                       "audio_list", "audio_set", "audio_filters_set"):
+                       "audio_list", "audio_set", "audio_filters_set",
+                       "camera_background_get", "camera_background_set"):
             self.assertEqual(
                 herramientas.buscar(nombre)["hilo"],
                 herramientas.HILO_TRABAJO)

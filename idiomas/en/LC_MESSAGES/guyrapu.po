@@ -5168,7 +5168,8 @@ msgstr "Unknown tool: {nombre}."
 msgid "There is no audio source named {fuente}. The audio sources are: {fuentes}"
 msgstr "There is no audio source named {fuente}. The audio sources are: {fuentes}"
 
-#: guyrapu/mcp/audio_obs.py guyrapu/mcp/obs_escena.py guyrapu/mcp/obs_perfil.py
+#: guyrapu/mcp/audio_obs.py guyrapu/mcp/fondo_mcp.py guyrapu/mcp/obs_escena.py
+#: guyrapu/mcp/obs_perfil.py
 msgid "Nothing to change."
 msgstr "Nothing to change."
 
@@ -5359,6 +5360,58 @@ msgstr "Cursor"
 msgid "Otra aplicación"
 msgstr "Other application"
 
+#: guyrapu/mcp/fondo_mcp.py
+#, python-brace-format
+msgid "There is no source named {fuente}. The sources are: {fuentes}"
+msgstr "There is no source named {fuente}. The sources are: {fuentes}"
+
+#: guyrapu/mcp/fondo_mcp.py
+msgid "Use file or gallery, not both: they choose the background in two ways."
+msgstr "Use file or gallery, not both: they choose the background in two ways."
+
+#: guyrapu/mcp/fondo_mcp.py
+#, python-brace-format
+msgid ""
+"There is no background in the gallery named {identificador}. The "
+"backgrounds are: {identificadores}"
+msgstr ""
+"There is no background in the gallery named {identificador}. The "
+"backgrounds are: {identificadores}"
+
+#: guyrapu/mcp/fondo_mcp.py
+#, python-brace-format
+msgid "The file {archivo} is not an image or a video of the supported types."
+msgstr "The file {archivo} is not an image or a video of the supported types."
+
+#: guyrapu/mcp/fondo_mcp.py
+#, python-brace-format
+msgid ""
+"The mode {modo} needs file, the path of an image or a video, or gallery, "
+"the identifier of a background of the Guyrapu gallery."
+msgstr ""
+"The mode {modo} needs file, the path of an image or a video, or gallery, "
+"the identifier of a background of the Guyrapu gallery."
+
+#: guyrapu/mcp/fondo_mcp.py
+#, python-brace-format
+msgid "The mode {modo} does not use a file or a gallery."
+msgstr "The mode {modo} does not use a file or a gallery."
+
+#: guyrapu/mcp/fondo_mcp.py
+msgid ""
+"OBS offers no way to remove the camera background: neither the Guyrapu AI "
+"plugin nor a green screen is available. The plugin is installed from "
+"Guyrapu, in its camera background window; nothing is installed from here."
+msgstr ""
+"OBS offers no way to remove the camera background: neither the Guyrapu AI "
+"plugin nor a green screen is available. The plugin is installed from "
+"Guyrapu, in its camera background window; nothing is installed from here."
+
+#: guyrapu/mcp/fondo_mcp.py
+#, python-brace-format
+msgid "{aplicacion} cambió el fondo de la cámara {camara}."
+msgstr "{aplicacion} changed the camera background of {camara}."
+
 #: guyrapu/mcp/fuentes_edicion.py
 #, python-brace-format
 msgid "Removed the source {fuente} from the scene {escena}."
@@ -5539,6 +5592,27 @@ msgstr "the web page {url}"
 #, python-brace-format
 msgid "the text {texto}"
 msgstr "the text {texto}"
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "Added the camera {fuente} to the scene {escena}."
+msgstr "Added the camera {fuente} to the scene {escena}."
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid ""
+"Added the camera {fuente} to the scene {escena}, hidden because it is the "
+"current scene while streaming. Check what it shows, then make it visible "
+"with scene_source_set."
+msgstr ""
+"Added the camera {fuente} to the scene {escena}, hidden because it is the "
+"current scene while streaming. Check what it shows, then make it visible "
+"with scene_source_set."
+
+#: guyrapu/mcp/fuentes_mcp.py
+#, python-brace-format
+msgid "The camera {fuente} is already in the scene {escena}. Nothing changed."
+msgstr "The camera {fuente} is already in the scene {escena}. Nothing changed."
 
 #: guyrapu/mcp/fuentes_mcp.py
 #, python-brace-format
@@ -6803,6 +6877,70 @@ msgstr "Creating the profile {nombre}…"
 msgid "{nombre} (disposición)"
 msgstr "{nombre} (arrangement)"
 
+#: guyrapu/obs/complemento_fondo.py
+msgid "Instalado por otro camino. Dos copias del mismo filtro chocan."
+msgstr "Installed by another route. Two copies of the same filter clash."
+
+#: guyrapu/obs/complemento_fondo.py
+#, python-brace-format
+msgid "Instalado por Guyrapu, versión {version}."
+msgstr "Installed by Guyrapu, version {version}."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "El complemento para eliminar el fondo de la cámara no está instalado."
+msgstr "The plugin for removing the camera background is not installed."
+
+#: guyrapu/obs/complemento_fondo.py
+#, python-brace-format
+msgid "El complemento trae una ruta fuera de lugar: {entrada}."
+msgstr "The plugin contains an out-of-place path: {entrada}."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "El tamaño del complemento no coincide."
+msgstr "The plugin size does not match."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "La suma del complemento no coincide."
+msgstr "The plugin checksum does not match."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid ""
+"Complemento instalado. Hay que cerrar y volver a abrir OBS para que lo "
+"cargue."
+msgstr "Plugin installed. Close and reopen OBS so it loads it."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "El complemento ya estaba instalado."
+msgstr "The plugin was already installed."
+
+#: guyrapu/obs/complemento_fondo.py guyrapu/ui/voces_instalacion.py
+msgid "Instalación cancelada."
+msgstr "Installation canceled."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "Sin conexión. Comprueba la conexión e inténtalo de nuevo."
+msgstr "No connection. Check the connection and try again."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "No se pudo instalar el complemento."
+msgstr "Could not install the plugin."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "El complemento no está instalado."
+msgstr "The plugin is not installed."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "Instalado por otro camino. No se elimina desde Guyrapu."
+msgstr "Installed by another route. It is not removed from Guyrapu."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "No se pudo eliminar el complemento."
+msgstr "Could not remove the plugin."
+
+#: guyrapu/obs/complemento_fondo.py
+msgid "Complemento eliminado."
+msgstr "Plugin removed."
+
 #: guyrapu/obs/descripcion_estilo.py
 #, python-brace-format, python-format
 msgid "{nombre}. Fuente {fuente}, tamaño {tamano} % del lado menor del vídeo."
@@ -7273,6 +7411,143 @@ msgstr "Microphone filters disabled."
 msgid "Filtros del micrófono aplicados. {detalle}"
 msgstr "Microphone filters applied. {detalle}"
 
+#. Traductores: nombre visible de la fuente de fondo, con la cámara.
+#: guyrapu/obs/fondo_camara.py
+#, python-brace-format
+msgid "Fondo de {camara}"
+msgstr "Background of {camara}"
+
+#: guyrapu/obs/fondo_camara.py
+msgid ""
+"Falta el complemento de IA o una tela verde para quitar el fondo de la "
+"cámara."
+msgstr "The AI plugin or a green screen is missing to remove the camera background."
+
+#: guyrapu/obs/fondo_camara.py
+#, python-brace-format
+msgid "No se encuentra el archivo del fondo: {archivo}."
+msgstr "The background file was not found: {archivo}."
+
+#: guyrapu/obs/fondo_camara.py
+#, python-brace-format
+msgid "El archivo {archivo} no es del tipo {modo} que se pidió para el fondo."
+msgstr "The file {archivo} is not of the type {modo} requested for the background."
+
+#: guyrapu/obs/fondo_camara.py
+msgid "La captura de la cámara no se pudo leer: no se puede saber."
+msgstr "The camera capture could not be read: it cannot be known."
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "una parte pequeña"
+msgstr "a small part"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "un quinto"
+msgstr "a fifth"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "un cuarto"
+msgstr "a quarter"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "un tercio"
+msgstr "a third"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "la mitad"
+msgstr "half"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "dos tercios"
+msgstr "two thirds"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "tres cuartos"
+msgstr "three quarters"
+
+#: guyrapu/obs/fondo_lectura.py
+msgid "casi todo"
+msgstr "almost all"
+
+#. Traductores: fondo virtual, la persona está a la izquierda.
+#: guyrapu/obs/fondo_lectura.py
+msgid "a la izquierda"
+msgstr "on the left"
+
+#. Traductores: fondo virtual, la persona está a la derecha.
+#: guyrapu/obs/fondo_lectura.py
+msgid "a la derecha"
+msgstr "on the right"
+
+#. Traductores: fondo virtual, la persona está centrada.
+#: guyrapu/obs/fondo_lectura.py
+msgid "en el centro"
+msgstr "in the center"
+
+#. Traductores: fondo virtual, la persona toca el borde superior.
+#. Traductores: borde más cercano; se compara sin traducir y se traduce al
+#. devolver.
+#: guyrapu/obs/fondo_lectura.py guyrapu/obs/obs_disposicion.py
+msgid "superior"
+msgstr "top"
+
+#. Traductores: fondo virtual, la persona toca el borde inferior.
+#: guyrapu/obs/fondo_lectura.py guyrapu/obs/obs_disposicion.py
+msgid "inferior"
+msgstr "bottom"
+
+#. Traductores: fondo virtual, la persona toca el borde izquierdo.
+#. Traductores: borde más cercano; se compara sin traducir y se traduce al
+#. devolver.
+#: guyrapu/obs/fondo_lectura.py guyrapu/obs/obs_disposicion.py
+msgid "izquierdo"
+msgstr "left"
+
+#. Traductores: fondo virtual, la persona toca el borde derecho.
+#: guyrapu/obs/fondo_lectura.py guyrapu/obs/obs_disposicion.py
+msgid "derecho"
+msgstr "right"
+
+#. Traductores: fondo virtual, la captura no trae canal alfa.
+#: guyrapu/obs/fondo_lectura.py
+msgid "La captura no trae canal alfa: no se puede saber."
+msgstr "The capture has no alpha channel: it cannot be known."
+
+#. Traductores: fondo virtual, no se detecta a la persona.
+#: guyrapu/obs/fondo_lectura.py
+msgid "No se ve a nadie."
+msgstr "Nobody can be seen."
+
+#. Traductores: fondo virtual, el fondo sigue tapando a la persona.
+#: guyrapu/obs/fondo_lectura.py
+msgid "El fondo no se está eliminando."
+msgstr "The background is not being removed."
+
+#. Traductores: fondo virtual, {parte} es cuánto ocupa la persona y
+#. {lado} hacia qué lado está.
+#: guyrapu/obs/fondo_lectura.py
+#, python-brace-format
+msgid "Se te ve en {parte} del cuadro, {lado}."
+msgstr "You can be seen in {parte} of the picture, {lado}."
+
+#. Traductores: fondo virtual, {bordes} son los lados que toca.
+#: guyrapu/obs/fondo_lectura.py
+#, python-brace-format
+msgid "Toca el borde {bordes}."
+msgstr "Touches the {bordes} edge."
+
+#: guyrapu/obs/formas_fondo.py
+msgid "IA del complemento"
+msgstr "Plugin AI"
+
+#: guyrapu/obs/formas_fondo.py
+msgid "Tela verde"
+msgstr "Green screen"
+
+#: guyrapu/obs/formas_fondo.py
+msgid "NVIDIA"
+msgstr "NVIDIA"
+
 #. Traductores: nombre fijo de la fuente en OBS; no se traduce al usarlo.
 #: guyrapu/obs/fuente_chat.py guyrapu/obs/tipos_fuente.py
 #: guyrapu/ui/escena_agregar_fuente.py
@@ -7298,6 +7573,72 @@ msgid ""
 msgstr ""
 "A camera can't be opened twice. To use it in another scene, duplicate the "
 "scene."
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Azul de noche"
+msgstr "Night Blue"
+
+#: guyrapu/obs/galeria_fondos.py
+msgid ""
+"Degradado liso de azul marino muy oscuro a azul acero, sin dibujos. Hace "
+"resaltar a la persona."
+msgstr ""
+"Smooth gradient from very dark navy blue to steel blue, with no drawings. "
+"It makes the person stand out."
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Gris de estudio"
+msgstr "Studio Gray"
+
+#: guyrapu/obs/galeria_fondos.py
+msgid ""
+"Gris medio detrás de la persona que se oscurece hacia los bordes, como la "
+"luz de un estudio de fotos."
+msgstr ""
+"Medium gray behind the person that darkens toward the edges, like the light"
+" of a photo studio."
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Violeta profundo"
+msgstr "Deep Violet"
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Degradado liso de violeta casi negro a violeta oscuro, sin dibujos."
+msgstr "Smooth gradient from almost black violet to dark violet, with no drawings."
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Turquesa oscuro"
+msgstr "Dark Turquoise"
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Degradado liso de azul verdoso muy oscuro a turquesa tenue, sin dibujos."
+msgstr ""
+"Smooth gradient from very dark blue-green to muted turquoise, with no "
+"drawings."
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Luces suaves"
+msgstr "Soft Lights"
+
+#: guyrapu/obs/galeria_fondos.py
+msgid ""
+"Manchas de azul y violeta oscuros que se mueven muy despacio, como luces "
+"desenfocadas."
+msgstr ""
+"Dark blue and violet patches that move very slowly, like out-of-focus "
+"lights."
+
+#: guyrapu/obs/galeria_fondos.py
+msgid "Aurora"
+msgstr "Aurora"
+
+#: guyrapu/obs/galeria_fondos.py
+msgid ""
+"Franjas de turquesa, azul y violeta oscuros que ondulan despacio, como una "
+"aurora de noche."
+msgstr ""
+"Dark turquoise, blue and violet bands that ripple slowly, like a nighttime "
+"aurora."
 
 #: guyrapu/obs/gestor_vertical.py
 msgid "El vertical también está transmitiendo."
@@ -7786,16 +8127,6 @@ msgstr "on the left"
 msgid "por la derecha"
 msgstr "on the right"
 
-#. Traductores: borde más cercano; se compara sin traducir y se traduce al
-#. devolver.
-#: guyrapu/obs/obs_disposicion.py
-msgid "izquierdo"
-msgstr "left"
-
-#: guyrapu/obs/obs_disposicion.py
-msgid "derecho"
-msgstr "right"
-
 #. Traductores: dice por qué lado se sale del lienzo.
 #: guyrapu/obs/obs_disposicion.py guyrapu/obs/revision_escena.py
 msgid "por arriba"
@@ -7805,16 +8136,6 @@ msgstr "on the top"
 #: guyrapu/obs/obs_disposicion.py guyrapu/obs/revision_escena.py
 msgid "por abajo"
 msgstr "on the bottom"
-
-#. Traductores: borde más cercano; se compara sin traducir y se traduce al
-#. devolver.
-#: guyrapu/obs/obs_disposicion.py
-msgid "superior"
-msgstr "top"
-
-#: guyrapu/obs/obs_disposicion.py
-msgid "inferior"
-msgstr "bottom"
 
 #. Traductores: conjunción entre partes de una frase, con sus espacios.
 #. Traductores: conjunción entre los lados por los que queda fuera del vídeo.
@@ -18871,10 +19192,6 @@ msgid "Actualización cancelada."
 msgstr "Update canceled."
 
 #: guyrapu/ui/voces_instalacion.py
-msgid "Instalación cancelada."
-msgstr "Installation canceled."
-
-#: guyrapu/ui/voces_instalacion.py
 #, python-brace-format
 msgid "Actualización completada: {nombre}."
 msgstr "Update complete: {nombre}."
@@ -19406,264 +19723,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#: guyrapu/obs/fondo_lectura.py
-msgid "una parte pequeña"
-msgstr "a small part"
-
-#: guyrapu/obs/fondo_lectura.py
-msgid "un quinto"
-msgstr "a fifth"
-
-#: guyrapu/obs/fondo_lectura.py
-msgid "un cuarto"
-msgstr "a quarter"
-
-#: guyrapu/obs/fondo_lectura.py
-msgid "un tercio"
-msgstr "a third"
-
-#: guyrapu/obs/fondo_lectura.py
-msgid "la mitad"
-msgstr "half"
-
-#: guyrapu/obs/fondo_lectura.py
-msgid "dos tercios"
-msgstr "two thirds"
-
-#: guyrapu/obs/fondo_lectura.py
-msgid "tres cuartos"
-msgstr "three quarters"
-
-#: guyrapu/obs/fondo_lectura.py
-msgid "casi todo"
-msgstr "almost all"
-
-#. Traductores: fondo virtual, la persona está a la izquierda.
-#: guyrapu/obs/fondo_lectura.py
-msgid "a la izquierda"
-msgstr "on the left"
-
-#. Traductores: fondo virtual, la persona está a la derecha.
-#: guyrapu/obs/fondo_lectura.py
-msgid "a la derecha"
-msgstr "on the right"
-
-#. Traductores: fondo virtual, la persona está centrada.
-#: guyrapu/obs/fondo_lectura.py
-msgid "en el centro"
-msgstr "in the center"
-
-#. Traductores: fondo virtual, la captura no trae canal alfa.
-#: guyrapu/obs/fondo_lectura.py
-msgid "La captura no trae canal alfa: no se puede saber."
-msgstr "The capture has no alpha channel: it cannot be known."
-
-#. Traductores: fondo virtual, no se detecta a la persona.
-#: guyrapu/obs/fondo_lectura.py
-msgid "No se ve a nadie."
-msgstr "Nobody can be seen."
-
-#. Traductores: fondo virtual, el fondo sigue tapando a la persona.
-#: guyrapu/obs/fondo_lectura.py
-msgid "El fondo no se está eliminando."
-msgstr "The background is not being removed."
-
-#. Traductores: fondo virtual, {parte} es cuánto ocupa la persona y
-#. {lado} hacia qué lado está.
-#: guyrapu/obs/fondo_lectura.py
-#, python-brace-format
-msgid "Se te ve en {parte} del cuadro, {lado}."
-msgstr "You can be seen in {parte} of the picture, {lado}."
-
-#. Traductores: fondo virtual, {bordes} son los lados que toca.
-#: guyrapu/obs/fondo_lectura.py
-#, python-brace-format
-msgid "Toca el borde {bordes}."
-msgstr "Touches the {bordes} edge."
-
-#: guyrapu/obs/formas_fondo.py
-msgid "IA del complemento"
-msgstr "Plugin AI"
-
-#: guyrapu/obs/formas_fondo.py
-msgid "Tela verde"
-msgstr "Green screen"
-
-#: guyrapu/obs/formas_fondo.py
-msgid "NVIDIA"
-msgstr "NVIDIA"
-
-#: guyrapu/mcp/fuentes_mcp.py
-#, python-brace-format
-msgid "Added the camera {fuente} to the scene {escena}."
-msgstr "Added the camera {fuente} to the scene {escena}."
-
-#: guyrapu/mcp/fuentes_mcp.py
-#, python-brace-format
-msgid ""
-"Added the camera {fuente} to the scene {escena}, hidden because it is the "
-"current scene while streaming. Check what it shows, then make it visible "
-"with scene_source_set."
-msgstr ""
-"Added the camera {fuente} to the scene {escena}, hidden because it is the "
-"current scene while streaming. Check what it shows, then make it visible "
-"with scene_source_set."
-
-#: guyrapu/mcp/fuentes_mcp.py
-#, python-brace-format
-msgid "The camera {fuente} is already in the scene {escena}. Nothing changed."
-msgstr "The camera {fuente} is already in the scene {escena}. Nothing changed."
-
-#: guyrapu/obs/galeria_fondos.py
-msgid "Azul de noche"
-msgstr "Night Blue"
-
-#: guyrapu/obs/galeria_fondos.py
-msgid ""
-"Degradado liso de azul marino muy oscuro a azul acero, sin dibujos. Hace "
-"resaltar a la persona."
-msgstr ""
-"Smooth gradient from very dark navy blue to steel blue, with no drawings. "
-"It makes the person stand out."
-
-#: guyrapu/obs/galeria_fondos.py
-msgid "Gris de estudio"
-msgstr "Studio Gray"
-
-#: guyrapu/obs/galeria_fondos.py
-msgid ""
-"Gris medio detrás de la persona que se oscurece hacia los bordes, como la "
-"luz de un estudio de fotos."
-msgstr ""
-"Medium gray behind the person that darkens toward the edges, like the light"
-" of a photo studio."
-
-#: guyrapu/obs/galeria_fondos.py
-msgid "Violeta profundo"
-msgstr "Deep Violet"
-
-#: guyrapu/obs/galeria_fondos.py
-msgid "Degradado liso de violeta casi negro a violeta oscuro, sin dibujos."
-msgstr "Smooth gradient from almost black violet to dark violet, with no drawings."
-
-#: guyrapu/obs/galeria_fondos.py
-msgid "Turquesa oscuro"
-msgstr "Dark Turquoise"
-
-#: guyrapu/obs/galeria_fondos.py
-msgid "Degradado liso de azul verdoso muy oscuro a turquesa tenue, sin dibujos."
-msgstr ""
-"Smooth gradient from very dark blue-green to muted turquoise, with no "
-"drawings."
-
-#: guyrapu/obs/galeria_fondos.py
-msgid "Luces suaves"
-msgstr "Soft Lights"
-
-#: guyrapu/obs/galeria_fondos.py
-msgid ""
-"Manchas de azul y violeta oscuros que se mueven muy despacio, como luces "
-"desenfocadas."
-msgstr ""
-"Dark blue and violet patches that move very slowly, like out-of-focus "
-"lights."
-
-#: guyrapu/obs/galeria_fondos.py
-msgid "Aurora"
-msgstr "Aurora"
-
-#: guyrapu/obs/galeria_fondos.py
-msgid ""
-"Franjas de turquesa, azul y violeta oscuros que ondulan despacio, como una "
-"aurora de noche."
-msgstr ""
-"Dark turquoise, blue and violet bands that ripple slowly, like a nighttime "
-"aurora."
-
-#: guyrapu/obs/complemento_fondo.py
-msgid "Instalado por otro camino. Dos copias del mismo filtro chocan."
-msgstr "Installed by another route. Two copies of the same filter clash."
-
-#: guyrapu/obs/complemento_fondo.py
-#, python-brace-format
-msgid "Instalado por Guyrapu, versión {version}."
-msgstr "Installed by Guyrapu, version {version}."
-
-#: guyrapu/obs/complemento_fondo.py
-msgid "El complemento para eliminar el fondo de la cámara no está instalado."
-msgstr "The plugin for removing the camera background is not installed."
-
-#: guyrapu/obs/complemento_fondo.py
-#, python-brace-format
-msgid "El complemento trae una ruta fuera de lugar: {entrada}."
-msgstr "The plugin contains an out-of-place path: {entrada}."
-
-#: guyrapu/obs/complemento_fondo.py
-msgid "El tamaño del complemento no coincide."
-msgstr "The plugin size does not match."
-
-#: guyrapu/obs/complemento_fondo.py
-msgid "La suma del complemento no coincide."
-msgstr "The plugin checksum does not match."
-
-#: guyrapu/obs/complemento_fondo.py
-msgid ""
-"Complemento instalado. Hay que cerrar y volver a abrir OBS para que lo "
-"cargue."
-msgstr "Plugin installed. Close and reopen OBS so it loads it."
-
-#: guyrapu/obs/complemento_fondo.py
-msgid "El complemento ya estaba instalado."
-msgstr "The plugin was already installed."
-
-#: guyrapu/obs/complemento_fondo.py
-msgid "Sin conexión. Comprueba la conexión e inténtalo de nuevo."
-msgstr "No connection. Check the connection and try again."
-
-#: guyrapu/obs/complemento_fondo.py
-msgid "No se pudo instalar el complemento."
-msgstr "Could not install the plugin."
-
-#: guyrapu/obs/complemento_fondo.py
-msgid "El complemento no está instalado."
-msgstr "The plugin is not installed."
-
-#: guyrapu/obs/complemento_fondo.py
-msgid "Instalado por otro camino. No se elimina desde Guyrapu."
-msgstr "Installed by another route. It is not removed from Guyrapu."
-
-#: guyrapu/obs/complemento_fondo.py
-msgid "No se pudo eliminar el complemento."
-msgstr "Could not remove the plugin."
-
-#: guyrapu/obs/complemento_fondo.py
-msgid "Complemento eliminado."
-msgstr "Plugin removed."
-
-#. Traductores: nombre visible de la fuente de fondo, con la cámara.
-#: guyrapu/obs/fondo_camara.py
-#, python-brace-format
-msgid "Fondo de {camara}"
-msgstr "Background of {camara}"
-
-#: guyrapu/obs/fondo_camara.py
-msgid ""
-"Falta el complemento de IA o una tela verde para quitar el fondo de la "
-"cámara."
-msgstr "The AI plugin or a green screen is missing to remove the camera background."
-
-#: guyrapu/obs/fondo_camara.py
-#, python-brace-format
-msgid "No se encuentra el archivo del fondo: {archivo}."
-msgstr "The background file was not found: {archivo}."
-
-#: guyrapu/obs/fondo_camara.py
-#, python-brace-format
-msgid "El archivo {archivo} no es del tipo {modo} que se pidió para el fondo."
-msgstr "The file {archivo} is not of the type {modo} requested for the background."
-
-#: guyrapu/obs/fondo_camara.py
-msgid "La captura de la cámara no se pudo leer: no se puede saber."
-msgstr "The camera capture could not be read: it cannot be known."
 

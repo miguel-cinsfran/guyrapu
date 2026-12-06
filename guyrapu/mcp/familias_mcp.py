@@ -10,8 +10,9 @@ módulo es sumarlo acá.
 from __future__ import annotations
 
 from guyrapu.mcp import audio_obs
+from guyrapu.mcp import fondo_mcp
 from guyrapu.mcp import fuentes_edicion
 from guyrapu.mcp import fuentes_mcp
 from guyrapu.mcp import obs_escenas
 
-FAMILIAS = (obs_escenas, fuentes_mcp, fuentes_edicion, audio_obs)
+FAMILIAS = (obs_escenas, fuentes_mcp, fuentes_edicion, audio_obs, fondo_mcp)
