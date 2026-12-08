@@ -5,9 +5,25 @@
 from __future__ import annotations
 
 from guyrapu.core import ajuste
+from guyrapu.core import avisos_tiktok
 from guyrapu.core import categorias_preferencias
 from guyrapu.core import plataformas
 from guyrapu.core.idioma import N_
+
+_MODOS_EVENTO = tuple(valor for valor, _rotulo in avisos_tiktok.MODOS_EVENTO)
+_ROTULOS_EVENTO = (
+    ("superchat", N_("Aviso de Super Chats y regalos")),
+    ("miembro", N_("Aviso de membresías")),
+    ("entrada", N_("Aviso de entradas al directo")),
+    ("me_gusta", N_("Aviso de me gusta")),
+    ("seguir", N_("Aviso de seguidores nuevos")),
+    ("compartir", N_("Aviso de directo compartido")),
+    ("cofre", N_("Aviso de cofres")),
+    ("encuesta", N_("Aviso de encuestas")),
+    ("meta", N_("Aviso de metas")),
+    ("batalla", N_("Aviso de batallas")),
+    ("comando", N_("Aviso de comandos del chat")),
+)
 
 AJUSTES: tuple[ajuste.Ajuste, ...] = (
     ajuste.Ajuste(plataformas.TIKTOK, "agrupar_entradas",
@@ -37,4 +53,11 @@ AJUSTES: tuple[ajuste.Ajuste, ...] = (
     ajuste.Ajuste("lectura", "decir_plataforma", "decir_plataforma", bool,
                   rotulo=N_("Anunciar qué plataforma tiene cada mensaje cuando hay varios chats"),
                   categoria=categorias_preferencias.EVENTOS_DEL_DIRECTO),
+    *(
+        ajuste.Ajuste("eventos", clave, "evento_" + clave, str,
+                      opciones=_MODOS_EVENTO,
+                      rotulo=rotulo,
+                      categoria=categorias_preferencias.EVENTOS_DEL_DIRECTO)
+        for clave, rotulo in _ROTULOS_EVENTO
+    ),
 )

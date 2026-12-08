@@ -19897,3 +19897,47 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de Super Chats y regalos"
+msgstr "Alert for Super Chats and gifts"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de membresías"
+msgstr "Alert for memberships"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de entradas al directo"
+msgstr "Alert for live joins"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de me gusta"
+msgstr "Alert for likes"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de seguidores nuevos"
+msgstr "Alert for new followers"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de directo compartido"
+msgstr "Alert for shared live streams"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de cofres"
+msgstr "Alert for treasure chests"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de encuestas"
+msgstr "Alert for polls"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de metas"
+msgstr "Alert for goals"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de batallas"
+msgstr "Alert for battles"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de comandos del chat"
+msgstr "Alert for chat commands"
+

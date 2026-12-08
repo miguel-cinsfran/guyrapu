@@ -38,4 +38,9 @@ AJUSTES: tuple[ajuste.Ajuste, ...] = (
     ajuste.Ajuste("lectura", "traducir_destino", "traducir_destino", str,
                   rotulo=N_("Traducir al"),
                   categoria=categorias_preferencias.LECTURA),
+    ajuste.Ajuste("lectura", "formato_prefijo", "formato_prefijo", str,
+                  opciones=("nombre_mensaje", "mensaje_nombre",
+                            "solo_mensaje", "solo_nombre"),
+                  rotulo=N_("Formato de lectura"),
+                  categoria=categorias_preferencias.LECTURA),
 )

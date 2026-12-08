@@ -23,7 +23,7 @@ from tests.rutas_temporales import redirigir_rutas
 class TestCatalogo(unittest.TestCase):
 
     def test_una_entrada_por_fila_sin_repetir(self):
-        self.assertEqual(len(cat.AJUSTES), 81)
+        self.assertEqual(len(cat.AJUSTES), 94)
         claves = [(a.seccion, a.clave) for a in cat.AJUSTES]
         self.assertEqual(len(claves), len(set(claves)))
         for entrada in cat.AJUSTES:
@@ -163,7 +163,12 @@ class TestCatalogoContraTabla(unittest.TestCase):
                 "elevenlabs_tope", "elevenlabs_solo_importantes")},
             *{("musica", clave) for clave in (
                 "pedidos_donde", "pedidos_duracion", "pedidos_persona",
-                "pedidos_total", "pedidos_responder", "pedidos_bloquear")}})
+                "pedidos_total", "pedidos_responder", "pedidos_bloquear")},
+            *{("eventos", clave) for clave in (
+                "superchat", "miembro", "entrada", "me_gusta", "seguir",
+                "compartir", "cofre", "encuesta", "meta", "batalla",
+                "comando")},
+            ("lectura", "formato_prefijo"), ("cola", "estrategia")})
 
     def test_fila_coincide_con_la_entrada(self):
         entradas = {(a.seccion, a.clave): a for a in cat.AJUSTES}

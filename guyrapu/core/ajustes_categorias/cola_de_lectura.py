@@ -15,4 +15,8 @@ AJUSTES: tuple[ajuste.Ajuste, ...] = (
     ajuste.Ajuste("cola", "umbral_solo_nombre", "umbral_solo_nombre", int, 0, 500,
                   rotulo=N_("Leer solo el nombre desde esta cantidad de mensajes en cola"),
                   categoria=categorias_preferencias.COLA_DE_LECTURA),
+    ajuste.Ajuste("cola", "estrategia", "estrategia", str,
+                  opciones=("todas", "limite"),
+                  rotulo=N_("Estrategia de la cola"),
+                  categoria=categorias_preferencias.COLA_DE_LECTURA),
 )
