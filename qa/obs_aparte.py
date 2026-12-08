@@ -377,7 +377,9 @@ def estado_actual(gestor, ruta_ini):
         "perfil": {"fps": perfiles_obs.leer_ajustes(
             gestor._cliente).fps},
         "config": {"ui.tamanio_fuente_chat": parser.getint(
-            "ui", "tamanio_fuente_chat", fallback=0)},
+            "ui", "tamanio_fuente_chat", fallback=0),
+            "voz.velocidad_voz": parser.getint(
+                "voz", "velocidad_voz", fallback=50)},
     }
 
 

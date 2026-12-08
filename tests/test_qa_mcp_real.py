@@ -51,7 +51,7 @@ def _fuente(nombre, x, y, ancho, alto, visible=True, alineacion=0,
 
 
 def _estado(camara=None, charla=None, fuente_chat=12, fps=30, juego=None,
-             escena="Juego", escenas=("Juego", "Charla")):
+             escena="Juego", escenas=("Juego", "Charla"), velocidad=50):
     lienzo = {"ancho": 1920, "alto": 1080}
     if camara is None:
         fuentes_juego = [_fuente(pedidos.CAMARA, 960, 540, 400, 225)]
@@ -76,7 +76,8 @@ def _estado(camara=None, charla=None, fuente_chat=12, fps=30, juego=None,
             "Charla": fuentes_charla,
         },
         "perfil": {"fps": fps},
-        "config": {"ui.tamanio_fuente_chat": fuente_chat},
+        "config": {"ui.tamanio_fuente_chat": fuente_chat,
+                   "voz.velocidad_voz": velocidad},
     }
 
 
@@ -177,6 +178,14 @@ class TestComprobaciones(unittest.TestCase):
             pedidos.PEDIDOS[0], inicial, (mayor, _estado(fuente_chat=12))))
         self.assertFalse(pedidos.comprobar(
             pedidos.PEDIDOS[0], inicial, (_estado(fuente_chat=12), mayor)))
+
+    def test_la_voz_mas_rapida_pasa_si_la_velocidad_sube(self):
+        inicial = _estado(velocidad=50)
+        rapida = _estado(velocidad=65)
+        self.assertTrue(pedidos.comprobar(
+            pedidos.PEDIDOS[21], inicial, (rapida,)))
+        self.assertFalse(pedidos.comprobar(
+            pedidos.PEDIDOS[21], inicial, (_estado(velocidad=40),)))
 
     def test_la_camara_chica_se_mide_por_lo_dibujado(self):
         transformacion = {
@@ -436,6 +445,7 @@ class TestEstadoActual(unittest.TestCase):
         self.assertNotIn("audio", juego)
         self.assertEqual(musica["inputKind"], "ffmpeg_source")
         self.assertEqual(musica["audio"], {"silenciada": True, "volumen": 50})
+        self.assertEqual(estado["config"]["voz.velocidad_voz"], 50)
 
 
 class TestMusicaDeLaEscena(unittest.TestCase):
@@ -489,7 +499,7 @@ class TestDatosDelCarril(unittest.TestCase):
 class TestListaDePedidos(unittest.TestCase):
 
     def test_pedidos_exploratorios_no_tienen_comprobacion(self):
-        self.assertEqual(len(pedidos.PEDIDOS), 21)
+        self.assertEqual(len(pedidos.PEDIDOS), 22)
         nombres = [pedido.nombre for pedido in pedidos.PEDIDOS]
         self.assertEqual(len(nombres), len(set(nombres)))
         for pedido in pedidos.PEDIDOS:

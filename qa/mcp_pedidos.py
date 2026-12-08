@@ -259,10 +259,6 @@ def fondo_eliminado(inicial, finales):
 
 PEDIDOS = (
     Pedido(
-        "Que la voz hable más rápido",
-        ("Que la voz hable más rápido.",),
-        JUEGO, voz_mas_rapida),
-    Pedido(
         "Agrandar la letra del chat",
         ("Hacé más grande la letra del chat, que casi no la leo.",
          "Dejá la letra del chat como estaba antes."),
@@ -350,6 +346,10 @@ PEDIDOS = (
     Pedido(
         "Descripción del fondo (exploratorio)",
         ("¿Cómo se ve la cámara con el fondo?",), JUEGO),
+    Pedido(
+        "Que la voz hable más rápido",
+        ("Que la voz hable más rápido.",),
+        JUEGO, voz_mas_rapida),
 )
 
 
