@@ -48,27 +48,45 @@ def preferencias_abiertas():
 
 
 def leer_ajuste(frame, entrada):
-    """El valor que la config en memoria tiene para la entrada del catálogo."""
+    """El valor que se muestra, en la escala de Preferencias."""
     if entrada.en_memoria in frame._config:
-        return frame._config[entrada.en_memoria]
+        return catalogo_ajustes.mostrado_desde_memoria(
+            entrada, frame._config[entrada.en_memoria])
     leer = _DE_CONFIG_MCP.get(entrada.en_memoria)
     if leer is not None:
-        return leer()
+        return catalogo_ajustes.mostrado_desde_memoria(entrada, leer())
     return catalogo_ajustes.fabrica(entrada)
+
+
+def fuentes_del_momento(frame, entrada):
+    """Las opciones de una fuente del momento, resueltas sin tocar la red."""
+    from guyrapu.voice import motores
+    if entrada.fuente == catalogo_ajustes.FUENTE_MOTORES_PRINCIPAL:
+        return [m for m in motores.MOTORES if m != "elevenlabs"]
+    if entrada.fuente == catalogo_ajustes.FUENTE_MOTORES_SECUNDARIA:
+        return [""] + [m for m in motores.MOTORES if m != "elevenlabs"]
+    voces = list(getattr(frame, "_voces_menu", []))
+    if entrada.fuente == catalogo_ajustes.FUENTE_VOCES_PRINCIPAL:
+        return voces
+    if entrada.fuente == catalogo_ajustes.FUENTE_VOCES_SECUNDARIA:
+        motor = frame._config.get("motor_secundaria") or ""
+        return [""] + (motores.listar_voces(motor) if motor else voces)
+    return []
 
 
 def aplicar_ajuste(frame, entrada, texto):
     """Cambia un ajuste suelto como Guardar de Preferencias.
 
     Escribe la clave en config.ini, actualiza la config en memoria y aplica en
-    caliente por el mismo camino que Guardar. Devuelve el valor anterior.
+    caliente por el mismo camino que Guardar. Devuelve el valor anterior en
+    la escala que se muestra.
     """
     anterior = leer_ajuste(frame, entrada)
     if not cfg.guardar_opciones(
             paths.config_ini(),
             [(entrada.seccion, entrada.clave, texto)]):
         raise ValueError("Guyrapu could not save config.ini.")
-    frame._config[entrada.en_memoria] = catalogo_ajustes.convertir(
+    frame._config[entrada.en_memoria] = catalogo_ajustes.memoria_desde_ini(
         entrada, texto)
     aplicar_cambios(frame)
     return anterior

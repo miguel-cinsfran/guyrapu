@@ -22,7 +22,7 @@ from tests.rutas_temporales import redirigir_rutas
 class TestCatalogo(unittest.TestCase):
 
     def test_una_entrada_por_fila_sin_repetir(self):
-        self.assertEqual(len(cat.AJUSTES), 55)
+        self.assertEqual(len(cat.AJUSTES), 66)
         claves = [(a.seccion, a.clave) for a in cat.AJUSTES]
         self.assertEqual(len(claves), len(set(claves)))
         for entrada in cat.AJUSTES:
@@ -121,13 +121,19 @@ class TestFilasDelCatalogo(unittest.TestCase):
 
 
 class TestCatalogoContraTabla(unittest.TestCase):
-    """Filas y entradas se corresponden y coinciden sus datos."""
+    """Toda fila tiene su entrada; las que no son de una fila son de [voz]."""
 
-    def test_cada_fila_y_cada_entrada_tienen_par(self):
+    def test_cada_fila_tiene_su_entrada_y_solo_faltan_las_de_voz(self):
         filas = {(sec, clave) for _at, sec, clave, _mem, _tipo, _pf
                  in gui_preferencias._OPCIONES_SIMPLES}
         entradas = {(a.seccion, a.clave) for a in cat.AJUSTES}
-        self.assertEqual(filas, entradas)
+        self.assertTrue(filas <= entradas)
+        self.assertEqual(entradas - filas, {
+            ("voz", clave) for clave in (
+                "motor", "voz", "velocidad_voz", "volumen", "tono",
+                "motor_secundaria", "voz_secundaria",
+                "velocidad_secundaria", "volumen_secundaria",
+                "elevenlabs_tope", "elevenlabs_solo_importantes")})
 
     def test_fila_coincide_con_la_entrada(self):
         entradas = {(a.seccion, a.clave): a for a in cat.AJUSTES}
@@ -138,6 +144,23 @@ class TestCatalogoContraTabla(unittest.TestCase):
                 self.assertEqual(entrada.en_memoria, en_memoria)
                 self.assertIs(entrada.tipo, tipo)
                 self.assertEqual(cat.fabrica(entrada), por_defecto)
+
+
+class TestEscalaDeVolumen(unittest.TestCase):
+    """El volumen se muestra entero y se guarda con dos decimales."""
+
+    def test_el_texto_del_ini_vuelve_igual_tras_la_ida_y_la_vuelta(self):
+        escalados = [a for a in cat.AJUSTES if a.escala is not None]
+        self.assertEqual({(a.seccion, a.clave) for a in escalados},
+                         {("voz", "volumen"), ("voz", "volumen_secundaria")})
+        for entrada in escalados:
+            for mostrado in (0, 5, 80, 100):
+                with self.subTest(clave=entrada.clave, mostrado=mostrado):
+                    texto = cat.texto_ini(entrada, mostrado)
+                    memoria = cat.memoria_desde_ini(entrada, texto)
+                    self.assertEqual(cat.texto_ini(
+                        entrada,
+                        cat.mostrado_desde_memoria(entrada, memoria)), texto)
 
 
 class TestAcotadoEnLaCarga(unittest.TestCase):
@@ -165,7 +188,8 @@ class TestAcotadoEnLaCarga(unittest.TestCase):
         cargada = self._cargar(valores)
         for entrada in self._numericos():
             with self.subTest(seccion=entrada.seccion, clave=entrada.clave):
-                self.assertEqual(cargada[entrada.en_memoria], entrada.minimo)
+                self.assertEqual(cat.mostrado_desde_memoria(
+                    entrada, cargada[entrada.en_memoria]), entrada.minimo)
 
     def test_por_encima_del_maximo_se_acota(self):
         valores = {(a.seccion, a.clave): str(a.maximo + 1)
@@ -173,7 +197,8 @@ class TestAcotadoEnLaCarga(unittest.TestCase):
         cargada = self._cargar(valores)
         for entrada in self._numericos():
             with self.subTest(seccion=entrada.seccion, clave=entrada.clave):
-                self.assertEqual(cargada[entrada.en_memoria], entrada.maximo)
+                self.assertEqual(cat.mostrado_desde_memoria(
+                    entrada, cargada[entrada.en_memoria]), entrada.maximo)
 
     def test_opcion_desconocida_da_la_fabrica(self):
         # [mcp] lo lee config_mcp en cada uso, no config.cargar_configuracion.

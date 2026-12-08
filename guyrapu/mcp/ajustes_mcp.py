@@ -48,6 +48,13 @@ TEXTO_LIBRE = N_(
     "Setting {clave} is free text and can only be changed by the user in "
     "Preferences."
 )
+ELEVENLABS = N_(
+    "ElevenLabs is chosen in Preferences, Voices: listing its voices uses "
+    "the network."
+)
+MOTOR_NO_DISPONIBLE = N_(
+    "The voice engine {motor} is not available on this computer."
+)
 VALOR_NO_ACEPTADO = N_(
     "The value for {clave} is not accepted: expected {acepta}."
 )
@@ -115,6 +122,21 @@ def _tipo(entrada):
     return "string"
 
 
+def _permitidos(entrada, contexto):
+    """Las opciones que la interfaz resuelve ahora, o None si no las da."""
+    resolver = contexto.get("fuentes_del_momento")
+    if entrada.fuente is not None and resolver is not None:
+        return list(resolver(entrada))
+    return None
+
+
+def _texto(entrada, valor):
+    """El valor como lo dice settings_list: la escala mostrada o el ini."""
+    if entrada.escala is not None:
+        return str(valor)
+    return catalogo_ajustes.texto_ini(entrada, valor)
+
+
 def _fila(entrada, contexto):
     actual = contexto["leer_ajuste"](entrada)
     fila = {
@@ -122,17 +144,19 @@ def _fila(entrada, contexto):
         "label": _(entrada.rotulo),
         "category": _(entrada.categoria),
         "type": _tipo(entrada),
-        "current": catalogo_ajustes.texto_ini(entrada, actual),
-        "factory": catalogo_ajustes.texto_ini(
-            entrada, catalogo_ajustes.fabrica(entrada)),
+        "current": _texto(entrada, actual),
+        "factory": _texto(entrada, catalogo_ajustes.fabrica(entrada)),
     }
-    if entrada.opciones is not None:
+    permitidos = _permitidos(entrada, contexto)
+    if permitidos is not None:
+        fila["values"] = permitidos
+    elif entrada.opciones is not None:
         fila["values"] = list(entrada.opciones)
     elif entrada.tipo is bool:
         fila["values"] = ["true", "false"]
     elif entrada.tipo in (int, float):
         fila["range"] = [entrada.minimo, entrada.maximo]
-    if not _cambiable(entrada):
+    if not _cambiable(entrada, contexto):
         fila["changeable"] = False
     return fila
 
@@ -180,20 +204,30 @@ def _prohibida(entrada):
     return any(parte in nombre for parte in PARTES_SECRETAS)
 
 
-def _motivo(entrada):
+def _motivo(entrada, contexto=None):
     """Por qué la IA no puede cambiar el ajuste, o None si puede."""
     if _prohibida(entrada):
         return BLOQUEADA
-    if entrada.tipo is str and entrada.opciones is None:
+    if entrada.tipo is str and entrada.opciones is None \
+            and _permitidos(entrada, contexto or {}) is None:
         return TEXTO_LIBRE
     return None
 
 
-def _cambiable(entrada):
-    return _motivo(entrada) is None
+def _cambiable(entrada, contexto=None):
+    return _motivo(entrada, contexto) is None
 
 
-def _acepta(entrada):
+def _es_motor(entrada):
+    return entrada.fuente in (
+        catalogo_ajustes.FUENTE_MOTORES_PRINCIPAL,
+        catalogo_ajustes.FUENTE_MOTORES_SECUNDARIA,
+    )
+
+
+def _acepta(entrada, permitidos=None):
+    if permitidos is not None:
+        return "one of: " + ", ".join(str(valor) for valor in permitidos)
     if entrada.tipo is bool:
         return "true or false"
     if entrada.opciones is not None:
@@ -215,6 +249,20 @@ def _valor_usuario(valor):
     return str(valor)
 
 
+def _valor(clave, entrada, permitidos, texto):
+    """El valor validado contra las opciones del momento o las del catálogo."""
+    if permitidos is not None:
+        if isinstance(texto, str) and texto.strip() in permitidos:
+            return texto.strip()
+    else:
+        try:
+            return catalogo_ajustes.convertir(entrada, texto)
+        except (TypeError, ValueError):
+            pass
+    raise ValueError(_(VALOR_NO_ACEPTADO).format(
+        clave=clave, acepta=_acepta(entrada, permitidos)))
+
+
 def _buscar(clave):
     if not isinstance(clave, str) or "." not in clave:
         raise ValueError(_(DESCONOCIDA).format(clave=clave))
@@ -234,19 +282,21 @@ def cambiar(argumentos, contexto):
         raise ValueError(_(BLOQUEADA))
     if contexto["preferencias_abiertas"]():
         raise ValueError(_(PREFERENCIAS_ABIERTA))
-    if not _cambiable(entrada):
+    if not _cambiable(entrada, contexto):
         raise ValueError(_(TEXTO_LIBRE).format(clave=clave))
-    try:
-        valor = catalogo_ajustes.convertir(entrada, argumentos.get("value"))
-    except (TypeError, ValueError):
-        raise ValueError(_(VALOR_NO_ACEPTADO).format(
-            clave=clave, acepta=_acepta(entrada))) from None
+    valor_crudo = str(argumentos.get("value")).strip()
+    if _es_motor(entrada) and valor_crudo == "elevenlabs":
+        raise ValueError(_(ELEVENLABS))
+    permitidos = _permitidos(entrada, contexto)
+    valor = _valor(clave, entrada, permitidos, argumentos.get("value"))
+    if _es_motor(entrada) and valor:
+        listar_voces = contexto.get("voces_del_motor")
+        if listar_voces is not None and not listar_voces(valor):
+            raise ValueError(_(MOTOR_NO_DISPONIBLE).format(motor=valor))
 
     anterior = contexto["leer_ajuste"](entrada)
     if valor == anterior:
-        return [{"text": (
-            f"Setting {clave} was already "
-            f"{catalogo_ajustes.texto_ini(entrada, anterior)}.")}]
+        return [{"text": f"Setting {clave} was already {_texto(entrada, anterior)}."}]
 
     contexto["aplicar_ajuste"](entrada, catalogo_ajustes.texto_ini(entrada, valor))
     avisar = contexto.get("avisar")
@@ -259,12 +309,11 @@ def cambiar(argumentos, contexto):
                 categoria=_(entrada.categoria),
                 valor=_valor_usuario(valor)))
 
-    deshacer = {"key": clave,
-                "value": catalogo_ajustes.texto_ini(entrada, anterior)}
+    deshacer = {"key": clave, "value": _texto(entrada, anterior)}
     texto = _(CAMBIO_IA).format(
         clave=clave,
-        antes=catalogo_ajustes.texto_ini(entrada, anterior),
-        despues=catalogo_ajustes.texto_ini(entrada, valor),
+        antes=_texto(entrada, anterior),
+        despues=_texto(entrada, valor),
         deshacer=json.dumps(deshacer, ensure_ascii=False))
     aviso = avisos_preferencias.aviso_de_ajuste(
         entrada.seccion, entrada.clave, contexto["config"]())

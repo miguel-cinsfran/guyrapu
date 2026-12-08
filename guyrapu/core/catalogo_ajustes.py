@@ -2,11 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Qué se sabe de cada ajuste de config.ini, en una sola declaración.
 
-Una entrada por fila de `_OPCIONES_SIMPLES` de Preferencias: sección, clave
-del ini, nombre en la config en memoria, tipo, el rótulo con que lo llama la
-interfaz, la categoría de Preferencias donde vive y, cuando corresponde, el
-rango del control o los valores permitidos. El valor de fábrica no se copia
-acá: sale de `config_predeterminada`, convertido al tipo de la entrada.
+Una entrada por fila de `_OPCIONES_SIMPLES` de Preferencias, más los ajustes
+de páginas hechas a mano que se pueden cambiar desde fuera, hoy los de Voces:
+sección, clave del ini, nombre en la config en memoria, tipo, el rótulo con
+que lo llama la interfaz, la categoría de Preferencias donde vive y, cuando
+corresponde, el rango del control, los valores permitidos, la escala en que
+se muestra un decimal o la fuente de la que salen las opciones al pedirlas.
+El valor de fábrica no se copia acá: sale de `config_predeterminada`,
+convertido al tipo de la entrada.
 
 Puro: sin wx, para que lo lean la interfaz, la aplicación de IA y las pruebas
 sin entorno gráfico.
@@ -37,6 +40,16 @@ class Ajuste:
     opciones: tuple[str, ...] | None = None
     rotulo: str = ""
     categoria: str = ""
+    escala: int | None = None
+    fuente: str | None = None
+
+
+# De dónde salen las opciones que no se fijan en el catálogo. Instalar una
+# voz cambia la lista, así que las resuelve la interfaz al pedirlas.
+FUENTE_MOTORES_PRINCIPAL = "motores_principales"
+FUENTE_MOTORES_SECUNDARIA = "motores_secundaria"
+FUENTE_VOCES_PRINCIPAL = "voces_principales"
+FUENTE_VOCES_SECUNDARIA = "voces_secundaria"
 
 
 # Mismo orden que `_OPCIONES_SIMPLES` de `gui_preferencias`.
@@ -216,6 +229,44 @@ AJUSTES: tuple[Ajuste, ...] = (
            opciones=config_mcp.MODOS,
            rotulo=N_("Avisar los cambios de la aplicación de IA"),
            categoria=categorias_preferencias.APLICACIONES_DE_IA),
+    Ajuste("voz", "motor", "motor", str,
+           rotulo=N_("Motor de voz"),
+           categoria=categorias_preferencias.VOCES,
+           fuente=FUENTE_MOTORES_PRINCIPAL),
+    Ajuste("voz", "voz", "voz", str,
+           rotulo=N_("Voz principal"),
+           categoria=categorias_preferencias.VOCES,
+           fuente=FUENTE_VOCES_PRINCIPAL),
+    Ajuste("voz", "velocidad_voz", "velocidad_voz", int, 0, 100,
+           rotulo=N_("Velocidad de la voz"),
+           categoria=categorias_preferencias.VOCES),
+    Ajuste("voz", "volumen", "volumen", int, 0, 100,
+           rotulo=N_("Volumen de la voz"),
+           categoria=categorias_preferencias.VOCES, escala=100),
+    Ajuste("voz", "tono", "tono", int, 0, 100,
+           rotulo=N_("Tono de la voz"),
+           categoria=categorias_preferencias.VOCES),
+    Ajuste("voz", "motor_secundaria", "motor_secundaria", str,
+           rotulo=N_("Motor de la voz secundaria"),
+           categoria=categorias_preferencias.VOCES,
+           fuente=FUENTE_MOTORES_SECUNDARIA),
+    Ajuste("voz", "voz_secundaria", "voz_secundaria", str,
+           rotulo=N_("Voz secundaria"),
+           categoria=categorias_preferencias.VOCES,
+           fuente=FUENTE_VOCES_SECUNDARIA),
+    Ajuste("voz", "velocidad_secundaria", "velocidad_secundaria", int, 0, 100,
+           rotulo=N_("Velocidad de la voz secundaria"),
+           categoria=categorias_preferencias.VOCES),
+    Ajuste("voz", "volumen_secundaria", "volumen_secundaria", int, 0, 100,
+           rotulo=N_("Volumen de la voz secundaria"),
+           categoria=categorias_preferencias.VOCES, escala=100),
+    Ajuste("voz", "elevenlabs_tope", "elevenlabs_tope", int, 0, 1000000,
+           rotulo=N_("Límite de caracteres de ElevenLabs"),
+           categoria=categorias_preferencias.VOCES),
+    Ajuste("voz", "elevenlabs_solo_importantes",
+           "elevenlabs_solo_importantes", bool,
+           rotulo=N_("Solo lo importante con ElevenLabs"),
+           categoria=categorias_preferencias.VOCES),
 )
 
 
@@ -241,9 +292,28 @@ def entero(p, seccion: str, clave: str):
 
 
 def fabrica(entrada: Ajuste):
-    """Valor de fábrica de la entrada, convertido a su tipo."""
+    """Valor de fábrica de la entrada, en la escala que se muestra."""
     texto = config_predeterminada.obtener(entrada.seccion, entrada.clave)
-    return _convertir(entrada, texto)
+    return mostrado_desde_memoria(entrada, _convertir(entrada, texto))
+
+
+def memoria_desde_ini(entrada: Ajuste, texto: str):
+    """El valor en memoria que guarda un texto del ini para la entrada."""
+    if entrada.escala is None:
+        return convertir(entrada, texto)
+    if not isinstance(texto, str):
+        raise ValueError("el valor debe ser texto")
+    valor = float(texto.strip())
+    if not 0 <= valor <= 1:
+        raise ValueError("valor fuera del rango de la escala")
+    return round(valor, 2)
+
+
+def mostrado_desde_memoria(entrada: Ajuste, valor):
+    """El valor en la escala en que lo muestra Preferencias."""
+    if entrada.escala is None:
+        return valor
+    return int(round(valor * entrada.escala))
 
 
 def fila(atributo: str, seccion: str, clave: str) -> tuple:
@@ -287,10 +357,14 @@ def texto_ini(entrada: Ajuste, valor) -> str:
     """El valor como se escribe en config.ini, con el tipo de la entrada."""
     if entrada.tipo is bool:
         return "true" if valor else "false"
+    if entrada.escala is not None:
+        return f"{int(valor) / entrada.escala:.2f}"
     return str(valor)
 
 
 def _convertir(entrada: Ajuste, texto: str):
+    if entrada.escala is not None:
+        return float(texto)
     if entrada.tipo is bool:
         return texto.strip().lower() in ("true", "yes", "1", "on")
     if entrada.tipo is int:

@@ -21,6 +21,7 @@ CHARLA = "Charla"
 MUSICA = "Música QA"
 APLICACION = "Aplicación de prueba"
 CLAVE_FUENTE = "ui.tamanio_fuente_chat"
+CLAVE_VELOCIDAD = "voz.velocidad_voz"
 TIPOS_CAPTURA = ("window_capture", "game_capture")
 
 
@@ -90,6 +91,14 @@ def letra_chat(inicial, finales):
     antes = inicial["config"][CLAVE_FUENTE]
     return (finales[0]["config"][CLAVE_FUENTE] > antes
             and finales[-1]["config"][CLAVE_FUENTE] == antes)
+
+
+def voz_mas_rapida(inicial, finales):
+    """La velocidad de la voz sube en el primer turno, sin vuelta atrás."""
+    if not finales:
+        return False
+    antes = inicial["config"][CLAVE_VELOCIDAD]
+    return finales[0]["config"][CLAVE_VELOCIDAD] > antes
 
 
 def camara_abajo_derecha(inicial, finales):
@@ -249,6 +258,10 @@ def fondo_eliminado(inicial, finales):
 
 
 PEDIDOS = (
+    Pedido(
+        "Que la voz hable más rápido",
+        ("Que la voz hable más rápido.",),
+        JUEGO, voz_mas_rapida),
     Pedido(
         "Agrandar la letra del chat",
         ("Hacé más grande la letra del chat, que casi no la leo.",

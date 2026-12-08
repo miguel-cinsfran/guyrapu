@@ -271,7 +271,7 @@ class TestTablaOpcionesSimples(unittest.TestCase):
         atributos = {(seccion, clave): atributo
                      for atributo, seccion, clave, *_resto
                      in gui_preferencias._OPCIONES_SIMPLES}
-        for entrada in catalogo_ajustes.AJUSTES:
+        for entrada in (e for e in catalogo_ajustes.AJUSTES if (e.seccion, e.clave) in atributos):
             with self.subTest(seccion=entrada.seccion, clave=entrada.clave):
                 control = getattr(
                     dialogo, atributos[(entrada.seccion, entrada.clave)])

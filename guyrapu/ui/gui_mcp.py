@@ -106,6 +106,16 @@ def _preferencias_abiertas():
     return gui_aplicar_preferencias.preferencias_abiertas()
 
 
+def _fuentes_del_momento(frame, entrada):
+    from guyrapu.ui import gui_aplicar_preferencias
+    return gui_aplicar_preferencias.fuentes_del_momento(frame, entrada)
+
+
+def _voces_del_motor(motor):
+    from guyrapu.voice import motores
+    return motores.listar_voces(motor)
+
+
 def _atender(pedido, plazo, frame=None):
     return atender.atender(
         pedido,
@@ -117,6 +127,8 @@ def _atender(pedido, plazo, frame=None):
             "aplicar_ajuste": partial(_aplicar_ajuste, frame),
             "preferencias_abiertas": _preferencias_abiertas,
             "config": partial(_leer_config, frame),
+            "fuentes_del_momento": partial(_fuentes_del_momento, frame),
+            "voces_del_motor": _voces_del_motor,
         },
         solo_mirar=config_mcp.solo_mirar,
         plazo=plazo,

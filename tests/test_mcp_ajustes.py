@@ -32,7 +32,7 @@ class Aplicador:
 
     def __call__(self, entrada, texto):
         anterior = self.config.get(entrada.en_memoria, cat.fabrica(entrada))
-        self.config[entrada.en_memoria] = cat.convertir(entrada, texto)
+        self.config[entrada.en_memoria] = cat.memoria_desde_ini(entrada, texto)
         self.llamadas.append((entrada.seccion, entrada.clave, texto))
         return anterior
 
@@ -136,7 +136,6 @@ class TestListar(unittest.TestCase):
         esperadas = [_(c) for c in (
             categorias_preferencias.SONIDOS,
             categorias_preferencias.ATAJOS,
-            categorias_preferencias.VOCES,
             categorias_preferencias.FILTROS,
             categorias_preferencias.ESTADO,
             categorias_preferencias.YOUTUBE,
@@ -152,11 +151,11 @@ class TestListar(unittest.TestCase):
         self.assertIn("change", nota)
 
     def test_p3_al_pedir_una_categoria_sin_catalogo_lo_explica(self):
-        respuesta = _listar({"category": _("Voces")}, _contexto(self.config))
+        respuesta = _listar({"category": _("Sonidos")}, _contexto(self.config))
         self.assertEqual(respuesta["categories"], [])
-        self.assertEqual(respuesta["not_available"], [_("Voces")])
+        self.assertEqual(respuesta["not_available"], [_("Sonidos")])
         nota = respuesta["not_available_note"]
-        self.assertIn(_("Voces"), nota)
+        self.assertIn(_("Sonidos"), nota)
         self.assertIn(_("Preferences"), nota)
 
     def test_p4_changeable_coincide_con_lo_que_settings_set_rechaza(self):

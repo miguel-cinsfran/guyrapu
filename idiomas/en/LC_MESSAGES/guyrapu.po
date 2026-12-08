@@ -1183,10 +1183,10 @@ msgstr "TikTok live stream"
 
 #. Traductores: parte del estado F2 (tipo de conexión).
 #. Traductores: superficie donde se ve el vídeo.
-#: guyrapu/capture/estado_sesion.py guyrapu/player/reproductor.py
-#: guyrapu/ui/comando_cuadro.py guyrapu/ui/dialogo_ajustes_perfil.py
-#: guyrapu/ui/disparador_cuadro.py guyrapu/ui/encuesta_cuadro.py
-#: guyrapu/ui/mensaje_automatico_cuadro.py
+#: guyrapu/capture/estado_sesion.py guyrapu/obs/fondo_opciones.py
+#: guyrapu/player/reproductor.py guyrapu/ui/comando_cuadro.py
+#: guyrapu/ui/dialogo_ajustes_perfil.py guyrapu/ui/disparador_cuadro.py
+#: guyrapu/ui/encuesta_cuadro.py guyrapu/ui/mensaje_automatico_cuadro.py
 msgid "Vídeo"
 msgstr "Video"
 
@@ -2385,6 +2385,51 @@ msgstr "Add sources and change what they capture while transmitting"
 #: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_mcp.py
 msgid "Avisar los cambios de la aplicación de IA"
 msgstr "Notify changes made by the AI application"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz.py
+#: guyrapu/ui/voces_ventana.py
+msgid "Motor de voz"
+msgstr "Voice engine"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz.py
+msgid "Voz principal"
+msgstr "Main voice"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz.py
+msgid "Velocidad de la voz"
+msgstr "Voice speed"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz.py
+msgid "Volumen de la voz"
+msgstr "Voice volume"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz.py
+msgid "Tono de la voz"
+msgstr "Voice pitch"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz_secundaria.py
+msgid "Motor de la voz secundaria"
+msgstr "Secondary voice engine"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz_secundaria.py
+msgid "Voz secundaria"
+msgstr "Secondary voice"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz_secundaria.py
+msgid "Velocidad de la voz secundaria"
+msgstr "Secondary voice speed"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz_secundaria.py
+msgid "Volumen de la voz secundaria"
+msgstr "Secondary voice volume"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz_eleven.py
+msgid "Límite de caracteres de ElevenLabs"
+msgstr "ElevenLabs character limit"
+
+#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz_eleven.py
+msgid "Solo lo importante con ElevenLabs"
+msgstr "Only important things with ElevenLabs"
 
 #: guyrapu/core/categorias_preferencias.py guyrapu/ui/obs_ventana.py
 msgid "General"
@@ -5056,6 +5101,19 @@ msgstr ""
 "Preferences."
 
 #: guyrapu/mcp/ajustes_mcp.py
+msgid ""
+"ElevenLabs is chosen in Preferences, Voices: listing its voices uses the "
+"network."
+msgstr ""
+"ElevenLabs is chosen in Preferences, Voices: listing its voices uses the "
+"network."
+
+#: guyrapu/mcp/ajustes_mcp.py
+#, python-brace-format
+msgid "The voice engine {motor} is not available on this computer."
+msgstr "The voice engine {motor} is not available on this computer."
+
+#: guyrapu/mcp/ajustes_mcp.py
 #, python-brace-format
 msgid "The value for {clave} is not accepted: expected {acepta}."
 msgstr "The value for {clave} is not accepted: expected {acepta}."
@@ -6921,7 +6979,7 @@ msgstr "Installation canceled."
 msgid "Sin conexión. Comprueba la conexión e inténtalo de nuevo."
 msgstr "No connection. Check the connection and try again."
 
-#: guyrapu/obs/complemento_fondo.py
+#: guyrapu/obs/complemento_fondo.py guyrapu/ui/escena_fondo.py
 msgid "No se pudo instalar el complemento."
 msgstr "Could not install the plugin."
 
@@ -7418,6 +7476,12 @@ msgid "Fondo de {camara}"
 msgstr "Background of {camara}"
 
 #: guyrapu/obs/fondo_camara.py
+msgid ""
+"Falta el complemento de IA o una tela verde para eliminar el fondo de la "
+"cámara."
+msgstr "The AI plugin or a green screen is missing to remove the camera background."
+
+#: guyrapu/obs/fondo_camara.py
 #, python-brace-format
 msgid "No se encuentra el archivo del fondo: {archivo}."
 msgstr "The background file was not found: {archivo}."
@@ -7529,6 +7593,65 @@ msgstr "You can be seen in {parte} of the picture, {lado}."
 #, python-brace-format
 msgid "Toca el borde {bordes}."
 msgstr "Touches the {bordes} edge."
+
+#: guyrapu/obs/fondo_opciones.py guyrapu/ui/preferencias_atajos.py
+msgid "Sin cambios"
+msgstr "No changes"
+
+#: guyrapu/obs/fondo_opciones.py
+msgid "Eliminar el fondo"
+msgstr "Remove background"
+
+#: guyrapu/obs/fondo_opciones.py
+msgid "Desenfocar el fondo"
+msgstr "Blur background"
+
+#: guyrapu/obs/fondo_opciones.py guyrapu/obs/tipos_fuente.py
+#: guyrapu/ui/escena_propiedades.py guyrapu/ui/medio_descripcion_ia.py
+msgid "Imagen"
+msgstr "Image"
+
+#: guyrapu/obs/fondo_opciones.py
+msgid "falta el complemento"
+msgstr "plugin is missing"
+
+#: guyrapu/obs/fondo_opciones.py
+msgid "este OBS no la tiene"
+msgstr "this OBS doesn't have it"
+
+#: guyrapu/obs/fondo_opciones.py
+msgid "IA"
+msgstr "AI"
+
+#: guyrapu/obs/fondo_opciones.py
+#, python-brace-format
+msgid "{nombre}: {descripcion}"
+msgstr "{nombre}: {descripcion}"
+
+#: guyrapu/obs/fondo_opciones.py
+#, python-brace-format
+msgid "{nombre}, {motivo}"
+msgstr "{nombre}, {motivo}"
+
+#: guyrapu/obs/fondo_opciones.py
+#, python-brace-format
+msgid "Fondo desenfocado, intensidad {intensidad}"
+msgstr "Background blurred, intensity {intensidad}"
+
+#: guyrapu/obs/fondo_opciones.py
+#, python-brace-format
+msgid "Imagen de fondo: {archivo}"
+msgstr "Background image: {archivo}"
+
+#: guyrapu/obs/fondo_opciones.py
+#, python-brace-format
+msgid "Vídeo de fondo: {archivo}"
+msgstr "Background video: {archivo}"
+
+#: guyrapu/obs/fondo_opciones.py
+#, python-brace-format
+msgid "Fondo eliminado con {forma}"
+msgstr "Background removed with {forma}"
 
 #: guyrapu/obs/formas_fondo.py
 msgid "IA del complemento"
@@ -9259,11 +9382,6 @@ msgstr "Game capture"
 msgid "&Imagen…"
 msgstr "&Image…"
 
-#: guyrapu/obs/tipos_fuente.py guyrapu/ui/escena_propiedades.py
-#: guyrapu/ui/medio_descripcion_ia.py
-msgid "Imagen"
-msgstr "Image"
-
 #: guyrapu/obs/tipos_fuente.py
 msgid "&Archivo multimedia…"
 msgstr "&Media file…"
@@ -10435,15 +10553,16 @@ msgstr "Captured: {atajo}. It applies when you press Save."
 #: guyrapu/ui/aviso_importante.py guyrapu/ui/chat_acciones.py
 #: guyrapu/ui/chat_participacion.py guyrapu/ui/comando_cuadro.py
 #: guyrapu/ui/disparador_cuadro.py guyrapu/ui/encuesta_cuadro.py
-#: guyrapu/ui/escena_filtros.py guyrapu/ui/escena_tamano.py
-#: guyrapu/ui/estilo_cuadro.py guyrapu/ui/estilo_tipos_cuadro.py
-#: guyrapu/ui/gui.py guyrapu/ui/gui_cierre.py guyrapu/ui/gui_comentarios.py
-#: guyrapu/ui/gui_envio_chat.py guyrapu/ui/gui_menu.py guyrapu/ui/gui_sesion.py
-#: guyrapu/ui/medio_cuadro.py guyrapu/ui/medio_descripcion_ia.py
-#: guyrapu/ui/medios_ventana.py guyrapu/ui/mensaje_automatico_cuadro.py
-#: guyrapu/ui/meta_cuadro.py guyrapu/ui/paquetes_ventana.py
-#: guyrapu/ui/preferencias_api.py guyrapu/ui/preferencias_atajos.py
-#: guyrapu/ui/preferencias_general.py guyrapu/ui/voces_ventana.py
+#: guyrapu/ui/escena_filtros.py guyrapu/ui/escena_fondo_dialogo.py
+#: guyrapu/ui/escena_tamano.py guyrapu/ui/estilo_cuadro.py
+#: guyrapu/ui/estilo_tipos_cuadro.py guyrapu/ui/gui.py guyrapu/ui/gui_cierre.py
+#: guyrapu/ui/gui_comentarios.py guyrapu/ui/gui_envio_chat.py
+#: guyrapu/ui/gui_menu.py guyrapu/ui/gui_sesion.py guyrapu/ui/medio_cuadro.py
+#: guyrapu/ui/medio_descripcion_ia.py guyrapu/ui/medios_ventana.py
+#: guyrapu/ui/mensaje_automatico_cuadro.py guyrapu/ui/meta_cuadro.py
+#: guyrapu/ui/paquetes_ventana.py guyrapu/ui/preferencias_api.py
+#: guyrapu/ui/preferencias_atajos.py guyrapu/ui/preferencias_general.py
+#: guyrapu/ui/voces_ventana.py
 msgid "Aceptar"
 msgstr "OK"
 
@@ -11158,13 +11277,14 @@ msgstr "&Accept"
 #: guyrapu/ui/encuesta_cuadro.py guyrapu/ui/encuestas_ventana.py
 #: guyrapu/ui/escena_agregar_fuente.py guyrapu/ui/escena_captura_ventana.py
 #: guyrapu/ui/escena_edicion_fuente.py guyrapu/ui/escena_filtros.py
-#: guyrapu/ui/escena_pagina_escena.py guyrapu/ui/escena_propiedades.py
-#: guyrapu/ui/escena_tamano.py guyrapu/ui/estilo_cuadro.py
-#: guyrapu/ui/estilo_tipos_cuadro.py guyrapu/ui/estilos_ventana.py
-#: guyrapu/ui/gui_cierre.py guyrapu/ui/gui_envio_chat.py
-#: guyrapu/ui/gui_preferencias.py guyrapu/ui/gui_redactar.py
-#: guyrapu/ui/ia_privacidad.py guyrapu/ui/medio_cuadro.py
-#: guyrapu/ui/medios_ventana.py guyrapu/ui/mensaje_automatico_cuadro.py
+#: guyrapu/ui/escena_fondo_dialogo.py guyrapu/ui/escena_pagina_escena.py
+#: guyrapu/ui/escena_propiedades.py guyrapu/ui/escena_tamano.py
+#: guyrapu/ui/estilo_cuadro.py guyrapu/ui/estilo_tipos_cuadro.py
+#: guyrapu/ui/estilos_ventana.py guyrapu/ui/gui_cierre.py
+#: guyrapu/ui/gui_envio_chat.py guyrapu/ui/gui_preferencias.py
+#: guyrapu/ui/gui_redactar.py guyrapu/ui/ia_privacidad.py
+#: guyrapu/ui/medio_cuadro.py guyrapu/ui/medios_ventana.py
+#: guyrapu/ui/mensaje_automatico_cuadro.py
 #: guyrapu/ui/mensajes_automaticos_ventana.py guyrapu/ui/meta_cuadro.py
 #: guyrapu/ui/metas_ventana.py guyrapu/ui/musica_ventana_acciones.py
 #: guyrapu/ui/obs_pagina_perfiles.py guyrapu/ui/palabras_bloqueadas_ventana.py
@@ -11178,14 +11298,14 @@ msgstr "&Cancel"
 
 #: guyrapu/ui/comando_cuadro.py guyrapu/ui/disparador_cuadro.py
 #: guyrapu/ui/elegir_formato.py guyrapu/ui/encuesta_cuadro.py
-#: guyrapu/ui/escena_filtros.py guyrapu/ui/escena_tamano.py
-#: guyrapu/ui/estilo_cuadro.py guyrapu/ui/estilo_tipos_cuadro.py
-#: guyrapu/ui/gui_directo_youtube.py guyrapu/ui/gui_elegir_destino.py
-#: guyrapu/ui/gui_redactar.py guyrapu/ui/ia_agregar_captura.py
-#: guyrapu/ui/medio_cuadro.py guyrapu/ui/mensaje_automatico_cuadro.py
-#: guyrapu/ui/meta_cuadro.py guyrapu/ui/musica_dialogo_enlace.py
-#: guyrapu/ui/musica_editor_lista.py guyrapu/ui/restream_dialogos_destino.py
-#: guyrapu/ui/restream_perfil.py
+#: guyrapu/ui/escena_filtros.py guyrapu/ui/escena_fondo_dialogo.py
+#: guyrapu/ui/escena_tamano.py guyrapu/ui/estilo_cuadro.py
+#: guyrapu/ui/estilo_tipos_cuadro.py guyrapu/ui/gui_directo_youtube.py
+#: guyrapu/ui/gui_elegir_destino.py guyrapu/ui/gui_redactar.py
+#: guyrapu/ui/ia_agregar_captura.py guyrapu/ui/medio_cuadro.py
+#: guyrapu/ui/mensaje_automatico_cuadro.py guyrapu/ui/meta_cuadro.py
+#: guyrapu/ui/musica_dialogo_enlace.py guyrapu/ui/musica_editor_lista.py
+#: guyrapu/ui/restream_dialogos_destino.py guyrapu/ui/restream_perfil.py
 msgid "Cancelar"
 msgstr "Cancel"
 
@@ -13231,6 +13351,85 @@ msgstr "&Noise Gate"
 msgid "&Ganancia:"
 msgstr "&Gain:"
 
+#: guyrapu/ui/escena_fondo.py
+#, python-brace-format
+msgid "Fondo de {camara}: {resumen}. {frase}"
+msgstr "Background of {camara}: {resumen}. {frase}"
+
+#: guyrapu/ui/escena_fondo.py
+msgid "Instalando el complemento de IA"
+msgstr "Installing the AI plugin"
+
+#: guyrapu/ui/escena_fondo.py
+msgid "Descargando el complemento de IA…"
+msgstr "Downloading the AI plugin…"
+
+#: guyrapu/ui/escena_fondo.py
+#, python-brace-format
+msgid "Descargando el complemento de IA: {porcentaje} por ciento."
+msgstr "Downloading the AI plugin: {porcentaje} percent."
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "No hay fondos de este tipo. Usa Examinar para elegir un archivo propio."
+msgstr "There are no backgrounds of this type. Use Browse to choose your own file."
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+#, python-brace-format
+msgid "Fondo de la cámara: {camara}"
+msgstr "Camera background: {camara}"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "&Fondo:"
+msgstr "&Background:"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "&Desenfoque:"
+msgstr "Bl&ur:"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "&Galería:"
+msgstr "Ga&llery:"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "&Archivo:"
+msgstr "&File:"
+
+#: guyrapu/ui/escena_fondo_dialogo.py guyrapu/ui/escena_propiedades.py
+msgid "E&xaminar…"
+msgstr "&Browse…"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "F&orma de eliminar el fondo:"
+msgstr "Removal &method:"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "&Instalar complemento de IA…"
+msgstr "&Install AI plugin…"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "Co&mprobación:"
+msgstr "Chec&k:"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "Acep&tar"
+msgstr "Accep&t"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "Elegir archivo de fondo"
+msgstr "Choose background file"
+
+#: guyrapu/ui/escena_fondo_dialogo.py guyrapu/ui/escena_propiedades.py
+msgid "Archivos"
+msgstr "Files"
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "Elige un archivo para el fondo."
+msgstr "Choose a file for the background."
+
+#: guyrapu/ui/escena_fondo_dialogo.py
+msgid "Esa forma de eliminar el fondo no está disponible en este OBS."
+msgstr "That background removal method is not available in this OBS."
+
 #: guyrapu/ui/escena_menu_escena.py
 msgid "&Cambiar escena"
 msgstr "&Change scene"
@@ -13246,6 +13445,10 @@ msgstr "Create &vertical version"
 #: guyrapu/ui/escena_menu_escena.py
 msgid "&Guardar imagen…"
 msgstr "&Save image…"
+
+#: guyrapu/ui/escena_menu_fuente.py
+msgid "&Fondo de la cámara…"
+msgstr "&Camera background…"
 
 #: guyrapu/ui/escena_menu_fuente.py
 msgid "&Transformar"
@@ -13556,10 +13759,6 @@ msgid "Arch&ivo:"
 msgstr "&File:"
 
 #: guyrapu/ui/escena_propiedades.py
-msgid "E&xaminar…"
-msgstr "&Browse…"
-
-#: guyrapu/ui/escena_propiedades.py
 msgid "&Examinar…"
 msgstr "&Browse…"
 
@@ -13570,10 +13769,6 @@ msgstr "&Loop"
 #: guyrapu/ui/escena_propiedades.py
 msgid "Elegir archivo"
 msgstr "Choose file"
-
-#: guyrapu/ui/escena_propiedades.py
-msgid "Archivos"
-msgstr "Files"
 
 #: guyrapu/ui/escena_propiedades.py
 msgid ""
@@ -17351,10 +17546,6 @@ msgid "{accion}: pulsa la combinación"
 msgstr "{accion}: press the combination"
 
 #: guyrapu/ui/preferencias_atajos.py
-msgid "Sin cambios"
-msgstr "No changes"
-
-#: guyrapu/ui/preferencias_atajos.py
 msgid "Atajos restablecidos a los valores de fábrica. Se aplican al pulsar Guardar."
 msgstr "Shortcuts reset to factory defaults. They apply when you press Save."
 
@@ -18425,17 +18616,9 @@ msgstr "(no voices installed: use Manage voices)"
 msgid "&Motor de voz:"
 msgstr "Voice &engine:"
 
-#: guyrapu/ui/preferencias_voz.py guyrapu/ui/voces_ventana.py
-msgid "Motor de voz"
-msgstr "Voice engine"
-
 #: guyrapu/ui/preferencias_voz.py
 msgid "&Voz principal:"
 msgstr "&Main voice:"
-
-#: guyrapu/ui/preferencias_voz.py
-msgid "Voz principal"
-msgstr "Main voice"
 
 #: guyrapu/ui/preferencias_voz.py
 msgid "Admi&nistrar voces…"
@@ -18458,24 +18641,12 @@ msgid "Ve&locidad:"
 msgstr "Spee&d:"
 
 #: guyrapu/ui/preferencias_voz.py
-msgid "Velocidad de la voz"
-msgstr "Voice speed"
-
-#: guyrapu/ui/preferencias_voz.py
 msgid "Vol&umen:"
 msgstr "Vol&ume:"
 
 #: guyrapu/ui/preferencias_voz.py
-msgid "Volumen de la voz"
-msgstr "Voice volume"
-
-#: guyrapu/ui/preferencias_voz.py
 msgid "&Tono:"
 msgstr "&Voice pitch:"
-
-#: guyrapu/ui/preferencias_voz.py
-msgid "Tono de la voz"
-msgstr "Voice pitch"
 
 #: guyrapu/ui/preferencias_voz.py
 msgid "&Probar voz"
@@ -18510,14 +18681,6 @@ msgid "Límite de caracteres p&or sesión (0 sin límite):"
 msgstr "Character &limit per session (0 for no limit):"
 
 #: guyrapu/ui/preferencias_voz_eleven.py
-msgid "Límite de caracteres de ElevenLabs"
-msgstr "ElevenLabs character limit"
-
-#: guyrapu/ui/preferencias_voz_eleven.py
-msgid "Solo lo importante con ElevenLabs"
-msgstr "Only important things with ElevenLabs"
-
-#: guyrapu/ui/preferencias_voz_eleven.py
 msgid ""
 "U&sar ElevenLabs solo con Super Chats, miembros, cofres, propietario y "
 "moderadores"
@@ -18546,16 +18709,8 @@ msgid "Igual que el respaldo de la voz principal"
 msgstr "Same as the main voice backup"
 
 #: guyrapu/ui/preferencias_voz_secundaria.py
-msgid "Voz secundaria"
-msgstr "Secondary voice"
-
-#: guyrapu/ui/preferencias_voz_secundaria.py
 msgid "Motor de vo&z:"
 msgstr "Vo&ice engine:"
-
-#: guyrapu/ui/preferencias_voz_secundaria.py
-msgid "Motor de la voz secundaria"
-msgstr "Secondary voice engine"
 
 #: guyrapu/ui/preferencias_voz_secundaria.py
 msgid "Voz:"
@@ -18566,16 +18721,8 @@ msgid "Veloci&dad:"
 msgstr "S&peed:"
 
 #: guyrapu/ui/preferencias_voz_secundaria.py
-msgid "Velocidad de la voz secundaria"
-msgstr "Secondary voice speed"
-
-#: guyrapu/ui/preferencias_voz_secundaria.py
 msgid "Volum&en:"
 msgstr "V&olume:"
-
-#: guyrapu/ui/preferencias_voz_secundaria.py
-msgid "Volumen de la voz secundaria"
-msgstr "Secondary voice volume"
 
 #: guyrapu/ui/preferencias_voz_secundaria.py
 msgid "Proba&r voz secundaria"
@@ -19717,135 +19864,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#: guyrapu/obs/fondo_camara.py
-msgid ""
-"Falta el complemento de IA o una tela verde para eliminar el fondo de la "
-"cámara."
-msgstr "The AI plugin or a green screen is missing to remove the camera background."
-
-#: guyrapu/obs/fondo_opciones.py
-msgid "Eliminar el fondo"
-msgstr "Remove background"
-
-#: guyrapu/obs/fondo_opciones.py
-msgid "Desenfocar el fondo"
-msgstr "Blur background"
-
-#: guyrapu/obs/fondo_opciones.py
-msgid "falta el complemento"
-msgstr "plugin is missing"
-
-#: guyrapu/obs/fondo_opciones.py
-msgid "este OBS no la tiene"
-msgstr "this OBS doesn't have it"
-
-#: guyrapu/obs/fondo_opciones.py
-#, python-brace-format
-msgid "{nombre}: {descripcion}"
-msgstr "{nombre}: {descripcion}"
-
-#: guyrapu/obs/fondo_opciones.py
-#, python-brace-format
-msgid "{nombre}, {motivo}"
-msgstr "{nombre}, {motivo}"
-
-#: guyrapu/obs/fondo_opciones.py
-#, python-brace-format
-msgid "Fondo desenfocado, intensidad {intensidad}"
-msgstr "Background blurred, intensity {intensidad}"
-
-#: guyrapu/obs/fondo_opciones.py
-#, python-brace-format
-msgid "Imagen de fondo: {archivo}"
-msgstr "Background image: {archivo}"
-
-#: guyrapu/obs/fondo_opciones.py
-#, python-brace-format
-msgid "Vídeo de fondo: {archivo}"
-msgstr "Background video: {archivo}"
-
-#: guyrapu/obs/fondo_opciones.py
-#, python-brace-format
-msgid "Fondo eliminado con {forma}"
-msgstr "Background removed with {forma}"
-
-#: guyrapu/ui/escena_fondo.py
-#, python-brace-format
-msgid "Fondo de {camara}: {resumen}. {frase}"
-msgstr "Background of {camara}: {resumen}. {frase}"
-
-#: guyrapu/ui/escena_fondo.py
-msgid "Instalando el complemento de IA"
-msgstr "Installing the AI plugin"
-
-#: guyrapu/ui/escena_fondo.py
-msgid "Descargando el complemento de IA…"
-msgstr "Downloading the AI plugin…"
-
-#: guyrapu/ui/escena_fondo.py
-#, python-brace-format
-msgid "Descargando el complemento de IA: {porcentaje} por ciento."
-msgstr "Downloading the AI plugin: {porcentaje} percent."
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-msgid "No hay fondos de este tipo. Usa Examinar para elegir un archivo propio."
-msgstr "There are no backgrounds of this type. Use Browse to choose your own file."
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-#, python-brace-format
-msgid "Fondo de la cámara: {camara}"
-msgstr "Camera background: {camara}"
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-msgid "&Fondo:"
-msgstr "&Background:"
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-msgid "&Desenfoque:"
-msgstr "Bl&ur:"
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-msgid "&Galería:"
-msgstr "Ga&llery:"
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-msgid "&Archivo:"
-msgstr "&File:"
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-msgid "F&orma de eliminar el fondo:"
-msgstr "Removal &method:"
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-msgid "&Instalar complemento de IA…"
-msgstr "&Install AI plugin…"
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-msgid "Co&mprobación:"
-msgstr "Chec&k:"
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-msgid "Acep&tar"
-msgstr "Accep&t"
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-msgid "Elegir archivo de fondo"
-msgstr "Choose background file"
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-msgid "Elige un archivo para el fondo."
-msgstr "Choose a file for the background."
-
-#: guyrapu/ui/escena_fondo_dialogo.py
-msgid "Esa forma de eliminar el fondo no está disponible en este OBS."
-msgstr "That background removal method is not available in this OBS."
-
-#: guyrapu/ui/escena_menu_fuente.py
-msgid "&Fondo de la cámara…"
-msgstr "&Camera background…"
-
-#: guyrapu/obs/fondo_opciones.py
-msgid "IA"
-msgstr "AI"
 
