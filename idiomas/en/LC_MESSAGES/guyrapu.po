@@ -19969,3 +19969,20 @@ msgstr "Made for kids (YouTube disables the chat)"
 msgid "Permitir rebobinar el directo"
 msgstr "Allow live stream rewind"
 
+#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+msgid "Proveedor"
+msgstr "Provider"
+
+#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+msgid "Modelo"
+msgstr "Model"
+
+#: guyrapu/mcp/ajustes_mcp.py
+#, python-brace-format
+msgid ""
+"There is no key saved for {proveedor}. The user saves it in Preferences, "
+"Artificial intelligence."
+msgstr ""
+"There is no key saved for {proveedor}. The user saves it in Preferences, "
+"Artificial intelligence."
+

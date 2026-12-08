@@ -12,10 +12,13 @@ módulo en el momento de la llamada, nunca con un `from` directo.
 
 from __future__ import annotations
 
+import configparser
+
 from guyrapu.core import config as cfg
 from guyrapu.core import config_mcp
 from guyrapu.core import diagnostico
 from guyrapu.core import catalogo_ajustes
+from guyrapu.core import ajuste
 from guyrapu.core import paths
 from guyrapu.core.idioma import _
 from guyrapu.ui import encuadre_camara
@@ -55,11 +58,36 @@ def leer_ajuste(frame, entrada):
     leer = _DE_CONFIG_MCP.get(entrada.en_memoria)
     if leer is not None:
         return catalogo_ajustes.mostrado_desde_memoria(entrada, leer())
+    texto = _texto_del_ini(entrada)
+    if texto is not None:
+        try:
+            memoria = catalogo_ajustes.memoria_desde_ini(entrada, texto)
+        except (TypeError, ValueError):
+            return catalogo_ajustes.fabrica(entrada)
+        return catalogo_ajustes.mostrado_desde_memoria(entrada, memoria)
     return catalogo_ajustes.fabrica(entrada)
+
+
+def _texto_del_ini(entrada):
+    """El texto de la sección y la clave de la entrada en config.ini, o None."""
+    parser = configparser.ConfigParser(
+        interpolation=None, default_section="__none__")
+    try:
+        parser.read(paths.config_ini(), encoding="utf-8")
+    except (configparser.Error, OSError, UnicodeError):
+        return None
+    return parser.get(entrada.seccion, entrada.clave, fallback=None)
 
 
 def fuentes_del_momento(frame, entrada):
     """Las opciones de una fuente del momento, resueltas sin tocar la red."""
+    from guyrapu.ai import ajustes_ia
+    from guyrapu.ai import fuentes_ia
+    if entrada.fuente == ajuste.FUENTE_PROVEEDORES_IA:
+        return fuentes_ia.proveedores()
+    if entrada.fuente == ajuste.FUENTE_MODELOS_IA:
+        actuales = ajustes_ia.leer(paths.config_ini())
+        return fuentes_ia.modelos(actuales.proveedor, actuales.solo_gratis)
     from guyrapu.voice import motores
     if entrada.fuente == catalogo_ajustes.FUENTE_MOTORES_PRINCIPAL:
         return [m for m in motores.MOTORES if m != "elevenlabs"]

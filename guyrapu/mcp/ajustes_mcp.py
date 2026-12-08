@@ -55,6 +55,10 @@ ELEVENLABS = N_(
 MOTOR_NO_DISPONIBLE = N_(
     "The voice engine {motor} is not available on this computer."
 )
+FALTA_CLAVE_IA = N_(
+    "There is no key saved for {proveedor}. The user saves it in "
+    "Preferences, Artificial intelligence."
+)
 VALOR_NO_ACEPTADO = N_(
     "The value for {clave} is not accepted: expected {acepta}."
 )
@@ -273,6 +277,15 @@ def _buscar(clave):
         raise ValueError(_(DESCONOCIDA).format(clave=clave)) from None
 
 
+def _exigir_clave_ia(entrada, valor, contexto):
+    """Rechaza cambiar el proveedor de IA si no tiene clave guardada."""
+    if (entrada.seccion, entrada.clave) != ("ia", "proveedor"):
+        return
+    hay_clave = contexto.get("hay_clave_ia")
+    if hay_clave is not None and not hay_clave(valor):
+        raise ValueError(_(FALTA_CLAVE_IA).format(proveedor=valor))
+
+
 def cambiar(argumentos, contexto):
     """Cambia un ajuste y responde el valor anterior para deshacer."""
     clave = argumentos.get("key")
@@ -293,6 +306,7 @@ def cambiar(argumentos, contexto):
         listar_voces = contexto.get("voces_del_motor")
         if listar_voces is not None and not listar_voces(valor):
             raise ValueError(_(MOTOR_NO_DISPONIBLE).format(motor=valor))
+    _exigir_clave_ia(entrada, valor, contexto)
 
     anterior = contexto["leer_ajuste"](entrada)
     if valor == anterior:

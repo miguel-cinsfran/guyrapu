@@ -116,6 +116,11 @@ def _voces_del_motor(motor):
     return motores.listar_voces(motor)
 
 
+def _hay_clave_ia(proveedor):
+    from guyrapu.ai import claves
+    return claves.leer(proveedor) is not None
+
+
 def _atender(pedido, plazo, frame=None):
     return atender.atender(
         pedido,
@@ -129,6 +134,7 @@ def _atender(pedido, plazo, frame=None):
             "config": partial(_leer_config, frame),
             "fuentes_del_momento": partial(_fuentes_del_momento, frame),
             "voces_del_motor": _voces_del_motor,
+            "hay_clave_ia": _hay_clave_ia,
         },
         solo_mirar=config_mcp.solo_mirar,
         plazo=plazo,

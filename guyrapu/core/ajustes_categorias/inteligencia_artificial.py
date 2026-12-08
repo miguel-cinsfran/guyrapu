@@ -18,6 +18,14 @@ from guyrapu.core import categorias_preferencias
 from guyrapu.core.idioma import N_
 
 AJUSTES: tuple[ajuste.Ajuste, ...] = (
+    ajuste.Ajuste("ia", "proveedor", "ia_proveedor", str,
+                  rotulo=N_("Proveedor"),
+                  categoria=categorias_preferencias.INTELIGENCIA_ARTIFICIAL,
+                  fuente=ajuste.FUENTE_PROVEEDORES_IA),
+    ajuste.Ajuste("ia", "modelo", "ia_modelo", str,
+                  rotulo=N_("Modelo"),
+                  categoria=categorias_preferencias.INTELIGENCIA_ARTIFICIAL,
+                  fuente=ajuste.FUENTE_MODELOS_IA),
     ajuste.Ajuste("ia", "largo", "ia_largo", str,
                   opciones=(conversacion.CORTA, conversacion.MEDIA,
                             conversacion.LARGA),

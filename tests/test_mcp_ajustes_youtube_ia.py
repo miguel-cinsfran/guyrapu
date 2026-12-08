@@ -28,6 +28,7 @@ CLAVES_YOUTUBE = (
     "transmision.youtube_dvr",
 )
 CLAVES_IA = (
+    "ia.proveedor", "ia.modelo",
     "ia.largo", "ia.tiempo_espera", "ia.solo_gratis", "ia.decir_analizando",
 )
 
@@ -115,7 +116,7 @@ class TestListar(Base):
         self.assertEqual(filas["descargas.enumerar"]["values"],
                          ["true", "false"])
 
-    def test_p3_settings_list_muestra_los_cuatro_ajustes_de_ia(self):
+    def test_p3_settings_list_muestra_los_seis_ajustes_de_ia(self):
         respuesta, filas = _filas(_("Inteligencia artificial"), _contexto({}))
         self.assertEqual(tuple(filas), CLAVES_IA)
         self.assertNotIn(_("Inteligencia artificial"),
