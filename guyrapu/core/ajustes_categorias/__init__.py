@@ -6,6 +6,7 @@ Sumar una categoría al catálogo es sumar su módulo y su entrada acá.
 """
 
 from guyrapu.core.ajustes_categorias import aplicaciones_de_ia
+from guyrapu.core.ajustes_categorias import camara
 from guyrapu.core.ajustes_categorias import cola_de_lectura
 from guyrapu.core.ajustes_categorias import conexion
 from guyrapu.core.ajustes_categorias import eventos_del_directo
@@ -27,6 +28,7 @@ MODULOS = (
     conexion,
     aplicaciones_de_ia,
     obs,
+    camara,
     reproductor,
     musica,
 )

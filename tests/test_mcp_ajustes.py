@@ -140,7 +140,6 @@ class TestListar(unittest.TestCase):
             categorias_preferencias.ESTADO,
             categorias_preferencias.YOUTUBE,
             categorias_preferencias.INTELIGENCIA_ARTIFICIAL,
-            categorias_preferencias.CAMARA,
             categorias_preferencias.DESCARGAS,
         )]
         self.assertEqual(respuesta["not_available"], esperadas)

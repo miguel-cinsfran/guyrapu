@@ -23,7 +23,7 @@ from tests.rutas_temporales import redirigir_rutas
 class TestCatalogo(unittest.TestCase):
 
     def test_una_entrada_por_fila_sin_repetir(self):
-        self.assertEqual(len(cat.AJUSTES), 72)
+        self.assertEqual(len(cat.AJUSTES), 81)
         claves = [(a.seccion, a.clave) for a in cat.AJUSTES]
         self.assertEqual(len(claves), len(set(claves)))
         for entrada in cat.AJUSTES:
@@ -151,14 +151,19 @@ class TestCatalogoContraTabla(unittest.TestCase):
         entradas = {(a.seccion, a.clave) for a in cat.AJUSTES}
         self.assertTrue(filas <= entradas)
         self.assertEqual(entradas - filas, {
-            ("voz", clave) for clave in (
+            *{("transmision", clave) for clave in (
+                "clips_chat", "clips_chat_espera", "seguir_ventana_activa",
+                "mantener_diseno", "avisar_encuadre", "camara_invertir",
+                "guia_timbre", "camara_atajos_globales",
+                "escena_atajos_globales")},
+            *{("voz", clave) for clave in (
                 "motor", "voz", "velocidad_voz", "volumen", "tono",
                 "motor_secundaria", "voz_secundaria",
                 "velocidad_secundaria", "volumen_secundaria",
-                "elevenlabs_tope", "elevenlabs_solo_importantes")} | {
-            ("musica", clave) for clave in (
+                "elevenlabs_tope", "elevenlabs_solo_importantes")},
+            *{("musica", clave) for clave in (
                 "pedidos_donde", "pedidos_duracion", "pedidos_persona",
-                "pedidos_total", "pedidos_responder", "pedidos_bloquear")})
+                "pedidos_total", "pedidos_responder", "pedidos_bloquear")}})
 
     def test_fila_coincide_con_la_entrada(self):
         entradas = {(a.seccion, a.clave): a for a in cat.AJUSTES}

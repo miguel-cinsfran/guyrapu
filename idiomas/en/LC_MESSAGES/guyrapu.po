@@ -1994,6 +1994,26 @@ msgstr "Add sources and change what they capture while transmitting"
 msgid "Avisar los cambios de la aplicación de IA"
 msgstr "Notify changes made by the AI application"
 
+#: guyrapu/core/ajustes_categorias/camara.py guyrapu/core/registro_atajos.py
+msgid "Avisar si el rostro queda fuera del encuadre"
+msgstr "Notify when the face leaves the frame"
+
+#: guyrapu/core/ajustes_categorias/camara.py
+msgid "Invertir izquierda y derecha"
+msgstr "Invert left and right"
+
+#: guyrapu/core/ajustes_categorias/camara.py guyrapu/ui/preferencias_camara.py
+msgid "Sonido de la guía"
+msgstr "Guide sound"
+
+#: guyrapu/core/ajustes_categorias/camara.py
+msgid "Usar atajos de cámara en cualquier aplicación"
+msgstr "Use camera shortcuts in any application"
+
+#: guyrapu/core/ajustes_categorias/camara.py
+msgid "Describir la escena y consultar a la IA en cualquier aplicación"
+msgstr "Describe the scene and ask the AI from any application"
+
 #: guyrapu/core/ajustes_categorias/cola_de_lectura.py
 #: guyrapu/ui/preferencias_cola.py
 msgid "Tamaño máximo de la cola"
@@ -2189,6 +2209,22 @@ msgstr "Warn if OBS is overloaded"
 #: guyrapu/core/ajustes_categorias/obs.py
 msgid "Mostrar en el título de la ventana si se transmite o se graba"
 msgstr "Show streaming or recording in the title of the window"
+
+#: guyrapu/core/ajustes_categorias/obs.py
+msgid "Permitir !clip en el chat"
+msgstr "Allow !clip in chat"
+
+#: guyrapu/core/ajustes_categorias/obs.py
+msgid "Espera entre clips del chat (minutos)"
+msgstr "Wait between chat clips (minutes)"
+
+#: guyrapu/core/ajustes_categorias/obs.py guyrapu/ui/preferencias_transmision.py
+msgid "Captura de ventana que sigue la ventana activa"
+msgstr "Window capture that follows the active window"
+
+#: guyrapu/core/ajustes_categorias/obs.py guyrapu/ui/preferencias_transmision.py
+msgid "Mantener diseño de la escena al aire"
+msgstr "Keep layout of the on-air scene"
 
 #: guyrapu/core/ajustes_categorias/reproductor.py
 msgid "Reproducir audio automáticamente al conectar"
@@ -3458,10 +3494,6 @@ msgstr "Ask the AI about the scene"
 #: guyrapu/core/registro_atajos.py
 msgid "Anunciar encuadre de cámara"
 msgstr "Announce camera framing"
-
-#: guyrapu/core/registro_atajos.py
-msgid "Avisar si el rostro queda fuera del encuadre"
-msgstr "Notify when the face leaves the frame"
 
 #: guyrapu/core/registro_atajos.py
 msgid "Mostrar u ocultar la cámara"
@@ -17595,10 +17627,6 @@ msgid "8 bits"
 msgstr "8-bit"
 
 #: guyrapu/ui/preferencias_camara.py
-msgid "Sonido de la guía"
-msgstr "Guide sound"
-
-#: guyrapu/ui/preferencias_camara.py
 msgid "Usar atajos de cámara en cualquier a&plicación"
 msgstr "Use camera shortcuts in any a&pplication"
 
@@ -18580,16 +18608,8 @@ msgid "Captura de ventana que &sigue la ventana activa"
 msgstr "Window capture that &follows the active window"
 
 #: guyrapu/ui/preferencias_transmision.py
-msgid "Captura de ventana que sigue la ventana activa"
-msgstr "Window capture that follows the active window"
-
-#: guyrapu/ui/preferencias_transmision.py
 msgid "&Mantener diseño de la escena al aire"
 msgstr "&Keep layout of the on-air scene"
-
-#: guyrapu/ui/preferencias_transmision.py
-msgid "Mantener diseño de la escena al aire"
-msgstr "Keep layout of the on-air scene"
 
 #: guyrapu/ui/preferencias_transmision.py
 msgid "Espe&ra entre clips del chat (minutos):"
