@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from guyrapu.core import ajuste
 from guyrapu.core import categorias_preferencias
+from guyrapu.core import config_musica
 from guyrapu.core import musica_decir
 from guyrapu.core.idioma import N_
 
@@ -53,5 +54,24 @@ AJUSTES: tuple[ajuste.Ajuste, ...] = (
                   categoria=categorias_preferencias.MUSICA),
     ajuste.Ajuste("musica", "teclas_multimedia", "musica_teclas_multimedia", bool,
                   rotulo=N_("Usar teclas multimedia del teclado"),
+                  categoria=categorias_preferencias.MUSICA),
+    ajuste.Ajuste("musica", "pedidos_donde", "musica_pedidos_donde", str,
+                  opciones=config_musica.PEDIDOS_DONDES,
+                  rotulo=N_("Reproducir pedidos"),
+                  categoria=categorias_preferencias.MUSICA),
+    ajuste.Ajuste("musica", "pedidos_duracion", "musica_pedidos_duracion", int, 1, 60,
+                  rotulo=N_("Duración máxima de un pedido, en minutos"),
+                  categoria=categorias_preferencias.MUSICA),
+    ajuste.Ajuste("musica", "pedidos_persona", "musica_pedidos_persona", int, 1, 10,
+                  rotulo=N_("Pedidos pendientes por persona"),
+                  categoria=categorias_preferencias.MUSICA),
+    ajuste.Ajuste("musica", "pedidos_total", "musica_pedidos_total", int, 1, 50,
+                  rotulo=N_("Pedidos pendientes en total"),
+                  categoria=categorias_preferencias.MUSICA),
+    ajuste.Ajuste("musica", "pedidos_responder", "musica_pedidos_responder", bool,
+                  rotulo=N_("Responder en el chat cuando un pedido no se agrega"),
+                  categoria=categorias_preferencias.MUSICA),
+    ajuste.Ajuste("musica", "pedidos_bloquear", "musica_pedidos_bloquear", bool,
+                  rotulo=N_("Rechazar temas con palabras bloqueadas"),
                   categoria=categorias_preferencias.MUSICA),
 )
