@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from guyrapu.core import ajustes_categorias
 from guyrapu.core import catalogo_ajustes as cat
 from guyrapu.core import categorias_preferencias
 from guyrapu.core import config
@@ -76,6 +77,27 @@ class TestCatalogo(unittest.TestCase):
         with self.assertRaises(ValueError):
             ajustes_mcp.cambiar(
                 {"key": "mcp.fuentes_en_vivo", "value": "false"}, contexto)
+
+
+class TestModulosPorCategoria(unittest.TestCase):
+    """Cada módulo declara una categoría y el catálogo los junta todos."""
+
+    def test_cada_modulo_declara_solo_su_categoria(self):
+        vistos = set()
+        for modulo in ajustes_categorias.MODULOS:
+            with self.subTest(modulo=modulo.__name__):
+                categorias = {entrada.categoria for entrada in modulo.AJUSTES}
+                self.assertEqual(len(categorias), 1)
+                categoria = categorias.pop()
+                self.assertNotIn(categoria, vistos)
+                vistos.add(categoria)
+
+    def test_el_catalogo_es_la_concatenacion_de_los_modulos(self):
+        esperadas = tuple(
+            entrada
+            for modulo in ajustes_categorias.MODULOS
+            for entrada in modulo.AJUSTES)
+        self.assertEqual(cat.AJUSTES, esperadas)
 
 
 class TestFabrica(unittest.TestCase):

@@ -1977,6 +1977,284 @@ msgstr "unknown reason"
 msgid "La actualización no se completó: {motivo}. Sigue la versión {actual}."
 msgstr "The update did not complete: {motivo}. Version {actual} is still installed."
 
+#: guyrapu/core/ajustes_categorias/aplicaciones_de_ia.py
+msgid "Permitir que una aplicación de IA de este equipo use Guyrapu"
+msgstr "Allow an AI application on this computer to use Guyrapu"
+
+#: guyrapu/core/ajustes_categorias/aplicaciones_de_ia.py
+msgid "Solo mirar: la aplicación de IA no puede cambiar nada"
+msgstr "View only: the AI application cannot change anything"
+
+#: guyrapu/core/ajustes_categorias/aplicaciones_de_ia.py
+msgid "Agregar fuentes y cambiar lo que capturan mientras transmites"
+msgstr "Add sources and change what they capture while transmitting"
+
+#: guyrapu/core/ajustes_categorias/aplicaciones_de_ia.py
+#: guyrapu/ui/preferencias_mcp.py
+msgid "Avisar los cambios de la aplicación de IA"
+msgstr "Notify changes made by the AI application"
+
+#: guyrapu/core/ajustes_categorias/cola_de_lectura.py
+#: guyrapu/ui/preferencias_cola.py
+msgid "Tamaño máximo de la cola"
+msgstr "Maximum queue size"
+
+#: guyrapu/core/ajustes_categorias/cola_de_lectura.py
+#: guyrapu/ui/preferencias_cola.py
+msgid "Leer solo el nombre desde esta cantidad de mensajes en cola"
+msgstr "Read only the name from this many queued messages"
+
+#: guyrapu/core/ajustes_categorias/conexion.py
+msgid "Reconectar automáticamente"
+msgstr "Reconnect automatically"
+
+#: guyrapu/core/ajustes_categorias/conexion.py
+msgid "Espera máxima entre intentos, en segundos"
+msgstr "Maximum wait between tries, in seconds"
+
+#: guyrapu/core/ajustes_categorias/conexion.py
+msgid "Número máximo de intentos"
+msgstr "Maximum number of tries"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Agrupar entradas"
+msgstr "Group joins"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Agrupar entradas durante (segundos)"
+msgstr "Group joins for (seconds)"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Avisar al momento la primera entrada"
+msgstr "Notify the first join immediately"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Agrupar me gusta"
+msgstr "Group likes"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Agrupar me gusta durante (segundos)"
+msgstr "Group likes for (seconds)"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Sonido propio de cada plataforma"
+msgstr "Each platform's own sound"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+#: guyrapu/ui/preferencias_eventos.py
+msgid "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats"
+msgstr "Announce which platform each message has when there are multiple chats"
+
+#: guyrapu/core/ajustes_categorias/general.py guyrapu/ui/preferencias_general.py
+#: guyrapu/ui/voces_ventana.py
+msgid "Idioma"
+msgstr "Language"
+
+#: guyrapu/core/ajustes_categorias/general.py guyrapu/ui/preferencias_general.py
+msgid "Mostrar avisos importantes también en un cuadro de mensaje"
+msgstr "Also show important notices in a message box"
+
+#: guyrapu/core/ajustes_categorias/general.py guyrapu/ui/preferencias_general.py
+msgid "Buscar actualizaciones al iniciar"
+msgstr "Check for updates at startup"
+
+#: guyrapu/core/ajustes_categorias/general.py guyrapu/ui/preferencias_general.py
+msgid "Preguntar antes de salir si hay un chat conectado o una transmisión en curso"
+msgstr "Ask before quitting if a chat is connected or a broadcast is in progress"
+
+#: guyrapu/core/ajustes_categorias/general.py guyrapu/ui/preferencias_general.py
+msgid "Reproducir sonido de inicio"
+msgstr "Play startup sound"
+
+#: guyrapu/core/ajustes_categorias/general.py guyrapu/ui/preferencias_general.py
+msgid "Guardar un registro detallado para diagnosticar errores"
+msgstr "Save a detailed log for diagnosing errors"
+
+#: guyrapu/core/ajustes_categorias/interfaz.py
+msgid "Tamaño de letra del chat"
+msgstr "Font size"
+
+#: guyrapu/core/ajustes_categorias/interfaz.py
+msgid "Mostrar total de Super Chats en la barra de estado"
+msgstr "Show the Super Chat total in the status bar"
+
+#: guyrapu/core/ajustes_categorias/interfaz.py
+msgid "Mostrar pestaña de información del vídeo"
+msgstr "Show the video information tab"
+
+#: guyrapu/core/ajustes_categorias/lectura.py
+msgid "Omitir emojis en la lista y al leer"
+msgstr "Skip emojis in the list and when reading"
+
+#: guyrapu/core/ajustes_categorias/lectura.py
+msgid "Omitir enlaces al leer"
+msgstr "Skip links when reading"
+
+#: guyrapu/core/ajustes_categorias/lectura.py
+msgid "Longitud máxima del mensaje (caracteres)"
+msgstr "Maximum message length (characters)"
+
+#: guyrapu/core/ajustes_categorias/lectura.py guyrapu/ui/preferencias_lectura.py
+msgid "Leer los mensajes recientes con"
+msgstr "Read recent messages with"
+
+#: guyrapu/core/ajustes_categorias/lectura.py
+msgid "Usar atajos del chat en cualquier aplicación"
+msgstr "Use chat shortcuts in any application"
+
+#: guyrapu/core/ajustes_categorias/lectura.py guyrapu/ui/preferencias_lectura.py
+msgid "Traducir chat"
+msgstr "Translate chat"
+
+#: guyrapu/core/ajustes_categorias/lectura.py guyrapu/ui/preferencias_lectura.py
+msgid "Traducir"
+msgstr "Translate"
+
+#: guyrapu/core/ajustes_categorias/lectura.py guyrapu/ui/preferencias_lectura.py
+msgid "Idioma original"
+msgstr "Original language"
+
+#: guyrapu/core/ajustes_categorias/lectura.py guyrapu/ui/preferencias_lectura.py
+msgid "Traducir al"
+msgstr "Translate to"
+
+#: guyrapu/core/ajustes_categorias/musica.py
+msgid "Orden aleatorio"
+msgstr "Shuffle"
+
+#: guyrapu/core/ajustes_categorias/musica.py
+msgid "Repetir"
+msgstr "Repeat"
+
+#: guyrapu/core/ajustes_categorias/musica.py
+msgid "Recordar última lista al abrir"
+msgstr "Remember the last playlist on open"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Fundido entre canciones, en segundos"
+msgstr "Crossfade between songs, in seconds"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Anunciar al cambiar de canción"
+msgstr "Announce when the song changes"
+
+#: guyrapu/core/ajustes_categorias/musica.py
+msgid "Anunciar pausa, reanudación y vuelta al comienzo"
+msgstr "Announce pause, resume, and restart"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Volumen de la música"
+msgstr "Music volume"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Igualar volumen de las canciones"
+msgstr "Match song volume"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Preguntar al abrir Música si igualar el volumen"
+msgstr "Ask when opening Music whether to match volume"
+
+#: guyrapu/core/ajustes_categorias/musica.py
+msgid "Bajar música mientras habla la voz"
+msgstr "Lower music while the voice speaks"
+
+#: guyrapu/core/ajustes_categorias/musica.py
+msgid "Bajar música mientras suena un medio"
+msgstr "Lower music while media plays"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Volumen de la música al bajarla"
+msgstr "Music volume when lowered"
+
+#: guyrapu/core/ajustes_categorias/musica.py
+msgid "Usar atajos de música en cualquier aplicación"
+msgstr "Use music shortcuts in any application"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Usar teclas multimedia del teclado"
+msgstr "Use keyboard media keys"
+
+#: guyrapu/core/ajustes_categorias/obs.py guyrapu/ui/preferencias_transmision.py
+msgid "Puerto del chat en el vídeo"
+msgstr "Chat on video port"
+
+#: guyrapu/core/ajustes_categorias/obs.py
+msgid "Avisar si OBS se sobrecarga"
+msgstr "Warn if OBS is overloaded"
+
+#: guyrapu/core/ajustes_categorias/obs.py
+msgid "Mostrar en el título de la ventana si se transmite o se graba"
+msgstr "Show streaming or recording in the title of the window"
+
+#: guyrapu/core/ajustes_categorias/reproductor.py
+msgid "Reproducir audio automáticamente al conectar"
+msgstr "Play audio automatically on connect"
+
+#: guyrapu/core/ajustes_categorias/reproductor.py
+msgid "Reproducir solo el audio, sin imagen"
+msgstr "Play sound only, without the picture"
+
+#: guyrapu/core/ajustes_categorias/reproductor.py guyrapu/player/reproductor.py
+msgid "Mostrar botones del reproductor"
+msgstr "Show player buttons"
+
+#: guyrapu/core/ajustes_categorias/reproductor.py
+msgid "Tamaño máximo de la caché de vídeo, en megabytes"
+msgstr "Maximum video cache size, in megabytes"
+
+#: guyrapu/core/ajustes_categorias/voces.py guyrapu/ui/preferencias_voz.py
+#: guyrapu/ui/voces_ventana.py
+msgid "Motor de voz"
+msgstr "Voice engine"
+
+#: guyrapu/core/ajustes_categorias/voces.py guyrapu/ui/preferencias_voz.py
+msgid "Voz principal"
+msgstr "Main voice"
+
+#: guyrapu/core/ajustes_categorias/voces.py guyrapu/ui/preferencias_voz.py
+msgid "Velocidad de la voz"
+msgstr "Voice speed"
+
+#: guyrapu/core/ajustes_categorias/voces.py guyrapu/ui/preferencias_voz.py
+msgid "Volumen de la voz"
+msgstr "Voice volume"
+
+#: guyrapu/core/ajustes_categorias/voces.py guyrapu/ui/preferencias_voz.py
+msgid "Tono de la voz"
+msgstr "Voice pitch"
+
+#: guyrapu/core/ajustes_categorias/voces.py
+#: guyrapu/ui/preferencias_voz_secundaria.py
+msgid "Motor de la voz secundaria"
+msgstr "Secondary voice engine"
+
+#: guyrapu/core/ajustes_categorias/voces.py
+#: guyrapu/ui/preferencias_voz_secundaria.py
+msgid "Voz secundaria"
+msgstr "Secondary voice"
+
+#: guyrapu/core/ajustes_categorias/voces.py
+#: guyrapu/ui/preferencias_voz_secundaria.py
+msgid "Velocidad de la voz secundaria"
+msgstr "Secondary voice speed"
+
+#: guyrapu/core/ajustes_categorias/voces.py
+#: guyrapu/ui/preferencias_voz_secundaria.py
+msgid "Volumen de la voz secundaria"
+msgstr "Secondary voice volume"
+
+#: guyrapu/core/ajustes_categorias/voces.py guyrapu/ui/preferencias_voz_eleven.py
+msgid "Límite de caracteres de ElevenLabs"
+msgstr "ElevenLabs character limit"
+
+#: guyrapu/core/ajustes_categorias/voces.py guyrapu/ui/preferencias_voz_eleven.py
+msgid "Solo lo importante con ElevenLabs"
+msgstr "Only important things with ElevenLabs"
+
 #. Traductores: tope superior del valor que se acaba de ajustar.
 #: guyrapu/core/anuncio_ajuste.py
 msgid ", máximo"
@@ -2164,272 +2442,6 @@ msgstr "List only"
 #: guyrapu/core/avisos_tiktok.py guyrapu/core/eventos_sonido.py
 msgid "Desactivado"
 msgstr "Off"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Tamaño de letra del chat"
-msgstr "Font size"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Mostrar total de Super Chats en la barra de estado"
-msgstr "Show the Super Chat total in the status bar"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Mostrar pestaña de información del vídeo"
-msgstr "Show the video information tab"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Reproducir audio automáticamente al conectar"
-msgstr "Play audio automatically on connect"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Reproducir solo el audio, sin imagen"
-msgstr "Play sound only, without the picture"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/player/reproductor.py
-msgid "Mostrar botones del reproductor"
-msgstr "Show player buttons"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Tamaño máximo de la caché de vídeo, en megabytes"
-msgstr "Maximum video cache size, in megabytes"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_general.py
-#: guyrapu/ui/voces_ventana.py
-msgid "Idioma"
-msgstr "Language"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_general.py
-msgid "Mostrar avisos importantes también en un cuadro de mensaje"
-msgstr "Also show important notices in a message box"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Omitir emojis en la lista y al leer"
-msgstr "Skip emojis in the list and when reading"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Omitir enlaces al leer"
-msgstr "Skip links when reading"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Longitud máxima del mensaje (caracteres)"
-msgstr "Maximum message length (characters)"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_lectura.py
-msgid "Leer los mensajes recientes con"
-msgstr "Read recent messages with"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Usar atajos del chat en cualquier aplicación"
-msgstr "Use chat shortcuts in any application"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_lectura.py
-msgid "Traducir chat"
-msgstr "Translate chat"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_lectura.py
-msgid "Traducir"
-msgstr "Translate"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_lectura.py
-msgid "Idioma original"
-msgstr "Original language"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_lectura.py
-msgid "Traducir al"
-msgstr "Translate to"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_eventos.py
-msgid "Agrupar entradas"
-msgstr "Group joins"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Agrupar entradas durante (segundos)"
-msgstr "Group joins for (seconds)"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_eventos.py
-msgid "Avisar al momento la primera entrada"
-msgstr "Notify the first join immediately"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_eventos.py
-msgid "Agrupar me gusta"
-msgstr "Group likes"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Agrupar me gusta durante (segundos)"
-msgstr "Group likes for (seconds)"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_eventos.py
-msgid "Sonido propio de cada plataforma"
-msgstr "Each platform's own sound"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_eventos.py
-msgid "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats"
-msgstr "Announce which platform each message has when there are multiple chats"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_cola.py
-msgid "Tamaño máximo de la cola"
-msgstr "Maximum queue size"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_cola.py
-msgid "Leer solo el nombre desde esta cantidad de mensajes en cola"
-msgstr "Read only the name from this many queued messages"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Reconectar automáticamente"
-msgstr "Reconnect automatically"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Espera máxima entre intentos, en segundos"
-msgstr "Maximum wait between tries, in seconds"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Número máximo de intentos"
-msgstr "Maximum number of tries"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_general.py
-msgid "Buscar actualizaciones al iniciar"
-msgstr "Check for updates at startup"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_general.py
-msgid "Preguntar antes de salir si hay un chat conectado o una transmisión en curso"
-msgstr "Ask before quitting if a chat is connected or a broadcast is in progress"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_general.py
-msgid "Reproducir sonido de inicio"
-msgstr "Play startup sound"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_general.py
-msgid "Guardar un registro detallado para diagnosticar errores"
-msgstr "Save a detailed log for diagnosing errors"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_transmision.py
-msgid "Puerto del chat en el vídeo"
-msgstr "Chat on video port"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Avisar si OBS se sobrecarga"
-msgstr "Warn if OBS is overloaded"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Mostrar en el título de la ventana si se transmite o se graba"
-msgstr "Show streaming or recording in the title of the window"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Orden aleatorio"
-msgstr "Shuffle"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Repetir"
-msgstr "Repeat"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Recordar última lista al abrir"
-msgstr "Remember the last playlist on open"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
-msgid "Fundido entre canciones, en segundos"
-msgstr "Crossfade between songs, in seconds"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
-msgid "Anunciar al cambiar de canción"
-msgstr "Announce when the song changes"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Anunciar pausa, reanudación y vuelta al comienzo"
-msgstr "Announce pause, resume, and restart"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
-msgid "Volumen de la música"
-msgstr "Music volume"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
-msgid "Igualar volumen de las canciones"
-msgstr "Match song volume"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
-msgid "Preguntar al abrir Música si igualar el volumen"
-msgstr "Ask when opening Music whether to match volume"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Bajar música mientras habla la voz"
-msgstr "Lower music while the voice speaks"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Bajar música mientras suena un medio"
-msgstr "Lower music while media plays"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
-msgid "Volumen de la música al bajarla"
-msgstr "Music volume when lowered"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Usar atajos de música en cualquier aplicación"
-msgstr "Use music shortcuts in any application"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_musica.py
-msgid "Usar teclas multimedia del teclado"
-msgstr "Use keyboard media keys"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Permitir que una aplicación de IA de este equipo use Guyrapu"
-msgstr "Allow an AI application on this computer to use Guyrapu"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Solo mirar: la aplicación de IA no puede cambiar nada"
-msgstr "View only: the AI application cannot change anything"
-
-#: guyrapu/core/catalogo_ajustes.py
-msgid "Agregar fuentes y cambiar lo que capturan mientras transmites"
-msgstr "Add sources and change what they capture while transmitting"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_mcp.py
-msgid "Avisar los cambios de la aplicación de IA"
-msgstr "Notify changes made by the AI application"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz.py
-#: guyrapu/ui/voces_ventana.py
-msgid "Motor de voz"
-msgstr "Voice engine"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz.py
-msgid "Voz principal"
-msgstr "Main voice"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz.py
-msgid "Velocidad de la voz"
-msgstr "Voice speed"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz.py
-msgid "Volumen de la voz"
-msgstr "Voice volume"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz.py
-msgid "Tono de la voz"
-msgstr "Voice pitch"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz_secundaria.py
-msgid "Motor de la voz secundaria"
-msgstr "Secondary voice engine"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz_secundaria.py
-msgid "Voz secundaria"
-msgstr "Secondary voice"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz_secundaria.py
-msgid "Velocidad de la voz secundaria"
-msgstr "Secondary voice speed"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz_secundaria.py
-msgid "Volumen de la voz secundaria"
-msgstr "Secondary voice volume"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz_eleven.py
-msgid "Límite de caracteres de ElevenLabs"
-msgstr "ElevenLabs character limit"
-
-#: guyrapu/core/catalogo_ajustes.py guyrapu/ui/preferencias_voz_eleven.py
-msgid "Solo lo importante con ElevenLabs"
-msgstr "Only important things with ElevenLabs"
 
 #: guyrapu/core/categorias_preferencias.py guyrapu/ui/obs_ventana.py
 msgid "General"
