@@ -19941,3 +19941,31 @@ msgstr "Alert for battles"
 msgid "Aviso de comandos del chat"
 msgstr "Alert for chat commands"
 
+#: guyrapu/core/ajustes_categorias/descargas.py
+msgid "Numerar archivos de listas"
+msgstr "Number files in playlists"
+
+#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+msgid "Extensión de la respuesta"
+msgstr "Response length"
+
+#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+msgid "Tiempo de espera en segundos"
+msgstr "Wait time in seconds"
+
+#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+msgid "Solo gratuitos"
+msgstr "Free only"
+
+#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+msgid "Anunciar «Analizando» mientras espera"
+msgstr "Announce “Analyzing” while waiting"
+
+#: guyrapu/core/ajustes_categorias/youtube.py
+msgid "Creado para niños (YouTube desactiva el chat)"
+msgstr "Made for kids (YouTube disables the chat)"
+
+#: guyrapu/core/ajustes_categorias/youtube.py
+msgid "Permitir rebobinar el directo"
+msgstr "Allow live stream rewind"
+

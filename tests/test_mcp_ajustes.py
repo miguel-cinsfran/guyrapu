@@ -138,9 +138,6 @@ class TestListar(unittest.TestCase):
             categorias_preferencias.ATAJOS,
             categorias_preferencias.FILTROS,
             categorias_preferencias.ESTADO,
-            categorias_preferencias.YOUTUBE,
-            categorias_preferencias.INTELIGENCIA_ARTIFICIAL,
-            categorias_preferencias.DESCARGAS,
         )]
         self.assertEqual(respuesta["not_available"], esperadas)
         nota = respuesta["not_available_note"]

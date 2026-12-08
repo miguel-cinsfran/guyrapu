@@ -23,7 +23,7 @@ from tests.rutas_temporales import redirigir_rutas
 class TestCatalogo(unittest.TestCase):
 
     def test_una_entrada_por_fila_sin_repetir(self):
-        self.assertEqual(len(cat.AJUSTES), 94)
+        self.assertEqual(len(cat.AJUSTES), 104)
         claves = [(a.seccion, a.clave) for a in cat.AJUSTES]
         self.assertEqual(len(claves), len(set(claves)))
         for entrada in cat.AJUSTES:
@@ -168,7 +168,17 @@ class TestCatalogoContraTabla(unittest.TestCase):
                 "superchat", "miembro", "entrada", "me_gusta", "seguir",
                 "compartir", "cofre", "encuesta", "meta", "batalla",
                 "comando")},
-            ("lectura", "formato_prefijo"), ("cola", "estrategia")})
+            ("lectura", "formato_prefijo"), ("cola", "estrategia"),
+            ("transmision", "youtube_privacidad"),
+            ("transmision", "youtube_latencia"),
+            ("transmision", "youtube_categoria"),
+            ("transmision", "youtube_ninos"),
+            ("transmision", "youtube_dvr"),
+            ("descargas", "enumerar"),
+            ("ia", "largo"),
+            ("ia", "tiempo_espera"),
+            ("ia", "solo_gratis"),
+            ("ia", "decir_analizando")})
 
     def test_fila_coincide_con_la_entrada(self):
         entradas = {(a.seccion, a.clave): a for a in cat.AJUSTES}
@@ -215,7 +225,8 @@ class TestAcotadoEnLaCarga(unittest.TestCase):
                 return config.cargar_configuracion()
 
     def _numericos(self):
-        return [a for a in cat.AJUSTES if a.tipo is int]
+        # [ia] lo lee ajustes_ia en cada uso, no config.cargar_configuracion.
+        return [a for a in cat.AJUSTES if a.tipo is int and a.seccion != "ia"]
 
     def test_por_debajo_del_minimo_se_acota(self):
         valores = {(a.seccion, a.clave): str(a.minimo - 1)
@@ -236,9 +247,11 @@ class TestAcotadoEnLaCarga(unittest.TestCase):
                     entrada, cargada[entrada.en_memoria]), entrada.maximo)
 
     def test_opcion_desconocida_da_la_fabrica(self):
-        # [mcp] lo lee config_mcp en cada uso, no config.cargar_configuracion.
+        # [mcp] y [ia] los leen config_mcp y ajustes_ia en cada uso, no
+        # config.cargar_configuracion.
         con_opciones = [a for a in cat.AJUSTES
-                        if a.opciones is not None and a.seccion != "mcp"]
+                        if a.opciones is not None
+                        and a.seccion not in ("mcp", "ia")]
         valores = {(a.seccion, a.clave): "no_permitido"
                    for a in con_opciones}
         cargada = self._cargar(valores)
