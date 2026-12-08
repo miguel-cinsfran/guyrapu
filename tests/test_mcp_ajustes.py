@@ -355,7 +355,7 @@ class TestAplicador(unittest.TestCase):
         self.assertEqual(frame._config["tamanio_fuente_chat"], 18)
         self.assertIn("tamanio_fuente_chat = 18",
                       (self.datos / "config.ini").read_text(encoding="utf-8"))
-        aplicar.assert_called_once_with(frame)
+        aplicar.assert_called_once_with(frame, anunciar=False)
 
 
 class TestSoloMirar(unittest.TestCase):

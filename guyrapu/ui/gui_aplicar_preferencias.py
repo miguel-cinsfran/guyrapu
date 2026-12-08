@@ -78,8 +78,8 @@ def aplicar_ajuste(frame, entrada, texto):
     """Cambia un ajuste suelto como Guardar de Preferencias.
 
     Escribe la clave en config.ini, actualiza la config en memoria y aplica en
-    caliente por el mismo camino que Guardar. Devuelve el valor anterior en
-    la escala que se muestra.
+    caliente sin anunciar: el aviso lo da quien pidió el cambio. Devuelve el
+    valor anterior en la escala que se muestra.
     """
     anterior = leer_ajuste(frame, entrada)
     if not cfg.guardar_opciones(
@@ -88,7 +88,7 @@ def aplicar_ajuste(frame, entrada, texto):
         raise ValueError("Guyrapu could not save config.ini.")
     frame._config[entrada.en_memoria] = catalogo_ajustes.memoria_desde_ini(
         entrada, texto)
-    aplicar_cambios(frame)
+    aplicar_cambios(frame, anunciar=False)
     return anterior
 
 
@@ -99,10 +99,10 @@ def aplicar_en_caliente(frame):
     _gui.anunciar(_("Preferencias aplicadas"))
 
 
-def aplicar_cambios(frame):
-    """Aplica en caliente la config en memoria, sin anunciar."""
+def aplicar_cambios(frame, anunciar=True):
+    """Aplica en caliente la config en memoria, sin anunciar salvo cambios de voz."""
     voces_actuales = _reconstruir_atajos_y_menu(frame)
-    _aplicar_voz(frame, voces_actuales)
+    _aplicar_voz(frame, voces_actuales, anunciar)
     _aplicar_ajustes_de_voz(frame)
     _aplicar_interfaz_y_vista(frame)
     encuadre_camara.aplicar_preferencia(frame)
@@ -125,7 +125,7 @@ def _reconstruir_atajos_y_menu(frame):
     return voces_actuales
 
 
-def _aplicar_voz(frame, voces_actuales):
+def _aplicar_voz(frame, voces_actuales, anunciar=True):
     from guyrapu.ui import gui as _gui
     from guyrapu.voice import proveedores
     # Preferencias puede haber cambiado el motor o la voz: aplicarlo en
@@ -137,7 +137,8 @@ def _aplicar_voz(frame, voces_actuales):
                          and (frame._config.get("salida_voz") or "")
                          != (frame._worker.salida_voz or ""))
         if motor_cfg != motor_actual or cambia_salida:
-            _recrear_motor(frame, motor_cfg, motor_cfg != motor_actual)
+            _recrear_motor(frame, motor_cfg,
+                           anunciar and motor_cfg != motor_actual)
         else:
             # Restaurar la lista de voces tras reconstruir (con lista vacía,
             # poblar_voces repone el nombre «—»).
@@ -147,7 +148,13 @@ def _aplicar_voz(frame, voces_actuales):
                 idx_cfg = _gui.escala_voz.resolver_voz(
                     frame._config.get("voz"), voces_actuales)
                 if idx_cfg is not None and idx_cfg != frame._voz_idx:
-                    frame._aplicar_voz(idx_cfg)
+                    if anunciar:
+                        frame._aplicar_voz(idx_cfg)
+                    else:
+                        frame._worker.cambiar_voz(idx_cfg)
+                        frame._voz_idx = idx_cfg
+                        frame._voz_nombre = voces_actuales[idx_cfg]
+                        frame._config["voz"] = frame._voz_nombre
     except Exception as exc:
         logger.debug("aplicar voz desde preferencias: %s", exc)
 

@@ -72,6 +72,51 @@ class TestAplicarEnCaliente(unittest.TestCase):
         frame._aplicar_voz.assert_called_once_with(1)
 
 
+class TestAnunciosDeVoz(unittest.TestCase):
+    """Por MCP calla la voz; por Guardar sigue diciendo la voz elegida."""
+
+    def _frame(self):
+        frame = _frame({"motor": "sapi", "voz": "Voz B", "atajos_raw": {}})
+        frame._worker.motor_activo.return_value = "sapi"
+        frame._voces_menu = ["Voz A", "Voz B"]
+        return frame
+
+    def test_por_mcp_el_cambio_de_voz_no_se_dice_ni_suena(self):
+        frame = self._frame()
+        with mock.patch("guyrapu.ui.gui.anunciar") as anunciar, \
+                mock.patch("guyrapu.ui.gui._snd.reproducir") as reproducir:
+            gui_aplicar_preferencias.aplicar_cambios(frame, anunciar=False)
+        frame._worker.cambiar_voz.assert_called_once_with(1)
+        self.assertFalse(any("Voz:" in str(llamada.args[0])
+                             for llamada in anunciar.call_args_list
+                             if llamada.args))
+        self.assertFalse(any(llamada.args[0] == "voz_cambiada"
+                             for llamada in reproducir.call_args_list
+                             if llamada.args))
+
+    def test_por_mcp_el_cambio_de_motor_no_se_dice(self):
+        frame = _frame({"motor": "onecore", "voz": "Voz A", "atajos_raw": {}})
+        frame._worker.motor_activo.return_value = "sapi"
+        with mock.patch.object(motores, "listar_voces",
+                               return_value=["Voz A"]), \
+                mock.patch("guyrapu.ui.gui.anunciar") as anunciar:
+            gui_aplicar_preferencias.aplicar_cambios(frame, anunciar=False)
+        frame._worker.cambiar_motor.assert_called_once_with("onecore", "Voz A")
+        self.assertFalse(any("Motor de voz:" in str(llamada.args[0])
+                             for llamada in anunciar.call_args_list
+                             if llamada.args))
+
+    def test_por_guardar_el_cambio_de_voz_sigue_anunciandose(self):
+        frame = self._frame()
+        with mock.patch("guyrapu.ui.gui.anunciar") as anunciar:
+            frame._aplicar_voz.side_effect = lambda idx: anunciar(
+                "Voz: " + frame._voces_menu[idx])
+            gui_aplicar_preferencias.aplicar_en_caliente(frame)
+        frame._aplicar_voz.assert_called_once_with(1)
+        anunciar.assert_any_call("Voz: Voz B")
+        anunciar.assert_any_call("Preferencias aplicadas")
+
+
 class TestPseudoTextos(unittest.TestCase):
     """Bajo pseudotraducción, cada frase al usuario sale marcada."""
 
