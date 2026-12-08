@@ -2211,8 +2211,8 @@ msgid "Mostrar en el título de la ventana si se transmite o se graba"
 msgstr "Show streaming or recording in the title of the window"
 
 #: guyrapu/core/ajustes_categorias/obs.py
-msgid "Permitir !clip en el chat"
-msgstr "Allow !clip in chat"
+msgid "Permitir clips pedidos desde el chat"
+msgstr "Allow clips requested from chat"
 
 #: guyrapu/core/ajustes_categorias/obs.py
 msgid "Espera entre clips del chat (minutos)"

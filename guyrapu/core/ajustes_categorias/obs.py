@@ -18,9 +18,8 @@ AJUSTES: tuple[ajuste.Ajuste, ...] = (
     ajuste.Ajuste("transmision", "titulo_estado_obs", "titulo_estado_obs", bool,
                   rotulo=N_("Mostrar en el título de la ventana si se transmite o se graba"),
                   categoria=categorias_preferencias.OBS),
-    # El comando va escrito en el texto para que se pueda traducir.
     ajuste.Ajuste("transmision", "clips_chat", "clips_chat", bool,
-                  rotulo=N_("Permitir !clip en el chat"),
+                  rotulo=N_("Permitir clips pedidos desde el chat"),
                   categoria=categorias_preferencias.OBS),
     ajuste.Ajuste("transmision", "clips_chat_espera", "clips_chat_espera", int,
                   1, 60,
