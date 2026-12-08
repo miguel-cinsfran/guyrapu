@@ -2558,7 +2558,7 @@ msgstr "Player"
 #. Traductores: título del diálogo que confirma el borrado; una sola palabra.
 #: guyrapu/core/categorias_preferencias.py guyrapu/core/eventos_sonido.py
 #: guyrapu/ui/musica_ventana.py guyrapu/ui/musica_ventana_acciones.py
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Música"
 msgstr "Music"
 
@@ -4814,7 +4814,7 @@ msgid "Público de prueba"
 msgstr "Test audience"
 
 #. Traductores: privacidad del directo; una sola palabra.
-#: guyrapu/interaction/ensayo.py guyrapu/youtube/emision.py
+#: guyrapu/interaction/ensayo.py guyrapu/youtube/emision_opciones.py
 msgid "Público"
 msgstr "Public"
 
@@ -17614,7 +17614,7 @@ msgid "&Sonido de la guía:"
 msgstr "&Guide sound:"
 
 #. Traductores: latencia del directo; una sola palabra.
-#: guyrapu/ui/preferencias_camara.py guyrapu/youtube/emision.py
+#: guyrapu/ui/preferencias_camara.py guyrapu/youtube/emision_opciones.py
 msgid "Normal"
 msgstr "Normal"
 
@@ -19684,61 +19684,61 @@ msgstr "Could not start the {nombre} engine: {detalle}"
 msgid "{nombre} no está disponible: la voz secundaria usa la voz de Windows."
 msgstr "{nombre} is not available: the secondary voice uses the Windows voice."
 
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "No listado"
 msgstr "Unlisted"
 
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Privado"
 msgstr "Private"
 
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Baja"
 msgstr "Low"
 
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Ultrabaja"
 msgstr "Ultra low"
 
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Sin cambiar"
 msgstr "Leave unchanged"
 
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Videojuegos"
 msgstr "Gaming"
 
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Personas y blogs"
 msgstr "People & Blogs"
 
 #. Traductores: categoría de YouTube; una sola palabra.
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Entretenimiento"
 msgstr "Entertainment"
 
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Educación"
 msgstr "Education"
 
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Ciencia y tecnología"
 msgstr "Science & Technology"
 
 #. Traductores: categoría de YouTube; una sola palabra.
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Deportes"
 msgstr "Sports"
 
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Comedia"
 msgstr "Comedy"
 
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Noticias y política"
 msgstr "News & Politics"
 
-#: guyrapu/youtube/emision.py
+#: guyrapu/youtube/emision_opciones.py
 msgid "Consejos y estilo"
 msgstr "Howto & Style"
 

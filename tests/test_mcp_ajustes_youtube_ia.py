@@ -19,7 +19,7 @@ from guyrapu.core import config_descargas
 from guyrapu.core import idioma
 from guyrapu.mcp import ajustes_mcp
 from guyrapu.ui import gui_aplicar_preferencias
-from guyrapu.youtube import emision
+from guyrapu.youtube import emision, emision_opciones
 from tests.rutas_temporales import redirigir_rutas
 
 CLAVES_YOUTUBE = (
@@ -99,16 +99,14 @@ class TestListar(Base):
                          ["true", "false"])
 
     def test_p1_el_catalogo_no_se_separa_de_emision(self):
-        # Las opciones son literales para no cerrar un import circular con
-        # config: esta prueba vigila que sigan iguales a las de emision.
-        self.assertEqual(cat.ajuste("transmision", "youtube_privacidad").opciones,
-                         emision.PRIVACIDADES)
-        self.assertEqual(cat.ajuste("transmision", "youtube_latencia").opciones,
-                         emision.LATENCIAS)
-        self.assertEqual(
-            cat.ajuste("transmision", "youtube_categoria").opciones,
-            tuple(identificador for identificador, _texto
-                  in emision.CATEGORIAS))
+        # Las opciones viven en emision_opciones; emision las reexporta sin
+        # copiarlas, así que tienen que ser los mismos objetos.
+        self.assertIs(emision.PRIVACIDADES,
+                      emision_opciones.PRIVACIDADES)
+        self.assertIs(emision.LATENCIAS,
+                      emision_opciones.LATENCIAS)
+        self.assertIs(emision.CATEGORIAS,
+                      emision_opciones.CATEGORIAS)
 
     def test_p2_settings_list_muestra_enumerar_en_descargas(self):
         respuesta, filas = _filas(_("Descargas"), _contexto({}))

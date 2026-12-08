@@ -1,20 +1,18 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Los ajustes de la categoría YouTube que se pueden leer y cambiar.
-
-Las opciones son literales de `emision`: importarlo acá cerraría un import
-circular con config. Una prueba vigila que no se separen.
-"""
+"""Los ajustes de la categoría YouTube que se pueden leer y cambiar."""
 
 from __future__ import annotations
 
 from guyrapu.core import ajuste
 from guyrapu.core import categorias_preferencias
 from guyrapu.core.idioma import N_
+from guyrapu.youtube import emision_opciones
 
-PRIVACIDADES = ("public", "unlisted", "private")
-LATENCIAS = ("normal", "low", "ultraLow")
-CATEGORIAS = ("", "20", "22", "24", "10", "27", "28", "17", "23", "25", "26")
+PRIVACIDADES = emision_opciones.PRIVACIDADES
+LATENCIAS = emision_opciones.LATENCIAS
+CATEGORIAS = tuple(identificador for identificador, _texto
+                   in emision_opciones.CATEGORIAS)
 
 AJUSTES: tuple[ajuste.Ajuste, ...] = (
     ajuste.Ajuste("transmision", "youtube_privacidad",
