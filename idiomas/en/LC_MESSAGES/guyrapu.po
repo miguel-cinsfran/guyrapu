@@ -2024,6 +2024,11 @@ msgstr "Maximum queue size"
 msgid "Leer solo el nombre desde esta cantidad de mensajes en cola"
 msgstr "Read only the name from this many queued messages"
 
+#: guyrapu/core/ajustes_categorias/cola_de_lectura.py
+#: guyrapu/ui/preferencias_cola.py
+msgid "Estrategia de la cola"
+msgstr "Queue strategy"
+
 #: guyrapu/core/ajustes_categorias/conexion.py
 msgid "Reconectar automáticamente"
 msgstr "Reconnect automatically"
@@ -2035,6 +2040,54 @@ msgstr "Maximum wait between tries, in seconds"
 #: guyrapu/core/ajustes_categorias/conexion.py
 msgid "Número máximo de intentos"
 msgstr "Maximum number of tries"
+
+#: guyrapu/core/ajustes_categorias/descargas.py
+msgid "Numerar archivos de listas"
+msgstr "Number files in playlists"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de Super Chats y regalos"
+msgstr "Alert for Super Chats and gifts"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de membresías"
+msgstr "Alert for memberships"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de entradas al directo"
+msgstr "Alert for live joins"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de me gusta"
+msgstr "Alert for likes"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de seguidores nuevos"
+msgstr "Alert for new followers"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de directo compartido"
+msgstr "Alert for shared live streams"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de cofres"
+msgstr "Alert for treasure chests"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de encuestas"
+msgstr "Alert for polls"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de metas"
+msgstr "Alert for goals"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de batallas"
+msgstr "Alert for battles"
+
+#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
+msgid "Aviso de comandos del chat"
+msgstr "Alert for chat commands"
 
 #: guyrapu/core/ajustes_categorias/eventos_del_directo.py
 #: guyrapu/ui/preferencias_eventos.py
@@ -2094,6 +2147,30 @@ msgstr "Play startup sound"
 msgid "Guardar un registro detallado para diagnosticar errores"
 msgstr "Save a detailed log for diagnosing errors"
 
+#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+msgid "Proveedor"
+msgstr "Provider"
+
+#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+msgid "Modelo"
+msgstr "Model"
+
+#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+msgid "Extensión de la respuesta"
+msgstr "Response length"
+
+#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+msgid "Tiempo de espera en segundos"
+msgstr "Wait time in seconds"
+
+#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+msgid "Solo gratuitos"
+msgstr "Free only"
+
+#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+msgid "Anunciar «Analizando» mientras espera"
+msgstr "Announce “Analyzing” while waiting"
+
 #: guyrapu/core/ajustes_categorias/interfaz.py
 msgid "Tamaño de letra del chat"
 msgstr "Font size"
@@ -2141,6 +2218,10 @@ msgstr "Original language"
 #: guyrapu/core/ajustes_categorias/lectura.py guyrapu/ui/preferencias_lectura.py
 msgid "Traducir al"
 msgstr "Translate to"
+
+#: guyrapu/core/ajustes_categorias/lectura.py guyrapu/ui/preferencias_lectura.py
+msgid "Formato de lectura"
+msgstr "Reading format"
 
 #: guyrapu/core/ajustes_categorias/musica.py
 msgid "Orden aleatorio"
@@ -2197,6 +2278,30 @@ msgstr "Use music shortcuts in any application"
 #: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
 msgid "Usar teclas multimedia del teclado"
 msgstr "Use keyboard media keys"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Reproducir pedidos"
+msgstr "Play requests"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Duración máxima de un pedido, en minutos"
+msgstr "Maximum request length, in minutes"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Pedidos pendientes por persona"
+msgstr "Pending requests per person"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Pedidos pendientes en total"
+msgstr "Pending requests in total"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Responder en el chat cuando un pedido no se agrega"
+msgstr "Reply in chat when a request is not added"
+
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+msgid "Rechazar temas con palabras bloqueadas"
+msgstr "Reject songs with blocked words"
 
 #: guyrapu/core/ajustes_categorias/obs.py guyrapu/ui/preferencias_transmision.py
 msgid "Puerto del chat en el vídeo"
@@ -2290,6 +2395,28 @@ msgstr "ElevenLabs character limit"
 #: guyrapu/core/ajustes_categorias/voces.py guyrapu/ui/preferencias_voz_eleven.py
 msgid "Solo lo importante con ElevenLabs"
 msgstr "Only important things with ElevenLabs"
+
+#. Traductores: título del aviso de privacidad de la IA.
+#: guyrapu/core/ajustes_categorias/youtube.py guyrapu/ui/gui_directo_youtube.py
+#: guyrapu/ui/ia_privacidad.py
+msgid "Privacidad"
+msgstr "Privacy"
+
+#: guyrapu/core/ajustes_categorias/youtube.py guyrapu/ui/gui_directo_youtube.py
+msgid "Latencia"
+msgstr "Latency"
+
+#: guyrapu/core/ajustes_categorias/youtube.py guyrapu/ui/gui_directo_youtube.py
+msgid "Categoría"
+msgstr "Category"
+
+#: guyrapu/core/ajustes_categorias/youtube.py
+msgid "Creado para niños (YouTube desactiva el chat)"
+msgstr "Made for kids (YouTube disables the chat)"
+
+#: guyrapu/core/ajustes_categorias/youtube.py
+msgid "Permitir rebobinar el directo"
+msgstr "Allow live stream rewind"
 
 #. Traductores: tope superior del valor que se acaba de ajustar.
 #: guyrapu/core/anuncio_ajuste.py
@@ -5156,6 +5283,15 @@ msgstr ""
 #, python-brace-format
 msgid "The voice engine {motor} is not available on this computer."
 msgstr "The voice engine {motor} is not available on this computer."
+
+#: guyrapu/mcp/ajustes_mcp.py
+#, python-brace-format
+msgid ""
+"There is no key saved for {proveedor}. The user saves it in Preferences, "
+"Artificial intelligence."
+msgstr ""
+"There is no key saved for {proveedor}. The user saves it in Preferences, "
+"Artificial intelligence."
 
 #: guyrapu/mcp/ajustes_mcp.py
 #, python-brace-format
@@ -14932,18 +15068,9 @@ msgstr "Live stream description"
 msgid "Privacidad:"
 msgstr "Privacy:"
 
-#. Traductores: título del aviso de privacidad de la IA.
-#: guyrapu/ui/gui_directo_youtube.py guyrapu/ui/ia_privacidad.py
-msgid "Privacidad"
-msgstr "Privacy"
-
 #: guyrapu/ui/gui_directo_youtube.py
 msgid "&Latencia:"
 msgstr "Lat&ency:"
-
-#: guyrapu/ui/gui_directo_youtube.py
-msgid "Latencia"
-msgstr "Latency"
 
 #: guyrapu/ui/gui_directo_youtube.py
 msgid "Creado para &niños (YouTube desactiva el chat)"
@@ -14964,10 +15091,6 @@ msgstr "Allow rewinding"
 #: guyrapu/ui/gui_directo_youtube.py
 msgid "Cate&goría:"
 msgstr "Cate&gory:"
-
-#: guyrapu/ui/gui_directo_youtube.py
-msgid "Categoría"
-msgstr "Category"
 
 #: guyrapu/ui/gui_directo_youtube.py
 msgid "&Etiquetas, separadas por comas:"
@@ -17647,10 +17770,6 @@ msgid "Descartar los más antiguos si se acumulan"
 msgstr "Drop the oldest when they pile up"
 
 #: guyrapu/ui/preferencias_cola.py
-msgid "Estrategia de la cola"
-msgstr "Queue strategy"
-
-#: guyrapu/ui/preferencias_cola.py
 msgid "Tamaño &máximo de la cola:"
 msgstr "&Maximum queue size:"
 
@@ -18187,10 +18306,6 @@ msgid "Solo el nombre"
 msgstr "Name only"
 
 #: guyrapu/ui/preferencias_lectura.py
-msgid "Formato de lectura"
-msgstr "Reading format"
-
-#: guyrapu/ui/preferencias_lectura.py
 msgid "Omitir emo&jis en la lista y al leer"
 msgstr "Skip emo&jis in the list and when reading"
 
@@ -18319,44 +18434,20 @@ msgid "Al momento, cortando el tema actual"
 msgstr "Now, stopping the current song"
 
 #: guyrapu/ui/preferencias_musica.py
-msgid "Reproducir pedidos"
-msgstr "Play requests"
-
-#: guyrapu/ui/preferencias_musica.py
 msgid "Duración má&xima de un pedido (minutos):"
 msgstr "Ma&ximum request length (minutes):"
-
-#: guyrapu/ui/preferencias_musica.py
-msgid "Duración máxima de un pedido, en minutos"
-msgstr "Maximum request length, in minutes"
 
 #: guyrapu/ui/preferencias_musica.py
 msgid "Pedidos pendientes por persona:"
 msgstr "Pending requests per person:"
 
 #: guyrapu/ui/preferencias_musica.py
-msgid "Pedidos pendientes por persona"
-msgstr "Pending requests per person"
-
-#: guyrapu/ui/preferencias_musica.py
 msgid "Pedidos pendientes en total:"
 msgstr "Pending requests in total:"
 
 #: guyrapu/ui/preferencias_musica.py
-msgid "Pedidos pendientes en total"
-msgstr "Pending requests in total"
-
-#: guyrapu/ui/preferencias_musica.py
-msgid "Responder en el chat cuando un pedido no se agrega"
-msgstr "Reply in chat when a request is not added"
-
-#: guyrapu/ui/preferencias_musica.py
 msgid "Rechazar temas con palabras blo&queadas"
 msgstr "Re&ject songs with blocked words"
-
-#: guyrapu/ui/preferencias_musica.py
-msgid "Rechazar temas con palabras bloqueadas"
-msgstr "Reject songs with blocked words"
 
 #: guyrapu/ui/preferencias_musica.py
 msgid "Carpeta de &música:"
@@ -19684,64 +19775,6 @@ msgstr "Could not start the {nombre} engine: {detalle}"
 msgid "{nombre} no está disponible: la voz secundaria usa la voz de Windows."
 msgstr "{nombre} is not available: the secondary voice uses the Windows voice."
 
-#: guyrapu/youtube/emision_opciones.py
-msgid "No listado"
-msgstr "Unlisted"
-
-#: guyrapu/youtube/emision_opciones.py
-msgid "Privado"
-msgstr "Private"
-
-#: guyrapu/youtube/emision_opciones.py
-msgid "Baja"
-msgstr "Low"
-
-#: guyrapu/youtube/emision_opciones.py
-msgid "Ultrabaja"
-msgstr "Ultra low"
-
-#: guyrapu/youtube/emision_opciones.py
-msgid "Sin cambiar"
-msgstr "Leave unchanged"
-
-#: guyrapu/youtube/emision_opciones.py
-msgid "Videojuegos"
-msgstr "Gaming"
-
-#: guyrapu/youtube/emision_opciones.py
-msgid "Personas y blogs"
-msgstr "People & Blogs"
-
-#. Traductores: categoría de YouTube; una sola palabra.
-#: guyrapu/youtube/emision_opciones.py
-msgid "Entretenimiento"
-msgstr "Entertainment"
-
-#: guyrapu/youtube/emision_opciones.py
-msgid "Educación"
-msgstr "Education"
-
-#: guyrapu/youtube/emision_opciones.py
-msgid "Ciencia y tecnología"
-msgstr "Science & Technology"
-
-#. Traductores: categoría de YouTube; una sola palabra.
-#: guyrapu/youtube/emision_opciones.py
-msgid "Deportes"
-msgstr "Sports"
-
-#: guyrapu/youtube/emision_opciones.py
-msgid "Comedia"
-msgstr "Comedy"
-
-#: guyrapu/youtube/emision_opciones.py
-msgid "Noticias y política"
-msgstr "News & Politics"
-
-#: guyrapu/youtube/emision_opciones.py
-msgid "Consejos y estilo"
-msgstr "Howto & Style"
-
 #: guyrapu/youtube/emision.py
 msgid "Falta el título del directo."
 msgstr "The live stream title is missing."
@@ -19802,6 +19835,64 @@ msgid ""
 msgstr ""
 "The YouTube account has no reusable stream key. Create one in YouTube "
 "Studio, under Go live."
+
+#: guyrapu/youtube/emision_opciones.py
+msgid "No listado"
+msgstr "Unlisted"
+
+#: guyrapu/youtube/emision_opciones.py
+msgid "Privado"
+msgstr "Private"
+
+#: guyrapu/youtube/emision_opciones.py
+msgid "Baja"
+msgstr "Low"
+
+#: guyrapu/youtube/emision_opciones.py
+msgid "Ultrabaja"
+msgstr "Ultra low"
+
+#: guyrapu/youtube/emision_opciones.py
+msgid "Sin cambiar"
+msgstr "Leave unchanged"
+
+#: guyrapu/youtube/emision_opciones.py
+msgid "Videojuegos"
+msgstr "Gaming"
+
+#: guyrapu/youtube/emision_opciones.py
+msgid "Personas y blogs"
+msgstr "People & Blogs"
+
+#. Traductores: categoría de YouTube; una sola palabra.
+#: guyrapu/youtube/emision_opciones.py
+msgid "Entretenimiento"
+msgstr "Entertainment"
+
+#: guyrapu/youtube/emision_opciones.py
+msgid "Educación"
+msgstr "Education"
+
+#: guyrapu/youtube/emision_opciones.py
+msgid "Ciencia y tecnología"
+msgstr "Science & Technology"
+
+#. Traductores: categoría de YouTube; una sola palabra.
+#: guyrapu/youtube/emision_opciones.py
+msgid "Deportes"
+msgstr "Sports"
+
+#: guyrapu/youtube/emision_opciones.py
+msgid "Comedia"
+msgstr "Comedy"
+
+#: guyrapu/youtube/emision_opciones.py
+msgid "Noticias y política"
+msgstr "News & Politics"
+
+#: guyrapu/youtube/emision_opciones.py
+msgid "Consejos y estilo"
+msgstr "Howto & Style"
 
 #: guyrapu/youtube/finalizar_aparte.py
 msgid "Sin directos pendientes."
@@ -19896,93 +19987,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-msgid "Aviso de Super Chats y regalos"
-msgstr "Alert for Super Chats and gifts"
-
-#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-msgid "Aviso de membresías"
-msgstr "Alert for memberships"
-
-#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-msgid "Aviso de entradas al directo"
-msgstr "Alert for live joins"
-
-#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-msgid "Aviso de me gusta"
-msgstr "Alert for likes"
-
-#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-msgid "Aviso de seguidores nuevos"
-msgstr "Alert for new followers"
-
-#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-msgid "Aviso de directo compartido"
-msgstr "Alert for shared live streams"
-
-#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-msgid "Aviso de cofres"
-msgstr "Alert for treasure chests"
-
-#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-msgid "Aviso de encuestas"
-msgstr "Alert for polls"
-
-#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-msgid "Aviso de metas"
-msgstr "Alert for goals"
-
-#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-msgid "Aviso de batallas"
-msgstr "Alert for battles"
-
-#: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-msgid "Aviso de comandos del chat"
-msgstr "Alert for chat commands"
-
-#: guyrapu/core/ajustes_categorias/descargas.py
-msgid "Numerar archivos de listas"
-msgstr "Number files in playlists"
-
-#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
-msgid "Extensión de la respuesta"
-msgstr "Response length"
-
-#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
-msgid "Tiempo de espera en segundos"
-msgstr "Wait time in seconds"
-
-#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
-msgid "Solo gratuitos"
-msgstr "Free only"
-
-#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
-msgid "Anunciar «Analizando» mientras espera"
-msgstr "Announce “Analyzing” while waiting"
-
-#: guyrapu/core/ajustes_categorias/youtube.py
-msgid "Creado para niños (YouTube desactiva el chat)"
-msgstr "Made for kids (YouTube disables the chat)"
-
-#: guyrapu/core/ajustes_categorias/youtube.py
-msgid "Permitir rebobinar el directo"
-msgstr "Allow live stream rewind"
-
-#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
-msgid "Proveedor"
-msgstr "Provider"
-
-#: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
-msgid "Modelo"
-msgstr "Model"
-
-#: guyrapu/mcp/ajustes_mcp.py
-#, python-brace-format
-msgid ""
-"There is no key saved for {proveedor}. The user saves it in Preferences, "
-"Artificial intelligence."
-msgstr ""
-"There is no key saved for {proveedor}. The user saves it in Preferences, "
-"Artificial intelligence."
 
