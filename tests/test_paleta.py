@@ -157,6 +157,22 @@ class TestPintarVentana(unittest.TestCase):
                                  de_sistema.GetFaceName())
         self.assertEqual(titulo.GetFont().GetWeight(), wx.FONTWEIGHT_BOLD)
 
+    def test_boton_con_etiqueta_larga_actualiza_su_minimo_al_ideal(self):
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoBotonLargo")
+        self.addCleanup(destruir, dialogo)
+        vs = wx.BoxSizer(wx.VERTICAL)
+        boton = wx.Button(
+            dialogo, label="Un botón con una etiqueta bastante larga",
+            name="BotonLargo")
+        vs.Add(boton, 0)
+        dialogo.SetSizer(vs)
+        boton.SetMinSize((boton.GetBestSize().width, -1))
+        paleta.pintar_ventana(dialogo)
+        ideal = boton.GetBestSize()
+        self.assertGreaterEqual(boton.GetMinSize().width, ideal.width)
+        self.assertGreaterEqual(boton.GetSize().width, ideal.width)
+        self.assertGreaterEqual(boton.GetSize().height, ideal.height)
+
     def test_control_con_tamanio_propio_queda_igual(self):
         dialogo = wx.Dialog(None, title="Prueba", name="DialogoPropio")
         self.addCleanup(destruir, dialogo)

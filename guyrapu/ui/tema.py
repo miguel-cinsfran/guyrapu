@@ -103,19 +103,16 @@ def poner_fuente_de_lista(control, puntos) -> None:
     setattr(control, _MARCA_LETRA_ELEGIDA, True)
 
 
-def _ajustar_minimo_alto(control, alto_antes: int, alto_despues: int) -> None:
-    """Conserva las líneas de un mínimo de alto calculado con la letra vieja."""
-    minimo = control.GetMinSize()
-    if minimo.height <= 0 or alto_antes <= 0:
-        return
-    if alto_despues == alto_antes:
-        return
+def _alto_minimo_por_lineas(alto: int, alto_antes: int,
+                            alto_despues: int) -> int | None:
+    """Nuevo alto para un mínimo calculado por líneas con la letra vieja."""
+    if alto <= 0 or alto_antes <= 0 or alto_despues == alto_antes:
+        return None
     for relleno in (12, 8):
-        lineas, resto = divmod(minimo.height - relleno, alto_antes)
+        lineas, resto = divmod(alto - relleno, alto_antes)
         if lineas > 0 and resto == 0:
-            control.SetMinSize((minimo.width,
-                                lineas * alto_despues + relleno))
-            return
+            return lineas * alto_despues + relleno
+    return None
 
 
 def agrandar_letra(control, puntos_sistema: float) -> None:
@@ -128,8 +125,21 @@ def agrandar_letra(control, puntos_sistema: float) -> None:
     base = puntos_base(puntos_sistema)
     if abs(base - puntos_sistema) < 0.01:
         return
+    minimo = control.GetMinSize()
+    ideal = control.GetBestSize()
     alto_antes = control.GetCharHeight()
     fuente.SetFractionalPointSize(base)
     control.SetFont(fuente)
     control.InvalidateBestSize()
-    _ajustar_minimo_alto(control, alto_antes, control.GetCharHeight())
+    nuevo = control.GetBestSize()
+    ancho = nuevo.width if minimo.width == ideal.width else minimo.width
+    if minimo.height == ideal.height:
+        alto = nuevo.height
+    else:
+        alto = minimo.height
+        cambiado = _alto_minimo_por_lineas(
+            alto, alto_antes, control.GetCharHeight())
+        if cambiado is not None:
+            alto = cambiado
+    if (ancho, alto) != (minimo.width, minimo.height):
+        control.SetMinSize((ancho, alto))
