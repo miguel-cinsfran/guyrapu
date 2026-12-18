@@ -3,1643 +3,615 @@
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/CHANGELOG.md).
 
-## 3.0.0 beta 10, November 2026
+## 3.0.0 beta 11, unreleased
 
-### Interaction
+An AI application on the computer can check and control Guyrapu. OBS layouts support a background, web pages can be added and the active window can be captured, and *Report a problem…* builds a report for GitHub.
 
-- With *Notify the first join immediately*, in *Preferences*, on the *Live events* category, the first person to join a TikTok live stream is announced immediately, with its alert, even when joins are grouped. It is on by default.
-- When you open *Test without a live stream…* with OBS closed, Guyrapu warns that what goes to the video will not be visible and offers *Open OBS* before starting, or *Continue without OBS*.
+### New
 
-### Music
+#### AI applications
 
-- The built-in `!music` command, with the alias `!musica` in Spanish, lets the audience request a song with a YouTube link or its name and adds it to the music queue. It is off by default: enable it in *Commands*.
-- In *Preferences*, on the *Music* category, in the *Audience requests* group, you choose *At the end of the queue*, *Before the rest of the queue* or *Now, stopping the current song* for when requests play. They have a limit per person and in total, are not repeated, and get a reply in the chat when they are not added.
+An AI application on the computer, such as Claude Code, can control Guyrapu from the *AI applications* category in *Preferences*. These are the actions it offers:
 
-### Chat
+- Read the status of the application and the manual.
+- View, describe and look at OBS scenes as an image, with a description from Guyrapu's AI if it cannot see images.
+- Create, duplicate, rename and delete scenes, and add, remove and transform sources, as well as change what they capture.
+- Apply saved layouts and arrangements, with undo.
+- Handle audio, the microphone, monitoring, the camera and its virtual background.
+- Change the settings of an OBS profile and those of Guyrapu: voices, events, reading, queue, music, live stream, downloads, AI, camera and clips.
+- Build a problem report.
 
-- The chat list has the *Commands* filter, under *Message filter* in the *Chat* menu, which shows only messages that request a command, such as `!risa`.
+New sources in an on-air scene enter hidden until what they show is checked, and the *Add sources and change what they capture while transmitting* check box decides whether it can change what they capture. The AI application never touches the stream key. The notice for each change names the application that made it, and there is a choice to notify with sound and text, with sound only, or not at all.
+
+#### OBS
+
+- *Web page…* appears in *Add source…*.
+- A layout background supports an image, a video or a source that covers the video behind the rest.
+- The *Window capture that follows the active window* check box shows the application in use or the full screen.
+- `Ctrl+Alt+Shift+D` applies the last layout again, and *Keep layout of the on-air scene* returns whatever moves in the on-air scene to its place.
+- *Save arrangement…* and *Camera background…* are on the *Scene* tab.
+- The live stream status says what part of the last minute's frames was delayed.
+
+#### Help
+
+- *Report a problem…* builds a report without personal data or what the audience writes, and opens it on GitHub, copies it or saves it.
+
+#### Interaction
+
+- In *Test without a live stream…*, `Ctrl+Shift+F2` and *Describe how it looks* describe how what was last sent ended up looking in the video.
+
+### Changes
+
+- *Status (F2)* and *Live events* in *Preferences* are lists navigated with the arrow keys.
+- Phonon voices have a more varied intonation.
+- *Split in two* leaves both parts together vertically, and in *Picture-in-picture* the camera goes in the corner of the game.
+- With capture that follows the active window, captures always stay in the same place.
+- Any browser source that shows Guyrapu's panel counts as chat on the video.
+- If another application moves the sources, Guyrapu stops keeping the layout and warns about it.
+- A `config.ini` value outside the allowed range is corrected to the nearest one.
+- The manual and these release notes are rewritten, shorter and with options in tables.
 
 ### Fixes
 
-- If OBS stops responding during the live stream, alerts older than a minute no longer all appear at once when it comes back.
+- Phonon voices do not click at the start of each message and read "$ 5" as "5 dollars".
+- In *Sounds*, marking with `Space` after searching by the letter works.
+- When moving a source with the arrow keys, where it ended up is heard.
+- The chat strip, its size and undo work even if the video chat has a different name.
+- Resizing a source with a frame works.
+
+## 3.0.0 beta 10, November 2026
+
+Notices and music requests.
+
+### New
+
+- *Notify the first join immediately* announces the first person on TikTok even when joins are grouped.
+- *Test without a live stream…* without OBS warns and offers *Open OBS* or *Continue without OBS*.
+- `!music` command, alias `!musica`: requests a song by link or name and adds it to the queue. It is enabled in *Commands*.
+- *Audience requests*: when they play (at the end, before the rest or right away) and limit per person and total.
+- They are not repeated and reply in the chat if they are not added.
+- *Commands* filter in the *Chat* menu for messages that request a command.
+
+### Fixes
+
+- After an OBS interruption, alerts longer than a minute do not appear together.
 
 ## 3.0.0 beta 9, November 2026
 
+Fixes in Preferences and Phonon.
+
 ### Fixes
 
-- Opening *Preferences* on the *Reading* page no longer gives an error in the packaged application.
-- On a computer whose processor does not support Phonon voices, testing or choosing one says why and carries on with the Windows voice, instead of closing the program.
+- *Preferences*, *Reading* page no longer gives an error in the packaged application.
+- Computer without Phonon voices: notice of the reason and Windows voice without closing it.
 
 ## 3.0.0 beta 8, November 2026
 
-### Interaction
+Notices, volume and music attenuation.
 
-- During the live stream, Guyrapu announces when 10 seconds are left in a poll and which option is in the lead, when a goal reaches halfway and when it is close to the target. If you ask, it also says which alert was shown on the video and who it is from. Each poll, goal and alert has a check box to silence these notices.
-- TikTok like goals follow the number TikTok shows, including likes that arrived before you connected the chat.
+### New
 
-### Media
+- Polls at ten seconds and goals at half and near the target.
+- Check box to silence notices in polls, goals and alerts. Alerts say what was shown.
+- TikTok like goals with their number and previous likes.
+- Volume per medium and *Listen* with the live stream's matching and volume.
+- *Create command*, in *Media*, with medium and suggested name. It remains in *Commands*.
+- Music lowers on its own with a voice or a medium, with check boxes in *Preferences*.
 
-- Each sound or video media item has its own volume in its dialog box. *Listen* plays it with the same volume matching and general volume as on the live stream.
-- *Create command*, on the *Media* page, opens the command dialog already set up with the chosen media item and a suggested name. When you accept, the command appears in *Commands*.
+### Changes
 
-### Voices and sounds
-
-- The sliders for voice speed, volume and pitch, for the music volume and for the media volume are wider.
-
-### Music
-
-- Music lowers on its own while the voice speaks or a media item plays on the video. The check boxes *Lower music while the voice speaks* and *Lower music while media plays* are in *Preferences*, on the *Music* category, next to *Music volume when lowered*. By default it lowers with media and not with the voice.
+- Wider sliders for voices, music and media.
 
 ## 3.0.0 beta 7, November 2026
 
-### Interaction
+New pages and commands with options.
 
-- The pages are split by when something comes out: *Commands* for what the audience types, *Alerts* for what happens in the live stream and *Scheduled messages* for what comes out on its own every so often. Then come *Polls*, *Questions* and *Goals*, and last *Media*, *Styles* and *Blocked words*.
-- *Triggers* is now *Alerts*. What used to answer commands, words or shortcuts moved only to *Commands*, and alerts keep the events of the live stream.
-- Commands accept the word at the beginning or anywhere in the message, aliases, permissions, cooldowns and a `Ctrl+Alt+Shift` shortcut with a number from 1 to 9, including *Shortcut only*.
-- Commands, alerts and scheduled messages share the *Content* section, with *Text*, *Show in*, *Media item*, *Seconds on screen* and *Style*. To save you need text or a media item.
-- The command dialog box is laid out in two columns, like the alert one: *Activation* on the left and *Content* and *Permission and cooldown* on the right. It fits whole on screens 768 pixels high.
-- Commands and scheduled messages can show a media item from the Media folder. Alerts can also write in the chat.
-- *Test without a live stream* says in *Results* what responded to each send and, if nothing responded, the reason.
+### New
 
-### Media
+- Commands with the word anywhere, aliases, permission, waits, `Ctrl+Alt+Shift` shortcut from 1 to 9 and *Shortcut only*.
+- Media from Media in commands and scheduled messages. Alerts write in the chat.
+- *Results* of *Test without a live stream* with a response per send and a reason if there is none.
+- Media folder with *Open folder*, images, GIFs, videos and sounds. Previous ones move by themselves.
+- `F1` and *Help* open the manual in each page's section.
+- Empty lists say what appears and how to add the first one.
 
-- Media live in the Media folder, next to the application, with the *Open folder* button. Images, GIFs, videos and sounds are supported. Media from earlier versions moves on its own.
+### Changes
 
-### Accessibility
-
-- `F1` and the *Help* button open the manual at the section of each Interaction page.
-- Empty lists say what appears in them and how to add the first item.
+- Pages (*Commands*, *Alerts*, *Scheduled messages*) and then *Polls*, *Questions*, *Goals*, *Media*, *Styles* and *Blocked words*.
+- *Triggers* becomes *Alerts*. What belongs to commands, words or shortcuts stays in *Commands*.
+- Shared *Content* in commands, alerts and messages: *Text*, *Show in:*, *Medium*, *Seconds on screen:* and *Style:*.
+- Command and alert boxes in two columns and at 768 pixels.
 
 ## 3.0.0 beta 6, November 2026
 
-### Interaction
+Interaction brings together live stream automation and new voice engines.
 
-- The *Interaction* window brings scheduled messages, chat commands, polls,
-  questions, triggers, goals, media, video styles and blocked words together
-  on pages. Open it with *Open Interaction…* or `Ctrl+Shift+A`, and it opens
-  on the last page you used.
-- Each scheduled message has a name and can appear in the chat, on the video
-  or in both. You can duplicate, sort, preview, export and import them. The
-  ones on the video come in with an animation, stay for their time and leave
-  one at a time. `F2` says what is on the video.
-- Chat commands answer back: when the audience types one, the reply appears
-  on the video and, if the command asks for it, in the YouTube chat. *Pause
-  chat commands* or `Ctrl+Alt+Shift+C` stops all commands at once, and `F2`
-  says how many Guyrapu answered and which was the last one. The list of
-  commands the audience asks for is edited like any other command, with its
-  word, `!commands` by default and `!comandos` in Spanish and Portuguese.
-- Polls are set up in Interaction with a question, options, duration and
-  where the result appears. The audience votes with `!1`, `!2` and so on from
-  any chat. Polls appear on the video with their votes and their time, and
-  close with `Ctrl+Alt+Shift+E` or on their own when the time runs out.
-- The audience leaves questions with `!pregunta` or `!q`. The *Questions* page
-  shows the queue, lets you display one on the video and `Ctrl+Alt+Shift+R`
-  reads the next one from any program.
-- Triggers respond to chat commands, live events, specific TikTok gifts and
-  words or emojis in messages. They show their media on the video, alone or
-  with a card that says how much arrived, which gift it was, what the person
-  wrote and how many times it appeared. Each one can have a global shortcut,
-  `Ctrl+Alt+Shift` plus a number from 1 to 9.
-- Goals count likes, followers, members, gifts or Super Chats, announce when
-  they are reached with a sound and a card on the video, and can show their
-  fixed progress, for example «Followers: 12 of 50».
-- *Media* holds images, GIFs, videos and sounds with their description and
-  duration. You can hear them before using them, *Describe image* asks the AI
-  for a sentence about the image, sounds and videos are matched in volume
-  when added, and a general volume balances them with the voice and the game.
-- Video styles are created, duplicated, exported and imported, and each one
-  can be the default for scheduled messages, chat commands, triggers, polls
-  or goals. *Test* builds the card off air and says where it appears and
-  whether there are font or contrast problems.
-- Blocked words are hidden in the name and text of the audience that command
-  replies show, and text made almost entirely of symbols is not displayed.
-- *Test without a live stream* sends messages, Super Chats and gifts without
-  going on air, and shows in OBS how commands, triggers, polls and goals
-  respond, without posting anything in the chats.
-- The global `Ctrl+Alt+Shift` shortcuts pause, skip and clear what appears on
-  the video, mute the media, turn on panic mode, turn scheduled messages on
-  or off and announce the interaction status, even when another program has
-  the focus.
-- The command, trigger, goal and scheduled message dialogs use *Type:* and
-  *Show in:* in place of the earlier labels.
+### New
 
-### Chat
+#### Interaction
 
-- *Search chat* finds text in the messages and jumps to the message. *Chat
-  participation* shows how many messages each person wrote, adds up their
-  gifts and Super Chats, can be sorted by gifts and saves the summary when
-  the live stream ends.
-- *Translate chat* reads and shows messages in other languages translated,
-  with the original language at the end. It is off by default.
-- YouTube Super Chats and stickers sound according to their amount, with the
-  three TikTok gift sounds: small, medium and large.
-- Messages that are commands or votes have their own reading mode and appear
-  in the list without being read by default.
-- On TikTok, names with decorative letters are read as plain text, each new
-  follower is announced once per live stream and comments are not repeated
-  when it reconnects.
-- The discarded messages notice says they are in the chat list and that `F10`
-  raises the voice speed to keep up.
+- *Interaction* window (`Ctrl+Shift+A`): scheduled messages, commands, polls, questions, alerts, goals, media, styles and blocked words.
+- Scheduled messages: destination chat, video or both, duplicate, reorder, listen, export, import, animation in OBS and `F2`.
+- Commands answer on video and YouTube. `F2` with how many and which was last. Pause with `Ctrl+Alt+Shift+C`.
+- Editable audience command list, with `!commands` and `!comandos`.
+- Polls: question, options, duration and destination. Votes `!1` and `!2`. Close with `Ctrl+Alt+Shift+E` or at the time limit.
+- Questions with `!pregunta` or `!q`. Queue in *Questions*. Reading with `Ctrl+Alt+Shift+R`.
+- Alerts by commands, events, TikTok gifts, words or emojis. Medium or card and `Ctrl+Alt+Shift` shortcut.
+- Like, follower, member, gift or Super Chat goals. Sound, card and fixed progress.
+- Media: images, GIFs, videos and sounds, description, duration, preview listen, *Describe image* with AI and overall volume.
+- Video styles: create, duplicate, export, import, defaults by type and *Test* with source and contrast.
+- Blocked words in command names and texts. Texts with almost all symbols hidden.
+- *Test without a live stream*: rehearsal of messages, Super Chats and gifts and view in OBS of responses.
+- `Ctrl+Alt+Shift` shortcuts: pause, skip, clear video, mute media, panic mode, scheduled messages and status.
 
-### Voices and sounds
+#### Chat
 
-- Phonon and Piper appear as voice engines in *Preferences, Voices* when you
-  have voices downloaded. The secondary voice can use another engine, *Test
-  voice* works with all of them and local voices say their language. If a
-  local voice fails, the message is read with the Windows voice and a notice
-  is given once.
-- With Phonon or Piper you choose the audio output for the chat voice, for
-  example headphones, so it does not go into the live stream. The *Voice*
-  menu no longer has a submenu for choosing a voice: the voice is chosen in
-  Preferences.
-- The sound «Song finished» is called «End of the music queue», and the
-  setting for changing songs is in *Preferences, Sounds* as «Song changed».
-  If you had it checked you still hear it; in new installations that sound
-  and the end of the queue sound are off.
-- More waits sound while they last and play a done or error sound when they
-  finish, and the wait sound does not sound like the disconnected sound.
-- *Voice licenses*, in the *Help* menu, opens the license of each voice pack
-  you can download in the browser.
-- More Piper voices are available, including Daniela (Argentina) and Claude
-  (Mexico), both high quality, and the female Sharvard voice. Each voice says
-  whether its license limits use, for example «non-commercial use».
-- *Manage voices*, in the *Voice* menu, is laid out like *Music*: first the
-  voice engine, then *Search voice* and the list of its voices. From the list
-  you install one or several voices together, with a single wait that you can
-  cancel. *Manage voices* says the quality of each Piper voice and the age of
-  each Phonon voice, as published by each engine, and the Phonon preview uses
-  the longest sample of each voice.
-- The speed, the volume and the pitch of the voices, and the volume of the
-  music and the media, are adjusted with a slider, like the player volume.
+- *Search chat* and *Chat participation*: messages, gifts, Super Chats and summary.
+- *Translate chat* with the original language at the end.
+- YouTube Super Chats and stickers according to their amount, with three TikTok gift sounds.
+- Commands and votes with their own reading. Off by default, not read.
+- TikTok: decorative names as normal text, follower announced once and no repeated comments on reconnecting.
+- Notice of discarded messages with the list and `F10` to speed up the voice.
 
-### OBS panel and broadcasting
+#### Voices and sounds
 
-- *Broadcast live* and *End live stream* from the panel do the same as the
-  main buttons, including closing the YouTube live stream. *Pause recording*
-  warns when there is no recording in progress.
-- If OBS takes a while to connect or stops responding for a moment, Guyrapu
-  warns and keeps looking after the live stream instead of giving up, and
-  with a live stream on air problem notices do not open a box over the game.
-- If the connection to YouTube is lost, Guyrapu warns when closing and ends
-  the live stream on its own when the connection comes back, even if the
-  application is closed. When broadcasting to YouTube and TikTok at the same
-  time, *Copy live stream link* copies both links.
-- Before broadcasting, if the NVDA screen curtain would leave a screen
-  capture black, Guyrapu warns and offers to change the method to Windows 10.
-- The commands *Create vertical version*, *Test computer*, *Test connection*,
-  *Open live stream*, *Open the page* and *Mute music* are shorter.
-- In the menu for transforming a source, «Fill the video» is called «Stretch
-  to the video», as in OBS.
-- *Recordings and clips* plays a sound at the edge, searches as you type,
-  opens on double-click and shows the key of each menu action. Scenes also
-  have an edge sound and double-click.
+- Phonon and Piper as engines in *Preferences, Voices*. Secondary voice with another engine, *Test voice* with all, local language and failure re-read with Windows.
+- Chat audio output with Phonon or Piper. *Voice* menu without submenu.
+- "Song finished" to "End of the music queue". "Song changed" check box, off in new installations.
+- Waits with sound while they last and success or error at the end. Different from disconnected.
+- More Piper voices (Daniela, Claude, female Sharvard) with license and *Voice licenses*.
+- *Manage voices* like *Music*: engine, *Search voice* and list, cancellable batch installation, voice quality and age.
 
-### Music
+#### OBS panel and broadcasting
 
-- You can select several songs at once with Shift and the arrow keys,
-  Ctrl+Space or Ctrl+A, and add or remove them together. *All songs* has a
-  menu with *Add all to the playlist*, and Ctrl+A selects all.
-- Multimedia keys control the music while there are songs in the queue and
-  the Windows media panel shows what is playing. Turn it off in Preferences,
-  Music.
-- `F2` renames the selected playlist, replaying a YouTube song starts at once
-  and a song that does not open asks for the address again before skipping
-  it.
-- The box that offers to match volume when you open Music has *Do not ask
-  again* instead of a checkbox.
+- *Broadcast live* and *End live stream* from the panel like the buttons. *Pause recording* warns if there is no recording.
+- Slow or unresponsive OBS: notice and the live stream continues. On air, notices without a box.
+- YouTube lost: notice on closing and ending on returning, even if the application is closed. *Copy live stream link* copies both.
+- NVDA screen curtain that would leave a capture black: notice and Windows 10 method.
+- *Recordings and clips*: sound at the end, search while typing and double press. Scenes too.
 
-### Artificial intelligence
+#### Music
 
-- *Add capture* also takes the frame from the player, with OBS open or
-  closed, and `Ctrl+Shift+F2` describes it without OBS. In audio-only mode it
-  says so.
-- `Ctrl+S` or the conversation menu saves the whole conversation to a text
-  file. `Ctrl+C` copies the selected message and the list plays a sound at
-  the edges.
-- The AI quotes text in an image exactly as it is written, and replies are
-  more consistent from one query to the next with the models that allow it.
+- Several songs with `Shift`, `Ctrl+Space` or `Ctrl+A` to add or remove them together. *All songs* with *Add all to the playlist*.
+- Multimedia keys with queue and Windows media panel. It is disabled in *Preferences*.
+- `F2` renames the list, repeating a YouTube song is instant and a song that does not open asks for a link before being skipped.
 
-### Accessibility and lists
+#### Artificial intelligence
 
-- Buttons and lists that are loading or waiting stay in the Tab order and
-  say their state instead of disappearing, in Preferences, Restream, OBS,
-  Downloads, Music, artificial intelligence, comments and source dialogs.
-- The context menu of lists shows the key of each action, and actions that
-  cannot be used stay in it and say why. `Shift+F10` opens the menu in the
-  comments list. With a chat connected, the link field stays in the Tab order
-  and you can read it; to change it you have to disconnect.
-- Lists play a sound at the edges and search as you type, among them
-  *Sounds*, *Recordings and clips*, *Recent items*, the AI conversation and
-  the History.
-- `F1` opens the manual at the section for the open window. Fixed shortcuts
-  in Preferences can be reached with `Tab` and say they cannot be changed.
-  The results of tests and the summary of the profile assistant close with
-  Escape.
+- *Add screenshot* of the player frame with OBS open or closed, `Ctrl+Shift+F2` without OBS and notice in audio only.
+- `Ctrl+S` or the menu save the conversation as text. `Ctrl+C` copies the message.
+- Literal quote from the image and more even responses between queries with the models.
 
-### Window layout
+#### Accessibility and lists
 
-- The dialogs for chat commands, scheduled messages, polls, video styles,
-  media, goals and triggers, and *Test without a live stream*, are wider and
-  all follow the same layout. The triggers dialog is split into three sections.
-- In the OBS panel, the *Scene* and *Audio* tabs put the label above each list
-  and the buttons in a row, like the rest of the application. The buttons on
-  the *Interaction* and *OBS profiles* pages have the same width and form even
-  columns.
-- The OBS profiles and tests dialogs are wider and more orderly, with the main
-  action highlighted. The same goes for the dialogs to add sources, apply
-  layouts, set up the OBS microphone and change a source's size.
-- The dialogs to write a comment, open a link, edit a music playlist, choose a
-  format, broadcast with *Restream* and the new version notice are wider, with
-  a clearer layout and the main button easy to see. *Ask the AI* opens larger
-  and keeps the conversation in view. The connected main window can be made
-  smaller on short screens, and the chat uses the same font as the rest of the
-  window.
+- Buttons and lists with loading or waiting can still be reached with `Tab` and say their state in the windows.
+- Context menu with the key for each action, unavailable ones explained and `Shift+F10` in comments.
+- Link field with chat connected: read with `Tab` and changed on disconnecting.
+- Lists with sound at the end and search while typing: *Sounds*, *Recordings and clips*, *Recent items*, AI and History.
+- `F1` opens the manual in the section. Fixed shortcuts in *Preferences* unchanged.
+- Tests and summary of the profiles assistant close with `Esc`.
 
-### Other changes
+### Changes
 
-- The estimated YouTube quota is kept up to date on its own with the costs
-  Google publishes, once a week.
-- If the process that joins the video and audio of a live stream crashes, the
-  player reconnects on its own instead of staying silent.
-- When you open the history, OBS, Restream or the profile settings, the focus
-  lands on the first useful control.
-- Commands that open a dialog end with an ellipsis, and the *Cancel* and
-  *Close* buttons have access keys.
-- NVDA says the name of the results list and the downloads list in the
-  Download manager.
-- If a download stops making progress for two minutes, Guyrapu stops it and
-  warns with an error, and *Retry* resumes it. If the connection is lost, the
-  error says so without showing a code.
-- *Show more* in the search and *Load more* and *Reload comments* can always
-  be reached with `Tab` and say when there is nothing more.
+- Command, alert, goal and scheduled message boxes with *Type:* and *Show in:*.
+- "Fill the video" becomes "Stretch to the video".
+- *Create vertical version*, *Test computer*, *Test connection*, *Open live*, *Open the page* and *Mute the music* are shorter.
+- Volume matching box with *Do not ask again* instead of a check box.
+- Wider boxes, buttons in a row and wider sliders.
+- Player reconnects on its own if the video and audio process crashes.
+- Focus on the first useful control when opening history, OBS, Restream or settings.
+- NVDA says the name of results and downloads in the Download manager.
+- Download stopped for two minutes: error and *Retry*. Without connection, without code.
+- *Show more*, *Load more* and *Reload comments* with `Tab` and notice when there is no more.
 
 ## 3.0.0 beta 5, November 2026
 
-- The sounds changed and you have to learn them again. They are now grouped
-  by families, and your own theme still plays with its files.
+The sounds changed and have to be learned again, by families and with files from a theme of their own.
 
-### OBS panel
+### New
 
-- The *OBS panel* no longer says that a source adjusted with a layout goes
-  outside the video when it fits completely. When it describes a source, it
-  first says whether it is visible and what to do to fit it to the video.
-- Guyrapu no longer freezes when you press `Tab` in the *OBS panel* while it
-  waits for OBS or after OBS stopped responding, and the panel can always be
-  closed.
-- On the *Scene* tab of the *OBS panel*, each source says its position with
-  the same words as the size and position dialog, without “near”, first says
-  whether it has a problem (hidden, covered or outside the video) and no
-  longer repeats the type when it is the same as the name.
-- Editing a profile that is not the one in use in the *OBS panel* no longer
-  changes the OBS profile or leaves it loading.
-- Changing profiles from Guyrapu no longer leaves OBS waiting with a restart
-  dialog when the profiles have a different audio frequency.
+- OBS notices between disconnection and reconnection, in the application's language.
+- More notices with sound: error, warning and end or cut. Enable, disable, change title, add Restream destination and prepare YouTube.
+- *Sounds* page with each sound, its family and English names translated.
+- Own theme without a sound for a new event uses the one from its family or the default.
+- End of volume matching: sound and number of songs.
+- When describing a source: whether it is visible and how to fit it to the video.
+- YouTube and TikTok at the same time: *Announce status* and `F2` with viewers from both.
 
-### Artificial intelligence
+### Changes
 
-- When the list of artificial intelligence models is updated, Guyrapu warns
-  if the chosen model does not respond with your key or is paid, without
-  waiting for the first question.
+- Sounds by families: what works well sounds the same in the application and errors, warnings, running, enabling, disabling, disconnection or reconnection.
+- *Scene* tab: position with words from the size and position box, without "near", and first hidden, covered or outside the video.
 
-### Chat and status
+### Fixes
 
-- When you broadcast to YouTube and TikTok at the same time, *Announce
-  status* and `F2` say the viewers of both platforms.
-- If the YouTube or TikTok chat drops on its own in the middle of a live
-  stream, it sounds like a disconnection, and when it comes back, like a
-  reconnection, different from when you connect it yourself. A failure that
-  the app retries on its own no longer sounds like an error.
-
-### Sounds
-
-- When OBS stops responding and when it comes back, the warning sounds like
-  a disconnection and a reconnection, and it comes out in the application
-  language.
-- More warnings have a sound, and the ones that had a wrong one now sound
-  according to what happened: error if what you asked for could not be done,
-  warning if something is worth checking, and the end or the cut of what you
-  are watching in the player. Among them, turning on, turning off, changing
-  the title and adding a Restream destination, and the errors when preparing
-  the YouTube live stream.
-- The sounds are ordered by families: what works sounds the same throughout
-  the app, as do errors, what is in progress, what turns on and off, warnings
-  and what disconnects and reconnects. There are fewer sounds to learn.
-- The *Sounds* page of *Preferences* shows the sounds ordered by family and
-  says the family of each one. In English, the names come translated.
-- Your own sound theme that does not bring the sound of a new event plays the
-  one of its family in that theme or, if that is missing, the one of the
-  default theme, instead of staying silent.
-
-### Music
-
-- When volume matching finishes, a sound plays and it says how many songs
-  were matched.
+- *OBS panel*: no longer says that a source fitted with a layout is outside when it fits completely.
+- No freeze with `Tab` waiting for OBS. It can always be closed.
+- Editing an inactive profile does not change the OBS profile or leave it loading.
+- Changing profiles from Guyrapu does not leave OBS waiting for a restart because of a different audio rate.
+- YouTube or TikTok chat interrupted: disconnection and reconnection sound on returning.
+- Error retried by the application: no longer sounds like an error.
+- AI models updated: notice if the model does not respond or is paid.
 
 ## 3.0.0 beta 4, November 2026
 
-- Before broadcasting to TikTok with an OBS profile that has no stream key,
-  Guyrapu warns and says where to write it in OBS: *Settings*, *Stream*.
-  Before, the live stream did not start and the warning did not say why.
-- *Show OBS* no longer leaves Guyrapu hanging when OBS is not responding: it
-  warns that OBS is not responding and that you can wait or close it with
-  *Close OBS*.
-- The error and warning dialogs that still showed the buttons in the Windows
-  language now show them in the app language.
+Notices before broadcasting and opening OBS.
+
+### New
+
+- Before broadcasting to TikTok with an OBS profile without a key, Guyrapu warns and says where to write it in *Settings*, *Stream*.
+
+### Fixes
+
+- *Show OBS* no longer leaves Guyrapu hanging if OBS does not respond: it warns and offers to wait or *Close OBS*.
+- Error and notice boxes show the buttons in the application's language.
 
 ## 3.0.0 beta 3, November 2026
 
-### Broadcasting horizontally and vertically at the same time
+Vertical OBS, profiles and computer tests.
 
-- A Restream profile can have the *Horizontal and vertical at the same time*
-  orientation. With the Aitum Vertical Canvas plugin installed in OBS, the
-  horizontal goes directly to YouTube and the vertical to the other
-  destinations of the profile, such as TikTok. That is why the profile must
-  include YouTube.
-- The first time, Guyrapu prepares the plugin output, and if OBS is open it
-  closes it and reopens it. Before each live stream it copies the vertical
-  versions of your scenes to the vertical canvas, and when you change scenes,
-  the vertical switches to its own.
-- If the vertical is interrupted, a warning sounds and the horizontal continues.
-  Guyrapu tries it again every 30 seconds and warns when it comes back.
+### New
 
-### OBS profiles
+#### Broadcasting
 
-- The *Profiles* tab of the *OBS panel* lists the OBS profiles and says what
-  each one is used for. From there you change profiles, create, duplicate and
-  delete them, and *Edit settings…* changes the video, the broadcast, the
-  recording and the audio, including the monitoring device.
-- *Use for…* chooses whether a profile is used to broadcast horizontally,
-  vertically or to record. The same is chosen in *Preferences*, on the *OBS*
-  category. Guyrapu switches to that profile when broadcasting or recording,
-  and goes back to the previous one at the end or if you cancel the live
-  stream.
-- *Prepare profiles…* creates the three profiles, checks which settings work
-  well on your PC and assigns them, without touching the profiles you already
-  had.
-- In *OBS profiles*, `Delete` removes the profile, `Enter` opens its settings
-  and the Applications key opens a menu with the same actions as the
-  buttons. With no profiles, the list says how to create one, and a new
-  profile opens its settings when it is created.
+- Restream profile with *Horizontal and vertical at the same time* orientation: Vertical Canvas sends horizontal to YouTube and vertical to the rest.
+- Prepares the plugin, reopens OBS if needed and copies vertical scenes to the canvas. It follows the chosen scene.
+- Vertical interrupted: notice, horizontal continues, retry every 30 seconds and notice on returning.
 
-### Testing the computer and the connection
+#### Profiles
 
-- *Test computer…*, on the *General* tab, records for a few seconds with the
-  profile in use to see whether the PC drops frames. If it does, it looks for
-  lighter settings that work and offers to save them in the profile. With the
-  Vertical Canvas plugin, the test can also record the vertical canvas. Test
-  recordings are deleted at the end.
-- *Test connection…* does a private test live stream on YouTube, which nobody
-  sees and which deletes itself, to know what bitrate your connection
-  supports. Then it offers to save it in the profile.
-- When a live stream ends, Guyrapu says how many frames were dropped, whether
-  it was due to the network, the encoder or the drawing of the scene, and what
-  to change in the profile for the next one.
-- The computer and connection tests, and *Prepare profiles…*, show their
-  progress in a window with a wait sound, and if they fail they leave the
-  error written in it. Errors from what you start always appear in a box.
+- *Profiles* tab: list, change, create, duplicate and delete.
+- *Edit settings…*: video, broadcast, recording, audio and monitoring.
+- *Use for…*: horizontal, vertical or recording, also in *Preferences, OBS*. It changes when broadcasting or recording and comes back.
+- *Prepare profiles…*: three, settings check and assignment without touching existing ones.
+- List: `Delete`, `Enter` and the Applications key. New profile opens settings. Empty list indicates how to create one.
 
-### Vertical scenes
+#### Tests
 
-- *Create vertical version*, in the context menu of a scene, makes a copy of
-  the scene with the same sources and a vertical layout. When broadcasting
-  vertically, that copy goes on air, and at the end the scene that was there
-  comes back.
-- *Apply layout…* adapts to a vertical canvas: *Split in two* stacks the
-  sources at the top and bottom, and the chat in a strip goes at the bottom.
-  There is a new layout, sized to the first source, and in *Automatic* the
-  camera fills its place.
+- *Test computer…*: records for seconds, warns about frame loss and offers lightweight settings. With Vertical Canvas it records the vertical canvas.
+- Test recordings deleted at the end.
+- *Test connection…*: private YouTube live stream that deletes itself, bit rate and offer to save it.
+- At the end of a live stream: lost frames, cause and what to change in the profile.
+- Tests and *Prepare profiles…*: wait sound and written error if they fail.
 
-### Chat
+#### Scenes
 
-- With a Restream profile that has YouTube and TikTok, *Chat that Guyrapu
-  reads* offers *YouTube and TikTok*, chosen by default in new profiles. Both
-  chats are read in the same list, and each row says which platform it is
-  from.
-- With a Restream profile that reads YouTube and TikTok, the TikTok chat is
-  no longer lost if TikTok starts before YouTube or if it takes a while to
-  give the data of a newly started live stream. Guyrapu waits up to 3
-  minutes, warns once that TikTok does not let the chat be read yet and, if
-  the time runs out, says the cause.
-- In *Live events*, *Each platform's own sound* chooses whether TikTok
-  messages always have their sound, only with several chats or never, and
-  *Announce which platform each message has when there are multiple chats*
-  makes the voice say it too.
-- Each live event can be read with *Main voice without sound* or *Secondary
-  voice without sound*.
+- *Create vertical version*: copies the scene with a layout for the vertical live stream. At the end the previous one returns.
+- *Apply layout…* to the vertical canvas: *Split in two* stacks sources and puts the chat in a strip at the bottom. *Automatic*: the camera takes its place.
+- New distribution sized to the first source.
 
-### Music and recordings
+#### Chat
 
-- The music playlist editor has two lists. In *Playlist songs*, songs are
-  played, removed and sorted with the keyboard, and *All songs* checks with a
-  checkbox the ones already in the playlist. A song can no longer be repeated
-  in a playlist.
-- In *Recordings and clips*, *Open folder* opens the recording folder. If OBS
-  converts the recording to MP4 at the end, the list shows and opens the MP4.
+- Profile with YouTube and TikTok: *Chat that Guyrapu reads* reads both in one list, with platform per row.
+- TikTok chat not lost if it starts earlier or takes time: waits three minutes and says the cause when it runs out.
+- *Each platform's own sound* chooses when TikTok messages sound. *Announce which platform each message has when there are multiple chats* says it by voice.
+- Each event: *Main voice without sound* or *Secondary voice without sound*.
 
-### Other changes
+#### Music
 
-- The YouTube and Restream sessions and the keys saved in the application are
-  saved encrypted with your Windows account. If you copy the application
-  folder to another computer, you will have to sign in again.
-- The main window appears sooner when opening the application.
-- Gemini accepts the new keys that start with “AQ.”.
-- The *Sources* and *Audio sources* lists of the *OBS panel* say what is
-  missing when they are empty.
-- In Restream, the profile list has a button for each action, and the
-  destination, profile and event lists say what is missing when they are
-  empty. Action lists play a sound at the edges and jump to the item that
-  starts with the letters you type.
-- *Preferences* opens faster: each category is prepared the first time you
-  choose it.
-- When broadcasting to TikTok with Restream, if the Restream account is also
-  going to send the live stream to other enabled destinations, the
-  confirmation before starting says so, with its own sound and the focus on
-  *Cancel*, and suggests choosing a Restream profile.
-- There is a new command, *Close OBS*, in the *OBS* menu and on the *General*
-  tab of the *OBS panel*. It closes OBS without forcing it, so it does not ask
-  about safe mode when you open it again. If OBS is broadcasting or recording,
-  it does not close it and warns.
+- Playlist editor: *Playlist songs* (play, delete, reorder). *All songs* with check boxes. No repeat.
+- *Recordings and clips*: *Open folder* and, if OBS converts to MP4, the list opens the MP4.
+
+#### Other
+
+- *Close OBS* in *OBS* and *General* of the panel: close without forcing, without safe mode and notice if broadcasting or recording.
+- Keys and sessions encrypted with Windows: copying the application to another computer asks to sign in again.
+- Gemini accepts "AQ." keys. The main window appears earlier.
+- Sources and audio lists with what is missing. Destinations, profiles and Restream events sound at the edges and search while typing.
+- Restream profile list: one button per action.
+- *Preferences* faster: each category is prepared once.
+- TikTok with Restream to other active destinations: confirmation with its own sound, focus on *Cancel* and suggested profile.
 
 ### Fixes
 
-- `Enter` works again in *Recent items*, *Recordings and clips*, the history,
-  the conversation with the AI, the profiles and the Restream events, and the
-  scene list of the *OBS panel*.
-- Checkboxes with their own name, such as *Made for kids* or the destinations
-  of a Restream profile, are read as checkboxes again, with their state.
-- The Restream profile list also names YouTube when the profile has other
-  destinations.
-- The *OBS panel* opened while OBS is starting loads when OBS finishes
-  opening, and the recording buttons say the correct state. If an action of
-  the panel fails, the buttons become active again.
-- Guyrapu can no longer make OBS close when changing profiles.
-- Testing a voice in *Preferences* no longer freezes the window.
-- An AI key with a format different from the one Guyrapu expects is no
-  longer rejected outright: it warns you and lets you use it anyway, in case
-  the provider changed the format.
-- The *Sources* list no longer says that a new capture, or a source of a
-  scene that is not on air, shows no image when it actually works.
-- *Test connection…* no longer stops after the first attempt with an OBS
-  error: it tries again and continues with the next one. If the YouTube
-  session expired, it says so in plain language and explains how to start it
-  again.
-- Guyrapu no longer says that OBS is not responding when OBS is closed.
-- When the broadcast ends, Guyrapu says correctly how long it lasted even if
-  OBS reports zero.
-- If OBS closed badly the last time, Guyrapu opens it without asking about
-  safe mode.
+- `Enter` works in *Recent items*, *Recordings and clips*, history, AI, profiles and Restream events and scenes.
+- Check boxes with their own name and state. Restream profile list names YouTube even if there are other destinations.
+- Panel open during OBS startup loads when it opens. Failed action reactivates buttons.
+- OBS is no longer closed when changing profiles nor *Preferences* freezes when testing a voice. AI key with another format warns and allows using it.
+- *Sources* no longer says that a new capture or a source off the air shows no image.
+- *Test connection…* retries after an OBS error and says if the YouTube session expired.
+- No longer says OBS is not responding if it is closed.
+- Real duration at the end even if OBS reports zero. OBS closed badly opens without asking for safe mode.
 
 ## 3.0.0 beta 2, November 2026
 
-### The new name
+First Guyrapu version: OBS, broadcasting, downloads and chat.
 
-YTChat TTS is now called Guyrapu. Version 2.5.1 does not offer this beta:
-download the ZIP, unzip it into a new folder and copy the `data` folder from
-the previous version into it. The app is `Guyrapu.exe`.
+### New
 
-- Desktop, Start menu and taskbar shortcuts move to `Guyrapu.exe` by
-  themselves and keep their shortcut key. The OBS chat source renames itself
-  to *Chat on video*.
+#### OBS
 
-### OBS panel
+- *General*: broadcast, recording, scene and microphone. `F1` opens the manual.
+- *Scene*: sources with position, space and visibility. *Add source…* captures window, camera, image or chat.
+- *Audio*: sources and filters with *Mute*, *Test level*, *Filters…* and *Listen*.
+- *Apply layout…* distributes the scene. `Ctrl+F3` framing, `Ctrl+Shift+F3` face notices, `Alt+F3` hides camera.
+- Two presses of `Ctrl+F3` guide with beeps.
 
-- In the *OBS panel*, *General* gathers the status of the broadcast, the
-  recording, the scene and the microphone, and `F1` opens the manual. The
-  *Scene* tab gathers the *Sources* list: each row says where it is, which
-  part of the video it takes up and whether it is visible, and *Add source…*
-  captures a window or adds a camera, an image or the chat on video.
-- The *Audio* tab lists the sources and their filters, and *Mute*, *Test
-  level*, *Filters…* and *Listen* act on the selected one. *Apply layout…*
-  arranges the scene at once, and `Ctrl+F3` says the camera framing,
-  `Ctrl+Shift+F3` turns the warnings about the face on or off, and `Alt+F3`
-  hides or shows the camera. If you press `Ctrl+F3` twice, a beep guide tells
-  you which way to move.
+#### Restream
 
-### Broadcasting live
+- *Broadcast to* with *TikTok*, *YouTube* and Restream profiles. The profile activates channels, title and key.
+- Profile with *YouTube, the channel of your Google session* creates the live stream and Restream forwards it.
+- *Chat that Guyrapu reads* chooses YouTube or TikTok.
+- Restream (`Ctrl+Shift+R`) with *Account*, *Destinations*, *Profiles* and *Events*. *Events* with upcoming, live and history.
+- Restream with no OBS signal, recovered, weak or destination disconnected: its own notice.
 
-- *Broadcast to* shows *TikTok*, *YouTube* and each Restream profile. With a
-  profile, Guyrapu enables only its channels, sets their title and writes the
-  key into the OBS profile, and when it ends the channels return to how they
-  were.
-- A profile with *YouTube, the channel of your Google session* creates the
-  live stream with the data you type, and Restream forwards it. *Chat that
-  Guyrapu reads* chooses which chat is read if the profile has YouTube and
-  TikTok.
+#### Recordings
 
-### Restream
+- *Recording* without broadcasting. *Recordings and clips* with clips and a menu to open file or folder, copy path or delete.
+- *Record while broadcasting* records in the live stream. *Save clip* (`Alt+Shift+R`) saves 30 or 60 seconds.
+- With *Allow clips requested from chat*, anyone saves a clip with `!clip`.
 
-- The Restream window (`Ctrl+Shift+R`) has four tabs. *Account* connects or
-  disconnects the account, *Destinations* turns a channel on or off and
-  changes its title, and *Profiles* saves which destinations are broadcast to
-  and with which orientation.
-- *Events* lists upcoming ones, those that are live and the history. During
-  the live stream, it warns with its own sound if Restream stops receiving the
-  OBS signal or receives it again, if it is weak or if a destination
-  disconnects.
+#### Chat
 
-### Recordings and clips
+- TikTok: joins in one row and likes per person in another with amount.
+- Polls on opening and closing, goals on completing and battles on starting and ending. `F2` says how they are going.
+- Each event chooses a mode in *Live events*. The chat on video omits notices.
 
-- The *Recording* tab of the *OBS panel* records without broadcasting, and
-  *Recordings and clips* gathers what was recorded and the clips. Its context
-  menu opens the file or its folder, copies the path or removes it from the
-  list.
-- *Record while broadcasting*, in the *Broadcast* menu, records for as long as
-  the live stream lasts. *Save clip* (`Alt+Shift+R`), in the *OBS* menu, saves
-  the last 30 or 60 seconds, and with *Allow !clip in chat* anyone in the chat
-  saves a clip by typing `!clip`.
+#### Downloads
 
-### Chat and live stream events
+- *Music* with *Collections*, *Search*, *Songs* and queue. *Match song volume* leaves them even.
+- *Download manager*: *Search on YouTube* and *Downloads*. `Enter` downloads and `Space` puts it in music.
+- Results with title, channel, duration, views and date. *Choose format…* with resolutions.
+- *Preferences, Downloads*: folder, file names and yt-dlp channel.
 
-- On TikTok, joins are grouped in one row, such as “Ana, Beto and Caro
-  joined”, and each person's likes in another with the amount. *Group joins*
-  and *Group likes* are checked in *Preferences*, *Live events* category.
-- Polls are announced when they open and when they close, goals when they are
-  met and battles when they start and end. `F2` says how they are going.
-- Each event has its mode in *Live events*: *Main voice*, *Secondary voice*,
-  *Sound only*, *List only* or *Off*. The chat on video leaves out notices and
-  shows only messages and gifts.
+### Changes
 
-### Music and downloads
-
-- The *Music* window gathers *Collections*, *Find*, *Songs* and the queue, and
-  *Match song volume* leaves them all at a similar volume.
-- The *Download manager* has two tabs: *Search on YouTube* searches or pastes
-  a link, and *Downloads* gathers the queue and the history. `Enter` downloads
-  a video and `Space` plays it in the music player.
-- The results show title, channel, duration, views and date, and *Choose
-  format…* shows the resolutions of that video. In *Preferences*, *Downloads*,
-  you choose the folder, the file name and the yt-dlp update channel.
-
-### Other changes
-
-- It is also in English. The language is chosen in *Preferences*, *General*,
-  and applies on restart.
-- Without a connection, the main window shows *Recent items* (`Alt+N`) with
-  the last ten live streams and videos.
-- *Update channel*, in *General*, chooses between *Stable* and *Beta*, and the
-  update window shows the release notes of the versions in between.
-- *Also show important notices in a message box* shows the result of what
-  you do in a box. `F2` says the daily YouTube quota used and, twice in a row,
-  opens the *Session status* window.
+- "YTChat TTS" becomes Guyrapu and the application is `Guyrapu.exe`.
+- 2.5.1 does not offer this beta: ZIP in a new folder and a copy of the previous `data`.
+- Shortcuts to `Guyrapu.exe` with their key. Chat source to *Chat on video*.
+- Language in *Preferences, General*, on restart.
+- Without connection, *Recent items* (`Alt+S`) with the last ten live streams and videos.
+- *Update channel*: *Stable* or *Beta*, with intermediate release notes.
+- *Also show important notices in a message box* with result.
+- `F2` with daily quota and, twice in a row, *Session status*.
 
 ### Fixes
 
-- Some YouTube videos did not open on the first try or said “End of the
-  video”. The app waits until YouTube makes the video available and, if it
-  fails, says so.
-- When TikTok slows down repeated requests, the app no longer takes it for a
-  live stream that does not appear: it warns that TikTok is rate-limiting
-  requests and waits half a minute. When the TikTok chat reconnects, the list
-  is no longer emptied.
-- In *Downloads*, a download that is waiting reads “queued” and uses the
-  format and folder that were set when it was added. A live stream that is
-  interrupted reconnects without interrupting the player, up to three times in
-  ten minutes.
-- `F2` says the singular: “1 gift” and “1 Super Chat”.
+- YouTube videos wait to be available before opening, without "End of the video".
+- TikTok limiting requests: notice and half a minute wait, without taking it for an absent live stream.
+- TikTok chat is not emptied on reconnecting.
+- In *Downloads*, a waiting one is read as "queued" and uses format and folder when added.
+- Interrupted live stream reconnects without interrupting the player, up to three times in ten minutes.
+- `F2` with singular: "1 gift" and "1 Super Chat".
 
 ## 2.5.1, October 2026
 
-Music and TikTok live stream fixes, and filters for the library.
+Music and TikTok fixes, and new filters for songs.
 
-### License
+### New
 
-- The application moves to the GPL-3.0 license. Anyone who uses this
-  code in another program must publish theirs under the same license.
-  Versions up to 2.5.0 remain under the MIT license.
+- The song list is filtered and sorted by title, artist, duration or recent, and the search box filters by the beginning of each word in any order.
+- Typing several letters in a row takes to the element that starts that way in the history, AI, scheduled messages and music.
 
-### Music
+### Changes
 
-- Music and the player no longer share the volume. Before, muting the
-  video or the live stream with Ctrl+M also muted the music, and pausing one
-  could affect the other. Now each one has its own volume.
-- Matching also raises quiet songs. Before it only lowered loud ones,
-  and with music volume at 100 it could not raise any. It raises each song
-  as far as its peak allows, without distorting.
-- The crossfade between songs no longer causes volume jumps. The
-  ending song goes down from its own volume. Also, changing songs in the
-  middle of a crossfade no longer leaves the previous one playing.
-- The search filters by the start of each word. When you type “a”,
-  songs with a word that starts with “a” come up, not every song with an a
-  in the middle. Several words are searched in any order: “lou oj” finds
-  “Ojos” by Lou Cornago.
-- Filters and order. The “Show filters” button opens two boxes:
-  “Show”, to see all songs or those of one artist, and “Sort by”, with
-  collection order, title, artist, newest first or duration. They combine
-  with Find, they say how many songs remain and they are remembered for
-  next time. A song with several artists appears under each one. With the
-  filters hidden, all songs are shown.
-- Your own playlists. In the playlist editor, Enter checks and unchecks
-  the song, same as Spacebar. “New playlist” and “Edit playlist” offer the
-  folder songs even if a playlist is selected in Collections. If a playlist
-  is missing a song because its file is gone, the warning says which one,
-  and it is not repeated when browsing Collections.
+- In custom lists, `Enter` checks and unchecks songs, *New playlist* and *Edit playlist* show the ones in the folder and warn which is missing.
+- The application moves to the GPL-3.0 license. Versions up to 2.5.0 remain MIT.
 
-### Lists throughout the application
+### Fixes
 
-- Typing several letters in a row jumps to the item that starts that
-  way. Before it only worked in the chat and in comments. Now also in
-  the history, the AI conversation, scheduled messages and music
-  playlists.
-
-### TikTok
-
-- If the live stream cannot be opened, it says so. Before you heard
-  “End of the video” even if the live stream had never started playing.
-  Now it warns with an error sound that it could not be opened, and the log
-  notes the reason so the cause can be found.
+- Music and player have separate volumes, matching raises quiet songs and crossfade does not leave the previous one sounding.
+- If a TikTok live stream cannot be opened, the application warns with an error sound.
 
 ## 2.5.0, October 2026
 
-Asking an AI what is shown in the broadcast, and transitions between songs.
+Ask the AI what is seen in the broadcast and adds transitions between songs.
 
-### Asking the AI
+### New
 
-- A window to ask what is shown, with Ctrl+Shift+I. Add a screenshot of
-  the live scene or of an OBS source and ask whatever you want: whether the
-  camera is on, whether something came out black, what text is on screen.
-  The response is read when it arrives and stays in the conversation so you
-  can keep asking.
-- Quick question with Ctrl+Shift+F2. Captures the live scene, sends it
-  and reads the response without opening any window. The default question
-  asks first for problems in the scene and then describes it.
-- Artificial intelligence page in Preferences. You choose the provider
-  (Google Gemini, OpenAI, Anthropic, OpenRouter, OpenCode Go, Command Code
-  or another OpenAI-compatible one), save the key and choose the model. The
-  key is kept in Windows Credential Manager. The model list brings only
-  those that accept images, and with OpenRouter and OpenCode Go it can show
-  only the free ones.
-- Their own warnings. A melody plays while it waits, and there are
-  sounds for the request sent, the response, the failure and the
-  cancellation. If the screenshot comes out black, it is not sent, and it
-  says why: the scene has no capture or a source has nothing chosen to
-  capture.
-- The first send asks for confirmation, because the screenshot and what
-  you type leave your computer toward the provider.
+- `Ctrl+Shift+I` opens a window to ask the AI what is seen in the broadcast or an OBS source, and `Ctrl+Shift+F2` does the quick query.
+- *Preferences*, *Artificial intelligence* chooses provider and model and saves the key in Credential Manager, and the first send asks for confirmation. A black screenshot is not sent.
+- The crossfade between songs skips silence, lasts 6 seconds and is adjusted from 0 to 12.
+- `Ctrl+Shift` and a number read the ten most recent messages with a screen reader or the chosen voice.
+- The microphone says what device it uses with `Alt+Shift+M` and warns if it receives no sound.
+- *Preferences*, *Sounds* allows silencing each sound and a tone warns if another application uses a global shortcut.
 
-### Music
+### Changes
 
-- Crossfade between songs. The end of a song blends with the beginning
-  of the next, and the silence that many files have at the start and end is
-  skipped. It lasts 6 seconds by default; it is changed in Preferences,
-  Music page, from 0 to 12, and 0 turns it off. Changing songs with the
-  shortcut makes a short fade, of half a second.
-- Volume matching corrects by the right amount. Before it exaggerated
-  the difference between songs. Also, it no longer measures on its own:
-  when opening the Music window it asks whether to measure the pending
-  songs, and the window has a button to start and stop.
-- The song change sound is off by default and, if you turn it on, it is
-  softer and lower.
-- The folder is watched. New songs appear on their own in the list. The
-  Music window has the Refresh folder button, and the default folder is
-  Music, next to the program.
-- When resuming, it says how many songs the queue has, for example
-  “Resuming 6: evergreen”. With “Remember the last playlist on open”,
-  Play follows the last queue, which may be a search and not the whole
-  folder.
-- More formats: aiff, aif, mka and webm.
+- Matching corrects the difference between songs and is measured with a button.
 
-### Chat and reading
+### Fixes
 
-- The ten most recent messages, with Ctrl+Shift and a number. 1 reads
-  the last one and 0 the tenth from the end. A Preferences check box,
-  Reading page, makes them work in any application.
-- With the screen reader or with the application voice. On the same
-  page you choose who reads them. With the voice, the requested message
-  plays before the ones that are waiting, and then those follow in their
-  order.
-- When the application opens, the address field is empty. The last
-  address is no longer remembered from one time to the next. To return to a
-  live stream there is the History.
-
-### Broadcast
-
-- The microphone says which device it uses. When you unmute it with
-  Alt+Shift+M, for example: “Microphone on: Windows default, WO Mic
-  Device”. If OBS uses the default, it says so, because that microphone
-  changes when Windows chooses another.
-- Warning if the microphone is getting no sound. After unmuting, the
-  application listens for three seconds. If nothing comes in, its own sound
-  plays and it says “The microphone is getting no sound. Check which one
-  is chosen in Windows or in OBS.”.
-- The Broadcast window explains what is shown in the live stream: the
-  window chosen in Window to capture. That capture carries no sound, which
-  comes from the desktop audio and the OBS microphone.
-- The chat panel appears in OBS again after restarting the
-  application. If OBS opened before the application, the chat did not
-  appear in the live stream until the source was reloaded by hand. Now the
-  application reloads it on its own when the panel is turned on.
-- The TikTok user works with uppercase letters. TikTok only recognizes
-  the user in lowercase, and with an uppercase letter the application did
-  not find the live stream. Now it turns it to lowercase on its own, also
-  the one already saved.
-- The TikTok chat connects even if the live stream takes time to show
-  up. When going live, TikTok sometimes says for a few seconds that there
-  is no live stream, and the application gave up. Now it tries again until
-  it appears.
-- F2 says how many viewers there are now on TikTok and how many
-  passed. Before it counted as viewers everyone who had entered since
-  the beginning, and the number only went up. Now it says, for example,
-  “12 viewers now, 108 in total”.
-- A TikTok live stream is not paused in the player. TikTok does not
-  keep what was broadcast, so resuming meant opening it again and it got
-  stuck. Now pause warns that it cannot and says the Mute audio shortcut,
-  which silences the live stream without stopping it.
-- More TikTok events. Comments made only with stickers are read (“Ana:
-  sticker”) and questions (“Ana: Question: ...”). When TikTok pauses the
-  live stream or resumes it, its own sound plays for each case and it is
-  said. New check box in Preferences, Read who likes: checked, in addition
-  to the sound “Ana sent 15 likes” is read. It is unchecked because in
-  large live streams likes do not stop.
-
-### Sounds and windows
-
-- Sounds page in Preferences, to silence each sound separately.
-- Busy tone when another program already uses one of the shortcuts that
-  work in any application. Before, the error sound played.
-- The windows that stayed gray (Preferences, the update ones, Broadcast
-  to and the AI ones) use the colors of the main window. With Windows high
-  contrast nothing changes.
-- Download errors say the reason in plain language.
-- Texts that were cut off: the Send button when you cannot write in the
-  chat, the voice speed and volume in the status bar, and the fields of the
-  YouTube live stream dialog, which stayed stuck to the scroll bar. The help
-  text of the main window is no longer cut off when disconnecting from a
-  live stream. In Preferences, Status (F2), the viewers check box now says
-  “Viewers now and in total”.
-
-### To find problems
-
-- The diagnostic log notes which sound played, which shortcut or menu
-  command was used and what type each chat event was, without the message
-  text or who wrote it. The list of internal processes is no longer
-  repeated every 30 seconds when it did not change.
-- The detailed log is on in a new installation. Anyone who had already
-  turned it off in Preferences keeps it off.
-- Help, Open logs folder opens the folder where the logs are, to send
-  them when something fails.
-- The failure file no longer grows without end: when it passes 1 MB it is
-  saved separately and a new one starts.
+- The panel returns to OBS after restarting the application and the *Broadcast* window explains what the live stream captures, without sound.
+- On TikTok the user name allows uppercase, the chat waits for the live stream and the live stream is not paused.
+- `F2` separates current and total viewers on TikTok.
 
 ## 2.4.1, October 2026
 
-- The automatic update no longer stops when closing the previous
-  version. The installer waited a minute and showed “the application did
-  not close in time” even though the previous version had already closed. It happened
-  when another program, such as the screen reader or the antivirus, was
-  still watching the process. Now it detects the close immediately. From
-  2.3.4 or 2.4.0 it updates the usual way.
+Automatic update fix.
+
+### Fixes
+
+- The automatic update quickly detects the closing of the previous version and continues without waiting or showing the error.
 
 ## 2.4.0, October 2026
 
-Music while you stream, without opening another program.
+Music while broadcasting, without another application.
 
-### Music
+### New
 
-- A Music menu with its shortcuts. Ctrl+Alt+Spacebar plays or pauses,
-  Ctrl+Alt+Right arrow and Ctrl+Alt+Left arrow go to the next or previous
-  song, Ctrl+Alt+Up arrow and Ctrl+Alt+Down arrow raise and lower the music
-  volume, and Ctrl+Alt+T says what is playing. Ctrl+Alt+M mutes the music,
-  Ctrl+Alt+D stops it, Ctrl+Alt+A changes shuffle, Ctrl+Alt+R changes
-  repeat, and Ctrl+Alt+Shift+Right arrow and Ctrl+Alt+Shift+Left arrow
-  fast forward and rewind 10 seconds. The first time it may take a few
-  seconds to prepare, and it announces it.
-- Your Windows Music folder, or the one you choose. If you do not
-  choose another one in Preferences, Music page, the Windows Music folder
-  is used, even if you moved it to another drive. That page also has
-  shuffle, repeat the whole queue or the current song, music volume
-  (separate from voice and player) and which audio output it plays on.
-- What is said when a song changes. Choose between nothing, the title,
-  the title and the artist, or only the artist. With “Nothing” only the
-  song change sound plays, if you leave it on, but when you change songs
-  with the shortcut the title is said, because you asked for it. Another
-  check box decides whether “Music paused”, “Music resumed” and “From the
-  beginning” are announced.
-- The Music window, with Ctrl+Shift+M. Searches your folder while you
-  type, even if you do not type accents. Plays the chosen song or the whole
-  result, adds it to the queue, shows the queue and jumps to any song with
-  Enter. With “Play next”, the chosen song plays when the current one ends,
-  without cutting anything, and then the queue continues where it was.
-  While it is open, the music shortcuts keep working.
-- Title and artist of each file. Songs first appear with the file name
-  and, a few seconds later, with the title and artist that the file itself
-  brings, without the song you are on moving. The second time you open the
-  folder they already appear that way from the start.
-- Your own playlists, in the same window. In the Collections list,
-  “Library” is your folder and below it are your playlists, each with how
-  many songs it has. Create one with “Add to a playlist” and “New
-  playlist…” from the menu of a song, rename and delete them, remove songs
-  with Delete and move them with Alt+Up arrow and Alt+Down arrow. You can
-  also save the playing queue as a playlist. They are saved as .m3u8 files,
-  which other players can open.
-- YouTube links and playlists. In the Music window, “Open link…”
-  accepts a video or a whole YouTube playlist and adds its audio to the
-  queue. Shuffle also works for those playlists.
-- Matching song volume. All songs sound similar, as in Spotify: each
-  file is measured once, in the background, and the volume is corrected
-  when each song starts. The first time its own sound plays and it says how
-  many songs are going to be measured. Progress appears in the Music window
-  and in F2, and it is turned off with a check box on the Music page.
-- F2 says what is playing, if you leave it on on the “Status (F2)”
-  page.
-- Resumes where it left off. When you open YTChat and press Play, it
-  follows the last queue from the song it was on. It does not start playing
-  on its own.
-- Shortcuts in any application, optional. With the check box on the
-  Music page, music shortcuts work even when you are in OBS or in a game.
-  It is off because while it is on those keys do not reach other programs.
-  Where NVDA thinks there is a table, such as the desktop, it keeps
-  Ctrl+Alt+arrows: there press NVDA+F2 before the shortcut.
+- Music shortcuts use `Ctrl+Alt`: `Space` plays and pauses, `Arrows` change song or volume, `T` says what is playing, `M` mutes, `D` stops, `A` toggles shuffle and `R` repeats.
+- `Ctrl+Alt+Shift+Arrows` moves forward and back 10 seconds.
+- When capturing a shortcut it warns if `AltGr` types a character and music shortcuts can work in any application.
+- Music uses the Windows Music folder, with order, repeat, volume and output in *Preferences, Music*, and announces title, artist or nothing.
+- `Ctrl+Shift+M` opens *Music* to search without accents, play or queue results and go to one with `Enter`. It supports custom lists, .m3u8, YouTube links and reordering with `Alt+Arrows`.
+- Matching measures each song and corrects the volume when starting it, with progress in *Music* and `F2`. On opening and pressing *Play*, it follows the last queue.
 
-### Shortcuts
+### Changes
 
-- Each family of keys, an area. Ctrl is the player, Alt the chat,
-  Ctrl+Shift opens windows, Alt+Shift is the live stream and OBS, the F
-  keys are voice and Ctrl+Alt is music. That is why some default ones
-  change: connect and disconnect move to Alt+Shift+C and Alt+Shift+D, go to
-  the messages list to Alt+Shift+L, the OBS microphone to Alt+Shift+M,
-  mark an incident to Alt+Shift+I, copy the link to Alt+Shift+E and the
-  download manager to Ctrl+Shift+D. If you had changed one, yours is
-  respected.
-- Keys with their English name on the Shortcuts page of Preferences
-  and when capturing a combination.
-- Ctrl+Alt with letters and numbers. In Preferences, Shortcuts page,
-  the music ones accept Ctrl+Alt with a letter or a number. When capturing
-  it, the application checks your keyboard: if AltGr with that key writes
-  something, such as the at sign on the Latin American keyboard, it tells
-  you and asks for another one, so you can keep typing that character in
-  the chat.
+- Connect and disconnect become `Alt+Shift+C` and `Alt+Shift+D`, the message list to `Alt+Shift+L` and the OBS microphone to `Alt+Shift+M`.
+- Marking an issue becomes `Alt+Shift+I`, copying the link to `Alt+Shift+E` and the *Download manager* to `Ctrl+Shift+D`. Keys are named in English and custom shortcuts are kept.
 
-### Chat
+### Fixes
 
-- A connection drop no longer closes the live stream. Before, if the
-  connection to the chat dropped, when it came back on its own the
-  application read messages but did not let you write or moderate. Now it
-  warns “Lost connection to the chat”, retries after 1, 2, 5 and 10 seconds,
-  and then according to the “Maximum wait between tries” in Preferences.
-  When it returns it says “Chat reconnected.” and everything continues as
-  before the drop.
-- Messages are not repeated after a drop. What was already read is not
-  read again when reconnecting.
-
-### Screens
-
-- The YouTube live stream window fits on short screens. On a screen
-  768 pixels high, the Broadcast and Cancel buttons were cut off. Now the
-  fields scroll and those buttons always stay in view.
-- Read-only fields are reached with Tab. The volume matching progress
-  in the Music window and the thumbnail in the YouTube live stream window
-  were skipped when moving with Tab.
-- Full names in Preferences. The page list no longer cuts “Reading
-  queue”, “Interface and sounds” or “Scheduled messages”.
+- A connection loss does not close the live stream: it warns, retries at 1, 2, 5 and 10 seconds and, on returning, says "Chat reconnected" without repeating read messages.
+- The *YouTube live stream* window fits on low screens, read-only fields are reached with `Tab` and *Preferences* shows whole names.
 
 ## 2.3.4, October 2026
 
-Fixes that came out of a test live stream.
+Broadcast and chat fixes with an unstable network.
 
-### Broadcast
+### Fixes
 
-- A single warning when OBS cannot keep up, and it can be turned off.
-  Before, two long phrases played every minute while playing. Now it is a
-  single one, “OBS cannot keep up: 16 percent of frames are dropped”, and
-  it is not repeated before five minutes. Ctrl+Shift+A turns it off and on
-  again, and it is saved. It is also in the Broadcast menu and on the
-  Broadcast page of Preferences. Network and reconnection warnings always
-  continue.
-- Copying the link of a private live stream. Ctrl+Shift+E now copies
-  the link of the private or made-for-kids live stream that the application
-  creates. Before it said that no live stream was connected.
-
-### Chat
-
-- The chat stops retrying a live stream that already ended. If the chat
-  stayed connected to a live stream that had ended, it repeated without end
-  “Disconnected” and “Retrying in 15 seconds (attempt 1 of 20)”. Now the
-  application checks whether the live stream is still live. If it ended, it
-  says it once, “The live stream ended. Chat disconnected”, with the end of
-  live stream sound, and stops trying. If it is still live, it retries as
-  before, and the limit of twenty attempts is now met.
+- A notice says when OBS cannot keep up and is disabled with `Ctrl+Shift+A`. Network and reconnection notices always continue.
+- `Ctrl+Shift+E` copies the link of a private or made-for-kids live stream created by the application.
+- The chat stops retrying a finished live stream and warns once "The live stream ended. Chat disconnected." If it is still live, it exhausts the twenty attempts.
 
 ## 2.3.3, October 2026
 
-A fix that completes the Stop change from 2.3.2.
+Fix for the stop live stream button while OBS confirms.
 
-- The live stream button waits for OBS. While Stop waits for OBS to
-  confirm, the button says *Stopping the live stream* instead of offering
-  *Broadcast live* again. If you press it during that time, it warns that it
-  is waiting for OBS and does not try another broadcast, which OBS rejected
-  with “Cannot switch destinations while broadcasting.” The same in the
-  Broadcast window. When OBS confirms, the button returns on its own to
-  *Broadcast live*.
+### Fixes
+
+- While *Stop* waits for OBS confirmation, the button says *Stopping the live stream*. Pressing it warns that OBS is being waited for and does not start another broadcast in either window.
 
 ## 2.3.2, October 2026
 
-Fixes for broadcasting with an unstable network and an option for the
-player to use less.
+Fixes for broadcasting with an unstable network and an option for the player to use fewer resources.
 
-### Broadcast
+### New
 
-- Stop waits for OBS to confirm. Before it said “Broadcast stopped”
-  instantly, even if OBS took almost a minute to stop with the network
-  down. Now it says it when OBS really stopped. If it takes more than three
-  seconds, it warns that it is waiting. If after ninety seconds OBS is
-  still broadcasting, it says so for you to stop it in OBS.
-- The YouTube live stream ends even if the network drops. If YouTube
-  does not confirm the end, the application tries again on its own every
-  fifteen seconds for ten minutes, and warns with a new sound when it
-  succeeds. If it does not succeed, it tries again the next time you open
-  YTChat, without asking you.
-- Warning when OBS reconnects, and when it returns. The reconnection
-  warning existed but could never play. Now it plays when the connection to
-  the service drops and, with another new sound, when the connection
-  returns.
-- Warning when the computer cannot keep up. If frames are lost because
-  the computer cannot encode or draw the scene, it says so with the
-  percentage and suggests closing programs. It is different from the slow
-  network warning.
-- Each type of warning is repeated at most once per minute.
+- The *Play sound only, without the picture* check box in *Preferences*, *Player* avoids decoding picture on YouTube and TikTok and frees the video card for OBS.
 
-### Player
+### Fixes
 
-- Play only the audio. New check box in Preferences, Player page. With
-  it, the player does not decode the picture of anything it plays, live
-  streams or YouTube and TikTok videos, and the video card is left free for
-  OBS. It is unchecked.
-
-### To find problems
-
-- The log saves each thing the application announces, and what the check of
-  live streams left on air decided when opening. Chat messages are not
-  saved.
+- The *Stop* button says "Broadcast stopped" when OBS confirms. If it takes more than three seconds it warns that it is waiting and after ninety it suggests stopping in OBS.
+- If YouTube does not confirm the end of the live stream, it retries every fifteen seconds for ten minutes and warns on succeeding or tries again on opening.
+- The application warns when OBS loses and recovers the connection.
+- It warns when the computer cannot keep up with the frame percentage and suggests closing applications.
+- Each type of notice repeats at most once per minute.
 
 ## 2.3.1, October 2026
 
-Updater fixes and a new General page in Preferences.
+Updater fixes and a new *General* page in *Preferences*.
 
-### Updates
+### New
 
-- The second update no longer fails. Before extracting a new version,
-  the application deletes what the previous update left, and that step
-  always failed. The fix travels inside this version: to go from 2.3.0 to
-  2.3.1 you still have to delete the `data\actualizacion\nueva` folder by
-  hand before updating. The following ones no longer need it.
-- The update window is fully visible. It was small, and the what's new
-  and the *Later* button were not visible. Now it grows with its content,
-  puts the buttons in a row and can be enlarged.
+- *Preferences*, *General* is the first page and brings together updates at startup, ask on exit, remember the last link, startup sound and data folder.
+- *General* allows exporting and importing preferences without account keys.
+- *General* allows resetting them to factory defaults and keeps a previous copy.
 
-### Preferences
+### Fixes
 
-- General page, the first in the list. It gathers *Check for updates at
-  startup* and the detailed log, which were in Connection and Diagnostics,
-  and adds:
-  - Ask before exiting if there is a connected chat or a broadcast in
-    progress.
-  - Remember the last address: when opening, the field brings the last live
-    stream you connected to.
-  - Play the startup sound.
-  - Open the data folder.
-  - Export and import preferences, to move them to another computer or save
-    a copy. The keys of your accounts are not exported.
-  - Reset all preferences to factory values.
-- Before importing or resetting, a copy of the current preferences is saved
-  in the data folder.
-- The Diagnostics page disappears.
+- The second update no longer fails. To go from 2.3.0 to 2.3.1 the `data\actualizacion\nueva` folder has to be deleted, and not for the following ones.
+- The update window is seen whole, grows with its content, puts the buttons in a row and can be enlarged.
 
 ## 2.3.0, October 2026
 
-More voices to read the chat and more options when creating a YouTube live
-stream.
+More voices to read the chat and more options when creating a YouTube live stream from the application.
 
-### Voices
+### New
 
-- Voices page in Preferences. There you choose the voice engine, the
-  voice, the speed, the volume and the pitch. *Test voice* lets you hear
-  how it sounds before saving, and when saving the change is applied
-  without restarting.
-- Three voice engines. The usual Windows voices (SAPI 5), the Windows
-  OneCore voices, and ElevenLabs, which generates the voice on the internet
-  with your account key.
-- ElevenLabs does not leave the chat mute. If the internet drops, the
-  key does not work or the balance runs out, the message is read with the
-  Windows voice and the application warns you once. You can set a character
-  limit per session and use it only for Super Chats, members, treasure
-  chests, the channel owner and moderators. *Check key* tells you how many
-  voices your account has and how many characters you used this month.
-- Your voice no longer changes on its own when installing another one.
-  Before the voice position in the list was saved, and a new voice shifted
-  the list. Now the name is saved. The first time you open this version,
-  your saved voice converts on its own.
-- Speed goes from 0 to 100. F9 and F10 move it by 5 and the application
-  says the number. The speed you had sounds the same as before.
-- Announcements come back on their own if you restart the screen
-  reader. If you open or restart NVDA or JAWS with the application
-  already open, announcements play again a few seconds later.
+- *Preferences*, *Voices* chooses engine, voice, speed, volume and tone, with *Test voice* and immediate application on saving. There are Windows, OneCore and ElevenLabs voices.
+- If ElevenLabs fails, the Windows voice reads the message and warns once. It supports a limit per session and *Check key* reports voices and characters used.
+- If there is a new version, at startup its window opens with release notes and *Download and install* and *Later* buttons.
+- The *YouTube live stream* window remembers latency, made-for-kids option, rewind, category, tags, thumbnail and playlist.
 
-### Preferences
+### Changes
 
-- Save is instant and audible. Before it took a moment and the warning
-  was lost when the window closed. Now it saves everything at once, the
-  sound plays when you press *Save* and, back in the main window, the
-  application says “Preferences saved” along with any other warning.
+- The voice is saved by name and speed goes from 0 to 100 with `F9` and `F10`.
+- Saving preferences is instant, sounds when pressing *Save* and then says "Preferences saved."
+- When an update ends, the result opens when there is no live stream or open window and each notice has its own sound.
 
-### Updates and warnings
+### Fixes
 
-- If there is a new version, its window opens when the application
-  starts. It shows the what's new and has two buttons: *Download and
-  install* and *Later*. With *Later* it closes and the next time you open
-  the application it asks again. Before it only said it by voice once, and
-  if you were reading something else with the reader, you missed it.
-- The what's new is read well. It no longer starts with blank lines or
-  brings asterisks, each point goes on a single line with its bullet and the
-  cursor stays at the beginning.
-- When an update finishes, a window opens with the result. If at that
-  moment there is a connected chat, a broadcast or another window open, it
-  waits for you to finish so it does not pull you out of place.
-- Each warning has its sound. Download started, finished, with error
-  and canceled; live stream on air, broadcast stopped and problem in the
-  broadcast; update available and ready; and a little bell for general
-  warnings, such as discarded messages. Before several used the same sound
-  and you had to wait to hear the text to know what happened.
-- The “suave” theme no longer repeats sounds. Ten events that sounded
-  like another one now have their own sound.
-- On startup it no longer says “Preparing the player” or “Player
-  ready”. The player is prepared the same way, silently.
-
-### Sounds
-
-- The “suave” theme sounds different again. Since 2.2.0 its sounds were
-  a copy of the “default” theme. Now they are their own sounds, shorter and
-  softer. It is chosen in *Preferences, Interface*.
-
-### YouTube live stream
-
-- The live stream window has more options, and all are remembered for
-  next time:
-  - normal, low or ultra-low latency. With ultra-low the chat arrives
-    almost at the moment;
-  - made for kids. If you check it, YouTube turns off the live stream
-    chat;
-  - allow rewinding the live stream;
-  - category and tags;
-  - thumbnail, a JPG or PNG image up to 2 MB that you choose with the
-    Windows box;
-  - a playlist of your channel, so the live stream is saved in it. The
-    playlists are brought with the “Load lists” button.
-- If YouTube does not accept the thumbnail, the category, the tags or the
-  list, the live stream goes out anyway and the application tells you why.
+- If YouTube rejects the thumbnail, category, tags or playlist, the live stream broadcasts anyway and the application says why.
 
 ## 2.2.1, October 2026
 
-Fixes to update without hitches and a lighter package.
+Fixes to update without problems and a lighter installation package.
 
-- OBS no longer blocks updates. The OBS that the application opened
-  used files from the YTChat folder, and as long as it stayed open the
-  update could not replace them. Now OBS uses its own.
-- If an update cannot finish because a file is in use, the warning says
-  it may be OBS and that you close it before trying again. This also works
-  to go from 2.2.0 to this version: if you opened OBS from 2.2.0, close it
-  before updating.
-- The package goes down from 175 to 147 MB. It no longer brings
-  documents from other Google services or a library that the application
-  does not use.
+### Changes
+
+- The installation package is lighter and stops including Google documents and an unused library.
+
+### Fixes
+
+- OBS does not block updates: it uses its own files and the file in use notice indicates closing OBS before retrying.
+- To go from 2.2.0 to this version OBS has to be closed if it was opened from 2.2.0.
 
 ## 2.2.0, October 2026
 
-This version lets you start and end a YouTube or TikTok live stream from the
-application itself, without opening OBS or the Restream page. Signing in
-with Google no longer requires creating your own credentials. The
-application updates on its own, the sounds are new recordings and there are
-different sounds depending on who writes and what happens in the live
-stream.
+Start and end a YouTube or TikTok live stream from the application, without OBS or Restream, own update, Google sign-in without credentials and new sounds depending on who writes.
 
-### Going live
+### New
 
-- Broadcast live button in the main window. When you press it, you
-  choose the destination, YouTube or TikTok, with the one from last time
-  already selected. The application opens OBS if needed, without taking
-  focus from the screen reader, switches to the profile for that
-  destination and reads a check before going live: format, scene, sources,
-  audio and any problem, such as an empty scene or a muted microphone.
-  While broadcasting, the same button says *End live stream*.
-- YouTube without touching the YouTube page. A single window asks for
-  the title, the description and the privacy (public, unlisted or private),
-  and shows the OBS check. When you press *Broadcast*, the application
-  creates the live stream on the channel, loads the key into OBS, starts
-  broadcasting, waits for YouTube to show it and connects the chat on its
-  own. The title and description are remembered for next time.
-- TikTok through Restream. The application uses the OBS profile called
-  `TikTok`, waits for TikTok to show the live stream and connects the chat.
-- Choosing what is broadcast. In the *Broadcast* window
-  (`Ctrl+Shift+T`) you choose the window that the scene captures, for
-  example a game. That window is ordered by sections and its fields say
-  what to do when something is missing.
-- `Ctrl+Shift+E` copies the link of the connected live stream, to pass
-  it to someone.
-- `F2` first says what state the live stream is in that the application
-  supervises, and whether TikTok or YouTube already shows it.
-- `F2` says how to return to the live stream when the player is behind:
-  “10 seconds behind the live stream. Press Ctrl+End to return to the live
-  stream.”, with the shortcut you have configured.
-- An internet drop does not end the YouTube live stream. If OBS loses
-  the connection, for example when changing Wi-Fi, YouTube waits for the
-  signal to return instead of closing the live stream, and the application
-  warns that OBS is reconnecting. When finishing from the application or
-  from OBS, the application closes the live stream on YouTube.
-- The chat panel is not left covered. If another source in the scene,
-  such as a screen or camera capture, is over the panel, the application
-  brings it forward when going live and during the live stream, and says
-  which source was covering it.
-- `Ctrl+F2` describes the OBS scene: what sources it has, which one is
-  in front, where each one is, whether it is visible and what covers it.
-  The *Broadcast* window shows the same in its own section, and the panel
-  status has its own label.
-- A live stream is not left on air without video. When opening the
-  application, if you have a YouTube live stream on air while OBS is not
-  broadcasting, for example because you closed OBS after closing the
-  application, it asks whether to end it.
-- The list of windows to capture no longer brings untitled windows,
-  which were read as “(null)”.
+- The *Broadcast live* button chooses YouTube or TikTok, opens OBS without moving focus, reads a review and switches to *End live stream*.
+- YouTube asks for title, description and privacy in a window, creates the live stream and connects the chat. TikTok broadcasts with the OBS TikTok profile.
+- The *Broadcast* window, with `Ctrl+Shift+T`, chooses the captured window and shows what `Ctrl+F2` describes. `F2` says the status and how far behind it is, with `Ctrl+End` to return.
+- If another source covers the panel, it goes in front and says which one was covering it, and `Ctrl+Shift+E` copies the live stream link.
+- All sounds are new recordings, different depending on who writes. On TikTok they sound as someone joins, follows, shares or sends a chest, gifts by size and hearts every three seconds.
+- `F3` says the author of the last read message.
 
-### Signing in with Google
+### Changes
 
-- Without your own credentials. Before you had to create a project in
-  Google Cloud and load its client. Now it is enough to press *Sign in* in
-  *Preferences, API and session*: the application brings its own client.
-  Google shows an unverified app warning, which is passed with the advanced
-  options and the continue button. Anyone who already had their own credentials
-  keeps using them.
+- Signing in with Google does not require own credentials: pressing *Sign in* in *Preferences*, *API and session* and passing the unverified application notice is enough.
+- The application updates itself from *Help*, *Check for updates* and returns to the previous one if the new one does not open, keeping data. Updating yt-dlp has a window with progress.
 
-### Updates
+### Fixes
 
-- The application updates on its own. In *Help, Check for updates* a
-  window says whether there is a new version, shows its what's new in a box
-  that can be scrolled, and downloads and installs it with a button. The
-  application closes and reopens in about a minute. If the new version does
-  not open, it returns on its own to the previous one and says so on
-  startup. The configuration, the session, the history, the downloads and
-  the sounds you have changed are kept.
-- Warning on startup. If there is a new version, it is announced only
-  once.
-- Updating yt-dlp has its own window, with the status, a progress bar
-  and each step announced: searching, downloading and the result.
-
-### Sounds
-
-- New sounds. All sounds are new recordings, in the public domain,
-  chosen one by one so they can be told apart. The `sounds/CREDITOS.md`
-  file says where each one came from.
-- A sound depending on who writes. Messages from the channel owner, a
-  moderator, a verified account and a member sound different from a common
-  message.
-- Edge. When you reach the start or the end of the chat, comments or
-  history list with the arrows, a dull thud plays.
-- End of the live stream. When a TikTok live stream ends, a door closing
-  plays, and not the disconnection sound.
-
-### TikTok live streams
-
-- More things from the live stream. In addition to the chat and gifts,
-  it reads who follows the channel, who shares the live stream and who
-  sends a treasure chest, each one with its sound. Likes only play a sound,
-  at most one every three seconds, so they do not cover the chat.
-- Gifts sound according to their size: a coin for the small ones,
-  several for the medium ones and a shower of coins with a melody for the
-  large ones.
-- Whoever joins the live stream has their own sound, a door opening,
-  when joins are turned on in *Preferences, Reading*.
-- Old messages are not read when connecting. TikTok sends the last
-  messages of the live stream when connecting. Messages from before the
-  connection were already discarded, and now also those that TikTok marks
-  as old.
-
-### Other changes
-
-- `F3` says the author of the last message read.
-- The application no longer closes on its own when ending a live
-  stream. It was caused by the failure log itself, which noted too much.
-- Scheduled messages are only sent to your own live stream. Before they
-  were sent to any connected YouTube live stream with the session started,
-  also to another channel's. Also, what you change in Preferences is applied
-  without restarting, a new message is born active and the first one does
-  not go out suddenly when connecting.
-- When browsing the sound themes in Preferences, a sample plays of each
-  one, without changing the theme until you accept.
-- When adjusting the same value several times, only the number is
-  said. The first time, for example, “Voice volume: 40%”, and the
-  following ones only “45%”, as long as you stay with the same control
-  within the minute. When you move to another one, such as speed, it says
-  the name again. In the player volume slider the number is no longer heard
-  twice.
-- Sounds no longer slow down the window, and the player takes less time
-  to start the first time.
-- The configuration accepts `%`, `#` and `;` in texts, for example in a
-  live stream title, without losing them when saving.
+- An internet cut does not end the YouTube live stream: OBS reconnects and warns, and on ending it, it closes on YouTube.
+- The application does not close on its own when ending a live stream and scheduled messages only go to its own live stream.
 
 ## 2.1.0, October 2026
 
-This version adds a chat panel for the broadcast, the ability to write in the
-chat from the application itself and a window to compose the OBS scene
-without seeing the screen. The player obeys much better, downloads are
-ordered and warn when they finish, and the application data moves to its own
-folder.
+Includes chat panel, writing in the chat, OBS scene composition without seeing the screen, better player, orderly downloads and data in its own folder.
 
-### Player
+### New
 
-- The player obeys instantly. After fast forwarding or rewinding, pause
-  and play were lost for ten or twenty seconds: “pause” was announced three
-  times in a row and the video kept playing. In YouTube videos the audio
-  travels separately from the video, and both reached the player over the
-  network: the audio slowed everything else down. Now the audio is saved
-  first on disk, in the `cache-audio` folder inside the `data` folder, and
-  all commands are obeyed. By the way, the video starts showing in less
-  than a second instead of six.
-- Live streams no longer freeze every minute and a half. The video and
-  audio of a live stream arrived separately and the player lost sync
-  between them every 60 or 90 seconds, stopping for 25 to 50 seconds. Now
-  they are joined before playing, with ffmpeg, a program included in the
-  application. If ffmpeg takes time to start, the player waits for it to be
-  ready instead of failing silently. If the live stream drops, it says so
-  and reconnects on its own, up to twice.
-- Rewind and fast forward work in live streams. The one-minute buttons
-  and the ten-second arrows did nothing when the live stream arrives with
-  separate tracks. Now each jump restarts the video and audio join a few
-  seconds before the live edge, with a cut of two or three seconds.
-  Consecutive arrows add up, and each one announces where you land: “20
-  seconds behind the live stream”, “Live”. In live streams with separate
-  tracks you can go back up to an hour, which is what YouTube keeps. Moving
-  the slider or asking for a percentage is not available in these live
-  streams, and the application says so.
-- Live streams that YouTube serves with video and audio together also
-  move, with less margin. They only allow going back about 30 seconds.
-  When a live stream does not allow jumps, the arrows say so instead of
-  failing with a confusing warning.
-- Go to live with `Ctrl+End`. After rewinding, the *Player* menu has
-  “Go to live”, with `Ctrl+End`, which returns to the live edge at once. If
-  you are already live, it says so.
-- The slider and `F2` say how far behind the live stream you are.
-  Before the slider said “Live” even if you had gone back. Now it says “40
-  seconds behind the live stream”, and `F2` announces it too when you are
-  behind.
-- Rewinding in a live stream no longer jumps two hours back. The player
-  used a wrong duration, and a one-minute rewind ended at the beginning of
-  the live stream window.
-- Seeking with the video loading or stopped says the reason. If you ask
-  for a jump while the video is loading, it says “Loading video” and not
-  that it cannot fast forward. With the video stopped it says “The video is
-  stopped”. It works for live streams and for recorded videos.
-- Moving the video while paused saves the destination. If you move the
-  video while paused, when you resume it continues from the new position
-  and not from the beginning.
-- Videos split into tracks play. Some recorded videos arrive with video
-  and audio in separate tracks. Now they play, and you can jump without
-  waiting for the download to finish. If a video does not start playing, it
-  is loaded again once before warning that it could not be played.
-- The video of live streams loads again. YouTube stopped offering a
-  single stream with picture and sound together and the application kept
-  waiting for it. Now it joins video and audio when they arrive separately,
-  and if it still cannot, it notes in the log what it found.
-- The video cache respects its limit. A video that does not fit in the
-  configured limit is no longer downloaded entirely: the download stops
-  right away and leaves no files. The cache downloads videos at 720p, and
-  the remains of interrupted downloads are deleted on their own.
-- The audio cache can no longer hang. If the audio download stops
-  advancing, it is cut by time.
-- Pressing many times to fast forward no longer desyncs the player.
-  Some presses were lost and the announced time went back on its own. And
-  pressing play or pause while the video was loading made it start from
-  zero.
-- The video cuts less. The network buffer was very small and any
-  connection fluctuation interrupted playback.
+- In *Broadcast* the scene is composed by moving, resizing, hiding or locking sources and hearing what covers it, and the chat panel goes to the live stream on a transparent page.
+- From *Broadcast* the live stream is broadcast and recorded and the scene goes on air, and `Ctrl+Shift+M` mutes the microphone.
+- Writing in the chat and in comments is done with its box, *Send* button and own window, and `Enter` copies the message and `Alt+Enter` opens writing.
+- Videos and live streams with separate tracks are played and allow moving forward and back, and `Ctrl+End` returns to the live stream.
+- Reading can say the message first and then the author, and difficult names allow aliases.
+- The download history has its own tab and the end warns with the window open or closed.
 
-### Chat and voice
+### Changes
 
-- Pausing reading (`F5`) really pauses the current sentence, and while
-  it is paused, voice, speed and volume changes are handled.
-- The first message after reconnecting is no longer cut. A pending mute
-  order was applied to the next message.
-- A configured voice that no longer exists does not prevent starting the
-  application. The first available one is used and it is noted in the log.
-- Warnings are no longer cut in half, not even in menus. Before the
-  text of a warning was lost if another key was pressed right away. Now it
-  is heard entirely. The only ones that do not interrupt are those that
-  repeat on their own: the warning that a video is still loading and the
-  one that OBS is being queried.
-- Long sounds from custom themes are no longer cut at 5 seconds.
-- Super Chats in yen, won or rupees add up well. “¥1,000” added 1.
-- When reconnecting to a different live stream, nothing from the previous
-  chat reaches the new one. Scheduled messages and the writing box can no
-  longer end up in the chat that closed, nor the comments of the previous
-  video in the new one.
-- Reconnecting for real counts. With unstable Wi-Fi, five micro-drops
-  spread over hours used up the attempts even if each reconnection had
-  worked. Now only consecutive failures count. The default values are 15
-  seconds between tries and 20 attempts, about five minutes in total, and
-  they are changed in *Preferences, Connection*.
-- It warns when messages are being lost. If more chat comes in than the
-  voice can read, the application discards the oldest. Now it says so once
-  per session, reminds you that those messages are still written in the
-  chat list and suggests turning on reading only the name, which is what
-  makes the voice keep up. `F2` can also say how many are going, if that
-  data is turned on in *Preferences*.
-- One more way to have the chat read to you: first the message, then who
-  wrote it. In *Preferences, Reading*, next to the three that already
-  existed. You hear “hello everyone, from Lucía”. It is useful when many
-  messages arrive in a row: you hear the content before the name and can
-  decide whether it interests you without waiting.
-- Aliases for names that are impossible to hear. Many YouTube names are
-  strings of letters and numbers that the voice reads entirely in each
-  message. Now a short name can be set for them: in the chat list, context
-  menu on a message and *Set alias*. From that moment, that user is read
-  and shown with the alias. To remove it, open the same thing and leave the
-  field empty. The real name is not lost: timeout, hiding, muting and
-  replying still act on the real account.
-- Voice failures are noted. If the synthesizer fails when announcing
-  something, before there was not even a trace.
+- In *Preferences*, shortcuts are captured with a reset button and `Ctrl+Shift+P`, `Ctrl+Shift+H` and `Ctrl+Shift+I` are added.
+- Configuration, credentials, history, aliases and scheduled messages move to the data folder.
 
-### TikTok
+### Fixes
 
-- TikTok live streams reconnect again. With
-  the version that the project installs today, the connection stayed at
-  “Connecting to the TikTok live stream” without reaching anything. Now it
-  connects, and if something fails while preparing, it says so instead of
-  staying silent. A user who is not live is reported as such.
-
-### YouTube
-
-- If the YouTube session expires, the application says it by voice.
-  Before Google's technical text was read and the application kept believing
-  there was a session. Now it warns, deletes the expired session and asks
-  you to sign in again in *Preferences, API and session*. If the failure
-  came from something you did, it offers to open that category. Scheduled
-  messages only warn.
-- Signing in again after signing out works again. Before Google returned
-  an incomplete permission and moderating, commenting or writing in the chat
-  failed with a format error.
-- Moderation acts on the user in the selected row. Before moderation
-  looked for the user by the visible name.
-- You can now write in the live chat. Below the message list there is a
-  writing box with its *Send* button. `Enter` sends the message and
-  `Shift+Enter` inserts a line break. After sending it, the box is emptied
-  and focus stays inside, so the next one can be written without tabbing.
-  When the connection or the Google session is missing, the box and the
-  button are still reached with Tab, and the reason is part of the button
-  name.
-- When you cannot write in the chat, it now says why. It distinguishes
-  whether the API key is missing, whether the video does not exist, whether
-  it is not a live stream or whether the live stream has chat turned off.
-- Commenting and replying on videos. In the *Comments* tab, the *Comment
-  on the video* and *Reply* buttons open the same box in a window.
-- Posting a comment and replying to one already work. They did nothing:
-  the text was written, *Publish* was pressed, the window closed and nothing
-  was sent or warned.
-- In a video with comments closed it no longer lets you write one.
-  Before you could write it entirely and only when publishing did you find
-  out that you could not.
-- `Enter` copies the selected message, and `Alt+Enter` opens the writing
-  box. Before, in the chat and comment lists, `Enter` did nothing.
-- Connecting became fast again. It had become slow, from twenty to
-  thirty seconds on some computers.
-- Disconnecting while it says “Connecting…” is possible, and closing
-  the application does not wait for a YouTube query to finish.
-- `F2` says how many people are watching the live stream and how long it
-  has been broadcasting. The viewer number was wrong and said zero even
-  if there were people. Now it is correct and updates on its own every
-  minute.
-- The API configuration guide is rewritten. Each step gives the exact
-  address of the corresponding Google Cloud screen, and the points where it
-  is easy to get stuck with a screen reader are explained.
-
-### OBS and broadcast
-
-- A chat panel for viewers to see. Messages appear on a page with a
-  transparent background that can be added to the broadcast, so that
-  whoever watches the live stream reads the chat without leaving the video.
-  The panel is turned on in the *Broadcast* window, with the *Chat on video*
-  check box, which opens from the *Broadcast, Broadcast panel…* menu or with
-  `Ctrl+Shift+T`. If it is left on when closing the
-  application, it turns on by itself when opening it again.
-- The chat panel does not repeat messages or show old ones. Turning it
-  on and off quickly does not repeat messages, and if the application closes
-  it stops showing the ones it had received.
-- Composing the scene without seeing the screen. In the *Broadcast*
-  window you choose the scene and any of its sources (the chat panel,
-  the camera, the game capture), move it to any of the nine usual
-  positions, change its size, show or hide it, pin it so it does not move by
-  accident and put it in front of the rest.
-
-  Each change is announced aloud with what you need to know: what position
-  it ended in, what size it has, what part of the screen it takes, whether
-  it goes past the edge and, above all, whether another source is
-  covering it and how much. That is the question that cannot be answered
-  by looking.
-
-  There is also a fine adjustment mode: it is turned on with a button and
-  from there the arrows move the panel, in normal steps, large with
-  `Control` or one pixel with `Shift`. `Enter` confirms and `Esc` undoes.
-  And a button saves a snapshot of the scene, to show it to someone who
-  sees.
-
-  That way a complete scene can be built blind: the game in the center, the
-  camera in a smaller frame in a corner and the chat in another.
-- Broadcast, record and put a scene on air from the same window. There
-  are buttons to start and stop the broadcast and the recording, pause, and
-  put the chosen scene on air. `F2` can also say whether OBS is
-  broadcasting, recording or with a scene on air, if that data is turned on
-  in *Preferences, Status (F2)*.
-- Mute the OBS microphone with `Ctrl+Shift+M`. The application checks
-  and toggles the mute of the microphone source chosen in *Preferences,
-  Broadcast*.
-- The chat panel check box works even if OBS is not there. Before it
-  stopped responding if OBS did not answer, even though the panel does not
-  need OBS for anything.
-- The OBS server is turned on from here. *Preferences, Broadcast*,
-  *Enable the OBS websocket server* button, without having to look for it in
-  the OBS menus.
-- When OBS cannot be turned on, it says why. Before an empty message
-  came out.
-- Browsing a drop-down no longer changes anything. In the *Broadcast*
-  window, going through the nine positions with the arrows moved the panel
-  inside OBS once per arrow, live. Now the position is chosen and applied
-  with its button.
-- The *Broadcast* window explains where the panel is in plain language.
-  Before it mixed three percentages that measured different things. There
-  is a new button that explains in what order the window is used.
-- The *Broadcast* window does not get stuck if the chosen source has
-  disappeared in OBS or if OBS closes the connection: it warns and lets you
-  continue. “Apply size” on a scaled panel no longer shrinks it to half.
-- OBS: the broadcast time was a thousand times larger. One minute was
-  announced as “16 hours 40 minutes”.
-
-### Downloads
-
-- At most two downloads at a time. Before, queuing ten downloads
-  launched them all at once. Now two run, the rest wait “queued”, in the
-  order they were requested, and they can be canceled while waiting.
-- Canceling no longer leaves programs open. When canceling a download,
-  or when closing the application, the programs that were downloading the
-  file, including ffmpeg, close with it.
-- The name of each download is that of the final file. Before the name
-  of a temporary chunk was announced. And “Enumerate” no longer puts “NA -
-  ” in front of single videos.
-- Finished downloads have their own history. The queue and the history
-  are in two tabs of the manager, and the history is kept between sessions.
-  When reopening the window, the progress of downloads in progress is still
-  there.
-- Downloads warn when they finish, whether the manager is open or
-  closed, and the queue is no longer forgotten when closing the window.
-- The Downloads folder is always next to the application. Before it
-  depended on where the program was opened from.
-- In downloads, progress is read first. The columns became progress,
-  status and name, which is the order that matters.
-
-### Preferences and shortcuts
-
-- Preferences is browsed with a list of categories, not with tabs. With
-  a screen reader, the arrows announce each category as you pass through
-  it. There are thirteen, arranged by topic.
-- Preferences saves safely and warns if it could not save. Before it
-  wrote directly on the configuration file and announced “Preferences
-  saved” no matter what happened. Now, if the disk does not accept the
-  write, it says so with the error sound: the options stay applied until
-  closing the application, but they will be lost when it closes.
-- Shortcuts are changed in a single step, and applied when you press *Save*.
-  The action button is activated and the combination is pressed,
-  without leaving the list. The window warns that the change is applied when
-  you press *Save*, and *Cancel* discards it. `Enter` alone leaves the
-  action without a shortcut and `Esc` cancels. If the combination is not
-  valid or is already in use, the reason is given by voice and in an
-  on-screen warning, and the button keeps waiting for another.
-- Reset the shortcuts. A button at the end of the list returns all
-  customizable combinations to their original values, and it is also
-  applied when you press *Save*.
-- Three new shortcuts to open windows: `Ctrl+Shift+P` opens
-  Preferences, `Ctrl+Shift+H` the live stream history and `Ctrl+Shift+I`
-  marks an incident in the log.
-- Nine options that existed and could not be touched. How the reading
-  queue behaves when the chat speeds up, automatic reconnection, the chat
-  panel port, the OBS microphone that the shortcut mutes, and the detailed
-  log, which until now was only turned on by editing a file by hand.
-- Number counters can be rewritten without deleting first. When you
-  enter one, its content is selected.
-- New light palette, with cream and sage green tones. The main window
-  now has a minimum size, and long warnings fit the width instead of going
-  out of the window.
-- The texts that the screen reader reads have their accents. Fifteen
-  were written without them, so they were heard badly pronounced: “maxímo”
-  for “máximo”, “transmisiòn” for “transmisión”.
-- Preferences: the Shortcuts category is fully visible. Before two
-  thirds of the buttons were outside the window. Now the window can be
-  enlarged.
-- Windows high contrast mode is respected. The application stopped
-  applying its fixed colors over the system theme.
-
-### Data and installation
-
-- Data moves on its own to the `data` folder. The configuration,
-  credentials, history, aliases, scheduled messages and logs were next to
-  the program. When opening the new version, those files move to the `data`
-  folder without doing anything. The Downloads folder stays next to the
-  program.
-- The files that the application saves are written safely. This is the
-  case of the history, credentials, scheduled messages and OBS
-  configuration: a close halfway no longer leaves them empty.
-- Two defects of unexpected closes on exit were addressed. The player
-  left loose ends when closing, which match the abrupt closes that appeared
-  in the log. It cannot be considered cured until it is used for a while,
-  but the log now leaves a trace of that close instead of staying silent.
-- The detailed log is off. It is a diagnostic option and it was on by
-  default, which made the log file grow without need.
-- The diagnostic log stopped filling with noise. Nine out of ten lines
-  were from internal libraries, and with a long session that noise erased
-  the beginning of the file, which is exactly where the problem usually is.
-- The failure file no longer scares. It collects internal Windows
-  events, and many are harmless. Now each startup writes a line that
-  explains it and says which is the signal that the session ended well.
-- A black window no longer opens on startup. It appeared for an instant
-  and stole focus from the screen reader. Now the query is done in the
-  background.
+- The player responds instantly and does not freeze on live streams.
+- The slider and `F2` say how far behind the live stream it is and going back does not go back two hours.
+- `F2` says viewers and duration of the live stream.
+- TikTok reconnects and a cut no longer exhausts reconnection attempts, and on reconnecting to another live stream nothing from the previous chat or video arrives.
+- Connecting is fast and disconnecting during "Connecting" works.
+- Downloads run two at a time with a queue in order and cancel closes the applications that download.
 
 ## 2.0.1, August 2026
 
-A fixes version. It does not bring big new features: it makes the ones that
-already existed bother less and warn better.
+Version of fixes and small improvements: existing features get in the way less and give better notices.
 
-- Diagnostics stopped talking on its own. Every thirty seconds it
-  announced by voice how many live threads there were. It was information to
-  fix problems, not to listen to while watching a live stream. Now it is
-  still saved in the log, but silently.
-- The player controls are no longer mute. Pressing play, mute or seek
-  without a loaded video did absolutely nothing, not even say it. Now they
-  answer “No video is loaded” or “The player is not available”, as the case
-  may be.
-- The player shortcuts always work. They were off until you connected
-  to something, so the seven Control combinations seemed broken.
-- It warns when you press play. Before there was a long silence while
-  it loaded, which seemed like it had blocked. Now it says “Loading video”.
-- Clear warnings when the network fails. Before, if YouTube did not
-  answer or the video was private, nothing was heard. Now it says it in
-  words: that the network is not responding, that the video is not
-  available, or that you have to wait a few minutes because too many
-  requests were made.
-- Preferences shortcuts are grouped. The twenty buttons were loose; now
-  the reader announces which group each one belongs to, “Player” or
-  “Connection and chat”.
-- yt-dlp can be updated from the application. Tools menu → Update
-  yt-dlp. It is the piece that stops working when YouTube changes something
-  inside, and until now you had to wait for a new version of the whole
-  program. It checks which version is published, compares it with the
-  installed one and downloads it only if needed, verifying that the file is
-  authentic.
-- Downloads use that same yt-dlp. Before the download manager carried
-  its own copy inside, which stayed old even if you updated. Now everything
-  uses the same one, and the version the application shows is the real one.
-- A leak that made the chat read twice inside was fixed. If you
-  reconnected to another live stream without disconnecting first, the
-  previous connection stayed alive asking YouTube for messages forever,
-  silently, until closing the program.
-- The downloads folder is no longer saved on its own. A path from the
-  machine where the program was built was written into the configuration.
-- A menu entry that no longer led anywhere was removed, and warnings also
-  come out on the braille line.
+### New
+
+- yt-dlp is updated from *Tools*, *Update yt-dlp*, checking the file, and downloads use that same copy.
+
+### Fixes
+
+- The player controls and shortcuts always work and, without video, they say if none is loaded or the player is not available. On playing it warns "Loading video".
+- If the network does not respond, the video is not available or too many requests were made, the application says so.
+- In *Preferences*, shortcuts are grouped and the reader announces which group each button belongs to.
+- Notices are also read on a braille display and a menu entry that led nowhere was removed.
+- Reconnecting to another live stream without disconnecting no longer leaves the chat reading twice.
 
 ## 2.0.0, July 2026
 
-- TikTok live streams, now polished. The first version premiered them
-  and this one makes them reliable: all comments are read with their
-  author, the live stream video is heard, and F2 shows live viewers.
-  Optional: read who joins the live stream (off by default, in Preferences
-  → Reading).
-- Live stream history (File menu): saves what you have watched, in two
-  tabs (YouTube and TikTok), to return to a live stream with Enter without
-  remembering the link. Live streams are marked as such, because when they
-  end they may stop existing.
-- Letter search in the chat and comments: type a few letters in a row
-  (“mig”) and jump to the message that starts that way, announcing it. It
-  wraps around the list if needed and warns if there are no matches.
-- Second voice for events (optional): Super Chats, gifts and new
-  members can be read with a voice different from the one for messages.
-- Shortcuts captured by pressing them: in Preferences → Shortcuts you
-  no longer write the combination by hand; you press the action button and
-  then the keys, and the app checks on its own that it is valid and does not
-  clash with another.
-- Configurable spoken status (F2): it says the live stream data (title,
-  channel, viewers, messages read, contributions…) and in Preferences →
-  Status you choose exactly what it counts.
-- Smoother chat with the screen reader: browsing the list with the
-  arrows while messages arrive no longer blocks.
-- Consistent menus: actions that need a connection are disabled when
-  there is none, and disconnecting is instant (before it could freeze the
-  window for a few seconds).
-- More robust YouTube reconnection: a network error that left the
-  connection broken until reconnecting by hand now recovers on its own.
-- Polished player: resuming a live stream after pausing it returns to
-  the current moment, full screen carries the video title, and in live
-  streams “Live” is shown instead of a confusing progress bar.
+Reliable TikTok live streams, live stream history, search by letters, second voice for events, configurable `F2` and better player.
+
+### New
+
+- TikTok live streams read comments with their author, play the video and show viewers in `F2`.
+- The *Live stream history*, in *File*, saves what has been seen in YouTube and TikTok tabs and allows returning with `Enter` to a live stream without remembering the link.
+- Typing letters in a row in the chat or comments takes to the message that starts that way, wraps around the list and warns if there are no matches.
+- Events can be read with a second voice and `F2` is configured to choose what live stream data it announces.
+- In *Preferences*, *Shortcuts* are captured by pressing a button and keys and the application checks that the combination is valid.
+
+### Fixes
+
+- The chat is smoother with the reader and YouTube reconnects on its own.
 
 ## 1.0.0, July 2026
 
-First version. Reading of the YouTube Live chat with SAPI5 voices; video
-comments with reading, replying and posting; integrated video player with
-keyboard-manageable full screen; moderation and sending to the chat with the
-official API; video information tab; and TikTok live streams (read only).
-Keyboard-navigable interface, with voice and braille announcements.
+First version: reads the YouTube Live chat and comments, replies and posts, plays video, moderates, sends to the chat with the official API and reads TikTok live streams with keyboard, voice and braille.

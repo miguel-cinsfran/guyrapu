@@ -2,7 +2,7 @@
 
 ## 3.0.0 beta 11, sin publicar
 
-Una aplicación de IA del equipo puede manejar Guyrapu, y OBS gana fondos en los diseños, página web y captura de la ventana activa, junto a *Informar de un problema*.
+Una aplicación de IA del equipo puede consultar y manejar Guyrapu. Los diseños de OBS admiten un fondo, se pueden agregar páginas web y capturar la ventana activa, y *Informar de un problema…* arma un informe para GitHub.
 
 ### Novedades
 
