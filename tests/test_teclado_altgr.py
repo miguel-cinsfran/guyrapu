@@ -81,6 +81,9 @@ class TestCaracterAltgrDobles(unittest.TestCase):
             self.assertEqual(
                 teclado_altgr.caracter_altgr("q", "0000080A"), "")
         falso.LoadKeyboardLayoutW.assert_not_called()
+        falso.GetKeyboardLayout.assert_not_called()
+        falso.MapVirtualKeyExW.assert_not_called()
+        falso.ToUnicodeEx.assert_not_called()
 
     def test_distribucion_instalada_por_palabra_alta(self):
         falso = self._doble_con_teclados([0x080A3C0A, 0x04090409])
