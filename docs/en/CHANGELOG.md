@@ -1,4 +1,4 @@
-<!-- original: es/CHANGELOG.md 630acafe3f4f6f1cb2f82ddac98455e0b34e67c4 -->
+<!-- original: es/CHANGELOG.md 9d2f6323905eec887d40f93d05a6a15ad80dfc06 -->
 # What's new in Guyrapu
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/CHANGELOG.md).
