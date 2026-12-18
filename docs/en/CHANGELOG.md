@@ -1,4 +1,4 @@
-<!-- original: es/CHANGELOG.md 9d2f6323905eec887d40f93d05a6a15ad80dfc06 -->
+<!-- original: es/CHANGELOG.md 0d354efdc4f723f0c5d4ab080cca537fa242f4ca -->
 # What's new in Guyrapu
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/CHANGELOG.md).
@@ -20,6 +20,7 @@ An AI application on the computer, such as Claude Code, can control Guyrapu from
 - Handle audio, the microphone, monitoring, the camera and its virtual background.
 - Change the settings of an OBS profile and those of Guyrapu: voices, events, reading, queue, music, live stream, downloads, AI, camera and clips.
 - Build a problem report.
+- When asked what it can do with Guyrapu, the AI app answers in a few sentences with what the manual says.
 
 New sources in an on-air scene enter hidden until what they show is checked, and the *Add sources and change what they capture while transmitting* check box decides whether it can change what they capture. The AI application never touches the stream key. The notice for each change names the application that made it, and there is a choice to notify with sound and text, with sound only, or not at all.
 

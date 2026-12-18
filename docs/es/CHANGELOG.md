@@ -17,6 +17,7 @@ Una aplicación de IA del equipo, como Claude Code, puede manejar Guyrapu desde 
 - Manejar el audio, el micrófono, la monitorización, la cámara y su fondo virtual.
 - Cambiar los ajustes de un perfil de OBS y los de Guyrapu: voces, eventos, lectura, cola, música, directo, descargas, IA, cámara y clips.
 - Armar un informe de un problema.
+- Al preguntarle qué puede hacer con Guyrapu, la aplicación de IA contesta en pocas frases con lo que dice el manual.
 
 Las fuentes nuevas en una escena al aire entran ocultas hasta comprobar qué muestran, y la casilla *Agregar fuentes y cambiar lo que capturan mientras transmites* decide si puede cambiar lo que capturan. La aplicación de IA nunca toca la clave de transmisión. El aviso de cada cambio nombra la aplicación que lo hizo, y se elige avisar con sonido y texto, solo con sonido o no avisar.
 
