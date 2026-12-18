@@ -3,22 +3,22 @@
   "clase": "DialogoEditorLista",
   "variante": "con_datos",
   "pagina": null,
-  "png": "92_editor_lista_base.png",
+  "png": "94_editor_lista_base.png",
   "tamano": [
     508,
-    572
+    614
   ],
   "cliente": [
     492,
-    533
+    575
   ],
   "tamano_minimo": [
     492,
     -1
   ],
   "pantalla": [
-    1600,
-    852
+    1360,
+    720
   ],
   "controles": [
     {
@@ -31,7 +31,7 @@
         0,
         0,
         508,
-        572
+        614
       ],
       "visible": true,
       "habilitado": true,
@@ -40,13 +40,13 @@
       "bg": "#F3F6F6",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        54,
-        15
+        63,
+        19
       ]
     },
     {
@@ -59,7 +59,7 @@
         0,
         0,
         492,
-        533
+        575
       ],
       "visible": true,
       "habilitado": true,
@@ -68,13 +68,13 @@
       "bg": "#F3F6F6",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        84,
-        15
+        97,
+        19
       ]
     },
     {
@@ -86,8 +86,8 @@
       "rect": [
         16,
         16,
-        48,
-        16
+        54,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -96,13 +96,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        47,
-        15
+        53,
+        19
       ]
     },
     {
@@ -113,9 +113,9 @@
       "etiqueta": "",
       "rect": [
         16,
-        36,
+        40,
         460,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -124,8 +124,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -141,9 +141,9 @@
       "etiqueta": "Canciones de la lista:",
       "rect": [
         16,
-        71,
-        111,
-        16
+        79,
+        127,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -152,13 +152,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        110,
-        15
+        126,
+        19
       ]
     },
     {
@@ -169,7 +169,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        91,
+        103,
         460,
         120
       ],
@@ -180,8 +180,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -197,9 +197,9 @@
       "etiqueta": "Buscar:",
       "rect": [
         16,
-        223,
-        39,
-        16
+        235,
+        44,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -208,13 +208,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        38,
-        15
+        43,
+        19
       ]
     },
     {
@@ -225,9 +225,9 @@
       "etiqueta": "",
       "rect": [
         16,
-        243,
+        259,
         460,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -236,8 +236,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -253,9 +253,9 @@
       "etiqueta": "Todas las canciones:",
       "rect": [
         16,
-        278,
-        108,
-        16
+        298,
+        123,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -264,13 +264,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        107,
-        15
+        122,
+        19
       ]
     },
     {
@@ -281,9 +281,9 @@
       "etiqueta": "",
       "rect": [
         16,
-        298,
+        322,
         460,
-        180
+        194
       ],
       "visible": true,
       "habilitado": true,
@@ -292,8 +292,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -309,9 +309,9 @@
       "etiqueta": "Guardar",
       "rect": [
         276,
-        494,
+        532,
         96,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -320,13 +320,13 @@
       "bg": "#0B6E63",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        42,
-        15
+        50,
+        19
       ]
     },
     {
@@ -337,9 +337,9 @@
       "etiqueta": "Cancelar",
       "rect": [
         380,
-        494,
+        532,
         96,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -348,13 +348,13 @@
       "bg": "#E2E8E8",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        46,
-        15
+        52,
+        19
       ]
     }
   ]

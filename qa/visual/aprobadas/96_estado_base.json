@@ -3,22 +3,22 @@
   "clase": "DialogoEstado",
   "variante": "con_datos",
   "pagina": null,
-  "png": "94_estado_base.png",
+  "png": "96_estado_base.png",
   "tamano": [
     456,
-    159
+    175
   ],
   "cliente": [
     440,
-    120
+    136
   ],
   "tamano_minimo": [
     440,
     -1
   ],
   "pantalla": [
-    1600,
-    852
+    1360,
+    720
   ],
   "controles": [
     {
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        159
+        175
       ],
       "visible": true,
       "habilitado": true,
@@ -40,13 +40,13 @@
       "bg": "#F3F6F6",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        99,
-        15
+        116,
+        19
       ]
     },
     {
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        120
+        136
       ],
       "visible": true,
       "habilitado": true,
@@ -68,13 +68,13 @@
       "bg": "#F3F6F6",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        64,
-        15
+        74,
+        19
       ]
     },
     {
@@ -87,7 +87,7 @@
         16,
         16,
         408,
-        49
+        61
       ],
       "visible": true,
       "habilitado": true,
@@ -96,8 +96,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -113,9 +113,9 @@
       "etiqueta": "Cerrar",
       "rect": [
         328,
-        81,
+        93,
         96,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -124,13 +124,13 @@
       "bg": "#E2E8E8",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        32,
-        15
+        38,
+        19
       ]
     }
   ]

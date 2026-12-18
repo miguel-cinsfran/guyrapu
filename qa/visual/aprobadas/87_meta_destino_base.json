@@ -3,22 +3,22 @@
   "clase": "DialogoMetaDestino",
   "variante": "con_datos",
   "pagina": null,
-  "png": "85_meta_destino_base.png",
+  "png": "87_meta_destino_base.png",
   "tamano": [
     456,
-    242
+    258
   ],
   "cliente": [
     440,
-    203
+    219
   ],
   "tamano_minimo": [
     440,
     -1
   ],
   "pantalla": [
-    1600,
-    852
+    1360,
+    720
   ],
   "controles": [
     {
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        242
+        258
       ],
       "visible": true,
       "habilitado": true,
@@ -40,13 +40,13 @@
       "bg": "#F3F6F6",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        76,
-        15
+        87,
+        19
       ]
     },
     {
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        203
+        219
       ],
       "visible": true,
       "habilitado": true,
@@ -68,13 +68,13 @@
       "bg": "#F3F6F6",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        96,
-        15
+        112,
+        19
       ]
     },
     {
@@ -86,8 +86,8 @@
       "rect": [
         16,
         16,
-        34,
-        16
+        38,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -96,13 +96,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        33,
-        15
+        37,
+        19
       ]
     },
     {
@@ -113,9 +113,9 @@
       "etiqueta": "Charlas",
       "rect": [
         16,
-        36,
+        40,
         408,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -124,13 +124,13 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        39,
-        15
+        45,
+        19
       ]
     },
     {
@@ -141,9 +141,9 @@
       "etiqueta": "Descripción:",
       "rect": [
         16,
-        71,
-        66,
-        16
+        79,
+        74,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -152,13 +152,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        65,
-        15
+        73,
+        19
       ]
     },
     {
@@ -169,7 +169,7 @@
       "etiqueta": "Charlas del sábado",
       "rect": [
         16,
-        91,
+        103,
         408,
         57
       ],
@@ -180,13 +180,13 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        99,
-        15
+        115,
+        19
       ]
     },
     {
@@ -197,9 +197,9 @@
       "etiqueta": "Aceptar",
       "rect": [
         224,
-        164,
+        176,
         96,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -208,13 +208,13 @@
       "bg": "#0B6E63",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        41,
-        15
+        47,
+        19
       ]
     },
     {
@@ -225,9 +225,9 @@
       "etiqueta": "Cancelar",
       "rect": [
         328,
-        164,
+        176,
         96,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -236,13 +236,13 @@
       "bg": "#E2E8E8",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        46,
-        15
+        52,
+        19
       ]
     }
   ]

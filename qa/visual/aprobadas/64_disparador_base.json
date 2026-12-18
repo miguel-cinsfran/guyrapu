@@ -6,19 +6,19 @@
   "png": "64_disparador_base.png",
   "tamano": [
     680,
-    704
+    720
   ],
   "cliente": [
     664,
-    665
+    681
   ],
   "tamano_minimo": [
     664,
     -1
   ],
   "pantalla": [
-    1600,
-    852
+    1360,
+    720
   ],
   "controles": [
     {
@@ -31,7 +31,7 @@
         0,
         0,
         680,
-        704
+        720
       ],
       "visible": true,
       "habilitado": true,
@@ -40,13 +40,13 @@
       "bg": "#F3F6F6",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        74,
-        15
+        87,
+        19
       ]
     },
     {
@@ -59,7 +59,7 @@
         0,
         0,
         664,
-        665
+        681
       ],
       "visible": true,
       "habilitado": true,
@@ -68,13 +68,13 @@
       "bg": "#F3F6F6",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        86,
-        15
+        100,
+        19
       ]
     },
     {
@@ -87,7 +87,7 @@
         16,
         16,
         300,
-        246
+        282
       ],
       "visible": true,
       "habilitado": true,
@@ -96,13 +96,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 700
       },
       "texto_px": [
-        58,
-        15
+        70,
+        19
       ]
     },
     {
@@ -113,9 +113,9 @@
       "etiqueta": "Nombre:",
       "rect": [
         29,
-        41,
-        48,
-        16
+        45,
+        54,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -124,13 +124,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        47,
-        15
+        53,
+        19
       ]
     },
     {
@@ -141,9 +141,9 @@
       "etiqueta": "",
       "rect": [
         29,
-        61,
+        69,
         274,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -152,8 +152,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -169,9 +169,9 @@
       "etiqueta": "Evento:",
       "rect": [
         29,
-        96,
-        40,
-        16
+        108,
+        46,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -180,13 +180,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        39,
-        15
+        45,
+        19
       ]
     },
     {
@@ -197,9 +197,9 @@
       "etiqueta": "",
       "rect": [
         29,
-        116,
+        132,
         274,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -208,8 +208,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -225,9 +225,9 @@
       "etiqueta": "Cantidad mínima:",
       "rect": [
         29,
-        151,
-        96,
-        16
+        171,
+        108,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -236,13 +236,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        95,
-        15
+        107,
+        19
       ]
     },
     {
@@ -253,9 +253,9 @@
       "etiqueta": "",
       "rect": [
         29,
-        171,
+        195,
         274,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -264,8 +264,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -281,9 +281,9 @@
       "etiqueta": "Nombre del regalo:",
       "rect": [
         29,
-        206,
-        103,
-        16
+        234,
+        118,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -292,13 +292,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        102,
-        15
+        117,
+        19
       ]
     },
     {
@@ -309,9 +309,9 @@
       "etiqueta": "",
       "rect": [
         29,
-        226,
+        258,
         274,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -320,8 +320,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -339,7 +339,7 @@
         332,
         16,
         316,
-        301
+        345
       ],
       "visible": true,
       "habilitado": true,
@@ -348,13 +348,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 700
       },
       "texto_px": [
-        57,
-        15
+        69,
+        19
       ]
     },
     {
@@ -365,9 +365,9 @@
       "etiqueta": "Texto:",
       "rect": [
         345,
-        41,
-        33,
-        16
+        45,
+        37,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -376,13 +376,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        32,
-        15
+        36,
+        19
       ]
     },
     {
@@ -393,9 +393,9 @@
       "etiqueta": "",
       "rect": [
         345,
-        61,
+        69,
         290,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -404,8 +404,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -421,9 +421,9 @@
       "etiqueta": "Mostrar en:",
       "rect": [
         345,
-        96,
-        61,
-        16
+        108,
+        72,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -432,13 +432,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        60,
-        15
+        71,
+        19
       ]
     },
     {
@@ -449,9 +449,9 @@
       "etiqueta": "",
       "rect": [
         345,
-        116,
+        132,
         290,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -460,8 +460,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -477,9 +477,9 @@
       "etiqueta": "Medio:",
       "rect": [
         345,
-        151,
-        38,
-        16
+        171,
+        43,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -488,13 +488,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        37,
-        15
+        42,
+        19
       ]
     },
     {
@@ -505,9 +505,9 @@
       "etiqueta": "",
       "rect": [
         345,
-        171,
+        195,
         290,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -516,8 +516,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -533,9 +533,9 @@
       "etiqueta": "Segundos en pantalla:",
       "rect": [
         345,
-        206,
-        117,
-        16
+        234,
+        135,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -544,13 +544,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        116,
-        15
+        134,
+        19
       ]
     },
     {
@@ -561,9 +561,9 @@
       "etiqueta": "",
       "rect": [
         345,
-        226,
+        258,
         96,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -572,8 +572,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -589,9 +589,9 @@
       "etiqueta": "Estilo:",
       "rect": [
         345,
-        261,
-        32,
-        16
+        297,
+        36,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -600,13 +600,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        31,
-        15
+        35,
+        19
       ]
     },
     {
@@ -617,9 +617,9 @@
       "etiqueta": "",
       "rect": [
         345,
-        281,
+        321,
         290,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -628,8 +628,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -645,9 +645,9 @@
       "etiqueta": "Permiso y espera",
       "rect": [
         332,
-        337,
+        381,
         316,
-        246
+        241
       ],
       "visible": true,
       "habilitado": true,
@@ -656,13 +656,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 700
       },
       "texto_px": [
-        94,
-        15
+        116,
+        19
       ]
     },
     {
@@ -673,9 +673,9 @@
       "etiqueta": "Permiso:",
       "rect": [
         345,
-        362,
-        47,
-        16
+        410,
+        53,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -684,13 +684,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        46,
-        15
+        52,
+        19
       ]
     },
     {
@@ -701,9 +701,9 @@
       "etiqueta": "",
       "rect": [
         345,
-        382,
+        434,
         290,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -712,8 +712,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -729,9 +729,9 @@
       "etiqueta": "Nombres permitidos:",
       "rect": [
         345,
-        417,
-        113,
-        16
+        473,
+        129,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -740,13 +740,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        112,
-        15
+        128,
+        19
       ]
     },
     {
@@ -757,9 +757,9 @@
       "etiqueta": "",
       "rect": [
         345,
-        437,
+        497,
         290,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -768,8 +768,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -785,9 +785,9 @@
       "etiqueta": "Espera general (segundos):",
       "rect": [
         345,
-        472,
-        142,
-        16
+        536,
+        164,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -796,13 +796,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        141,
-        15
+        163,
+        19
       ]
     },
     {
@@ -813,9 +813,9 @@
       "etiqueta": "",
       "rect": [
         345,
-        492,
+        560,
         96,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -824,8 +824,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -841,9 +841,9 @@
       "etiqueta": "Espera por persona (segundos):",
       "rect": [
         345,
-        527,
-        166,
-        16
+        599,
+        193,
+        10
       ],
       "visible": true,
       "habilitado": true,
@@ -852,13 +852,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        165,
-        15
+        192,
+        19
       ]
     },
     {
@@ -869,9 +869,9 @@
       "etiqueta": "",
       "rect": [
         345,
-        547,
-        96,
-        23
+        613,
+        0,
+        0
       ],
       "visible": true,
       "habilitado": true,
@@ -880,8 +880,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -897,9 +897,9 @@
       "etiqueta": "Avisar cuando se muestra en el vídeo",
       "rect": [
         332,
-        595,
+        634,
         316,
-        15
+        0
       ],
       "visible": true,
       "habilitado": true,
@@ -908,13 +908,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        195,
-        15
+        227,
+        19
       ]
     },
     {
@@ -925,9 +925,9 @@
       "etiqueta": "Aceptar",
       "rect": [
         448,
-        626,
+        638,
         96,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -936,13 +936,13 @@
       "bg": "#0B6E63",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        41,
-        15
+        47,
+        19
       ]
     },
     {
@@ -953,9 +953,9 @@
       "etiqueta": "Cancelar",
       "rect": [
         552,
-        626,
+        638,
         96,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -964,13 +964,13 @@
       "bg": "#E2E8E8",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        46,
-        15
+        52,
+        19
       ]
     }
   ]

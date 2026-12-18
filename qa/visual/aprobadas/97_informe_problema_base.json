@@ -3,22 +3,22 @@
   "clase": "DialogoInformeProblema",
   "variante": "con_datos",
   "pagina": null,
-  "png": "95_informe_problema_base.png",
+  "png": "97_informe_problema_base.png",
   "tamano": [
-    592,
-    686
+    616,
+    702
   ],
   "cliente": [
-    576,
-    647
+    600,
+    663
   ],
   "tamano_minimo": [
     576,
     -1
   ],
   "pantalla": [
-    1600,
-    852
+    1360,
+    720
   ],
   "controles": [
     {
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        592,
-        686
+        616,
+        702
       ],
       "visible": true,
       "habilitado": true,
@@ -40,13 +40,13 @@
       "bg": "#F3F6F6",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        133,
-        15
+        154,
+        19
       ]
     },
     {
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        576,
-        647
+        600,
+        663
       ],
       "visible": true,
       "habilitado": true,
@@ -68,13 +68,13 @@
       "bg": "#F3F6F6",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        122,
-        15
+        139,
+        19
       ]
     },
     {
@@ -86,8 +86,8 @@
       "rect": [
         16,
         16,
-        139,
-        16
+        158,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -96,13 +96,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        138,
-        15
+        157,
+        19
       ]
     },
     {
@@ -113,8 +113,8 @@
       "etiqueta": "",
       "rect": [
         16,
-        36,
-        544,
+        40,
+        568,
         96
       ],
       "visible": true,
@@ -124,8 +124,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -141,9 +141,9 @@
       "etiqueta": "Resultado esperado:",
       "rect": [
         16,
-        144,
-        107,
-        16
+        148,
+        124,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -152,13 +152,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        106,
-        15
+        123,
+        19
       ]
     },
     {
@@ -169,8 +169,8 @@
       "etiqueta": "",
       "rect": [
         16,
-        164,
-        544,
+        172,
+        568,
         96
       ],
       "visible": true,
@@ -180,8 +180,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -197,9 +197,9 @@
       "etiqueta": "Informe de Guyrapu:",
       "rect": [
         16,
-        272,
-        110,
-        16
+        280,
+        128,
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -208,13 +208,13 @@
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        109,
-        15
+        127,
+        19
       ]
     },
     {
@@ -225,8 +225,8 @@
       "etiqueta": "",
       "rect": [
         16,
-        292,
-        544,
+        304,
+        568,
         300
       ],
       "visible": true,
@@ -236,8 +236,8 @@
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
@@ -253,9 +253,9 @@
       "etiqueta": "Abrir en GitHub",
       "rect": [
         16,
-        608,
+        620,
         130,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -264,13 +264,13 @@
       "bg": "#E2E8E8",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        83,
-        15
+        97,
+        19
       ]
     },
     {
@@ -281,9 +281,9 @@
       "etiqueta": "Copiar informe",
       "rect": [
         154,
-        608,
+        620,
         130,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -292,13 +292,13 @@
       "bg": "#E2E8E8",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        80,
-        15
+        91,
+        19
       ]
     },
     {
@@ -309,9 +309,9 @@
       "etiqueta": "Guardar en archivo…",
       "rect": [
         292,
-        608,
-        130,
-        23
+        620,
+        154,
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -320,13 +320,13 @@
       "bg": "#E2E8E8",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        109,
-        15
+        127,
+        19
       ]
     },
     {
@@ -336,10 +336,10 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        430,
-        608,
+        454,
+        620,
         130,
-        23
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -348,13 +348,13 @@
       "bg": "#E2E8E8",
       "fuente": {
         "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "puntos": 11,
+        "px": 15,
         "peso": 400
       },
       "texto_px": [
-        32,
-        15
+        38,
+        19
       ]
     }
   ]
