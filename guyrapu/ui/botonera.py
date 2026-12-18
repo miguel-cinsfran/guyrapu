@@ -32,7 +32,9 @@ def armar(panel, acciones=(), lista=None, *, botones=None):
             botones.append(boton)
     ancho = max([ANCHO_MINIMO]
                 + [boton.GetBestSize().GetWidth() for boton in botones])
+    grupo = (tuple(botones), tuple(boton.GetLabel() for boton in botones))
     for boton in botones:
         boton.SetMinSize((ancho, -1))
+        setattr(boton, "_grupo_ancho", grupo)
         fila.Add(boton, 0, wx.RIGHT | wx.BOTTOM, HUECO)
     return fila

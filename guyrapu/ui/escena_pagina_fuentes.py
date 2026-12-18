@@ -79,7 +79,7 @@ class PaginaFuentes(wx.Panel):
             self, _("Agregar f&uente…"),
             nombre_de_etiqueta(_("Agregar f&uente…")))
         self.btn_restaurar = _boton_obs(self, _("Deshacer todos los cambi&os"))
-        fila = wx.WrapSizer(wx.HORIZONTAL, flags=0)
+        fila = wx.BoxSizer(wx.HORIZONTAL)
         for control in (self.btn_diseno, self.btn_guardar_disposicion,
                         self.btn_agregar, self.btn_restaurar):
             fila.Add(control, 0, wx.RIGHT, 8)

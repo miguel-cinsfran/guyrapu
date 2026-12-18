@@ -265,6 +265,53 @@ def on_resize(frame, event):
     # cuenta con la altura nueva de la etiqueta.
     ajustar_ancho_tipo(frame)
     event.Skip()
+    _programar_alto_chat(frame)
+
+
+def _programar_alto_chat(frame) -> None:
+    if getattr(frame, "_alto_chat_pendiente", False):
+        return
+    frame._alto_chat_pendiente = True
+    wx.CallAfter(ajustar_alto_chat, frame)
+
+
+def ajustar_alto_chat(frame) -> None:
+    """Si la lista del chat no muestra seis filas, agranda la ventana en alto."""
+    frame._alto_chat_pendiente = False
+    if not getattr(frame, "_alive", False) or frame.IsMaximized():
+        return
+    zona = getattr(frame, "_zona", None)
+    lista = getattr(frame, "lb_chat", None)
+    if zona is None or lista is None or not zona.IsShown() or not lista.IsShown():
+        return
+    filas = lista.GetCountPerPage()
+    if filas <= 0 or filas >= 6:
+        return
+    cliente = lista.GetClientSize().height
+    ancho, alto = frame.GetSize()
+    if cliente <= 0 or alto > 1200:
+        return
+    alto_fila = _alto_fila_lista(lista) + 4
+    falta = 6 * alto_fila - cliente
+    if falta <= 0:
+        return
+    frame.SetSize((ancho, alto + falta))
+
+
+def _alto_fila_lista(lista) -> int:
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u32 = ctypes.windll.user32
+        u32.SendMessageW.argtypes = (wintypes.HWND, wintypes.UINT,
+                                     wintypes.WPARAM, wintypes.LPARAM)
+        u32.SendMessageW.restype = ctypes.c_ssize_t
+        alto = int(u32.SendMessageW(lista.GetHandle(), 0x01A1, 0, 0))
+        if alto > 0:
+            return alto
+    except Exception as error:
+        logger.debug("no se pudo medir la fila de la lista: %s", error)
+    return max(1, lista.GetCharHeight())
 
 
 def ajustar_ancho_tipo(frame) -> None:

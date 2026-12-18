@@ -115,8 +115,18 @@ def _alto_minimo_por_lineas(alto: int, alto_antes: int,
     return None
 
 
+def _limitar_ancho_de_lista(control) -> None:
+    """Una lista con desplazamiento horizontal no pide el ancho de sus ítems."""
+    if (isinstance(control, wx.ListBox)
+            and control.GetWindowStyle() & wx.LB_HSCROLL):
+        minimo = control.GetMinSize()
+        if minimo.width == -1:
+            control.SetMinSize((1, minimo.height))
+
+
 def agrandar_letra(control, puntos_sistema: float) -> None:
     """Agranda la letra del control si mide lo mismo que la del sistema."""
+    _limitar_ancho_de_lista(control)
     if getattr(control, _MARCA_LETRA_ELEGIDA, False):
         return
     fuente = control.GetFont()
@@ -133,13 +143,12 @@ def agrandar_letra(control, puntos_sistema: float) -> None:
     control.InvalidateBestSize()
     nuevo = control.GetBestSize()
     ancho = nuevo.width if minimo.width == ideal.width else minimo.width
-    if minimo.height == ideal.height:
+    alto = minimo.height
+    cambiado = _alto_minimo_por_lineas(
+        alto, alto_antes, control.GetCharHeight())
+    if cambiado is not None:
+        alto = cambiado
+    elif minimo.height == ideal.height:
         alto = nuevo.height
-    else:
-        alto = minimo.height
-        cambiado = _alto_minimo_por_lineas(
-            alto, alto_antes, control.GetCharHeight())
-        if cambiado is not None:
-            alto = cambiado
     if (ancho, alto) != (minimo.width, minimo.height):
         control.SetMinSize((ancho, alto))

@@ -28,7 +28,8 @@ from guyrapu.ui.gui import _T, _tc, nombre_accesible
 from guyrapu.ui.libro_perezoso import LibroPerezoso
 from guyrapu.ui import paleta
 from guyrapu.ui.preferencias_comun import (
-    ajustar_ancho_categorias, crear_panel, fila_label)
+    ajustar_ancho_categorias, alto_minimo_de_preferencias, crear_panel,
+    fila_label)
 from guyrapu.ui.preferencias_api import PaginaApi
 from guyrapu.ui.preferencias_atajos import PaginaAtajos
 from guyrapu.ui.preferencias_general import OPCIONES_GENERAL, PaginaGeneral, ofrecer_reinicio
@@ -111,6 +112,8 @@ class PreferenciasDialog(wx.Dialog):
         self._filas_cargadas = set()
         self.avisos = []
         self._build_ui(perezosa)
+        self.nb.Bind(wx.EVT_LISTBOOK_PAGE_CHANGED,
+                     lambda evento: (evento.Skip(), self._ajustar_minimo()))
         ayuda_manual.enlazar(self, "preferencias")
         self._ajustar_minimo()
         paleta.pintar_ventana(self)
@@ -224,9 +227,7 @@ class PreferenciasDialog(wx.Dialog):
         return (self.nb.GetPage(i) for i in range(self.nb.GetPageCount()))
 
     def _ajustar_minimo(self):
-        """Ancho mínimo del diálogo: el que deja a la página más ancha entera
-        (más la barra de desplazamiento). No hay desplazamiento horizontal,
-        así que más angosto se cortarían controles."""
+        """Ancho y alto mínimos para que la página elegida entre entera."""
         try:
             self.Layout()
             visible = self.nb.GetPage(0).GetClientSize().width
@@ -237,7 +238,7 @@ class PreferenciasDialog(wx.Dialog):
             # Solo agranda: una página construida después puede pedir más ancho.
             ancho = max(self.GetSize().width - visible + necesario + barra,
                         self.GetMinSize().width)
-            alto = 480
+            alto = alto_minimo_de_preferencias(self)
             self.SetMinSize((ancho, alto))
             actual = self.GetSize()
             if actual.width < ancho or actual.height < alto:

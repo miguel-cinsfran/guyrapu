@@ -129,6 +129,36 @@ def _sizer_de_ventana(ventana):
     return None
 
 
+def _igualar_anchos(ventana) -> None:
+    """Devuelve al mismo ancho los botones que nacieron con ancho común."""
+    grupos = []
+    vistos = set()
+    pendientes = [ventana]
+    while pendientes:
+        control = pendientes.pop()
+        grupo = getattr(control, "_grupo_ancho", None)
+        if grupo is not None and id(grupo) not in vistos:
+            vistos.add(id(grupo))
+            grupos.append(grupo)
+        pendientes.extend(control.GetChildren())
+    for grupo, etiquetas in grupos:
+        if any(boton.GetLabel() != etiqueta
+               for boton, etiqueta in zip(grupo, etiquetas)):
+            continue
+        ancho = max(boton.GetBestSize().width for boton in grupo)
+        for boton in grupo:
+            boton.SetMinSize((ancho, boton.GetMinSize().height))
+
+
+def _visible_en_ventana(control, ventana) -> bool:
+    padre = control.GetParent()
+    while padre is not None and padre is not ventana:
+        if not padre.IsShown():
+            return False
+        padre = padre.GetParent()
+    return True
+
+
 def _ancho_necesario(ventana, sizer_raiz, ancho_cliente) -> int:
     """Ancho cliente que pide el sizer raíz y cada página o panel visible."""
     necesario = sizer_raiz.GetMinSize().width
@@ -136,16 +166,18 @@ def _ancho_necesario(ventana, sizer_raiz, ancho_cliente) -> int:
     while pendientes:
         control = pendientes.pop()
         sizer = control.GetSizer()
-        if (sizer is not None and control is not ventana
-                and (control.IsShown()
-                     or isinstance(control.GetParent(), wx.BookCtrlBase))):
-            extra = 0
-            if isinstance(control, wx.ScrolledWindow):
-                extra = wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X)
-            falta = (sizer.GetMinSize().width + extra
-                     - control.GetClientSize().width)
-            if falta > 0:
-                necesario = max(necesario, ancho_cliente + falta)
+        if sizer is not None and sizer is not sizer_raiz:
+            en_libro = isinstance(control.GetParent(), wx.BookCtrlBase)
+            visible = (control.IsShown() or en_libro) and _visible_en_ventana(
+                control, ventana)
+            cliente = control.GetClientSize().width
+            if visible and cliente > 0:
+                extra = 0
+                if isinstance(control, wx.ScrolledWindow):
+                    extra = wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X)
+                falta = sizer.GetMinSize().width + extra - cliente
+                if falta > 0:
+                    necesario = max(necesario, ancho_cliente + falta)
         pendientes.extend(control.GetChildren())
     return necesario
 
@@ -172,10 +204,25 @@ def _agrandar_si_no_entra(ventana) -> None:
     _reacomodar(ventana)
 
 
+def _selecciones(ventana):
+    """Selecciones de texto no vacías, para reponerlas tras redimensionar."""
+    guardadas = []
+    pendientes = [ventana]
+    while pendientes:
+        control = pendientes.pop()
+        if isinstance(control, wx.TextCtrl):
+            inicio, fin = control.GetSelection()
+            if inicio != fin:
+                guardadas.append((control, inicio, fin))
+        pendientes.extend(control.GetChildren())
+    return guardadas
+
+
 def pintar_ventana(ventana) -> None:
     """Aplica la paleta a la ventana y a todos sus hijos, en profundidad."""
     de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
     puntos_sistema = de_sistema.GetFractionalPointSize()
+    selecciones = _selecciones(ventana)
     pendientes = [ventana]
     while pendientes:
         control = pendientes.pop()
@@ -183,8 +230,11 @@ def pintar_ventana(ventana) -> None:
             _pintar_control(control)
         tema.agrandar_letra(control, puntos_sistema)
         pendientes.extend(reversed(control.GetChildren()))
+    _igualar_anchos(ventana)
     _reacomodar(ventana)
     _agrandar_si_no_entra(ventana)
+    for control, inicio, fin in selecciones:
+        control.SetSelection(inicio, fin)
     if tema.ALTO_CONTRASTE:
         return
     _pintar_principal(ventana)

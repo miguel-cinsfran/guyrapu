@@ -108,9 +108,11 @@ def agregar_pie(contenido, botones):
     """Botones abajo a la derecha, del mismo ancho y con el hueco común."""
     ancho = max([ANCHO_MINIMO_BOTON]
                 + [boton.GetBestSize().GetWidth() for boton in botones])
+    grupo = (tuple(botones), tuple(boton.GetLabel() for boton in botones))
     fila = wx.BoxSizer(wx.HORIZONTAL)
     for indice, boton in enumerate(botones):
         boton.SetMinSize((ancho, -1))
+        setattr(boton, "_grupo_ancho", grupo)
         derecha = ENTRE_BOTONES if indice < len(botones) - 1 else 0
         fila.Add(boton, 0, wx.RIGHT, derecha)
     contenido.Add(fila, 0, wx.ALIGN_RIGHT | wx.TOP, ANTES_DEL_PIE)
