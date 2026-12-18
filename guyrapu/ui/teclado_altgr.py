@@ -27,10 +27,11 @@ def _obtener_user32():
         from ctypes import wintypes
 
         user32 = ctypes.WinDLL("user32", use_last_error=True)
+        user32.GetKeyboardLayoutList.argtypes = [
+            ctypes.c_int, ctypes.POINTER(wintypes.HKL)]
+        user32.GetKeyboardLayoutList.restype = ctypes.c_int
         user32.GetKeyboardLayout.argtypes = [wintypes.DWORD]
         user32.GetKeyboardLayout.restype = wintypes.HKL
-        user32.LoadKeyboardLayoutW.argtypes = [wintypes.LPCWSTR, wintypes.UINT]
-        user32.LoadKeyboardLayoutW.restype = wintypes.HKL
         user32.MapVirtualKeyExW.argtypes = [
             wintypes.UINT, wintypes.UINT, wintypes.HKL,
         ]
@@ -60,13 +61,39 @@ def caracter_altgr(tecla: str, distribucion: str | None = None) -> str:
         return ""
 
 
+def distribucion_instalada(identificador: str) -> int | None:
+    """El HKL instalado que corresponde a `identificador`, o None.
+
+    Solo se deduce la palabra alta del HKL si las cuatro primeras cifras
+    son "0000"; variantes como "0001040A" no se adivinan.
+    """
+    if identificador[:4] != "0000":
+        return None
+    buscada = int(identificador, 16) & 0xFFFF
+    user32 = _obtener_user32()
+    cantidad = user32.GetKeyboardLayoutList(0, None)
+    if cantidad <= 0:
+        return None
+    from ctypes import wintypes
+
+    buffer = (wintypes.HKL * cantidad)()
+    user32.GetKeyboardLayoutList(cantidad, buffer)
+    for hkl in buffer:
+        if hkl is not None and hkl >> 16 == buscada:
+            return hkl
+    return None
+
+
 def _caracter_altgr_windows(tecla: str, distribucion: str | None) -> str:
     import ctypes
 
     user32 = _obtener_user32()
 
     if distribucion is not None:
-        distribucion = user32.LoadKeyboardLayoutW(str(distribucion), 0)
+        hkl = distribucion_instalada(str(distribucion))
+        if hkl is None:
+            return ""
+        distribucion = hkl
     else:
         distribucion = user32.GetKeyboardLayout(0)
 
