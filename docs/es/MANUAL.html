@@ -224,652 +224,1149 @@ NVDA.</p>
 <p>Versión 3.0.0 beta 10 · Windows 10 y 11 · <a
 href="CHANGELOG.html">Novedades</a></p>
 <h2 id="instalación">Instalación</h2>
-<p>Descomprime el ZIP en cualquier carpeta y abre
-<code>Guyrapu.exe</code>. No hace falta instalar nada ni tener permisos
-de administrador.</p>
+<p>Guyrapu se abre desde una carpeta, sin instalar nada ni pedir
+permisos de administrador. Sirve para leer el chat de los directos y
+manejar OBS Studio y Restream desde el teclado.</p>
+<ol type="1">
+<li>Descomprime el ZIP en la carpeta que quieras.</li>
+<li>Abre <code>Guyrapu.exe</code>.</li>
+</ol>
 <p>Se necesita Windows 10 u 11, conexión a internet y al menos una voz
 de Windows, que se agrega en <em>Configuración, Hora e idioma, Voz</em>.
 ElevenLabs es opcional y requiere una cuenta propia.</p>
 <h2 id="la-ventana-principal">La ventana principal</h2>
-<p>Al abrir Guyrapu, el foco está en el campo <em>Enlace o ID</em>. Pega
-el enlace de un directo o de un vídeo y pulsa <em>Conectar</em>. La
-lista <em>Recientes</em> ofrece los directos que ya abriste.</p>
+<p>La ventana principal reúne la conexión, el contenido y el reproductor
+del directo.</p>
+<ol type="1">
+<li>Escribe el enlace de un directo o de un vídeo en <em>Enlace o
+ID</em>.</li>
+<li>Pulsa <em>Conectar</em>.</li>
+</ol>
+<p>Al abrir Guyrapu, el foco queda en <em>Enlace o ID</em>. La lista
+<em>Recientes</em> muestra los directos que ya abriste.</p>
+<table>
+<thead>
+<tr>
+<th>Tecla</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Intro</code></td>
+<td>Abrir el directo.</td>
+</tr>
+<tr>
+<td><code>Supr</code></td>
+<td>Eliminarlo del historial.</td>
+</tr>
+</tbody>
+</table>
 <p>La ventana tiene tres regiones: <em>Conexión</em>, <em>Contenido</em>
 y <em>Reproductor</em>. En <em>Contenido</em> están las pestañas
 <em>Chat del directo</em>, <em>Comentarios</em> e <em>Información</em>.
 Cada cambio de región o de pestaña se anuncia.</p>
-<p>Los comandos del menú que abren un cuadro terminan en puntos
-suspensivos. <em>Ir al chat del directo</em>, <em>Ir a comentarios</em>
-e <em>Ir al reproductor</em> se escriben en minúscula después de «Ir a».
-Los cuadros de prueba tienen el botón <em>Iniciar</em>, y en música el
-comando es <em>Cambiar nombre de la lista</em>. Los botones
-<em>Cancelar</em> y <em>Cerrar</em> tienen letra de acceso, como el
-resto de los comandos.</p>
-<p><code>F1</code> abre el manual en la sección de la ventana abierta.
-Cuando abres el historial, OBS, Restream o los ajustes de perfil, el
-foco queda en el primer control útil.</p>
-<p>Los botones y las listas que están cargando o esperando siguen en el
-recorrido con <code>Tab</code> y dicen qué pasa: <em>Cargar listas</em>
-dice que está cargando, <em>Capturar</em> dice si carga las fuentes o
-está capturando, <em>Enviar</em> dice que espera, <em>Comprobar
-clave</em> dice que se está comprobando, y <em>Calidad</em> dice cuando
-el formato no tiene calidad. <em>Aceptar</em> dice por qué no hay nada
-para elegir en los cuadros de fuentes, y una lista vacía dice por qué.
-Las acciones de OBS sin conexión siguen en el recorrido, dicen «sin
-conexión con OBS» y al pulsarlas avisan que OBS no está conectado. Con
-un chat conectado, el campo del enlace sigue en el recorrido con
-<code>Tab</code> y se puede leer; para cambiarlo hay que desconectar.
-Las esperas suenan mientras duran y suenan listo o error al
-terminar.</p>
-<table>
-<thead>
-<tr>
-<th>Tecla en la lista Recientes</th>
-<th>Acción</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Intro</code></td>
-<td>Abrir el directo</td>
-</tr>
-<tr>
-<td><code>Supr</code></td>
-<td>Eliminarlo del historial</td>
-</tr>
-</tbody>
-</table>
+<p>Con un chat conectado, el campo <em>Enlace o ID</em> se puede leer y
+sigue en el recorrido con <code>Tab</code>; para cambiarlo hay que
+desconectar.</p>
+<h2 id="conceptos-básicos">Conceptos básicos</h2>
+<p>Todas las listas, cuadros y avisos de Guyrapu funcionan igual. Lo que
+sigue vale en cualquier ventana.</p>
+<h3 id="listas">Listas</h3>
+<p>En las listas, las flechas recorren los elementos y al llegar al
+principio o al final suena un aviso. Al teclear, el foco va al primer
+elemento que empieza con esas letras. En las listas de selección
+múltiple, <code>Mayús</code> con las flechas amplía la selección,
+<code>Ctrl+Espacio</code> agrega o elimina la fila actual y
+<code>Ctrl+A</code> elige todas.</p>
+<p>El menú contextual se abre con <code>Mayús+F10</code> o la tecla
+Aplicaciones. El menú muestra la tecla de cada acción, y una acción que
+no se puede usar sigue en el menú y dice por qué. Una lista vacía dice
+qué aparece en ella y cómo agregar lo primero.</p>
+<h3 id="cuadros">Cuadros</h3>
+<p><code>Esc</code> cierra el cuadro o la ventana abierta. Al abrir una
+ventana, el foco queda en el primer control útil, y <code>F1</code> abre
+el manual en la sección de la ventana abierta.</p>
+<h3 id="lo-que-carga-o-espera">Lo que carga o espera</h3>
+<p>Los controles que cargan o esperan siguen en el recorrido con
+<code>Tab</code> y dicen su estado, y mientras duran suena una espera.
+Al terminar suenan listo o error. Las acciones de OBS sin conexión
+siguen en el recorrido, dicen «sin conexión con OBS» y avisan al
+pulsarlas.</p>
+<h3 id="sonidos">Sonidos</h3>
+<p>Los sonidos suenan por familias: espera, listo, error, activado y
+desactivado, desconexión y reconexión, y aviso. Se callan uno por uno en
+<em>Preferencias</em>, categoría <em>Sonidos</em>, y el detalle está en
+«Voces y sonidos».</p>
 <h2 id="el-chat"><a id="chat"></a>El chat</h2>
-<p>Cada mensaje se lee con la voz elegida y lleva un sonido según quién
-escribe (propietario del canal, moderador, cuenta verificada o miembro)
-y según lo que es (Super Chat, membresía o regalo de TikTok). Los Super
-Chats y los stickers de YouTube suenan según su monto, con los mismos
-tres sonidos de los regalos de TikTok: chico, mediano y grande.</p>
-<p>Con <em>Traducir chat</em>, en el menú <em>Chat</em> y en
-<em>Preferencias</em>, categoría <em>Lectura</em>, los mensajes en otro
-idioma se leen y se muestran traducidos, con el idioma original al
-final. Viene desactivada.</p>
-<p>Si el chat se interrumpe solo en pleno directo, suena como una
-desconexión, y al volver, como una reconexión. Es distinto de conectarlo
-o desconectarlo a mano.</p>
-<p>En la lista del chat, las flechas pasan de un mensaje a otro, y al
-escribir unas letras el foco salta al primer autor que empieza así. El
-menú contextual copia el mensaje, silencia al autor durante la sesión y
-le asigna un alias. Con la sesión de Google iniciada, también suspende
-al autor o lo oculta del canal. Al llegar al principio o al final suena
-un aviso. El menú muestra la tecla de cada acción y
-<code>Mayús+F10</code> también lo abre.</p>
-<p>Los mensajes que son un comando, como <code>!discord</code>, o un
-voto, como <code>!1</code>, tienen su propio modo de lectura en
-<em>Preferencias</em>, categoría <em>Eventos del directo</em>. De
-fábrica se ven en la lista sin leerse.</p>
-<p>En el menú <em>Chat</em>, <em>Filtro de mensajes</em> elige qué
-aparece en la lista: <em>Todos</em>, <em>Solo texto</em>, <em>Super
-Chats</em>, <em>Membresías</em>, <em>Avisos</em> y <em>Comandos</em>.
-Con <em>Comandos</em> solo se ven los mensajes que piden un comando,
-como <code>!risa</code>, tanto al llegar como al cambiar de filtro.</p>
-<p>Cuando el chat va lleno, el aviso de mensajes descartados dice que
-los mensajes están en la lista del chat y que <code>F10</code> sube la
-velocidad de la voz para seguir el ritmo. No recomienda leer solo el
-nombre.</p>
-<p><em>Buscar en el chat…</em>, en el menú <em>Chat</em> o con
-<code>Alt+B</code>, encuentra un texto en los mensajes del directo y
-lleva al mensaje. <em>Participación en el chat…</em>, en el mismo menú o
-con <code>Alt+P</code>, muestra cuántos mensajes escribió cada persona,
-suma sus regalos y Super Chats y permite ordenar por regalos y guardar
-el resumen como texto, para agradecer al terminar el directo.</p>
-<p>En TikTok, Guyrapu solo lee: TikTok no ofrece una forma oficial de
-comentar ni de moderar. Los nombres con letras decorativas se leen como
-texto normal, cada persona que sigue se anuncia una sola vez por directo
-y al reconectar no se repiten comentarios.</p>
-<p>Con un perfil de Restream que lee el chat de YouTube y el de TikTok,
-los dos llegan a la misma lista y cada fila dice de qué plataforma es.
-Al empezar el directo, el chat de TikTok puede tardar en conectarse:
-Guyrapu espera hasta 3 minutos y avisa una vez que TikTok todavía no
-deja leer el chat. En <em>Preferencias</em>, categoría <em>Eventos del
-directo</em>, <em>Sonido propio de cada plataforma</em> elige si los
-mensajes de TikTok tienen su sonido siempre, solo con varios chats o
-nunca, y <em>Anunciar qué plataforma tiene cada mensaje cuando hay
-varios chats</em> hace que la voz también lo diga.</p>
-<h3 id="eventos-del-directo">Eventos del directo</h3>
-<p>Las entradas, los me gusta, los seguidores, los regalos, las
-encuestas, las metas y las batallas de TikTok se configuran en
-<em>Preferencias</em>, categoría <em>Eventos del directo</em>. Cada
-evento tiene una lista con estos modos:</p>
-<ul>
-<li><em>Voz principal y sonido</em> y <em>Voz secundaria y sonido</em>:
-aparece en la lista, suena y se lee con esa voz.</li>
-<li><em>Voz principal sin sonido</em> y <em>Voz secundaria sin
-sonido</em>: aparece y se lee con esa voz, sin su sonido.</li>
-<li><em>Solo sonido</em>: aparece y suena, sin leerse.</li>
-<li><em>Solo en la lista</em>: aparece sin sonido y sin leerse.</li>
-<li><em>Desactivado</em>: no aparece.</li>
-</ul>
-<p><em>Agrupar entradas</em> y <em>Agrupar me gusta</em> juntan en una
-fila lo que llega en pocos segundos, como «Ana, Beto y Caro entraron».
-Con <em>Avisar al momento la primera entrada</em>, marcada de fábrica,
-la primera persona que entra se anuncia enseguida y solo se agrupan las
-que llegan durante la espera.</p>
-<h3 id="formato-de-lectura">Formato de lectura</h3>
-<p>El formato decide qué parte del mensaje se lee. Se elige en
-<em>Preferencias</em>, categoría <em>Lectura</em>.</p>
+<p>El chat lee con la voz elegida los mensajes y permite moderar,
+traducir y escribir. Cada mensaje suena por autor (propietario,
+moderador, verificada o miembro) y tipo (Super Chat, membresía, regalo
+de TikTok).</p>
+<p>Super Chats y stickers de YouTube suenan por monto como los regalos
+de TikTok: chico, mediano, grande. Si se interrumpe solo suena como
+desconexión y al volver como reconexión; conectarlo o desconectarlo a
+mano es distinto.</p>
 <table>
 <thead>
 <tr>
-<th>Formato</th>
-<th>Ejemplo</th>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Nombre y mensaje</td>
-<td>«Lucía: hola a todos»</td>
-</tr>
-<tr>
-<td>Mensaje y después el nombre</td>
-<td>«hola a todos, de Lucía»</td>
-</tr>
-<tr>
-<td>Solo el mensaje</td>
-<td>«hola a todos»</td>
-</tr>
-<tr>
-<td>Solo el nombre</td>
-<td>«Lucía»</td>
+<td><em>Traducir chat</em></td>
+<td>En <em>Chat</em> o en <em>Preferencias</em>, <em>Lectura</em>,
+traduce y muestra el original al final.</td>
+<td>Desmarcada</td>
 </tr>
 </tbody>
 </table>
-<p>Las palabras y los usuarios que no se leen se escriben en la
-categoría <em>Filtros</em>.</p>
-<h3 id="alias">Alias</h3>
-<p>Un alias cambia cómo se lee el nombre de un autor, por ejemplo uno
-hecho de letras y números. En el menú contextual de un mensaje, elige
-<em>Asignar alias a <autor>…</em>. El alias vale también para los
-mensajes anteriores, y la moderación sigue actuando sobre la cuenta
-real. Para eliminarlo, deja el campo vacío.</p>
-<h3 id="escribir-en-el-chat">Escribir en el chat</h3>
-<p>El cuadro <em>Mensaje</em> está después de la lista del chat. Para
-escribir hace falta la sesión de Google y un directo de YouTube con el
-chat abierto. Si falta algo, el botón <em>Enviar</em> lo dice en su
-nombre. Cada mensaje admite hasta 200 caracteres.</p>
+<p>El menú contextual copia, silencia al autor en la sesión y asigna
+alias. Con sesión de Google, lo suspende u oculta del canal.</p>
+<p><em>Buscar en el chat…</em> (menú <em>Chat</em>) busca un texto y
+lleva al mensaje. <em>Participación en el chat…</em> cuenta mensajes por
+persona, suma regalos y Super Chats, ordena por regalos y guarda un
+resumen de texto.</p>
 <table>
 <thead>
 <tr>
-<th>Tecla en el cuadro Mensaje</th>
+<th>Tecla</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Alt+B</code></td>
+<td>Buscar texto.</td>
+</tr>
+<tr>
+<td><code>Alt+P</code></td>
+<td>Ver participación.</td>
+</tr>
+</tbody>
+</table>
+<p>En TikTok solo lee: no hay forma oficial de comentar ni moderar. Los
+nombres decorativos se leen normal; cada seguidor se anuncia una vez por
+directo y al reconectar no se repiten.</p>
+<p>Con un perfil de Restream de YouTube y TikTok, ambos chats comparten
+lista y cada fila dice su plataforma. Al empezar, espera hasta 3 minutos
+al chat de TikTok y avisa una vez si todavía no deja leerlo.</p>
+<h3 id="eventos-del-directo">Eventos del directo</h3>
+<p>Eventos de TikTok (entradas, me gusta, seguidores, regalos,
+encuestas, metas, batallas) están en <em>Preferencias</em>, <em>Eventos
+del directo</em>. La lista <em>Eventos</em> oye con las flechas cada
+evento y su aviso; el cuadro <em>Aviso</em> lo cambia.</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Aviso</em></td>
+<td><em>Voz principal y sonido</em> y <em>Voz secundaria y sonido</em>
+suenan y leen con esa voz; <em>Voz principal sin sonido</em> y <em>Voz
+secundaria sin sonido</em> leen; <em>Solo sonido</em> suena; <em>Solo en
+la lista</em> ni suena ni lee; <em>Desactivado</em> no aparece.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Agrupar entradas</em> y <em>Agrupar me gusta</em></td>
+<td>Agrupan en una fila lo que llega seguido.</td>
+<td>Marcadas</td>
+</tr>
+<tr>
+<td><em>Avisar al momento la primera entrada</em></td>
+<td>Anuncia la primera; agrupa las de la espera.</td>
+<td>Marcada</td>
+</tr>
+<tr>
+<td><em>Sonido propio de cada plataforma:</em></td>
+<td><em>Siempre</em>, <em>Solo con varios chats</em> o
+<em>Nunca</em>.</td>
+<td><em>Solo con varios chats</em></td>
+</tr>
+<tr>
+<td><em>Anunciar qué plataforma tiene cada mensaje cuando hay varios
+chats</em></td>
+<td>La voz lo dice.</td>
+<td>Desmarcada</td>
+</tr>
+<tr>
+<td><em>Comandos del chat</em></td>
+<td>Comandos y votos.</td>
+<td><em>Solo en la lista</em></td>
+</tr>
+</tbody>
+</table>
+<h3 id="formato-de-lectura">Formato de lectura</h3>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Formato de lectura</em></td>
+<td>En <em>Preferencias</em>, <em>Lectura</em>, decide qué se lee:
+<em>Nombre y mensaje</em>, <em>Mensaje y después el nombre</em>,
+<em>Solo el mensaje</em> o <em>Solo el nombre</em>.</td>
+<td><em>Nombre y mensaje</em></td>
+</tr>
+</tbody>
+</table>
+<h3 id="filtros">Filtros</h3>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Filtro de mensajes</em></td>
+<td>En el menú <em>Chat</em>, <em>Todos</em>, <em>Solo texto</em>,
+<em>Super Chats</em>, <em>Membresías</em>, <em>Avisos</em> o
+<em>Comandos</em>. Con <em>Comandos</em> solo quien pide comando, al
+llegar y al cambiar.</td>
+<td><em>Todos</em></td>
+</tr>
+</tbody>
+</table>
+<p>Palabras y usuarios no leídos van en <em>Preferencias</em>,
+<em>Filtros</em>.</p>
+<h3 id="cola-de-lectura">Cola de lectura</h3>
+<p>En <em>Preferencias</em>:</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Estrategia de la cola</em></td>
+<td><em>Leer todos los mensajes</em> o <em>Descartar los más antiguos si
+se acumulan</em>.</td>
+<td><em>Descartar los más antiguos si se acumulan</em></td>
+</tr>
+<tr>
+<td><em>Tamaño máximo de la cola:</em></td>
+<td>Máximo en espera.</td>
+<td>15</td>
+</tr>
+<tr>
+<td><em>Leer solo el nombre desde esta cantidad de mensajes en
+cola:</em></td>
+<td>0 la desactiva.</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Con el chat lleno, el aviso dice que los descartados están en la
+lista; <code>F10</code> sube la velocidad de la voz para seguir el
+ritmo.</p>
+<h3 id="alias">Alias</h3>
+<p>Cambia cómo se lee un nombre.</p>
+<ol type="1">
+<li>En el menú contextual, elige <em>Asignar alias a <autor>…</em>.</li>
+<li>Escribe el alias o déjalo vacío para eliminarlo.</li>
+</ol>
+<p>Vale para mensajes anteriores; la moderación sigue sobre la cuenta
+real.</p>
+<h3 id="escribir-en-el-chat">Escribir en el chat</h3>
+<p>El cuadro <em>Mensaje</em> sigue a la lista; requiere sesión de
+Google y directo de YouTube con chat abierto. Si falta algo,
+<em>Enviar</em> lo dice en su nombre. Hasta 200 caracteres.</p>
+<table>
+<thead>
+<tr>
+<th>Tecla</th>
 <th>Acción</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Intro</code></td>
-<td>Enviar el mensaje</td>
+<td>Enviar mensaje.</td>
 </tr>
 <tr>
 <td><code>Mayús+Intro</code></td>
-<td>Insertar un salto de línea</td>
+<td>Insertar salto de línea.</td>
 </tr>
 </tbody>
 </table>
-<p>En un vídeo publicado, la pestaña <em>Comentarios</em> lee los
-comentarios, y con la sesión de Google permite comentar y responder.
-<em>Cargar más</em> y <em>Recargar comentarios</em> se alcanzan siempre
-con <code>Tab</code> y dicen por qué no pueden hacer nada. En la lista,
-<em>Responder…</em> aparece siempre: sin sesión de Google dice por qué
-no se puede usar, y <code>Mayús+F10</code> abre el menú con la tecla de
-cada acción.</p>
+<p>En un vídeo publicado, <em>Comentarios</em> lee los comentarios y,
+con sesión de Google, permite comentar y responder. <em>Cargar más</em>
+y <em>Recargar comentarios</em> se alcanzan siempre con <code>Tab</code>
+y dicen por qué no pueden. Sin sesión, <em>Responder…</em> aparece
+siempre y dice por qué no se puede.</p>
 <h2 id="voces-y-sonidos"><a id="voces"></a>Voces y sonidos</h2>
-<p>Guyrapu lee con SAPI 5 y OneCore, que vienen con Windows, y con
-ElevenLabs, que requiere una cuenta. Las voces de Phonon y de Piper se
-instalan desde <em>Administrar voces</em>, en el menú <em>Voz</em> o
-desde el botón del mismo nombre en <em>Preferencias</em>, categoría
-<em>Voces</em>, y aparecen en esa categoría una vez instaladas. El motor
-y la voz se eligen ahí. La velocidad, el volumen y el tono se ajustan
-con deslizadores anchos, como el deslizador del volumen de la música y
-el de los medios. <em>Probar voz</em> reproduce una muestra con
-cualquier motor. Las voces locales dicen su idioma. La voz secundaria
-puede usar otro motor. Si una voz local falla o ElevenLabs falla por la
-red o por falta de saldo, Guyrapu lee con la <em>Voz de Windows de
-respaldo</em> y lo avisa una vez. Con Phonon o Piper se elige también la
-salida de audio de la voz del chat, por ejemplo los auriculares, para
-que no entre al directo. La voz se elige en <em>Preferencias</em>,
-categoría <em>Voces</em>: el menú <em>Voz</em> no tiene submenú para
-elegir voz.</p>
-<p>Cada tipo de mensaje, evento y aviso tiene su sonido. En la categoría
-<em>Sonidos</em> se elige el tema, <em>Predeterminado</em> o
-<em>Suave</em>, y se desactiva cada sonido por separado. La página
-muestra los sonidos agrupados por familia y dice la familia de cada uno.
-Tiene menú contextual con <em>Reproducir sonido</em>, suena al llegar al
-borde con las flechas y busca al teclear, como las demás listas. En
-inglés, los nombres salen traducidos. Las esperas suenan mientras duran
-y suenan listo o error al terminar: cargar las listas del directo de
-YouTube, agregar una captura a la IA, pedir el micrófono a OBS, conectar
-Restream, iniciar sesión en YouTube, comprobar claves en
-<em>Preferencias</em>, cargar la carpeta de música y buscar
-actualizaciones. El sonido de espera suena al conectar y en las demás
-esperas, y no se parece al de desconectado.</p>
-<p><em>Licencias de las voces</em>, en el menú <em>Ayuda</em>, abre en
-el navegador la licencia de cada paquete de voces que se puede
-descargar.</p>
+<p>Guyrapu lee con SAPI 5 y OneCore, de Windows, y con ElevenLabs, que
+necesita una cuenta. El motor y la voz se eligen en
+<em>Preferencias</em>, categoría <em>Voces</em>, donde se ajustan
+velocidad, volumen y tono. <em>Probar voz</em> reproduce una muestra con
+cualquier motor. Las voces locales dicen su idioma; la voz secundaria
+puede usar otro motor.</p>
+<p>Las voces de Phonon y Piper se instalan desde <em>Administrar
+voces</em>, en el menú <em>Voz</em> o con el botón <em>Administrar
+voces…</em> de <em>Preferencias</em>, categoría <em>Voces</em>, y
+aparecen ahí. Con Phonon o Piper se elige también la salida de audio de
+la voz del chat, por ejemplo auriculares, para que no entre al
+directo.</p>
+<p>Si falla una voz local, o ElevenLabs por la red o falta de saldo,
+Guyrapu lee con la <em>Voz de Windows de respaldo</em> y lo avisa una
+vez. <em>Licencias de las voces</em>, en el menú <em>Ayuda</em>, abre en
+el navegador la licencia de cada paquete descargable.</p>
 <h3 id="administrar-voces">Administrar voces</h3>
-<p><em>Administrar voces…</em>, en el menú <em>Voz</em>, abre la ventana
-del mismo nombre. También se abre desde el botón <em>Administrar
-voces…</em> de <em>Preferencias</em>, categoría <em>Voces</em>. Con
-<code>Tab</code> se recorren los controles en este orden:
-<em>Idioma</em>, <em>Motor de voz</em>, <em>Buscar voz</em>,
-<em>Voces</em>, <em>Detalles</em>, <em>Instalar</em>,
+<p><em>Administrar voces…</em>, en el menú <em>Voz</em> o en el botón
+del mismo nombre de <em>Preferencias</em>, categoría <em>Voces</em>,
+abre esa ventana.</p>
+<table>
+<thead>
+<tr>
+<th>Tecla</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Tab</code></td>
+<td>Recorrer <em>Idioma</em>, <em>Motor de voz</em>, <em>Buscar
+voz</em>, <em>Voces</em>, <em>Detalles</em>, <em>Instalar</em>,
 <em>Actualizar</em>, <em>Eliminar</em>, <em>Vista previa de voz</em> y
-<em>Cerrar</em>. En <em>Buscar voz</em>, la flecha abajo baja a la lista
-de voces sin salir del cuadro. En <em>Voces</em> la selección es
-múltiple: <code>Intro</code> oye la vista previa y <code>Supr</code>
-elimina los paquetes elegidos.</p>
-<p>Para instalar una o varias voces, selecciónalas en <em>Voces</em> y
-pulsa <em>Instalar</em>. Las voces elegidas se descargan e instalan
-juntas, con una sola espera que se puede cancelar. Con Phonon se
-instalan todas las voces del idioma juntas, porque el paquete es el
-idioma entero. <em>Actualizar</em> y <em>Eliminar</em> actúan sobre los
-paquetes ya instalados, y <em>Eliminar</em> pide confirmación.</p>
-<p>Cada fila de <em>Voces</em> dice el nombre de la voz, su género, su
-idioma, la calidad o la edad que publica el motor, el estado del paquete
-y un aviso cuando la licencia limita el uso. <em>Detalles</em> muestra
-el nombre del paquete, el motor, la calidad de cada voz de Piper, la
-edad de cada voz de Phonon, el idioma, la cantidad de voces, el tamaño,
-el estado, la licencia y el uso. La calidad de Piper puede ser muy baja,
-baja, media o alta. La edad de Phonon puede ser joven, adulto joven,
-adulto, mediana edad o adulto mayor.</p>
-<p>El uso de cada paquete aparece en la fila como aviso y en
-<em>Detalles</em> con una frase: «Uso: libre, también comercial.», «Uso:
-solo no comercial. Un directo con ingresos es uso comercial.», «Uso:
-solo investigación. La voz parte de datos con licencia de
-investigación.» o «Uso: sin confirmar. La ficha de la voz no indica su
-licencia o de qué datos parte.». La licencia de cada paquete está en
-<em>Detalles</em>, con su enlace, y en <em>Licencias de las voces</em>,
-del menú <em>Ayuda</em>.</p>
-<p><em>Vista previa de voz</em> reproduce la muestra de la voz elegida,
-igual que <code>Intro</code> en la lista. En Phonon, la vista previa usa
-la muestra más larga de cada voz.</p>
+<em>Cerrar</em></td>
+</tr>
+<tr>
+<td><code>Flecha abajo</code></td>
+<td>En <em>Buscar voz</em>, bajar a <em>Voces</em> sin cerrar el
+cuadro</td>
+</tr>
+<tr>
+<td><code>Intro</code></td>
+<td>En <em>Voces</em>, reproducir la vista previa</td>
+</tr>
+<tr>
+<td><code>Supr</code></td>
+<td>En <em>Voces</em>, eliminar los paquetes elegidos</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>Elige una o varias voces y pulsa <em>Instalar</em>.</li>
+<li>Espera la descarga: se instalan juntas, con una sola espera
+cancelable.</li>
+<li>Para paquetes instalados, usa <em>Actualizar</em> o
+<em>Eliminar</em>. <em>Eliminar</em> pide confirmación.</li>
+</ol>
+<p>Con Phonon, el paquete es el idioma entero y se instalan todas sus
+voces juntas.</p>
+<p>Cada fila de <em>Voces</em> dice el nombre, el género, el idioma, la
+calidad o la edad que publica el motor, su estado y un aviso si la
+licencia limita el uso. <em>Detalles</em> muestra el paquete, el motor,
+la calidad de cada voz de Piper, la edad de cada voz de Phonon, el
+idioma, la cantidad de voces, el tamaño, el estado, la licencia y el
+uso.</p>
+<p>La calidad de Piper es muy baja, baja, media o alta; la edad de
+Phonon, joven, adulto joven, adulto, mediana edad o adulto mayor.</p>
+<p>El uso aparece en la fila como aviso y en <em>Detalles</em> con una
+frase: «Uso: libre, también comercial.», «Uso: solo no comercial. Un
+directo con ingresos es uso comercial.», «Uso: solo investigación. La
+voz parte de datos con licencia de investigación.» o «Uso: sin
+confirmar. La ficha de la voz no indica su licencia o de qué datos
+parte.». La licencia está en <em>Detalles</em>, con enlace, y en
+<em>Licencias de las voces</em>.</p>
+<p><em>Vista previa de voz</em> reproduce la muestra elegida, igual que
+<code>Intro</code> en la lista. En Phonon usa la más larga de cada
+voz.</p>
 <h3 id="las-familias-de-sonidos">Las familias de sonidos</h3>
-<p>Las familias aparecen en este orden, y cada una dice qué clase de
-aviso suena con ella:</p>
-<ul>
-<li><em>Completado</em>: lo que pediste salió bien. <em>Texto
-copiado</em> suena con <code>copiar.wav</code>, y el resto de la familia
-usa el mismo archivo: <em>Acción completada</em>, <em>Voz cambiada</em>,
-<em>Mensaje enviado</em>, <em>Comentario publicado</em>, <em>Acción de
-moderación</em>, <em>Cola de lectura vaciada</em>, <em>Clip
-guardado</em>, <em>Captura agregada</em>, <em>Búsqueda con
-resultados</em>, <em>Búsqueda sin resultados</em>, <em>Descarga agregada
-a la cola</em> y <em>Actualización lista para instalar</em>.</li>
-<li><em>Error</em>: lo que pediste no se pudo hacer. <em>Error</em>
-suena con <code>error.wav</code>, y el resto de la familia usa el mismo
-archivo: <em>Error de la IA</em>, <em>Búsqueda fallida</em>,
-<em>Formatos no disponibles</em> y <em>Captura negra
-detectada</em>.</li>
-<li><em>En curso</em>: algo está en marcha o en espera. <em>Espera</em>
-suena con <code>espera.wav</code>, y el resto de la familia usa el mismo
-archivo: <em>Conexión en curso</em>, <em>Reproductor ocupado</em>,
-<em>Consulta enviada a la IA</em>, <em>Búsqueda en curso</em>, <em>Carga
-de formatos</em>, <em>TikTok limita las consultas</em> y <em>Preparación
-de la transmisión</em>.</li>
-<li><em>Activado</em>: algo se activa o vuelve. <em>Lectura
-reanudada</em> suena con <code>reanudar.wav</code>, y <em>Conexión
-establecida</em>, <em>Grabación iniciada</em> y <em>Grabación
-reanudada</em> usan el mismo archivo.</li>
-<li><em>Desactivado</em>: algo se desactiva o se detiene. <em>Lectura en
-pausa</em> suena con <code>pausa.wav</code>, y el resto de la familia
-usa el mismo archivo: <em>Desconexión del chat</em>, <em>Grabación
-detenida</em>, <em>Grabación en pausa</em>, <em>Consulta a la IA
-cancelada</em> y <em>Descarga cancelada</em>.</li>
-<li><em>Advertencia</em>: conviene mirar algo. <em>Aviso general</em>
-suena con <code>aviso.wav</code>, y el resto de la familia usa el mismo
-archivo: <em>Problema de la grabación</em>, <em>Otros destinos de
-Restream</em>, <em>Atajos globales ocupados</em> y <em>Señal débil en
-Restream</em>.</li>
-<li><em>Desconexión</em>: algo en directo se interrumpe o deja de
-responder. <em>Problema de la transmisión</em> suena con
-<code>transmision_problema.wav</code>, y el resto de la familia usa el
-mismo archivo: <em>Reconexión del directo</em>, <em>Directo con cortes
-seguidos</em>, <em>Destino de Restream desconectado</em>, <em>Restream
-sin señal</em>, <em>Chat desconectado</em>, <em>OBS no responde</em> y
-<em>Reproducción interrumpida</em>.</li>
-<li><em>Reconexión</em>: eso mismo vuelve. <em>Transmisión
-recuperada</em> suena con <code>transmision_recuperada.wav</code>, y el
-resto de la familia usa el mismo archivo: <em>Destino de Restream de
-vuelta</em>, <em>Señal de Restream recuperada</em>, <em>Chat
-reconectado</em> y <em>OBS vuelve a responder</em>.</li>
-<li><em>Transmisión y directo</em>: el estado de la transmisión y del
-directo. <em>Directo en curso</em> suena con <code>al_aire.wav</code>,
-<em>Transmisión detenida</em> con <code>transmision_detenida.wav</code>,
-<em>Fin del directo</em> con <code>fin_directo.wav</code>, <em>Directo
-de TikTok en pausa</em> con <code>directo_pausado.wav</code> y
-<em>Directo de TikTok continúa</em> con
-<code>directo_reanudado.wav</code>. <em>Cierre confirmado del
-directo</em> y <em>Reproducción finalizada</em> usan el de su familia,
-<code>fin_directo.wav</code>.</li>
-<li><em>Chat</em>: los mensajes y los eventos del chat. <em>Mensaje
-nuevo del chat</em> suena con <code>mensaje_nuevo.wav</code>,
-<em>Mensaje de TikTok</em> con <code>mensaje_tiktok.wav</code>,
-<em>Mensaje del propietario del canal</em> con
-<code>mensaje_propietario.wav</code>, <em>Mensaje del moderador</em> con
-<code>mensaje_moderador.wav</code>, <em>Mensaje de una cuenta
-verificada</em> con <code>mensaje_verificado.wav</code>, <em>Mensaje de
-un miembro del canal</em> con <code>mensaje_miembro.wav</code>,
-<em>Super Chat</em> con <code>superchat.wav</code>, <em>Nuevo miembro
-del canal</em> con <code>nuevo_miembro.wav</code>, <em>Nuevo seguidor
-del directo</em> con <code>seguir.wav</code>, <em>Alguien compartió el
-directo</em> con <code>compartir.wav</code>, <em>Cofre de regalos
-recibido</em> con <code>cofre.wav</code>, <em>Me gusta del directo</em>
-con <code>me_gusta.wav</code>, <em>Regalo o Super Chat chico</em> con
-<code>regalo_chico.wav</code>, <em>Regalo o Super Chat mediano</em> con
-<code>regalo_mediano.wav</code>, <em>Regalo o Super Chat grande</em> con
-<code>regalo_grande.wav</code>, <em>Alguien entró al directo</em> con
-<code>entrada.wav</code>, <em>Encuesta abierta</em> con
-<code>encuesta.wav</code>, <em>Encuesta terminada</em> con
-<code>encuesta_fin.wav</code>, <em>Meta cumplida</em> con
-<code>meta.wav</code>, <em>Batalla iniciada</em> con
-<code>batalla.wav</code> y <em>Batalla terminada</em> con
-<code>batalla_fin.wav</code>.</li>
-<li><em>Descargas</em>: el avance y el resultado de las descargas.
-<em>Avance de descarga</em> suena con <code>descarga_avance.wav</code>,
-y <em>Descarga iniciada</em> y <em>Procesamiento de descarga</em> usan
-el mismo archivo. <em>Descarga quieta</em> suena con
-<code>descarga_quieta.wav</code>, <em>Descarga completada</em> con
-<code>descarga_completada.wav</code>, <em>Descarga fallida</em> con
-<code>descarga_fallida.wav</code>, <em>Descarga parcial</em> usa
-<code>descarga_fallida.wav</code> y <em>Cola de descargas terminada</em>
-suena con <code>cola_descargas_terminada.wav</code>.</li>
-<li><em>Inteligencia artificial</em>: las consultas y las respuestas de
-la IA. <em>La IA está analizando</em> suena con
-<code>ia_analizando.wav</code> y <em>Respuesta de la IA</em> con
-<code>ia_respuesta.wav</code>.</li>
-<li><em>Música</em>: lo que pasa con las canciones. <em>Canción
-cambiada</em> suena con <code>musica_tema.wav</code>, <em>Fin de la cola
-de música</em> con <code>musica_fin.wav</code>, <em>Error al reproducir
-la canción</em> con <code>musica_fallo.wav</code>, <em>Igualación del
-volumen</em> con <code>musica_igualando.wav</code> y <em>Igualación del
-volumen completada</em> con <code>musica_igualada.wav</code>.
-<em>Canción cambiada</em> se ajusta en <em>Preferencias</em>, categoría
-<em>Sonidos</em>, y no en <em>Música</em>. Quien la tenía marcada sigue
-oyéndola; en las instalaciones nuevas, ese sonido y el del fin de la
-cola de música vienen desactivados.</li>
-<li><em>Indicadores</em>: los avisos de las listas, el encuadre y el
-micrófono. <em>Principio o final de una lista</em> suena con
-<code>orilla.wav</code>, <em>Rostro fuera del encuadre</em> con
-<code>encuadre_fuera.wav</code>, <em>Rostro de vuelta en el
-encuadre</em> con <code>encuadre_dentro.wav</code>, <em>Micrófono con
-buen nivel</em> con <code>microfono_bien.wav</code>, <em>Nivel del
-micrófono para revisar</em> con <code>microfono_revisar.wav</code> y
-<em>Micrófono sin señal</em> con
-<code>microfono_sin_senal.wav</code>.</li>
-<li><em>Aplicación</em>: el inicio de Guyrapu y las actualizaciones.
-<em>Inicio de la aplicación</em> suena con <code>app_inicio.wav</code> y
-<em>Actualización disponible</em> con
-<code>actualizacion_disponible.wav</code>.</li>
-</ul>
+<p>Cada mensaje, evento y aviso tiene un sonido. En
+<em>Preferencias</em>, categoría <em>Sonidos</em>, se elige el tema,
+<em>Predeterminado</em> o <em>Suave</em>, y cada sonido se calla por
+separado. <em>Sonidos</em> tiene menú contextual con <em>Reproducir
+sonido</em>.</p>
+<table>
+<thead>
+<tr>
+<th>Familia</th>
+<th>Cuándo suena</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Completado</em></td>
+<td>Lo que pediste se completó bien.</td>
+</tr>
+<tr>
+<td><em>Error</em></td>
+<td>Lo que pediste no se pudo hacer.</td>
+</tr>
+<tr>
+<td><em>En curso</em></td>
+<td>Algo está en marcha o en espera.</td>
+</tr>
+<tr>
+<td><em>Activado</em></td>
+<td>Algo se activa o vuelve.</td>
+</tr>
+<tr>
+<td><em>Desactivado</em></td>
+<td>Algo se desactiva o se detiene.</td>
+</tr>
+<tr>
+<td><em>Advertencia</em></td>
+<td>Conviene mirar algo.</td>
+</tr>
+<tr>
+<td><em>Desconexión</em></td>
+<td>Algo en directo se interrumpe o deja de responder.</td>
+</tr>
+<tr>
+<td><em>Reconexión</em></td>
+<td>Eso mismo vuelve.</td>
+</tr>
+<tr>
+<td><em>Transmisión y directo</em></td>
+<td>El estado de la transmisión y del directo.</td>
+</tr>
+<tr>
+<td><em>Chat</em></td>
+<td>Los mensajes y los eventos del chat.</td>
+</tr>
+<tr>
+<td><em>Descargas</em></td>
+<td>El avance y el resultado de las descargas.</td>
+</tr>
+<tr>
+<td><em>Inteligencia artificial</em></td>
+<td>Las consultas y las respuestas de la IA.</td>
+</tr>
+<tr>
+<td><em>Música</em></td>
+<td>Lo que pasa con las canciones.</td>
+</tr>
+<tr>
+<td><em>Indicadores</em></td>
+<td>Los avisos de las listas, el encuadre y el micrófono.</td>
+</tr>
+<tr>
+<td><em>Aplicación</em></td>
+<td>El inicio de Guyrapu y las actualizaciones.</td>
+</tr>
+</tbody>
+</table>
 <h3 id="un-tema-propio">Un tema propio</h3>
-<p>Para armar un tema propio, copia la carpeta
-<code>sounds/themes/default</code> con otro nombre. Un archivo con el
-nombre de un evento suena para ese evento, por ejemplo
-<code>superchat.wav</code>. Si el tema no trae ese archivo, suena el de
-su familia dentro del mismo tema y, si tampoco está, el del tema
-predeterminado. Así puedes cambiar solo los sonidos que quieras.</p>
+<ol type="1">
+<li>Copia la carpeta <code>sounds/themes/default</code> con otro
+nombre.</li>
+<li>Cambia o agrega archivos: cada archivo con el nombre de un sonido
+suena para ese sonido, por ejemplo <code>superchat.wav</code> para
+<em>Super Chat</em>.</li>
+<li>Si falta el archivo de un sonido, suena el de su familia en el tema
+o, si tampoco está, el del tema predeterminado.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Cuándo suena</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Completado</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>copiar.wav</code></td>
+<td><em>Texto copiado</em>, <em>Acción completada</em>, <em>Voz
+cambiada</em>, <em>Mensaje enviado</em>, <em>Comentario publicado</em>,
+<em>Acción de moderación</em>, <em>Cola de lectura vaciada</em>,
+<em>Clip guardado</em>, <em>Captura agregada</em>, <em>Búsqueda con
+resultados</em>, <em>Búsqueda sin resultados</em>, <em>Descarga agregada
+a la cola</em> y <em>Actualización lista para instalar</em>.</td>
+</tr>
+<tr>
+<td><strong>Error</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>error.wav</code></td>
+<td><em>Error</em>, <em>Error de la IA</em>, <em>Búsqueda fallida</em>,
+<em>Formatos no disponibles</em> y <em>Captura negra
+detectada</em>.</td>
+</tr>
+<tr>
+<td><strong>En curso</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>espera.wav</code></td>
+<td><em>Espera</em>, <em>Conexión en curso</em>, <em>Reproductor
+ocupado</em>, <em>Consulta enviada a la IA</em>, <em>Búsqueda en
+curso</em>, <em>Carga de formatos</em>, <em>TikTok limita las
+consultas</em> y <em>Preparación de la transmisión</em>.</td>
+</tr>
+<tr>
+<td><strong>Activado</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>reanudar.wav</code></td>
+<td><em>Lectura reanudada</em>, <em>Conexión establecida</em>,
+<em>Grabación iniciada</em> y <em>Grabación reanudada</em>.</td>
+</tr>
+<tr>
+<td><strong>Desactivado</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>pausa.wav</code></td>
+<td><em>Lectura en pausa</em>, <em>Desconexión del chat</em>,
+<em>Grabación detenida</em>, <em>Grabación en pausa</em>, <em>Consulta a
+la IA cancelada</em> y <em>Descarga cancelada</em>.</td>
+</tr>
+<tr>
+<td><strong>Advertencia</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>aviso.wav</code></td>
+<td><em>Aviso general</em>, <em>Problema de la grabación</em>, <em>Otros
+destinos de Restream</em>, <em>Atajos globales ocupados</em> y <em>Señal
+débil en Restream</em>.</td>
+</tr>
+<tr>
+<td><strong>Desconexión</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>transmision_problema.wav</code></td>
+<td><em>Problema de la transmisión</em>, <em>Reconexión del
+directo</em>, <em>Directo con cortes seguidos</em>, <em>Destino de
+Restream desconectado</em>, <em>Restream sin señal</em>, <em>Chat
+desconectado</em>, <em>OBS no responde</em> y <em>Reproducción
+interrumpida</em>.</td>
+</tr>
+<tr>
+<td><strong>Reconexión</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>transmision_recuperada.wav</code></td>
+<td><em>Transmisión recuperada</em>, <em>Destino de Restream de
+vuelta</em>, <em>Señal de Restream recuperada</em>, <em>Chat
+reconectado</em> y <em>OBS vuelve a responder</em>.</td>
+</tr>
+<tr>
+<td><strong>Transmisión y directo</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>al_aire.wav</code></td>
+<td><em>Directo en curso</em>.</td>
+</tr>
+<tr>
+<td><code>transmision_detenida.wav</code></td>
+<td><em>Transmisión detenida</em>.</td>
+</tr>
+<tr>
+<td><code>fin_directo.wav</code></td>
+<td><em>Fin del directo</em>, <em>Cierre confirmado del directo</em> y
+<em>Reproducción finalizada</em>.</td>
+</tr>
+<tr>
+<td><code>directo_pausado.wav</code></td>
+<td><em>Directo de TikTok en pausa</em>.</td>
+</tr>
+<tr>
+<td><code>directo_reanudado.wav</code></td>
+<td><em>Directo de TikTok continúa</em>.</td>
+</tr>
+<tr>
+<td><strong>Chat</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>mensaje_nuevo.wav</code></td>
+<td><em>Mensaje nuevo del chat</em>.</td>
+</tr>
+<tr>
+<td><code>mensaje_tiktok.wav</code></td>
+<td><em>Mensaje de TikTok</em>.</td>
+</tr>
+<tr>
+<td><code>mensaje_propietario.wav</code></td>
+<td><em>Mensaje del propietario del canal</em>.</td>
+</tr>
+<tr>
+<td><code>mensaje_moderador.wav</code></td>
+<td><em>Mensaje del moderador</em>.</td>
+</tr>
+<tr>
+<td><code>mensaje_verificado.wav</code></td>
+<td><em>Mensaje de una cuenta verificada</em>.</td>
+</tr>
+<tr>
+<td><code>mensaje_miembro.wav</code></td>
+<td><em>Mensaje de un miembro del canal</em>.</td>
+</tr>
+<tr>
+<td><code>superchat.wav</code></td>
+<td><em>Super Chat</em>.</td>
+</tr>
+<tr>
+<td><code>nuevo_miembro.wav</code></td>
+<td><em>Nuevo miembro del canal</em>.</td>
+</tr>
+<tr>
+<td><code>seguir.wav</code></td>
+<td><em>Nuevo seguidor del directo</em>.</td>
+</tr>
+<tr>
+<td><code>compartir.wav</code></td>
+<td><em>Alguien compartió el directo</em>.</td>
+</tr>
+<tr>
+<td><code>cofre.wav</code></td>
+<td><em>Cofre de regalos recibido</em>.</td>
+</tr>
+<tr>
+<td><code>me_gusta.wav</code></td>
+<td><em>Me gusta del directo</em>.</td>
+</tr>
+<tr>
+<td><code>regalo_chico.wav</code></td>
+<td><em>Regalo o Super Chat chico</em>.</td>
+</tr>
+<tr>
+<td><code>regalo_mediano.wav</code></td>
+<td><em>Regalo o Super Chat mediano</em>.</td>
+</tr>
+<tr>
+<td><code>regalo_grande.wav</code></td>
+<td><em>Regalo o Super Chat grande</em>.</td>
+</tr>
+<tr>
+<td><code>entrada.wav</code></td>
+<td><em>Alguien entró al directo</em>.</td>
+</tr>
+<tr>
+<td><code>encuesta.wav</code></td>
+<td><em>Encuesta abierta</em>.</td>
+</tr>
+<tr>
+<td><code>encuesta_fin.wav</code></td>
+<td><em>Encuesta terminada</em>.</td>
+</tr>
+<tr>
+<td><code>meta.wav</code></td>
+<td><em>Meta cumplida</em>.</td>
+</tr>
+<tr>
+<td><code>batalla.wav</code></td>
+<td><em>Batalla iniciada</em>.</td>
+</tr>
+<tr>
+<td><code>batalla_fin.wav</code></td>
+<td><em>Batalla terminada</em>.</td>
+</tr>
+<tr>
+<td><strong>Descargas</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>descarga_avance.wav</code></td>
+<td><em>Avance de descarga</em>, <em>Descarga iniciada</em> y
+<em>Procesamiento de descarga</em>.</td>
+</tr>
+<tr>
+<td><code>descarga_quieta.wav</code></td>
+<td><em>Descarga quieta</em>.</td>
+</tr>
+<tr>
+<td><code>descarga_completada.wav</code></td>
+<td><em>Descarga completada</em>.</td>
+</tr>
+<tr>
+<td><code>descarga_fallida.wav</code></td>
+<td><em>Descarga fallida</em> y <em>Descarga parcial</em>.</td>
+</tr>
+<tr>
+<td><code>cola_descargas_terminada.wav</code></td>
+<td><em>Cola de descargas terminada</em>.</td>
+</tr>
+<tr>
+<td><strong>Inteligencia artificial</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ia_analizando.wav</code></td>
+<td><em>La IA está analizando</em>.</td>
+</tr>
+<tr>
+<td><code>ia_respuesta.wav</code></td>
+<td><em>Respuesta de la IA</em>.</td>
+</tr>
+<tr>
+<td><strong>Música</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>musica_tema.wav</code></td>
+<td><em>Canción cambiada</em>.</td>
+</tr>
+<tr>
+<td><code>musica_fin.wav</code></td>
+<td><em>Fin de la cola de música</em>.</td>
+</tr>
+<tr>
+<td><code>musica_fallo.wav</code></td>
+<td><em>Error al reproducir la canción</em>.</td>
+</tr>
+<tr>
+<td><code>musica_igualando.wav</code></td>
+<td><em>Igualación del volumen</em>.</td>
+</tr>
+<tr>
+<td><code>musica_igualada.wav</code></td>
+<td><em>Igualación del volumen completada</em>.</td>
+</tr>
+<tr>
+<td><strong>Indicadores</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>orilla.wav</code></td>
+<td><em>Principio o final de una lista</em>.</td>
+</tr>
+<tr>
+<td><code>encuadre_fuera.wav</code></td>
+<td><em>Rostro fuera del encuadre</em>.</td>
+</tr>
+<tr>
+<td><code>encuadre_dentro.wav</code></td>
+<td><em>Rostro de vuelta en el encuadre</em>.</td>
+</tr>
+<tr>
+<td><code>microfono_bien.wav</code></td>
+<td><em>Micrófono con buen nivel</em>.</td>
+</tr>
+<tr>
+<td><code>microfono_revisar.wav</code></td>
+<td><em>Nivel del micrófono para revisar</em>.</td>
+</tr>
+<tr>
+<td><code>microfono_sin_senal.wav</code></td>
+<td><em>Micrófono sin señal</em>.</td>
+</tr>
+<tr>
+<td><strong>Aplicación</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>app_inicio.wav</code></td>
+<td><em>Inicio de la aplicación</em>.</td>
+</tr>
+<tr>
+<td><code>actualizacion_disponible.wav</code></td>
+<td><em>Actualización disponible</em>.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="reproductor">Reproductor</h2>
-<p>El vídeo del directo se reproduce dentro de Guyrapu, con los comandos
-del menú <em>Reproductor</em>. En un directo, cada salto dice la
-distancia al directo, por ejemplo «40 segundos por detrás del directo»,
-y en YouTube se puede retroceder hasta una hora. Si la conexión falla,
-Guyrapu reconecta en el mismo punto. Si el proceso que une el vídeo y el
-audio se cae, lo vuelve a abrir solo y sigue reproduciendo en vez de
-quedarse en silencio.</p>
-<p>Con el foco en el vídeo, las teclas del <code>0</code> al
-<code>9</code> llevan la posición al 0, 10, 20 y así hasta el 90 % del
-vídeo, como en YouTube. Guyrapu anuncia la posición a la que se
-movió.</p>
-<p><em>Reproducir solo el audio, sin imagen</em>, en
-<em>Preferencias</em>, categoría <em>Reproductor</em>, viene marcada:
-sin imagen, los saltos son casi inmediatos.</p>
+<p>Guyrapu reproduce el vídeo del directo dentro de la aplicación, con
+los comandos del menú <em>Reproductor</em>. Cada salto dice la distancia
+al directo, por ejemplo «40 segundos por detrás del directo». En YouTube
+se retrocede hasta una hora. Si la conexión falla, Guyrapu reconecta en
+el mismo punto. Si el vídeo y el audio se quedan en silencio por un
+error, Guyrapu reabre la reproducción automáticamente.</p>
+<p>Con el foco en el vídeo, los dígitos del <code>0</code> al
+<code>9</code> llevan el deslizador de posición al 0, 10, 20 % y así
+hasta el 90 % del vídeo, como en YouTube. Guyrapu anuncia la posición a
+la que se movió.</p>
+<p>Se elige en <em>Preferencias</em>, categoría
+<em>Reproductor</em>:</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Reproducir solo el audio, sin imagen</em></td>
+<td>Sin imagen, saltos casi inmediatos.</td>
+<td>Marcada</td>
+</tr>
+</tbody>
+</table>
 <h2 id="música"><a id="musica"></a>Música</h2>
-<p>Guyrapu reproduce música mientras transmites. Usa la carpeta Música
-que está junto a la aplicación, o la que elijas en
-<em>Preferencias</em>, categoría <em>Música</em>. Los comandos están en
-el menú <em>Música</em>, y <em>Elegir música…</em> abre la ventana
-<em>Música</em>:</p>
-<ul>
-<li><em>Colecciones</em> muestra la <em>Biblioteca</em>, que es tu
-carpeta, y tus listas.</li>
-<li><em>Buscar</em> filtra mientras escribes, también sin tildes.</li>
-<li><em>Canciones</em> tiene un menú contextual para reproducir ahora, a
-continuación o hasta el final, y para agregar a la cola o a una
-lista.</li>
-<li><em>Mostrar cola</em> muestra lo que va a sonar.</li>
-<li><em>Abrir enlace…</em> agrega a la cola un vídeo o una lista de
-YouTube.</li>
-</ul>
-<p>En <em>Canciones</em>, en la cola y en los resultados del buscador se
-pueden elegir varias canciones con <code>Mayús</code> y las flechas,
-<code>Ctrl+Espacio</code> o <code>Ctrl+A</code>. <em>Reproducir</em>,
-<em>Agregar a la cola</em>, <em>Agregar a la lista</em> y
-<em>Eliminar</em> actúan sobre todas con un solo anuncio. Las acciones
-que piden una sola fila siguen en el menú y dicen por qué no se pueden
-usar. <code>F2</code> cambia el nombre de la lista elegida en
-<em>Colecciones</em>. Volver a escuchar un tema de YouTube empieza al
-instante. Si un tema no abre con la dirección guardada, Guyrapu la
-vuelve a pedir antes de saltarlo.</p>
-<p><em>Silenciar música</em>, en el menú <em>Música</em>, hace lo mismo
-que <code>Ctrl+Alt+M</code>. Con <em>Usar teclas multimedia del
-teclado</em>, las teclas de reproducir, pausar y canción siguiente o
-anterior manejan la música mientras haya temas en la cola, y el panel de
-medios de Windows muestra qué suena. Se desactiva en
-<em>Preferencias</em>, categoría <em>Música</em>.</p>
-<p>Al crear o editar una lista se abre un cuadro con dos listas. En
-<em>Canciones de la lista</em>, <code>Supr</code> quita la canción y
-<code>Alt+Flecha arriba</code> y <code>Alt+Flecha abajo</code> la
-mueven. <em>Todas las canciones</em> muestra la carpeta con una casilla
-por canción, marcada en las que ya están en la lista: al marcarla o
-desmarcarla, la canción se agrega o se quita. Su menú tiene la tecla
-Aplicaciones y <em>Agregar todas a la lista</em>, que suma de una vez
-las canciones que muestra la búsqueda, y <code>Ctrl+A</code> selecciona
-todas. En las dos listas, <code>Intro</code> reproduce la canción.</p>
-<p>El volumen de la música se ajusta con un deslizador en
-<em>Preferencias</em>, categoría <em>Música</em>, igual que el volumen
-del reproductor. En esa misma categoría, <em>Bajar música mientras habla
-la voz</em> y <em>Bajar música mientras suena un medio</em> bajan la
-música sola mientras pasa una de esas cosas, y <em>Volumen de la música
-al bajarla</em> fija el volumen al que baja. De fábrica baja con los
-medios y no con la voz.</p>
-<p><em>Igualar volumen de las canciones</em> hace que todas suenen con
-un volumen parecido. Cada archivo se mide una vez, con el botón
-<em>Igualar volumen</em> de la ventana <em>Música</em>, y no se
-modifica. Al terminar, suena un sonido y dice cuántas canciones quedaron
-igualadas. Al abrir Música, el cuadro que propone igualar tiene el botón
-<em>No volver a preguntar</em>. Entre una canción y la siguiente hay un
-fundido, que se ajusta en <em>Fundido entre canciones, en
-segundos</em>.</p>
-<p>El grupo <em>Pedidos del público</em> decide dónde suenan los temas
-que pide el público. De fábrica están <em>Antes que el resto de la
-cola</em>: suenan después del tema actual y de los pedidos anteriores,
-en orden de llegada, también con aleatorio. <em>Al final de la cola</em>
-los suma al final, y <em>Al momento, cortando el tema actual</em> los
-reproduce apenas se resuelven. Si no suena nada, el pedido empieza a
-sonar en los tres casos. El grupo también fija la duración máxima de un
-pedido, de 1 a 60 minutos (10 de fábrica), y los cupos de pedidos
-pendientes por persona, de 1 a 10 (2), y en total, de 1 a 50 (10). Un
-pedido está pendiente desde que se acepta hasta que empieza a sonar o
-sale de la cola. No se agregan temas repetidos ni títulos con palabras
-bloqueadas. Con <em>Responder en el chat cuando un pedido no se
-agrega</em>, marcada de fábrica, el rechazo se contesta en el chat de
-YouTube con el nombre de quien pidió y el motivo; en TikTok no se
-contesta. El aviso al streamer se mantiene siempre.</p>
-<p>Con <em>Usar atajos de música en cualquier aplicación</em>, los
-atajos de música funcionan también en OBS o en un juego, y esas teclas
-dejan de llegar a las demás aplicaciones.</p>
-<p>Donde NVDA detecta una tabla, como en el Explorador de archivos, se
-queda con Ctrl+Alt y las flechas. En ese caso, pulsa NVDA+F2 antes del
-atajo.</p>
+<p>Guyrapu reproduce música mientras transmites. Los comandos están en
+el menú <em>Música</em>; <em>Elegir música…</em> abre su ventana.</p>
+<h3 id="la-ventana-música">La ventana Música</h3>
+<p><em>Colecciones</em>: <em>Biblioteca</em> (tu carpeta) y listas.
+<em>Buscar</em> filtra al escribir, sin tildes. <em>Canciones</em>:
+<em>Reproducir ahora</em>, <em>Reproducir a continuación</em>,
+<em>Reproducir todo desde aquí</em>, <em>Agregar a la cola</em> o
+<em>Agregar a una lista</em>. <em>Mostrar cola</em>: lo que sonará.
+<em>Abrir enlace…</em>: agrega vídeos o listas de YouTube a la cola.</p>
+<p>En <em>Canciones</em>, la cola y los resultados del buscador se
+eligen varias canciones con <code>Mayús</code> y las flechas o
+<code>Ctrl+Espacio</code>. <em>Reproducir</em>, <em>Agregar a la
+cola</em>, <em>Agregar a la lista</em> y <em>Eliminar</em> actúan sobre
+todas con un solo anuncio. Un tema ya escuchado empieza al instante; si
+falla el enlace guardado, lo pide antes del siguiente.</p>
+<table>
+<thead>
+<tr>
+<th>Tecla</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>F2</code></td>
+<td>Cambiar nombre de lista en <em>Colecciones</em></td>
+</tr>
+<tr>
+<td><code>Ctrl+Alt+M</code></td>
+<td>Silenciar o activar la música; <em>Silenciar música</em></td>
+</tr>
+<tr>
+<td><code>Supr</code></td>
+<td>Eliminar la canción en <em>Canciones de la lista</em></td>
+</tr>
+<tr>
+<td><code>Alt+Flecha arriba</code> / <code>Alt+Flecha abajo</code></td>
+<td>Moverla en la lista</td>
+</tr>
+<tr>
+<td>Tecla Aplicaciones</td>
+<td>Menú de <em>Todas las canciones</em>: <em>Agregar todas a la
+lista</em> suma las de la búsqueda</td>
+</tr>
+<tr>
+<td><code>Ctrl+A</code> / <code>Ctrl+Espacio</code></td>
+<td>Elegir canciones</td>
+</tr>
+<tr>
+<td><code>Intro</code></td>
+<td>Reproducir en ambas listas</td>
+</tr>
+</tbody>
+</table>
+<h3 id="listas-1">Listas</h3>
+<p>Al crear o editar listas se abre un cuadro. <em>Todas las
+canciones</em> muestra una casilla por canción, marcada si está; al
+cambiarla, se agrega o elimina.</p>
+<h3 id="preferencias-categoría-música">Preferencias, categoría
+<em>Música</em></h3>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Carpeta de música</em></td>
+<td>Carpeta de la biblioteca.</td>
+<td>Música, junto a la aplicación</td>
+</tr>
+<tr>
+<td><em>Volumen de la música</em></td>
+<td>Ajusta el volumen.</td>
+<td>50</td>
+</tr>
+<tr>
+<td><em>Bajar música mientras habla la voz</em></td>
+<td>Baja al hablar.</td>
+<td>Desmarcada</td>
+</tr>
+<tr>
+<td><em>Bajar música mientras suena un medio</em></td>
+<td>Baja al sonar.</td>
+<td>Marcada</td>
+</tr>
+<tr>
+<td><em>Volumen de la música al bajarla</em></td>
+<td>Volumen al bajarla.</td>
+<td>30</td>
+</tr>
+<tr>
+<td><em>Igualar volumen de las canciones</em></td>
+<td>Volumen parecido.</td>
+<td>Marcada</td>
+</tr>
+<tr>
+<td><em>Fundido entre canciones, en segundos</em></td>
+<td>Duración.</td>
+<td>6 segundos</td>
+</tr>
+<tr>
+<td><em>Usar teclas multimedia del teclado</em></td>
+<td>Manejan la música en cola; el panel de medios muestra qué
+suena.</td>
+<td>Marcada</td>
+</tr>
+<tr>
+<td><em>Usar atajos de música en cualquier aplicación</em></td>
+<td>Atajos en OBS o juegos, sin llegar a otras aplicaciones. En una
+tabla, como el Explorador de archivos, NVDA usa <code>Ctrl+Alt</code>
+con flechas; pulsa <code>NVDA+F2</code> antes.</td>
+<td>Desmarcada</td>
+</tr>
+</tbody>
+</table>
+<p><em>Igualar volumen</em>, en <em>Música</em>, iguala las canciones
+sin modificar los archivos. Suena al terminar y dice cuántas quedaron
+igualadas. El cuadro inicial tiene <em>No volver a preguntar</em>.</p>
+<h3 id="pedidos-del-público">Pedidos del público</h3>
+<ol type="1">
+<li>Activa el comando de música en <em>Comandos</em>.</li>
+<li>Ajusta en <em>Preferencias</em>, categoría <em>Música</em>, grupo
+<em>Pedidos del público</em>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Reproducir pedidos</em></td>
+<td>Elige dónde suenan.</td>
+<td><em>Antes que el resto de la cola</em></td>
+</tr>
+<tr>
+<td><em>Duración máxima de un pedido, en minutos</em></td>
+<td>1-60.</td>
+<td>10 minutos</td>
+</tr>
+<tr>
+<td><em>Pedidos pendientes por persona</em></td>
+<td>1-10.</td>
+<td>2</td>
+</tr>
+<tr>
+<td><em>Pedidos pendientes en total</em></td>
+<td>1-50.</td>
+<td>10</td>
+</tr>
+<tr>
+<td><em>Responder en el chat cuando un pedido no se agrega</em></td>
+<td>Contesta en YouTube con nombre y motivo; en TikTok no. Aviso al
+streamer siempre.</td>
+<td>Marcada</td>
+</tr>
+</tbody>
+</table>
+<p><em>Antes que el resto de la cola</em>: tras el tema actual y los
+anteriores, en orden de llegada, también con aleatorio. <em>Al final de
+la cola</em>: al final. <em>Al momento, cortando el tema actual</em>:
+apenas se resuelve. Sin nada sonando, empieza en los tres. No se agregan
+repetidos ni títulos bloqueados. Un pedido sigue pendiente hasta sonar o
+quedar fuera.</p>
 <h2 id="transmitir-en-directo">Transmitir en directo</h2>
 <p>Guyrapu inicia y finaliza el directo con OBS Studio, hacia YouTube o
-hacia varias plataformas a la vez con Restream.</p>
-<h3 id="antes-de-transmitir-por-primera-vez">Antes de transmitir por
-primera vez</h3>
-<ul>
+varias plataformas con Restream.</p>
+<h3 id="prepararse-para-transmitir">Prepararse para transmitir</h3>
+<ol type="1">
 <li>Activa el servidor WebSocket de OBS en <em>Preferencias</em>,
 categoría <em>OBS</em>.</li>
-<li>Para YouTube, inicia la sesión de Google y activa los directos en tu
+<li>Para YouTube, inicia la sesión de Google y activa los directos en el
 canal.</li>
-<li>Para Restream, conecta la cuenta y crea un perfil. Consulta <a
+<li>Para Restream, conecta la cuenta y crea un perfil: <a
 href="#restream">Restream</a>.</li>
-<li>Para que OBS use un perfil distinto al transmitir en horizontal, en
-vertical o al grabar, asígnalos en la pestaña <em>Perfiles</em> del
-<em>Panel de OBS</em>. Consulta <a href="#perfiles-de-obs">Perfiles de
-OBS</a>.</li>
-</ul>
-<p>Si OBS está cerrado, Guyrapu lo abre en el área de notificación.
-Antes de transmitir, si la cortina de pantalla de NVDA dejaría negra una
-captura de pantalla, Guyrapu lo avisa, dice cómo arreglarlo y ofrece
-cambiar el método de captura a Windows 10.</p>
+<li>En <em>Perfiles</em>, asigna un perfil distinto para horizontal,
+vertical o grabar: <a href="#perfiles-de-obs">Perfiles de OBS</a>.</li>
+</ol>
+<p>Si OBS está cerrado, lo abre en el área de notificación. Si la
+cortina de NVDA dejaría negra una captura, lo avisa, dice cómo
+arreglarlo y ofrece cambiar el método de captura a Windows 10.</p>
 <h3 id="iniciar-el-directo"><a id="transmitir"></a>Iniciar el
 directo</h3>
 <ol type="1">
-<li>Pulsa <em>Transmitir en directo</em>, junto a <em>Conectar</em>. Se
-abre el cuadro <em>Transmitir a</em>, con el destino de la vez anterior
-ya elegido.</li>
+<li>Pulsa <em>Transmitir en directo</em>, junto a <em>Conectar</em>;
+<em>Transmitir a</em> abre con el destino anterior.</li>
 <li>Elige <em>YouTube</em> o un perfil de Restream y pulsa
 <em>Continuar</em>.</li>
-<li>Guyrapu prepara OBS y revisa la escena: si está vacía, si una imagen
-sale en negro o si el micrófono está silenciado. Si eliges
-<em>TikTok</em> y el perfil de OBS no tiene clave de transmisión, lo
-avisa y dice dónde escribirla en OBS. Si encuentra un problema, el botón
-elegido de entrada es <em>Cancelar</em>. Si transmites a TikTok y la
-cuenta de Restream también va a mandar el directo a otros destinos
-encendidos, la confirmación lo dice antes de empezar, con un sonido
-propio y el foco en <em>Cancelar</em>, y sugiere elegir un perfil de
-Restream. Si algo falla al iniciar, el error sale siempre en un
-cuadro.</li>
-<li>Para YouTube, o un perfil con YouTube, escribe el título, la
-descripción y la privacidad. El resto de los datos es opcional, y
-Guyrapu recuerda lo último que escribiste. Para hacer pruebas, usa
-<em>No listado</em>.</li>
-<li>Cuando el directo empieza, Guyrapu conecta el chat y lo
-anuncia.</li>
+<li>Guyrapu revisa la escena: vacía, imagen en negro o micrófono
+silenciado. Con <em>TikTok</em> sin clave en OBS, dice dónde
+escribirla.</li>
+<li>Si hay un problema, <em>Cancelar</em> queda elegido. Al transmitir a
+TikTok, si Restream también envía a destinos activos, lo confirma antes,
+con sonido propio y foco en <em>Cancelar</em>, y sugiere otro perfil. Un
+error al iniciar aparece en un cuadro.</li>
+<li>Para YouTube, escribe título, descripción y privacidad; el resto es
+opcional y se recuerda. Para pruebas, usa <em>No listado</em>.</li>
+<li>Al iniciar, conecta el chat y lo anuncia.</li>
 </ol>
-<p>Si se pierde la conexión a internet, YouTube espera a que vuelva sin
-terminar el directo. Cerrar Guyrapu no interrumpe el directo, y al
-volver a abrirlo lo reconoce. Si Guyrapu se cerró sin conexión con un
-directo de YouTube abierto, al volver lo avisa y lo finaliza solo cuando
-vuelve la conexión, aunque la aplicación siga cerrada. Cuando transmites
-a YouTube y TikTok a la vez, <em>Copiar enlace del directo</em> copia
-los dos enlaces, uno debajo del otro.</p>
-<p>Durante el directo, el botón se llama <em>Finalizar directo</em> y
-pide confirmación, con <em>Seguir transmitiendo</em> elegido de entrada.
-Al terminar, Guyrapu dice cuántos fotogramas se perdieron, si fue por la
-red, por el codificador o por el dibujo de la escena, y qué cambiar en
-el perfil para el próximo. OBS vuelve al perfil que tenía antes del
-directo, también si lo cancelas antes de empezar.</p>
+<p>Si se pierde la conexión, YouTube espera sin finalizar el directo.
+Cerrar Guyrapu no lo interrumpe y, al abrirlo, lo reconoce. Si se cerró
+sin conexión con un directo de YouTube abierto, lo avisa y lo finaliza
+al volver la conexión, aunque la aplicación siga cerrada. Con YouTube y
+TikTok, <em>Copiar enlace del directo</em> da ambos enlaces, uno debajo
+del otro.</p>
+<p><em>Finalizar directo</em> pide confirmación, con <em>Seguir
+transmitiendo</em> elegido. Al terminar, dice los fotogramas perdidos,
+si fue por conexión, equipo o escena, y qué cambiar. OBS vuelve al
+perfil anterior, también si se cancela antes de empezar.</p>
 <h3 id="micrófono"><a id="microfono"></a>Micrófono</h3>
 <p><em>Silenciar micrófono de OBS</em>, en el menú <em>OBS</em>,
-silencia o activa el micrófono. Al activarlo, Guyrapu dice qué
-dispositivo usa y avisa si no entra sonido. Para fijar el dispositivo,
-usa <em>Elegir micrófono…</em> en la pestaña <em>Audio</em> del
-<em>Panel de OBS</em>.</p>
+silencia o activa el micrófono. Al activarlo, dice qué dispositivo usa y
+avisa si no entra sonido. Se fija con <em>Elegir micrófono…</em>, en
+<em>Audio</em> del <em>Panel de OBS</em>.</p>
 <h3 id="grabar-y-guardar-clips">Grabar y guardar clips</h3>
-<p>Con <em>Grabar también al transmitir</em> marcada, en el menú
-<em>Transmisión</em>, OBS graba mientras dura el directo. Si la
-grabación no se puede iniciar, el directo sigue y suena un aviso. Para
-grabar sin transmitir, usa el menú <em>OBS</em> o la pestaña
+<p>Con <em>Grabar también al transmitir</em>, en <em>Transmisión</em>,
+OBS graba el directo. Si no se puede iniciar, el directo sigue y suena
+un aviso. Para grabar sin transmitir, usa <em>OBS</em> o
 <em>Grabación</em> del <em>Panel de OBS</em>.</p>
-<p><em>Guardar clip</em> guarda los últimos 30 o 60 segundos, según la
-lista <em>Clips</em> de <em>Preferencias</em>, categoría <em>OBS</em>.
-Con <em>Permitir !clip en el chat</em>, cualquiera del chat guarda un
-clip escribiendo <code>!clip</code>, con una espera entre clips que se
-elige en la misma categoría.</p>
-<p>Al detener una grabación o guardar un clip, Guyrapu dice el nombre
-del archivo.</p>
+<p><em>Guardar clip</em> guarda los últimos 30 o 60 segundos, según
+<em>Clips</em> en <em>Preferencias</em>, categoría <em>OBS</em>. Con
+<em>Permitir !clip en el chat</em>, cualquiera guarda un clip con
+<code>!clip</code> y una espera elegida allí. Al detener o guardar un
+clip, dice el nombre del archivo.</p>
 <h3 id="chat-en-el-vídeo">Chat en el vídeo</h3>
-<p>El chat en el vídeo muestra los mensajes y los regalos sobre la
-imagen del directo, para los espectadores, con un color por persona. Se
-agrega con <em>Agregar fuente…</em>, <em>Chat en el vídeo…</em>, en la
-pestaña <em>Escena</em> del <em>Panel de OBS</em>. En otra aplicación de
-transmisión, como Streamlabs, se agrega como fuente de navegador con
-este enlace:</p>
+<p>El chat en el vídeo muestra mensajes y regalos sobre la imagen, con
+un color por persona. Se agrega con <em>Agregar fuente…</em>, <em>Chat
+en el vídeo…</em>, en <em>Escena</em> del <em>Panel de OBS</em>. Guyrapu
+reconoce como chat cualquier fuente de navegador de OBS que muestre su
+panel, aunque tenga otro nombre. En otra aplicación, como Streamlabs,
+usa este enlace:</p>
 <pre><code>http://127.0.0.1:8730/chat</code></pre>
 <h2 id="panel-de-obs"><a id="panel-obs"></a>Panel de OBS</h2>
-<p>El <em>Panel de OBS</em> reúne en pestañas lo que se hace con OBS, y
-se abre desde el menú <em>OBS</em>. Si OBS está cerrado, el panel lo
-abre. Todo se puede seguir haciendo en OBS, y el complemento de OBS para
-NVDA sigue funcionando.</p>
+<p>El <em>Panel de OBS</em> reúne en pestañas lo que se hace con OBS y
+se abre desde el menú <em>OBS</em>; si está cerrado, el panel lo abre.
+Todo se puede seguir haciendo en OBS, y el complemento de OBS para NVDA
+sirve igual.</p>
 <h3 id="general">General</h3>
-<p><em>Estado</em> resume la transmisión, la grabación, la escena
-actual, el micrófono y el uso del equipo. <em>Mostrar OBS</em> trae al
-frente la ventana de OBS, también desde el área de notificación. Si OBS
-tarda en conectar o deja de responder un momento, avisa y sigue cuidando
-el directo en vez de abandonarlo, con el sonido de desconexión y el de
-reconexión cuando vuelve. Al volver, las tarjetas de comandos, alertas y
-metas que esperaron más de un minuto se descartan en vez de aparecer
-todas juntas. Los mensajes automáticos y la encuesta no vencen. El panel
-sigue respondiendo mientras espera a OBS y se puede cerrar en cualquier
-momento. Con el directo en el aire, los avisos de problemas no abren un
-cuadro encima del juego. <em>Cerrar OBS</em>, también en el menú
-<em>OBS</em>, cierra OBS sin forzarlo, así no pregunta por el modo
-seguro al volver a abrirlo. Si OBS está transmitiendo o grabando, no lo
-cierra y avisa.</p>
-<p><em>Probar equipo…</em> graba unos segundos con el perfil en uso para
-ver si la PC pierde fotogramas. Si los pierde, prueba ajustes más
-livianos hasta dar con unos que funcionan y ofrece guardarlos en el
-perfil. Con el plugin Vertical Canvas de Aitum en OBS, el cuadro ofrece
-incluir el lienzo vertical, para saber si la PC puede transmitir en las
-dos orientaciones a la vez. Las grabaciones de la prueba se borran al
-terminar.</p>
-<p><em>Probar conexión…</em> hace un directo privado de prueba en
-YouTube, que nadie ve y que se borra solo, para saber qué tasa de bits
-admite tu conexión, y ofrece guardarla en el perfil. Necesita la sesión
-de Google.</p>
-<p>Las pruebas del equipo y de la conexión muestran su avance en una
-ventana, con un sonido de espera, y si fallan dejan el error escrito en
-ella. El resultado se cierra con <code>Esc</code>. En la prueba de la
-conexión, si un intento falla por un error de OBS, Guyrapu vuelve a
-intentarlo y sigue con el siguiente. Si la sesión de YouTube caducó, lo
-dice y explica cómo volver a iniciarla.</p>
+<p><em>Estado</em> resume la transmisión, la grabación, la escena, el
+micrófono y el uso del equipo. <em>Mostrar OBS</em> trae al frente la
+ventana desde el área de notificación.</p>
+<p>Si OBS tarda o deja de responder, avisa y cuida el directo, con
+sonidos de desconexión y reconexión. El panel sigue respondiendo y se
+puede cerrar. Con el directo en el aire, los avisos no abren un cuadro
+sobre el juego. Al volver, se descartan tarjetas de comandos, alertas y
+metas con más de un minuto de espera; mensajes automáticos y encuesta no
+vencen.</p>
+<p><em>Cerrar OBS</em>, en el menú <em>OBS</em>, cierra sin forzar, así
+no pregunta por el modo seguro. Si transmite o graba, avisa y no lo
+cierra.</p>
+<p><em>Probar equipo…</em> graba segundos con el perfil en uso para ver
+si pierde fotogramas. Si los pierde, prueba ajustes livianos y ofrece
+guardarlos. Con el complemento Vertical Canvas de Aitum, incluye el
+lienzo vertical (el área de vídeo de OBS) para las dos orientaciones.
+Las grabaciones se borran.</p>
+<p><em>Probar conexión…</em> hace un directo privado en YouTube, que
+nadie ve y se borra, para saber qué tasa de bits admite, y ofrece
+guardarla. Necesita la sesión de Google.</p>
+<p>Las pruebas muestran el avance en una ventana con sonido de espera y
+dejan el error escrito si fallan; se cierran con <code>Esc</code>. Si un
+intento falla por OBS, lo reintenta y sigue. Si la sesión caducó, lo
+dice y explica cómo reiniciarla.</p>
+<h3 id="preferencias-de-obs">Preferencias de OBS</h3>
+<p>En <em>Preferencias</em>, categoría <em>OBS</em>, estas opciones
+cuidan el directo y la escena.</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Mantener diseño de la escena al aire</em></td>
+<td>Devuelve a su lugar lo que se mueve. Si otra aplicación mueve
+fuentes, lo avisa y deja de mantener el diseño.</td>
+<td>Desmarcada</td>
+</tr>
+<tr>
+<td><em>Captura de ventana que sigue la ventana activa</em></td>
+<td>Muestra la aplicación en uso, o la pantalla completa, sin barra de
+tareas y sin tocar OBS. Capturas de ventana y pantalla quedan en el
+mismo lugar del vídeo, también en un diseño.</td>
+<td>Desmarcada</td>
+</tr>
+<tr>
+<td><em>Clips</em></td>
+<td>Duración del vídeo que guarda OBS.</td>
+<td>30 segundos</td>
+</tr>
+<tr>
+<td><em>Permitir !clip en el chat</em></td>
+<td>Guardar un clip con <code>!clip</code> en el chat.</td>
+<td>Marcada</td>
+</tr>
+<tr>
+<td><em>Espera entre clips del chat</em></td>
+<td>Minutos entre clips del chat.</td>
+<td>1 minuto</td>
+</tr>
+</tbody>
+</table>
 <h3 id="escena">Escena</h3>
-<p>La lista <em>Escenas</em> muestra cada escena, si es la actual y
-cuántas fuentes tiene. Recorrerla no cambia lo que se emite: <em>Cambiar
-escena</em> pone al aire la escena elegida, y <em>Agregar escena…</em>
-crea una nueva. Suena al llegar a la orilla y el doble clic cambia de
-escena.</p>
-<p><em>Crear versión vertical</em>, en el menú contextual de una escena,
-crea una copia con el mismo nombre seguido de «vertical», con las mismas
-fuentes y un diseño vertical. Al transmitir en vertical, esa copia sale
-al aire, y al terminar vuelve la escena que había.</p>
-<p>La lista <em>Fuentes</em> muestra las fuentes de la escena elegida.
-Cada fila dice primero si la fuente tiene un problema (oculta, tapada o
-fuera del vídeo), después dónde está, con las mismas palabras que el
-cuadro de tamaño y posición, y qué parte del vídeo ocupa. Si una fuente
-no entra, sugiere <em>Aplicar diseño</em> para ajustarla. El menú
-contextual de cada fila reúne sus acciones. <em>Tamaño y posición…</em>
-la coloca en una de nueve posiciones, con un tamaño de un quinto a todo
-el ancho del vídeo, y <em>Mover con flechas</em> la mueve en pasos. Si
-la escena no tiene fuentes, la lista lo dice y explica cómo agregar
-una.</p>
-<p><em>Agregar fuente…</em> agrega a la escena una cámara, una captura
-de ventana, de juego o de pantalla, una imagen, un archivo multimedia,
-un texto, el chat en el vídeo o una fuente de otra escena.</p>
-<p><em>Aplicar diseño…</em> reparte toda la escena de una vez. Trae tres
-diseños de fábrica, <em>Pantalla completa</em>, <em>Imagen en
-imagen</em> y <em>Dividida en dos</em>, y en el cuadro se elige qué
-fuente va en cada lugar, la esquina, el reparto y el chat.
-<em>Ajuste</em> decide qué pasa si la proporción no coincide:
-<em>Ajustar</em> muestra la fuente entera, <em>Cubrir</em> recorta los
-bordes y <em>Automático</em> llena con la cámara y ajusta lo demás.
-<em>Guardar como…</em> guarda un diseño propio. En el menú de
-transformar una fuente, <em>Ajustar al vídeo</em> la agranda para llenar
-el vídeo, como en OBS. En un lienzo vertical, <em>Dividida en dos</em>
-apila las fuentes arriba y abajo, y el chat en franja va abajo.</p>
-<p><em>Deshacer todos los cambios</em> devuelve la escena a como estaba
-al abrir el panel.</p>
-<p>Guyrapu recuerda el último diseño aplicado en cada escena. Con
-<code>Ctrl+Alt+Mayús+D</code>, o con <em>Volver a aplicar el diseño</em>
-en el menú <em>OBS</em>, lo vuelve a aplicar a la escena al aire. En
-<em>Preferencias</em>, categoría <em>OBS</em>, <em>Mantener diseño de la
-escena al aire</em> lo devuelve solo a su lugar cada vez que una fuente
-se mueve, cambia de tamaño o de orden.</p>
+<p>La lista <em>Escenas</em> dice cuál está al aire y cuántas fuentes
+tiene. <em>Cambiar escena</em> la pone al aire y <em>Agregar
+escena…</em> crea otra; la doble pulsación del ratón cambia de escena.
+Recorrerla no cambia lo que se transmite.</p>
+<p><em>Crear versión vertical</em>, en el menú contextual, copia la
+escena con «vertical» en el nombre, las mismas fuentes y un diseño
+vertical. Al transmitir en vertical se emite la copia y al terminar
+vuelve la anterior.</p>
+<p><em>Fuentes</em> muestra las de la escena elegida. Cada fila dice si
+está oculta, tapada o fuera del vídeo, dónde y qué parte ocupa, con las
+palabras del cuadro de tamaño y posición. Si no entra, sugiere
+<em>Aplicar diseño…</em>. <em>Tamaño y posición…</em> la pone en una de
+nueve posiciones, de un quinto a todo el ancho; <em>Mover con
+flechas</em> la mueve en pasos. Sin fuentes, dice cómo agregar una.</p>
+<p><em>Agregar fuente…</em> agrega cámara, captura de ventana, de juego
+o de pantalla, imagen, archivo multimedia, texto, chat en el vídeo y
+fuente de otra escena. Ofrece también <em>Página web…</em>, para una
+página de internet o un archivo HTML del equipo, como un fondo
+animado.</p>
+<p><em>Aplicar diseño…</em> reparte la escena en <em>Pantalla
+completa</em>, <em>Imagen en imagen</em> o <em>Dividida en dos</em>, y
+elige fuente, esquina, reparto y chat. Cada diseño admite un fondo,
+imagen, vídeo o cualquier fuente, que cubre el vídeo detrás de lo demás
+y evita bandas negras en vertical. <em>Dividida en dos</em> deja las dos
+partes juntas y lo sobrante va al borde, donde se ve el fondo; en
+<em>Imagen en imagen</em>, la cámara va en la esquina del juego.</p>
+<p><em>Ajuste</em> decide si la proporción no coincide: <em>Ajustar</em>
+muestra la fuente entera, <em>Cubrir</em> recorta y <em>Automático</em>
+cubre con la cámara. <em>Guardar como…</em> guarda un diseño propio.
+<em>Ajustar al vídeo</em> agranda la fuente para cubrir el vídeo, como
+en OBS. En vertical, <em>Dividida en dos</em> apila las fuentes y el
+chat en franja queda debajo.</p>
+<p><em>Guardar disposición…</em> guarda posición, tamaño, recorte, orden
+y visibilidad de cada fuente; <em>Aplicar diseño…</em> la recupera.
+Guyrapu recuerda el último diseño de cada escena y lo aplica al aire con
+<code>Ctrl+Alt+Mayús+D</code> o <em>Volver a aplicar el diseño</em> en
+<em>OBS</em>. <em>Deshacer todos los cambios</em> devuelve la escena al
+abrir el panel.</p>
 <table>
 <thead>
 <tr>
@@ -906,7 +1403,7 @@ se mueve, cambia de tamaño o de orden.</p>
 <tbody>
 <tr>
 <td><code>Espacio</code></td>
-<td>Mostrar u ocultar la fuente</td>
+<td>Mostrar u ocultar</td>
 </tr>
 <tr>
 <td><code>Alt+Intro</code></td>
@@ -969,495 +1466,860 @@ se mueve, cambia de tamaño o de orden.</p>
 </tbody>
 </table>
 <h3 id="perfiles-de-obs">Perfiles de OBS</h3>
-<p>La lista <em>Perfiles de OBS</em> muestra cada perfil de OBS, su
-orientación y para qué se usa: transmitir en horizontal, transmitir en
-vertical o grabar.</p>
+<p>La lista <em>Perfiles de OBS</em> muestra cada perfil, su orientación
+y para qué se usa: horizontal, vertical o grabar.</p>
 <ul>
 <li><em>Usar este perfil</em> pasa OBS a ese perfil.</li>
-<li><em>Usar para…</em> elige para qué se usa. Lo mismo se elige en
+<li><em>Usar para…</em> elige para qué se usa; también en
 <em>Preferencias</em>, categoría <em>OBS</em>, donde <em>El perfil que
 tenga OBS</em> deja OBS como está.</li>
 <li><em>Nuevo…</em>, <em>Duplicar…</em> y <em>Eliminar perfil</em>
 crean, copian y eliminan perfiles.</li>
 <li><em>Editar ajustes…</em> cambia el lienzo, la salida, los fotogramas
 por segundo, el codificador, la transmisión, la grabación, el búfer de
-clips y el audio, incluido el dispositivo de escucha del monitoreo.</li>
-<li><em>Preparar perfiles…</em> crea un perfil para transmitir en
-horizontal, otro en vertical y otro para grabar, comprueba qué ajustes
-funcionan bien en tu PC, los deja asignados y dice qué hizo. Los
-perfiles que ya tenías no cambian. Muestra su avance en una ventana, con
-un sonido de espera, y si falla deja el error escrito en ella. El
-resumen se cierra con <code>Esc</code>.</li>
+clips y el audio, incluido el dispositivo de escucha de la
+monitorización. El codificador prepara imagen y sonido.</li>
+<li><em>Preparar perfiles…</em> crea un perfil horizontal, otro vertical
+y otro para grabar, comprueba qué ajustes funcionan, los asigna y dice
+qué hizo. Los perfiles existentes no cambian. Muestra el avance en una
+ventana, con sonido de espera, y deja el error escrito si falla; se
+cierra con <code>Esc</code>.</li>
 </ul>
-<p>Al transmitir o grabar sin directo, Guyrapu pasa OBS al perfil
-asignado, y al terminar vuelve al que tenía. Editar los ajustes de un
-perfil que no está en uso no cambia el perfil de OBS. Al cambiar de
-perfil, Guyrapu iguala antes el audio del perfil de destino con el del
-perfil en uso, para que OBS no pida reiniciar.</p>
-<p>Sin perfiles, la lista dice cómo crear uno. <em>Nuevo…</em> crea el
-perfil y abre sus ajustes. En la lista, <code>Supr</code> elimina el
-perfil, <code>Intro</code> abre sus ajustes y la tecla Aplicaciones abre
-un menú con las mismas acciones que los botones.</p>
+<p>Al transmitir o grabar sin directo, pasa OBS al perfil asignado y al
+terminar vuelve al que tenía. Editar los ajustes de un perfil en desuso
+no cambia el perfil de OBS. Al cambiar de perfil, iguala antes el audio
+del destino con el del perfil en uso, para que OBS no pida
+reiniciar.</p>
+<p>Sin perfiles, dice cómo crear uno. <em>Nuevo…</em> crea el perfil y
+abre sus ajustes. En la lista, <code>Supr</code> elimina,
+<code>Intro</code> abre los ajustes y la tecla Aplicaciones abre un menú
+con las mismas acciones que los botones.</p>
 <h3 id="transmisión">Transmisión</h3>
-<p><em>Transmitir en directo</em> abre el cuadro <em>Transmitir a</em>,
-igual que el botón de la ventana principal, y <em>Restream…</em> abre la
-ventana de Restream. Durante el directo, <em>Finalizar directo</em> lo
-termina igual que ese botón, incluso el directo de YouTube.</p>
+<p><em>Transmitir en directo</em> abre <em>Transmitir a</em>, igual que
+el botón de la ventana principal, y <em>Restream…</em> abre la ventana
+de Restream. Durante el directo, <em>Finalizar directo</em> lo finaliza
+igual, incluso el directo de YouTube.</p>
 <h3 id="audio">Audio</h3>
 <p>La lista <em>Fuentes de audio</em> muestra cada fuente con su estado
-y sus filtros. Si no hay fuentes de audio, la lista lo dice. Los botones
-actúan sobre la fuente elegida:</p>
+y sus filtros, y lo dice si no hay. Los botones actúan sobre la fuente
+elegida:</p>
 <ul>
 <li><em>Silenciar</em> la silencia o la activa.</li>
 <li><em>Probar nivel</em> dice cada cinco segundos si el nivel es
 correcto, bajo o alto, o si se satura, hasta pulsar <em>Detener
 prueba</em>.</li>
 <li><em>Filtros…</em> activa la eliminación de ruido, la puerta
-anti-ruidos y la ganancia. Si OBS ya tenía uno de esos filtros, se usa
-ese.</li>
+anti-ruidos y la ganancia. Si OBS ya tenía uno, se usa ese.</li>
 <li><em>Escuchar</em> deja oír la fuente con sus filtros por el
 dispositivo de monitorización de OBS. Usa auriculares para evitar el
 acople.</li>
-<li><em>Elegir micrófono…</em> fija el dispositivo del micrófono.</li>
+<li><em>Elegir micrófono…</em> fija el micrófono.</li>
 </ul>
 <h3 id="grabación">Grabación</h3>
 <p><em>Iniciar grabación</em> y <em>Detener grabación</em> graban sin
-transmitir, y <em>Pausar grabación</em> pausa la grabación en curso: si
-no hay ninguna, avisa lo mismo que el comando del menú. La lista
-<em>Grabaciones y clips</em> reúne lo grabado y los clips, del más nuevo
-al más antiguo. Suena al llegar a la orilla, busca al teclear y el doble
-clic abre la grabación. El menú contextual abre el archivo o su carpeta,
-copia la ruta o lo elimina de la lista sin borrar el archivo, y muestra
-la tecla de cada acción. Si OBS convierte la grabación a MP4 al
-terminar, la lista muestra el MP4.</p>
+transmitir. <em>Pausar grabación</em> pausa la grabación o avisa como el
+comando del menú. La lista <em>Grabaciones y clips</em> reúne lo grabado
+y los clips, del más reciente al primero. La doble pulsación abre la
+grabación. El menú contextual abre el archivo o su carpeta, copia la
+ruta o lo elimina de la lista sin borrarlo. Si OBS convierte la
+grabación a MP4, la lista muestra el MP4.</p>
 <h2 id="restream"><a id="restream"></a>Restream</h2>
-<p>Restream envía una sola transmisión a varias plataformas a la vez. La
-ventana de Restream se abre con <em>Restream…</em>, en el menú
-<em>Transmisión</em>, y tiene cuatro pestañas.</p>
+<p>Restream envía una transmisión a varias plataformas. Su ventana,
+<em>Restream…</em> en <em>Transmisión</em>, tiene cuatro pestañas.</p>
 <h3 id="cuenta">Cuenta</h3>
-<p>Muestra la cuenta conectada y sus destinos, y permite conectarla,
-volver a autorizarla o desconectarla.</p>
+<p>Muestra la cuenta conectada y sus destinos; permite conectarla,
+autorizarla o desconectarla.</p>
 <h3 id="destinos">Destinos</h3>
-<p>Lista los canales de la cuenta con su plataforma, y los desactivados
-lo dicen al final. <em>Agregar destino…</em> abre la página de Restream
-en el navegador o agrega un destino manual con servidor y clave. El menú
-contextual de cada destino lo activa o lo desactiva, copia su enlace, lo
-abre en el navegador, le cambia el título o el nombre, y lo elimina. Sin
-cuenta conectada, la lista dice cómo conectarla; sin destinos, dice cómo
-agregar uno.</p>
+<p>Lista los canales con su plataforma; los desactivados lo dicen al
+final. <em>Agregar destino…</em> abre Restream en el navegador o agrega
+uno manual con servidor y clave. El menú contextual lo activa o
+desactiva, copia su enlace o lo abre, le cambia el título o el nombre y
+lo elimina. Sin cuenta o sin destinos, dice cómo conectarla o agregar
+uno.</p>
 <h3 id="perfiles">Perfiles</h3>
-<p>Un perfil guarda a qué destinos se transmite y con qué orientación, y
-aparece con su nombre en el cuadro <em>Transmitir a</em>. La lista tiene
-un botón por acción: <em>Nuevo perfil…</em>, <em>Editar…</em>,
-<em>Cambiar nombre…</em>, <em>Duplicar</em> y <em>Eliminar</em>. Sin
-perfiles, dice cómo crear uno. En el perfil:</p>
+<p>Un perfil guarda destinos y orientación, y aparece en <em>Transmitir
+a</em>. Botones: <em>Nuevo perfil…</em>, <em>Editar…</em>, <em>Cambiar
+nombre…</em>, <em>Duplicar</em> y <em>Eliminar</em>. Sin perfiles, dice
+cómo crear uno. En el perfil:</p>
 <ul>
 <li><em>Orientación</em> es <em>Horizontal</em>, <em>Vertical</em> u
 <em>Horizontal y vertical a la vez</em>.</li>
-<li><em>YouTube, el canal de tu sesión de Google</em> suma ese canal,
-con el directo que Guyrapu crea a partir de los datos que escribes al
-transmitir.</li>
-<li><em>Chat que lee Guyrapu</em> elige qué chat se lee si el perfil
-tiene YouTube y TikTok. Con <em>YouTube y TikTok</em>, que viene elegida
-en los perfiles nuevos, se leen los dos.</li>
+<li><em>YouTube, el canal de tu sesión de Google</em> lo suma con el
+directo que crea con los datos escritos.</li>
+<li><em>Chat que lee Guyrapu</em> elige qué chat se lee con YouTube y
+TikTok; <em>YouTube y TikTok</em>, en perfiles nuevos, lee los dos.</li>
 </ul>
 <h3 id="horizontal-y-vertical-a-la-vez">Horizontal y vertical a la
 vez</h3>
-<p>Con la orientación <em>Horizontal y vertical a la vez</em>, el
-horizontal va directo a YouTube y el vertical a los demás destinos del
-perfil, como TikTok. El perfil tiene que incluir YouTube, y los canales
-de YouTube de la cuenta de Restream se desactivan durante el directo,
-para que YouTube no reciba también el vertical.</p>
-<p>Hace falta el plugin Vertical Canvas de Aitum en OBS. Se descarga de
-github.com/Aitum/obs-vertical-canvas/releases y se instala con OBS
-cerrado. La primera vez, Guyrapu agrega al plugin la salida «Guyrapu»:
-si OBS está abierto, lo dice, lo cierra y lo vuelve a abrir.</p>
-<p>Antes de salir al aire, Guyrapu copia al lienzo vertical las
-versiones verticales de tus escenas, las que crea <em>Crear versión
-vertical</em>. Durante el directo, cuando cambias de escena, el vertical
-pasa a la versión vertical de esa escena, y si no la tiene, lo dice una
-vez. Si el vertical se interrumpe, suena un aviso y el horizontal sigue:
-Guyrapu lo vuelve a intentar cada 30 segundos y avisa cuando vuelve.
-<em>Finalizar directo</em> detiene los dos.</p>
+<p>Con <em>Horizontal y vertical a la vez</em>, el horizontal va a
+YouTube y el vertical a los demás destinos, como TikTok. El perfil debe
+incluir YouTube, cuyos canales se desactivan durante el directo.</p>
+<p>Hace falta el complemento Vertical Canvas de Aitum, que se descarga
+de github.com/Aitum/obs-vertical-canvas/releases y se instala con OBS
+cerrado. La primera vez le agrega la salida «Guyrapu»; si OBS está
+abierto, lo dice, lo cierra y lo abre.</p>
+<p>Antes de transmitir, Guyrapu copia al lienzo vertical las versiones
+verticales de las escenas. Durante el directo, al cambiar de escena, el
+vertical pasa a la versión vertical de esa escena o, si no la hay, lo
+dice una vez. Si se interrumpe, suena un aviso, el horizontal sigue y lo
+reintenta cada 30 segundos y avisa al volver. <em>Finalizar directo</em>
+detiene los dos.</p>
 <h3 id="eventos">Eventos</h3>
-<p><em>Mostrar</em> elige entre los eventos próximos, los que están en
-directo y el historial. <em>Detalle del evento</em> muestra su estado,
-sus horarios, sus destinos y la descripción. El menú contextual copia
-los enlaces o la información del evento, ofrece <em>Abrir directo</em> y
-agrega las estadísticas al detalle. Si no hay eventos para el filtro
-elegido, la lista lo dice.</p>
+<p><em>Mostrar</em> elige eventos próximos, en directo o el historial.
+<em>Detalle del evento</em> muestra estado, horarios, destinos y
+descripción. El menú contextual copia enlaces o información, ofrece
+<em>Abrir directo</em> y agrega las estadísticas al detalle. Si no hay
+eventos, lo dice.</p>
 <h3 id="avisos-durante-el-directo">Avisos durante el directo</h3>
-<p>Con un perfil de Restream, Guyrapu avisa con un sonido propio cuando
-Restream deja de recibir la señal de OBS y cuando la recupera, cuando la
-señal es débil y cuando un destino se desconecta o vuelve.</p>
+<p>Con un perfil de Restream, avisa con un sonido propio cuando deja de
+recibir la señal de OBS o la recupera, es débil o un destino se
+desconecta o vuelve.</p>
 <h2 id="encuadre-de-cámara">Encuadre de cámara</h2>
-<p>Si la escena actual tiene una cámara, Guyrapu dice cómo te ve:
-cuántos rostros hay, si estás centrado, lejos, de lado o fuera del
-borde, si falta luz o hay contraluz, y si la imagen se congeló.
-Izquierda y derecha se dicen como el movimiento que tienes que hacer:
+<p>Si la escena actual tiene una cámara, Guyrapu dice cuántos rostros
+hay y si la persona está centrada, lejos, de lado o fuera del borde.
+También si falta luz o hay contraluz y si la imagen se congeló. La
+izquierda y la derecha se dicen como el movimiento que hay que hacer:
 «Muévete a tu izquierda.». La imagen se analiza en el equipo y no se
 envía a ningún sitio.</p>
 <p>Los comandos están en el menú <em>OBS</em>:</p>
 <ul>
 <li><em>Anunciar encuadre de cámara</em> dice el encuadre. Dos veces
 seguidas, inicia la guía con pitidos, que suenan del lado hacia el que
-tienes que moverte, más agudos para subir y más graves para bajar. En el
+hay que moverse, más agudos para subir y más graves para bajar. En el
 centro suena una confirmación.</li>
 <li><em>Avisar si el rostro queda fuera del encuadre</em> avisa con un
-sonido cuando el rostro sale y con otro cuando vuelve.</li>
+sonido cuando el rostro deja de verse y con otro cuando vuelve a
+verse.</li>
 <li><em>Mostrar u ocultar la cámara</em> oculta la cámara de la escena
 sin desactivar el dispositivo.</li>
 </ul>
+<p>En la pestaña <em>Escena</em>, el menú contextual de la cámara ofrece
+<em>Fondo de la cámara…</em>. Elimina, desenfoca o cambia el fondo
+detrás de la persona por una imagen o un vídeo, de la galería de Guyrapu
+o uno propio, y dice cómo quedó.</p>
 <p>En <em>Preferencias</em>, categoría <em>Cámara</em>, se elige la
 cámara de OBS, el sonido de la guía y si se invierten izquierda y
 derecha.</p>
 <h2 id="interacción">Interacción</h2>
-<p>La ventana <em>Interacción</em> reúne lo que el público ve y oye en
+<p>La ventana <em>Interacción</em> muestra lo que el público ve y oye en
 el directo. Se abre con <em>Abrir Interacción…</em>, en el menú
-<em>Interacción</em>, o con <code>Ctrl+Mayús+A</code>, y vuelve a
-abrirse en la última página usada. Tiene una lista de páginas a la
-izquierda y, a la derecha, la lista y las acciones de la página
-elegida.</p>
-<p>Las páginas se reparten por cuándo sale algo. <em>Comandos</em>
-contiene lo que escribe el público, <em>Alertas</em> lo que pasa en el
-directo y <em>Mensajes automáticos</em> lo que sale solo cada tanto.
-Después vienen <em>Encuestas</em>, <em>Preguntas</em> y <em>Metas</em>,
-y al final <em>Medios</em>, <em>Estilos</em> y <em>Palabras
-bloqueadas</em>. Para abrir la ayuda de la página que tienes delante,
-pulsa <code>F1</code> o el botón <em>Ayuda</em>. Las listas vacías dicen
-qué aparece en ellas y cómo agregar el primer elemento.</p>
+<em>Interacción</em>, o <code>Ctrl+Mayús+A</code>, y recuerda la última
+página. <code>F1</code> o <em>Ayuda</em> abre la ayuda de esta.</p>
+<p><em>Comandos</em> reúne lo que escribe el público, <em>Alertas</em>
+lo que pasa en el directo y <em>Mensajes automáticos</em> lo que aparece
+solo cada tanto. Siguen <em>Encuestas</em>, <em>Preguntas</em>,
+<em>Metas</em>, <em>Medios</em>, <em>Estilos</em> y <em>Palabras
+bloqueadas</em>.</p>
 <h3 id="contenido"><a id="contenido"></a>Contenido</h3>
-<p>Los cuadros de comandos, alertas y mensajes automáticos comparten la
-sección <em>Contenido</em>. Tiene cinco campos en este orden:
-<em>Texto</em>, <em>Mostrar en</em>, <em>Medio</em>, <em>Segundos en
-pantalla</em> y <em>Estilo</em>. En <em>Texto</em> escribes lo que sale
-y puedes usar variables. <em>Mostrar en</em> elige <em>Vídeo</em>,
-<em>Chat</em> o <em>Chat y vídeo</em>. <em>Medio</em> elige un archivo
-de la carpeta Medios o <em>Ninguno</em>. <em>Segundos en pantalla</em>
-fija cuánto queda en el vídeo, y <em>Estilo</em> elige su aspecto. Para
-guardar hace falta un texto o un medio. Si solo va al chat, hace falta
-el texto y no puede superar los 200 caracteres.</p>
+<p>Campos comunes a <em>Comandos</em>, <em>Alertas</em> y <em>Mensajes
+automáticos</em>:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Texto</em></td>
+<td>Lo que aparece.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Mostrar en</em></td>
+<td><em>Vídeo</em>, <em>Chat</em>, <em>Chat y vídeo</em>.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Medio</em></td>
+<td>Archivo de <em>Medios</em> o <em>Ninguno</em>.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Segundos en pantalla</em></td>
+<td>Duración en el vídeo.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Estilo</em></td>
+<td>Aspecto.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Hace falta texto o medio; al chat, hasta 200 caracteres.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Se reemplaza por</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{usuario}</code></td>
+<td>Autor.</td>
+</tr>
+<tr>
+<td><code>{contador}</code></td>
+<td>Veces que respondió.</td>
+</tr>
+<tr>
+<td><code>{texto}</code></td>
+<td>Lo escrito después.</td>
+</tr>
+<tr>
+<td><code>{cantidad}</code></td>
+<td>Cantidad del Super Chat o regalo.</td>
+</tr>
+<tr>
+<td><code>{regalo}</code></td>
+<td>Nombre del regalo.</td>
+</tr>
+</tbody>
+</table>
 <h3 id="comandos"><a id="comandos"></a>Comandos</h3>
-<p>Los comandos son lo que escribe el público en el chat. Para crear
-<code>!hola</code>, ve a <em>Comandos</em>, llega a <em>Agregar</em> con
-<code>Tab</code> y pulsa <code>Intro</code>. En <em>Palabra</em> escribe
-<code>!hola</code>, en <em>Texto</em> escribe
-<code>Hola, gracias por estar aquí</code> y en <em>Mostrar en</em> elige
-<em>Chat y vídeo</em>. Pulsa <em>Aceptar</em> y Guyrapu anuncia «Comando
-agregado». Cuando alguien escriba <code>!hola</code>, el público ve la
-tarjeta en el vídeo y el texto en el chat, y la voz lee el mensaje del
-chat. <code>F2</code> dice cuántos comandos respondió Guyrapu y cuál fue
-el último.</p>
-<p>Un comando también puede salir solo como sonido. Crea
-<code>!aplausos</code> con <em>Palabra</em> <code>!aplausos</code>, deja
-<em>Texto</em> vacío y elige <code>aplauso.wav</code> en <em>Medio</em>.
-En <em>Mostrar en</em> deja <em>Vídeo</em>. El público oye el sonido en
-el vídeo y no ve ninguna tarjeta. Copia el archivo en la carpeta Medios
-antes de abrir el cuadro para que aparezca en la lista.</p>
-<p>En <em>Ubicación</em> eliges <em>Al principio del mensaje</em> o
-<em>En cualquier parte del mensaje</em>. En <em>Alias</em> escribes
-otras palabras separadas por comas, como <code>hola, saludo</code>, que
-responden igual. En <em>Permiso</em> eliges <em>Todos</em>, <em>Solo
-moderadores</em>, <em>Una lista de nombres</em> o <em>Solo con el
-atajo</em>. Las esperas <em>Espera entre usos (segundos):</em> y
-<em>Espera por persona (segundos):</em> limitan las respuestas. En
-<em>Atajo</em> eliges <em>Ninguno</em> o <code>Ctrl+Alt+Mayús</code> más
-un número del 1 al 9, y el comando responde desde cualquier aplicación.
-Con <em>Solo con el atajo</em>, el comando no responde al chat y solo
-responde a esa tecla. Lo que estaba en «Disparadores» como comando,
-palabra o atajo pasó solo a esta página.</p>
+<p>Los comandos responden a lo que escribe el público con una tarjeta en
+el vídeo y un texto en el chat que lee la voz. Para crear uno:</p>
+<ol type="1">
+<li>En <em>Comandos</em>, pulsa <em>Agregar</em>.</li>
+<li>Escribe la <em>Palabra</em> y el <em>Texto</em>.</li>
+<li>Elige <em>Mostrar en</em> y pulsa <em>Aceptar</em>.</li>
+</ol>
+<p>Guyrapu anuncia «Comando agregado». <code>F2</code> dice cuántos
+respondió y cuál fue el último. Campos comunes: <a
+href="#contenido">Contenido</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Palabra</em></td>
+<td>Palabra clave.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Ubicación</em></td>
+<td><em>Al principio del mensaje</em>, <em>En cualquier parte del
+mensaje</em>.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Alias</em></td>
+<td>Otras palabras, con comas.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Permiso</em></td>
+<td><em>Todos</em>, <em>Solo moderadores</em>, <em>Una lista de
+nombres</em>, <em>Solo con el atajo</em>.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Espera entre usos (segundos):</em></td>
+<td>Tiempo entre respuestas.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Espera por persona (segundos):</em></td>
+<td>Tiempo por persona.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Atajo</em></td>
+<td><em>Ninguno</em> o <code>Ctrl+Alt+Mayús</code> y 1 a 9.</td>
+<td><em>Ninguno</em></td>
+</tr>
+</tbody>
+</table>
+<p>Con un <em>Atajo</em>, responde desde cualquier aplicación; con
+<em>Solo con el atajo</em>, no responde al chat y solo a esa tecla. Sin
+texto y con <em>Medio</em>, suena sin tarjeta; copia el archivo en
+<em>Medios</em> antes.</p>
 <p><em>Pausar comandos</em>, en el menú <em>Interacción</em>, o
-<code>Ctrl+Alt+Mayús+C</code> desde cualquier aplicación, deja de
-contestar todos a la vez. La lista de comandos que pide el público se
-edita como uno más: su palabra, de fábrica <code>!commands</code>, y
-<code>!comandos</code> en español y portugués, su texto, dónde sale y su
-estilo, y cada comando elige si aparece en ella.</p>
-<p>El comando de música, de fábrica <code>!music</code> con los alias
-<code>!musica</code> y <code>!cancion</code> en español y portugués,
-deja pedir un tema al público. Acepta un enlace de un vídeo de YouTube o
-el texto de su nombre. Guyrapu busca el vídeo, lo agrega a la cola y
-responde con el título. Dónde suena y qué pedidos se aceptan se ajusta
-en <em>Preferencias</em>, categoría <em>Música</em>, grupo <em>Pedidos
-del público</em>. Solo acepta vídeos dentro del límite de duración de
-ese grupo, de 10 minutos de fábrica, que no estén en directo ni
-programados, y no acepta enlaces de listas de reproducción. Viene
-desactivado porque la música que suena en el directo puede tener
-derechos de autor: actívalo en <em>Comandos</em> cuando corresponda.
-Cada persona puede pedir un tema cada 120 segundos, y el mismo espera y
-permiso que los demás comandos. El streamer puede eliminar el tema de la
-cola de música como cualquier otro, desde la ventana <em>Música</em>. Si
-el tema no se puede agregar, Guyrapu avisa al streamer con su motivo y,
-si la casilla de responder está marcada, también lo contesta en el chat
-de YouTube.</p>
+<code>Ctrl+Alt+Mayús+C</code>, detiene todos. La lista del público se
+edita como un comando más, que elige si aparece.</p>
+<table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lista</td>
+<td>Muestra los comandos.</td>
+<td><code>!commands</code>; <code>!comandos</code> en español y
+portugués</td>
+</tr>
+<tr>
+<td>Música</td>
+<td>Permite pedir temas.</td>
+<td><code>!music</code>, <code>!musica</code> y <code>!cancion</code> en
+español y portugués; desactivado</td>
+</tr>
+</tbody>
+</table>
+<p>El de música acepta un enlace o un nombre, busca el vídeo, lo agrega
+a la cola y responde con el título. En <em>Preferencias</em>,
+<em>Música</em>, <em>Pedidos del público</em> se limita a vídeos de
+hasta 10 minutos, sin directos, programados ni listas, uno por persona
+cada 120 segundos, con su espera y permiso.</p>
+<p>El streamer lo elimina desde <em>Música</em>. Si no se agrega,
+Guyrapu avisa con el motivo y, si la casilla de responder está marcada,
+contesta en el chat de YouTube.</p>
 <h3 id="alertas"><a id="alertas"></a>Alertas</h3>
-<p>Las alertas responden a lo que pasa en el directo: un Super Chat, una
-membresía, un seguidor o un regalo de TikTok. Antes se llamaban
-«Disparadores». Para crear una alerta de Super Chat, ve a
-<em>Alertas</em> y pulsa <em>Agregar</em>. En <em>Nombre</em> escribe
-<code>Gracias por el Super Chat</code>, en <em>Evento</em> elige
-<em>Super Chats y regalos</em> y en <em>Cantidad mínima</em> escribe
-<code>5</code>. En <em>Texto</em> escribe
-<code>Gracias, {usuario}, por {cantidad}.</code>, en <em>Medio</em>
-elige una imagen de la carpeta Medios y en <em>Mostrar en</em> elige
-<em>Chat y vídeo</em>. Pulsa <em>Aceptar</em>.</p>
-<p>Cuando llegue un Super Chat de 5 o más, el público ve la imagen y la
-tarjeta en el vídeo y el texto en el chat. Guyrapu escribe la tarjeta en
-el chat y la voz lee el Super Chat. En <em>Probar sin directo</em>, la
-lista <em>Resultados</em> dice «Respondió la alerta Gracias por el Super
-Chat». En <em>Permiso y espera</em> eliges quién puede activarla y cada
-cuánto tiempo, y en la tarjeta puedes usar <code>{usuario}</code>,
-<code>{cantidad}</code>, <code>{regalo}</code>, <code>{texto}</code> y
-<code>{contador}</code>. La parte de los antiguos disparadores que
-respondía a comandos, palabras o atajos está ahora en <em>Comandos</em>.
-La casilla <em>Avisar cuando se muestra en el vídeo</em> hace que la voz
-diga, por ejemplo, «Alerta Gracias por el Super Chat en el vídeo, de
-Ana.». Viene desmarcada.</p>
+<p>Las alertas muestran imagen y tarjeta en el vídeo y texto en el chat,
+que Guyrapu escribe y la voz lee, ante un Super Chat, membresía,
+seguidor o regalo de TikTok. Para crear una:</p>
+<ol type="1">
+<li>En <em>Alertas</em>, pulsa <em>Agregar</em>.</li>
+<li>Escribe el <em>Nombre</em>, elige el <em>Evento</em> y escribe la
+<em>Cantidad mínima</em>.</li>
+<li>Escribe el <em>Texto</em>, elige una imagen en <em>Medio</em> y
+<em>Chat y vídeo</em> en <em>Mostrar en</em>.</li>
+<li>Pulsa <em>Aceptar</em>.</li>
+</ol>
+<p><em>Resultados</em> dice «Respondió la alerta Gracias por el Super
+Chat». Campos y variables: <a href="#contenido">Contenido</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Nombre</em></td>
+<td>Su nombre.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Evento</em></td>
+<td><em>Super Chats y regalos</em> u otro.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Cantidad mínima</em></td>
+<td>Cantidad para activarla.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Permiso y espera</em></td>
+<td>Permiso y frecuencia.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Avisar cuando se muestra en el vídeo</em></td>
+<td>La voz dice «Alerta Gracias por el Super Chat en el vídeo, de
+Ana.».</td>
+<td>Desmarcada</td>
+</tr>
+</tbody>
+</table>
 <h3 id="mensajes-automáticos"><a id="mensajes-automaticos"></a>Mensajes
 automáticos</h3>
-<p>Los mensajes automáticos salen solos cada cierto tiempo, por ejemplo
-tus redes cada diez minutos. Para crear uno con imagen, ve a
-<em>Mensajes automáticos</em>, pulsa <em>Agregar</em> y en
-<em>Nombre</em> escribe <code>Redes</code>. En <em>Texto</em> escribe
-<code>Sígueme en @tucanal</code>, en <em>Medio</em> elige
-<code>redes.png</code> y en <em>Mostrar en</em> elige <em>Chat y
-vídeo</em>. En <em>Intervalo mínimo, en minutos</em> deja
-<code>10</code> y pulsa <em>Aceptar</em>. Con la sesión de Google
-iniciada y un directo de YouTube conectado, el público ve la imagen y el
-texto en el vídeo y el texto en el chat, y la voz lee el mensaje.
-<code>F2</code> dice qué hay en el vídeo.</p>
+<p>Los mensajes automáticos aparecen solos cada cierto tiempo. Con la
+sesión de Google iniciada y un directo de YouTube conectado, el público
+ve la imagen y el texto en el vídeo. El texto aparece en el chat y la
+voz lee el mensaje. Para crear uno:</p>
+<ol type="1">
+<li>En <em>Mensajes automáticos</em>, pulsa <em>Agregar</em>.</li>
+<li>Escribe el <em>Nombre</em> y el <em>Texto</em>.</li>
+<li>Elige una imagen en <em>Medio</em> y <em>Chat y vídeo</em> en
+<em>Mostrar en</em>.</li>
+<li>Escribe el <em>Intervalo mínimo, en minutos</em> y pulsa
+<em>Aceptar</em>.</li>
+</ol>
+<p><code>F2</code> dice qué hay en el vídeo. Campos comunes: <a
+href="#contenido">Contenido</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Nombre</em></td>
+<td>Su nombre.</td>
+<td></td>
+</tr>
+<tr>
+<td><em>Intervalo mínimo, en minutos</em></td>
+<td>Tiempo entre mensajes.</td>
+<td></td>
+</tr>
+</tbody>
+</table>
 <p>También puedes duplicarlos, ordenarlos, escucharlos, exportarlos e
-importarlos. Los que eligen el vídeo entran animados en OBS, quedan sus
-segundos y salen uno por vez, y respetan <em>Mensajes del chat entre uno
-y otro</em>. YouTube suele bloquear los enlaces: escribe el nombre de
-usuario en su lugar. Si YouTube devuelve un error, los mensajes se
-detienen y Guyrapu lo avisa una vez. <code>Supr</code> o el menú
-contextual eliminan el mensaje elegido.</p>
+importarlos. Los de vídeo entran animados en OBS, quedan sus segundos,
+aparecen uno por vez y respetan <em>Mensajes del chat entre uno y
+otro</em>.</p>
+<p>YouTube bloquea los enlaces: escribe el nombre de usuario. Si
+devuelve un error, los mensajes se detienen y Guyrapu avisa una vez.
+<code>Supr</code> elimina el mensaje elegido.</p>
 <h3 id="encuestas"><a id="encuestas"></a>Encuestas</h3>
-<p>En <em>Encuestas</em> preparas la pregunta, las opciones, la duración
-y dónde sale el resultado. Por ejemplo, escribe
-<code>¿Qué juego sigue?</code>, agrega <code>Uno</code> y
-<code>Dos</code>, pon <code>2</code> en la duración y elige
-<em>Vídeo</em>. Inicia la encuesta desde Interacción. El público ve la
-pregunta en el vídeo con los votos y el tiempo, y vota escribiendo
-<code>!1</code> o <code>!2</code> desde cualquier chat. Con
-<code>Ctrl+Alt+Mayús+I</code> oyes la encuesta con sus votos, y
-<code>Ctrl+Alt+Mayús+E</code> la cierra antes de tiempo. Sin pulsar
-ninguna tecla, la voz dice «Quedan 10 segundos de la encuesta» y, por
-ejemplo, «Va ganando Uno, con 3 votos» cuando cambia la opción que va
-ganando. La casilla <em>Avisar cuando quedan 10 segundos y cuando cambia
-quién gana</em> calla estos avisos. Viene marcada.</p>
+<p>Las encuestas recogen votos: escribes pregunta, opciones y duración,
+eliges <em>Vídeo</em> e inicias la encuesta desde <em>Interacción</em>.
+El público la ve con los votos y el tiempo, y vota con <code>!1</code> o
+<code>!2</code> desde cualquier chat. <code>Ctrl+Alt+Mayús+I</code> lee
+la encuesta y <code>Ctrl+Alt+Mayús+E</code> la cierra antes de tiempo.
+La voz dice «Quedan 10 segundos de la encuesta» y «Va ganando Uno, con 3
+votos» al cambiar quien gana.</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Avisar cuando quedan 10 segundos y cuando cambia quién
+gana</em></td>
+<td>Calla estos avisos.</td>
+<td>Marcada</td>
+</tr>
+</tbody>
+</table>
 <h3 id="preguntas"><a id="preguntas"></a>Preguntas</h3>
-<p>El público deja preguntas escribiendo <code>!pregunta</code> o
-<code>!q</code> en el chat. Por ejemplo, escribe
-<code>!pregunta ¿Cómo se llama tu canal?</code> y la pregunta entra en
-la cola, una por persona. La página <em>Preguntas</em> muestra la cola
-al día. Selecciona la pregunta y pulsa <em>Mostrar en el vídeo</em>: el
-público la ve en la tarjeta. Con <code>Ctrl+Alt+Mayús+R</code> oyes la
-más antigua desde cualquier aplicación. También puedes marcarla como
-respondida, eliminarla o vaciar la cola. Cada pregunta tiene su estilo
-propio.</p>
+<p>El público deja preguntas con <code>!pregunta</code> o
+<code>!q</code>, una por persona. <em>Preguntas</em> muestra la cola al
+día. Selecciónala y pulsa <em>Mostrar en el vídeo</em>: aparece en la
+tarjeta. <code>Ctrl+Alt+Mayús+R</code> lee la primera de la cola. Puedes
+marcarla como respondida, eliminarla o vaciar la cola. Cada pregunta
+tiene su estilo.</p>
 <h3 id="metas"><a id="metas"></a>Metas</h3>
-<p>En <em>Metas</em> preparas las metas del directo: qué cuentan, cuánto
-hace falta y con qué estilo y festejo se muestran. Cuentan me gusta,
-seguidores, miembros, regalos o Super Chats. Por ejemplo, crea una meta
-de seguidores con objetivo <code>50</code>. Al cumplirse, suena un aviso
-y el público ve una tarjeta en el vídeo con el festejo. Puedes mostrar
-el avance fijo, por ejemplo «Seguidores: 12 de 50», y se pone al día
-mientras llegan. Durante el directo, la voz dice «Meta Seguidores: a la
-mitad, 25 de 50» y, al llegar al 90 por ciento, «Meta Seguidores: cerca
-del objetivo, 45 de 50». La casilla <em>Avisar a la mitad y cerca del
-objetivo</em> calla estos avisos. Viene marcada. Las metas de me gusta
-de TikTok siguen el número que muestra TikTok, con los me gusta que
-llegaron antes de conectar el chat.</p>
+<p>Las metas siguen el avance del directo: cuentan me gusta, seguidores,
+miembros, regalos o Super Chats, con tu objetivo, estilo y festejo. Al
+cumplirse, suena un aviso y el público ve la tarjeta; el avance fijo,
+«Seguidores: 12 de 50», se actualiza solo.</p>
+<p>La voz dice «Meta Seguidores: a la mitad, 25 de 50» y, al 90 por
+ciento, «Meta Seguidores: cerca del objetivo, 45 de 50». Las de me gusta
+de TikTok siguen su número, con los llegados antes de conectar el
+chat.</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Avisar a la mitad y cerca del objetivo</em></td>
+<td>Calla estos avisos.</td>
+<td>Marcada</td>
+</tr>
+</tbody>
+</table>
 <h3 id="medios"><a id="medios"></a>Medios</h3>
-<p>La carpeta <em>Medios</em> está junto a la aplicación, como la
-carpeta Música. El botón <em>Abrir carpeta</em> de esta página la abre
-en el Explorador. Copia ahí un archivo de imagen (<code>.png</code>,
-<code>.jpg</code>, <code>.jpeg</code>, <code>.bmp</code>,
-<code>.gif</code>), de vídeo (<code>.mp4</code>, <code>.webm</code>,
-<code>.mov</code>, <code>.mkv</code>) o de sonido (<code>.wav</code>,
-<code>.mp3</code>, <code>.ogg</code>, <code>.m4a</code>) y aparece en la
-lista al volver a la página. Por ejemplo, copia <code>aplauso.wav</code>
-y pulsa <em>Escuchar</em>: oyes el nombre y la descripción del medio y
-se reproduce el sonido o el vídeo. Pulsa <em>Escuchar</em> otra vez o
-<code>Esc</code> para detenerlo. El público lo oye o lo ve cuando un
-comando o una alerta lo muestra en el vídeo. Los medios de versiones
-anteriores se mudan solos a esta carpeta la primera vez que abres la
-aplicación.</p>
+<p>La carpeta <em>Medios</em> está junto a la aplicación; <em>Abrir
+carpeta</em> la abre en el Explorador. Copia ahí una imagen
+(<code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>,
+<code>.bmp</code>, <code>.gif</code>), un vídeo (<code>.mp4</code>,
+<code>.webm</code>, <code>.mov</code>, <code>.mkv</code>) o un sonido
+(<code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>,
+<code>.m4a</code>) y aparece al volver a la página. <em>Escuchar</em>
+reproduce el medio y dice su nombre y descripción; otra vez o
+<code>Esc</code> lo detiene. El público lo oye o lo ve si un comando o
+una alerta lo muestra en el vídeo.</p>
 <p><em>Describir imagen</em> pide a la inteligencia artificial una frase
-sobre lo que muestra la imagen o el GIF, para que <code>F2</code> y la
-lista digan qué ve el público. Los sonidos y vídeos se igualan de
-volumen al agregarlos. El deslizador <em>Volumen de los medios en el
-vídeo</em> los equilibra con la voz y el juego. Cada medio de sonido o
-vídeo tiene además su <em>Volumen</em> en <em>Agregar medio</em> o
-<em>Editar medio</em>, de 0 a 200, que se suma a la igualación y al
-volumen general. <em>Escuchar</em> lo reproduce con esa misma ganancia,
-igual que en el directo. Al elegir un medio y pulsar <em>Crear
-comando</em>, se abre el cuadro de comando con ese medio y un nombre
-sugerido. Al aceptar, Guyrapu dice «Comando agregado» y el comando queda
-en <em>Comandos</em>. También puedes agregar, editar, duplicar, exportar
-e importar medios; <em>Eliminar</em> quita también el archivo de la
-carpeta.</p>
+sobre la imagen o el GIF, para que <code>F2</code> y la lista digan qué
+ve el público. Sonidos y vídeos se igualan de volumen al agregarlos.
+<em>Volumen de los medios en el vídeo</em> los equilibra con la voz y el
+juego. El <em>Volumen</em> de sonidos y vídeos, en <em>Agregar
+medio</em> o <em>Editar medio</em>, va de 0 a 200 y se suma a la
+igualación y al volumen general; <em>Escuchar</em> lo usa.</p>
+<p><em>Crear comando</em> abre el cuadro con ese medio y un nombre
+sugerido; al aceptar, Guyrapu dice «Comando agregado» y queda en
+<em>Comandos</em>. Puedes agregar, editar, duplicar, exportar e importar
+medios; <em>Eliminar</em> borra también el archivo.</p>
 <h3 id="estilos"><a id="estilos"></a>Estilos</h3>
-<p>En <em>Estilos</em> creas, duplicas, exportas e importas estilos para
-los mensajes del vídeo, con fuente, colores por nombre, fondo, zona y
-animación. Por ejemplo, crea un estilo con fuente grande y fondo azul, y
-pulsa <em>Establecer como predeterminado…</em> para usarlo en los
-comandos. Cada estilo puede ser el predeterminado de los mensajes
-automáticos, los comandos, las alertas, las encuestas o las metas, y
-cada elemento puede usar el de su tipo. <em>Probar</em>, en esta página
-y en <em>Mensajes automáticos</em>, arma la tarjeta fuera del aire y
-dice dónde sale, cuánto ocupa y si tiene algún problema de fuente o de
-contraste.</p>
+<p>Los estilos definen fuente, colores por nombre, fondo, zona y
+animación de los mensajes del vídeo. En <em>Estilos</em> puedes
+crearlos, duplicarlos, exportarlos e importarlos. Pulsa <em>Establecer
+como predeterminado…</em> en un estilo para usarlo en los comandos. Cada
+estilo puede ser predeterminado de mensajes automáticos, comandos,
+alertas, encuestas o metas, y cada elemento usa el de su tipo.
+<em>Probar</em>, aquí y en <em>Mensajes automáticos</em>, arma la
+tarjeta fuera del aire y dice dónde aparece, cuánto ocupa y si tiene
+problemas de fuente o contraste.</p>
 <h3 id="palabras-bloqueadas"><a id="palabras-bloqueadas"></a>Palabras
 bloqueadas</h3>
-<p>En <em>Palabras bloqueadas</em> escribes las palabras que se tapan en
-el nombre y el texto del público que muestran las respuestas de los
-comandos. Por ejemplo, agrega <code>spam</code>: si alguien escribe
-<code>!hola spam</code>, la tarjeta del comando muestra <code>***</code>
-en lugar de la palabra. Un texto hecho casi todo de símbolos no se
-muestra.</p>
+<p>Las palabras bloqueadas se tapan en el nombre y el texto del público
+que muestran las respuestas de los comandos. Por ejemplo,
+<code>spam</code> pasa a <code>***</code>. Un texto casi todo de
+símbolos no se muestra.</p>
 <h3 id="probar-sin-directo"><a id="probar-sin-directo"></a>Probar sin
 directo</h3>
 <p><em>Probar sin directo…</em>, en el menú <em>Interacción</em>, y el
-botón <em>Probar sin directo</em> de la ventana ensayan la interacción
-sin salir al aire. No se puede abrir con un directo conectado. Con OBS
-cerrado, un cuadro avisa de que lo que va al vídeo no se verá y ofrece
-<em>Abrir OBS</em>, <em>Continuar sin OBS</em> o <em>Cancelar</em>. En
-<em>Plataforma</em> eliges YouTube o TikTok. El <em>Tipo</em> cambia con
-la plataforma: en YouTube tienes <em>Mensaje</em>, <em>Super Chat</em> y
-<em>Membresía</em>; en TikTok, <em>Mensaje</em>, <em>Regalo</em>,
-<em>Seguidor nuevo</em>, <em>Me gusta</em> y <em>Directo
-compartido</em>. En YouTube aparece además <em>Rol</em>, con
-<em>Público</em>, <em>Moderador</em> y <em>Propietario del canal</em>.
-Escribes el autor y lo que pida el tipo, por ejemplo cantidad y mensaje
-para un Super Chat, y pulsas <em>Enviar</em>.</p>
-<p>La lista <em>Resultados</em> guarda una línea por envío con la hora,
-lo que enviaste y lo que respondió. Por ejemplo: «Respondió el comando
-!hola.», «Respondió la alerta Gracias por el Super Chat.», «Voto contado
-en la encuesta», «Pregunta agregada a la página Preguntas.» o «La meta
-avanzó a 12 de 50.». Si nada responde, el motivo dice por qué:</p>
+botón <em>Probar sin directo</em> ensayan sin salir al aire. No se puede
+abrir con un directo conectado. Con OBS cerrado, un cuadro avisa de que
+lo que va al vídeo no se verá y ofrece <em>Abrir OBS</em>, <em>Continuar
+sin OBS</em> o <em>Cancelar</em>.</p>
+<p>En <em>Plataforma</em> eliges YouTube o TikTok. <em>Tipo</em>: en
+YouTube, <em>Mensaje</em>, <em>Super Chat</em>, <em>Membresía</em>; en
+TikTok, <em>Mensaje</em>, <em>Regalo</em>, <em>Seguidor nuevo</em>,
+<em>Me gusta</em>, <em>Directo compartido</em>. YouTube muestra también
+<em>Rol</em>: <em>Público</em>, <em>Moderador</em>, <em>Propietario del
+canal</em>. Escribes el autor y lo que pida el tipo, y pulsas
+<em>Enviar</em>.</p>
+<p><code>Ctrl+Mayús+F2</code> o <em>Describir cómo se ve</em> piden a la
+inteligencia artificial que describa cómo quedó en el vídeo lo último
+enviado, aunque no esté en pantalla.</p>
+<p><em>Resultados</em> guarda por envío la hora, lo enviado y la
+respuesta. Por ejemplo: «Respondió el comando !hola.», «Respondió la
+alerta Gracias por el Super Chat.», «Voto contado en la encuesta»,
+«Pregunta agregada a la página Preguntas.» o «La meta avanzó a 12 de
+50.». Si nada responde:</p>
 <ul>
 <li>«ningún comando ni alerta usa ese mensaje» o «ninguna alerta usa ese
-evento», cuando no hay nada que coincida.</li>
-<li>«el comando … está en espera, faltan … segundos», cuando su espera
-aún no terminó. Lo mismo se dice de una alerta.</li>
-<li>«el comando … es solo para …», cuando el permiso no incluye al
-autor, y «el comando … está en pausa» o «los comandos están en pausa»,
-cuando están detenidos.</li>
+evento», sin coincidencia.</li>
+<li>«el comando … está en espera, faltan … segundos», o lo mismo para
+una alerta.</li>
+<li>«el comando … es solo para …», si el permiso excluye al autor; «el
+comando … está en pausa» o «los comandos están en pausa», si están
+detenidos.</li>
 </ul>
-<p>Lo que va al vídeo se ve en OBS como en un directo, sin publicar nada
-en los chats y sin que la voz lo lea. Al cerrar la ventana termina el
-ensayo y se descarta lo que dejó.</p>
+<p>Lo que va al vídeo se ve en OBS como en un directo, sin publicar en
+los chats ni leerlo la voz. Al cerrar, termina el ensayo y se descarta
+lo dejado.</p>
 <h3 id="atajos-globales">Atajos globales</h3>
 <p>Los atajos globales <code>Ctrl+Alt+Mayús</code> de la interacción
-funcionan aunque el foco esté en otro programa: pausan, omiten y vacían
-lo que sale en el vídeo, silencian los medios, activan el modo pánico,
-activan o desactivan los mensajes automáticos, pausan los comandos,
-cierran la encuesta, leen la siguiente pregunta y dicen el estado de la
-interacción. Están en la tabla <a href="#atajos-de-teclado">Atajos de
-teclado</a>, en la familia <em>Interacción en directo</em>.</p>
+funcionan aunque el foco esté en otra aplicación. Pausan, omiten y
+vacían lo que aparece en el vídeo. Silencian los medios y activan el
+modo pánico. Activan o desactivan los mensajes automáticos y pausan los
+comandos. Cierran la encuesta, leen la siguiente pregunta y dicen el
+estado de la interacción. Están en la tabla <a
+href="#atajos-de-teclado">Atajos de teclado</a>, en la familia
+<em>Interacción en directo</em>.</p>
 <h2 id="descargas-e-historial"><a id="descargas"></a>Descargas e
 historial</h2>
-<p>El <em>Administrador de descargas</em> descarga vídeos, audio o
-listas de YouTube en MP4, WebM, MP3 o M4A, dos a la vez. Lo descargado
-queda en la carpeta Descargas, junto a la aplicación. En la pestaña
-<em>Buscar en YouTube</em>, Espacio reproduce un resultado en la música
-sin descargarlo. <em>Mostrar más</em> se alcanza siempre con
-<code>Tab</code> y dice cuando no hay más resultados. NVDA dice el
-nombre de la lista de resultados y de la lista de descargas. Si una
-descarga deja de avanzar durante dos minutos, Guyrapu la corta y avisa
-con un error, y <em>Reintentar</em> la retoma: si se perdió la conexión,
-el error lo dice en vez de mostrar un código. Las acciones que no sirven
-para la descarga elegida siguen en el menú y dicen por qué. Si las
-descargas fallan, usa <em>Actualizar yt-dlp…</em>, en el menú
+<p>El <em>Administrador de descargas</em> guarda vídeos, audio o listas
+de YouTube en MP4, WebM, MP3 o M4A, dos a la vez. Queda en la carpeta
+Descargas, junto a la aplicación. El <em>Historial de directos</em>
+guarda lo que viste por plataforma.</p>
+<h3 id="descargar">Descargar</h3>
+<ol type="1">
+<li>Abre <em>Administrador de descargas</em> con
+<code>Ctrl+Mayús+D</code>.</li>
+<li>Busca en <em>Buscar en YouTube</em> y pulsa <code>Espacio</code>
+sobre un resultado para reproducirlo en la música sin descargarlo.</li>
+<li>Pulsa <em>Mostrar más</em>: se alcanza siempre con <code>Tab</code>
+y dice cuándo no hay más.</li>
+</ol>
+<p>NVDA nombra las listas de resultados y descargas. Si una descarga no
+avanza en dos minutos, Guyrapu la interrumpe y avisa con un error;
+<em>Reintentar</em> la retoma. Si se perdió la conexión, el error lo
+dice sin código. Si fallan, usa <em>Actualizar yt-dlp…</em>, en el menú
 <em>Herramientas</em>.</p>
-<p>El <em>Historial de directos</em> muestra lo que viste, con una
-pestaña para YouTube y otra para TikTok. Cada lista tiene menú
-contextual, y una pestaña vacía dice que no hay entradas de esa
+<h3 id="ver-el-historial">Ver el historial</h3>
+<p>Tiene una pestaña para YouTube y otra para TikTok. Cada lista tiene
+menú contextual. Una pestaña vacía dice que no hay entradas de esa
 plataforma.</p>
 <h2 id="estado-por-voz">Estado por voz</h2>
-<p><em>Anunciar estado</em>, en el menú <em>Ver</em>, resume la
-conexión, el directo, los espectadores, los mensajes leídos y las
-donaciones, con frases cortas y uniformes. Cuando transmites a YouTube y
-TikTok a la vez, los espectadores son los de las dos plataformas. Qué se
-incluye se elige en <em>Preferencias</em>, categoría <em>Estado
-(F2)</em>. Dos veces seguidas, abre la ventana <em>Estado de la
-sesión</em>, con cada dato en una línea. <code>Ctrl+Alt+Mayús+I</code>
-dice cómo va la interacción del directo: la encuesta con sus votos, la
-batalla, la meta, lo que sale en el vídeo y cuántas preguntas esperan.
-Si no hay nada, lo dice.</p>
+<p><em>Anunciar estado</em>, en el menú <em>Ver</em>, resume conexión,
+directo, espectadores, mensajes leídos y donaciones con frases cortas y
+uniformes. Con YouTube y TikTok, los espectadores son de las dos
+plataformas. Se elige en <em>Preferencias</em>, categoría <em>Estado
+(F2)</em>. Dos veces, abre <em>Estado de la sesión</em>, con un dato por
+línea.</p>
+<p>En <em>Preferencias</em>, <em>Lo que dice F2</em> es una sola lista
+con casillas.</p>
+<table>
+<thead>
+<tr>
+<th>Tecla</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Flecha arriba</code> / <code>Flecha abajo</code></td>
+<td>Recorrer la lista</td>
+</tr>
+<tr>
+<td><code>Espacio</code></td>
+<td>Marcar o desmarcar la fila</td>
+</tr>
+</tbody>
+</table>
+<p>Con <code>F2</code>, dice qué parte de los fotogramas del último
+minuto se vio con retraso, lo que se ve a tirones, aunque no haya avisos
+de sobrecarga. <code>Ctrl+Alt+Mayús+I</code> dice la interacción:
+encuesta con votos, batalla, meta, lo que se ve en el vídeo y cuántas
+preguntas esperan. Si no hay nada, lo dice.</p>
 <h2 id="preguntar-a-la-ia"><a id="ia"></a>Preguntar a la IA</h2>
-<p>Una inteligencia artificial mira una captura de OBS y dice qué se ve,
-por ejemplo si una fuente sale en negro. Requiere OBS abierto y la clave
-de un proveedor.</p>
-<p>En <em>Preferencias</em>, categoría <em>Inteligencia artificial</em>,
-se elige el proveedor, como Google Gemini, OpenAI, Anthropic u
-OpenRouter, se guarda la clave y se elige el modelo. Al actualizar la
-lista de modelos, Guyrapu prueba el modelo elegido con tu clave y avisa
-si no responde o si es de pago. La clave queda en el Administrador de
-credenciales de Windows. Si la clave no tiene el formato que Guyrapu
-espera, avisa y ofrece usarla de todos modos, por si el proveedor cambió
-el formato.</p>
-<p><em>Preguntar a la IA sobre la imagen…</em>, en el menú <em>Ver</em>,
-abre una ventana donde <em>Agregar captura</em> elige la escena o una
-fuente, y también el fotograma del vídeo que muestra el reproductor, con
-OBS abierto o cerrado. La pregunta se escribe en <em>Mensaje</em>.
-<em>Consulta rápida a la IA</em> envía la escena actual y lee la
-respuesta sin abrir ninguna ventana. <code>Ctrl+F2</code> y
-<code>Ctrl+Mayús+F2</code> dicen la escena y sus avisos con frases
-cortas y uniformes, y la consulta rápida avisa si se cancela. Con OBS
-cerrado, <code>Ctrl+Mayús+F2</code> describe el fotograma que se ve en
-el reproductor; en modo solo audio no hay imagen y lo dice.</p>
-<p>La conversación tiene menú contextual, <code>Ctrl+C</code> copia el
-mensaje elegido y suena la orilla al llegar al principio o al final.
-<code>Ctrl+S</code>, o <em>Guardar conversación…</em> en el menú de la
-lista <em>Conversación</em>, guarda la conversación entera en un archivo
-de texto. La IA cita tal como está escrito el texto que se lee en la
-imagen, como un cartel, una alerta o el chat dentro del vídeo. Con los
-modelos que lo permiten, las respuestas salen más parejas entre una
-consulta y la siguiente.</p>
-<p>La captura y lo que escribas se envían al proveedor, y el primer
-envío pide confirmación. Una captura en negro, como la que deja la
-cortina de pantalla de NVDA, no se envía. En ese caso, cambia en OBS el
-método de captura de esa fuente a Windows 10.</p>
+<p>Una inteligencia artificial mira una captura de OBS y describe lo que
+se ve, como una fuente en negro. Necesita OBS abierto y clave de un
+proveedor.</p>
+<h3 id="preparar-la-consulta">Preparar la consulta</h3>
+<ol type="1">
+<li>Elige en <em>Preferencias</em>, categoría <em>Inteligencia
+artificial</em>, el proveedor (Google Gemini, OpenAI, Anthropic u
+OpenRouter), la clave y el modelo.</li>
+<li>Al actualizar los modelos, prueba el elegido con tu clave y avisa si
+no responde o es de pago.</li>
+</ol>
+<p>La clave queda en el Administrador de credenciales de Windows. Si el
+formato no es el esperado, avisa y ofrece usarla de todos modos.</p>
+<h3 id="consultar">Consultar</h3>
+<ol type="1">
+<li>Abre <em>Preguntar a la IA sobre la imagen…</em>, en el menú
+<em>Ver</em>.</li>
+<li>Con <em>Agregar captura</em>, elige una escena, una fuente o el
+fotograma del reproductor, con OBS abierto o cerrado.</li>
+<li>Escribe la pregunta en <em>Mensaje</em>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Tecla</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Ctrl+F2</code></td>
+<td>Describir la escena con frases cortas</td>
+</tr>
+<tr>
+<td><code>Ctrl+Mayús+F2</code></td>
+<td>Consulta rápida: envía la escena y lee la respuesta</td>
+</tr>
+<tr>
+<td><code>Ctrl+C</code></td>
+<td>Copiar el mensaje elegido</td>
+</tr>
+<tr>
+<td><code>Ctrl+S</code></td>
+<td>Guardar la conversación</td>
+</tr>
+</tbody>
+</table>
+<p><em>Consulta rápida a la IA</em> envía la escena y lee la respuesta
+sin abrir ventanas; con OBS cerrado describe el fotograma del
+reproductor y en modo solo audio dice que no hay imagen. Si se cancela,
+avisa.</p>
+<p>La conversación tiene menú contextual. <em>Guardar
+conversación…</em>, en el menú de <em>Conversación</em>, guarda todo en
+un archivo de texto. La IA cita el texto de carteles, alertas y del chat
+del vídeo tal como está escrito. Con modelos que lo permiten, las
+respuestas son más parejas.</p>
+<p>La captura y lo que escribas van al proveedor; el primer envío pide
+confirmación. Una captura en negro, como la de la cortina de pantalla de
+NVDA, no se envía: cambia en OBS el método de captura a Windows 10.</p>
+<h2 id="aplicaciones-de-ia"><a id="aplicaciones-ia"></a>Aplicaciones de
+IA</h2>
+<p>Una aplicación de IA de este equipo, como Claude Code, consulta y
+maneja Guyrapu como lo haría quien lo usa, y Guyrapu dice cada cambio. A
+diferencia de «Preguntar a la IA», esta aplicación lee el estado y el
+manual y puede actuar sobre OBS y los ajustes.</p>
+<ol type="1">
+<li>Abre <em>Preferencias</em>, categoría <em>Aplicaciones de
+IA</em>.</li>
+<li>Activa <em>Permitir que una aplicación de IA de este equipo use
+Guyrapu</em>.</li>
+<li>Elige la aplicación en <em>Aplicación de IA:</em> y pulsa <em>Copiar
+configuración</em> para pegarla en esa aplicación.</li>
+<li>Pulsa <em>Abrir registro de pedidos</em> para ver lo que pidió.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Permitir que una aplicación de IA de este equipo use
+Guyrapu</em></td>
+<td>Abre el canal para que la aplicación use Guyrapu.</td>
+<td>Desmarcada</td>
+</tr>
+<tr>
+<td><em>Solo mirar: la aplicación de IA no puede cambiar nada</em></td>
+<td>La aplicación solo puede leer.</td>
+<td>Desmarcada</td>
+</tr>
+<tr>
+<td><em>Agregar fuentes y cambiar lo que capturan mientras
+transmites</em></td>
+<td>Permite esos cambios en la escena al aire.</td>
+<td>Marcada</td>
+</tr>
+<tr>
+<td><em>Avisar los cambios de la aplicación de IA</em></td>
+<td>Elige <em>Con sonido y texto</em>, <em>Solo con sonido</em> o <em>No
+avisar</em>.</td>
+<td>Con sonido y texto</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Área</th>
+<th>Qué puede hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Estado y manual</td>
+<td>Leer el estado de Guyrapu y el manual instalado.</td>
+</tr>
+<tr>
+<td>Escenas</td>
+<td>Listarlas, describirlas, crearlas, renombrarlas, duplicarlas,
+eliminarlas y cambiar de escena, también al aire.</td>
+</tr>
+<tr>
+<td>Fuentes</td>
+<td>Agregar capturas de ventana, juego y pantalla, imágenes, multimedia,
+páginas web y texto; eliminarlas, renombrarlas, cambiar lo que capturan
+y transformarlas.</td>
+</tr>
+<tr>
+<td>Diseños y disposiciones</td>
+<td>Aplicar diseños de fábrica o guardados y deshacerlo; guardar con un
+nombre la disposición de una escena y aplicarla después.</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>Ver fuentes de audio, silenciarlas, cambiar el volumen, aplicar
+filtros del micrófono, elegir micrófono y monitorización y decir si hay
+señal.</td>
+</tr>
+<tr>
+<td>Cámara</td>
+<td>Agregar cámara, decir si se ve negra, ver y cambiar el fondo virtual
+y decir cómo quedó.</td>
+</tr>
+<tr>
+<td>Ver la escena</td>
+<td>Mirar escenas en imagen; si no ve imágenes, pedir su descripción en
+texto a la IA de <em>Preferencias</em>, con gasto de su cuota; leer el
+perfil de OBS sin la clave de transmisión.</td>
+</tr>
+<tr>
+<td>Perfiles de OBS</td>
+<td>Leer y cambiar resolución, fotogramas, codificador, tasa de bits,
+audio y grabación según la ventana de perfiles, sin cambiar la clave ni
+nada al aire.</td>
+</tr>
+<tr>
+<td>Ajustes de Guyrapu</td>
+<td>Leer y cambiar ajustes como en <em>Preferencias</em>: voces, avisos
+del directo, formato de lectura, cola, pedidos de música, creación de
+directos de YouTube, numeración de descargas, IA y su proveedor y
+modelo, cámara y clips de OBS.</td>
+</tr>
+<tr>
+<td>Informes de problemas</td>
+<td>Armar un informe sin datos personales ni texto del público y
+publicarlo en GitHub solo con aprobación.</td>
+</tr>
+</tbody>
+</table>
+<p>La clave de transmisión nunca se da a conocer. Con <em>Solo mirar: la
+aplicación de IA no puede cambiar nada</em> activada, la aplicación no
+cambia nada. Solo puede agregar fuentes y cambiar lo que capturan al
+aire si esa opción está activada; una fuente agregada a la escena al
+aire entra oculta hasta que comprueba qué muestra. Cada aviso dice qué
+aplicación lo hizo.</p>
+<p>Para saber qué puede hacer, pregúntale a la aplicación de IA, por
+ejemplo «¿Qué puedes hacer con Guyrapu?». Contesta con esta sección.</p>
 <h2 id="sesión-de-google">Sesión de Google</h2>
 <p>La sesión de Google permite moderar, escribir en el chat, comentar
 vídeos y crear el directo de YouTube. Sin ella, todo lo demás
 funciona.</p>
-<p>Para iniciarla, abre <em>Preferencias</em>, categoría
-<em>YouTube</em>, pulsa <em>Iniciar sesión</em> y autoriza en el
-navegador. Las sesiones de YouTube y de Restream se guardan cifradas con
-tu cuenta de Windows: si copias la carpeta de la aplicación a otro
-equipo, tendrás que volver a iniciarlas. La cuota diaria de YouTube se
-comparte entre quienes usan Guyrapu. La cuota estimada se mantiene al
-día sola con los costos que publica Google, una vez por semana. Para
-tener una propia, consulta la <a href="../CONFIGURACION_API.html">guía de
-configuración de la API</a>.</p>
+<ol type="1">
+<li>Abre <em>Preferencias</em>, categoría <em>YouTube</em>.</li>
+<li>Pulsa <em>Iniciar sesión</em> y autoriza en el navegador.</li>
+</ol>
+<p>Las sesiones de YouTube y Restream se guardan cifradas con tu cuenta
+de Windows: al copiar la carpeta de la aplicación a otro equipo, vuelve
+a iniciarlas. La cuota diaria de YouTube es compartida. La cuota
+estimada se actualiza una vez por semana con los costos que publica
+Google. Para tener una propia, consulta la <a
+href="../CONFIGURACION_API.html">guía de configuración de la API</a>.</p>
 <h2 id="preferencias"><a id="preferencias"></a>Preferencias</h2>
 <p><em>Preferencias…</em>, en el menú <em>Herramientas</em>, reúne la
-configuración por categorías, y los cambios se aplican al pulsar
-<em>Guardar</em>. En <em>General</em> se elige el idioma y el canal de
-actualización, y se exportan, se importan o se restablecen las
-preferencias. <em>Mostrar avisos importantes también en un cuadro de
-mensaje</em> muestra además en un cuadro el resultado de lo que haces.
-Cada categoría se prepara la primera vez que la eliges, así la ventana
-abre más rápido.</p>
-<p>Las preferencias se guardan en <code>config.ini</code> y
-<code>sounds.ini</code>, en la carpeta <code>data</code> junto a la
-aplicación.</p>
-<h3 id="cambiar-un-atajo">Cambiar un atajo</h3>
-<p>En la categoría <em>Atajos</em>, cada acción tiene un botón con su
-atajo. Pulsa el botón y después la combinación nueva. Si la combinación
-ya está en uso o no corresponde a esa familia, Guyrapu dice por qué y
-sigue esperando. Los atajos fijos se alcanzan con <code>Tab</code>: se
-oye su combinación y, al activarlos, que no se pueden cambiar.
-<em>Restablecer atajos de fábrica</em> vuelve a los atajos
-originales.</p>
+configuración por categorías. Los cambios se aplican al pulsar
+<em>Guardar</em>. Cada categoría se prepara la primera vez que la
+eliges, para que la ventana abra más rápido. Las preferencias se guardan
+en <code>config.ini</code> y <code>sounds.ini</code>, en la carpeta
+<code>data</code> junto a la aplicación.</p>
 <table>
 <thead>
 <tr>
-<th>Tecla al cambiar un atajo</th>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Idioma</em></td>
+<td>Idioma de la interfaz, se aplica al reiniciar.</td>
+<td>Según Windows</td>
+</tr>
+<tr>
+<td><em>Canal de actualización</em></td>
+<td>Ofrece solo versiones estables o también beta.</td>
+<td>Estable</td>
+</tr>
+<tr>
+<td><em>Mostrar avisos importantes también en un cuadro de
+mensaje</em></td>
+<td>Muestra en un cuadro el resultado de lo que haces.</td>
+<td>Desmarcada</td>
+</tr>
+</tbody>
+</table>
+<p>En <em>General</em> también se exportan, se importan y se restablecen
+las preferencias.</p>
+<h3 id="cambiar-un-atajo">Cambiar un atajo</h3>
+<p>En la categoría <em>Atajos</em>, cada acción tiene un botón con su
+atajo. Pulsa el botón y después la combinación nueva. Si ya está en uso
+o no es de esa familia, Guyrapu dice por qué y sigue esperando. Los
+atajos fijos se alcanzan con <code>Tab</code>: se oye su combinación y
+que no se pueden cambiar. <em>Restablecer atajos de fábrica</em>
+devuelve los atajos originales.</p>
+<table>
+<thead>
+<tr>
+<th>Tecla</th>
 <th>Acción</th>
 </tr>
 </thead>
@@ -1473,12 +2335,8 @@ originales.</p>
 </tbody>
 </table>
 <h2 id="atajos-de-teclado">Atajos de teclado</h2>
-<p>Cada familia de atajos usa sus propias teclas modificadoras. Todos
-figuran también en la barra de menús, junto a su comando. En las listas
-con acciones, escribir las primeras letras salta al elemento que empieza
-así, al llegar al principio o al final suena un aviso y el menú
-contextual muestra la tecla de cada acción. <code>Mayús+F10</code> abre
-ese menú en las listas que lo tienen.</p>
+<p>Cada familia de atajos usa sus propias teclas modificadoras para
+actuar sin abrir menús.</p>
 <h3 id="fijos">Fijos</h3>
 <table>
 <thead>
@@ -1876,22 +2734,39 @@ recorren la lista del chat en el orden del menú, con vuelta en los
 extremos. En el teclado de España son <code>Ctrl+Mayús+'</code> y
 <code>Ctrl+Mayús+¡</code>; en el de Estados Unidos,
 <code>Ctrl+Mayús+-</code> y <code>Ctrl+Mayús+=</code>.</p>
-<p>Con <em>Usar atajos del chat en cualquier aplicación</em>, en
-<em>Preferencias</em>, categoría <em>Lectura</em>, todos estos atajos
-funcionan también con otra aplicación en primer plano. Si otra
-aplicación ya usa una de estas combinaciones, suena un tono y Guyrapu
-dice cuál.</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+<th>De fábrica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Usar atajos del chat en cualquier aplicación</em></td>
+<td>Los atajos funcionan con otra aplicación en primer plano.</td>
+<td>Desmarcada</td>
+</tr>
+</tbody>
+</table>
+<p>Si otra aplicación ya usa una de estas combinaciones, suena un tono y
+Guyrapu dice cuál.</p>
 <h2 id="actualizar">Actualizar</h2>
-<p><em>Buscar actualizaciones…</em>, en el menú <em>Ayuda</em>, dice si
-hay una versión nueva, muestra sus novedades y la instala. Guyrapu se
-cierra y vuelve a abrirse en alrededor de un minuto, y conserva la
-carpeta <code>data</code>, las descargas y los sonidos propios. Si la
-versión nueva no abre, vuelve sola a la anterior. El cuadro de
-actualización ofrece <em>Abrir página</em>. <em>Canal de
-actualización</em>, en <em>Preferencias</em>, categoría
-<em>General</em>, elige si se ofrecen solo versiones estables o también
-las beta.</p>
+<p>El cuadro de actualización busca una versión nueva, muestra sus
+novedades y la instala. Se abre con <em>Buscar actualizaciones…</em>, en
+el menú <em>Ayuda</em>.</p>
+<ol type="1">
+<li>Lee las novedades y confirma la instalación.</li>
+<li>Pulsa <em>Abrir página</em> para verlas en la web.</li>
+</ol>
+<p>Guyrapu se cierra y vuelve a abrirse en alrededor de un minuto, y
+conserva la carpeta <code>data</code>, las descargas y los sonidos
+propios. Si la versión nueva no abre, recupera sola la anterior.
+<em>Canal de actualización</em>, en <em>Preferencias</em>, categoría
+<em>General</em>, elige entre versiones estables y beta.</p>
 <h2 id="problemas-frecuentes">Problemas frecuentes</h2>
+<p>Los problemas habituales y qué hacer en cada caso.</p>
 <h3 id="no-hay-voces">No hay voces</h3>
 <p>Agrega una voz en <em>Configuración, Hora e idioma, Voz</em>, o elige
 el motor OneCore en <em>Preferencias</em>, categoría <em>Voces</em>. Las
@@ -1908,6 +2783,10 @@ antivirus.</p>
 OBS lo muestra. Si OBS no lo muestra, revisa la fuente en la pestaña
 <em>Escena</em> del <em>Panel de OBS</em>.</p>
 <h3 id="informar-de-un-error">Informar de un error</h3>
+<p><em>Informar de un problema…</em>, en el menú <em>Ayuda</em>, arma un
+informe para avisar de un error. No incluye datos personales ni lo que
+escribe el público. Lo abre en GitHub con el formulario ya cargado, o lo
+copia o lo guarda en un archivo.</p>
 <p><em>Abrir carpeta de registros</em>, en el menú <em>Ayuda</em>, abre
 la carpeta <code>data</code>. Reproduce el problema y envía los archivos
 <code>guyrapu.log</code>, <code>guyrapu-debug.log</code> y, si Guyrapu
