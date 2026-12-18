@@ -428,178 +428,158 @@ con Ctrl+Alt y las flechas. En ese caso, pulsa NVDA+F2 antes del atajo.
 
 ## Transmitir en directo
 
-Guyrapu inicia y finaliza el directo con OBS Studio, hacia YouTube o hacia
-varias plataformas a la vez con Restream.
+Guyrapu inicia y finaliza el directo con OBS Studio, hacia YouTube o varias
+plataformas con Restream.
 
-### Antes de transmitir por primera vez
+### Prepararse para transmitir
 
-- Activa el servidor WebSocket de OBS en *Preferencias*, categoría *OBS*.
-- Para YouTube, inicia la sesión de Google y activa los directos en tu
-  canal.
-- Para Restream, conecta la cuenta y crea un perfil. Consulta
-  [Restream](#restream).
-- Para que OBS use un perfil distinto al transmitir en horizontal, en
-  vertical o al grabar, asígnalos en la pestaña *Perfiles* del *Panel de
-  OBS*. Consulta [Perfiles de OBS](#perfiles-de-obs).
+1. Activa el servidor WebSocket de OBS en *Preferencias*, categoría *OBS*.
+2. Para YouTube, inicia la sesión de Google y activa los directos en el canal.
+3. Para Restream, conecta la cuenta y crea un perfil: [Restream](#restream).
+4. En *Perfiles*, asigna un perfil distinto para horizontal, vertical o grabar:
+   [Perfiles de OBS](#perfiles-de-obs).
 
-Si OBS está cerrado, Guyrapu lo abre en el área de notificación. Antes de
-transmitir, si la cortina de pantalla de NVDA dejaría negra una captura de
-pantalla, Guyrapu lo avisa, dice cómo arreglarlo y ofrece cambiar el método
-de captura a Windows 10.
+Si OBS está cerrado, lo abre en el área de notificación. Si la cortina de NVDA
+dejaría negra una captura, lo avisa, dice cómo arreglarlo y ofrece cambiar el
+método de captura a Windows 10.
 
 ### <a id="transmitir"></a>Iniciar el directo
 
-1. Pulsa *Transmitir en directo*, junto a *Conectar*. Se abre el cuadro
-   *Transmitir a*, con el destino de la vez anterior ya elegido.
+1. Pulsa *Transmitir en directo*, junto a *Conectar*; *Transmitir a* abre con el
+   destino anterior.
 2. Elige *YouTube* o un perfil de Restream y pulsa *Continuar*.
-3. Guyrapu prepara OBS y revisa la escena: si está vacía, si una imagen
-   sale en negro o si el micrófono está silenciado. Si eliges *TikTok* y el
-   perfil de OBS no tiene clave de transmisión, lo avisa y dice dónde
-   escribirla en OBS. Si encuentra un
-   problema, el botón elegido de entrada es *Cancelar*. Si transmites a
-   TikTok y la cuenta de Restream también va a mandar el directo a otros
-   destinos encendidos, la confirmación lo dice antes de empezar, con un
-   sonido propio y el foco en *Cancelar*, y sugiere elegir un perfil de
-   Restream. Si algo falla al iniciar, el error sale siempre en un cuadro.
-4. Para YouTube, o un perfil con YouTube, escribe el título, la
-   descripción y la privacidad. El resto de los datos es opcional, y
-   Guyrapu recuerda lo último que escribiste. Para hacer pruebas, usa *No
-   listado*.
-5. Cuando el directo empieza, Guyrapu conecta el chat y lo anuncia.
+3. Guyrapu revisa la escena: vacía, imagen en negro o micrófono silenciado. Con
+   *TikTok* sin clave en OBS, dice dónde escribirla.
+4. Si hay un problema, *Cancelar* queda elegido. Al transmitir a TikTok, si
+   Restream también envía a destinos activos, lo confirma antes, con sonido
+   propio y foco en *Cancelar*, y sugiere otro perfil. Un error al iniciar
+   aparece en un cuadro.
+5. Para YouTube, escribe título, descripción y privacidad; el resto es opcional y
+   se recuerda. Para pruebas, usa *No listado*.
+6. Al iniciar, conecta el chat y lo anuncia.
 
-Si se pierde la conexión a internet, YouTube espera a que vuelva sin
-terminar el directo. Cerrar Guyrapu no interrumpe el directo, y al volver a
-abrirlo lo reconoce. Si Guyrapu se cerró sin conexión con un directo de
-YouTube abierto, al volver lo avisa y lo finaliza solo cuando vuelve la
-conexión, aunque la aplicación siga cerrada. Cuando transmites a YouTube y
-TikTok a la vez, *Copiar enlace del directo* copia los dos enlaces, uno
-debajo del otro.
+Si se pierde la conexión, YouTube espera sin finalizar el directo. Cerrar Guyrapu
+no lo interrumpe y, al abrirlo, lo reconoce. Si se cerró sin conexión con un
+directo de YouTube abierto, lo avisa y lo finaliza al volver la conexión, aunque
+la aplicación siga cerrada. Con YouTube y TikTok, *Copiar enlace del directo* da
+ambos enlaces, uno debajo del otro.
 
-Durante el directo, el botón se llama *Finalizar directo* y pide
-confirmación, con *Seguir transmitiendo* elegido de entrada. Al terminar,
-Guyrapu dice cuántos fotogramas se perdieron, si fue por la red, por el
-codificador o por el dibujo de la escena, y qué cambiar en el perfil para
-el próximo. OBS vuelve al perfil que tenía antes del directo, también si lo
-cancelas antes de empezar.
+*Finalizar directo* pide confirmación, con *Seguir transmitiendo* elegido. Al
+terminar, dice los fotogramas perdidos, si fue por conexión, equipo o escena, y
+qué cambiar. OBS vuelve al perfil anterior, también si se cancela antes de
+empezar.
 
 ### <a id="microfono"></a>Micrófono
 
-*Silenciar micrófono de OBS*, en el menú *OBS*, silencia o activa el
-micrófono. Al activarlo, Guyrapu dice qué dispositivo usa y avisa si no
-entra sonido. Para fijar el dispositivo, usa *Elegir micrófono…* en la
-pestaña *Audio* del *Panel de OBS*.
+*Silenciar micrófono de OBS*, en el menú *OBS*, silencia o activa el micrófono.
+Al activarlo, dice qué dispositivo usa y avisa si no entra sonido. Se fija con
+*Elegir micrófono…*, en *Audio* del *Panel de OBS*.
 
 ### Grabar y guardar clips
 
-Con *Grabar también al transmitir* marcada, en el menú *Transmisión*, OBS
-graba mientras dura el directo. Si la grabación no se puede iniciar, el
-directo sigue y suena un aviso. Para grabar sin transmitir, usa el menú
-*OBS* o la pestaña *Grabación* del *Panel de OBS*.
+Con *Grabar también al transmitir*, en *Transmisión*, OBS graba el directo. Si
+no se puede iniciar, el directo sigue y suena un aviso. Para grabar
+sin transmitir, usa *OBS* o *Grabación* del *Panel de OBS*.
 
-*Guardar clip* guarda los últimos 30 o 60 segundos, según la lista *Clips*
-de *Preferencias*, categoría *OBS*. Con *Permitir !clip en el chat*,
-cualquiera del chat guarda un clip escribiendo `!clip`, con una espera
-entre clips que se elige en la misma categoría.
-
-Al detener una grabación o guardar un clip, Guyrapu dice el nombre del
-archivo.
+*Guardar clip* guarda los últimos 30 o 60 segundos, según *Clips* en
+*Preferencias*, categoría *OBS*. Con *Permitir !clip en el chat*, cualquiera
+guarda un clip con `!clip` y una espera elegida allí. Al detener o guardar un
+clip, dice el nombre del archivo.
 
 ### Chat en el vídeo
 
-El chat en el vídeo muestra los mensajes y los regalos sobre la imagen del
-directo, para los espectadores, con un color por persona. Se agrega con
-*Agregar fuente…*, *Chat en el vídeo…*, en la pestaña *Escena* del *Panel
-de OBS*. En otra aplicación de transmisión, como Streamlabs, se agrega como
-fuente de navegador con este enlace:
+El chat en el vídeo muestra mensajes y regalos sobre la imagen, con un color por
+persona. Se agrega con *Agregar fuente…*, *Chat en el vídeo…*, en *Escena* del
+*Panel de OBS*. Guyrapu reconoce como chat cualquier fuente de navegador de OBS
+que muestre su panel, aunque tenga otro nombre. En otra aplicación, como
+Streamlabs, usa este enlace:
 
     http://127.0.0.1:8730/chat
 
 ## <a id="panel-obs"></a>Panel de OBS
 
-El *Panel de OBS* reúne en pestañas lo que se hace con OBS, y se abre desde
-el menú *OBS*. Si OBS está cerrado, el panel lo abre. Todo se puede seguir
-haciendo en OBS, y el complemento de OBS para NVDA sigue funcionando.
+El *Panel de OBS* reúne en pestañas lo que se hace con OBS y se abre desde el
+menú *OBS*; si está cerrado, el panel lo abre. Todo se puede seguir haciendo en
+OBS, y el complemento de OBS para NVDA sirve igual.
 
 ### General
 
-*Estado* resume la transmisión, la grabación, la escena actual, el
-micrófono y el uso del equipo. *Mostrar OBS* trae al frente la ventana de
-OBS, también desde el área de notificación. Si OBS tarda en conectar o deja
-de responder un momento, avisa y sigue cuidando el directo en vez de
-abandonarlo, con el sonido de desconexión y el de reconexión cuando vuelve.
-Al volver, las tarjetas de comandos, alertas y metas que esperaron más de un
-minuto se descartan en vez de aparecer todas juntas. Los mensajes automáticos
-y la encuesta no vencen.
-El panel sigue respondiendo mientras espera a OBS y se puede cerrar en
-cualquier momento. Con el directo en el aire, los avisos de problemas no
-abren un cuadro encima del juego. *Cerrar OBS*, también en el menú *OBS*, cierra OBS sin
-forzarlo, así no pregunta por el modo seguro al volver a abrirlo. Si OBS
-está transmitiendo o grabando, no lo cierra y avisa.
+*Estado* resume la transmisión, la grabación, la escena, el micrófono y el uso
+del equipo. *Mostrar OBS* trae al frente la ventana desde el área de notificación.
 
-*Probar equipo…* graba unos segundos con el perfil en uso para ver si la
-PC pierde fotogramas. Si los pierde, prueba ajustes más livianos hasta dar
-con unos que funcionan y ofrece guardarlos en el perfil. Con el plugin
-Vertical Canvas de Aitum en OBS, el cuadro ofrece incluir el lienzo
-vertical, para saber si la PC puede transmitir en las dos orientaciones a
-la vez. Las grabaciones de la prueba se borran al terminar.
+Si OBS tarda o deja de responder, avisa y cuida el directo, con sonidos de
+desconexión y reconexión. El panel sigue respondiendo y se puede cerrar. Con el
+directo en el aire, los avisos no abren un cuadro sobre el juego. Al volver, se
+descartan tarjetas de comandos, alertas y metas con más de un minuto de espera;
+mensajes automáticos y encuesta no vencen.
 
-*Probar conexión…* hace un directo privado de prueba en YouTube, que
-nadie ve y que se borra solo, para saber qué tasa de bits admite tu
-conexión, y ofrece guardarla en el perfil. Necesita la sesión de Google.
+*Cerrar OBS*, en el menú *OBS*, cierra sin forzar, así no pregunta por el modo
+seguro. Si transmite o graba, avisa y no lo cierra.
 
-Las pruebas del equipo y de la conexión muestran su avance en una ventana,
-con un sonido de espera, y si fallan dejan el error escrito en ella. El
-resultado se cierra con `Esc`. En la
-prueba de la conexión, si un intento falla por un error de OBS, Guyrapu
-vuelve a intentarlo y sigue con el siguiente. Si la sesión de YouTube
-caducó, lo dice y explica cómo volver a iniciarla.
+*Probar equipo…* graba segundos con el perfil en uso para ver si pierde
+fotogramas. Si los pierde, prueba ajustes livianos y ofrece guardarlos. Con el
+complemento Vertical Canvas de Aitum, incluye el lienzo vertical (el área de vídeo
+de OBS) para las dos orientaciones. Las grabaciones se borran.
+
+*Probar conexión…* hace un directo privado en YouTube, que nadie ve y se borra,
+para saber qué tasa de bits admite, y ofrece guardarla. Necesita la sesión de
+Google.
+
+Las pruebas muestran el avance en una ventana con sonido de espera y dejan el
+error escrito si fallan; se cierran con `Esc`. Si un intento falla por OBS, lo
+reintenta y sigue. Si la sesión caducó, lo dice y explica cómo reiniciarla.
+
+### Preferencias de OBS
+
+En *Preferencias*, categoría *OBS*, estas opciones cuidan el directo y la escena.
+
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Mantener diseño de la escena al aire* | Devuelve a su lugar lo que se mueve. Si otra aplicación mueve fuentes, lo avisa y deja de mantener el diseño. | Desmarcada |
+| *Captura de ventana que sigue la ventana activa* | Muestra la aplicación en uso, o la pantalla completa, sin barra de tareas y sin tocar OBS. Capturas de ventana y pantalla quedan en el mismo lugar del vídeo, también en un diseño. | Desmarcada |
+| *Clips* | Duración del vídeo que guarda OBS. | 30 segundos |
+| *Permitir !clip en el chat* | Guardar un clip con `!clip` en el chat. | Marcada |
+| *Espera entre clips del chat* | Minutos entre clips del chat. | 1 minuto |
 
 ### Escena
 
-La lista *Escenas* muestra cada escena, si es la actual y cuántas fuentes
-tiene. Recorrerla no cambia lo que se emite: *Cambiar escena* pone al aire
-la escena elegida, y *Agregar escena…* crea una nueva. Suena al llegar a la
-orilla y el doble clic cambia de escena.
+La lista *Escenas* dice cuál está al aire y cuántas fuentes tiene. *Cambiar
+escena* la pone al aire y *Agregar escena…* crea otra; la doble pulsación del
+ratón cambia de escena. Recorrerla no cambia lo que se transmite.
 
-*Crear versión vertical*, en el menú contextual de una escena, crea una
-copia con el mismo nombre seguido de «vertical», con las mismas fuentes y
-un diseño vertical. Al transmitir en vertical, esa copia sale al aire, y al
-terminar vuelve la escena que había.
+*Crear versión vertical*, en el menú contextual, copia la escena con «vertical»
+en el nombre, las mismas fuentes y un diseño vertical. Al transmitir en vertical
+se emite la copia y al terminar vuelve la anterior.
 
-La lista *Fuentes* muestra las fuentes de la escena elegida. Cada fila dice
-primero si la fuente tiene un problema (oculta, tapada o fuera del vídeo),
-después dónde está, con las mismas palabras que el cuadro de tamaño y
-posición, y qué parte del vídeo ocupa. Si una fuente no entra, sugiere
-*Aplicar diseño* para ajustarla. El menú
-contextual de cada fila reúne sus acciones. *Tamaño y posición…* la coloca
-en una de nueve posiciones, con un tamaño de un quinto a todo el ancho del
-vídeo, y *Mover con flechas* la mueve en pasos. Si la escena no tiene
-fuentes, la lista lo dice y explica cómo agregar una.
+*Fuentes* muestra las de la escena elegida. Cada fila dice si está oculta, tapada
+o fuera del vídeo, dónde y qué parte ocupa, con las palabras del cuadro de tamaño
+y posición. Si no entra, sugiere *Aplicar diseño…*. *Tamaño y posición…* la pone en
+una de nueve posiciones, de un quinto a todo el ancho; *Mover con flechas* la mueve
+en pasos. Sin fuentes, dice cómo agregar una.
 
-*Agregar fuente…* agrega a la escena una cámara, una captura de ventana, de
-juego o de pantalla, una imagen, un archivo multimedia, un texto, el chat en
-el vídeo o una fuente de otra escena.
+*Agregar fuente…* agrega cámara, captura de ventana, de juego o de pantalla,
+imagen, archivo multimedia, texto, chat en el vídeo y fuente de otra escena.
+Ofrece también *Página web…*, para una página de internet o un archivo HTML del
+equipo, como un fondo animado.
 
-*Aplicar diseño…* reparte toda la escena de una vez. Trae tres diseños de
-fábrica, *Pantalla completa*, *Imagen en imagen* y *Dividida en dos*, y en el
-cuadro se elige qué fuente va en cada lugar, la esquina, el reparto y el
-chat. *Ajuste*
-decide qué pasa si la proporción no coincide: *Ajustar* muestra la fuente
-entera, *Cubrir* recorta los bordes y *Automático* llena con la cámara y
-ajusta lo demás. *Guardar como…* guarda un diseño propio. En el menú de
-transformar una fuente, *Ajustar al vídeo* la agranda para llenar el vídeo,
-como en OBS. En un lienzo
-vertical, *Dividida en dos* apila las fuentes arriba y abajo, y el chat en
-franja va abajo.
+*Aplicar diseño…* reparte la escena en *Pantalla completa*, *Imagen en imagen* o
+*Dividida en dos*, y elige fuente, esquina, reparto y chat. Cada diseño admite un
+fondo, imagen, vídeo o cualquier fuente, que cubre el vídeo detrás de lo demás y
+evita bandas negras en vertical. *Dividida en dos* deja las dos partes juntas y
+lo sobrante va al borde, donde se ve el fondo; en *Imagen en imagen*, la cámara va
+en la esquina del juego.
 
-*Deshacer todos los cambios* devuelve la escena a como estaba al abrir el
+*Ajuste* decide si la proporción no coincide: *Ajustar* muestra la fuente entera,
+*Cubrir* recorta y *Automático* cubre con la cámara. *Guardar como…* guarda un
+diseño propio. *Ajustar al vídeo* agranda la fuente para cubrir el vídeo, como en
+OBS. En vertical, *Dividida en dos* apila las fuentes y el chat en franja queda
+debajo.
+
+*Guardar disposición…* guarda posición, tamaño, recorte, orden y visibilidad de
+cada fuente; *Aplicar diseño…* la recupera. Guyrapu recuerda el último diseño de
+cada escena y lo aplica al aire con `Ctrl+Alt+Mayús+D` o *Volver a aplicar el
+diseño* en *OBS*. *Deshacer todos los cambios* devuelve la escena al abrir el
 panel.
-
-Guyrapu recuerda el último diseño aplicado en cada escena. Con
-`Ctrl+Alt+Mayús+D`, o con *Volver a aplicar el diseño* en el menú *OBS*,
-lo vuelve a aplicar a la escena al aire. En *Preferencias*, categoría
-*OBS*, *Mantener diseño de la escena al aire* lo devuelve solo a su
-lugar cada vez que una fuente se mueve, cambia de tamaño o de orden.
 
 | Tecla en la lista Escenas | Acción |
 |---|---|
@@ -610,7 +590,7 @@ lugar cada vez que una fuente se mueve, cambia de tamaño o de orden.
 
 | Tecla en la lista Fuentes | Acción |
 |---|---|
-| `Espacio` | Mostrar u ocultar la fuente |
+| `Espacio` | Mostrar u ocultar |
 | `Alt+Intro` | Propiedades |
 | `F2` | Cambiar nombre |
 | `Ctrl+D` | Duplicar |
@@ -629,160 +609,143 @@ lugar cada vez que una fuente se mueve, cambia de tamaño o de orden.
 
 ### Perfiles de OBS
 
-La lista *Perfiles de OBS* muestra cada perfil de OBS, su orientación y
-para qué se usa: transmitir en horizontal, transmitir en vertical o grabar.
+La lista *Perfiles de OBS* muestra cada perfil, su orientación y para qué se usa:
+horizontal, vertical o grabar.
 
 - *Usar este perfil* pasa OBS a ese perfil.
-- *Usar para…* elige para qué se usa. Lo mismo se elige en *Preferencias*,
-  categoría *OBS*, donde *El perfil que tenga OBS* deja OBS como está.
-- *Nuevo…*, *Duplicar…* y *Eliminar perfil* crean, copian y eliminan
-  perfiles.
-- *Editar ajustes…* cambia el lienzo, la salida, los fotogramas por
-  segundo, el codificador, la transmisión, la grabación, el búfer de clips
-  y el audio, incluido el dispositivo de escucha del monitoreo.
-- *Preparar perfiles…* crea un perfil para transmitir en horizontal, otro
-  en vertical y otro para grabar, comprueba qué ajustes funcionan bien en
-  tu PC, los deja asignados y dice qué hizo. Los perfiles que ya tenías no
-  cambian. Muestra su avance en una ventana, con un sonido de espera, y si
-  falla deja el error escrito en ella. El resumen se cierra con `Esc`.
+- *Usar para…* elige para qué se usa; también en *Preferencias*, categoría *OBS*,
+  donde *El perfil que tenga OBS* deja OBS como está.
+- *Nuevo…*, *Duplicar…* y *Eliminar perfil* crean, copian y eliminan perfiles.
+- *Editar ajustes…* cambia el lienzo, la salida, los fotogramas por segundo, el
+  codificador, la transmisión, la grabación, el búfer de clips y el audio,
+  incluido el dispositivo de escucha de la monitorización. El codificador prepara
+  imagen y sonido.
+- *Preparar perfiles…* crea un perfil horizontal, otro vertical y otro para
+  grabar, comprueba qué ajustes funcionan, los asigna y dice qué hizo. Los
+  perfiles existentes no cambian. Muestra el avance en una ventana, con
+  sonido de espera, y deja el error escrito si falla; se cierra con `Esc`.
 
-Al transmitir o grabar sin directo, Guyrapu pasa OBS al perfil asignado, y
-al terminar vuelve al que tenía. Editar los ajustes de un perfil que no está
-en uso no cambia el perfil de OBS. Al cambiar de perfil, Guyrapu iguala antes
-el audio del perfil de destino con el del perfil en uso, para que OBS no pida
-reiniciar.
+Al transmitir o grabar sin directo, pasa OBS al perfil asignado y al terminar
+vuelve al que tenía. Editar los ajustes de un perfil en desuso no cambia el
+perfil de OBS. Al cambiar de perfil, iguala antes el audio del destino con el del
+perfil en uso, para que OBS no pida reiniciar.
 
-Sin perfiles, la lista dice cómo crear uno. *Nuevo…* crea el perfil y abre
-sus ajustes. En la lista, `Supr` elimina el perfil, `Intro` abre sus
-ajustes y la tecla Aplicaciones abre un menú con las mismas acciones que
-los botones.
+Sin perfiles, dice cómo crear uno. *Nuevo…* crea el perfil y abre sus
+ajustes. En la lista, `Supr` elimina, `Intro` abre los ajustes y la tecla
+Aplicaciones abre un menú con las mismas acciones que los botones.
 
 ### Transmisión
 
-*Transmitir en directo* abre el cuadro *Transmitir a*, igual que el botón de
-la ventana principal, y *Restream…* abre la ventana de Restream. Durante el
-directo, *Finalizar directo* lo termina igual que ese botón, incluso el
-directo de YouTube.
+*Transmitir en directo* abre *Transmitir a*, igual que el botón de la ventana
+principal, y *Restream…* abre la ventana de Restream. Durante el directo,
+*Finalizar directo* lo finaliza igual, incluso el directo de YouTube.
 
 ### Audio
 
-La lista *Fuentes de audio* muestra cada fuente con su estado y sus
-filtros. Si no hay fuentes de audio, la lista lo dice. Los botones actúan
-sobre la fuente elegida:
+La lista *Fuentes de audio* muestra cada fuente con su estado y sus filtros, y
+lo dice si no hay. Los botones actúan sobre la fuente elegida:
 
 - *Silenciar* la silencia o la activa.
-- *Probar nivel* dice cada cinco segundos si el nivel es correcto, bajo o
-  alto, o si se satura, hasta pulsar *Detener prueba*.
+- *Probar nivel* dice cada cinco segundos si el nivel es correcto, bajo o alto,
+  o si se satura, hasta pulsar *Detener prueba*.
 - *Filtros…* activa la eliminación de ruido, la puerta anti-ruidos y la
-  ganancia. Si OBS ya tenía uno de esos filtros, se usa ese.
+  ganancia. Si OBS ya tenía uno, se usa ese.
 - *Escuchar* deja oír la fuente con sus filtros por el dispositivo de
   monitorización de OBS. Usa auriculares para evitar el acople.
-- *Elegir micrófono…* fija el dispositivo del micrófono.
+- *Elegir micrófono…* fija el micrófono.
 
 ### Grabación
 
-*Iniciar grabación* y *Detener grabación* graban sin transmitir, y *Pausar
-grabación* pausa la grabación en curso: si no hay ninguna, avisa lo mismo
-que el comando del menú. La lista *Grabaciones y clips* reúne lo grabado y
-los clips, del más nuevo al más antiguo. Suena al llegar a la orilla, busca
-al teclear y el doble clic abre la grabación. El menú contextual abre el
-archivo o su carpeta, copia la ruta o lo elimina de la lista sin borrar el
-archivo, y muestra la tecla de cada acción. Si OBS convierte la grabación a
-MP4 al terminar, la lista muestra el MP4.
+*Iniciar grabación* y *Detener grabación* graban sin transmitir. *Pausar
+grabación* pausa la grabación o avisa como el comando del menú. La lista
+*Grabaciones y clips* reúne lo grabado y los clips, del más reciente al primero.
+La doble pulsación abre la grabación. El menú contextual abre el archivo o su
+carpeta, copia la ruta o lo elimina de la lista sin borrarlo. Si OBS convierte la
+grabación a MP4, la lista muestra el MP4.
 
 ## <a id="restream"></a>Restream
 
-Restream envía una sola transmisión a varias plataformas a la vez. La
-ventana de Restream se abre con *Restream…*, en el menú *Transmisión*, y
-tiene cuatro pestañas.
+Restream envía una transmisión a varias plataformas. Su ventana,
+*Restream…* en *Transmisión*, tiene cuatro pestañas.
 
 ### Cuenta
 
-Muestra la cuenta conectada y sus destinos, y permite conectarla, volver a
-autorizarla o desconectarla.
+Muestra la cuenta conectada y sus destinos; permite conectarla, autorizarla o
+desconectarla.
 
 ### Destinos
 
-Lista los canales de la cuenta con su plataforma, y los desactivados lo
-dicen al final. *Agregar destino…* abre la página de Restream en el
-navegador o agrega un destino manual con servidor y clave. El menú
-contextual de cada destino lo activa o lo desactiva, copia su enlace, lo
-abre en el navegador, le cambia el título o el nombre, y lo elimina. Sin
-cuenta conectada, la lista dice cómo conectarla; sin destinos, dice cómo
-agregar uno.
+Lista los canales con su plataforma; los desactivados lo dicen al final.
+*Agregar destino…* abre Restream en el navegador o agrega uno manual
+con servidor y clave. El menú contextual lo activa o desactiva, copia su enlace
+o lo abre, le cambia el título o el nombre y lo elimina. Sin cuenta o sin
+destinos, dice cómo conectarla o agregar uno.
 
 ### Perfiles
 
-Un perfil guarda a qué destinos se transmite y con qué orientación, y
-aparece con su nombre en el cuadro *Transmitir a*. La lista tiene un botón
-por acción: *Nuevo perfil…*, *Editar…*, *Cambiar nombre…*, *Duplicar* y
-*Eliminar*. Sin perfiles, dice cómo crear uno. En el perfil:
+Un perfil guarda destinos y orientación, y aparece en *Transmitir a*. Botones:
+*Nuevo perfil…*, *Editar…*, *Cambiar nombre…*, *Duplicar* y *Eliminar*. Sin
+perfiles, dice cómo crear uno. En el perfil:
 
-- *Orientación* es *Horizontal*, *Vertical* u *Horizontal y vertical a la
-  vez*.
-- *YouTube, el canal de tu sesión de Google* suma ese canal, con el
-  directo que Guyrapu crea a partir de los datos que escribes al
-  transmitir.
-- *Chat que lee Guyrapu* elige qué chat se lee si el perfil tiene YouTube
-  y TikTok. Con *YouTube y TikTok*, que viene elegida en los perfiles
-  nuevos, se leen los dos.
+- *Orientación* es *Horizontal*, *Vertical* u *Horizontal y vertical a la vez*.
+- *YouTube, el canal de tu sesión de Google* lo suma con el directo que crea con
+  los datos escritos.
+- *Chat que lee Guyrapu* elige qué chat se lee con YouTube y TikTok;
+  *YouTube y TikTok*, en perfiles nuevos, lee los dos.
 
 ### Horizontal y vertical a la vez
 
-Con la orientación *Horizontal y vertical a la vez*, el horizontal va
-directo a YouTube y el vertical a los demás destinos del perfil, como
-TikTok. El perfil tiene que incluir YouTube, y los canales de YouTube de
-la cuenta de Restream se desactivan durante el directo, para que YouTube
-no reciba también el vertical.
+Con *Horizontal y vertical a la vez*, el horizontal va a YouTube y el vertical a
+los demás destinos, como TikTok. El perfil debe incluir YouTube, cuyos canales se
+desactivan durante el directo.
 
-Hace falta el plugin Vertical Canvas de Aitum en OBS. Se descarga de
-github.com/Aitum/obs-vertical-canvas/releases y se instala con OBS
-cerrado. La primera vez, Guyrapu agrega al plugin la salida «Guyrapu»: si
-OBS está abierto, lo dice, lo cierra y lo vuelve a abrir.
+Hace falta el complemento Vertical Canvas de Aitum, que se descarga de
+github.com/Aitum/obs-vertical-canvas/releases y se instala con OBS cerrado. La
+primera vez le agrega la salida «Guyrapu»; si OBS está abierto, lo dice, lo
+cierra y lo abre.
 
-Antes de salir al aire, Guyrapu copia al lienzo vertical las versiones
-verticales de tus escenas, las que crea *Crear versión vertical*.
-Durante el directo, cuando cambias de escena, el vertical pasa a la
-versión vertical de esa escena, y si no la tiene, lo dice una vez. Si el
-vertical se interrumpe, suena un aviso y el horizontal sigue: Guyrapu lo vuelve
-a intentar cada 30 segundos y avisa cuando vuelve. *Finalizar directo*
-detiene los dos.
+Antes de transmitir, Guyrapu copia al lienzo vertical las versiones verticales de
+las escenas. Durante el directo, al cambiar de escena, el vertical pasa a la
+versión vertical de esa escena o, si no la hay, lo dice una vez. Si se interrumpe,
+suena un aviso, el horizontal sigue y lo reintenta cada 30 segundos y avisa al
+volver. *Finalizar directo* detiene los dos.
 
 ### Eventos
 
-*Mostrar* elige entre los eventos próximos, los que están en directo y el
-historial. *Detalle del evento* muestra su estado, sus horarios, sus
-destinos y la descripción. El menú contextual copia los enlaces o la
-información del evento, ofrece *Abrir directo* y agrega las estadísticas al
-detalle. Si no hay eventos para el filtro elegido, la lista lo dice.
+*Mostrar* elige eventos próximos, en directo o el historial. *Detalle del evento*
+muestra estado, horarios, destinos y descripción. El menú contextual copia
+enlaces o información, ofrece *Abrir directo* y agrega las estadísticas al
+detalle. Si no hay eventos, lo dice.
 
 ### Avisos durante el directo
 
-Con un perfil de Restream, Guyrapu avisa con un sonido propio cuando
-Restream deja de recibir la señal de OBS y cuando la recupera, cuando la
-señal es débil y cuando un destino se desconecta o vuelve.
+Con un perfil de Restream, avisa con un sonido propio cuando deja de recibir la
+señal de OBS o la recupera, es débil o un destino se desconecta o vuelve.
 
 ## Encuadre de cámara
 
-Si la escena actual tiene una cámara, Guyrapu dice cómo te ve: cuántos
-rostros hay, si estás centrado, lejos, de lado o fuera del borde, si falta
-luz o hay contraluz, y si la imagen se congeló. Izquierda y derecha se
-dicen como el movimiento que tienes que hacer: «Muévete a tu izquierda.».
-La imagen se analiza en el equipo y no se envía a ningún sitio.
+Si la escena actual tiene una cámara, Guyrapu dice cuántos rostros hay y si la
+persona está centrada, lejos, de lado o fuera del borde. También si falta luz o
+hay contraluz y si la imagen se congeló. La izquierda y la derecha se dicen como
+el movimiento que hay que hacer: «Muévete a tu izquierda.». La imagen se analiza
+en el equipo y no se envía a ningún sitio.
 
 Los comandos están en el menú *OBS*:
 
-- *Anunciar encuadre de cámara* dice el encuadre. Dos veces seguidas,
-  inicia la guía con pitidos, que suenan del lado hacia el que tienes que
-  moverte, más agudos para subir y más graves para bajar. En el centro
-  suena una confirmación.
+- *Anunciar encuadre de cámara* dice el encuadre. Dos veces seguidas, inicia la
+  guía con pitidos, que suenan del lado hacia el que hay que moverse, más agudos
+  para subir y más graves para bajar. En el centro suena una confirmación.
 - *Avisar si el rostro queda fuera del encuadre* avisa con un sonido cuando el
-  rostro sale y con otro cuando vuelve.
-- *Mostrar u ocultar la cámara* oculta la cámara de la escena sin
-  desactivar el dispositivo.
+  rostro deja de verse y con otro cuando vuelve a verse.
+- *Mostrar u ocultar la cámara* oculta la cámara de la escena sin desactivar el
+  dispositivo.
 
-En *Preferencias*, categoría *Cámara*, se elige la cámara de OBS, el sonido
-de la guía y si se invierten izquierda y derecha.
+En la pestaña *Escena*, el menú contextual de la cámara ofrece *Fondo de la
+cámara…*. Elimina, desenfoca o cambia el fondo detrás de la persona por una imagen
+o un vídeo, de la galería de Guyrapu o uno propio, y dice cómo quedó.
+
+En *Preferencias*, categoría *Cámara*, se elige la cámara de OBS, el sonido de la
+guía y si se invierten izquierda y derecha.
 
 ## Interacción
 
