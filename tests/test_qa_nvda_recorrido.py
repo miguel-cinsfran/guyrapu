@@ -177,6 +177,33 @@ class ClienteSinVuelta(ClienteFalso):
         }
 
 
+class ClienteHablaAlEsperar(ClienteFalso):
+    """El gesto no trae habla; NVDA habla mientras se espera la frase."""
+
+    def __init__(self, nombres, foco):
+        super().__init__(nombres)
+        self.foco = foco
+        self.hablo = False
+
+    def esperar_frase(self, frase, desde, plazo_s=5.0):
+        self.hablo = True
+        return super().esperar_frase(frase, desde, plazo_s)
+
+    def foco_completo(self):
+        foco = self.foco if self.hablo else self._foco()
+        return {"ok": True, "foco": foco,
+                "primer_plano": {"pid": self.pid,
+                                 "nombre": "Ventana del carril"}}
+
+    def paso(self, tecla, silencio_ms=400, tope_ms=10000):
+        datos = super().paso(tecla, silencio_ms, tope_ms)
+        if tecla in ("tab", "shift+tab"):
+            return datos
+        datos["eventos"] = []
+        datos["foco"] = {"nombre": "", "rol": "UNKNOWN"}
+        return datos
+
+
 def ventana(nombres, acciones=()):
     return {"nombre": "prueba", "titulo": "Prueba", "pid": 7,
             "primero": nombres[0], "acciones": list(acciones)}
@@ -253,6 +280,18 @@ class TestAccion(unittest.TestCase):
         self.assertEqual(accion["espera"], "listo")
         self.assertTrue(accion["oida"])
         self.assertEqual(accion["espera_dicho"], "listo")
+
+    def test_la_habla_de_la_espera_repone_la_lectura_y_el_foco(self):
+        nombres = ["Uno", "Dos"]
+        foco = {"nombre": "Dos", "rol_nombre": "LISTITEM", "hwnd": 99}
+        cliente = ClienteHablaAlEsperar(nombres, foco)
+        datos = recorrido.conducir(
+            cliente, ventana(nombres, [{
+                "control": "Dos", "gesto": "escape", "espera": "listo"}]),
+            dormir=_sin_dormir)
+        accion = [p for p in datos["pasos"] if p["fase"] == "accion"][0]
+        self.assertEqual(accion["habla"], [{"tipo": "habla", "texto": "listo"}])
+        self.assertEqual(accion["foco"], foco)
 
     def test_sin_espera_no_llama_a_esperar_frase(self):
         nombres = ["Uno"]

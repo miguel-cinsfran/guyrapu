@@ -233,10 +233,13 @@ def conducir(cliente, ventana, tope=TOPE_PASOS, tope_foco_s=20.0,
                 espera, marca, float(accion.get("plazo_s", 5.0)))
             paso["espera"] = espera
             paso["oida"] = respuesta["oida"]
+            habla_espera = [evento for evento in respuesta["eventos"]
+                            if evento.get("tipo") == "habla"]
             paso["espera_dicho"] = " ".join(
-                str(evento.get("texto") or "")
-                for evento in respuesta["eventos"]
-                if evento.get("tipo") == "habla").strip()
+                str(evento.get("texto") or "") for evento in habla_espera).strip()
+            if not paso["habla"] and respuesta["oida"]:
+                paso["habla"] = habla_espera
+                paso["foco"] = cliente.foco_completo().get("foco") or {}
         paso["sonidos"] = lector.nuevos()
         pasos.append(paso)
     return {
