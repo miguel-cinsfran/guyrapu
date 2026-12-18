@@ -1027,117 +1027,179 @@ directo*.
 
 ## <a id="descargas"></a>Descargas e historial
 
-El *Administrador de descargas* descarga vídeos, audio o listas de YouTube
-en MP4, WebM, MP3 o M4A, dos a la vez. Lo descargado queda en la carpeta
-Descargas, junto a la aplicación. En la pestaña *Buscar en YouTube*,
-Espacio reproduce un resultado en la música sin descargarlo. *Mostrar más*
-se alcanza siempre con `Tab` y dice cuando no hay más resultados. NVDA dice
-el nombre de la lista de resultados y de la lista de descargas. Si una
-descarga deja de avanzar durante dos minutos, Guyrapu la corta y avisa con
-un error, y *Reintentar* la retoma: si se perdió la conexión, el error lo
-dice en vez de mostrar un código. Las acciones que no sirven para la
-descarga elegida siguen en el menú y dicen por qué. Si las descargas fallan,
-usa *Actualizar yt-dlp…*, en el menú *Herramientas*.
+El *Administrador de descargas* guarda vídeos, audio o listas de YouTube en
+MP4, WebM, MP3 o M4A, dos a la vez. Queda en la carpeta Descargas, junto a la
+aplicación. El *Historial de directos* guarda lo que viste por plataforma.
 
-El *Historial de directos* muestra lo que viste, con una pestaña para
-YouTube y otra para TikTok. Cada lista tiene menú contextual, y una pestaña
-vacía dice que no hay entradas de esa plataforma.
+### Descargar
+
+1. Abre *Administrador de descargas* con `Ctrl+Mayús+D`.
+2. Busca en *Buscar en YouTube* y pulsa `Espacio` sobre un resultado para
+   reproducirlo en la música sin descargarlo.
+3. Pulsa *Mostrar más*: se alcanza siempre con `Tab` y dice cuándo no hay más.
+
+NVDA nombra las listas de resultados y descargas. Si una descarga no avanza en
+dos minutos, Guyrapu la interrumpe y avisa con un error; *Reintentar* la retoma.
+Si se perdió la conexión, el error lo dice sin código. Si fallan, usa
+*Actualizar yt-dlp…*, en el menú *Herramientas*.
+
+### Ver el historial
+
+Tiene una pestaña para YouTube y otra para TikTok. Cada lista tiene menú
+contextual. Una pestaña vacía dice que no hay entradas de esa plataforma.
 
 ## Estado por voz
 
-*Anunciar estado*, en el menú *Ver*, resume la conexión, el directo, los
-espectadores, los mensajes leídos y las donaciones, con frases cortas y
-uniformes. Cuando transmites a YouTube y TikTok a la vez, los espectadores
-son los de las dos plataformas. Qué se incluye se elige en *Preferencias*,
-categoría *Estado (F2)*. Dos veces seguidas, abre la ventana *Estado de la
-sesión*, con cada dato en una línea. `Ctrl+Alt+Mayús+I` dice cómo va la
-interacción del directo: la encuesta con sus votos, la batalla, la meta, lo
-que sale en el vídeo y cuántas preguntas esperan. Si no hay nada, lo dice.
+*Anunciar estado*, en el menú *Ver*, resume conexión, directo, espectadores,
+mensajes leídos y donaciones con frases cortas y uniformes. Con YouTube y
+TikTok, los espectadores
+son de las dos plataformas. Se elige en *Preferencias*, categoría *Estado (F2)*.
+Dos veces, abre *Estado de la sesión*, con un dato por línea.
+
+En *Preferencias*, *Lo que dice F2* es una sola lista con casillas.
+
+| Tecla | Acción |
+|---|---|
+| `Flecha arriba` / `Flecha abajo` | Recorrer la lista |
+| `Espacio` | Marcar o desmarcar la fila |
+
+Con `F2`, dice qué parte de los fotogramas del último minuto se vio con
+retraso, lo que se ve a tirones, aunque no haya avisos de sobrecarga.
+`Ctrl+Alt+Mayús+I` dice la interacción: encuesta con votos, batalla, meta, lo
+que se ve en el vídeo y cuántas preguntas esperan. Si no hay nada, lo dice.
 
 ## <a id="ia"></a>Preguntar a la IA
 
-Una inteligencia artificial mira una captura de OBS y dice qué se ve, por
-ejemplo si una fuente sale en negro. Requiere OBS abierto y la clave de un proveedor.
+Una inteligencia artificial mira una captura de OBS y describe lo que se ve,
+como una fuente en negro. Necesita OBS abierto y clave de un proveedor.
 
-En *Preferencias*, categoría *Inteligencia artificial*, se elige el
-proveedor, como Google Gemini, OpenAI, Anthropic u OpenRouter, se guarda la
-clave y se elige el modelo. Al actualizar la lista de modelos, Guyrapu prueba
-el modelo elegido con tu clave y avisa si no responde o si es de pago. La
-clave queda en el Administrador de credenciales de Windows. Si la clave no tiene el formato que Guyrapu
-espera, avisa y ofrece usarla de todos modos, por si el proveedor cambió el
-formato.
+### Preparar la consulta
 
-*Preguntar a la IA sobre la imagen…*, en el menú *Ver*, abre una ventana
-donde *Agregar captura* elige la escena o una fuente, y también el fotograma
-del vídeo que muestra el reproductor, con OBS abierto o cerrado. La pregunta
-se escribe en *Mensaje*. *Consulta rápida a la IA* envía la escena actual y
-lee la respuesta sin abrir ninguna ventana. `Ctrl+F2` y `Ctrl+Mayús+F2`
-dicen la escena y sus avisos con frases cortas y uniformes, y la consulta
-rápida avisa si se cancela. Con OBS cerrado, `Ctrl+Mayús+F2` describe el
-fotograma que se ve en el reproductor; en modo solo audio no hay imagen y lo
-dice.
+1. Elige en *Preferencias*, categoría *Inteligencia artificial*, el proveedor
+   (Google Gemini, OpenAI, Anthropic u OpenRouter), la clave y el modelo.
+2. Al actualizar los modelos, prueba el elegido con tu clave y avisa si no
+   responde o es de pago.
 
-La conversación tiene menú contextual, `Ctrl+C` copia el mensaje elegido y
-suena la orilla al llegar al principio o al final. `Ctrl+S`, o *Guardar
-conversación…* en el menú de la lista *Conversación*, guarda la conversación
-entera en un archivo de texto. La IA cita tal como está escrito el texto que
-se lee en la imagen, como un cartel, una alerta o el chat dentro del vídeo.
-Con los modelos que lo permiten, las respuestas salen más parejas entre una
-consulta y la siguiente.
+La clave queda en el Administrador de credenciales de Windows. Si el formato
+no es el esperado, avisa y ofrece usarla de todos modos.
 
-La captura y lo que escribas se envían al proveedor, y el primer envío pide
-confirmación. Una captura en negro, como la que deja la cortina de pantalla
-de NVDA, no se envía. En ese caso, cambia en OBS el método de captura de esa
-fuente a Windows 10.
+### Consultar
+
+1. Abre *Preguntar a la IA sobre la imagen…*, en el menú *Ver*.
+2. Con *Agregar captura*, elige una escena, una fuente o el fotograma del
+   reproductor, con OBS abierto o cerrado.
+3. Escribe la pregunta en *Mensaje*.
+
+| Tecla | Acción |
+|---|---|
+| `Ctrl+F2` | Describir la escena con frases cortas |
+| `Ctrl+Mayús+F2` | Consulta rápida: envía la escena y lee la respuesta |
+| `Ctrl+C` | Copiar el mensaje elegido |
+| `Ctrl+S` | Guardar la conversación |
+
+*Consulta rápida a la IA* envía la escena y lee la respuesta sin abrir
+ventanas; con OBS cerrado describe el fotograma del reproductor y en modo
+solo audio dice que no hay imagen. Si se cancela, avisa.
+
+La conversación tiene menú contextual. *Guardar conversación…*, en el menú de
+*Conversación*, guarda todo en un archivo de texto. La IA cita el
+texto de carteles, alertas y del chat del vídeo tal como está escrito. Con
+modelos que lo permiten, las respuestas son más parejas.
+
+La captura y lo que escribas van al proveedor; el primer envío pide
+confirmación. Una captura en negro, como la de la cortina de pantalla de NVDA,
+no se envía: cambia en OBS el método de captura a Windows 10.
+
+## <a id="aplicaciones-ia"></a>Aplicaciones de IA
+
+Una aplicación de IA de este equipo, como Claude Code, consulta y maneja
+Guyrapu como lo haría quien lo usa, y Guyrapu dice cada cambio. A diferencia
+de «Preguntar a la IA», esta aplicación lee el estado y el manual y puede
+actuar sobre OBS y los ajustes.
+
+1. Abre *Preferencias*, categoría *Aplicaciones de IA*.
+2. Activa *Permitir que una aplicación de IA de este equipo use Guyrapu*.
+3. Elige la aplicación en *Aplicación de IA:* y pulsa *Copiar configuración*
+   para pegarla en esa aplicación.
+4. Pulsa *Abrir registro de pedidos* para ver lo que pidió.
+
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Permitir que una aplicación de IA de este equipo use Guyrapu* | Abre el canal para que la aplicación use Guyrapu. | Desmarcada |
+| *Solo mirar: la aplicación de IA no puede cambiar nada* | La aplicación solo puede leer. | Desmarcada |
+| *Agregar fuentes y cambiar lo que capturan mientras transmites* | Permite esos cambios en la escena al aire. | Marcada |
+| *Avisar los cambios de la aplicación de IA* | Elige *Con sonido y texto*, *Solo con sonido* o *No avisar*. | Con sonido y texto |
+
+| Área | Qué puede hacer |
+|---|---|
+| Estado y manual | Leer el estado de Guyrapu y el manual instalado. |
+| Escenas | Listarlas, describirlas, crearlas, renombrarlas, duplicarlas, eliminarlas y cambiar de escena, también al aire. |
+| Fuentes | Agregar capturas de ventana, juego y pantalla, imágenes, multimedia, páginas web y texto; eliminarlas, renombrarlas, cambiar lo que capturan y transformarlas. |
+| Diseños y disposiciones | Aplicar diseños de fábrica o guardados y deshacerlo; guardar con un nombre la disposición de una escena y aplicarla después. |
+| Audio | Ver fuentes de audio, silenciarlas, cambiar el volumen, aplicar filtros del micrófono, elegir micrófono y monitorización y decir si hay señal. |
+| Cámara | Agregar cámara, decir si se ve negra, ver y cambiar el fondo virtual y decir cómo quedó. |
+| Ver la escena | Mirar escenas en imagen; si no ve imágenes, pedir su descripción en texto a la IA de *Preferencias*, con gasto de su cuota; leer el perfil de OBS sin la clave de transmisión. |
+| Perfiles de OBS | Leer y cambiar resolución, fotogramas, codificador, tasa de bits, audio y grabación según la ventana de perfiles, sin cambiar la clave ni nada al aire. |
+| Ajustes de Guyrapu | Leer y cambiar ajustes como en *Preferencias*: voces, avisos del directo, formato de lectura, cola, pedidos de música, creación de directos de YouTube, numeración de descargas, IA y su proveedor y modelo, cámara y clips de OBS. |
+| Informes de problemas | Armar un informe sin datos personales ni texto del público y publicarlo en GitHub solo con aprobación. |
+
+La clave de transmisión nunca se da a conocer. Con *Solo mirar: la aplicación
+de IA no puede cambiar nada* activada, la aplicación no cambia nada. Solo puede
+agregar fuentes y cambiar lo que capturan al aire si esa opción está activada; una fuente
+agregada a la escena al aire entra oculta hasta que comprueba qué muestra. Cada
+aviso dice qué aplicación lo hizo.
+
+Para saber qué puede hacer, pregúntale a la aplicación de IA, por ejemplo
+«¿Qué puedes hacer con Guyrapu?». Contesta con esta sección.
 
 ## Sesión de Google
 
 La sesión de Google permite moderar, escribir en el chat, comentar vídeos y
 crear el directo de YouTube. Sin ella, todo lo demás funciona.
 
-Para iniciarla, abre *Preferencias*, categoría *YouTube*, pulsa *Iniciar
-sesión* y autoriza en el navegador. Las sesiones de YouTube y de Restream
-se guardan cifradas con tu cuenta de Windows: si copias la carpeta de la
-aplicación a otro equipo, tendrás que volver a iniciarlas. La cuota diaria
-de YouTube se comparte entre quienes usan Guyrapu. La cuota estimada se
-mantiene al día sola con los costos que publica Google, una vez por semana.
-Para tener una propia, consulta la [guía de configuración de la
-API](../CONFIGURACION_API.md).
+1. Abre *Preferencias*, categoría *YouTube*.
+2. Pulsa *Iniciar sesión* y autoriza en el navegador.
+
+Las sesiones de YouTube y Restream se guardan cifradas con tu cuenta de
+Windows: al copiar la carpeta de la aplicación a otro equipo, vuelve a
+iniciarlas. La cuota diaria de YouTube es compartida. La cuota estimada se
+actualiza una vez por semana con los costos que publica Google. Para tener una
+propia, consulta la [guía de configuración de la API](../CONFIGURACION_API.md).
 
 ## <a id="preferencias"></a>Preferencias
 
 *Preferencias…*, en el menú *Herramientas*, reúne la configuración por
-categorías, y los cambios se aplican al pulsar *Guardar*. En *General* se
-elige el idioma y el canal de actualización, y se exportan, se importan o
-se restablecen las preferencias. *Mostrar avisos importantes también en un
-cuadro de mensaje* muestra además en un cuadro el resultado de lo que haces.
-Cada categoría se prepara la primera vez que la eliges, así la ventana abre
-más rápido.
+categorías. Los cambios se aplican al pulsar *Guardar*. Cada categoría se
+prepara la primera vez que la eliges, para que la ventana abra más rápido. Las
+preferencias se guardan en `config.ini` y `sounds.ini`, en la carpeta `data`
+junto a la aplicación.
 
-Las preferencias se guardan en `config.ini` y `sounds.ini`, en la carpeta
-`data` junto a la aplicación.
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Idioma* | Idioma de la interfaz, se aplica al reiniciar. | Según Windows |
+| *Canal de actualización* | Ofrece solo versiones estables o también beta. | Estable |
+| *Mostrar avisos importantes también en un cuadro de mensaje* | Muestra en un cuadro el resultado de lo que haces. | Desmarcada |
+
+En *General* también se exportan, se importan y se restablecen las
+preferencias.
 
 ### Cambiar un atajo
 
 En la categoría *Atajos*, cada acción tiene un botón con su atajo. Pulsa el
-botón y después la combinación nueva. Si la combinación ya está en uso o no
-corresponde a esa familia, Guyrapu dice por qué y sigue esperando. Los atajos
-fijos se alcanzan con `Tab`: se oye su combinación y, al activarlos, que no
-se pueden cambiar. *Restablecer atajos de fábrica* vuelve a los atajos
-originales.
+botón y después la combinación nueva. Si ya está en uso o no es de esa familia,
+Guyrapu dice por qué y sigue esperando. Los atajos fijos se alcanzan con `Tab`:
+se oye su combinación y que no se pueden cambiar. *Restablecer atajos de
+fábrica* devuelve los atajos originales.
 
-| Tecla al cambiar un atajo | Acción |
+| Tecla | Acción |
 |---|---|
 | `Intro` | Dejar la acción sin atajo |
 | `Esc` | Cancelar |
 
 ## Atajos de teclado
 
-Cada familia de atajos usa sus propias teclas modificadoras. Todos figuran
-también en la barra de menús, junto a su comando. En las listas con
-acciones, escribir las primeras letras salta al elemento que empieza así, al
-llegar al principio o al final suena un aviso y el menú contextual muestra la
-tecla de cada acción. `Mayús+F10` abre ese menú en las listas que lo tienen.
+Cada familia de atajos usa sus propias teclas modificadoras para actuar sin
+abrir menús.
 
 ### Fijos
 
@@ -1264,22 +1326,29 @@ la lista del chat en el orden del menú, con vuelta en los extremos. En el
 teclado de España son `Ctrl+Mayús+'` y `Ctrl+Mayús+¡`; en el de Estados
 Unidos, `Ctrl+Mayús+-` y `Ctrl+Mayús+=`.
 
-Con *Usar atajos del chat en cualquier aplicación*, en *Preferencias*,
-categoría *Lectura*, todos estos atajos funcionan también con otra
-aplicación en primer plano. Si otra aplicación ya usa una de estas
-combinaciones, suena un tono y Guyrapu dice cuál.
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Usar atajos del chat en cualquier aplicación* | Los atajos funcionan con otra aplicación en primer plano. | Desmarcada |
+
+Si otra aplicación ya usa una de estas combinaciones, suena un tono y Guyrapu
+dice cuál.
 
 ## Actualizar
 
-*Buscar actualizaciones…*, en el menú *Ayuda*, dice si hay una versión
-nueva, muestra sus novedades y la instala. Guyrapu se cierra y vuelve a
-abrirse en alrededor de un minuto, y conserva la carpeta `data`, las
-descargas y los sonidos propios. Si la versión nueva no abre, vuelve sola a
-la anterior. El cuadro de actualización ofrece *Abrir página*. *Canal de
-actualización*, en *Preferencias*, categoría
-*General*, elige si se ofrecen solo versiones estables o también las beta.
+El cuadro de actualización busca una versión nueva, muestra sus novedades y
+la instala. Se abre con *Buscar actualizaciones…*, en el menú *Ayuda*.
+
+1. Lee las novedades y confirma la instalación.
+2. Pulsa *Abrir página* para verlas en la web.
+
+Guyrapu se cierra y vuelve a abrirse en alrededor de un minuto, y conserva la
+carpeta `data`, las descargas y los sonidos propios. Si la versión nueva no
+abre, recupera sola la anterior. *Canal de actualización*, en *Preferencias*,
+categoría *General*, elige entre versiones estables y beta.
 
 ## Problemas frecuentes
+
+Los problemas habituales y qué hacer en cada caso.
 
 ### No hay voces
 
@@ -1304,6 +1373,10 @@ muestra. Si OBS no lo muestra, revisa la fuente en la pestaña *Escena* del
 *Panel de OBS*.
 
 ### Informar de un error
+
+*Informar de un problema…*, en el menú *Ayuda*, arma un informe para avisar de
+un error. No incluye datos personales ni lo que escribe el público. Lo abre en
+GitHub con el formulario ya cargado, o lo copia o lo guarda en un archivo.
 
 *Abrir carpeta de registros*, en el menú *Ayuda*, abre la carpeta `data`.
 Reproduce el problema y envía los archivos `guyrapu.log`,
