@@ -6,11 +6,11 @@
   "png": "87_meta_destino_base.png",
   "tamano": [
     456,
-    258
+    270
   ],
   "cliente": [
     440,
-    219
+    231
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        258
+        270
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        219
+        231
       ],
       "visible": true,
       "habilitado": true,
@@ -171,7 +171,7 @@
         16,
         103,
         408,
-        57
+        69
       ],
       "visible": true,
       "habilitado": true,
@@ -197,7 +197,7 @@
       "etiqueta": "Aceptar",
       "rect": [
         224,
-        176,
+        188,
         96,
         27
       ],
@@ -225,7 +225,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         328,
-        176,
+        188,
         96,
         27
       ],

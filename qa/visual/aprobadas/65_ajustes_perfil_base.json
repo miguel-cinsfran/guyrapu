@@ -1400,9 +1400,9 @@
       "nombre": "Guardar y cerrar",
       "etiqueta": "Guardar y cerrar",
       "rect": [
-        158,
+        154,
         646,
-        127,
+        131,
         27
       ],
       "visible": true,

@@ -422,7 +422,7 @@
       "rect": [
         188,
         307,
-        206,
+        241,
         27
       ],
       "visible": true,
@@ -448,9 +448,9 @@
       "nombre": "Exportar preferencias",
       "etiqueta": "Exportar preferencias…",
       "rect": [
-        402,
+        437,
         307,
-        206,
+        241,
         27
       ],
       "visible": true,
@@ -476,9 +476,9 @@
       "nombre": "Importar preferencias",
       "etiqueta": "Importar preferencias…",
       "rect": [
-        616,
-        307,
-        206,
+        188,
+        342,
+        241,
         27
       ],
       "visible": true,
@@ -504,7 +504,7 @@
       "nombre": "Restablecer todas las preferencias",
       "etiqueta": "Restablecer todas las preferencias…",
       "rect": [
-        188,
+        437,
         342,
         241,
         27
@@ -7199,7 +7199,7 @@
         188,
         341,
         650,
-        72
+        88
       ],
       "visible": false,
       "habilitado": true,
@@ -7225,7 +7225,7 @@
       "etiqueta": "Restablecer instrucción",
       "rect": [
         188,
-        425,
+        441,
         166,
         27
       ],
@@ -7253,7 +7253,7 @@
       "etiqueta": "Extensión de la respuesta:",
       "rect": [
         188,
-        464,
+        480,
         158,
         20
       ],
@@ -7281,7 +7281,7 @@
       "etiqueta": "",
       "rect": [
         188,
-        488,
+        504,
         650,
         27
       ],
@@ -7309,7 +7309,7 @@
       "etiqueta": "Tiempo de espera en segundos:",
       "rect": [
         188,
-        527,
+        543,
         194,
         20
       ],
@@ -7337,7 +7337,7 @@
       "etiqueta": "",
       "rect": [
         188,
-        551,
+        567,
         96,
         27
       ],
@@ -7365,7 +7365,7 @@
       "etiqueta": "Anunciar «Analizando» mientras espera",
       "rect": [
         188,
-        590,
+        606,
         650,
         19
       ],

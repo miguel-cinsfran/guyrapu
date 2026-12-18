@@ -112,7 +112,7 @@
       "nombre": "Guardar en el perfil",
       "etiqueta": "Guardar en el perfil",
       "rect": [
-        131,
+        128,
         152,
         144,
         27
@@ -140,9 +140,9 @@
       "nombre": "Dejar como estaba",
       "etiqueta": "Dejar como estaba",
       "rect": [
-        283,
+        280,
         152,
-        141,
+        144,
         27
       ],
       "visible": true,

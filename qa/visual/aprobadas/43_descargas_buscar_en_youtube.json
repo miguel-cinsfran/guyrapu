@@ -5,11 +5,11 @@
   "pagina": "Buscar en YouTube",
   "png": "43_descargas_buscar_en_youtube.png",
   "tamano": [
-    1360,
+    940,
     709
   ],
   "cliente": [
-    1344,
+    924,
     670
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        1360,
+        940,
         709
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        1344,
+        924,
         670
       ],
       "visible": true,
@@ -86,7 +86,7 @@
       "rect": [
         12,
         12,
-        1320,
+        900,
         540
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         16,
         40,
-        1312,
+        892,
         508
       ],
       "visible": true,
@@ -170,7 +170,7 @@
       "rect": [
         169,
         48,
-        1068,
+        648,
         27
       ],
       "visible": true,
@@ -196,7 +196,7 @@
       "nombre": "BuscarYoutube",
       "etiqueta": "Buscar",
       "rect": [
-        1245,
+        825,
         48,
         75,
         27
@@ -534,7 +534,7 @@
       "rect": [
         24,
         169,
-        1296,
+        876,
         194
       ],
       "visible": true,
@@ -590,7 +590,7 @@
       "rect": [
         24,
         407,
-        1296,
+        876,
         90
       ],
       "visible": true,
@@ -730,7 +730,7 @@
       "rect": [
         16,
         40,
-        1312,
+        892,
         508
       ],
       "visible": false,
@@ -786,7 +786,7 @@
       "rect": [
         85,
         48,
-        1235,
+        815,
         27
       ],
       "visible": false,
@@ -814,7 +814,7 @@
       "rect": [
         24,
         91,
-        1296,
+        876,
         406
       ],
       "visible": false,
@@ -926,7 +926,7 @@
       "rect": [
         74,
         576,
-        590,
+        380,
         27
       ],
       "visible": true,
@@ -952,7 +952,7 @@
       "nombre": "EtiquetaCalidad",
       "etiqueta": "Calidad:",
       "rect": [
-        676,
+        466,
         579,
         49,
         20
@@ -980,9 +980,9 @@
       "nombre": "Calidad",
       "etiqueta": "",
       "rect": [
-        731,
+        521,
         576,
-        601,
+        391,
         27
       ],
       "visible": true,
@@ -1008,7 +1008,7 @@
       "nombre": "CerrarGestorDescargas",
       "etiqueta": "Cerrar",
       "rect": [
-        1253,
+        833,
         627,
         75,
         27

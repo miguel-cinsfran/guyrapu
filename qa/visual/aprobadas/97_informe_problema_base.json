@@ -5,11 +5,11 @@
   "pagina": null,
   "png": "97_informe_problema_base.png",
   "tamano": [
-    616,
+    688,
     702
   ],
   "cliente": [
-    600,
+    672,
     663
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        616,
+        688,
         702
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        600,
+        672,
         663
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         16,
         40,
-        568,
+        640,
         96
       ],
       "visible": true,
@@ -170,7 +170,7 @@
       "rect": [
         16,
         172,
-        568,
+        640,
         96
       ],
       "visible": true,
@@ -226,7 +226,7 @@
       "rect": [
         16,
         304,
-        568,
+        640,
         300
       ],
       "visible": true,
@@ -254,7 +254,7 @@
       "rect": [
         16,
         620,
-        130,
+        154,
         27
       ],
       "visible": true,
@@ -280,9 +280,9 @@
       "nombre": "Copiar informe",
       "etiqueta": "Copiar informe",
       "rect": [
-        154,
+        178,
         620,
-        130,
+        154,
         27
       ],
       "visible": true,
@@ -308,7 +308,7 @@
       "nombre": "Guardar en archivo…",
       "etiqueta": "Guardar en archivo…",
       "rect": [
-        292,
+        340,
         620,
         154,
         27
@@ -336,9 +336,9 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        454,
+        502,
         620,
-        130,
+        154,
         27
       ],
       "visible": true,

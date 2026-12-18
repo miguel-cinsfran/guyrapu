@@ -171,7 +171,7 @@
         16,
         103,
         637,
-        57
+        69
       ],
       "visible": true,
       "habilitado": true,
@@ -197,7 +197,7 @@
       "etiqueta": "Privacidad:",
       "rect": [
         16,
-        172,
+        184,
         66,
         20
       ],
@@ -225,7 +225,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        196,
+        208,
         637,
         27
       ],
@@ -253,7 +253,7 @@
       "etiqueta": "Latencia:",
       "rect": [
         16,
-        235,
+        247,
         54,
         20
       ],
@@ -281,7 +281,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        259,
+        271,
         637,
         27
       ],
@@ -309,7 +309,7 @@
       "etiqueta": "Creado para niños (YouTube desactiva el chat)",
       "rect": [
         16,
-        298,
+        310,
         314,
         19
       ],
@@ -337,7 +337,7 @@
       "etiqueta": "Permitir rebobinar el directo",
       "rect": [
         338,
-        298,
+        310,
         314,
         19
       ],
@@ -365,7 +365,7 @@
       "etiqueta": "Categoría:",
       "rect": [
         16,
-        329,
+        341,
         63,
         20
       ],
@@ -393,7 +393,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        353,
+        365,
         637,
         27
       ],
@@ -421,7 +421,7 @@
       "etiqueta": "Etiquetas, separadas por comas:",
       "rect": [
         16,
-        392,
+        404,
         196,
         20
       ],
@@ -449,7 +449,7 @@
       "etiqueta": "música, charlas",
       "rect": [
         16,
-        416,
+        428,
         637,
         27
       ],
@@ -477,7 +477,7 @@
       "etiqueta": "Miniatura:",
       "rect": [
         16,
-        455,
+        467,
         63,
         20
       ],
@@ -505,7 +505,7 @@
       "etiqueta": "Ninguna",
       "rect": [
         16,
-        479,
+        491,
         637,
         31
       ],
@@ -533,7 +533,7 @@
       "etiqueta": "Elegir miniatura…",
       "rect": [
         16,
-        514,
+        526,
         132,
         27
       ],
@@ -561,7 +561,7 @@
       "etiqueta": "Eliminar miniatura",
       "rect": [
         156,
-        514,
+        526,
         137,
         27
       ],
@@ -589,7 +589,7 @@
       "etiqueta": "Lista de reproducción:",
       "rect": [
         16,
-        553,
+        565,
         135,
         20
       ],
@@ -617,7 +617,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        577,
+        589,
         637,
         27
       ],
@@ -645,7 +645,7 @@
       "etiqueta": "Cargar listas (sin sesión de YouTube)",
       "rect": [
         16,
-        608,
+        620,
         637,
         27
       ],
@@ -673,7 +673,7 @@
       "etiqueta": "Revisión de OBS:",
       "rect": [
         16,
-        647,
+        659,
         103,
         20
       ],
@@ -701,9 +701,9 @@
       "etiqueta": "",
       "rect": [
         16,
-        671,
+        683,
         637,
-        57
+        69
       ],
       "visible": true,
       "habilitado": true,

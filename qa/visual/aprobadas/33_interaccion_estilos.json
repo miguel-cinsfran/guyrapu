@@ -5,11 +5,11 @@
   "pagina": "Estilos",
   "png": "33_interaccion_estilos.png",
   "tamano": [
-    988,
+    778,
     640
   ],
   "cliente": [
-    972,
+    762,
     601
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        988,
+        778,
         640
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         10,
         10,
-        952,
+        742,
         528
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         184,
         10,
-        778,
+        568,
         528
       ],
       "visible": false,
@@ -226,8 +226,8 @@
       "rect": [
         200,
         189,
-        746,
-        224
+        536,
+        189
       ],
       "visible": false,
       "habilitado": true,
@@ -253,8 +253,8 @@
       "etiqueta": "Agregar",
       "rect": [
         200,
-        425,
-        116,
+        390,
+        139,
         27
       ],
       "visible": false,
@@ -280,9 +280,9 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        324,
-        425,
-        116,
+        347,
+        390,
+        139,
         27
       ],
       "visible": false,
@@ -308,9 +308,9 @@
       "nombre": "Cambiar nombre",
       "etiqueta": "Cambiar nombre",
       "rect": [
-        448,
-        425,
-        130,
+        494,
+        390,
+        139,
         27
       ],
       "visible": false,
@@ -336,9 +336,9 @@
       "nombre": "Duplicar",
       "etiqueta": "Duplicar",
       "rect": [
-        586,
+        200,
         425,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -364,9 +364,9 @@
       "nombre": "Subir",
       "etiqueta": "Subir",
       "rect": [
-        710,
+        347,
         425,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -392,9 +392,9 @@
       "nombre": "Bajar",
       "etiqueta": "Bajar",
       "rect": [
-        200,
-        460,
-        116,
+        494,
+        425,
+        139,
         27
       ],
       "visible": false,
@@ -420,7 +420,7 @@
       "nombre": "Pausar o reanudar",
       "etiqueta": "Pausar o reanudar",
       "rect": [
-        324,
+        200,
         460,
         139,
         27
@@ -448,9 +448,9 @@
       "nombre": "Escuchar",
       "etiqueta": "Escuchar",
       "rect": [
-        471,
+        347,
         460,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -476,9 +476,9 @@
       "nombre": "Probar",
       "etiqueta": "Probar",
       "rect": [
-        595,
+        494,
         460,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -504,9 +504,9 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        719,
-        460,
-        116,
+        200,
+        495,
+        139,
         27
       ],
       "visible": false,
@@ -532,9 +532,9 @@
       "nombre": "Exportar",
       "etiqueta": "Exportar",
       "rect": [
-        200,
+        347,
         495,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -560,9 +560,9 @@
       "nombre": "Importar",
       "etiqueta": "Importar",
       "rect": [
-        324,
+        494,
         495,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -590,7 +590,7 @@
       "rect": [
         184,
         10,
-        778,
+        568,
         528
       ],
       "visible": false,
@@ -646,8 +646,8 @@
       "rect": [
         200,
         50,
-        746,
-        398
+        536,
+        363
       ],
       "visible": false,
       "habilitado": true,
@@ -673,8 +673,8 @@
       "etiqueta": "Agregar",
       "rect": [
         200,
-        460,
-        116,
+        425,
+        139,
         27
       ],
       "visible": false,
@@ -700,9 +700,9 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        324,
-        460,
-        116,
+        347,
+        425,
+        139,
         27
       ],
       "visible": false,
@@ -728,9 +728,9 @@
       "nombre": "Cambiar palabra",
       "etiqueta": "Cambiar palabra",
       "rect": [
-        448,
-        460,
-        127,
+        494,
+        425,
+        139,
         27
       ],
       "visible": false,
@@ -756,9 +756,9 @@
       "nombre": "Duplicar",
       "etiqueta": "Duplicar",
       "rect": [
-        583,
+        200,
         460,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -784,7 +784,7 @@
       "nombre": "Pausar o reanudar",
       "etiqueta": "Pausar o reanudar",
       "rect": [
-        707,
+        347,
         460,
         139,
         27
@@ -812,9 +812,9 @@
       "nombre": "Escuchar",
       "etiqueta": "Escuchar",
       "rect": [
-        200,
-        495,
-        116,
+        494,
+        460,
+        139,
         27
       ],
       "visible": false,
@@ -840,9 +840,9 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        324,
+        200,
         495,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -868,9 +868,9 @@
       "nombre": "Exportar",
       "etiqueta": "Exportar",
       "rect": [
-        448,
+        347,
         495,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -896,9 +896,9 @@
       "nombre": "Importar",
       "etiqueta": "Importar",
       "rect": [
-        572,
+        494,
         495,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -926,7 +926,7 @@
       "rect": [
         184,
         10,
-        778,
+        568,
         528
       ],
       "visible": false,
@@ -982,7 +982,7 @@
       "rect": [
         200,
         50,
-        746,
+        536,
         398
       ],
       "visible": false,
@@ -1148,8 +1148,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        720,
-        460,
+        200,
+        495,
         96,
         27
       ],
@@ -1176,8 +1176,8 @@
       "nombre": "Exportar",
       "etiqueta": "Exportar",
       "rect": [
-        824,
-        460,
+        304,
+        495,
         96,
         27
       ],
@@ -1204,7 +1204,7 @@
       "nombre": "Importar",
       "etiqueta": "Importar",
       "rect": [
-        200,
+        408,
         495,
         96,
         27
@@ -1234,7 +1234,7 @@
       "rect": [
         184,
         10,
-        778,
+        568,
         528
       ],
       "visible": false,
@@ -1290,8 +1290,8 @@
       "rect": [
         200,
         50,
-        746,
-        433
+        536,
+        398
       ],
       "visible": false,
       "habilitado": true,
@@ -1317,8 +1317,8 @@
       "etiqueta": "Mostrar en el vídeo",
       "rect": [
         200,
-        495,
-        154,
+        460,
+        180,
         27
       ],
       "visible": false,
@@ -1344,8 +1344,8 @@
       "nombre": "Marcar como respondida",
       "etiqueta": "Marcar como respondida",
       "rect": [
-        362,
-        495,
+        388,
+        460,
         180,
         27
       ],
@@ -1372,9 +1372,9 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        550,
+        200,
         495,
-        154,
+        180,
         27
       ],
       "visible": false,
@@ -1400,9 +1400,9 @@
       "nombre": "Vaciar cola",
       "etiqueta": "Vaciar cola",
       "rect": [
-        712,
+        388,
         495,
-        154,
+        180,
         27
       ],
       "visible": false,
@@ -1430,7 +1430,7 @@
       "rect": [
         184,
         10,
-        778,
+        568,
         528
       ],
       "visible": false,
@@ -1486,8 +1486,8 @@
       "rect": [
         200,
         50,
-        746,
-        398
+        536,
+        363
       ],
       "visible": false,
       "habilitado": true,
@@ -1513,8 +1513,8 @@
       "etiqueta": "Agregar",
       "rect": [
         200,
-        460,
-        116,
+        425,
+        139,
         27
       ],
       "visible": false,
@@ -1540,9 +1540,9 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        324,
-        460,
-        116,
+        347,
+        425,
+        139,
         27
       ],
       "visible": false,
@@ -1568,9 +1568,9 @@
       "nombre": "Cambiar nombre",
       "etiqueta": "Cambiar nombre",
       "rect": [
-        448,
-        460,
-        130,
+        494,
+        425,
+        139,
         27
       ],
       "visible": false,
@@ -1596,9 +1596,9 @@
       "nombre": "Duplicar",
       "etiqueta": "Duplicar",
       "rect": [
-        586,
+        200,
         460,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -1624,7 +1624,7 @@
       "nombre": "Pausar o reanudar",
       "etiqueta": "Pausar o reanudar",
       "rect": [
-        710,
+        347,
         460,
         139,
         27
@@ -1652,9 +1652,9 @@
       "nombre": "Escuchar",
       "etiqueta": "Escuchar",
       "rect": [
-        200,
-        495,
-        116,
+        494,
+        460,
+        139,
         27
       ],
       "visible": false,
@@ -1680,9 +1680,9 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        324,
+        200,
         495,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -1708,9 +1708,9 @@
       "nombre": "Exportar",
       "etiqueta": "Exportar",
       "rect": [
-        448,
+        347,
         495,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -1736,9 +1736,9 @@
       "nombre": "Importar",
       "etiqueta": "Importar",
       "rect": [
-        572,
+        494,
         495,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -1766,7 +1766,7 @@
       "rect": [
         184,
         10,
-        778,
+        568,
         528
       ],
       "visible": false,
@@ -1822,8 +1822,8 @@
       "rect": [
         200,
         50,
-        746,
-        398
+        536,
+        363
       ],
       "visible": false,
       "habilitado": true,
@@ -1849,8 +1849,8 @@
       "etiqueta": "Agregar",
       "rect": [
         200,
-        460,
-        116,
+        425,
+        139,
         27
       ],
       "visible": false,
@@ -1876,9 +1876,9 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        324,
-        460,
-        116,
+        347,
+        425,
+        139,
         27
       ],
       "visible": false,
@@ -1904,9 +1904,9 @@
       "nombre": "Cambiar nombre",
       "etiqueta": "Cambiar nombre",
       "rect": [
-        448,
-        460,
-        130,
+        494,
+        425,
+        139,
         27
       ],
       "visible": false,
@@ -1932,9 +1932,9 @@
       "nombre": "Duplicar",
       "etiqueta": "Duplicar",
       "rect": [
-        586,
+        200,
         460,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -1960,7 +1960,7 @@
       "nombre": "Pausar o reanudar",
       "etiqueta": "Pausar o reanudar",
       "rect": [
-        710,
+        347,
         460,
         139,
         27
@@ -1988,9 +1988,9 @@
       "nombre": "Escuchar",
       "etiqueta": "Escuchar",
       "rect": [
-        200,
-        495,
-        116,
+        494,
+        460,
+        139,
         27
       ],
       "visible": false,
@@ -2016,9 +2016,9 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        324,
+        200,
         495,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -2044,9 +2044,9 @@
       "nombre": "Exportar",
       "etiqueta": "Exportar",
       "rect": [
-        448,
+        347,
         495,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -2072,9 +2072,9 @@
       "nombre": "Importar",
       "etiqueta": "Importar",
       "rect": [
-        572,
+        494,
         495,
-        116,
+        139,
         27
       ],
       "visible": false,
@@ -2102,7 +2102,7 @@
       "rect": [
         184,
         10,
-        778,
+        568,
         528
       ],
       "visible": false,
@@ -2158,8 +2158,8 @@
       "rect": [
         200,
         50,
-        746,
-        338
+        536,
+        303
       ],
       "visible": false,
       "habilitado": true,
@@ -2185,7 +2185,7 @@
       "etiqueta": "Volumen de los medios en el vídeo:",
       "rect": [
         200,
-        400,
+        365,
         217,
         20
       ],
@@ -2213,7 +2213,7 @@
       "etiqueta": "",
       "rect": [
         200,
-        424,
+        389,
         280,
         24
       ],
@@ -2241,8 +2241,8 @@
       "etiqueta": "Agregar",
       "rect": [
         200,
-        460,
-        103,
+        425,
+        121,
         27
       ],
       "visible": false,
@@ -2268,9 +2268,9 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        311,
-        460,
-        103,
+        329,
+        425,
+        121,
         27
       ],
       "visible": false,
@@ -2296,9 +2296,9 @@
       "nombre": "Duplicar",
       "etiqueta": "Duplicar",
       "rect": [
-        422,
-        460,
-        103,
+        458,
+        425,
+        121,
         27
       ],
       "visible": false,
@@ -2324,9 +2324,9 @@
       "nombre": "Escuchar",
       "etiqueta": "Escuchar",
       "rect": [
-        533,
-        460,
-        103,
+        587,
+        425,
+        121,
         27
       ],
       "visible": false,
@@ -2352,7 +2352,7 @@
       "nombre": "Crear comando",
       "etiqueta": "Crear comando",
       "rect": [
-        644,
+        200,
         460,
         121,
         27
@@ -2380,9 +2380,9 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        773,
+        329,
         460,
-        103,
+        121,
         27
       ],
       "visible": false,
@@ -2408,9 +2408,9 @@
       "nombre": "Exportar",
       "etiqueta": "Exportar",
       "rect": [
-        200,
-        495,
-        103,
+        458,
+        460,
+        121,
         27
       ],
       "visible": false,
@@ -2436,9 +2436,9 @@
       "nombre": "Importar",
       "etiqueta": "Importar",
       "rect": [
-        311,
-        495,
-        103,
+        587,
+        460,
+        121,
         27
       ],
       "visible": false,
@@ -2464,7 +2464,7 @@
       "nombre": "Abrir carpeta",
       "etiqueta": "Abrir carpeta",
       "rect": [
-        422,
+        200,
         495,
         106,
         27
@@ -2494,7 +2494,7 @@
       "rect": [
         184,
         10,
-        778,
+        568,
         528
       ],
       "visible": true,
@@ -2550,8 +2550,8 @@
       "rect": [
         200,
         50,
-        746,
-        328
+        536,
+        293
       ],
       "visible": true,
       "habilitado": true,
@@ -2577,8 +2577,8 @@
       "etiqueta": "Agregar",
       "rect": [
         200,
-        390,
-        205,
+        355,
+        238,
         27
       ],
       "visible": true,
@@ -2604,9 +2604,9 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        413,
-        390,
-        205,
+        446,
+        355,
+        238,
         27
       ],
       "visible": true,
@@ -2632,9 +2632,9 @@
       "nombre": "Cambiar nombre",
       "etiqueta": "Cambiar nombre",
       "rect": [
-        626,
+        200,
         390,
-        205,
+        238,
         27
       ],
       "visible": true,
@@ -2660,9 +2660,9 @@
       "nombre": "Duplicar",
       "etiqueta": "Duplicar",
       "rect": [
-        200,
-        425,
-        205,
+        446,
+        390,
+        238,
         27
       ],
       "visible": true,
@@ -2688,9 +2688,9 @@
       "nombre": "Escuchar",
       "etiqueta": "Escuchar",
       "rect": [
-        413,
+        200,
         425,
-        205,
+        238,
         27
       ],
       "visible": true,
@@ -2716,9 +2716,9 @@
       "nombre": "Probar",
       "etiqueta": "Probar",
       "rect": [
-        626,
+        446,
         425,
-        205,
+        238,
         27
       ],
       "visible": true,
@@ -2774,7 +2774,7 @@
       "rect": [
         446,
         460,
-        205,
+        238,
         27
       ],
       "visible": true,
@@ -2800,9 +2800,9 @@
       "nombre": "Exportar",
       "etiqueta": "Exportar",
       "rect": [
-        659,
-        460,
-        205,
+        200,
+        495,
+        238,
         27
       ],
       "visible": true,
@@ -2828,9 +2828,9 @@
       "nombre": "Importar",
       "etiqueta": "Importar",
       "rect": [
-        200,
+        446,
         495,
-        205,
+        238,
         27
       ],
       "visible": true,
@@ -2858,7 +2858,7 @@
       "rect": [
         184,
         10,
-        778,
+        568,
         528
       ],
       "visible": false,
@@ -2914,7 +2914,7 @@
       "rect": [
         200,
         50,
-        746,
+        536,
         433
       ],
       "visible": false,
@@ -3024,7 +3024,7 @@
       "nombre": "Probar sin directo",
       "etiqueta": "Probar sin directo",
       "rect": [
-        583,
+        331,
         564,
         135,
         27
@@ -3052,9 +3052,9 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        726,
+        474,
         564,
-        114,
+        135,
         27
       ],
       "visible": true,
@@ -3080,9 +3080,9 @@
       "nombre": "Ayuda",
       "etiqueta": "Ayuda",
       "rect": [
-        848,
+        617,
         564,
-        114,
+        135,
         27
       ],
       "visible": true,

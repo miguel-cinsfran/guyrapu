@@ -5,11 +5,11 @@
   "pagina": "YouTube",
   "png": "45_historial_youtube.png",
   "tamano": [
-    1360,
+    760,
     540
   ],
   "cliente": [
-    1344,
+    744,
     501
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        1360,
+        760,
         540
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        1344,
+        744,
         501
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         10,
         88,
-        1324,
+        724,
         356
       ],
       "visible": true,
@@ -142,7 +142,7 @@
       "rect": [
         14,
         116,
-        1316,
+        716,
         324
       ],
       "visible": true,
@@ -170,7 +170,7 @@
       "rect": [
         22,
         124,
-        1300,
+        700,
         308
       ],
       "visible": true,
@@ -198,7 +198,7 @@
       "rect": [
         14,
         116,
-        1316,
+        716,
         324
       ],
       "visible": false,
@@ -226,7 +226,7 @@
       "rect": [
         22,
         124,
-        1300,
+        700,
         308
       ],
       "visible": false,
@@ -252,7 +252,7 @@
       "nombre": "ConectarHistorial",
       "etiqueta": "Conectar (el historial está vacío)",
       "rect": [
-        808,
+        208,
         464,
         220,
         27
@@ -280,7 +280,7 @@
       "nombre": "QuitarHistorial",
       "etiqueta": "Eliminar (el historial está vacío)",
       "rect": [
-        1034,
+        434,
         464,
         213,
         27
@@ -308,7 +308,7 @@
       "nombre": "CerrarHistorial",
       "etiqueta": "Cerrar",
       "rect": [
-        1253,
+        653,
         464,
         75,
         27

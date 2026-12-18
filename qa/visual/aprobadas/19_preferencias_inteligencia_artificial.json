@@ -6,15 +6,15 @@
   "png": "19_preferencias_inteligencia_artificial.png",
   "tamano": [
     897,
-    600
+    720
   ],
   "cliente": [
     881,
-    561
+    681
   ],
   "tamano_minimo": [
-    807,
-    480
+    897,
+    720
   ],
   "pantalla": [
     1360,
@@ -31,7 +31,7 @@
         0,
         0,
         897,
-        600
+        720
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         881,
-        561
+        681
       ],
       "visible": true,
       "habilitado": true,
@@ -87,7 +87,7 @@
         10,
         10,
         861,
-        494
+        614
       ],
       "visible": true,
       "habilitado": true,
@@ -115,7 +115,7 @@
         10,
         10,
         157,
-        494
+        614
       ],
       "visible": true,
       "habilitado": true,
@@ -143,7 +143,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -422,7 +422,7 @@
       "rect": [
         188,
         307,
-        206,
+        241,
         27
       ],
       "visible": false,
@@ -448,9 +448,9 @@
       "nombre": "Exportar preferencias",
       "etiqueta": "Exportar preferencias…",
       "rect": [
-        402,
+        437,
         307,
-        206,
+        241,
         27
       ],
       "visible": false,
@@ -476,9 +476,9 @@
       "nombre": "Importar preferencias",
       "etiqueta": "Importar preferencias…",
       "rect": [
-        616,
-        307,
-        206,
+        188,
+        342,
+        241,
         27
       ],
       "visible": false,
@@ -504,7 +504,7 @@
       "nombre": "Restablecer todas las preferencias",
       "etiqueta": "Restablecer todas las preferencias…",
       "rect": [
-        188,
+        437,
         342,
         241,
         27
@@ -535,7 +535,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -675,7 +675,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -787,7 +787,7 @@
         188,
         113,
         667,
-        336
+        456
       ],
       "visible": false,
       "habilitado": true,
@@ -813,7 +813,7 @@
       "etiqueta": "Reproducir sonido elegido",
       "rect": [
         188,
-        461,
+        581,
         186,
         27
       ],
@@ -843,7 +843,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -3587,7 +3587,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -4567,7 +4567,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -4594,7 +4594,7 @@
       "rect": [
         188,
         26,
-        650,
+        667,
         129
       ],
       "visible": false,
@@ -4734,7 +4734,7 @@
       "rect": [
         188,
         167,
-        321,
+        329,
         19
       ],
       "visible": false,
@@ -4760,9 +4760,9 @@
       "nombre": "EliminarURLs",
       "etiqueta": "Omitir enlaces al leer",
       "rect": [
-        517,
+        525,
         167,
-        321,
+        329,
         19
       ],
       "visible": false,
@@ -4874,7 +4874,7 @@
       "rect": [
         188,
         285,
-        650,
+        667,
         27
       ],
       "visible": false,
@@ -4902,7 +4902,7 @@
       "rect": [
         188,
         324,
-        650,
+        667,
         19
       ],
       "visible": false,
@@ -4930,7 +4930,7 @@
       "rect": [
         188,
         355,
-        650,
+        667,
         19
       ],
       "visible": false,
@@ -4986,7 +4986,7 @@
       "rect": [
         188,
         410,
-        650,
+        667,
         27
       ],
       "visible": false,
@@ -5042,7 +5042,7 @@
       "rect": [
         188,
         473,
-        650,
+        667,
         27
       ],
       "visible": false,
@@ -5098,7 +5098,7 @@
       "rect": [
         188,
         536,
-        650,
+        667,
         27
       ],
       "visible": false,
@@ -5127,7 +5127,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -5379,7 +5379,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -5406,8 +5406,8 @@
       "rect": [
         188,
         26,
-        650,
-        100
+        667,
+        202
       ],
       "visible": false,
       "habilitado": true,
@@ -5433,7 +5433,7 @@
       "etiqueta": "Aviso:",
       "rect": [
         188,
-        141,
+        243,
         37,
         20
       ],
@@ -5461,8 +5461,8 @@
       "etiqueta": "",
       "rect": [
         229,
-        138,
-        609,
+        240,
+        626,
         27
       ],
       "visible": false,
@@ -5489,8 +5489,8 @@
       "etiqueta": "Agrupación",
       "rect": [
         188,
-        185,
-        650,
+        287,
+        667,
         201
       ],
       "visible": false,
@@ -5517,8 +5517,8 @@
       "etiqueta": "Agrupar entradas",
       "rect": [
         201,
-        214,
-        624,
+        316,
+        641,
         19
       ],
       "visible": false,
@@ -5545,7 +5545,7 @@
       "etiqueta": "Agrupar entradas durante (segundos):",
       "rect": [
         201,
-        248,
+        350,
         234,
         20
       ],
@@ -5573,7 +5573,7 @@
       "etiqueta": "",
       "rect": [
         439,
-        245,
+        347,
         96,
         27
       ],
@@ -5601,8 +5601,8 @@
       "etiqueta": "Avisar al momento la primera entrada",
       "rect": [
         201,
-        284,
-        624,
+        386,
+        641,
         19
       ],
       "visible": false,
@@ -5629,8 +5629,8 @@
       "etiqueta": "Agrupar me gusta",
       "rect": [
         201,
-        315,
-        624,
+        417,
+        641,
         19
       ],
       "visible": false,
@@ -5657,7 +5657,7 @@
       "etiqueta": "Agrupar me gusta durante (segundos):",
       "rect": [
         201,
-        349,
+        451,
         238,
         20
       ],
@@ -5685,7 +5685,7 @@
       "etiqueta": "",
       "rect": [
         443,
-        346,
+        448,
         96,
         27
       ],
@@ -5713,8 +5713,8 @@
       "etiqueta": "Varias plataformas",
       "rect": [
         188,
-        406,
-        650,
+        508,
+        667,
         100
       ],
       "visible": false,
@@ -5741,7 +5741,7 @@
       "etiqueta": "Sonido propio de cada plataforma:",
       "rect": [
         201,
-        438,
+        540,
         211,
         20
       ],
@@ -5769,8 +5769,8 @@
       "etiqueta": "",
       "rect": [
         416,
-        435,
-        409,
+        537,
+        426,
         27
       ],
       "visible": false,
@@ -5797,8 +5797,8 @@
       "etiqueta": "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats",
       "rect": [
         201,
-        474,
-        624,
+        576,
+        641,
         19
       ],
       "visible": false,
@@ -5827,7 +5827,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -5995,7 +5995,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -6079,7 +6079,7 @@
         188,
         101,
         667,
-        387
+        507
       ],
       "visible": false,
       "habilitado": true,
@@ -6107,7 +6107,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -6275,7 +6275,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -6639,7 +6639,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": true,
       "habilitado": true,
@@ -7199,7 +7199,7 @@
         188,
         341,
         650,
-        72
+        88
       ],
       "visible": true,
       "habilitado": true,
@@ -7225,7 +7225,7 @@
       "etiqueta": "Restablecer instrucción",
       "rect": [
         188,
-        425,
+        441,
         166,
         27
       ],
@@ -7253,7 +7253,7 @@
       "etiqueta": "Extensión de la respuesta:",
       "rect": [
         188,
-        464,
+        480,
         158,
         20
       ],
@@ -7281,7 +7281,7 @@
       "etiqueta": "",
       "rect": [
         188,
-        488,
+        504,
         650,
         27
       ],
@@ -7309,7 +7309,7 @@
       "etiqueta": "Tiempo de espera en segundos:",
       "rect": [
         188,
-        527,
+        543,
         194,
         20
       ],
@@ -7337,7 +7337,7 @@
       "etiqueta": "",
       "rect": [
         188,
-        551,
+        567,
         96,
         27
       ],
@@ -7365,7 +7365,7 @@
       "etiqueta": "Anunciar «Analizando» mientras espera",
       "rect": [
         188,
-        590,
+        606,
         650,
         19
       ],
@@ -7395,7 +7395,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -7675,7 +7675,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -7702,7 +7702,7 @@
       "rect": [
         188,
         26,
-        650,
+        667,
         19
       ],
       "visible": false,
@@ -7730,7 +7730,7 @@
       "rect": [
         188,
         57,
-        650,
+        667,
         19
       ],
       "visible": false,
@@ -7786,7 +7786,7 @@
       "rect": [
         188,
         112,
-        650,
+        667,
         27
       ],
       "visible": false,
@@ -7842,7 +7842,7 @@
       "rect": [
         188,
         175,
-        650,
+        667,
         27
       ],
       "visible": false,
@@ -7898,7 +7898,7 @@
       "rect": [
         188,
         238,
-        650,
+        667,
         27
       ],
       "visible": false,
@@ -7954,7 +7954,7 @@
       "rect": [
         188,
         301,
-        650,
+        667,
         27
       ],
       "visible": false,
@@ -7982,7 +7982,7 @@
       "rect": [
         188,
         340,
-        650,
+        667,
         19
       ],
       "visible": false,
@@ -8010,7 +8010,7 @@
       "rect": [
         188,
         371,
-        650,
+        667,
         19
       ],
       "visible": false,
@@ -8038,7 +8038,7 @@
       "rect": [
         188,
         402,
-        650,
+        667,
         19
       ],
       "visible": false,
@@ -8207,7 +8207,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -8459,7 +8459,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -8627,7 +8627,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -9691,7 +9691,7 @@
         172,
         10,
         699,
-        494
+        614
       ],
       "visible": false,
       "habilitado": true,
@@ -10165,7 +10165,7 @@
       "etiqueta": "Guardar",
       "rect": [
         703,
-        524,
+        644,
         77,
         27
       ],
@@ -10193,7 +10193,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         786,
-        524,
+        644,
         79,
         27
       ],

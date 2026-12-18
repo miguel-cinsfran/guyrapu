@@ -5,11 +5,11 @@
   "pagina": "Audio",
   "png": "39_obs_audio.png",
   "tamano": [
-    1360,
+    698,
     600
   ],
   "cliente": [
-    1344,
+    682,
     561
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        1360,
+        698,
         600
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        1344,
+        682,
         561
       ],
       "visible": true,
@@ -86,7 +86,7 @@
       "rect": [
         10,
         10,
-        1324,
+        662,
         494
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         14,
         38,
-        1316,
+        654,
         462
       ],
       "visible": false,
@@ -142,7 +142,7 @@
       "rect": [
         24,
         48,
-        1296,
+        634,
         65
       ],
       "visible": false,
@@ -226,7 +226,7 @@
       "rect": [
         14,
         38,
-        1316,
+        654,
         462
       ],
       "visible": false,
@@ -282,7 +282,7 @@
       "rect": [
         22,
         70,
-        1300,
+        638,
         120
       ],
       "visible": false,
@@ -366,7 +366,7 @@
       "rect": [
         14,
         225,
-        1316,
+        654,
         187
       ],
       "visible": false,
@@ -422,7 +422,7 @@
       "rect": [
         22,
         257,
-        1300,
+        638,
         120
       ],
       "visible": false,
@@ -562,7 +562,7 @@
       "rect": [
         14,
         38,
-        1316,
+        654,
         462
       ],
       "visible": true,
@@ -618,7 +618,7 @@
       "rect": [
         22,
         70,
-        1300,
+        638,
         120
       ],
       "visible": true,
@@ -786,7 +786,7 @@
       "rect": [
         14,
         38,
-        1316,
+        654,
         462
       ],
       "visible": false,
@@ -898,7 +898,7 @@
       "rect": [
         20,
         130,
-        1304,
+        642,
         364
       ],
       "visible": false,
@@ -926,7 +926,7 @@
       "rect": [
         26,
         136,
-        1292,
+        630,
         352
       ],
       "visible": false,
@@ -954,7 +954,7 @@
       "rect": [
         14,
         38,
-        1316,
+        654,
         462
       ],
       "visible": false,
@@ -982,8 +982,8 @@
       "rect": [
         22,
         46,
-        1300,
-        405
+        638,
+        370
       ],
       "visible": false,
       "habilitado": true,
@@ -1009,8 +1009,8 @@
       "etiqueta": "Usar este perfil",
       "rect": [
         20,
-        459,
-        118,
+        424,
+        136,
         27
       ],
       "visible": false,
@@ -1036,9 +1036,9 @@
       "nombre": "Usar para…",
       "etiqueta": "Usar para…",
       "rect": [
-        146,
-        459,
-        115,
+        164,
+        424,
+        136,
         27
       ],
       "visible": false,
@@ -1064,9 +1064,9 @@
       "nombre": "Nuevo…",
       "etiqueta": "Nuevo…",
       "rect": [
-        269,
-        459,
-        115,
+        308,
+        424,
+        136,
         27
       ],
       "visible": false,
@@ -1092,9 +1092,9 @@
       "nombre": "Duplicar…",
       "etiqueta": "Duplicar…",
       "rect": [
-        392,
-        459,
-        115,
+        452,
+        424,
+        136,
         27
       ],
       "visible": false,
@@ -1120,9 +1120,9 @@
       "nombre": "Eliminar perfil",
       "etiqueta": "Eliminar perfil",
       "rect": [
-        515,
+        20,
         459,
-        115,
+        136,
         27
       ],
       "visible": false,
@@ -1148,9 +1148,9 @@
       "nombre": "Editar ajustes…",
       "etiqueta": "Editar ajustes…",
       "rect": [
-        638,
+        164,
         459,
-        118,
+        136,
         27
       ],
       "visible": false,
@@ -1176,7 +1176,7 @@
       "nombre": "Preparar perfiles…",
       "etiqueta": "Preparar perfiles…",
       "rect": [
-        764,
+        308,
         459,
         136,
         27
@@ -1206,7 +1206,7 @@
       "rect": [
         14,
         38,
-        1316,
+        654,
         462
       ],
       "visible": false,
@@ -1262,7 +1262,7 @@
       "rect": [
         20,
         70,
-        1304,
+        642,
         377
       ],
       "visible": false,
@@ -1428,7 +1428,7 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        1259,
+        597,
         524,
         75,
         27

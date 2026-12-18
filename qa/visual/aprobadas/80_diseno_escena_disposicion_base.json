@@ -5,11 +5,11 @@
   "pagina": null,
   "png": "80_diseno_escena_disposicion_base.png",
   "tamano": [
-    515,
+    572,
     480
   ],
   "cliente": [
-    499,
+    556,
     441
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        515,
+        572,
         480
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        499,
+        556,
         441
       ],
       "visible": true,
@@ -86,7 +86,7 @@
       "rect": [
         16,
         40,
-        467,
+        524,
         27
       ],
       "visible": true,
@@ -142,7 +142,7 @@
       "rect": [
         16,
         71,
-        467,
+        524,
         20
       ],
       "visible": true,
@@ -198,7 +198,7 @@
       "rect": [
         16,
         103,
-        467,
+        524,
         27
       ],
       "visible": false,
@@ -254,7 +254,7 @@
       "rect": [
         16,
         166,
-        467,
+        524,
         27
       ],
       "visible": false,
@@ -646,7 +646,7 @@
       "rect": [
         16,
         229,
-        467,
+        524,
         27
       ],
       "visible": false,
@@ -702,7 +702,7 @@
       "rect": [
         16,
         292,
-        467,
+        524,
         27
       ],
       "visible": false,
@@ -926,7 +926,7 @@
       "rect": [
         16,
         355,
-        467,
+        524,
         27
       ],
       "visible": false,
@@ -1010,7 +1010,7 @@
       "rect": [
         16,
         107,
-        106,
+        125,
         27
       ],
       "visible": true,
@@ -1036,7 +1036,7 @@
       "nombre": "Guardar como…",
       "etiqueta": "Guardar como…",
       "rect": [
-        130,
+        149,
         107,
         125,
         27
@@ -1064,9 +1064,9 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        263,
+        282,
         107,
-        106,
+        125,
         27
       ],
       "visible": true,
@@ -1092,9 +1092,9 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        377,
+        415,
         107,
-        106,
+        125,
         27
       ],
       "visible": true,

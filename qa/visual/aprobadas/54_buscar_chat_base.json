@@ -5,11 +5,11 @@
   "pagina": null,
   "png": "54_buscar_chat_base.png",
   "tamano": [
-    1360,
+    560,
     460
   ],
   "cliente": [
-    1344,
+    544,
     421
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        1360,
+        560,
         460
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        1344,
+        544,
         421
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         8,
         36,
-        1328,
+        528,
         27
       ],
       "visible": true,
@@ -170,7 +170,7 @@
       "rect": [
         8,
         99,
-        1328,
+        528,
         279
       ],
       "visible": true,
@@ -196,7 +196,7 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        1261,
+        461,
         386,
         75,
         27

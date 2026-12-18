@@ -5,11 +5,11 @@
   "pagina": null,
   "png": "95_enlace_base.png",
   "tamano": [
-    563,
+    600,
     165
   ],
   "cliente": [
-    547,
+    584,
     126
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        563,
+        600,
         165
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        547,
+        584,
         126
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         16,
         40,
-        515,
+        552,
         27
       ],
       "visible": true,
@@ -170,7 +170,7 @@
       "rect": [
         156,
         83,
-        118,
+        132,
         27
       ],
       "visible": true,
@@ -196,9 +196,9 @@
       "nombre": "Agregar a la cola",
       "etiqueta": "Agregar a la cola",
       "rect": [
-        282,
+        296,
         83,
-        129,
+        132,
         27
       ],
       "visible": true,
@@ -224,9 +224,9 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        419,
+        436,
         83,
-        112,
+        132,
         27
       ],
       "visible": true,

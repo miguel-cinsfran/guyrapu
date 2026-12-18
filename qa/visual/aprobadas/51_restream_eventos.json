@@ -5,11 +5,11 @@
   "pagina": "Eventos",
   "png": "51_restream_eventos.png",
   "tamano": [
-    1360,
+    640,
     480
   ],
   "cliente": [
-    1344,
+    624,
     441
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        1360,
+        640,
         480
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        1344,
+        624,
         441
       ],
       "visible": true,
@@ -86,7 +86,7 @@
       "rect": [
         10,
         10,
-        1324,
+        604,
         374
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         14,
         38,
-        1316,
+        596,
         342
       ],
       "visible": false,
@@ -142,7 +142,7 @@
       "rect": [
         22,
         46,
-        1300,
+        580,
         271
       ],
       "visible": false,
@@ -310,7 +310,7 @@
       "rect": [
         14,
         38,
-        1316,
+        596,
         342
       ],
       "visible": false,
@@ -338,7 +338,7 @@
       "rect": [
         22,
         46,
-        1300,
+        580,
         271
       ],
       "visible": false,
@@ -422,7 +422,7 @@
       "rect": [
         14,
         38,
-        1316,
+        596,
         342
       ],
       "visible": true,
@@ -506,8 +506,8 @@
       "rect": [
         22,
         81,
-        1300,
-        102
+        580,
+        78
       ],
       "visible": true,
       "habilitado": true,
@@ -533,7 +533,7 @@
       "etiqueta": "Detalle del evento:",
       "rect": [
         22,
-        191,
+        167,
         114,
         20
       ],
@@ -561,9 +561,9 @@
       "etiqueta": "",
       "rect": [
         22,
-        219,
-        1300,
-        98
+        195,
+        580,
+        122
       ],
       "visible": true,
       "habilitado": true,
@@ -618,7 +618,7 @@
       "rect": [
         14,
         38,
-        1316,
+        596,
         342
       ],
       "visible": false,
@@ -646,7 +646,7 @@
       "rect": [
         24,
         48,
-        1296,
+        576,
         46
       ],
       "visible": false,
@@ -756,7 +756,7 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        1259,
+        539,
         404,
         75,
         27

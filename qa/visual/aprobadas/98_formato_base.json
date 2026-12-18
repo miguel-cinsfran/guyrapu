@@ -6,11 +6,11 @@
   "png": "98_formato_base.png",
   "tamano": [
     456,
-    210
+    226
   ],
   "cliente": [
     440,
-    171
+    187
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        210
+        226
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        171
+        187
       ],
       "visible": true,
       "habilitado": true,
@@ -115,7 +115,7 @@
         16,
         40,
         408,
-        72
+        88
       ],
       "visible": true,
       "habilitado": true,
@@ -141,7 +141,7 @@
       "etiqueta": "Descargar",
       "rect": [
         224,
-        128,
+        144,
         96,
         27
       ],
@@ -169,7 +169,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         328,
-        128,
+        144,
         96,
         27
       ],

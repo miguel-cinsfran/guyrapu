@@ -5,11 +5,11 @@
   "pagina": null,
   "png": "53_participacion_base.png",
   "tamano": [
-    1360,
+    520,
     420
   ],
   "cliente": [
-    1344,
+    504,
     381
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        1360,
+        520,
         420
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        1344,
+        504,
         381
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         8,
         36,
-        1328,
+        488,
         267
       ],
       "visible": true,
@@ -196,7 +196,7 @@
       "nombre": "Guardar",
       "etiqueta": "Guardar…",
       "rect": [
-        963,
+        123,
         346,
         87,
         27
@@ -224,7 +224,7 @@
       "nombre": "Abrir carpeta de resúmenes",
       "etiqueta": "Abrir carpeta de resúmenes",
       "rect": [
-        1058,
+        218,
         346,
         195,
         27
@@ -252,7 +252,7 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        1261,
+        421,
         346,
         75,
         27

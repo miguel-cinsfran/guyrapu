@@ -5,11 +5,11 @@
   "pagina": "Comentarios",
   "png": "02_principal_desconectada_comentarios.png",
   "tamano": [
-    1360,
+    860,
     700
   ],
   "cliente": [
-    1344,
+    844,
     614
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        1360,
+        860,
         700
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        1344,
+        844,
         614
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         94,
         10,
-        970,
+        470,
         27
       ],
       "visible": true,
@@ -140,7 +140,7 @@
       "nombre": "Conectar",
       "etiqueta": "Conectar",
       "rect": [
-        1072,
+        572,
         10,
         87,
         27
@@ -168,7 +168,7 @@
       "nombre": "Transmitir en directo",
       "etiqueta": "Transmitir en directo",
       "rect": [
-        1167,
+        667,
         10,
         167,
         27
@@ -194,12 +194,12 @@
       "padre": -31870,
       "clase": "wxStaticText",
       "nombre": "TipoVideo",
-      "etiqueta": "Sin conectar. Pega un enlace de YouTube (directo o vídeo) o de un directo de TikTok y pulsa Conectar (Alt+C). En YouTube podrás leer el chat y los comentarios; en TikTok, el chat del directo.",
+      "etiqueta": "Sin conectar. Pega un enlace de YouTube (directo o vídeo) o de un directo de TikTok y pulsa Conectar (Alt+C). En YouTube podrás \nleer el chat y los comentarios; en TikTok, el chat del directo.",
       "rect": [
         10,
         47,
-        1324,
-        20
+        824,
+        39
       ],
       "visible": true,
       "habilitado": true,
@@ -213,8 +213,8 @@
         "peso": 400
       },
       "texto_px": [
-        1156,
-        19
+        796,
+        38
       ]
     },
     {
@@ -1346,7 +1346,7 @@
       "rect": [
         0,
         614,
-        1344,
+        844,
         27
       ],
       "visible": true,

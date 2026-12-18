@@ -476,9 +476,9 @@
       "nombre": "Enviar",
       "etiqueta": "Enviar",
       "rect": [
-        305,
+        259,
         335,
-        130,
+        153,
         27
       ],
       "visible": true,
@@ -504,7 +504,7 @@
       "nombre": "Describir cómo se ve",
       "etiqueta": "Describir cómo se ve",
       "rect": [
-        443,
+        420,
         335,
         153,
         27
@@ -532,9 +532,9 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        604,
+        581,
         335,
-        130,
+        153,
         27
       ],
       "visible": true,
