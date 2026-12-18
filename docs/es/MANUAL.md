@@ -8,8 +8,12 @@ Versión 3.0.0 beta 10 · Windows 10 y 11 · [Novedades](CHANGELOG.md)
 
 ## Instalación
 
-Descomprime el ZIP en cualquier carpeta y abre `Guyrapu.exe`. No hace falta
-instalar nada ni tener permisos de administrador.
+Guyrapu se abre desde una carpeta, sin instalar nada ni pedir permisos de
+administrador. Sirve para leer el chat de los directos y manejar OBS Studio y
+Restream desde el teclado.
+
+1. Descomprime el ZIP en la carpeta que quieras.
+2. Abre `Guyrapu.exe`.
 
 Se necesita Windows 10 u 11, conexión a internet y al menos una voz de
 Windows, que se agrega en *Configuración, Hora e idioma, Voz*. ElevenLabs es
@@ -17,157 +21,165 @@ opcional y requiere una cuenta propia.
 
 ## La ventana principal
 
-Al abrir Guyrapu, el foco está en el campo *Enlace o ID*. Pega el enlace de
-un directo o de un vídeo y pulsa *Conectar*. La lista *Recientes* ofrece los
-directos que ya abriste.
+La ventana principal reúne la conexión, el contenido y el reproductor del
+directo.
+
+1. Escribe el enlace de un directo o de un vídeo en *Enlace o ID*.
+2. Pulsa *Conectar*.
+
+Al abrir Guyrapu, el foco queda en *Enlace o ID*. La lista *Recientes* muestra
+los directos que ya abriste.
+
+| Tecla | Acción |
+|---|---|
+| `Intro` | Abrir el directo. |
+| `Supr` | Eliminarlo del historial. |
 
 La ventana tiene tres regiones: *Conexión*, *Contenido* y *Reproductor*. En
 *Contenido* están las pestañas *Chat del directo*, *Comentarios* e
 *Información*. Cada cambio de región o de pestaña se anuncia.
 
-Los comandos del menú que abren un cuadro terminan en puntos suspensivos.
-*Ir al chat del directo*, *Ir a comentarios* e *Ir al reproductor* se escriben en
-minúscula después de «Ir a». Los cuadros de prueba tienen el botón *Iniciar*,
-y en música el comando es *Cambiar nombre de la lista*. Los botones *Cancelar*
-y *Cerrar* tienen letra de acceso, como el resto de los comandos.
+Con un chat conectado, el campo *Enlace o ID* se puede leer y sigue en el
+recorrido con `Tab`; para cambiarlo hay que desconectar.
 
-`F1` abre el manual en la sección de la ventana abierta. Cuando abres el
-historial, OBS, Restream o los ajustes de perfil, el foco queda en el primer
-control útil.
+## Conceptos básicos
 
-Los botones y las listas que están cargando o esperando siguen en el recorrido
-con `Tab` y dicen qué pasa: *Cargar listas* dice que está cargando, *Capturar*
-dice si carga las fuentes o está capturando, *Enviar* dice que espera,
-*Comprobar clave* dice que se está comprobando, y *Calidad* dice
-cuando el formato no tiene calidad. *Aceptar* dice por qué no hay nada para
-elegir en los cuadros de fuentes, y una lista vacía dice por qué. Las acciones
-de OBS sin conexión siguen en el recorrido, dicen «sin conexión con OBS» y al
-pulsarlas avisan que OBS no está conectado. Con un chat conectado, el campo
-del enlace sigue en el recorrido con `Tab` y se puede leer; para cambiarlo hay
-que desconectar. Las esperas suenan mientras duran y suenan listo o error al
-terminar.
+Todas las listas, cuadros y avisos de Guyrapu funcionan igual. Lo que sigue
+vale en cualquier ventana.
 
-| Tecla en la lista Recientes | Acción |
-|---|---|
-| `Intro` | Abrir el directo |
-| `Supr` | Eliminarlo del historial |
+### Listas
+
+En las listas, las flechas recorren los elementos y al llegar al principio o
+al final suena un aviso. Al teclear, el foco va al primer elemento que empieza
+con esas letras. En las listas de selección múltiple, `Mayús` con las flechas
+amplía la selección, `Ctrl+Espacio` agrega o elimina la fila actual y `Ctrl+A`
+elige todas.
+
+El menú contextual se abre con `Mayús+F10` o la tecla Aplicaciones. El menú
+muestra la tecla de cada acción, y una acción que no se puede usar sigue en
+el menú y dice por qué. Una lista vacía dice qué aparece en ella y cómo
+agregar lo primero.
+
+### Cuadros
+
+`Esc` cierra el cuadro o la ventana abierta. Al abrir una ventana, el foco
+queda en el primer control útil, y `F1` abre el manual en la sección de la
+ventana abierta.
+
+### Lo que carga o espera
+
+Los controles que cargan o esperan siguen en el recorrido con `Tab` y dicen su
+estado, y mientras duran suena una espera. Al terminar suenan listo o error.
+Las acciones de OBS sin conexión siguen en el recorrido, dicen «sin conexión
+con OBS» y avisan al pulsarlas.
+
+### Sonidos
+
+Los sonidos suenan por familias: espera, listo, error, activado y desactivado,
+desconexión y reconexión, y aviso. Se callan uno por uno en *Preferencias*,
+categoría *Sonidos*, y el detalle está en «Voces y sonidos».
 
 ## <a id="chat"></a>El chat
 
-Cada mensaje se lee con la voz elegida y lleva un sonido según quién
-escribe (propietario del canal, moderador, cuenta verificada o miembro) y
-según lo que es (Super Chat, membresía o regalo de TikTok). Los Super Chats y
-los stickers de YouTube suenan según su monto, con los mismos tres sonidos de
-los regalos de TikTok: chico, mediano y grande.
+El chat lee con la voz elegida los mensajes y permite moderar, traducir y
+escribir. Cada mensaje suena por autor (propietario, moderador, verificada o
+miembro) y tipo (Super Chat, membresía, regalo de TikTok).
 
-Con *Traducir chat*, en el menú *Chat* y en *Preferencias*, categoría
-*Lectura*, los mensajes en otro idioma se leen y se muestran traducidos, con
-el idioma original al final. Viene desactivada.
+Super Chats y stickers de YouTube suenan por monto como los regalos de TikTok:
+chico, mediano, grande. Si se interrumpe solo suena como desconexión y al volver
+como reconexión; conectarlo o desconectarlo a mano es distinto.
 
-Si el chat se interrumpe solo en pleno directo, suena como una desconexión, y
-al volver, como una reconexión. Es distinto de conectarlo o desconectarlo a
-mano.
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Traducir chat* | En *Chat* o en *Preferencias*, *Lectura*, traduce y muestra el original al final. | Desmarcada |
 
-En la lista del chat, las flechas pasan de un mensaje a otro, y al escribir
-unas letras el foco salta al primer autor que empieza así. El menú
-contextual copia el mensaje, silencia al autor durante la sesión y le asigna
-un alias. Con la sesión de Google iniciada, también suspende al autor o lo
-oculta del canal. Al llegar al principio o al final suena un aviso. El menú
-muestra la tecla de cada acción y `Mayús+F10` también lo abre.
+El menú contextual copia, silencia al autor en la sesión y asigna alias. Con
+sesión de Google, lo suspende u oculta del canal.
 
-Los mensajes que son un comando, como `!discord`, o un voto, como `!1`, tienen
-su propio modo de lectura en *Preferencias*, categoría *Eventos del directo*.
-De fábrica se ven en la lista sin leerse.
+*Buscar en el chat…* (menú *Chat*) busca un texto y lleva al mensaje.
+*Participación en el chat…* cuenta mensajes por persona, suma regalos y Super
+Chats, ordena por regalos y guarda un resumen de texto.
 
-En el menú *Chat*, *Filtro de mensajes* elige qué aparece en la lista: *Todos*,
-*Solo texto*, *Super Chats*, *Membresías*, *Avisos* y *Comandos*. Con *Comandos*
-solo se ven los mensajes que piden un comando, como `!risa`, tanto al llegar
-como al cambiar de filtro.
+| Tecla | Acción |
+|---|---|
+| `Alt+B` | Buscar texto. |
+| `Alt+P` | Ver participación. |
 
-Cuando el chat va lleno, el aviso de mensajes descartados dice que los
-mensajes están en la lista del chat y que `F10` sube la velocidad de la voz
-para seguir el ritmo. No recomienda leer solo el nombre.
+En TikTok solo lee: no hay forma oficial de comentar ni moderar. Los nombres
+decorativos se leen normal; cada seguidor se anuncia una vez por directo y al
+reconectar no se repiten.
 
-*Buscar en el chat…*, en el menú *Chat* o con `Alt+B`, encuentra un texto en
-los mensajes del directo y lleva al mensaje. *Participación en el chat…*, en
-el mismo menú o con `Alt+P`, muestra cuántos mensajes escribió cada persona,
-suma sus regalos y Super Chats y permite ordenar por regalos y guardar el
-resumen como texto, para agradecer al terminar el directo.
-
-En TikTok, Guyrapu solo lee: TikTok no ofrece una forma oficial de comentar
-ni de moderar. Los nombres con letras decorativas se leen como texto normal,
-cada persona que sigue se anuncia una sola vez por directo y al reconectar no
-se repiten comentarios.
-
-Con un perfil de Restream que lee el chat de YouTube y el de TikTok, los dos
-llegan a la misma lista y cada fila dice de qué plataforma es. Al empezar el
-directo, el chat de TikTok puede tardar en conectarse: Guyrapu espera hasta
-3 minutos y avisa una vez que TikTok todavía no deja leer el chat. En
-*Preferencias*, categoría *Eventos del directo*, *Sonido propio de cada
-plataforma* elige si los mensajes de TikTok tienen su sonido siempre, solo
-con varios chats o nunca, y *Anunciar qué plataforma tiene cada mensaje
-cuando hay varios chats* hace que la voz también lo diga.
+Con un perfil de Restream de YouTube y TikTok, ambos chats comparten lista y
+cada fila dice su plataforma. Al empezar, espera hasta 3 minutos al chat de
+TikTok y avisa una vez si todavía no deja leerlo.
 
 ### Eventos del directo
 
-Las entradas, los me gusta, los seguidores, los regalos, las encuestas, las
-metas y las batallas de TikTok se configuran en *Preferencias*, categoría
-*Eventos del directo*. Cada evento tiene una lista con estos modos:
+Eventos de TikTok (entradas, me gusta, seguidores, regalos, encuestas,
+metas, batallas) están en *Preferencias*, *Eventos del directo*. La lista
+*Eventos* oye con las flechas cada evento y su aviso; el cuadro *Aviso* lo
+cambia.
 
-- *Voz principal y sonido* y *Voz secundaria y sonido*: aparece en la
-  lista, suena y se lee con esa voz.
-- *Voz principal sin sonido* y *Voz secundaria sin sonido*: aparece y se
-  lee con esa voz, sin su sonido.
-- *Solo sonido*: aparece y suena, sin leerse.
-- *Solo en la lista*: aparece sin sonido y sin leerse.
-- *Desactivado*: no aparece.
-
-*Agrupar entradas* y *Agrupar me gusta* juntan en una fila lo que llega en
-pocos segundos, como «Ana, Beto y Caro entraron». Con *Avisar al momento la
-primera entrada*, marcada de fábrica, la primera persona que entra se anuncia
-enseguida y solo se agrupan las que llegan durante la espera.
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Aviso* | *Voz principal y sonido* y *Voz secundaria y sonido* suenan y leen con esa voz; *Voz principal sin sonido* y *Voz secundaria sin sonido* leen; *Solo sonido* suena; *Solo en la lista* ni suena ni lee; *Desactivado* no aparece. |  |
+| *Agrupar entradas* y *Agrupar me gusta* | Agrupan en una fila lo que llega seguido. | Marcadas |
+| *Avisar al momento la primera entrada* | Anuncia la primera; agrupa las de la espera. | Marcada |
+| *Sonido propio de cada plataforma:* | *Siempre*, *Solo con varios chats* o *Nunca*. | *Solo con varios chats* |
+| *Anunciar qué plataforma tiene cada mensaje cuando hay varios chats* | La voz lo dice. | Desmarcada |
+| *Comandos del chat* | Comandos y votos. | *Solo en la lista* |
 
 ### Formato de lectura
 
-El formato decide qué parte del mensaje se lee. Se elige en *Preferencias*,
-categoría *Lectura*.
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Formato de lectura* | En *Preferencias*, *Lectura*, decide qué se lee: *Nombre y mensaje*, *Mensaje y después el nombre*, *Solo el mensaje* o *Solo el nombre*. | *Nombre y mensaje* |
 
-| Formato | Ejemplo |
-|---|---|
-| Nombre y mensaje | «Lucía: hola a todos» |
-| Mensaje y después el nombre | «hola a todos, de Lucía» |
-| Solo el mensaje | «hola a todos» |
-| Solo el nombre | «Lucía» |
+### Filtros
 
-Las palabras y los usuarios que no se leen se escriben en la categoría
-*Filtros*.
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Filtro de mensajes* | En el menú *Chat*, *Todos*, *Solo texto*, *Super Chats*, *Membresías*, *Avisos* o *Comandos*. Con *Comandos* solo quien pide comando, al llegar y al cambiar. | *Todos* |
+
+Palabras y usuarios no leídos van en *Preferencias*, *Filtros*.
+
+### Cola de lectura
+
+En *Preferencias*:
+
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Estrategia de la cola* | *Leer todos los mensajes* o *Descartar los más antiguos si se acumulan*. | *Descartar los más antiguos si se acumulan* |
+| *Tamaño máximo de la cola:* | Máximo en espera. | 15 |
+| *Leer solo el nombre desde esta cantidad de mensajes en cola:* | 0 la desactiva. | 0 |
+
+Con el chat lleno, el aviso dice que los descartados están en la lista; `F10`
+sube la velocidad de la voz para seguir el ritmo.
 
 ### Alias
 
-Un alias cambia cómo se lee el nombre de un autor, por ejemplo uno hecho de
-letras y números. En el menú contextual de un mensaje, elige *Asignar alias
-a <autor>…*. El alias vale también para los mensajes anteriores, y la
-moderación sigue actuando sobre la cuenta real. Para eliminarlo, deja el
-campo vacío.
+Cambia cómo se lee un nombre.
+
+1. En el menú contextual, elige *Asignar alias a <autor>…*.
+2. Escribe el alias o déjalo vacío para eliminarlo.
+
+Vale para mensajes anteriores; la moderación sigue sobre la cuenta real.
 
 ### Escribir en el chat
 
-El cuadro *Mensaje* está después de la lista del chat. Para escribir hace
-falta la sesión de Google y un directo de YouTube con el chat abierto. Si
-falta algo, el botón *Enviar* lo dice en su nombre. Cada mensaje admite
-hasta 200 caracteres.
+El cuadro *Mensaje* sigue a la lista; requiere sesión de Google y directo de
+YouTube con chat abierto. Si falta algo, *Enviar* lo dice en su nombre. Hasta
+200 caracteres.
 
-| Tecla en el cuadro Mensaje | Acción |
+| Tecla | Acción |
 |---|---|
-| `Intro` | Enviar el mensaje |
-| `Mayús+Intro` | Insertar un salto de línea |
+| `Intro` | Enviar mensaje. |
+| `Mayús+Intro` | Insertar salto de línea. |
 
-En un vídeo publicado, la pestaña *Comentarios* lee los comentarios, y con
-la sesión de Google permite comentar y responder. *Cargar más* y *Recargar
-comentarios* se alcanzan siempre con `Tab` y dicen por qué no pueden hacer
-nada. En la
-lista, *Responder…* aparece siempre: sin sesión de Google dice por qué no se
-puede usar, y `Mayús+F10` abre el menú con la tecla de cada acción.
+En un vídeo publicado, *Comentarios* lee los comentarios y, con sesión de
+Google, permite comentar y responder. *Cargar más* y *Recargar comentarios* se
+alcanzan siempre con `Tab` y dicen por qué no pueden. Sin sesión, *Responder…*
+aparece siempre y dice por qué no se puede.
 
 ## <a id="voces"></a>Voces y sonidos
 
