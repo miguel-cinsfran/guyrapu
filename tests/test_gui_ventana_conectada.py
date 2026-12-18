@@ -12,8 +12,10 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
+import wx
+
 from guyrapu.player import reproductor
-from guyrapu.ui import gui
+from guyrapu.ui import gui, gui_construccion, tema
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 
@@ -76,6 +78,24 @@ class TestVentanaConectadaFabrica(unittest.TestCase):
             datos["video"][1], 100,
             f"video={datos['video']} min_rep={datos['min_rep']} "
             f"marco={datos['marco']} cuaderno={datos['cuaderno']}")
+
+
+class TestAltoFilaLista(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def test_devuelve_el_alto_de_fila_de_windows(self):
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoAltoFila")
+        self.addCleanup(destruir, dialogo)
+        lista = wx.ListBox(dialogo, choices=["uno", "dos"], name="Lista")
+        tema.poner_fuente_de_lista(lista, 12)
+        alto_texto = lista.GetCharHeight()
+        with mock.patch.object(
+                lista, "GetCharHeight",
+                side_effect=AssertionError("usó la vuelta de emergencia")):
+            alto = gui_construccion._alto_fila_lista(lista)
+        self.assertGreater(alto, alto_texto)
 
 
 if __name__ == "__main__":

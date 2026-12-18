@@ -289,9 +289,10 @@ def ajustar_alto_chat(frame) -> None:
         return
     cliente = lista.GetClientSize().height
     ancho, alto = frame.GetSize()
+    # Tope de seguridad: evita crecer sin fin si nunca llega a seis filas.
     if cliente <= 0 or alto > 1200:
         return
-    alto_fila = _alto_fila_lista(lista) + 4
+    alto_fila = _alto_fila_lista(lista)
     falta = 6 * alto_fila - cliente
     if falta <= 0:
         return
@@ -308,7 +309,7 @@ def _alto_fila_lista(lista) -> int:
         u32.SendMessageW.restype = ctypes.c_ssize_t
         alto = int(u32.SendMessageW(lista.GetHandle(), 0x01A1, 0, 0))
         if alto > 0:
-            return alto
+            return alto + 4
     except Exception as error:
         logger.debug("no se pudo medir la fila de la lista: %s", error)
     return max(1, lista.GetCharHeight())
