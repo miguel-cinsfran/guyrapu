@@ -204,6 +204,26 @@ class ClienteHablaAlEsperar(ClienteFalso):
         return datos
 
 
+class ClienteHablaAntes(ClienteFalso):
+    """El gesto trae habla y foco; la espera trae otra habla y otro foco."""
+
+    def __init__(self, nombres, foco):
+        super().__init__(nombres)
+        self.foco = foco
+        self.hablo = False
+
+    def esperar_frase(self, frase, desde, plazo_s=5.0):
+        self.hablo = True
+        return {"oida": True,
+                "eventos": [{"tipo": "habla", "texto": "otra cosa"}]}
+
+    def foco_completo(self):
+        foco = self.foco if self.hablo else self._foco()
+        return {"ok": True, "foco": foco,
+                "primer_plano": {"pid": self.pid,
+                                 "nombre": "Ventana del carril"}}
+
+
 def ventana(nombres, acciones=()):
     return {"nombre": "prueba", "titulo": "Prueba", "pid": 7,
             "primero": nombres[0], "acciones": list(acciones)}
@@ -292,6 +312,20 @@ class TestAccion(unittest.TestCase):
         accion = [p for p in datos["pasos"] if p["fase"] == "accion"][0]
         self.assertEqual(accion["habla"], [{"tipo": "habla", "texto": "listo"}])
         self.assertEqual(accion["foco"], foco)
+
+    def test_la_habla_del_paso_no_se_cambia_por_lo_que_traiga_la_espera(self):
+        nombres = ["Uno", "Dos"]
+        foco = {"nombre": "Dos", "rol_nombre": "LISTITEM", "hwnd": 99}
+        cliente = ClienteHablaAntes(nombres, foco)
+        datos = recorrido.conducir(
+            cliente, ventana(nombres, [{
+                "control": "Dos", "gesto": "escape", "espera": "otra cosa"}]),
+            dormir=_sin_dormir)
+        accion = [p for p in datos["pasos"] if p["fase"] == "accion"][0]
+        self.assertEqual(accion["habla"][0]["texto"], "listo")
+        self.assertEqual(accion["foco"]["hwnd"], 2)
+        self.assertEqual(accion["foco"]["rol_nombre"], "PUSH_BUTTON")
+        self.assertEqual(accion["espera_dicho"], "otra cosa")
 
     def test_sin_espera_no_llama_a_esperar_frase(self):
         nombres = ["Uno"]
