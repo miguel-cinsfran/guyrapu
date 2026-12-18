@@ -10,6 +10,7 @@ ventana es agregar una entrada.
 
 from __future__ import annotations
 
+from guyrapu.ai import ventana_ia
 from guyrapu.core.eventos_sonido import CATALOGO, FAMILIAS, NOMBRES
 from guyrapu.core.idioma import _
 from guyrapu.downloads.opciones_formato import (
@@ -156,6 +157,7 @@ VENTANAS = (
         "menu": "Interacción > Mensajes automáticos",
         "titulo": "Interacción",
         "primero": _VACIO_PROGRAMADOS,
+        "acciones": _menu_de_lista(_VACIO_PROGRAMADOS, "Agregar", "Agregar"),
     },
     {
         "nombre": "comandos",
@@ -212,6 +214,9 @@ VENTANAS = (
         "menu": "Ver > Preguntar a la IA sobre la imagen…",
         "titulo": _("Preguntar a la IA"),
         "primero": "Mensaje",
+        "acciones": _menu_de_lista(
+            _(ventana_ia.FILA_GUIA), "Ver mensaje completo…",
+            "Ver mensaje completo…\tEnter"),
     },
     {
         "nombre": "voces",

@@ -346,24 +346,31 @@ class TestVentanas(unittest.TestCase):
             + [{"control": "Formato:", "gesto": "tab", "espera": calidad}])
 
     def test_historial_abre_su_menu_contextual(self):
+        from guyrapu.ai import ventana_ia
         from guyrapu.core.idioma import _
 
         por_nombre = {entrada["nombre"]: entrada
                       for entrada in ventanas_app.VENTANAS}
-        entrada = por_nombre["historial"]
-        menu, abrir, cierre = entrada["acciones"][-3:]
-        primera = _("&Conectar").replace("&", "")
-        self.assertEqual(
-            (menu["control"], menu["gesto"], menu["espera"]),
-            (entrada["primero"], "shift+f10", "Contexto"))
-        self.assertEqual(
-            (abrir["control"], abrir["gesto"], abrir["espera"]),
-            ("Contexto", "downArrow", primera))
-        self.assertEqual(
-            (cierre["control"], cierre["gesto"], cierre["espera"]),
-            ("Conectar\tEnter", "escape", entrada["primero"]))
-        self.assertNotIn("acciones", por_nombre["ia"])
-        self.assertNotIn("acciones", por_nombre["interaccion"])
+        casos = {
+            "historial": (por_nombre["historial"]["primero"],
+                          _("&Conectar").replace("&", ""), "Conectar\tEnter"),
+            "interaccion": (por_nombre["interaccion"]["primero"],
+                            _("A&gregar").replace("&", ""), "Agregar"),
+            "ia": (_(ventana_ia.FILA_GUIA), _("Ver mensaje completo…"),
+                   "Ver mensaje completo…\tEnter"),
+        }
+        for nombre, (vacio, primera, opcion) in casos.items():
+            with self.subTest(nombre=nombre):
+                menu, abrir, cierre = por_nombre[nombre]["acciones"][-3:]
+                self.assertEqual(
+                    (menu["control"], menu["gesto"], menu["espera"]),
+                    (vacio, "shift+f10", "Contexto"))
+                self.assertEqual(
+                    (abrir["control"], abrir["gesto"], abrir["espera"]),
+                    ("Contexto", "downArrow", primera))
+                self.assertEqual(
+                    (cierre["control"], cierre["gesto"], cierre["espera"]),
+                    (opcion, "escape", vacio))
 
     def test_cada_pagina_de_interaccion_se_puede_pedir_sola(self):
         for pedida in ("palabras", "encuestas", "preguntas", "medios"):
