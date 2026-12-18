@@ -1,11 +1,11 @@
-<!-- original: es/MANUAL.md 71a2363a2e03ef884f2ccc0b34ba107bed3aa120 -->
+<!-- original: es/MANUAL.md 84da894835d1806d75165a9991ba4e296a04568b -->
 # Guyrapu, user manual
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/MANUAL.md).
 
 Guyrapu reads the chat of YouTube and TikTok live streams aloud, and controls OBS Studio and Restream from the keyboard. It is designed for people who are blind or have low vision and stream, and it is tested with NVDA.
 
-Version 3.0.0 beta 10 · Windows 10 and 11 · [News](CHANGELOG.md)
+Version 3.0.0 beta 11 · Windows 10 and 11 · [News](CHANGELOG.md)
 
 ## Installation
 

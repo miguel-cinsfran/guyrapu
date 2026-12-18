@@ -1,9 +1,9 @@
-<!-- original: es/CHANGELOG.md 54606083e2b36a9cfaef375282d3c4cba175cc2d -->
+<!-- original: es/CHANGELOG.md 5ff1f09f2648a29e9ac827ab1f145b319c8aa735 -->
 # What's new in Guyrapu
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/CHANGELOG.md).
 
-## 3.0.0 beta 11, unreleased
+## 3.0.0 beta 11, December 2026
 
 An AI application on the computer can check and control Guyrapu. OBS layouts support a background, web pages can be added and the active window can be captured, and *Report a problem…* builds a report for GitHub.
 

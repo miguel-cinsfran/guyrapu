@@ -1,6 +1,6 @@
 # Novedades de Guyrapu
 
-## 3.0.0 beta 11, sin publicar
+## 3.0.0 beta 11, diciembre de 2026
 
 Una aplicación de IA del equipo puede consultar y manejar Guyrapu. Los diseños de OBS admiten un fondo, se pueden agregar páginas web y capturar la ventana activa, y *Informar de un problema…* arma un informe para GitHub.
 
