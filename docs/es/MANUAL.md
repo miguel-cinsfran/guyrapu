@@ -171,260 +171,203 @@ puede usar, y `Mayús+F10` abre el menú con la tecla de cada acción.
 
 ## <a id="voces"></a>Voces y sonidos
 
-Guyrapu lee con SAPI 5 y OneCore, que vienen con Windows, y con ElevenLabs,
-que requiere una cuenta. Las voces de Phonon y de Piper se instalan desde
-*Administrar voces*, en el menú *Voz* o desde el botón del mismo nombre en
-*Preferencias*, categoría *Voces*, y aparecen en esa categoría una vez
-instaladas. El motor y la voz se eligen ahí. La velocidad, el volumen y el
-tono se ajustan con deslizadores anchos, como el
-deslizador del volumen de la música y el de los medios. *Probar voz* reproduce
-una muestra con cualquier motor. Las voces locales dicen su idioma. La voz secundaria puede
-usar otro motor. Si una voz local falla o ElevenLabs falla por la red o por
-falta de saldo, Guyrapu lee con la *Voz de Windows de respaldo* y lo avisa una
-vez. Con Phonon o Piper se elige
-también la salida de audio de la voz del chat, por ejemplo los auriculares,
-para que no entre al directo. La voz se elige en *Preferencias*, categoría
-*Voces*: el menú *Voz* no tiene submenú para elegir voz.
+Guyrapu lee con SAPI 5 y OneCore, de Windows, y con ElevenLabs, que necesita una cuenta. El motor y la voz se eligen en *Preferencias*, categoría *Voces*, donde se ajustan velocidad, volumen y tono. *Probar voz* reproduce una muestra con cualquier motor. Las voces locales dicen su idioma; la voz secundaria puede usar otro motor.
 
-Cada tipo de mensaje, evento y aviso tiene su sonido. En la categoría
-*Sonidos* se elige el tema, *Predeterminado* o *Suave*, y se desactiva cada
-sonido por separado. La página muestra los sonidos agrupados por familia y
-dice la familia de cada uno. Tiene menú contextual con *Reproducir sonido*,
-suena al llegar al borde con las flechas y busca al teclear, como las demás
-listas. En inglés, los nombres salen traducidos. Las esperas suenan mientras
-duran y suenan listo o error al terminar: cargar las listas del directo de
-YouTube, agregar una captura a la IA, pedir el micrófono a OBS, conectar
-Restream, iniciar sesión en YouTube, comprobar claves en *Preferencias*,
-cargar la carpeta de música y buscar actualizaciones. El sonido de espera suena
-al conectar y en las demás esperas, y no se parece al de desconectado.
+Las voces de Phonon y Piper se instalan desde *Administrar voces*, en el menú *Voz* o con el botón *Administrar voces…* de *Preferencias*, categoría *Voces*, y aparecen ahí. Con Phonon o Piper se elige también la salida de audio de la voz del chat, por ejemplo auriculares, para que no entre al directo.
 
-*Licencias de las voces*, en el menú *Ayuda*, abre en el navegador la licencia
-de cada paquete de voces que se puede descargar.
+Si falla una voz local, o ElevenLabs por la red o falta de saldo, Guyrapu lee con la *Voz de Windows de respaldo* y lo avisa una vez. *Licencias de las voces*, en el menú *Ayuda*, abre en el navegador la licencia de cada paquete descargable.
 
 ### Administrar voces
 
-*Administrar voces…*, en el menú *Voz*, abre la ventana del mismo nombre.
-También se abre desde el botón *Administrar voces…* de *Preferencias*,
-categoría *Voces*. Con `Tab` se recorren los controles en este orden:
-*Idioma*, *Motor de voz*, *Buscar voz*, *Voces*, *Detalles*, *Instalar*,
-*Actualizar*, *Eliminar*, *Vista previa de voz* y *Cerrar*. En *Buscar voz*,
-la flecha abajo baja a la lista de voces sin salir del cuadro. En *Voces* la
-selección es múltiple: `Intro` oye la vista previa y `Supr` elimina los
-paquetes elegidos.
+*Administrar voces…*, en el menú *Voz* o en el botón del mismo nombre de *Preferencias*, categoría *Voces*, abre esa ventana.
 
-Para instalar una o varias voces, selecciónalas en *Voces* y pulsa *Instalar*.
-Las voces elegidas se descargan e instalan juntas, con una sola espera que
-se puede cancelar. Con Phonon se instalan todas las voces del idioma juntas,
-porque el paquete es el idioma entero. *Actualizar* y *Eliminar* actúan sobre
-los paquetes ya instalados, y *Eliminar* pide confirmación.
+| Tecla | Acción |
+|---|---|
+| `Tab` | Recorrer *Idioma*, *Motor de voz*, *Buscar voz*, *Voces*, *Detalles*, *Instalar*, *Actualizar*, *Eliminar*, *Vista previa de voz* y *Cerrar* |
+| `Flecha abajo` | En *Buscar voz*, bajar a *Voces* sin cerrar el cuadro |
+| `Intro` | En *Voces*, reproducir la vista previa |
+| `Supr` | En *Voces*, eliminar los paquetes elegidos |
 
-Cada fila de *Voces* dice el nombre de la voz, su género, su idioma, la
-calidad o la edad que publica el motor, el estado del paquete y un aviso
-cuando la licencia limita el uso. *Detalles* muestra el nombre del paquete,
-el motor, la calidad de cada voz de Piper, la edad de cada voz de Phonon, el
-idioma, la cantidad de voces, el tamaño, el estado, la licencia y el uso.
-La calidad de Piper puede ser muy baja, baja, media o alta. La edad de
-Phonon puede ser joven, adulto joven, adulto, mediana edad o adulto mayor.
+1. Elige una o varias voces y pulsa *Instalar*.
+2. Espera la descarga: se instalan juntas, con una sola espera cancelable.
+3. Para paquetes instalados, usa *Actualizar* o *Eliminar*. *Eliminar* pide confirmación.
 
-El uso de cada paquete aparece en la fila como aviso y en *Detalles* con una
-frase: «Uso: libre, también comercial.», «Uso: solo no comercial. Un directo
-con ingresos es uso comercial.», «Uso: solo investigación. La voz parte de
-datos con licencia de investigación.» o «Uso: sin confirmar. La ficha de la
-voz no indica su licencia o de qué datos parte.». La licencia de cada
-paquete está en *Detalles*, con su enlace, y en *Licencias de las voces*, del
-menú *Ayuda*.
+Con Phonon, el paquete es el idioma entero y se instalan todas sus voces juntas.
 
-*Vista previa de voz* reproduce la muestra de la voz elegida, igual que
-`Intro` en la lista. En Phonon, la vista previa usa la muestra más larga de
-cada voz.
+Cada fila de *Voces* dice el nombre, el género, el idioma, la calidad o la edad que publica el motor, su estado y un aviso si la licencia limita el uso. *Detalles* muestra el paquete, el motor, la calidad de cada voz de Piper, la edad de cada voz de Phonon, el idioma, la cantidad de voces, el tamaño, el estado, la licencia y el uso.
+
+La calidad de Piper es muy baja, baja, media o alta; la edad de Phonon, joven, adulto joven, adulto, mediana edad o adulto mayor.
+
+El uso aparece en la fila como aviso y en *Detalles* con una frase: «Uso: libre, también comercial.», «Uso: solo no comercial. Un directo con ingresos es uso comercial.», «Uso: solo investigación. La voz parte de datos con licencia de investigación.» o «Uso: sin confirmar. La ficha de la voz no indica su licencia o de qué datos parte.». La licencia está en *Detalles*, con enlace, y en *Licencias de las voces*.
+
+*Vista previa de voz* reproduce la muestra elegida, igual que `Intro` en la lista. En Phonon usa la más larga de cada voz.
 
 ### Las familias de sonidos
 
-Las familias aparecen en este orden, y cada una dice qué clase de aviso
-suena con ella:
+Cada mensaje, evento y aviso tiene un sonido. En *Preferencias*, categoría *Sonidos*, se elige el tema, *Predeterminado* o *Suave*, y cada sonido se calla por separado. *Sonidos* tiene menú contextual con *Reproducir sonido*.
 
-- *Completado*: lo que pediste salió bien. *Texto copiado* suena con
-  `copiar.wav`, y el resto de la familia usa el mismo archivo: *Acción
-  completada*, *Voz cambiada*, *Mensaje enviado*, *Comentario publicado*,
-  *Acción de moderación*, *Cola de lectura vaciada*, *Clip guardado*,
-  *Captura agregada*, *Búsqueda con resultados*, *Búsqueda sin resultados*,
-  *Descarga agregada a la cola* y *Actualización lista para instalar*.
-- *Error*: lo que pediste no se pudo hacer. *Error* suena con `error.wav`, y
-  el resto de la familia usa el mismo archivo: *Error de la IA*, *Búsqueda
-  fallida*, *Formatos no disponibles* y *Captura negra detectada*.
-- *En curso*: algo está en marcha o en espera. *Espera* suena con
-  `espera.wav`, y el resto de la familia usa el mismo archivo: *Conexión en
-  curso*, *Reproductor ocupado*, *Consulta enviada a la IA*, *Búsqueda en
-  curso*, *Carga de formatos*, *TikTok limita las consultas* y *Preparación
-  de la transmisión*.
-- *Activado*: algo se activa o vuelve. *Lectura reanudada* suena con
-  `reanudar.wav`, y *Conexión establecida*, *Grabación iniciada* y
-  *Grabación reanudada* usan el mismo archivo.
-- *Desactivado*: algo se desactiva o se detiene. *Lectura en pausa* suena con
-  `pausa.wav`, y el resto de la familia usa el mismo archivo: *Desconexión
-  del chat*, *Grabación detenida*, *Grabación en pausa*, *Consulta a la IA
-  cancelada* y *Descarga cancelada*.
-- *Advertencia*: conviene mirar algo. *Aviso general* suena con `aviso.wav`,
-  y el resto de la familia usa el mismo archivo: *Problema de la grabación*,
-  *Otros destinos de Restream*, *Atajos globales ocupados* y *Señal débil en
-  Restream*.
-- *Desconexión*: algo en directo se interrumpe o deja de responder. *Problema de la
-  transmisión* suena con `transmision_problema.wav`, y el resto de la familia
-  usa el mismo archivo: *Reconexión del directo*, *Directo con cortes
-  seguidos*, *Destino de Restream desconectado*, *Restream sin señal*, *Chat
-  desconectado*, *OBS no responde* y *Reproducción interrumpida*.
-- *Reconexión*: eso mismo vuelve. *Transmisión recuperada* suena con
-  `transmision_recuperada.wav`, y el resto de la familia usa el mismo
-  archivo: *Destino de Restream de vuelta*, *Señal de Restream recuperada*,
-  *Chat reconectado* y *OBS vuelve a responder*.
-- *Transmisión y directo*: el estado de la transmisión y del directo. *Directo
-  en curso* suena con `al_aire.wav`, *Transmisión detenida* con
-  `transmision_detenida.wav`, *Fin del directo* con `fin_directo.wav`, *Directo
-  de TikTok en pausa* con `directo_pausado.wav` y *Directo de TikTok
-  continúa* con `directo_reanudado.wav`. *Cierre confirmado del directo* y
-  *Reproducción finalizada* usan el de su familia, `fin_directo.wav`.
-- *Chat*: los mensajes y los eventos del chat. *Mensaje nuevo del chat* suena
-  con `mensaje_nuevo.wav`, *Mensaje de TikTok* con `mensaje_tiktok.wav`,
-  *Mensaje del propietario del canal* con `mensaje_propietario.wav`,
-  *Mensaje del moderador* con `mensaje_moderador.wav`, *Mensaje de una cuenta
-  verificada* con `mensaje_verificado.wav`, *Mensaje de un miembro del canal*
-  con `mensaje_miembro.wav`, *Super Chat* con `superchat.wav`, *Nuevo miembro
-  del canal* con `nuevo_miembro.wav`, *Nuevo seguidor del directo* con
-  `seguir.wav`, *Alguien compartió el directo* con `compartir.wav`, *Cofre de
-  regalos recibido* con `cofre.wav`, *Me gusta del directo* con `me_gusta.wav`,
-  *Regalo o Super Chat chico* con `regalo_chico.wav`, *Regalo o Super Chat
-  mediano* con `regalo_mediano.wav`, *Regalo o Super Chat grande* con
-  `regalo_grande.wav`,
-  *Alguien entró al directo* con `entrada.wav`, *Encuesta abierta* con
-  `encuesta.wav`, *Encuesta terminada* con `encuesta_fin.wav`, *Meta cumplida*
-  con `meta.wav`, *Batalla iniciada* con `batalla.wav` y *Batalla terminada*
-  con `batalla_fin.wav`.
-- *Descargas*: el avance y el resultado de las descargas. *Avance de
-  descarga* suena con `descarga_avance.wav`, y *Descarga iniciada* y
-  *Procesamiento de descarga* usan el mismo archivo. *Descarga quieta* suena
-  con `descarga_quieta.wav`, *Descarga completada* con
-  `descarga_completada.wav`, *Descarga fallida* con `descarga_fallida.wav`,
-  *Descarga parcial* usa `descarga_fallida.wav` y *Cola de descargas
-  terminada* suena con `cola_descargas_terminada.wav`.
-- *Inteligencia artificial*: las consultas y las respuestas de la IA. *La IA
-  está analizando* suena con `ia_analizando.wav` y *Respuesta de la IA* con
-  `ia_respuesta.wav`.
-- *Música*: lo que pasa con las canciones. *Canción cambiada* suena con
-  `musica_tema.wav`, *Fin de la cola de música* con `musica_fin.wav`, *Error
-  al reproducir la canción* con `musica_fallo.wav`, *Igualación del volumen*
-  con `musica_igualando.wav` y *Igualación del volumen completada* con
-  `musica_igualada.wav`. *Canción cambiada* se ajusta en *Preferencias*,
-  categoría *Sonidos*, y no en *Música*. Quien la tenía marcada sigue oyéndola;
-  en las instalaciones nuevas, ese sonido y el del fin de la cola de música
-  vienen desactivados.
-- *Indicadores*: los avisos de las listas, el encuadre y el micrófono.
-  *Principio o final de una lista* suena con `orilla.wav`, *Rostro fuera del
-  encuadre* con `encuadre_fuera.wav`, *Rostro de vuelta en el encuadre* con
-  `encuadre_dentro.wav`, *Micrófono con buen nivel* con `microfono_bien.wav`,
-  *Nivel del micrófono para revisar* con `microfono_revisar.wav` y *Micrófono
-  sin señal* con `microfono_sin_senal.wav`.
-- *Aplicación*: el inicio de Guyrapu y las actualizaciones. *Inicio de la
-  aplicación* suena con `app_inicio.wav` y *Actualización disponible* con
-  `actualizacion_disponible.wav`.
+| Familia | Cuándo suena |
+|---|---|
+| *Completado* | Lo que pediste se completó bien. |
+| *Error* | Lo que pediste no se pudo hacer. |
+| *En curso* | Algo está en marcha o en espera. |
+| *Activado* | Algo se activa o vuelve. |
+| *Desactivado* | Algo se desactiva o se detiene. |
+| *Advertencia* | Conviene mirar algo. |
+| *Desconexión* | Algo en directo se interrumpe o deja de responder. |
+| *Reconexión* | Eso mismo vuelve. |
+| *Transmisión y directo* | El estado de la transmisión y del directo. |
+| *Chat* | Los mensajes y los eventos del chat. |
+| *Descargas* | El avance y el resultado de las descargas. |
+| *Inteligencia artificial* | Las consultas y las respuestas de la IA. |
+| *Música* | Lo que pasa con las canciones. |
+| *Indicadores* | Los avisos de las listas, el encuadre y el micrófono. |
+| *Aplicación* | El inicio de Guyrapu y las actualizaciones. |
 
 ### Un tema propio
 
-Para armar un tema propio, copia la carpeta `sounds/themes/default` con otro
-nombre. Un archivo con el nombre de un evento suena para ese evento, por
-ejemplo `superchat.wav`. Si el tema no trae ese archivo, suena el de su
-familia dentro del mismo tema y, si tampoco está, el del tema predeterminado.
-Así puedes cambiar solo los sonidos que quieras.
+1. Copia la carpeta `sounds/themes/default` con otro nombre.
+2. Cambia o agrega archivos: cada archivo con el nombre de un sonido suena para ese sonido, por ejemplo `superchat.wav` para *Super Chat*.
+3. Si falta el archivo de un sonido, suena el de su familia en el tema o, si tampoco está, el del tema predeterminado.
+
+| Archivo | Cuándo suena |
+|---|---|
+| **Completado** | |
+| `copiar.wav` | *Texto copiado*, *Acción completada*, *Voz cambiada*, *Mensaje enviado*, *Comentario publicado*, *Acción de moderación*, *Cola de lectura vaciada*, *Clip guardado*, *Captura agregada*, *Búsqueda con resultados*, *Búsqueda sin resultados*, *Descarga agregada a la cola* y *Actualización lista para instalar*. |
+| **Error** | |
+| `error.wav` | *Error*, *Error de la IA*, *Búsqueda fallida*, *Formatos no disponibles* y *Captura negra detectada*. |
+| **En curso** | |
+| `espera.wav` | *Espera*, *Conexión en curso*, *Reproductor ocupado*, *Consulta enviada a la IA*, *Búsqueda en curso*, *Carga de formatos*, *TikTok limita las consultas* y *Preparación de la transmisión*. |
+| **Activado** | |
+| `reanudar.wav` | *Lectura reanudada*, *Conexión establecida*, *Grabación iniciada* y *Grabación reanudada*. |
+| **Desactivado** | |
+| `pausa.wav` | *Lectura en pausa*, *Desconexión del chat*, *Grabación detenida*, *Grabación en pausa*, *Consulta a la IA cancelada* y *Descarga cancelada*. |
+| **Advertencia** | |
+| `aviso.wav` | *Aviso general*, *Problema de la grabación*, *Otros destinos de Restream*, *Atajos globales ocupados* y *Señal débil en Restream*. |
+| **Desconexión** | |
+| `transmision_problema.wav` | *Problema de la transmisión*, *Reconexión del directo*, *Directo con cortes seguidos*, *Destino de Restream desconectado*, *Restream sin señal*, *Chat desconectado*, *OBS no responde* y *Reproducción interrumpida*. |
+| **Reconexión** | |
+| `transmision_recuperada.wav` | *Transmisión recuperada*, *Destino de Restream de vuelta*, *Señal de Restream recuperada*, *Chat reconectado* y *OBS vuelve a responder*. |
+| **Transmisión y directo** | |
+| `al_aire.wav` | *Directo en curso*. |
+| `transmision_detenida.wav` | *Transmisión detenida*. |
+| `fin_directo.wav` | *Fin del directo*, *Cierre confirmado del directo* y *Reproducción finalizada*. |
+| `directo_pausado.wav` | *Directo de TikTok en pausa*. |
+| `directo_reanudado.wav` | *Directo de TikTok continúa*. |
+| **Chat** | |
+| `mensaje_nuevo.wav` | *Mensaje nuevo del chat*. |
+| `mensaje_tiktok.wav` | *Mensaje de TikTok*. |
+| `mensaje_propietario.wav` | *Mensaje del propietario del canal*. |
+| `mensaje_moderador.wav` | *Mensaje del moderador*. |
+| `mensaje_verificado.wav` | *Mensaje de una cuenta verificada*. |
+| `mensaje_miembro.wav` | *Mensaje de un miembro del canal*. |
+| `superchat.wav` | *Super Chat*. |
+| `nuevo_miembro.wav` | *Nuevo miembro del canal*. |
+| `seguir.wav` | *Nuevo seguidor del directo*. |
+| `compartir.wav` | *Alguien compartió el directo*. |
+| `cofre.wav` | *Cofre de regalos recibido*. |
+| `me_gusta.wav` | *Me gusta del directo*. |
+| `regalo_chico.wav` | *Regalo o Super Chat chico*. |
+| `regalo_mediano.wav` | *Regalo o Super Chat mediano*. |
+| `regalo_grande.wav` | *Regalo o Super Chat grande*. |
+| `entrada.wav` | *Alguien entró al directo*. |
+| `encuesta.wav` | *Encuesta abierta*. |
+| `encuesta_fin.wav` | *Encuesta terminada*. |
+| `meta.wav` | *Meta cumplida*. |
+| `batalla.wav` | *Batalla iniciada*. |
+| `batalla_fin.wav` | *Batalla terminada*. |
+| **Descargas** | |
+| `descarga_avance.wav` | *Avance de descarga*, *Descarga iniciada* y *Procesamiento de descarga*. |
+| `descarga_quieta.wav` | *Descarga quieta*. |
+| `descarga_completada.wav` | *Descarga completada*. |
+| `descarga_fallida.wav` | *Descarga fallida* y *Descarga parcial*. |
+| `cola_descargas_terminada.wav` | *Cola de descargas terminada*. |
+| **Inteligencia artificial** | |
+| `ia_analizando.wav` | *La IA está analizando*. |
+| `ia_respuesta.wav` | *Respuesta de la IA*. |
+| **Música** | |
+| `musica_tema.wav` | *Canción cambiada*. |
+| `musica_fin.wav` | *Fin de la cola de música*. |
+| `musica_fallo.wav` | *Error al reproducir la canción*. |
+| `musica_igualando.wav` | *Igualación del volumen*. |
+| `musica_igualada.wav` | *Igualación del volumen completada*. |
+| **Indicadores** | |
+| `orilla.wav` | *Principio o final de una lista*. |
+| `encuadre_fuera.wav` | *Rostro fuera del encuadre*. |
+| `encuadre_dentro.wav` | *Rostro de vuelta en el encuadre*. |
+| `microfono_bien.wav` | *Micrófono con buen nivel*. |
+| `microfono_revisar.wav` | *Nivel del micrófono para revisar*. |
+| `microfono_sin_senal.wav` | *Micrófono sin señal*. |
+| **Aplicación** | |
+| `app_inicio.wav` | *Inicio de la aplicación*. |
+| `actualizacion_disponible.wav` | *Actualización disponible*. |
 
 ## Reproductor
 
-El vídeo del directo se reproduce dentro de Guyrapu, con los comandos del
-menú *Reproductor*. En un directo, cada salto dice la distancia al directo,
-por ejemplo «40 segundos por detrás del directo», y en YouTube se puede
-retroceder hasta una hora. Si la conexión falla, Guyrapu reconecta en el
-mismo punto. Si el proceso que une el vídeo y el audio se cae, lo vuelve a
-abrir solo y sigue reproduciendo en vez de quedarse en silencio.
+Guyrapu reproduce el vídeo del directo dentro de la aplicación, con los comandos del menú *Reproductor*. Cada salto dice la distancia al directo, por ejemplo «40 segundos por detrás del directo». En YouTube se retrocede hasta una hora. Si la conexión falla, Guyrapu reconecta en el mismo punto. Si el vídeo y el audio se quedan en silencio por un error, Guyrapu reabre la reproducción automáticamente.
 
-Con el foco en el vídeo, las teclas del `0` al `9` llevan la posición al 0,
-10, 20 y así hasta el 90 % del vídeo, como en YouTube. Guyrapu anuncia la
-posición a la que se movió.
+Con el foco en el vídeo, los dígitos del `0` al `9` llevan el deslizador de posición al 0, 10, 20 % y así hasta el 90 % del vídeo, como en YouTube. Guyrapu anuncia la posición a la que se movió.
 
-*Reproducir solo el audio, sin imagen*, en *Preferencias*, categoría
-*Reproductor*, viene marcada: sin imagen, los saltos son casi inmediatos.
+Se elige en *Preferencias*, categoría *Reproductor*:
+
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Reproducir solo el audio, sin imagen* | Sin imagen, saltos casi inmediatos. | Marcada |
 
 ## <a id="musica"></a>Música
 
-Guyrapu reproduce música mientras transmites. Usa la carpeta Música que
-está junto a la aplicación, o la que elijas en *Preferencias*, categoría
-*Música*. Los comandos están en el menú *Música*, y *Elegir música…* abre
-la ventana *Música*:
+Guyrapu reproduce música mientras transmites. Los comandos están en el menú *Música*; *Elegir música…* abre su ventana.
 
-- *Colecciones* muestra la *Biblioteca*, que es tu carpeta, y tus listas.
-- *Buscar* filtra mientras escribes, también sin tildes.
-- *Canciones* tiene un menú contextual para reproducir ahora, a
-  continuación o hasta el final, y para agregar a la cola o a una lista.
-- *Mostrar cola* muestra lo que va a sonar.
-- *Abrir enlace…* agrega a la cola un vídeo o una lista de YouTube.
+### La ventana Música
 
-En *Canciones*, en la cola y en los resultados del buscador se pueden elegir
-varias canciones con `Mayús` y las flechas, `Ctrl+Espacio` o `Ctrl+A`.
-*Reproducir*, *Agregar a la cola*, *Agregar a la lista* y *Eliminar* actúan
-sobre todas con un solo anuncio. Las acciones que piden una sola fila siguen
-en el menú y dicen por qué no se pueden usar. `F2` cambia el nombre de la
-lista elegida en *Colecciones*. Volver a escuchar un tema de YouTube empieza
-al instante. Si un tema no abre con la dirección guardada, Guyrapu la vuelve
-a pedir antes de saltarlo.
+*Colecciones*: *Biblioteca* (tu carpeta) y listas. *Buscar* filtra al escribir, sin tildes. *Canciones*: *Reproducir ahora*, *Reproducir a continuación*, *Reproducir todo desde aquí*, *Agregar a la cola* o *Agregar a una lista*. *Mostrar cola*: lo que sonará. *Abrir enlace…*: agrega vídeos o listas de YouTube a la cola.
 
-*Silenciar música*, en el menú *Música*, hace lo mismo que `Ctrl+Alt+M`. Con
-*Usar teclas multimedia del teclado*, las teclas de reproducir, pausar y
-canción siguiente o anterior manejan la música mientras haya temas en la
-cola, y el panel de medios de Windows muestra qué suena. Se desactiva en
-*Preferencias*, categoría *Música*.
+En *Canciones*, la cola y los resultados del buscador se eligen varias canciones con `Mayús` y las flechas o `Ctrl+Espacio`. *Reproducir*, *Agregar a la cola*, *Agregar a la lista* y *Eliminar* actúan sobre todas con un solo anuncio. Un tema ya escuchado empieza al instante; si falla el enlace guardado, lo pide antes del siguiente.
 
-Al crear o editar una lista se abre un cuadro con dos listas. En
-*Canciones de la lista*, `Supr` quita la canción y `Alt+Flecha arriba` y
-`Alt+Flecha abajo` la mueven. *Todas las canciones* muestra la carpeta con
-una casilla por canción, marcada en las que ya están en la lista: al
-marcarla o desmarcarla, la canción se agrega o se quita. Su menú tiene la
-tecla Aplicaciones y *Agregar todas a la lista*, que suma de una vez las
-canciones que muestra la búsqueda, y `Ctrl+A` selecciona todas. En las dos
-listas, `Intro` reproduce la canción.
+| Tecla | Acción |
+|---|---|
+| `F2` | Cambiar nombre de lista en *Colecciones* |
+| `Ctrl+Alt+M` | Silenciar o activar la música; *Silenciar música* |
+| `Supr` | Eliminar la canción en *Canciones de la lista* |
+| `Alt+Flecha arriba` / `Alt+Flecha abajo` | Moverla en la lista |
+| Tecla Aplicaciones | Menú de *Todas las canciones*: *Agregar todas a la lista* suma las de la búsqueda |
+| `Ctrl+A` / `Ctrl+Espacio` | Elegir canciones |
+| `Intro` | Reproducir en ambas listas |
 
-El volumen de la música se ajusta con un deslizador en *Preferencias*,
-categoría *Música*, igual que el volumen del reproductor. En esa misma
-categoría, *Bajar música mientras habla la voz* y *Bajar música mientras
-suena un medio* bajan la música sola mientras pasa una de esas cosas, y
-*Volumen de la música al bajarla* fija el volumen al que baja. De fábrica baja
-con los medios y no con la voz.
+### Listas
 
-*Igualar volumen de las canciones* hace que todas suenen con un volumen
-parecido. Cada archivo se mide una vez, con el botón *Igualar volumen* de
-la ventana *Música*, y no se modifica. Al terminar, suena un sonido y dice
-cuántas canciones quedaron igualadas. Al abrir Música, el cuadro que propone
-igualar tiene el botón *No volver a preguntar*. Entre una canción y la
-siguiente hay un fundido, que se ajusta en *Fundido entre canciones, en
-segundos*.
+Al crear o editar listas se abre un cuadro. *Todas las canciones* muestra una casilla por canción, marcada si está; al cambiarla, se agrega o elimina.
 
-El grupo *Pedidos del público* decide dónde suenan los temas que pide el
-público. De fábrica están *Antes que el resto de la cola*: suenan después del
-tema actual y de los pedidos anteriores, en orden de llegada, también con
-aleatorio. *Al final de la cola* los suma al final, y *Al momento, cortando
-el tema actual* los reproduce apenas se resuelven. Si no suena nada, el
-pedido empieza a sonar en los tres casos. El grupo también fija la duración
-máxima de un pedido, de 1 a 60 minutos (10 de fábrica), y los cupos de
-pedidos pendientes por persona, de 1 a 10 (2), y en total, de 1 a 50 (10).
-Un pedido está pendiente desde que se acepta hasta que empieza a sonar o
-sale de la cola. No se agregan temas repetidos ni títulos con palabras
-bloqueadas. Con *Responder en el chat cuando un pedido no se agrega*, marcada
-de fábrica, el rechazo se contesta en el chat de YouTube con el nombre de
-quien pidió y el motivo; en TikTok no se contesta. El aviso al streamer se
-mantiene siempre.
+### Preferencias, categoría *Música*
 
-Con *Usar atajos de música en cualquier aplicación*, los atajos de música
-funcionan también en OBS o en un juego, y esas teclas dejan de llegar a las
-demás aplicaciones.
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Carpeta de música* | Carpeta de la biblioteca. | Música, junto a la aplicación |
+| *Volumen de la música* | Ajusta el volumen. | 50 |
+| *Bajar música mientras habla la voz* | Baja al hablar. | Desmarcada |
+| *Bajar música mientras suena un medio* | Baja al sonar. | Marcada |
+| *Volumen de la música al bajarla* | Volumen al bajarla. | 30 |
+| *Igualar volumen de las canciones* | Volumen parecido. | Marcada |
+| *Fundido entre canciones, en segundos* | Duración. | 6 segundos |
+| *Usar teclas multimedia del teclado* | Manejan la música en cola; el panel de medios muestra qué suena. | Marcada |
+| *Usar atajos de música en cualquier aplicación* | Atajos en OBS o juegos, sin llegar a otras aplicaciones. En una tabla, como el Explorador de archivos, NVDA usa `Ctrl+Alt` con flechas; pulsa `NVDA+F2` antes. | Desmarcada |
 
-Donde NVDA detecta una tabla, como en el Explorador de archivos, se queda
-con Ctrl+Alt y las flechas. En ese caso, pulsa NVDA+F2 antes del atajo.
+*Igualar volumen*, en *Música*, iguala las canciones sin modificar los archivos. Suena al terminar y dice cuántas quedaron igualadas. El cuadro inicial tiene *No volver a preguntar*.
+
+### Pedidos del público
+
+1. Activa el comando de música en *Comandos*.
+2. Ajusta en *Preferencias*, categoría *Música*, grupo *Pedidos del público*.
+
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Reproducir pedidos* | Elige dónde suenan. | *Antes que el resto de la cola* |
+| *Duración máxima de un pedido, en minutos* | 1-60. | 10 minutos |
+| *Pedidos pendientes por persona* | 1-10. | 2 |
+| *Pedidos pendientes en total* | 1-50. | 10 |
+| *Responder en el chat cuando un pedido no se agrega* | Contesta en YouTube con nombre y motivo; en TikTok no. Aviso al streamer siempre. | Marcada |
+
+*Antes que el resto de la cola*: tras el tema actual y los anteriores, en orden de llegada, también con aleatorio. *Al final de la cola*: al final. *Al momento, cortando el tema actual*: apenas se resuelve. Sin nada sonando, empieza en los tres. No se agregan repetidos ni títulos bloqueados. Un pedido sigue pendiente hasta sonar o quedar fuera.
 
 ## Transmitir en directo
 
