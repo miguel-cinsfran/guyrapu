@@ -416,9 +416,6 @@ suma transiciones entre canciones.
   de pantalla o la voz elegida.
 - El micrófono dice qué dispositivo usa con
   `Alt+Mayús+M` y avisa si no recibe sonido.
-- En TikTok el usuario admite mayúsculas, el chat
-  espera al directo y el directo no se pausa.
-- `F2` separa en TikTok los espectadores actuales y totales.
 - *Preferencias*, *Sonidos* permite silenciar cada sonido y un tono avisa si
   otra aplicación usa un atajo global.
 
@@ -431,6 +428,9 @@ suma transiciones entre canciones.
 
 - El panel vuelve a OBS tras reiniciar la aplicación y la ventana
   *Transmisión* explica qué captura el directo, sin sonido.
+- En TikTok el usuario admite mayúsculas, el chat
+  espera al directo y el directo no se pausa.
+- `F2` separa en TikTok los espectadores actuales y totales.
 
 ## 2.4.1, octubre de 2026
 
