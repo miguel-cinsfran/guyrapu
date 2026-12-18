@@ -1,653 +1,375 @@
 # Novedades de Guyrapu
 
-## 3.0.0 beta 10, noviembre de 2026
+## 3.0.0 beta 11, sin publicar
 
-### Interacción
+Una aplicación de IA del equipo puede manejar Guyrapu, y OBS gana fondos en los diseños, página web y captura de la ventana activa, junto a *Informar de un problema*.
 
-- Con *Avisar al momento la primera entrada*, en *Preferencias*, categoría
-  *Eventos del directo*, la primera persona que entra al directo de TikTok se
-  anuncia enseguida, con su alerta, aunque las entradas estén agrupadas. Viene
-  marcada.
-- Al abrir *Probar sin directo…* con OBS cerrado, Guyrapu avisa de que lo que
-  va al vídeo no se verá y ofrece *Abrir OBS* antes de empezar, o *Continuar
-  sin OBS*.
+### Novedades
 
-### Música
+#### Aplicaciones de IA
 
-- El comando de fábrica `!music`, con el alias `!musica` en español, deja pedir
-  un tema con un enlace de YouTube o con su nombre y lo suma a la cola de
-  música. Viene desactivado: se activa en *Comandos*.
-- En *Preferencias*, categoría *Música*, grupo *Pedidos del público*, eliges
-  *Al final de la cola*, *Antes que el resto de la cola* o *Al momento,
-  cortando el tema actual* para decidir cuándo suenan los pedidos. Tienen
-  límite por persona y en total, no se repiten y contestan en el chat cuando
-  no se agregan.
+Una aplicación de IA del equipo, como Claude Code, puede manejar Guyrapu desde la categoría *Aplicaciones de IA* de *Preferencias*. Estas son las acciones que ofrece:
 
-### Chat
+- Leer el estado de la aplicación y el manual.
+- Ver, describir y mirar en imagen las escenas de OBS, con descripción de la IA de Guyrapu si no puede ver imágenes.
+- Crear, duplicar, cambiar de nombre y eliminar escenas, y agregar, retirar y transformar fuentes, además de cambiar lo que capturan.
+- Aplicar diseños y disposiciones guardadas, con deshacer.
+- Manejar el audio, el micrófono, la monitorización, la cámara y su fondo virtual.
+- Cambiar los ajustes de un perfil de OBS y los de Guyrapu: voces, eventos, lectura, cola, música, directo, descargas, IA, cámara y clips.
+- Armar un informe de un problema.
 
-- La lista del chat tiene el filtro *Comandos*, en *Filtro de mensajes* del
-  menú *Chat*, que muestra solo los mensajes que piden un comando, como
-  `!risa`.
+Las fuentes nuevas en una escena al aire entran ocultas hasta comprobar qué muestran, y la casilla *Agregar fuentes y cambiar lo que capturan mientras transmites* decide si puede cambiar lo que capturan. La aplicación de IA nunca toca la clave de transmisión. El aviso de cada cambio nombra la aplicación que lo hizo, y se elige avisar con sonido y texto, solo con sonido o no avisar.
+
+#### OBS
+
+- *Página web…* figura en *Agregar fuente…*.
+- El fondo de un diseño admite imagen, vídeo o una fuente que cubre el vídeo detrás de lo demás.
+- La casilla *Captura de ventana que sigue la ventana activa* muestra la aplicación que se está usando o la pantalla completa.
+- `Ctrl+Alt+Mayús+D` vuelve a aplicar el último diseño, y *Mantener diseño de la escena al aire* devuelve a su lugar lo que se mueve en la escena al aire.
+- *Guardar disposición…* y *Fondo de la cámara* están en la pestaña *Escena*.
+- El estado del directo dice qué parte de los fotogramas del último minuto tuvo retraso.
+
+#### Ayuda
+
+- *Informar de un problema…* arma un informe sin datos personales ni lo que escribe el público, y lo abre en GitHub, lo copia o lo guarda.
+
+#### Interacción
+
+- En *Probar sin directo…*, `Ctrl+Mayús+F2` y *Describir cómo se ve* describen cómo quedó en el vídeo lo último que se mandó.
+
+### Cambios
+
+- *Estado (F2)* y *Eventos del directo* de *Preferencias* son listas que se recorren con las flechas.
+- Las voces de Phonon tienen una entonación más variada.
+- *Dividida en dos* deja las dos partes juntas en vertical, y en *Imagen en imagen* la cámara va en la esquina del juego.
+- Con la captura que sigue la ventana activa, las capturas quedan siempre en el mismo lugar.
+- Cualquier fuente de navegador que muestre el panel de Guyrapu cuenta como chat en el vídeo.
+- Si otra aplicación mueve las fuentes, Guyrapu deja de mantener el diseño y lo avisa.
+- Un valor de `config.ini` fuera de lo permitido se corrige al más cercano.
+- El manual y estas novedades están reescritos, más cortos y con las opciones en tablas.
 
 ### Arreglos
 
-- Si OBS deja de responder en el directo, al volver ya no aparecen de golpe
-  las alertas de hace más de un minuto.
+- Las voces de Phonon no hacen un chasquido al empezar cada mensaje y leen «$ 5» como «5 dólares».
+- En *Sonidos*, marcar con `Espacio` después de buscar por la letra funciona.
+- Al mover una fuente con las flechas se oye dónde quedó.
+- El chat en franja, su tamaño y deshacer funcionan aunque el chat del vídeo tenga otro nombre.
+- Cambiar el tamaño de una fuente con marco funciona.
+
+## 3.0.0 beta 10, noviembre de 2026
+
+Avisos y pedidos de música.
+
+### Novedades
+
+- *Avisar al momento la primera entrada* anuncia al primero en TikTok aunque las entradas estén agrupadas.
+- *Probar sin directo…* sin OBS avisa y ofrece *Abrir OBS* o *Continuar sin OBS*.
+- Comando `!music`, alias `!musica`: pide un tema por enlace o nombre y lo suma a la cola. Se activa en *Comandos*.
+- *Pedidos del público*: cuándo suenan (al final, antes que el resto o al momento) y límite por persona y total.
+- No se repiten y contestan en el chat si no se agregan.
+- Filtro *Comandos* del menú *Chat* para mensajes que piden comando.
+
+### Arreglos
+
+- Tras una interrupción de OBS, las alertas de más de un minuto no aparecen juntas.
 
 ## 3.0.0 beta 9, noviembre de 2026
 
+Correcciones en Preferencias y Phonon.
+
 ### Arreglos
 
-- Abrir *Preferencias* en la página *Lectura* ya no da un error en el
-  programa empaquetado.
-- En un equipo cuyo procesador no admite las voces de Phonon, probar o elegir
-  una avisa el motivo y sigue con la voz de Windows, en vez de cerrar el
-  programa.
+- *Preferencias*, página *Lectura*, ya no da error en la aplicación empaquetada.
+- Equipo sin voces de Phonon: aviso del motivo y voz de Windows sin cerrarla.
 
 ## 3.0.0 beta 8, noviembre de 2026
 
-### Interacción
+Avisos, volumen y atenuación de música.
 
-- Durante el directo, Guyrapu anuncia cuándo una encuesta tiene 10 segundos y
-  qué opción va ganando, cuándo una meta llega a la mitad y cuándo está cerca
-  del objetivo. Si lo pides, dice también qué alerta se mostró en el vídeo y
-  de quién es. Cada encuesta, meta y alerta tiene una casilla para callar
-  estos avisos.
-- Las metas de me gusta de TikTok siguen el número que muestra TikTok, con
-  los me gusta que llegaron antes de conectar el chat.
+### Novedades
 
-### Medios
+- Encuestas a diez segundos y metas a mitad y cerca del objetivo.
+- Casilla para callar avisos en encuestas, metas y alertas. Las alertas dicen qué se mostró.
+- Metas de me gusta de TikTok con su número y los me gusta previos.
+- Volumen por medio y *Escuchar* con la igualación y volumen del directo.
+- *Crear comando*, en *Medios*, con medio y nombre sugerido. Queda en *Comandos*.
+- La música baja sola con voz o un medio, con casillas en *Preferencias*.
 
-- Cada medio de sonido o vídeo tiene su volumen en su cuadro. *Escuchar* lo
-  hace sonar con la misma igualación y el mismo volumen general que en el
-  directo.
-- *Crear comando*, en la página *Medios*, abre el cuadro de comando con el
-  medio elegido y un nombre sugerido. Al aceptar, el comando queda en
-  *Comandos*.
+### Cambios
 
-### Voces y sonidos
-
-- Los deslizadores de velocidad, volumen y tono de las voces, de volumen de la
-  música y de volumen de los medios son más anchos.
-
-### Música
-
-- La música baja sola mientras habla la voz o suena un medio en el vídeo. Las
-  casillas *Bajar música mientras habla la voz* y *Bajar música mientras
-  suena un medio* están en *Preferencias*, categoría *Música*, junto a
-  *Volumen de la música al bajarla*. De fábrica baja con los medios y no con
-  la voz.
+- Deslizadores de voces, música y medios más anchos.
 
 ## 3.0.0 beta 7, noviembre de 2026
 
-### Interacción
+Páginas nuevas y comandos con opciones.
 
-- Las páginas se reparten por cuándo sale algo: *Comandos* para lo que
-  escribe el público, *Alertas* para lo que pasa en el directo y *Mensajes
-  automáticos* para lo que sale solo cada tanto. Después vienen *Encuestas*,
-  *Preguntas* y *Metas*, y al final *Medios*, *Estilos* y *Palabras
-  bloqueadas*.
-- *Disparadores* se llama *Alertas*. Lo que antes respondía a comandos,
-  palabras o atajos pasó solo a *Comandos*, y las alertas siguen con los
-  eventos del directo.
-- Los comandos admiten la palabra al principio o en cualquier parte del
-  mensaje, alias, permiso, esperas y un atajo `Ctrl+Alt+Mayús` con un número
-  del 1 al 9, también *Solo con el atajo*.
-- Comandos, alertas y mensajes automáticos comparten la sección *Contenido*,
-  con *Texto*, *Mostrar en*, *Medio*, *Segundos en pantalla* y *Estilo*.
-  Para guardar hace falta un texto o un medio.
-- El cuadro del comando se ordena en dos columnas, como el de la alerta:
-  *Activación* a la izquierda y *Contenido* y *Permiso y espera* a la
-  derecha. Entra entero en pantallas de 768 píxeles de alto.
-- Los comandos y los mensajes automáticos pueden mostrar un medio de la
-  carpeta Medios. Las alertas también pueden escribir en el chat.
-- *Probar sin directo* dice en *Resultados* qué respondió a cada envío y, si
-  nada respondió, el motivo.
+### Novedades
 
-### Medios
+- Comandos con palabra en cualquier parte, alias, permiso, esperas, atajo `Ctrl+Alt+Mayús` del 1 al 9 y *Solo con el atajo*.
+- Medios de Medios en comandos y mensajes automáticos. Las alertas escriben en el chat.
+- *Resultados* de *Probar sin directo* con respuesta por envío y motivo si no hay.
+- Carpeta Medios con *Abrir carpeta*, imágenes, GIF, vídeos y sonidos. Los anteriores se mudan solos.
+- `F1` y *Ayuda* abren el manual en la sección de cada página.
+- Listas vacías dicen qué aparece y cómo agregar el primero.
 
-- Los medios viven en la carpeta Medios, junto a la aplicación, con el botón
-  *Abrir carpeta*. Se admiten imágenes, GIF, vídeos y sonidos. Los medios de
-  versiones anteriores se mudan solos.
+### Cambios
 
-### Accesibilidad
-
-- `F1` y el botón *Ayuda* abren el manual en la sección de cada página de
-  Interacción.
-- Las listas vacías dicen qué aparece en ellas y cómo agregar el primer
-  elemento.
+- Páginas (*Comandos*, *Alertas*, *Mensajes automáticos*) y luego *Encuestas*, *Preguntas*, *Metas*, *Medios*, *Estilos* y *Palabras bloqueadas*.
+- *Disparadores* pasa a *Alertas*. Lo de comandos, palabras o atajos queda en *Comandos*.
+- *Contenido* común en comandos, alertas y mensajes: *Texto*, *Mostrar en*, *Medio*, *Segundos en pantalla* y *Estilo*.
+- Cuadros de comandos y alertas en dos columnas y a 768 píxeles.
 
 ## 3.0.0 beta 6, noviembre de 2026
 
-### Interacción
+Interacción reúne la automatización del directo y nuevos motores de voz.
 
-- La ventana *Interacción* reúne en páginas los mensajes automáticos, los
-  comandos del chat, las encuestas, las preguntas, los disparadores, las
-  metas, los medios, los estilos del vídeo y las palabras bloqueadas. Se abre
-  con *Abrir Interacción…* o `Ctrl+Mayús+A` y recuerda la última página.
-- Cada mensaje automático tiene nombre y elige si sale en el chat, en el
-  vídeo o en los dos. Se pueden duplicar, ordenar, escuchar, exportar e
-  importar. Los del vídeo entran animados en OBS, quedan sus segundos, salen
-  uno por vez y respetan la cantidad mínima de mensajes del chat entre uno y
-  otro. `F2` dice qué hay en el vídeo.
-- Los comandos del chat contestan: cuando el público escribe uno, la
-  respuesta sale en el vídeo y, si el comando lo pide, en el chat de YouTube.
-  *Pausar comandos* o `Ctrl+Alt+Mayús+C` deja de contestar todos a la vez, y
-  `F2` dice cuántos respondió Guyrapu y cuál fue el último. La lista de
-  comandos que pide el público se edita como uno más, con su palabra, de
-  fábrica `!commands`, y `!comandos` en español y portugués.
-- Las encuestas se preparan en Interacción con pregunta, opciones, duración y
-  destino del resultado. El público vota con `!1`, `!2` y así desde cualquier
-  chat, se ven en el vídeo con sus votos y su tiempo, y se cierran con
-  `Ctrl+Alt+Mayús+E` o solas al cumplirse el tiempo.
-- El público deja preguntas con `!pregunta` o `!q`. La página *Preguntas*
-  muestra la cola, permite mostrar una en el vídeo y `Ctrl+Alt+Mayús+R` lee la
-  siguiente desde cualquier programa.
-- Los disparadores responden a comandos del chat, eventos del directo, regalos
-  concretos de TikTok y palabras o emojis en los mensajes. Muestran su medio
-  en el vídeo, solo o con una tarjeta que dice cuánto llegó, qué regalo fue,
-  qué escribió la persona y cuántas veces salió. Pueden tener un atajo global
-  `Ctrl+Alt+Mayús` más un número del 1 al 9.
-- Las metas cuentan me gusta, seguidores, miembros, regalos o Super Chats,
-  avisan al cumplirse con un sonido y una tarjeta en el vídeo, y pueden
-  mostrar su avance fijo, por ejemplo «Seguidores: 12 de 50».
-- *Medios* reúne imágenes, GIF, vídeos y sonidos con su descripción y su
-  duración. Se escuchan antes de usarlos, *Describir imagen* pide una frase a
-  la inteligencia artificial, los sonidos y vídeos se igualan al agregarlos y
-  un volumen general los equilibra con la voz y el juego.
-- Los estilos del vídeo se crean, se duplican, se exportan y se importan, y
-  cada uno puede ser el predeterminado de los mensajes automáticos, los
-  comandos, los disparadores, las encuestas o las metas. *Probar* arma la
-  tarjeta fuera del aire y dice dónde sale y si tiene problemas de fuente o
-  de contraste.
-- Las palabras bloqueadas se tapan en el nombre y el texto del público que
-  muestran las respuestas de los comandos, y un texto hecho casi todo de
-  símbolos no se muestra.
-- *Probar sin directo* ensaya mensajes, Super Chats y regalos sin salir al
-  aire y muestra en OBS cómo responden los comandos, los disparadores, la
-  encuesta y las metas, sin publicar nada en los chats.
-- Los atajos globales `Ctrl+Alt+Mayús` pausan, omiten y vacían lo que sale en
-  el vídeo, silencian los medios, activan el modo pánico, activan o desactivan
-  los mensajes automáticos y dicen el estado de la interacción, aunque el
-  foco esté en otro programa.
-- Los cuadros de comandos, disparadores, metas y mensajes automáticos dicen
-  *Tipo:* en lugar de «Qué cuenta:» y *Mostrar en:* en lugar de «Dónde
-  sale:».
+### Novedades
 
-### Chat
+#### Interacción
 
-- *Buscar en el chat* encuentra un texto en los mensajes y lleva al mensaje.
-  *Participación en el chat* muestra cuántos mensajes escribió cada persona,
-  suma sus regalos y Super Chats, se puede ordenar por regalos y guarda el
-  resumen al terminar el directo.
-- *Traducir chat* lee y muestra traducidos los mensajes en otro idioma,
-  con el idioma original al final. Viene desactivada.
-- Los Super Chats y stickers de YouTube suenan según su monto, con los tres
-  sonidos de los regalos de TikTok: chico, mediano y grande.
-- Los mensajes que son comandos o votos tienen su modo de lectura y de
-  fábrica se ven en la lista sin leerse.
-- En TikTok, los nombres con letras decorativas se leen como texto normal,
-  cada persona que sigue se anuncia una vez por directo y al reconectar no se
-  repiten comentarios.
-- El aviso de mensajes descartados dice que están en la lista del chat y que
-  `F10` sube la velocidad de la voz para seguir el ritmo.
+- Ventana *Interacción* (`Ctrl+Mayús+A`): mensajes automáticos, comandos, encuestas, preguntas, alertas, metas, medios, estilos y palabras bloqueadas.
+- Mensajes automáticos: destino chat, vídeo o ambos, duplicar, ordenar, escuchar, exportar, importar, animación en OBS y `F2`.
+- Comandos contestan en vídeo y YouTube. `F2` con cuántos y cuál último. Pausa con `Ctrl+Alt+Mayús+C`.
+- Lista de comandos del público editable, con `!commands` y `!comandos`.
+- Encuestas: pregunta, opciones, duración y destino. Votos `!1` y `!2`. Cierre con `Ctrl+Alt+Mayús+E` o al tiempo.
+- Preguntas con `!pregunta` o `!q`. Cola en *Preguntas*. Lectura con `Ctrl+Alt+Mayús+R`.
+- Alertas por comandos, eventos, regalos de TikTok, palabras o emojis. Medio o tarjeta y atajo `Ctrl+Alt+Mayús`.
+- Metas de me gusta, seguidores, miembros, regalos o Super Chats. Sonido, tarjeta y avance fijo.
+- Medios: imágenes, GIF, vídeos y sonidos, descripción, duración, escucha previa, *Describir imagen* con IA y volumen general.
+- Estilos de vídeo: crear, duplicar, exportar, importar, predeterminados por tipo y *Probar* con fuente y contraste.
+- Palabras bloqueadas en nombres y textos de comandos. Textos casi todo símbolos ocultos.
+- *Probar sin directo*: ensayo de mensajes, Super Chats y regalos y vista en OBS de respuestas.
+- Atajos `Ctrl+Alt+Mayús`: pausar, omitir, vaciar vídeo, silenciar medios, modo pánico, mensajes automáticos y estado.
 
-### Voces y sonidos
+#### Chat
 
-- Phonon y Piper aparecen como motores en *Preferencias, Voces* cuando tienes
-  voces descargadas. La voz secundaria puede usar otro motor, *Probar voz*
-  funciona con todos y las voces locales dicen su idioma. Si una voz local
-  falla, el mensaje se lee con la voz de Windows y avisa una vez.
-- Con Phonon o Piper se elige la salida de audio de la voz del chat, por
-  ejemplo los auriculares, para que no entre al directo. El menú *Voz* ya no
-  tiene submenú para elegir voz: la voz se elige en Preferencias.
-- El sonido «Canción terminada» se llama «Fin de la cola de música», y la
-  casilla de pasar de canción está en *Preferencias, Sonidos* como «Canción
-  cambiada». Quien la tenía marcada sigue oyéndola; en instalaciones nuevas
-  ese sonido y el del fin de la cola vienen desactivados.
-- Más esperas suenan mientras duran y suenan listo o error al terminar, y el
-  sonido de espera no se parece al de desconectado.
-- *Licencias de las voces*, en el menú *Ayuda*, abre en el navegador la
-  licencia de cada paquete de voces que se puede descargar.
-- Hay más voces de Piper, entre ellas Daniela (Argentina) y Claude (México),
-  de calidad alta, y la voz femenina de Sharvard. Cada voz dice si su licencia
-  limita el uso, por ejemplo «uso no comercial».
-- *Administrar voces*, en el menú *Voz*, se recorre como *Música*: primero el
-  motor de voz, después *Buscar voz* y la lista de sus voces. Desde la lista
-  se instalan una o varias juntas, con una sola espera que se puede cancelar.
-  *Administrar voces* dice la calidad de cada voz de Piper y la edad de cada
-  voz de Phonon, como las publica cada motor, y la vista previa de Phonon usa
-  la muestra más larga de cada voz.
-- La velocidad, el volumen y el tono de las voces, y el volumen de la música
-  y de los medios, se ajustan con un deslizador, como el volumen del
-  reproductor.
+- *Buscar en el chat* y *Participación en el chat*: mensajes, regalos, Super Chats y resumen.
+- *Traducir chat* con el idioma original al final.
+- Super Chats y stickers de YouTube según su monto, con tres sonidos de regalos de TikTok.
+- Comandos y votos con lectura propia. De fábrica, sin leerse.
+- TikTok: nombres decorativos como texto normal, seguidor anunciado una vez y sin comentarios repetidos al reconectar.
+- Aviso de descartados con la lista y `F10` para acelerar la voz.
 
-### Panel de OBS y transmisión
+#### Voces y sonidos
 
-- *Transmitir en directo* y *Finalizar directo* desde el panel hacen lo mismo
-  que los botones principales, incluso cerrar el directo de YouTube. *Pausar
-  grabación* avisa cuando no hay grabación en curso.
-- Si OBS tarda en conectar o deja de responder, Guyrapu avisa y sigue cuidando
-  el directo en vez de abandonarlo, y con el directo en el aire los avisos de
-  problemas no abren un cuadro encima del juego.
-- Si se pierde la conexión con YouTube, Guyrapu avisa al cerrarse y finaliza
-  el directo solo cuando vuelve la conexión, aunque la aplicación esté
-  cerrada. Al transmitir a YouTube y TikTok a la vez, *Copiar enlace del
-  directo* copia los dos enlaces.
-- Antes de transmitir, si la cortina de pantalla de NVDA dejaría negra una
-  captura, Guyrapu lo avisa y ofrece cambiar el método a Windows 10.
-- Los comandos *Crear versión vertical*, *Probar equipo*, *Probar conexión*,
-  *Abrir directo*, *Abrir página* y *Silenciar música* son más cortos.
-- En el menú de transformar una fuente, «Llenar el vídeo» se llama «Estirar al
-  vídeo», como en OBS.
-- *Grabaciones y clips* suena al llegar a la orilla, busca al teclear, abre
-  con doble clic y muestra la tecla de cada acción del menú. Las escenas
-  también tienen orilla y doble clic.
+- Phonon y Piper como motores en *Preferencias, Voces*. Voz secundaria con otro motor, *Probar voz* con todos, idioma local y falla releída con Windows.
+- Salida de audio del chat con Phonon o Piper. Menú *Voz* sin submenú.
+- «Canción terminada» a «Fin de la cola de música». Casilla «Canción cambiada», desactivados en instalaciones nuevas.
+- Esperas con sonido mientras duran y éxito o error al terminar. Distintas de desconectado.
+- Más voces de Piper (Daniela, Claude, Sharvard femenina) con licencia y *Licencias de las voces*.
+- *Administrar voces* como *Música*: motor, *Buscar voz* y lista, instalación en lote cancelable, calidad y edad de voces.
 
-### Música
+#### Panel de OBS y transmisión
 
-- Se pueden elegir varias canciones a la vez con Mayús y las flechas,
-  Ctrl+Espacio o Ctrl+A, y agregarlas o eliminarlas juntas. *Todas las
-  canciones* tiene menú con *Agregar todas a la lista* y Ctrl+A selecciona
-  todas.
-- Las teclas multimedia manejan la música mientras haya temas en la cola y el
-  panel de medios de Windows muestra qué suena. Se desactiva en Preferencias,
-  Música.
-- `F2` cambia el nombre de la lista elegida, volver a escuchar un tema de
-  YouTube empieza al instante y un tema que no abre vuelve a pedir la
-  dirección antes de saltarse.
-- El cuadro que propone igualar el volumen al abrir Música tiene *No volver a
-  preguntar* en vez de una casilla.
+- *Transmitir en directo* y *Finalizar directo* desde el panel como los botones. *Pausar grabación* avisa si no hay grabación.
+- OBS lento o sin respuesta: aviso y el directo sigue. En el aire, avisos sin cuadro.
+- YouTube perdido: aviso al cerrarse y finalización al volver, aunque la aplicación esté cerrada. *Copiar enlace del directo* copia ambos.
+- Cortina de NVDA que dejaría negra una captura: aviso y método de Windows 10.
+- *Grabaciones y clips*: sonido al final, búsqueda al teclear y doble pulsación. Escenas también.
 
-### Inteligencia artificial
+#### Música
 
-- *Agregar captura* también toma el fotograma del reproductor, con OBS abierto
-  o cerrado, y `Ctrl+Mayús+F2` lo describe sin OBS. En modo solo audio lo
-  dice.
-- `Ctrl+S` o el menú de la conversación guardan la conversación entera en un
-  archivo de texto. `Ctrl+C` copia el mensaje elegido y la lista suena al
-  llegar a la orilla.
-- La inteligencia artificial cita tal como está escrito el texto que se lee
-  en la imagen, y las respuestas salen más parejas entre consultas con los
-  modelos que lo permiten.
+- Varias canciones con `Mayús`, `Ctrl+Espacio` o `Ctrl+A` para agregar o eliminar juntas. *Todas las canciones* con *Agregar todas*.
+- Teclas multimedia con cola y panel de medios de Windows. Se desactiva en *Preferencias*.
+- `F2` cambia el nombre de la lista, repetir un tema de YouTube es instantáneo y un tema que no abre pide enlace antes de omitirse.
 
-### Accesibilidad y listas
+#### Inteligencia artificial
 
-- Los botones y listas que cargan o esperan siguen en el recorrido con `Tab` y
-  dicen su estado en vez de desaparecer, en Preferencias, Restream, OBS,
-  Descargas, Música, inteligencia artificial, comentarios y cuadros de
-  fuentes.
-- El menú contextual de las listas muestra la tecla de cada acción, y las
-  acciones que no se pueden usar siguen en él y dicen por qué. `Mayús+F10`
-  abre el menú en la lista de comentarios. Con un chat conectado, el campo
-  del enlace sigue en el recorrido con `Tab` y se puede leer; para cambiarlo
-  hay que desconectar.
-- Las listas suenan al llegar a la orilla y buscan al teclear, entre ellas
-  *Sonidos*, *Grabaciones y clips*, *Recientes*, la conversación con la
-  inteligencia artificial y el Historial.
-- `F1` abre el manual en la sección de la ventana abierta. Los atajos fijos
-  de Preferencias se alcanzan con `Tab` y dicen que no se pueden cambiar. Los
-  resultados de las pruebas y el resumen del asistente de perfiles se cierran
-  con Escape.
+- *Agregar captura* del fotograma del reproductor con OBS abierto o cerrado, `Ctrl+Mayús+F2` sin OBS y aviso en solo audio.
+- `Ctrl+S` o el menú guardan la conversación en texto. `Ctrl+C` copia el mensaje.
+- Cita literal de la imagen y respuestas más parejas entre consultas con los modelos.
 
-### Diseño de las ventanas
+#### Accesibilidad y listas
 
-- Los cuadros de comandos, mensajes automáticos, encuestas, estilos, medios,
-  metas y disparadores, y *Probar sin directo*, son más amplios y siguen todos
-  la misma forma. El cuadro de disparadores se divide en tres secciones.
-- En el panel de OBS, las pestañas *Escena* y *Audio* ponen la etiqueta encima
-  de cada lista y los botones en fila, como en el resto de la aplicación. Los
-  botones de *Interacción* y de *Perfiles de OBS* tienen el mismo ancho y forman
-  columnas parejas.
-- Los cuadros de perfiles y de pruebas del panel de OBS son más amplios y
-  ordenados, con la acción principal destacada. Lo mismo pasa con los cuadros
-  para agregar fuentes, aplicar diseños, configurar el micrófono y cambiar el
-  tamaño de una fuente.
-- Los cuadros para redactar un comentario, abrir un enlace, editar una lista de
-  música, elegir un formato, transmitir con *Restream* y el aviso de versión
-  nueva son más amplios, con un orden más claro y el botón principal bien
-  visible. *Preguntar a la IA* abre más grande y deja la conversación a la
-  vista. La ventana principal conectada se puede achicar en pantallas bajas y
-  el chat usa la misma letra que el resto de la ventana.
+- Botones y listas con carga o espera siguen con `Tab` y dicen su estado en las ventanas.
+- Menú contextual con la tecla de cada acción, no disponibles explicadas y `Mayús+F10` en comentarios.
+- Campo del enlace con chat conectado: se lee con `Tab` y se cambia al desconectar.
+- Listas con sonido al final y búsqueda al teclear: *Sonidos*, *Grabaciones y clips*, *Recientes*, IA e Historial.
+- `F1` abre el manual en la sección. Atajos fijos de *Preferencias* sin cambio.
+- Pruebas y resumen del asistente de perfiles se cierran con `Esc`.
 
-### Otros cambios
+### Cambios
 
-- La cuota estimada de YouTube se mantiene al día sola con los costos que
-  publica Google, una vez por semana.
-- Si el proceso que une el vídeo y el audio de un directo se cae, el
-  reproductor reconecta solo en vez de quedarse en silencio.
-- Al abrir el historial, OBS, Restream o los ajustes de perfil, el foco queda
-  en el primer control útil.
-- Los comandos que abren un cuadro terminan en puntos suspensivos, y los
-  botones *Cancelar* y *Cerrar* tienen letra de acceso.
-- NVDA dice el nombre de la lista de resultados y de la lista de descargas
-  del Administrador de descargas.
-- Si una descarga deja de avanzar durante dos minutos, Guyrapu la corta y
-  avisa con un error, y *Reintentar* la retoma. Si se pierde la conexión, el
-  error lo dice sin mostrar un código.
-- *Mostrar más* del buscador y *Cargar más* y *Recargar comentarios* se
-  alcanzan siempre con `Tab` y dicen cuando no hay más.
+- Cuadros de comandos, alertas, metas y mensajes automáticos con *Tipo:* y *Mostrar en:*.
+- «Llenar el vídeo» pasa a «Estirar al vídeo».
+- *Crear versión vertical*, *Probar equipo*, *Probar conexión*, *Abrir directo*, *Abrir página* y *Silenciar música* más cortos.
+- Cuadro de igualar volumen con *No volver a preguntar* en vez de casilla.
+- Cuadros más amplios, botones en fila y deslizadores más anchos.
+- Reproductor que reconecta solo si se cae el proceso de vídeo y audio.
+- Foco en el primer control útil al abrir historial, OBS, Restream o ajustes.
+- NVDA dice el nombre de resultados y descargas del Administrador de descargas.
+- Descarga parada dos minutos: error y *Reintentar*. Sin conexión, sin código.
+- *Mostrar más*, *Cargar más* y *Recargar comentarios* con `Tab` y aviso cuando no hay más.
 
 ## 3.0.0 beta 5, noviembre de 2026
 
-- Los sonidos cambiaron y hay que volver a aprenderlos. Ahora se agrupan por
-  familias, y un tema propio sigue sonando con sus archivos.
+Los sonidos cambiaron y hay que volver a aprenderlos, por familias y con archivos de un tema propio.
 
-### Panel de OBS
+### Novedades
 
-- El *Panel de OBS* ya no dice que una fuente ajustada con un diseño se sale
-  del vídeo cuando entra completa. Al describir una fuente, dice primero si
-  se ve y qué hacer para ajustarla al vídeo.
-- Guyrapu ya no se congela al pulsar `Tab` en el *Panel de OBS* mientras
-  espera a OBS o después de que OBS dejó de responder, y el panel siempre se
-  puede cerrar.
-- En la pestaña *Escena* del *Panel de OBS*, cada fuente dice su posición con
-  las mismas palabras que el cuadro de tamaño y posición, sin «cerca de», dice
-  primero si tiene un problema (oculta, tapada o fuera del vídeo) y ya no
-  repite el tipo cuando es igual al nombre.
-- Editar en el *Panel de OBS* un perfil que no es el que está en uso ya no
-  cambia el perfil de OBS ni lo deja cargando.
-- Cambiar de perfil desde Guyrapu ya no deja a OBS esperando con un cuadro de
-  reiniciar cuando los perfiles tienen distinta frecuencia de audio.
+- Avisos de OBS entre desconexión y reconexión, en el idioma de la aplicación.
+- Más avisos con sonido: error, advertencia y fin o corte. Activar, desactivar, cambiar título, agregar destino de Restream y preparar YouTube.
+- Página *Sonidos* con cada sonido, su familia y nombres en inglés traducidos.
+- Tema propio sin sonido para evento nuevo usa el de su familia o predeterminado.
+- Fin de la igualación de volumen: sonido y número de canciones.
+- Al describir una fuente: si se ve y cómo ajustarla al vídeo.
+- YouTube y TikTok a la vez: *Anunciar estado* y `F2` con espectadores de ambas.
 
-### Inteligencia artificial
+### Cambios
 
-- Al actualizar la lista de modelos de la inteligencia artificial, Guyrapu
-  avisa si el modelo elegido no responde con tu clave o es de pago, sin
-  esperar a la primera pregunta.
+- Sonidos por familias: lo que funciona bien suena igual en la aplicación y errores, advertencias, curso, activar, desactivar, desconexión o reconexión.
+- Pestaña *Escena*: posición con palabras del cuadro de tamaño y posición, sin «cerca de», y primero oculta, tapada o fuera del vídeo.
 
-### Chat y estado
+### Arreglos
 
-- Cuando transmites a YouTube y TikTok a la vez, *Anunciar estado* y `F2`
-  dicen los espectadores de las dos plataformas.
-- Si el chat de YouTube o de TikTok se corta solo en pleno directo, suena a
-  desconexión, y al volver, a reconexión, distinto de cuando lo conectas tú.
-  Un fallo que la app reintenta sola ya no suena a error.
-
-### Sonidos
-
-- Cuando OBS deja de responder y cuando vuelve, el aviso suena como una
-  desconexión y una reconexión, y sale en el idioma de la aplicación.
-- Más avisos tienen sonido, y los que tenían uno equivocado ahora suenan
-  según lo que pasó: error si lo pedido no se pudo hacer, advertencia si
-  conviene mirar algo, y el fin o el corte de lo que se mira en el
-  reproductor. Entre ellos, activar, desactivar, cambiar el título y agregar
-  un destino de Restream, y los errores al preparar el directo de YouTube.
-- Los sonidos se ordenan por familias: lo que sale bien suena igual en toda
-  la app, igual que los errores, lo que está en curso, lo que se activa y se
-  desactiva, las advertencias y lo que se desconecta y se reconecta. Hay
-  menos sonidos que aprender.
-- La página *Sonidos* de *Preferencias* muestra los sonidos ordenados por
-  familia y dice la familia de cada uno. En inglés, los nombres salen
-  traducidos.
-- Un tema de sonidos propio que no trae el sonido de un evento nuevo suena
-  con el de su familia en ese tema o, si no está, con el del tema
-  predeterminado, en vez de quedar en silencio.
-
-### Música
-
-- Cuando la igualación del volumen termina, se avisa con un sonido y cuántas
-  canciones quedaron igualadas.
+- *Panel de OBS*: ya no dice que una fuente ajustada con diseño queda fuera al entrar completa.
+- Sin congelación con `Tab` esperando a OBS. Siempre se puede cerrar.
+- Editar un perfil no activo no cambia el perfil de OBS ni lo deja cargando.
+- Cambiar de perfil desde Guyrapu no deja a OBS esperando reinicio por frecuencia de audio distinta.
+- Chat de YouTube o TikTok interrumpido: sonido de desconexión y reconexión al volver.
+- Error reintentado por la aplicación: ya no suena a error.
+- Modelos de IA actualizados: aviso si el modelo no responde o es de pago.
 
 ## 3.0.0 beta 4, noviembre de 2026
 
-- Antes de transmitir a TikTok con un perfil de OBS que no tiene clave de
-  transmisión, Guyrapu lo avisa y dice dónde escribirla en OBS: *Ajustes*,
-  *Emisión*. Antes el directo no empezaba y el aviso no decía por qué.
-- *Mostrar OBS* ya no deja colgado Guyrapu cuando OBS no responde: avisa
-  que OBS está trabado y que puedes esperar o cerrarlo con *Cerrar OBS*.
-- Los cuadros de error y de aviso que todavía mostraban los botones en el
-  idioma de Windows ahora los muestran en el idioma de la app.
+Avisos antes de transmitir y abrir OBS.
+
+### Novedades
+
+- Antes de transmitir a TikTok con perfil de OBS sin clave, Guyrapu avisa y dice dónde escribirla en *Ajustes*, *Emisión*.
+
+### Arreglos
+
+- *Mostrar OBS* ya no deja colgado Guyrapu si OBS no responde: avisa y ofrece esperar o *Cerrar OBS*.
+- Los cuadros de error y aviso muestran los botones en el idioma de la aplicación.
 
 ## 3.0.0 beta 3, noviembre de 2026
 
-### Transmitir en horizontal y vertical a la vez
+OBS vertical, perfiles y pruebas del equipo.
 
-- Un perfil de Restream puede tener la orientación *Horizontal y vertical a
-  la vez*. Con el plugin Vertical Canvas de Aitum instalado en OBS, el
-  horizontal va directo a YouTube y el vertical a los demás destinos del
-  perfil, como TikTok. Por eso el perfil tiene que incluir YouTube.
-- La primera vez, Guyrapu prepara la salida del plugin, y si OBS está
-  abierto lo cierra y lo vuelve a abrir. Antes de cada directo copia al
-  lienzo vertical las versiones verticales de tus escenas, y cuando cambias
-  de escena, el vertical pasa a la suya.
-- Si el vertical se interrumpe, suena un aviso y el horizontal sigue. Guyrapu lo
-  vuelve a intentar cada 30 segundos y avisa cuando vuelve.
+### Novedades
 
-### Perfiles de OBS
+#### Transmisión
 
-- La pestaña *Perfiles* del *Panel de OBS* lista los perfiles de OBS y dice
-  para qué se usa cada uno. Desde ahí se cambia de perfil, se crean, se
-  duplican y se eliminan, y *Editar ajustes…* cambia el vídeo, la
-  transmisión, la grabación y el audio, incluido el dispositivo de
-  monitoreo.
-- *Usar para…* elige si un perfil se usa para transmitir en horizontal, en
-  vertical o para grabar. Lo mismo se elige en *Preferencias*, categoría
-  *OBS*. Guyrapu pasa a ese perfil al transmitir o grabar, y vuelve al
-  anterior al terminar o si cancelas el directo.
-- *Preparar perfiles…* crea los tres perfiles, comprueba qué ajustes
-  funcionan bien en tu PC y los deja asignados, sin tocar los perfiles que
-  ya tenías.
-- En *Perfiles de OBS*, `Supr` elimina el perfil, `Intro` abre sus ajustes
-  y la tecla Aplicaciones abre un menú con las mismas acciones que los
-  botones. Sin perfiles, la lista dice cómo crear uno, y un perfil nuevo
-  abre sus ajustes al crearlo.
+- Perfil de Restream con orientación *Horizontal y vertical a la vez*: Vertical Canvas envía horizontal a YouTube y vertical al resto.
+- Prepara el complemento, reabre OBS si hace falta y copia escenas verticales al lienzo. Sigue la escena elegida.
+- Vertical interrumpido: aviso, horizontal sigue, reintento cada 30 segundos y aviso al volver.
 
-### Probar el equipo y la conexión
+#### Perfiles
 
-- *Probar el equipo…*, en la pestaña *General*, graba unos segundos con el
-  perfil en uso para ver si la PC pierde fotogramas. Si los pierde, busca
-  ajustes más livianos que funcionen y ofrece guardarlos en el perfil. Con
-  el plugin Vertical Canvas, la prueba puede grabar también el lienzo
-  vertical. Las grabaciones de la prueba se borran al terminar.
-- *Probar la conexión…* hace un directo privado de prueba en YouTube, que
-  nadie ve y que se borra solo, para saber qué tasa de bits admite tu
-  conexión. Después ofrece guardarla en el perfil.
-- Al terminar un directo, Guyrapu dice cuántos fotogramas se perdieron, si
-  fue por la red, por el codificador o por el dibujo de la escena, y qué
-  cambiar en el perfil para el próximo.
-- Las pruebas del equipo y de la conexión, y *Preparar perfiles…*, muestran
-  su avance en una ventana con un sonido de espera, y si fallan dejan el
-  error escrito en ella. Los errores de lo que inicias salen siempre en un
-  cuadro.
+- Pestaña *Perfiles*: listar, cambiar, crear, duplicar y eliminar.
+- *Editar ajustes…*: vídeo, transmisión, grabación, audio y monitorización.
+- *Usar para…*: horizontal, vertical o grabación, también en *Preferencias, OBS*. Cambia al transmitir o grabar y vuelve.
+- *Preparar perfiles…*: tres, comprobación de ajustes y asignación sin tocar existentes.
+- Lista: `Supr`, `Intro` y Aplicaciones. Perfil nuevo abre ajustes. Lista vacía indica cómo crear uno.
 
-### Escenas verticales
+#### Pruebas
 
-- *Crear la versión vertical*, en el menú contextual de una escena, arma una
-  copia de la escena con las mismas fuentes y un diseño vertical. Al
-  transmitir en vertical, esa copia sale al aire, y al terminar vuelve la
-  escena que había.
-- *Aplicar diseño…* se adapta a un lienzo vertical: *Dividida en dos* apila
-  las fuentes arriba y abajo, y el chat en franja va abajo. Hay un reparto
-  nuevo, a la medida de la primera fuente, y en *Automático* la cámara llena
-  su lugar.
+- *Probar el equipo…*: graba segundos, avisa pérdida de fotogramas y ofrece ajustes livianos. Con Vertical Canvas graba el lienzo vertical.
+- Grabaciones de prueba borradas al terminar.
+- *Probar la conexión…*: directo privado en YouTube que se borra solo, tasa de bits y oferta de guardarla.
+- Al terminar un directo: fotogramas perdidos, causa y qué cambiar en el perfil.
+- Pruebas y *Preparar perfiles…*: sonido de espera y error escrito si fallan.
 
-### Chat
+#### Escenas
 
-- Con un perfil de Restream que tiene YouTube y TikTok, *Chat que lee
-  Guyrapu* ofrece *YouTube y TikTok*, elegida de entrada en los perfiles
-  nuevos. Los dos chats se leen en la misma lista, y cada fila dice de qué
-  plataforma es.
-- Con un perfil de Restream que lee YouTube y TikTok, el chat de TikTok ya
-  no se pierde si TikTok empieza antes que YouTube o si tarda en dar los
-  datos de un directo recién empezado. Guyrapu espera hasta 3 minutos, avisa
-  una vez que TikTok todavía no deja leer el chat y, si se agota el tiempo,
-  dice la causa.
-- En *Eventos del directo*, *Sonido propio de cada plataforma* elige si los
-  mensajes de TikTok tienen su sonido siempre, solo con varios chats o
-  nunca, y *Anunciar qué plataforma tiene cada mensaje cuando hay varios
-  chats* hace que la voz también lo diga.
-- Cada evento del directo puede leerse con *Voz principal sin sonido* o *Voz
-  secundaria sin sonido*.
+- *Crear la versión vertical*: copia la escena con diseño para el directo vertical. Al terminar vuelve la anterior.
+- *Aplicar diseño…* al lienzo vertical: *Dividida en dos* apila fuentes y pone el chat en franja al fondo. *Automático*: la cámara ocupa su lugar.
+- Reparto nuevo a la medida de la primera fuente.
 
-### Música y grabaciones
+#### Chat
 
-- El editor de listas de música tiene dos listas. En *Canciones de la
-  lista*, las canciones se reproducen, se quitan y se ordenan con el
-  teclado, y *Todas las canciones* marca con una casilla las que ya están en
-  la lista. Una canción ya no puede repetirse en una lista.
-- En *Grabaciones y clips*, *Abrir carpeta* abre la carpeta de la
-  grabación. Si OBS convierte la grabación a MP4 al terminar, la lista
-  muestra y abre el MP4.
+- Perfil con YouTube y TikTok: *Chat que lee Guyrapu* lee los dos en una lista, con plataforma por fila.
+- Chat de TikTok no perdido si empieza antes o tarda: espera tres minutos y dice la causa al agotarse.
+- *Sonido propio de cada plataforma* elige cuándo suenan los mensajes de TikTok. *Anunciar qué plataforma tiene cada mensaje* lo dice la voz.
+- Cada evento: *Voz principal sin sonido* o *Voz secundaria sin sonido*.
 
-### Otros cambios
+#### Música
 
-- Las sesiones de YouTube y de Restream y las claves guardadas en la
-  aplicación se guardan cifradas con tu cuenta de Windows. Si copias la
-  carpeta de la aplicación a otro equipo, tendrás que volver a iniciar sesión.
-- La ventana principal aparece antes al abrir la aplicación.
-- Gemini acepta las claves nuevas que empiezan con «AQ.».
-- Las listas *Fuentes* y *Fuentes de audio* del *Panel de OBS* dicen qué
-  falta cuando están vacías.
-- En Restream, la lista de perfiles tiene un botón por acción, y las listas
-  de destinos, perfiles y eventos dicen qué falta cuando están vacías. Las
-  listas con acciones suenan al llegar a un borde y saltan al elemento que
-  empieza con las letras que escribes.
-- *Preferencias* abre más rápido: cada categoría se prepara la primera vez
-  que la eliges.
-- Al transmitir a TikTok con Restream, si la cuenta de Restream también va a
-  mandar el directo a otros destinos encendidos, la confirmación de antes
-  de empezar lo dice, con un sonido propio y el foco en *Cancelar*, y
-  sugiere elegir un perfil de Restream.
-- Hay un comando nuevo, *Cerrar OBS*, en el menú *OBS* y en la pestaña
-  *General* del *Panel de OBS*. Cierra OBS sin forzarlo, así no pregunta
-  por el modo seguro al volver a abrirlo. Si OBS está transmitiendo o
-  grabando, no lo cierra y avisa.
+- Editor de listas: *Canciones de la lista* (reproducir, eliminar, ordenar). *Todas las canciones* con marca. Sin repetir.
+- *Grabaciones y clips*: *Abrir carpeta* y, si OBS convierte a MP4, la lista abre el MP4.
+
+#### Otros
+
+- *Cerrar OBS* en *OBS* y *General* del panel: cierre sin forzar, sin modo seguro y aviso si transmite o graba.
+- Claves y sesiones cifradas con Windows: copiar la aplicación a otro equipo pide iniciar sesión otra vez.
+- Gemini acepta claves «AQ.». La ventana principal aparece antes.
+- Listas de Fuentes y audio con qué falta. Destinos, perfiles y eventos de Restream suenan al borde y buscan al teclear.
+- Lista de perfiles de Restream: un botón por acción.
+- *Preferencias* más rápido: cada categoría se prepara una vez.
+- TikTok con Restream hacia otros destinos activos: confirmación con sonido propio, foco en *Cancelar* y perfil sugerido.
 
 ### Arreglos
 
-- `Intro` vuelve a funcionar en *Recientes*, *Grabaciones y clips*, el
-  historial, la conversación con la IA, los perfiles y los eventos de
-  Restream, y la lista de escenas del *Panel de OBS*.
-- Las casillas con nombre propio, como *Creado para niños* o los destinos de
-  un perfil de Restream, vuelven a leerse como casillas, con su estado.
-- La lista de perfiles de Restream nombra YouTube también cuando el perfil
-  tiene otros destinos.
-- El *Panel de OBS* abierto mientras OBS se inicia se carga cuando OBS
-  termina de abrirse, y los botones de grabación dicen el estado correcto.
-  Si una acción del panel falla, los botones vuelven a quedar activos.
-- Guyrapu ya no puede hacer que OBS se cierre al cambiar de perfil.
-- Probar una voz en *Preferencias* ya no congela la ventana.
-- Una clave de IA con un formato distinto del que Guyrapu espera ya no se
-  rechaza sin más: avisa y deja usarla de todos modos, por si el proveedor
-  cambió el formato.
-- La lista *Fuentes* ya no dice que una captura nueva, o una fuente de una
-  escena que no está al aire, no muestra imagen cuando en realidad sí
-  funciona.
-- *Probar la conexión…* ya no se corta después del primer intento con un
-  error de OBS: vuelve a intentarlo y sigue con el siguiente. Si la sesión
-  de YouTube caducó, lo dice en lenguaje llano y explica cómo volver a
-  iniciarla.
-- Guyrapu ya no dice que OBS no responde cuando OBS está cerrado.
-- Al terminar la transmisión, Guyrapu dice bien cuánto duró aunque OBS
-  informe cero.
-- Si OBS se cerró mal la última vez, Guyrapu lo abre sin que pregunte por el
-  modo seguro.
+- `Intro` funciona en *Recientes*, *Grabaciones y clips*, historial, IA, perfiles y eventos de Restream y escenas.
+- Casillas con nombre propio con estado. Lista de perfiles de Restream nombra YouTube aunque haya otros destinos.
+- Panel abierto durante el inicio de OBS se carga al abrirse. Acción fallida reactiva botones.
+- Ya no cierra OBS al cambiar de perfil ni congela *Preferencias* al probar voz. Clave de IA con otro formato avisa y permite usarla.
+- *Fuentes* ya no dice que captura nueva o fuente fuera del aire no muestra imagen.
+- *Probar la conexión…* reintenta tras error de OBS y dice si sesión de YouTube caducó.
+- Ya no dice que OBS no responde si está cerrado.
+- Duración real al terminar aunque OBS informe cero. OBS cerrado mal se abre sin preguntar el modo seguro.
 
 ## 3.0.0 beta 2, noviembre de 2026
 
-### El nombre nuevo
+Primera versión Guyrapu: OBS, transmisión, descargas y chat.
 
-YTChat TTS pasa a llamarse Guyrapu. La 2.5.1 no ofrece esta beta: descarga el
-ZIP, descomprímelo en una carpeta nueva y copia en ella la carpeta `data` de
-la versión anterior. La aplicación es `Guyrapu.exe`.
+### Novedades
 
-- Los accesos directos del escritorio, del menú Inicio y de la barra de tareas
-  pasan solos a `Guyrapu.exe` y conservan su tecla. La fuente del chat en OBS
-  se renombra sola a *Chat en el vídeo*.
+#### OBS
 
-### Panel de OBS
+- *General*: transmisión, grabación, escena y micrófono. `F1` abre el manual.
+- *Escena*: fuentes con posición, espacio y visibilidad. *Agregar fuente…* captura ventana, cámara, imagen o chat.
+- *Audio*: fuentes y filtros con *Silenciar*, *Probar nivel*, *Filtros…* y *Escuchar*.
+- *Aplicar diseño…* reparte la escena. `Ctrl+F3` encuadre, `Ctrl+Mayús+F3` avisos del rostro, `Alt+F3` oculta cámara.
+- Dos pulsaciones de `Ctrl+F3` guían con pitidos.
 
-- En el *Panel de OBS*, *General* reúne el estado de la transmisión, la
-  grabación, la escena y el micrófono, y `F1` abre el manual. La pestaña
-  *Escena* reúne la lista de *Fuentes*: cada fila dice dónde está, qué parte
-  del vídeo ocupa y si se ve, y *Agregar fuente…* captura una ventana o agrega
-  una cámara, una imagen o el chat en el vídeo.
-- La pestaña *Audio* lista las fuentes y sus filtros, y *Silenciar*, *Probar
-  nivel*, *Filtros…* y *Escuchar* actúan sobre la elegida. *Aplicar diseño…*
-  reparte la escena de una vez, y `Ctrl+F3` dice el encuadre de la cámara,
-  `Ctrl+Mayús+F3` activa o desactiva los avisos del rostro, y `Alt+F3` oculta
-  o muestra la cámara. Si pulsas `Ctrl+F3` dos veces, una guía de pitidos te
-  indica hacia dónde moverte.
+#### Restream
 
-### Transmitir en directo
+- *Transmitir a* con *TikTok*, *YouTube* y perfiles de Restream. El perfil activa canales, título y clave.
+- Perfil con *YouTube, el canal de tu sesión de Google* crea el directo y Restream lo reenvía.
+- *Chat que lee Guyrapu* elige YouTube o TikTok.
+- Restream (`Ctrl+Mayús+R`) con *Cuenta*, *Destinos*, *Perfiles* y *Eventos*. *Eventos* con próximos, directo e historial.
+- Restream sin señal de OBS, recuperada, débil o destino desconectado: aviso propio.
 
-- *Transmitir a* muestra *TikTok*, *YouTube* y cada perfil de Restream. Con un
-  perfil, Guyrapu activa solo sus canales, les pone su título y escribe la
-  clave en el perfil de OBS, y al terminar los canales vuelven a como estaban.
-- Un perfil con *YouTube, el canal de tu sesión de Google* crea el directo con
-  los datos que escribes, y Restream lo reenvía. *Chat que lee Guyrapu* elige
-  qué chat se lee si el perfil tiene YouTube y TikTok.
+#### Grabaciones
 
-### Restream
+- *Grabación* sin transmitir. *Grabaciones y clips* con clips y menú para abrir archivo o carpeta, copiar ruta o eliminar.
+- *Grabar también al transmitir* graba en directo. *Guardar clip* (`Alt+Mayús+R`) guarda 30 o 60 segundos.
+- Con *Permitir !clip en el chat*, cualquiera guarda un clip con `!clip`.
 
-- La ventana de Restream (`Ctrl+Mayús+R`) tiene cuatro pestañas. *Cuenta*
-  conecta o desconecta la cuenta, *Destinos* activa o desactiva un canal y le
-  cambia el título, y *Perfiles* guarda a qué destinos se transmite y con qué
-  orientación.
-- *Eventos* lista los próximos, los que están en directo y el historial.
-  Durante el directo, avisa con sonido propio si Restream pierde la señal de
-  OBS o la recupera, si es débil o si un destino se desconecta.
+#### Chat
 
-### Grabaciones y clips
+- TikTok: entradas en una fila y me gusta por persona en otra con cantidad.
+- Encuestas al abrir y cerrar, metas al cumplirse y batallas al iniciar y terminar. `F2` dice cómo van.
+- Cada evento elige modo en *Eventos del directo*. El chat en vídeo omite avisos.
 
-- La pestaña *Grabación* del *Panel de OBS* graba sin transmitir, y
-  *Grabaciones y clips* reúne lo grabado y los clips. Su menú contextual abre
-  el archivo o su carpeta, copia la ruta o lo elimina de la lista.
-- *Grabar también al transmitir*, en el menú *Transmisión*, graba mientras
-  dura el directo. *Guardar clip* (`Alt+Mayús+R`), en el menú *OBS*, guarda
-  los últimos 30 o 60 segundos, y con *Permitir !clip en el chat* cualquiera
-  guarda un clip escribiendo `!clip`.
+#### Descargas
 
-### Chat y eventos del directo
+- *Música* con *Colecciones*, *Buscar*, *Canciones* y cola. *Igualar volumen de las canciones* deja parejas.
+- *Administrador de descargas*: *Buscar en YouTube* y *Descargas*. `Intro` descarga y `Espacio` lo pone en música.
+- Resultados con título, canal, duración, vistas y fecha. *Elegir formato…* con resoluciones.
+- *Preferencias, Descargas*: carpeta, nombre de archivos y canal de yt-dlp.
 
-- En TikTok, las entradas se juntan en una fila, como «Ana, Beto y Caro
-  entraron», y los me gusta de cada persona en otra con la cantidad. *Agrupar
-  entradas* y *Agrupar me gusta* vienen marcadas en *Preferencias*, categoría
-  *Eventos del directo*.
-- Las encuestas se anuncian al abrirse y cerrarse, las metas al cumplirse y
-  las batallas al empezar y terminar. `F2` dice cómo van.
-- Cada evento tiene su modo en *Eventos del directo*: *Voz principal*, *Voz
-  secundaria*, *Solo sonido*, *Solo en la lista* o *Desactivado*. El chat en
-  el vídeo deja fuera los avisos y muestra solo los mensajes y los regalos.
+### Cambios
 
-### Música y descargas
-
-- La ventana *Música* reúne *Colecciones*, *Buscar*, *Canciones* y la cola, e
-  *Igualar volumen de las canciones* deja todas a un volumen parecido.
-- El *Administrador de descargas* tiene dos pestañas: *Buscar en YouTube*
-  busca o pega un enlace, y *Descargas* reúne la cola y el historial. `Intro`
-  descarga un vídeo y `Espacio` lo pone a sonar en la música.
-- Los resultados muestran título, canal, duración, vistas y fecha, y *Elegir
-  formato…* muestra las resoluciones de ese vídeo. En *Preferencias*,
-  *Descargas*, se elige la carpeta, el nombre de los archivos y el canal de
-  actualización de yt-dlp.
-
-### Otros cambios
-
-- También está en inglés. El idioma se elige en *Preferencias*, *General*, y
-  se aplica al reiniciar.
-- Sin conexión, la ventana principal muestra *Recientes* (`Alt+S`) con los
-  diez últimos directos y vídeos.
-- *Canal de actualización*, en *General*, elige entre *Estable* y *Beta*, y la
-  ventana de actualización muestra las novedades de las versiones intermedias.
-- *Mostrar avisos importantes también en un cuadro de mensaje* muestra en un
-  cuadro el resultado de lo que haces. `F2` dice la cuota diaria de YouTube usada y, dos veces seguidas,
-  abre la ventana *Estado de la sesión*.
+- «YTChat TTS» pasa a Guyrapu y la aplicación es `Guyrapu.exe`.
+- La 2.5.1 no ofrece esta beta: ZIP en carpeta nueva y copia `data` anterior.
+- Accesos directos a `Guyrapu.exe` con su tecla. Fuente del chat a *Chat en el vídeo*.
+- Idioma en *Preferencias, General*, al reiniciar.
+- Sin conexión, *Recientes* (`Alt+S`) con diez últimos directos y vídeos.
+- *Canal de actualización*: *Estable* o *Beta*, con novedades intermedias.
+- *Mostrar avisos importantes en un cuadro de mensaje* con resultado.
+- `F2` con cuota diaria y, dos veces seguidas, *Estado de la sesión*.
 
 ### Arreglos
 
-- Algunos vídeos de YouTube no se abrían al primer intento o decían «Fin del
-  vídeo». La aplicación espera a que YouTube deje disponible el vídeo y, si
-  falla, lo dice.
-- Cuando TikTok frena las consultas, la aplicación ya no lo toma por un
-  directo que no aparece: avisa que TikTok está limitando las consultas y
-  espera medio minuto. Cuando el chat de TikTok se reconecta, la lista ya no
-  se vacía.
-- En *Descargas*, una descarga que espera se lee «en cola» y usa el formato y
-  la carpeta que había al agregarla. Un directo que se interrumpe se vuelve a
-  conectar sin interrumpir el reproductor, hasta tres veces en diez minutos.
-- `F2` dice el singular: «1 regalo» y «1 Super Chat».
+- Vídeos de YouTube esperan a estar disponibles antes de abrirse, sin «Fin del vídeo».
+- TikTok limitando consultas: aviso y espera medio minuto, sin tomarlo por directo ausente.
+- Chat de TikTok no se vacía al reconectar.
+- En *Descargas*, una en espera se lee «en cola» y usa formato y carpeta al agregarla.
+- Directo interrumpido se reconecta sin interrumpir el reproductor, hasta tres veces en diez minutos.
+- `F2` con singular: «1 regalo» y «1 Super Chat».
 
 ## 2.5.1, octubre de 2026
 
