@@ -354,6 +354,37 @@ class TestProgramadorMensajes(unittest.TestCase):
         programador.envio_fallido()
         self.assertFalse(programador.en_curso)
 
+    def test_fallo_pasajero_libera_corrige_proximo_y_suma(self):
+        mensaje = {"texto": "Hola", "proximo": 900.0}
+        programador = programados.ProgramadorMensajes([mensaje])
+        programador.en_curso = True
+        self.assertTrue(
+            programador.envio_fallido_pasajero(mensaje, 1000.0))
+        self.assertFalse(programador.en_curso)
+        self.assertEqual(mensaje["proximo"], 1060.0)
+        self.assertEqual(programador.fallos_pasajeros, 1)
+
+    def test_tercer_fallo_pasajero_llega_al_tope(self):
+        mensaje = {"texto": "Hola", "proximo": 900.0}
+        programador = programados.ProgramadorMensajes([mensaje])
+        self.assertTrue(
+            programador.envio_fallido_pasajero(mensaje, 1000.0))
+        self.assertTrue(
+            programador.envio_fallido_pasajero(mensaje, 1060.0))
+        self.assertFalse(
+            programador.envio_fallido_pasajero(mensaje, 1120.0))
+        self.assertEqual(programador.fallos_pasajeros, 3)
+
+    def test_envio_hecho_vuelve_la_cuenta_a_cero(self):
+        mensaje = {"texto": "Hola", "minutos_min": 10, "minutos_max": 10,
+                   "proximo": 900.0}
+        programador = programados.ProgramadorMensajes([mensaje])
+        programador.envio_fallido_pasajero(mensaje, 1000.0)
+        programador.envio_fallido_pasajero(mensaje, 1060.0)
+        programador.en_curso = True
+        programador.envio_hecho(mensaje, 1120.0, lambda minimo, maximo: 0)
+        self.assertEqual(programador.fallos_pasajeros, 0)
+
 
 class TestDestinoYEstilo(unittest.TestCase):
     def setUp(self):

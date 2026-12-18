@@ -6,12 +6,23 @@ Sin ventanas: el cuadro va simulado y la API también. El mensaje de
 error lo arma `guyrapu/youtube/youtube_api.py`: pasa tal cual, sin marcar.
 """
 
+import types
 import unittest
 from unittest import mock
 
 from tests.pseudo_prueba import con_pseudo
+from guyrapu.capture import programados
 from guyrapu.ui import gui
 from guyrapu.ui import gui_envio_chat as envio
+
+
+class HttpError(Exception):
+    """Doble con el nombre y la forma del HttpError de googleapiclient."""
+
+    def __init__(self, status, motivos, texto="detalle interno"):
+        super().__init__(texto)
+        self.resp = types.SimpleNamespace(status=status)
+        self.error_details = [{"reason": motivo} for motivo in motivos]
 
 
 def _hilo_inmediato(objetivo, _nombre):
@@ -174,6 +185,135 @@ class TestRespuestaDeComando(unittest.TestCase):
         logger.warning.assert_called_once()
         anunciar.assert_not_called()
         con_sonido.assert_not_called()
+
+    def test_p2_el_registro_de_la_respuesta_lleva_codigo_y_motivo(self):
+        frame = self._frame()
+        with mock.patch.object(gui, "diagnostico") as diagnostico, \
+                mock.patch.object(gui, "youtube_api") as api, \
+                mock.patch.object(gui, "credenciales"), \
+                mock.patch.object(gui, "logger") as logger:
+            api.ClienteYouTube.side_effect = HttpError(
+                403, ["rateLimitExceeded"])
+            api.sesion_caducada.return_value = False
+            diagnostico.crear_hilo.side_effect = _hilo_inmediato
+            envio.enviar_respuesta_chat(frame, "Hola")
+        _formato, descripcion = logger.warning.call_args.args
+        self.assertEqual(descripcion, "HttpError 403 rateLimitExceeded")
+
+    def test_p2_el_registro_del_programado_lleva_codigo_y_motivo(self):
+        frame = mock.Mock()
+        frame._config = {"programados_activo": True}
+        frame.sesion.live_chat_id = "LCID"
+        frame.programador = programados.ProgramadorMensajes([{"texto": "Hola"}])
+        with mock.patch.object(gui, "diagnostico") as diagnostico, \
+                mock.patch.object(gui, "youtube_api") as api, \
+                mock.patch.object(gui, "credenciales"), \
+                mock.patch.object(gui.wx, "CallAfter"), \
+                mock.patch.object(gui.time, "time", return_value=1000.0), \
+                mock.patch.object(gui, "logger") as logger:
+            api.ClienteYouTube.side_effect = HttpError(
+                403, ["rateLimitExceeded"])
+            api.sesion_caducada.return_value = False
+            diagnostico.crear_hilo.side_effect = _hilo_inmediato
+            envio.enviar_programado(frame, {"texto": "Hola"}, 1000.0)
+        _formato, descripcion = logger.warning.call_args.args
+        self.assertEqual(descripcion, "HttpError 403 rateLimitExceeded")
+
+
+class TestProgramadoFalloPasajero(unittest.TestCase):
+    def _frame(self):
+        frame = mock.Mock()
+        frame._config = {"programados_activo": True}
+        frame.sesion.live_chat_id = "LCID"
+        mensaje = {"texto": "Hola", "activo": True, "minutos_min": 10,
+                   "minutos_max": 10, "proximo": 900.0}
+        frame.programador = programados.ProgramadorMensajes([mensaje])
+        frame.programador.en_curso = True
+        return frame, mensaje
+
+    def _fallo(self, frame, exc, mensaje, caducada=False, ahora=1000.0):
+        with mock.patch.object(gui.time, "time", return_value=ahora), \
+                mock.patch.object(gui.youtube_api, "sesion_caducada",
+                                  return_value=caducada):
+            envio.programado_fallo(frame, exc, mensaje)
+
+    def test_p4_fallo_pasajero_reintenta_en_un_minuto_con_sonido_de_espera(self):
+        frame, mensaje = self._frame()
+        captados = []
+        with mock.patch.object(gui, "anunciar_con_sonido",
+                               lambda texto, sonido: captados.append((texto, sonido))), \
+                mock.patch.object(gui, "diagnostico") as diagnostico, \
+                mock.patch.object(gui, "youtube_api") as api, \
+                mock.patch.object(gui, "credenciales"), \
+                mock.patch.object(gui.wx, "CallAfter",
+                                  side_effect=lambda fn, *a: fn(*a)), \
+                mock.patch.object(gui.time, "time", return_value=1000.0), \
+                mock.patch.object(gui, "logger"):
+            api.ClienteYouTube.side_effect = HttpError(503, ["backendError"])
+            api.sesion_caducada.return_value = False
+            diagnostico.crear_hilo.side_effect = _hilo_inmediato
+            envio.enviar_programado(frame, mensaje, 1000.0)
+        self.assertTrue(frame._config["programados_activo"])
+        self.assertFalse(frame.programador.en_curso)
+        self.assertEqual(mensaje["proximo"], 1060.0)
+        self.assertEqual(captados, [(
+            "No se pudo enviar el mensaje automático. "
+            "Se vuelve a intentar en un minuto.", "espera")])
+
+    def test_p5_tres_fallos_pasajeros_seguidos_apagan_con_aviso(self):
+        frame, mensaje = self._frame()
+        exc = HttpError(503, ["backendError"])
+        captados = []
+        with mock.patch.object(gui, "anunciar_con_sonido",
+                               lambda texto, sonido: captados.append((texto, sonido))):
+            for intento in range(3):
+                frame.programador.empezar_envio()
+                self._fallo(frame, exc, mensaje, ahora=1000.0 + intento * 60)
+        self.assertFalse(frame._config["programados_activo"])
+        self.assertEqual(captados, [
+            ("No se pudo enviar el mensaje automático. "
+             "Se vuelve a intentar en un minuto.", "espera"),
+            ("No se pudo enviar el mensaje automático. "
+             "Se vuelve a intentar en un minuto.", "espera"),
+            ("Los mensajes automáticos se detuvieron por un error del servicio.",
+             "aviso"),
+        ])
+
+    def test_p5_un_envio_que_sale_bien_vuelve_la_cuenta_a_cero(self):
+        frame, mensaje = self._frame()
+        exc = HttpError(503, ["backendError"])
+        with mock.patch.object(gui, "anunciar_con_sonido"), \
+                mock.patch.object(gui.time, "time", return_value=1000.0), \
+                mock.patch.object(gui.random, "randint", return_value=0):
+            for _ in range(2):
+                frame.programador.empezar_envio()
+                self._fallo(frame, exc, mensaje)
+            envio.programado_enviado(frame, mensaje)
+            self.assertEqual(frame.programador.fallos_pasajeros, 0)
+            for _ in range(2):
+                frame.programador.empezar_envio()
+                self._fallo(frame, exc, mensaje)
+        self.assertTrue(frame._config["programados_activo"])
+
+    def test_p6_fallo_no_pasajero_apaga_con_su_anuncio_y_aviso(self):
+        casos = (
+            (True, "Los mensajes automáticos se detuvieron porque la sesión "
+                   "de YouTube caducó."),
+            (False, "Los mensajes automáticos se detuvieron por un error del "
+                    "servicio."),
+        )
+        for caducada, frase in casos:
+            with self.subTest(caducada=caducada):
+                frame, mensaje = self._frame()
+                captados = []
+                with mock.patch.object(
+                        gui, "anunciar_con_sonido",
+                        lambda texto, sonido: captados.append((texto, sonido))):
+                    self._fallo(frame, RuntimeError("rateLimitExceeded"),
+                                mensaje, caducada=caducada)
+                self.assertFalse(frame._config["programados_activo"])
+                self.assertFalse(frame.programador.en_curso)
+                self.assertEqual(captados, [(frase, "aviso")])
 
 
 if __name__ == "__main__":

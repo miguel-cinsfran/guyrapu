@@ -27,6 +27,7 @@ from guyrapu.core.idioma import _
 from guyrapu.interaction import ensayo
 from guyrapu.ui import confirmar
 from guyrapu.ui.aviso_importante import avisar
+from guyrapu.youtube import errores_envio
 
 
 def on_enviar_live(frame, event):
@@ -136,10 +137,11 @@ def enviar_programado(frame, mensaje: dict, ahora: float) -> None:
                 _gui.credenciales.guardar_campo("token", cli.token_actualizado())
             _gui.wx.CallAfter(frame._programado_enviado, mensaje)
         except Exception as exc:
-            _gui.logger.warning("mensaje automático: error del servicio: %s", type(exc).__name__)
+            _gui.logger.warning("mensaje automático: error del servicio: %s",
+                                errores_envio.describir_error(exc))
             if _gui.youtube_api.sesion_caducada(exc):
                 _gui.credenciales.cerrar_sesion()
-            _gui.wx.CallAfter(frame._programado_fallo, exc)
+            _gui.wx.CallAfter(programado_fallo, frame, exc, mensaje)
 
     _gui.diagnostico.crear_hilo(_run, "MensajeProgramado").start()
 
@@ -158,7 +160,7 @@ def enviar_respuesta_chat(frame, texto: str) -> None:
         except Exception as exc:
             _gui.logger.warning(
                 "respuesta de comando: error del servicio: %s",
-                type(exc).__name__)
+                errores_envio.describir_error(exc))
             if _gui.youtube_api.sesion_caducada(exc):
                 _gui.credenciales.cerrar_sesion()
 
@@ -170,9 +172,19 @@ def programado_enviado(frame, mensaje: dict) -> None:
     frame.programador.envio_hecho(mensaje, _gui.time.time(), _gui.random.randint)
 
 
-def programado_fallo(frame, exc) -> None:
+def programado_fallo(frame, exc, mensaje=None) -> None:
     from guyrapu.ui import gui as _gui
-    frame.programador.envio_fallido()
+    if mensaje is not None and errores_envio.es_pasajero(exc):
+        sigue = frame.programador.envio_fallido_pasajero(
+            mensaje, _gui.time.time())
+        if sigue:
+            if frame._config.get("programados_activo", False):
+                _gui.anunciar_con_sonido(
+                    _("No se pudo enviar el mensaje automático. "
+                      "Se vuelve a intentar en un minuto."), "espera")
+            return
+    else:
+        frame.programador.envio_fallido()
     if not frame._config.get("programados_activo", False):
         return
     frame._config["programados_activo"] = False

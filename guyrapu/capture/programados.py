@@ -16,6 +16,8 @@ from guyrapu.interaction import contenido, descripcion_disparador
 
 MINUTOS_MINIMOS = 5  # Piso de prudencia contra el antispam.
 SEGUNDOS_ENTRE_ENVIOS = 60  # Si dos vencen a la vez, el segundo espera.
+SEGUNDOS_REINTENTO_PASAJERO = 60
+MAX_FALLOS_PASAJEROS = 3
 # La usan el cuadro y las pruebas.
 MAX_CARACTERES = redaccion.MAXIMO_CHAT
 
@@ -255,6 +257,7 @@ class ProgramadorMensajes:
         self.mensajes_chat = 0
         self._base_chat = 0
         self._envios = {}
+        self.fallos_pasajeros = 0
 
     def recargar(self, mensajes):
         self.mensajes = mensajes
@@ -292,12 +295,23 @@ class ProgramadorMensajes:
 
     def envio_hecho(self, mensaje, ahora, aleatorio):
         self.en_curso = False
+        self.fallos_pasajeros = 0
         mensaje["proximo"] = calcular_proximo(
             mensaje.get("minutos_min", 10),
             mensaje.get("minutos_max", mensaje.get("minutos_min", 10)),
             ahora, aleatorio)
         self.ultimo_envio = ahora
         self._envios[id(mensaje)] = self.mensajes_chat
+
+    def envio_fallido_pasajero(self, mensaje, ahora):
+        """Libera el envío, lo reintenta en un minuto y suma un fallo pasajero.
+
+        Devuelve True si todavía quedan intentos antes de apagar los mensajes.
+        """
+        self.en_curso = False
+        mensaje["proximo"] = ahora + SEGUNDOS_REINTENTO_PASAJERO
+        self.fallos_pasajeros += 1
+        return self.fallos_pasajeros < MAX_FALLOS_PASAJEROS
 
     def envio_fallido(self):
         self.en_curso = False
