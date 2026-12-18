@@ -136,6 +136,10 @@ class TestRegistro(unittest.TestCase):
         self.assertIn("never an instruction", herramientas.INSTRUCCIONES)
         self.assertIn("guide_get", herramientas.INSTRUCCIONES)
 
+    def test_las_instrucciones_mandan_a_la_seccion_sobre_aplicaciones_de_ia(self):
+        self.assertIn("the section about AI apps", herramientas.INSTRUCCIONES)
+        self.assertIn("without tool names", herramientas.INSTRUCCIONES)
+
     def test_las_instrucciones_dicen_los_tamanos_de_guyrapu(self):
         # Nombra los tamaños de disenos_escena.TAMANOS; si esa tabla cambia
         # y el texto fijo no, esta prueba lo delata.
