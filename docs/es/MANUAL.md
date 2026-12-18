@@ -749,244 +749,165 @@ guía y si se invierten izquierda y derecha.
 
 ## Interacción
 
-La ventana *Interacción* reúne lo que el público ve y oye en el directo. Se
-abre con *Abrir Interacción…*, en el menú *Interacción*, o con
-`Ctrl+Mayús+A`, y vuelve a abrirse en la última página usada. Tiene una
-lista de páginas a la izquierda y, a la derecha, la lista y las acciones de
-la página elegida.
+La ventana *Interacción* muestra lo que el público ve y oye en el directo. Se abre con *Abrir Interacción…*, en el menú *Interacción*, o `Ctrl+Mayús+A`, y recuerda la última página. `F1` o *Ayuda* abre la ayuda de esta.
 
-Las páginas se reparten por cuándo sale algo. *Comandos* contiene lo que
-escribe el público, *Alertas* lo que pasa en el directo y *Mensajes
-automáticos* lo que sale solo cada tanto. Después vienen *Encuestas*,
-*Preguntas* y *Metas*, y al final *Medios*, *Estilos* y *Palabras
-bloqueadas*. Para abrir la ayuda de la página que tienes delante, pulsa
-`F1` o el botón *Ayuda*. Las listas vacías dicen qué aparece en ellas y
-cómo agregar el primer elemento.
+*Comandos* reúne lo que escribe el público, *Alertas* lo que pasa en el directo y *Mensajes automáticos* lo que aparece solo cada tanto. Siguen *Encuestas*, *Preguntas*, *Metas*, *Medios*, *Estilos* y *Palabras bloqueadas*.
 
 ### <a id="contenido"></a>Contenido
 
-Los cuadros de comandos, alertas y mensajes automáticos comparten la
-sección *Contenido*. Tiene cinco campos en este orden: *Texto*, *Mostrar
-en*, *Medio*, *Segundos en pantalla* y *Estilo*. En *Texto* escribes lo que
-sale y puedes usar variables. *Mostrar en* elige *Vídeo*, *Chat* o *Chat y
-vídeo*. *Medio* elige un archivo de la carpeta Medios o *Ninguno*.
-*Segundos en pantalla* fija cuánto queda en el vídeo, y *Estilo* elige su
-aspecto. Para guardar hace falta un texto o un medio. Si solo va al chat,
-hace falta el texto y no puede superar los 200 caracteres.
+Campos comunes a *Comandos*, *Alertas* y *Mensajes automáticos*:
+
+| Campo | Qué hace | De fábrica |
+|---|---|---|
+| *Texto* | Lo que aparece. |  |
+| *Mostrar en* | *Vídeo*, *Chat*, *Chat y vídeo*. |  |
+| *Medio* | Archivo de *Medios* o *Ninguno*. |  |
+| *Segundos en pantalla* | Duración en el vídeo. |  |
+| *Estilo* | Aspecto. |  |
+
+Hace falta texto o medio; al chat, hasta 200 caracteres.
+
+| Variable | Se reemplaza por |
+|---|---|
+| `{usuario}` | Autor. |
+| `{contador}` | Veces que respondió. |
+| `{texto}` | Lo escrito después. |
+| `{cantidad}` | Cantidad del Super Chat o regalo. |
+| `{regalo}` | Nombre del regalo. |
 
 ### <a id="comandos"></a>Comandos
 
-Los comandos son lo que escribe el público en el chat. Para crear
-`!hola`, ve a *Comandos*, llega a *Agregar* con `Tab` y pulsa `Intro`. En
-*Palabra* escribe `!hola`, en *Texto* escribe `Hola, gracias por estar
-aquí` y en *Mostrar en* elige *Chat y vídeo*. Pulsa *Aceptar* y Guyrapu
-anuncia «Comando agregado». Cuando alguien escriba `!hola`, el público ve
-la tarjeta en el vídeo y el texto en el chat, y la voz lee el mensaje del
-chat. `F2` dice cuántos comandos respondió Guyrapu y cuál fue el último.
+Los comandos responden a lo que escribe el público con una tarjeta en el vídeo y un texto en el chat que lee la voz. Para crear uno:
 
-Un comando también puede salir solo como sonido. Crea `!aplausos` con
-*Palabra* `!aplausos`, deja *Texto* vacío y elige `aplauso.wav` en *Medio*.
-En *Mostrar en* deja *Vídeo*. El público oye el sonido en el vídeo y no ve
-ninguna tarjeta. Copia el archivo en la carpeta Medios antes de abrir el
-cuadro para que aparezca en la lista.
+1. En *Comandos*, pulsa *Agregar*.
+2. Escribe la *Palabra* y el *Texto*.
+3. Elige *Mostrar en* y pulsa *Aceptar*.
 
-En *Ubicación* eliges *Al principio del mensaje* o *En cualquier parte del
-mensaje*. En *Alias* escribes otras palabras separadas por comas, como
-`hola, saludo`, que responden igual. En *Permiso* eliges *Todos*, *Solo
-moderadores*, *Una lista de nombres* o *Solo con el atajo*. Las esperas
-*Espera entre usos (segundos):* y *Espera por persona (segundos):* limitan
-las respuestas. En *Atajo* eliges *Ninguno* o `Ctrl+Alt+Mayús` más un número
-del 1 al 9, y el comando responde desde cualquier aplicación. Con *Solo con
-el atajo*, el comando no responde al chat y solo responde a esa tecla. Lo
-que estaba en «Disparadores» como comando, palabra o atajo pasó solo a esta
-página.
+Guyrapu anuncia «Comando agregado». `F2` dice cuántos respondió y cuál fue el último. Campos comunes: [Contenido](#contenido).
 
-*Pausar comandos*, en el menú *Interacción*, o `Ctrl+Alt+Mayús+C` desde
-cualquier aplicación, deja de contestar todos a la vez. La lista de comandos
-que pide el público se edita como uno más: su palabra, de fábrica
-`!commands`, y `!comandos` en español y portugués, su texto, dónde sale y
-su estilo, y cada comando elige si aparece en ella.
+| Campo | Qué hace | De fábrica |
+|---|---|---|
+| *Palabra* | Palabra clave. |  |
+| *Ubicación* | *Al principio del mensaje*, *En cualquier parte del mensaje*. |  |
+| *Alias* | Otras palabras, con comas. |  |
+| *Permiso* | *Todos*, *Solo moderadores*, *Una lista de nombres*, *Solo con el atajo*. |  |
+| *Espera entre usos (segundos):* | Tiempo entre respuestas. |  |
+| *Espera por persona (segundos):* | Tiempo por persona. |  |
+| *Atajo* | *Ninguno* o `Ctrl+Alt+Mayús` y 1 a 9. | *Ninguno* |
 
-El comando de música, de fábrica `!music` con los alias `!musica` y
-`!cancion` en español y portugués, deja pedir un tema al público. Acepta un
-enlace de un vídeo de YouTube o el texto de su nombre. Guyrapu busca el
-vídeo, lo agrega a la cola y responde con el título. Dónde suena y qué
-pedidos se aceptan se ajusta en *Preferencias*, categoría *Música*, grupo
-*Pedidos del público*. Solo acepta vídeos dentro del límite de duración de
-ese grupo, de 10 minutos de fábrica, que no estén en directo ni programados,
-y no acepta enlaces de listas de reproducción. Viene desactivado porque la
-música que suena en el directo puede tener derechos de autor: actívalo en
-*Comandos* cuando corresponda. Cada persona puede pedir un tema cada 120
-segundos, y el mismo espera y permiso que los demás comandos. El streamer
-puede eliminar el tema de la cola de música como cualquier otro, desde la
-ventana *Música*. Si el tema no se puede agregar, Guyrapu avisa al streamer
-con su motivo y, si la casilla de responder está marcada, también lo contesta
-en el chat de YouTube.
+Con un *Atajo*, responde desde cualquier aplicación; con *Solo con el atajo*, no responde al chat y solo a esa tecla. Sin texto y con *Medio*, suena sin tarjeta; copia el archivo en *Medios* antes.
+
+*Pausar comandos*, en el menú *Interacción*, o `Ctrl+Alt+Mayús+C`, detiene todos. La lista del público se edita como un comando más, que elige si aparece.
+
+| Comando | Qué hace | De fábrica |
+|---|---|---|
+| Lista | Muestra los comandos. | `!commands`; `!comandos` en español y portugués |
+| Música | Permite pedir temas. | `!music`, `!musica` y `!cancion` en español y portugués; desactivado |
+
+El de música acepta un enlace o un nombre, busca el vídeo, lo agrega a la cola y responde con el título. En *Preferencias*, *Música*, *Pedidos del público* se limita a vídeos de hasta 10 minutos, sin directos, programados ni listas, uno por persona cada 120 segundos, con su espera y permiso.
+
+El streamer lo elimina desde *Música*. Si no se agrega, Guyrapu avisa con el motivo y, si la casilla de responder está marcada, contesta en el chat de YouTube.
 
 ### <a id="alertas"></a>Alertas
 
-Las alertas responden a lo que pasa en el directo: un Super Chat, una
-membresía, un seguidor o un regalo de TikTok. Antes se llamaban
-«Disparadores». Para crear una alerta de Super Chat, ve a
-*Alertas* y pulsa *Agregar*. En *Nombre* escribe `Gracias por el Super
-Chat`, en *Evento* elige *Super Chats y regalos* y en *Cantidad mínima*
-escribe `5`. En *Texto* escribe `Gracias, {usuario}, por {cantidad}.`, en
-*Medio* elige una imagen de la carpeta Medios y en *Mostrar en* elige *Chat
-y vídeo*. Pulsa *Aceptar*.
+Las alertas muestran imagen y tarjeta en el vídeo y texto en el chat, que Guyrapu escribe y la voz lee, ante un Super Chat, membresía, seguidor o regalo de TikTok. Para crear una:
 
-Cuando llegue un Super Chat de 5 o más, el público ve la imagen y la
-tarjeta en el vídeo y el texto en el chat. Guyrapu escribe la tarjeta en el
-chat y la voz lee el Super Chat. En *Probar sin directo*, la lista
-*Resultados* dice «Respondió la alerta Gracias por el Super Chat». En
-*Permiso y espera* eliges quién puede activarla y cada cuánto tiempo, y en
-la tarjeta puedes usar `{usuario}`, `{cantidad}`, `{regalo}`, `{texto}` y
-`{contador}`. La parte de los antiguos disparadores que respondía a
-comandos, palabras o atajos está ahora en *Comandos*. La casilla *Avisar
-cuando se muestra en el vídeo* hace que la voz diga, por ejemplo, «Alerta
-Gracias por el Super Chat en el vídeo, de Ana.». Viene desmarcada.
+1. En *Alertas*, pulsa *Agregar*.
+2. Escribe el *Nombre*, elige el *Evento* y escribe la *Cantidad mínima*.
+3. Escribe el *Texto*, elige una imagen en *Medio* y *Chat y vídeo* en *Mostrar en*.
+4. Pulsa *Aceptar*.
+
+*Resultados* dice «Respondió la alerta Gracias por el Super Chat». Campos y variables: [Contenido](#contenido).
+
+| Campo | Qué hace | De fábrica |
+|---|---|---|
+| *Nombre* | Su nombre. |  |
+| *Evento* | *Super Chats y regalos* u otro. |  |
+| *Cantidad mínima* | Cantidad para activarla. |  |
+| *Permiso y espera* | Permiso y frecuencia. |  |
+
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Avisar cuando se muestra en el vídeo* | La voz dice «Alerta Gracias por el Super Chat en el vídeo, de Ana.». | Desmarcada |
 
 ### <a id="mensajes-automaticos"></a>Mensajes automáticos
 
-Los mensajes automáticos salen solos cada cierto tiempo, por ejemplo tus
-redes cada diez minutos. Para crear uno con imagen, ve a *Mensajes
-automáticos*, pulsa *Agregar* y en *Nombre* escribe `Redes`. En *Texto*
-escribe `Sígueme en @tucanal`, en *Medio* elige `redes.png` y en *Mostrar
-en* elige *Chat y vídeo*. En *Intervalo mínimo, en minutos* deja `10` y
-pulsa *Aceptar*. Con la sesión de Google iniciada y un directo de YouTube
-conectado, el público ve la imagen y el texto en el vídeo y el texto en el
-chat, y la voz lee el mensaje. `F2` dice qué hay en el vídeo.
+Los mensajes automáticos aparecen solos cada cierto tiempo. Con la sesión de Google iniciada y un directo de YouTube conectado, el público ve la imagen y el texto en el vídeo. El texto aparece en el chat y la voz lee el mensaje. Para crear uno:
 
-También puedes duplicarlos, ordenarlos, escucharlos, exportarlos e
-importarlos. Los que eligen el vídeo entran animados en OBS, quedan sus
-segundos y salen uno por vez, y respetan *Mensajes del chat entre uno y
-otro*. YouTube suele bloquear los enlaces: escribe el nombre de usuario en
-su lugar. Si YouTube devuelve un error, los mensajes se detienen y Guyrapu
-lo avisa una vez. `Supr` o el menú contextual eliminan el mensaje elegido.
+1. En *Mensajes automáticos*, pulsa *Agregar*.
+2. Escribe el *Nombre* y el *Texto*.
+3. Elige una imagen en *Medio* y *Chat y vídeo* en *Mostrar en*.
+4. Escribe el *Intervalo mínimo, en minutos* y pulsa *Aceptar*.
+
+`F2` dice qué hay en el vídeo. Campos comunes: [Contenido](#contenido).
+
+| Campo | Qué hace | De fábrica |
+|---|---|---|
+| *Nombre* | Su nombre. |  |
+| *Intervalo mínimo, en minutos* | Tiempo entre mensajes. |  |
+
+También puedes duplicarlos, ordenarlos, escucharlos, exportarlos e importarlos. Los de vídeo entran animados en OBS, quedan sus segundos, aparecen uno por vez y respetan *Mensajes del chat entre uno y otro*.
+
+YouTube bloquea los enlaces: escribe el nombre de usuario. Si devuelve un error, los mensajes se detienen y Guyrapu avisa una vez. `Supr` elimina el mensaje elegido.
 
 ### <a id="encuestas"></a>Encuestas
 
-En *Encuestas* preparas la pregunta, las opciones, la duración y dónde sale
-el resultado. Por ejemplo, escribe `¿Qué juego sigue?`, agrega `Uno` y
-`Dos`, pon `2` en la duración y elige *Vídeo*. Inicia la encuesta desde
-Interacción. El público ve la pregunta en el vídeo con los votos y el
-tiempo, y vota escribiendo `!1` o `!2` desde cualquier chat. Con
-`Ctrl+Alt+Mayús+I` oyes la encuesta con sus votos, y `Ctrl+Alt+Mayús+E` la
-cierra antes de tiempo. Sin pulsar ninguna tecla, la voz dice «Quedan 10
-segundos de la encuesta» y, por ejemplo, «Va ganando Uno, con 3 votos» cuando
-cambia la opción que va ganando. La casilla *Avisar cuando quedan 10 segundos
-y cuando cambia quién gana* calla estos avisos. Viene marcada.
+Las encuestas recogen votos: escribes pregunta, opciones y duración, eliges *Vídeo* e inicias la encuesta desde *Interacción*. El público la ve con los votos y el tiempo, y vota con `!1` o `!2` desde cualquier chat. `Ctrl+Alt+Mayús+I` lee la encuesta y `Ctrl+Alt+Mayús+E` la cierra antes de tiempo. La voz dice «Quedan 10 segundos de la encuesta» y «Va ganando Uno, con 3 votos» al cambiar quien gana.
+
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Avisar cuando quedan 10 segundos y cuando cambia quién gana* | Calla estos avisos. | Marcada |
 
 ### <a id="preguntas"></a>Preguntas
 
-El público deja preguntas escribiendo `!pregunta` o `!q` en el chat. Por
-ejemplo, escribe `!pregunta ¿Cómo se llama tu canal?` y la pregunta entra en
-la cola, una por persona. La página *Preguntas* muestra la cola al día.
-Selecciona la pregunta y pulsa *Mostrar en el vídeo*: el público la ve en la
-tarjeta. Con `Ctrl+Alt+Mayús+R` oyes la más antigua desde cualquier aplicación.
-También puedes marcarla como respondida, eliminarla o vaciar la cola. Cada
-pregunta tiene su estilo propio.
+El público deja preguntas con `!pregunta` o `!q`, una por persona. *Preguntas* muestra la cola al día. Selecciónala y pulsa *Mostrar en el vídeo*: aparece en la tarjeta. `Ctrl+Alt+Mayús+R` lee la primera de la cola. Puedes marcarla como respondida, eliminarla o vaciar la cola. Cada pregunta tiene su estilo.
 
 ### <a id="metas"></a>Metas
 
-En *Metas* preparas las metas del directo: qué cuentan, cuánto hace falta y
-con qué estilo y festejo se muestran. Cuentan me gusta, seguidores,
-miembros, regalos o Super Chats. Por ejemplo, crea una meta de seguidores con
-objetivo `50`. Al cumplirse, suena un aviso y el público ve una tarjeta en el
-vídeo con el festejo. Puedes mostrar el avance fijo, por ejemplo
-«Seguidores: 12 de 50», y se pone al día mientras llegan. Durante el directo,
-la voz dice «Meta Seguidores: a la mitad, 25 de 50» y, al llegar al 90 por
-ciento, «Meta Seguidores: cerca del objetivo, 45 de 50». La casilla *Avisar a
-la mitad y cerca del objetivo* calla estos avisos. Viene marcada. Las metas de
-me gusta de TikTok siguen el número que muestra TikTok, con los me gusta que
-llegaron antes de conectar el chat.
+Las metas siguen el avance del directo: cuentan me gusta, seguidores, miembros, regalos o Super Chats, con tu objetivo, estilo y festejo. Al cumplirse, suena un aviso y el público ve la tarjeta; el avance fijo, «Seguidores: 12 de 50», se actualiza solo.
+
+La voz dice «Meta Seguidores: a la mitad, 25 de 50» y, al 90 por ciento, «Meta Seguidores: cerca del objetivo, 45 de 50». Las de me gusta de TikTok siguen su número, con los llegados antes de conectar el chat.
+
+| Opción | Qué hace | De fábrica |
+|---|---|---|
+| *Avisar a la mitad y cerca del objetivo* | Calla estos avisos. | Marcada |
 
 ### <a id="medios"></a>Medios
 
-La carpeta *Medios* está junto a la aplicación, como la carpeta Música. El
-botón *Abrir carpeta* de esta página la abre en el Explorador. Copia ahí un
-archivo de imagen (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif`), de vídeo
-(`.mp4`, `.webm`, `.mov`, `.mkv`) o de sonido (`.wav`, `.mp3`, `.ogg`,
-`.m4a`) y aparece en la lista al volver a la página. Por ejemplo, copia
-`aplauso.wav` y pulsa *Escuchar*: oyes el nombre y la descripción del medio y
-se reproduce el sonido o el vídeo. Pulsa *Escuchar* otra vez o `Esc` para
-detenerlo.
-El público lo oye o lo ve cuando un comando o una alerta lo muestra en el
-vídeo. Los medios de versiones anteriores se mudan solos a esta carpeta la
-primera vez que abres la aplicación.
+La carpeta *Medios* está junto a la aplicación; *Abrir carpeta* la abre en el Explorador. Copia ahí una imagen (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif`), un vídeo (`.mp4`, `.webm`, `.mov`, `.mkv`) o un sonido (`.wav`, `.mp3`, `.ogg`, `.m4a`) y aparece al volver a la página. *Escuchar* reproduce el medio y dice su nombre y descripción; otra vez o `Esc` lo detiene. El público lo oye o lo ve si un comando o una alerta lo muestra en el vídeo.
 
-*Describir imagen* pide a la inteligencia artificial una frase sobre lo que
-muestra la imagen o el GIF, para que `F2` y la lista digan qué ve el
-público. Los sonidos y vídeos se igualan de volumen al agregarlos. El
-deslizador *Volumen de los medios en el vídeo* los equilibra con la voz y el
-juego. Cada medio de sonido o vídeo tiene además su *Volumen* en *Agregar
-medio* o *Editar medio*, de 0 a 200, que se suma a la igualación y al volumen
-general. *Escuchar* lo reproduce con esa misma ganancia, igual que en el
-directo. Al elegir un medio y pulsar *Crear comando*, se abre el cuadro de
-comando con ese medio y un nombre sugerido. Al aceptar, Guyrapu dice «Comando
-agregado» y el comando queda en *Comandos*. También puedes agregar, editar,
-duplicar, exportar e importar medios; *Eliminar* quita también el archivo de
-la carpeta.
+*Describir imagen* pide a la inteligencia artificial una frase sobre la imagen o el GIF, para que `F2` y la lista digan qué ve el público. Sonidos y vídeos se igualan de volumen al agregarlos. *Volumen de los medios en el vídeo* los equilibra con la voz y el juego. El *Volumen* de sonidos y vídeos, en *Agregar medio* o *Editar medio*, va de 0 a 200 y se suma a la igualación y al volumen general; *Escuchar* lo usa.
+
+*Crear comando* abre el cuadro con ese medio y un nombre sugerido; al aceptar, Guyrapu dice «Comando agregado» y queda en *Comandos*. Puedes agregar, editar, duplicar, exportar e importar medios; *Eliminar* borra también el archivo.
 
 ### <a id="estilos"></a>Estilos
 
-En *Estilos* creas, duplicas, exportas e importas estilos para los mensajes
-del vídeo, con fuente, colores por nombre, fondo, zona y animación. Por
-ejemplo, crea un estilo con fuente grande y fondo azul, y pulsa *Establecer
-como predeterminado…* para usarlo en los comandos. Cada estilo puede ser el
-predeterminado de los mensajes automáticos, los comandos, las alertas, las
-encuestas o las metas, y cada elemento puede usar el de su tipo. *Probar*,
-en esta página y en *Mensajes automáticos*, arma la tarjeta fuera del aire
-y dice dónde sale, cuánto ocupa y si tiene algún problema de fuente o de
-contraste.
+Los estilos definen fuente, colores por nombre, fondo, zona y animación de los mensajes del vídeo. En *Estilos* puedes crearlos, duplicarlos, exportarlos e importarlos. Pulsa *Establecer como predeterminado…* en un estilo para usarlo en los comandos. Cada estilo puede ser predeterminado de mensajes automáticos, comandos, alertas, encuestas o metas, y cada elemento usa el de su tipo. *Probar*, aquí y en *Mensajes automáticos*, arma la tarjeta fuera del aire y dice dónde aparece, cuánto ocupa y si tiene problemas de fuente o contraste.
 
 ### <a id="palabras-bloqueadas"></a>Palabras bloqueadas
 
-En *Palabras bloqueadas* escribes las palabras que se tapan en el nombre y
-el texto del público que muestran las respuestas de los comandos. Por
-ejemplo, agrega `spam`: si alguien escribe `!hola spam`, la tarjeta del
-comando muestra `***` en lugar de la palabra. Un texto hecho casi todo de
-símbolos no se muestra.
+Las palabras bloqueadas se tapan en el nombre y el texto del público que muestran las respuestas de los comandos. Por ejemplo, `spam` pasa a `***`. Un texto casi todo de símbolos no se muestra.
 
 ### <a id="probar-sin-directo"></a>Probar sin directo
 
-*Probar sin directo…*, en el menú *Interacción*, y el botón *Probar sin
-directo* de la ventana ensayan la interacción sin salir al aire. No se puede
-abrir con un directo conectado. Con OBS cerrado, un cuadro avisa de que lo que
-va al vídeo no se verá y ofrece *Abrir OBS*, *Continuar sin OBS* o *Cancelar*.
-En *Plataforma* eliges YouTube o TikTok. El
-*Tipo* cambia con la plataforma: en YouTube tienes *Mensaje*, *Super Chat* y
-*Membresía*; en TikTok, *Mensaje*, *Regalo*, *Seguidor nuevo*, *Me gusta* y
-*Directo compartido*. En YouTube aparece además *Rol*, con *Público*,
-*Moderador* y *Propietario del canal*. Escribes el autor y lo que pida el
-tipo, por ejemplo cantidad y mensaje para un Super Chat, y pulsas *Enviar*.
+*Probar sin directo…*, en el menú *Interacción*, y el botón *Probar sin directo* ensayan sin salir al aire. No se puede abrir con un directo conectado. Con OBS cerrado, un cuadro avisa de que lo que va al vídeo no se verá y ofrece *Abrir OBS*, *Continuar sin OBS* o *Cancelar*.
 
-La lista *Resultados* guarda una línea por envío con la hora, lo que
-enviaste y lo que respondió. Por ejemplo: «Respondió el comando !hola.»,
-«Respondió la alerta Gracias por el Super Chat.», «Voto contado en la
-encuesta», «Pregunta agregada a la página Preguntas.» o «La meta avanzó a 12
-de 50.». Si nada responde, el motivo dice por qué:
+En *Plataforma* eliges YouTube o TikTok. *Tipo*: en YouTube, *Mensaje*, *Super Chat*, *Membresía*; en TikTok, *Mensaje*, *Regalo*, *Seguidor nuevo*, *Me gusta*, *Directo compartido*. YouTube muestra también *Rol*: *Público*, *Moderador*, *Propietario del canal*. Escribes el autor y lo que pida el tipo, y pulsas *Enviar*.
 
-- «ningún comando ni alerta usa ese mensaje» o «ninguna alerta usa ese
-  evento», cuando no hay nada que coincida.
-- «el comando … está en espera, faltan … segundos», cuando su espera aún no
-  terminó. Lo mismo se dice de una alerta.
-- «el comando … es solo para …», cuando el permiso no incluye al autor, y
-  «el comando … está en pausa» o «los comandos están en pausa», cuando
-  están detenidos.
+`Ctrl+Mayús+F2` o *Describir cómo se ve* piden a la inteligencia artificial que describa cómo quedó en el vídeo lo último enviado, aunque no esté en pantalla.
 
-Lo que va al vídeo se ve en OBS como en un directo, sin publicar nada en los
-chats y sin que la voz lo lea. Al cerrar la ventana termina el ensayo y se
-descarta lo que dejó.
+*Resultados* guarda por envío la hora, lo enviado y la respuesta. Por ejemplo: «Respondió el comando !hola.», «Respondió la alerta Gracias por el Super Chat.», «Voto contado en la encuesta», «Pregunta agregada a la página Preguntas.» o «La meta avanzó a 12 de 50.». Si nada responde:
+
+- «ningún comando ni alerta usa ese mensaje» o «ninguna alerta usa ese evento», sin coincidencia.
+- «el comando … está en espera, faltan … segundos», o lo mismo para una alerta.
+- «el comando … es solo para …», si el permiso excluye al autor; «el comando … está en pausa» o «los comandos están en pausa», si están detenidos.
+
+Lo que va al vídeo se ve en OBS como en un directo, sin publicar en los chats ni leerlo la voz. Al cerrar, termina el ensayo y se descarta lo dejado.
 
 ### Atajos globales
 
-Los atajos globales `Ctrl+Alt+Mayús` de la interacción funcionan aunque el
-foco esté en otro programa: pausan, omiten y vacían lo que sale en el vídeo,
-silencian los medios, activan el modo pánico, activan o desactivan los mensajes
-automáticos, pausan los comandos, cierran la encuesta, leen la siguiente
-pregunta y dicen el estado de la interacción. Están en la tabla
-[Atajos de teclado](#atajos-de-teclado), en la familia *Interacción en
-directo*.
+Los atajos globales `Ctrl+Alt+Mayús` de la interacción funcionan aunque el foco esté en otra aplicación. Pausan, omiten y vacían lo que aparece en el vídeo.
+ Silencian los medios y activan el modo pánico. Activan o desactivan los mensajes automáticos y pausan los comandos. Cierran la encuesta, leen la siguiente pregunta y dicen el estado de la interacción. Están en la tabla [Atajos de teclado](#atajos-de-teclado), en la familia *Interacción en directo*.
 
 ## <a id="descargas"></a>Descargas e historial
 
