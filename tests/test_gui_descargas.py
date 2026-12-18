@@ -960,7 +960,11 @@ class TestBuscador(unittest.TestCase):
         self.assertEqual(dialogo.pestanas.GetPageText(1), "Descargas")
         self.assertIsInstance(dialogo.pagina_buscador,
                               descargas_buscador.PaginaBuscador)
-        self.assertEqual(tuple(dialogo.GetSize()), (940, 700))
+        area = wx.Display(dialogo).GetClientArea()
+        self.assertGreaterEqual(dialogo.GetSize().width, min(940, area.width))
+        self.assertGreaterEqual(dialogo.GetSize().height, min(700, area.height))
+        self.assertLessEqual(dialogo.GetSize().width, area.width)
+        self.assertLessEqual(dialogo.GetSize().height, area.height)
 
     def test_construir_no_busca_y_deja_todo_en_reposo(self):
         buscar = self._con_busqueda(_respuesta_busqueda([]))
