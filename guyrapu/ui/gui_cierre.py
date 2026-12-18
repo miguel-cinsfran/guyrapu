@@ -17,6 +17,7 @@ from guyrapu.core import diagnostico
 from guyrapu.core import paths
 from guyrapu.core.idioma import _
 from guyrapu.downloads.descargas import gestor
+from guyrapu.music import atenuacion
 from guyrapu.obs import overlay_servidor
 from guyrapu.ui import confirmar
 from guyrapu.ui.accesibilidad import anunciar
@@ -118,6 +119,9 @@ def apagar(frame):
     try:
         frame._musica.cerrar()
     except Exception as error: logger.debug("no se pudo cerrar la música: %s", error)
+    try:
+        atenuacion.detener()
+    except Exception as error: logger.debug("no se pudo detener la atenuación: %s", error)
     try:
         frame._recientes.cerrar()
     except Exception as error: logger.debug("no se pudo cerrar los recientes: %s", error)

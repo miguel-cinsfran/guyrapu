@@ -127,6 +127,7 @@ _avisados = []
 _atenuador = Atenuador()
 _ultimo = 1.0
 _hilo = None
+_parada = threading.Event()
 
 
 def configurar(activas, porcentaje):
@@ -175,16 +176,24 @@ def al_cambiar(funcion):
         referencia = weakref.ref(funcion)
     with _bloqueo:
         _avisados.append(referencia)
-        if _hilo is None:
+        if _hilo is None or _parada.is_set():
+            _parada.clear()
             _hilo = diagnostico.crear_hilo(_atender, "musica-atenuacion")
             _hilo.start()
 
 
+def detener():
+    """Pide al hilo del módulo que salga de su bucle sin esperarlo."""
+    _parada.set()
+
+
 def _atender():
     """Despierta cada 50 ms y avisa solo cuando el factor cambió."""
-    global _ultimo
-    while True:
-        time.sleep(PASO_S)
+    global _hilo, _ultimo
+    actual = threading.current_thread()
+    while not _parada.wait(PASO_S):
+        if _hilo is not actual:
+            break
         factor = _atenuador.factor(time.monotonic())
         if factor == _ultimo:
             continue
@@ -203,3 +212,6 @@ def _atender():
                 funcion()
             except Exception as exc:
                 logger.debug("No se pudo reaplicar la atenuación: %s", exc)
+    with _bloqueo:
+        if _hilo is actual:
+            _hilo = None

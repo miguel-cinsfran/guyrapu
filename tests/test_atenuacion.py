@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas del atenuador de la música, con el reloj en manos de la prueba."""
 
+import threading
 import unittest
 from unittest import mock
 
@@ -141,6 +142,85 @@ class TestMientras(unittest.TestCase):
                 with atenuacion.mientras("voz", 60):
                     raise ValueError("falló el motor")
             self.assertEqual({}, atenuador._pedidos)
+
+
+class TestHiloAtenuacion(unittest.TestCase):
+    """El hilo del módulo se detiene al cerrar y vuelve a arrancar al cambiar."""
+
+    def _esperar_sin_hilo(self):
+        with atenuacion._bloqueo:
+            hilo = atenuacion._hilo
+        if hilo is not None:
+            hilo.join(0.5)
+        with atenuacion._bloqueo:
+            self.assertIsNone(atenuacion._hilo)
+
+    def setUp(self):
+        atenuacion.detener()
+        self._esperar_sin_hilo()
+        with atenuacion._bloqueo:
+            atenuacion._avisados.clear()
+        atenuacion._ultimo = 1.0
+
+    def tearDown(self):
+        atenuacion.detener()
+        self._esperar_sin_hilo()
+
+    def test_detener_saca_el_hilo_del_bucle(self):
+        atenuacion.al_cambiar(lambda: None)
+        with atenuacion._bloqueo:
+            hilo = atenuacion._hilo
+        self.assertTrue(hilo.is_alive())
+        atenuacion.detener()
+        hilo.join(0.5)
+        self.assertFalse(hilo.is_alive())
+        self._esperar_sin_hilo()
+
+    def test_al_cambiar_despues_de_detener_vuelve_a_avisar(self):
+        atenuacion.al_cambiar(lambda: None)
+        atenuacion.detener()
+        self._esperar_sin_hilo()
+
+        class Falso:
+            valor = 1.0
+
+            def factor(self, ahora):
+                return self.valor
+
+        falso = Falso()
+        aviso = threading.Event()
+        with mock.patch.object(atenuacion, "_atenuador", falso):
+            atenuacion.al_cambiar(aviso.set)
+            with atenuacion._bloqueo:
+                self.assertIsNotNone(atenuacion._hilo)
+                self.assertTrue(atenuacion._hilo.is_alive())
+            falso.valor = 0.3
+            self.assertTrue(aviso.wait(1.0))
+
+    def test_al_cambiar_enseguida_de_detener_deja_un_solo_hilo(self):
+        atenuacion.al_cambiar(lambda: None)
+        with atenuacion._bloqueo:
+            viejo = atenuacion._hilo
+        self.assertTrue(viejo.is_alive())
+        atenuacion.detener()
+        atenuacion.al_cambiar(lambda: None)
+        viejo.join(0.5)
+        self.assertFalse(viejo.is_alive())
+        vivos = [hilo for hilo in threading.enumerate()
+                 if hilo.name == "musica-atenuacion" and hilo.is_alive()]
+        self.assertEqual(len(vivos), 1)
+        with atenuacion._bloqueo:
+            self.assertIs(atenuacion._hilo, vivos[0])
+
+    def test_detener_sin_hilo_o_repetido_no_falla(self):
+        atenuacion.detener()
+        atenuacion.detener()
+        with atenuacion._bloqueo:
+            self.assertIsNone(atenuacion._hilo)
+        atenuacion.al_cambiar(lambda: None)
+        atenuacion.detener()
+        atenuacion.detener()
+        self._esperar_sin_hilo()
 
 
 if __name__ == "__main__":

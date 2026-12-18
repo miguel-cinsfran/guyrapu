@@ -94,6 +94,28 @@ class TestCierreConFinPendiente(unittest.TestCase):
         lanzar.assert_called_once_with()
         self.assertTrue(frame._apagando)
 
+    def test_apagar_detiene_la_atenuacion_antes_de_esperar_los_hilos(self):
+        frame = self._frame()
+        orden = []
+        gestor = mock.Mock()
+        gestor.lista.return_value = []
+        with mock.patch.object(gui_cierre, "gestor", return_value=gestor), \
+                mock.patch.object(
+                    gui_cierre.atenuacion, "detener",
+                    side_effect=lambda: orden.append("detener")), \
+                mock.patch.object(
+                    gui_cierre, "comprobar_cierre",
+                    side_effect=lambda _: orden.append("comprobar")), \
+                mock.patch.object(gui_cierre.fin_pendiente, "leer",
+                                  return_value=[]), \
+                mock.patch.object(gui_cierre.overlay_servidor, "apagar"), \
+                mock.patch.object(gui_cierre._snd, "cerrar"), \
+                mock.patch.object(
+                    gui_cierre.diagnostico, "hilos_vivos_de_la_aplicacion",
+                    return_value=()):
+            gui_cierre.on_close(frame, self._evento())
+        self.assertEqual(orden, ["detener", "comprobar"])
+
     def test_apagar_guarda_el_resumen_de_participacion(self):
         frame = self._frame()
         frame.chat_vivo.participacion = Participacion()
