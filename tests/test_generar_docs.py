@@ -146,5 +146,7 @@ class VersionEnDocumentosTest(unittest.TestCase):
                              if linea.startswith(("Versión ", "Version ")))
                 self.assertIn(legible, linea)
                 titulo = next(linea for linea in changelog.splitlines()
-                              if linea.startswith("## "))
+                              if linea.startswith("## ")
+                              and not linea.endswith(
+                                  (", sin publicar", ", unreleased")))
                 self.assertIn(legible, titulo)
