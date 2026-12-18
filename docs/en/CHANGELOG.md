@@ -1,4 +1,4 @@
-<!-- original: es/CHANGELOG.md 5ff1f09f2648a29e9ac827ab1f145b319c8aa735 -->
+<!-- original: es/CHANGELOG.md cfb00cf9df9ac1726103d80109a882fff2834a02 -->
 # What's new in Guyrapu
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/CHANGELOG.md).
@@ -52,6 +52,7 @@ New sources in an on-air scene enter hidden until what they show is checked, and
 - A `config.ini` value outside the allowed range is corrected to the nearest one.
 - The manual and these release notes are rewritten, shorter and with options in tables.
 - Window text is larger, the size Windows 11 uses.
+- Guyrapu closes right away: it no longer waits a few seconds before closing.
 
 ### Fixes
 
@@ -60,6 +61,7 @@ New sources in an on-air scene enter hidden until what they show is checked, and
 - When moving a source with the arrow keys, where it ended up is heard.
 - The chat strip, its size and undo work even if the video chat has a different name.
 - Resizing a source with a frame works.
+- A temporary YouTube error when sending an automatic message no longer turns them off: it tries again in a minute, and they only turn off after three failures in a row.
 
 ## 3.0.0 beta 10, November 2026
 

@@ -49,6 +49,7 @@ Las fuentes nuevas en una escena al aire entran ocultas hasta comprobar qué mue
 - Un valor de `config.ini` fuera de lo permitido se corrige al más cercano.
 - El manual y estas novedades están reescritos, más cortos y con las opciones en tablas.
 - La letra de las ventanas es más grande, del tamaño que usa Windows 11.
+- Guyrapu se cierra enseguida: ya no espera unos segundos antes de cerrar.
 
 ### Arreglos
 
@@ -57,6 +58,7 @@ Las fuentes nuevas en una escena al aire entran ocultas hasta comprobar qué mue
 - Al mover una fuente con las flechas se oye dónde quedó.
 - El chat en franja, su tamaño y deshacer funcionan aunque el chat del vídeo tenga otro nombre.
 - Cambiar el tamaño de una fuente con marco funciona.
+- Un error pasajero de YouTube al mandar un mensaje automático ya no los desactiva: se vuelve a intentar en un minuto, y solo se desactivan si falla tres veces seguidas.
 
 ## 3.0.0 beta 10, noviembre de 2026
 
