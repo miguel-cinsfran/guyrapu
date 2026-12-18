@@ -1,4 +1,4 @@
-<!-- original: es/CHANGELOG.md 0d354efdc4f723f0c5d4ab080cca537fa242f4ca -->
+<!-- original: es/CHANGELOG.md 54606083e2b36a9cfaef375282d3c4cba175cc2d -->
 # What's new in Guyrapu
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/CHANGELOG.md).
@@ -51,6 +51,7 @@ New sources in an on-air scene enter hidden until what they show is checked, and
 - If another application moves the sources, Guyrapu stops keeping the layout and warns about it.
 - A `config.ini` value outside the allowed range is corrected to the nearest one.
 - The manual and these release notes are rewritten, shorter and with options in tables.
+- Window text is larger, the size Windows 11 uses.
 
 ### Fixes
 

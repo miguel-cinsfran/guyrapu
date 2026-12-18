@@ -26,7 +26,7 @@ from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
 from guyrapu.ui.chat_vivo import (
     ControladorChat, filas_de_chat, poner_linea_vacia)
 from guyrapu.ui.gui_redactar import PanelRedactar
-from guyrapu.ui.tema import _T, _pintar, _tc, _titulo, fuente_de_lista
+from guyrapu.ui.tema import _T, _pintar, _tc, _titulo, poner_fuente_de_lista
 from guyrapu.youtube import cuota_pagina
 
 logger = diagnostico.obtener_logger(__name__)
@@ -162,7 +162,7 @@ def construir_pagina_chat(frame, parent) -> wx.Panel:
     frame.lb_chat = wx.ListBox(
         pag, style=wx.LB_SINGLE | wx.LB_HSCROLL, name=_("Chat del directo"))
     pt = int(frame._config.get("tamanio_fuente_chat", 12))
-    frame.lb_chat.SetFont(fuente_de_lista(pt))
+    poner_fuente_de_lista(frame.lb_chat, pt)
     frame.lb_chat.SetToolTip(
         _("Mensajes del chat. Intro copia el mensaje. "
           "La tecla de aplicaciones abre el menú contextual."))

@@ -85,8 +85,51 @@ def _titulo(w, color=None):
     w.SetFont(w.GetFont().Bold())
 
 
-def fuente_de_lista(puntos):
-    """Letra de la interfaz con el tamaño que elige el usuario para las listas."""
+_PUNTOS_BASE = 10.5
+_MARCA_LETRA_ELEGIDA = "_letra_elegida"
+
+
+def puntos_base(puntos_sistema: float) -> float:
+    """Tamaño base de la letra de la interfaz: el del sistema o 10,5 puntos."""
+    return max(float(puntos_sistema), _PUNTOS_BASE)
+
+
+def poner_fuente_de_lista(control, puntos) -> None:
+    """Pone la letra elegida en Preferencias y la marca como elección del usuario."""
     fuente = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
-    fuente.SetPointSize(puntos)
-    return fuente
+    fuente.SetFractionalPointSize(float(puntos))
+    control.SetFont(fuente)
+    control.InvalidateBestSize()
+    setattr(control, _MARCA_LETRA_ELEGIDA, True)
+
+
+def _ajustar_minimo_alto(control, alto_antes: int, alto_despues: int) -> None:
+    """Conserva las líneas de un mínimo de alto calculado con la letra vieja."""
+    minimo = control.GetMinSize()
+    if minimo.height <= 0 or alto_antes <= 0:
+        return
+    if alto_despues == alto_antes:
+        return
+    for relleno in (12, 8):
+        lineas, resto = divmod(minimo.height - relleno, alto_antes)
+        if lineas > 0 and resto == 0:
+            control.SetMinSize((minimo.width,
+                                lineas * alto_despues + relleno))
+            return
+
+
+def agrandar_letra(control, puntos_sistema: float) -> None:
+    """Agranda la letra del control si mide lo mismo que la del sistema."""
+    if getattr(control, _MARCA_LETRA_ELEGIDA, False):
+        return
+    fuente = control.GetFont()
+    if abs(fuente.GetFractionalPointSize() - puntos_sistema) > 0.01:
+        return
+    base = puntos_base(puntos_sistema)
+    if abs(base - puntos_sistema) < 0.01:
+        return
+    alto_antes = control.GetCharHeight()
+    fuente.SetFractionalPointSize(base)
+    control.SetFont(fuente)
+    control.InvalidateBestSize()
+    _ajustar_minimo_alto(control, alto_antes, control.GetCharHeight())

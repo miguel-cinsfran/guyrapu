@@ -106,14 +106,86 @@ def _pintar_principal(ventana) -> None:
         tema.boton_principal(principal)
 
 
-def pintar_ventana(ventana) -> None:
-    """Aplica la paleta a la ventana y a todos sus hijos, en profundidad."""
-    if tema.ALTO_CONTRASTE:
-        return
+def _reacomodar(ventana) -> None:
+    """Recalcula la disposición de cada control que tiene sizer."""
     pendientes = [ventana]
     while pendientes:
         control = pendientes.pop()
-        _pintar_control(control)
+        if control.GetSizer() is not None:
+            control.Layout()
         pendientes.extend(reversed(control.GetChildren()))
+
+
+def _sizer_de_ventana(ventana):
+    """El sizer que manda el tamaño del contenido de la ventana."""
+    sizer = ventana.GetSizer()
+    if sizer is not None:
+        return sizer
+    for hijo in ventana.GetChildren():
+        if isinstance(hijo, wx.Panel) and hijo.IsShown():
+            sizer = hijo.GetSizer()
+            if sizer is not None:
+                return sizer
+    return None
+
+
+def _ancho_necesario(ventana, sizer_raiz, ancho_cliente) -> int:
+    """Ancho cliente que pide el sizer raíz y cada página o panel visible."""
+    necesario = sizer_raiz.GetMinSize().width
+    pendientes = [ventana]
+    while pendientes:
+        control = pendientes.pop()
+        sizer = control.GetSizer()
+        if (sizer is not None and control is not ventana
+                and (control.IsShown()
+                     or isinstance(control.GetParent(), wx.BookCtrlBase))):
+            extra = 0
+            if isinstance(control, wx.ScrolledWindow):
+                extra = wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X)
+            falta = (sizer.GetMinSize().width + extra
+                     - control.GetClientSize().width)
+            if falta > 0:
+                necesario = max(necesario, ancho_cliente + falta)
+        pendientes.extend(control.GetChildren())
+    return necesario
+
+
+def _agrandar_si_no_entra(ventana) -> None:
+    """Crece la ventana hasta el tamaño que pide su contenido, sin achicarla."""
+    if not isinstance(ventana, wx.TopLevelWindow):
+        return
+    sizer = _sizer_de_ventana(ventana)
+    if sizer is None:
+        return
+    actual = ventana.GetSize()
+    cliente = ventana.GetClientSize()
+    borde_x = actual.width - cliente.width
+    borde_y = actual.height - cliente.height
+    necesidad = wx.Size(_ancho_necesario(ventana, sizer, cliente.width),
+                        sizer.GetMinSize().height)
+    area = wx.Display(ventana).GetClientArea()
+    ancho = max(actual.width, min(necesidad.width + borde_x, area.width))
+    alto = max(actual.height, min(necesidad.height + borde_y, area.height))
+    if (ancho, alto) == (actual.width, actual.height):
+        return
+    ventana.SetSize((ancho, alto))
+    _reacomodar(ventana)
+
+
+def pintar_ventana(ventana) -> None:
+    """Aplica la paleta a la ventana y a todos sus hijos, en profundidad."""
+    de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
+    puntos_sistema = de_sistema.GetFractionalPointSize()
+    pendientes = [ventana]
+    while pendientes:
+        control = pendientes.pop()
+        if not tema.ALTO_CONTRASTE:
+            _pintar_control(control)
+        tema.agrandar_letra(control, puntos_sistema)
+        pendientes.extend(reversed(control.GetChildren()))
+    _reacomodar(ventana)
+    _agrandar_si_no_entra(ventana)
+    if tema.ALTO_CONTRASTE:
+        return
     _pintar_principal(ventana)
     ventana.Refresh()

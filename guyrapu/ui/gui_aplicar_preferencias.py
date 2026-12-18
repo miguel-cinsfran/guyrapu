@@ -256,7 +256,7 @@ def _aplicar_interfaz_y_vista(frame):
     # Tamaño de fuente del chat.
     try:
         pt = int(frame._config.get("tamanio_fuente_chat", 12))
-        frame.lb_chat.SetFont(tema.fuente_de_lista(pt))
+        tema.poner_fuente_de_lista(frame.lb_chat, pt)
     except Exception as exc:
         logger.debug("aplicar fuente del chat desde preferencias: %s", exc, exc_info=True)
     # Panel de información del vídeo: mostrar u ocultar la pestaña.

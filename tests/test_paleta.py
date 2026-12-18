@@ -33,6 +33,11 @@ def _relacion(color_a, color_b) -> float:
     return (max(una, otra) + 0.05) / (min(una, otra) + 0.05)
 
 
+def _puntos_base() -> float:
+    de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
+    return tema.puntos_base(de_sistema.GetFractionalPointSize())
+
+
 class TestColores(unittest.TestCase):
     def test_valores_nuevos(self):
         self.assertEqual((_T.field.Red(), _T.field.Green(), _T.field.Blue()),
@@ -133,6 +138,135 @@ class TestPintarVentana(unittest.TestCase):
                    self.boton.GetBackgroundColour(),
                    self.casilla.GetForegroundColour())
         self.assertEqual(antes, despues)
+
+    def test_texto_boton_y_titulo_quedan_en_la_letra_base(self):
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoLetra")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="Panel")
+        texto = wx.StaticText(panel, label="Texto", name="Texto")
+        boton = wx.Button(panel, label="&Aceptar", name="Aceptar")
+        titulo = wx.StaticBox(panel, label="Grupo", name="Grupo")
+        base = _puntos_base()
+        de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
+        paleta.pintar_ventana(dialogo)
+        for control in (texto, boton, titulo):
+            with self.subTest(control=control.GetName()):
+                self.assertAlmostEqual(
+                    control.GetFont().GetFractionalPointSize(), base)
+                self.assertEqual(control.GetFont().GetFaceName(),
+                                 de_sistema.GetFaceName())
+        self.assertEqual(titulo.GetFont().GetWeight(), wx.FONTWEIGHT_BOLD)
+
+    def test_control_con_tamanio_propio_queda_igual(self):
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoPropio")
+        self.addCleanup(destruir, dialogo)
+        etiqueta = wx.StaticText(dialogo, label="Propio", name="Propio")
+        fuente = etiqueta.GetFont()
+        fuente.SetFractionalPointSize(14)
+        etiqueta.SetFont(fuente)
+        paleta.pintar_ventana(dialogo)
+        self.assertAlmostEqual(
+            etiqueta.GetFont().GetFractionalPointSize(), 14)
+        self.assertEqual(etiqueta.GetFont().GetFaceName(),
+                         fuente.GetFaceName())
+
+    def test_lista_marcada_conserva_el_tamanio_del_sistema(self):
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoLista")
+        self.addCleanup(destruir, dialogo)
+        lista = wx.ListBox(dialogo, choices=["a"], name="Lista")
+        de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
+        puntos = de_sistema.GetFractionalPointSize()
+        tema.poner_fuente_de_lista(lista, puntos)
+        paleta.pintar_ventana(dialogo)
+        self.assertAlmostEqual(
+            lista.GetFont().GetFractionalPointSize(), puntos)
+
+    def test_pintar_dos_veces_no_agranda_la_letra(self):
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoDosVeces")
+        self.addCleanup(destruir, dialogo)
+        etiqueta = wx.StaticText(dialogo, label="Texto", name="Texto")
+        paleta.pintar_ventana(dialogo)
+        primera = etiqueta.GetFont().GetFractionalPointSize()
+        paleta.pintar_ventana(dialogo)
+        self.assertAlmostEqual(etiqueta.GetFont().GetFractionalPointSize(),
+                               primera)
+        self.assertAlmostEqual(primera, _puntos_base())
+
+    def test_con_alto_contraste_agranda_la_letra_igual(self):
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoContraste")
+        self.addCleanup(destruir, dialogo)
+        etiqueta = wx.StaticText(dialogo, label="Texto", name="Texto")
+        with mock.patch.object(paleta.tema, "ALTO_CONTRASTE", True):
+            paleta.pintar_ventana(dialogo)
+        self.assertAlmostEqual(
+            etiqueta.GetFont().GetFractionalPointSize(), _puntos_base())
+
+    def test_la_ventana_crece_sin_achicarse_ni_pasarse_del_area(self):
+        def armar(ancho, alto):
+            dialogo = wx.Dialog(None, title="Prueba", name="DialogoCrece")
+            self.addCleanup(destruir, dialogo)
+            vs = wx.BoxSizer(wx.VERTICAL)
+            etiqueta = wx.StaticText(
+                dialogo,
+                label="Una etiqueta larga para que no quede cortada",
+                name="Etiqueta")
+            boton = wx.Button(dialogo, label="&Aceptar", name="Aceptar")
+            vs.Add(etiqueta, 0, wx.ALL, 10)
+            vs.Add(boton, 0, wx.ALL, 10)
+            dialogo.SetSizer(vs)
+            dialogo.SetClientSize((ancho, alto))
+            return dialogo, etiqueta, vs
+
+        dialogo, etiqueta, vs = armar(120, 40)
+        paleta.pintar_ventana(dialogo)
+        minimo = vs.GetMinSize()
+        cliente = dialogo.GetClientSize()
+        self.assertGreaterEqual(cliente.width, minimo.width)
+        self.assertGreaterEqual(cliente.height, minimo.height)
+        self.assertGreaterEqual(etiqueta.GetSize().width,
+                                etiqueta.GetBestSize().width)
+
+        grande, _, _ = armar(600, 400)
+        antes = grande.GetSize()
+        paleta.pintar_ventana(grande)
+        self.assertEqual(grande.GetSize(), antes)
+
+        chico, _, _ = armar(120, 40)
+        display = mock.Mock()
+        area = wx.Rect(0, 0, 240, 160)
+        display.GetClientArea.return_value = area
+        with mock.patch.object(paleta.wx, "Display", return_value=display):
+            paleta.pintar_ventana(chico)
+        self.assertLessEqual(chico.GetSize().width, area.width)
+        self.assertLessEqual(chico.GetSize().height, area.height)
+
+    def test_nombres_papeles_orden_y_foco_quedan_igual(self):
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoAccesible")
+        self.addCleanup(destruir, dialogo)
+        vs = wx.BoxSizer(wx.VERTICAL)
+        campo = wx.TextCtrl(dialogo, value="x", name="Campo")
+        boton = wx.Button(dialogo, label="&Aceptar", name="Aceptar")
+        vs.Add(campo, 0, wx.ALL, 10)
+        vs.Add(boton, 0, wx.ALL, 10)
+        dialogo.SetSizer(vs)
+        dialogo.Show()
+        wx.Yield()
+        campo.SetFocus()
+        wx.Yield()
+
+        def estado():
+            hijos = list(dialogo.GetChildren())
+            foco = dialogo.FindFocus()
+            return (
+                [(type(h).__name__, h.GetName(), h.GetLabel())
+                 for h in hijos],
+                foco.GetName() if foco is not None else None,
+            )
+
+        antes = estado()
+        paleta.pintar_ventana(dialogo)
+        wx.Yield()
+        self.assertEqual(estado(), antes)
 
 
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
@@ -289,7 +423,12 @@ class TestPintarVentanaPapeles(unittest.TestCase):
         paleta.pintar_ventana(dialogo)
         self.assertEqual(self.titulo_grupo.GetForegroundColour(), _T.accent)
         self.assertTrue(self.titulo_grupo.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD)
-        self.assertEqual(self.hijo.GetFont(), self.fuente_hijo)
+        fuente = self.hijo.GetFont()
+        self.assertAlmostEqual(fuente.GetFractionalPointSize(),
+                               _puntos_base())
+        self.assertEqual(fuente.GetFaceName(), self.fuente_hijo.GetFaceName())
+        self.assertEqual(fuente.GetWeight(), self.fuente_hijo.GetWeight())
+        self.assertEqual(fuente.GetStyle(), self.fuente_hijo.GetStyle())
 
     def test_deslizador_con_fondo_del_padre(self):
         dialogo = self._dialogo()
@@ -309,7 +448,12 @@ class TestPintarVentanaPapeles(unittest.TestCase):
         paleta.pintar_ventana(dialogo)
         self.assertEqual(caja.GetForegroundColour(), _T.accent)
         self.assertTrue(caja.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD)
-        self.assertEqual(hijo.GetFont(), fuente_hijo)
+        fuente = hijo.GetFont()
+        self.assertAlmostEqual(fuente.GetFractionalPointSize(),
+                               _puntos_base())
+        self.assertEqual(fuente.GetFaceName(), fuente_hijo.GetFaceName())
+        self.assertEqual(fuente.GetWeight(), fuente_hijo.GetWeight())
+        self.assertEqual(fuente.GetStyle(), fuente_hijo.GetStyle())
 
 
 class TestVentanasPintadas(unittest.TestCase):

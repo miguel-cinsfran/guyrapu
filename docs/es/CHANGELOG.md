@@ -48,6 +48,7 @@ Las fuentes nuevas en una escena al aire entran ocultas hasta comprobar qué mue
 - Si otra aplicación mueve las fuentes, Guyrapu deja de mantener el diseño y lo avisa.
 - Un valor de `config.ini` fuera de lo permitido se corrige al más cercano.
 - El manual y estas novedades están reescritos, más cortos y con las opciones en tablas.
+- La letra de las ventanas es más grande, del tamaño que usa Windows 11.
 
 ### Arreglos
 
