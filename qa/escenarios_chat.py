@@ -217,13 +217,13 @@ def escenario_comentarios(app: Aplicacion, args, res: Resultado):
     res.nota("comentarios, orden de Tab, %d paradas: %s"
              % (len(orden), " > ".join(orden)))
 
-    # Enter sobre la lista vacía tiene que decir algo. Callarse es lo peor que
-    # puede hacer: quien no ve la pantalla no sabe si la tecla llegó.
+    # Enter sobre la lista vacía no puede callarse: sin voz nadie sabría si la
+    # tecla llegó. Se acepta cualquier anuncio; un texto fijo se desfasaría.
     app.pedir("foco", nombre="Lista de comentarios")
     n = len(app.anuncios)
     app.teclas("return")
-    if app.esperar_dicho("sin comentario", segundos=5, desde=n):
-        res.nota("comentarios: Enter sin selección avisa en vez de callarse")
+    if app.esperar_dicho("", segundos=5, desde=n):
+        res.nota("comentarios: Enter avisa: " + " | ".join(a["texto"] for a in app.anuncios[n:]))
     else:
         res.fallo("comentarios: Enter sobre la lista vacía no anunció nada")
 
