@@ -11,9 +11,7 @@ captura. Ninguna muestra sale a la red ni lee los datos reales.
 
 from __future__ import annotations
 
-import argparse
 import contextlib
-import datetime
 import json
 import logging
 import subprocess
@@ -32,32 +30,14 @@ for _ruta in (str(_QA), str(_RAIZ)):
 import capturas
 import galeria_geometria as geo
 import galeria_muestras as muestras
+from qa import galeria_argumentos as argumentos
 from qa import valores_de_la_pc as pc
 
 logger = logging.getLogger(__name__)
 
 
-def _argumentos(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--solo", action="append", default=[],
-                        metavar="NOMBRE", help="arma solo esta muestra; se puede repetir")
-    parser.add_argument("--salida", metavar="CARPETA",
-                        help="carpeta donde se guarda la galería")
-    parser.add_argument("--_muestra", help=argparse.SUPPRESS)
-    parser.add_argument("--_carpeta", help=argparse.SUPPRESS)
-    parser.add_argument("--_numero", type=int, help=argparse.SUPPRESS)
-    return parser.parse_args(argv)
-
-
-def _carpeta_de(args):
-    if args.salida:
-        return Path(args.salida)
-    fecha = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M")
-    return _QA / "salida" / "galeria" / fecha
-
-
 def main(argv=None):
-    args = _argumentos(argv)
+    args = argumentos._argumentos(argv, __doc__)
     if args._muestra:
         return _hijo(args)
     por_nombre = {entrada[0]: entrada for entrada in muestras.MUESTRAS}
@@ -68,7 +48,7 @@ def main(argv=None):
         return 2
     elegidas = ([por_nombre[n] for n in args.solo] if args.solo
                 else list(muestras.MUESTRAS))
-    carpeta = _carpeta_de(args)
+    carpeta = argumentos._carpeta_de(args)
     carpeta.mkdir(parents=True, exist_ok=True)
     lineas = []
     siguiente = 1
@@ -85,8 +65,8 @@ def main(argv=None):
 
 def _una_muestra(numero, nombre, clase, variante, carpeta):
     import os
-    orden = [sys.executable, str(Path(__file__)), "--_muestra", nombre,
-             "--_carpeta", str(carpeta), "--_numero", str(numero)]
+    orden = argumentos.orden_del_hijo(
+        Path(__file__), numero, nombre, carpeta)
     entorno = dict(os.environ, PYTHONIOENCODING="utf-8")
     try:
         proc = subprocess.run(orden, cwd=str(_RAIZ), capture_output=True,
