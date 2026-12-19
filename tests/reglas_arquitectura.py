@@ -454,7 +454,7 @@ REGLAS = (
                 "guyrapu/core/autocomprobacion.py": 1,
                 "guyrapu/core/avisos_tiktok.py": 4,
                 "guyrapu/core/config_lectura.py": 5,
-                "guyrapu/core/config_predeterminada.py": 2,
+                "guyrapu/core/config_predeterminada.py": 1,
                 "guyrapu/downloads/busqueda_youtube.py": 1,
                 "guyrapu/ui/gui_transmitir.py": 1,
                 "guyrapu/ui/preferencias_eventos.py": 4,
