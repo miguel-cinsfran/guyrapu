@@ -35,6 +35,7 @@ from guyrapu.ui import atajos_captura, confirmar
 from guyrapu.ui import gui_cierre
 from guyrapu.ui import gui_construccion
 from guyrapu.ui import gui_sesion
+from guyrapu.ui import registro_wx
 from guyrapu.voice import escala_voz
 from guyrapu.voice import sound_player as _snd
 from guyrapu.youtube import credenciales
@@ -126,17 +127,6 @@ def _fmt_accel(texto: str) -> str:
     for p in texto.split("+"):
         partes.append(_ACCEL_NOMBRES.get(p, p.upper()))
     return "+".join(partes)
-
-
-class _LogWx(wx.Log):
-    """Reenvia el log de wx al logger del modulo sin recortar el texto."""
-
-    def DoLogRecord(self, level, msg, info):
-        # Mensaje entero, sin recortar: es lo unico para diagnosticar
-        if level in (wx.LOG_FatalError, wx.LOG_Error, wx.LOG_Warning):
-            logger.warning("wx: %s", msg)
-        else:
-            logger.debug("wx: %s", msg)
 
 
 # ── Frame principal ──────────────────────────────────────────────────────────
@@ -1063,7 +1053,7 @@ class AplicacionPrincipal(wx.App):
         # Hay que guardar la referencia en la app, si el recolector la libera
         # wx queda llamando a memoria liberada
         try:
-            self._wx_log = _LogWx()
+            self._wx_log = registro_wx._LogWx()
             wx.Log.SetActiveTarget(self._wx_log)
         except Exception as exc:
             logger.warning("No se pudo instalar el registro de wx: %s", exc)

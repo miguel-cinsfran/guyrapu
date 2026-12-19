@@ -20,6 +20,7 @@ from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui import gui_estado
 from guyrapu.ui import accesibilidad
 from guyrapu.ui import tema
+from guyrapu.ui import registro_wx
 from guyrapu.ui import gui_comentarios
 from guyrapu.ui import gui_menu
 from guyrapu.ui import gui_preferencias
@@ -581,7 +582,7 @@ class TestAnunciar(unittest.TestCase):
     def test_log_wx_redirige_segun_nivel(self):
         with mock.patch.object(gui.logger, "warning") as warn, \
                 mock.patch.object(gui.logger, "debug") as dbg:
-            redir = gui._LogWx()
+            redir = registro_wx._LogWx()
             redir.DoLogRecord(gui.wx.LOG_Error, "fallo error", None)
             redir.DoLogRecord(gui.wx.LOG_Warning, "aviso", None)
             redir.DoLogRecord(gui.wx.LOG_Message, "mensaje", None)
