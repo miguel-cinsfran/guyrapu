@@ -42,8 +42,14 @@ teñidos hacia ese mismo tono, por eso son fríos.
 
 ## Ventana (wxPython): `_T` en `guyrapu/ui/tema.py`
 
-Modo claro únicamente: wx pinta con el tema nativo de Windows y no hay tema
-oscuro propio (con contraste alto se apaga la paleta entera, ver arriba).
+Clara y oscura con los mismos papeles. Windows elige: al arrancar, la app
+pide a wx la apariencia del sistema y usa la paleta oscura si Windows está en
+modo oscuro, y la clara si está en claro. El modo se cambia en Windows, en
+Configuración, Personalización y Colores, y se aplica al volver a abrir
+Guyrapu; el cambio no se escucha en caliente. Con contraste alto se apaga la
+paleta entera, ver arriba.
+
+### Paleta clara
 
 | Nombre en código | Hex | Papel |
 |---|---|---|
@@ -75,6 +81,43 @@ Contraste medido (WCAG) de los pares que existen de verdad en la ventana:
 | `red` sobre `btn` | 5,30 |
 | `btn_t` sobre `btn` | 12,47 |
 | `primary_t` sobre `primary` | 6,13 |
+
+### Paleta oscura
+
+| Nombre en código | Hex | Papel |
+|---|---|---|
+| `bg` | `#161C1E` | Carbón frío. Fondo general de la ventana y de los diálogos. |
+| `surface` | `#1F2729` | Carbón menos oscuro. Paneles, grupos y pestañas. |
+| `field` | `#252E31` | Carbón claro. Campos y listas: se recortan del fondo. |
+| `text` | `#E6EDEE` | Blanco frío. Texto principal y etiquetas de campo. |
+| `dim` | `#A3B1B5` | Gris frío claro. Texto secundario: notas, estados, subtítulos. |
+| `accent` | `#5CCFC0` | Turquesa claro. Títulos de los recuadros y estados «bien». |
+| `red` | `#FF8F85` | Rojo claro. Solo texto: errores. |
+| `btn` / `btn_t` | `#2F3A3D` / `#E6EDEE` | Gris verdoso oscuro. Botones secundarios. |
+| `primary` / `primary_t` | `#5CCFC0` / `#0A1F1C` | Turquesa claro con texto oscuro. Un solo botón principal por ventana. |
+
+Contraste medido (WCAG) de los mismos pares:
+
+| Par | Relación |
+|---|---|
+| `text` sobre `bg` | 14,53 |
+| `text` sobre `surface` | 12,83 |
+| `text` sobre `field` | 11,70 |
+| `text` sobre `btn` | 9,88 |
+| `dim` sobre `bg` | 7,80 |
+| `dim` sobre `surface` | 6,89 |
+| `dim` sobre `field` | 6,28 |
+| `dim` sobre `btn` | 5,30 |
+| `accent` sobre `bg` | 9,14 |
+| `accent` sobre `surface` | 8,07 |
+| `accent` sobre `field` | 7,36 |
+| `accent` sobre `btn` | 6,21 |
+| `red` sobre `bg` | 7,81 |
+| `red` sobre `surface` | 6,90 |
+| `red` sobre `field` | 6,29 |
+| `red` sobre `btn` | 5,31 |
+| `btn_t` sobre `btn` | 9,88 |
+| `primary_t` sobre `primary` | 9,09 |
 
 **Un solo camino de color.** Toda ventana llama a `paleta.pintar_ventana`
 al final de su construcción. Pinta el color de base por tipo de control y
@@ -151,12 +194,14 @@ Contraste medido de cada par real de la documentación:
 
 ## Cómo cambiar un color sin romper nada
 
-1. Cambiarlo en el sitio que manda: `_T` en `guyrapu/ui/tema.py` para la
-   ventana, `:root` de `web/chat.html` más `overlay_datos.py` para el panel,
+1. Cambiarlo en el sitio que manda: `_T` para la paleta clara y `_OSCURA`
+   para la oscura, las dos en `guyrapu/ui/tema.py` para la ventana; `:root`
+   de `web/chat.html` más `overlay_datos.py` para el panel, y
    `scripts/generar_docs.py` para la documentación.
 2. Recalcular el contraste del par afectado (fórmula WCAG; cualquier
    calculadora en línea sirve) y no bajar de 4,5:1 en texto.
-3. Si el color es de texto y no llega, oscurecerlo (ventana) o aclararlo
-   (panel) en vez de buscar otro tono: así la familia se mantiene.
+3. Si el color es de texto y no llega, alejarlo del fondo en la paleta que
+   toca (más oscuro en la clara, más claro en la oscura) o aclararlo
+   (panel), en vez de buscar otro tono: así la familia se mantiene.
 4. Regenerar los HTML con `uv run python scripts/generar_docs.py` y actualizar
    este documento.

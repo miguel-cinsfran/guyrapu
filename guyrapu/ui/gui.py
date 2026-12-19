@@ -92,7 +92,7 @@ from guyrapu.ui.accesibilidad import (
     anunciar_con_sonido,
     nombre_accesible,  # noqa: F401  (reexport para la interfaz)
 )
-from guyrapu.ui.tema import ALTO_CONTRASTE, _T, _tc  # noqa: F401  (reexports)
+from guyrapu.ui.tema import ALTO_CONTRASTE, _T, _tc, aplicar_apariencia  # noqa: F401  (reexports)
 
 
 def anunciar_conflictos_atajos(raw: dict | None) -> None:
@@ -1049,6 +1049,7 @@ _gui_frame: VentanaPrincipal | None = None
 
 class AplicacionPrincipal(wx.App):
     def OnInit(self):
+        aplicar_apariencia(self)
         self.Bind(wx.EVT_END_SESSION, self._on_fin_sesion)
         # Hay que guardar la referencia en la app, si el recolector la libera
         # wx queda llamando a memoria liberada

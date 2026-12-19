@@ -1,14 +1,12 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
 """Paleta «pájaro campana» (ver docs/PALETA-COLORES.md)
-Blanco frío de fondo, campos y listas en blanco puro para que se distingan
-del fondo, y el turquesa de la garganta del ave como color de marca en la
-acción principal y en los títulos de grupo. `accent` es turquesa oscuro de
-texto y de botón principal, `red` el rojo de error: ambos dan 4.5:1 o más
-con la fórmula WCAG en cada fondo de la app (blanco frío, blanco de
-superficie, blanco de campo y gris verdoso de botón), igual que el texto
-principal y el secundario. Con el contraste alto de Windows activado
-(ALTO_CONTRASTE) la paleta no se aplica y manda el tema del sistema.
+Dos paletas con los mismos papeles: la clara de blanco frío y la oscura de
+carbón frío con turquesa claro de marca. `usar_paleta` cambia los atributos
+de `_T` en su lugar, así todo lo que ya los lee toma la paleta vigente.
+Al arrancar se elige según la apariencia que informa wx. Con el contraste
+alto de Windows activado (ALTO_CONTRASTE) no se aplica ninguna: manda el
+tema del sistema.
 """
 
 from __future__ import annotations
@@ -36,6 +34,28 @@ class _T:
     primary_t = wx.Colour(255, 255, 255)  # #FFFFFF  texto sobre el principal
 
 
+_ROLES = ("bg", "surface", "field", "text", "dim", "accent", "red",
+          "btn", "btn_t", "primary", "primary_t")
+
+_CLARA = {rol: getattr(_T, rol) for rol in _ROLES}
+
+# Oscura de carbón frío y turquesa claro, con al menos 5,3:1 en cada par de
+# texto y fondo (medido el 19/12/2026).
+_OSCURA = {
+    "bg": (0x16, 0x1C, 0x1E),
+    "surface": (0x1F, 0x27, 0x29),
+    "field": (0x25, 0x2E, 0x31),
+    "text": (0xE6, 0xED, 0xEE),
+    "dim": (0xA3, 0xB1, 0xB5),
+    "accent": (0x5C, 0xCF, 0xC0),
+    "red": (0xFF, 0x8F, 0x85),
+    "btn": (0x2F, 0x3A, 0x3D),
+    "btn_t": (0xE6, 0xED, 0xEE),
+    "primary": (0x5C, 0xCF, 0xC0),
+    "primary_t": (0x0A, 0x1F, 0x1C),
+}
+
+
 def _detectar_alto_contraste() -> bool:
     """¿Windows tiene activado un tema de alto contraste? (SPI_GETHIGHCONTRAST)"""
     try:
@@ -58,6 +78,30 @@ def _detectar_alto_contraste() -> bool:
 # Con alto contraste la paleta propia pisaría los colores que el usuario eligió
 # precisamente para ver: en ese caso no se pinta nada y mandan los del sistema.
 ALTO_CONTRASTE = _detectar_alto_contraste()
+
+
+def usar_paleta(oscura: bool) -> None:
+    """Deja en `_T` la paleta oscura o la clara, sin cambiar la referencia."""
+    for rol in _ROLES:
+        setattr(_T, rol, wx.Colour(*_OSCURA[rol]) if oscura else _CLARA[rol])
+
+
+def decidir_paleta_oscura(oscuro_sistema: bool, alto_contraste: bool) -> bool:
+    """¿Arranca con la paleta oscura? Con contraste alto manda el sistema."""
+    return bool(oscuro_sistema) and not alto_contraste
+
+
+def aplicar_apariencia(app) -> None:
+    """Pide a wx, sobre la aplicación, la apariencia del sistema y pone la paleta."""
+    if ALTO_CONTRASTE:
+        return
+    oscuro = False
+    try:
+        app.SetAppearance(wx.App.Appearance.System)
+        oscuro = bool(wx.SystemSettings.GetAppearance().IsDark())
+    except Exception as exc:
+        logger.debug("No se pudo consultar la apariencia del sistema: %s", exc)
+    usar_paleta(decidir_paleta_oscura(oscuro, ALTO_CONTRASTE))
 
 
 def _pintar(w, bg=None, fg=None):

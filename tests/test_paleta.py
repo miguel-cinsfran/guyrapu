@@ -65,6 +65,51 @@ class TestColores(unittest.TestCase):
         self.assertGreaterEqual(_relacion(_T.primary_t, _T.primary), 4.5)
         self.assertGreaterEqual(_relacion(_T.btn_t, _T.btn), 4.5)
 
+    def test_valores_oscuros(self):
+        self.addCleanup(tema.usar_paleta, False)
+        tema.usar_paleta(True)
+        esperados = {
+            "bg": (0x16, 0x1C, 0x1E),
+            "surface": (0x1F, 0x27, 0x29),
+            "field": (0x25, 0x2E, 0x31),
+            "text": (0xE6, 0xED, 0xEE),
+            "dim": (0xA3, 0xB1, 0xB5),
+            "accent": (0x5C, 0xCF, 0xC0),
+            "red": (0xFF, 0x8F, 0x85),
+            "btn": (0x2F, 0x3A, 0x3D),
+            "btn_t": (0xE6, 0xED, 0xEE),
+            "primary": (0x5C, 0xCF, 0xC0),
+            "primary_t": (0x0A, 0x1F, 0x1C),
+        }
+        for papel, rgb in esperados.items():
+            color = getattr(_T, papel)
+            with self.subTest(papel=papel):
+                self.assertEqual((color.Red(), color.Green(), color.Blue()), rgb)
+
+    def test_contraste_de_cada_par_oscuro(self):
+        self.addCleanup(tema.usar_paleta, False)
+        tema.usar_paleta(True)
+        for texto in (_T.text, _T.dim, _T.accent, _T.red):
+            for fondo in (_T.bg, _T.surface, _T.field, _T.btn):
+                with self.subTest(texto=texto, fondo=fondo):
+                    self.assertGreaterEqual(_relacion(texto, fondo), 4.5)
+        self.assertGreaterEqual(_relacion(_T.primary_t, _T.primary), 4.5)
+        self.assertGreaterEqual(_relacion(_T.btn_t, _T.btn), 4.5)
+
+    def test_usar_paleta_vuelve_a_la_clara_en_cualquier_orden(self):
+        self.addCleanup(tema.usar_paleta, False)
+        papeles = ("bg", "surface", "field", "text", "dim", "accent", "red",
+                   "btn", "btn_t", "primary", "primary_t")
+        clara = {papel: getattr(_T, papel) for papel in papeles}
+        for _ in range(2):
+            tema.usar_paleta(False)
+            tema.usar_paleta(True)
+            tema.usar_paleta(True)
+            tema.usar_paleta(False)
+            for papel in papeles:
+                with self.subTest(papel=papel):
+                    self.assertEqual(getattr(_T, papel), clara[papel])
+
     def test_boton_principal_usa_primary(self):
         control = mock.Mock()
         with mock.patch.object(tema, "ALTO_CONTRASTE", False):
@@ -122,6 +167,20 @@ class TestPintarVentana(unittest.TestCase):
         self.assertEqual(self.casilla.GetForegroundColour(), _T.text)
         self.assertEqual(self.mapa.GetBackgroundColour(),
                          fondo_mapa_antes)
+
+    def test_pinta_con_la_paleta_oscura(self):
+        self.addCleanup(tema.usar_paleta, False)
+        tema.usar_paleta(True)
+        dialogo = self._dialogo()
+        paleta.pintar_ventana(dialogo)
+        self.assertEqual((dialogo.GetBackgroundColour().Red(),
+                          dialogo.GetBackgroundColour().Green(),
+                          dialogo.GetBackgroundColour().Blue()),
+                         (0x16, 0x1C, 0x1E))
+        self.assertEqual(dialogo.GetForegroundColour(), _T.text)
+        self.assertEqual(self.campo.GetBackgroundColour(), _T.field)
+        self.assertEqual(self.boton.GetBackgroundColour(), _T.btn)
+        self.assertEqual(self.boton.GetForegroundColour(), _T.btn_t)
 
     def test_con_alto_contraste_no_cambia_nada(self):
         dialogo = self._dialogo()
