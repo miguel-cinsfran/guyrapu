@@ -16,11 +16,12 @@ from guyrapu.core import diagnostico
 from guyrapu.core.comando_clip import COMANDO as COMANDO_CLIP
 from guyrapu.core.diagnostico import crear_hilo as _crear_hilo
 from guyrapu.core.idioma import N_, _
+from guyrapu.obs import disenos_chat
 from guyrapu.obs import obs_activacion
 from guyrapu.obs import obs_cliente
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar
-from guyrapu.ui.preferencias_comun import crear_panel, fila_label
+from guyrapu.ui.preferencias_comun import EleccionTexto, crear_panel, fila_label
 
 
 logger = diagnostico.obtener_logger(__name__)
@@ -179,6 +180,32 @@ class PaginaTransmision:
         formulario.agregar_fila(vs, rotulo, self.sp_puerto_overlay,
                                 numerico=True)
 
+    def _agregar_diseno_chat(self, p, vs):
+        rotulo = fila_label(p, _("&Diseño del chat en el vídeo:"))
+        self.cho_diseno_chat = EleccionTexto(
+            p, [(diseno.clave, _(diseno.nombre))
+                for diseno in disenos_chat.DISENOS],
+            name=_("Diseño del chat en el vídeo"))
+        self.cho_diseno_chat.SetValue(
+            self._config.get("overlay_diseno_chat"))
+        formulario.agregar_fila(vs, rotulo, self.cho_diseno_chat)
+        self.txt_aspecto_chat = wx.TextCtrl(
+            p, style=wx.TE_MULTILINE | wx.TE_READONLY,
+            name=_("Aspecto para el público"))
+        self.txt_aspecto_chat.SetMinSize(
+            (-1, 4 * self.txt_aspecto_chat.GetCharHeight() + 8))
+        formulario.agregar_nota(vs, self.txt_aspecto_chat)
+        self.cho_diseno_chat.Bind(wx.EVT_CHOICE, self._al_cambiar_diseno)
+        self._actualizar_aspecto()
+
+    def _actualizar_aspecto(self):
+        diseno = disenos_chat.por_clave(self.cho_diseno_chat.GetValue())
+        self.txt_aspecto_chat.SetValue(_(diseno.descripcion))
+
+    def _al_cambiar_diseno(self, event):
+        self._actualizar_aspecto()
+        anunciar(self.txt_aspecto_chat.GetValue())
+
     def construir(self, parent):
         p = crear_panel(parent, "PagTransmision")
         vs = wx.BoxSizer(wx.VERTICAL)
@@ -190,6 +217,7 @@ class PaginaTransmision:
         self._agregar_clips(p, vs)
 
         self._agregar_puerto(p, vs)
+        self._agregar_diseno_chat(p, vs)
 
         self.btn_activar_servidor_websocket_obs = wx.Button(
             p, label=_("&Activar servidor WebSocket de OBS"),

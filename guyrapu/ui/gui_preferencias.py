@@ -75,6 +75,7 @@ _FILAS_SIMPLES = (
         ("chk_sonido_inicio", "ui", "sonido_inicio"),
         ("chk_registro_detallado", "diagnostico", "registro_detallado"),
         ("sp_puerto_overlay", "overlay", "puerto"),
+        ("cho_diseno_chat", "overlay", "diseno_chat"),
         ("chk_avisar_sobrecarga", "transmision", "avisar_sobrecarga"),
         ("chk_titulo_estado_obs", "transmision", "titulo_estado_obs"),
     )

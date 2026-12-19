@@ -139,6 +139,7 @@ def aplicar_cambios(frame, anunciar=True):
     _aplicar_recientes(frame)
     _aplicar_camara_atajos(frame)
     _aplicar_escena_atajos(frame)
+    _aplicar_diseno_chat(frame)
     from guyrapu.ui import gui_mcp
     gui_mcp.sincronizar(frame)
     frame._actualizar_vigilante_obs()
@@ -312,3 +313,8 @@ def _aplicar_escena_atajos(frame):
     except Exception as exc:
         logger.debug("aplicar atajos de escena desde preferencias: %s", exc,
                      exc_info=True)
+
+
+def _aplicar_diseno_chat(frame):
+    from guyrapu.obs import overlay_servidor
+    overlay_servidor.cambiar_diseno(frame._config.get("overlay_diseno_chat"))

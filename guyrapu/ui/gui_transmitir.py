@@ -29,6 +29,8 @@ def cambiar_overlay(frame, encender):
     from guyrapu.ui import gui as _gui
     puerto = frame._config.get("overlay_puerto", 8730)
     if encender:
+        _gui.overlay_servidor.fijar_diseno(
+            frame._config.get("overlay_diseno_chat"))
         try:
             _gui.overlay_servidor.encender(puerto)
         except _gui.overlay_servidor.OverlayPuertoOcupadoError:

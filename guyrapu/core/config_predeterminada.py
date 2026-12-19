@@ -115,6 +115,7 @@ _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
     ("overlay", [
         ("activo", "false"),
         ("puerto", "8730"),
+        ("diseno_chat", "tarjetas"),
     ]),
     ("obs", [
         ("microfono", ""),

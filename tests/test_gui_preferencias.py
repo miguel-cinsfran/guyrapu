@@ -20,6 +20,7 @@ from guyrapu.ai import catalogo
 from guyrapu.core import categorias_preferencias
 from guyrapu.core import config
 from guyrapu.core import idioma
+from guyrapu.obs import disenos_chat
 from guyrapu.translation import idiomas as idiomas_traduccion
 from guyrapu.ui.accesibilidad import ContadorAccesible
 from guyrapu.ui import formulario
@@ -277,6 +278,62 @@ class TestPaginaObsClips(unittest.TestCase):
                 (seccion, clave), valor), {})
         self.assertEqual(
             guardados[("transmision", "mantener_diseno")], "true")
+
+    def test_diseno_del_chat_tiene_tres_nombres_y_su_descripcion(self):
+        pagina = self._dialogo().pagina_transmision
+        lista = pagina.cho_diseno_chat
+        self.assertEqual([lista.GetString(i) for i in range(3)],
+                         ["Tarjetas", "Subtítulos", "Burbujas"])
+        self.assertEqual(lista.GetName(), "Diseño del chat en el vídeo")
+        self.assertEqual(lista.GetStringSelection(), "Tarjetas")
+        campo = pagina.txt_aspecto_chat
+        self.assertEqual(campo.GetName(), "Aspecto para el público")
+        self.assertEqual(campo.GetValue(),
+                         disenos_chat.por_clave("tarjetas").descripcion)
+        estilo = campo.GetWindowStyle()
+        self.assertTrue(estilo & wx.TE_READONLY)
+        self.assertTrue(estilo & wx.TE_MULTILINE)
+        panel = lista.GetParent()
+        etiqueta = [h for h in panel.GetChildren()
+                    if isinstance(h, wx.StaticText)
+                    and h.GetLabel() == "&Diseño del chat en el vídeo:"]
+        self.assertEqual(len(etiqueta), 1)
+
+    def test_diseno_del_chat_guardado_se_carga_con_su_descripcion(self):
+        pagina = self._dialogo(
+            {"overlay_diseno_chat": "burbujas"}).pagina_transmision
+        self.assertEqual(pagina.cho_diseno_chat.GetStringSelection(), "Burbujas")
+        self.assertEqual(
+            pagina.txt_aspecto_chat.GetValue(),
+            disenos_chat.por_clave("burbujas").descripcion)
+
+    def test_cambiar_el_diseno_actualiza_el_aspecto_y_lo_anuncia(self):
+        pagina = self._dialogo().pagina_transmision
+        pagina.cho_diseno_chat.SetValue("burbujas")
+        evento = wx.CommandEvent(wx.wxEVT_CHOICE,
+                                 pagina.cho_diseno_chat.GetId())
+        with mock.patch.object(preferencias_transmision, "anunciar") as anunciar:
+            pagina.cho_diseno_chat.GetEventHandler().ProcessEvent(evento)
+        descripcion = disenos_chat.por_clave("burbujas").descripcion
+        self.assertEqual(pagina.txt_aspecto_chat.GetValue(), descripcion)
+        anunciar.assert_called_once_with(descripcion)
+
+    def test_abrir_la_pagina_no_anuncia_el_diseno(self):
+        with mock.patch.object(preferencias_transmision, "anunciar") as anunciar:
+            self._dialogo()
+        anunciar.assert_not_called()
+
+    def test_el_diseno_va_despues_del_puerto_y_el_aspecto_justo_despues(self):
+        pagina = self._dialogo().pagina_transmision
+        panel = pagina.cho_diseno_chat.GetParent()
+        hijos = list(panel.GetChildren())
+        puerto = hijos.index(pagina.sp_puerto_overlay)
+        lista = hijos.index(pagina.cho_diseno_chat)
+        aspecto = hijos.index(pagina.txt_aspecto_chat)
+        boton = hijos.index(pagina.btn_activar_servidor_websocket_obs)
+        self.assertLess(puerto, lista)
+        self.assertLess(lista, aspecto)
+        self.assertLess(aspecto, boton)
 
     def test_perfil_para_grabar_tiene_su_nombre_y_arranca_en_el_actual(self):
         pagina = self._dialogo().pagina_transmision

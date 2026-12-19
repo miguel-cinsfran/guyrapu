@@ -7,10 +7,15 @@ from __future__ import annotations
 from guyrapu.core import ajuste
 from guyrapu.core import categorias_preferencias
 from guyrapu.core.idioma import N_
+from guyrapu.obs import disenos_chat
 
 AJUSTES: tuple[ajuste.Ajuste, ...] = (
     ajuste.Ajuste("overlay", "puerto", "overlay_puerto", int, 1024, 65535,
                   rotulo=N_("Puerto del chat en el vídeo"),
+                  categoria=categorias_preferencias.OBS),
+    ajuste.Ajuste("overlay", "diseno_chat", "overlay_diseno_chat", str,
+                  opciones=disenos_chat.CLAVES,
+                  rotulo=N_("Diseño del chat en el vídeo"),
                   categoria=categorias_preferencias.OBS),
     ajuste.Ajuste("transmision", "avisar_sobrecarga", "avisar_sobrecarga", bool,
                   rotulo=N_("Avisar si OBS se sobrecarga"),

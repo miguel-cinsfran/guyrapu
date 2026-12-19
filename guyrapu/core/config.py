@@ -28,7 +28,7 @@ from guyrapu.core.atajos import (
 )  # noqa: F401  (reexport para quien importa desde config)
 from guyrapu.core.config_descargas import guardar_opciones_descarga, obtener_opciones_descarga
 from guyrapu.core.config_lectura import (opciones_lectura, opciones_tiktok,
-    opciones_ui, opciones_ui_booleans)
+    opciones_ui, opciones_ui_booleans, opciones_overlay)
 from guyrapu.core.config_musica import opciones_musica
 from guyrapu.core.config_transmision import opciones_transmision
 from guyrapu.core.config_voz import opciones_voz
@@ -377,8 +377,7 @@ def cargar_configuracion() -> dict:
         "programados_activo": leer_booleano(p, "programados", "activo"),
         "buscar_actualizaciones_al_iniciar": leer_booleano(p, "actualizaciones", "buscar_al_iniciar"),
         "registro_detallado": leer_booleano(p, "diagnostico", "registro_detallado"),  # configurar_logging se adelanta al diccionario.
-        "overlay_activo": leer_booleano(p, "overlay", "activo"),
-        "overlay_puerto": entero(p, "overlay", "puerto"),
+        **opciones_overlay(p),
         "obs_microfono": leer_texto(p, "obs", "microfono"),
         # [musica]: biblioteca local y reproducción. La carpeta va como texto libre, igual que en [transmision].
         **_opciones_musica(p),

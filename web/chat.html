@@ -26,6 +26,8 @@ html,body{height:100%;overflow:hidden;
   font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased}
 body{background:transparent}
+body.muestra.fondo-claro{background:#F2F2F2}
+body.muestra.fondo-oscuro{background:#1A1A1A}
 
 #chat{
   height:100vh; padding:16px 16px 18px; list-style:none;
@@ -34,55 +36,126 @@ body{background:transparent}
 
 .msg{
   position:relative;
-  display:grid; grid-template-columns:36px 1fr; gap:12px;
-  padding:11px 14px 12px; border-radius:var(--radio);
-  background:linear-gradient(180deg,var(--caja-alta),var(--caja-baja));
-  border:1px solid var(--borde);
-  box-shadow:0 12px 26px -10px rgba(0,0,0,.75), 0 2px 6px rgba(0,0,0,.4);
+  display:var(--msg-display,grid);
+  grid-template-columns:var(--msg-columnas,36px 1fr);
+  gap:var(--msg-gap,12px);
+  padding:var(--msg-padding,11px 14px 12px);
+  border-radius:var(--radio);
+  background:var(--msg-fondo);
+  border:var(--msg-borde);
+  box-shadow:var(--msg-sombra);
   animation:entra .34s cubic-bezier(.2,.9,.3,1) both;
-}
-/* la barra de plataforma, como pieza propia para poder redondearla bien */
-.msg::before{
-  content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
-  border-radius:var(--radio) 0 0 var(--radio); background:var(--plat,var(--yt));
-  box-shadow:0 0 12px -2px var(--plat,var(--yt));
 }
 @keyframes entra{from{opacity:0;transform:translateY(10px) scale(.975)}}
 
 .msg:nth-last-child(n+6){opacity:.72}
-.msg:last-child{border-color:rgba(255,255,255,.17)}
+.msg:last-child{border-color:var(--borde-ultimo,rgba(255,255,255,.17))}
 
 .av{
   width:36px;height:36px;border-radius:50%;
-  display:grid;place-items:center;
+  display:var(--av-display,grid);place-items:center;
   font-size:15.5px;font-weight:700;color:#14100E;
   background:var(--quien,var(--yt));
   box-shadow:0 0 0 2px rgba(0,0,0,.4), 0 2px 6px rgba(0,0,0,.45);
 }
-.cab{display:flex;align-items:baseline;gap:7px;margin-bottom:3px}
+.cab{display:var(--cab-display,flex);align-items:baseline;gap:var(--cab-gap,7px);
+  margin-bottom:var(--cab-margen,3px)}
 .nom{
-  font-size:var(--nombre);font-weight:700;letter-spacing:.055em;
-  text-transform:uppercase;color:var(--quien,var(--yt));
+  display:var(--nom-display,block);
+  font-size:var(--nombre);font-weight:700;color:var(--nom-color,var(--quien,var(--yt)));
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:13em;
+  text-shadow:var(--nom-sombra,none);
 }
+.nom::after{content:var(--nom-despues,"")}
 .eti{
-  font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+  font-size:var(--eti-letra,9.5px);font-weight:800;
   padding:2px 6px;border-radius:5px;color:var(--plat-txt,var(--yt-txt));
   border:1px solid var(--plat,var(--yt));background:rgba(0,0,0,.3);
-  flex:none;
+  flex:none;display:var(--eti-display,inline-block);
 }
-.txt{font-size:var(--cuerpo);line-height:1.36;color:var(--tinta);
-  text-shadow:0 1px 2px rgba(0,0,0,.6);
-  word-break:break-word;overflow-wrap:anywhere}
+.txt{
+  display:var(--txt-display,block);
+  font-size:var(--cuerpo);line-height:var(--linea,1.36);
+  color:var(--txt-color,var(--tinta));
+  text-shadow:var(--txt-sombra);
+  white-space:pre-line;
+  word-break:break-word;overflow-wrap:anywhere;
+}
 
 .tk{--plat:var(--tk); --plat-txt:var(--tk-txt)}
 .dona{--plat:var(--oro); --plat-txt:var(--oro); --quien:var(--oro);
-  background:linear-gradient(180deg,rgba(224,174,78,.26),var(--caja-baja));
-  border-color:rgba(224,174,78,.34)}
-.dona .monto{font-size:13px;font-weight:800;color:var(--oro);
-  letter-spacing:.02em;margin-left:auto;flex:none}
+  background:var(--dona-fondo);
+  border-color:var(--dona-borde)}
+.dona .monto{font-size:13px;font-weight:800;color:var(--monto-color,var(--oro));
+  letter-spacing:.02em;margin-left:var(--monto-margen,auto);
+  margin-right:var(--monto-despues,0);flex:none;
+  text-shadow:var(--txt-sombra);
+  display:var(--monto-display,block)}
 
+body[data-diseno="tarjetas"]{
+  --msg-display:grid; --msg-columnas:36px 1fr; --msg-gap:12px;
+  --msg-padding:11px 14px 12px; --radio:14px;
+  --msg-fondo:linear-gradient(180deg,var(--caja-alta),var(--caja-baja));
+  --msg-borde:1px solid var(--borde);
+  --msg-sombra:0 12px 26px -10px rgba(0,0,0,.75), 0 2px 6px rgba(0,0,0,.4);
+  --cuerpo:17px; --nombre:12.5px; --linea:1.36;
+  --av-display:grid; --eti-display:inline-block;
+  --cab-display:flex; --cab-gap:7px; --cab-margen:3px;
+  --nom-display:block;
+  --nom-sombra:none; --nom-despues:"";
+  --txt-display:block; --txt-color:var(--tinta);
+  --txt-sombra:0 1px 2px rgba(0,0,0,.6);
+  --dona-fondo:linear-gradient(180deg,rgba(224,174,78,.26),var(--caja-baja));
+  --dona-borde:rgba(224,174,78,.34);
+  --monto-color:var(--oro); --monto-display:block; --monto-margen:auto;
+  --borde-ultimo:rgba(255,255,255,.17);
+}
+
+body[data-diseno="subtitulos"]{
+  --msg-display:block; --msg-columnas:1fr; --msg-gap:0;
+  --msg-padding:2px 4px; --radio:0;
+  --msg-fondo:transparent; --msg-borde:0 solid transparent; --msg-sombra:none;
+  --cuerpo:17px; --nombre:17px; --linea:1.3;
+  --av-display:none; --eti-display:none;
+  --cab-display:inline; --cab-gap:0; --cab-margen:0;
+  --nom-display:inline;
+  --nom-sombra:0 -2px 0 #000, 0 2px 0 #000, -2px 0 0 #000, 2px 0 0 #000,
+    -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+  --nom-despues:": ";
+  --txt-display:inline; --txt-color:#FFFFFF;
+  --txt-sombra:0 -2px 0 #000, 0 2px 0 #000, -2px 0 0 #000, 2px 0 0 #000,
+    -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+  --dona-fondo:transparent; --dona-borde:transparent;
+  --monto-color:var(--oro); --monto-display:inline-block;
+  --monto-margen:0; --monto-despues:.4em;
+  --borde-ultimo:transparent;
+}
+
+body[data-diseno="burbujas"]{
+  --msg-display:grid; --msg-columnas:36px 1fr; --msg-gap:12px;
+  --msg-padding:11px 15px 12px; --radio:22px;
+  --msg-fondo:rgba(255,255,255,.95);
+  --msg-borde:0 solid transparent;
+  --msg-sombra:0 2px 8px rgba(0,0,0,.18);
+  --cuerpo:20px; --nombre:15px; --linea:1.3;
+  --av-display:grid; --eti-display:none;
+  --cab-display:flex; --cab-gap:7px; --cab-margen:2px;
+  --nom-display:block; --nom-color:#6B3F1D;
+  --nom-sombra:none; --nom-despues:"";
+  --txt-display:block; --txt-color:#1A1A1A;
+  --txt-sombra:none;
+  --dona-fondo:#FFE7A8; --dona-borde:#E0AE4E;
+  --monto-color:#1A1A1A; --monto-display:block; --monto-margen:auto;
+  --borde-ultimo:rgba(0,0,0,.08);
+}
+
+body.muestra .msg{animation:none}
+
+@media (prefers-reduced-motion: reduce){
+  .msg{animation:none}
+}
 </style>
+<body data-diseno="tarjetas">
 <ul id="chat" aria-hidden="true" role="presentation" tabindex="-1"></ul>
 <script>
 "use strict";
@@ -94,6 +167,7 @@ var PALETA = ["#ED8068", "#5FBFA8", "#E0AE4E", "#8FB8E8", "#C79BE0",
               "#9CC97E", "#F0908A", "#6FD0C4", "#D8C06A", "#B0A8F0",
               "#E3A277", "#7FC8E8"];
 var TOPE_EN_PANTALLA = 14;   // más que esto no se ve, y el DOM no crece sin fin
+var DISENOS = ["tarjetas", "subtitulos", "burbujas"];
 
 // FNV-1a con una vuelta de mezcla al final. El clasico h*31 agrupa demasiado
 // con nombres cortos: medido sobre 300 nombres, se desviaba 11 del reparto
@@ -126,6 +200,12 @@ function nodo(clase, texto) {
   return e;
 }
 
+function mostrarDiseno(clave) {
+  if (DISENOS.indexOf(clave) !== -1) {
+    document.body.setAttribute("data-diseno", clave);
+  }
+}
+
 function pintar(ev) {
   var li = document.createElement("li");
   li.className = "msg";
@@ -151,37 +231,61 @@ function pintar(ev) {
   }
 }
 
-// EventSource reintenta la conexión solo. Eso es lo que hace que el overlay se
-// recupere si la aplicación se reinicia, sin que nadie toque OBS.
-var fuente = new EventSource("/eventos");
-var temporizadorCaida;
-fuente.onopen = function () {
-  if (temporizadorCaida !== undefined) {
-    clearTimeout(temporizadorCaida);
-    temporizadorCaida = undefined;
+var parametros = new URLSearchParams(window.location.search);
+var muestra = parametros.get("muestra") === "1";
+if (muestra) {
+  var diseno = parametros.get("diseno");
+  if (diseno) { mostrarDiseno(diseno); }
+  var fondo = parametros.get("fondo");
+  if (fondo === "claro" || fondo === "oscuro") {
+    document.body.classList.add("muestra", "fondo-" + fondo);
+  } else {
+    document.body.classList.add("muestra");
   }
-};
-fuente.onerror = function () {
-  if (temporizadorCaida !== undefined) { return; }
-  // Diez segundos descartan un corte breve; no se reinicia en cada reintento.
-  temporizadorCaida = setTimeout(function () {
-    var lista = document.getElementById("chat");
-    while (lista.firstChild) { lista.removeChild(lista.firstChild); }
-    temporizadorCaida = undefined;
-  }, 10000);
-};
-// El servidor numera los eventos y al reconectar ya filtra por Last-Event-ID;
-// esto es el cinturón por si el navegador reconecta sin mandar la cabecera.
-var idsVistos = [];
-function yaPintado(id) {
-  if (!id) { return false; }
-  if (idsVistos.indexOf(id) !== -1) { return true; }
-  idsVistos.push(id);
-  if (idsVistos.length > 60) { idsVistos.shift(); }
-  return false;
+  pintar({autor: "Ana", texto: "Hola a todos, qué buen directo", plataforma: "youtube"});
+  pintar({autor: "Luis", texto: "Saludos desde TikTok", plataforma: "tiktok"});
+  pintar({autor: "Carla", texto: "¡Muy buen trabajo!", plataforma: "youtube", monto: "US$5.00"});
+  pintar({autor: "Marcos", texto: "Los mensajes largos se ven bien\nen este diseño y se acomodan\nen tres renglones sin salirse.", plataforma: "youtube"});
+} else {
+  // EventSource reintenta la conexión solo. Eso es lo que hace que el overlay se
+  // recupere si la aplicación se reinicia, sin que nadie toque OBS.
+  var fuente = new EventSource("/eventos");
+  var temporizadorCaida;
+  fuente.onopen = function () {
+    if (temporizadorCaida !== undefined) {
+      clearTimeout(temporizadorCaida);
+      temporizadorCaida = undefined;
+    }
+  };
+  fuente.onerror = function () {
+    if (temporizadorCaida !== undefined) { return; }
+    // Diez segundos descartan un corte breve; no se reinicia en cada reintento.
+    temporizadorCaida = setTimeout(function () {
+      var lista = document.getElementById("chat");
+      while (lista.firstChild) { lista.removeChild(lista.firstChild); }
+      temporizadorCaida = undefined;
+    }, 10000);
+  };
+  // El servidor numera los eventos y al reconectar ya filtra por Last-Event-ID;
+  // esto es el cinturón por si el navegador reconecta sin mandar la cabecera.
+  var idsVistos = [];
+  function yaPintado(id) {
+    if (!id) { return false; }
+    if (idsVistos.indexOf(id) !== -1) { return true; }
+    idsVistos.push(id);
+    if (idsVistos.length > 60) { idsVistos.shift(); }
+    return false;
+  }
+  fuente.onmessage = function (e) {
+    var ev;
+    try { ev = JSON.parse(e.data); } catch (err) { return; }
+    if (ev && ev.tipo === "diseno") {
+      mostrarDiseno(ev.clave);
+      return;
+    }
+    if (yaPintado(e.lastEventId)) { return; }
+    pintar(ev);
+  };
 }
-fuente.onmessage = function (e) {
-  if (yaPintado(e.lastEventId)) { return; }
-  try { pintar(JSON.parse(e.data)); } catch (err) { /* un evento roto no tumba el resto */ }
-};
 </script>
+</body>

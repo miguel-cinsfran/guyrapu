@@ -63,11 +63,29 @@ class OverlayServidorTests(unittest.TestCase):
             self.assertEqual(json.load(respuesta), {"clientes": 0})
         self.assertEqual(self.servidor._servidor.server_address[0], "127.0.0.1")
 
+    def test_cliente_recibe_el_diseno_vigente_y_los_cambios(self):
+        respuesta = urlopen(self.base + "/eventos", timeout=3)
+        try:
+            esperar_clientes(self.servidor)
+            self.assertEqual(
+                leer_evento(respuesta),
+                {"tipo": "diseno", "clave": "tarjetas"})
+            self.servidor.cambiar_diseno("burbujas")
+            self.assertEqual(
+                leer_evento(respuesta),
+                {"tipo": "diseno", "clave": "burbujas"})
+        finally:
+            respuesta.close()
+
     def test_difusion_llega_a_todos_los_clientes(self):
         uno = urlopen(self.base + "/eventos", timeout=3)
         dos = urlopen(self.base + "/eventos", timeout=3)
         try:
             esperar_clientes(self.servidor, 2)
+            for respuesta in (uno, dos):
+                self.assertEqual(
+                    leer_evento(respuesta),
+                    {"tipo": "diseno", "clave": "tarjetas"})
             evento = evento_de_mensaje("Ana", "Hola", "youtube")
             self.servidor.difundir(evento)
             self.assertEqual(leer_evento(uno), evento)
@@ -84,6 +102,9 @@ class OverlayServidorTests(unittest.TestCase):
         respuesta = urlopen(self.base + "/eventos", timeout=3)
         try:
             esperar_clientes(self.servidor)
+            self.assertEqual(
+                leer_evento(respuesta),
+                {"tipo": "diseno", "clave": "tarjetas"})
             recibidos = [leer_evento(respuesta) for _ in range(30)]
             self.assertEqual(recibidos, eventos[-30:])
         finally:
@@ -148,6 +169,9 @@ class OverlayServidorTests(unittest.TestCase):
         respuesta = urlopen(self.base + "/eventos", timeout=3)
         try:
             esperar_clientes(self.servidor)
+            self.assertEqual(
+                leer_evento(respuesta),
+                {"tipo": "diseno", "clave": "tarjetas"})
             self.servidor.difundir(evento_de_mensaje("Ana", "uno", "youtube"))
             self.servidor.difundir(evento_de_mensaje("Ana", "dos", "youtube"))
             epoca = self.servidor._epoca
@@ -167,6 +191,9 @@ class OverlayServidorTests(unittest.TestCase):
         respuesta = urlopen(peticion, timeout=3)
         try:
             esperar_clientes(self.servidor)
+            self.assertEqual(
+                leer_evento(respuesta),
+                {"tipo": "diseno", "clave": "tarjetas"})
             self.assertEqual(leer_evento(respuesta), eventos[2])
             nuevo = evento_de_mensaje("Ana", "vivo", "youtube")
             self.servidor.difundir(nuevo)
@@ -184,6 +211,9 @@ class OverlayServidorTests(unittest.TestCase):
                                    headers={"Last-Event-ID": cabecera})
                 respuesta = urlopen(peticion, timeout=3)
                 try:
+                    self.assertEqual(
+                        leer_evento(respuesta),
+                        {"tipo": "diseno", "clave": "tarjetas"})
                     self.assertEqual(leer_evento(respuesta), eventos[0])
                 finally:
                     respuesta.close()
@@ -225,6 +255,9 @@ class OverlayServidorTests(unittest.TestCase):
         respuesta = urlopen(self.base + "/eventos", timeout=3)
         try:
             esperar_clientes(self.servidor)
+            self.assertEqual(
+                leer_evento(respuesta),
+                {"tipo": "diseno", "clave": "tarjetas"})
             self.assertEqual(respuesta.readline(), b": latido\n")
         finally:
             overlay_servidor.INTERVALO_LATIDO = original

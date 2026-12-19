@@ -2307,6 +2307,10 @@ msgstr "Reject songs with blocked words"
 msgid "Puerto del chat en el vídeo"
 msgstr "Chat on video port"
 
+#: guyrapu/core/ajustes_categorias/obs.py guyrapu/ui/preferencias_transmision.py
+msgid "Diseño del chat en el vídeo"
+msgstr "Chat on video design"
+
 #: guyrapu/core/ajustes_categorias/obs.py
 msgid "Avisar si OBS se sobrecarga"
 msgstr "Warn if OBS is overloaded"
@@ -7231,6 +7235,58 @@ msgstr "Could not connect to OBS to stop the broadcast."
 #: guyrapu/obs/detener_obs.py guyrapu/ui/comando_directo.py
 msgid "Transmisión detenida."
 msgstr "Broadcast stopped."
+
+#: guyrapu/obs/disenos_chat.py
+msgid "Tarjetas"
+msgstr "Cards"
+
+#: guyrapu/obs/disenos_chat.py
+msgid ""
+"Los mensajes nuevos entran por abajo y suben, cada uno en una tarjeta "
+"oscura semitransparente con esquinas redondeadas. Cada tarjeta lleva un "
+"círculo de color con la inicial de quien escribe, su nombre en ese mismo "
+"color y el mensaje en blanco. Los Super Chats y los regalos se distinguen "
+"en dorado. Se ve ordenado y moderno, y deja ver el vídeo detrás."
+msgstr ""
+"New messages enter from the bottom and move up, each one on a dark semi-"
+"transparent card with rounded corners. Each card has a colored circle with "
+"the initial of whoever writes, their name in that same color and the "
+"message in white. Super Chats and gifts stand out in gold. It looks tidy "
+"and modern, and lets the video show through."
+
+#: guyrapu/obs/disenos_chat.py
+msgid "Subtítulos"
+msgstr "Subtitles"
+
+#: guyrapu/obs/disenos_chat.py
+msgid ""
+"Los mensajes van directamente sobre el vídeo, sin cajas, en letra blanca "
+"con un contorno oscuro, como los subtítulos de la televisión. El nombre de "
+"quien escribe va antes del mensaje, en color. Los Super Chats y los regalos"
+" se distinguen en dorado. Es el diseño que menos tapa y el más sobrio."
+msgstr ""
+"Messages appear directly over the video, without boxes, in white lettering "
+"with a dark outline, like television subtitles. The name of whoever writes "
+"comes before the message, in color. Super Chats and gifts stand out in "
+"gold. It is the design that covers the least and the most understated."
+
+#: guyrapu/obs/disenos_chat.py
+msgid "Burbujas"
+msgstr "Bubbles"
+
+#: guyrapu/obs/disenos_chat.py
+msgid ""
+"Los mensajes aparecen en burbujas blancas muy redondeadas, como en una "
+"aplicación de mensajería, con letra más grande y texto oscuro. Cada burbuja"
+" lleva un círculo de color con la inicial de quien escribe y su nombre en "
+"un tono cálido oscuro. Los Super Chats y los regalos se distinguen en "
+"dorado. Se ve cercano y alegre, y es el que más llama la atención."
+msgstr ""
+"Messages appear in very rounded white bubbles, like in a messaging app, "
+"with larger lettering and dark text. Each bubble has a colored circle with "
+"the initial of whoever writes and their name in a dark warm tone. Super "
+"Chats and gifts stand out in gold. It looks friendly and cheerful, and it "
+"is the one that draws the most attention."
 
 #: guyrapu/obs/disenos_fabrica.py
 msgid "Falta la fuente principal."
@@ -18723,6 +18779,14 @@ msgstr "Wait between chat clips"
 #: guyrapu/ui/preferencias_transmision.py
 msgid "&Puerto del chat en el vídeo:"
 msgstr "Chat on video &port:"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "&Diseño del chat en el vídeo:"
+msgstr "Chat on video &design:"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Aspecto para el público"
+msgstr "Appearance for the audience"
 
 #: guyrapu/ui/preferencias_transmision.py
 msgid "&Activar servidor WebSocket de OBS"

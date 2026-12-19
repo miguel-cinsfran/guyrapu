@@ -147,6 +147,7 @@ class PaginaTransmision(wx.Panel):
     def _encender_chat(self):
         config = getattr(self._principal, "_config", None) or {}
         puerto = chat_en_video.puerto_del_panel(config)
+        overlay_servidor.fijar_diseno(config.get("overlay_diseno_chat"))
         try:
             overlay_servidor.encender(puerto)
         except overlay_servidor.OverlayPuertoOcupadoError:

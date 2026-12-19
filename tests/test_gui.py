@@ -2002,6 +2002,7 @@ class TestCategoriasDePreferencias(unittest.TestCase):
             ("ui", "avisos_cuadro"),
             ("diagnostico", "registro_detallado"),
             ("overlay", "puerto"),
+            ("overlay", "diseno_chat"),
             ("transmision", "avisar_sobrecarga"),
             ("transmision", "titulo_estado_obs"),
             ("transmision", "clips"),

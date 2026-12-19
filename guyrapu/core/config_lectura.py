@@ -12,7 +12,9 @@ opciones visibles de [ui].
 from __future__ import annotations
 
 from guyrapu.core import avisos_tiktok, plataformas
+from guyrapu.core.catalogo_ajustes import entero
 from guyrapu.core.ini_tipado import leer_entero, leer_texto, leer_booleano
+from guyrapu.obs import disenos_chat
 
 
 def _formato(p) -> str:
@@ -74,6 +76,20 @@ def opciones_tiktok(p) -> dict:
             p, "tiktok", "segundos_entradas", lo=1, hi=120),
         "tiktok_primera_entrada_al_momento": leer_booleano(
             p, plataformas.TIKTOK, "primera_entrada_al_momento"),
+    }
+
+
+def _diseno_chat(p) -> str:
+    diseno = leer_texto(p, "overlay", "diseno_chat").lower()
+    return disenos_chat.clave_valida(diseno)
+
+
+def opciones_overlay(p) -> dict:
+    """La sección [overlay] como claves en memoria."""
+    return {
+        "overlay_activo": leer_booleano(p, "overlay", "activo"),
+        "overlay_puerto": entero(p, "overlay", "puerto"),
+        "overlay_diseno_chat": _diseno_chat(p),
     }
 
 

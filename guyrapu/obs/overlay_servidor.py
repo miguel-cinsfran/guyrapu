@@ -10,6 +10,7 @@ import secrets
 import threading
 
 from guyrapu.core import diagnostico, paths
+from guyrapu.obs import disenos_chat
 
 INTERVALO_LATIDO = 15
 # Eventos que un espectador puede dejar sin leer antes de que se le corte.
@@ -64,6 +65,7 @@ class _Manejador(http.server.BaseHTTPRequestHandler):
         ultimo = ultimo_id_visto(self.headers.get("Last-Event-ID"), propietario._epoca)
         with propietario._bloqueo:
             anillo = [par for par in propietario._anillo if par[0] > ultimo]
+            diseno = propietario._diseno
             propietario._clientes.add(canal)
         try:
             self.send_response(200)
@@ -71,6 +73,7 @@ class _Manejador(http.server.BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-cache")
             self.send_header("Connection", "keep-alive")
             self.end_headers()
+            self._enviar(None, evento_de_diseno(diseno))
             for numero, evento in anillo:
                 self._enviar(numero, evento)
             while not propietario._detener.is_set():
@@ -93,9 +96,16 @@ class _Manejador(http.server.BaseHTTPRequestHandler):
 
     def _enviar(self, numero, evento):
         datos = json.dumps(evento, ensure_ascii=False, separators=(",", ":"))
-        identificador = f"{self.server.propietario._epoca}-{numero}"
-        self.wfile.write((f"id: {identificador}\ndata: " + datos + "\n\n").encode("utf-8"))
+        cabecera = ""
+        if numero is not None:
+            identificador = f"{self.server.propietario._epoca}-{numero}"
+            cabecera = f"id: {identificador}\n"
+        self.wfile.write((cabecera + "data: " + datos + "\n\n").encode("utf-8"))
         self.wfile.flush()
+
+
+def evento_de_diseno(clave):
+    return {"tipo": "diseno", "clave": disenos_chat.clave_valida(clave)}
 
 
 def ultimo_id_visto(cabecera, epoca) -> int:
@@ -119,9 +129,10 @@ def _cortar(canal):
 
 
 class OverlayServidor:
-    def __init__(self, puerto=8730, pagina=None):
+    def __init__(self, puerto=8730, pagina=None, diseno="tarjetas"):
         self.puerto = puerto
         self.pagina = pagina if pagina is not None else _leer_pagina()
+        self._diseno = disenos_chat.clave_valida(diseno)
         self._anillo = deque(maxlen=30)
         self._epoca = secrets.token_hex(4)
         self._contador = 0
@@ -176,6 +187,18 @@ class OverlayServidor:
                 # Last-Event-ID, que le da lo que se perdió.
                 _cortar(canal)
 
+    def cambiar_diseno(self, clave):
+        clave = disenos_chat.clave_valida(clave)
+        with self._bloqueo:
+            self._diseno = clave
+            clientes = list(self._clientes)
+        par = (None, evento_de_diseno(clave))
+        for canal in clientes:
+            try:
+                canal.put_nowait(par)
+            except queue.Full:
+                _cortar(canal)
+
     def estado(self):
         with self._bloqueo:
             clientes = len(self._clientes)
@@ -190,6 +213,7 @@ def _leer_pagina():
 
 _INSTANCIA = None
 _APAGADO = None
+_DISENO = disenos_chat.POR_DEFECTO
 
 
 def _detener_instancia(instancia):
@@ -207,12 +231,17 @@ def _esperar_apagado():
         apagado.join(6)
 
 
+def fijar_diseno(clave):
+    global _DISENO
+    _DISENO = disenos_chat.clave_valida(clave)
+
+
 def encender(puerto):
     global _INSTANCIA
     if _INSTANCIA is not None and _INSTANCIA._hilo is not None:
         return
     _esperar_apagado()
-    servidor = OverlayServidor(puerto)
+    servidor = OverlayServidor(puerto, diseno=_DISENO)
     servidor.iniciar()
     _INSTANCIA = servidor
 
@@ -235,6 +264,12 @@ def esta_encendido():
 def difundir(evento):
     if _INSTANCIA is not None:
         _INSTANCIA.difundir(evento)
+
+
+def cambiar_diseno(clave):
+    fijar_diseno(clave)
+    if _INSTANCIA is not None:
+        _INSTANCIA.cambiar_diseno(clave)
 
 
 def cuantos_miran():

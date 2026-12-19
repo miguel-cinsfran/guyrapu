@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de la tabla de opciones simples de Preferencias.
 
-La lista de 55 va literal en este módulo, no se lee de la tabla nueva:
+La lista de 56 va literal en este módulo, no se lee de la tabla nueva:
 así protege la tabla en vez de repetirla.
 """
 
@@ -57,6 +57,7 @@ OPCIONES_ESPERADAS = [
     ("chk_sonido_inicio", "ui", "sonido_inicio", "sonido_inicio", bool),
     ("chk_registro_detallado", "diagnostico", "registro_detallado", "registro_detallado", bool),
     ("sp_puerto_overlay", "overlay", "puerto", "overlay_puerto", int),
+    ("cho_diseno_chat", "overlay", "diseno_chat", "overlay_diseno_chat", str),
     ("chk_avisar_sobrecarga", "transmision", "avisar_sobrecarga", "avisar_sobrecarga", bool),
     ("chk_titulo_estado_obs", "transmision", "titulo_estado_obs", "titulo_estado_obs", bool),
     ("chk_musica_aleatorio", "musica", "aleatorio", "musica_aleatorio", bool),
@@ -160,17 +161,18 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                                       "mcp_avisos": "sonido",
                                       "traducir_que": "solo_voz",
                                       "traducir_idioma_original": "abreviado",
-                                      "traducir_destino": "en"}.get(
+                                      "traducir_destino": "en",
+                                      "overlay_diseno_chat": "burbujas"}.get(
                                           en_memoria, "tema")
             else:
                 config[en_memoria] = por_defecto + 1
         return config
 
-    def test_tabla_tiene_55_filas_sin_repetir_y_cada_atributo_existe(self):
+    def test_tabla_tiene_56_filas_sin_repetir_y_cada_atributo_existe(self):
         tabla = gui_preferencias._OPCIONES_SIMPLES
-        self.assertEqual(len(tabla), 55)
+        self.assertEqual(len(tabla), 56)
         atributos = [fila[0] for fila in tabla]
-        self.assertEqual(len(set(atributos)), 55)
+        self.assertEqual(len(set(atributos)), 56)
         dialogo = self._dialogo()
         for atributo in atributos:
             with self.subTest(atributo=atributo):
@@ -218,7 +220,8 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                                   "idioma": "es",
                                   "traducir_que": "solo_voz",
                                   "traducir_idioma_original": "abreviado",
-                                  "traducir_destino": "en"}.get(
+                                  "traducir_destino": "en",
+                                  "overlay_diseno_chat": "burbujas"}.get(
                                       en_memoria, "tema"))
                 valor = control.GetValue()
                 esperados[(seccion, clave)] = (valor, en_memoria, valor)
@@ -370,7 +373,7 @@ class TestPorDefectoContraFabrica(unittest.TestCase):
             if clave == "sonido_plataformas":
                 return texto if texto in ("varios", "siempre", "nunca") else "varios"
             if clave in ("traducir_que", "traducir_idioma_original",
-                         "traducir_destino"):
+                         "traducir_destino", "diseno_chat"):
                 return texto
             if clave in ("superchat", "miembro", "entrada", "me_gusta",
                          "seguir", "compartir", "cofre", "encuesta",
