@@ -341,9 +341,10 @@ class TestOrdenYAccesibilidad(BaseEventos):
     def test_los_dos_grupos_tienen_su_nombre(self):
         dialogo = self._dialogo()
         pagina = self._pagina(dialogo, "Eventos del directo")
-        recuadros = [h.GetLabel() for h in pagina.GetChildren()
-                     if isinstance(h, wx.StaticBox)]
-        self.assertEqual(recuadros, ["Agrupación", "Varias plataformas"])
+        titulos = [h.GetLabel() for h in pagina.GetChildren()
+                   if isinstance(h, wx.StaticText)
+                   and h.GetLabel() in ("Agrupación", "Varias plataformas")]
+        self.assertEqual(titulos, ["Agrupación", "Varias plataformas"])
 
     def test_los_mnemonicos_de_eventos_no_se_repiten(self):
         dialogo = self._dialogo()
@@ -471,10 +472,10 @@ class TestLecturaSinEventos(BaseEventos):
         for clave, _en_memoria, _texto, _fabrica in EVENTOS_ESPERADOS:
             with self.subTest(clave=clave):
                 self.assertNotIn("cho_evento_" + clave, nombres)
-        recuadros = [h for h in pagina.GetChildren()
-                     if isinstance(h, gui.wx.StaticBox)]
-        self.assertFalse(any(c.GetLabel() == "Eventos del directo"
-                             for c in recuadros))
+        titulos = [h for h in pagina.GetChildren()
+                   if isinstance(h, gui.wx.StaticText)
+                   and h.GetLabel() == "Eventos del directo"]
+        self.assertFalse(titulos)
 
 
 class TestGuardarEventos(BaseEventos):

@@ -32,8 +32,11 @@ NOMBRES_ACCESIBLES = (
     "Aceptar", "Cancelar")
 
 ETIQUETAS = (
+    "Activación",
     "&Nombre:", "E&vento:", "Cantidad mín&ima:", "Nom&bre del regalo:",
+    "Contenido",
     "&Texto:", "&Mostrar en:", "Me&dio:", "&Segundos en pantalla:", "&Estilo:",
+    "Permiso y espera",
     "Pe&rmiso:", "Nombres &permitidos:", "Espera &general (segundos):",
     "Espera por pers&ona (segundos):")
 
@@ -93,12 +96,25 @@ class TestCampos(BaseCuadro):
             tuple(control.GetName() for control in controles),
             NOMBRES_ACCESIBLES)
 
+    def test_un_rotulo_en_negrita_sin_marca_sigue_siendo_rotulo(self):
+        cuadro = disparador_cuadro.DialogoDisparador.__new__(
+            disparador_cuadro.DialogoDisparador)
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        panel = wx.Panel(marco)
+        rotulo = wx.StaticText(panel, label="&Negrita:")
+        rotulo.SetFont(rotulo.GetFont().Bold())
+        campo = wx.TextCtrl(panel, name="Campo")
+        cuadro._nombrar_etiquetas(panel)
+        self.assertEqual(rotulo.GetName(), campo.GetName())
+
     def test_los_rotulos_se_nombran_igual_que_el_control_siguiente(self):
         cuadro = self._cuadro()
         hijos = list(cuadro.GetChildren()[0].GetChildren())
         pares = 0
         for indice, hijo in enumerate(hijos[:-1]):
             if (isinstance(hijo, wx.StaticText)
+                    and hijo.GetFont().GetWeight() != wx.FONTWEIGHT_BOLD
                     and not isinstance(hijos[indice + 1], wx.Button)
                     and not isinstance(hijos[indice + 1], ContadorAccesible)):
                 pares += 1

@@ -28,7 +28,7 @@ from guyrapu.player.busqueda_video import (
     aviso_sin_pausa, busqueda_permitida, desfase_tras_salto, destino_acumulado,
     evaluar_transporte, frase_desfase_directo, posicion_efectiva,
 )
-from guyrapu.ui import iconos
+from guyrapu.ui import formulario, iconos
 from guyrapu.core import diagnostico
 from guyrapu.core import paths
 from guyrapu.player import progreso
@@ -565,32 +565,32 @@ class ReproductorPanel(wx.Panel):
 
     def _build_aviso(self):
         # Traductores: panel del reproductor.
-        box = wx.StaticBoxSizer(wx.HORIZONTAL, self, _("Reproductor"))
-        caja = box.GetStaticBox()
+        box = wx.BoxSizer(wx.VERTICAL)
+        interior = formulario.agregar_seccion(box, self, _("Reproductor"))
         if not motor_vlc.disponible():
             txt = (_("Reproductor no disponible: falta VLC. Instala VLC "
                      "(videolan.org) y la biblioteca python-vlc."))
         else:
             txt = _("Reproductor no disponible: falta yt-dlp (pip install yt-dlp).")
-        lbl = wx.StaticText(caja, label=txt, name="AvisoReproductor")
+        lbl = wx.StaticText(self, label=txt, name="AvisoReproductor")
         lbl.SetForegroundColour(_T.dim)
-        box.Add(lbl, 1, wx.ALL, 8)
+        interior.Add(lbl, 1, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         self.SetSizer(box)
 
     def _build_ui(self):
         # Traductores: panel del reproductor.
-        box = wx.StaticBoxSizer(wx.VERTICAL, self, _("Reproductor"))
-        caja = box.GetStaticBox()
+        box = wx.BoxSizer(wx.VERTICAL)
+        interior = formulario.agregar_seccion(box, self, _("Reproductor"))
 
         # Superficie de vídeo (VLC dibuja aquí vía set_hwnd). Es una ventana
         # genérica: sin nombre accesible reforzado, el lector no dice nada útil
         # al llegar aquí (p. ej. con doble clic para pantalla completa).
         # Traductores: superficie donde se ve el vídeo.
-        self._video = wx.Window(caja, size=(-1, 100), name=_("Vídeo"))
+        self._video = wx.Window(self, size=(-1, 100), name=_("Vídeo"))
         self._video.SetMinSize((-1, 100))  # piso: que no lo aplaste el chat
         self._video.SetBackgroundColour(wx.BLACK)
         nombre_accesible(self._video, _("Vídeo. Ctrl+F abre la pantalla completa."))
-        box.Add(self._video, 1, wx.EXPAND | wx.ALL, 6)
+        interior.Add(self._video, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
 
         # Fila 1: transporte con iconos (nombre accesible + tooltip).
         self._ic_play  = iconos.icono("play", _T.text, _T.btn)
@@ -617,7 +617,7 @@ class ReproductorPanel(wx.Panel):
         for b in (self.btn_play, self.btn_retro, self.btn_avanz, self.btn_stop,
                   self.btn_mute, self.btn_fs):
             self._fila_botones.Add(b, 0, wx.RIGHT, 6)
-        box.Add(self._fila_botones, 0, wx.ALL, 6)
+        interior.Add(self._fila_botones, 0, wx.ALL, 6)
 
         # Fila 2: posición + tiempo. La calidad va en el menú Reproductor.
         row = wx.BoxSizer(wx.HORIZONTAL)
@@ -634,7 +634,7 @@ class ReproductorPanel(wx.Panel):
         self.lbl_tiempo = wx.StaticText(self, label="0:00 / 0:00", name=_("Tiempo"))
         self.lbl_tiempo.SetForegroundColour(_T.text)
         row.Add(self.lbl_tiempo, 0, wx.ALIGN_CENTER_VERTICAL)
-        box.Add(row, 0, wx.EXPAND | wx.ALL, 6)
+        interior.Add(row, 0, wx.EXPAND | wx.ALL, 6)
 
         # Fila 3: volumen + estado + interruptor para mostrar/ocultar los botones.
         row = wx.BoxSizer(wx.HORIZONTAL)
@@ -666,7 +666,7 @@ class ReproductorPanel(wx.Panel):
             _("Muestra u oculta los botones de control del reproductor. También en "
               "el menú Reproductor. Los atajos funcionan estén o no visibles."))
         row.Add(self.btn_toggle_botones, 0, wx.ALIGN_CENTER_VERTICAL)
-        box.Add(row, 0, wx.EXPAND | wx.ALL, 6)
+        interior.Add(row, 0, wx.EXPAND | wx.ALL, 6)
 
         self.SetSizer(box)
 

@@ -5,6 +5,7 @@
 Abre ventanas.
 """
 
+import pathlib
 import tempfile
 import unittest
 
@@ -15,7 +16,7 @@ from guyrapu.interaction import medios_guardados
 from guyrapu.ui import (comando_cuadro, disparador_cuadro, encuesta_cuadro,
                         ensayo_ventana, estilo_cuadro, estilo_tipos_cuadro,
                         formulario, medio_cuadro, mensaje_automatico_cuadro,
-                        meta_cuadro)
+                        meta_cuadro, tema)
 from guyrapu.ui.preferencias_comun import fila_label
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -43,9 +44,10 @@ class BaseMedidas(unittest.TestCase):
                                 **opciones)
         return rotulo, control
 
-    def _caja(self):
+    def _titulo(self, texto="Sección"):
         return next(hijo for hijo in self.panel.GetChildren()
-                    if isinstance(hijo, wx.StaticBox))
+                    if isinstance(hijo, wx.StaticText)
+                    and hijo.GetLabel() == texto)
 
 
 class TestMedidas(BaseMedidas):
@@ -104,36 +106,95 @@ class TestMedidas(BaseMedidas):
         formulario.agregar_seccion(columna, self.panel, "Sección")
         self.contenido.Add(columna, 0, wx.EXPAND)
         self._medir()
-        caja = self._caja()
-        self.assertEqual(caja.GetPosition().y - (
+        titulo = self._titulo()
+        self.assertEqual(titulo.GetPosition().y - (
             anterior.GetPosition().y + anterior.GetSize().height), 20)
 
-    def test_el_contenido_de_la_seccion_separa_ocho_pixeles_del_borde(self):
+    def test_agregar_seccion_crea_su_titulo_de_seccion_sin_caja(self):
+        columna = wx.BoxSizer(wx.VERTICAL)
+        interior = formulario.agregar_seccion(columna, self.panel, "Destinos")
+        titulo = self._titulo("Destinos")
+        self.assertIsInstance(interior, wx.BoxSizer)
+        self.assertFalse(any(isinstance(hijo, wx.StaticBox)
+                             for hijo in self.panel.GetChildren()))
+        self.assertEqual(titulo.GetName(), "Destinos")
+        self.assertTrue(formulario.es_titulo_de_seccion(titulo))
+        en_negrita = wx.StaticText(self.panel, label="No es título")
+        en_negrita.SetFont(en_negrita.GetFont().Bold())
+        self.assertFalse(formulario.es_titulo_de_seccion(en_negrita))
+        self.assertFalse(titulo.AcceptsFocusFromKeyboard())
+        self.assertEqual(titulo.GetForegroundColour(), tema._T.accent)
+        self.assertEqual(titulo.GetFont().GetWeight(), wx.FONTWEIGHT_BOLD)
+        self.assertIs(columna.GetChildren()[0].GetWindow(), titulo)
+        self.assertIs(columna.GetChildren()[1].GetSizer(), interior)
+        boton = wx.Button(self.panel, label="Enviar")
+        formulario.agregar_fila(interior, None, boton)
+        self.assertIs(boton.GetParent(), self.panel)
+
+    def test_el_contenido_de_la_seccion_va_sin_sangria_bajo_el_titulo(self):
         columna = wx.BoxSizer(wx.VERTICAL)
         seccion = formulario.agregar_seccion(columna, self.panel, "Sección")
         rotulo, campo = self._fila("&Uno:", wx.TextCtrl(self.panel),
                                    sizer=seccion)
         self.contenido.Add(columna, 0, wx.EXPAND)
         self._medir()
-        caja = self._caja()
-        interior = columna.GetChildren()[0].GetSizer().GetChildren()[0]
-        self.assertEqual(interior.GetBorder(), 8)
-        self.assertEqual(interior.GetFlag() & (wx.TOP | wx.LEFT | wx.RIGHT),
-                         wx.TOP | wx.LEFT | wx.RIGHT)
-        # wx devuelve el par (vertical, horizontal) del borde de la caja.
-        borde = caja.GetBordersForSizer()[1]
+        titulo = self._titulo()
         self.assertEqual(
-            rotulo.GetPosition().x - caja.GetPosition().x - borde, 8)
-        self.assertEqual(caja.GetPosition().x + caja.GetSize().width - borde - (
-            campo.GetPosition().x + campo.GetSize().width), 8)
+            rotulo.GetPosition().y - (
+                titulo.GetPosition().y + titulo.GetSize().height),
+            formulario.ETIQUETA_A_CONTROL)
+        self.assertEqual(rotulo.GetPosition().x, formulario.MARGEN)
+        self.assertEqual(campo.GetPosition().x, formulario.MARGEN)
 
-    def test_agregar_seccion_con_caja_devuelve_el_interior_y_su_caja(self):
+    def test_el_titulo_de_la_seccion_se_crea_antes_que_sus_controles(self):
         columna = wx.BoxSizer(wx.VERTICAL)
-        interior, caja_sizer = formulario.agregar_seccion_con_caja(
-            columna, self.panel, "Destinos")
-        self.assertIsInstance(caja_sizer, wx.StaticBoxSizer)
-        self.assertEqual(caja_sizer.GetStaticBox().GetLabel(), "Destinos")
-        self.assertIs(caja_sizer.GetChildren()[0].GetSizer(), interior)
+        interior = formulario.agregar_seccion(columna, self.panel, "Sección")
+        primero = wx.TextCtrl(self.panel, name="Primero")
+        segundo = wx.TextCtrl(self.panel, name="Segundo")
+        formulario.agregar_fila(interior, None, primero)
+        formulario.agregar_fila(interior, None, segundo)
+        hijos = self.panel.GetChildren()
+        titulo = self._titulo()
+        self.assertLess(hijos.index(titulo), hijos.index(primero))
+        self.assertLess(hijos.index(primero), hijos.index(segundo))
+        self.contenido.Add(columna, 0, wx.EXPAND)
+        self._medir()
+        self.assertLess(titulo.GetPosition().y, primero.GetPosition().y)
+
+    def test_ya_no_existen_agregar_seccion_con_caja_ni_caja_de_grupo(self):
+        from guyrapu.ui import gui
+        self.assertFalse(hasattr(formulario, "agregar_seccion_con_caja"))
+        self.assertFalse(hasattr(gui, "caja_de_grupo"))
+
+    def test_dos_secciones_recorren_sus_controles_por_tab_en_orden(self):
+        columna = wx.BoxSizer(wx.VERTICAL)
+        primera = formulario.agregar_seccion(columna, self.panel, "Primera")
+        uno = wx.TextCtrl(self.panel, name="Uno")
+        dos = wx.TextCtrl(self.panel, name="Dos")
+        formulario.agregar_fila(primera, None, uno)
+        formulario.agregar_fila(primera, None, dos)
+        segunda = formulario.agregar_seccion(columna, self.panel, "Segunda")
+        tres = wx.TextCtrl(self.panel, name="Tres")
+        cuatro = wx.TextCtrl(self.panel, name="Cuatro")
+        formulario.agregar_fila(segunda, None, tres)
+        formulario.agregar_fila(segunda, None, cuatro)
+        self.contenido.Add(columna, 0, wx.EXPAND)
+        self._medir()
+
+        def enfocables(ventana):
+            orden = []
+            for hijo in ventana.GetChildren():
+                if hijo.GetChildren():
+                    orden.extend(enfocables(hijo))
+                elif hijo.AcceptsFocusFromKeyboard():
+                    orden.append(hijo)
+            return orden
+
+        self.assertEqual(
+            [control.GetName() for control in enfocables(self.panel)],
+            ["Uno", "Dos", "Tres", "Cuatro"])
+        for titulo in (self._titulo("Primera"), self._titulo("Segunda")):
+            self.assertFalse(titulo.AcceptsFocusFromKeyboard())
 
     def test_el_campo_numerico_no_se_estira(self):
         _, numero = self._fila("&Número:", wx.SpinCtrl(
@@ -237,26 +298,36 @@ class TestMedidas(BaseMedidas):
         self._medir()
         self.assertEqual(bloque.GetPosition().y, formulario.MARGEN)
 
-    def test_el_contenido_de_la_seccion_tambien_separa_abajo(self):
+    def test_la_seccion_siguiente_separa_veinte_del_ultimo_control(self):
         columna = wx.BoxSizer(wx.VERTICAL)
-        seccion = formulario.agregar_seccion(columna, self.panel, "Sección")
+        seccion = formulario.agregar_seccion(columna, self.panel, "Una")
         _, campo = self._fila("&Uno:", wx.TextCtrl(self.panel), sizer=seccion)
+        formulario.agregar_seccion(columna, self.panel, "Dos")
         self.contenido.Add(columna, 0, wx.EXPAND)
         self._medir()
-        interior = columna.GetChildren()[0].GetSizer().GetChildren()[0]
-        self.assertEqual(interior.GetFlag() & wx.BOTTOM, wx.BOTTOM)
-        self.assertEqual(interior.GetBorder(), formulario.MARGEN_DE_SECCION)
-        caja = self._caja()
-        self.assertGreaterEqual(
-            caja.GetPosition().y + caja.GetSize().height - (
+        titulo = self._titulo("Dos")
+        self.assertEqual(
+            titulo.GetPosition().y - (
                 campo.GetPosition().y + campo.GetSize().height),
-            formulario.MARGEN_DE_SECCION)
+            formulario.ANTES_DE_TITULO)
 
     def test_el_marco_no_pasa_del_alto_maximo(self):
         self.contenido.Add((-1, 1000), 0, wx.EXPAND)
         self._medir()
         self.assertLessEqual(self.cuadro.GetSize().height,
                              formulario.ALTO_MAXIMO)
+
+
+class TestSinStaticBox(unittest.TestCase):
+
+    def test_no_queda_staticbox_en_la_aplicacion(self):
+        raiz = pathlib.Path(__file__).resolve().parents[1] / "guyrapu"
+        hallazgos = [
+            str(ruta.relative_to(raiz))
+            for ruta in sorted(raiz.rglob("*.py"))
+            if "StaticBox" in ruta.read_text(encoding="utf-8")
+        ]
+        self.assertEqual(hallazgos, [])
 
 
 class BaseCuadros(unittest.TestCase):
@@ -310,6 +381,22 @@ class TestCuadros(BaseCuadros):
 
     def test_el_cuadro_del_disparador_cabe(self):
         self._comprobar(disparador_cuadro.DialogoDisparador(None, {}, ()))
+
+    def test_el_titulo_de_seccion_del_disparador_conserva_su_nombre(self):
+        cuadro = disparador_cuadro.DialogoDisparador(None, {}, ())
+        self.addCleanup(destruir, cuadro)
+        panel = cuadro.GetChildren()[0]
+        titulos = {
+            hijo.GetLabel(): hijo.GetName()
+            for hijo in panel.GetChildren()
+            if isinstance(hijo, wx.StaticText)
+            and hijo.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD
+        }
+        self.assertEqual(titulos, {
+            "Activación": "Activación",
+            "Contenido": "Contenido",
+            "Permiso y espera": "Permiso y espera",
+        })
 
     def test_la_ventana_de_ensayo_cabe(self):
         marco = wx.Frame(None)

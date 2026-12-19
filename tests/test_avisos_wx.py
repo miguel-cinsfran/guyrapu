@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Evita que vuelvan avisos de wx por hijos de un ``wx.StaticBox``.
+"""Evita avisos de wx por controles creados con un padre incorrecto.
 
 Los doce avisos de ``statusbar.cpp`` salen de ``CreateStatusBar`` dentro de
 wx y traen el código ``0x00000000``; no son avisos de esta aplicación.
@@ -27,7 +27,7 @@ class _CazadorWx(gui.wx.Log):
         self.mensajes.append(msg)
 
 
-class TestAvisosStaticBox(unittest.TestCase):
+class TestAvisosWx(unittest.TestCase):
 
     def setUp(self):
         self.app = app_de_prueba()
@@ -35,14 +35,14 @@ class TestAvisosStaticBox(unittest.TestCase):
         anterior = gui.wx.Log.SetActiveTarget(self.cazador)
         self.addCleanup(gui.wx.Log.SetActiveTarget, anterior)
 
-    def _comprobar_sin_aviso_staticbox(self):
+    def _comprobar_sin_avisos(self):
         aviso = "should be created as child"
         self.assertFalse(
             any(aviso in mensaje for mensaje in self.cazador.mensajes),
-            f"wx avisó de un hijo incorrecto de StaticBox: {self.cazador.mensajes!r}",
+            f"wx avisó de un hijo incorrecto: {self.cazador.mensajes!r}",
         )
 
-    def test_ventana_principal_no_avisa_por_staticbox(self):
+    def test_ventana_principal_no_avisa(self):
         configuracion = {
             "atajos_raw": {},
             "filtro_activo": "todos",
@@ -60,9 +60,9 @@ class TestAvisosStaticBox(unittest.TestCase):
                 None, configuracion, queue.Queue(), stats, worker, threading.Event())
         self.addCleanup(destruir, frame)
 
-        self._comprobar_sin_aviso_staticbox()
+        self._comprobar_sin_avisos()
 
-    def test_aviso_sin_vlc_no_avisa_por_staticbox(self):
+    def test_aviso_sin_vlc_no_avisa(self):
         frame = gui.wx.Frame(None)
         self.addCleanup(destruir, frame)
 
@@ -70,9 +70,9 @@ class TestAvisosStaticBox(unittest.TestCase):
             panel = reproductor.ReproductorPanel(frame, {})
         self.addCleanup(destruir, panel)
 
-        self._comprobar_sin_aviso_staticbox()
+        self._comprobar_sin_avisos()
 
-    def test_video_es_hijo_del_staticbox_y_tiene_nombre_accesible(self):
+    def test_video_es_hijo_del_panel_con_titulo_de_seccion_y_nombre_accesible(self):
         frame = gui.wx.Frame(None)
         self.addCleanup(destruir, frame)
 
@@ -80,8 +80,11 @@ class TestAvisosStaticBox(unittest.TestCase):
             panel = reproductor.ReproductorPanel(frame, {})
         self.addCleanup(destruir, panel)
 
-        self._comprobar_sin_aviso_staticbox()
-        self.assertEqual(panel._video.GetParent().GetClassName(), 'wxStaticBox')
+        self._comprobar_sin_avisos()
+        self.assertIs(panel._video.GetParent(), panel)
+        titulos = [hijo.GetLabel() for hijo in panel.GetChildren()
+                   if isinstance(hijo, gui.wx.StaticText)]
+        self.assertIn("Reproductor", titulos)
         self.assertEqual(
             panel._video.GetName(), "Vídeo. Ctrl+F abre la pantalla completa.")
 

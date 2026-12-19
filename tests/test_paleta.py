@@ -204,7 +204,8 @@ class TestPintarVentana(unittest.TestCase):
         panel = wx.Panel(dialogo, name="Panel")
         texto = wx.StaticText(panel, label="Texto", name="Texto")
         boton = wx.Button(panel, label="&Aceptar", name="Aceptar")
-        titulo = wx.StaticBox(panel, label="Grupo", name="Grupo")
+        titulo = wx.StaticText(panel, label="Grupo", name="Grupo")
+        tema._titulo(titulo)
         base = _puntos_base()
         de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
         paleta.pintar_ventana(dialogo)
@@ -468,9 +469,10 @@ class TestPintarVentanaPapeles(unittest.TestCase):
         self.boton = wx.Button(self.panel, label="&Ir", name="Ir")
         _pintar(self.boton, _T.btn, _T.btn_t)
         self.boton.SetDefault()
-        caja = wx.StaticBox(self.panel, label="Grupo", name="Grupo")
-        self.titulo_grupo = caja
-        self.hijo = wx.StaticText(caja, label="hijo", name="Hijo")
+        self.titulo_grupo = wx.StaticText(
+            self.panel, label="Grupo", name="Grupo")
+        tema._titulo(self.titulo_grupo)
+        self.hijo = wx.StaticText(self.panel, label="hijo", name="Hijo")
         self.fuente_hijo = self.hijo.GetFont()
         self.deslizador = wx.Slider(self.panel, name="Deslizador")
         self.addCleanup(destruir, dialogo)
@@ -493,7 +495,7 @@ class TestPintarVentanaPapeles(unittest.TestCase):
         self.assertEqual(self.boton.GetBackgroundColour(), _T.primary)
         self.assertEqual(self.boton.GetForegroundColour(), _T.primary_t)
 
-    def test_grupo_con_acento_y_sus_hijos_con_su_fuente(self):
+    def test_titulo_de_seccion_con_acento_y_su_fuente(self):
         dialogo = self._dialogo()
         paleta.pintar_ventana(dialogo)
         self.assertEqual(self.titulo_grupo.GetForegroundColour(), _T.accent)
@@ -511,18 +513,19 @@ class TestPintarVentanaPapeles(unittest.TestCase):
         self.assertEqual(self.deslizador.GetBackgroundColour(),
                          self.panel.GetBackgroundColour())
 
-    def test_grupo_en_panel_pintado_sale_en_acento(self):
+    def test_titulo_en_panel_pintado_sale_en_acento(self):
         from guyrapu.ui.tema import _pintar
         dialogo = wx.Dialog(None, title="Prueba", name="DialogoGrupo")
         self.addCleanup(destruir, dialogo)
         panel = wx.Panel(dialogo, name="Panel")
         _pintar(panel, _T.bg, _T.text)
-        caja = wx.StaticBox(panel, label="Grupo", name="Grupo")
-        hijo = wx.StaticText(caja, label="hijo", name="Hijo")
+        titulo = wx.StaticText(panel, label="Grupo", name="Grupo")
+        tema._titulo(titulo)
+        hijo = wx.StaticText(panel, label="hijo", name="Hijo")
         fuente_hijo = hijo.GetFont()
         paleta.pintar_ventana(dialogo)
-        self.assertEqual(caja.GetForegroundColour(), _T.accent)
-        self.assertTrue(caja.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD)
+        self.assertEqual(titulo.GetForegroundColour(), _T.accent)
+        self.assertTrue(titulo.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD)
         fuente = hijo.GetFont()
         self.assertAlmostEqual(fuente.GetFractionalPointSize(),
                                _puntos_base())

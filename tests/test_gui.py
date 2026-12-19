@@ -2227,6 +2227,8 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
             "&Buscar salidas de audio",
             "Usar atajos de música en cualquier a&plicación",
             "Usar &teclas multimedia del teclado",
+            "Duración má&xima de un pedido (minutos):",
+            "Rechazar temas con palabras blo&queadas",
         ])
 
     def test_los_mnemonicos_de_musica_no_se_repiten_ni_chocan_con_guardar(self):
@@ -2240,7 +2242,7 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
             etiqueta = control.GetLabel()
             if "&" in etiqueta:
                 letras.append(etiqueta.split("&", 1)[1][:1].lower())
-        self.assertEqual(len(letras), 17)
+        self.assertEqual(len(letras), 19)
         self.assertEqual(len(letras), len(set(letras)), letras)
         self.assertNotIn("g", letras)
         self.assertNotIn("c", letras)

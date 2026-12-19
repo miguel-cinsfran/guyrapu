@@ -184,7 +184,8 @@ class TestCuadro(BaseVentana):
         cuadro = self._cuadro()
         panel = cuadro.GetChildren()[0]
         cajas = [hijo for hijo in panel.GetChildren()
-                 if isinstance(hijo, wx.StaticBox)]
+                 if isinstance(hijo, wx.StaticText)
+                 and hijo.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD]
         self.assertEqual([caja.GetLabel() for caja in cajas],
                          ["Activación", "Contenido", "Permiso y espera"])
         self.assertLess(cajas[0].GetPosition().x, cajas[1].GetPosition().x)

@@ -96,13 +96,11 @@ class DialogoPerfilRestream(wx.Dialog):
         self.cho_orientacion.SetSelection(ORIENTACIONES.index(orientacion))
 
     def _agregar_destinos(self, panel, contenido):
-        interior, caja_sizer = formulario.agregar_seccion_con_caja(
+        interior = formulario.agregar_seccion(
             contenido, panel, _("Destinos"))
-        caja = caja_sizer.GetStaticBox()
-        self._caja_canales = caja_sizer
         casillas = []
         for identificador, texto in self._canales:
-            casilla = wx.CheckBox(caja, label=texto.replace("&", "&&"),
+            casilla = wx.CheckBox(panel, label=texto.replace("&", "&&"),
                                   name=texto)
             nombre_accesible(casilla, texto)
             if (self._perfil is not None
@@ -119,7 +117,7 @@ class DialogoPerfilRestream(wx.Dialog):
             texto = (_("Sin cuenta de Restream. Conéctala en la pestaña "
                        "Cuenta.") if self._sin_cuenta else _(
                  "No hay destinos. Agrégalos en la pestaña Destinos."))
-            interior.Add(wx.StaticText(caja, label=texto), 0, wx.EXPAND)
+            interior.Add(wx.StaticText(panel, label=texto), 0, wx.EXPAND)
         self._nota_sobrantes = self._crear_nota_sobrantes(panel, contenido)
 
     def _crear_nota_sobrantes(self, panel, contenido):

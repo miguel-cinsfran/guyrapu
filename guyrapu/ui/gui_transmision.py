@@ -13,10 +13,9 @@ from guyrapu.obs import (chat_en_video, consultas_transmision,
                           transmision_directa)
 from guyrapu.obs.estado_panel import resumir
 from guyrapu.restream import ganchos, transmitir
-from guyrapu.ui import gui_microfono, menu_transmision, tema
+from guyrapu.ui import formulario, gui_microfono, menu_transmision, tema
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.directo_panel import DirectoPanel
-from guyrapu.ui.gui import caja_de_grupo
 from guyrapu.ui.preferencias_comun import boton
 from guyrapu.voice import sound_player
 
@@ -58,12 +57,13 @@ class PaginaTransmision(wx.Panel):
         self.acciones = (self.btn_directo, self.btn_restream)
 
     def _crear_grupo_directo(self, contenido):
-        sizer, padre = caja_de_grupo(self, _("Directo"))
+        grupo = wx.BoxSizer(wx.VERTICAL)
+        interior = formulario.agregar_seccion(grupo, self, _("Directo"))
         etiqueta, nombre = transmision_directa.etiqueta(False)
-        self.btn_directo = boton(padre, etiqueta, nombre)
+        self.btn_directo = boton(self, etiqueta, nombre)
         tema.boton_principal(self.btn_directo)
-        sizer.Add(self.btn_directo, 0, wx.ALL, 6)
-        contenido.Add(sizer, 0, wx.EXPAND | wx.ALL, 10)
+        interior.Add(self.btn_directo, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
+        contenido.Add(grupo, 0, wx.EXPAND | wx.ALL, 10)
 
     def _enlazar_eventos(self):
         self.btn_restream.Bind(wx.EVT_BUTTON, self._abrir_restream)

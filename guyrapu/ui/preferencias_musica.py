@@ -66,12 +66,11 @@ class PaginaMusica:
         return p
 
     def _musica_pedidos(self, p, vs):
-        interior, caja = formulario.agregar_seccion_con_caja(
+        interior = formulario.agregar_seccion(
             vs, p, _("Pedidos del público"))
-        padre = caja.GetStaticBox()
-        self._pedidos_donde(padre, interior)
-        self._pedidos_contadores(padre, interior)
-        self._pedidos_casillas(padre, interior)
+        self._pedidos_donde(p, interior)
+        self._pedidos_contadores(p, interior)
+        self._pedidos_casillas(p, interior)
 
     def _pedidos_donde(self, padre, interior):
         rotulo = fila_label(padre, _("Reproducir pedidos:"))

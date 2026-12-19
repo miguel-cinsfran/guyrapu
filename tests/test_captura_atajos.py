@@ -79,22 +79,7 @@ class TestCapturaAtajos(unittest.TestCase):
         self.assertEqual(self.gp._mostrar_atajo("f5"), "F5")
         self.assertEqual(self.gp._mostrar_atajo(""), "(sin asignar)")
 
-    def test_caja_de_grupo_devuelve_la_caja_como_padre(self):
-        import wx
-        from guyrapu.ui.gui import caja_de_grupo
-        frame = wx.Frame(None)
-        try:
-            panel = wx.Panel(frame)
-            sizer, caja = caja_de_grupo(panel, "Grupo de prueba")
-            boton = wx.Button(caja, label="Botón")
-
-            self.assertIs(boton.GetParent(), caja)
-            self.assertEqual(caja.GetLabel(), "Grupo de prueba")
-            self.assertIs(sizer.GetStaticBox(), caja)
-        finally:
-            destruir(frame)
-
-    def test_los_atajos_cuelgan_de_su_caja_de_grupo(self):
+    def test_cada_grupo_de_atajos_tiene_su_titulo_antes_de_sus_botones(self):
         import wx
         from guyrapu.core import config as cfg
         dialogo = self.gp.PreferenciasDialog(None, {})
@@ -114,11 +99,25 @@ class TestCapturaAtajos(unittest.TestCase):
                 for _titulo, acciones in cfg.ATAJOS_GRUPOS
                 for accion in acciones)
             self.assertEqual(len(controles), botones_esperados)
-            titulos = {titulo for titulo, _acciones in cfg.ATAJOS_GRUPOS}
+            panel = controles[0].GetParent()
             for boton in controles:
-                caja = boton.GetParent()
-                self.assertIsInstance(caja, wx.StaticBox)
-                self.assertIn(caja.GetLabel(), titulos)
+                self.assertIs(boton.GetParent(), panel)
+            titulos = {titulo for titulo, _acciones in cfg.ATAJOS_GRUPOS}
+            orden = []
+            for hijo in panel.GetChildren():
+                if (isinstance(hijo, wx.StaticText)
+                        and hijo.GetLabel() in titulos):
+                    orden.append(("titulo", hijo.GetLabel()))
+                elif (isinstance(hijo, wx.Button)
+                      and hijo.GetName().startswith("Atajo_")):
+                    orden.append(("boton", hijo.GetName()))
+            esperado = []
+            for titulo, acciones in cfg.ATAJOS_GRUPOS:
+                esperado.append(("titulo", titulo))
+                for accion in acciones:
+                    if accion in defaults:
+                        esperado.append(("boton", f"Atajo_{accion}"))
+            self.assertEqual(orden, esperado)
         finally:
             destruir(dialogo)
 

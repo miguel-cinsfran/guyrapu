@@ -77,15 +77,13 @@ class PaginaAtajos:
 
     def _crear_grupos(self, p, vs):
         for titulo, acciones in cfg.ATAJOS_GRUPOS:
-            interior, caja = formulario.agregar_seccion_con_caja(
-                vs, p, _(titulo))
-            padre = caja.GetStaticBox()
+            interior = formulario.agregar_seccion(vs, p, _(titulo))
             for accion in acciones:
                 etiqueta = etiqueta_de_accion(accion)
                 fija = accion in cfg.ATAJOS_FIJOS
                 valor = self._valores_atajo.get(accion, "")
                 btn = wx.Button(
-                    padre, name=f"Atajo_{accion}",
+                    p, name=f"Atajo_{accion}",
                     label=_etiqueta_boton_atajo(accion, etiqueta, valor))
                 btn.SetBackgroundColour(_T.btn); btn.SetForegroundColour(_T.btn_t)
                 if fija:

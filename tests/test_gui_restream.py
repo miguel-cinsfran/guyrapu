@@ -1915,24 +1915,25 @@ class PruebaDialogoPerfil(unittest.TestCase):
             "Restream. Se eliminarán al guardar.",
             plural._nota_sobrantes.GetLabel())
 
-    def test_p6_sin_destinos_la_caja_lo_dice(self):
+    def test_p6_sin_destinos_la_seccion_lo_dice(self):
         dialogo = self._dialogo(canales=[])
-        caja = dialogo._caja_canales.GetStaticBox()
-        self.assertEqual("Destinos", caja.GetLabel())
-        textos = [hijo.GetLabel() for hijo in caja.GetChildren()
+        panel = dialogo._panel
+        textos = [hijo.GetLabel() for hijo in panel.GetChildren()
                   if isinstance(hijo, wx.StaticText)]
+        self.assertIn("Destinos", textos)
         self.assertIn(
             "No hay destinos. Agrégalos en la pestaña Destinos.", textos)
 
-    def test_p13_sin_cuenta_la_caja_lo_dice_en_lugar_de_agregar_destinos(
+    def test_p13_sin_cuenta_la_seccion_lo_dice_en_lugar_de_agregar_destinos(
             self):
         dialogo = restream_perfil.DialogoPerfilRestream(
             None, _perfil(canales=(1, 2)), [], [], sin_cuenta=True)
         self.addCleanup(destruir, dialogo)
         self.assertIsNone(dialogo._nota_sobrantes)
-        caja = dialogo._caja_canales.GetStaticBox()
-        textos = [hijo.GetLabel() for hijo in caja.GetChildren()
+        panel = dialogo._panel
+        textos = [hijo.GetLabel() for hijo in panel.GetChildren()
                   if isinstance(hijo, wx.StaticText)]
+        self.assertIn("Destinos", textos)
         self.assertIn(
             "Sin cuenta de Restream. Conéctala en la pestaña Cuenta.",
             textos)

@@ -103,12 +103,6 @@ def anunciar_conflictos_atajos(raw: dict | None) -> None:
                 perdedora=perdedora, conservada=conservada, combinacion=combinacion))
 
 
-def caja_de_grupo(panel, titulo):
-    """Crea una caja y devuelve el sizer junto al padre de sus controles."""
-    caja = wx.StaticBox(panel, label=titulo)
-    return wx.StaticBoxSizer(caja, wx.VERTICAL), caja
-
-
 _ACCEL_NOMBRES = {
     "ctrl": "Ctrl", "alt": "Alt", "shift": "Shift",
     "enter": "Enter", "left": "Left", "right": "Right",

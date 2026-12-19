@@ -7,9 +7,9 @@ control: la ventana, paneles y grupos llevan el crema, los campos el
 blanco, los botones su tono y los textos el gris oscuro. Solo pone el
 fondo o el texto que el control no tenga ya puestos, así respeta todo
 color con papel propio (notas en `dim`, errores en `red`, el vídeo en
-negro). El título del recuadro y el botón por defecto de la ventana
-tienen papel fijo y salen siempre. Con el contraste alto de Windows no
-hace nada: mandan los colores del sistema.
+negro). El botón por defecto de la ventana tiene papel fijo y sale
+siempre. Con el contraste alto de Windows no hace nada: mandan los colores
+del sistema.
 """
 
 from __future__ import annotations
@@ -32,12 +32,6 @@ def _sin_color(propio) -> bool:
         return not propio()
     except Exception:
         return True
-
-
-def _pintar_recuadro(control) -> None:
-    """El título del grupo sale siempre en salvia con negrita."""
-    tema._pintar(control, fg=_T.accent)
-    control.SetFont(control.GetFont().Bold())
 
 
 def _pintar_deslizador(control) -> None:
@@ -76,10 +70,9 @@ def _pintar_texto(control) -> None:
         tema._pintar(control, fg=_T.text)
 
 
-# Cada clase de control con su pintor, en orden: primero los casos
-# particulares (recuadro, deslizador) y después los generales.
+# Cada clase de control con su pintor, en orden: primero el caso
+# particular del deslizador y después los generales.
 _PINTORES = (
-    (wx.StaticBox, _pintar_recuadro),
     ((wx.Slider, wx.Gauge), _pintar_deslizador),
     (_FONDO, _pintar_fondo),
     (_CAMPOS, _pintar_campo),

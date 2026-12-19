@@ -36,9 +36,10 @@ class TestSeccionContenido(BaseSeccion):
     def test_los_cinco_campos_van_en_el_orden_de_p1(self):
         seccion = self._seccion(CINCO)
         self.assertEqual(tuple(seccion.rotulos()), ROTULOS)
-        cajas = [hijo.GetLabel() for hijo in self.panel.GetChildren()
-                 if isinstance(hijo, wx.StaticBox)]
-        self.assertEqual(cajas, ["Contenido"])
+        titulos = [hijo.GetLabel() for hijo in self.panel.GetChildren()
+                   if isinstance(hijo, wx.StaticText)
+                   and hijo.GetLabel() == "Contenido"]
+        self.assertEqual(titulos, ["Contenido"])
 
     def test_cada_subconjunto_respeta_el_orden_de_p1(self):
         for elegidos in (("texto", "medio", "segundos", "estilo"),

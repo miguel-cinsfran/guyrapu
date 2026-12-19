@@ -357,7 +357,7 @@ class TestBloqueVozSecundaria(unittest.TestCase):
         pagina = dialogo.pagina_voz
         bloque = self._bloque(dialogo)
         hijos = pagina._pag_voz_panel.GetChildren()
-        self.assertGreater(hijos.index(bloque.cho_voz.GetParent()),
+        self.assertGreater(hijos.index(bloque.cho_motor),
                            hijos.index(pagina._eleven.cho_voz_respaldo))
 
     def test_los_mnemonicos_de_voces_no_se_repiten(self):

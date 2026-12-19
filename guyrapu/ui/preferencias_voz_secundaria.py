@@ -48,9 +48,9 @@ class BloqueVozSecundaria:
 
     def construir(self, parent, voces, voces_respaldo, motor_principal):
         columna = wx.BoxSizer(wx.VERTICAL)
-        interior, caja = formulario.agregar_seccion_con_caja(
+        interior = formulario.agregar_seccion(
             columna, parent, _("Voz secundaria"))
-        padre = caja.GetStaticBox()
+        padre = parent
         self._voces_principales = list(voces or ())
         self._voces_respaldo = list(voces_respaldo or ())
         self._motor_principal = motor_principal

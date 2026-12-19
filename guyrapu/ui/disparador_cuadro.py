@@ -100,6 +100,7 @@ class DialogoDisparador(wx.Dialog):
         hijos = list(panel.GetChildren())
         for indice, hijo in enumerate(hijos[:-1]):
             if (isinstance(hijo, wx.StaticText)
+                    and not formulario.es_titulo_de_seccion(hijo)
                     and not isinstance(hijos[indice + 1], wx.Button)):
                 # El foco de un contador es su edición interna, que NVDA
                 # nombra con el rótulo y sus dos puntos: debe seguir igual.

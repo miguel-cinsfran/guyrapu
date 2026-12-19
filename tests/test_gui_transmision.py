@@ -429,7 +429,7 @@ class TestPanelTransmision(unittest.TestCase):
 
     def test_titulo_y_grupos(self):
         self.assertEqual(self.ventana.GetTitle(), "Panel de OBS")
-        titulos = [caja.GetLabel() for caja in self._cajas(self.dialogo)]
+        titulos = [caja.GetLabel() for caja in self._titulos(self.dialogo)]
         self.assertEqual(titulos, ["Directo"])
 
     def test_el_panel_abre_en_general_y_general_es_la_pagina_cero(self):
@@ -458,13 +458,14 @@ class TestPanelTransmision(unittest.TestCase):
         abrir.assert_called_once_with(
             self.ventana, "MANUAL", "Manual de uso", "panel-obs")
 
-    def _cajas(self, ventana):
-        cajas = []
+    def _titulos(self, ventana):
+        titulos = []
         for hijo in ventana.GetChildren():
-            if isinstance(hijo, wx.StaticBox):
-                cajas.append(hijo)
-            cajas.extend(self._cajas(hijo))
-        return cajas
+            if (isinstance(hijo, wx.StaticText)
+                    and hijo.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD):
+                titulos.append(hijo)
+            titulos.extend(self._titulos(hijo))
+        return titulos
 
     def test_orden_de_tab_de_la_pestana(self):
         self.assertEqual(self._nombres_en_orden(self.dialogo), [

@@ -145,7 +145,8 @@ class TestGeometria(BaseDialogo):
                              f"tamaño {ancho} x {alto}")
         zona = dialogo.cho_lienzo.GetParent()
         titulos = [hijo.GetLabel() for hijo in zona.GetChildren()
-                   if isinstance(hijo, wx.StaticBox)]
+                   if isinstance(hijo, wx.StaticText)
+                   and hijo.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD]
         self.assertEqual(titulos, [_("Vídeo"), _("Transmisión"),
                                    _("Grabación"), _("Audio")])
         hermanos = zona.GetChildren()
