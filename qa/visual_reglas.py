@@ -27,6 +27,7 @@ from visual_reglas_medidas import derecha, envolvente, hermanos  # noqa: E402
 from visual_reglas_medidas import contenedor_medible, para_margen, para_recorte  # noqa: E402
 from visual_reglas_medidas import hermanos_por_clase, para_solape  # noqa: E402
 from visual_reglas_medidas import huecos, margen_exterior, texto_cabe, visibles  # noqa: E402
+from qa.visual_paletas import COLORES_SISTEMA, PALETAS  # noqa: E402
 
 ERROR = "error"
 AVISO = "aviso"
@@ -68,20 +69,6 @@ MAX_BOTONES_PRINCIPALES = 2
 MAX_FAMILIAS_LETRA = 1
 MAX_PESOS_LETRA = 2
 FRACCION_MINIMA_OCUPACION = 0.5
-
-# La paleta de `guyrapu/ui/tema.py` (`_T`) en hexadecimal. Ese módulo arranca
-# wx, que acá no se importa. Medido el 19/11/2026.
-PALETA = frozenset((
-    "#F3F6F6", "#FFFFFF", "#1C2629", "#56656A", "#0B6E63", "#B42318",
-    "#E2E8E8",
-))
-
-# Colores que wx toma del sistema cuando el control no fija los suyos: caras y
-# textos por defecto de Windows (SYS_COLOUR_BTNFACE, WINDOWTEXT, BTNTEXT,
-# GRAYTEXT y HIGHLIGHT). Medido el 19/11/2026.
-COLORES_SISTEMA = frozenset((
-    "#F0F0F0", "#000000", "#6D6D6D", "#0078D7", "#FFFFFF",
-))
 
 
 def _numero(valor):
@@ -290,7 +277,7 @@ def regla_familias(ventana):
 
 
 def colores_ajenos(ventana):
-    permitidos = PALETA | COLORES_SISTEMA
+    permitidos = PALETAS["clara"] | COLORES_SISTEMA["clara"]
     ajenos = []
     for c in visibles(ventana["controles"]):
         for canal in ("fg", "bg"):
