@@ -19,9 +19,13 @@ def _argumentos(argv=None, descripcion=None):
                         metavar="NOMBRE", help="arma solo esta muestra; se puede repetir")
     parser.add_argument("--salida", metavar="CARPETA",
                         help="carpeta donde se guarda la galería")
+    parser.add_argument("--oscura", action="store_true",
+                        help="captura las muestras en modo oscuro")
     parser.add_argument("--_muestra", help=argparse.SUPPRESS)
     parser.add_argument("--_carpeta", help=argparse.SUPPRESS)
     parser.add_argument("--_numero", type=int, help=argparse.SUPPRESS)
+    parser.add_argument("--_oscura", action="store_true",
+                        help=argparse.SUPPRESS)
     return parser.parse_args(argv)
 
 
@@ -32,9 +36,27 @@ def _carpeta_de(args):
     return _QA / "salida" / "galeria" / fecha
 
 
-def orden_del_hijo(galeria, numero, nombre, carpeta):
+def orden_del_hijo(galeria, numero, nombre, carpeta, oscura=False):
     """El orden con el que el padre pide una muestra al proceso hijo."""
     orden = [sys.executable, str(galeria), "--_muestra", nombre,
              "--_carpeta", str(carpeta), "--_numero", str(numero)]
+    if oscura:
+        orden.append("--_oscura")
     return orden
 
+
+def apariencia_de(oscura):
+    return "oscura" if oscura else "clara"
+
+
+def preparar_apariencia(app, oscura):
+    """Deja la paleta oscura y el modo oscuro de wx en la aplicación hija."""
+    if not oscura:
+        return
+    import wx
+    from guyrapu.ui import tema
+
+    tema.usar_paleta(True)
+    if not app.MSWEnableDarkMode(wx.App.DarkMode_Always):
+        raise RuntimeError(
+            f"No se pudo activar el modo oscuro de wx {wx.version()}")

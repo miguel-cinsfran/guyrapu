@@ -54,7 +54,8 @@ def main(argv=None):
     siguiente = 1
     fallidas = 0
     for nombre, clase, variante, _armar in elegidas:
-        nuevas = _una_muestra(siguiente, nombre, clase, variante, carpeta)
+        nuevas = _una_muestra(siguiente, nombre, clase, variante, carpeta,
+                              args.oscura)
         lineas.extend(nuevas)
         fallidas += sum("FALLIDA:" in linea for linea in nuevas)
         siguiente += len(nuevas)
@@ -63,10 +64,10 @@ def main(argv=None):
     return 1 if fallidas else 0
 
 
-def _una_muestra(numero, nombre, clase, variante, carpeta):
+def _una_muestra(numero, nombre, clase, variante, carpeta, oscura=False):
     import os
     orden = argumentos.orden_del_hijo(
-        Path(__file__), numero, nombre, carpeta)
+        Path(__file__), numero, nombre, carpeta, oscura)
     entorno = dict(os.environ, PYTHONIOENCODING="utf-8")
     try:
         proc = subprocess.run(orden, cwd=str(_RAIZ), capture_output=True,
@@ -105,6 +106,8 @@ def _hijo(args):
     por_nombre = {entrada[0]: entrada for entrada in muestras.MUESTRAS}
     nombre, clase, variante, armar = por_nombre[args._muestra]
     app = wx.App(False)
+    argumentos.preparar_apariencia(app, args._oscura)
+    apariencia = argumentos.apariencia_de(args._oscura)
     idioma.instalar("es")
     with tempfile.TemporaryDirectory(prefix="galeria-") as temporal:
         contexto = contextlib.ExitStack()
@@ -117,7 +120,8 @@ def _hijo(args):
             _aplicar_layout(ventana)
             valores = pc.calcular()
             lineas = _capturar(ventana, nombre, clase, variante,
-                               args._carpeta, args._numero, valores)
+                               args._carpeta, args._numero, valores,
+                               apariencia)
     del app
     print(json.dumps({"lineas": lineas}))
     return 0
@@ -192,7 +196,8 @@ def _libros(ventana):
     return hallados
 
 
-def _capturar(ventana, nombre, clase, variante, salida, numero, valores=()):
+def _capturar(ventana, nombre, clase, variante, salida, numero, valores=(),
+              apariencia="clara"):
     import wx
     import captura_ventana as cap
 
@@ -218,7 +223,7 @@ def _capturar(ventana, nombre, clase, variante, salida, numero, valores=()):
         ancho, alto = cap._guardar_png(ventana, ruta)
         contenido = _escribir_json(ventana, ruta.with_suffix(".json"),
                                    nombre, clase, variante, pagina, archivo,
-                                   valores)
+                                   valores, apariencia)
         esquina = ventana.GetPosition()
         cliente = ventana.ClientToScreen((0, 0))
         desplazamiento = (cliente.x - esquina.x, cliente.y - esquina.y)
@@ -239,7 +244,8 @@ def _capturar(ventana, nombre, clase, variante, salida, numero, valores=()):
     return lineas
 
 
-def _escribir_json(ventana, ruta, nombre, clase, variante, pagina, png, valores=()):
+def _escribir_json(ventana, ruta, nombre, clase, variante, pagina, png,
+                   valores=(), apariencia="clara"):
     origen = ventana.ClientToScreen((0, 0))
     pantalla = _area_de_trabajo()
     contenido = geo.captura_diccionario(
@@ -248,6 +254,7 @@ def _escribir_json(ventana, ruta, nombre, clase, variante, pagina, png, valores=
         cliente=_par(ventana.GetClientSize()),
         tamano_minimo=_par(ventana.GetMinSize()), pantalla=pantalla,
         controles=_controles(ventana, origen, _ppi(), valores))
+    contenido["apariencia"] = apariencia
     ruta.write_text(json.dumps(contenido, ensure_ascii=False, indent=2),
                     encoding="utf-8")
     return contenido
