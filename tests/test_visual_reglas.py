@@ -16,6 +16,7 @@ _RUTA = _RAIZ / "qa" / "visual_reglas.py"
 for _carpeta in (str(_RAIZ), str(_RAIZ / "qa")):
     if _carpeta not in sys.path:
         sys.path.insert(0, _carpeta)
+from guyrapu.ui import tema  # noqa: E402
 _especificacion = importlib.util.spec_from_file_location(
     "visual_reglas_qa", _RUTA)
 visual = importlib.util.module_from_spec(_especificacion)
@@ -492,6 +493,67 @@ class TestColorAjeno(Base):
     def test_no_salta(self):
         self.assertIsNone(self.uno(muestra([control(bg="#F0F0F0")]),
                                    "color_ajeno"))
+
+
+class TestColorAjenoOscuro(Base):
+
+    def test_p1_la_captura_oscura_usa_la_paleta_y_el_sistema_oscuros(self):
+        for color in ("#161C1E", "#191919", "#1C1C1C"):
+            with self.subTest(color=color):
+                ventana = muestra(
+                    [control(fg="#E6EDEE", bg=color)], apariencia="oscura")
+                self.assertIsNone(self.uno(ventana, "color_ajeno"))
+
+    def test_p2_sin_apariencia_o_clara_se_juzga_con_la_paleta_clara(self):
+        for cambios in ({}, {"apariencia": "clara"}):
+            with self.subTest(cambios=cambios):
+                ventana = muestra(
+                    [control(fg="#1C2629", bg="#161C1E")], **cambios)
+                hallazgo = self.uno(ventana, "color_ajeno")
+                self.assertIsNotNone(hallazgo)
+                self.assertIn("bg #161C1E", hallazgo["detalle"])
+
+    def test_p3_todos_los_colores_oscuros_se_aceptan_y_uno_ajeno_salta(self):
+        self.addCleanup(tema.usar_paleta, False)
+        tema.usar_paleta(True)
+        colores = {
+            f"#{getattr(tema._T, rol).GetRed():02X}"
+            f"{getattr(tema._T, rol).GetGreen():02X}"
+            f"{getattr(tema._T, rol).GetBlue():02X}"
+            for rol in tema._ROLES
+        } | {"#191919", "#1C1C1C"}
+        for color in sorted(colores):
+            with self.subTest(color=color):
+                ventana = muestra(
+                    [control(fg="#E6EDEE", bg=color)], apariencia="oscura")
+                self.assertIsNone(self.uno(ventana, "color_ajeno"))
+        ventana = muestra(
+            [control(fg="#E6EDEE", bg="#123456")], apariencia="oscura")
+        self.assertIsNotNone(self.uno(ventana, "color_ajeno"))
+
+    def test_p3_los_colores_del_sistema_oscuro_no_son_ajenos(self):
+        for cambios in ({"fg": "#FFFFFF", "bg": "#161C1E"},
+                        {"fg": "#E6EDEE", "bg": "#000000"}):
+            with self.subTest(cambios=cambios):
+                ventana = muestra([control(**cambios)], apariencia="oscura")
+                self.assertIsNone(self.uno(ventana, "color_ajeno"))
+
+
+class TestPaletas(unittest.TestCase):
+
+    def test_las_dos_paletas_coinciden_con_tema(self):
+        from qa import visual_paletas
+        self.addCleanup(tema.usar_paleta, False)
+        for oscura, nombre in ((False, "clara"), (True, "oscura")):
+            with self.subTest(apariencia=nombre):
+                tema.usar_paleta(oscura)
+                vigentes = {
+                    f"#{getattr(tema._T, rol).GetRed():02X}"
+                    f"{getattr(tema._T, rol).GetGreen():02X}"
+                    f"{getattr(tema._T, rol).GetBlue():02X}"
+                    for rol in tema._ROLES
+                }
+                self.assertEqual(visual_paletas.PALETAS[nombre], vigentes)
 
 
 class TestVacio(Base):

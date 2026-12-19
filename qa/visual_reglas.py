@@ -277,7 +277,8 @@ def regla_familias(ventana):
 
 
 def colores_ajenos(ventana):
-    permitidos = PALETAS["clara"] | COLORES_SISTEMA["clara"]
+    apariencia = ventana.get("apariencia", "clara")
+    permitidos = PALETAS[apariencia] | COLORES_SISTEMA[apariencia]
     ajenos = []
     for c in visibles(ventana["controles"]):
         for canal in ("fg", "bg"):
