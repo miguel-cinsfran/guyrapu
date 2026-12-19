@@ -80,14 +80,14 @@
     {
       "id": -31992,
       "padre": -31993,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Activación",
       "etiqueta": "Activación",
       "rect": [
         16,
         16,
         448,
-        282
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -112,8 +112,8 @@
       "nombre": "staticText",
       "etiqueta": "Palabra:",
       "rect": [
-        29,
-        45,
+        16,
+        40,
         49,
         20
       ],
@@ -140,9 +140,9 @@
       "nombre": "Palabra",
       "etiqueta": "",
       "rect": [
-        29,
-        69,
-        422,
+        16,
+        64,
+        448,
         27
       ],
       "visible": true,
@@ -168,8 +168,8 @@
       "nombre": "staticText",
       "etiqueta": "Alias:",
       "rect": [
-        29,
-        108,
+        16,
+        103,
         32,
         20
       ],
@@ -196,9 +196,9 @@
       "nombre": "Alias",
       "etiqueta": "",
       "rect": [
-        29,
-        132,
-        422,
+        16,
+        127,
+        448,
         27
       ],
       "visible": true,
@@ -224,8 +224,8 @@
       "nombre": "staticText",
       "etiqueta": "Ubicación:",
       "rect": [
-        29,
-        171,
+        16,
+        166,
         63,
         20
       ],
@@ -252,9 +252,9 @@
       "nombre": "Ubicación",
       "etiqueta": "",
       "rect": [
-        29,
-        195,
-        422,
+        16,
+        190,
+        448,
         27
       ],
       "visible": true,
@@ -280,8 +280,8 @@
       "nombre": "staticText",
       "etiqueta": "Atajo:",
       "rect": [
-        29,
-        234,
+        16,
+        229,
         36,
         20
       ],
@@ -308,9 +308,9 @@
       "nombre": "Atajo",
       "etiqueta": "",
       "rect": [
-        29,
-        258,
-        422,
+        16,
+        253,
+        448,
         27
       ],
       "visible": true,
@@ -337,7 +337,7 @@
       "etiqueta": "Activado",
       "rect": [
         16,
-        310,
+        292,
         220,
         19
       ],
@@ -365,7 +365,7 @@
       "etiqueta": "Mostrar en la lista de comandos",
       "rect": [
         244,
-        310,
+        292,
         220,
         19
       ],
@@ -388,14 +388,14 @@
     {
       "id": -31981,
       "padre": -31993,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Contenido",
       "etiqueta": "Contenido",
       "rect": [
         480,
         16,
         464,
-        369
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -420,8 +420,8 @@
       "nombre": "staticText",
       "etiqueta": "Texto:",
       "rect": [
-        493,
-        45,
+        480,
+        40,
         37,
         20
       ],
@@ -448,9 +448,9 @@
       "nombre": "Texto",
       "etiqueta": "",
       "rect": [
-        493,
-        69,
-        438,
+        480,
+        64,
+        464,
         27
       ],
       "visible": true,
@@ -476,9 +476,9 @@
       "nombre": "staticText",
       "etiqueta": "Puedes usar {usuario}, {contador} y {texto}.",
       "rect": [
-        493,
-        100,
-        438,
+        480,
+        95,
+        464,
         20
       ],
       "visible": true,
@@ -504,8 +504,8 @@
       "nombre": "staticText",
       "etiqueta": "Mostrar en:",
       "rect": [
-        493,
-        132,
+        480,
+        127,
         72,
         20
       ],
@@ -532,9 +532,9 @@
       "nombre": "Mostrar en",
       "etiqueta": "",
       "rect": [
-        493,
-        156,
-        438,
+        480,
+        151,
+        464,
         27
       ],
       "visible": true,
@@ -560,8 +560,8 @@
       "nombre": "staticText",
       "etiqueta": "Medio:",
       "rect": [
-        493,
-        195,
+        480,
+        190,
         43,
         20
       ],
@@ -588,9 +588,9 @@
       "nombre": "Medio",
       "etiqueta": "",
       "rect": [
-        493,
-        219,
-        438,
+        480,
+        214,
+        464,
         27
       ],
       "visible": true,
@@ -616,8 +616,8 @@
       "nombre": "staticText",
       "etiqueta": "Segundos en pantalla:",
       "rect": [
-        493,
-        258,
+        480,
+        253,
         135,
         20
       ],
@@ -644,8 +644,8 @@
       "nombre": "Segundos en pantalla",
       "etiqueta": "",
       "rect": [
-        493,
-        282,
+        480,
+        277,
         96,
         27
       ],
@@ -672,8 +672,8 @@
       "nombre": "staticText",
       "etiqueta": "Estilo:",
       "rect": [
-        493,
-        321,
+        480,
+        316,
         36,
         20
       ],
@@ -700,9 +700,9 @@
       "nombre": "Estilo",
       "etiqueta": "",
       "rect": [
-        493,
-        345,
-        438,
+        480,
+        340,
+        464,
         27
       ],
       "visible": true,
@@ -724,14 +724,14 @@
     {
       "id": -31969,
       "padre": -31993,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Permiso y espera",
       "etiqueta": "Permiso y espera",
       "rect": [
         480,
-        405,
+        387,
         464,
-        217
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -756,8 +756,8 @@
       "nombre": "staticText",
       "etiqueta": "Permiso:",
       "rect": [
-        493,
-        434,
+        480,
+        411,
         53,
         20
       ],
@@ -784,9 +784,9 @@
       "nombre": "Permiso",
       "etiqueta": "",
       "rect": [
-        493,
-        458,
-        438,
+        480,
+        435,
+        464,
         27
       ],
       "visible": true,
@@ -812,8 +812,8 @@
       "nombre": "staticText",
       "etiqueta": "Nombres:",
       "rect": [
-        493,
-        497,
+        480,
+        474,
         60,
         20
       ],
@@ -840,9 +840,9 @@
       "nombre": "Nombres",
       "etiqueta": "",
       "rect": [
-        493,
-        521,
-        438,
+        480,
+        498,
+        464,
         27
       ],
       "visible": true,
@@ -868,8 +868,8 @@
       "nombre": "staticText",
       "etiqueta": "Espera entre usos (segundos):",
       "rect": [
-        493,
-        560,
+        480,
+        537,
         183,
         20
       ],
@@ -896,10 +896,10 @@
       "nombre": "Espera entre usos (segundos)",
       "etiqueta": "",
       "rect": [
-        493,
-        584,
+        480,
+        561,
         96,
-        25
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -924,10 +924,10 @@
       "nombre": "staticText",
       "etiqueta": "Espera por persona (segundos):",
       "rect": [
-        493,
-        621,
+        480,
+        600,
         193,
-        0
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -952,8 +952,8 @@
       "nombre": "Espera por persona (segundos)",
       "etiqueta": "",
       "rect": [
-        493,
-        613,
+        480,
+        624,
         0,
         0
       ],
@@ -1029,5 +1029,6 @@
         19
       ]
     }
-  ]
+  ],
+  "apariencia": "clara"
 }

@@ -80,14 +80,14 @@
     {
       "id": -31992,
       "padre": -31993,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Activación",
       "etiqueta": "Activación",
       "rect": [
         16,
         16,
         300,
-        282
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -112,8 +112,8 @@
       "nombre": "Nombre",
       "etiqueta": "Nombre:",
       "rect": [
-        29,
-        45,
+        16,
+        40,
         54,
         20
       ],
@@ -140,9 +140,9 @@
       "nombre": "Nombre",
       "etiqueta": "",
       "rect": [
-        29,
-        69,
-        274,
+        16,
+        64,
+        300,
         27
       ],
       "visible": true,
@@ -168,8 +168,8 @@
       "nombre": "Evento",
       "etiqueta": "Evento:",
       "rect": [
-        29,
-        108,
+        16,
+        103,
         46,
         20
       ],
@@ -196,9 +196,9 @@
       "nombre": "Evento",
       "etiqueta": "",
       "rect": [
-        29,
-        132,
-        274,
+        16,
+        127,
+        300,
         27
       ],
       "visible": true,
@@ -224,8 +224,8 @@
       "nombre": "Cantidad mínima",
       "etiqueta": "Cantidad mínima:",
       "rect": [
-        29,
-        171,
+        16,
+        166,
         108,
         20
       ],
@@ -252,9 +252,9 @@
       "nombre": "Cantidad mínima",
       "etiqueta": "",
       "rect": [
-        29,
-        195,
-        274,
+        16,
+        190,
+        300,
         27
       ],
       "visible": true,
@@ -280,8 +280,8 @@
       "nombre": "Nombre del regalo. Déjalo vacío para cualquier regalo. Escribe el nombre tal como lo lee Guyrapu.",
       "etiqueta": "Nombre del regalo:",
       "rect": [
-        29,
-        234,
+        16,
+        229,
         118,
         20
       ],
@@ -308,9 +308,9 @@
       "nombre": "Nombre del regalo. Déjalo vacío para cualquier regalo. Escribe el nombre tal como lo lee Guyrapu.",
       "etiqueta": "",
       "rect": [
-        29,
-        258,
-        274,
+        16,
+        253,
+        300,
         27
       ],
       "visible": true,
@@ -332,14 +332,14 @@
     {
       "id": -31983,
       "padre": -31993,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Contenido",
       "etiqueta": "Contenido",
       "rect": [
         332,
         16,
         316,
-        345
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -364,8 +364,8 @@
       "nombre": "Texto. Puedes usar {usuario}, {cantidad}, {regalo}, {texto} y {contador}.",
       "etiqueta": "Texto:",
       "rect": [
-        345,
-        45,
+        332,
+        40,
         37,
         20
       ],
@@ -392,9 +392,9 @@
       "nombre": "Texto. Puedes usar {usuario}, {cantidad}, {regalo}, {texto} y {contador}.",
       "etiqueta": "",
       "rect": [
-        345,
-        69,
-        290,
+        332,
+        64,
+        316,
         27
       ],
       "visible": true,
@@ -420,8 +420,8 @@
       "nombre": "Mostrar en",
       "etiqueta": "Mostrar en:",
       "rect": [
-        345,
-        108,
+        332,
+        103,
         72,
         20
       ],
@@ -448,9 +448,9 @@
       "nombre": "Mostrar en",
       "etiqueta": "",
       "rect": [
-        345,
-        132,
-        290,
+        332,
+        127,
+        316,
         27
       ],
       "visible": true,
@@ -476,8 +476,8 @@
       "nombre": "Medio",
       "etiqueta": "Medio:",
       "rect": [
-        345,
-        171,
+        332,
+        166,
         43,
         20
       ],
@@ -504,9 +504,9 @@
       "nombre": "Medio",
       "etiqueta": "",
       "rect": [
-        345,
-        195,
-        290,
+        332,
+        190,
+        316,
         27
       ],
       "visible": true,
@@ -532,8 +532,8 @@
       "nombre": "staticText",
       "etiqueta": "Segundos en pantalla:",
       "rect": [
-        345,
-        234,
+        332,
+        229,
         135,
         20
       ],
@@ -560,8 +560,8 @@
       "nombre": "Segundos en pantalla",
       "etiqueta": "",
       "rect": [
-        345,
-        258,
+        332,
+        253,
         96,
         27
       ],
@@ -588,8 +588,8 @@
       "nombre": "Estilo",
       "etiqueta": "Estilo:",
       "rect": [
-        345,
-        297,
+        332,
+        292,
         36,
         20
       ],
@@ -616,9 +616,9 @@
       "nombre": "Estilo",
       "etiqueta": "",
       "rect": [
-        345,
-        321,
-        290,
+        332,
+        316,
+        316,
         27
       ],
       "visible": true,
@@ -640,14 +640,14 @@
     {
       "id": -31972,
       "padre": -31993,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Permiso y espera",
       "etiqueta": "Permiso y espera",
       "rect": [
         332,
-        381,
+        363,
         316,
-        241
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -672,8 +672,8 @@
       "nombre": "Permiso",
       "etiqueta": "Permiso:",
       "rect": [
-        345,
-        410,
+        332,
+        387,
         53,
         20
       ],
@@ -700,9 +700,9 @@
       "nombre": "Permiso",
       "etiqueta": "",
       "rect": [
-        345,
-        434,
-        290,
+        332,
+        411,
+        316,
         27
       ],
       "visible": true,
@@ -728,8 +728,8 @@
       "nombre": "Nombres permitidos",
       "etiqueta": "Nombres permitidos:",
       "rect": [
-        345,
-        473,
+        332,
+        450,
         129,
         20
       ],
@@ -756,9 +756,9 @@
       "nombre": "Nombres permitidos",
       "etiqueta": "",
       "rect": [
-        345,
-        497,
-        290,
+        332,
+        474,
+        316,
         27
       ],
       "visible": true,
@@ -784,8 +784,8 @@
       "nombre": "staticText",
       "etiqueta": "Espera general (segundos):",
       "rect": [
-        345,
-        536,
+        332,
+        513,
         164,
         20
       ],
@@ -812,8 +812,8 @@
       "nombre": "Espera general (segundos)",
       "etiqueta": "",
       "rect": [
-        345,
-        560,
+        332,
+        537,
         96,
         27
       ],
@@ -840,10 +840,10 @@
       "nombre": "staticText",
       "etiqueta": "Espera por persona (segundos):",
       "rect": [
-        345,
-        599,
+        332,
+        576,
         193,
-        10
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -868,10 +868,10 @@
       "nombre": "Espera por persona (segundos)",
       "etiqueta": "",
       "rect": [
-        345,
-        613,
-        0,
-        0
+        332,
+        600,
+        96,
+        22
       ],
       "visible": true,
       "habilitado": true,
@@ -973,5 +973,6 @@
         19
       ]
     }
-  ]
+  ],
+  "apariencia": "clara"
 }

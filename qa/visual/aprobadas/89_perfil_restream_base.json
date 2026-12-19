@@ -6,11 +6,11 @@
   "png": "89_perfil_restream_base.png",
   "tamano": [
     456,
-    403
+    385
   ],
   "cliente": [
     440,
-    364
+    346
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        403
+        385
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        364
+        346
       ],
       "visible": true,
       "habilitado": true,
@@ -192,14 +192,14 @@
     {
       "id": -31988,
       "padre": -31993,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Destinos",
       "etiqueta": "Destinos",
       "rect": [
         16,
         150,
         408,
-        61
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -219,14 +219,14 @@
     },
     {
       "id": -31987,
-      "padre": -31988,
+      "padre": -31993,
       "clase": "wxCheckBox",
       "nombre": "TikTok: uno",
       "etiqueta": "TikTok: uno",
       "rect": [
-        29,
-        179,
-        187,
+        16,
+        174,
+        200,
         19
       ],
       "visible": true,
@@ -247,14 +247,14 @@
     },
     {
       "id": -31986,
-      "padre": -31988,
+      "padre": -31993,
       "clase": "wxCheckBox",
       "nombre": "YouTube: dos",
       "etiqueta": "YouTube: dos",
       "rect": [
         224,
-        179,
-        187,
+        174,
+        200,
         19
       ],
       "visible": true,
@@ -281,7 +281,7 @@
       "etiqueta": "YouTube, el canal de tu sesión de Google",
       "rect": [
         16,
-        223,
+        205,
         408,
         19
       ],
@@ -309,7 +309,7 @@
       "etiqueta": "Chat que lee Guyrapu:",
       "rect": [
         16,
-        254,
+        236,
         138,
         20
       ],
@@ -337,7 +337,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        278,
+        260,
         408,
         27
       ],
@@ -365,7 +365,7 @@
       "etiqueta": "Guardar",
       "rect": [
         224,
-        321,
+        303,
         96,
         27
       ],
@@ -393,7 +393,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         328,
-        321,
+        303,
         96,
         27
       ],
@@ -413,5 +413,6 @@
         19
       ]
     }
-  ]
+  ],
+  "apariencia": "clara"
 }

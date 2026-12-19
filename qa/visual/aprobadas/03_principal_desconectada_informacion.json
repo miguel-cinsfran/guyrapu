@@ -836,8 +836,8 @@
     {
       "id": -31842,
       "padre": -31843,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Reproductor",
       "etiqueta": "Reproductor",
       "rect": [
         0,
@@ -863,14 +863,14 @@
     },
     {
       "id": -31841,
-      "padre": -31842,
+      "padre": -31843,
       "clase": "wxWindow",
       "nombre": "Vídeo. Ctrl+F abre la pantalla completa.",
       "etiqueta": "Vídeo",
       "rect": [
-        11,
-        27,
-        0,
+        6,
+        24,
+        8,
         0
       ],
       "visible": false,
@@ -1064,9 +1064,9 @@
       "nombre": "EtiquetaPosicion",
       "etiqueta": "Posición:",
       "rect": [
-        11,
-        27,
-        0,
+        6,
+        30,
+        2,
         0
       ],
       "visible": false,
@@ -1092,8 +1092,8 @@
       "nombre": "Posición de reproducción",
       "etiqueta": "",
       "rect": [
-        11,
-        27,
+        14,
+        30,
         0,
         0
       ],
@@ -1120,8 +1120,8 @@
       "nombre": "Tiempo",
       "etiqueta": "0:00 / 0:00",
       "rect": [
-        11,
-        27,
+        14,
+        30,
         0,
         0
       ],
@@ -1148,9 +1148,9 @@
       "nombre": "EtiquetaVolumenReproductor",
       "etiqueta": "Volumen:",
       "rect": [
-        11,
-        27,
-        0,
+        6,
+        30,
+        2,
         0
       ],
       "visible": false,
@@ -1176,8 +1176,8 @@
       "nombre": "Volumen del reproductor",
       "etiqueta": "",
       "rect": [
-        11,
-        27,
+        14,
+        30,
         0,
         0
       ],
@@ -1204,8 +1204,8 @@
       "nombre": "EstadoReproductor",
       "etiqueta": "Sin reproducir.",
       "rect": [
-        11,
-        27,
+        14,
+        30,
         0,
         0
       ],
@@ -1232,8 +1232,8 @@
       "nombre": "AlternarBotonesReproductor",
       "etiqueta": "Mostrar botones del reproductor",
       "rect": [
-        11,
-        27,
+        14,
+        30,
         0,
         0
       ],
@@ -1365,5 +1365,6 @@
         0
       ]
     }
-  ]
+  ],
+  "apariencia": "clara"
 }

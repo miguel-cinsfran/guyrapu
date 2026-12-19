@@ -136,14 +136,14 @@
     {
       "id": -31990,
       "padre": -31993,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Contenido",
       "etiqueta": "Contenido",
       "rect": [
         16,
         87,
         392,
-        345
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -168,8 +168,8 @@
       "nombre": "staticText",
       "etiqueta": "Texto:",
       "rect": [
-        29,
-        116,
+        16,
+        111,
         37,
         20
       ],
@@ -196,9 +196,9 @@
       "nombre": "Texto",
       "etiqueta": "",
       "rect": [
-        29,
-        140,
-        366,
+        16,
+        135,
+        392,
         27
       ],
       "visible": true,
@@ -224,8 +224,8 @@
       "nombre": "staticText",
       "etiqueta": "Mostrar en:",
       "rect": [
-        29,
-        179,
+        16,
+        174,
         72,
         20
       ],
@@ -252,9 +252,9 @@
       "nombre": "Mostrar en",
       "etiqueta": "",
       "rect": [
-        29,
-        203,
-        366,
+        16,
+        198,
+        392,
         27
       ],
       "visible": true,
@@ -280,8 +280,8 @@
       "nombre": "staticText",
       "etiqueta": "Medio:",
       "rect": [
-        29,
-        242,
+        16,
+        237,
         43,
         20
       ],
@@ -308,9 +308,9 @@
       "nombre": "Medio",
       "etiqueta": "",
       "rect": [
-        29,
-        266,
-        366,
+        16,
+        261,
+        392,
         27
       ],
       "visible": true,
@@ -336,8 +336,8 @@
       "nombre": "staticText",
       "etiqueta": "Segundos en pantalla:",
       "rect": [
-        29,
-        305,
+        16,
+        300,
         135,
         20
       ],
@@ -364,8 +364,8 @@
       "nombre": "Segundos en pantalla",
       "etiqueta": "",
       "rect": [
-        29,
-        329,
+        16,
+        324,
         96,
         27
       ],
@@ -392,8 +392,8 @@
       "nombre": "staticText",
       "etiqueta": "Estilo:",
       "rect": [
-        29,
-        368,
+        16,
+        363,
         36,
         20
       ],
@@ -420,9 +420,9 @@
       "nombre": "Estilo",
       "etiqueta": "",
       "rect": [
-        29,
+        16,
+        387,
         392,
-        366,
         27
       ],
       "visible": true,
@@ -449,7 +449,7 @@
       "etiqueta": "Intervalo mínimo, en minutos:",
       "rect": [
         16,
-        444,
+        426,
         184,
         20
       ],
@@ -477,7 +477,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        468,
+        450,
         96,
         27
       ],
@@ -505,7 +505,7 @@
       "etiqueta": "Intervalo máximo, en minutos:",
       "rect": [
         16,
-        507,
+        489,
         186,
         20
       ],
@@ -533,7 +533,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        531,
+        513,
         96,
         27
       ],
@@ -561,7 +561,7 @@
       "etiqueta": "Mensajes del chat entre uno y otro:",
       "rect": [
         16,
-        570,
+        552,
         218,
         20
       ],
@@ -589,7 +589,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        594,
+        576,
         96,
         27
       ],
@@ -617,7 +617,7 @@
       "etiqueta": "Activo",
       "rect": [
         16,
-        633,
+        615,
         392,
         19
       ],
@@ -645,9 +645,9 @@
       "etiqueta": "Aceptar",
       "rect": [
         208,
-        668,
+        650,
         96,
-        0
+        15
       ],
       "visible": true,
       "habilitado": true,
@@ -673,9 +673,9 @@
       "etiqueta": "Cancelar",
       "rect": [
         312,
-        668,
+        650,
         96,
-        0
+        15
       ],
       "visible": true,
       "habilitado": true,
@@ -693,5 +693,6 @@
         19
       ]
     }
-  ]
+  ],
+  "apariencia": "clara"
 }

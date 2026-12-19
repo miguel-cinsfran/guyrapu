@@ -892,14 +892,14 @@
     {
       "id": -31963,
       "padre": -31965,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Reproductor (Ctrl)",
       "etiqueta": "Reproductor (Ctrl)",
       "rect": [
         188,
         165,
         650,
-        381
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -919,14 +919,14 @@
     },
     {
       "id": -31962,
-      "padre": -31963,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_rep_play",
       "etiqueta": "Reproducir o pausar: Ctrl+P",
       "rect": [
-        201,
-        194,
-        624,
+        188,
+        189,
+        650,
         27
       ],
       "visible": true,
@@ -947,14 +947,14 @@
     },
     {
       "id": -31961,
-      "padre": -31963,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_rep_retro",
       "etiqueta": "Retroceder 1 minuto: Ctrl+Flecha izquierda",
       "rect": [
-        201,
-        233,
-        624,
+        188,
+        228,
+        650,
         27
       ],
       "visible": true,
@@ -975,14 +975,14 @@
     },
     {
       "id": -31960,
-      "padre": -31963,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_rep_avanz",
       "etiqueta": "Avanzar 1 minuto: Ctrl+Flecha derecha",
       "rect": [
-        201,
-        272,
-        624,
+        188,
+        267,
+        650,
         27
       ],
       "visible": true,
@@ -1003,14 +1003,14 @@
     },
     {
       "id": -31959,
-      "padre": -31963,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_rep_directo",
       "etiqueta": "Ir al directo: Ctrl+Fin",
       "rect": [
-        201,
-        311,
-        624,
+        188,
+        306,
+        650,
         27
       ],
       "visible": true,
@@ -1031,14 +1031,14 @@
     },
     {
       "id": -31958,
-      "padre": -31963,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_rep_detener",
       "etiqueta": "Detener vídeo: Ctrl+D",
       "rect": [
-        201,
-        350,
-        624,
+        188,
+        345,
+        650,
         27
       ],
       "visible": true,
@@ -1059,14 +1059,14 @@
     },
     {
       "id": -31957,
-      "padre": -31963,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_rep_mute",
       "etiqueta": "Silenciar o activar audio: Ctrl+M",
       "rect": [
-        201,
-        389,
-        624,
+        188,
+        384,
+        650,
         27
       ],
       "visible": true,
@@ -1087,14 +1087,14 @@
     },
     {
       "id": -31956,
-      "padre": -31963,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_rep_vol_menos",
       "etiqueta": "Bajar volumen del reproductor: Ctrl+Flecha abajo",
       "rect": [
-        201,
-        428,
-        624,
+        188,
+        423,
+        650,
         27
       ],
       "visible": true,
@@ -1115,14 +1115,14 @@
     },
     {
       "id": -31955,
-      "padre": -31963,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_rep_vol_mas",
       "etiqueta": "Subir volumen del reproductor: Ctrl+Flecha arriba",
       "rect": [
-        201,
-        467,
-        624,
+        188,
+        462,
+        650,
         27
       ],
       "visible": true,
@@ -1143,14 +1143,14 @@
     },
     {
       "id": -31954,
-      "padre": -31963,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_pantalla_completa",
       "etiqueta": "Pantalla completa: Ctrl+F",
       "rect": [
-        201,
-        506,
-        624,
+        188,
+        501,
+        650,
         27
       ],
       "visible": true,
@@ -1172,14 +1172,14 @@
     {
       "id": -31953,
       "padre": -31965,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Chat (Alt)",
       "etiqueta": "Chat (Alt)",
       "rect": [
         188,
-        566,
+        548,
         650,
-        147
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -1199,14 +1199,14 @@
     },
     {
       "id": -31952,
-      "padre": -31953,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_enviar_chat",
       "etiqueta": "Enviar mensaje al chat: Alt+Intro",
       "rect": [
-        201,
-        595,
-        624,
+        188,
+        572,
+        650,
         27
       ],
       "visible": true,
@@ -1227,14 +1227,14 @@
     },
     {
       "id": -31951,
-      "padre": -31953,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_buscar_chat",
       "etiqueta": "Buscar en el chat: Alt+B",
       "rect": [
-        201,
-        634,
-        624,
+        188,
+        611,
+        650,
         27
       ],
       "visible": true,
@@ -1255,14 +1255,14 @@
     },
     {
       "id": -31950,
-      "padre": -31953,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_participacion_chat",
       "etiqueta": "Participación en el chat: Alt+P",
       "rect": [
-        201,
-        673,
-        624,
+        188,
+        650,
+        650,
         27
       ],
       "visible": true,
@@ -1284,14 +1284,14 @@
     {
       "id": -31949,
       "padre": -31965,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Ventanas (Ctrl+Mayús)",
       "etiqueta": "Ventanas (Ctrl+Mayús)",
       "rect": [
         188,
-        733,
+        697,
         650,
-        342
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -1311,14 +1311,14 @@
     },
     {
       "id": -31948,
-      "padre": -31949,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_abrir_preferencias",
       "etiqueta": "Abrir Preferencias: Ctrl+Mayús+P",
       "rect": [
-        201,
-        762,
-        624,
+        188,
+        721,
+        650,
         27
       ],
       "visible": true,
@@ -1339,14 +1339,14 @@
     },
     {
       "id": -31947,
-      "padre": -31949,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_abrir_historial",
       "etiqueta": "Abrir el historial de directos: Ctrl+Mayús+H",
       "rect": [
-        201,
-        801,
-        624,
+        188,
+        760,
+        650,
         27
       ],
       "visible": true,
@@ -1367,14 +1367,14 @@
     },
     {
       "id": -31946,
-      "padre": -31949,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_abrir_restream",
       "etiqueta": "Abrir Restream: Ctrl+Mayús+R",
       "rect": [
-        201,
-        840,
-        624,
+        188,
+        799,
+        650,
         27
       ],
       "visible": true,
@@ -1395,14 +1395,14 @@
     },
     {
       "id": -31945,
-      "padre": -31949,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_abrir_obs",
       "etiqueta": "Abrir panel de OBS: Ctrl+Mayús+O",
       "rect": [
-        201,
-        879,
-        624,
+        188,
+        838,
+        650,
         27
       ],
       "visible": true,
@@ -1423,14 +1423,14 @@
     },
     {
       "id": -31944,
-      "padre": -31949,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_mensajes_automaticos",
       "etiqueta": "Abrir la ventana Interacción: Ctrl+Mayús+A",
       "rect": [
-        201,
-        918,
-        624,
+        188,
+        877,
+        650,
         27
       ],
       "visible": true,
@@ -1451,14 +1451,14 @@
     },
     {
       "id": -31943,
-      "padre": -31949,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_descargas_abrir",
       "etiqueta": "Abrir Administrador de descargas: Ctrl+Mayús+D",
       "rect": [
-        201,
-        957,
-        624,
+        188,
+        916,
+        650,
         27
       ],
       "visible": true,
@@ -1479,14 +1479,14 @@
     },
     {
       "id": -31942,
-      "padre": -31949,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_ventana",
       "etiqueta": "Abrir la ventana de música: Ctrl+Mayús+M",
       "rect": [
-        201,
-        996,
-        624,
+        188,
+        955,
+        650,
         27
       ],
       "visible": true,
@@ -1507,14 +1507,14 @@
     },
     {
       "id": -31941,
-      "padre": -31949,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_preguntar_ia",
       "etiqueta": "Preguntar a la IA sobre la imagen: Ctrl+Mayús+I",
       "rect": [
-        201,
-        1035,
-        624,
+        188,
+        994,
+        650,
         27
       ],
       "visible": true,
@@ -1536,14 +1536,14 @@
     {
       "id": -31940,
       "padre": -31965,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Directo y OBS (Alt+Mayús)",
       "etiqueta": "Directo y OBS (Alt+Mayús)",
       "rect": [
         188,
-        1095,
+        1041,
         650,
-        459
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -1563,14 +1563,14 @@
     },
     {
       "id": -31939,
-      "padre": -31940,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_conectar",
       "etiqueta": "Conectar: Alt+Mayús+C",
       "rect": [
-        201,
-        1124,
-        624,
+        188,
+        1065,
+        650,
         27
       ],
       "visible": true,
@@ -1591,14 +1591,14 @@
     },
     {
       "id": -31938,
-      "padre": -31940,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_desconectar",
       "etiqueta": "Desconectar: Alt+Mayús+D",
       "rect": [
-        201,
-        1163,
-        624,
+        188,
+        1104,
+        650,
         27
       ],
       "visible": true,
@@ -1619,14 +1619,14 @@
     },
     {
       "id": -31937,
-      "padre": -31940,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_ir_lista",
       "etiqueta": "Ir a la lista del panel actual: Alt+Mayús+L",
       "rect": [
-        201,
-        1202,
-        624,
+        188,
+        1143,
+        650,
         27
       ],
       "visible": true,
@@ -1647,14 +1647,14 @@
     },
     {
       "id": -31936,
-      "padre": -31940,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_copiar_enlace",
       "etiqueta": "Copiar enlace del directo: Alt+Mayús+E",
       "rect": [
-        201,
-        1241,
-        624,
+        188,
+        1182,
+        650,
         27
       ],
       "visible": true,
@@ -1675,14 +1675,14 @@
     },
     {
       "id": -31935,
-      "padre": -31940,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_marcar_incidencia",
       "etiqueta": "Marcar incidencia: Alt+Mayús+I",
       "rect": [
-        201,
-        1280,
-        624,
+        188,
+        1221,
+        650,
         27
       ],
       "visible": true,
@@ -1703,14 +1703,14 @@
     },
     {
       "id": -31934,
-      "padre": -31940,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_obs_micro",
       "etiqueta": "Silenciar el micrófono de OBS: Alt+Mayús+M",
       "rect": [
-        201,
-        1319,
-        624,
+        188,
+        1260,
+        650,
         27
       ],
       "visible": true,
@@ -1731,14 +1731,14 @@
     },
     {
       "id": -31933,
-      "padre": -31940,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_obs_grabar",
       "etiqueta": "Iniciar o detener la grabación: Alt+Mayús+G",
       "rect": [
-        201,
-        1358,
-        624,
+        188,
+        1299,
+        650,
         27
       ],
       "visible": true,
@@ -1759,14 +1759,14 @@
     },
     {
       "id": -31932,
-      "padre": -31940,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_obs_pausar_grabacion",
       "etiqueta": "Pausar o reanudar la grabación: Alt+Mayús+P",
       "rect": [
-        201,
-        1397,
-        624,
+        188,
+        1338,
+        650,
         27
       ],
       "visible": true,
@@ -1787,14 +1787,14 @@
     },
     {
       "id": -31931,
-      "padre": -31940,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_guardar_clip",
       "etiqueta": "Guardar clip: Alt+Mayús+R",
       "rect": [
-        201,
-        1436,
-        624,
+        188,
+        1377,
+        650,
         27
       ],
       "visible": true,
@@ -1815,14 +1815,14 @@
     },
     {
       "id": -31930,
-      "padre": -31940,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_avisos_sobrecarga",
       "etiqueta": "Activar o desactivar los avisos de sobrecarga: Alt+Mayús+A",
       "rect": [
-        201,
-        1475,
-        624,
+        188,
+        1416,
+        650,
         27
       ],
       "visible": true,
@@ -1843,14 +1843,14 @@
     },
     {
       "id": -31929,
-      "padre": -31940,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_mostrar_obs",
       "etiqueta": "Mostrar OBS: Alt+Mayús+O",
       "rect": [
-        201,
-        1514,
-        624,
+        188,
+        1455,
+        650,
         27
       ],
       "visible": true,
@@ -1872,14 +1872,14 @@
     {
       "id": -31928,
       "padre": -31965,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Voz y lectura (teclas F)",
       "etiqueta": "Voz y lectura (teclas F)",
       "rect": [
         188,
-        1574,
+        1502,
         650,
-        693
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -1899,14 +1899,14 @@
     },
     {
       "id": -31927,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_pausa",
       "etiqueta": "Pausar o reanudar lectura: F5",
       "rect": [
-        201,
-        1603,
-        624,
+        188,
+        1526,
+        650,
         27
       ],
       "visible": true,
@@ -1927,14 +1927,14 @@
     },
     {
       "id": -31926,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_detener_tts",
       "etiqueta": "Detener voz actual: F8",
       "rect": [
-        201,
-        1642,
-        624,
+        188,
+        1565,
+        650,
         27
       ],
       "visible": true,
@@ -1955,14 +1955,14 @@
     },
     {
       "id": -31925,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_velocidad_menos",
       "etiqueta": "Bajar velocidad de la voz: F9 (fija)",
       "rect": [
-        201,
-        1681,
-        624,
+        188,
+        1604,
+        650,
         27
       ],
       "visible": true,
@@ -1983,14 +1983,14 @@
     },
     {
       "id": -31924,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_velocidad_mas",
       "etiqueta": "Subir velocidad de la voz: F10 (fija)",
       "rect": [
-        201,
-        1720,
-        624,
+        188,
+        1643,
+        650,
         27
       ],
       "visible": true,
@@ -2011,14 +2011,14 @@
     },
     {
       "id": -31923,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_volumen_menos",
       "etiqueta": "Bajar volumen de la voz: F11 (fija)",
       "rect": [
-        201,
-        1759,
-        624,
+        188,
+        1682,
+        650,
         27
       ],
       "visible": true,
@@ -2039,14 +2039,14 @@
     },
     {
       "id": -31922,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_volumen_mas",
       "etiqueta": "Subir volumen de la voz: F12 (fija)",
       "rect": [
-        201,
-        1798,
-        624,
+        188,
+        1721,
+        650,
         27
       ],
       "visible": true,
@@ -2067,14 +2067,14 @@
     },
     {
       "id": -31921,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_tono_menos",
       "etiqueta": "Bajar tono de la voz: Ctrl+F9",
       "rect": [
-        201,
-        1837,
-        624,
+        188,
+        1760,
+        650,
         27
       ],
       "visible": true,
@@ -2095,14 +2095,14 @@
     },
     {
       "id": -31920,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_tono_mas",
       "etiqueta": "Subir tono de la voz: Ctrl+F10",
       "rect": [
-        201,
-        1876,
-        624,
+        188,
+        1799,
+        650,
         27
       ],
       "visible": true,
@@ -2123,14 +2123,14 @@
     },
     {
       "id": -31919,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_silenciar_lectura",
       "etiqueta": "Silenciar lectura: F4",
       "rect": [
-        201,
-        1915,
-        624,
+        188,
+        1838,
+        650,
         27
       ],
       "visible": true,
@@ -2151,14 +2151,14 @@
     },
     {
       "id": -31918,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_silenciar_sonidos",
       "etiqueta": "Silenciar sonidos: F7",
       "rect": [
-        201,
-        1954,
-        624,
+        188,
+        1877,
+        650,
         27
       ],
       "visible": true,
@@ -2179,14 +2179,14 @@
     },
     {
       "id": -31917,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_anunciar_estado",
       "etiqueta": "Anunciar estado: F2",
       "rect": [
-        201,
-        1993,
-        624,
+        188,
+        1916,
+        650,
         27
       ],
       "visible": true,
@@ -2207,14 +2207,14 @@
     },
     {
       "id": -31916,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_anunciar_autor",
       "etiqueta": "Anunciar autor del último mensaje: F3",
       "rect": [
-        201,
-        2032,
-        624,
+        188,
+        1955,
+        650,
         27
       ],
       "visible": true,
@@ -2235,14 +2235,14 @@
     },
     {
       "id": -31915,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_describir_escena",
       "etiqueta": "Describir escena de OBS: Ctrl+F2",
       "rect": [
-        201,
-        2071,
-        624,
+        188,
+        1994,
+        650,
         27
       ],
       "visible": true,
@@ -2263,14 +2263,14 @@
     },
     {
       "id": -31914,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_consulta_rapida_ia",
       "etiqueta": "Preguntar a la IA sobre la escena: Ctrl+Mayús+F2",
       "rect": [
-        201,
-        2110,
-        624,
+        188,
+        2033,
+        650,
         27
       ],
       "visible": true,
@@ -2291,14 +2291,14 @@
     },
     {
       "id": -31913,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_anunciar_encuadre",
       "etiqueta": "Anunciar encuadre de cámara: Ctrl+F3",
       "rect": [
-        201,
-        2149,
-        624,
+        188,
+        2072,
+        650,
         27
       ],
       "visible": true,
@@ -2319,14 +2319,14 @@
     },
     {
       "id": -31912,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_avisos_encuadre",
       "etiqueta": "Avisar si el rostro queda fuera del encuadre: Ctrl+Mayús+F3",
       "rect": [
-        201,
-        2188,
-        624,
+        188,
+        2111,
+        650,
         27
       ],
       "visible": true,
@@ -2347,14 +2347,14 @@
     },
     {
       "id": -31911,
-      "padre": -31928,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_camara_visible",
       "etiqueta": "Mostrar u ocultar la cámara: Alt+F3",
       "rect": [
-        201,
-        2227,
-        624,
+        188,
+        2150,
+        650,
         27
       ],
       "visible": true,
@@ -2376,14 +2376,14 @@
     {
       "id": -31910,
       "padre": -31965,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Música (Ctrl+Alt)",
       "etiqueta": "Música (Ctrl+Alt)",
       "rect": [
         188,
-        2287,
+        2197,
         650,
-        498
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -2403,14 +2403,14 @@
     },
     {
       "id": -31909,
-      "padre": -31910,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_play",
       "etiqueta": "Reproducir o pausar la música: Ctrl+Alt+Espacio",
       "rect": [
-        201,
-        2316,
-        624,
+        188,
+        2221,
+        650,
         27
       ],
       "visible": true,
@@ -2431,14 +2431,14 @@
     },
     {
       "id": -31908,
-      "padre": -31910,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_siguiente",
       "etiqueta": "Siguiente canción: Ctrl+Alt+Flecha derecha",
       "rect": [
-        201,
-        2355,
-        624,
+        188,
+        2260,
+        650,
         27
       ],
       "visible": true,
@@ -2459,14 +2459,14 @@
     },
     {
       "id": -31907,
-      "padre": -31910,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_anterior",
       "etiqueta": "Canción anterior: Ctrl+Alt+Flecha izquierda",
       "rect": [
-        201,
-        2394,
-        624,
+        188,
+        2299,
+        650,
         27
       ],
       "visible": true,
@@ -2487,14 +2487,14 @@
     },
     {
       "id": -31906,
-      "padre": -31910,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_vol_mas",
       "etiqueta": "Subir el volumen de la música: Ctrl+Alt+Flecha arriba",
       "rect": [
-        201,
-        2433,
-        624,
+        188,
+        2338,
+        650,
         27
       ],
       "visible": true,
@@ -2515,14 +2515,14 @@
     },
     {
       "id": -31905,
-      "padre": -31910,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_vol_menos",
       "etiqueta": "Bajar el volumen de la música: Ctrl+Alt+Flecha abajo",
       "rect": [
-        201,
-        2472,
-        624,
+        188,
+        2377,
+        650,
         27
       ],
       "visible": true,
@@ -2543,14 +2543,14 @@
     },
     {
       "id": -31904,
-      "padre": -31910,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_que_suena",
       "etiqueta": "Anunciar canción actual: Ctrl+Alt+T",
       "rect": [
-        201,
-        2511,
-        624,
+        188,
+        2416,
+        650,
         27
       ],
       "visible": true,
@@ -2571,14 +2571,14 @@
     },
     {
       "id": -31903,
-      "padre": -31910,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_silenciar",
       "etiqueta": "Silenciar o activar el audio de la música: Ctrl+Alt+M",
       "rect": [
-        201,
-        2550,
-        624,
+        188,
+        2455,
+        650,
         27
       ],
       "visible": true,
@@ -2599,14 +2599,14 @@
     },
     {
       "id": -31902,
-      "padre": -31910,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_aleatorio",
       "etiqueta": "Orden aleatorio de la música: Ctrl+Alt+A",
       "rect": [
-        201,
-        2589,
-        624,
+        188,
+        2494,
+        650,
         27
       ],
       "visible": true,
@@ -2627,14 +2627,14 @@
     },
     {
       "id": -31901,
-      "padre": -31910,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_repetir",
       "etiqueta": "Cambiar la repetición de la música: Ctrl+Alt+R",
       "rect": [
-        201,
-        2628,
-        624,
+        188,
+        2533,
+        650,
         27
       ],
       "visible": true,
@@ -2655,14 +2655,14 @@
     },
     {
       "id": -31900,
-      "padre": -31910,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_detener",
       "etiqueta": "Detener música: Ctrl+Alt+D",
       "rect": [
-        201,
-        2667,
-        624,
+        188,
+        2572,
+        650,
         27
       ],
       "visible": true,
@@ -2683,14 +2683,14 @@
     },
     {
       "id": -31899,
-      "padre": -31910,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_adelantar",
       "etiqueta": "Avanzar la música 10 segundos: Ctrl+Alt+Mayús+Flecha derecha",
       "rect": [
-        201,
-        2706,
-        624,
+        188,
+        2611,
+        650,
         27
       ],
       "visible": true,
@@ -2711,14 +2711,14 @@
     },
     {
       "id": -31898,
-      "padre": -31910,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_musica_retroceder",
       "etiqueta": "Retroceder la música 10 segundos: Ctrl+Alt+Mayús+Flecha izquierda",
       "rect": [
-        201,
-        2745,
-        624,
+        188,
+        2650,
+        650,
         27
       ],
       "visible": true,
@@ -2740,14 +2740,14 @@
     {
       "id": -31897,
       "padre": -31965,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Interacción en directo (Ctrl+Alt+Mayús)",
       "etiqueta": "Interacción en directo (Ctrl+Alt+Mayús)",
       "rect": [
         188,
-        2805,
+        2697,
         650,
-        459
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -2767,14 +2767,14 @@
     },
     {
       "id": -31896,
-      "padre": -31897,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_video_pausar",
       "etiqueta": "Pausar la cola del vídeo: Ctrl+Alt+Mayús+P",
       "rect": [
-        201,
-        2834,
-        624,
+        188,
+        2721,
+        650,
         27
       ],
       "visible": true,
@@ -2795,14 +2795,14 @@
     },
     {
       "id": -31895,
-      "padre": -31897,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_video_saltar",
       "etiqueta": "Omitir el mensaje del vídeo: Ctrl+Alt+Mayús+S",
       "rect": [
-        201,
-        2873,
-        624,
+        188,
+        2760,
+        650,
         27
       ],
       "visible": true,
@@ -2823,14 +2823,14 @@
     },
     {
       "id": -31894,
-      "padre": -31897,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_video_vaciar",
       "etiqueta": "Vaciar la cola del vídeo: Ctrl+Alt+Mayús+V",
       "rect": [
-        201,
-        2912,
-        624,
+        188,
+        2799,
+        650,
         27
       ],
       "visible": true,
@@ -2851,14 +2851,14 @@
     },
     {
       "id": -31893,
-      "padre": -31897,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_video_silenciar",
       "etiqueta": "Silenciar los medios: Ctrl+Alt+Mayús+M",
       "rect": [
-        201,
-        2951,
-        624,
+        188,
+        2838,
+        650,
         27
       ],
       "visible": true,
@@ -2879,14 +2879,14 @@
     },
     {
       "id": -31892,
-      "padre": -31897,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_video_panico",
       "etiqueta": "Modo pánico: Ctrl+Alt+Mayús+Q",
       "rect": [
-        201,
-        2990,
-        624,
+        188,
+        2877,
+        650,
         27
       ],
       "visible": true,
@@ -2907,14 +2907,14 @@
     },
     {
       "id": -31891,
-      "padre": -31897,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_mensajes_automaticos_alternar",
       "etiqueta": "Activar o desactivar los mensajes automáticos: Ctrl+Alt+Mayús+A",
       "rect": [
-        201,
-        3029,
-        624,
+        188,
+        2916,
+        650,
         27
       ],
       "visible": true,
@@ -2935,14 +2935,14 @@
     },
     {
       "id": -31890,
-      "padre": -31897,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_comandos_pausar",
       "etiqueta": "Pausar los comandos del chat: Ctrl+Alt+Mayús+C",
       "rect": [
-        201,
-        3068,
-        624,
+        188,
+        2955,
+        650,
         27
       ],
       "visible": true,
@@ -2963,14 +2963,14 @@
     },
     {
       "id": -31889,
-      "padre": -31897,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_encuesta_cerrar",
       "etiqueta": "Cerrar la encuesta: Ctrl+Alt+Mayús+E",
       "rect": [
-        201,
-        3107,
-        624,
+        188,
+        2994,
+        650,
         27
       ],
       "visible": true,
@@ -2991,14 +2991,14 @@
     },
     {
       "id": -31888,
-      "padre": -31897,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_pregunta_siguiente",
       "etiqueta": "Leer la siguiente pregunta: Ctrl+Alt+Mayús+R",
       "rect": [
-        201,
-        3146,
-        624,
+        188,
+        3033,
+        650,
         27
       ],
       "visible": true,
@@ -3019,14 +3019,14 @@
     },
     {
       "id": -31887,
-      "padre": -31897,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_interaccion_estado",
       "etiqueta": "Estado de la interacción: Ctrl+Alt+Mayús+I",
       "rect": [
-        201,
-        3185,
-        624,
+        188,
+        3072,
+        650,
         27
       ],
       "visible": true,
@@ -3047,14 +3047,14 @@
     },
     {
       "id": -31886,
-      "padre": -31897,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_diseno_volver_a_aplicar",
       "etiqueta": "Volver a aplicar el diseño: Ctrl+Alt+Mayús+D",
       "rect": [
-        201,
-        3224,
-        624,
+        188,
+        3111,
+        650,
         27
       ],
       "visible": true,
@@ -3076,14 +3076,14 @@
     {
       "id": -31885,
       "padre": -31965,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Ventana y navegación (fijos)",
       "etiqueta": "Ventana y navegación (fijos)",
       "rect": [
         188,
-        3284,
+        3158,
         650,
-        147
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -3103,14 +3103,14 @@
     },
     {
       "id": -31884,
-      "padre": -31885,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_salir",
       "etiqueta": "Salir de la aplicación: Alt+F4 (fija)",
       "rect": [
-        201,
-        3313,
-        624,
+        188,
+        3182,
+        650,
         27
       ],
       "visible": true,
@@ -3131,14 +3131,14 @@
     },
     {
       "id": -31883,
-      "padre": -31885,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_region_siguiente",
       "etiqueta": "Región siguiente: F6 (fija)",
       "rect": [
-        201,
-        3352,
-        624,
+        188,
+        3221,
+        650,
         27
       ],
       "visible": true,
@@ -3159,14 +3159,14 @@
     },
     {
       "id": -31882,
-      "padre": -31885,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_region_anterior",
       "etiqueta": "Región anterior: Mayús+F6 (fija)",
       "rect": [
-        201,
-        3391,
-        624,
+        188,
+        3260,
+        650,
         27
       ],
       "visible": true,
@@ -3188,14 +3188,14 @@
     {
       "id": -31881,
       "padre": -31965,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Recientes y filtro del chat (fijos)",
       "etiqueta": "Recientes y filtro del chat (fijos)",
       "rect": [
         188,
-        3451,
+        3307,
         650,
-        498
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -3215,14 +3215,14 @@
     },
     {
       "id": -31880,
-      "padre": -31881,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_1",
       "etiqueta": "Leer el último mensaje del chat: Ctrl+Mayús+1 (fija)",
       "rect": [
-        201,
-        3480,
-        624,
+        188,
+        3331,
+        650,
         27
       ],
       "visible": true,
@@ -3243,14 +3243,14 @@
     },
     {
       "id": -31879,
-      "padre": -31881,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_2",
       "etiqueta": "Leer el mensaje 2 desde el final del chat: Ctrl+Mayús+2 (fija)",
       "rect": [
-        201,
-        3519,
-        624,
+        188,
+        3370,
+        650,
         27
       ],
       "visible": true,
@@ -3271,14 +3271,14 @@
     },
     {
       "id": -31878,
-      "padre": -31881,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_3",
       "etiqueta": "Leer el mensaje 3 desde el final del chat: Ctrl+Mayús+3 (fija)",
       "rect": [
-        201,
-        3558,
-        624,
+        188,
+        3409,
+        650,
         27
       ],
       "visible": true,
@@ -3299,14 +3299,14 @@
     },
     {
       "id": -31877,
-      "padre": -31881,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_4",
       "etiqueta": "Leer el mensaje 4 desde el final del chat: Ctrl+Mayús+4 (fija)",
       "rect": [
-        201,
-        3597,
-        624,
+        188,
+        3448,
+        650,
         27
       ],
       "visible": true,
@@ -3327,14 +3327,14 @@
     },
     {
       "id": -31876,
-      "padre": -31881,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_5",
       "etiqueta": "Leer el mensaje 5 desde el final del chat: Ctrl+Mayús+5 (fija)",
       "rect": [
-        201,
-        3636,
-        624,
+        188,
+        3487,
+        650,
         27
       ],
       "visible": true,
@@ -3355,14 +3355,14 @@
     },
     {
       "id": -31875,
-      "padre": -31881,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_6",
       "etiqueta": "Leer el mensaje 6 desde el final del chat: Ctrl+Mayús+6 (fija)",
       "rect": [
-        201,
-        3675,
-        624,
+        188,
+        3526,
+        650,
         27
       ],
       "visible": true,
@@ -3383,14 +3383,14 @@
     },
     {
       "id": -31874,
-      "padre": -31881,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_7",
       "etiqueta": "Leer el mensaje 7 desde el final del chat: Ctrl+Mayús+7 (fija)",
       "rect": [
-        201,
-        3714,
-        624,
+        188,
+        3565,
+        650,
         27
       ],
       "visible": true,
@@ -3411,14 +3411,14 @@
     },
     {
       "id": -31873,
-      "padre": -31881,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_8",
       "etiqueta": "Leer el mensaje 8 desde el final del chat: Ctrl+Mayús+8 (fija)",
       "rect": [
-        201,
-        3753,
-        624,
+        188,
+        3604,
+        650,
         27
       ],
       "visible": true,
@@ -3439,14 +3439,14 @@
     },
     {
       "id": -31872,
-      "padre": -31881,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_9",
       "etiqueta": "Leer el mensaje 9 desde el final del chat: Ctrl+Mayús+9 (fija)",
       "rect": [
-        201,
-        3792,
-        624,
+        188,
+        3643,
+        650,
         27
       ],
       "visible": true,
@@ -3467,14 +3467,14 @@
     },
     {
       "id": -31871,
-      "padre": -31881,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_chat_reciente_10",
       "etiqueta": "Leer el mensaje 10 desde el final del chat: Ctrl+Mayús+0 (fija)",
       "rect": [
-        201,
-        3831,
-        624,
+        188,
+        3682,
+        650,
         27
       ],
       "visible": true,
@@ -3495,14 +3495,14 @@
     },
     {
       "id": -31870,
-      "padre": -31881,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_chat_filtro_anterior",
       "etiqueta": "Filtro anterior del chat: Ctrl+Mayús+<tecla sc0c> (fija)",
       "rect": [
-        201,
-        3870,
-        624,
+        188,
+        3721,
+        650,
         27
       ],
       "visible": true,
@@ -3523,14 +3523,14 @@
     },
     {
       "id": -31869,
-      "padre": -31881,
+      "padre": -31965,
       "clase": "wxButton",
       "nombre": "Atajo_chat_filtro_siguiente",
       "etiqueta": "Filtro siguiente del chat: Ctrl+Mayús+<tecla sc0d> (fija)",
       "rect": [
-        201,
-        3909,
-        624,
+        188,
+        3760,
+        650,
         27
       ],
       "visible": true,
@@ -3557,7 +3557,7 @@
       "etiqueta": "Restablecer atajos de fábrica",
       "rect": [
         188,
-        3961,
+        3799,
         199,
         27
       ],
@@ -4224,14 +4224,14 @@
     {
       "id": -31844,
       "padre": -31867,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Voz secundaria",
       "etiqueta": "Voz secundaria",
       "rect": [
         188,
         473,
         650,
-        315
+        20
       ],
       "visible": false,
       "habilitado": true,
@@ -4251,13 +4251,13 @@
     },
     {
       "id": -31843,
-      "padre": -31844,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Motor de voz:",
       "rect": [
-        201,
-        502,
+        188,
+        497,
         87,
         20
       ],
@@ -4279,14 +4279,14 @@
     },
     {
       "id": -31842,
-      "padre": -31844,
+      "padre": -31867,
       "clase": "wxChoice",
       "nombre": "Motor de la voz secundaria",
       "etiqueta": "",
       "rect": [
-        201,
-        526,
-        624,
+        188,
+        521,
+        650,
         27
       ],
       "visible": false,
@@ -4307,13 +4307,13 @@
     },
     {
       "id": -31841,
-      "padre": -31844,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Voz:",
       "rect": [
-        201,
-        565,
+        188,
+        560,
         27,
         20
       ],
@@ -4335,14 +4335,14 @@
     },
     {
       "id": -31840,
-      "padre": -31844,
+      "padre": -31867,
       "clase": "wxChoice",
       "nombre": "Voz secundaria",
       "etiqueta": "",
       "rect": [
-        201,
-        589,
-        624,
+        188,
+        584,
+        650,
         27
       ],
       "visible": false,
@@ -4363,13 +4363,13 @@
     },
     {
       "id": -31839,
-      "padre": -31844,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Velocidad:",
       "rect": [
-        201,
-        628,
+        188,
+        623,
         63,
         20
       ],
@@ -4391,13 +4391,13 @@
     },
     {
       "id": -31838,
-      "padre": -31844,
+      "padre": -31867,
       "clase": "wxSlider",
       "nombre": "Velocidad de la voz secundaria",
       "etiqueta": "",
       "rect": [
-        201,
-        652,
+        188,
+        647,
         280,
         24
       ],
@@ -4405,7 +4405,7 @@
       "habilitado": true,
       "enfocable": true,
       "fg": "#1C2629",
-      "bg": "#F0F0F0",
+      "bg": "#F3F6F6",
       "fuente": {
         "cara": "Segoe UI",
         "puntos": 11,
@@ -4419,13 +4419,13 @@
     },
     {
       "id": -31837,
-      "padre": -31844,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Volumen:",
       "rect": [
-        201,
-        688,
+        188,
+        683,
         59,
         20
       ],
@@ -4447,13 +4447,13 @@
     },
     {
       "id": -31836,
-      "padre": -31844,
+      "padre": -31867,
       "clase": "wxSlider",
       "nombre": "Volumen de la voz secundaria",
       "etiqueta": "",
       "rect": [
-        201,
-        712,
+        188,
+        707,
         280,
         24
       ],
@@ -4461,7 +4461,7 @@
       "habilitado": true,
       "enfocable": true,
       "fg": "#1C2629",
-      "bg": "#F0F0F0",
+      "bg": "#F3F6F6",
       "fuente": {
         "cara": "Segoe UI",
         "puntos": 11,
@@ -4475,13 +4475,13 @@
     },
     {
       "id": -31835,
-      "padre": -31844,
+      "padre": -31867,
       "clase": "wxButton",
       "nombre": "Probar voz secundaria",
       "etiqueta": "Probar voz secundaria",
       "rect": [
-        201,
-        748,
+        188,
+        743,
         162,
         27
       ],
@@ -4503,13 +4503,13 @@
     },
     {
       "id": -31834,
-      "padre": -31844,
+      "padre": -31867,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Voz de Windows de respaldo:",
       "rect": [
-        188,
-        473,
+        172,
+        10,
         181,
         20
       ],
@@ -4531,13 +4531,13 @@
     },
     {
       "id": -31833,
-      "padre": -31844,
+      "padre": -31867,
       "clase": "wxChoice",
       "nombre": "Voz de Windows de respaldo de la voz secundaria",
       "etiqueta": "",
       "rect": [
-        188,
-        473,
+        172,
+        10,
         108,
         27
       ],
@@ -5407,7 +5407,7 @@
         188,
         26,
         667,
-        202
+        238
       ],
       "visible": false,
       "habilitado": true,
@@ -5433,7 +5433,7 @@
       "etiqueta": "Aviso:",
       "rect": [
         188,
-        243,
+        279,
         37,
         20
       ],
@@ -5461,7 +5461,7 @@
       "etiqueta": "",
       "rect": [
         229,
-        240,
+        276,
         626,
         27
       ],
@@ -5484,14 +5484,14 @@
     {
       "id": -31799,
       "padre": -31803,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Agrupación",
       "etiqueta": "Agrupación",
       "rect": [
         188,
-        287,
+        323,
         667,
-        201
+        20
       ],
       "visible": false,
       "habilitado": true,
@@ -5516,9 +5516,9 @@
       "nombre": "Agrupar entradas",
       "etiqueta": "Agrupar entradas",
       "rect": [
-        201,
-        316,
-        641,
+        188,
+        347,
+        667,
         19
       ],
       "visible": false,
@@ -5544,8 +5544,8 @@
       "nombre": "staticText",
       "etiqueta": "Agrupar entradas durante (segundos):",
       "rect": [
-        201,
-        350,
+        188,
+        381,
         234,
         20
       ],
@@ -5572,8 +5572,8 @@
       "nombre": "Agrupar entradas durante, en segundos",
       "etiqueta": "",
       "rect": [
-        439,
-        347,
+        426,
+        378,
         96,
         27
       ],
@@ -5600,9 +5600,9 @@
       "nombre": "Avisar al momento la primera entrada",
       "etiqueta": "Avisar al momento la primera entrada",
       "rect": [
-        201,
-        386,
-        641,
+        188,
+        417,
+        667,
         19
       ],
       "visible": false,
@@ -5628,9 +5628,9 @@
       "nombre": "Agrupar me gusta",
       "etiqueta": "Agrupar me gusta",
       "rect": [
-        201,
-        417,
-        641,
+        188,
+        448,
+        667,
         19
       ],
       "visible": false,
@@ -5656,8 +5656,8 @@
       "nombre": "staticText",
       "etiqueta": "Agrupar me gusta durante (segundos):",
       "rect": [
-        201,
-        451,
+        188,
+        482,
         238,
         20
       ],
@@ -5684,8 +5684,8 @@
       "nombre": "Agrupar me gusta durante, en segundos",
       "etiqueta": "",
       "rect": [
-        443,
-        448,
+        430,
+        479,
         96,
         27
       ],
@@ -5708,14 +5708,14 @@
     {
       "id": -31791,
       "padre": -31803,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Varias plataformas",
       "etiqueta": "Varias plataformas",
       "rect": [
         188,
-        508,
+        526,
         667,
-        100
+        20
       ],
       "visible": false,
       "habilitado": true,
@@ -5740,8 +5740,8 @@
       "nombre": "staticText",
       "etiqueta": "Sonido propio de cada plataforma:",
       "rect": [
-        201,
-        540,
+        188,
+        553,
         211,
         20
       ],
@@ -5768,9 +5768,9 @@
       "nombre": "Sonido propio de cada plataforma",
       "etiqueta": "",
       "rect": [
-        416,
-        537,
-        426,
+        403,
+        550,
+        452,
         27
       ],
       "visible": false,
@@ -5796,9 +5796,9 @@
       "nombre": "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats",
       "etiqueta": "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats",
       "rect": [
-        201,
-        576,
-        641,
+        188,
+        589,
+        667,
         19
       ],
       "visible": false,
@@ -9376,14 +9376,14 @@
     {
       "id": -31660,
       "padre": -31687,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Pedidos del público",
       "etiqueta": "Pedidos del público",
       "rect": [
         188,
         694,
         650,
-        344
+        20
       ],
       "visible": false,
       "habilitado": true,
@@ -9403,13 +9403,13 @@
     },
     {
       "id": -31659,
-      "padre": -31660,
+      "padre": -31687,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Reproducir pedidos:",
       "rect": [
-        201,
-        723,
+        188,
+        718,
         122,
         20
       ],
@@ -9431,14 +9431,14 @@
     },
     {
       "id": -31658,
-      "padre": -31660,
+      "padre": -31687,
       "clase": "wxChoice",
       "nombre": "Reproducir pedidos",
       "etiqueta": "",
       "rect": [
-        201,
-        747,
-        624,
+        188,
+        742,
+        650,
         27
       ],
       "visible": false,
@@ -9459,13 +9459,13 @@
     },
     {
       "id": -31657,
-      "padre": -31660,
+      "padre": -31687,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Duración máxima de un pedido (minutos):",
       "rect": [
-        201,
-        786,
+        188,
+        781,
         257,
         20
       ],
@@ -9487,13 +9487,13 @@
     },
     {
       "id": -31656,
-      "padre": -31660,
+      "padre": -31687,
       "clase": "wxSpinCtrl",
       "nombre": "Duración máxima de un pedido, en minutos",
       "etiqueta": "",
       "rect": [
-        201,
-        810,
+        188,
+        805,
         96,
         27
       ],
@@ -9515,13 +9515,13 @@
     },
     {
       "id": -31655,
-      "padre": -31660,
+      "padre": -31687,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Pedidos pendientes por persona:",
       "rect": [
-        201,
-        849,
+        188,
+        844,
         201,
         20
       ],
@@ -9543,13 +9543,13 @@
     },
     {
       "id": -31654,
-      "padre": -31660,
+      "padre": -31687,
       "clase": "wxSpinCtrl",
       "nombre": "Pedidos pendientes por persona",
       "etiqueta": "",
       "rect": [
-        201,
-        873,
+        188,
+        868,
         96,
         27
       ],
@@ -9571,13 +9571,13 @@
     },
     {
       "id": -31653,
-      "padre": -31660,
+      "padre": -31687,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Pedidos pendientes en total:",
       "rect": [
-        201,
-        912,
+        188,
+        907,
         174,
         20
       ],
@@ -9599,13 +9599,13 @@
     },
     {
       "id": -31652,
-      "padre": -31660,
+      "padre": -31687,
       "clase": "wxSpinCtrl",
       "nombre": "Pedidos pendientes en total",
       "etiqueta": "",
       "rect": [
-        201,
-        936,
+        188,
+        931,
         96,
         27
       ],
@@ -9627,14 +9627,14 @@
     },
     {
       "id": -31651,
-      "padre": -31660,
+      "padre": -31687,
       "clase": "wxCheckBox",
       "nombre": "Responder en el chat cuando un pedido no se agrega",
       "etiqueta": "Responder en el chat cuando un pedido no se agrega",
       "rect": [
-        201,
-        975,
-        624,
+        188,
+        970,
+        650,
         19
       ],
       "visible": false,
@@ -9655,14 +9655,14 @@
     },
     {
       "id": -31650,
-      "padre": -31660,
+      "padre": -31687,
       "clase": "wxCheckBox",
       "nombre": "Rechazar temas con palabras bloqueadas",
       "etiqueta": "Rechazar temas con palabras bloqueadas",
       "rect": [
-        201,
-        1006,
-        624,
+        188,
+        1001,
+        650,
         19
       ],
       "visible": false,
@@ -10213,5 +10213,6 @@
         19
       ]
     }
-  ]
+  ],
+  "apariencia": "clara"
 }

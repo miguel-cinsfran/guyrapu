@@ -136,14 +136,14 @@
     {
       "id": -31990,
       "padre": -31991,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Directo",
       "etiqueta": "Directo",
       "rect": [
         24,
         48,
         634,
-        65
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -163,13 +163,13 @@
     },
     {
       "id": -31989,
-      "padre": -31990,
+      "padre": -31991,
       "clase": "wxButton",
       "nombre": "Transmitir en directo",
       "etiqueta": "Transmitir en directo",
       "rect": [
-        35,
-        75,
+        30,
+        72,
         153,
         27
       ],
@@ -197,7 +197,7 @@
       "etiqueta": "Restream…",
       "rect": [
         24,
-        133,
+        125,
         94,
         27
       ],
@@ -1449,5 +1449,6 @@
         19
       ]
     }
-  ]
+  ],
+  "apariencia": "clara"
 }

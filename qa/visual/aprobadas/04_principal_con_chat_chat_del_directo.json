@@ -14,7 +14,7 @@
   ],
   "tamano_minimo": [
     1141,
-    671
+    663
   ],
   "pantalla": [
     1360,
@@ -255,7 +255,7 @@
         10,
         77,
         1105,
-        304
+        312
       ],
       "visible": true,
       "habilitado": true,
@@ -283,7 +283,7 @@
         14,
         105,
         1097,
-        272
+        280
       ],
       "visible": true,
       "habilitado": true,
@@ -339,7 +339,7 @@
         22,
         141,
         1081,
-        151
+        159
       ],
       "visible": true,
       "habilitado": true,
@@ -365,7 +365,7 @@
       "etiqueta": "PanelRedactar",
       "rect": [
         22,
-        300,
+        308,
         1081,
         69
       ],
@@ -393,7 +393,7 @@
       "etiqueta": "Mensaje:",
       "rect": [
         22,
-        324,
+        332,
         55,
         20
       ],
@@ -421,7 +421,7 @@
       "etiqueta": "",
       "rect": [
         83,
-        300,
+        308,
         661,
         69
       ],
@@ -449,7 +449,7 @@
       "etiqueta": "Enviar (conéctate a un directo para escribir en el chat)",
       "rect": [
         750,
-        342,
+        350,
         353,
         27
       ],
@@ -479,7 +479,7 @@
         14,
         105,
         1097,
-        272
+        280
       ],
       "visible": false,
       "habilitado": true,
@@ -647,7 +647,7 @@
         22,
         176,
         1081,
-        150
+        158
       ],
       "visible": false,
       "habilitado": true,
@@ -673,7 +673,7 @@
       "etiqueta": "Cargar más (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)",
       "rect": [
         22,
-        342,
+        350,
         639,
         27
       ],
@@ -701,7 +701,7 @@
       "etiqueta": "Comentar en el vídeo (conéctate a un vídeo para poder comentar)",
       "rect": [
         667,
-        342,
+        350,
         430,
         27
       ],
@@ -731,7 +731,7 @@
         14,
         105,
         1097,
-        272
+        280
       ],
       "visible": false,
       "habilitado": true,
@@ -787,7 +787,7 @@
         22,
         141,
         1081,
-        228
+        236
       ],
       "visible": false,
       "habilitado": true,
@@ -813,9 +813,9 @@
       "etiqueta": "PanelReproductor",
       "rect": [
         10,
-        391,
+        399,
         1105,
-        213
+        205
       ],
       "visible": true,
       "habilitado": true,
@@ -836,14 +836,14 @@
     {
       "id": -31842,
       "padre": -31843,
-      "clase": "wxStaticBox",
-      "nombre": "groupBox",
+      "clase": "wxStaticText",
+      "nombre": "Reproductor",
       "etiqueta": "Reproductor",
       "rect": [
         10,
-        391,
+        399,
         1105,
-        213
+        20
       ],
       "visible": true,
       "habilitado": true,
@@ -863,14 +863,14 @@
     },
     {
       "id": -31841,
-      "padre": -31842,
+      "padre": -31843,
       "clase": "wxWindow",
       "nombre": "Vídeo. Ctrl+F abre la pantalla completa.",
       "etiqueta": "Vídeo",
       "rect": [
-        21,
-        418,
-        1083,
+        16,
+        423,
+        1093,
         100
       ],
       "visible": true,
@@ -897,7 +897,7 @@
       "etiqueta": "Reproducir",
       "rect": [
         10,
-        391,
+        399,
         79,
         23
       ],
@@ -925,7 +925,7 @@
       "etiqueta": "Retroceder 1 min",
       "rect": [
         10,
-        391,
+        399,
         111,
         23
       ],
@@ -953,7 +953,7 @@
       "etiqueta": "Avanzar 1 min",
       "rect": [
         10,
-        391,
+        399,
         96,
         23
       ],
@@ -981,7 +981,7 @@
       "etiqueta": "Detener",
       "rect": [
         10,
-        391,
+        399,
         75,
         23
       ],
@@ -1009,7 +1009,7 @@
       "etiqueta": "Silenciar audio",
       "rect": [
         10,
-        391,
+        399,
         98,
         23
       ],
@@ -1037,7 +1037,7 @@
       "etiqueta": "Pantalla completa",
       "rect": [
         10,
-        391,
+        399,
         116,
         23
       ],
@@ -1064,8 +1064,8 @@
       "nombre": "EtiquetaPosicion",
       "etiqueta": "Posición:",
       "rect": [
-        21,
-        532,
+        16,
+        537,
         54,
         20
       ],
@@ -1092,9 +1092,9 @@
       "nombre": "Posición de reproducción",
       "etiqueta": "",
       "rect": [
-        81,
-        530,
-        947,
+        76,
+        535,
+        957,
         24
       ],
       "visible": true,
@@ -1120,8 +1120,8 @@
       "nombre": "Tiempo",
       "etiqueta": "0:00 / 0:00",
       "rect": [
-        1036,
-        532,
+        1041,
+        537,
         68,
         20
       ],
@@ -1148,8 +1148,8 @@
       "nombre": "EtiquetaVolumenReproductor",
       "etiqueta": "Volumen:",
       "rect": [
-        21,
-        569,
+        16,
+        574,
         59,
         20
       ],
@@ -1176,8 +1176,8 @@
       "nombre": "Volumen del reproductor",
       "etiqueta": "",
       "rect": [
-        86,
-        567,
+        81,
+        572,
         160,
         24
       ],
@@ -1204,9 +1204,9 @@
       "nombre": "EstadoReproductor",
       "etiqueta": "Sin reproducir.",
       "rect": [
-        258,
-        569,
-        605,
+        253,
+        574,
+        615,
         20
       ],
       "visible": true,
@@ -1232,8 +1232,8 @@
       "nombre": "AlternarBotonesReproductor",
       "etiqueta": "Mostrar botones del reproductor",
       "rect": [
-        875,
-        566,
+        880,
+        571,
         229,
         27
       ],
@@ -1365,5 +1365,6 @@
         0
       ]
     }
-  ]
+  ],
+  "apariencia": "clara"
 }
