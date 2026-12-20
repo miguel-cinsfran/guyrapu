@@ -202,7 +202,7 @@ def _sin_clave() -> str:
     return _("No hay un diseño propio con esa clave.")
 
 
-def cambiar(ruta, clave, valores) -> str:
+def cambiar(ruta, clave, valores, descripcion=None) -> str:
     """Cambia los valores de un diseño propio; devuelve el motivo si falla."""
     propios, ultimo = _leer_datos(ruta)
     propio = _buscar(propios, clave)
@@ -211,6 +211,10 @@ def cambiar(ruta, clave, valores) -> str:
     motivo = validar_valores(valores or {})
     if motivo:
         return motivo
+    if descripcion is not None:
+        if not str(descripcion).strip():
+            return _("El diseño necesita una descripción.")
+        propio["descripcion"] = str(descripcion).strip()
     propio["valores"] = dict(valores or {})
     _guardar(ruta, propios, ultimo)
     return ""

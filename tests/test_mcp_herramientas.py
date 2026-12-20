@@ -13,9 +13,11 @@ ESCRITURA = ("scene_source_set", "scene_undo", "scene_layout_set",
              "scene_switch", "scene_remove", "source_add", "source_remove",
              "source_rename", "source_capture_set", "obs_profile_set",
              "settings_set", "audio_set", "audio_filters_set",
-              "camera_background_set", "chat_design_preview")
+              "camera_background_set", "chat_design_preview",
+              "chat_design_create", "chat_design_set",
+              "chat_design_rename", "chat_design_remove")
 DESTRUCTIVAS = ("scene_arrangement_remove", "scene_remove",
-                "source_remove")
+                "source_remove", "chat_design_remove")
 CON_ESCENA = ("scene_get", "scene_image_get", "scene_description_get",
               "scene_source_set", "scene_layout_set", "scene_arrangement_set",
               "source_add", "source_remove", "source_capture_set")
@@ -50,7 +52,9 @@ class TestRegistro(unittest.TestCase):
             "source_rename", "source_capture_set",
             "audio_list", "audio_devices_get", "audio_set",
             "audio_filters_set", "camera_background_get",
-            "camera_background_set", "chat_design_preview"])
+            "camera_background_set", "chat_design_preview",
+            "chat_design_list", "chat_design_create", "chat_design_set",
+            "chat_design_rename", "chat_design_remove"])
 
     def test_no_hay_nombres_repetidos(self):
         nombres = [entrada["name"] for entrada in herramientas.REGISTRO]
@@ -128,7 +132,9 @@ class TestRegistro(unittest.TestCase):
                        "obs_profile_get", "obs_profile_set",
                        "audio_list", "audio_set", "audio_filters_set",
                         "camera_background_get", "camera_background_set",
-                        "chat_design_preview"):
+                        "chat_design_preview", "chat_design_list",
+                        "chat_design_create", "chat_design_set",
+                        "chat_design_rename", "chat_design_remove"):
             self.assertEqual(
                 herramientas.buscar(nombre)["hilo"],
                 herramientas.HILO_TRABAJO)

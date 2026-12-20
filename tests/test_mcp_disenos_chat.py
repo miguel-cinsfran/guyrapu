@@ -10,21 +10,28 @@ registro de entradas y salidas.
 import base64
 import contextlib
 import json
+import tempfile
 import unittest
 from unittest import mock
+from urllib.request import urlopen
 
+from guyrapu.core import rutas_escena
 from guyrapu.core.idioma import _
 from guyrapu.mcp import atender
 from guyrapu.mcp import disenos_chat_mcp
 from guyrapu.mcp import familias_mcp
 from guyrapu.mcp import herramientas
 from guyrapu.obs import disenos_chat
+from guyrapu.obs import disenos_chat_propios
 from guyrapu.obs import fuente_chat
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import overlay_servidor
+from tests.rutas_temporales import redirigir_rutas
 from tests.test_mcp_obs_lectura import _fabricante
 from tests.test_obs_captura_ia import armar_bmp, dato_imagen
 from tests.test_obs_panel import DobleObs, elemento
+from tests.test_overlay_servidor import (esperar_clientes, leer_evento,
+                                         puerto_libre)
 
 BLANCA = armar_bmp(16, 9, [(x, y) for y in range(9) for x in range(16)])
 
@@ -106,9 +113,9 @@ class TestRegistro(unittest.TestCase):
     def test_p1_la_herramienta_esta_al_final_y_va_en_el_hilo_de_trabajo(self):
         entrada = herramientas.buscar("chat_design_preview")
         self.assertIsNotNone(entrada)
-        self.assertEqual([e["name"] for e in herramientas.REGISTRO][-1],
+        self.assertEqual([e["name"] for e in herramientas.REGISTRO][-6],
                          "chat_design_preview")
-        self.assertIs(disenos_chat_mcp, familias_mcp.FAMILIAS[-1])
+        self.assertIs(disenos_chat_mcp, familias_mcp.FAMILIAS[-2])
         self.assertIn("chat_design_preview", atender.ATENDER)
         self.assertIs(entrada["lectura"], False)
         self.assertEqual(herramientas.anotaciones(entrada),
@@ -253,6 +260,101 @@ class TestEscena(Base):
                     if tipo == "GetSourceScreenshot"
                     and d.get("imageFormat") == "jpg"]
         self.assertEqual(capturas[0]["sourceName"], "Chat")
+
+
+class TestPreviewConValores(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self._redirigir = redirigir_rutas(self.tmp.name)
+        self._redirigir.__enter__()
+        self.addCleanup(self._redirigir.__exit__, None, None, None)
+        parche = mock.patch.object(disenos_chat_mcp, "ESPERA_DIBUJO", 0)
+        parche.start()
+        self.addCleanup(parche.stop)
+
+    def _con_chat(self):
+        return Doble(por_escena={"Juego": [
+            elemento(1, fuente_chat.NOMBRE_FUENTE, 0)]})
+
+    @contextlib.contextmanager
+    def _en_vivo(self, diseno="tarjetas"):
+        servidor = overlay_servidor.OverlayServidor(
+            puerto_libre(), pagina=b"pagina", diseno=diseno)
+        servidor.iniciar()
+        respuesta = None
+        try:
+            with mock.patch.object(overlay_servidor, "_INSTANCIA", servidor), \
+                    mock.patch.object(overlay_servidor, "_DISENO", diseno):
+                respuesta = urlopen(
+                    f"http://127.0.0.1:{servidor.puerto}/eventos", timeout=3)
+                esperar_clientes(servidor)
+                yield servidor, respuesta
+        finally:
+            if respuesta is not None:
+                respuesta.close()
+            servidor.detener()
+
+    def test_p6_muestra_valores_sobre_la_base_sin_guardar(self):
+        with self._en_vivo("tarjetas") as (_servidor, respuesta):
+            self.assertEqual(leer_evento(respuesta)["clave"], "tarjetas")
+            partes = disenos_chat_mcp.previsualizar(
+                {"design": "tarjetas",
+                 "values": {"fondo": "#112233", "opacidad_fondo": 50,
+                            "letra": 30}},
+                {}, fabricante=_fabricante(self._con_chat()))
+            evento = leer_evento(respuesta)
+            self.assertEqual(evento["tipo"], "muestra")
+            self.assertEqual(evento["base"], "tarjetas")
+            self.assertEqual(evento["variables"]["--msg-fondo"],
+                             "rgba(17, 34, 51, 0.5)")
+            self.assertEqual(evento["variables"]["--cuerpo"], "30px")
+            self.assertEqual(leer_evento(respuesta),
+                             {"tipo": "muestra", "clave": None})
+        texto = partes[1]["text"]
+        self.assertIn("not saved", texto.lower())
+        self.assertEqual(json.loads(texto)["design"], "tarjetas")
+        self.assertEqual(
+            disenos_chat_propios.cargar(
+                rutas_escena.disenos_chat_propios()), [])
+
+    def test_p6_el_vigente_propio_mezcla_sus_valores_con_los_pedidos(self):
+        ruta = rutas_escena.disenos_chat_propios()
+        clave, motivo = disenos_chat_propios.crear(
+            ruta, "Azul", "Fondo azul", "tarjetas",
+            {"radio": 10, "letra": 20, "color_texto": "#FFFFFF"})
+        self.assertEqual(motivo, "")
+        with self._en_vivo(clave) as (_servidor, respuesta):
+            self.assertEqual(leer_evento(respuesta)["clave"], clave)
+            partes = disenos_chat_mcp.previsualizar(
+                {"values": {"radio": 35}}, {},
+                fabricante=_fabricante(self._con_chat()))
+            evento = leer_evento(respuesta)
+            self.assertEqual(evento["tipo"], "muestra")
+            self.assertEqual(evento["base"], "tarjetas")
+            self.assertEqual(evento["variables"]["--radio"], "35px")
+            self.assertEqual(evento["variables"]["--cuerpo"], "20px")
+            self.assertEqual(evento["variables"]["--txt-color"], "#FFFFFF")
+            self.assertEqual(leer_evento(respuesta),
+                             {"tipo": "muestra", "clave": None})
+        texto = partes[1]["text"]
+        self.assertIn("not saved", texto.lower())
+        self.assertEqual(json.loads(texto)["design"], clave)
+        guardados = disenos_chat_propios.cargar(ruta)
+        self.assertEqual(guardados[0]["valores"],
+                         {"radio": 10, "letra": 20,
+                          "color_texto": "#FFFFFF"})
+
+    def test_p7_valores_mal_formados_se_rechazan_con_el_motivo_del_dominio(self):
+        ruta = rutas_escena.disenos_chat_propios()
+        _clave, motivo = disenos_chat_propios.crear(
+            ruta, "Malo", "Malo", "tarjetas", {"radio": 99})
+        self.assertTrue(motivo)
+        with self.assertRaises(obs_cliente.ObsError) as contexto:
+            disenos_chat_mcp.previsualizar(
+                {"design": "tarjetas", "values": {"radio": 99}}, {},
+                fabricante=_fabricante(self._con_chat()))
+        self.assertEqual(str(contexto.exception), motivo)
 
 
 if __name__ == "__main__":

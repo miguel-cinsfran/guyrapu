@@ -186,6 +186,28 @@ class TestCambiarYEliminar(unittest.TestCase):
         self.assertIn("Burbujas", propios.renombrar(
             self.ruta, self.clave, "Burbujas"))
 
+    def test_p9_cambiar_acepta_descripcion_opcional_y_no_acepta_vacia(self):
+        from guyrapu.obs import disenos_chat_propios as propios
+
+        self.assertEqual(propios.cambiar(
+            self.ruta, self.clave, {"letra": 18}, "Primera"), "")
+        self.assertEqual(
+            propios.cargar(self.ruta)[0]["descripcion"], "Primera")
+        self.assertEqual(propios.cambiar(
+            self.ruta, self.clave, {"letra": 20}), "")
+        self.assertEqual(
+            propios.cargar(self.ruta)[0]["descripcion"], "Primera")
+        motivo = propios.cambiar(
+            self.ruta, self.clave, {"letra": 22}, "   ")
+        self.assertIn("descripción", motivo)
+        guardados = propios.cargar(self.ruta)
+        self.assertEqual(guardados[0]["descripcion"], "Primera")
+        self.assertEqual(guardados[0]["valores"], {"letra": 20})
+        self.assertEqual(propios.cambiar(
+            self.ruta, self.clave, {"letra": 22}, "Última"), "")
+        self.assertEqual(
+            propios.cargar(self.ruta)[0]["descripcion"], "Última")
+
     def test_p3_clave_inexistente_en_cambiar_renombrar_y_eliminar(self):
         from guyrapu.obs import disenos_chat_propios as propios
 
