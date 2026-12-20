@@ -18785,6 +18785,10 @@ msgid "&Diseño del chat en el vídeo:"
 msgstr "Chat on video &design:"
 
 #: guyrapu/ui/preferencias_transmision.py
+msgid "Aspecto para el público:"
+msgstr "Appearance for the audience:"
+
+#: guyrapu/ui/preferencias_transmision.py
 msgid "Aspecto para el público"
 msgstr "Appearance for the audience"
 

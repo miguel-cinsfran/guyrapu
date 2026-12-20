@@ -287,14 +287,19 @@ class TestPaginaObsClips(unittest.TestCase):
         self.assertEqual(lista.GetName(), "Diseño del chat en el vídeo")
         self.assertEqual(lista.GetStringSelection(), "Tarjetas")
         campo = pagina.txt_aspecto_chat
-        self.assertEqual(campo.GetName(), "Aspecto para el público")
         self.assertEqual(campo.GetValue(),
                          disenos_chat.por_clave("tarjetas").descripcion)
         estilo = campo.GetWindowStyle()
         self.assertTrue(estilo & wx.TE_READONLY)
         self.assertTrue(estilo & wx.TE_MULTILINE)
         panel = lista.GetParent()
-        etiqueta = [h for h in panel.GetChildren()
+        hijos = list(panel.GetChildren())
+        anterior = hijos[hijos.index(campo) - 1]
+        self.assertIsInstance(anterior, wx.StaticText)
+        self.assertNotIn("&", anterior.GetLabel())
+        self.assertEqual(anterior.GetLabel().replace("&", "").rstrip(":"),
+                         "Aspecto para el público")
+        etiqueta = [h for h in hijos
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "&Diseño del chat en el vídeo:"]
         self.assertEqual(len(etiqueta), 1)

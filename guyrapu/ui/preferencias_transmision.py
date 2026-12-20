@@ -189,12 +189,13 @@ class PaginaTransmision:
         self.cho_diseno_chat.SetValue(
             self._config.get("overlay_diseno_chat"))
         formulario.agregar_fila(vs, rotulo, self.cho_diseno_chat)
+        rotulo_aspecto = fila_label(p, _("Aspecto para el público:"))
         self.txt_aspecto_chat = wx.TextCtrl(
             p, style=wx.TE_MULTILINE | wx.TE_READONLY,
             name=_("Aspecto para el público"))
         self.txt_aspecto_chat.SetMinSize(
             (-1, 4 * self.txt_aspecto_chat.GetCharHeight() + 8))
-        formulario.agregar_nota(vs, self.txt_aspecto_chat)
+        formulario.agregar_fila(vs, rotulo_aspecto, self.txt_aspecto_chat)
         self.cho_diseno_chat.Bind(wx.EVT_CHOICE, self._al_cambiar_diseno)
         self._actualizar_aspecto()
 
