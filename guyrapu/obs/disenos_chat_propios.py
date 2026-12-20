@@ -162,7 +162,8 @@ def _validar_un_valor(valor, entrada) -> str:
         clave=entrada.nombre)
 
 
-def _validar_valores(valores) -> str:
+def validar_valores(valores) -> str:
+    """El motivo por el que los valores no sirven, o cadena vacía."""
     if not isinstance(valores, dict):
         return _("Los valores del diseño deben tener nombres y valores.")
     por_nombre = {valor.nombre: valor for valor in VALORES}
@@ -182,7 +183,7 @@ def crear(ruta, nombre, descripcion, base, valores=None) -> tuple[str, str]:
     motivo = _identidad(nombre, descripcion, base, propios)
     if motivo:
         return None, motivo
-    motivo = _validar_valores(valores or {})
+    motivo = validar_valores(valores or {})
     if motivo:
         return None, motivo
     clave = f"propio-{ultimo + 1}"
@@ -207,7 +208,7 @@ def cambiar(ruta, clave, valores) -> str:
     propio = _buscar(propios, clave)
     if propio is None:
         return _sin_clave()
-    motivo = _validar_valores(valores or {})
+    motivo = validar_valores(valores or {})
     if motivo:
         return motivo
     propio["valores"] = dict(valores or {})
