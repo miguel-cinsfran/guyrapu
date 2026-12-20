@@ -42,46 +42,36 @@ DISENOS: tuple[DisenoChat, ...] = (
         TARJETAS,
         N_("Tarjetas"),
         N_(
-            "Los mensajes nuevos entran por aba" +
-            "jo y " +
-            "suben, cada uno en una tarjeta oscura " +
-            "semitransparente con esquinas redondeadas. Cada tarjeta lleva " +
-            "un círculo de color con la inicial " +
-            "de quien escribe, su nombre en ese " +
-            "mismo color y el mensaje en blanco. " +
-            "Los Super Chats y los regalos se " +
-            "distinguen en dorado. Se ve ordenado y " +
-            "moderno, y deja ver el vídeo detrás."
+            "Los mensajes nuevos entran por el borde inferior y suben. Cada "
+            "uno va en una tarjeta oscura semitransparente con esquinas "
+            "redondeadas. La tarjeta lleva un círculo de color con la "
+            "inicial de quien escribe. Su nombre va en ese mismo color y "
+            "el mensaje en blanco. Los Super Chats y los regalos se "
+            "distinguen en dorado. Se ve ordenado y moderno, y deja ver el "
+            "vídeo detrás."
         ),
     ),
     DisenoChat(
         SUBTITULOS,
         N_("Subtítulos"),
         N_(
-            "Los mensajes van directamente sobre el vídeo, " +
-            "sin cajas, en letra blanca con un " +
-            "contorno oscuro, como los subtítulos de la " +
-            "televisión. El nombre de quien escribe va " +
-            "antes del mensaje, en color. Los Super " +
-            "Chats y los regalos se distinguen en " +
-            "dorado. Es el diseño que menos tapa " +
-            "y el más sobrio."
+            "Los mensajes van directamente sobre el vídeo, sin cajas. Van en "
+            "letra blanca con un contorno oscuro, como los subtítulos de la "
+            "televisión. El nombre de quien escribe va antes del mensaje, en "
+            "color. Los Super Chats y los regalos se distinguen en dorado. "
+            "Es el diseño que menos tapa y el más sobrio."
         ),
     ),
     DisenoChat(
         BURBUJAS,
         N_("Burbujas"),
         N_(
-            "Los mensajes aparecen en burbujas blancas muy " +
-            "redondeadas, como en una aplicación de mensajería, " +
-            "con letra más grande y texto oscuro. " +
-            "Cada burbuja lleva un círculo de color " +
-            "con la inicial de quien escribe y " +
-            "su nombre en un tono cálido oscuro. " +
-            "Los Super Chats y los regalos se " +
-            "distinguen en dorado. Se ve cercano y " +
-            "alegre, y es el que más llama " +
-            "la atención."
+            "Los mensajes aparecen en burbujas blancas muy redondeadas, como "
+            "en una aplicación de mensajería. Tienen letra más grande y "
+            "texto oscuro. Cada burbuja lleva un círculo de color con la "
+            "inicial de quien escribe. Su nombre va en un tono cálido "
+            "oscuro. Los Super Chats y los regalos se distinguen en dorado. "
+            "Se ve cercano y alegre, y es el que más llama la atención."
         ),
     ),
 )
