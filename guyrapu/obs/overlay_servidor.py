@@ -200,12 +200,7 @@ class OverlayServidor:
         with self._bloqueo:
             self._diseno = clave
             clientes = list(self._clientes)
-        par = (None, evento_de_diseno(clave))
-        for canal in clientes:
-            try:
-                canal.put_nowait(par)
-            except queue.Full:
-                _cortar(canal)
+        self._mandar(clientes, evento_de_diseno(clave))
 
     def _mandar(self, clientes, evento):
         par = (None, evento)
