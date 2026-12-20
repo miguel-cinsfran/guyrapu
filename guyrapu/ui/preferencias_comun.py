@@ -54,6 +54,13 @@ class EleccionTexto(wx.Choice):
             return self._valores[indice]
         return self._valores[0]
 
+    def fijar_opciones(self, opciones) -> None:
+        """Cambia claves y textos juntos y conserva la elección si sigue."""
+        actual = self.GetValue()
+        self._valores = tuple(valor for valor, _etiqueta in opciones)
+        self.Set([etiqueta for _valor, etiqueta in opciones])
+        self.SetValue(actual)
+
 
 # Ancho al que se parten las notas de cada página. Con 560 desbordaban el área
 # visible (unos 490 px) y no hay desplazamiento horizontal.

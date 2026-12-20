@@ -169,6 +169,13 @@ var PALETA = ["#ED8068", "#5FBFA8", "#E0AE4E", "#8FB8E8", "#C79BE0",
               "#E3A277", "#7FC8E8"];
 var TOPE_EN_PANTALLA = 14;   // más que esto no se ve, y el DOM no crece sin fin
 var DISENOS = ["tarjetas", "subtitulos", "burbujas"];
+// Lista cerrada: lo que no esté acá no puede meter otra regla en la página.
+var VARIABLES_PROPIAS = [
+  "--msg-fondo", "--radio", "--cuerpo", "--nombre", "--txt-color",
+  "--nom-color", "--txt-sombra", "--nom-sombra", "--av-display",
+  "--msg-columnas", "--eti-display", "--msg-sombra", "--oro",
+  "--dona-fondo"
+];
 
 // Los cuatro mensajes de ejemplo los usa tanto ?muestra=1 como la vista
 // previa que manda el servidor a las páginas abiertas.
@@ -211,11 +218,27 @@ function nodo(clase, texto) {
 }
 
 var disenoVigente = "tarjetas";
-function mostrarDiseno(clave) {
-  if (DISENOS.indexOf(clave) !== -1) {
-    disenoVigente = clave;
-    document.body.setAttribute("data-diseno", clave);
-  }
+var disenoBase = "tarjetas";
+var disenoVariables = null;
+function aplicarVariables(variables) {
+  VARIABLES_PROPIAS.forEach(function(nombre) {
+    document.body.style.removeProperty(nombre);
+  });
+  if (!variables) { return; }
+  Object.keys(variables).forEach(function(nombre) {
+    if (VARIABLES_PROPIAS.indexOf(nombre) !== -1) {
+      document.body.style.setProperty(nombre, variables[nombre]);
+    }
+  });
+}
+function mostrarDiseno(clave, base, variables) {
+  var destino = base && DISENOS.indexOf(base) !== -1 ? base : clave;
+  if (DISENOS.indexOf(destino) === -1) { return; }
+  disenoVigente = clave;
+  disenoBase = destino;
+  disenoVariables = variables || null;
+  document.body.setAttribute("data-diseno", destino);
+  aplicarVariables(variables);
 }
 
 function pintar(ev, clase) {
@@ -258,13 +281,17 @@ if (muestra) {
 } else {
   var estadoMuestra = null;
 
-  function empezarMuestra(clave) {
-    if (estadoMuestra || DISENOS.indexOf(clave) === -1) { return; }
+  function empezarMuestra(clave, base, variables) {
+    if (estadoMuestra) { return; }
+    var destino = base && DISENOS.indexOf(base) !== -1 ? base : clave;
+    if (DISENOS.indexOf(destino) === -1) { return; }
     var lista = document.getElementById("chat");
     var reales = [];
     while (lista.firstChild) { reales.push(lista.removeChild(lista.firstChild)); }
-    estadoMuestra = {reales: reales, llegados: [], diseno: disenoVigente};
-    document.body.setAttribute("data-diseno", clave);
+    estadoMuestra = {reales: reales, llegados: [], diseno: disenoVigente,
+                     base: disenoBase, variables: disenoVariables};
+    document.body.setAttribute("data-diseno", destino);
+    aplicarVariables(variables);
     EJEMPLOS.forEach(function(ev) { pintar(ev, "muestra"); });
   }
 
@@ -277,7 +304,7 @@ if (muestra) {
       lista.removeChild(lista.firstElementChild);
     }
     estadoMuestra.llegados.forEach(function(ev) { pintar(ev); });
-    mostrarDiseno(estadoMuestra.diseno);
+    mostrarDiseno(estadoMuestra.diseno, estadoMuestra.base, estadoMuestra.variables);
     estadoMuestra = null;
   }
 
@@ -297,7 +324,7 @@ if (muestra) {
     // Diez segundos descartan un corte breve; no se reinicia en cada reintento.
     temporizadorCaida = setTimeout(function () {
       if (estadoMuestra) {
-        mostrarDiseno(estadoMuestra.diseno);
+        mostrarDiseno(estadoMuestra.diseno, estadoMuestra.base, estadoMuestra.variables);
         estadoMuestra = null;
       }
       var lista = document.getElementById("chat");
@@ -319,16 +346,18 @@ if (muestra) {
     var ev;
     try { ev = JSON.parse(e.data); } catch (err) { return; }
     if (ev && ev.tipo === "diseno") {
-      if (estadoMuestra && DISENOS.indexOf(ev.clave) !== -1) {
+      if (estadoMuestra) {
         estadoMuestra.diseno = ev.clave;
+        estadoMuestra.base = ev.base;
+        estadoMuestra.variables = ev.variables;
       } else {
-        mostrarDiseno(ev.clave);
+        mostrarDiseno(ev.clave, ev.base, ev.variables);
       }
       return;
     }
     if (ev && ev.tipo === "muestra") {
       if (ev.clave === null) { terminarMuestra(); }
-      else { empezarMuestra(ev.clave); }
+      else { empezarMuestra(ev.clave, ev.base, ev.variables); }
       return;
     }
     if (yaPintado(e.lastEventId)) { return; }

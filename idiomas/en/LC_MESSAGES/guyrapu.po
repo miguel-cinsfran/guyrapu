@@ -7344,6 +7344,61 @@ msgstr ""
 "Super Chats and gifts stand out in gold. It looks friendly and cheerful, "
 "and it is the one that draws the most attention."
 
+#: guyrapu/obs/disenos_chat_propios.py
+msgid "El diseño necesita un nombre."
+msgstr "The layout needs a name."
+
+#: guyrapu/obs/disenos_chat_propios.py
+msgid "El diseño necesita una descripción."
+msgstr "The layout needs a description."
+
+#: guyrapu/obs/disenos_chat_propios.py
+msgid "La base debe ser un diseño de fábrica."
+msgstr "The base must be a factory layout."
+
+#: guyrapu/obs/disenos_chat_propios.py
+#, python-brace-format
+msgid "Ya hay un diseño llamado {nombre}."
+msgstr "A layout named {nombre} already exists."
+
+#: guyrapu/obs/disenos_chat_propios.py
+#, python-brace-format
+msgid "El valor {clave} debe ser un color o persona."
+msgstr "The value {clave} must be a color or persona."
+
+#: guyrapu/obs/disenos_chat_propios.py
+#, python-brace-format
+msgid "El valor {clave} debe ser un color como #RRGGBB."
+msgstr "The value {clave} must be a color such as #RRGGBB."
+
+#: guyrapu/obs/disenos_chat_propios.py
+#, python-brace-format
+msgid "El valor {clave} debe ser un número entero."
+msgstr "The value {clave} must be a whole number."
+
+#: guyrapu/obs/disenos_chat_propios.py
+#, python-brace-format
+msgid "El valor {clave} debe estar entre {minimo} y {maximo}."
+msgstr "The value {clave} must be between {minimo} and {maximo}."
+
+#: guyrapu/obs/disenos_chat_propios.py
+#, python-brace-format
+msgid "El valor {clave} debe ser verdadero o falso."
+msgstr "The value {clave} must be true or false."
+
+#: guyrapu/obs/disenos_chat_propios.py
+msgid "Los valores del diseño deben tener nombres y valores."
+msgstr "The layout values must have names and values."
+
+#: guyrapu/obs/disenos_chat_propios.py
+#, python-brace-format
+msgid "El valor {clave} no existe."
+msgstr "The value {clave} does not exist."
+
+#: guyrapu/obs/disenos_chat_propios.py
+msgid "No hay un diseño propio con esa clave."
+msgstr "There is no custom layout with that key."
+
 #: guyrapu/obs/disenos_fabrica.py
 msgid "Falta la fuente principal."
 msgstr "The main source is missing."
@@ -11587,10 +11642,10 @@ msgstr "&Accept"
 #: guyrapu/ui/metas_ventana.py guyrapu/ui/musica_ventana_acciones.py
 #: guyrapu/ui/obs_pagina_perfiles.py guyrapu/ui/palabras_bloqueadas_ventana.py
 #: guyrapu/ui/preferencias_general.py guyrapu/ui/preferencias_ia_clave.py
-#: guyrapu/ui/preguntas_ventana.py guyrapu/ui/restream_pagina_cuenta.py
-#: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_perfiles.py
-#: guyrapu/ui/restream_perfil.py guyrapu/ui/ventana_espera.py
-#: guyrapu/ui/voces_instalacion.py
+#: guyrapu/ui/preferencias_transmision.py guyrapu/ui/preguntas_ventana.py
+#: guyrapu/ui/restream_pagina_cuenta.py guyrapu/ui/restream_pagina_destinos.py
+#: guyrapu/ui/restream_pagina_perfiles.py guyrapu/ui/restream_perfil.py
+#: guyrapu/ui/ventana_espera.py guyrapu/ui/voces_instalacion.py
 msgid "&Cancelar"
 msgstr "&Cancel"
 
@@ -11804,7 +11859,8 @@ msgstr "Delete command"
 #: guyrapu/ui/medios_ventana.py guyrapu/ui/mensajes_automaticos_ventana.py
 #: guyrapu/ui/metas_ventana.py guyrapu/ui/musica_menus.py
 #: guyrapu/ui/musica_ventana_acciones.py guyrapu/ui/obs_pagina_perfiles.py
-#: guyrapu/ui/palabras_bloqueadas_ventana.py guyrapu/ui/restream_menus.py
+#: guyrapu/ui/palabras_bloqueadas_ventana.py
+#: guyrapu/ui/preferencias_transmision.py guyrapu/ui/restream_menus.py
 #: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_perfiles.py
 msgid "&Eliminar"
 msgstr "&Delete"
@@ -18847,6 +18903,41 @@ msgstr "Appearance for the audience:"
 #: guyrapu/ui/preferencias_transmision.py
 msgid "Aspecto para el público"
 msgstr "Appearance for the audience"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Cambiar &nombre del diseño propio"
+msgstr "Change custom layout &name"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Cambiar nombre del diseño propio"
+msgstr "Change custom layout name"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "El&iminar diseño propio"
+msgstr "Delete c&ustom layout"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Eliminar diseño propio"
+msgstr "Delete custom layout"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Los diseños de fábrica no se pueden cambiar de nombre ni eliminar"
+msgstr "Factory layouts cannot be renamed or deleted."
+
+#: guyrapu/ui/preferencias_transmision.py
+#, python-brace-format
+msgid "Nombre cambiado a {nombre}"
+msgstr "Name changed to {nombre}"
+
+#: guyrapu/ui/preferencias_transmision.py
+#, python-brace-format
+msgid "¿Eliminar el diseño «{nombre}»? No se puede recuperar."
+msgstr "Delete the layout «{nombre}»? It cannot be recovered."
+
+#: guyrapu/ui/preferencias_transmision.py
+#, python-brace-format
+msgid "Diseño {nombre} eliminado"
+msgstr "Layout {nombre} deleted"
 
 #: guyrapu/ui/preferencias_transmision.py
 msgid "&Activar servidor WebSocket de OBS"

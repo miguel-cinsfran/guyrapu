@@ -559,6 +559,8 @@ class TestRutasEscena(unittest.TestCase):
                                  datos / "disenos_aplicados.json")
                 self.assertEqual(rutas_escena.disposiciones_propias(),
                                  datos / "disposiciones_propias.json")
+                self.assertEqual(rutas_escena.disenos_chat_propios(),
+                                 datos / "disenos_chat_propios.json")
 
     def test_no_crea_nada_en_disco(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -567,6 +569,7 @@ class TestRutasEscena(unittest.TestCase):
                                    return_value=destino):
                 rutas_escena.disenos_aplicados()
                 rutas_escena.disposiciones_propias()
+                rutas_escena.disenos_chat_propios()
             self.assertFalse(destino.exists())
 
 

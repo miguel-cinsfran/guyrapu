@@ -83,6 +83,12 @@ def fuentes_del_momento(frame, entrada):
     """Las opciones de una fuente del momento, resueltas sin tocar la red."""
     from guyrapu.ai import ajustes_ia
     from guyrapu.ai import fuentes_ia
+    if entrada.fuente == ajuste.FUENTE_DISENOS_CHAT:
+        from guyrapu.core import rutas_escena
+        from guyrapu.obs import disenos_chat, disenos_chat_propios
+        propios = disenos_chat_propios.cargar(
+            rutas_escena.disenos_chat_propios())
+        return [diseno.clave for diseno in disenos_chat.todos(propios)]
     if entrada.fuente == ajuste.FUENTE_PROVEEDORES_IA:
         return fuentes_ia.proveedores()
     if entrada.fuente == ajuste.FUENTE_MODELOS_IA:

@@ -29,6 +29,8 @@ class DisenoChat:
     clave: str
     nombre: str
     descripcion: str
+    base: str = ""
+    valores: dict | None = None
 
 
 TARJETAS = "tarjetas"
@@ -103,15 +105,25 @@ PARES_CONTRASTE = {
 }
 
 
-def clave_valida(clave) -> str:
-    """La clave si está en el registro; si no, la de fábrica."""
-    return clave if clave in CLAVES else POR_DEFECTO
+def todos(propios=()) -> tuple[DisenoChat, ...]:
+    """Los de fábrica y los propios, en orden, como una sola lista."""
+    propios = propios or ()
+    return (*DISENOS, *(DisenoChat(
+        propio["clave"], propio["nombre"], propio["descripcion"],
+        propio.get("base", ""), dict(propio.get("valores", {})))
+        for propio in propios))
 
 
-def por_clave(clave) -> DisenoChat:
-    """El diseño de la clave, con el de fábrica si no existe."""
-    buscada = clave_valida(clave)
-    for diseno in DISENOS:
+def clave_valida(clave, propios=()) -> str:
+    """La clave si está en el registro o en los propios; si no, Tarjetas."""
+    return clave if any(d.clave == clave for d in todos(propios)) \
+        else POR_DEFECTO
+
+
+def por_clave(clave, propios=()) -> DisenoChat:
+    """El diseño de la clave, con Tarjetas si no existe."""
+    buscada = clave_valida(clave, propios)
+    for diseno in todos(propios):
         if diseno.clave == buscada:
             return diseno
     return DISENOS[0]

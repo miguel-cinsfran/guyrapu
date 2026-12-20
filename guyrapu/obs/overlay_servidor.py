@@ -10,8 +10,8 @@ import queue
 import secrets
 import threading
 
-from guyrapu.core import diagnostico, paths
-from guyrapu.obs import disenos_chat
+from guyrapu.core import diagnostico, paths, rutas_escena
+from guyrapu.obs import disenos_chat, disenos_chat_propios
 
 INTERVALO_LATIDO = 15
 # Eventos que un espectador puede dejar sin leer antes de que se le corte.
@@ -105,15 +105,31 @@ class _Manejador(http.server.BaseHTTPRequestHandler):
         self.wfile.flush()
 
 
-def evento_de_diseno(clave):
-    return {"tipo": "diseno", "clave": disenos_chat.clave_valida(clave)}
+def _propios():
+    return disenos_chat_propios.cargar(rutas_escena.disenos_chat_propios())
 
 
-def evento_de_muestra(clave):
+def _evento_de(tipo, clave, propios):
+    valida = disenos_chat.clave_valida(clave, propios)
+    evento = {"tipo": tipo, "clave": valida}
+    diseno = disenos_chat.por_clave(valida, propios)
+    if diseno.base:
+        evento["base"] = diseno.base
+        evento["variables"] = disenos_chat_propios.variables_para(
+            diseno.base, diseno.valores)
+    return evento
+
+
+def evento_de_diseno(clave, propios=None):
+    return _evento_de("diseno", clave, _propios() if propios is None else propios)
+
+
+def evento_de_muestra(clave, propios=None):
     """El evento de empezar, con la clave pedida, o el de terminar."""
     if clave is None:
         return {"tipo": "muestra", "clave": None}
-    return {"tipo": "muestra", "clave": disenos_chat.clave_valida(clave)}
+    return _evento_de("muestra", clave,
+                      _propios() if propios is None else propios)
 
 
 def ultimo_id_visto(cabecera, epoca) -> int:
@@ -140,7 +156,7 @@ class OverlayServidor:
     def __init__(self, puerto=8730, pagina=None, diseno="tarjetas"):
         self.puerto = puerto
         self.pagina = pagina if pagina is not None else _leer_pagina()
-        self._diseno = disenos_chat.clave_valida(diseno)
+        self._diseno = disenos_chat.clave_valida(diseno, _propios())
         self._anillo = deque(maxlen=30)
         self._epoca = secrets.token_hex(4)
         self._contador = 0
@@ -196,11 +212,12 @@ class OverlayServidor:
                 _cortar(canal)
 
     def cambiar_diseno(self, clave):
-        clave = disenos_chat.clave_valida(clave)
+        propios = _propios()
+        clave = disenos_chat.clave_valida(clave, propios)
         with self._bloqueo:
             self._diseno = clave
             clientes = list(self._clientes)
-        self._mandar(clientes, evento_de_diseno(clave))
+        self._mandar(clientes, evento_de_diseno(clave, propios))
 
     def _mandar(self, clientes, evento):
         par = (None, evento)
@@ -211,11 +228,11 @@ class OverlayServidor:
                 _cortar(canal)
 
     @contextlib.contextmanager
-    def vista_previa(self, clave):
+    def vista_previa(self, clave, propios=None):
         """Muestra los ejemplos en las páginas abiertas y los retira al salir."""
         with self._bloqueo:
             clientes = list(self._clientes)
-        self._mandar(clientes, evento_de_muestra(clave))
+        self._mandar(clientes, evento_de_muestra(clave, propios))
         try:
             yield
         finally:
@@ -257,7 +274,7 @@ def _esperar_apagado():
 
 def fijar_diseno(clave):
     global _DISENO
-    _DISENO = disenos_chat.clave_valida(clave)
+    _DISENO = disenos_chat.clave_valida(clave, _propios())
 
 
 def diseno_actual():
@@ -265,13 +282,13 @@ def diseno_actual():
 
 
 @contextlib.contextmanager
-def vista_previa(clave):
+def vista_previa(clave, propios=None):
     """Pone los mensajes de ejemplo en OBS por un momento, sin guardar nada."""
     servidor = _INSTANCIA
     if servidor is None:
         yield
         return
-    with servidor.vista_previa(clave):
+    with servidor.vista_previa(clave, propios):
         yield
 
 

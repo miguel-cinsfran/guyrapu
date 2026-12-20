@@ -18,25 +18,25 @@ RAIZ = Path(__file__).resolve().parent.parent
 
 DESCRIPCIONES = {
     "tarjetas": (
-        "Los mensajes nuevos entran por abajo y suben, cada uno en una "
-        "tarjeta oscura semitransparente con esquinas redondeadas. Cada "
-        "tarjeta lleva un círculo de color con la inicial de quien escribe, "
-        "su nombre en ese mismo color y el mensaje en blanco. Los Super "
-        "Chats y los regalos se distinguen en dorado. Se ve ordenado y "
-        "moderno, y deja ver el vídeo detrás."),
+        "Los mensajes nuevos entran por el borde inferior y suben. Cada uno "
+        "va en una tarjeta oscura semitransparente con esquinas redondeadas. "
+        "La tarjeta lleva un círculo de color con la inicial de quien "
+        "escribe. Su nombre va en ese mismo color y el mensaje en blanco. "
+        "Los Super Chats y los regalos se distinguen en dorado. Se ve "
+        "ordenado y moderno, y deja ver el vídeo detrás."),
     "subtitulos": (
-        "Los mensajes van directamente sobre el vídeo, sin cajas, en letra "
-        "blanca con un contorno oscuro, como los subtítulos de la "
+        "Los mensajes van directamente sobre el vídeo, sin cajas. Van en "
+        "letra blanca con un contorno oscuro, como los subtítulos de la "
         "televisión. El nombre de quien escribe va antes del mensaje, en "
         "color. Los Super Chats y los regalos se distinguen en dorado. Es "
         "el diseño que menos tapa y el más sobrio."),
     "burbujas": (
         "Los mensajes aparecen en burbujas blancas muy redondeadas, como en "
-        "una aplicación de mensajería, con letra más grande y texto oscuro. "
-        "Cada burbuja lleva un círculo de color con la inicial de quien "
-        "escribe y su nombre en un tono cálido oscuro. Los Super Chats y "
-        "los regalos se distinguen en dorado. Se ve cercano y alegre, y es "
-        "el que más llama la atención."),
+        "una aplicación de mensajería. Tienen letra más grande y texto "
+        "oscuro. Cada burbuja lleva un círculo de color con la inicial de "
+        "quien escribe. Su nombre va en un tono cálido oscuro. Los Super "
+        "Chats y los regalos se distinguen en dorado. Se ve cercano y "
+        "alegre, y es el que más llama la atención."),
 }
 
 
@@ -92,15 +92,16 @@ class TestPaginaConBloquePorDiseno(unittest.TestCase):
 
 class TestAjusteDisenoChat(unittest.TestCase):
 
-    def test_fabrica_tarjetas_y_catalogo_con_opciones_del_registro(self):
-        from guyrapu.obs import disenos_chat
+    def test_fabrica_tarjetas_y_catalogo_con_fuente_del_registro(self):
+        from guyrapu.core import ajuste
 
         self.assertEqual(
             config_predeterminada.obtener("overlay", "diseno_chat"),
             "tarjetas")
         entrada = catalogo_ajustes.ajuste("overlay", "diseno_chat")
         self.assertIs(entrada.tipo, str)
-        self.assertEqual(entrada.opciones, disenos_chat.CLAVES)
+        self.assertIsNone(entrada.opciones)
+        self.assertEqual(entrada.fuente, ajuste.FUENTE_DISENOS_CHAT)
 
     def test_cargar_configuracion_guarda_la_clave_valida(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -123,6 +124,51 @@ class TestAjusteDisenoChat(unittest.TestCase):
             with redirigir_rutas(tmp):
                 cargada = config.cargar_configuracion()
         self.assertEqual(cargada["overlay_diseno_chat"], "tarjetas")
+
+    def test_p5_una_clave_propia_guardada_se_lee_como_ella_misma(self):
+        from guyrapu.core import rutas_escena
+        from guyrapu.obs import disenos_chat_propios as propios
+
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "config.ini").write_text(
+                "[overlay]\ndiseno_chat = propio-1\n", encoding="utf-8")
+            with redirigir_rutas(tmp):
+                clave, motivo = propios.crear(
+                    rutas_escena.disenos_chat_propios(), "Azul", "Azul",
+                    "tarjetas", {})
+                self.assertEqual(motivo, "")
+                self.assertEqual(clave, "propio-1")
+                cargada = config.cargar_configuracion()
+        self.assertEqual(cargada["overlay_diseno_chat"], "propio-1")
+
+    def test_p5_un_propio_eliminado_se_lee_como_tarjetas(self):
+        from guyrapu.core import rutas_escena
+        from guyrapu.obs import disenos_chat_propios as propios
+
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "config.ini").write_text(
+                "[overlay]\ndiseno_chat = propio-1\n", encoding="utf-8")
+            with redirigir_rutas(tmp):
+                propios.crear(rutas_escena.disenos_chat_propios(), "Azul",
+                              "Azul", "tarjetas", {})
+                propios.eliminar(rutas_escena.disenos_chat_propios(),
+                                 "propio-1")
+                cargada = config.cargar_configuracion()
+        self.assertEqual(cargada["overlay_diseno_chat"], "tarjetas")
+
+    def test_la_lista_unificada_recibe_los_propios_como_argumento(self):
+        from guyrapu.obs import disenos_chat
+
+        propios = [{"clave": "propio-3", "nombre": "Azul",
+                    "descripcion": "Azul", "base": "burbujas",
+                    "valores": {"radio": 8}}]
+        unificados = disenos_chat.todos(propios)
+        self.assertEqual([d.clave for d in unificados],
+                         list(disenos_chat.CLAVES) + ["propio-3"])
+        self.assertEqual(unificados[-1].base, "burbujas")
+        self.assertEqual(unificados[-1].valores, {"radio": 8})
+        self.assertEqual(disenos_chat.por_clave("propio-3", propios).nombre,
+                         "Azul")
 
 
 class TestAplicarDisenoEnCaliente(unittest.TestCase):
@@ -204,10 +250,32 @@ class TestReglasDeLaPagina(unittest.TestCase):
 
     def test_el_manejador_de_eventos_atiende_muestra(self):
         self.assertIn('ev.tipo === "muestra"', self.html)
-        self.assertIn("empezarMuestra(ev.clave)", self.html)
+        self.assertIn("empezarMuestra(ev.clave, ev.base, ev.variables)",
+                      self.html)
         self.assertIn("terminarMuestra()", self.html)
         self.assertIn("estadoMuestra.llegados", self.html)
-        self.assertIn("mostrarDiseno(estadoMuestra.diseno)", self.html)
+        self.assertIn("mostrarDiseno(estadoMuestra.diseno, "
+                      "estadoMuestra.base, estadoMuestra.variables)",
+                      self.html)
+
+    def test_p6_la_pagina_aclara_las_variables_antes_de_poner_las_nuevas(self):
+        self.assertLess(self.html.index("removeProperty"),
+                        self.html.index("setProperty"))
+        self.assertIn("VARIABLES_PROPIAS.indexOf(nombre) !== -1",
+                      self.html)
+        self.assertIn("document.body.setAttribute(\"data-diseno\", destino)",
+                      self.html)
+        self.assertIn("mostrarDiseno(ev.clave, ev.base, ev.variables)",
+                      self.html)
+
+    def test_p6_la_lista_cerrada_de_la_pagina_cubre_todas_las_variables(self):
+        from guyrapu.obs import disenos_chat_propios as propios
+
+        lista = re.search(r"var VARIABLES_PROPIAS = \[(.*?)\];",
+                          self.html, re.S)
+        self.assertIsNotNone(lista)
+        encontradas = set(re.findall(r'"(--[\w-]+)"', lista.group(1)))
+        self.assertEqual(encontradas, set(propios.VARIABLES))
 
     def test_al_reconectar_termina_la_vista_previa_propia(self):
         bloque = re.search(r"fuente\.onopen = function \(\) \{(.*?)\};",

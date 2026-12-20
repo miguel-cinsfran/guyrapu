@@ -16,7 +16,9 @@ from unittest import mock
 
 from guyrapu.core import catalogo_ajustes as cat
 from guyrapu.core import idioma
-from guyrapu.core.ajuste import FUENTE_MODELOS_IA, FUENTE_PROVEEDORES_IA
+from guyrapu.core.ajuste import (
+    FUENTE_DISENOS_CHAT, FUENTE_MODELOS_IA, FUENTE_PROVEEDORES_IA)
+
 from guyrapu.mcp import ajustes_mcp
 from guyrapu.ui import gui_aplicar_preferencias
 from tests.rutas_temporales import redirigir_rutas
@@ -61,6 +63,7 @@ def _contexto(config, aplicador=None, *, motores=MOTORES, voces=VOCES,
             else ("",) + tuple(voces)),
         FUENTE_PROVEEDORES_IA: [],
         FUENTE_MODELOS_IA: [],
+        FUENTE_DISENOS_CHAT: ["tarjetas", "subtitulos", "burbujas"],
     }
 
     def leer(entrada):

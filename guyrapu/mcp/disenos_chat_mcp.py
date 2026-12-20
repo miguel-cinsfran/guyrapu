@@ -12,11 +12,12 @@ import base64
 import json
 import time
 
+from guyrapu.core import rutas_escena
 from guyrapu.core.idioma import N_, _
 from guyrapu.mcp import obs_escena
 from guyrapu.mcp import obs_lectura
-from guyrapu.obs import (chat_en_video, disenos_chat, obs_captura_ia,
-                         obs_cliente, overlay_servidor)
+from guyrapu.obs import (chat_en_video, disenos_chat, disenos_chat_propios,
+                         obs_captura_ia, obs_cliente, overlay_servidor)
 
 HILO_TRABAJO = "trabajo"
 # Para que el navegador de OBS termine de dibujar los mensajes de ejemplo.
@@ -46,6 +47,10 @@ DESCRIPCION = N_(
     "settings_set with key overlay.diseno_chat.")
 
 
+def _propios():
+    return disenos_chat_propios.cargar(rutas_escena.disenos_chat_propios())
+
+
 def esquema():
     """El esquema de argumentos de `chat_design_preview`."""
     return {
@@ -53,9 +58,9 @@ def esquema():
         "properties": {
             "design": {
                 "type": "string",
-                "enum": list(disenos_chat.CLAVES),
                 "description": (
-                    "The design to preview. Without it, the current design."),
+                    "The factory or saved design key to preview. Without it, "
+                    "the current design."),
             },
         },
         "additionalProperties": False,
@@ -77,8 +82,8 @@ def _escena_con_chat(gestor, nombres):
     return None
 
 
-def _texto(clave, escena):
-    diseno = disenos_chat.por_clave(clave)
+def _texto(clave, escena, propios):
+    diseno = disenos_chat.por_clave(clave, propios)
     return json.dumps({
         "design": diseno.clave,
         "name": _(diseno.nombre),
@@ -88,7 +93,7 @@ def _texto(clave, escena):
         "designs": [
             {"key": opcion.clave, "name": _(opcion.nombre),
              "description": _(opcion.descripcion)}
-            for opcion in disenos_chat.DISENOS
+            for opcion in disenos_chat.todos(propios)
         ],
         "how_to_choose": _(COMO_ELEGIR),
     }, ensure_ascii=False)
@@ -107,15 +112,18 @@ def previsualizar(argumentos, contexto, fabricante=None):
         escena = _escena_con_chat(gestor, nombres)
         if escena is None:
             raise obs_cliente.ObsError(SIN_ESCENA)
-        clave = argumentos.get("design") or overlay_servidor.diseno_actual()
+        propios = _propios()
+        clave = disenos_chat.clave_valida(
+            argumentos.get("design") or overlay_servidor.diseno_actual(),
+            propios)
         opcion = obs_lectura.opcion_de_captura(gestor, escena)
-        with overlay_servidor.vista_previa(clave):
+        with overlay_servidor.vista_previa(clave, propios):
             time.sleep(ESPERA_DIBUJO)
             captura = obs_captura_ia.capturar(gestor._cliente, opcion)
     return [
         {"image": base64.b64encode(captura.jpeg).decode("ascii"),
          "mime": "image/jpeg"},
-        {"text": _texto(clave, escena)},
+        {"text": _texto(clave, escena, propios)},
     ]
 
 

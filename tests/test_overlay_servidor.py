@@ -317,6 +317,40 @@ class OverlayServidorTests(unittest.TestCase):
     def test_hilo_del_servidor_es_demonio(self):
         self.assertTrue(self.servidor._hilo.daemon)
 
+    def test_p6_un_propio_vigente_lleva_base_y_variables_y_al_borrarlo_vuelve_a_tarjetas(self):
+        from guyrapu.core import rutas_escena
+        from guyrapu.obs import disenos_chat_propios as propios
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with redirigir_rutas(tmp):
+                ruta = rutas_escena.disenos_chat_propios()
+                clave, motivo = propios.crear(
+                    ruta, "Azul", "Azul", "tarjetas", {"radio": 20})
+                self.assertEqual(motivo, "")
+                servidor = OverlayServidor(puerto_libre(), pagina=b"pagina",
+                                           diseno=clave)
+                servidor.iniciar()
+                try:
+                    base = f"http://127.0.0.1:{servidor.puerto}"
+                    respuesta = urlopen(base + "/eventos", timeout=3)
+                    try:
+                        esperar_clientes(servidor)
+                        evento = leer_evento(respuesta)
+                        self.assertEqual(evento["clave"], clave)
+                        self.assertEqual(evento["base"], "tarjetas")
+                        self.assertEqual(evento["variables"]["--radio"],
+                                         "20px")
+                        propios.eliminar(ruta, clave)
+                        servidor.cambiar_diseno(clave)
+                        vuelve = leer_evento(respuesta)
+                        self.assertEqual(vuelve,
+                                         {"tipo": "diseno",
+                                          "clave": "tarjetas"})
+                    finally:
+                        respuesta.close()
+                finally:
+                    servidor.detener()
+
     def test_pagina_se_busca_en_la_carpeta_de_la_aplicacion(self):
         carpeta = Path("carpeta-del-ejecutable")
         ruta_esperada = carpeta / "web" / "chat.html"

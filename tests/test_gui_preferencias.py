@@ -323,6 +323,146 @@ class TestPaginaObsClips(unittest.TestCase):
         self.assertEqual(pagina.txt_aspecto_chat.GetValue(), descripcion)
         anunciar.assert_called_once_with(descripcion)
 
+    def _crear_propio(self, nombre="Azul", descripcion="Fondo azul"):
+        from guyrapu.core import rutas_escena
+        from guyrapu.obs import disenos_chat_propios as propios
+
+        clave, motivo = propios.crear(
+            rutas_escena.disenos_chat_propios(), nombre, descripcion,
+            "tarjetas", {"radio": 20})
+        self.assertEqual(motivo, "")
+        return clave
+
+    def test_p8_los_propios_van_despues_de_los_de_fabrica_con_su_descripcion(self):
+        self._crear_propio()
+        pagina = self._dialogo().pagina_transmision
+        lista = pagina.cho_diseno_chat
+        self.assertEqual([lista.GetString(i) for i in range(lista.GetCount())],
+                         ["Tarjetas", "Subtítulos", "Burbujas", "Azul"])
+        lista.SetValue("propio-1")
+        evento = wx.CommandEvent(wx.wxEVT_CHOICE, lista.GetId())
+        lista.GetEventHandler().ProcessEvent(evento)
+        self.assertEqual(pagina.txt_aspecto_chat.GetValue(), "Fondo azul")
+
+    def test_eleccion_texto_al_cambiar_opciones_conserva_y_devuelve_la_clave(self):
+        pagina = self._dialogo().pagina_transmision
+        lista = pagina.cho_diseno_chat
+        lista.SetValue("subtitulos")
+        lista.fijar_opciones([("propio-1", "Azul"),
+                              ("subtitulos", "Subtítulos nuevos"),
+                              ("tarjetas", "Tarjetas")])
+        self.assertEqual(lista.GetValue(), "subtitulos")
+        self.assertEqual(lista.GetStringSelection(), "Subtítulos nuevos")
+        lista.SetValue("propio-1")
+        self.assertEqual(lista.GetValue(), "propio-1")
+
+    def test_p9_y_p10_renombrar_y_eliminar_un_propio(self):
+        from guyrapu.core import rutas_escena
+        from guyrapu.obs import disenos_chat_propios as propios
+        from guyrapu.obs import overlay_servidor
+        from guyrapu.ui import confirmar, disenos_nombres
+
+        self._crear_propio()
+        pagina = self._dialogo({"overlay_diseno_chat": "propio-1"})
+        pagina = pagina.pagina_transmision
+        with mock.patch.object(disenos_nombres, "pedir_nombre",
+                               return_value="Celeste") as pedir, \
+                mock.patch.object(preferencias_transmision, "anunciar") as anunciar:
+            evento = wx.CommandEvent(wx.wxEVT_BUTTON,
+                                     pagina.btn_renombrar_propio.GetId())
+            pagina.btn_renombrar_propio.GetEventHandler().ProcessEvent(evento)
+        pedir.assert_called_once()
+        self.assertEqual(pedir.call_args.args[1], "Azul")
+        self.assertEqual(pedir.call_args.args[2],
+                         "Cambiar nombre del diseño propio")
+        anunciar.assert_called_once_with("Nombre cambiado a Celeste")
+        self.assertEqual(propios.cargar(
+            rutas_escena.disenos_chat_propios())[0]["nombre"], "Celeste")
+        self.assertEqual(pagina.cho_diseno_chat.GetValue(), "propio-1")
+        self.assertEqual(pagina.cho_diseno_chat.GetString(3), "Celeste")
+
+        with mock.patch.object(confirmar, "preguntar", return_value=True), \
+                mock.patch.object(preferencias_transmision, "anunciar") as anunciar, \
+                mock.patch.object(overlay_servidor, "cambiar_diseno") as cambiar:
+            evento = wx.CommandEvent(wx.wxEVT_BUTTON,
+                                     pagina.btn_eliminar_propio.GetId())
+            pagina.btn_eliminar_propio.GetEventHandler().ProcessEvent(evento)
+        anunciar.assert_called_once_with("Diseño Celeste eliminado")
+        cambiar.assert_called_once_with("propio-1")
+        self.assertEqual(propios.cargar(
+            rutas_escena.disenos_chat_propios()), [])
+        self.assertEqual(pagina.cho_diseno_chat.GetCount(), 3)
+        self.assertEqual(pagina.cho_diseno_chat.GetStringSelection(),
+                         "Tarjetas")
+        self.assertEqual(pagina.txt_aspecto_chat.GetValue(),
+                         disenos_chat.por_clave("tarjetas").descripcion)
+
+    def test_p9_un_nombre_vacio_o_repetido_anuncia_el_motivo_y_no_cambia(self):
+        from guyrapu.core import rutas_escena
+        from guyrapu.obs import disenos_chat_propios as propios
+        from guyrapu.ui import disenos_nombres
+
+        self._crear_propio()
+        pagina = self._dialogo(
+            {"overlay_diseno_chat": "propio-1"}).pagina_transmision
+        ruta = rutas_escena.disenos_chat_propios()
+        for propuesto in ("   ", "Burbujas"):
+            with self.subTest(propuesto=propuesto), \
+                    mock.patch.object(disenos_nombres, "pedir_nombre",
+                                      return_value=propuesto), \
+                    mock.patch.object(preferencias_transmision,
+                                      "anunciar") as anunciar:
+                evento = wx.CommandEvent(
+                    wx.wxEVT_BUTTON, pagina.btn_renombrar_propio.GetId())
+                pagina.btn_renombrar_propio.GetEventHandler().ProcessEvent(
+                    evento)
+            anunciar.assert_called_once()
+            self.assertTrue(anunciar.call_args.args[0])
+            self.assertEqual(propios.cargar(ruta)[0]["nombre"], "Azul")
+            self.assertEqual(pagina.cho_diseno_chat.GetStringSelection(),
+                             "Azul")
+
+    def test_p9_cancelar_eliminar_no_anuncia_ni_cambia(self):
+        from guyrapu.core import rutas_escena
+        from guyrapu.obs import disenos_chat_propios as propios
+        from guyrapu.obs import overlay_servidor
+        from guyrapu.ui import confirmar
+
+        self._crear_propio()
+        pagina = self._dialogo(
+            {"overlay_diseno_chat": "propio-1"}).pagina_transmision
+        with mock.patch.object(confirmar, "preguntar",
+                               return_value=False), \
+                mock.patch.object(preferencias_transmision,
+                                  "anunciar") as anunciar, \
+                mock.patch.object(overlay_servidor,
+                                  "cambiar_diseno") as cambiar:
+            evento = wx.CommandEvent(
+                wx.wxEVT_BUTTON, pagina.btn_eliminar_propio.GetId())
+            pagina.btn_eliminar_propio.GetEventHandler().ProcessEvent(evento)
+        anunciar.assert_not_called()
+        cambiar.assert_not_called()
+        self.assertEqual(len(propios.cargar(
+            rutas_escena.disenos_chat_propios())), 1)
+
+    def test_p9_con_un_diseno_de_fabrica_anuncia_el_motivo_y_no_actua(self):
+        from guyrapu.ui import confirmar, disenos_nombres
+
+        pagina = self._dialogo().pagina_transmision
+        for boton in (pagina.btn_renombrar_propio, pagina.btn_eliminar_propio):
+            with self.subTest(boton=boton.GetName()), \
+                    mock.patch.object(disenos_nombres, "pedir_nombre") as pedir, \
+                    mock.patch.object(confirmar, "preguntar") as preguntar, \
+                    mock.patch.object(preferencias_transmision,
+                                      "anunciar") as anunciar:
+                evento = wx.CommandEvent(wx.wxEVT_BUTTON, boton.GetId())
+                boton.GetEventHandler().ProcessEvent(evento)
+            pedir.assert_not_called()
+            preguntar.assert_not_called()
+            anunciar.assert_called_once_with(
+                "Los diseños de fábrica no se pueden cambiar de nombre ni "
+                "eliminar")
+
     def test_abrir_la_pagina_no_anuncia_el_diseno(self):
         with mock.patch.object(preferencias_transmision, "anunciar") as anunciar:
             self._dialogo()

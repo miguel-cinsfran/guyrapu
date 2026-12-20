@@ -86,7 +86,7 @@ class Base(unittest.TestCase):
             self.addCleanup(parche.stop)
 
     @contextlib.contextmanager
-    def _vista(self, clave):
+    def _vista(self, clave, propios=None):
         self.vistos.append(("entra", clave))
         try:
             yield
@@ -119,11 +119,12 @@ class TestRegistro(unittest.TestCase):
         esquema = herramientas.buscar(
             "chat_design_preview")["input_schema"]
         propiedad = esquema["properties"]["design"]
-        self.assertEqual(propiedad["enum"],
-                         [diseno.clave for diseno in disenos_chat.DISENOS])
+        self.assertNotIn("enum", propiedad)
+        self.assertIn("saved design", propiedad["description"])
         self.assertTrue(propiedad["description"].strip())
         self.assertIs(esquema["additionalProperties"], False)
         self.assertNotIn("design", esquema.get("required", ()))
+        self.assertIsNone(atender._validar(esquema, {"design": "propio-7"}))
 
     def test_p8_la_descripcion_dice_que_muestra_y_cuando_se_rechaza(self):
         descripcion = herramientas.buscar(
@@ -175,6 +176,32 @@ class TestRespuesta(Base):
             self._llamar(self._con_chat(), {"design": "burbujas"})
         cambiar.assert_not_called()
         fijar.assert_not_called()
+
+    def test_p7_la_vista_previa_acepta_y_lista_los_propios(self):
+        import tempfile
+        from guyrapu.core import rutas_escena
+        from guyrapu.obs import disenos_chat_propios
+        from tests.rutas_temporales import redirigir_rutas
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with redirigir_rutas(tmp):
+                clave, motivo = disenos_chat_propios.crear(
+                    rutas_escena.disenos_chat_propios(), "Azul",
+                    "Fondo azul", "tarjetas", {"radio": 20})
+                self.assertEqual(motivo, "")
+                datos = json.loads(
+                    self._llamar(self._con_chat(),
+                                 {"design": clave})[1]["text"])
+        self.assertEqual(datos["design"], clave)
+        self.assertEqual(datos["name"], "Azul")
+        self.assertEqual(datos["description"], "Fondo azul")
+        designs = [d["key"] for d in datos["designs"]]
+        self.assertEqual(designs, list(disenos_chat.CLAVES) + [clave])
+        propio = datos["designs"][-1]
+        self.assertEqual(propio["name"], "Azul")
+        self.assertEqual(propio["description"], "Fondo azul")
+        self.assertEqual(self.vistos,
+                         [("entra", clave), ("sale", None)])
 
 
 class TestRechazos(Base):

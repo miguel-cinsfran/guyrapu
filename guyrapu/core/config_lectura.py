@@ -11,10 +11,10 @@ opciones visibles de [ui].
 
 from __future__ import annotations
 
-from guyrapu.core import avisos_tiktok, plataformas
+from guyrapu.core import avisos_tiktok, plataformas, rutas_escena
 from guyrapu.core.catalogo_ajustes import entero
 from guyrapu.core.ini_tipado import leer_entero, leer_texto, leer_booleano
-from guyrapu.obs import disenos_chat
+from guyrapu.obs import disenos_chat, disenos_chat_propios
 
 
 def _formato(p) -> str:
@@ -81,7 +81,8 @@ def opciones_tiktok(p) -> dict:
 
 def _diseno_chat(p) -> str:
     diseno = leer_texto(p, "overlay", "diseno_chat").lower()
-    return disenos_chat.clave_valida(diseno)
+    propios = disenos_chat_propios.cargar(rutas_escena.disenos_chat_propios())
+    return disenos_chat.clave_valida(diseno, propios)
 
 
 def opciones_overlay(p) -> dict:

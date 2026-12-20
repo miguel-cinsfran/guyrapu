@@ -13,12 +13,17 @@ import wx
 
 from guyrapu.core import catalogo_ajustes
 from guyrapu.core import diagnostico
+from guyrapu.core import rutas_escena
 from guyrapu.core.comando_clip import COMANDO as COMANDO_CLIP
 from guyrapu.core.diagnostico import crear_hilo as _crear_hilo
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import disenos_chat
+from guyrapu.obs import disenos_chat_propios
 from guyrapu.obs import obs_activacion
 from guyrapu.obs import obs_cliente
+from guyrapu.obs import overlay_servidor
+from guyrapu.ui import confirmar
+from guyrapu.ui import disenos_nombres
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar
 from guyrapu.ui.preferencias_comun import EleccionTexto, crear_panel, fila_label
@@ -181,10 +186,11 @@ class PaginaTransmision:
                                 numerico=True)
 
     def _agregar_diseno_chat(self, p, vs):
+        self._propios = self._cargar_propios()
         rotulo = fila_label(p, _("&Diseño del chat en el vídeo:"))
         self.cho_diseno_chat = EleccionTexto(
             p, [(diseno.clave, _(diseno.nombre))
-                for diseno in disenos_chat.DISENOS],
+                for diseno in disenos_chat.todos(self._propios)],
             name=_("Diseño del chat en el vídeo"))
         self.cho_diseno_chat.SetValue(
             self._config.get("overlay_diseno_chat"))
@@ -198,14 +204,91 @@ class PaginaTransmision:
         formulario.agregar_fila(vs, rotulo_aspecto, self.txt_aspecto_chat)
         self.cho_diseno_chat.Bind(wx.EVT_CHOICE, self._al_cambiar_diseno)
         self._actualizar_aspecto()
+        self.btn_renombrar_propio = wx.Button(
+            p, label=_("Cambiar &nombre del diseño propio"),
+            name=_("Cambiar nombre del diseño propio"))
+        self.btn_renombrar_propio.Bind(
+            wx.EVT_BUTTON, self._renombrar_propio)
+        formulario.agregar_fila(
+            vs, None, self.btn_renombrar_propio, expandir=False)
+        self.btn_eliminar_propio = wx.Button(
+            p, label=_("El&iminar diseño propio"),
+            name=_("Eliminar diseño propio"))
+        self.btn_eliminar_propio.Bind(wx.EVT_BUTTON, self._eliminar_propio)
+        formulario.agregar_fila(
+            vs, None, self.btn_eliminar_propio, expandir=False)
+
+    def _cargar_propios(self):
+        return disenos_chat_propios.cargar(rutas_escena.disenos_chat_propios())
+
+    def _poner_lista(self, seleccion):
+        self._propios = self._cargar_propios()
+        disenos = disenos_chat.todos(self._propios)
+        self.cho_diseno_chat.fijar_opciones(
+            [(d.clave, _(d.nombre)) for d in disenos])
+        self.cho_diseno_chat.SetValue(seleccion)
 
     def _actualizar_aspecto(self):
-        diseno = disenos_chat.por_clave(self.cho_diseno_chat.GetValue())
+        diseno = disenos_chat.por_clave(
+            self.cho_diseno_chat.GetValue(), self._propios)
         self.txt_aspecto_chat.SetValue(_(diseno.descripcion))
 
     def _al_cambiar_diseno(self, event):
         self._actualizar_aspecto()
         anunciar(self.txt_aspecto_chat.GetValue())
+
+    def _propio_elegido(self):
+        """El diseño propio elegido, o None avisando si es de fábrica."""
+        clave = self.cho_diseno_chat.GetValue()
+        propio = next((p for p in self._propios if p["clave"] == clave), None)
+        if propio is None:
+            anunciar(_("Los diseños de fábrica no se pueden cambiar de nombre "
+                       "ni eliminar"))
+        return propio
+
+    def _renombrar_propio(self, event):
+        propio = self._propio_elegido()
+        if propio is None:
+            return
+        nombre = disenos_nombres.pedir_nombre(
+            self._ventana, propio["nombre"],
+            _("Cambiar nombre del diseño propio"))
+        if nombre is None:
+            return
+        motivo = disenos_chat_propios.renombrar(
+            rutas_escena.disenos_chat_propios(), propio["clave"], nombre)
+        if motivo:
+            anunciar(motivo)
+            return
+        self._poner_lista(propio["clave"])
+        anunciar(_("Nombre cambiado a {nombre}").format(
+            nombre=str(nombre).strip()))
+        self.btn_renombrar_propio.SetFocus()
+
+    def _eliminar_propio(self, event):
+        propio = self._propio_elegido()
+        if propio is None:
+            return
+        nombre = str(propio["nombre"])
+        if not confirmar.preguntar(
+                self._ventana,
+                _("¿Eliminar el diseño «{nombre}»? No se puede recuperar.").format(
+                    nombre=nombre),
+                _("Eliminar diseño propio"), _("&Eliminar"), _("&Cancelar"),
+                predeterminado_si=False):
+            self.btn_eliminar_propio.SetFocus()
+            return
+        motivo = disenos_chat_propios.eliminar(
+            rutas_escena.disenos_chat_propios(), propio["clave"])
+        if motivo:
+            anunciar(motivo)
+            return
+        self._poner_lista(disenos_chat.POR_DEFECTO)
+        self._actualizar_aspecto()
+        overlay_servidor.cambiar_diseno(
+            self._config.get("overlay_diseno_chat"))
+        anunciar(_("Diseño {nombre} eliminado").format(nombre=nombre))
+        self.cho_diseno_chat.SetFocus()
 
     def construir(self, parent):
         p = crear_panel(parent, "PagTransmision")

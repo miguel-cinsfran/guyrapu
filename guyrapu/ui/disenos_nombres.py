@@ -9,10 +9,11 @@ import wx
 from guyrapu.core.idioma import _
 
 
-def pedir_nombre(padre, inicial):
+def pedir_nombre(padre, inicial, titulo=None):
     """Pide un nombre para guardar el diseño, o None si se cancela."""
     dialogo = wx.TextEntryDialog(
-        padre, _("Nombre del diseño:"), _("Guardar diseño"), value=inicial)
+        padre, _("Nombre del diseño:"), titulo or _("Guardar diseño"),
+        value=inicial)
     try:
         if dialogo.ShowModal() == wx.ID_OK:
             return dialogo.GetValue()
