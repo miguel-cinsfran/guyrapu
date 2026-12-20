@@ -283,6 +283,16 @@ class TestReglasDeLaPagina(unittest.TestCase):
         self.assertIsNotNone(bloque)
         self.assertIn("terminarMuestra()", bloque.group(1))
 
+    def test_ningun_texto_de_ejemplos_lleva_salto_de_linea(self):
+        bloque = re.search(r"var EJEMPLOS = \[(.*?)\];", self.html, re.S)
+        self.assertIsNotNone(bloque)
+        textos = re.findall(r'texto: "([^"]*)"', bloque.group(1))
+        self.assertEqual(len(textos), 4)
+        for texto in textos:
+            with self.subTest(texto=texto):
+                self.assertNotIn("\\n", texto)
+                self.assertNotIn("\n", texto)
+
     def test_muestra_dibuja_ejemplos_sin_conectarse_a_eventos(self):
         self.assertIn('parametros.get("muestra") === "1"', self.html)
         self.assertIn('parametros.get("diseno")', self.html)
