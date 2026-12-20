@@ -263,6 +263,57 @@ class OverlayServidorTests(unittest.TestCase):
             overlay_servidor.INTERVALO_LATIDO = original
             respuesta.close()
 
+    def test_vista_previa_manda_empezar_y_terminar_sin_tocar_el_vigente(self):
+        respuesta = urlopen(self.base + "/eventos", timeout=3)
+        try:
+            esperar_clientes(self.servidor)
+            self.assertEqual(leer_evento(respuesta),
+                             {"tipo": "diseno", "clave": "tarjetas"})
+            with mock.patch.object(overlay_servidor, "_INSTANCIA", self.servidor):
+                with overlay_servidor.vista_previa("burbujas"):
+                    self.assertEqual(leer_evento(respuesta),
+                                     {"tipo": "muestra", "clave": "burbujas"})
+                self.assertEqual(leer_evento(respuesta),
+                                 {"tipo": "muestra", "clave": None})
+            self.assertEqual(self.servidor._diseno, "tarjetas")
+            self.assertEqual(len(self.servidor._anillo), 0)
+        finally:
+            respuesta.close()
+
+    def test_vista_previa_termina_tambien_con_excepcion(self):
+        respuesta = urlopen(self.base + "/eventos", timeout=3)
+        try:
+            esperar_clientes(self.servidor)
+            self.assertEqual(leer_evento(respuesta),
+                             {"tipo": "diseno", "clave": "tarjetas"})
+            with mock.patch.object(overlay_servidor, "_INSTANCIA", self.servidor):
+                with self.assertRaises(ValueError):
+                    with overlay_servidor.vista_previa("subtitulos"):
+                        self.assertEqual(leer_evento(respuesta),
+                                         {"tipo": "muestra",
+                                          "clave": "subtitulos"})
+                        raise ValueError("la captura falló")
+                self.assertEqual(leer_evento(respuesta),
+                                 {"tipo": "muestra", "clave": None})
+        finally:
+            respuesta.close()
+
+    def test_cliente_tardio_no_recibe_la_vista_previa(self):
+        with mock.patch.object(overlay_servidor, "_INSTANCIA", self.servidor):
+            with overlay_servidor.vista_previa("burbujas"):
+                pass
+        original = overlay_servidor.INTERVALO_LATIDO
+        overlay_servidor.INTERVALO_LATIDO = 0.05
+        respuesta = urlopen(self.base + "/eventos", timeout=3)
+        try:
+            esperar_clientes(self.servidor)
+            self.assertEqual(leer_evento(respuesta),
+                             {"tipo": "diseno", "clave": "tarjetas"})
+            self.assertEqual(respuesta.readline(), b": latido\n")
+        finally:
+            overlay_servidor.INTERVALO_LATIDO = original
+            respuesta.close()
+
     def test_hilo_del_servidor_es_demonio(self):
         self.assertTrue(self.servidor._hilo.daemon)
 

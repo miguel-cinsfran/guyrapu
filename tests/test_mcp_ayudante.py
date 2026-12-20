@@ -107,7 +107,8 @@ class TestAyudante(unittest.TestCase):
             "source_rename", "source_capture_set",
             "audio_list", "audio_devices_get", "audio_set",
             "audio_filters_set",
-            "camera_background_get", "camera_background_set"])
+            "camera_background_get", "camera_background_set",
+            "chat_design_preview"])
         for herramienta in lista.tools:
             if herramienta.name in ("obs_profile_set", "scene_source_set",
                                     "scene_undo", "scene_layout_set",
@@ -118,7 +119,8 @@ class TestAyudante(unittest.TestCase):
                                     "source_capture_set",
                                     "settings_set", "audio_set",
                                     "audio_filters_set",
-                                    "camera_background_set"):
+                                     "camera_background_set",
+                                     "chat_design_preview"):
                 self.assertIs(herramienta.annotations.read_only_hint, False)
                 self.assertIs(herramienta.annotations.destructive_hint, False)
                 continue

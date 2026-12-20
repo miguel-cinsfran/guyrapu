@@ -150,6 +150,7 @@ body[data-diseno="burbujas"]{
 }
 
 body.muestra .msg{animation:none}
+.msg.muestra{animation:none}
 
 @media (prefers-reduced-motion: reduce){
   .msg{animation:none}
@@ -168,6 +169,15 @@ var PALETA = ["#ED8068", "#5FBFA8", "#E0AE4E", "#8FB8E8", "#C79BE0",
               "#E3A277", "#7FC8E8"];
 var TOPE_EN_PANTALLA = 14;   // más que esto no se ve, y el DOM no crece sin fin
 var DISENOS = ["tarjetas", "subtitulos", "burbujas"];
+
+// Los cuatro mensajes de ejemplo los usa tanto ?muestra=1 como la vista
+// previa que manda el servidor a las páginas abiertas.
+var EJEMPLOS = [
+  {autor: "Ana", texto: "Hola a todos, qué buen directo", plataforma: "youtube"},
+  {autor: "Luis", texto: "Saludos desde TikTok", plataforma: "tiktok"},
+  {autor: "Carla", texto: "¡Muy buen trabajo!", plataforma: "youtube", monto: "US$5.00"},
+  {autor: "Marcos", texto: "Los mensajes largos se ven bien\nen este diseño y se acomodan\nen tres renglones sin salirse.", plataforma: "youtube"}
+];
 
 // FNV-1a con una vuelta de mezcla al final. El clasico h*31 agrupa demasiado
 // con nombres cortos: medido sobre 300 nombres, se desviaba 11 del reparto
@@ -200,15 +210,17 @@ function nodo(clase, texto) {
   return e;
 }
 
+var disenoVigente = "tarjetas";
 function mostrarDiseno(clave) {
   if (DISENOS.indexOf(clave) !== -1) {
+    disenoVigente = clave;
     document.body.setAttribute("data-diseno", clave);
   }
 }
 
-function pintar(ev) {
+function pintar(ev, clase) {
   var li = document.createElement("li");
-  li.className = "msg";
+  li.className = clase ? "msg " + clase : "msg";
   if (ev.plataforma === "tiktok") { li.classList.add("tk"); }
   if (ev.monto) { li.classList.add("dona"); }
   li.style.setProperty("--quien", ev.monto ? "var(--oro)" : colorDe(ev.autor || ""));
@@ -242,16 +254,39 @@ if (muestra) {
   } else {
     document.body.classList.add("muestra");
   }
-  pintar({autor: "Ana", texto: "Hola a todos, qué buen directo", plataforma: "youtube"});
-  pintar({autor: "Luis", texto: "Saludos desde TikTok", plataforma: "tiktok"});
-  pintar({autor: "Carla", texto: "¡Muy buen trabajo!", plataforma: "youtube", monto: "US$5.00"});
-  pintar({autor: "Marcos", texto: "Los mensajes largos se ven bien\nen este diseño y se acomodan\nen tres renglones sin salirse.", plataforma: "youtube"});
+  EJEMPLOS.forEach(function(ev) { pintar(ev, "muestra"); });
 } else {
+  var estadoMuestra = null;
+
+  function empezarMuestra(clave) {
+    if (estadoMuestra || DISENOS.indexOf(clave) === -1) { return; }
+    var lista = document.getElementById("chat");
+    var reales = [];
+    while (lista.firstChild) { reales.push(lista.removeChild(lista.firstChild)); }
+    estadoMuestra = {reales: reales, llegados: [], diseno: disenoVigente};
+    document.body.setAttribute("data-diseno", clave);
+    EJEMPLOS.forEach(function(ev) { pintar(ev, "muestra"); });
+  }
+
+  function terminarMuestra() {
+    if (!estadoMuestra) { return; }
+    var lista = document.getElementById("chat");
+    while (lista.firstChild) { lista.removeChild(lista.firstChild); }
+    estadoMuestra.reales.forEach(function(li) { lista.appendChild(li); });
+    while (lista.children.length > TOPE_EN_PANTALLA) {
+      lista.removeChild(lista.firstElementChild);
+    }
+    estadoMuestra.llegados.forEach(function(ev) { pintar(ev); });
+    mostrarDiseno(estadoMuestra.diseno);
+    estadoMuestra = null;
+  }
+
   // EventSource reintenta la conexión solo. Eso es lo que hace que el overlay se
   // recupere si la aplicación se reinicia, sin que nadie toque OBS.
   var fuente = new EventSource("/eventos");
   var temporizadorCaida;
   fuente.onopen = function () {
+    terminarMuestra();
     if (temporizadorCaida !== undefined) {
       clearTimeout(temporizadorCaida);
       temporizadorCaida = undefined;
@@ -261,6 +296,10 @@ if (muestra) {
     if (temporizadorCaida !== undefined) { return; }
     // Diez segundos descartan un corte breve; no se reinicia en cada reintento.
     temporizadorCaida = setTimeout(function () {
+      if (estadoMuestra) {
+        mostrarDiseno(estadoMuestra.diseno);
+        estadoMuestra = null;
+      }
       var lista = document.getElementById("chat");
       while (lista.firstChild) { lista.removeChild(lista.firstChild); }
       temporizadorCaida = undefined;
@@ -280,10 +319,20 @@ if (muestra) {
     var ev;
     try { ev = JSON.parse(e.data); } catch (err) { return; }
     if (ev && ev.tipo === "diseno") {
-      mostrarDiseno(ev.clave);
+      if (estadoMuestra && DISENOS.indexOf(ev.clave) !== -1) {
+        estadoMuestra.diseno = ev.clave;
+      } else {
+        mostrarDiseno(ev.clave);
+      }
+      return;
+    }
+    if (ev && ev.tipo === "muestra") {
+      if (ev.clave === null) { terminarMuestra(); }
+      else { empezarMuestra(ev.clave); }
       return;
     }
     if (yaPintado(e.lastEventId)) { return; }
+    if (estadoMuestra) { estadoMuestra.llegados.push(ev); return; }
     pintar(ev);
   };
 }

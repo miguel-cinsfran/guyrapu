@@ -2678,7 +2678,6 @@ msgstr "OBS"
 msgid "Cámara"
 msgstr "Camera"
 
-#. Traductores: panel del reproductor.
 #: guyrapu/core/categorias_preferencias.py guyrapu/player/reproductor.py
 #: guyrapu/ui/gui.py
 msgid "Reproductor"
@@ -5601,6 +5600,60 @@ msgstr "Cursor"
 #: guyrapu/mcp/clientes.py
 msgid "Otra aplicación"
 msgstr "Other application"
+
+#: guyrapu/mcp/disenos_chat_mcp.py
+msgid ""
+"The chat in the video is off. Connect Guyrapu to OBS and have the chat in "
+"the video in a scene, added from Guyrapu, then try again."
+msgstr ""
+"The chat in the video is off. Connect Guyrapu to OBS and have the chat in "
+"the video in a scene, added from Guyrapu, then try again."
+
+#: guyrapu/mcp/disenos_chat_mcp.py
+msgid ""
+"No page is showing the chat in the video in OBS. Open the chat in the video"
+" in OBS and try again."
+msgstr ""
+"No page is showing the chat in the video in OBS. Open the chat in the video"
+" in OBS and try again."
+
+#: guyrapu/mcp/disenos_chat_mcp.py
+msgid ""
+"OBS is streaming or recording. Stop the stream or the recording before "
+"previewing the chat design."
+msgstr ""
+"OBS is streaming or recording. Stop the stream or the recording before "
+"previewing the chat design."
+
+#: guyrapu/mcp/disenos_chat_mcp.py
+msgid ""
+"No scene in OBS has the chat in the video. Add the chat in the video to a "
+"scene from Guyrapu and try again."
+msgstr ""
+"No scene in OBS has the chat in the video. Add the chat in the video to a "
+"scene from Guyrapu and try again."
+
+#: guyrapu/mcp/disenos_chat_mcp.py
+msgid "Choose the design with settings_set, key overlay.diseno_chat."
+msgstr "Choose the design with settings_set, key overlay.diseno_chat."
+
+#: guyrapu/mcp/disenos_chat_mcp.py
+msgid ""
+"Show example chat messages in OBS for a moment with a chosen chat design, "
+"capture the scene where the chat source is, and answer with the image and "
+"the available designs. Without design, the current design is shown. "
+"Rejected while streaming or recording, when the chat in the video is off, "
+"when no page is connected, or when no scene has the chat source. Nothing is"
+" changed: to choose the design use settings_set with key "
+"overlay.diseno_chat."
+msgstr ""
+"Show example chat messages in OBS for a moment with a chosen chat design, "
+"capture the scene where the chat source is, and answer with the image and "
+"the available designs. Without design, the current design is shown. "
+"Rejected while streaming or recording, when the chat in the video is off, "
+"when no page is connected, or when no scene has the chat source. Nothing is"
+" changed: to choose the design use settings_set with key "
+"overlay.diseno_chat."
 
 #: guyrapu/mcp/fondo_mcp.py
 #, python-brace-format

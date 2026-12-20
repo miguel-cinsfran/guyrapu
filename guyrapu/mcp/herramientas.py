@@ -19,7 +19,7 @@ from guyrapu.mcp import obs_escena
 from guyrapu.mcp import obs_perfil
 
 SUFIJOS = ("_list", "_get", "_set", "_remove", "_run", "_undo", "_create",
-           "_rename", "_duplicate", "_switch", "_add")
+           "_rename", "_duplicate", "_switch", "_add", "_preview")
 HILO_INTERFAZ = "interfaz"
 HILO_TRABAJO = "trabajo"
 

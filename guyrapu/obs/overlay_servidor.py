@@ -3,6 +3,7 @@
 """Servidor local del panel de chat."""
 
 from collections import deque
+import contextlib
 import http.server
 import json
 import queue
@@ -108,6 +109,13 @@ def evento_de_diseno(clave):
     return {"tipo": "diseno", "clave": disenos_chat.clave_valida(clave)}
 
 
+def evento_de_muestra(clave):
+    """El evento de empezar, con la clave pedida, o el de terminar."""
+    if clave is None:
+        return {"tipo": "muestra", "clave": None}
+    return {"tipo": "muestra", "clave": disenos_chat.clave_valida(clave)}
+
+
 def ultimo_id_visto(cabecera, epoca) -> int:
     """Número del último evento que el espectador ya pintó, o 0."""
     # La época distingue esta ejecución de otra anterior: tras reiniciar la
@@ -199,6 +207,27 @@ class OverlayServidor:
             except queue.Full:
                 _cortar(canal)
 
+    def _mandar(self, clientes, evento):
+        par = (None, evento)
+        for canal in clientes:
+            try:
+                canal.put_nowait(par)
+            except queue.Full:
+                _cortar(canal)
+
+    @contextlib.contextmanager
+    def vista_previa(self, clave):
+        """Muestra los ejemplos en las páginas abiertas y los retira al salir."""
+        with self._bloqueo:
+            clientes = list(self._clientes)
+        self._mandar(clientes, evento_de_muestra(clave))
+        try:
+            yield
+        finally:
+            with self._bloqueo:
+                clientes = list(self._clientes)
+            self._mandar(clientes, evento_de_muestra(None))
+
     def estado(self):
         with self._bloqueo:
             clientes = len(self._clientes)
@@ -234,6 +263,21 @@ def _esperar_apagado():
 def fijar_diseno(clave):
     global _DISENO
     _DISENO = disenos_chat.clave_valida(clave)
+
+
+def diseno_actual():
+    return _DISENO
+
+
+@contextlib.contextmanager
+def vista_previa(clave):
+    """Pone los mensajes de ejemplo en OBS por un momento, sin guardar nada."""
+    servidor = _INSTANCIA
+    if servidor is None:
+        yield
+        return
+    with servidor.vista_previa(clave):
+        yield
 
 
 def encender(puerto):

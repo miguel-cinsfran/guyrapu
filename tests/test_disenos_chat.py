@@ -192,6 +192,29 @@ class TestReglasDeLaPagina(unittest.TestCase):
         self.assertIsNotNone(bloque)
         self.assertRegex(bloque.group(1), r"animation\s*:\s*none")
 
+    def test_los_cuatro_ejemplos_se_declaran_una_sola_vez(self):
+        self.assertEqual(self.html.count("Hola a todos, qué buen directo"), 1)
+        self.assertEqual(self.html.count("Los mensajes largos se ven bien"), 1)
+        bloque = re.search(r"var EJEMPLOS = \[(.*?)\];", self.html, re.S)
+        self.assertIsNotNone(bloque)
+        for autor in ("Ana", "Luis", "Carla", "Marcos"):
+            with self.subTest(autor=autor):
+                self.assertIn('autor: "' + autor + '"', bloque.group(1))
+        self.assertEqual(bloque.group(1).count("autor:"), 4)
+
+    def test_el_manejador_de_eventos_atiende_muestra(self):
+        self.assertIn('ev.tipo === "muestra"', self.html)
+        self.assertIn("empezarMuestra(ev.clave)", self.html)
+        self.assertIn("terminarMuestra()", self.html)
+        self.assertIn("estadoMuestra.llegados", self.html)
+        self.assertIn("mostrarDiseno(estadoMuestra.diseno)", self.html)
+
+    def test_al_reconectar_termina_la_vista_previa_propia(self):
+        bloque = re.search(r"fuente\.onopen = function \(\) \{(.*?)\};",
+                           self.html, re.S)
+        self.assertIsNotNone(bloque)
+        self.assertIn("terminarMuestra()", bloque.group(1))
+
     def test_muestra_dibuja_ejemplos_sin_conectarse_a_eventos(self):
         self.assertIn('parametros.get("muestra") === "1"', self.html)
         self.assertIn('parametros.get("diseno")', self.html)
