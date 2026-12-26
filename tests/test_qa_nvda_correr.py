@@ -759,9 +759,14 @@ class TestApp(unittest.TestCase):
             titulo_menu = entrada.get("titulo_menu") or entrada["titulo"]
             self.assertIn(("ventanas", {"titulo": titulo_menu}),
                           resultado.app.ordenes)
-            self.assertIn(("cerrar_ventana", {"ventana": entrada["titulo"],
-                                              "tiempo": 10.0}),
-                          resultado.app.ordenes)
+        # Los cuadros que se cierran con su propia tecla dejan abierta la
+        # ventana desde la que se abrieron, y se pide cerrar esa.
+        solos = {"comando": "Interacción", "disparador": "Interacción"}
+        self.assertEqual(
+            [datos["ventana"] for orden, datos in resultado.app.ordenes
+             if orden == "cerrar_ventana"],
+            [solos.get(entrada["nombre"], entrada["titulo"])
+             for entrada in ventanas_app.VENTANAS])
         self.assertEqual(
             [datos["nombre"] for datos in resultado.conducidos],
             [entrada["nombre"] for entrada in ventanas_app.VENTANAS])
