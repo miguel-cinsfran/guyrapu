@@ -5,9 +5,11 @@
 Abre ventanas.
 """
 
+import contextlib
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 
 import wx
 
@@ -348,6 +350,142 @@ class BaseCuadros(unittest.TestCase):
         self.assertGreaterEqual(ancho, formulario.ANCHO_MINIMO)
         self.assertLessEqual(ancho, 1366)
         self.assertLessEqual(alto, formulario.ALTO_MAXIMO)
+
+
+@contextlib.contextmanager
+def _pantalla(ancho=1920, alto=1032):
+    display = mock.Mock()
+    display.GetClientArea.return_value = wx.Rect(0, 0, ancho, alto)
+    with mock.patch.object(wx, "Display", return_value=display):
+        yield
+
+
+def _controles_enfocables(ventana):
+    hijos = list(ventana.GetChildren())
+    if len(hijos) == 1 and isinstance(hijos[0], wx.Panel):
+        hijos = list(hijos[0].GetChildren())
+    return [hijo for hijo in hijos if hijo.AcceptsFocusFromKeyboard()]
+
+
+def _controles_visibles(ventana):
+    for hijo in ventana.GetChildren():
+        if isinstance(hijo, (wx.Panel, wx.ScrolledWindow)):
+            yield from _controles_visibles(hijo)
+        elif hijo.IsShown():
+            yield hijo
+
+
+class TestCuadrosEnPantalla(BaseCuadros):
+
+    def _armar(self, cuadro):
+        self.addCleanup(destruir, cuadro)
+        cuadro.Show()
+        wx.Yield()
+        cuadro.Layout()
+        return cuadro
+
+    def _par(self, panel, primero, segundo):
+        self.assertEqual(primero.GetPosition().y, segundo.GetPosition().y,
+                         "y de contadores")
+        self.assertLess(primero.GetPosition().x, segundo.GetPosition().x)
+        hijos = list(panel.GetChildren())
+        rotulo_uno = hijos[hijos.index(primero) - 1]
+        rotulo_dos = hijos[hijos.index(segundo) - 1]
+        self.assertIsInstance(rotulo_uno, wx.StaticText)
+        self.assertIsInstance(rotulo_dos, wx.StaticText)
+        self.assertEqual(rotulo_uno.GetPosition().y,
+                         rotulo_dos.GetPosition().y, "y de rotulos")
+        self.assertEqual(rotulo_uno.GetSize().width,
+                         rotulo_dos.GetSize().width, "ancho de rotulos")
+        self.assertEqual(rotulo_uno.GetPosition().x, primero.GetPosition().x,
+                         "x rotulo uno")
+        self.assertEqual(rotulo_dos.GetPosition().x, segundo.GetPosition().x,
+                         "x rotulo dos")
+        self.assertLessEqual(
+            rotulo_uno.GetPosition().y + rotulo_uno.GetSize().height,
+            primero.GetPosition().y, "rotulo uno arriba")
+        self.assertLessEqual(
+            rotulo_dos.GetPosition().y + rotulo_dos.GetSize().height,
+            segundo.GetPosition().y, "rotulo dos arriba")
+        self.assertEqual(
+            rotulo_dos.GetPosition().x
+            - (rotulo_uno.GetPosition().x + rotulo_uno.GetSize().width),
+            formulario.ENTRE_COLUMNAS, "hueco entre columnas")
+
+    def _comprobar_cuadro(self, cuadro, nombres):
+        self.assertLessEqual(cuadro.GetSize().height, formulario.ALTO_MAXIMO)
+        self.assertLessEqual(
+            cuadro.GetSizer().GetMinSize().height,
+            cuadro.GetClientSize().height)
+        self.assertEqual(
+            [control.GetName() for control in _controles_enfocables(cuadro)],
+            nombres)
+
+    def test_p2_comando_esperas_lado_a_lado(self):
+        with _pantalla():
+            cuadro = comando_cuadro.DialogoComando(None, {}, ())
+        self._armar(cuadro)
+        panel = cuadro.GetChildren()[0]
+        self._par(panel, cuadro.sp_espera, cuadro.sp_persona)
+        self._comprobar_cuadro(cuadro, [
+            "Palabra", "Alias", "Ubicación", "Atajo", "Activado",
+            "Mostrar en la lista de comandos", "Texto",
+            "Mostrar en", "Medio", "Segundos en pantalla", "Estilo",
+            "Permiso", "Nombres", "Espera entre usos (segundos)",
+            "Espera por persona (segundos)", "Aceptar", "Cancelar"])
+
+    def test_p3_disparador_esperas_lado_a_lado(self):
+        with _pantalla():
+            cuadro = disparador_cuadro.DialogoDisparador(None, {}, ())
+        self._armar(cuadro)
+        panel = cuadro.GetChildren()[0]
+        self._par(panel, cuadro.sp_espera, cuadro.sp_persona)
+        self._comprobar_cuadro(cuadro, [
+            "Nombre", "Evento", "Cantidad mínima",
+            "Nombre del regalo. Déjalo vacío para cualquier regalo. Escribe "
+            "el nombre tal como lo lee Guyrapu.",
+            "Texto. Puedes usar {usuario}, {cantidad}, {regalo}, {texto} y "
+            "{contador}.", "Mostrar en", "Medio", "Segundos en pantalla",
+            "Estilo", "Permiso", "Nombres permitidos",
+            "Espera general (segundos)", "Espera por persona (segundos)",
+            "Avisar cuando se muestra en el vídeo", "Aceptar", "Cancelar"])
+
+    def test_p4_mensaje_intervalos_lado_a_lado(self):
+        with _pantalla():
+            cuadro = mensaje_automatico_cuadro.DialogoMensaje(None, {}, ())
+        self._armar(cuadro)
+        panel = cuadro.GetChildren()[0]
+        self._par(panel, cuadro.sp_min, cuadro.sp_max)
+        self._comprobar_cuadro(cuadro, [
+            "Nombre del mensaje", "Texto", "Mostrar en", "Medio",
+            "Segundos en pantalla", "Estilo",
+            "Intervalo mínimo, en minutos", "Intervalo máximo, en minutos",
+            "Mensajes del chat entre uno y otro", "Activo", "Aceptar",
+            "Cancelar"])
+
+    def test_p7_los_cuadros_no_aprietan_sus_controles(self):
+        for ancho, alto in ((1920, 1032), (1360, 720)):
+            with _pantalla(ancho, alto):
+                cuadros = (
+                    comando_cuadro.DialogoComando(None, {}, ()),
+                    disparador_cuadro.DialogoDisparador(None, {}, ()),
+                    mensaje_automatico_cuadro.DialogoMensaje(None, {}, ()))
+            for cuadro in cuadros:
+                self._armar(cuadro)
+                with self.subTest(area=(ancho, alto),
+                                  cuadro=type(cuadro).__name__):
+                    self.assertLessEqual(
+                        cuadro.GetSizer().GetMinSize().height,
+                        cuadro.GetClientSize().height)
+                    for control in _controles_visibles(cuadro):
+                        minimo = control.GetMinSize().height
+                        if not isinstance(control, wx.ListBox):
+                            minimo = max(minimo,
+                                         control.GetBestSize().height)
+                        self.assertGreaterEqual(
+                            control.GetSize().height, minimo,
+                            f"{control.GetName()} mide "
+                            f"{control.GetSize().height}")
 
 
 class TestCuadros(BaseCuadros):

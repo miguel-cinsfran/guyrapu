@@ -29,6 +29,8 @@ ANCHO_MINIMO = 440
 ANCHO_COLUMNA = 300
 ANCHO_NUMERICO = 96
 ANCHO_MINIMO_BOTON = 96
+ALTO_LISTA_MOTORES = 75
+ALTO_LISTA_VOCES = 150
 
 ALTO_MAXIMO = 728
 
@@ -54,6 +56,29 @@ def agregar_fila(sizer, rotulo, control, *, expandir=True, numerico=False):
         banderas = wx.TOP
     borde = alto if rotulo is None else ETIQUETA_A_CONTROL
     sizer.Add(control, 0, banderas, borde)
+
+
+def agregar_filas_numericas(sizer, rotulo_uno, control_uno, rotulo_dos,
+                            control_dos):
+    """Dos rótulos con su contador lado a lado, en mitades del mismo ancho."""
+    de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
+    puntos = de_sistema.GetFractionalPointSize()
+    for rotulo in (rotulo_uno, rotulo_dos):
+        tema.agrandar_letra(rotulo, puntos)
+    ancho = max(rotulo_uno.GetBestSize().width, rotulo_dos.GetBestSize().width)
+    par = wx.BoxSizer(wx.HORIZONTAL)
+    for indice, (rotulo, control) in enumerate(
+            ((rotulo_uno, control_uno), (rotulo_dos, control_dos))):
+        rotulo.SetMinSize((ancho, -1))
+        columna = wx.BoxSizer(wx.VERTICAL)
+        columna.Add(rotulo, 0, wx.EXPAND)
+        control.SetMinSize((ANCHO_NUMERICO, -1))
+        columna.Add(control, 0, wx.TOP, ETIQUETA_A_CONTROL)
+        if indice:
+            par.AddSpacer(ENTRE_COLUMNAS)
+        par.Add(columna, 1, wx.EXPAND)
+    alto = CONTROL_A_ETIQUETA if sizer.GetChildren() else 0
+    sizer.Add(par, 0, wx.EXPAND | wx.TOP, alto)
 
 
 def agregar_lista(sizer, rotulo, lista):

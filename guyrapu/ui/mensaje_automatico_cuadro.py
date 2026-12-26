@@ -62,17 +62,18 @@ class DialogoMensaje(wx.Dialog):
         self.txt_nombre = self._campo(panel, _("Nombre del mensaje"))
         formulario.agregar_fila(vs, rotulo, self.txt_nombre)
         self._crear_contenido(panel, vs)
-        for visible, nombre, atributo, limites in (
-                (_("Intervalo m&ínimo, en minutos:"), _("Intervalo mínimo, en minutos"),
-                 "sp_min", (5, 240, 10)),
-                (_("Intervalo má&ximo, en minutos:"), _("Intervalo máximo, en minutos"),
-                 "sp_max", (5, 240, 10)),
-                (_("Mensajes del c&hat entre uno y otro:"),
-                 _("Mensajes del chat entre uno y otro"), "sp_entre", (0, 100, 0))):
-            rotulo = fila_label(panel, visible)
-            control = self._contador(panel, nombre, *limites)
-            setattr(self, atributo, control)
-            formulario.agregar_fila(vs, rotulo, control, numerico=True)
+        rotulo_uno = fila_label(panel, _("Intervalo m&ínimo, en minutos:"))
+        self.sp_min = self._contador(
+            panel, _("Intervalo mínimo, en minutos"), 5, 240, 10)
+        rotulo_dos = fila_label(panel, _("Intervalo má&ximo, en minutos:"))
+        self.sp_max = self._contador(
+            panel, _("Intervalo máximo, en minutos"), 5, 240, 10)
+        formulario.agregar_filas_numericas(
+            vs, rotulo_uno, self.sp_min, rotulo_dos, self.sp_max)
+        rotulo = fila_label(panel, _("Mensajes del c&hat entre uno y otro:"))
+        self.sp_entre = self._contador(
+            panel, _("Mensajes del chat entre uno y otro"), 0, 100, 0)
+        formulario.agregar_fila(vs, rotulo, self.sp_entre, numerico=True)
         self.chk_activo = wx.CheckBox(
             panel, label=_("Acti&vo"), name=nombre_de_etiqueta(_("Activo")))
         formulario.agregar_casillas(vs, (self.chk_activo,))

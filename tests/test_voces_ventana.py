@@ -43,6 +43,24 @@ def _elegir_voces(dialogo, *indices):
         dialogo.lista_voces.Select(indice)
 
 
+def _enfocables(ventana):
+    orden = []
+    for hijo in ventana.GetChildren():
+        if isinstance(hijo, (wx.Panel, wx.ScrolledWindow)):
+            orden.extend(_enfocables(hijo))
+        elif hijo.AcceptsFocusFromKeyboard():
+            orden.append(hijo)
+    return orden
+
+
+def _controles_visibles(ventana):
+    for hijo in ventana.GetChildren():
+        if isinstance(hijo, (wx.Panel, wx.ScrolledWindow)):
+            yield from _controles_visibles(hijo)
+        elif hijo.IsShown():
+            yield hijo
+
+
 class _Instalados:
     def __init__(self, fichas=()):
         self.fichas = list(fichas)
@@ -196,6 +214,52 @@ class TestControles(BaseVentana):
                          "Cargando paquetes de voces. Aquí aparecen los motores "
                          "y las voces disponibles. Espera a que termine la "
                          "carga.")
+
+
+class TestGeometria(BaseVentana):
+
+    def _armar(self, ancho=1920, alto=1032):
+        display = mock.Mock()
+        display.GetClientArea.return_value = wx.Rect(0, 0, ancho, alto)
+        with mock.patch.object(wx, "Display", return_value=display):
+            dialogo = self._dialogo()
+        dialogo.Show()
+        wx.Yield()
+        dialogo.Layout()
+        return dialogo
+
+    def test_p5_voces_abre_con_700_o_menos_y_botones_enteros(self):
+        dialogo = self._armar()
+        self.assertLessEqual(dialogo.GetSize().height, 700)
+        for boton in (dialogo.btn_instalar, dialogo.btn_actualizar,
+                      dialogo.btn_eliminar, dialogo.btn_previa,
+                      dialogo.btn_cerrar):
+            self.assertGreaterEqual(boton.GetSize().height,
+                                    boton.GetBestSize().height)
+        self.assertLessEqual(
+            dialogo.GetSizer().GetMinSize().height,
+            dialogo.GetClientSize().height)
+        self.assertEqual(
+            [control.GetName() for control in _enfocables(dialogo)], [
+                "Idioma", "Motor de voz", "Buscar voz", "Voces", "Detalles",
+                "Instalar", "Actualizar", "Eliminar", "Vista previa de voz",
+                "Cerrar"])
+
+    def test_p7_voces_no_aprieta_sus_controles(self):
+        for ancho, alto in ((1920, 1032), (1360, 720)):
+            dialogo = self._armar(ancho, alto)
+            with self.subTest(area=(ancho, alto)):
+                self.assertLessEqual(
+                    dialogo.GetSizer().GetMinSize().height,
+                    dialogo.GetClientSize().height)
+                for control in _controles_visibles(dialogo):
+                    minimo = control.GetMinSize().height
+                    if not isinstance(control, wx.ListBox):
+                        minimo = max(minimo, control.GetBestSize().height)
+                    self.assertGreaterEqual(
+                        control.GetSize().height, minimo,
+                        f"{control.GetName()} mide "
+                        f"{control.GetSize().height}")
 
 
 class TestListasYFiltros(BaseVentana):

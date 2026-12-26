@@ -131,7 +131,46 @@ class TestResoluciones(BaseDialogo):
         self.assertEqual(dialogo.ajustes().ancho_salida, salida[0])
 
 
+def _enfocables(ventana):
+    orden = []
+    for hijo in ventana.GetChildren():
+        if isinstance(hijo, (wx.Panel, wx.ScrolledWindow)):
+            orden.extend(_enfocables(hijo))
+        elif hijo.AcceptsFocusFromKeyboard():
+            orden.append(hijo)
+    return orden
+
+
 class TestGeometria(BaseDialogo):
+
+    def test_p6_no_pasa_de_728_y_la_zona_toma_lo_que_queda(self):
+        display = mock.Mock()
+        display.GetClientArea.return_value = wx.Rect(0, 0, 1920, 1032)
+        with mock.patch.object(wx, "Display", return_value=display):
+            dialogo = self._dialogo()
+        dialogo.Show()
+        wx.Yield()
+        dialogo.Layout()
+        self.assertLessEqual(dialogo.GetSize().height,
+                             formulario.ALTO_MAXIMO)
+        zona = dialogo.cho_lienzo.GetParent()
+        self.assertGreater(zona.GetSize().height, 0)
+        self.assertLessEqual(
+            zona.GetPosition().y + zona.GetSize().height,
+            dialogo.btn_guardar.GetPosition().y)
+        for boton in (dialogo.btn_guardar, dialogo.btn_cancelar):
+            self.assertGreaterEqual(boton.GetSize().height,
+                                    boton.GetBestSize().height)
+        self.assertEqual(
+            [control.GetName() for control in _enfocables(dialogo)], [
+                "Orientación", "Lienzo", "Salida", "Fotogramas por segundo",
+                "Codificador", "Tasa de bits de vídeo (kbps)", "Preset",
+                "Servidor", "Clave", "Tasa de bits dinámica", "Reconectar",
+                "Espera de reconexión", "Reintentos", "Carpeta", "Formato",
+                "Calidad de grabación", "Búfer de clips", "Tiempo del búfer",
+                "Tasa de bits de audio", "Muestreo (Hz)", "Canales",
+                "Dispositivo de escucha del monitoreo", "Guardar y cerrar",
+                "Cancelar y volver"])
 
     def test_el_cuadro_usa_las_medidas_comunes(self):
         dialogo = self._dialogo()

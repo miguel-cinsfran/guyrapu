@@ -156,13 +156,14 @@ class DialogoComando(wx.Dialog):
         return self._nombres_de_medios()[indice - 1]
 
     def _crear_esperas(self, panel, vs):
-        for rotulo_texto, atributo, limites in (
-                 (_("Espera ent&re usos (segundos):"), "sp_espera", (0, 3600, 5)),
-                 (_("Espera por pers&ona (segundos):"), "sp_persona", (0, 3600, 30))):
-            rotulo = fila_label(panel, rotulo_texto)
-            control = self._contador(panel, rotulo_texto, *limites)
-            setattr(self, atributo, control)
-            formulario.agregar_fila(vs, rotulo, control, numerico=True)
+        rotulo_uno = fila_label(panel, _("Espera ent&re usos (segundos):"))
+        self.sp_espera = self._contador(
+            panel, _("Espera ent&re usos (segundos):"), 0, 3600, 5)
+        rotulo_dos = fila_label(panel, _("Espera por pers&ona (segundos):"))
+        self.sp_persona = self._contador(
+            panel, _("Espera por pers&ona (segundos):"), 0, 3600, 30)
+        formulario.agregar_filas_numericas(
+            vs, rotulo_uno, self.sp_espera, rotulo_dos, self.sp_persona)
 
     def _crear_casillas(self, panel):
         self.chk_activo = wx.CheckBox(

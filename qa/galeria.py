@@ -30,6 +30,7 @@ for _ruta in (str(_QA), str(_RAIZ)):
 import capturas
 import galeria_geometria as geo
 import galeria_muestras as muestras
+import galeria_pantalla
 from qa import galeria_argumentos as argumentos
 from qa import valores_de_la_pc as pc
 
@@ -113,6 +114,7 @@ def _hijo(args):
         contexto = contextlib.ExitStack()
         with contexto:
             datos = _Contexto(Path(temporal), contexto)
+            contexto.enter_context(galeria_pantalla.simular())
             contexto.enter_context(redirigir_rutas(datos.carpeta))
             _silenciar(contexto)
             ventana = armar(datos)

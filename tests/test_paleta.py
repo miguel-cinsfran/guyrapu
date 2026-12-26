@@ -316,6 +316,23 @@ class TestPintarVentana(unittest.TestCase):
         self.assertLessEqual(chico.GetSize().width, area.width)
         self.assertLessEqual(chico.GetSize().height, area.height)
 
+    def test_no_crece_mas_alla_del_alto_maximo_declarado(self):
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoMaximo")
+        self.addCleanup(destruir, dialogo)
+        vs = wx.BoxSizer(wx.VERTICAL)
+        etiqueta = wx.StaticText(dialogo, label="Contenido alto",
+                                 name="Etiqueta")
+        vs.Add(etiqueta, 0, wx.ALL, 10)
+        vs.Add((-1, 1000), 0, wx.EXPAND)
+        dialogo.SetSizer(vs)
+        dialogo.SetMaxSize((-1, 400))
+        dialogo.SetClientSize((200, 100))
+        display = mock.Mock()
+        display.GetClientArea.return_value = wx.Rect(0, 0, 1920, 1032)
+        with mock.patch.object(paleta.wx, "Display", return_value=display):
+            paleta.pintar_ventana(dialogo)
+        self.assertLessEqual(dialogo.GetSize().height, 400)
+
     def test_nombres_papeles_orden_y_foco_quedan_igual(self):
         dialogo = wx.Dialog(None, title="Prueba", name="DialogoAccesible")
         self.addCleanup(destruir, dialogo)

@@ -189,8 +189,12 @@ def _agrandar_si_no_entra(ventana) -> None:
     necesidad = wx.Size(_ancho_necesario(ventana, sizer, cliente.width),
                         sizer.GetMinSize().height)
     area = wx.Display(ventana).GetClientArea()
+    tope_alto = area.height
+    maximo = ventana.GetMaxSize().height
+    if maximo > 0:
+        tope_alto = min(tope_alto, maximo)
     ancho = max(actual.width, min(necesidad.width + borde_x, area.width))
-    alto = max(actual.height, min(necesidad.height + borde_y, area.height))
+    alto = max(actual.height, min(necesidad.height + borde_y, tope_alto))
     if (ancho, alto) == (actual.width, actual.height):
         return
     ventana.SetSize((ancho, alto))

@@ -7,8 +7,8 @@ from guyrapu.core import (config, diagnostico, lista_voces, paquetes_catalogo,
                           paquetes_instalacion, red, voces_disponibles)
 from guyrapu.core.idioma import _, ngettext, pgettext
 from guyrapu.music import anuncios as anuncios_musica
-from guyrapu.ui import (ayuda_manual, confirmar, paleta, tecla_escape,
-                        voces_instalacion)
+from guyrapu.ui import (ayuda_manual, confirmar, formulario, paleta,
+                        tecla_escape, voces_instalacion)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.preferencias_comun import fila_label, nombre_de_etiqueta
@@ -76,7 +76,8 @@ class VentanaVoces(wx.Dialog):
         vs.Add(self.cho_idioma, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         vs.Add(fila_label(self, _("&Motor de voz:")), 0, wx.LEFT | wx.RIGHT, 10)
         self.lista_motores = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL, name=_("Motor de voz"))
+            self, size=(-1, formulario.ALTO_LISTA_MOTORES),
+            style=wx.LB_SINGLE | wx.LB_HSCROLL, name=_("Motor de voz"))
         nombre_accesible(self.lista_motores, _("Motor de voz"))
         self.lista_motores.Bind(wx.EVT_LISTBOX, self._al_elegir_motor)
         self._motores_pieza = ListaConAcciones(
@@ -91,7 +92,8 @@ class VentanaVoces(wx.Dialog):
         vs.Add(self.txt_buscar, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         vs.Add(fila_label(self, _("&Voces:")), 0, wx.LEFT | wx.RIGHT, 10)
         self.lista_voces = wx.ListBox(
-            self, style=wx.LB_EXTENDED | wx.LB_HSCROLL, name=_("Voces"))
+            self, size=(-1, formulario.ALTO_LISTA_VOCES),
+            style=wx.LB_EXTENDED | wx.LB_HSCROLL, name=_("Voces"))
         nombre_accesible(self.lista_voces, _("Voces"))
         self._voces = ListaVocesConAcciones(
             self.lista_voces, self._acciones_voces(),
@@ -102,7 +104,7 @@ class VentanaVoces(wx.Dialog):
             self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_AUTO_URL
             | wx.TE_RICH2, name=_("Detalles"))
         self.txt_detalles.SetMinSize((-1, 120))
-        vs.Add(self.txt_detalles, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        vs.Add(self.txt_detalles, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self._crear_botones(vs)
         self.SetSizer(vs)
 
