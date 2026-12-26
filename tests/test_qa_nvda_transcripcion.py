@@ -12,7 +12,17 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from qa import valores_de_la_pc
 from qa.nvda import transcripcion
+
+
+def setUpModule():
+    # Listar las voces de la PC abre los motores en cada transcripción. Lo
+    # que se hace con ellas lo prueba `test_valores_de_la_pc`.
+    parche = mock.patch.object(valores_de_la_pc.motores, "listar_voces",
+                               return_value=[])
+    parche.start()
+    unittest.addModuleCleanup(parche.stop)
 
 
 def datos(nombre="Categorías", pid=10, hwnd=1, hora=1.0, ms=120):
