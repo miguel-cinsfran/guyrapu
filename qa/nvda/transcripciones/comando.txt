@@ -8,7 +8,7 @@ tecla=tab fase=ida dijo='Texto edición Alt+ t en blanco' foco={nombre='Texto', 
 tecla=tab fase=ida dijo='Mostrar en cuadro combinado Vídeo contraído Alt+ m' foco={nombre='Mostrar en', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Vídeo', atajo='Alt+m'}
 tecla=tab fase=ida dijo='Medio cuadro combinado Ninguno contraído Alt+ d' foco={nombre='Medio', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Ninguno', atajo='Alt+d'}
 tecla=tab fase=ida dijo='Segundos en pantalla: edición Alt+ s seleccionado 8' foco={nombre='Segundos en pantalla:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='8', atajo='Alt+s'}
-tecla=tab fase=ida dijo='Estilo cuadro combinado Predeterminado (Clásico) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Clásico)', atajo='Alt+e'}
+tecla=tab fase=ida dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+e'}
 tecla=tab fase=ida dijo='Permiso cuadro combinado Todos contraído Alt+ p' foco={nombre='Permiso', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Todos', atajo='Alt+p'}
 tecla=tab fase=ida dijo='Nombres edición Alt+ n en blanco' foco={nombre='Nombres', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
 tecla=tab fase=ida dijo='Espera entre usos (segundos): edición Alt+ r seleccionado 5' foco={nombre='Espera entre usos (segundos):', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='5', atajo='Alt+r'}
@@ -22,7 +22,7 @@ tecla=shift+tab fase=vuelta dijo='Espera por persona (segundos): edición Alt+ o
 tecla=shift+tab fase=vuelta dijo='Espera entre usos (segundos): edición Alt+ r seleccionado 5' foco={nombre='Espera entre usos (segundos):', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='5', atajo='Alt+r'}
 tecla=shift+tab fase=vuelta dijo='Nombres edición Alt+ n en blanco' foco={nombre='Nombres', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
 tecla=shift+tab fase=vuelta dijo='Permiso cuadro combinado Todos contraído Alt+ p' foco={nombre='Permiso', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Todos', atajo='Alt+p'}
-tecla=shift+tab fase=vuelta dijo='Estilo cuadro combinado Predeterminado (Clásico) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Clásico)', atajo='Alt+e'}
+tecla=shift+tab fase=vuelta dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+e'}
 tecla=shift+tab fase=vuelta dijo='Segundos en pantalla: edición Alt+ s seleccionado 8' foco={nombre='Segundos en pantalla:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='8', atajo='Alt+s'}
 tecla=shift+tab fase=vuelta dijo='Medio cuadro combinado Ninguno contraído Alt+ d' foco={nombre='Medio', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Ninguno', atajo='Alt+d'}
 tecla=shift+tab fase=vuelta dijo='Mostrar en cuadro combinado Vídeo contraído Alt+ m' foco={nombre='Mostrar en', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Vídeo', atajo='Alt+m'}
