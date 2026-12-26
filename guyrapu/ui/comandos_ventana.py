@@ -14,7 +14,7 @@ from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import coleccion, comandos, comandos_guardados
 from guyrapu.interaction import descripcion_comando, paquetes
-from guyrapu.obs import estilos_aviso
+from guyrapu.obs import estilo_segun_chat, estilos_aviso
 from guyrapu.ui import botonera
 from guyrapu.ui import comando_cuadro, confirmar
 from guyrapu.ui import paquetes_ventana
@@ -185,7 +185,7 @@ class PanelComandos(wx.Panel):
         estilo = ""
         if comando.destino in ("video", "ambos"):
             estilos = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-            por_tipo = estilos_aviso.cargar_por_tipo(paths.estilos_avisos())
+            por_tipo = estilo_segun_chat.predeterminados()
             elegido = estilos_aviso.buscar_para(
                 comando.estilo, "comando", estilos, por_tipo)
             estilo = _(elegido.get("nombre", ""))

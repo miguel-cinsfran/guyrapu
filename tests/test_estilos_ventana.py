@@ -5,6 +5,7 @@
 Abre ventanas.
 """
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -61,6 +62,10 @@ class BaseVentana(unittest.TestCase):
         return [estilo["nombre"] for estilo in estilos_aviso.cargar_estilos(
             paths.estilos_avisos())]
 
+    def _por_tipo_en_disco(self):
+        return json.loads(paths.estilos_avisos().read_text(
+            encoding="utf-8"))["por_tipo"]
+
     def _textos(self, panel):
         return [panel.lista.GetString(indice)
                 for indice in range(panel.lista.GetCount())]
@@ -76,10 +81,10 @@ class TestVentana(BaseVentana):
     def test_p1_lista_la_fabrica_primero_y_despues_el_usuario(self):
         panel = self._panel([_estilo("Mío")])
         self.assertEqual(self._textos(panel), [
-            "Clásico (de fábrica), predeterminado de comandos, alertas, "
+            "Clásico (de fábrica)",
+            "Banda (de fábrica), predeterminado de comandos, alertas, "
             "mensajes automáticos, encuestas, metas y preguntas",
-            "Banda (de fábrica)", "Tarjeta (de fábrica)",
-            "Alto contraste (de fábrica)", "Mío"])
+            "Tarjeta (de fábrica)", "Alto contraste (de fábrica)", "Mío"])
 
     def test_p2_la_fila_dice_los_tipos_que_lo_usan(self):
         estilos_aviso.guardar_por_tipo(
@@ -87,7 +92,36 @@ class TestVentana(BaseVentana):
         panel = self._panel([])
         self.assertEqual(
             self._textos(panel)[1],
-            "Banda (de fábrica), predeterminado de comandos y encuestas")
+            "Banda (de fábrica), predeterminado de comandos, alertas, "
+            "mensajes automáticos, encuestas, metas y preguntas")
+
+    def test_p4_la_fila_sigue_el_predeterminado_del_diseno_del_chat(self):
+        for diseno, indice, nombre in (
+                ("tarjetas", 1, "Banda"),
+                ("subtitulos", 0, "Clásico"),
+                ("burbujas", 2, "Tarjeta")):
+            with self.subTest(diseno=diseno):
+                paths.config_ini().write_text(
+                    f"[overlay]\ndiseno_chat = {diseno}\n",
+                    encoding="utf-8")
+                panel = self._panel([])
+                self.assertEqual(
+                    self._textos(panel)[indice],
+                    f"{nombre} (de fábrica), predeterminado de comandos, "
+                    "alertas, mensajes automáticos, encuestas, metas y "
+                    "preguntas")
+
+    def test_p3_lo_guardado_como_clasico_conserva_su_tipo(self):
+        estilos_aviso.guardar_por_tipo(
+            paths.estilos_avisos(), {"comando": "clasico"})
+        panel = self._panel([])
+        self.assertEqual(
+            self._textos(panel)[0],
+            "Clásico (de fábrica), predeterminado de comandos")
+        self.assertEqual(
+            self._textos(panel)[1],
+            "Banda (de fábrica), predeterminado de alertas, mensajes "
+            "automáticos, encuestas, metas y preguntas")
 
     def test_p2_sin_tipos_la_fila_queda_como_hoy(self):
         panel = self._panel([_estilo("Mío")])
@@ -224,16 +258,15 @@ class TestAcciones(BaseVentana):
                 mock.patch.object(estilos_ventana, "anunciar") as decir:
             panel._predeterminado()
         abrir.assert_called_once_with(panel, set())
-        self.assertEqual(
-            estilos_aviso.cargar_por_tipo(paths.estilos_avisos()),
-            {"mensaje": "clasico", "comando": "mio",
-             "disparador": "clasico", "encuesta": "mio",
-             "meta": "clasico", "pregunta": "clasico"})
+        self.assertEqual(self._por_tipo_en_disco(), {
+            "mensaje": "", "comando": "mio",
+            "disparador": "", "encuesta": "mio",
+            "meta": "", "pregunta": ""})
         self.assertEqual(self._textos(panel)[4],
                          "Mío, predeterminado de comandos y encuestas")
         decir.assert_called_once_with("Predeterminados guardados")
 
-    def test_p1_un_tipo_desmarcado_vuelve_a_clasico(self):
+    def test_p5_un_tipo_desmarcado_vuelve_a_seguir_al_chat(self):
         estilos_aviso.guardar_por_tipo(
             paths.estilos_avisos(), {"comando": "mio", "disparador": "mio"})
         panel = self._panel([_estilo("Mío", clave="mio")])
@@ -243,11 +276,23 @@ class TestAcciones(BaseVentana):
                 return_value={"comando"}), \
                 mock.patch.object(estilos_ventana, "anunciar"):
             panel._predeterminado()
-        self.assertEqual(
-            estilos_aviso.cargar_por_tipo(paths.estilos_avisos()),
-            {"mensaje": "clasico", "comando": "mio",
-             "disparador": "clasico", "encuesta": "clasico",
-             "meta": "clasico", "pregunta": "clasico"})
+        self.assertEqual(self._por_tipo_en_disco(), {
+            "mensaje": "", "comando": "mio",
+            "disparador": "", "encuesta": "",
+            "meta": "", "pregunta": ""})
+
+    def test_p5_desmarcar_un_tipo_que_sigue_al_chat_no_cambia_el_archivo(self):
+        panel = self._panel([])
+        panel.lista.SetSelection(1)
+        todos = {tipo for tipo, _nombre in estilos_aviso.TIPOS}
+        with mock.patch.object(
+                estilos_ventana.estilo_tipos_cuadro, "abrir",
+                return_value=todos - {"comando"}) as abrir, \
+                mock.patch.object(estilos_ventana, "anunciar"):
+            panel._predeterminado()
+        abrir.assert_called_once_with(panel, todos)
+        self.assertEqual(self._por_tipo_en_disco(),
+                         {tipo: "" for tipo, _nombre in estilos_aviso.TIPOS})
 
     def test_p1_el_cuadro_abre_marcado_lo_que_ya_usa_el_estilo(self):
         estilos_aviso.guardar_por_tipo(
@@ -261,7 +306,7 @@ class TestAcciones(BaseVentana):
             panel._predeterminado()
         abrir.assert_called_once_with(panel, {"encuesta"})
 
-    def test_p5_eliminar_un_predeterminado_lo_deja_en_clasico(self):
+    def test_p5_eliminar_un_predeterminado_lo_devuelve_al_chat(self):
         estilos_aviso.guardar_por_tipo(
             paths.estilos_avisos(),
             {"comando": "mio", "encuesta": "banda"})
@@ -271,11 +316,24 @@ class TestAcciones(BaseVentana):
                                return_value=True), \
                 mock.patch.object(estilos_ventana, "anunciar"):
             panel._eliminar()
+        self.assertEqual(self._por_tipo_en_disco(), {
+            "mensaje": "", "comando": "",
+            "disparador": "", "encuesta": "banda",
+            "meta": "", "pregunta": ""})
         self.assertEqual(
-            estilos_aviso.cargar_por_tipo(paths.estilos_avisos()),
-            {"mensaje": "clasico", "comando": "clasico",
-             "disparador": "clasico", "encuesta": "banda",
-             "meta": "clasico", "pregunta": "clasico"})
+            self._textos(panel)[1],
+            "Banda (de fábrica), predeterminado de comandos, alertas, "
+            "mensajes automáticos, encuestas, metas y preguntas")
+
+    def test_p6_agregar_un_estilo_deja_los_tipos_sin_marcar(self):
+        panel = self._panel([])
+        nuevo = _estilo("Nuevo", clave="nuevo")
+        with mock.patch.object(estilo_cuadro, "abrir",
+                               return_value=nuevo), \
+                mock.patch.object(estilos_ventana, "anunciar"):
+            panel._agregar()
+        self.assertEqual(self._por_tipo_en_disco(),
+                         {tipo: "" for tipo, _nombre in estilos_aviso.TIPOS})
 
     def test_p8_eliminar_dice_cuantos_lo_usan_y_deja_clasico(self):
         programados.guardar(paths.mensajes_programados(), [

@@ -14,7 +14,7 @@ from guyrapu.capture import programados
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import coleccion
-from guyrapu.obs import descripcion_estilo, estilos_aviso
+from guyrapu.obs import descripcion_estilo, estilo_segun_chat, estilos_aviso
 from guyrapu.ui import botonera
 from guyrapu.ui import confirmar, estilo_cuadro, estilo_tipos_cuadro, probar_aviso
 from guyrapu.ui import paquetes_ventana
@@ -59,6 +59,7 @@ class PanelEstilos(wx.Panel):
         self._ruta = paths.estilos_avisos()
         self._usuario = estilos_aviso.cargar_estilos(self._ruta)
         self._por_tipo = estilos_aviso.cargar_por_tipo(self._ruta)
+        self._resueltos = estilo_segun_chat.predeterminados()
         self._crear_controles()
         self.lista.SetFocus()
 
@@ -89,7 +90,7 @@ class PanelEstilos(wx.Panel):
                  if de_fabrica else _(estilo["nombre"]))
         tipos = _unir([_(nombre).lower()
                        for tipo, nombre in estilos_aviso.TIPOS
-                       if self._por_tipo.get(tipo) == estilo["clave"]])
+                       if self._resueltos.get(tipo) == estilo["clave"]])
         if tipos:
             texto += _(", predeterminado de {tipos}").format(tipos=tipos)
         return texto
@@ -209,17 +210,18 @@ class PanelEstilos(wx.Panel):
         if indice is None:
             return
         estilo = estilos_aviso.todos(self._usuario)[indice]
-        marcados = estilo_tipos_cuadro.abrir(self, {
+        abiertos = {
             tipo for tipo, _nombre in estilos_aviso.TIPOS
-            if self._por_tipo.get(tipo) == estilo["clave"]})
+            if self._resueltos.get(tipo) == estilo["clave"]}
+        marcados = estilo_tipos_cuadro.abrir(self, abiertos)
         if marcados is None:
             return
         for tipo, _nombre in estilos_aviso.TIPOS:
-            if tipo in marcados:
-                self._por_tipo[tipo] = estilo["clave"]
-            elif self._por_tipo.get(tipo) == estilo["clave"]:
-                self._por_tipo[tipo] = "clasico"
+            if (tipo in marcados) == (tipo in abiertos):
+                continue
+            self._por_tipo[tipo] = estilo["clave"] if tipo in marcados else ""
         estilos_aviso.guardar_por_tipo(self._ruta, self._por_tipo)
+        self._resueltos = estilo_segun_chat.predeterminados()
         self._fijar(indice)
         anunciar(_("Predeterminados guardados"))
 
@@ -249,9 +251,10 @@ class PanelEstilos(wx.Panel):
         self._usuario.pop(posicion)
         for tipo, predeterminado in self._por_tipo.items():
             if predeterminado == estilo["clave"]:
-                self._por_tipo[tipo] = "clasico"
+                self._por_tipo[tipo] = ""
         self._guardar()
         estilos_aviso.guardar_por_tipo(self._ruta, self._por_tipo)
+        self._resueltos = estilo_segun_chat.predeterminados()
         if usados:
             for mensaje in mensajes:
                 if mensaje.get("estilo") == estilo["clave"]:

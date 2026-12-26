@@ -1,0 +1,109 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Qué estilo de aviso sigue al diseño del chat cuando nadie lo eligió."""
+
+import tempfile
+import unittest
+
+from guyrapu.core import paths, rutas_escena
+from guyrapu.obs import disenos_chat_propios, estilos_aviso, estilo_segun_chat
+from tests.rutas_temporales import redirigir_rutas
+
+
+def _propio(clave, base):
+    return [{"clave": clave, "nombre": "Mío", "descripcion": "Mío",
+             "base": base, "valores": {}}]
+
+
+class TestResolver(unittest.TestCase):
+
+    def _todos(self, valor):
+        return {clave: valor for clave, _nombre in estilos_aviso.TIPOS}
+
+    def test_p1_sin_marcas_cada_diseno_de_fabrica_usa_su_estilo(self):
+        for diseno, esperado in (("tarjetas", "banda"),
+                                 ("subtitulos", "clasico"),
+                                 ("burbujas", "tarjeta")):
+            with self.subTest(diseno=diseno):
+                self.assertEqual(
+                    estilo_segun_chat.resolver({}, diseno),
+                    self._todos(esperado))
+
+    def test_p1_un_diseno_propio_usa_el_estilo_de_su_base(self):
+        for base, esperado in (("tarjetas", "banda"),
+                               ("subtitulos", "clasico"),
+                               ("burbujas", "tarjeta")):
+            with self.subTest(base=base):
+                self.assertEqual(
+                    estilo_segun_chat.resolver(
+                        {}, "propio-1", _propio("propio-1", base)),
+                    self._todos(esperado))
+
+    def test_p1_un_diseno_propio_que_ya_no_existe_vale_como_tarjetas(self):
+        propios = _propio("propio-1", "burbujas")
+        self.assertEqual(
+            estilo_segun_chat.resolver({}, "propio-2", propios),
+            self._todos("banda"))
+
+    def test_p3_respeta_lo_marcado_y_completa_solo_los_vacios(self):
+        marcados = {
+            "comando": "mio",
+            "disparador": "clasico",
+            "mensaje": "",
+            "encuesta": "tarjeta",
+            "meta": "",
+            "pregunta": "alto_contraste",
+        }
+        self.assertEqual(estilo_segun_chat.resolver(marcados, "burbujas"), {
+            "comando": "mio",
+            "disparador": "clasico",
+            "mensaje": "tarjeta",
+            "encuesta": "tarjeta",
+            "meta": "tarjeta",
+            "pregunta": "alto_contraste",
+        })
+
+
+class TestPredeterminados(unittest.TestCase):
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        parche = redirigir_rutas(self.tmp.name)
+        parche.__enter__()
+        self.addCleanup(parche.__exit__, None, None, None)
+
+    def _config(self, diseno):
+        paths.config_ini().write_text(
+            f"[overlay]\nactivo = false\ndiseno_chat = {diseno}\n",
+            encoding="utf-8")
+
+    def test_p2_lee_el_diseno_guardado_con_el_chat_apagado(self):
+        self._config("burbujas")
+        resueltos = estilo_segun_chat.predeterminados()
+        self.assertEqual(set(resueltos.values()), {"tarjeta"})
+
+    def test_lee_los_marcados_los_disenos_propios_y_los_vacios(self):
+        self._config("propio-1")
+        clave, motivo = disenos_chat_propios.crear(
+            rutas_escena.disenos_chat_propios(), "Mío", "Mío",
+            "subtitulos", {})
+        self.assertEqual(motivo, "")
+        self.assertEqual(clave, "propio-1")
+        ruta = paths.estilos_avisos()
+        ruta.write_text(
+            '{"estilos": [], "por_tipo": {"comando": "banda", '
+            '"disparador": "clasico"}}', encoding="utf-8")
+        resueltos = estilo_segun_chat.predeterminados()
+        self.assertEqual(resueltos, {
+            "comando": "banda",
+            "disparador": "clasico",
+            "mensaje": "clasico",
+            "encuesta": "clasico",
+            "meta": "clasico",
+            "pregunta": "clasico",
+        })
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -197,7 +197,7 @@ class TestContratos(BaseVentana):
         cuadro = mensaje_automatico_cuadro.DialogoMensaje(None, {}, [])
         self.addCleanup(destruir, cuadro)
         self.assertEqual(cuadro.cho_estilo.GetString(0),
-                         "Predeterminado (Clásico)")
+                         "Predeterminado (Banda)")
         self.assertEqual(cuadro.cho_estilo.GetSelection(), 0)
         self.assertEqual(cuadro.datos()["estilo"], "")
 
@@ -320,6 +320,22 @@ class TestAcciones(BaseVentana):
             panel._probar()
         probar.assert_called_once_with(
             "Hola", estilos_aviso.buscar("banda", []))
+
+    def test_p4_escuchar_y_probar_siguen_al_diseno_del_chat(self):
+        paths.config_ini().write_text(
+            "[overlay]\ndiseno_chat = burbujas\n", encoding="utf-8")
+        panel = self._panel([
+            _mensaje("A", texto="Hola", destino="video", estilo="")])
+        panel.lista.SetSelection(0)
+        with mock.patch.object(
+                mensajes_automaticos_ventana, "anunciar") as decir:
+            panel._escuchar()
+        decir.assert_called_once_with("Hola. Estilo: Tarjeta.")
+        with mock.patch.object(mensajes_automaticos_ventana.probar_aviso,
+                               "probar") as probar:
+            panel._probar()
+        probar.assert_called_once_with(
+            "Hola", estilos_aviso.buscar("tarjeta", []))
 
     def test_p2_probar_lo_que_va_al_video_y_al_chat_dice_la_frase(self):
         panel = self._panel([_mensaje("A", texto="Hola", destino="ambos")])

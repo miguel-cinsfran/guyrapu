@@ -14,7 +14,7 @@ from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import coleccion, descripcion_meta, metas
 from guyrapu.interaction import metas_guardadas, paquetes
-from guyrapu.obs import estilos_aviso
+from guyrapu.obs import estilo_segun_chat, estilos_aviso
 from guyrapu.ui import botonera
 from guyrapu.ui import confirmar, meta_cuadro
 from guyrapu.ui import paquetes_ventana
@@ -171,7 +171,7 @@ class PanelMetas(wx.Panel):
 
     def _nombre_del_estilo(self, clave):
         usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        por_tipo = estilos_aviso.cargar_por_tipo(paths.estilos_avisos())
+        por_tipo = estilo_segun_chat.predeterminados()
         return _(estilos_aviso.buscar_para(
             clave, "meta", usuario, por_tipo)["nombre"])
 

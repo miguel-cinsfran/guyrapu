@@ -14,7 +14,7 @@ from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _
 from guyrapu.capture import programados
 from guyrapu.interaction import estilo_elegido, medios_guardados
-from guyrapu.obs import estilos_aviso
+from guyrapu.obs import estilo_segun_chat, estilos_aviso
 from guyrapu.ui import formulario, paleta, seccion_contenido, tecla_escape
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import fila_label, nombre_de_etiqueta
@@ -43,7 +43,7 @@ class DialogoMensaje(wx.Dialog):
             name="DialogoMensajeAutomatico")
         self._otros = list(otros)
         self._usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        self._por_tipo = estilos_aviso.cargar_por_tipo(paths.estilos_avisos())
+        self._por_tipo = estilo_segun_chat.predeterminados()
         self._estilos = estilos_aviso.todos(self._usuario)
         self._medios = _medios()
         self._opciones = estilo_elegido.opciones(

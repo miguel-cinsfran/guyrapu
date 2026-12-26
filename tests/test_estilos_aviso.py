@@ -104,11 +104,38 @@ class TestPorTipo(unittest.TestCase):
         self.assertEqual(
             estilos_aviso.cargar_por_tipo(self.ruta)["comando"], "mio")
 
-    def test_sin_archivo_los_seis_tipos_son_clasico(self):
+    def test_sin_archivo_los_seis_tipos_quedan_vacios(self):
         self.assertEqual(estilos_aviso.cargar_por_tipo(self.ruta), {
-            "mensaje": "clasico", "comando": "clasico",
-            "disparador": "clasico", "encuesta": "clasico",
-            "meta": "clasico", "pregunta": "clasico"})
+            "mensaje": "", "comando": "",
+            "disparador": "", "encuesta": "",
+            "meta": "", "pregunta": ""})
+
+    def test_p3_lo_guardado_como_clasico_se_conserva(self):
+        self.ruta.write_text(json.dumps({
+            "estilos": [],
+            "por_tipo": {"comando": "clasico", "disparador": ""},
+        }), encoding="utf-8")
+        marcados = estilos_aviso.cargar_por_tipo(self.ruta)
+        self.assertEqual(marcados["comando"], "clasico")
+        self.assertEqual(marcados["disparador"], "")
+        self.assertEqual(marcados["mensaje"], "")
+
+    def test_p6_guardar_estilos_y_por_tipo_conserva_los_vacios(self):
+        self.ruta.write_text(json.dumps({
+            "estilos": [], "por_tipo": {"comando": ""}}),
+            encoding="utf-8")
+        estilo = dict(estilos_aviso.FABRICA[0], clave="mio", nombre="Mío")
+        estilos_aviso.guardar_estilos(self.ruta, [estilo])
+        guardado = json.loads(
+            self.ruta.read_text(encoding="utf-8"))["por_tipo"]
+        self.assertEqual(guardado["comando"], "")
+        self.assertEqual(set(guardado.values()), {""})
+        estilos_aviso.guardar_por_tipo(self.ruta, {"disparador": "banda"})
+        guardado = json.loads(
+            self.ruta.read_text(encoding="utf-8"))["por_tipo"]
+        self.assertEqual(guardado["disparador"], "banda")
+        self.assertEqual(guardado["comando"], "")
+        self.assertEqual(guardado["meta"], "")
 
     def test_guardar_estilos_conserva_por_tipo(self):
         self.ruta.write_text(json.dumps({

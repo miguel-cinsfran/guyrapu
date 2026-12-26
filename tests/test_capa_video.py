@@ -152,6 +152,11 @@ class Base(unittest.TestCase):
             capa_video, "anunciar", side_effect=self.anuncios_simples.append)
         self.parche_anunciar.start()
         self.addCleanup(self.parche_anunciar.stop)
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        parche_rutas = redirigir_rutas(self.tmp.name)
+        parche_rutas.__enter__()
+        self.addCleanup(parche_rutas.__exit__, None, None, None)
         self.ahora = 100.0
         self.eventos = []
         self.cliente = _ClienteFalso()
@@ -285,6 +290,59 @@ class TestMostrarYOcultar(Base):
         _, segunda = self.animador.ordenes[1]
         self.assertAlmostEqual(primera, 13.0)
         self.assertAlmostEqual(segunda, 3.35)
+
+
+class TestEstiloDelDisenoDelChat(Base):
+
+    def _config(self, diseno):
+        paths.config_ini().write_text(
+            f"[overlay]\nactivo = false\ndiseno_chat = {diseno}\n",
+            encoding="utf-8")
+
+    def _pieza(self, tipo="comando", estilo=""):
+        from guyrapu.interaction.cola_pantalla import Pieza
+        return Pieza(tipo=tipo, texto="Hola", segundos=10,
+                     datos={"estilo": estilo, "nombre": "Saludo"})
+
+    def test_p2_mostrar_sigue_al_diseno_guardado_con_el_chat_apagado(self):
+        self._config("tarjetas")
+        self.capa._mostrar(self._pieza())
+        self.assertEqual(self.escena.estilos[-1]["clave"], "banda")
+        self._config("burbujas")
+        self.capa._mostrar(self._pieza())
+        self.assertEqual(self.escena.estilos[-1]["clave"], "tarjeta")
+
+    def test_p2_actualizar_sigue_al_diseno_guardado(self):
+        self._config("tarjetas")
+        self.capa._actualizar(self._pieza())
+        self.assertEqual(self.escena.estilos[-1]["clave"], "banda")
+        self._config("burbujas")
+        self.capa._actualizar(self._pieza())
+        self.assertEqual(self.escena.estilos[-1]["clave"], "tarjeta")
+
+    def test_p2_ocultar_sigue_al_diseno_guardado(self):
+        self._config("tarjetas")
+        self.capa._mostrar(self._pieza())
+        vistos = []
+        original = capa_video.ordenes_animador.salida
+
+        def salida(elemento, estilo, ancho, alto):
+            vistos.append(estilo["clave"])
+            return original(elemento, estilo, ancho, alto)
+
+        self._config("burbujas")
+        with mock.patch.object(capa_video.ordenes_animador, "salida",
+                               side_effect=salida):
+            self.capa._ocultar(self._pieza())
+        self.assertEqual(vistos, ["tarjeta"])
+
+    def test_p3_un_tipo_con_estilo_elegido_no_cambia(self):
+        self._config("burbujas")
+        for tipo in ("comando", "disparador", "mensaje", "encuesta",
+                     "meta"):
+            with self.subTest(tipo=tipo):
+                self.capa._mostrar(self._pieza(tipo, "banda"))
+                self.assertEqual(self.escena.estilos[-1]["clave"], "banda")
 
 
 class TestRespuestaDeComando(Base):

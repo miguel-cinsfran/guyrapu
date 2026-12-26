@@ -313,7 +313,7 @@ class TestCuadro(BaseVentana):
     def test_p3_la_eleccion_empieza_por_el_predeterminado(self):
         cuadro = self._cuadro()
         self.assertEqual(cuadro.cho_estilo.GetString(0),
-                         "Predeterminado (Clásico)")
+                         "Predeterminado (Banda)")
         self.assertEqual(cuadro.cho_estilo.GetSelection(), 0)
         self.assertEqual(cuadro.datos()["estilo"], "")
 
@@ -507,6 +507,16 @@ class TestAcciones(BaseVentana):
         with mock.patch.object(comandos_ventana, "anunciar") as decir:
             panel._escuchar()
         self.assertIn("estilo Banda", decir.call_args.args[0])
+
+    def test_p4_escuchar_sigue_al_diseno_del_chat(self):
+        paths.config_ini().write_text(
+            "[overlay]\ndiseno_chat = burbujas\n", encoding="utf-8")
+        panel = self._panel([_datos(
+            "A", alias=[], respuesta="Hola", estilo="")])
+        panel.lista.SetSelection(self._indice(panel, "A"))
+        with mock.patch.object(comandos_ventana, "anunciar") as decir:
+            panel._escuchar()
+        self.assertIn("estilo Tarjeta", decir.call_args.args[0])
 
     def test_eliminar_pide_confirmacion_con_no_predeterminado(self):
         panel = self._panel([_datos("A"), _datos("B")])

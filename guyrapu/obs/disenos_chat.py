@@ -29,6 +29,7 @@ class DisenoChat:
     clave: str
     nombre: str
     descripcion: str
+    estilo_avisos: str
     base: str = ""
     valores: dict | None = None
 
@@ -52,6 +53,7 @@ DISENOS: tuple[DisenoChat, ...] = (
             "distinguen en dorado. Se ve ordenado y moderno, y deja ver el "
             "vídeo detrás."
         ),
+        "banda",
     ),
     DisenoChat(
         SUBTITULOS,
@@ -63,6 +65,7 @@ DISENOS: tuple[DisenoChat, ...] = (
             "color. Los Super Chats y los regalos se distinguen en dorado. "
             "Es el diseño que menos tapa y el más sobrio."
         ),
+        "clasico",
     ),
     DisenoChat(
         BURBUJAS,
@@ -75,6 +78,7 @@ DISENOS: tuple[DisenoChat, ...] = (
             "oscuro. Los Super Chats y los regalos se distinguen en dorado. "
             "Se ve cercano y alegre, y es el que más llama la atención."
         ),
+        "tarjeta",
     ),
 )
 
@@ -108,10 +112,16 @@ PARES_CONTRASTE = {
 def todos(propios=()) -> tuple[DisenoChat, ...]:
     """Los de fábrica y los propios, en orden, como una sola lista."""
     propios = propios or ()
-    return (*DISENOS, *(DisenoChat(
-        propio["clave"], propio["nombre"], propio["descripcion"],
-        propio.get("base", ""), dict(propio.get("valores", {})))
-        for propio in propios))
+    resultado = list(DISENOS)
+    for propio in propios:
+        base = propio.get("base", "")
+        de_fabrica = next((diseno for diseno in DISENOS
+                           if diseno.clave == base), DISENOS[0])
+        resultado.append(DisenoChat(
+            propio["clave"], propio["nombre"], propio["descripcion"],
+            de_fabrica.estilo_avisos, base,
+            dict(propio.get("valores", {}))))
+    return tuple(resultado)
 
 
 def clave_valida(clave, propios=()) -> str:

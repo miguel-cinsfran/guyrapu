@@ -111,7 +111,7 @@ class TestCampos(BaseCuadro):
     def test_p3_la_eleccion_empieza_por_el_predeterminado(self):
         cuadro = self._cuadro()
         self.assertEqual(cuadro.cho_estilo.GetString(0),
-                         "Predeterminado (Clásico)")
+                         "Predeterminado (Banda)")
         self.assertEqual(cuadro.cho_estilo.GetSelection(), 0)
         self.assertEqual(cuadro.datos()["estilo"], "")
 

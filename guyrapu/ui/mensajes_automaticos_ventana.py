@@ -14,7 +14,7 @@ from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.capture import programados
 from guyrapu.interaction import coleccion, descripcion_disparador, paquetes
-from guyrapu.obs import estilos_aviso
+from guyrapu.obs import estilo_segun_chat, estilos_aviso
 from guyrapu.ui import botonera
 from guyrapu.ui import confirmar
 from guyrapu.ui import mensaje_automatico_cuadro, probar_aviso
@@ -224,7 +224,7 @@ class PanelMensajesAutomaticos(wx.Panel):
             anunciar(" ".join(parte for parte in (texto, medio) if parte))
             return
         usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        por_tipo = estilos_aviso.cargar_por_tipo(paths.estilos_avisos())
+        por_tipo = estilo_segun_chat.predeterminados()
         estilo = estilos_aviso.buscar_para(
             mensaje.get("estilo", ""), "mensaje", usuario, por_tipo)
         anunciar(_("{texto}. Estilo: {estilo}.").format(
@@ -241,7 +241,7 @@ class PanelMensajesAutomaticos(wx.Panel):
             probar_aviso.probar(None, None, al_chat=texto)
             return
         usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        por_tipo = estilos_aviso.cargar_por_tipo(paths.estilos_avisos())
+        por_tipo = estilo_segun_chat.predeterminados()
         estilo = estilos_aviso.buscar_para(
             mensaje.get("estilo", ""), "mensaje", usuario, por_tipo)
         if mensaje.get("destino") == "ambos":

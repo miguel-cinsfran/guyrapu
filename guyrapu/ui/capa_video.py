@@ -21,7 +21,7 @@ from guyrapu.interaction.cola_pantalla import ColaPantalla, Pieza
 from guyrapu.music import atenuacion
 from guyrapu.obs import animador as animador_obs
 from guyrapu.obs import escena_guyrapu, estilos_aviso, medio_obs, obs_cliente
-from guyrapu.obs import ordenes_animador, revision_tarjeta
+from guyrapu.obs import estilo_segun_chat, ordenes_animador, revision_tarjeta
 from guyrapu.ui.accesibilidad import anunciar, anunciar_con_sonido
 
 
@@ -273,11 +273,14 @@ class CapaVideo:
             else:
                 wx.CallAfter(self._oculta, orden.pieza)
 
-    def _mostrar(self, pieza):
+    def _estilo(self, pieza):
         usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        por_tipo = estilos_aviso.cargar_por_tipo(paths.estilos_avisos())
-        estilo = estilos_aviso.buscar_para(
+        por_tipo = estilo_segun_chat.predeterminados()
+        return estilos_aviso.buscar_para(
             pieza.datos.get("estilo", ""), pieza.tipo, usuario, por_tipo)
+
+    def _mostrar(self, pieza):
+        estilo = self._estilo(pieza)
         self._asegurar()
         medio = pieza.datos.get("medio")
         if medio:
@@ -300,10 +303,7 @@ class CapaVideo:
             raise RuntimeError("OBS no terminó la entrada de la tarjeta")
 
     def _actualizar(self, pieza):
-        usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        por_tipo = estilos_aviso.cargar_por_tipo(paths.estilos_avisos())
-        estilo = estilos_aviso.buscar_para(
-            pieza.datos.get("estilo", ""), pieza.tipo, usuario, por_tipo)
+        estilo = self._estilo(pieza)
         self._asegurar()
         self._escena.mostrar(pieza.texto, estilo)
 
@@ -313,10 +313,7 @@ class CapaVideo:
             self._escena.ocultar()
             self._soltar(pieza)
             return
-        usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        por_tipo = estilos_aviso.cargar_por_tipo(paths.estilos_avisos())
-        estilo = estilos_aviso.buscar_para(
-            pieza.datos.get("estilo", ""), pieza.tipo, usuario, por_tipo)
+        estilo = self._estilo(pieza)
         if not self._animar(ordenes_animador.salida(
                 self._elemento, estilo, self._ancho, self._alto)):
             raise RuntimeError("OBS no terminó la salida de la tarjeta")

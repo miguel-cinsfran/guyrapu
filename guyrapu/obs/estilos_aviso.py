@@ -334,13 +334,12 @@ def cargar_estilos(ruta) -> list[dict]:
 
 
 def cargar_por_tipo(ruta) -> dict:
-    """El estilo predeterminado de cada tipo; Clásico si no hay otro."""
+    """El estilo marcado de cada tipo; vacío si sigue al diseño del chat."""
     _estilos, por_tipo = _leer_datos(ruta)
     resultado = {}
     for tipo, _nombre in TIPOS:
         valor = por_tipo.get(tipo)
-        resultado[tipo] = (valor if isinstance(valor, str) and valor
-                           else "clasico")
+        resultado[tipo] = valor if isinstance(valor, str) else ""
     return resultado
 
 
