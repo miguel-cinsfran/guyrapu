@@ -761,7 +761,8 @@ class TestApp(unittest.TestCase):
                           resultado.app.ordenes)
         # Los cuadros que se cierran con su propia tecla dejan abierta la
         # ventana desde la que se abrieron, y se pide cerrar esa.
-        solos = {"comando": "Interacción", "disparador": "Interacción"}
+        solos = dict.fromkeys(("comando", "disparador", "mensaje", "encuesta",
+                               "meta", "estilo"), "Interacción")
         self.assertEqual(
             [datos["ventana"] for orden, datos in resultado.app.ordenes
              if orden == "cerrar_ventana"],

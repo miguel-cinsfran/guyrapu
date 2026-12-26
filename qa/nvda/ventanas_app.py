@@ -131,6 +131,25 @@ _PAGINAS_SIMPLES = {
 }
 
 
+def _cuadro(nombre, pagina, titulo, primero):
+    """El cuadro que abre Agregar en una página de Interacción.
+
+    Se cierra con Alt+C, y el foco vuelve a Agregar.
+    """
+    return {
+        "nombre": nombre,
+        "menu": "Interacción > Abrir Interacción…",
+        "titulo": titulo,
+        "titulo_menu": "Interacción",
+        "primero": primero,
+        "pagina": pagina,
+        "pulsar": "Agregar",
+        "acciones": [
+            {"gesto": "alt+c", "espera": "Agregar", "cierra": True},
+        ],
+    }
+
+
 def _pagina(nombre, **extra):
     """La entrada de una página de Preferencias de las simples."""
     primero, pagina = _PAGINAS_SIMPLES[nombre]
@@ -291,18 +310,12 @@ VENTANAS = (
                     "usa Agregar."),
         "pagina": "Medios",
     },
-    {
-        "nombre": "disparador",
-        "menu": "Interacción > Abrir Interacción…",
-        "titulo": "Agregar alerta",
-        "titulo_menu": "Interacción",
-        "primero": "Nombre",
-        "pagina": "Alertas",
-        "pulsar": "Agregar",
-        "acciones": [
-            {"gesto": "alt+c", "espera": "Agregar", "cierra": True},
-        ],
-    },
+    _cuadro("disparador", "Alertas", "Agregar alerta", "Nombre"),
+    _cuadro("mensaje", "Mensajes automáticos", "Agregar mensaje automático",
+            "Nombre del mensaje"),
+    _cuadro("encuesta", "Encuestas", "Agregar encuesta", "Pregunta"),
+    _cuadro("meta", "Metas", "Agregar meta", "Nombre"),
+    _cuadro("estilo", "Estilos", "Agregar estilo del vídeo", "Nombre"),
     _pagina("preferencias_interfaz"),
     {
         "nombre": "preferencias_sonidos",

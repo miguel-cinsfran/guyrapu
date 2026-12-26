@@ -77,7 +77,8 @@ class TestVentanas(unittest.TestCase):
              ["preferencias", "interaccion", "comandos", "comando", "estilos",
               "historial", "descargas", "musica", "ia", "voces", "obs",
               "ensayo", "palabras", "encuestas", "preguntas",
-              "medios", "disparador", "preferencias_interfaz",
+              "medios", "disparador", "mensaje", "encuesta", "meta",
+              "estilo", "preferencias_interfaz",
               "preferencias_sonidos",
              "preferencias_atajos", "preferencias_voces",
              "preferencias_lectura", "preferencias_cola_de_lectura",
@@ -114,7 +115,7 @@ class TestVentanas(unittest.TestCase):
             self.assertTrue(all(entrada[clave]
                                 for clave in ("nombre", "menu", "titulo")))
         self.assertEqual(
-            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 36)
+            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 40)
         self.assertEqual(ventanas_app.VENTANAS[0]["titulo"], "Preferencias")
         self.assertEqual(ventanas_app.VENTANAS[0]["primero"], "General")
         self.assertEqual(ventanas_app.VENTANAS[1]["titulo"], "Interacción")
@@ -207,11 +208,12 @@ class TestVentanas(unittest.TestCase):
         self.assertIn(accion["espera"],
                       comandos.validar(comandos.Comando("", (), ""), ()))
 
-    def test_comando_y_disparador_cierran_con_alt_c_y_esperan_agregar(self):
+    def test_los_cuadros_de_interaccion_cierran_con_alt_c_y_esperan_agregar(self):
         por_nombre = {entrada["nombre"]: entrada
                       for entrada in ventanas_app.VENTANAS}
         cierre = {"gesto": "alt+c", "espera": "Agregar", "cierra": True}
-        for nombre in ("comando", "disparador"):
+        for nombre in ("comando", "disparador", "mensaje", "encuesta",
+                       "meta", "estilo"):
             with self.subTest(nombre=nombre):
                 acciones = por_nombre[nombre]["acciones"]
                 self.assertEqual(acciones[-1], cierre)
