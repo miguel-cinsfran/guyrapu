@@ -1,0 +1,40 @@
+tecla=space fase=pulsar dijo='Agregar estilo del vídeo diálogo Nombre:\nFuente:\nTamaño (% del lado menor del vídeo):\nColor del texto:\nColor del contorno:\nColor del fondo:\nDuración de la entrada:\nDuración de la salida: Nombre edición Alt+ n en blanco' foco={nombre='Nombre', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
+tecla=tab fase=ida dijo='Fuente cuadro combinado Segoe UI contraído Alt+ f' foco={nombre='Fuente', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Segoe UI', atajo='Alt+f'}
+tecla=tab fase=ida dijo='Tamaño (% del lado menor del vídeo) edición seleccionado 5.0' foco={nombre='Tamaño (% del lado menor del vídeo)', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='5.0', atajo=''}
+tecla=tab fase=ida dijo='Negrita casilla de verificación marcado Alt+ g' foco={nombre='Negrita', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+g'}
+tecla=tab fase=ida dijo='Color del texto cuadro combinado Blanco contraído Alt+ x' foco={nombre='Color del texto', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Blanco', atajo='Alt+x'}
+tecla=tab fase=ida dijo='Color del contorno cuadro combinado Negro contraído Alt+ o' foco={nombre='Color del contorno', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Negro', atajo='Alt+o'}
+tecla=tab fase=ida dijo='Ancho del contorno: edición Alt+ h seleccionado 4' foco={nombre='Ancho del contorno:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='4', atajo='Alt+h'}
+tecla=tab fase=ida dijo='Color del fondo cuadro combinado Negro contraído Alt+ d' foco={nombre='Color del fondo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Negro', atajo='Alt+d'}
+tecla=tab fase=ida dijo='Opacidad del fondo: edición Alt+ p seleccionado 0' foco={nombre='Opacidad del fondo:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='0', atajo='Alt+p'}
+tecla=tab fase=ida dijo='Alineación: cuadro combinado Izquierda contraído Alt+ l' foco={nombre='Alineación:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Izquierda', atajo='Alt+l'}
+tecla=tab fase=ida dijo='Zona: cuadro combinado Según la orientación del vídeo contraído Alt+ z' foco={nombre='Zona:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Según la orientación del vídeo', atajo='Alt+z'}
+tecla=tab fase=ida dijo='Animación de entrada: cuadro combinado Fundido al subir contraído Alt+ e' foco={nombre='Animación de entrada:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Fundido al subir', atajo='Alt+e'}
+tecla=tab fase=ida dijo='Duración de la entrada edición seleccionado 350' foco={nombre='Duración de la entrada', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='350', atajo=''}
+tecla=tab fase=ida dijo='Animación de salida: cuadro combinado Fundido contraído Alt+ s' foco={nombre='Animación de salida:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Fundido', atajo='Alt+s'}
+tecla=tab fase=ida dijo='Duración de la salida edición seleccionado 250' foco={nombre='Duración de la salida', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='250', atajo=''}
+tecla=tab fase=ida dijo='Esquinas redondeadas casilla de verificación sin marcar Alt+ q' foco={nombre='Esquinas redondeadas', rol='CHECKBOX', estados=['FOCUSABLE'], valor='', atajo='Alt+q'}
+tecla=tab fase=ida dijo='Sombra casilla de verificación sin marcar Alt+ m' foco={nombre='Sombra', rol='CHECKBOX', estados=['FOCUSABLE'], valor='', atajo='Alt+m'}
+tecla=tab fase=ida dijo='Aceptar botón Alt+ a' foco={nombre='Aceptar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
+tecla=tab fase=ida dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
+tecla=tab fase=ida dijo='Nombre edición Alt+ n en blanco' foco={nombre='Nombre', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
+tecla=shift+tab fase=vuelta dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
+tecla=shift+tab fase=vuelta dijo='Aceptar botón Alt+ a' foco={nombre='Aceptar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
+tecla=shift+tab fase=vuelta dijo='Sombra casilla de verificación sin marcar Alt+ m' foco={nombre='Sombra', rol='CHECKBOX', estados=['FOCUSABLE'], valor='', atajo='Alt+m'}
+tecla=shift+tab fase=vuelta dijo='Esquinas redondeadas casilla de verificación sin marcar Alt+ q' foco={nombre='Esquinas redondeadas', rol='CHECKBOX', estados=['FOCUSABLE'], valor='', atajo='Alt+q'}
+tecla=shift+tab fase=vuelta dijo='Duración de la salida edición seleccionado 250' foco={nombre='Duración de la salida', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='250', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Animación de salida: cuadro combinado Fundido contraído Alt+ s' foco={nombre='Animación de salida:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Fundido', atajo='Alt+s'}
+tecla=shift+tab fase=vuelta dijo='Duración de la entrada edición seleccionado 350' foco={nombre='Duración de la entrada', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='350', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Animación de entrada: cuadro combinado Fundido al subir contraído Alt+ e' foco={nombre='Animación de entrada:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Fundido al subir', atajo='Alt+e'}
+tecla=shift+tab fase=vuelta dijo='Zona: cuadro combinado Según la orientación del vídeo contraído Alt+ z' foco={nombre='Zona:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Según la orientación del vídeo', atajo='Alt+z'}
+tecla=shift+tab fase=vuelta dijo='Alineación: cuadro combinado Izquierda contraído Alt+ l' foco={nombre='Alineación:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Izquierda', atajo='Alt+l'}
+tecla=shift+tab fase=vuelta dijo='Opacidad del fondo: edición Alt+ p seleccionado 0' foco={nombre='Opacidad del fondo:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='0', atajo='Alt+p'}
+tecla=shift+tab fase=vuelta dijo='Color del fondo cuadro combinado Negro contraído Alt+ d' foco={nombre='Color del fondo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Negro', atajo='Alt+d'}
+tecla=shift+tab fase=vuelta dijo='Ancho del contorno: edición Alt+ h seleccionado 4' foco={nombre='Ancho del contorno:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='4', atajo='Alt+h'}
+tecla=shift+tab fase=vuelta dijo='Color del contorno cuadro combinado Negro contraído Alt+ o' foco={nombre='Color del contorno', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Negro', atajo='Alt+o'}
+tecla=shift+tab fase=vuelta dijo='Color del texto cuadro combinado Blanco contraído Alt+ x' foco={nombre='Color del texto', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Blanco', atajo='Alt+x'}
+tecla=shift+tab fase=vuelta dijo='Negrita casilla de verificación marcado Alt+ g' foco={nombre='Negrita', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+g'}
+tecla=shift+tab fase=vuelta dijo='Tamaño (% del lado menor del vídeo) edición seleccionado 5.0' foco={nombre='Tamaño (% del lado menor del vídeo)', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='5.0', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Fuente cuadro combinado Segoe UI contraído Alt+ f' foco={nombre='Fuente', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Segoe UI', atajo='Alt+f'}
+tecla=shift+tab fase=vuelta dijo='Nombre edición Alt+ n en blanco' foco={nombre='Nombre', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
+tecla=alt+c fase=accion dijo='Interacción diálogo Estilos del vídeo: Agregar botón Alt+ g' foco={nombre='Agregar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'} espera='Agregar' oída=True
