@@ -1,0 +1,26 @@
+tecla=space fase=pulsar dijo='Agregar mensaje automático diálogo Nombre:\nContenido\nTexto:\nMostrar en:\nMedio:\nEstilo: Nombre del mensaje edición Alt+ n en blanco' foco={nombre='Nombre del mensaje', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
+tecla=tab fase=ida dijo='Texto edición Alt+ t en blanco' foco={nombre='Texto', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+t'}
+tecla=tab fase=ida dijo='Mostrar en cuadro combinado Chat contraído Alt+ m' foco={nombre='Mostrar en', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Chat', atajo='Alt+m'}
+tecla=tab fase=ida dijo='Medio cuadro combinado Ninguno contraído Alt+ d' foco={nombre='Medio', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Ninguno', atajo='Alt+d'}
+tecla=tab fase=ida dijo='Segundos en pantalla: edición Alt+ s seleccionado 10' foco={nombre='Segundos en pantalla:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo='Alt+s'}
+tecla=tab fase=ida dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+e'}
+tecla=tab fase=ida dijo='Intervalo mínimo, en minutos: edición Alt+ í seleccionado 10' foco={nombre='Intervalo mínimo, en minutos:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo='Alt+í'}
+tecla=tab fase=ida dijo='Intervalo máximo, en minutos: edición Alt+ x seleccionado 10' foco={nombre='Intervalo máximo, en minutos:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo='Alt+x'}
+tecla=tab fase=ida dijo='Mensajes del chat entre uno y otro: edición Alt+ h seleccionado 0' foco={nombre='Mensajes del chat entre uno y otro:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='0', atajo='Alt+h'}
+tecla=tab fase=ida dijo='Activo casilla de verificación marcado Alt+ v' foco={nombre='Activo', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+v'}
+tecla=tab fase=ida dijo='Aceptar botón Alt+ a' foco={nombre='Aceptar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
+tecla=tab fase=ida dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
+tecla=tab fase=ida dijo='Nombre del mensaje edición Alt+ n en blanco' foco={nombre='Nombre del mensaje', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
+tecla=shift+tab fase=vuelta dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
+tecla=shift+tab fase=vuelta dijo='Aceptar botón Alt+ a' foco={nombre='Aceptar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
+tecla=shift+tab fase=vuelta dijo='Activo casilla de verificación marcado Alt+ v' foco={nombre='Activo', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+v'}
+tecla=shift+tab fase=vuelta dijo='Mensajes del chat entre uno y otro: edición Alt+ h seleccionado 0' foco={nombre='Mensajes del chat entre uno y otro:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='0', atajo='Alt+h'}
+tecla=shift+tab fase=vuelta dijo='Intervalo máximo, en minutos: edición Alt+ x seleccionado 10' foco={nombre='Intervalo máximo, en minutos:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo='Alt+x'}
+tecla=shift+tab fase=vuelta dijo='Intervalo mínimo, en minutos: edición Alt+ í seleccionado 10' foco={nombre='Intervalo mínimo, en minutos:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo='Alt+í'}
+tecla=shift+tab fase=vuelta dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+e'}
+tecla=shift+tab fase=vuelta dijo='Segundos en pantalla: edición Alt+ s seleccionado 10' foco={nombre='Segundos en pantalla:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo='Alt+s'}
+tecla=shift+tab fase=vuelta dijo='Medio cuadro combinado Ninguno contraído Alt+ d' foco={nombre='Medio', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Ninguno', atajo='Alt+d'}
+tecla=shift+tab fase=vuelta dijo='Mostrar en cuadro combinado Chat contraído Alt+ m' foco={nombre='Mostrar en', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Chat', atajo='Alt+m'}
+tecla=shift+tab fase=vuelta dijo='Texto edición Alt+ t en blanco' foco={nombre='Texto', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+t'}
+tecla=shift+tab fase=vuelta dijo='Nombre del mensaje edición Alt+ n en blanco' foco={nombre='Nombre del mensaje', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
+tecla=alt+c fase=accion dijo='Interacción diálogo Los mensajes automáticos se muestran a intervalos en el chat del directo, en el vídeo\no en los dos. Para el chat se necesita la sesión de Google iniciada y un directo de\nYouTube conectado. El intervalo mínimo es de 5 minutos y cada mensaje admite 200\ncaracteres. YouTube suele bloquear los enlaces en el chat: escribe el nombre de\nusuario en lugar del enlace completo.\nLista de mensajes: Agregar botón Alt+ g' foco={nombre='Agregar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'} espera='Agregar' oída=True

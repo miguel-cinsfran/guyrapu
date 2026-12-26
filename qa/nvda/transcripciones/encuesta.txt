@@ -1,0 +1,18 @@
+tecla=space fase=pulsar dijo='Agregar encuesta diálogo Pregunta:\nRespuestas, una por línea:\nDuración:\nMostrar resultado en:\nEstilo: Pregunta edición Alt+ p en blanco' foco={nombre='Pregunta', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+p'}
+tecla=tab fase=ida dijo='Respuestas, una por línea edición multilínea Alt+ r en blanco' foco={nombre='Respuestas, una por línea', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE'], valor='', atajo='Alt+r'}
+tecla=tab fase=ida dijo='Duración cuadro combinado 2 minutos contraído Alt+ d' foco={nombre='Duración', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='2 minutos', atajo='Alt+d'}
+tecla=tab fase=ida dijo='Mostrar resultado en cuadro combinado Vídeo contraído Alt+ m' foco={nombre='Mostrar resultado en', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Vídeo', atajo='Alt+m'}
+tecla=tab fase=ida dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+e'}
+tecla=tab fase=ida dijo='Avisar cuando quedan 10 segundos y cuando cambia quién gana casilla de verificación marcado Alt+ q' foco={nombre='Avisar cuando quedan 10 segundos y cuando cambia quién gana', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+q'}
+tecla=tab fase=ida dijo='Aceptar botón Alt+ a' foco={nombre='Aceptar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
+tecla=tab fase=ida dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
+tecla=tab fase=ida dijo='Pregunta edición Alt+ p en blanco' foco={nombre='Pregunta', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+p'}
+tecla=shift+tab fase=vuelta dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
+tecla=shift+tab fase=vuelta dijo='Aceptar botón Alt+ a' foco={nombre='Aceptar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
+tecla=shift+tab fase=vuelta dijo='Avisar cuando quedan 10 segundos y cuando cambia quién gana casilla de verificación marcado Alt+ q' foco={nombre='Avisar cuando quedan 10 segundos y cuando cambia quién gana', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+q'}
+tecla=shift+tab fase=vuelta dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ e' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+e'}
+tecla=shift+tab fase=vuelta dijo='Mostrar resultado en cuadro combinado Vídeo contraído Alt+ m' foco={nombre='Mostrar resultado en', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Vídeo', atajo='Alt+m'}
+tecla=shift+tab fase=vuelta dijo='Duración cuadro combinado 2 minutos contraído Alt+ d' foco={nombre='Duración', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='2 minutos', atajo='Alt+d'}
+tecla=shift+tab fase=vuelta dijo='Respuestas, una por línea edición multilínea Alt+ r en blanco' foco={nombre='Respuestas, una por línea', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE'], valor='', atajo='Alt+r'}
+tecla=shift+tab fase=vuelta dijo='Pregunta edición Alt+ p en blanco' foco={nombre='Pregunta', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+p'}
+tecla=alt+c fase=accion dijo='Interacción diálogo Lista de encuestas: Agregar botón Alt+ g' foco={nombre='Agregar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'} espera='Agregar' oída=True
