@@ -181,8 +181,7 @@ VENTANAS = (
         "nombre": "estilos",
         "menu": "Interacción > Estilos del vídeo…",
         "titulo": "Interacción",
-        "primero": ("Clásico (de fábrica), predeterminado de comandos, alertas, "
-                    "mensajes automáticos, encuestas, metas y preguntas"),
+        "primero": "Clásico (de fábrica)",
     },
     {
         "nombre": "historial",
