@@ -156,6 +156,9 @@ class BaseInstalador(unittest.TestCase):
             except Exception:
                 pass
 
+
+class TestInstalador(BaseInstalador):
+
     def test_exito(self):
         foto_datos = _foto(self.instalacion / "data")
         self.assertEqual(set(foto_datos), {"config.ini"})

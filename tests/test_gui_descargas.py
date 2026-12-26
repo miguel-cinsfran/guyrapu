@@ -1549,8 +1549,7 @@ def _respuesta_contenido(ids=("a", "b"), titulo="Una lista", total=2):
         [_resultado_busqueda(i) for i in ids], "", False, titulo, total)
 
 
-@unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
-class TestMenuYVistaBuscador(unittest.TestCase):
+class BaseMenuYVistaBuscador(unittest.TestCase):
 
     def setUp(self):
         self.app = app_de_prueba()
@@ -1648,6 +1647,38 @@ class TestMenuYVistaBuscador(unittest.TestCase):
                 mock.patch.object(lista_acciones, "anunciar"):
             pagina._lista_acciones._abrir_menu()
         return etiquetas
+
+    def _evento_espacio(self, ctrl=False, mayus=False, alt=False):
+        evento = mock.Mock()
+        evento.GetKeyCode.return_value = wx.WXK_SPACE
+        evento.ControlDown.return_value = ctrl
+        evento.ShiftDown.return_value = mayus
+        evento.AltDown.return_value = alt
+        return evento
+
+    def _espias(self):
+        parche_anunciar = mock.patch.object(buscador_escucha, "anunciar")
+        anunciar = parche_anunciar.start()
+        self.addCleanup(parche_anunciar.stop)
+        parche_sonido = mock.patch.object(buscador_escucha._snd, "reproducir")
+        sonido = parche_sonido.start()
+        self.addCleanup(parche_sonido.stop)
+        return anunciar, sonido
+
+    def _teclear(self, resultado, musica, indice=0):
+        buscador = buscador_escucha.EscuchaBuscador(musica)
+        return buscador.al_teclear(
+            self._evento_espacio(), _ListaFalsa(indice), [resultado])
+
+    def _pagina_buscada_con_musica(self, items, musica=None):
+        self._buscar(items)
+        dialogo = self._dialogo(
+            musica=musica if musica is not None else _MusicaFalsa())
+        return dialogo, self._pagina_buscada(dialogo, items)
+
+
+@unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
+class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
 
     def test_menu_dispara_cada_comando(self):
         items = [_resultado_busqueda("v"), _resultado_lista()]
@@ -2220,36 +2251,8 @@ class _ListaFalsa:
 
 
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
-class TestEscuchaPrevia(TestMenuYVistaBuscador):
+class TestEscuchaPrevia(BaseMenuYVistaBuscador):
     """Escuchar un resultado del buscador desde la música."""
-
-    def _evento_espacio(self, ctrl=False, mayus=False, alt=False):
-        evento = mock.Mock()
-        evento.GetKeyCode.return_value = wx.WXK_SPACE
-        evento.ControlDown.return_value = ctrl
-        evento.ShiftDown.return_value = mayus
-        evento.AltDown.return_value = alt
-        return evento
-
-    def _espias(self):
-        parche_anunciar = mock.patch.object(buscador_escucha, "anunciar")
-        anunciar = parche_anunciar.start()
-        self.addCleanup(parche_anunciar.stop)
-        parche_sonido = mock.patch.object(buscador_escucha._snd, "reproducir")
-        sonido = parche_sonido.start()
-        self.addCleanup(parche_sonido.stop)
-        return anunciar, sonido
-
-    def _teclear(self, resultado, musica, indice=0):
-        buscador = buscador_escucha.EscuchaBuscador(musica)
-        return buscador.al_teclear(
-            self._evento_espacio(), _ListaFalsa(indice), [resultado])
-
-    def _pagina_buscada_con_musica(self, items, musica=None):
-        self._buscar(items)
-        dialogo = self._dialogo(
-            musica=musica if musica is not None else _MusicaFalsa())
-        return dialogo, self._pagina_buscada(dialogo, items)
 
     def test_p1_espacio_reproduce_el_tema_sin_leer_el_enlace(self):
         musica = _MusicaFalsa()

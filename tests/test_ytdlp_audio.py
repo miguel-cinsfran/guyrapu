@@ -11,7 +11,7 @@ from unittest import mock
 from guyrapu.downloads import ytdlp_bin
 
 
-class PruebasDescargarAudio(unittest.TestCase):
+class BaseDescargarAudio(unittest.TestCase):
 
     def setUp(self):
         self.temporal = tempfile.TemporaryDirectory()
@@ -31,6 +31,9 @@ class PruebasDescargarAudio(unittest.TestCase):
         proceso.returncode = codigo
         proceso.kill = mock.Mock()
         return proceso
+
+
+class PruebasDescargarAudio(BaseDescargarAudio):
 
     def test_sin_ejecutable_no_inicia_subproceso(self):
         with mock.patch.object(ytdlp_bin, "ruta_ytdlp", return_value=None), \
@@ -130,7 +133,7 @@ class PruebasDescargarAudio(unittest.TestCase):
         cortar.assert_called_once_with(proceso)
 
 
-class PruebasRamasDescargarAudio(PruebasDescargarAudio):
+class PruebasRamasDescargarAudio(BaseDescargarAudio):
     """Caracterización de las ramas que la cobertura del 16/10/2026 mostró
     sin ejecutar en descargar_audio: se fijan contra el código de hoy."""
 

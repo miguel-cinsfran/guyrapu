@@ -243,8 +243,7 @@ class TestConectarConEnsayo(Base):
         frame.on_conectar_cb.assert_not_called()
 
 
-class TestMensajeEnLaListaDelChat(Base):
-    """El mensaje de la ventana recorre el encolado y el volcado del chat."""
+class BaseMensajeEnLaListaDelChat(Base):
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -279,6 +278,10 @@ class TestMensajeEnLaListaDelChat(Base):
             self._pulsar(ventana.btn_enviar)
             frame.chat_vivo.volcar_ya()
         return frame.lista_chat
+
+
+class TestMensajeEnLaListaDelChat(BaseMensajeEnLaListaDelChat):
+    """El mensaje de la ventana recorre el encolado y el volcado del chat."""
 
     def test_en_ensayo_el_mensaje_aparece_en_la_lista_del_chat(self):
         frame = self._frame_con_chat(ensayo=True)
@@ -371,7 +374,7 @@ class TestResultados(Base):
              "12:30:05 hola: Nada respondió: el comando hola está en pausa."])
 
 
-class TestResultadoDesdeLaVentana(TestMensajeEnLaListaDelChat):
+class TestResultadoDesdeLaVentana(BaseMensajeEnLaListaDelChat):
 
     def test_un_super_chat_con_una_alerta_anuncia_y_deja_la_respuesta(self):
         disparadores_guardados.guardar(paths.disparadores(), [{
