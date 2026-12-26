@@ -23,7 +23,8 @@ from unittest import mock
 
 from guyrapu.ai import claves
 from guyrapu.core import config_predeterminada, migracion_nombre, paths
-from guyrapu.ui import accesibilidad, gui
+from guyrapu.interaction import comandos
+from guyrapu.ui import accesibilidad, comando_cuadro, gui
 from guyrapu.voice import sound_player
 from qa.nvda import app, recorrido, ventanas_app
 
@@ -73,7 +74,7 @@ class TestVentanas(unittest.TestCase):
     def test_la_tabla_tiene_una_entrada_por_ventana_con_sus_campos(self):
         self.assertEqual(
             [entrada["nombre"] for entrada in ventanas_app.VENTANAS],
-             ["preferencias", "interaccion", "comandos", "estilos",
+             ["preferencias", "interaccion", "comandos", "comando", "estilos",
               "historial", "descargas", "musica", "ia", "voces", "obs",
               "ensayo", "palabras", "encuestas", "preguntas",
               "medios", "disparador", "preferencias_interfaz",
@@ -113,7 +114,7 @@ class TestVentanas(unittest.TestCase):
             self.assertTrue(all(entrada[clave]
                                 for clave in ("nombre", "menu", "titulo")))
         self.assertEqual(
-            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 35)
+            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 36)
         self.assertEqual(ventanas_app.VENTANAS[0]["titulo"], "Preferencias")
         self.assertEqual(ventanas_app.VENTANAS[0]["primero"], "General")
         self.assertEqual(ventanas_app.VENTANAS[1]["titulo"], "Interacción")
@@ -194,6 +195,17 @@ class TestVentanas(unittest.TestCase):
         self.assertEqual(disparador["pagina"], "Alertas")
         self.assertEqual(disparador["pulsar"], "Agregar")
         self.assertEqual(disparador["primero"], "Nombre")
+
+    def test_el_cuadro_de_un_comando_prueba_aceptar_sin_palabra(self):
+        entrada = next(item for item in ventanas_app.VENTANAS
+                       if item["nombre"] == "comando")
+        self.assertEqual(entrada["titulo"], comando_cuadro.TITULO_AGREGAR)
+        self.assertEqual(entrada["titulo_menu"], "Interacción")
+        self.assertEqual(entrada["pulsar"], "Agregar")
+        accion, = entrada["acciones"]
+        self.assertEqual(accion["control"], "Aceptar")
+        self.assertIn(accion["espera"],
+                      comandos.validar(comandos.Comando("", (), ""), ()))
 
     def test_historial_activa_conectar_y_eliminar_con_el_vacio(self):
         historial = next(entrada for entrada in ventanas_app.VENTANAS

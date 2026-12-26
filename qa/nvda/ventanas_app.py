@@ -166,6 +166,17 @@ VENTANAS = (
         "primero": "!commands, en el vídeo, todos",
     },
     {
+        "nombre": "comando",
+        "menu": "Interacción > Comandos del chat…",
+        "titulo": "Agregar comando",
+        "titulo_menu": "Interacción",
+        "primero": "Palabra",
+        "pulsar": "Agregar",
+        "acciones": [
+            {"control": "Aceptar", "espera": "El comando necesita un nombre"},
+        ],
+    },
+    {
         "nombre": "estilos",
         "menu": "Interacción > Estilos del vídeo…",
         "titulo": "Interacción",
