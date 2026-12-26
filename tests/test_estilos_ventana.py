@@ -21,6 +21,7 @@ from guyrapu.ui import estilo_cuadro, estilos_ventana
 from guyrapu.ui.lista_acciones import clave_de_tecla
 from tests.letras_acceso import letras_repetidas
 from tests.rutas_temporales import redirigir_rutas
+from tests.test_nombre_msaa import _accesible
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 MOTIVO_FABRICA = ("Los estilos de fábrica no se cambian. Usa Duplicar para "
@@ -434,6 +435,18 @@ class TestCuadro(BaseVentana):
         for esperado, control in nombres.items():
             with self.subTest(rotulo=esperado):
                 self.assertEqual(control.GetName(), esperado)
+
+    def test_el_campo_que_toma_el_foco_en_los_decimales_tiene_nombre(self):
+        cuadro = self._cuadro(_estilo("Mío"))
+        for control in (cuadro.sp_tamano, cuadro.sp_ms_entrada,
+                        cuadro.sp_ms_salida):
+            with self.subTest(rotulo=control.GetName()):
+                campos = [hijo for hijo in control.GetChildren()
+                          if isinstance(hijo, wx.TextCtrl)]
+                self.assertEqual(len(campos), 1)
+                self.assertEqual(
+                    _accesible(campos[0].GetHandle()).accName(0),
+                    control.GetName())
 
     def test_p4_aceptar_guarda_cada_campo(self):
         cuadro = self._cuadro(_estilo("Mío"))

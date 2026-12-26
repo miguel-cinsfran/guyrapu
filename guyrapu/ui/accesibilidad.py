@@ -136,3 +136,16 @@ class ContadorAccesible(wx.SpinCtrl):
         self.SetSelection(0, len(self.GetTextValue()))
         event.Skip()
 
+
+class DecimalAccesible(wx.SpinCtrlDouble):
+    """Contador con decimales que dice su nombre al llegar con Tab.
+
+    El control es un contenedor: el foco lo toma el campo de texto de
+    adentro, que no hereda el nombre del contenedor ni el del rótulo.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for hijo in self.GetChildren():
+            if isinstance(hijo, wx.TextCtrl):
+                nombre_accesible(hijo, self.GetName())

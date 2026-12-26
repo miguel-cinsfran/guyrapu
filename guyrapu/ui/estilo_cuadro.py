@@ -15,8 +15,8 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import estilos_aviso
 from guyrapu.ui import confirmar, estilo_opciones, formulario, paleta, tecla_escape
-from guyrapu.ui.accesibilidad import (ContadorAccesible, anunciar,
-                                      nombre_accesible)
+from guyrapu.ui.accesibilidad import (ContadorAccesible, DecimalAccesible,
+                                      anunciar, nombre_accesible)
 from guyrapu.ui.preferencias_comun import (EleccionTexto, fila_label,
                                            nombre_de_etiqueta)
 
@@ -87,7 +87,7 @@ class DialogoEstilo(wx.Dialog):
         formulario.agregar_fila(columna, rotulo, self.cho_fuente)
 
         rotulo = fila_label(panel, _("&Tamaño (% del lado menor del vídeo):"))
-        self.sp_tamano = wx.SpinCtrlDouble(
+        self.sp_tamano = DecimalAccesible(
             panel, min=2, max=15, initial=5, inc=0.5,
             name=nombre_de_etiqueta(_("&Tamaño (% del lado menor del vídeo):")))
         self.sp_tamano.SetDigits(1)
@@ -135,7 +135,7 @@ class DialogoEstilo(wx.Dialog):
 
     def _fila_numero(self, columna, panel, rotulo, minimo, maximo, inicial):
         etiqueta = fila_label(panel, rotulo)
-        control = wx.SpinCtrlDouble(
+        control = DecimalAccesible(
             panel, min=minimo, max=maximo, initial=inicial, inc=50,
             name=nombre_de_etiqueta(rotulo))
         control.SetDigits(0)
