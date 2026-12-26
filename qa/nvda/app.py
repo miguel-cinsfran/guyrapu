@@ -288,7 +288,9 @@ def _intentar_ventana(banco, cliente, entrada, pid, catalogo, aprobar,
                     else _paginas_de_interaccion())
     opciones = {"tope": entrada["tope"]} if "tope" in entrada else {}
     datos = recorrido.conducir(cliente, datos_ventana, **opciones)
-    banco.pedir("cerrar_ventana", ventana=entrada["titulo"], tiempo=10.0)
+    cierre = recorrido.ventana_a_cerrar(entrada)
+    if cierre:
+        banco.pedir("cerrar_ventana", ventana=cierre, tiempo=10.0)
     hallazgos = reglas.analizar(datos, catalogo)
     lineas = _lineas_de_ventana(nombre, datos, hallazgos)
     texto_nuevo = transcripcion.texto(

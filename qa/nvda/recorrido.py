@@ -136,6 +136,50 @@ def _ir_a(cliente, nombre, pid, tope, lector=None) -> None:
         raise InstrumentoRoto(f"no se llegó con Tab a «{nombre}»")
 
 
+def _validar_acciones(ventana) -> None:
+    """Falla antes de mandar teclas si la tabla de acciones está mal armada."""
+    nombre = ventana.get("nombre") or ventana.get("titulo")
+    acciones = list(ventana.get("acciones") or ())
+    for indice, accion in enumerate(acciones):
+        if "control" not in accion and not accion.get("gesto"):
+            raise InstrumentoRoto(
+                f"la acción {indice + 1} de «{nombre}» no tiene control ni gesto")
+        if accion.get("cierra") and indice != len(acciones) - 1:
+            raise InstrumentoRoto(
+                f"la acción {indice + 1} de «{nombre}» declara cierra "
+                "y no es la última")
+
+
+def ventana_a_cerrar(ventana):
+    """El título que pide cerrar la tabla al terminar la ventana, o nada."""
+    acciones = list(ventana.get("acciones") or ())
+    if acciones and acciones[-1].get("cierra"):
+        return ventana.get("titulo_menu")
+    return ventana.get("titulo")
+
+
+def _accion(cliente, accion, pid, tope, lector) -> dict:
+    if "control" in accion:
+        _ir_a(cliente, accion["control"], pid, tope, lector)
+    espera = accion.get("espera")
+    marca = cliente.marca() if espera else None
+    paso = _paso(cliente, accion.get("gesto", "space"), "accion", pid)
+    if espera:
+        respuesta = cliente.esperar_frase(
+            espera, marca, float(accion.get("plazo_s", 5.0)))
+        paso["espera"] = espera
+        paso["oida"] = respuesta["oida"]
+        habla_espera = [evento for evento in respuesta["eventos"]
+                        if evento.get("tipo") == "habla"]
+        paso["espera_dicho"] = " ".join(
+            str(evento.get("texto") or "") for evento in habla_espera).strip()
+        if not paso["habla"] and respuesta["oida"]:
+            paso["habla"] = habla_espera
+            paso["foco"] = cliente.foco_completo().get("foco") or {}
+    paso["sonidos"] = lector.nuevos()
+    return paso
+
+
 def _foco_de(cliente) -> dict:
     return cliente.foco_completo().get("foco") or {}
 
@@ -202,6 +246,7 @@ def _esperar_silencio(cliente, dormir, intervalo_s=INTERVALO_SILENCIO_S,
 def conducir(cliente, ventana, tope=TOPE_PASOS, tope_foco_s=20.0,
              dormir=time.sleep) -> dict:
     """La ida, la vuelta y las acciones de una ventana ya abierta."""
+    _validar_acciones(ventana)
     pid = int(ventana["pid"])
     lector = Sonidos(os.environ.get(VAR_SONIDOS))
     lector.nuevos()
@@ -224,24 +269,7 @@ def conducir(cliente, ventana, tope=TOPE_PASOS, tope_foco_s=20.0,
         if _cierra_ciclo(paso["foco"], primero, nombre, lista):
             break
     for accion in ventana.get("acciones") or ():
-        _ir_a(cliente, accion["control"], pid, tope, lector)
-        espera = accion.get("espera")
-        marca = cliente.marca() if espera else None
-        paso = _paso(cliente, accion.get("gesto", "space"), "accion", pid)
-        if espera:
-            respuesta = cliente.esperar_frase(
-                espera, marca, float(accion.get("plazo_s", 5.0)))
-            paso["espera"] = espera
-            paso["oida"] = respuesta["oida"]
-            habla_espera = [evento for evento in respuesta["eventos"]
-                            if evento.get("tipo") == "habla"]
-            paso["espera_dicho"] = " ".join(
-                str(evento.get("texto") or "") for evento in habla_espera).strip()
-            if not paso["habla"] and respuesta["oida"]:
-                paso["habla"] = habla_espera
-                paso["foco"] = cliente.foco_completo().get("foco") or {}
-        paso["sonidos"] = lector.nuevos()
-        pasos.append(paso)
+        pasos.append(_accion(cliente, accion, pid, tope, lector))
     return {
         "ventana": ventana.get("nombre") or ventana.get("titulo"),
         "pid": pid,

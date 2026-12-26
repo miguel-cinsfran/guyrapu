@@ -202,9 +202,26 @@ class TestVentanas(unittest.TestCase):
         self.assertEqual(entrada["titulo"], comando_cuadro.TITULO_AGREGAR)
         self.assertEqual(entrada["titulo_menu"], "Interacción")
         self.assertEqual(entrada["pulsar"], "Agregar")
-        accion, = entrada["acciones"]
+        accion = entrada["acciones"][0]
         self.assertEqual(accion["control"], "Aceptar")
         self.assertIn(accion["espera"],
+                      comandos.validar(comandos.Comando("", (), ""), ()))
+
+    def test_comando_y_disparador_cierran_con_alt_c_y_esperan_agregar(self):
+        por_nombre = {entrada["nombre"]: entrada
+                      for entrada in ventanas_app.VENTANAS}
+        cierre = {"gesto": "alt+c", "espera": "Agregar", "cierra": True}
+        for nombre in ("comando", "disparador"):
+            with self.subTest(nombre=nombre):
+                acciones = por_nombre[nombre]["acciones"]
+                self.assertEqual(acciones[-1], cierre)
+                self.assertNotIn("control", acciones[-1])
+                self.assertTrue(all(not accion.get("cierra")
+                                    for accion in acciones[:-1]))
+        comando = por_nombre["comando"]["acciones"]
+        self.assertEqual(len(comando), 2)
+        self.assertEqual(comando[0]["control"], "Aceptar")
+        self.assertIn(comando[0]["espera"],
                       comandos.validar(comandos.Comando("", (), ""), ()))
 
     def test_historial_activa_conectar_y_eliminar_con_el_vacio(self):
@@ -567,6 +584,49 @@ class TestVentana(unittest.TestCase):
         self.assertIn("sin recorrer preferencias: no se llegó con Tab a X",
                       lineas)
         self.assertNotIn("preferencias", resultado["recorridas"])
+
+    def test_cierra_segun_la_tabla_la_ventana_que_quedo_abierta(self):
+        base = {
+            "nombre": "cuadro",
+            "menu": "Interacción > Comandos del chat…",
+            "titulo": "Agregar comando",
+            "primero": "Palabra",
+        }
+        casos = [
+            ("con_cierra_y_titulo_menu",
+             {**base, "titulo_menu": "Interacción",
+              "acciones": [{"gesto": "alt+c", "cierra": True}]},
+             "Interacción"),
+            ("con_cierra_sin_titulo_menu",
+             {**base, "acciones": [{"gesto": "alt+c", "cierra": True}]},
+             None),
+            ("sin_cierra",
+             {**base, "acciones": [{"control": "Palabra"}]},
+             "Agregar comando"),
+        ]
+        for nombre, entrada, esperada in casos:
+            with self.subTest(nombre=nombre):
+                banco = mock.Mock()
+                banco.pedir.return_value = {"datos": {}}
+                banco.esperar_ventana.return_value = {"visible": True}
+                banco.al_frente.return_value = True
+                with (
+                    mock.patch.object(app.recorrido, "conducir",
+                                      return_value={"pasos": []}),
+                    mock.patch.object(app.reglas, "analizar", return_value=[]),
+                    mock.patch.object(app.transcripcion, "comparar",
+                                      return_value=""),
+                ):
+                    app._ventana(banco, mock.Mock(), entrada, 7, set(), False)
+                cierres = [llamada.kwargs for llamada in
+                           banco.pedir.call_args_list
+                           if llamada.args
+                           and llamada.args[0] == "cerrar_ventana"]
+                if esperada is None:
+                    self.assertEqual(cierres, [])
+                else:
+                    self.assertEqual(cierres, [
+                        {"ventana": esperada, "tiempo": 10.0}])
 
     def test_contesta_el_cuadro_previo_si_aparece(self):
         entrada = next(item for item in ventanas_app.VENTANAS

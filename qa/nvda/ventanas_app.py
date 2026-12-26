@@ -174,6 +174,7 @@ VENTANAS = (
         "pulsar": "Agregar",
         "acciones": [
             {"control": "Aceptar", "espera": "El comando necesita un nombre"},
+            {"gesto": "alt+c", "espera": "Agregar", "cierra": True},
         ],
     },
     {
@@ -299,6 +300,9 @@ VENTANAS = (
         "primero": "Nombre",
         "pagina": "Alertas",
         "pulsar": "Agregar",
+        "acciones": [
+            {"gesto": "alt+c", "espera": "Agregar", "cierra": True},
+        ],
     },
     _pagina("preferencias_interfaz"),
     {

@@ -268,6 +268,57 @@ class TestVuelta(unittest.TestCase):
 
 class TestAccion(unittest.TestCase):
 
+    def test_una_accion_sin_control_manda_el_gesto_desde_el_foco(self):
+        nombres = ["Uno", "Dos"]
+        foco = {"nombre": "Dos", "rol_nombre": "LISTITEM", "hwnd": 99}
+        cliente = ClienteHablaAlEsperar(nombres, foco)
+        datos = recorrido.conducir(
+            cliente, ventana(nombres, [
+                {"gesto": "alt+c", "espera": "Agregar", "cierra": True}]),
+            dormir=_sin_dormir)
+        self.assertNotIn("navegacion",
+                         [paso["fase"] for paso in datos["pasos"]])
+        accion = [paso for paso in datos["pasos"]
+                  if paso["fase"] == "accion"]
+        self.assertEqual(len(accion), 1)
+        self.assertEqual(accion[0]["tecla"], "alt+c")
+        self.assertEqual(accion[0]["espera"], "Agregar")
+        self.assertTrue(accion[0]["oida"])
+        self.assertEqual(accion[0]["espera_dicho"], "Agregar")
+        self.assertEqual(accion[0]["foco"], foco)
+        self.assertEqual(cliente.esperas[0][0], "Agregar")
+
+    def test_una_accion_sin_control_ni_gesto_es_error_de_la_tabla(self):
+        cliente = ClienteFalso(["Uno"])
+        with self.assertRaises(recorrido.InstrumentoRoto) as capturado:
+            recorrido.conducir(
+                cliente, ventana(["Uno"], [{"espera": "listo"}]),
+                dormir=_sin_dormir)
+        self.assertIn("prueba", str(capturado.exception))
+        self.assertEqual(cliente.pasos, [])
+
+    def test_una_accion_con_control_y_sin_gesto_sigue_mandando_space(self):
+        nombres = ["Uno", "Dos"]
+        datos = recorrido.conducir(
+            ClienteFalso(nombres), ventana(nombres, [{"control": "Dos"}]),
+            dormir=_sin_dormir)
+        accion = [paso for paso in datos["pasos"]
+                  if paso["fase"] == "accion"]
+        self.assertEqual(accion[0]["tecla"], "space")
+
+    def test_cierra_en_una_accion_que_no_es_la_ultima_es_error_de_la_tabla(
+            self):
+        cliente = ClienteFalso(["Uno"])
+        acciones = [
+            {"control": "Uno", "gesto": "alt+c", "cierra": True},
+            {"control": "Uno", "gesto": "alt+c"},
+        ]
+        with self.assertRaises(recorrido.InstrumentoRoto) as capturado:
+            recorrido.conducir(
+                cliente, ventana(["Uno"], acciones), dormir=_sin_dormir)
+        self.assertIn("prueba", str(capturado.exception))
+        self.assertEqual(cliente.pasos, [])
+
     def test_llega_con_tab_al_control_y_manda_el_gesto(self):
         nombres = ["Uno", "Dos", "Tres"]
         datos = recorrido.conducir(
@@ -356,6 +407,29 @@ class TestAccion(unittest.TestCase):
         self.assertEqual(datos["pasos"][0]["sonidos"], ["listo"])
         self.assertTrue(all("anterior" not in p["sonidos"]
                             for p in datos["pasos"]))
+
+
+class TestVentanaACerrar(unittest.TestCase):
+
+    def test_decide_la_ventana_a_cerrar_segun_la_tabla(self):
+        casos = [
+            ("sin_cierra",
+             {"titulo": "Agregar comando",
+              "acciones": [{"control": "Aceptar", "gesto": "space"}]},
+             "Agregar comando"),
+            ("con_cierra_y_titulo_menu",
+             {"titulo": "Agregar comando", "titulo_menu": "Interacción",
+              "acciones": [{"gesto": "alt+c", "cierra": True}]},
+             "Interacción"),
+            ("con_cierra_sin_titulo_menu",
+             {"titulo": "Agregar comando",
+              "acciones": [{"gesto": "alt+c", "cierra": True}]},
+             None),
+        ]
+        for nombre, entrada, esperada in casos:
+            with self.subTest(nombre=nombre):
+                self.assertEqual(recorrido.ventana_a_cerrar(entrada),
+                                 esperada)
 
 
 class ClienteDePaginas:
