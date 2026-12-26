@@ -12,6 +12,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+from guyrapu.obs.obs_cliente import ObsError
+
 RAIZ = Path(__file__).resolve().parent.parent
 
 
@@ -487,6 +489,26 @@ class TestLimpiezaDeFondos(unittest.TestCase):
         borrados = [datos["inputName"] for tipo, datos in gestor.pedidos
                     if tipo == "RemoveInput"]
         self.assertIn(pedidos.FONDO, borrados)
+
+    def test_un_fondo_que_obs_ya_borro_no_corta_la_limpieza(self):
+        for codigo, corta in ((600, False), (500, True)):
+            gestor = self._Gestor()
+            responder = gestor._pedir
+
+            def pedir(tipo, datos=None, parada=None):
+                respuesta = responder(tipo, datos, parada)
+                if tipo == "RemoveInput" and datos["inputName"] == pedidos.FONDO:
+                    raise ObsError("falla", codigo)
+                return respuesta
+
+            gestor._pedir = pedir
+            if corta:
+                with self.assertRaises(ObsError):
+                    obs_aparte._limpiar_entradas(gestor)
+                continue
+            obs_aparte._limpiar_entradas(gestor)
+            self.assertIn(("RemoveInput", {"inputName": pedidos.CAMARA}),
+                          gestor.pedidos)
 
 
 class TestEstadoActual(unittest.TestCase):

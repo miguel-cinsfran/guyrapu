@@ -243,6 +243,16 @@ def _captura(gestor, escena, nombre, valor, x, y, ancho, alto):
     _colocar(gestor, escena, nombre, x, y, ancho, alto)
 
 
+def _borrar_entrada(gestor, nombre):
+    """OBS ya borró sola la fuente que se quitó de su última escena."""
+    from guyrapu.obs import obs_cliente
+    try:
+        gestor._pedir("RemoveInput", {"inputName": nombre})
+    except obs_cliente.ObsError as error:
+        if str(error.codigo) != "600":
+            raise
+
+
 def _limpiar_entradas(gestor):
     """Quita las entradas de la corrida anterior, que OBS conserva."""
     entradas = gestor._pedir("GetInputList").get("inputs", ()) or ()
@@ -257,7 +267,7 @@ def _limpiar_entradas(gestor):
                     gestor._pedir("RemoveSceneItem", {
                         "sceneName": escena,
                         "sceneItemId": elemento.get("sceneItemId")})
-        gestor._pedir("RemoveInput", {"inputName": nombre})
+        _borrar_entrada(gestor, nombre)
     for nombre in (FUENTE_CAMARA, FUENTE_JUEGO, PANEL, MUSICA):
         if nombre in nombres:
             gestor._pedir("RemoveInput", {"inputName": nombre})
