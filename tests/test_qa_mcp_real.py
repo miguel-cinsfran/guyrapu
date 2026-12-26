@@ -4,6 +4,7 @@
 
 import importlib.util
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -81,17 +82,20 @@ def _estado(camara=None, charla=None, fuente_chat=12, fps=30, juego=None,
     }
 
 
-def _debug(permisos):
-    base = [
-        {"permission": "bash", "action": "allow", "pattern": "*"},
-        {"permission": "*", "action": "deny", "pattern": "*"},
-    ]
-    reglas = base + [
-        {"permission": clave, "action": valor, "pattern": "*"}
-        for clave, valor in permisos.items()]
-    reglas.append({"permission": "external_directory", "action": "allow",
-                   "pattern": "C:\\tool-output\\*"})
-    return json.dumps({"permission": reglas})
+PERMISOS_AGENTE = [
+    {"action": "*", "resource": "*", "effect": "allow"},
+    {"action": "read", "resource": "*.env", "effect": "ask"},
+    {"action": "read", "resource": "*.env.*", "effect": "ask"},
+    {"action": "read", "resource": "*.env.example", "effect": "allow"},
+    {"action": "*", "resource": "*", "effect": "deny"},
+    {"action": "guyrapu_*", "resource": "*", "effect": "allow"},
+    {"action": "browser", "resource": "*", "effect": "deny"},
+    {"action": "skill", "resource": "browser", "effect": "deny"},
+]
+
+
+def _debug(reglas):
+    return json.dumps([{"id": "usuario", "permissions": reglas}])
 
 
 class TestConfiguracionDeOpencode(unittest.TestCase):
@@ -110,22 +114,123 @@ class TestConfiguracionDeOpencode(unittest.TestCase):
             (RAIZ / "opencode.json").read_text(encoding="utf-8"))
         self.assertEqual(config["provider"], propio["provider"])
 
-    def test_entorno_opencode_no_tiene_pwd_ni_oldpwd(self):
-        entorno = {"PWD": "/casa", "OLDPWD": "/otra", "PATH": "/bin"}
-        self.assertEqual(mcp_real.entorno_opencode(entorno), {"PATH": "/bin"})
-        self.assertEqual(entorno["PWD"], "/casa")
+    def test_entorno_opencode_aisla_pwd_base_y_configuracion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            entorno = {
+                "PWD": "/casa", "OLDPWD": "/otra", "PATH": "/bin",
+                "OPENCODE_DB": "/vieja/base.db",
+                "OPENCODE_CONFIG_DIR": "/vieja/config",
+                "OPENCODE_DISABLE_AUTOUPDATE": "0",
+            }
+            nuevo = mcp_real.entorno_opencode(entorno, Path(tmp))
+            configuracion = Path(nuevo["OPENCODE_CONFIG_DIR"])
+            self.assertTrue(configuracion.is_dir())
+            self.assertEqual(configuracion.parent, Path(tmp))
+            self.assertEqual(Path(nuevo["OPENCODE_DB"]).parent, Path(tmp))
+            self.assertEqual(nuevo["OPENCODE_DISABLE_AUTOUPDATE"], "1")
+            self.assertEqual(nuevo["PATH"], "/bin")
+            self.assertNotIn("PWD", nuevo)
+            self.assertNotIn("OLDPWD", nuevo)
+            self.assertEqual(entorno["PWD"], "/casa")
+            self.assertEqual(entorno["OPENCODE_DB"], "/vieja/base.db")
 
 
 class TestReglasDelAgente(unittest.TestCase):
 
-    def test_las_reglas_de_la_configuracion_dejan_fuera_bash(self):
-        config = mcp_real.config_opencode(RAIZ, "python", {})
-        permisos = config["agent"]["usuario"]["permission"]
-        self.assertTrue(mcp_real.reglas_permiten(_debug(permisos)))
+    def test_las_reglas_de_la_evidencia_se_aceptan(self):
+        self.assertTrue(mcp_real.reglas_permiten(_debug(PERMISOS_AGENTE)))
 
     def test_una_regla_bash_en_allow_se_rechaza(self):
-        permisos = {"*": "deny", "guyrapu_*": "allow", "bash": "allow"}
-        self.assertFalse(mcp_real.reglas_permiten(_debug(permisos)))
+        reglas = PERMISOS_AGENTE + [
+            {"action": "bash", "resource": "*", "effect": "allow"}]
+        self.assertFalse(mcp_real.reglas_permiten(_debug(reglas)))
+
+    def test_una_regla_bash_en_ask_despues_de_la_negacion_se_rechaza(self):
+        reglas = PERMISOS_AGENTE + [
+            {"action": "bash", "resource": "*", "effect": "ask"}]
+        self.assertFalse(mcp_real.reglas_permiten(_debug(reglas)))
+
+    def test_una_regla_ajena_pegada_a_la_negacion_se_rechaza(self):
+        negacion = {"action": "*", "resource": "*", "effect": "deny"}
+        lugar = PERMISOS_AGENTE.index(negacion) + 1
+        reglas = list(PERMISOS_AGENTE)
+        reglas.insert(lugar, {"action": "bash", "resource": "*",
+                              "effect": "allow"})
+        self.assertFalse(mcp_real.reglas_permiten(_debug(reglas)))
+
+    def test_sin_negacion_total_se_rechaza(self):
+        reglas = [regla for regla in PERMISOS_AGENTE
+                  if not (regla["action"] == "*"
+                          and regla["resource"] == "*"
+                          and regla["effect"] == "deny")]
+        self.assertFalse(mcp_real.reglas_permiten(_debug(reglas)))
+
+    def test_sin_el_agente_usuario_se_rechaza(self):
+        salida = json.dumps([{"id": "otro", "permissions": PERMISOS_AGENTE}])
+        self.assertFalse(mcp_real.reglas_permiten(salida))
+
+    def test_texto_que_no_es_json_se_rechaza(self):
+        self.assertFalse(mcp_real.reglas_permiten("no es json"))
+
+
+class TestTurno(unittest.TestCase):
+
+    def test_el_turno_usa_standalone_y_cierra_la_entrada(self):
+        for sesion in ("", "ses-1"):
+            with tempfile.TemporaryDirectory() as tmp:
+                carpeta = Path(tmp) / "opencode"
+                ctx = {"opencode_dir": carpeta,
+                       "ambiente_opencode": {"PATH": "/bin"}}
+                respuesta = SimpleNamespace(stdout="", stderr="", returncode=0)
+                with mock.patch.object(mcp_real.subprocess, "run",
+                                       return_value=respuesta) as correr:
+                    mcp_real._ejecutar_turno(ctx, "un-modelo", "hola", sesion)
+                llamada = correr.call_args
+                argumentos = llamada.args[0]
+                self.assertEqual(
+                    argumentos[:9],
+                    [mcp_real.OPENCODE, "run", "--standalone", "--agent",
+                     "usuario", "--format", "json", "-m", "un-modelo"])
+                self.assertNotIn("--pure", argumentos)
+                self.assertNotIn("--dir", argumentos)
+                if sesion:
+                    self.assertEqual(argumentos[9:11], ["-s", sesion])
+                else:
+                    self.assertNotIn("-s", argumentos)
+                self.assertEqual(argumentos[-1], "hola")
+                self.assertEqual(llamada.kwargs["cwd"], carpeta)
+                self.assertEqual(llamada.kwargs["env"],
+                                 ctx["ambiente_opencode"])
+                self.assertIs(llamada.kwargs["stdin"], subprocess.DEVNULL)
+
+
+class TestInicio(unittest.TestCase):
+
+    def test_un_agente_con_bash_permitido_corta_antes_de_obs(self):
+        reglas = PERMISOS_AGENTE + [
+            {"action": "bash", "resource": "*", "effect": "allow"}]
+        salida = SimpleNamespace(returncode=0, stdout=_debug(reglas),
+                                 stderr="")
+        ctx = {}
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(mcp_real.tempfile, "mkdtemp",
+                                  return_value=tmp), \
+                mock.patch.object(mcp_real, "_verificar", return_value=""), \
+                mock.patch.object(mcp_real.subprocess, "run",
+                                  return_value=salida) as correr, \
+                mock.patch("obs_aparte.iniciar") as iniciar:
+            codigo = mcp_real._iniciar(ctx)
+        self.assertEqual(codigo, 2)
+        self.assertIn("agente usuario", ctx["nota"])
+        iniciar.assert_not_called()
+        llamada = correr.call_args
+        self.assertEqual(llamada.args[0],
+                         [mcp_real.OPENCODE, "--standalone", "debug",
+                          "agents"])
+        self.assertIs(llamada.kwargs["stdin"], subprocess.DEVNULL)
+        self.assertEqual(llamada.kwargs["env"], ctx["ambiente_opencode"])
+        self.assertEqual(Path(ctx["ambiente_opencode"]["OPENCODE_DB"]).parent,
+                         Path(tmp))
 
 
 class TestEventosDeOpencode(unittest.TestCase):

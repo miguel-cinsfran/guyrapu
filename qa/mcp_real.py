@@ -48,25 +48,47 @@ def config_opencode(raiz, python, ambiente):
     }
 
 
-def entorno_opencode(entorno):
-    """opencode toma la carpeta de PWD antes que la del proceso."""
-    return {clave: valor for clave, valor in entorno.items()
-            if clave not in ("PWD", "OLDPWD")}
+def entorno_opencode(entorno, tmp):
+    """opencode toma la carpeta de PWD antes que la del proceso.
+
+    Usa base y configuración propias fuera de la carpeta de trabajo.
+    """
+    limpio = {clave: valor for clave, valor in entorno.items()
+              if clave not in ("PWD", "OLDPWD")}
+    configuracion = Path(tmp) / "opencode-config"
+    configuracion.mkdir(parents=True, exist_ok=True)
+    limpio.update({
+        "OPENCODE_DB": str(Path(tmp) / "opencode.db"),
+        "OPENCODE_CONFIG_DIR": str(configuracion),
+        "OPENCODE_DISABLE_AUTOUPDATE": "1",
+    })
+    return limpio
 
 
 def reglas_permiten(salida):
-    """Si la última regla para herramientas ajenas a Guyrapu es deny."""
+    """Si el agente usuario solo deja herramientas de Guyrapu tras negar todo."""
     try:
         datos = json.loads(salida) if isinstance(salida, str) else salida
-        reglas = datos.get("permission", ())
-    except (ValueError, AttributeError, TypeError):
+        agente = next(item for item in datos if item.get("id") == "usuario")
+        reglas = agente.get("permissions")
+    except (ValueError, AttributeError, TypeError, StopIteration):
         return False
-    utiles = [
-        regla for regla in reglas
-        if regla.get("pattern") == "*"
-        and regla.get("permission") != "external_directory"
-        and not str(regla.get("permission") or "").startswith("guyrapu_")]
-    return bool(utiles) and utiles[-1].get("action") == "deny"
+    if not isinstance(reglas, list):
+        return False
+    negacion = None
+    for indice, regla in enumerate(reglas):
+        if (isinstance(regla, dict)
+                and regla.get("action") == "*"
+                and regla.get("resource") == "*"
+                and regla.get("effect") == "deny"):
+            negacion = indice
+    if negacion is None:
+        return False
+    return all(
+        isinstance(regla, dict)
+        and (regla.get("effect") == "deny"
+             or str(regla.get("action") or "").startswith("guyrapu_"))
+        for regla in reglas[negacion + 1:])
 
 
 def _texto_error(error):
@@ -190,8 +212,7 @@ def _version_opencode():
 
 
 def _ejecutar_turno(ctx, modelo, texto, sesion):
-    argumentos = [OPENCODE, "run", "--pure", "--dir",
-                  str(ctx["opencode_dir"]), "--agent", "usuario",
+    argumentos = [OPENCODE, "run", "--standalone", "--agent", "usuario",
                   "--format", "json", "-m", modelo]
     if sesion:
         argumentos.extend(["-s", sesion])
@@ -200,7 +221,8 @@ def _ejecutar_turno(ctx, modelo, texto, sesion):
     respuesta = subprocess.run(
         argumentos, cwd=ctx["opencode_dir"],
         env=ctx["ambiente_opencode"], capture_output=True, text=True,
-        encoding="utf-8", errors="replace", timeout=600)
+        stdin=subprocess.DEVNULL, encoding="utf-8", errors="replace",
+        timeout=600)
     return (respuesta.stdout, respuesta.stderr, respuesta.returncode,
             time.monotonic() - inicio)
 
@@ -267,7 +289,7 @@ def _iniciar(ctx, con_ia=False):
     datos, python, opencode_dir = mcp_datos.preparar(tmp, con_ia=con_ia)
     ctx.update(datos=datos, python=python, opencode_dir=opencode_dir)
     ctx["ambiente"] = _ambiente(datos, python, obs_aparte.carpeta_config())
-    ctx["ambiente_opencode"] = entorno_opencode(dict(os.environ))
+    ctx["ambiente_opencode"] = entorno_opencode(dict(os.environ), tmp)
     problema = _verificar(datos, ctx["ambiente"])
     if problema:
         ctx["nota"] = problema
@@ -276,9 +298,10 @@ def _iniciar(ctx, con_ia=False):
     (opencode_dir / "opencode.json").write_text(
         json.dumps(configuracion, ensure_ascii=False, indent=2),
         encoding="utf-8")
-    debug = subprocess.run([OPENCODE, "debug", "agent", "usuario"],
+    debug = subprocess.run([OPENCODE, "--standalone", "debug", "agents"],
                            cwd=opencode_dir, env=ctx["ambiente_opencode"],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True,
+                           stdin=subprocess.DEVNULL)
     if debug.returncode or not reglas_permiten(debug.stdout):
         ctx["nota"] = "el agente usuario no deja fuera lo que no es de Guyrapu"
         return 2
