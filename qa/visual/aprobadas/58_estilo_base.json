@@ -782,11 +782,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Duración de la entrada:",
+      "etiqueta": "Duración de la entrada (milisegundos):",
       "rect": [
         344,
         205,
-        143,
+        235,
         20
       ],
       "visible": true,
@@ -801,7 +801,7 @@
         "peso": 400
       },
       "texto_px": [
-        142,
+        234,
         19
       ]
     },
@@ -809,7 +809,7 @@
       "id": -31966,
       "padre": -31993,
       "clase": "wxSpinCtrlDouble",
-      "nombre": "Duración de la entrada",
+      "nombre": "Duración de la entrada (milisegundos)",
       "etiqueta": "",
       "rect": [
         344,
@@ -837,7 +837,7 @@
       "id": -31965,
       "padre": -31966,
       "clase": "wxTextCtrl",
-      "nombre": "Duración de la entrada",
+      "nombre": "Duración de la entrada (milisegundos)",
       "etiqueta": "350",
       "rect": [
         344,
@@ -950,11 +950,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Duración de la salida:",
+      "etiqueta": "Duración de la salida (milisegundos):",
       "rect": [
         344,
         331,
-        130,
+        222,
         20
       ],
       "visible": true,
@@ -969,7 +969,7 @@
         "peso": 400
       },
       "texto_px": [
-        129,
+        221,
         19
       ]
     },
@@ -977,7 +977,7 @@
       "id": -31960,
       "padre": -31993,
       "clase": "wxSpinCtrlDouble",
-      "nombre": "Duración de la salida",
+      "nombre": "Duración de la salida (milisegundos)",
       "etiqueta": "",
       "rect": [
         344,
@@ -1005,7 +1005,7 @@
       "id": -31959,
       "padre": -31960,
       "clase": "wxTextCtrl",
-      "nombre": "Duración de la salida",
+      "nombre": "Duración de la salida (milisegundos)",
       "etiqueta": "250",
       "rect": [
         344,
