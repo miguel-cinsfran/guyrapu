@@ -34,3 +34,4 @@ tecla=shift+tab fase=vuelta dijo='Ubicación cuadro combinado Al principio del m
 tecla=shift+tab fase=vuelta dijo='Alias edición Alt+ l en blanco' foco={nombre='Alias', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+l'}
 tecla=shift+tab fase=vuelta dijo='Palabra edición Alt+ b en blanco' foco={nombre='Palabra', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+b'}
 tecla=space fase=accion dijo='El comando necesita un nombre. Palabra edición Alt+ b en blanco' foco={nombre='Palabra', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+b'} espera='El comando necesita un nombre' oída=True
+tecla=alt+c fase=accion dijo='Interacción diálogo Lista de comandos: Agregar botón Alt+ g' foco={nombre='Agregar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'} espera='Agregar' oída=True
