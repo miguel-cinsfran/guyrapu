@@ -249,7 +249,7 @@
       "id": -31986,
       "padre": -31987,
       "clase": "wxTextCtrl",
-      "nombre": "text",
+      "nombre": "Tamaño (% del lado menor del vídeo)",
       "etiqueta": "5.0",
       "rect": [
         16,
@@ -837,7 +837,7 @@
       "id": -31965,
       "padre": -31966,
       "clase": "wxTextCtrl",
-      "nombre": "text",
+      "nombre": "Duración de la entrada",
       "etiqueta": "350",
       "rect": [
         344,
@@ -1005,7 +1005,7 @@
       "id": -31959,
       "padre": -31960,
       "clase": "wxTextCtrl",
-      "nombre": "text",
+      "nombre": "Duración de la salida",
       "etiqueta": "250",
       "rect": [
         344,
