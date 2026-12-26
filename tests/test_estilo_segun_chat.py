@@ -83,6 +83,22 @@ class TestPredeterminados(unittest.TestCase):
         resueltos = estilo_segun_chat.predeterminados()
         self.assertEqual(set(resueltos.values()), {"tarjeta"})
 
+    def test_solo_lee_config_ini(self):
+        estilo_segun_chat.predeterminados()
+        self.assertFalse(paths.config_ini().exists())
+        self._config("burbujas")
+        antes = paths.config_ini().read_bytes()
+        estilo_segun_chat.predeterminados()
+        self.assertEqual(paths.config_ini().read_bytes(), antes)
+
+    def test_un_config_ini_ilegible_vale_como_tarjetas(self):
+        for contenido in (b"sin seccion\n", b"[overlay]\ndiseno_chat = \xff\n"):
+            with self.subTest(contenido=contenido):
+                paths.config_ini().write_bytes(contenido)
+                self.assertEqual(
+                    set(estilo_segun_chat.predeterminados().values()),
+                    {"banda"})
+
     def test_lee_los_marcados_los_disenos_propios_y_los_vacios(self):
         self._config("propio-1")
         clave, motivo = disenos_chat_propios.crear(
