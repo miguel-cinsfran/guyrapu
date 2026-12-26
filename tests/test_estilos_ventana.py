@@ -426,9 +426,9 @@ class TestCuadro(BaseVentana):
             "Alineación": cuadro.cho_alineacion,
             "Zona": cuadro.cho_zona,
             "Animación de entrada": cuadro.cho_entrada,
-            "Duración de la entrada": cuadro.sp_ms_entrada,
+            "Duración de la entrada (milisegundos)": cuadro.sp_ms_entrada,
             "Animación de salida": cuadro.cho_salida,
-            "Duración de la salida": cuadro.sp_ms_salida,
+            "Duración de la salida (milisegundos)": cuadro.sp_ms_salida,
             "Esquinas redondeadas": cuadro.chk_esquinas,
             "Sombra": cuadro.chk_sombra,
         }

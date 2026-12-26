@@ -153,12 +153,12 @@ class DialogoEstilo(wx.Dialog):
             columna, panel, _("Animación de &entrada:"),
             estilo_opciones.opciones_entrada())
         self.sp_ms_entrada = self._fila_numero(
-            columna, panel, _("Du&ración de la entrada:"), 100, 1000, 350)
+            columna, panel, _("Du&ración de la entrada (milisegundos):"), 100, 1000, 350)
         self.cho_salida = self._fila_eleccion(
             columna, panel, _("Animación de &salida:"),
             estilo_opciones.opciones_salida())
         self.sp_ms_salida = self._fila_numero(
-            columna, panel, _("D&uración de la salida:"), 100, 1000, 250)
+            columna, panel, _("D&uración de la salida (milisegundos):"), 100, 1000, 250)
         self.chk_esquinas = wx.CheckBox(
             panel, label=_("Es&quinas redondeadas"),
             name=nombre_de_etiqueta(_("Esquinas redondeadas")))

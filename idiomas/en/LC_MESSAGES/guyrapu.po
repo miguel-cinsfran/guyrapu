@@ -14352,16 +14352,16 @@ msgid "Animación de &entrada:"
 msgstr "&Entrance animation:"
 
 #: guyrapu/ui/estilo_cuadro.py
-msgid "Du&ración de la entrada:"
-msgstr "Entry dura&tion:"
+msgid "Du&ración de la entrada (milisegundos):"
+msgstr "Entry dura&tion (milliseconds):"
 
 #: guyrapu/ui/estilo_cuadro.py
 msgid "Animación de &salida:"
 msgstr "&Exit animation:"
 
 #: guyrapu/ui/estilo_cuadro.py
-msgid "D&uración de la salida:"
-msgstr "Exit dur&ation:"
+msgid "D&uración de la salida (milisegundos):"
+msgstr "Exit dur&ation (milliseconds):"
 
 #: guyrapu/ui/estilo_cuadro.py
 msgid "Es&quinas redondeadas"
