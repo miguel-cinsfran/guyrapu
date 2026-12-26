@@ -6,11 +6,11 @@
   "png": "55_comando_base.png",
   "tamano": [
     976,
-    720
+    686
   ],
   "cliente": [
     960,
-    681
+    647
   ],
   "tamano_minimo": [
     840,
@@ -31,7 +31,7 @@
         0,
         0,
         976,
-        720
+        686
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         960,
-        681
+        647
       ],
       "visible": true,
       "habilitado": true,
@@ -870,7 +870,7 @@
       "rect": [
         480,
         537,
-        183,
+        224,
         20
       ],
       "visible": true,
@@ -924,9 +924,9 @@
       "nombre": "staticText",
       "etiqueta": "Espera por persona (segundos):",
       "rect": [
-        480,
-        600,
-        193,
+        720,
+        537,
+        224,
         20
       ],
       "visible": true,
@@ -952,10 +952,10 @@
       "nombre": "Espera por persona (segundos)",
       "etiqueta": "",
       "rect": [
-        480,
-        624,
-        0,
-        0
+        720,
+        561,
+        96,
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -981,7 +981,7 @@
       "etiqueta": "Aceptar",
       "rect": [
         744,
-        638,
+        604,
         96,
         27
       ],
@@ -1009,7 +1009,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         848,
-        638,
+        604,
         96,
         27
       ],

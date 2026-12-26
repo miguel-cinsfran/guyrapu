@@ -6,11 +6,11 @@
   "png": "61_mensaje_base.png",
   "tamano": [
     440,
-    720
+    669
   ],
   "cliente": [
     424,
-    681
+    630
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         440,
-        720
+        669
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         424,
-        681
+        630
       ],
       "visible": true,
       "habilitado": true,
@@ -450,7 +450,7 @@
       "rect": [
         16,
         426,
-        184,
+        188,
         20
       ],
       "visible": true,
@@ -504,9 +504,9 @@
       "nombre": "staticText",
       "etiqueta": "Intervalo máximo, en minutos:",
       "rect": [
-        16,
-        489,
-        186,
+        220,
+        426,
+        188,
         20
       ],
       "visible": true,
@@ -532,8 +532,8 @@
       "nombre": "Intervalo máximo, en minutos",
       "etiqueta": "",
       "rect": [
-        16,
-        513,
+        220,
+        450,
         96,
         27
       ],
@@ -561,7 +561,7 @@
       "etiqueta": "Mensajes del chat entre uno y otro:",
       "rect": [
         16,
-        552,
+        489,
         218,
         20
       ],
@@ -589,7 +589,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        576,
+        513,
         96,
         27
       ],
@@ -617,7 +617,7 @@
       "etiqueta": "Activo",
       "rect": [
         16,
-        615,
+        552,
         392,
         19
       ],
@@ -645,9 +645,9 @@
       "etiqueta": "Aceptar",
       "rect": [
         208,
-        650,
+        587,
         96,
-        15
+        27
       ],
       "visible": true,
       "habilitado": true,
@@ -673,9 +673,9 @@
       "etiqueta": "Cancelar",
       "rect": [
         312,
-        650,
+        587,
         96,
-        15
+        27
       ],
       "visible": true,
       "habilitado": true,

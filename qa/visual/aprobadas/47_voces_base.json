@@ -6,11 +6,11 @@
   "png": "47_voces_base.png",
   "tamano": [
     820,
-    720
+    700
   ],
   "cliente": [
     804,
-    681
+    661
   ],
   "tamano_minimo": [
     -1,
@@ -31,7 +31,7 @@
         0,
         0,
         820,
-        720
+        700
       ],
       "visible": true,
       "habilitado": true,
@@ -143,7 +143,7 @@
         10,
         87,
         784,
-        84
+        78
       ],
       "visible": true,
       "habilitado": true,
@@ -169,7 +169,7 @@
       "etiqueta": "Buscar voz:",
       "rect": [
         10,
-        181,
+        175,
         69,
         20
       ],
@@ -197,7 +197,7 @@
       "etiqueta": "",
       "rect": [
         10,
-        201,
+        195,
         784,
         27
       ],
@@ -225,7 +225,7 @@
       "etiqueta": "Voces:",
       "rect": [
         10,
-        238,
+        232,
         40,
         20
       ],
@@ -253,9 +253,9 @@
       "etiqueta": "",
       "rect": [
         10,
-        258,
+        252,
         784,
-        179
+        165
       ],
       "visible": true,
       "habilitado": true,
@@ -281,7 +281,7 @@
       "etiqueta": "Detalles:",
       "rect": [
         10,
-        447,
+        427,
         52,
         20
       ],
@@ -309,7 +309,7 @@
       "etiqueta": "",
       "rect": [
         10,
-        467,
+        447,
         784,
         120
       ],
@@ -337,7 +337,7 @@
       "etiqueta": "Instalar",
       "rect": [
         10,
-        597,
+        577,
         75,
         27
       ],
@@ -365,7 +365,7 @@
       "etiqueta": "Actualizar",
       "rect": [
         91,
-        597,
+        577,
         86,
         27
       ],
@@ -393,7 +393,7 @@
       "etiqueta": "Eliminar",
       "rect": [
         183,
-        597,
+        577,
         75,
         27
       ],
@@ -421,7 +421,7 @@
       "etiqueta": "Vista previa de voz",
       "rect": [
         264,
-        597,
+        577,
         142,
         27
       ],
@@ -449,7 +449,7 @@
       "etiqueta": "Cerrar",
       "rect": [
         719,
-        644,
+        624,
         75,
         27
       ],
