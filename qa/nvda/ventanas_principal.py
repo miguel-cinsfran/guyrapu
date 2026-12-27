@@ -240,6 +240,16 @@ def carril_estado(ventana, nombre):
     ESTADOS[nombre](ventana)
 
 
+def enfocar(banco, entrada):
+    """Lleva el foco al primer control pasando antes por otro.
+
+    Al abrir la app el foco ya está ahí, y pedirlo de nuevo no emite ningún
+    evento: NVDA se quedaría en lo que tenía antes.
+    """
+    banco.pedir("foco", nombre=entrada["desde"])
+    banco.pedir("foco", nombre=entrada["primero"])
+
+
 def instalar():
     """Deja carril_estado al alcance de la sonda en la ventana principal."""
     from guyrapu.ui import gui
@@ -251,6 +261,7 @@ VENTANAS = (
     {
         "nombre": "principal",
         "titulo": "Ventana principal",
+        "desde": "Conectar",
         "primero": "Enlace del directo o vídeo",
         "tope": 60,
         "grupo": "principal",
@@ -260,6 +271,7 @@ VENTANAS = (
     {
         "nombre": "principal_youtube",
         "titulo": "Ventana principal",
+        "desde": "Desconectar",
         "primero": "Enlace del directo o vídeo (hay una conexión activa)",
         "tope": 60,
         "grupo": "principal",
@@ -269,6 +281,7 @@ VENTANAS = (
     {
         "nombre": "principal_dos_redes",
         "titulo": "Ventana principal",
+        "desde": "Desconectar",
         "primero": "Enlace del directo o vídeo (hay una conexión activa)",
         "tope": 60,
         "grupo": "principal",

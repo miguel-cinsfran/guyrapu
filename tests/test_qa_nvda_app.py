@@ -1156,6 +1156,18 @@ class TestPreparacionDeEntrada(unittest.TestCase):
         self.assertTrue(banco.cerrada)
 
 
+class TestEnfocarLaPrincipal(unittest.TestCase):
+
+    def test_cada_entrada_pasa_por_otro_control_antes_del_primero(self):
+        for entrada in app.ventanas_principal.VENTANAS:
+            banco = mock.Mock()
+            app._abrir_entrada(banco, entrada)
+            pedidos = [llamada.kwargs["nombre"]
+                       for llamada in banco.pedir.call_args_list]
+            self.assertEqual(pedidos, [entrada["desde"], entrada["primero"]])
+            self.assertNotEqual(entrada["desde"], entrada["primero"])
+
+
 class TestPasosDePreparacion(unittest.TestCase):
 
     def test_las_cuatro_clases_de_paso_van_por_las_ordenes_de_la_sonda(self):

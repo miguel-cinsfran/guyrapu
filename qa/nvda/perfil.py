@@ -43,6 +43,7 @@ askedAllowUsageStats = True
 enableMouseTracking = False
 
 [presentation]
+reportHelpBalloons = False
 reportKeyboardShortcuts = True
 reportObjectDescriptions = True
 [[progressBarUpdates]]

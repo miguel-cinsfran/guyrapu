@@ -65,6 +65,7 @@ class TestContenidoIni(unittest.TestCase):
                 "startupNotification = False",
                 "askedAllowUsageStats = True",
                 "enableMouseTracking = False",
+                "reportHelpBalloons = False",
                 "progressBarOutputMode = off",
                 "unicodeNormalization = DISABLED",
                 "enableScratchpadDir = True"):

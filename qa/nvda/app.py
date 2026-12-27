@@ -273,7 +273,7 @@ def _abrir_entrada(banco, entrada):
         raise _SinFrente(
             f"no se pudo traer al frente la app para «{titulo}»", False)
     if not entrada.get("menu"):
-        banco.pedir("foco", nombre=entrada["primero"])
+        ventanas_principal.enfocar(banco, entrada)
         return
     banco.pedir("menu_click", etiqueta=entrada["menu"], tiempo=10.0)
     _contestar_cuadro_previo(entrada)
