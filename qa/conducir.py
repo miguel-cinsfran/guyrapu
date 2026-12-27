@@ -73,9 +73,9 @@ from escenarios_chat import (  # noqa: E402
     escenario_redactar, escenario_tiktok,
 )
 from escenarios_musica import (  # noqa: E402
-    escenario_musica, escenario_musica_real,
-    escenario_reproductor, escenario_reproductor_en_marcha,
+    escenario_musica, escenario_musica_real, escenario_reproductor,
 )
+from escenarios_reproductor_en_marcha import escenario_reproductor_en_marcha  # noqa: E402
 from escenarios_reproductor_directo import escenario_reproductor_directo  # noqa: E402
 from musica_real import aguja_grupo, agujas_unicas  # noqa: E402, F401
 from escenarios_obs import (  # noqa: E402

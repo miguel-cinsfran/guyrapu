@@ -38,6 +38,7 @@ from foco_ventanas import primer_foco
 from sonda_listas import (
     clase_visible, describir_filas, es_lista_activable,
     es_lista_o_desplegable, evento_de_activar, evento_de_elegir)
+from sonda_reproductor import estado_reproductor
 
 VAR_DESTINO = "GUYRAPU_QA_ANUNCIOS"
 VAR_ORDENES = "GUYRAPU_QA_ORDENES"
@@ -851,18 +852,7 @@ class Sonda:
                 panel = getattr(frame, "_rep_panel", None)
                 if panel is None:
                     raise RuntimeError("no hay panel del reproductor")
-                estado_fn = getattr(panel, "_estado_vlc_actual", None)
-                directo_fn = getattr(panel, "_es_directo_actual", None)
-                self.responder(id_orden, True, {
-                    "pos_ms": getattr(panel, "_pos_ms", 0),
-                    "dur_ms": getattr(panel, "_dur_ms", 0),
-                    "estado": (estado_fn() if callable(estado_fn)
-                               else "desconocido"),
-                    "desfase": getattr(getattr(panel, "_estado_relevo", None), "desfase", 0),
-                    "cargando": bool(getattr(panel, "_cargando", False)),
-                    "directo": (bool(directo_fn()) if callable(directo_fn)
-                                else False),
-                })
+                self.responder(id_orden, True, estado_reproductor(panel))
 
             elif op == "directo_sin_imagen":
                 # Abre la pregunta de directo huérfano con un id inventado.
