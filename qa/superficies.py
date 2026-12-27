@@ -292,6 +292,8 @@ SIN_ESCENARIO: dict[str, str] = {
     "menu_habilitado.py": "Prende y apaga elementos de menú y no abre ventana propia.",
     "ayuda_manual.py": (
         "Atiende F1 y arma la página de redirección; no abre ventana propia."),
+    "icono_app.py": (
+        "pone el icono de la ventana principal; no abre una ventana propia."),
     "ia_guardar_conversacion.py": (
         "Guarda la conversación con el cuadro de guardar de Windows; no abre "
         "ventana propia."),

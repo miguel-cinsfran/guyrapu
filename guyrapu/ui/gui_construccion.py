@@ -17,6 +17,7 @@ from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
 from guyrapu.ui import comando_directo
 from guyrapu.ui import gui_cierre
+from guyrapu.ui import icono_app
 from guyrapu.ui import paleta
 from guyrapu.ui import recientes_inicio as recientes
 from guyrapu.ui.accesibilidad import (
@@ -68,6 +69,7 @@ def construir(frame):
     frame._actualizar_sb()
     frame._set_conectado_ui(False)   # estado inicial: desconectado
     paleta.pintar_ventana(frame)
+    icono_app.poner(frame)
 
 
 def _barra_superior(frame, panel, vs):
