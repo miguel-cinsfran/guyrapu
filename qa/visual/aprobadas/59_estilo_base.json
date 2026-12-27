@@ -6,11 +6,11 @@
   "png": "59_estilo_base.png",
   "tamano": [
     704,
-    637
+    511
   ],
   "cliente": [
     688,
-    598
+    472
   ],
   "tamano_minimo": [
     664,
@@ -31,7 +31,7 @@
         0,
         0,
         704,
-        637
+        511
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         688,
-        598
+        472
       ],
       "visible": true,
       "habilitado": true,
@@ -394,7 +394,7 @@
       "rect": [
         16,
         299,
-        119,
+        148,
         20
       ],
       "visible": true,
@@ -422,7 +422,7 @@
       "rect": [
         16,
         323,
-        312,
+        148,
         27
       ],
       "visible": true,
@@ -448,9 +448,9 @@
       "nombre": "staticText",
       "etiqueta": "Ancho del contorno:",
       "rect": [
-        16,
-        362,
-        125,
+        180,
+        299,
+        148,
         20
       ],
       "visible": true,
@@ -476,8 +476,8 @@
       "nombre": "Ancho del contorno",
       "etiqueta": "",
       "rect": [
-        16,
-        386,
+        180,
+        323,
         96,
         27
       ],
@@ -505,8 +505,8 @@
       "etiqueta": "Color del fondo:",
       "rect": [
         16,
-        425,
-        99,
+        362,
+        148,
         20
       ],
       "visible": true,
@@ -533,8 +533,8 @@
       "etiqueta": "",
       "rect": [
         16,
-        449,
-        312,
+        386,
+        148,
         27
       ],
       "visible": true,
@@ -560,9 +560,9 @@
       "nombre": "staticText",
       "etiqueta": "Opacidad del fondo:",
       "rect": [
-        16,
-        488,
-        124,
+        180,
+        362,
+        148,
         20
       ],
       "visible": true,
@@ -588,8 +588,8 @@
       "nombre": "Opacidad del fondo",
       "etiqueta": "",
       "rect": [
-        16,
-        512,
+        180,
+        386,
         96,
         27
       ],
@@ -1121,7 +1121,7 @@
       "etiqueta": "Aceptar",
       "rect": [
         472,
-        555,
+        429,
         96,
         27
       ],
@@ -1149,7 +1149,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         576,
-        555,
+        429,
         96,
         27
       ],

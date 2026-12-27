@@ -6,11 +6,11 @@
   "png": "56_comando_base.png",
   "tamano": [
     976,
-    686
+    497
   ],
   "cliente": [
     960,
-    647
+    458
   ],
   "tamano_minimo": [
     840,
@@ -31,7 +31,7 @@
         0,
         0,
         976,
-        686
+        497
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         960,
-        647
+        458
       ],
       "visible": true,
       "habilitado": true,
@@ -506,7 +506,7 @@
       "rect": [
         480,
         127,
-        72,
+        224,
         20
       ],
       "visible": true,
@@ -534,7 +534,7 @@
       "rect": [
         480,
         151,
-        464,
+        224,
         27
       ],
       "visible": true,
@@ -560,9 +560,9 @@
       "nombre": "staticText",
       "etiqueta": "Medio:",
       "rect": [
-        480,
-        190,
-        43,
+        720,
+        127,
+        224,
         20
       ],
       "visible": true,
@@ -588,9 +588,9 @@
       "nombre": "Medio",
       "etiqueta": "",
       "rect": [
-        480,
-        214,
-        464,
+        720,
+        151,
+        224,
         27
       ],
       "visible": true,
@@ -617,8 +617,8 @@
       "etiqueta": "Segundos en pantalla:",
       "rect": [
         480,
-        253,
-        135,
+        190,
+        224,
         20
       ],
       "visible": true,
@@ -645,7 +645,7 @@
       "etiqueta": "",
       "rect": [
         480,
-        277,
+        214,
         96,
         27
       ],
@@ -672,9 +672,9 @@
       "nombre": "staticText",
       "etiqueta": "Estilo:",
       "rect": [
-        480,
-        316,
-        36,
+        720,
+        190,
+        224,
         20
       ],
       "visible": true,
@@ -700,9 +700,9 @@
       "nombre": "Estilo",
       "etiqueta": "",
       "rect": [
-        480,
-        340,
-        464,
+        720,
+        214,
+        224,
         27
       ],
       "visible": true,
@@ -729,7 +729,7 @@
       "etiqueta": "Permiso y espera",
       "rect": [
         480,
-        387,
+        261,
         464,
         20
       ],
@@ -757,8 +757,8 @@
       "etiqueta": "Permiso:",
       "rect": [
         480,
-        411,
-        53,
+        285,
+        224,
         20
       ],
       "visible": true,
@@ -785,8 +785,8 @@
       "etiqueta": "",
       "rect": [
         480,
-        435,
-        464,
+        309,
+        224,
         27
       ],
       "visible": true,
@@ -812,9 +812,9 @@
       "nombre": "staticText",
       "etiqueta": "Nombres:",
       "rect": [
-        480,
-        474,
-        60,
+        720,
+        285,
+        224,
         20
       ],
       "visible": true,
@@ -840,9 +840,9 @@
       "nombre": "Nombres",
       "etiqueta": "",
       "rect": [
-        480,
-        498,
-        464,
+        720,
+        309,
+        224,
         27
       ],
       "visible": true,
@@ -869,7 +869,7 @@
       "etiqueta": "Espera entre usos (segundos):",
       "rect": [
         480,
-        537,
+        348,
         224,
         20
       ],
@@ -897,7 +897,7 @@
       "etiqueta": "",
       "rect": [
         480,
-        561,
+        372,
         96,
         27
       ],
@@ -925,7 +925,7 @@
       "etiqueta": "Espera por persona (segundos):",
       "rect": [
         720,
-        537,
+        348,
         224,
         20
       ],
@@ -953,7 +953,7 @@
       "etiqueta": "",
       "rect": [
         720,
-        561,
+        372,
         96,
         27
       ],
@@ -981,7 +981,7 @@
       "etiqueta": "Aceptar",
       "rect": [
         744,
-        604,
+        415,
         96,
         27
       ],
@@ -1009,7 +1009,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         848,
-        604,
+        415,
         96,
         27
       ],
