@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Las tres entradas de la ventana principal y sus estados con nombre.
+"""Las entradas de la ventana principal y sus estados con nombre.
 
 Los estados se arman con los métodos que usa la aplicación y con las
 conexiones a internet, Google, TikTok y Edge reemplazadas por dobles. Los
@@ -14,6 +14,9 @@ from concurrent.futures import Future
 from contextlib import ExitStack
 
 from unittest import mock
+
+from qa.nvda.estados_paneles import (
+    ESTADOS as ESTADOS_PANELES, VENTANAS as VENTANAS_PANELES)
 
 CUENTA_TIKTOK = "cuenta_de_prueba"
 VIDEO_ID = "video-de-prueba"
@@ -34,8 +37,19 @@ _CREDENCIALES_FALSAS = {
     "restream_token": None,
 }
 _SESION_FALSA = [False]
+_LECTURA_FALSA = [None]
 _DOBLES = None
 _PERMANENTE = False
+
+
+def _hay_lectura(datos=None):
+    if _LECTURA_FALSA[0] is None:
+        return _SESION_FALSA[0]
+    return _LECTURA_FALSA[0]
+
+
+def _lectura_falsa(activa):
+    _LECTURA_FALSA[0] = activa
 
 
 class _ClienteFalso:
@@ -135,8 +149,7 @@ def instalar_dobles(permanente=False):
         (credenciales, "guardar_campo", lambda clave, valor: False),
         (credenciales, "hay_sesion",
          lambda datos=None: _SESION_FALSA[0]),
-        (credenciales, "hay_lectura",
-         lambda datos=None: _SESION_FALSA[0]),
+        (credenciales, "hay_lectura", _hay_lectura),
         (credenciales, "efectivas",
          lambda datos=None: dict(_CREDENCIALES_FALSAS)),
         (credenciales, "cerrar_sesion", lambda: False),
@@ -177,19 +190,35 @@ def _sesion_falsa(activa):
     _SESION_FALSA[0] = bool(activa)
 
 
+def _sin_entregas_diferidas():
+    import wx
+
+    return mock.patch.object(wx, "CallAfter", lambda *args, **kwargs: None)
+
+
+def _elegir_pagina(ventana, pagina):
+    for indice in range(ventana.nb.GetPageCount()):
+        if ventana.nb.GetPage(indice) is pagina:
+            ventana.nb.ChangeSelection(indice)
+            return
+    raise RuntimeError("la ventana principal no tiene esa pestaña")
+
+
 def _limpiar(ventana):
     from guyrapu.capture import chat_adicional
 
     chat_adicional.detener()
     chat_adicional.usar(None)
-    ventana.set_conectado(False)
+    _lectura_falsa(None)
+    with _sin_entregas_diferidas():
+        ventana.set_conectado(False)
 
 
 def _poner_directo(ventana):
     from guyrapu.capture import deteccion
 
-    with mock.patch.dict(ventana._config,
-                         {"autoplay_reproductor": False}):
+    with _sin_entregas_diferidas(), mock.patch.dict(
+            ventana._config, {"autoplay_reproductor": False}):
         ventana.set_conectado(True)
         ventana.set_tipo_video(deteccion.LIVE, VIDEO_ID)
         ventana.set_live_chat_id(CHAT_ID, propio=True)
@@ -200,6 +229,8 @@ def _sin_conexion(ventana):
     _sesion_falsa(False)
     instalar_dobles()
     _limpiar(ventana)
+    with _sin_entregas_diferidas():
+        _elegir_pagina(ventana, ventana._pag_chat)
     if not _PERMANENTE:
         quitar_dobles()
 
@@ -230,6 +261,7 @@ ESTADOS = {
     "sin_conexion": _sin_conexion,
     "directo_youtube": _directo_youtube,
     "transmitiendo_dos_redes": _transmitiendo_dos_redes,
+    **ESTADOS_PANELES,
 }
 
 
@@ -289,4 +321,5 @@ VENTANAS = (
             {"clase": "estado", "nombre": "transmitiendo_dos_redes"}],
         "deshacer": [{"clase": "estado", "nombre": "sin_conexion"}],
     },
+    *VENTANAS_PANELES,
 )
