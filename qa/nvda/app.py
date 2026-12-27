@@ -21,7 +21,10 @@ from pathlib import Path
 
 from qa import banco_app, foco_ventanas, sonda
 from qa.nvda import (
-    recorrido, reglas, teclado_estado, transcripcion, ventanas_app)
+    preparaciones, recorrido, reglas, teclado_estado, transcripcion,
+    ventanas_app, ventanas_principal)
+from qa.nvda.seleccion import (
+    agregar_argumentos as agregar_argumentos_seleccion, lista, seleccion)
 from qa.nvda.recorrido import InstrumentoRoto
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
@@ -102,6 +105,15 @@ def falta_prism() -> bool:
     return False
 
 
+def lanzar(args, ejecutar_modo, codigo_instrumento):
+    """Atiende la lista de ventanas antes de tocar NVDA o la aplicación."""
+    if getattr(args, "lista", False):
+        return lista(args)
+    if falta_prism():
+        return codigo_instrumento
+    return ejecutar_modo(args)
+
+
 def _aislar_datos() -> None:
     """Deja la carpeta aislada con el INI de fábrica y los ajustes del carril."""
     ruta = os.environ.get(VAR_DATOS)
@@ -178,6 +190,7 @@ def preparar() -> None:
 def arrancar(ruta_main) -> None:
     """Prepara la sonda y cede el control a `main.py` como si nada."""
     preparar()
+    ventanas_principal.instalar()
     import runpy
     runpy.run_path(str(ruta_main), run_name="__main__")
 
@@ -213,10 +226,7 @@ class Aplicacion(banco_app.Aplicacion):
 def agregar_argumentos(analizador) -> None:
     analizador.add_argument("--aprobar", action="store_true",
                             help="aprueba las transcripciones nuevas")
-    analizador.add_argument("--ventana", action="extend", nargs="+",
-                            metavar="NOMBRE",
-                            help="recorre esas ventanas de la aplicación, "
-                                 "en el orden dado")
+    agregar_argumentos_seleccion(analizador)
     analizador.add_argument("--pasadas", type=int, default=2,
                             help="pasadas para las ventanas no recorridas")
     analizador.add_argument("--confirmar", action="store_true",
@@ -253,27 +263,34 @@ def _contestar_cuadro_previo(entrada):
             f"en el cuadro «{entrada['titulo']}»")
 
 
-def _intentar_ventana(banco, cliente, entrada, pid, catalogo, aprobar,
-                      resultado=None):
-    from qa.nvda.correr import _lineas_de_ventana
-
-    nombre = entrada["nombre"]
+def _abrir_entrada(banco, entrada):
+    """Trae la app al frente y abre la ventana o enfoca su primer control."""
+    titulo = entrada["titulo"]
     # Si otra ventana tiene el primer plano, el diálogo se construye sin él y
     # el SetFocus de su __init__ no llega al lector. Medido el 19/11/2026 con
     # Música y un terminal en primer plano.
     if not banco.al_frente():
         raise _SinFrente(
-            f"no se pudo traer al frente la app para «{entrada['titulo']}»",
-            False)
+            f"no se pudo traer al frente la app para «{titulo}»", False)
+    if not entrada.get("menu"):
+        banco.pedir("foco", nombre=entrada["primero"])
+        return
     banco.pedir("menu_click", etiqueta=entrada["menu"], tiempo=10.0)
     _contestar_cuadro_previo(entrada)
-    titulo_menu = entrada.get("titulo_menu") or entrada["titulo"]
+    titulo_menu = entrada.get("titulo_menu") or titulo
     if banco.esperar_ventana(titulo_menu, segundos=15.0) is None:
         raise InstrumentoRoto(f"no se abrió la ventana «{titulo_menu}»")
     if not banco.al_frente():
         raise _SinFrente(
-            f"no se pudo traer al frente la ventana «{entrada['titulo']}»",
-            True)
+            f"no se pudo traer al frente la ventana «{titulo}»", True)
+
+
+def _intentar_ventana(banco, cliente, entrada, pid, catalogo, aprobar,
+                      resultado=None):
+    from qa.nvda.correr import _lineas_de_ventana
+
+    nombre = entrada["nombre"]
+    _abrir_entrada(banco, entrada)
     datos_ventana = {
         "nombre": nombre,
         "pid": pid,
@@ -288,7 +305,8 @@ def _intentar_ventana(banco, cliente, entrada, pid, catalogo, aprobar,
                     else _paginas_de_interaccion())
     opciones = {"tope": entrada["tope"]} if "tope" in entrada else {}
     datos = recorrido.conducir(cliente, datos_ventana, **opciones)
-    cierre = recorrido.ventana_a_cerrar(entrada)
+    cierre = (recorrido.ventana_a_cerrar(entrada)
+              if entrada.get("menu") else None)
     if cierre:
         banco.pedir("cerrar_ventana", ventana=cierre, tiempo=10.0)
     hallazgos = reglas.analizar(datos, catalogo)
@@ -308,33 +326,22 @@ def _intentar_ventana(banco, cliente, entrada, pid, catalogo, aprobar,
 def _ventana(banco, cliente, entrada, pid, catalogo, aprobar,
              resultado=None):
     """Recorre la ventana y reintenta si el primer plano se pierde."""
-    for intento in range(INTENTOS):
-        try:
-            return _intentar_ventana(
-                banco, cliente, entrada, pid, catalogo, aprobar, resultado)
-        except _SinFrente as falla:
-            if intento == INTENTOS - 1:
-                raise InstrumentoRoto(str(falla)) from None
-            plano = falla.plano
-            print(f"reintento de {entrada['nombre']}: primer plano "
-                  f"{plano['proceso']} «{plano['titulo']}»", flush=True)
-            if falla.abierta:
-                banco.pedir("cerrar_ventana", ventana=entrada["titulo"],
-                            tiempo=10.0)
-            time.sleep(ESPERA_REINTENTO)
-
-
-def seleccion(args) -> list:
-    """Las ventanas pedidas, en el orden dado, o todas si no se pidió ninguna."""
-    entradas = list(ventanas_app.VENTANAS)
-    pedidas = getattr(args, "ventana", None) or ()
-    if not pedidas:
-        return entradas
-    conocidas = {entrada["nombre"]: entrada for entrada in entradas}
-    for nombre in pedidas:
-        if nombre not in conocidas:
-            raise InstrumentoRoto(f"no hay ventana «{nombre}»")
-    return [conocidas[nombre] for nombre in pedidas]
+    with preparaciones.preparada(banco, entrada):
+        for intento in range(INTENTOS):
+            try:
+                return _intentar_ventana(
+                    banco, cliente, entrada, pid, catalogo, aprobar,
+                    resultado)
+            except _SinFrente as falla:
+                if intento == INTENTOS - 1:
+                    raise InstrumentoRoto(str(falla)) from None
+                plano = falla.plano
+                print(f"reintento de {entrada['nombre']}: primer plano "
+                      f"{plano['proceso']} «{plano['titulo']}»", flush=True)
+                if falla.abierta:
+                    banco.pedir("cerrar_ventana", ventana=entrada["titulo"],
+                                tiempo=10.0)
+                time.sleep(ESPERA_REINTENTO)
 
 
 def recorrer_pasada(cliente, args, lineas, revisar=None, resultado=None,

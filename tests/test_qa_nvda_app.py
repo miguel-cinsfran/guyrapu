@@ -26,7 +26,7 @@ from guyrapu.core import config_predeterminada, migracion_nombre, paths
 from guyrapu.interaction import comandos
 from guyrapu.ui import accesibilidad, comando_cuadro, gui
 from guyrapu.voice import sound_player
-from qa.nvda import app, recorrido, ventanas_app
+from qa.nvda import app, preparaciones, recorrido, ventanas_app
 
 _DESTINO_ORIGINAL = claves._destino
 
@@ -89,37 +89,47 @@ class TestVentanas(unittest.TestCase):
              "preferencias_aplicaciones_ia",
              "preferencias_obs", "preferencias_camara",
              "preferencias_reproductor", "preferencias_musica",
-             "preferencias_descargas", "informe_problema"])
+             "preferencias_descargas", "informe_problema",
+             "principal", "principal_youtube", "principal_dos_redes"])
         for entrada in ventanas_app.VENTANAS:
-            campos = {"nombre", "menu", "titulo", "primero"}
-            if "pagina" in entrada:
-                campos.add("pagina")
-            if "paginas" in entrada:
-                campos.add("paginas")
-            if "acciones" in entrada:
-                campos.add("acciones")
-            if "ajustes" in entrada:
-                campos.add("ajustes")
-            if "tope" in entrada:
-                campos.add("tope")
-            if "primero_lista" in entrada:
-                campos.add("primero_lista")
-            if "valor_variable" in entrada:
-                campos.add("valor_variable")
-            if "titulo_menu" in entrada:
-                campos.add("titulo_menu")
-            if "pulsar" in entrada:
-                campos.add("pulsar")
-            if "contestar_cuadro" in entrada:
-                campos.add("contestar_cuadro")
+            campos = {"nombre", "titulo", "primero"}
+            for clave in ("menu", "pagina", "paginas", "acciones", "ajustes",
+                          "tope", "primero_lista", "valor_variable",
+                          "titulo_menu", "pulsar", "contestar_cuadro",
+                          "grupo", "preparar", "deshacer"):
+                if clave in entrada:
+                    campos.add(clave)
             self.assertEqual(set(entrada), campos)
             self.assertTrue(all(entrada[clave]
-                                for clave in ("nombre", "menu", "titulo")))
+                                for clave in ("nombre", "titulo")))
+            if "menu" in entrada:
+                self.assertTrue(entrada["menu"])
         self.assertEqual(
-            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 43)
+            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 46)
         self.assertEqual(ventanas_app.VENTANAS[0]["titulo"], "Preferencias")
         self.assertEqual(ventanas_app.VENTANAS[0]["primero"], "General")
         self.assertEqual(ventanas_app.VENTANAS[1]["titulo"], "Interacción")
+
+    def test_las_entradas_de_hoy_conservan_su_orden(self):
+        de_hoy = [
+            "preferencias", "interaccion", "comandos", "comando", "estilos",
+            "historial", "descargas", "musica", "ia", "voces", "obs",
+            "ensayo", "palabras", "encuestas", "preguntas", "medios",
+            "disparador", "mensaje", "encuesta", "meta", "estilo", "enlace",
+            "lista_musica", "preferencias_interfaz", "preferencias_sonidos",
+            "preferencias_atajos", "preferencias_voces",
+            "preferencias_lectura", "preferencias_cola_de_lectura",
+            "preferencias_eventos_del_directo", "preferencias_filtros",
+            "preferencias_estado_f2", "preferencias_conexion",
+            "preferencias_youtube", "preferencias_tiktok",
+            "preferencias_inteligencia_artificial",
+            "preferencias_aplicaciones_ia", "preferencias_obs",
+            "preferencias_camara", "preferencias_reproductor",
+            "preferencias_musica", "preferencias_descargas",
+            "informe_problema"]
+        self.assertEqual(
+            [e["nombre"] for e in ventanas_app.VENTANAS][:len(de_hoy)],
+            de_hoy)
 
     def test_el_primero_de_las_listas_vacias_es_el_texto_de_la_app(self):
         from guyrapu.core.idioma import _
@@ -978,6 +988,223 @@ class TestVentana(unittest.TestCase):
         conducir.assert_not_called()
 
 
+class TestPreparacionDeEntrada(unittest.TestCase):
+
+    def setUp(self):
+        self.teclado = _TecladoFalso()
+        parche = mock.patch.object(
+            app.teclado_estado, "con_bloq_mayus_apagado", self.teclado.abrir)
+        parche.start()
+        self.addCleanup(parche.stop)
+
+    def test_una_preparacion_que_falla_en_el_segundo_paso_corre_la_vuelta(self):
+        class BancoConFalla(BancoFalso):
+            def __init__(self):
+                super().__init__(True)
+                self.metodos = []
+
+            def pedir(self, op, **extra):
+                self.llamadas.append(op)
+                if op == "llamar":
+                    self.metodos.append(extra.get("metodo"))
+                    if extra.get("metodo") == "paso_dos":
+                        raise app.InstrumentoRoto("falló el paso dos")
+                return {"datos": {}}
+
+        entrada = {
+            "nombre": "prueba",
+            "menu": "Herramientas > Preferencias",
+            "titulo": "Prueba",
+            "primero": "General",
+            "preparar": [
+                {"clase": "llamar", "metodo": "paso_uno"},
+                {"clase": "llamar", "metodo": "paso_dos"},
+            ],
+            "deshacer": [{"clase": "llamar", "metodo": "vuelta"}],
+        }
+        banco = BancoConFalla()
+        with (
+            mock.patch.object(app.recorrido, "conducir") as conducir,
+            mock.patch.object(app.reglas, "analizar", return_value=[]),
+        ):
+            with self.assertRaises(app.InstrumentoRoto) as capturado:
+                app._ventana(banco, mock.Mock(), entrada, 7, set(), False)
+        self.assertIn("falló el paso dos", str(capturado.exception))
+        self.assertEqual(banco.metodos, ["paso_uno", "paso_dos", "vuelta"])
+        self.assertNotIn("menu_click", banco.llamadas)
+        conducir.assert_not_called()
+
+    def test_la_vuelta_atras_corre_tambien_si_el_recorrido_falla(self):
+        class Banco(BancoFalso):
+            def __init__(self):
+                super().__init__(True)
+                self.metodos = []
+
+            def pedir(self, op, **extra):
+                self.llamadas.append(op)
+                if op == "llamar":
+                    self.metodos.append(extra.get("metodo"))
+                return {"datos": {}}
+
+        entrada = {
+            "nombre": "prueba",
+            "menu": "Herramientas > Preferencias",
+            "titulo": "Prueba",
+            "primero": "General",
+            "preparar": [{"clase": "llamar", "metodo": "preparar_uno"}],
+            "deshacer": [{"clase": "llamar", "metodo": "vuelta"}],
+        }
+        banco = Banco()
+        with (
+            mock.patch.object(
+                app.recorrido, "conducir",
+                side_effect=app.InstrumentoRoto("el recorrido falló")),
+            mock.patch.object(app.reglas, "analizar", return_value=[]),
+        ):
+            with self.assertRaises(app.InstrumentoRoto) as capturado:
+                app._ventana(banco, mock.Mock(), entrada, 7, set(), False)
+        self.assertIn("el recorrido falló", str(capturado.exception))
+        self.assertEqual(banco.metodos, ["preparar_uno", "vuelta"])
+
+    def test_un_fallo_de_la_vuelta_se_informa_sin_tapar_el_primero(self):
+        class Banco(BancoFalso):
+            def pedir(self, op, **extra):
+                self.llamadas.append(op)
+                if op == "llamar" and extra.get("metodo") == "paso_dos":
+                    raise app.InstrumentoRoto("falló el paso dos")
+                if op == "llamar" and extra.get("metodo") == "vuelta":
+                    raise app.InstrumentoRoto("falló la vuelta")
+                return {"datos": {}}
+
+        entrada = {
+            "nombre": "prueba",
+            "titulo": "Prueba",
+            "primero": "General",
+            "preparar": [
+                {"clase": "llamar", "metodo": "paso_uno"},
+                {"clase": "llamar", "metodo": "paso_dos"},
+            ],
+            "deshacer": [{"clase": "llamar", "metodo": "vuelta"}],
+        }
+        with mock.patch("builtins.print") as imprimir:
+            with self.assertRaises(app.InstrumentoRoto) as capturado:
+                app._ventana(Banco(True), mock.Mock(), entrada, 7, set(),
+                             False)
+        self.assertIn("falló el paso dos", str(capturado.exception))
+        self.assertTrue(any("no se pudo deshacer" in str(llamada.args[0])
+                            for llamada in imprimir.call_args_list
+                            if llamada.args))
+
+    def test_entrada_sin_menu_recorre_sin_menu_click_ni_cerrar_ventana(self):
+        class BancoPasada(BancoFalso):
+            def __init__(self):
+                super().__init__(True)
+                self.cerrada = False
+
+            def arrancar(self):
+                pass
+
+            def esperar_lista(self, segundos=60.0):
+                return True
+
+            def esperar_ventana(self, titulo, segundos=15.0):
+                self.llamadas.append("esperar_ventana")
+                return None
+
+            def pedir(self, op, **extra):
+                self.llamadas.append(op)
+                if op == "pid":
+                    return {"datos": {"pid": 7}}
+                return {"datos": {}}
+
+            def cerrar(self):
+                self.cerrada = True
+
+        banco = BancoPasada()
+        entrada = next(item for item in ventanas_app.VENTANAS
+                       if item["nombre"] == "principal")
+        visto = {}
+        linea = []
+
+        def conducir(_cliente, datos, **opciones):
+            visto["datos"] = datos
+            visto["opciones"] = opciones
+            return {"ventana": datos["nombre"], "pid": datos["pid"],
+                    "primero": {}, "pasos": []}
+
+        with (
+            mock.patch.object(app, "Aplicacion", return_value=banco),
+            mock.patch.object(app.recorrido, "conducir", side_effect=conducir),
+            mock.patch.object(app.reglas, "leer_catalogo_ingles",
+                              return_value=set()),
+            mock.patch.object(app.reglas, "analizar", return_value=[]),
+            mock.patch.object(app.transcripcion, "comparar",
+                              return_value=""),
+            mock.patch.object(app.transcripcion, "texto", return_value=""),
+            mock.patch("builtins.print"),
+        ):
+            app.recorrer_pasada(
+                mock.Mock(), SimpleNamespace(
+                    ventana=["principal"], grupo=None, aprobar=False),
+                linea)
+        self.assertIn("foco", banco.llamadas)
+        self.assertNotIn("menu_click", banco.llamadas)
+        self.assertNotIn("cerrar_ventana", banco.llamadas)
+        self.assertNotIn("esperar_ventana", banco.llamadas)
+        self.assertEqual(visto["opciones"].get("tope"), 60)
+        self.assertEqual(visto["datos"]["primero"], entrada["primero"])
+        self.assertTrue(banco.cerrada)
+
+
+class TestPasosDePreparacion(unittest.TestCase):
+
+    def test_las_cuatro_clases_de_paso_van_por_las_ordenes_de_la_sonda(self):
+        llamadas = []
+
+        class Banco:
+            def pedir(self, op, **extra):
+                llamadas.append((op, extra))
+                return {"datos": {}}
+
+        pasos = [
+            {"clase": "llamar", "metodo": "conectar_chat_adicional",
+             "args": ["https://www.tiktok.com/@cuenta/live"], "kwargs": {}},
+            {"clase": "pulsar", "nombre": "Agregar"},
+            {"clase": "elegir", "nombre": "Formato:", "indice": 2},
+            {"clase": "estado", "nombre": "directo_youtube"},
+        ]
+        preparaciones.aplicar(Banco(), "prueba", "preparación", pasos)
+        self.assertEqual(llamadas, [
+            ("llamar", {"metodo": "conectar_chat_adicional",
+                        "args": ["https://www.tiktok.com/@cuenta/live"],
+                        "kwargs": {}}),
+            ("pulsar", {"nombre": "Agregar"}),
+            ("elegir", {"nombre": "Formato:", "indice": 2}),
+            ("llamar", {"metodo": "carril_estado",
+                        "args": ["directo_youtube"]}),
+        ])
+
+    def test_una_preparacion_mal_escrita_nombra_la_entrada_y_el_paso(self):
+        entrada = {
+            "nombre": "principal",
+            "preparar": [{"clase": "estado", "nombre": "sin_conexion"},
+                         {"clase": "pulsar"}],
+        }
+        with self.assertRaises(app.InstrumentoRoto) as capturado:
+            preparaciones.validar(entrada)
+        mensaje = str(capturado.exception)
+        self.assertIn("principal", mensaje)
+        self.assertIn("paso 2", mensaje)
+        self.assertIn("nombre", mensaje)
+
+    def test_un_estado_que_no_existe_es_preparacion_mal_escrita(self):
+        entrada = {"nombre": "principal",
+                   "preparar": [{"clase": "estado", "nombre": "inventado"}]}
+        with self.assertRaises(app.InstrumentoRoto) as capturado:
+            preparaciones.validar(entrada)
+        self.assertIn("inventado", str(capturado.exception))
+
+
 class TestAplicacion(unittest.TestCase):
 
     def test_arrancar_pasa_la_carpeta_de_datos_del_carril(self):
@@ -992,6 +1219,25 @@ class TestAplicacion(unittest.TestCase):
             entorno = popen.call_args.kwargs["env"]
             self.assertTrue(
                 Path(entorno[app.VAR_DATOS]).is_relative_to(carpeta))
+
+
+class TestArrancarCarril(unittest.TestCase):
+
+    def test_arrancar_deja_carril_estado_en_la_ventana_principal(self):
+        from qa.nvda import ventanas_principal
+
+        tenia = "carril_estado" in gui.VentanaPrincipal.__dict__
+        if tenia:
+            self.skipTest("la clase ya tiene carril_estado")
+        with (
+            mock.patch.object(app, "preparar"),
+            mock.patch("runpy.run_path") as correr,
+        ):
+            app.arrancar("main.py")
+        self.assertIs(gui.VentanaPrincipal.carril_estado,
+                      ventanas_principal.carril_estado)
+        delattr(gui.VentanaPrincipal, "carril_estado")
+        correr.assert_called_once_with("main.py", run_name="__main__")
 
 
 class TestDobleLector(unittest.TestCase):

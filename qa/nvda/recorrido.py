@@ -152,6 +152,9 @@ def _validar_acciones(ventana) -> None:
 
 def ventana_a_cerrar(ventana):
     """El título que pide cerrar la tabla al terminar la ventana, o nada."""
+    # Una entrada sin menú recorre la ventana principal y no abre ni cierra.
+    if "nombre" in ventana and not ventana.get("menu"):
+        return None
     acciones = list(ventana.get("acciones") or ())
     if acciones and acciones[-1].get("cierra"):
         return ventana.get("titulo_menu")

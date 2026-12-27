@@ -27,7 +27,7 @@ if str(RAIZ) not in sys.path:
 
 from qa.nvda import cliente as cliente_nvda  # noqa: E402
 from qa.nvda import (app, canario, devolver, nvda_local, perfil,  # noqa: E402
-                     pasadas, pitido, recorrido, reglas, seguridad, trampas)
+                     pasadas, pitido, preparaciones, recorrido, reglas, seguridad, trampas)
 from qa.nvda.recorrido import InstrumentoRoto  # noqa: E402
 
 COD_OK = 0
@@ -340,6 +340,8 @@ def ejecutar(args) -> int:
     if negado:
         print(negado)
         return COD_PRESENCIA
+    if preparaciones.revisar(args, app.seleccion):
+        return COD_INSTRUMENTO
     version = perfil.version_esperada()
     try:
         ruta_copia, instalado, accion = _elegir_copia(version)
@@ -392,7 +394,7 @@ def main(argv=None) -> int:
                             help="modo de una sola PC")
     analizador.add_argument("--respaldo-minutos", type=int,
                             default=seguridad.RESPALDO_MINUTOS)
-    return COD_INSTRUMENTO if app.falta_prism() else ejecutar(analizador.parse_args(argv))
+    return app.lanzar(analizador.parse_args(argv), ejecutar, COD_INSTRUMENTO)
 
 
 if __name__ == "__main__":

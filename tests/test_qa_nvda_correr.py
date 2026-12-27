@@ -753,6 +753,8 @@ class TestApp(unittest.TestCase):
         self.assertTrue(resultado.app.arrancada)
         self.assertTrue(resultado.app.cerrada)
         for entrada in ventanas_app.VENTANAS:
+            if "menu" not in entrada:
+                continue
             self.assertIn(("menu_click", {"etiqueta": entrada["menu"],
                                           "tiempo": 10.0}),
                           resultado.app.ordenes)
@@ -767,11 +769,17 @@ class TestApp(unittest.TestCase):
                         for accion in entrada.get("acciones", ()))}
         self.assertEqual(solos["enlace"], "Música")
         self.assertEqual(solos["comando"], "Interacción")
+        con_menu = [entrada for entrada in ventanas_app.VENTANAS
+                    if "menu" in entrada]
         self.assertEqual(
             [datos["ventana"] for orden, datos in resultado.app.ordenes
              if orden == "cerrar_ventana"],
             [solos.get(entrada["nombre"], entrada["titulo"])
-             for entrada in ventanas_app.VENTANAS])
+             for entrada in con_menu])
+        self.assertEqual(
+            [extra["etiqueta"] for orden, extra in resultado.app.ordenes
+             if orden == "menu_click"],
+            [entrada["menu"] for entrada in con_menu])
         self.assertEqual(
             [datos["nombre"] for datos in resultado.conducidos],
             [entrada["nombre"] for entrada in ventanas_app.VENTANAS])
@@ -845,7 +853,7 @@ class TestUnaSesion(unittest.TestCase):
         carpeta = tempfile.TemporaryDirectory()
         self.addCleanup(carpeta.cleanup)
         args = SimpleNamespace(app=True, canario=False, reglas=False,
-                               ventana=["a"], pasadas=2, confirmar=True,
+                               ventana=["preferencias"], pasadas=2, confirmar=True,
                                aprobar=False, sin_espera=False,
                                una_pc=una_pc, respaldo_minutos=3,
                                informe=None)
@@ -948,6 +956,69 @@ class TestUnaSesion(unittest.TestCase):
             una_pc=True, con_canario=RuntimeError("revientó"))
         resultado.repetidor.return_value.detener.assert_called_once_with()
         resultado.devolucion.assert_called_once()
+
+
+class TestPreparacionMala(unittest.TestCase):
+
+    def test_una_preparacion_mala_termina_antes_de_cerrar_el_nvda(self):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        mala = {
+            "nombre": "mala",
+            "titulo": "Mala",
+            "primero": "Uno",
+            "preparar": [{"clase": "pulsar"}],
+            "deshacer": [],
+        }
+        args = SimpleNamespace(
+            app=True, canario=False, reglas=False, ventana=["mala"],
+            grupo=None, pasadas=2, confirmar=False, aprobar=False,
+            sin_espera=False, una_pc=False, respaldo_minutos=3,
+            informe=None)
+        with (
+            mock.patch.object(correr, "_guardia", return_value=None),
+            mock.patch.object(
+                correr, "_elegir_copia",
+                return_value=(Path("copia"), INSTALADO, "usar")),
+            mock.patch.object(correr.perfil, "version_esperada",
+                              return_value="2026.3.1"),
+            mock.patch.object(correr.perfil, "ruta_estado",
+                              return_value=Path(carpeta.name) / "estado.json"),
+            mock.patch.object(correr.perfil, "ruta_fin_limpio",
+                              return_value=Path(carpeta.name) / "fin.txt"),
+            mock.patch.object(correr.nvda_local, "nvda_en_marcha",
+                              return_value=None),
+            mock.patch.object(correr.nvda_local, "cerrar") as cerrar,
+            mock.patch.object(
+                correr.seguridad, "Vigilante",
+                return_value=mock.Mock(cortado=False)),
+            mock.patch.object(correr.seguridad, "programar_respaldo",
+                              return_value=mock.Mock()),
+            mock.patch.object(correr.seguridad, "borrar_respaldo"),
+            mock.patch.object(correr.seguridad, "anotar_fin_limpio"),
+            mock.patch.object(correr.devolver, "ejecutar_devolucion",
+                              return_value=True),
+            mock.patch.object(correr, "_con_canario",
+                              return_value=0) as con_canario,
+            mock.patch.object(correr, "_escribir_informe",
+                              return_value=Path("informe")),
+            mock.patch.object(correr, "_copiar_registro"),
+            mock.patch.object(correr.pitido, "generar",
+                              return_value=Path("pitido.wav")),
+            mock.patch.object(correr.pitido, "Repetidor"),
+            mock.patch.object(
+                ventanas_app, "VENTANAS",
+                (*ventanas_app.VENTANAS, mala)),
+            mock.patch("builtins.print") as imprimir,
+        ):
+            codigo = correr.ejecutar(args)
+        self.assertEqual(codigo, correr.COD_INSTRUMENTO)
+        con_canario.assert_not_called()
+        cerrar.assert_not_called()
+        mensajes = [llamada.args[0] for llamada in imprimir.call_args_list
+                    if llamada.args]
+        self.assertTrue(any("mala" in str(m) and "paso 1" in str(m)
+                            for m in mensajes), mensajes)
 
 
 class TestOpcionesDePasadas(unittest.TestCase):

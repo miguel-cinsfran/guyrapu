@@ -411,6 +411,11 @@ class TestAccion(unittest.TestCase):
 
 class TestVentanaACerrar(unittest.TestCase):
 
+    def test_una_entrada_sin_menu_no_pide_cerrar(self):
+        self.assertIsNone(recorrido.ventana_a_cerrar(
+            {"nombre": "principal", "titulo": "Ventana principal",
+             "primero": "Enlace del directo o vídeo"}))
+
     def test_decide_la_ventana_a_cerrar_segun_la_tabla(self):
         casos = [
             ("sin_cierra",
