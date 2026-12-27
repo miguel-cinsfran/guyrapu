@@ -180,6 +180,15 @@ class PruebasSoundGen(unittest.TestCase):
                 generador = sound_gen.TEMAS[tema]["guy_plumas.wav"]
                 self.assertEqual(generador(), generador())
 
+    def test_los_tres_de_guy_nuevos_estan_en_los_dos_temas_y_son_estables(self):
+        for tema in ("default", "suave"):
+            for nombre in ("guy_gran_campanada.wav", "guy_eco.wav",
+                           "guy_despegue.wav"):
+                with self.subTest(tema=tema, nombre=nombre):
+                    generador = sound_gen.TEMAS[tema].get(nombre)
+                    self.assertTrue(callable(generador))
+                    self.assertEqual(generador(), generador())
+
     def test_generar_tema_omite_archivos_ya_existentes(self):
         with tempfile.TemporaryDirectory(dir=Path.cwd()) as directorio:
             destino = Path(directorio)

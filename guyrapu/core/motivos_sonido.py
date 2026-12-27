@@ -25,6 +25,9 @@ MOTIVOS: dict[str, tuple[str, ...]] = {
         "guy_bostezo",
         "guy_risa",
         "guy_trino",
+        "guy_gran_campanada",
+        "guy_eco",
+        "guy_despegue",
     ),
     # La app avisa sin que el usuario lo pida.
     "llega_solo": (

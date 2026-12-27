@@ -360,6 +360,10 @@ CATALOGO: tuple[EventoSonido, ...] = (
     EventoSonido("guy_bostezo", nombre=N_("Bostezo de Guy"), familia="guy"),
     EventoSonido("guy_risa", nombre=N_("Risa de Guy"), familia="guy"),
     EventoSonido("guy_trino", nombre=N_("Trino de Guy"), familia="guy"),
+    EventoSonido("guy_gran_campanada", nombre=N_("Gran campanada de Guy"),
+                 familia="guy"),
+    EventoSonido("guy_eco", nombre=N_("Eco de Guy"), familia="guy"),
+    EventoSonido("guy_despegue", nombre=N_("Despegue de Guy"), familia="guy"),
 )
 
 EVENTOS = [evento.clave for evento in CATALOGO]

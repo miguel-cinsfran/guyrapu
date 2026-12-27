@@ -1,10 +1,11 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Los ocho sonidos de Guy, la mascota, un pájaro campana.
+"""Los once sonidos de Guy, la mascota, un pájaro campana.
 
 Cada sonido se genera en los dos temas; el tema `suave` cambia el timbre y el
-volumen, no el gesto. `GUY` los agrupa por tema para que `sound_gen.TEMAS`
-los sume sin repetir los nombres.
+volumen, no el gesto. En disco, los de `default` son grabaciones reales y no
+se regeneran. `GUY` los agrupa por tema para que `sound_gen.TEMAS` los sume
+sin repetir los nombres.
 """
 
 import math
@@ -130,6 +131,30 @@ def trino(suave=False):
                               0.4 if suave else 0.5))
 
 
+def gran_campanada(suave=False):
+    grave = campanazo(587.33, 1.8, 0.5, suave)
+    agudo = [m * 0.5 for m in campanazo(1174.66, 1.8, 0.5, suave)]
+    return cierre(_normalizar(_suma(grave, agudo),
+                              0.5 if suave else 0.62))
+
+
+def eco(suave=False):
+    golpe = campanazo(1174.66, 0.8, 0.30, suave)
+    return cierre(_normalizar(
+        _concat(golpe, _silencio(0.45), [m / 3 for m in golpe]),
+        0.55 if suave else 0.62))
+
+
+def despegue(suave=False):
+    golpes = []
+    for i in range(7):
+        dur = 0.11 * (1 - 0.09 * i)
+        brillo = 0.10 if suave else 0.16
+        aire = [m * (1 - 0.12 * i) for m in soplo(dur, brillo, 70 + i)]
+        golpes.append(_concat(joroba(aire, 0.3), _silencio(0.025)))
+    return cierre(_normalizar(_concat(*golpes), 0.42 if suave else 0.55))
+
+
 def _por_tema(suave):
     return {
         "guy_campana.wav": lambda: campana(suave),
@@ -140,6 +165,9 @@ def _por_tema(suave):
         "guy_bostezo.wav": lambda: bostezo(suave),
         "guy_risa.wav": lambda: risa(suave),
         "guy_trino.wav": lambda: trino(suave),
+        "guy_gran_campanada.wav": lambda: gran_campanada(suave),
+        "guy_eco.wav": lambda: eco(suave),
+        "guy_despegue.wav": lambda: despegue(suave),
     }
 
 

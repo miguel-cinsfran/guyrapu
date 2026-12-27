@@ -99,14 +99,23 @@ EVENTOS_NUEVOS = [
     "meta", "batalla", "batalla_fin",
     "guy_campana", "guy_martillo", "guy_aleteo", "guy_plumas",
     "guy_fruta", "guy_bostezo", "guy_risa", "guy_trino",
+    "guy_gran_campanada", "guy_eco", "guy_despegue",
 ]
 
 # Tope de duración por evento: la espera de la IA lleva una figura melódica
 # de hasta 1,2 segundos porque se repite cada 2 segundos sin tapar al lector.
 DURACION_MAXIMA = {
     "ia_analizando": 1.2,
-    "guy_campana": 1.2,
-    "guy_martillo": 1.0,
+    "guy_aleteo": 1.40,
+    "guy_bostezo": 1.05,
+    "guy_campana": 1.60,
+    "guy_despegue": 2.45,
+    "guy_eco": 2.80,
+    "guy_fruta": 0.77,
+    "guy_gran_campanada": 3.05,
+    "guy_martillo": 2.15,
+    "guy_plumas": 1.05,
+    "guy_risa": 0.85,
 }
 
 
@@ -223,6 +232,14 @@ class PruebasSonidosDistintos(unittest.TestCase):
                     pico = max(abs(m) for m in muestras)
                     self.assertGreater(pico, 0, ruta.name)
                     self.assertLess(abs(muestras[-1]) / pico, 0.01, ruta.name)
+
+    def test_creditos_nombran_cada_sonido_de_guy_de_default(self):
+        creditos = (RAIZ / "sounds" / "CREDITOS.md").read_text(
+            encoding="utf-8")
+        guy = sorted((TEMAS_DIR / "default").glob("guy_*.wav"))
+        self.assertEqual(len(guy), 11)
+        faltan = [ruta.name for ruta in guy if ruta.name not in creditos]
+        self.assertEqual(faltan, [])
 
     def test_musica_tema_suena_suave_y_calido(self):
         for tema in ("default", "suave"):

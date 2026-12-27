@@ -20852,3 +20852,15 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#: guyrapu/core/eventos_sonido.py
+msgid "Gran campanada de Guy"
+msgstr "Guy's great bell call"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Eco de Guy"
+msgstr "Guy's echo"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Despegue de Guy"
+msgstr "Guy's takeoff"
+

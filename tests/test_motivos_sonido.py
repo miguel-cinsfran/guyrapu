@@ -220,12 +220,16 @@ class TestFamiliaGuy(unittest.TestCase):
         ("guy_bostezo", "Bostezo de Guy", "Guy's yawn"),
         ("guy_risa", "Risa de Guy", "Guy's laugh"),
         ("guy_trino", "Trino de Guy", "Guy's chirp"),
+        ("guy_gran_campanada", "Gran campanada de Guy",
+         "Guy's great bell call"),
+        ("guy_eco", "Eco de Guy", "Guy's echo"),
+        ("guy_despegue", "Despegue de Guy", "Guy's takeoff"),
     )
 
-    def test_es_la_ultima_familia_con_sus_ocho_eventos_propios(self):
+    def test_es_la_ultima_familia_con_sus_once_eventos_propios(self):
         self.assertEqual(eventos_sonido.FAMILIAS[-1], ("guy", "Guy"))
         claves = [clave for clave, _nombre, _ingles in self.GUY]
-        self.assertEqual([evento.clave for evento in eventos_sonido.CATALOGO[-8:]],
+        self.assertEqual([evento.clave for evento in eventos_sonido.CATALOGO[-11:]],
                          claves)
         catalogo = {evento.clave: evento for evento in eventos_sonido.CATALOGO}
         for clave, nombre, _ingles in self.GUY:
@@ -247,7 +251,7 @@ class TestFamiliaGuy(unittest.TestCase):
             with self.subTest(nombre=nombre):
                 self.assertEqual(catalogo.get(nombre).string, ingles)
 
-    def test_los_ocho_vienen_encendidos_de_fabrica(self):
+    def test_los_once_vienen_encendidos_de_fabrica(self):
         plantillas = (
             (RAIZ / "sounds.ini").read_text(encoding="utf-8"),
             sonidos_fabrica.TEXTO_FABRICA,
@@ -257,6 +261,14 @@ class TestFamiliaGuy(unittest.TestCase):
             for clave, _nombre, _ingles in self.GUY:
                 with self.subTest(clave=clave):
                     self.assertNotIn(clave, callados)
+
+    def test_cada_uno_se_calla_solo(self):
+        plantilla = (RAIZ / "sounds.ini").read_text(encoding="utf-8")
+        for clave, _nombre, _ingles in self.GUY:
+            with self.subTest(clave=clave):
+                callado = sonidos_ini.con_silenciados(
+                    plantilla, {clave}, eventos_sonido.EVENTOS)
+                self.assertEqual(sonidos_ini.silenciados(callado), {clave})
 
 
 class TestNombre(unittest.TestCase):

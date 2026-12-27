@@ -1,8 +1,8 @@
 # Créditos de los sonidos
 
-Todos los sonidos de `themes/default` son de dominio público (CC0): se pueden
-usar, modificar y redistribuir sin pedir permiso ni citar a nadie. Igual se
-deja constancia de dónde salió cada uno.
+Los sonidos de `themes/default` son de dominio público (CC0), salvo los cantos de Guy, que
+llevan licencia CC BY 4.0 y exigen citar a su autor. De cada uno se deja constancia de dónde
+salió.
 
 El tema `suave` tiene los mismos sonidos que `default`, uno por sonido y sin
 los de los eventos agrupados: son sintéticos y los genera
@@ -40,4 +40,24 @@ solo con el volumen emparejado.
 El resto de los sonidos de `themes/default` (los avisos, los de la música, la
 IA, el micrófono, el encuadre, las encuestas, las metas, las batallas y la
 descarga en curso) tampoco salen de un paquete: son sintéticos y los genera
-`scripts/sound_gen.py`. Los de Guy los genera `scripts/sound_gen_guy.py` en los dos temas.
+`scripts/sound_gen.py`. Los de Guy del tema `suave` los genera `scripts/sound_gen_guy.py`.
+
+## Los sonidos de Guy
+
+Los cantos son grabaciones de pájaro campana (*Procnias nudicollis*) en su ambiente, publicadas
+en iNaturalist con licencia CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.es).
+Están modificados: se quitó el ruido de fondo, se recortaron y se agregó eco, y en algunos se
+cambió la altura.
+
+- Grabación 1: sonido 823232, de Rodrigo Paiva Lázaro, https://www.inaturalist.org/observations/185807772
+- Grabación 2: sonido 1604991, de Celso Henrique Varela Rios, https://www.inaturalist.org/observations/306440718
+- Grabación 3: sonido 1364425, de Bruno Luka de Souza Bambirra Silveira, https://www.inaturalist.org/observations/269000251
+
+- `guy_campana.wav` y `guy_gran_campanada.wav`: grabación 1.
+- `guy_martillo.wav`: grabaciones 1, 2 y 3.
+- `guy_eco.wav`: grabaciones 2 y 3.
+- `guy_trino.wav` y `guy_risa.wav`: grabación 2.
+- `guy_bostezo.wav`: grabación 3.
+- `guy_aleteo.wav` y `guy_despegue.wav`: Kinoton, https://freesound.org/s/689998/ (CC0)
+- `guy_plumas.wav`: cmorris035, https://freesound.org/s/207275/ (CC0)
+- `guy_fruta.wav`: wadaltmon, https://freesound.org/s/275015/ (CC0)
