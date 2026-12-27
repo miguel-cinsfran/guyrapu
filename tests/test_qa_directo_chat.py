@@ -214,6 +214,13 @@ class TestPonerTexto(unittest.TestCase):
 
 class TestEscribirDesdeApp(unittest.TestCase):
 
+    def test_el_nombre_del_cuadro_es_el_de_la_ventana(self):
+        ventana = (_RUTA.parent.parent / "guyrapu" / "ui"
+                   / "gui_redactar.py").read_text(encoding="utf-8")
+        self.assertIn(
+            f'nombre_accesible(self.texto, _("{directo_chat.NOMBRE_CUADRO}"))',
+            ventana)
+
     def _control(self, controles):
         def buscar(raiz, nombre, tipo=None, segundos=20):
             return controles[nombre]

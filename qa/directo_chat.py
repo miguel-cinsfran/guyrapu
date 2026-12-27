@@ -24,8 +24,9 @@ TOPE_CORTE = 30
 # Archivos por los que el banco habla con la tarea del corte.
 RUTA_PEDIDO = r"C:\Users\Public\guyrapu_corte_red.pedido"
 RUTA_HECHO = r"C:\Users\Public\guyrapu_corte_red.hecho"
-# Nombres que da UI Automation, salen de las etiquetas y no del name= de wx.
-NOMBRE_CUADRO = "Mensaje:"
+# Nombres que da UI Automation: el del cuadro, de su nombre accesible, y el
+# del botón, de su etiqueta.
+NOMBRE_CUADRO = "Mensaje para el chat"
 NOMBRE_BOTON = "Enviar"
 # Anuncios de la app, copiados del código.
 ANUNCIO_ENVIADO = "Mensaje enviado al chat"
