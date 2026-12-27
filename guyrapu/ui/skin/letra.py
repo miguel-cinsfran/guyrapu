@@ -32,16 +32,21 @@ def _cargar() -> bool:
     carpeta = rutas_letra.carpeta_letra()
     cargada = True
     for nombre in _ARCHIVOS:
+        ruta = carpeta / nombre
         try:
-            if not wx.Font.AddPrivateFont(str(carpeta / nombre)):
+            if not ruta.is_file():
+                cargada = False
+                logger.warning(
+                    "No se pudo cargar la letra %s; no existe.", ruta)
+                continue
+            if not wx.Font.AddPrivateFont(str(ruta)):
                 cargada = False
                 logger.warning(
                     "No se pudo cargar la letra %s; se usa la de Windows.",
-                    carpeta / nombre)
+                    ruta)
         except Exception as exc:
             cargada = False
-            logger.warning("No se pudo cargar la letra %s: %s",
-                           carpeta / nombre, exc)
+            logger.warning("No se pudo cargar la letra %s: %s", ruta, exc)
     _cargada = cargada
     return _cargada
 

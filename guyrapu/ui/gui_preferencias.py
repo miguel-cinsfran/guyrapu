@@ -117,8 +117,9 @@ class PreferenciasDialog(wx.Dialog):
         self.nb.Bind(wx.EVT_LISTBOOK_PAGE_CHANGED,
                      lambda evento: (evento.Skip(), self._ajustar_minimo()))
         ayuda_manual.enlazar(self, "preferencias")
-        self._ajustar_minimo()
+        # La letra nueva cambia lo que mide cada página: se viste antes de medir.
         paleta.pintar_ventana(self)
+        self._ajustar_minimo()
         self.Centre()
 
     def _build_ui(self, perezosa):

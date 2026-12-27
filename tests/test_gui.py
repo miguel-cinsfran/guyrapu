@@ -2283,7 +2283,7 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
         dialogo = self.dialogo
         self.assertTrue(dialogo.GetWindowStyleFlag() & gui.wx.RESIZE_BORDER)
         necesario = max(p.GetSizer().GetMinSize().width for p in dialogo._paginas())
-        self.assertGreater(dialogo.GetSize().width, necesario)
+        self.assertGreater(dialogo.GetMinSize().width, necesario)
         self.assertGreaterEqual(dialogo.GetSize().width, dialogo.GetMinSize().width)
 
 

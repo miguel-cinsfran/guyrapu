@@ -2,7 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de la letra de la interfaz y de su carga real."""
 
+import os
+import subprocess
+import sys
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -92,3 +96,28 @@ class TestLetra(unittest.TestCase):
         fuente = letra.fuente_en_puntos(18)
         self.assertEqual(fuente.GetFaceName(), letra.NOMBRE_LETRA)
         self.assertAlmostEqual(fuente.GetFractionalPointSize(), 18, places=2)
+
+
+class TestCierresSinLetra(unittest.TestCase):
+
+    def test_el_proceso_sale_con_la_carpeta_de_letras_vacia(self):
+        codigo = textwrap.dedent("""
+            from pathlib import Path
+            from tempfile import TemporaryDirectory
+            from unittest import mock
+            from guyrapu.core import rutas_letra
+            from guyrapu.ui.skin import letra
+            from tests.ventanas_prueba import app_de_prueba
+
+            app_de_prueba()
+            with TemporaryDirectory() as vacia:
+                with mock.patch.object(rutas_letra, "carpeta_letra",
+                                       return_value=Path(vacia)):
+                    letra._cargar()
+        """)
+        raiz = Path(__file__).resolve().parent.parent
+        entorno = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        proceso = subprocess.run(
+            [sys.executable, "-B", "-c", codigo], cwd=str(raiz),
+            capture_output=True, text=True, timeout=20, env=entorno)
+        self.assertEqual(proceso.returncode, 0, proceso.stderr)

@@ -2,7 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas del aspecto nuevo sobre ventanas reales con todas las clases."""
 
+import os
+import subprocess
+import sys
+import textwrap
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import wx
@@ -321,6 +326,80 @@ class TestSkinVentanas(unittest.TestCase):
             (lineas_antes + 1) * campo_multilinea.GetCharHeight() + 8)
         self.assertNotEqual(campo.GetMinSize().height,
                             campo_multilinea.GetMinSize().height)
+
+
+_CIERRE = textwrap.dedent("""
+    import wx
+    from guyrapu.ui import paleta
+    from tests.ventanas_prueba import app_de_prueba, destruir
+
+    def main():
+        app_de_prueba()
+        dialogo = wx.Dialog(None, title="Cierre", name="DialogoCierre")
+        panel = wx.Panel(dialogo, name="PanelCierre")
+        vs = wx.BoxSizer(wx.VERTICAL)
+    {crear}
+        panel.SetSizer(vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizerAndFit(marco)
+        dialogo.Show()
+        wx.Yield()
+        paleta.pintar_ventana(dialogo)
+        wx.Yield()
+        destruir(dialogo)
+
+    main()
+""")
+
+
+class TestCierreEnSubproceso(unittest.TestCase):
+
+    def _correr(self, nombre, crear):
+        lineas = textwrap.dedent(crear).splitlines()
+        cuerpo = "\n".join("    " + linea for linea in lineas)
+        codigo = _CIERRE.format(crear=cuerpo)
+        raiz = Path(__file__).resolve().parent.parent
+        entorno = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        try:
+            proceso = subprocess.run(
+                [sys.executable, "-B", "-c", codigo], cwd=str(raiz),
+                capture_output=True, text=True, timeout=20, env=entorno)
+        except subprocess.TimeoutExpired:
+            return f"{nombre}: colgado"
+        if proceso.returncode != 0:
+            return f"{nombre}: código {proceso.returncode}"
+        return None
+
+    def test_el_proceso_sale_despues_de_vestir_y_cerrar(self):
+        crear = (
+            "boton = wx.Button(panel, label='&Aceptar', name='B')\n"
+            "casilla = wx.CheckBox(panel, label='&C', name='Cas')\n"
+            "opcion = wx.RadioButton(panel, label='&O', name='Opc')\n"
+            "campo = wx.TextCtrl(panel, value='x', name='Campo')\n"
+            "cho = wx.Choice(panel, choices=['Uno'], name='Cho')\n"
+            "combo = wx.ComboBox(panel, value='Uno', choices=['Uno'],\n"
+            "    style=wx.CB_DROPDOWN, name='Combo')\n"
+            "sp = wx.SpinCtrl(panel, min=0, max=9, initial=1, name='Sp')\n"
+            "sd = wx.SpinCtrlDouble(panel, min=0, max=9, initial=1.5,\n"
+            "    inc=0.1, name='Sd')\n"
+            "lb = wx.ListBox(panel, choices=['Uno'], name='Lb')\n"
+            "clb = wx.CheckListBox(panel, choices=['Uno'], name='Clb')\n"
+            "tabla = wx.ListCtrl(panel, style=wx.LC_REPORT, name='Tabla')\n"
+            "tabla.InsertColumn(0, 'Col')\n"
+            "tabla.InsertItem(0, 'Fila')\n"
+            "slider = wx.Slider(panel, value=4, minValue=0, maxValue=9,\n"
+            "    name='Slider')\n"
+            "gauge = wx.Gauge(panel, range=9, name='Gauge')\n"
+            "cuaderno = wx.Notebook(panel, name='Cuaderno')\n"
+            "cuaderno.AddPage(wx.Panel(cuaderno), 'Uno')\n"
+            "grupo = wx.RadioBox(panel, label='Grupo', choices=['Uno'],\n"
+            "    name='Grupo')\n"
+            "for control in (boton, casilla, opcion, campo, cho, combo,\n"
+            "        sp, sd, lb, clb, tabla, slider, gauge, cuaderno, grupo):\n"
+            "    vs.Add(control, 0, wx.EXPAND | wx.ALL, 4)")
+        fallo = self._correr("todos", crear)
+        self.assertIsNone(fallo, fallo)
 
 
 if __name__ == "__main__":
