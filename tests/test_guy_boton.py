@@ -191,6 +191,12 @@ class TestBotonGuy(unittest.TestCase):
                         boton._dibujar_mapa(236, 212)
                 self.assertEqual([], llamadas)
 
+    def test_cambiar_de_tamano_no_acumula_escenas(self):
+        boton = self._crear(mostrar=False)
+        for ancho in range(236, 256):
+            boton._dibujar_mapa(ancho, 212)
+        self.assertEqual(1, len(boton._escenas))
+
     def test_el_nombre_exacto_en_cada_estado_y_no_cambia_al_tocarlo(self):
         boton = self._crear(mostrar=False)
         for texto, situacion in (

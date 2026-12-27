@@ -301,6 +301,9 @@ class BotonGuy(wx.Button):
             if mapa is None:
                 mapa = self._pintar_escena(
                     ancho, alto, situacion, None, 1.0, 0.0, 0.0)
+                # Sin esto, cada ancho por el que pasa la ventana deja su mapa.
+                self._escenas = {k: v for k, v in self._escenas.items()
+                                 if k[1:] == (ancho, alto)}
                 self._escenas[clave] = mapa
             return mapa
         return self._pintar_escena(
