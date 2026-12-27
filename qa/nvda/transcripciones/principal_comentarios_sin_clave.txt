@@ -1,0 +1,39 @@
+tecla=tab fase=ida dijo='Desconectar botón Alt+ d' foco={nombre='Desconectar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+d'}
+tecla=tab fase=ida dijo='lista de pestañas Comentarios pestaña seleccionado' foco={nombre='Comentarios', rol='TAB', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Orden: cuadro combinado Más relevantes contraído Alt+ o' foco={nombre='Orden:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Más relevantes', atajo='Alt+o'}
+tecla=tab fase=ida dijo='Aplicar orden botón Alt+ p' foco={nombre='Aplicar orden', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+p'}
+tecla=tab fase=ida dijo='Recargar comentarios (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube) botón Alt+ r' foco={nombre='Recargar comentarios (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+r'}
+tecla=tab fase=ida dijo='Comentarios: lista Alt+ m No hay comentarios para mostrar.' foco={nombre='No hay comentarios para mostrar.', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Cargar más (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube) botón Alt+ g' foco={nombre='Cargar más (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
+tecla=tab fase=ida dijo='Comentar en el vídeo botón Alt+ t' foco={nombre='Comentar en el vídeo', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+t'}
+tecla=tab fase=ida dijo='Vídeo. Ctrl+F abre la pantalla completa.' foco={nombre='Vídeo. Ctrl+F abre la pantalla completa.', rol='UNKNOWN', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Reproducir botón' foco={nombre='Reproducir', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Retroceder 1 min botón' foco={nombre='Retroceder 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Avanzar 1 min botón' foco={nombre='Avanzar 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Detener botón' foco={nombre='Detener', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Silenciar audio botón' foco={nombre='Silenciar audio', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Pantalla completa botón' foco={nombre='Pantalla completa', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Posición de reproducción deslizador En directo' foco={nombre='Posición de reproducción', rol='SLIDER', estados=['FOCUSABLE'], valor='En directo', atajo=''}
+tecla=tab fase=ida dijo='Volumen del reproductor deslizador 80' foco={nombre='Volumen del reproductor', rol='SLIDER', estados=['FOCUSABLE'], valor='80', atajo=''}
+tecla=tab fase=ida dijo='Ocultar botones del reproductor botón' foco={nombre='Ocultar botones del reproductor', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Enlace del directo o vídeo (hay una conexión activa) edición sólo lectura Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo (hay una conexión activa)', rol='EDITABLETEXT', estados=['FOCUSABLE', 'READONLY'], valor='', atajo='Alt+e'}
+tecla=shift+tab fase=vuelta dijo='Ocultar botones del reproductor botón' foco={nombre='Ocultar botones del reproductor', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Volumen del reproductor deslizador 80' foco={nombre='Volumen del reproductor', rol='SLIDER', estados=['FOCUSABLE'], valor='80', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Posición de reproducción deslizador En directo' foco={nombre='Posición de reproducción', rol='SLIDER', estados=['FOCUSABLE'], valor='En directo', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Pantalla completa botón' foco={nombre='Pantalla completa', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Silenciar audio botón' foco={nombre='Silenciar audio', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Detener botón' foco={nombre='Detener', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Avanzar 1 min botón' foco={nombre='Avanzar 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Retroceder 1 min botón' foco={nombre='Retroceder 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Reproducir botón' foco={nombre='Reproducir', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Vídeo. Ctrl+F abre la pantalla completa.' foco={nombre='Vídeo. Ctrl+F abre la pantalla completa.', rol='UNKNOWN', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='lista de pestañas Comentar en el vídeo botón Alt+ t' foco={nombre='Comentar en el vídeo', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+t'}
+tecla=shift+tab fase=vuelta dijo='Cargar más (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube) botón Alt+ g' foco={nombre='Cargar más (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
+tecla=shift+tab fase=vuelta dijo='Comentarios: lista Alt+ m No hay comentarios para mostrar.' foco={nombre='No hay comentarios para mostrar.', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Recargar comentarios (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube) botón Alt+ r' foco={nombre='Recargar comentarios (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+r'}
+tecla=shift+tab fase=vuelta dijo='Aplicar orden botón Alt+ p' foco={nombre='Aplicar orden', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+p'}
+tecla=shift+tab fase=vuelta dijo='Orden: cuadro combinado Más relevantes contraído Alt+ o' foco={nombre='Orden:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Más relevantes', atajo='Alt+o'}
+tecla=shift+tab fase=vuelta dijo='Comentarios pestaña seleccionado' foco={nombre='Comentarios', rol='TAB', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Desconectar botón Alt+ d' foco={nombre='Desconectar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+d'}
+tecla=shift+tab fase=vuelta dijo='Enlace del directo o vídeo (hay una conexión activa) edición sólo lectura Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo (hay una conexión activa)', rol='EDITABLETEXT', estados=['FOCUSABLE', 'READONLY'], valor='', atajo='Alt+e'}
+tecla=space fase=accion dijo='Falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube.' foco={nombre='Cargar más (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'} espera='Falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube.' oída=True
