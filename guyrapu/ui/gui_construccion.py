@@ -23,8 +23,9 @@ from guyrapu.ui.accesibilidad import (
     enlazar_anuncio_de_pestana, nombre_accesible)
 from guyrapu.ui.barra_estado import anchos_barra_estado
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
-from guyrapu.ui.chat_vivo import (
-    ControladorChat, filas_de_chat, poner_linea_vacia)
+from guyrapu.ui.campo_enlace import CampoEnlace
+from guyrapu.ui.chat_vacio import filas_de_chat, poner_linea_vacia
+from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.gui_redactar import PanelRedactar
 from guyrapu.ui.tema import _T, _pintar, _tc, _titulo, poner_fuente_de_lista
 from guyrapu.youtube import cuota_pagina
@@ -77,7 +78,7 @@ def _barra_superior(frame, panel, vs):
     lbl = wx.StaticText(panel, label=_("&Enlace o ID:"), name="EtiquetaURL")
     _titulo(lbl)
     row.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
-    frame.txt_url = wx.TextCtrl(panel, style=wx.TE_PROCESS_ENTER, name=_("Enlace del directo o vídeo"))
+    frame.txt_url = CampoEnlace(panel, style=wx.TE_PROCESS_ENTER, name=_("Enlace del directo o vídeo"))
     frame.txt_url.SetToolTip(
         _("Enlace de YouTube (directo o vídeo) o de un directo de TikTok "
           "(tiktok.com/@usuario/live). También vale el ID de 11 caracteres de "
@@ -177,7 +178,7 @@ def construir_pagina_chat(frame, parent) -> wx.Panel:
         config=frame._config, varios_chats=chat_adicional.activo)
     frame._chat_acciones.lb_chat = frame.lb_chat
     frame._chat_acciones.chat_vivo = frame.chat_vivo
-    poner_linea_vacia(frame.lb_chat)
+    poner_linea_vacia(frame.lb_chat, frame._conectado)
     vs.Add(frame.lb_chat, 1, wx.EXPAND | wx.ALL, 8)
 
     from guyrapu.ui import envio_redes

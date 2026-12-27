@@ -14,6 +14,7 @@ SUPERFICIES = {
     "gui_construccion.py": "principal",
     "gui_mcp.py": "principal",
     "gui_sesion.py": "principal",
+    "campo_enlace.py": "principal",
     "capa_video.py": "principal",
     "chat_acciones.py": "principal",
     "chat_buscar.py": "menu_chat",

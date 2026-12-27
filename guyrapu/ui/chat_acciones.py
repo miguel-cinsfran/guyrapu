@@ -21,7 +21,7 @@ from guyrapu.core.idioma import _
 from guyrapu.translation.proveedores.base import Traduccion
 from guyrapu.ui import confirmar, menu_moderacion
 from guyrapu.ui.accesibilidad import anunciar
-from guyrapu.ui.chat_vivo import VACIO_CHAT, es_linea_vacia, filas_de_chat
+from guyrapu.ui.chat_vacio import es_linea_vacia, filas_de_chat
 from guyrapu.ui.gui_menu import FILTROS
 from guyrapu.ui.lista_chat import texto_fila
 from guyrapu.voice import sound_player as _snd
@@ -360,7 +360,7 @@ class AccionesChat:
         if idx == wx.NOT_FOUND:
             return None
         if self._fila_vacia_elegida():
-            anunciar(_(VACIO_CHAT))
+            anunciar(self.lb_chat.GetString(idx))
             return None
         return self.chat_vivo.modelo.dato_en_fila(idx)
 

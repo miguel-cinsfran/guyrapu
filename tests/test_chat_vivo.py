@@ -11,7 +11,7 @@ from guyrapu.core.config import (
 )
 from guyrapu.core.avisos_tiktok import FILTRO_COMANDOS, TIPOS_AVISO
 from guyrapu.core.idioma import _
-from guyrapu.ui import chat_vivo
+from guyrapu.ui import chat_vacio, chat_vivo
 from guyrapu.translation.proveedores.base import Traduccion
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.lista_chat import MensajeChat
@@ -61,6 +61,9 @@ class _ListaFilas:
 
     def Delete(self, indice):
         del self.filas[indice]
+
+    def SetString(self, indice, texto):
+        self.filas[indice] = texto
 
     def Clear(self):
         self.filas.clear()
@@ -240,7 +243,7 @@ class TestControladorChat(unittest.TestCase):
         control._procesar(_registro(texto="hola"))
         control._procesar(_registro(texto="chau"))
         control.vaciar()
-        self.assertEqual(lista.filas, [_(chat_vivo.VACIO_CHAT)])
+        self.assertEqual(lista.filas, [_(chat_vacio.VACIO_CHAT_CONECTADO)])
 
     def test_vaciar_limpia_participacion_y_modelo(self):
         control = _controlador()
@@ -275,13 +278,17 @@ class TestControladorChat(unittest.TestCase):
         control.lista.Append.assert_called_once_with("Ana: visto, 12:00")
 
     def test_sin_mensajes_muestra_la_linea_y_el_primero_la_quita(self):
-        lista = _ListaFilas()
-        chat_vivo.poner_linea_vacia(lista)
-        self.assertEqual(lista.filas, [_(chat_vivo.VACIO_CHAT)])
-        self.assertEqual(lista.seleccion, 0)
-        control = _controlador(lista=lista, filtro=None)
-        control._procesar(_registro())
-        self.assertEqual(lista.filas, ["Ana: hola, 12:00"])
+        for conectado, texto in (
+                (False, _(chat_vacio.VACIO_CHAT)),
+                (True, _(chat_vacio.VACIO_CHAT_CONECTADO))):
+            with self.subTest(conectado=conectado):
+                lista = _ListaFilas()
+                chat_vacio.poner_linea_vacia(lista, conectado)
+                self.assertEqual(lista.filas, [texto])
+                self.assertEqual(lista.seleccion, 0)
+                control = _controlador(lista=lista, filtro=None)
+                control._procesar(_registro())
+                self.assertEqual(lista.filas, ["Ana: hola, 12:00"])
 
     def test_reconstruir_sin_visibles_deja_la_linea_de_vacio(self):
         lista = _ListaFilas()
@@ -290,7 +297,7 @@ class TestControladorChat(unittest.TestCase):
             control._procesar(_registro(tipo=TIPO_SUPERCHAT, texto="tapado",
                                         monto="$5"))
         control.reconstruir()
-        self.assertEqual(lista.filas, [_(chat_vivo.VACIO_CHAT)])
+        self.assertEqual(lista.filas, [_(chat_vacio.VACIO_CHAT_CONECTADO)])
 
     def test_evento_en_lista_entra_a_la_lista_sin_sonar(self):
         control = _controlador(config={"evento_entrada": "lista"})

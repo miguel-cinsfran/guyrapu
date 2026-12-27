@@ -18,7 +18,7 @@ from guyrapu.core import comando_clip
 from guyrapu.core import diagnostico
 from guyrapu.core import plataformas
 from guyrapu.core import sonidos_eventos
-from guyrapu.core.idioma import N_, _
+from guyrapu.core.idioma import _
 from guyrapu.core.avisos_tiktok import (
     con_sonido, evento_de_mensaje, modo_evento, pasa_filtro,
 )
@@ -31,6 +31,7 @@ from guyrapu.ui import (
     comandos_clips, comandos_en_vivo, disparadores_en_vivo, metas_en_vivo,
 )
 from guyrapu.ui.accesibilidad import anunciar_con_sonido
+from guyrapu.ui.chat_vacio import poner_linea_vacia, sacar_linea_vacia
 from guyrapu.ui.lista_chat import ListaChat, MensajeChat
 from guyrapu.ui.participacion_chat import Participacion
 from guyrapu.voice import sound_player as _snd
@@ -41,38 +42,7 @@ from guyrapu.voice import sound_player as _snd
 # vuelcan juntos cada tanto. Ver ControladorChat.encolar / volcar.
 MS_VOLCADO_CHAT = 120
 
-# Traductores: única fila del chat sin mensajes; dice qué aparece y cómo se llena.
-VACIO_CHAT = N_(
-    "No hay mensajes en el chat. Aquí aparecen los mensajes y avisos del directo "
-    "a medida que llegan. Conecta un directo para verlos.")
-
-
 logger = diagnostico.obtener_logger(__name__)
-
-
-def es_linea_vacia(texto) -> bool:
-    """Reconoce la fila de vacío para no contarla ni leerla como mensaje."""
-    return texto == _(VACIO_CHAT)
-
-
-def filas_de_chat(lista) -> list[str]:
-    """Solo las filas de la lista que son mensajes, sin la línea de vacío."""
-    return [texto for texto in (lista.GetString(i)
-                                for i in range(lista.GetCount()))
-            if not es_linea_vacia(texto)]
-
-
-def poner_linea_vacia(lista) -> None:
-    """Deja la línea de vacío elegida cuando el chat no tiene mensajes."""
-    if lista.GetCount() == 0:
-        lista.Append(_(VACIO_CHAT))
-        lista.SetSelection(0)
-
-
-def sacar_linea_vacia(lista) -> None:
-    """Quita la línea de vacío antes de que entre el primer mensaje."""
-    if lista.GetCount() == 1 and es_linea_vacia(lista.GetString(0)):
-        lista.Delete(0)
 
 
 class ControladorChat:
@@ -343,7 +313,7 @@ class ControladorChat:
         # vista) y algo se añadió de verdad.
         if hubo_visible and wx.Window.FindFocus() is not self.lista:
             self.lista.SetFirstItem(self.lista.GetCount() - 1)
-        poner_linea_vacia(self.lista)
+        poner_linea_vacia(self.lista, self._activo())
 
     def volcar_ya(self) -> None:
         """Vuelca ya lo encolado, sin esperar el temporizador. Se usa antes de
@@ -376,7 +346,7 @@ class ControladorChat:
         self.participacion.limpiar()
         self._traducciones.clear()
         self.lista.Clear()
-        poner_linea_vacia(self.lista)
+        poner_linea_vacia(self.lista, self._activo())
 
     def reconstruir(self) -> None:
         # Que lo que acaba de llegar (aún en cola, sin pasar por el modelo) no
@@ -391,4 +361,4 @@ class ControladorChat:
             sacar_linea_vacia(self.lista)
         for registro in visibles:
             self.lista.Append(self._texto_fila(registro))
-        poner_linea_vacia(self.lista)
+        poner_linea_vacia(self.lista, self._activo())

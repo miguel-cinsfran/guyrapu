@@ -1031,7 +1031,7 @@ class TestConfigurarTiktokReconexionVentana(unittest.TestCase):
         self.assertEqual(
             frame.lb_chat.GetString(0),
             "No hay mensajes en el chat. Aquí aparecen los mensajes y avisos "
-            "del directo a medida que llegan. Conecta un directo para verlos.")
+            "del directo a medida que llegan.")
         self.assertEqual(frame.chat_vivo.modelo.todos, [])
         self.assertEqual(frame._sc_totales, {})
         self.assertEqual(frame.nb.GetSelection(), gui.PAG_CHAT)
@@ -1084,7 +1084,7 @@ class TestConfigurarTiktokReconexionVentana(unittest.TestCase):
         self.assertEqual(
             frame.lb_chat.GetString(0),
             "No hay mensajes en el chat. Aquí aparecen los mensajes y avisos "
-            "del directo a medida que llegan. Conecta un directo para verlos.")
+            "del directo a medida que llegan.")
         self.assertEqual(frame.nb.GetSelection(), gui.PAG_CHAT)
         self.assertEqual(frame.sesion.usuario_tiktok, "otro")
 

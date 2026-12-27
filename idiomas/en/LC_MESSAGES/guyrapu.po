@@ -11630,13 +11630,23 @@ msgstr "Recent chat messages only in {app}"
 
 #. Traductores: única fila del chat sin mensajes; dice qué aparece y cómo se
 #. llena.
-#: guyrapu/ui/chat_vivo.py
+#: guyrapu/ui/chat_vacio.py
 msgid ""
 "No hay mensajes en el chat. Aquí aparecen los mensajes y avisos del directo"
 " a medida que llegan. Conecta un directo para verlos."
 msgstr ""
 "There are no messages in the chat. Messages and alerts from the live stream"
 " appear here as they arrive. Connect to a live stream to see them."
+
+#. Traductores: fila del chat sin mensajes con una conexión activa; dice qué
+#. aparece.
+#: guyrapu/ui/chat_vacio.py
+msgid ""
+"No hay mensajes en el chat. Aquí aparecen los mensajes y avisos del directo"
+" a medida que llegan."
+msgstr ""
+"There are no messages in the chat. Messages and alerts from the live stream"
+" appear here as they arrive."
 
 #. Traductores: resultado de comprobar la clave; {voces} cuántas voces trae,
 #. {usados} y {limite} los caracteres del mes con miles con punto.

@@ -6,7 +6,7 @@ import unittest
 from unittest import mock
 
 from guyrapu.core.idioma import _
-from guyrapu.ui import chat_acciones, chat_vivo
+from guyrapu.ui import chat_acciones, chat_vacio
 
 
 class _Lista:
@@ -43,17 +43,23 @@ class TestLineaDeVacioEnLasAcciones(unittest.TestCase):
             lista, mock.Mock(), mock.Mock(), {}, mock.Mock(), mock.Mock())
 
     def test_el_filtro_con_el_chat_vacio_dice_cero_mensajes(self):
-        acciones = self._acciones(_Lista([_(chat_vivo.VACIO_CHAT)]))
-        with mock.patch.object(chat_acciones, "anunciar") as anunciar, \
-                mock.patch.object(chat_acciones, "guardar_opcion"):
-            acciones._aplicar_filtro(0)
-        anunciar.assert_called_once_with("Filtro: Todos. 0 mensajes")
+        for texto in (_(chat_vacio.VACIO_CHAT),
+                      _(chat_vacio.VACIO_CHAT_CONECTADO)):
+            with self.subTest(texto=texto):
+                acciones = self._acciones(_Lista([texto]))
+                with mock.patch.object(chat_acciones, "anunciar") as anunciar, \
+                        mock.patch.object(chat_acciones, "guardar_opcion"):
+                    acciones._aplicar_filtro(0)
+                anunciar.assert_called_once_with("Filtro: Todos. 0 mensajes")
 
-    def test_la_accion_sobre_la_linea_de_vacio_anuncia_la_ayuda(self):
-        acciones = self._acciones(_Lista([_(chat_vivo.VACIO_CHAT)]))
-        with mock.patch.object(chat_acciones, "anunciar") as anunciar:
-            self.assertIsNone(acciones._get_selected_data())
-        anunciar.assert_called_once_with(_(chat_vivo.VACIO_CHAT))
+    def test_la_accion_sobre_la_linea_de_vacio_anuncia_la_fila(self):
+        for texto in (_(chat_vacio.VACIO_CHAT),
+                      _(chat_vacio.VACIO_CHAT_CONECTADO)):
+            with self.subTest(texto=texto):
+                acciones = self._acciones(_Lista([texto]))
+                with mock.patch.object(chat_acciones, "anunciar") as anunciar:
+                    self.assertIsNone(acciones._get_selected_data())
+                anunciar.assert_called_once_with(texto)
 
 
 if __name__ == "__main__":

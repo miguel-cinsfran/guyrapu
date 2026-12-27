@@ -21,7 +21,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios
 from guyrapu.ui import atajos_globales
 from guyrapu.ui.atajos_globales import combinacion_ctrl_mayus
-from guyrapu.ui.chat_vivo import filas_de_chat
+from guyrapu.ui.chat_vacio import filas_de_chat
 from guyrapu.ui.lista_chat import texto_reciente
 from guyrapu.voice import sound_player as _snd
 

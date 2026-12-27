@@ -15,6 +15,7 @@ from guyrapu.capture import deteccion
 from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico, paths, resumen_sesion
 from guyrapu.core.idioma import _
+from guyrapu.ui import chat_vacio
 from guyrapu.ui import confirmar
 from guyrapu.ui import gui_construccion
 from guyrapu.ui import menu_habilitado
@@ -31,11 +32,15 @@ def fijar_campo_enlace(ventana, conectado: bool) -> None:
     """Deja el campo del enlace editable o de solo lectura, con su nombre.
 
     De solo lectura sigue en el recorrido con Tab y se puede leer; cambiarlo
-    exige desconectar, y el nombre lo dice."""
+    exige desconectar, y el nombre lo dice. También pone al día la línea del
+    chat sin mensajes, para que las dos cambien juntas."""
     motivo = _("Hay una conexión activa") if conectado else ""
     ventana.txt_url.SetEditable(not conectado)
     nombre_accesible(ventana.txt_url, redaccion.etiqueta_con_motivo(
         _("Enlace del directo o vídeo"), motivo))
+    lista = getattr(ventana, "lb_chat", None)
+    if lista is not None:
+        chat_vacio.poner_linea_vacia(lista, conectado)
 
 
 def on_conectar(ventana, event):

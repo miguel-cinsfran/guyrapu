@@ -246,17 +246,24 @@ class TestTextoReciente(unittest.TestCase):
                          "Todavía no hay mensajes en el chat.")
 
     def test_la_linea_de_vacio_no_cuenta_para_el_modelo(self):
-        from guyrapu.ui.chat_vivo import VACIO_CHAT, filas_de_chat
+        from guyrapu.ui.chat_vacio import (
+            VACIO_CHAT, VACIO_CHAT_CONECTADO, filas_de_chat)
 
         class _Lista:
+            def __init__(self, texto):
+                self.texto = texto
+
             def GetCount(self):
                 return 1
 
             def GetString(self, indice):
-                return _(VACIO_CHAT)
+                return self.texto
 
-        self.assertEqual(texto_reciente(filas_de_chat(_Lista()), 2),
-                         "Todavía no hay mensajes en el chat.")
+        for texto in (_(VACIO_CHAT), _(VACIO_CHAT_CONECTADO)):
+            with self.subTest(texto=texto):
+                self.assertEqual(
+                    texto_reciente(filas_de_chat(_Lista(texto)), 2),
+                    "Todavía no hay mensajes en el chat.")
 
     def test_con_menos_filas_que_n_dice_cuantos_hay(self):
         self.assertEqual(texto_reciente(["hola"], 2),
