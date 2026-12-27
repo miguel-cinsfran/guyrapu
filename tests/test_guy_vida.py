@@ -1,0 +1,300 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas de la vida de Guy: gestos, espera, sueño y sonido, sin ventanas."""
+
+import random
+import unittest
+
+from guyrapu.ui.guy import movimiento, textos, vida
+
+
+def _azar(semilla=7):
+    return random.Random(semilla)
+
+
+def _gestos_de_bolsa():
+    return [nombre for nombre in movimiento.GESTOS
+            if nombre not in movimiento.DEL_SUENO and nombre != "cosquillas"]
+
+
+class TestBolsaDeGestos(unittest.TestCase):
+
+    def test_el_primer_toque_es_cantar_y_no_repite_hasta_agotar(self):
+        v = vida.Vida(azar=_azar(11))
+        hechos = []
+        for i in range(29):
+            gesto, _texto, _familia = v.tocar(i * 3.0, True)
+            hechos.append(gesto)
+        self.assertEqual("cantar", hechos[0])
+        self.assertEqual(set(_gestos_de_bolsa()), set(hechos))
+        self.assertEqual(len(hechos), len(set(hechos)))
+
+    def test_al_vaciar_se_baraja_y_no_empieza_por_el_ultimo(self):
+        v = vida.Vida(azar=_azar(12))
+        hechos = []
+        for i in range(58):
+            gesto, _texto, _familia = v.tocar(i * 3.0, True)
+            hechos.append(gesto)
+        for corte in range(29, len(hechos), 29):
+            self.assertNotEqual(hechos[corte - 1], hechos[corte])
+        self.assertEqual(set(_gestos_de_bolsa()), set(hechos[29:58]))
+
+    def test_al_aire_no_saca_auriculares(self):
+        v = vida.Vida(situacion=vida.AL_AIRE, azar=_azar(13))
+        hechos = []
+        for i in range(60):
+            gesto, _texto, _familia = v.tocar(i * 3.0, True)
+            hechos.append(gesto)
+        self.assertNotIn("auriculares", hechos)
+        self.assertEqual("cantar", hechos[0])
+
+
+class TestToqueYTosquillas(unittest.TestCase):
+
+    def test_cuatro_toques_en_menos_de_dos_segundos_y_medio_dan_cosquillas(self):
+        v = vida.Vida(azar=_azar(21))
+        v.tocar(0.0, True)
+        v.tocar(0.5, True)
+        gesto, _texto, _familia = v.tocar(1.0, True)
+        self.assertNotEqual("cosquillas", gesto)
+        gesto, _texto, _familia = v.tocar(2.4, True)
+        self.assertEqual("cosquillas", gesto)
+
+    def test_cuatro_toques_repartidos_no_dan_cosquillas(self):
+        v = vida.Vida(azar=_azar(22))
+        for ahora in (0.0, 0.6, 1.2, 2.5):
+            gesto, _texto, _familia = v.tocar(ahora, True)
+            self.assertNotEqual("cosquillas", gesto)
+
+    def test_tras_las_cosquillas_la_cuenta_vuelve_a_cero(self):
+        v = vida.Vida(azar=_azar(23))
+        for ahora in (0.0, 0.1, 0.2, 0.3):
+            v.tocar(ahora, True)
+        gesto, _texto, _familia = v.tocar(0.4, True)
+        self.assertNotEqual("cosquillas", gesto)
+        self.assertNotIn(gesto, movimiento.DEL_SUENO)
+
+
+class TestTextoYSonidoAlTocar(unittest.TestCase):
+
+    def test_proporciones_de_frase_de_situacion_y_silencio(self):
+        v = vida.Vida(azar=_azar(31))
+        situaciones = {texto for frases in textos.FRASES_DE_SITUACION.values()
+                       for texto in frases}
+        gestos = {texto for frases in textos.TEXTOS.values()
+                  for texto in frases}
+        mudos = 0
+        de_situacion = 0
+        anteriores = []
+        for i in range(1200):
+            gesto, texto, familia = v.tocar(i * 3.0, True)
+            self.assertIsNotNone(familia)
+            if texto is None:
+                mudos += 1
+                self.assertFalse(anteriores and anteriores[-1] is None)
+            else:
+                self.assertTrue(texto in situaciones or texto in gestos)
+                de_situacion += texto in situaciones
+            anteriores.append(texto)
+        self.assertIsNotNone(anteriores[0])
+        self.assertTrue(0.15 <= mudos / 1200 <= 0.25, mudos)
+        hablados = 1200 - mudos
+        self.assertTrue(0.28 <= de_situacion / hablados <= 0.42,
+                        de_situacion / hablados)
+
+    def test_nunca_calla_solo_si_no_se_puede_sonar(self):
+        v = vida.Vida(azar=_azar(32))
+        for i in range(300):
+            _gesto, texto, familia = v.tocar(i * 3.0, False)
+            self.assertIsNotNone(texto)
+            self.assertIsNotNone(familia)
+
+    def test_el_silencio_nunca_es_el_primero(self):
+        for semilla in range(60):
+            v = vida.Vida(azar=_azar(semilla))
+            _gesto, texto, _familia = v.tocar(0.0, True)
+            self.assertIsNotNone(texto)
+
+    def test_la_familia_de_sonido_cubre_los_gestos(self):
+        self.assertEqual(set(movimiento.GESTOS),
+                         set(vida.FAMILIA_DE_SONIDO))
+        self.assertEqual("campana", vida.FAMILIA_DE_SONIDO["cantar"])
+        self.assertEqual("risa", vida.FAMILIA_DE_SONIDO["cosquillas"])
+        self.assertEqual("plumas", vida.FAMILIA_DE_SONIDO["despertar"])
+        self.assertEqual("trino", vida.FAMILIA_DE_SONIDO["ladear"])
+
+
+class TestEspera(unittest.TestCase):
+
+    def test_devuelve_gesto_de_la_lista_y_espera_entre_20_y_30(self):
+        v = vida.Vida(situacion=vida.LEYENDO, azar=_azar(41))
+        permitidos = {"ladear", "mirar_atras", "acicalar_pecho",
+                      "acicalar_ala", "sacudirse", "frotarse",
+                      "estirar_ala", "bostezar", "abanicar_cola",
+                      "inflarse", "pasear", "escuchar", "limpiar_pico",
+                      "una_pata", "bailar"}
+        hechos = []
+        for _ in range(30):
+            gesto, segundos = v.esperar(0.0)
+            self.assertIn(gesto, permitidos)
+            self.assertTrue(20 <= segundos <= 30, segundos)
+            hechos.append(gesto)
+        for i in range(2):
+            self.assertEqual(len(set(hechos[i * 15:(i + 1) * 15])), 15)
+
+    def test_en_sin_conexion_no_aparece_bailar(self):
+        v = vida.Vida(azar=_azar(42))
+        hechos = {v.esperar(0.0)[0] for _ in range(40)}
+        self.assertNotIn("bailar", hechos)
+
+    def test_no_devuelve_texto_ni_sonido(self):
+        v = vida.Vida(azar=_azar(43))
+        resultado = v.esperar(0.0)
+        self.assertEqual(2, len(resultado))
+
+
+class TestSueno(unittest.TestCase):
+
+    def test_se_duerme_en_pasos_despues_de_180_segundos_sin_conexion(self):
+        v = vida.Vida(azar=_azar(51))
+        v.tocar(0.0, True)
+        self.assertNotIn(v.esperar(179.0)[0], movimiento.DEL_SUENO)
+        self.assertEqual("adormecerse", v.esperar(180.0)[0])
+        self.assertEqual("adormilado", v.sueno)
+        self.assertEqual("dormirse", v.esperar(200.0)[0])
+        self.assertEqual("dormido", v.sueno)
+        siguientes = [v.esperar(220.0 + i)[0] for i in range(9)]
+        self.assertEqual(3, siguientes.count("dormitar"))
+
+    def test_primer_toque_dormido_no_despierta_el_segundo_si(self):
+        v = vida.Vida(azar=_azar(52))
+        v.tocar(0.0, True)
+        v.esperar(180.0)
+        v.esperar(200.0)
+        gesto, texto, familia = v.tocar(210.0, True)
+        self.assertEqual("dormitar", gesto)
+        self.assertIsNotNone(texto)
+        self.assertIsNone(familia)
+        self.assertEqual("dormido", v.sueno)
+        gesto, _texto, familia = v.tocar(211.0, True)
+        self.assertEqual("despertar", gesto)
+        self.assertEqual("despierto", v.sueno)
+        self.assertEqual("plumas", familia)
+
+    def test_adormilado_despierta_al_tocarlo(self):
+        v = vida.Vida(azar=_azar(53))
+        v.tocar(0.0, True)
+        v.esperar(180.0)
+        gesto, _texto, _familia = v.tocar(190.0, True)
+        self.assertEqual("despertar", gesto)
+        self.assertEqual("despierto", v.sueno)
+
+    def test_conectar_un_directo_despierta_y_los_cambios_devuelven_su_gesto(self):
+        v = vida.Vida(azar=_azar(54))
+        v.tocar(0.0, True)
+        v.esperar(180.0)
+        v.esperar(200.0)
+        self.assertEqual("despertar", v.cambiar_situacion(vida.LEYENDO, 210.0))
+        v.cambiar_situacion(vida.SIN_CONEXION, 220.0)
+        self.assertEqual("cantar", v.cambiar_situacion(vida.LEYENDO, 230.0))
+        self.assertEqual("auriculares",
+                         v.cambiar_situacion(vida.AL_AIRE, 240.0))
+        self.assertIsNone(v.cambiar_situacion(vida.EN_PAUSA, 250.0))
+
+    def test_solo_se_duerme_sin_conexion_y_con_movimiento_todo(self):
+        for situacion in (vida.LEYENDO, vida.EN_PAUSA, vida.AL_AIRE):
+            with self.subTest(situacion=situacion):
+                v = vida.Vida(situacion=situacion, azar=_azar(55))
+                for i in range(50):
+                    gesto, _segundos = v.esperar(1000.0 + i * 40)
+                    self.assertNotIn(gesto, movimiento.DEL_SUENO)
+                self.assertEqual("despierto", v.sueno)
+        v = vida.Vida(movimiento=vida.AL_TOCAR, azar=_azar(56))
+        for i in range(20):
+            self.assertIsNone(v.esperar(200.0 + i * 40)[0])
+        self.assertEqual("despierto", v.sueno)
+
+    def test_el_toque_reinicia_la_cuenta(self):
+        v = vida.Vida(azar=_azar(57))
+        v.tocar(0.0, True)
+        v.tocar(170.0, True)
+        self.assertNotIn(v.esperar(349.0)[0], movimiento.DEL_SUENO)
+        self.assertEqual("adormecerse", v.esperar(350.0)[0])
+
+
+class TestMovimiento(unittest.TestCase):
+
+    def test_con_ninguno_no_hay_gesto_pero_si_texto_y_familia(self):
+        v = vida.Vida(movimiento=vida.NINGUNO, azar=_azar(61))
+        gesto, texto, familia = v.tocar(0.0, True)
+        self.assertIsNone(gesto)
+        self.assertIsNotNone(texto)
+        self.assertIsNotNone(familia)
+
+    def test_con_al_tocar_o_ninguno_no_hay_gestos_de_espera_cambio_ni_festejo(self):
+        for modo in (vida.AL_TOCAR, vida.NINGUNO):
+            with self.subTest(modo=modo):
+                v = vida.Vida(movimiento=modo, azar=_azar(62))
+                self.assertIsNone(v.esperar(0.0)[0])
+                self.assertIsNone(v.cambiar_situacion(vida.LEYENDO, 1.0))
+                v.cambiar_situacion(vida.SIN_CONEXION, 2.0)
+                self.assertIsNone(v.cambiar_situacion(vida.LEYENDO, 3.0))
+                self.assertIsNone(v.cambiar_situacion(vida.AL_AIRE, 4.0))
+                self.assertIsNone(v.festejar(5.0))
+                gesto, _texto, familia = v.tocar(6.0, True)
+                if modo == vida.AL_TOCAR:
+                    self.assertIsNotNone(gesto)
+                else:
+                    self.assertIsNone(gesto)
+                self.assertIsNotNone(familia)
+
+    def test_base_devuelve_la_postura_correspondiente(self):
+        v = vida.Vida(azar=_azar(63))
+        self.assertEqual({}, v.base())
+        v.cambiar_situacion(vida.AL_AIRE, 1.0)
+        self.assertEqual(movimiento.AL_AIRE, v.base())
+        v.cambiar_situacion(vida.SIN_CONEXION, 2.0)
+        v.tocar(3.0, True)
+        v.esperar(183.0)
+        self.assertEqual(movimiento.ADORMILADO, v.base())
+        v.esperar(204.0)
+        self.assertEqual(movimiento.DORMIDO, v.base())
+
+
+class TestFestejar(unittest.TestCase):
+
+    def test_gran_campanada_una_cada_8_segundos(self):
+        v = vida.Vida(azar=_azar(71))
+        self.assertEqual("gran_campanada", v.festejar(10.0))
+        self.assertIsNone(v.festejar(17.9))
+        self.assertEqual("gran_campanada", v.festejar(18.0))
+
+    def test_dormido_no_festeja(self):
+        v = vida.Vida(azar=_azar(72))
+        v.tocar(0.0, True)
+        v.esperar(180.0)
+        v.esperar(200.0)
+        self.assertIsNone(v.festejar(210.0))
+
+
+class TestTextos(unittest.TestCase):
+
+    def test_los_textos_cubren_todos_los_gestos_y_las_situaciones(self):
+        self.assertEqual(set(movimiento.GESTOS), set(textos.TEXTOS))
+        for gesto in movimiento.GESTOS:
+            self.assertEqual(2, len(textos.TEXTOS[gesto]))
+            for semilla in range(2):
+                texto = textos.texto_de_gesto(gesto, _azar(semilla))
+                self.assertIn(texto, textos.TEXTOS[gesto])
+        for situacion in (vida.SIN_CONEXION, vida.LEYENDO,
+                          vida.EN_PAUSA, vida.AL_AIRE):
+            frases = textos.FRASES_DE_SITUACION[situacion]
+            self.assertGreaterEqual(len(frases), 2)
+            for semilla in range(2):
+                self.assertIn(
+                    textos.texto_de_situacion(situacion, _azar(semilla)),
+                    frases)
+
+
+if __name__ == "__main__":
+    unittest.main()
