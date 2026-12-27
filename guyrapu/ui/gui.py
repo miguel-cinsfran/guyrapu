@@ -824,8 +824,8 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
         except Exception as error: logger.debug("no se pudo mostrar el aviso: %s", error)
         if not (reconexion
                 and flujo_tiktok.mismo_flujo(url_flujo, previo)):
-            autoplay = (False if reconexion
-                        else bool(self._config.get("autoplay_reproductor", True)))
+            autoplay = (bool(self._config.get("autoplay_reproductor", True))
+                        if not reconexion or not previo else False)
             try:    self._rep_panel.set_flujo(url_flujo, autoplay=autoplay)
             except Exception as exc: logger.debug("reproductor tiktok: %s", exc)
         gui_construccion.fijar_tipo(

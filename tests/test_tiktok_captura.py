@@ -13,8 +13,8 @@ from unittest import mock
 
 from guyrapu.capture import tiktok_captura
 from guyrapu.capture import tiktok_errores as errores
-from guyrapu.capture.tiktok_captura import (usuario_de_url,
-                            _mejor_flujo, autor_de_evento)
+from guyrapu.capture.tiktok_captura import (usuario_de_url, autor_de_evento)
+from guyrapu.capture.tiktok_sala import _mejor_flujo
 from guyrapu.capture.tiktok_filtros import es_previo_a_conexion
 from guyrapu.capture.tiktok_errores import (mensaje_error as _mensaje_error,
     es_error_permanente as _es_error_permanente)
@@ -422,6 +422,80 @@ class TestSalaNoListaEnElBucle(unittest.TestCase):
         estados = self._correr(sesion, reloj=lambda: 0.0, max_intentos=5)
         self.assertEqual(estados[-1][0], "error")
         self.assertIn("agotaron los 5", estados[-1][1])
+
+
+class TestSalaNoListaConecta(unittest.TestCase):
+    """Si TikTok niega los datos de la sala, el chat conecta en la misma sesión."""
+
+    class _ClienteFalso:
+        room_info = {}
+
+        def __init__(self, eventos, comentario, parada):
+            self.manejadores = {}
+            self.eventos = eventos
+            self.comentario = comentario
+            self.parada = parada
+            self.llamadas = []
+
+        def on(self, evento):
+            def decorar(func):
+                self.manejadores[evento] = func
+                return func
+            return decorar
+
+        async def connect(self, **kwargs):
+            self.llamadas.append(kwargs)
+            if kwargs.get("fetch_room_info"):
+                raise type("AgeRestrictedError", (Exception,), {})(
+                    "Age restricted stream. Cannot fetch room info.")
+            await self.manejadores[self.eventos.ConnectEvent](
+                self.eventos.ConnectEvent())
+            await self.manejadores[self.eventos.CommentEvent](self.comentario)
+            self.parada.set()
+
+        async def disconnect(self):
+            pass
+
+    def test_conecta_sin_datos_entrega_comentarios_y_no_reintenta(self):
+        mod_eventos = types.ModuleType("TikTokLive.events")
+        for nombre in ("ConnectEvent", "CommentEvent", "GiftEvent",
+                       "DisconnectEvent", "LiveEndEvent", "RoomUserSeqEvent",
+                       "JoinEvent"):
+            setattr(mod_eventos, nombre, type(nombre, (), {}))
+        mod_tiktok = types.ModuleType("TikTokLive")
+        parada = threading.Event()
+        comentario = mod_eventos.CommentEvent()
+        comentario.common = types.SimpleNamespace(
+            create_time=int((time.time() + 60) * 1000), msg_id=7)
+        comentario.comment = "hola"
+        comentario.user_info = types.SimpleNamespace(nick_name="Pepe", id="1")
+        cliente = self._ClienteFalso(mod_eventos, comentario, parada)
+        mod_tiktok.TikTokLiveClient = lambda unique_id: cliente
+        mod_tiktok.events = mod_eventos
+        estados, recibidos = [], []
+        tiempos = [0.0]
+
+        def reloj():
+            tiempos[0] += 100
+            return tiempos[0]
+
+        with mock.patch.object(tiktok_captura, "disponible", return_value=True), \
+                mock.patch.dict(sys.modules, {"TikTokLive": mod_tiktok,
+                                              "TikTokLive.events": mod_eventos}):
+            tiktok_captura.capturar_con_reconexion(
+                "pepe", {"reconectar": True, "max_intentos": 3,
+                         "espera_entre_intentos": 0},
+                parada, on_evento=lambda *a: recibidos.append(a),
+                on_estado=lambda tipo, texto: estados.append((tipo, texto)),
+                reloj=reloj)
+        self.assertIn(("conectado", "Conectado al directo de TikTok."), estados)
+        self.assertNotIn("reintentando", [t for t, _ in estados])
+        self.assertEqual(len(recibidos), 1)
+        self.assertIn("hola", recibidos[0][1])
+        self.assertEqual(cliente.llamadas, [
+            {"fetch_room_info": True, "process_connect_events": False},
+            {"fetch_room_info": False, "process_connect_events": False},
+        ])
 
 
 class TestMejorFlujo(unittest.TestCase):

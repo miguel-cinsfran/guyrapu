@@ -35,6 +35,7 @@ from guyrapu.capture.tiktok_filtros import (
     descartar_evento,
     nombre_para_leer,
 )
+from guyrapu.capture import tiktok_sala
 from guyrapu.capture.tiktok_reconexion import paso_tras_sesion
 from guyrapu.core import diagnostico
 from guyrapu.core import paths
@@ -68,21 +69,6 @@ def disponible() -> bool:
 
 # ── Sesión de captura ─────────────────────────────────────────────────────────
 
-def _mejor_flujo(stream: dict) -> str:
-    """URL de vídeo del directo. Se PREFIERE el FLV: el HLS de TikTok suele dar
-    timeout en el reproductor y el FLV sobre HTTP va directo y trae audio. HD
-    antes que SD; si no hay FLV, se cae al HLS o al RTMP como último recurso."""
-    flv = stream.get("flv_pull_url") or {}
-    if isinstance(flv, dict):
-        for clave in ("FULL_HD1", "ORIGION", "HD1", "SD2", "SD1"):
-            if flv.get(clave):
-                return flv[clave].strip()
-        for v in flv.values():          # cualquier calidad presente
-            if v:
-                return str(v).strip()
-    return (stream.get("hls_pull_url") or stream.get("rtmp_pull_url") or "").strip()
-
-
 def _g(obj, nombre_attr) -> str:
     """getattr a prueba de betterproto: sus alias no siempre existen y pueden
     lanzar en vez de devolver el defecto; devolvemos "" ante cualquier fallo."""
@@ -110,22 +96,6 @@ def autor_de_evento(evento) -> tuple[str, str]:
               or _g(u, "username") or _g(u, "display_id") or "Usuario").strip()
     canal_id = (_g(u, "id") or _g(u, "unique_id") or _g(u, "username"))
     return nombre_para_leer(nombre, _g(u, "unique_id")), canal_id
-
-
-def _info_de_sala(client) -> dict:
-    """Metadatos de la sala en el formato del panel de información + la URL del
-    flujo de vídeo del directo (clave interna `_url_flujo`, la consume el
-    reproductor)."""
-    info = client.room_info or {}
-    stream = info.get("stream_url") or {}
-    owner = info.get("owner") or {}
-    return {
-        "titulo":      (info.get("title") or "").strip(),
-        "canal":       (owner.get("nickname") or "").strip(),
-        "vistas":      info.get("user_count"),   # espectadores actuales
-        "en_vivo":     True,
-        "_url_flujo":  _mejor_flujo(stream),
-    }
 
 
 def _marcar_historicos(sobre, eventos):
@@ -211,7 +181,7 @@ def _clase_suscripcion(modulo_eventos):
 
 def _registrar_manejadores(client, modulo_eventos, on_evento, on_estado,
                            on_info, on_espectadores, config,
-                           hora_conexion, memoria):
+                           hora_conexion, memoria, tareas_sala):
     """Manejadores de una sesión: conexión, filtrado de previos y cierre.
     `hora_conexion` es la lista compartida entre `_on_connect` y
     `descartar`."""
@@ -223,11 +193,15 @@ def _registrar_manejadores(client, modulo_eventos, on_evento, on_estado,
     @client.on(ConnectEvent)
     async def _on_connect(evento):
         hora_conexion[0] = time.time()
-        try:
-            if on_info:
-                on_info(_info_de_sala(client))
-        except Exception as exc:
-            logger.debug("info de sala: %s", exc)
+        datos = client.room_info or {}
+        if on_info:
+            try:
+                on_info(tiktok_sala._info_de_sala(datos))
+            except Exception as exc:
+                logger.debug("info de sala: %s", exc)
+            if not datos:
+                tareas_sala.append(asyncio.create_task(
+                    tiktok_sala.pedir_datos_tarde(client, on_info)))
         if on_estado:
             # Traductores: estado que se anuncia y se muestra en la barra de estado al conectar.
             on_estado("conectado", _("Conectado al directo de TikTok."))
@@ -255,7 +229,7 @@ def _registrar_manejadores(client, modulo_eventos, on_evento, on_estado,
         pass  # el cierre ordenado lo gestiona quien llama
 
 
-def _correr_cliente(client, parada):
+def _correr_cliente(client, parada, tareas_sala):
     """Corre el cliente en su loop hasta que se desconecte. Devuelve la
     excepción de conexión si la hubo, o None si terminó con normalidad."""
     error = None
@@ -263,13 +237,11 @@ def _correr_cliente(client, parada):
     async def _correr():
         vigia = asyncio.create_task(_vigilar_parada(client, parada))
         try:
-            # Sin los eventos iniciales: al entrar se leen los mensajes
-            # anteriores a la conexion, también en cada reconexion. El
-            # ConnectEvent sigue llegando, así que _on_connect no se toca.
-            await client.connect(fetch_room_info=True,
-                                 process_connect_events=False)
+            await tiktok_sala.conectar(client)
         finally:
             vigia.cancel()
+            for tarea in tareas_sala:
+                tarea.cancel()
 
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
@@ -318,10 +290,11 @@ def _sesion(usuario, parada, on_evento, on_estado, on_info, on_espectadores,
     hora_conexion: list = [None]
     if memoria is None:
         memoria = MemoriaSesion()
+    tareas_sala = []
     _registrar_manejadores(client, modulo_eventos, on_evento, on_estado,
                            on_info, on_espectadores, config,
-                           hora_conexion, memoria)
-    return _correr_cliente(client, parada)
+                           hora_conexion, memoria, tareas_sala)
+    return _correr_cliente(client, parada, tareas_sala)
 
 
 def _sesion_protegida(usuario, parada, on_evento, on_estado, on_info,
