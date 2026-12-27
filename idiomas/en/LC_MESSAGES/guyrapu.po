@@ -7214,6 +7214,14 @@ msgstr "Folder refreshed: no changes."
 msgid "Carpeta actualizada: {partes}."
 msgstr "Folder refreshed: {partes}."
 
+#. Traductores: conjunción entre partes de una frase, con sus espacios.
+#. Traductores: conjunción entre los lados por los que queda fuera del vídeo.
+#: guyrapu/music/vista.py guyrapu/obs/duraciones.py
+#: guyrapu/obs/obs_disposicion.py guyrapu/obs/revision_escena.py
+#: guyrapu/obs/usos_perfil.py guyrapu/ui/gui_comentarios.py
+msgid " y "
+msgstr " and "
+
 #. Traductores: {nuevas} es cuántas canciones nuevas llegaron; se anuncia.
 #: guyrapu/music/vista.py
 #, python-brace-format
@@ -8743,13 +8751,6 @@ msgstr "on the top"
 #: guyrapu/obs/obs_disposicion.py guyrapu/obs/revision_escena.py
 msgid "por abajo"
 msgstr "on the bottom"
-
-#. Traductores: conjunción entre partes de una frase, con sus espacios.
-#. Traductores: conjunción entre los lados por los que queda fuera del vídeo.
-#: guyrapu/obs/obs_disposicion.py guyrapu/obs/revision_escena.py
-#: guyrapu/obs/usos_perfil.py
-msgid " y "
-msgstr " and "
 
 #: guyrapu/obs/obs_disposicion.py
 #, python-brace-format, python-format

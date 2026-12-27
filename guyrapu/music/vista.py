@@ -197,7 +197,7 @@ def texto_carpeta_examinada(nuevas: int, quitadas: int) -> str:
     if not partes:
         return _(TEXTO_CARPETA_EXAMINADA_SIN_CAMBIOS)
     # Traductores: {partes} dice cuántas nuevas y quitadas hubo; se anuncia.
-    return _("Carpeta actualizada: {partes}.").format(partes=" y ".join(partes))
+    return _("Carpeta actualizada: {partes}.").format(partes=_(" y ").join(partes))
 
 
 def _partes_examen(nuevas, quitadas) -> list:

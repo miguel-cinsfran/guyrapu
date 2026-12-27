@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Prueba del catálogo inglés: compila, carga y revisa el .po del repositorio."""
 
+import ast
 import contextlib
 import io
 import shutil
@@ -46,6 +47,39 @@ class TestCatalogoIngles(unittest.TestCase):
             capture_output=True, text=True, cwd=RAIZ, check=False)
         self.assertEqual(
             proceso.returncode, 0, proceso.stdout + proceso.stderr)
+
+
+# El INI de fábrica se escribe siempre en español.
+SIN_TRADUCIR = {"core/sonidos_fabrica.py"}
+
+
+def _y_sin_traducir(codigo):
+    """Las líneas con un « y » suelto que no pasa por gettext."""
+    arbol = ast.parse(codigo)
+    traducidos = {id(argumento) for nodo in ast.walk(arbol)
+                  if isinstance(nodo, ast.Call)
+                  and getattr(nodo.func, "id", "") in ("_", "N_")
+                  for argumento in nodo.args}
+    return [nodo.lineno for nodo in ast.walk(arbol)
+            if isinstance(nodo, ast.Constant) and nodo.value == " y "
+            and id(nodo) not in traducidos]
+
+
+class TestUnionTraducida(unittest.TestCase):
+
+    def test_la_y_que_une_cantidades_siempre_se_traduce(self):
+        paquete = RAIZ / "guyrapu"
+        faltan = []
+        for ruta in sorted(paquete.rglob("*.py")):
+            relativa = ruta.relative_to(paquete).as_posix()
+            if relativa not in SIN_TRADUCIR:
+                faltan += [f"{relativa}:{linea}" for linea in
+                           _y_sin_traducir(ruta.read_text(encoding="utf-8"))]
+        self.assertEqual(faltan, [])
+
+    def test_ve_la_suelta_y_acepta_la_traducida(self):
+        self.assertEqual(_y_sin_traducir('" y ".join(x)'), [1])
+        self.assertEqual(_y_sin_traducir('_(" y ").join(x)'), [])
 
 
 def _escribir_po(ruta, entradas):

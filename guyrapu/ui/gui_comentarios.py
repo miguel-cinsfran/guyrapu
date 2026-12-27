@@ -276,7 +276,7 @@ class ComentariosPanel(wx.Panel):
                 partes.append(ngettext("{n} comentario", "{n} comentarios", n_hilos).format(n=n_hilos))
             if n_resp:
                 partes.append(ngettext("{n} respuesta", "{n} respuestas", n_resp).format(n=n_resp))
-            anunciar(_("{partes}. {total} en total.").format(partes=" y ".join(partes), total=len(self._coms)))
+            anunciar(_("{partes}. {total} en total.").format(partes=_(" y ").join(partes), total=len(self._coms)))
             self._lista_acciones.fijar(
                 [self._formato(c) for c in self._coms],
                 elegido=min(anteriores, len(self._coms) - 1))

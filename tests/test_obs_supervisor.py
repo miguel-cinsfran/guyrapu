@@ -2082,9 +2082,9 @@ class TestPseudoAnunciosSupervisor(BaseSupervisor):
         with con_pseudo():
             self.assertEqual(duracion_legible(5), "[¡5 segundos!]")
             self.assertEqual(duracion_legible(61),
-                             "[¡1 minuto!] y [¡1 segundo!]")
+                             "[¡1 minuto!][¡ y !][¡1 segundo!]")
             self.assertEqual(duracion_legible(3661),
-                             "[¡1 hora!], [¡1 minuto!] y [¡1 segundo!]")
+                             "[¡1 hora!], [¡1 minuto!][¡ y !][¡1 segundo!]")
 
     def test_fin_de_vigilancia_marca_la_duracion(self):
         estados = [muestra(True, duracion=61),

@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from guyrapu.core.idioma import ngettext
+from guyrapu.core.idioma import _, ngettext
 
 
 def duracion_legible(segundos) -> str:
@@ -26,4 +26,4 @@ def duracion_legible(segundos) -> str:
         partes.append(ngettext("{n} segundo", "{n} segundos", resto).format(n=resto))
     if len(partes) == 1:
         return partes[0]
-    return ", ".join(partes[:-1]) + " y " + partes[-1]
+    return ", ".join(partes[:-1]) + _(" y ") + partes[-1]
