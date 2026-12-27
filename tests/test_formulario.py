@@ -291,6 +291,17 @@ class TestMedidas(BaseMedidas):
         self.assertEqual(item.GetProportion(), 1)
         self.assertIsNotNone(siguiente)
 
+    def test_agregar_par_reparte_todo_el_ancho_en_mitades(self):
+        campos = [(fila_label(self.panel, rotulo), wx.TextCtrl(self.panel),
+                   False) for rotulo in ("&Uno:", "&Dos:")]
+        formulario.agregar_par(self.contenido, *campos)
+        self._medir()
+        anchos = [control.GetSize().width for _, control, _ in campos]
+        libre = (self.panel.GetClientSize().width - 2 * formulario.MARGEN
+                 - formulario.ENTRE_COLUMNAS)
+        self.assertLessEqual(abs(anchos[0] - anchos[1]), 1)
+        self.assertAlmostEqual(sum(anchos), libre, delta=1)
+
     def test_agregar_bloque_deja_el_hueco_entre_filas(self):
         _, anterior = self._fila("&Uno:", wx.TextCtrl(self.panel))
         bloque = wx.BoxSizer(wx.VERTICAL)
