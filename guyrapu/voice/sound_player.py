@@ -26,6 +26,7 @@ import time
 from pathlib import Path
 
 from guyrapu.core import diagnostico
+from guyrapu.core.tomas_sonido import Selector, tomas_de
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -34,6 +35,9 @@ _backend_winmm: bool = False
 _winmm = None
 
 _eventos: dict[str, Path] = {}
+_tomas: dict[str, tuple[Path, ...]] = {}
+_selector = Selector()
+_ultimo_sonido: float | None = None
 _volumen: float = 0.7
 _activo:  bool  = True
 _silenciado_usuario: bool = False   # Toggle en caliente (F7).
@@ -100,8 +104,10 @@ def _alias_vencido(edad_seg: float, modo: str) -> bool:
 
 def cargar(config_sonidos: dict) -> None:
     """Configura el reproductor a partir del dict devuelto por config_loader."""
-    global _eventos, _volumen, _activo
+    global _eventos, _tomas, _selector, _volumen, _activo
     _eventos = {k: v for k, v in config_sonidos.get("eventos", {}).items() if v}
+    _tomas = {k: tomas_de(v) for k, v in _eventos.items()}
+    _selector = Selector()
     _volumen = max(0.0, min(1.0, float(config_sonidos.get("volumen", 0.7))))
     _activo  = bool(config_sonidos.get("activar", True))
     _vaciar_cola()
@@ -127,7 +133,12 @@ def puede_sonar() -> bool:
     return not _silenciado_usuario and _activo
 
 
-def _encolar(ruta: Path) -> None:
+def _marcar_ultimo() -> None:
+    global _ultimo_sonido
+    _ultimo_sonido = time.monotonic()
+
+
+def _encolar(ruta: Path, nivel: float = 1.0) -> None:
     """Encola para el hilo de sonido o usa el fallback sin hilo.
 
     Con backend winmm solo encola y vuelve: ni `resolve`, ni `exists`,
@@ -137,16 +148,18 @@ def _encolar(ruta: Path) -> None:
     if _backend_winmm:
         _iniciar_hilo_sonido()
         try:
-            _cola_sonidos.put_nowait(ruta)
+            _cola_sonidos.put_nowait((ruta, nivel))
         except queue.Full:
-            pass
+            return
+        _marcar_ultimo()
     else:
         if not ruta.exists():
             return
         _reproducir_fallback(ruta)
+        _marcar_ultimo()
 
 
-def reproducir(evento: str) -> None:
+def reproducir(evento: str, nivel: float = 1.0) -> None:
     """Nunca lanza: cualquier fallo se ignora en debug. Seguro desde cualquier hilo.
 
     Con backend winmm solo encola la ruta y vuelve: ni `resolve`, ni
@@ -162,7 +175,25 @@ def reproducir(evento: str) -> None:
         logger.debug("SONIDO evento=%s omitido=sin_archivo", evento)
         return
     logger.debug("SONIDO evento=%s", evento)
-    _encolar(ruta)
+    try:
+        ruta = Path(ruta)
+        tomas = _tomas.get(evento)
+        if not tomas or tomas[0] != ruta:
+            tomas = (ruta,)
+        elegida = _selector.elegir(evento, tomas)
+        nivel_ajustado = max(0.0, min(1.0, float(nivel)))
+        _encolar(elegida, nivel_ajustado)
+    except Exception as error:
+        logger.debug("SONIDO evento=%s error=%s", evento, error)
+
+
+def segundos_desde_ultimo() -> float:
+    """Segundos desde el último sonido encolado, sea de un evento o de un
+    archivo. Infinito si todavía no sonó ninguno."""
+    ultimo = _ultimo_sonido
+    if ultimo is None:
+        return float("inf")
+    return time.monotonic() - ultimo
 
 
 def reproducir_archivo(ruta: Path | str | None) -> None:
@@ -177,7 +208,7 @@ def reproducir_archivo(ruta: Path | str | None) -> None:
             return
         if not ruta:
             return
-        _encolar(Path(ruta))
+        _encolar(Path(ruta), 1.0)
     except Exception as error:
         logger.debug("no se pudo encolar el archivo de sonido: %s", error)
 
@@ -193,9 +224,10 @@ def cerrar() -> None:
 
 # ── Backend MCI ───────────────────────────────────────────────────────────────
 
-def _reproducir_winmm(ruta: Path) -> None:
+def _reproducir_winmm(ruta: Path, nivel: float = 1.0) -> None:
     alias = f"{_alias_prefijo}{next(_alias_contador)}"
     ruta_abs = str(ruta.resolve())
+    nivel = max(0.0, min(1.0, float(nivel)))
     try:
         # Comillas alrededor de la ruta porque puede contener espacios o
         # acentos que MCI interpretaría como separadores de argumentos.
@@ -203,7 +235,7 @@ def _reproducir_winmm(ruta: Path) -> None:
         if rc != 0:
             return
         # MCI acepta volumen 0..1000.
-        _mci(f"setaudio {alias} volume to {int(_volumen * 1000)}")
+        _mci(f"setaudio {alias} volume to {int(_volumen * nivel * 1000)}")
         if _mci(f"play {alias}") != 0:
             _mci(f"close {alias}")
             return
@@ -234,11 +266,11 @@ def _vaciar_cola() -> None:
 def _bucle_sonido() -> None:
     while not _parada_sonido.is_set():
         try:
-            ruta = _cola_sonidos.get(timeout=0.5)
+            elemento = _cola_sonidos.get(timeout=0.5)
         except queue.Empty:
             pass
         else:
-            _reproducir_en_hilo(ruta)
+            _reproducir_en_hilo(elemento)
         try:
             _barrer_alias()
         except Exception as exc:
@@ -250,13 +282,15 @@ def _bucle_sonido() -> None:
         logger.debug("sonidos al cerrar: %s", exc)
 
 
-def _reproducir_en_hilo(ruta: Path) -> None:
-    """Reproduce una ruta encolada. La comprobación de que el archivo existe
-    se hace acá, en el hilo de sonido, nunca en el hilo que llama."""
+def _reproducir_en_hilo(elemento) -> None:
+    """Reproduce un elemento encolado `(ruta, nivel)`. La comprobación de
+    que el archivo existe se hace acá, en el hilo de sonido, nunca en el
+    hilo que llama."""
     try:
+        ruta, nivel = elemento
         if not ruta.exists():
             return
-        _reproducir_winmm(ruta)
+        _reproducir_winmm(ruta, nivel)
     except Exception as exc:
         logger.debug("sonidos: %s", exc)
 

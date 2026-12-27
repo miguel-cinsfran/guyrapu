@@ -2,15 +2,27 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas del reproductor de sonidos sin usar el backend real."""
 
+import itertools
 import queue
 import tempfile
 import threading
 import time
 import unittest
+import wave
 from pathlib import Path
 from unittest import mock
 
+from guyrapu.core.tomas_sonido import Selector
 from guyrapu.voice import sound_player
+
+
+def _crear_wav(ruta: Path) -> None:
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(ruta), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(8000)
+        wav.writeframes(b"\0\0" * 80)
 
 
 class PruebasBarridoAlias(unittest.TestCase):
@@ -207,7 +219,7 @@ class PruebasReproducirArchivo(unittest.TestCase):
         ruta = Path("no-existe.wav")
         sound_player.reproducir_archivo(ruta)
         self.assertEqual(sound_player._cola_sonidos.qsize(), 1)
-        self.assertEqual(sound_player._cola_sonidos.get_nowait(), ruta)
+        self.assertEqual(sound_player._cola_sonidos.get_nowait(), (ruta, 1.0))
 
     def test_silenciado_no_encola(self):
         sound_player.silenciar_todo(True)
@@ -345,6 +357,194 @@ class PruebasHiloSonido(unittest.TestCase):
         iniciar.assert_not_called()
         self.assertTrue(sound_player._cola_sonidos.empty())
         self.assertEqual(self.llamadas, [])
+
+
+class PruebasTomasAlReproducir(unittest.TestCase):
+    def setUp(self):
+        self._drenar()
+        parches = (
+            mock.patch.object(sound_player, "_init_backend"),
+            mock.patch.object(sound_player, "_iniciar_hilo_sonido"),
+            mock.patch.object(sound_player, "_hilo_sonido", None),
+            mock.patch.object(sound_player, "_backend_winmm", True),
+            mock.patch.object(sound_player, "_volumen", 0.7),
+            mock.patch.object(sound_player, "_activo", True),
+            mock.patch.object(sound_player, "_silenciado_usuario", False),
+            mock.patch.object(sound_player, "_tomas", {}),
+            mock.patch.object(sound_player, "_selector", Selector()),
+            mock.patch.object(sound_player, "_ultimo_sonido", None),
+            mock.patch.object(sound_player, "_alias_activos", {}),
+            mock.patch.object(sound_player, "_alias_contador",
+                               itertools.count(1)),
+        )
+        for parche in parches:
+            parche.start()
+            self.addCleanup(parche.stop)
+        self.addCleanup(self._drenar)
+
+    def _drenar(self):
+        try:
+            while True:
+                sound_player._cola_sonidos.get_nowait()
+        except queue.Empty:
+            pass
+
+    def test_varias_tomas_suenan_todas_sin_repetir_seguida(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as directorio:
+            carpeta = Path(directorio) / "sounds" / "themes" / "suave"
+            base = carpeta / "mensaje.wav"
+            _crear_wav(base)
+            _crear_wav(carpeta / "mensaje_2.wav")
+            _crear_wav(carpeta / "mensaje_3.wav")
+            sound_player.cargar({
+                "activar": True, "volumen": 0.7,
+                "eventos": {"mensaje": base},
+            })
+            encoladas = []
+            for _ in range(50):
+                sound_player.reproducir("mensaje")
+                ruta, _nivel = sound_player._cola_sonidos.get_nowait()
+                encoladas.append(ruta)
+
+        self.assertEqual(set(encoladas), {
+            base,
+            carpeta / "mensaje_2.wav",
+            carpeta / "mensaje_3.wav",
+        })
+        for anterior, actual in zip(encoladas, encoladas[1:]):
+            self.assertNotEqual(anterior, actual)
+
+    def test_una_sola_toma_suena_igual_que_hoy(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as directorio:
+            base = (Path(directorio) / "sounds" / "themes" / "suave"
+                    / "mensaje.wav")
+            _crear_wav(base)
+            sound_player.cargar({
+                "activar": True, "volumen": 0.7,
+                "eventos": {"mensaje": base},
+            })
+            for _ in range(5):
+                sound_player.reproducir("mensaje")
+                self.assertEqual(sound_player._cola_sonidos.get_nowait(),
+                                 (base, 1.0))
+
+    def test_archivo_propio_ignora_la_toma_extra_de_al_lado(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as directorio:
+            base = Path(directorio) / "mio.wav"
+            _crear_wav(base)
+            _crear_wav(base.with_name("mio_2.wav"))
+            sound_player.cargar({
+                "activar": True, "volumen": 0.7,
+                "eventos": {"mensaje": base},
+            })
+            for _ in range(10):
+                sound_player.reproducir("mensaje")
+                ruta, _nivel = sound_player._cola_sonidos.get_nowait()
+                self.assertEqual(ruta, base)
+
+    def _setaudio_de_reproducir(self, nivel=None):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as directorio:
+            base = (Path(directorio) / "sounds" / "themes" / "suave"
+                    / "mensaje.wav")
+            _crear_wav(base)
+            sound_player.cargar({
+                "activar": True, "volumen": 0.7,
+                "eventos": {"mensaje": base},
+            })
+            if nivel is None:
+                sound_player.reproducir("mensaje")
+            else:
+                sound_player.reproducir("mensaje", nivel=nivel)
+            elemento = sound_player._cola_sonidos.get_nowait()
+            enviados = []
+
+            def mci(cmd):
+                enviados.append(cmd)
+                return 0
+
+            with mock.patch.object(sound_player, "_mci", side_effect=mci):
+                sound_player._reproducir_en_hilo(elemento)
+        return [cmd for cmd in enviados if cmd.startswith("setaudio")]
+
+    def test_sin_nivel_suena_al_volumen_elegido(self):
+        self.assertEqual(self._setaudio_de_reproducir(),
+                         ["setaudio ytcsnd1 volume to 700"])
+
+    def test_nivel_medio_suena_a_la_mitad(self):
+        self.assertEqual(self._setaudio_de_reproducir(nivel=0.5),
+                         ["setaudio ytcsnd1 volume to 350"])
+
+    def test_nivel_se_limita_entre_cero_y_uno(self):
+        self.assertEqual(self._setaudio_de_reproducir(nivel=3),
+                         ["setaudio ytcsnd1 volume to 700"])
+        self._drenar()
+        self.assertEqual(self._setaudio_de_reproducir(nivel=-2),
+                         ["setaudio ytcsnd2 volume to 0"])
+
+
+class PruebasSegundosDesdeUltimo(unittest.TestCase):
+    def setUp(self):
+        self._drenar()
+        parches = (
+            mock.patch.object(sound_player, "_init_backend"),
+            mock.patch.object(sound_player, "_iniciar_hilo_sonido"),
+            mock.patch.object(sound_player, "_hilo_sonido", None),
+            mock.patch.object(sound_player, "_backend_winmm", True),
+            mock.patch.object(sound_player, "_volumen", 0.7),
+            mock.patch.object(sound_player, "_activo", True),
+            mock.patch.object(sound_player, "_silenciado_usuario", False),
+            mock.patch.object(sound_player, "_tomas", {}),
+            mock.patch.object(sound_player, "_selector", Selector()),
+            mock.patch.object(sound_player, "_ultimo_sonido", None),
+        )
+        for parche in parches:
+            parche.start()
+            self.addCleanup(parche.stop)
+        self.addCleanup(self._drenar)
+
+    def _drenar(self):
+        try:
+            while True:
+                sound_player._cola_sonidos.get_nowait()
+        except queue.Empty:
+            pass
+
+    def test_sin_sonidos_es_infinito(self):
+        self.assertEqual(sound_player.segundos_desde_ultimo(),
+                         float("inf"))
+
+    def test_cuenta_desde_el_ultimo_sea_evento_o_archivo(self):
+        ruta = Path("cualquiera.wav")
+        sound_player.cargar({
+            "activar": True, "volumen": 0.7, "eventos": {"mensaje": ruta}})
+        reloj = [100.0]
+        with mock.patch.object(sound_player.time, "monotonic",
+                               side_effect=lambda: reloj[0]):
+            sound_player.reproducir("mensaje")
+            reloj[0] = 103.5
+            self.assertEqual(sound_player.segundos_desde_ultimo(), 3.5)
+            sound_player.reproducir_archivo(ruta)
+            reloj[0] = 105.5
+            self.assertEqual(sound_player.segundos_desde_ultimo(), 2.0)
+
+    def test_no_cuenta_silenciado_sin_archivo_ni_cola_llena(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as directorio:
+            base = (Path(directorio) / "sounds" / "themes" / "suave"
+                    / "mensaje.wav")
+            _crear_wav(base)
+            sound_player.cargar({
+                "activar": True, "volumen": 0.7,
+                "eventos": {"mensaje": base},
+            })
+            sound_player.silenciar_todo(True)
+            sound_player.reproducir("mensaje")
+            sound_player.silenciar_todo(False)
+            sound_player.reproducir("inexistente")
+            for _ in range(sound_player._MAX_PENDIENTES):
+                sound_player._cola_sonidos.put_nowait((Path("x.wav"), 1.0))
+            sound_player.reproducir("mensaje")
+            self.assertEqual(sound_player.segundos_desde_ultimo(),
+                             float("inf"))
 
 
 if __name__ == "__main__":
