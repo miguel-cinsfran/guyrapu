@@ -210,6 +210,55 @@ class TestOpcionalesCallados(unittest.TestCase):
                     self.assertIn(clave, callados)
 
 
+class TestFamiliaGuy(unittest.TestCase):
+    GUY = (
+        ("guy_campana", "Campanada de Guy", "Guy's bell call"),
+        ("guy_martillo", "Martilleo de Guy", "Guy's hammering"),
+        ("guy_aleteo", "Aleteo de Guy", "Guy's flapping"),
+        ("guy_plumas", "Plumas de Guy", "Guy's feathers"),
+        ("guy_fruta", "Bocado de Guy", "Guy's bite"),
+        ("guy_bostezo", "Bostezo de Guy", "Guy's yawn"),
+        ("guy_risa", "Risa de Guy", "Guy's laugh"),
+        ("guy_trino", "Trino de Guy", "Guy's chirp"),
+    )
+
+    def test_es_la_ultima_familia_con_sus_ocho_eventos_propios(self):
+        self.assertEqual(eventos_sonido.FAMILIAS[-1], ("guy", "Guy"))
+        claves = [clave for clave, _nombre, _ingles in self.GUY]
+        self.assertEqual([evento.clave for evento in eventos_sonido.CATALOGO[-8:]],
+                         claves)
+        catalogo = {evento.clave: evento for evento in eventos_sonido.CATALOGO}
+        for clave, nombre, _ingles in self.GUY:
+            with self.subTest(clave=clave):
+                self.assertEqual(eventos_sonido.NOMBRES[clave], nombre)
+                self.assertEqual(catalogo[clave].familia, "guy")
+                self.assertIsNone(catalogo[clave].sonido)
+                self.assertNotIn(clave, eventos_sonido.SONIDOS)
+                self.assertEqual(
+                    motivos_sonido.MOTIVO_POR_CLAVE[clave], "sin_texto")
+
+    def test_los_nombres_y_la_familia_estan_en_ingles(self):
+        with PO_INGLES.open("rb") as archivo:
+            catalogo = pofile.read_po(archivo)
+        self.assertEqual(catalogo.get("Guy").string, "Guy")
+        self.assertIn("pájaro campana",
+                      " ".join(catalogo.get("Guy").auto_comments))
+        for _clave, nombre, ingles in self.GUY:
+            with self.subTest(nombre=nombre):
+                self.assertEqual(catalogo.get(nombre).string, ingles)
+
+    def test_los_ocho_vienen_encendidos_de_fabrica(self):
+        plantillas = (
+            (RAIZ / "sounds.ini").read_text(encoding="utf-8"),
+            sonidos_fabrica.TEXTO_FABRICA,
+        )
+        for texto in plantillas:
+            callados = sonidos_ini.silenciados(texto)
+            for clave, _nombre, _ingles in self.GUY:
+                with self.subTest(clave=clave):
+                    self.assertNotIn(clave, callados)
+
+
 class TestNombre(unittest.TestCase):
     def test_musica_fin_se_llama_fin_de_la_cola_de_musica(self):
         self.assertEqual(eventos_sonido.NOMBRES["musica_fin"],

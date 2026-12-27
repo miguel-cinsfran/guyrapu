@@ -16,6 +16,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
+from scripts.sound_gen_guy import GUY  # noqa: E402
 from scripts.sound_gen_guia import (  # noqa: E402
     GUIA, GUIA_DIR, generar_guia)
 from scripts.sound_gen_ondas import (  # noqa: E402
@@ -1028,6 +1029,9 @@ TEMAS = {
     },
 }
 
+for _tema, _sonidos in GUY.items():
+    TEMAS[_tema].update(_sonidos)
+del _tema, _sonidos
 
 # Paneo estéreo por evento, en [-1, 1] (0 = centro). Muy sutil y solo donde
 # ayuda a diferenciar; el resto va centrado. Compartido por todos los temas.

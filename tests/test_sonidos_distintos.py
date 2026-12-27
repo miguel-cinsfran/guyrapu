@@ -12,6 +12,7 @@ import struct
 import unittest
 import wave
 from pathlib import Path
+from unittest import mock
 
 from guyrapu.core import config, eventos_sonido, sonidos_tema
 
@@ -96,12 +97,16 @@ EVENTOS_NUEVOS = [
     "descarga_avance", "descarga_quieta",
     "encuesta", "encuesta_fin",
     "meta", "batalla", "batalla_fin",
+    "guy_campana", "guy_martillo", "guy_aleteo", "guy_plumas",
+    "guy_fruta", "guy_bostezo", "guy_risa", "guy_trino",
 ]
 
 # Tope de duración por evento: la espera de la IA lleva una figura melódica
 # de hasta 1,2 segundos porque se repite cada 2 segundos sin tapar al lector.
 DURACION_MAXIMA = {
     "ia_analizando": 1.2,
+    "guy_campana": 1.2,
+    "guy_martillo": 1.0,
 }
 
 
@@ -155,7 +160,9 @@ class PruebasSonidosDistintos(unittest.TestCase):
                         ruta)
 
     def test_cargar_sonidos_usa_la_cabeza_de_cada_familia(self):
-        sonidos = config.cargar_sonidos()["eventos"]
+        with mock.patch.object(config.paths, "sounds_ini",
+                               return_value=RAIZ / "sounds.ini"):
+            sonidos = config.cargar_sonidos()["eventos"]
         for evento, cabeza in ASIGNACIONES.items():
             with self.subTest(evento=evento):
                 self.assertEqual(
@@ -204,6 +211,18 @@ class PruebasSonidosDistintos(unittest.TestCase):
                     self.assertLessEqual(
                         _duracion(ruta),
                         DURACION_MAXIMA.get(evento, 0.7), ruta.name)
+
+    def test_los_sonidos_de_guy_no_terminan_en_seco(self):
+        guy = [evento for evento in EVENTOS_NUEVOS
+               if evento.startswith("guy_")]
+        for tema in ("default", "suave"):
+            for evento in guy:
+                ruta = TEMAS_DIR / tema / f"{evento}.wav"
+                with self.subTest(tema=tema, evento=evento):
+                    muestras, _frecuencia = _canal_izquierdo(ruta)
+                    pico = max(abs(m) for m in muestras)
+                    self.assertGreater(pico, 0, ruta.name)
+                    self.assertLess(abs(muestras[-1]) / pico, 0.01, ruta.name)
 
     def test_musica_tema_suena_suave_y_calido(self):
         for tema in ("default", "suave"):

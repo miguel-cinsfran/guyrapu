@@ -15,6 +15,16 @@ MOTIVOS: dict[str, tuple[str, ...]] = {
         "microfono_bien",
         "microfono_revisar",
         "microfono_sin_senal",
+        # Una de cada cuatro veces que se toca a Guy, el sonido es la única
+        # respuesta.
+        "guy_campana",
+        "guy_martillo",
+        "guy_aleteo",
+        "guy_plumas",
+        "guy_fruta",
+        "guy_bostezo",
+        "guy_risa",
+        "guy_trino",
     ),
     # La app avisa sin que el usuario lo pida.
     "llega_solo": (

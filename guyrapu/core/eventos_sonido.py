@@ -50,6 +50,8 @@ FAMILIAS: tuple[tuple[str, str], ...] = (
     ("indicadores", N_("Indicadores")),
     # Traductores: familia de los sonidos de la aplicación.
     ("aplicacion", N_("Aplicación")),
+    # Traductores: familia de los sonidos de Guy, la mascota, un pájaro campana.
+    ("guy", N_("Guy")),
 )
 
 # Cada evento se declara una sola vez. El nombre es el llano para la página
@@ -349,6 +351,15 @@ CATALOGO: tuple[EventoSonido, ...] = (
                  familia="aplicacion"),
     EventoSonido("actualizacion_disponible",
                  nombre=N_("Actualización disponible"), familia="aplicacion"),
+    # Sonidos propios de Guy, la mascota, un pájaro campana.
+    EventoSonido("guy_campana", nombre=N_("Campanada de Guy"), familia="guy"),
+    EventoSonido("guy_martillo", nombre=N_("Martilleo de Guy"), familia="guy"),
+    EventoSonido("guy_aleteo", nombre=N_("Aleteo de Guy"), familia="guy"),
+    EventoSonido("guy_plumas", nombre=N_("Plumas de Guy"), familia="guy"),
+    EventoSonido("guy_fruta", nombre=N_("Bocado de Guy"), familia="guy"),
+    EventoSonido("guy_bostezo", nombre=N_("Bostezo de Guy"), familia="guy"),
+    EventoSonido("guy_risa", nombre=N_("Risa de Guy"), familia="guy"),
+    EventoSonido("guy_trino", nombre=N_("Trino de Guy"), familia="guy"),
 )
 
 EVENTOS = [evento.clave for evento in CATALOGO]

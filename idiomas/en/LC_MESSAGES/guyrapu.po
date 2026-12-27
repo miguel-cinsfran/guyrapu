@@ -20819,3 +20819,35 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#: guyrapu/core/eventos_sonido.py
+msgid "Campanada de Guy"
+msgstr "Guy's bell call"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Martilleo de Guy"
+msgstr "Guy's hammering"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Aleteo de Guy"
+msgstr "Guy's flapping"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Plumas de Guy"
+msgstr "Guy's feathers"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Bocado de Guy"
+msgstr "Guy's bite"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Bostezo de Guy"
+msgstr "Guy's yawn"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Risa de Guy"
+msgstr "Guy's laugh"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Trino de Guy"
+msgstr "Guy's chirp"
+

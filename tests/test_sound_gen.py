@@ -174,6 +174,12 @@ class PruebasSoundGen(unittest.TestCase):
                 self.assertEqual((destino / nombre).read_bytes(),
                                  (sound_gen.GUIA_DIR / nombre).read_bytes())
 
+    def test_guy_plumas_sale_igual_cada_vez(self):
+        for tema in ("default", "suave"):
+            with self.subTest(tema=tema):
+                generador = sound_gen.TEMAS[tema]["guy_plumas.wav"]
+                self.assertEqual(generador(), generador())
+
     def test_generar_tema_omite_archivos_ya_existentes(self):
         with tempfile.TemporaryDirectory(dir=Path.cwd()) as directorio:
             destino = Path(directorio)

@@ -40,4 +40,4 @@ solo con el volumen emparejado.
 El resto de los sonidos de `themes/default` (los avisos, los de la música, la
 IA, el micrófono, el encuadre, las encuestas, las metas, las batallas y la
 descarga en curso) tampoco salen de un paquete: son sintéticos y los genera
-`scripts/sound_gen.py`.
+`scripts/sound_gen.py`. Los de Guy los genera `scripts/sound_gen_guy.py` en los dos temas.
