@@ -1,0 +1,138 @@
+{
+  "muestra": "estado",
+  "clase": "DialogoEstado",
+  "variante": "con_datos",
+  "pagina": null,
+  "png": "97_estado_base.png",
+  "tamano": [
+    456,
+    175
+  ],
+  "cliente": [
+    440,
+    136
+  ],
+  "tamano_minimo": [
+    440,
+    -1
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31994,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "DialogoEstado",
+      "etiqueta": "Estado de la sesión",
+      "rect": [
+        0,
+        0,
+        456,
+        175
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F3F6F6",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        116,
+        19
+      ]
+    },
+    {
+      "id": -31993,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "PanelEstado",
+      "etiqueta": "PanelEstado",
+      "rect": [
+        0,
+        0,
+        440,
+        136
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F3F6F6",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        74,
+        19
+      ]
+    },
+    {
+      "id": -31992,
+      "padre": -31993,
+      "clase": "wxListBox",
+      "nombre": "Estado de la sesión",
+      "etiqueta": "",
+      "rect": [
+        16,
+        16,
+        408,
+        61
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 5101,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Cerrar",
+      "etiqueta": "Cerrar",
+      "rect": [
+        328,
+        93,
+        96,
+        27
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        38,
+        19
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}

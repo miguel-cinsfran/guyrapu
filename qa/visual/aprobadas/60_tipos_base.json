@@ -1,0 +1,306 @@
+{
+  "muestra": "tipos",
+  "clase": "DialogoTipos",
+  "variante": "con_datos",
+  "pagina": null,
+  "png": "60_tipos_base.png",
+  "tamano": [
+    440,
+    187
+  ],
+  "cliente": [
+    424,
+    148
+  ],
+  "tamano_minimo": [
+    440,
+    -1
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31994,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "DialogoEstiloPredeterminado",
+      "etiqueta": "Establecer como predeterminado",
+      "rect": [
+        0,
+        0,
+        440,
+        187
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F3F6F6",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        201,
+        19
+      ]
+    },
+    {
+      "id": -31993,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "PanelEstiloPredeterminado",
+      "etiqueta": "PanelEstiloPredeterminado",
+      "rect": [
+        0,
+        0,
+        424,
+        148
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F3F6F6",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        163,
+        19
+      ]
+    },
+    {
+      "id": -31992,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Comandos",
+      "etiqueta": "Comandos",
+      "rect": [
+        16,
+        16,
+        192,
+        19
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        66,
+        19
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Alertas",
+      "etiqueta": "Alertas",
+      "rect": [
+        216,
+        16,
+        192,
+        19
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        42,
+        19
+      ]
+    },
+    {
+      "id": -31990,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Mensajes automáticos",
+      "etiqueta": "Mensajes automáticos",
+      "rect": [
+        16,
+        43,
+        192,
+        19
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        136,
+        19
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Encuestas",
+      "etiqueta": "Encuestas",
+      "rect": [
+        216,
+        43,
+        192,
+        19
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        60,
+        19
+      ]
+    },
+    {
+      "id": -31988,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Metas",
+      "etiqueta": "Metas",
+      "rect": [
+        16,
+        70,
+        192,
+        19
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        38,
+        19
+      ]
+    },
+    {
+      "id": -31987,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Preguntas",
+      "etiqueta": "Preguntas",
+      "rect": [
+        216,
+        70,
+        192,
+        19
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        62,
+        19
+      ]
+    },
+    {
+      "id": 5100,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Aceptar",
+      "etiqueta": "Aceptar",
+      "rect": [
+        208,
+        105,
+        96,
+        27
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        47,
+        19
+      ]
+    },
+    {
+      "id": 5101,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Cancelar",
+      "etiqueta": "Cancelar",
+      "rect": [
+        312,
+        105,
+        96,
+        27
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        52,
+        19
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}

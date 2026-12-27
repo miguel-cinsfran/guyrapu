@@ -1,0 +1,306 @@
+{
+  "muestra": "ia",
+  "clase": "VentanaIA",
+  "variante": "con_datos",
+  "pagina": null,
+  "png": "43_ia_base.png",
+  "tamano": [
+    861,
+    519
+  ],
+  "cliente": [
+    845,
+    480
+  ],
+  "tamano_minimo": [
+    -1,
+    -1
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31994,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "VentanaIA",
+      "etiqueta": "Preguntar a la IA",
+      "rect": [
+        0,
+        0,
+        861,
+        519
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#F3F6F6",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        103,
+        19
+      ]
+    },
+    {
+      "id": -31993,
+      "padre": null,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Conversación:",
+      "rect": [
+        16,
+        16,
+        86,
+        20
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        85,
+        19
+      ]
+    },
+    {
+      "id": -31992,
+      "padre": null,
+      "clase": "wxListBox",
+      "nombre": "Conversación",
+      "etiqueta": "",
+      "rect": [
+        16,
+        40,
+        813,
+        271
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": null,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Mensaje:",
+      "rect": [
+        16,
+        323,
+        55,
+        20
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#1C2629",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        54,
+        19
+      ]
+    },
+    {
+      "id": -31990,
+      "padre": null,
+      "clase": "wxTextCtrl",
+      "nombre": "Mensaje",
+      "etiqueta": "",
+      "rect": [
+        16,
+        347,
+        813,
+        27
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": null,
+      "clase": "wxButton",
+      "nombre": "Enviar",
+      "etiqueta": "Enviar",
+      "rect": [
+        16,
+        386,
+        149,
+        27
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        37,
+        19
+      ]
+    },
+    {
+      "id": -31988,
+      "padre": null,
+      "clase": "wxButton",
+      "nombre": "Agregar captura",
+      "etiqueta": "Agregar captura",
+      "rect": [
+        173,
+        386,
+        149,
+        27
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        99,
+        19
+      ]
+    },
+    {
+      "id": -31987,
+      "padre": null,
+      "clase": "wxButton",
+      "nombre": "Copiar respuesta",
+      "etiqueta": "Copiar respuesta",
+      "rect": [
+        330,
+        386,
+        149,
+        27
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        103,
+        19
+      ]
+    },
+    {
+      "id": -31986,
+      "padre": null,
+      "clase": "wxButton",
+      "nombre": "Nueva conversación",
+      "etiqueta": "Nueva conversación",
+      "rect": [
+        487,
+        386,
+        149,
+        27
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        122,
+        19
+      ]
+    },
+    {
+      "id": 5001,
+      "padre": null,
+      "clase": "wxButton",
+      "nombre": "Cerrar",
+      "etiqueta": "Cerrar",
+      "rect": [
+        733,
+        437,
+        96,
+        27
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#1C2629",
+      "bg": "#E2E8E8",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        38,
+        19
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}
