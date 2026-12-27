@@ -157,10 +157,10 @@ class TestEstados(_PaginaTikTok):
 
     def test_con_sesion_dice_el_estado_con_la_cuenta_y_el_motivo_de_iniciar(
             self):
-        pagina, _ = self._pagina(hay=True, usuario="cuenta-uno")
+        pagina, _ = self._pagina(hay=True, usuario="cuenta_uno")
         self.assertEqual(
             pagina.lbl_estado.GetLabel(),
-            "Estado: sesión iniciada con la cuenta cuenta-uno.")
+            "Estado: sesión iniciada con la cuenta cuenta_uno.")
         self.assertEqual(
             pagina.btn_login.GetLabel(),
             redaccion.etiqueta_con_motivo(
@@ -208,7 +208,7 @@ class TestBotones(_PaginaTikTok):
                 self.assertTrue(pagina.btn_logout.IsEnabled())
 
     def test_con_sesion_iniciar_anuncia_el_motivo_y_no_hace_nada(self):
-        pagina, _ = self._pagina(hay=True, usuario="cuenta-uno")
+        pagina, _ = self._pagina(hay=True, usuario="cuenta_uno")
         with mock.patch.object(
                 preferencias_tiktok, "VentanaEspera") as espera, \
                 mock.patch.object(
@@ -238,7 +238,7 @@ class TestIniciarSesion(_PaginaTikTok):
 
     def test_abre_la_espera_comun_con_su_titulo_texto_y_parada(self):
         pagina, _ = self._pagina()
-        with self._iniciar(pagina, self._iniciar_con("cuenta-uno")) as (
+        with self._iniciar(pagina, self._iniciar_con("cuenta_uno")) as (
                 llamar, _anunciar):
             pass
         espera = EsperaFalsa.instancias[0]
@@ -252,14 +252,14 @@ class TestIniciarSesion(_PaginaTikTok):
     def test_iniciar_con_cuenta_escribe_el_resultado_y_actualiza_la_pagina(
             self):
         pagina, _ = self._pagina()
-        with self._iniciar(pagina, self._iniciar_con("cuenta-uno")):
+        with self._iniciar(pagina, self._iniciar_con("cuenta_uno")):
             pass
         self.assertEqual(
             EsperaFalsa.instancias[0].terminado,
-            ("Sesión iniciada con la cuenta cuenta-uno.", False))
+            ("Sesión iniciada con la cuenta cuenta_uno.", False))
         self.assertEqual(
             pagina.lbl_estado.GetLabel(),
-            "Estado: sesión iniciada con la cuenta cuenta-uno.")
+            "Estado: sesión iniciada con la cuenta cuenta_uno.")
         self.assertEqual(pagina.btn_logout.GetLabel(), "Cerrar s&esión")
 
     def test_iniciar_sin_cuenta_escribe_el_resultado_sin_usuario(self):
@@ -334,7 +334,7 @@ class TestIniciarSesion(_PaginaTikTok):
         marco.Show()
         wx.Yield()
         pagina.btn_logout.SetFocus()
-        with self._iniciar(pagina, self._iniciar_con("cuenta-uno")):
+        with self._iniciar(pagina, self._iniciar_con("cuenta_uno")):
             pass
         self.assertIs(wx.Window.FindFocus(), pagina.btn_login)
 
@@ -342,7 +342,7 @@ class TestIniciarSesion(_PaginaTikTok):
 class TestCerrarSesion(_PaginaTikTok):
 
     def test_con_no_no_borra_ni_pregunta_de_mas(self):
-        pagina, _ = self._pagina(hay=True, usuario="cuenta-uno")
+        pagina, _ = self._pagina(hay=True, usuario="cuenta_uno")
         with mock.patch.object(
                 preferencias_tiktok, "confirmar") as confirmaciones, \
                 mock.patch.object(tiktok_sesion, "cerrar") as cerrar, \
@@ -364,10 +364,10 @@ class TestCerrarSesion(_PaginaTikTok):
         avisar.assert_not_called()
         self.assertEqual(
             pagina.lbl_estado.GetLabel(),
-            "Estado: sesión iniciada con la cuenta cuenta-uno.")
+            "Estado: sesión iniciada con la cuenta cuenta_uno.")
 
     def test_con_si_borra_una_vez_actualiza_el_estado_y_avisa(self):
-        pagina, _ = self._pagina(hay=True, usuario="cuenta-uno")
+        pagina, _ = self._pagina(hay=True, usuario="cuenta_uno")
 
         def cerrar():
             self.sesion.update(hay=False, usuario="")
@@ -398,7 +398,7 @@ class TestCerrarSesion(_PaginaTikTok):
         self.assertEqual(pagina.btn_login.GetLabel(), "&Iniciar sesión")
 
     def test_fallo_al_cerrar_dice_que_paso_y_que_hacer(self):
-        pagina, _ = self._pagina(hay=True, usuario="cuenta-uno")
+        pagina, _ = self._pagina(hay=True, usuario="cuenta_uno")
         error = ErrorEscritura(Motivo.PERFIL_EN_USO)
 
         def cerrar():
@@ -420,10 +420,10 @@ class TestCerrarSesion(_PaginaTikTok):
             tiktok_textos.texto(error), "error", error=True)
         self.assertEqual(
             pagina.lbl_estado.GetLabel(),
-            "Estado: sesión iniciada con la cuenta cuenta-uno.")
+            "Estado: sesión iniciada con la cuenta cuenta_uno.")
 
     def test_al_cerrar_sesion_el_foco_queda_en_cerrar_sesion(self):
-        pagina, marco = self._pagina(hay=True, usuario="cuenta-uno")
+        pagina, marco = self._pagina(hay=True, usuario="cuenta_uno")
         marco.SetClientSize((600, 400))
         self.panel.SetSize((600, 400))
         marco.Show()

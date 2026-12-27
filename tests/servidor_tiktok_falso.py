@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 
 _COOKIE_POR_DEFECTO = "sesion-de-prueba"
-_USUARIO_POR_DEFECTO = "cuenta-uno"
+_USUARIO_POR_DEFECTO = "cuenta_uno"
 _IDENTIFICADOR_POR_DEFECTO = "1001"
 _SALA_POR_DEFECTO = {
     "status_code": 0,

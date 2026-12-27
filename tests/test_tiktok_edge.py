@@ -203,7 +203,7 @@ class TestEdgeConServidorFalso(unittest.TestCase):
         self.assertIs(self._edge.tiene_sesion(), True)
 
     def test_usuario_lee_la_cuenta_de_la_pagina(self):
-        self.assertEqual(self._edge.usuario(), "cuenta-uno")
+        self.assertEqual(self._edge.usuario(), "cuenta_uno")
         self.assertEqual(self._edge.identificador(), "1001")
 
     def test_usuario_sin_el_dato_devuelve_vacio_con_sesion(self):

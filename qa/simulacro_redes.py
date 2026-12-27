@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Simulacro de escritura a YouTube y TikTok con la ventana principal real.
 
-Abre la ventana principal, escribe con el teclado en el cuadro del chat y
-comprueba qué llegó a cada red contra un TikTok falso local y un cliente falso
-de la Data API. Recorre los ocho casos de `simulacro_redes_casos.py`, imprime
-una línea por caso y sale con 0 solo si pasaron todos. Se corre lejos de la persona.
+Escribe con el teclado en el cuadro del chat y comprueba qué llegó a cada red
+contra un TikTok falso local y un cliente falso de la Data API. Imprime una
+línea por caso y sale con 0 solo si pasaron todos.
 """
 
 from __future__ import annotations
@@ -117,12 +116,13 @@ class Simulacro:
 
     def _escribir(self, texto, intro=True):
         panel = self.frame._panel_redactar
-        panel.texto.SetFocus()
+        if not traer_al_frente(self.frame.GetHandle(), os.getpid(), 5.0):
+            raise RuntimeError("la ventana no quedó al frente")
         _paso()
-        traer_al_frente(self.frame.GetHandle(), os.getpid(), segundos=5.0)
+        panel.texto.SetFocus()
         sim = wx.UIActionSimulator()
         if texto is not None:
-            sim.Text(texto)
+            sim.Text(texto.encode("ascii"))
             self.esperar(lambda: panel.texto.GetValue() == texto,
                          "el teclado no escribió el mensaje en el cuadro",
                          plazo=5.0)

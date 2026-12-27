@@ -54,7 +54,7 @@ class EdgeDoble:
         self.cerrado = False
         self.intentos_abrir = 0
         self.sesion = True
-        self.usuario_sesion = "cuenta-uno"
+        self.usuario_sesion = "cuenta_uno"
         self.identificador_sesion = "1001"
         self.fallo_sesion = None
         self.fallo_abrir = None
@@ -437,9 +437,9 @@ class TestEscrituraTikTok(unittest.TestCase):
                           if r[1] == "mensaje"], [])
 
     def test_sin_sesion_borra_la_marca(self):
-        tiktok_sesion.marcar_sesion("cuenta-uno", "1001")
+        tiktok_sesion.marcar_sesion("cuenta_uno", "1001")
         self.assertTrue(tiktok_sesion.hay_sesion())
-        self.assertEqual(tiktok_sesion.usuario(), "cuenta-uno")
+        self.assertEqual(tiktok_sesion.usuario(), "cuenta_uno")
         self.assertEqual(tiktok_sesion.identificador(), "1001")
 
         def al_crear(_indice, edge):

@@ -85,7 +85,7 @@ class TestSesionTikTok(unittest.TestCase):
         self._rutas = self.enterContext(redirigir_rutas(self._tmp))
         self.perfil = rutas_tiktok.perfil()
 
-    def _correr_inicio(self, tiene_sesion, usuario="cuenta-uno",
+    def _correr_inicio(self, tiene_sesion, usuario="cuenta_uno",
                        identificador="1001"):
         creada = threading.Event()
         cerrar = threading.Event()
@@ -144,11 +144,11 @@ class TestSesionTikTok(unittest.TestCase):
 
     def test_iniciar_espera_ventana_y_detecta_sesion(self):
         resultado, argumentos, llamadas, compartido = self._correr_inicio(
-            True, "cuenta-uno")
+            True, "cuenta_uno")
         self.assertEqual(resultado, [True])
         self.assertEqual(compartido, [True])
         self.assertTrue(tiktok_sesion.hay_sesion())
-        self.assertEqual(tiktok_sesion.usuario(), "cuenta-uno")
+        self.assertEqual(tiktok_sesion.usuario(), "cuenta_uno")
         self.assertEqual(tiktok_sesion.identificador(), "1001")
         self.assertIn(("abrir",), llamadas)
         self.assertIn(("cerrar",), llamadas)
@@ -268,19 +268,19 @@ class TestSesionTikTok(unittest.TestCase):
         self.assertFalse(tiktok_sesion.hay_sesion())
         self.assertEqual(tiktok_sesion.usuario(), "")
         self.assertEqual(tiktok_sesion.identificador(), "")
-        tiktok_sesion.marcar_sesion("cuenta-uno", "1001")
+        tiktok_sesion.marcar_sesion("cuenta_uno", "1001")
         marca = self.perfil / tiktok_sesion.NOMBRE_MARCA
         self.assertTrue(marca.is_file())
         with mock.patch.object(tiktok_sesion, "EdgeInvisible",
                                side_effect=AssertionError("no debe abrir")):
             self.assertTrue(tiktok_sesion.hay_sesion())
-            self.assertEqual(tiktok_sesion.usuario(), "cuenta-uno")
+            self.assertEqual(tiktok_sesion.usuario(), "cuenta_uno")
             self.assertEqual(tiktok_sesion.identificador(), "1001")
 
     def test_cerrar_borra_el_perfil_entero_y_la_sesion(self):
         self.perfil.mkdir(parents=True)
         (self.perfil / "archivo").write_text("dato", encoding="utf-8")
-        tiktok_sesion.marcar_sesion("cuenta-uno", "1001")
+        tiktok_sesion.marcar_sesion("cuenta_uno", "1001")
         self.assertTrue(tiktok_sesion.hay_sesion())
         with mock.patch.object(tiktok_sesion, "cerrar_compartido") as compartido:
             tiktok_sesion.cerrar()
@@ -308,7 +308,7 @@ class TestSesionTikTok(unittest.TestCase):
     def test_cerrar_reintenta_y_borra_al_segundo_intento(self):
         self.perfil.mkdir(parents=True)
         (self.perfil / "archivo").write_text("dato", encoding="utf-8")
-        tiktok_sesion.marcar_sesion("cuenta-uno", "1001")
+        tiktok_sesion.marcar_sesion("cuenta_uno", "1001")
         original = tiktok_sesion.shutil.rmtree
         llamadas = []
 
@@ -331,7 +331,7 @@ class TestSesionTikTok(unittest.TestCase):
     def test_cerrar_si_sigue_falla_perfil_en_uso_y_borra_marca(self):
         self.perfil.mkdir(parents=True)
         (self.perfil / "archivo").write_text("dato", encoding="utf-8")
-        tiktok_sesion.marcar_sesion("cuenta-uno", "1001")
+        tiktok_sesion.marcar_sesion("cuenta_uno", "1001")
         with mock.patch.object(tiktok_sesion, "cerrar_compartido"), \
                 mock.patch.object(
                     tiktok_sesion.shutil, "rmtree",
