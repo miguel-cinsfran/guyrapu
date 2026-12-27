@@ -5,7 +5,7 @@
 import tempfile
 import unittest
 
-from guyrapu.core import paths, rutas_escena
+from guyrapu.core import config, paths, rutas_escena
 from guyrapu.obs import disenos_chat_propios, estilos_aviso, estilo_segun_chat
 from tests.rutas_temporales import redirigir_rutas
 
@@ -75,8 +75,45 @@ class TestPredeterminados(unittest.TestCase):
 
     def _config(self, diseno):
         paths.config_ini().write_text(
-            f"[overlay]\nactivo = false\ndiseno_chat = {diseno}\n",
+            f"[overlay]\nactivo = false\ndiseno_chat = {diseno}\n"
+            "[sesion]\navisos_siguen_chat = true\n",
             encoding="utf-8")
+
+    def _marcar(self):
+        paths.estilos_avisos().write_text(
+            '{"estilos": [], "por_tipo": {"comando": "tarjeta"}}',
+            encoding="utf-8")
+
+    def test_p1_p3_p4_config_viejo_usa_clasico_y_conserva_lo_marcado(self):
+        paths.config_ini().write_text(
+            "[overlay]\nactivo = false\ndiseno_chat = burbujas\n",
+            encoding="utf-8")
+        self._marcar()
+        esperado = {clave: "clasico"
+                    for clave, _nombre in estilos_aviso.TIPOS}
+        esperado["comando"] = "tarjeta"
+        for _ in range(2):
+            config.cargar_configuracion()
+            self.assertEqual(estilo_segun_chat.predeterminados(), esperado)
+        p = config._mk_parser()
+        p.read(paths.config_ini(), encoding="utf-8")
+        self.assertEqual(p.get("sesion", "avisos_siguen_chat"), "false")
+
+    def test_p2_p3_p4_instalacion_nueva_usa_banda_y_conserva_lo_marcado(self):
+        self._marcar()
+        esperado = {clave: "banda"
+                    for clave, _nombre in estilos_aviso.TIPOS}
+        esperado["comando"] = "tarjeta"
+        for _ in range(2):
+            config.cargar_configuracion()
+            self.assertEqual(estilo_segun_chat.predeterminados(), esperado)
+
+    def test_archivo_legible_sin_clave_antes_de_completarse_da_clasico(self):
+        paths.config_ini().write_text(
+            "[overlay]\nactivo = false\ndiseno_chat = burbujas\n",
+            encoding="utf-8")
+        self.assertEqual(
+            set(estilo_segun_chat.predeterminados().values()), {"clasico"})
 
     def test_p2_lee_el_diseno_guardado_con_el_chat_apagado(self):
         self._config("burbujas")

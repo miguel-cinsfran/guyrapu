@@ -15,6 +15,13 @@ from guyrapu.core import diagnostico
 
 logger = diagnostico.obtener_logger(__name__)
 
+# Claves cuyo valor para quien ya tenía la aplicación no es el de fábrica.
+# Se aplica solo al agregar una clave ausente; una instalación nueva escribe
+# el archivo completo de fábrica y no pasa por acá.
+VALORES_PARA_EXISTENTES = {
+    ("sesion", "avisos_siguen_chat"): "false",
+}
+
 
 def completar_faltantes(parser, ruta, atajos_raw, guardar_opciones) -> None:
     """Agrega al INI lo que falte de la configuración de fábrica.
@@ -23,8 +30,10 @@ def completar_faltantes(parser, ruta, atajos_raw, guardar_opciones) -> None:
     línea con los atajos nuevos."""
     # Migración genérica: agregar toda sección o clave ausente desde la fuente
     # canónica, preservando valores existentes incluso vacíos y claves desconocidas.
-    _faltantes = [(s, c, v) for s, cs in config_predeterminada.datos().items()
-                  for c, v in cs.items() if not parser.has_option(s, c)]
+    _faltantes = [
+        (s, c, VALORES_PARA_EXISTENTES.get((s, c), v))
+        for s, cs in config_predeterminada.datos().items()
+        for c, v in cs.items() if not parser.has_option(s, c)]
     guardar_opciones(ruta, _faltantes)
     _atajos_faltantes = [c for s, c, _v in _faltantes if s == "atajos"]
     for _sec, _clave, _valor_def in _faltantes:

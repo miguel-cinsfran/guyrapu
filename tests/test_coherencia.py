@@ -332,6 +332,7 @@ LEIDAS_FUERA = {
     ("ia", "solo_gratis"): "la lee ajustes_ia.leer (ajustes_ia.py:99)",
     ("ia", "tiempo_espera"): "la lee ajustes_ia.leer (ajustes_ia.py:98)",
     ("ia", "decir_analizando"): "la lee ajustes_ia.leer (ajustes_ia.py:101)",
+    ("sesion", "avisos_siguen_chat"): "lo lee estilo_segun_chat.predeterminados (estilo_segun_chat.py)",
     ("sesion", "version_atajos"): "la lee y la escribe la migración de atajos (atajos.py:294 y 303)",
     ("sesion", "version_sonidos"): "la lee y la escribe la migración de sonidos (sonidos_fabrica.py)",
     ("sesion", "version_escena_global"): "la lee y la escribe la migración de escena fuera de la app (migracion_escena_global.py)",

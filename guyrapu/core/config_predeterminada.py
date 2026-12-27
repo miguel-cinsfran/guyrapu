@@ -93,6 +93,7 @@ _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
     ]),
     ("sesion", [
         ("silenciar_lectura", "false"),
+        ("avisos_siguen_chat", "true"),
         ("version_atajos", "3"),
         ("version_sonidos", "1"),
         ("version_escena_global", "1"),

@@ -15,6 +15,7 @@ INTERNAS = {
     ("obs", "microfono"): "lo elige el cuadro Elegir micrófono del Panel de OBS (gui_microfono._guardar_fuente)",
     ("programados", "activo"): "lo cambia el menú Interacción y la ventana de mensajes automáticos (comando_mensajes_automaticos.alternar)",
     ("overlay", "activo"): "la enciende la ventana Transmisión (gui_transmitir.py:32 y 37)",
+    ("sesion", "avisos_siguen_chat"): "lo lee estilo_segun_chat para los avisos sin estilo marcado",
     ("sesion", "silenciar_lectura"): "la cambia F4 en la ventana principal (gui.py:1340)",
     ("sesion", "version_atajos"): "la escribe la migración de atajos (atajos.py:303)",
     ("sesion", "version_sonidos"): "la escribe la migración de sonidos (sonidos_fabrica.py)",

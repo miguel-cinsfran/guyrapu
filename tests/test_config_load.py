@@ -278,6 +278,7 @@ class TestCargarConfiguracion(unittest.TestCase):
 
     def test_migracion_generica_deja_el_mismo_texto_que_una_por_una(self):
         from guyrapu.core import avisos_tiktok as _avisos
+        from guyrapu.core import config_faltantes
         from guyrapu.core import config_predeterminada as _pred
         from guyrapu.core import migracion_escena_global as _migracion
         from guyrapu.core import sonidos_fabrica as _sonidos
@@ -306,6 +307,8 @@ class TestCargarConfiguracion(unittest.TestCase):
             for sec, claves in _pred.datos().items():
                 for clave, valor in claves.items():
                     if not p2.has_option(sec, clave):
+                        valor = config_faltantes.VALORES_PARA_EXISTENTES.get(
+                            (sec, clave), valor)
                         config.guardar_opcion(ruta2, sec, clave, valor)
                         if sec == "atajos":
                             crudo2[clave] = valor
@@ -324,8 +327,10 @@ class TestCargarConfiguracion(unittest.TestCase):
             config_faltantes.completar_faltantes(
                 p, Path(self._tmp.name) / "config.ini", atajos_raw,
                 lambda ruta, cambios: escritas.extend(cambios))
-        faltantes = [(s, c, v) for s, cs in _pred.datos().items()
-                     for c, v in cs.items() if not p.has_option(s, c)]
+        faltantes = [
+            (s, c, config_faltantes.VALORES_PARA_EXISTENTES.get((s, c), v))
+            for s, cs in _pred.datos().items()
+            for c, v in cs.items() if not p.has_option(s, c)]
         self.assertEqual(escritas, faltantes)
         self.assertEqual(atajos_raw["pausa"], "f6")
         self.assertEqual(atajos_raw["musica_siguiente"],
