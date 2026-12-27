@@ -288,6 +288,24 @@ class TestSesionConSala(unittest.TestCase):
         self.assertIsNone(cliente.tarea_datos)
         cliente.web.fetch_room_info.assert_not_called()
 
+    def test_los_datos_tardios_llegan_a_la_ventana(self):
+        cliente = self._cliente(datos={})
+        cliente.web.fetch_room_info = mock.AsyncMock(
+            return_value=_datos_sala())
+        original = cliente.connect
+
+        async def conectar_y_esperar(**kwargs):
+            await original(**kwargs)
+            await asyncio.wait_for(cliente.tarea_datos, 5)
+
+        cliente.connect = conectar_y_esperar
+        infos = []
+        with mock.patch.object(tiktok_sala, "ESPERA_SALA_TARDE", 0.01):
+            error = self._sesion(cliente, infos.append)
+        self.assertIsNone(error)
+        self.assertEqual([info["_url_flujo"] for info in infos],
+                         ["", "http://x/hd.flv"])
+
     def test_al_cerrar_la_sesion_no_queda_la_tarea_de_datos(self):
         cliente = self._cliente(datos={})
         error = self._sesion(cliente, lambda d: None)
