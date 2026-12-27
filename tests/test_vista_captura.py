@@ -250,6 +250,22 @@ class TestActiva(BaseVista):
         self.assertFalse(self.vista.activa)
 
 
+class TestActualizarEstadoOnline(BaseVista):
+    def test_programa_con_marco(self):
+        self.assertTrue(self.vista.actualizar_estado_online())
+        self.marco._actualizar_estado_online.assert_called_once_with()
+
+    def test_sin_marco_no_hace_nada(self):
+        self.gui_falsa._gui_frame = None
+        self.assertFalse(self.vista.actualizar_estado_online())
+        self.assertEqual(self.llamadas, [])
+
+    def test_con_marco_cerrado_no_hace_nada(self):
+        self.marco._alive = False
+        self.assertFalse(self.vista.actualizar_estado_online())
+        self.assertEqual(self.llamadas, [])
+
+
 class TestConexionPropia(BaseVista):
     def test_verdadera_si_el_marco_la_marca(self):
         self.marco.sesion = SesionConectada(conexion_propia=True)

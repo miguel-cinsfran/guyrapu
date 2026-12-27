@@ -7,11 +7,13 @@ from unittest import mock
 import wx
 
 from guyrapu.capture import alias
+from guyrapu.core import plataformas
 from guyrapu.core.idioma import _
 from guyrapu.ui import chat_acciones, gui, gui_redactar
 from guyrapu.ui import formulario, tema
 from guyrapu.ui.lista_chat import MensajeChat
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
+from tests.test_nombre_msaa import _accesible
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 
@@ -174,6 +176,250 @@ class TestPanelRedactar(unittest.TestCase):
         panel.Destroy()
 
 
+class TestEnviarAVariasRedes(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+        cls.frame = wx.Frame(None, size=(600, 400))
+
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.frame)
+        del cls.frame
+        del cls.app
+
+    def tearDown(self):
+        self.frame.Hide()
+
+    def _armar(self, redes, motivos=None, maximos=None, al_preparar=None,
+               al_enfocar=None):
+        self._enviado = []
+        pag = wx.Panel(self.frame)
+        self.addCleanup(pag.Destroy)
+        lista = wx.ListBox(pag, name="Chat")
+        panel = gui_redactar.PanelRedactar(
+            pag, "&Mensaje:", 200, self._enviado.append,
+            al_preparar=al_preparar, al_enfocar=al_enfocar)
+        vs = wx.BoxSizer(wx.VERTICAL)
+        vs.Add(lista, 1, wx.EXPAND)
+        vs.Add(panel, 0, wx.EXPAND)
+        pag.SetSizer(vs)
+        if motivos is None:
+            motivos = {red: "" for red in redes}
+        if maximos is None:
+            maximos = {plataformas.YOUTUBE: 200,
+                       plataformas.TIKTOK: 150}
+        panel.actualizar_redes(redes, motivos, maximos)
+        self.frame.Show()
+        wx.SafeYield()
+        return lista, panel
+
+    def test_p2_los_controles_se_crean_en_orden_para_sus_rotulos(self):
+        _lista, panel = self._armar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK))
+        self.assertEqual(list(panel.GetChildren()), [
+            panel.label_envio, panel.envio, panel.etiqueta,
+            panel.texto, panel.boton])
+
+    def test_p2_el_nombre_accesible_del_cuadro_llega_por_msaa(self):
+        _lista, panel = self._armar((plataformas.YOUTUBE,))
+        self.assertEqual(
+            _accesible(panel.texto.GetHandle()).accName(0),
+            "Mensaje para el chat")
+        panel.actualizar_redes(
+            (plataformas.YOUTUBE, plataformas.TIKTOK),
+            {plataformas.YOUTUBE: "", plataformas.TIKTOK: ""},
+            {plataformas.YOUTUBE: 200, plataformas.TIKTOK: 150})
+        self.assertEqual(
+            _accesible(panel.texto.GetHandle()).accName(0),
+            "Mensaje para todas las redes")
+        panel.envio.SetSelection(2)
+        panel._on_elegir_destino(None)
+        self.assertEqual(
+            _accesible(panel.texto.GetHandle()).accName(0),
+            "Mensaje para TikTok")
+
+    def test_p2_con_dos_redes_aparece_entre_la_lista_y_el_texto(self):
+        lista, panel = self._armar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK))
+        self.assertTrue(panel.envio.IsShownOnScreen())
+        self.assertEqual(panel.envio.GetStrings(),
+                         ["Todas las redes", "YouTube", "TikTok"])
+        self.assertEqual(panel.envio.GetSelection(), 0)
+        self.assertEqual(panel.envio.GetName(), "Enviar a")
+        self.assertEqual(panel.label_envio.GetLabel(), "En&viar a:")
+        self.assertEqual(panel.texto.GetName(),
+                         "Mensaje para todas las redes")
+        lista.SetFocus()
+        lista.Navigate()
+        self.assertIs(wx.Window.FindFocus(), panel.envio)
+        panel.envio.Navigate()
+        self.assertIs(wx.Window.FindFocus(), panel.texto)
+        panel.texto.Navigate()
+        self.assertIs(wx.Window.FindFocus(), panel.boton)
+
+    def test_p2_con_una_red_el_cuadro_no_existe_en_el_tab(self):
+        lista, panel = self._armar((plataformas.YOUTUBE,))
+        self.assertFalse(panel.envio.IsShownOnScreen())
+        self.assertEqual(panel.texto.GetName(), "Mensaje para el chat")
+        lista.SetFocus()
+        lista.Navigate()
+        self.assertIs(wx.Window.FindFocus(), panel.texto)
+        panel.texto.Navigate()
+        self.assertIs(wx.Window.FindFocus(), panel.boton)
+
+    def test_p2_al_ocultarse_con_el_foco_el_foco_pasa_al_texto(self):
+        _lista, panel = self._armar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK))
+        panel.envio.SetFocus()
+        self.assertIs(wx.Window.FindFocus(), panel.envio)
+        panel.actualizar_redes(
+            (plataformas.YOUTUBE,), {plataformas.YOUTUBE: ""},
+            {plataformas.YOUTUBE: 200})
+        wx.SafeYield()
+        self.assertFalse(panel.envio.IsShownOnScreen())
+        self.assertIs(wx.Window.FindFocus(), panel.texto)
+
+    def test_p2_al_aparecer_el_foco_no_se_mueve(self):
+        _lista, panel = self._armar((plataformas.YOUTUBE,))
+        panel.texto.SetFocus()
+        panel.actualizar_redes(
+            (plataformas.YOUTUBE, plataformas.TIKTOK),
+            {plataformas.YOUTUBE: "", plataformas.TIKTOK: ""},
+            {plataformas.YOUTUBE: 200, plataformas.TIKTOK: 150})
+        wx.SafeYield()
+        self.assertTrue(panel.envio.IsShownOnScreen())
+        self.assertIs(wx.Window.FindFocus(), panel.texto)
+
+    def test_p7_la_red_sin_sesion_dice_por_que_y_se_puede_elegir(self):
+        motivo = ("Inicia sesión en Preferencias, categoría TikTok, para "
+                  "escribir en el chat")
+        _lista, panel = self._armar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK),
+            motivos={plataformas.YOUTUBE: "", plataformas.TIKTOK: motivo})
+        self.assertEqual(
+            panel.envio.GetString(2),
+            "TikTok (inicia sesión en Preferencias, categoría TikTok, para "
+            "escribir en el chat)")
+        self.assertEqual(panel.motivo(), "")
+        panel.envio.SetSelection(2)
+        panel._on_elegir_destino(None)
+        self.assertEqual(panel.texto.GetName(), "Mensaje para TikTok")
+        self.assertEqual(panel.motivo(), motivo)
+        self.assertIn("(inicia sesión", panel.boton.GetLabel())
+        panel.envio.SetSelection(0)
+        panel._on_elegir_destino(None)
+        self.assertEqual(panel.motivo(), "")
+
+    def test_p8_el_maximo_es_el_de_la_red_mas_corta_y_lo_nombra(self):
+        _lista, panel = self._armar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK))
+        panel.texto.SetValue("x" * 160)
+        with mock.patch.object(gui_redactar, "_anunciar") as anunciar:
+            panel._on_enviar(None)
+        anunciar.assert_called_once_with(
+            "El mensaje tiene 160 caracteres y el máximo es 150 en TikTok")
+        self.assertEqual(self._enviado, [])
+        panel.envio.SetSelection(1)
+        panel._on_elegir_destino(None)
+        panel.texto.SetValue("x" * 160)
+        panel._on_enviar(None)
+        self.assertEqual(self._enviado, ["x" * 160])
+
+    def test_p6_responder_a_una_red_la_usa_solo_para_ese_mensaje(self):
+        _lista, panel = self._armar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK))
+        panel.envio.SetSelection(1)
+        panel._on_elegir_destino(None)
+        self.assertEqual(panel.redes_elegidas(), (plataformas.YOUTUBE,))
+        pagina = types.SimpleNamespace(_panel_redactar=panel)
+        acciones = chat_acciones.AccionesChat(
+            mock.Mock(), mock.Mock(), mock.Mock(), {}, lambda: None, pagina)
+        with mock.patch.object(gui.wx, "CallAfter",
+                               side_effect=lambda fn, *a: fn(*a)):
+            acciones._responder_autor("Ana", plataformas.TIKTOK)
+        self.assertEqual(panel.texto.GetValue(), "@Ana ")
+        self.assertEqual(panel.envio.GetSelection(), 2)
+        self.assertEqual(panel.texto.GetName(), "Mensaje para TikTok")
+        self.assertEqual(panel.redes_elegidas(), (plataformas.TIKTOK,))
+        panel.texto.SetValue("@Ana hola")
+        panel._on_enviar(None)
+        self.assertEqual(self._enviado, ["@Ana hola"])
+        self.assertEqual(panel.envio.GetSelection(), 1)
+        self.assertEqual(panel.texto.GetName(), "Mensaje para YouTube")
+
+    def test_una_respuesta_borrada_sin_enviar_no_desvia_el_siguiente(self):
+        _lista, panel = self._armar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK))
+        panel.envio.SetSelection(1)
+        panel._on_elegir_destino(None)
+        panel.fijar_proximo(plataformas.TIKTOK)
+        self.assertEqual(panel.envio.GetSelection(), 2)
+        panel.texto.SetValue("@Ana ")
+        panel.texto.SetValue("")
+        wx.SafeYield()
+        self.assertEqual(panel.envio.GetSelection(), 1)
+        self.assertEqual(panel.texto.GetName(), "Mensaje para YouTube")
+        self.assertEqual(panel.redes_elegidas(), (plataformas.YOUTUBE,))
+
+    def test_preparar_se_avisa_al_enfocar_y_al_cambiar_el_texto(self):
+        llamadas = []
+        _lista, panel = self._armar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK),
+            al_preparar=lambda: llamadas.append(1))
+        self.assertEqual(llamadas, [])
+        panel.texto.SetFocus()
+        wx.SafeYield()
+        self.assertGreaterEqual(len(llamadas), 1)
+        antes = len(llamadas)
+        panel.texto.SetValue("hola")
+        wx.SafeYield()
+        self.assertGreater(len(llamadas), antes)
+
+    def test_p10_al_enfocar_el_cuadro_se_avisa_solo_una_vez(self):
+        enfoques = []
+        _lista, panel = self._armar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK),
+            al_enfocar=lambda: enfoques.append(1))
+        panel.texto.SetFocus()
+        wx.SafeYield()
+        self.assertEqual(len(enfoques), 1)
+        antes = len(enfoques)
+        panel.texto.SetValue("hola")
+        wx.SafeYield()
+        self.assertEqual(len(enfoques), antes)
+
+    def test_devolver_guarda_el_par_texto_y_red_y_lo_repone(self):
+        _lista, panel = self._armar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK))
+        panel.envio.SetSelection(1)
+        panel._on_elegir_destino(None)
+        panel.texto.SetValue("nuevo")
+        self.assertFalse(panel.devolver("viejo", plataformas.TIKTOK))
+        self.assertEqual(panel.envio.GetSelection(), 1)
+        panel._on_enviar(None)
+        self.assertEqual(self._enviado, ["nuevo"])
+        self.assertEqual(panel.texto.GetValue(), "viejo")
+        self.assertEqual(panel.envio.GetSelection(), 2)
+        self.assertEqual(panel.redes_elegidas(), (plataformas.TIKTOK,))
+        self.assertEqual(panel.texto.GetInsertionPoint(), len("viejo"))
+
+    def test_p9_sin_cambios_no_repite_etiquetas_ni_seleccion(self):
+        _lista, panel = self._armar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK))
+        with mock.patch.object(panel.envio, "Set") as poner, \
+                mock.patch.object(panel.envio, "SetSelection") as seleccionar, \
+                mock.patch.object(panel.boton, "SetLabel") as rotular:
+            panel.actualizar_redes(
+                (plataformas.YOUTUBE, plataformas.TIKTOK),
+                {plataformas.YOUTUBE: "", plataformas.TIKTOK: ""},
+                {plataformas.YOUTUBE: 200, plataformas.TIKTOK: 150})
+        poner.assert_not_called()
+        seleccionar.assert_not_called()
+        rotular.assert_not_called()
+
+
 class _MenuFalso:
 
     def __init__(self):
@@ -280,12 +526,16 @@ class TestResponderDesdeElMenu(unittest.TestCase):
         self.assertEqual(self.panel.texto.GetInsertionPoint(),
                          len("@CarlosReal hola"))
 
-    def test_tiktok_no_tiene_responder_a(self):
+    def test_tiktok_tiene_responder_a(self):
         acciones = self._acciones(
             self._registro(plataforma="tiktok", autor="Ana"))
         menu = self._armar_menu(acciones)
-        self.assertFalse(any(texto.startswith("Responder a")
-                             for texto in menu.etiquetas.values()))
+        self.assertIn("Responder a Ana", menu.etiquetas.values())
+        with mock.patch.object(gui_redactar.PanelRedactar,
+                               "enfocar") as enfocar:
+            self._elegir(menu, "Responder a Ana")
+        self.assertEqual(self.panel.texto.GetValue(), "@Ana ")
+        enfocar.assert_called_once()
 
     def test_sin_poder_escribir_queda_desactivada_y_dice_por_que(self):
         acciones = self._acciones(

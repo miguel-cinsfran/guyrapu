@@ -180,8 +180,11 @@ def construir_pagina_chat(frame, parent) -> wx.Panel:
     poner_linea_vacia(frame.lb_chat)
     vs.Add(frame.lb_chat, 1, wx.EXPAND | wx.ALL, 8)
 
+    from guyrapu.ui import envio_redes
     frame._panel_redactar = PanelRedactar(
-        pag, _("&Mensaje:"), redaccion.MAXIMO_CHAT, frame._enviar_live_redactado)
+        pag, _("&Mensaje:"), redaccion.MAXIMO_CHAT, frame._enviar_live_redactado,
+        al_preparar=lambda: envio_redes.preparar(frame),
+        al_enfocar=lambda: envio_redes.refrescar(frame))
     vs.Add(frame._panel_redactar, 0,
            wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 

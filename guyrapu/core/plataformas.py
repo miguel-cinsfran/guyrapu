@@ -21,6 +21,7 @@ class Plataforma:
     sonido: str
     moderable: bool
     orientacion: str
+    maximo_chat: int = 200
 
 
 YOUTUBE = "youtube"
@@ -28,9 +29,9 @@ TIKTOK = "tiktok"
 
 PLATAFORMAS: dict[str, Plataforma] = {
     YOUTUBE: Plataforma(
-        YOUTUBE, "YouTube", "mensaje_nuevo", True, "horizontal"),
+        YOUTUBE, "YouTube", "mensaje_nuevo", True, "horizontal", 200),
     TIKTOK: Plataforma(
-        TIKTOK, "TikTok", "mensaje_tiktok", False, "vertical"),
+        TIKTOK, "TikTok", "mensaje_tiktok", False, "vertical", 150),
 }
 
 

@@ -628,8 +628,8 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
         gui_envio_chat.on_enviar_live(self, event)
 
     def _enviar_live_redactado(self, texto):
-        from guyrapu.ui import gui_envio_chat
-        gui_envio_chat.enviar_live_redactado(self, texto)
+        from guyrapu.ui import envio_redes
+        envio_redes.enviar(self, texto)
 
     def _accion_api(self, accion, mensaje_ok: str, sonido: str = "enviado", texto="") -> None:
         from guyrapu.ui import gui_envio_chat

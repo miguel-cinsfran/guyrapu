@@ -138,7 +138,7 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&Ver", "Describir escena de &OBS", ANY, "normal"),
             ("&Ver", "Preguntar a la &IA sobre la imagen…", ANY, "normal"),
             ("&Ver", "Consul&ta rápida a la IA", ANY, "normal"),
-            ("&Chat", "&Enviar mensaje al chat del directo (solo YouTube)",
+            ("&Chat", "&Enviar mensaje al chat del directo",
              ANY, "normal"),
             ("&Chat", "---", None, "sep"),
             ("&Chat", "&Filtro de mensajes", None, "submenu"),

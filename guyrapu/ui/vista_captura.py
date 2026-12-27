@@ -60,6 +60,9 @@ class VistaGui:
                                hora, tipo, monto, canal_id,
                                plataforma=plataforma, rol=rol, nivel=nivel)
 
+    def actualizar_estado_online(self):
+        return self._programar("_actualizar_estado_online", True)
+
     def set_conectado(self, conectado, sonido=None):
         if sonido is None:
             return self._programar("set_conectado", True, conectado)

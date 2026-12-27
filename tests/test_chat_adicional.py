@@ -19,6 +19,7 @@ class VistaGuiFalsa:
     def __init__(self):
         self.mensajes = []
         self.anuncios = []
+        self.estados = 0
 
     def agregar_mensaje(self, *args, **kwargs):
         self.mensajes.append((args, kwargs))
@@ -26,6 +27,10 @@ class VistaGuiFalsa:
 
     def anunciar(self, texto):
         self.anuncios.append(texto)
+        return True
+
+    def actualizar_estado_online(self):
+        self.estados += 1
         return True
 
     def set_conectado(self, conectado, sonido=None):
@@ -138,6 +143,30 @@ class TestConectarAdicional(unittest.TestCase):
             self.assertFalse(chat.conectar("@pepe", principal_activo=lambda: True))
         self.assertEqual(len(vista_gui.anuncios), 1)
         self.assertTrue(vista_gui.anuncios[0].startswith("TikTok: "))
+
+    def test_conectar_y_parar_avisan_a_la_ventana(self):
+        vista_gui = VistaGuiFalsa()
+        chat = _chat(vista_gui)
+        chat_adicional.usar(chat)
+        with mock.patch.object(tiktok_captura, "capturar_con_reconexion"), \
+                mock.patch.object(chat_adicional._snd, "reproducir"):
+            self.assertTrue(chat.conectar("@pepe", principal_activo=lambda: True))
+            self.assertEqual(vista_gui.estados, 1)
+            chat.detener()
+            self.assertEqual(vista_gui.estados, 2)
+
+    def test_el_usuario_del_adicional_activo_se_puede_leer(self):
+        vista_gui = VistaGuiFalsa()
+        chat = _chat(vista_gui)
+        chat_adicional.usar(chat)
+        with mock.patch.object(tiktok_captura, "capturar_con_reconexion"), \
+                mock.patch.object(chat_adicional._snd, "reproducir"):
+            self.assertTrue(chat.conectar("@pepe", principal_activo=lambda: True))
+            self.assertEqual(chat.usuario(), "pepe")
+            self.assertEqual(chat_adicional.usuario(), "pepe")
+            chat.detener()
+        self.assertEqual(chat.usuario(), "")
+        self.assertEqual(chat_adicional.usuario(), "")
 
 
 class TestEstadosDelAdicional(unittest.TestCase):

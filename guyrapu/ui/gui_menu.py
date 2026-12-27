@@ -102,7 +102,7 @@ def _construir_menu_chat(frame, mb):
     m = wx.Menu()
     frame.mi_enviar_live = m.Append(
         wx.ID_ANY,
-        _("&Enviar mensaje al chat del directo (solo YouTube)") + frame._accel("enviar_chat"))
+        _("&Enviar mensaje al chat del directo") + frame._accel("enviar_chat"))
     m.AppendSeparator()
     _construir_submenu_filtro_chat(frame, m)
     frame.mi_buscar_chat = m.Append(

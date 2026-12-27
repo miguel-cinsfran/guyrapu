@@ -214,7 +214,7 @@ FALTAS_CONOCIDAS = [
     "«Shift» en la tecla de «Volver a aplicar el diseño»",
     "«Shift» en la tecla de «Activar mensajes automáticos»",
     "«Enter» en la tecla de "
-    "«Enviar mensaje al chat del directo (solo YouTube)»",
+    "«Enviar mensaje al chat del directo»",
     "«Left» en la tecla de «Retroceder 1 minuto»",
     "«Right» en la tecla de «Avanzar 1 minuto»",
     "«End» en la tecla de «Ir al directo»",

@@ -3,11 +3,12 @@
 """Conexión y desconexión de sesiones de captura."""
 
 import logging
+import time
 
 from guyrapu.core import diagnostico
 from guyrapu.core import plataformas
 from guyrapu.voice import sound_player as _snd
-from guyrapu.capture import tiktok_captura
+from guyrapu.capture import mensajes_propios, tiktok_captura, tiktok_sesion
 from guyrapu.capture.sonido_reconexion import SonidoReconexion
 from guyrapu.obs import overlay_servidor
 from guyrapu.obs.overlay_datos import (
@@ -207,6 +208,10 @@ class Conexiones:
             if not self._registro.vigente(gen):
                 return
             logger.debug("TIKTOK_EVENTO tipo=%s monto=%s", tipo, monto)
+            if tipo == TIPO_TEXTO and mensajes_propios.es_propio(
+                    canal_id, mensaje, tiktok_sesion.identificador,
+                    time.monotonic()):
+                return
             main.procesar_entrante(
                 autor, mensaje, tipo, monto, canal_id,
                 self._cola, self._config, self._stats, on_message=_on_msg,

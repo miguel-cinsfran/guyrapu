@@ -23,6 +23,7 @@ directo.
 
 from __future__ import annotations
 
+from guyrapu.core import plataformas
 from guyrapu.core.idioma import N_, _
 from guyrapu.interaction import ensayo
 from guyrapu.ui import confirmar
@@ -30,14 +31,19 @@ from guyrapu.ui.aviso_importante import avisar
 from guyrapu.youtube import errores_envio
 
 # Traductores: se agrega al motivo cuando el texto volvió al cuadro.
-TEXTO_DEVUELTO = N_("El texto volvió al cuadro Mensaje para el chat.")
+TEXTO_DEVUELTO = N_("El texto volvió al cuadro {cuadro}.")
 # Traductores: se agrega al motivo cuando el texto queda guardado para después.
 TEXTO_GUARDADO = N_(
     "El texto vuelve al cuadro cuando envíes lo que estás escribiendo.")
 
 
+def frase_devuelto(panel) -> str:
+    return _(TEXTO_DEVUELTO).format(cuadro=panel.nombre_cuadro())
+
+
 def on_enviar_live(frame, event):
     from guyrapu.ui import gui as _gui
+    actualizar_motivo_redaccion(frame)
     # Alt+Enter sin poder escribir (sin conexión, TikTok, sin sesión…): decir
     # por qué en vez de callar; el motivo lo lleva el propio compositor.
     motivo = frame._panel_redactar.motivo()
@@ -87,8 +93,8 @@ def api_err(frame, exc, texto=""):
         return
     msg = _gui.youtube_api.mensaje_error_api(exc)
     if texto:
-        if frame._panel_redactar.devolver(texto):
-            msg = f"{msg} {_(TEXTO_DEVUELTO)}"
+        if frame._panel_redactar.devolver(texto, plataformas.YOUTUBE):
+            msg = f"{msg} {frase_devuelto(frame._panel_redactar)}"
         else:
             msg = f"{msg} {_(TEXTO_GUARDADO)}"
     if _gui.youtube_api.sesion_caducada(exc):
@@ -105,6 +111,7 @@ def api_err(frame, exc, texto=""):
     _gui._snd.reproducir("error")
     _gui.anunciar(msg)
     confirmar.avisar(frame, msg, _("Error de la API"), _("Aceptar"), icono=confirmar.ICON_ERROR)
+    actualizar_motivo_redaccion(frame)
 
 
 def actualizar_estado_online(frame):
@@ -117,11 +124,8 @@ def actualizar_estado_online(frame):
 def actualizar_motivo_redaccion(frame):
     from guyrapu.ui import gui as _gui
     try:
-        motivo = _gui.redaccion.motivo_chat(
-            frame._conectado, frame.sesion.es_tiktok, frame.sesion.tipo_video == _gui.deteccion.LIVE,
-            _gui.youtube_api.google_disponible(), frame._sesion_api_disponible(),
-            bool(frame.sesion.live_chat_id), frame.sesion.causa_sin_chat)
-        frame._panel_redactar.establecer_motivo(motivo)
+        from guyrapu.ui import envio_redes
+        envio_redes.refrescar(frame)
     except Exception as error:
         _gui.logger.debug("no se pudo mostrar el motivo de redacción: %s", error)
 

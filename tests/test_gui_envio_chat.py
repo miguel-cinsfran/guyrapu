@@ -6,8 +6,10 @@ Sin ventanas: el cuadro va simulado y la API también. El mensaje de
 error lo arma `guyrapu/youtube/youtube_api.py`: pasa tal cual, sin marcar.
 """
 
+import time
 import types
 import unittest
+from concurrent.futures import Future
 from contextlib import contextmanager
 from unittest import mock
 
@@ -15,8 +17,11 @@ import wx
 
 from tests.pseudo_prueba import con_pseudo
 from tests.ventanas_prueba import app_de_prueba, destruir
+from guyrapu.capture import chat_adicional, deteccion, mensajes_propios
 from guyrapu.capture import programados
-from guyrapu.ui import gui, gui_redactar
+from guyrapu.capture.tiktok_escritura import ErrorEscritura, Motivo
+from guyrapu.core import plataformas
+from guyrapu.ui import chat_acciones, envio_redes, gui, gui_redactar
 from guyrapu.ui import gui_envio_chat as envio
 from guyrapu.ui.sesion_conectada import SesionConectada
 
@@ -406,6 +411,415 @@ class TestFalloDevuelveAlCuadro(unittest.TestCase):
         self.assertEqual(captado["mensaje"], esperado)
         self.assertEqual(captado["texto_al_abrir"], "nuevo")
         self.assertEqual(anuncios, ["Enviando", esperado])
+
+
+class EscritorFalso:
+    def __init__(self):
+        self.preparado = 0
+        self.llamadas = []
+        self.error = None
+
+    def preparar(self):
+        self.preparado += 1
+
+    def enviar(self, usuario, texto):
+        self.llamadas.append((usuario, texto))
+        futuro = Future()
+        if self.error is None:
+            futuro.set_result("id")
+        else:
+            futuro.set_exception(self.error)
+        return futuro
+
+
+class ClienteFalso:
+    def __init__(self, error=None):
+        self.error = error
+        self.enviado = []
+
+    def enviar_mensaje_live(self, lcid, texto):
+        self.enviado.append((lcid, texto))
+        if self.error is not None:
+            raise self.error
+
+    def token_actualizado(self):
+        return None
+
+
+class TestEnvioATodasLasRedes(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+        cls.ventana = wx.Frame(None)
+
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.ventana)
+        del cls.ventana
+        del cls.app
+
+    def tearDown(self):
+        mensajes_propios.reiniciar()
+
+    def _preparar(self, redes, *, es_tiktok=False, usuario="", propio=True,
+                  motivos=None):
+        frame = _MarcoFalso()
+        frame.sesion = SesionConectada(
+            live_chat_id="LCID", tipo_video=deteccion.LIVE,
+            es_tiktok=es_tiktok, usuario_tiktok=usuario,
+            conexion_propia=propio)
+        frame._config = {}
+        frame._conectado = True
+        frame._actualizar_estado_online = mock.Mock()
+        frame._aplicar_preferencias_en_caliente = mock.Mock()
+        frame._sesion_api_disponible = lambda: True
+        frame._sesion_destino = frame.sesion
+        panel = gui_redactar.PanelRedactar(
+            self.ventana, "&Mensaje:", 200, frame._enviar_live_redactado)
+        self.addCleanup(panel.Destroy)
+        frame._panel_redactar = panel
+        if motivos is None:
+            motivos = {red: "" for red in redes}
+        maximos = {plataformas.YOUTUBE: 200, plataformas.TIKTOK: 150}
+        panel.actualizar_redes(redes, motivos, maximos)
+        return frame, panel
+
+    @contextmanager
+    def _entorno(self, escritor, cliente, pendientes, anuncios, *,
+                 caducada=False, ofrecer=None, adicional=False,
+                 hay_sesion=True, caja=None):
+        avisos_ok = []
+        avisos_old = []
+        cajas = []
+
+        def caja_por_defecto(*args, **_kwargs):
+            cajas.append(args)
+
+        with mock.patch.object(gui, "diagnostico") as diagnostico, \
+                mock.patch.object(gui, "credenciales") as credenciales, \
+                mock.patch.object(gui, "logger"), \
+                mock.patch.object(gui, "_snd") as snd, \
+                mock.patch.object(gui, "anunciar", anuncios.append), \
+                mock.patch.object(
+                    gui.wx, "CallAfter",
+                    side_effect=lambda fn, *a: pendientes.append((fn, a))), \
+                mock.patch.object(gui.youtube_api, "ClienteYouTube",
+                                  return_value=cliente), \
+                mock.patch.object(gui.youtube_api, "sesion_caducada",
+                                  return_value=caducada), \
+                mock.patch.object(gui.youtube_api, "mensaje_error_api",
+                                  return_value="motivo de prueba"), \
+                mock.patch.object(gui.youtube_api, "google_disponible",
+                                  return_value=True), \
+                mock.patch.object(
+                    envio_redes, "avisar",
+                    side_effect=lambda texto, sonido=None: avisos_ok.append(
+                        (texto, sonido))), \
+                mock.patch.object(
+                    envio, "avisar",
+                    side_effect=lambda texto, sonido=None: avisos_old.append(
+                        (texto, sonido))), \
+                mock.patch.object(
+                    envio_redes.confirmar, "avisar",
+                    side_effect=caja if caja is not None else caja_por_defecto), \
+                mock.patch.object(envio_redes.chat_adicional, "usuario",
+                                  return_value="pepe"), \
+                mock.patch.object(chat_adicional, "activo",
+                                  return_value=adicional), \
+                mock.patch("guyrapu.capture.tiktok_sesion.hay_sesion",
+                           return_value=hay_sesion), \
+                mock.patch("guyrapu.capture.tiktok_sesion.usuario",
+                           return_value=""), \
+                mock.patch("guyrapu.capture.tiktok_escritura.compartido",
+                           return_value=escritor), \
+                mock.patch(
+                    "guyrapu.ui.gui_preferencias.ofrecer_iniciar_sesion",
+                    side_effect=ofrecer or (lambda *a: False)) as ofrecer_mock:
+            diagnostico.crear_hilo.side_effect = _hilo_inmediato
+            credenciales.efectivas.return_value = {}
+            yield types.SimpleNamespace(
+                snd=snd, cajas=cajas, avisos_ok=avisos_ok,
+                avisos_old=avisos_old, cred=credenciales,
+                ofrecer=ofrecer_mock)
+
+    def _enter(self, panel, pendientes, texto="hola"):
+        panel.texto.SetValue(texto)
+        panel._on_char_hook(_EventoEnter())
+        self._bombear(pendientes)
+
+    def _bombear(self, pendientes):
+        while pendientes:
+            fn, args = pendientes.pop(0)
+            fn(*args)
+
+    def test_p1_en_un_directo_de_tiktok_escribe_en_ese_directo(self):
+        frame, panel = self._preparar(
+            (plataformas.TIKTOK,), es_tiktok=True, usuario="pepe")
+        escritor, cliente = EscritorFalso(), ClienteFalso()
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios) as rec:
+            self._enter(panel, pendientes)
+        self.assertEqual(escritor.llamadas, [("pepe", "hola")])
+        self.assertEqual(cliente.enviado, [])
+        self.assertEqual(rec.avisos_ok, [
+            ("Mensaje enviado a TikTok.", "enviado")])
+        self.assertEqual(anuncios, ["Enviando"])
+
+    def test_p3_directo_ajeno_con_adicional_escribe_en_el_que_se_ve(self):
+        frame, panel = self._preparar(
+            (plataformas.YOUTUBE,), es_tiktok=False, propio=False)
+        escritor, cliente = EscritorFalso(), ClienteFalso()
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios,
+                           adicional=True) as rec:
+            envio_redes.refrescar(frame)
+            self.assertFalse(panel.envio.IsShown())
+            self.assertEqual(panel.redes_elegidas(),
+                             (plataformas.YOUTUBE,))
+            self._enter(panel, pendientes)
+        self.assertEqual(cliente.enviado, [("LCID", "hola")])
+        self.assertEqual(escritor.llamadas, [])
+        self.assertEqual(rec.avisos_old, [
+            ("Mensaje enviado al chat", "enviado")])
+
+    def test_p4_y_p5_a_las_dos_bien_y_un_solo_aviso(self):
+        frame, panel = self._preparar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK), propio=True)
+        escritor, cliente = EscritorFalso(), ClienteFalso()
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios,
+                           adicional=True) as rec:
+            self._enter(panel, pendientes)
+            self.assertEqual(rec.avisos_ok, [
+                ("Mensaje enviado a YouTube y TikTok.", "enviado")])
+            self.assertEqual(cliente.enviado, [("LCID", "hola")])
+            self.assertEqual(escritor.llamadas, [("pepe", "hola")])
+            self.assertEqual(anuncios, ["Enviando"])
+            self.assertTrue(mensajes_propios.es_propio(
+                "UID", "hola", lambda: "UID", time.monotonic()))
+
+    def test_p4_falla_tiktok_avisa_y_devuelve_con_ese_destino(self):
+        frame, panel = self._preparar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK), propio=True)
+        escritor, cliente = EscritorFalso(), ClienteFalso()
+        escritor.error = ErrorEscritura(Motivo.RECHAZADO, "texto")
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios,
+                           adicional=True) as rec:
+            self._enter(panel, pendientes)
+            esperado = (
+                "Mensaje enviado a YouTube. TikTok: TikTok rechazó el "
+                "mensaje: texto El texto volvió al cuadro Mensaje para "
+                "TikTok.")
+            self.assertEqual(rec.avisos_ok, [])
+            self.assertEqual(anuncios, ["Enviando", esperado])
+            self.assertEqual(rec.cajas[-1][1], esperado)
+            self.assertEqual(rec.cajas[-1][2],
+                             "Error al enviar el mensaje")
+            rec.snd.reproducir.assert_called_once_with("error")
+            self.assertEqual(panel.texto.GetValue(), "hola")
+            self.assertEqual(panel.envio.GetSelection(), 2)
+            self.assertEqual(panel.texto.GetName(), "Mensaje para TikTok")
+            self.assertEqual(panel.redes_elegidas(),
+                             (plataformas.TIKTOK,))
+            pendientes.clear()
+            anuncios.clear()
+            rec.cajas.clear()
+            rec.avisos_ok.clear()
+            escritor.error = None
+            escritor.llamadas.clear()
+            cliente.enviado.clear()
+            self._enter(panel, pendientes)
+            self.assertEqual(cliente.enviado, [])
+            self.assertEqual(escritor.llamadas, [("pepe", "hola")])
+            self.assertEqual(panel.envio.GetSelection(), 0)
+            self.assertEqual(panel.texto.GetName(),
+                             "Mensaje para todas las redes")
+            self.assertEqual(rec.avisos_ok, [
+                ("Mensaje enviado a TikTok.", "enviado")])
+
+    def test_p5_falla_youtube_el_siguiente_vuelve_al_destino_anterior(self):
+        frame, panel = self._preparar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK), propio=True)
+        escritor = EscritorFalso()
+        cliente = ClienteFalso(RuntimeError("x"))
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios,
+                           adicional=True) as rec:
+            self._enter(panel, pendientes)
+            esperado = (
+                "Mensaje enviado a TikTok. YouTube: motivo de prueba "
+                "El texto volvió al cuadro Mensaje para YouTube.")
+            self.assertEqual(rec.cajas[-1][1], esperado)
+            self.assertEqual(rec.cajas[-1][1].count("Mensaje enviado"), 1)
+            self.assertEqual(panel.envio.GetSelection(), 1)
+            self.assertEqual(panel.redes_elegidas(),
+                             (plataformas.YOUTUBE,))
+            self.assertFalse(mensajes_propios.es_propio(
+                "UID", "hola", lambda: "UID", time.monotonic()))
+            pendientes.clear()
+            cliente.error = None
+            cliente.enviado.clear()
+            escritor.llamadas.clear()
+            self._enter(panel, pendientes)
+            self.assertEqual(cliente.enviado, [("LCID", "hola")])
+            self.assertEqual(escritor.llamadas, [])
+            self.assertEqual(panel.envio.GetSelection(), 0)
+            pendientes.clear()
+            cliente.enviado.clear()
+            escritor.llamadas.clear()
+            self._enter(panel, pendientes, texto="otra")
+            self.assertEqual(cliente.enviado, [("LCID", "otra")])
+            self.assertEqual(escritor.llamadas, [("pepe", "otra")])
+
+    def test_p4_si_fallan_todas_devuelve_sin_cambiar_el_destino(self):
+        frame, panel = self._preparar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK), propio=True)
+        escritor = EscritorFalso()
+        escritor.error = ErrorEscritura(Motivo.RECHAZADO, "texto")
+        cliente = ClienteFalso(RuntimeError("x"))
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios,
+                           adicional=True) as rec:
+            self._enter(panel, pendientes)
+            mensaje = rec.cajas[-1][1]
+            self.assertNotIn("Mensaje enviado a", mensaje)
+            self.assertIn("YouTube: motivo de prueba", mensaje)
+            self.assertIn("TikTok: TikTok rechazó el mensaje: texto", mensaje)
+            self.assertTrue(mensaje.endswith(
+                "El texto volvió al cuadro Mensaje para todas las redes."))
+            self.assertEqual(panel.envio.GetSelection(), 0)
+            self.assertEqual(panel.texto.GetValue(), "hola")
+            self.assertEqual(len(cliente.enviado), 1)
+            self.assertEqual(len(escritor.llamadas), 1)
+
+    def test_p4_tiktok_no_confirma_y_cuenta_su_motivo(self):
+        frame, panel = self._preparar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK), propio=True)
+        escritor = EscritorFalso()
+        escritor.error = ErrorEscritura(Motivo.NO_CONFIRMO)
+        cliente = ClienteFalso()
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios,
+                           adicional=True) as rec:
+            self._enter(panel, pendientes)
+            mensaje = rec.cajas[-1][1]
+            self.assertTrue(mensaje.startswith(
+                "Mensaje enviado a YouTube. TikTok: TikTok no confirmó el "
+                "mensaje."))
+            self.assertIn("Comprueba en el chat si salió antes", mensaje)
+
+    def test_p4_sesion_de_youtube_vencida_ofrece_iniciarla_despues_del_cuadro(self):
+        frame, panel = self._preparar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK), propio=True)
+        escritor = EscritorFalso()
+        cliente = ClienteFalso(RuntimeError("x"))
+        pendientes, anuncios, orden = [], [], []
+
+        def caja(*args, **_kwargs):
+            orden.append("cuadro")
+
+        def ofrecer(padre, config):
+            orden.append("ofrecer")
+            return False
+
+        with self._entorno(escritor, cliente, pendientes, anuncios,
+                           caducada=True, ofrecer=ofrecer,
+                           caja=caja, adicional=True) as rec:
+            self._enter(panel, pendientes)
+            rec.cred.cerrar_sesion.assert_called_once_with()
+            self.assertEqual(orden, ["cuadro", "ofrecer"])
+            frame._actualizar_estado_online.assert_called_once_with()
+            rec.snd.reproducir.assert_called_once_with("error")
+            rec.ofrecer.assert_called_once_with(frame, frame._config)
+            self.assertIn("YouTube: motivo de prueba", anuncios[-1])
+
+    def test_p7_todas_las_redes_usa_las_que_se_pueden(self):
+        frame, panel = self._preparar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK), propio=True)
+        escritor, cliente = EscritorFalso(), ClienteFalso()
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios,
+                           hay_sesion=False) as rec:
+            self._enter(panel, pendientes)
+        self.assertEqual(cliente.enviado, [("LCID", "hola")])
+        self.assertEqual(escritor.llamadas, [])
+        self.assertEqual(rec.avisos_old, [
+            ("Mensaje enviado al chat", "enviado")])
+
+    def test_p6_responder_a_tiktok_manda_solo_a_tiktok(self):
+        frame, panel = self._preparar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK), propio=True)
+        escritor, cliente = EscritorFalso(), ClienteFalso()
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios,
+                           adicional=True):
+            acciones = chat_acciones.AccionesChat(
+                mock.Mock(), mock.Mock(), mock.Mock(), {}, lambda: None,
+                frame)
+            acciones._responder_autor("Ana", plataformas.TIKTOK)
+            self._bombear(pendientes)
+            panel.texto.SetValue("@Ana hola")
+            panel._on_char_hook(_EventoEnter())
+            self._bombear(pendientes)
+        self.assertEqual(escritor.llamadas, [("pepe", "@Ana hola")])
+        self.assertEqual(cliente.enviado, [])
+        self.assertEqual(panel.envio.GetSelection(), 0)
+
+    def test_p5_falla_solo_tiktok_elegido_y_reintenta_en_tiktok(self):
+        frame, panel = self._preparar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK), propio=True)
+        panel.envio.SetSelection(2)
+        panel._on_elegir_destino(None)
+        escritor = EscritorFalso()
+        escritor.error = ErrorEscritura(Motivo.RECHAZADO, "texto")
+        cliente = ClienteFalso()
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios,
+                           adicional=True) as rec:
+            self._enter(panel, pendientes)
+            esperado = (
+                "TikTok: TikTok rechazó el mensaje: texto El texto volvió "
+                "al cuadro Mensaje para TikTok.")
+            self.assertEqual(rec.cajas[-1][1], esperado)
+            self.assertEqual(panel.envio.GetSelection(), 2)
+            self.assertEqual(panel.redes_elegidas(),
+                             (plataformas.TIKTOK,))
+            self.assertEqual(panel.texto.GetValue(), "hola")
+            escritor.error = None
+            escritor.llamadas.clear()
+            rec.avisos_ok.clear()
+            pendientes.clear()
+            self._enter(panel, pendientes)
+            self.assertEqual(escritor.llamadas, [("pepe", "hola")])
+            self.assertEqual(cliente.enviado, [])
+            self.assertEqual(rec.avisos_ok, [
+                ("Mensaje enviado a TikTok.", "enviado")])
+
+    def test_p5_api_err_con_un_solo_destino_devuelve_con_youtube(self):
+        frame, panel = self._preparar(
+            (plataformas.YOUTUBE, plataformas.TIKTOK), propio=True)
+        escritor = EscritorFalso()
+        cliente = ClienteFalso(RuntimeError("x"))
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios,
+                           adicional=True, hay_sesion=False) as rec:
+            self._enter(panel, pendientes)
+            self.assertEqual(panel.envio.GetSelection(), 1)
+            self.assertEqual(panel.redes_elegidas(),
+                             (plataformas.YOUTUBE,))
+            self.assertIn("El texto volvió al cuadro Mensaje para YouTube.",
+                          rec.cajas[-1][1])
+            self.assertEqual(panel.texto.GetValue(), "hola")
+            cliente.error = None
+            cliente.enviado.clear()
+            pendientes.clear()
+            panel._on_char_hook(_EventoEnter())
+            self._bombear(pendientes)
+            self.assertEqual(cliente.enviado, [("LCID", "hola")])
+            self.assertEqual(escritor.llamadas, [])
+            self.assertEqual(panel.envio.GetSelection(), 0)
 
 
 class TestProgramadoFalloPasajero(unittest.TestCase):

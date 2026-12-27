@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Reglas puras para redactar mensajes y comentarios."""
 
+from guyrapu.core import plataformas
 from guyrapu.core.idioma import N_, _
 
-MAXIMO_CHAT = 200
+MAXIMO_CHAT = plataformas.obtener(plataformas.YOUTUBE).maximo_chat
 
 # Traductores: motivo de botón desactivado para escribir en el chat.
 TEXTO_CHAT_SIN_SESION = N_(
@@ -37,8 +38,11 @@ def motivo_chat(conectado, es_tiktok, es_directo, hay_librerias, hay_sesion,
         # Traductores: motivo de botón desactivado para escribir en el chat.
         return _("Conéctate a un directo para escribir en el chat")
     if es_tiktok:
-        # Traductores: motivo de botón desactivado para escribir en el chat.
-        return _("El chat de TikTok no permite escribir desde aquí")
+        if not hay_sesion:
+            # Traductores: motivo de botón desactivado para escribir en el chat.
+            return _("Inicia sesión en Preferencias, categoría TikTok, para "
+                     "escribir en el chat")
+        return ""
     if not es_directo:
         # Traductores: motivo de botón desactivado para escribir en el chat.
         return _("Este vídeo no tiene chat")
@@ -112,12 +116,17 @@ def motivo_recargar(cargando, motivo_lectura) -> str:
     return motivo_lectura.rstrip(".")
 
 
-def validar(texto, maximo) -> str:
+def validar(texto, maximo, red="") -> str:
     texto_limpio = limpiar(texto)
     if not texto_limpio:
         # Traductores: error que se anuncia al validar el texto a enviar.
         return _("Escribe un mensaje antes de enviar")
     if len(texto_limpio) > maximo:
+        if red:
+            # Traductores: error que se anuncia al validar el texto a enviar. {largo} es cuántos caracteres tiene, {maximo} el máximo y {red} la red que lo impone.
+            return _("El mensaje tiene {largo} caracteres y el máximo es "
+                     "{maximo} en {red}").format(
+                         largo=len(texto_limpio), maximo=maximo, red=red)
         # Traductores: error que se anuncia al validar el texto a enviar. {largo} es cuántos caracteres tiene y {maximo} el máximo.
         return _("El mensaje tiene {largo} caracteres y el máximo es {maximo}").format(largo=len(texto_limpio), maximo=maximo)
     return ""

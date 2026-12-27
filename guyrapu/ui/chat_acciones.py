@@ -199,8 +199,8 @@ class AccionesChat:
                                 id_rehab, id_sil_tts, id_sil_full, id_alias):
         autor = registro.autor
         panel = getattr(self._padre, "_panel_redactar", None)
-        if registro.plataforma == plataformas.YOUTUBE and panel is not None:
-            motivo = panel.motivo()
+        if registro.plataforma in plataformas.PLATAFORMAS and panel is not None:
+            motivo = panel.motivo_para(registro.plataforma)
             id_responder = wx.NewIdRef()
             menu.Append(id_responder, redaccion.etiqueta_con_motivo(
                 _("Responder a {autor}").format(autor=autor_mostrado), motivo))
@@ -208,7 +208,8 @@ class AccionesChat:
                 menu.Enable(id_responder, False)
             else:
                 self._bind_menu((menu, id_responder),
-                                self._responder_autor, autor)
+                                self._responder_autor, autor,
+                                registro.plataforma)
         if self._autor_esta_silenciado(autor):
             menu.Append(id_rehab, _("Dejar de silenciar a {autor}").format(autor=autor_mostrado))
         else:
@@ -219,9 +220,11 @@ class AccionesChat:
         else:
             menu.Append(id_alias, _("Cambiar &alias de {autor}…").format(autor=autor_mostrado))
 
-    def _responder_autor(self, autor: str) -> None:
+    def _responder_autor(self, autor: str, red=None) -> None:
         panel = self._padre._panel_redactar
         panel.mencionar(autor)
+        if red:
+            panel.fijar_proximo(red)
         wx.CallAfter(panel.enfocar)
 
     def _editar_alias_autor(self, autor: str) -> None:

@@ -56,6 +56,12 @@ class VistaAdicional(_VistaNula):
         self._vista.anunciar(_("TikTok: ") + texto)
         return True
 
+    def actualizar_estado_online(self):
+        avisar = getattr(self._vista, "actualizar_estado_online", None)
+        if avisar is None:
+            return False
+        return avisar()
+
     def set_conectado(self, conectado, sonido=None):
         if not conectado:
             estaba = self._conectado
@@ -100,6 +106,12 @@ class ChatAdicional:
             return ""
         return f"https://www.tiktok.com/@{self._usuario}/live"
 
+    def usuario(self) -> str:
+        """Usuario del directo adicional activo, o cadena vacía."""
+        if not self._activo or not self._usuario:
+            return ""
+        return self._usuario
+
     def espectadores(self):
         return self._vista.espectadores()
 
@@ -121,6 +133,7 @@ class ChatAdicional:
         self._usuario = usuario
         self._activo = True
         self._conexiones.conectar(self.enlace())
+        self._avisar_ventana()
         return True
 
     def detener(self) -> None:
@@ -130,10 +143,15 @@ class ChatAdicional:
         self._usuario = ""
         self._vista.olvidar_espectadores()
         self._conexiones.desconectar()
+        self._avisar_ventana()
 
     def _parar(self) -> None:
         self._activo = False
         self._usuario = ""
+        self._avisar_ventana()
+
+    def _avisar_ventana(self) -> None:
+        self._vista.actualizar_estado_online()
 
     def _rechazar(self, texto: str) -> None:
         _snd.reproducir("error")
@@ -171,6 +189,12 @@ def usar(instancia: ChatAdicional | None) -> None:
 
 def activo() -> bool:
     return _INSTANCIA is not None and _INSTANCIA.activo()
+
+
+def usuario() -> str:
+    if _INSTANCIA is None:
+        return ""
+    return _INSTANCIA.usuario()
 
 
 def espectadores():

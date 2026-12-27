@@ -1623,11 +1623,6 @@ msgstr "Connect to a live stream to write in the chat"
 
 #. Traductores: motivo de botón desactivado para escribir en el chat.
 #: guyrapu/capture/redaccion.py
-msgid "El chat de TikTok no permite escribir desde aquí"
-msgstr "TikTok chat does not allow writing from here"
-
-#. Traductores: motivo de botón desactivado para escribir en el chat.
-#: guyrapu/capture/redaccion.py
 msgid "Este vídeo no tiene chat"
 msgstr "This video has no chat."
 
@@ -15492,11 +15487,6 @@ msgstr "&Continue"
 msgid "Continuar"
 msgstr "Continue"
 
-#. Traductores: se agrega al motivo cuando el texto volvió al cuadro.
-#: guyrapu/ui/gui_envio_chat.py
-msgid "El texto volvió al cuadro Mensaje para el chat."
-msgstr "The text was returned to the Message for the chat box."
-
 #. Traductores: se agrega al motivo cuando el texto queda guardado para
 #. después.
 #: guyrapu/ui/gui_envio_chat.py
@@ -15682,10 +15672,6 @@ msgstr "&Live stream history…"
 #: guyrapu/ui/gui_menu.py
 msgid "&Archivo"
 msgstr "&File"
-
-#: guyrapu/ui/gui_menu.py
-msgid "&Enviar mensaje al chat del directo (solo YouTube)"
-msgstr "&Send message to the live chat (YouTube only)"
 
 #: guyrapu/ui/gui_menu.py
 msgid "&Buscar en el chat…"
@@ -20426,4 +20412,72 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
+
+#. Traductores: motivo de botón desactivado para escribir en el chat.
+#: guyrapu/capture/redaccion.py
+msgid "Inicia sesión en Preferencias, categoría TikTok, para escribir en el chat"
+msgstr "Sign in in Preferences, TikTok category, to write in the chat"
+
+#. Traductores: error que se anuncia al validar el texto a enviar. {largo} es
+#. cuántos caracteres tiene, {maximo} el máximo y {red} la red que lo impone.
+#: guyrapu/capture/redaccion.py
+#, python-brace-format
+msgid "El mensaje tiene {largo} caracteres y el máximo es {maximo} en {red}"
+msgstr "The message has {largo} characters and the maximum is {maximo} on {red}"
+
+#. Traductores: confirmación de un mensaje enviado. {redes} son las redes.
+#: guyrapu/ui/envio_redes.py
+#, python-brace-format
+msgid "Mensaje enviado a {redes}."
+msgstr "Message sent to {redes}."
+
+#: guyrapu/ui/envio_redes.py
+msgid "Error al enviar el mensaje"
+msgstr "Error sending the message"
+
+#: guyrapu/ui/envio_redes.py
+#, python-brace-format
+msgid ""
+"La sesión de TikTok es de {cuenta} y el directo es de {directo}. Tus "
+"mensajes van a salir con la cuenta {cuenta}."
+msgstr ""
+"The TikTok session belongs to {cuenta} and the live stream belongs to "
+"{directo}. Your messages will be sent with the {cuenta} account."
+
+#. Traductores: se agrega al motivo cuando el texto volvió al cuadro.
+#: guyrapu/ui/gui_envio_chat.py
+#, python-brace-format
+msgid "El texto volvió al cuadro {cuadro}."
+msgstr "The text was returned to the {cuadro} box."
+
+#: guyrapu/ui/gui_menu.py
+msgid "&Enviar mensaje al chat del directo"
+msgstr "&Send message to the live chat"
+
+#: guyrapu/ui/gui_redactar.py
+msgid "En&viar a:"
+msgstr "Send &to:"
+
+#. Traductores: nombre accesible del cuadro combinado para elegir el destino.
+#: guyrapu/ui/gui_redactar.py
+msgid "Enviar a"
+msgstr "Send to"
+
+#. Traductores: opción del cuadro combinado para enviar a todas las redes.
+#: guyrapu/ui/gui_redactar.py
+msgid "Todas las redes"
+msgstr "All networks"
+
+#. Traductores: nombre accesible del cuadro de escribir cuando va a todas las
+#. redes.
+#: guyrapu/ui/gui_redactar.py
+msgid "Mensaje para todas las redes"
+msgstr "Message for all networks"
+
+#. Traductores: nombre accesible del cuadro de escribir. {red} es la red
+#. elegida.
+#: guyrapu/ui/gui_redactar.py
+#, python-brace-format
+msgid "Mensaje para {red}"
+msgstr "Message for {red}"
 

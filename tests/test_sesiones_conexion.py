@@ -654,5 +654,83 @@ class PruebasChatEnElVideo(unittest.TestCase):
         self.assertTrue(self._agrego_a_la_lista())
 
 
+class PruebasMensajesPropiosTikTok(unittest.TestCase):
+    """El mensaje propio que vuelve por TikTok no se entrega dos veces."""
+
+    def setUp(self):
+        from guyrapu.capture import mensajes_propios
+        mensajes_propios.reiniciar()
+        self.addCleanup(mensajes_propios.reiniciar)
+        self.registro = RegistroEspia()
+        self.vista = VistaFalsa()
+        self.conexiones = Conexiones(
+            queue.Queue(), {}, mock.Mock(), threading.Event(),
+            crear_hilo=crear_hilo_inerte, registro=self.registro,
+            vista=self.vista)
+
+    def _callbacks(self):
+        callbacks = {}
+
+        def hilo(objetivo, nombre, **kwargs):
+            return HiloEjecuta(objetivo) if nombre == "TikTok" else HiloInerte()
+
+        def captura(*args, **kwargs):
+            callbacks.update(kwargs)
+        from guyrapu.capture import tiktok_captura
+        self.conexiones._crear_hilo = hilo
+        with mock.patch.object(tiktok_captura, "capturar_con_reconexion",
+                               side_effect=captura):
+            self.conexiones._conectar_tiktok("pepe")
+        return callbacks
+
+    def test_descarta_el_propio_que_vuelve_con_la_misma_cuenta(self):
+        import main
+        from guyrapu.capture import conexion as modulo_conexion
+        from guyrapu.capture import mensajes_propios, tiktok_sesion
+        callbacks = self._callbacks()
+        mensajes_propios.anotar("Hola mundo", 10.0)
+        with mock.patch.object(tiktok_sesion, "identificador",
+                               return_value="UID"), \
+                mock.patch.object(modulo_conexion.time, "monotonic",
+                                  return_value=20.0), \
+                mock.patch.object(main, "procesar_entrante") as procesar:
+            callbacks["on_evento"](
+                "Yo", "Hola  mundo", main.TIPO_TEXTO, "", "UID")
+        procesar.assert_not_called()
+
+    def test_deja_pasar_el_mismo_texto_de_otra_cuenta_o_de_otro_texto(self):
+        import main
+        from guyrapu.capture import conexion as modulo_conexion
+        from guyrapu.capture import mensajes_propios, tiktok_sesion
+        callbacks = self._callbacks()
+        mensajes_propios.anotar("Hola", 10.0)
+        mensajes_propios.anotar("Hola", 10.0)
+        with mock.patch.object(tiktok_sesion, "identificador",
+                               return_value="UID"), \
+                mock.patch.object(modulo_conexion.time, "monotonic",
+                                  return_value=20.0), \
+                mock.patch.object(main, "procesar_entrante") as procesar:
+            callbacks["on_evento"](
+                "Otra", "Hola", main.TIPO_TEXTO, "", "OTRO")
+            callbacks["on_evento"](
+                "Yo", "Otra cosa", main.TIPO_TEXTO, "", "UID")
+        self.assertEqual(procesar.call_count, 2)
+
+    def test_un_mensaje_publico_sin_anotacion_no_lee_la_sesion(self):
+        import main
+        from guyrapu.capture import conexion as modulo_conexion
+        from guyrapu.capture import tiktok_sesion
+        callbacks = self._callbacks()
+        identificar = mock.Mock(return_value="UID")
+        with mock.patch.object(tiktok_sesion, "identificador", identificar), \
+                mock.patch.object(modulo_conexion.time, "monotonic",
+                                  return_value=20.0), \
+                mock.patch.object(main, "procesar_entrante") as procesar:
+            callbacks["on_evento"](
+                "Ana", "Hola", main.TIPO_TEXTO, "", "OTRO")
+        identificar.assert_not_called()
+        procesar.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -691,6 +691,17 @@ class TestVentanaReal(unittest.TestCase):
     def _saltos(frame):
         return frame.lbl_tipo.GetLabel().count("\n")
 
+    def test_enfocar_el_cuadro_de_escribir_refresca_el_motivo(self):
+        frame = self._ventana()
+        from guyrapu.ui import envio_redes
+        with mock.patch.object(envio_redes, "refrescar") as refrescar, \
+                mock.patch.object(envio_redes, "preparar") as preparar:
+            evento = mock.Mock()
+            frame._panel_redactar._on_foco_texto(evento)
+        refrescar.assert_called_once_with(frame)
+        preparar.assert_called_once_with(frame)
+        evento.Skip.assert_called_once_with()
+
     def test_el_texto_de_tipo_se_vuelve_a_ensanchar(self):
         # Wrap() solo parte; al agrandar la ventana el texto debe volver a
         # una línea y no quedarse troceado con los saltos de la ventana chica.

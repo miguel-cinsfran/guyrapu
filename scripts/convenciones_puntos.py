@@ -59,7 +59,7 @@ ACTUAN_DIRECTO = frozenset((
     "Detener música",
     "Detener reproducción",
     "Detener voz",
-    "Enviar mensaje al chat del directo (solo YouTube)",
+    "Enviar mensaje al chat del directo",
     "Estado de la interacción",
     "Finalizando el directo",
     "Finalizar directo",

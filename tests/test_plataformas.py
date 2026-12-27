@@ -17,6 +17,8 @@ class TestRegistroDePlataformas(unittest.TestCase):
                          ("YouTube", "mensaje_nuevo", True))
         self.assertEqual((tiktok.nombre, tiktok.sonido, tiktok.moderable),
                          ("TikTok", "mensaje_tiktok", False))
+        self.assertEqual((youtube.maximo_chat, tiktok.maximo_chat),
+                         (200, 150))
 
     def test_cada_plataforma_declara_su_orientacion(self):
         self.assertEqual(plataformas.obtener("youtube").orientacion,
@@ -33,7 +35,7 @@ class TestRegistroDePlataformas(unittest.TestCase):
 
     def test_agregar_una_plataforma_alcanza_para_que_aparezca(self):
         nueva = plataformas.Plataforma(
-            "twitch", "Twitch", "mensaje_nuevo", False, "horizontal")
+            "twitch", "Twitch", "mensaje_nuevo", False, "horizontal", 500)
         with mock.patch.dict(plataformas.PLATAFORMAS, {"twitch": nueva}):
             self.assertEqual(plataformas.nombre("twitch"), "Twitch")
             self.assertEqual(plataformas.sufijo("twitch"), " - Twitch")

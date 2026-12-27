@@ -16,9 +16,15 @@ class TestRedaccion(unittest.TestCase):
         self.assertEqual(redaccion.motivo_chat(False, False, False, False, False, False),
                          "Conéctate a un directo para escribir en el chat")
 
-    def test_motivo_chat_prioriza_tiktok(self):
+    def test_motivo_chat_tiktok_con_sesion_deja_escribir(self):
         self.assertEqual(redaccion.motivo_chat(True, True, True, True, True, True),
-                         "El chat de TikTok no permite escribir desde aquí")
+                         "")
+
+    def test_motivo_chat_tiktok_sin_sesion_pide_iniciarla(self):
+        self.assertEqual(
+            redaccion.motivo_chat(True, True, True, True, False, True),
+            "Inicia sesión en Preferencias, categoría TikTok, para escribir "
+            "en el chat")
 
     def test_motivo_chat_video_sin_directo(self):
         self.assertEqual(redaccion.motivo_chat(True, False, False, True, True, True),
@@ -121,6 +127,11 @@ class TestRedaccion(unittest.TestCase):
         self.assertIn("Escribe", redaccion.validar("  \n ", 3))
         self.assertIn("4 caracteres", redaccion.validar("  abcd  ", 3))
         self.assertEqual(redaccion.validar("  abc  ", 3), "")
+
+    def test_validar_nombra_la_red_que_pone_el_maximo(self):
+        self.assertEqual(
+            redaccion.validar("x" * 151, 150, "TikTok"),
+            "El mensaje tiene 151 caracteres y el máximo es 150 en TikTok")
 
     def test_limpiar_conserva_saltos_internos(self):
         self.assertEqual(redaccion.limpiar("  uno\ndos  "), "uno\ndos")
