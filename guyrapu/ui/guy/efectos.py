@@ -5,32 +5,15 @@ import math
 
 from guyrapu.ui.guy.trazos import coseno, curva, seno, unitario
 
-RAMA, RAMA_OSCURA, RAMA_LUZ, HOJA, HOJA_OSCURA = (
-    "#8A6242", "#5E3F28", "#A67C56", "#4FA36B", "#2F6E45")
 ORO, ORO_CLARO, ONDA, ROSA, SUENO = (
     "#F2B93B", "#FFE3A1", "#5CCFC0", "#F0657A", "#BFE3DE")
-
-
-def rama(L):
-    arriba = curva((6, 166), (50, 160), (150, 158), (196, 164), 14)
-    abajo = curva((196, 171), (150, 167), (50, 169), (6, 174), 14)
-    L.forma(-20, arriba + abajo, RAMA, RAMA_OSCURA, 1.6)
-    L.forma(-19.9, curva((30, 166), (70, 163), (120, 162), (168, 164)), None,
-            RAMA_LUZ, 1.6)
-    hojas = (
-        (((170, 163), (176, 152), (188, 150), (194, 152)),
-         ((194, 152), (190, 162), (180, 166), (170, 163))),
-        (((28, 168), (20, 178), (10, 180), (4, 177)),
-         ((4, 177), (8, 169), (18, 165), (28, 168))))
-    for ida, vuelta in hojas:
-        L.forma(-19.8, curva(*ida) + curva(*vuelta), HOJA, HOJA_OSCURA, 1.2)
 
 
 def _ondas(a, pico):
     """De perfil, arcos que salen del pico; de frente, anillos que nacen detrás de la cabeza."""
     p, L = a.p, a.lamina
     dx, dy = pico[0] - a.cx, pico[1] - a.cy
-    epica = p["aura"] > .3
+    epica = p["gran"] > .3
     frente = math.hypot(dx, dy) < 22 or epica
     for i in range(3):
         t = (p["fase"] * 2.4 + i / 3) % 1
@@ -118,8 +101,56 @@ def _flotan(a, pico, clave, signo, cuantos):
               a.cy - 6 - 40 * t, .8 + .5 * t, op)
 
 
+def _viento(a):
+    """Rachas largas que cruzan de derecha a izquierda, por detrás y por delante."""
+    v = a.p["viento"]
+    rachas = ((6, 58, -40), (34, 80, 33), (62, 50, -40), (92, 74, 33),
+              (124, 60, -40), (146, 84, 33))
+    for i, (y, largo, capa) in enumerate(rachas):
+        t = (a.p["fase"] * 1.7 + i * .29) % 1
+        x = 236 - 330 * t
+        op = v * .75 * math.sin(math.pi * t)
+        if op > .03:
+            a.lamina.forma(
+                capa, [(x + largo * k / 10, y + 3.4 * math.sin(k * .7 + i))
+                       for k in range(11)], None, "#BFE3DE", 1.7, op)
+
+
+def _hojas(a):
+    """Hojas sueltas: caen, y con viento se van de costado."""
+    from guyrapu.ui.guy import escena
+    v = a.p["viento"]
+    h = a.p["hojas"]
+    for i in range(6):
+        t = (a.p["fase"] * (.7 + .1 * (i % 3)) + i * .17) % 1
+        x = 30 + i * 33 + 14 * math.sin(7 * t + i) - v * 190 * (t - .3)
+        y = -26 + 196 * t * (1 - .45 * v)
+        escena.hoja(a.lamina, 31 if i % 2 else -45, x, y, 300 * t + 60 * i,
+                    9 + 2 * (i % 3),
+                    min(1, h) * math.sin(math.pi * t) ** .5)
+
+
+def _respuesta(a):
+    """La otra campana: anillos chicos que nacen del monte, lejos."""
+    for i in range(3):
+        t = (a.p["fase"] * 1.8 + i / 3) % 1
+        r = 4 + 42 * t
+        op = (1 - t) * a.p["respuesta"]
+        if op > .03:
+            a.lamina.forma(
+                -59, [(176 + r * coseno(b), 152 + r * seno(b))
+                      for b in range(180, 361, 15)], None, "#FFE7AE",
+                3.4 - 1.6 * t, op)
+
+
 def dibujar(a):
     pico = a.en(a.cara(0, -4, 1.9))
+    if a.p["viento"] > 0:
+        _viento(a)
+    if a.p["hojas"] > 0:
+        _hojas(a)
+    if a.p["respuesta"] > 0:
+        _respuesta(a)
     if a.p["ondas"] > 0:
         _ondas(a, pico)
     if a.p["aura"] > 0:

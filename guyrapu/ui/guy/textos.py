@@ -1,165 +1,186 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Los textos de Guy: dos frases por gesto y frases por situación."""
+"""Los textos de Guy: dos por gesto y tres o cuatro por situación."""
 from guyrapu.core.idioma import _, N_
 
 TEXTOS = {
     "cantar": (
-        N_("Guy canta y suena como una campana."),
-        N_("Guy echa la cabeza hacia atrás y da una campanada."),
+        N_("Guy da una campanada que cruza el monte."),
+        N_("Guy abre el pico y el aire suena a campana."),
     ),
     "martillear": (
-        N_("Guy canta en golpes cortos, como un martillo."),
-        N_("Guy da cinco golpes de campana seguidos."),
+        N_("Guy golpea cinco veces, como un herrero en su yunque."),
+        N_("Guy da cinco campanadas seguidas y no falla ninguna."),
     ),
     "media_vuelta": (
-        N_("Guy salta, cae de espaldas y vuelve con otro salto."),
-        N_("Guy gira en el aire y muestra la espalda."),
+        N_("Guy salta, cae de espaldas y vuelve de otro salto."),
+        N_("Guy gira en el aire, muestra la espalda y vuelve."),
     ),
     "aletear": (
-        N_("Guy aletea sin soltarse de la rama."),
-        N_("Guy bate las alas con ganas."),
+        N_("Guy bate las alas sin soltarse de la rama."),
+        N_("Guy bate las alas hasta levantar viento."),
     ),
     "vuelo": (
-        N_("Guy da una vuelta volando y vuelve a la rama."),
-        N_("Guy vuela en círculo y aterriza donde estaba."),
+        N_("Guy vuela en círculo sobre la rama y aterriza en su sitio."),
+        N_("Guy despega, da una vuelta entera y se posa donde estaba."),
     ),
     "estirar_ala": (
-        N_("Guy estira un ala y abre la cola."),
-        N_("Guy se estira de un lado."),
+        N_("Guy estira un ala entera y abre la cola."),
+        N_("Guy se estira de un lado, como un guerrero antes de la batalla."),
     ),
     "acicalar_pecho": (
-        N_("Guy se acomoda las plumas del pecho."),
-        N_("Guy se arregla el pecho con el pico."),
+        N_("Guy se arregla el pecho. Un campeón cuida sus plumas."),
+        N_("Guy se peina el pecho, pluma por pluma."),
     ),
     "acicalar_ala": (
-        N_("Guy se peina el ala con el pico."),
-        N_("Guy repasa las plumas del ala, una por una."),
+        N_("Guy repasa el ala con el pico. Todo en orden."),
+        N_("Guy se peina un ala, muy concentrado."),
     ),
     "sacudirse": (
-        N_("Guy se esponja y se sacude entero."),
+        N_("Guy se esponja, se sacude entero y queda como nuevo."),
         N_("Guy sacude las plumas, de la cabeza a la cola."),
     ),
     "ladear": (
-        N_("Guy inclina la cabeza hacia un lado y hacia el otro."),
-        N_("Guy ladea la cabeza con curiosidad."),
+        N_("Guy ladea la cabeza. Algo le llamó la atención."),
+        N_("Guy inclina la cabeza hacia un lado y hacia el otro, curioso."),
     ),
     "mirar_atras": (
-        N_("Guy gira la cabeza y mira hacia atrás."),
-        N_("Guy vigila lo que pasa a su espalda."),
+        N_("Guy vigila su espalda. No hay nadie."),
+        N_("Guy gira la cabeza y mira hacia atrás, por si acaso."),
     ),
     "frotarse": (
-        N_("Guy se frota la mejilla contra el ala."),
-        N_("Guy apoya la cara en su ala y cierra los ojos."),
+        N_("Guy frota la mejilla contra el ala. Que nadie se entere."),
+        N_("Guy apoya la cara en el ala y cierra los ojos un momento."),
     ),
     "comer_fruta": (
-        N_("Guy se come una fruta de un bocado."),
-        N_("Guy encuentra una fruta y se la traga entera."),
+        N_("Guy atrapa una fruta y se la traga entera."),
+        N_("Guy se come una fruta de un bocado y cierra los ojos, feliz."),
     ),
     "limpiar_pico": (
-        N_("Guy se limpia el pico en la rama."),
-        N_("Guy frota el pico contra la rama, de un lado y del otro."),
+        N_("Guy afila el pico contra la rama, de un lado y del otro."),
+        N_("Guy se agacha y limpia el pico en la rama."),
     ),
     "bostezar": (
-        N_("Guy bosteza con todo el pico."),
-        N_("Guy abre el pico en un bostezo enorme."),
+        N_("Guy bosteza. Hasta los campeones se cansan."),
+        N_("Guy abre el pico en un bostezo enorme y disimula."),
     ),
     "reverencia": (
-        N_("Guy hace una reverencia con las alas abiertas."),
-        N_("Guy se inclina como en un teatro."),
+        N_("Guy abre las alas y le dedica una reverencia a su público."),
+        N_("Guy se inclina con las alas abiertas, como en un gran teatro."),
     ),
     "saludar": (
-        N_("Guy saluda con un ala."),
-        N_("Guy levanta un ala y la agita."),
+        N_("Guy levanta un ala y saluda a todo el monte."),
+        N_("Guy saluda con un ala en alto."),
     ),
     "bailar": (
-        N_("Guy baila de un lado al otro."),
-        N_("Guy sigue el ritmo con las alas."),
+        N_("Guy baila de un lado al otro, con mucho ritmo."),
+        N_("Guy mueve las alas al compás. Nadie baila así en el monte."),
     ),
     "auriculares": (
-        N_("Guy se pone los auriculares y mueve la cabeza."),
+        N_("Guy se pone los auriculares y sigue el ritmo con la cabeza."),
         N_("Guy escucha música con los ojos cerrados."),
     ),
     "una_pata": (
-        N_("Guy hace equilibrio en una pata."),
-        N_("Guy levanta una pata y no se cae."),
+        N_("Guy hace equilibrio en una pata, muy serio."),
+        N_("Guy levanta una pata y se mantiene firme. Casi."),
     ),
     "tambalear": (
-        N_("Guy pierde el equilibrio y lo recupera aleteando."),
-        N_("Guy casi se cae de la rama."),
+        N_("Guy pierde el equilibrio, aletea y disimula."),
+        N_("Guy casi se cae. Aquí no ha pasado nada."),
     ),
     "abanicar_cola": (
         N_("Guy abre y cierra la cola como un abanico."),
         N_("Guy muestra la cola, orgulloso."),
     ),
     "asentir": (
+        N_("Guy asiente, muy solemne."),
         N_("Guy dice que sí con la cabeza."),
-        N_("Guy asiente."),
     ),
     "negar": (
-        N_("Guy dice que no con la cabeza."),
-        N_("Guy no está de acuerdo."),
+        N_("Guy dice que no con la cabeza, sin dudar."),
+        N_("Guy no está de acuerdo, y se nota."),
     ),
     "guino": (
-        N_("Guy guiña un ojo."),
-        N_("Guy hace un guiño."),
+        N_("Guy guiña un ojo. Es un secreto."),
+        N_("Guy hace un guiño y vuelve a ponerse serio."),
     ),
     "inflarse": (
         N_("Guy se infla hasta parecer una bola de plumas."),
-        N_("Guy se esponja del todo."),
+        N_("Guy quiere verse enorme y termina redondo."),
     ),
     "pasear": (
-        N_("Guy pasea por la rama a saltitos."),
-        N_("Guy va hasta la punta de la rama y vuelve."),
+        N_("Guy recorre su rama a saltitos, como un guardián."),
+        N_("Guy va hasta la punta de la rama, mira y vuelve."),
     ),
     "escuchar": (
-        N_("Guy cierra los ojos y escucha."),
-        N_("Guy estira el cuello para oír mejor."),
+        N_("Guy cierra los ojos y escucha el monte."),
+        N_("Guy estira el cuello. Oye algo a lo lejos."),
     ),
     "gran_campanada": (
-        N_("Guy abre las alas y da la gran campanada."),
-        N_("Guy canta con las alas abiertas, rodeado de luz."),
+        N_("Guy abre las alas y da la gran campanada. Tiembla la rama."),
+        N_("La gran campanada de Guy enciende el sol. Caen hojas de los árboles."),
+    ),
+    "desplegar": (
+        N_("Guy despliega las alas, una pluma tras otra, y se hace enorme."),
+        N_("Guy abre las alas muy despacio, hasta tapar el sol."),
+    ),
+    "picada": (
+        N_("Guy sube hasta perderse, cae en picada y clava las patas en la rama."),
+        N_("Guy cae en picada desde el cielo. Después mira si alguien lo vio."),
+    ),
+    "planear": (
+        N_("Guy planea contra el viento sin mover una pluma."),
+        N_("Guy planea sobre las copas de los árboles."),
+    ),
+    "contra_viento": (
+        N_("Viene un vendaval. Guy clava las uñas en la rama y no se mueve."),
+        N_("Guy aguanta el viento de frente. Cuando para, está despeinado."),
+    ),
+    "eco": (
+        N_("Guy canta. Desde el otro lado del monte, alguien le contesta."),
+        N_("Guy da una campanada, otra le responde a lo lejos y él salta de alegría."),
+    ),
+    "sacar_pecho": (
+        N_("Guy saca pecho como un héroe de estatua. Se le escapa un trino."),
+        N_("Guy posa como un héroe, hasta que se le escapa un trino."),
+    ),
+    "vigilar": (
+        N_("Guy vigila el horizonte. Todo tranquilo."),
+        N_("Guy recorre el monte con la mirada, de una punta a la otra."),
     ),
     "cosquillas": (
-        N_("Guy tiene cosquillas."),
-        N_("Guy se ríe y se retuerce."),
+        N_("Guy tiene cosquillas y se le acaba la solemnidad."),
+        N_("Guy se ríe y se retuerce. Adiós al héroe."),
     ),
     "despertar": (
-        N_("Guy se despierta y se sacude."),
-        N_("Guy abre los ojos y se estira."),
+        N_("Guy se despierta y se sacude, como si nunca hubiera dormido."),
+        N_("Guy abre los ojos, se estira y finge que vigilaba."),
     ),
     "dormitar": (
         N_("Guy duerme con la cabeza sobre la espalda."),
-        N_("Guy sigue dormido."),
-    ),
-    "adormecerse": (
-        N_("Guy se adormece despacio."),
-        N_("Guy empieza a dormirse."),
-    ),
-    "dormirse": (
-        N_("Guy se queda dormido."),
-        N_("Guy cierra los ojos y se duerme."),
+        N_("Guy sueña con la gran campanada."),
     ),
 }
 
 FRASES_DE_SITUACION = {
     "sin_conexion": (
-        N_("Guy espera el próximo directo en su rama."),
+        N_("Guy espera el próximo directo desde la rama más alta."),
         N_("Guy es un pájaro campana, el ave nacional de Paraguay."),
-        N_("Guy tiene el pico listo para el próximo directo."),
+        N_("Guyrapu es el nombre guaraní del pájaro campana. Guy lo lleva con orgullo."),
+        N_("El pájaro campana es una de las aves que más fuerte cantan del mundo. Guy lo sabe."),
     ),
     "leyendo": (
-        N_("Guy sigue el chat."),
-        N_("Guy escucha cada mensaje."),
-        N_("Guy no se pierde un mensaje."),
+        N_("Guy sigue el chat desde lo alto."),
+        N_("Guy escucha cada mensaje. No se le escapa ninguno."),
+        N_("Guy monta guardia junto al chat."),
     ),
     "en_pausa": (
-        N_("Guy espera con el pico cerrado."),
         N_("Guy guarda silencio mientras la lectura está en pausa."),
+        N_("Guy espera con el pico cerrado. Le cuesta."),
     ),
     "al_aire": (
-        N_("Guy sale en el directo."),
-        N_("Guy se puso los auriculares para el directo."),
+        N_("Guy tiene el sol a la espalda: el directo está al aire."),
+        N_("Guy sale en el directo y mantiene la pose."),
         N_("Guy canta bajito: hay gente escuchando."),
     ),
 }

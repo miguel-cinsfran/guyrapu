@@ -18,7 +18,8 @@ NINGUNO = "ninguno"
 _ESPERA = (
     "ladear", "mirar_atras", "acicalar_pecho", "acicalar_ala", "sacudirse",
     "frotarse", "estirar_ala", "bostezar", "abanicar_cola", "inflarse",
-    "pasear", "escuchar", "limpiar_pico", "una_pata")
+    "pasear", "escuchar", "limpiar_pico", "una_pata", "vigilar",
+    "sacar_pecho")
 _BOLSA = tuple(g for g in GESTOS
                if g not in DEL_SUENO and g != "cosquillas")
 
@@ -26,13 +27,16 @@ _BOLSA = tuple(g for g in GESTOS
 def _familias():
     familias = {g: "trino" for g in GESTOS}
     grupos = (
-        ("campana", ("cantar", "gran_campanada")),
+        ("campana", ("cantar",)),
+        ("gran_campanada", ("gran_campanada",)),
         ("martillo", ("martillear",)),
-        ("aleteo", ("aletear", "vuelo", "media_vuelta", "saludar",
-                    "tambalear", "reverencia")),
+        ("aleteo", ("aletear", "media_vuelta", "saludar", "tambalear",
+                    "reverencia", "desplegar")),
+        ("despegue", ("vuelo", "picada", "planear")),
+        ("eco", ("eco",)),
         ("plumas", ("estirar_ala", "acicalar_pecho", "acicalar_ala",
                     "sacudirse", "frotarse", "abanicar_cola", "inflarse",
-                    "despertar")),
+                    "despertar", "contra_viento")),
         ("fruta", ("comer_fruta",)),
         ("bostezo", ("bostezar",)),
         ("risa", ("cosquillas",)),

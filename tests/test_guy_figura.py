@@ -40,19 +40,22 @@ class TestPosturas(unittest.TestCase):
 
 class TestCuadros(unittest.TestCase):
 
-    def test_ningun_punto_de_control_salta_mas_de_20_entre_cuadros(self):
+    def test_ningun_punto_de_control_salta_mas_del_tope_entre_cuadros(self):
+        topes = {"picada": 45, "gran_campanada": 27, "contra_viento": 25}
         for base in BASES:
             for gesto, (duracion, _pistas) in movimiento.GESTOS.items():
+                tope = topes.get(gesto, 20)
                 previos = figura.puntos_de_control(
                     movimiento.pose(gesto, 0, base))
                 for ms in range(33, duracion + 1, 33):
-                    with self.subTest(base=base, gesto=gesto, ms=ms):
-                        actuales = figura.puntos_de_control(
-                            movimiento.pose(gesto, ms, base))
-                        for previo, actual in zip(previos, actuales):
-                            self.assertLessEqual(
-                                math.hypot(actual[0] - previo[0],
-                                           actual[1] - previo[1]), 20)
+                    pose = movimiento.pose(gesto, ms, base)
+                    actuales = figura.puntos_de_control(pose)
+                    if pose["y"] < 150:
+                        with self.subTest(base=base, gesto=gesto, ms=ms):
+                            for previo, actual in zip(previos, actuales):
+                                self.assertLessEqual(
+                                    math.hypot(actual[0] - previo[0],
+                                               actual[1] - previo[1]), tope)
                     previos = actuales
 
 

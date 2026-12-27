@@ -20,7 +20,9 @@ REPOSO = dict(rumbo=58, cara=0, cabeceo=0, ladeo=0, inclina=0, agacha=0,
               y=0, x=0, vuelco=0, pico=0, ojo=1, ojo2=1, feliz=0, ala_i=0,
               ala_d=0, alza_i=0, alza_d=0, cola=0, abanico=0, plumas=0,
               garganta=0, cuello=0, pata=0, ondas=0, aura=0, notas=0,
-              corazon=0, sueno=0, fruta=0, auriculares=0, chispas=0, fase=0)
+              corazon=0, sueno=0, fruta=0, auriculares=0, chispas=0, fase=0,
+              ceja=.35, porte=1, temblor=0, viento=0, hojas=0, gran=0,
+              respuesta=0)
 
 
 class Ave:
@@ -29,6 +31,12 @@ class Ave:
     def __init__(self, pose=None):
         self.p = p = dict(REPOSO)
         p.update(pose or {})
+        q = p["porte"]
+        # El porte: pecho afuera, cuello alto y pico apenas levantado.
+        # Se va al dormir y en lo tierno.
+        p["inclina"] -= 3 * q
+        p["cuello"] += .3 * q
+        p["cabeceo"] += 5 * q
         self.lamina = Lamina()
         self.gordo = 1 + .13 * p["plumas"]
         self.baja = 4 + 9 * p["agacha"]

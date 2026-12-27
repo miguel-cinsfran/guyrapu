@@ -22,7 +22,7 @@ class TestBolsaDeGestos(unittest.TestCase):
     def test_el_primer_toque_es_cantar_y_no_repite_hasta_agotar(self):
         v = vida.Vida(azar=_azar(11))
         hechos = []
-        for i in range(29):
+        for i in range(36):
             gesto, _texto, _familia = v.tocar(i * 3.0, True)
             hechos.append(gesto)
         self.assertEqual("cantar", hechos[0])
@@ -32,12 +32,12 @@ class TestBolsaDeGestos(unittest.TestCase):
     def test_al_vaciar_se_baraja_y_no_empieza_por_el_ultimo(self):
         v = vida.Vida(azar=_azar(12))
         hechos = []
-        for i in range(58):
+        for i in range(72):
             gesto, _texto, _familia = v.tocar(i * 3.0, True)
             hechos.append(gesto)
-        for corte in range(29, len(hechos), 29):
+        for corte in range(36, len(hechos), 36):
             self.assertNotEqual(hechos[corte - 1], hechos[corte])
-        self.assertEqual(set(_gestos_de_bolsa()), set(hechos[29:58]))
+        self.assertEqual(set(_gestos_de_bolsa()), set(hechos[36:72]))
 
     def test_al_aire_no_saca_auriculares(self):
         v = vida.Vida(situacion=vida.AL_AIRE, azar=_azar(13))
@@ -116,12 +116,50 @@ class TestTextoYSonidoAlTocar(unittest.TestCase):
             self.assertIsNotNone(texto)
 
     def test_la_familia_de_sonido_cubre_los_gestos(self):
-        self.assertEqual(set(movimiento.GESTOS),
-                         set(vida.FAMILIA_DE_SONIDO))
-        self.assertEqual("campana", vida.FAMILIA_DE_SONIDO["cantar"])
-        self.assertEqual("risa", vida.FAMILIA_DE_SONIDO["cosquillas"])
-        self.assertEqual("plumas", vida.FAMILIA_DE_SONIDO["despertar"])
-        self.assertEqual("trino", vida.FAMILIA_DE_SONIDO["ladear"])
+        esperadas = {
+            "cantar": "campana",
+            "martillear": "martillo",
+            "media_vuelta": "aleteo",
+            "aletear": "aleteo",
+            "vuelo": "despegue",
+            "estirar_ala": "plumas",
+            "acicalar_pecho": "plumas",
+            "acicalar_ala": "plumas",
+            "sacudirse": "plumas",
+            "ladear": "trino",
+            "mirar_atras": "trino",
+            "frotarse": "plumas",
+            "comer_fruta": "fruta",
+            "limpiar_pico": "trino",
+            "bostezar": "bostezo",
+            "reverencia": "aleteo",
+            "saludar": "aleteo",
+            "bailar": "trino",
+            "auriculares": "trino",
+            "una_pata": "trino",
+            "tambalear": "aleteo",
+            "abanicar_cola": "plumas",
+            "asentir": "trino",
+            "negar": "trino",
+            "guino": "trino",
+            "inflarse": "plumas",
+            "pasear": "trino",
+            "escuchar": "trino",
+            "gran_campanada": "gran_campanada",
+            "desplegar": "aleteo",
+            "picada": "despegue",
+            "planear": "despegue",
+            "contra_viento": "plumas",
+            "eco": "eco",
+            "sacar_pecho": "trino",
+            "vigilar": "trino",
+            "cosquillas": "risa",
+            "adormecerse": "trino",
+            "dormirse": "trino",
+            "dormitar": "trino",
+            "despertar": "plumas",
+        }
+        self.assertEqual(esperadas, vida.FAMILIA_DE_SONIDO)
 
 
 class TestEspera(unittest.TestCase):
@@ -132,15 +170,15 @@ class TestEspera(unittest.TestCase):
                       "acicalar_ala", "sacudirse", "frotarse",
                       "estirar_ala", "bostezar", "abanicar_cola",
                       "inflarse", "pasear", "escuchar", "limpiar_pico",
-                      "una_pata", "bailar"}
+                      "una_pata", "vigilar", "sacar_pecho", "bailar"}
         hechos = []
-        for _ in range(30):
+        for _ in range(34):
             gesto, segundos = v.esperar(0.0)
             self.assertIn(gesto, permitidos)
             self.assertTrue(20 <= segundos <= 30, segundos)
             hechos.append(gesto)
         for i in range(2):
-            self.assertEqual(len(set(hechos[i * 15:(i + 1) * 15])), 15)
+            self.assertEqual(len(set(hechos[i * 17:(i + 1) * 17])), 17)
 
     def test_en_sin_conexion_no_aparece_bailar(self):
         v = vida.Vida(azar=_azar(42))
@@ -280,8 +318,10 @@ class TestFestejar(unittest.TestCase):
 class TestTextos(unittest.TestCase):
 
     def test_los_textos_cubren_todos_los_gestos_y_las_situaciones(self):
-        self.assertEqual(set(movimiento.GESTOS), set(textos.TEXTOS))
-        for gesto in movimiento.GESTOS:
+        sin_texto = {"adormecerse", "dormirse"}
+        self.assertEqual(set(movimiento.GESTOS) - sin_texto,
+                         set(textos.TEXTOS))
+        for gesto in set(movimiento.GESTOS) - sin_texto:
             self.assertEqual(2, len(textos.TEXTOS[gesto]))
             for semilla in range(2):
                 texto = textos.texto_de_gesto(gesto, _azar(semilla))

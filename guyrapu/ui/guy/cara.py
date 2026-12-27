@@ -26,7 +26,7 @@ def garganta(a):
         a.bola(punto(21 + k, 0, 77 + 4 * k, .5), 9.4 * g),
         a.bola(punto(24 * a.gordo, 0, 66, .15), 5.4 * g),
     ]
-    capa = 6 if cs[1][1] > 0 else -6
+    capa = 6 if cs[1][1] > a.ver(a.torso(5, 0, 80))[2] else -6
     formas = [capsula(cs[0][0], cs[1][0]), capsula(cs[1][0], cs[2][0])]
     for q in formas:
         a.lamina.forma(capa, q, PIEL, PIEL_OSCURA, 2.4)
@@ -92,6 +92,30 @@ def ojo(a, lado, abre):
                  1.95 * min(1, ve * 1.4), 1.95 * min(1, ve * 1.4), PLUMA)
         L.elipse(12.2, ex - rx * .36, ey + ry * .36, .9, .9, PLUMA,
                  opacidad=.7)
+
+
+def ceja(a, lado, abre):
+    """El ceño: el párpado de arriba baja hacia el pico. Da decisión sin
+    quitarle el brillo al ojo."""
+    c = a.p["ceja"]
+    if c < .08 or a.p["feliz"] > .5 or abre < .3:
+        return
+    x, y, z = a.cara(lado * 48, 8)
+    ve = z / a.r
+    if ve < .26:
+        return
+    ex, ey = a.en((x, y))
+    px, _y = a.en(a.cara(0, -4, 1.6))
+    s = 1 if px >= ex else -1
+    rx, ry = 5.2 * min(1, ve * 1.2), 5.6
+    dentro = (ex + s * rx * 1.35, ey - ry * (1.0 - .52 * c))
+    fuera = (ex - s * rx * 1.25, ey - ry * (1.02 + .08 * c))
+    alto = 2.4
+    a.lamina.forma(12.3, [
+        dentro, fuera, (fuera[0], fuera[1] - alto),
+        (ex, ey - ry * 1.36), (dentro[0], dentro[1] - alto)], PIEL)
+    a.lamina.forma(12.4, [dentro, mezcla(dentro, fuera, .5), fuera], None,
+                   OJO_CERRADO, 1.9)
 
 
 def pico(a):

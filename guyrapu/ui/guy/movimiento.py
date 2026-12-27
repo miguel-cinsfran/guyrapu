@@ -11,6 +11,7 @@ from guyrapu.ui.guy.ave import REPOSO
 from guyrapu.ui.guy.gestos_alas import GESTOS as GESTOS_ALAS
 from guyrapu.ui.guy.gestos_cabeza import GESTOS as GESTOS_CABEZA
 from guyrapu.ui.guy.gestos_cuerpo import GESTOS as GESTOS_CUERPO
+from guyrapu.ui.guy.gestos_epicos import GESTOS as GESTOS_EPICOS
 from guyrapu.ui.guy.gestos_sueno import GESTOS as GESTOS_SUENO
 
 
@@ -35,11 +36,12 @@ def _en(pista, ms, base):
     return v0
 
 
-GESTOS = {**GESTOS_ALAS, **GESTOS_CABEZA, **GESTOS_CUERPO, **GESTOS_SUENO}
+GESTOS = {**GESTOS_ALAS, **GESTOS_CABEZA, **GESTOS_CUERPO, **GESTOS_SUENO,
+          **GESTOS_EPICOS}
 ADORMILADO = dict(ojo=.45, ojo2=.45, cabeceo=-10, plumas=.6, agacha=.4,
-                  cuello=-.4)
+                  cuello=-.4, porte=.3, ceja=0)
 DORMIDO = dict(ojo=0, ojo2=0, cabeceo=-16, plumas=1.3, agacha=.9, cuello=-.9,
-               cara=-150, sueno=1)
+               cara=-150, sueno=1, porte=0, ceja=0)
 AL_AIRE = dict(auriculares=1)
 DEL_SUENO = ("adormecerse", "dormirse", "dormitar", "despertar")
 

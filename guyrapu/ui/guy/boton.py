@@ -9,7 +9,7 @@ import wx
 
 from guyrapu.core.idioma import _
 from guyrapu.ui import tema
-from guyrapu.ui.guy import figura, movimiento, pintor
+from guyrapu.ui.guy import escena, figura, movimiento, pintor
 from guyrapu.ui.guy.vida import NINGUNO, SIN_CONEXION, TODO, Vida
 
 INTERVALO = 33
@@ -20,6 +20,8 @@ PARPADEO_MAX = 6.0
 UMBRAL_LENTO_MS = 25.0
 MUESTRAS_LENTO = 10
 SPI_GETCLIENTAREAANIMATION = 0x1042
+DURACION_CIELO_MS = 1600
+COLOR_FOCO = "#EAF5F3"
 
 
 def _animaciones_activas():
@@ -39,7 +41,6 @@ class BotonGuy(wx.Button):
     def __init__(self, padre, fondo, anunciar, sonar=None, movimiento=TODO):
         # Traductores: nombre propio de la mascota.
         super().__init__(padre, label="", name=_("Guy"))
-        self._fondo = fondo
         self._anunciar = anunciar
         self._sonar = sonar
         self._movimiento = movimiento
@@ -55,11 +56,11 @@ class BotonGuy(wx.Button):
         self._fin_parpadeo = None
         self._proximo_parpadeo = None
         self._proxima_espera = None
-        tamano = wx.Size()
-        tamano.SetWidth(self.FromDIP(212))
-        tamano.SetHeight(self.FromDIP(183))
-        self.SetMinSize(tamano)
-        self.SetInitialSize(tamano)
+        self._desde = None
+        self._inicio_cielo = 0.0
+        self._escenas = {}
+        self.SetInitialSize(wx.Size(self.FromDIP(236), self.FromDIP(212)))
+        self.SetMinSize(wx.Size(self.FromDIP(236), self.FromDIP(120)))
         self.Bind(wx.EVT_BUTTON, self._al_activar)
         self.Bind(wx.EVT_SET_FOCUS, self._al_cambiar_foco)
         self.Bind(wx.EVT_KILL_FOCUS, self._al_cambiar_foco)
@@ -90,10 +91,12 @@ class BotonGuy(wx.Button):
             self.SetName(nombre)
             self.SetLabel(nombre)
         anterior = self._vida.situacion
-        gesto = self._vida.cambiar_situacion(situacion, time.monotonic())
+        ahora = time.monotonic()
+        gesto = self._vida.cambiar_situacion(situacion, ahora)
         if gesto is not None:
             self._empezar_gesto(gesto)
         if situacion != anterior:
+            self._empezar_cielo(anterior, ahora)
             self.Refresh()
 
     def poner_movimiento(self, valor):
@@ -132,13 +135,32 @@ class BotonGuy(wx.Button):
         self._reloj_animacion.Start(self._intervalo)
         self.Refresh()
 
+    def _empezar_cielo(self, anterior, ahora):
+        if self._movimiento != TODO or not _animaciones_activas():
+            self._desde = None
+            self._inicio_cielo = 0.0
+            if self._gesto is None:
+                self._reloj_animacion.Stop()
+            return
+        self._desde = anterior
+        self._inicio_cielo = ahora
+        self._reloj_animacion.Stop()
+        self._reloj_animacion.Start(self._intervalo)
+
     def _al_cuadro(self, evento):
-        if self._gesto is None:
+        if self._gesto is None and self._desde is None:
             self._reloj_animacion.Stop()
             return
-        ms = (time.monotonic() - self._inicio) * 1000
-        if ms >= movimiento.GESTOS[self._gesto][0]:
-            self._gesto = None
+        ahora = time.monotonic()
+        if self._gesto is not None:
+            ms = (ahora - self._inicio) * 1000
+            if ms >= movimiento.GESTOS[self._gesto][0]:
+                self._gesto = None
+        if self._desde is not None:
+            if (ahora - self._inicio_cielo) * 1000 >= DURACION_CIELO_MS:
+                self._desde = None
+                self._inicio_cielo = 0.0
+        if self._gesto is None and self._desde is None:
             self._reloj_animacion.Stop()
         self.Refresh()
 
@@ -174,6 +196,8 @@ class BotonGuy(wx.Button):
         self._fin_parpadeo = None
         self._proximo_parpadeo = None
         self._proxima_espera = None
+        self._desde = None
+        self._inicio_cielo = 0.0
 
     def _al_destruir(self, evento):
         self._detener_relojes()
@@ -240,30 +264,73 @@ class BotonGuy(wx.Button):
             base["ojo2"] = 0
         return movimiento.pose(None, 0, base)
 
-    def _dibujar_mapa(self, ancho, alto):
-        pose = self._pose_actual()
-        mapa = wx.Bitmap(ancho, alto, 32)
-        dc = wx.MemoryDC(mapa)
-        dc.SetBackground(wx.Brush(self._fondo))
-        dc.Clear()
-        gc = wx.GraphicsContext.Create(dc)
+    def _cielo_actual(self):
+        if self._desde is None:
+            return self._vida.situacion, None, 1.0
+        ms = (time.monotonic() - self._inicio_cielo) * 1000
+        bruto = min(1.0, max(0.0, ms / DURACION_CIELO_MS))
+        return (self._vida.situacion, self._desde,
+                bruto * bruto * (3 - 2 * bruto))
+
+    def _preparar_gc(self, gc, ancho, alto):
         e = ancho / figura.ANCHO
         gc.Scale(e, e)
-        gc.Translate(-figura.IZQUIERDA, -figura.ARRIBA)
-        pintor.pintar(gc, figura.dibujar(pose, rama=True))
+        gc.Translate(-figura.IZQUIERDA,
+                     alto / e - figura.ARRIBA - figura.ALTO)
+
+    def _pintar_escena(self, ancho, alto, situacion, desde, t, gran, fase):
+        cielo = escena.entre(desde or situacion, situacion, t)[0]
+        mapa = wx.Bitmap(ancho, alto, 32)
+        dc = wx.MemoryDC(mapa)
+        dc.SetBackground(wx.Brush(cielo))
+        dc.Clear()
+        gc = wx.GraphicsContext.Create(dc)
+        self._preparar_gc(gc, ancho, alto)
+        pintor.pintar(gc, figura.fondo(situacion, desde, t, gran, fase))
+        gc.Flush()
+        del gc
+        dc.SelectObject(wx.NullBitmap)
+        return mapa
+
+    def _mapa_escena(self, ancho, alto, pose):
+        situacion, desde, t = self._cielo_actual()
+        gran = pose.get("gran", 0.0)
+        if desde is None and gran <= 0:
+            clave = (situacion, ancho, alto)
+            mapa = self._escenas.get(clave)
+            if mapa is None:
+                mapa = self._pintar_escena(
+                    ancho, alto, situacion, None, 1.0, 0.0, 0.0)
+                self._escenas[clave] = mapa
+            return mapa
+        return self._pintar_escena(
+            ancho, alto, situacion, desde, t, gran, pose.get("fase", 0.0))
+
+    def _dibujar_anillo(self, dc, ancho, alto):
+        borde = wx.GraphicsContext.Create(dc)
+        grosor = self.FromDIP(2)
+        borde.SetPen(borde.CreatePen(
+            wx.GraphicsPenInfo(COLOR_FOCO).Width(grosor)))
+        borde.SetBrush(wx.TRANSPARENT_BRUSH)
+        borde.DrawRoundedRectangle(
+            grosor / 2, grosor / 2, ancho - grosor, alto - grosor,
+            self.FromDIP(8))
+        borde.Flush()
+        del borde
+
+    def _dibujar_mapa(self, ancho, alto):
+        pose = self._pose_actual()
+        escena_mapa = self._mapa_escena(ancho, alto, pose)
+        mapa = wx.Bitmap(ancho, alto, 32)
+        dc = wx.MemoryDC(mapa)
+        dc.DrawBitmap(escena_mapa, 0, 0)
+        gc = wx.GraphicsContext.Create(dc)
+        self._preparar_gc(gc, ancho, alto)
+        pintor.pintar(gc, figura.guy(pose))
         gc.Flush()
         del gc
         if self.HasFocus():
-            borde = wx.GraphicsContext.Create(dc)
-            grosor = self.FromDIP(2)
-            borde.SetPen(borde.CreatePen(
-                wx.GraphicsPenInfo(tema._T.accent).Width(grosor)))
-            borde.SetBrush(wx.TRANSPARENT_BRUSH)
-            borde.DrawRoundedRectangle(
-                grosor / 2, grosor / 2, ancho - grosor, alto - grosor,
-                self.FromDIP(8))
-            borde.Flush()
-            del borde
+            self._dibujar_anillo(dc, ancho, alto)
         dc.SelectObject(wx.NullBitmap)
         return mapa
 
