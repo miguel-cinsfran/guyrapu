@@ -96,7 +96,7 @@ class TestVentanas(unittest.TestCase):
             for clave in ("menu", "pagina", "paginas", "acciones", "ajustes",
                           "tope", "primero_lista", "valor_variable",
                           "titulo_menu", "pulsar", "contestar_cuadro",
-                          "grupo", "preparar", "deshacer"):
+                          "grupo", "preparar", "deshacer", "desde"):
                 if clave in entrada:
                     campos.add(clave)
             self.assertEqual(set(entrada), campos)

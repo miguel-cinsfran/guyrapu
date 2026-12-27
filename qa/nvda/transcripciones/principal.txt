@@ -1,0 +1,6 @@
+tecla=tab fase=ida dijo='Conectar botón Alt+ c' foco={nombre='Conectar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
+tecla=tab fase=ida dijo='Transmitir en directo botón Alt+ i' foco={nombre='Transmitir en directo', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+i'}
+tecla=tab fase=ida dijo='Enlace del directo o vídeo edición Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+e'}
+tecla=shift+tab fase=vuelta dijo='Transmitir en directo botón Alt+ i' foco={nombre='Transmitir en directo', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+i'}
+tecla=shift+tab fase=vuelta dijo='Conectar botón Alt+ c' foco={nombre='Conectar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
+tecla=shift+tab fase=vuelta dijo='Enlace del directo o vídeo edición Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+e'}

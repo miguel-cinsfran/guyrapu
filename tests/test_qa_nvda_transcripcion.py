@@ -284,6 +284,19 @@ class TestComparacion(unittest.TestCase):
                     (candidatas / "musica.txt").read_text(encoding="utf-8"),
                     nueva)
 
+    def test_una_ventana_nueva_no_se_aprueba_sola(self):
+        with tempfile.TemporaryDirectory() as base:
+            aprobadas = Path(base) / "aprobadas"
+            candidatas = Path(base) / "candidatas"
+            with mock.patch.object(transcripcion, "CANDIDATAS", candidatas):
+                diferencia = transcripcion.comparar(
+                    "musica", "dicho\n", carpeta=aprobadas)
+            self.assertIn("sin transcripción aprobada", diferencia)
+            self.assertIsNone(transcripcion.leer("musica", aprobadas))
+            self.assertEqual(
+                (candidatas / "musica.txt").read_text(encoding="utf-8"),
+                "dicho\n")
+
     def test_la_igual_o_aprobar_no_deja_candidata(self):
         with tempfile.TemporaryDirectory() as base:
             aprobadas = Path(base) / "aprobadas"

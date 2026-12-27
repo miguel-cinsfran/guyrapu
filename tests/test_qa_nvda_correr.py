@@ -734,6 +734,8 @@ class TestApp(unittest.TestCase):
                               side_effect=analizar),
             mock.patch.object(correr.app.transcripcion, "CARPETA",
                               Path(base.name)),
+            mock.patch.object(correr.app.transcripcion, "CANDIDATAS",
+                              Path(base.name) / "candidatas"),
             mock.patch.object(correr, "_escribir_informe", informe),
             mock.patch.object(correr, "_copiar_registro"),
             mock.patch("builtins.print"),
@@ -747,7 +749,8 @@ class TestApp(unittest.TestCase):
             informe=informe, carpeta=Path(base.name))
 
     def test_abre_recorre_y_cierra_cada_ventana_de_la_lista(self):
-        resultado = self._correr()
+        resultado = self._correr(previo={
+            entrada["nombre"]: "" for entrada in ventanas_app.VENTANAS})
         self.assertEqual(resultado.codigo, correr.COD_OK)
         self.assertTrue(resultado.canario.called)
         self.assertTrue(resultado.app.arrancada)

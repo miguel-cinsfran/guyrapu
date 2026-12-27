@@ -127,12 +127,19 @@ def escribir(nombre, contenido, carpeta=None) -> Path:
 
 
 def comparar(nombre, nueva, aprobar=False, carpeta=None) -> str:
-    """Guarda la aprobada y deja la nueva como candidata si cambió."""
+    """Guarda la aprobada y deja la nueva como candidata si cambió.
+
+    Una ventana sin aprobada también queda como candidata: lo que NVDA dijo
+    puede traer algo de la PC, y la carpeta de aprobadas es pública.
+    """
     aprobada = leer(nombre, carpeta)
-    if aprobar or aprobada is None:
+    if aprobar:
         escribir(nombre, nueva, carpeta)
         _ruta(nombre, CANDIDATAS).unlink(missing_ok=True)
         return ""
+    if aprobada is None:
+        escribir(nombre, nueva, CANDIDATAS)
+        return "sin transcripción aprobada: revisa la candidata y apruébala"
     diff = diferencia(aprobada, nueva)
     if diff:
         escribir(nombre, nueva, CANDIDATAS)
