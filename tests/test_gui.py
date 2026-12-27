@@ -706,6 +706,8 @@ class TestVentanaReal(unittest.TestCase):
         # Wrap() solo parte; al agrandar la ventana el texto debe volver a
         # una línea y no quedarse troceado con los saltos de la ventana chica.
         frame = self._ventana()
+        # Sin esto, Windows no deja que la ventana sea más ancha que la pantalla.
+        frame.SetMaxSize((2000, 1000))
         frame.SetSize((650, 700)); gui.wx.Yield()
         self.assertGreater(self._saltos(frame), 0)
         frame.SetSize((1500, 700)); gui.wx.Yield()
