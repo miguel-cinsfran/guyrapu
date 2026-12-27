@@ -1,13 +1,16 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
+import types
 import unittest
 from unittest import mock
 
 import wx
 
+from guyrapu.capture import alias
 from guyrapu.core.idioma import _
-from guyrapu.ui import gui_redactar
+from guyrapu.ui import chat_acciones, gui, gui_redactar
 from guyrapu.ui import formulario, tema
+from guyrapu.ui.lista_chat import MensajeChat
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -115,6 +118,184 @@ class TestPanelRedactar(unittest.TestCase):
         self.assertIs(panel.texto.GetContainingSizer(), sizer)
         self.assertEqual(sizer.GetOrientation(), wx.HORIZONTAL)
         panel.Destroy()
+
+    def test_devolver_con_cuadro_vacio_pone_texto_y_cursor_al_final(self):
+        panel = self.panel(texto="")
+        with mock.patch.object(wx.TextCtrl, "SetFocus") as foco:
+            puesto = panel.devolver("falló")
+        self.assertTrue(puesto)
+        self.assertEqual(panel.texto.GetValue(), "falló")
+        self.assertEqual(panel.texto.GetInsertionPoint(), len("falló"))
+        foco.assert_not_called()
+        panel.Destroy()
+
+    def test_devolver_con_texto_escrito_no_toca_cuadro_ni_cursor(self):
+        panel = self.panel(texto="nuevo")
+        panel.texto.SetInsertionPoint(2)
+        with mock.patch.object(wx.TextCtrl, "SetFocus") as foco:
+            puesto = panel.devolver("falló")
+        self.assertFalse(puesto)
+        self.assertEqual(panel.texto.GetValue(), "nuevo")
+        self.assertEqual(panel.texto.GetInsertionPoint(), 2)
+        foco.assert_not_called()
+        panel.Destroy()
+
+    def test_devolver_guarda_y_cada_mensaje_sale_por_separado(self):
+        panel = self.panel(texto="nuevo")
+        panel.texto.SetInsertionPoint(2)
+        self.assertFalse(panel.devolver("falló"))
+        self.assertEqual(panel.texto.GetValue(), "nuevo")
+        self.assertEqual(panel.texto.GetInsertionPoint(), 2)
+        with mock.patch.object(gui_redactar, "_anunciar") as anunciar:
+            panel._on_enviar(None)
+            self.assertEqual(panel.texto.GetValue(), "falló")
+            self.assertEqual(panel.texto.GetInsertionPoint(), len("falló"))
+            anunciar.assert_called_once_with(
+                "Volvió al cuadro el mensaje que no se envió.")
+            panel._on_enviar(None)
+            self.assertEqual(panel.texto.GetValue(), "")
+            anunciar.assert_called_once_with(
+                "Volvió al cuadro el mensaje que no se envió.")
+        self.assertEqual(panel._enviado, ["nuevo", "falló"])
+        panel.Destroy()
+
+    def test_varios_fallos_vuelven_en_orden_de_a_uno(self):
+        panel = self.panel(texto="nuevo")
+        self.assertFalse(panel.devolver("uno"))
+        self.assertFalse(panel.devolver("dos"))
+        with mock.patch.object(gui_redactar, "_anunciar"):
+            panel._on_enviar(None)
+            self.assertEqual(panel.texto.GetValue(), "uno")
+            panel._on_enviar(None)
+            self.assertEqual(panel.texto.GetValue(), "dos")
+            panel._on_enviar(None)
+            self.assertEqual(panel.texto.GetValue(), "")
+        self.assertEqual(panel._enviado, ["nuevo", "uno", "dos"])
+        panel.Destroy()
+
+
+class _MenuFalso:
+
+    def __init__(self):
+        self.etiquetas = {}
+        self.handlers = {}
+        self.deshabilitados = set()
+        self.orden = []
+
+    def Append(self, identificador, etiqueta):
+        self.etiquetas[identificador] = etiqueta
+        self.orden.append(identificador)
+
+    def AppendSeparator(self):
+        pass
+
+    def Bind(self, _evento, handler, id):
+        self.handlers[id] = handler
+
+    def Enable(self, identificador, habilitado):
+        if not habilitado:
+            self.deshabilitados.add(identificador)
+
+    def Destroy(self):
+        pass
+
+
+class TestResponderDesdeElMenu(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+        cls.frame = wx.Frame(None)
+
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.frame)
+        del cls.frame
+        del cls.app
+
+    def tearDown(self):
+        alias.usar({})
+
+    def _registro(self, plataforma="youtube", autor="Ana"):
+        return MensajeChat(
+            plataforma=plataforma, autor=autor, identificador="CANAL",
+            texto="hola", hora="12:00", tipo="text", monto="")
+
+    def _acciones(self, registro, motivo=""):
+        self.enviado = []
+        self.panel = gui_redactar.PanelRedactar(
+            self.frame, "&Mensaje:", 200, self.enviado.append)
+        self.addCleanup(self.panel.Destroy)
+        self.panel.establecer_motivo(motivo)
+        padre = types.SimpleNamespace(
+            _panel_redactar=self.panel,
+            sesion=types.SimpleNamespace(live_chat_id=""))
+        acciones = chat_acciones.AccionesChat(
+            mock.Mock(), mock.Mock(), mock.Mock(), {}, lambda: None, padre)
+        acciones._get_selected_data = lambda: registro
+        acciones._autor_esta_silenciado = lambda autor: False
+        return acciones
+
+    def _armar_menu(self, acciones):
+        menu = _MenuFalso()
+        with mock.patch.object(gui.wx, "Menu", return_value=menu), \
+                mock.patch.object(gui.wx, "NewIdRef",
+                                  side_effect=range(1, 50)):
+            acciones._mostrar_menu_chat()
+        return menu
+
+    def _elegir(self, menu, etiqueta):
+        identificador = next(i for i, texto in menu.etiquetas.items()
+                             if texto == etiqueta)
+        with mock.patch.object(gui.wx, "CallAfter",
+                               side_effect=lambda fn, *a: fn(*a)):
+            menu.handlers[identificador](None)
+
+    def test_youtube_con_arroba_menciona_y_no_envia(self):
+        acciones = self._acciones(self._registro(autor="@AnaReal"))
+        menu = self._armar_menu(acciones)
+        etiquetas = [menu.etiquetas[i] for i in menu.orden
+                     if i in menu.etiquetas]
+        self.assertIn("Responder a @AnaReal", etiquetas)
+        self.assertLess(etiquetas.index("Responder a @AnaReal"),
+                        etiquetas.index("Silenciar voz de @AnaReal"))
+        with mock.patch.object(gui_redactar.PanelRedactar,
+                               "enfocar") as enfocar:
+            self._elegir(menu, "Responder a @AnaReal")
+        self.assertEqual(self.panel.texto.GetValue(), "@AnaReal ")
+        self.assertEqual(self.panel.texto.GetInsertionPoint(),
+                         len("@AnaReal "))
+        enfocar.assert_called_once()
+        self.assertEqual(self.enviado, [])
+
+    def test_youtube_con_alias_usa_alias_visible_y_autor_real_en_la_mencion(self):
+        alias.usar({"carlosreal": "Carlos"})
+        acciones = self._acciones(self._registro(autor="CarlosReal"))
+        menu = self._armar_menu(acciones)
+        self.assertIn("Responder a Carlos", menu.etiquetas.values())
+        self.panel.texto.SetValue("hola")
+        self.panel.texto.SetInsertionPoint(1)
+        self._elegir(menu, "Responder a Carlos")
+        self.assertEqual(self.panel.texto.GetValue(), "@CarlosReal hola")
+        self.assertEqual(self.panel.texto.GetInsertionPoint(),
+                         len("@CarlosReal hola"))
+
+    def test_tiktok_no_tiene_responder_a(self):
+        acciones = self._acciones(
+            self._registro(plataforma="tiktok", autor="Ana"))
+        menu = self._armar_menu(acciones)
+        self.assertFalse(any(texto.startswith("Responder a")
+                             for texto in menu.etiquetas.values()))
+
+    def test_sin_poder_escribir_queda_desactivada_y_dice_por_que(self):
+        acciones = self._acciones(
+            self._registro(autor="Ana"), motivo="Inicia sesión en Preferencias")
+        menu = self._armar_menu(acciones)
+        etiqueta = "Responder a Ana (inicia sesión en Preferencias)"
+        self.assertIn(etiqueta, menu.etiquetas.values())
+        identificador = next(i for i, texto in menu.etiquetas.items()
+                             if texto == etiqueta)
+        self.assertIn(identificador, menu.deshabilitados)
 
 
 class TestDialogoRedactar(unittest.TestCase):

@@ -631,17 +631,17 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
         from guyrapu.ui import gui_envio_chat
         gui_envio_chat.enviar_live_redactado(self, texto)
 
-    def _accion_api(self, accion, mensaje_ok: str, sonido: str = "enviado") -> None:
+    def _accion_api(self, accion, mensaje_ok: str, sonido: str = "enviado", texto="") -> None:
         from guyrapu.ui import gui_envio_chat
-        gui_envio_chat.accion_api(self, accion, mensaje_ok, sonido)
+        gui_envio_chat.accion_api(self, accion, mensaje_ok, sonido, texto)
 
     def _api_ok(self, mensaje, sonido: str = "enviado"):
         from guyrapu.ui import gui_envio_chat
         gui_envio_chat.api_ok(self, mensaje, sonido)
 
-    def _api_err(self, exc):
+    def _api_err(self, exc, texto=""):
         from guyrapu.ui import gui_envio_chat
-        gui_envio_chat.api_err(self, exc)
+        gui_envio_chat.api_err(self, exc, texto)
 
     def _actualizar_estado_online(self):
         from guyrapu.ui import gui_envio_chat

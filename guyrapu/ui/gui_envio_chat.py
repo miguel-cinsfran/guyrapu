@@ -23,11 +23,17 @@ directo.
 
 from __future__ import annotations
 
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import N_, _
 from guyrapu.interaction import ensayo
 from guyrapu.ui import confirmar
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.youtube import errores_envio
+
+# Traductores: se agrega al motivo cuando el texto volvió al cuadro.
+TEXTO_DEVUELTO = N_("El texto volvió al cuadro Mensaje para el chat.")
+# Traductores: se agrega al motivo cuando el texto queda guardado para después.
+TEXTO_GUARDADO = N_(
+    "El texto vuelve al cuadro cuando envíes lo que estás escribiendo.")
 
 
 def on_enviar_live(frame, event):
@@ -44,10 +50,11 @@ def on_enviar_live(frame, event):
 def enviar_live_redactado(frame, texto):
     lcid = frame.sesion.live_chat_id
     frame._accion_api(lambda cli: cli.enviar_mensaje_live(lcid, texto),
-                      _("Mensaje enviado al chat"))
+                      _("Mensaje enviado al chat"), texto=texto)
 
 
-def accion_api(frame, accion, mensaje_ok: str, sonido: str = "enviado") -> None:
+def accion_api(frame, accion, mensaje_ok: str, sonido: str = "enviado",
+               texto: str = "") -> None:
     from guyrapu.ui import gui as _gui
     # Traductores: aviso breve mientras se envía.
     _gui.anunciar(_("Enviando"))
@@ -63,7 +70,7 @@ def accion_api(frame, accion, mensaje_ok: str, sonido: str = "enviado") -> None:
             _gui.logger.warning("acción API: %s", exc)
             if _gui.youtube_api.sesion_caducada(exc):
                 _gui.credenciales.cerrar_sesion()
-            _gui.wx.CallAfter(frame._api_err, exc)
+            _gui.wx.CallAfter(frame._api_err, exc, texto)
 
     _gui.diagnostico.crear_hilo(_run, "AccionAPI").start()
 
@@ -74,13 +81,19 @@ def api_ok(frame, mensaje, sonido: str = "enviado"):
     avisar(mensaje, sonido)
 
 
-def api_err(frame, exc):
+def api_err(frame, exc, texto=""):
     from guyrapu.ui import gui as _gui
     if not frame:
         return
+    msg = _gui.youtube_api.mensaje_error_api(exc)
+    if texto:
+        if frame._panel_redactar.devolver(texto):
+            msg = f"{msg} {_(TEXTO_DEVUELTO)}"
+        else:
+            msg = f"{msg} {_(TEXTO_GUARDADO)}"
     if _gui.youtube_api.sesion_caducada(exc):
         _gui._snd.reproducir("error")
-        _gui.anunciar(_gui.youtube_api.mensaje_error_api(exc))
+        _gui.anunciar(msg)
         frame._actualizar_estado_online()
         try:
             from guyrapu.ui.gui_preferencias import ofrecer_iniciar_sesion
@@ -90,7 +103,6 @@ def api_err(frame, exc):
             _gui.logger.warning("No se pudo ofrecer iniciar sesión: %s", exc_)
         return
     _gui._snd.reproducir("error")
-    msg = _gui.youtube_api.mensaje_error_api(exc)
     _gui.anunciar(msg)
     confirmar.avisar(frame, msg, _("Error de la API"), _("Aceptar"), icono=confirmar.ICON_ERROR)
 

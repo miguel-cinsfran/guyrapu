@@ -130,6 +130,21 @@ class TestRedaccion(unittest.TestCase):
                          "Comentar (inicia sesión)")
         self.assertEqual(redaccion.etiqueta_con_motivo("Comentar", ""), "Comentar")
 
+    def test_mencion_agrega_una_arroba_y_un_espacio(self):
+        for autor, esperado in (("Ana", "@Ana "), ("@Ana", "@Ana "),
+                                ("@@Ana", "@Ana ")):
+            with self.subTest(autor=autor):
+                self.assertEqual(redaccion.preparar_mencion(autor), esperado)
+
+    def test_mencion_conserva_el_texto_y_va_delante(self):
+        self.assertEqual(redaccion.preparar_mencion("Ana", "hola"),
+                         "@Ana hola")
+
+    def test_mencion_no_se_repite_si_el_cuadro_ya_empieza_con_ella(self):
+        self.assertEqual(redaccion.preparar_mencion("Ana", "@Ana hola"),
+                         "@Ana hola")
+        self.assertEqual(redaccion.preparar_mencion("Ana", "@Ana"), "@Ana ")
+
     def test_motivo_cargar_mas_mientras_carga(self):
         self.assertEqual(redaccion.motivo_cargar_mas(True, True, ""),
                          "Cargando comentarios")

@@ -14,8 +14,8 @@ import webbrowser
 
 import wx
 
-from guyrapu.capture import alias, chat_adicional
-from guyrapu.core import paths, sonidos_eventos
+from guyrapu.capture import alias, chat_adicional, redaccion
+from guyrapu.core import paths, plataformas, sonidos_eventos
 from guyrapu.core.config import guardar_opcion
 from guyrapu.core.idioma import _
 from guyrapu.translation.proveedores.base import Traduccion
@@ -164,7 +164,7 @@ class AccionesChat:
         autor = registro_sel.autor if registro_sel else ""
         autor_mostrado = alias.visible(autor) if autor else ""
         if autor:
-            self._agregar_entradas_autor(menu, autor, autor_mostrado,
+            self._agregar_entradas_autor(menu, registro_sel, autor_mostrado,
                                          id_rehab, id_sil_tts, id_sil_full, id_alias)
 
         menu_moderacion.agregar(menu, self._padre, registro_sel, autor_mostrado,
@@ -195,8 +195,20 @@ class AccionesChat:
         self._bind_menu((menu, id_leer), self._leer_original)
         self._bind_menu((menu, id_copiar), self._copiar_original)
 
-    def _agregar_entradas_autor(self, menu, autor, autor_mostrado,
+    def _agregar_entradas_autor(self, menu, registro, autor_mostrado,
                                 id_rehab, id_sil_tts, id_sil_full, id_alias):
+        autor = registro.autor
+        panel = getattr(self._padre, "_panel_redactar", None)
+        if registro.plataforma == plataformas.YOUTUBE and panel is not None:
+            motivo = panel.motivo()
+            id_responder = wx.NewIdRef()
+            menu.Append(id_responder, redaccion.etiqueta_con_motivo(
+                _("Responder a {autor}").format(autor=autor_mostrado), motivo))
+            if motivo:
+                menu.Enable(id_responder, False)
+            else:
+                self._bind_menu((menu, id_responder),
+                                self._responder_autor, autor)
         if self._autor_esta_silenciado(autor):
             menu.Append(id_rehab, _("Dejar de silenciar a {autor}").format(autor=autor_mostrado))
         else:
@@ -206,6 +218,11 @@ class AccionesChat:
             menu.Append(id_alias, _("Asignar &alias a {autor}…").format(autor=autor_mostrado))
         else:
             menu.Append(id_alias, _("Cambiar &alias de {autor}…").format(autor=autor_mostrado))
+
+    def _responder_autor(self, autor: str) -> None:
+        panel = self._padre._panel_redactar
+        panel.mencionar(autor)
+        wx.CallAfter(panel.enfocar)
 
     def _editar_alias_autor(self, autor: str) -> None:
         mapa = alias.vigente()

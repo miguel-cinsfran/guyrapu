@@ -20295,3 +20295,24 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#: guyrapu/ui/chat_acciones.py
+#, python-brace-format
+msgid "Responder a {autor}"
+msgstr "Reply to {autor}"
+
+#. Traductores: se agrega al motivo cuando el texto volvió al cuadro.
+#: guyrapu/ui/gui_envio_chat.py
+msgid "El texto volvió al cuadro Mensaje para el chat."
+msgstr "The text was returned to the Message for the chat box."
+
+#. Traductores: se agrega al motivo cuando el texto queda guardado para
+#. después.
+#: guyrapu/ui/gui_envio_chat.py
+msgid "El texto vuelve al cuadro cuando envíes lo que estás escribiendo."
+msgstr "The text will return to the box when you send what you are typing."
+
+#. Traductores: aviso al reponer un mensaje que no se envió.
+#: guyrapu/ui/gui_redactar.py
+msgid "Volvió al cuadro el mensaje que no se envió."
+msgstr "The message that was not sent was returned to the box."
+

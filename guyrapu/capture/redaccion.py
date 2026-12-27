@@ -131,3 +131,16 @@ def etiqueta_con_motivo(base, motivo) -> str:
     if not motivo:
         return base
     return f"{base} ({motivo[0].lower()}{motivo[1:]})"
+
+
+def preparar_mencion(autor, texto="") -> str:
+    """Texto del cuadro con la mención delante, sin repetirla."""
+    nombre = (autor or "").strip().lstrip("@")
+    if not nombre:
+        return texto
+    mencion = f"@{nombre} "
+    if texto.startswith(mencion):
+        return texto
+    if texto == mencion.rstrip():
+        return mencion
+    return mencion + texto

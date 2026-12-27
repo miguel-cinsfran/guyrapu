@@ -22,6 +22,7 @@ class PanelRedactar(wx.Panel):
         self._maximo = maximo
         self._al_enviar = al_enviar
         self._motivo = ""
+        self._devueltos = []
 
         vs = wx.BoxSizer(wx.VERTICAL)
         self.etiqueta = wx.StaticText(self, label=etiqueta, name="EtiquetaRedaccion")
@@ -61,6 +62,28 @@ class PanelRedactar(wx.Panel):
     def enfocar(self) -> None:
         self.texto.SetFocus()
 
+    def devolver(self, texto: str) -> bool:
+        """Pone el texto si el cuadro está vacío; si no, lo guarda."""
+        if self.texto.GetValue():
+            self._devueltos.append(texto)
+            return False
+        self.texto.SetValue(texto)
+        self.texto.SetInsertionPointEnd()
+        return True
+
+    def mencionar(self, autor: str) -> None:
+        self.texto.SetValue(redaccion.preparar_mencion(
+            autor, self.texto.GetValue()))
+        self.texto.SetInsertionPointEnd()
+
+    def _poner_guardado(self) -> None:
+        if not self._devueltos:
+            return
+        self.texto.SetValue(self._devueltos.pop(0))
+        self.texto.SetInsertionPointEnd()
+        # Traductores: aviso al reponer un mensaje que no se envió.
+        _anunciar(_("Volvió al cuadro el mensaje que no se envió."))
+
     def _on_char_hook(self, event) -> None:
         if (event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER)
                 and not event.ShiftDown()):
@@ -81,6 +104,7 @@ class PanelRedactar(wx.Panel):
         texto = redaccion.limpiar(self.texto.GetValue())
         self._al_enviar(texto)
         self.texto.Clear()
+        self._poner_guardado()
         self.enfocar()
 
 

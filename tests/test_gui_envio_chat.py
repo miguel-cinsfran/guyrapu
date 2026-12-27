@@ -8,12 +8,17 @@ error lo arma `guyrapu/youtube/youtube_api.py`: pasa tal cual, sin marcar.
 
 import types
 import unittest
+from contextlib import contextmanager
 from unittest import mock
 
+import wx
+
 from tests.pseudo_prueba import con_pseudo
+from tests.ventanas_prueba import app_de_prueba, destruir
 from guyrapu.capture import programados
-from guyrapu.ui import gui
+from guyrapu.ui import gui, gui_redactar
 from guyrapu.ui import gui_envio_chat as envio
+from guyrapu.ui.sesion_conectada import SesionConectada
 
 
 class HttpError(Exception):
@@ -148,6 +153,41 @@ class TestPseudoEnvioChat(unittest.TestCase):
             envio.moderar(frame, "Ana", "CANAL", 300)
         frame._accion_api.assert_not_called()
 
+    def test_moderar_al_fallar_no_toca_el_cuadro(self):
+        frame = mock.Mock()
+        frame.sesion.live_chat_id = "LCID"
+        frame._panel_redactar = mock.Mock()
+        frame._api_err = lambda exc, texto="": envio.api_err(frame, exc, texto)
+        captados = []
+        with mock.patch.object(envio.confirmar, "preguntar",
+                               return_value=True), \
+                mock.patch.object(envio.confirmar, "avisar") as caja, \
+                mock.patch.object(gui, "anunciar", captados.append), \
+                mock.patch.object(gui._snd, "reproducir"), \
+                mock.patch.object(gui.diagnostico, "crear_hilo",
+                                  side_effect=_hilo_inmediato), \
+                mock.patch.object(gui, "credenciales") as credenciales, \
+                mock.patch.object(gui, "logger"), \
+                mock.patch.object(gui.youtube_api, "ClienteYouTube",
+                                  side_effect=RuntimeError("x")), \
+                mock.patch.object(gui.youtube_api, "sesion_caducada",
+                                  return_value=False), \
+                mock.patch.object(gui.youtube_api, "mensaje_error_api",
+                                  return_value="falla"), \
+                mock.patch.object(gui.wx, "CallAfter",
+                                  side_effect=lambda fn, *a: fn(*a)):
+            credenciales.efectivas.return_value = {}
+            envio.moderar(frame, "Ana", "CANAL", 300)
+            llamada = frame._accion_api.call_args
+            accion, mensaje_ok = llamada.args[:2]
+            self.assertEqual(llamada.kwargs.get("sonido"), "moderacion")
+            self.assertNotIn("texto", llamada.kwargs)
+            envio.accion_api(frame, accion, mensaje_ok, "moderacion")
+        frame._panel_redactar.devolver.assert_not_called()
+        caja.assert_called_once()
+        self.assertEqual(caja.call_args.args[1], "falla")
+        self.assertEqual(captados, ["Enviando", "falla"])
+
 
 class TestRespuestaDeComando(unittest.TestCase):
     """La respuesta de un comando al chat, en un hilo y sin avisos."""
@@ -218,6 +258,154 @@ class TestRespuestaDeComando(unittest.TestCase):
             envio.enviar_programado(frame, {"texto": "Hola"}, 1000.0)
         _formato, descripcion = logger.warning.call_args.args
         self.assertEqual(descripcion, "HttpError 403 rateLimitExceeded")
+
+
+class _EventoEnter:
+    def GetKeyCode(self):
+        return wx.WXK_RETURN
+
+    def ShiftDown(self):
+        return False
+
+    def Skip(self):
+        pass
+
+
+class _MarcoFalso:
+    """Marco con los delegados reales de la ventana, sin construirla."""
+
+    _enviar_live_redactado = gui.VentanaPrincipal._enviar_live_redactado
+    _accion_api = gui.VentanaPrincipal._accion_api
+    _api_ok = gui.VentanaPrincipal._api_ok
+    _api_err = gui.VentanaPrincipal._api_err
+
+
+class TestFalloDevuelveAlCuadro(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+        cls.ventana = wx.Frame(None)
+
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.ventana)
+        del cls.ventana
+        del cls.app
+
+    def _preparar(self):
+        frame = _MarcoFalso()
+        frame.sesion = SesionConectada(live_chat_id="LCID")
+        frame._config = {}
+        frame._actualizar_estado_online = mock.Mock()
+        panel = gui_redactar.PanelRedactar(
+            self.ventana, "&Mensaje:", 200, frame._enviar_live_redactado)
+        self.addCleanup(panel.Destroy)
+        frame._panel_redactar = panel
+        return frame, panel
+
+    @contextmanager
+    def _entorno(self, frame, pendientes, anuncios, caducada, clientes,
+                 ofrecer=None, caja=None):
+        if caja is None:
+            caja = mock.Mock()
+        with mock.patch.object(gui, "diagnostico") as diagnostico, \
+                mock.patch.object(gui, "credenciales") as credenciales, \
+                mock.patch.object(gui, "logger"), \
+                mock.patch.object(gui, "_snd") as snd, \
+                mock.patch.object(gui, "anunciar", anuncios.append), \
+                mock.patch.object(
+                    gui.wx, "CallAfter",
+                    side_effect=lambda fn, *a: pendientes.append((fn, a))), \
+                mock.patch.object(gui.youtube_api, "ClienteYouTube",
+                                  side_effect=clientes), \
+                mock.patch.object(gui.youtube_api, "sesion_caducada",
+                                  return_value=caducada), \
+                mock.patch.object(gui.youtube_api, "mensaje_error_api",
+                                  return_value="motivo de prueba"), \
+                mock.patch.object(envio.confirmar, "avisar", caja), \
+                mock.patch(
+                    "guyrapu.ui.gui_preferencias.ofrecer_iniciar_sesion",
+                    side_effect=ofrecer, return_value=False) as ofrecer_mock:
+            diagnostico.crear_hilo.side_effect = _hilo_inmediato
+            credenciales.efectivas.return_value = {}
+            yield snd, caja, ofrecer_mock
+
+    def _bombear(self, pendientes):
+        while pendientes:
+            fn, args = pendientes.pop(0)
+            fn(*args)
+
+    def test_fallo_comun_desde_enter_devuelve_el_texto_al_cuadro(self):
+        frame, panel = self._preparar()
+        pendientes, anuncios, captado = [], [], {}
+
+        def caja(padre, mensaje, titulo, etiqueta_ok, *, icono=None):
+            captado["mensaje"] = mensaje
+            captado["texto_al_abrir"] = panel.texto.GetValue()
+            return wx.ID_OK
+
+        with self._entorno(frame, pendientes, anuncios, False,
+                           [RuntimeError("x")], caja=caja) as (snd, _, _):
+            panel.texto.SetValue("mensaje que falla")
+            panel._on_char_hook(_EventoEnter())
+            self.assertEqual(panel.texto.GetValue(), "")
+            self._bombear(pendientes)
+            snd.reproducir.assert_called_once_with("error")
+        esperado = ("motivo de prueba El texto volvió al cuadro "
+                    "Mensaje para el chat.")
+        self.assertEqual(panel.texto.GetValue(), "mensaje que falla")
+        self.assertEqual(panel.texto.GetInsertionPoint(),
+                         len("mensaje que falla"))
+        self.assertEqual(captado["mensaje"], esperado)
+        self.assertEqual(captado["texto_al_abrir"], "mensaje que falla")
+        self.assertEqual(anuncios, ["Enviando", esperado])
+
+    def test_fallo_de_sesion_devuelve_el_texto_antes_de_ofrecer_iniciar_sesion(self):
+        frame, panel = self._preparar()
+        pendientes, anuncios, visto = [], [], {}
+
+        def ofrecer(padre, config):
+            visto["texto"] = panel.texto.GetValue()
+            return False
+
+        with self._entorno(frame, pendientes, anuncios, True,
+                           [RuntimeError("x")], ofrecer=ofrecer) as (snd, caja, _):
+            panel.texto.SetValue("mensaje que falla")
+            panel._on_enviar(None)
+            self._bombear(pendientes)
+            snd.reproducir.assert_called_once_with("error")
+            caja.assert_not_called()
+        esperado = ("motivo de prueba El texto volvió al cuadro "
+                    "Mensaje para el chat.")
+        self.assertEqual(panel.texto.GetValue(), "mensaje que falla")
+        self.assertEqual(visto["texto"], "mensaje que falla")
+        self.assertEqual(anuncios, ["Enviando", esperado])
+        frame._actualizar_estado_online.assert_called_once_with()
+
+    def test_fallo_con_texto_nuevo_guarda_el_texto_sin_tocar_cuadro_ni_cursor(self):
+        frame, panel = self._preparar()
+        pendientes, anuncios, captado = [], [], {}
+
+        def caja(padre, mensaje, titulo, etiqueta_ok, *, icono=None):
+            captado["mensaje"] = mensaje
+            captado["texto_al_abrir"] = panel.texto.GetValue()
+            return wx.ID_OK
+
+        with self._entorno(frame, pendientes, anuncios, False,
+                           [RuntimeError("x")], caja=caja) as (snd, _, _):
+            panel.texto.SetValue("mensaje que falla")
+            panel._on_enviar(None)
+            panel.texto.SetValue("nuevo")
+            panel.texto.SetInsertionPoint(2)
+            self._bombear(pendientes)
+        self.assertEqual(panel.texto.GetValue(), "nuevo")
+        self.assertEqual(panel.texto.GetInsertionPoint(), 2)
+        esperado = ("motivo de prueba El texto vuelve al cuadro cuando "
+                    "envíes lo que estás escribiendo.")
+        self.assertEqual(captado["mensaje"], esperado)
+        self.assertEqual(captado["texto_al_abrir"], "nuevo")
+        self.assertEqual(anuncios, ["Enviando", esperado])
 
 
 class TestProgramadoFalloPasajero(unittest.TestCase):
