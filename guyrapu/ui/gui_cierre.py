@@ -8,10 +8,12 @@ marco, como `gui_construccion.construir(frame)`.
 
 from __future__ import annotations
 
+import threading
 import time
 
 import wx
 
+from guyrapu.capture import tiktok_escritura
 from guyrapu.core import apagado
 from guyrapu.core import diagnostico
 from guyrapu.core import paths
@@ -27,6 +29,8 @@ from guyrapu.voice import sound_player as _snd
 from guyrapu.youtube import finalizar_aparte, fin_pendiente
 
 logger = diagnostico.obtener_logger(__name__)
+
+TOPE_CIERRE_TIKTOK = 2.0
 
 
 def _puede_vetar(event) -> bool:
@@ -111,7 +115,7 @@ def apagar(frame):
     if frame.on_desconectar_cb:
         try:    frame.on_desconectar_cb()
         except Exception as error: logger.debug("no se pudo desconectar: %s", error)
-    frame._parada.set()
+    _parar_captura_y_tiktok(frame)
     overlay_servidor.apagar()
     try:
         frame._rep_panel.detener_todo()
@@ -136,6 +140,20 @@ def apagar(frame):
     frame._cierre_inicio = time.monotonic()
     frame._cierre_tope = apagado.TOPE_ESPERA_CIERRE
     comprobar_cierre(frame)
+
+
+def _parar_captura_y_tiktok(frame):
+    """Detiene los hilos y cierra el Edge compartido sin frenar el cierre.
+
+    Edge muere con la aplicación: la espera de dos segundos solo le da tiempo
+    a cerrarse limpio cuando responde.
+    """
+    frame._parada.set()
+    hilo = threading.Thread(
+        target=tiktok_escritura.cerrar_compartido,
+        name="CerrarTikTok", daemon=True)
+    hilo.start()
+    hilo.join(TOPE_CIERRE_TIKTOK)
 
 
 def actualizar_vigilante_obs_cierre(frame):

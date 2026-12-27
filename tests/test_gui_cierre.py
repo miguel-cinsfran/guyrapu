@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from guyrapu.capture import tiktok_escritura
 from guyrapu.core import config
 from guyrapu.ui import gui_cierre
 from guyrapu.ui.lista_chat import MensajeChat
@@ -129,6 +130,56 @@ class TestCierreConFinPendiente(unittest.TestCase):
             self.assertEqual(len(archivos), 1)
             contenido = archivos[0].read_text(encoding="utf-8")
         self.assertEqual(contenido, "Ana: 1 mensaje\n")
+
+    def test_p7_al_cerrar_la_ventana_cierra_el_escritor_compartido(self):
+        frame = self._frame()
+
+        class EscritorDoble:
+            def __init__(self):
+                self.cerrado = 0
+
+            def cerrar(self):
+                self.cerrado += 1
+
+        escritor = EscritorDoble()
+        with mock.patch.object(tiktok_escritura, "_compartido", escritor):
+            self._cerrar(frame, self._evento(), [])
+        self.assertEqual(escritor.cerrado, 1)
+
+    def test_p7_sin_escritor_no_se_crea_ninguno(self):
+        frame = self._frame()
+        with mock.patch.object(tiktok_escritura, "_compartido", None), \
+                mock.patch.object(
+                    tiktok_escritura, "EscritorTikTok") as clase:
+            self._cerrar(frame, self._evento(), [])
+            self.assertIsNone(tiktok_escritura._compartido)
+        clase.assert_not_called()
+
+    def test_p7_el_cierre_de_tiktok_no_frena_mas_de_dos_segundos(self):
+        frame = self._frame()
+        creados = []
+
+        class HiloFalso:
+            def __init__(self, target, name=None, daemon=None):
+                self.target = target
+                self.name = name
+                self.daemon = daemon
+                self.esperas = []
+                creados.append(self)
+
+            def start(self):
+                pass
+
+            def join(self, timeout=None):
+                self.esperas.append(timeout)
+
+        with mock.patch.object(gui_cierre.threading, "Thread", HiloFalso):
+            self._cerrar(frame, self._evento(), [])
+        self.assertEqual(len(creados), 1)
+        self.assertTrue(creados[0].daemon)
+        self.assertEqual(creados[0].esperas, [2.0])
+        self.assertIs(creados[0].target,
+                      tiktok_escritura.cerrar_compartido)
 
 
 if __name__ == "__main__":

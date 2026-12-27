@@ -31,6 +31,7 @@ from guyrapu.ui.preferencias_comun import (
     ajustar_ancho_categorias, alto_minimo_de_preferencias, crear_panel,
     fila_label)
 from guyrapu.ui.preferencias_api import PaginaApi
+from guyrapu.ui.preferencias_tiktok import PaginaTikTok
 from guyrapu.ui.preferencias_atajos import PaginaAtajos
 from guyrapu.ui.preferencias_general import OPCIONES_GENERAL, PaginaGeneral, ofrecer_reinicio
 from guyrapu.ui.preferencias_transmision import PaginaTransmision
@@ -183,6 +184,8 @@ class PreferenciasDialog(wx.Dialog):
             (_(categorias_preferencias.CONEXION),
              externa("pagina_conexion", PaginaConexion)),
             (_(CATEGORIA_YOUTUBE), externa("pagina_api", PaginaApi, (self,))),
+            (_(categorias_preferencias.TIKTOK),
+             externa("pagina_tiktok", PaginaTikTok, (self,))),
             (_(categorias_preferencias.INTELIGENCIA_ARTIFICIAL),
              externa("pagina_ia", PaginaIA, (self, self._ruta))),
             (_(categorias_preferencias.APLICACIONES_DE_IA),

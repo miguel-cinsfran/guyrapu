@@ -2086,7 +2086,7 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
             [dialogo.nb.GetPageText(i) for i in range(dialogo.nb.GetPageCount())],
             ["General", "Interfaz", "Sonidos", "Atajos", "Voces", "Lectura",
              "Cola de lectura", "Eventos del directo", "Filtros", "Estado (F2)",
-             "Conexión", "YouTube", "Inteligencia artificial",
+             "Conexión", "YouTube", "TikTok", "Inteligencia artificial",
              "Aplicaciones de IA", "OBS", "Cámara",
              "Reproductor", "Música", "Descargas"])
 

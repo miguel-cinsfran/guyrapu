@@ -31,6 +31,7 @@ PAGINAS_PREFERENCIAS = (
     _("Estado (F2)"),
     _("Conexión"),
     _("YouTube"),
+    _("TikTok"),
     _("Inteligencia artificial"),
     _("Aplicaciones de IA"),
     _("OBS"),
@@ -104,8 +105,8 @@ def _acciones_sonidos():
     ]
 
 
-# Entradas de las páginas de Preferencias que solo cambian en nombre,
-# primero y página. El menú, el título y las páginas son comunes.
+# Entradas de las páginas de Preferencias que comparten menú, título,
+# páginas y primero; `extra` agrega lo propio de cada una.
 _PAGINAS_SIMPLES = {
     "preferencias_interfaz": ("Tamaño de letra del chat (8 a 24):", "Interfaz"),
     "preferencias_voces": ("Motor de voz:", "Voces"),
@@ -116,6 +117,7 @@ _PAGINAS_SIMPLES = {
         "Palabras silenciadas (separadas por comas):", "Filtros"),
     "preferencias_estado_f2": ("Estado de conexión y tipo", "Estado (F2)"),
     "preferencias_conexion": ("Reconectar automáticamente", "Conexión"),
+    "preferencias_tiktok": ("Iniciar sesión", "TikTok"),
     "preferencias_inteligencia_artificial": (
         "Proveedor:", "Inteligencia artificial"),
     "preferencias_aplicaciones_ia": (
@@ -370,6 +372,10 @@ VENTANAS = (
              "espera": "No hay sesión iniciada"},
         ],
     },
+    _pagina("preferencias_tiktok", acciones=[
+        {"control": "Cerrar sesión (no hay sesión iniciada)",
+         "espera": "No hay sesión iniciada"},
+    ]),
     _pagina("preferencias_inteligencia_artificial"),
     _pagina("preferencias_aplicaciones_ia", ajustes=[
         # Desmarcada, el carril no recorre «Solo mirar» ni la lista de avisos.

@@ -1841,6 +1841,46 @@ msgstr "Retrying in {segundos} seconds (attempt {intento} of {maximo})…"
 msgid "Reintentando en {segundos} segundos (intento {intento})…"
 msgstr "Retrying in {segundos} seconds (attempt {intento})…"
 
+#: guyrapu/capture/tiktok_textos.py
+msgid "No se encontró Microsoft Edge. Instálalo para escribir en TikTok."
+msgstr "Microsoft Edge was not found. Install it to write on TikTok."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid "La ventana de Edge de Guyrapu sigue abierta. Ciérrala y vuelve a intentarlo."
+msgstr "The Guyrapu Edge window is still open. Close it and try again."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid "No hay ninguna sesión de TikTok. Iníciala en Preferencias, categoría TikTok."
+msgstr "There is no TikTok session. Sign in under Preferences, TikTok category."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid ""
+"No se pudo conectar con TikTok. Comprueba la conexión a Internet y vuelve a"
+" intentarlo."
+msgstr "Could not connect to TikTok. Check the Internet connection and try again."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid "La cuenta no está en directo en TikTok."
+msgstr "The account is not live on TikTok."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid "TikTok rechazó el mensaje."
+msgstr "TikTok rejected the message."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid ""
+"TikTok no confirmó el mensaje. Comprueba en el chat si salió antes de "
+"volver a enviarlo."
+msgstr ""
+"TikTok did not confirm the message. Check in the chat whether it was sent "
+"before sending it again."
+
+#. Traductores: {detalle} es la explicación que dio TikTok.
+#: guyrapu/capture/tiktok_textos.py
+#, python-brace-format
+msgid "TikTok rechazó el mensaje: {detalle}"
+msgstr "TikTok rejected the message: {detalle}"
+
 #. Traductores: aviso que se anuncia al transmitir a TikTok.
 #: guyrapu/capture/tiktok_vivo.py
 msgid ""
@@ -2671,6 +2711,10 @@ msgstr "Connection"
 #: guyrapu/core/categorias_preferencias.py guyrapu/restream/resumen_cuenta.py
 msgid "YouTube"
 msgstr "YouTube"
+
+#: guyrapu/core/categorias_preferencias.py
+msgid "TikTok"
+msgstr "TikTok"
 
 #. Traductores: familia de los sonidos de la inteligencia artificial.
 #: guyrapu/core/categorias_preferencias.py guyrapu/core/eventos_sonido.py
@@ -11329,6 +11373,11 @@ msgstr "Copy original message"
 
 #: guyrapu/ui/chat_acciones.py
 #, python-brace-format
+msgid "Responder a {autor}"
+msgstr "Reply to {autor}"
+
+#: guyrapu/ui/chat_acciones.py
+#, python-brace-format
 msgid "Dejar de silenciar a {autor}"
 msgstr "Unmute {autor}"
 
@@ -11728,10 +11777,11 @@ msgstr "&Accept"
 #: guyrapu/ui/metas_ventana.py guyrapu/ui/musica_ventana_acciones.py
 #: guyrapu/ui/obs_pagina_perfiles.py guyrapu/ui/palabras_bloqueadas_ventana.py
 #: guyrapu/ui/preferencias_general.py guyrapu/ui/preferencias_ia_clave.py
-#: guyrapu/ui/preferencias_transmision.py guyrapu/ui/preguntas_ventana.py
-#: guyrapu/ui/restream_pagina_cuenta.py guyrapu/ui/restream_pagina_destinos.py
-#: guyrapu/ui/restream_pagina_perfiles.py guyrapu/ui/restream_perfil.py
-#: guyrapu/ui/ventana_espera.py guyrapu/ui/voces_instalacion.py
+#: guyrapu/ui/preferencias_tiktok.py guyrapu/ui/preferencias_transmision.py
+#: guyrapu/ui/preguntas_ventana.py guyrapu/ui/restream_pagina_cuenta.py
+#: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_perfiles.py
+#: guyrapu/ui/restream_perfil.py guyrapu/ui/ventana_espera.py
+#: guyrapu/ui/voces_instalacion.py
 msgid "&Cancelar"
 msgstr "&Cancel"
 
@@ -15442,6 +15492,17 @@ msgstr "&Continue"
 msgid "Continuar"
 msgstr "Continue"
 
+#. Traductores: se agrega al motivo cuando el texto volvió al cuadro.
+#: guyrapu/ui/gui_envio_chat.py
+msgid "El texto volvió al cuadro Mensaje para el chat."
+msgstr "The text was returned to the Message for the chat box."
+
+#. Traductores: se agrega al motivo cuando el texto queda guardado para
+#. después.
+#: guyrapu/ui/gui_envio_chat.py
+msgid "El texto vuelve al cuadro cuando envíes lo que estás escribiendo."
+msgstr "The text will return to the box when you send what you are typing."
+
 #: guyrapu/ui/gui_envio_chat.py
 msgid "Mensaje enviado al chat"
 msgstr "Message sent to the chat"
@@ -16001,6 +16062,11 @@ msgstr "Message for the chat"
 #: guyrapu/ui/gui_redactar.py
 msgid "E&nviar"
 msgstr "&Send"
+
+#. Traductores: aviso al reponer un mensaje que no se envió.
+#: guyrapu/ui/gui_redactar.py
+msgid "Volvió al cuadro el mensaje que no se envió."
+msgstr "The message that was not sent was returned to the box."
 
 #. Traductores: título de la ventana para redactar.
 #: guyrapu/ui/gui_redactar.py
@@ -17829,7 +17895,7 @@ msgid "Esperando la autorización en el navegador"
 msgstr "Waiting for authorization in the browser"
 
 #. Traductores: motivo que lleva la etiqueta del botón «Cerrar sesión».
-#: guyrapu/ui/preferencias_api.py
+#: guyrapu/ui/preferencias_api.py guyrapu/ui/preferencias_tiktok.py
 msgid "No hay sesión iniciada"
 msgstr "No active session"
 
@@ -17879,11 +17945,11 @@ msgstr "OAuth client secret"
 msgid "Gu&ardar claves"
 msgstr "Save &keys"
 
-#: guyrapu/ui/preferencias_api.py
+#: guyrapu/ui/preferencias_api.py guyrapu/ui/preferencias_tiktok.py
 msgid "&Iniciar sesión"
 msgstr "S&ign in"
 
-#: guyrapu/ui/preferencias_api.py
+#: guyrapu/ui/preferencias_api.py guyrapu/ui/preferencias_tiktok.py
 msgid "Cerrar s&esión"
 msgstr "Sign &out"
 
@@ -17942,7 +18008,7 @@ msgstr ""
 msgid "Error de inicio de sesión"
 msgstr "Sign-in error"
 
-#: guyrapu/ui/preferencias_api.py
+#: guyrapu/ui/preferencias_api.py guyrapu/ui/preferencias_tiktok.py
 msgid "Sesión cerrada."
 msgstr "Signed out."
 
@@ -18891,6 +18957,72 @@ msgstr "Family"
 #: guyrapu/ui/preferencias_sonidos.py
 msgid "&Reproducir sonido"
 msgstr "&Play sound"
+
+#. Traductores: motivo que lleva la etiqueta del botón «Iniciar sesión».
+#: guyrapu/ui/preferencias_tiktok.py
+msgid "Ya hay una sesión iniciada"
+msgstr "Already signed in"
+
+#: guyrapu/ui/preferencias_tiktok.py
+msgid ""
+"Con la sesión iniciada puedes escribir en el chat de los directos de "
+"TikTok. Se inicia una vez, en una ventana de Microsoft Edge que usa solo "
+"Guyrapu."
+msgstr ""
+"When signed in, you can write in the chat of TikTok live streams. You sign "
+"in once, in a Microsoft Edge window that only Guyrapu uses."
+
+#. Traductores: {usuario} es la cuenta de TikTok con la sesión.
+#: guyrapu/ui/preferencias_tiktok.py
+#, python-brace-format
+msgid "Estado: sesión iniciada con la cuenta {usuario}."
+msgstr "Status: signed in with the account {usuario}."
+
+#: guyrapu/ui/preferencias_tiktok.py
+msgid "Estado: sesión iniciada."
+msgstr "Status: signed in."
+
+#: guyrapu/ui/preferencias_tiktok.py
+msgid "Estado: sin sesión."
+msgstr "Status: not signed in."
+
+#: guyrapu/ui/preferencias_tiktok.py
+msgid "Iniciar sesión en TikTok"
+msgstr "Sign in to TikTok"
+
+#: guyrapu/ui/preferencias_tiktok.py
+msgid "Inicia sesión en la ventana de Edge y ciérrala cuando termines."
+msgstr "Sign in in the Edge window and close it when you finish."
+
+#. Traductores: {usuario} es la cuenta de TikTok con la sesión.
+#: guyrapu/ui/preferencias_tiktok.py
+#, python-brace-format
+msgid "Sesión iniciada con la cuenta {usuario}."
+msgstr "Signed in with the account {usuario}."
+
+#: guyrapu/ui/preferencias_tiktok.py
+msgid "Sesión iniciada."
+msgstr "Signed in."
+
+#: guyrapu/ui/preferencias_tiktok.py
+msgid ""
+"No se inició sesión en TikTok. Vuelve a intentarlo y cierra la ventana de "
+"Edge después de entrar en tu cuenta."
+msgstr ""
+"TikTok sign-in was not completed. Try again and close the Edge window after"
+" signing in to your account."
+
+#: guyrapu/ui/preferencias_tiktok.py
+msgid ""
+"¿Cerrar la sesión de TikTok en Guyrapu? Para volver a escribir en el chat, "
+"tendrás que iniciar sesión otra vez."
+msgstr ""
+"Sign out of TikTok in Guyrapu? To write in the chat again, you must sign in"
+" again."
+
+#: guyrapu/ui/preferencias_tiktok.py
+msgid "Cerrar sesión de TikTok"
+msgstr "Sign out of TikTok"
 
 #: guyrapu/ui/preferencias_transmision.py
 msgid "Desactivados"
@@ -20294,65 +20426,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#: guyrapu/ui/chat_acciones.py
-#, python-brace-format
-msgid "Responder a {autor}"
-msgstr "Reply to {autor}"
-
-#. Traductores: se agrega al motivo cuando el texto volvió al cuadro.
-#: guyrapu/ui/gui_envio_chat.py
-msgid "El texto volvió al cuadro Mensaje para el chat."
-msgstr "The text was returned to the Message for the chat box."
-
-#. Traductores: se agrega al motivo cuando el texto queda guardado para
-#. después.
-#: guyrapu/ui/gui_envio_chat.py
-msgid "El texto vuelve al cuadro cuando envíes lo que estás escribiendo."
-msgstr "The text will return to the box when you send what you are typing."
-
-#. Traductores: aviso al reponer un mensaje que no se envió.
-#: guyrapu/ui/gui_redactar.py
-msgid "Volvió al cuadro el mensaje que no se envió."
-msgstr "The message that was not sent was returned to the box."
-
-#: guyrapu/capture/tiktok_textos.py
-msgid "No se encontró Microsoft Edge. Instálalo para escribir en TikTok."
-msgstr "Microsoft Edge was not found. Install it to write on TikTok."
-
-#: guyrapu/capture/tiktok_textos.py
-msgid "La ventana de Edge de Guyrapu sigue abierta. Ciérrala y vuelve a intentarlo."
-msgstr "The Guyrapu Edge window is still open. Close it and try again."
-
-#: guyrapu/capture/tiktok_textos.py
-msgid "No hay ninguna sesión de TikTok. Iníciala en Preferencias, categoría TikTok."
-msgstr "There is no TikTok session. Sign in under Preferences, TikTok category."
-
-#: guyrapu/capture/tiktok_textos.py
-msgid ""
-"No se pudo conectar con TikTok. Comprueba la conexión a Internet y vuelve a"
-" intentarlo."
-msgstr "Could not connect to TikTok. Check the Internet connection and try again."
-
-#: guyrapu/capture/tiktok_textos.py
-msgid "La cuenta no está en directo en TikTok."
-msgstr "The account is not live on TikTok."
-
-#: guyrapu/capture/tiktok_textos.py
-msgid "TikTok rechazó el mensaje."
-msgstr "TikTok rejected the message."
-
-#: guyrapu/capture/tiktok_textos.py
-msgid ""
-"TikTok no confirmó el mensaje. Comprueba en el chat si salió antes de "
-"volver a enviarlo."
-msgstr ""
-"TikTok did not confirm the message. Check in the chat whether it was sent "
-"before sending it again."
-
-#. Traductores: {detalle} es la explicación que dio TikTok.
-#: guyrapu/capture/tiktok_textos.py
-#, python-brace-format
-msgid "TikTok rechazó el mensaje: {detalle}"
-msgstr "TikTok rejected the message: {detalle}"
 

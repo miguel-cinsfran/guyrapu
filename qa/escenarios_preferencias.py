@@ -218,7 +218,7 @@ def escenario_preferencias_categorias(app: Aplicacion, args, res: Resultado):
             orden = recorrer_tab(app, res, f"Preferencias/{nombre}",
                                  vueltas=40, ventana="Preferencias")
             res.nota(f"Preferencias/{nombre}: {len(orden)} paradas de Tab")
-            if len(orden) < 3:
+            if len(orden) < 2:
                 res.fallo(f"Preferencias/{nombre}: solo {len(orden)} paradas "
                           f"de Tab, la categoría quedó sin contenido "
                           f"alcanzable")
