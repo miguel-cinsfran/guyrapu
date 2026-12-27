@@ -1966,10 +1966,17 @@ class TestDisenioComun(unittest.TestCase):
         indice = next(i for i, h in enumerate(hijos)
                       if isinstance(h, wx.StaticText) and h.GetLabel())
         rotulo, control = hijos[indice], hijos[indice + 1]
+        dx = dy = 0
+        for hijo, a, b in getattr(control.GetParent(), "_marcos", ()):
+            if hijo is control:
+                dx, dy = a, b
+                break
+        x = control.GetPosition().x - dx
+        y = control.GetPosition().y - dy
         self.assertEqual(
             rotulo.GetPosition().y + rotulo.GetSize().height,
-            control.GetPosition().y - formulario.ETIQUETA_A_CONTROL)
-        self.assertEqual(rotulo.GetPosition().x, control.GetPosition().x)
+            y - formulario.ETIQUETA_A_CONTROL)
+        self.assertEqual(rotulo.GetPosition().x, x)
         cliente = cuadro.GetClientSize()
         botones = [cuadro.btn_guardar, cuadro.btn_cancelar]
         self.assertEqual(len({b.GetPosition().y for b in botones}), 1)

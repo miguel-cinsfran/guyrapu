@@ -185,6 +185,15 @@ class TestAnteriores(unittest.TestCase):
         anunciar.assert_not_called()
 
 
+def _ancho_campo(control):
+    dx = 0
+    for hijo, a, _b in getattr(control.GetParent(), "_marcos", ()):
+        if hijo is control:
+            dx = a
+            break
+    return control.GetSize().width + 2 * dx
+
+
 class TestGeometria(unittest.TestCase):
 
     def setUp(self):
@@ -235,7 +244,7 @@ class TestGeometria(unittest.TestCase):
             + cuadro.btn_cerrar.GetSize().width), formulario.MARGEN)
         self.assertGreater(cuadro.btn_cerrar.GetPosition().y,
                            cuadro.txt_resumen.GetPosition().y)
-        self.assertEqual(cuadro.txt_resumen.GetSize().width,
+        self.assertEqual(_ancho_campo(cuadro.txt_resumen),
                          panel.GetClientSize().width - 2 * formulario.MARGEN)
 
     def _resumen(self):

@@ -45,8 +45,12 @@ GRAVEDAD_PRINCIPALES = AVISO
 GRAVEDAD_FAMILIAS = AVISO
 GRAVEDAD_COLOR_AJENO = AVISO
 GRAVEDAD_VACIO = AVISO
-
+GRAVEDAD_APLASTADO = ERROR
 UMBRAL_CONTRASTE = 4.5
+CLASES_APLASTADAS = frozenset((
+    "wxButton", "wxCheckBox", "wxRadioButton", "wxRadioBox", "wxTextCtrl",
+    "wxChoice", "wxComboBox", "wxSpinCtrl", "wxSpinCtrlDouble", "wxSpinButton",
+    "wxSlider", "wxListBox", "wxCheckListBox", "wxListCtrl", "wxListView"))
 # Casillas y opciones llevan la caja delante y los botones un borde. El texto
 # estático no dibuja borde: su medida ya es la del texto. Medido el 20/11/2026.
 RELLENO_POR_CLASE = {
@@ -294,6 +298,16 @@ def regla_color_ajeno(ventana):
             for nombre, canal, color in colores_ajenos(ventana)]
 
 
+def regla_aplastado(ventana):
+    return [
+        nuevo(ventana, GRAVEDAD_APLASTADO, "aplastado", c["nombre"],
+              f"{c['rect'][2]}×{c['rect'][3]} px, mínimo 16×16")
+        for c in visibles(ventana["controles"])
+        if c["clase"] in CLASES_APLASTADAS
+        and min(c["rect"][2], c["rect"][3]) < 16
+    ]
+
+
 def regla_vacio(ventana):
     controles = visibles(ventana["controles"])
     ancho_, alto_ = ventana["cliente"]
@@ -312,7 +326,7 @@ REGLAS = (
     regla_contraste, regla_recorte, regla_solape, regla_letra_chica,
     regla_fuera_de_pantalla, regla_casi_alineados, regla_ritmo,
     regla_margen, regla_pie, regla_principales, regla_familias,
-    regla_color_ajeno, regla_vacio,
+    regla_color_ajeno, regla_vacio, regla_aplastado,
 )
 
 

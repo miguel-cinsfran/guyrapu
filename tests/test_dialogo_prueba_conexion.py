@@ -283,6 +283,15 @@ class TestFalloDelPanel(unittest.TestCase):
         avisar.assert_not_called()
 
 
+def _ancho_campo(control):
+    dx = 0
+    for hijo, a, _b in getattr(control.GetParent(), "_marcos", ()):
+        if hijo is control:
+            dx = a
+            break
+    return control.GetSize().width + 2 * dx
+
+
 class TestGeometria(BaseCuadro):
 
     def _tamaño(self, cuadro):
@@ -311,7 +320,7 @@ class TestGeometria(BaseCuadro):
             None, "Casa", 2500, 60)
         self._tamaño(cuadro)
         panel = cuadro.btn_empezar.GetParent()
-        self.assertEqual(cuadro.txt_detalle.GetSize().width,
+        self.assertEqual(_ancho_campo(cuadro.txt_detalle),
                          panel.GetClientSize().width - 2 * formulario.MARGEN)
         self._pie(cuadro, cuadro.btn_empezar, cuadro.btn_cancelar)
         if not tema.ALTO_CONTRASTE:
@@ -325,7 +334,7 @@ class TestGeometria(BaseCuadro):
             None, _resultado(1300, pasos=pasos))
         self._tamaño(cuadro)
         panel = cuadro.btn_guardar.GetParent()
-        self.assertEqual(cuadro.txt_resultado.GetSize().width,
+        self.assertEqual(_ancho_campo(cuadro.txt_resultado),
                          panel.GetClientSize().width - 2 * formulario.MARGEN)
         self._pie(cuadro, cuadro.btn_guardar, cuadro.btn_dejar)
         if not tema.ALTO_CONTRASTE:

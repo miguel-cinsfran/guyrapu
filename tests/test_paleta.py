@@ -18,6 +18,7 @@ except Exception:
 
 from guyrapu.ui import paleta
 from guyrapu.ui import tema
+from guyrapu.ui.skin import letra
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -49,13 +50,13 @@ class TestColores(unittest.TestCase):
         self.assertEqual((_T.primary_t.Red(), _T.primary_t.Green(),
                           _T.primary_t.Blue()), (255, 255, 255))
         self.assertEqual((_T.bg.Red(), _T.bg.Green(), _T.bg.Blue()),
-                         (0xF3, 0xF6, 0xF6))
+                         (0xF1, 0xF5, 0xF5))
         self.assertEqual((_T.text.Red(), _T.text.Green(), _T.text.Blue()),
-                         (0x1C, 0x26, 0x29))
+                         (0x16, 0x21, 0x1F))
         self.assertEqual((_T.dim.Red(), _T.dim.Green(), _T.dim.Blue()),
-                         (0x56, 0x65, 0x6A))
+                         (0x51, 0x62, 0x5F))
         self.assertEqual((_T.btn.Red(), _T.btn.Green(), _T.btn.Blue()),
-                         (0xE2, 0xE8, 0xE8))
+                         (255, 255, 255))
 
     def test_contraste_de_cada_par(self):
         for texto in (_T.text, _T.dim, _T.accent, _T.red):
@@ -64,22 +65,30 @@ class TestColores(unittest.TestCase):
                     self.assertGreaterEqual(_relacion(texto, fondo), 4.5)
         self.assertGreaterEqual(_relacion(_T.primary_t, _T.primary), 4.5)
         self.assertGreaterEqual(_relacion(_T.btn_t, _T.btn), 4.5)
+        for color in (_T.edge_control, _T.accent):
+            for fondo in (_T.bg, _T.field, _T.soft):
+                with self.subTest(color=color, fondo=fondo):
+                    self.assertGreaterEqual(_relacion(color, fondo), 3)
 
     def test_valores_oscuros(self):
         self.addCleanup(tema.usar_paleta, False)
         tema.usar_paleta(True)
         esperados = {
-            "bg": (0x16, 0x1C, 0x1E),
-            "surface": (0x1F, 0x27, 0x29),
-            "field": (0x25, 0x2E, 0x31),
-            "text": (0xE6, 0xED, 0xEE),
-            "dim": (0xA3, 0xB1, 0xB5),
+            "bg": (0x12, 0x1A, 0x1B),
+            "surface": (0x12, 0x1A, 0x1B),
+            "field": (0x1B, 0x25, 0x26),
+            "text": (0xE8, 0xF0, 0xEF),
+            "dim": (0xA5, 0xB6, 0xB4),
             "accent": (0x5C, 0xCF, 0xC0),
             "red": (0xFF, 0x8F, 0x85),
-            "btn": (0x2F, 0x3A, 0x3D),
-            "btn_t": (0xE6, 0xED, 0xEE),
+            "btn": (0x1B, 0x25, 0x26),
+            "btn_t": (0xE8, 0xF0, 0xEF),
             "primary": (0x5C, 0xCF, 0xC0),
-            "primary_t": (0x0A, 0x1F, 0x1C),
+            "primary_t": (0x06, 0x21, 0x1D),
+            "edge": (0x2E, 0x3C, 0x3E),
+            "edge_control": (0x6F, 0x85, 0x87),
+            "soft": (0x1F, 0x3B, 0x39),
+            "off": (0x74, 0x88, 0x8B),
         }
         for papel, rgb in esperados.items():
             color = getattr(_T, papel)
@@ -95,11 +104,16 @@ class TestColores(unittest.TestCase):
                     self.assertGreaterEqual(_relacion(texto, fondo), 4.5)
         self.assertGreaterEqual(_relacion(_T.primary_t, _T.primary), 4.5)
         self.assertGreaterEqual(_relacion(_T.btn_t, _T.btn), 4.5)
+        for color in (_T.edge_control, _T.accent):
+            for fondo in (_T.bg, _T.field, _T.soft):
+                with self.subTest(color=color, fondo=fondo):
+                    self.assertGreaterEqual(_relacion(color, fondo), 3)
 
     def test_usar_paleta_vuelve_a_la_clara_en_cualquier_orden(self):
         self.addCleanup(tema.usar_paleta, False)
         papeles = ("bg", "surface", "field", "text", "dim", "accent", "red",
-                   "btn", "btn_t", "primary", "primary_t")
+                   "btn", "btn_t", "primary", "primary_t", "edge",
+                   "edge_control", "soft", "off")
         clara = {papel: getattr(_T, papel) for papel in papeles}
         for _ in range(2):
             tema.usar_paleta(False)
@@ -176,7 +190,7 @@ class TestPintarVentana(unittest.TestCase):
         self.assertEqual((dialogo.GetBackgroundColour().Red(),
                           dialogo.GetBackgroundColour().Green(),
                           dialogo.GetBackgroundColour().Blue()),
-                         (0x16, 0x1C, 0x1E))
+                         (0x12, 0x1A, 0x1B))
         self.assertEqual(dialogo.GetForegroundColour(), _T.text)
         self.assertEqual(self.campo.GetBackgroundColour(), _T.field)
         self.assertEqual(self.boton.GetBackgroundColour(), _T.btn)
@@ -198,7 +212,7 @@ class TestPintarVentana(unittest.TestCase):
                    self.casilla.GetForegroundColour())
         self.assertEqual(antes, despues)
 
-    def test_texto_boton_y_titulo_quedan_en_la_letra_base(self):
+    def test_texto_boton_y_titulo_toman_la_letra_nueva(self):
         dialogo = wx.Dialog(None, title="Prueba", name="DialogoLetra")
         self.addCleanup(destruir, dialogo)
         panel = wx.Panel(dialogo, name="Panel")
@@ -206,15 +220,19 @@ class TestPintarVentana(unittest.TestCase):
         boton = wx.Button(panel, label="&Aceptar", name="Aceptar")
         titulo = wx.StaticText(panel, label="Grupo", name="Grupo")
         tema._titulo(titulo)
-        base = _puntos_base()
-        de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
         paleta.pintar_ventana(dialogo)
-        for control in (texto, boton, titulo):
+        esperadas = (
+            (texto, letra.fuente(16)),
+            (boton, letra.fuente(15, True)),
+            (titulo, letra.fuente(16, True)),
+        )
+        for control, esperada in esperadas:
             with self.subTest(control=control.GetName()):
                 self.assertAlmostEqual(
-                    control.GetFont().GetFractionalPointSize(), base)
+                    control.GetFont().GetFractionalPointSize(),
+                    esperada.GetFractionalPointSize())
                 self.assertEqual(control.GetFont().GetFaceName(),
-                                 de_sistema.GetFaceName())
+                                 esperada.GetFaceName())
         self.assertEqual(titulo.GetFont().GetWeight(), wx.FONTWEIGHT_BOLD)
 
     def test_boton_con_etiqueta_larga_actualiza_su_minimo_al_ideal(self):
@@ -233,7 +251,7 @@ class TestPintarVentana(unittest.TestCase):
         self.assertGreaterEqual(boton.GetSize().width, ideal.width)
         self.assertGreaterEqual(boton.GetSize().height, ideal.height)
 
-    def test_control_con_tamanio_propio_queda_igual(self):
+    def test_control_con_tamanio_propio_pasa_a_letra_de_titulo(self):
         dialogo = wx.Dialog(None, title="Prueba", name="DialogoPropio")
         self.addCleanup(destruir, dialogo)
         etiqueta = wx.StaticText(dialogo, label="Propio", name="Propio")
@@ -241,10 +259,11 @@ class TestPintarVentana(unittest.TestCase):
         fuente.SetFractionalPointSize(14)
         etiqueta.SetFont(fuente)
         paleta.pintar_ventana(dialogo)
+        esperada = letra.fuente(20)
         self.assertAlmostEqual(
-            etiqueta.GetFont().GetFractionalPointSize(), 14)
-        self.assertEqual(etiqueta.GetFont().GetFaceName(),
-                         fuente.GetFaceName())
+            etiqueta.GetFont().GetFractionalPointSize(),
+            esperada.GetFractionalPointSize())
+        self.assertEqual(etiqueta.GetFont().GetFaceName(), esperada.GetFaceName())
 
     def test_lista_marcada_conserva_el_tamanio_del_sistema(self):
         dialogo = wx.Dialog(None, title="Prueba", name="DialogoLista")
@@ -266,7 +285,8 @@ class TestPintarVentana(unittest.TestCase):
         paleta.pintar_ventana(dialogo)
         self.assertAlmostEqual(etiqueta.GetFont().GetFractionalPointSize(),
                                primera)
-        self.assertAlmostEqual(primera, _puntos_base())
+        self.assertAlmostEqual(
+            primera, letra.fuente(16).GetFractionalPointSize())
 
     def test_con_alto_contraste_agranda_la_letra_igual(self):
         dialogo = wx.Dialog(None, title="Prueba", name="DialogoContraste")
@@ -490,7 +510,6 @@ class TestPintarVentanaPapeles(unittest.TestCase):
             self.panel, label="Grupo", name="Grupo")
         tema._titulo(self.titulo_grupo)
         self.hijo = wx.StaticText(self.panel, label="hijo", name="Hijo")
-        self.fuente_hijo = self.hijo.GetFont()
         self.deslizador = wx.Slider(self.panel, name="Deslizador")
         self.addCleanup(destruir, dialogo)
         return dialogo
@@ -518,11 +537,12 @@ class TestPintarVentanaPapeles(unittest.TestCase):
         self.assertEqual(self.titulo_grupo.GetForegroundColour(), _T.accent)
         self.assertTrue(self.titulo_grupo.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD)
         fuente = self.hijo.GetFont()
+        esperada = letra.fuente(16)
         self.assertAlmostEqual(fuente.GetFractionalPointSize(),
-                               _puntos_base())
-        self.assertEqual(fuente.GetFaceName(), self.fuente_hijo.GetFaceName())
-        self.assertEqual(fuente.GetWeight(), self.fuente_hijo.GetWeight())
-        self.assertEqual(fuente.GetStyle(), self.fuente_hijo.GetStyle())
+                               esperada.GetFractionalPointSize())
+        self.assertEqual(fuente.GetFaceName(), esperada.GetFaceName())
+        self.assertEqual(fuente.GetWeight(), esperada.GetWeight())
+        self.assertEqual(fuente.GetStyle(), esperada.GetStyle())
 
     def test_deslizador_con_fondo_del_padre(self):
         dialogo = self._dialogo()
@@ -539,16 +559,16 @@ class TestPintarVentanaPapeles(unittest.TestCase):
         titulo = wx.StaticText(panel, label="Grupo", name="Grupo")
         tema._titulo(titulo)
         hijo = wx.StaticText(panel, label="hijo", name="Hijo")
-        fuente_hijo = hijo.GetFont()
         paleta.pintar_ventana(dialogo)
         self.assertEqual(titulo.GetForegroundColour(), _T.accent)
         self.assertTrue(titulo.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD)
         fuente = hijo.GetFont()
+        esperada = letra.fuente(16)
         self.assertAlmostEqual(fuente.GetFractionalPointSize(),
-                               _puntos_base())
-        self.assertEqual(fuente.GetFaceName(), fuente_hijo.GetFaceName())
-        self.assertEqual(fuente.GetWeight(), fuente_hijo.GetWeight())
-        self.assertEqual(fuente.GetStyle(), fuente_hijo.GetStyle())
+                               esperada.GetFractionalPointSize())
+        self.assertEqual(fuente.GetFaceName(), esperada.GetFaceName())
+        self.assertEqual(fuente.GetWeight(), esperada.GetWeight())
+        self.assertEqual(fuente.GetStyle(), esperada.GetStyle())
 
 
 class TestVentanasPintadas(unittest.TestCase):

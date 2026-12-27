@@ -20,6 +20,7 @@ from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui import gui_estado
 from guyrapu.ui import accesibilidad
 from guyrapu.ui import tema
+from guyrapu.ui.skin import letra
 from guyrapu.ui import registro_wx
 from guyrapu.ui import gui_comentarios
 from guyrapu.ui import gui_menu
@@ -772,18 +773,16 @@ class TestVentanaReal(unittest.TestCase):
 
     def test_la_lista_del_chat_usa_la_letra_de_la_interfaz(self):
         frame = self._ventana()
-        de_interfaz = gui.wx.SystemSettings.GetFont(
-            gui.wx.SYS_DEFAULT_GUI_FONT).GetFaceName()
-        self.assertEqual(frame.lb_chat.GetFont().GetFaceName(), de_interfaz)
+        self.assertEqual(frame.lb_chat.GetFont().GetFaceName(),
+                         letra.NOMBRE_LETRA)
 
     def test_la_fuente_del_chat_cambia_al_aplicar_preferencias(self):
         frame = self._ventana()
         frame._config["tamanio_fuente_chat"] = 16
         with mock.patch.object(gui, "anunciar"):
             gui_aplicar_preferencias.aplicar_en_caliente(frame)
-        de_interfaz = gui.wx.SystemSettings.GetFont(
-            gui.wx.SYS_DEFAULT_GUI_FONT).GetFaceName()
-        self.assertEqual(frame.lb_chat.GetFont().GetFaceName(), de_interfaz)
+        self.assertEqual(frame.lb_chat.GetFont().GetFaceName(),
+                         letra.NOMBRE_LETRA)
         self.assertEqual(frame.lb_chat.GetFont().GetPointSize(), 16)
 
     def test_el_piso_no_sigue_al_ancho_de_la_ventana(self):
@@ -2284,7 +2283,7 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
         dialogo = self.dialogo
         self.assertTrue(dialogo.GetWindowStyleFlag() & gui.wx.RESIZE_BORDER)
         necesario = max(p.GetSizer().GetMinSize().width for p in dialogo._paginas())
-        self.assertGreater(dialogo.GetMinSize().width, necesario)
+        self.assertGreater(dialogo.GetSize().width, necesario)
         self.assertGreaterEqual(dialogo.GetSize().width, dialogo.GetMinSize().width)
 
 

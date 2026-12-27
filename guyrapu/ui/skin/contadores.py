@@ -1,0 +1,179 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Contadores nativos y sus flechas, con el borde recortado."""
+
+from __future__ import annotations
+
+import ctypes
+from ctypes import wintypes
+
+import wx
+
+from guyrapu.core import diagnostico
+from guyrapu.ui.skin import campos, letra, lienzo
+from guyrapu.ui.tema import _T
+
+logger = diagnostico.obtener_logger(__name__)
+_USER32 = None
+_GDI32 = None
+_UXTHEME = None
+
+
+def _user32():
+    global _USER32
+    if _USER32 is None:
+        _USER32 = ctypes.WinDLL("user32", use_last_error=True)
+    return _USER32
+
+
+def _gdi32():
+    global _GDI32
+    if _GDI32 is None:
+        _GDI32 = ctypes.WinDLL("gdi32", use_last_error=True)
+    return _GDI32
+
+
+def _uxtheme():
+    global _UXTHEME
+    if _UXTHEME is None:
+        _UXTHEME = ctypes.WinDLL("uxtheme", use_last_error=True)
+    return _UXTHEME
+
+
+def _send_message(w):
+    user32 = _user32()
+    user32.SendMessageW.argtypes = [
+        wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p]
+    user32.SendMessageW.restype = ctypes.c_ssize_t
+    return user32.SendMessageW(w.GetHandle(), 0x46A, 0, None)
+
+
+def _recortar(w, handle) -> None:
+    """Recorta la zona visible del campo interno para quitar su línea de borde."""
+    user32 = _user32()
+    gdi32 = _gdi32()
+    user32.GetClientRect.argtypes = [
+        wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user32.GetClientRect.restype = wintypes.BOOL
+    rect = wintypes.RECT()
+    if not user32.GetClientRect(handle, ctypes.byref(rect)):
+        raise OSError("GetClientRect devolvió falso")
+    borde = w.FromDIP(2)
+    gdi32.CreateRectRgn.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int]
+    gdi32.CreateRectRgn.restype = wintypes.HRGN
+    region = gdi32.CreateRectRgn(
+        borde, borde, rect.right, rect.bottom - borde)
+    if not region:
+        raise OSError("CreateRectRgn devolvió cero")
+    user32.SetWindowRgn.argtypes = [
+        wintypes.HWND, wintypes.HRGN, wintypes.BOOL]
+    user32.SetWindowRgn.restype = ctypes.c_int
+    if not user32.SetWindowRgn(handle, region, True):
+        gdi32.DeleteObject.argtypes = [wintypes.HGDIOBJ]
+        gdi32.DeleteObject.restype = wintypes.BOOL
+        gdi32.DeleteObject(region)
+        raise OSError("SetWindowRgn devolvió falso")
+
+
+def _recortar_despues(w) -> None:
+    try:
+        if lienzo.sigue(w):
+            w._recorta()
+    except Exception as exc:
+        logger.warning("No se pudo recortar el contador: %s", exc)
+
+
+def _al_redimensionar(w, evento) -> None:
+    evento.Skip()
+    wx.CallAfter(_recortar_despues, w)
+
+
+def _sin_borde_contador(w) -> None:
+    handle = wintypes.HWND(_send_message(w))
+    if not handle.value:
+        raise OSError("no se encontró el campo del contador")
+    uxtheme = _uxtheme()
+    uxtheme.SetWindowTheme.argtypes = [
+        wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR]
+    uxtheme.SetWindowTheme.restype = ctypes.c_long
+    uxtheme.SetWindowTheme(handle, "", "")
+    w._recorta = lambda: _recortar(w, handle)
+    w.Bind(wx.EVT_SIZE, lambda evento: _al_redimensionar(w, evento))
+    w._recorta()
+
+
+def medir_contador(w) -> None:
+    """Prepara un wx.SpinCtrl: borde recortado y marco del padre."""
+    try:
+        _sin_borde_contador(w)
+        fuente_actual = w.GetFont()
+        if not w.UseBackgroundColour():
+            w.SetBackgroundColour(_T.field)
+        if not w.UseForegroundColour():
+            w.SetForegroundColour(_T.text)
+        w.SetFont(letra.fuente(
+            20 if fuente_actual.GetFractionalPointSize() > 12 else 16,
+            fuente_actual.GetNumericWeight() > 500))
+        w.InvalidateBestSize()
+        alto = max(w.GetBestSize().height,
+                   w.FromDIP(36) - 2 * w.FromDIP(3))
+        campos.enmarcar(w, 10, 3, estilo=False, alto=alto)
+    except Exception as exc:
+        lienzo.fallo(w, "el contador", exc)
+
+
+def medir_doble(w) -> None:
+    """Prepara un wx.SpinCtrlDouble y el campo de texto de adentro."""
+    try:
+        w.SetFont(letra.fuente(16))
+        w.InvalidateBestSize()
+        alto = max(w.GetBestSize().height,
+                   w.FromDIP(36) - 2 * w.FromDIP(5))
+        campos.enmarcar(w, 10, 5, alto=alto)
+        for hijo in w.GetChildren():
+            hijo._medido = True
+            if isinstance(hijo, wx.TextCtrl):
+                if not hijo.UseBackgroundColour():
+                    hijo.SetBackgroundColour(_T.field)
+                if not hijo.UseForegroundColour():
+                    hijo.SetForegroundColour(_T.text)
+                hijo.SetFont(letra.fuente(16))
+                hijo.SetWindowStyleFlag(
+                    (hijo.GetWindowStyleFlag() & ~wx.BORDER_MASK)
+                    | wx.BORDER_NONE)
+    except Exception as exc:
+        lienzo.fallo(w, "el contador decimal", exc)
+
+
+def _pintar_flechas(w, dc, gc, tamano) -> None:
+    gc.SetPen(wx.TRANSPARENT_PEN)
+    gc.SetBrush(wx.Brush(_T.field))
+    gc.DrawRectangle(0, 0, tamano.x, tamano.y)
+    flecha = w.FromDIP(12)
+    color = _T.text if w.IsEnabled() else _T.off
+    x = (tamano.x - flecha) // 2
+    lienzo.flecha(gc, x, tamano.y // 4 - flecha // 2, flecha, color,
+                  arriba=True)
+    lienzo.flecha(gc, x, tamano.y * 3 // 4 - flecha // 2, flecha, color)
+
+
+def dibujar_flechas(w) -> None:
+    """Dibuja las dos flechas de un botón de contador."""
+    lienzo.lienzo(w, lambda dc, gc, tamano:
+                  _pintar_flechas(w, dc, gc, tamano))
+    lienzo.al_cambiar(w, *lienzo.RATON, *lienzo.FOCO)
+
+
+def dibujar_contador(w) -> None:
+    """Dibuja las flechas del contador y vuelve a recortar su campo."""
+    dibujar_flechas(w)
+    _recortar_despues(w)
+
+
+def medir_nada(w) -> None:
+    return None
+
+
+def dibujar_nada(w) -> None:
+    return None

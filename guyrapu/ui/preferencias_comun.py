@@ -115,7 +115,12 @@ def mostrar_control(control, visible, foco):
     control.Show(visible)
     sizer = control.GetContainingSizer()
     if sizer is not None:
-        sizer.Show(control, visible)
+        sizer.Show(control, visible, recursive=True)
+    marco = getattr(control, "_marco_sizer", None)
+    exterior = getattr(control, "_marco_exterior", None)
+    if marco is not None and exterior is not None:
+        exterior.Show(marco, visible)
+    control.GetParent().Layout()
 
 
 class CampoEstado(wx.TextCtrl):

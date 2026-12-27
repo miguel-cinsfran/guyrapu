@@ -1,0 +1,340 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas de dibujo de cada pieza, del cierre y del botón principal."""
+
+import unittest
+from unittest import mock
+
+import wx
+
+from guyrapu.ui import paleta, tema
+from guyrapu.ui.skin import lienzo, vestir
+from guyrapu.ui.tema import _T
+from tests.ventanas_prueba import app_de_prueba, destruir
+
+
+def _rgb(color):
+    return (color.Red(), color.Green(), color.Blue())
+
+
+def _capturar(control):
+    ancho, alto = control.GetSize()
+    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
+    dc = wx.MemoryDC(bitmap)
+    dc.SetBackground(wx.Brush(lienzo.fondo_de(control)))
+    dc.Clear()
+    dc.SetBackgroundMode(wx.TRANSPARENT)
+    gc = wx.GraphicsContext.Create(dc)
+    with mock.patch.object(wx, "GetMousePosition",
+                           return_value=wx.Point(-10000, -10000)):
+        control._pintar_skin(dc, gc, wx.Size(max(1, ancho), max(1, alto)))
+    del gc
+    dc.SelectObject(wx.NullBitmap)
+    return bitmap.ConvertToImage()
+
+
+def _tiene_color(imagen, color, tolerancia=0):
+    buscado = _rgb(color)
+    for y in range(imagen.GetHeight()):
+        for x in range(imagen.GetWidth()):
+            pixel = (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                     imagen.GetBlue(x, y))
+            if all(abs(a - b) <= tolerancia for a, b in zip(pixel, buscado)):
+                return True
+    return False
+
+
+def _pixeles(imagen):
+    return [imagen.GetData()]
+
+
+class TestPiezas(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.dialogo = wx.Dialog(None, title="Dibujo", name="DialogoDibujo",
+                                 size=(900, 700))
+        panel = wx.Panel(self.dialogo, name="PanelDibujo")
+        grilla = wx.FlexGridSizer(cols=2, hgap=10, vgap=10)
+        self.controles = {}
+        self._crear_controles(panel, grilla)
+        panel.SetSizer(grilla)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND | wx.ALL, 10)
+        self.dialogo.SetSizer(marco)
+        self.addCleanup(destruir, self.dialogo)
+        self.dialogo.Show()
+        self.dialogo.Layout()
+        wx.Yield()
+        paleta.pintar_ventana(self.dialogo)
+        self.dialogo.Layout()
+        wx.Yield()
+
+    def _crear_controles(self, panel, grilla):
+        c = self.controles
+        c["casillas"] = wx.CheckListBox(
+            panel, choices=["Uno", "Dos"], name="Casillas")
+        c["casillas"].Check(0)
+        c["casillas"].SetSelection(0)
+        c["lista"] = wx.ListBox(panel, choices=["Uno", "Dos"], name="Lista")
+        c["lista"].SetSelection(0)
+        c["tabla"] = wx.ListCtrl(panel, style=wx.LC_REPORT, name="Tabla")
+        c["tabla"].InsertColumn(0, "Columna")
+        c["tabla"].InsertItem(0, "Fila")
+        c["tabla"].InsertItem(1, "Otra")
+        c["tabla"].SetItemState(0, wx.LIST_STATE_SELECTED,
+                                wx.LIST_STATE_SELECTED)
+        c["combo"] = wx.ComboBox(
+            panel, value="Uno", choices=["Uno", "Dos"],
+            style=wx.CB_DROPDOWN, name="Combo")
+        c["desplegable"] = wx.Choice(
+            panel, choices=["Uno", "Dos"], name="Desplegable")
+        c["desplegable"].SetSelection(0)
+        c["decimal"] = wx.SpinCtrlDouble(
+            panel, min=0, max=10, initial=1.5, inc=0.1, name="Decimal")
+        c["contador"] = wx.SpinCtrl(
+            panel, min=0, max=10, initial=3, name="Contador")
+        c["campo"] = wx.TextCtrl(panel, value="texto", name="Campo")
+        c["etiqueta"] = wx.StaticText(panel, label="Texto", name="Etiqueta")
+        c["boton"] = wx.Button(panel, label="&Aceptar", name="Boton")
+        c["casilla"] = wx.CheckBox(panel, label="&Casilla", name="Casilla")
+        c["opcion"] = wx.RadioButton(
+            panel, label="&Opción", name="Opcion")
+        c["grupo"] = wx.RadioBox(
+            panel, label="Grupo", choices=["Uno", "Dos"], name="Grupo")
+        c["deslizador"] = wx.Slider(
+            panel, value=40, minValue=0, maxValue=100, name="Deslizador")
+        c["medidor"] = wx.Gauge(panel, range=100, name="Medidor")
+        c["medidor"].SetValue(30)
+        c["cuaderno"] = wx.Notebook(panel, name="Cuaderno")
+        c["cuaderno"].AddPage(
+            wx.Panel(c["cuaderno"], name="Pagina"), "Pestaña")
+        c["flecha"] = next(
+            hijo for hijo in c["decimal"].GetChildren()
+            if isinstance(hijo, wx.SpinButton))
+        for nombre, control in c.items():
+            if nombre != "flecha":
+                grilla.Add(control, 1, wx.EXPAND)
+
+    def _representante(self, clases):
+        nombres = {
+            wx.CheckListBox: "casillas", wx.ListBox: "lista",
+            wx.ListCtrl: "tabla", wx.ComboBox: "combo",
+            wx.Choice: "desplegable", wx.SpinCtrlDouble: "decimal",
+            wx.SpinCtrl: "contador", wx.SpinButton: "flecha",
+            wx.TextCtrl: "campo", wx.StaticText: "etiqueta",
+            wx.Button: "boton", wx.CheckBox: "casilla",
+            wx.RadioButton: "opcion", wx.RadioBox: "grupo",
+            wx.Slider: "deslizador", wx.Gauge: "medidor",
+            wx.Notebook: "cuaderno",
+        }
+        for clase, nombre in nombres.items():
+            if clase in clases:
+                return self.controles[nombre]
+        self.fail(f"Sin representante para {clases}")
+
+    def test_cada_pieza_tiene_medir_y_dibujar_y_su_control(self):
+        for clases, medir, dibujar in vestir.PIEZAS:
+            with self.subTest(clases=clases):
+                self.assertIsInstance(clases, tuple, str(clases))
+                self.assertTrue(all(isinstance(c, type) for c in clases),
+                                str(clases))
+                self.assertTrue(callable(medir), str(clases))
+                self.assertTrue(callable(dibujar), str(clases))
+                control = self._representante(clases)
+                self.assertTrue(getattr(control, "_medido", False),
+                                f"sin medir: {clases}")
+                self.assertTrue(getattr(control, "_vestido", False),
+                                f"sin vestir: {clases}")
+
+    def test_cada_pieza_con_pintor_dibuja_sus_estados(self):
+        for clases, _medir, _dibujar in vestir.PIEZAS:
+            with self.subTest(clases=clases):
+                control = self._representante(clases)
+                if not getattr(control, "_pintar_skin", None):
+                    self._verificar_nativo(control)
+                    continue
+                self._verificar_estados(control, clases[0])
+
+    def _verificar_nativo(self, control):
+        if isinstance(control, wx.TextCtrl):
+            self.assertEqual(control.GetBackgroundColour(), _T.field)
+            self.assertEqual(control.GetForegroundColour(), _T.text)
+            for hijo in control.GetChildren():
+                self.assertEqual(hijo.GetForegroundColour(), _T.text)
+        elif isinstance(control, wx.StaticText):
+            self.assertEqual(control.GetForegroundColour(), _T.text)
+        else:
+            for hijo in control.GetChildren():
+                if isinstance(hijo, wx.TextCtrl):
+                    self.assertEqual(hijo.GetBackgroundColour(), _T.field)
+                    self.assertEqual(hijo.GetForegroundColour(), _T.text)
+
+    def _exigir(self, condicion, control, papel):
+        if not condicion:
+            self.fail(f"{type(control).__name__} sin píxel de {papel}")
+
+    def _verificar_estados(self, control, clase):
+        if isinstance(control, (wx.Button, wx.CheckBox, wx.RadioButton)):
+            if isinstance(control, wx.Button):
+                self._exigir(_tiene_color(_capturar(control), _T.field),
+                             control, "_T.field")
+                control.Enable(False)
+                apagado = _capturar(control)
+                self._exigir(_tiene_color(apagado, _T.edge) or
+                             _tiene_color(apagado, _T.off),
+                             control, "_T.edge o _T.off")
+            elif isinstance(control, wx.CheckBox):
+                control.SetValue(False)
+                self._exigir(_tiene_color(_capturar(control), _T.field),
+                             control, "_T.field")
+                control.SetValue(True)
+                self._exigir(_tiene_color(_capturar(control), _T.accent),
+                             control, "_T.accent")
+                control.Enable(False)
+                self._exigir(_tiene_color(_capturar(control), _T.off),
+                             control, "_T.off")
+            else:
+                self._exigir(_tiene_color(_capturar(control), _T.field),
+                             control, "_T.field")
+                control.SetValue(True)
+                self._exigir(_tiene_color(_capturar(control), _T.accent),
+                             control, "_T.accent")
+                control.Enable(False)
+                self._exigir(_tiene_color(_capturar(control), _T.off),
+                             control, "_T.off")
+            control.Enable(True)
+            return
+        if isinstance(control, wx.CheckListBox):
+            self._exigir(_tiene_color(_capturar(control), _T.soft),
+                         control, "_T.soft")
+            self._exigir(_tiene_color(_capturar(control), _T.accent),
+                         control, "_T.accent")
+            control.Enable(False)
+            self._exigir(_tiene_color(_capturar(control), _T.off) or
+                         _tiene_color(_capturar(control), _T.edge),
+                         control, "_T.off o _T.edge")
+            control.Enable(True)
+            return
+        if isinstance(control, (wx.ListBox, wx.ListCtrl)):
+            self._exigir(_tiene_color(_capturar(control), _T.soft),
+                         control, "_T.soft")
+            self._exigir(_tiene_color(_capturar(control), _T.field) or
+                         _tiene_color(_capturar(control), _T.bg),
+                         control, "_T.field o _T.bg")
+            control.Enable(False)
+            self._exigir(_tiene_color(_capturar(control), _T.off) or
+                         _tiene_color(_capturar(control), _T.edge),
+                         control, "_T.off o _T.edge")
+            control.Enable(True)
+            return
+        if isinstance(control, (wx.Choice, wx.ComboBox)):
+            self._exigir(_tiene_color(_capturar(control), _T.field),
+                         control, "_T.field")
+            control.Enable(False)
+            self._exigir(_tiene_color(_capturar(control), _T.off) or
+                         _tiene_color(_capturar(control), _T.edge),
+                         control, "_T.off o _T.edge")
+            control.Enable(True)
+            return
+        if isinstance(control, (wx.SpinCtrl, wx.SpinButton)):
+            self._exigir(_tiene_color(_capturar(control), _T.field),
+                         control, "_T.field")
+            control.Enable(False)
+            self._exigir(_tiene_color(_capturar(control), _T.off),
+                         control, "_T.off")
+            control.Enable(True)
+            return
+        if isinstance(control, (wx.Slider, wx.Gauge)):
+            self._exigir(_tiene_color(_capturar(control), _T.accent),
+                         control, "_T.accent")
+            control.Enable(False)
+            self._exigir(_tiene_color(_capturar(control), _T.off),
+                         control, "_T.off")
+            control.Enable(True)
+            return
+        if isinstance(control, wx.RadioBox):
+            self._exigir(_tiene_color(_capturar(control), _T.accent),
+                         control, "_T.accent")
+            self._exigir(_tiene_color(_capturar(control), _T.edge,
+                                      tolerancia=40),
+                         control, "_T.edge")
+            return
+        if isinstance(control, wx.Notebook):
+            self._exigir(_tiene_color(_capturar(control), _T.accent),
+                         control, "_T.accent")
+            self._exigir(_tiene_color(_capturar(control), _T.text),
+                         control, "_T.text")
+
+
+class TestComportamientos(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def test_p9_cerrar_con_repintado_pendiente_no_da_error(self):
+        dialogo = wx.Dialog(None, title="Cierre", name="DialogoCierre")
+        panel = wx.Panel(dialogo, name="PanelP9")
+        casilla = wx.CheckBox(panel, label="Marcar", name="Casilla")
+        panel.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        panel.GetSizer().Add(casilla, 0, wx.ALL, 10)
+        dialogo.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        dialogo.GetSizer().Add(panel, 1, wx.EXPAND)
+        paleta.pintar_ventana(dialogo)
+        evento = wx.CommandEvent(wx.EVT_CHECKBOX.typeId, casilla.GetId())
+        evento.SetEventObject(casilla)
+        with mock.patch.object(lienzo.wx, "CallAfter") as diferir:
+            casilla.GetEventHandler().ProcessEvent(evento)
+            self.assertTrue(casilla.IsFrozen())
+            self.assertTrue(diferir.called)
+            pendiente = diferir.call_args
+        destruir(dialogo)
+        pendiente.args[0](*pendiente.args[1:])
+        self.assertTrue(True)
+
+    def test_p9_evento_normal_descongela_y_repinta(self):
+        dialogo = wx.Dialog(None, title="Cierre dos", name="DialogoCierreDos")
+        panel = wx.Panel(dialogo, name="PanelP9b")
+        casilla = wx.CheckBox(panel, label="Marcar", name="Casilla")
+        panel.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        panel.GetSizer().Add(casilla, 0, wx.ALL, 10)
+        dialogo.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        dialogo.GetSizer().Add(panel, 1, wx.EXPAND)
+        self.addCleanup(destruir, dialogo)
+        paleta.pintar_ventana(dialogo)
+        evento = wx.CommandEvent(wx.EVT_CHECKBOX.typeId, casilla.GetId())
+        evento.SetEventObject(casilla)
+        casilla.GetEventHandler().ProcessEvent(evento)
+        wx.Yield()
+        self.assertFalse(casilla.IsFrozen())
+
+    def test_p10_principal_aunque_se_marque_despues_de_pintar(self):
+        dialogo = wx.Dialog(None, title="Principal",
+                            name="DialogoPrincipalBoton")
+        panel = wx.Panel(dialogo, name="PanelP10")
+        boton = wx.Button(panel, label="&Guardar", name="Guardar")
+        apagado = wx.Button(panel, label="&Otro", name="Otro")
+        panel.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        panel.GetSizer().Add(boton, 0, wx.ALL, 10)
+        panel.GetSizer().Add(apagado, 0, wx.ALL, 10)
+        dialogo.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        dialogo.GetSizer().Add(panel, 1, wx.EXPAND)
+        self.addCleanup(destruir, dialogo)
+        dialogo.Show()
+        dialogo.Layout()
+        wx.Yield()
+        paleta.pintar_ventana(dialogo)
+        imagen_normal = _capturar(boton)
+        self.assertTrue(_tiene_color(imagen_normal, _T.field))
+        tema.boton_principal(boton)
+        self.assertTrue(_tiene_color(_capturar(boton), _T.primary))
+        encendido = _capturar(apagado)
+        apagado.Enable(False)
+        apagada = _capturar(apagado)
+        self.assertNotEqual(_pixeles(encendido), _pixeles(apagada))
+        self.assertTrue(_tiene_color(apagada, _T.edge) or
+                        _tiene_color(apagada, _T.off))
+
+
+if __name__ == "__main__":
+    unittest.main()

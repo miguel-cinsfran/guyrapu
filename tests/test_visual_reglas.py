@@ -30,8 +30,8 @@ def control(**cambios):
     datos = {
         "id": 0, "padre": None, "clase": "wxStaticText", "nombre": "Etiqueta",
         "etiqueta": "Texto", "rect": [20, 20, 100, 24], "visible": True,
-        "habilitado": True, "enfocable": True, "fg": "#1C2629",
-        "bg": "#F3F6F6", "fuente": dict(FUENTE), "texto_px": [30, 12],
+        "habilitado": True, "enfocable": True, "fg": "#16211F",
+        "bg": "#F1F5F5", "fuente": dict(FUENTE), "texto_px": [30, 12],
     }
     datos.update(cambios)
     return datos
@@ -498,20 +498,20 @@ class TestColorAjeno(Base):
 class TestColorAjenoOscuro(Base):
 
     def test_p1_la_captura_oscura_usa_la_paleta_y_el_sistema_oscuros(self):
-        for color in ("#161C1E", "#191919", "#1C1C1C"):
+        for color in ("#121A1B", "#191919", "#1C1C1C"):
             with self.subTest(color=color):
                 ventana = muestra(
-                    [control(fg="#E6EDEE", bg=color)], apariencia="oscura")
+                    [control(fg="#E8F0EF", bg=color)], apariencia="oscura")
                 self.assertIsNone(self.uno(ventana, "color_ajeno"))
 
     def test_p2_sin_apariencia_o_clara_se_juzga_con_la_paleta_clara(self):
         for cambios in ({}, {"apariencia": "clara"}):
             with self.subTest(cambios=cambios):
                 ventana = muestra(
-                    [control(fg="#1C2629", bg="#161C1E")], **cambios)
+                    [control(fg="#16211F", bg="#121A1B")], **cambios)
                 hallazgo = self.uno(ventana, "color_ajeno")
                 self.assertIsNotNone(hallazgo)
-                self.assertIn("bg #161C1E", hallazgo["detalle"])
+                self.assertIn("bg #121A1B", hallazgo["detalle"])
 
     def test_p3_todos_los_colores_oscuros_se_aceptan_y_uno_ajeno_salta(self):
         self.addCleanup(tema.usar_paleta, False)
@@ -525,15 +525,15 @@ class TestColorAjenoOscuro(Base):
         for color in sorted(colores):
             with self.subTest(color=color):
                 ventana = muestra(
-                    [control(fg="#E6EDEE", bg=color)], apariencia="oscura")
+                    [control(fg="#E8F0EF", bg=color)], apariencia="oscura")
                 self.assertIsNone(self.uno(ventana, "color_ajeno"))
         ventana = muestra(
-            [control(fg="#E6EDEE", bg="#123456")], apariencia="oscura")
+            [control(fg="#E8F0EF", bg="#123456")], apariencia="oscura")
         self.assertIsNotNone(self.uno(ventana, "color_ajeno"))
 
     def test_p3_los_colores_del_sistema_oscuro_no_son_ajenos(self):
-        for cambios in ({"fg": "#FFFFFF", "bg": "#161C1E"},
-                        {"fg": "#E6EDEE", "bg": "#000000"}):
+        for cambios in ({"fg": "#FFFFFF", "bg": "#121A1B"},
+                        {"fg": "#E8F0EF", "bg": "#000000"}):
             with self.subTest(cambios=cambios):
                 ventana = muestra([control(**cambios)], apariencia="oscura")
                 self.assertIsNone(self.uno(ventana, "color_ajeno"))
@@ -637,6 +637,28 @@ class TestLineaDeComando(Base):
         datos = json.loads(destino.read_text(encoding="utf-8"))
         self.assertEqual(codigo, 1)
         self.assertTrue(any(h["regla"] == "contraste" for h in datos))
+
+
+class TestAplastado(Base):
+
+    def test_salta_cualquier_control_visible_menor_a_dieciseis(self):
+        for clase in visual.CLASES_APLASTADAS:
+            for rect in ([20, 20, 15, 30], [20, 20, 80, 15]):
+                with self.subTest(clase=clase, rect=rect):
+                    aplastado = control(id=1, clase=clase, nombre=clase,
+                                        rect=rect)
+                    hallazgo = self.uno(muestra([aplastado]), "aplastado")
+                    self.assertIsNotNone(hallazgo)
+                    self.assertEqual(hallazgo["gravedad"], "error")
+                    self.assertEqual(hallazgo["control"], clase)
+
+    def test_no_salta_con_dieciseis_ni_invisible(self):
+        justo = control(id=1, clase="wxButton", nombre="Justo", etiqueta="A",
+                        rect=[20, 20, 16, 16])
+        oculto = control(id=2, clase="wxButton", nombre="Oculto",
+                         etiqueta="B", rect=[40, 20, 10, 10],
+                         visible=False)
+        self.assertIsNone(self.uno(muestra([justo, oculto]), "aplastado"))
 
 
 class TestResumen(Base):

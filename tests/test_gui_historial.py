@@ -407,9 +407,11 @@ class PruebasHistorialDialog(unittest.TestCase):
         for plat in ("youtube", "tiktok"):
             with self.subTest(plataforma=plat):
                 lista = dialogo._listas[plat]
-                sizer = lista.GetContainingSizer()
+                marco = getattr(lista, "_marco_sizer", lista)
+                sizer = getattr(lista, "_marco_exterior",
+                                lista.GetContainingSizer())
                 self.assertIsNotNone(sizer)
-                partida = sizer.GetItem(lista)
+                partida = sizer.GetItem(marco)
                 self.assertTrue(partida.GetFlag() & gui_historial.wx.ALL)
                 self.assertEqual(partida.GetBorder(), 8)
 

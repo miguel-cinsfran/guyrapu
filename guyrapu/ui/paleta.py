@@ -17,6 +17,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.ui import tema
+from guyrapu.ui.skin import vestir
 from guyrapu.ui.tema import _T
 
 _FONDO = (wx.Dialog, wx.Frame, wx.Panel, wx.ScrolledWindow)
@@ -220,6 +221,8 @@ def pintar_ventana(ventana) -> None:
     de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
     puntos_sistema = de_sistema.GetFractionalPointSize()
     selecciones = _selecciones(ventana)
+    if not tema.ALTO_CONTRASTE:
+        vestir.medir(ventana)
     pendientes = [ventana]
     while pendientes:
         control = pendientes.pop()
@@ -235,4 +238,5 @@ def pintar_ventana(ventana) -> None:
     if tema.ALTO_CONTRASTE:
         return
     _pintar_principal(ventana)
+    vestir.dibujar(ventana)
     ventana.Refresh()

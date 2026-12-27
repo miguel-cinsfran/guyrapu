@@ -105,11 +105,16 @@ def _rotulo_del_control(control):
     """El texto de la casilla o el del rótulo que precede al control."""
     if isinstance(control, gui.wx.CheckBox):
         return control.GetLabel()
-    sizer = control.GetContainingSizer()
+    marco = getattr(control, "_marco_sizer", None)
+    sizer = (getattr(control, "_marco_exterior", None)
+             if marco is not None else control.GetContainingSizer())
     if sizer is not None:
         hermanos = sizer.GetChildren()
         for indice, elemento in enumerate(hermanos):
-            if elemento.GetWindow() is control and indice:
+            if indice and (
+                    (marco is not None and elemento.GetSizer() is marco)
+                    or (marco is None
+                        and elemento.GetWindow() is control)):
                 anterior = hermanos[indice - 1].GetWindow()
                 if isinstance(anterior, gui.wx.StaticText):
                     return anterior.GetLabel()

@@ -75,6 +75,8 @@ class LibroPerezoso:
         vacio = self._libro.GetPage(indice)
         panel = self._entradas[indice][1](vacio)
         vacio.GetSizer().Add(panel, 1, wx.EXPAND)
+        from guyrapu.ui import paleta
+        paleta.pintar_ventana(panel)
         vacio.Layout()
         self._libro.Layout()
         self._paneles[indice] = panel

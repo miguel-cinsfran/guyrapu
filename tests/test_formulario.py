@@ -396,6 +396,18 @@ def _controles_enfocables(ventana):
     return [hijo for hijo in hijos if hijo.AcceptsFocusFromKeyboard()]
 
 
+def _rect_campo(control):
+    """El rectángulo visible del campo: su marco si el padre lo envuelve."""
+    dx = dy = 0
+    for hijo, a, b in getattr(control.GetParent(), "_marcos", ()):
+        if hijo is control:
+            dx, dy = a, b
+            break
+    pos, tam = control.GetPosition(), control.GetSize()
+    return wx.Rect(pos.x - dx, pos.y - dy,
+                   tam.width + 2 * dx, tam.height + 2 * dy)
+
+
 def _controles_visibles(ventana):
     for hijo in ventana.GetChildren():
         if isinstance(hijo, (wx.Panel, wx.ScrolledWindow)):
@@ -414,9 +426,9 @@ class TestCuadrosEnPantalla(BaseCuadros):
         return cuadro
 
     def _par(self, panel, primero, segundo):
-        self.assertEqual(primero.GetPosition().y, segundo.GetPosition().y,
-                         "y de contadores")
-        self.assertLess(primero.GetPosition().x, segundo.GetPosition().x)
+        uno, dos = _rect_campo(primero), _rect_campo(segundo)
+        self.assertEqual(uno.y, dos.y, "y de contadores")
+        self.assertLess(uno.x, dos.x)
         hijos = list(panel.GetChildren())
         rotulo_uno = hijos[hijos.index(primero) - 1]
         rotulo_dos = hijos[hijos.index(segundo) - 1]
@@ -426,16 +438,16 @@ class TestCuadrosEnPantalla(BaseCuadros):
                          rotulo_dos.GetPosition().y, "y de rotulos")
         self.assertEqual(rotulo_uno.GetSize().width,
                          rotulo_dos.GetSize().width, "ancho de rotulos")
-        self.assertEqual(rotulo_uno.GetPosition().x, primero.GetPosition().x,
+        self.assertEqual(rotulo_uno.GetPosition().x, uno.x,
                          "x rotulo uno")
-        self.assertEqual(rotulo_dos.GetPosition().x, segundo.GetPosition().x,
+        self.assertEqual(rotulo_dos.GetPosition().x, dos.x,
                          "x rotulo dos")
         self.assertLessEqual(
             rotulo_uno.GetPosition().y + rotulo_uno.GetSize().height,
-            primero.GetPosition().y, "rotulo uno arriba")
+            uno.y, "rotulo uno arriba")
         self.assertLessEqual(
             rotulo_dos.GetPosition().y + rotulo_dos.GetSize().height,
-            segundo.GetPosition().y, "rotulo dos arriba")
+            dos.y, "rotulo dos arriba")
         self.assertEqual(
             rotulo_dos.GetPosition().x
             - (rotulo_uno.GetPosition().x + rotulo_uno.GetSize().width),
@@ -575,12 +587,13 @@ class TestCuadrosEnPantalla(BaseCuadros):
                     for control, numerico, rotulo in (
                             (primero, num_uno, rotulo_uno),
                             (segundo, num_dos, rotulo_dos)):
+                        ancho_control = _rect_campo(control).width
                         if numerico:
                             self.assertEqual(
-                                control.GetSize().width,
+                                ancho_control,
                                 formulario.ANCHO_NUMERICO)
                         else:
-                            self.assertEqual(control.GetSize().width,
+                            self.assertEqual(ancho_control,
                                              rotulo.GetSize().width)
 
     def test_p7_los_cuadros_no_aprietan_sus_controles(self):

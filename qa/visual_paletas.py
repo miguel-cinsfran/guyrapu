@@ -6,13 +6,13 @@
 # wx, que acá no se importa. Medido el 19/11/2026.
 PALETAS = {
     "clara": frozenset((
-        "#F3F6F6", "#FFFFFF", "#1C2629", "#56656A", "#0B6E63", "#B42318",
-        "#E2E8E8",
+        "#F1F5F5", "#FFFFFF", "#16211F", "#51625F", "#0B6E63", "#B42318",
+        "#CBD8D8", "#74888B", "#DDEFEC", "#8A9896",
     )),
-    # La paleta oscura de `guyrapu/ui/tema.py` (`_OSCURA`), medido el 19/12/2026.
+    # La paleta oscura de `guyrapu/ui/tema.py` (`_OSCURA`).
     "oscura": frozenset((
-        "#161C1E", "#1F2729", "#252E31", "#E6EDEE", "#A3B1B5", "#5CCFC0",
-        "#FF8F85", "#2F3A3D", "#0A1F1C",
+        "#121A1B", "#1B2526", "#E8F0EF", "#A5B6B4", "#5CCFC0", "#FF8F85",
+        "#06211D", "#2E3C3E", "#6F8587", "#1F3B39", "#74888B",
     )),
 }
 

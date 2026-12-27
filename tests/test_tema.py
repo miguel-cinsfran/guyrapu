@@ -9,6 +9,7 @@ import wx
 
 from guyrapu.ui import gui
 from guyrapu.ui import tema
+from guyrapu.ui.skin import letra
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -31,9 +32,8 @@ class TestFuenteDeLista(unittest.TestCase):
         self.addCleanup(destruir, dialogo)
         lista = wx.ListBox(dialogo, choices=[])
         tema.poner_fuente_de_lista(lista, 16)
-        de_interfaz = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
         self.assertEqual(lista.GetFont().GetPointSize(), 16)
-        self.assertEqual(lista.GetFont().GetFaceName(), de_interfaz.GetFaceName())
+        self.assertEqual(lista.GetFont().GetFaceName(), letra.NOMBRE_LETRA)
 
 
 class TestDecisionDePaleta(unittest.TestCase):
@@ -68,14 +68,14 @@ class TestAparienciaAlArrancar(unittest.TestCase):
         setear.assert_called_once_with(wx.App.Appearance.System)
         obtener.assert_called_once_with()
         self.assertEqual((_T.bg.Red(), _T.bg.Green(), _T.bg.Blue()),
-                         (0x16, 0x1C, 0x1E))
+                         (0x12, 0x1A, 0x1B))
 
     def test_wx_claro_da_paleta_clara(self):
         self.addCleanup(tema.usar_paleta, False)
         tema.usar_paleta(True)
         self._OnInit(False, False)
         self.assertEqual((_T.bg.Red(), _T.bg.Green(), _T.bg.Blue()),
-                         (0xF3, 0xF6, 0xF6))
+                         (0xF1, 0xF5, 0xF5))
 
     def test_contraste_alto_no_pide_apariencia_ni_cambia_la_paleta(self):
         self.addCleanup(tema.usar_paleta, False)
@@ -90,7 +90,7 @@ class TestAparienciaAlArrancar(unittest.TestCase):
         setear.assert_not_called()
         obtener.assert_not_called()
         self.assertEqual((_T.bg.Red(), _T.bg.Green(), _T.bg.Blue()),
-                         (0x16, 0x1C, 0x1E))
+                         (0x12, 0x1A, 0x1B))
 
     def test_si_setappearance_falla_queda_la_paleta_clara(self):
         self.addCleanup(tema.usar_paleta, False)
@@ -103,7 +103,7 @@ class TestAparienciaAlArrancar(unittest.TestCase):
                                    side_effect=RuntimeError("sin apariencia")):
                 gui.AplicacionPrincipal.OnInit(app)
         self.assertEqual((_T.bg.Red(), _T.bg.Green(), _T.bg.Blue()),
-                         (0xF3, 0xF6, 0xF6))
+                         (0xF1, 0xF5, 0xF5))
 
 
 class TestAparienciaConAppReal(unittest.TestCase):
@@ -119,4 +119,4 @@ class TestAparienciaConAppReal(unittest.TestCase):
                                   return_value=apariencia):
             tema.aplicar_apariencia(app)
         self.assertEqual((_T.bg.Red(), _T.bg.Green(), _T.bg.Blue()),
-                         (0x16, 0x1C, 0x1E))
+                         (0x12, 0x1A, 0x1B))

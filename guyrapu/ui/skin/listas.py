@@ -1,0 +1,237 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Listas, listas con casillas, tablas y la lista de categorías de un libro."""
+
+from __future__ import annotations
+
+import ctypes
+from ctypes import wintypes
+
+import wx
+
+from guyrapu.ui.skin import campos, letra, lienzo
+from guyrapu.ui.tema import _T
+
+_USER32 = None
+
+
+def _user32():
+    global _USER32
+    if _USER32 is None:
+        _USER32 = ctypes.WinDLL("user32", use_last_error=True)
+    return _USER32
+
+
+def _enviar(w, mensaje, wparam, lparam):
+    user32 = _user32()
+    user32.SendMessageW.argtypes = [
+        wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p]
+    user32.SendMessageW.restype = ctypes.c_ssize_t
+    return int(user32.SendMessageW(w.GetHandle(), mensaje, wparam, lparam))
+
+
+def en_libro(w) -> bool:
+    """Si la lista es la de categorías de un Listbook."""
+    return isinstance(w.GetParent(), wx.Listbook)
+
+
+def medir_lista(w) -> None:
+    """Fija el alto de cada fila de una lista y le encarga el marco al padre."""
+    try:
+        alto = max(w.FromDIP(30), _enviar(w, 0x1A1, 0, None))
+        _enviar(w, 0x1A0, 0, alto)
+        campos.enmarcar(w, 4, 4)
+    except Exception as exc:
+        lienzo.fallo(w, "la lista", exc)
+
+
+def _rect_fila(w, indice):
+    rect = wintypes.RECT()
+    if not _enviar(w, 0x198, indice, ctypes.addressof(rect)):
+        raise OSError("LB_GETITEMRECT devolvió falso")
+    return rect
+
+
+def _marca_casilla(w, gc, x, y, marcado) -> None:
+    activo = w.IsEnabled()
+    color = _T.accent if activo else _T.off
+    relleno = color if marcado else _T.field
+    borde = color if marcado else (
+        _T.edge_control if activo else _T.edge)
+    lienzo.redondo(gc, x, y, w.FromDIP(18), w.FromDIP(18),
+                   w.FromDIP(4), relleno, borde, w.FromDIP(3) / 2)
+    if marcado:
+        pluma = wx.GraphicsPenInfo(_T.primary_t).Width(w.FromDIP(11) / 5)
+        pluma.Cap(wx.CAP_ROUND).Join(wx.JOIN_ROUND)
+        gc.SetPen(gc.CreatePen(pluma))
+        gc.StrokeLines([
+            (x + w.FromDIP(4), y + w.FromDIP(9)),
+            (x + w.FromDIP(7), y + w.FromDIP(13)),
+            (x + w.FromDIP(13), y + w.FromDIP(6))])
+
+
+def _pintar_fila_lista(w, dc, gc, tamano, indice, casillas) -> None:
+    rect = _rect_fila(w, indice)
+    if rect.top > tamano.y:
+        return
+    activo = w.IsEnabled()
+    if w.IsSelected(indice):
+        foco = w.HasFocus()
+        lienzo.redondo(
+            gc, w.FromDIP(2), rect.top + w.FromDIP(1),
+            tamano.x - w.FromDIP(4), rect.bottom - rect.top - w.FromDIP(2),
+            w.FromDIP(6), _T.soft,
+            _T.accent if foco else None, w.FromDIP(2 if foco else 1))
+    x = w.FromDIP(10)
+    if casillas:
+        marcado = w.IsChecked(indice)
+        y = (rect.top + rect.bottom) / 2 - w.FromDIP(9)
+        _marca_casilla(w, gc, x, y, marcado)
+        x += w.FromDIP(28)
+    dc.SetTextForeground(_T.text if activo else _T.off)
+    desplazamiento = w.GetScrollPos(wx.HORIZONTAL)
+    dc.DrawLabel(
+        w.GetString(indice),
+        wx.Rect(x - desplazamiento, rect.top, w.FromDIP(4000),
+                rect.bottom - rect.top),
+        wx.ALIGN_CENTER_VERTICAL)
+
+
+def _dibujar_lista(w, casillas) -> None:
+    def pintar(dc, gc, tamano):
+        gc.SetPen(wx.TRANSPARENT_PEN)
+        gc.SetBrush(wx.Brush(_T.field))
+        gc.DrawRectangle(0, 0, tamano.x, tamano.y)
+        if getattr(w, "_letra_elegida", 0):
+            fuente = w.GetFont()
+        else:
+            fuente = letra.fuente(16)
+        dc.SetFont(fuente)
+        for indice in range(max(0, w.GetTopItem()), w.GetCount()):
+            _pintar_fila_lista(w, dc, gc, tamano, indice, casillas)
+    try:
+        if w.GetCount():
+            _rect_fila(w, w.GetTopItem())
+    except Exception as exc:
+        lienzo.fallo(w, "la lista", exc)
+        return
+    lienzo.lienzo(w, pintar)
+    eventos = [*lienzo.RATON, *lienzo.FOCO, wx.EVT_LISTBOX,
+               wx.EVT_KEY_DOWN, wx.EVT_MOUSEWHEEL, wx.EVT_SCROLLWIN]
+    if casillas:
+        eventos.append(wx.EVT_CHECKLISTBOX)
+    lienzo.al_cambiar(w, *eventos)
+
+
+def dibujar_lista(w) -> None:
+    _dibujar_lista(w, False)
+
+
+def dibujar_casillas(w) -> None:
+    _dibujar_lista(w, True)
+
+
+def medir_tabla(w) -> None:
+    """Fija letra, alto de fila y ancho de la lista de categorías."""
+    w.SetFont(letra.fuente(16))
+    alto = w.FromDIP(26 if en_libro(w) else 32)
+    w._filas = wx.ImageList(1, alto)
+    w.SetImageList(w._filas, wx.IMAGE_LIST_SMALL)
+    if en_libro(w):
+        _medir_categorias(w)
+    else:
+        campos.enmarcar(w, 4, 4)
+
+
+def _medir_categorias(w) -> None:
+    w.SetWindowStyleFlag(
+        (w.GetWindowStyleFlag() & ~wx.BORDER_MASK) | wx.BORDER_NONE)
+    dc = wx.ClientDC(w)
+    dc.SetFont(letra.fuente(16, True))
+    textos = [dc.GetTextExtent(w.GetItemText(i)).x
+              for i in range(w.GetItemCount())]
+    ancho = (max(textos) if textos else 0) + w.FromDIP(34)
+    if w.GetColumnCount():
+        w.SetColumnWidth(0, ancho)
+    w.SetMinSize((ancho + w.FromDIP(4), -1))
+    libro = w.GetParent()
+    alto = w.GetItemCount() * w.FromDIP(27) + w.FromDIP(8)
+    libro.SetMinSize((libro.GetMinSize().x,
+                      max(libro.GetMinSize().y, alto)))
+    libro.Layout()
+
+
+def _cabecera_tabla(w) -> int:
+    handle = _enviar(w, 0x101F, 0, None)
+    if not handle:
+        return 0
+    user32 = _user32()
+    user32.IsWindowVisible.argtypes = [wintypes.HWND]
+    user32.IsWindowVisible.restype = wintypes.BOOL
+    if not user32.IsWindowVisible(wintypes.HWND(handle)):
+        return 0
+    user32.GetWindowRect.argtypes = [
+        wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user32.GetWindowRect.restype = wintypes.BOOL
+    rect = wintypes.RECT()
+    if not user32.GetWindowRect(wintypes.HWND(handle), ctypes.byref(rect)):
+        raise OSError("GetWindowRect devolvió falso")
+    return rect.bottom - rect.top
+
+
+def _pintar_fila_tabla(w, dc, gc, tamano, indice) -> None:
+    rect = w.GetItemRect(indice)
+    if rect.y > tamano.y:
+        return
+    activo = w.IsEnabled()
+    elegido = bool(w.GetItemState(indice, wx.LIST_STATE_SELECTED))
+    columnas = max(1, w.GetColumnCount())
+    x = rect.x
+    ancho = (tamano.x - w.FromDIP(4) if columnas == 1
+             else min(tamano.x - w.FromDIP(4), rect.width))
+    if elegido:
+        foco = w.HasFocus()
+        lienzo.redondo(
+            gc, w.FromDIP(2), rect.y + w.FromDIP(1), ancho,
+            rect.height - w.FromDIP(2), w.FromDIP(6), _T.soft,
+            _T.accent if foco else None, w.FromDIP(2 if foco else 1))
+    dc.SetFont(letra.fuente(16, elegido and en_libro(w)))
+    dc.SetTextForeground(_T.text if activo else _T.off)
+    for columna in range(columnas):
+        if w.GetColumnCount():
+            ancho_columna = w.GetColumnWidth(columna)
+            if columnas == 1:
+                ancho_columna = max(ancho_columna, tamano.x - x)
+        else:
+            ancho_columna = tamano.x
+        texto = wx.Control.Ellipsize(
+            w.GetItemText(indice, columna), dc, wx.ELLIPSIZE_END,
+            max(w.FromDIP(10), ancho_columna - w.FromDIP(16)))
+        dc.DrawLabel(
+            texto, wx.Rect(x + w.FromDIP(10), rect.y,
+                           ancho_columna - w.FromDIP(12), rect.height),
+            wx.ALIGN_CENTER_VERTICAL)
+        x += ancho_columna
+
+
+def dibujar_tabla(w) -> None:
+    """Dibuja filas, selección y columnas de una tabla o lista de categorías."""
+    try:
+        _cabecera_tabla(w)
+    except Exception as exc:
+        lienzo.fallo(w, "la tabla", exc)
+        return
+
+    def pintar(dc, gc, tamano):
+        gc.SetPen(wx.TRANSPARENT_PEN)
+        fondo = _T.bg if en_libro(w) else _T.field
+        gc.SetBrush(wx.Brush(fondo))
+        gc.DrawRectangle(0, 0, tamano.x, tamano.y)
+        for indice in range(max(0, w.GetTopItem()), w.GetItemCount()):
+            _pintar_fila_tabla(w, dc, gc, tamano, indice)
+
+    lienzo.lienzo(w, pintar, arriba=lambda: _cabecera_tabla(w))
+    lienzo.al_cambiar(
+        w, *lienzo.RATON, *lienzo.FOCO, wx.EVT_KEY_DOWN,
+        wx.EVT_LIST_ITEM_SELECTED, wx.EVT_LIST_ITEM_FOCUSED,
+        wx.EVT_MOUSEWHEEL, wx.EVT_SCROLLWIN)
