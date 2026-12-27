@@ -78,7 +78,7 @@ class TestVentanas(unittest.TestCase):
               "historial", "descargas", "musica", "ia", "voces", "obs",
               "ensayo", "palabras", "encuestas", "preguntas",
               "medios", "disparador", "mensaje", "encuesta", "meta",
-              "estilo", "preferencias_interfaz",
+              "estilo", "enlace", "lista_musica", "preferencias_interfaz",
               "preferencias_sonidos",
              "preferencias_atajos", "preferencias_voces",
              "preferencias_lectura", "preferencias_cola_de_lectura",
@@ -115,7 +115,7 @@ class TestVentanas(unittest.TestCase):
             self.assertTrue(all(entrada[clave]
                                 for clave in ("nombre", "menu", "titulo")))
         self.assertEqual(
-            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 40)
+            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 42)
         self.assertEqual(ventanas_app.VENTANAS[0]["titulo"], "Preferencias")
         self.assertEqual(ventanas_app.VENTANAS[0]["primero"], "General")
         self.assertEqual(ventanas_app.VENTANAS[1]["titulo"], "Interacción")
@@ -225,6 +225,17 @@ class TestVentanas(unittest.TestCase):
         self.assertEqual(comando[0]["control"], "Aceptar")
         self.assertIn(comando[0]["espera"],
                       comandos.validar(comandos.Comando("", (), ""), ()))
+
+    def test_los_cuadros_de_musica_cierran_con_alt_l_y_vuelven_a_su_boton(self):
+        por_nombre = {entrada["nombre"]: entrada
+                      for entrada in ventanas_app.VENTANAS}
+        for nombre, boton in (("enlace", "Abrir enlace…"),
+                              ("lista_musica", "Nueva lista…")):
+            with self.subTest(nombre=nombre):
+                self.assertEqual(por_nombre[nombre]["pulsar"], boton)
+                self.assertEqual(
+                    por_nombre[nombre]["acciones"],
+                    [{"gesto": "alt+l", "espera": boton, "cierra": True}])
 
     def test_historial_activa_conectar_y_eliminar_con_el_vacio(self):
         historial = next(entrada for entrada in ventanas_app.VENTANAS

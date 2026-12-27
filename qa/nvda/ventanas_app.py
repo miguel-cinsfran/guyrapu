@@ -132,21 +132,21 @@ _PAGINAS_SIMPLES = {
 
 
 def _cuadro(nombre, pagina, titulo, primero):
-    """El cuadro que abre Agregar en una página de Interacción.
+    """El cuadro que abre Agregar en una página de Interacción."""
+    return {**_cuadro_de("Interacción > Abrir Interacción…", "Interacción",
+                         nombre, "Agregar", titulo, primero, "alt+c"),
+            "pagina": pagina}
 
-    Se cierra con Alt+C, y el foco vuelve a Agregar.
+
+def _cuadro_de(menu, ventana, nombre, boton, titulo, primero, tecla):
+    """Un cuadro que abre un botón de otra ventana.
+
+    Se cierra con su tecla de acceso, y el foco vuelve a ese botón.
     """
     return {
-        "nombre": nombre,
-        "menu": "Interacción > Abrir Interacción…",
-        "titulo": titulo,
-        "titulo_menu": "Interacción",
-        "primero": primero,
-        "pagina": pagina,
-        "pulsar": "Agregar",
-        "acciones": [
-            {"gesto": "alt+c", "espera": "Agregar", "cierra": True},
-        ],
+        "nombre": nombre, "menu": menu, "titulo": titulo,
+        "titulo_menu": ventana, "primero": primero, "pulsar": boton,
+        "acciones": [{"gesto": tecla, "espera": boton, "cierra": True}],
     }
 
 
@@ -316,6 +316,10 @@ VENTANAS = (
     _cuadro("encuesta", "Encuestas", "Agregar encuesta", "Pregunta"),
     _cuadro("meta", "Metas", "Agregar meta", "Nombre"),
     _cuadro("estilo", "Estilos", "Agregar estilo del vídeo", "Nombre"),
+    _cuadro_de("Música > Elegir música…", _("Música"), "enlace",
+               "Abrir enlace…", "Abrir enlace", "Enlace de YouTube", "alt+l"),
+    _cuadro_de("Música > Elegir música…", _("Música"), "lista_musica",
+               "Nueva lista…", "Nueva lista", "Nombre de la lista", "alt+l"),
     _pagina("preferencias_interfaz"),
     {
         "nombre": "preferencias_sonidos",
