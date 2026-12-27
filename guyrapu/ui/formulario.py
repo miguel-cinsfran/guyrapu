@@ -28,6 +28,7 @@ ANTES_DEL_PIE = 16
 ANCHO_MINIMO = 440
 ANCHO_COLUMNA = 300
 ANCHO_NUMERICO = 96
+ANCHO_MINIMO_CONTROL = 120
 ANCHO_MINIMO_BOTON = 96
 ALTO_LISTA_MOTORES = 75
 ALTO_LISTA_VOCES = 150
@@ -58,22 +59,34 @@ def agregar_fila(sizer, rotulo, control, *, expandir=True, numerico=False):
     sizer.Add(control, 0, banderas, borde)
 
 
-def agregar_filas_numericas(sizer, rotulo_uno, control_uno, rotulo_dos,
-                            control_dos):
-    """Dos rótulos con su contador lado a lado, en mitades del mismo ancho."""
+def agregar_par(sizer, primero, segundo):
+    """Dos campos lado a lado, cada rótulo arriba de su control."""
     de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
     puntos = de_sistema.GetFractionalPointSize()
-    for rotulo in (rotulo_uno, rotulo_dos):
+    campos = (primero, segundo)
+    for rotulo, _control, _numerico in campos:
         tema.agrandar_letra(rotulo, puntos)
-    ancho = max(rotulo_uno.GetBestSize().width, rotulo_dos.GetBestSize().width)
+    anchos = [rotulo.GetBestSize().width
+              for rotulo, _control, _numerico in campos]
+    for rotulo, control, numerico in campos:
+        if numerico:
+            anchos.append(ANCHO_NUMERICO)
+        elif isinstance(control, (wx.Choice, wx.TextCtrl)):
+            anchos.append(ANCHO_MINIMO_CONTROL)
+    ancho = max(anchos)
     par = wx.BoxSizer(wx.HORIZONTAL)
-    for indice, (rotulo, control) in enumerate(
-            ((rotulo_uno, control_uno), (rotulo_dos, control_dos))):
+    for indice, (rotulo, control, numerico) in enumerate(campos):
         rotulo.SetMinSize((ancho, -1))
         columna = wx.BoxSizer(wx.VERTICAL)
         columna.Add(rotulo, 0, wx.EXPAND)
-        control.SetMinSize((ANCHO_NUMERICO, -1))
-        columna.Add(control, 0, wx.TOP, ETIQUETA_A_CONTROL)
+        if numerico:
+            control.SetMinSize((ANCHO_NUMERICO, -1))
+            columna.Add(control, 0, wx.TOP, ETIQUETA_A_CONTROL)
+        else:
+            if isinstance(control, (wx.Choice, wx.TextCtrl)):
+                control.SetMinSize((ANCHO_MINIMO_CONTROL, -1))
+            columna.Add(control, 0, wx.EXPAND | wx.TOP, ETIQUETA_A_CONTROL)
+        columna.SetMinSize((ancho, -1))
         if indice:
             par.AddSpacer(ENTRE_COLUMNAS)
         par.Add(columna, 1, wx.EXPAND)

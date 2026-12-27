@@ -105,15 +105,16 @@ class DialogoComando(wx.Dialog):
     def _crear_permiso_espera(self, panel, columna):
         vs = formulario.agregar_seccion(
             columna, panel, _(formulario.SECCION_ALCANCE))
-        rotulo = fila_label(panel, _("&Permiso:"))
+        rotulo_permiso = fila_label(panel, _("&Permiso:"))
         self.cho_permiso = wx.Choice(
             panel, choices=_permisos(),
             name=nombre_de_etiqueta(_("&Permiso:")))
         nombre_accesible(self.cho_permiso, self.cho_permiso.GetName())
-        formulario.agregar_fila(vs, rotulo, self.cho_permiso)
-        rotulo = fila_label(panel, _("&Nombres:"))
+        rotulo_nombres = fila_label(panel, _("&Nombres:"))
         self.txt_nombres = self._campo(panel, _("&Nombres:"))
-        formulario.agregar_fila(vs, rotulo, self.txt_nombres)
+        formulario.agregar_par(
+            vs, (rotulo_permiso, self.cho_permiso, False),
+            (rotulo_nombres, self.txt_nombres, False))
         self._crear_esperas(panel, vs)
 
     def _crear_contenido(self, panel, vs):
@@ -162,8 +163,9 @@ class DialogoComando(wx.Dialog):
         rotulo_dos = fila_label(panel, _("Espera por pers&ona (segundos):"))
         self.sp_persona = self._contador(
             panel, _("Espera por pers&ona (segundos):"), 0, 3600, 30)
-        formulario.agregar_filas_numericas(
-            vs, rotulo_uno, self.sp_espera, rotulo_dos, self.sp_persona)
+        formulario.agregar_par(
+            vs, (rotulo_uno, self.sp_espera, True),
+            (rotulo_dos, self.sp_persona, True))
 
     def _crear_casillas(self, panel):
         self.chk_activo = wx.CheckBox(

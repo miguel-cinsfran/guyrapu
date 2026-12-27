@@ -204,6 +204,24 @@ class TestMedidas(BaseMedidas):
         self._medir()
         self.assertEqual(numero.GetSize().width, 96)
 
+    def test_agregar_par_iguala_mitades_y_limita_el_ancho_de_los_campos(self):
+        self.assertFalse(hasattr(formulario, "agregar_filas_numericas"))
+        rotulo_uno = fila_label(self.panel, "&Uno:")
+        uno = wx.Choice(self.panel, choices=[
+            "Una opción mucho más larga que media columna"])
+        rotulo_dos = fila_label(self.panel, "&Dos:")
+        dos = wx.TextCtrl(self.panel)
+        formulario.agregar_par(
+            self.contenido,
+            (rotulo_uno, uno, False), (rotulo_dos, dos, False))
+        self._medir()
+        self.assertEqual(rotulo_uno.GetSize().width,
+                         rotulo_dos.GetSize().width)
+        self.assertEqual(uno.GetSize().width, dos.GetSize().width)
+        self.assertEqual(uno.GetMinSize().width, 120)
+        self.assertEqual(dos.GetMinSize().width, 120)
+        self.assertLess(uno.GetSize().width, uno.GetBestSize().width)
+
     def test_las_casillas_se_separan_ocho_pixeles(self):
         una = wx.CheckBox(self.panel, label="Una")
         otra = wx.CheckBox(self.panel, label="Otra")
@@ -421,6 +439,20 @@ class TestCuadrosEnPantalla(BaseCuadros):
             [control.GetName() for control in _controles_enfocables(cuadro)],
             nombres)
 
+    def test_p1_contenido_empareja_sus_campos_en_los_tres_cuadros(self):
+        with _pantalla():
+            cuadros = (
+                comando_cuadro.DialogoComando(None, {}, ()),
+                disparador_cuadro.DialogoDisparador(None, {}, ()),
+                mensaje_automatico_cuadro.DialogoMensaje(None, {}, ()),
+            )
+        for cuadro in cuadros:
+            self._armar(cuadro)
+            panel = cuadro.GetChildren()[0]
+            with self.subTest(cuadro=type(cuadro).__name__):
+                self._par(panel, cuadro.cho_destino, cuadro.cho_medio)
+                self._par(panel, cuadro.sp_segundos, cuadro.cho_estilo)
+
     def test_p2_comando_esperas_lado_a_lado(self):
         with _pantalla():
             cuadro = comando_cuadro.DialogoComando(None, {}, ())
@@ -433,6 +465,13 @@ class TestCuadrosEnPantalla(BaseCuadros):
             "Mostrar en", "Medio", "Segundos en pantalla", "Estilo",
             "Permiso", "Nombres", "Espera entre usos (segundos)",
             "Espera por persona (segundos)", "Aceptar", "Cancelar"])
+
+    def test_p2_comando_permiso_y_nombres_lado_a_lado(self):
+        with _pantalla():
+            cuadro = comando_cuadro.DialogoComando(None, {}, ())
+        self._armar(cuadro)
+        panel = cuadro.GetChildren()[0]
+        self._par(panel, cuadro.cho_permiso, cuadro.txt_nombres)
 
     def test_p3_disparador_esperas_lado_a_lado(self):
         with _pantalla():
@@ -450,6 +489,21 @@ class TestCuadrosEnPantalla(BaseCuadros):
             "Espera general (segundos)", "Espera por persona (segundos)",
             "Avisar cuando se muestra en el vídeo", "Aceptar", "Cancelar"])
 
+    def test_p3_disparador_permiso_y_nombres_lado_a_lado(self):
+        with _pantalla():
+            cuadro = disparador_cuadro.DialogoDisparador(None, {}, ())
+        self._armar(cuadro)
+        panel = cuadro.GetChildren()[0]
+        self._par(panel, cuadro.cho_permiso, cuadro.txt_nombres)
+
+    def test_p4_estilo_colores_y_contadores_lado_a_lado(self):
+        with _pantalla():
+            cuadro = estilo_cuadro.DialogoEstilo(None, None, ())
+        self._armar(cuadro)
+        panel = cuadro.GetChildren()[0]
+        self._par(panel, cuadro.cho_color_contorno, cuadro.sp_ancho)
+        self._par(panel, cuadro.cho_color_fondo, cuadro.sp_opacidad)
+
     def test_p4_mensaje_intervalos_lado_a_lado(self):
         with _pantalla():
             cuadro = mensaje_automatico_cuadro.DialogoMensaje(None, {}, ())
@@ -462,6 +516,61 @@ class TestCuadrosEnPantalla(BaseCuadros):
             "Intervalo mínimo, en minutos", "Intervalo máximo, en minutos",
             "Mensajes del chat entre uno y otro", "Activo", "Aceptar",
             "Cancelar"])
+
+    def test_p6_las_mitades_miden_lo_mismo_y_no_cortan_rotulos(self):
+        with _pantalla():
+            comando = comando_cuadro.DialogoComando(None, {}, ())
+            alerta = disparador_cuadro.DialogoDisparador(None, {}, ())
+            mensaje = mensaje_automatico_cuadro.DialogoMensaje(None, {}, ())
+            estilo = estilo_cuadro.DialogoEstilo(None, None, ())
+        filas = {
+            comando: (
+                (comando.cho_destino, False, comando.cho_medio, False),
+                (comando.sp_segundos, True, comando.cho_estilo, False),
+                (comando.cho_permiso, False, comando.txt_nombres, False),
+                (comando.sp_espera, True, comando.sp_persona, True)),
+            alerta: (
+                (alerta.cho_destino, False, alerta.cho_medio, False),
+                (alerta.sp_segundos, True, alerta.cho_estilo, False),
+                (alerta.cho_permiso, False, alerta.txt_nombres, False),
+                (alerta.sp_espera, True, alerta.sp_persona, True)),
+            mensaje: (
+                (mensaje.cho_destino, False, mensaje.cho_medio, False),
+                (mensaje.sp_segundos, True, mensaje.cho_estilo, False),
+                (mensaje.sp_min, True, mensaje.sp_max, True)),
+            estilo: (
+                (estilo.cho_color_contorno, False, estilo.sp_ancho, True),
+                (estilo.cho_color_fondo, False, estilo.sp_opacidad, True)),
+        }
+        for cuadro, pares in filas.items():
+            self._armar(cuadro)
+            panel = cuadro.GetChildren()[0]
+            hijos = list(panel.GetChildren())
+            for primero, num_uno, segundo, num_dos in pares:
+                rotulo_uno = hijos[hijos.index(primero) - 1]
+                rotulo_dos = hijos[hijos.index(segundo) - 1]
+                with self.subTest(cuadro=type(cuadro).__name__,
+                                  primero=primero.GetName()):
+                    self.assertEqual(rotulo_uno.GetSize().width,
+                                     rotulo_dos.GetSize().width)
+                    self.assertGreaterEqual(
+                        rotulo_uno.GetSize().width,
+                        rotulo_uno.GetBestSize().width)
+                    self.assertGreaterEqual(
+                        rotulo_dos.GetSize().width,
+                        rotulo_dos.GetBestSize().width)
+                    self.assertEqual(rotulo_uno.GetPosition().y,
+                                     rotulo_dos.GetPosition().y)
+                    for control, numerico, rotulo in (
+                            (primero, num_uno, rotulo_uno),
+                            (segundo, num_dos, rotulo_dos)):
+                        if numerico:
+                            self.assertEqual(
+                                control.GetSize().width,
+                                formulario.ANCHO_NUMERICO)
+                        else:
+                            self.assertEqual(control.GetSize().width,
+                                             rotulo.GetSize().width)
 
     def test_p7_los_cuadros_no_aprietan_sus_controles(self):
         for ancho, alto in ((1920, 1032), (1360, 720)):
@@ -535,6 +644,181 @@ class TestCuadros(BaseCuadros):
             "Contenido": "Contenido",
             "Permiso y espera": "Permiso y espera",
         })
+
+    def test_p5_los_cuatro_cuadros_crean_sus_controles_en_el_mismo_orden(self):
+        with _pantalla(1360, 720):
+            cuadros = {
+                "comando": comando_cuadro.DialogoComando(None, {}, ()),
+                "alerta": disparador_cuadro.DialogoDisparador(None, {}, ()),
+                "mensaje": mensaje_automatico_cuadro.DialogoMensaje(None, {}, ()),
+                "estilo": estilo_cuadro.DialogoEstilo(None, None, ()),
+            }
+        for cuadro in cuadros.values():
+            self.addCleanup(destruir, cuadro)
+        registro = (
+            "Nombre del regalo. Déjalo vacío para cualquier regalo. Escribe "
+            "el nombre tal como lo lee Guyrapu."
+        )
+        tarjeta = (
+            "Texto. Puedes usar {usuario}, {cantidad}, {regalo}, {texto} y "
+            "{contador}."
+        )
+        esperados = {
+            "comando": [
+                ("StaticText", "Activación"),
+                ("StaticText", "staticText"),
+                ("TextCtrl", "Palabra"),
+                ("StaticText", "staticText"),
+                ("TextCtrl", "Alias"),
+                ("StaticText", "staticText"),
+                ("Choice", "Ubicación"),
+                ("StaticText", "staticText"),
+                ("Choice", "Atajo"),
+                ("CheckBox", "Activado"),
+                ("CheckBox", "Mostrar en la lista de comandos"),
+                ("StaticText", "Contenido"),
+                ("StaticText", "staticText"),
+                ("TextCtrl", "Texto"),
+                ("StaticText", "staticText"),
+                ("StaticText", "staticText"),
+                ("Choice", "Mostrar en"),
+                ("StaticText", "staticText"),
+                ("Choice", "Medio"),
+                ("StaticText", "staticText"),
+                ("ContadorAccesible", "Segundos en pantalla"),
+                ("StaticText", "staticText"),
+                ("Choice", "Estilo"),
+                ("StaticText", "Permiso y espera"),
+                ("StaticText", "staticText"),
+                ("Choice", "Permiso"),
+                ("StaticText", "staticText"),
+                ("TextCtrl", "Nombres"),
+                ("StaticText", "staticText"),
+                ("ContadorAccesible", "Espera entre usos (segundos)"),
+                ("StaticText", "staticText"),
+                ("ContadorAccesible", "Espera por persona (segundos)"),
+                ("Button", "Aceptar"),
+                ("Button", "Cancelar"),
+            ],
+            "alerta": [
+                ("StaticText", "Activación"),
+                ("StaticText", "Nombre"),
+                ("TextCtrl", "Nombre"),
+                ("StaticText", "Evento"),
+                ("Choice", "Evento"),
+                ("StaticText", "Cantidad mínima"),
+                ("TextCtrl", "Cantidad mínima"),
+                ("StaticText", registro),
+                ("TextCtrl", registro),
+                ("StaticText", "Contenido"),
+                ("StaticText", tarjeta),
+                ("TextCtrl", tarjeta),
+                ("StaticText", "Mostrar en"),
+                ("Choice", "Mostrar en"),
+                ("StaticText", "Medio"),
+                ("Choice", "Medio"),
+                ("StaticText", "staticText"),
+                ("ContadorAccesible", "Segundos en pantalla"),
+                ("StaticText", "Estilo"),
+                ("Choice", "Estilo"),
+                ("StaticText", "Permiso y espera"),
+                ("StaticText", "Permiso"),
+                ("Choice", "Permiso"),
+                ("StaticText", "Nombres permitidos"),
+                ("TextCtrl", "Nombres permitidos"),
+                ("StaticText", "staticText"),
+                ("ContadorAccesible", "Espera general (segundos)"),
+                ("StaticText", "staticText"),
+                ("ContadorAccesible", "Espera por persona (segundos)"),
+                ("CheckBox", "Avisar cuando se muestra en el vídeo"),
+                ("Button", "Aceptar"),
+                ("Button", "Cancelar"),
+            ],
+            "mensaje": [
+                ("StaticText", "staticText"),
+                ("TextCtrl", "Nombre del mensaje"),
+                ("StaticText", "Contenido"),
+                ("StaticText", "staticText"),
+                ("TextCtrl", "Texto"),
+                ("StaticText", "staticText"),
+                ("Choice", "Mostrar en"),
+                ("StaticText", "staticText"),
+                ("Choice", "Medio"),
+                ("StaticText", "staticText"),
+                ("ContadorAccesible", "Segundos en pantalla"),
+                ("StaticText", "staticText"),
+                ("Choice", "Estilo"),
+                ("StaticText", "staticText"),
+                ("ContadorAccesible", "Intervalo mínimo, en minutos"),
+                ("StaticText", "staticText"),
+                ("ContadorAccesible", "Intervalo máximo, en minutos"),
+                ("StaticText", "staticText"),
+                ("ContadorAccesible", "Mensajes del chat entre uno y otro"),
+                ("CheckBox", "Activo"),
+                ("Button", "Aceptar"),
+                ("Button", "Cancelar"),
+            ],
+            "estilo": [
+                ("StaticText", "staticText"),
+                ("TextCtrl", "Nombre"),
+                ("StaticText", "staticText"),
+                ("Choice", "Fuente"),
+                ("StaticText", "staticText"),
+                ("DecimalAccesible", "Tamaño (% del lado menor del vídeo)"),
+                ("CheckBox", "Negrita"),
+                ("StaticText", "staticText"),
+                ("Choice", "Color del texto"),
+                ("StaticText", "staticText"),
+                ("Choice", "Color del contorno"),
+                ("StaticText", "staticText"),
+                ("ContadorAccesible", "Ancho del contorno"),
+                ("StaticText", "staticText"),
+                ("Choice", "Color del fondo"),
+                ("StaticText", "staticText"),
+                ("ContadorAccesible", "Opacidad del fondo"),
+                ("StaticText", "staticText"),
+                ("EleccionTexto", "Alineación"),
+                ("StaticText", "staticText"),
+                ("EleccionTexto", "Zona"),
+                ("StaticText", "staticText"),
+                ("EleccionTexto", "Animación de entrada"),
+                ("StaticText", "staticText"),
+                ("DecimalAccesible",
+                 "Duración de la entrada (milisegundos)"),
+                ("StaticText", "staticText"),
+                ("EleccionTexto", "Animación de salida"),
+                ("StaticText", "staticText"),
+                ("DecimalAccesible",
+                 "Duración de la salida (milisegundos)"),
+                ("CheckBox", "Esquinas redondeadas"),
+                ("CheckBox", "Sombra"),
+                ("Button", "Aceptar"),
+                ("Button", "Cancelar"),
+            ],
+        }
+        for nombre, cuadro in cuadros.items():
+            panel = cuadro.GetChildren()[0]
+            with self.subTest(cuadro=nombre):
+                self.assertEqual(
+                    [(type(hijo).__name__, hijo.GetName())
+                     for hijo in panel.GetChildren()],
+                    esperados[nombre])
+
+    def test_p7_el_alto_minimo_de_los_cuatro_cuadros_baja(self):
+        with _pantalla(1360, 720):
+            cuadros = {
+                "comando": comando_cuadro.DialogoComando(None, {}, ()),
+                "alerta": disparador_cuadro.DialogoDisparador(None, {}, ()),
+                "mensaje": mensaje_automatico_cuadro.DialogoMensaje(None, {}, ()),
+                "estilo": estilo_cuadro.DialogoEstilo(None, None, ()),
+            }
+        de_hoy = {"comando": 647, "alerta": 654,
+                  "mensaje": 630, "estilo": 598}
+        for nombre, cuadro in cuadros.items():
+            self.addCleanup(destruir, cuadro)
+            with self.subTest(cuadro=nombre):
+                self.assertLess(
+                    cuadro.GetSizer().GetMinSize().height, de_hoy[nombre])
 
     def test_la_ventana_de_ensayo_cabe(self):
         marco = wx.Frame(None)

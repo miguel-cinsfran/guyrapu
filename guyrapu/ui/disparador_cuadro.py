@@ -144,21 +144,23 @@ class DialogoDisparador(wx.Dialog):
     def _crear_alcance(self, panel, columna):
         vs = formulario.agregar_seccion(
             columna, panel, _(formulario.SECCION_ALCANCE))
-        rotulo = fila_label(panel, _("Pe&rmiso:"))
+        rotulo_permiso = fila_label(panel, _("Pe&rmiso:"))
         self.cho_permiso = self._eleccion(
             panel, _("Pe&rmiso:"), _permisos())
-        formulario.agregar_fila(vs, rotulo, self.cho_permiso)
-        rotulo = fila_label(panel, _("Nombres &permitidos:"))
+        rotulo_nombres = fila_label(panel, _("Nombres &permitidos:"))
         self.txt_nombres = self._campo(panel, _("Nombres &permitidos:"))
-        formulario.agregar_fila(vs, rotulo, self.txt_nombres)
+        formulario.agregar_par(
+            vs, (rotulo_permiso, self.cho_permiso, False),
+            (rotulo_nombres, self.txt_nombres, False))
         rotulo_uno = fila_label(panel, _("Espera &general (segundos):"))
         self.sp_espera = self._contador(
             panel, _("Espera &general (segundos):"), 0, 3600, 5)
         rotulo_dos = fila_label(panel, _("Espera por pers&ona (segundos):"))
         self.sp_persona = self._contador(
             panel, _("Espera por pers&ona (segundos):"), 0, 3600, 30)
-        formulario.agregar_filas_numericas(
-            vs, rotulo_uno, self.sp_espera, rotulo_dos, self.sp_persona)
+        formulario.agregar_par(
+            vs, (rotulo_uno, self.sp_espera, True),
+            (rotulo_dos, self.sp_persona, True))
 
     def _crear_aviso(self, panel, columna):
         etiqueta = _("Avisar cuando se m&uestra en el vídeo")

@@ -99,32 +99,39 @@ class DialogoEstilo(wx.Dialog):
             name=nombre_de_etiqueta(_("Negrita")))
         formulario.agregar_fila(columna, None, self.chk_negrita)
 
-        self._color_texto = self._campo_color(
-            columna, panel, _("Color del te&xto:"),
+        etiqueta, self._color_texto = self._campo_color(
+            panel, _("Color del te&xto:"),
             self._base.get("color_texto", ""))
         self.cho_color_texto = self._color_texto.control
-        self._color_contorno = self._campo_color(
+        formulario.agregar_fila(columna, etiqueta, self.cho_color_texto)
+        self._color_contorno, self.sp_ancho = self._fila_color_y_contador(
             columna, panel, _("Color del c&ontorno:"),
-            self._base.get("color_contorno", ""))
+            self._base.get("color_contorno", ""),
+            _("Anc&ho del contorno:"), 12)
         self.cho_color_contorno = self._color_contorno.control
-
-        self.sp_ancho = self._fila_contador(
-            columna, panel, _("Anc&ho del contorno:"), 0, 12, 0)
-        self._color_fondo = self._campo_color(
+        self._color_fondo, self.sp_opacidad = self._fila_color_y_contador(
             columna, panel, _("Color del fon&do:"),
-            self._base.get("color_fondo", ""))
+            self._base.get("color_fondo", ""),
+            _("O&pacidad del fondo:"), 100)
         self.cho_color_fondo = self._color_fondo.control
-        self.sp_opacidad = self._fila_contador(
-            columna, panel, _("O&pacidad del fondo:"), 0, 100, 0)
         return columna
 
-    def _fila_contador(self, columna, panel, rotulo, minimo, maximo, inicial):
+    def _fila_color_y_contador(self, columna, panel, rotulo_color, codigo,
+                               rotulo_contador, maximo):
+        etiqueta_color, color = self._campo_color(panel, rotulo_color, codigo)
+        etiqueta_contador, control = self._fila_contador(
+            panel, rotulo_contador, 0, maximo, 0)
+        formulario.agregar_par(
+            columna, (etiqueta_color, color.control, False),
+            (etiqueta_contador, control, True))
+        return color, control
+
+    def _fila_contador(self, panel, rotulo, minimo, maximo, inicial):
         etiqueta = fila_label(panel, rotulo)
         control = ContadorAccesible(
             panel, min=minimo, max=maximo, initial=inicial,
             name=nombre_de_etiqueta(rotulo))
-        formulario.agregar_fila(columna, etiqueta, control, numerico=True)
-        return control
+        return etiqueta, control
 
     def _fila_eleccion(self, columna, panel, rotulo, opciones):
         etiqueta = fila_label(panel, rotulo)
@@ -169,11 +176,10 @@ class DialogoEstilo(wx.Dialog):
             columna, (self.chk_esquinas, self.chk_sombra))
         return columna
 
-    def _campo_color(self, columna, panel, rotulo, codigo):
+    def _campo_color(self, panel, rotulo, codigo):
         etiqueta = fila_label(panel, rotulo)
         color = estilo_opciones.Color(panel, rotulo, codigo)
-        formulario.agregar_fila(columna, etiqueta, color.control)
-        return color
+        return etiqueta, color
 
     def _cargar(self):
         self.txt_nombre.SetValue(self._base.get("nombre", ""))

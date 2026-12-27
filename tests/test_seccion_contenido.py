@@ -9,7 +9,7 @@ import unittest
 
 import wx
 
-from guyrapu.ui import seccion_contenido
+from guyrapu.ui import formulario, seccion_contenido
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 CINCO = ("texto", "mostrar_en", "medio", "segundos", "estilo")
@@ -29,6 +29,22 @@ class BaseSeccion(unittest.TestCase):
     def _seccion(self, campos, **opciones):
         return seccion_contenido.SeccionContenido(
             self.panel, self.columna, campos, **opciones)
+
+    def _armar(self, campos):
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        panel = wx.Panel(marco)
+        columna = wx.BoxSizer(wx.VERTICAL)
+        seccion = seccion_contenido.SeccionContenido(
+            panel, columna, campos, destinos=["Vídeo"],
+            medios=["fuegos"], estilos=["Predeterminado"])
+        formulario.ajustar_tamano(marco, panel, columna)
+        marco.Layout()
+        marco.Show()
+        self.addCleanup(marco.Hide)
+        marco.SendSizeEvent()
+        marco.Layout()
+        return panel, seccion
 
 
 class TestSeccionContenido(BaseSeccion):
@@ -73,6 +89,29 @@ class TestSeccionContenido(BaseSeccion):
              seccion.cho_medio.GetName(), seccion.sp_segundos.GetName(),
              seccion.cho_estilo.GetName()),
             ("Texto", "Mostrar en", "Medio", "Segundos en pantalla", "Estilo"))
+
+    def test_p1_los_pares_comparten_fila_y_los_solos_van_sin_par(self):
+        panel, seccion = self._armar(CINCO)
+        for primero, segundo in (
+                (seccion.cho_destino, seccion.cho_medio),
+                (seccion.sp_segundos, seccion.cho_estilo)):
+            self.assertEqual(primero.GetPosition().y,
+                             segundo.GetPosition().y)
+            self.assertLess(primero.GetPosition().x,
+                            segundo.GetPosition().x)
+        for campo, control, ancho in (
+                ("mostrar_en", "cho_destino", None),
+                ("medio", "cho_medio", None),
+                ("segundos", "sp_segundos", formulario.ANCHO_NUMERICO),
+                ("estilo", "cho_estilo", None)):
+            with self.subTest(campo=campo):
+                panel_solo, seccion_solo = self._armar(("texto", campo))
+                control_solo = getattr(seccion_solo, control)
+                self.assertGreater(control_solo.GetPosition().y,
+                                   seccion_solo.txt_texto.GetPosition().y)
+                esperado = (seccion_solo.txt_texto.GetSize().width
+                            if ancho is None else ancho)
+                self.assertEqual(control_solo.GetSize().width, esperado)
 
 
 if __name__ == "__main__":

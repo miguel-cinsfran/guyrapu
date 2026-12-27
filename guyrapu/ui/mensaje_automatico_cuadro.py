@@ -68,8 +68,9 @@ class DialogoMensaje(wx.Dialog):
         rotulo_dos = fila_label(panel, _("Intervalo má&ximo, en minutos:"))
         self.sp_max = self._contador(
             panel, _("Intervalo máximo, en minutos"), 5, 240, 10)
-        formulario.agregar_filas_numericas(
-            vs, rotulo_uno, self.sp_min, rotulo_dos, self.sp_max)
+        formulario.agregar_par(
+            vs, (rotulo_uno, self.sp_min, True),
+            (rotulo_dos, self.sp_max, True))
         rotulo = fila_label(panel, _("Mensajes del c&hat entre uno y otro:"))
         self.sp_entre = self._contador(
             panel, _("Mensajes del chat entre uno y otro"), 0, 100, 0)

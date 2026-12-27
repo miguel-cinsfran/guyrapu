@@ -26,6 +26,28 @@ ROTULOS = {
 }
 ELECCIONES = {"mostrar_en": "cho_destino", "medio": "cho_medio",
               "estilo": "cho_estilo"}
+PARES = (("mostrar_en", "medio"), ("segundos", "estilo"))
+
+
+def _par_completo(campo, campos):
+    for primero, segundo in PARES:
+        if campo == primero and segundo in campos:
+            return primero, segundo
+    return None
+
+
+def _cierra_par(campo, campos):
+    return any(campo == segundo and primero in campos
+               for primero, segundo in PARES)
+
+
+def _rotulos_de(sizer):
+    for item in sizer.GetChildren():
+        ventana = item.GetWindow()
+        if isinstance(ventana, wx.StaticText):
+            yield ventana.GetLabel()
+        elif item.GetSizer() is not None:
+            yield from _rotulos_de(item.GetSizer())
 
 
 class SeccionContenido:
@@ -51,33 +73,38 @@ class SeccionContenido:
                 continue
             if campo == "texto":
                 self._crear_texto(panel, ayuda, nota)
-            elif campo == "segundos":
-                self._crear_segundos(panel)
-            else:
-                self._crear_eleccion(panel, campo, opciones[campo])
-
-    def _agregar(self, rotulo, control, campo):
-        formulario.agregar_fila(self.espacio, rotulo, control,
-                                numerico=campo == "segundos")
+                continue
+            par = _par_completo(campo, self.campos)
+            if par:
+                primero = self._crear_campo(panel, par[0], opciones)
+                segundo = self._crear_campo(panel, par[1], opciones)
+                formulario.agregar_par(self.espacio, primero, segundo)
+            elif not _cierra_par(campo, self.campos):
+                rotulo, control, numerico = self._crear_campo(
+                    panel, campo, opciones)
+                formulario.agregar_fila(
+                    self.espacio, rotulo, control, numerico=numerico)
 
     def _crear_texto(self, panel, ayuda, nota):
         rotulo = fila_label(panel, _(ROTULOS["texto"]))
         nombre = nombre_de_etiqueta(_(ROTULOS["texto"]))
         control = wx.TextCtrl(panel, name=nombre)
         nombre_accesible(control, f"{nombre}. {ayuda}" if ayuda else nombre)
-        self._agregar(rotulo, control, "texto")
+        formulario.agregar_fila(self.espacio, rotulo, control)
         self.txt_texto = control
         if nota:
             self.nota = wx.StaticText(panel, label=nota)
             formulario.agregar_nota(self.espacio, self.nota)
 
-    def _crear_eleccion(self, panel, campo, opciones):
+    def _crear_campo(self, panel, campo, opciones):
+        if campo == "segundos":
+            return self._crear_segundos(panel)
         rotulo = fila_label(panel, _(ROTULOS[campo]))
         nombre = nombre_de_etiqueta(_(ROTULOS[campo]))
-        control = wx.Choice(panel, choices=opciones, name=nombre)
+        control = wx.Choice(panel, choices=opciones[campo], name=nombre)
         nombre_accesible(control, nombre)
-        self._agregar(rotulo, control, campo)
         setattr(self, ELECCIONES[campo], control)
+        return rotulo, control, False
 
     def _crear_segundos(self, panel):
         rotulo = fila_label(panel, _(ROTULOS["segundos"]))
@@ -85,14 +112,12 @@ class SeccionContenido:
         control = ContadorAccesible(
             panel, min=3, max=60, initial=self._segundos, name=nombre)
         nombre_accesible(control, nombre)
-        self._agregar(rotulo, control, "segundos")
         self.sp_segundos = control
+        return rotulo, control, True
 
     def rotulos(self):
         """Los rótulos de la sección, en el orden de Tab."""
-        return [item.GetWindow().GetLabel()
-                for item in self.espacio.GetChildren()
-                if isinstance(item.GetWindow(), wx.StaticText)]
+        return list(_rotulos_de(self.espacio))
 
     def valores(self):
         """Los valores de los campos presentes, por nombre de campo."""
