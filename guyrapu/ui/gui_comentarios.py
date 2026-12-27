@@ -62,7 +62,7 @@ class ComentariosPanel(wx.Panel):
         vs = wx.BoxSizer(wx.VERTICAL)
 
         # Fila de control: orden + recargar. Sin campo URL: usa el de la barra.
-        row = wx.BoxSizer(wx.HORIZONTAL)
+        row = wx.WrapSizer(wx.HORIZONTAL)
         lbl = wx.StaticText(self, label=_("&Orden:"), name="EtiquetaOrden")
         _pintar(lbl, fg=_T.dim)
         row.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
@@ -103,13 +103,13 @@ class ComentariosPanel(wx.Panel):
 
         # Botones de acción: solo los que NO dependen del comentario seleccionado
         # (cargar más páginas y comentar en el vídeo). El resto, en el menú.
-        row = wx.BoxSizer(wx.HORIZONTAL)
+        row = wx.WrapSizer(wx.HORIZONTAL)
         self.btn_mas   = wx.Button(self, label=_("Car&gar más"), name="CargarMas")
         self.btn_comentar  = wx.Button(self, label=_("Comen&tar en el vídeo"), name="ComentarVideo")
         for b in (self.btn_mas, self.btn_comentar):
             _btn(b)
             row.Add(b, 0, wx.RIGHT, 6)
-        vs.Add(row, 0, wx.ALL, 8)
+        vs.Add(row, 0, wx.EXPAND | wx.ALL, 8)
 
         self.SetSizer(vs)
 
