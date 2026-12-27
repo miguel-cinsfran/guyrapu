@@ -121,7 +121,8 @@ class TestPredeterminados(unittest.TestCase):
         self.assertEqual(set(resueltos.values()), {"tarjeta"})
 
     def test_solo_lee_config_ini(self):
-        estilo_segun_chat.predeterminados()
+        self.assertEqual(
+            set(estilo_segun_chat.predeterminados().values()), {"banda"})
         self.assertFalse(paths.config_ini().exists())
         self._config("burbujas")
         antes = paths.config_ini().read_bytes()
