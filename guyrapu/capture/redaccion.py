@@ -97,6 +97,19 @@ def motivo_lectura_comentarios(hay_librerias, hay_api_key, hay_video) -> str:
     return ""
 
 
+def fila_comentario(c) -> str:
+    """La fila de la lista: autor, me gusta, respuestas y texto."""
+    if c.es_respuesta:
+        return _("    Respuesta de {autor}: {texto}").format(autor=c.autor, texto=c.texto)
+    extra = []
+    if c.likes:
+        extra.append(_("{n} me gusta").format(n=c.likes))
+    if c.respuestas:
+        extra.append(_("{n} respuestas").format(n=c.respuestas))
+    sufijo = _(" [{sufijo}]").format(sufijo=", ".join(extra)) if extra else ""
+    return _("{autor}{sufijo}: {texto}").format(autor=c.autor, sufijo=sufijo, texto=c.texto)
+
+
 def motivo_cargar_mas(cargando, hay_siguiente, motivo_lectura) -> str:
     # Traductores: motivo del botón «Cargar más» mientras se cargan comentarios.
     if cargando:

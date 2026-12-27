@@ -453,16 +453,16 @@ class TestOrillaComentarios(unittest.TestCase):
 
 
 class TestFormatoPseudo(unittest.TestCase):
-    # Sin ventana: _formato no toca wx, solo arma el texto de la fila.
+    # Sin ventana: fila_comentario no toca wx, solo arma el texto de la fila.
 
     def _comentario(self):
         return youtube_api.Comentario("Ana", "hola", 2, "", 1, "c1", "canal")
 
     def test_fila_marca_lo_propio_y_conserva_los_datos(self):
         with con_pseudo():
-            texto = gui_comentarios.ComentariosPanel._formato(object(), self._comentario())
-            respuesta = gui_comentarios.ComentariosPanel._formato(
-                object(), youtube_api.Comentario("Luis", "chau", 0, "", 0, "c2", "canal", True))
+            texto = redaccion.fila_comentario(self._comentario())
+            respuesta = redaccion.fila_comentario(
+                youtube_api.Comentario("Luis", "chau", 0, "", 0, "c2", "canal", True))
         for fila in (texto, respuesta):
             self.assertTrue(fila.startswith("[¡"))
         self.assertIn("Ana", texto)

@@ -278,7 +278,7 @@ class ComentariosPanel(wx.Panel):
                 partes.append(ngettext("{n} respuesta", "{n} respuestas", n_resp).format(n=n_resp))
             anunciar(_("{partes}. {total} en total.").format(partes=_(" y ").join(partes), total=len(self._coms)))
             self._lista_acciones.fijar(
-                [self._formato(c) for c in self._coms],
+                [redaccion.fila_comentario(c) for c in self._coms],
                 elegido=min(anteriores, len(self._coms) - 1))
         elif coms:
             # La página solo traía repetidos (típico con orden «relevancia»).
@@ -300,17 +300,6 @@ class ComentariosPanel(wx.Panel):
         anunciar(msg)
         if not self._coms:
             self._mostrar_aviso(msg)
-
-    def _formato(self, c: youtube_api.Comentario) -> str:
-        if c.es_respuesta:
-            return _("    Respuesta de {autor}: {texto}").format(autor=c.autor, texto=c.texto)
-        extra = []
-        if c.likes:
-            extra.append(_("{n} me gusta").format(n=c.likes))
-        if c.respuestas:
-            extra.append(_("{n} respuestas").format(n=c.respuestas))
-        sufijo = _(" [{sufijo}]").format(sufijo=", ".join(extra)) if extra else ""
-        return _("{autor}{sufijo}: {texto}").format(autor=c.autor, sufijo=sufijo, texto=c.texto)
 
     # ── Selección y acciones ─────────────────────────────────────────────────
 
