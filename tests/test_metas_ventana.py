@@ -210,7 +210,8 @@ class TestAcciones(BaseVentana):
 
     def test_p4_escuchar_sigue_al_diseno_del_chat(self):
         paths.config_ini().write_text(
-            "[overlay]\ndiseno_chat = burbujas\n", encoding="utf-8")
+            "[overlay]\ndiseno_chat = burbujas\n"
+            "[sesion]\navisos_siguen_chat = true\n", encoding="utf-8")
         panel = self._panel([_datos("A", estilo="")])
         panel.lista.SetSelection(0)
         with mock.patch.object(metas_ventana, "anunciar") as decir:

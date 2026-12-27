@@ -296,7 +296,8 @@ class TestEstiloDelDisenoDelChat(Base):
 
     def _config(self, diseno):
         paths.config_ini().write_text(
-            f"[overlay]\nactivo = false\ndiseno_chat = {diseno}\n",
+            f"[overlay]\nactivo = false\ndiseno_chat = {diseno}\n"
+            "[sesion]\navisos_siguen_chat = true\n",
             encoding="utf-8")
 
     def _pieza(self, tipo="comando", estilo=""):

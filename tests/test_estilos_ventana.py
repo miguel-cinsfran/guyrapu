@@ -103,7 +103,8 @@ class TestVentana(BaseVentana):
                 ("burbujas", 2, "Tarjeta")):
             with self.subTest(diseno=diseno):
                 paths.config_ini().write_text(
-                    f"[overlay]\ndiseno_chat = {diseno}\n",
+                    f"[overlay]\ndiseno_chat = {diseno}\n"
+                    "[sesion]\navisos_siguen_chat = true\n",
                     encoding="utf-8")
                 panel = self._panel([])
                 self.assertEqual(

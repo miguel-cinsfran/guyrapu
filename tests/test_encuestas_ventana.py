@@ -236,7 +236,8 @@ class TestCuadro(BaseVentana):
 
     def test_el_estilo_predeterminado_sigue_al_diseno_del_chat(self):
         paths.config_ini().write_text(
-            "[overlay]\ndiseno_chat = burbujas\n", encoding="utf-8")
+            "[overlay]\ndiseno_chat = burbujas\n"
+            "[sesion]\navisos_siguen_chat = true\n", encoding="utf-8")
         self.assertEqual(self._cuadro().cho_estilo.GetString(0),
                          "Predeterminado (Tarjeta)")
 

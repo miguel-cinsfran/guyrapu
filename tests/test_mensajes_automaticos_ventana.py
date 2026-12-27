@@ -323,7 +323,8 @@ class TestAcciones(BaseVentana):
 
     def test_p4_escuchar_y_probar_siguen_al_diseno_del_chat(self):
         paths.config_ini().write_text(
-            "[overlay]\ndiseno_chat = burbujas\n", encoding="utf-8")
+            "[overlay]\ndiseno_chat = burbujas\n"
+            "[sesion]\navisos_siguen_chat = true\n", encoding="utf-8")
         panel = self._panel([
             _mensaje("A", texto="Hola", destino="video", estilo="")])
         panel.lista.SetSelection(0)
