@@ -230,12 +230,13 @@ class TestPiezaApiGoogle(unittest.TestCase):
 
 class TestPiezas(unittest.TestCase):
 
-    def test_los_trece_nombres_en_orden(self):
+    def test_los_nombres_en_orden(self):
         self.assertEqual(
             [nombre for nombre, _ in autocomprobacion.PIEZAS],
             ["wxPython", "Prism", "pytchat", "TikTokLive", "API de Google",
              "yt-dlp", "VLC", "Idiomas", "Traducción del chat",
-             "Detector de rostros", "Piper", "Phonon", "Salida de audio"])
+             "Detector de rostros", "Piper", "Phonon", "Salida de audio",
+             "Firma de actualizaciones"])
 
 
 class TestPiezasReales(unittest.TestCase):
@@ -281,6 +282,7 @@ class TestCorridaRealDeMain(unittest.TestCase):
             "OK Piper",
             "OK Phonon",
             "OK Salida de audio",
+            "OK Firma de actualizaciones",
         ])
         if not habia_data:
             self.assertFalse(destino_data.exists())

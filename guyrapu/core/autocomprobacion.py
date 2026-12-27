@@ -125,6 +125,15 @@ def _salida_de_audio():
     sounddevice.query_hostapis()
 
 
+def _firma_de_actualizaciones():
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+        Ed25519PrivateKey)
+
+    from guyrapu.core import firma_release  # noqa: F401
+    clave = Ed25519PrivateKey.generate()
+    clave.public_key().verify(clave.sign(b"prueba"), b"prueba")
+
+
 PIEZAS = (
     ("wxPython", _wxpython),
     ("Prism", _prism),
@@ -139,6 +148,7 @@ PIEZAS = (
     ("Piper", _piper),
     ("Phonon", _phonon),
     ("Salida de audio", _salida_de_audio),
+    ("Firma de actualizaciones", _firma_de_actualizaciones),
 )
 
 
