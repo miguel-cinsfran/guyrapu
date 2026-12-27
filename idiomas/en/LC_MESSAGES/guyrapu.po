@@ -2852,6 +2852,12 @@ msgstr "Indicators"
 msgid "Aplicación"
 msgstr "Application"
 
+#. Traductores: familia de los sonidos de Guy, la mascota, un pájaro campana.
+#. Traductores: nombre propio de la mascota.
+#: guyrapu/core/eventos_sonido.py guyrapu/ui/guy/boton.py
+msgid "Guy"
+msgstr "Guy"
+
 #: guyrapu/core/eventos_sonido.py
 msgid "Acción completada"
 msgstr "Action completed"
@@ -3330,6 +3336,38 @@ msgstr "Application start"
 #: guyrapu/core/eventos_sonido.py
 msgid "Actualización disponible"
 msgstr "Update available"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Campanada de Guy"
+msgstr "Guy's bell call"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Martilleo de Guy"
+msgstr "Guy's hammering"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Aleteo de Guy"
+msgstr "Guy's flapping"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Plumas de Guy"
+msgstr "Guy's feathers"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Bocado de Guy"
+msgstr "Guy's bite"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Bostezo de Guy"
+msgstr "Guy's yawn"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Risa de Guy"
+msgstr "Guy's laugh"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Trino de Guy"
+msgstr "Guy's chirp"
 
 #. Traductores: fila de «Recientes» sin historial; sale en la lista de inicio.
 #: guyrapu/core/historial.py
@@ -16263,11 +16301,6 @@ msgstr "Framing guide. Follow the beeps."
 msgid "Guía de encuadre detenida."
 msgstr "Framing guide stopped."
 
-#. Traductores: nombre propio de la mascota.
-#: guyrapu/ui/guy/boton.py
-msgid "Guy"
-msgstr "Guy"
-
 #. Traductores: nombre accesible del botón; {estado} es el estado.
 #: guyrapu/ui/guy/boton.py
 #, python-brace-format
@@ -20818,36 +20851,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Campanada de Guy"
-msgstr "Guy's bell call"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Martilleo de Guy"
-msgstr "Guy's hammering"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Aleteo de Guy"
-msgstr "Guy's flapping"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Plumas de Guy"
-msgstr "Guy's feathers"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Bocado de Guy"
-msgstr "Guy's bite"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Bostezo de Guy"
-msgstr "Guy's yawn"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Risa de Guy"
-msgstr "Guy's laugh"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Trino de Guy"
-msgstr "Guy's chirp"
 
