@@ -193,6 +193,7 @@ class TestVentanaObs(unittest.TestCase):
 
     def setUp(self):
         self.app = app_de_prueba()
+        self._aislar_rutas()
         self.anuncios = []
         self.categorias = []
 
@@ -1202,7 +1203,6 @@ class TestVentanaObs(unittest.TestCase):
         self.assertIn("Sin selección", self.anuncios)
 
     def test_p1_guardar_disposicion_pide_la_escena_y_la_captura(self):
-        self._aislar_rutas()
         pagina = self.dialogo._pagina_fuentes
         foto = self._disposicion_de_foto()
         with mock.patch.object(
@@ -1220,7 +1220,6 @@ class TestVentanaObs(unittest.TestCase):
         guardar.assert_called_once_with("Foto", foto)
 
     def test_p3_guardar_disposicion_lo_anuncia(self):
-        self._aislar_rutas()
         pagina = self.dialogo._pagina_fuentes
         foto = self._disposicion_de_foto()
         with mock.patch.object(
@@ -1236,7 +1235,6 @@ class TestVentanaObs(unittest.TestCase):
         self.assertIn("Disposición guardada: Foto.", self.anuncios)
 
     def test_p2_rechaza_un_nombre_de_diseno(self):
-        self._aislar_rutas()
         pagina = self.dialogo._pagina_fuentes
         disenos_guardados.guardar_diseno(
             "Mío", disenos_escena.Diseno(clase="pantalla_completa"))
@@ -1254,7 +1252,6 @@ class TestVentanaObs(unittest.TestCase):
                           self.anuncios)
 
     def test_p2_pregunta_antes_de_reemplazar_una_disposicion(self):
-        self._aislar_rutas()
         pagina = self.dialogo._pagina_fuentes
         foto = self._disposicion_de_foto()
         disposiciones_propias.guardar("Foto", foto)
@@ -1282,7 +1279,6 @@ class TestVentanaObs(unittest.TestCase):
                 guardar.assert_not_called()
 
     def test_p6_aplicar_una_disposicion_y_deshacer_la_devuelve(self):
-        self._aislar_rutas()
         pagina = self.dialogo._pagina_fuentes
         foto = self._disposicion_de_foto()
         entrada = catalogo_disenos.EntradaDiseno(
