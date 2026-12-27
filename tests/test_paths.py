@@ -17,6 +17,7 @@ from guyrapu.core import rutas_complementos
 from guyrapu.core import rutas_escena
 from guyrapu.core import rutas_fondos
 from guyrapu.core import rutas_mcp
+from guyrapu.core import rutas_tiktok
 from tests.rutas_temporales import redirigir_rutas
 
 
@@ -570,6 +571,25 @@ class TestRutasEscena(unittest.TestCase):
                 rutas_escena.disenos_aplicados()
                 rutas_escena.disposiciones_propias()
                 rutas_escena.disenos_chat_propios()
+            self.assertFalse(destino.exists())
+
+
+class TestRutasTiktok(unittest.TestCase):
+    """La carpeta del perfil propio de Edge para TikTok."""
+
+    def test_cuelga_de_carpeta_datos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            datos = Path(tmp) / "datos"
+            with mock.patch.object(paths, "carpeta_datos", return_value=datos):
+                self.assertEqual(rutas_tiktok.perfil(),
+                                 datos / "tiktok-edge")
+
+    def test_no_crea_nada_en_disco(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "inexistente"
+            with mock.patch.object(paths, "carpeta_datos",
+                                   return_value=destino):
+                rutas_tiktok.perfil()
             self.assertFalse(destino.exists())
 
 
