@@ -265,9 +265,9 @@ class TestEdgeConServidorFalso(unittest.TestCase):
                     edge.abrir()
                 self.assertEqual(contexto.exception.motivo,
                                  Motivo.PAGINA_NO_CARGO)
+                self.assertFalse((perfil / "lockfile").exists())
             finally:
                 edge.cerrar()
-            self.assertFalse((perfil / "lockfile").exists())
 
     def test_registro_y_error_no_exponen_texto_cookie_ni_firma(self):
         texto = 'texto-secreto "con" \\ tilde á 😀'
