@@ -708,7 +708,7 @@ class TestEnvioATodasLasRedes(unittest.TestCase):
             self.assertTrue(mensaje.startswith(
                 "Mensaje enviado a YouTube. TikTok: TikTok no confirmó el "
                 "mensaje."))
-            self.assertIn("Comprueba en el chat si salió antes", mensaje)
+            self.assertIn("Comprueba si está en el chat antes", mensaje)
 
     def test_p4_sesion_de_youtube_vencida_ofrece_iniciarla_despues_del_cuadro(self):
         frame, panel = self._preparar(

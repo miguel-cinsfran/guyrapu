@@ -22,7 +22,7 @@ _TEXTOS = {
     Motivo.NO_EN_DIRECTO: N_("La cuenta no está en directo en TikTok."),
     Motivo.RECHAZADO: N_("TikTok rechazó el mensaje."),
     Motivo.NO_CONFIRMO: N_(
-        "TikTok no confirmó el mensaje. Comprueba en el chat si salió antes "
+        "TikTok no confirmó el mensaje. Comprueba si está en el chat antes "
         "de volver a enviarlo."),
 }
 
