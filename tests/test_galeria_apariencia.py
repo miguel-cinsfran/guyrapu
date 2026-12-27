@@ -8,7 +8,9 @@ hijo, que sin ella no se toca la apariencia y que el JSON de cada captura
 lo anota.
 """
 
+import contextlib
 import importlib.util
+import io
 import json
 import sys
 import tempfile
@@ -92,6 +94,17 @@ class TestAparienciaDeLaGaleria(unittest.TestCase):
             argumentos.preparar_apariencia(app, False)
         paleta.assert_not_called()
         app.MSWEnableDarkMode.assert_not_called()
+
+    def test_avisa_cada_muestra_para_no_parecer_colgada(self):
+        dicho = io.StringIO()
+        with tempfile.TemporaryDirectory() as base:
+            with mock.patch.object(
+                    galeria.subprocess, "run",
+                    return_value=mock.Mock(
+                        stdout=json.dumps({"lineas": ["una", "dos"]}))):
+                with contextlib.redirect_stdout(dicho):
+                    galeria.main(["--solo", "musica", "--salida", base])
+        self.assertEqual(dicho.getvalue().splitlines()[0], "musica: 2")
 
     def test_p3_el_json_anota_la_apariencia(self):
         self.assertEqual(argumentos.apariencia_de(True), "oscura")

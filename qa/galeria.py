@@ -60,6 +60,8 @@ def main(argv=None):
         lineas.extend(nuevas)
         fallidas += sum("FALLIDA:" in linea for linea in nuevas)
         siguiente += len(nuevas)
+        # Quien espera la corrida desde otra PC da por colgado lo que calla.
+        print(f"{nombre}: {len(nuevas)}", flush=True)
     (carpeta / "indice.md").write_text(_indice(lineas), encoding="utf-8")
     print(f"{len(lineas)} capturas, {fallidas} fallidas en {carpeta}")
     return 1 if fallidas else 0
