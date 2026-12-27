@@ -621,6 +621,53 @@ class TestCaracterizacionFallos(BaseInstalador):
         self.assertEqual(_sin_estado(_foto(self.instalacion)), foto_antes)
         self.assertEqual(self.lanzados, [])
 
+    def test_paquete_de_version_igual_o_menor_no_se_instala(self):
+        for version in (DESDE, "2.0.0"):
+            with self.subTest(version=version):
+                (self.fuente_paquete / paths.NOMBRE_MANIFIESTO).write_text(
+                    json.dumps({"version": version, "ejecutable": EXE_NUEVO}),
+                    encoding="utf-8")
+                foto_antes = _sin_estado(_foto(self.instalacion))
+                ok = instalador.instalar(
+                    self.fuente_paquete, self.instalacion, 1234, EXE_VIEJO,
+                    DESDE,
+                    esperar_pid=lambda pid, tope: True,
+                    lanzar=self._lanzar, matar=self._matar,
+                    orden_para=self._orden_para())
+                self.assertFalse(ok)
+                resultado = json.loads(
+                    rutas_actualizacion.resultado_actualizacion_en(
+                        self.instalacion).read_text(encoding="utf-8"))
+                self.assertEqual(resultado["resultado"], "fallo")
+                self.assertEqual(
+                    resultado["motivo"],
+                    "el paquete no es válido: la versión publicada no es más "
+                    "nueva que la tuya")
+                self.assertEqual(_sin_estado(_foto(self.instalacion)),
+                                 foto_antes)
+                self.assertEqual(self.lanzados, [])
+
+    def test_principal_instalador_instala_con_app_version_igual_a_la_del_paquete(self):
+        import unittest.mock as mock
+        from guyrapu.core import config
+        argumentos = ["--instalar-actualizacion", str(self.instalacion),
+                      "1234", EXE_VIEJO, DESDE]
+        with mock.patch.object(config, "APP_VERSION", HACIA), \
+                mock.patch.object(instalador.paths, "carpeta_instalacion",
+                                  return_value=self.fuente_paquete), \
+                mock.patch.object(instalador.espera_proceso, "esperar_pid",
+                                  return_value=True), \
+                mock.patch.object(instalador, "lanzar", new=self._lanzar), \
+                mock.patch.object(instalador, "matar", new=self._matar), \
+                mock.patch.object(instalador, "orden_para_exe",
+                                  new=self._orden_para()):
+            codigo = instalador.principal_instalador(argumentos)
+        self.assertEqual(codigo, 0)
+        self.assertEqual((self.instalacion / EXE_NUEVO).read_bytes(),
+                         b"nuevo-exe")
+        self.assertEqual((self.instalacion / "programa.txt").read_bytes(),
+                         b"programa nuevo")
+
     def test_respaldo_previo_que_no_se_puede_vaciar(self):
         import shutil as shutil_real
         import unittest.mock as mock

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas del motor del actualizador, sin interfaz."""
 
+import base64
 import hashlib
 import http.server
 import itertools
@@ -12,9 +13,13 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
 import main
 from tests.pseudo_prueba import con_pseudo
 from guyrapu.core import actualizacion
+from guyrapu.core import firma_release
 from guyrapu.core import instalador
 from guyrapu.core import paquete_release
 from guyrapu.core import paths
@@ -212,21 +217,21 @@ class TestLeerFirma(unittest.TestCase):
     def test_con_nombre_al_lado(self):
         firma = "ab12" * 16
         self.assertEqual(
-            actualizacion.leer_firma(f"{firma}  App-2.3.0.zip\n"), firma)
+            firma_release.leer_firma(f"{firma}  App-2.3.0.zip\n"), firma)
 
     def test_sin_nombre_y_en_mayusculas(self):
         firma = "AB12" * 16
-        self.assertEqual(actualizacion.leer_firma(firma + "\n"), firma.lower())
+        self.assertEqual(firma_release.leer_firma(firma + "\n"), firma.lower())
 
     def test_nombre_con_espacios_no_importa(self):
         firma = "cd34" * 16
         texto = f"{firma} *Mi App 2.3.0.zip\n"
-        self.assertEqual(actualizacion.leer_firma(texto), firma)
+        self.assertEqual(firma_release.leer_firma(texto), firma)
 
     def test_basura_da_vacio(self):
         for texto in ("", "sin firma acá", "z" * 64, None):
             with self.subTest(texto=texto):
-                self.assertEqual(actualizacion.leer_firma(texto), "")
+                self.assertEqual(firma_release.leer_firma(texto), "")
 
 
 def _hacer_zip(ruta: Path, entradas: dict) -> None:
@@ -329,7 +334,8 @@ class TestValidarPaquete(unittest.TestCase):
             carpeta = self._paquete(
                 Path(tmp), {"version": "2.3.0", "ejecutable": "App.exe"})
             self.assertEqual(
-                actualizacion.validar_paquete(carpeta, "2.3.0"), "App.exe")
+                actualizacion.validar_paquete(carpeta, "2.3.0", "2.2.0"),
+                "App.exe")
 
     def test_version_equivalente_con_menos_partes(self):
         import tempfile
@@ -337,7 +343,27 @@ class TestValidarPaquete(unittest.TestCase):
             carpeta = self._paquete(
                 Path(tmp), {"version": "2.3", "ejecutable": "App.exe"})
             self.assertEqual(
-                actualizacion.validar_paquete(carpeta, "2.3.0"), "App.exe")
+                actualizacion.validar_paquete(carpeta, "2.3.0", "2.2.0"),
+                "App.exe")
+
+    def test_version_igual_a_la_instalada_se_rechaza(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            carpeta = self._paquete(
+                Path(tmp), {"version": "2.3.0", "ejecutable": "App.exe"})
+            with self.assertRaises(actualizacion.PaqueteInvalido) as error:
+                actualizacion.validar_paquete(carpeta, "2.3.0", "2.3.0")
+        self.assertEqual(
+            str(error.exception),
+            "la versión publicada no es más nueva que la tuya")
+
+    def test_version_menor_a_la_instalada_se_rechaza(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            carpeta = self._paquete(
+                Path(tmp), {"version": "2.2.0", "ejecutable": "App.exe"})
+            with self.assertRaises(actualizacion.PaqueteInvalido):
+                actualizacion.validar_paquete(carpeta, "2.2.0", "2.3.0")
 
     def test_casos_invalidos(self):
         import tempfile
@@ -356,7 +382,7 @@ class TestValidarPaquete(unittest.TestCase):
             with self.subTest(nombre), tempfile.TemporaryDirectory() as tmp:
                 carpeta = self._paquete(Path(tmp), manifiesto, archivos)
                 with self.assertRaises(actualizacion.PaqueteInvalido):
-                    actualizacion.validar_paquete(carpeta, esperada)
+                    actualizacion.validar_paquete(carpeta, esperada, "2.2.0")
 
     def test_paquete_con_data_no_vale(self):
         import tempfile
@@ -366,18 +392,24 @@ class TestValidarPaquete(unittest.TestCase):
                     Path(tmp), {"version": "2.3.0", "ejecutable": "App.exe"})
                 (carpeta / prohibido).mkdir()
                 with self.assertRaises(actualizacion.PaqueteInvalido):
-                    actualizacion.validar_paquete(carpeta, "2.3.0")
+                    actualizacion.validar_paquete(carpeta, "2.3.0", "2.2.0")
 
 
 class ServidorFirmas(http.server.BaseHTTPRequestHandler):
     contenido_zip = b""
-    firma = ""
+    firma = b""
+    firma_sig = None
 
     def do_GET(self):
         if self.path == "/paquete.zip":
             cuerpo = type(self).contenido_zip
         elif self.path == "/paquete.zip.sha256":
-            cuerpo = type(self).firma.encode("utf-8")
+            cuerpo = type(self).firma
+        elif self.path == "/paquete.zip.sha256.sig":
+            if type(self).firma_sig is None:
+                self.send_error(404)
+                return
+            cuerpo = type(self).firma_sig
         else:
             self.send_error(404)
             return
@@ -391,6 +423,19 @@ class ServidorFirmas(http.server.BaseHTTPRequestHandler):
 
 
 class TestDescargarPaquete(unittest.TestCase):
+
+    def _claves(self):
+        privada = Ed25519PrivateKey.generate()
+        publica = base64.b64encode(privada.public_key().public_bytes(
+            serialization.Encoding.Raw,
+            serialization.PublicFormat.Raw)).decode("ascii")
+        parche = mock.patch.object(firma_release, "CLAVE_PUBLICA", publica)
+        parche.start()
+        self.addCleanup(parche.stop)
+        return privada
+
+    def _firmar(self, privada, datos):
+        return base64.b64encode(privada.sign(datos)) + b"\n"
 
     def _servidor(self):
         servidor = http.server.HTTPServer(("127.0.0.1", 0), ServidorFirmas)
@@ -407,8 +452,10 @@ class TestDescargarPaquete(unittest.TestCase):
 
     def test_firma_correcta(self):
         import tempfile
+        privada = self._claves()
         ServidorFirmas.contenido_zip = b"zip de verdad"
-        ServidorFirmas.firma = hashlib.sha256(b"zip de verdad").hexdigest()
+        ServidorFirmas.firma = hashlib.sha256(b"zip de verdad").hexdigest().encode()
+        ServidorFirmas.firma_sig = self._firmar(privada, ServidorFirmas.firma)
         servidor = self._servidor()
         with tempfile.TemporaryDirectory() as tmp:
             destino = Path(tmp) / "paquete.zip"
@@ -422,8 +469,10 @@ class TestDescargarPaquete(unittest.TestCase):
 
     def test_firma_equivocada_no_deja_nada(self):
         import tempfile
+        privada = self._claves()
         ServidorFirmas.contenido_zip = b"zip de verdad"
-        ServidorFirmas.firma = "00" * 32
+        ServidorFirmas.firma = b"00" * 32
+        ServidorFirmas.firma_sig = self._firmar(privada, ServidorFirmas.firma)
         servidor = self._servidor()
         with tempfile.TemporaryDirectory() as tmp:
             destino = Path(tmp) / "paquete.zip"
@@ -438,8 +487,10 @@ class TestDescargarPaquete(unittest.TestCase):
 
     def test_sin_firma(self):
         import tempfile
+        privada = self._claves()
         ServidorFirmas.contenido_zip = b"zip de verdad"
-        ServidorFirmas.firma = "sin firma acá"
+        ServidorFirmas.firma = "sin firma acá".encode("utf-8")
+        ServidorFirmas.firma_sig = self._firmar(privada, ServidorFirmas.firma)
         servidor = self._servidor()
         with tempfile.TemporaryDirectory() as tmp:
             resultado = actualizacion.descargar_paquete(
@@ -448,10 +499,66 @@ class TestDescargarPaquete(unittest.TestCase):
             self.assertFalse(resultado.correcta)
             self.assertFalse(Path(tmp, "paquete.zip").exists())
 
+    def test_sin_sig_se_rechaza_como_sin_firma(self):
+        import tempfile
+        self._claves()
+        ServidorFirmas.contenido_zip = b"zip de verdad"
+        ServidorFirmas.firma = hashlib.sha256(b"zip de verdad").hexdigest().encode()
+        ServidorFirmas.firma_sig = None
+        servidor = self._servidor()
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "paquete.zip"
+            resultado = actualizacion.descargar_paquete(
+                *self._urls(servidor), destino, permitir_http=True)
+            self.assertFalse(resultado.correcta)
+            self.assertEqual(resultado.codigo, "firma_no_valida")
+            self.assertEqual(
+                resultado.motivo,
+                "Esta actualización no está firmada por Guyrapu, así que no "
+                "se instaló. Tu versión sigue igual.")
+            self.assertFalse(destino.exists())
+            self.assertEqual(
+                [p for p in Path(tmp).iterdir()
+                 if p.name.startswith(".paquete-")], [])
+
+    def test_firma_mala_se_rechaza_como_sin_firma(self):
+        import tempfile
+        self._claves()
+        otra = Ed25519PrivateKey.generate()
+        ServidorFirmas.contenido_zip = b"zip de verdad"
+        ServidorFirmas.firma = hashlib.sha256(b"zip de verdad").hexdigest().encode()
+        ServidorFirmas.firma_sig = self._firmar(otra, ServidorFirmas.firma)
+        servidor = self._servidor()
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "paquete.zip"
+            resultado = actualizacion.descargar_paquete(
+                *self._urls(servidor), destino, permitir_http=True)
+            self.assertFalse(resultado.correcta)
+            self.assertEqual(resultado.codigo, "firma_no_valida")
+            self.assertFalse(destino.exists())
+
+    def test_sha256_cambiado_despues_de_firmar_se_rechaza(self):
+        import tempfile
+        privada = self._claves()
+        original = hashlib.sha256(b"zip de verdad").hexdigest().encode()
+        ServidorFirmas.contenido_zip = b"zip de verdad"
+        ServidorFirmas.firma = (b"0" if original[:1] != b"0" else b"1") + original[1:]
+        ServidorFirmas.firma_sig = self._firmar(privada, original)
+        servidor = self._servidor()
+        with tempfile.TemporaryDirectory() as tmp:
+            destino = Path(tmp) / "paquete.zip"
+            resultado = actualizacion.descargar_paquete(
+                *self._urls(servidor), destino, permitir_http=True)
+            self.assertFalse(resultado.correcta)
+            self.assertEqual(resultado.codigo, "firma_no_valida")
+            self.assertFalse(destino.exists())
+
     def test_cancelacion(self):
         import tempfile
+        privada = self._claves()
         ServidorFirmas.contenido_zip = b"zip de verdad"
-        ServidorFirmas.firma = hashlib.sha256(b"zip de verdad").hexdigest()
+        ServidorFirmas.firma = hashlib.sha256(b"zip de verdad").hexdigest().encode()
+        ServidorFirmas.firma_sig = self._firmar(privada, ServidorFirmas.firma)
         servidor = self._servidor()
         with tempfile.TemporaryDirectory() as tmp:
             destino = Path(tmp) / "paquete.zip"
@@ -476,8 +583,10 @@ class TestDescargarPaquete(unittest.TestCase):
 
     def test_firma_distinta_da_su_codigo(self):
         import tempfile
+        privada = self._claves()
         ServidorFirmas.contenido_zip = b"zip de verdad"
-        ServidorFirmas.firma = "00" * 32
+        ServidorFirmas.firma = b"00" * 32
+        ServidorFirmas.firma_sig = self._firmar(privada, ServidorFirmas.firma)
         servidor = self._servidor()
         with tempfile.TemporaryDirectory() as tmp:
             resultado = actualizacion.descargar_paquete(
@@ -487,8 +596,10 @@ class TestDescargarPaquete(unittest.TestCase):
 
     def test_cancelacion_da_su_codigo(self):
         import tempfile
+        privada = self._claves()
         ServidorFirmas.contenido_zip = b"zip de verdad"
-        ServidorFirmas.firma = hashlib.sha256(b"zip de verdad").hexdigest()
+        ServidorFirmas.firma = hashlib.sha256(b"zip de verdad").hexdigest().encode()
+        ServidorFirmas.firma_sig = self._firmar(privada, ServidorFirmas.firma)
         servidor = self._servidor()
         with tempfile.TemporaryDirectory() as tmp:
             resultado = actualizacion.descargar_paquete(
@@ -500,7 +611,7 @@ class TestDescargarPaquete(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.object(
-                    red, "pedir_texto",
+                    red, "pedir",
                     side_effect=red.DescargaCancelada):
                 resultado = actualizacion.descargar_paquete(
                     "https://ejemplo.com/p.zip",
@@ -510,8 +621,10 @@ class TestDescargarPaquete(unittest.TestCase):
 
     def test_sin_firma_y_https_no_llevan_codigo(self):
         import tempfile
+        privada = self._claves()
         ServidorFirmas.contenido_zip = b"zip de verdad"
-        ServidorFirmas.firma = "sin firma acá"
+        ServidorFirmas.firma = "sin firma acá".encode("utf-8")
+        ServidorFirmas.firma_sig = self._firmar(privada, ServidorFirmas.firma)
         servidor = self._servidor()
         with tempfile.TemporaryDirectory() as tmp:
             sin_firma = actualizacion.descargar_paquete(
@@ -721,6 +834,15 @@ class TestTextosAviso(unittest.TestCase):
             "La actualización no se completó: corte de luz. "
             "Sigue la versión 2.2.0.")
 
+    def test_fallo_por_version_no_mas_nueva_dice_el_motivo_completo(self):
+        self.assertEqual(
+            actualizacion.texto_resultado(
+                {"resultado": "fallo",
+                 "motivo": "la versión publicada no es más nueva que la tuya"},
+                "2.2.0"),
+            "La actualización no se completó: la versión publicada no es más "
+            "nueva que la tuya. Sigue la versión 2.2.0.")
+
     def test_sin_resultado_da_vacio(self):
         for resultado in (None, {}, {"resultado": "raro"}, "ok", 42):
             with self.subTest(resultado=resultado):
@@ -765,7 +887,7 @@ class TestPseudoTextos(unittest.TestCase):
         import tempfile
         with con_pseudo():
             with self.assertRaises(actualizacion.PaqueteInvalido) as manifiesto:
-                actualizacion.validar_paquete("/no/existe", "2.3.0")
+                actualizacion.validar_paquete("/no/existe", "2.3.0", "2.2.0")
             with tempfile.TemporaryDirectory() as tmp:
                 base = Path(tmp)
                 (base / "manifiesto.json").write_text(
@@ -775,7 +897,7 @@ class TestPseudoTextos(unittest.TestCase):
                                        "NOMBRE_MANIFIESTO", "manifiesto.json"):
                     with self.assertRaises(
                             actualizacion.PaqueteInvalido) as version:
-                        actualizacion.validar_paquete(base, "2.3.0")
+                        actualizacion.validar_paquete(base, "2.3.0", "2.2.0")
         for contexto in (manifiesto, version):
             with self.subTest(mensaje=str(contexto.exception)):
                 self.assertTrue(str(contexto.exception).startswith("[¡"),

@@ -1912,6 +1912,14 @@ msgid "no se pudo descargar la firma: {detalle}"
 msgstr "could not download the signature: {detalle}"
 
 #: guyrapu/core/actualizacion.py
+msgid ""
+"Esta actualización no está firmada por Guyrapu, así que no se instaló. Tu "
+"versión sigue igual."
+msgstr ""
+"This update is not signed by Guyrapu, so it was not installed. Your version"
+" is still the same."
+
+#: guyrapu/core/actualizacion.py
 msgid "el paquete no trae firma"
 msgstr "the package has no signature"
 
@@ -1948,6 +1956,10 @@ msgstr "the package manifest is not recognized"
 #: guyrapu/core/actualizacion.py
 msgid "la versión del paquete no coincide con la publicada"
 msgstr "the package version does not match the published one"
+
+#: guyrapu/core/actualizacion.py
+msgid "la versión publicada no es más nueva que la tuya"
+msgstr "the published version is not newer than yours"
 
 #: guyrapu/core/actualizacion.py
 msgid "el paquete no indica un ejecutable que se pueda usar"
@@ -14856,10 +14868,6 @@ msgstr "Checking the package."
 #: guyrapu/ui/gui_actualizar_app.py
 msgid "Descarga cancelada."
 msgstr "Download canceled."
-
-#: guyrapu/ui/gui_actualizar_app.py
-msgid "La descarga no se completó: la firma SHA-256 no coincide."
-msgstr "The download did not complete: the SHA-256 signature does not match."
 
 #: guyrapu/ui/gui_actualizar_app.py
 #, python-brace-format

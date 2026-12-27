@@ -262,7 +262,21 @@ class TestVentana(unittest.TestCase):
         _, ventana = self._abrir_descargable(descargar)
         self.assertIn("La descarga no se completó: "
                       "la firma SHA-256 no coincide.", ventana.anuncios)
+        self.assertEqual("error", ventana.sonidos[-1])
         self.assertEqual(0, ventana.progresos[-1])
+
+    def test_actualizacion_sin_firma_muestra_texto_y_suena_error(self):
+        texto = ("Esta actualización no está firmada por Guyrapu, así que no "
+                 "se instaló. Tu versión sigue igual.")
+        def descargar(*args, **kwargs):
+            return actualizacion.ResultadoDescarga(
+                False, texto, "firma_no_valida")
+        extraer = mock.Mock(side_effect=AssertionError("no debe extraer"))
+        _, ventana = self._abrir_descargable(descargar, extraer=extraer)
+        self.assertIn(texto, ventana.anuncios)
+        self.assertEqual("error", ventana.sonidos[-1])
+        self.assertEqual(0, ventana.progresos[-1])
+        extraer.assert_not_called()
 
     def test_cancelada(self):
         def descargar(*args, **kwargs):
@@ -318,6 +332,26 @@ class TestVentana(unittest.TestCase):
         self.assertIn("Comprobando el paquete.", ventana.anuncios)
         self.assertIn("No se puede usar el paquete: falta el ejecutable.",
                       ventana.anuncios)
+
+    def test_validar_recibe_la_version_instalada(self):
+        def descargar(*args, **kwargs):
+            return actualizacion.ResultadoDescarga(True, "paquete descargado")
+        validar = mock.Mock(return_value="App.exe")
+        _, ventana = self._abrir_descargable(descargar, validar=validar)
+        self.assertEqual(
+            validar.call_args.args, (Path("raiz"), VERSION_NUEVA, APP_VERSION))
+
+    def test_version_no_mas_nueva_muestra_el_texto_completo(self):
+        def validar(*args):
+            raise actualizacion.PaqueteInvalido(
+                "la versión publicada no es más nueva que la tuya")
+
+        def descargar(*args, **kwargs):
+            return actualizacion.ResultadoDescarga(True, "paquete descargado")
+        _, ventana = self._abrir_descargable(descargar, validar=validar)
+        self.assertIn("No se puede usar el paquete: la versión publicada no "
+                      "es más nueva que la tuya.", ventana.anuncios)
+        self.assertEqual("error", ventana.sonidos[-1])
 
     def test_descarga_bien_deja_listo_e_instalar(self):
         def descargar(*args, **kwargs):

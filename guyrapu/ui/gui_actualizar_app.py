@@ -340,11 +340,11 @@ class _FlujoActualizacion:
         self.ventana.progreso(0)
         if resultado.codigo == "cancelada":
             self.ventana.estado(_("Descarga cancelada."))
-        elif resultado.codigo == "firma_distinta":
-            self.ventana.estado(_("La descarga no se completó: "
-                                  "la firma SHA-256 no coincide."))
+        elif resultado.codigo == "firma_no_valida":
+            self.ventana.estado(motivo, "error")
         else:
-            self.ventana.estado(_("La descarga no se completó: {motivo}.").format(motivo=motivo))
+            texto = _("La descarga no se completó: {motivo}.").format(motivo=motivo)
+            self.ventana.estado(texto, "error" if resultado.codigo == "firma_distinta" else None)
 
     def _run_extraer(self):
         try:
@@ -365,7 +365,7 @@ class _FlujoActualizacion:
             logger.debug("no se pudo borrar el paquete descargado %s: %s", rutas_actualizacion.paquete_descargado(), error)
         try:
             ejecutable = actualizacion.validar_paquete(
-                raiz, self.paquete_elegido.version)
+                raiz, self.paquete_elegido.version, APP_VERSION)
         except actualizacion.PaqueteInvalido as exc:
             self.ventana.en_hilo_principal(
                 self._mostrar_paquete_invalido, str(exc))

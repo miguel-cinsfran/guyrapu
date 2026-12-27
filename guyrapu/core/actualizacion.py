@@ -13,7 +13,6 @@ archivo temporal y `os.replace`.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import os
@@ -26,6 +25,7 @@ from pathlib import Path
 from typing import NamedTuple
 from urllib.error import HTTPError, URLError
 
+from guyrapu.core import firma_release
 from guyrapu.core import paths
 from guyrapu.core import red
 from guyrapu.core import rutas_actualizacion
@@ -122,32 +122,34 @@ def consultar_ultima_version() -> PaqueteElegido | None:
 
 # ── Firma ──────────────────────────────────────────────────────────────────
 
-_FIRMA_RE = re.compile(r"[0-9a-fA-F]{64}")
-
-
-def leer_firma(texto: str | None) -> str:
-    """Devuelve el primer bloque de 64 hex del archivo de firma, en minúsculas.
-
-    Ignora el nombre de archivo que venga al lado, porque GitHub cambia
-    los espacios de los nombres de los activos por puntos y el nombre
-    escrito adentro deja de coincidir. Cadena vacía si no hay ninguno.
-    """
-    if not isinstance(texto, str):
-        return ""
-    encontrado = _FIRMA_RE.search(texto)
-    return encontrado.group(0).lower() if encontrado else ""
-
-
 def _bajar_firma(url_firma: str) -> str | ResultadoDescarga:
-    """Baja y lee la firma, o devuelve el fallo tal como se informa."""
+    """Baja el `.sha256` y su `.sig`, verifica la firma y devuelve el hash."""
     try:
-        texto_firma = red.pedir_texto(url_firma)
+        datos_firma = red.pedir(url_firma)
+        datos_sig = red.pedir(url_firma + ".sig")
     except red.DescargaCancelada:
         return ResultadoDescarga(False, _("descarga cancelada"), "cancelada")
-    except (OSError, HTTPError, URLError, ValueError, UnicodeError) as error:
+    except HTTPError as error:
+        if error.code == 404 and error.url == url_firma + ".sig":
+            datos_sig = b""
+        else:
+            return ResultadoDescarga(
+                False, _("no se pudo descargar la firma: {detalle}").format(detalle=error))
+    except (OSError, URLError, ValueError, UnicodeError) as error:
         return ResultadoDescarga(
             False, _("no se pudo descargar la firma: {detalle}").format(detalle=error))
-    firma = leer_firma(texto_firma)
+    if not firma_release.firma_valida(datos_firma, datos_sig):
+        return ResultadoDescarga(
+            False,
+            _("Esta actualización no está firmada por Guyrapu, así que no se "
+              "instaló. Tu versión sigue igual."),
+            "firma_no_valida")
+    try:
+        texto_firma = datos_firma.decode("utf-8")
+    except UnicodeError as error:
+        return ResultadoDescarga(
+            False, _("no se pudo descargar la firma: {detalle}").format(detalle=error))
+    firma = firma_release.leer_firma(texto_firma)
     if not firma:
         return ResultadoDescarga(False, _("el paquete no trae firma"))
     return firma
@@ -155,20 +157,11 @@ def _bajar_firma(url_firma: str) -> str | ResultadoDescarga:
 
 # ── Descarga ───────────────────────────────────────────────────────────────
 
-def _sha256_de_archivo(ruta: Path) -> str:
-    """Devuelve el SHA-256 en minúsculas del archivo, leído por bloques."""
-    resumen = hashlib.sha256()
-    with ruta.open("rb") as archivo:
-        for bloque in iter(lambda: archivo.read(1024 * 1024), b""):
-            resumen.update(bloque)
-    return resumen.hexdigest().lower()
-
-
 def descargar_paquete(url_zip: str, url_firma: str, destino: str | os.PathLike,
                        aviso_progreso=None, cancelar=None,
                        permitir_http: bool = False) -> ResultadoDescarga:
-    """Baja la firma, baja el zip a un temporal, comprueba el SHA-256 y
-    recién entonces hace `os.replace` al destino.
+    """Baja la firma y su `.sig`, baja el zip a un temporal, comprueba el
+    SHA-256 y recién entonces hace `os.replace` al destino.
 
     Por defecto exige https en ambas URL; `permitir_http` existe solo
     para las pruebas contra un servidor local y nunca se usa en la app.
@@ -188,7 +181,7 @@ def descargar_paquete(url_zip: str, url_firma: str, destino: str | os.PathLike,
                 delete=False) as archivo:
             temporal = Path(archivo.name)
         red.descargar_archivo(url_zip, temporal, aviso_progreso, cancelar)
-        if _sha256_de_archivo(temporal) != firma:
+        if firma_release.sha256_de_archivo(temporal) != firma:
             return ResultadoDescarga(False, _("la firma SHA-256 no coincide"), "firma_distinta")
         os.replace(temporal, destino)
         temporal = None
@@ -251,7 +244,8 @@ def _borrar_arbol(carpeta: Path) -> None:
     carpeta.rmdir()
 
 
-def validar_paquete(carpeta: str | os.PathLike, version_esperada: str) -> str:
+def validar_paquete(carpeta: str | os.PathLike, version_esperada: str,
+                    version_instalada: str) -> str:
     """Comprueba el manifiesto y el contenido mínimo del paquete.
 
     Devuelve el nombre del ejecutable o lanza `PaqueteInvalido` con un
@@ -271,6 +265,9 @@ def validar_paquete(carpeta: str | os.PathLike, version_esperada: str) -> str:
     if version_como_tupla(version) != version_como_tupla(version_esperada):
         raise PaqueteInvalido(
             _("la versión del paquete no coincide con la publicada"))
+    if not hay_version_nueva(version_instalada, version):
+        raise PaqueteInvalido(
+            _("la versión publicada no es más nueva que la tuya"))
     ejecutable = datos.get("ejecutable")
     if (not isinstance(ejecutable, str) or not ejecutable.lower().endswith(".exe")
             or "/" in ejecutable or "\\" in ejecutable

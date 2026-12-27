@@ -294,11 +294,11 @@ def _esperar_cierre(esperar_pid, pid: int, tope_cierre: float) -> bool:
     return True
 
 
-def _validar_paquete(paquete: Path) -> tuple:
+def _validar_paquete(paquete: Path, desde: str) -> tuple:
     contenido = json.loads(
         (paquete / paths.NOMBRE_MANIFIESTO).read_text(encoding="utf-8"))
     hacia = contenido.get("version") if isinstance(contenido, dict) else None
-    ejecutable_nuevo = actualizacion.validar_paquete(paquete, hacia)
+    ejecutable_nuevo = actualizacion.validar_paquete(paquete, hacia, desde)
     logger.info("paquete válido hacia la versión %s", hacia)
     return hacia, ejecutable_nuevo
 
@@ -534,7 +534,7 @@ def instalar(paquete: str | os.PathLike, instalacion: str | os.PathLike,
     if not _esperar_cierre(esperar_pid, pid, tope_cierre):
         return False
     try:
-        hacia, ejecutable_nuevo = _validar_paquete(paquete)
+        hacia, ejecutable_nuevo = _validar_paquete(paquete, desde)
     except (actualizacion.PaqueteInvalido, OSError, ValueError) as error:
         return _fallar(resultado, f"el paquete no es válido: {error}")
     entradas = _entradas_a_reemplazar(paquete, ejecutable_viejo)
