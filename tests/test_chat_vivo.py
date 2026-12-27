@@ -299,6 +299,17 @@ class TestControladorChat(unittest.TestCase):
         control.reconstruir()
         self.assertEqual(lista.filas, [_(chat_vacio.VACIO_CHAT_CONECTADO)])
 
+    def test_un_mensaje_que_el_filtro_oculta_no_cambia_la_linea_de_vacio(self):
+        lista = _ListaFilas()
+        control = _controlador(lista=lista, filtro=TIPO_SUPERCHAT)
+        chat_vacio.poner_linea_vacia(lista, True)
+        with mock.patch.object(chat_vivo._snd, "reproducir"), \
+                mock.patch.object(chat_vivo.ensayo, "en_ensayo",
+                                  return_value=False):
+            control._pendientes = [_registro(texto="tapado")]
+            control.volcar()
+        self.assertEqual(lista.filas, [_(chat_vacio.VACIO_CHAT_CONECTADO)])
+
     def test_evento_en_lista_entra_a_la_lista_sin_sonar(self):
         control = _controlador(config={"evento_entrada": "lista"})
         with mock.patch.object(chat_vivo._snd, "reproducir") as reproducir:
