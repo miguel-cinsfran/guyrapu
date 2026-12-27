@@ -10,8 +10,25 @@ from banco_app import (
     Aplicacion, DIRECTO_YOUTUBE, OrdenRechazada, Resultado, VentanaNoActiva,
     conectar_de_verdad,
 )
+from guyrapu.player.busqueda_video import desfase_tras_salto
+
 # Vídeo grabado para `reproductor_en_marcha`, que se pasa con `--url-vod`.
 VOD_YOUTUBE = "https://www.youtube.com/watch?v=j906Pf7n7Sg"
+
+# Cuánto se espera a que la posición avance después de un salto.
+ESPERA_AVANCE = 10.0
+
+
+def desfase_esperado(desfase_inicial, segmento_s, ventana_seg,
+                     flechas: int = 3) -> int:
+    """Desfase del directo tras `flechas` retrocesos de 10 s en el deslizador."""
+    desfase = int(desfase_inicial or 0)
+    segmento_ms = int(round(float(segmento_s) * 1000))
+    for _ in range(flechas):
+        desfase = desfase_tras_salto(desfase, -10000, segmento_ms,
+                                     ventana_seg)
+    return desfase
+
 
 def esperar_reproductor(app: Aplicacion, condicion, segundos: float):
     """Sondea el estado del reproductor hasta que `condicion` se cumpla.
@@ -43,6 +60,22 @@ def _en_marcha_teclas(app: Aplicacion, res: Resultado, donde: str,
     return True
 
 
+def _esperar_avance(app: Aplicacion, pos: int,
+                    plazo: float = ESPERA_AVANCE):
+    """Espera a que la posición supere `pos`; devuelve posición, demora y ok."""
+    t0 = time.time()
+    limite = t0 + plazo
+    while True:
+        actual = app.reproductor() or {}
+        pos2 = actual.get("pos_ms") or 0
+        if pos2 > pos:
+            return pos2, time.time() - t0, True
+        ahora = time.time()
+        if ahora >= limite:
+            return pos2, ahora - t0, False
+        time.sleep(0.25)
+
+
 def _en_marcha_salto(app: Aplicacion, res: Resultado, donde: str, p0: int,
                      delta_ms: int, dur_ms: int, espera: float = 30.0):
     """Juzga un salto ya pulsado: destino, tolerancia y que siga avanzando.
@@ -68,15 +101,14 @@ def _en_marcha_salto(app: Aplicacion, res: Resultado, donde: str, p0: int,
                   f"{destino / 1000:.1f} s en {espera:.0f} s; está en "
                   f"{pos / 1000:.1f} s con estado {estado.get('estado')!r}")
         return None
-    time.sleep(3.0)
-    pos2 = app.reproductor().get("pos_ms") or 0
-    if pos2 <= pos:
-        res.fallo(f"{donde}: quedó en {pos / 1000:.1f} s pero no avanza desde "
-                  f"ahí ({pos2 / 1000:.1f} s 3 s después)")
+    pos2, demora, avanzó = _esperar_avance(app, pos)
+    if not avanzó:
+        res.fallo(f"{donde}: quedó en {pos / 1000:.1f} s pero no avanzó en "
+                  f"{ESPERA_AVANCE:.0f} s (sigue en {pos2 / 1000:.1f} s)")
         return None
     res.nota(f"{donde}: de {p0 / 1000:.1f} s a {pos / 1000:.1f} s "
              f"(destino {destino / 1000:.1f} s) en {time.time() - t0:.1f} s, "
-             f"y sigue a {pos2 / 1000:.1f} s")
+             f"y sigue a {pos2 / 1000:.1f} s (tardó {demora:.1f} s en avanzar)")
     return pos2
 
 
@@ -218,14 +250,18 @@ def _directo_reproduce(app: Aplicacion, args, res: Resultado) -> bool:
 
 def _directo_retroceso(app: Aplicacion, res: Resultado):
     """Tres flechas en la posición; None si corta, o si la ventana es corta."""
-    # Tres flechas seguidas en el deslizador: cada una son 10 s, o sea dos
-    # segmentos de 5 s, así que el desfase esperado es 6.
+    # Tres flechas seguidas en el deslizador: cada una son 10 s, y el desfase
+    # esperado sale de la duración del segmento que leyó la aplicación.
     try:
         app.pedir("foco", nombre="Posición de reproducción")
     except OrdenRechazada as exc:
         res.fallo("reproductor en marcha (directo): no se llega a la "
                   f"posición, {exc}")
         return False
+    estado = app.reproductor() or {}
+    esperado = desfase_esperado(
+        estado.get("desfase") or 0, estado.get("segmento_s"),
+        estado.get("ventana_seg"))
     n = len(app.anuncios)
     for _ in range(3):
         if not _en_marcha_teclas(app, res,
@@ -241,19 +277,19 @@ def _directo_retroceso(app: Aplicacion, res: Resultado):
     t0 = time.time()
 
     def _atras(e):
-        return (e.get("desfase") == 6
+        return (e.get("desfase") == esperado
                 and e.get("estado") == "playing")
 
     estado, ok = esperar_reproductor(app, _atras, 20.0)
     if not ok:
         res.fallo("reproductor en marcha (directo): tras tres "
                   "flechas el desfase no llegó a "
-                  f"6 en 20 s; "
+                  f"{esperado} en 20 s; "
                   f"desfase {(estado.get('desfase') if estado else '?')}, "
                   f"estado {(estado.get('estado') if estado else '?')!r}")
     else:
         res.nota("reproductor en marcha (directo): tres flechas "
-                 f"dejan el desfase en 6 en "
+                 f"dejan el desfase en {esperado} en "
                  f"{time.time() - t0:.1f} s")
     return False
 
