@@ -193,6 +193,26 @@ class TestPiezaDetectorRostros(unittest.TestCase):
         self.assertIsNotNone(error)
 
 
+class TestPiezasDeVoz(unittest.TestCase):
+
+    def _resultado(self, nombre):
+        piezas = dict(autocomprobacion.PIEZAS)
+        return autocomprobacion.comprobar([(nombre, piezas[nombre])])[0][1]
+
+    def test_piper_sin_los_datos_de_espeak_da_falla(self):
+        with mock.patch("piper.phonemize_espeak.EspeakPhonemizer.phonemize",
+                        return_value=[]):
+            self.assertIn("RuntimeError", self._resultado("Piper"))
+
+    def test_phonon_sin_avx2_da_falla_sin_cargar_la_biblioteca(self):
+        # Cargarla en un procesador sin AVX2 cierra el programa.
+        from guyrapu.voice.proveedores import phonon
+        with mock.patch.object(phonon, "_admite_avx2", return_value=False), \
+                mock.patch.object(phonon, "_ptts") as cargar:
+            self.assertIn("RuntimeError", self._resultado("Phonon"))
+        cargar.assert_not_called()
+
+
 class TestPiezaApiGoogle(unittest.TestCase):
 
     def test_google_disponible_falso_hace_fallar_la_pieza(self):
@@ -210,12 +230,12 @@ class TestPiezaApiGoogle(unittest.TestCase):
 
 class TestPiezas(unittest.TestCase):
 
-    def test_los_diez_nombres_en_orden(self):
+    def test_los_trece_nombres_en_orden(self):
         self.assertEqual(
             [nombre for nombre, _ in autocomprobacion.PIEZAS],
             ["wxPython", "Prism", "pytchat", "TikTokLive", "API de Google",
              "yt-dlp", "VLC", "Idiomas", "Traducción del chat",
-             "Detector de rostros"])
+             "Detector de rostros", "Piper", "Phonon", "Salida de audio"])
 
 
 class TestPiezasReales(unittest.TestCase):
@@ -234,7 +254,7 @@ class TestPiezasReales(unittest.TestCase):
 class TestCorridaRealDeMain(unittest.TestCase):
     """Lanza `main.py --autocomprobar` de verdad, en un subproceso."""
 
-    def test_escribe_diez_ok_y_sale_cero(self):
+    def test_escribe_trece_ok_y_sale_cero(self):
         destino_data = RAIZ / "data"
         habia_data = destino_data.exists()
         with tempfile.TemporaryDirectory() as tmp:
@@ -258,6 +278,9 @@ class TestCorridaRealDeMain(unittest.TestCase):
             "OK Idiomas",
             "OK Traducción del chat",
             "OK Detector de rostros",
+            "OK Piper",
+            "OK Phonon",
+            "OK Salida de audio",
         ])
         if not habia_data:
             self.assertFalse(destino_data.exists())

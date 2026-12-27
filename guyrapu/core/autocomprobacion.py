@@ -104,6 +104,27 @@ def _detector_rostros():
     detector.analizar(datos.tobytes())
 
 
+def _piper():
+    from piper import PiperVoice, SynthesisConfig  # noqa: F401
+    from piper.phonemize_espeak import EspeakPhonemizer
+    # Usa los datos de espeak, que viajan aparte del módulo.
+    if not any(EspeakPhonemizer().phonemize("es", "hola")):
+        raise RuntimeError("espeak no devolvió fonemas")
+
+
+def _phonon():
+    from guyrapu.voice.proveedores import phonon
+    # Sin AVX2, cargar la biblioteca cierra el programa.
+    if not phonon._admite_avx2():
+        raise RuntimeError("este procesador no tiene AVX2")
+    phonon._ptts()
+
+
+def _salida_de_audio():
+    import sounddevice
+    sounddevice.query_hostapis()
+
+
 PIEZAS = (
     ("wxPython", _wxpython),
     ("Prism", _prism),
@@ -115,6 +136,9 @@ PIEZAS = (
     ("Idiomas", _idiomas),
     ("Traducción del chat", _traduccion_chat),
     ("Detector de rostros", _detector_rostros),
+    ("Piper", _piper),
+    ("Phonon", _phonon),
+    ("Salida de audio", _salida_de_audio),
 )
 
 
