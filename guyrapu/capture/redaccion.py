@@ -110,12 +110,15 @@ def fila_comentario(c) -> str:
     return _("{autor}{sufijo}: {texto}").format(autor=c.autor, sufijo=sufijo, texto=c.texto)
 
 
-def motivo_cargar_mas(cargando, hay_siguiente, motivo_lectura) -> str:
+def motivo_cargar_mas(cargando, hay_siguiente, motivo_lectura,
+                      comentarios_cerrados=False) -> str:
     # Traductores: motivo del botón «Cargar más» mientras se cargan comentarios.
     if cargando:
         return _("Cargando comentarios")
     if motivo_lectura:
         return motivo_lectura.rstrip(".")
+    if comentarios_cerrados:
+        return _("Este vídeo tiene los comentarios desactivados")
     if not hay_siguiente:
         # Traductores: motivo del botón «Cargar más» cuando no quedan páginas.
         return _("No hay más comentarios")

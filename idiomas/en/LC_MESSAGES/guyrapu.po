@@ -1692,6 +1692,31 @@ msgstr "Missing API key to read comments. Put it in Preferences, YouTube categor
 msgid "Conéctate a un vídeo para poder leer los comentarios"
 msgstr "Connect to a video to read the comments"
 
+#: guyrapu/capture/redaccion.py
+#, python-brace-format
+msgid "    Respuesta de {autor}: {texto}"
+msgstr "    Reply from {autor}: {texto}"
+
+#: guyrapu/capture/redaccion.py
+#, python-brace-format
+msgid "{n} me gusta"
+msgstr "{n} likes"
+
+#: guyrapu/capture/redaccion.py
+#, python-brace-format
+msgid "{n} respuestas"
+msgstr "{n} replies"
+
+#: guyrapu/capture/redaccion.py
+#, python-brace-format
+msgid " [{sufijo}]"
+msgstr " [{sufijo}]"
+
+#: guyrapu/capture/redaccion.py
+#, python-brace-format
+msgid "{autor}{sufijo}: {texto}"
+msgstr "{autor}{sufijo}: {texto}"
+
 #: guyrapu/capture/redaccion.py guyrapu/ui/gui_comentarios.py
 msgid "Cargando comentarios"
 msgstr "Loading comments"
@@ -15142,31 +15167,6 @@ msgstr "{partes}. {total} in total."
 #: guyrapu/ui/gui_comentarios.py
 msgid "No hay comentarios nuevos."
 msgstr "No new comments."
-
-#: guyrapu/ui/gui_comentarios.py
-#, python-brace-format
-msgid "    Respuesta de {autor}: {texto}"
-msgstr "    Reply from {autor}: {texto}"
-
-#: guyrapu/ui/gui_comentarios.py
-#, python-brace-format
-msgid "{n} me gusta"
-msgstr "{n} likes"
-
-#: guyrapu/ui/gui_comentarios.py
-#, python-brace-format
-msgid "{n} respuestas"
-msgstr "{n} replies"
-
-#: guyrapu/ui/gui_comentarios.py
-#, python-brace-format
-msgid " [{sufijo}]"
-msgstr " [{sufijo}]"
-
-#: guyrapu/ui/gui_comentarios.py
-#, python-brace-format
-msgid "{autor}{sufijo}: {texto}"
-msgstr "{autor}{sufijo}: {texto}"
 
 #: guyrapu/ui/gui_comentarios.py
 msgid "Sin comentario seleccionado"

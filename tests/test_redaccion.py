@@ -184,6 +184,10 @@ class TestRedaccion(unittest.TestCase):
     def test_motivo_cargar_mas_vacio_si_se_puede(self):
         self.assertEqual(redaccion.motivo_cargar_mas(False, True, ""), "")
 
+    def test_cargar_mas_con_los_comentarios_desactivados_dice_ese_motivo(self):
+        self.assertEqual(redaccion.motivo_cargar_mas(False, False, "", True),
+                         "Este vídeo tiene los comentarios desactivados")
+
     def test_motivo_recargar_mientras_carga(self):
         self.assertEqual(redaccion.motivo_recargar(True, ""),
                          "Cargando comentarios")

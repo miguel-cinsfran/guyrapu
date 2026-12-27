@@ -141,7 +141,8 @@ class ComentariosPanel(wx.Panel):
         lectura = self._motivo_lectura()
         self.btn_mas.SetLabel(redaccion.etiqueta_con_motivo(
             _("Car&gar más"),
-            redaccion.motivo_cargar_mas(self._cargando, bool(self._next_token), lectura)))
+            redaccion.motivo_cargar_mas(
+                self._cargando, bool(self._next_token), lectura, self._comentarios_cerrados)))
         self.btn_recargar.SetLabel(redaccion.etiqueta_con_motivo(
             _("&Recargar comentarios"),
             redaccion.motivo_recargar(self._cargando, lectura)))
@@ -216,7 +217,7 @@ class ComentariosPanel(wx.Panel):
             return
         lectura = self._motivo_lectura()
         if desde_boton and (motivo := redaccion.motivo_cargar_mas(
-                False, bool(self._next_token), lectura)):
+                False, bool(self._next_token), lectura, self._comentarios_cerrados)):
             anunciar(f"{motivo}.")
             return
         if lectura:

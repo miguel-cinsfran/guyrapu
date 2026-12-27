@@ -85,8 +85,8 @@ def _motivo_sin_clave():
     return redaccion.motivo_lectura_comentarios(True, False, True)
 
 
-def _accion_cargar_mas(lectura=""):
-    motivo = redaccion.motivo_cargar_mas(False, False, lectura)
+def _accion_cargar_mas(lectura="", cerrados=False):
+    motivo = redaccion.motivo_cargar_mas(False, False, lectura, cerrados)
     etiqueta = redaccion.etiqueta_con_motivo(_("Car&gar más"), motivo)
     return {"control": etiqueta.replace("&", ""), "espera": f"{motivo}."}
 
@@ -111,6 +111,6 @@ VENTANAS = (
     _entrada("principal_comentarios", "comentarios",
              [_accion_cargar_mas()]),
     _entrada("principal_comentarios_cerrados", "comentarios_cerrados",
-             [_accion_cargar_mas()]),
+             [_accion_cargar_mas(cerrados=True)]),
     _entrada("principal_informacion", "informacion"),
 )

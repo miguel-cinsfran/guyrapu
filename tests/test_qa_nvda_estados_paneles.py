@@ -152,6 +152,7 @@ class TestEstadosPaneles(unittest.TestCase):
         lectura = redaccion.motivo_lectura_comentarios(True, False, True)
         motivo_sin_clave = redaccion.motivo_cargar_mas(False, False, lectura)
         motivo_no_hay = redaccion.motivo_cargar_mas(False, False, "")
+        motivo_cerrados = "Este vídeo tiene los comentarios desactivados"
         etiqueta_sin_clave = redaccion.etiqueta_con_motivo(
             _("Car&gar más"), motivo_sin_clave)
         etiqueta_no_hay = redaccion.etiqueta_con_motivo(
@@ -176,10 +177,11 @@ class TestEstadosPaneles(unittest.TestCase):
             "principal_comentarios_cerrados": {
                 "pestana": "Comentarios",
                 "filas": [FILA_CERRADOS],
-                "cargar_mas": etiqueta_no_hay,
+                "cargar_mas": redaccion.etiqueta_con_motivo(
+                    _("Car&gar más"), motivo_cerrados),
                 "info": "",
                 "lectura": True,
-                "espera": f"{motivo_no_hay}.",
+                "espera": f"{motivo_cerrados}.",
             },
             "principal_informacion": {
                 "pestana": "Información",
