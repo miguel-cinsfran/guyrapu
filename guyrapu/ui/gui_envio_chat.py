@@ -93,6 +93,7 @@ def api_err(frame, exc, texto=""):
         return
     msg = _gui.youtube_api.mensaje_error_api(exc)
     if texto:
+        msg = _gui.redaccion.como_frase(msg)
         if frame._panel_redactar.devolver(texto, plataformas.YOUTUBE):
             msg = f"{msg} {frase_devuelto(frame._panel_redactar)}"
         else:

@@ -153,3 +153,9 @@ def preparar_mencion(autor, texto="") -> str:
     if texto == mencion.rstrip():
         return mencion
     return mencion + texto
+
+
+def como_frase(texto) -> str:
+    """El texto cerrado con punto, para leer otra frase detrás con su pausa."""
+    texto = str(texto).rstrip()
+    return texto if not texto or texto[-1] in ".!?…" else texto + "."

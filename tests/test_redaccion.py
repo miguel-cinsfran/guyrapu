@@ -11,6 +11,15 @@ from guyrapu.ui.sesion_conectada import SesionConectada
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 
+class TestComoFrase(unittest.TestCase):
+    def test_agrega_el_punto_solo_si_falta(self):
+        for texto, esperado in (
+                ("Error de red", "Error de red."), ("Listo.", "Listo."),
+                ("¿Seguro?", "¿Seguro?"), ("Espera… ", "Espera…"), ("", "")):
+            with self.subTest(texto=texto):
+                self.assertEqual(redaccion.como_frase(texto), esperado)
+
+
 class TestRedaccion(unittest.TestCase):
     def test_motivo_chat_prioriza_desconexion(self):
         self.assertEqual(redaccion.motivo_chat(False, False, False, False, False, False),

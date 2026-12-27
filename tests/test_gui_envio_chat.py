@@ -357,7 +357,7 @@ class TestFalloDevuelveAlCuadro(unittest.TestCase):
             self.assertEqual(panel.texto.GetValue(), "")
             self._bombear(pendientes)
             snd.reproducir.assert_called_once_with("error")
-        esperado = ("motivo de prueba El texto volvió al cuadro "
+        esperado = ("motivo de prueba. El texto volvió al cuadro "
                     "Mensaje para el chat.")
         self.assertEqual(panel.texto.GetValue(), "mensaje que falla")
         self.assertEqual(panel.texto.GetInsertionPoint(),
@@ -381,7 +381,7 @@ class TestFalloDevuelveAlCuadro(unittest.TestCase):
             self._bombear(pendientes)
             snd.reproducir.assert_called_once_with("error")
             caja.assert_not_called()
-        esperado = ("motivo de prueba El texto volvió al cuadro "
+        esperado = ("motivo de prueba. El texto volvió al cuadro "
                     "Mensaje para el chat.")
         self.assertEqual(panel.texto.GetValue(), "mensaje que falla")
         self.assertEqual(visto["texto"], "mensaje que falla")
@@ -406,7 +406,7 @@ class TestFalloDevuelveAlCuadro(unittest.TestCase):
             self._bombear(pendientes)
         self.assertEqual(panel.texto.GetValue(), "nuevo")
         self.assertEqual(panel.texto.GetInsertionPoint(), 2)
-        esperado = ("motivo de prueba El texto vuelve al cuadro cuando "
+        esperado = ("motivo de prueba. El texto vuelve al cuadro cuando "
                     "envíes lo que estás escribiendo.")
         self.assertEqual(captado["mensaje"], esperado)
         self.assertEqual(captado["texto_al_abrir"], "nuevo")
@@ -610,7 +610,7 @@ class TestEnvioATodasLasRedes(unittest.TestCase):
             self._enter(panel, pendientes)
             esperado = (
                 "Mensaje enviado a YouTube. TikTok: TikTok rechazó el "
-                "mensaje: texto El texto volvió al cuadro Mensaje para "
+                "mensaje: texto. El texto volvió al cuadro Mensaje para "
                 "TikTok.")
             self.assertEqual(rec.avisos_ok, [])
             self.assertEqual(anuncios, ["Enviando", esperado])
@@ -649,7 +649,7 @@ class TestEnvioATodasLasRedes(unittest.TestCase):
                            adicional=True) as rec:
             self._enter(panel, pendientes)
             esperado = (
-                "Mensaje enviado a TikTok. YouTube: motivo de prueba "
+                "Mensaje enviado a TikTok. YouTube: motivo de prueba. "
                 "El texto volvió al cuadro Mensaje para YouTube.")
             self.assertEqual(rec.cajas[-1][1], esperado)
             self.assertEqual(rec.cajas[-1][1].count("Mensaje enviado"), 1)
@@ -780,7 +780,7 @@ class TestEnvioATodasLasRedes(unittest.TestCase):
                            adicional=True) as rec:
             self._enter(panel, pendientes)
             esperado = (
-                "TikTok: TikTok rechazó el mensaje: texto El texto volvió "
+                "TikTok: TikTok rechazó el mensaje: texto. El texto volvió "
                 "al cuadro Mensaje para TikTok.")
             self.assertEqual(rec.cajas[-1][1], esperado)
             self.assertEqual(panel.envio.GetSelection(), 2)
@@ -809,7 +809,7 @@ class TestEnvioATodasLasRedes(unittest.TestCase):
             self.assertEqual(panel.envio.GetSelection(), 1)
             self.assertEqual(panel.redes_elegidas(),
                              (plataformas.YOUTUBE,))
-            self.assertIn("El texto volvió al cuadro Mensaje para YouTube.",
+            self.assertIn("motivo de prueba. El texto volvió al cuadro Mensaje para YouTube.",
                           rec.cajas[-1][1])
             self.assertEqual(panel.texto.GetValue(), "hola")
             cliente.error = None

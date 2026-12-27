@@ -14,8 +14,8 @@ from dataclasses import dataclass
 from typing import Callable
 
 from guyrapu.capture import (
-    chat_adicional, destino_chat, mensajes_propios, tiktok_escritura,
-    tiktok_textos)
+    chat_adicional, destino_chat, mensajes_propios, redaccion,
+    tiktok_escritura, tiktok_textos)
 from guyrapu.core import plataformas
 from guyrapu.core.idioma import _
 from guyrapu.ui import confirmar
@@ -241,7 +241,7 @@ def _mensaje_resultado(bien, fallos):
         partes.append(_("Mensaje enviado a {redes}.").format(
             redes=_unir(bien)))
     for red, error in fallos:
-        motivo = FORMAS[red].texto_error(error)
+        motivo = redaccion.como_frase(FORMAS[red].texto_error(error))
         partes.append(f"{_nombre(red)}: {motivo}")
     return " ".join(partes)
 
