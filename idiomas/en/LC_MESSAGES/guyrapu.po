@@ -20316,3 +20316,43 @@ msgstr "The text will return to the box when you send what you are typing."
 msgid "Volvió al cuadro el mensaje que no se envió."
 msgstr "The message that was not sent was returned to the box."
 
+#: guyrapu/capture/tiktok_textos.py
+msgid "No se encontró Microsoft Edge. Instálalo para escribir en TikTok."
+msgstr "Microsoft Edge was not found. Install it to write on TikTok."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid "La ventana de Edge de Guyrapu sigue abierta. Ciérrala y vuelve a intentarlo."
+msgstr "The Guyrapu Edge window is still open. Close it and try again."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid "No hay ninguna sesión de TikTok. Iníciala en Preferencias, categoría TikTok."
+msgstr "There is no TikTok session. Sign in under Preferences, TikTok category."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid ""
+"No se pudo conectar con TikTok. Comprueba la conexión a Internet y vuelve a"
+" intentarlo."
+msgstr "Could not connect to TikTok. Check the Internet connection and try again."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid "La cuenta no está en directo en TikTok."
+msgstr "The account is not live on TikTok."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid "TikTok rechazó el mensaje."
+msgstr "TikTok rejected the message."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid ""
+"TikTok no confirmó el mensaje. Comprueba en el chat si salió antes de "
+"volver a enviarlo."
+msgstr ""
+"TikTok did not confirm the message. Check in the chat whether it was sent "
+"before sending it again."
+
+#. Traductores: {detalle} es la explicación que dio TikTok.
+#: guyrapu/capture/tiktok_textos.py
+#, python-brace-format
+msgid "TikTok rechazó el mensaje: {detalle}"
+msgstr "TikTok rejected the message: {detalle}"
+
