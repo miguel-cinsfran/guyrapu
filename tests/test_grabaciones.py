@@ -46,7 +46,10 @@ class TestAnotarYLeer(unittest.TestCase):
                          [str(segunda), str(primero)])
 
     def test_conserva_como_mucho_doscientas(self):
-        for numero in range(205):
+        grabaciones._escribir(
+            [{"ruta": f"{numero}.mp4", "fecha": numero}
+             for numero in reversed(range(199))], self.ruta)
+        for numero in range(199, 205):
             grabaciones.anotar(self._archivo(f"{numero}.mp4"),
                                ruta=self.ruta, ahora=numero)
         entradas = grabaciones.leer(self.ruta)
