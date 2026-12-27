@@ -103,8 +103,13 @@ def _debug(reglas):
 class TestConfiguracionDeOpencode(unittest.TestCase):
 
     def test_niega_todo_y_permite_solo_las_herramientas_de_guyrapu(self):
-        config = mcp_real.config_opencode(
-            RAIZ, "C:/python.exe", {"PYTHONPATH": "C:/temp/python"})
+        # La configuración real lleva una clave y no se publica.
+        proveedor = {"propio": {"options": {"baseURL": "http://127.0.0.1"}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "opencode.json").write_text(
+                json.dumps({"provider": proveedor}), encoding="utf-8")
+            config = mcp_real.config_opencode(
+                tmp, "C:/python.exe", {"PYTHONPATH": "C:/temp/python"})
         self.assertEqual(config["agent"]["usuario"]["permission"],
                          {"*": "deny", "guyrapu_*": "allow"})
         servidor = config["mcp"]["guyrapu"]
@@ -112,9 +117,8 @@ class TestConfiguracionDeOpencode(unittest.TestCase):
                          ["C:/python.exe", "main.py", "--mcp"])
         self.assertEqual(servidor["environment"]["PYTHONPATH"],
                          "C:/temp/python")
-        propio = json.loads(
-            (RAIZ / "opencode.json").read_text(encoding="utf-8"))
-        self.assertEqual(config["provider"], propio["provider"])
+        self.assertEqual(servidor["cwd"], tmp)
+        self.assertEqual(config["provider"], proveedor)
 
     def test_entorno_opencode_aisla_pwd_base_y_configuracion(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -218,6 +222,8 @@ class TestInicio(unittest.TestCase):
                 mock.patch.object(mcp_real.tempfile, "mkdtemp",
                                   return_value=tmp), \
                 mock.patch.object(mcp_real, "_verificar", return_value=""), \
+                mock.patch.object(mcp_real, "config_opencode",
+                                  return_value={}), \
                 mock.patch.object(mcp_real.subprocess, "run",
                                   return_value=salida) as correr, \
                 mock.patch("obs_aparte.iniciar") as iniciar:
