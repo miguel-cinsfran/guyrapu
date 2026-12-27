@@ -114,7 +114,7 @@ class _ClienteSesion:
 class TestInfoDeSala(unittest.TestCase):
 
     def test_arma_el_formato_del_panel_y_el_flujo(self):
-        self.assertEqual(tiktok_sala._info_de_sala(_datos_sala()), {
+        self.assertEqual(tiktok_sala.info_de_sala(_datos_sala()), {
             "titulo": "Charla de prueba",
             "canal": "Ana",
             "vistas": 12,
@@ -123,7 +123,7 @@ class TestInfoDeSala(unittest.TestCase):
         })
 
     def test_sin_datos_da_campos_vacios(self):
-        self.assertEqual(tiktok_sala._info_de_sala(None), {
+        self.assertEqual(tiktok_sala.info_de_sala(None), {
             "titulo": "",
             "canal": "",
             "vistas": None,
@@ -156,6 +156,42 @@ class TestConectar(unittest.TestCase):
         self.assertEqual(len(cliente.llamadas), 1)
 
 
+class TestReconexionSinDatos(unittest.TestCase):
+
+    def _infos(self, *salas):
+        """Lo que recibe la ventana si cada sesión conecta con esos datos."""
+        parada = threading.Event()
+        pendientes = list(salas)
+        infos = []
+
+        def sesion(usuario, parada, on_evento, on_estado, on_info, *_resto):
+            on_info(tiktok_sala.info_de_sala(pendientes.pop(0)))
+            on_estado("conectado", "")
+            if not pendientes:
+                parada.set()
+            return ConnectionError("corte")
+
+        with mock.patch.object(tiktok_captura, "disponible",
+                               return_value=True), \
+                mock.patch.object(tiktok_captura, "_sesion",
+                                  side_effect=sesion):
+            tiktok_captura.capturar_con_reconexion(
+                "pepe", {"espera_entre_intentos": 0}, parada,
+                on_evento=lambda *a: None, on_info=infos.append)
+        return [info["_url_flujo"] for info in infos]
+
+    def test_no_borra_el_video_que_ya_estaba(self):
+        self.assertEqual(self._infos(_datos_sala(), {}), ["http://x/hd.flv"])
+
+    def test_los_datos_nuevos_si_llegan(self):
+        self.assertEqual(self._infos(_datos_sala(), {}, _datos_sala()),
+                         ["http://x/hd.flv"] * 2)
+
+    def test_sin_datos_al_principio_prepara_la_ventana(self):
+        self.assertEqual(self._infos({}, _datos_sala()),
+                         ["", "http://x/hd.flv"])
+
+
 class TestPedidosTarde(unittest.TestCase):
 
     def test_los_datos_llegan_al_tercer_pedido(self):
@@ -168,7 +204,7 @@ class TestPedidosTarde(unittest.TestCase):
                 cliente, infos.append, esperar=espera))
         self.assertEqual(web.llamadas, 3)
         self.assertEqual(espera.segundos, [20, 20, 20])
-        self.assertEqual(infos, [tiktok_sala._info_de_sala(_datos_sala())])
+        self.assertEqual(infos, [tiktok_sala.info_de_sala(_datos_sala())])
         self.assertIn("boquete", "\n".join(registro.output))
 
     def test_sin_datos_agota_el_limite_y_termina(self):
@@ -248,7 +284,7 @@ class TestSesionConSala(unittest.TestCase):
         self.assertEqual(cliente.llamadas, [
             {"fetch_room_info": True, "process_connect_events": False},
         ])
-        self.assertEqual(infos, [tiktok_sala._info_de_sala(_datos_sala())])
+        self.assertEqual(infos, [tiktok_sala.info_de_sala(_datos_sala())])
         self.assertIsNone(cliente.tarea_datos)
         cliente.web.fetch_room_info.assert_not_called()
 

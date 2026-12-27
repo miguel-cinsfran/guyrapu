@@ -196,7 +196,7 @@ def _registrar_manejadores(client, modulo_eventos, on_evento, on_estado,
         datos = client.room_info or {}
         if on_info:
             try:
-                on_info(tiktok_sala._info_de_sala(datos))
+                on_info(tiktok_sala.info_de_sala(datos))
             except Exception as exc:
                 logger.debug("info de sala: %s", exc)
             if not datos:
@@ -311,6 +311,13 @@ def _sesion_protegida(usuario, parada, on_evento, on_estado, on_info,
         return exc
 
 
+def _avisar_falta_biblioteca(on_estado):
+    if on_estado:
+        # Traductores: error permanente que se anuncia y se muestra en la barra de estado.
+        on_estado("error_permanente",
+                  _("Falta la biblioteca TikTokLive. Ejecuta instalar.bat."))
+
+
 def capturar_con_reconexion(usuario, config, parada, on_evento,
                             on_estado=None, on_info=None,
                             on_espectadores=None, offline_pasajero=False,
@@ -320,14 +327,12 @@ def capturar_con_reconexion(usuario, config, parada, on_evento,
     está en directo» antes de la primera conexión. on_espectadores(n, total)
     recibe los de ahora y los que pasaron. `reloj` se inyecta en las pruebas."""
     if not disponible():
-        if on_estado:
-            # Traductores: error permanente que se anuncia y se muestra en la barra de estado.
-            on_estado("error_permanente",
-                      _("Falta la biblioteca TikTokLive. Ejecuta instalar.bat."))
+        _avisar_falta_biblioteca(on_estado)
         parada.set()
         return
 
     intentos, memoria = 0, MemoriaSesion()
+    on_info = tiktok_sala.sin_borrar_lo_conocido(on_info)
     conecto = [False, False]
     primer_fallo = [None]
     esperando_sala = [False]

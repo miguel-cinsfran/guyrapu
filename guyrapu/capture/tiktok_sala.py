@@ -36,7 +36,7 @@ def _mejor_flujo(stream: dict) -> str:
     return (stream.get("hls_pull_url") or stream.get("rtmp_pull_url") or "").strip()
 
 
-def _info_de_sala(datos: dict) -> dict:
+def info_de_sala(datos: dict) -> dict:
     """Metadatos de la sala en el formato del panel de información + la URL del
     flujo de vídeo del directo (clave interna `_url_flujo`, la consume el
     reproductor)."""
@@ -50,6 +50,24 @@ def _info_de_sala(datos: dict) -> dict:
         "en_vivo":     True,
         "_url_flujo":  _mejor_flujo(stream),
     }
+
+
+def sin_borrar_lo_conocido(on_info):
+    """Envuelve `on_info` para toda la captura: una reconexión en la que TikTok
+    niega los datos no vacía el título ni corta el vídeo que ya estaban."""
+    if on_info is None:
+        return None
+    hubo_datos = False
+
+    def _avisar(info):
+        nonlocal hubo_datos
+        if info["titulo"] or info["_url_flujo"]:
+            hubo_datos = True
+        elif hubo_datos:
+            return
+        on_info(info)
+
+    return _avisar
 
 
 async def conectar(client) -> None:
@@ -89,7 +107,7 @@ async def pedir_datos_tarde(client, on_info, esperar=asyncio.sleep) -> None:
         if not datos:
             continue
         try:
-            on_info(_info_de_sala(datos))
+            on_info(info_de_sala(datos))
         except Exception as exc:
             logger.debug("info de sala tardía: %s", exc)
         return
