@@ -191,6 +191,26 @@ class TestBotonGuy(unittest.TestCase):
                         boton._dibujar_mapa(236, 212)
                 self.assertEqual([], llamadas)
 
+    def test_el_paisaje_guardado_no_se_usa_en_otra_situacion(self):
+        with mock.patch.object(modulo_boton, "_animaciones_activas",
+                               return_value=False):
+            boton = self._crear(mostrar=False)
+            for situacion in (vida.EN_PAUSA, vida.LEYENDO):
+                boton.poner_estado(f"estado {situacion}", situacion)
+                mapa = boton._dibujar_mapa(236, 212)
+                self.assertEqual(_rgb(escena.CIELOS[situacion][0]),
+                                 self._pixel(mapa, 0, 0))
+
+    def test_la_gran_campanada_enciende_el_sol(self):
+        boton = self._crear(mostrar=False)
+        quieta = boton._pose_actual()
+        with mock.patch.object(modulo_boton.figura, "fondo",
+                               wraps=modulo_boton.figura.fondo) as fondo:
+            boton._mapa_escena(236, 212, quieta)
+            boton._mapa_escena(236, 212, {**quieta, "gran": .8})
+        self.assertEqual([0.0, .8],
+                         [llamada.args[3] for llamada in fondo.call_args_list])
+
     def test_cambiar_de_tamano_no_acumula_escenas(self):
         boton = self._crear(mostrar=False)
         for ancho in range(236, 256):
