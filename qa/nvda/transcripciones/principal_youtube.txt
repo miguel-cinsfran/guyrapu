@@ -1,0 +1,32 @@
+tecla=tab fase=ida dijo='Desconectar botón Alt+ d' foco={nombre='Desconectar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+d'}
+tecla=tab fase=ida dijo='lista de pestañas Chat del directo pestaña seleccionado' foco={nombre='Chat del directo', rol='TAB', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Mensajes del chat: lista No hay mensajes en el chat. Aquí aparecen los mensajes y avisos del directo a medida que llegan.' foco={nombre='No hay mensajes en el chat. Aquí aparecen los mensajes y avisos del directo a medida que llegan.', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Mensaje para el chat edición multilínea Alt+ m en blanco' foco={nombre='Mensaje para el chat', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE'], valor='', atajo='Alt+m'}
+tecla=tab fase=ida dijo='Enviar botón Alt+ n' foco={nombre='Enviar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
+tecla=tab fase=ida dijo='Vídeo. Ctrl+F abre la pantalla completa.' foco={nombre='Vídeo. Ctrl+F abre la pantalla completa.', rol='UNKNOWN', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Reproducir botón' foco={nombre='Reproducir', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Retroceder 1 min botón' foco={nombre='Retroceder 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Avanzar 1 min botón' foco={nombre='Avanzar 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Detener botón' foco={nombre='Detener', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Silenciar audio botón' foco={nombre='Silenciar audio', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Pantalla completa botón' foco={nombre='Pantalla completa', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Posición de reproducción deslizador En directo' foco={nombre='Posición de reproducción', rol='SLIDER', estados=['FOCUSABLE'], valor='En directo', atajo=''}
+tecla=tab fase=ida dijo='Volumen del reproductor deslizador 80' foco={nombre='Volumen del reproductor', rol='SLIDER', estados=['FOCUSABLE'], valor='80', atajo=''}
+tecla=tab fase=ida dijo='Ocultar botones del reproductor botón' foco={nombre='Ocultar botones del reproductor', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Enlace del directo o vídeo (hay una conexión activa) edición sólo lectura Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo (hay una conexión activa)', rol='EDITABLETEXT', estados=['FOCUSABLE', 'READONLY'], valor='', atajo='Alt+e'}
+tecla=shift+tab fase=vuelta dijo='Ocultar botones del reproductor botón' foco={nombre='Ocultar botones del reproductor', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Volumen del reproductor deslizador 80' foco={nombre='Volumen del reproductor', rol='SLIDER', estados=['FOCUSABLE'], valor='80', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Posición de reproducción deslizador En directo' foco={nombre='Posición de reproducción', rol='SLIDER', estados=['FOCUSABLE'], valor='En directo', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Pantalla completa botón' foco={nombre='Pantalla completa', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Silenciar audio botón' foco={nombre='Silenciar audio', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Detener botón' foco={nombre='Detener', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Avanzar 1 min botón' foco={nombre='Avanzar 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Retroceder 1 min botón' foco={nombre='Retroceder 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Reproducir botón' foco={nombre='Reproducir', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Vídeo. Ctrl+F abre la pantalla completa.' foco={nombre='Vídeo. Ctrl+F abre la pantalla completa.', rol='UNKNOWN', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='lista de pestañas Enviar botón Alt+ n' foco={nombre='Enviar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
+tecla=shift+tab fase=vuelta dijo='Mensaje para el chat edición multilínea Alt+ m en blanco' foco={nombre='Mensaje para el chat', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE'], valor='', atajo='Alt+m'}
+tecla=shift+tab fase=vuelta dijo='Mensajes del chat: lista No hay mensajes en el chat. Aquí aparecen los mensajes y avisos del directo a medida que llegan.' foco={nombre='No hay mensajes en el chat. Aquí aparecen los mensajes y avisos del directo a medida que llegan.', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Chat del directo pestaña seleccionado' foco={nombre='Chat del directo', rol='TAB', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Desconectar botón Alt+ d' foco={nombre='Desconectar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+d'}
+tecla=shift+tab fase=vuelta dijo='Enlace del directo o vídeo (hay una conexión activa) edición sólo lectura Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo (hay una conexión activa)', rol='EDITABLETEXT', estados=['FOCUSABLE', 'READONLY'], valor='', atajo='Alt+e'}
