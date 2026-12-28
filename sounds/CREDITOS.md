@@ -84,3 +84,8 @@ altura.
 - `guy_gota.wav`: mattfinarelli, https://freesound.org/s/533146/, y deleted_user_2104797, https://freesound.org/s/166325/ (CC0)
 - `guy_crujido.wav`: Comradar, https://freesound.org/s/797994/ (CC0)
 - `guy_ronquido.wav`: stevielematt, https://freesound.org/s/760036/ (CC0)
+
+## Los sonidos del ambiente del monte
+
+- `ambiente/monte_dia.wav`: 673163, «rainforest mata atlantica.wav», Fenodyrie, https://freesound.org/s/673163/ (CC0)
+- `ambiente/monte_noche.wav`: 328293, «Forest at night, crickets, cicadas and insects in the Sian Ka'an», felix.blume, https://freesound.org/s/328293/ (CC0)

@@ -63,6 +63,39 @@ def _salida_predeterminada():
     return None
 
 
+def abrir_continua(tasa: int, canales: int, llenar):
+    """Abre la salida WASAPI predeterminada y pide a `llenar` cada bloque.
+
+    Devuelve el flujo ya iniciado, con los mismos ajustes que `empezar`.
+    Quien llama se encarga de cerrarlo; los errores de apertura suben para
+    que el ambiente los registre y quede en silencio.
+    """
+    flujo = sd.OutputStream(
+        samplerate=int(tasa), channels=int(canales), dtype="float32",
+        device=_salida_predeterminada(),
+        extra_settings=sd.WasapiSettings(auto_convert=True),
+        callback=_callback_continua(llenar))
+    try:
+        flujo.start()
+    except Exception:
+        try:
+            flujo.close()
+        except Exception as exc:
+            logger.debug("No se pudo cerrar la salida continua: %s", exc)
+        raise
+    return flujo
+
+
+def _callback_continua(llenar):
+    def _callback(salida, cuadros, tiempo, estado):
+        try:
+            llenar(salida, cuadros)
+        except Exception as exc:
+            salida.fill(0)
+            logger.debug("No se pudo llenar la salida continua: %s", exc)
+    return _callback
+
+
 class ReproductorPCM:
     """Reproduce trozos float32 mono con corte, pausa y reanudación."""
 

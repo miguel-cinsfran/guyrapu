@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas reales del reproductor PCM, saltadas si no hay salida de audio."""
 
+import threading
 import time
 import unittest
 
@@ -128,6 +129,28 @@ class TestReproductorPCMTasas(unittest.TestCase):
 
     def test_un_tono_a_24000_suena_y_termina(self):
         self._probar_tono(24000)
+
+
+@unittest.skipUnless(HAY_AUDIO, "sin salida de audio")
+class TestSalidaContinua(unittest.TestCase):
+
+    def test_abre_la_salida_y_pide_bloques_a_llenar(self):
+        recibidos = []
+        lista = threading.Event()
+
+        def llenar(salida, cuadros):
+            salida.fill(0)
+            recibidos.append(cuadros)
+            if len(recibidos) >= 2:
+                lista.set()
+
+        flujo = reproductor_pcm.abrir_continua(TASA, 2, llenar)
+        try:
+            self.assertTrue(lista.wait(2.0))
+            self.assertTrue(flujo.active)
+        finally:
+            flujo.stop()
+            flujo.close()
 
 
 class SintetizadorSilencio:
