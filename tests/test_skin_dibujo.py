@@ -184,6 +184,22 @@ class TestPiezas(unittest.TestCase):
                 self.assertTrue(getattr(control, "_vestido", False),
                                 f"sin vestir: {clases}")
 
+    def test_pintar_la_pagina_y_despues_la_ventana_no_la_viste_dos_veces(self):
+        dialogo = wx.Dialog(None)
+        self.addCleanup(destruir, dialogo)
+        pagina = wx.Panel(dialogo)
+        campo = wx.TextCtrl(pagina)
+        boton = wx.Button(pagina, label="Guardar")
+        vs = wx.BoxSizer(wx.VERTICAL)
+        vs.Add(campo)
+        vs.Add(boton)
+        pagina.SetSizer(vs)
+        paleta.pintar_ventana(pagina)
+        antes = (campo._marco_sizer, boton._pintar_skin)
+        paleta.pintar_ventana(dialogo)
+        self.assertIs(campo._marco_sizer, antes[0])
+        self.assertIs(boton._pintar_skin, antes[1])
+
     def test_cada_pieza_con_pintor_dibuja_sus_estados(self):
         for clases, _medir, _dibujar in vestir.PIEZAS:
             with self.subTest(clases=clases):
