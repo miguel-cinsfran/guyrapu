@@ -600,9 +600,11 @@ class TestDialogoDirectoVentana(unittest.TestCase):
 
     def test_descripcion_conserva_tres_lineas_de_alto(self):
         dialogo = self._dialogo(titulo="Hola")
+        campo = dialogo.txt_descripcion
         self.assertEqual(
-            dialogo.txt_descripcion.GetMinSize().height,
-            3 * dialogo.txt_descripcion.GetCharHeight() + 12)
+            rect_visible(campo).height,
+            3 * campo.GetCharHeight() + campo.FromDIP(4)
+            + 2 * campo.FromDIP(7))
 
     def test_miniatura_sin_flechas_de_desplazamiento(self):
         dialogo = self._dialogo(titulo="Hola")

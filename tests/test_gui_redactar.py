@@ -670,7 +670,7 @@ class TestDisenioComun(unittest.TestCase):
         self.assertEqual(texto.width,
                          cliente.width - 2 * formulario.MARGEN)
         self.assertGreaterEqual(
-            cuadro.panel.texto.GetMinSize().height,
+            texto.height,
             4 * cuadro.panel.texto.GetCharHeight() + 12)
         botones = [cuadro.panel.boton,
                    cuadro.FindWindowByName("Cancelar")]

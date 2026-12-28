@@ -598,7 +598,7 @@ class TestVentanasPintadas(unittest.TestCase):
                 self.assertIn("pintar_ventana", texto)
                 receptor = "frame" if relativo.endswith("gui_construccion.py") else "self"
                 self.assertTrue(
-                    re.search(rf"pintar_ventana\s*\(\s*{receptor}\s*\)", texto))
+                    re.search(rf"pintar_ventana\s*\(\s*{receptor}\s*[,)]", texto))
 
     def test_transmitir_en_directo_es_secundario(self):
         texto = self._texto("guyrapu/ui/boton_directo.py")

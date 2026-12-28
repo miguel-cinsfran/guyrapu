@@ -135,8 +135,9 @@ def medir_tabla(w) -> None:
     """Fija letra, alto de fila y ancho de la lista de categorías."""
     w.SetFont(letra.fuente(16))
     alto = w.FromDIP(26 if en_libro(w) else 32)
-    w._filas = wx.ImageList(1, alto)
-    w.SetImageList(w._filas, wx.IMAGE_LIST_SMALL)
+    if w.GetImageList(wx.IMAGE_LIST_SMALL) is None:
+        w._filas = wx.ImageList(1, alto)
+        w.SetImageList(w._filas, wx.IMAGE_LIST_SMALL)
     if en_libro(w):
         _medir_categorias(w)
     else:

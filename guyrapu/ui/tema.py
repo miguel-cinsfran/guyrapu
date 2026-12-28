@@ -151,8 +151,9 @@ def puntos_base(puntos_sistema: float) -> float:
 
 def poner_fuente_de_lista(control, puntos) -> None:
     """Pone la letra elegida en Preferencias y la marca como elección del usuario."""
-    from guyrapu.ui.skin import letra
-    control.SetFont(letra.fuente_en_puntos(puntos))
+    fuente = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
+    fuente.SetFractionalPointSize(float(puntos))
+    control.SetFont(fuente)
     control.InvalidateBestSize()
     setattr(control, _MARCA_LETRA_ELEGIDA, True)
 

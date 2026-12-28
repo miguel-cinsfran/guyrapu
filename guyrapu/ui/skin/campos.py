@@ -174,16 +174,18 @@ def medir_campo(w) -> None:
         char_antes = w.GetCharHeight()
         w.SetFont(_fuente_de(w))
         w.InvalidateBestSize()
-        alto = max(w.GetBestSize().height,
-                   w.FromDIP(36) - 2 * w.FromDIP(7))
         if w.IsMultiLine():
             minimo = w.GetMinSize()
             relleno = w.FromDIP(8)
             lineas = max(1, round((minimo.y - relleno) / max(1, char_antes)))
             w._alto_texto = max(
-                lineas * w.GetCharHeight() + w.FromDIP(12),
+                lineas * w.GetCharHeight() + w.FromDIP(4),
                 w.GetBestSize().height)
             alto = w._alto_texto
+        else:
+            visible = max(w.FromDIP(36),
+                          w.GetCharHeight() + 2 * w.FromDIP(2))
+            alto = visible - 2 * w.FromDIP(7)
         enmarcar(w, 10, 7, alto=alto)
     except Exception as exc:
         _fallo(w, "el cuadro de texto", exc)

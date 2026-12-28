@@ -9,9 +9,9 @@ from unittest import mock
 import wx
 
 from guyrapu.core import idioma, paquetes_instalacion
-from guyrapu.ui import voces_ventana
+from guyrapu.ui import voces_filas, voces_ventana
 from tests.letras_acceso import ingles, letras_repetidas
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 MEGA = 1024 * 1024
 SHA = "a" * 64
@@ -216,6 +216,28 @@ class TestControles(BaseVentana):
                          "carga.")
 
 
+class TestFilas(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.marco = wx.Frame(None)
+        self.addCleanup(destruir, self.marco)
+
+    def test_fila_campo_crea_el_rotulo_antes_y_centrado_a_la_izquierda(self):
+        panel = wx.Panel(self.marco)
+        fila, control = voces_filas.fila_campo(
+            panel, "&Texto:", lambda: wx.TextCtrl(panel, name="Campo"))
+        hijos = panel.GetChildren()
+        self.assertIsInstance(hijos[0], wx.StaticText)
+        self.assertEqual(hijos[0].GetLabel(), "&Texto:")
+        self.assertIs(hijos[1], control)
+        self.assertIs(fila.GetItem(0).GetWindow(), hijos[0])
+        self.assertIs(fila.GetItem(1).GetWindow(), control)
+        self.assertTrue(
+            fila.GetItem(0).GetFlag() & wx.ALIGN_CENTER_VERTICAL)
+        self.assertEqual(fila.GetItem(1).GetProportion(), 1)
+
+
 class TestGeometria(BaseVentana):
 
     def _armar(self, ancho=1920, alto=1032):
@@ -256,10 +278,10 @@ class TestGeometria(BaseVentana):
                     minimo = control.GetMinSize().height
                     if not isinstance(control, wx.ListBox):
                         minimo = max(minimo, control.GetBestSize().height)
+                    alto = rect_visible(control).height
                     self.assertGreaterEqual(
-                        control.GetSize().height, minimo,
-                        f"{control.GetName()} mide "
-                        f"{control.GetSize().height}")
+                        alto, minimo,
+                        f"{control.GetName()} mide {alto}")
 
 
 class TestListasYFiltros(BaseVentana):

@@ -9,7 +9,6 @@ import wx
 
 from guyrapu.ui import gui
 from guyrapu.ui import tema
-from guyrapu.ui.skin import letra
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -32,8 +31,9 @@ class TestFuenteDeLista(unittest.TestCase):
         self.addCleanup(destruir, dialogo)
         lista = wx.ListBox(dialogo, choices=[])
         tema.poner_fuente_de_lista(lista, 16)
+        de_interfaz = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
         self.assertEqual(lista.GetFont().GetPointSize(), 16)
-        self.assertEqual(lista.GetFont().GetFaceName(), letra.NOMBRE_LETRA)
+        self.assertEqual(lista.GetFont().GetFaceName(), de_interfaz.GetFaceName())
 
 
 class TestDecisionDePaleta(unittest.TestCase):

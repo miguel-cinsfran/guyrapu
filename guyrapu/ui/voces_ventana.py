@@ -8,7 +8,7 @@ from guyrapu.core import (config, diagnostico, lista_voces, paquetes_catalogo,
 from guyrapu.core.idioma import _, ngettext, pgettext
 from guyrapu.music import anuncios as anuncios_musica
 from guyrapu.ui import (ayuda_manual, confirmar, formulario, paleta,
-                        tecla_escape, voces_instalacion)
+                        tecla_escape, voces_filas, voces_instalacion)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.preferencias_comun import fila_label, nombre_de_etiqueta
@@ -70,10 +70,10 @@ class VentanaVoces(wx.Dialog):
 
     def _crear_controles(self):
         vs = wx.BoxSizer(wx.VERTICAL)
-        vs.Add(fila_label(self, _("&Idioma:")), 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
-        self.cho_idioma = wx.Choice(self, name=_("Idioma"))
+        fila, self.cho_idioma = voces_filas.fila_campo(
+            self, _("&Idioma:"), lambda: wx.Choice(self, name=_("Idioma")))
         self.cho_idioma.Bind(wx.EVT_CHOICE, self._al_cambiar_idioma)
-        vs.Add(self.cho_idioma, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        vs.Add(fila, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM, 10)
         vs.Add(fila_label(self, _("&Motor de voz:")), 0, wx.LEFT | wx.RIGHT, 10)
         self.lista_motores = wx.ListBox(
             self, size=(-1, formulario.ALTO_LISTA_MOTORES),
@@ -84,12 +84,12 @@ class VentanaVoces(wx.Dialog):
             self.lista_motores, (),
             voces_disponibles.texto_vacio(True, False, False))
         vs.Add(self.lista_motores, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
-        vs.Add(fila_label(self, _("&Buscar voz:")), 0, wx.LEFT | wx.RIGHT, 10)
-        self.txt_buscar = wx.TextCtrl(self, name=_("Buscar voz"))
+        fila, self.txt_buscar = voces_filas.fila_campo(
+            self, _("&Buscar voz:"), lambda: wx.TextCtrl(self, name=_("Buscar voz")))
         nombre_accesible(self.txt_buscar, _("Buscar voz"))
         self.txt_buscar.Bind(wx.EVT_TEXT, self._al_buscar)
         self.txt_buscar.Bind(wx.EVT_KEY_DOWN, self._tecla_buscar)
-        vs.Add(self.txt_buscar, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        vs.Add(fila, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         vs.Add(fila_label(self, _("&Voces:")), 0, wx.LEFT | wx.RIGHT, 10)
         self.lista_voces = wx.ListBox(
             self, size=(-1, formulario.ALTO_LISTA_VOCES),
@@ -103,7 +103,7 @@ class VentanaVoces(wx.Dialog):
         self.txt_detalles = wx.TextCtrl(
             self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_AUTO_URL
             | wx.TE_RICH2, name=_("Detalles"))
-        self.txt_detalles.SetMinSize((-1, 120))
+        self.txt_detalles.SetMinSize((-1, 5 * self.txt_detalles.GetCharHeight() + 12))
         vs.Add(self.txt_detalles, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self._crear_botones(vs)
         self.SetSizer(vs)
@@ -125,7 +125,7 @@ class VentanaVoces(wx.Dialog):
         self.btn_cerrar = wx.Button(self, wx.ID_CANCEL, _("&Cerrar"),
                                      name=_("Cerrar"))
         self.btn_cerrar.Bind(wx.EVT_BUTTON, self._al_cerrar)
-        vs.Add(self.btn_cerrar, 0, wx.ALIGN_RIGHT | wx.ALL, 10)
+        vs.Add(self.btn_cerrar, 0, wx.ALIGN_RIGHT | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
 
     def _acciones_voces(self):
         return (

@@ -14,7 +14,7 @@ import wx
 
 from guyrapu.ui import libro_perezoso, paleta, preferencias_comun, tema
 from guyrapu.ui.skin import letra, vestir
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 def _todos(ventana):
@@ -326,6 +326,61 @@ class TestSkinVentanas(unittest.TestCase):
             (lineas_antes + 1) * campo_multilinea.GetCharHeight() + 8)
         self.assertNotEqual(campo.GetMinSize().height,
                             campo_multilinea.GetMinSize().height)
+
+    def test_campo_de_una_linea_mide_36_visibles_como_el_boton_al_lado(self):
+        dialogo = wx.Dialog(None, title="Campo", name="DialogoCampoUnaLinea")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="PanelCampoUnaLinea")
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        campo = wx.TextCtrl(panel, value="texto", name="CampoUnaLinea")
+        boton = wx.Button(panel, label="&Aceptar", name="BotonAlLado")
+        fila.Add(campo, 1, wx.EXPAND | wx.ALL, 8)
+        fila.Add(boton, 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 8)
+        panel.SetSizer(fila)
+        vertical = wx.BoxSizer(wx.VERTICAL)
+        vertical.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizerAndFit(vertical)
+        paleta.pintar_ventana(dialogo)
+        dialogo.Show()
+        wx.Yield()
+        dialogo.Layout()
+        rect_campo = rect_visible(campo)
+        self.assertEqual(rect_campo.height, campo.FromDIP(36))
+        self.assertEqual(rect_campo.height, rect_visible(boton).height)
+
+    def test_lista_con_imagenes_propias_las_conserva_en_cualquier_orden(self):
+        def propias():
+            lista = wx.ImageList(10, 10)
+            bmp = wx.Bitmap(10, 10)
+            dc = wx.MemoryDC(bmp)
+            dc.SetBackground(wx.Brush(wx.Colour(255, 0, 0)))
+            dc.Clear()
+            dc.SelectObject(wx.NullBitmap)
+            lista.Add(bmp)
+            return lista
+
+        for antes in (True, False):
+            with self.subTest(antes=antes):
+                dialogo = wx.Dialog(None, title="Lista", name="DialogoTabla")
+                self.addCleanup(destruir, dialogo)
+                panel = wx.Panel(dialogo, name="PanelTabla")
+                vs = wx.BoxSizer(wx.VERTICAL)
+                tabla = wx.ListCtrl(panel, style=wx.LC_REPORT, name="Tabla")
+                vs.Add(tabla, 1, wx.EXPAND)
+                panel.SetSizer(vs)
+                vertical = wx.BoxSizer(wx.VERTICAL)
+                vertical.Add(panel, 1, wx.EXPAND)
+                dialogo.SetSizerAndFit(vertical)
+                if antes:
+                    tabla.AssignImageList(propias(), wx.IMAGE_LIST_SMALL)
+                paleta.pintar_ventana(dialogo)
+                if not antes:
+                    tabla.AssignImageList(propias(), wx.IMAGE_LIST_SMALL)
+                imagenes = tabla.GetImageList(wx.IMAGE_LIST_SMALL)
+                self.assertIsNotNone(imagenes)
+                self.assertEqual(imagenes.GetImageCount(), 1)
+                self.assertEqual(
+                    tuple(imagenes.GetBitmap(0).GetSize()), (10, 10))
 
 
 _CIERRE = textwrap.dedent("""

@@ -68,7 +68,8 @@ def construir(frame):
         anchos_barra_estado(lambda t: frame.sb.GetTextExtent(t)[0]))
     frame._actualizar_sb()
     frame._set_conectado_ui(False)   # estado inicial: desconectado
-    paleta.pintar_ventana(frame)
+    # La ventana principal se rediseña aparte: conserva sus medidas actuales.
+    paleta.pintar_ventana(frame, con_skin=False)
     icono_app.poner(frame)
 
 

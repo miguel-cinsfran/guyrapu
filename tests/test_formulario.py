@@ -606,10 +606,10 @@ class TestCuadrosEnPantalla(BaseCuadros):
                         if not isinstance(control, wx.ListBox):
                             minimo = max(minimo,
                                          control.GetBestSize().height)
+                        alto = rect_visible(control).height
                         self.assertGreaterEqual(
-                            control.GetSize().height, minimo,
-                            f"{control.GetName()} mide "
-                            f"{control.GetSize().height}")
+                            alto, minimo,
+                            f"{control.GetName()} mide {alto}")
 
 
 class TestCuadros(BaseCuadros):

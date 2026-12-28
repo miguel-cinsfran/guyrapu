@@ -127,7 +127,12 @@ class TestCampos(Base):
         panel = ventana.GetChildren()[0]
         contenido = panel.GetSizer().GetChildren()[0].GetSizer()
         item = contenido.GetChildren()[-1]
-        self.assertIs(item.GetWindow(), ventana.lista_resultados)
+        lista = ventana.lista_resultados
+        marco = getattr(lista, "_marco_sizer", None)
+        if marco is None:
+            self.assertIs(item.GetWindow(), lista)
+        else:
+            self.assertIs(item.GetSizer(), marco)
         self.assertEqual(item.GetProportion(), 1)
 
 
