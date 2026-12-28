@@ -438,6 +438,14 @@ class TestLibroYTabla(unittest.TestCase):
             self.assertEqual(_rgb(dc.GetPixel(*punto)), (255, 0, 255))
         self.assertNotEqual(_rgb(dc.GetPixel(2, 2)), (255, 0, 255))
 
+    def test_cambiar_de_pestana_no_congela_la_pagina(self):
+        libro = wx.Notebook(self.marco)
+        for titulo in ("Una", "Otra"):
+            libro.AddPage(wx.Panel(libro), titulo)
+        paginas.dibujar_pestanas(libro)
+        libro.SetSelection(1)
+        self.assertFalse(libro.GetPage(1).IsFrozen())
+
     def test_la_tabla_dibuja_la_imagen_de_su_fila(self):
         tabla = wx.ListCtrl(self.marco, style=wx.LC_REPORT)
         tabla.AssignImageList(

@@ -58,5 +58,23 @@ class TestPosicionBordeExterior(unittest.TestCase):
             destruir(marco)
 
 
+class TestBotonesSinPintar(unittest.TestCase):
+
+    def test_senala_el_tapado_y_no_el_desplazado_fuera(self):
+        import wx
+        from qa import captura_ventana
+
+        def control(ident, padre, clase, rect):
+            return {"id": ident, "padre": padre, "clase": clase, "rect": rect,
+                    "visible": True, "etiqueta": f"B{ident}",
+                    "nombre": f"B{ident}"}
+
+        controles = [control(1, None, "wxPanel", [0, 0, 100, 50]),
+                     control(2, 1, "wxButton", [10, 10, 40, 20]),
+                     control(3, 1, "wxButton", [10, 60, 40, 20])]
+        self.assertEqual(captura_ventana.botones_sin_pintar(
+            wx.Image(100, 100), controles, (0, 0)), ["B2"])
+
+
 if __name__ == "__main__":
     unittest.main()

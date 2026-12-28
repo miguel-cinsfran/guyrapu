@@ -158,14 +158,28 @@ def pintar_completo(ventana, controles):
     _dejar_pintar(ventana)
 
 
+def _a_la_vista(control, por_id) -> bool:
+    """Si entra entero en sus padres: lo desplazado fuera no se dibuja."""
+    x, y, ancho, alto = control["rect"]
+    padre = por_id.get(control.get("padre"))
+    while padre is not None:
+        px, py, pancho, palto = padre["rect"]
+        if (x < px or y < py or x + ancho > px + pancho
+                or y + alto > py + palto):
+            return False
+        padre = por_id.get(padre.get("padre"))
+    return True
+
+
 def botones_sin_pintar(imagen, controles, desplazamiento):
     """Botones con etiqueta cuyo rectángulo salió liso en el PNG."""
     dx, dy = desplazamiento
     ancho_img, alto_img = imagen.GetWidth(), imagen.GetHeight()
     planos = []
+    por_id = {c.get("id"): c for c in controles}
     for c in controles:
         if not (c["visible"] and c["clase"] == "wxButton"
-                and c["etiqueta"].strip()):
+                and c["etiqueta"].strip() and _a_la_vista(c, por_id)):
             continue
         x, y, ancho_c, alto_c = c["rect"]
         paso_x, paso_y = max(2, ancho_c // 8), max(2, alto_c // 8)

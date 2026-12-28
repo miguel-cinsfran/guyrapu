@@ -12,6 +12,8 @@ logger = diagnostico.obtener_logger(__name__)
 
 RATON = (wx.EVT_ENTER_WINDOW, wx.EVT_LEAVE_WINDOW, wx.EVT_LEFT_DOWN,
          wx.EVT_LEFT_UP)
+# Tomada al importar: quien la reemplace en una muestra no deja nada congelado.
+_despues = wx.CallAfter
 FOCO = (wx.EVT_SET_FOCUS, wx.EVT_KILL_FOCUS)
 
 
@@ -47,7 +49,7 @@ def al_cambiar(w, *eventos) -> None:
             if w.IsFrozen():
                 return
             w.Freeze()
-            wx.CallAfter(_soltar, w)
+            _despues(_soltar, w)
         except RuntimeError:
             pass
     for evento in eventos:

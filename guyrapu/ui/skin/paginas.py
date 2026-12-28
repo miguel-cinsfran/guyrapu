@@ -65,6 +65,12 @@ def medir_pestanas(w) -> None:
     w.SetFont(letra.fuente(16, True))
 
 
+def _zona_de_pagina(w):
+    """Lo que el libro no pinta: Windows no lo recorta y taparía sus controles."""
+    indice = w.GetSelection()
+    return w.GetPage(indice).GetRect() if indice >= 0 else wx.Rect()
+
+
 def dibujar_pestanas(w) -> None:
     """Dibuja las pestañas con la elegida en negrita y su marca de acento."""
     try:
@@ -102,11 +108,13 @@ def dibujar_pestanas(w) -> None:
         gc.SetPen(wx.Pen(_T.edge, w.FromDIP(1)))
         gc.StrokeLine(0, fin - 0.5, tamano.x, fin - 0.5)
 
-    def pagina():
-        # Windows no recorta la página: sin este hueco, el fondo del libro
-        # tapa los controles que ya se dibujaron.
-        indice = w.GetSelection()
-        return w.GetPage(indice).GetRect() if indice >= 0 else wx.Rect()
+    lienzo.lienzo(w, pintar, hueco=lambda: _zona_de_pagina(w))
 
-    lienzo.lienzo(w, pintar, hueco=pagina)
-    lienzo.al_cambiar(w, *lienzo.FOCO, wx.EVT_NOTEBOOK_PAGE_CHANGED)
+    def repintar_tira(evento) -> None:
+        # Congelar el libro, como los demás controles, congela la página.
+        evento.Skip()
+        w.RefreshRect(wx.Rect(0, 0, w.GetClientSize().x,
+                              _zona_de_pagina(w).y), False)
+
+    for evento in (*lienzo.FOCO, wx.EVT_NOTEBOOK_PAGE_CHANGED):
+        w.Bind(evento, repintar_tira)
