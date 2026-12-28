@@ -217,7 +217,7 @@ def _selecciones(ventana):
 
 
 def pintar_ventana(ventana, *, con_skin=True) -> None:
-    """Aplica la paleta; sin `con_skin` pinta solo los colores actuales."""
+    """Aplica la paleta; sin `con_skin`, con los controles de Windows y sus medidas."""
     de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
     puntos_sistema = de_sistema.GetFractionalPointSize()
     selecciones = _selecciones(ventana)
@@ -228,13 +228,11 @@ def pintar_ventana(ventana, *, con_skin=True) -> None:
         control = pendientes.pop()
         if not tema.ALTO_CONTRASTE:
             _pintar_control(control)
-        if con_skin:
-            tema.agrandar_letra(control, puntos_sistema)
+        tema.agrandar_letra(control, puntos_sistema)
         pendientes.extend(reversed(control.GetChildren()))
-    if con_skin:
-        _igualar_anchos(ventana)
-        _reacomodar(ventana)
-        _agrandar_si_no_entra(ventana)
+    _igualar_anchos(ventana)
+    _reacomodar(ventana)
+    _agrandar_si_no_entra(ventana)
     for control, inicio, fin in selecciones:
         control.SetSelection(inicio, fin)
     if tema.ALTO_CONTRASTE:

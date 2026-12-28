@@ -571,6 +571,21 @@ class TestPintarVentanaPapeles(unittest.TestCase):
         self.assertEqual(fuente.GetStyle(), esperada.GetStyle())
 
 
+class TestPintarSinSkin(unittest.TestCase):
+    """La ventana principal: colores nuevos y las medidas de siempre."""
+
+    def test_agranda_la_letra_sin_cambiar_de_familia(self):
+        app_de_prueba()
+        ventana = wx.Frame(None)
+        self.addCleanup(destruir, ventana)
+        boton = wx.Button(wx.Panel(ventana), label="Conectar")
+        cara = boton.GetFont().GetFaceName()
+        paleta.pintar_ventana(ventana, con_skin=False)
+        self.assertAlmostEqual(boton.GetFont().GetFractionalPointSize(),
+                               _puntos_base(), places=1)
+        self.assertEqual(boton.GetFont().GetFaceName(), cara)
+
+
 class TestVentanasPintadas(unittest.TestCase):
     """Cada ventana sale pintada por el único camino: `pintar_ventana`."""
 

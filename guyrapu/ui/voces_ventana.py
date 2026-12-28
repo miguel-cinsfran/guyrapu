@@ -121,11 +121,12 @@ class VentanaVoces(wx.Dialog):
                        lambda _e, clave=clave: self._voces.ejecutar(clave))
             setattr(self, "btn_" + clave, boton)
             fila.Add(boton, 0, wx.RIGHT, 6)
-        vs.Add(fila, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        vs.Add(fila, 0, wx.LEFT | wx.RIGHT, 10)
+        vs.AddSpacer(6)
         self.btn_cerrar = wx.Button(self, wx.ID_CANCEL, _("&Cerrar"),
                                      name=_("Cerrar"))
         self.btn_cerrar.Bind(wx.EVT_BUTTON, self._al_cerrar)
-        vs.Add(self.btn_cerrar, 0, wx.ALIGN_RIGHT | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
+        vs.Add(self.btn_cerrar, 0, wx.ALIGN_RIGHT | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
     def _acciones_voces(self):
         return (
