@@ -283,7 +283,7 @@ class TestComportamientos(unittest.TestCase):
         paleta.pintar_ventana(dialogo)
         evento = wx.CommandEvent(wx.EVT_CHECKBOX.typeId, casilla.GetId())
         evento.SetEventObject(casilla)
-        with mock.patch.object(lienzo.wx, "CallAfter") as diferir:
+        with mock.patch.object(lienzo, "_despues") as diferir:
             casilla.GetEventHandler().ProcessEvent(evento)
             self.assertTrue(casilla.IsFrozen())
             self.assertTrue(diferir.called)
