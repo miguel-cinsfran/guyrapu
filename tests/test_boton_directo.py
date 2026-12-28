@@ -240,6 +240,19 @@ class TestBotonDirectoVentana(unittest.TestCase):
         self.assertEqual(boton.GetLabel(), "Transm&itir en directo")
         self.assertEqual(boton.GetName(), "Transmitir en directo")
 
+    def test_finalizar_directo_se_ve_como_accion_de_cuidado(self):
+        from guyrapu.ui.skin import botones
+        directo = self._ventana()._boton_directo
+        self.assertFalse(botones._es_peligro(directo.boton))
+        for estado, cuidado in (((True, False), True), ((True, True), False),
+                                ((False, False), False)):
+            with self.subTest(estado=estado):
+                directo.actualizar(False, False, False, *estado)
+                self.assertEqual(botones._es_peligro(directo.boton), cuidado)
+        # OBS avisa por el comando, sin pasar por `actualizar`.
+        directo._comando.sincronizar(True, False)
+        self.assertTrue(botones._es_peligro(directo.boton))
+
     def test_set_conectado_sin_conexion_propia_oculta(self):
         # Prueba de cableado: sin la llamada a _actualizar_boton_directo
         # en _set_conectado_ui, el botón seguiría visible y fallaría.

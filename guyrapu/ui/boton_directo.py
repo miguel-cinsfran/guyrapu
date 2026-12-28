@@ -14,8 +14,8 @@ from __future__ import annotations
 import wx
 
 from guyrapu.obs import transmision_directa
+from guyrapu.ui import tema
 from guyrapu.ui.menu_habilitado import habilitar
-from guyrapu.ui.tema import _T, _pintar
 
 
 class BotonDirecto:
@@ -28,7 +28,7 @@ class BotonDirecto:
         self._comando = comando
         marco._comando_directo = comando
         self.boton = wx.Button(panel, label=etiqueta, name=nombre)
-        _pintar(self.boton, _T.btn, _T.btn_t)
+        tema.boton_secundario(self.boton)
         self.boton.SetFont(self.boton.GetFont().Bold())
         self.boton.Bind(wx.EVT_BUTTON, self._al_pulsar)
         self._comando.suscribir(self._al_cambiar_estado)
@@ -44,8 +44,7 @@ class BotonDirecto:
         self._comando.sincronizar(transmitiendo, deteniendo)
         etiqueta, nombre = transmision_directa.etiqueta(transmitiendo,
                                                          deteniendo)
-        self.boton.SetLabel(etiqueta)
-        self.boton.SetName(nombre)
+        self._poner(etiqueta, nombre, transmitiendo and not deteniendo)
         visible = transmision_directa.boton_visible(
             conectado, conectando, propio, transmitiendo)
         if visible:
@@ -61,6 +60,11 @@ class BotonDirecto:
             habilitar(comando, visible)
         self.boton.GetParent().Layout()
 
+    def _poner(self, etiqueta, nombre, finaliza):
+        self.boton.SetLabel(etiqueta)
+        self.boton.SetName(nombre)
+        (tema.boton_peligro if finaliza else tema.boton_secundario)(self.boton)
+
     @staticmethod
     def _etiqueta_del_menu(etiqueta, transmitiendo, deteniendo):
         if transmitiendo or deteniendo:
@@ -70,8 +74,8 @@ class BotonDirecto:
     def _al_cambiar_estado(self):
         etiqueta, nombre = transmision_directa.etiqueta(
             self._comando.transmitiendo, self._comando.deteniendo)
-        self.boton.SetLabel(etiqueta)
-        self.boton.SetName(nombre)
+        self._poner(etiqueta, nombre, self._comando.transmitiendo
+                    and not self._comando.deteniendo)
         item = getattr(self._marco, "mi_directo", None)
         if item is not None:
             item.SetItemLabel(self._etiqueta_del_menu(
