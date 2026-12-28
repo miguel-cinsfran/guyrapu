@@ -3369,6 +3369,78 @@ msgstr "Guy's laugh"
 msgid "Trino de Guy"
 msgstr "Guy's chirp"
 
+#: guyrapu/core/eventos_sonido.py
+msgid "Gran campanada de Guy"
+msgstr "Guy's great bell call"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Eco de Guy"
+msgstr "Guy's echo"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Despegue de Guy"
+msgstr "Guy's takeoff"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Afinación de Guy"
+msgstr "Guy's tuning"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Coro de Guy"
+msgstr "Guy's choir"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Capa de Guy"
+msgstr "Guy's cape"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Semilla de Guy"
+msgstr "Guy's seed"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Tereré de Guy"
+msgstr "Guy's tereré"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Arpa de Guy"
+msgstr "Guy's harp"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Trueno cerca de Guy"
+msgstr "Thunder near Guy"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Gota sobre Guy"
+msgstr "Drop on Guy"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Estornudo de Guy"
+msgstr "Guy's sneeze"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Crujido de la rama de Guy"
+msgstr "Guy's branch creaking"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Ronquido de Guy"
+msgstr "Guy's snore"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Vuelo de Guy"
+msgstr "Guy's flight"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Subida de Guy"
+msgstr "Guy's climb"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Aprendiz de Guy"
+msgstr "Guy's apprentice"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Visita de Guy"
+msgstr "Guy's visitor"
+
 #. Traductores: fila de «Recientes» sin historial; sale en la lista de inicio.
 #: guyrapu/core/historial.py
 msgid ""
@@ -16308,12 +16380,172 @@ msgid "Guy: {estado}"
 msgstr "Guy: {estado}"
 
 #: guyrapu/ui/guy/textos.py
+msgid "Guy da una campanada que cruza el monte."
+msgstr "Guy lets out a chime that crosses the hills."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy abre el pico y el aire suena a campana."
+msgstr "Guy opens his beak and the air rings like a bell."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy golpea cinco veces, como un herrero en su yunque."
+msgstr "Guy strikes five times, like a blacksmith on his anvil."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy da cinco campanadas seguidas y no falla ninguna."
+msgstr "Guy gives five chimes in a row and misses none."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy salta, cae de espaldas y vuelve de otro salto."
+msgstr "Guy jumps, lands on his back and comes back with another jump."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy gira en el aire, muestra la espalda y vuelve."
+msgstr "Guy spins in the air, shows his back and comes back."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy bate las alas sin soltarse de la rama."
+msgstr "Guy flaps his wings without letting go of the branch."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy bate las alas hasta levantar viento."
+msgstr "Guy flaps his wings until he stirs up a wind."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy vuela en círculo sobre la rama y aterriza en su sitio."
+msgstr "Guy flies in a circle over the branch and lands in his spot."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy despega, da una vuelta entera y se posa donde estaba."
+msgstr "Guy takes off, flies a full circle and lands right where he was."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy estira un ala entera y abre la cola."
+msgstr "Guy stretches one whole wing and fans his tail."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy se estira de un lado, como un guerrero antes de la batalla."
+msgstr "Guy stretches to one side, like a warrior before battle."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy se arregla el pecho. Un campeón cuida sus plumas."
+msgstr "Guy tidies his chest. A champion takes care of his feathers."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy se peina el pecho, pluma por pluma."
+msgstr "Guy preens his chest, feather by feather."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy repasa el ala con el pico. Todo en orden."
+msgstr "Guy goes over his wing with his beak. All in order."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy se peina un ala, muy concentrado."
+msgstr "Guy preens one wing, very focused."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy se esponja, se sacude entero y queda como nuevo."
+msgstr "Guy puffs up, shakes his whole body and looks as good as new."
+
+#: guyrapu/ui/guy/textos.py
 msgid "Guy sacude las plumas, de la cabeza a la cola."
 msgstr "Guy shakes his feathers, from head to tail."
 
 #: guyrapu/ui/guy/textos.py
+msgid "Guy ladea la cabeza. Algo le llamó la atención."
+msgstr "Guy tilts his head. Something caught his attention."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy inclina la cabeza hacia un lado y hacia el otro, curioso."
+msgstr "Guy tilts his head to one side and the other, curious."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy vigila su espalda. No hay nadie."
+msgstr "Guy watches his back. Nobody is there."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy gira la cabeza y mira hacia atrás, por si acaso."
+msgstr "Guy turns his head and looks back, just in case."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy frota la mejilla contra el ala. Que nadie se entere."
+msgstr "Guy rubs his cheek against his wing. Nobody has to know."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy apoya la cara en el ala y cierra los ojos un momento."
+msgstr "Guy rests his face on his wing and closes his eyes for a moment."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy atrapa una fruta y se la traga entera."
+msgstr "Guy catches a fruit and swallows it whole."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy se come una fruta de un bocado y cierra los ojos, feliz."
+msgstr "Guy eats a fruit in one bite and closes his eyes, happy."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy afila el pico contra la rama, de un lado y del otro."
+msgstr "Guy sharpens his beak against the branch, from side to side."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy se agacha y limpia el pico en la rama."
+msgstr "Guy bends down and cleans his beak on the branch."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy bosteza. Hasta los campeones se cansan."
+msgstr "Guy yawns. Even champions get tired."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy abre el pico en un bostezo enorme y disimula."
+msgstr "Guy opens his beak in a huge yawn and plays it cool."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy abre las alas y le dedica una reverencia a su público."
+msgstr "Guy opens his wings and bows to his audience."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy se inclina con las alas abiertas, como en un gran teatro."
+msgstr "Guy bows with his wings open, as on a great stage."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy levanta un ala y saluda a todo el monte."
+msgstr "Guy raises one wing and greets the whole hillside."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy saluda con un ala en alto."
+msgstr "Guy waves with one wing held high."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy baila de un lado al otro, con mucho ritmo."
+msgstr "Guy dances from side to side, full of rhythm."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy mueve las alas al compás. Nadie baila así en el monte."
+msgstr "Guy moves his wings to the beat. Nobody dances like that in the hills."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy se pone los auriculares y sigue el ritmo con la cabeza."
+msgstr "Guy puts on his headphones and follows the beat with his head."
+
+#: guyrapu/ui/guy/textos.py
 msgid "Guy escucha música con los ojos cerrados."
 msgstr "Guy listens to music with his eyes closed."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy hace equilibrio en una pata, muy serio."
+msgstr "Guy balances on one leg, very serious."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy levanta una pata y se mantiene firme. Casi."
+msgstr "Guy lifts one leg and holds steady. Almost."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy pierde el equilibrio, aletea y disimula."
+msgstr "Guy loses his balance, flaps and pretends nothing happened."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy casi se cae. Aquí no ha pasado nada."
+msgstr "Guy almost falls. Nothing happened here."
 
 #: guyrapu/ui/guy/textos.py
 msgid "Guy abre y cierra la cola como un abanico."
@@ -16324,28 +16556,416 @@ msgid "Guy muestra la cola, orgulloso."
 msgstr "Guy shows his tail proudly."
 
 #: guyrapu/ui/guy/textos.py
+msgid "Guy asiente, muy solemne."
+msgstr "Guy nods, very solemn."
+
+#: guyrapu/ui/guy/textos.py
 msgid "Guy dice que sí con la cabeza."
 msgstr "Guy nods yes."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy dice que no con la cabeza, sin dudar."
+msgstr "Guy shakes his head no, without doubt."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy no está de acuerdo, y se nota."
+msgstr "Guy disagrees, and it shows."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy guiña un ojo. Es un secreto."
+msgstr "Guy winks one eye. It is a secret."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy hace un guiño y vuelve a ponerse serio."
+msgstr "Guy winks and goes back to looking serious."
 
 #: guyrapu/ui/guy/textos.py
 msgid "Guy se infla hasta parecer una bola de plumas."
 msgstr "Guy puffs up until he looks like a ball of feathers."
 
 #: guyrapu/ui/guy/textos.py
+msgid "Guy quiere verse enorme y termina redondo."
+msgstr "Guy wants to look huge and ends up round."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy recorre su rama a saltitos, como un guardián."
+msgstr "Guy hops along his branch like a guardian."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy va hasta la punta de la rama, mira y vuelve."
+msgstr "Guy goes to the tip of the branch, looks around and comes back."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy cierra los ojos y escucha el monte."
+msgstr "Guy closes his eyes and listens to the hills."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy estira el cuello. Oye algo a lo lejos."
+msgstr "Guy stretches his neck. He hears something far away."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy abre las alas y da la gran campanada. Tiembla la rama."
+msgstr "Guy opens his wings and gives the great chime. The branch shakes."
+
+#: guyrapu/ui/guy/textos.py
+msgid "La gran campanada de Guy enciende el sol. Caen hojas de los árboles."
+msgstr "Guy's great chime lights up the sun. Leaves fall from the trees."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy despliega las alas, una pluma tras otra, y se hace enorme."
+msgstr "Guy spreads his wings, one feather after another, and grows huge."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy abre las alas muy despacio, hasta tapar el sol."
+msgstr "Guy opens his wings very slowly, until he covers the sun."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sube hasta perderse, cae en picada y clava las patas en la rama."
+msgstr ""
+"Guy climbs until he disappears, dives down and digs his feet into the "
+"branch."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy cae en picada desde el cielo. Después mira si alguien lo vio."
+msgstr "Guy dives from the sky. Then he checks whether anyone saw."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy planea contra el viento sin mover una pluma."
+msgstr "Guy glides against the wind without moving a feather."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy planea sobre las copas de los árboles."
+msgstr "Guy glides over the treetops."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Viene un vendaval. Guy clava las uñas en la rama y no se mueve."
+msgstr "A gale blows in. Guy digs his claws into the branch and does not move."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy aguanta el viento de frente. Cuando para, está despeinado."
+msgstr "Guy stands up to the wind. When it stops, he is windswept."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy canta. Desde el otro lado del monte, alguien le contesta."
+msgstr "Guy sings. From the other side of the hills, someone answers."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy da una campanada, otra le responde a lo lejos y él salta de alegría."
+msgstr "Guy gives a chime, another answers from far away and Guy jumps for joy."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy saca pecho como un héroe de estatua. Se le escapa un trino."
+msgstr "Guy puffs out his chest like a statue of a hero. A trill slips out."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy posa como un héroe, hasta que se le escapa un trino."
+msgstr "Guy poses like a hero, until a trill slips out."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy vigila el horizonte. Todo tranquilo."
+msgstr "Guy scans the horizon. All quiet."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy recorre el monte con la mirada, de una punta a la otra."
+msgstr "Guy scans the hills from one end to the other."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy tiene cosquillas y se le acaba la solemnidad."
+msgstr "Guy is ticklish and loses all his solemnity."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy se ríe y se retuerce. Adiós al héroe."
+msgstr "Guy laughs and squirms. Goodbye, hero."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy se despierta y se sacude, como si nunca hubiera dormido."
+msgstr "Guy wakes up and shakes himself, as if he had never slept."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy abre los ojos, se estira y finge que vigilaba."
+msgstr "Guy opens his eyes, stretches and pretends he was on watch."
+
+#: guyrapu/ui/guy/textos.py
 msgid "Guy duerme con la cabeza sobre la espalda."
 msgstr "Guy sleeps with his head on his back."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sueña con la gran campanada."
+msgstr "Guy dreams of the great chime."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy espera el próximo directo desde la rama más alta."
+msgstr "Guy waits for the next live stream from the highest branch."
 
 #: guyrapu/ui/guy/textos.py
 msgid "Guy es un pájaro campana, el ave nacional de Paraguay."
 msgstr "Guy is a bellbird, the national bird of Paraguay."
 
 #: guyrapu/ui/guy/textos.py
+msgid "Guyrapu es el nombre guaraní del pájaro campana. Guy lo lleva con orgullo."
+msgstr "Guyrapu is the Guaraní name of the bellbird. Guy wears it with pride."
+
+#: guyrapu/ui/guy/textos.py
+msgid ""
+"El pájaro campana es una de las aves que más fuerte cantan del mundo. Guy "
+"lo sabe."
+msgstr "The bellbird is one of the loudest singing birds in the world. Guy knows it."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sigue el chat desde lo alto."
+msgstr "Guy follows the chat from high up."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy escucha cada mensaje. No se le escapa ninguno."
+msgstr "Guy listens to every message. None gets past him."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy monta guardia junto al chat."
+msgstr "Guy stands guard next to the chat."
+
+#: guyrapu/ui/guy/textos.py
 msgid "Guy guarda silencio mientras la lectura está en pausa."
 msgstr "Guy stays quiet while reading is paused."
 
 #: guyrapu/ui/guy/textos.py
+msgid "Guy espera con el pico cerrado. Le cuesta."
+msgstr "Guy waits with his beak shut. It is hard for him."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy tiene el sol a la espalda: el directo está al aire."
+msgstr "Guy has the sun at his back: the live stream is on air."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sale en el directo y mantiene la pose."
+msgstr "Guy goes live and holds the pose."
+
+#: guyrapu/ui/guy/textos.py
 msgid "Guy canta bajito: hay gente escuchando."
 msgstr "Guy sings softly: people are listening."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy levanta vuelo, cruza el monte y se posa en otro lapacho."
+msgstr "Guy takes flight, crosses the hills and lands on another lapacho."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy cambia de lapacho. Desde ahí también se ve todo."
+msgstr "Guy changes lapacho trees. Everything is still in view from there."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid ""
+"Guy trae su arpa paraguaya y la toca con el pico, de la cuerda grave a la "
+"aguda."
+msgstr ""
+"Guy brings his Paraguayan harp and plays it with his beak, from the lowest "
+"string to the highest."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy toca el arpa con los ojos cerrados. El monte se calla para oírlo."
+msgstr "Guy plays the harp with his eyes closed. The hills fall silent to listen."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid ""
+"Guy trae su guampa y su termo, toma tereré hasta el fondo y se le escapa un"
+" hipo."
+msgstr ""
+"Guy brings his guampa and his thermos, drinks tereré to the bottom and lets"
+" out a hiccup."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy se toma un tereré. Un guardián también descansa."
+msgstr "Guy drinks some tereré. Even a guardian takes a break."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid ""
+"Las nubes tapan el sol y truena a lo lejos. Guy se encoge de un salto y "
+"después saca pecho."
+msgstr ""
+"Clouds cover the sun and thunder rolls in the distance. Guy ducks with a "
+"jump and then puffs out his chest."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Cae un rayo detrás del monte. Guy no se asustó. Estaba agachado."
+msgstr "Lightning strikes behind the hills. Guy was not scared. He was crouching."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "A Guy le cae una gota en la cabeza. Mira hacia arriba y le cae otra."
+msgstr "A drop falls on Guy's head. He looks up and another one falls."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Dos gotas eligen la cabeza de Guy. Él se sacude, ofendido."
+msgstr "Two drops pick Guy's head. He shakes himself, offended."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid ""
+"Guy devuelve una semilla. Pega en la rama, cae entre las hojas y abajo "
+"asoma un arbolito."
+msgstr ""
+"Guy gives back a seed. It hits the branch, falls through the leaves and a "
+"little tree sprouts below."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy planta un árbol a su manera: traga la fruta y suelta la semilla."
+msgstr "Guy plants a tree his own way: swallows the fruit and drops the seed."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Una luciérnaga da vueltas alrededor de Guy y se le posa en el pico."
+msgstr "A firefly circles around Guy and lands on his beak."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy se queda muy quieto: tiene una luz en la punta del pico."
+msgstr "Guy stays very still: there is a light on the tip of his beak."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid ""
+"Una mariposa azul se posa en el pico de Guy. Él aguanta, aguanta y "
+"estornuda."
+msgstr ""
+"A blue butterfly lands on Guy's beak. He holds it in, holds it in and "
+"sneezes."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy estornuda como una campana. La mariposa se va volando."
+msgstr "Guy sneezes like a bell. The butterfly flies away."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy afina la voz: baja, media y alta. Después saluda."
+msgstr "Guy tunes his voice: low, middle and high. Then he says hello."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy prueba tres notas, cada vez más altas. Listo para el concierto."
+msgstr "Guy tries three notes, each higher than the last. Ready for the concert."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy canta y tres campanas le contestan. Él dirige el coro con las alas."
+msgstr "Guy sings and three bells answer him. He conducts the choir with his wings."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "El monte entero responde a Guy, campana por campana."
+msgstr "The whole hillside answers Guy, bell by bell."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "A Guy se le cae una pluma. La levanta y se la vuelve a poner."
+msgstr "One of Guy's feathers falls out. He picks it up and puts it back."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy recupera una pluma antes de que alguien lo note."
+msgstr "Guy gets a feather back before anyone notices."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy se esconde detrás de una hoja. Se asoma, y se vuelve a esconder."
+msgstr "Guy hides behind a leaf. He peeks out, then hides again."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Una hoja enorme, dos ojos y ningún pájaro campana a la vista."
+msgstr "A huge leaf, two eyes and no bellbird in sight."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid ""
+"Un ventarrón le abre las alas a Guy como la capa de un héroe. El viento "
+"para, y él las sigue moviendo solo."
+msgstr ""
+"A gust of wind blows Guy's wings open like a hero's cloak. The wind stops, "
+"and he keeps flapping them on his own."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid ""
+"Sopla fuerte y Guy posa como un héroe con capa. Ya no hay viento, y él "
+"sigue posando."
+msgstr ""
+"It blows hard and Guy poses like a hero with a cloak. There is no more "
+"wind, and he keeps posing."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "La rama cruje. Guy no respira."
+msgstr "The branch creaks. Guy holds his breath."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Cruje la rama. Guy da un pasito al costado y promete comer menos fruta."
+msgstr ""
+"The branch creaks. Guy takes a little step sideways and promises to eat "
+"less fruit."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy ronca y una burbuja le crece en el pico. Se rompe, y él sigue durmiendo."
+msgstr "Guy snores and a bubble grows on his beak. It pops, and he keeps sleeping."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "Guy ronca muy bajito, como un campeón cansado."
+msgstr "Guy snores very quietly, like a tired champion."
+
+#: guyrapu/ui/guy/textos_monte.py
+#, python-brace-format
+msgid "Hoy llegó {n} mensaje al chat. Guy lo escuchó."
+msgstr "Today {n} message came into the chat. Guy listened to it."
+
+#: guyrapu/ui/guy/textos_monte.py
+#, python-brace-format
+msgid "Hoy llegaron {n} mensajes al chat. Guy los escuchó todos."
+msgstr "Today {n} messages came into the chat. Guy listened to all of them."
+
+#: guyrapu/ui/guy/textos_monte.py
+#, python-brace-format
+msgid "Ya escribió {n} persona. Guy la saluda desde la rama."
+msgstr "Already {n} person wrote. Guy greets them from the branch."
+
+#: guyrapu/ui/guy/textos_monte.py
+#, python-brace-format
+msgid "Ya escribieron {n} personas distintas. Guy las saluda desde la rama."
+msgstr "Already {n} different people wrote. Guy greets them from the branch."
+
+#: guyrapu/ui/guy/textos_monte.py
+#, python-brace-format
+msgid "Llegó {n} regalo. Guy infla el pecho."
+msgstr "{n} gift arrived. Guy puffs out his chest."
+
+#: guyrapu/ui/guy/textos_monte.py
+#, python-brace-format
+msgid "Llegaron {n} regalos. A Guy ya no le entra más orgullo en el pecho."
+msgstr "{n} gifts arrived. Guy's chest cannot hold any more pride."
+
+#: guyrapu/ui/guy/textos_monte.py
+#, python-brace-format
+msgid "El directo lleva {n} minuto. Guy no se ha movido de su puesto."
+msgstr "The live stream has been on for {n} minute. Guy has not moved from his post."
+
+#: guyrapu/ui/guy/textos_monte.py
+#, python-brace-format
+msgid "El directo lleva {n} minutos. Guy no se ha movido de su puesto."
+msgstr ""
+"The live stream has been on for {n} minutes. Guy has not moved from his "
+"post."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid "El chat está en silencio. Guy estira el cuello, por si acaso."
+msgstr "The chat is silent. Guy stretches his neck, just in case."
+
+#: guyrapu/ui/guy/visitas.py
+msgid ""
+"Un pájaro campana joven, todavía verde, prueba su campanada y le sale "
+"chillona. Guy le muestra cómo se hace."
+msgstr ""
+"A young bellbird, still green, tries his bell call and it comes out "
+"squeaky. Guy shows him how it is done."
+
+#: guyrapu/ui/guy/visitas.py
+msgid ""
+"Guy le enseña a cantar a un joven. El segundo intento ya casi suena a "
+"campana."
+msgstr ""
+"Guy teaches a young bird to sing. The second try already almost sounds like"
+" a bell."
+
+#: guyrapu/ui/guy/visitas.py
+msgid ""
+"Llega una hembra, verde como las hojas. Guy le hace una reverencia y le "
+"canta de frente."
+msgstr "A female arrives, green as the leaves. Guy bows to her and sings facing her."
+
+#: guyrapu/ui/guy/visitas.py
+msgid "Guy canta para su visita. Ella se despeina, lo piensa y se queda un rato."
+msgstr ""
+"Guy sings for his visitor. She ruffles her feathers, thinks about it and "
+"stays a while."
 
 #: guyrapu/ui/ia_agregar_captura.py
 msgid "Cargando las fuentes de OBS…"
@@ -20575,624 +21195,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Gran campanada de Guy"
-msgstr "Guy's great bell call"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Eco de Guy"
-msgstr "Guy's echo"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Despegue de Guy"
-msgstr "Guy's takeoff"
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy da una campanada que cruza el monte."
-msgstr "Guy lets out a chime that crosses the hills."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy abre el pico y el aire suena a campana."
-msgstr "Guy opens his beak and the air rings like a bell."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy golpea cinco veces, como un herrero en su yunque."
-msgstr "Guy strikes five times, like a blacksmith on his anvil."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy da cinco campanadas seguidas y no falla ninguna."
-msgstr "Guy gives five chimes in a row and misses none."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy salta, cae de espaldas y vuelve de otro salto."
-msgstr "Guy jumps, lands on his back and comes back with another jump."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy gira en el aire, muestra la espalda y vuelve."
-msgstr "Guy spins in the air, shows his back and comes back."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy bate las alas sin soltarse de la rama."
-msgstr "Guy flaps his wings without letting go of the branch."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy bate las alas hasta levantar viento."
-msgstr "Guy flaps his wings until he stirs up a wind."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy vuela en círculo sobre la rama y aterriza en su sitio."
-msgstr "Guy flies in a circle over the branch and lands in his spot."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy despega, da una vuelta entera y se posa donde estaba."
-msgstr "Guy takes off, flies a full circle and lands right where he was."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy estira un ala entera y abre la cola."
-msgstr "Guy stretches one whole wing and fans his tail."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy se estira de un lado, como un guerrero antes de la batalla."
-msgstr "Guy stretches to one side, like a warrior before battle."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy se arregla el pecho. Un campeón cuida sus plumas."
-msgstr "Guy tidies his chest. A champion takes care of his feathers."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy se peina el pecho, pluma por pluma."
-msgstr "Guy preens his chest, feather by feather."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy repasa el ala con el pico. Todo en orden."
-msgstr "Guy goes over his wing with his beak. All in order."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy se peina un ala, muy concentrado."
-msgstr "Guy preens one wing, very focused."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy se esponja, se sacude entero y queda como nuevo."
-msgstr "Guy puffs up, shakes his whole body and looks as good as new."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy ladea la cabeza. Algo le llamó la atención."
-msgstr "Guy tilts his head. Something caught his attention."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy inclina la cabeza hacia un lado y hacia el otro, curioso."
-msgstr "Guy tilts his head to one side and the other, curious."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy vigila su espalda. No hay nadie."
-msgstr "Guy watches his back. Nobody is there."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy gira la cabeza y mira hacia atrás, por si acaso."
-msgstr "Guy turns his head and looks back, just in case."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy frota la mejilla contra el ala. Que nadie se entere."
-msgstr "Guy rubs his cheek against his wing. Nobody has to know."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy apoya la cara en el ala y cierra los ojos un momento."
-msgstr "Guy rests his face on his wing and closes his eyes for a moment."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy atrapa una fruta y se la traga entera."
-msgstr "Guy catches a fruit and swallows it whole."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy se come una fruta de un bocado y cierra los ojos, feliz."
-msgstr "Guy eats a fruit in one bite and closes his eyes, happy."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy afila el pico contra la rama, de un lado y del otro."
-msgstr "Guy sharpens his beak against the branch, from side to side."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy se agacha y limpia el pico en la rama."
-msgstr "Guy bends down and cleans his beak on the branch."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy bosteza. Hasta los campeones se cansan."
-msgstr "Guy yawns. Even champions get tired."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy abre el pico en un bostezo enorme y disimula."
-msgstr "Guy opens his beak in a huge yawn and plays it cool."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy abre las alas y le dedica una reverencia a su público."
-msgstr "Guy opens his wings and bows to his audience."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy se inclina con las alas abiertas, como en un gran teatro."
-msgstr "Guy bows with his wings open, as on a great stage."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy levanta un ala y saluda a todo el monte."
-msgstr "Guy raises one wing and greets the whole hillside."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy saluda con un ala en alto."
-msgstr "Guy waves with one wing held high."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy baila de un lado al otro, con mucho ritmo."
-msgstr "Guy dances from side to side, full of rhythm."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy mueve las alas al compás. Nadie baila así en el monte."
-msgstr "Guy moves his wings to the beat. Nobody dances like that in the hills."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy se pone los auriculares y sigue el ritmo con la cabeza."
-msgstr "Guy puts on his headphones and follows the beat with his head."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy hace equilibrio en una pata, muy serio."
-msgstr "Guy balances on one leg, very serious."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy levanta una pata y se mantiene firme. Casi."
-msgstr "Guy lifts one leg and holds steady. Almost."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy pierde el equilibrio, aletea y disimula."
-msgstr "Guy loses his balance, flaps and pretends nothing happened."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy casi se cae. Aquí no ha pasado nada."
-msgstr "Guy almost falls. Nothing happened here."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy asiente, muy solemne."
-msgstr "Guy nods, very solemn."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy dice que no con la cabeza, sin dudar."
-msgstr "Guy shakes his head no, without doubt."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy no está de acuerdo, y se nota."
-msgstr "Guy disagrees, and it shows."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy guiña un ojo. Es un secreto."
-msgstr "Guy winks one eye. It is a secret."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy hace un guiño y vuelve a ponerse serio."
-msgstr "Guy winks and goes back to looking serious."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy quiere verse enorme y termina redondo."
-msgstr "Guy wants to look huge and ends up round."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy recorre su rama a saltitos, como un guardián."
-msgstr "Guy hops along his branch like a guardian."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy va hasta la punta de la rama, mira y vuelve."
-msgstr "Guy goes to the tip of the branch, looks around and comes back."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy cierra los ojos y escucha el monte."
-msgstr "Guy closes his eyes and listens to the hills."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy estira el cuello. Oye algo a lo lejos."
-msgstr "Guy stretches his neck. He hears something far away."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy abre las alas y da la gran campanada. Tiembla la rama."
-msgstr "Guy opens his wings and gives the great chime. The branch shakes."
-
-#: guyrapu/ui/guy/textos.py
-msgid "La gran campanada de Guy enciende el sol. Caen hojas de los árboles."
-msgstr "Guy's great chime lights up the sun. Leaves fall from the trees."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy despliega las alas, una pluma tras otra, y se hace enorme."
-msgstr "Guy spreads his wings, one feather after another, and grows huge."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy abre las alas muy despacio, hasta tapar el sol."
-msgstr "Guy opens his wings very slowly, until he covers the sun."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy sube hasta perderse, cae en picada y clava las patas en la rama."
-msgstr ""
-"Guy climbs until he disappears, dives down and digs his feet into the "
-"branch."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy cae en picada desde el cielo. Después mira si alguien lo vio."
-msgstr "Guy dives from the sky. Then he checks whether anyone saw."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy planea contra el viento sin mover una pluma."
-msgstr "Guy glides against the wind without moving a feather."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy planea sobre las copas de los árboles."
-msgstr "Guy glides over the treetops."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Viene un vendaval. Guy clava las uñas en la rama y no se mueve."
-msgstr "A gale blows in. Guy digs his claws into the branch and does not move."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy aguanta el viento de frente. Cuando para, está despeinado."
-msgstr "Guy stands up to the wind. When it stops, he is windswept."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy canta. Desde el otro lado del monte, alguien le contesta."
-msgstr "Guy sings. From the other side of the hills, someone answers."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy da una campanada, otra le responde a lo lejos y él salta de alegría."
-msgstr "Guy gives a chime, another answers from far away and Guy jumps for joy."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy saca pecho como un héroe de estatua. Se le escapa un trino."
-msgstr "Guy puffs out his chest like a statue of a hero. A trill slips out."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy posa como un héroe, hasta que se le escapa un trino."
-msgstr "Guy poses like a hero, until a trill slips out."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy vigila el horizonte. Todo tranquilo."
-msgstr "Guy scans the horizon. All quiet."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy recorre el monte con la mirada, de una punta a la otra."
-msgstr "Guy scans the hills from one end to the other."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy tiene cosquillas y se le acaba la solemnidad."
-msgstr "Guy is ticklish and loses all his solemnity."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy se ríe y se retuerce. Adiós al héroe."
-msgstr "Guy laughs and squirms. Goodbye, hero."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy se despierta y se sacude, como si nunca hubiera dormido."
-msgstr "Guy wakes up and shakes himself, as if he had never slept."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy abre los ojos, se estira y finge que vigilaba."
-msgstr "Guy opens his eyes, stretches and pretends he was on watch."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy sueña con la gran campanada."
-msgstr "Guy dreams of the great chime."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy espera el próximo directo desde la rama más alta."
-msgstr "Guy waits for the next live stream from the highest branch."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guyrapu es el nombre guaraní del pájaro campana. Guy lo lleva con orgullo."
-msgstr "Guyrapu is the Guaraní name of the bellbird. Guy wears it with pride."
-
-#: guyrapu/ui/guy/textos.py
-msgid ""
-"El pájaro campana es una de las aves que más fuerte cantan del mundo. Guy "
-"lo sabe."
-msgstr "The bellbird is one of the loudest singing birds in the world. Guy knows it."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy sigue el chat desde lo alto."
-msgstr "Guy follows the chat from high up."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy escucha cada mensaje. No se le escapa ninguno."
-msgstr "Guy listens to every message. None gets past him."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy monta guardia junto al chat."
-msgstr "Guy stands guard next to the chat."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy espera con el pico cerrado. Le cuesta."
-msgstr "Guy waits with his beak shut. It is hard for him."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy tiene el sol a la espalda: el directo está al aire."
-msgstr "Guy has the sun at his back: the live stream is on air."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy sale en el directo y mantiene la pose."
-msgstr "Guy goes live and holds the pose."
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Afinación de Guy"
-msgstr "Guy's tuning"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Coro de Guy"
-msgstr "Guy's choir"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Capa de Guy"
-msgstr "Guy's cape"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Semilla de Guy"
-msgstr "Guy's seed"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Tereré de Guy"
-msgstr "Guy's tereré"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Arpa de Guy"
-msgstr "Guy's harp"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Trueno cerca de Guy"
-msgstr "Thunder near Guy"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Gota sobre Guy"
-msgstr "Drop on Guy"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Estornudo de Guy"
-msgstr "Guy's sneeze"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Crujido de la rama de Guy"
-msgstr "Guy's branch creaking"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Ronquido de Guy"
-msgstr "Guy's snore"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Vuelo de Guy"
-msgstr "Guy's flight"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Subida de Guy"
-msgstr "Guy's climb"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Aprendiz de Guy"
-msgstr "Guy's apprentice"
-
-#: guyrapu/core/eventos_sonido.py
-msgid "Visita de Guy"
-msgstr "Guy's visitor"
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy levanta vuelo, cruza el monte y se posa en otro lapacho."
-msgstr "Guy takes flight, crosses the hills and lands on another lapacho."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy cambia de lapacho. Desde ahí también se ve todo."
-msgstr "Guy changes lapacho trees. Everything is still in view from there."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid ""
-"Guy trae su arpa paraguaya y la toca con el pico, de la cuerda grave a la "
-"aguda."
-msgstr ""
-"Guy brings his Paraguayan harp and plays it with his beak, from the lowest "
-"string to the highest."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy toca el arpa con los ojos cerrados. El monte se calla para oírlo."
-msgstr "Guy plays the harp with his eyes closed. The hills fall silent to listen."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid ""
-"Guy trae su guampa y su termo, toma tereré hasta el fondo y se le escapa un"
-" hipo."
-msgstr ""
-"Guy brings his guampa and his thermos, drinks tereré to the bottom and lets"
-" out a hiccup."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy se toma un tereré. Un guardián también descansa."
-msgstr "Guy drinks some tereré. Even a guardian takes a break."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid ""
-"Las nubes tapan el sol y truena a lo lejos. Guy se encoge de un salto y "
-"después saca pecho."
-msgstr ""
-"Clouds cover the sun and thunder rolls in the distance. Guy ducks with a "
-"jump and then puffs out his chest."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Cae un rayo detrás del monte. Guy no se asustó. Estaba agachado."
-msgstr "Lightning strikes behind the hills. Guy was not scared. He was crouching."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "A Guy le cae una gota en la cabeza. Mira hacia arriba y le cae otra."
-msgstr "A drop falls on Guy's head. He looks up and another one falls."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Dos gotas eligen la cabeza de Guy. Él se sacude, ofendido."
-msgstr "Two drops pick Guy's head. He shakes himself, offended."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid ""
-"Guy devuelve una semilla. Pega en la rama, cae entre las hojas y abajo "
-"asoma un arbolito."
-msgstr ""
-"Guy gives back a seed. It hits the branch, falls through the leaves and a "
-"little tree sprouts below."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy planta un árbol a su manera: traga la fruta y suelta la semilla."
-msgstr "Guy plants a tree his own way: swallows the fruit and drops the seed."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Una luciérnaga da vueltas alrededor de Guy y se le posa en el pico."
-msgstr "A firefly circles around Guy and lands on his beak."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy se queda muy quieto: tiene una luz en la punta del pico."
-msgstr "Guy stays very still: there is a light on the tip of his beak."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid ""
-"Una mariposa azul se posa en el pico de Guy. Él aguanta, aguanta y "
-"estornuda."
-msgstr ""
-"A blue butterfly lands on Guy's beak. He holds it in, holds it in and "
-"sneezes."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy estornuda como una campana. La mariposa se va volando."
-msgstr "Guy sneezes like a bell. The butterfly flies away."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy afina la voz: baja, media y alta. Después saluda."
-msgstr "Guy tunes his voice: low, middle and high. Then he says hello."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy prueba tres notas, cada vez más altas. Listo para el concierto."
-msgstr "Guy tries three notes, each higher than the last. Ready for the concert."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy canta y tres campanas le contestan. Él dirige el coro con las alas."
-msgstr "Guy sings and three bells answer him. He conducts the choir with his wings."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "El monte entero responde a Guy, campana por campana."
-msgstr "The whole hillside answers Guy, bell by bell."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "A Guy se le cae una pluma. La levanta y se la vuelve a poner."
-msgstr "One of Guy's feathers falls out. He picks it up and puts it back."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy recupera una pluma antes de que alguien lo note."
-msgstr "Guy gets a feather back before anyone notices."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy se esconde detrás de una hoja. Se asoma, y se vuelve a esconder."
-msgstr "Guy hides behind a leaf. He peeks out, then hides again."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Una hoja enorme, dos ojos y ningún pájaro campana a la vista."
-msgstr "A huge leaf, two eyes and no bellbird in sight."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid ""
-"Un ventarrón le abre las alas a Guy como la capa de un héroe. El viento "
-"para, y él las sigue moviendo solo."
-msgstr ""
-"A gust of wind blows Guy's wings open like a hero's cloak. The wind stops, "
-"and he keeps flapping them on his own."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid ""
-"Sopla fuerte y Guy posa como un héroe con capa. Ya no hay viento, y él "
-"sigue posando."
-msgstr ""
-"It blows hard and Guy poses like a hero with a cloak. There is no more "
-"wind, and he keeps posing."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "La rama cruje. Guy no respira."
-msgstr "The branch creaks. Guy holds his breath."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Cruje la rama. Guy da un pasito al costado y promete comer menos fruta."
-msgstr ""
-"The branch creaks. Guy takes a little step sideways and promises to eat "
-"less fruit."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy ronca y una burbuja le crece en el pico. Se rompe, y él sigue durmiendo."
-msgstr "Guy snores and a bubble grows on his beak. It pops, and he keeps sleeping."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "Guy ronca muy bajito, como un campeón cansado."
-msgstr "Guy snores very quietly, like a tired champion."
-
-#: guyrapu/ui/guy/textos_monte.py
-#, python-brace-format
-msgid "Hoy llegó {n} mensaje al chat. Guy lo escuchó."
-msgstr "Today {n} message came into the chat. Guy listened to it."
-
-#: guyrapu/ui/guy/textos_monte.py
-#, python-brace-format
-msgid "Hoy llegaron {n} mensajes al chat. Guy los escuchó todos."
-msgstr "Today {n} messages came into the chat. Guy listened to all of them."
-
-#: guyrapu/ui/guy/textos_monte.py
-#, python-brace-format
-msgid "Ya escribió {n} persona. Guy la saluda desde la rama."
-msgstr "Already {n} person wrote. Guy greets them from the branch."
-
-#: guyrapu/ui/guy/textos_monte.py
-#, python-brace-format
-msgid "Ya escribieron {n} personas distintas. Guy las saluda desde la rama."
-msgstr "Already {n} different people wrote. Guy greets them from the branch."
-
-#: guyrapu/ui/guy/textos_monte.py
-#, python-brace-format
-msgid "Llegó {n} regalo. Guy infla el pecho."
-msgstr "{n} gift arrived. Guy puffs out his chest."
-
-#: guyrapu/ui/guy/textos_monte.py
-#, python-brace-format
-msgid "Llegaron {n} regalos. A Guy ya no le entra más orgullo en el pecho."
-msgstr "{n} gifts arrived. Guy's chest cannot hold any more pride."
-
-#: guyrapu/ui/guy/textos_monte.py
-#, python-brace-format
-msgid "El directo lleva {n} minuto. Guy no se ha movido de su puesto."
-msgstr "The live stream has been on for {n} minute. Guy has not moved from his post."
-
-#: guyrapu/ui/guy/textos_monte.py
-#, python-brace-format
-msgid "El directo lleva {n} minutos. Guy no se ha movido de su puesto."
-msgstr ""
-"The live stream has been on for {n} minutes. Guy has not moved from his "
-"post."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid "El chat está en silencio. Guy estira el cuello, por si acaso."
-msgstr "The chat is silent. Guy stretches his neck, just in case."
-
-#: guyrapu/ui/guy/visitas.py
-msgid ""
-"Un pájaro campana joven, todavía verde, prueba su campanada y le sale "
-"chillona. Guy le muestra cómo se hace."
-msgstr ""
-"A young bellbird, still green, tries his bell call and it comes out "
-"squeaky. Guy shows him how it is done."
-
-#: guyrapu/ui/guy/visitas.py
-msgid ""
-"Guy le enseña a cantar a un joven. El segundo intento ya casi suena a "
-"campana."
-msgstr ""
-"Guy teaches a young bird to sing. The second try already almost sounds like"
-" a bell."
-
-#: guyrapu/ui/guy/visitas.py
-msgid ""
-"Llega una hembra, verde como las hojas. Guy le hace una reverencia y le "
-"canta de frente."
-msgstr "A female arrives, green as the leaves. Guy bows to her and sings facing her."
-
-#: guyrapu/ui/guy/visitas.py
-msgid "Guy canta para su visita. Ella se despeina, lo piensa y se queda un rato."
-msgstr ""
-"Guy sings for his visitor. She ruffles her feathers, thinks about it and "
-"stays a while."
 
