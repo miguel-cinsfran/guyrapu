@@ -446,6 +446,19 @@ class TestLibroYTabla(unittest.TestCase):
         fila = listas._rect_fila(lista, 0)
         self.assertEqual(fila.bottom - fila.top, lista.FromDIP(30))
 
+    def test_una_lista_con_filas_fuera_de_la_vista_se_dibuja(self):
+        for visible in (True, False):
+            with self.subTest(visible=visible):
+                lista = wx.ListBox(self.marco, size=(200, 100), choices=[
+                    f"Fila {n}" for n in range(40)])
+                lista.Show(visible)
+                paleta.pintar_ventana(self.marco)
+                self.assertFalse(getattr(lista, "_skin_fallido", False))
+                mapa = wx.Bitmap(200, 100, 24)
+                dc = wx.MemoryDC(mapa)
+                lista._pintar_skin(
+                    dc, wx.GraphicsContext.Create(dc), wx.Size(200, 100))
+
     def test_cambiar_de_pestana_no_congela_la_pagina(self):
         libro = wx.Notebook(self.marco)
         for titulo in ("Una", "Otra"):

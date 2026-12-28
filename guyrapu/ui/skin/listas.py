@@ -50,8 +50,9 @@ def medir_lista(w) -> None:
 
 def _rect_fila(w, indice):
     rect = wintypes.RECT()
-    if not _enviar(w, 0x198, indice, ctypes.addressof(rect)):
-        raise OSError("LB_GETITEMRECT devolvió falso")
+    # Con la fila fuera de la vista devuelve 0 y el rectángulo sale bien.
+    if _enviar(w, 0x198, indice, ctypes.addressof(rect)) == -1:
+        raise OSError("LB_GETITEMRECT devolvió LB_ERR")
     return rect
 
 
