@@ -42,12 +42,17 @@ class _T:
     member       = wx.Colour(0xFB, 0xE9, 0xF1)  # #FBE9F1  fondo de miembro
     member_t     = wx.Colour(0xA0, 0x2A, 0x63)  # #A02A63  nota de miembro
     member_mark  = wx.Colour(0xB0, 0x30, 0x6F)  # #B0306F  franja de miembro
+    rail         = wx.Colour(0x0A, 0x36, 0x34)  # #0A3634  fondo del riel
+    rail_t       = wx.Colour(0xEA, 0xF5, 0xF3)  # #EAF5F3  texto del riel
+    rail_dim     = wx.Colour(0x9C, 0xC5, 0xBF)  # #9CC5BF  texto secundario del riel
+    rail_on      = wx.Colour(0x15, 0x54, 0x50)  # #155450  riel bajo el mouse
 
 
 _ROLES = ("bg", "surface", "field", "text", "dim", "accent", "red",
           "btn", "btn_t", "primary", "primary_t", "edge", "edge_control",
           "soft", "off", "chosen", "money", "money_t", "money_mark",
-          "member", "member_t", "member_mark")
+          "member", "member_t", "member_mark", "rail", "rail_t", "rail_dim",
+          "rail_on")
 
 _CLARA = {rol: getattr(_T, rol) for rol in _ROLES}
 
@@ -76,6 +81,10 @@ _OSCURA = {
     "member": (0x3A, 0x22, 0x30),
     "member_t": (0xF2, 0xA0, 0xC6),
     "member_mark": (0xD9, 0x67, 0x9D),
+    "rail": (0x0B, 0x24, 0x23),
+    "rail_t": (0xEA, 0xF5, 0xF3),
+    "rail_dim": (0x9C, 0xC5, 0xBF),
+    "rail_on": (0x17, 0x41, 0x3E),
 }
 
 

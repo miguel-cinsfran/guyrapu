@@ -26,7 +26,7 @@ class Acomodo:
 
     def __init__(self, panel, titulo, rotulo, campo, botones, ayuda, *,
                  vs=None, zona=None, cuaderno=None, reproductor=None,
-                 recientes=None, frame=None):
+                 recientes=None, frame=None, riel=None):
         self._panel = panel
         self._d = panel.FromDIP
         self._titulo, self._rotulo, self._ayuda = titulo, rotulo, ayuda
@@ -46,6 +46,7 @@ class Acomodo:
         self._reproductor = reproductor
         self._caja = getattr(recientes, "caja", recientes)
         self._frame = frame if frame is not None else panel.GetTopLevelParent()
+        self._riel = riel
         self._estrecho = None
         if vs is not None:
             vs.Insert(0, self.bloque, 0, wx.EXPAND, 0)
@@ -91,6 +92,9 @@ class Acomodo:
         (self._en_fila if conectado else self._centrado)()
         if self._vs is not None:
             self._aplicar_exterior(conectado)
+        if conectado and self._frame is not None:
+            from guyrapu.ui import gui_construccion
+            gui_construccion._programar_alto_chat(self._frame)
 
     def _aplicar_exterior(self, conectado):
         item = self._vs.GetItem(self.bloque)
@@ -128,11 +132,17 @@ class Acomodo:
         self.bloque.Add(self._ayuda, 0, wx.EXPAND | wx.TOP, self._d(8))
         self.bloque.Add(self._botones, 0, wx.TOP, self._d(16))
 
+    def _ancho_contenido(self):
+        ancho = self._panel.GetClientSize().width
+        if self._riel is not None:
+            ancho -= self._riel.ancho_visible()
+        return ancho
+
     def ancho_texto(self):
         """Ancho al que se parte la ayuda según la disposición vigente."""
         if not self._conectado:
             return self._d(ANCHO_BLOQUE)
-        ancho = self._panel.GetClientSize().width - self._d(40)
+        ancho = self._ancho_contenido() - self._d(40)
         return max(self._d(200), ancho)
 
     def _al_redimensionar(self, event):
@@ -140,12 +150,16 @@ class Acomodo:
         self._ajustar_ancho()
 
     def _ajustar_ancho(self, ancho=None):
-        if self._reproductor is None:
-            return
         if ancho is None:
             if self._frame is None:
                 return
             ancho = self._frame.GetSize().width
+        if self._riel is not None:
+            self._riel.ajustar_ancho(ancho)
+        if self._reproductor is None:
+            return
+        ancho = ancho - (self._riel.ancho_visible()
+                         if self._riel is not None else 0)
         estrecho = ancho < self._d(CORTE_ESTRECHO)
         if estrecho == self._estrecho:
             return

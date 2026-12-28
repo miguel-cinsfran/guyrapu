@@ -19,6 +19,7 @@ except Exception:
 from guyrapu.ui import paleta
 from guyrapu.ui import tema
 from guyrapu.ui.skin import letra
+from guyrapu.ui.skin import riel as piel_riel
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -175,6 +176,34 @@ class TestColores(unittest.TestCase):
         control.SetBackgroundColour.assert_not_called()
         control.SetForegroundColour.assert_not_called()
 
+    def test_valores_del_riel_en_las_dos_paletas(self):
+        self.addCleanup(tema.usar_paleta, False)
+        for oscura, esperados in (
+                (False, ((0x0A, 0x36, 0x34), (0xEA, 0xF5, 0xF3),
+                         (0x9C, 0xC5, 0xBF), (0x15, 0x54, 0x50))),
+                (True, ((0x0B, 0x24, 0x23), (0xEA, 0xF5, 0xF3),
+                        (0x9C, 0xC5, 0xBF), (0x17, 0x41, 0x3E)))):
+            tema.usar_paleta(oscura)
+            for papel, rgb in zip(
+                    ("rail", "rail_t", "rail_dim", "rail_on"), esperados):
+                color = getattr(_T, papel)
+                with self.subTest(oscura=oscura, papel=papel):
+                    self.assertEqual(
+                        (color.Red(), color.Green(), color.Blue()), rgb)
+
+    def test_contraste_de_los_pares_del_riel_en_las_dos_paletas(self):
+        self.addCleanup(tema.usar_paleta, False)
+        for oscura in (False, True):
+            tema.usar_paleta(oscura)
+            for texto, fondo in (
+                    (_T.rail_t, _T.rail),
+                    (_T.rail_dim, _T.rail),
+                    (_T.rail_t, _T.rail_on)):
+                with self.subTest(oscura=oscura, texto=texto, fondo=fondo):
+                    self.assertGreaterEqual(_relacion(texto, fondo), 4.5)
+            self.assertGreaterEqual(
+                _relacion(_T.rail_t, _T.rail_on), 3)
+
     def test_boton_peligro_usa_btn_y_red(self):
         control = mock.Mock()
         with mock.patch.object(tema, "ALTO_CONTRASTE", False):
@@ -270,6 +299,24 @@ class TestPintarVentana(unittest.TestCase):
                    self.boton.GetBackgroundColour(),
                    self.casilla.GetForegroundColour())
         self.assertEqual(antes, despues)
+
+    def test_respeta_los_paneles_y_los_botones_del_riel(self):
+        if tema.ALTO_CONTRASTE:
+            self.skipTest("con alto contraste no se pinta nada")
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoRiel")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="PanelCualquiera")
+        setattr(panel, piel_riel.MARCA, True)
+        texto = wx.StaticText(panel, label="Estado", name="Estado")
+        boton = wx.Button(panel, label="Música", name="Música")
+        boton._icono_riel = "music-notes"
+        paleta.pintar_ventana(dialogo)
+        self.assertNotEqual(panel.GetBackgroundColour(), _T.bg)
+        self.assertNotEqual(boton.GetBackgroundColour(), _T.btn)
+        self.assertFalse(texto.UseForegroundColour())
+        self.assertIsNotNone(getattr(boton, "_pintar_skin", None))
+        self.assertEqual(boton.GetFont().GetWeight(), wx.FONTWEIGHT_NORMAL)
+        self.assertEqual(boton.GetMinSize().height, boton.FromDIP(42))
 
     def test_texto_boton_y_titulo_toman_la_letra_nueva(self):
         dialogo = wx.Dialog(None, title="Prueba", name="DialogoLetra")

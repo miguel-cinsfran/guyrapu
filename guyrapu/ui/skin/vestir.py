@@ -6,7 +6,8 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.ui.skin import barras, botones, campos, contadores, listas, paginas
+from guyrapu.ui.skin import (
+    barras, botones, campos, contadores, listas, paginas, riel)
 
 # De la clase más particular a la más general: un control toma la primera
 # entrada que le corresponde. Sumar un control es sumar su entrada.
@@ -40,7 +41,22 @@ def _recorrer(ventana):
         pendientes.extend(reversed(control.GetChildren()))
 
 
+def en_riel(control) -> bool:
+    """Si el control es un panel del riel o está dentro de uno."""
+    actual = control
+    while actual is not None:
+        if getattr(actual, riel.MARCA, False):
+            return True
+        actual = actual.GetParent()
+    return False
+
+
 def _pieza(control):
+    if en_riel(control):
+        if (isinstance(control, wx.Button)
+                and getattr(control, "_icono_riel", None) is not None):
+            return riel.medir_boton, riel.dibujar_boton
+        return None, None
     for clases, medir, dibujar in PIEZAS:
         if isinstance(control, clases):
             return medir, dibujar

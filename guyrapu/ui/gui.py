@@ -59,7 +59,7 @@ from guyrapu.ui.sesion_conectada import SesionConectada
 MAX_ITEMS_CHAT  = 500
 TIMER_STATUS_MS = 1000
 TIMER_DIAGNOSTICO_MS = 100
-ANCHO_DEFECTO   = 860
+ANCHO_DEFECTO   = 1016
 ALTO_DEFECTO    = 700
 
 # Ayuda bajo el enlace cuando no hay conexión.
@@ -136,6 +136,7 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
     _recientes: object
     _regiones: list
     _rep_panel: object
+    _riel: object
     _timer: wx.Timer
     _zona: object
 
@@ -949,26 +950,12 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
             logger.debug("enable mi_descargar_este: %s", exc)
 
     def _actualizar_sb(self) -> None:
-        from guyrapu.ui.barra_estado import textos_barra_estado
-
-        try:    velocidad = self._worker.get_rate()
-        except Exception: velocidad = None
-        try:    volumen = self._worker.get_volume()
-        except Exception: volumen = None
-        try:    cola = self._cola.qsize()
-        except Exception: cola = None
-        try:    leidos = self._stats.leidos
-        except Exception: leidos = None
-        textos = textos_barra_estado(
-            conectado=bool(self._conectado), titulo=self._titulo_stream,
-            silenciada=bool(self._config.get("silenciar_lectura", False)),
-            voz=self._voz_nombre, velocidad=velocidad, volumen=volumen,
-            cola=cola, leidos=leidos,
-            superchats=self._formato_total_sc(),
-            mostrar_superchats=bool(self._config.get(
-                "mostrar_total_superchats", True)))
-        for indice, texto in enumerate(textos):
+        from guyrapu.ui import riel_estado
+        for indice, texto in enumerate(riel_estado.textos_barra(self)):
             self.sb.SetStatusText(texto, indice)
+        riel = getattr(self, "_riel", None)
+        if riel is not None:
+            riel.poner_al_dia()
 
     # ── Acumulación de Super Chats ───────────────────────────────────────────
 

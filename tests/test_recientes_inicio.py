@@ -375,7 +375,7 @@ class TestOrdenTabDesconectada(unittest.TestCase):
             hijos = marco._panel_principal.GetChildren()
             nombres = [h.GetName() for h in hijos]
             self.assertIn(marco._inicio.caja.GetName(), nombres)
-            sizer = marco._panel_principal.GetSizer()
+            sizer = marco._panel_principal.GetSizer().GetItem(1).GetSizer()
             orden = [sizer.GetItem(i).GetWindow()
                      for i in range(sizer.GetItemCount())]
             self.assertLess(orden.index(marco._inicio.caja),

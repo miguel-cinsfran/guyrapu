@@ -20,6 +20,7 @@ PIEZAS = (
     "guyrapu/ui/deslizador.py",
     "guyrapu/ui/paleta.py",
     "guyrapu/ui/tema.py",
+    "guyrapu/ui/riel.py",
 )
 
 MOTIVO = "falta pasar a las piezas comunes"

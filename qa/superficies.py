@@ -103,6 +103,7 @@ SUPERFICIES = {
     "restream_pagina_eventos.py": "restream",
     "restream_menus.py": "restream",
     "recientes_inicio.py": "principal",
+    "riel.py": "principal",
     "gui_menu.py": "menus",
     "menu_obs.py": "menus",
     "menu_interaccion.py": "menus",

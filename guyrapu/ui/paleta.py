@@ -226,7 +226,7 @@ def pintar_ventana(ventana) -> None:
     pendientes = [ventana]
     while pendientes:
         control = pendientes.pop()
-        if not tema.ALTO_CONTRASTE:
+        if not tema.ALTO_CONTRASTE and not vestir.en_riel(control):
             _pintar_control(control)
         tema.agrandar_letra(control, puntos_sistema)
         pendientes.extend(reversed(control.GetChildren()))

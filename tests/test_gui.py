@@ -730,7 +730,7 @@ class TestVentanaReal(unittest.TestCase):
 
     def test_el_inicial_tras_un_directo_cabe_en_varios_anchos(self):
         frame = self._ventana()
-        for ancho in (700, 860, 1000, 1300):
+        for ancho in (700, 860, 1016, 1300):
             frame.SetSize((ancho, 700)); gui.wx.Yield()
             gui_construccion.fijar_tipo(
                 frame, "Directo de TikTok de @rolon_100: leyendo el chat.")
@@ -771,14 +771,16 @@ class TestVentanaReal(unittest.TestCase):
         self.assertLess(minimo, 600)
 
     def test_el_alto_sobrante_va_al_cuaderno_y_no_al_reproductor(self):
-        frame = self._ventana()
-        frame._mostrar_zona(True)
-        frame.SetSize((900, 700)); gui.wx.Yield()
-        reproductor = frame._rep_panel.GetSize().height
-        cuaderno = frame.nb.GetSize().height
-        frame.SetSize((900, 950)); gui.wx.Yield()
-        self.assertEqual(frame._rep_panel.GetSize().height, reproductor)
-        self.assertGreater(frame.nb.GetSize().height, cuaderno)
+        for ancho in (1016, 860):
+            with self.subTest(ancho=ancho):
+                frame = self._ventana()
+                frame._mostrar_zona(True)
+                frame.SetSize((ancho, 700)); gui.wx.Yield()
+                reproductor = frame._rep_panel.GetSize().height
+                cuaderno = frame.nb.GetSize().height
+                frame.SetSize((ancho, 950)); gui.wx.Yield()
+                self.assertEqual(frame._rep_panel.GetSize().height, reproductor)
+                self.assertGreater(frame.nb.GetSize().height, cuaderno)
 
     def test_la_lista_del_chat_usa_la_letra_de_la_interfaz(self):
         frame = self._ventana()

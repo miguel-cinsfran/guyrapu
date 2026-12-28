@@ -120,8 +120,10 @@ class TestAcomodoPrincipal(unittest.TestCase):
         campo = rect_visible(frame.txt_url)
         self.assertEqual(campo.width, frame.FromDIP(520))
         centro_bloque = campo.x + campo.width / 2
+        ancho_riel = frame._riel.ancho_visible()
+        ancho_contenido = panel.GetClientSize().width - ancho_riel
         self.assertAlmostEqual(
-            centro_bloque, panel.GetClientSize().width / 2, delta=2)
+            centro_bloque, ancho_riel + ancho_contenido / 2, delta=2)
         self.assertEqual(frame._titulo_enlace.GetPosition().x, campo.x)
         self.assertEqual(frame._titulo_enlace.GetPosition().y,
                          frame.FromDIP(48))
@@ -137,10 +139,17 @@ class TestAcomodoPrincipal(unittest.TestCase):
             frame._boton_directo.boton.GetSize().height)
         self.assertEqual(caja.GetPosition().y - botones_bottom,
                          frame.FromDIP(24))
+        frame.SetSize((860, 700))
+        gui.wx.Yield()
+        campo = rect_visible(frame.txt_url)
+        self.assertAlmostEqual(
+            campo.x + campo.width / 2,
+            panel.GetClientSize().width / 2, delta=2)
 
     def test_p3_con_conexion_fila_y_reproductor_a_la_derecha(self):
         frame = self._ventana()
-        frame.SetSize((1000, 700))
+        frame.SetMaxSize((2000, 1000))
+        frame.SetSize((1200, 700))
         gui.wx.Yield()
         self._conectar(frame)
         self.assertFalse(frame._titulo_enlace.IsShown())
@@ -208,22 +217,25 @@ class TestAcomodoPrincipal(unittest.TestCase):
         return (panel.btn_play, panel.btn_retro, panel.btn_avanz,
                 panel.btn_stop, panel.btn_mute, panel.btn_fs)
 
-    def test_p10_columna_de_220_en_880_y_de_280_en_1000(self):
+    def test_p10_columna_de_220_en_860_y_1016_y_de_280_en_1200(self):
         frame = self._ventana()
         self._conectar(frame)
-        frame.SetSize((880, 700))
-        gui.wx.Yield()
-        self._conectar(frame)
         panel = frame._rep_panel
-        self.assertEqual(panel.GetSize().width, frame.FromDIP(220))
-        self.assertEqual(tuple(panel._video.GetMinSize()),
-                         (frame.FromDIP(220), frame.FromDIP(124)))
-        filas = [boton.GetPosition().y
-                 for boton in self._botones_reproductor(frame)]
-        self.assertEqual(len(set(filas)), 2)
-        self.assertEqual([filas.count(y) for y in sorted(set(filas))],
-                         [3, 3])
-        frame.SetSize((1000, 700))
+        for ancho in (860, 1016):
+            with self.subTest(ancho=ancho):
+                frame.SetSize((ancho, 700))
+                gui.wx.Yield()
+                self._conectar(frame)
+                self.assertEqual(panel.GetSize().width, frame.FromDIP(220))
+                self.assertEqual(tuple(panel._video.GetMinSize()),
+                                 (frame.FromDIP(220), frame.FromDIP(124)))
+                filas = [boton.GetPosition().y
+                         for boton in self._botones_reproductor(frame)]
+                self.assertEqual(len(set(filas)), 2)
+                self.assertEqual(
+                    [filas.count(y) for y in sorted(set(filas))], [3, 3])
+        frame.SetMaxSize((2000, 1000))
+        frame.SetSize((1200, 700))
         gui.wx.Yield()
         self.assertEqual(panel.GetSize().width, frame.FromDIP(280))
         self.assertEqual(tuple(panel._video.GetMinSize()),

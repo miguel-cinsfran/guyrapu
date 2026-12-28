@@ -21,6 +21,7 @@ from guyrapu.ui import gui_cierre
 from guyrapu.ui import icono_app
 from guyrapu.ui import paleta
 from guyrapu.ui import recientes_inicio as recientes
+from guyrapu.ui import riel
 from guyrapu.ui import tema
 from guyrapu.ui.accesibilidad import (
     enlazar_anuncio_de_pestana, nombre_accesible)
@@ -45,16 +46,19 @@ def construir(frame):
 
     panel = wx.Panel(frame, name="PanelPrincipal")
     vs = wx.BoxSizer(wx.VERTICAL)
+    hs = wx.BoxSizer(wx.HORIZONTAL)
 
     _barra_superior(frame, panel)
     _zona_contenido(frame, panel, vs, ComentariosPanel, ReproductorPanel)
+    frame._riel = riel.armar(frame, panel, hs, vs)
     frame._acomodo = acomodo_principal.Acomodo(
         panel, frame._titulo_enlace, frame._etiqueta_enlace, frame.txt_url,
         (frame.btn_conectar, frame._boton_directo.boton), frame.lbl_tipo,
         vs=vs, zona=frame._zona, cuaderno=frame.nb,
-        reproductor=frame._rep_panel, recientes=frame._inicio, frame=frame)
+        reproductor=frame._rep_panel, recientes=frame._inicio, frame=frame,
+        riel=frame._riel)
 
-    panel.SetSizer(vs)
+    panel.SetSizer(hs)
     frame._panel_principal = panel
 
     # Control de la música: nace sin tocar VLC ni el disco.

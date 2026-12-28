@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Ventana principal conectada a 860x700: chat y vídeo visibles.
+"""Ventana principal conectada a 1016x700 y a 860x700: chat y vídeo visibles.
 
 Abren ventanas. Con el rediseño (interruptor a la fila del volumen, «Mensaje:» a
 la izquierda del campo y proporción que cede el vídeo con mínimo 110),
@@ -43,9 +43,9 @@ class TestVentanaConectadaFabrica(unittest.TestCase):
         self.addCleanup(destruir, frame)
         return frame
 
-    def _medir(self, frame):
+    def _medir(self, frame, ancho=None):
         frame._mostrar_zona(True)
-        frame.SetSize((gui.ANCHO_DEFECTO, gui.ALTO_DEFECTO))
+        frame.SetSize((ancho or gui.ANCHO_DEFECTO, gui.ALTO_DEFECTO))
         gui.wx.Yield()
         frame.Layout()
         gui.wx.Yield()
@@ -64,20 +64,24 @@ class TestVentanaConectadaFabrica(unittest.TestCase):
         return datos
 
     def test_lista_muestra_al_menos_seis_filas(self):
-        frame = self._ventana()
-        datos = self._medir(frame)
-        self.assertGreaterEqual(
-            datos["filas"], 6,
-            f"filas={datos['filas']} marco={datos['marco']} "
-            f"cuaderno={datos['cuaderno']} lista={datos['lista']}")
+        for ancho in (gui.ANCHO_DEFECTO, 860):
+            with self.subTest(ancho=ancho):
+                frame = self._ventana()
+                datos = self._medir(frame, ancho)
+                self.assertGreaterEqual(
+                    datos["filas"], 6,
+                    f"filas={datos['filas']} marco={datos['marco']} "
+                    f"cuaderno={datos['cuaderno']} lista={datos['lista']}")
 
     def test_video_conserva_al_menos_100_de_alto(self):
-        frame = self._ventana()
-        datos = self._medir(frame)
-        self.assertGreaterEqual(
-            datos["video"][1], 100,
-            f"video={datos['video']} min_rep={datos['min_rep']} "
-            f"marco={datos['marco']} cuaderno={datos['cuaderno']}")
+        for ancho in (gui.ANCHO_DEFECTO, 860):
+            with self.subTest(ancho=ancho):
+                frame = self._ventana()
+                datos = self._medir(frame, ancho)
+                self.assertGreaterEqual(
+                    datos["video"][1], 100,
+                    f"video={datos['video']} min_rep={datos['min_rep']} "
+                    f"marco={datos['marco']} cuaderno={datos['cuaderno']}")
 
 
 class TestAltoFilaLista(unittest.TestCase):

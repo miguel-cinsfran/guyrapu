@@ -1,0 +1,242 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""El riel de la ventana principal: Guy, estado y accesos directos."""
+
+from __future__ import annotations
+
+import wx
+
+from guyrapu.capture import deteccion
+from guyrapu.core.idioma import _
+from guyrapu.ui import comando_interaccion, gui_menu, menu_obs, riel_estado
+from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.guy.boton import BotonGuy
+from guyrapu.ui.skin import letra
+from guyrapu.ui.skin import riel as piel_riel
+from guyrapu.ui.tema import _T, _pintar
+from guyrapu.voice import sound_player as _snd
+
+ANCHO = 236
+CORTE_OCULTO = 880
+ALTO_GUY_MIN = 160
+ALTO_GUY_MAX = 330
+
+
+def _sonar_guy(familia):
+    _snd.reproducir("guy_" + familia)
+
+
+def _transmitiendo(frame):
+    if getattr(frame, "_obs_transmitiendo", False):
+        return True
+    if getattr(frame, "_supervisor", None):
+        return True
+    try:
+        vigilante = getattr(frame, "_obs_vigilante", None)
+        estado = vigilante.estado() if vigilante is not None else None
+        if estado is None:
+            return False
+        return bool((getattr(estado, "transmision", None) or {}).get(
+            "outputActive"))
+    except Exception:
+        return False
+
+
+def _hay_chat(frame):
+    sesion = getattr(frame, "sesion", None)
+    if sesion is None:
+        return False
+    return bool(getattr(sesion, "live_chat_id", "")
+                or getattr(sesion, "tipo_video", "") == deteccion.LIVE)
+
+
+class Riel:
+    """Los dos paneles del riel y su puesta al día."""
+
+    def __init__(self, frame, panel, hs, vs):
+        self._frame = frame
+        self._panel = panel
+        self._d = panel.FromDIP
+        self._visible = True
+        self._situacion = None
+        self._texto = None
+        self._guy_texto = None
+        self._voz_texto = None
+        self._voz_mostrado = None
+        self._crear_guy()
+        self._crear_secciones()
+        riel_sizer = wx.BoxSizer(wx.VERTICAL)
+        riel_sizer.Add(self.panel_guy, 0, wx.EXPAND)
+        riel_sizer.Add(self.panel_secciones, 1, wx.EXPAND)
+        hs.Add(riel_sizer, 0, wx.EXPAND)
+        hs.Add(vs, 1, wx.EXPAND)
+        self.panel_guy.MoveAfterInTabOrder(frame._boton_directo.boton)
+        panel.Bind(wx.EVT_SIZE, self._al_redimensionar)
+
+    def _crear_guy(self):
+        panel = wx.Panel(self._panel, name="PanelGuy")
+        setattr(panel, piel_riel.MARCA, True)
+        _pintar(panel, bg=_T.rail)
+        panel.SetMinSize((self._d(ANCHO), -1))
+        self.panel_guy = panel
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        self.guy = BotonGuy(panel, fondo=_T.rail, anunciar=anunciar,
+                            sonar=_sonar_guy)
+        sizer.Add(self.guy, 1, wx.EXPAND)
+        sizer.AddSpacer(self._d(12))
+        self.estado = wx.StaticText(panel, label="", name="EstadoGuy")
+        self.estado.SetFont(letra.fuente(20, True))
+        _pintar(self.estado, fg=_T.rail_t)
+        self.voz = wx.StaticText(panel, label="", name="VozGuy")
+        self.voz.SetFont(letra.fuente(15))
+        _pintar(self.voz, fg=_T.rail_dim)
+        ancho_texto = self._d(ANCHO) - 2 * self._d(20)
+        for etiqueta in (self.estado, self.voz):
+            etiqueta.SetMinSize((ancho_texto, -1))
+        self._textos = wx.BoxSizer(wx.VERTICAL)
+        self._textos.Add(self.estado, 0, wx.EXPAND | wx.LEFT | wx.RIGHT,
+                         self._d(20))
+        self._textos.AddSpacer(self._d(4))
+        self._textos.Add(self.voz, 0, wx.EXPAND | wx.LEFT | wx.RIGHT,
+                         self._d(20))
+        sizer.Add(self._textos, 0, wx.EXPAND)
+        sizer.AddSpacer(self._d(16))
+        panel.SetSizer(sizer)
+        panel.SetMinSize(
+            (self._d(ANCHO), self._d(ALTO_GUY_MIN) + self._alto_textos()))
+
+    def _crear_secciones(self):
+        panel = wx.Panel(self._panel, name="PanelSecciones")
+        setattr(panel, piel_riel.MARCA, True)
+        _pintar(panel, bg=_T.rail)
+        panel.SetMinSize((self._d(ANCHO), -1))
+        self.panel_secciones = panel
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        definiciones = (
+            (_("Música"), "music-notes",
+             lambda: self._frame._musica.abrir_ventana()),
+            (_("OBS"), "broadcast",
+             lambda: menu_obs.abrir_obs(self._frame)),
+            (_("Interacción"), "hand-waving",
+             lambda: comando_interaccion.abrir(self._frame)),
+            (_("Descargas"), "download-simple",
+             lambda: self._frame._abrir_descargas()),
+            (_("Inteligencia artificial"), "magic-wand",
+             lambda: gui_menu._abrir_ia(self._frame)),
+        )
+        self.botones = []
+        for rotulo, icono, accion in definiciones:
+            boton = self._nuevo_boton(panel, rotulo, icono, accion)
+            sizer.Add(boton, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, self._d(8))
+            self.botones.append(boton)
+        sizer.AddStretchSpacer(1)
+        pref = self._nuevo_boton(
+            panel, _("Preferencias"), "gear",
+            lambda: self._frame._on_preferencias(None))
+        sizer.Add(pref, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, self._d(8))
+        sizer.AddSpacer(self._d(12))
+        self.botones.append(pref)
+        panel.SetSizer(sizer)
+        panel.SetMinSize((self._d(ANCHO), sizer.GetMinSize().height))
+
+    def _nuevo_boton(self, panel, rotulo, icono, accion):
+        boton = wx.Button(panel, label=rotulo, name=rotulo)
+        boton._icono_riel = icono
+        boton.SetMinSize((-1, self._d(42)))
+        boton.Bind(wx.EVT_BUTTON, lambda event, a=accion: a())
+        return boton
+
+    def _alto_textos(self):
+        return (self._d(12) + self._textos.GetMinSize().height
+                + self._d(16))
+
+    def ajustar_alto(self):
+        alto_panel = self._panel.GetClientSize().height
+        if alto_panel <= 0:
+            return
+        secciones = self.panel_secciones.GetSizer().GetMinSize().height
+        textos = self._alto_textos()
+        restante = alto_panel - secciones - textos
+        alto_guy = max(self._d(ALTO_GUY_MIN),
+                       min(self._d(ALTO_GUY_MAX), restante))
+        nuevo = wx.Size(self._d(ANCHO), alto_guy + textos)
+        if self.panel_guy.GetMinSize() != nuevo:
+            self.panel_guy.SetMinSize(nuevo)
+            self._panel.Layout()
+
+    def ancho_visible(self):
+        return self._d(ANCHO) if self._visible else 0
+
+    def _en_riel(self, ventana):
+        for panel in (self.panel_guy, self.panel_secciones):
+            actual = ventana
+            while actual is not None:
+                if actual is panel:
+                    return True
+                actual = actual.GetParent()
+        return False
+
+    def ajustar_ancho(self, ancho):
+        visible = ancho >= self._d(CORTE_OCULTO)
+        if visible == self._visible:
+            return
+        if not visible:
+            foco = wx.Window.FindFocus()
+            if foco is not None and self._en_riel(foco):
+                self._frame.txt_url.SetFocus()
+        self._visible = visible
+        self.panel_guy.Show(visible)
+        self.panel_secciones.Show(visible)
+        self._panel.Layout()
+        if visible:
+            self.ajustar_alto()
+
+    def _al_redimensionar(self, evento):
+        evento.Skip()
+        self.ajustar_alto()
+
+    def poner_al_dia(self):
+        frame = self._frame
+        try:
+            pausada = bool(frame._worker.esta_pausado())
+        except Exception:
+            pausada = False
+        try:
+            velocidad = frame._worker.get_rate()
+        except Exception:
+            velocidad = None
+        situacion, texto = riel_estado.estado(
+            bool(getattr(frame, "_conectado", False)),
+            _hay_chat(frame), pausada,
+            bool((getattr(frame, "_config", None) or {}).get(
+                "silenciar_lectura", False)),
+            _transmitiendo(frame))
+        self._poner_estado(situacion, texto)
+        self._poner_voz(riel_estado.texto_voz(
+            getattr(frame, "_voz_nombre", "") or "—", velocidad))
+
+    def _poner_estado(self, situacion, texto):
+        if situacion != self._situacion or texto != self._texto:
+            self._situacion = situacion
+            self._texto = texto
+            self.estado.SetLabel(texto)
+            self._guy_texto = riel_estado.nombre_estado(texto)
+            self.guy.poner_estado(self._guy_texto, situacion)
+
+    def _poner_voz(self, texto):
+        if texto == self._voz_texto:
+            return
+        self._voz_texto = texto
+        dc = wx.ClientDC(self.voz)
+        dc.SetFont(self.voz.GetFont())
+        ancho = self._d(ANCHO) - 2 * self._d(20)
+        mostrado = riel_estado.ajustar_texto(
+            texto, lambda t: dc.GetTextExtent(t)[0], ancho)
+        if mostrado != self._voz_mostrado:
+            self._voz_mostrado = mostrado
+            self.voz.SetLabel(mostrado)
+
+
+def armar(frame, panel, hs, vs):
+    """Arma el riel y devuelve su controlador."""
+    return Riel(frame, panel, hs, vs)
