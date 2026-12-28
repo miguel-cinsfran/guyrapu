@@ -10,6 +10,7 @@ los datos de la PC.
 
 from __future__ import annotations
 
+import threading
 from concurrent.futures import Future
 from contextlib import ExitStack
 
@@ -282,11 +283,22 @@ def enfocar(banco, entrada):
     banco.pedir("foco", nombre=entrada["primero"])
 
 
+def _obs_que_no_termina_de_abrir(*_args, **_opciones):
+    """Espera sin abrir el OBS de la PC ni avisar que falta.
+
+    Sin esto, el panel abría OBS de verdad o, donde no está instalado,
+    mostraba un cuadro que tapaba la ventana que se iba a recorrer.
+    """
+    threading.Event().wait()
+
+
 def instalar():
-    """Deja carril_estado al alcance de la sonda en la ventana principal."""
+    """Deja carril_estado al alcance de la sonda y el OBS de la PC, quieto."""
+    from guyrapu.obs import obs_lanzador
     from guyrapu.ui import gui
 
     gui.VentanaPrincipal.carril_estado = carril_estado
+    obs_lanzador.asegurar_obs = _obs_que_no_termina_de_abrir
 
 
 VENTANAS = (

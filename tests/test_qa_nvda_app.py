@@ -15,6 +15,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
@@ -24,6 +25,7 @@ from unittest import mock
 from guyrapu.ai import claves
 from guyrapu.core import config_predeterminada, migracion_nombre, paths
 from guyrapu.interaction import comandos
+from guyrapu.obs import obs_lanzador
 from guyrapu.ui import accesibilidad, comando_cuadro, gui
 from guyrapu.voice import sound_player
 from qa.nvda import app, preparaciones, recorrido, ventanas_app
@@ -1237,6 +1239,26 @@ class TestAplicacion(unittest.TestCase):
 
 class TestArrancarCarril(unittest.TestCase):
 
+    def test_arrancar_no_abre_el_obs_de_la_pc(self):
+        abiertos = []
+        with (
+            mock.patch.object(app, "preparar"),
+            mock.patch.object(gui.VentanaPrincipal, "carril_estado", None,
+                              create=True),
+            mock.patch.object(obs_lanzador, "asegurar_obs"),
+            mock.patch("runpy.run_path"),
+        ):
+            app.arrancar("main.py")
+            hilo = threading.Thread(
+                target=obs_lanzador.asegurar_obs, args=(lambda: False,),
+                kwargs={"en_ejecucion": lambda: False,
+                        "buscar": lambda: "obs64.exe",
+                        "abrir": abiertos.append}, daemon=True)
+            hilo.start()
+            hilo.join(0.3)
+        self.assertTrue(hilo.is_alive())
+        self.assertEqual(abiertos, [])
+
     def test_arrancar_deja_carril_estado_en_la_ventana_principal(self):
         from qa.nvda import ventanas_principal
 
@@ -1245,6 +1267,7 @@ class TestArrancarCarril(unittest.TestCase):
             self.skipTest("la clase ya tiene carril_estado")
         with (
             mock.patch.object(app, "preparar"),
+            mock.patch.object(obs_lanzador, "asegurar_obs"),
             mock.patch("runpy.run_path") as correr,
         ):
             app.arrancar("main.py")
