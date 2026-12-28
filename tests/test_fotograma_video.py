@@ -143,6 +143,12 @@ class TestCapturar(unittest.TestCase):
 @unittest.skipUnless(motor_vlc.disponible(), "libVLC no está disponible")
 class TestCapturaReal(unittest.TestCase):
 
+    def _carpeta(self):
+        """Se borra al final: libVLC tiene abierto el vídeo hasta que se cierra."""
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        return Path(carpeta.name)
+
     def _generar_video(self, ffmpeg, ruta):
         proc = subprocess.run(
             [ffmpeg, "-y", "-f", "lavfi",
@@ -177,21 +183,20 @@ class TestCapturaReal(unittest.TestCase):
         ffmpeg = ffmpeg_bin.ruta_ffmpeg()
         if not ffmpeg:
             self.skipTest("sin ffmpeg")
-        with tempfile.TemporaryDirectory() as carpeta:
-            ruta = Path(carpeta) / "video.mp4"
-            if not self._generar_video(ffmpeg, ruta):
-                self.skipTest("ffmpeg no pudo generar el video")
-            app_de_prueba()
-            marco = wx.Frame(None)
-            self.addCleanup(destruir, marco)
-            reproductor = self._reproductor(marco, ruta)
-            tope = time.monotonic() + 10
-            while time.monotonic() < tope:
-                if fotograma.muestra_video(reproductor):
-                    break
-                time.sleep(0.1)
-            self.assertTrue(fotograma.muestra_video(reproductor))
-            jpeg, ancho, _alto = fotograma.capturar(reproductor)
+        ruta = self._carpeta() / "video.mp4"
+        if not self._generar_video(ffmpeg, ruta):
+            self.skipTest("ffmpeg no pudo generar el video")
+        app_de_prueba()
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        reproductor = self._reproductor(marco, ruta)
+        tope = time.monotonic() + 10
+        while time.monotonic() < tope:
+            if fotograma.muestra_video(reproductor):
+                break
+            time.sleep(0.1)
+        self.assertTrue(fotograma.muestra_video(reproductor))
+        jpeg, ancho, _alto = fotograma.capturar(reproductor)
         self.assertTrue(jpeg.startswith(b"\xff\xd8"))
         self.assertLessEqual(ancho, 1280)
 
@@ -199,16 +204,15 @@ class TestCapturaReal(unittest.TestCase):
         ffmpeg = ffmpeg_bin.ruta_ffmpeg()
         if not ffmpeg:
             self.skipTest("sin ffmpeg")
-        with tempfile.TemporaryDirectory() as carpeta:
-            ruta = Path(carpeta) / "video.mp4"
-            if not self._generar_video(ffmpeg, ruta):
-                self.skipTest("ffmpeg no pudo generar el video")
-            app_de_prueba()
-            marco = wx.Frame(None)
-            self.addCleanup(destruir, marco)
-            reproductor = self._reproductor(marco, ruta, sin_imagen=True)
-            time.sleep(2)
-            self.assertFalse(fotograma.muestra_video(reproductor))
+        ruta = self._carpeta() / "video.mp4"
+        if not self._generar_video(ffmpeg, ruta):
+            self.skipTest("ffmpeg no pudo generar el video")
+        app_de_prueba()
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        reproductor = self._reproductor(marco, ruta, sin_imagen=True)
+        time.sleep(2)
+        self.assertFalse(fotograma.muestra_video(reproductor))
 
 
 if __name__ == "__main__":
