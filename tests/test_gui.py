@@ -3152,8 +3152,12 @@ class TestPaginaInteligenciaArtificialSoloLectura(unittest.TestCase):
 
     def test_campos_ia_con_fondo_de_campo(self):
         dialogo = self.dialogo
+        # El estado de la clave no se edita: lleva el fondo de la ventana.
+        self.assertEqual(
+            dialogo.pagina_ia.ia_clave.txt_estado.GetBackgroundColour(),
+            gui._T.bg)
         campos = [dialogo.pagina_ia.cho_ia_proveedor, dialogo.pagina_ia.txt_ia_direccion,
-                  dialogo.pagina_ia.ia_clave.txt_estado, dialogo.pagina_ia.ia_clave.txt_clave,
+                  dialogo.pagina_ia.ia_clave.txt_clave,
                   dialogo.pagina_ia.cho_ia_modelo, dialogo.pagina_ia.txt_ia_otro,
                   dialogo.pagina_ia.txt_ia_pregunta, dialogo.pagina_ia.cho_ia_largo,
                   dialogo.pagina_ia.sp_ia_tiempo]

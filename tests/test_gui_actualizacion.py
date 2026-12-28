@@ -55,7 +55,7 @@ class TestDialogoActualizacion(unittest.TestCase):
         dialogo = self._dialogo()
         self.assertGreaterEqual(dialogo.GetSize().width, 380)
         self.assertGreaterEqual(
-            dialogo.txt_estado.GetMinSize().width, 380)
+            dialogo.txt_estado._marco_sizer.CalcMin().width, 380)
         estilo = dialogo.txt_estado.GetWindowStyleFlag()
         self.assertTrue(estilo & wx.TE_NO_VSCROLL)
 

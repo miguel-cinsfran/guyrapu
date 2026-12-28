@@ -194,9 +194,7 @@ SUPERFICIES = {
     "preferencias_reproductor.py": "preferencias",
     "preferencias_estado.py": "preferencias",
     "preferencias_filtros.py": "preferencias",
-    "voces_filas.py": "preferencias",
     "voces_ventana.py": "preferencias",
-    "voces_filas.py": "preferencias",
     "paleta.py": "actualizaciones",
 }
 
