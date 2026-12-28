@@ -95,6 +95,10 @@ def _principal(datos, con_chat=False):
     stats = SimpleNamespace(leidos=0, superchats=0, descartados=0)
     worker = SimpleNamespace(get_rate=lambda: 0, get_volume=lambda: 100)
     datos.pila.enter_context(mock.patch.object(gui.diagnostico, "crear_hilo"))
+    # Las teclas globales son de toda la sesión de Windows: no se le toman a
+    # quien esté usando la PC.
+    datos.pila.enter_context(mock.patch.object(
+        gui.VentanaPrincipal, "RegisterHotKey", return_value=True))
     frame = gui.VentanaPrincipal(None, config, queue.Queue(), stats, worker,
                                  threading.Event())
     if con_chat:
