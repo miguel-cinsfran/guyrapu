@@ -102,6 +102,16 @@ class PruebasSelector(unittest.TestCase):
         for _ in range(5):
             self.assertEqual(selector.elegir("mensaje", tomas), Path("a.wav"))
 
+    def test_guy_campana_alterna_las_tomas_reales_sin_repetir(self):
+        base = (Path(__file__).resolve().parent.parent / "sounds" / "themes"
+                / "default" / "guy_campana.wav")
+        tomas = tomas_de(base)
+        self.assertEqual(len(tomas), 5)
+        selector = Selector()
+        elegidas = [selector.elegir("guy_campana", tomas) for _ in range(3)]
+        for anterior, actual in zip(elegidas, elegidas[1:]):
+            self.assertNotEqual(anterior, actual)
+
 
 if __name__ == "__main__":
     unittest.main()

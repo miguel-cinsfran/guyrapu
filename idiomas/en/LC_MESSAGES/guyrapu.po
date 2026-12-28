@@ -20912,3 +20912,63 @@ msgstr "Guy has the sun at its back: the live stream is on air."
 msgid "Guy sale en el directo y mantiene la pose."
 msgstr "Guy goes live and holds the pose."
 
+#: guyrapu/core/eventos_sonido.py
+msgid "Afinación de Guy"
+msgstr "Guy's tuning"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Coro de Guy"
+msgstr "Guy's choir"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Capa de Guy"
+msgstr "Guy's cape"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Semilla de Guy"
+msgstr "Guy's seed"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Tereré de Guy"
+msgstr "Guy's tereré"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Arpa de Guy"
+msgstr "Guy's harp"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Trueno cerca de Guy"
+msgstr "Thunder near Guy"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Gota sobre Guy"
+msgstr "Drop on Guy"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Estornudo de Guy"
+msgstr "Guy's sneeze"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Crujido de la rama de Guy"
+msgstr "Guy's branch creaking"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Ronquido de Guy"
+msgstr "Guy's snore"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Vuelo de Guy"
+msgstr "Guy's flight"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Subida de Guy"
+msgstr "Guy's climb"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Aprendiz de Guy"
+msgstr "Guy's apprentice"
+
+#: guyrapu/core/eventos_sonido.py
+msgid "Visita de Guy"
+msgstr "Guy's visitor"
+

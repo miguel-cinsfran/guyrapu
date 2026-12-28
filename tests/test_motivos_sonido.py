@@ -224,12 +224,28 @@ class TestFamiliaGuy(unittest.TestCase):
          "Guy's great bell call"),
         ("guy_eco", "Eco de Guy", "Guy's echo"),
         ("guy_despegue", "Despegue de Guy", "Guy's takeoff"),
+        ("guy_afinar", "Afinación de Guy", "Guy's tuning"),
+        ("guy_coro", "Coro de Guy", "Guy's choir"),
+        ("guy_capa", "Capa de Guy", "Guy's cape"),
+        ("guy_semilla", "Semilla de Guy", "Guy's seed"),
+        ("guy_terere", "Tereré de Guy", "Guy's tereré"),
+        ("guy_arpa", "Arpa de Guy", "Guy's harp"),
+        ("guy_trueno", "Trueno cerca de Guy", "Thunder near Guy"),
+        ("guy_gota", "Gota sobre Guy", "Drop on Guy"),
+        ("guy_estornudo", "Estornudo de Guy", "Guy's sneeze"),
+        ("guy_crujido", "Crujido de la rama de Guy",
+         "Guy's branch creaking"),
+        ("guy_ronquido", "Ronquido de Guy", "Guy's snore"),
+        ("guy_vuelo", "Vuelo de Guy", "Guy's flight"),
+        ("guy_subida", "Subida de Guy", "Guy's climb"),
+        ("guy_aprendiz", "Aprendiz de Guy", "Guy's apprentice"),
+        ("guy_visita", "Visita de Guy", "Guy's visitor"),
     )
 
-    def test_es_la_ultima_familia_con_sus_once_eventos_propios(self):
+    def test_es_la_ultima_familia_con_sus_veintiseis_eventos_propios(self):
         self.assertEqual(eventos_sonido.FAMILIAS[-1], ("guy", "Guy"))
         claves = [clave for clave, _nombre, _ingles in self.GUY]
-        self.assertEqual([evento.clave for evento in eventos_sonido.CATALOGO[-11:]],
+        self.assertEqual([evento.clave for evento in eventos_sonido.CATALOGO[-26:]],
                          claves)
         catalogo = {evento.clave: evento for evento in eventos_sonido.CATALOGO}
         for clave, nombre, _ingles in self.GUY:
@@ -269,6 +285,12 @@ class TestFamiliaGuy(unittest.TestCase):
                 callado = sonidos_ini.con_silenciados(
                     plantilla, {clave}, eventos_sonido.EVENTOS)
                 self.assertEqual(sonidos_ini.silenciados(callado), {clave})
+
+    def test_cada_familia_de_vida_tiene_su_evento_en_el_catalogo(self):
+        from guyrapu.ui.guy import vida
+        for familia in sorted(set(vida.FAMILIA_DE_SONIDO.values())):
+            with self.subTest(familia=familia):
+                self.assertIn(f"guy_{familia}", eventos_sonido.EVENTOS)
 
 
 class TestNombre(unittest.TestCase):

@@ -40,24 +40,47 @@ solo con el volumen emparejado.
 El resto de los sonidos de `themes/default` (los avisos, los de la música, la
 IA, el micrófono, el encuadre, las encuestas, las metas, las batallas y la
 descarga en curso) tampoco salen de un paquete: son sintéticos y los genera
-`scripts/sound_gen.py`. Los de Guy del tema `suave` los genera `scripts/sound_gen_guy.py`.
+`scripts/sound_gen.py`.
 
 ## Los sonidos de Guy
 
-Los cantos son grabaciones de pájaro campana (*Procnias nudicollis*) en su ambiente, publicadas
-en iNaturalist con licencia CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.es).
-Están modificados: se quitó el ruido de fondo, se recortaron y se agregó eco, y en algunos se
-cambió la altura.
+Valen para los dos temas. Los cantos son grabaciones de pájaro campana (*Procnias nudicollis*) en
+su ambiente, publicadas en iNaturalist. Las que dicen CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/deed.es) exigen citar a su autor. Están modificadas:
+se quitó el ruido de fondo, se recortaron, se agregó una cola de eco y en algunas se cambió la
+altura.
 
-- Grabación 1: sonido 823232, de Rodrigo Paiva Lázaro, https://www.inaturalist.org/observations/185807772
-- Grabación 2: sonido 1604991, de Celso Henrique Varela Rios, https://www.inaturalist.org/observations/306440718
-- Grabación 3: sonido 1364425, de Bruno Luka de Souza Bambirra Silveira, https://www.inaturalist.org/observations/269000251
+- Grabación 1: sonido 823232, de Rodrigo Paiva Lázaro, CC BY 4.0, https://www.inaturalist.org/observations/185807772
+- Grabación 2: sonido 1604991, de Celso Henrique Varela Rios, CC BY 4.0, https://www.inaturalist.org/observations/306440718
+- Grabación 3: sonido 1364425, de Bruno Luka de Souza Bambirra Silveira, CC BY 4.0, https://www.inaturalist.org/observations/269000251
+- Grabación 4: sonido 1260589, de Cristiane Colodel, CC BY 4.0, https://www.inaturalist.org/observations/253796798
+- Grabación 5: sonido 560815, de Rodrigo Paiva Lázaro, CC BY 4.0, https://www.inaturalist.org/observations/141458699
+- Grabación 6: sonido 1517992, de Paula Romano, CC0, https://www.inaturalist.org/observations/288721638
 
 - `guy_campana.wav` y `guy_gran_campanada.wav`: grabación 1.
+- `guy_campana_2.wav`: grabación 4.
+- `guy_campana_3.wav`: grabación 5.
+- `guy_campana_4.wav`: grabación 6.
+- `guy_campana_5.wav`: grabación 3.
 - `guy_martillo.wav`: grabaciones 1, 2 y 3.
 - `guy_eco.wav`: grabaciones 2 y 3.
 - `guy_trino.wav` y `guy_risa.wav`: grabación 2.
-- `guy_bostezo.wav`: grabación 3.
+- `guy_trino_2.wav`, `guy_risa_2.wav`, `guy_bostezo.wav` y `guy_afinar.wav`: grabación 3.
+- `guy_trino_3.wav`: grabación 4.
+- `guy_coro.wav`: grabaciones 1, 2, 5 y 6.
+- `guy_terere.wav`: grabación 2, y dreamstobecome, https://freesound.org/s/529295/ (CC0)
+- `guy_estornudo.wav`: grabación 3, y wadaltmon, https://freesound.org/s/275015/ (CC0)
+- `guy_aprendiz.wav`: grabaciones 1 y 3, con el vuelo de Kinoton y las hojas de DDT197.
+- `guy_visita.wav`: grabación 1, con el vuelo de Kinoton y las hojas de DDT197.
 - `guy_aleteo.wav` y `guy_despegue.wav`: Kinoton, https://freesound.org/s/689998/ (CC0)
-- `guy_plumas.wav`: cmorris035, https://freesound.org/s/207275/ (CC0)
+- `guy_vuelo.wav` y `guy_subida.wav`: Kinoton, el mismo, y DDT197, https://freesound.org/s/445788/ (CC0)
+- `guy_aleteo_2.wav`: deleted_user_2104797, https://freesound.org/s/330967/ (CC0)
+- `guy_capa.wav`: F3ather, https://freesound.org/s/711441/, Qvantor, https://freesound.org/s/877979/, y deleted_user_2104797, https://freesound.org/s/330967/ (CC0)
+- `guy_plumas.wav` y `guy_plumas_2.wav`: cmorris035, https://freesound.org/s/207275/ (CC0)
 - `guy_fruta.wav`: wadaltmon, https://freesound.org/s/275015/ (CC0)
+- `guy_semilla.wav`: Qvantor, https://freesound.org/s/878238/, y DDT197, https://freesound.org/s/445788/ (CC0)
+- `guy_arpa.wav`: olver, https://freesound.org/s/505063/ (CC0)
+- `guy_trueno.wav`: BlueDelta, https://freesound.org/s/446753/ (CC0)
+- `guy_gota.wav`: mattfinarelli, https://freesound.org/s/533146/, y deleted_user_2104797, https://freesound.org/s/166325/ (CC0)
+- `guy_crujido.wav`: Comradar, https://freesound.org/s/797994/ (CC0)
+- `guy_ronquido.wav`: stevielematt, https://freesound.org/s/760036/ (CC0)

@@ -364,6 +364,22 @@ CATALOGO: tuple[EventoSonido, ...] = (
                  familia="guy"),
     EventoSonido("guy_eco", nombre=N_("Eco de Guy"), familia="guy"),
     EventoSonido("guy_despegue", nombre=N_("Despegue de Guy"), familia="guy"),
+    EventoSonido("guy_afinar", nombre=N_("Afinación de Guy"), familia="guy"),
+    EventoSonido("guy_coro", nombre=N_("Coro de Guy"), familia="guy"),
+    EventoSonido("guy_capa", nombre=N_("Capa de Guy"), familia="guy"),
+    EventoSonido("guy_semilla", nombre=N_("Semilla de Guy"), familia="guy"),
+    EventoSonido("guy_terere", nombre=N_("Tereré de Guy"), familia="guy"),
+    EventoSonido("guy_arpa", nombre=N_("Arpa de Guy"), familia="guy"),
+    EventoSonido("guy_trueno", nombre=N_("Trueno cerca de Guy"), familia="guy"),
+    EventoSonido("guy_gota", nombre=N_("Gota sobre Guy"), familia="guy"),
+    EventoSonido("guy_estornudo", nombre=N_("Estornudo de Guy"), familia="guy"),
+    EventoSonido("guy_crujido", nombre=N_("Crujido de la rama de Guy"),
+                 familia="guy"),
+    EventoSonido("guy_ronquido", nombre=N_("Ronquido de Guy"), familia="guy"),
+    EventoSonido("guy_vuelo", nombre=N_("Vuelo de Guy"), familia="guy"),
+    EventoSonido("guy_subida", nombre=N_("Subida de Guy"), familia="guy"),
+    EventoSonido("guy_aprendiz", nombre=N_("Aprendiz de Guy"), familia="guy"),
+    EventoSonido("guy_visita", nombre=N_("Visita de Guy"), familia="guy"),
 )
 
 EVENTOS = [evento.clave for evento in CATALOGO]

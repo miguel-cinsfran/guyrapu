@@ -87,7 +87,9 @@ class PruebasSoundGen(unittest.TestCase):
 
     def test_eventos_del_tema_default_coinciden_con_configuracion(self):
         generados = {Path(nombre).stem for nombre in sound_gen.TEMAS["default"]}
-        configurados = set(config._EVENTOS_SONIDO) - set(eventos_sonido.SONIDOS)
+        configurados = {evento for evento in config._EVENTOS_SONIDO
+                        if evento not in eventos_sonido.SONIDOS
+                        and not evento.startswith("guy_")}
         sobrantes = sorted(generados - configurados)
         faltantes = sorted(configurados - generados)
 
@@ -96,6 +98,12 @@ class PruebasSoundGen(unittest.TestCase):
             configurados,
             f"Sobran: {sobrantes}; faltan: {faltantes}",
         )
+
+    def test_no_hay_generador_sintetico_de_guy_en_ningun_tema(self):
+        for tema, sonidos in sound_gen.TEMAS.items():
+            with self.subTest(tema=tema):
+                self.assertEqual(
+                    sorted(n for n in sonidos if n.startswith("guy_")), [])
 
     def test_los_dos_temas_tienen_las_mismas_claves(self):
         self.assertEqual(set(sound_gen.TEMAS["suave"]), set(sound_gen.TEMAS["default"]))
@@ -173,21 +181,6 @@ class PruebasSoundGen(unittest.TestCase):
             for nombre in ("listo.wav", "sin_rostro.wav"):
                 self.assertEqual((destino / nombre).read_bytes(),
                                  (sound_gen.GUIA_DIR / nombre).read_bytes())
-
-    def test_guy_plumas_sale_igual_cada_vez(self):
-        for tema in ("default", "suave"):
-            with self.subTest(tema=tema):
-                generador = sound_gen.TEMAS[tema]["guy_plumas.wav"]
-                self.assertEqual(generador(), generador())
-
-    def test_los_tres_de_guy_nuevos_estan_en_los_dos_temas_y_son_estables(self):
-        for tema in ("default", "suave"):
-            for nombre in ("guy_gran_campanada.wav", "guy_eco.wav",
-                           "guy_despegue.wav"):
-                with self.subTest(tema=tema, nombre=nombre):
-                    generador = sound_gen.TEMAS[tema].get(nombre)
-                    self.assertTrue(callable(generador))
-                    self.assertEqual(generador(), generador())
 
     def test_generar_tema_omite_archivos_ya_existentes(self):
         with tempfile.TemporaryDirectory(dir=Path.cwd()) as directorio:

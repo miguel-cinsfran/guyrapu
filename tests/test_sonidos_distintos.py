@@ -11,6 +11,8 @@ import hashlib
 import struct
 import unittest
 import wave
+from array import array
+from math import log10
 from pathlib import Path
 from unittest import mock
 
@@ -100,23 +102,17 @@ EVENTOS_NUEVOS = [
     "guy_campana", "guy_martillo", "guy_aleteo", "guy_plumas",
     "guy_fruta", "guy_bostezo", "guy_risa", "guy_trino",
     "guy_gran_campanada", "guy_eco", "guy_despegue",
+    "guy_afinar", "guy_coro", "guy_capa", "guy_semilla", "guy_terere",
+    "guy_arpa", "guy_trueno", "guy_gota", "guy_estornudo", "guy_crujido",
+    "guy_ronquido", "guy_vuelo", "guy_subida", "guy_aprendiz", "guy_visita",
 ]
 
 # Tope de duración por evento: la espera de la IA lleva una figura melódica
 # de hasta 1,2 segundos porque se repite cada 2 segundos sin tapar al lector.
 DURACION_MAXIMA = {
     "ia_analizando": 1.2,
-    "guy_aleteo": 1.40,
-    "guy_bostezo": 1.05,
-    "guy_campana": 1.60,
-    "guy_despegue": 2.45,
-    "guy_eco": 2.80,
-    "guy_fruta": 0.77,
-    "guy_gran_campanada": 3.05,
-    "guy_martillo": 2.15,
-    "guy_plumas": 1.05,
-    "guy_risa": 0.85,
 }
+DURACION_MAXIMA_GUY = 10.0
 
 
 def _md5(ruta: Path) -> str:
@@ -144,6 +140,37 @@ def _rms(muestras: list[int]) -> float:
     if not muestras:
         return 0.0
     return (sum(m * m for m in muestras) / len(muestras)) ** 0.5
+
+
+def caida(ruta):
+    with wave.open(str(ruta), "rb") as wav:
+        canales, ritmo = wav.getnchannels(), wav.getframerate()
+        crudo = array("h", wav.readframes(wav.getnframes()))
+    paso = ritmo // 20
+    izquierdo = crudo[::canales]
+    niveles = [sum(m * m for m in izquierdo[i:i + paso]) / paso
+               for i in range(0, len(izquierdo) - paso, paso)]
+    tope = max(niveles)
+    decibeles = [10 * log10(n / tope + 1e-7) for n in niveles]
+    ultimo = max(i for i, d in enumerate(decibeles) if d > -12)
+    cola = [d for d in decibeles[ultimo:]] + [-70.0, -70.0]
+    fin = next(i for i, d in enumerate(cola) if d <= -55)
+    cola = cola[:fin + 1]
+    return max((cola[i] - cola[i + 2] for i in range(len(cola) - 2)),
+               default=70.0)
+
+
+def _sobrante(ruta: Path, propios: set[str]) -> bool:
+    if ruta.stem in propios:
+        return False
+    base, separador, numero = ruta.stem.rpartition("_")
+    if (not separador or not numero.isdigit() or int(numero) < 2
+            or base not in propios):
+        return True
+    if not (ruta.parent / f"{base}.wav").is_file():
+        return True
+    return any(not (ruta.parent / f"{base}_{i}.wav").is_file()
+               for i in range(2, int(numero) + 1))
 
 
 class PruebasSonidosDistintos(unittest.TestCase):
@@ -183,7 +210,7 @@ class PruebasSonidosDistintos(unittest.TestCase):
         sobrantes = []
         for tema in ("default", "suave"):
             for ruta in sorted((TEMAS_DIR / tema).glob("*.wav")):
-                if ruta.stem not in propios:
+                if _sobrante(ruta, propios):
                     sobrantes.append(f"{tema}/{ruta.name}")
         self.assertEqual(sobrantes, [])
 
@@ -207,39 +234,65 @@ class PruebasSonidosDistintos(unittest.TestCase):
                 self.assertIn(evento, eventos_sonido.EVENTOS)
                 self.assertIn(evento, eventos_sonido.NOMBRES)
 
-    def test_los_nuevos_duran_entre_015_y_07_segundos(self):
+    def test_los_nuevos_duran_entre_015_y_su_tope(self):
         temas = sorted(d.name for d in TEMAS_DIR.iterdir() if d.is_dir())
         for tema in temas:
             for evento in EVENTOS_NUEVOS:
                 if evento in eventos_sonido.SONIDOS:
                     continue
-                ruta = TEMAS_DIR / tema / f"{evento}.wav"
+                ruta = sonidos_tema.ruta_evento(TEMAS_DIR / tema, evento)
+                tope = (DURACION_MAXIMA_GUY if evento.startswith("guy_")
+                        else DURACION_MAXIMA.get(evento, 0.7))
                 with self.subTest(tema=tema, evento=evento):
                     self.assertTrue(ruta.exists(), f"falta {ruta.name}")
                     self.assertGreaterEqual(_duracion(ruta), 0.15, ruta.name)
-                    self.assertLessEqual(
-                        _duracion(ruta),
-                        DURACION_MAXIMA.get(evento, 0.7), ruta.name)
+                    self.assertLessEqual(_duracion(ruta), tope, ruta.name)
 
-    def test_los_sonidos_de_guy_no_terminan_en_seco(self):
-        guy = [evento for evento in EVENTOS_NUEVOS
+    def test_en_suave_todos_los_eventos_de_guy_suenan_con_default(self):
+        guy = [evento for evento in eventos_sonido.EVENTOS
                if evento.startswith("guy_")]
-        for tema in ("default", "suave"):
-            for evento in guy:
-                ruta = TEMAS_DIR / tema / f"{evento}.wav"
-                with self.subTest(tema=tema, evento=evento):
-                    muestras, _frecuencia = _canal_izquierdo(ruta)
-                    pico = max(abs(m) for m in muestras)
-                    self.assertGreater(pico, 0, ruta.name)
-                    self.assertLess(abs(muestras[-1]) / pico, 0.01, ruta.name)
+        self.assertEqual(len(guy), 26)
+        for evento in guy:
+            with self.subTest(evento=evento):
+                self.assertEqual(
+                    sonidos_tema.ruta_evento(TEMAS_DIR / "suave", evento),
+                    TEMAS_DIR / "default" / f"{evento}.wav")
+        self.assertEqual(
+            sorted(p.name for p in (TEMAS_DIR / "suave").glob("guy_*.wav")),
+            [])
 
-    def test_creditos_nombran_cada_sonido_de_guy_de_default(self):
+    def test_los_sonidos_de_guy_no_terminan_cortados(self):
+        guy = sorted((TEMAS_DIR / "default").glob("guy_*.wav"))
+        self.assertEqual(len(guy), 35)
+        for ruta in guy:
+            # La gota es seca a propósito: se queda fuera de la medida.
+            if ruta.stem == "guy_gota":
+                continue
+            with self.subTest(archivo=ruta.name):
+                self.assertLessEqual(caida(ruta), 30, ruta.name)
+
+    def test_creditos_citan_cada_sonido_de_guy_de_default(self):
         creditos = (RAIZ / "sounds" / "CREDITOS.md").read_text(
             encoding="utf-8")
+        lineas = creditos.splitlines()
         guy = sorted((TEMAS_DIR / "default").glob("guy_*.wav"))
-        self.assertEqual(len(guy), 11)
-        faltan = [ruta.name for ruta in guy if ruta.name not in creditos]
-        self.assertEqual(faltan, [])
+        self.assertEqual(len(guy), 35)
+        for ruta in guy:
+            with self.subTest(archivo=ruta.name):
+                linea = next((l for l in lineas if ruta.name in l), "")
+                self.assertTrue(linea, ruta.name)
+                self.assertTrue(
+                    "grabaci" in linea or "CC0" in linea, linea)
+        for numero in range(1, 7):
+            with self.subTest(grabacion=numero):
+                definicion = next(
+                    (l for l in lineas
+                     if l.startswith(f"- Grabación {numero}:")), "")
+                self.assertIn(", de ", definicion)
+                self.assertIn("sonido ", definicion)
+                self.assertTrue(
+                    "CC BY 4.0" in definicion or "CC0" in definicion,
+                    definicion)
 
     def test_musica_tema_suena_suave_y_calido(self):
         for tema in ("default", "suave"):
