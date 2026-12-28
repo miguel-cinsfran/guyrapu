@@ -145,7 +145,8 @@ class TestPaginaCamara(unittest.TestCase):
     def test_los_atajos_globales_quedan_al_final_de_la_pagina(self):
         dialogo = self._dialogo({})
         pagina = pagina_por_titulo(dialogo, "Cámara")
-        hijos = [h for h in pagina.GetChildren() if h.IsShown()]
+        hijos = [h for h in pagina.GetChildren()
+                 if h.IsShown() and not getattr(h, "_titulo_pagina", False)]
         self.assertIs(hijos[-1],
                       dialogo.pagina_camara.chk_escena_atajos_globales)
         self.assertIs(hijos[-2],
