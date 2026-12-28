@@ -58,7 +58,8 @@ class HistorialDialog(wx.Dialog):
             "directos. Los de TikTok se reconectan si el usuario está en directo. "
             "Un directo de YouTube ya terminado no vuelve, pero un vídeo normal sí."))
         _pintar(nota, fg=_T.dim)
-        nota.Wrap(560)
+        # 541 deja el texto dentro de los 760 px del cuadro al crecer la letra.
+        nota.Wrap(541)
         vs.Add(nota, 0, wx.ALL, 10)
 
         self.nb = wx.Notebook(panel, name="PestanasHistorial")
