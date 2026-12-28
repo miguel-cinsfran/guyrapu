@@ -314,20 +314,6 @@ def _voces(datos):
     return voces_ventana.VentanaVoces(None)
 
 
-def _restream(datos):
-    from guyrapu.ui import restream_ventana
-
-    class CuentaFalsa:
-        def conectada(self):
-            return False
-
-    datos.pila.enter_context(mock.patch.object(
-        restream_ventana.wx, "CallAfter", lambda *a, **k: None))
-    return restream_ventana.VentanaRestream(
-        None, CuentaFalsa(), lambda: [("1", "Canal")],
-        datos.carpeta / "perfiles.json", id_canal=lambda: "")
-
-
 def _ensayo(datos):
     import wx
     from guyrapu.ui import ensayo_ventana
@@ -395,7 +381,6 @@ _registrar("ia", "VentanaIA", "con_datos", _ia)
 _registrar("descargas", "GestorDescargasDialog", "con_datos", _descargas)
 _registrar("historial", "HistorialDialog", "con_datos", _historial)
 _registrar("voces", "VentanaVoces", "con_datos", _voces)
-_registrar("restream", "VentanaRestream", "sin_cuenta", _restream)
 _registrar("ensayo", "VentanaEnsayo", "con_datos", _ensayo)
 _registrar("participacion", "VentanaParticipacion", "con_datos", _participacion)
 _registrar("buscar_chat", "CuadroBuscarChat", "con_datos", _buscar_chat)

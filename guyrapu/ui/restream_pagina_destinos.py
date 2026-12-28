@@ -16,10 +16,11 @@ from types import SimpleNamespace
 import wx
 
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import confirmar, restream_menus
+from guyrapu.ui import confirmar, fila_restream, restream_menus
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import ListaConVacio
 from guyrapu.ui.preferencias_comun import fila_horizontal
+from guyrapu.ui.skin import filas
 
 # Traductores: fila sin cuenta de Restream; «Cuenta» es el nombre de la pestaña.
 SIN_CUENTA = N_(
@@ -69,8 +70,9 @@ class PaginaDestinos(wx.Panel):
 
     def _crear_lista(self, vs):
         self.lista = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL, name=_("Destinos"))
+            self, style=filas.estilo(), name=_("Destinos"))
         nombre_accesible(self.lista, _("Destinos"))
+        filas.poner(self.lista, self._fila_dibujada, negrita=True)
         self.lista_vacia = ListaConVacio(self.lista, self._texto_vacio())
         self.lista_vacia.fijar([])
         self.lista.Bind(wx.EVT_KEY_DOWN, self._al_tecla)
@@ -110,6 +112,11 @@ class PaginaDestinos(wx.Panel):
         if 0 <= indice < len(self.destinos):
             return self.destinos[indice]
         return None
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self.destinos):
+            return None
+        return fila_restream.destino(self.destinos[indice])
 
     def _al_elegir_destino(self, evento):
         evento.Skip()

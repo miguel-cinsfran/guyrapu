@@ -21396,3 +21396,35 @@ msgstr "Ambient v&olume:"
 msgid "Directo conectado"
 msgstr "Live stream connected"
 
+#: guyrapu/ui/fila_restream.py
+msgid "Sin programar"
+msgstr "Not scheduled"
+
+#: guyrapu/ui/fila_restream.py
+#, python-brace-format
+msgid "Programado para {fecha}"
+msgstr "Scheduled for {fecha}"
+
+#: guyrapu/ui/fila_restream.py
+#, python-brace-format
+msgid "En directo desde {hora}"
+msgstr "Live since {hora}"
+
+#: guyrapu/ui/fila_restream.py
+#, python-brace-format
+msgid "Duró {duracion}"
+msgstr "Lasted {duracion}"
+
+#: guyrapu/ui/fila_restream.py
+msgid "Sin destinos"
+msgstr "No destinations"
+
+#: guyrapu/ui/fila_restream.py
+msgid "Falta un destino"
+msgstr "One destination is missing"
+
+#: guyrapu/ui/fila_restream.py
+#, python-brace-format
+msgid "Faltan {n} destinos"
+msgstr "{n} destinations are missing"
+

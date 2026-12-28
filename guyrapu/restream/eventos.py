@@ -145,17 +145,17 @@ def _momento(segundos, zona):
     return datetime.fromtimestamp(segundos, tz=zona)
 
 
-def _fecha_hora(segundos, zona):
+def fecha_hora(segundos, zona):
     momento = _momento(segundos, zona)
     return momento.strftime("%d/%m/%Y %H:%M") if momento else ""
 
 
-def _hora(segundos, zona):
+def hora(segundos, zona):
     momento = _momento(segundos, zona)
     return momento.strftime("%H:%M") if momento else ""
 
 
-def _duracion(evento):
+def duracion(evento):
     if evento.empezado is None or evento.terminado is None:
         return duracion_legible(0)
     return duracion_legible(evento.terminado - evento.empezado)
@@ -168,17 +168,17 @@ def fila(evento, tipo=TIPO_PROXIMOS, zona=None) -> str:
             return _("{titulo}, sin programar").format(titulo=evento.titulo)
         return _("{titulo}, programado para {fecha}").format(
             titulo=evento.titulo,
-            fecha=_fecha_hora(evento.programado, zona))
+            fecha=fecha_hora(evento.programado, zona))
     if tipo == TIPO_EN_DIRECTO:
-        hora = _hora(evento.empezado or evento.programado, zona)
-        if not hora:
+        inicio_directo = hora(evento.empezado or evento.programado, zona)
+        if not inicio_directo:
             return _("{titulo}, en directo").format(titulo=evento.titulo)
         return _("{titulo}, en directo desde {hora}").format(
-            titulo=evento.titulo, hora=hora)
+            titulo=evento.titulo, hora=inicio_directo)
     inicio = evento.empezado or evento.programado or evento.terminado
     return _("{titulo}, {fecha}, duró {duracion}").format(
-        titulo=evento.titulo, fecha=_fecha_hora(inicio, zona),
-        duracion=_duracion(evento))
+        titulo=evento.titulo, fecha=fecha_hora(inicio, zona),
+        duracion=duracion(evento))
 
 
 def _estado(evento):
@@ -207,13 +207,13 @@ def detalle(evento, nombres=None, zona=None) -> str:
     ]
     if evento.programado is not None:
         lineas.append(_("Programado para: {fecha}").format(
-            fecha=_fecha_hora(evento.programado, zona)))
+            fecha=fecha_hora(evento.programado, zona)))
     if evento.empezado is not None:
         lineas.append(_("Inició: {fecha}").format(
-            fecha=_fecha_hora(evento.empezado, zona)))
+            fecha=fecha_hora(evento.empezado, zona)))
     if evento.terminado is not None:
         lineas.append(_("Terminó: {fecha}").format(
-            fecha=_fecha_hora(evento.terminado, zona)))
+            fecha=fecha_hora(evento.terminado, zona)))
     if evento.destinos:
         lineas.append(_("Destinos:"))
         lineas.extend(_nombre_destino(destino, nombres)

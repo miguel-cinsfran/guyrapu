@@ -18,11 +18,12 @@ from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.restream import eventos as eventos_restream
 from guyrapu.restream.api import ErrorApi
-from guyrapu.ui import restream_menus
+from guyrapu.ui import fila_restream, restream_menus
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
 from guyrapu.ui.gui import copiar_al_portapapeles
 from guyrapu.ui.lista_acciones import ListaConVacio
 from guyrapu.ui.preferencias_comun import CampoEstado, fila_horizontal
+from guyrapu.ui.skin import filas
 from guyrapu.voice import sound_player as _snd
 
 abrir_navegador = webbrowser.open
@@ -86,8 +87,9 @@ class PaginaEventos(wx.Panel):
 
     def _crear_lista(self, vs):
         self.lista = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL, name=_("Eventos"))
+            self, style=filas.estilo(), name=_("Eventos"))
         nombre_accesible(self.lista, _("Eventos"))
+        filas.poner(self.lista, self._fila_dibujada, negrita=True)
         self.lista_vacia = ListaConVacio(
             self.lista, _(VACIO))
         self.lista_vacia.fijar([])
@@ -142,6 +144,11 @@ class PaginaEventos(wx.Panel):
         if 0 <= indice < len(self._eventos):
             return self._eventos[indice]
         return None
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._eventos):
+            return None
+        return fila_restream.evento(self._eventos[indice], self._tipo)
 
     def copiar_enlaces(self):
         evento = self.seleccionado()

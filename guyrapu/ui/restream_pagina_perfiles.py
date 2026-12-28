@@ -15,7 +15,7 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import nombres_escena
 from guyrapu.restream import perfiles, resumen_cuenta
-from guyrapu.ui import confirmar
+from guyrapu.ui import confirmar, fila_restream
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.preferencias_comun import fila_horizontal, nombre_de_etiqueta
@@ -23,6 +23,7 @@ from guyrapu.ui.restream_perfil import (
     DialogoNombrePerfil,
     DialogoPerfilRestream,
 )
+from guyrapu.ui.skin import filas
 
 # Traductores: fila sin perfiles de Restream; «Nuevo perfil…» es el botón.
 VACIO = N_(
@@ -47,8 +48,9 @@ class PaginaPerfiles(wx.Panel):
     def _crear_ui(self):
         vs = wx.BoxSizer(wx.VERTICAL)
         self.lista_perfiles = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL, name=_("Perfiles"))
+            self, style=filas.estilo(), name=_("Perfiles"))
         nombre_accesible(self.lista_perfiles, _("Perfiles"))
+        filas.poner(self.lista_perfiles, self._fila_dibujada, negrita=True)
         etiquetas = self._etiquetas()
         self._lista_acciones = self._crear_lista_acciones(etiquetas)
         vs.Add(self.lista_perfiles, 1, wx.EXPAND | wx.ALL, 8)
@@ -135,6 +137,12 @@ class PaginaPerfiles(wx.Panel):
     def _etiqueta(self, perfil):
         return resumen_cuenta.fila_perfil(
             perfil, self._nombres(), self._leidos())
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._perfiles):
+            return None
+        return fila_restream.perfil(
+            self._perfiles[indice], self._nombres(), self._leidos())
 
     def poblar(self, indice=None):
         self._perfiles = perfiles.cargar(self._ruta)

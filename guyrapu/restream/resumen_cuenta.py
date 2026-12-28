@@ -66,19 +66,25 @@ def _paso(destinos, perfiles):
     return ""
 
 
-def fila_perfil(perfil, nombres=None, leidos=False):
-    """La fila de la lista de perfiles con sus destinos por nombre."""
+def conocidos_y_faltantes(perfil, nombres=None):
+    """Los destinos conocidos del perfil y cuántos faltan por conocer."""
     nombres = nombres or {}
-    partes = [_("{nombre}, {orientacion}").format(
-        nombre=perfil.nombre, orientacion=texto_orientacion(perfil.orientacion))]
     canales = tuple(perfil.canales)
     conocidos = [nombres[canal] for canal in canales if canal in nombres]
     if perfil.youtube:
         conocidos.append(_("YouTube"))
+    faltan = sum(1 for canal in canales if canal not in nombres)
+    return conocidos, faltan
+
+
+def fila_perfil(perfil, nombres=None, leidos=False):
+    """La fila de la lista de perfiles con sus destinos por nombre."""
+    conocidos, faltan = conocidos_y_faltantes(perfil, nombres)
+    partes = [_("{nombre}, {orientacion}").format(
+        nombre=perfil.nombre, orientacion=texto_orientacion(perfil.orientacion))]
     if conocidos:
         partes.append(": " + ", ".join(conocidos))
-    faltan = sum(1 for canal in canales if canal not in nombres)
-    if not canales and not perfil.youtube:
+    if not perfil.canales and not perfil.youtube:
         partes.append(_(", sin destinos"))
     elif leidos and faltan == 1:
         partes.append(_(", falta un destino"))

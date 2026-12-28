@@ -253,6 +253,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "fila_musica.py": (
         "arma la fila dibujada de canciones y cola; no abre ventana propia y "
         "la recorren las pruebas con wx."),
+    "fila_restream.py": (
+        "arma la fila dibujada de las listas de Restream; no abre ventana "
+        "propia y la recorren las pruebas con wx."),
     "lista_acciones.py": (
         "da teclas y menú a una lista; la recorren los escenarios de las "
         "ventanas que la usen."),
