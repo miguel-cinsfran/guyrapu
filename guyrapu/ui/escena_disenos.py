@@ -125,21 +125,21 @@ class DisenoEscenaDialog(wx.Dialog):
         return control
 
     def _crear_botones(self, caja):
-        self.btn_aplicar = boton(
-            self._panel, _("&Aceptar"),
-            nombre_de_etiqueta(_("&Aceptar")), wx.ID_OK)
+        for nombre, etiqueta, identificador in (
+                ("btn_aplicar", _("&Aceptar"), wx.ID_OK),
+                ("btn_guardar", _("&Guardar como…"), wx.ID_ANY),
+                ("btn_eliminar", _("Eli&minar"), wx.ID_ANY),
+                ("btn_cancelar", _("Cance&lar"), wx.ID_CANCEL)):
+            setattr(self, nombre, boton(
+                self._panel, etiqueta, nombre_de_etiqueta(etiqueta),
+                identificador))
         self.btn_aplicar.SetDefault()
-        self.btn_guardar = boton(
-            self._panel, _("&Guardar como…"),
-            nombre_de_etiqueta(_("&Guardar como…")))
-        self.btn_eliminar = boton(
-            self._panel, _("Eli&minar"), nombre_de_etiqueta(_("Eli&minar")))
-        self.btn_cancelar = boton(
-            self._panel, _("Cance&lar"), nombre_de_etiqueta(_("Cance&lar")),
-            wx.ID_CANCEL)
         formulario.agregar_pie(
-            caja, [self.btn_aplicar, self.btn_guardar,
-                   self.btn_eliminar, self.btn_cancelar])
+            caja, [self.btn_eliminar, self.btn_guardar,
+                   self.btn_aplicar, self.btn_cancelar])
+        fila = caja.GetItem(caja.GetItemCount() - 1)
+        fila.SetFlag(wx.EXPAND | wx.TOP)
+        fila.GetSizer().Insert(2, formulario.ENTRE_COLUMNAS, 0, 1)
 
     def _rehacer_lista(self):
         self._entradas = catalogo_disenos.entradas(

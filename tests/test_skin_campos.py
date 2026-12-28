@@ -295,7 +295,6 @@ class TestSkinCampos(unittest.TestCase):
         casos = (
             "sin barra",
             "sin corte",
-            "enriquecido",
         )
         for nombre in casos:
             with self.subTest(nombre):
@@ -303,12 +302,9 @@ class TestSkinCampos(unittest.TestCase):
                 if nombre == "sin barra":
                     estilo = wx.TE_MULTILINE | wx.TE_NO_VSCROLL
                     texto = "uno\ndos"
-                elif nombre == "sin corte":
+                else:
                     estilo = wx.TE_MULTILINE | wx.TE_DONTWRAP
                     texto = "x" * 400
-                else:
-                    estilo = wx.TE_MULTILINE | wx.TE_RICH2
-                    texto = "uno\ndos"
                 campo = self._agregar_campo(panel, estilo, texto)
                 antes = _estilo(campo)
                 with mock.patch.object(
@@ -316,6 +312,81 @@ class TestSkinCampos(unittest.TestCase):
                     self._mostrar(dialogo)
                 ajustar.assert_not_called()
                 self.assertEqual(_estilo(campo), antes)
+
+    def test_p1_rico_barra_solo_si_el_texto_no_entra(self):
+        dialogo, campo = self._un_campo(
+            wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            "uno\ndos", lineas=4)
+        self._esperar_barra(campo, False)
+        largo = "\n".join(f"línea {n}" for n in range(30))
+        campo.SetValue(largo)
+        self._esperar_barra(campo, True)
+        campo.SetValue("uno")
+        self._esperar_barra(campo, False)
+        campo.AppendText("\n" + largo)
+        self._esperar_barra(campo, True)
+
+    def test_p1_rico_barra_al_cambiar_el_tamano_de_la_ventana(self):
+        dialogo, panel = self._crear_dialogo()
+        medio = "\n".join(f"línea {n}" for n in range(20))
+        campo = self._agregar_campo(
+            panel, wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            medio, lineas=3)
+        self._mostrar(dialogo)
+        self._esperar_barra(campo, True)
+        ancho, alto = dialogo.GetSize()
+        dialogo.SetSize((ancho, alto + 15 * campo.GetCharHeight()))
+        dialogo.Layout()
+        self._esperar_barra(campo, False)
+        dialogo.SetSize((ancho, alto))
+        dialogo.Layout()
+        self._esperar_barra(campo, True)
+
+    def test_p1_rico_barra_al_cambiar_el_formato(self):
+        dialogo, campo = self._un_campo(
+            wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            "uno\ndos\ntres", lineas=4)
+        self._esperar_barra(campo, False)
+        atributo = wx.TextAttr()
+        fuente = campo.GetFont()
+        fuente.SetFractionalPointSize(
+            fuente.GetFractionalPointSize() * 2.5)
+        atributo.SetFont(fuente)
+        campo.SetStyle(0, len(campo.GetValue()), atributo)
+        self._esperar_barra(campo, True)
+
+    def test_p1_rico_barra_no_cambia_el_texto_ni_la_seleccion(self):
+        dialogo, campo = self._un_campo(
+            wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            "uno\ndos\ntres\ncuatro", lineas=4)
+        self._esperar_barra(campo, False)
+        campo.SetFocus()
+        wx.Yield()
+        campo.SetInsertionPoint(4)
+        campo.SetSelection(1, 5)
+
+        def estado():
+            return (
+                campo.GetValue(), campo.GetInsertionPoint(),
+                campo.GetSelection(), campo.GetStringSelection(),
+                dialogo.FindFocus() is campo, campo.GetName(),
+                campo.GetClassName(), campo.IsEditable(),
+                campo.IsMultiLine())
+
+        antes = estado()
+        ancho, alto = campo.GetSize()
+        minimo = campo.GetMinSize()
+        chico = campo.GetCharHeight() + 4
+        campo.SetMinSize((minimo.width, chico))
+        campo.SetSize((ancho, chico))
+        campo.SendSizeEvent()
+        self._esperar_barra(campo, True)
+        self.assertEqual(estado(), antes)
+        campo.SetMinSize(minimo)
+        campo.SetSize((ancho, alto))
+        campo.SendSizeEvent()
+        self._esperar_barra(campo, False)
+        self.assertEqual(estado(), antes)
 
     def test_p4_mostrar_o_esconder_la_barra_no_cambia_el_texto(self):
         dialogo, campo = self._un_campo(

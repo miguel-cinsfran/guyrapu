@@ -10,7 +10,7 @@ decisiones es el contrato: el mismo del bucle de `capturar_con_reconexion`.
 
 from guyrapu.capture.tiktok_errores import (CLASES_OFFLINE, ESPERA_LIMITE,
     es_error_permanente, es_limite, es_sala_no_lista, mensaje_error, nombre)
-from guyrapu.core.idioma import N_, _
+from guyrapu.core.idioma import N_, _, ngettext
 
 # Cuánto se espera a que TikTok dé los datos de una sala recién abierta,
 # desde el primer fallo por ese motivo, en segundos.
@@ -132,8 +132,13 @@ def texto_reintento(segundos, intento, maximo):
     frase sin «de {maximo}»."""
     if maximo:
         # Traductores: estado que se anuncia y se muestra en la barra de estado. {segundos} es la espera, {intento} el intento actual y {maximo} el máximo.
-        return _("Reintentando en {segundos} segundos (intento {intento} de {maximo})…").format(
-            segundos=segundos, intento=intento, maximo=maximo)
+        return ngettext(
+            "Reintentando en {segundos} segundo (intento {intento} de {maximo})…",
+            "Reintentando en {segundos} segundos (intento {intento} de {maximo})…",
+            segundos).format(
+                segundos=segundos, intento=intento, maximo=maximo)
     # Traductores: estado que se anuncia y se muestra en la barra de estado. {segundos} es la espera y {intento} el intento actual.
-    return _("Reintentando en {segundos} segundos (intento {intento})…").format(
-        segundos=segundos, intento=intento)
+    return ngettext(
+        "Reintentando en {segundos} segundo (intento {intento})…",
+        "Reintentando en {segundos} segundos (intento {intento})…",
+        segundos).format(segundos=segundos, intento=intento)

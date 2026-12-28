@@ -13,8 +13,8 @@ from unittest import mock
 import wx
 
 from guyrapu.capture import redaccion
-from guyrapu.ui import restream_pagina_cuenta
-from tests.ventanas_prueba import app_de_prueba, destruir
+from guyrapu.ui import paleta, restream_pagina_cuenta, tema
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 BASES = ("&Conectar", "&Volver a autorizar", "&Desconectar")
@@ -45,6 +45,20 @@ class PruebaPaginaCuenta(unittest.TestCase):
     def _botones(self, pagina):
         return (pagina.btn_conectar, pagina.btn_reautorizar,
                 pagina.btn_desconectar)
+
+    def _pagina_visible(self):
+        marco = wx.Frame(None, size=(640, 480))
+        self.addCleanup(destruir, marco)
+        pagina = restream_pagina_cuenta.PaginaCuenta(
+            marco, lambda: None, lambda: None, lambda: None)
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(pagina, 1, wx.EXPAND)
+        marco.SetSizer(caja)
+        paleta.pintar_ventana(marco)
+        marco.Show()
+        marco.Layout()
+        wx.Yield()
+        return pagina
 
     def test_p1_los_tres_botones_nunca_se_deshabilitan(self):
         pagina = self._pagina()
@@ -96,6 +110,69 @@ class PruebaPaginaCuenta(unittest.TestCase):
         preguntar.assert_not_called()
         anunciar.assert_called_once_with("Esperando a Restream.")
         self.assertEqual([], desconectadas)
+
+    def test_p2_el_estado_mide_su_texto_entre_dos_y_ocho_renglones(self):
+        pagina = self._pagina_visible()
+        estado = pagina.txt_estado
+        alto_char = estado.GetCharHeight()
+        relleno = estado.FromDIP(4)
+        pagina.mostrar(False, "", [], 0)
+        wx.Yield()
+        sin_cuenta = estado.GetSize().height
+        self.assertGreaterEqual(sin_cuenta, 2 * alto_char)
+        self.assertLessEqual(sin_cuenta, 8 * alto_char + relleno)
+
+        pagina.mostrar(True, "Canal", ["uno"], 1)
+        wx.Yield()
+        dos_lineas = estado.GetSize().height
+        self.assertGreaterEqual(dos_lineas, 2 * alto_char)
+        self.assertLess(dos_lineas, 3 * alto_char + relleno)
+
+        pagina.mostrar(True, "Canal", ["uno"], 1,
+                       errores=["Aviso uno.", "Aviso dos."])
+        wx.Yield()
+        cuatro_lineas = estado.GetSize().height
+        self.assertGreater(cuatro_lineas, dos_lineas)
+
+        pagina.mostrar(True, "Canal", ["uno"], 1,
+                       errores=[f"Error {n}." for n in range(20)])
+        wx.Yield()
+        tope = estado.GetSize().height
+        self.assertLessEqual(tope, 8 * alto_char + relleno)
+        self.assertGreater(tope, cuatro_lineas)
+
+        pagina.mostrar(False, "", [], 0)
+        wx.Yield()
+        self.assertEqual(estado.GetSize().height, sin_cuenta)
+        for boton in self._botones(pagina):
+            if boton.IsShown():
+                self.assertGreaterEqual(
+                    rect_visible(boton).y,
+                    rect_visible(estado).y + rect_visible(estado).height)
+
+    def test_p3_conectar_es_principal_sin_cuenta_y_ninguno_con_cuenta(self):
+        pagina = self._pagina_visible()
+        pagina.mostrar(False, "", [], 0)
+        wx.Yield()
+        if not tema.ALTO_CONTRASTE:
+            self.assertEqual(pagina.btn_conectar.GetBackgroundColour(),
+                             tema._T.primary)
+            for boton in self._botones(pagina)[1:]:
+                self.assertNotEqual(boton.GetBackgroundColour(),
+                                    tema._T.primary)
+        pagina.mostrar(True, "Canal", ["uno"], 1)
+        wx.Yield()
+        if not tema.ALTO_CONTRASTE:
+            for boton in self._botones(pagina):
+                self.assertNotEqual(boton.GetBackgroundColour(),
+                                    tema._T.primary)
+            self.assertEqual(pagina.btn_conectar.GetBackgroundColour(),
+                             tema._T.btn)
+        pagina.mostrar(False, "", [], 0)
+        wx.Yield()
+        if not tema.ALTO_CONTRASTE:
+            self.assertEqual(pagina.btn_conectar.GetBackgroundColour(),
+                             tema._T.primary)
 
 
 if __name__ == "__main__":

@@ -502,6 +502,41 @@ class DisenoEscenaDialogTest(unittest.TestCase):
             self.assertEqual(dialogo.btn_aplicar.GetBackgroundColour(),
                              tema._T.primary)
 
+    def test_p4_eliminar_y_guardar_van_a_la_izquierda_y_aceptar_y_cancelar_a_la_derecha(self):
+        dialogo = self._dialogo()
+        dialogo.Show()
+        wx.SafeYield()
+        dialogo.Layout()
+
+        def x(boton):
+            return boton.ClientToScreen(wx.Point(0, 0)).x
+
+        self.assertLess(x(dialogo.btn_eliminar), x(dialogo.btn_guardar))
+        self.assertLess(x(dialogo.btn_guardar), x(dialogo.btn_aplicar))
+        self.assertLess(x(dialogo.btn_aplicar), x(dialogo.btn_cancelar))
+        self.assertGreater(
+            x(dialogo.btn_aplicar) - (
+                x(dialogo.btn_guardar) + dialogo.btn_guardar.GetSize().width),
+            formulario.ENTRE_BOTONES)
+        panel = dialogo.btn_cancelar.GetParent()
+        self.assertEqual(x(dialogo.btn_eliminar) - panel.ClientToScreen(
+            wx.Point(0, 0)).x, formulario.MARGEN)
+        self.assertEqual(
+            panel.ClientToScreen(wx.Point(0, 0)).x
+            + panel.GetClientSize().width
+            - (x(dialogo.btn_cancelar)
+               + dialogo.btn_cancelar.GetSize().width),
+            formulario.MARGEN)
+
+        dialogo.btn_aplicar.SetFocus()
+        wx.SafeYield()
+        actual = dialogo.btn_aplicar
+        for siguiente in (dialogo.btn_guardar, dialogo.btn_eliminar,
+                          dialogo.btn_cancelar):
+            self.assertTrue(actual.Navigate())
+            self.assertIs(wx.Window.FindFocus(), siguiente)
+            actual = siguiente
+
 
 if __name__ == "__main__":
     unittest.main()

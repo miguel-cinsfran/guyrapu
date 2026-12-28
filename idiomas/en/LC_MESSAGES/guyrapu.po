@@ -1859,20 +1859,6 @@ msgstr "The TikTok live stream ended."
 msgid "Se agotaron los {intentos} intentos de reconexión."
 msgstr "All {intentos} reconnection attempts failed."
 
-#. Traductores: estado que se anuncia y se muestra en la barra de estado.
-#. {segundos} es la espera, {intento} el intento actual y {maximo} el máximo.
-#: guyrapu/capture/tiktok_reconexion.py
-#, python-brace-format
-msgid "Reintentando en {segundos} segundos (intento {intento} de {maximo})…"
-msgstr "Retrying in {segundos} seconds (attempt {intento} of {maximo})…"
-
-#. Traductores: estado que se anuncia y se muestra en la barra de estado.
-#. {segundos} es la espera y {intento} el intento actual.
-#: guyrapu/capture/tiktok_reconexion.py
-#, python-brace-format
-msgid "Reintentando en {segundos} segundos (intento {intento})…"
-msgstr "Retrying in {segundos} seconds (attempt {intento})…"
-
 #: guyrapu/capture/tiktok_textos.py
 msgid "No se encontró Microsoft Edge. Instálalo para escribir en TikTok."
 msgstr "Microsoft Edge was not found. Install it to write on TikTok."
@@ -21307,4 +21293,22 @@ msgstr "Video connected"
 #, python-brace-format
 msgid "Voz: {nombre}, velocidad {velocidad}"
 msgstr "Voice: {nombre}, speed {velocidad}"
+
+#. Traductores: estado que se anuncia y se muestra en la barra de estado.
+#. {segundos} es la espera, {intento} el intento actual y {maximo} el máximo.
+#: guyrapu/capture/tiktok_reconexion.py
+#, python-brace-format
+msgid "Reintentando en {segundos} segundo (intento {intento} de {maximo})…"
+msgid_plural "Reintentando en {segundos} segundos (intento {intento} de {maximo})…"
+msgstr[0] "Retrying in {segundos} second (attempt {intento} of {maximo})…"
+msgstr[1] "Retrying in {segundos} seconds (attempt {intento} of {maximo})…"
+
+#. Traductores: estado que se anuncia y se muestra en la barra de estado.
+#. {segundos} es la espera y {intento} el intento actual.
+#: guyrapu/capture/tiktok_reconexion.py
+#, python-brace-format
+msgid "Reintentando en {segundos} segundo (intento {intento})…"
+msgid_plural "Reintentando en {segundos} segundos (intento {intento})…"
+msgstr[0] "Retrying in {segundos} second (attempt {intento})…"
+msgstr[1] "Retrying in {segundos} seconds (attempt {intento})…"
 

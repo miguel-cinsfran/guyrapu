@@ -94,6 +94,16 @@ class TestTextos(unittest.TestCase):
             rec.texto_reintento(10, 2, 0),
             "Reintentando en 10 segundos (intento 2)…")
 
+    def test_reintento_en_uno_con_maximo(self):
+        self.assertEqual(
+            rec.texto_reintento(1, 1, 3),
+            "Reintentando en 1 segundo (intento 1 de 3)…")
+
+    def test_reintento_en_uno_sin_maximo(self):
+        self.assertEqual(
+            rec.texto_reintento(1, 1, 0),
+            "Reintentando en 1 segundo (intento 1)…")
+
 
 class TestSalaNoLista(unittest.TestCase):
     """Un directo recién empezado todavía no da los datos de la sala."""
