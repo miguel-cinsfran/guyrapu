@@ -373,6 +373,7 @@ class TestEnterEnListas(unittest.TestCase):
     def _pieza_de_comentarios(self, manejador):
         lista = mock.Mock()
         lista.GetSelection.return_value = 0
+        lista.GetWindowStyleFlag.return_value = 0
         pieza = gui_comentarios.ListaConAcciones(
             lista,
             (gui_comentarios.Accion("leer", "Leer en voz alta", manejador,
