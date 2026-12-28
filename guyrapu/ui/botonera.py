@@ -112,15 +112,15 @@ def _armar_fila(botones):
         if getattr(boton, "_abre_menu", False):
             ancho += boton.FromDIP(16)
         boton.SetMinSize((max(ANCHO_MINIMO, ancho), -1))
-    fila = wx.WrapSizer(wx.HORIZONTAL, flags=0)
-    eliminar_al_final = bool(botones) and botones[-1][0] == "eliminar"
-    for indice, (_clave, boton) in enumerate(botones):
+    fila = wx.WrapSizer(wx.HORIZONTAL, flags=wx.REMOVE_LEADING_SPACES)
+    for indice, (clave, boton) in enumerate(botones):
         ultimo = indice == len(botones) - 1
-        hueco = (HUECO_ELIMINAR
-                 if eliminar_al_final and indice == len(botones) - 2
-                 else HUECO)
+        if clave == "eliminar" and ultimo and indice:
+            # Con un borde más ancho en el botón anterior, el aire de más
+            # aparecía también debajo de la fila.
+            fila.AddSpacer(HUECO_ELIMINAR - HUECO)
         banderas = wx.BOTTOM if ultimo else wx.RIGHT | wx.BOTTOM
-        fila.Add(boton, 0, banderas, hueco)
+        fila.Add(boton, 0, banderas, HUECO)
     return fila
 
 
