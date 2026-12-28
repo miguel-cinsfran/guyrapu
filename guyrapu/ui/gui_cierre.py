@@ -173,6 +173,9 @@ def actualizar_vigilante_obs_cierre(frame):
     if fondo is not None:
         fondo.detener()
         frame._seguidor_fondo = None
+    riel = getattr(frame, "_riel", None)
+    if riel is not None:
+        riel.cerrar()
 
 
 def comprobar_cierre(frame):

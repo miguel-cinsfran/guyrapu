@@ -52,7 +52,8 @@ class ControladorChat:
 
     def __init__(self, lista, maximo, *, activo, autor_oculto,
                  formatear, al_superchat, config=None, varios_chats=None,
-                 ajustes_clip=None, guardar_clip=None, reloj=time.monotonic):
+                 ajustes_clip=None, guardar_clip=None, reloj=time.monotonic,
+                 al_registro=None):
         self.lista = lista
         self._config = config
         self._varios_chats = varios_chats or (lambda: False)
@@ -69,6 +70,7 @@ class ControladorChat:
         self._ajustes_clip = ajustes_clip or comandos_clips.leer_ajustes_clips_chat
         self._guardar_clip = guardar_clip or comandos_clips.guardar_clip_del_chat
         self._reloj = reloj
+        self.al_registro = al_registro
         self._ultimo_clip_chat = None
         self._clip_en_curso = False
         self._traducciones = {}
@@ -84,6 +86,11 @@ class ControladorChat:
             registro, self._texto_mensaje(registro), self._varios_chats())
 
     def encolar(self, registro: MensajeChat) -> None:
+        if self.al_registro is not None:
+            try:
+                self.al_registro(registro)
+            except Exception as error:
+                logger.debug("no se pudo contar el registro del chat: %s", error)
         frame = self.lista.GetTopLevelParent()
         informe = ensayo.empezar_informe(frame)
         self._quizas_clip(registro)

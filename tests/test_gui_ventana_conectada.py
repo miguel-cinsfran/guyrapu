@@ -83,6 +83,14 @@ class TestVentanaConectadaFabrica(unittest.TestCase):
                     f"video={datos['video']} min_rep={datos['min_rep']} "
                     f"marco={datos['marco']} cuaderno={datos['cuaderno']}")
 
+    def test_un_mensaje_que_llega_se_cuenta_en_los_datos_de_guy(self):
+        frame = self._ventana()
+        frame._conectado = True
+        frame.agregar_mensaje_chat("Ana", "hola", "12:00")
+        datos = frame._riel.guy._datos()
+        self.assertEqual(1, datos["mensajes"])
+        self.assertEqual(1, datos["personas"])
+
 
 class TestAltoFilaLista(unittest.TestCase):
 

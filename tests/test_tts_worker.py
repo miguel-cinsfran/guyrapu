@@ -714,6 +714,26 @@ class TestPrismReal(unittest.TestCase):
         self.assertTrue(worker.voces())
 
 
+class TestHablando(unittest.TestCase):
+    """`hablando()` mira si hay un motor sonando, antes, durante y después."""
+
+    def test_antes_durante_y_despues_de_una_frase(self):
+        motor = MotorFalso()
+        motor.duracion = 0.25
+        worker = _worker_con(motor)
+        worker._abrir_motor()
+        self.assertFalse(worker.hablando())
+        hilo = threading.Thread(target=worker._hablar, args=("hola",))
+        hilo.start()
+        limite = time.monotonic() + 2.0
+        while not worker.hablando() and time.monotonic() < limite:
+            time.sleep(0.01)
+        self.assertTrue(worker.hablando())
+        hilo.join(5.0)
+        self.assertFalse(hilo.is_alive())
+        self.assertFalse(worker.hablando())
+
+
 class TestSanitizar(unittest.TestCase):
 
     def test_vacio(self):

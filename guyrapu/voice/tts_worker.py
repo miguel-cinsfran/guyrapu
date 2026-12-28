@@ -302,6 +302,9 @@ class TTSWorker(threading.Thread):
         """Motor que quedó activo de verdad: 'sapi' u 'onecore'."""
         return self._gestor.motor.motor if self._gestor.motor is not None else ""
 
+    def hablando(self) -> bool:
+        return self._sonando is not None
+
     def pausar(self):
         if not self._paused:
             self._paused = True; self._active.clear()

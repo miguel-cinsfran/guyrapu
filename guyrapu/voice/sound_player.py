@@ -41,6 +41,7 @@ _ultimo_sonido: float | None = None
 _volumen: float = 0.7
 _activo:  bool  = True
 _silenciado_usuario: bool = False   # Toggle en caliente (F7).
+_oyente = None
 
 _alias_activos: dict[str, float] = {}
 _alias_lock = threading.Lock()
@@ -119,6 +120,12 @@ def cargar(config_sonidos: dict) -> None:
                 len(_eventos), _activo, _volumen)
 
 
+def escuchar(funcion) -> None:
+    """Registra el único oyente de los eventos pedidos, o lo quita con None."""
+    global _oyente
+    _oyente = funcion
+
+
 def silenciar_todo(silenciar: bool) -> None:
     global _silenciado_usuario
     _silenciado_usuario = bool(silenciar)
@@ -159,6 +166,16 @@ def _encolar(ruta: Path, nivel: float = 1.0) -> None:
         _marcar_ultimo()
 
 
+def _avisar_oyente(evento: str) -> None:
+    oyente = _oyente
+    if oyente is None or evento.startswith("guy_"):
+        return
+    try:
+        oyente(evento)
+    except Exception as error:
+        logger.debug("SONIDO evento=%s oyente_error=%s", evento, error)
+
+
 def reproducir(evento: str, nivel: float = 1.0) -> None:
     """Nunca lanza: cualquier fallo se ignora en debug. Seguro desde cualquier hilo.
 
@@ -166,6 +183,7 @@ def reproducir(evento: str, nivel: float = 1.0) -> None:
     `exists`, ni MCI en el hilo que llama. El hilo de sonido comprueba que
     el archivo existe antes de reproducirlo.
     """
+    _avisar_oyente(evento)
     if _silenciado_usuario or not _activo:
         logger.debug("SONIDO evento=%s omitido=%s", evento,
                      "silenciado" if _silenciado_usuario else "inactivo")

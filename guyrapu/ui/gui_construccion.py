@@ -191,7 +191,8 @@ def construir_pagina_chat(frame, parent) -> wx.Panel:
         autor_oculto=lambda autor: frame._chat_acciones._autor_esta_oculto(autor),
         formatear=lambda *args: frame._chat_acciones._format_display(*args),
         al_superchat=frame._sumar_superchat,
-        config=frame._config, varios_chats=chat_adicional.activo)
+        config=frame._config, varios_chats=chat_adicional.activo,
+        al_registro=lambda registro: frame._riel.registrar_mensaje(registro))
     frame._chat_acciones.lb_chat = frame.lb_chat
     frame._chat_acciones.chat_vivo = frame.chat_vivo
     poner_linea_vacia(frame.lb_chat, frame._conectado)

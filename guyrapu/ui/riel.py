@@ -8,7 +8,8 @@ import wx
 
 from guyrapu.capture import deteccion
 from guyrapu.core.idioma import _
-from guyrapu.ui import comando_interaccion, gui_menu, menu_obs, riel_estado
+from guyrapu.ui import (
+    comando_interaccion, gui_menu, guy_en_la_app, menu_obs, riel_estado)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.guy.boton import BotonGuy
 from guyrapu.ui.skin import letra
@@ -63,6 +64,7 @@ class Riel:
         self._guy_texto = None
         self._voz_texto = None
         self._voz_mostrado = None
+        self._guy_app = None
         self._crear_guy()
         self._crear_secciones()
         riel_sizer = wx.BoxSizer(wx.VERTICAL)
@@ -81,7 +83,10 @@ class Riel:
         self.panel_guy = panel
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.guy = BotonGuy(panel, fondo=_T.rail, anunciar=anunciar,
-                            sonar=_sonar_guy)
+                            sonar=self._sonar_al_tocar,
+                            puede_sonar_solo=self._puede_sonar_solo,
+                            datos=self._datos_guy, hablando=self._hablando)
+        self._guy_app = guy_en_la_app.GuyEnLaApp(self._frame, self.guy)
         sizer.Add(self.guy, 1, wx.EXPAND)
         sizer.AddSpacer(self._d(12))
         self.estado = wx.StaticText(panel, label="", name="EstadoGuy")
@@ -104,6 +109,24 @@ class Riel:
         panel.SetSizer(sizer)
         panel.SetMinSize(
             (self._d(ANCHO), self._d(ALTO_GUY_MIN) + self._alto_textos()))
+
+    def registrar_mensaje(self, registro):
+        if self._guy_app is not None:
+            self._guy_app.registrar_mensaje(registro)
+
+    def _sonar_al_tocar(self, familia):
+        if self._guy_app is not None and not self._guy_app.opciones.sonidos_al_tocar:
+            return
+        _sonar_guy(familia)
+
+    def _puede_sonar_solo(self):
+        return self._guy_app is not None and self._guy_app.puede_sonar_solo()
+
+    def _datos_guy(self):
+        return self._guy_app.datos() if self._guy_app is not None else None
+
+    def _hablando(self):
+        return self._guy_app.hablando() if self._guy_app is not None else False
 
     def _crear_secciones(self):
         panel = wx.Panel(self._panel, name="PanelSecciones")
@@ -214,6 +237,12 @@ class Riel:
         self._poner_estado(situacion, texto)
         self._poner_voz(riel_estado.texto_voz(
             getattr(frame, "_voz_nombre", "") or "—", velocidad))
+        if self._guy_app is not None:
+            self._guy_app.poner_al_dia()
+
+    def cerrar(self):
+        if self._guy_app is not None:
+            self._guy_app.cerrar()
 
     def _poner_estado(self, situacion, texto):
         if situacion != self._situacion or texto != self._texto:

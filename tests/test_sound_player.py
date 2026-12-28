@@ -547,5 +547,76 @@ class PruebasSegundosDesdeUltimo(unittest.TestCase):
                              float("inf"))
 
 
+class PruebasOyente(unittest.TestCase):
+    """El oyente único recibe cada evento pedido, antes de mirar silencios."""
+
+    def setUp(self):
+        sound_player.escuchar(None)
+        self.addCleanup(sound_player.escuchar, None)
+        parches = (
+            mock.patch.object(sound_player, "_eventos",
+                              {"mensaje": Path("no-existe.wav"),
+                               "guy_campana": Path("no-existe.wav")}),
+            mock.patch.object(sound_player, "_tomas", {}),
+            mock.patch.object(sound_player, "_selector", Selector()),
+            mock.patch.object(sound_player, "_volumen", 0.7),
+            mock.patch.object(sound_player, "_activo", True),
+            mock.patch.object(sound_player, "_silenciado_usuario", False),
+            mock.patch.object(sound_player, "_backend_winmm", False),
+            mock.patch.object(sound_player, "_init_backend"),
+            mock.patch.object(sound_player, "_iniciar_hilo_sonido"),
+            mock.patch.object(sound_player, "_hilo_sonido", None),
+        )
+        for parche in parches:
+            parche.start()
+            self.addCleanup(parche.stop)
+
+    def test_avisa_el_nombre_aunque_este_silenciado(self):
+        recibidos = []
+        sound_player.escuchar(recibidos.append)
+        sound_player.silenciar_todo(True)
+        sound_player.reproducir("mensaje")
+        sound_player.silenciar_todo(False)
+        sound_player.reproducir("mensaje")
+        self.assertEqual(["mensaje", "mensaje"], recibidos)
+
+    def test_no_avisa_los_sonidos_de_guy(self):
+        recibidos = []
+        sound_player.escuchar(recibidos.append)
+        sound_player.reproducir("guy_campana")
+        self.assertEqual([], recibidos)
+
+    def test_escuchar_none_quita_el_oyente(self):
+        recibidos = []
+        sound_player.escuchar(recibidos.append)
+        sound_player.escuchar(None)
+        sound_player.reproducir("mensaje")
+        self.assertEqual([], recibidos)
+
+    def test_un_oyente_que_lanza_no_impide_el_sonido(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as directorio:
+            ruta = Path(directorio) / "mensaje.wav"
+            ruta.touch()
+            sound_player.cargar({"eventos": {"mensaje": ruta}})
+
+            def oyente(_evento):
+                raise RuntimeError("falló el oyente")
+            sound_player.escuchar(oyente)
+            with mock.patch.object(sound_player, "_reproducir_fallback") as fallback:
+                sound_player.reproducir("mensaje")
+        fallback.assert_called_once_with(ruta)
+
+    def test_avisa_desde_otro_hilo(self):
+        recibidos = []
+
+        def hilo():
+            sound_player.reproducir("mensaje")
+        sound_player.escuchar(recibidos.append)
+        obrero = threading.Thread(target=hilo)
+        obrero.start()
+        obrero.join(2.0)
+        self.assertEqual(["mensaje"], recibidos)
+
+
 if __name__ == "__main__":
     unittest.main()
