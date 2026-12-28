@@ -36,11 +36,18 @@ class _T:
     soft         = wx.Colour(0xDD, 0xEF, 0xEC)  # #DDEFEC  elegido o hover
     off          = wx.Colour(0x8A, 0x98, 0x96)  # #8A9896  apagado
     chosen       = wx.Colour(0xCB, 0xE6, 0xE1)  # #CBE6E1  fila elegida
+    money        = wx.Colour(0xFF, 0xF1, 0xCF)  # #FFF1CF  fondo con dinero
+    money_t      = wx.Colour(0x6B, 0x47, 0x00)  # #6B4700  nota con dinero
+    money_mark   = wx.Colour(0xE0, 0xA2, 0x1B)  # #E0A21B  franja con dinero
+    member       = wx.Colour(0xFB, 0xE9, 0xF1)  # #FBE9F1  fondo de miembro
+    member_t     = wx.Colour(0xA0, 0x2A, 0x63)  # #A02A63  nota de miembro
+    member_mark  = wx.Colour(0xB0, 0x30, 0x6F)  # #B0306F  franja de miembro
 
 
 _ROLES = ("bg", "surface", "field", "text", "dim", "accent", "red",
           "btn", "btn_t", "primary", "primary_t", "edge", "edge_control",
-          "soft", "off", "chosen")
+          "soft", "off", "chosen", "money", "money_t", "money_mark",
+          "member", "member_t", "member_mark")
 
 _CLARA = {rol: getattr(_T, rol) for rol in _ROLES}
 
@@ -63,6 +70,12 @@ _OSCURA = {
     "soft": (0x1F, 0x3B, 0x39),
     "off": (0x74, 0x88, 0x8B),
     "chosen": (0x22, 0x47, 0x43),
+    "money": (0x3A, 0x2F, 0x14),
+    "money_t": (0xFF, 0xD9, 0x8A),
+    "money_mark": (0xE0, 0xA2, 0x1B),
+    "member": (0x3A, 0x22, 0x30),
+    "member_t": (0xF2, 0xA0, 0xC6),
+    "member_mark": (0xD9, 0x67, 0x9D),
 }
 
 
@@ -166,6 +179,9 @@ def poner_fuente_de_lista(control, puntos) -> None:
     control.SetFont(fuente)
     control.InvalidateBestSize()
     setattr(control, _MARCA_LETRA_ELEGIDA, True)
+    if getattr(control, "_medido", False):
+        from guyrapu.ui.skin import listas
+        listas.medir_lista(control)
 
 
 def _alto_minimo_por_lineas(alto: int, alto_antes: int,
@@ -181,12 +197,16 @@ def _alto_minimo_por_lineas(alto: int, alto_antes: int,
 
 
 def _limitar_ancho_de_lista(control) -> None:
-    """Una lista con desplazamiento horizontal no pide el ancho de sus ítems."""
-    if (isinstance(control, wx.ListBox)
-            and control.GetWindowStyle() & wx.LB_HSCROLL):
-        minimo = control.GetMinSize()
-        if minimo.width == -1:
-            control.SetMinSize((1, minimo.height))
+    """Una lista con filas propias no pide el ancho de sus ítems."""
+    if not isinstance(control, wx.ListBox):
+        return
+    if not control.GetWindowStyle() & wx.LB_HSCROLL:
+        from guyrapu.ui.skin import filas
+        if filas.funcion(control) is None:
+            return
+    minimo = control.GetMinSize()
+    if minimo.width == -1:
+        control.SetMinSize((1, minimo.height))
 
 
 def agrandar_letra(control, puntos_sistema: float) -> None:

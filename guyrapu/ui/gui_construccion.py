@@ -30,7 +30,7 @@ from guyrapu.ui.campo_enlace import CampoEnlace
 from guyrapu.ui.chat_vacio import filas_de_chat, poner_linea_vacia
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.gui_redactar import PanelRedactar
-from guyrapu.ui.skin import letra
+from guyrapu.ui.skin import filas, letra
 from guyrapu.ui.tema import _T, _pintar, _tc, _titulo, poner_fuente_de_lista
 from guyrapu.youtube import cuota_pagina
 
@@ -173,7 +173,7 @@ def construir_pagina_chat(frame, parent) -> wx.Panel:
     vs.Add(lbl, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
 
     frame.lb_chat = wx.ListBox(
-        pag, style=wx.LB_SINGLE | wx.LB_HSCROLL, name=_("Chat del directo"))
+        pag, style=filas.estilo(), name=_("Chat del directo"))
     pt = int(frame._config.get("tamanio_fuente_chat", 12))
     poner_fuente_de_lista(frame.lb_chat, pt)
     frame.lb_chat.SetToolTip(

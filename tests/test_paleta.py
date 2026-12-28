@@ -131,6 +131,22 @@ class TestColores(unittest.TestCase):
                 with self.subTest(papel=papel):
                     self.assertEqual(getattr(_T, papel), clara[papel])
 
+    def test_contraste_de_filas_en_las_dos_paletas(self):
+        self.addCleanup(tema.usar_paleta, False)
+        for oscura in (False, True):
+            with self.subTest(oscura=oscura):
+                tema.usar_paleta(oscura)
+                pares = (
+                    (_T.money_t, _T.money),
+                    (_T.text, _T.money),
+                    (_T.member_t, _T.member),
+                    (_T.text, _T.member),
+                    (_T.accent, _T.field),
+                    (_T.dim, _T.field),
+                )
+                for texto, fondo in pares:
+                    self.assertGreaterEqual(_relacion(texto, fondo), 4.5)
+
     def test_boton_principal_usa_primary(self):
         control = mock.Mock()
         with mock.patch.object(tema, "ALTO_CONTRASTE", False):

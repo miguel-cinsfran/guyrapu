@@ -9,9 +9,11 @@ from ctypes import wintypes
 
 import wx
 
-from guyrapu.ui.skin import campos, letra, lienzo
+from guyrapu.core import diagnostico
+from guyrapu.ui.skin import campos, filas, letra, lienzo
 from guyrapu.ui.tema import _T
 
+logger = diagnostico.obtener_logger(__name__)
 _USER32 = None
 
 
@@ -41,11 +43,31 @@ def medir_lista(w) -> None:
         # La letra va antes: al ponerla, Windows vuelve a calcular la fila.
         if not getattr(w, "_letra_elegida", 0):
             w.SetFont(letra.fuente(16))
-        alto = max(w.FromDIP(30), _enviar(w, 0x1A1, 0, None))
+        if filas.funcion(w) is not None:
+            alto = filas.alto(w)
+        else:
+            alto = max(w.FromDIP(30), _enviar(w, 0x1A1, 0, None))
         _enviar(w, 0x1A0, 0, alto)
-        campos.enmarcar(w, 4, 4)
+        if getattr(w, "_marco_sizer", None) is None:
+            campos.enmarcar(w, 4, 4)
     except Exception as exc:
         lienzo.fallo(w, "la lista", exc)
+
+
+def _envolver(dc, texto, ancho):
+    """Parte el texto en renglones que entran en el ancho dado."""
+    renglones = []
+    for parrafo in texto.splitlines() or [""]:
+        actual = ""
+        for palabra in parrafo.split():
+            prueba = f"{actual} {palabra}".strip()
+            if not actual or dc.GetTextExtent(prueba).x <= ancho:
+                actual = prueba
+            else:
+                renglones.append(actual)
+                actual = palabra
+        renglones.append(actual)
+    return renglones
 
 
 def _rect_fila(w, indice):
@@ -87,27 +109,67 @@ def _marca_casilla(w, gc, x, y, marcado) -> None:
             (x + w.FromDIP(13), y + w.FromDIP(6))])
 
 
+def _fila_en_lista(w, indice, casillas):
+    if casillas:
+        return None
+    funcion = filas.funcion(w)
+    if funcion is None:
+        return None
+    try:
+        return funcion(indice)
+    except Exception as exc:
+        if not getattr(w, "_fila_fallo", False):
+            logger.warning("No se pudo armar la fila de la lista: %s", exc)
+            w._fila_fallo = True
+        return None
+
+
+def _explica_vacio(w) -> bool:
+    funcion = getattr(w, "explica_vacio", None)
+    return bool(funcion()) if funcion is not None else False
+
+
 def _pintar_fila_lista(w, dc, gc, tamano, indice, casillas) -> None:
     rect = _rect_fila(w, indice)
     if rect.top > tamano.y:
         return
     activo = w.IsEnabled()
-    if w.IsSelected(indice):
-        _fondo_elegido(w, gc, rect.top, tamano.x - w.FromDIP(4),
-                       rect.bottom - rect.top)
-    x = w.FromDIP(10)
+    fila = _fila_en_lista(w, indice, casillas)
+    if fila is not None:
+        filas.pintar(w, dc, gc, tamano, rect, w.IsSelected(indice), fila)
+        return
+    fuente = w.GetFont() if getattr(w, "_letra_elegida", 0) else letra.fuente(16)
+    dc.SetFont(fuente)
+    x = w.FromDIP(14)
     if casillas:
+        x = w.FromDIP(10)
         marcado = w.IsChecked(indice)
         y = (rect.top + rect.bottom) / 2 - w.FromDIP(9)
         _marca_casilla(w, gc, x, y, marcado)
         x += w.FromDIP(28)
-    dc.SetTextForeground(_T.text if activo else _T.off)
-    desplazamiento = w.GetScrollPos(wx.HORIZONTAL)
-    dc.DrawLabel(
-        w.GetString(indice),
-        wx.Rect(x - desplazamiento, rect.top, w.FromDIP(4000),
-                rect.bottom - rect.top),
-        wx.ALIGN_CENTER_VERTICAL)
+    texto = w.GetString(indice)
+    ancho = max(1, tamano.x - x - w.FromDIP(12))
+    vacio = _explica_vacio(w)
+    lineas = _envolver(dc, texto, ancho) if vacio else None
+    if w.IsSelected(indice) and not vacio:
+        _fondo_elegido(w, gc, rect.top, tamano.x - w.FromDIP(4),
+                       rect.bottom - rect.top)
+    dc.SetTextForeground(
+        (_T.dim if activo else _T.off) if vacio
+        else (_T.text if activo else _T.off))
+    if lineas is None:
+        desplazamiento = w.GetScrollPos(wx.HORIZONTAL)
+        dc.DrawLabel(
+            texto,
+            wx.Rect(x - desplazamiento, rect.top, w.FromDIP(4000),
+                    rect.bottom - rect.top),
+            wx.ALIGN_CENTER_VERTICAL)
+        return
+    y = rect.top + w.FromDIP(4)
+    for linea in lineas:
+        dc.DrawLabel(linea, wx.Rect(x, y, ancho, dc.GetCharHeight()),
+                     wx.ALIGN_CENTER_VERTICAL)
+        y += dc.GetCharHeight()
 
 
 def _dibujar_lista(w, casillas) -> None:
@@ -208,21 +270,8 @@ def _imagen_de_fila(w, dc, rect, indice) -> int:
     return ancho + w.FromDIP(6)
 
 
-def _pintar_fila_tabla(w, dc, gc, tamano, indice) -> None:
-    rect = w.GetItemRect(indice)
-    if rect.y > tamano.y:
-        return
-    activo = w.IsEnabled()
-    elegido = bool(w.GetItemState(indice, wx.LIST_STATE_SELECTED))
-    columnas = max(1, w.GetColumnCount())
-    x = rect.x
-    ancho = (tamano.x - w.FromDIP(4) if columnas == 1
-             else min(tamano.x - w.FromDIP(4), rect.width))
-    if elegido:
-        _fondo_elegido(w, gc, rect.y, ancho, rect.height)
-    dc.SetFont(letra.fuente(16, elegido and en_libro(w)))
-    dc.SetTextForeground(_T.text if activo else _T.off)
-    corre = _imagen_de_fila(w, dc, rect, indice)
+def _pintar_columnas_tabla(w, dc, rect, tamano, indice, x, corre,
+                           columnas) -> None:
     for columna in range(columnas):
         if w.GetColumnCount():
             ancho_columna = w.GetColumnWidth(columna)
@@ -239,6 +288,47 @@ def _pintar_fila_tabla(w, dc, gc, tamano, indice) -> None:
             wx.ALIGN_CENTER_VERTICAL)
         x += ancho_columna
         corre = 0
+
+
+def _pintar_renglones_tabla(w, dc, rect, lineas, corre, ancho) -> None:
+    y = rect.y + w.FromDIP(4)
+    for linea in lineas:
+        dc.DrawLabel(
+            linea, wx.Rect(rect.x + w.FromDIP(14) + corre, y,
+                           max(1, ancho - corre), dc.GetCharHeight()),
+            wx.ALIGN_CENTER_VERTICAL)
+        y += dc.GetCharHeight()
+
+
+def _pintar_fila_tabla(w, dc, gc, tamano, indice) -> None:
+    rect = w.GetItemRect(indice)
+    if rect.y > tamano.y:
+        return
+    activo = w.IsEnabled()
+    elegido = bool(w.GetItemState(indice, wx.LIST_STATE_SELECTED))
+    vacio = _explica_vacio(w)
+    columnas = max(1, w.GetColumnCount())
+    x = rect.x
+    ancho = (tamano.x - w.FromDIP(4) if columnas == 1
+             else min(tamano.x - w.FromDIP(4), rect.width))
+    dc.SetFont(letra.fuente(16, elegido and en_libro(w)))
+    dc.SetTextForeground(
+        (_T.dim if activo else _T.off) if vacio
+        else (_T.text if activo else _T.off))
+    lineas = None
+    ancho_partido = 0
+    if vacio:
+        inicio = rect.x + w.FromDIP(14)
+        ancho_partido = max(1, tamano.x - inicio - w.FromDIP(12))
+        texto = w.GetItemText(indice, 0)
+        lineas = _envolver(dc, texto, ancho_partido)
+    if elegido and not vacio:
+        _fondo_elegido(w, gc, rect.y, ancho, rect.height)
+    corre = _imagen_de_fila(w, dc, rect, indice)
+    if lineas is not None:
+        _pintar_renglones_tabla(w, dc, rect, lineas, corre, ancho_partido)
+        return
+    _pintar_columnas_tabla(w, dc, rect, tamano, indice, x, corre, columnas)
 
 
 def dibujar_tabla(w) -> None:

@@ -9,8 +9,10 @@ from unittest import mock
 import wx
 
 from tests.ventanas_prueba import app_de_prueba, destruir
-from guyrapu.ui import lista_acciones
+from guyrapu.ui import lista_acciones, paleta
 from guyrapu.ui.lista_ctrl import ListaCtrlEnvuelta
+from guyrapu.ui.skin import lienzo
+from guyrapu.ui.tema import _T
 
 
 def _accion(clave, tecla=None, necesita_elemento=True, manejador=None,
@@ -1020,6 +1022,110 @@ class PruebaPonerAlDiaListCtrl(unittest.TestCase):
         self.vacio.poner_al_dia(["a"], [("a", "1")])
         self.assertEqual(self._textos(), ["a"])
         self.assertEqual(self.control.insertadas, [(0, "a")])
+
+
+def _capturar(control):
+    ancho, alto = control.GetSize()
+    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
+    dc = wx.MemoryDC(bitmap)
+    dc.SetBackground(wx.Brush(lienzo.fondo_de(control)))
+    dc.Clear()
+    dc.SetBackgroundMode(wx.TRANSPARENT)
+    gc = wx.GraphicsContext.Create(dc)
+    control._pintar_skin(
+        dc, gc, wx.Size(max(1, ancho), max(1, alto)))
+    del gc
+    dc.SelectObject(wx.NullBitmap)
+    return bitmap.ConvertToImage()
+
+
+def _tiene_color(imagen, color):
+    buscado = (color.Red(), color.Green(), color.Blue())
+    for y in range(imagen.GetHeight()):
+        for x in range(imagen.GetWidth()):
+            pixel = (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                     imagen.GetBlue(x, y))
+            if pixel == buscado:
+                return True
+    return False
+
+
+class PruebaDibujoVacio(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _listbox(self):
+        dialogo = wx.Dialog(None, title="Vacio", size=(320, 200),
+                            name="DialogoVacioLista")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="PanelVacioLista")
+        vs = wx.BoxSizer(wx.VERTICAL)
+        lista = wx.ListBox(panel, style=wx.LB_SINGLE, name="Lista")
+        vacio = lista_acciones.ListaConVacio(lista, "Sin elementos.")
+        vs.Add(lista, 1, wx.EXPAND | wx.ALL, 8)
+        panel.SetSizer(vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        dialogo.Show()
+        dialogo.Layout()
+        wx.Yield()
+        paleta.pintar_ventana(dialogo)
+        wx.Yield()
+        return lista, vacio
+
+    def _tabla(self):
+        dialogo = wx.Dialog(None, title="Vacio tabla", size=(320, 220),
+                            name="DialogoVacioTabla")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="PanelVacioTabla")
+        vs = wx.BoxSizer(wx.VERTICAL)
+        tabla = wx.ListCtrl(
+            panel, style=wx.LC_REPORT | wx.LC_SINGLE_SEL, name="Tabla")
+        tabla.InsertColumn(0, "Columna", width=120)
+        vacio = lista_acciones.ListaConVacio(tabla, "Sin elementos.")
+        vs.Add(tabla, 1, wx.EXPAND | wx.ALL, 8)
+        panel.SetSizer(vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        dialogo.Show()
+        dialogo.Layout()
+        wx.Yield()
+        paleta.pintar_ventana(dialogo)
+        wx.Yield()
+        return tabla, vacio
+
+    def test_lista_vacia_sin_fondo_elegido_ni_barra_y_elegida(self):
+        lista, vacio = self._listbox()
+        vacio.fijar([])
+        self.assertEqual(lista.GetSelection(), 0)
+        self.assertTrue(lista.explica_vacio())
+        imagen = _capturar(lista)
+        self.assertFalse(_tiene_color(imagen, _T.chosen))
+        self.assertFalse(_tiene_color(imagen, _T.accent))
+        vacio.fijar(["Uno"])
+        self.assertEqual(lista.GetSelection(), 0)
+        self.assertFalse(lista.explica_vacio())
+        imagen = _capturar(lista)
+        self.assertTrue(_tiene_color(imagen, _T.chosen))
+        self.assertTrue(_tiene_color(imagen, _T.accent))
+
+    def test_tabla_vacia_sin_fondo_elegido_ni_barra_y_elegida(self):
+        tabla, vacio = self._tabla()
+        vacio.fijar([])
+        self.assertEqual(tabla.GetFirstSelected(), 0)
+        self.assertTrue(tabla.explica_vacio())
+        imagen = _capturar(tabla)
+        self.assertFalse(_tiene_color(imagen, _T.chosen))
+        self.assertFalse(_tiene_color(imagen, _T.accent))
+        vacio.fijar(["Uno"])
+        self.assertEqual(tabla.GetFirstSelected(), 0)
+        self.assertFalse(tabla.explica_vacio())
+        imagen = _capturar(tabla)
+        self.assertTrue(_tiene_color(imagen, _T.chosen))
+        self.assertTrue(_tiene_color(imagen, _T.accent))
 
 
 if __name__ == "__main__":

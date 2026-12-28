@@ -28,12 +28,14 @@ from guyrapu.core.config import (
 )
 from guyrapu.translation import idiomas
 from guyrapu.ui import (
-    comandos_clips, comandos_en_vivo, disparadores_en_vivo, metas_en_vivo,
+    comandos_clips, comandos_en_vivo, disparadores_en_vivo, fila_chat,
+    metas_en_vivo,
 )
 from guyrapu.ui.accesibilidad import anunciar_con_sonido
 from guyrapu.ui.chat_vacio import poner_linea_vacia, sacar_linea_vacia
 from guyrapu.ui.lista_chat import ListaChat, MensajeChat
 from guyrapu.ui.participacion_chat import Participacion
+from guyrapu.ui.skin import filas
 from guyrapu.voice import sound_player as _snd
 
 
@@ -71,6 +73,15 @@ class ControladorChat:
         self._clip_en_curso = False
         self._traducciones = {}
         self.recibidos = 0
+        filas.poner(self.lista, self.fila_dibujada)
+
+    def fila_dibujada(self, indice):
+        """La fila dibujada de un índice, o None para la línea de vacío."""
+        registro = self.modelo.dato_en_fila(indice)
+        if registro is None:
+            return None
+        return fila_chat.fila_de(
+            registro, self._texto_mensaje(registro), self._varios_chats())
 
     def encolar(self, registro: MensajeChat) -> None:
         frame = self.lista.GetTopLevelParent()

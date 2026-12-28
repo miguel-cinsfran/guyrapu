@@ -21190,3 +21190,71 @@ msgstr "Paste a YouTube or TikTok link and press Connect."
 msgid "Conectar a un directo o vídeo"
 msgstr "Connect to a live stream or video"
 
+#. Traductores: nota de la fila del dueño del canal.
+#: guyrapu/ui/fila_chat.py
+msgid "Propietario"
+msgstr "Owner"
+
+#. Traductores: nota de la fila de una cuenta verificada.
+#: guyrapu/ui/fila_chat.py
+msgid "Verificado"
+msgstr "Verified"
+
+#. Traductores: nota de la fila de un miembro del canal.
+#: guyrapu/ui/fila_chat.py
+msgid "Miembro"
+msgstr "Member"
+
+#. Traductores: aviso de varias personas que entraron al directo.
+#: guyrapu/ui/fila_chat.py
+msgid "Entraron al directo"
+msgstr "Joined the live stream"
+
+#. Traductores: aviso de una persona que entró al directo.
+#: guyrapu/ui/fila_chat.py
+msgid "Entró al directo"
+msgstr "Joined the live stream"
+
+#. Traductores: aviso de una caja de superfans enviada al directo.
+#: guyrapu/ui/fila_chat.py
+msgid "Envió una caja de superfans"
+msgstr "Sent a superfan box"
+
+#. Traductores: aviso de un cofre enviado al directo.
+#: guyrapu/ui/fila_chat.py
+msgid "Envió un cofre"
+msgstr "Sent a treasure chest"
+
+#. Traductores: aviso de me gusta; {n} es cuántos dio la persona.
+#: guyrapu/ui/fila_chat.py
+#, python-brace-format
+msgid "Dio 1 me gusta"
+msgid_plural "Dio {n} me gusta"
+msgstr[0] "Sent 1 like"
+msgstr[1] "Sent {n} likes"
+
+#. Traductores: detalle de un sticker con importe.
+#: guyrapu/ui/fila_chat.py
+msgid "Envió un sticker"
+msgstr "Sent a sticker"
+
+#. Traductores: nota de una suscripción de regalo.
+#: guyrapu/ui/fila_chat.py
+msgid "Suscripción de regalo"
+msgstr "Gift subscription"
+
+#. Traductores: nota de un miembro nuevo del canal.
+#: guyrapu/ui/fila_chat.py
+msgid "Miembro nuevo"
+msgstr "New member"
+
+#. Traductores: aviso de que alguien sigue el canal.
+#: guyrapu/ui/fila_chat.py
+msgid "Sigue el canal"
+msgstr "Followed the channel"
+
+#. Traductores: aviso de que alguien compartió el directo.
+#: guyrapu/ui/fila_chat.py
+msgid "Compartió el directo"
+msgstr "Shared the live stream"
+

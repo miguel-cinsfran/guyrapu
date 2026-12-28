@@ -229,6 +229,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "gui_vigilancia_obs.py": (
         "decide qué vigilancias de OBS corren según la configuración; lo usa "
         "la ventana principal y no abre una propia."),
+    "fila_chat.py": (
+        "arma la fila dibujada del chat; no abre ventana propia y la "
+        "recorren las pruebas con wx."),
     "lista_acciones.py": (
         "da teclas y menú a una lista; la recorren los escenarios de las "
         "ventanas que la usen."),

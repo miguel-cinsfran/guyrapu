@@ -39,6 +39,11 @@ def poner_linea_vacia(lista, conectado: bool = False) -> None:
     no mover la selección al conectar o desconectar.
     """
     texto = _(VACIO_CHAT_CONECTADO if conectado else VACIO_CHAT)
+
+    def explica():
+        return lista.GetCount() == 1 and es_linea_vacia(lista.GetString(0))
+
+    lista.explica_vacio = explica
     if lista.GetCount() == 0:
         lista.Append(texto)
         lista.SetSelection(0)

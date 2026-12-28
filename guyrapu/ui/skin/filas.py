@@ -1,0 +1,163 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Filas de dos renglones sobre una lista nativa, sin tocar su texto."""
+
+from __future__ import annotations
+
+from typing import NamedTuple
+
+import wx
+
+from guyrapu.ui import tema
+from guyrapu.ui.skin import iconos_fila, letra, lienzo
+from guyrapu.ui.tema import _T
+
+
+class Fila(NamedTuple):
+    principal: str
+    detalle: str = ""
+    derecha: str = ""
+    marca: str = ""
+    tono: str = ""
+    nota: str = ""
+
+
+def poner(lista, funcion) -> None:
+    """Guarda en la lista la función que arma la fila de cada índice."""
+    setattr(lista, "_fila_skin", funcion)
+
+
+def funcion(lista):
+    """La función que arma las filas de la lista, o None."""
+    return getattr(lista, "_fila_skin", None)
+
+
+def estilo():
+    """Estilo de la lista: sin barra horizontal salvo en contraste alto."""
+    estilo = wx.LB_SINGLE
+    if tema.ALTO_CONTRASTE:
+        estilo |= wx.LB_HSCROLL
+    return estilo
+
+
+def _fuente(w, bajada, negrita=False):
+    puntos = w.GetFont().GetFractionalPointSize()
+    return letra.fuente_en_puntos(max(1.0, puntos - bajada), negrita)
+
+
+def alto(w) -> int:
+    """El alto de dos renglones de la lista más 8 de aire."""
+    dc = wx.ClientDC(w)
+    dc.SetFont(_fuente(w, 0))
+    return 2 * dc.GetCharHeight() + w.FromDIP(8)
+
+
+def _color_de_tono(tono):
+    if tono == "dinero":
+        return _T.money, _T.money_t, _T.money_mark
+    if tono == "miembro":
+        return _T.member, _T.member_t, _T.member_mark
+    if tono == "acento":
+        return None, _T.accent, None
+    return None, _T.dim, None
+
+
+def _fondo(w, gc, rect, tamano, alto_fila, fondo, franja, elegida) -> None:
+    d = w.FromDIP
+    if fondo is not None:
+        lienzo.redondo(gc, d(2), rect.top + d(1), tamano.x - d(4),
+                       alto_fila - d(2), d(6), fondo)
+        lienzo.redondo(gc, d(5), rect.top + d(7), d(3), alto_fila - d(14),
+                       d(3) / 2, franja)
+    if not elegida:
+        return
+    if fondo is not None:
+        lienzo.redondo(gc, d(2), rect.top + d(1), tamano.x - d(4),
+                       alto_fila - d(2), d(6), None, _T.accent, d(2))
+    else:
+        from guyrapu.ui.skin import listas
+        listas._fondo_elegido(w, gc, rect.top, tamano.x - d(4), alto_fila)
+
+
+def _derecha(w, dc, fila, y, linea, tamano, color):
+    d = w.FromDIP
+    fin = tamano.x - d(12)
+    if not fila.derecha:
+        return fin
+    dc.SetFont(_fuente(w, 2))
+    ancho = dc.GetTextExtent(fila.derecha).x
+    x = fin - ancho
+    dc.SetTextForeground(color)
+    dc.DrawLabel(fila.derecha, wx.Rect(x, y, ancho + 2, linea),
+                 wx.ALIGN_CENTER_VERTICAL)
+    return x - d(12)
+
+
+def _acortar(dc, texto, ancho):
+    if ancho <= 0:
+        return ""
+    if dc.GetTextExtent(texto).x <= ancho:
+        return texto
+    return wx.Control.Ellipsize(texto, dc, wx.ELLIPSIZE_END, ancho)
+
+
+def _primera(w, dc, fila, x, fin, y, linea, tinta) -> None:
+    d = w.FromDIP
+    if fila.marca:
+        dc.DrawBitmap(
+            iconos_fila.icono(fila.marca, tinta, d(16)),
+            x, y + (linea - d(16)) // 2, True)
+        x += d(16) + d(6)
+    disponible = max(0, fin - x)
+    dc.SetFont(_fuente(w, 2, fila.tono == "dinero"))
+    ancho_nota = (dc.GetTextExtent(fila.nota).x if fila.nota else 0)
+    negrita = bool(fila.detalle or fila.nota or fila.marca)
+    dc.SetFont(_fuente(w, 1 if negrita else 0, negrita))
+    if fila.nota:
+        margen = max(0, disponible - d(8) - ancho_nota)
+        nombre = _acortar(dc, fila.principal, margen)
+    else:
+        nombre = _acortar(dc, fila.principal, disponible)
+    ancho_nombre = dc.GetTextExtent(nombre).x
+    dc.SetTextForeground(_T.text)
+    dc.DrawLabel(nombre, wx.Rect(x, y, ancho_nombre + 2, linea),
+                 wx.ALIGN_CENTER_VERTICAL)
+    if not fila.nota:
+        return
+    x_nota = x + ancho_nombre + d(8)
+    dc.SetFont(_fuente(w, 2, fila.tono == "dinero"))
+    dc.SetTextForeground(tinta)
+    dc.DrawLabel(fila.nota, wx.Rect(x_nota, y, ancho_nota + 2, linea),
+                 wx.ALIGN_CENTER_VERTICAL)
+
+
+def _detalle(w, dc, fila, y, linea, tamano) -> None:
+    if not fila.detalle:
+        return
+    dc.SetFont(_fuente(w, 0))
+    dc.SetTextForeground(_T.text)
+    ancho = max(1, tamano.x - w.FromDIP(26))
+    texto = wx.Control.Ellipsize(
+        fila.detalle, dc, wx.ELLIPSIZE_END, ancho)
+    dc.DrawLabel(texto, wx.Rect(w.FromDIP(14), y, ancho, linea),
+                 wx.ALIGN_CENTER_VERTICAL)
+
+
+def pintar(w, dc, gc, tamano, rect, elegida, fila) -> None:
+    """Dibuja una fila con tono, marca, nombre, nota, hora y detalle."""
+    alto_fila = rect.bottom - rect.top
+    fondo, tinta, franja = _color_de_tono(fila.tono)
+    _fondo(w, gc, rect, tamano, alto_fila, fondo, franja, elegida)
+    dc.SetFont(_fuente(w, 0))
+    linea = dc.GetCharHeight()
+    if fila.detalle:
+        y = rect.top + (alto_fila - 2 * linea) // 2
+        y_detalle = y + linea
+    else:
+        y = rect.top + (alto_fila - linea) // 2
+        y_detalle = None
+    color_hora = _T.text if fila.tono else _T.dim
+    fin = _derecha(w, dc, fila, y, linea, tamano, color_hora)
+    _primera(w, dc, fila, w.FromDIP(14), fin, y, linea, tinta)
+    if y_detalle is not None:
+        _detalle(w, dc, fila, y_detalle, linea, tamano)

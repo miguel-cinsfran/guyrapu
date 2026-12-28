@@ -55,6 +55,7 @@ class ListaConVacio:
     def __init__(self, lista, texto_vacio):
         self._control = lista if isinstance(lista, wx.ListCtrl) else None
         self._lista = _envuelta(lista)
+        lista.explica_vacio = self.vacia
         self._con_casillas = bool(
             self._control is not None and self._control.HasCheckBoxes())
         self._varias = bool(
