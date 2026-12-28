@@ -50,6 +50,21 @@ class TestFranjaEstado(unittest.TestCase):
         marco.Layout()
         return marco, franja
 
+    def test_sin_detalle_el_titular_queda_centrado_y_el_alto_no_cambia(self):
+        marco, franja = self._crear()
+        marco.Show()
+        franja.mostrar(_estado(), {"outputActive": False}, True)
+        marco.Layout()
+        alto = franja.GetSize().height
+        self.assertTrue(franja._detalle.IsShown())
+        franja.mostrar(None, None, False)
+        marco.Layout()
+        self.assertFalse(franja._detalle.IsShown())
+        self.assertEqual(franja.GetSize().height, alto)
+        titular = franja._titular.GetRect()
+        self.assertAlmostEqual(
+            titular.y + titular.height / 2, alto / 2, delta=1)
+
     def test_el_reloj_avanza_y_se_detiene_al_dejar_de_transmitir(self):
         marco, franja = self._crear()
         marco.Show()
