@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Una fila de rótulo a la izquierda y su campo, para Administrar voces."""
+"""Las filas de Administrar voces, apretadas para entrar en 700 de alto."""
 
 from __future__ import annotations
 
@@ -19,3 +19,9 @@ def fila_campo(padre, etiqueta, fabrica):
              formulario.ETIQUETA_A_CONTROL)
     fila.Add(control, 1, wx.EXPAND)
     return fila, control
+
+
+def agregar_pie(sizer, boton):
+    """Cerrar, pegado a la fila de acciones y con el margen de la ventana."""
+    sizer.AddSpacer(6)
+    sizer.Add(boton, 0, wx.ALIGN_RIGHT | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
