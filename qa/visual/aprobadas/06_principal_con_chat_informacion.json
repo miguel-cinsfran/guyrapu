@@ -5,15 +5,15 @@
   "pagina": "Información",
   "png": "06_principal_con_chat_informacion.png",
   "tamano": [
-    1141,
+    860,
     700
   ],
   "cliente": [
-    1125,
+    844,
     614
   ],
   "tamano_minimo": [
-    1141,
+    761,
     663
   ],
   "pantalla": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        1141,
+        860,
         700
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        1125,
+        844,
         614
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         94,
         10,
-        904,
+        623,
         27
       ],
       "visible": true,
@@ -140,7 +140,7 @@
       "nombre": "Conectar",
       "etiqueta": "Desconectar",
       "rect": [
-        1006,
+        725,
         10,
         109,
         27
@@ -168,7 +168,7 @@
       "nombre": "Transmitir en directo",
       "etiqueta": "Transmitir en directo",
       "rect": [
-        948,
+        667,
         10,
         167,
         27
@@ -198,7 +198,7 @@
       "rect": [
         10,
         47,
-        1105,
+        824,
         20
       ],
       "visible": true,
@@ -226,7 +226,7 @@
       "rect": [
         10,
         77,
-        1105,
+        824,
         527
       ],
       "visible": true,
@@ -254,7 +254,7 @@
       "rect": [
         10,
         77,
-        1105,
+        824,
         312
       ],
       "visible": true,
@@ -282,7 +282,7 @@
       "rect": [
         14,
         105,
-        1097,
+        816,
         280
       ],
       "visible": false,
@@ -338,7 +338,7 @@
       "rect": [
         22,
         141,
-        1081,
+        800,
         159
       ],
       "visible": false,
@@ -366,7 +366,7 @@
       "rect": [
         22,
         308,
-        1081,
+        800,
         69
       ],
       "visible": false,
@@ -478,7 +478,7 @@
       "rect": [
         83,
         308,
-        661,
+        380,
         69
       ],
       "visible": false,
@@ -504,7 +504,7 @@
       "nombre": "Enviar mensaje al chat",
       "etiqueta": "Enviar (conéctate a un directo para escribir en el chat)",
       "rect": [
-        750,
+        469,
         350,
         353,
         27
@@ -534,7 +534,7 @@
       "rect": [
         14,
         105,
-        1097,
+        816,
         280
       ],
       "visible": false,
@@ -644,8 +644,8 @@
       "nombre": "RecargarComentarios",
       "etiqueta": "Recargar comentarios (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)",
       "rect": [
-        317,
-        113,
+        22,
+        140,
         701,
         27
       ],
@@ -673,7 +673,7 @@
       "etiqueta": "Comentarios:",
       "rect": [
         22,
-        148,
+        175,
         90,
         20
       ],
@@ -701,9 +701,9 @@
       "etiqueta": "",
       "rect": [
         22,
-        176,
-        1081,
-        158
+        203,
+        800,
+        104
       ],
       "visible": false,
       "habilitado": true,
@@ -729,7 +729,7 @@
       "etiqueta": "Cargar más (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)",
       "rect": [
         22,
-        350,
+        323,
         639,
         27
       ],
@@ -756,7 +756,7 @@
       "nombre": "ComentarVideo",
       "etiqueta": "Comentar en el vídeo (conéctate a un vídeo para poder comentar)",
       "rect": [
-        667,
+        22,
         350,
         430,
         27
@@ -786,7 +786,7 @@
       "rect": [
         14,
         105,
-        1097,
+        816,
         280
       ],
       "visible": true,
@@ -842,7 +842,7 @@
       "rect": [
         22,
         141,
-        1081,
+        800,
         236
       ],
       "visible": true,
@@ -870,7 +870,7 @@
       "rect": [
         10,
         399,
-        1105,
+        824,
         205
       ],
       "visible": true,
@@ -898,7 +898,7 @@
       "rect": [
         10,
         399,
-        1105,
+        824,
         20
       ],
       "visible": true,
@@ -926,7 +926,7 @@
       "rect": [
         16,
         423,
-        1093,
+        812,
         100
       ],
       "visible": true,
@@ -1150,7 +1150,7 @@
       "rect": [
         76,
         535,
-        957,
+        676,
         24
       ],
       "visible": true,
@@ -1176,7 +1176,7 @@
       "nombre": "Tiempo",
       "etiqueta": "0:00 / 0:00",
       "rect": [
-        1041,
+        760,
         537,
         68,
         20
@@ -1262,7 +1262,7 @@
       "rect": [
         253,
         574,
-        615,
+        334,
         20
       ],
       "visible": true,
@@ -1288,7 +1288,7 @@
       "nombre": "AlternarBotonesReproductor",
       "etiqueta": "Mostrar botones del reproductor",
       "rect": [
-        880,
+        599,
         571,
         229,
         27
@@ -1402,7 +1402,7 @@
       "rect": [
         0,
         614,
-        1125,
+        844,
         27
       ],
       "visible": true,
