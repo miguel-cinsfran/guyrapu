@@ -46,6 +46,10 @@ def aplicar(frame) -> None:
         vigilante = getattr(frame, "_obs_vigilante", None)
         estado = vigilante.estado() if vigilante is not None else None
         prefijo = prefijo_estado(estado)
-    texto = componer(getattr(frame, "_titulo_stream", ""), prefijo)
+    titulo_stream = getattr(frame, "_titulo_stream", "")
+    texto = componer(titulo_stream, prefijo)
     if frame.GetTitle() != texto:
         frame.SetTitle(texto)
+    acomodo = getattr(frame, "_acomodo", None)
+    if acomodo is not None:
+        acomodo.poner_titulo_stream(titulo_stream)

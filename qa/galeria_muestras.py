@@ -117,9 +117,13 @@ def _principal(datos, con_chat=False):
     frame = gui.VentanaPrincipal(None, config, queue.Queue(), stats, worker,
                                  threading.Event())
     if con_chat:
+        frame.txt_url.SetValue("https://www.youtube.com/watch?v=abcdefghijk")
         frame._conectado = True
         frame._mostrar_zona(True)
         frame._set_conectado_ui(True)
+        frame.set_titulo_stream(
+            "Directo de prueba con un título largo que se corta con puntos "
+            "suspensivos al final")
         gui_construccion.fijar_tipo(frame, _("Directo de YouTube"))
         datos.pila.enter_context(mock.patch.object(
             chat_vivo.wx, "CallLater", return_value=mock.Mock()))

@@ -11,6 +11,11 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.core import nombre_msaa
+from guyrapu.ui import titulo_directo
+from guyrapu.ui.accesibilidad import nombre_accesible
+from guyrapu.ui.tema import _T, _pintar
+
 ANCHO_BLOQUE = 520
 ANCHO_REPRODUCTOR = 280
 ANCHO_ESTRECHO = 220
@@ -30,6 +35,7 @@ class Acomodo:
         self._panel = panel
         self._d = panel.FromDIP
         self._titulo, self._rotulo, self._ayuda = titulo, rotulo, ayuda
+        self._botones_lista = tuple(botones)
         # El campo y los botones van en su propio sizer: así el marco que se
         # dibuja alrededor del campo se muda con él.
         self._campo = wx.BoxSizer(wx.VERTICAL)
@@ -38,7 +44,7 @@ class Acomodo:
         for indice, boton in enumerate(botones):
             self._botones.Add(boton, 0, wx.LEFT if indice else 0, self._d(8))
         self.bloque = wx.BoxSizer(wx.VERTICAL)
-        self._fila = None
+        self._filas = []
         self._conectado = None
         self._vs = vs
         self._zona = zona
@@ -48,12 +54,24 @@ class Acomodo:
         self._frame = frame if frame is not None else panel.GetTopLevelParent()
         self._riel = riel
         self._estrecho = None
+        self._titulo_inicio = titulo.GetLabel()
+        self._nombre_inicio = titulo.GetName()
+        self._ayuda_inicio = titulo.GetHelpText()
+        self._tooltip_inicio = titulo.GetToolTip()
+        self._nombre_titulo = None
+        self._titulo_stream = getattr(self._frame, "_titulo_stream", "")
+        self._fuente_rotulo = rotulo.GetFont()
+        self._fuente_rotulo_base = self._fuente_rotulo.GetBaseFont()
+        self._color_rotulo = rotulo.GetForegroundColour()
         if vs is not None:
             vs.Insert(0, self.bloque, 0, wx.EXPAND, 0)
         if zona is not None:
             self._preparar_zona()
         if frame is not None and reproductor is not None:
             frame.Bind(wx.EVT_SIZE, self._al_redimensionar)
+        panel.Bind(wx.EVT_SIZE, self._al_redimensionar_panel)
+        for boton in self._botones_lista:
+            boton.Bind(wx.EVT_SIZE, self._al_redimensionar_boton)
         if vs is not None:
             self.aplicar(False)
 
@@ -74,12 +92,14 @@ class Acomodo:
 
     def _soltar(self):
         """Saca todo del bloque sin destruir los sizers que se reusan."""
+        for fila in self._filas:
+            for sizer in (self._campo, self._botones):
+                fila.Detach(sizer)
+            fila.Clear()
         for sizer in (self._campo, self._botones):
-            (self._fila or self.bloque).Detach(sizer)
-        if self._fila is not None:
-            self._fila.Clear()
+            self.bloque.Detach(sizer)
         self.bloque.Clear()
-        self._fila = None
+        self._filas = []
 
     def aplicar(self, conectado):
         self._ajustar_ancho()
@@ -88,18 +108,77 @@ class Acomodo:
         if self._conectado is not None:
             self._soltar()
         self._conectado = conectado
-        self._titulo.Show(not conectado)
-        (self._en_fila if conectado else self._centrado)()
+        if conectado:
+            if self._frame is not None:
+                self._titulo_stream = getattr(
+                    self._frame, "_titulo_stream", self._titulo_stream)
+            self._titulo.Show(True)
+            self._titulo.SetFont(titulo_directo.fuente(True))
+            self._rotulo.SetFont(self._fuente_rotulo_base)
+            _pintar(self._rotulo, fg=_T.dim)
+            self._preparar_titulo()
+            self._en_fila()
+        else:
+            self._volver_titulo_inicio()
+            self._centrado()
         if self._vs is not None:
             self._aplicar_exterior(conectado)
         if conectado and self._frame is not None:
             from guyrapu.ui import gui_construccion
             gui_construccion._programar_alto_chat(self._frame)
 
+    def _preparar_titulo(self, ancho_client=None):
+        completo = titulo_directo.texto(self._titulo_stream)
+        dc = wx.ClientDC(self._titulo)
+        dc.SetFont(self._titulo.GetFont())
+        mostrado = titulo_directo.recortar(
+            completo, dc, self._ancho_titulo(ancho_client))
+        etiqueta = titulo_directo.escapar(mostrado)
+        cambio = self._titulo.GetLabel() != etiqueta
+        if cambio:
+            self._titulo.SetLabel(etiqueta)
+        if self._nombre_titulo != completo:
+            nombre_accesible(self._titulo, completo)
+            self._nombre_titulo = completo
+        return cambio
+
+    def _volver_titulo_inicio(self):
+        self._titulo.Show(True)
+        self._titulo.SetLabel(self._titulo_inicio)
+        self._titulo.SetFont(titulo_directo.fuente(False))
+        self._titulo.SetName(self._nombre_inicio)
+        self._titulo.SetHelpText(self._ayuda_inicio)
+        if self._tooltip_inicio is None:
+            self._titulo.UnsetToolTip()
+        else:
+            self._titulo.SetToolTip(self._tooltip_inicio)
+        nombre_msaa.quitar(self._titulo.GetHandle())
+        self._nombre_titulo = None
+        self._rotulo.SetFont(self._fuente_rotulo)
+        _pintar(self._rotulo, fg=self._color_rotulo)
+
+    def poner_titulo_stream(self, titulo):
+        """Pone el título nuevo del directo, cortado al ancho disponible."""
+        self._titulo_stream = titulo or ""
+        if self._conectado and self._preparar_titulo():
+            self._panel.Layout()
+
+    def _ancho_titulo(self, ancho_client=None):
+        if ancho_client is None:
+            ancho_client = self._panel.GetClientSize().width
+        ancho = self._ancho_contenido(ancho_client) - self._d(40)
+        visibles = [boton for boton in self._botones_lista
+                    if boton.IsShown()]
+        botones = sum(max(boton.GetSize().width, boton.GetBestSize().width)
+                      for boton in visibles)
+        if len(visibles) > 1:
+            botones += self._d(8) * (len(visibles) - 1)
+        return max(0, ancho - botones - self._d(8))
+
     def _aplicar_exterior(self, conectado):
         item = self._vs.GetItem(self.bloque)
         if conectado:
-            item.SetFlag(wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP)
+            item.SetFlag(wx.EXPAND | wx.LEFT | wx.RIGHT)
             item.SetBorder(self._d(20))
         else:
             item.SetFlag(wx.ALIGN_CENTER_HORIZONTAL | wx.LEFT |
@@ -115,14 +194,19 @@ class Acomodo:
 
     def _en_fila(self):
         self.bloque.SetMinSize((-1, -1))
-        fila = self._fila = wx.BoxSizer(wx.HORIZONTAL)
-        fila.Add(self._rotulo, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT,
-                 self._d(8))
-        fila.Add(self._campo, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT,
-                 self._d(8))
-        fila.Add(self._botones, 0, wx.ALIGN_CENTER_VERTICAL)
-        self.bloque.Add(fila, 0, wx.EXPAND)
-        self.bloque.Add(self._ayuda, 0, wx.EXPAND | wx.TOP, self._d(8))
+        fila_titulo = wx.BoxSizer(wx.HORIZONTAL)
+        fila_titulo.Add(self._titulo, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT,
+                        self._d(8))
+        fila_titulo.Add(self._botones, 0, wx.ALIGN_CENTER_VERTICAL)
+        fila_enlace = wx.BoxSizer(wx.HORIZONTAL)
+        fila_enlace.Add(self._rotulo, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT,
+                        self._d(8))
+        fila_enlace.Add(self._campo, 1, wx.ALIGN_CENTER_VERTICAL)
+        self._filas = [fila_titulo, fila_enlace]
+        self.bloque.AddSpacer(self._d(4))
+        self.bloque.Add(fila_titulo, 0, wx.EXPAND | wx.BOTTOM, self._d(4))
+        self.bloque.Add(fila_enlace, 0, wx.EXPAND)
+        self.bloque.Add(self._ayuda, 0, wx.EXPAND | wx.TOP, self._d(4))
 
     def _centrado(self):
         self.bloque.SetMinSize((self._d(ANCHO_BLOQUE), -1))
@@ -132,8 +216,9 @@ class Acomodo:
         self.bloque.Add(self._ayuda, 0, wx.EXPAND | wx.TOP, self._d(8))
         self.bloque.Add(self._botones, 0, wx.TOP, self._d(16))
 
-    def _ancho_contenido(self):
-        ancho = self._panel.GetClientSize().width
+    def _ancho_contenido(self, ancho=None):
+        if ancho is None:
+            ancho = self._panel.GetClientSize().width
         if self._riel is not None:
             ancho -= self._riel.ancho_visible()
         return ancho
@@ -149,6 +234,21 @@ class Acomodo:
         event.Skip()
         self._ajustar_ancho()
 
+    def _al_redimensionar_panel(self, event):
+        event.Skip()
+        self._ajustar_titulo()
+
+    def _al_redimensionar_boton(self, event):
+        event.Skip()
+        if self._conectado:
+            wx.CallAfter(self._ajustar_titulo)
+
+    def _ajustar_titulo(self, ancho_client=None):
+        if not self._conectado or not getattr(self._frame, "_alive", True):
+            return
+        if self._preparar_titulo(ancho_client):
+            self._panel.Layout()
+
     def _ajustar_ancho(self, ancho=None):
         if ancho is None:
             if self._frame is None:
@@ -156,6 +256,8 @@ class Acomodo:
             ancho = self._frame.GetSize().width
         if self._riel is not None:
             self._riel.ajustar_ancho(ancho)
+        if self._frame is not None:
+            self._ajustar_titulo(self._frame.GetClientSize().width)
         if self._reproductor is None:
             return
         ancho = ancho - (self._riel.ancho_visible()

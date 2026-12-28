@@ -21390,3 +21390,9 @@ msgstr "Ambient sound of the &hills"
 msgid "V&olumen del ambiente:"
 msgstr "Ambient v&olume:"
 
+#. Traductores: título visible de la ventana principal con un directo
+#. conectado que no trae título.
+#: guyrapu/ui/titulo_directo.py
+msgid "Directo conectado"
+msgstr "Live stream connected"
+

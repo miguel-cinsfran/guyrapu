@@ -55,6 +55,7 @@ SUPERFICIES = {
     "chat_buscar.py": "menu_chat",
     "chat_participacion.py": "menu_chat",
     "confirmar_salida.py": "principal",
+    "titulo_directo.py": "principal",
     "titulo_ventana.py": "principal",
     "gui_actualizacion.py": "actualizaciones",
     "gui_actualizar_app.py": "actualizaciones",

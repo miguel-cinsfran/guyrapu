@@ -107,6 +107,54 @@ class TestVentanaConectadaFabrica(unittest.TestCase):
         ambiente.cerrar.assert_called_once_with()
         self.assertIsNone(sound_player._oyente)
 
+    def _conectada(self):
+        frame = self._ventana()
+        frame.ShowWithoutActivating()
+        frame._conectado = True
+        frame._mostrar_zona(True)
+        frame._set_conectado_ui(True)
+        gui.wx.Yield()
+        return frame
+
+    def test_set_titulo_stream_cambia_el_titulo_que_se_ve(self):
+        frame = self._conectada()
+        self.assertEqual(frame._titulo_enlace.GetLabel(),
+                         "Directo conectado")
+        frame.set_titulo_stream("Charla en directo")
+        gui.wx.Yield()
+        self.assertEqual(frame._titulo_enlace.GetLabel(),
+                         "Charla en directo")
+        self.assertEqual(frame._titulo_enlace.GetName(),
+                         "Charla en directo")
+        frame.set_titulo_stream("")
+        gui.wx.Yield()
+        self.assertEqual(frame._titulo_enlace.GetLabel(),
+                         "Directo conectado")
+
+    def test_titulo_largo_se_corta_y_se_reacomoda_al_redimensionar(self):
+        frame = self._ventana()
+        # La ventana es visible pero no activa: el lector no interrumpe.
+        frame.ShowWithoutActivating()
+        frame.SetMaxSize((2000, 1000))
+        frame.SetSize((860, 700))
+        frame._conectado = True
+        frame._mostrar_zona(True)
+        frame._set_conectado_ui(True)
+        gui.wx.Yield()
+        titulo = ("Título de directo " * 8).strip()
+        frame.set_titulo_stream(titulo)
+        gui.wx.Yield()
+        angosto = frame._titulo_enlace.GetLabel()
+        self.assertTrue(angosto.endswith("..."))
+        self.assertLess(len(angosto), len(titulo))
+        self.assertEqual(frame._titulo_enlace.GetName(), titulo)
+        self.assertNotIn("\n", angosto)
+        frame.SetSize((1366, 700))
+        gui.wx.Yield()
+        ancho = frame._titulo_enlace.GetLabel()
+        self.assertTrue(ancho.endswith("..."))
+        self.assertGreater(len(ancho), len(angosto))
+
 
 class TestAltoFilaLista(unittest.TestCase):
 

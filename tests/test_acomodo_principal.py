@@ -152,13 +152,17 @@ class TestAcomodoPrincipal(unittest.TestCase):
         frame.SetSize((1200, 700))
         gui.wx.Yield()
         self._conectar(frame)
-        self.assertFalse(frame._titulo_enlace.IsShown())
+        self.assertTrue(frame._titulo_enlace.IsShown())
         campo = rect_visible(frame.txt_url)
-        self.assertEqual(campo.y, frame.btn_conectar.GetPosition().y)
-        self.assertEqual(campo.height,
-                         frame.btn_conectar.GetSize().height)
+        rotulo = rect_visible(frame._etiqueta_enlace)
+        self.assertAlmostEqual(
+            rotulo.y + rotulo.height / 2,
+            campo.y + campo.height / 2, delta=2)
+        self.assertLess(rotulo.x + rotulo.width, campo.x)
+        self.assertGreater(campo.y,
+                           frame._titulo_enlace.GetPosition().y)
         self.assertGreater(frame.lbl_tipo.GetPosition().y,
-                           frame.btn_conectar.GetPosition().y)
+                           campo.y + campo.height)
         self.assertIs(frame.nb.GetContainingSizer(),
                       frame._rep_panel.GetContainingSizer())
         self.assertLess(frame.nb.GetPosition().x,
@@ -167,6 +171,77 @@ class TestAcomodoPrincipal(unittest.TestCase):
                          frame.FromDIP(280))
         self.assertEqual(frame._rep_panel.GetSizer().GetMinSize().width,
                          frame.FromDIP(280))
+
+    def test_p1_p2_p5_titulo_enlace_y_home_en_tres_anchos(self):
+        frame = self._ventana()
+        frame.SetMaxSize((2000, 1000))
+        titulo = frame._titulo_enlace
+        rotulo = frame._etiqueta_enlace
+        fuente_inicio = letra.fuente(24, True)
+        color_rotulo = rotulo.GetForegroundColour()
+        panel = frame._panel_principal
+        for ancho in (860, 1016, 1366):
+            with self.subTest(ancho=ancho, estado="conectado"):
+                frame.SetSize((ancho, 700))
+                wx.Yield()
+                self._conectar(frame)
+                self.assertTrue(titulo.IsShown())
+                self.assertEqual(titulo.GetLabel(), "Directo conectado")
+                self.assertAlmostEqual(
+                    titulo.GetFont().GetFractionalPointSize(),
+                    letra.fuente(22, True).GetFractionalPointSize(),
+                    places=1)
+                self.assertEqual(titulo.GetFont().GetWeight(),
+                                 wx.FONTWEIGHT_BOLD)
+                if not tema.ALTO_CONTRASTE:
+                    self.assertEqual(titulo.GetForegroundColour(), _T.text)
+                    self.assertEqual(rotulo.GetForegroundColour(), _T.dim)
+                self.assertNotEqual(rotulo.GetFont().GetWeight(),
+                                    wx.FONTWEIGHT_BOLD)
+                self.assertEqual(frame.btn_conectar.GetLabel(),
+                                 "&Desconectar")
+                caja_titulo = titulo.GetRect()
+                caja_boton = frame.btn_conectar.GetRect()
+                self.assertGreater(caja_boton.x, caja_titulo.x)
+                self.assertLess(abs(
+                    (caja_boton.y + caja_boton.height / 2)
+                    - (caja_titulo.y + caja_titulo.height / 2)), 12)
+                self.assertLessEqual(caja_boton.x + caja_boton.width,
+                                     panel.GetClientSize().width)
+                campo = rect_visible(frame.txt_url)
+                caja_rotulo = rect_visible(rotulo)
+                self.assertGreater(caja_rotulo.y, caja_titulo.y)
+                self.assertAlmostEqual(
+                    caja_rotulo.y + caja_rotulo.height / 2,
+                    campo.y + campo.height / 2, delta=2)
+                self.assertLessEqual(caja_rotulo.x + caja_rotulo.width,
+                                     campo.x)
+                self.assertLessEqual(campo.x + campo.width,
+                                     panel.GetClientSize().width)
+                self.assertGreater(frame.lbl_tipo.GetPosition().y,
+                                   campo.y + campo.height)
+            with self.subTest(ancho=ancho, estado="desconectado"):
+                self._desconectar(frame)
+                self.assertTrue(titulo.IsShown())
+                self.assertEqual(titulo.GetLabel(),
+                                 "Conectar a un directo o vídeo")
+                self.assertEqual(
+                    titulo.GetFont().GetFractionalPointSize(),
+                    fuente_inicio.GetFractionalPointSize())
+                self.assertEqual(titulo.GetFont().GetWeight(),
+                                 wx.FONTWEIGHT_BOLD)
+                self.assertEqual(frame.btn_conectar.GetLabel(), "&Conectar")
+                campo = rect_visible(frame.txt_url)
+                self.assertEqual(titulo.GetPosition().x, campo.x)
+                self.assertEqual(titulo.GetPosition().y, frame.FromDIP(48))
+                self.assertEqual(rotulo.GetForegroundColour(), color_rotulo)
+                self.assertEqual(rotulo.GetFont().GetWeight(),
+                                 wx.FONTWEIGHT_BOLD)
+            with self.subTest(ancho=ancho, estado="de_nuevo_conectado"):
+                self._conectar(frame)
+                self.assertEqual(titulo.GetLabel(), "Directo conectado")
+                self.assertEqual(frame.btn_conectar.GetLabel(),
+                                 "&Desconectar")
 
     def test_la_ayuda_se_parte_antes_del_borde_con_y_sin_columna(self):
         frame = self._ventana()
@@ -187,14 +262,20 @@ class TestAcomodoPrincipal(unittest.TestCase):
         visibles_sin = self._visibles(panel)
         self.assertTrue(frame._titulo_enlace.IsShown())
         self._conectar(frame)
-        self.assertFalse(frame._titulo_enlace.IsShown())
+        self.assertTrue(frame._titulo_enlace.IsShown())
+        self.assertEqual(frame._titulo_enlace.GetLabel(),
+                         "Directo conectado")
         visibles_con = self._visibles(panel)
         self.assertNotEqual(visibles_sin, visibles_con)
         self._desconectar(frame)
         self.assertTrue(frame._titulo_enlace.IsShown())
+        self.assertEqual(frame._titulo_enlace.GetLabel(),
+                         "Conectar a un directo o vídeo")
         self.assertEqual(self._visibles(panel), visibles_sin)
         self._conectar(frame)
-        self.assertFalse(frame._titulo_enlace.IsShown())
+        self.assertTrue(frame._titulo_enlace.IsShown())
+        self.assertEqual(frame._titulo_enlace.GetLabel(),
+                         "Directo conectado")
         self.assertEqual(self._visibles(panel), visibles_con)
         self.assertEqual([id(control) for control in _controles(panel)],
                          antes_ids)
