@@ -28,6 +28,7 @@ from guyrapu.ui.skin import letra
 from guyrapu.ui.tema import _T
 from guyrapu.ui import gui_aplicar_preferencias
 from guyrapu.ui import gui_preferencias
+from guyrapu.ui import entradas_preferencias
 from guyrapu.ui import preferencias_cola
 from guyrapu.ui import preferencias_conexion
 from guyrapu.ui import preferencias_descargas
@@ -1273,7 +1274,7 @@ class TestCuadroSinPaginasPropias(unittest.TestCase):
 
     def test_las_seis_paginas_se_registran_con_externa(self):
         arbol = ast.parse(
-            Path(gui_preferencias.__file__).read_text(encoding="utf-8"))
+            Path(entradas_preferencias.__file__).read_text(encoding="utf-8"))
         registradas = {
             nodo.args[0].value: nodo.args[1].id
             for nodo in ast.walk(arbol)

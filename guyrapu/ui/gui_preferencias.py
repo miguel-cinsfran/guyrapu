@@ -8,8 +8,6 @@ construidas con `config.guardar_opciones` y actualiza la config en memoria.
 
 from __future__ import annotations
 
-from functools import partial
-
 import wx
 
 from guyrapu.core import avisos_preferencias
@@ -22,6 +20,7 @@ from guyrapu.core import paths
 from guyrapu.core.ini_tipado import separar_por_comas
 from guyrapu.core.idioma import _
 from guyrapu.ui import atajos_captura, ayuda_manual, confirmar
+from guyrapu.ui import entradas_preferencias
 from guyrapu.ui import gui_aplicar_preferencias
 from guyrapu.voice import sound_player as _snd
 from guyrapu.ui.gui import _T, _tc, nombre_accesible
@@ -29,27 +28,15 @@ from guyrapu.ui.libro_perezoso import LibroPerezoso
 from guyrapu.ui import paleta
 from guyrapu.ui.preferencias_comun import (
     ajustar_ancho_categorias, alto_minimo_de_preferencias, armar_dialogo,
-    crear_panel, fila_label, poner_titulo)
-from guyrapu.ui.preferencias_api import PaginaApi
-from guyrapu.ui.preferencias_tiktok import PaginaTikTok
-from guyrapu.ui.preferencias_atajos import PaginaAtajos
-from guyrapu.ui.preferencias_general import OPCIONES_GENERAL, PaginaGeneral, ofrecer_reinicio
-from guyrapu.ui.preferencias_transmision import PaginaTransmision
-from guyrapu.ui.preferencias_camara import PaginaCamara
-from guyrapu.ui.preferencias_musica import OPCIONES_MUSICA, PaginaMusica
-from guyrapu.ui.preferencias_descargas import PaginaDescargasPreferencias
-from guyrapu.ui.preferencias_lectura import OPCIONES_LECTURA, PaginaLectura
-from guyrapu.ui.preferencias_eventos import OPCIONES_EVENTOS, PaginaEventos
-from guyrapu.ui.preferencias_ia import PaginaIA
-from guyrapu.ui.preferencias_mcp import PaginaMCP
-from guyrapu.ui.preferencias_sonidos import PaginaSonidos
-from guyrapu.ui.preferencias_voz import PaginaVoz
-from guyrapu.ui.preferencias_interfaz import OPCIONES_INTERFAZ, PaginaInterfaz
-from guyrapu.ui.preferencias_cola import OPCIONES_COLA, PaginaCola
-from guyrapu.ui.preferencias_conexion import OPCIONES_CONEXION, PaginaConexion
-from guyrapu.ui.preferencias_reproductor import OPCIONES_REPRODUCTOR, PaginaReproductor
-from guyrapu.ui.preferencias_estado import PaginaEstado
-from guyrapu.ui.preferencias_filtros import PaginaFiltros
+    poner_titulo)
+from guyrapu.ui.preferencias_general import OPCIONES_GENERAL, ofrecer_reinicio
+from guyrapu.ui.preferencias_musica import OPCIONES_MUSICA
+from guyrapu.ui.preferencias_lectura import OPCIONES_LECTURA
+from guyrapu.ui.preferencias_eventos import OPCIONES_EVENTOS
+from guyrapu.ui.preferencias_interfaz import OPCIONES_INTERFAZ
+from guyrapu.ui.preferencias_cola import OPCIONES_COLA
+from guyrapu.ui.preferencias_conexion import OPCIONES_CONEXION
+from guyrapu.ui.preferencias_reproductor import OPCIONES_REPRODUCTOR
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -156,53 +143,7 @@ class PreferenciasDialog(wx.Dialog):
         self.lista_categorias.SetFocus()
 
     def _entradas(self):
-        def externa(atributo, clase, argumentos=()):
-            return partial(self._pagina_de, atributo, clase, argumentos)
-        entradas = (
-            (_(categorias_preferencias.GENERAL),
-             externa("pagina_general", PaginaGeneral, (self,))),
-            (_(categorias_preferencias.INTERFAZ),
-             externa("pagina_interfaz", PaginaInterfaz)),
-            (_(categorias_preferencias.SONIDOS),
-             externa("pagina_sonidos", PaginaSonidos)),
-            (_(categorias_preferencias.ATAJOS),
-             externa("pagina_atajos", PaginaAtajos, (self, self._config))),
-            (_(categorias_preferencias.VOCES),
-             externa("pagina_voz", PaginaVoz, (self, self._config))),
-            (_(categorias_preferencias.LECTURA),
-             externa("pagina_lectura", PaginaLectura,
-                     (self._config, fila_label, crear_panel))),
-            (_(categorias_preferencias.COLA_DE_LECTURA),
-             externa("pagina_cola", PaginaCola, (self._config,))),
-            (_(categorias_preferencias.EVENTOS_DEL_DIRECTO),
-             externa("pagina_eventos", PaginaEventos,
-                     (self._config, fila_label, crear_panel))),
-            (_(categorias_preferencias.FILTROS),
-             externa("pagina_filtros", PaginaFiltros, (self._config,))),
-            (_(categorias_preferencias.ESTADO),
-             externa("pagina_estado", PaginaEstado, (self._config,))),
-            (_(categorias_preferencias.CONEXION),
-             externa("pagina_conexion", PaginaConexion)),
-            (_(CATEGORIA_YOUTUBE), externa("pagina_api", PaginaApi, (self,))),
-            (_(categorias_preferencias.TIKTOK),
-             externa("pagina_tiktok", PaginaTikTok, (self,))),
-            (_(categorias_preferencias.INTELIGENCIA_ARTIFICIAL),
-             externa("pagina_ia", PaginaIA, (self, self._ruta))),
-            (_(categorias_preferencias.APLICACIONES_DE_IA),
-             externa("pagina_mcp", PaginaMCP, (self._config,))),
-            (_(categorias_preferencias.OBS),
-             externa("pagina_transmision", PaginaTransmision,
-                     (self, self._config))),
-            (_(categorias_preferencias.CAMARA),
-             externa("pagina_camara", PaginaCamara, (self, self._config))),
-            (_(categorias_preferencias.REPRODUCTOR),
-             externa("pagina_reproductor", PaginaReproductor)),
-            (_(categorias_preferencias.MUSICA),
-             externa("pagina_musica", PaginaMusica, (self, self._config))),
-            (_(categorias_preferencias.DESCARGAS),
-             externa("pagina_descargas", PaginaDescargasPreferencias)),
-        )
-        return tuple((titulo, self._envolver(titulo, fabrica)) for titulo, fabrica in entradas)
+        return entradas_preferencias.entradas(self)
 
     def _envolver(self, titulo, fabrica):
         def armar(parent):

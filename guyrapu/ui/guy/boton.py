@@ -12,18 +12,16 @@ from guyrapu.ui import tema
 from guyrapu.ui.guy import (
     dibujo, enlace, estados, lapacho, momento, movimiento, reacciones)
 from guyrapu.ui.guy.cielo import Cielo, _animaciones_activas
+from guyrapu.ui.guy.medidor import INTERVALO_LENTO, Medidor
 from guyrapu.ui.guy.ritmo import Ritmo, Sonido
 from guyrapu.ui.guy.vida import (
     FAMILIA_DE_SONIDO, LARGOS, NINGUNO, SIN_CONEXION, TODO, Vida,
     demora_del_sonido)
 
 INTERVALO = 33
-INTERVALO_LENTO = 66
 PARPADEO_MS = 160
 PARPADEO_MIN = 3.0
 PARPADEO_MAX = 6.0
-UMBRAL_LENTO_MS = 25.0
-MUESTRAS_LENTO = 10
 
 
 class BotonGuy(wx.Button):
@@ -59,7 +57,7 @@ class BotonGuy(wx.Button):
         self._otro = None
         self._enlace = enlace.Enlace()
         self._intervalo = INTERVALO
-        self._muestras = []
+        self._medidor = Medidor()
         self._parpadeando = False
         self._fin_parpadeo = None
         self._proximo_parpadeo = None
@@ -386,14 +384,6 @@ class BotonGuy(wx.Button):
         dc = wx.PaintDC(self)
         dc.DrawBitmap(mapa, 0, 0)
         if self._gesto is not None:
-            self._medir_cuadro((time.perf_counter() - inicio) * 1000)
-
-    def _medir_cuadro(self, ms):
-        self._muestras.append(ms)
-        del self._muestras[:-MUESTRAS_LENTO]
-        if (len(self._muestras) == MUESTRAS_LENTO
-                and sum(self._muestras) / MUESTRAS_LENTO > UMBRAL_LENTO_MS
-                and self._intervalo != INTERVALO_LENTO):
-            self._intervalo = INTERVALO_LENTO
-            if self._gesto is not None:
+            if self._medidor.medir((time.perf_counter() - inicio) * 1000):
+                self._intervalo = INTERVALO_LENTO
                 self._reloj_animacion.Start(self._intervalo)

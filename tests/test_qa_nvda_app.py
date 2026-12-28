@@ -301,7 +301,8 @@ class TestVentanas(unittest.TestCase):
         from guyrapu.ui import gui_preferencias
 
         falso = SimpleNamespace(
-            _envolver=lambda fabrica: fabrica, _pagina_de=lambda *args: None,
+            _envolver=lambda _titulo, fabrica: fabrica,
+            _pagina_de=lambda *args: None,
             _config={}, _ruta="", _pag_interfaz=None, _pag_cola=None,
             _pag_filtros=None, _pag_estado=None, _pag_conexion=None,
             _pag_reproductor=None)

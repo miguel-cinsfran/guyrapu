@@ -32,6 +32,7 @@ SUPERFICIES = {
     "guy/luciernaga.py": "principal",
     "guy/luna.py": "principal",
     "guy/momento.py": "principal",
+    "guy/medidor.py": "principal",
     "guy/movimiento.py": "principal",
     "guy/pintor.py": "principal",
     "guy/plumaje.py": "principal",
@@ -199,6 +200,7 @@ SUPERFICIES = {
     "preferencias_reproductor.py": "preferencias",
     "preferencias_estado.py": "preferencias",
     "preferencias_filtros.py": "preferencias",
+    "entradas_preferencias.py": "preferencias",
     "voces_ventana.py": "preferencias",
     "paleta.py": "actualizaciones",
 }
