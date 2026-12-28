@@ -5182,7 +5182,7 @@
       "rect": [
         246,
         244,
-        394,
+        797,
         30
       ],
       "visible": false,
@@ -5208,9 +5208,9 @@
       "nombre": "EliminarURLs",
       "etiqueta": "Omitir enlaces al leer",
       "rect": [
-        648,
-        244,
-        394,
+        246,
+        286,
+        797,
         30
       ],
       "visible": false,
@@ -5237,7 +5237,7 @@
       "etiqueta": "Longitud máxima del mensaje (caracteres):",
       "rect": [
         246,
-        286,
+        328,
         307,
         24
       ],
@@ -5265,7 +5265,7 @@
       "etiqueta": "",
       "rect": [
         256,
-        317,
+        359,
         76,
         31
       ],
@@ -5293,7 +5293,7 @@
       "etiqueta": "Leer los mensajes recientes con:",
       "rect": [
         246,
-        363,
+        405,
         236,
         24
       ],
@@ -5321,7 +5321,7 @@
       "etiqueta": "",
       "rect": [
         246,
-        391,
+        433,
         797,
         36
       ],
@@ -5349,7 +5349,7 @@
       "etiqueta": "Usar atajos del chat en cualquier aplicación",
       "rect": [
         246,
-        439,
+        481,
         797,
         30
       ],
@@ -5377,7 +5377,7 @@
       "etiqueta": "Traducir chat",
       "rect": [
         246,
-        481,
+        523,
         797,
         30
       ],
@@ -5405,7 +5405,7 @@
       "etiqueta": "Traducir:",
       "rect": [
         246,
-        523,
+        565,
         63,
         24
       ],
@@ -5433,7 +5433,7 @@
       "etiqueta": "",
       "rect": [
         246,
-        551,
+        593,
         797,
         36
       ],
@@ -5461,7 +5461,7 @@
       "etiqueta": "Idioma original:",
       "rect": [
         246,
-        599,
+        641,
         111,
         24
       ],
@@ -5489,7 +5489,7 @@
       "etiqueta": "",
       "rect": [
         246,
-        627,
+        669,
         797,
         36
       ],
@@ -5517,7 +5517,7 @@
       "etiqueta": "Traducir al:",
       "rect": [
         246,
-        675,
+        717,
         79,
         24
       ],
@@ -5545,7 +5545,7 @@
       "etiqueta": "",
       "rect": [
         246,
-        703,
+        745,
         797,
         36
       ],
