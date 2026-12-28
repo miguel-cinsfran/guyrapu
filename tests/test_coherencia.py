@@ -368,6 +368,7 @@ def _pares_leidos_en_config():
     leidos = set()
     arboles = (_arbol("guyrapu/core/config.py"),
                 _arbol("guyrapu/core/config_descargas.py"),
+                _arbol("guyrapu/core/config_guy.py"),
                 _arbol("guyrapu/core/config_musica.py"),
                 _arbol("guyrapu/core/config_lectura.py"),
                 _arbol("guyrapu/core/config_transmision.py"),
@@ -456,6 +457,7 @@ def _pares_con_control():
         "guyrapu/ui/preferencias_transmision.py",
         "guyrapu/ui/preferencias_camara.py",
         "guyrapu/ui/preferencias_interfaz.py",
+        "guyrapu/ui/preferencias_guy.py",
         "guyrapu/ui/preferencias_cola.py",
         "guyrapu/ui/preferencias_conexion.py",
         "guyrapu/ui/preferencias_reproductor.py",
@@ -474,7 +476,7 @@ def _pares_con_control():
                         "OPCIONES_INTERFAZ", "OPCIONES_COLA",
                         "OPCIONES_CONEXION", "OPCIONES_REPRODUCTOR",
                         "CONTROLES_INTERFAZ", "CONTROLES_CONEXION",
-                        "CONTROLES_REPRODUCTOR"):
+                        "CONTROLES_REPRODUCTOR", "OPCIONES_GUY"):
                     tablas[destino.id] = nodo.value
     for tabla in tablas.values():
         con_control.update(_filas_de_tabla(tabla, tablas))

@@ -21338,3 +21338,55 @@ msgstr "Untitled"
 msgid "Clip"
 msgstr "Clip"
 
+#: guyrapu/core/ajustes_categorias/guy.py guyrapu/ui/preferencias_guy.py
+msgid "Mostrar a Guy"
+msgstr "Show Guy"
+
+#: guyrapu/core/ajustes_categorias/guy.py guyrapu/ui/preferencias_guy.py
+msgid "Movimientos"
+msgstr "Movements"
+
+#: guyrapu/core/ajustes_categorias/guy.py
+msgid "Anunciar lo que hace por su cuenta"
+msgstr "Announce what he does on his own"
+
+#: guyrapu/core/ajustes_categorias/guy.py
+msgid "Sonido ambiente del monte"
+msgstr "Ambient sound of the hills"
+
+#: guyrapu/core/ajustes_categorias/guy.py guyrapu/ui/preferencias_guy.py
+msgid "Volumen del ambiente"
+msgstr "Ambient volume"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "Por su cuenta y al activarlo"
+msgstr "On his own and when activated"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "Solo al activarlo"
+msgstr "Only when activated"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "&Mostrar a Guy"
+msgstr "Show &Guy"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "Mo&vimientos:"
+msgstr "Mo&vements:"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "So&nidos:"
+msgstr "Sou&nds:"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "&Anunciar lo que hace por su cuenta"
+msgstr "&Announce what he does on his own"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "&Sonido ambiente del monte"
+msgstr "Ambient sound of the &hills"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "V&olumen del ambiente:"
+msgstr "Ambient v&olume:"
+

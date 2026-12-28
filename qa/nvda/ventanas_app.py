@@ -22,6 +22,7 @@ from guyrapu.ui.busqueda_lista import buscar_prefijo
 PAGINAS_PREFERENCIAS = (
     _("General"),
     _("Interfaz"),
+    _("Guy"),
     _("Sonidos"),
     _("Atajos"),
     _("Voces"),
@@ -110,6 +111,7 @@ def _acciones_sonidos():
 # páginas y primero; `extra` agrega lo propio de cada una.
 _PAGINAS_SIMPLES = {
     "preferencias_interfaz": ("Tamaño de letra del chat (8 a 24):", "Interfaz"),
+    "preferencias_guy": ("Mostrar a Guy", "Guy"),
     "preferencias_voces": ("Motor de voz:", "Voces"),
     "preferencias_lectura": ("Nombre y mensaje", "Lectura"),
     "preferencias_cola_de_lectura": (
@@ -324,6 +326,7 @@ VENTANAS = (
     _cuadro_de("Música > Elegir música…", _("Música"), "lista_musica",
                "Nueva lista…", "Nueva lista", "Nombre de la lista", "alt+l"),
     _pagina("preferencias_interfaz"),
+    _pagina("preferencias_guy"),
     {
         "nombre": "preferencias_sonidos",
         "menu": "Herramientas > Preferencias",

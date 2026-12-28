@@ -11,7 +11,7 @@ opciones visibles de [ui].
 
 from __future__ import annotations
 
-from guyrapu.core import avisos_tiktok, plataformas, rutas_escena
+from guyrapu.core import avisos_tiktok, config_guy, plataformas, rutas_escena
 from guyrapu.core.catalogo_ajustes import entero
 from guyrapu.core.ini_tipado import leer_entero, leer_texto, leer_booleano
 from guyrapu.obs import disenos_chat, disenos_chat_propios
@@ -114,6 +114,7 @@ def opciones_ui(p) -> dict:
         "reproductor_solo_audio": leer_booleano(p, "ui", "reproductor_solo_audio"),
         "mostrar_botones_reproductor": leer_booleano(p, "ui", "mostrar_botones_reproductor"),
         "interaccion_pagina": leer_texto(p, "ui", "interaccion_pagina"),
+        **config_guy.opciones_guy(p),
     }
 
 

@@ -37,7 +37,7 @@ class RielBase(unittest.TestCase):
         parche.start()
         self.addCleanup(parche.stop)
 
-    def _ventana(self, **worker_extra):
+    def _ventana(self, configuracion_extra=None, **worker_extra):
         configuracion = {
             "atajos_raw": {}, "filtro_activo": "todos",
             "mostrar_botones_reproductor": True,
@@ -45,6 +45,8 @@ class RielBase(unittest.TestCase):
             "mostrar_total_superchats": True, "overlay_activo": False,
             "programados_activo": False, "tamanio_fuente_chat": 12,
         }
+        if configuracion_extra:
+            configuracion.update(configuracion_extra)
         stats = SimpleNamespace(leidos=0, superchats=0, descartados=0)
         worker = SimpleNamespace(
             get_rate=lambda: 0, get_volume=lambda: 100,
@@ -377,6 +379,119 @@ class TestRielTabYAncho(RielBase):
             self.assertEqual(r.guy.GetLabel(), "Guy: sin conexión")
             self.assertFalse(any(hasattr(b, "_pintar_skin")
                                  for b in r.botones))
+
+
+class TestRielGuy(RielBase):
+
+    def _aplicar(self, frame, **cambios):
+        from guyrapu.ui import guy_en_la_app
+        frame._config.update(cambios)
+        frame._riel.aplicar_opciones(
+            guy_en_la_app.opciones_desde_config(frame._config))
+
+    def test_p2_sin_guy_sale_del_dibujo_del_tab_y_vuelve(self):
+        frame = self._ventana()
+        r = frame._riel
+        guy = r.guy
+        self._aplicar(frame, guy_mostrar=False)
+        wx.Yield()
+        self.assertFalse(guy.IsEnabled())
+        self.assertTrue(r.panel_guy.IsShown())
+        self.assertTrue(r.estado.IsShown())
+        self.assertTrue(r.voz.IsShown())
+        self.assertNotIn(guy.GetName(), self._recorrido(frame))
+        from guyrapu.ui.guy import boton as modulo_boton
+        mapa = guy._dibujar_mapa(236, 212)
+        pose = guy._pose_actual()
+        par, desde, t = guy._cielo.ver(modulo_boton.time.monotonic())
+        esperada = guy._dibujo.mapa_escena(
+            236, 212, pose, par, desde, t, guy._color, guy._otro)
+        self.assertEqual(mapa.ConvertToImage().GetData(),
+                         esperada.ConvertToImage().GetData())
+        self._aplicar(frame, guy_mostrar=True)
+        wx.Yield()
+        self.assertTrue(guy.IsEnabled())
+        self.assertIn(guy.GetName(), self._recorrido(frame))
+        mapa = guy._dibujar_mapa(236, 212)
+        self.assertNotEqual(mapa.ConvertToImage().GetData(),
+                            esperada.ConvertToImage().GetData())
+        self.assertTrue(guy._reloj_ocio.IsRunning())
+
+    def test_p2_si_tenia_el_foco_pasa_al_cuadro_del_enlace(self):
+        frame = self._ventana()
+        r = frame._riel
+        r.guy.SetFocus()
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), r.guy)
+        self._aplicar(frame, guy_mostrar=False)
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), frame.txt_url)
+
+    def test_p2_sin_guy_no_suena_no_se_mueve_ni_anuncia(self):
+        anuncios, sonidos = [], []
+        with mock.patch.object(riel, "anunciar", anuncios.append), \
+                mock.patch.object(riel._snd, "reproducir", sonidos.append):
+            frame = self._ventana()
+        r = frame._riel
+        guy = r.guy
+        self._aplicar(frame, guy_mostrar=False)
+        wx.Yield()
+        anuncios.clear()
+        self._pulsar(guy)
+        guy._al_ocio(None)
+        self.assertIsNone(guy.reaccionar("regalo", 1000.0))
+        self.assertEqual([], anuncios)
+        self.assertEqual([], sonidos)
+        self.assertIsNone(guy._gesto)
+        self.assertFalse(guy._reloj_ocio.IsRunning())
+        self.assertFalse(guy._reloj_animacion.IsRunning())
+
+    def test_p8_al_abrir_aplica_la_configuracion_de_guy(self):
+        frame = self._ventana(configuracion_extra={
+            "guy_mostrar": False,
+            "guy_movimientos": "al_tocar",
+            "guy_sonidos": "ninguno",
+            "guy_anunciar": True,
+            "guy_ambiente": True,
+            "guy_volumen_ambiente": 30,
+        })
+        r = frame._riel
+        op = r._guy_app.opciones
+        self.assertIs(op.mostrar, False)
+        self.assertEqual(op.movimiento, "al_tocar")
+        self.assertIs(op.sonidos_solos, False)
+        self.assertIs(op.sonidos_al_tocar, False)
+        self.assertIs(op.anunciar, True)
+        self.assertIs(op.ambiente, True)
+        self.assertEqual(op.volumen_ambiente, 0.3)
+        self.assertFalse(r.guy.IsEnabled())
+        self.assertEqual(r.guy._movimiento, "al_tocar")
+        self.assertEqual(r.guy._vida.movimiento, "al_tocar")
+        self.assertFalse(r.guy._reloj_ocio.IsRunning())
+
+    def test_p5_el_gesto_espontaneo_anuncia_su_texto(self):
+        from guyrapu.ui.guy import boton as modulo_boton
+        frame = self._ventana()
+        guy = frame._riel.guy
+        anuncios = []
+        self._aplicar(frame, guy_anunciar=True)
+        with mock.patch.object(
+                modulo_boton, "_animaciones_activas", return_value=True), \
+                mock.patch.object(guy, "_en_pantalla", return_value=True), \
+                mock.patch.object(guy, "_puede_anunciar_solo",
+                                  return_value=True), \
+                mock.patch.object(guy, "_anunciar", anuncios.append), \
+                mock.patch.object(guy._vida, "esperar",
+                                  return_value=("ladear", 12.0)), \
+                mock.patch.object(modulo_boton, "time") as reloj:
+            reloj.monotonic.return_value = 1000.0
+            reloj.perf_counter.return_value = 1000.0
+            guy._proxima_espera = 1000.0
+            guy._proximo_parpadeo = 2000.0
+            guy._fin_parpadeo = None
+            guy._al_ocio(None)
+        self.assertEqual(1, len(anuncios))
+        self.assertIn(anuncios[0], textos.TEXTOS["ladear"])
 
 
 if __name__ == "__main__":

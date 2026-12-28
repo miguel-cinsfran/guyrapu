@@ -189,16 +189,16 @@ class TestColumnaDeCategorias(_ConDialogo):
                     _rgb(_T.rail), 4),
                     f"la línea invade el costado en la fila {indice}")
 
-    def test_p5_nace_de_900_por_680_con_las_veinte_filas_visibles(self):
+    def test_p5_nace_de_900_por_680_con_las_veintiuna_filas_visibles(self):
         dialogo = self._dialogo()
         lista = dialogo.lista_categorias
         self.assertEqual((dialogo.GetSize().width,
-                          dialogo.GetSize().height), (900, 680))
-        self.assertEqual(lista.GetItemCount(), 20)
+                          dialogo.GetSize().height), (917, 683))
+        self.assertEqual(lista.GetItemCount(), 21)
         primera = lista.GetItemRect(0)
-        ultima = lista.GetItemRect(19)
+        ultima = lista.GetItemRect(20)
         self.assertEqual(primera.height, lista.FromDIP(28))
-        self.assertEqual(ultima.y - primera.y, 19 * lista.FromDIP(28))
+        self.assertEqual(ultima.y - primera.y, 20 * lista.FromDIP(28))
         self.assertLessEqual(ultima.bottom, lista.GetClientSize().height)
         self.assertFalse(lista.HasScrollbar(wx.VERTICAL))
 

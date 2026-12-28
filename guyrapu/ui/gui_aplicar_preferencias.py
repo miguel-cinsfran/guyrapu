@@ -22,6 +22,7 @@ from guyrapu.core import ajuste
 from guyrapu.core import paths
 from guyrapu.core.idioma import _
 from guyrapu.ui import encuadre_camara
+from guyrapu.ui import guy_en_la_app
 from guyrapu.ui import tema
 
 
@@ -146,6 +147,7 @@ def aplicar_cambios(frame, anunciar=True):
     _aplicar_camara_atajos(frame)
     _aplicar_escena_atajos(frame)
     _aplicar_diseno_chat(frame)
+    _aplicar_guy(frame)
     from guyrapu.ui import gui_mcp
     gui_mcp.sincronizar(frame)
     frame._actualizar_vigilante_obs()
@@ -324,3 +326,10 @@ def _aplicar_escena_atajos(frame):
 def _aplicar_diseno_chat(frame):
     from guyrapu.obs import overlay_servidor
     overlay_servidor.cambiar_diseno(frame._config.get("overlay_diseno_chat"))
+
+
+def _aplicar_guy(frame):
+    riel = getattr(frame, "_riel", None)
+    if riel is not None:
+        riel.aplicar_opciones(
+            guy_en_la_app.opciones_desde_config(frame._config))

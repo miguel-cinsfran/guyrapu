@@ -13,6 +13,7 @@ from guyrapu.core.idioma import N_
 
 GENERAL = N_("General")
 INTERFAZ = N_("Interfaz")
+GUY = N_("Guy")
 SONIDOS = N_("Sonidos")
 ATAJOS = N_("Atajos")
 VOCES = N_("Voces")
@@ -33,7 +34,7 @@ MUSICA = N_("Música")
 DESCARGAS = N_("Descargas")
 
 CATEGORIAS = (
-    GENERAL, INTERFAZ, SONIDOS, ATAJOS, VOCES, LECTURA,
+    GENERAL, INTERFAZ, GUY, SONIDOS, ATAJOS, VOCES, LECTURA,
     COLA_DE_LECTURA, EVENTOS_DEL_DIRECTO, FILTROS, ESTADO,
     CONEXION, YOUTUBE, TIKTOK, INTELIGENCIA_ARTIFICIAL,
     APLICACIONES_DE_IA, OBS, CAMARA, REPRODUCTOR, MUSICA, DESCARGAS,
@@ -43,6 +44,7 @@ CATEGORIAS = (
 ICONOS = {
     GENERAL: "sliders-horizontal",
     INTERFAZ: "app-window",
+    GUY: "bird",
     SONIDOS: "speaker-high",
     ATAJOS: "keyboard",
     VOCES: "user-sound",
@@ -64,7 +66,7 @@ ICONOS = {
 }
 
 FAMILIAS = (
-    ("La app", (GENERAL, INTERFAZ, SONIDOS, ATAJOS)),
+    ("La app", (GENERAL, INTERFAZ, GUY, SONIDOS, ATAJOS)),
     ("Lectura y voz", (VOCES, LECTURA, COLA_DE_LECTURA)),
     ("El directo", (EVENTOS_DEL_DIRECTO, FILTROS, ESTADO, CONEXION)),
     ("Cuentas", (YOUTUBE, TIKTOK, INTELIGENCIA_ARTIFICIAL,

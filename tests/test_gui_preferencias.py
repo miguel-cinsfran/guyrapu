@@ -845,7 +845,7 @@ class TestPaginaDescargas(unittest.TestCase):
 
 
 CATEGORIAS = [
-    "General", "Interfaz", "Sonidos", "Atajos", "Voces", "Lectura",
+    "General", "Interfaz", "Guy", "Sonidos", "Atajos", "Voces", "Lectura",
     "Cola de lectura", "Eventos del directo", "Filtros", "Estado (F2)",
     "Conexión", "YouTube", "TikTok", "Inteligencia artificial",
     "Aplicaciones de IA", "OBS", "Cámara", "Reproductor", "Música",
@@ -906,7 +906,7 @@ class TestPreferenciasPerezosas(unittest.TestCase):
         self.assertEqual(textos, CATEGORIAS)
         libro = dialogo._libro_perezoso
         self.assertTrue(libro.construida(0))
-        for i in range(1, 20):
+        for i in range(1, 21):
             self.assertFalse(libro.construida(i))
 
     def test_las_categorias_del_dialogo_salen_de_la_tabla_comun(self):

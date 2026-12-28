@@ -10,9 +10,9 @@ import time
 
 import wx
 
-from guyrapu.core import ambiente_regla, diagnostico, sucesos_guy
+from guyrapu.core import ambiente_regla, config_guy, diagnostico, sucesos_guy
 from guyrapu.ui.guy import momento
-from guyrapu.voice import ambiente
+from guyrapu.ui.guy.vida import TODO
 from guyrapu.voice import sound_player as _snd
 
 logger = diagnostico.obtener_logger(__name__)
@@ -26,6 +26,39 @@ class OpcionesGuy:
     sonidos_al_tocar: bool = True
     ambiente: bool = False
     volumen_ambiente: float = 0.5
+    mostrar: bool = True
+    movimiento: str = TODO
+    anunciar: bool = False
+
+
+def _modo(config, clave):
+    valor = config.get(clave, TODO)
+    return valor if valor in config_guy.MODOS else TODO
+
+
+def opciones_desde_config(config) -> OpcionesGuy:
+    """Traduce las claves guy_ de la configuración a las opciones de Guy."""
+    sonidos = _modo(config, "guy_sonidos")
+    try:
+        volumen = max(0, min(100, int(
+            config.get("guy_volumen_ambiente", 50))))
+    except (TypeError, ValueError):
+        volumen = 50
+    return OpcionesGuy(
+        sonidos_solos=sonidos == "todo",
+        sonidos_al_tocar=sonidos in ("todo", "al_tocar"),
+        ambiente=bool(config.get("guy_ambiente", False)),
+        volumen_ambiente=volumen / 100.0,
+        mostrar=bool(config.get("guy_mostrar", True)),
+        movimiento=_modo(config, "guy_movimientos"),
+        anunciar=bool(config.get("guy_anunciar", False)),
+    )
+
+
+def _ambiente_real():
+    # Trae numpy, que no se carga al arrancar.
+    from guyrapu.voice import ambiente
+    return ambiente.Ambiente()
 
 
 class GuyEnLaApp:
@@ -36,7 +69,7 @@ class GuyEnLaApp:
         self._frame = frame
         self.guy = guy
         self.opciones = opciones or OpcionesGuy()
-        self._crear_ambiente = crear_ambiente or (lambda: ambiente.Ambiente())
+        self._crear_ambiente = crear_ambiente or _ambiente_real
         self._reloj = reloj or time.monotonic
         self._hora = hora or (lambda: datetime.now().time())
         self._cuenta = sucesos_guy.Cuenta()
@@ -115,8 +148,8 @@ class GuyEnLaApp:
             except Exception as error:
                 logger.debug("Guy: no se pudo cerrar el ambiente: %s", error)
 
-    def puede_sonar_solo(self):
-        if not self.opciones.sonidos_solos:
+    def _condiciones_de_fondo(self):
+        if not self.opciones.mostrar:
             return False
         if not self._en_primer_plano():
             return False
@@ -128,6 +161,13 @@ class GuyEnLaApp:
         if self._musica_sonando() or self._video_sonando():
             return False
         return not self.hablando()
+
+    def puede_sonar_solo(self):
+        return bool(self.opciones.sonidos_solos) and self._condiciones_de_fondo()
+
+    def puede_anunciar_solo(self):
+        return (bool(self.opciones.anunciar)
+                and self._condiciones_de_fondo())
 
     def _en_primer_plano(self):
         frame = self._frame

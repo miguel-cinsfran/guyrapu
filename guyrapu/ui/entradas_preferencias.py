@@ -19,6 +19,7 @@ from guyrapu.ui.preferencias_estado import PaginaEstado
 from guyrapu.ui.preferencias_eventos import PaginaEventos
 from guyrapu.ui.preferencias_filtros import PaginaFiltros
 from guyrapu.ui.preferencias_general import PaginaGeneral
+from guyrapu.ui.preferencias_guy import PaginaGuy
 from guyrapu.ui.preferencias_ia import PaginaIA
 from guyrapu.ui.preferencias_interfaz import PaginaInterfaz
 from guyrapu.ui.preferencias_lectura import PaginaLectura
@@ -42,6 +43,8 @@ def entradas(dialogo):
          externa("pagina_general", PaginaGeneral, (dialogo,))),
         (_(categorias_preferencias.INTERFAZ),
          externa("pagina_interfaz", PaginaInterfaz)),
+        (_(categorias_preferencias.GUY),
+         externa("pagina_guy", PaginaGuy, (dialogo._config,))),
         (_(categorias_preferencias.SONIDOS), externa("pagina_sonidos", PaginaSonidos)),
         (_(categorias_preferencias.ATAJOS),
          externa("pagina_atajos", PaginaAtajos, (dialogo, dialogo._config))),

@@ -81,7 +81,7 @@ class TestVentanas(unittest.TestCase):
               "ensayo", "palabras", "encuestas", "preguntas",
               "medios", "disparador", "mensaje", "encuesta", "meta",
               "estilo", "enlace", "lista_musica", "preferencias_interfaz",
-              "preferencias_sonidos",
+              "preferencias_guy", "preferencias_sonidos",
              "preferencias_atajos", "preferencias_voces",
              "preferencias_lectura", "preferencias_cola_de_lectura",
              "preferencias_eventos_del_directo", "preferencias_filtros",
@@ -109,7 +109,7 @@ class TestVentanas(unittest.TestCase):
             if "menu" in entrada:
                 self.assertTrue(entrada["menu"])
         self.assertEqual(
-            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 50)
+            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 51)
         self.assertEqual(ventanas_app.VENTANAS[0]["titulo"], "Preferencias")
         self.assertEqual(ventanas_app.VENTANAS[0]["primero"], "General")
         self.assertEqual(ventanas_app.VENTANAS[1]["titulo"], "Interacción")
@@ -120,7 +120,8 @@ class TestVentanas(unittest.TestCase):
             "historial", "descargas", "musica", "ia", "voces", "obs",
             "ensayo", "palabras", "encuestas", "preguntas", "medios",
             "disparador", "mensaje", "encuesta", "meta", "estilo", "enlace",
-            "lista_musica", "preferencias_interfaz", "preferencias_sonidos",
+            "lista_musica", "preferencias_interfaz", "preferencias_guy",
+            "preferencias_sonidos",
             "preferencias_atajos", "preferencias_voces",
             "preferencias_lectura", "preferencias_cola_de_lectura",
             "preferencias_eventos_del_directo", "preferencias_filtros",

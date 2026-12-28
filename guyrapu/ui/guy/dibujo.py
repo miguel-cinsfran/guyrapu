@@ -66,18 +66,19 @@ class Dibujo:
         del borde
 
     def dibujar_mapa(self, ancho, alto, pose, par, desde, t, color, otro,
-                     con_foco, grosor, radio):
+                     con_foco, grosor, radio, con_guy=True):
         escena_mapa = self.mapa_escena(
             ancho, alto, pose, par, desde, t, color, otro)
         mapa = wx.Bitmap(ancho, alto, 32)
         dc = wx.MemoryDC(mapa)
         dc.DrawBitmap(escena_mapa, 0, 0)
-        gc = wx.GraphicsContext.Create(dc)
-        self._preparar_gc(gc, ancho, alto)
-        pintor.pintar(gc, figura.guy(pose, color, otro))
-        gc.Flush()
-        del gc
-        if con_foco:
-            self._dibujar_anillo(dc, ancho, alto, grosor, radio)
+        if con_guy:
+            gc = wx.GraphicsContext.Create(dc)
+            self._preparar_gc(gc, ancho, alto)
+            pintor.pintar(gc, figura.guy(pose, color, otro))
+            gc.Flush()
+            del gc
+            if con_foco:
+                self._dibujar_anillo(dc, ancho, alto, grosor, radio)
         dc.SelectObject(wx.NullBitmap)
         return mapa

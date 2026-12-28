@@ -23,7 +23,7 @@ from tests.rutas_temporales import redirigir_rutas
 class TestCatalogo(unittest.TestCase):
 
     def test_una_entrada_por_fila_sin_repetir(self):
-        self.assertEqual(len(cat.AJUSTES), 107)
+        self.assertEqual(len(cat.AJUSTES), 113)
         claves = [(a.seccion, a.clave) for a in cat.AJUSTES]
         self.assertEqual(len(claves), len(set(claves)))
         for entrada in cat.AJUSTES:
@@ -260,6 +260,62 @@ class TestAcotadoEnLaCarga(unittest.TestCase):
         for entrada in con_opciones:
             with self.subTest(seccion=entrada.seccion, clave=entrada.clave):
                 self.assertEqual(cargada[entrada.en_memoria], cat.fabrica(entrada))
+
+
+class TestAjustesDeGuyPorMcp(unittest.TestCase):
+    """Los ajustes de Guy se leen y se cambian como los de Interfaz."""
+
+    CLAVES = (
+        "guy.mostrar", "guy.movimientos", "guy.sonidos", "guy.anunciar",
+        "guy.ambiente", "guy.volumen_ambiente",
+    )
+
+    def _contexto(self, config):
+        def leer(entrada):
+            return config.get(entrada.en_memoria, cat.fabrica(entrada))
+
+        def aplicar(entrada, texto):
+            config[entrada.en_memoria] = cat.memoria_desde_ini(
+                entrada, texto)
+
+        return {
+            "idioma": "es",
+            "leer_ajuste": leer,
+            "aplicar_ajuste": aplicar,
+            "preferencias_abiertas": lambda: False,
+            "avisar": None,
+            "config": lambda: config,
+        }
+
+    def test_p9_estan_en_la_categoria_guy_y_se_cambian(self):
+        import json
+        from guyrapu.mcp import ajustes_mcp
+        config = {}
+        contexto = self._contexto(config)
+        respuesta = json.loads(
+            ajustes_mcp.listar({"category": "Guy"}, contexto)[0]["text"])
+        grupos = respuesta["categories"]
+        self.assertEqual([g["category"] for g in grupos], ["Guy"])
+        self.assertEqual(
+            tuple(a["key"] for a in grupos[0]["settings"]), self.CLAVES)
+        valores = {
+            "guy.mostrar": "false",
+            "guy.movimientos": "al_tocar",
+            "guy.sonidos": "ninguno",
+            "guy.anunciar": "true",
+            "guy.ambiente": "true",
+            "guy.volumen_ambiente": "70",
+        }
+        for clave in self.CLAVES:
+            with self.subTest(clave=clave):
+                ajustes_mcp.cambiar(
+                    {"key": clave, "value": valores[clave]}, contexto)
+        self.assertIs(config["guy_mostrar"], False)
+        self.assertEqual(config["guy_movimientos"], "al_tocar")
+        self.assertEqual(config["guy_sonidos"], "ninguno")
+        self.assertIs(config["guy_anunciar"], True)
+        self.assertIs(config["guy_ambiente"], True)
+        self.assertEqual(config["guy_volumen_ambiente"], 70)
 
 
 if __name__ == "__main__":

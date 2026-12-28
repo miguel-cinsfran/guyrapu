@@ -30,6 +30,12 @@ from pathlib import Path
 OPCIONES_ESPERADAS = [
     ("sp_fuente", "ui", "tamanio_fuente_chat", "tamanio_fuente_chat", int),
     ("chk_total_sc", "ui", "mostrar_total_superchats", "mostrar_total_superchats", bool),
+    ("chk_guy_mostrar", "guy", "mostrar", "guy_mostrar", bool),
+    ("cho_guy_movimientos", "guy", "movimientos", "guy_movimientos", str),
+    ("cho_guy_sonidos", "guy", "sonidos", "guy_sonidos", str),
+    ("chk_guy_anunciar", "guy", "anunciar", "guy_anunciar", bool),
+    ("chk_guy_ambiente", "guy", "ambiente", "guy_ambiente", bool),
+    ("sp_guy_volumen_ambiente", "guy", "volumen_ambiente", "guy_volumen_ambiente", int),
     ("chk_autoplay", "ui", "autoplay_reproductor", "autoplay_reproductor", bool),
     ("chk_solo_audio", "ui", "reproductor_solo_audio", "reproductor_solo_audio", bool),
     ("chk_metadatos", "ui", "mostrar_metadatos", "mostrar_metadatos", bool),
@@ -89,6 +95,7 @@ VALORES_SPIN = {
     "sp_max_intentos": 3,
     "sp_puerto_overlay": 9000,
     "sp_musica_volumen": 80,
+    "sp_guy_volumen_ambiente": 70,
 }
 
 
@@ -164,6 +171,8 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                                       "idioma": "es",
                                       "sonido_plataformas": "siempre",
                                       "mcp_avisos": "sonido",
+                                      "guy_movimientos": "al_tocar",
+                                      "guy_sonidos": "al_tocar",
                                       "traducir_que": "solo_voz",
                                       "traducir_idioma_original": "abreviado",
                                       "traducir_destino": "en",
@@ -173,11 +182,11 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                 config[en_memoria] = por_defecto + 1
         return config
 
-    def test_tabla_tiene_56_filas_sin_repetir_y_cada_atributo_existe(self):
+    def test_tabla_tiene_62_filas_sin_repetir_y_cada_atributo_existe(self):
         tabla = gui_preferencias._OPCIONES_SIMPLES
-        self.assertEqual(len(tabla), 56)
+        self.assertEqual(len(tabla), 62)
         atributos = [fila[0] for fila in tabla]
-        self.assertEqual(len(set(atributos)), 56)
+        self.assertEqual(len(set(atributos)), 62)
         dialogo = self._dialogo()
         for atributo in atributos:
             with self.subTest(atributo=atributo):
@@ -223,6 +232,8 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                 control.SetValue({"musica_decir": "artista",
                                   "lectura_recientes": "voz",
                                   "idioma": "es",
+                                  "guy_movimientos": "al_tocar",
+                                  "guy_sonidos": "al_tocar",
                                   "traducir_que": "solo_voz",
                                   "traducir_idioma_original": "abreviado",
                                   "traducir_destino": "en",
@@ -371,6 +382,9 @@ class TestPorDefectoContraFabrica(unittest.TestCase):
                 return musica_decir.normalizar(texto)
             if clave == "recientes":
                 return (texto if texto in ("lector", "voz") else "lector")
+            if clave in ("movimientos", "sonidos"):
+                return (texto if texto in ("todo", "al_tocar", "ninguno")
+                        else "todo")
             if clave == "idioma":
                 return texto
             if clave == "avisos":

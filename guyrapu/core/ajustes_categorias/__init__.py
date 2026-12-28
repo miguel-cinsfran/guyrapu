@@ -12,6 +12,7 @@ from guyrapu.core.ajustes_categorias import conexion
 from guyrapu.core.ajustes_categorias import descargas
 from guyrapu.core.ajustes_categorias import eventos_del_directo
 from guyrapu.core.ajustes_categorias import general
+from guyrapu.core.ajustes_categorias import guy
 from guyrapu.core.ajustes_categorias import inteligencia_artificial
 from guyrapu.core.ajustes_categorias import interfaz
 from guyrapu.core.ajustes_categorias import lectura
@@ -24,6 +25,7 @@ from guyrapu.core.ajustes_categorias import youtube
 MODULOS = (
     general,
     interfaz,
+    guy,
     voces,
     lectura,
     cola_de_lectura,

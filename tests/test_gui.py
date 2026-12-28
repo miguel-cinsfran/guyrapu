@@ -1980,6 +1980,9 @@ class TestCategoriasDePreferencias(unittest.TestCase):
         esperadas = [
             ("ui", "tamanio_fuente_chat"),
             ("ui", "mostrar_total_superchats"),
+            ("guy", "mostrar"), ("guy", "movimientos"), ("guy", "sonidos"),
+            ("guy", "anunciar"), ("guy", "ambiente"),
+            ("guy", "volumen_ambiente"),
             ("ui", "autoplay_reproductor"),
             ("ui", "reproductor_solo_audio"),
             ("ui", "mostrar_metadatos"),
@@ -2109,10 +2112,10 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
         dialogo = self.dialogo
         self.assertEqual(
             [dialogo.nb.GetPageText(i) for i in range(dialogo.nb.GetPageCount())],
-            ["General", "Interfaz", "Sonidos", "Atajos", "Voces", "Lectura",
-             "Cola de lectura", "Eventos del directo", "Filtros", "Estado (F2)",
-             "Conexión", "YouTube", "TikTok", "Inteligencia artificial",
-             "Aplicaciones de IA", "OBS", "Cámara",
+            ["General", "Interfaz", "Guy", "Sonidos", "Atajos", "Voces",
+             "Lectura", "Cola de lectura", "Eventos del directo", "Filtros",
+             "Estado (F2)", "Conexión", "YouTube", "TikTok",
+             "Inteligencia artificial", "Aplicaciones de IA", "OBS", "Cámara",
              "Reproductor", "Música", "Descargas"])
 
     def test_pagina_general_primera_con_las_cuatro_casillas_en_orden(self):

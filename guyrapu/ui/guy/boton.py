@@ -8,9 +8,9 @@ from datetime import datetime
 import wx
 
 from guyrapu.core.idioma import _
-from guyrapu.ui import tema
+from guyrapu.ui import menu_habilitado, tema
 from guyrapu.ui.guy import (
-    dibujo, enlace, estados, lapacho, momento, movimiento, reacciones)
+    dibujo, enlace, estados, lapacho, momento, movimiento, reacciones, textos)
 from guyrapu.ui.guy.cielo import Cielo, _animaciones_activas
 from guyrapu.ui.guy.medidor import INTERVALO_LENTO, Medidor
 from guyrapu.ui.guy.ritmo import Ritmo, Sonido
@@ -29,7 +29,8 @@ class BotonGuy(wx.Button):
 
     def __init__(self, padre, fondo, anunciar, sonar=None, movimiento=TODO,
                  reloj=lambda: datetime.now().time(),
-                 puede_sonar_solo=None, datos=None, hablando=None):
+                 puede_sonar_solo=None, puede_anunciar_solo=None, datos=None,
+                 hablando=None):
         # Traductores: nombre propio de la mascota.
         super().__init__(padre, label="", name=_("Guy"))
         self._anunciar = anunciar
@@ -37,6 +38,7 @@ class BotonGuy(wx.Button):
         self._movimiento = movimiento
         self._reloj = reloj
         self._puede_sonar_solo = puede_sonar_solo
+        self._puede_anunciar_solo = puede_anunciar_solo
         self._datos = datos
         self._hablando = hablando
         self._azar = random.Random()
@@ -120,16 +122,18 @@ class BotonGuy(wx.Button):
         return True
 
     def _mudar_cielo(self, par, ahora):
-        animar = self._movimiento == TODO and _animaciones_activas()
+        animar = (self.IsEnabled() and self._movimiento == TODO
+                  and _animaciones_activas())
         if self._cielo.empezar(par, ahora, animar) and animar:
             self._reloj_animacion.Start(self._intervalo)
         elif self._gesto is None:
             self._reloj_animacion.Stop()
 
-    def poner_movimiento(self, valor):
+    def poner_movimiento(self, valor, mostrar=True):
+        menu_habilitado.habilitar(self, mostrar)
         self._movimiento = valor
         self._vida.movimiento = valor
-        if valor != TODO:
+        if valor != TODO or not mostrar:
             self._detener_relojes()
         elif self._en_pantalla():
             self._programar_ocio()
@@ -145,6 +149,8 @@ class BotonGuy(wx.Button):
         return gesto
 
     def _al_activar(self, evento=None):
+        if not self.IsEnabled():
+            return
         ahora = time.monotonic()
         self._actualizar_momento(ahora)
         vista = self._pose_actual(ahora)
@@ -164,8 +170,8 @@ class BotonGuy(wx.Button):
 
     def reaccionar(self, suceso, ahora=None):
         ahora = time.monotonic() if ahora is None else ahora
-        if (self._movimiento != TODO or not _animaciones_activas()
-                or not self._en_pantalla()):
+        if (not self.IsEnabled() or self._movimiento != TODO
+                or not _animaciones_activas() or not self._en_pantalla()):
             return None
         gesto = self._reacciones.reaccionar(suceso, ahora, self._gesto)
         if gesto is not None:
@@ -180,8 +186,8 @@ class BotonGuy(wx.Button):
         cortado = self._gesto == "mudarse"
         if cortado:
             self._cerrar_mudanza(ahora)
-        if (gesto is None or self._movimiento == NINGUNO
-                or not _animaciones_activas()):
+        if (not self.IsEnabled() or gesto is None
+                or self._movimiento == NINGUNO or not _animaciones_activas()):
             if cortado:
                 self._gesto = None
             return
@@ -275,8 +281,8 @@ class BotonGuy(wx.Button):
         return super().Destroy()
 
     def _programar_ocio(self):
-        if (self._movimiento != TODO or not self._en_pantalla()
-                or not _animaciones_activas()):
+        if (not self.IsEnabled() or self._movimiento != TODO
+                or not self._en_pantalla() or not _animaciones_activas()):
             self._reloj_ocio.Stop()
             return
         ahora = time.monotonic()
@@ -292,8 +298,8 @@ class BotonGuy(wx.Button):
         self._reloj_ocio.StartOnce(max(1, int((prox - ahora) * 1000)))
 
     def _al_ocio(self, evento):
-        if (self._movimiento != TODO or not self._en_pantalla()
-                or not _animaciones_activas()):
+        if (not self.IsEnabled() or self._movimiento != TODO
+                or not self._en_pantalla() or not _animaciones_activas()):
             self._reloj_ocio.Stop()
             return
         ahora = time.monotonic()
@@ -328,6 +334,11 @@ class BotonGuy(wx.Button):
                 if sonar:
                     self._sonido.pedir(
                         gesto, FAMILIA_DE_SONIDO[gesto], ahora, True)
+                if (self._puede_anunciar_solo is not None
+                        and self._puede_anunciar_solo()
+                        and gesto in textos.TEXTOS):
+                    self._anunciar(textos.texto_de_gesto(
+                        gesto, self._azar, self._vida.momento))
                 self._enlazar(vista, ahora)
         self._programar_ocio()
 
@@ -337,8 +348,9 @@ class BotonGuy(wx.Button):
                 and self.ritmo.toca_sonar(ahora))
 
     def _voz(self, ahora):
-        habla = (self._hablando is not None and self._movimiento == TODO
-                 and _animaciones_activas() and bool(self._hablando()))
+        habla = (self.IsEnabled() and self._hablando is not None
+                 and self._movimiento == TODO and _animaciones_activas()
+                 and bool(self._hablando()))
         if habla and self._inicio_voz is None:
             self._inicio_voz = ahora
         elif not habla:
@@ -357,7 +369,8 @@ class BotonGuy(wx.Button):
         return pose
 
     def _enlazar(self, vista, ahora):
-        if self._movimiento == NINGUNO or not _animaciones_activas():
+        if (self._movimiento == NINGUNO or not _animaciones_activas()
+                or not self.IsEnabled()):
             self._enlace.parar()
             if self._gesto is None:
                 self._reloj_animacion.Stop()
@@ -370,7 +383,8 @@ class BotonGuy(wx.Button):
         par, desde, t = self._cielo.ver(time.monotonic())
         return self._dibujo.dibujar_mapa(
             ancho, alto, pose, par, desde, t, self._color, self._otro,
-            self.HasFocus(), self.FromDIP(2), self.FromDIP(8))
+            self.HasFocus(), self.FromDIP(2), self.FromDIP(8),
+            self.IsEnabled())
 
     def _al_pintar(self, evento):
         if tema.ALTO_CONTRASTE:

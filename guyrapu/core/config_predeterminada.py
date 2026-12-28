@@ -91,6 +91,14 @@ _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
         ("avisos_cuadro", "false"),
         ("interaccion_pagina", "mensajes"),
     ]),
+    ("guy", [
+        ("mostrar", "true"),
+        ("movimientos", "todo"),
+        ("sonidos", "todo"),
+        ("anunciar", "false"),
+        ("ambiente", "false"),
+        ("volumen_ambiente", "50"),
+    ]),
     ("sesion", [
         ("silenciar_lectura", "false"),
         ("avisos_siguen_chat", "true"),

@@ -34,6 +34,7 @@ from guyrapu.ui.preferencias_musica import OPCIONES_MUSICA
 from guyrapu.ui.preferencias_lectura import OPCIONES_LECTURA
 from guyrapu.ui.preferencias_eventos import OPCIONES_EVENTOS
 from guyrapu.ui.preferencias_interfaz import OPCIONES_INTERFAZ
+from guyrapu.ui.preferencias_guy import OPCIONES_GUY
 from guyrapu.ui.preferencias_cola import OPCIONES_COLA
 from guyrapu.ui.preferencias_conexion import OPCIONES_CONEXION
 from guyrapu.ui.preferencias_reproductor import OPCIONES_REPRODUCTOR
@@ -53,6 +54,7 @@ CATEGORIA_YOUTUBE = categorias_preferencias.YOUTUBE
 # con el de `config_predeterminada` para que no se separen.
 _FILAS_SIMPLES = (
     OPCIONES_INTERFAZ
+    + OPCIONES_GUY
     + OPCIONES_REPRODUCTOR
 ) + OPCIONES_GENERAL + OPCIONES_LECTURA + OPCIONES_EVENTOS + (
     OPCIONES_COLA

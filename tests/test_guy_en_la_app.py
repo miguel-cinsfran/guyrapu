@@ -411,8 +411,8 @@ class TestP6P7Ambiente(BaseGuy):
             self.assertEqual(0.5, coord.opciones.volumen_ambiente)
             self.assertTrue(coord.opciones.sonidos_solos)
             self.assertTrue(coord.opciones.sonidos_al_tocar)
-            with mock.patch.object(
-                    modulo.ambiente, "Ambiente",
+            with mock.patch(
+                    "guyrapu.voice.ambiente.Ambiente",
                     side_effect=AssertionError("se abrió el ambiente")):
                 for _ in range(10):
                     coord.poner_al_dia()
@@ -537,6 +537,252 @@ class TestP6P7Ambiente(BaseGuy):
             self.assertIn(("cerrar",), ambiente.llamadas)
             sound_player.reproducir("al_aire")
             self.assertEqual([], guy.reacciones)
+
+    def test_p7_el_ambiente_no_depende_de_mostrar_a_guy(self):
+        from datetime import time as hora
+        with self._coord(
+                hora=lambda: hora(12, 0), crear_ambiente=AmbienteFalso,
+                opciones=modulo.OpcionesGuy(ambiente=True, mostrar=False)
+        ) as (_frame, _guy, coord):
+            coord.poner_al_dia()
+            self.assertIsNotNone(coord._ambiente)
+            self.assertEqual([("poner", "dia", 0.5)],
+                             coord._ambiente.llamadas)
+
+
+class TestMedidorCuadroLento(unittest.TestCase):
+
+    def test_avisa_una_sola_vez_al_promediar_por_encima_del_umbral(self):
+        from guyrapu.ui.guy import medidor
+        medidor_cuadro = medidor.Medidor()
+        for _ in range(medidor.MUESTRAS_LENTO - 1):
+            self.assertFalse(medidor_cuadro.medir(medidor.UMBRAL_LENTO_MS + 1))
+        self.assertTrue(medidor_cuadro.medir(medidor.UMBRAL_LENTO_MS + 1))
+        self.assertFalse(medidor_cuadro.medir(medidor.UMBRAL_LENTO_MS + 1))
+
+    def test_no_avisa_si_el_promedio_no_pasa_del_umbral(self):
+        from guyrapu.ui.guy import medidor
+        medidor_cuadro = medidor.Medidor()
+        for _ in range(medidor.MUESTRAS_LENTO):
+            self.assertFalse(medidor_cuadro.medir(medidor.UMBRAL_LENTO_MS))
+
+
+class TestP5AnuncioPorSuCuenta(BaseGuy):
+
+    def _causas(self):
+        return (
+            ("ventana_inactiva",
+             lambda f, c: setattr(f, "activa", False)),
+            ("ventana_oculta",
+             lambda f, c: setattr(f, "shown", False)),
+            ("ventana_minimizada",
+             lambda f, c: setattr(f, "iconizada", True)),
+            ("otra_ventana",
+             lambda f, c: f.otras.append(VentanaAbierta())),
+            ("transmitiendo_app",
+             lambda f, c: setattr(f, "_obs_transmitiendo", True)),
+            ("supervisor",
+             lambda f, c: setattr(f, "_supervisor", object())),
+            ("transmitiendo_obs",
+             lambda f, c: setattr(f, "_obs_vigilante", VigilanteFalso(
+                 transmision={"outputActive": True}))),
+            ("grabando_obs",
+             lambda f, c: setattr(f, "_obs_vigilante", VigilanteFalso(
+                 grabacion={"outputActive": True}))),
+            ("silenciado_f7",
+             lambda f, c: sound_player.silenciar_todo(True)),
+            ("sonidos_apagados",
+             lambda f, c: setattr(sound_player, "_activo", False)),
+            ("musica",
+             lambda f, c: setattr(f, "_musica", MusicaSonando())),
+            ("video_reproduciendo",
+             lambda f, c: setattr(
+                 f._rep_panel, "_intencion_reproducir", True)),
+            ("video_vlc",
+             lambda f, c: setattr(
+                 f._rep_panel, "_estado_vlc_actual", lambda: "playing")),
+            ("voz_hablando",
+             lambda f, c: setattr(
+                 f, "_worker", SimpleNamespace(hablando=lambda: True))),
+            ("opcion_apagada",
+             lambda f, c: c.cambiar_opciones(anunciar=False)),
+        )
+
+    def test_p5_anuncia_aunque_los_sonidos_esten_en_ninguno(self):
+        with self._coord(
+                opciones=modulo.OpcionesGuy(
+                    anunciar=True, sonidos_solos=False,
+                    sonidos_al_tocar=False)) as (_frame, _guy, coord):
+            self.assertFalse(coord.puede_sonar_solo())
+            self.assertTrue(coord.puede_anunciar_solo())
+
+    def test_p5_cada_causa_de_silencio_lo_calla(self):
+        for nombre, romper in self._causas():
+            with self.subTest(causa=nombre):
+                sound_player.silenciar_todo(False)
+                sound_player._activo = True
+                with self._coord(
+                        opciones=modulo.OpcionesGuy(
+                            anunciar=True, sonidos_solos=False,
+                            sonidos_al_tocar=False)) as (frame, _guy, coord):
+                    self.assertTrue(coord.puede_anunciar_solo())
+                    romper(frame, coord)
+                    self.assertFalse(coord.puede_anunciar_solo())
+                    coord.cambiar_opciones(anunciar=True)
+
+
+class TestP8ArranqueYAplicacion(BaseGuy):
+
+    def test_p8_opciones_desde_config_traduce_todo(self):
+        opciones = modulo.opciones_desde_config({
+            "guy_mostrar": False,
+            "guy_movimientos": "al_tocar",
+            "guy_sonidos": "ninguno",
+            "guy_anunciar": True,
+            "guy_ambiente": True,
+            "guy_volumen_ambiente": 30,
+        })
+        self.assertEqual(modulo.OpcionesGuy(
+            mostrar=False, movimiento="al_tocar", sonidos_solos=False,
+            sonidos_al_tocar=False, anunciar=True, ambiente=True,
+            volumen_ambiente=0.3), opciones)
+
+    def test_p8_aplicar_cambios_lleva_las_opciones_a_guy(self):
+        from guyrapu.ui import gui_aplicar_preferencias
+        frame = mock.Mock()
+        frame._config = {
+            "motor": "sapi", "voz": "Voz A", "atajos_raw": {},
+            "guy_mostrar": False, "guy_movimientos": "ninguno",
+            "guy_sonidos": "al_tocar", "guy_anunciar": True,
+            "guy_ambiente": True, "guy_volumen_ambiente": 80,
+        }
+        frame._worker.motor_activo.return_value = "sapi"
+        frame._worker.salida_voz = ""
+        frame._voces_menu = []
+        frame._conectado = False
+        gui_aplicar_preferencias.aplicar_cambios(frame, anunciar=False)
+        frame._riel.aplicar_opciones.assert_called_once_with(
+            modulo.OpcionesGuy(
+                mostrar=False, movimiento="ninguno", sonidos_solos=False,
+                sonidos_al_tocar=True, anunciar=True, ambiente=True,
+                volumen_ambiente=0.8))
+
+
+class TestPuntos7Y8(unittest.TestCase):
+
+    def setUp(self):
+        from tests.ventanas_prueba import app_de_prueba, destruir
+        self.app = app_de_prueba()
+        import wx
+        from guyrapu.ui.guy import boton as modulo_boton
+        self.wx = wx
+        self.modulo_boton = modulo_boton
+        self.ventana = wx.Frame(None)
+        self.addCleanup(destruir, self.ventana)
+        self.anuncios = []
+        self.sonidos = []
+
+    def _boton(self, **extra):
+        import datetime
+        from guyrapu.ui.guy import vida
+        kwargs = dict(anunciar=self.anuncios.append,
+                      sonar=self.sonidos.append, movimiento=vida.TODO,
+                      reloj=lambda: datetime.time(12, 0))
+        kwargs.update(extra)
+        boton = self.modulo_boton.BotonGuy(self.ventana, "#0A3634", **kwargs)
+        self.addCleanup(self._destruir_boton, boton)
+        self.ventana.Show()
+        boton.Show()
+        self.wx.Yield()
+        return boton
+
+    @staticmethod
+    def _destruir_boton(boton):
+        from tests.ventanas_prueba import destruir
+        destruir(boton)
+
+    @staticmethod
+    def _pulsar(boton):
+        import wx
+        evento = wx.CommandEvent(wx.EVT_BUTTON.typeId, boton.GetId())
+        evento.SetEventObject(boton)
+        boton.GetEventHandler().ProcessEvent(evento)
+
+    def test_p7_movimiento_ninguno_no_calla_el_sonido_al_activarlo(self):
+        from guyrapu.ui.guy import vida
+        boton = self._boton(movimiento=vida.NINGUNO)
+        self._pulsar(boton)
+        self.assertIsNone(boton._gesto)
+        self.assertEqual(1, len(self.anuncios))
+        self.assertEqual(["campana"], self.sonidos)
+
+    def test_p7_sin_sonidos_no_quita_los_movimientos(self):
+        from guyrapu.ui.guy import vida
+        boton = self._boton(sonar=None)
+        with mock.patch.object(
+                self.modulo_boton, "_animaciones_activas",
+                return_value=True), \
+                mock.patch.object(self.modulo_boton, "time") as reloj:
+            reloj.monotonic.return_value = 1000.0
+            boton.poner_estado("leyendo el chat", vida.LEYENDO)
+        self.assertEqual("cantar_alto", boton._gesto)
+
+    def test_p8_con_al_tocar_o_ninguno_no_hay_gestos_ni_anuncios_solos(self):
+        from guyrapu.ui.guy import vida
+        for modo in (vida.AL_TOCAR, vida.NINGUNO):
+            with self.subTest(modo=modo):
+                self.anuncios.clear()
+                self.sonidos.clear()
+                boton = self._boton(
+                    movimiento=modo, puede_anunciar_solo=lambda: True)
+                with mock.patch.object(boton._vida, "esperar") as esperar:
+                    boton._proxima_espera = 0.0
+                    boton._al_ocio(None)
+                esperar.assert_not_called()
+                self.assertEqual([], self.anuncios)
+                self.assertEqual([], self.sonidos)
+                self.assertIsNone(boton._gesto)
+
+    def test_p5_anuncia_el_gesto_solo_con_el_texto_de_gesto(self):
+        from guyrapu.ui.guy import textos
+        with mock.patch.object(
+                self.modulo_boton, "_animaciones_activas",
+                return_value=True), \
+                mock.patch.object(self.modulo_boton, "time") as reloj:
+            reloj.monotonic.return_value = 1000.0
+            reloj.perf_counter.return_value = 1000.0
+            boton = self._boton(
+                puede_sonar_solo=lambda: False,
+                puede_anunciar_solo=lambda: True)
+            boton._proxima_espera = 1000.0
+            boton._proximo_parpadeo = 2000.0
+            boton._fin_parpadeo = None
+            with mock.patch.object(
+                    boton._vida, "esperar",
+                    return_value=("ladear", 12.0)):
+                boton._al_ocio(None)
+        self.assertEqual(1, len(self.anuncios))
+        self.assertIn(self.anuncios[0], textos.TEXTOS["ladear"])
+        self.assertEqual([], self.sonidos)
+
+    def test_p5_no_anuncia_parpadeos_ni_reacciones(self):
+        with mock.patch.object(
+                self.modulo_boton, "_animaciones_activas",
+                return_value=True), \
+                mock.patch.object(self.modulo_boton, "time") as reloj:
+            reloj.monotonic.return_value = 1000.0
+            reloj.perf_counter.return_value = 1000.0
+            boton = self._boton(
+                puede_sonar_solo=lambda: False,
+                puede_anunciar_solo=lambda: True)
+            boton._proxima_espera = 2000.0
+            boton._proximo_parpadeo = 1000.0
+            boton._fin_parpadeo = None
+            boton._al_ocio(None)
+            self.assertTrue(boton._parpadeando)
+            boton.reaccionar("regalo", 1000.0)
+        self.assertEqual([], self.anuncios)
+        self.assertEqual([], self.sonidos)
 
 
 if __name__ == "__main__":

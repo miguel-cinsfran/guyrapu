@@ -82,11 +82,17 @@ class Riel:
         panel.SetMinSize((self._d(ANCHO), -1))
         self.panel_guy = panel
         sizer = wx.BoxSizer(wx.VERTICAL)
-        self.guy = BotonGuy(panel, fondo=_T.rail, anunciar=anunciar,
-                            sonar=self._sonar_al_tocar,
-                            puede_sonar_solo=self._puede_sonar_solo,
-                            datos=self._datos_guy, hablando=self._hablando)
-        self._guy_app = guy_en_la_app.GuyEnLaApp(self._frame, self.guy)
+        self.guy = BotonGuy(
+            panel, fondo=_T.rail, anunciar=anunciar,
+            sonar=self._sonar_al_tocar,
+            puede_sonar_solo=self._puede_sonar_solo,
+            puede_anunciar_solo=self._puede_anunciar_solo,
+            datos=self._datos_guy, hablando=self._hablando)
+        opciones = guy_en_la_app.opciones_desde_config(
+            self._frame._config)
+        self._guy_app = guy_en_la_app.GuyEnLaApp(
+            self._frame, self.guy, opciones=opciones)
+        self._aplicar_opciones_guy()
         sizer.Add(self.guy, 1, wx.EXPAND)
         sizer.AddSpacer(self._d(12))
         self.estado = wx.StaticText(panel, label="", name="EstadoGuy")
@@ -121,6 +127,23 @@ class Riel:
 
     def _puede_sonar_solo(self):
         return self._guy_app is not None and self._guy_app.puede_sonar_solo()
+
+    def _puede_anunciar_solo(self):
+        return (self._guy_app is not None
+                and self._guy_app.puede_anunciar_solo())
+
+    def aplicar_opciones(self, opciones):
+        """Aplica las opciones de Guy en caliente, sin reconstruir el botón."""
+        if self._guy_app is not None:
+            self._guy_app.cambiar_opciones(**vars(opciones))
+            self._aplicar_opciones_guy()
+
+    def _aplicar_opciones_guy(self):
+        opciones = self._guy_app.opciones
+        tenia_foco = self.guy.HasFocus()
+        self.guy.poner_movimiento(opciones.movimiento, opciones.mostrar)
+        if not opciones.mostrar and tenia_foco:
+            self._frame.txt_url.SetFocus()
 
     def _datos_guy(self):
         return self._guy_app.datos() if self._guy_app is not None else None
