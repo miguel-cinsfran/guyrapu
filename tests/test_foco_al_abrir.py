@@ -152,6 +152,16 @@ class TestFocoAlAbrir(unittest.TestCase):
                 self.assertTrue(ventana.nb.IsDescendant(foco))
                 self.assertNotIsInstance(foco, wx.Panel)
 
+    def test_la_franja_de_obs_queda_fuera_del_tab(self):
+        ventana = self._abrir_obs()
+        ventana.btn_cerrar.SetFocus()
+        for hacia in (wx.NavigationKeyEvent.IsForward,
+                      wx.NavigationKeyEvent.IsBackward):
+            for _vuelta in range(12):
+                foco = wx.Window.FindFocus()
+                foco.Navigate(hacia)
+                self.assertIsNot(wx.Window.FindFocus(), ventana._franja)
+
     def test_obs_en_perfiles_abre_en_la_lista_de_perfiles(self):
         ventana = self._abrir_obs(obs_ventana.PESTANA_PERFILES)
         lista = ventana._pagina_perfiles.lista

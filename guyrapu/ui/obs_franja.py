@@ -54,7 +54,6 @@ class FranjaEstado(wx.Panel):
 
     def __init__(self, parent):
         super().__init__(parent, name="FranjaEstado")
-        self.SetCanFocus(False)
         self.SetBackgroundColour(_T.field)
         self._titular = wx.StaticText(
             self, style=wx.ST_NO_AUTORESIZE, name="")
@@ -84,6 +83,16 @@ class FranjaEstado(wx.Panel):
         self._crear_sizer()
         lienzo.lienzo(self, self._pintar)
         self.mostrar(None, None, False)
+
+    def AcceptsFocus(self):
+        # `SetCanFocus(False)` no alcanza en un wx.Panel: sigue en el Tab.
+        return False
+
+    def AcceptsFocusFromKeyboard(self):
+        return False
+
+    def AcceptsFocusRecursively(self):
+        return False
 
     def _crear_sizer(self):
         caja = wx.BoxSizer(wx.HORIZONTAL)
