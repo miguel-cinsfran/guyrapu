@@ -135,11 +135,11 @@ class PaginaBuscador(wx.Panel):
                 lambda resultado: self._escucha.alternar(resultado)),
             _(VACIO))
         entregar_intro(self.lista, self._on_activar)
-        vs.Add(self.lista, 1, wx.EXPAND | wx.ALL, 8)
+        vs.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
     def _crear_pie(self, vs):
         lbl = wx.StaticText(self, label=_("D&etalles:"))
-        vs.Add(lbl, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        vs.Add(lbl, 0, wx.LEFT | wx.RIGHT, 8)
         self.txt_detalles = wx.TextCtrl(
             self, style=wx.TE_MULTILINE | wx.TE_READONLY,
             name=_("Detalles"))

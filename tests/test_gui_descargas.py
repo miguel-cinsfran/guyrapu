@@ -981,6 +981,27 @@ class TestPaginaUnica(unittest.TestCase):
         self.assertLess(ancho_con_barra, ancho_sin_barra)
         self.assertEqual(self._suma_anchos(lista), ancho_con_barra)
 
+    def test_el_estado_de_una_descarga_en_curso_se_ve_entero(self):
+        dialogo = self._dialogo([
+            {"id": "hecha", "nombre": "hecha.mp4",
+             "fecha": "2026-12-30T08:33:00", "estado": "completado"}])
+        item = descargas.ItemDescarga(
+            "activa", "https://youtu.be/activa", "video",
+            estado="descargando", progreso=42.0, velocidad=870400, eta=125,
+            nombre="Documental.mp4")
+        dialogo._gestor._items[item.id] = item
+        dialogo._gestor._orden.append(item.id)
+        dialogo.pestanas.SetSelection(1)
+        paleta.pintar_ventana(dialogo)
+        self._acomodar(dialogo)
+        dialogo.pagina_descargas.refrescar()
+        lista = dialogo.pagina_descargas.lista
+        texto = lista.GetItemText(0, 1)
+        self.assertIn("quedan", texto)
+        self.assertGreaterEqual(
+            lista.GetColumnWidth(1),
+            lista.GetTextExtent(texto).width + lista.FromDIP(16))
+
     def test_p2_columnas_fijas_miden_su_texto_mas_largo_y_no_se_cortan(self):
         dialogo = self._dialogo([
             {"id": "hecha", "nombre": "hecha.mp4",

@@ -233,7 +233,7 @@ class PaginaDescargas(wx.Panel):
             claves, [_celdas(f) for f in filtradas])
         self._filas = filtradas
         self._actualizar_imagenes(filtradas)
-        columnas.llenar(self.lista, (0, 1, 2, 0), vacio=_(VACIO))
+        columnas.llenar(self.lista, (0, 2, 1, 0), vacio=_(VACIO))
 
     def _tras_cambiar(self) -> None:
         self._historial = historial_descargas.cargar(self._ruta)
