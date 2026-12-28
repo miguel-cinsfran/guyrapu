@@ -90,7 +90,8 @@ class FranjaEstado(wx.Panel):
         caja.AddSpacer(40)
         textos = wx.BoxSizer(wx.VERTICAL)
         textos.Add(self._titular, 0, wx.EXPAND)
-        textos.Add(self._detalle, 0, wx.EXPAND | wx.TOP, 4)
+        self._separacion = textos.AddSpacer(4)
+        textos.Add(self._detalle, 0, wx.EXPAND)
         caja.Add(textos, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 12)
         self.SetSizer(caja)
         # El alto cuenta los dos renglones: sin detalle, la página no salta.
@@ -114,6 +115,7 @@ class FranjaEstado(wx.Panel):
         self._titular_completo = titular
         self._detalle_completo = detalle
         self._detalle.Show(bool(detalle))
+        self._separacion.Show(bool(detalle))
         self._ajustar_textos()
         self.Layout()
         self.Refresh(False)
