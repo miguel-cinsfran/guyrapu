@@ -16,6 +16,7 @@ import wx
 
 from guyrapu.core import nombre_msaa
 from qa.nvda import reglas, trampas
+from tests.ventanas_prueba import app_de_prueba
 
 TRAMPAS = [nombre for nombre, datos in trampas.VENTANAS.items()
            if datos["regla"]]
@@ -24,13 +25,7 @@ SONDAS = [nombre for nombre, datos in trampas.VENTANAS.items()
 
 
 def setUpModule():
-    global _APP
-    _APP = wx.App(False)
-
-
-def tearDownModule():
-    global _APP
-    _APP = None
+    app_de_prueba()
 
 
 def _controles(marco):
