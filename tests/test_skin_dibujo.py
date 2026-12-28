@@ -11,7 +11,7 @@ import wx
 
 from guyrapu.ui import paleta, tema
 from guyrapu.ui.deslizador import deslizador_accesible
-from guyrapu.ui.skin import filas, letra, lienzo, vestir
+from guyrapu.ui.skin import filas, letra, lienzo, tablas, vestir
 from guyrapu.ui.skin.filas import Fila
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -420,6 +420,7 @@ class TestComportamientos(unittest.TestCase):
         tabla.InsertColumn(0, "Columna", width=160)
         tabla.InsertItem(0, "Uno, Ana, 3:42")
         filas.poner(tabla, lambda indice: Fila("Uno", "Ana", "3:42"))
+        tablas.poner_tono(tabla, lambda indice, columna: "error")
         panel.SetSizer(wx.BoxSizer(wx.VERTICAL))
         panel.GetSizer().Add(tabla, 1, wx.EXPAND | wx.ALL, 8)
         dialogo.SetSizer(wx.BoxSizer(wx.VERTICAL))
@@ -436,6 +437,25 @@ class TestComportamientos(unittest.TestCase):
         self.assertFalse(hasattr(tabla, "_pintar_skin"))
         self.assertEqual(
             (tabla.GetBackgroundColour(), tabla.GetForegroundColour()), antes)
+
+    def test_poner_tono_guarda_la_funcion_y_da_el_tono_de_cada_celda(self):
+        tabla = type("Tabla", (), {})()
+        tablas.poner_tono(
+            tabla, lambda indice, columna: "error"
+            if (indice, columna) == (0, 1) else "")
+        self.assertEqual(tablas._tono_de(tabla, 0, 1), "error")
+        self.assertEqual(tablas._tono_de(tabla, 0, 0), "")
+
+    def test_poner_tono_si_lanza_devuelve_vacio_y_registra_una_vez(self):
+        def falla(indice, columna):
+            raise RuntimeError("falla el tono")
+
+        tabla = type("Tabla", (), {})()
+        tablas.poner_tono(tabla, falla)
+        with self.assertLogs(tablas.logger, level="WARNING") as registro:
+            self.assertEqual(tablas._tono_de(tabla, 0, 0), "")
+            self.assertEqual(tablas._tono_de(tabla, 1, 1), "")
+        self.assertEqual(len(registro.records), 1)
 
     def test_solo_el_boton_principal_va_en_negrita(self):
         uno, otro = self._con_dos_controles(lambda panel: (

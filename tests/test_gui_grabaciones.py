@@ -10,8 +10,36 @@ from unittest import mock
 import wx
 
 from guyrapu.obs import grabaciones
-from guyrapu.ui import gui_grabaciones, lista_acciones
+from guyrapu.ui import fila_grabacion, gui_grabaciones, lista_acciones
+from guyrapu.ui.skin import filas, lienzo
+from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
+
+
+def _capturar(control):
+    ancho, alto = control.GetSize()
+    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
+    dc = wx.MemoryDC(bitmap)
+    dc.SetBackground(wx.Brush(lienzo.fondo_de(control)))
+    dc.Clear()
+    dc.SetBackgroundMode(wx.TRANSPARENT)
+    gc = wx.GraphicsContext.Create(dc)
+    control._pintar_skin(dc, gc, wx.Size(max(1, ancho), max(1, alto)))
+    del gc
+    dc.SelectObject(wx.NullBitmap)
+    return bitmap.ConvertToImage()
+
+
+def _tiene_color(imagen, color, tolerancia=0, zona=None):
+    x0, y0, x1, y1 = zona or (0, 0, imagen.GetWidth(), imagen.GetHeight())
+    buscado = (color.Red(), color.Green(), color.Blue())
+    for y in range(max(0, y0), min(imagen.GetHeight(), y1)):
+        for x in range(max(0, x0), min(imagen.GetWidth(), x1)):
+            pixel = (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                     imagen.GetBlue(x, y))
+            if all(abs(a - b) <= tolerancia for a, b in zip(pixel, buscado)):
+                return True
+    return False
 
 
 class TestPanelGrabaciones(unittest.TestCase):
@@ -40,11 +68,21 @@ class TestPanelGrabaciones(unittest.TestCase):
         return ruta
 
     def _panel(self):
-        padre = wx.Frame(None)
+        padre = wx.Frame(None, size=(460, 320))
         self.addCleanup(destruir, padre)
         panel = gui_grabaciones.PanelGrabaciones(padre)
+        padre.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        padre.GetSizer().Add(panel, 1, wx.EXPAND)
         self.addCleanup(destruir, panel)
         return panel
+
+    def _dibujar(self, panel):
+        from guyrapu.ui import paleta
+        marco = panel.GetParent()
+        marco.ShowWithoutActivating()
+        marco.Layout()
+        paleta.pintar_ventana(marco)
+        marco.Layout()
 
     def _tecla(self, panel, tipo, codigo, shift=False):
         evento = wx.KeyEvent(tipo)
@@ -288,6 +326,86 @@ class TestPanelGrabaciones(unittest.TestCase):
         self.assertEqual(panel._lista.GetSelection(), 0)
         self.assertEqual(panel._lista_acciones.indice(), 0)
         self.assertIs(panel.FindFocus(), panel._lista)
+
+    def test_p1_en_la_ventana_cada_fila_tiene_dos_renglones(self):
+        archivo = self._archivo("directo.mp4", 2 * 1024 * 1024)
+        grabaciones.anotar(archivo, ruta=self.ruta, ahora=1000)
+        panel = self._panel()
+        self._dibujar(panel)
+        lista = panel._lista
+        self.assertTrue(filas.titulo_negrita(lista))
+        funcion = filas.funcion(lista)
+        self.assertEqual(funcion(0), fila_grabacion.entrada(
+            grabaciones.existentes(self.ruta)[0]))
+        alto = filas.alto(lista)
+        imagen = _capturar(lista)
+        mitad = alto // 2
+        self.assertTrue(_tiene_color(imagen, _T.text, 40,
+                                     (0, 0, imagen.GetWidth(), mitad)))
+        self.assertTrue(_tiene_color(imagen, _T.text, 40,
+                                     (0, mitad, imagen.GetWidth(), alto)))
+
+    def test_p2_la_lista_tiene_borde_y_no_barra_horizontal(self):
+        grabaciones.anotar(self._archivo("uno.mp4"), ruta=self.ruta,
+                           ahora=1000)
+        panel = self._panel()
+        self._dibujar(panel)
+        lista = panel._lista
+        self.assertFalse(lista.GetWindowStyleFlag() & wx.LB_HSCROLL)
+        ancho, alto = panel.GetClientSize()
+        bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
+        dc = wx.MemoryDC(bitmap)
+        fondo = panel.GetBackgroundColour()
+        dc.SetBackground(wx.Brush(fondo))
+        dc.Clear()
+        panel._pintar_marcos_skin(dc)
+        dc.SelectObject(wx.NullBitmap)
+        imagen = bitmap.ConvertToImage()
+        rect = lista.GetRect()
+        marco = next((wx.Rect(rect.x - dx, rect.y - dy,
+                              rect.width + 2 * dx, rect.height + 2 * dy)
+                      for hijo, dx, dy in panel._marcos if hijo is lista),
+                     None)
+        self.assertIsNotNone(marco)
+        base = (fondo.Red(), fondo.Green(), fondo.Blue())
+        pintados = 0
+        for y in range(max(0, marco.y), min(alto, marco.y + marco.height)):
+            for x in range(max(0, marco.x), min(ancho, marco.x + marco.width)):
+                if not (x < marco.x + 4 or x >= marco.x + marco.width - 4
+                        or y < marco.y + 4
+                        or y >= marco.y + marco.height - 4):
+                    continue
+                pixel = (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                         imagen.GetBlue(x, y))
+                if sum((a - b) ** 2 for a, b in zip(pixel, base)) > 15 ** 2:
+                    pintados += 1
+        self.assertGreater(pintados, 0)
+
+    def test_p5_el_texto_de_cada_fila_sigue_siendo_el_de_hoy(self):
+        grabaciones.anotar(self._archivo("uno.mp4", 2 * 1024 * 1024),
+                           ruta=self.ruta, ahora=1000)
+        grabaciones.anotar(self._archivo("clip.mp4", 2 * 1024 * 1024),
+                           ruta=self.ruta, ahora=2000, tipo="clip")
+        panel = self._panel()
+        self.assertEqual(
+            list(panel._lista.GetStrings()),
+            [grabaciones.texto_fila(entrada)
+             for entrada in grabaciones.existentes(self.ruta)])
+
+    def test_la_fila_dibujada_corrige_la_entrada_tras_eliminar_la_primera(self):
+        primero = self._archivo("primero.mp4", 2 * 1024 * 1024)
+        segundo = self._archivo("segundo.mp4", 3 * 1024 * 1024)
+        grabaciones.anotar(primero, ruta=self.ruta, ahora=1000)
+        grabaciones.anotar(segundo, ruta=self.ruta, ahora=2000)
+        panel = self._panel()
+        funcion = filas.funcion(panel._lista)
+        self.assertEqual(funcion(0), fila_grabacion.entrada(
+            grabaciones.existentes(self.ruta)[0]))
+        panel._lista.SetSelection(0)
+        self._tecla(panel, wx.wxEVT_KEY_DOWN, wx.WXK_DELETE)
+        self.assertEqual(funcion(0), fila_grabacion.entrada(
+            grabaciones.existentes(self.ruta)[0]))
+        self.assertEqual(funcion(0).principal, "primero.mp4")
 
     def test_lo_borrado_del_disco_no_se_muestra(self):
         queda = self._archivo("queda.mp4")

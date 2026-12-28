@@ -118,8 +118,8 @@ def quitar(archivo, ruta=None) -> None:
 def texto_fila(entrada) -> str:
     """«nombre, dd/mm/aaaa hh:mm, tamaño» para una fila de la lista."""
     nombre = Path(str(entrada.get("ruta") or "")).name
-    fecha = _fecha_mostrada(entrada.get("fecha"))
-    tamano = texto_tamano(entrada.get("tamano") or 0)
+    fecha = fecha_mostrada(entrada.get("fecha"))
+    tamano = tamano_mostrado(entrada)
     if entrada.get("tipo") == "clip":
         return _("Clip, {nombre}, {fecha}, {tamano}").format(
             nombre=nombre, fecha=fecha, tamano=tamano)
@@ -127,7 +127,7 @@ def texto_fila(entrada) -> str:
         nombre=nombre, fecha=fecha, tamano=tamano)
 
 
-def _fecha_mostrada(segundos) -> str:
+def fecha_mostrada(segundos) -> str:
     try:
         fecha = datetime.fromtimestamp(float(segundos))
     except (TypeError, ValueError, OSError):
@@ -138,6 +138,11 @@ def _fecha_mostrada(segundos) -> str:
         dia=f"{fecha.day:02d}", mes=f"{fecha.month:02d}",
         anio=f"{fecha.year:04d}", hora=f"{fecha.hour:02d}",
         minuto=f"{fecha.minute:02d}")
+
+
+def tamano_mostrado(entrada) -> str:
+    """El tamaño de la grabación en texto; sin dato, como uno muy chico."""
+    return texto_tamano(entrada.get("tamano") or 0)
 
 
 def anotar_y_decir(archivo, ruta=None) -> str:

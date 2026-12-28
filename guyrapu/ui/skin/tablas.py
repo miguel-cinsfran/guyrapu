@@ -9,9 +9,30 @@ from ctypes import wintypes
 
 import wx
 
+from guyrapu.core import diagnostico
 from guyrapu.ui.skin import (
     campos, categorias, filas, letra, lienzo, listas)
 from guyrapu.ui.tema import _T
+
+logger = diagnostico.obtener_logger(__name__)
+
+
+def poner_tono(w, funcion) -> None:
+    """Guarda en la tabla la función que da el tono de una celda."""
+    setattr(w, "_tono_skin", funcion)
+
+
+def _tono_de(w, indice, columna):
+    funcion = getattr(w, "_tono_skin", None)
+    if funcion is None:
+        return ""
+    try:
+        return funcion(indice, columna) or ""
+    except Exception as exc:
+        if not getattr(w, "_tono_fallo", False):
+            logger.warning("No se pudo decidir el tono de una celda: %s", exc)
+            w._tono_fallo = True
+        return ""
 
 
 def medir_tabla(w) -> None:
@@ -64,7 +85,7 @@ def _imagen_de_fila(w, dc, rect, indice) -> int:
 
 
 def _pintar_columnas_tabla(w, dc, rect, tamano, indice, x, corre,
-                           columnas) -> None:
+                           columnas, color) -> None:
     for columna in range(columnas):
         if w.GetColumnCount():
             ancho_columna = w.GetColumnWidth(columna)
@@ -75,6 +96,8 @@ def _pintar_columnas_tabla(w, dc, rect, tamano, indice, x, corre,
         texto = wx.Control.Ellipsize(
             w.GetItemText(indice, columna), dc, wx.ELLIPSIZE_END,
             max(w.FromDIP(10), ancho_columna - corre - w.FromDIP(16)))
+        dc.SetTextForeground(
+            _T.red if _tono_de(w, indice, columna) == "error" else color)
         dc.DrawLabel(
             texto, wx.Rect(x + corre + w.FromDIP(10), rect.y,
                            ancho_columna - corre - w.FromDIP(12), rect.height),
@@ -106,9 +129,9 @@ def _pintar_fila_tabla(w, dc, gc, tamano, indice, rect) -> None:
     ancho = (tamano.x - w.FromDIP(4) if columnas == 1
              else min(tamano.x - w.FromDIP(4), rect.width))
     dc.SetFont(letra.fuente(16))
-    dc.SetTextForeground(
-        (_T.dim if activo else _T.off) if vacio
-        else (_T.text if activo else _T.off))
+    color = ((_T.dim if activo else _T.off) if vacio
+             else (_T.text if activo else _T.off))
+    dc.SetTextForeground(color)
     lineas = None
     ancho_partido = 0
     if vacio:
@@ -122,7 +145,8 @@ def _pintar_fila_tabla(w, dc, gc, tamano, indice, rect) -> None:
     if lineas is not None:
         _pintar_renglones_tabla(w, dc, rect, lineas, corre, ancho_partido)
         return
-    _pintar_columnas_tabla(w, dc, rect, tamano, indice, x, corre, columnas)
+    _pintar_columnas_tabla(w, dc, rect, tamano, indice, x, corre, columnas,
+                           color)
 
 
 def dibujar_tabla(w) -> None:

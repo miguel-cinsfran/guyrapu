@@ -18,9 +18,11 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import grabaciones
+from guyrapu.ui import fila_grabacion
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.gui import copiar_al_portapapeles
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
+from guyrapu.ui.skin import filas
 from guyrapu.voice import sound_player
 
 logger = diagnostico.obtener_logger(__name__)
@@ -56,9 +58,10 @@ class PanelGrabaciones(wx.Panel):
 
     def _crear_controles(self):
         vertical = wx.BoxSizer(wx.VERTICAL)
-        self._lista = wx.ListBox(self, style=wx.LB_SINGLE | wx.LB_HSCROLL,
+        self._lista = wx.ListBox(self, style=filas.estilo(),
                                  name=_("Grabaciones y clips"))
         nombre_accesible(self._lista, _("Grabaciones y clips"))
+        filas.poner(self._lista, self._fila, negrita=True)
         self._lista_acciones = ListaConAcciones(
             self._lista, self._acciones, _(_NO_HAY))
         vertical.Add(self._lista, 1, wx.EXPAND | wx.ALL, 6)
@@ -72,6 +75,11 @@ class PanelGrabaciones(wx.Panel):
         if textos:
             indice = min(max(indice, 0), len(textos) - 1)
         self._lista_acciones.fijar(textos, indice)
+
+    def _fila(self, indice):
+        if not 0 <= indice < len(self._entradas):
+            return None
+        return fila_grabacion.entrada(self._entradas[indice])
 
     def _seleccionada(self):
         indice = self._lista_acciones.indice()

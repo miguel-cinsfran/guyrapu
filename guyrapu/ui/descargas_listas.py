@@ -19,6 +19,7 @@ from guyrapu.ui import columnas
 from guyrapu.ui.descargas_acciones import AccionesDescarga
 from guyrapu.ui.gui import nombre_accesible, _T, _tc
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
+from guyrapu.ui.skin import tablas
 
 # Traductores: fila sin descargas; «Buscar» y «Mostrar» son controles de la página.
 VACIO = N_(
@@ -192,7 +193,14 @@ class PaginaDescargas(wx.Panel):
         self.lista.InsertColumn(3, _("Fecha"), width=140)
         self._lista_acciones = ListaConAcciones(
             self.lista, _acciones(self), _(VACIO))
+        tablas.poner_tono(self.lista, self._tono_celda)
         return self.lista
+
+    def _tono_celda(self, indice, columna):
+        """Rojo solo en la celda Estado de una descarga con error."""
+        if columna != 1 or not 0 <= indice < len(self._filas):
+            return ""
+        return "error" if self._filas[indice].estado == "error" else ""
 
     def _seccion_botones(self):
         fila = wx.BoxSizer(wx.HORIZONTAL)

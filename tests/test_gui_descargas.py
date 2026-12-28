@@ -13,7 +13,7 @@ from guyrapu.downloads import busqueda_youtube
 from guyrapu.downloads import filas_descargas
 from guyrapu.music.modelo import Tema
 from guyrapu.ui import barra_progreso, descargas_acciones, descargas_buscador, descargas_listas, gui_descargas
-from guyrapu.ui import lista_acciones
+from guyrapu.ui import lista_acciones, paleta
 from guyrapu.ui import accesibilidad
 from guyrapu.ui import tema as _tema
 from guyrapu.ui import buscador_acciones, buscador_escucha
@@ -29,6 +29,32 @@ try:
     _HAY_WX = True
 except Exception:
     _HAY_WX = False
+
+
+def _capturar(control):
+    ancho, alto = control.GetSize()
+    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
+    dc = wx.MemoryDC(bitmap)
+    dc.SetBackground(wx.Brush(_tema._T.field))
+    dc.Clear()
+    dc.SetBackgroundMode(wx.TRANSPARENT)
+    gc = wx.GraphicsContext.Create(dc)
+    control._pintar_skin(dc, gc, wx.Size(max(1, ancho), max(1, alto)))
+    del gc
+    dc.SelectObject(wx.NullBitmap)
+    return bitmap.ConvertToImage()
+
+
+def _tiene_color(imagen, color, tolerancia=0, zona=None):
+    x0, y0, x1, y1 = zona or (0, 0, imagen.GetWidth(), imagen.GetHeight())
+    buscado = (color.Red(), color.Green(), color.Blue())
+    for y in range(max(0, y0), min(imagen.GetHeight(), y1)):
+        for x in range(max(0, x0), min(imagen.GetWidth(), x1)):
+            pixel = (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                     imagen.GetBlue(x, y))
+            if all(abs(a - b) <= tolerancia for a, b in zip(pixel, buscado)):
+                return True
+    return False
 
 
 class TestOpcionesDeResultado(unittest.TestCase):
@@ -250,6 +276,72 @@ class TestPaginaUnica(unittest.TestCase):
             cliente.GetWidth() - posicion.x - tamano.GetWidth(), 24)
         self.assertEqual(
             cliente.GetHeight() - posicion.y - tamano.GetHeight(), 16)
+
+    def test_p4_cerrar_queda_a_12_de_lo_que_tiene_arriba(self):
+        dialogo = self._dialogo()
+        panel = dialogo.btn_cerrar.GetParent()
+        panel.SetSize(dialogo.GetClientSize())
+        panel.Layout()
+        caja = panel.GetSizer()
+        opciones = caja.GetItem(1)
+        hueco = (dialogo.btn_cerrar.GetPosition().y -
+                 (opciones.GetPosition().y + opciones.GetSize().height))
+        self.assertEqual(hueco, 12)
+
+    def _zona_celda(self, lista, indice, columna):
+        rect = lista.GetItemRect(indice)
+        x0 = sum(lista.GetColumnWidth(c) for c in range(columna))
+        return (x0, rect.y, x0 + lista.GetColumnWidth(columna),
+                rect.y + rect.height)
+
+    def test_p3_el_estado_con_error_va_en_rojo_solo_en_su_celda(self):
+        entradas = [
+            {"id": "hecha", "nombre": "Hecha.mp4",
+             "fecha": "2026-12-20T18:00:00", "estado": "completado",
+             "mensaje": "error de prueba"},
+            {"id": "mala", "nombre": "Mala.mp4",
+             "fecha": "2026-12-19T16:30:00", "estado": "error",
+             "mensaje": ""}]
+        dialogo = self._dialogo(entradas)
+        dialogo._temporizador.Stop()
+        dialogo.ShowWithoutActivating()
+        dialogo.Layout()
+        paleta.pintar_ventana(dialogo)
+        dialogo.Layout()
+        pagina = dialogo.pagina_descargas
+        lista = pagina.lista
+        for i in range(lista.GetItemCount()):
+            lista.Select(i, False)
+        for elegida in (None, "mala"):
+            if elegida is not None:
+                indice = next(i for i, fila in enumerate(pagina._filas)
+                              if fila.clave == elegida)
+                lista.SetItemState(
+                    indice, wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED,
+                    wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED)
+            imagen = _capturar(lista)
+            for i, fila in enumerate(pagina._filas):
+                zona = self._zona_celda(lista, i, 1)
+                self.assertEqual(
+                    _tiene_color(imagen, _tema._T.red, 30, zona),
+                    fila.estado == "error", (fila.estado, i, elegida))
+                for columna in (0, 2, 3):
+                    self.assertFalse(_tiene_color(
+                        imagen, _tema._T.red, 30,
+                        self._zona_celda(lista, i, columna)))
+
+    def test_p6_alto_contraste_no_pinta_ni_cambia_los_colores(self):
+        with mock.patch.object(_tema, "ALTO_CONTRASTE", True):
+            dialogo = self._dialogo([
+                {"id": "mala", "nombre": "Mala.mp4",
+                 "fecha": "2026-12-19T16:30:00", "estado": "error"}])
+        lista = dialogo.pagina_descargas.lista
+        antes = (lista.GetBackgroundColour(), lista.GetForegroundColour())
+        with mock.patch.object(_tema, "ALTO_CONTRASTE", True):
+            paleta.pintar_ventana(dialogo)
+        self.assertEqual(
+            (lista.GetBackgroundColour(), lista.GetForegroundColour()), antes)
+        self.assertFalse(hasattr(lista, "_pintar_skin"))
 
     def test_dos_pestanas_buscador_y_descargas_con_columnas(self):
         dialogo = self._dialogo()

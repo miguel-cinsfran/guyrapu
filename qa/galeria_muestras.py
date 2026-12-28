@@ -16,7 +16,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from galeria_muestras_interaccion import MUESTRAS as MUESTRAS_CUADROS
-from galeria_muestras_obs import MUESTRAS as MUESTRAS_OBS
+from galeria_muestras_obs import MUESTRAS as MUESTRAS_OBS, sembrar_grabaciones
 from galeria_muestras_restream import MUESTRAS as MUESTRAS_RESTREAM
 from galeria_muestras_varios import MUESTRAS as MUESTRAS_VARIOS
 
@@ -203,6 +203,7 @@ def _obs(datos):
     from guyrapu.ui import obs_ventana
     from tests.test_gui_transmision import GestorFalso, PrincipalFalsa
 
+    sembrar_grabaciones(datos)
     datos.pila.enter_context(mock.patch.object(
         obs_ventana.OperacionesObs, "en_hilo", lambda *a, **k: None))
     datos.pila.enter_context(mock.patch.object(
@@ -226,13 +227,18 @@ def _ia(datos):
 
 def _descargas(datos):
     from guyrapu.downloads import descargas
-    from guyrapu.ui import (descargas_acciones, descargas_buscador,
-                            descargas_listas, gui_descargas)
+    from guyrapu.ui import (descargas_acciones, descargas_buscador, descargas_listas, gui_descargas)
 
-    for modulo, nombre in ((descargas_listas.historial_descargas, "cargar"),
-                           (descargas_buscador.busquedas_recientes, "cargar")):
+    historial = [
+        {"id": "completa", "nombre": "Cierre.mp4",
+         "fecha": "2026-12-20T18:00:00", "estado": "completado"},
+        {"id": "mala", "nombre": "Error.mp4", "fecha": "2026-12-19T16:30:00",
+         "estado": "error", "mensaje": "sin espacio en el disco"}]
+    for modulo, nombre, valor in (
+            (descargas_listas.historial_descargas, "cargar", historial),
+            (descargas_buscador.busquedas_recientes, "cargar", [])):
         datos.pila.enter_context(mock.patch.object(
-            modulo, nombre, return_value=[]))
+            modulo, nombre, return_value=list(valor)))
     for modulo in (descargas_listas.historial_descargas,
                    descargas_acciones.historial_descargas,
                    descargas_buscador.busquedas_recientes):
@@ -242,6 +248,14 @@ def _descargas(datos):
     descargas.reiniciar_gestor()
     datos.pila.callback(descargas.reiniciar_gestor)
     datos.pila.callback(setattr, gui_descargas, "_dialogo_activo", None)
+    gestor = descargas.gestor()
+    for item in (
+            descargas.ItemDescarga(
+                "en-curso", "https://x/1", "video", estado="descargando",
+                progreso=42.0, velocidad=870400, eta=125, nombre="Documental.mp4"),
+            descargas.ItemDescarga("en-espera", "https://x/2", "video", nombre="Charla.mp4")):
+        gestor._items[item.id] = item
+        gestor._orden.append(item.id)
     return gui_descargas.GestorDescargasDialog(None)
 
 

@@ -237,6 +237,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "fila_chat.py": (
         "arma la fila dibujada del chat; no abre ventana propia y la "
         "recorren las pruebas con wx."),
+    "fila_grabacion.py": (
+        "arma la fila dibujada de grabaciones y clips; no abre ventana "
+        "propia y la recorren las pruebas con wx."),
     "fila_historial.py": (
         "arma la fila dibujada del historial; no abre ventana propia y la "
         "recorren las pruebas con wx."),

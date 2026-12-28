@@ -8,7 +8,32 @@ y sin red. Los dobles y el aislamiento de archivos los pone quien llama.
 
 from __future__ import annotations
 
+from unittest import mock
+
 MUESTRAS = []
+
+
+def sembrar_grabaciones(datos):
+    """Tres grabaciones y un clip con fechas y tamaños distintos."""
+    from datetime import datetime
+
+    from guyrapu.obs import grabaciones
+
+    ruta = datos.carpeta / "grabaciones.json"
+    carpeta = datos.carpeta / "grabaciones"
+    carpeta.mkdir()
+    for nombre, megas, tipo, dia in (
+            ("Grabación del viernes.mp4", 48, None, 18),
+            ("Grabación del sábado.mp4", 35, None, 19),
+            ("Clip de la escena.mp4", 2, "clip", 20),
+            ("Grabación del domingo.mp4", 27, None, 20)):
+        archivo = carpeta / nombre
+        with archivo.open("wb") as salida:
+            salida.truncate(megas * 1024 * 1024)
+        grabaciones.anotar(archivo, ruta=ruta, tipo=tipo,
+                           ahora=datetime(2026, 12, dia, 21, 5).timestamp())
+    datos.pila.enter_context(mock.patch.object(
+        grabaciones.paths, "grabaciones", return_value=ruta))
 
 
 def _registrar(nombre, clase, variante, armar):

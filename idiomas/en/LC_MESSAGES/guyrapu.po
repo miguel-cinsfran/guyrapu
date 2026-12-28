@@ -21333,3 +21333,8 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#. Traductores: nota de la fila de un clip en grabaciones.
+#: guyrapu/ui/fila_grabacion.py
+msgid "Clip"
+msgstr "Clip"
+
