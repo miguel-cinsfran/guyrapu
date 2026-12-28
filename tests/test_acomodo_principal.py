@@ -168,6 +168,18 @@ class TestAcomodoPrincipal(unittest.TestCase):
         self.assertEqual(frame._rep_panel.GetSizer().GetMinSize().width,
                          frame.FromDIP(280))
 
+    def test_la_ayuda_se_parte_antes_del_borde_con_y_sin_columna(self):
+        frame = self._ventana()
+        self._conectar(frame)
+        for ancho in (1016, 860):
+            with self.subTest(ancho=ancho):
+                frame.SetSize((ancho, 700))
+                wx.Yield()
+                zona = frame._panel_principal.GetClientSize().width
+                zona -= frame._riel.ancho_visible()
+                self.assertEqual(
+                    zona - frame.FromDIP(40), frame._acomodo.ancho_texto())
+
     def test_p4_conectar_desconectar_y_conectar_no_pierde_ni_repite(self):
         frame = self._ventana()
         panel = frame._panel_principal
