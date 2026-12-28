@@ -14,6 +14,7 @@ import wx
 
 from guyrapu.ui import gui_preferencias, paleta
 from guyrapu.ui.deslizador import deslizador_accesible
+from guyrapu.ui.skin import barras
 from guyrapu.ui.tema import _T
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
@@ -94,6 +95,33 @@ class TestDeslizador(unittest.TestCase):
 
         self.assertTrue(getattr(control, "_valor_visible", False))
         self.assertFalse(getattr(otro, "_valor_visible", False))
+
+    def test_arrastrar_con_el_raton_cambia_el_valor_y_lo_avisa(self):
+        control = deslizador_accesible(
+            self.ventana, minimo=0, maximo=100, inicial=0, paso=5,
+            nombre="Volumen de la voz")
+        control.SetSize((300, 30))
+        barras.dibujar_deslizador(control)
+        avisados = []
+        control.Bind(wx.EVT_SLIDER,
+                     lambda evento: avisados.append(control.GetValue()))
+
+        def mover(tipo, x):
+            evento = wx.MouseEvent(tipo)
+            evento.SetPosition(wx.Point(x, 15))
+            evento.SetEventObject(control)
+            control.GetEventHandler().ProcessEvent(evento)
+
+        medio = (control.GetClientSize().x - control.FromDIP(48)) // 2
+        mover(wx.wxEVT_LEFT_DOWN, medio)
+        mover(wx.wxEVT_MOTION, control.GetClientSize().x)
+        mover(wx.wxEVT_LEFT_UP, control.GetClientSize().x)
+        mover(wx.wxEVT_MOTION, medio)
+
+        self.assertEqual(len(avisados), 2)
+        self.assertAlmostEqual(avisados[0], 50, delta=3)
+        self.assertEqual(avisados[1], 100)
+        self.assertFalse(control.HasCapture())
 
     def test_p4_el_valor_aparece_a_la_derecha_y_cambia_al_moverlo(self):
         panel = wx.Panel(self.ventana)
