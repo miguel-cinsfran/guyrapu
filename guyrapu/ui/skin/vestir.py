@@ -7,7 +7,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.ui.skin import (
-    barras, botones, campos, contadores, listas, paginas, riel, tablas)
+    barras, botones, campos, contadores, lienzo, listas, paginas, riel, tablas)
 
 # De la clase más particular a la más general: un control toma la primera
 # entrada que le corresponde. Sumar un control es sumar su entrada.
@@ -31,6 +31,12 @@ PIEZAS = (
     ((wx.Gauge,), barras.medir_nada, barras.dibujar_medidor),
     ((wx.Notebook,), paginas.medir_pestanas, paginas.dibujar_pestanas),
 )
+
+# Lo que la medida y el dibujo dejan escrito en cada control.
+MARCAS = (
+    "_medido", "_vestido", "_skin_fallido", "_pintar_skin", "_filas",
+    "_fila_fallo", "_barra_vigilada", "_barra_fallida", "_barra_ocupada",
+    "_marco_sizer", "_marco_exterior", "_recorta", *lienzo._CAMBIOS)
 
 
 def _recorrer(ventana):
@@ -63,6 +69,20 @@ def _pieza(control):
     return None, None
 
 
+def _renovar(control) -> None:
+    """Olvida las marcas que dejó otro control ya destruido.
+
+    Lo que wx crea por dentro, como la lista de un Listbook, no avisa a Python
+    al destruirse: si un control nuevo ocupa la misma dirección de memoria,
+    llega con el objeto y las marcas del anterior.
+    """
+    asa = control.GetHandle()
+    if getattr(control, "_asa_medida", asa) != asa:
+        for marca in MARCAS:
+            control.__dict__.pop(marca, None)
+    control._asa_medida = asa
+
+
 def _guardar(ventana, control) -> None:
     """Mantiene vivo el envoltorio del control para que la marca persista."""
     lista = getattr(ventana, "_controles_skin", None)
@@ -70,6 +90,7 @@ def _guardar(ventana, control) -> None:
         lista = []
         ventana._controles_skin = lista
     if not any(guardado is control for guardado in lista):
+        _renovar(control)
         lista.append(control)
 
 

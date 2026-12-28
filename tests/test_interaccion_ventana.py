@@ -302,6 +302,18 @@ class TestPaginas(BaseVentana):
         finally:
             ventana.Hide()
 
+    def test_la_columna_se_mide_y_se_dibuja_cada_vez_que_se_abre(self):
+        anchos, dibujos = [], []
+        for _vez in range(6):
+            ventana = self._ventana()
+            lista = ventana.lista_paginas
+            anchos.append(lista.GetMinSize().width)
+            dibujos.append(lista._pintar_skin)
+            destruir(ventana)
+            wx.Yield()
+        self.assertEqual(len(set(anchos)), 1, anchos)
+        self.assertEqual(len(set(dibujos)), len(dibujos))
+
     def test_ninguna_letra_se_repite_con_las_acciones_del_menu_y_el_pie(self):
         ventana = self._ventana()
         letras_pie = set(letras_de_contenedor(ventana))
