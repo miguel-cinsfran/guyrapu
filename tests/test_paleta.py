@@ -729,8 +729,10 @@ class TestVentanasPintadas(unittest.TestCase):
 
     def test_transmitir_en_directo_es_secundario(self):
         texto = self._texto("guyrapu/ui/boton_directo.py")
-        self.assertIn("_T.btn", texto)
-        self.assertNotIn("_T.primary", texto)
+        self.assertIn("tema.boton_secundario(self.boton)", texto)
+        self.assertIn("tema.boton_peligro if finaliza else "
+                      "tema.boton_secundario", texto)
+        self.assertNotIn("boton_principal", texto)
 
     def test_buscar_de_descargas_es_principal(self):
         texto = self._texto("guyrapu/ui/descargas_buscador.py")

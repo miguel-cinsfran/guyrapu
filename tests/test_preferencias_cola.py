@@ -47,7 +47,8 @@ class TestUmbralEnSizer(unittest.TestCase):
         return pagina_por_titulo(dialogo, "Cola de lectura")
 
     def _contenido(self, pagina):
-        return pagina.GetSizer().GetChildren()[0].GetSizer()
+        return next(it.GetSizer() for it in pagina.GetSizer().GetChildren()
+                    if it.GetSizer() is not None)
 
     def _item(self, pagina, control):
         marco = getattr(control, "_marco_sizer", control)

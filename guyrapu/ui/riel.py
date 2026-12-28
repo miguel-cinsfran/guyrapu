@@ -97,10 +97,10 @@ class Riel:
         sizer.AddSpacer(self._d(12))
         self.estado = wx.StaticText(panel, label="", name="EstadoGuy")
         self.estado.SetFont(letra.fuente(20, True))
-        _pintar(self.estado, fg=_T.rail_t)
+        _pintar(self.estado, bg=_T.rail, fg=_T.rail_t)
         self.voz = wx.StaticText(panel, label="", name="VozGuy")
         self.voz.SetFont(letra.fuente(15))
-        _pintar(self.voz, fg=_T.rail_dim)
+        _pintar(self.voz, bg=_T.rail, fg=_T.rail_dim)
         ancho_texto = self._d(ANCHO) - 2 * self._d(20)
         for etiqueta in (self.estado, self.voz):
             etiqueta.SetMinSize((ancho_texto, -1))

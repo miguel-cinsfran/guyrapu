@@ -342,7 +342,9 @@ def _describir_control(control, padre, ventana, origen, ppi, valores=()):
         fg=geo.color_hex(control.GetForegroundColour()),
         bg=geo.color_hex(control.GetBackgroundColour()),
         fuente=geo.fuente_diccionario(fuente, ppi),
-        texto_px=geo.medida_de_etiqueta(etiqueta, control.GetFullTextExtent),
+        texto_px=geo.medida_de_etiqueta(
+            getattr(control, "_rotulo_visible", "") or etiqueta,
+            control.GetFullTextExtent),
         valores=valores)
 
 
