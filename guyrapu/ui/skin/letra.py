@@ -70,14 +70,14 @@ def fuente(pixeles, negrita=False):
     if clave in _fuentes:
         return _fuentes[clave]
     if not cargada:
-        _fuentes[clave] = de_sistema
+        _fuentes[clave] = de_sistema.Bold() if negrita else de_sistema
         return _fuentes[clave]
     tamano = pixeles * 0.75 * factor
     fuente_nueva = wx.Font(
         wx.FontInfo(tamano).FaceName(NOMBRE_LETRA)
         .Weight(700 if negrita else 400))
     if not fuente_nueva.IsOk():
-        fuente_nueva = de_sistema
+        fuente_nueva = de_sistema.Bold() if negrita else de_sistema
     _fuentes[clave] = fuente_nueva
     return fuente_nueva
 
@@ -92,4 +92,4 @@ def fuente_en_puntos(puntos, negrita=False):
             return fuente_nueva
     de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
     de_sistema.SetFractionalPointSize(float(puntos))
-    return de_sistema
+    return de_sistema.Bold() if negrita else de_sistema

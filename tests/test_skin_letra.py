@@ -77,6 +77,32 @@ class TestLetra(unittest.TestCase):
                                    return_value=Path(vacia)):
                 self.assertFalse(letra._cargar())
 
+    def test_sin_letra_la_negrita_se_conserva_en_los_respaldos(self):
+        letra._registrada = False
+        letra._cargada = False
+        letra._fuentes.clear()
+        with tempfile.TemporaryDirectory() as vacia:
+            with mock.patch.object(rutas_letra, "carpeta_letra",
+                                   return_value=Path(vacia)):
+                with self.assertLogs(letra.logger, level="WARNING"):
+                    respaldo = letra.fuente(16, negrita=True)
+                puntos = letra.fuente_en_puntos(18, negrita=True)
+        self.assertEqual(respaldo.GetWeight(), wx.FONTWEIGHT_BOLD)
+        self.assertEqual(letra.fuente(16).GetWeight(),
+                         wx.FONTWEIGHT_NORMAL)
+        self.assertEqual(puntos.GetWeight(), wx.FONTWEIGHT_BOLD)
+        self.assertAlmostEqual(puntos.GetFractionalPointSize(), 18, places=2)
+        letra._registrada = True
+        letra._cargada = True
+        letra._fuentes.clear()
+        invalida = mock.Mock()
+        invalida.IsOk.return_value = False
+        with mock.patch.object(letra.wx, "Font", return_value=invalida):
+            respaldo = letra.fuente(16, negrita=True)
+            puntos = letra.fuente_en_puntos(18, negrita=True)
+        self.assertEqual(respaldo.GetWeight(), wx.FONTWEIGHT_BOLD)
+        self.assertEqual(puntos.GetWeight(), wx.FONTWEIGHT_BOLD)
+
     def test_crece_en_proporcion_a_la_letra_de_windows(self):
         self._cargada_de_verdad()
         letra._fuentes.clear()

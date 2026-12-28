@@ -181,7 +181,7 @@ def medir_campo(w) -> None:
             relleno = w.FromDIP(8)
             lineas = max(1, round((minimo.y - relleno) / max(1, char_antes)))
             w._alto_texto = max(
-                lineas * w.GetCharHeight() + w.FromDIP(4),
+                lineas * w.GetCharHeight() + w.FromDIP(12),
                 w.GetBestSize().height)
             alto = w._alto_texto
         enmarcar(w, 10, 7, alto=alto)
@@ -196,8 +196,23 @@ def medir_rotulo(w) -> None:
     if w is getattr(w.GetTopLevelParent(), "lbl_tipo", None):
         return
     minimo = w.GetMinSize()
-    if minimo.x > 0:
+    if minimo.x <= 0:
+        return
+    # Los rótulos que comparten un mínimo propio son columnas igualadas:
+    # el ancho nuevo se decide para todos juntos.
+    iguales = [h for h in w.GetParent().GetChildren()
+               if isinstance(h, wx.StaticText)
+               and h.GetMinSize().x == minimo.x]
+    if len(iguales) == 1:
         w.SetMinSize((max(minimo.x, w.GetBestSize().x), -1))
+        return
+    for h in iguales:
+        if h is not w:
+            h.SetFont(_fuente_de(h))
+            h.InvalidateBestSize()
+    ancho = max(minimo.x, max(h.GetBestSize().x for h in iguales))
+    for h in iguales:
+        h.SetMinSize((ancho, -1))
 
 
 def medir_desplegable(w) -> None:
