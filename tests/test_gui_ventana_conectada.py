@@ -15,7 +15,8 @@ from unittest import mock
 import wx
 
 from guyrapu.player import reproductor
-from guyrapu.ui import gui, gui_construccion, tema
+from guyrapu.ui import gui, gui_cierre, gui_construccion, tema
+from guyrapu.voice import sound_player
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 
@@ -90,6 +91,21 @@ class TestVentanaConectadaFabrica(unittest.TestCase):
         datos = frame._riel.guy._datos()
         self.assertEqual(1, datos["mensajes"])
         self.assertEqual(1, datos["personas"])
+
+    def test_la_barra_pone_al_dia_a_guy(self):
+        frame = self._ventana()
+        with mock.patch.object(
+                frame._riel._guy_app, "poner_al_dia") as al_dia:
+            frame._actualizar_sb()
+        al_dia.assert_called_once_with()
+
+    def test_al_cerrar_la_ventana_guy_deja_de_escuchar_y_calla_el_ambiente(self):
+        frame = self._ventana()
+        ambiente = mock.Mock()
+        frame._riel._guy_app._ambiente = ambiente
+        gui_cierre.actualizar_vigilante_obs_cierre(frame)
+        ambiente.cerrar.assert_called_once_with()
+        self.assertIsNone(sound_player._oyente)
 
 
 class TestAltoFilaLista(unittest.TestCase):
