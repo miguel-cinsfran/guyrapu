@@ -102,8 +102,8 @@ def poner_titulo(panel, titulo):
     if sizer is None:
         sizer = wx.BoxSizer(wx.VERTICAL)
         panel.SetSizer(sizer)
-    sizer.Insert(0, etiqueta, 0, wx.LEFT | wx.RIGHT | wx.TOP,
-                 formulario.MARGEN)
+    sizer.Insert(0, etiqueta, 0, wx.LEFT | wx.RIGHT, formulario.MARGEN)
+    sizer.InsertSpacer(0, formulario.ENTRE_CASILLAS)
     return panel
 
 

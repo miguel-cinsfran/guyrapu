@@ -139,7 +139,7 @@ class PreferenciasDialog(wx.Dialog):
         # más alta (Atajos, más de 1200 px) y el sizer lo desbordaría en vez
         # de dejar que la página se desplace.
         self.nb.SetMinSize((320, 240))
-        vs.Add(self.nb, 1, wx.EXPAND | wx.ALL, 4)
+        vs.Add(self.nb, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
 
         row = wx.BoxSizer(wx.HORIZONTAL)
         btn_guardar = wx.Button(panel, wx.ID_OK, _("&Guardar"), name="GuardarPreferencias")

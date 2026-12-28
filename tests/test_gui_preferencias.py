@@ -1149,8 +1149,9 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
                                if isinstance(h, wx.StaticText)
                                and h.GetLabel() == titulo)
                 rect = rect_visible(primero)
-                self.assertEqual((rect.x, rect.y),
-                                 (formulario.MARGEN, formulario.MARGEN), titulo)
+                self.assertEqual(
+                    (rect.x, rect.y),
+                    (formulario.MARGEN, formulario.ENTRE_CASILLAS), titulo)
 
     def test_ningun_control_baja_de_su_ancho_natural(self):
         dialogo = self._dialogo(*self.TITULOS)
@@ -1227,7 +1228,7 @@ class TestTituloDeLasPaginas(unittest.TestCase):
         pagina.SetSize((760, 900))
         pagina.Layout()
         self.assertEqual(titulo.GetPosition(),
-                         wx.Point(formulario.MARGEN, formulario.MARGEN))
+                         wx.Point(formulario.MARGEN, formulario.ENTRE_CASILLAS))
         contenido = [h for h in pagina.GetChildren()
                      if isinstance(h, wx.Control) and h is not titulo]
         primero = min(contenido,
