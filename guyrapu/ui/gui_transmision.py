@@ -47,13 +47,16 @@ class PaginaTransmision(wx.Panel):
         self._destino_guardado = config.get("transmision_destino", "") or ""
 
     def _crear_controles(self):
+        exterior = wx.BoxSizer(wx.VERTICAL)
         caja = wx.BoxSizer(wx.VERTICAL)
         self._crear_grupo_directo(caja)
+        caja.AddSpacer(20)
         self.btn_restream = boton(
             self, pgettext("pestaña Transmisión", "Re&stream…"),
             _("Restream…"))
-        caja.Add(self.btn_restream, 0, wx.ALL, 10)
-        self.SetSizer(caja)
+        caja.Add(self.btn_restream, 0)
+        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        self.SetSizer(exterior)
         self.acciones = (self.btn_directo, self.btn_restream)
 
     def _crear_grupo_directo(self, contenido):
@@ -62,8 +65,8 @@ class PaginaTransmision(wx.Panel):
         etiqueta, nombre = transmision_directa.etiqueta(False)
         self.btn_directo = boton(self, etiqueta, nombre)
         tema.boton_principal(self.btn_directo)
-        interior.Add(self.btn_directo, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
-        contenido.Add(grupo, 0, wx.EXPAND | wx.ALL, 10)
+        interior.Add(self.btn_directo, 0)
+        contenido.Add(grupo, 0, wx.EXPAND)
 
     def _enlazar_eventos(self):
         self.btn_restream.Bind(wx.EVT_BUTTON, self._abrir_restream)

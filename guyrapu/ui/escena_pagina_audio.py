@@ -49,14 +49,15 @@ class PaginaAudio(wx.Panel):
             self.fuente, lambda: self._refrescar_fila(self.fuente()))
 
     def _crear_controles(self):
+        exterior = wx.BoxSizer(wx.VERTICAL)
         caja = wx.BoxSizer(wx.VERTICAL)
         self._crear_lista(caja)
         self.chk_silenciar = self._crear_casilla(_("Si&lenciar"))
         self._crear_botones()
         self.chk_escuchar = self._crear_casilla(_("&Escuchar"))
-        caja.Add(self._crear_fila(), 0,
-                 wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.SetSizer(caja)
+        caja.Add(self._crear_fila(), 0, wx.EXPAND | wx.TOP, 8)
+        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        self.SetSizer(exterior)
         self.acciones = (
             self.lst_audio, self.chk_silenciar, self.btn_microfono,
             self.btn_probar, self.btn_filtros, self.chk_escuchar)
@@ -76,9 +77,9 @@ class PaginaAudio(wx.Panel):
         self.lst_audio.SetMinSize((-1, 120))
         self.lista_vacia = lista_acciones.ListaConVacio(
             self.lst_audio, _(VACIO))
-        caja.Add(self.rotulo_audio, 0, wx.LEFT | wx.TOP, 8)
+        caja.Add(self.rotulo_audio, 0)
         caja.AddSpacer(4)
-        caja.Add(self.lst_audio, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        caja.Add(self.lst_audio, 1, wx.EXPAND)
 
     def _crear_botones(self):
         etiquetas = (_("Elegir &micrófono…"), _("&Probar nivel"),

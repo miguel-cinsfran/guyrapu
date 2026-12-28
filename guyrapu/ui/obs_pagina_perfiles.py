@@ -15,7 +15,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import codificadores_obs, obs_cliente, perfiles_obs
 from guyrapu.obs import salidas_audio
 from guyrapu.obs import usos_perfil
-from guyrapu.ui import botonera
+from guyrapu.ui import botonera, tema
 from guyrapu.ui import confirmar
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.dialogo_ajustes_perfil import DialogoAjustesPerfil
@@ -48,21 +48,25 @@ class PaginaPerfiles(wx.Panel):
                          self.btn_editar, self.btn_preparar)
 
     def _crear_controles(self):
+        exterior = wx.BoxSizer(wx.VERTICAL)
         caja = wx.BoxSizer(wx.VERTICAL)
         self.lista = wx.ListBox(
             self, style=wx.LB_SINGLE | wx.LB_HSCROLL,
             name=_("Perfiles de OBS"))
         nombre_accesible(self.lista, _("Perfiles de OBS"))
-        caja.Add(self.lista, 1, wx.EXPAND | wx.ALL, 8)
+        caja.Add(self.lista, 1, wx.EXPAND)
         etiquetas = self._etiquetas()
         self._crear_lista_acciones(etiquetas)
         self._crear_botones(etiquetas)
+        tema.boton_principal(self.btn_usar)
         fila = botonera.armar(self, botones=(
             self.btn_usar, self.btn_usar_para, self.btn_nuevo,
             self.btn_duplicar, self.btn_eliminar, self.btn_editar,
             self.btn_preparar))
-        caja.Add(fila, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
-        self.SetSizer(caja)
+        caja.AddSpacer(8)
+        caja.Add(fila, 0, wx.EXPAND)
+        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        self.SetSizer(exterior)
 
     def _etiquetas(self):
         return {

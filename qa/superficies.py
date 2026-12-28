@@ -82,6 +82,7 @@ SUPERFICIES = {
     "gui_historial.py": "historial",
     "gui_grabaciones.py": "grabacion",
     "obs_ventana.py": "escena",
+    "obs_franja.py": "escena",
     "obs_pagina_grabacion.py": "grabacion",
     "obs_pagina_general.py": "escena",
     "obs_pagina_perfiles.py": "escena",
@@ -195,6 +196,7 @@ SUPERFICIES = {
     "preferencias_filtros.py": "preferencias",
     "voces_filas.py": "preferencias",
     "voces_ventana.py": "preferencias",
+    "voces_filas.py": "preferencias",
     "paleta.py": "actualizaciones",
 }
 

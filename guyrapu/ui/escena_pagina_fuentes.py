@@ -54,10 +54,12 @@ class PaginaFuentes(wx.Panel):
         return self._mover.en_curso
 
     def _crear_controles(self):
+        exterior = wx.BoxSizer(wx.VERTICAL)
         caja = wx.BoxSizer(wx.VERTICAL)
         self._crear_lista(caja)
         self._crear_botones(caja)
-        self.SetSizer(caja)
+        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        self.SetSizer(exterior)
 
     def _crear_lista(self, caja):
         self.rotulo_fuentes = wx.StaticText(self, label=_("&Fuentes:"))
@@ -67,9 +69,9 @@ class PaginaFuentes(wx.Panel):
         self.lst_fuentes.SetMinSize((-1, 120))
         self.lista_vacia = lista_acciones.ListaConVacio(
             self.lst_fuentes, _(VACIO))
-        caja.Add(self.rotulo_fuentes, 0, wx.LEFT | wx.TOP, 8)
+        caja.Add(self.rotulo_fuentes, 0)
         caja.AddSpacer(4)
-        caja.Add(self.lst_fuentes, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        caja.Add(self.lst_fuentes, 1, wx.EXPAND)
 
     def _crear_botones(self, caja):
         self.btn_diseno = _boton_obs(self, _("&Aplicar diseño…"))
@@ -80,10 +82,14 @@ class PaginaFuentes(wx.Panel):
             nombre_de_etiqueta(_("Agregar f&uente…")))
         self.btn_restaurar = _boton_obs(self, _("Deshacer todos los cambi&os"))
         fila = wx.BoxSizer(wx.HORIZONTAL)
-        for control in (self.btn_diseno, self.btn_guardar_disposicion,
-                        self.btn_agregar, self.btn_restaurar):
-            fila.Add(control, 0, wx.RIGHT, 8)
-        caja.Add(fila, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        controles = (self.btn_diseno, self.btn_guardar_disposicion,
+                     self.btn_agregar, self.btn_restaurar)
+        for indice, control in enumerate(controles):
+            if indice:
+                fila.AddSpacer(8)
+            fila.Add(control, 0)
+        caja.AddSpacer(8)
+        caja.Add(fila, 0, wx.EXPAND)
 
     def _enlazar_eventos(self):
         self.lst_fuentes.Bind(wx.EVT_KEY_DOWN, self._tecla_fuente)

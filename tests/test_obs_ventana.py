@@ -15,9 +15,12 @@ from tests.ventanas_prueba import app_de_prueba, destruir
 from guyrapu.core.idioma import _
 from guyrapu.obs import obs_ventana
 from guyrapu.ui import gui_grabaciones
+from guyrapu.ui import gui_transmision
 from guyrapu.ui import obs_pagina_general
 from guyrapu.ui import obs_ventana as panel_obs
 from guyrapu.ui import operaciones_obs
+from guyrapu.ui import tema
+from guyrapu.ui.preferencias_comun import CampoEstado
 
 
 class TestMostrar(unittest.TestCase):
@@ -319,6 +322,181 @@ class TestVentanaSinDeshabilitar(unittest.TestCase):
                     "PruebaEquipoPanel") as panel:
             self._pulsar(dialogo._pagina_general.btn_probar_equipo)
         panel.assert_called_once()
+
+
+class GestorConectado:
+    """Gestor doble conectado que no lee nada de OBS."""
+
+    conectado = True
+    estadisticas = mock.Mock()
+
+    def conectar(self):
+        pass
+
+    def cerrar(self):
+        pass
+
+
+class TestFranjaEnVentana(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+
+    @classmethod
+    def tearDownClass(cls):
+        del cls.app
+
+    def _crear(self):
+        principal = SimpleNamespace(_config={})
+        with mock.patch.object(panel_obs.VentanaObs, "_en_hilo"), \
+                mock.patch.object(gui_grabaciones.grabaciones, "existentes",
+                                  return_value=[]), \
+                mock.patch.object(gui_transmision.ganchos,
+                                  "cargar_perfiles", return_value=[]):
+            dialogo = panel_obs.VentanaObs(
+                None, principal, gestor=GestorConectado())
+        self.addCleanup(destruir, dialogo)
+        return dialogo
+
+    def _estado(self, **cambios):
+        datos = {
+            "escena": "Principal",
+            "transmision": {"outputActive": False},
+            "grabacion": {"outputActive": False},
+            "perfil": "",
+            "problemas": (),
+            "microfono": "Mic/Aux",
+            "silenciado": False,
+            "tiene_chat": False,
+        }
+        datos.update(cambios)
+        return SimpleNamespace(**datos)
+
+    def _renglones(self, ventana):
+        return [hijo.GetName() for hijo in ventana._franja.GetChildren()
+                if isinstance(hijo, wx.StaticText)]
+
+    def test_general_leida_actualiza_la_franja(self):
+        ventana = self._crear()
+        ventana._general_leida((self._estado(
+            transmision={"outputActive": True, "outputDuration": 61}), {}))
+        renglones = self._renglones(ventana)
+        self.assertIn("Transmisión activa desde hace 1 min", renglones)
+        self.assertIn(
+            "Escena actual: Principal. Micrófono Mic/Aux: activado. "
+            "Grabación: detenida", renglones)
+        self.assertEqual(ventana._franja._simbolo, "transmitiendo")
+
+    def test_franja_no_hace_lecturas_propias(self):
+        ventana = self._crear()
+        GestorConectado.estadisticas.reset_mock()
+        with mock.patch.object(
+                panel_obs.consultas_transmision, "leer_estado") as leer:
+            ventana._general_leida((self._estado(), {}))
+        leer.assert_not_called()
+        GestorConectado.estadisticas.assert_not_called()
+
+    def test_orden_de_tab_de_las_seis_pestanas_no_cambia(self):
+        ventana = self._crear()
+        ventana._pagina_grabacion.aplicar(self._estado())
+        nombres = {}
+        for indice in range(ventana.nb.GetPageCount()):
+            pagina = ventana.nb.GetPage(indice)
+            nombres[ventana.nb.GetPageText(indice)] = self._en_orden(pagina)
+        self.assertEqual(nombres["General"], [
+            "Estado", "Actualizar estado", "Mostrar OBS", "Cerrar OBS",
+            "Probar equipo…", "Probar conexión…"])
+        self.assertEqual(nombres["Transmisión"], [
+            "Transmitir en directo", "Restream…"])
+        self.assertEqual(nombres["Audio"], [
+            "Fuentes de audio", "Silenciar", "Elegir micrófono…",
+            "Probar nivel", "Filtros…", "Escuchar"])
+        self.assertEqual(nombres["Grabación"], [
+            "Iniciar grabación", "Grabar también al transmitir",
+            "Grabaciones y clips"])
+        self.assertEqual(nombres["Perfiles"], [
+            "Perfiles de OBS", "Usar este perfil", "Usar para…", "Nuevo…",
+            "Duplicar…", "Eliminar perfil", "Editar ajustes…",
+            "Preparar perfiles…"])
+        self.assertEqual(nombres["Escena"], [
+            "Escenas", "Cambiar escena", "Agregar escena…", "Fuentes",
+            "Aplicar diseño…", "Guardar disposición…", "Agregar fuente…",
+            "Deshacer todos los cambios"])
+
+    def test_general_usa_campo_estado_con_el_resumen_ordenado(self):
+        ventana = self._crear()
+        ventana._pagina_transmision._destino_guardado = "YouTube"
+        ventana._general_leida((self._estado(
+            problemas=("El micrófono está silenciado.",), perfil="Perfil"),
+            {"cpuUsage": 12.6}))
+        campo = ventana._pagina_general.txt_estado
+        self.assertIsInstance(campo, CampoEstado)
+        self.assertEqual(campo.GetValue().splitlines(), [
+            "Revisa antes de transmitir: El micrófono está silenciado.",
+            "Escena actual: Principal",
+            "Micrófono Mic/Aux: activado",
+            "Grabación: detenida",
+            "Conectado con OBS. Perfil: Perfil.",
+            "Uso de CPU: 13 %.",
+        ])
+        self.assertEqual(ventana._franja._simbolo, "aviso")
+
+    def test_las_listas_que_crecen_lo_hacen_por_igual(self):
+        ventana = self._crear()
+        for lista in (
+                ventana._pagina_escena.lst_escenas,
+                ventana._pagina_fuentes.lst_fuentes,
+                ventana._pagina_audio.lst_audio):
+            with self.subTest(lista=lista.GetName()):
+                item = lista.GetContainingSizer().GetItem(lista)
+                self.assertEqual(item.GetProportion(), 1)
+        item = ventana._pagina_escena.GetSizer().GetItem(
+            ventana._pagina_fuentes)
+        self.assertEqual(item.GetProportion(), 1)
+
+    def test_cada_pestana_tiene_como_mucho_un_boton_principal(self):
+        if tema.ALTO_CONTRASTE:
+            self.skipTest("Windows está en alto contraste")
+        ventana = self._crear()
+        for pagina, principal in (
+                (ventana._pagina_escena, ventana._pagina_escena.btn_cambiar),
+                (ventana._pagina_transmision,
+                 ventana._pagina_transmision.btn_directo),
+                (ventana._pagina_audio, None),
+                (ventana._pagina_grabacion,
+                 ventana._pagina_grabacion._grabacion.boton),
+                (ventana._pagina_perfiles,
+                 ventana._pagina_perfiles.btn_usar),
+                (ventana._pagina_general, None)):
+            with self.subTest(pagina=pagina.GetName()):
+                primarios = [
+                    boton for boton in self._botones(pagina)
+                    if boton.GetBackgroundColour() == tema._T.primary]
+                if principal is not None:
+                    self.assertEqual(
+                        principal.GetBackgroundColour(), tema._T.primary)
+                    self.assertEqual(primarios, [principal])
+                else:
+                    self.assertEqual(primarios, [])
+
+    def _botones(self, raiz):
+        botones = []
+        for hijo in raiz.GetChildren():
+            if isinstance(hijo, wx.Button):
+                botones.append(hijo)
+            botones.extend(self._botones(hijo))
+        return botones
+
+    def _en_orden(self, raiz):
+        nombres = []
+        for hijo in raiz.GetChildren():
+            if (isinstance(hijo, (wx.Choice, wx.TextCtrl, wx.Button,
+                                  wx.CheckBox, wx.SpinCtrl, wx.ListBox))
+                    and hijo.IsShown()):
+                nombres.append(hijo.GetName())
+            nombres.extend(self._en_orden(hijo))
+        return nombres
 
 
 if __name__ == "__main__":

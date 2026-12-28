@@ -7,10 +7,15 @@ Su única razón para cambiar es cómo se resume el estado de OBS en el panel.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 
 from guyrapu.core.idioma import _
 from guyrapu.obs.obs_estado import _duracion
+
+SIMBOLO_TRANSMITIENDO = "transmitiendo"
+SIMBOLO_SIN_TRANSMITIR = "sin_transmitir"
+SIMBOLO_AVISO = "aviso"
+SIMBOLO_SIN_CONEXION = "sin_conexion"
 
 
 @dataclass(frozen=True, slots=True)
@@ -18,6 +23,7 @@ class EstadoPanel:
     titular: str
     tono: str
     lineas: tuple
+    destino: str = field(default="", compare=False, repr=False)
 
 
 def _titular(destino, transmision, problemas) -> tuple:
@@ -64,4 +70,37 @@ def resumir(destino, transmision, grabacion, escena, microfono, silenciado,
     titular, tono = _titular(destino, transmision, problemas)
     return EstadoPanel(
         titular=titular, tono=tono,
-        lineas=_lineas(escena, microfono, silenciado, grabacion))
+        lineas=_lineas(escena, microfono, silenciado, grabacion),
+        destino=destino)
+
+
+def _detalle(estado) -> str:
+    if estado is None:
+        return ""
+    return ". ".join(linea for linea in estado.lineas if linea)
+
+
+def franja(estado, transmision, conectado) -> tuple:
+    """Devuelve el símbolo, el titular y el detalle de la franja superior."""
+    if not conectado:
+        return (SIMBOLO_SIN_CONEXION, _("Sin conexión con OBS"), "")
+    transmision = transmision or {}
+    activa = bool(transmision.get("outputActive", False))
+    if estado is not None and estado.tono == "aviso" and not activa:
+        return SIMBOLO_AVISO, estado.titular, _detalle(estado)
+    if activa or (estado is not None and estado.tono == "activo"):
+        titular = estado.titular if estado is not None else _(
+            "Sin conexión con OBS")
+        return SIMBOLO_TRANSMITIENDO, titular, _detalle(estado)
+    return SIMBOLO_SIN_TRANSMITIR, _("Sin transmitir"), _detalle(estado)
+
+
+def titular_con_duracion(estado, transmision, segundos):
+    """Rearma el titular de la transmisión con la duración transcurrida."""
+    if estado is None:
+        return None
+    datos = dict(transmision or {})
+    datos["outputActive"] = True
+    datos["outputDuration"] = int(segundos)
+    titular, tono = _titular(estado.destino, datos, ())
+    return replace(estado, titular=titular, tono=tono)

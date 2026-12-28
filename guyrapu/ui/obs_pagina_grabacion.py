@@ -7,10 +7,9 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import _
-from guyrapu.ui import gui_transmitir
+from guyrapu.ui import gui_transmitir, tema
 from guyrapu.ui.control_grabacion import ControlGrabacion
 from guyrapu.ui.gui_grabaciones import PanelGrabaciones
-from guyrapu.ui.preferencias_comun import fila_horizontal
 
 
 class PaginaGrabacion(wx.Panel):
@@ -26,19 +25,27 @@ class PaginaGrabacion(wx.Panel):
             self.lista)
 
     def _crear_controles(self, gestor, operaciones):
+        exterior = wx.BoxSizer(wx.VERTICAL)
         caja = wx.BoxSizer(wx.VERTICAL)
         self._grabacion = self._nueva_grabacion(gestor, operaciones)
-        caja.Add(fila_horizontal((self._grabacion.boton,
-                                  self._grabacion.pausar)), 0, wx.ALL, 6)
+        tema.boton_principal(self._grabacion.boton)
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        fila.Add(self._grabacion.boton, 0)
+        fila.AddSpacer(8)
+        fila.Add(self._grabacion.pausar, 0)
+        caja.Add(fila, 0, wx.EXPAND)
+        caja.AddSpacer(20)
         self.chk_grabar = wx.CheckBox(
             self, label=_("Grabar ta&mbién al transmitir"),
             name=_("Grabar también al transmitir"))
         self.chk_grabar.SetValue(
             bool(self._principal._config.get("grabar_al_transmitir", False)))
-        caja.Add(self.chk_grabar, 0, wx.ALL, 10)
+        caja.Add(self.chk_grabar, 0)
+        caja.AddSpacer(20)
         self.lista = PanelGrabaciones(self)
-        caja.Add(self.lista, 1, wx.EXPAND | wx.ALL, 6)
-        self.SetSizer(caja)
+        caja.Add(self.lista, 1, wx.EXPAND)
+        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        self.SetSizer(exterior)
 
     def _nueva_grabacion(self, gestor, operaciones):
         return ControlGrabacion(

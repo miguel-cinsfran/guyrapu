@@ -21216,3 +21216,7 @@ msgstr ""
 "Clouds cover the moon and thunder rolls in the distance. Guy ducks with a "
 "jump and then puffs out his chest."
 
+#: guyrapu/obs/estado_panel.py
+msgid "Sin transmitir"
+msgstr "Not streaming"
+

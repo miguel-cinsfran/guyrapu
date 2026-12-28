@@ -117,5 +117,57 @@ class TestLineas(unittest.TestCase):
         self.assertIn("Grabación: en pausa, 00:02:03", estado.lineas)
 
 
+class TestFranja(unittest.TestCase):
+
+    def test_transmitiendo_da_su_simbolo_titular_y_detalle(self):
+        transmision = {"outputActive": True, "outputDuration": 30}
+        estado = _resumir(transmision=transmision)
+        self.assertEqual(estado_panel.franja(estado, transmision, True), (
+            estado_panel.SIMBOLO_TRANSMITIENDO,
+            "Transmisión a YouTube activa desde hace menos de un minuto",
+            "Escena actual: Principal. Micrófono Mic/Aux: activado. "
+            "Grabación: detenida"))
+
+    def test_sin_transmitir_da_su_simbolo_y_titular(self):
+        self.assertEqual(
+            estado_panel.franja(_resumir(), {"outputActive": False}, True)[:2],
+            (estado_panel.SIMBOLO_SIN_TRANSMITIR, "Sin transmitir"))
+
+    def test_algo_que_revisar_da_su_simbolo_y_titular_de_resumir(self):
+        estado = _resumir(problemas=("El micrófono Mic/Aux está silenciado.",))
+        self.assertEqual(
+            estado_panel.franja(estado, {"outputActive": False}, True)[:2],
+            (estado_panel.SIMBOLO_AVISO,
+             "Revisa antes de transmitir: El micrófono Mic/Aux está silenciado."))
+
+    def test_sin_conexion_no_muestra_detalle(self):
+        estado = _resumir()
+        self.assertEqual(
+            estado_panel.franja(estado, {"outputActive": False}, False),
+            (estado_panel.SIMBOLO_SIN_CONEXION,
+             "Sin conexión con OBS", ""))
+        self.assertEqual(
+            estado_panel.franja(None, None, False),
+            (estado_panel.SIMBOLO_SIN_CONEXION,
+             "Sin conexión con OBS", ""))
+
+    def test_sin_microfono_el_detalle_lo_omite(self):
+        estado = _resumir(microfono="", grabacion={
+            "outputActive": True, "outputPaused": False,
+            "outputTimecode": "00:01:02.500"})
+        self.assertEqual(
+            estado_panel.franja(estado, {"outputActive": False}, True)[2],
+            "Escena actual: Principal. Grabación: en curso, 00:01:02")
+
+    def test_grabacion_en_pausa_aparece_en_el_detalle(self):
+        estado = _resumir(grabacion={
+            "outputActive": True, "outputPaused": True,
+            "outputTimecode": "00:02:03.500"})
+        self.assertEqual(
+            estado_panel.franja(estado, {"outputActive": False}, True)[2],
+            "Escena actual: Principal. Micrófono Mic/Aux: activado. "
+            "Grabación: en pausa, 00:02:03")
+
+
 if __name__ == "__main__":
     unittest.main()

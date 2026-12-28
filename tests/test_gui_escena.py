@@ -2019,10 +2019,10 @@ class TestVentanaObs(unittest.TestCase):
                     rotulo.GetPosition().y + rotulo.GetSize().height,
                     rect_lista.y - 4)
                 self.assertEqual(rotulo.GetPosition().x, rect_lista.x)
-                self.assertEqual(rect_lista.x, 8)
+                self.assertEqual(rect_lista.x, 12)
                 self.assertEqual(
                     rect_lista.width,
-                    pagina.GetClientSize().width - 16)
+                    pagina.GetClientSize().width - 24)
 
     def test_botones_de_escena_y_fuentes_en_una_fila(self):
         escena = self.dialogo._pagina_escena

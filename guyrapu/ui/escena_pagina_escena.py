@@ -11,7 +11,8 @@ from guyrapu.obs import consultas_transmision
 from guyrapu.obs import escenas_obs
 from guyrapu.obs import nombres_escena
 from guyrapu.obs import obs_estado
-from guyrapu.ui import confirmar, escena_menu_escena, escena_version_vertical
+from guyrapu.ui import (
+    confirmar, escena_menu_escena, escena_version_vertical, tema)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.escena_pagina_fuentes import PaginaFuentes
 from guyrapu.ui.lista_acciones import ListaConAcciones
@@ -39,12 +40,15 @@ class PaginaEscena(wx.Panel):
 
     def _crear_controles(self, ventana, registro, escena_elegida):
         caja = wx.BoxSizer(wx.VERTICAL)
-        self._crear_lista(caja)
-        self._crear_botones(caja)
+        escena = wx.BoxSizer(wx.VERTICAL)
+        self._crear_lista(escena)
+        self._crear_botones(escena)
+        caja.Add(escena, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 12)
         self.pagina_fuentes = PaginaFuentes(
             self, ventana, self._gestor, self._operaciones, registro,
             escena_elegida)
-        caja.Add(self.pagina_fuentes, 0, wx.EXPAND)
+        caja.AddSpacer(8)
+        caja.Add(self.pagina_fuentes, 1, wx.EXPAND)
         self.SetSizer(caja)
 
     def _crear_lista(self, caja):
@@ -53,23 +57,26 @@ class PaginaEscena(wx.Panel):
             self, name=nombre_de_etiqueta(_("&Escenas:")))
         nombre_accesible(self.lst_escenas, self.lst_escenas.GetName())
         self.lst_escenas.SetMinSize((-1, 120))
-        caja.Add(self.rotulo_escenas, 0, wx.LEFT | wx.TOP, 8)
+        caja.Add(self.rotulo_escenas, 0)
         caja.AddSpacer(4)
-        caja.Add(self.lst_escenas, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        caja.Add(self.lst_escenas, 1, wx.EXPAND)
 
     def _crear_botones(self, caja):
         self.btn_cambiar = boton(
             self, _("Cambiar e&scena"),
             nombre_de_etiqueta(_("Cambiar e&scena")))
         self.btn_cambiar._etiqueta_base = _("Cambiar e&scena")
+        tema.boton_principal(self.btn_cambiar)
         self.btn_agregar = boton(
             self, _("A&gregar escena…"),
             nombre_de_etiqueta(_("A&gregar escena…")))
         self.btn_agregar._etiqueta_base = _("A&gregar escena…")
         fila = wx.WrapSizer(wx.HORIZONTAL, flags=0)
-        fila.Add(self.btn_cambiar, 0, wx.RIGHT, 8)
-        fila.Add(self.btn_agregar, 0, wx.RIGHT, 8)
-        caja.Add(fila, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        fila.Add(self.btn_cambiar, 0)
+        fila.AddSpacer(8)
+        fila.Add(self.btn_agregar, 0)
+        caja.AddSpacer(8)
+        caja.Add(fila, 0, wx.EXPAND)
 
     def _enlazar_eventos(self):
         self._lista = ListaConAcciones(

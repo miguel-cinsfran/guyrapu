@@ -9,7 +9,7 @@ import wx
 from guyrapu.core.idioma import _
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preferencias_comun import (
-    boton, nombre_de_etiqueta)
+    CampoEstado, boton, nombre_de_etiqueta)
 
 
 class PaginaGeneral(wx.Panel):
@@ -29,19 +29,19 @@ class PaginaGeneral(wx.Panel):
                          self.btn_probar_equipo, self.btn_probar_conexion)
 
     def _crear_controles(self):
+        exterior = wx.BoxSizer(wx.VERTICAL)
         caja = wx.BoxSizer(wx.VERTICAL)
         rotulo = wx.StaticText(self, label=_("&Estado:"))
-        self.txt_estado = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY,
-            name=_("Estado"))
+        self.txt_estado = CampoEstado(self, _("Estado"))
         nombre_accesible(self.txt_estado, _("Estado"))
-        self.txt_estado.SetMinSize((-1, 150))
-        caja.Add(rotulo, 0, wx.ALL, 6)
-        caja.Add(self.txt_estado, 1, wx.EXPAND | wx.LEFT | wx.RIGHT
-                 | wx.BOTTOM, 6)
+        caja.Add(rotulo, 0)
+        caja.AddSpacer(4)
+        caja.Add(self.txt_estado, 1, wx.EXPAND)
+        caja.AddSpacer(8)
         self._crear_botones()
-        caja.Add(self._fila_botones(), 0, wx.ALL, 6)
-        self.SetSizer(caja)
+        caja.Add(self._fila_botones(), 0, wx.EXPAND)
+        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        self.SetSizer(exterior)
 
     def _crear_botones(self):
         self.btn_actualizar = boton(
@@ -58,10 +58,13 @@ class PaginaGeneral(wx.Panel):
 
     def _fila_botones(self):
         fila = wx.BoxSizer(wx.HORIZONTAL)
-        for control in (self.btn_actualizar, self.btn_mostrar,
-                        self.btn_cerrar, self.btn_probar_equipo,
-                        self.btn_probar_conexion):
-            fila.Add(control, 0, wx.ALL, 4)
+        controles = (self.btn_actualizar, self.btn_mostrar,
+                     self.btn_cerrar, self.btn_probar_equipo,
+                     self.btn_probar_conexion)
+        for indice, control in enumerate(controles):
+            if indice:
+                fila.AddSpacer(24 if indice == 3 else 8)
+            fila.Add(control, 0)
         return fila
 
     def _enlazar_eventos(self):
@@ -88,6 +91,9 @@ class PaginaGeneral(wx.Panel):
         self._al_probar_equipo()
 
     def mostrar(self, lineas):
+        if hasattr(lineas, "titular"):
+            self.txt_estado.mostrar(lineas)
+            return
         self.txt_estado.SetValue("\n".join(lineas or ()))
 
     def texto(self):

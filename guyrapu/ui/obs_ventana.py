@@ -25,6 +25,7 @@ from guyrapu.ui.accesibilidad import anunciar, enlazar_anuncio_de_pestana
 from guyrapu.ui.escena_pagina_audio import PaginaAudio
 from guyrapu.ui.escena_pagina_escena import PaginaEscena
 from guyrapu.ui.gui_transmision import PaginaTransmision
+from guyrapu.ui.obs_franja import FranjaEstado
 from guyrapu.ui.obs_pagina_grabacion import PaginaGrabacion
 from guyrapu.ui.obs_pagina_general import PaginaGeneral
 from guyrapu.ui.obs_pagina_perfiles import PaginaPerfiles
@@ -70,13 +71,18 @@ class VentanaObs(wx.Dialog):
 
     def _crear_controles(self):
         panel = wx.Panel(self, name="PanelObs")
+        exterior = wx.BoxSizer(wx.VERTICAL)
         caja = wx.BoxSizer(wx.VERTICAL)
+        self._franja = FranjaEstado(panel)
+        caja.Add(self._franja, 0, wx.EXPAND)
         self.nb = wx.Notebook(panel, name="PestanasObs")
         self._crear_paginas()
         self.nb.SetSelection(self._pestana_inicial)
-        caja.Add(self.nb, 1, wx.EXPAND | wx.ALL, 10)
+        caja.AddSpacer(12)
+        caja.Add(self.nb, 1, wx.EXPAND)
         self._crear_pie(panel, caja)
-        panel.SetSizer(caja)
+        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        panel.SetSizer(exterior)
         self._enlazar_eventos()
         self.SetMinSize((620, -1))
         self.Centre()
@@ -112,7 +118,8 @@ class VentanaObs(wx.Dialog):
         fila = wx.BoxSizer(wx.HORIZONTAL)
         fila.AddStretchSpacer(1)
         fila.Add(self.btn_cerrar, 0)
-        caja.Add(fila, 0, wx.EXPAND | wx.ALL, 10)
+        caja.AddSpacer(12)
+        caja.Add(fila, 0, wx.EXPAND)
 
     def _enlazar_eventos(self):
         enlazar_anuncio_de_pestana(self.nb)
@@ -221,8 +228,11 @@ class VentanaObs(wx.Dialog):
             self._pagina_transmision.destino_actual(), estado.transmision,
             estado.grabacion, estado.escena, estado.microfono,
             estado.silenciado, estado.problemas)
-        self._pagina_general.mostrar(
-            obs_general.resumen(resumen, estado.perfil, estadisticas))
+        conectado = getattr(self._gestor, "conectado", True)
+        self._franja.mostrar(resumen, estado.transmision, conectado)
+        lineas = obs_general.resumen(resumen, estado.perfil, estadisticas)
+        self._pagina_general.mostrar(estado_panel.EstadoPanel(
+            resumen.titular, resumen.tono, tuple(lineas[1:])))
 
     def _refrescar_general(self):
         if self._operaciones.en_vuelo or self._operaciones.cerrando:
@@ -335,6 +345,7 @@ class VentanaObs(wx.Dialog):
         if self._operaciones.cerrando:
             return
         self._pagina_transmision.cerrar_directo()
+        self._franja.detener()
         self._operaciones.cerrar()
         if self._propio:
             diagnostico.crear_hilo(
