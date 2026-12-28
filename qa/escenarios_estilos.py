@@ -10,12 +10,9 @@ from banco_auditoria import revisar_nombres
 ACCIONES = (
     "Agregar",
     "Editar",
-    "Cambiar nombre",
-    "Duplicar",
-    "Escuchar",
+    "Probar",
+    "Más acciones",
     "Eliminar",
-    "Exportar",
-    "Importar",
 )
 
 

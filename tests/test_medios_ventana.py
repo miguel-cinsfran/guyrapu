@@ -103,10 +103,21 @@ class TestPagina(BaseVentana):
                           for accion in panel._acciones], [
             ("agregar", None), ("editar", "intro"), ("duplicar", "ctrl+d"),
             ("escuchar", None), ("crear_comando", None),
-            ("eliminar", "suprimir"), ("exportar", None), ("importar", None)])
+            ("eliminar", "suprimir"), ("exportar", None), ("importar", None),
+            ("abrir_carpeta", None)])
         sin_elemento = {accion.clave for accion in panel._acciones
                         if not accion.necesita_elemento}
-        self.assertEqual(sin_elemento, {"agregar", "exportar", "importar"})
+        self.assertEqual(
+            sin_elemento, {"agregar", "exportar", "importar", "abrir_carpeta"})
+
+    def test_los_botones_de_la_pagina_son_los_cinco_pedidos(self):
+        panel = self._panel([])
+        botones = [hijo for hijo in panel.GetChildren()
+                   if isinstance(hijo, wx.Button)]
+        self.assertEqual(
+            [boton.GetLabel() for boton in botones],
+            ["A&gregar", "&Editar", "Escuc&har",
+             "Más accio&nes", "E&liminar"])
 
     def test_agregar_copia_guarda_y_deja_el_foco_en_el_nuevo(self):
         panel = self._panel([])
@@ -290,16 +301,19 @@ class TestPagina(BaseVentana):
         self.assertEqual(ruta.read_bytes(), b"BBB")
         self.assertEqual(panel.lista.GetSelection(), 0)
 
-    def test_crear_comando_esta_en_la_fila_y_en_el_menu(self):
+    def test_crear_comando_esta_en_el_menu(self):
         panel = self._panel([_datos()])
         botones = [hijo for hijo in panel.GetChildren()
                    if isinstance(hijo, wx.Button)]
-        crear = next(boton for boton in botones
-                     if boton.GetLabel() == "Crear c&omando")
-        self.assertEqual(crear.GetName(), "Crear comando")
-        self.assertGreater(botones.index(crear),
-                           botones.index(next(boton for boton in botones
-                                              if boton.GetLabel() == "Escuc&har")))
+        self.assertNotIn("Crear c&omando",
+                         [boton.GetLabel() for boton in botones])
+        menu = panel._lista._construir_menu()
+        try:
+            self.assertIn(
+                "Crear c&omando",
+                [item.GetItemLabel() for item in menu.GetMenuItems()])
+        finally:
+            menu.Destroy()
         with mock.patch.object(medios_ventana.comando_cuadro, "abrir",
                                return_value=None) as abrir:
             panel._lista.ejecutar("crear_comando")
@@ -430,17 +444,37 @@ class TestCarpeta(BaseVentana):
         self.assertIsNone(guardados[0]["ganancia_db"])
         decir.assert_not_called()
 
-    def test_el_boton_abrir_carpeta_va_al_final_y_la_abre(self):
+    def test_p8_abrir_carpeta_esta_en_los_dos_menus_y_la_abre(self):
         panel = self._panel([])
-        self.assertEqual(panel.btn_abrir_carpeta.GetLabel(), "&Abrir carpeta")
-        self.assertEqual(panel.btn_abrir_carpeta.GetName(), "Abrir carpeta")
-        self.assertIs([hijo for hijo in panel.GetChildren()
-                       if isinstance(hijo, wx.Button)][-1],
-                      panel.btn_abrir_carpeta)
+        botones = [hijo for hijo in panel.GetChildren()
+                   if isinstance(hijo, wx.Button)]
+        self.assertFalse(any(boton.GetLabel() == "&Abrir carpeta"
+                             for boton in botones))
+        accion = panel._acciones[-1]
+        self.assertEqual(
+            (accion.clave, accion.etiqueta, accion.necesita_elemento),
+            ("abrir_carpeta", "&Abrir carpeta", False))
+        menu = panel._lista._construir_menu()
+        try:
+            self.assertEqual(
+                menu.GetMenuItems()[-1].GetItemLabel(), "&Abrir carpeta")
+        finally:
+            menu.Destroy()
+        mas = next(boton for boton in botones
+                   if boton.GetLabel() == "Más accio&nes")
+        vistos = []
+
+        def popup(menu, _posicion=None):
+            vistos.extend(item.GetItemLabel()
+                          for item in menu.GetMenuItems())
+
+        with mock.patch.object(mas, "PopupMenu", side_effect=popup):
+            evento = wx.CommandEvent(wx.wxEVT_BUTTON, mas.GetId())
+            evento.SetEventObject(mas)
+            mas.GetEventHandler().ProcessEvent(evento)
+        self.assertIn("&Abrir carpeta", vistos)
         with mock.patch.object(medios_ventana.os, "startfile") as abrir:
-            evento = wx.CommandEvent(wx.wxEVT_BUTTON,
-                                     panel.btn_abrir_carpeta.GetId())
-            panel.btn_abrir_carpeta.GetEventHandler().ProcessEvent(evento)
+            self.assertTrue(panel._lista.ejecutar("abrir_carpeta"))
         abrir.assert_called_once_with(str(paths.carpeta_medios()))
         self.assertTrue(paths.carpeta_medios().is_dir())
 

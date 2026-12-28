@@ -7,9 +7,8 @@ from __future__ import annotations
 from banco_app import Aplicacion, Resultado
 from banco_auditoria import revisar_nombres
 
-ACCIONES = ("Agregar", "Editar", "Cambiar nombre", "Duplicar", "Subir",
-            "Bajar", "Pausar o reanudar", "Escuchar", "Eliminar",
-            "Exportar", "Importar")
+ACCIONES = ("Agregar", "Editar", "Pausar o reanudar",
+            "Más acciones", "Eliminar")
 
 
 def escenario_mensajes_automaticos(app: Aplicacion, args, res: Resultado):

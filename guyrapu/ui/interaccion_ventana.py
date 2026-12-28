@@ -52,7 +52,7 @@ class VentanaInteraccion(wx.Dialog):
         conversion_disparadores.convertir_en_disco()
         super().__init__(
             padre, title=_("Interacción"), name=_("Interacción"),
-            size=(760, 640),
+            size=(900, 640),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         vs = wx.BoxSizer(wx.VERTICAL)
         self.libro = wx.Listbook(self, name=_("Interacción"))
@@ -63,7 +63,7 @@ class VentanaInteraccion(wx.Dialog):
             self.libro.AddPage(self._paginas[clave], _(etiqueta))
         self.libro.SetSelection(self._pagina_inicial(padre, pagina))
         ajustar_ancho_categorias(self.libro, self.lista_paginas)
-        vs.Add(self.libro, 1, wx.EXPAND | wx.ALL, 10)
+        vs.Add(self.libro, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 10)
         self.btn_probar = wx.Button(
             self, label=_("Probar sin direc&to"), name=_("Probar sin directo"))
         self.btn_probar.Bind(wx.EVT_BUTTON, self._al_probar)

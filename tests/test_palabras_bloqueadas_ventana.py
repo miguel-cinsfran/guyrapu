@@ -76,6 +76,14 @@ class TestLista(BaseVentana):
                          ["A&gregar", "&Editar", "E&liminar"])
         self.assertTrue(all(boton.IsEnabled() for boton in botones))
 
+    def test_p1_no_tiene_mas_acciones_si_todo_tiene_boton(self):
+        panel = self._panel([])
+        botones = [hijo for hijo in panel.GetChildren()
+                   if isinstance(hijo, wx.Button)]
+        self.assertEqual(len(botones), 3)
+        self.assertFalse(any(boton.GetLabel() == "Más accio&nes"
+                             for boton in botones))
+
     def test_p4_sin_elemento_las_acciones_dicen_por_que(self):
         panel = self._panel([])
         with mock.patch(

@@ -7,9 +7,8 @@ from __future__ import annotations
 from banco_app import Aplicacion, Resultado
 from banco_auditoria import auditar_dialogo
 
-ACCIONES = ("Agregar", "Editar", "Cambiar palabra", "Duplicar",
-            "Pausar o reanudar", "Escuchar", "Eliminar", "Exportar",
-            "Importar")
+ACCIONES = ("Agregar", "Editar", "Pausar o reanudar",
+            "Más acciones", "Eliminar")
 
 
 def escenario_comandos(app: Aplicacion, args, res: Resultado):

@@ -13430,10 +13430,6 @@ msgid "Inici&ar"
 msgstr "&Start"
 
 #: guyrapu/ui/encuestas_ventana.py
-msgid "Lista de e&ncuestas:"
-msgstr "&Poll list:"
-
-#: guyrapu/ui/encuestas_ventana.py
 msgid "Encuestas guardadas"
 msgstr "Saved polls"
 
@@ -17381,10 +17377,6 @@ msgid "&Volumen de los medios en el vídeo:"
 msgstr "&Volume of the media in the video:"
 
 #: guyrapu/ui/medios_ventana.py
-msgid "Abrir carpeta"
-msgstr "Open folder"
-
-#: guyrapu/ui/medios_ventana.py
 #, python-brace-format
 msgid ""
 "No se pudo abrir la carpeta de medios:\n"
@@ -21289,4 +21281,12 @@ msgstr "Guy flies up to the high branch, tunes his voice, and greets from there.
 #: guyrapu/ui/guy/textos.py
 msgid "Guy afina la voz en la rama alta y baja planeando."
 msgstr "Guy tunes his voice on the high branch and glides back down."
+
+#: guyrapu/ui/botonera.py
+msgid "Más accio&nes"
+msgstr "More &actions"
+
+#: guyrapu/ui/encuestas_ventana.py
+msgid "Lista de enc&uestas:"
+msgstr "&Poll list:"
 

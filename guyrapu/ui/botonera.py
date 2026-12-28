@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.core import nombre_msaa
+from guyrapu.core.idioma import _
+from guyrapu.ui import tema
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 
 ANCHO_MINIMO = 96
 HUECO = 8
+HUECO_ELIMINAR = 24
 
 
 def armar(panel, acciones=(), lista=None, *, botones=None):
@@ -38,3 +42,97 @@ def armar(panel, acciones=(), lista=None, *, botones=None):
         setattr(boton, "_grupo_ancho", grupo)
         fila.Add(boton, 0, wx.RIGHT | wx.BOTTOM, HUECO)
     return fila
+
+
+def _letra_acceso(etiqueta):
+    texto = etiqueta.replace("&&", "\0")
+    indice = texto.find("&")
+    if indice < 0 or indice + 1 >= len(texto):
+        return None
+    letra = texto[indice + 1]
+    return None if letra == "\0" else letra
+
+
+def _crear_boton(panel, accion, lista):
+    boton = wx.Button(panel, label=accion.etiqueta,
+                      name=nombre_de_etiqueta(accion.etiqueta))
+    boton.Bind(wx.EVT_BUTTON,
+               lambda _evento, clave=accion.clave: lista.ejecutar(clave))
+    return boton
+
+
+def _poner_aceleradores(panel, lista, acciones):
+    entradas = []
+    codigos = {}
+    for accion in acciones:
+        letra = _letra_acceso(accion.etiqueta)
+        if letra is None:
+            continue
+        codigo = wx.NewIdRef().GetId()
+        panel.Bind(
+            wx.EVT_MENU,
+            lambda _evento, clave=accion.clave: lista.ejecutar(clave),
+            id=codigo)
+        entradas.append(wx.AcceleratorEntry(
+            wx.ACCEL_ALT, ord(letra.upper()), codigo))
+        codigos[accion.clave] = codigo
+    if not entradas:
+        return
+    tabla = wx.AcceleratorTable(entradas)
+    panel.SetAcceleratorTable(tabla)
+    panel._tabla_aceleradores = tabla
+    panel._aceleradores = codigos
+
+
+def _crear_boton_mas(panel, lista, acciones):
+    etiqueta = _("Más accio&nes")
+    boton = wx.Button(panel, label=etiqueta,
+                      name=nombre_de_etiqueta(etiqueta))
+    boton._abre_menu = True
+    claves = tuple(accion.clave for accion in acciones)
+    boton.Bind(wx.EVT_BUTTON,
+               lambda _evento: lista.abrir_mas(boton, claves))
+    nombre_msaa.poner_rol(
+        boton.GetHandle(), nombre_msaa.ROLE_SYSTEM_BUTTONMENU)
+    _poner_aceleradores(panel, lista, acciones)
+    return boton
+
+
+def _armar_fila(botones):
+    if botones:
+        tema.boton_principal(botones[0][1])
+    for clave, boton in botones:
+        if clave == "eliminar":
+            tema.boton_peligro(boton)
+        ancho = boton.GetBestSize().width
+        if getattr(boton, "_abre_menu", False):
+            ancho += boton.FromDIP(16)
+        boton.SetMinSize((max(ANCHO_MINIMO, ancho), -1))
+    fila = wx.WrapSizer(wx.HORIZONTAL, flags=0)
+    eliminar_al_final = bool(botones) and botones[-1][0] == "eliminar"
+    for indice, (_clave, boton) in enumerate(botones):
+        ultimo = indice == len(botones) - 1
+        hueco = (HUECO_ELIMINAR
+                 if eliminar_al_final and indice == len(botones) - 2
+                 else HUECO)
+        banderas = wx.BOTTOM if ultimo else wx.RIGHT | wx.BOTTOM
+        fila.Add(boton, 0, banderas, hueco)
+    return fila
+
+
+def armar_pagina(panel, acciones, lista, visibles):
+    """Arma la fila de una página: los botones visibles, Más acciones y Eliminar."""
+    por_clave = {accion.clave: accion for accion in acciones}
+    claves = [clave for clave in visibles
+              if clave != "eliminar" and clave in por_clave]
+    botones = [(clave, _crear_boton(panel, por_clave[clave], lista))
+               for clave in claves]
+    en_menu = [accion for accion in acciones
+               if accion.clave not in claves
+               and accion.clave != "eliminar"]
+    if en_menu:
+        botones.append((None, _crear_boton_mas(panel, lista, en_menu)))
+    if "eliminar" in por_clave:
+        botones.append(("eliminar", _crear_boton(
+            panel, por_clave["eliminar"], lista)))
+    return _armar_fila(botones)

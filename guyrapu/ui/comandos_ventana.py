@@ -74,7 +74,9 @@ class PanelComandos(wx.Panel):
         self.lista.SetFocus()
 
     def _fila_de_botones(self):
-        return botonera.armar(self, self._acciones, self._lista)
+        return botonera.armar_pagina(
+            self, self._acciones, self._lista,
+            ("agregar", "editar", "pausar"))
 
     def _textos(self):
         return [descripcion_comando.fila(comandos_guardados.a_comando(comando))

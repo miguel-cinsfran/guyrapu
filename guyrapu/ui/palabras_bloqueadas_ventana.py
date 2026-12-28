@@ -76,7 +76,9 @@ class PanelPalabrasBloqueadas(wx.Panel):
         self.lista.SetFocus()
 
     def _fila_de_botones(self):
-        return botonera.armar(self, self._acciones, self._lista)
+        return botonera.armar_pagina(
+            self, self._acciones, self._lista,
+            ("agregar", "editar"))
 
     def _textos(self):
         return list(self._palabras)

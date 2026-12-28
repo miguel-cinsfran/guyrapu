@@ -51,6 +51,8 @@ def _acciones(panel):
                necesita_elemento=False),
         Accion("importar", _("&Importar"), panel._importar,
                necesita_elemento=False),
+        Accion("abrir_carpeta", _("&Abrir carpeta"), panel._abrir_carpeta,
+               necesita_elemento=False),
     )
 
 
@@ -93,15 +95,11 @@ class PanelMedios(wx.Panel):
         self.lista.SetFocus()
 
     def _fila_de_botones(self):
-        fila = botonera.armar(self, self._acciones, self._lista)
-        self.btn_abrir_carpeta = wx.Button(
-            self, label=_("&Abrir carpeta"), name=_("Abrir carpeta"))
-        self.btn_abrir_carpeta.Bind(wx.EVT_BUTTON, self._abrir_carpeta)
-        fila.Add(self.btn_abrir_carpeta, 0,
-                 wx.RIGHT | wx.BOTTOM, botonera.HUECO)
-        return fila
+        return botonera.armar_pagina(
+            self, self._acciones, self._lista,
+            ("agregar", "editar", "escuchar"))
 
-    def _abrir_carpeta(self, _evento=None):
+    def _abrir_carpeta(self):
         try:
             self._carpeta.mkdir(parents=True, exist_ok=True)
             os.startfile(str(self._carpeta))  # noqa: S606

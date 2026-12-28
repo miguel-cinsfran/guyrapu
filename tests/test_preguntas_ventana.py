@@ -68,6 +68,18 @@ class BasePanel(unittest.TestCase):
         self.panel.lista.SetSelection(indice)
 
 
+class TestBotones(BasePanel):
+
+    def test_p1_muestra_sus_acciones_sin_mas_acciones(self):
+        botones = [hijo for hijo in self.panel.GetChildren()
+                   if isinstance(hijo, wx.Button)]
+        self.assertEqual(
+            [boton.GetLabel() for boton in botones],
+            ["&Mostrar en el vídeo", "Marcar como &respondida",
+             "&Vaciar cola", "E&liminar"])
+        self.assertLessEqual(len(botones), 5)
+
+
 class TestFilas(BasePanel):
 
     def test_p2_la_fila_lleva_autor_plataforma_y_texto(self):

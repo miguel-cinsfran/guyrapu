@@ -131,6 +131,30 @@ class TestNombreMsaa(unittest.TestCase):
         self.assertIn("No se pudo anotar el nombre accesible",
                       "\n".join(registros.output))
 
+    def test_poner_rol_se_lee_de_vuelta_como_boton_de_menu(self):
+        from guyrapu.core import nombre_msaa
+
+        ventana = self._ventana()
+        boton = wx.Button(ventana, label="Más acciones")
+        self.addCleanup(destruir, boton)
+        self.assertTrue(
+            nombre_msaa.poner_rol(boton.GetHandle(), 57))
+        accesible = _accesible(boton.GetHandle())
+        self.assertEqual(accesible.accRole(0), 57)
+
+    def test_poner_rol_con_fallo_de_com_devuelve_false_y_no_lanza(self):
+        from guyrapu.core import nombre_msaa
+
+        with mock.patch.object(nombre_msaa, "_servicios", None), \
+                mock.patch.object(
+                    nombre_msaa, "_co_create_instance",
+                    side_effect=OSError("COM sin inicializar")):
+            with self.assertLogs(nombre_msaa.logger, "DEBUG") as registros:
+                self.assertFalse(nombre_msaa.poner_rol(1234, 57))
+
+        self.assertIn("No se pudo anotar el rol accesible",
+                      "\n".join(registros.output))
+
 
 if __name__ == "__main__":
     unittest.main()

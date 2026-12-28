@@ -23,7 +23,13 @@ def medir_boton(w) -> None:
         w.SetMinSize((minimo.x, alto))
         return
     nuevo = w.GetBestSize()
-    ancho = max(minimo.x, nuevo.width) if minimo.x > 0 else -1
+    marca = w.FromDIP(16) if getattr(w, "_abre_menu", False) else 0
+    if minimo.x > 0:
+        ancho = max(minimo.x, nuevo.width + marca)
+    elif marca:
+        ancho = nuevo.width + marca
+    else:
+        ancho = -1
     alto = max(w.FromDIP(36), minimo.y if minimo.y > 0 else 0)
     w.SetMinSize((ancho, alto))
 
@@ -33,6 +39,13 @@ def _es_principal(w) -> bool:
     return (w.UseForegroundColour() and w.UseBackgroundColour()
             and w.GetForegroundColour() == _T.primary_t
             and w.GetBackgroundColour() == _T.primary)
+
+
+def _es_peligro(w) -> bool:
+    """Si el botón lleva el papel de acción destructiva de la paleta."""
+    return (w.UseForegroundColour() and w.UseBackgroundColour()
+            and w.GetForegroundColour() == _T.red
+            and w.GetBackgroundColour() == _T.btn)
 
 
 def _etiqueta_visible(w) -> str:
@@ -45,9 +58,49 @@ def _letra_acceso(etiqueta):
     return texto.replace("&", "").replace("\0", "&"), indice
 
 
+def _dibujar_marca_menu(gc, x, y, ancho, alto, color) -> None:
+    ruta = gc.CreatePath()
+    ruta.MoveToPoint(x, y)
+    ruta.AddLineToPoint(x + ancho, y)
+    ruta.AddLineToPoint(x + ancho / 2, y + alto)
+    ruta.CloseSubpath()
+    gc.SetPen(wx.TRANSPARENT_PEN)
+    gc.SetBrush(wx.Brush(color))
+    gc.FillPath(ruta)
+
+
+def _dibujar_texto_boton(w, dc, gc, tamano, color_texto, abre_menu) -> None:
+    etiqueta = _etiqueta_visible(w)
+    bitmap = w.GetBitmap()
+    solo = ("" if getattr(w, "_solo_icono", False)
+            else wx.Control.RemoveMnemonics(etiqueta))
+    ancho_texto, _alto = dc.GetTextExtent(solo) if solo else (0, 0)
+    ancho_icono = bitmap.GetWidth() if bitmap.IsOk() else 0
+    hueco = w.FromDIP(8)
+    ancho_marca = w.FromDIP(8) if abre_menu else 0
+    extra_marca = hueco + ancho_marca if abre_menu else 0
+    contenido = (ancho_texto + extra_marca
+                 + (ancho_icono + hueco if ancho_icono and ancho_texto
+                    else ancho_icono))
+    x = (tamano.x - contenido) // 2
+    if ancho_icono:
+        dc.DrawBitmap(bitmap, x, (tamano.y - bitmap.GetHeight()) // 2, True)
+        x += ancho_icono + hueco
+    if solo:
+        rotulo, acceso = _letra_acceso(etiqueta)
+        dc.DrawLabel(rotulo, wx.Rect(x, 0, ancho_texto + w.FromDIP(2), tamano.y),
+                     wx.ALIGN_CENTER_VERTICAL, acceso)
+    if abre_menu:
+        _dibujar_marca_menu(
+            gc, x + ancho_texto + hueco,
+            (tamano.y - w.FromDIP(4)) // 2,
+            w.FromDIP(8), w.FromDIP(4), color_texto)
+
+
 def _dibujar_contenido_boton(w, dc, gc, tamano) -> None:
     activo = w.IsEnabled()
     principal = _es_principal(w)
+    peligro = _es_peligro(w)
     visible = getattr(w, "_rotulo_visible", "")
     sobre = activo and w.GetScreenRect().Contains(wx.GetMousePosition())
     pulsado = sobre and wx.GetMouseState().LeftIsDown()
@@ -64,25 +117,13 @@ def _dibujar_contenido_boton(w, dc, gc, tamano) -> None:
             borde = _T.edge_control if activo else _T.edge
         lienzo.redondo(gc, 0, 0, tamano.x, tamano.y, radio, relleno, borde)
         color_texto = (_T.dim if visible else _T.text) if activo else _T.off
+        if peligro:
+            color_texto = _T.red if activo else _T.off
     # Se mide siempre en negrita: el ancho no cambia si el botón pasa a principal.
     dc.SetFont(letra.fuente(15, principal))
     dc.SetTextForeground(color_texto)
-    etiqueta = _etiqueta_visible(w)
-    bitmap = w.GetBitmap()
-    solo = ("" if getattr(w, "_solo_icono", False)
-            else wx.Control.RemoveMnemonics(etiqueta))
-    ancho_texto, _alto = dc.GetTextExtent(solo) if solo else (0, 0)
-    ancho_icono = bitmap.GetWidth() if bitmap.IsOk() else 0
-    hueco = w.FromDIP(8)
-    x = (tamano.x - ancho_texto -
-         (ancho_icono + hueco if ancho_icono and ancho_texto else ancho_icono)) // 2
-    if ancho_icono:
-        dc.DrawBitmap(bitmap, x, (tamano.y - bitmap.GetHeight()) // 2, True)
-        x += ancho_icono + hueco
-    if solo:
-        rotulo, acceso = _letra_acceso(etiqueta)
-        dc.DrawLabel(rotulo, wx.Rect(x, 0, ancho_texto + w.FromDIP(2), tamano.y),
-                     wx.ALIGN_CENTER_VERTICAL, acceso)
+    abre_menu = bool(getattr(w, "_abre_menu", False))
+    _dibujar_texto_boton(w, dc, gc, tamano, color_texto, abre_menu)
     if w.HasFocus():
         foco = _T.primary_t if principal and activo else _T.accent
         margen = w.FromDIP(3)

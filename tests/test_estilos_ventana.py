@@ -172,9 +172,8 @@ class TestAcciones(BaseVentana):
         etiquetas = [hijo.GetLabel() for hijo in panel.GetChildren()
                      if isinstance(hijo, wx.Button)]
         self.assertEqual(etiquetas, [
-            "A&gregar", "&Editar", "Cambiar n&ombre", "&Duplicar",
-            "Escuc&har", "Pro&bar", "Establecer como &predeterminado…",
-            "E&liminar", "Expo&rtar", "&Importar"])
+            "A&gregar", "&Editar", "Pro&bar", "Más accio&nes",
+            "E&liminar"])
         menu = panel._lista._construir_menu()
         try:
             self.assertEqual(

@@ -1,11 +1,10 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Anotación dinámica del nombre accesible de una ventana de Windows.
+"""Anotación dinámica del nombre o el rol accesible de una ventana de Windows.
 
-COM con ctypes puro: comtypes no forma parte del paquete. Cambia solo el
-nombre que MSAA informa para la ventana, sin tocar el rol ni el estado que
-da el control. Cualquier fallo devuelve False, se registra en depuración y
-nunca llega a quien llamó.
+COM con ctypes puro: comtypes no forma parte del paquete. Cambia solo lo
+que se pide anotar, sin tocar el estado que da el control. Cualquier fallo
+devuelve False, se registra en depuración y nunca llega a quien llamó.
 """
 
 from __future__ import annotations
@@ -23,8 +22,12 @@ OBJID_CLIENT = 0xFFFFFFFC
 CHILDID_SELF = 0
 
 _VTABLE_RELEASE = 2
+_VTABLE_SET_HWND_PROP = 6
 _VTABLE_SET_HWND_PROP_STR = 7
 _VTABLE_CLEAR_HWND_PROPS = 9
+
+ROLE_SYSTEM_BUTTONMENU = 57
+_VT_I4 = 3
 
 
 class GUID(ctypes.Structure):
@@ -36,6 +39,16 @@ class GUID(ctypes.Structure):
     ]
 
 
+class _Variante(ctypes.Structure):
+    _fields_ = [
+        ("vt", ctypes.c_ushort),
+        ("wReserved1", ctypes.c_ushort),
+        ("wReserved2", ctypes.c_ushort),
+        ("wReserved3", ctypes.c_ushort),
+        ("datos", ctypes.c_byte * 16),
+    ]
+
+
 def _guid(texto: str) -> GUID:
     return GUID.from_buffer_copy(uuid.UUID(texto).bytes_le)
 
@@ -43,6 +56,7 @@ def _guid(texto: str) -> GUID:
 CLSID_ACC_PROP_SERVICES = _guid("B5F8350B-0548-48B1-A6EE-88BD00B4A5E7")
 IID_IACC_PROPSERVICES = _guid("6E26E776-04F0-495D-80E4-3330352E3169")
 PROPID_ACC_NAME = _guid("608D3DF8-8128-4AA7-A428-F55E49267291")
+PROPID_ACC_ROLE = _guid("CB905FF2-7BD1-4C05-B3C8-E6C241364D70")
 
 _servicios = None
 
@@ -97,6 +111,30 @@ def poner(hwnd, nombre: str) -> bool:
         return True
     except Exception as exc:
         logger.debug("No se pudo anotar el nombre accesible: %s", exc)
+        return False
+
+
+def poner_rol(hwnd, rol: int) -> bool:
+    """Anota el rol MSAA de la ventana. Devuelve False si no pudo."""
+    try:
+        servicios = _obtener_servicios()
+        if not servicios:
+            return False
+        valor = _Variante()
+        valor.vt = _VT_I4
+        ctypes.c_long.from_buffer(
+            valor, _Variante.datos.offset).value = rol
+        resultado = _llamar(
+            servicios, _VTABLE_SET_HWND_PROP,
+            [wintypes.HWND, wintypes.DWORD, wintypes.DWORD, GUID, _Variante],
+            hwnd, OBJID_CLIENT, CHILDID_SELF, PROPID_ACC_ROLE, valor)
+        if resultado < 0:
+            logger.debug("SetHwndProp del rol accesible falló: %#x",
+                         resultado & 0xFFFFFFFF)
+            return False
+        return True
+    except Exception as exc:
+        logger.debug("No se pudo anotar el rol accesible: %s", exc)
         return False
 
 

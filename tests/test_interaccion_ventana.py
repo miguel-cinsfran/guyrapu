@@ -19,9 +19,39 @@ from guyrapu.ui import (
     gui, gui_menu, interaccion_ventana, medios_ventana,
     mensajes_automaticos_ventana, menu_interaccion, metas_ventana,
     palabras_bloqueadas_ventana, preguntas_ventana)
-from tests.letras_acceso import letras_repetidas, repetidas_con_lo_de_fuera
+from tests.letras_acceso import (
+    letras_de_contenedor, letras_repetidas, repetidas_con_lo_de_fuera)
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
+
+BOTONES_POR_PAGINA = {
+    "comandos": ["A&gregar", "&Editar", "&Pausar o reanudar",
+                 "Más accio&nes", "E&liminar"],
+    "disparadores": ["A&gregar", "&Editar", "&Pausar o reanudar",
+                     "Más accio&nes", "E&liminar"],
+    "mensajes": ["A&gregar", "&Editar", "&Pausar o reanudar",
+                 "Más accio&nes", "E&liminar"],
+    "encuestas": ["A&gregar", "&Editar", "Inici&ar",
+                  "Más accio&nes", "E&liminar"],
+    "preguntas": ["&Mostrar en el vídeo", "Marcar como &respondida",
+                  "&Vaciar cola", "E&liminar"],
+    "metas": ["A&gregar", "&Editar", "&Pausar o reanudar",
+              "Más accio&nes", "E&liminar"],
+    "medios": ["A&gregar", "&Editar", "Escuc&har",
+               "Más accio&nes", "E&liminar"],
+    "estilos": ["A&gregar", "&Editar", "Pro&bar",
+                "Más accio&nes", "E&liminar"],
+    "palabras": ["A&gregar", "&Editar", "E&liminar"],
+}
+
+
+def _letra_de(etiqueta):
+    texto = etiqueta.replace("&&", "\0")
+    indice = texto.find("&")
+    if indice < 0 or indice + 1 >= len(texto):
+        return None
+    letra = texto[indice + 1]
+    return None if letra == "\0" else letra.lower()
 
 
 class FrameDoble(wx.Frame):
@@ -232,6 +262,93 @@ class TestPaginas(BaseVentana):
              {"Comandos": {}, "Alertas": {}, "Mensajes automáticos": {},
               "Encuestas": {}, "Preguntas": {}, "Metas": {}, "Medios": {},
               "Estilos": {}, "Palabras bloqueadas": {}})
+
+    def test_p1_cada_pagina_muestra_sus_botones_en_orden(self):
+        ventana = self._ventana()
+        for clave, etiqueta in interaccion_ventana.PAGINAS:
+            with self.subTest(pagina=clave):
+                panel = ventana._paginas[clave]
+                botones = [hijo for hijo in panel.GetChildren()
+                           if isinstance(hijo, wx.Button)]
+                self.assertEqual(
+                    [boton.GetLabel() for boton in botones],
+                    BOTONES_POR_PAGINA[clave])
+                self.assertLessEqual(len(botones), 5)
+
+    def test_p7_los_botones_entran_en_un_renglon_en_las_nueve_paginas(self):
+        ventana = self._ventana()
+        self.assertLessEqual(ventana.GetSize().width, 900)
+        ventana.Show()
+        try:
+            for indice, (clave, _etiqueta) in enumerate(
+                    interaccion_ventana.PAGINAS):
+                with self.subTest(pagina=clave):
+                    ventana.libro.SetSelection(indice)
+                    ventana.Layout()
+                    panel = ventana.libro.GetCurrentPage()
+                    panel.Layout()
+                    wx.Yield()
+                    botones = [hijo for hijo in panel.GetChildren()
+                               if isinstance(hijo, wx.Button)]
+                    medidas = [
+                        (boton.GetLabel(), boton.GetPosition().x,
+                         boton.GetPosition().y, boton.GetSize().width)
+                        for boton in botones]
+                    self.assertEqual(
+                        len({boton.GetPosition().y for boton in botones}), 1,
+                        f"ventana={ventana.GetSize().width} "
+                        f"pagina={panel.GetSize().width} "
+                        f"botones={medidas}")
+        finally:
+            ventana.Hide()
+
+    def test_ninguna_letra_se_repite_con_las_acciones_del_menu_y_el_pie(self):
+        ventana = self._ventana()
+        letras_pie = set(letras_de_contenedor(ventana))
+        for clave, _etiqueta in interaccion_ventana.PAGINAS:
+            with self.subTest(pagina=clave):
+                panel = ventana._paginas[clave]
+                por_letra = {
+                    letra: list(rotulos)
+                    for letra, rotulos in letras_de_contenedor(panel).items()}
+                botones = {hijo.GetLabel() for hijo in panel.GetChildren()
+                           if isinstance(hijo, wx.Button)}
+                for accion in panel._lista._acciones:
+                    if accion.etiqueta in botones:
+                        continue
+                    letra = _letra_de(accion.etiqueta)
+                    if letra:
+                        por_letra.setdefault(letra, []).append(accion.etiqueta)
+                repetidas = {
+                    letra: rotulos for letra, rotulos in por_letra.items()
+                    if len(rotulos) > 1}
+                self.assertEqual(repetidas, {})
+                self.assertEqual(set(por_letra) & letras_pie, set())
+
+    def test_p4_los_aceleradores_del_menu_corren_su_accion(self):
+        ventana = self._ventana()
+        for clave, etiqueta in interaccion_ventana.PAGINAS:
+            with self.subTest(pagina=clave):
+                panel = ventana._paginas[clave]
+                botones = {hijo.GetLabel() for hijo in panel.GetChildren()
+                           if isinstance(hijo, wx.Button)}
+                en_menu = {
+                    accion.clave for accion in panel._lista._acciones
+                    if accion.etiqueta not in botones}
+                self.assertEqual(
+                    set(getattr(panel, "_aceleradores", {})), en_menu)
+                if en_menu:
+                    self.assertTrue(panel.GetAcceleratorTable().IsOk())
+                for accion in panel._lista._acciones:
+                    if accion.clave not in en_menu:
+                        continue
+                    codigo = panel._aceleradores[accion.clave]
+                    with mock.patch.object(
+                            panel._lista, "ejecutar",
+                            return_value=True) as ejecutar:
+                        evento = wx.CommandEvent(wx.EVT_MENU.typeId, codigo)
+                        panel.GetEventHandler().ProcessEvent(evento)
+                    ejecutar.assert_called_once_with(accion.clave)
 
 
 class TestPaginaRecordada(BaseVentana):

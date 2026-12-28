@@ -149,6 +149,14 @@ def boton_principal(boton):
     boton.Refresh(False)
 
 
+def boton_peligro(boton):
+    """Pinta el botón de una acción destructiva con `btn` y `red`."""
+    if ALTO_CONTRASTE:
+        return
+    _pintar(boton, _T.btn, _T.red)
+    boton.Refresh(False)
+
+
 def boton_secundario(boton):
     """Devuelve el botón a su papel secundario con `btn` y `btn_t`."""
     if ALTO_CONTRASTE:

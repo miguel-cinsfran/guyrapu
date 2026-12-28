@@ -86,6 +86,10 @@ class TestContratos(BaseVentana):
                    if isinstance(hijo, wx.Button)]
         self.assertTrue(botones)
         self.assertTrue(all(boton.IsEnabled() for boton in botones))
+        self.assertEqual(
+            [boton.GetLabel() for boton in botones],
+            ["A&gregar", "&Editar", "&Pausar o reanudar",
+             "Más accio&nes", "E&liminar"])
 
     def test_sin_metas_las_acciones_dicen_por_que(self):
         panel = self._panel([])

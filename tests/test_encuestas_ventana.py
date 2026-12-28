@@ -94,6 +94,18 @@ class TestPagina(BaseVentana):
         self.assertEqual(panel.lista.GetString(0),
                          "¿Qué pizza?, 2 opciones, 2 minutos")
 
+    def test_p1_los_botones_son_los_cinco_pedidos_y_el_rotulo_nuevo(self):
+        panel = self._panel([])
+        botones = [hijo for hijo in panel.GetChildren()
+                   if isinstance(hijo, wx.Button)]
+        self.assertEqual(
+            [boton.GetLabel() for boton in botones],
+            ["A&gregar", "&Editar", "Inici&ar",
+             "Más accio&nes", "E&liminar"])
+        etiquetas = [hijo.GetLabel() for hijo in panel.GetChildren()
+                     if isinstance(hijo, wx.StaticText)]
+        self.assertIn("Lista de enc&uestas:", etiquetas)
+
     def test_las_acciones_son_las_de_comandos_sin_renombrar_ni_pausar(self):
         panel = self._panel([])
         self.assertEqual([(accion.clave, accion.tecla)

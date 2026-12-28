@@ -338,15 +338,40 @@ class ListaConAcciones:
         finally:
             menu.Destroy()
 
-    def _construir_menu(self):
+    def _construir_menu(self, claves=None, ejecutar=None):
+        acciones = self._acciones
+        if claves is not None:
+            claves = set(claves)
+            acciones = tuple(accion for accion in acciones
+                             if accion.clave in claves)
         elegidas = self.indices()
-        estados = acciones_encendidas(self._acciones, len(elegidas))
+        estados = acciones_encendidas(acciones, len(elegidas))
         motivos = {}
-        for accion in self._acciones:
+        for accion in acciones:
             motivo = motivo_de(accion, elegidas)
             if not motivo:
                 continue
             motivos[accion.clave] = motivo
             if accion.motivo_indices is not None:
                 estados[accion.clave] = False
-        return construir_menu(self._acciones, estados, self.ejecutar, motivos)
+        if ejecutar is None:
+            ejecutar = self.ejecutar
+        return construir_menu(acciones, estados, ejecutar, motivos)
+
+    def abrir_mas(self, boton, claves):
+        """Abre en el borde de abajo del botón el menú de esas acciones."""
+        elegida = False
+
+        def ejecutar(clave):
+            nonlocal elegida
+            elegida = True
+            return self.ejecutar(clave)
+
+        menu = self._construir_menu(claves, ejecutar)
+        posicion = wx.Point(0, boton.GetSize().height)
+        try:
+            boton.PopupMenu(menu, posicion)
+        finally:
+            menu.Destroy()
+        if not elegida:
+            boton.SetFocus()

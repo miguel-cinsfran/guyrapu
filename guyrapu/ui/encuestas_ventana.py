@@ -62,7 +62,7 @@ class PanelEncuestas(wx.Panel):
 
     def _crear_controles(self):
         vs = wx.BoxSizer(wx.VERTICAL)
-        rotulo = fila_label(self, _("Lista de e&ncuestas:"))
+        rotulo = fila_label(self, _("Lista de enc&uestas:"))
         self.lista = wx.ListBox(
             self, style=wx.LB_SINGLE | wx.LB_HSCROLL, name="ListaEncuestas")
         nombre_accesible(self.lista, _("Encuestas guardadas"))
@@ -75,7 +75,9 @@ class PanelEncuestas(wx.Panel):
         self.lista.SetFocus()
 
     def _fila_de_botones(self):
-        return botonera.armar(self, self._acciones, self._lista)
+        return botonera.armar_pagina(
+            self, self._acciones, self._lista,
+            ("agregar", "editar", "iniciar"))
 
     def _textos(self):
         return [encuestas_guardadas.fila(encuesta)

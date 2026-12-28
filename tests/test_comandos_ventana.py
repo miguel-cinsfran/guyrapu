@@ -112,6 +112,10 @@ class TestContratos(BaseVentana):
                    if isinstance(hijo, wx.Button)]
         self.assertTrue(botones)
         self.assertTrue(all(boton.IsEnabled() for boton in botones))
+        self.assertEqual(
+            [boton.GetLabel() for boton in botones],
+            ["A&gregar", "&Editar", "&Pausar o reanudar",
+             "Más accio&nes", "E&liminar"])
 
     def test_sin_comandos_las_acciones_dicen_por_que(self):
         with mock.patch.object(comandos_guardados, "cargar", return_value=[]):
@@ -604,8 +608,8 @@ class TestEscenarioDelBanco(BaseVentana):
 
     def test_el_escenario_conoce_las_acciones_del_panel(self):
         panel = self._panel([])
-        etiquetas = {accion.etiqueta.replace("&", "")
-                     for accion in panel._acciones}
+        etiquetas = {boton.GetName() for boton in panel.GetChildren()
+                     if isinstance(boton, wx.Button)}
         self.assertEqual(set(escenarios_comandos.ACCIONES), etiquetas)
 
 

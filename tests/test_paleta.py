@@ -175,6 +175,28 @@ class TestColores(unittest.TestCase):
         control.SetBackgroundColour.assert_not_called()
         control.SetForegroundColour.assert_not_called()
 
+    def test_boton_peligro_usa_btn_y_red(self):
+        control = mock.Mock()
+        with mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            tema.boton_peligro(control)
+        control.SetBackgroundColour.assert_called_once_with(_T.btn)
+        control.SetForegroundColour.assert_called_once_with(_T.red)
+
+    def test_boton_peligro_respeta_alto_contraste(self):
+        control = mock.Mock()
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            tema.boton_peligro(control)
+        control.SetBackgroundColour.assert_not_called()
+        control.SetForegroundColour.assert_not_called()
+
+    def test_contraste_del_boton_peligro_en_los_dos_temas(self):
+        self.addCleanup(tema.usar_paleta, False)
+        for oscura in (False, True):
+            tema.usar_paleta(oscura)
+            for fondo in (_T.btn, _T.field, _T.soft):
+                with self.subTest(oscura=oscura, fondo=fondo):
+                    self.assertGreaterEqual(_relacion(_T.red, fondo), 4.5)
+
 
 def _hilo_directo(target, nombre, **kwargs):
     args = kwargs.get("args", ())

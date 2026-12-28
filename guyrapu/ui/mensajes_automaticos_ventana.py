@@ -48,8 +48,10 @@ def _acciones(panel):
         Accion("renombrar", _("Cambiar n&ombre"), panel._renombrar,
                tecla="f2"),
         Accion("duplicar", _("&Duplicar"), panel._duplicar, tecla="ctrl+d"),
-        Accion("subir", _("&Subir"), lambda: panel._mover(-1)),
-        Accion("bajar", _("Ba&jar"), lambda: panel._mover(1)),
+        Accion("subir", _("&Subir"), lambda: panel._mover(-1),
+               tecla="alt+flecha_arriba"),
+        Accion("bajar", _("Ba&jar"), lambda: panel._mover(1),
+               tecla="alt+flecha_abajo"),
         Accion("pausar", _("&Pausar o reanudar"), panel._pausar),
         Accion("escuchar", _("Escuc&har"), panel._escuchar),
         Accion("probar", _("Pro&bar"), panel._probar),
@@ -102,7 +104,9 @@ class PanelMensajesAutomaticos(wx.Panel):
         self.SetSizer(vs)
 
     def _fila_de_botones(self):
-        return botonera.armar(self, self._acciones, self._lista)
+        return botonera.armar_pagina(
+            self, self._acciones, self._lista,
+            ("agregar", "editar", "pausar"))
 
     def _textos(self):
         return [programados.describir_mensaje(mensaje)

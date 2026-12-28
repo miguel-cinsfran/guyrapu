@@ -71,7 +71,9 @@ class PanelPreguntas(wx.Panel):
         self.lista.SetFocus()
 
     def _fila_de_botones(self):
-        return botonera.armar(self, self._acciones, self._lista)
+        return botonera.armar_pagina(
+            self, self._acciones, self._lista,
+            ("mostrar", "responder", "vaciar"))
 
     def _textos(self):
         return [_fila(pregunta) for pregunta in self._preguntas]

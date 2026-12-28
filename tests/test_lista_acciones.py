@@ -557,6 +557,53 @@ class PruebaConListaCtrl(unittest.TestCase):
         self._tecla(wx.wxEVT_CHAR_HOOK, wx.WXK_RETURN)
         self.assertEqual(self.llamadas, ["editar"])
 
+    def test_construir_menu_con_claves_solo_trae_esas_en_su_orden(self):
+        self.pieza.fijar(["a"])
+        menu = self.pieza._construir_menu(("nuevo", "renombrar"))
+        self.addCleanup(menu.Destroy)
+        self.assertEqual(
+            [item.GetItemLabel() for item in menu.GetMenuItems()],
+            ["&Renombrar\tF2", "&Nuevo"])
+        self.assertEqual(
+            [item.IsEnabled() for item in menu.GetMenuItems()],
+            [True, True])
+
+    def test_abrir_mas_abre_en_el_borde_de_abajo_y_deja_el_foco(self):
+        self.pieza.fijar(["a"])
+        boton = wx.Button(self.marco, label="Más accion&es")
+        self.addCleanup(destruir, boton)
+        vistos = {}
+
+        def popup(menu, posicion=None):
+            vistos["etiquetas"] = [
+                item.GetItemLabel() for item in menu.GetMenuItems()]
+            vistos["posicion"] = posicion
+
+        with mock.patch.object(boton, "PopupMenu", side_effect=popup), \
+                mock.patch.object(boton, "SetFocus") as foco:
+            self.pieza.abrir_mas(boton, ("nuevo",))
+        self.assertEqual(vistos["etiquetas"], ["&Nuevo"])
+        self.assertEqual(vistos["posicion"],
+                         wx.Point(0, boton.GetSize().height))
+        foco.assert_called_once_with()
+
+    def test_abrir_mas_al_elegir_corre_la_accion_sin_tocar_el_foco(self):
+        self.pieza.fijar(["a"])
+        boton = wx.Button(self.marco, label="Más accion&es")
+        self.addCleanup(destruir, boton)
+
+        def popup(menu, _posicion=None):
+            item = next(item for item in menu.GetMenuItems()
+                        if item.GetItemLabel() == "&Nuevo")
+            menu.ProcessEvent(
+                wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
+
+        with mock.patch.object(boton, "PopupMenu", side_effect=popup), \
+                mock.patch.object(boton, "SetFocus") as foco:
+            self.pieza.abrir_mas(boton, ("nuevo",))
+        self.assertEqual(self.llamadas, ["nuevo"])
+        foco.assert_not_called()
+
     def test_el_clic_derecho_abre_el_menu(self):
         self.pieza.fijar(["a"])
         with mock.patch.object(self.lista, "PopupMenu") as popup:

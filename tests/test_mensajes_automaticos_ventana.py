@@ -229,7 +229,8 @@ class TestAcciones(BaseVentana):
         claves = [(accion.clave, accion.tecla) for accion in panel._acciones]
         self.assertEqual(claves, [
             ("agregar", None), ("editar", "intro"), ("renombrar", "f2"),
-            ("duplicar", "ctrl+d"), ("subir", None), ("bajar", None),
+            ("duplicar", "ctrl+d"), ("subir", "alt+flecha_arriba"),
+            ("bajar", "alt+flecha_abajo"),
             ("pausar", None), ("escuchar", None), ("probar", None),
             ("eliminar", "suprimir"), ("exportar", None), ("importar", None)])
         sin_elemento = {accion.clave for accion in panel._acciones
@@ -244,6 +245,21 @@ class TestAcciones(BaseVentana):
         self.assertEqual(self._nombres_en_disco(), ["A", "A (copia)", "B"])
         self.assertEqual(panel.lista.GetSelection(), 1)
         decir.assert_called_once_with("Mensaje duplicado")
+
+    def test_p5_alt_flecha_arriba_y_abajo_mueven_el_mensaje(self):
+        panel = self._panel([_mensaje("A"), _mensaje("B"), _mensaje("C")])
+        panel.lista.SetSelection(1)
+        with mock.patch.object(mensajes_automaticos_ventana, "anunciar"):
+            for tecla, esperado, elegido in (
+                    (wx.WXK_DOWN, ["A", "C", "B"], 2),
+                    (wx.WXK_UP, ["A", "B", "C"], 1)):
+                with self.subTest(tecla=tecla):
+                    evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+                    evento.KeyCode = tecla
+                    evento.SetAltDown(True)
+                    panel.lista.GetEventHandler().ProcessEvent(evento)
+                    self.assertEqual(self._nombres_en_disco(), esperado)
+                    self.assertEqual(panel.lista.GetSelection(), elegido)
 
     def test_subir_y_bajar_mueven_y_guardan_el_orden(self):
         panel = self._panel([_mensaje("A"), _mensaje("B"), _mensaje("C")])
@@ -347,15 +363,27 @@ class TestAcciones(BaseVentana):
         probar.assert_called_once_with(
             "Hola", estilos_aviso.buscar("clasico", []), al_chat="Hola")
 
-    def test_p2_probar_es_un_boton_con_su_nombre_accesible(self):
+    def test_p2_probar_esta_en_el_menu_con_su_etiqueta(self):
         panel = self._panel([])
         accion = next(accion for accion in panel._acciones
                       if accion.clave == "probar")
         self.assertEqual(accion.etiqueta, "Pro&bar")
-        boton = next(hijo for hijo in panel.GetChildren()
-                     if isinstance(hijo, wx.Button)
-                     and hijo.GetLabel() == "Pro&bar")
-        self.assertEqual(boton.GetName(), "Probar")
+        menu = panel._lista._construir_menu()
+        try:
+            self.assertIn(
+                "Pro&bar",
+                [item.GetItemLabel() for item in menu.GetMenuItems()])
+        finally:
+            menu.Destroy()
+
+    def test_los_botones_de_la_pagina_son_los_cinco_pedidos(self):
+        panel = self._panel([])
+        botones = [hijo for hijo in panel.GetChildren()
+                   if isinstance(hijo, wx.Button)]
+        self.assertEqual(
+            [boton.GetLabel() for boton in botones],
+            ["A&gregar", "&Editar", "&Pausar o reanudar",
+             "Más accio&nes", "E&liminar"])
 
     def test_los_botones_nunca_se_deshabilitan(self):
         panel = self._panel([])
