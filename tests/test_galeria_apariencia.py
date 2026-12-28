@@ -18,6 +18,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from guyrapu.core import paths
 from guyrapu.ui import tema
 
 _RAIZ = Path(__file__).resolve().parent.parent
@@ -126,6 +127,15 @@ class TestAparienciaDeLaGaleria(unittest.TestCase):
                             apariencia=argumentos.apariencia_de(oscura))
                     datos = json.loads(ruta.read_text(encoding="utf-8"))
                 self.assertEqual(datos["apariencia"], esperada)
+
+    def test_la_instalacion_de_prueba_lleva_el_icono(self):
+        with tempfile.TemporaryDirectory() as base, \
+                contextlib.ExitStack() as pila:
+            galeria._aislar(Path(base), pila)
+            icono = paths.carpeta_instalacion() / "app.ico"
+            self.assertEqual(icono.parent, Path(base))
+            self.assertEqual(icono.read_bytes(),
+                             (_RAIZ / "app.ico").read_bytes())
 
     def test_parada_si_wx_no_activa_el_modo_oscuro(self):
         app = mock.Mock()

@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextlib
 import json
 import logging
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -101,10 +102,21 @@ def _indice(lineas):
     return "\n".join(partes + (lineas or ["(sin capturas)"])) + "\n"
 
 
+def _aislar(destino, pila):
+    """Redirige las rutas a `destino`, con lo que la ventana lee al dibujarse."""
+    from tests.rutas_temporales import redirigir_rutas
+
+    if (_RAIZ / "app.ico").is_file():
+        shutil.copy2(_RAIZ / "app.ico", destino)
+    if (_RAIZ / "fonts").is_dir():
+        shutil.copytree(_RAIZ / "fonts", Path(destino) / "fonts",
+                        dirs_exist_ok=True)
+    pila.enter_context(redirigir_rutas(destino))
+
+
 def _hijo(args):
     import wx
     from guyrapu.core import idioma
-    from tests.rutas_temporales import redirigir_rutas
 
     por_nombre = {entrada[0]: entrada for entrada in muestras.MUESTRAS}
     nombre, clase, variante, armar = por_nombre[args._muestra]
@@ -117,7 +129,7 @@ def _hijo(args):
         with contexto:
             datos = _Contexto(Path(temporal), contexto)
             contexto.enter_context(galeria_pantalla.simular())
-            contexto.enter_context(redirigir_rutas(datos.carpeta))
+            _aislar(datos.carpeta, contexto)
             _silenciar(contexto)
             ventana = armar(datos)
             ventana.ShowWithoutActivating()
