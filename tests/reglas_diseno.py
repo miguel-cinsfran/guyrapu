@@ -239,7 +239,6 @@ PENDIENTES_TAMANOS: dict[str, tuple[int, str]] = {
     "guyrapu/ui/voces_ventana.py": (1, MOTIVO),
     "guyrapu/ui/chat_buscar.py": (1, MOTIVO),
     "guyrapu/ui/chat_participacion.py": (1, MOTIVO),
-    "guyrapu/ui/descargas_buscador.py": (1, MOTIVO),
     "guyrapu/ui/ensayo_ventana.py": (1, MOTIVO),
     "guyrapu/ui/escena_pagina_escena.py": (1, MOTIVO),
     "guyrapu/ui/escena_pagina_fuentes.py": (1, MOTIVO),

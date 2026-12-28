@@ -1,0 +1,120 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas del reparto de ancho entre las columnas de una lista."""
+
+import unittest
+
+from guyrapu.ui import columnas
+from tests.ventanas_prueba import app_de_prueba, destruir
+
+try:
+    import wx
+    _HAY_WX = True
+except Exception:
+    _HAY_WX = False
+
+
+class TestRepartir(unittest.TestCase):
+
+    def test_suma_exacta_con_cualquier_ancho_de_200_a_2000(self):
+        for total in range(200, 2001):
+            with self.subTest(total=total):
+                anchos = columnas.repartir(
+                    total, ((20, 0), (120, 1), (120, 2), (20, 0)))
+                self.assertEqual(sum(anchos), total)
+                self.assertEqual(anchos[0], 20)
+                self.assertEqual(anchos[3], 20)
+                self.assertGreaterEqual(anchos[1], 80)
+                self.assertGreaterEqual(anchos[2], 80)
+
+    def test_lo_sobrante_va_por_peso_y_el_resto_a_la_ultima_con_peso(self):
+        anchos = columnas.repartir(
+            1000, ((100, 0), (120, 1), (120, 2), (100, 0)))
+        self.assertEqual(anchos, [100, 306, 494, 100])
+
+    def test_achique_de_las_de_peso_hasta_80_y_barra_si_no_entra(self):
+        columnas_base = ((100, 0), (120, 1), (120, 2))
+        self.assertEqual(columnas.repartir(340, columnas_base),
+                         [100, 120, 120])
+        self.assertEqual(columnas.repartir(300, columnas_base),
+                         [100, 100, 100])
+        self.assertEqual(columnas.repartir(260, columnas_base),
+                         [100, 80, 80])
+        anchos = columnas.repartir(259, columnas_base)
+        self.assertEqual(anchos, [100, 80, 80])
+        self.assertGreater(sum(anchos), 259)
+
+    def test_sin_columnas_con_peso_conserva_sus_minimos(self):
+        self.assertEqual(
+            columnas.repartir(500, ((100, 0), (50, 0))), [100, 50])
+
+
+@unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
+class TestLlenar(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _lista(self):
+        marco = wx.Frame(None, size=(500, 220))
+        self.addCleanup(destruir, marco)
+        lista = wx.ListCtrl(marco, style=wx.LC_REPORT)
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(lista, 1, wx.EXPAND)
+        marco.SetSizer(caja)
+        for indice, titulo in enumerate(
+                ("Progreso", "Estado", "Nombre", "Fecha")):
+            lista.InsertColumn(indice, titulo)
+        marco.Show()
+        self.addCleanup(marco.Hide)
+        wx.SafeYield()
+        return marco, lista
+
+    def _anchos(self, lista):
+        return [lista.GetColumnWidth(i)
+                for i in range(lista.GetColumnCount())]
+
+    def test_llenar_cambia_de_tamano_y_suma_filas_hasta_tener_barra(self):
+        marco, lista = self._lista()
+        for i in range(4):
+            lista.InsertItem(i, f"{i} %")
+            lista.SetItem(i, 1, "descargando" if i % 2 else "completado")
+            lista.SetItem(i, 2, f"vídeo {i}.mp4")
+            lista.SetItem(i, 3, "30/12/2026")
+        columnas.llenar(lista, (0, 1, 2, 0))
+        self.assertEqual(sum(self._anchos(lista)),
+                         lista.GetClientSize().width)
+        ancho_antes = lista.GetClientSize().width
+        marco.SetSize((720, 220))
+        marco.Layout()
+        lista.SendSizeEvent()
+        self.assertEqual(sum(self._anchos(lista)),
+                         lista.GetClientSize().width)
+        self.assertGreater(lista.GetClientSize().width, ancho_antes)
+        ancho_sin_barra = lista.GetClientSize().width
+        for i in range(4, 120):
+            lista.InsertItem(i, f"{i} %")
+            lista.SetItem(i, 1, "descargando")
+            lista.SetItem(i, 2, f"vídeo {i}.mp4")
+            lista.SetItem(i, 3, "30/12/2026")
+        lista.SendSizeEvent()
+        columnas.llenar(lista, (0, 1, 2, 0))
+        self.assertLess(lista.GetClientSize().width, ancho_sin_barra)
+        self.assertEqual(sum(self._anchos(lista)),
+                         lista.GetClientSize().width)
+
+    def test_los_textos_ya_medidos_se_guardan(self):
+        _marco, lista = self._lista()
+        for i in range(200):
+            lista.InsertItem(i, f"texto repetido {i % 5}")
+            lista.SetItem(i, 1, "estado repetido")
+            lista.SetItem(i, 2, f"nombre {i}")
+            lista.SetItem(i, 3, "fecha repetida")
+        columnas.llenar(lista, (0, 1, 2, 0))
+        medidos = len(columnas._MEDIDOS)
+        columnas.llenar(lista, (0, 1, 2, 0))
+        self.assertEqual(len(columnas._MEDIDOS), medidos)
+
+
+if __name__ == "__main__":
+    unittest.main()

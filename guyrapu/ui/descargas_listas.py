@@ -15,6 +15,7 @@ from guyrapu.downloads import filas_descargas
 from guyrapu.downloads import historial_descargas
 from guyrapu.ui import aviso_progreso
 from guyrapu.ui import barra_progreso
+from guyrapu.ui import columnas
 from guyrapu.ui.descargas_acciones import AccionesDescarga
 from guyrapu.ui.gui import nombre_accesible, _T, _tc
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
@@ -224,6 +225,7 @@ class PaginaDescargas(wx.Panel):
             claves, [_celdas(f) for f in filtradas])
         self._filas = filtradas
         self._actualizar_imagenes(filtradas)
+        columnas.llenar(self.lista, (0, 1, 2, 0), vacio=_(VACIO))
 
     def _tras_cambiar(self) -> None:
         self._historial = historial_descargas.cargar(self._ruta)

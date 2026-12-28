@@ -22,7 +22,7 @@ from guyrapu.ui import buscador_contenido
 from guyrapu.ui import buscador_tandas
 from guyrapu.core import nombre_msaa
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 try:
     import wx
@@ -238,7 +238,7 @@ class TestPaginaUnica(unittest.TestCase):
         self.addCleanup(menu.Destroy)
         return menu.GetMenuItems()
 
-    def test_cerrar_va_abajo_a_la_derecha_con_16_pixeles_de_margen(self):
+    def test_cerrar_va_abajo_a_la_derecha_con_24_de_lado_y_16_abajo(self):
         dialogo = self._dialogo()
         panel = dialogo.btn_cerrar.GetParent()
         panel.SetSize(dialogo.GetClientSize())
@@ -247,7 +247,7 @@ class TestPaginaUnica(unittest.TestCase):
         posicion = dialogo.btn_cerrar.GetPosition()
         tamano = dialogo.btn_cerrar.GetSize()
         self.assertEqual(
-            cliente.GetWidth() - posicion.x - tamano.GetWidth(), 16)
+            cliente.GetWidth() - posicion.x - tamano.GetWidth(), 24)
         self.assertEqual(
             cliente.GetHeight() - posicion.y - tamano.GetHeight(), 16)
 
@@ -834,6 +834,138 @@ class TestPaginaUnica(unittest.TestCase):
     def test_abrir_no_anuncia_ninguna_pestana(self):
         with mock.patch.object(gui_descargas, "anunciar") as anunciar:
             self._dialogo()
+        anunciar.assert_not_called()
+
+    def _acomodar(self, dialogo):
+        panel = dialogo.btn_cerrar.GetParent()
+        panel.SetSize(dialogo.GetClientSize())
+        panel.Layout()
+        dialogo.pagina_buscador.Layout()
+        dialogo.pagina_descargas.Layout()
+
+    def _suma_anchos(self, lista):
+        return sum(lista.GetColumnWidth(i)
+                   for i in range(lista.GetColumnCount()))
+
+    def test_p1_columnas_llenan_el_ancho_en_las_dos_listas_y_al_redimensionar(self):
+        dialogo = self._dialogo()
+        for indice, pagina in ((0, dialogo.pagina_buscador),
+                               (1, dialogo.pagina_descargas)):
+            with self.subTest(pestana=indice):
+                dialogo.pestanas.SetSelection(indice)
+                self._acomodar(dialogo)
+                lista = pagina.lista
+                self.assertEqual(self._suma_anchos(lista),
+                                 lista.GetClientSize().width)
+        dialogo.SetSize((720, 620))
+        for indice, pagina in ((0, dialogo.pagina_buscador),
+                               (1, dialogo.pagina_descargas)):
+            with self.subTest(pestana=indice, angosto=True):
+                dialogo.pestanas.SetSelection(indice)
+                self._acomodar(dialogo)
+                lista = pagina.lista
+                self.assertEqual(self._suma_anchos(lista),
+                                 lista.GetClientSize().width)
+
+    def test_p1_columnas_siguen_llenando_cuando_aparece_la_barra_vertical(self):
+        dialogo = self._dialogo([])
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        dialogo.pestanas.SetSelection(1)
+        self._acomodar(dialogo)
+        wx.SafeYield()
+        lista = dialogo.pagina_descargas.lista
+        ancho_sin_barra = lista.GetClientSize().width
+        self.assertEqual(self._suma_anchos(lista), ancho_sin_barra)
+        dialogo.pagina_descargas._historial = [
+            {"id": f"hecha-{i}", "nombre": f"video-{i}.mp4",
+             "fecha": "2026-10-30T08:33:00", "estado": "completado",
+             "url": f"https://youtu.be/{i}", "carpeta": "C:/D",
+             "ruta": f"C:/D/video-{i}.mp4"}
+            for i in range(60)]
+        dialogo.pagina_descargas.refrescar()
+        wx.SafeYield()
+        ancho_con_barra = lista.GetClientSize().width
+        self.assertLess(ancho_con_barra, ancho_sin_barra)
+        self.assertEqual(self._suma_anchos(lista), ancho_con_barra)
+
+    def test_p2_columnas_fijas_miden_su_texto_mas_largo_y_no_se_cortan(self):
+        dialogo = self._dialogo([
+            {"id": "hecha", "nombre": "hecha.mp4",
+             "fecha": "2026-12-30T08:33:00", "estado": "completado",
+             "url": "https://youtu.be/hecha", "carpeta": "C:/D",
+             "ruta": "C:/D/hecha.mp4"}])
+        item = descargas.ItemDescarga(
+            "media", "https://youtu.be/media", "video", nombre="media.mp4")
+        item.estado = "descargando"
+        item.progreso = 45.0
+        dialogo._gestor._items[item.id] = item
+        dialogo._gestor._orden.append(item.id)
+        dialogo.pestanas.SetSelection(1)
+        dialogo.pagina_descargas.refrescar()
+        self._acomodar(dialogo)
+        lista = dialogo.pagina_descargas.lista
+        imagenes = lista.GetImageList(wx.IMAGE_LIST_SMALL)
+        for columna in (0, 3):
+            textos = [lista.GetColumn(columna).GetText()] + [
+                lista.GetItemText(fila, columna)
+                for fila in range(lista.GetItemCount())]
+            esperado = max(lista.GetTextExtent(texto)[0]
+                           for texto in textos) + 28
+            if columna == 0:
+                esperado += imagenes.GetSize().width
+            with self.subTest(columna=columna):
+                self.assertEqual(lista.GetColumnWidth(columna), esperado)
+
+    def test_p5_formato_y_calidad_empiezan_y_terminan_en_la_linea_de_las_listas(self):
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        panel = dialogo.btn_cerrar.GetParent()
+        etiqueta_formato = next(
+            hijo for hijo in panel.GetChildren()
+            if hijo.GetName() == "EtiquetaFormato")
+        for indice, pagina in ((0, dialogo.pagina_buscador),
+                               (1, dialogo.pagina_descargas)):
+            with self.subTest(pestana=indice):
+                dialogo.pestanas.SetSelection(indice)
+                panel.SetSize(dialogo.GetClientSize())
+                panel.Layout()
+                wx.SafeYield()
+                lista = pagina.lista
+                rect = rect_visible(lista)
+                origen = pagina.ClientToScreen((rect.x, rect.y))
+                x_izq = origen.x
+                x_der = origen.x + rect.width
+                self.assertEqual(
+                    etiqueta_formato.ClientToScreen((0, 0)).x, x_izq)
+                self.assertEqual(
+                    dialogo.cho_calidad.ClientToScreen((0, 0)).x
+                    + dialogo.cho_calidad.GetSize().width, x_der)
+
+    def test_p6_cambiar_ancho_no_mueve_seleccion_foco_ni_anuncia(self):
+        dialogo = self._dialogo([
+            {"id": "a", "nombre": "a.mp4", "fecha": "2026-10-30T08:00:00",
+             "estado": "completado", "url": "https://youtu.be/a",
+             "carpeta": "", "ruta": ""},
+            {"id": "b", "nombre": "b.mp4", "fecha": "2026-10-29T08:00:00",
+             "estado": "completado", "url": "https://youtu.be/b",
+             "carpeta": "", "ruta": ""}])
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        dialogo.pestanas.SetSelection(1)
+        self._acomodar(dialogo)
+        wx.SafeYield()
+        pagina = dialogo.pagina_descargas
+        pagina.refrescar()
+        pagina.lista.Select(1)
+        pagina.lista.SetFocus()
+        with mock.patch.object(accesibilidad, "anunciar") as anunciar:
+            dialogo.SetSize((720, 620))
+            self._acomodar(dialogo)
+            wx.SafeYield()
+        self.assertEqual(pagina.lista.GetFirstSelected(), 1)
+        self.assertIs(wx.Window.FindFocus(), pagina.lista)
         anunciar.assert_not_called()
 
 
@@ -1526,6 +1658,73 @@ class TestBuscador(unittest.TestCase):
             segunda = descargas_buscador.PaginaBuscador(marco, agregar, ruta)
             self.addCleanup(destruir, segunda)
             self.assertIn("Cumbia", segunda.campo.GetStrings())
+
+    def test_p1_columnas_de_resultados_llenan_el_ancho_y_al_redimensionar(self):
+        self._con_busqueda(_respuesta_busqueda(
+            [_resultado_busqueda(str(i)) for i in range(40)]))
+        marco = self._dialogo()
+        marco.Show()
+        self.addCleanup(marco.Hide)
+        pagina = marco.pagina_buscador
+        pagina.campo.SetValue("cumbia")
+        pagina._on_buscar(None)
+        wx.SafeYield()
+        lista = pagina.lista
+        self.assertEqual(
+            sum(lista.GetColumnWidth(i)
+                for i in range(lista.GetColumnCount())),
+            lista.GetClientSize().width)
+        marco.SetSize((700, 600))
+        marco.Layout()
+        wx.SafeYield()
+        self.assertEqual(
+            sum(lista.GetColumnWidth(i)
+                for i in range(lista.GetColumnCount())),
+            lista.GetClientSize().width)
+
+    def test_p1_columnas_de_resultados_siguen_llenando_con_barra_vertical(self):
+        buscar = self._con_busqueda(_respuesta_busqueda([]))
+        marco = self._dialogo()
+        marco.Show()
+        self.addCleanup(marco.Hide)
+        pagina = marco.pagina_buscador
+        lista = pagina.lista
+        wx.SafeYield()
+        ancho_sin_barra = lista.GetClientSize().width
+        buscar.return_value = _respuesta_busqueda(
+            [_resultado_busqueda(str(i)) for i in range(40)])
+        pagina.campo.SetValue("cumbia")
+        pagina._on_buscar(None)
+        wx.SafeYield()
+        self.assertEqual(
+            sum(lista.GetColumnWidth(i)
+                for i in range(lista.GetColumnCount())),
+            lista.GetClientSize().width)
+        self.assertLess(lista.GetClientSize().width, ancho_sin_barra)
+
+    def test_p2_duracion_vistas_y_fecha_miden_su_texto_mas_largo(self):
+        item = busqueda_youtube.Resultado(
+            id="largo", url="https://www.youtube.com/watch?v=largo",
+            titulo="Título largo", canal="Canal largo", duracion=36000,
+            vistas=1234567890, marca_tiempo=1700000000, descripcion="",
+            tipo="video", en_directo=False, programado=False)
+        self._con_busqueda(_respuesta_busqueda([item]))
+        marco = self._dialogo()
+        marco.Show()
+        self.addCleanup(marco.Hide)
+        pagina = marco.pagina_buscador
+        pagina.campo.SetValue("cumbia")
+        pagina._on_buscar(None)
+        wx.SafeYield()
+        lista = pagina.lista
+        for columna in (2, 3, 4):
+            textos = [lista.GetColumn(columna).GetText()] + [
+                lista.GetItemText(fila, columna)
+                for fila in range(lista.GetItemCount())]
+            esperado = max(lista.GetTextExtent(texto)[0]
+                           for texto in textos) + 28
+            with self.subTest(columna=columna):
+                self.assertEqual(lista.GetColumnWidth(columna), esperado)
 
 
 def _resultado_lista(id="l"):
@@ -2925,7 +3124,14 @@ class TestBarraProgresoEnLista(unittest.TestCase):
         with mock.patch.object(pagina.lista, "SetItemImage",
                                wraps=pagina.lista.SetItemImage) as fijar:
             pagina.refrescar()
-        self.assertEqual(pagina.lista.GetColumnWidth(0), 120)
+        textos = [pagina.lista.GetColumn(0).GetText()] + [
+            pagina.lista.GetItemText(fila, 0)
+            for fila in range(pagina.lista.GetItemCount())]
+        imagenes = pagina.lista.GetImageList(wx.IMAGE_LIST_SMALL)
+        self.assertEqual(
+            pagina.lista.GetColumnWidth(0),
+            max(pagina.lista.GetTextExtent(texto)[0] for texto in textos)
+            + 28 + imagenes.GetSize().width)
         self.assertEqual(pagina.lista.GetItemText(0, 0), "45 %")
         self.assertEqual(pagina.lista.GetItemText(1, 0), "100 %")
         self.assertEqual(pagina.lista.GetItemText(2, 0), "")

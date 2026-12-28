@@ -221,6 +221,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "lista_ctrl.py": (
         "traduce a un wx.ListCtrl lo que pide la pieza de listas; la "
         "recorren los escenarios de las ventanas que la usen."),
+    "columnas.py": (
+        "reparte el ancho entre las columnas de una lista; no abre ventana y "
+        "la recorren las pruebas y los escenarios de las ventanas que la usen."),
     "menu_lista.py": (
         "arma el menú contextual y los submenús de la pieza de listas; lo "
         "recorren los escenarios de las ventanas que la usen."),

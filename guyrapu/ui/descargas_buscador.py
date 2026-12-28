@@ -20,7 +20,7 @@ from guyrapu.downloads.textos_busqueda import (
 from guyrapu.downloads import busquedas_recientes
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
 from guyrapu.ui.aviso_importante import avisar
-from guyrapu.ui import buscador_acciones, buscador_escucha, buscador_lista
+from guyrapu.ui import buscador_acciones, buscador_escucha, buscador_lista, columnas
 from guyrapu.ui.buscador_acciones import AccionesResultado
 from guyrapu.ui import buscador_contenido
 from guyrapu.ui import buscador_tandas
@@ -104,27 +104,25 @@ class PaginaBuscador(wx.Panel):
         vs.Add(fila, 0, wx.EXPAND | wx.ALL, 8)
         self.filtros = FiltrosBusqueda(self, self._on_orden)
         self.filtros.chk_filtros.Bind(wx.EVT_CHECKBOX, self._on_filtros)
-        vs.Add(self.filtros.chk_filtros, 0, wx.ALL, 8)
 
     def _crear_filtros(self, vs):
-        vs.Add(self.filtros.sizer, 0, wx.EXPAND | wx.ALL, 8)
         fila_cantidad = wx.BoxSizer(wx.HORIZONTAL)
+        fila_cantidad.Add(self.filtros.chk_filtros, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         lbl_cantidad = wx.StaticText(self, label=_("Ca&ntidad:"))
         fila_cantidad.Add(lbl_cantidad, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         self.cho_cantidad = wx.Choice(self, choices=list(_CANTIDADES),
                                      name=_("Cantidad"))
         fila_cantidad.Add(self.cho_cantidad, 0)
-        vs.Add(fila_cantidad, 0, wx.ALL, 8)
+        self.cho_cantidad.MoveAfterInTabOrder(self.filtros.chk_filtros)
+        vs.Add(fila_cantidad, 0, wx.EXPAND | wx.ALL, 8)
+        vs.Add(self.filtros.sizer, 0, wx.EXPAND | wx.ALL, 8)
 
     def _crear_lista(self, vs):
         self.lista = wx.ListCtrl(self, style=wx.LC_REPORT,
                                  name="ListaResultados")
         nombre_accesible(self.lista, _("Resultados de la búsqueda"))
-        self.lista.InsertColumn(0, _("Título"), width=280)
-        self.lista.InsertColumn(1, _("Canal"), width=160)
-        self.lista.InsertColumn(2, _("Duración"), width=80)
-        self.lista.InsertColumn(3, _("Vistas"), width=110)
-        self.lista.InsertColumn(4, _("Fecha"), width=110)
+        columnas.preparar(self.lista, (_("Título"), _("Canal"), _("Duración"),
+            _("Vistas"), _("Fecha")), (2, 1, 0, 0, 0))
         self.lista.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_elegir)
         self.lista.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._on_activar)
         self.lista.Bind(wx.EVT_KEY_DOWN, self._on_key)
@@ -145,7 +143,7 @@ class PaginaBuscador(wx.Panel):
         self.txt_detalles = wx.TextCtrl(
             self, style=wx.TE_MULTILINE | wx.TE_READONLY,
             name=_("Detalles"))
-        self.txt_detalles.SetMinSize((-1, 90))
+        self.txt_detalles.SetMinSize((-1, 3 * self.txt_detalles.GetCharHeight() + 8))
         vs.Add(self.txt_detalles, 0, wx.EXPAND | wx.ALL, 8)
         fila = wx.BoxSizer(wx.HORIZONTAL)
         self.btn_volver = self._crear_boton(
@@ -213,6 +211,7 @@ class PaginaBuscador(wx.Panel):
         if not mas:
             self.txt_detalles.SetValue("")
             self._lista_acciones.fijar([], vacio=_(CARGANDO))
+            columnas.llenar(self.lista, (2, 1, 0, 0, 0))
         self._tandas.pedir(
             lambda inicio, cantidad: busqueda_youtube.buscar(
                 self._texto, self._filtros, inicio, cantidad),
@@ -393,6 +392,7 @@ class PaginaBuscador(wx.Panel):
             elegida)
         if not self._resultados:
             self.lista.DeleteAllItems()
+        columnas.llenar(self.lista, (2, 1, 0, 0, 0))
 
     def resultados_elegidos(self, indices=None) -> list:
         """Los resultados de esas filas, o de las elegidas si no se dice."""

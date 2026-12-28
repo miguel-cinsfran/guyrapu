@@ -218,9 +218,10 @@ class GestorDescargasDialog(wx.Dialog):
         panel = wx.Panel(self, name="PanelGestorDescargas")
         vs = wx.BoxSizer(wx.VERTICAL)
 
-        vs.Add(self._seccion_listas(panel), 1, wx.EXPAND | wx.ALL, 12)
-        vs.Add(self._seccion_opciones(panel), 0, wx.EXPAND | wx.ALL, 12)
-        vs.Add(self._seccion_botones(panel), 0, wx.EXPAND | wx.ALL, 12)
+        vs.Add(self._seccion_listas(panel), 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+        vs.Add(self._seccion_opciones(panel), 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 24)
+        vs.Add(self._seccion_botones(panel), 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 24)
+        vs.AddSpacer(12)
         panel.SetSizer(vs)
 
     def _seccion_opciones(self, parent):
@@ -263,7 +264,7 @@ class GestorDescargasDialog(wx.Dialog):
                                     name="CerrarGestorDescargas")
         self.btn_cerrar.Bind(wx.EVT_BUTTON, self._on_cerrar)
         fila.AddStretchSpacer(1)
-        fila.Add(self.btn_cerrar, 0, wx.RIGHT | wx.BOTTOM, 4)
+        fila.Add(self.btn_cerrar, 0, wx.BOTTOM, 4)
         return fila
 
     # ── Callbacks de UI ──────────────────────────────────────────────────────
