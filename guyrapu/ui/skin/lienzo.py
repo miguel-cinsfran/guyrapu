@@ -15,6 +15,9 @@ RATON = (wx.EVT_ENTER_WINDOW, wx.EVT_LEAVE_WINDOW, wx.EVT_LEFT_DOWN,
 # Tomada al importar: quien la reemplace en una muestra no deja nada congelado.
 _despues = wx.CallAfter
 FOCO = (wx.EVT_SET_FOCUS, wx.EVT_KILL_FOCUS)
+# Windows dibuja estos cambios en el acto, sin pasar por EVT_PAINT.
+_CAMBIOS = ("SetSelection", "SetStringSelection", "SetString", "SetValue",
+            "SetLabel", "Check", "Enable", "Disable")
 
 
 def sigue(w) -> bool:
@@ -54,6 +57,19 @@ def al_cambiar(w, *eventos) -> None:
             pass
     for evento in eventos:
         w.Bind(evento, _)
+
+
+def _repintar_tras(w, nombre) -> None:
+    """Pide pintar el control entero después de cambiarlo por código."""
+    original = getattr(w, nombre, None)
+    if original is None:
+        return
+
+    def cambiar(*args, **kwargs):
+        resultado = original(*args, **kwargs)
+        w.Refresh(False)
+        return resultado
+    setattr(w, nombre, cambiar)
 
 
 def redondo(gc, x, y, ancho, alto, radio, relleno=None, borde=None,
@@ -108,6 +124,8 @@ def lienzo(w, pintar, arriba=lambda: 0, hueco=None) -> None:
         except RuntimeError:
             pass
     w._pintar_skin = pintar
+    for nombre in _CAMBIOS:
+        _repintar_tras(w, nombre)
     w.Bind(wx.EVT_PAINT, _)
     w.Bind(wx.EVT_ERASE_BACKGROUND, lambda evento: None)
 
