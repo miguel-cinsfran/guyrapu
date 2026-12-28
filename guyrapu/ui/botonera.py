@@ -64,11 +64,14 @@ def _crear_boton(panel, accion, lista):
 def _poner_aceleradores(panel, lista, acciones):
     entradas = []
     codigos = {}
+    reservados = []
     for accion in acciones:
         letra = _letra_acceso(accion.etiqueta)
         if letra is None:
             continue
-        codigo = wx.NewIdRef().GetId()
+        # Sin guardar la referencia, wx da el número por libre y lo reutiliza.
+        reservados.append(wx.NewIdRef())
+        codigo = reservados[-1].GetId()
         panel.Bind(
             wx.EVT_MENU,
             lambda _evento, clave=accion.clave: lista.ejecutar(clave),
@@ -82,6 +85,7 @@ def _poner_aceleradores(panel, lista, acciones):
     panel.SetAcceleratorTable(tabla)
     panel._tabla_aceleradores = tabla
     panel._aceleradores = codigos
+    panel._ids_aceleradores = reservados
 
 
 def _crear_boton_mas(panel, lista, acciones):

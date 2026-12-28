@@ -236,6 +236,17 @@ class TestBotonera(unittest.TestCase):
         lista.abrir_mas.assert_called_once_with(
             mas, ("duplicar", "exportar"))
 
+    def test_solo_mas_acciones_se_lee_como_boton_de_menu(self):
+        from guyrapu.core import nombre_msaa
+        from tests.test_nombre_msaa import _accesible
+        botonera.armar_pagina(self.panel, self._acciones(), mock.Mock(),
+                              ("agregar", "editar", "pausar"))
+        de_menu = [boton.GetName() for boton in self.panel.GetChildren()
+                   if isinstance(boton, wx.Button)
+                   and _accesible(boton.GetHandle()).accRole(0)
+                   == nombre_msaa.ROLE_SYSTEM_BUTTONMENU]
+        self.assertEqual(["Más acciones"], de_menu)
+
     def test_armar_pagina_ata_los_aceleradores_del_menu(self):
         lista = mock.Mock()
         botonera.armar_pagina(self.panel, self._acciones(), lista,
