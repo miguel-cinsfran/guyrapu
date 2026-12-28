@@ -5,14 +5,14 @@
 import math
 import unittest
 
-from guyrapu.ui.guy import figura, movimiento, plumaje
+from guyrapu.ui.guy import estados, figura, movimiento, plumaje, sol
 from guyrapu.ui.guy.ave import (
     Ave, BOCA, LENGUA, NARINA, OJO, OJO_CERRADO, PARPADO, PICO, PICO_LUZ)
 from guyrapu.ui.guy.ave import PLUMA
+from guyrapu.ui.guy.trazos import Lamina
 
 
-BASES = ({}, movimiento.ADORMILADO, movimiento.DORMIDO,
-         movimiento.AL_AIRE)
+BASES = tuple(estados.BASES.values())
 
 
 class TestPosturas(unittest.TestCase):
@@ -26,9 +26,13 @@ class TestPosturas(unittest.TestCase):
                     self._misma_postura(
                         movimiento.pose(gesto, 0, base),
                         movimiento.pose(None, 0, base))
-                    self._misma_postura(
-                        movimiento.pose(gesto, duracion, base),
-                        movimiento.pose(None, duracion, base))
+                    fin = movimiento.pose(gesto, duracion, base)
+                    esperada = movimiento.pose(None, duracion, base)
+                    if gesto == "mudarse":
+                        self.assertEqual(1, fin["mudanza"])
+                        fin = dict(fin)
+                        fin["mudanza"] = esperada["mudanza"]
+                    self._misma_postura(fin, esperada)
 
     def _misma_postura(self, una, otra):
         for clave in set(una) | set(otra):
@@ -41,7 +45,8 @@ class TestPosturas(unittest.TestCase):
 class TestCuadros(unittest.TestCase):
 
     def test_ningun_punto_de_control_salta_mas_del_tope_entre_cuadros(self):
-        topes = {"picada": 45, "gran_campanada": 27, "contra_viento": 25}
+        topes = {"picada": 45, "contra_viento": 27, "gran_campanada": 27,
+                 "coro": 23}
         for base in BASES:
             for gesto, (duracion, _pistas) in movimiento.GESTOS.items():
                 tope = topes.get(gesto, 20)
@@ -57,6 +62,45 @@ class TestCuadros(unittest.TestCase):
                                     math.hypot(actual[0] - previo[0],
                                                actual[1] - previo[1]), tope)
                     previos = actuales
+
+
+class TestSueno(unittest.TestCase):
+
+    def test_los_gestos_del_sueno_ignoran_la_postura_de_base(self):
+        for gesto in movimiento.DEL_SUENO:
+            for base in (movimiento.DORMIDO, estados.BASES["sin_conexion"]):
+                for ms in (0, movimiento.GESTOS[gesto][0]):
+                    with self.subTest(gesto=gesto, base=base, ms=ms):
+                        self._misma_postura(
+                            movimiento.pose(gesto, ms, base),
+                            movimiento.pose(gesto, ms, ()))
+
+    def test_dormitar_muestra_la_postura_dormida_una_sola_vez(self):
+        for ms in (0, movimiento.GESTOS["dormitar"][0]):
+            pose = movimiento.pose("dormitar", ms, movimiento.DORMIDO)
+            self.assertEqual(-150, pose["cara"])
+            self.assertEqual(-16, pose["cabeceo"])
+            self.assertEqual(1, pose["sueno"])
+
+    def _misma_postura(self, una, otra):
+        for clave in set(una) | set(otra):
+            if clave == "rumbo":
+                self.assertEqual(una[clave] % 360, otra[clave] % 360)
+            else:
+                self.assertEqual(una[clave], otra[clave], clave)
+
+
+class TestEscena(unittest.TestCase):
+
+    def test_la_escena_alta_dibuja_el_sol_del_material(self):
+        self.assertEqual((236, 330, -18, -148),
+                         (figura.ANCHO, figura.ALTO,
+                          figura.IZQUIERDA, figura.ARRIBA))
+        lamina = Lamina()
+        sol.sol(lamina, 84, 20, 10, "#123456", "#654321")
+        self.assertTrue(any(relleno == "#123456"
+                            for _c, _p, relleno, _l, _g, _o
+                            in lamina.ordenados()))
 
 
 class TestGiro(unittest.TestCase):

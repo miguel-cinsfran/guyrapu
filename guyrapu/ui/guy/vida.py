@@ -3,8 +3,8 @@
 """La conducta de Guy: gestos, cosquillas, espera y sueño, sin wx ni reloj."""
 import random
 
-from guyrapu.ui.guy.movimiento import (
-    ADORMILADO, AL_AIRE as POSTURA_AL_AIRE, DEL_SUENO, DORMIDO, GESTOS)
+from guyrapu.ui.guy import estados
+from guyrapu.ui.guy.movimiento import ADORMILADO, DORMIDO, GESTOS
 from guyrapu.ui.guy.textos import texto_de_gesto, texto_de_situacion
 
 SIN_CONEXION = "sin_conexion"
@@ -19,9 +19,15 @@ _ESPERA = (
     "ladear", "mirar_atras", "acicalar_pecho", "acicalar_ala", "sacudirse",
     "frotarse", "estirar_ala", "bostezar", "abanicar_cola", "inflarse",
     "pasear", "escuchar", "limpiar_pico", "una_pata", "vigilar",
-    "sacar_pecho")
-_BOLSA = tuple(g for g in GESTOS
-               if g not in DEL_SUENO and g != "cosquillas")
+    "sacar_pecho", "mudarse")
+_BOLSA = (
+    "cantar", "martillear", "gran_campanada", "coro", "afinar",
+    "media_vuelta", "picada", "planear", "desplegar", "capa", "reverencia",
+    "estirar_ala", "acicalar_ala", "sacudirse", "bostezar", "mirar_atras",
+    "comer_fruta", "semilla", "terere", "bailar", "tambalear", "inflarse",
+    "arpa", "trueno", "gota", "luciernaga", "estornudo", "pluma_suelta",
+    "esconderse", "crujido", "aprendiz", "visita")
+LARGOS = ("aprendiz", "visita", "mudarse", "arpa", "terere", "trueno")
 
 
 def _familias():
@@ -36,11 +42,16 @@ def _familias():
         ("eco", ("eco",)),
         ("plumas", ("estirar_ala", "acicalar_pecho", "acicalar_ala",
                     "sacudirse", "frotarse", "abanicar_cola", "inflarse",
-                    "despertar", "contra_viento")),
+                    "despertar", "contra_viento", "pluma_suelta")),
         ("fruta", ("comer_fruta",)),
         ("bostezo", ("bostezar",)),
         ("risa", ("cosquillas",)),
+        ("ronquido", ("roncar",)),
+        ("vuelo", ("mudarse",)),
     )
+    grupos += tuple((g, (g,)) for g in (
+        "coro", "afinar", "capa", "semilla", "terere", "arpa", "trueno",
+        "gota", "estornudo", "crujido", "aprendiz", "visita"))
     for familia, gestos in grupos:
         for gesto in gestos:
             familias[gesto] = familia
@@ -78,27 +89,18 @@ class Vida:
         return gesto, texto, familia
 
     def _siguiente_de_bolsa(self):
-        while True:
-            if not self._bolsa:
-                permitidos = [
-                    g for g in _BOLSA
-                    if not (self.situacion == AL_AIRE and g == "auriculares")]
-                self.azar.shuffle(permitidos)
-                if (self._ultimo is not None and len(permitidos) > 1
-                        and permitidos[0] == self._ultimo):
-                    permitidos[0], permitidos[1] = (
-                        permitidos[1], permitidos[0])
-                self._bolsa = permitidos
-            if self._primero:
-                self._primero = False
-                if "cantar" in self._bolsa:
-                    self._bolsa.remove("cantar")
-                return "cantar"
-            while self._bolsa:
-                gesto = self._bolsa.pop(0)
-                if self.situacion == AL_AIRE and gesto == "auriculares":
-                    continue
-                return gesto
+        if not self._bolsa:
+            permitidos = list(_BOLSA)
+            self.azar.shuffle(permitidos)
+            if (self._ultimo is not None and len(permitidos) > 1
+                    and permitidos[0] == self._ultimo):
+                permitidos[0], permitidos[1] = permitidos[1], permitidos[0]
+            self._bolsa = permitidos
+        if self._primero:
+            self._primero = False
+            self._bolsa.remove("cantar")
+            return "cantar"
+        return self._bolsa.pop(0)
 
     def _respuesta(self, gesto, primero, puede_sonar):
         familia = FAMILIA_DE_SONIDO[gesto]
@@ -113,7 +115,14 @@ class Vida:
             texto = texto_de_gesto(gesto, self.azar)
         return texto, familia
 
-    def tocar(self, ahora, puede_sonar=True):
+    def responder(self, ahora=None):
+        if ahora is not None:
+            self._ultima = ahora
+        return texto_de_situacion(self.situacion, self.azar)
+
+    def tocar(self, ahora, puede_sonar=True, gesto=None):
+        if gesto in LARGOS:
+            return None, self.responder(ahora), None
         self._ultima = ahora
         self._toques = [t for t in self._toques if ahora - t < 2.5]
         self._toques.append(ahora)
@@ -186,38 +195,40 @@ class Vida:
             elif self.sueno == "dormido":
                 self._esperas_dormido += 1
                 if self._esperas_dormido % 3 == 0:
-                    gesto = "dormitar"
+                    veces = self._esperas_dormido // 3
+                    gesto = "roncar" if veces % 2 == 0 else "dormitar"
         if gesto is None and self.sueno == "despierto":
             gesto = self._siguiente_de_espera()
         if gesto is not None:
             self._ultimo = gesto
         return gesto, intervalo
 
-    def cambiar_situacion(self, nueva, ahora):
+    def cambiar_situacion(self, nueva, ahora, gesto=None):
         if nueva == self.situacion:
             return None
         anterior = self.situacion
         self.situacion = nueva
         self._ultima = ahora
-        gesto = None
+        nuevo = None
         if self.sueno in ("adormilado", "dormido"):
             self.sueno = "despierto"
             self._toco_dormido = False
             self._esperas_dormido = 0
-            gesto = "despertar"
+            nuevo = "despertar"
         elif anterior == SIN_CONEXION and nueva == LEYENDO:
-            gesto = "cantar"
+            nuevo = "cantar"
         elif nueva == AL_AIRE:
-            gesto = "auriculares"
-        if self.movimiento != TODO:
+            nuevo = "auriculares"
+        if self.movimiento != TODO or gesto in LARGOS:
             return None
-        if gesto is not None:
-            self._ultimo = gesto
+        if nuevo is not None:
+            self._ultimo = nuevo
             self._mudo_anterior = False
-        return gesto
+        return nuevo
 
-    def festejar(self, ahora):
-        if self.movimiento != TODO or self.sueno == "dormido":
+    def festejar(self, ahora, gesto=None):
+        if (self.movimiento != TODO or self.sueno == "dormido"
+                or gesto in LARGOS):
             return None
         if (self._ultimo_festejo is not None
                 and ahora - self._ultimo_festejo < 8):
@@ -231,6 +242,4 @@ class Vida:
             return dict(ADORMILADO)
         if self.sueno == "dormido":
             return dict(DORMIDO)
-        if self.situacion == AL_AIRE:
-            return dict(POSTURA_AL_AIRE)
-        return {}
+        return dict(estados.BASES[self.situacion])

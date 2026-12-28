@@ -5,16 +5,19 @@
 import random
 import unittest
 
-from guyrapu.ui.guy import movimiento, textos, vida
+from guyrapu.ui.guy import estados, movimiento, textos, vida
+
+GESTOS_DE_BOLSA = (
+    "cantar", "martillear", "gran_campanada", "coro", "afinar",
+    "media_vuelta", "picada", "planear", "desplegar", "capa", "reverencia",
+    "estirar_ala", "acicalar_ala", "sacudirse", "bostezar", "mirar_atras",
+    "comer_fruta", "semilla", "terere", "bailar", "tambalear", "inflarse",
+    "arpa", "trueno", "gota", "luciernaga", "estornudo", "pluma_suelta",
+    "esconderse", "crujido", "aprendiz", "visita")
 
 
 def _azar(semilla=7):
     return random.Random(semilla)
-
-
-def _gestos_de_bolsa():
-    return [nombre for nombre in movimiento.GESTOS
-            if nombre not in movimiento.DEL_SUENO and nombre != "cosquillas"]
 
 
 class TestBolsaDeGestos(unittest.TestCase):
@@ -22,22 +25,22 @@ class TestBolsaDeGestos(unittest.TestCase):
     def test_el_primer_toque_es_cantar_y_no_repite_hasta_agotar(self):
         v = vida.Vida(azar=_azar(11))
         hechos = []
-        for i in range(36):
+        for i in range(32):
             gesto, _texto, _familia = v.tocar(i * 3.0, True)
             hechos.append(gesto)
         self.assertEqual("cantar", hechos[0])
-        self.assertEqual(set(_gestos_de_bolsa()), set(hechos))
+        self.assertEqual(set(GESTOS_DE_BOLSA), set(hechos))
         self.assertEqual(len(hechos), len(set(hechos)))
 
     def test_al_vaciar_se_baraja_y_no_empieza_por_el_ultimo(self):
         v = vida.Vida(azar=_azar(12))
         hechos = []
-        for i in range(72):
+        for i in range(64):
             gesto, _texto, _familia = v.tocar(i * 3.0, True)
             hechos.append(gesto)
-        for corte in range(36, len(hechos), 36):
+        for corte in range(32, len(hechos), 32):
             self.assertNotEqual(hechos[corte - 1], hechos[corte])
-        self.assertEqual(set(_gestos_de_bolsa()), set(hechos[36:72]))
+        self.assertEqual(set(GESTOS_DE_BOLSA), set(hechos[32:64]))
 
     def test_al_aire_no_saca_auriculares(self):
         v = vida.Vida(situacion=vida.AL_AIRE, azar=_azar(13))
@@ -158,6 +161,23 @@ class TestTextoYSonidoAlTocar(unittest.TestCase):
             "dormirse": "trino",
             "dormitar": "trino",
             "despertar": "plumas",
+            "arpa": "arpa",
+            "terere": "terere",
+            "trueno": "trueno",
+            "gota": "gota",
+            "semilla": "semilla",
+            "luciernaga": "trino",
+            "estornudo": "estornudo",
+            "afinar": "afinar",
+            "coro": "coro",
+            "pluma_suelta": "plumas",
+            "esconderse": "trino",
+            "capa": "capa",
+            "crujido": "crujido",
+            "roncar": "ronquido",
+            "aprendiz": "aprendiz",
+            "visita": "visita",
+            "mudarse": "vuelo",
         }
         self.assertEqual(esperadas, vida.FAMILIA_DE_SONIDO)
 
@@ -170,20 +190,22 @@ class TestEspera(unittest.TestCase):
                       "acicalar_ala", "sacudirse", "frotarse",
                       "estirar_ala", "bostezar", "abanicar_cola",
                       "inflarse", "pasear", "escuchar", "limpiar_pico",
-                      "una_pata", "vigilar", "sacar_pecho", "bailar"}
+                      "una_pata", "vigilar", "sacar_pecho", "bailar",
+                      "mudarse"}
         hechos = []
-        for _ in range(34):
+        for _ in range(36):
             gesto, segundos = v.esperar(0.0)
             self.assertIn(gesto, permitidos)
             self.assertTrue(20 <= segundos <= 30, segundos)
             hechos.append(gesto)
         for i in range(2):
-            self.assertEqual(len(set(hechos[i * 17:(i + 1) * 17])), 17)
+            self.assertEqual(len(set(hechos[i * 18:(i + 1) * 18])), 18)
 
     def test_en_sin_conexion_no_aparece_bailar(self):
         v = vida.Vida(azar=_azar(42))
         hechos = {v.esperar(0.0)[0] for _ in range(40)}
         self.assertNotIn("bailar", hechos)
+        self.assertIn("mudarse", hechos)
 
     def test_no_devuelve_texto_ni_sonido(self):
         v = vida.Vida(azar=_azar(43))
@@ -202,7 +224,8 @@ class TestSueno(unittest.TestCase):
         self.assertEqual("dormirse", v.esperar(200.0)[0])
         self.assertEqual("dormido", v.sueno)
         siguientes = [v.esperar(220.0 + i)[0] for i in range(9)]
-        self.assertEqual(3, siguientes.count("dormitar"))
+        suenos = [g for g in siguientes if g in ("dormitar", "roncar")]
+        self.assertEqual(["dormitar", "roncar", "dormitar"], suenos)
 
     def test_primer_toque_dormido_no_despierta_el_segundo_si(self):
         v = vida.Vida(azar=_azar(52))
@@ -288,9 +311,11 @@ class TestMovimiento(unittest.TestCase):
 
     def test_base_devuelve_la_postura_correspondiente(self):
         v = vida.Vida(azar=_azar(63))
-        self.assertEqual({}, v.base())
-        v.cambiar_situacion(vida.AL_AIRE, 1.0)
-        self.assertEqual(movimiento.AL_AIRE, v.base())
+        for situacion in (vida.SIN_CONEXION, vida.EN_PAUSA,
+                          vida.LEYENDO, vida.AL_AIRE):
+            with self.subTest(situacion=situacion):
+                v.cambiar_situacion(situacion, 1.0)
+                self.assertEqual(estados.BASES[situacion], v.base())
         v.cambiar_situacion(vida.SIN_CONEXION, 2.0)
         v.tocar(3.0, True)
         v.esperar(183.0)
@@ -313,6 +338,38 @@ class TestFestejar(unittest.TestCase):
         v.esperar(180.0)
         v.esperar(200.0)
         self.assertIsNone(v.festejar(210.0))
+
+
+class TestLargos(unittest.TestCase):
+
+    def test_los_largos_son_los_seis_del_material(self):
+        self.assertEqual(
+            ("aprendiz", "visita", "mudarse", "arpa", "terere", "trueno"),
+            vida.LARGOS)
+
+    def test_durante_un_largo_responde_la_situacion_sin_sonido_ni_cosquillas(self):
+        v = vida.Vida(situacion=vida.LEYENDO, azar=_azar(81))
+        frases = set(textos.FRASES_DE_SITUACION[vida.LEYENDO])
+        for i in range(5):
+            gesto, texto, familia = v.tocar(i * 0.1, True, "arpa")
+            self.assertIsNone(gesto)
+            self.assertIsNone(familia)
+            self.assertIn(texto, frases)
+        gesto, _texto, familia = v.tocar(1.0, True)
+        self.assertNotEqual("cosquillas", gesto)
+        self.assertIsNotNone(familia)
+
+    def test_un_largo_frena_el_cambio_de_situacion_y_el_festejo(self):
+        v = vida.Vida(azar=_azar(82))
+        self.assertIsNone(v.cambiar_situacion(vida.LEYENDO, 10.0, "arpa"))
+        self.assertEqual(vida.LEYENDO, v.situacion)
+        self.assertEqual(estados.BASES[vida.LEYENDO], v.base())
+        self.assertIsNone(v.festejar(20.0, "mudarse"))
+        self.assertIsNone(v.festejar(20.0, "visita"))
+        self.assertEqual("gran_campanada", v.festejar(20.0))
+        otra = vida.Vida(azar=_azar(83))
+        self.assertEqual("cantar",
+                         otra.cambiar_situacion(vida.LEYENDO, 1.0))
 
 
 class TestTextos(unittest.TestCase):

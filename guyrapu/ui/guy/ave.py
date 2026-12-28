@@ -22,7 +22,15 @@ REPOSO = dict(rumbo=58, cara=0, cabeceo=0, ladeo=0, inclina=0, agacha=0,
               garganta=0, cuello=0, pata=0, ondas=0, aura=0, notas=0,
               corazon=0, sueno=0, fruta=0, auriculares=0, chispas=0, fase=0,
               ceja=.35, porte=1, temblor=0, viento=0, hojas=0, gran=0,
-              respuesta=0)
+              respuesta=0, arpa=0, terere=0, gota=0, semilla=0, luz=0,
+              mariposa=0, pluma=0, tapa=0, burbuja=0, rayo=0, coro=0,
+              viaje=0, trae=0, nubes=0, capa=0, otro=0, otro_rumbo=0,
+              otro_x=0, otro_y=0, otro_cabeceo=0, otro_ladeo=0, otro_pico=0,
+              otro_inclina=0, otro_agacha=0, otro_cuello=0, otro_ala_i=0,
+              otro_ala_d=0, otro_alza_i=0, otro_alza_d=0, otro_plumas=0,
+              otro_ojo=0, otro_ojo2=0, otro_feliz=0, otro_vuelco=0,
+              otro_ondas=0, otro_cola=0, otro_garganta=0, otro_ceja=0,
+              otro_abanico=0, otro_pata=0, mudanza=0)
 
 
 class Ave:

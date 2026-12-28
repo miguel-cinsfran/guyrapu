@@ -10,6 +10,7 @@ from guyrapu.ui.guy.trazos import arco, capsula, coseno, envolvente, mezcla, sen
 
 FRUTA = "#7A3B8F"
 FRUTA_OSCURA = "#4E1F60"
+CEJA_REPOSO = .35
 
 
 def garganta(a):
@@ -75,29 +76,28 @@ def ojo(a, lado, abre):
     if ve < .26:
         return
     ex, ey = a.en((x, y))
-    rx, ry = 5.2 * min(1, ve * 1.2), 5.6
+    rx, ry = 6.0 * min(1, ve * 1.2), 6.5
     L = a.lamina
-    L.elipse(12, ex, ey, rx * 1.42, ry * 1.36, PARPADO)
+    L.elipse(12, ex, ey, rx * 1.34, ry * 1.28, PARPADO)
     if a.p["feliz"] > .5 or abre < .16:
         alto = 6.9 if a.p["feliz"] > .5 else -5.1
-        L.forma(
-            12.1,
-            [(ex + rx * 1.05 * t, ey + .8 - alto * (1 - t * t) * .75)
-             for t in (-1, -.7, -.35, 0, .35, .7, 1)],
-            None, OJO_CERRADO, 2.3)
+        L.forma(12.1, [(ex + rx * t, ey + .8
+                        - alto * (1 - t * t) * .75)
+                       for t in (-1, -.7, -.35, 0, .35, .7, 1)],
+                None, OJO_CERRADO, 2.3)
         return
     L.elipse(12.1, ex, ey, rx, ry * min(1, abre), OJO)
     if abre > .5:
-        L.elipse(12.2, ex + rx * .34, ey - ry * .36,
-                 1.95 * min(1, ve * 1.4), 1.95 * min(1, ve * 1.4), PLUMA)
-        L.elipse(12.2, ex - rx * .36, ey + ry * .36, .9, .9, PLUMA,
-                 opacidad=.7)
+        g = min(1, ve * 1.4)
+        L.elipse(12.2, ex + rx * .32, ey - ry * .36, 2.3 * g, 2.3 * g, PLUMA)
+        L.elipse(12.2, ex - rx * .36, ey + ry * .36, 1.1, 1.1, PLUMA,
+                 opacidad=.75)
 
 
 def ceja(a, lado, abre):
-    """El ceño: el párpado de arriba baja hacia el pico. Da decisión sin
-    quitarle el brillo al ojo."""
-    c = a.p["ceja"]
+    """Guy vigila: en reposo tiene el ceño atento y en los gestos épicos lo baja
+    del todo. Nunca sonríe."""
+    c = min(1, a.p["ceja"])
     if c < .08 or a.p["feliz"] > .5 or abre < .3:
         return
     x, y, z = a.cara(lado * 48, 8)
@@ -107,15 +107,18 @@ def ceja(a, lado, abre):
     ex, ey = a.en((x, y))
     px, _y = a.en(a.cara(0, -4, 1.6))
     s = 1 if px >= ex else -1
-    rx, ry = 5.2 * min(1, ve * 1.2), 5.6
-    dentro = (ex + s * rx * 1.35, ey - ry * (1.0 - .52 * c))
-    fuera = (ex - s * rx * 1.25, ey - ry * (1.02 + .08 * c))
-    alto = 2.4
-    a.lamina.forma(12.3, [
-        dentro, fuera, (fuera[0], fuera[1] - alto),
-        (ex, ey - ry * 1.36), (dentro[0], dentro[1] - alto)], PIEL)
-    a.lamina.forma(12.4, [dentro, mezcla(dentro, fuera, .5), fuera], None,
-                   OJO_CERRADO, 1.9)
+    rx, ry = 6.0 * min(1, ve * 1.2), 6.5
+    d = max(0, (c - CEJA_REPOSO) / (1 - CEJA_REPOSO))
+    dentro = (ex + s * rx * 1.15, ey - ry * (.98 - .40 * d))
+    fuera = (ex - s * rx * 1.15, ey - ry * (1.12 + .04 * d))
+    medio = mezcla(dentro, fuera, .5)
+    medio = (medio[0], medio[1] - ry * .10 * (1 - d))
+    a.lamina.forma(12.3, [dentro, medio, fuera, (fuera[0], fuera[1] - 2.4),
+                          (ex, ey - ry * 1.36), (dentro[0], dentro[1] - 2.4)],
+                   PIEL)
+    a.lamina.forma(12.4, [dentro, mezcla(dentro, medio, .6), medio,
+                          mezcla(fuera, medio, .6), fuera], None,
+                   OJO_CERRADO, 1.7)
 
 
 def pico(a):
@@ -155,20 +158,25 @@ def pico(a):
 
 
 def auriculares(a):
+    """La mitad de la diadema que queda del otro lado se dibuja detrás de la cabeza."""
     v = a.p["auriculares"]
     if v < .03:
         return
-    sube = (1 - v) * 26
-    L = a.lamina
+    sube, L = (1 - v) * 26, a.lamina
 
     def en(q):
         x, y = a.en(q)
         return x, y - sube
 
-    vincha = ([en(a.cara(90, t, 1.13)) for t in range(0, 91, 15)]
-              + [en(a.cara(-90, t, 1.13)) for t in range(75, -1, -15)])
-    L.forma(16, vincha, None, PICO, 4.4, v)
-    L.forma(16.1, vincha, None, ORO, 1.5, v)
+    cerca, lejos = [], []
+    for lado in (90, -90):
+        q = [a.cara(lado, t, 1.12) for t in range(0, 91, 10)]
+        (lejos if a.cara(lado, 0)[2] < -.12 * a.r else cerca).append(
+            [en(p) for p in q])
+    for grupo, capa in ((lejos, -6), (cerca, 16)):
+        for tramo in grupo:
+            L.forma(capa, tramo, None, PICO, 4.4, v)
+            L.forma(capa + .1, tramo, None, ORO, 1.5, v)
     for lon in (90, -90):
         q = a.cara(lon, -2, 1.06)
         if q[2] > -4:

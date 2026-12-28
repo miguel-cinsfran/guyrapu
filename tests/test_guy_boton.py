@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas del botón de Guy, con ventanas de verdad."""
 
+import random
 import time
 import unittest
 from unittest import mock
@@ -10,7 +11,8 @@ import wx
 
 from guyrapu.ui import tema
 from guyrapu.ui.guy import boton as modulo_boton
-from guyrapu.ui.guy import escena, pintor, textos, vida
+from guyrapu.ui.guy import (
+    escena, estados, figura, movimiento, pintor, textos, vida)
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 
@@ -60,10 +62,10 @@ class TestBotonGuy(unittest.TestCase):
     def test_tamano_inicial_y_minimo(self):
         boton = self._crear(mostrar=False)
         self.assertEqual(
-            wx.Size(boton.FromDIP(236), boton.FromDIP(120)),
+            wx.Size(boton.FromDIP(236), boton.FromDIP(160)),
             boton.GetMinSize())
         self.assertEqual(
-            wx.Size(boton.FromDIP(236), boton.FromDIP(212)),
+            wx.Size(boton.FromDIP(236), boton.FromDIP(330)),
             boton.GetSize())
 
     def test_el_cielo_pasa_en_1600_ms_y_si_cambia_empieza_por_el_destino(self):
@@ -100,7 +102,7 @@ class TestBotonGuy(unittest.TestCase):
 
     def test_sin_animaciones_o_sin_movimiento_todo_el_cielo_cambia_de_golpe(self):
         for animaciones, movimiento in ((False, vida.TODO),
-                                        (True, vida.AL_TOCAR)):
+                                        (True, vida.NINGUNO)):
             with self.subTest(animaciones=animaciones,
                               movimiento=movimiento):
                 with mock.patch.object(modulo_boton,
@@ -306,6 +308,132 @@ class TestBotonGuy(unittest.TestCase):
             self._pulsar(boton)
             self.assertEqual(1, len(self.anuncios))
             self.assertFalse(any(reloj.IsRunning() for reloj in relojes))
+
+    def test_al_cambiar_la_situacion_la_postura_llega_en_450_ms(self):
+        with mock.patch.object(modulo_boton, "_animaciones_activas",
+                               return_value=True):
+            boton = self._crear(mostrar=False)
+            vista = boton._pose_actual(1000.0)
+            with mock.patch.object(modulo_boton, "time") as reloj:
+                reloj.monotonic.return_value = 1000.0
+                boton.poner_estado("en pausa", vida.EN_PAUSA)
+                primero = boton._pose_actual()
+                self.assertEqual(vista, primero)
+                reloj.monotonic.return_value = 1000.225
+                medio = boton._pose_actual()
+                self.assertNotEqual(primero, medio)
+                reloj.monotonic.return_value = 1000.45
+                boton._al_cuadro(None)
+                final = boton._pose_actual()
+            self.assertEqual(
+                movimiento.pose(None, 0, estados.BASES[vida.EN_PAUSA]),
+                final)
+
+    def test_al_cortar_un_gesto_el_dibujo_sigue_desde_lo_que_se_veia(self):
+        with mock.patch.object(modulo_boton, "_animaciones_activas",
+                               return_value=True):
+            boton = self._crear(mostrar=False)
+            with mock.patch.object(modulo_boton, "time") as reloj:
+                reloj.monotonic.return_value = 1000.0
+                self._pulsar(boton)
+                self.assertEqual("cantar", boton._gesto)
+                reloj.monotonic.return_value = 1002.2
+                vista = boton._pose_actual()
+                self._pulsar(boton)
+                primero = boton._pose_actual()
+                for previo, actual in zip(figura.puntos_de_control(vista),
+                                          figura.puntos_de_control(primero)):
+                    self.assertAlmostEqual(previo[0], actual[0])
+                    self.assertAlmostEqual(previo[1], actual[1])
+                gesto = boton._gesto
+                self.assertNotEqual("cantar", gesto)
+                reloj.monotonic.return_value = 1002.65
+                final = boton._pose_actual()
+            esperada = movimiento.pose(gesto, 450.0, boton._vida.base())
+            for clave, valor in esperada.items():
+                if clave in ("rumbo", "cara"):
+                    modulo = (final[clave] - valor) % 360
+                    self.assertTrue(modulo < 1e-4 or modulo > 360 - 1e-4)
+                else:
+                    self.assertAlmostEqual(valor, final[clave], places=4)
+
+    def test_mudarse_termina_en_el_color_nuevo(self):
+        with mock.patch.object(modulo_boton, "_animaciones_activas",
+                               return_value=True):
+            boton = self._crear(mostrar=False)
+            boton._azar = boton._vida.azar = random.Random(5)
+            boton._empezar_gesto("mudarse", 1000.0)
+            self.assertEqual("rosa", boton._color)
+            self.assertIn(boton._otro, ("amarillo", "blanco"))
+            nuevo = boton._otro
+            with mock.patch.object(modulo_boton, "time") as reloj:
+                reloj.monotonic.return_value = (
+                    1000.0 + movimiento.GESTOS["mudarse"][0] / 1000)
+                boton._al_cuadro(None)
+                reloj.monotonic.return_value += .6
+                pose = boton._pose_actual()
+            self.assertEqual(nuevo, boton._color)
+            self.assertIsNone(boton._otro)
+            self.assertIsNone(boton._gesto)
+            with mock.patch.object(modulo_boton.figura, "fondo",
+                                   wraps=modulo_boton.figura.fondo) as fondo:
+                boton._escenas = {}
+                boton._mapa_escena(236, 212, pose)
+                self.assertEqual(nuevo, fondo.call_args.args[5])
+
+    def test_mudarse_cortada_antes_y_despues_de_la_mitad_decide_el_color(self):
+        for ms, cambia in ((1200.0, False), (2500.0, True)):
+            with self.subTest(ms=ms):
+                with mock.patch.object(modulo_boton, "_animaciones_activas",
+                                       return_value=True):
+                    boton = self._crear(mostrar=True)
+                    boton._azar = boton._vida.azar = random.Random(11)
+                    boton._empezar_gesto("mudarse", 1000.0)
+                    viejo, nuevo = boton._color, boton._otro
+                    self.assertNotIn(nuevo, (viejo, None))
+                    with mock.patch.object(modulo_boton, "time") as reloj:
+                        reloj.monotonic.return_value = (
+                            1000.0 + ms / 1000)
+                        boton.Hide()
+                        wx.Yield()
+                    self.assertEqual(nuevo if cambia else viejo, boton._color)
+                    self.assertIsNone(boton._otro)
+
+    def test_con_un_largo_en_curso_tocar_anuncia_y_no_corta_el_gesto(self):
+        with mock.patch.object(modulo_boton, "_animaciones_activas",
+                               return_value=True):
+            boton = self._crear(mostrar=True)
+            boton.poner_estado("leyendo el chat", vida.LEYENDO)
+            with mock.patch.object(modulo_boton, "time") as reloj:
+                reloj.monotonic.return_value = 1000.0
+                boton._empezar_gesto("arpa", 1000.0)
+                frases = set(textos.FRASES_DE_SITUACION[vida.LEYENDO])
+                self._pulsar(boton)
+                self.assertIn(self.anuncios[-1], frases)
+                self.assertEqual("arpa", boton._gesto)
+                self.assertEqual(1000.0, boton._inicio)
+                self.assertEqual([], self.sonidos)
+                self.assertIsNone(boton.festejar())
+                reloj.monotonic.return_value = 1000.02
+                boton.poner_estado("al aire", vida.AL_AIRE)
+                self.assertEqual("arpa", boton._gesto)
+
+    def test_el_fondo_se_guarda_por_color_y_solo_se_redibuja_en_la_mudanza(self):
+        with mock.patch.object(modulo_boton, "_animaciones_activas",
+                               return_value=True):
+            boton = self._crear(mostrar=False)
+            boton._color = "amarillo"
+            with mock.patch.object(modulo_boton.figura, "fondo",
+                                   wraps=modulo_boton.figura.fondo) as fondo:
+                quieta = boton._pose_actual()
+                boton._mapa_escena(236, 212, quieta)
+                boton._mapa_escena(236, 212, quieta)
+                self.assertEqual(1, fondo.call_count)
+                self.assertEqual("amarillo", fondo.call_args.args[5])
+                en_vuelo = {**quieta, "mudanza": .5}
+                boton._mapa_escena(236, 212, en_vuelo)
+                boton._mapa_escena(236, 212, en_vuelo)
+                self.assertEqual(3, fondo.call_count)
 
     def test_el_pintor_reutiliza_los_colores_en_cache(self):
         self.assertIs(pintor._color("#FFFFFF", 1.0),

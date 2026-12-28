@@ -9,8 +9,8 @@ import wx
 
 from guyrapu.core.idioma import _
 from guyrapu.ui import tema
-from guyrapu.ui.guy import escena, figura, movimiento, pintor
-from guyrapu.ui.guy.vida import NINGUNO, SIN_CONEXION, TODO, Vida
+from guyrapu.ui.guy import enlace, escena, figura, lapacho, movimiento, pintor
+from guyrapu.ui.guy.vida import LARGOS, NINGUNO, SIN_CONEXION, TODO, Vida
 
 INTERVALO = 33
 INTERVALO_LENTO = 66
@@ -50,6 +50,9 @@ class BotonGuy(wx.Button):
         self._texto = None
         self._gesto = None
         self._inicio = 0.0
+        self._color = "rosa"
+        self._otro = None
+        self._enlace = enlace.Enlace()
         self._intervalo = INTERVALO
         self._muestras = []
         self._parpadeando = False
@@ -59,8 +62,8 @@ class BotonGuy(wx.Button):
         self._desde = None
         self._inicio_cielo = 0.0
         self._escenas = {}
-        self.SetInitialSize(wx.Size(self.FromDIP(236), self.FromDIP(212)))
-        self.SetMinSize(wx.Size(self.FromDIP(236), self.FromDIP(120)))
+        self.SetInitialSize(wx.Size(self.FromDIP(236), self.FromDIP(330)))
+        self.SetMinSize(wx.Size(self.FromDIP(236), self.FromDIP(160)))
         self.Bind(wx.EVT_BUTTON, self._al_activar)
         self.Bind(wx.EVT_SET_FOCUS, self._al_cambiar_foco)
         self.Bind(wx.EVT_KILL_FOCUS, self._al_cambiar_foco)
@@ -84,20 +87,24 @@ class BotonGuy(wx.Button):
             padre = padre.GetParent()
 
     def poner_estado(self, texto, situacion):
+        ahora = time.monotonic()
+        anterior = self._vida.situacion
+        cambio = situacion != anterior
+        vista = self._pose_actual(ahora) if cambio else None
         if texto != self._texto:
             self._texto = texto
             # Traductores: nombre accesible del botón; {estado} es el estado.
             nombre = _("Guy: {estado}").format(estado=texto)
             self.SetName(nombre)
             self.SetLabel(nombre)
-        anterior = self._vida.situacion
-        ahora = time.monotonic()
-        gesto = self._vida.cambiar_situacion(situacion, ahora)
-        if gesto is not None:
-            self._empezar_gesto(gesto)
-        if situacion != anterior:
-            self._empezar_cielo(anterior, ahora)
-            self.Refresh()
+        gesto = self._vida.cambiar_situacion(situacion, ahora, self._gesto)
+        if not cambio:
+            return
+        self._empezar_cielo(anterior, ahora)
+        if gesto is not None and self._gesto not in LARGOS:
+            self._empezar_gesto(gesto, ahora)
+        self._enlazar(vista, ahora)
+        self.Refresh()
 
     def poner_movimiento(self, valor):
         self._movimiento = valor
@@ -109,31 +116,51 @@ class BotonGuy(wx.Button):
         self.Refresh()
 
     def festejar(self):
-        gesto = self._vida.festejar(time.monotonic())
+        ahora = time.monotonic()
+        vista = self._pose_actual(ahora)
+        gesto = self._vida.festejar(ahora, self._gesto)
         if gesto is not None:
-            self._empezar_gesto(gesto)
+            self._empezar_gesto(gesto, ahora)
+            self._enlazar(vista, ahora)
         return gesto
 
     def _al_activar(self, evento=None):
+        ahora = time.monotonic()
+        vista = self._pose_actual(ahora)
         gesto, texto, familia = self._vida.tocar(
-            time.monotonic(), self._sonar is not None)
+            ahora, self._sonar is not None, self._gesto)
         if gesto is not None:
-            self._empezar_gesto(gesto)
+            self._empezar_gesto(gesto, ahora)
+        self._enlazar(vista, ahora)
         if texto is not None:
             self._anunciar(texto)
         if familia is not None and self._sonar is not None:
             self._sonar(familia)
 
-    def _empezar_gesto(self, gesto):
-        if gesto is None or self._movimiento == NINGUNO:
-            return
-        if not _animaciones_activas():
+    def _empezar_gesto(self, gesto, ahora=None):
+        ahora = time.monotonic() if ahora is None else ahora
+        cortado = self._gesto == "mudarse"
+        if cortado:
+            self._cerrar_mudanza(ahora)
+        if (gesto is None or self._movimiento == NINGUNO
+                or not _animaciones_activas()):
+            if cortado:
+                self._gesto = None
             return
         self._gesto = gesto
-        self._inicio = time.monotonic()
-        self._reloj_animacion.Stop()
+        self._inicio = ahora
+        if gesto == "mudarse":
+            self._otro = lapacho.otro_color(self._color, self._azar)
         self._reloj_animacion.Start(self._intervalo)
         self.Refresh()
+
+    def _cerrar_mudanza(self, ahora=None):
+        if self._gesto != "mudarse" or self._otro is None:
+            return
+        ahora = time.monotonic() if ahora is None else ahora
+        if self._pose_actual(ahora, False).get("mudanza", 0) > .5:
+            self._color = self._otro
+        self._otro = None
 
     def _empezar_cielo(self, anterior, ahora):
         if self._movimiento != TODO or not _animaciones_activas():
@@ -144,24 +171,29 @@ class BotonGuy(wx.Button):
             return
         self._desde = anterior
         self._inicio_cielo = ahora
-        self._reloj_animacion.Stop()
         self._reloj_animacion.Start(self._intervalo)
 
     def _al_cuadro(self, evento):
-        if self._gesto is None and self._desde is None:
+        ahora = time.monotonic()
+        if (self._gesto is None and self._desde is None
+                and not self._enlace.activo(ahora)):
             self._reloj_animacion.Stop()
             return
-        ahora = time.monotonic()
         if self._gesto is not None:
             ms = (ahora - self._inicio) * 1000
-            if ms >= movimiento.GESTOS[self._gesto][0]:
+            if ms + 1e-6 >= movimiento.GESTOS[self._gesto][0]:
+                vista = self._pose_actual(ahora)
+                if self._gesto == "mudarse":
+                    self._cerrar_mudanza(ahora)
                 self._gesto = None
+                self._enlazar(vista, ahora)
         if self._desde is not None:
             if (ahora - self._inicio_cielo) * 1000 >= DURACION_CIELO_MS:
                 self._desde = None
                 self._inicio_cielo = 0.0
         if self._gesto is None and self._desde is None:
-            self._reloj_animacion.Stop()
+            if not self._enlace.activo(ahora):
+                self._reloj_animacion.Stop()
         self.Refresh()
 
     def _al_cambiar_foco(self, evento):
@@ -189,6 +221,8 @@ class BotonGuy(wx.Button):
         evento.Skip()
 
     def _detener_relojes(self):
+        self._cerrar_mudanza()
+        self._enlace.parar()
         self._reloj_animacion.Stop()
         self._reloj_ocio.Stop()
         self._gesto = None
@@ -218,10 +252,9 @@ class BotonGuy(wx.Button):
                 PARPADEO_MIN, PARPADEO_MAX)
         if self._proxima_espera is None:
             self._proxima_espera = ahora + self._azar.uniform(20, 30)
-        vencen = [valor for valor in (
+        prox = min(valor for valor in (
             self._proximo_parpadeo, self._proxima_espera,
-            self._fin_parpadeo) if valor is not None]
-        prox = min(vencen)
+            self._fin_parpadeo) if valor is not None)
         self._reloj_ocio.StartOnce(max(1, int((prox - ahora) * 1000)))
 
     def _al_ocio(self, evento):
@@ -247,30 +280,33 @@ class BotonGuy(wx.Button):
                 self._proximo_parpadeo = ahora + self._azar.uniform(
                     PARPADEO_MIN, PARPADEO_MAX)
         if self._proxima_espera <= ahora:
+            vista = self._pose_actual(ahora)
             gesto, segundos = self._vida.esperar(ahora)
             self._proxima_espera = ahora + segundos
             if gesto is not None:
-                self._empezar_gesto(gesto)
+                self._empezar_gesto(gesto, ahora)
+                self._enlazar(vista, ahora)
         self._programar_ocio()
 
-    def _pose_actual(self):
-        base = self._vida.base()
-        if self._gesto is not None:
-            ms = (time.monotonic() - self._inicio) * 1000
-            return movimiento.pose(self._gesto, ms, base)
-        if self._parpadeando:
-            base = dict(base)
-            base["ojo"] = 0
-            base["ojo2"] = 0
-        return movimiento.pose(None, 0, base)
+    def _pose_actual(self, ahora=None, aplicar=True):
+        ahora = time.monotonic() if ahora is None else ahora
+        return self._enlace.actual(
+            self._vida.base(), self._gesto, self._inicio, self._parpadeando,
+            ahora, aplicar)
+
+    def _enlazar(self, vista, ahora):
+        if self._movimiento == NINGUNO or not _animaciones_activas():
+            self._enlace.parar()
+            if self._gesto is None:
+                self._reloj_animacion.Stop()
+            return
+        if self._enlace.cambiar(vista, self._pose_actual(ahora, False), ahora):
+            self._reloj_animacion.Start(self._intervalo)
 
     def _cielo_actual(self):
-        if self._desde is None:
-            return self._vida.situacion, None, 1.0
-        ms = (time.monotonic() - self._inicio_cielo) * 1000
-        bruto = min(1.0, max(0.0, ms / DURACION_CIELO_MS))
-        return (self._vida.situacion, self._desde,
-                bruto * bruto * (3 - 2 * bruto))
+        return escena.cielo_actual(
+            self._vida.situacion, self._desde, self._inicio_cielo,
+            time.monotonic(), DURACION_CIELO_MS)
 
     def _preparar_gc(self, gc, ancho, alto):
         e = ancho / figura.ANCHO
@@ -278,7 +314,9 @@ class BotonGuy(wx.Button):
         gc.Translate(-figura.IZQUIERDA,
                      alto / e - figura.ARRIBA - figura.ALTO)
 
-    def _pintar_escena(self, ancho, alto, situacion, desde, t, gran, fase):
+    def _pintar_escena(self, ancho, alto, situacion, desde, t, gran, fase,
+                       color=None, otro=None, mudanza=0.0):
+        color = self._color if color is None else color
         cielo = escena.entre(desde or situacion, situacion, t)[0]
         mapa = wx.Bitmap(ancho, alto, 32)
         dc = wx.MemoryDC(mapa)
@@ -286,7 +324,8 @@ class BotonGuy(wx.Button):
         dc.Clear()
         gc = wx.GraphicsContext.Create(dc)
         self._preparar_gc(gc, ancho, alto)
-        pintor.pintar(gc, figura.fondo(situacion, desde, t, gran, fase))
+        pintor.pintar(gc, figura.fondo(
+            situacion, desde, t, gran, fase, color, otro, mudanza))
         gc.Flush()
         del gc
         dc.SelectObject(wx.NullBitmap)
@@ -295,19 +334,22 @@ class BotonGuy(wx.Button):
     def _mapa_escena(self, ancho, alto, pose):
         situacion, desde, t = self._cielo_actual()
         gran = pose.get("gran", 0.0)
-        if desde is None and gran <= 0:
-            clave = (situacion, ancho, alto)
+        mudanza = pose.get("mudanza", 0.0)
+        if desde is None and gran <= 0 and not (0 < mudanza <= 1):
+            clave = (situacion, self._color, ancho, alto)
             mapa = self._escenas.get(clave)
             if mapa is None:
                 mapa = self._pintar_escena(
-                    ancho, alto, situacion, None, 1.0, 0.0, 0.0)
+                    ancho, alto, situacion, None, 1.0, 0.0, 0.0,
+                    self._color, None, 0.0)
                 # Sin esto, cada ancho por el que pasa la ventana deja su mapa.
                 self._escenas = {k: v for k, v in self._escenas.items()
-                                 if k[1:] == (ancho, alto)}
+                                 if k[2:] == (ancho, alto)}
                 self._escenas[clave] = mapa
             return mapa
         return self._pintar_escena(
-            ancho, alto, situacion, desde, t, gran, pose.get("fase", 0.0))
+            ancho, alto, situacion, desde, t, gran, pose.get("fase", 0.0),
+            self._color, self._otro, mudanza)
 
     def _dibujar_anillo(self, dc, ancho, alto):
         borde = wx.GraphicsContext.Create(dc)
@@ -329,7 +371,7 @@ class BotonGuy(wx.Button):
         dc.DrawBitmap(escena_mapa, 0, 0)
         gc = wx.GraphicsContext.Create(dc)
         self._preparar_gc(gc, ancho, alto)
-        pintor.pintar(gc, figura.guy(pose))
+        pintor.pintar(gc, figura.guy(pose, self._color, self._otro))
         gc.Flush()
         del gc
         if self.HasFocus():
@@ -359,5 +401,4 @@ class BotonGuy(wx.Button):
                 and self._intervalo != INTERVALO_LENTO):
             self._intervalo = INTERVALO_LENTO
             if self._gesto is not None:
-                self._reloj_animacion.Stop()
                 self._reloj_animacion.Start(self._intervalo)

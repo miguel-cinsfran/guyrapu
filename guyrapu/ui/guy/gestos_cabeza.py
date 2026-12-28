@@ -3,6 +3,7 @@
 """Gestos de Guy con la cabeza y el pico."""
 from guyrapu.ui.guy import pasos
 from guyrapu.ui.guy.ave import REPOSO
+from guyrapu.ui.guy.gestos_monte import MARTILLEAR_PICO
 
 RUMBO = REPOSO["rumbo"]
 
@@ -22,11 +23,7 @@ GESTOS = {
         )),
     "martillear": (
         2600, dict(
-            pico=(
-                [(250, 0)]
-                + sum([[(330 + 380 * i, .85, "f"), (470 + 380 * i, .1),
-                        (630 + 380 * i, .1)] for i in range(5)], [])
-                + [(2400, 0)]),
+            pico=MARTILLEAR_PICO,
             cuello=[(250, .5), (2150, .5), (2500, 0)],
             cabeceo=(
                 [(250, 6)]

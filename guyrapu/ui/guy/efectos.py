@@ -3,6 +3,7 @@
 """Lo que rodea a Guy: la rama, la campanada, el resplandor, notas, corazones y sueño."""
 import math
 
+from guyrapu.ui.guy import lapacho
 from guyrapu.ui.guy.trazos import coseno, curva, seno, unitario
 
 ORO, ORO_CLARO, ONDA, ROSA, SUENO = (
@@ -116,18 +117,16 @@ def _viento(a):
                        for k in range(11)], None, "#BFE3DE", 1.7, op)
 
 
-def _hojas(a):
-    """Hojas sueltas: caen, y con viento se van de costado."""
-    from guyrapu.ui.guy import escena
-    v = a.p["viento"]
-    h = a.p["hojas"]
+def _hojas(a, color="rosa"):
+    """Pétalos sueltos: caen, y con viento se van de costado."""
+    v, h, L = a.p["viento"], a.p["hojas"], a.lamina
     for i in range(6):
         t = (a.p["fase"] * (.7 + .1 * (i % 3)) + i * .17) % 1
         x = 30 + i * 33 + 14 * math.sin(7 * t + i) - v * 190 * (t - .3)
         y = -26 + 196 * t * (1 - .45 * v)
-        escena.hoja(a.lamina, 31 if i % 2 else -45, x, y, 300 * t + 60 * i,
-                    9 + 2 * (i % 3),
-                    min(1, h) * math.sin(math.pi * t) ** .5)
+        lapacho.petalo(L, 31 if i % 2 else -45, x, y, 300 * t + 60 * i,
+                       (9 + 2 * (i % 3)) * 1.1, lapacho.FLORES[color],
+                       min(1, h) * math.sin(math.pi * t) ** .5)
 
 
 def _respuesta(a):
@@ -143,12 +142,12 @@ def _respuesta(a):
                 3.4 - 1.6 * t, op)
 
 
-def dibujar(a):
+def dibujar(a, color="rosa"):
     pico = a.en(a.cara(0, -4, 1.9))
     if a.p["viento"] > 0:
         _viento(a)
     if a.p["hojas"] > 0:
-        _hojas(a)
+        _hojas(a, color)
     if a.p["respuesta"] > 0:
         _respuesta(a)
     if a.p["ondas"] > 0:

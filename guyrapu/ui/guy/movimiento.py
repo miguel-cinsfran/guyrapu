@@ -12,7 +12,10 @@ from guyrapu.ui.guy.gestos_alas import GESTOS as GESTOS_ALAS
 from guyrapu.ui.guy.gestos_cabeza import GESTOS as GESTOS_CABEZA
 from guyrapu.ui.guy.gestos_cuerpo import GESTOS as GESTOS_CUERPO
 from guyrapu.ui.guy.gestos_epicos import GESTOS as GESTOS_EPICOS
+from guyrapu.ui.guy.gestos_monte import GESTOS as GESTOS_MONTE
 from guyrapu.ui.guy.gestos_sueno import GESTOS as GESTOS_SUENO
+from guyrapu.ui.guy.gestos_viaje import MUDARSE
+from guyrapu.ui.guy.visitas import GESTOS as GESTOS_VISITAS
 
 
 def _curva(t, c):
@@ -37,19 +40,19 @@ def _en(pista, ms, base):
 
 
 GESTOS = {**GESTOS_ALAS, **GESTOS_CABEZA, **GESTOS_CUERPO, **GESTOS_SUENO,
-          **GESTOS_EPICOS}
+          **GESTOS_EPICOS, **GESTOS_MONTE, **GESTOS_VISITAS,
+          "mudarse": MUDARSE}
 ADORMILADO = dict(ojo=.45, ojo2=.45, cabeceo=-10, plumas=.6, agacha=.4,
                   cuello=-.4, porte=.3, ceja=0)
 DORMIDO = dict(ojo=0, ojo2=0, cabeceo=-16, plumas=1.3, agacha=.9, cuello=-.9,
                cara=-150, sueno=1, porte=0, ceja=0)
-AL_AIRE = dict(auriculares=1)
 DEL_SUENO = ("adormecerse", "dormirse", "dormitar", "despertar")
 
 
 def pose(gesto, ms, base=()):
     """La postura de base más lo que el gesto se aparta del reposo; sin gesto, solo la base."""
     p = dict(REPOSO)
-    p.update(base)
+    p.update(() if gesto in DEL_SUENO else base)
     for k, v in (GESTOS[gesto][1] if gesto else {}).items():
         p[k] += _en(v, ms, REPOSO[k]) - REPOSO[k]
     if p["auriculares"] > 1:

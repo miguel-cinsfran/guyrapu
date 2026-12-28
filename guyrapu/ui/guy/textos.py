@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Los textos de Guy: dos por gesto y tres o cuatro por situación."""
 from guyrapu.core.idioma import _, N_
+from guyrapu.ui.guy.textos_monte import TEXTOS as TEXTOS_MONTE
+from guyrapu.ui.guy.visitas import TEXTOS as TEXTOS_VISITAS
 
 TEXTOS = {
     "cantar": (
@@ -161,6 +163,8 @@ TEXTOS = {
         N_("Guy sueña con la gran campanada."),
     ),
 }
+TEXTOS.update(TEXTOS_MONTE)
+TEXTOS.update(TEXTOS_VISITAS)
 
 FRASES_DE_SITUACION = {
     "sin_conexion": (
