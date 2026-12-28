@@ -9,8 +9,6 @@ reconexión la hace la ventana principal vía el callback `on_conectar(url)`.
 
 from __future__ import annotations
 
-import logging
-
 from guyrapu.core import diagnostico
 import wx
 
@@ -89,8 +87,7 @@ class HistorialDialog(wx.Dialog):
         pvs = wx.BoxSizer(wx.VERTICAL)
         # Traductores: nombre accesible de la lista, con el de la plataforma.
         nombre = _("Historial de {plataforma}").format(plataforma=titulo)
-        lb = wx.ListBox(pag, style=wx.LB_SINGLE | wx.LB_HSCROLL,
-                        name=nombre)
+        lb = wx.ListBox(pag, style=filas.estilo(), name=nombre)
         nombre_accesible(lb, nombre)
         filas.poner(lb, lambda indice, plat=plat: self._fila_historial(
             plat, indice), negrita=True)

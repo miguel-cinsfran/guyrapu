@@ -477,6 +477,13 @@ class PruebasHistorialDialog(unittest.TestCase):
         funcion_youtube = filas.funcion(dialogo._listas["youtube"])
         self.assertEqual(funcion_youtube(1), fila_historial.entrada(directo))
 
+    def test_las_listas_no_llevan_barra_horizontal(self):
+        dialogo = self._dialogo([])
+        for plat, lista in dialogo._listas.items():
+            with self.subTest(plataforma=plat):
+                self.assertFalse(lista.GetWindowStyleFlag()
+                                 & gui_historial.wx.LB_HSCROLL)
+
     def test_p6_la_nota_de_historial_es_la_pedida(self):
         dialogo = self._dialogo([])
         nota = dialogo.FindWindowByName("NotaHistorial")
