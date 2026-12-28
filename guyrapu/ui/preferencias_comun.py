@@ -8,7 +8,8 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.ui.accesibilidad import nombre_accesible
-from guyrapu.ui import tema
+from guyrapu.ui import formulario, tema
+from guyrapu.ui.skin import letra
 from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
@@ -82,6 +83,28 @@ def fila_label(p, texto):
     lbl = wx.StaticText(p, label=texto)
     lbl.SetForegroundColour(_T.text)
     return lbl
+
+
+def armar_dialogo(dialogo, panel, sizer):
+    """Pone el sizer de la página en su panel y el panel en el diálogo."""
+    panel.SetSizer(sizer)
+    marco = wx.BoxSizer(wx.VERTICAL)
+    marco.Add(panel, 1, wx.EXPAND)
+    dialogo.SetSizer(marco)
+
+
+def poner_titulo(panel, titulo):
+    """Pone arriba de la página su título, con 16 debajo del contenido."""
+    etiqueta = wx.StaticText(panel, label=titulo, name=titulo)
+    etiqueta._titulo_pagina = True
+    etiqueta._fuente_titulo = letra.fuente(24, True)
+    sizer = panel.GetSizer()
+    if sizer is None:
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        panel.SetSizer(sizer)
+    sizer.Insert(0, etiqueta, 0, wx.LEFT | wx.RIGHT | wx.TOP,
+                 formulario.MARGEN)
+    return panel
 
 
 def fila_botones(botones, borde=6):
@@ -181,6 +204,11 @@ def ajustar_ancho_categorias(libro, lista):
 
 def alto_minimo_de_preferencias(dialogo) -> int:
     """Alto para que entre la página elegida, sin pasar del área de trabajo."""
+    panel = dialogo.FindWindowByName("PanelPreferencias")
+    if panel is not None:
+        panel.SetSize(dialogo.GetClientSize())
+        dialogo.Layout()
+        panel.Layout()
     alto = 480
     seleccion = dialogo.nb.GetSelection()
     if 0 <= seleccion < dialogo.nb.GetPageCount():

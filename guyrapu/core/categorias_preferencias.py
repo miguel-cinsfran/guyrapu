@@ -38,3 +38,37 @@ CATEGORIAS = (
     CONEXION, YOUTUBE, TIKTOK, INTELIGENCIA_ARTIFICIAL,
     APLICACIONES_DE_IA, OBS, CAMARA, REPRODUCTOR, MUSICA, DESCARGAS,
 )
+
+# Cada categoría con su icono de Phosphor y su familia, en el orden de la lista.
+ICONOS = {
+    GENERAL: "sliders-horizontal",
+    INTERFAZ: "app-window",
+    SONIDOS: "speaker-high",
+    ATAJOS: "keyboard",
+    VOCES: "user-sound",
+    LECTURA: "book-open-text",
+    COLA_DE_LECTURA: "queue",
+    EVENTOS_DEL_DIRECTO: "bell-ringing",
+    FILTROS: "funnel",
+    ESTADO: "info",
+    CONEXION: "plugs-connected",
+    YOUTUBE: "youtube-logo",
+    TIKTOK: "tiktok-logo",
+    INTELIGENCIA_ARTIFICIAL: "magic-wand",
+    APLICACIONES_DE_IA: "robot",
+    OBS: "broadcast",
+    CAMARA: "video-camera",
+    REPRODUCTOR: "play-circle",
+    MUSICA: "music-notes",
+    DESCARGAS: "download-simple",
+}
+
+FAMILIAS = (
+    ("La app", (GENERAL, INTERFAZ, SONIDOS, ATAJOS)),
+    ("Lectura y voz", (VOCES, LECTURA, COLA_DE_LECTURA)),
+    ("El directo", (EVENTOS_DEL_DIRECTO, FILTROS, ESTADO, CONEXION)),
+    ("Cuentas", (YOUTUBE, TIKTOK, INTELIGENCIA_ARTIFICIAL,
+                 APLICACIONES_DE_IA)),
+    ("Transmisión", (OBS, CAMARA)),
+    ("Medios", (REPRODUCTOR, MUSICA, DESCARGAS)),
+)

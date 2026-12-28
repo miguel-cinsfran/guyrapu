@@ -28,8 +28,8 @@ from guyrapu.ui.gui import _T, _tc, nombre_accesible
 from guyrapu.ui.libro_perezoso import LibroPerezoso
 from guyrapu.ui import paleta
 from guyrapu.ui.preferencias_comun import (
-    ajustar_ancho_categorias, alto_minimo_de_preferencias, crear_panel,
-    fila_label)
+    ajustar_ancho_categorias, alto_minimo_de_preferencias, armar_dialogo,
+    crear_panel, fila_label, poner_titulo)
 from guyrapu.ui.preferencias_api import PaginaApi
 from guyrapu.ui.preferencias_tiktok import PaginaTikTok
 from guyrapu.ui.preferencias_atajos import PaginaAtajos
@@ -96,7 +96,7 @@ class PreferenciasDialog(wx.Dialog):
     def __init__(self, parent, config: dict, perezosa: bool = False):
         # Redimensionable: quien ve poco puede agrandarlo; las páginas se
         # desplazan solas si no caben.
-        super().__init__(parent, title=_("Preferencias"), size=(720, 600),
+        super().__init__(parent, title=_("Preferencias"), size=(900, 680),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
                          name="DialogoPreferencias")
         self._config = config
@@ -139,7 +139,7 @@ class PreferenciasDialog(wx.Dialog):
         # más alta (Atajos, más de 1200 px) y el sizer lo desbordaría en vez
         # de dejar que la página se desplace.
         self.nb.SetMinSize((320, 240))
-        vs.Add(self.nb, 1, wx.EXPAND | wx.ALL, 10)
+        vs.Add(self.nb, 1, wx.EXPAND | wx.ALL, 4)
 
         row = wx.BoxSizer(wx.HORIZONTAL)
         btn_guardar = wx.Button(panel, wx.ID_OK, _("&Guardar"), name="GuardarPreferencias")
@@ -149,7 +149,7 @@ class PreferenciasDialog(wx.Dialog):
             row.Add(b, 0, wx.RIGHT, 6)
         vs.Add(row, 0, wx.ALIGN_RIGHT | wx.ALL, 10)
 
-        panel.SetSizer(vs)
+        armar_dialogo(self, panel, vs)
         btn_guardar.Bind(wx.EVT_BUTTON, self._on_guardar)
         self._cargar_opciones_simples()
         self._perezoso = perezosa
@@ -157,9 +157,8 @@ class PreferenciasDialog(wx.Dialog):
 
     def _entradas(self):
         def externa(atributo, clase, argumentos=()):
-            return self._envolver(
-                partial(self._pagina_de, atributo, clase, argumentos))
-        return (
+            return partial(self._pagina_de, atributo, clase, argumentos)
+        entradas = (
             (_(categorias_preferencias.GENERAL),
              externa("pagina_general", PaginaGeneral, (self,))),
             (_(categorias_preferencias.INTERFAZ),
@@ -203,10 +202,11 @@ class PreferenciasDialog(wx.Dialog):
             (_(categorias_preferencias.DESCARGAS),
              externa("pagina_descargas", PaginaDescargasPreferencias)),
         )
+        return tuple((titulo, self._envolver(titulo, fabrica)) for titulo, fabrica in entradas)
 
-    def _envolver(self, fabrica):
+    def _envolver(self, titulo, fabrica):
         def armar(parent):
-            panel = fabrica(parent)
+            panel = poner_titulo(fabrica(parent), titulo)
             if getattr(self, "_perezoso", False):
                 self._cargar_opciones_simples()
                 wx.CallAfter(self._ajustar_minimo)
@@ -234,6 +234,8 @@ class PreferenciasDialog(wx.Dialog):
     def _ajustar_minimo(self):
         """Ancho y alto mínimos para que la página elegida entre entera."""
         try:
+            actual = self.GetSize()
+            alto = alto_minimo_de_preferencias(self)
             self.Layout()
             visible = self.nb.GetPage(0).GetClientSize().width
             necesario = max(p.GetSizer().GetMinSize().width
@@ -243,9 +245,7 @@ class PreferenciasDialog(wx.Dialog):
             # Solo agranda: una página construida después puede pedir más ancho.
             ancho = max(self.GetSize().width - visible + necesario + barra,
                         self.GetMinSize().width)
-            alto = alto_minimo_de_preferencias(self)
             self.SetMinSize((ancho, alto))
-            actual = self.GetSize()
             if actual.width < ancho or actual.height < alto:
                 self.SetSize((max(actual.width, ancho), max(actual.height, alto)))
         except Exception as exc:

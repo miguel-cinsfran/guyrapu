@@ -12,11 +12,44 @@ from unittest import mock
 
 import wx
 
-from guyrapu.ui import gui_preferencias
+from guyrapu.ui import gui_preferencias, paleta
 from guyrapu.ui.deslizador import deslizador_accesible
+from guyrapu.ui.tema import _T
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
+
+
+def _rgb(color):
+    return (color.Red(), color.Green(), color.Blue())
+
+
+def _capturar(control):
+    ancho, alto = control.GetSize()
+    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
+    dc = wx.MemoryDC(bitmap)
+    dc.SetBackground(wx.Brush(control.GetParent().GetBackgroundColour()))
+    dc.Clear()
+    dc.SetBackgroundMode(wx.TRANSPARENT)
+    gc = wx.GraphicsContext.Create(dc)
+    with mock.patch.object(control, "HasFocus", return_value=False):
+        control._pintar_skin(dc, gc, wx.Size(max(1, ancho), max(1, alto)))
+    del gc
+    dc.SelectObject(wx.NullBitmap)
+    return bitmap.ConvertToImage()
+
+
+def _hay_color(imagen, rect, color, tolerancia=0):
+    buscado = _rgb(color)
+    for y in range(max(0, rect.y),
+                   min(imagen.GetHeight(), rect.y + rect.height)):
+        for x in range(max(0, rect.x),
+                       min(imagen.GetWidth(), rect.x + rect.width)):
+            pixel = (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                     imagen.GetBlue(x, y))
+            if all(abs(a - b) <= tolerancia for a, b in zip(pixel, buscado)):
+                return True
+    return False
 
 
 class TestDeslizador(unittest.TestCase):
@@ -51,6 +84,45 @@ class TestDeslizador(unittest.TestCase):
             nombre="Volumen de la música")
 
         self.assertFalse(control.GetWindowStyle() & wx.SL_VALUE_LABEL)
+
+    def test_marca_el_deslizador_accesible_para_mostrar_su_valor(self):
+        control = deslizador_accesible(
+            self.ventana, minimo=0, maximo=100, inicial=40, paso=5,
+            nombre="Volumen de la música")
+        otro = wx.Slider(self.ventana, value=40, minValue=0, maxValue=100,
+                         name="Otro")
+
+        self.assertTrue(getattr(control, "_valor_visible", False))
+        self.assertFalse(getattr(otro, "_valor_visible", False))
+
+    def test_p4_el_valor_aparece_a_la_derecha_y_cambia_al_moverlo(self):
+        panel = wx.Panel(self.ventana)
+        control = deslizador_accesible(
+            panel, minimo=0, maximo=100, inicial=40, paso=5,
+            nombre="Velocidad de la voz")
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(control, 0, wx.EXPAND | wx.ALL, 8)
+        panel.SetSizer(caja)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        self.ventana.SetSizer(marco)
+        self.ventana.SetSize((360, 180))
+        paleta.pintar_ventana(self.ventana)
+        self.ventana.ShowWithoutActivating()
+        self.ventana.Layout()
+        wx.Yield()
+        ancho, alto = control.GetSize()
+        derecha = wx.Rect(ancho - control.FromDIP(48), 0,
+                          control.FromDIP(48), alto)
+        imagen = _capturar(control)
+        self.assertTrue(_hay_color(imagen, derecha, _T.dim, 2))
+        self.assertFalse(_hay_color(imagen, derecha, _T.edge, 2))
+        antes = imagen.GetData()
+        control.SetValue(80)
+        wx.Yield()
+        despues = _capturar(control)
+        self.assertNotEqual(despues.GetData(), antes)
+        self.assertTrue(_hay_color(despues, derecha, _T.dim, 2))
 
 
 class TestNivelesDePreferencias(unittest.TestCase):

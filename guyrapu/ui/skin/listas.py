@@ -10,7 +10,8 @@ from ctypes import wintypes
 import wx
 
 from guyrapu.core import diagnostico
-from guyrapu.ui.skin import campos, filas, letra, lienzo
+from guyrapu.ui.skin import (
+    campos, categorias, filas, letra, lienzo)
 from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
@@ -208,33 +209,15 @@ def dibujar_casillas(w) -> None:
 
 def medir_tabla(w) -> None:
     """Fija letra, alto de fila y ancho de la lista de categorías."""
+    if en_libro(w):
+        categorias.medir(w)
+        return
     w.SetFont(letra.fuente(16))
-    alto = w.FromDIP(26 if en_libro(w) else 32)
+    alto = w.FromDIP(32)
     if w.GetImageList(wx.IMAGE_LIST_SMALL) is None:
         w._filas = wx.ImageList(1, alto)
         w.SetImageList(w._filas, wx.IMAGE_LIST_SMALL)
-    if en_libro(w):
-        _medir_categorias(w)
-    else:
-        campos.enmarcar(w, 4, 4)
-
-
-def _medir_categorias(w) -> None:
-    w.SetWindowStyleFlag(
-        (w.GetWindowStyleFlag() & ~wx.BORDER_MASK) | wx.BORDER_NONE)
-    dc = wx.ClientDC(w)
-    dc.SetFont(letra.fuente(16, True))
-    textos = [dc.GetTextExtent(w.GetItemText(i)).x
-              for i in range(w.GetItemCount())]
-    ancho = (max(textos) if textos else 0) + w.FromDIP(34)
-    if w.GetColumnCount():
-        w.SetColumnWidth(0, ancho)
-    w.SetMinSize((ancho + w.FromDIP(4), -1))
-    libro = w.GetParent()
-    alto = w.GetItemCount() * w.FromDIP(27) + w.FromDIP(8)
-    libro.SetMinSize((libro.GetMinSize().x,
-                      max(libro.GetMinSize().y, alto)))
-    libro.Layout()
+    campos.enmarcar(w, 4, 4)
 
 
 def _cabecera_tabla(w) -> int:
@@ -333,6 +316,9 @@ def _pintar_fila_tabla(w, dc, gc, tamano, indice) -> None:
 
 def dibujar_tabla(w) -> None:
     """Dibuja filas, selección y columnas de una tabla o lista de categorías."""
+    if en_libro(w):
+        categorias.dibujar(w)
+        return
     try:
         _cabecera_tabla(w)
     except Exception as exc:
@@ -341,8 +327,7 @@ def dibujar_tabla(w) -> None:
 
     def pintar(dc, gc, tamano):
         gc.SetPen(wx.TRANSPARENT_PEN)
-        fondo = _T.bg if en_libro(w) else _T.field
-        gc.SetBrush(wx.Brush(fondo))
+        gc.SetBrush(wx.Brush(_T.field))
         gc.DrawRectangle(0, 0, tamano.x, tamano.y)
         for indice in range(max(0, w.GetTopItem()), w.GetItemCount()):
             _pintar_fila_tabla(w, dc, gc, tamano, indice)

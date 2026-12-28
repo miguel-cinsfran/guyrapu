@@ -2,15 +2,46 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de dibujo de cada pieza, del cierre y del botón principal."""
 
+import ctypes
 import unittest
+from ctypes import wintypes
 from unittest import mock
 
 import wx
 
 from guyrapu.ui import paleta, tema
+from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.skin import letra, lienzo, vestir
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
+
+_USER32 = ctypes.WinDLL("user32", use_last_error=True)
+_USER32.SendMessageW.argtypes = [
+    wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p]
+_USER32.SendMessageW.restype = ctypes.c_ssize_t
+
+
+def _pulsar(control, x):
+    y = control.GetClientSize().height // 2
+    lparam = ctypes.c_void_p((y << 16) | (x & 0xFFFF))
+    _USER32.SendMessageW(control.GetHandle(), 0x0201, 1, lparam)
+    _USER32.SendMessageW(control.GetHandle(), 0x0202, 0, lparam)
+    wx.Yield()
+
+
+def _centro_perilla(imagen, color, control):
+    buscado = _rgb(color)
+    minimo = control.FromDIP(10)
+    columnas = []
+    for x in range(imagen.GetWidth()):
+        filas = [y for y in range(imagen.GetHeight())
+                 if all(abs(a - b) <= 2 for a, b in
+                        zip(_pixel(imagen, x, y), buscado))]
+        if filas and max(filas) - min(filas) >= minimo:
+            columnas.append(x)
+    if not columnas:
+        return None
+    return (min(columnas) + max(columnas)) / 2
 
 
 def _rgb(color):
@@ -46,6 +77,11 @@ def _tiene_color(imagen, color, tolerancia=0):
 
 def _pixeles(imagen):
     return [imagen.GetData()]
+
+
+def _pixel(imagen, x, y):
+    return (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+            imagen.GetBlue(x, y))
 
 
 class TestPiezas(unittest.TestCase):
@@ -371,6 +407,75 @@ class TestComportamientos(unittest.TestCase):
             self.assertEqual(
                 {llamada.args for llamada in fuente.call_args_list},
                 {(15, negrita)})
+
+
+class TestDeslizadorConValor(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.ventana = wx.Dialog(None, name="DialogoValorDeslizador")
+        self.addCleanup(destruir, self.ventana)
+        panel = wx.Panel(self.ventana, name="PanelValorDeslizador")
+        caja = wx.BoxSizer(wx.VERTICAL)
+        self.control = deslizador_accesible(
+            panel, minimo=0, maximo=100, inicial=40, paso=5,
+            nombre="Volumen de la voz")
+        self.otro = wx.Slider(
+            panel, value=40, minValue=0, maxValue=100, name="Otro")
+        caja.Add(self.control, 0, wx.EXPAND | wx.ALL, 8)
+        caja.Add(self.otro, 0, wx.EXPAND | wx.ALL, 8)
+        panel.SetSizer(caja)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        self.ventana.SetSizer(marco)
+        paleta.pintar_ventana(self.ventana)
+        self.ventana.ShowWithoutActivating()
+        self.ventana.Layout()
+        wx.Yield()
+
+    def _imagen(self, control):
+        with mock.patch.object(control, "HasFocus", return_value=False):
+            return _capturar(control)
+
+    def test_p4_solo_el_accesible_muestra_su_valor_en_dim(self):
+        imagen = self._imagen(self.control)
+        ancho, alto = self.control.GetSize()
+        derecha = wx.Rect(ancho - self.control.FromDIP(48), 0,
+                          self.control.FromDIP(48), alto)
+        self.assertTrue(_tiene_color(imagen, _T.dim) and
+                        _tiene_color_en(imagen, derecha, _T.dim, 2))
+        otra = self._imagen(self.otro)
+        self.assertFalse(_tiene_color(otra, _T.dim))
+
+    def test_p4_el_valor_cambia_al_mover_el_deslizador(self):
+        antes = self._imagen(self.control)
+        self.control.SetValue(80)
+        wx.Yield()
+        despues = self._imagen(self.control)
+        self.assertNotEqual(antes.GetData(), despues.GetData())
+
+    def test_p4_la_perilla_y_el_clic_coinciden_al_principio_mitad_y_final(self):
+        for valor in (0, 50, 100):
+            with self.subTest(valor=valor):
+                self.control.SetValue(valor)
+                wx.Yield()
+                imagen = self._imagen(self.control)
+                centro = _centro_perilla(imagen, _T.accent, self.control)
+                self.assertIsNotNone(centro)
+                _pulsar(self.control, round(centro))
+                self.assertEqual(self.control.GetValue(), valor)
+
+
+def _tiene_color_en(imagen, rect, color, tolerancia=0):
+    buscado = _rgb(color)
+    for y in range(max(0, rect.y),
+                   min(imagen.GetHeight(), rect.y + rect.height)):
+        for x in range(max(0, rect.x),
+                       min(imagen.GetWidth(), rect.x + rect.width)):
+            if all(abs(a - b) <= tolerancia for a, b in
+                   zip(_pixel(imagen, x, y), buscado)):
+                return True
+    return False
 
 
 if __name__ == "__main__":

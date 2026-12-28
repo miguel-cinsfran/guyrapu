@@ -19,5 +19,6 @@ def deslizador_accesible(padre, minimo, maximo, inicial, paso, nombre):
         style=wx.SL_HORIZONTAL, name=nombre)
     control.SetMinSize((ANCHO, -1))
     control.SetLineSize(paso)
+    control._valor_visible = True
     nombre_accesible(control, nombre)
     return control

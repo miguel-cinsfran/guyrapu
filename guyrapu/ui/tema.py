@@ -45,7 +45,7 @@ class _T:
     rail         = wx.Colour(0x0A, 0x36, 0x34)  # #0A3634  fondo del riel
     rail_t       = wx.Colour(0xEA, 0xF5, 0xF3)  # #EAF5F3  texto del riel
     rail_dim     = wx.Colour(0x9C, 0xC5, 0xBF)  # #9CC5BF  texto secundario del riel
-    rail_on      = wx.Colour(0x15, 0x54, 0x50)  # #155450  riel bajo el mouse
+    rail_on      = wx.Colour(0x15, 0x54, 0x50)  # #155450  elegida o bajo el mouse
 
 
 _ROLES = ("bg", "surface", "field", "text", "dim", "accent", "red",
@@ -228,6 +228,10 @@ def _limitar_ancho_de_lista(control) -> None:
 
 def agrandar_letra(control, puntos_sistema: float) -> None:
     """Agranda la letra del control si mide lo mismo que la del sistema."""
+    if getattr(control, "_titulo_pagina", False):
+        control.SetFont(control._fuente_titulo)
+        control.InvalidateBestSize()
+        return
     _limitar_ancho_de_lista(control)
     if getattr(control, _MARCA_LETRA_ELEGIDA, False):
         return

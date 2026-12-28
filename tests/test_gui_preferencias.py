@@ -24,6 +24,8 @@ from guyrapu.obs import disenos_chat
 from guyrapu.translation import idiomas as idiomas_traduccion
 from guyrapu.ui.accesibilidad import ContadorAccesible
 from guyrapu.ui import formulario
+from guyrapu.ui.skin import letra
+from guyrapu.ui.tema import _T
 from guyrapu.ui import gui_aplicar_preferencias
 from guyrapu.ui import gui_preferencias
 from guyrapu.ui import preferencias_cola
@@ -1143,7 +1145,9 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
             with self.subTest(pagina=titulo):
                 pagina = pagina_por_titulo(dialogo, titulo)
                 pagina.Layout()
-                primero = pagina.GetChildren()[0]
+                primero = next(h for h in pagina.GetChildren()
+                               if isinstance(h, wx.StaticText)
+                               and h.GetLabel() == titulo)
                 rect = rect_visible(primero)
                 self.assertEqual((rect.x, rect.y),
                                  (formulario.MARGEN, formulario.MARGEN), titulo)
@@ -1159,6 +1163,99 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
                 with self.subTest(pagina=titulo, control=control.GetName()):
                     self.assertGreaterEqual(control.GetSize().width,
                                             control.GetBestSize().width)
+
+
+class TestTituloDeLasPaginas(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ruta = Path(self.tmp.name)
+        (self.ruta / "config.ini").write_text(config._CONFIG_FALLBACK,
+                                              encoding="utf-8")
+        parche = redirigir_rutas(self.ruta)
+        parche.__enter__()
+        self.addCleanup(parche.__exit__, None, None, None)
+        sin_clave = mock.patch.object(
+            preferencias_ia_clave.claves, "leer", return_value="")
+        sin_clave.start()
+        self.addCleanup(sin_clave.stop)
+        catalogo_vacio = mock.patch.object(
+            preferencias_ia.catalogo, "cargar",
+            return_value={"version": catalogo.VERSION, "fecha": None,
+                          "proveedores": {}})
+        catalogo_vacio.start()
+        self.addCleanup(catalogo_vacio.stop)
+
+    def _dialogo(self, perezosa):
+        with mock.patch.object(motores, "listar_voces", return_value=[]):
+            dialogo = gui_preferencias.PreferenciasDialog(
+                None, {}, perezosa=perezosa)
+        self.addCleanup(destruir, dialogo)
+        return dialogo
+
+    def _titulo(self, pagina, texto):
+        titulos = [h for h in pagina.GetChildren()
+                   if isinstance(h, wx.StaticText)
+                   and h.GetLabel() == texto]
+        self.assertEqual(len(titulos), 1, f"título de {texto!r}")
+        return titulos[0]
+
+    def test_cada_pagina_tiene_su_titulo_sin_pereza(self):
+        dialogo = self._dialogo(False)
+        for indice in range(dialogo.nb.GetPageCount()):
+            titulo = dialogo.nb.GetPageText(indice)
+            with self.subTest(pagina=titulo):
+                pagina = pagina_por_titulo(dialogo, titulo)
+                self._titulo(pagina, titulo)
+
+    def test_pagina_armada_con_pereza_lleva_su_titulo_y_su_forma(self):
+        dialogo = self._dialogo(True)
+        indice = next(i for i in range(dialogo.nb.GetPageCount())
+                      if dialogo.nb.GetPageText(i) == "Interfaz")
+        self.assertFalse(dialogo._libro_perezoso.construida(indice))
+        dialogo.nb.SetSelection(indice)
+        self.assertTrue(dialogo._libro_perezoso.construida(indice))
+        pagina = pagina_por_titulo(dialogo, "Interfaz")
+        titulo = self._titulo(pagina, "Interfaz")
+        self.assertEqual(titulo.GetFont().GetWeight(), wx.FONTWEIGHT_BOLD)
+        self.assertAlmostEqual(
+            titulo.GetFont().GetFractionalPointSize(),
+            letra.fuente(24, True).GetFractionalPointSize())
+        self.assertEqual(titulo.GetForegroundColour(), _T.text)
+        pagina.SetSize((760, 900))
+        pagina.Layout()
+        self.assertEqual(titulo.GetPosition(),
+                         wx.Point(formulario.MARGEN, formulario.MARGEN))
+        contenido = [h for h in pagina.GetChildren()
+                     if isinstance(h, wx.Control) and h is not titulo]
+        primero = min(contenido,
+                      key=lambda h: (h.GetPosition().y, h.GetPosition().x))
+        self.assertEqual(primero.GetPosition().x, formulario.MARGEN)
+        self.assertEqual(
+            primero.GetPosition().y -
+            (titulo.GetPosition().y + titulo.GetSize().height),
+            formulario.MARGEN)
+
+    def test_el_titulo_no_entra_en_el_tab_ni_cambia_el_nombre_de_los_controles(self):
+        dialogo = self._dialogo(False)
+        pagina = pagina_por_titulo(dialogo, "Interfaz")
+        titulo = self._titulo(pagina, "Interfaz")
+        self.assertFalse(titulo.AcceptsFocus())
+        self.assertFalse(titulo.AcceptsFocusFromKeyboard())
+        enfocables = [h for h in pagina.GetChildren()
+                      if isinstance(h, wx.Control)
+                      and h.AcceptsFocusFromKeyboard()]
+        self.assertNotIn(titulo, enfocables)
+        self.assertEqual(dialogo.pagina_interfaz.sp_fuente.GetName(),
+                         "Tamaño de letra del chat")
+        self.assertEqual(
+            dialogo.pagina_interfaz.chk_total_sc.GetName(),
+            "Mostrar total de Super Chats en la barra de estado")
+        self.assertEqual(
+            dialogo.pagina_interfaz.chk_metadatos.GetName(),
+            "Mostrar pestaña de información del vídeo")
 
 
 class TestCuadroSinPaginasPropias(unittest.TestCase):

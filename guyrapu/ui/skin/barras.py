@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.ui.skin import lienzo
+from guyrapu.ui.skin import letra, lienzo
 from guyrapu.ui.tema import _T
 
 
@@ -16,21 +16,40 @@ def medir_deslizador(w) -> None:
     w.SetMinSize((max(w.FromDIP(120), minimo.x), w.FromDIP(30)))
 
 
-def _pintar_deslizador(w, gc, tamano) -> None:
+def _tramos(w, tamano, con_valor):
+    """Extremos del riel y del recorrido de la perilla, en píxeles."""
+    izquierda = w.FromDIP(5)
+    derecha = tamano.x - w.FromDIP(48 if con_valor else 5)
+    margen = w.FromDIP(5)
+    return izquierda, derecha, izquierda + margen, derecha - margen
+
+
+def _pintar_valor(w, dc, tamano) -> None:
+    dc.SetFont(letra.fuente(15))
+    dc.SetTextForeground(_T.dim)
+    texto = str(w.GetValue())
+    ancho, alto = dc.GetTextExtent(texto)
+    derecha = tamano.x - w.FromDIP(4)
+    dc.DrawText(texto, derecha - ancho, (tamano.y - alto) // 2)
+
+
+def _pintar_deslizador(w, dc, gc, tamano) -> None:
     activo = w.IsEnabled()
     foco = w.HasFocus()
+    con_valor = getattr(w, "_valor_visible", False)
     color = _T.accent if activo else _T.off
     rango = max(1, w.GetMax() - w.GetMin())
     fraccion = (w.GetValue() - w.GetMin()) / rango
-    margen = w.FromDIP(10)
-    x = margen + (tamano.x - 2 * margen) * fraccion
+    izquierda, derecha, centro_izq, centro_der = _tramos(
+        w, tamano, con_valor)
+    x = centro_izq + (centro_der - centro_izq) * fraccion
     y = tamano.y / 2
     alto_riel = w.FromDIP(6)
     radio = w.FromDIP(3)
-    lienzo.redondo(gc, w.FromDIP(5), y - alto_riel / 2,
-                   tamano.x - w.FromDIP(10), alto_riel, radio, _T.edge)
-    ancho = max(w.FromDIP(6), x - w.FromDIP(5))
-    lienzo.redondo(gc, w.FromDIP(5), y - alto_riel / 2, ancho,
+    lienzo.redondo(gc, izquierda, y - alto_riel / 2,
+                   max(0, derecha - izquierda), alto_riel, radio, _T.edge)
+    ancho = max(w.FromDIP(6), x - izquierda)
+    lienzo.redondo(gc, izquierda, y - alto_riel / 2, ancho,
                    alto_riel, radio, color)
     gc.SetBrush(wx.Brush(color))
     gc.SetPen(wx.Pen(_T.field, w.FromDIP(2)))
@@ -40,14 +59,67 @@ def _pintar_deslizador(w, gc, tamano) -> None:
         lienzo.redondo(gc, 0, max(0, y - w.FromDIP(13)), tamano.x,
                        min(w.FromDIP(26), tamano.y), w.FromDIP(6), None,
                        _T.accent, w.FromDIP(2))
+    if con_valor:
+        _pintar_valor(w, dc, tamano)
+
+
+def _poner_valor_por_x(w, x) -> None:
+    tamano = w.GetClientSize()
+    _izq, _der, centro_izq, centro_der = _tramos(w, tamano, True)
+    if centro_der <= centro_izq:
+        return
+    fraccion = max(0.0, min(1.0, (x - centro_izq) / (centro_der - centro_izq)))
+    valor = w.GetMin() + round(fraccion * (w.GetMax() - w.GetMin()))
+    if valor == w.GetValue():
+        return
+    w.SetValue(valor)
+    evento = wx.CommandEvent(wx.wxEVT_SLIDER, w.GetId())
+    evento.SetEventObject(w)
+    w.GetEventHandler().ProcessEvent(evento)
+
+
+def _al_pulsar(w, evento) -> None:
+    w.SetFocus()
+    if not w.HasCapture():
+        w.CaptureMouse()
+    w._arrastrando = True
+    _poner_valor_por_x(w, evento.GetX())
+
+
+def _al_arrastrar(w, evento) -> None:
+    if getattr(w, "_arrastrando", False):
+        _poner_valor_por_x(w, evento.GetX())
+
+
+def _al_soltar(w, evento) -> None:
+    w._arrastrando = False
+    if w.HasCapture():
+        w.ReleaseMouse()
+
+
+def _al_perder_captura(w, evento) -> None:
+    w._arrastrando = False
+
+
+def _enlazar_raton(w) -> None:
+    w.Bind(wx.EVT_LEFT_DOWN, lambda evento: _al_pulsar(w, evento))
+    w.Bind(wx.EVT_MOTION, lambda evento: _al_arrastrar(w, evento))
+    w.Bind(wx.EVT_LEFT_UP, lambda evento: _al_soltar(w, evento))
+    w.Bind(wx.EVT_MOUSE_CAPTURE_LOST,
+           lambda evento: _al_perder_captura(w, evento))
 
 
 def dibujar_deslizador(w) -> None:
     """Dibuja riel, avance y perilla, con el foco por dentro."""
     lienzo.lienzo(w, lambda dc, gc, tamano:
-                  _pintar_deslizador(w, gc, tamano))
-    lienzo.al_cambiar(w, *lienzo.RATON, *lienzo.FOCO,
-                      wx.EVT_SLIDER, wx.EVT_KEY_DOWN, wx.EVT_MOTION)
+                  _pintar_deslizador(w, dc, gc, tamano))
+    if getattr(w, "_valor_visible", False):
+        _enlazar_raton(w)
+        lienzo.al_cambiar(w, *lienzo.FOCO, wx.EVT_SLIDER,
+                          wx.EVT_KEY_DOWN)
+    else:
+        lienzo.al_cambiar(w, *lienzo.RATON, *lienzo.FOCO,
+                          wx.EVT_SLIDER, wx.EVT_KEY_DOWN, wx.EVT_MOTION)
 
 
 def _pintar_medidor(w, gc, tamano) -> None:

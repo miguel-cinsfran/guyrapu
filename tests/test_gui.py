@@ -3771,7 +3771,8 @@ class TestPreferenciasArchivoBotones(unittest.TestCase):
         self.assertEqual(
             [type(h).__name__ for h in hijos],
             ["StaticText", "EleccionTexto", "CheckBox", "CheckBox",
-             "StaticText", "Choice"] + ["CheckBox"] * 3 + ["Button"] * 4)
+             "StaticText", "Choice"] + ["CheckBox"] * 3 + ["Button"] * 4
+            + ["StaticText"])
         self.assertEqual(
             [h.GetName() for h in hijos if isinstance(h, gui.wx.Button)],
             ["Abrir carpeta de datos",
