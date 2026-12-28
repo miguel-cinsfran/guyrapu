@@ -87,6 +87,9 @@ class VentanaObs(wx.Dialog):
         self.SetMinSize((620, -1))
         self.Centre()
         paleta.pintar_ventana(self)
+        # La franja es el primer hijo: sin esto, el foco cae en ella, que no
+        # dice nada, hasta que OBS contesta.
+        self.nb.GetCurrentPage().SetFocus()
 
     def _crear_paginas(self):
         self._pagina_transmision = PaginaTransmision(

@@ -141,6 +141,17 @@ class TestFocoAlAbrir(unittest.TestCase):
         self.assertIs(control_principal(ventana), lista)
         self.assertTrue(_tiene_foco(lista))
 
+    def test_obs_abre_en_un_control_mientras_carga(self):
+        for pestana in range(6):
+            with self.subTest(pestana=pestana), mock.patch.object(
+                    obs_ventana.VentanaObs, "_en_hilo"):
+                ventana = self._abrir(obs_ventana.VentanaObs(
+                    None, SimpleNamespace(_config={}), gestor=GestorFalso(),
+                    pestana=pestana))
+                foco = wx.Window.FindFocus()
+                self.assertTrue(ventana.nb.IsDescendant(foco))
+                self.assertNotIsInstance(foco, wx.Panel)
+
     def test_obs_en_perfiles_abre_en_la_lista_de_perfiles(self):
         ventana = self._abrir_obs(obs_ventana.PESTANA_PERFILES)
         lista = ventana._pagina_perfiles.lista
