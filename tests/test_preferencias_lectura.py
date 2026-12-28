@@ -54,6 +54,14 @@ class TestCambiosDeLectura(unittest.TestCase):
         self.addCleanup(destruir, dialogo)
         return dialogo
 
+    def test_las_casillas_quedan_a_la_izquierda_del_grupo_ampliado(self):
+        # Con la pantalla al 125 %, NVDA recibe el grupo corrido a la derecha
+        # y le asigna las casillas que caen adentro (medido el 28/12/2026).
+        pagina = self._dialogo().pagina_lectura
+        grupo = pagina.rb_formato.GetPosition().x
+        for casilla in (pagina.chk_emojis, pagina.chk_urls):
+            self.assertLessEqual(casilla.GetPosition().x, grupo)
+
     def test_cambios_devuelve_el_formato_elegido(self):
         dialogo = self._dialogo()
         pagina = dialogo.pagina_lectura

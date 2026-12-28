@@ -76,7 +76,10 @@ class PaginaLectura:
         self.chk_urls   = wx.CheckBox(p, label=_("Omitir e&nlaces al leer"), name="EliminarURLs")
         for c in (self.chk_emojis, self.chk_urls):
             c.SetForegroundColour(_T.text)
-        formulario.agregar_casillas(vs, (self.chk_emojis, self.chk_urls))
+        # Una debajo de la otra: con la pantalla ampliada, NVDA ubica el grupo
+        # corrido a la derecha y toma como suya a una casilla de ese lado.
+        formulario.agregar_casillas(vs, (self.chk_emojis,))
+        formulario.agregar_casillas(vs, (self.chk_urls,))
 
         rotulo = self._fila_label(
             p, _("&Longitud máxima del mensaje (caracteres):"))
