@@ -827,6 +827,81 @@ class TestUserSeq(unittest.TestCase):
         self.assertEqual(self._evento(evento), [(3, None)])
 
 
+class TestSalaAlConectar(unittest.TestCase):
+    """La captura anota la sala de su cliente al conectar y la olvida al salir."""
+
+    class _ClienteFalso:
+        room_info = {}
+
+        def __init__(self, eventos, parada, sala, falla=False):
+            self.manejadores = {}
+            self.eventos = eventos
+            self.parada = parada
+            self.room_id = sala
+            self.falla = falla
+
+        def on(self, evento):
+            def decorar(func):
+                self.manejadores[evento] = func
+                return func
+            return decorar
+
+        async def connect(self, **kwargs):
+            await self.manejadores[self.eventos.ConnectEvent](
+                self.eventos.ConnectEvent())
+            if self.falla:
+                raise RuntimeError("corte")
+            self.parada.set()
+
+        async def disconnect(self):
+            pass
+
+    def _correr(self, sala, falla=False, vistas=None):
+        from guyrapu.capture import tiktok_salas
+        self.addCleanup(tiktok_salas.olvidar, "pepe", sala)
+        mod_eventos = types.ModuleType("TikTokLive.events")
+        for nombre in ("ConnectEvent", "CommentEvent", "GiftEvent",
+                       "DisconnectEvent", "LiveEndEvent", "RoomUserSeqEvent",
+                       "JoinEvent", "SubscribeEvent"):
+            setattr(mod_eventos, nombre, type(nombre, (), {}))
+        mod_tiktok = types.ModuleType("TikTokLive")
+        parada = threading.Event()
+        cliente = self._ClienteFalso(mod_eventos, parada, sala, falla)
+        mod_tiktok.TikTokLiveClient = lambda unique_id: cliente
+        mod_tiktok.events = mod_eventos
+
+        def on_estado(tipo, _texto):
+            if tipo == "conectado" and vistas is not None:
+                vistas.append(tiktok_salas.de("pepe"))
+
+        with mock.patch.dict(sys.modules, {"TikTokLive": mod_tiktok,
+                                           "TikTokLive.events": mod_eventos}):
+            error = tiktok_captura._sesion(
+                "pepe", parada, lambda *a: None, on_estado,
+                lambda d: None, None)
+        return error, tiktok_salas.de("pepe")
+
+    def test_p3_conecta_anota_antes_de_avisar_y_al_terminar_olvida(self):
+        vistas = []
+        error, despues = self._correr("sala-1", vistas=vistas)
+        self.assertIsNone(error)
+        self.assertEqual(vistas, ["sala-1"])
+        self.assertIsNone(despues)
+
+    def test_p3_al_reconectar_anota_la_sala_nueva(self):
+        vistas = []
+        self._correr("sala-1", vistas=vistas)
+        self._correr("sala-2", vistas=vistas)
+        self.assertEqual(vistas, ["sala-1", "sala-2"])
+
+    def test_p3_si_la_sesion_falla_tambien_olvida_la_sala(self):
+        vistas = []
+        error, despues = self._correr("sala-1", falla=True, vistas=vistas)
+        self.assertIsNotNone(error)
+        self.assertEqual(vistas, ["sala-1"])
+        self.assertIsNone(despues)
+
+
 class TestAvisoConectado(unittest.TestCase):
     """Al conectar se avisa con el texto exacto que oye el usuario."""
 

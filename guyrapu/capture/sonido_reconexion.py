@@ -9,7 +9,8 @@ sonar, o None si no toca ninguno. Es puro: sin wx ni audio.
 
 
 class SonidoReconexion:
-    def __init__(self):
+    def __init__(self, ya_sono=False):
+        self._ya_sono = ya_sono
         self._hubo_conexion = False
         self._conectado = False
 
@@ -27,5 +28,8 @@ class SonidoReconexion:
             self._hubo_conexion = True
             return "conectado"
         if estado == "conectando":
+            if self._ya_sono:
+                self._ya_sono = False
+                return None
             return "conectando"
         return None

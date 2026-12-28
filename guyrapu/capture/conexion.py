@@ -28,6 +28,7 @@ class _VistaNula:
 
     activa = False
     conexion_propia = False
+    sono_al_conectar = False
 
     def __getattr__(self, nombre):
         if nombre.startswith("_"):
@@ -193,7 +194,7 @@ class Conexiones:
         sesion = self._registro.abrir()
         self._activo = True
         ps, gen = sesion.parada, sesion.gen
-        sonido = SonidoReconexion()
+        sonido = SonidoReconexion(self._vista.sono_al_conectar is True)
 
         def _on_msg(autor, mensaje, hora, tipo=main.TIPO_TEXTO, monto="",
                     canal_id="", rol="", nivel=0):

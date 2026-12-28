@@ -187,6 +187,41 @@ class TestEdgeConServidorFalso(unittest.TestCase):
             self.assertNotIn(nombre, pedido["consulta"])
         self.assertIn("aid", pedido["consulta"])
 
+    def test_p1_con_chat_conectado_escribe_en_su_sala_sin_preguntar(self):
+        from guyrapu.capture import tiktok_salas
+        self.addCleanup(tiktok_salas.olvidar, "streamer", "sala-1")
+        self._servidor.configurar_sala({
+            "status_code": 0,
+            "data": {"user": {"roomId": "sala-1"},
+                     "liveRoom": {"status": 1}},
+        })
+        tiktok_salas.anotar("streamer", "sala-1")
+        resultado = tiktok_escritura._enviar_en_edge(
+            self._edge, "streamer", "hola desde el directo", set())
+        self.assertEqual(resultado, "mensaje-1")
+        self.assertEqual(
+            self._servidor.pedidos_de("/api-live/user/room/"), [])
+        entrar = self._servidor.ultimo("/webcast/room/enter/")
+        self.assertIn("room_id=sala-1", entrar["cuerpo"])
+        mensaje = self._servidor.ultimo("/webcast/room/chat/")
+        self.assertEqual(json.loads(mensaje["cuerpo"])["content"],
+                         "hola desde el directo")
+
+    def test_p2_sin_chat_conectado_pregunta_y_da_no_en_directo(self):
+        self._servidor.configurar_sala({
+            "status_code": 0,
+            "data": {"user": {"roomId": "sala-1"},
+                     "liveRoom": {"status": 1}},
+        })
+        with self.assertRaises(ErrorEscritura) as contexto:
+            tiktok_escritura._enviar_en_edge(
+                self._edge, "streamer", "hola", set())
+        self.assertEqual(contexto.exception.motivo, Motivo.NO_EN_DIRECTO)
+        self.assertEqual(
+            len(self._servidor.pedidos_de("/api-live/user/room/")), 1)
+        self.assertEqual(
+            self._servidor.pedidos_de("/webcast/room/chat/"), [])
+
     def test_rechazo_trae_su_motivo(self):
         self._servidor.configurar_mensaje({
             "status_code": 1001,

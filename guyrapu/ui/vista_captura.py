@@ -30,6 +30,8 @@ def _marco_vivo():
 class VistaGui:
     """Adaptador sin estado propio hacia el marco global."""
 
+    sono_al_conectar = True
+
     @property
     def activa(self):
         """Si hay marco vivo (lo que hoy se comprobaba con _alive)."""

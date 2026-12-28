@@ -21258,3 +21258,11 @@ msgstr "Followed the channel"
 msgid "Compartió el directo"
 msgstr "Shared the live stream"
 
+#: guyrapu/capture/tiktok_textos.py
+msgid ""
+"TikTok no acepta mensajes en este momento. Espera unos minutos y vuelve a "
+"intentarlo."
+msgstr ""
+"TikTok is not accepting messages right now. Wait a few minutes and try "
+"again."
+

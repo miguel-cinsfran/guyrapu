@@ -35,7 +35,7 @@ from guyrapu.capture.tiktok_filtros import (
     descartar_evento,
     nombre_para_leer,
 )
-from guyrapu.capture import tiktok_sala
+from guyrapu.capture import tiktok_sala, tiktok_salas
 from guyrapu.capture.tiktok_reconexion import paso_tras_sesion
 from guyrapu.core import diagnostico
 from guyrapu.core import paths
@@ -74,6 +74,13 @@ def _g(obj, nombre_attr) -> str:
     lanzar en vez de devolver el defecto; devolvemos "" ante cualquier fallo."""
     try:    return str(getattr(obj, nombre_attr, "") or "")
     except Exception: return ""
+
+
+def _anotar_sala(client, usuario, sala_sesion):
+    sala = _g(client, "room_id")
+    if sala:
+        sala_sesion[0] = sala
+        tiktok_salas.anotar(usuario, sala)
 
 
 def autor_de_evento(evento) -> tuple[str, str]:
@@ -181,7 +188,8 @@ def _clase_suscripcion(modulo_eventos):
 
 def _registrar_manejadores(client, modulo_eventos, on_evento, on_estado,
                            on_info, on_espectadores, config,
-                           hora_conexion, memoria, tareas_sala):
+                           hora_conexion, memoria, tareas_sala,
+                           usuario, sala_sesion):
     """Manejadores de una sesión: conexión, filtrado de previos y cierre.
     `hora_conexion` es la lista compartida entre `_on_connect` y
     `descartar`."""
@@ -193,6 +201,7 @@ def _registrar_manejadores(client, modulo_eventos, on_evento, on_estado,
     @client.on(ConnectEvent)
     async def _on_connect(evento):
         hora_conexion[0] = time.time()
+        _anotar_sala(client, usuario, sala_sesion)
         datos = client.room_info or {}
         if on_info:
             try:
@@ -291,10 +300,15 @@ def _sesion(usuario, parada, on_evento, on_estado, on_info, on_espectadores,
     if memoria is None:
         memoria = MemoriaSesion()
     tareas_sala = []
+    sala_sesion = [None]
     _registrar_manejadores(client, modulo_eventos, on_evento, on_estado,
                            on_info, on_espectadores, config,
-                           hora_conexion, memoria, tareas_sala)
-    return _correr_cliente(client, parada, tareas_sala)
+                           hora_conexion, memoria, tareas_sala,
+                           usuario, sala_sesion)
+    try:
+        return _correr_cliente(client, parada, tareas_sala)
+    finally:
+        tiktok_salas.olvidar(usuario, sala_sesion[0])
 
 
 def _sesion_protegida(usuario, parada, on_evento, on_estado, on_info,

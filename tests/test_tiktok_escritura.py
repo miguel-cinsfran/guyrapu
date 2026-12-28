@@ -164,6 +164,15 @@ class _Captor(logging.Handler):
         self.lineas.append(self.format(registro))
 
 
+class TestPedidosTikTok(unittest.TestCase):
+
+    def test_los_pedidos_a_la_pagina_viven_en_tiktok_pedidos(self):
+        from guyrapu.capture import tiktok_pedidos
+        self.assertIn("/api-live/user/room/", tiktok_pedidos._JS_SALA)
+        self.assertIn("/webcast/room/enter/", tiktok_pedidos._JS_ENTRAR)
+        self.assertIn("/webcast/room/chat/", tiktok_pedidos._JS_MENSAJE)
+
+
 class TestInterpretar(unittest.TestCase):
 
     def _falla(self, respuesta, motivo, detalle=None):
@@ -189,6 +198,19 @@ class TestInterpretar(unittest.TestCase):
         respuesta = {"status": 200, "body": _cuerpo({
             "status_code": 1001, "data": {"message": "Sala cerrada"}})}
         self._falla(respuesta, Motivo.RECHAZADO, "Sala cerrada")
+
+    def test_http_403_o_429_al_mandar_es_limitado(self):
+        for codigo in (403, 429):
+            with self.subTest(codigo=codigo):
+                self._falla({"status": codigo, "body": ""},
+                            Motivo.LIMITADO)
+
+    def test_texto_de_limitado(self):
+        from guyrapu.capture import tiktok_textos
+        self.assertEqual(
+            tiktok_textos.texto(ErrorEscritura(Motivo.LIMITADO)),
+            "TikTok no acepta mensajes en este momento. Espera unos minutos "
+            "y vuelve a intentarlo.")
 
     def test_cuerpo_vacio_no_confirmo(self):
         self._falla({"status": 200, "body": ""}, Motivo.NO_CONFIRMO)
@@ -435,6 +457,64 @@ class TestEscrituraTikTok(unittest.TestCase):
         edge = fabrica.creados[0]
         self.assertEqual([r for r in edge.registros
                           if r[1] == "mensaje"], [])
+
+    def test_p4_http_403_o_429_al_entrar_es_limitado_y_descarta_edge(self):
+        for codigo in (403, 429):
+            with self.subTest(codigo=codigo):
+                def al_crear(indice, edge, codigo=codigo):
+                    if indice == 0:
+                        edge.respuesta_entrar = {
+                            "status": codigo, "body": ""}
+
+                escritor, reloj, fabrica = self._armar(
+                    al_crear=al_crear)
+                futuro = escritor.enviar("streamer", "hola")
+                self.assertTrue(_esperar(futuro.done))
+                with self.assertRaises(ErrorEscritura) as contexto:
+                    futuro.result()
+                self.assertEqual(contexto.exception.motivo, Motivo.LIMITADO)
+                edge = fabrica.creados[0]
+                self.assertEqual([r for r in edge.registros
+                                  if r[1] == "mensaje"], [])
+                self.assertTrue(_esperar(lambda: edge.cerrado))
+                self.assertEqual(len(fabrica.creados), 1)
+                self.assertFalse(futuro.cancelled())
+                reloj.avanzar(0.9)
+                _avisar(escritor)
+                segundo = escritor.enviar("streamer", "otra vez")
+                self.assertTrue(_esperar(segundo.done))
+                self.assertEqual(segundo.result(), "mensaje-1")
+                self.assertEqual(len(fabrica.creados), 2)
+                escritor.cerrar()
+
+    def test_p4_http_403_o_429_al_mandar_es_limitado_y_descarta_edge(self):
+        for codigo in (403, 429):
+            with self.subTest(codigo=codigo):
+                def al_crear(indice, edge, codigo=codigo):
+                    if indice == 0:
+                        edge.respuesta_mensaje = {
+                            "status": codigo, "body": ""}
+
+                escritor, reloj, fabrica = self._armar(
+                    al_crear=al_crear)
+                futuro = escritor.enviar("streamer", "hola")
+                self.assertTrue(_esperar(futuro.done))
+                with self.assertRaises(ErrorEscritura) as contexto:
+                    futuro.result()
+                self.assertEqual(contexto.exception.motivo, Motivo.LIMITADO)
+                edge = fabrica.creados[0]
+                mensajes = [r for r in edge.registros
+                            if r[1] == "mensaje"]
+                self.assertEqual(len(mensajes), 1)
+                self.assertTrue(_esperar(lambda: edge.cerrado))
+                self.assertEqual(len(fabrica.creados), 1)
+                reloj.avanzar(0.9)
+                _avisar(escritor)
+                segundo = escritor.enviar("streamer", "otra vez")
+                self.assertTrue(_esperar(segundo.done))
+                self.assertEqual(segundo.result(), "mensaje-1")
+                self.assertEqual(len(fabrica.creados), 2)
+                escritor.cerrar()
 
     def test_sin_sesion_borra_la_marca(self):
         tiktok_sesion.marcar_sesion("cuenta_uno", "1001")

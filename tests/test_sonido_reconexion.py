@@ -25,6 +25,14 @@ class PruebasSonidoReconexion(unittest.TestCase):
         self.assertEqual(sonido.recibir("conectado"), "chat_reconectado")
         self.assertEqual(sonido.recibir("reintentando"), "chat_cortado")
 
+    def test_con_ya_sono_el_primer_conectando_calla_y_los_siguientes_suenan(
+            self):
+        sonido = SonidoReconexion(ya_sono=True)
+        self.assertIsNone(sonido.recibir("conectando"))
+        self.assertEqual(sonido.recibir("reintentando"), "conectando")
+        self.assertEqual(sonido.recibir("conectando"), "conectando")
+        self.assertEqual(sonido.recibir("conectado"), "conectado")
+
 
 if __name__ == "__main__":
     unittest.main()

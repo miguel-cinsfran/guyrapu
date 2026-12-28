@@ -413,6 +413,66 @@ class TestPlataformaMensajesChat(unittest.TestCase):
         self.assertEqual(kwargs.get("plataforma"), "tiktok")
 
 
+class PruebasSonidoAlConectarTiktok(unittest.TestCase):
+    """Al pulsar Conectar ya suena un conectando: la captura no lo repite."""
+
+    class _VistaVentana(VistaFalsa):
+        sono_al_conectar = True
+
+    def _callbacks_tiktok(self, vista):
+        callbacks = {}
+        conexiones = Conexiones(
+            queue.Queue(), {}, mock.Mock(), threading.Event(),
+            crear_hilo=crear_hilo_inerte, registro=RegistroEspia(),
+            vista=vista)
+
+        def hilo(objetivo, nombre, **kwargs):
+            return HiloEjecuta(objetivo) if nombre == "TikTok" else HiloInerte()
+
+        def captura(*args, **kwargs):
+            callbacks.update(kwargs)
+        conexiones._crear_hilo = hilo
+        from guyrapu.capture import tiktok_captura
+        with mock.patch.object(tiktok_captura, "capturar_con_reconexion",
+                               side_effect=captura):
+            conexiones._conectar_tiktok("pepe")
+        return callbacks
+
+    def test_p5_con_la_vista_de_la_ventana_calla_el_primero_y_anuncia(self):
+        from guyrapu.capture import conexion as modulo_conexion
+        from guyrapu.ui.vista_captura import VistaGui
+        self.assertIs(getattr(VistaGui, "sono_al_conectar", None), True)
+        vista = self._VistaVentana()
+        callbacks = self._callbacks_tiktok(vista)
+        with mock.patch.object(modulo_conexion._snd, "reproducir") as sonar:
+            callbacks["on_estado"]("conectando", "Conectando al directo.")
+            self.assertEqual(sonar.call_args_list, [])
+            self.assertIn(
+                ("anunciar", ("Conectando al directo.",), {}),
+                vista.llamadas)
+            callbacks["on_estado"]("reintentando", "Reintentando.")
+            callbacks["on_estado"]("conectando", "Conectando otra vez.")
+        self.assertEqual([llamada.args[0] for llamada in sonar.call_args_list],
+                         ["conectando", "conectando"])
+
+    def test_p5_el_adicional_conserva_su_sonido_de_conectando(self):
+        from guyrapu.capture import chat_adicional
+        from guyrapu.capture import conexion as modulo_conexion
+        from guyrapu.ui.vista_captura import VistaGui
+        gui = VistaFalsa()
+        vista = chat_adicional.VistaAdicional(vista=gui)
+        self.assertIs(getattr(VistaGui, "sono_al_conectar", None), True)
+        self.assertIs(getattr(vista, "sono_al_conectar", None), False)
+        callbacks = self._callbacks_tiktok(vista)
+        with mock.patch.object(modulo_conexion._snd, "reproducir") as sonar:
+            callbacks["on_estado"]("conectando", "Conectando al directo.")
+        self.assertEqual([llamada.args[0] for llamada in sonar.call_args_list],
+                         ["conectando"])
+        self.assertIn(
+            ("anunciar", ("TikTok: Conectando al directo.",), {}),
+            gui.llamadas)
+
+
 class PruebasFinDirectoTiktok(unittest.TestCase):
     """«fin_directo» cierra igual que «desconectado»: solo cambia el sonido."""
 

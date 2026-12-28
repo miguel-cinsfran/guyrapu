@@ -20,6 +20,9 @@ _TEXTOS = {
         "No se pudo conectar con TikTok. Comprueba la conexión a Internet y "
         "vuelve a intentarlo."),
     Motivo.NO_EN_DIRECTO: N_("La cuenta no está en directo en TikTok."),
+    Motivo.LIMITADO: N_(
+        "TikTok no acepta mensajes en este momento. Espera unos minutos y "
+        "vuelve a intentarlo."),
     Motivo.RECHAZADO: N_("TikTok rechazó el mensaje."),
     Motivo.NO_CONFIRMO: N_(
         "TikTok no confirmó el mensaje. Comprueba si está en el chat antes "

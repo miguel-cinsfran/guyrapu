@@ -11,6 +11,9 @@ import time
 from concurrent.futures import Future
 from enum import Enum
 
+from guyrapu.capture import tiktok_salas
+from guyrapu.capture.tiktok_pedidos import (
+    _JS_ENTRAR, _JS_MENSAJE, _JS_SALA)
 from guyrapu.core import diagnostico
 
 logger = diagnostico.obtener_logger(__name__)
@@ -18,48 +21,6 @@ logger = diagnostico.obtener_logger(__name__)
 INTERVALO_ENTRE_ENVIOS = 0.9
 _compartido = None
 _bloqueo_compartido = threading.Lock()
-
-_JS_SALA = (
-    "async (usuario) => {"
-    " const r = await fetch('/api-live/user/room/?"
-    "aid=1988&app_name=tiktok_web&device_platform=web_pc&uniqueId='"
-    " + encodeURIComponent(usuario) + '&sourceType=54',"
-    " {credentials:'include'});"
-    " return {status: r.status, body: await r.text()};"
-    "}"
-)
-_BASE_JS = (
-    "const tpl=performance.getEntriesByType('resource')"
-    ".find(e=>e.name.includes('/webcast/feed/')).name;"
-    "const base=p=>{const u=new URL(tpl);"
-    "['X-Bogus','X-Gnarly','X-Dynosaur','msToken','channel_id','req_from',"
-    "'search_keywords','max_time','related_live_tag','content_type',"
-    "'need_room_count'].forEach(k=>u.searchParams.delete(k));"
-    "u.pathname=p;return u};"
-)
-_JS_ENTRAR = (
-    "async (sala) => {"
-    + _BASE_JS +
-    " const en=await fetch(base('/webcast/room/enter/'),{method:'POST',"
-    "credentials:'include',headers:{'Content-Type':"
-    "'application/x-www-form-urlencoded'},body:new URLSearchParams("
-    "{room_id:sala,enter_source:'others-others'}).toString()});"
-    " return {status: en.status, body: await en.text()};"
-    "}"
-)
-_JS_MENSAJE = (
-    "async (sala, texto) => {"
-    + _BASE_JS +
-    " const m={room_id:sala,content:texto,emotes_with_index:'',"
-    "input_type:0,client_start_timestamp_millisecond:Date.now()};"
-    " const u=base('/webcast/room/chat/');"
-    " for(const k in m)u.searchParams.set(k,m[k]);"
-    " const q=await fetch(u,{method:'POST',credentials:'include',headers:"
-    "{'Content-Type':'application/json; charset=UTF-8'},"
-    "body:JSON.stringify(m)});"
-    " return {status: q.status, body: await q.text()};"
-    "}"
-)
 
 
 class Motivo(str, Enum):
@@ -70,6 +31,7 @@ class Motivo(str, Enum):
     SIN_SESION = "sin_sesion"
     PAGINA_NO_CARGO = "pagina_no_cargo"
     NO_EN_DIRECTO = "no_en_directo"
+    LIMITADO = "limitado"
     RECHAZADO = "rechazado"
     NO_CONFIRMO = "no_confirmo"
 
@@ -83,7 +45,7 @@ class ErrorEscritura(RuntimeError):
         self.detalle = detalle
 
 
-_DESCARTAN = (Motivo.NO_CONFIRMO, Motivo.PAGINA_NO_CARGO)
+_DESCARTAN = (Motivo.NO_CONFIRMO, Motivo.PAGINA_NO_CARGO, Motivo.LIMITADO)
 
 
 def _detalle(datos):
@@ -94,8 +56,15 @@ def _detalle(datos):
     return str(valor) if valor else ""
 
 
+def _limitado(respuesta):
+    return (isinstance(respuesta, dict)
+            and respuesta.get("status") in (403, 429))
+
+
 def interpretar(respuesta):
     """Lee la respuesta del mensaje; devuelve el id o lanza ErrorEscritura."""
+    if _limitado(respuesta):
+        raise ErrorEscritura(Motivo.LIMITADO)
     datos = _leer_cuerpo(respuesta)
     if datos is None:
         raise ErrorEscritura(Motivo.NO_CONFIRMO)
@@ -138,6 +107,8 @@ def _leer_sala(respuesta):
 
 
 def _leer_entrada(respuesta):
+    if _limitado(respuesta):
+        raise ErrorEscritura(Motivo.LIMITADO)
     datos = _leer_cuerpo(respuesta)
     if datos is None:
         raise ErrorEscritura(Motivo.PAGINA_NO_CARGO)
@@ -164,7 +135,11 @@ def _mirar_sesion(edge):
 
 def _enviar_en_edge(edge, usuario, texto, salas):
     _mirar_sesion(edge)
-    sala = _leer_sala(_antes(edge.evaluar, _JS_SALA, usuario))
+    sala = tiktok_salas.de(usuario)
+    if sala:
+        sala = str(sala)
+    else:
+        sala = _leer_sala(_antes(edge.evaluar, _JS_SALA, usuario))
     if sala not in salas:
         _leer_entrada(_antes(edge.evaluar, _JS_ENTRAR, sala))
         salas.add(sala)
