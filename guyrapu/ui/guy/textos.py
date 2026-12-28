@@ -1,9 +1,10 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
 """Los textos de Guy: dos por gesto y tres o cuatro por situación."""
-from guyrapu.core.idioma import _, N_
+from guyrapu.core.idioma import _, N_, ngettext
 from guyrapu.ui.guy.momento import DIA, NOCHE
 from guyrapu.ui.guy.textos_monte import DE_NOCHE as DE_NOCHE_MONTE
+from guyrapu.ui.guy.textos_monte import FRASES_CON_DATOS
 from guyrapu.ui.guy.textos_monte import TEXTOS as TEXTOS_MONTE
 from guyrapu.ui.guy.visitas import TEXTOS as TEXTOS_VISITAS
 
@@ -11,6 +12,10 @@ TEXTOS = {
     "cantar": (
         N_("Guy da una campanada que cruza el monte."),
         N_("Guy abre el pico y el aire suena a campana."),
+    ),
+    "cantar_alto": (
+        N_("Guy sube a la rama alta y canta desde lo más alto del monte."),
+        N_("Guy sube, canta una campanada desde la rama alta y baja planeando."),
     ),
     "martillear": (
         N_("Guy golpea cinco veces, como un herrero en su yunque."),
@@ -124,6 +129,14 @@ TEXTOS = {
         N_("Guy abre las alas y da la gran campanada. Tiembla la rama."),
         N_("La gran campanada de Guy enciende el sol. Caen hojas de los árboles."),
     ),
+    "gran_campanada_alto": (
+        N_("Guy sube a la rama alta y da la gran campanada desde lo más alto."),
+        N_("Guy sube, da la gran campanada en la rama alta y baja planeando."),
+    ),
+    "afinar_alto": (
+        N_("Guy sube a la rama alta, afina la voz y saluda desde allí."),
+        N_("Guy afina la voz en la rama alta y baja planeando."),
+    ),
     "desplegar": (
         N_("Guy despliega las alas, una pluma tras otra, y se hace enorme."),
         N_("Guy abre las alas muy despacio, hasta tapar el sol."),
@@ -221,3 +234,16 @@ def texto_de_gesto(gesto, azar, momento=DIA):
 def texto_de_situacion(situacion, azar, momento=DIA):
     """Una de las frases de la situación, traducida y elegida al azar."""
     return _(azar.choice(_frases(FRASES_DE_SITUACION, situacion, momento)))
+
+
+def texto_con_datos(datos, azar):
+    """Una frase con un dato del directo que llegue a su mínimo, o None."""
+    if not datos:
+        return None
+    disponibles = [frase for frase in FRASES_CON_DATOS
+                   if datos.get(frase[1], 0) >= frase[2]]
+    if not disponibles:
+        return None
+    _clave, dato, _minimo, singular, plural = azar.choice(disponibles)
+    n = datos[dato]
+    return ngettext(singular, plural, n).format(n=n)

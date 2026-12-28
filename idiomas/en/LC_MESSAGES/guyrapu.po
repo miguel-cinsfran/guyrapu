@@ -21266,3 +21266,27 @@ msgstr ""
 "TikTok is not accepting messages right now. Wait a few minutes and try "
 "again."
 
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sube a la rama alta y canta desde lo más alto del monte."
+msgstr "Guy flies up to the high branch and sings from the top of the forest."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sube, canta una campanada desde la rama alta y baja planeando."
+msgstr "Guy flies up, sings a bell note from the high branch, and glides back down."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sube a la rama alta y da la gran campanada desde lo más alto."
+msgstr "Guy flies up to the high branch and rings the great bell from the top."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sube, da la gran campanada en la rama alta y baja planeando."
+msgstr "Guy flies up, rings the great bell on the high branch, and glides back down."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sube a la rama alta, afina la voz y saluda desde allí."
+msgstr "Guy flies up to the high branch, tunes his voice, and greets from there."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy afina la voz en la rama alta y baja planeando."
+msgstr "Guy tunes his voice on the high branch and glides back down."
+

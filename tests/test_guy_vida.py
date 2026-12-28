@@ -5,6 +5,7 @@
 import random
 import re
 import unittest
+from unittest import mock
 
 from guyrapu.ui.guy import estados, momento, movimiento, textos, vida
 
@@ -91,16 +92,34 @@ class TestBolsaDeGestos(unittest.TestCase):
         self.assertEqual(("estornudo",), vida.SOLO_DE_DIA)
         self.assertEqual(("luciernaga",), vida.SOLO_DE_NOCHE)
 
-    def test_la_espera_recorre_sus_gestos_en_cada_momento_sin_repetir(self):
-        for m in (momento.DIA, momento.NOCHE):
+    def test_la_espera_mezcla_sus_gestos_en_cada_momento_sin_repetir(self):
+        for m, prohibidos in (
+                (momento.DIA, vida.SOLO_DE_NOCHE),
+                (momento.NOCHE, vida.SOLO_DE_DIA)):
             with self.subTest(momento=m):
                 v = vida.Vida(situacion=vida.LEYENDO, azar=_azar(45))
                 v.cambiar_momento(m)
-                hechos = [v.esperar(0.0)[0] for _ in range(18)]
-                self.assertEqual(18, len(set(hechos)))
+                exclusivos = ((set(vida._ESPERA) | {"bailar"})
+                              - set(vida._BOLSA)) | (
+                    (set(vida._BOLSA) - set(vida.CON_SONIDO_PROPIO))
+                    - set(vida._ESPERA))
+                hechos = []
+                for _ in range(180):
+                    gesto, _segundos = v.esperar(0.0)
+                    self.assertIn(gesto, (
+                        set(vida._ESPERA) | {"bailar"}
+                        | (set(vida._BOLSA) - set(vida.CON_SONIDO_PROPIO))))
+                    hechos.append(gesto)
+                for previo, actual in zip(hechos, hechos[1:]):
+                    self.assertNotEqual(previo, actual)
                 self.assertIn("bailar", hechos)
-                self.assertNotIn("luciernaga", hechos)
-                self.assertNotIn("estornudo", hechos)
+                for prohibido in prohibidos:
+                    self.assertNotIn(prohibido, hechos)
+                for grupo in ((set(vida._ESPERA) | {"bailar"}) - set(vida._BOLSA),
+                              (set(vida._BOLSA) - set(vida.CON_SONIDO_PROPIO))
+                              - set(vida._ESPERA)):
+                    self.assertTrue(set(hechos) & grupo)
+                self.assertTrue(set(hechos) & exclusivos)
 
     def test_al_aire_no_saca_auriculares(self):
         v = vida.Vida(situacion=vida.AL_AIRE, azar=_azar(13))
@@ -181,6 +200,9 @@ class TestTextoYSonidoAlTocar(unittest.TestCase):
     def test_la_familia_de_sonido_cubre_los_gestos(self):
         esperadas = {
             "cantar": "campana",
+            "cantar_alto": "campana",
+            "gran_campanada_alto": "gran_campanada",
+            "afinar_alto": "afinar",
             "martillear": "martillo",
             "media_vuelta": "aleteo",
             "aletear": "aleteo",
@@ -244,26 +266,48 @@ class TestTextoYSonidoAlTocar(unittest.TestCase):
 
 class TestEspera(unittest.TestCase):
 
-    def test_devuelve_gesto_de_la_lista_y_espera_entre_20_y_30(self):
+    def test_devuelve_gesto_mezclado_y_espera_entre_10_y_18(self):
         v = vida.Vida(situacion=vida.LEYENDO, azar=_azar(41))
-        permitidos = {"ladear", "mirar_atras", "acicalar_pecho",
-                      "acicalar_ala", "sacudirse", "frotarse",
-                      "estirar_ala", "bostezar", "abanicar_cola",
-                      "inflarse", "pasear", "escuchar", "limpiar_pico",
-                      "una_pata", "vigilar", "sacar_pecho", "bailar",
-                      "mudarse"}
+        de_espera = set(vida._ESPERA) | {"bailar"}
+        de_bolsa = set(vida._BOLSA) - set(vida.CON_SONIDO_PROPIO)
+        permitidos = de_espera | de_bolsa
         hechos = []
-        for _ in range(36):
-            gesto, segundos = v.esperar(0.0)
-            self.assertIn(gesto, permitidos)
-            self.assertTrue(20 <= segundos <= 30, segundos)
+        with mock.patch.object(v, "_siguiente_de_espera",
+                               wraps=v._siguiente_de_espera) as espera, \
+                mock.patch.object(v, "_siguiente_de_bolsa_grande",
+                                  wraps=v._siguiente_de_bolsa_grande) as bolsa:
+            for _ in range(300):
+                gesto, segundos = v.esperar(0.0)
+                self.assertIn(gesto, permitidos)
+                self.assertTrue(10 <= segundos <= 18, segundos)
+                if hechos:
+                    self.assertNotEqual(hechos[-1], gesto)
+                hechos.append(gesto)
+        self.assertEqual(180, espera.call_count)
+        self.assertEqual(120, bolsa.call_count)
+        self.assertTrue(set(hechos) & de_bolsa)
+
+    def test_en_silencio_no_hace_los_gestos_con_sonido_propio(self):
+        v = vida.Vida(situacion=vida.LEYENDO, azar=_azar(44))
+        hechos = [v.esperar(0.0, sonar=False)[0] for _ in range(200)]
+        self.assertFalse(set(hechos) & set(vida.CON_SONIDO_PROPIO))
+
+    def test_cuando_toca_sonar_elige_un_gesto_con_sonido_propio(self):
+        v = vida.Vida(situacion=vida.LEYENDO, azar=_azar(45))
+        altos = set(vida.ALTOS.values())
+        bolsa = set(vida.CON_SONIDO_PROPIO)
+        hechos = []
+        for _ in range(30):
+            gesto, segundos = v.esperar(0.0, sonar=True)
+            self.assertTrue(10 <= segundos <= 18)
+            self.assertTrue(gesto in altos or (
+                gesto in bolsa and gesto not in vida.ALTOS))
             hechos.append(gesto)
-        for i in range(2):
-            self.assertEqual(len(set(hechos[i * 18:(i + 1) * 18])), 18)
+        self.assertTrue(set(hechos) & altos)
 
     def test_en_sin_conexion_no_aparece_bailar(self):
         v = vida.Vida(azar=_azar(42))
-        hechos = {v.esperar(0.0)[0] for _ in range(40)}
+        hechos = {v.esperar(0.0)[0] for _ in range(80)}
         self.assertNotIn("bailar", hechos)
         self.assertIn("mudarse", hechos)
 
@@ -317,7 +361,8 @@ class TestSueno(unittest.TestCase):
         v.esperar(200.0)
         self.assertEqual("despertar", v.cambiar_situacion(vida.LEYENDO, 210.0))
         v.cambiar_situacion(vida.SIN_CONEXION, 220.0)
-        self.assertEqual("cantar", v.cambiar_situacion(vida.LEYENDO, 230.0))
+        self.assertEqual("cantar_alto",
+                         v.cambiar_situacion(vida.LEYENDO, 230.0))
         self.assertEqual("auriculares",
                          v.cambiar_situacion(vida.AL_AIRE, 240.0))
         self.assertIsNone(v.cambiar_situacion(vida.EN_PAUSA, 250.0))
@@ -388,9 +433,9 @@ class TestFestejar(unittest.TestCase):
 
     def test_gran_campanada_una_cada_8_segundos(self):
         v = vida.Vida(azar=_azar(71))
-        self.assertEqual("gran_campanada", v.festejar(10.0))
+        self.assertEqual("gran_campanada_alto", v.festejar(10.0))
         self.assertIsNone(v.festejar(17.9))
-        self.assertEqual("gran_campanada", v.festejar(18.0))
+        self.assertEqual("gran_campanada_alto", v.festejar(18.0))
 
     def test_dormido_no_festeja(self):
         v = vida.Vida(azar=_azar(72))
@@ -426,9 +471,9 @@ class TestLargos(unittest.TestCase):
         self.assertEqual(estados.BASES[vida.LEYENDO], v.base())
         self.assertIsNone(v.festejar(20.0, "mudarse"))
         self.assertIsNone(v.festejar(20.0, "visita"))
-        self.assertEqual("gran_campanada", v.festejar(20.0))
+        self.assertEqual("gran_campanada_alto", v.festejar(20.0))
         otra = vida.Vida(azar=_azar(83))
-        self.assertEqual("cantar",
+        self.assertEqual("cantar_alto",
                          otra.cambiar_situacion(vida.LEYENDO, 1.0))
 
 

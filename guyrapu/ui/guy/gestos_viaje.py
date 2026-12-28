@@ -55,12 +55,48 @@ MUDARSE = (4400, dict(
 ))
 SUBIR = (1700, dict(
     agacha=[(260, 1.1), (390, -.35, "f"), (1180, 0), (1290, .9, "f"), (1650, 0)],
-    x=[(300, 0), (700, 6), (1200, ALTA_X)], y=[(300, 0), (1000, ALTA_Y + 12), (1200, ALTA_Y)],
+    x=[(300, 0), (700, 6), (1200, ALTA_X)], y=[(300, 0), (1040, ALTA_Y + 12), (1200, ALTA_Y)],
     rumbo=[(300, 78), (900, 78), (1250, 10), (1690, -RUMBO)],
     inclina=[(300, -6), (600, 12), (1050, -14), (1300, 8), (1650, 0)],
     **_alas([(300, 0), (410, 1, "f"), (1250, 1), (1500, 0)], [(300, 0)] + _aleteo(410, 1110, 140,
         60, -46) + [(1190, 46), (1500, 0)]),
 ))
+# La bajada es un planeo: salta de la rama, abre las alas, se desliza y frena con dos golpes.
+BAJAR = (1980, dict(
+    agacha=[(264, 1.0), (396, -.3, "f"), (1375, 0), (1518, 1.0, "f"), (1936, 0)],
+    x=[(0, ALTA_X), (308, ALTA_X), (1375, 0)],
+    y=[(0, ALTA_Y), (308, ALTA_Y), (462, ALTA_Y + 8, "f"), (1375, 0)],
+    rumbo=[(0, -RUMBO), (308, -78), (1375, -78), (1925, RUMBO)],
+    inclina=[(308, 8), (660, -10), (1155, 16), (1485, -8), (1925, 0)],
+    abanico=[(440, 0), (770, .6), (1265, 1.7), (1650, 0)],
+    **_alas([(308, 0), (440, 1, "f"), (1485, 1), (1815, 0)],
+            [(308, 0), (462, 50), (660, 10), (1100, 14), (1100, 62), (1199, -30),
+             (1298, 62), (1397, -30), (1540, 40), (1870, 0)]),
+))
+
+
+def en_alto(gesto):
+    """Sube, hace el gesto en la rama alta y baja: una sola pista por parámetro, sin saltos.
+
+    Lo que el gesto mueve de lugar se suma a la rama alta, y mira hacia el otro lado.
+    """
+    sube, medio = SUBIR[0], gesto[0]
+    fin = sube + medio
+    claves = set(SUBIR[1]) | set(gesto[1]) | set(BAJAR[1])
+    corre = {"x": ALTA_X, "y": ALTA_Y}
+    salida = {}
+    for clave in claves:
+        reposo = REPOSO.get(clave, 0)
+        pista = list(SUBIR[1].get(clave, ()))
+        llega = pista[-1][1] if pista else reposo
+        pista.append((sube, llega))
+        for q in gesto[1].get(clave, ()):
+            valor = -q[1] if clave == "rumbo" else q[1] + corre.get(clave, 0)
+            pista.append((q[0] + sube, valor, *q[2:]))
+        pista.append((fin, llega))
+        pista += [(q[0] + fin, *q[1:]) for q in BAJAR[1].get(clave, ()) if q[0] > 0]
+        salida[clave] = pista
+    return fin + BAJAR[0], salida
 
 
 def golpes_de(gesto):

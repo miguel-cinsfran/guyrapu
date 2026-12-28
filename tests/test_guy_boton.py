@@ -12,8 +12,11 @@ import wx
 
 from guyrapu.ui import tema
 from guyrapu.ui.guy import boton as modulo_boton
+from guyrapu.ui.guy import dibujo as modulo_dibujo
 from guyrapu.ui.guy import (
-    escena, estados, figura, momento, movimiento, pintor, textos, vida)
+    escena, estados, figura, momento, movimiento, pintor, textos, utileria,
+    vida, visitas)
+from guyrapu.ui.guy.gestos_monte import SUENA_A
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 
@@ -60,6 +63,12 @@ class TestBotonGuy(unittest.TestCase):
         imagen = mapa.ConvertToImage()
         return (imagen.GetRed(x, y), imagen.GetGreen(x, y),
                 imagen.GetBlue(x, y))
+
+    @staticmethod
+    def _mapa_escena(boton, ancho, alto, pose):
+        par, desde, t = boton._cielo.ver(modulo_boton.time.monotonic())
+        return boton._dibujo.mapa_escena(
+            ancho, alto, pose, par, desde, t, boton._color, boton._otro)
 
     def test_tamano_inicial_y_minimo(self):
         boton = self._crear(mostrar=False)
@@ -204,7 +213,7 @@ class TestBotonGuy(unittest.TestCase):
                          recortado.GetBlue(x, 119 - fila)))
 
     def test_el_anillo_de_foco_se_ve_en_los_cuatro_cielos(self):
-        self.assertEqual("#EAF5F3", modulo_boton.COLOR_FOCO)
+        self.assertEqual("#EAF5F3", modulo_dibujo.COLOR_FOCO)
         with mock.patch.object(modulo_boton, "_animaciones_activas",
                                return_value=False):
             boton = self._crear(mostrar=False)
@@ -215,7 +224,7 @@ class TestBotonGuy(unittest.TestCase):
                     boton.poner_estado(f"estado {situacion}", situacion)
                     mapa = boton._dibujar_mapa(236, 212)
                     self.assertEqual(
-                        _rgb(modulo_boton.COLOR_FOCO),
+                        _rgb(modulo_dibujo.COLOR_FOCO),
                         self._pixel(mapa, 118, 1))
 
     def test_mientras_guy_se_mueve_no_se_redibuja_la_escena(self):
@@ -223,13 +232,13 @@ class TestBotonGuy(unittest.TestCase):
                                return_value=True):
             boton = self._crear(mostrar=False)
             llamadas = []
-            original = modulo_boton.figura.fondo
+            original = modulo_dibujo.figura.fondo
 
             def contar(*args, **kwargs):
                 llamadas.append(1)
                 return original(*args, **kwargs)
 
-            with mock.patch.object(modulo_boton.figura, "fondo",
+            with mock.patch.object(modulo_dibujo.figura, "fondo",
                                    side_effect=contar):
                 boton._dibujar_mapa(236, 212)
                 self.assertEqual(1, len(llamadas))
@@ -257,10 +266,10 @@ class TestBotonGuy(unittest.TestCase):
     def test_la_gran_campanada_enciende_el_sol(self):
         boton = self._crear(mostrar=False)
         quieta = boton._pose_actual()
-        with mock.patch.object(modulo_boton.figura, "fondo",
-                               wraps=modulo_boton.figura.fondo) as fondo:
-            boton._mapa_escena(236, 212, quieta)
-            boton._mapa_escena(236, 212, {**quieta, "gran": .8})
+        with mock.patch.object(modulo_dibujo.figura, "fondo",
+                               wraps=modulo_dibujo.figura.fondo) as fondo:
+            self._mapa_escena(boton, 236, 212, quieta)
+            self._mapa_escena(boton, 236, 212, {**quieta, "gran": .8})
         self.assertEqual([0.0, .8],
                          [llamada.args[3] for llamada in fondo.call_args_list])
 
@@ -268,7 +277,7 @@ class TestBotonGuy(unittest.TestCase):
         boton = self._crear(mostrar=False)
         for ancho in range(236, 256):
             boton._dibujar_mapa(ancho, 212)
-        self.assertEqual(1, len(boton._escenas))
+        self.assertEqual(1, len(boton._dibujo.escenas))
 
     def test_el_nombre_exacto_en_cada_estado_y_no_cambia_al_tocarlo(self):
         boton = self._crear(mostrar=False)
@@ -426,10 +435,10 @@ class TestBotonGuy(unittest.TestCase):
             self.assertEqual(nuevo, boton._color)
             self.assertIsNone(boton._otro)
             self.assertIsNone(boton._gesto)
-            with mock.patch.object(modulo_boton.figura, "fondo",
-                                   wraps=modulo_boton.figura.fondo) as fondo:
-                boton._escenas = {}
-                boton._mapa_escena(236, 212, pose)
+            with mock.patch.object(modulo_dibujo.figura, "fondo",
+                                   wraps=modulo_dibujo.figura.fondo) as fondo:
+                boton._dibujo.escenas = {}
+                self._mapa_escena(boton, 236, 212, pose)
                 self.assertEqual(nuevo, fondo.call_args.args[5])
 
     def test_mudarse_cortada_antes_y_despues_de_la_mitad_decide_el_color(self):
@@ -474,16 +483,16 @@ class TestBotonGuy(unittest.TestCase):
                                return_value=True):
             boton = self._crear(mostrar=False)
             boton._color = "amarillo"
-            with mock.patch.object(modulo_boton.figura, "fondo",
-                                   wraps=modulo_boton.figura.fondo) as fondo:
+            with mock.patch.object(modulo_dibujo.figura, "fondo",
+                                   wraps=modulo_dibujo.figura.fondo) as fondo:
                 quieta = boton._pose_actual()
-                boton._mapa_escena(236, 212, quieta)
-                boton._mapa_escena(236, 212, quieta)
+                self._mapa_escena(boton, 236, 212, quieta)
+                self._mapa_escena(boton, 236, 212, quieta)
                 self.assertEqual(1, fondo.call_count)
                 self.assertEqual("amarillo", fondo.call_args.args[5])
                 en_vuelo = {**quieta, "mudanza": .5}
-                boton._mapa_escena(236, 212, en_vuelo)
-                boton._mapa_escena(236, 212, en_vuelo)
+                self._mapa_escena(boton, 236, 212, en_vuelo)
+                self._mapa_escena(boton, 236, 212, en_vuelo)
                 self.assertEqual(3, fondo.call_count)
 
     def test_el_pintor_reutiliza_los_colores_en_cache(self):
@@ -496,6 +505,249 @@ class TestBotonGuy(unittest.TestCase):
             boton.poner_estado("sin conexión", vida.SIN_CONEXION)
             self.assertEqual("Guy: sin conexión", boton.GetName())
             self.assertEqual("Guy: sin conexión", boton.GetLabel())
+
+    def test_p2_por_su_cuenta_suena_solo_si_la_app_lo_permite(self):
+        for permitido, esperado in ((True, ["coro"]), (False, []),
+                                    (None, [])):
+            with self.subTest(permitido=permitido):
+                self.sonidos.clear()
+                extra = {}
+                if permitido is not None:
+                    extra["puede_sonar_solo"] = lambda p=permitido: p
+                with mock.patch.object(modulo_boton, "_animaciones_activas",
+                                       return_value=True):
+                    boton = self._crear(mostrar=True, **extra)
+                    with mock.patch.object(modulo_boton, "time") as reloj:
+                        reloj.monotonic.return_value = 1000.0
+                        reloj.perf_counter.return_value = 1000.0
+                        boton._proxima_espera = 1000.0
+                        boton._proximo_parpadeo = 2000.0
+                        with mock.patch.object(
+                                boton._vida, "esperar",
+                                side_effect=lambda ahora, sonar=False: (
+                                    "coro" if sonar else "ladear", 12.0)), \
+                                mock.patch.object(
+                                    boton._ritmo, "toca_sonar",
+                                    return_value=True):
+                            boton._al_ocio(None)
+                self.assertEqual(esperado, self.sonidos)
+                self.assertEqual("coro" if permitido else "ladear",
+                                 boton._gesto)
+
+    def test_p4_el_sonido_de_arpa_terere_y_trueno_espera_a_suena_a_al_tocarlo(self):
+        for gesto in ("arpa", "terere", "trueno"):
+            with self.subTest(gesto=gesto):
+                self.sonidos.clear()
+                self.anuncios.clear()
+                with mock.patch.object(
+                        modulo_boton, "_animaciones_activas",
+                        return_value=True):
+                    boton = self._crear(mostrar=False)
+                    with mock.patch.object(modulo_boton, "time") as reloj:
+                        reloj.monotonic.return_value = 1000.0
+                        reloj.perf_counter.return_value = 1000.0
+                        boton._vida._bolsa = [gesto]
+                        boton._vida._primero = False
+                        boton._vida._mudo_anterior = True
+                        self._pulsar(boton)
+                        self.assertEqual(1, len(self.anuncios))
+                        self.assertEqual([], self.sonidos)
+                        self.assertEqual(gesto, boton._gesto)
+                        demora = SUENA_A[gesto] / 1000.0
+                        reloj.monotonic.return_value = (
+                            1000.0 + demora - .001)
+                        boton._al_cuadro(None)
+                        self.assertEqual([], self.sonidos)
+                        self.assertEqual(1, len(self.anuncios))
+                        reloj.monotonic.return_value = 1000.0 + demora
+                        boton._al_cuadro(None)
+                        self.assertEqual([gesto], self.sonidos)
+                        self.assertEqual(1, len(self.anuncios))
+
+    def test_p4_el_sonido_de_arpa_terere_y_trueno_por_su_cuenta_espera_a_suena_a(self):
+        for gesto in ("arpa", "terere", "trueno"):
+            with self.subTest(gesto=gesto):
+                self.sonidos.clear()
+                with mock.patch.object(
+                        modulo_boton, "_animaciones_activas",
+                        return_value=True):
+                    boton = self._crear(
+                        mostrar=True, puede_sonar_solo=lambda: True)
+                    with mock.patch.object(
+                            modulo_boton, "time") as reloj:
+                        reloj.monotonic.return_value = 1000.0
+                        reloj.perf_counter.return_value = 1000.0
+                        boton._proxima_espera = 1000.0
+                        boton._proximo_parpadeo = 2000.0
+                        with mock.patch.object(
+                                boton._vida, "esperar",
+                                return_value=(gesto, 12.0)), \
+                                mock.patch.object(
+                                    boton._ritmo, "toca_sonar",
+                                    return_value=True):
+                            boton._al_ocio(None)
+                            self.assertEqual(gesto, boton._gesto)
+                            self.assertEqual([], self.sonidos)
+                            reloj.monotonic.return_value = (
+                                1000.0 + SUENA_A[gesto] / 1000.0)
+                            boton._al_cuadro(None)
+                            self.assertEqual([gesto], self.sonidos)
+
+    def test_p9_el_sonido_demorado_se_cancela_al_cortar_ocultar_o_destruir(self):
+        for modo in ("corte", "ocultar", "destruir"):
+            with self.subTest(modo=modo):
+                self.sonidos.clear()
+                with mock.patch.object(modulo_boton, "_animaciones_activas",
+                                       return_value=True):
+                    boton = self._crear(mostrar=True)
+                    with mock.patch.object(modulo_boton, "time") as reloj:
+                        reloj.monotonic.return_value = 1000.0
+                        reloj.perf_counter.return_value = 1000.0
+                        boton._vida._bolsa = ["arpa"]
+                        boton._vida._primero = False
+                        boton._vida._mudo_anterior = True
+                        self._pulsar(boton)
+                        self.assertTrue(boton._sonido.hay())
+                        if modo == "corte":
+                            boton._empezar_gesto("ladear", 1000.0)
+                        elif modo == "ocultar":
+                            boton.Hide()
+                            wx.Yield()
+                        else:
+                            boton.Destroy()
+                        self.assertFalse(boton._sonido.hay())
+                        if modo != "destruir":
+                            reloj.monotonic.return_value = (
+                                1000.0 + SUENA_A["arpa"] / 1000.0 + 1.0)
+                            boton._al_cuadro(None)
+                        self.assertEqual([], self.sonidos)
+
+    def test_p8_mientras_habla_mueve_el_pico_y_va_a_30_cuadros(self):
+        estado = [False]
+        with mock.patch.object(modulo_boton, "_animaciones_activas",
+                               return_value=True):
+            boton = self._crear(mostrar=False, hablando=lambda: estado[0])
+            with mock.patch.object(modulo_boton, "time") as reloj:
+                reloj.monotonic.return_value = 1000.0
+                reloj.perf_counter.return_value = 1000.0
+                sin_voz = boton._pose_actual(1000.0)["pico"]
+                estado[0] = True
+                self.assertAlmostEqual(
+                    sin_voz + estados.boca(0),
+                    boton._pose_actual(1000.0)["pico"])
+                self.assertAlmostEqual(
+                    sin_voz + estados.boca(250),
+                    boton._pose_actual(1000.25)["pico"])
+                boton._reloj_animacion.Stop()
+                boton._al_cuadro(None)
+                self.assertTrue(boton._reloj_animacion.IsRunning())
+                self.assertEqual(
+                    modulo_boton.INTERVALO,
+                    boton._reloj_animacion.GetInterval())
+                estado[0] = False
+                reloj.monotonic.return_value = 1000.5
+                boton._al_cuadro(None)
+                self.assertFalse(boton._reloj_animacion.IsRunning())
+                self.assertEqual(
+                    sin_voz, boton._pose_actual(1000.5)["pico"])
+                estado[0] = True
+                boton._gesto = "cantar"
+                boton._inicio = 1000.0
+                esperado = movimiento.pose(
+                    "cantar", 250, boton._vida.base())["pico"]
+                self.assertAlmostEqual(
+                    esperado, boton._pose_actual(1000.25)["pico"])
+
+    def test_p6_reaccionar_hace_el_gesto_sin_anunciar_ni_sonar(self):
+        with mock.patch.object(modulo_boton, "_animaciones_activas",
+                               return_value=True):
+            boton = self._crear(mostrar=True)
+            nombre = boton.GetName()
+            with mock.patch.object(modulo_boton, "time") as reloj:
+                reloj.monotonic.return_value = 1000.0
+                reloj.perf_counter.return_value = 1000.0
+                self.assertEqual(
+                    "cantar_alto", boton.reaccionar("conectado", 1000.0))
+                self.assertEqual("cantar_alto", boton._gesto)
+                self.assertEqual([], self.anuncios)
+                self.assertEqual([], self.sonidos)
+                self.assertEqual(nombre, boton.GetName())
+
+    def test_p6_reaccionar_corta_un_gesto_de_espera_sin_saltar_de_pose(self):
+        excluidas = ("fase", "mudanza") + utileria.CLAVES + visitas.CLAVES
+        with mock.patch.object(modulo_boton, "_animaciones_activas",
+                               return_value=True):
+            boton = self._crear(mostrar=True)
+            with mock.patch.object(modulo_boton, "time") as reloj:
+                duracion = movimiento.GESTOS["ladear"][0] / 1000.0
+                mitad = 1000.0 + duracion * .5
+                reloj.monotonic.return_value = mitad
+                reloj.perf_counter.return_value = mitad
+                boton._empezar_gesto("ladear", 1000.0)
+                vista = boton._pose_actual(mitad)
+                self.assertEqual(
+                    "gran_campanada_alto", boton.reaccionar("regalo", mitad))
+                primera = boton._pose_actual(mitad)
+                for clave, valor in vista.items():
+                    if clave in excluidas:
+                        continue
+                    if clave in ("rumbo", "cara"):
+                        modulo = (valor - primera[clave]) % 360
+                        self.assertTrue(
+                            modulo < 1e-4 or modulo > 360 - 1e-4, clave)
+                    else:
+                        self.assertAlmostEqual(valor, primera[clave],
+                                               msg=clave)
+
+    def test_p6_reaccionar_no_hace_nada_si_la_ventana_no_esta_en_pantalla(self):
+        with mock.patch.object(modulo_boton, "_animaciones_activas",
+                               return_value=True):
+            boton = self._crear(mostrar=True)
+            with mock.patch.object(modulo_boton, "time") as reloj:
+                reloj.monotonic.return_value = 1000.0
+                reloj.perf_counter.return_value = 1000.0
+                boton.Hide()
+                wx.Yield()
+                self.assertIsNone(boton.reaccionar("regalo", 1000.0))
+                self.assertIsNone(boton._gesto)
+                boton.Show()
+                self.ventana.Iconize(True)
+                wx.Yield()
+                self.assertIsNone(boton.reaccionar("regalo", 1000.0))
+                self.assertIsNone(boton._gesto)
+
+    def test_punto8_sin_todo_o_sin_animaciones_no_hay_gesto_sonido_ni_pico(self):
+        for mov, animaciones in ((vida.NINGUNO, True),
+                                 (vida.TODO, False),
+                                 (vida.AL_TOCAR, True)):
+            with self.subTest(movimiento=mov, animaciones=animaciones):
+                self.sonidos.clear()
+                with mock.patch.object(
+                        modulo_boton, "_animaciones_activas",
+                        return_value=animaciones):
+                    boton = self._crear(
+                        mostrar=True, movimiento=mov,
+                        puede_sonar_solo=lambda: True,
+                        hablando=lambda: True)
+                    with mock.patch.object(modulo_boton, "time") as reloj:
+                        reloj.monotonic.return_value = 1000.0
+                        reloj.perf_counter.return_value = 1000.0
+                        boton._proxima_espera = 1000.0
+                        boton._proximo_parpadeo = 2000.0
+                        with mock.patch.object(
+                                boton._vida, "esperar",
+                                return_value=("coro", 12.0)) as esperar, \
+                                mock.patch.object(
+                                    boton._ritmo, "toca_sonar",
+                                    return_value=True):
+                            boton._al_ocio(None)
+                    esperar.assert_not_called()
+                    self.assertEqual([], self.sonidos)
+                    self.assertIsNone(boton._gesto)
+                    pico = boton._pose_actual(1000.0)["pico"]
+                    base = movimiento.pose(
+                        None, 0, boton._vida.base())["pico"]
+                    self.assertAlmostEqual(base, pico)
 
 
 if __name__ == "__main__":

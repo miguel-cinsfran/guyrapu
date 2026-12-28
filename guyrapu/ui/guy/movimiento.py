@@ -14,7 +14,7 @@ from guyrapu.ui.guy.gestos_cuerpo import GESTOS as GESTOS_CUERPO
 from guyrapu.ui.guy.gestos_epicos import GESTOS as GESTOS_EPICOS
 from guyrapu.ui.guy.gestos_monte import GESTOS as GESTOS_MONTE
 from guyrapu.ui.guy.gestos_sueno import GESTOS as GESTOS_SUENO
-from guyrapu.ui.guy.gestos_viaje import MUDARSE
+from guyrapu.ui.guy.gestos_viaje import MUDARSE, en_alto
 from guyrapu.ui.guy.visitas import GESTOS as GESTOS_VISITAS
 
 
@@ -42,6 +42,31 @@ def _en(pista, ms, base):
 GESTOS = {**GESTOS_ALAS, **GESTOS_CABEZA, **GESTOS_CUERPO, **GESTOS_SUENO,
           **GESTOS_EPICOS, **GESTOS_MONTE, **GESTOS_VISITAS,
           "mudarse": MUDARSE}
+
+
+def _para_alto(gesto, estiro=1.0):
+    """Suaviza las curvas que pasan de largo y estira el gesto si hace falta,
+    para que en la rama alta ningún punto salte más de 12 px cada 33 ms."""
+    duracion, pistas = gesto
+    suaves = {}
+    for clave, pista in pistas.items():
+        q = []
+        for tramo in pista:
+            curva = "s" if len(tramo) == 3 and tramo[2] == "r" else (
+                tramo[2] if len(tramo) == 3 else None)
+            tiempo = int(round(tramo[0] * estiro))
+            valor = (tiempo, tramo[1], curva) if curva else (
+                tiempo, tramo[1])
+            q.append(valor)
+        suaves[clave] = q
+    return int(round(duracion * estiro)), suaves
+
+
+for _base, _alto, _estiro in (
+        ("cantar", "cantar_alto", 1.0),
+        ("gran_campanada", "gran_campanada_alto", 1.15),
+        ("afinar", "afinar_alto", 1.0)):
+    GESTOS[_alto] = en_alto(_para_alto(GESTOS[_base], _estiro))
 ADORMILADO = dict(ojo=.45, ojo2=.45, cabeceo=-10, plumas=.6, agacha=.4,
                   cuello=-.4, porte=.3, ceja=0)
 DORMIDO = dict(ojo=0, ojo2=0, cabeceo=-16, plumas=1.3, agacha=.9, cuello=-.9,
