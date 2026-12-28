@@ -8,7 +8,7 @@ from unittest import mock
 import wx
 
 from guyrapu.ui import paleta, tema
-from guyrapu.ui.skin import lienzo, vestir
+from guyrapu.ui.skin import letra, lienzo, vestir
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -336,6 +336,41 @@ class TestComportamientos(unittest.TestCase):
         self.assertNotEqual(_pixeles(encendido), _pixeles(apagada))
         self.assertTrue(_tiene_color(apagada, _T.edge) or
                         _tiene_color(apagada, _T.off))
+
+    def _con_dos_controles(self, crear):
+        ventana = wx.Frame(None, size=(360, 260))
+        self.addCleanup(destruir, ventana)
+        panel = wx.Panel(ventana)
+        controles = crear(panel)
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        for control in controles:
+            sizer.Add(control, 0, wx.EXPAND | wx.ALL, 10)
+        panel.SetSizer(sizer)
+        paleta.pintar_ventana(ventana)
+        ventana.ShowWithoutActivating()
+        ventana.Layout()
+        return controles
+
+    def test_la_fila_elegida_lleva_su_barra_sin_el_foco(self):
+        lista, _otro = self._con_dos_controles(lambda panel: (
+            wx.ListBox(panel, choices=["Una", "Dos"]), wx.Button(panel)))
+        lista.SetSelection(1)
+        with mock.patch.object(lista, "HasFocus", return_value=False):
+            self.assertTrue(_tiene_color(_capturar(lista), _T.accent))
+            lista.SetSelection(wx.NOT_FOUND)
+            self.assertFalse(_tiene_color(_capturar(lista), _T.accent))
+
+    def test_solo_el_boton_principal_va_en_negrita(self):
+        uno, otro = self._con_dos_controles(lambda panel: (
+            wx.Button(panel, label="Uno"), wx.Button(panel, label="Otro")))
+        tema.boton_principal(uno)
+        for boton, negrita in ((uno, True), (otro, False)):
+            with mock.patch.object(
+                    letra, "fuente", wraps=letra.fuente) as fuente:
+                _capturar(boton)
+            self.assertEqual(
+                {llamada.args for llamada in fuente.call_args_list},
+                {(15, negrita)})
 
 
 if __name__ == "__main__":
