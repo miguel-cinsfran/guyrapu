@@ -1,21 +1,25 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""El lugar de Guy: el cielo, las estrellas, el sol de ñandutí y los lapachos.
+"""El lugar de Guy: el cielo, las estrellas, el astro de ñandutí y los lapachos.
 
-El sol cuenta cómo va el directo: escondido en el monte sin conexión, a media
+El astro cuenta cómo va el directo: escondido en el monte sin conexión, a media
 altura al conectar y alto y dorado al aire. Colores planos, sin degradados.
 """
-from guyrapu.ui.guy import lapacho, sol
+from guyrapu.ui.guy import lapacho, luna, sol
+from guyrapu.ui.guy.momento import DIA, NOCHE
 
-# cielo, monte lejano, monte cercano, disco, encaje, altura del sol, estrellas
+# cielo, monte lejano, monte cercano, disco, encaje, altura del astro, estrellas
 CIELOS = {
-    "sin_conexion": ("#0F4642", "#0D3F3C", "#0B3A37", "#16564F", "#3B8F85", 330, 1),
-    "en_pausa": ("#125450", "#0F4844", "#0C3E3B", "#1B665E", "#4AA598", 74, 0),
-    "leyendo": ("#166059", "#115049", "#0D423E", "#217A6E", "#74DCCF", 14, 0),
-    "al_aire": ("#1B6E65", "#145A52", "#0E4742", "#DE9A1C", "#FFE7AE", -48, 0),
+    (DIA, "sin_conexion"): ("#2A7A72", "#1C5F58", "#114B46", "#3B9488", "#8FE3D8", 92, 0),
+    (DIA, "en_pausa"): ("#23746B", "#185A53", "#104742", "#33897D", "#83DCD0", 60, 0),
+    (DIA, "leyendo"): ("#1F6F66", "#16574F", "#0F4540", "#2C8175", "#7FE0D3", 14, 0),
+    (DIA, "al_aire"): ("#1B6E65", "#145A52", "#0E4742", "#DE9A1C", "#FFE7AE", -48, 0),
+    (NOCHE, "sin_conexion"): ("#0C2F3A", "#0A2A33", "#09302F", "#BFD8D6", "#E9F6F4", 92, 1),
+    (NOCHE, "en_pausa"): ("#0C333D", "#0A2D35", "#09322F", "#C6DEDB", "#EEF9F7", 60, 1),
+    (NOCHE, "leyendo"): ("#0D3741", "#0B3038", "#0A3431", "#CDE4E1", "#F2FBF9", 14, 1),
+    (NOCHE, "al_aire"): ("#0E3B44", "#0C343A", "#0B3734", "#F0C766", "#FFF1CF", -48, 1),
 }
 HOJA, HOJA_OSCURA = "#4FA36B", "#2A6440"
-ORO, ORO_CLARO = "#DE9A1C", "#FFE7AE"
 SOL_X, SOL_R, PASO = 84, 78, 520
 
 
@@ -28,26 +32,26 @@ def _tono(a, b, t):
 
 
 def entre(desde, hasta, t):
-    """El cielo a mitad de camino entre dos situaciones. `t` de 0 a 1, ya suavizado."""
+    """El cielo a mitad de camino entre dos pares (momento, situación).
+    `t` de 0 a 1, ya suavizado."""
     a, b = CIELOS[desde], CIELOS[hasta]
     return tuple(
         _tono(x, y, t) if isinstance(x, str) else x + (y - x) * t
         for x, y in zip(a, b))
 
 
-def cielo_actual(situacion, desde, inicio, ahora, duracion):
-    """La situación y el cielo que se ve, con su paso suavizado."""
-    if desde is None:
-        return situacion, None, 1.0
-    bruto = min(1.0, max(0.0, (ahora - inicio) * 1000 / duracion))
-    return situacion, desde, bruto * bruto * (3 - 2 * bruto)
+def _astro(L, m, x, y, r, disco, hilo, gira=0.0, op=1.0, capa=-98):
+    if m == NOCHE:
+        luna.luna(L, x, y, r, disco, hilo, gira=-28 + gira, op=op, capa=capa)
+    else:
+        sol.sol(L, x, y, r, disco, hilo, gira=gira, op=op, capa=capa)
 
 
-def fondo(L, situacion="leyendo", desde=None, t=1.0, gran=0.0, fase=0.0,
+def fondo(L, par, desde=None, t=1.0, gran=0.0, fase=0.0,
           color="rosa", otro=None, mudanza=0.0):
-    """Cielo, estrellas, sol, monte y rama alta, de atrás hacia adelante."""
+    """Cielo, estrellas, astro, monte y rama alta, de atrás hacia adelante."""
     cielo, lejos, cerca, disco, encaje, y, estrellas = entre(
-        desde or situacion, situacion, t)
+        desde or par, par, t)
     L.forma(-100, [(-40, -160), (240, -160), (240, 200), (-40, 200)], cielo)
     if estrellas:
         for i in range(26):
@@ -56,10 +60,18 @@ def fondo(L, situacion="leyendo", desde=None, t=1.0, gran=0.0, fase=0.0,
                      r, r, "#BFE3DE", opacidad=.75 * estrellas)
     q = max(0, min(1, gran))
     if q < 1:
-        sol.sol(L, SOL_X, y, SOL_R, disco, encaje, op=1 - q)
+        if desde is not None and desde[0] != par[0]:
+            for m_astro, de in ((desde, 1 - t), (par, t)):
+                _astro(L, m_astro[0], SOL_X, CIELOS[m_astro][5], SOL_R,
+                       CIELOS[m_astro][3], CIELOS[m_astro][4],
+                       op=de * (1 - q))
+        else:
+            _astro(L, par[0], SOL_X, y, SOL_R, disco, encaje, op=1 - q)
     if q > 0:
-        sol.sol(L, SOL_X, y + (-20 - y) * q, SOL_R * (1 + .3 * q),
-                ORO, ORO_CLARO, gira=fase * 10, op=q, capa=-97)
+        m = par[0]
+        lit = CIELOS[(m, "al_aire")]
+        _astro(L, m, SOL_X, y + (-20 - y) * q, SOL_R * (1 + .3 * q),
+               lit[3], lit[4], gira=fase * 10, op=q, capa=-97)
     v = mudanza if otro else 0
     lapacho.monte(L, lejos, cerca, color, otro, v)
     lapacho.rama_alta(L, color, -PASO * v)

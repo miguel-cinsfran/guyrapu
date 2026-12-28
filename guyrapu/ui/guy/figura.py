@@ -4,17 +4,18 @@
 from guyrapu.ui.guy import efectos, escena, lapacho, utileria
 from guyrapu.ui.guy.ave import REPOSO, Ave
 from guyrapu.ui.guy.cara import auriculares, ceja, garganta, mancha, ojo, pico
+from guyrapu.ui.guy.momento import DIA
 from guyrapu.ui.guy.plumaje import patas, plumaje
 from guyrapu.ui.guy.trazos import Lamina
 
 ANCHO, ALTO, IZQUIERDA, ARRIBA = 236, 330, -18, -148
 
 
-def fondo(situacion="leyendo", desde=None, t=1.0, gran=0.0, fase=0.0,
+def fondo(par=(DIA, "leyendo"), desde=None, t=1.0, gran=0.0, fase=0.0,
           color="rosa", otro=None, mudanza=0.0):
-    """Cielo, sol, monte y rama alta de la escena, para el botón."""
+    """Cielo, astro, monte y rama alta de la escena, para el botón."""
     lamina = Lamina()
-    escena.fondo(lamina, situacion, desde, t, gran, fase, color, otro, mudanza)
+    escena.fondo(lamina, par, desde, t, gran, fase, color, otro, mudanza)
     return lamina.ordenados()
 
 
@@ -52,7 +53,7 @@ def guy(pose=None, color="rosa", otro=None):
     return a.lamina.ordenados()
 
 
-def dibujar(pose=None, rama=True, situacion="leyendo", desde=None, t=1.0,
+def dibujar(pose=None, rama=True, par=(DIA, "leyendo"), desde=None, t=1.0,
             color="rosa", otro=None):
     """Los trazos de la pose, de atrás hacia adelante, en un cuadro de ANCHO por ALTO."""
     if not rama:
@@ -62,7 +63,7 @@ def dibujar(pose=None, rama=True, situacion="leyendo", desde=None, t=1.0,
     p = dict(REPOSO)
     p.update(pose or {})
     return sorted(
-        fondo(situacion, desde, t, p["gran"], p["fase"], color, otro,
+        fondo(par, desde, t, p["gran"], p["fase"], color, otro,
               p["mudanza"]) + guy(pose, color, otro),
         key=lambda trazo: trazo[0])
 

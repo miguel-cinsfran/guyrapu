@@ -71,6 +71,13 @@ TEXTOS = {
     ),
 }
 
+DE_NOCHE = {
+    "trueno": {
+        0: N_("Las nubes tapan la luna y truena a lo lejos. Guy se encoge de un "
+              "salto y después saca pecho."),
+    },
+}
+
 # Con datos del directo. Cada una sale solo si su dato existe y llega al mínimo.
 # (clave, dato que pide, mínimo, singular, plural)
 FRASES_CON_DATOS = (

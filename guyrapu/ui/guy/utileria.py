@@ -9,7 +9,7 @@ hacia la derecha, fuera del cuadro, y él lo va a buscar y lo devuelve.
 """
 import math
 
-from guyrapu.ui.guy import escena
+from guyrapu.ui.guy import escena, luciernaga
 from guyrapu.ui.guy.trazos import coseno, curva, mezcla, seno
 
 MADERA, MADERA_OSCURA, MADERA_LUZ, CUERDA = (
@@ -18,7 +18,7 @@ CUERNO, CUERNO_OSCURO, PLATA, PLATA_OSCURA = (
     "#6B4A35", "#33211A", "#DDE6E6", "#6F8587")
 CUERO, CUERO_OSCURO = "#8A4B2B", "#47220F"
 AGUA, SEMILLA, SEMILLA_OSCURA = "#9FE0F0", "#A5432F", "#5C2015"
-LUZ, AZUL, AZUL_OSCURO, RAYO = "#FFF08A", "#5AA6EA", "#17406B", "#FFF8DC"
+AZUL, AZUL_OSCURO, RAYO = "#5AA6EA", "#17406B", "#FFF8DC"
 CLAVES = ("arpa", "terere", "gota", "semilla", "luz", "mariposa", "pluma",
           "tapa", "burbuja", "rayo", "coro", "viaje", "trae", "nubes", "capa")
 
@@ -182,15 +182,6 @@ def _ronda(a, sube):
     return x + 70 * f + 9 * math.sin(7 * f), y - 105 * f
 
 
-def _luz(a):
-    L, op = a.lamina, a.p["luz"]
-    x, y = _ronda(a, 3)
-    late = .72 + .28 * math.sin(a.p["fase"] * 9)
-    for r, q in ((25, .13), (15, .22), (8, .45)):
-        L.elipse(34, x, y, r * late, r * late, LUZ, opacidad=op * q)
-    L.elipse(34.1, x, y, 3.1, 3.1, "#FFFDE8", opacidad=op)
-
-
 def _mariposa(a):
     """Una morfo azul, la mariposa grande del mismo monte."""
     L, op = a.lamina, a.p["mariposa"]
@@ -323,7 +314,9 @@ def _coro(a):
 
 
 _DIBUJOS = (("arpa", _arpa), ("terere", _terere), ("gota", _gota),
-            ("semilla", _semilla), ("luz", _luz), ("mariposa", _mariposa),
+            ("semilla", _semilla),
+            ("luz", lambda a: luciernaga.luz(a, _ronda)),
+            ("mariposa", _mariposa),
             ("pluma", _pluma), ("tapa", _tapa), ("burbuja", _burbuja),
             ("nubes", _nubes), ("capa", _ventarron), ("rayo", _rayo), ("coro", _coro))
 

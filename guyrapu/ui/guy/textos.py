@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Los textos de Guy: dos por gesto y tres o cuatro por situación."""
 from guyrapu.core.idioma import _, N_
+from guyrapu.ui.guy.momento import DIA, NOCHE
+from guyrapu.ui.guy.textos_monte import DE_NOCHE as DE_NOCHE_MONTE
 from guyrapu.ui.guy.textos_monte import TEXTOS as TEXTOS_MONTE
 from guyrapu.ui.guy.visitas import TEXTOS as TEXTOS_VISITAS
 
@@ -166,6 +168,19 @@ TEXTOS = {
 TEXTOS.update(TEXTOS_MONTE)
 TEXTOS.update(TEXTOS_VISITAS)
 
+DE_NOCHE = {
+    "gran_campanada": {
+        1: N_("La gran campanada de Guy enciende la luna. Caen hojas de los árboles."),
+    },
+    "desplegar": {
+        1: N_("Guy abre las alas muy despacio, hasta tapar la luna."),
+    },
+    "al_aire": {
+        0: N_("Guy tiene la luna a la espalda: el directo está al aire."),
+    },
+}
+DE_NOCHE.update(DE_NOCHE_MONTE)
+
 FRASES_DE_SITUACION = {
     "sin_conexion": (
         N_("Guy espera el próximo directo desde la rama más alta."),
@@ -190,11 +205,19 @@ FRASES_DE_SITUACION = {
 }
 
 
-def texto_de_gesto(gesto, azar):
+def _frases(tabla, clave, momento):
+    frases = tabla[clave]
+    if momento != NOCHE or clave not in DE_NOCHE:
+        return frases
+    cambios = DE_NOCHE[clave]
+    return tuple(cambios.get(i, frase) for i, frase in enumerate(frases))
+
+
+def texto_de_gesto(gesto, azar, momento=DIA):
     """Una de las dos frases del gesto, traducida y elegida al azar."""
-    return _(azar.choice(TEXTOS[gesto]))
+    return _(azar.choice(_frases(TEXTOS, gesto, momento)))
 
 
-def texto_de_situacion(situacion, azar):
+def texto_de_situacion(situacion, azar, momento=DIA):
     """Una de las frases de la situación, traducida y elegida al azar."""
-    return _(azar.choice(FRASES_DE_SITUACION[situacion]))
+    return _(azar.choice(_frases(FRASES_DE_SITUACION, situacion, momento)))

@@ -3,9 +3,10 @@
 """Pruebas de la vida de Guy: gestos, espera, sueño y sonido, sin ventanas."""
 
 import random
+import re
 import unittest
 
-from guyrapu.ui.guy import estados, movimiento, textos, vida
+from guyrapu.ui.guy import estados, momento, movimiento, textos, vida
 
 GESTOS_DE_BOLSA = (
     "cantar", "martillear", "gran_campanada", "coro", "afinar",
@@ -20,27 +21,86 @@ def _azar(semilla=7):
     return random.Random(semilla)
 
 
+def _permitidos(m):
+    if m == momento.DIA:
+        return set(GESTOS_DE_BOLSA) - set(vida.SOLO_DE_NOCHE)
+    return set(GESTOS_DE_BOLSA) - set(vida.SOLO_DE_DIA)
+
+
+class _Elige:
+    """Azar mínimo que devuelve un índice fijo, para recorrer todos los textos."""
+
+    def __init__(self, indice):
+        self.indice = indice
+
+    def choice(self, opciones):
+        return opciones[self.indice]
+
+
 class TestBolsaDeGestos(unittest.TestCase):
 
-    def test_el_primer_toque_es_cantar_y_no_repite_hasta_agotar(self):
-        v = vida.Vida(azar=_azar(11))
-        hechos = []
-        for i in range(32):
-            gesto, _texto, _familia = v.tocar(i * 3.0, True)
-            hechos.append(gesto)
-        self.assertEqual("cantar", hechos[0])
-        self.assertEqual(set(GESTOS_DE_BOLSA), set(hechos))
-        self.assertEqual(len(hechos), len(set(hechos)))
+    def test_el_primer_toque_es_cantar_y_no_repite_hasta_agotar_en_cada_momento(self):
+        for m in (momento.DIA, momento.NOCHE):
+            with self.subTest(momento=m):
+                permitidos = _permitidos(m)
+                v = vida.Vida(azar=_azar(11))
+                v.cambiar_momento(m)
+                hechos = []
+                for i in range(len(permitidos)):
+                    gesto, _texto, _familia = v.tocar(i * 3.0, True)
+                    hechos.append(gesto)
+                self.assertEqual("cantar", hechos[0])
+                self.assertEqual(permitidos, set(hechos))
+                self.assertEqual(len(hechos), len(set(hechos)))
 
     def test_al_vaciar_se_baraja_y_no_empieza_por_el_ultimo(self):
-        v = vida.Vida(azar=_azar(12))
-        hechos = []
-        for i in range(64):
-            gesto, _texto, _familia = v.tocar(i * 3.0, True)
-            hechos.append(gesto)
-        for corte in range(32, len(hechos), 32):
-            self.assertNotEqual(hechos[corte - 1], hechos[corte])
-        self.assertEqual(set(GESTOS_DE_BOLSA), set(hechos[32:64]))
+        for m in (momento.DIA, momento.NOCHE):
+            with self.subTest(momento=m):
+                permitidos = _permitidos(m)
+                v = vida.Vida(azar=_azar(12))
+                v.cambiar_momento(m)
+                hechos = []
+                for i in range(2 * len(permitidos)):
+                    gesto, _texto, _familia = v.tocar(i * 3.0, True)
+                    hechos.append(gesto)
+                for corte in range(len(permitidos), len(hechos),
+                                   len(permitidos)):
+                    self.assertNotEqual(hechos[corte - 1], hechos[corte])
+                self.assertEqual(permitidos,
+                                 set(hechos[len(permitidos):2 * len(permitidos)]))
+
+    def test_al_cambiar_de_momento_salta_lo_que_quedo_en_la_bolsa(self):
+        casos = (
+            (momento.DIA, momento.NOCHE, "estornudo", "luciernaga"),
+            (momento.NOCHE, momento.DIA, "luciernaga", "estornudo"),
+        )
+        for inicial, final, restringido, aparece in casos:
+            with self.subTest(inicial=inicial, final=final):
+                v = vida.Vida(azar=_azar(14))
+                v.cambiar_momento(inicial)
+                v.tocar(0.0, True)
+                v.cambiar_momento(final)
+                hechos = []
+                for i in range(1, 2 * len(GESTOS_DE_BOLSA) + 1):
+                    gesto, _texto, _familia = v.tocar(i * 3.0, True)
+                    hechos.append(gesto)
+                self.assertNotIn(restringido, hechos)
+                self.assertIn(aparece, hechos)
+
+    def test_los_solo_de_cada_momento(self):
+        self.assertEqual(("estornudo",), vida.SOLO_DE_DIA)
+        self.assertEqual(("luciernaga",), vida.SOLO_DE_NOCHE)
+
+    def test_la_espera_recorre_sus_gestos_en_cada_momento_sin_repetir(self):
+        for m in (momento.DIA, momento.NOCHE):
+            with self.subTest(momento=m):
+                v = vida.Vida(situacion=vida.LEYENDO, azar=_azar(45))
+                v.cambiar_momento(m)
+                hechos = [v.esperar(0.0)[0] for _ in range(18)]
+                self.assertEqual(18, len(set(hechos)))
+                self.assertIn("bailar", hechos)
+                self.assertNotIn("luciernaga", hechos)
+                self.assertNotIn("estornudo", hechos)
 
     def test_al_aire_no_saca_auriculares(self):
         v = vida.Vida(situacion=vida.AL_AIRE, azar=_azar(13))
@@ -373,6 +433,39 @@ class TestLargos(unittest.TestCase):
 
 
 class TestTextos(unittest.TestCase):
+
+    def test_de_noche_ningun_texto_nombra_el_sol_y_de_dia_ninguno_la_luna(self):
+        prohibido = {
+            momento.DIA: re.compile(r"\bluna\b", re.IGNORECASE),
+            momento.NOCHE: re.compile(r"\bsol\b", re.IGNORECASE),
+        }
+        for m in (momento.DIA, momento.NOCHE):
+            for gesto, frases in textos.TEXTOS.items():
+                for i in range(len(frases)):
+                    with self.subTest(momento=m, gesto=gesto, indice=i):
+                        texto = textos.texto_de_gesto(gesto, _Elige(i), m)
+                        self.assertNotRegex(texto, prohibido[m])
+            for situacion, frases in textos.FRASES_DE_SITUACION.items():
+                for i in range(len(frases)):
+                    with self.subTest(momento=m, situacion=situacion, indice=i):
+                        texto = textos.texto_de_situacion(
+                            situacion, _Elige(i), m)
+                        self.assertNotRegex(texto, prohibido[m])
+
+    def test_las_frases_de_noche_que_mencionaban_el_sol_dicen_la_luna(self):
+        self.assertEqual(
+            "La gran campanada de Guy enciende la luna. Caen hojas de los árboles.",
+            textos.texto_de_gesto("gran_campanada", _Elige(1), momento.NOCHE))
+        self.assertEqual(
+            "Guy abre las alas muy despacio, hasta tapar la luna.",
+            textos.texto_de_gesto("desplegar", _Elige(1), momento.NOCHE))
+        self.assertEqual(
+            "Guy tiene la luna a la espalda: el directo está al aire.",
+            textos.texto_de_situacion("al_aire", _Elige(0), momento.NOCHE))
+        self.assertEqual(
+            "Las nubes tapan la luna y truena a lo lejos. Guy se encoge de un "
+            "salto y después saca pecho.",
+            textos.texto_de_gesto("trueno", _Elige(0), momento.NOCHE))
 
     def test_los_textos_cubren_todos_los_gestos_y_las_situaciones(self):
         sin_texto = {"adormecerse", "dormirse"}

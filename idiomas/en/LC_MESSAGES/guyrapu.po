@@ -21196,3 +21196,23 @@ msgstr "Signed in. You can go back to the application."
 msgid "Sin título"
 msgstr "Untitled"
 
+#: guyrapu/ui/guy/textos.py
+msgid "La gran campanada de Guy enciende la luna. Caen hojas de los árboles."
+msgstr "Guy's great chime lights up the moon. Leaves fall from the trees."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy abre las alas muy despacio, hasta tapar la luna."
+msgstr "Guy opens his wings very slowly, until he covers the moon."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy tiene la luna a la espalda: el directo está al aire."
+msgstr "Guy has the moon at his back: the live stream is on air."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid ""
+"Las nubes tapan la luna y truena a lo lejos. Guy se encoge de un salto y "
+"después saca pecho."
+msgstr ""
+"Clouds cover the moon and thunder rolls in the distance. Guy ducks with a "
+"jump and then puffs out his chest."
+

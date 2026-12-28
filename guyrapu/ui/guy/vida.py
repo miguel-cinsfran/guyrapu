@@ -4,6 +4,7 @@
 import random
 
 from guyrapu.ui.guy import estados
+from guyrapu.ui.guy.momento import DIA
 from guyrapu.ui.guy.movimiento import ADORMILADO, DORMIDO, GESTOS
 from guyrapu.ui.guy.textos import texto_de_gesto, texto_de_situacion
 
@@ -14,6 +15,8 @@ AL_AIRE = "al_aire"
 TODO = "todo"
 AL_TOCAR = "al_tocar"
 NINGUNO = "ninguno"
+SOLO_DE_DIA = ("estornudo",)
+SOLO_DE_NOCHE = ("luciernaga",)
 
 _ESPERA = (
     "ladear", "mirar_atras", "acicalar_pecho", "acicalar_ala", "sacudirse",
@@ -68,6 +71,7 @@ class Vida:
                  ahora=0.0):
         self.situacion = situacion
         self.movimiento = movimiento
+        self.momento = DIA
         self.azar = azar if azar is not None else random.Random()
         self.sueno = "despierto"
         self._ultima = ahora
@@ -81,6 +85,14 @@ class Vida:
         self._mudo_anterior = False
         self._ultimo_festejo = None
 
+    def cambiar_momento(self, nuevo):
+        self.momento = nuevo
+
+    def _permitido(self, gesto):
+        if self.momento == DIA:
+            return gesto not in SOLO_DE_NOCHE
+        return gesto not in SOLO_DE_DIA
+
     def _salida(self, gesto, texto, familia):
         if gesto is not None:
             self._ultimo = gesto
@@ -89,18 +101,21 @@ class Vida:
         return gesto, texto, familia
 
     def _siguiente_de_bolsa(self):
-        if not self._bolsa:
-            permitidos = list(_BOLSA)
-            self.azar.shuffle(permitidos)
-            if (self._ultimo is not None and len(permitidos) > 1
-                    and permitidos[0] == self._ultimo):
-                permitidos[0], permitidos[1] = permitidos[1], permitidos[0]
-            self._bolsa = permitidos
-        if self._primero:
-            self._primero = False
-            self._bolsa.remove("cantar")
-            return "cantar"
-        return self._bolsa.pop(0)
+        while True:
+            if not self._bolsa:
+                permitidos = [g for g in _BOLSA if self._permitido(g)]
+                self.azar.shuffle(permitidos)
+                if (self._ultimo is not None and len(permitidos) > 1
+                        and permitidos[0] == self._ultimo):
+                    permitidos[0], permitidos[1] = permitidos[1], permitidos[0]
+                self._bolsa = permitidos
+                if self._primero:
+                    self._primero = False
+                    self._bolsa.remove("cantar")
+                    return "cantar"
+            gesto = self._bolsa.pop(0)
+            if self._permitido(gesto):
+                return gesto
 
     def _respuesta(self, gesto, primero, puede_sonar):
         familia = FAMILIA_DE_SONIDO[gesto]
@@ -110,15 +125,15 @@ class Vida:
             return None, familia
         self._mudo_anterior = False
         if self.azar.random() < .35:
-            texto = texto_de_situacion(self.situacion, self.azar)
+            texto = texto_de_situacion(self.situacion, self.azar, self.momento)
         else:
-            texto = texto_de_gesto(gesto, self.azar)
+            texto = texto_de_gesto(gesto, self.azar, self.momento)
         return texto, familia
 
     def responder(self, ahora=None):
         if ahora is not None:
             self._ultima = ahora
-        return texto_de_situacion(self.situacion, self.azar)
+        return texto_de_situacion(self.situacion, self.azar, self.momento)
 
     def tocar(self, ahora, puede_sonar=True, gesto=None):
         if gesto in LARGOS:
@@ -130,27 +145,30 @@ class Vida:
             if not self._toco_dormido:
                 self._toco_dormido = True
                 self._mudo_anterior = False
-                texto = texto_de_gesto("dormitar", self.azar)
+                texto = texto_de_gesto("dormitar", self.azar, self.momento)
                 return self._salida("dormitar", texto, None)
             self.sueno = "despierto"
             self._toco_dormido = False
             self._esperas_dormido = 0
             self._mudo_anterior = False
             return self._salida(
-                "despertar", texto_de_gesto("despertar", self.azar),
+                "despertar",
+                texto_de_gesto("despertar", self.azar, self.momento),
                 FAMILIA_DE_SONIDO["despertar"])
         if self.sueno == "adormilado":
             self.sueno = "despierto"
             self._esperas_dormido = 0
             self._mudo_anterior = False
             return self._salida(
-                "despertar", texto_de_gesto("despertar", self.azar),
+                "despertar",
+                texto_de_gesto("despertar", self.azar, self.momento),
                 FAMILIA_DE_SONIDO["despertar"])
         if len(self._toques) >= 4:
             self._toques = []
             self._mudo_anterior = False
             return self._salida(
-                "cosquillas", texto_de_gesto("cosquillas", self.azar),
+                "cosquillas",
+                texto_de_gesto("cosquillas", self.azar, self.momento),
                 FAMILIA_DE_SONIDO["cosquillas"])
         primero = self._primero
         gesto = self._siguiente_de_bolsa()
@@ -160,7 +178,7 @@ class Vida:
     def _siguiente_de_espera(self):
         while True:
             if not self._bolsa_espera:
-                permitidos = list(_ESPERA)
+                permitidos = [g for g in _ESPERA if self._permitido(g)]
                 if self.situacion in (AL_AIRE, LEYENDO):
                     permitidos.append("bailar")
                 self.azar.shuffle(permitidos)
@@ -171,6 +189,8 @@ class Vida:
                 self._bolsa_espera = permitidos
             while self._bolsa_espera:
                 gesto = self._bolsa_espera.pop(0)
+                if not self._permitido(gesto):
+                    continue
                 if (gesto == "bailar"
                         and self.situacion not in (AL_AIRE, LEYENDO)):
                     continue
