@@ -11,10 +11,11 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (
     filtros_microfono, nivel_microfono, prueba_microfono)
 from guyrapu.ui import (
-    escena_escucha, escena_filtros, fila_audio, gui_microfono,
+    escena_escucha, escena_filtros, fila_audio, fila_obs, gui_microfono,
     lista_acciones)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
+from guyrapu.ui.skin import filas
 from guyrapu.voice import sound_player
 
 # Traductores: fila de la pestaña Audio sin fuentes de OBS.
@@ -74,6 +75,7 @@ class PaginaAudio(wx.Panel):
         self.lst_audio = wx.ListBox(
             self, name=nombre_de_etiqueta(etiqueta))
         nombre_accesible(self.lst_audio, self.lst_audio.GetName())
+        filas.poner(self.lst_audio, self._fila_dibujada, compacta=True)
         self.lst_audio.SetMinSize((-1, 120))
         self.lista_vacia = lista_acciones.ListaConVacio(
             self.lst_audio, _(VACIO))
@@ -177,6 +179,12 @@ class PaginaAudio(wx.Panel):
         if indice is not None:
             return self._filas[indice]
         return None
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._filas):
+            return None
+        nombre, silenciada, filtros = self._filas[indice]
+        return fila_obs.audio(nombre, silenciada, filtros)
 
     def _indice_de(self, nombre):
         for indice, fila in enumerate(self._filas):

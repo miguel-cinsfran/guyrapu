@@ -40,6 +40,98 @@ def _registrar(nombre, clase, variante, armar):
     MUESTRAS.append((nombre, clase, variante, armar))
 
 
+NOMBRE_LARGO = "Panel de chat con un nombre bastante largo para la lista"
+TIPOS_MUESTRA = {
+    "Cámara": "cámara", "Juego": "captura de juego", "Mic/Aux": "audio",
+    NOMBRE_LARGO: "navegador", "Captura": "captura de juego",
+    "Aviso": "texto", "Chat en el vídeo": "navegador"}
+
+
+def _elementos_de_muestra():
+    """Cuatro escenas con fuentes de muestra, una oculta y una de nombre largo."""
+    def fuente(ident, nombre, indice, x, y, ancho, alto, alineacion,
+               visible=True):
+        return {"sceneItemId": ident, "sourceName": nombre,
+                "sceneItemIndex": indice, "sceneItemEnabled": visible,
+                "sceneItemTransform": {
+                    "positionX": x, "positionY": y, "width": ancho,
+                    "height": alto, "alignment": alineacion}}
+    return {
+        "Principal": (
+            fuente(1, "Cámara", 0, 800, 450, 1600, 900, 0),
+            fuente(2, "Juego", 1, 800, 450, 1600, 900, 0, False),
+            fuente(3, "Mic/Aux", 2, 1200, 450, 400, 100, 9),
+            fuente(4, NOMBRE_LARGO, 3, 1568, 882, 460, 620, 10)),
+        "Juego": (
+            fuente(5, "Captura", 0, 800, 450, 1600, 900, 0),
+            fuente(6, "Aviso", 1, 262, 262, 200, 100, 5)),
+        "Charla": (),
+        "Vertical": (fuente(7, "Chat en el vídeo", 0, 1568, 882, 460, 620, 10),),
+    }
+
+
+def _gestor_muestra():
+    """Gestor falso de las cuatro escenas, los tres audios y el perfil."""
+    from guyrapu.obs import obs_escena
+    from tests.test_gui_transmision import GestorFalso
+
+    elementos = _elementos_de_muestra()
+    gestor = GestorFalso()
+    gestor._cliente = object()
+    gestor.perfil = "Casa"
+    gestor.escenas = lambda parada=None: tuple(elementos)
+    gestor.escena_al_aire = lambda parada=None: "Principal"
+    gestor.elementos = lambda escena, parada=None: list(elementos.get(escena, ()))
+    gestor.fuentes = lambda escena, parada=None: obs_escena.nombres_de_escena(
+        elementos.get(escena, ()))
+    gestor.filas_escena = lambda escena=None, parada=None: (
+        obs_escena.filas_de_escena(elementos.get(escena or "Principal", ()),
+                                   1600, 900, TIPOS_MUESTRA,
+                                   al_aire=escena == "Principal"))
+    gestor.fuentes_audio = lambda parada=None: (
+        "Mic/Aux", "Audio del escritorio", "Música")
+    gestor.silenciada = lambda fuente, parada=None: fuente == "Música"
+    return gestor
+
+
+def _obs_conectada(datos):
+    from guyrapu.obs import filtros_microfono, perfiles_obs
+    from guyrapu.ui import escena_pagina_fuentes, obs_ventana
+    from tests.test_gui_transmision import PrincipalFalsa
+
+    sembrar_grabaciones(datos)
+    filtros = {
+        "Mic/Aux": (
+            {"filterKind": filtros_microfono.TIPO_RUIDO,
+             "filterEnabled": True},
+            {"filterKind": filtros_microfono.TIPO_GANANCIA,
+             "filterEnabled": True, "filterSettings": {"db": 6}}),
+        "Audio del escritorio": (), "Música": ()}
+
+    def en_hilo(self, funcion, al_terminar=None):
+        self._terminar(funcion(), al_terminar)
+
+    pendientes = (
+        (obs_ventana.OperacionesObs, "en_hilo", en_hilo),
+        (obs_ventana.obs_lanzador, "asegurar_obs", lambda *a, **k: False),
+        (obs_ventana.wx, "CallAfter", lambda *a, **k: None),
+        (obs_ventana, "anunciar", mock.Mock()),
+        (filtros_microfono, "leer_filtros_de",
+         lambda nombres: {n: filtros.get(n, ()) for n in nombres}),
+        (filtros_microfono, "leer_filtros", lambda n: filtros.get(n, ())),
+        (perfiles_obs, "listar_perfiles", mock.Mock(
+            return_value=(["Casa", "Grabación", "Vertical"], "Casa"))),
+        (escena_pagina_fuentes.chat_en_video.overlay_servidor,
+         "esta_encendido", lambda: False),
+    )
+    for objeto, nombre, valor in pendientes:
+        datos.pila.enter_context(mock.patch.object(objeto, nombre, valor))
+    config = {"tiktok_usuario": "", "obs_microfono": "Mic/Aux",
+              "perfil_horizontal": "Casa", "perfil_grabar": "Grabación"}
+    return obs_ventana.VentanaObs(
+        None, PrincipalFalsa(config), gestor=_gestor_muestra())
+
+
 def _ajustes():
     from guyrapu.obs import ajustes_perfil
 
@@ -270,6 +362,7 @@ def _nombre_perfil(datos):
         None, con_orientacion=True, accion="C&rear")
 
 
+_registrar("obs_conectado", "VentanaObs", "conectada", _obs_conectada)
 _registrar("ajustes_perfil", "DialogoAjustesPerfil", "con_datos",
            _ajustes_perfil)
 _registrar("usos_perfil", "DialogoUsosPerfil", "con_datos", _usos_perfil)

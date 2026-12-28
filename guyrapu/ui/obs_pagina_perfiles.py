@@ -15,7 +15,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import codificadores_obs, obs_cliente, perfiles_obs
 from guyrapu.obs import salidas_audio
 from guyrapu.obs import usos_perfil
-from guyrapu.ui import botonera, tema
+from guyrapu.ui import botonera, fila_obs, tema
 from guyrapu.ui import confirmar
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.dialogo_ajustes_perfil import DialogoAjustesPerfil
@@ -24,6 +24,7 @@ from guyrapu.ui.dialogo_nombre_perfil_obs import DialogoNombrePerfil
 from guyrapu.ui.dialogo_usos_perfil import DialogoUsosPerfil
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
+from guyrapu.ui.skin import filas
 
 # Traductores: fila sin perfiles en OBS; «Nuevo…» es el botón de la página.
 VACIO = N_(
@@ -51,9 +52,10 @@ class PaginaPerfiles(wx.Panel):
         exterior = wx.BoxSizer(wx.VERTICAL)
         caja = wx.BoxSizer(wx.VERTICAL)
         self.lista = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL,
+            self, style=filas.estilo(),
             name=_("Perfiles de OBS"))
         nombre_accesible(self.lista, _("Perfiles de OBS"))
+        filas.poner(self.lista, self._fila_dibujada, compacta=True)
         caja.Add(self.lista, 1, wx.EXPAND)
         etiquetas = self._etiquetas()
         self._crear_lista_acciones(etiquetas)
@@ -135,6 +137,13 @@ class PaginaPerfiles(wx.Panel):
     def _etiqueta(self, nombre):
         usos = usos_perfil.usos_de(nombre, self._config)
         return usos_perfil.etiqueta_fila(nombre, nombre == self._actual, usos)
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._perfiles):
+            return None
+        nombre = self._perfiles[indice]
+        usos = usos_perfil.usos_de(nombre, self._config)
+        return fila_obs.perfil(nombre, nombre == self._actual, usos)
 
     def fijar(self, perfiles, actual, foco=None):
         """Pone la lista que se leyó de OBS y elige el perfil afectado."""

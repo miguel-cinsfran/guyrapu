@@ -21,11 +21,12 @@ def texto(nombre, silenciada, filtros):
     otros activos que la app no ofrece, se resumen al final.
     """
     partes = [nombre, _("silenciada") if silenciada else _("activa")]
-    partes.extend(_filtros(filtros))
+    partes.extend(filtros_de(filtros))
     return ", ".join(partes)
 
 
-def _filtros(filtros):
+def filtros_de(filtros):
+    """Nombres de los filtros activos de la fuente."""
     filtros = list(filtros or ())
     estado = filtros_microfono.estado_de(filtros)
     nombres = []

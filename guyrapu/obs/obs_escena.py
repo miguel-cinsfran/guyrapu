@@ -149,9 +149,10 @@ class FilaFuente:
     tipo: str = ""
     posicion: str = ""
     tamano: str = ""
+    detalle: str = ""
 
 
-def _texto_sin_imagen(nombre, tipo, visible, al_aire) -> tuple:
+def _partes_sin_imagen(nombre, tipo, visible, al_aire) -> list:
     """La fuente no muestra imagen: no se le inventa posición ni tamaño."""
     if not visible:
         estado = _("oculta")
@@ -163,7 +164,7 @@ def _texto_sin_imagen(nombre, tipo, visible, al_aire) -> tuple:
     if tipo and str(tipo).casefold() != nombre.casefold():
         partes.append(str(tipo))
     partes.append(estado)
-    return ", ".join(partes), "", ""
+    return partes
 
 
 def _problema_de(elemento, rect, delanteros, lienzo_ancho, lienzo_alto) -> str:
@@ -193,8 +194,8 @@ def _problema_de(elemento, rect, delanteros, lienzo_ancho, lienzo_alto) -> str:
     return problema
 
 
-def _texto_fuente(elemento, rect, delanteros, lienzo_ancho,
-                  lienzo_alto, tipos) -> tuple:
+def _partes_fuente(elemento, rect, delanteros, lienzo_ancho,
+                   lienzo_alto, tipos) -> tuple:
     nombre = str(elemento.get("sourceName") or _("sin nombre"))
     tipo = (tipos or {}).get(nombre, "")
     if rect is None or not lienzo_ancho or not lienzo_alto:
@@ -215,7 +216,7 @@ def _texto_fuente(elemento, rect, delanteros, lienzo_ancho,
         partes.append(tamano)
     if not problema:
         partes.append(_("visible"))
-    return ", ".join(partes), posicion, tamano
+    return partes, posicion, tamano
 
 
 def _filas_base(elementos, lienzo_ancho, lienzo_alto, tipos,
@@ -232,13 +233,15 @@ def _filas_base(elementos, lienzo_ancho, lienzo_alto, tipos,
         tipo = (tipos or {}).get(nombre, "")
         visible = _visible(elemento)
         if medida is not None and not medida.tiene_imagen:
-            texto, posicion, tamano = _texto_sin_imagen(
-                nombre, tipo, visible, al_aire)
+            partes = _partes_sin_imagen(nombre, tipo, visible, al_aire)
+            posicion, tamano = "", ""
         else:
-            texto, posicion, tamano = _texto_fuente(
+            partes, posicion, tamano = _partes_fuente(
                 elemento, rect, delanteros, lienzo_ancho, lienzo_alto, tipos)
+        texto = ", ".join(partes)
+        detalle = ", ".join(partes[1:])
         bloqueada = bool(elemento.get("sceneItemLocked", False))
-        filas.append((nombre, texto, visible, bloqueada, tipo,
+        filas.append((nombre, texto, detalle, visible, bloqueada, tipo,
                       posicion, tamano))
         if visible and rect is not None:
             delanteros.append((nombre, rect))
@@ -253,13 +256,16 @@ def filas_de_escena(elementos, lienzo_ancho, lienzo_alto, tipos,
     bloqueada, se agrega «posición bloqueada» al final. Fuera del aire, una
     captura que OBS no dibuja queda sin medir porque no está al aire.
     """
+    bloqueo = f", {_('posición bloqueada')}"
     return tuple(
         FilaFuente(
             nombre=nombre,
-            texto=texto + (f", {_('posición bloqueada')}" if bloqueada else ""),
+            texto=texto + (bloqueo if bloqueada else ""),
             visible=visible, bloqueada=bloqueada, tipo=tipo,
-            posicion=posicion, tamano=tamano)
-        for nombre, texto, visible, bloqueada, tipo, posicion, tamano
+            posicion=posicion, tamano=tamano,
+            detalle=detalle + (bloqueo if bloqueada else ""))
+        for nombre, texto, detalle, visible, bloqueada, tipo, posicion,
+        tamano
         in _filas_base(elementos, lienzo_ancho, lienzo_alto, tipos, al_aire))
 
 

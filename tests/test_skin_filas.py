@@ -83,7 +83,8 @@ class _Base(unittest.TestCase):
         self.app = app_de_prueba()
 
     def _dialogo_lista(self, textos, funcion=None, estilo=wx.LB_SINGLE,
-                       tamano=(420, 260), puntos=12, negrita=False):
+                       tamano=(420, 260), puntos=12, negrita=False,
+                       compacta=False):
         dialogo = wx.Dialog(None, title="Lista", size=tamano,
                             name="DialogoListaFilas")
         self.addCleanup(destruir, dialogo)
@@ -93,7 +94,7 @@ class _Base(unittest.TestCase):
                            name="Lista")
         tema.poner_fuente_de_lista(lista, puntos)
         if funcion is not None:
-            filas.poner(lista, funcion, negrita=negrita)
+            filas.poner(lista, funcion, negrita=negrita, compacta=compacta)
         vs.Add(lista, 1, wx.EXPAND | wx.ALL, 8)
         panel.SetSizer(vs)
         marco = wx.BoxSizer(wx.VERTICAL)
@@ -381,6 +382,98 @@ class TestVentanaChat(_Base):
             lambda indice: Fila("Un texto larguísimo"))
         self._vestir(dialogo)
         self.assertLessEqual(lista.GetMinSize().width, 2)
+
+
+class TestFilasCompactas(_Base):
+
+    def test_la_fila_compacta_va_en_un_renglon_con_nombre_negrita(self):
+        dialogo, _panel, lista = self._dialogo_lista(
+            ["Escena larga, escena actual, 3 fuentes"],
+            lambda indice: Fila("Escena larga", "3 fuentes", "", "",
+                                "acento", "Escena actual"),
+            tamano=(640, 220), compacta=True)
+        self._vestir(dialogo)
+        lista.SetSelection(wx.NOT_FOUND)
+        with mock.patch.object(
+                letra, "fuente_en_puntos",
+                wraps=letra.fuente_en_puntos) as fuente:
+            imagen = _capturar(lista)
+        alto = _alto_item(lista)
+        llamadas = [llamada.args for llamada in fuente.call_args_list
+                    if len(llamada.args) > 1]
+        self.assertTrue(any(negrita for _puntos, negrita in llamadas))
+        caja_acento = _caja_color(
+            imagen, _T.accent, 10,
+            (0, 0, imagen.GetWidth(), alto))
+        caja_gris = _caja_color(
+            imagen, _T.dim, 30,
+            (0, 0, imagen.GetWidth(), alto))
+        self.assertIsNotNone(caja_acento)
+        self.assertIsNotNone(caja_gris)
+        centro_acento = (caja_acento[1] + caja_acento[3]) / 2
+        centro_gris = (caja_gris[1] + caja_gris[3]) / 2
+        self.assertLess(abs(centro_acento - centro_gris), 6)
+
+    def test_p4_la_lista_compacta_conserva_el_alto_de_hoy(self):
+        dialogo, _panel, compacta = self._dialogo_lista(
+            ["Uno, detalle, nota"],
+            lambda indice: Fila("Uno", "detalle", "", "", "", "nota"),
+            compacta=True)
+        self._vestir(dialogo)
+        plano_dialogo, _panel2, plana = self._dialogo_lista(
+            ["Uno, detalle, nota"])
+        self._vestir(plano_dialogo)
+        self.assertEqual(_alto_item(compacta), _alto_item(plana))
+        self.assertEqual(
+            compacta.GetClientSize().height // _alto_item(compacta),
+            plana.GetClientSize().height // _alto_item(plana))
+
+    def test_se_acorta_primero_el_detalle_y_despues_el_principal(
+            self):
+        principal = "Principal con un nombre larguísimo para la lista"
+        detalle = "Un detalle larguísimo que no entra en el renglón"
+        nota = "Nota"
+        derecha = "12:00"
+        for ancho, acorta_principal in ((600, False), (150, True)):
+            with self.subTest(ancho=ancho):
+                dialogo, _panel, lista = self._dialogo_lista(
+                    ["texto de la lista"],
+                    lambda indice: Fila(principal, detalle, derecha, "",
+                                        "acento", nota),
+                    tamano=(ancho, 220), compacta=True)
+                self._vestir(dialogo)
+                original = filas._acortar
+                llamadas = []
+
+                def acortar(dc, texto, espacio):
+                    resultado = original(dc, texto, espacio)
+                    llamadas.append((texto, espacio, resultado))
+                    return resultado
+
+                with mock.patch.object(filas, "_acortar", acortar):
+                    _capturar(lista)
+                textos = [llamada[0] for llamada in llamadas]
+                self.assertEqual(textos, [detalle, principal])
+                self.assertNotIn(nota, textos)
+                self.assertNotIn(derecha, textos)
+                resultado_detalle = llamadas[0][2]
+                resultado_principal = llamadas[1][2]
+                self.assertNotEqual(resultado_detalle, detalle)
+                if acorta_principal:
+                    self.assertNotEqual(resultado_principal, principal)
+                else:
+                    self.assertEqual(resultado_principal, principal)
+
+    def test_sin_compacta_la_lista_conserva_su_alto(self):
+        dialogo, _panel, lista = self._dialogo_lista(
+            ["Uno, detalle, nota"],
+            lambda indice: Fila("Uno", "detalle", "", "", "", "nota"))
+        self._vestir(dialogo)
+        self.assertFalse(filas.compacta(lista))
+        self.assertEqual(_alto_item(lista), filas.alto(lista))
+        plano_dialogo, _panel2, plana = self._dialogo_lista(["Uno"])
+        self._vestir(plano_dialogo)
+        self.assertGreater(_alto_item(lista), _alto_item(plana))
 
 
 class TestFilasTabla(_Base):

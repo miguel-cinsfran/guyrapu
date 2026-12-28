@@ -21428,3 +21428,18 @@ msgstr "One destination is missing"
 msgid "Faltan {n} destinos"
 msgstr "{n} destinations are missing"
 
+#. Traductores: nota de la escena que está al aire en el Panel de OBS.
+#: guyrapu/ui/fila_obs.py
+msgid "Escena actual"
+msgstr "Current scene"
+
+#. Traductores: nota de una fuente de audio silenciada en el Panel de OBS.
+#: guyrapu/ui/fila_obs.py
+msgid "Silenciada"
+msgstr "Muted"
+
+#. Traductores: nota del perfil de OBS que está en uso en el Panel de OBS.
+#: guyrapu/ui/fila_obs.py
+msgid "En uso"
+msgstr "In use"
+

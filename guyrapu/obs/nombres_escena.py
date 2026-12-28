@@ -10,16 +10,20 @@ NOMBRE_VACIO = "vacio"
 NOMBRE_REPETIDO = "repetido"
 
 
+def detalle_de_fila(cantidad) -> str:
+    """Cuántas fuentes tiene la escena, para el detalle de la fila."""
+    if cantidad:
+        return ngettext("{n} fuente", "{n} fuentes", cantidad).format(
+            n=cantidad)
+    return _("sin fuentes")
+
+
 def texto_de_fila(nombre, cantidad, actual=False) -> str:
     """La fila de la lista: nombre, si es la actual y cuántas fuentes tiene."""
     partes = [nombre]
     if actual:
         partes.append(_("escena actual"))
-    if cantidad:
-        partes.append(ngettext("{n} fuente", "{n} fuentes", cantidad).format(
-            n=cantidad))
-    else:
-        partes.append(_("sin fuentes"))
+    partes.append(detalle_de_fila(cantidad))
     return ", ".join(partes)
 
 

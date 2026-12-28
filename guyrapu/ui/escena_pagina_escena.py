@@ -12,11 +12,12 @@ from guyrapu.obs import escenas_obs
 from guyrapu.obs import nombres_escena
 from guyrapu.obs import obs_estado
 from guyrapu.ui import (
-    confirmar, escena_menu_escena, escena_version_vertical, tema)
+    confirmar, escena_menu_escena, escena_version_vertical, fila_obs, tema)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.escena_pagina_fuentes import PaginaFuentes
 from guyrapu.ui.lista_acciones import ListaConAcciones
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
+from guyrapu.ui.skin import filas
 
 # Traductores: fila sin escenas; «Agregar escena…» es el botón de la página.
 VACIO = N_(
@@ -56,6 +57,7 @@ class PaginaEscena(wx.Panel):
         self.lst_escenas = wx.ListBox(
             self, name=nombre_de_etiqueta(_("&Escenas:")))
         nombre_accesible(self.lst_escenas, self.lst_escenas.GetName())
+        filas.poner(self.lst_escenas, self._fila_dibujada, compacta=True)
         self.lst_escenas.SetMinSize((-1, 120))
         caja.Add(self.rotulo_escenas, 0)
         caja.AddSpacer(4)
@@ -105,6 +107,12 @@ class PaginaEscena(wx.Panel):
             nombres_escena.texto_de_fila(nombre, cantidad,
                                          nombre == self._al_aire)
             for nombre, cantidad in self._escenas]
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._escenas):
+            return None
+        nombre, cantidad = self._escenas[indice]
+        return fila_obs.escena(nombre, cantidad, nombre == self._al_aire)
 
     def _seleccionar(self, escena):
         indice = next(

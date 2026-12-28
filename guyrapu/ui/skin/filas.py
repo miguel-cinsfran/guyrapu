@@ -22,10 +22,11 @@ class Fila(NamedTuple):
     nota: str = ""
 
 
-def poner(lista, funcion, negrita=False) -> None:
+def poner(lista, funcion, negrita=False, compacta=False) -> None:
     """Guarda en la lista o tabla la función que arma la fila de cada índice."""
     setattr(lista, "_fila_skin", funcion)
     setattr(lista, "_fila_negrita", bool(negrita))
+    setattr(lista, "_fila_compacta", bool(compacta))
 
 
 def funcion(lista):
@@ -36,6 +37,11 @@ def funcion(lista):
 def titulo_negrita(lista) -> bool:
     """Si el título de las filas va siempre en negrita."""
     return bool(getattr(lista, "_fila_negrita", False))
+
+
+def compacta(lista) -> bool:
+    """Si la lista dibuja cada fila en un renglón."""
+    return bool(getattr(lista, "_fila_compacta", False))
 
 
 def estilo():
@@ -52,7 +58,13 @@ def _fuente(w, bajada, negrita=False):
 
 
 def alto(w) -> int:
-    """El alto de dos renglones de la lista más 8 de aire."""
+    """El alto de dos renglones de la lista más 8 de aire.
+
+    En una lista compacta, el alto de un renglón que ya tenía sin fila.
+    """
+    if compacta(w):
+        from guyrapu.ui.skin import listas
+        return max(w.FromDIP(30), listas._enviar(w, 0x1A1, 0, None))
     dc = wx.ClientDC(w)
     dc.SetFont(_fuente(w, 0))
     return 2 * dc.GetCharHeight() + w.FromDIP(8)
@@ -149,6 +161,53 @@ def _detalle(w, dc, fila, y, linea, tamano) -> None:
                  wx.ALIGN_CENTER_VERTICAL)
 
 
+def _pintar_compacta(w, dc, fila, x, fin, y, linea, tinta) -> None:
+    d = w.FromDIP
+    if fila.marca:
+        dc.DrawBitmap(
+            iconos_fila.icono(fila.marca, tinta, d(16)),
+            x, y + (linea - d(16)) // 2, True)
+        x += d(16) + d(6)
+    disponible = max(0, fin - x)
+    fuente_nota = _fuente(w, 2, fila.tono == "dinero")
+    fuente_principal = _fuente(w, 1, True)
+    dc.SetFont(fuente_nota)
+    ancho_nota = dc.GetTextExtent(fila.nota).x if fila.nota else 0
+    libre = max(0, disponible - (d(8) + ancho_nota if fila.nota else 0))
+    dc.SetFont(fuente_principal)
+    ancho_principal = dc.GetTextExtent(fila.principal).x
+    if fila.detalle:
+        dc.SetFont(fuente_nota)
+        limite = max(0, libre - ancho_principal - d(12))
+        detalle = _acortar(dc, fila.detalle, limite)
+        ancho_detalle = dc.GetTextExtent(detalle).x if detalle else 0
+    else:
+        detalle, ancho_detalle = "", 0
+    dc.SetFont(fuente_principal)
+    principal = _acortar(
+        dc, fila.principal,
+        max(0, libre - (d(12) + ancho_detalle if detalle else 0)))
+    ancho_principal = dc.GetTextExtent(principal).x if principal else 0
+    dc.SetTextForeground(_T.text)
+    if principal:
+        dc.DrawLabel(principal, wx.Rect(x, y, ancho_principal + 2, linea),
+                     wx.ALIGN_CENTER_VERTICAL)
+    x += ancho_principal
+    if fila.nota:
+        x += d(8)
+        dc.SetFont(fuente_nota)
+        dc.SetTextForeground(tinta)
+        dc.DrawLabel(fila.nota, wx.Rect(x, y, ancho_nota + 2, linea),
+                     wx.ALIGN_CENTER_VERTICAL)
+        x += ancho_nota
+    if detalle:
+        x += d(12)
+        dc.SetFont(fuente_nota)
+        dc.SetTextForeground(_T.dim)
+        dc.DrawLabel(detalle, wx.Rect(x, y, ancho_detalle + 2, linea),
+                     wx.ALIGN_CENTER_VERTICAL)
+
+
 def pintar(w, dc, gc, tamano, rect, elegida, fila) -> None:
     """Dibuja una fila con tono, marca, nombre, nota, hora y detalle."""
     alto_fila = rect.bottom - rect.top
@@ -156,6 +215,12 @@ def pintar(w, dc, gc, tamano, rect, elegida, fila) -> None:
     _fondo(w, gc, rect, tamano, alto_fila, fondo, franja, elegida)
     dc.SetFont(_fuente(w, 0))
     linea = dc.GetCharHeight()
+    if compacta(w):
+        y = rect.top + (alto_fila - linea) // 2
+        color_hora = _T.text if fila.tono else _T.dim
+        fin = _derecha(w, dc, fila, y, linea, tamano, color_hora)
+        _pintar_compacta(w, dc, fila, w.FromDIP(14), fin, y, linea, tinta)
+        return
     if fila.detalle:
         y = rect.top + (alto_fila - 2 * linea) // 2
         y_detalle = y + linea

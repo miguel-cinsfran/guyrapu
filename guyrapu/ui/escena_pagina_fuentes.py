@@ -13,10 +13,11 @@ from guyrapu.obs import (
     obs_disposicion, ultimo_diseno)
 from guyrapu.ui import (
     confirmar, disenos_nombres, escena_acciones_fuente, escena_agregar_fuente,
-    escena_disenos, escena_menu_fuente, escena_version_vertical,
+    escena_disenos, escena_menu_fuente, escena_version_vertical, fila_obs,
     lista_acciones)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
+from guyrapu.ui.skin import filas
 
 # Traductores: fila de una escena sin fuentes; «Agregar fuente…» es el botón.
 VACIO = N_(
@@ -66,6 +67,7 @@ class PaginaFuentes(wx.Panel):
         self.lst_fuentes = wx.ListBox(
             self, name=nombre_de_etiqueta(_("&Fuentes:")))
         nombre_accesible(self.lst_fuentes, self.lst_fuentes.GetName())
+        filas.poner(self.lst_fuentes, self._fila_dibujada, compacta=True)
         self.lst_fuentes.SetMinSize((-1, 120))
         self.lista_vacia = lista_acciones.ListaConVacio(
             self.lst_fuentes, _(VACIO))
@@ -118,6 +120,11 @@ class PaginaFuentes(wx.Panel):
         if indice is not None:
             return self._filas[indice]
         return None
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._filas):
+            return None
+        return fila_obs.fuente(self._filas[indice])
 
     def _escena(self):
         return self._escena_elegida()
