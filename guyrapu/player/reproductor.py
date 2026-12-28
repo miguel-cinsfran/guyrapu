@@ -755,8 +755,7 @@ class ReproductorPanel(wx.Panel):
     # ── Botones ocultables (interruptor / menú) ───────────────────────────────
 
     def _etiqueta_toggle(self) -> str:
-        return (_("Ocultar botones del reproductor") if self._botones_visibles
-                else _("Mostrar botones del reproductor"))
+        return acomodo_principal.etiqueta_alternador(self._botones_visibles)
 
     def botones_visibles(self) -> bool:
         return self._botones_visibles
@@ -768,7 +767,8 @@ class ReproductorPanel(wx.Panel):
         if sizer is None or not hasattr(self, "_fila_botones"):
             return
         sizer.Show(self._fila_botones, self._botones_visibles, recursive=True)
-        self.btn_toggle_botones.SetLabel(self._etiqueta_toggle())
+        acomodo_principal.rotular_alternador(
+            self.btn_toggle_botones, self._botones_visibles)
         self.Layout()
 
     def set_botones_visibles(self, visibles: bool) -> None:

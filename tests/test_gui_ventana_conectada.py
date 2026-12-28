@@ -64,13 +64,33 @@ class TestVentanaConectadaFabrica(unittest.TestCase):
         }
         return datos
 
-    def test_lista_muestra_al_menos_seis_filas(self):
+    def test_para_mostrar_mas_filas_no_se_sale_de_la_pantalla(self):
+        frame = self._ventana()
+        frame.SetPosition((0, 0))
+        with mock.patch.object(gui.wx, "Display") as pantalla:
+            pantalla.return_value.GetClientArea.return_value = \
+                gui.wx.Rect(0, 0, 1366, 705)
+            datos = self._medir(frame)
+        self.assertLessEqual(datos["marco"][1], 705)
+
+    def test_el_boton_del_reproductor_va_corto_y_se_lee_entero(self):
+        rep = self._ventana()._rep_panel
+        boton = rep.btn_toggle_botones
+        for visibles, corto, entero in (
+                (True, "Ocultar botones", "Ocultar botones del reproductor"),
+                (False, "Mostrar botones", "Mostrar botones del reproductor")):
+            with self.subTest(visibles=visibles):
+                rep.set_botones_visibles(visibles)
+                self.assertEqual(boton._rotulo_visible, corto)
+                self.assertEqual(boton.GetLabel(), entero)
+
+    def test_lista_muestra_al_menos_cinco_filas(self):
         for ancho in (gui.ANCHO_DEFECTO, 860):
             with self.subTest(ancho=ancho):
                 frame = self._ventana()
                 datos = self._medir(frame, ancho)
                 self.assertGreaterEqual(
-                    datos["filas"], 6,
+                    datos["filas"], 5,
                     f"filas={datos['filas']} marco={datos['marco']} "
                     f"cuaderno={datos['cuaderno']} lista={datos['lista']}")
 

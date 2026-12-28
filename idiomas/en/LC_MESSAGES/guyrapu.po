@@ -2243,6 +2243,32 @@ msgstr "Play startup sound"
 msgid "Guardar un registro detallado para diagnosticar errores"
 msgstr "Save a detailed log for diagnosing errors"
 
+#: guyrapu/core/ajustes_categorias/guy.py guyrapu/ui/preferencias_guy.py
+msgid "Mostrar a Guy"
+msgstr "Show Guy"
+
+#: guyrapu/core/ajustes_categorias/guy.py guyrapu/ui/preferencias_guy.py
+msgid "Movimientos"
+msgstr "Movements"
+
+#. Traductores: nombre accesible de la lista de sonidos.
+#: guyrapu/core/ajustes_categorias/guy.py guyrapu/core/categorias_preferencias.py
+#: guyrapu/ui/preferencias_guy.py guyrapu/ui/preferencias_sonidos.py
+msgid "Sonidos"
+msgstr "Sounds"
+
+#: guyrapu/core/ajustes_categorias/guy.py
+msgid "Anunciar lo que hace por su cuenta"
+msgstr "Announce what he does on his own"
+
+#: guyrapu/core/ajustes_categorias/guy.py
+msgid "Sonido ambiente del monte"
+msgstr "Ambient sound of the hills"
+
+#: guyrapu/core/ajustes_categorias/guy.py guyrapu/ui/preferencias_guy.py
+msgid "Volumen del ambiente"
+msgstr "Ambient volume"
+
 #: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
 msgid "Proveedor"
 msgstr "Provider"
@@ -2439,7 +2465,7 @@ msgstr "Play audio automatically on connect"
 msgid "Reproducir solo el audio, sin imagen"
 msgstr "Play sound only, without the picture"
 
-#: guyrapu/core/ajustes_categorias/reproductor.py guyrapu/player/reproductor.py
+#: guyrapu/core/ajustes_categorias/reproductor.py guyrapu/ui/acomodo_principal.py
 msgid "Mostrar botones del reproductor"
 msgstr "Show player buttons"
 
@@ -2703,6 +2729,7 @@ msgstr "List only"
 
 #. Traductores: familia de los sonidos de algo que se apaga o se detiene.
 #: guyrapu/core/avisos_tiktok.py guyrapu/core/eventos_sonido.py
+#: guyrapu/ui/fila_restream.py
 msgid "Desactivado"
 msgstr "Off"
 
@@ -2714,10 +2741,12 @@ msgstr "General"
 msgid "Interfaz"
 msgstr "Interface"
 
-#. Traductores: nombre accesible de la lista de sonidos.
-#: guyrapu/core/categorias_preferencias.py guyrapu/ui/preferencias_sonidos.py
-msgid "Sonidos"
-msgstr "Sounds"
+#. Traductores: familia de los sonidos de Guy, la mascota, un pájaro campana.
+#. Traductores: nombre propio de la mascota.
+#: guyrapu/core/categorias_preferencias.py guyrapu/core/eventos_sonido.py
+#: guyrapu/ui/guy/boton.py
+msgid "Guy"
+msgstr "Guy"
 
 #: guyrapu/core/categorias_preferencias.py
 msgid "Atajos"
@@ -2864,12 +2893,6 @@ msgstr "Indicators"
 #: guyrapu/core/eventos_sonido.py
 msgid "Aplicación"
 msgstr "Application"
-
-#. Traductores: familia de los sonidos de Guy, la mascota, un pájaro campana.
-#. Traductores: nombre propio de la mascota.
-#: guyrapu/core/eventos_sonido.py guyrapu/ui/guy/boton.py
-msgid "Guy"
-msgstr "Guy"
 
 #: guyrapu/core/eventos_sonido.py
 msgid "Acción completada"
@@ -4457,7 +4480,8 @@ msgstr "{hechos} of {total} videos"
 #. duración.
 #: guyrapu/downloads/textos_busqueda.py guyrapu/player/reproductor.py
 #: guyrapu/restream/eventos.py guyrapu/ui/buscador_filtros.py
-#: guyrapu/ui/restream_pagina_eventos.py guyrapu/ui/riel_estado.py
+#: guyrapu/ui/fila_restream.py guyrapu/ui/restream_pagina_eventos.py
+#: guyrapu/ui/riel_estado.py
 msgid "En directo"
 msgstr "Live"
 
@@ -8525,10 +8549,6 @@ msgid "Guyrapu grabación"
 msgstr "Guyrapu recording"
 
 #: guyrapu/obs/nombres_escena.py
-msgid "escena actual"
-msgstr "current scene"
-
-#: guyrapu/obs/nombres_escena.py
 #, python-brace-format
 msgid "{n} fuente"
 msgid_plural "{n} fuentes"
@@ -8538,6 +8558,10 @@ msgstr[1] "{n} sources"
 #: guyrapu/obs/nombres_escena.py
 msgid "sin fuentes"
 msgstr "no sources"
+
+#: guyrapu/obs/nombres_escena.py
+msgid "escena actual"
+msgstr "current scene"
 
 #: guyrapu/obs/nombres_escena.py
 #, python-brace-format
@@ -10337,10 +10361,6 @@ msgstr ""
 "Shortcuts work whether they are shown or not."
 
 #: guyrapu/player/reproductor.py
-msgid "Ocultar botones del reproductor"
-msgstr "Hide player buttons"
-
-#: guyrapu/player/reproductor.py
 msgid "Botones del reproductor visibles"
 msgstr "Player buttons shown"
 
@@ -10969,6 +10989,18 @@ msgstr "Could not translate. The original message will be read."
 #: guyrapu/translation/proveedores/google.py
 msgid "Google, sin clave"
 msgstr "Google, without a key"
+
+#: guyrapu/ui/acomodo_principal.py
+msgid "Ocultar botones del reproductor"
+msgstr "Hide player buttons"
+
+#: guyrapu/ui/acomodo_principal.py
+msgid "Ocultar botones"
+msgstr "Hide buttons"
+
+#: guyrapu/ui/acomodo_principal.py
+msgid "Mostrar botones"
+msgstr "Show buttons"
 
 #: guyrapu/ui/agregar_camara.py
 msgid "Windows no tiene ninguna cámara disponible para OBS."
@@ -11911,7 +11943,8 @@ msgid "En cualquier parte del mensaje"
 msgstr "Anywhere in the message"
 
 #: guyrapu/ui/comando_cuadro.py guyrapu/ui/escena_disenos_opciones.py
-#: guyrapu/ui/meta_cuadro.py guyrapu/ui/seccion_contenido.py
+#: guyrapu/ui/meta_cuadro.py guyrapu/ui/preferencias_guy.py
+#: guyrapu/ui/seccion_contenido.py
 msgid "Ninguno"
 msgstr "None"
 
@@ -14900,6 +14933,11 @@ msgstr "Followed the channel"
 msgid "Compartió el directo"
 msgstr "Shared the live stream"
 
+#. Traductores: nota de la fila de un clip en grabaciones.
+#: guyrapu/ui/fila_grabacion.py
+msgid "Clip"
+msgstr "Clip"
+
 #. Traductores: nota de la fila de un directo en el historial.
 #: guyrapu/ui/fila_historial.py guyrapu/ui/gui_transmision.py
 msgid "Directo"
@@ -14926,6 +14964,53 @@ msgstr "Paused"
 msgctxt "fila de música"
 msgid "Sonando"
 msgstr "Playing"
+
+#. Traductores: nota de la escena que está al aire en el Panel de OBS.
+#: guyrapu/ui/fila_obs.py
+msgid "Escena actual"
+msgstr "Current scene"
+
+#. Traductores: nota de una fuente de audio silenciada en el Panel de OBS.
+#: guyrapu/ui/fila_obs.py
+msgid "Silenciada"
+msgstr "Muted"
+
+#. Traductores: nota del perfil de OBS que está en uso en el Panel de OBS.
+#: guyrapu/ui/fila_obs.py
+msgid "En uso"
+msgstr "In use"
+
+#: guyrapu/ui/fila_restream.py
+msgid "Sin programar"
+msgstr "Not scheduled"
+
+#: guyrapu/ui/fila_restream.py
+#, python-brace-format
+msgid "Programado para {fecha}"
+msgstr "Scheduled for {fecha}"
+
+#: guyrapu/ui/fila_restream.py
+#, python-brace-format
+msgid "En directo desde {hora}"
+msgstr "Live since {hora}"
+
+#: guyrapu/ui/fila_restream.py
+#, python-brace-format
+msgid "Duró {duracion}"
+msgstr "Lasted {duracion}"
+
+#: guyrapu/ui/fila_restream.py
+msgid "Sin destinos"
+msgstr "No destinations"
+
+#: guyrapu/ui/fila_restream.py
+msgid "Falta un destino"
+msgstr "One destination is missing"
+
+#: guyrapu/ui/fila_restream.py
+#, python-brace-format
+msgid "Faltan {n} destinos"
+msgstr "{n} destinations are missing"
 
 #: guyrapu/ui/formulario.py
 msgid "Activación"
@@ -19401,6 +19486,38 @@ msgstr "Preferences reset. They apply when the application restarts."
 msgid "Preferencias restablecidas"
 msgstr "Preferences reset"
 
+#: guyrapu/ui/preferencias_guy.py
+msgid "Por su cuenta y al activarlo"
+msgstr "On his own and when activated"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "Solo al activarlo"
+msgstr "Only when activated"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "&Mostrar a Guy"
+msgstr "Show &Guy"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "Mo&vimientos:"
+msgstr "Mo&vements:"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "So&nidos:"
+msgstr "Sou&nds:"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "&Anunciar lo que hace por su cuenta"
+msgstr "&Announce what he does on his own"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "&Sonido ambiente del monte"
+msgstr "Ambient sound of the &hills"
+
+#: guyrapu/ui/preferencias_guy.py
+msgid "V&olumen del ambiente:"
+msgstr "Ambient v&olume:"
+
 #: guyrapu/ui/preferencias_ia.py
 msgid "&Proveedor:"
 msgstr "&Provider:"
@@ -20740,6 +20857,12 @@ msgstr "Me&dia item:"
 msgid "&Segundos en pantalla:"
 msgstr "&Seconds on screen:"
 
+#. Traductores: título visible de la ventana principal con un directo
+#. conectado que no trae título.
+#: guyrapu/ui/titulo_directo.py
+msgid "Directo conectado"
+msgstr "Live stream connected"
+
 #: guyrapu/ui/titulo_ventana.py
 msgid "(Transmitiendo y grabando)"
 msgstr "(Streaming and recording)"
@@ -21332,114 +21455,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#. Traductores: nota de la fila de un clip en grabaciones.
-#: guyrapu/ui/fila_grabacion.py
-msgid "Clip"
-msgstr "Clip"
-
-#: guyrapu/core/ajustes_categorias/guy.py guyrapu/ui/preferencias_guy.py
-msgid "Mostrar a Guy"
-msgstr "Show Guy"
-
-#: guyrapu/core/ajustes_categorias/guy.py guyrapu/ui/preferencias_guy.py
-msgid "Movimientos"
-msgstr "Movements"
-
-#: guyrapu/core/ajustes_categorias/guy.py
-msgid "Anunciar lo que hace por su cuenta"
-msgstr "Announce what he does on his own"
-
-#: guyrapu/core/ajustes_categorias/guy.py
-msgid "Sonido ambiente del monte"
-msgstr "Ambient sound of the hills"
-
-#: guyrapu/core/ajustes_categorias/guy.py guyrapu/ui/preferencias_guy.py
-msgid "Volumen del ambiente"
-msgstr "Ambient volume"
-
-#: guyrapu/ui/preferencias_guy.py
-msgid "Por su cuenta y al activarlo"
-msgstr "On his own and when activated"
-
-#: guyrapu/ui/preferencias_guy.py
-msgid "Solo al activarlo"
-msgstr "Only when activated"
-
-#: guyrapu/ui/preferencias_guy.py
-msgid "&Mostrar a Guy"
-msgstr "Show &Guy"
-
-#: guyrapu/ui/preferencias_guy.py
-msgid "Mo&vimientos:"
-msgstr "Mo&vements:"
-
-#: guyrapu/ui/preferencias_guy.py
-msgid "So&nidos:"
-msgstr "Sou&nds:"
-
-#: guyrapu/ui/preferencias_guy.py
-msgid "&Anunciar lo que hace por su cuenta"
-msgstr "&Announce what he does on his own"
-
-#: guyrapu/ui/preferencias_guy.py
-msgid "&Sonido ambiente del monte"
-msgstr "Ambient sound of the &hills"
-
-#: guyrapu/ui/preferencias_guy.py
-msgid "V&olumen del ambiente:"
-msgstr "Ambient v&olume:"
-
-#. Traductores: título visible de la ventana principal con un directo
-#. conectado que no trae título.
-#: guyrapu/ui/titulo_directo.py
-msgid "Directo conectado"
-msgstr "Live stream connected"
-
-#: guyrapu/ui/fila_restream.py
-msgid "Sin programar"
-msgstr "Not scheduled"
-
-#: guyrapu/ui/fila_restream.py
-#, python-brace-format
-msgid "Programado para {fecha}"
-msgstr "Scheduled for {fecha}"
-
-#: guyrapu/ui/fila_restream.py
-#, python-brace-format
-msgid "En directo desde {hora}"
-msgstr "Live since {hora}"
-
-#: guyrapu/ui/fila_restream.py
-#, python-brace-format
-msgid "Duró {duracion}"
-msgstr "Lasted {duracion}"
-
-#: guyrapu/ui/fila_restream.py
-msgid "Sin destinos"
-msgstr "No destinations"
-
-#: guyrapu/ui/fila_restream.py
-msgid "Falta un destino"
-msgstr "One destination is missing"
-
-#: guyrapu/ui/fila_restream.py
-#, python-brace-format
-msgid "Faltan {n} destinos"
-msgstr "{n} destinations are missing"
-
-#. Traductores: nota de la escena que está al aire en el Panel de OBS.
-#: guyrapu/ui/fila_obs.py
-msgid "Escena actual"
-msgstr "Current scene"
-
-#. Traductores: nota de una fuente de audio silenciada en el Panel de OBS.
-#: guyrapu/ui/fila_obs.py
-msgid "Silenciada"
-msgstr "Muted"
-
-#. Traductores: nota del perfil de OBS que está en uso en el Panel de OBS.
-#: guyrapu/ui/fila_obs.py
-msgid "En uso"
-msgstr "In use"
 

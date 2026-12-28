@@ -12,6 +12,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core import nombre_msaa
+from guyrapu.core.idioma import _
 from guyrapu.ui import titulo_directo
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.tema import _T, _pintar
@@ -308,6 +309,19 @@ def acomodar_columna(rep, estrecho):
     rep.SetMinSize((d(ancho), -1))
     _poner_botones(rep, estrecho)
     rep._aplicar_visibilidad_botones()
+
+
+def etiqueta_alternador(visibles):
+    """La acción completa: es lo que lee el lector de pantalla."""
+    return (_("Ocultar botones del reproductor") if visibles
+            else _("Mostrar botones del reproductor"))
+
+
+def rotular_alternador(boton, visibles):
+    """Rotula el botón; a la vista va corto, que entero no cabe en la columna."""
+    boton.SetLabel(etiqueta_alternador(visibles))
+    boton._rotulo_visible = (_("Ocultar botones") if visibles
+                             else _("Mostrar botones"))
 
 
 def armar_columna(rep):

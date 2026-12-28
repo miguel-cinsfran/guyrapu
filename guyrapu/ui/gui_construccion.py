@@ -297,7 +297,7 @@ def _programar_alto_chat(frame) -> None:
 
 
 def ajustar_alto_chat(frame) -> None:
-    """Si la lista del chat no muestra seis filas, agranda la ventana en alto."""
+    """Agranda la ventana, sin salir de la pantalla, si el chat muestra menos de cinco filas."""
     frame._alto_chat_pendiente = False
     if not getattr(frame, "_alive", False) or frame.IsMaximized():
         return
@@ -306,18 +306,18 @@ def ajustar_alto_chat(frame) -> None:
     if zona is None or lista is None or not zona.IsShown() or not lista.IsShown():
         return
     filas = lista.GetCountPerPage()
-    if filas <= 0 or filas >= 6:
+    if filas <= 0 or filas >= 5:
         return
     cliente = lista.GetClientSize().height
     ancho, alto = frame.GetSize()
-    # Tope de seguridad: evita crecer sin fin si nunca llega a seis filas.
-    if cliente <= 0 or alto > 1200:
+    tope = wx.Display(frame).GetClientArea().GetBottom() - frame.GetPosition().y
+    if cliente <= 0 or alto >= tope:
         return
     alto_fila = _alto_fila_lista(lista)
-    falta = 6 * alto_fila - cliente
+    falta = 5 * alto_fila - cliente
     if falta <= 0:
         return
-    frame.SetSize((ancho, alto + falta))
+    frame.SetSize((ancho, min(alto + falta, tope)))
 
 
 def _alto_fila_lista(lista) -> int:
