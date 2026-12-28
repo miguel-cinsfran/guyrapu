@@ -16,7 +16,8 @@ from guyrapu.player import reproductor
 from guyrapu.ui import chat_vacio, gui, lista_acciones, paleta, tema
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.lista_chat import MensajeChat, texto_fila
-from guyrapu.ui.skin import filas, lienzo, listas
+from guyrapu.ui.lista_ctrl import ListaCtrlComoListBox
+from guyrapu.ui.skin import filas, letra, lienzo, listas
 from guyrapu.ui.skin.filas import Fila
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -82,7 +83,7 @@ class _Base(unittest.TestCase):
         self.app = app_de_prueba()
 
     def _dialogo_lista(self, textos, funcion=None, estilo=wx.LB_SINGLE,
-                       tamano=(420, 260), puntos=12):
+                       tamano=(420, 260), puntos=12, negrita=False):
         dialogo = wx.Dialog(None, title="Lista", size=tamano,
                             name="DialogoListaFilas")
         self.addCleanup(destruir, dialogo)
@@ -92,7 +93,7 @@ class _Base(unittest.TestCase):
                            name="Lista")
         tema.poner_fuente_de_lista(lista, puntos)
         if funcion is not None:
-            filas.poner(lista, funcion)
+            filas.poner(lista, funcion, negrita=negrita)
         vs.Add(lista, 1, wx.EXPAND | wx.ALL, 8)
         panel.SetSizer(vs)
         marco = wx.BoxSizer(wx.VERTICAL)
@@ -124,6 +125,23 @@ class TestFilasChat(_Base):
                                     (0, 0, imagen.GetWidth(), mitad)))
         self.assertTrue(_tiene_color(imagen, _T.text, 40,
                                     (0, mitad, imagen.GetWidth(), alto)))
+
+    def test_el_titulo_va_en_negrita_si_la_lista_lo_pide(self):
+        for pedir in (True, False):
+            with self.subTest(negrita=pedir):
+                dialogo, _panel, lista = self._dialogo_lista(
+                    ["Solo título, 12:00"],
+                    lambda indice: Fila("Solo título", "", "12:00"),
+                    negrita=pedir)
+                self._vestir(dialogo)
+                with mock.patch.object(
+                        letra, "fuente_en_puntos",
+                        wraps=letra.fuente_en_puntos) as fuente:
+                    _capturar(lista)
+                llamadas = [llamada.args for llamada in
+                            fuente.call_args_list if len(llamada.args) > 1]
+                self.assertEqual(
+                    any(negrita for _puntos, negrita in llamadas), pedir)
 
     def test_p3_dinero_lleva_dorado_y_sin_tono_no(self):
         def fila(indice):
@@ -363,6 +381,115 @@ class TestVentanaChat(_Base):
             lambda indice: Fila("Un texto larguísimo"))
         self._vestir(dialogo)
         self.assertLessEqual(lista.GetMinSize().width, 2)
+
+
+class TestFilasTabla(_Base):
+
+    def _dialogo_tabla(self, textos, funcion=None, tamano=(420, 260),
+                       varias=True):
+        dialogo = wx.Dialog(None, title="Tabla", size=tamano,
+                            name="DialogoTablaFilas")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="PanelTablaFilas")
+        vs = wx.BoxSizer(wx.VERTICAL)
+        tabla = ListaCtrlComoListBox(panel, varias=varias, name="Tabla")
+        for texto in textos:
+            tabla.Append(texto)
+        if funcion is not None:
+            filas.poner(tabla, funcion)
+        vs.Add(tabla, 1, wx.EXPAND | wx.ALL, 8)
+        panel.SetSizer(vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        return dialogo, panel, tabla
+
+    def test_p1_la_tabla_dibuja_titulo_arriba_y_detalle_abajo(self):
+        dialogo, _panel, tabla = self._dialogo_tabla(
+            ["Uno, Ana, 3:42"],
+            lambda indice: Fila("Uno", "Ana", "3:42"))
+        self._vestir(dialogo)
+        alto = tabla.GetItemRect(0).height
+        self.assertGreater(alto, 2 * tabla.GetCharHeight())
+        imagen = _capturar(tabla)
+        mitad = alto // 2
+        self.assertTrue(_tiene_color(
+            imagen, _T.text, 40, (0, 0, imagen.GetWidth(), mitad)))
+        self.assertTrue(_tiene_color(
+            imagen, _T.text, 40, (0, mitad, imagen.GetWidth(), alto)))
+        self.assertEqual(tabla.GetString(0), "Uno, Ana, 3:42")
+
+    def test_p2_la_marca_y_la_nota_van_en_el_color_de_acento(self):
+        def fila(indice):
+            if indice == 0:
+                return Fila("1. Uno", "Ana", "3:42", "play", "acento",
+                            "Sonando")
+            return Fila("2. Dos", "Beto", "1:01", "pause", "acento",
+                        "En pausa")
+
+        dialogo, _panel, tabla = self._dialogo_tabla(
+            ["Sonando: 1. Uno, Ana, 3:42", "En pausa: 2. Dos, Beto, 1:01"],
+            fila, tamano=(460, 220))
+        self._vestir(dialogo)
+        imagen = _capturar(tabla)
+        for indice in (0, 1):
+            rect = tabla.GetItemRect(indice)
+            self.assertTrue(
+                _tiene_color(imagen, _T.accent, 10,
+                             (0, rect.y, imagen.GetWidth(),
+                              rect.y + rect.height)),
+                f"fila {indice} sin acento")
+
+    def test_p5_dos_filas_elegidas_se_ven_elegidas_por_pixeles(self):
+        llamadas = []
+
+        def fila(indice):
+            llamadas.append(indice)
+            return Fila(f"Tema {indice}", f"Artista {indice}", "3:00")
+
+        dialogo, _panel, tabla = self._dialogo_tabla(
+            ["Tema 0, Artista 0, 3:00", "Tema 1, Artista 1, 3:00",
+             "Tema 2, Artista 2, 3:00"], fila)
+        self._vestir(dialogo)
+        tabla.Select(0)
+        tabla.Select(2)
+        self.assertEqual(tabla.GetSelections(), [0, 2])
+        del llamadas[:]
+        imagen = _capturar(tabla)
+        self.assertTrue({0, 2}.issubset(set(llamadas)))
+        rects = [tabla.GetItemRect(i) for i in range(3)]
+        for indice in (0, 2):
+            rect = rects[indice]
+            self.assertTrue(_tiene_color(
+                imagen, _T.chosen, 0,
+                (0, rect.y, imagen.GetWidth(), rect.y + rect.height)),
+                f"fila {indice} sin fondo elegido")
+            self.assertTrue(_tiene_color(
+                imagen, _T.accent, 0,
+                (tabla.FromDIP(5), rect.y, tabla.FromDIP(9),
+                 rect.y + rect.height)),
+                f"fila {indice} sin barra de elegida")
+        rect = rects[1]
+        self.assertFalse(_tiene_color(
+            imagen, _T.chosen, 0,
+            (0, rect.y, imagen.GetWidth(), rect.y + rect.height)))
+
+    def test_design7_con_5000_filas_solo_se_arman_las_de_la_vista(self):
+        llamadas = []
+
+        def fila(indice):
+            llamadas.append(indice)
+            return Fila(f"Tema {indice}", "Artista", "3:00")
+
+        textos = [f"Tema {indice}, Artista, 3:00" for indice in range(5000)]
+        dialogo, _panel, tabla = self._dialogo_tabla(
+            textos, fila, tamano=(420, 260))
+        self._vestir(dialogo)
+        del llamadas[:]
+        _capturar(tabla)
+        self.assertGreater(len(llamadas), 0)
+        self.assertLessEqual(len(llamadas), 40)
+        self.assertLess(max(llamadas), 40)
 
 
 if __name__ == "__main__":

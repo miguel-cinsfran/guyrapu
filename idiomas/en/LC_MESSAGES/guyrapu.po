@@ -15703,18 +15703,6 @@ msgid "Historial de directos"
 msgstr "Live stream history"
 
 #: guyrapu/ui/gui_historial.py
-msgid ""
-"Directos y vídeos vistos. Intro o «Conectar» vuelve a abrir uno. Supr lo "
-"elimina. Los marcados «· directo» eran directos. Los de TikTok se "
-"reconectan si el usuario está en directo. Un directo de YouTube ya "
-"terminado no vuelve, pero un vídeo normal sí."
-msgstr ""
-"Viewed live streams and videos. Enter or “Connect” reopens one. Delete "
-"removes it. Items marked “live” were live streams. TikTok ones reconnect if"
-" the user is live. An ended YouTube live stream does not come back, but a "
-"regular video does."
-
-#: guyrapu/ui/gui_historial.py
 msgid "C&errar"
 msgstr "Cl&ose"
 
@@ -21311,4 +21299,22 @@ msgid "Reintentando en {segundos} segundo (intento {intento})…"
 msgid_plural "Reintentando en {segundos} segundos (intento {intento})…"
 msgstr[0] "Retrying in {segundos} second (attempt {intento})…"
 msgstr[1] "Retrying in {segundos} seconds (attempt {intento})…"
+
+#: guyrapu/ui/fila_musica.py
+msgctxt "fila de música"
+msgid "En pausa"
+msgstr "Paused"
+
+#: guyrapu/ui/fila_musica.py
+msgctxt "fila de música"
+msgid "Sonando"
+msgstr "Playing"
+
+#: guyrapu/ui/gui_historial.py
+msgid ""
+"Un directo de YouTube terminado no se vuelve a abrir. Uno de TikTok, solo "
+"si la cuenta está en directo."
+msgstr ""
+"An ended YouTube live stream does not open again. A TikTok one only if the "
+"account is live."
 

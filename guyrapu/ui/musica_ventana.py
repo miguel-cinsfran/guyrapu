@@ -22,7 +22,8 @@ from guyrapu.ui import (ayuda_manual, musica_filtros,
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
 from guyrapu.ui.lista_ctrl import ListaCtrlComoListBox
-from guyrapu.ui import paleta
+from guyrapu.ui import paleta, tema
+from guyrapu.ui.skin import letra, listas
 from guyrapu.ui.musica_colecciones import (
     MOTIVO_CARGANDO, TEXTO_CARGANDO, TEXTO_SIN_CARPETA,
     ColeccionesVentanaMusica)
@@ -50,10 +51,12 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self._generacion = 0
         self._examinando = False
         self._cargando = False
+        self._sin_carpeta = False
         self._primera_carga = True
         self._temporizador = None
         self._combos = control.combos_atajo() or {}
         self._crear_controles()
+        self._fijar_alto_de_listas()
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla_atajo)
         self.Centre()
         self._inicio()
@@ -86,6 +89,14 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self._conectar()
         self._reload_colecciones()
         self._aplicar_cola_guardada()
+
+    def _fijar_alto_de_listas(self):
+        """Deja dos filas enteras en cada lista; el alto que sobra no lo pide."""
+        for lista in (self.lb_colecciones, self.lb_temas, self.lb_cola):
+            lista.SetFont(letra.fuente(16))
+            alto = 2 * listas.alto_fila(lista) + 2 * lista.FromDIP(4)
+            ancho = lista.GetMinSize().width
+            lista.SetMinSize((ancho, alto))
 
     def _disponer(self, panel):
         arriba = wx.BoxSizer(wx.HORIZONTAL)
@@ -247,6 +258,7 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
 
     def _cambiar_estado(self, texto):
         self._cargando = texto == _(TEXTO_CARGANDO)
+        self._sin_carpeta = texto == _(TEXTO_SIN_CARPETA)
         if texto == _(TEXTO_CARGANDO):
             self._temas_filtrados = ()
         self._canciones.fijar([], vacio=texto)
@@ -254,12 +266,17 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
 
     def _estado_listo(self):
         self._cargando = False
+        self._sin_carpeta = False
         self._rotular_carpeta()
 
     def _rotular_carpeta(self):
         motivo = _(MOTIVO_CARGANDO) if self._cargando else ""
         self.btn_carpeta.SetLabel(redaccion.etiqueta_con_motivo(
             _("Cambiar car&peta…"), motivo))
+        if self._sin_carpeta:
+            tema.boton_principal(self.btn_carpeta)
+        else:
+            tema.boton_secundario(self.btn_carpeta)
 
     def _con_tema(self):
         if self._cargando:

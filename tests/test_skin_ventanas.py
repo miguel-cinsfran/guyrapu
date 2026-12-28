@@ -14,7 +14,7 @@ import wx
 
 from guyrapu.ui import (barra_progreso, libro_perezoso, paleta,
                         preferencias_comun, tema)
-from guyrapu.ui.skin import letra, listas, paginas, vestir
+from guyrapu.ui.skin import letra, listas, paginas, tablas, vestir
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
@@ -475,7 +475,7 @@ class TestLibroYTabla(unittest.TestCase):
         tabla.InsertColumn(0, "Progreso", width=160)
         tabla.InsertItem(0, "", barra_progreso.TRAMOS)
         tabla.InsertItem(1, "", -1)
-        listas.dibujar_tabla(tabla)
+        tablas.dibujar_tabla(tabla)
         mapa = wx.Bitmap(300, 200, 24)
         dc = wx.MemoryDC(mapa)
         dc.SetBackground(wx.WHITE_BRUSH)

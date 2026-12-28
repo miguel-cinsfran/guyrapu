@@ -22,14 +22,20 @@ class Fila(NamedTuple):
     nota: str = ""
 
 
-def poner(lista, funcion) -> None:
-    """Guarda en la lista la función que arma la fila de cada índice."""
+def poner(lista, funcion, negrita=False) -> None:
+    """Guarda en la lista o tabla la función que arma la fila de cada índice."""
     setattr(lista, "_fila_skin", funcion)
+    setattr(lista, "_fila_negrita", bool(negrita))
 
 
 def funcion(lista):
     """La función que arma las filas de la lista, o None."""
     return getattr(lista, "_fila_skin", None)
+
+
+def titulo_negrita(lista) -> bool:
+    """Si el título de las filas va siempre en negrita."""
+    return bool(getattr(lista, "_fila_negrita", False))
 
 
 def estilo():
@@ -111,7 +117,7 @@ def _primera(w, dc, fila, x, fin, y, linea, tinta) -> None:
     disponible = max(0, fin - x)
     dc.SetFont(_fuente(w, 2, fila.tono == "dinero"))
     ancho_nota = (dc.GetTextExtent(fila.nota).x if fila.nota else 0)
-    negrita = bool(fila.detalle or fila.nota or fila.marca)
+    negrita = titulo_negrita(w) or bool(fila.detalle or fila.nota or fila.marca)
     dc.SetFont(_fuente(w, 1 if negrita else 0, negrita))
     if fila.nota:
         margen = max(0, disponible - d(8) - ancho_nota)

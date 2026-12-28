@@ -11,7 +11,8 @@ import wx
 
 from guyrapu.ui import paleta, tema
 from guyrapu.ui.deslizador import deslizador_accesible
-from guyrapu.ui.skin import letra, lienzo, vestir
+from guyrapu.ui.skin import filas, letra, lienzo, vestir
+from guyrapu.ui.skin.filas import Fila
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -395,6 +396,30 @@ class TestComportamientos(unittest.TestCase):
             self.assertTrue(_tiene_color(_capturar(lista), _T.accent))
             lista.SetSelection(wx.NOT_FOUND)
             self.assertFalse(_tiene_color(_capturar(lista), _T.accent))
+
+    def test_p8_alto_contraste_deja_la_tabla_con_filas_como_esta_hoy(self):
+        dialogo = wx.Dialog(None, title="Contraste", name="DialogoContraste")
+        panel = wx.Panel(dialogo, name="PanelContraste")
+        tabla = wx.ListCtrl(panel, style=wx.LC_REPORT, name="TablaContraste")
+        tabla.InsertColumn(0, "Columna", width=160)
+        tabla.InsertItem(0, "Uno, Ana, 3:42")
+        filas.poner(tabla, lambda indice: Fila("Uno", "Ana", "3:42"))
+        panel.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        panel.GetSizer().Add(tabla, 1, wx.EXPAND | wx.ALL, 8)
+        dialogo.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        dialogo.GetSizer().Add(panel, 1, wx.EXPAND)
+        self.addCleanup(destruir, dialogo)
+        antes = (tabla.GetBackgroundColour(), tabla.GetForegroundColour())
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True), \
+                mock.patch.object(vestir, "medir") as medir, \
+                mock.patch.object(vestir, "dibujar") as dibujar:
+            paleta.pintar_ventana(dialogo)
+        medir.assert_not_called()
+        dibujar.assert_not_called()
+        self.assertFalse(getattr(tabla, "_medido", False))
+        self.assertFalse(hasattr(tabla, "_pintar_skin"))
+        self.assertEqual(
+            (tabla.GetBackgroundColour(), tabla.GetForegroundColour()), antes)
 
     def test_solo_el_boton_principal_va_en_negrita(self):
         uno, otro = self._con_dos_controles(lambda panel: (

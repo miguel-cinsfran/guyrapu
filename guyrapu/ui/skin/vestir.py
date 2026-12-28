@@ -7,14 +7,14 @@ from __future__ import annotations
 import wx
 
 from guyrapu.ui.skin import (
-    barras, botones, campos, contadores, listas, paginas, riel)
+    barras, botones, campos, contadores, listas, paginas, riel, tablas)
 
 # De la clase más particular a la más general: un control toma la primera
 # entrada que le corresponde. Sumar un control es sumar su entrada.
 PIEZAS = (
     ((wx.CheckListBox,), listas.medir_lista, listas.dibujar_casillas),
     ((wx.ListBox,), listas.medir_lista, listas.dibujar_lista),
-    ((wx.ListCtrl, wx.ListView), listas.medir_tabla, listas.dibujar_tabla),
+    ((wx.ListCtrl, wx.ListView), tablas.medir_tabla, tablas.dibujar_tabla),
     ((wx.ComboBox,), campos.medir_combo_escritura,
      campos.dibujar_combo_escritura),
     ((wx.Choice,), campos.medir_desplegable, campos.dibujar_desplegable),

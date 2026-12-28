@@ -236,6 +236,12 @@ SIN_ESCENARIO: dict[str, str] = {
     "fila_chat.py": (
         "arma la fila dibujada del chat; no abre ventana propia y la "
         "recorren las pruebas con wx."),
+    "fila_historial.py": (
+        "arma la fila dibujada del historial; no abre ventana propia y la "
+        "recorren las pruebas con wx."),
+    "fila_musica.py": (
+        "arma la fila dibujada de canciones y cola; no abre ventana propia y "
+        "la recorren las pruebas con wx."),
     "lista_acciones.py": (
         "da teclas y menú a una lista; la recorren los escenarios de las "
         "ventanas que la usen."),

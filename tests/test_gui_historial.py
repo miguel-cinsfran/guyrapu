@@ -7,8 +7,9 @@ from pathlib import Path
 from unittest import mock
 
 from guyrapu.capture import redaccion
-from guyrapu.ui import gui_historial
+from guyrapu.ui import fila_historial, gui_historial
 from guyrapu.ui import lista_acciones
+from guyrapu.ui.skin import filas
 from guyrapu.core import historial
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -443,6 +444,47 @@ class PruebasHistorialDialog(unittest.TestCase):
             with self.subTest(lista=lista.GetName()):
                 self.assertEqual(obtener_textos(),
                                  list(lista.GetStrings()))
+
+    def test_p4_el_texto_de_cada_fila_sigue_siendo_el_de_hoy(self):
+        youtube = entrada("youtube", "yt", "https://youtube.com/watch?v=yt")
+        directo = dict(entrada("youtube", "en_vivo",
+                               "https://youtube.com/watch?v=en_vivo"),
+                       directo=True)
+        tiktok = entrada("tiktok", "tk", "https://tiktok.com/@tk/live")
+        dialogo = self._dialogo([youtube, directo, tiktok])
+
+        self.assertEqual(
+            list(dialogo._listas["youtube"].GetStrings()),
+            [historial.etiqueta(youtube), historial.etiqueta(directo)])
+        self.assertEqual(
+            list(dialogo._listas["tiktok"].GetStrings()),
+            [historial.etiqueta(tiktok)])
+
+    def test_p3_cada_lista_tiene_la_funcion_de_fila_del_historial(self):
+        youtube = entrada("youtube", "yt", "https://youtube.com/watch?v=yt")
+        directo = dict(entrada("youtube", "en_vivo",
+                               "https://youtube.com/watch?v=en_vivo"),
+                       directo=True)
+        tiktok = entrada("tiktok", "tk", "https://tiktok.com/@tk/live")
+        dialogo = self._dialogo([youtube, directo, tiktok])
+
+        for plat, esperada in (("youtube", youtube), ("tiktok", tiktok)):
+            with self.subTest(plataforma=plat):
+                funcion = filas.funcion(dialogo._listas[plat])
+                self.assertIsNotNone(funcion)
+                self.assertTrue(filas.titulo_negrita(dialogo._listas[plat]))
+                self.assertEqual(funcion(0), fila_historial.entrada(esperada))
+        funcion_youtube = filas.funcion(dialogo._listas["youtube"])
+        self.assertEqual(funcion_youtube(1), fila_historial.entrada(directo))
+
+    def test_p6_la_nota_de_historial_es_la_pedida(self):
+        dialogo = self._dialogo([])
+        nota = dialogo.FindWindowByName("NotaHistorial")
+        self.assertIsNotNone(nota)
+        self.assertEqual(
+            " ".join(nota.GetLabel().split()),
+            "Un directo de YouTube terminado no se vuelve a abrir. Uno de "
+            "TikTok, solo si la cuenta está en directo.")
 
     def test_no_queda_ningun_texto_visible_sin_envolver(self):
         with con_pseudo():

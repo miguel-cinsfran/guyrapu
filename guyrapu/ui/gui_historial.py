@@ -19,8 +19,9 @@ from guyrapu.core import historial
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui.accesibilidad import (
     anunciar, enlazar_anuncio_de_pestana, nombre_accesible)
-from guyrapu.ui import ayuda_manual, paleta
+from guyrapu.ui import ayuda_manual, fila_historial, paleta
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
+from guyrapu.ui.skin import filas
 from guyrapu.ui.tema import _T, _pintar
 
 logger = diagnostico.obtener_logger(__name__)
@@ -53,13 +54,11 @@ class HistorialDialog(wx.Dialog):
         vs = wx.BoxSizer(wx.VERTICAL)
 
         nota = wx.StaticText(panel, name="NotaHistorial", label=_(
-            "Directos y vídeos vistos. Intro o «Conectar» vuelve a abrir uno. "
-            "Supr lo elimina. Los marcados «· directo» eran "
-            "directos. Los de TikTok se reconectan si el usuario está en directo. "
-            "Un directo de YouTube ya terminado no vuelve, pero un vídeo normal sí."))
+            "Un directo de YouTube terminado no se vuelve a abrir. Uno de "
+            "TikTok, solo si la cuenta está en directo."))
         _pintar(nota, fg=_T.dim)
-        # 541 deja el texto dentro de los 760 px del cuadro al crecer la letra.
-        nota.Wrap(541)
+        # 520 deja el texto dentro de los 760 px del cuadro al crecer la letra.
+        nota.Wrap(520)
         vs.Add(nota, 0, wx.ALL, 10)
 
         self.nb = wx.Notebook(panel, name="PestanasHistorial")
@@ -93,6 +92,8 @@ class HistorialDialog(wx.Dialog):
         lb = wx.ListBox(pag, style=wx.LB_SINGLE | wx.LB_HSCROLL,
                         name=nombre)
         nombre_accesible(lb, nombre)
+        filas.poner(lb, lambda indice, plat=plat: self._fila_historial(
+            plat, indice), negrita=True)
         vacio = _(VACIO).format(plataforma=titulo)
         self._piezas[plat] = ListaConAcciones(lb, (
             Accion("conectar", _("&Conectar"), lambda: self._conectar(),
@@ -109,6 +110,12 @@ class HistorialDialog(wx.Dialog):
 
     def _plat_actual(self) -> str:
         return _PLATAFORMAS[max(0, self.nb.GetSelection())][1]
+
+    def _fila_historial(self, plat, indice):
+        entradas = getattr(self, "_entradas", {}).get(plat, [])
+        if not 0 <= indice < len(entradas):
+            return None
+        return fila_historial.entrada(entradas[indice])
 
     def _poblar(self, elegido=None):
         actual = self._plat_actual()

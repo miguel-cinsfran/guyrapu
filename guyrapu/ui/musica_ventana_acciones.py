@@ -14,8 +14,9 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios, listas, vista
-from guyrapu.ui import confirmar, musica_dialogo_enlace, musica_menus
+from guyrapu.ui import confirmar, fila_musica, musica_dialogo_enlace, musica_menus
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
+from guyrapu.ui.skin import filas
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -67,6 +68,12 @@ class AccionesVentanaMusica:
         self._canciones = ListaConAcciones(
             self.lb_temas, self._acciones_de_canciones(),
             _(TEXTO_SIN_CANCIONES))
+        filas.poner(self.lb_temas, self._fila_cancion, negrita=True)
+
+    def _fila_cancion(self, indice):
+        if not 0 <= indice < len(self._temas_filtrados):
+            return None
+        return fila_musica.cancion(self._temas_filtrados[indice])
 
     def _acciones_de_canciones(self):
         """Las acciones de «Canciones», con sus teclas y sus motivos."""
@@ -194,6 +201,13 @@ class AccionesVentanaMusica:
         """Ata la Cola a la pieza común, con sus acciones y su caso vacío."""
         self._cola = ListaConAcciones(
             self.lb_cola, self._acciones_de_la_cola(), _(TEXTO_COLA_VACIA))
+        filas.poner(self.lb_cola, self._fila_cola, negrita=True)
+
+    def _fila_cola(self, indice):
+        estado = self._control.estado()
+        if estado is None or not 0 <= indice < len(estado.cola):
+            return None
+        return fila_musica.de_cola(estado, indice)
 
     def _acciones_de_la_cola(self):
         """Las acciones de la Cola, con sus teclas y sus motivos."""

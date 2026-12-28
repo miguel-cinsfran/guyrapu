@@ -13,19 +13,21 @@ from unittest import mock
 
 from guyrapu.capture import redaccion
 from guyrapu.core.idioma import _
-from guyrapu.music import anuncios, filtros, listas
+from guyrapu.music import anuncios, filtros, listas, vista
 from guyrapu.music import pregunta_igualar
 from guyrapu.music import sonoridad
 from guyrapu.music.biblioteca import Biblioteca
 from guyrapu.music.modelo import EstadoMusica, Tema
 from guyrapu.music.sonoridad import ResultadoIgualacion
-from guyrapu.ui import (confirmar, espera_sonora, lista_acciones,
+from guyrapu.ui import (confirmar, espera_sonora, fila_musica, lista_acciones,
                         musica_colecciones, musica_dialogo_enlace,
                         musica_editor_lista, musica_menus, musica_ventana,
                         musica_ventana_acciones, musica_ventana_igualando)
 from guyrapu.ui.musica_colecciones import (
 
     MOTIVO_CARGANDO, TEXTO_CARGANDO, TEXTO_SIN_CARPETA)
+from guyrapu.ui.skin import filas, letra, lienzo
+from guyrapu.ui.skin import listas as listas_skin
 from guyrapu.ui.tema import ALTO_CONTRASTE, _T
 from tests.letras_acceso import ingles
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
@@ -252,6 +254,33 @@ def _estado(*titulos, posicion=0):
         posicion, False, False, 50, False)
 
 
+def _capturar(control):
+    ancho, alto = control.GetSize()
+    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
+    dc = wx.MemoryDC(bitmap)
+    dc.SetBackground(wx.Brush(lienzo.fondo_de(control)))
+    dc.Clear()
+    dc.SetBackgroundMode(wx.TRANSPARENT)
+    gc = wx.GraphicsContext.Create(dc)
+    control._pintar_skin(
+        dc, gc, wx.Size(max(1, ancho), max(1, alto)))
+    del gc
+    dc.SelectObject(wx.NullBitmap)
+    return bitmap.ConvertToImage()
+
+
+def _tiene_color(imagen, color, zona=None):
+    x0, y0, x1, y1 = zona or (0, 0, imagen.GetWidth(), imagen.GetHeight())
+    buscado = (color.Red(), color.Green(), color.Blue())
+    for y in range(max(0, y0), min(imagen.GetHeight(), y1)):
+        for x in range(max(0, x0), min(imagen.GetWidth(), x1)):
+            pixel = (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                     imagen.GetBlue(x, y))
+            if pixel == buscado:
+                return True
+    return False
+
+
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
 class TestVentanaMusica(unittest.TestCase):
 
@@ -441,6 +470,150 @@ class TestVentanaMusica(unittest.TestCase):
         self.assertNotEqual(self.ventana.btn_carpeta.GetLabel(), base)
         self.ventana._cambiar_estado(_(TEXTO_SIN_CARPETA))
         self.assertEqual(self.ventana.btn_carpeta.GetLabel(), base)
+
+    # ── Filas de dos renglones ─────────────────────────────────────────────
+
+    def test_p1_p2_canciones_y_cola_tienen_la_funcion_de_fila(self):
+        temas = (Tema("C:/Musica/rock.mp3", "Rock", artista="Ana",
+                      duracion_ms=222000),
+                 Tema("C:/Musica/jazz.mp3", "Jazz", duracion_ms=45000))
+        estado = EstadoMusica(temas, 1, True, False, 50, False)
+        control = ControlFalso(biblioteca=_biblioteca_con(temas))
+        control.estado_actual = estado
+        control.cola = estado.cola
+        self._abrir(control)
+        funcion_temas = filas.funcion(self.ventana.lb_temas)
+        funcion_cola = filas.funcion(self.ventana.lb_cola)
+        self.assertIsNotNone(funcion_temas)
+        self.assertIsNotNone(funcion_cola)
+        self.assertTrue(filas.titulo_negrita(self.ventana.lb_temas))
+        self.assertTrue(filas.titulo_negrita(self.ventana.lb_cola))
+        self.assertEqual(funcion_temas(0), fila_musica.cancion(temas[0]))
+        self.assertEqual(funcion_temas(1), fila_musica.cancion(temas[1]))
+        self.assertEqual(funcion_cola(1), fila_musica.de_cola(estado, 1))
+
+    def test_p1_cancion_sin_artista_va_en_negrita(self):
+        temas = (Tema("C:/Musica/sin.mp3", "Sin artista", duracion_ms=37000),)
+        self._abrir(ControlFalso(biblioteca=_biblioteca_con(temas)))
+        with mock.patch.object(
+                letra, "fuente_en_puntos",
+                wraps=letra.fuente_en_puntos) as fuente:
+            _capturar(self.ventana.lb_temas)
+        llamadas = [llamada.args for llamada in
+                    fuente.call_args_list if len(llamada.args) > 1]
+        self.assertTrue(any(negrita for _puntos, negrita in llamadas))
+
+    def test_p4_los_textos_de_las_listas_son_los_de_hoy(self):
+        temas = (
+            Tema("C:/Musica/rock.mp3", "Rock, con coma", artista="Ana",
+                 duracion_ms=222000),
+            Tema("C:/Musica/sin.mp3", "Sin artista", duracion_ms=37000),
+            Tema("C:/Musica/largo.mp3", "Título largo " * 8, artista="Beto",
+                 duracion_ms=3600000),
+        )
+        estado = EstadoMusica(temas, 1, False, False, 50, False)
+        control = ControlFalso(biblioteca=_biblioteca_con(temas))
+        control.estado_actual = estado
+        control.cola = estado.cola
+        self._abrir(control)
+        self.assertEqual(
+            list(self.ventana.lb_temas.GetStrings()),
+            vista.filas_temas(temas))
+        self.assertEqual(
+            [self.ventana.lb_temas.GetString(i) for i in range(3)],
+            [vista.fila_tema(tema) for tema in temas])
+        self.assertEqual(
+            list(self.ventana.lb_cola.GetStrings()),
+            vista.filas_cola(estado))
+
+    def test_p5_varias_canciones_elegidas_se_ven_elegidas(self):
+        temas = (Tema("C:/Musica/rock.mp3", "Rock"),
+                 Tema("C:/Musica/jazz.mp3", "Jazz"),
+                 Tema("C:/Musica/blues.mp3", "Blues"))
+        self._abrir(ControlFalso(biblioteca=_biblioteca_con(temas)))
+        self.ventana.lb_temas.Select(0)
+        self.ventana.lb_temas.Select(2)
+        self.assertEqual(self.ventana.lb_temas.GetSelections(), [0, 2])
+        imagen = _capturar(self.ventana.lb_temas)
+        rects = [self.ventana.lb_temas.GetItemRect(i) for i in range(3)]
+        for indice in (0, 2):
+            rect = rects[indice]
+            self.assertTrue(_tiene_color(
+                imagen, _T.chosen,
+                (0, rect.y, imagen.GetWidth(), rect.y + rect.height)),
+                f"fila {indice} sin fondo elegido")
+        rect = rects[1]
+        self.assertFalse(_tiene_color(
+            imagen, _T.chosen,
+            (0, rect.y, imagen.GetWidth(), rect.y + rect.height)))
+
+    def test_con_la_cola_los_botones_entran_en_720_en_1024_y_1366(self):
+        for ancho in (1024, 1366):
+            for visible in (True, False):
+                with self.subTest(ancho=ancho, visible=visible):
+                    self._cancelar_ventana()
+                    self._abrir(ControlFalso(
+                        biblioteca=_biblioteca_de("Rock", "Jazz"),
+                        cola_visible=visible))
+                    ventana = self.ventana
+                    self.assertLessEqual(ventana.GetSize().height, 720)
+                    for lista in (ventana.lb_colecciones, ventana.lb_temas,
+                                  ventana.lb_cola):
+                        alto_fila = listas_skin.alto_fila(lista)
+                        self.assertGreaterEqual(
+                            lista.GetMinSize().height + 2 * lista.FromDIP(4),
+                            2 * alto_fila)
+                    ventana.SetSize((ancho, 720))
+                    ventana.Layout()
+                    self._panel().Layout()
+                    wx.Yield()
+                    self.assertLessEqual(ventana.GetSize().height, 720)
+                    self.assertLessEqual(
+                        ventana.GetMinSize().height, 720,
+                        ventana.GetMinSize())
+                    self.assertLessEqual(
+                        self._panel().GetSizer().GetMinSize().height,
+                        ventana.GetClientSize().height)
+                    self.assertLessEqual(
+                        self._panel().GetSize().height,
+                        ventana.GetClientSize().height)
+                    for boton in (ventana.btn_enlace, ventana.btn_nueva,
+                                  ventana.btn_carpeta, ventana.btn_igualar,
+                                  ventana.btn_examinar, ventana.btn_cerrar):
+                        rect = boton.GetRect()
+                        self.assertGreater(rect.height, 0)
+                        self.assertGreaterEqual(rect.y, 0)
+                        self.assertLessEqual(
+                            rect.y + rect.height,
+                            self._panel().GetClientSize().height)
+
+    def test_p7_sin_carpeta_cambiar_carpeta_es_el_principal_y_con_carpeta_ninguno(
+            self):
+        if ALTO_CONTRASTE:
+            self.skipTest("con alto contraste no se pinta nada")
+        self._abrir(ControlFalso(biblioteca=None))
+        self.assertEqual(self.ventana.btn_carpeta.GetBackgroundColour(),
+                         _T.primary)
+        self.assertEqual(self.ventana.btn_carpeta.GetForegroundColour(),
+                         _T.primary_t)
+        self.ventana._estado_listo()
+        botones = (self.ventana.btn_enlace, self.ventana.btn_nueva,
+                   self.ventana.btn_carpeta, self.ventana.btn_igualar,
+                   self.ventana.btn_examinar, self.ventana.btn_cerrar)
+        for boton in botones:
+            self.assertNotEqual(boton.GetBackgroundColour(), _T.primary)
+        self._cancelar_ventana()
+        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
+        for boton in (self.ventana.btn_enlace, self.ventana.btn_nueva,
+                      self.ventana.btn_carpeta, self.ventana.btn_igualar,
+                      self.ventana.btn_examinar, self.ventana.btn_cerrar):
+            self.assertNotEqual(boton.GetBackgroundColour(), _T.primary)
+
+    def _cancelar_ventana(self):
+        if self.ventana is not None:
+            self.ventana._cancelar_temporizador()
+            destruir(self.ventana)
+            self.ventana = None
 
     # ── Varias filas elegidas ──────────────────────────────────────────────
 

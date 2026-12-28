@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Listas, listas con casillas, tablas y la lista de categorías de un libro."""
+"""Listas y listas con casillas dibujadas sobre el control nativo."""
 
 from __future__ import annotations
 
@@ -10,8 +10,7 @@ from ctypes import wintypes
 import wx
 
 from guyrapu.core import diagnostico
-from guyrapu.ui.skin import (
-    campos, categorias, filas, letra, lienzo)
+from guyrapu.ui.skin import campos, filas, letra, lienzo
 from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
@@ -38,16 +37,20 @@ def en_libro(w) -> bool:
     return isinstance(w.GetParent(), wx.Listbook)
 
 
+def alto_fila(w) -> int:
+    """El alto de una fila de la lista con la letra ya puesta."""
+    if filas.funcion(w) is not None:
+        return filas.alto(w)
+    return max(w.FromDIP(30), _enviar(w, 0x1A1, 0, None))
+
+
 def medir_lista(w) -> None:
     """Fija el alto de cada fila de una lista y le encarga el marco al padre."""
     try:
         # La letra va antes: al ponerla, Windows vuelve a calcular la fila.
         if not getattr(w, "_letra_elegida", 0):
             w.SetFont(letra.fuente(16))
-        if filas.funcion(w) is not None:
-            alto = filas.alto(w)
-        else:
-            alto = max(w.FromDIP(30), _enviar(w, 0x1A1, 0, None))
+        alto = alto_fila(w)
         _enviar(w, 0x1A0, 0, alto)
         if getattr(w, "_marco_sizer", None) is None:
             campos.enmarcar(w, 4, 4)
@@ -130,10 +133,7 @@ def _explica_vacio(w) -> bool:
     return bool(funcion()) if funcion is not None else False
 
 
-def _pintar_fila_lista(w, dc, gc, tamano, indice, casillas) -> None:
-    rect = _rect_fila(w, indice)
-    if rect.top > tamano.y:
-        return
+def _pintar_fila_lista(w, dc, gc, tamano, indice, casillas, rect) -> None:
     activo = w.IsEnabled()
     fila = _fila_en_lista(w, indice, casillas)
     if fila is not None:
@@ -184,7 +184,10 @@ def _dibujar_lista(w, casillas) -> None:
             fuente = letra.fuente(16)
         dc.SetFont(fuente)
         for indice in range(max(0, w.GetTopItem()), w.GetCount()):
-            _pintar_fila_lista(w, dc, gc, tamano, indice, casillas)
+            rect = _rect_fila(w, indice)
+            if rect.top > tamano.y:
+                break
+            _pintar_fila_lista(w, dc, gc, tamano, indice, casillas, rect)
     try:
         if w.GetCount():
             _rect_fila(w, w.GetTopItem())
@@ -205,135 +208,3 @@ def dibujar_lista(w) -> None:
 
 def dibujar_casillas(w) -> None:
     _dibujar_lista(w, True)
-
-
-def medir_tabla(w) -> None:
-    """Fija letra, alto de fila y ancho de la lista de categorías."""
-    if en_libro(w):
-        categorias.medir(w)
-        return
-    w.SetFont(letra.fuente(16))
-    alto = w.FromDIP(32)
-    if w.GetImageList(wx.IMAGE_LIST_SMALL) is None:
-        w._filas = wx.ImageList(1, alto)
-        w.SetImageList(w._filas, wx.IMAGE_LIST_SMALL)
-    campos.enmarcar(w, 4, 4)
-
-
-def _cabecera_tabla(w) -> int:
-    handle = _enviar(w, 0x101F, 0, None)
-    if not handle:
-        return 0
-    user32 = _user32()
-    user32.IsWindowVisible.argtypes = [wintypes.HWND]
-    user32.IsWindowVisible.restype = wintypes.BOOL
-    if not user32.IsWindowVisible(wintypes.HWND(handle)):
-        return 0
-    user32.GetWindowRect.argtypes = [
-        wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
-    user32.GetWindowRect.restype = wintypes.BOOL
-    rect = wintypes.RECT()
-    if not user32.GetWindowRect(wintypes.HWND(handle), ctypes.byref(rect)):
-        raise OSError("GetWindowRect devolvió falso")
-    return rect.bottom - rect.top
-
-
-def _imagen_de_fila(w, dc, rect, indice) -> int:
-    """Dibuja la imagen de la fila, si la lista trae las suyas, y da su ancho."""
-    if hasattr(w, "_filas"):
-        return 0
-    imagen = w.GetItem(indice).GetImage()
-    if imagen < 0:
-        return 0
-    imagenes = w.GetImageList(wx.IMAGE_LIST_SMALL)
-    ancho, alto = imagenes.GetSize(imagen)
-    imagenes.Draw(imagen, dc, rect.x + w.FromDIP(10),
-                  rect.y + (rect.height - alto) // 2,
-                  wx.IMAGELIST_DRAW_TRANSPARENT)
-    return ancho + w.FromDIP(6)
-
-
-def _pintar_columnas_tabla(w, dc, rect, tamano, indice, x, corre,
-                           columnas) -> None:
-    for columna in range(columnas):
-        if w.GetColumnCount():
-            ancho_columna = w.GetColumnWidth(columna)
-            if columnas == 1:
-                ancho_columna = max(ancho_columna, tamano.x - x)
-        else:
-            ancho_columna = tamano.x
-        texto = wx.Control.Ellipsize(
-            w.GetItemText(indice, columna), dc, wx.ELLIPSIZE_END,
-            max(w.FromDIP(10), ancho_columna - corre - w.FromDIP(16)))
-        dc.DrawLabel(
-            texto, wx.Rect(x + corre + w.FromDIP(10), rect.y,
-                           ancho_columna - corre - w.FromDIP(12), rect.height),
-            wx.ALIGN_CENTER_VERTICAL)
-        x += ancho_columna
-        corre = 0
-
-
-def _pintar_renglones_tabla(w, dc, rect, lineas, corre, ancho) -> None:
-    y = rect.y + w.FromDIP(4)
-    for linea in lineas:
-        dc.DrawLabel(
-            linea, wx.Rect(rect.x + w.FromDIP(14) + corre, y,
-                           max(1, ancho - corre), dc.GetCharHeight()),
-            wx.ALIGN_CENTER_VERTICAL)
-        y += dc.GetCharHeight()
-
-
-def _pintar_fila_tabla(w, dc, gc, tamano, indice) -> None:
-    rect = w.GetItemRect(indice)
-    if rect.y > tamano.y:
-        return
-    activo = w.IsEnabled()
-    elegido = bool(w.GetItemState(indice, wx.LIST_STATE_SELECTED))
-    vacio = _explica_vacio(w)
-    columnas = max(1, w.GetColumnCount())
-    x = rect.x
-    ancho = (tamano.x - w.FromDIP(4) if columnas == 1
-             else min(tamano.x - w.FromDIP(4), rect.width))
-    dc.SetFont(letra.fuente(16, elegido and en_libro(w)))
-    dc.SetTextForeground(
-        (_T.dim if activo else _T.off) if vacio
-        else (_T.text if activo else _T.off))
-    lineas = None
-    ancho_partido = 0
-    if vacio:
-        inicio = rect.x + w.FromDIP(14)
-        ancho_partido = max(1, tamano.x - inicio - w.FromDIP(12))
-        texto = w.GetItemText(indice, 0)
-        lineas = _envolver(dc, texto, ancho_partido)
-    if elegido and not vacio:
-        _fondo_elegido(w, gc, rect.y, ancho, rect.height)
-    corre = _imagen_de_fila(w, dc, rect, indice)
-    if lineas is not None:
-        _pintar_renglones_tabla(w, dc, rect, lineas, corre, ancho_partido)
-        return
-    _pintar_columnas_tabla(w, dc, rect, tamano, indice, x, corre, columnas)
-
-
-def dibujar_tabla(w) -> None:
-    """Dibuja filas, selección y columnas de una tabla o lista de categorías."""
-    if en_libro(w):
-        categorias.dibujar(w)
-        return
-    try:
-        _cabecera_tabla(w)
-    except Exception as exc:
-        lienzo.fallo(w, "la tabla", exc)
-        return
-
-    def pintar(dc, gc, tamano):
-        gc.SetPen(wx.TRANSPARENT_PEN)
-        gc.SetBrush(wx.Brush(_T.field))
-        gc.DrawRectangle(0, 0, tamano.x, tamano.y)
-        for indice in range(max(0, w.GetTopItem()), w.GetItemCount()):
-            _pintar_fila_tabla(w, dc, gc, tamano, indice)
-
-    lienzo.lienzo(w, pintar, arriba=lambda: _cabecera_tabla(w))
-    lienzo.al_cambiar(
-        w, *lienzo.RATON, *lienzo.FOCO, wx.EVT_KEY_DOWN,
-        wx.EVT_LIST_ITEM_SELECTED, wx.EVT_LIST_ITEM_FOCUSED,
-        wx.EVT_MOUSEWHEEL, wx.EVT_SCROLLWIN)

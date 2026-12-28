@@ -145,15 +145,43 @@ def _interaccion(datos):
     return interaccion_ventana.VentanaInteraccion(_padre_interaccion())
 
 
+def _temas_musica():
+    from guyrapu.music.modelo import Tema
+
+    return (
+        Tema("C:/Musica/uno.mp3", "Primera canción", artista="Ana",
+             duracion_ms=215000),
+        Tema("C:/Musica/dos.mp3", "Segunda canción", duracion_ms=187000),
+        Tema("C:/Musica/tres.mp3", "Tercera canción", artista="Beto",
+             duracion_ms=252000),
+        Tema("C:/Musica/cuatro.mp3", "Cuarta canción", artista="Carla",
+             duracion_ms=198000),
+        Tema("C:/Musica/cinco.mp3", "Quinta canción", artista="Darío",
+             duracion_ms=241000),
+        Tema("C:/Musica/largo.mp3",
+             "Un título largo que conviene cortar en la lista de canciones",
+             artista="Elena", duracion_ms=305000),
+    )
+
+
 def _musica(datos):
+    from guyrapu.music.biblioteca import Biblioteca
+    from guyrapu.music.modelo import EstadoMusica
     from guyrapu.ui import musica_ventana
     from tests.test_musica_ventana import ControlFalso
 
+    temas = _temas_musica()
+    biblioteca = Biblioteca("C:/Musica")
+    biblioteca._temas = temas
+    estado = EstadoMusica(temas[:4], 1, False, False, 50, False)
+    control = ControlFalso(biblioteca=biblioteca, estado=estado,
+                           cola_visible=True)
+    control.cola = estado.cola
     datos.pila.enter_context(mock.patch.object(
         musica_ventana.wx, "CallAfter", lambda *a, **k: None))
     datos.pila.enter_context(mock.patch.object(
         musica_ventana, "anunciar", mock.Mock()))
-    return musica_ventana.VentanaMusica(None, ControlFalso())
+    return musica_ventana.VentanaMusica(None, control)
 
 
 def _obs(datos):
@@ -202,11 +230,29 @@ def _descargas(datos):
     return gui_descargas.GestorDescargasDialog(None)
 
 
+def _entradas_historial():
+    entradas = []
+    for plataforma, prefijo in (("youtube", "yt"), ("tiktok", "tk")):
+        for numero in range(1, 5):
+            entradas.append({
+                "plataforma": plataforma,
+                "clave": f"{prefijo}-{numero}",
+                "url": f"https://ejemplo.invalid/{prefijo}/{numero}",
+                "titulo": ("Directo de prueba" if numero == 1
+                           else f"Vídeo {numero}"),
+                "canal": f"Canal {prefijo.upper()} {numero}",
+                "fecha": f"2026-08-{20 + numero:02d}T12:00:00",
+                "directo": numero == 1,
+            })
+    return entradas
+
+
 def _historial(datos):
+    from guyrapu.core import historial
     from guyrapu.ui import gui_historial
 
     ruta = datos.carpeta / "historial.json"
-    ruta.write_text("[]", encoding="utf-8")
+    historial.guardar(ruta, _entradas_historial())
     datos.pila.enter_context(mock.patch.object(
         gui_historial.wx, "CallAfter", lambda *a, **k: None))
     return gui_historial.HistorialDialog(None, ruta, mock.Mock())
