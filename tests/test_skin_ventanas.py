@@ -438,6 +438,14 @@ class TestLibroYTabla(unittest.TestCase):
             self.assertEqual(_rgb(dc.GetPixel(*punto)), (255, 0, 255))
         self.assertNotEqual(_rgb(dc.GetPixel(2, 2)), (255, 0, 255))
 
+    def test_las_filas_conservan_su_alto_con_la_letra_puesta(self):
+        lista = wx.ListBox(self.marco, choices=["Una", "Otra"])
+        self.marco.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        self.marco.GetSizer().Add(lista, 1, wx.EXPAND)
+        paleta.pintar_ventana(self.marco)
+        fila = listas._rect_fila(lista, 0)
+        self.assertEqual(fila.bottom - fila.top, lista.FromDIP(30))
+
     def test_cambiar_de_pestana_no_congela_la_pagina(self):
         libro = wx.Notebook(self.marco)
         for titulo in ("Una", "Otra"):

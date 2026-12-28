@@ -38,6 +38,9 @@ def en_libro(w) -> bool:
 def medir_lista(w) -> None:
     """Fija el alto de cada fila de una lista y le encarga el marco al padre."""
     try:
+        # La letra va antes: al ponerla, Windows vuelve a calcular la fila.
+        if not getattr(w, "_letra_elegida", 0):
+            w.SetFont(letra.fuente(16))
         alto = max(w.FromDIP(30), _enviar(w, 0x1A1, 0, None))
         _enviar(w, 0x1A0, 0, alto)
         campos.enmarcar(w, 4, 4)
