@@ -534,6 +534,14 @@ class TestBotonGuy(unittest.TestCase):
                 self.assertEqual("coro" if permitido else "ladear",
                                  boton._gesto)
 
+    def test_p3_tras_un_sonido_de_la_app_calla_cinco_segundos(self):
+        boton = self._crear(mostrar=False, puede_sonar_solo=lambda: True)
+        lejos = boton._ritmo._sonar_en + 100.0
+        self.assertTrue(boton._permite_sonar(lejos))
+        boton.sono_la_app(lejos)
+        self.assertFalse(boton._permite_sonar(lejos + 4.0))
+        self.assertTrue(boton._permite_sonar(lejos + 6.0))
+
     def test_p4_el_sonido_de_arpa_terere_y_trueno_espera_a_suena_a_al_tocarlo(self):
         for gesto in ("arpa", "terere", "trueno"):
             with self.subTest(gesto=gesto):
