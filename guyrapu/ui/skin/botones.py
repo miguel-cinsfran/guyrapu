@@ -46,7 +46,8 @@ def _dibujar_contenido_boton(w, dc, gc, tamano) -> None:
             borde = _T.edge_control if activo else _T.edge
         lienzo.redondo(gc, 0, 0, tamano.x, tamano.y, radio, relleno, borde)
         color_texto = _T.text if activo else _T.off
-    dc.SetFont(letra.fuente(15, True))
+    # Se mide siempre en negrita: el ancho no cambia si el botón pasa a principal.
+    dc.SetFont(letra.fuente(15, principal))
     dc.SetTextForeground(color_texto)
     etiqueta = w.GetLabel()
     bitmap = w.GetBitmap()

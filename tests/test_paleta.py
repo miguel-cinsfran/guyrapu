@@ -65,6 +65,9 @@ class TestColores(unittest.TestCase):
                     self.assertGreaterEqual(_relacion(texto, fondo), 4.5)
         self.assertGreaterEqual(_relacion(_T.primary_t, _T.primary), 4.5)
         self.assertGreaterEqual(_relacion(_T.btn_t, _T.btn), 4.5)
+        for texto in (_T.text, _T.dim, _T.accent):
+            with self.subTest(texto=texto, fondo="chosen"):
+                self.assertGreaterEqual(_relacion(texto, _T.chosen), 4.5)
         for color in (_T.edge_control, _T.accent):
             for fondo in (_T.bg, _T.field, _T.soft):
                 with self.subTest(color=color, fondo=fondo):
@@ -89,6 +92,7 @@ class TestColores(unittest.TestCase):
             "edge_control": (0x6F, 0x85, 0x87),
             "soft": (0x1F, 0x3B, 0x39),
             "off": (0x74, 0x88, 0x8B),
+            "chosen": (0x22, 0x47, 0x43),
         }
         for papel, rgb in esperados.items():
             color = getattr(_T, papel)
@@ -104,6 +108,9 @@ class TestColores(unittest.TestCase):
                     self.assertGreaterEqual(_relacion(texto, fondo), 4.5)
         self.assertGreaterEqual(_relacion(_T.primary_t, _T.primary), 4.5)
         self.assertGreaterEqual(_relacion(_T.btn_t, _T.btn), 4.5)
+        for texto in (_T.text, _T.dim, _T.accent):
+            with self.subTest(texto=texto, fondo="chosen"):
+                self.assertGreaterEqual(_relacion(texto, _T.chosen), 4.5)
         for color in (_T.edge_control, _T.accent):
             for fondo in (_T.bg, _T.field, _T.soft):
                 with self.subTest(color=color, fondo=fondo):
@@ -113,7 +120,7 @@ class TestColores(unittest.TestCase):
         self.addCleanup(tema.usar_paleta, False)
         papeles = ("bg", "surface", "field", "text", "dim", "accent", "red",
                    "btn", "btn_t", "primary", "primary_t", "edge",
-                   "edge_control", "soft", "off")
+                   "edge_control", "soft", "off", "chosen")
         clara = {papel: getattr(_T, papel) for papel in papeles}
         for _ in range(2):
             tema.usar_paleta(False)

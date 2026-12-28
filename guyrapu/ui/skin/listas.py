@@ -56,6 +56,19 @@ def _rect_fila(w, indice):
     return rect
 
 
+def _fondo_elegido(w, gc, y, ancho, alto) -> None:
+    """El fondo de la fila elegida, con su barra a la izquierda y el foco."""
+    foco = w.HasFocus()
+    x = w.FromDIP(2)
+    y += w.FromDIP(1)
+    alto -= w.FromDIP(2)
+    lienzo.redondo(gc, x, y, ancho, alto, w.FromDIP(6), _T.chosen,
+                   _T.accent if foco else None, w.FromDIP(2 if foco else 1))
+    margen = w.FromDIP(5)
+    lienzo.redondo(gc, x + w.FromDIP(3), y + margen, w.FromDIP(3),
+                   alto - 2 * margen, w.FromDIP(3) / 2, _T.accent)
+
+
 def _marca_casilla(w, gc, x, y, marcado) -> None:
     activo = w.IsEnabled()
     color = _T.accent if activo else _T.off
@@ -80,12 +93,8 @@ def _pintar_fila_lista(w, dc, gc, tamano, indice, casillas) -> None:
         return
     activo = w.IsEnabled()
     if w.IsSelected(indice):
-        foco = w.HasFocus()
-        lienzo.redondo(
-            gc, w.FromDIP(2), rect.top + w.FromDIP(1),
-            tamano.x - w.FromDIP(4), rect.bottom - rect.top - w.FromDIP(2),
-            w.FromDIP(6), _T.soft,
-            _T.accent if foco else None, w.FromDIP(2 if foco else 1))
+        _fondo_elegido(w, gc, rect.top, tamano.x - w.FromDIP(4),
+                       rect.bottom - rect.top)
     x = w.FromDIP(10)
     if casillas:
         marcado = w.IsChecked(indice)
@@ -210,11 +219,7 @@ def _pintar_fila_tabla(w, dc, gc, tamano, indice) -> None:
     ancho = (tamano.x - w.FromDIP(4) if columnas == 1
              else min(tamano.x - w.FromDIP(4), rect.width))
     if elegido:
-        foco = w.HasFocus()
-        lienzo.redondo(
-            gc, w.FromDIP(2), rect.y + w.FromDIP(1), ancho,
-            rect.height - w.FromDIP(2), w.FromDIP(6), _T.soft,
-            _T.accent if foco else None, w.FromDIP(2 if foco else 1))
+        _fondo_elegido(w, gc, rect.y, ancho, rect.height)
     dc.SetFont(letra.fuente(16, elegido and en_libro(w)))
     dc.SetTextForeground(_T.text if activo else _T.off)
     corre = _imagen_de_fila(w, dc, rect, indice)

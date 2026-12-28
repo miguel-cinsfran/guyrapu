@@ -206,8 +206,8 @@ class TestPiezas(unittest.TestCase):
             control.Enable(True)
             return
         if isinstance(control, wx.CheckListBox):
-            self._exigir(_tiene_color(_capturar(control), _T.soft),
-                         control, "_T.soft")
+            self._exigir(_tiene_color(_capturar(control), _T.chosen),
+                         control, "_T.chosen")
             self._exigir(_tiene_color(_capturar(control), _T.accent),
                          control, "_T.accent")
             control.Enable(False)
@@ -217,8 +217,10 @@ class TestPiezas(unittest.TestCase):
             control.Enable(True)
             return
         if isinstance(control, (wx.ListBox, wx.ListCtrl)):
-            self._exigir(_tiene_color(_capturar(control), _T.soft),
-                         control, "_T.soft")
+            self._exigir(_tiene_color(_capturar(control), _T.chosen),
+                         control, "_T.chosen")
+            self._exigir(_tiene_color(_capturar(control), _T.accent),
+                         control, "la barra de la fila elegida")
             self._exigir(_tiene_color(_capturar(control), _T.field) or
                          _tiene_color(_capturar(control), _T.bg),
                          control, "_T.field o _T.bg")

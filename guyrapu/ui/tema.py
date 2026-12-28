@@ -35,11 +35,12 @@ class _T:
     edge_control = wx.Colour(0x74, 0x88, 0x8B)  # #74888B  borde de control
     soft         = wx.Colour(0xDD, 0xEF, 0xEC)  # #DDEFEC  elegido o hover
     off          = wx.Colour(0x8A, 0x98, 0x96)  # #8A9896  apagado
+    chosen       = wx.Colour(0xCB, 0xE6, 0xE1)  # #CBE6E1  fila elegida
 
 
 _ROLES = ("bg", "surface", "field", "text", "dim", "accent", "red",
           "btn", "btn_t", "primary", "primary_t", "edge", "edge_control",
-          "soft", "off")
+          "soft", "off", "chosen")
 
 _CLARA = {rol: getattr(_T, rol) for rol in _ROLES}
 
@@ -61,6 +62,7 @@ _OSCURA = {
     "edge_control": (0x6F, 0x85, 0x87),
     "soft": (0x1F, 0x3B, 0x39),
     "off": (0x74, 0x88, 0x8B),
+    "chosen": (0x22, 0x47, 0x43),
 }
 
 
