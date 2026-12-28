@@ -23,6 +23,11 @@ from guyrapu.music.biblioteca import EXTENSIONES
 from musica_real import _TOPE_RECORRIDO, medidor_sonido
 
 
+def carpeta_aparte() -> Path:
+    """Los temas que se llevan a una PC de pruebas sin música propia."""
+    return Path(__file__).resolve().parents[2] / "musica-qa"
+
+
 def preparar_origen(rec):
     """Elige los temas y las rutas. Devuelve los elegidos, o None si no sigue."""
     if medidor_sonido is None or not medidor_sonido.DISPONIBLE:
@@ -42,6 +47,9 @@ def preparar_origen(rec):
                 origen = Path(decodificar_texto_ini(cruda))
         except Exception:
             origen = None
+        aparte = carpeta_aparte()
+        if aparte.is_dir():
+            origen = aparte
         if origen is None:
             origen = Path.home() / "Music"
     if not origen.is_dir():

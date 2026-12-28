@@ -867,6 +867,7 @@ def escenario_redactar(app: Aplicacion, args, res: Resultado):
 
     # Conectado, el motivo desaparece.
     app.simular_sesion_youtube(titulo="Prueba del cuadro")
+    app.pedir("fingir_sesion_api")
     time.sleep(1.2)
     _, boton = controles()
     etiqueta = (boton.get("etiqueta") or "").replace("&", "")
@@ -892,6 +893,7 @@ def escenario_redactar(app: Aplicacion, args, res: Resultado):
         res.fallo("redactar: el orden de Tab no pasa por lista, cuadro y "
                   "boton; da %s" % juntos)
 
+    app.pedir("fingir_sesion_api", activa=False)
     # Se deja como se encontro: este escenario necesita el estado SIN conectar
     # para su primera mitad, y el de mas adelante mide el paso de uno al otro.
     app.restaurar_desconectado()

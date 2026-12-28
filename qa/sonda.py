@@ -474,6 +474,16 @@ class Sonda:
                     "hilos": sorted(detallados, key=lambda h: h["nombre"]),
                 })
 
+            elif op == "fingir_sesion_api":
+                # Solo hace creer a la ventana que hay sesión de YouTube: no
+                # escribe credenciales ni puede enviar nada.
+                if orden.get("activa", True):
+                    frame._sesion_api_disponible = lambda: True
+                else:
+                    vars(frame).pop("_sesion_api_disponible", None)
+                frame._actualizar_motivo_redaccion()
+                self.responder(id_orden, True, {})
+
             elif op == "llamar":
                 # Llama a un método público del frame. Es lo que usa `main.py`
                 # desde el hilo de captura, así que permite montar una sesión
