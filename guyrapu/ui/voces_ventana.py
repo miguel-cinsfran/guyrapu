@@ -100,10 +100,7 @@ class VentanaVoces(wx.Dialog):
             voces_disponibles.texto_vacio(True, False, False))
         vs.Add(self.lista_voces, 2, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         vs.Add(fila_label(self, _("De&talles:")), 0, wx.LEFT | wx.RIGHT, 10)
-        self.txt_detalles = wx.TextCtrl(
-            self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_AUTO_URL
-            | wx.TE_RICH2, name=_("Detalles"))
-        self.txt_detalles.SetMinSize((-1, 5 * self.txt_detalles.GetCharHeight() + 12))
+        self.txt_detalles = voces_filas.detalles(self, _("Detalles"))
         vs.Add(self.txt_detalles, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self._crear_botones(vs)
         self.SetSizer(vs)
@@ -125,7 +122,8 @@ class VentanaVoces(wx.Dialog):
         self.btn_cerrar = wx.Button(self, wx.ID_CANCEL, _("&Cerrar"),
                                      name=_("Cerrar"))
         self.btn_cerrar.Bind(wx.EVT_BUTTON, self._al_cerrar)
-        voces_filas.agregar_pie(vs, self.btn_cerrar)
+        vs.AddSpacer(6)
+        vs.Add(self.btn_cerrar, 0, wx.ALIGN_RIGHT | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
     def _acciones_voces(self):
         return (

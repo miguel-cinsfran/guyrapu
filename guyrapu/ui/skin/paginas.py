@@ -101,9 +101,12 @@ def dibujar_pestanas(w) -> None:
                     None, _T.accent, w.FromDIP(2))
         gc.SetPen(wx.Pen(_T.edge, w.FromDIP(1)))
         gc.StrokeLine(0, fin - 0.5, tamano.x, fin - 0.5)
-        indice = w.GetSelection()
-        if indice >= 0:
-            w.GetPage(indice).Refresh(False)
 
-    lienzo.lienzo(w, pintar)
+    def pagina():
+        # Windows no recorta la página: sin este hueco, el fondo del libro
+        # tapa los controles que ya se dibujaron.
+        indice = w.GetSelection()
+        return w.GetPage(indice).GetRect() if indice >= 0 else wx.Rect()
+
+    lienzo.lienzo(w, pintar, hueco=pagina)
     lienzo.al_cambiar(w, *lienzo.FOCO, wx.EVT_NOTEBOOK_PAGE_CHANGED)

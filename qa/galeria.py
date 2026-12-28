@@ -241,9 +241,12 @@ def _capturar(ventana, nombre, clase, variante, salida, numero, valores=(),
             logger.debug("Botón sin pintar en %s, se repite la captura", ruta)
             cap.pintar_completo(ventana, (ventana, *_descendientes(ventana)))
             ancho, alto = cap._guardar_png(ventana, ruta)
-        motivo = geo.motivo_invalido(contenido["controles"],
-                                     _colores_imagen(ruta),
-                                     contenido["tamano"])
+        tapados = cap.botones_sin_pintar(
+            wx.Image(str(ruta)), contenido["controles"], desplazamiento)
+        motivo = (f"botones sin dibujar: {tapados}" if tapados else
+                  geo.motivo_invalido(contenido["controles"],
+                                      _colores_imagen(ruta),
+                                      contenido["tamano"]))
         if motivo:
             lineas.append(geo.linea_fallida(n, nombre, clase, variante,
                                             motivo))

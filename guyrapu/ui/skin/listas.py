@@ -180,6 +180,21 @@ def _cabecera_tabla(w) -> int:
     return rect.bottom - rect.top
 
 
+def _imagen_de_fila(w, dc, rect, indice) -> int:
+    """Dibuja la imagen de la fila, si la lista trae las suyas, y da su ancho."""
+    if hasattr(w, "_filas"):
+        return 0
+    imagen = w.GetItem(indice).GetImage()
+    if imagen < 0:
+        return 0
+    imagenes = w.GetImageList(wx.IMAGE_LIST_SMALL)
+    ancho, alto = imagenes.GetSize(imagen)
+    imagenes.Draw(imagen, dc, rect.x + w.FromDIP(10),
+                  rect.y + (rect.height - alto) // 2,
+                  wx.IMAGELIST_DRAW_TRANSPARENT)
+    return ancho + w.FromDIP(6)
+
+
 def _pintar_fila_tabla(w, dc, gc, tamano, indice) -> None:
     rect = w.GetItemRect(indice)
     if rect.y > tamano.y:
@@ -198,6 +213,7 @@ def _pintar_fila_tabla(w, dc, gc, tamano, indice) -> None:
             _T.accent if foco else None, w.FromDIP(2 if foco else 1))
     dc.SetFont(letra.fuente(16, elegido and en_libro(w)))
     dc.SetTextForeground(_T.text if activo else _T.off)
+    corre = _imagen_de_fila(w, dc, rect, indice)
     for columna in range(columnas):
         if w.GetColumnCount():
             ancho_columna = w.GetColumnWidth(columna)
@@ -207,12 +223,13 @@ def _pintar_fila_tabla(w, dc, gc, tamano, indice) -> None:
             ancho_columna = tamano.x
         texto = wx.Control.Ellipsize(
             w.GetItemText(indice, columna), dc, wx.ELLIPSIZE_END,
-            max(w.FromDIP(10), ancho_columna - w.FromDIP(16)))
+            max(w.FromDIP(10), ancho_columna - corre - w.FromDIP(16)))
         dc.DrawLabel(
-            texto, wx.Rect(x + w.FromDIP(10), rect.y,
-                           ancho_columna - w.FromDIP(12), rect.height),
+            texto, wx.Rect(x + corre + w.FromDIP(10), rect.y,
+                           ancho_columna - corre - w.FromDIP(12), rect.height),
             wx.ALIGN_CENTER_VERTICAL)
         x += ancho_columna
+        corre = 0
 
 
 def dibujar_tabla(w) -> None:

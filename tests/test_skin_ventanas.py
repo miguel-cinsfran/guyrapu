@@ -12,8 +12,9 @@ from unittest import mock
 
 import wx
 
-from guyrapu.ui import libro_perezoso, paleta, preferencias_comun, tema
-from guyrapu.ui.skin import letra, vestir
+from guyrapu.ui import (barra_progreso, libro_perezoso, paleta,
+                        preferencias_comun, tema)
+from guyrapu.ui.skin import letra, listas, paginas, vestir
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
@@ -406,6 +407,58 @@ _CIERRE = textwrap.dedent("""
 
     main()
 """)
+
+
+class TestLibroYTabla(unittest.TestCase):
+
+    def setUp(self):
+        app_de_prueba()
+        self.marco = wx.Frame(None, size=(500, 400))
+        self.addCleanup(destruir, self.marco)
+
+    def test_las_pestanas_no_pintan_sobre_la_pagina(self):
+        libro = wx.Notebook(self.marco)
+        for titulo in ("Una", "Otra"):
+            libro.AddPage(wx.Panel(libro), titulo)
+        libro.SetSelection(1)
+        paginas.medir_pestanas(libro)
+        paginas.dibujar_pestanas(libro)
+        self.marco.Layout()
+        self.marco.Show()
+        dc = wx.MemoryDC(wx.Bitmap(*libro.GetClientSize(), 24))
+        dc.SetBackground(wx.Brush("#FF00FF"))
+        dc.Clear()
+        with mock.patch.object(wx, "PaintDC", return_value=dc):
+            libro.ProcessEvent(wx.PyCommandEvent(
+                wx.EVT_PAINT.typeId, libro.GetId()))
+        dc.DestroyClippingRegion()
+        zona = libro.GetPage(1).GetRect()
+        self.assertGreater(zona.height, 100)
+        for punto in (zona.TopLeft, zona.BottomRight):
+            self.assertEqual(_rgb(dc.GetPixel(*punto)), (255, 0, 255))
+        self.assertNotEqual(_rgb(dc.GetPixel(2, 2)), (255, 0, 255))
+
+    def test_la_tabla_dibuja_la_imagen_de_su_fila(self):
+        tabla = wx.ListCtrl(self.marco, style=wx.LC_REPORT)
+        tabla.AssignImageList(
+            barra_progreso.lista_de_imagenes(wx.Colour("#FFFFFF")),
+            wx.IMAGE_LIST_SMALL)
+        tabla.InsertColumn(0, "Progreso", width=160)
+        tabla.InsertItem(0, "", barra_progreso.TRAMOS)
+        tabla.InsertItem(1, "", -1)
+        listas.dibujar_tabla(tabla)
+        mapa = wx.Bitmap(300, 200, 24)
+        dc = wx.MemoryDC(mapa)
+        dc.SetBackground(wx.WHITE_BRUSH)
+        dc.Clear()
+        tabla._pintar_skin(dc, wx.GraphicsContext.Create(dc), wx.Size(300, 200))
+        colores = []
+        for fila in (0, 1):
+            zona = tabla.GetItemRect(fila)
+            y = zona.y + zona.height // 2
+            colores.append({_rgb(dc.GetPixel(x, y)) for x in range(10, 60)})
+        self.assertGreater(len(colores[0]), 1)
+        self.assertEqual(colores[1], {(255, 255, 255)})
 
 
 class TestCierreEnSubproceso(unittest.TestCase):

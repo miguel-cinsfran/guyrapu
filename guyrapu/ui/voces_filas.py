@@ -21,7 +21,10 @@ def fila_campo(padre, etiqueta, fabrica):
     return fila, control
 
 
-def agregar_pie(sizer, boton):
-    """Cerrar, pegado a la fila de acciones y con el margen de la ventana."""
-    sizer.AddSpacer(6)
-    sizer.Add(boton, 0, wx.ALIGN_RIGHT | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+def detalles(padre, nombre):
+    """El texto de solo lectura de la voz elegida, con cinco líneas a la vista."""
+    texto = wx.TextCtrl(
+        padre, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_AUTO_URL
+        | wx.TE_RICH2, name=nombre)
+    texto.SetMinSize((-1, 5 * texto.GetCharHeight() + 12))
+    return texto
