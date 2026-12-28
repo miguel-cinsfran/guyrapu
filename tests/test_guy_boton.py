@@ -527,7 +527,7 @@ class TestBotonGuy(unittest.TestCase):
                                 side_effect=lambda ahora, sonar=False: (
                                     "coro" if sonar else "ladear", 12.0)), \
                                 mock.patch.object(
-                                    boton._ritmo, "toca_sonar",
+                                    boton.ritmo, "toca_sonar",
                                     return_value=True):
                             boton._al_ocio(None)
                 self.assertEqual(esperado, self.sonidos)
@@ -536,11 +536,19 @@ class TestBotonGuy(unittest.TestCase):
 
     def test_p3_tras_un_sonido_de_la_app_calla_cinco_segundos(self):
         boton = self._crear(mostrar=False, puede_sonar_solo=lambda: True)
-        lejos = boton._ritmo._sonar_en + 100.0
+        lejos = boton.ritmo._sonar_en + 100.0
         self.assertTrue(boton._permite_sonar(lejos))
-        boton.sono_la_app(lejos)
+        boton.ritmo.sono_la_app(lejos)
         self.assertFalse(boton._permite_sonar(lejos + 4.0))
         self.assertTrue(boton._permite_sonar(lejos + 6.0))
+
+    def test_p2_despues_de_sonar_vuelve_a_esperar_veinte_segundos(self):
+        boton = self._crear(mostrar=False, puede_sonar_solo=lambda: True)
+        lejos = boton.ritmo._sonar_en + 100.0
+        boton._sonido.pedir("coro", "coro", lejos, True)
+        self.assertEqual(["coro"], self.sonidos)
+        self.assertFalse(boton._permite_sonar(lejos + 19.0))
+        self.assertTrue(boton._permite_sonar(lejos + 41.0))
 
     def test_p4_el_sonido_de_arpa_terere_y_trueno_espera_a_suena_a_al_tocarlo(self):
         for gesto in ("arpa", "terere", "trueno"):
@@ -591,7 +599,7 @@ class TestBotonGuy(unittest.TestCase):
                                 boton._vida, "esperar",
                                 return_value=(gesto, 12.0)), \
                                 mock.patch.object(
-                                    boton._ritmo, "toca_sonar",
+                                    boton.ritmo, "toca_sonar",
                                     return_value=True):
                             boton._al_ocio(None)
                             self.assertEqual(gesto, boton._gesto)
@@ -746,7 +754,7 @@ class TestBotonGuy(unittest.TestCase):
                                 boton._vida, "esperar",
                                 return_value=("coro", 12.0)) as esperar, \
                                 mock.patch.object(
-                                    boton._ritmo, "toca_sonar",
+                                    boton.ritmo, "toca_sonar",
                                     return_value=True):
                             boton._al_ocio(None)
                     esperar.assert_not_called()

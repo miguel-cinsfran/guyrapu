@@ -42,9 +42,9 @@ class BotonGuy(wx.Button):
         self._datos = datos
         self._hablando = hablando
         self._azar = random.Random()
-        self._ritmo = Ritmo(self._azar, time.monotonic())
+        self.ritmo = Ritmo(self._azar, time.monotonic())
         self._sonido = Sonido(demora_del_sonido, sonar, self._permite_sonar,
-                              self._ritmo)
+                              self.ritmo)
         self._reacciones = reacciones.Reacciones()
         self._inicio_voz = None
         self._animando_voz = False
@@ -153,8 +153,8 @@ class BotonGuy(wx.Button):
         datos = self._datos() if self._datos is not None else None
         gesto, texto, familia = self._vida.tocar(
             ahora, self._sonar is not None, self._gesto, datos)
-        self._ritmo.tocar(ahora)
-        self._proxima_espera = self._ritmo.proximo_gesto
+        self.ritmo.tocar(ahora)
+        self._proxima_espera = self.ritmo.proximo_gesto
         if gesto is not None:
             self._empezar_gesto(gesto, ahora)
         self._enlazar(vista, ahora)
@@ -286,7 +286,7 @@ class BotonGuy(wx.Button):
             self._proximo_parpadeo = ahora + self._azar.uniform(
                 PARPADEO_MIN, PARPADEO_MAX)
         if self._proxima_espera is None:
-            self._proxima_espera = self._ritmo.proximo_gesto
+            self._proxima_espera = self.ritmo.proximo_gesto
         candidatos = [self._proximo_parpadeo, self._proxima_espera, self._fin_parpadeo]
         if self._hablando is not None and not self._animando_voz:
             candidatos.append(ahora + .2)
@@ -324,7 +324,7 @@ class BotonGuy(wx.Button):
             sonar = self._sonar is not None and self._permite_sonar(ahora)
             gesto, segundos = self._vida.esperar(ahora, sonar=sonar)
             self._proxima_espera = ahora + segundos
-            self._ritmo.proximo_gesto = self._proxima_espera
+            self.ritmo.proximo_gesto = self._proxima_espera
             if gesto is not None:
                 self._empezar_gesto(gesto, ahora)
                 if sonar:
@@ -336,7 +336,7 @@ class BotonGuy(wx.Button):
     def _permite_sonar(self, ahora):
         return (self._puede_sonar_solo is not None
                 and bool(self._puede_sonar_solo())
-                and self._ritmo.toca_sonar(ahora))
+                and self.ritmo.toca_sonar(ahora))
 
     def _voz(self, ahora):
         habla = (self._hablando is not None and self._movimiento == TODO
