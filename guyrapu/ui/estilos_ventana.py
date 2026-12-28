@@ -15,12 +15,13 @@ from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import coleccion
 from guyrapu.obs import descripcion_estilo, estilo_segun_chat, estilos_aviso
-from guyrapu.ui import botonera
+from guyrapu.ui import botonera, fila_interaccion
 from guyrapu.ui import confirmar, estilo_cuadro, estilo_tipos_cuadro, probar_aviso
 from guyrapu.ui import paquetes_ventana
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
+from guyrapu.ui.skin import filas
 from guyrapu.ui.preferencias_comun import fila_label
 
 VACIO = N_(
@@ -67,10 +68,11 @@ class PanelEstilos(wx.Panel):
         vs = wx.BoxSizer(wx.VERTICAL)
         rotulo = fila_label(self, _("Estilos del &vídeo:"))
         self.lista = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL, name="ListaEstilosVideo")
+            self, style=filas.estilo(), name="ListaEstilosVideo")
         nombre_accesible(self.lista, _("Estilos del vídeo guardados"))
         self._acciones = _acciones(self)
         self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
+        filas.poner(self.lista, self._fila_dibujada, negrita=True)
         self._lista.fijar(self._textos())
         agregar_lista(vs, rotulo, self.lista)
         agregar_botones(vs, self._fila_de_botones())
@@ -82,20 +84,27 @@ class PanelEstilos(wx.Panel):
             ("agregar", "editar", "probar"))
 
     def _textos(self):
-        textos = [self._fila(estilo, True)
+        textos = [self.fila(estilo, True)
                   for estilo in estilos_aviso.FABRICA]
-        textos.extend(self._fila(estilo, False) for estilo in self._usuario)
+        textos.extend(self.fila(estilo, False) for estilo in self._usuario)
         return textos
 
-    def _fila(self, estilo, de_fabrica):
+    def fila(self, estilo, de_fabrica):
         texto = (_("{nombre} (de fábrica)").format(nombre=_(estilo["nombre"]))
                  if de_fabrica else _(estilo["nombre"]))
-        tipos = _unir([_(nombre).lower()
-                       for tipo, nombre in estilos_aviso.TIPOS
-                       if self._resueltos.get(tipo) == estilo["clave"]])
+        tipos = fila_interaccion.tipos_predeterminados(
+            estilo, self._resueltos)
         if tipos:
             texto += _(", predeterminado de {tipos}").format(tipos=tipos)
         return texto
+
+    def _fila_dibujada(self, indice):
+        estilos = estilos_aviso.todos(self._usuario)
+        if not 0 <= indice < len(estilos):
+            return None
+        return fila_interaccion.estilo(
+            estilos[indice], indice < len(estilos_aviso.FABRICA),
+            self._resueltos)
 
     def _fijar(self, indice=-1):
         self._lista.fijar(self._textos(), indice)
@@ -312,18 +321,6 @@ class PanelEstilos(wx.Panel):
         return paquetes_ventana.pedir_ruta(
             self, _("Exportar estilos del vídeo") if guardar
             else _("Importar estilos del vídeo"), guardar)
-
-def _unir(textos) -> str:
-    """Lista con comas y «y» final, en formatos completos traducibles."""
-    if not textos:
-        return ""
-    if len(textos) == 1:
-        return textos[0]
-    if len(textos) == 2:
-        return _("{a} y {b}").format(a=textos[0], b=textos[1])
-    return _("{primeros} y {ultimo}").format(
-        primeros=", ".join(textos[:-1]), ultimo=textos[-1])
-
 
 def _mismo_nombre(nombre, estilo) -> bool:
     return (str(estilo.get("nombre", "")).strip().casefold()

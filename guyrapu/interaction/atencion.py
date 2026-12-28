@@ -130,7 +130,7 @@ class Atencion:
         if not comandos.puede_usarlo(comando, evento):
             return _(informe_ensayo.MOTIVO_PERMISO).format(
                 nombre=comando.nombre,
-                permiso=descripcion_comando._quien(comando))
+                permiso=descripcion_comando.quien(comando))
         segundos = self._esperas.faltan(comando, evento, ahora)
         if segundos:
             return _(informe_ensayo.MOTIVO_ESPERA_COMANDO).format(

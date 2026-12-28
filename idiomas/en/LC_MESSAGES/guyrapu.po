@@ -728,7 +728,7 @@ msgid "Rostro centrado."
 msgstr "Face centered."
 
 #: guyrapu/capture/agrupar_entradas.py guyrapu/capture/batallas.py
-#: guyrapu/capture/encuestas.py guyrapu/ui/estilos_ventana.py
+#: guyrapu/capture/encuestas.py guyrapu/ui/fila_interaccion.py
 #, python-brace-format
 msgid "{a} y {b}"
 msgstr "{a} and {b}"
@@ -744,7 +744,7 @@ msgid "{a}, {b}, {c} y {n} más"
 msgstr "{a}, {b}, {c} and {n} more"
 
 #: guyrapu/capture/batallas.py guyrapu/capture/encuestas.py
-#: guyrapu/ui/estilos_ventana.py
+#: guyrapu/ui/fila_interaccion.py
 #, python-brace-format
 msgid "{primeros} y {ultimo}"
 msgstr "{primeros} and {ultimo}"
@@ -1515,30 +1515,6 @@ msgstr ""
 "YouTube usually blocks links in the live stream chat. Write your username "
 "instead of the full link."
 
-#: guyrapu/capture/programados.py
-msgid "El mensaje necesita un nombre."
-msgstr "The message needs a name."
-
-#: guyrapu/capture/programados.py
-#, python-brace-format
-msgid "Ya hay un mensaje llamado {nombre}."
-msgstr "A message named {nombre} already exists."
-
-#. Traductores: estado en la lista de mensajes programados.
-#: guyrapu/capture/programados.py guyrapu/ui/comandos_ventana.py
-#: guyrapu/ui/disparadores_ventana.py guyrapu/ui/mensaje_automatico_cuadro.py
-#: guyrapu/ui/mensajes_automaticos_ventana.py
-msgid "Activo"
-msgstr "Active"
-
-#. Traductores: estado en la lista de mensajes programados.
-#. Traductores: lectura en pausa o reanudada.
-#: guyrapu/capture/programados.py guyrapu/ui/comandos_ventana.py
-#: guyrapu/ui/disparadores_ventana.py guyrapu/ui/gui.py
-#: guyrapu/ui/mensajes_automaticos_ventana.py
-msgid "Pausado"
-msgstr "Paused"
-
 #. Traductores: intervalo en la lista de mensajes programados. {minimo} es cada
 #. cuántos minutos.
 #: guyrapu/capture/programados.py
@@ -1559,6 +1535,30 @@ msgstr "every {minimo} minutes"
 #, python-brace-format
 msgid "entre {minimo} y {maximo} minutos"
 msgstr "between {minimo} and {maximo} minutes"
+
+#: guyrapu/capture/programados.py
+msgid "El mensaje necesita un nombre."
+msgstr "The message needs a name."
+
+#: guyrapu/capture/programados.py
+#, python-brace-format
+msgid "Ya hay un mensaje llamado {nombre}."
+msgstr "A message named {nombre} already exists."
+
+#. Traductores: estado en la lista de mensajes programados.
+#: guyrapu/capture/programados.py guyrapu/ui/comandos_ventana.py
+#: guyrapu/ui/disparadores_ventana.py guyrapu/ui/mensaje_automatico_cuadro.py
+#: guyrapu/ui/mensajes_automaticos_ventana.py
+msgid "Activo"
+msgstr "Active"
+
+#. Traductores: estado en la lista de mensajes programados.
+#. Traductores: lectura en pausa o reanudada.
+#: guyrapu/capture/programados.py guyrapu/ui/comandos_ventana.py
+#: guyrapu/ui/disparadores_ventana.py guyrapu/ui/fila_interaccion.py
+#: guyrapu/ui/gui.py guyrapu/ui/mensajes_automaticos_ventana.py
+msgid "Pausado"
+msgstr "Paused"
 
 #. Traductores: destino en la lista de mensajes programados.
 #: guyrapu/capture/programados.py guyrapu/interaction/medios.py
@@ -1859,6 +1859,24 @@ msgstr "The TikTok live stream ended."
 msgid "Se agotaron los {intentos} intentos de reconexión."
 msgstr "All {intentos} reconnection attempts failed."
 
+#. Traductores: estado que se anuncia y se muestra en la barra de estado.
+#. {segundos} es la espera, {intento} el intento actual y {maximo} el máximo.
+#: guyrapu/capture/tiktok_reconexion.py
+#, python-brace-format
+msgid "Reintentando en {segundos} segundo (intento {intento} de {maximo})…"
+msgid_plural "Reintentando en {segundos} segundos (intento {intento} de {maximo})…"
+msgstr[0] "Retrying in {segundos} second (attempt {intento} of {maximo})…"
+msgstr[1] "Retrying in {segundos} seconds (attempt {intento} of {maximo})…"
+
+#. Traductores: estado que se anuncia y se muestra en la barra de estado.
+#. {segundos} es la espera y {intento} el intento actual.
+#: guyrapu/capture/tiktok_reconexion.py
+#, python-brace-format
+msgid "Reintentando en {segundos} segundo (intento {intento})…"
+msgid_plural "Reintentando en {segundos} segundos (intento {intento})…"
+msgstr[0] "Retrying in {segundos} second (attempt {intento})…"
+msgstr[1] "Retrying in {segundos} seconds (attempt {intento})…"
+
 #: guyrapu/capture/tiktok_textos.py
 msgid "No se encontró Microsoft Edge. Instálalo para escribir en TikTok."
 msgstr "Microsoft Edge was not found. Install it to write on TikTok."
@@ -1880,6 +1898,14 @@ msgstr "Could not connect to TikTok. Check the Internet connection and try again
 #: guyrapu/capture/tiktok_textos.py
 msgid "La cuenta no está en directo en TikTok."
 msgstr "The account is not live on TikTok."
+
+#: guyrapu/capture/tiktok_textos.py
+msgid ""
+"TikTok no acepta mensajes en este momento. Espera unos minutos y vuelve a "
+"intentarlo."
+msgstr ""
+"TikTok is not accepting messages right now. Wait a few minutes and try "
+"again."
 
 #: guyrapu/capture/tiktok_textos.py
 msgid "TikTok rechazó el mensaje."
@@ -2736,6 +2762,7 @@ msgstr "TikTok"
 
 #. Traductores: familia de los sonidos de la inteligencia artificial.
 #: guyrapu/core/categorias_preferencias.py guyrapu/core/eventos_sonido.py
+#: guyrapu/ui/riel.py
 msgid "Inteligencia artificial"
 msgstr "Artificial intelligence"
 
@@ -2743,7 +2770,7 @@ msgstr "Artificial intelligence"
 msgid "Aplicaciones de IA"
 msgstr "AI applications"
 
-#: guyrapu/core/categorias_preferencias.py
+#: guyrapu/core/categorias_preferencias.py guyrapu/ui/riel.py
 msgid "OBS"
 msgstr "OBS"
 
@@ -2762,13 +2789,13 @@ msgstr "Player"
 #. Traductores: título del diálogo que confirma el borrado; una sola palabra.
 #: guyrapu/core/categorias_preferencias.py guyrapu/core/eventos_sonido.py
 #: guyrapu/ui/musica_ventana.py guyrapu/ui/musica_ventana_acciones.py
-#: guyrapu/youtube/emision_opciones.py
+#: guyrapu/ui/riel.py guyrapu/youtube/emision_opciones.py
 msgid "Música"
 msgstr "Music"
 
 #. Traductores: familia de los sonidos de las descargas.
 #: guyrapu/core/categorias_preferencias.py guyrapu/core/eventos_sonido.py
-#: guyrapu/ui/gui_descargas.py
+#: guyrapu/ui/gui_descargas.py guyrapu/ui/riel.py
 msgid "Descargas"
 msgstr "Downloads"
 
@@ -2980,7 +3007,7 @@ msgstr "Scheduled messages enabled"
 msgid "Comandos reanudados"
 msgstr "Commands resumed"
 
-#: guyrapu/core/eventos_sonido.py
+#: guyrapu/core/eventos_sonido.py guyrapu/ui/riel_estado.py
 msgid "Lectura en pausa"
 msgstr "Reading paused"
 
@@ -4430,7 +4457,7 @@ msgstr "{hechos} of {total} videos"
 #. duración.
 #: guyrapu/downloads/textos_busqueda.py guyrapu/player/reproductor.py
 #: guyrapu/restream/eventos.py guyrapu/ui/buscador_filtros.py
-#: guyrapu/ui/restream_pagina_eventos.py
+#: guyrapu/ui/restream_pagina_eventos.py guyrapu/ui/riel_estado.py
 msgid "En directo"
 msgstr "Live"
 
@@ -4796,11 +4823,11 @@ msgstr "a list of names"
 msgid "todos"
 msgstr "everyone"
 
-#: guyrapu/interaction/descripcion_comando.py
+#: guyrapu/interaction/descripcion_comando.py guyrapu/ui/fila_interaccion.py
 msgid "en cualquier parte del mensaje"
 msgstr "anywhere in the message"
 
-#: guyrapu/interaction/descripcion_comando.py
+#: guyrapu/interaction/descripcion_comando.py guyrapu/ui/fila_interaccion.py
 #, python-brace-format
 msgid "con el medio {medio}"
 msgstr "with the media item {medio}"
@@ -5132,7 +5159,8 @@ msgstr "Test audience"
 msgid "Público"
 msgstr "Public"
 
-#: guyrapu/interaction/ensayo.py
+#. Traductores: nota de la fila de quien modera el chat.
+#: guyrapu/interaction/ensayo.py guyrapu/ui/fila_chat.py
 msgid "Moderador"
 msgstr "Moderator"
 
@@ -5175,7 +5203,7 @@ msgid "Predeterminado ({estilo})"
 msgstr "Default ({estilo})"
 
 #: guyrapu/interaction/estilo_elegido.py guyrapu/ui/estilos_ventana.py
-#: guyrapu/ui/metas_ventana.py
+#: guyrapu/ui/fila_interaccion.py guyrapu/ui/metas_ventana.py
 msgid "nombre"
 msgstr "name"
 
@@ -7851,6 +7879,16 @@ msgstr "Recording: in progress, {tiempo}"
 msgid "Grabación: detenida"
 msgstr "Recording: stopped"
 
+#: guyrapu/obs/estado_panel.py guyrapu/obs/obs_disposicion.py
+#: guyrapu/ui/escena_agregar_fuente.py guyrapu/ui/escena_pagina_escena.py
+#: guyrapu/ui/obs_ventana.py guyrapu/ui/preguntas_ventana.py
+msgid "Sin conexión con OBS"
+msgstr "No connection to OBS"
+
+#: guyrapu/obs/estado_panel.py
+msgid "Sin transmitir"
+msgstr "Not streaming"
+
 #: guyrapu/obs/estilos_aviso.py
 msgid "Según la orientación del vídeo"
 msgstr "Based on the video orientation"
@@ -8898,12 +8936,6 @@ msgstr "Position: {texto}"
 #: guyrapu/obs/obs_disposicion.py
 msgid "OBS: conectado"
 msgstr "OBS: connected"
-
-#: guyrapu/obs/obs_disposicion.py guyrapu/ui/escena_agregar_fuente.py
-#: guyrapu/ui/escena_pagina_escena.py guyrapu/ui/obs_ventana.py
-#: guyrapu/ui/preguntas_ventana.py
-msgid "Sin conexión con OBS"
-msgstr "No connection to OBS"
 
 #. Traductores: se suma al nombre de la escena cuando no es la actual.
 #: guyrapu/obs/obs_disposicion.py
@@ -11182,6 +11214,45 @@ msgstr "OK"
 msgid "Manual de uso"
 msgstr "User manual"
 
+#: guyrapu/ui/barra_estado.py
+msgid " [lectura silenciada]"
+msgstr " [reading muted]"
+
+#. Traductores: {titulo} es el vídeo; {sin_tts} avisa si la lectura está
+#. silenciada.
+#: guyrapu/ui/barra_estado.py
+#, python-brace-format
+msgid "Conectado: {titulo}{sin_tts}"
+msgstr "Connected: {titulo}{sin_tts}"
+
+#. Traductores: {sin_tts} avisa si la lectura está silenciada.
+#: guyrapu/ui/barra_estado.py
+#, python-brace-format
+msgid "Conectado{sin_tts}"
+msgstr "Connected{sin_tts}"
+
+#. Traductores: {sin_tts} avisa si la lectura está silenciada.
+#: guyrapu/ui/barra_estado.py
+#, python-brace-format
+msgid "Desconectado{sin_tts}"
+msgstr "Disconnected{sin_tts}"
+
+#. Traductores: {nombre} es la voz activa; la raya indica que no hay dato.
+#: guyrapu/ui/barra_estado.py
+#, python-brace-format
+msgid "Voz: {nombre}, velocidad {velocidad}, volumen {volumen} %"
+msgstr "Voice: {nombre}, speed {velocidad}, volume {volumen} %"
+
+#. Traductores: la raya indica que no hay dato.
+#: guyrapu/ui/barra_estado.py
+#, python-brace-format
+msgid "Cola: {n}, leídos: {leidos}"
+msgstr "Queue: {n}, read: {leidos}"
+
+#: guyrapu/ui/botonera.py
+msgid "Más accio&nes"
+msgstr "More &actions"
+
 #: guyrapu/ui/buscador_acciones.py
 msgid "No disponible para este tipo de resultado"
 msgstr "Not available for this type of result"
@@ -13416,6 +13487,10 @@ msgid "Inici&ar"
 msgstr "&Start"
 
 #: guyrapu/ui/encuestas_ventana.py
+msgid "Lista de enc&uestas:"
+msgstr "&Poll list:"
+
+#: guyrapu/ui/encuestas_ventana.py
 msgid "Encuestas guardadas"
 msgstr "Saved polls"
 
@@ -14757,6 +14832,101 @@ msgstr "and {cantidad} more filters"
 msgid "sin filtros"
 msgstr "no filters"
 
+#. Traductores: nota de la fila del dueño del canal.
+#: guyrapu/ui/fila_chat.py
+msgid "Propietario"
+msgstr "Owner"
+
+#. Traductores: nota de la fila de una cuenta verificada.
+#: guyrapu/ui/fila_chat.py
+msgid "Verificado"
+msgstr "Verified"
+
+#. Traductores: nota de la fila de un miembro del canal.
+#: guyrapu/ui/fila_chat.py
+msgid "Miembro"
+msgstr "Member"
+
+#. Traductores: aviso de varias personas que entraron al directo.
+#: guyrapu/ui/fila_chat.py
+msgid "Entraron al directo"
+msgstr "Joined the live stream"
+
+#. Traductores: aviso de una persona que entró al directo.
+#: guyrapu/ui/fila_chat.py
+msgid "Entró al directo"
+msgstr "Joined the live stream"
+
+#. Traductores: aviso de una caja de superfans enviada al directo.
+#: guyrapu/ui/fila_chat.py
+msgid "Envió una caja de superfans"
+msgstr "Sent a superfan box"
+
+#. Traductores: aviso de un cofre enviado al directo.
+#: guyrapu/ui/fila_chat.py
+msgid "Envió un cofre"
+msgstr "Sent a treasure chest"
+
+#. Traductores: aviso de me gusta; {n} es cuántos dio la persona.
+#: guyrapu/ui/fila_chat.py
+#, python-brace-format
+msgid "Dio 1 me gusta"
+msgid_plural "Dio {n} me gusta"
+msgstr[0] "Sent 1 like"
+msgstr[1] "Sent {n} likes"
+
+#. Traductores: detalle de un sticker con importe.
+#: guyrapu/ui/fila_chat.py
+msgid "Envió un sticker"
+msgstr "Sent a sticker"
+
+#. Traductores: nota de una suscripción de regalo.
+#: guyrapu/ui/fila_chat.py
+msgid "Suscripción de regalo"
+msgstr "Gift subscription"
+
+#. Traductores: nota de un miembro nuevo del canal.
+#: guyrapu/ui/fila_chat.py
+msgid "Miembro nuevo"
+msgstr "New member"
+
+#. Traductores: aviso de que alguien sigue el canal.
+#: guyrapu/ui/fila_chat.py
+msgid "Sigue el canal"
+msgstr "Followed the channel"
+
+#. Traductores: aviso de que alguien compartió el directo.
+#: guyrapu/ui/fila_chat.py
+msgid "Compartió el directo"
+msgstr "Shared the live stream"
+
+#. Traductores: nota de la fila de un directo en el historial.
+#: guyrapu/ui/fila_historial.py guyrapu/ui/gui_transmision.py
+msgid "Directo"
+msgstr "Live"
+
+#. Traductores: detalle de la fila de un estilo. {tipos} son los tipos de aviso
+#. que lo usan por defecto.
+#: guyrapu/ui/fila_interaccion.py
+#, python-brace-format
+msgid "predeterminado de {tipos}"
+msgstr "default for {tipos}"
+
+#. Traductores: nota de la fila de un estilo de fábrica.
+#: guyrapu/ui/fila_interaccion.py
+msgid "De fábrica"
+msgstr "Factory"
+
+#: guyrapu/ui/fila_musica.py
+msgctxt "fila de música"
+msgid "En pausa"
+msgstr "Paused"
+
+#: guyrapu/ui/fila_musica.py
+msgctxt "fila de música"
+msgid "Sonando"
+msgstr "Playing"
+
 #: guyrapu/ui/formulario.py
 msgid "Activación"
 msgstr "Activation"
@@ -14764,6 +14934,10 @@ msgstr "Activation"
 #: guyrapu/ui/formulario.py
 msgid "Permiso y espera"
 msgstr "Permission and cooldown"
+
+#: guyrapu/ui/gui.py
+msgid "Pega un enlace de YouTube o TikTok y pulsa Conectar."
+msgstr "Paste a YouTube or TikTok link and press Connect."
 
 #: guyrapu/ui/gui.py guyrapu/ui/seccion_contenido.py
 msgid "Contenido"
@@ -14863,7 +15037,7 @@ msgstr "Sounds muted"
 msgid "Sonidos activados"
 msgstr "Sounds on"
 
-#: guyrapu/ui/gui.py
+#: guyrapu/ui/gui.py guyrapu/ui/riel_estado.py
 msgid "Lectura silenciada"
 msgstr "Reading muted"
 
@@ -14914,29 +15088,6 @@ msgstr "&Disconnect"
 #: guyrapu/ui/gui_menu.py guyrapu/ui/restream_pagina_cuenta.py
 msgid "&Conectar"
 msgstr "&Connect"
-
-#: guyrapu/ui/gui.py
-msgid " [lectura silenciada]"
-msgstr " [reading muted]"
-
-#. Traductores: {titulo} es el vídeo; {sin_tts} avisa si la lectura está
-#. silenciada.
-#: guyrapu/ui/gui.py
-#, python-brace-format
-msgid "Conectado: {titulo}{sin_tts}"
-msgstr "Connected: {titulo}{sin_tts}"
-
-#. Traductores: {sin_tts} avisa si la lectura está silenciada.
-#: guyrapu/ui/gui.py
-#, python-brace-format
-msgid "Conectado{sin_tts}"
-msgstr "Connected{sin_tts}"
-
-#. Traductores: {sin_tts} avisa si la lectura está silenciada.
-#: guyrapu/ui/gui.py
-#, python-brace-format
-msgid "Desconectado{sin_tts}"
-msgstr "Disconnected{sin_tts}"
 
 #: guyrapu/ui/gui.py
 #, python-brace-format
@@ -15275,6 +15426,10 @@ msgstr ""
 "YouTube link (live stream or video) or a TikTok live stream link "
 "(tiktok.com/@user/live). The 11-character YouTube ID also works. Press "
 "Enter to connect."
+
+#: guyrapu/ui/gui_construccion.py
+msgid "Conectar a un directo o vídeo"
+msgstr "Connect to a live stream or video"
 
 #. Traductores: cuaderno con los paneles.
 #: guyrapu/ui/gui_construccion.py
@@ -15703,6 +15858,14 @@ msgid "Historial de directos"
 msgstr "Live stream history"
 
 #: guyrapu/ui/gui_historial.py
+msgid ""
+"Un directo de YouTube terminado no se vuelve a abrir. Uno de TikTok, solo "
+"si la cuenta está en directo."
+msgstr ""
+"An ended YouTube live stream does not open again. A TikTok one only if the "
+"account is live."
+
+#: guyrapu/ui/gui_historial.py
 msgid "C&errar"
 msgstr "Cl&ose"
 
@@ -15817,28 +15980,28 @@ msgid "&Filtro de mensajes"
 msgstr "&Message filter"
 
 #: guyrapu/ui/gui_menu.py
-msgid "Bajar ve&locidad de la voz"
-msgstr "&Lower voice speed"
-
-#: guyrapu/ui/gui_menu.py
 msgid "Subi&r velocidad de la voz"
 msgstr "Raise voice spee&d"
 
 #: guyrapu/ui/gui_menu.py
-msgid "&Bajar volumen de la voz"
-msgstr "Lower voice &volume"
+msgid "Bajar ve&locidad de la voz"
+msgstr "&Lower voice speed"
 
 #: guyrapu/ui/gui_menu.py
 msgid "&Subir volumen de la voz"
 msgstr "Raise voice volu&me"
 
 #: guyrapu/ui/gui_menu.py
-msgid "Bajar &tono de la voz"
-msgstr "Lower voice pi&tch"
+msgid "&Bajar volumen de la voz"
+msgstr "Lower voice &volume"
 
 #: guyrapu/ui/gui_menu.py
 msgid "S&ubir tono de la voz"
 msgstr "Raise voice pitc&h"
+
+#: guyrapu/ui/gui_menu.py
+msgid "Bajar &tono de la voz"
+msgstr "Lower voice pi&tch"
 
 #: guyrapu/ui/gui_menu.py
 msgid "&Administrar voces…"
@@ -16091,7 +16254,7 @@ msgstr "The microphone is muted in OBS."
 msgid "El micrófono recibe sonido."
 msgstr "The microphone is receiving sound."
 
-#: guyrapu/ui/gui_preferencias.py
+#: guyrapu/ui/gui_preferencias.py guyrapu/ui/riel.py
 msgid "Preferencias"
 msgstr "Preferences"
 
@@ -16242,10 +16405,6 @@ msgstr "Restre&am…"
 msgid "Restream…"
 msgstr "Restream…"
 
-#: guyrapu/ui/gui_transmision.py
-msgid "Directo"
-msgstr "Live"
-
 #: guyrapu/ui/gui_transmision.py guyrapu/ui/gui_transmitir.py
 #, python-brace-format
 msgid ""
@@ -16306,6 +16465,14 @@ msgstr "Guy lets out a chime that crosses the hills."
 #: guyrapu/ui/guy/textos.py
 msgid "Guy abre el pico y el aire suena a campana."
 msgstr "Guy opens his beak and the air rings like a bell."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sube a la rama alta y canta desde lo más alto del monte."
+msgstr "Guy flies up to the high branch and sings from the top of the forest."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sube, canta una campanada desde la rama alta y baja planeando."
+msgstr "Guy flies up, sings a bell note from the high branch, and glides back down."
 
 #: guyrapu/ui/guy/textos.py
 msgid "Guy golpea cinco veces, como un herrero en su yunque."
@@ -16532,6 +16699,22 @@ msgid "La gran campanada de Guy enciende el sol. Caen hojas de los árboles."
 msgstr "Guy's great chime lights up the sun. Leaves fall from the trees."
 
 #: guyrapu/ui/guy/textos.py
+msgid "Guy sube a la rama alta y da la gran campanada desde lo más alto."
+msgstr "Guy flies up to the high branch and rings the great bell from the top."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sube, da la gran campanada en la rama alta y baja planeando."
+msgstr "Guy flies up, rings the great bell on the high branch, and glides back down."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy sube a la rama alta, afina la voz y saluda desde allí."
+msgstr "Guy flies up to the high branch, tunes his voice, and greets from there."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy afina la voz en la rama alta y baja planeando."
+msgstr "Guy tunes his voice on the high branch and glides back down."
+
+#: guyrapu/ui/guy/textos.py
 msgid "Guy despliega las alas, una pluma tras otra, y se hace enorme."
 msgstr "Guy spreads his wings, one feather after another, and grows huge."
 
@@ -16612,6 +16795,18 @@ msgstr "Guy sleeps with his head on his back."
 #: guyrapu/ui/guy/textos.py
 msgid "Guy sueña con la gran campanada."
 msgstr "Guy dreams of the great chime."
+
+#: guyrapu/ui/guy/textos.py
+msgid "La gran campanada de Guy enciende la luna. Caen hojas de los árboles."
+msgstr "Guy's great chime lights up the moon. Leaves fall from the trees."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy abre las alas muy despacio, hasta tapar la luna."
+msgstr "Guy opens his wings very slowly, until he covers the moon."
+
+#: guyrapu/ui/guy/textos.py
+msgid "Guy tiene la luna a la espalda: el directo está al aire."
+msgstr "Guy has the moon at his back: the live stream is on air."
 
 #: guyrapu/ui/guy/textos.py
 msgid "Guy espera el próximo directo desde la rama más alta."
@@ -16812,6 +17007,14 @@ msgstr "Guy snores and a bubble grows on his beak. It pops, and he keeps sleepin
 #: guyrapu/ui/guy/textos_monte.py
 msgid "Guy ronca muy bajito, como un campeón cansado."
 msgstr "Guy snores very quietly, like a tired champion."
+
+#: guyrapu/ui/guy/textos_monte.py
+msgid ""
+"Las nubes tapan la luna y truena a lo lejos. Guy se encoge de un salto y "
+"después saca pecho."
+msgstr ""
+"Clouds cover the moon and thunder rolls in the distance. Guy ducks with a "
+"jump and then puffs out his chest."
 
 #: guyrapu/ui/guy/textos_monte.py
 #, python-brace-format
@@ -17132,7 +17335,7 @@ msgstr "Styles"
 msgid "Palabras bloqueadas"
 msgstr "Blocked words"
 
-#: guyrapu/ui/interaccion_ventana.py
+#: guyrapu/ui/interaccion_ventana.py guyrapu/ui/riel.py
 msgid "Interacción"
 msgstr "Interaction"
 
@@ -17603,12 +17806,12 @@ msgid "Vaciar co&la del vídeo"
 msgstr "Clear the video &queue"
 
 #: guyrapu/ui/menu_interaccion.py
-msgid "Silencia&r medios"
-msgstr "&Mute media"
-
-#: guyrapu/ui/menu_interaccion.py
 msgid "Modo pánic&o"
 msgstr "Pa&nic mode"
+
+#: guyrapu/ui/menu_interaccion.py
+msgid "Silencia&r medios"
+msgstr "&Mute media"
 
 #: guyrapu/ui/menu_interaccion.py
 msgid "Pa&usar comandos"
@@ -17767,12 +17970,12 @@ msgid "Descargar este &vídeo…"
 msgstr "Download this &video…"
 
 #: guyrapu/ui/menu_reproductor.py
-msgid "&Bajar volumen del reproductor"
-msgstr "&Lower player volume"
-
-#: guyrapu/ui/menu_reproductor.py
 msgid "S&ubir volumen del reproductor"
 msgstr "&Raise player volume"
+
+#: guyrapu/ui/menu_reproductor.py
+msgid "&Bajar volumen del reproductor"
+msgstr "&Lower player volume"
 
 #: guyrapu/ui/menu_reproductor.py
 msgid "Mostrar botones en &pantalla"
@@ -20507,6 +20710,24 @@ msgstr "Could not delete the destination. Try again."
 msgid "Destino eliminado."
 msgstr "Destination deleted."
 
+#: guyrapu/ui/riel_estado.py
+msgid "Sin conexión"
+msgstr "Disconnected"
+
+#: guyrapu/ui/riel_estado.py
+msgid "Leyendo el chat"
+msgstr "Reading the chat"
+
+#: guyrapu/ui/riel_estado.py
+msgid "Vídeo conectado"
+msgstr "Video connected"
+
+#. Traductores: {nombre} es la voz activa y {velocidad}, su velocidad.
+#: guyrapu/ui/riel_estado.py
+#, python-brace-format
+msgid "Voz: {nombre}, velocidad {velocidad}"
+msgstr "Voice: {nombre}, speed {velocidad}"
+
 #: guyrapu/ui/seccion_contenido.py
 msgid "&Mostrar en:"
 msgstr "&Show in:"
@@ -21111,210 +21332,4 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
-
-#: guyrapu/ui/guy/textos.py
-msgid "La gran campanada de Guy enciende la luna. Caen hojas de los árboles."
-msgstr "Guy's great chime lights up the moon. Leaves fall from the trees."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy abre las alas muy despacio, hasta tapar la luna."
-msgstr "Guy opens his wings very slowly, until he covers the moon."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy tiene la luna a la espalda: el directo está al aire."
-msgstr "Guy has the moon at his back: the live stream is on air."
-
-#: guyrapu/ui/guy/textos_monte.py
-msgid ""
-"Las nubes tapan la luna y truena a lo lejos. Guy se encoge de un salto y "
-"después saca pecho."
-msgstr ""
-"Clouds cover the moon and thunder rolls in the distance. Guy ducks with a "
-"jump and then puffs out his chest."
-
-#: guyrapu/obs/estado_panel.py
-msgid "Sin transmitir"
-msgstr "Not streaming"
-
-#. Traductores: {nombre} es la voz activa; la raya indica que no hay dato.
-#: guyrapu/ui/barra_estado.py
-#, python-brace-format
-msgid "Voz: {nombre}, velocidad {velocidad}, volumen {volumen} %"
-msgstr "Voice: {nombre}, speed {velocidad}, volume {volumen} %"
-
-#. Traductores: la raya indica que no hay dato.
-#: guyrapu/ui/barra_estado.py
-#, python-brace-format
-msgid "Cola: {n}, leídos: {leidos}"
-msgstr "Queue: {n}, read: {leidos}"
-
-#: guyrapu/ui/gui.py
-msgid "Pega un enlace de YouTube o TikTok y pulsa Conectar."
-msgstr "Paste a YouTube or TikTok link and press Connect."
-
-#: guyrapu/ui/gui_construccion.py
-msgid "Conectar a un directo o vídeo"
-msgstr "Connect to a live stream or video"
-
-#. Traductores: nota de la fila del dueño del canal.
-#: guyrapu/ui/fila_chat.py
-msgid "Propietario"
-msgstr "Owner"
-
-#. Traductores: nota de la fila de una cuenta verificada.
-#: guyrapu/ui/fila_chat.py
-msgid "Verificado"
-msgstr "Verified"
-
-#. Traductores: nota de la fila de un miembro del canal.
-#: guyrapu/ui/fila_chat.py
-msgid "Miembro"
-msgstr "Member"
-
-#. Traductores: aviso de varias personas que entraron al directo.
-#: guyrapu/ui/fila_chat.py
-msgid "Entraron al directo"
-msgstr "Joined the live stream"
-
-#. Traductores: aviso de una persona que entró al directo.
-#: guyrapu/ui/fila_chat.py
-msgid "Entró al directo"
-msgstr "Joined the live stream"
-
-#. Traductores: aviso de una caja de superfans enviada al directo.
-#: guyrapu/ui/fila_chat.py
-msgid "Envió una caja de superfans"
-msgstr "Sent a superfan box"
-
-#. Traductores: aviso de un cofre enviado al directo.
-#: guyrapu/ui/fila_chat.py
-msgid "Envió un cofre"
-msgstr "Sent a treasure chest"
-
-#. Traductores: aviso de me gusta; {n} es cuántos dio la persona.
-#: guyrapu/ui/fila_chat.py
-#, python-brace-format
-msgid "Dio 1 me gusta"
-msgid_plural "Dio {n} me gusta"
-msgstr[0] "Sent 1 like"
-msgstr[1] "Sent {n} likes"
-
-#. Traductores: detalle de un sticker con importe.
-#: guyrapu/ui/fila_chat.py
-msgid "Envió un sticker"
-msgstr "Sent a sticker"
-
-#. Traductores: nota de una suscripción de regalo.
-#: guyrapu/ui/fila_chat.py
-msgid "Suscripción de regalo"
-msgstr "Gift subscription"
-
-#. Traductores: nota de un miembro nuevo del canal.
-#: guyrapu/ui/fila_chat.py
-msgid "Miembro nuevo"
-msgstr "New member"
-
-#. Traductores: aviso de que alguien sigue el canal.
-#: guyrapu/ui/fila_chat.py
-msgid "Sigue el canal"
-msgstr "Followed the channel"
-
-#. Traductores: aviso de que alguien compartió el directo.
-#: guyrapu/ui/fila_chat.py
-msgid "Compartió el directo"
-msgstr "Shared the live stream"
-
-#: guyrapu/capture/tiktok_textos.py
-msgid ""
-"TikTok no acepta mensajes en este momento. Espera unos minutos y vuelve a "
-"intentarlo."
-msgstr ""
-"TikTok is not accepting messages right now. Wait a few minutes and try "
-"again."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy sube a la rama alta y canta desde lo más alto del monte."
-msgstr "Guy flies up to the high branch and sings from the top of the forest."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy sube, canta una campanada desde la rama alta y baja planeando."
-msgstr "Guy flies up, sings a bell note from the high branch, and glides back down."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy sube a la rama alta y da la gran campanada desde lo más alto."
-msgstr "Guy flies up to the high branch and rings the great bell from the top."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy sube, da la gran campanada en la rama alta y baja planeando."
-msgstr "Guy flies up, rings the great bell on the high branch, and glides back down."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy sube a la rama alta, afina la voz y saluda desde allí."
-msgstr "Guy flies up to the high branch, tunes his voice, and greets from there."
-
-#: guyrapu/ui/guy/textos.py
-msgid "Guy afina la voz en la rama alta y baja planeando."
-msgstr "Guy tunes his voice on the high branch and glides back down."
-
-#: guyrapu/ui/botonera.py
-msgid "Más accio&nes"
-msgstr "More &actions"
-
-#: guyrapu/ui/encuestas_ventana.py
-msgid "Lista de enc&uestas:"
-msgstr "&Poll list:"
-
-#: guyrapu/ui/riel_estado.py
-msgid "Sin conexión"
-msgstr "Disconnected"
-
-#: guyrapu/ui/riel_estado.py
-msgid "Leyendo el chat"
-msgstr "Reading the chat"
-
-#: guyrapu/ui/riel_estado.py
-msgid "Vídeo conectado"
-msgstr "Video connected"
-
-#. Traductores: {nombre} es la voz activa y {velocidad}, su velocidad.
-#: guyrapu/ui/riel_estado.py
-#, python-brace-format
-msgid "Voz: {nombre}, velocidad {velocidad}"
-msgstr "Voice: {nombre}, speed {velocidad}"
-
-#. Traductores: estado que se anuncia y se muestra en la barra de estado.
-#. {segundos} es la espera, {intento} el intento actual y {maximo} el máximo.
-#: guyrapu/capture/tiktok_reconexion.py
-#, python-brace-format
-msgid "Reintentando en {segundos} segundo (intento {intento} de {maximo})…"
-msgid_plural "Reintentando en {segundos} segundos (intento {intento} de {maximo})…"
-msgstr[0] "Retrying in {segundos} second (attempt {intento} of {maximo})…"
-msgstr[1] "Retrying in {segundos} seconds (attempt {intento} of {maximo})…"
-
-#. Traductores: estado que se anuncia y se muestra en la barra de estado.
-#. {segundos} es la espera y {intento} el intento actual.
-#: guyrapu/capture/tiktok_reconexion.py
-#, python-brace-format
-msgid "Reintentando en {segundos} segundo (intento {intento})…"
-msgid_plural "Reintentando en {segundos} segundos (intento {intento})…"
-msgstr[0] "Retrying in {segundos} second (attempt {intento})…"
-msgstr[1] "Retrying in {segundos} seconds (attempt {intento})…"
-
-#: guyrapu/ui/fila_musica.py
-msgctxt "fila de música"
-msgid "En pausa"
-msgstr "Paused"
-
-#: guyrapu/ui/fila_musica.py
-msgctxt "fila de música"
-msgid "Sonando"
-msgstr "Playing"
-
-#: guyrapu/ui/gui_historial.py
-msgid ""
-"Un directo de YouTube terminado no se vuelve a abrir. Uno de TikTok, solo "
-"si la cuenta está en directo."
-msgstr ""
-"An ended YouTube live stream does not open again. A TikTok one only if the "
-"account is live."
 

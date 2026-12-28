@@ -15,12 +15,13 @@ from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import coleccion, descripcion_meta, metas
 from guyrapu.interaction import metas_guardadas, paquetes
 from guyrapu.obs import estilo_segun_chat, estilos_aviso
-from guyrapu.ui import botonera
+from guyrapu.ui import botonera, fila_interaccion
 from guyrapu.ui import confirmar, meta_cuadro
 from guyrapu.ui import paquetes_ventana
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
+from guyrapu.ui.skin import filas
 from guyrapu.ui.preferencias_comun import fila_label
 
 VACIO = N_(
@@ -60,11 +61,11 @@ class PanelMetas(wx.Panel):
         vs = wx.BoxSizer(wx.VERTICAL)
         rotulo = fila_label(self, _("Lista de met&as:"))
         self.lista = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL,
-            name="ListaMetas")
+            self, style=filas.estilo(), name="ListaMetas")
         nombre_accesible(self.lista, _("Metas guardadas"))
         self._acciones = _acciones(self)
         self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
+        filas.poner(self.lista, self._fila_dibujada, negrita=True)
         self._lista.fijar(self._textos())
         agregar_lista(vs, rotulo, self.lista)
         agregar_botones(vs, self._fila_de_botones())
@@ -79,6 +80,12 @@ class PanelMetas(wx.Panel):
     def _textos(self):
         return [descripcion_meta.fila(metas_guardadas.a_meta(meta))
                 for meta in self._metas]
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._metas):
+            return None
+        return fila_interaccion.meta(
+            metas_guardadas.a_meta(self._metas[indice]))
 
     def _fijar(self, indice=-1):
         self._lista.fijar(self._textos(), indice)

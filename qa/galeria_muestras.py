@@ -34,32 +34,45 @@ def _sin_muestra(clase, motivo):
 
 
 def _sembrar_interaccion():
-    """Dos elementos en cada lista de la ventana Interacción."""
+    """Tres elementos en cada lista de Interacción, con pausa y nombre largo."""
     from guyrapu.capture import programados
     from guyrapu.core import paths
-    from guyrapu.interaction import (comandos_guardados,
-                                     disparadores_guardados,
-                                     encuestas_guardadas, filtro_publico,
-                                     medios_guardados, metas_guardadas)
+    from guyrapu.interaction import (
+        comandos_guardados, disparadores_guardados, encuestas_guardadas,
+        filtro_publico, medios_guardados, metas_guardadas)
     from guyrapu.obs import estilos_aviso
 
     programados.guardar(paths.mensajes_programados(), [
-        {"texto": "Bienvenido al directo"}, {"texto": "Sígueme en redes"}])
+        {"texto": "Bienvenido al directo"}, {"texto": "Sígueme en redes"},
+        {"nombre": "Mensaje con un nombre bastante largo para la lista",
+         "texto": "Recuerda seguir el canal", "activo": False}])
     comandos_guardados.guardar(paths.comandos(), [
-        {"nombre": "discord"}, {"nombre": "saludo"}])
+        {"nombre": "discord", "atajo": 2}, {"nombre": "saludo", "medio": "aplauso.gif"},
+        {"nombre": "comando_con_nombre_largo_para_la_lista", "activo": False}])
     encuestas_guardadas.guardar(paths.encuestas(), [
-        {"pregunta": "¿Qué les gustó?"}, {"pregunta": "¿Seguimos?"}])
+        {"pregunta": "¿Qué les gustó?", "opciones": ["Música", "Chat"], "segundos": 60},
+        {"pregunta": "¿Seguimos?", "opciones": ["Sí", "No"], "segundos": 120},
+        {"pregunta": "¿Qué prefieren para el aniversario?",
+         "opciones": ["Música", "Juegos"], "segundos": 180}])
     disparadores_guardados.guardar(paths.disparadores(), [
         {"nombre": "Aplausos", "evento": "superchat"},
-        {"nombre": "Suscripción", "evento": "miembro"}])
+        {"nombre": "Suscripción", "evento": "miembro"},
+        {"nombre": "Alerta con un nombre largo", "evento": "cofre", "activo": False}])
     metas_guardadas.guardar(paths.metas(), [
-        {"nombre": "Mil seguidores"}, {"nombre": "Diez mil seguidores"}])
+        {"nombre": "Mil seguidores", "que_cuenta": "seguidores", "objetivo": 1000},
+        {"nombre": "Diez mil seguidores", "que_cuenta": "seguidores", "objetivo": 10000},
+        {"nombre": "Meta con un nombre bastante largo", "objetivo": 2500, "activa": False}])
     medios_guardados.guardar(paths.medios(), [
         {"nombre": "aplauso.gif", "tipo": "imagen", "archivo": "aplauso.gif"},
-        {"nombre": "risa.wav", "tipo": "sonido", "archivo": "risa.wav"}])
+        {"nombre": "risa.wav", "tipo": "sonido", "archivo": "risa.wav"},
+        {"nombre": "Medio con nombre bastante largo.wav", "archivo": "largo.wav", "duracion": 125}])
+    paths.carpeta_medios().mkdir(parents=True, exist_ok=True)
+    for archivo in ("aplauso.gif", "risa.wav", "largo.wav"):
+        (paths.carpeta_medios() / archivo).write_bytes(b"AAA")
     estilos_aviso.guardar_estilos(paths.estilos_avisos(), [
         {"clave": "uno", "nombre": "Estilo uno"},
-        {"clave": "dos", "nombre": "Estilo dos"}])
+        {"clave": "dos", "nombre": "Estilo dos"},
+        {"clave": "tres", "nombre": "Estilo con un nombre bastante largo para la lista"}])
     filtro_publico.guardar(paths.palabras_bloqueadas(), ["spam", "publicidad"])
 
 
@@ -68,12 +81,14 @@ def _padre_interaccion():
 
     padre = wx.Frame(None)
     padre._config = {}
-    padre.mi_programados_activo = mock.Mock()
-    padre.programador = mock.Mock()
     preguntas = [SimpleNamespace(autor="Ana", plataforma="youtube",
                                  texto="¿Cómo va el directo?"),
                  SimpleNamespace(autor="Beto", plataforma="tiktok",
-                                 texto="¿Qué música suena?")]
+                                 texto="¿Qué música suena?"),
+                 SimpleNamespace(
+                     autor="Un espectador con un nombre bastante largo",
+                     plataforma="youtube",
+                     texto="¿Qué actividad prefieren para el próximo directo?")]
     cola = SimpleNamespace(pendientes=lambda: preguntas,
                            suscribir=lambda aviso: None,
                            desuscribir=lambda aviso: None,

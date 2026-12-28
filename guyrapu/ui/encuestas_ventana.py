@@ -13,12 +13,13 @@ import wx
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import coleccion, encuestas_guardadas, paquetes
-from guyrapu.ui import botonera
+from guyrapu.ui import botonera, fila_interaccion
 from guyrapu.ui import confirmar, encuesta_cuadro, encuesta_en_vivo
 from guyrapu.ui import paquetes_ventana
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
+from guyrapu.ui.skin import filas
 from guyrapu.ui.preferencias_comun import fila_label
 
 VACIO = N_(
@@ -64,10 +65,11 @@ class PanelEncuestas(wx.Panel):
         vs = wx.BoxSizer(wx.VERTICAL)
         rotulo = fila_label(self, _("Lista de enc&uestas:"))
         self.lista = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL, name="ListaEncuestas")
+            self, style=filas.estilo(), name="ListaEncuestas")
         nombre_accesible(self.lista, _("Encuestas guardadas"))
         self._acciones = _acciones(self)
         self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
+        filas.poner(self.lista, self._fila_dibujada, negrita=True)
         self._lista.fijar(self._textos())
         agregar_lista(vs, rotulo, self.lista)
         agregar_botones(vs, self._fila_de_botones())
@@ -82,6 +84,11 @@ class PanelEncuestas(wx.Panel):
     def _textos(self):
         return [encuestas_guardadas.fila(encuesta)
                 for encuesta in self._encuestas]
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._encuestas):
+            return None
+        return fila_interaccion.encuesta(self._encuestas[indice])
 
     def _fijar(self, indice=-1):
         self._lista.fijar(self._textos(), indice)

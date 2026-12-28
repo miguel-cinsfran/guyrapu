@@ -12,18 +12,19 @@ import wx
 
 from guyrapu.core import plataformas
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import botonera
+from guyrapu.ui import botonera, fila_interaccion
 from guyrapu.ui import confirmar, preguntas_en_vivo
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
+from guyrapu.ui.skin import filas
 from guyrapu.ui.preferencias_comun import fila_label
 
 VACIO = N_(
     "No hay preguntas. El público las hace con el comando pregunta y el texto.")
 
 
-def _fila(pregunta):
+def fila(pregunta):
     """Autor, plataforma y texto de una pregunta, en ese orden."""
     return _("{autor}, {plataforma}: {texto}").format(
         autor=pregunta.autor,
@@ -60,10 +61,11 @@ class PanelPreguntas(wx.Panel):
         vs = wx.BoxSizer(wx.VERTICAL)
         rotulo = fila_label(self, _("&Preguntas:"))
         self.lista = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL, name="ListaPreguntas")
+            self, style=filas.estilo(), name="ListaPreguntas")
         nombre_accesible(self.lista, _("Preguntas del público"))
         self._acciones = _acciones(self)
         self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
+        filas.poner(self.lista, self._fila_dibujada, negrita=True)
         self._lista.fijar(self._textos())
         agregar_lista(vs, rotulo, self.lista)
         agregar_botones(vs, self._fila_de_botones())
@@ -76,7 +78,12 @@ class PanelPreguntas(wx.Panel):
             ("mostrar", "responder", "vaciar"))
 
     def _textos(self):
-        return [_fila(pregunta) for pregunta in self._preguntas]
+        return [fila(pregunta) for pregunta in self._preguntas]
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._preguntas):
+            return None
+        return fila_interaccion.pregunta(self._preguntas[indice])
 
     def _elegida(self):
         indice = self._lista.indice()

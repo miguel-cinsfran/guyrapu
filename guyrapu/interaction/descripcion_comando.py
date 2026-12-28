@@ -19,13 +19,13 @@ def _con_signo(nombre: str) -> str:
     return f"!{nombre}" if nombre else ""
 
 
-def _nombre(comando: Comando, nombre: str) -> str:
+def nombre(comando: Comando, nombre: str) -> str:
     if comando.ubicacion == "cualquiera":
         return nombre
     return _con_signo(nombre)
 
 
-def _atajo(comando: Comando) -> str:
+def atajo(comando: Comando) -> str:
     # Traductores: descripción del comando. {n} es el número del atajo.
     return _("Ctrl+Alt+Mayús+{n}").format(n=comando.atajo)
 
@@ -37,7 +37,7 @@ def destino(valor: str) -> str:
                 valor, _("en el vídeo"))
 
 
-def _quien(comando: Comando) -> str:
+def quien(comando: Comando) -> str:
     if comando.permiso == "solo_atajo":
         return _("solo con el atajo")
     if comando.permiso == "moderadores":
@@ -59,15 +59,15 @@ def _numero(valor) -> str:
 
 def fila(comando: Comando) -> str:
     """La línea de la lista: palabra, dónde sale, quién puede usarlo."""
-    partes = [_nombre(comando, comando.nombre)]
+    partes = [nombre(comando, comando.nombre)]
     if comando.ubicacion == "cualquiera":
         partes.append(_("en cualquier parte del mensaje"))
     partes.append(destino(comando.destino))
     if comando.medio:
         partes.append(_("con el medio {medio}").format(medio=comando.medio))
-    partes.append(_quien(comando))
+    partes.append(quien(comando))
     if comando.atajo:
-        partes.append(_atajo(comando))
+        partes.append(atajo(comando))
     if not comando.activo:
         partes.append(_("pausado"))
     return ", ".join(partes)
@@ -96,12 +96,12 @@ def _parte_del_medio(comando: Comando) -> list[str]:
 
 def escuchar(comando: Comando, estilo: str) -> str:
     """La frase que cuenta un comando entero al pedir Escuchar."""
-    palabra = _nombre(comando, comando.nombre)
+    palabra = nombre(comando, comando.nombre)
     partes = []
     if comando.alias:
         partes.append(_("Comando {palabra}, con los alias {alias}.").format(
             palabra=palabra,
-            alias=", ".join(_nombre(comando, alias)
+            alias=", ".join(nombre(comando, alias)
                             for alias in comando.alias)))
     else:
         partes.append(_("Comando {palabra}.").format(palabra=palabra))
@@ -118,13 +118,13 @@ def escuchar(comando: Comando, estilo: str) -> str:
     else:
         partes.append(_("Se muestra {destino}.").format(
             destino=destino(comando.destino)))
-    partes.append(_("Puede usarlo: {quien}.").format(quien=_quien(comando)))
+    partes.append(_("Puede usarlo: {quien}.").format(quien=quien(comando)))
     partes.append(_("Espera {general} segundos entre usos y {persona} "
                    "segundos por persona.").format(
                         general=_numero(comando.espera_general),
                         persona=_numero(comando.espera_persona)))
     if comando.atajo:
-        partes.append(_("Atajo: {atajo}.").format(atajo=_atajo(comando)))
+        partes.append(_("Atajo: {atajo}.").format(atajo=atajo(comando)))
     if not comando.activo:
         partes.append(_("Pausado."))
     return " ".join(partes)

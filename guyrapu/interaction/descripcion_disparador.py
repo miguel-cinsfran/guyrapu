@@ -20,7 +20,7 @@ def _numero(valor) -> str:
     return f"{numero:g}"
 
 
-def _cuando(disparador: Disparador) -> str:
+def cuando(disparador: Disparador) -> str:
     if not disparador.evento:
         return _("sin evento")
     if disparador.evento == "superchat" and disparador.regalo:
@@ -53,7 +53,7 @@ def _que(disparador: Disparador) -> str:
 
 def fila(disparador: Disparador) -> str:
     """La línea de la lista: nombre, cuándo, dónde sale y si está en pausa."""
-    partes = [disparador.nombre, _cuando(disparador),
+    partes = [disparador.nombre, cuando(disparador),
               descripcion_comando.destino(disparador.destino)]
     if not disparador.activo:
         partes.append(_("pausado"))
@@ -63,7 +63,7 @@ def fila(disparador: Disparador) -> str:
 def escuchar(disparador: Disparador) -> str:
     """La frase que cuenta un disparador entero al pedir Escuchar."""
     frase = _("{nombre}: {cuando}, {que}.").format(
-        nombre=disparador.nombre, cuando=_cuando(disparador),
+        nombre=disparador.nombre, cuando=cuando(disparador),
         que=_que(disparador))
     # Traductores: descripción de la alerta. {destino} es en el vídeo, en el chat o en el vídeo y en el chat.
     frase += " " + _("Se muestra {destino}.").format(

@@ -240,6 +240,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "fila_historial.py": (
         "arma la fila dibujada del historial; no abre ventana propia y la "
         "recorren las pruebas con wx."),
+    "fila_interaccion.py": (
+        "arma la fila dibujada de las listas de Interacción; no abre ventana "
+        "propia y la recorren las pruebas con wx."),
     "fila_musica.py": (
         "arma la fila dibujada de canciones y cola; no abre ventana propia y "
         "la recorren las pruebas con wx."),

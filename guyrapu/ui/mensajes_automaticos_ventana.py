@@ -15,7 +15,7 @@ from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.capture import programados
 from guyrapu.interaction import coleccion, descripcion_disparador, paquetes
 from guyrapu.obs import estilo_segun_chat, estilos_aviso
-from guyrapu.ui import botonera
+from guyrapu.ui import botonera, fila_interaccion
 from guyrapu.ui import confirmar
 from guyrapu.ui import mensaje_automatico_cuadro, probar_aviso
 from guyrapu.ui import paquetes_ventana
@@ -25,6 +25,7 @@ from guyrapu.ui.pagina_de_lista import (
     BORDE_LISTA, BORDE_ROTULO, ESPACIO_LISTA_BOTONES,
     agregar_botones, agregar_lista)
 from guyrapu.ui.preferencias_comun import ANCHO_NOTA, fila_label
+from guyrapu.ui.skin import filas
 from guyrapu.ui.tema import _T
 
 EXPLICACION = N_(
@@ -94,10 +95,11 @@ class PanelMensajesAutomaticos(wx.Panel):
 
         rotulo = fila_label(self, _("Lista de &mensajes:"))
         self.lista = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL, name="ListaProgramados")
+            self, style=filas.estilo(), name="ListaProgramados")
         nombre_accesible(self.lista, _("Mensajes automáticos guardados"))
         self._acciones = _acciones(self)
         self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
+        filas.poner(self.lista, self._fila_dibujada, negrita=True)
         self._lista.fijar(self._textos())
         agregar_lista(vs, rotulo, self.lista, borde_superior=False)
         agregar_botones(vs, self._fila_de_botones())
@@ -111,6 +113,11 @@ class PanelMensajesAutomaticos(wx.Panel):
     def _textos(self):
         return [programados.describir_mensaje(mensaje)
                 for mensaje in self._mensajes]
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._mensajes):
+            return None
+        return fila_interaccion.mensaje(self._mensajes[indice])
 
     def _fijar(self, indice=-1):
         self._lista.fijar(self._textos(), indice)

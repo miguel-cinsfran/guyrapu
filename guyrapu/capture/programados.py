@@ -114,12 +114,27 @@ def puede_enviar(activo: bool, conectado: bool, es_tiktok: bool,
                 and propio and sesion)
 
 
-def _nombre_del_texto(texto: str) -> str:
+def nombre_del_texto(texto: str) -> str:
     """El comienzo del texto, para los mensajes guardados sin nombre."""
     recorte = texto[:40]
     if len(texto) > 40 and " " in recorte:
         recorte = recorte.rsplit(" ", 1)[0]
     return recorte.strip()
+
+
+def intervalo(mensaje: dict) -> str:
+    """La frecuencia con que sale un mensaje automático."""
+    minimo = mensaje.get("minutos_min", 10)
+    maximo = mensaje.get("minutos_max", minimo)
+    if minimo == maximo and minimo == 1:
+        # Traductores: intervalo en la lista de mensajes programados. {minimo} es cada cuántos minutos.
+        return _("cada {minimo} minuto").format(minimo=minimo)
+    if minimo == maximo:
+        # Traductores: intervalo en la lista de mensajes programados. {minimo} es cada cuántos minutos.
+        return _("cada {minimo} minutos").format(minimo=minimo)
+    # Traductores: intervalo en la lista de mensajes programados. {minimo} es el mínimo y {maximo} el máximo.
+    return _("entre {minimo} y {maximo} minutos").format(
+        minimo=minimo, maximo=maximo)
 
 
 def validar_nombre(nombre: str, otros) -> str:
@@ -144,25 +159,15 @@ def describir_mensaje(mensaje: dict) -> str:
     else:
         # Traductores: estado en la lista de mensajes programados.
         estado = _("Pausado")
-    minimo = mensaje.get("minutos_min", 10)
-    maximo = mensaje.get("minutos_max", minimo)
-    if minimo == maximo and minimo == 1:
-        # Traductores: intervalo en la lista de mensajes programados. {minimo} es cada cuántos minutos.
-        intervalo = _("cada {minimo} minuto").format(minimo=minimo)
-    elif minimo == maximo:
-        # Traductores: intervalo en la lista de mensajes programados. {minimo} es cada cuántos minutos.
-        intervalo = _("cada {minimo} minutos").format(minimo=minimo)
-    else:
-        # Traductores: intervalo en la lista de mensajes programados. {minimo} es el mínimo y {maximo} el máximo.
-        intervalo = _("entre {minimo} y {maximo} minutos").format(minimo=minimo, maximo=maximo)
     # Traductores: destino en la lista de mensajes programados.
     destino = {"video": _("vídeo"), "ambos": _("chat y vídeo")}.get(
         mensaje.get("destino", "chat"), _("chat"))
-    nombre = str(mensaje.get("nombre", "")).strip() or _nombre_del_texto(
+    nombre = str(mensaje.get("nombre", "")).strip() or nombre_del_texto(
         str(mensaje.get("texto", "")))
     # Traductores: línea de la lista de mensajes programados. {nombre} es el nombre, {estado} es activo o pausado, {destino} es chat, vídeo o chat y vídeo, e {intervalo} la frecuencia.
     fila = _("{nombre}: {estado}, {destino}, {intervalo}").format(
-        nombre=nombre, estado=estado, destino=destino, intervalo=intervalo)
+        nombre=nombre, estado=estado, destino=destino,
+        intervalo=intervalo(mensaje))
     medio = descripcion_disparador.medio(mensaje.get("medio", ""))
     return fila + (", " + medio if medio else "")
 
@@ -216,7 +221,7 @@ def _normalizar_mensaje(mensaje: dict) -> dict:
                 resultado[clave] = "" if valor is None else str(valor)
         except (TypeError, ValueError):
             resultado[clave] = defecto
-    resultado["nombre"] = resultado["nombre"].strip() or _nombre_del_texto(resultado["texto"])
+    resultado["nombre"] = resultado["nombre"].strip() or nombre_del_texto(resultado["texto"])
     return _acotar_mensaje(resultado)
 
 

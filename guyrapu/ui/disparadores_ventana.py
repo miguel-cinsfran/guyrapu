@@ -14,12 +14,13 @@ from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import coleccion, disparadores, disparadores_guardados
 from guyrapu.interaction import descripcion_disparador, paquetes
-from guyrapu.ui import botonera
+from guyrapu.ui import botonera, fila_interaccion
 from guyrapu.ui import disparador_cuadro, confirmar
 from guyrapu.ui import paquetes_ventana
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
+from guyrapu.ui.skin import filas
 from guyrapu.ui.preferencias_comun import fila_label
 
 VACIO = N_(
@@ -60,11 +61,11 @@ class PanelDisparadores(wx.Panel):
         vs = wx.BoxSizer(wx.VERTICAL)
         rotulo = fila_label(self, _("Lista de &alertas:"))
         self.lista = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL,
-            name="ListaDisparadores")
+            self, style=filas.estilo(), name="ListaDisparadores")
         nombre_accesible(self.lista, _("Alertas guardadas"))
         self._acciones = _acciones(self)
         self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
+        filas.poner(self.lista, self._fila_dibujada, negrita=True)
         self._lista.fijar(self._textos())
         agregar_lista(vs, rotulo, self.lista)
         agregar_botones(vs, self._fila_de_botones())
@@ -81,6 +82,13 @@ class PanelDisparadores(wx.Panel):
             descripcion_disparador.fila(
                 disparadores_guardados.a_disparador(disparador))
             for disparador in self._disparadores]
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._disparadores):
+            return None
+        return fila_interaccion.disparador(
+            disparadores_guardados.a_disparador(
+                self._disparadores[indice]))
 
     def _fijar(self, indice=-1):
         self._lista.fijar(self._textos(), indice)

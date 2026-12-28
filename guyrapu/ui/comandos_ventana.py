@@ -15,12 +15,13 @@ from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import coleccion, comandos, comandos_guardados
 from guyrapu.interaction import descripcion_comando, paquetes
 from guyrapu.obs import estilo_segun_chat, estilos_aviso
-from guyrapu.ui import botonera
+from guyrapu.ui import botonera, fila_interaccion
 from guyrapu.ui import comando_cuadro, confirmar
 from guyrapu.ui import paquetes_ventana
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
+from guyrapu.ui.skin import filas
 from guyrapu.ui.preferencias_comun import fila_label
 
 VACIO = N_(
@@ -63,10 +64,11 @@ class PanelComandos(wx.Panel):
         vs = wx.BoxSizer(wx.VERTICAL)
         rotulo = fila_label(self, _("Lista de c&omandos:"))
         self.lista = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL, name="ListaComandos")
+            self, style=filas.estilo(), name="ListaComandos")
         nombre_accesible(self.lista, _("Comandos del chat guardados"))
         self._acciones = _acciones(self)
         self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
+        filas.poner(self.lista, self._fila_dibujada, negrita=True)
         self._lista.fijar(self._textos())
         agregar_lista(vs, rotulo, self.lista)
         agregar_botones(vs, self._fila_de_botones())
@@ -81,6 +83,12 @@ class PanelComandos(wx.Panel):
     def _textos(self):
         return [descripcion_comando.fila(comandos_guardados.a_comando(comando))
                 for comando in self._comandos]
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._comandos):
+            return None
+        return fila_interaccion.comando(
+            comandos_guardados.a_comando(self._comandos[indice]))
 
     def _fijar(self, indice=-1):
         self._lista.fijar(self._textos(), indice)

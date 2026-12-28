@@ -18,7 +18,7 @@ from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import (
     ajustes_interaccion, coleccion, comandos_guardados, medios,
     medios_guardados, paquetes)
-from guyrapu.ui import botonera
+from guyrapu.ui import botonera, fila_interaccion
 from guyrapu.ui import comando_cuadro, confirmar, medio_cuadro, medios_medicion
 from guyrapu.ui import paquetes_ventana
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
@@ -29,6 +29,7 @@ from guyrapu.ui.pagina_de_lista import (
     BORDE_LISTA, ESPACIO_LISTA_BOTONES, ESPACIO_ROTULO_LISTA,
     agregar_botones, agregar_lista)
 from guyrapu.ui.preferencias_comun import fila_label, nombre_de_etiqueta
+from guyrapu.ui.skin import filas
 from guyrapu.voice import sound_player
 
 VACIO = N_(
@@ -73,10 +74,11 @@ class PanelMedios(wx.Panel):
         vs = wx.BoxSizer(wx.VERTICAL)
         rotulo = fila_label(self, _("Lista de &medios:"))
         self.lista = wx.ListBox(
-            self, style=wx.LB_SINGLE | wx.LB_HSCROLL, name="ListaMedios")
+            self, style=filas.estilo(), name="ListaMedios")
         nombre_accesible(self.lista, _("Medios guardados"))
         self._acciones = _acciones(self)
         self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
+        filas.poner(self.lista, self._fila_dibujada, negrita=True)
         self._lista.fijar(self._textos())
         agregar_lista(vs, rotulo, self.lista)
         etiqueta_volumen = _("&Volumen de los medios en el vídeo:")
@@ -154,6 +156,11 @@ class PanelMedios(wx.Panel):
 
     def _textos(self):
         return [medios.fila(medio) for medio in self._medios]
+
+    def _fila_dibujada(self, indice):
+        if not 0 <= indice < len(self._medios):
+            return None
+        return fila_interaccion.medio(self._medios[indice])
 
     def _fijar(self, indice=-1):
         self._lista.fijar(self._textos(), indice)
