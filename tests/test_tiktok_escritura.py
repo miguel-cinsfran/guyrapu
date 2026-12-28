@@ -10,7 +10,8 @@ import time
 import unittest
 from unittest import mock
 
-from guyrapu.capture import tiktok_edge, tiktok_escritura, tiktok_sesion
+from guyrapu.capture import (
+    tiktok_edge, tiktok_entrada, tiktok_escritura, tiktok_sesion)
 from guyrapu.capture.tiktok_escritura import (
     ErrorEscritura, EscritorTikTok, Motivo, interpretar)
 from guyrapu.core import rutas_tiktok
@@ -187,6 +188,13 @@ class TestInterpretar(unittest.TestCase):
             "status_code": 0, "data": {"msg_id_str": "id-7"}})}
         self.assertEqual(interpretar(respuesta), "id-7")
 
+    def test_el_rechazo_deja_su_codigo_en_el_registro(self):
+        respuesta = {"status": 200, "body": _cuerpo({
+            "status_code": 1001, "data": {"prompts": "Conexión inestable"}})}
+        with self.assertLogs(tiktok_escritura.logger, "DEBUG") as registro:
+            self._falla(respuesta, Motivo.RECHAZADO, "Conexión inestable")
+        self.assertIn("1001", registro.output[0])
+
     def test_codigo_distinto_es_rechazo_con_prompts(self):
         respuesta = {"status": 200, "body": _cuerpo({
             "status_code": 1001,
@@ -235,6 +243,7 @@ class TestEscrituraTikTok(unittest.TestCase):
     def setUp(self):
         self._tmp = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(redirigir_rutas(self._tmp))
+        self.enterContext(mock.patch.object(tiktok_entrada, "ESPERA", 0))
 
     def _armar(self, reposo=60, al_crear=None):
         reloj = RelojFalso()
@@ -439,6 +448,45 @@ class TestEscrituraTikTok(unittest.TestCase):
         self.assertEqual([r for r in edge.registros
                           if r[1] in ("entrar", "mensaje")], [])
 
+    def test_si_la_entrada_se_acepta_despues_el_mensaje_sale_una_vez(self):
+        def al_crear(_indice, edge):
+            aceptada = edge.respuesta_entrar
+            edge.respuesta_entrar = {
+                "status": 200,
+                "body": _cuerpo({"status_code": 4003098,
+                                 "data": {"prompts": "Conexión inestable"}}),
+            }
+            anotar = edge._anotar
+
+            def _anotar(tipo, datos):
+                anotar(tipo, datos)
+                if [r[1] for r in edge.registros].count("entrar") == 3:
+                    edge.respuesta_entrar = aceptada
+
+            edge._anotar = _anotar
+
+        escritor, _reloj, fabrica = self._armar(al_crear=al_crear)
+        futuro = escritor.enviar("streamer", "hola")
+        self.assertTrue(_esperar(futuro.done))
+        self.assertEqual(futuro.result(), "mensaje-1")
+        tipos = [r[1] for r in fabrica.creados[0].registros]
+        self.assertEqual((tipos.count("entrar"), tipos.count("mensaje")), (3, 1))
+
+    def test_cerrar_no_espera_a_los_intentos_de_entrada(self):
+        def al_crear(_indice, edge):
+            edge.respuesta_entrar = {
+                "status": 200, "body": _cuerpo({"status_code": 4003098})}
+
+        escritor, _reloj, fabrica = self._armar(al_crear=al_crear)
+        with mock.patch.object(tiktok_entrada, "ESPERA", 20):
+            futuro = escritor.enviar("streamer", "hola")
+            self.assertTrue(_esperar(lambda: fabrica.creados and any(
+                r[1] == "entrar" for r in fabrica.creados[0].registros)))
+            inicio = time.monotonic()
+            escritor.cerrar()
+        self.assertLess(time.monotonic() - inicio, 5)
+        self.assertIsInstance(futuro.exception(), ErrorEscritura)
+
     def test_rechazo_al_entrar_no_manda_mensaje(self):
         def al_crear(_indice, edge):
             edge.respuesta_entrar = {
@@ -455,6 +503,8 @@ class TestEscrituraTikTok(unittest.TestCase):
         self.assertEqual(contexto.exception.motivo, Motivo.RECHAZADO)
         self.assertEqual(contexto.exception.detalle, "Sala llena")
         edge = fabrica.creados[0]
+        self.assertEqual(
+            [r[1] for r in edge.registros].count("entrar"), 1)
         self.assertEqual([r for r in edge.registros
                           if r[1] == "mensaje"], [])
 

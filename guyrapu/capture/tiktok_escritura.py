@@ -11,7 +11,7 @@ import time
 from concurrent.futures import Future
 from enum import Enum
 
-from guyrapu.capture import tiktok_salas
+from guyrapu.capture import tiktok_entrada, tiktok_salas
 from guyrapu.capture.tiktok_pedidos import (
     _JS_ENTRAR, _JS_MENSAJE, _JS_SALA)
 from guyrapu.core import diagnostico
@@ -39,10 +39,11 @@ class Motivo(str, Enum):
 class ErrorEscritura(RuntimeError):
     """Fallo de escritura con su motivo y, si TikTok lo dio, su explicación."""
 
-    def __init__(self, motivo, detalle=""):
+    def __init__(self, motivo, detalle="", codigo=None):
         super().__init__(detalle or motivo.value)
         self.motivo = motivo
         self.detalle = detalle
+        self.codigo = codigo
 
 
 _DESCARTAN = (Motivo.NO_CONFIRMO, Motivo.PAGINA_NO_CARGO, Motivo.LIMITADO)
@@ -76,6 +77,8 @@ def interpretar(respuesta):
         raise ErrorEscritura(Motivo.NO_CONFIRMO)
     if codigo is None:
         raise ErrorEscritura(Motivo.NO_CONFIRMO)
+    # El texto que da TikTok no distingue causas: el código sí.
+    logger.debug("TikTok rechazó el mensaje con el código %s", codigo)
     raise ErrorEscritura(Motivo.RECHAZADO, _detalle(datos))
 
 
@@ -116,7 +119,8 @@ def _leer_entrada(respuesta):
     if codigo is None:
         raise ErrorEscritura(Motivo.PAGINA_NO_CARGO)
     if codigo != 0:
-        raise ErrorEscritura(Motivo.RECHAZADO, _detalle(datos))
+        logger.debug("TikTok rechazó la entrada con el código %s", codigo)
+        raise ErrorEscritura(Motivo.RECHAZADO, _detalle(datos), codigo)
 
 
 def _antes(funcion, *datos):
@@ -133,7 +137,7 @@ def _mirar_sesion(edge):
         raise ErrorEscritura(Motivo.SIN_SESION)
 
 
-def _enviar_en_edge(edge, usuario, texto, salas):
+def _enviar_en_edge(edge, usuario, texto, salas, pausar=time.sleep):
     _mirar_sesion(edge)
     sala = tiktok_salas.de(usuario)
     if sala:
@@ -141,13 +145,15 @@ def _enviar_en_edge(edge, usuario, texto, salas):
     else:
         sala = _leer_sala(_antes(edge.evaluar, _JS_SALA, usuario))
     if sala not in salas:
-        _leer_entrada(_antes(edge.evaluar, _JS_ENTRAR, sala))
+        tiktok_entrada.insistir(
+            lambda: _leer_entrada(_antes(edge.evaluar, _JS_ENTRAR, sala)),
+            pausar)
         salas.add(sala)
     try:
         respuesta = edge.evaluar(_JS_MENSAJE, sala, texto)
     except Exception as error:
         raise ErrorEscritura(Motivo.NO_CONFIRMO) from error
-    logger.debug("TikTok publicó el mensaje")
+    logger.debug("TikTok contestó al mensaje")
     return interpretar(respuesta)
 
 
@@ -331,6 +337,12 @@ class EscritorTikTok:
         with self._cond:
             self._ultimo_uso = self._reloj()
 
+    def _pausar(self, segundos):
+        """Espera sin frenar el cierre; dice si se pidió cerrar."""
+        with self._cond:
+            return self._cond.wait_for(
+                lambda: self._pidiendo_cierre, timeout=segundos)
+
     def _enviar_pendiente(self, pedido):
         usuario, texto, futuro = pedido
         with self._cond:
@@ -339,7 +351,8 @@ class EscritorTikTok:
         resultado = None
         error = None
         try:
-            resultado = _enviar_en_edge(edge, usuario, texto, salas)
+            resultado = _enviar_en_edge(
+                edge, usuario, texto, salas, self._pausar)
         except ErrorEscritura as exc:
             error = exc
         except Exception:
