@@ -1,0 +1,698 @@
+{
+  "muestra": "musica",
+  "clase": "VentanaMusica",
+  "variante": "con_datos",
+  "pagina": null,
+  "png": "37_musica_base.png",
+  "tamano": [
+    859,
+    645
+  ],
+  "cliente": [
+    843,
+    606
+  ],
+  "tamano_minimo": [
+    859,
+    645
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31994,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "VentanaMusica",
+      "etiqueta": "Música",
+      "rect": [
+        0,
+        0,
+        859,
+        645
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        43,
+        19
+      ]
+    },
+    {
+      "id": -31993,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "PanelMusica",
+      "etiqueta": "PanelMusica",
+      "rect": [
+        0,
+        0,
+        843,
+        606
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        76,
+        19
+      ]
+    },
+    {
+      "id": -31992,
+      "padre": -31993,
+      "clase": "wxListBox",
+      "nombre": "Colecciones",
+      "etiqueta": "",
+      "rect": [
+        16,
+        48,
+        212,
+        190
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": -31993,
+      "clase": "wxTextCtrl",
+      "nombre": "Buscar en la música",
+      "etiqueta": "",
+      "rect": [
+        311,
+        19,
+        510,
+        22
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31990,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Mostrar filtros",
+      "etiqueta": "Mostrar filtros",
+      "rect": [
+        240,
+        56,
+        140,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        100,
+        23
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Mostrar:",
+      "rect": [
+        0,
+        0,
+        59,
+        24
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        58,
+        23
+      ]
+    },
+    {
+      "id": -31988,
+      "padre": -31993,
+      "clase": "wxChoice",
+      "nombre": "Mostrar",
+      "etiqueta": "",
+      "rect": [
+        0,
+        0,
+        108,
+        36
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31987,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Ordenar por:",
+      "rect": [
+        0,
+        0,
+        90,
+        24
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        89,
+        23
+      ]
+    },
+    {
+      "id": -31986,
+      "padre": -31993,
+      "clase": "wxChoice",
+      "nombre": "Ordenar por",
+      "etiqueta": "",
+      "rect": [
+        0,
+        0,
+        108,
+        36
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31985,
+      "padre": -31993,
+      "clase": "wxListCtrl",
+      "nombre": "Canciones",
+      "etiqueta": "",
+      "rect": [
+        244,
+        130,
+        583,
+        108
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31984,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Ocultar cola",
+      "etiqueta": "Ocultar cola",
+      "rect": [
+        12,
+        254,
+        115,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        88,
+        21
+      ]
+    },
+    {
+      "id": -31983,
+      "padre": -31993,
+      "clase": "wxListCtrl",
+      "nombre": "Cola de reproducción",
+      "etiqueta": "",
+      "rect": [
+        16,
+        306,
+        811,
+        222
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31982,
+      "padre": -31993,
+      "clase": "wxTextCtrl",
+      "nombre": "Igualación del volumen",
+      "etiqueta": "",
+      "rect": [
+        0,
+        0,
+        110,
+        38
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31981,
+      "padre": -31993,
+      "clase": "wxGauge",
+      "nombre": "Progreso de la igualación",
+      "etiqueta": "",
+      "rect": [
+        0,
+        0,
+        187,
+        15
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#000000",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31980,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Abrir enlace",
+      "etiqueta": "Abrir enlace…",
+      "rect": [
+        12,
+        558,
+        126,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        99,
+        21
+      ]
+    },
+    {
+      "id": -31979,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Nueva lista",
+      "etiqueta": "Nueva lista…",
+      "rect": [
+        146,
+        558,
+        120,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        93,
+        21
+      ]
+    },
+    {
+      "id": -31978,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Cambiar carpeta",
+      "etiqueta": "Cambiar carpeta…",
+      "rect": [
+        274,
+        558,
+        156,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        129,
+        21
+      ]
+    },
+    {
+      "id": -31977,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Igualar volumen",
+      "etiqueta": "Igualar volumen",
+      "rect": [
+        438,
+        558,
+        144,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        117,
+        21
+      ]
+    },
+    {
+      "id": -31976,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Actualizar carpeta",
+      "etiqueta": "Actualizar carpeta",
+      "rect": [
+        590,
+        558,
+        158,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        131,
+        21
+      ]
+    },
+    {
+      "id": 5101,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Cerrar",
+      "etiqueta": "Cerrar",
+      "rect": [
+        756,
+        558,
+        75,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        44,
+        21
+      ]
+    },
+    {
+      "id": -31975,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Colecciones:",
+      "rect": [
+        12,
+        12,
+        91,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        90,
+        23
+      ]
+    },
+    {
+      "id": -31974,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Buscar:",
+      "rect": [
+        240,
+        18,
+        53,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        52,
+        23
+      ]
+    },
+    {
+      "id": -31973,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Canciones:",
+      "rect": [
+        240,
+        94,
+        78,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        77,
+        23
+      ]
+    },
+    {
+      "id": -31972,
+      "padre": -31993,
+      "clase": "wxStaticLine",
+      "nombre": "staticLine",
+      "etiqueta": "",
+      "rect": [
+        12,
+        544,
+        819,
+        2
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#000000",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}
