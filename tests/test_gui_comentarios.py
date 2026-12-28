@@ -351,11 +351,16 @@ class TestBotonesDePagina(unittest.TestCase):
                          "Car&gar más (no hay más comentarios)")
         self.assertEqual(self.panel.btn_recargar.GetLabel(),
                          "&Recargar comentarios")
+        self.assertEqual(self.panel.btn_mas._rotulo_visible, "Car&gar más")
+        self.assertEqual(self.panel.btn_mas.GetToolTipText(),
+                         "No hay más comentarios")
         self.panel._next_token = "mas"
         self.panel._actualizar_botones()
         self.assertEqual(self.panel.btn_mas.GetLabel(), "Car&gar más")
         self.assertEqual(self.panel.btn_recargar.GetLabel(),
                          "&Recargar comentarios")
+        self.assertEqual(self.panel.btn_mas._rotulo_visible, "")
+        self.assertEqual(self.panel.btn_mas.GetToolTipText(), "")
         self.panel._cargando = True
         self.panel._actualizar_botones()
         self.assertEqual(self.panel.btn_mas.GetLabel(),

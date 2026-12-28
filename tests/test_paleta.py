@@ -145,6 +145,20 @@ class TestColores(unittest.TestCase):
         control.SetBackgroundColour.assert_not_called()
         control.SetForegroundColour.assert_not_called()
 
+    def test_boton_secundario_usa_btn(self):
+        control = mock.Mock()
+        with mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            tema.boton_secundario(control)
+        control.SetBackgroundColour.assert_called_once_with(_T.btn)
+        control.SetForegroundColour.assert_called_once_with(_T.btn_t)
+
+    def test_boton_secundario_respeta_alto_contraste(self):
+        control = mock.Mock()
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            tema.boton_secundario(control)
+        control.SetBackgroundColour.assert_not_called()
+        control.SetForegroundColour.assert_not_called()
+
 
 def _hilo_directo(target, nombre, **kwargs):
     args = kwargs.get("args", ())
@@ -576,21 +590,6 @@ class TestPintarVentanaPapeles(unittest.TestCase):
         self.assertEqual(fuente.GetFaceName(), esperada.GetFaceName())
         self.assertEqual(fuente.GetWeight(), esperada.GetWeight())
         self.assertEqual(fuente.GetStyle(), esperada.GetStyle())
-
-
-class TestPintarSinSkin(unittest.TestCase):
-    """La ventana principal: colores nuevos y las medidas de siempre."""
-
-    def test_agranda_la_letra_sin_cambiar_de_familia(self):
-        app_de_prueba()
-        ventana = wx.Frame(None)
-        self.addCleanup(destruir, ventana)
-        boton = wx.Button(wx.Panel(ventana), label="Conectar")
-        cara = boton.GetFont().GetFaceName()
-        paleta.pintar_ventana(ventana, con_skin=False)
-        self.assertAlmostEqual(boton.GetFont().GetFractionalPointSize(),
-                               _puntos_base(), places=1)
-        self.assertEqual(boton.GetFont().GetFaceName(), cara)
 
 
 class TestVentanasPintadas(unittest.TestCase):

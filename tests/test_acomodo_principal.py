@@ -1,0 +1,260 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Acomodo de la ventana principal, botón principal y ancho estrecho.
+
+Abre ventanas.
+"""
+
+import queue
+import tempfile
+import threading
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+import wx
+
+from guyrapu.player import reproductor
+from guyrapu.ui import gui, recientes_inicio, tema
+from guyrapu.ui.skin import letra
+from guyrapu.ui.tema import _T
+from tests.rutas_temporales import redirigir_rutas
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
+
+RECIENTES = [{
+    "plataforma": "youtube", "clave": "abcdefghijk",
+    "url": "https://www.youtube.com/watch?v=abcdefghijk",
+    "titulo": "Charla", "canal": "Miguel",
+    "fecha": "2026-12-27T20:00:00", "directo": False,
+}]
+
+
+def _controles(raiz):
+    pendientes = [raiz]
+    resultado = []
+    while pendientes:
+        control = pendientes.pop()
+        resultado.append(control)
+        pendientes.extend(reversed(control.GetChildren()))
+    return resultado
+
+
+class TestAcomodoPrincipal(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.temporal = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporal.cleanup)
+        parche = mock.patch.object(recientes_inicio, "entradas_recientes",
+                                   return_value=RECIENTES)
+        parche.start()
+        self.addCleanup(parche.stop)
+
+    def _ventana(self):
+        configuracion = {
+            "atajos_raw": {}, "filtro_activo": "todos",
+            "mostrar_botones_reproductor": True,
+            "mostrar_metadatos": True,
+            "mostrar_total_superchats": True, "overlay_activo": False,
+            "programados_activo": False,
+        }
+        stats = SimpleNamespace(leidos=0, superchats=0, descartados=0)
+        worker = SimpleNamespace(get_rate=lambda: 0, get_volume=lambda: 100)
+        with redirigir_rutas(self.temporal.name), \
+                mock.patch.object(gui.diagnostico, "crear_hilo"), \
+                mock.patch.object(reproductor, "disponible",
+                                  return_value=True):
+            frame = gui.VentanaPrincipal(
+                None, configuracion, queue.Queue(), stats, worker,
+                threading.Event())
+        self.addCleanup(destruir, frame)
+        frame.ShowWithoutActivating()
+        gui.wx.Yield()
+        return frame
+
+    @staticmethod
+    def _conectar(frame):
+        frame._conectado = True
+        frame._mostrar_zona(True)
+        frame._set_conectado_ui(True)
+        gui.wx.Yield()
+
+    @staticmethod
+    def _desconectar(frame):
+        frame._conectado = False
+        frame._mostrar_zona(False)
+        frame._set_conectado_ui(False)
+        gui.wx.Yield()
+
+    @staticmethod
+    def _visibles(raiz):
+        def visible(control):
+            while control is not None and control is not raiz:
+                if not control.IsShown():
+                    return False
+                control = control.GetParent()
+            return True
+        return [(control.GetName(), control.GetClassName())
+                for control in _controles(raiz)
+                if control is not raiz and visible(control)]
+
+    def test_p1_titulo_y_ayuda_nuevos(self):
+        frame = self._ventana()
+        titulo = frame._titulo_enlace
+        self.assertEqual(titulo.GetLabel(), "Conectar a un directo o vídeo")
+        self.assertEqual(titulo.GetForegroundColour(), _T.text)
+        fuente = titulo.GetFont()
+        esperada = letra.fuente(24, True)
+        self.assertAlmostEqual(fuente.GetFractionalPointSize(),
+                               esperada.GetFractionalPointSize(), places=1)
+        self.assertEqual(fuente.GetWeight(), wx.FONTWEIGHT_BOLD)
+        self.assertFalse(titulo.AcceptsFocus())
+        self.assertEqual(frame.lbl_tipo.GetLabel(),
+                         "Pega un enlace de YouTube o TikTok y pulsa Conectar.")
+
+    def test_p2_bloque_centrado_de_520_con_recientes(self):
+        frame = self._ventana()
+        bloque = frame._acomodo.bloque
+        self.assertEqual(bloque.GetMinSize().width, frame.FromDIP(520))
+        panel = frame._panel_principal
+        campo = rect_visible(frame.txt_url)
+        self.assertEqual(campo.width, frame.FromDIP(520))
+        centro_bloque = campo.x + campo.width / 2
+        self.assertAlmostEqual(
+            centro_bloque, panel.GetClientSize().width / 2, delta=2)
+        self.assertEqual(frame._titulo_enlace.GetPosition().x, campo.x)
+        self.assertEqual(frame._titulo_enlace.GetPosition().y,
+                         frame.FromDIP(48))
+        caja = frame._inicio.caja
+        self.assertTrue(caja.IsShown())
+        self.assertEqual(caja.GetSize().width, frame.FromDIP(536))
+        self.assertEqual(rect_visible(frame._inicio.lista).width,
+                         rect_visible(frame.txt_url).width)
+        botones_bottom = max(
+            frame.btn_conectar.GetPosition().y +
+            frame.btn_conectar.GetSize().height,
+            frame._boton_directo.boton.GetPosition().y +
+            frame._boton_directo.boton.GetSize().height)
+        self.assertEqual(caja.GetPosition().y - botones_bottom,
+                         frame.FromDIP(24))
+
+    def test_p3_con_conexion_fila_y_reproductor_a_la_derecha(self):
+        frame = self._ventana()
+        frame.SetSize((1000, 700))
+        gui.wx.Yield()
+        self._conectar(frame)
+        self.assertFalse(frame._titulo_enlace.IsShown())
+        campo = rect_visible(frame.txt_url)
+        self.assertEqual(campo.y, frame.btn_conectar.GetPosition().y)
+        self.assertEqual(campo.height,
+                         frame.btn_conectar.GetSize().height)
+        self.assertGreater(frame.lbl_tipo.GetPosition().y,
+                           frame.btn_conectar.GetPosition().y)
+        self.assertIs(frame.nb.GetContainingSizer(),
+                      frame._rep_panel.GetContainingSizer())
+        self.assertLess(frame.nb.GetPosition().x,
+                        frame._rep_panel.GetPosition().x)
+        self.assertEqual(frame._rep_panel.GetSize().width,
+                         frame.FromDIP(280))
+        self.assertEqual(frame._rep_panel.GetSizer().GetMinSize().width,
+                         frame.FromDIP(280))
+
+    def test_p4_conectar_desconectar_y_conectar_no_pierde_ni_repite(self):
+        frame = self._ventana()
+        panel = frame._panel_principal
+        antes_ids = [id(control) for control in _controles(panel)]
+        visibles_sin = self._visibles(panel)
+        self.assertTrue(frame._titulo_enlace.IsShown())
+        self._conectar(frame)
+        self.assertFalse(frame._titulo_enlace.IsShown())
+        visibles_con = self._visibles(panel)
+        self.assertNotEqual(visibles_sin, visibles_con)
+        self._desconectar(frame)
+        self.assertTrue(frame._titulo_enlace.IsShown())
+        self.assertEqual(self._visibles(panel), visibles_sin)
+        self._conectar(frame)
+        self.assertFalse(frame._titulo_enlace.IsShown())
+        self.assertEqual(self._visibles(panel), visibles_con)
+        self.assertEqual([id(control) for control in _controles(panel)],
+                         antes_ids)
+
+    def test_p7_un_solo_boton_principal_en_cada_estado(self):
+        if tema.ALTO_CONTRASTE:
+            self.skipTest("con alto contraste dibuja Windows")
+        frame = self._ventana()
+        conectar = frame.btn_conectar
+        enviar = frame._panel_redactar.boton
+        directo = frame._boton_directo.boton
+        self.assertEqual(conectar.GetBackgroundColour(), _T.primary)
+        self.assertEqual(conectar.GetForegroundColour(), _T.primary_t)
+        self.assertEqual(enviar.GetBackgroundColour(), _T.btn)
+        self.assertEqual(enviar.GetForegroundColour(), _T.btn_t)
+        self.assertEqual(directo.GetBackgroundColour(), _T.btn)
+        self._conectar(frame)
+        self.assertEqual(conectar.GetLabel(), "&Desconectar")
+        self.assertEqual(conectar.GetBackgroundColour(), _T.btn)
+        self.assertEqual(conectar.GetForegroundColour(), _T.btn_t)
+        self.assertEqual(enviar.GetBackgroundColour(), _T.primary)
+        self.assertEqual(enviar.GetForegroundColour(), _T.primary_t)
+        self._desconectar(frame)
+        self.assertEqual(conectar.GetLabel(), "&Conectar")
+        self.assertEqual(conectar.GetBackgroundColour(), _T.primary)
+        self.assertEqual(conectar.GetForegroundColour(), _T.primary_t)
+        self.assertEqual(enviar.GetBackgroundColour(), _T.btn)
+        self.assertEqual(enviar.GetForegroundColour(), _T.btn_t)
+
+    def _botones_reproductor(self, frame):
+        panel = frame._rep_panel
+        return (panel.btn_play, panel.btn_retro, panel.btn_avanz,
+                panel.btn_stop, panel.btn_mute, panel.btn_fs)
+
+    def test_p10_columna_de_220_en_880_y_de_280_en_1000(self):
+        frame = self._ventana()
+        self._conectar(frame)
+        frame.SetSize((880, 700))
+        gui.wx.Yield()
+        self._conectar(frame)
+        panel = frame._rep_panel
+        self.assertEqual(panel.GetSize().width, frame.FromDIP(220))
+        self.assertEqual(tuple(panel._video.GetMinSize()),
+                         (frame.FromDIP(220), frame.FromDIP(124)))
+        filas = [boton.GetPosition().y
+                 for boton in self._botones_reproductor(frame)]
+        self.assertEqual(len(set(filas)), 2)
+        self.assertEqual([filas.count(y) for y in sorted(set(filas))],
+                         [3, 3])
+        frame.SetSize((1000, 700))
+        gui.wx.Yield()
+        self.assertEqual(panel.GetSize().width, frame.FromDIP(280))
+        self.assertEqual(tuple(panel._video.GetMinSize()),
+                         (frame.FromDIP(280), frame.FromDIP(158)))
+        filas = [boton.GetPosition().y
+                 for boton in self._botones_reproductor(frame)]
+        self.assertEqual(len(set(filas)), 1)
+
+    def test_p8_barra_estado_con_cuatro_campos_y_letra_de_la_app(self):
+        frame = self._ventana()
+        self.assertEqual(frame.sb.GetFieldsCount(), 4)
+        self.assertEqual(frame.sb.GetStatusText(0), "Desconectado")
+        self.assertEqual(frame.sb.GetStatusText(1),
+                         "Voz: —, velocidad 0, volumen 100 %")
+        self.assertEqual(frame.sb.GetStatusText(2), "Cola: 0, leídos: 0")
+        self.assertEqual(frame.sb.GetStatusText(3), "Super Chats: 0")
+        if not tema.ALTO_CONTRASTE:
+            esperada = letra.fuente(15)
+            self.assertEqual(frame.sb.GetFont().GetFaceName(),
+                             esperada.GetFaceName())
+            self.assertAlmostEqual(
+                frame.sb.GetFont().GetFractionalPointSize(),
+                esperada.GetFractionalPointSize(), places=1)
+
+    def test_p9_pinta_con_el_aspecto_propio(self):
+        frame = self._ventana()
+        self.assertTrue(getattr(frame._panel_principal, "_medido", False))
+        self.assertTrue(getattr(frame.txt_url, "_medido", False))
+        self.assertTrue(getattr(frame.btn_conectar, "_vestido", False))
+        self.assertEqual(frame.GetBackgroundColour(), _T.bg)
+
+
+if __name__ == "__main__":
+    unittest.main()

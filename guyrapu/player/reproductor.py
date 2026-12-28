@@ -28,7 +28,7 @@ from guyrapu.player.busqueda_video import (
     aviso_sin_pausa, busqueda_permitida, desfase_tras_salto, destino_acumulado,
     evaluar_transporte, frase_desfase_directo, posicion_efectiva,
 )
-from guyrapu.ui import formulario, iconos
+from guyrapu.ui import acomodo_principal, formulario, iconos
 from guyrapu.core import diagnostico
 from guyrapu.core import paths
 from guyrapu.player import progreso
@@ -57,7 +57,7 @@ from guyrapu.player.formatos_youtube import (
 )
 from guyrapu.ui.accesibilidad import anunciar, anunciar_con_sonido, nombre_accesible
 from guyrapu.ui.teclas_wx import combo_wx
-from guyrapu.ui.tema import _T
+from guyrapu.ui.tema import _T, _pintar, _titulo
 from guyrapu.core import anuncio_ajuste
 from guyrapu.core.idioma import _, ngettext
 
@@ -212,6 +212,8 @@ class ReproductorPanel(wx.Panel):
 
     # Valor mientras `__init__` no leyó la preferencia.
     _solo_audio = False
+    # La arma `acomodo_principal.armar_columna`.
+    _fila_botones = None
 
     def __init__(self, parent, config):
         super().__init__(parent, name="PanelReproductor")
@@ -579,20 +581,18 @@ class ReproductorPanel(wx.Panel):
 
     def _build_ui(self):
         # Traductores: panel del reproductor.
-        box = wx.BoxSizer(wx.VERTICAL)
-        interior = formulario.agregar_seccion(box, self, _("Reproductor"))
-
+        self._titulo_seccion = wx.StaticText(
+            self, label=_("Reproductor"), name=_("Reproductor"))
+        _titulo(self._titulo_seccion)
         # Superficie de vídeo (VLC dibuja aquí vía set_hwnd). Es una ventana
         # genérica: sin nombre accesible reforzado, el lector no dice nada útil
         # al llegar aquí (p. ej. con doble clic para pantalla completa).
         # Traductores: superficie donde se ve el vídeo.
-        self._video = wx.Window(self, size=(-1, 100), name=_("Vídeo"))
-        self._video.SetMinSize((-1, 100))  # piso: que no lo aplaste el chat
+        self._video = wx.Window(self, name=_("Vídeo"))
         self._video.SetBackgroundColour(wx.BLACK)
         nombre_accesible(self._video, _("Vídeo. Ctrl+F abre la pantalla completa."))
-        interior.Add(self._video, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
 
-        # Fila 1: transporte con iconos (nombre accesible + tooltip).
+        # Transporte con iconos (nombre accesible + tooltip).
         self._ic_play  = iconos.icono("play", _T.text, _T.btn)
         self._ic_pause = iconos.icono("pause", _T.text, _T.btn)
         self._ic_mute  = iconos.icono("mute", _T.text, _T.btn)
@@ -600,7 +600,6 @@ class ReproductorPanel(wx.Panel):
         # Sin mnemónicos «&» en estos botones: chocaban entre sí (dos con la misma
         # letra) y el lector los leía como «alt+letra». El control va por los
         # atajos Ctrl+… y por Tab+Espacio.
-        self._fila_botones = wx.BoxSizer(wx.HORIZONTAL)
         # Traductores: botones del reproductor.
         self.btn_play  = self._btn_icono(self._ic_play, _("Reproducir"), _("Reproducir o pausar"))
         self.btn_retro = self._btn_icono(iconos.icono("retro", _T.text, _T.btn),
@@ -614,34 +613,21 @@ class ReproductorPanel(wx.Panel):
                                          _("Silenciar o activar audio"))
         self.btn_fs    = self._btn_icono(iconos.icono("fullscreen", _T.text, _T.btn),
                                          _("Pantalla completa"), _("Pantalla completa"))
-        for b in (self.btn_play, self.btn_retro, self.btn_avanz, self.btn_stop,
-                  self.btn_mute, self.btn_fs):
-            self._fila_botones.Add(b, 0, wx.RIGHT, 6)
-        interior.Add(self._fila_botones, 0, wx.ALL, 6)
 
-        # Fila 2: posición + tiempo. La calidad va en el menú Reproductor.
-        row = wx.BoxSizer(wx.HORIZONTAL)
         # Traductores: etiqueta del deslizador de posición.
         lbl = wx.StaticText(self, label=_("Posición:"), name="EtiquetaPosicion")
-        lbl.SetForegroundColour(_T.dim)
-        row.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
+        _pintar(lbl, fg=_T.text)
         self.sld_pos = wx.Slider(self, value=0, minValue=0, maxValue=1000,
                                  name=_("Posición de reproducción"))
         self.sld_pos.SetToolTip(_("Flecha derecha avanza 10 s, flecha izquierda retrocede 10 s."))
         self.sld_pos.SetAccessible(_PosAccesible(self))
-        row.Add(self.sld_pos, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         # Traductores: nombre accesible del rótulo con el tiempo transcurrido y el total.
         self.lbl_tiempo = wx.StaticText(self, label="0:00 / 0:00", name=_("Tiempo"))
         self.lbl_tiempo.SetForegroundColour(_T.text)
-        row.Add(self.lbl_tiempo, 0, wx.ALIGN_CENTER_VERTICAL)
-        interior.Add(row, 0, wx.EXPAND | wx.ALL, 6)
 
-        # Fila 3: volumen + estado + interruptor para mostrar/ocultar los botones.
-        row = wx.BoxSizer(wx.HORIZONTAL)
         # Traductores: etiqueta del deslizador de volumen.
         lbl = wx.StaticText(self, label=_("Volumen:"), name="EtiquetaVolumenReproductor")
-        lbl.SetForegroundColour(_T.dim)
-        row.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
+        _pintar(lbl, fg=_T.text)
         self.sld_vol = wx.Slider(self, value=self._vol, minValue=0, maxValue=100,
                                  name=_("Volumen del reproductor"))
         self.sld_vol.SetLineSize(1)
@@ -649,12 +635,10 @@ class ReproductorPanel(wx.Panel):
         self.sld_vol.SetMinSize((160, -1))
         # Los deslizadores son justo el caso donde SetName no basta en Windows.
         nombre_accesible(self.sld_vol, _("Volumen del reproductor"))
-        row.Add(self.sld_vol, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 12)
         # Traductores: estado inicial, sin nada cargado.
         self.lbl_estado = wx.StaticText(self, label=_("Sin reproducir."), name="EstadoReproductor")
         self._texto_estado = _("Sin reproducir.")
         self.lbl_estado.SetForegroundColour(_T.accent)
-        row.Add(self.lbl_estado, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 12)
         # El interruptor va el último para no estorbar el recorrido de Tab de
         # los controles de uso; queda siempre visible aunque la fila de botones
         # esté oculta.
@@ -665,10 +649,8 @@ class ReproductorPanel(wx.Panel):
         self.btn_toggle_botones.SetToolTip(
             _("Muestra u oculta los botones de control del reproductor. También en "
               "el menú Reproductor. Los atajos funcionan estén o no visibles."))
-        row.Add(self.btn_toggle_botones, 0, wx.ALIGN_CENTER_VERTICAL)
-        interior.Add(row, 0, wx.EXPAND | wx.ALL, 6)
 
-        self.SetSizer(box)
+        acomodo_principal.armar_columna(self)
 
         self.btn_play.Bind(wx.EVT_BUTTON, lambda e: self._toggle_play())
         self.btn_retro.Bind(wx.EVT_BUTTON, lambda e: self._buscar_rel(-60_000))

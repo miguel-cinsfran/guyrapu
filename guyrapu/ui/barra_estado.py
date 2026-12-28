@@ -1,27 +1,63 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Anchos de los campos de la barra de estado (lógica pura, sin wx).
+"""Anchos y textos de la barra de estado (lógica pura, sin wx).
 
-Orden de los 7 campos: 0 estado, 1 velocidad de la voz, 2 voz, 3 cola,
-4 leídos, 5 volumen de la voz y 6 total de Super Chats. Los proporcionales
-reparten lo que sobra; los fijos se miden con la fuente real más un margen.
+Orden de los 4 campos: 0 estado de la conexión, 1 voz con velocidad y
+volumen, 2 cola y leídos, 3 total de Super Chats. Los proporcionales reparten
+lo que sobra; los fijos se miden con la fuente real más un margen.
 """
 
+from guyrapu.core.idioma import _
+
 _MARGEN = 24
+RAYA = "—"
 
 # Campo fijo: índice en la barra y muestra que siempre entra entera.
 _FIJOS = (
-    (1, "Velocidad: 100"),
-    (3, "Cola: 9999"),
-    (4, "Leídos: 99999"),
-    (5, "Volumen: 100 %"),
-    (6, "Super Chats: 999 (US$99999.99)"),
+    (2, "Cola: 9999, leídos: 99999"),
+    (3, "Super Chats: 999 (US$99999.99)"),
 )
 
 
 def anchos_barra_estado(medir):
-    """Lista de 7 anchos para SetStatusWidths; medir(texto) da píxeles."""
-    anchos = [-5, 0, -3, 0, 0, 0, 0]
+    """Lista de 4 anchos para SetStatusWidths; medir(texto) da píxeles."""
+    anchos = [-4, -5, 0, 0]
     for indice, muestra in _FIJOS:
         anchos[indice] = medir(muestra) + _MARGEN
     return anchos
+
+
+def _valor(valor):
+    return RAYA if valor is None else valor
+
+
+def _nombre_voz(nombre):
+    nombre = _valor(nombre) if nombre else RAYA
+    if len(nombre) > 28:
+        nombre = nombre[:25] + "..."
+    return nombre
+
+
+def textos_barra_estado(conectado, titulo, silenciada, voz, velocidad,
+                        volumen, cola, leidos, superchats, mostrar_superchats):
+    """Los cuatro textos de la barra, sin tocar la ventana ni leer nada."""
+    sin_tts = _(" [lectura silenciada]") if silenciada else ""
+    if conectado and titulo:
+        # Traductores: {titulo} es el vídeo; {sin_tts} avisa si la lectura está silenciada.
+        estado = _("Conectado: {titulo}{sin_tts}").format(
+            titulo=titulo[:35], sin_tts=sin_tts)
+    elif conectado:
+        # Traductores: {sin_tts} avisa si la lectura está silenciada.
+        estado = _("Conectado{sin_tts}").format(sin_tts=sin_tts)
+    else:
+        # Traductores: {sin_tts} avisa si la lectura está silenciada.
+        estado = _("Desconectado{sin_tts}").format(sin_tts=sin_tts)
+    # Traductores: {nombre} es la voz activa; la raya indica que no hay dato.
+    sonido = _("Voz: {nombre}, velocidad {velocidad}, volumen {volumen} %").format(
+        nombre=_nombre_voz(voz), velocidad=_valor(velocidad),
+        volumen=_valor(volumen))
+    # Traductores: la raya indica que no hay dato.
+    espera = _("Cola: {n}, leídos: {leidos}").format(
+        n=_valor(cola), leidos=_valor(leidos))
+    ultimo = _valor(superchats) if mostrar_superchats else ""
+    return [estado, sonido, espera, ultimo]

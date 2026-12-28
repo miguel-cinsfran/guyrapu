@@ -9,7 +9,7 @@ import wx
 from guyrapu.capture import destino_chat, redaccion
 from guyrapu.core import plataformas
 from guyrapu.core.idioma import _
-from guyrapu.ui import formulario, paleta
+from guyrapu.ui import boton_motivo, formulario, paleta
 from guyrapu.ui.accesibilidad import nombre_accesible
 
 
@@ -96,9 +96,10 @@ class PanelRedactar(wx.Panel):
         self._motivo = motivo or ""
         base = self.boton.GetLabel().split(" (")[0]
         etiqueta = redaccion.etiqueta_con_motivo(base, self._motivo)
-        if self.boton.GetLabel() == etiqueta:
+        if (self.boton.GetLabel() == etiqueta
+                and getattr(self.boton, "_rotulo_visible", None) is not None):
             return
-        self.boton.SetLabel(etiqueta)
+        boton_motivo.poner(self.boton, base, self._motivo)
         self.boton.InvalidateBestSize()
         self.Layout()
 

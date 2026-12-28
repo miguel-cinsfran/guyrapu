@@ -19,6 +19,7 @@ from guyrapu.youtube import credenciales
 from guyrapu.youtube import youtube_api
 from guyrapu.voice import sound_player as _snd
 from guyrapu.capture import redaccion
+from guyrapu.ui import boton_motivo
 from guyrapu.ui import confirmar
 from guyrapu.ui.gui_redactar import DialogoRedactar
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
@@ -136,16 +137,14 @@ class ComentariosPanel(wx.Panel):
         motivo = redaccion.motivo_comentario(
             bool(self._video_id), credenciales.hay_sesion() and youtube_api.google_disponible(),
             self._comentarios_cerrados)
-        self.btn_comentar.SetLabel(
-            redaccion.etiqueta_con_motivo(_("Comen&tar en el vídeo"), motivo))
+        boton_motivo.poner(self.btn_comentar, _("Comen&tar en el vídeo"), motivo)
         lectura = self._motivo_lectura()
-        self.btn_mas.SetLabel(redaccion.etiqueta_con_motivo(
-            _("Car&gar más"),
-            redaccion.motivo_cargar_mas(
-                self._cargando, bool(self._next_token), lectura, self._comentarios_cerrados)))
-        self.btn_recargar.SetLabel(redaccion.etiqueta_con_motivo(
-            _("&Recargar comentarios"),
-            redaccion.motivo_recargar(self._cargando, lectura)))
+        boton_motivo.poner(self.btn_mas, _("Car&gar más"),
+                           redaccion.motivo_cargar_mas(
+                               self._cargando, bool(self._next_token), lectura,
+                               self._comentarios_cerrados))
+        boton_motivo.poner(self.btn_recargar, _("&Recargar comentarios"),
+                           redaccion.motivo_recargar(self._cargando, lectura))
 
     def actualizar_estado(self):
         self._actualizar_botones()

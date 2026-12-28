@@ -14783,16 +14783,6 @@ msgstr "Activation"
 msgid "Permiso y espera"
 msgstr "Permission and cooldown"
 
-#: guyrapu/ui/gui.py
-msgid ""
-"Sin conectar. Pega un enlace de YouTube (directo o vídeo) o de un directo "
-"de TikTok y pulsa Conectar (Alt+C). En YouTube podrás leer el chat y los "
-"comentarios; en TikTok, el chat del directo."
-msgstr ""
-"Not connected. Paste a YouTube link (live stream or video) or a TikTok live"
-" stream link and press Connect (Alt+C). On YouTube you can read the chat "
-"and the comments; on TikTok, the live chat."
-
 #: guyrapu/ui/gui.py guyrapu/ui/seccion_contenido.py
 msgid "Contenido"
 msgstr "Content"
@@ -14965,46 +14955,6 @@ msgstr "Connected{sin_tts}"
 #, python-brace-format
 msgid "Desconectado{sin_tts}"
 msgstr "Disconnected{sin_tts}"
-
-#: guyrapu/ui/gui.py
-#, python-brace-format
-msgid "Velocidad: {valor}"
-msgstr "Speed: {valor}"
-
-#: guyrapu/ui/gui.py
-msgid "Velocidad: --"
-msgstr "Speed: --"
-
-#. Traductores: {n} son los mensajes en cola.
-#: guyrapu/ui/gui.py
-#, python-brace-format
-msgid "Cola: {n}"
-msgstr "Queue: {n}"
-
-#. Traductores: la raya indica que no hay dato.
-#: guyrapu/ui/gui.py
-msgid "Cola: —"
-msgstr "Queue: —"
-
-#. Traductores: {n} son los mensajes leídos.
-#: guyrapu/ui/gui.py
-#, python-brace-format
-msgid "Leídos: {n}"
-msgstr "Read: {n}"
-
-#. Traductores: la raya indica que no hay dato.
-#: guyrapu/ui/gui.py
-msgid "Leídos: —"
-msgstr "Read: —"
-
-#: guyrapu/ui/gui.py
-#, python-brace-format
-msgid "Volumen: {valor} %"
-msgstr "Volume: {valor} %"
-
-#: guyrapu/ui/gui.py
-msgid "Volumen: --"
-msgstr "Volume: --"
 
 #: guyrapu/ui/gui.py
 #, python-brace-format
@@ -21219,4 +21169,24 @@ msgstr ""
 #: guyrapu/obs/estado_panel.py
 msgid "Sin transmitir"
 msgstr "Not streaming"
+
+#. Traductores: {nombre} es la voz activa; la raya indica que no hay dato.
+#: guyrapu/ui/barra_estado.py
+#, python-brace-format
+msgid "Voz: {nombre}, velocidad {velocidad}, volumen {volumen} %"
+msgstr "Voice: {nombre}, speed {velocidad}, volume {volumen} %"
+
+#. Traductores: la raya indica que no hay dato.
+#: guyrapu/ui/barra_estado.py
+#, python-brace-format
+msgid "Cola: {n}, leídos: {leidos}"
+msgstr "Queue: {n}, read: {leidos}"
+
+#: guyrapu/ui/gui.py
+msgid "Pega un enlace de YouTube o TikTok y pulsa Conectar."
+msgstr "Paste a YouTube or TikTok link and press Connect."
+
+#: guyrapu/ui/gui_construccion.py
+msgid "Conectar a un directo o vídeo"
+msgstr "Connect to a live stream or video"
 

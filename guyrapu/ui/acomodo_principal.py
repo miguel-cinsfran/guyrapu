@@ -1,0 +1,224 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Cómo se acomoda la ventana principal con conexión y sin ella.
+
+Sin conexión, un bloque centrado con título, enlace, ayuda y botones. Con
+conexión, todo eso en una fila y el tipo de vídeo debajo. Los controles son los
+mismos y se recorren en el mismo orden: solo cambia dónde los pone el sizer.
+"""
+
+from __future__ import annotations
+
+import wx
+
+ANCHO_BLOQUE = 520
+ANCHO_REPRODUCTOR = 280
+ANCHO_ESTRECHO = 220
+ALTO_VIDEO = 158
+ALTO_VIDEO_ESTRECHO = 124
+ANCHO_RECIENTES = ANCHO_BLOQUE + 16
+CORTE_ESTRECHO = 900
+ANCHO_BOTON_REPRODUCTOR = 40
+
+
+class Acomodo:
+    """Las dos disposiciones del bloque del enlace, sobre los mismos controles."""
+
+    def __init__(self, panel, titulo, rotulo, campo, botones, ayuda, *,
+                 vs=None, zona=None, cuaderno=None, reproductor=None,
+                 recientes=None, frame=None):
+        self._panel = panel
+        self._d = panel.FromDIP
+        self._titulo, self._rotulo, self._ayuda = titulo, rotulo, ayuda
+        # El campo y los botones van en su propio sizer: así el marco que se
+        # dibuja alrededor del campo se muda con él.
+        self._campo = wx.BoxSizer(wx.VERTICAL)
+        self._campo.Add(campo, 0, wx.EXPAND)
+        self._botones = wx.BoxSizer(wx.HORIZONTAL)
+        for indice, boton in enumerate(botones):
+            self._botones.Add(boton, 0, wx.LEFT if indice else 0, self._d(8))
+        self.bloque = wx.BoxSizer(wx.VERTICAL)
+        self._fila = None
+        self._conectado = None
+        self._vs = vs
+        self._zona = zona
+        self._cuaderno = cuaderno
+        self._reproductor = reproductor
+        self._caja = getattr(recientes, "caja", recientes)
+        self._frame = frame if frame is not None else panel.GetTopLevelParent()
+        self._estrecho = None
+        if vs is not None:
+            vs.Insert(0, self.bloque, 0, wx.EXPAND, 0)
+        if zona is not None:
+            self._preparar_zona()
+        if frame is not None and reproductor is not None:
+            frame.Bind(wx.EVT_SIZE, self._al_redimensionar)
+        if vs is not None:
+            self.aplicar(False)
+
+    def _preparar_zona(self):
+        sizer = self._zona.GetSizer()
+        if sizer is not None:
+            sizer.Detach(self._cuaderno)
+            sizer.Detach(self._reproductor)
+        horizontal = wx.BoxSizer(wx.HORIZONTAL)
+        horizontal.Add(self._cuaderno, 1, wx.EXPAND | wx.RIGHT, self._d(20))
+        horizontal.Add(self._reproductor, 0, wx.ALIGN_TOP)
+        self._zona.SetSizer(horizontal, True)
+        if self._vs is not None:
+            item = self._vs.GetItem(self._zona)
+            if item is not None:
+                item.SetFlag(wx.EXPAND | wx.ALL)
+                item.SetBorder(self._d(20))
+
+    def _soltar(self):
+        """Saca todo del bloque sin destruir los sizers que se reusan."""
+        for sizer in (self._campo, self._botones):
+            (self._fila or self.bloque).Detach(sizer)
+        if self._fila is not None:
+            self._fila.Clear()
+        self.bloque.Clear()
+        self._fila = None
+
+    def aplicar(self, conectado):
+        self._ajustar_ancho()
+        if conectado == self._conectado:
+            return
+        if self._conectado is not None:
+            self._soltar()
+        self._conectado = conectado
+        self._titulo.Show(not conectado)
+        (self._en_fila if conectado else self._centrado)()
+        if self._vs is not None:
+            self._aplicar_exterior(conectado)
+
+    def _aplicar_exterior(self, conectado):
+        item = self._vs.GetItem(self.bloque)
+        if conectado:
+            item.SetFlag(wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP)
+            item.SetBorder(self._d(20))
+        else:
+            item.SetFlag(wx.ALIGN_CENTER_HORIZONTAL | wx.LEFT |
+                         wx.RIGHT | wx.TOP)
+            item.SetBorder(self._d(48))
+        if self._caja is not None:
+            caja = self._vs.GetItem(self._caja)
+            if caja is not None:
+                caja.SetFlag(wx.ALIGN_CENTER_HORIZONTAL |
+                             wx.TOP | wx.BOTTOM)
+                caja.SetBorder(self._d(24))
+                self._caja.SetMinSize((self._d(ANCHO_RECIENTES), -1))
+
+    def _en_fila(self):
+        self.bloque.SetMinSize((-1, -1))
+        fila = self._fila = wx.BoxSizer(wx.HORIZONTAL)
+        fila.Add(self._rotulo, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT,
+                 self._d(8))
+        fila.Add(self._campo, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT,
+                 self._d(8))
+        fila.Add(self._botones, 0, wx.ALIGN_CENTER_VERTICAL)
+        self.bloque.Add(fila, 0, wx.EXPAND)
+        self.bloque.Add(self._ayuda, 0, wx.EXPAND | wx.TOP, self._d(8))
+
+    def _centrado(self):
+        self.bloque.SetMinSize((self._d(ANCHO_BLOQUE), -1))
+        self.bloque.Add(self._titulo, 0, wx.BOTTOM, self._d(16))
+        self.bloque.Add(self._rotulo, 0, wx.BOTTOM, self._d(4))
+        self.bloque.Add(self._campo, 0, wx.EXPAND)
+        self.bloque.Add(self._ayuda, 0, wx.EXPAND | wx.TOP, self._d(8))
+        self.bloque.Add(self._botones, 0, wx.TOP, self._d(16))
+
+    def ancho_texto(self):
+        """Ancho al que se parte la ayuda según la disposición vigente."""
+        if not self._conectado:
+            return self._d(ANCHO_BLOQUE)
+        ancho = self._panel.GetClientSize().width - self._d(40)
+        return max(self._d(200), ancho)
+
+    def _al_redimensionar(self, event):
+        event.Skip()
+        self._ajustar_ancho()
+
+    def _ajustar_ancho(self, ancho=None):
+        if self._reproductor is None:
+            return
+        if ancho is None:
+            if self._frame is None:
+                return
+            ancho = self._frame.GetSize().width
+        estrecho = ancho < self._d(CORTE_ESTRECHO)
+        if estrecho == self._estrecho:
+            return
+        self._estrecho = estrecho
+        acomodar_columna(self._reproductor, estrecho)
+
+
+def _botones(rep):
+    return (rep.btn_play, rep.btn_retro, rep.btn_avanz,
+            rep.btn_stop, rep.btn_mute, rep.btn_fs)
+
+
+def _poner_botones(rep, estrecho):
+    d = rep.FromDIP
+    sizer = rep._fila_botones
+    for boton in _botones(rep):
+        contenedor = boton.GetContainingSizer()
+        if contenedor is not None:
+            contenedor.Detach(boton)
+    sizer.Clear(False)
+    if estrecho:
+        filas = (_botones(rep)[:3], _botones(rep)[3:])
+        for indice, fila in enumerate(filas):
+            horizontal = wx.BoxSizer(wx.HORIZONTAL)
+            for posicion, boton in enumerate(fila):
+                horizontal.Add(boton, 0, wx.LEFT if posicion else 0, d(8))
+            sizer.Add(horizontal, 0, wx.BOTTOM if indice == 0 else 0, d(8))
+        return
+    horizontal = wx.BoxSizer(wx.HORIZONTAL)
+    for posicion, boton in enumerate(_botones(rep)):
+        horizontal.Add(boton, 0, wx.LEFT if posicion else 0, d(8))
+    sizer.Add(horizontal, 0)
+
+
+def acomodar_columna(rep, estrecho):
+    """Ajusta la columna del reproductor al ancho de la ventana."""
+    if getattr(rep, "_columna_estrecha", None) == estrecho:
+        return
+    rep._columna_estrecha = estrecho
+    d = rep.FromDIP
+    ancho = ANCHO_ESTRECHO if estrecho else ANCHO_REPRODUCTOR
+    alto = ALTO_VIDEO_ESTRECHO if estrecho else ALTO_VIDEO
+    rep._video.SetMinSize((d(ancho), d(alto)))
+    rep.SetMinSize((d(ancho), -1))
+    _poner_botones(rep, estrecho)
+    rep._aplicar_visibilidad_botones()
+
+
+def armar_columna(rep):
+    """Arma la columna del reproductor y deja sus controles en su lugar."""
+    d = rep.FromDIP
+    rep._fila_botones = wx.BoxSizer(wx.VERTICAL)
+    for boton in _botones(rep):
+        boton._solo_icono = True
+        boton.SetMinSize((d(ANCHO_BOTON_REPRODUCTOR),
+                          d(ANCHO_BOTON_REPRODUCTOR)))
+        boton.SetMaxSize((d(ANCHO_BOTON_REPRODUCTOR),
+                          d(ANCHO_BOTON_REPRODUCTOR)))
+    columna = wx.BoxSizer(wx.VERTICAL)
+    columna.Add(rep._titulo_seccion, 0, wx.BOTTOM, d(8))
+    columna.Add(rep._video, 0, wx.EXPAND | wx.BOTTOM, d(12))
+    columna.Add(rep._fila_botones, 0, wx.BOTTOM, d(12))
+    nombres = {hijo.GetName(): hijo for hijo in rep.GetChildren()}
+    posicion = nombres["EtiquetaPosicion"]
+    volumen = nombres["EtiquetaVolumenReproductor"]
+    fila = wx.BoxSizer(wx.HORIZONTAL)
+    fila.Add(posicion, 1, wx.ALIGN_CENTER_VERTICAL)
+    fila.Add(rep.lbl_tiempo, 0, wx.ALIGN_CENTER_VERTICAL)
+    columna.Add(fila, 0, wx.EXPAND)
+    columna.Add(rep.sld_pos, 0, wx.EXPAND | wx.BOTTOM, d(8))
+    columna.Add(volumen, 0)
+    columna.Add(rep.sld_vol, 0, wx.EXPAND | wx.BOTTOM, d(8))
+    columna.Add(rep.lbl_estado, 0, wx.EXPAND | wx.BOTTOM, d(12))
+    columna.Add(rep.btn_toggle_botones, 0)
+    rep.SetSizer(columna, True)
+    acomodar_columna(rep, False)

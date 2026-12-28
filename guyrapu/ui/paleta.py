@@ -216,12 +216,12 @@ def _selecciones(ventana):
     return guardadas
 
 
-def pintar_ventana(ventana, *, con_skin=True) -> None:
-    """Aplica la paleta; sin `con_skin`, con los controles de Windows y sus medidas."""
+def pintar_ventana(ventana) -> None:
+    """Aplica la paleta, la letra y el aspecto propio de la app."""
     de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
     puntos_sistema = de_sistema.GetFractionalPointSize()
     selecciones = _selecciones(ventana)
-    if con_skin and not tema.ALTO_CONTRASTE:
+    if not tema.ALTO_CONTRASTE:
         vestir.medir(ventana)
     pendientes = [ventana]
     while pendientes:
@@ -238,6 +238,5 @@ def pintar_ventana(ventana, *, con_skin=True) -> None:
     if tema.ALTO_CONTRASTE:
         return
     _pintar_principal(ventana)
-    if con_skin:
-        vestir.dibujar(ventana)
+    vestir.dibujar(ventana)
     ventana.Refresh()

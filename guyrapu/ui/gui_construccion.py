@@ -15,11 +15,13 @@ from guyrapu.capture import chat_adicional
 from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
+from guyrapu.ui import acomodo_principal
 from guyrapu.ui import comando_directo
 from guyrapu.ui import gui_cierre
 from guyrapu.ui import icono_app
 from guyrapu.ui import paleta
 from guyrapu.ui import recientes_inicio as recientes
+from guyrapu.ui import tema
 from guyrapu.ui.accesibilidad import (
     enlazar_anuncio_de_pestana, nombre_accesible)
 from guyrapu.ui.barra_estado import anchos_barra_estado
@@ -28,6 +30,7 @@ from guyrapu.ui.campo_enlace import CampoEnlace
 from guyrapu.ui.chat_vacio import filas_de_chat, poner_linea_vacia
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.gui_redactar import PanelRedactar
+from guyrapu.ui.skin import letra
 from guyrapu.ui.tema import _T, _pintar, _tc, _titulo, poner_fuente_de_lista
 from guyrapu.youtube import cuota_pagina
 
@@ -43,8 +46,13 @@ def construir(frame):
     panel = wx.Panel(frame, name="PanelPrincipal")
     vs = wx.BoxSizer(wx.VERTICAL)
 
-    _barra_superior(frame, panel, vs)
+    _barra_superior(frame, panel)
     _zona_contenido(frame, panel, vs, ComentariosPanel, ReproductorPanel)
+    frame._acomodo = acomodo_principal.Acomodo(
+        panel, frame._titulo_enlace, frame._etiqueta_enlace, frame.txt_url,
+        (frame.btn_conectar, frame._boton_directo.boton), frame.lbl_tipo,
+        vs=vs, zona=frame._zona, cuaderno=frame.nb,
+        reproductor=frame._rep_panel, recientes=frame._inicio, frame=frame)
 
     panel.SetSizer(vs)
     frame._panel_principal = panel
@@ -61,50 +69,51 @@ def construir(frame):
         frame._rep_panel.anclar_foco,
     ]
 
-    frame.sb = frame.CreateStatusBar(7, name="BarraEstado")
+    frame.sb = frame.CreateStatusBar(4, name="BarraEstado")
+    if not tema.ALTO_CONTRASTE:
+        frame.sb.SetFont(letra.fuente(15))
+        frame.sb.SetStatusStyles([wx.SB_FLAT] * 4)
     # (Sin fondo: la barra de estado nativa lo ignora.)
     _pintar(frame.sb, fg=_T.dim)
     frame.sb.SetStatusWidths(
         anchos_barra_estado(lambda t: frame.sb.GetTextExtent(t)[0]))
     frame._actualizar_sb()
     frame._set_conectado_ui(False)   # estado inicial: desconectado
-    # La ventana principal se rediseña aparte: conserva sus medidas actuales.
-    paleta.pintar_ventana(frame, con_skin=False)
+    paleta.pintar_ventana(frame)
+    frame._titulo_enlace.SetFont(letra.fuente(24, True))
+    _pintar(frame._titulo_enlace, fg=_T.text)
     icono_app.poner(frame)
 
 
-def _barra_superior(frame, panel, vs):
+def _barra_superior(frame, panel):
     from guyrapu.ui import gui as _gui
 
     # ── Barra superior: URL + tipo + Conectar ──
-    row = wx.BoxSizer(wx.HORIZONTAL)
     lbl = wx.StaticText(panel, label=_("&Enlace o ID:"), name="EtiquetaURL")
     _titulo(lbl)
-    row.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
+    frame._etiqueta_enlace = lbl
     frame.txt_url = CampoEnlace(panel, style=wx.TE_PROCESS_ENTER, name=_("Enlace del directo o vídeo"))
     frame.txt_url.SetToolTip(
         _("Enlace de YouTube (directo o vídeo) o de un directo de TikTok "
           "(tiktok.com/@usuario/live). También vale el ID de 11 caracteres de "
           "YouTube. Pulsa Intro para conectar."))
-    row.Add(frame.txt_url, 1, wx.EXPAND | wx.RIGHT, 8)
     # Traductores: nombre accesible del botón para conectar.
     frame.btn_conectar = wx.Button(panel, label=_("&Conectar"), name=_("Conectar"))
-    _pintar(frame.btn_conectar, _T.primary, _T.primary_t)
     frame.btn_conectar.SetFont(frame.btn_conectar.GetFont().Bold())
-    row.Add(frame.btn_conectar, 0, wx.ALIGN_CENTER_VERTICAL)
     from guyrapu.ui.boton_directo import BotonDirecto
     frame._boton_directo = BotonDirecto(
         panel, frame.btn_conectar, frame, comando_directo.ComandoDirecto(frame))
-    row.Add(frame._boton_directo.boton, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 8)
-    vs.Add(row, 0, wx.EXPAND | wx.ALL, 10)
-
     frame.lbl_tipo = wx.StaticText(panel, label=frame._texto_tipo, name="TipoVideo")
     _pintar(frame.lbl_tipo, fg=_T.dim)
     # Ancho mínimo fijo: si no, el mínimo del sizer (y el piso de la
     # ventana) seguiría al texto sin partir, es decir, al ancho actual.
     frame.lbl_tipo.SetMinSize((200, -1))
     frame.lbl_tipo.Wrap(_gui.ANCHO_DEFECTO - 40)
-    vs.Add(frame.lbl_tipo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+    # Traductores: título de la ventana principal sin conexión.
+    frame._titulo_enlace = wx.StaticText(
+        panel, label=_("Conectar a un directo o vídeo"), name="TituloEnlace")
+    frame._titulo_enlace.SetFont(letra.fuente(24, True))
+    _pintar(frame._titulo_enlace, fg=_T.text)
 
 
 def _zona_contenido(frame, panel, vs, ComentariosPanel, ReproductorPanel):
@@ -160,7 +169,7 @@ def construir_pagina_chat(frame, parent) -> wx.Panel:
     vs = wx.BoxSizer(wx.VERTICAL)
 
     lbl = wx.StaticText(pag, label=_("Mensajes del chat:"), name="EtiquetaChat")
-    _titulo(lbl)
+    _pintar(lbl, fg=_T.text)
     vs.Add(lbl, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
 
     frame.lb_chat = wx.ListBox(
@@ -327,7 +336,11 @@ def ajustar_ancho_tipo(frame) -> None:
     if not hasattr(frame, "lbl_tipo"):
         return
     try:
-        ancho = max(200, frame.lbl_tipo.GetParent().GetClientSize().Width - 20)
+        acomodo = getattr(frame, "_acomodo", None)
+        if acomodo is not None:
+            ancho = acomodo.ancho_texto()
+        else:
+            ancho = max(200, frame.lbl_tipo.GetParent().GetClientSize().Width - 20)
         dc = wx.ClientDC(frame.lbl_tipo)
         dc.SetFont(frame.lbl_tipo.GetFont())
         frame.lbl_tipo.SetLabel(

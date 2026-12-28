@@ -182,6 +182,7 @@ def reiniciar_datos_sesion(ventana) -> None:
 
 
 def mostrar_zona(ventana, mostrar: bool) -> None:
+    ventana._acomodo.aplicar(mostrar)
     ventana._zona.Show(mostrar)
     ventana._panel_principal.Layout()
     gui_construccion.ajustar_minimo_ventana(ventana)

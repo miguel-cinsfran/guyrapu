@@ -1,10 +1,10 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Pruebas de los anchos de la barra de estado (sin ventanas)."""
+"""Pruebas de los anchos y los textos de la barra de estado (sin ventanas)."""
 
 import unittest
 
-from guyrapu.ui.barra_estado import anchos_barra_estado
+from guyrapu.ui.barra_estado import anchos_barra_estado, textos_barra_estado
 
 
 def medir(texto):
@@ -13,45 +13,63 @@ def medir(texto):
 
 class TestAnchosBarraEstado(unittest.TestCase):
 
-    def test_devuelve_siete_anchos(self):
-        self.assertEqual(len(anchos_barra_estado(medir)), 7)
+    def test_devuelve_cuatro_anchos(self):
+        self.assertEqual(len(anchos_barra_estado(medir)), 4)
 
-    def test_proporcionales_en_estado_y_voz(self):
+    def test_estado_y_voz_son_proporcionales(self):
         anchos = anchos_barra_estado(medir)
-        self.assertEqual((anchos[0], anchos[2]), (-5, -3))
+        self.assertLess(anchos[0], 0)
+        self.assertLess(anchos[1], 0)
 
     def test_fijos_miden_la_muestra_mas_el_margen(self):
         anchos = anchos_barra_estado(medir)
-        muestras = {1: "Velocidad: 100", 3: "Cola: 9999",
-                    4: "Leídos: 99999", 5: "Volumen: 100 %",
-                    6: MUESTRA_SC}
+        muestras = {2: "Cola: 9999, leídos: 99999",
+                    3: "Super Chats: 999 (US$99999.99)"}
         for indice, muestra in muestras.items():
             self.assertEqual(anchos[indice], medir(muestra) + 24)
 
-    def test_ningun_fijo_mas_angosto_que_su_muestra(self):
-        anchos = anchos_barra_estado(medir)
-        for indice, muestra in ((1, "Velocidad: 100"), (3, "Cola: 9999"),
-                                (4, "Leídos: 99999"), (5, "Volumen: 100 %"),
-                                (6, MUESTRA_SC)):
-            self.assertGreaterEqual(anchos[indice], medir(muestra))
-
     def test_usa_la_funcion_medir_recibida(self):
         anchos = anchos_barra_estado(len)
-        self.assertEqual(anchos[5], len("Volumen: 100 %") + 24)
+        self.assertEqual(anchos[3],
+                         len("Super Chats: 999 (US$99999.99)") + 24)
 
 
-MUESTRA_SC = "Super Chats: 999 (US$99999.99)"
+class TestTextosBarraEstado(unittest.TestCase):
 
+    def test_cuatro_campos_con_los_siete_datos_de_hoy(self):
+        textos = textos_barra_estado(
+            conectado=True, titulo="Charla con la comunidad", silenciada=False,
+            voz="Sabina", velocidad=4, volumen=100, cola=3, leidos=120,
+            superchats="Super Chats: 2 (US$5.00)", mostrar_superchats=True)
+        self.assertEqual(textos, [
+            "Conectado: Charla con la comunidad",
+            "Voz: Sabina, velocidad 4, volumen 100 %",
+            "Cola: 3, leídos: 120",
+            "Super Chats: 2 (US$5.00)",
+        ])
 
-class TestAnchosBarraEstadoP5(unittest.TestCase):
+    def test_desconectado_y_sin_superchats(self):
+        textos = textos_barra_estado(
+            conectado=False, titulo="", silenciada=False, voz="Sabina",
+            velocidad=4, volumen=100, cola=0, leidos=0,
+            superchats="Super Chats: 0", mostrar_superchats=False)
+        self.assertEqual(textos[0], "Desconectado")
+        self.assertEqual(textos[3], "")
 
-    def test_estado_con_mas_peso_que_voz(self):
-        anchos = anchos_barra_estado(medir)
-        self.assertEqual((anchos[0], anchos[2]), (-5, -3))
+    def test_lectura_silenciada_se_anuncia_en_el_estado(self):
+        textos = textos_barra_estado(
+            conectado=False, titulo="", silenciada=True, voz="Sabina",
+            velocidad=4, volumen=100, cola=0, leidos=0,
+            superchats="", mostrar_superchats=True)
+        self.assertEqual(textos[0], "Desconectado [lectura silenciada]")
 
-    def test_superchats_fijo_mide_la_muestra_mas_el_margen(self):
-        anchos = anchos_barra_estado(medir)
-        self.assertEqual(anchos[6], medir(MUESTRA_SC) + 24)
+    def test_dato_ilegible_sale_con_la_raya(self):
+        textos = textos_barra_estado(
+            conectado=True, titulo="", silenciada=False, voz=None,
+            velocidad=None, volumen=None, cola=None, leidos=None,
+            superchats="", mostrar_superchats=True)
+        self.assertEqual(textos[1], "Voz: —, velocidad —, volumen — %")
+        self.assertEqual(textos[2], "Cola: —, leídos: —")
 
 
 if __name__ == "__main__":

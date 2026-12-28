@@ -62,12 +62,8 @@ TIMER_DIAGNOSTICO_MS = 100
 ANCHO_DEFECTO   = 860
 ALTO_DEFECTO    = 700
 
-# Mensaje bajo la barra de URL cuando no hay conexión. Breve pero completo:
-# qué se puede pegar y cómo conectar.
-MENSAJE_INICIAL = N_("Sin conectar. Pega un enlace de YouTube (directo o vídeo) o "
-                     "de un directo de TikTok y pulsa Conectar (Alt+C). En YouTube "
-                     "podrás leer el chat y los comentarios; en TikTok, el chat del "
-                     "directo.")
+# Ayuda bajo el enlace cuando no hay conexión.
+MENSAJE_INICIAL = N_("Pega un enlace de YouTube o TikTok y pulsa Conectar.")
 RUTA_CONFIG = None  # se asigna en iniciar_gui() con paths.config_ini()
 
 # Índices de las páginas del notebook (solo chat y comentarios; el reproductor
@@ -898,9 +894,20 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
     def _set_conectado_ui(self, conectado: bool) -> None:
         # Botón (toggle), items de menú Conectar/Desconectar y campo URL. El
         # resto (ocultar zona, sonido, título) lo gestiona set_conectado.
+        from guyrapu.ui import tema
         self._conectando = False
         self.btn_conectar.SetLabel(_("&Desconectar") if conectado else _("&Conectar"))
         self.btn_conectar.Enable()
+        redactar = getattr(self, "_panel_redactar", None)
+        enviar = getattr(redactar, "boton", None)
+        if conectado:
+            tema.boton_secundario(self.btn_conectar)
+            if enviar is not None:
+                tema.boton_principal(enviar)
+        else:
+            tema.boton_principal(self.btn_conectar)
+            if enviar is not None:
+                tema.boton_secundario(enviar)
         habilitar(self.mi_conectar, not conectado)
         habilitar(self.mi_desconectar, conectado)
         gui_sesion.fijar_campo_enlace(self, conectado)
@@ -942,43 +949,26 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
             logger.debug("enable mi_descargar_este: %s", exc)
 
     def _actualizar_sb(self) -> None:
-        sin_tts = _(" [lectura silenciada]") if self._config.get("silenciar_lectura", False) else ""
-        if self._conectado and self._titulo_stream:
-            # Traductores: {titulo} es el vídeo; {sin_tts} avisa si la lectura está silenciada.
-            estado = _("Conectado: {titulo}{sin_tts}").format(titulo=self._titulo_stream[:35], sin_tts=sin_tts)
-        elif self._conectado:
-            # Traductores: {sin_tts} avisa si la lectura está silenciada.
-            estado = _("Conectado{sin_tts}").format(sin_tts=sin_tts)
-        else:
-            # Traductores: {sin_tts} avisa si la lectura está silenciada.
-            estado = _("Desconectado{sin_tts}").format(sin_tts=sin_tts)
-        self.sb.SetStatusText(estado, 0)
+        from guyrapu.ui.barra_estado import textos_barra_estado
 
-        try:    self.sb.SetStatusText(_("Velocidad: {valor}").format(valor=self._worker.get_rate()), 1)
-        except Exception: self.sb.SetStatusText(_("Velocidad: --"), 1)
-
-        nombre = self._voz_nombre or "—"
-        if len(nombre) > 28:
-            nombre = nombre[:25] + "..."
-        # Traductores: {nombre} es la voz activa.
-        self.sb.SetStatusText(_("Voz: {nombre}").format(nombre=nombre), 2)
-
-        # Traductores: {n} son los mensajes en cola.
-        try:    self.sb.SetStatusText(_("Cola: {n}").format(n=self._cola.qsize()), 3)
-        # Traductores: la raya indica que no hay dato.
-        except Exception: self.sb.SetStatusText(_("Cola: —"), 3)
-        # Traductores: {n} son los mensajes leídos.
-        try:    self.sb.SetStatusText(_("Leídos: {n}").format(n=self._stats.leidos), 4)
-        # Traductores: la raya indica que no hay dato.
-        except Exception: self.sb.SetStatusText(_("Leídos: —"), 4)
-
-        try:    self.sb.SetStatusText(_("Volumen: {valor} %").format(valor=self._worker.get_volume()), 5)
-        except Exception: self.sb.SetStatusText(_("Volumen: --"), 5)
-
-        if self._config.get("mostrar_total_superchats", True):
-            self.sb.SetStatusText(self._formato_total_sc(), 6)
-        else:
-            self.sb.SetStatusText("", 6)
+        try:    velocidad = self._worker.get_rate()
+        except Exception: velocidad = None
+        try:    volumen = self._worker.get_volume()
+        except Exception: volumen = None
+        try:    cola = self._cola.qsize()
+        except Exception: cola = None
+        try:    leidos = self._stats.leidos
+        except Exception: leidos = None
+        textos = textos_barra_estado(
+            conectado=bool(self._conectado), titulo=self._titulo_stream,
+            silenciada=bool(self._config.get("silenciar_lectura", False)),
+            voz=self._voz_nombre, velocidad=velocidad, volumen=volumen,
+            cola=cola, leidos=leidos,
+            superchats=self._formato_total_sc(),
+            mostrar_superchats=bool(self._config.get(
+                "mostrar_total_superchats", True)))
+        for indice, texto in enumerate(textos):
+            self.sb.SetStatusText(texto, indice)
 
     # ── Acumulación de Super Chats ───────────────────────────────────────────
 

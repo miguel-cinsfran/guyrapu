@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.ui import boton_motivo
 from guyrapu.ui.skin import letra, lienzo
 from guyrapu.ui.tema import _T
 
@@ -15,6 +16,12 @@ def medir_boton(w) -> None:
     minimo = w.GetMinSize()
     w.SetFont(letra.fuente(15, True))
     w.InvalidateBestSize()
+    if getattr(w, "_rotulo_visible", None) is not None:
+        boton_motivo.medir(w)
+        minimo = w.GetMinSize()
+        alto = max(w.FromDIP(36), minimo.y if minimo.y > 0 else 0)
+        w.SetMinSize((minimo.x, alto))
+        return
     nuevo = w.GetBestSize()
     ancho = max(minimo.x, nuevo.width) if minimo.x > 0 else -1
     alto = max(w.FromDIP(36), minimo.y if minimo.y > 0 else 0)
@@ -28,9 +35,20 @@ def _es_principal(w) -> bool:
             and w.GetBackgroundColour() == _T.primary)
 
 
+def _etiqueta_visible(w) -> str:
+    return getattr(w, "_rotulo_visible", "") or w.GetLabel()
+
+
+def _letra_acceso(etiqueta):
+    texto = etiqueta.replace("&&", "\0")
+    indice = texto.find("&")
+    return texto.replace("&", "").replace("\0", "&"), indice
+
+
 def _dibujar_contenido_boton(w, dc, gc, tamano) -> None:
     activo = w.IsEnabled()
     principal = _es_principal(w)
+    visible = getattr(w, "_rotulo_visible", "")
     sobre = activo and w.GetScreenRect().Contains(wx.GetMousePosition())
     pulsado = sobre and wx.GetMouseState().LeftIsDown()
     radio = w.FromDIP(8)
@@ -45,11 +63,11 @@ def _dibujar_contenido_boton(w, dc, gc, tamano) -> None:
         else:
             borde = _T.edge_control if activo else _T.edge
         lienzo.redondo(gc, 0, 0, tamano.x, tamano.y, radio, relleno, borde)
-        color_texto = _T.text if activo else _T.off
+        color_texto = (_T.dim if visible else _T.text) if activo else _T.off
     # Se mide siempre en negrita: el ancho no cambia si el botón pasa a principal.
     dc.SetFont(letra.fuente(15, principal))
     dc.SetTextForeground(color_texto)
-    etiqueta = w.GetLabel()
+    etiqueta = _etiqueta_visible(w)
     bitmap = w.GetBitmap()
     solo = ("" if getattr(w, "_solo_icono", False)
             else wx.Control.RemoveMnemonics(etiqueta))
@@ -62,7 +80,7 @@ def _dibujar_contenido_boton(w, dc, gc, tamano) -> None:
         dc.DrawBitmap(bitmap, x, (tamano.y - bitmap.GetHeight()) // 2, True)
         x += ancho_icono + hueco
     if solo:
-        rotulo, acceso = lienzo.con_letra(w)
+        rotulo, acceso = _letra_acceso(etiqueta)
         dc.DrawLabel(rotulo, wx.Rect(x, 0, ancho_texto + w.FromDIP(2), tamano.y),
                      wx.ALIGN_CENTER_VERTICAL, acceso)
     if w.HasFocus():

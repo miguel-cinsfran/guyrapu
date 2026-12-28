@@ -136,6 +136,14 @@ def boton_principal(boton):
     boton.Refresh(False)
 
 
+def boton_secundario(boton):
+    """Devuelve el botón a su papel secundario con `btn` y `btn_t`."""
+    if ALTO_CONTRASTE:
+        return
+    _pintar(boton, _T.btn, _T.btn_t)
+    boton.Refresh(False)
+
+
 def _titulo(w, color=None):
     """Etiqueta de sección: color de acento y seminegrita, para jerarquía."""
     _pintar(w, fg=color or _T.accent)

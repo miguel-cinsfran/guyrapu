@@ -13,6 +13,7 @@ import ast
 from tests.reglas_detectores import Hallazgo
 
 PIEZAS = (
+    "guyrapu/ui/acomodo_principal.py",
     "guyrapu/ui/formulario.py",
     "guyrapu/ui/pagina_de_lista.py",
     "guyrapu/ui/botonera.py",
@@ -185,7 +186,7 @@ PENDIENTES_BORDES: dict[str, tuple[int, str]] = {
     "guyrapu/ui/descargas_buscador.py": (13, MOTIVO),
     "guyrapu/ui/gui_descargas.py": (7, MOTIVO),
     "guyrapu/ui/voces_ventana.py": (11, MOTIVO),
-    "guyrapu/ui/gui_construccion.py": (12, MOTIVO),
+    "guyrapu/ui/gui_construccion.py": (7, MOTIVO),
     "guyrapu/ui/musica_ventana.py": (12, MOTIVO),
     "guyrapu/ui/gui.py": (2, MOTIVO),
     "guyrapu/ui/escena_pagina_audio.py": (7, MOTIVO),

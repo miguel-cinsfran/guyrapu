@@ -702,16 +702,23 @@ class TestVentanaReal(unittest.TestCase):
         preparar.assert_called_once_with(frame)
         evento.Skip.assert_called_once_with()
 
-    def test_el_texto_de_tipo_se_vuelve_a_ensanchar(self):
-        # Wrap() solo parte; al agrandar la ventana el texto debe volver a
-        # una línea y no quedarse troceado con los saltos de la ventana chica.
+    def test_el_texto_de_tipo_se_parte_al_bloque_y_se_ensancha_con_conexion(self):
         frame = self._ventana()
         # Sin esto, Windows no deja que la ventana sea más ancha que la pantalla.
         frame.SetMaxSize((2000, 1000))
         frame.SetSize((650, 700)); gui.wx.Yield()
+        texto = ("Directo de TikTok de @rolon_100: leyendo el chat con "
+                 "mensajes muy largos que no entran en el bloque.")
+        gui_construccion.fijar_tipo(frame, texto)
         self.assertGreater(self._saltos(frame), 0)
+        frame._conectado = True
+        frame._mostrar_zona(True)
+        frame._set_conectado_ui(True)
         frame.SetSize((1500, 700)); gui.wx.Yield()
+        gui_construccion.fijar_tipo(frame, texto)
         self.assertEqual(self._saltos(frame), 0)
+        self.assertEqual(frame.lbl_tipo.GetLabel(), texto)
+        gui_construccion.fijar_tipo(frame, gui.MENSAJE_INICIAL)
         self.assertEqual(frame.lbl_tipo.GetLabel(), gui.MENSAJE_INICIAL)
 
     def test_el_wrap_usa_el_ancho_actual_y_no_el_anterior(self):
@@ -736,6 +743,9 @@ class TestVentanaReal(unittest.TestCase):
     def test_fijar_tipo_conserva_el_texto_original(self):
         frame = self._ventana()
         frame.SetSize((650, 700)); gui.wx.Yield()
+        frame._conectado = True
+        frame._mostrar_zona(True)
+        frame._set_conectado_ui(True)
         gui_construccion.fijar_tipo(
             frame, "Directo programado: aún sin chat. Hay comentarios.")
         frame.SetSize((1500, 700)); gui.wx.Yield()
@@ -749,7 +759,7 @@ class TestVentanaReal(unittest.TestCase):
         minimo = frame._panel_principal.GetSizer().GetMinSize()
         area = gui.wx.Display(frame).GetClientArea()
         esperado = max(480, min(minimo.height, area.height - 110))
-        self.assertGreater(esperado, 500)
+        self.assertGreater(esperado, 480)
         self.assertAlmostEqual(frame.GetMinClientSize().height, esperado, delta=4)
         # La ventana se agrandó para que quepa todo (o ya cabía).
         self.assertGreaterEqual(frame.GetClientSize().height, esperado - 4)
@@ -6647,7 +6657,7 @@ class TestPseudoVentanaPrincipal(unittest.TestCase):
             frame = self._ventana()
             # El panel es de reproductor.py y se prueba con ese módulo.
             vistos = list(textos_sin_marcar(frame, excluir=(frame._rep_panel,)))
-            for campo in range(7):
+            for campo in range(4):
                 texto = frame.sb.GetStatusText(campo)
                 if texto:
                     self.assertTrue(texto.startswith("[¡"), texto)
