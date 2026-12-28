@@ -34,7 +34,7 @@ from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from tests.letras_acceso import (
     _letra_de_acceso, letras_repetidas, repetidas_con_lo_de_fuera)
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 class CuentaFalsa:
@@ -1966,17 +1966,11 @@ class TestDisenioComun(unittest.TestCase):
         indice = next(i for i, h in enumerate(hijos)
                       if isinstance(h, wx.StaticText) and h.GetLabel())
         rotulo, control = hijos[indice], hijos[indice + 1]
-        dx = dy = 0
-        for hijo, a, b in getattr(control.GetParent(), "_marcos", ()):
-            if hijo is control:
-                dx, dy = a, b
-                break
-        x = control.GetPosition().x - dx
-        y = control.GetPosition().y - dy
+        rect = rect_visible(control)
         self.assertEqual(
             rotulo.GetPosition().y + rotulo.GetSize().height,
-            y - formulario.ETIQUETA_A_CONTROL)
-        self.assertEqual(rotulo.GetPosition().x, x)
+            rect.y - formulario.ETIQUETA_A_CONTROL)
+        self.assertEqual(rotulo.GetPosition().x, rect.x)
         cliente = cuadro.GetClientSize()
         botones = [cuadro.btn_guardar, cuadro.btn_cancelar]
         self.assertEqual(len({b.GetPosition().y for b in botones}), 1)

@@ -21,7 +21,7 @@ from guyrapu.ui import comandos_ventana
 from guyrapu.ui import formulario
 from tests.letras_acceso import letras_repetidas
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "qa"))
 from qa import escenarios_comandos  # noqa: E402
@@ -277,14 +277,14 @@ class TestCuadro(BaseVentana):
     def test_la_ayuda_va_cuatro_pixeles_debajo_de_la_respuesta(self):
         cuadro = self._cuadro()
         cuadro.Layout()
-        respuesta = cuadro.txt_respuesta.GetRect()
-        ayuda = cuadro.ayuda.GetRect()
+        respuesta = rect_visible(cuadro.txt_respuesta)
+        ayuda = rect_visible(cuadro.ayuda)
         self.assertEqual(ayuda.y - respuesta.y - respuesta.height, 4)
         self.assertFalse(respuesta.Intersects(ayuda))
         hijos = list(cuadro.GetChildren()[0].GetChildren())
         siguiente = hijos[hijos.index(cuadro.ayuda) + 1]
         self.assertEqual(
-            siguiente.GetPosition().y - ayuda.y - ayuda.height, 12)
+            rect_visible(siguiente).y - ayuda.y - ayuda.height, 12)
 
     def test_el_comando_de_lista_no_tiene_la_casilla_y_acepta_la_variable(self):
         datos = _datos(nombre="commands", respuesta="Comandos: {lista}.",

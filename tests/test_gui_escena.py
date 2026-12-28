@@ -38,7 +38,7 @@ from guyrapu.ui import tema
 from tests.rutas_temporales import redirigir_rutas
 from tests.test_gui_transmision import (
     Evento, EventoTecla, GestorFalso, HiloInmediato)
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 TEXTO_VACIO_FUENTES = (
     "No hay fuentes en esta escena. Aquí aparecen las fuentes de la escena "
@@ -2014,14 +2014,14 @@ class TestVentanaObs(unittest.TestCase):
                 (fuentes, fuentes.rotulo_fuentes, fuentes.lst_fuentes)):
             with self.subTest(pagina=pagina.GetName()):
                 pagina.Layout()
+                rect_lista = rect_visible(lista)
                 self.assertEqual(
                     rotulo.GetPosition().y + rotulo.GetSize().height,
-                    lista.GetPosition().y - 4)
+                    rect_lista.y - 4)
+                self.assertEqual(rotulo.GetPosition().x, rect_lista.x)
+                self.assertEqual(rect_lista.x, 8)
                 self.assertEqual(
-                    rotulo.GetPosition().x, lista.GetPosition().x)
-                self.assertEqual(lista.GetPosition().x, 8)
-                self.assertEqual(
-                    lista.GetSize().width,
+                    rect_lista.width,
                     pagina.GetClientSize().width - 16)
 
     def test_botones_de_escena_y_fuentes_en_una_fila(self):
@@ -2036,11 +2036,12 @@ class TestVentanaObs(unittest.TestCase):
                   fuentes.btn_agregar, fuentes.btn_restaurar))):
             with self.subTest(pagina=pagina.GetName()):
                 pagina.Layout()
+                rect_lista = rect_visible(lista)
                 self.assertEqual(
                     botones[0].GetPosition().y, botones[-1].GetPosition().y)
                 self.assertEqual(
                     botones[0].GetPosition().y
-                    - (lista.GetPosition().y + lista.GetSize().height), 8)
+                    - (rect_lista.y + rect_lista.height), 8)
                 for anterior, siguiente in zip(botones, botones[1:]):
                     self.assertEqual(
                         siguiente.GetPosition().x
@@ -2081,7 +2082,7 @@ class TestGeometriaDeLosCuadros(unittest.TestCase):
             if control.IsShown():
                 self.assertLessEqual(
                     rotulo.GetPosition().y + rotulo.GetSize().height,
-                    control.GetPosition().y)
+                    rect_visible(control).y)
         for anterior, siguiente in zip(botones, botones[1:]):
             self.assertEqual(anterior.GetSize().width,
                              siguiente.GetSize().width)
@@ -2096,7 +2097,7 @@ class TestGeometriaDeLosCuadros(unittest.TestCase):
         visibles = [control for _rotulo, control in filas if control.IsShown()]
         self.assertGreaterEqual(
             ultimo.GetPosition().y,
-            max(control.GetPosition().y + control.GetSize().height
+            max(rect_visible(control).y + rect_visible(control).height
                 for control in visibles))
         if not tema.ALTO_CONTRASTE:
             self.assertEqual(principal.GetBackgroundColour(), tema._T.primary)
@@ -2132,20 +2133,20 @@ class TestGeometriaDeLosCuadros(unittest.TestCase):
             {"modo": "window", "ventana": "champions"})
         self.addCleanup(destruir, cuadro)
         cuadro.Layout()
+        rect = rect_visible(cuadro.cho_modo)
         self.assertEqual(
             cuadro.rotulo_ventana.GetPosition().y - (
-                cuadro.cho_modo.GetPosition().y
-                + cuadro.cho_modo.GetSize().height),
+                rect.y + rect.height),
             formulario.CONTROL_A_ETIQUETA)
 
     def test_la_fila_de_ancho_deja_el_hueco_bajo_tamano(self):
         cuadro = escena_tamano.TamanoFuenteDialog(None, 29, 69)
         self.addCleanup(destruir, cuadro)
         cuadro.Layout()
+        rect = rect_visible(cuadro.cho_tamano)
         self.assertEqual(
             cuadro.rotulo_ancho.GetPosition().y - (
-                cuadro.cho_tamano.GetPosition().y
-                + cuadro.cho_tamano.GetSize().height),
+                rect.y + rect.height),
             formulario.CONTROL_A_ETIQUETA)
 
     def test_geometria_de_archivo(self):

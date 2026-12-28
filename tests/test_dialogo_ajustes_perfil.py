@@ -8,7 +8,7 @@ from unittest import mock
 
 import wx
 
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from guyrapu.core.idioma import _
 from guyrapu.obs import ajustes_perfil
 from guyrapu.obs import textos_perfil
@@ -193,7 +193,7 @@ class TestGeometria(BaseDialogo):
         self.assertIsInstance(rotulo, wx.StaticText,
                               f"tamaño {ancho} x {alto}")
         self.assertLess(rotulo.GetPosition().y + rotulo.GetSize().height,
-                        dialogo.cho_lienzo.GetPosition().y)
+                        rect_visible(dialogo.cho_lienzo).y)
         self.assertEqual(dialogo.btn_guardar.GetSize().width,
                          dialogo.btn_cancelar.GetSize().width)
         self.assertEqual(dialogo.btn_cancelar.GetPosition().x - (

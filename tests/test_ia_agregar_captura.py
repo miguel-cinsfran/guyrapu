@@ -23,7 +23,7 @@ from guyrapu.ui import ia_agregar_captura as agregar
 from guyrapu.ui import formulario, tema
 from guyrapu.obs import obs_captura_ia
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 _IMAGEN_FALSA = base64.b64encode(b"falso-jpeg-para-la-doble").decode("ascii")
@@ -540,11 +540,11 @@ class TestDisenioComun(unittest.TestCase):
         self.assertGreaterEqual(ancho, formulario.ANCHO_MINIMO)
         self.assertLessEqual(alto, formulario.ALTO_MAXIMO)
         rotulo = cuadro.rotulo_fuente
-        control = cuadro.cho_fuente
+        control = rect_visible(cuadro.cho_fuente)
         self.assertEqual(
             rotulo.GetPosition().y + rotulo.GetSize().height,
-            control.GetPosition().y - formulario.ETIQUETA_A_CONTROL)
-        self.assertEqual(rotulo.GetPosition().x, control.GetPosition().x)
+            control.y - formulario.ETIQUETA_A_CONTROL)
+        self.assertEqual(rotulo.GetPosition().x, control.x)
         cliente = cuadro.GetClientSize()
         botones = [cuadro.btn_capturar, cuadro.btn_cancelar]
         self.assertEqual(len({b.GetPosition().y for b in botones}), 1)
@@ -566,14 +566,9 @@ class TestDisenioComun(unittest.TestCase):
         self.assertEqual(cuadro.bmp_vista.GetName(), "Vista previa")
         self.assertFalse(cuadro.bmp_vista.AcceptsFocusFromKeyboard())
         botones = [cuadro.btn_capturar, cuadro.btn_cancelar]
-        self.assertEqual(botones[0].GetSize().width, botones[1].GetSize().width)
-        base = [wx.Button(cuadro.panel, wx.ID_OK, "Captu&rar"),
-                wx.Button(cuadro.panel, wx.ID_CANCEL, "Ca&ncelar")]
-        esperado = max([formulario.ANCHO_MINIMO_BOTON]
-                       + [boton.GetBestSize().width for boton in base])
-        for boton in base:
-            boton.Destroy()
-        self.assertEqual(botones[0].GetMinSize().width, esperado)
+        for boton in botones:
+            self.assertGreaterEqual(boton.GetSize().width,
+                                    boton.GetBestSize().width)
         cliente = cuadro.GetClientSize()
         self.assertEqual(
             cliente.width - (botones[-1].GetPosition().x

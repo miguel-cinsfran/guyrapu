@@ -47,7 +47,7 @@ from tests.test_preferencias_musica import (
 from tests.test_preferencias_voz import (
     PENDIENTES_OTROS_MODULOS as PENDIENTES_VOZ)
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
-                                   pagina_por_titulo)
+                                   pagina_por_titulo, rect_visible)
 
 
 # Textos que arma otro módulo y aparecen en el recorrido del diálogo
@@ -622,7 +622,7 @@ class TestPaginaObsClips(unittest.TestCase):
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "C&lips:"][0]
         self.assertEqual(
-            control.GetPosition().y - (
+            rect_visible(control).y - (
                 etiqueta.GetPosition().y + etiqueta.GetSize().height), 4)
 
     def test_activar_websocket_va_a_su_ancho_natural(self):
@@ -1117,7 +1117,7 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
                             if isinstance(h, wx.StaticText)
                             and h.GetLabel() == texto][0]
                 self.assertEqual(
-                    control.GetPosition().y - (
+                    rect_visible(control).y - (
                         etiqueta.GetPosition().y + etiqueta.GetSize().height), 4)
 
     def test_la_etiqueta_de_estado_separa_doce_de_la_nota_y_cuatro_de_la_lista(self):
@@ -1134,7 +1134,7 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
                  if isinstance(h, wx.ListCtrl)][0]
         self.assertEqual(rotulo.GetPosition().y - (
             nota.GetPosition().y + nota.GetSize().height), 12)
-        self.assertEqual(lista.GetPosition().y - (
+        self.assertEqual(rect_visible(lista).y - (
             rotulo.GetPosition().y + rotulo.GetSize().height), 4)
 
     def test_el_primer_control_esta_al_margen_de_su_panel(self):
@@ -1144,8 +1144,8 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
                 pagina = pagina_por_titulo(dialogo, titulo)
                 pagina.Layout()
                 primero = pagina.GetChildren()[0]
-                posicion = primero.GetPosition()
-                self.assertEqual((posicion.x, posicion.y),
+                rect = rect_visible(primero)
+                self.assertEqual((rect.x, rect.y),
                                  (formulario.MARGEN, formulario.MARGEN), titulo)
 
     def test_ningun_control_baja_de_su_ancho_natural(self):

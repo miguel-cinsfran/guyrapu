@@ -15,7 +15,7 @@ from guyrapu.core.config import TIPO_SUPERCHAT, TIPO_TEXTO
 from guyrapu.ui import chat_acciones, chat_participacion
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.lista_chat import MensajeChat
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 try:
     import wx
@@ -117,9 +117,9 @@ class TestVentanaParticipacion(unittest.TestCase):
     def test_hay_8_px_entre_la_lista_y_la_fila_de_orden(self):
         dialogo = self._abrir()
         dialogo.Layout()
-        lista = dialogo.lb_participacion
-        separacion = (dialogo.cb_orden.GetPosition().y
-                      - lista.GetPosition().y - lista.GetSize().y)
+        lista = rect_visible(dialogo.lb_participacion)
+        orden = rect_visible(dialogo.cb_orden)
+        separacion = orden.y - lista.y - lista.height
         self.assertEqual(separacion, 8)
 
     def test_el_boton_de_resumenes_existe_con_su_nombre(self):

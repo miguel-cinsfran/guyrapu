@@ -21,7 +21,8 @@ from guyrapu.ui.preferencias_lectura import PaginaLectura
 from guyrapu.voice import motores
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, armar_preferencias, destruir
+from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
+                                   rect_visible)
 
 
 # Valores literales, no leídos de la página: así protegen el orden en vez
@@ -72,8 +73,9 @@ class TestCambiosDeLectura(unittest.TestCase):
         etiqueta = [h for h in panel.GetChildren()
                     if isinstance(h, gui.wx.StaticText)
                     and h.GetLabel() == "Tra&ducir:"][0]
+        rect_casilla = rect_visible(casilla)
         separacion = etiqueta.GetPosition().y - (
-            casilla.GetPosition().y + casilla.GetSize().GetHeight())
+            rect_casilla.y + rect_casilla.height)
         self.assertEqual(separacion, 12)
 
     def test_la_longitud_maxima_esta_a_cuatro_pixeles_de_su_rotulo(self):
@@ -84,7 +86,7 @@ class TestCambiosDeLectura(unittest.TestCase):
                     if isinstance(h, gui.wx.StaticText)
                     and h.GetLabel() == "&Longitud máxima del mensaje (caracteres):"][0]
         self.assertEqual(
-            dialogo.sp_long.GetPosition().y - (
+            rect_visible(dialogo.sp_long).y - (
                 etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
 
     def test_la_casilla_de_atajos_nombra_los_atajos_del_chat(self):

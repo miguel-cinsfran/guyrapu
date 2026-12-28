@@ -11,7 +11,7 @@ import wx
 from guyrapu.core.idioma import _
 from guyrapu.obs import ajustes_perfil, obs_cliente, prueba_conexion
 from guyrapu.ui import dialogo_prueba_conexion, formulario, paleta, tema
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 def _ajustes():
@@ -63,7 +63,7 @@ class TestDialogoPruebaConexion(BaseCuadro):
     def test_el_texto_se_alcanza_con_tab_antes_de_los_botones(self):
         cuadro = self._mostrar(dialogo_prueba_conexion.DialogoPruebaConexion(
             None, "Casa", 2500, 60))
-        self.assertLess(cuadro.txt_detalle.GetPosition().y,
+        self.assertLess(rect_visible(cuadro.txt_detalle).y,
                         cuadro.btn_empezar.GetPosition().y)
 
 
@@ -283,15 +283,6 @@ class TestFalloDelPanel(unittest.TestCase):
         avisar.assert_not_called()
 
 
-def _ancho_campo(control):
-    dx = 0
-    for hijo, a, _b in getattr(control.GetParent(), "_marcos", ()):
-        if hijo is control:
-            dx = a
-            break
-    return control.GetSize().width + 2 * dx
-
-
 class TestGeometria(BaseCuadro):
 
     def _tamaño(self, cuadro):
@@ -320,7 +311,7 @@ class TestGeometria(BaseCuadro):
             None, "Casa", 2500, 60)
         self._tamaño(cuadro)
         panel = cuadro.btn_empezar.GetParent()
-        self.assertEqual(_ancho_campo(cuadro.txt_detalle),
+        self.assertEqual(rect_visible(cuadro.txt_detalle).width,
                          panel.GetClientSize().width - 2 * formulario.MARGEN)
         self._pie(cuadro, cuadro.btn_empezar, cuadro.btn_cancelar)
         if not tema.ALTO_CONTRASTE:
@@ -334,7 +325,7 @@ class TestGeometria(BaseCuadro):
             None, _resultado(1300, pasos=pasos))
         self._tamaño(cuadro)
         panel = cuadro.btn_guardar.GetParent()
-        self.assertEqual(_ancho_campo(cuadro.txt_resultado),
+        self.assertEqual(rect_visible(cuadro.txt_resultado).width,
                          panel.GetClientSize().width - 2 * formulario.MARGEN)
         self._pie(cuadro, cuadro.btn_guardar, cuadro.btn_dejar)
         if not tema.ALTO_CONTRASTE:

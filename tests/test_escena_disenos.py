@@ -19,7 +19,7 @@ from guyrapu.ui import escena_disenos_opciones
 from guyrapu.ui import formulario
 from guyrapu.ui import tema
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 def _fuentes():
@@ -481,7 +481,7 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         for rotulo, control in pares:
             self.assertLessEqual(
                 rotulo.GetPosition().y + rotulo.GetSize().height,
-                control.GetPosition().y)
+                rect_visible(control).y)
         botones = [dialogo.btn_aplicar, dialogo.btn_guardar,
                    dialogo.btn_eliminar, dialogo.btn_cancelar]
         self.assertEqual([boton.GetLabel() for boton in botones],

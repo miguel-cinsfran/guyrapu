@@ -10,7 +10,7 @@ import unittest
 import wx
 
 from guyrapu.ui import formulario, seccion_contenido
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 CINCO = ("texto", "mostrar_en", "medio", "segundos", "estilo")
 ROTULOS = ("&Texto:", "&Mostrar en:", "Me&dio:",
@@ -95,10 +95,9 @@ class TestSeccionContenido(BaseSeccion):
         for primero, segundo in (
                 (seccion.cho_destino, seccion.cho_medio),
                 (seccion.sp_segundos, seccion.cho_estilo)):
-            self.assertEqual(primero.GetPosition().y,
-                             segundo.GetPosition().y)
-            self.assertLess(primero.GetPosition().x,
-                            segundo.GetPosition().x)
+            uno, dos = rect_visible(primero), rect_visible(segundo)
+            self.assertEqual(uno.y, dos.y)
+            self.assertLess(uno.x, dos.x)
         for campo, control, ancho in (
                 ("mostrar_en", "cho_destino", None),
                 ("medio", "cho_medio", None),
@@ -106,12 +105,11 @@ class TestSeccionContenido(BaseSeccion):
                 ("estilo", "cho_estilo", None)):
             with self.subTest(campo=campo):
                 panel_solo, seccion_solo = self._armar(("texto", campo))
-                control_solo = getattr(seccion_solo, control)
-                self.assertGreater(control_solo.GetPosition().y,
-                                   seccion_solo.txt_texto.GetPosition().y)
-                esperado = (seccion_solo.txt_texto.GetSize().width
-                            if ancho is None else ancho)
-                self.assertEqual(control_solo.GetSize().width, esperado)
+                control_solo = rect_visible(getattr(seccion_solo, control))
+                texto = rect_visible(seccion_solo.txt_texto)
+                self.assertGreater(control_solo.y, texto.y)
+                esperado = texto.width if ancho is None else ancho
+                self.assertEqual(control_solo.width, esperado)
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@ from guyrapu.ui import restream_dialogos_destino as dialogos
 from guyrapu.ui import formulario, tema
 from tests.letras_acceso import letras_repetidas
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 def _orden(ventana):
@@ -426,10 +426,11 @@ class TestDisenioComun(unittest.TestCase):
         ancho, alto = cuadro.GetSize()
         self.assertGreaterEqual(ancho, formulario.ANCHO_MINIMO)
         self.assertLessEqual(alto, formulario.ALTO_MAXIMO)
+        rect = rect_visible(control)
         self.assertEqual(
             rotulo.GetPosition().y + rotulo.GetSize().height,
-            control.GetPosition().y - formulario.ETIQUETA_A_CONTROL)
-        self.assertEqual(rotulo.GetPosition().x, control.GetPosition().x)
+            rect.y - formulario.ETIQUETA_A_CONTROL)
+        self.assertEqual(rotulo.GetPosition().x, rect.x)
         cliente = cuadro.GetClientSize()
         self.assertEqual(len({b.GetPosition().y for b in botones}), 1)
         self.assertEqual(

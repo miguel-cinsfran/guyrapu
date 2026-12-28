@@ -20,7 +20,7 @@ from guyrapu.voice import motores
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
-                                   pagina_por_titulo)
+                                   pagina_por_titulo, rect_visible)
 
 
 class TestApiSinTextosSinEnvolver(unittest.TestCase):
@@ -99,10 +99,11 @@ class TestDisenoDeLosCampos(unittest.TestCase):
                 (pagina.txt_secret, "Secreto de cliente OAuth")):
             with self.subTest(campo=campo.GetName()):
                 rotulo = self._rotulo(panel, texto)
-                self.assertEqual(rotulo.GetPosition().x, campo.GetPosition().x)
+                rect = rect_visible(campo)
+                self.assertEqual(rotulo.GetPosition().x, rect.x)
                 self.assertLessEqual(
                     rotulo.GetPosition().y + rotulo.GetSize().height,
-                    campo.GetPosition().y + 1)
+                    rect.y + 1)
 
     def test_los_campos_ocupan_el_ancho_de_la_pagina(self):
         dialogo = self._dialogo()
@@ -113,9 +114,9 @@ class TestDisenoDeLosCampos(unittest.TestCase):
         self.assertGreater(ancho, 100)
         for campo in (pagina.txt_api, pagina.txt_cid, pagina.txt_secret):
             with self.subTest(campo=campo.GetName()):
-                self.assertEqual(campo.GetPosition().x, formulario.MARGEN)
-                self.assertEqual(ancho - (campo.GetPosition().x
-                                           + campo.GetSize().width),
+                rect = rect_visible(campo)
+                self.assertEqual(rect.x, formulario.MARGEN)
+                self.assertEqual(ancho - (rect.x + rect.width),
                                  formulario.MARGEN)
 
     def test_la_clave_esta_a_cuatro_pixeles_de_su_rotulo(self):
@@ -125,7 +126,7 @@ class TestDisenoDeLosCampos(unittest.TestCase):
         self._medir(panel)
         rotulo = self._rotulo(panel, "Clave de API")
         self.assertEqual(
-            campo.GetPosition().y - (
+            rect_visible(campo).y - (
                 rotulo.GetPosition().y + rotulo.GetSize().height), 4)
 
     def test_guardar_claves_va_a_su_ancho_natural(self):

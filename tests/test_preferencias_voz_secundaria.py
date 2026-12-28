@@ -18,7 +18,7 @@ from guyrapu.ui import preferencias_transmision
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
-                                   pagina_por_titulo)
+                                   pagina_por_titulo, rect_visible)
 
 
 IGUAL_PRINCIPAL = "Igual que la voz principal"
@@ -239,7 +239,7 @@ class TestBloqueVozSecundaria(unittest.TestCase):
                     if isinstance(h, gui.wx.StaticText)
                     and h.GetLabel() == "Motor de vo&z:"][0]
         self.assertEqual(
-            choice.GetPosition().y - (
+            rect_visible(choice).y - (
                 etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
 
     def test_el_orden_de_tab_del_grupo(self):

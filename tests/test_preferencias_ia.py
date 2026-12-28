@@ -25,7 +25,7 @@ from guyrapu.voice import motores
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
-                                   pagina_por_titulo)
+                                   pagina_por_titulo, rect_visible)
 
 
 class TestPseudoIA(unittest.TestCase):
@@ -145,7 +145,7 @@ class TestDisenoIA(unittest.TestCase):
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "&Proveedor:"][0]
         self.assertEqual(
-            choice.GetPosition().y - (
+            rect_visible(choice).y - (
                 etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
 
 

@@ -15,7 +15,7 @@ from guyrapu.music import listas
 from guyrapu.music.listas import ErrorListas
 from guyrapu.music.modelo import Tema
 from guyrapu.ui.musica_listas_propias import ListasPropiasMusica
-from tests.ventanas_prueba import app_de_prueba
+from tests.ventanas_prueba import app_de_prueba, rect_visible
 
 try:
     import wx
@@ -260,10 +260,11 @@ class TestDisenioComun(unittest.TestCase):
         indice = next(i for i, h in enumerate(hijos)
                       if isinstance(h, wx.StaticText) and h.GetLabel())
         rotulo, control = hijos[indice], hijos[indice + 1]
+        rect = rect_visible(control)
         self.assertEqual(
             rotulo.GetPosition().y + rotulo.GetSize().height,
-            control.GetPosition().y - formulario.ETIQUETA_A_CONTROL)
-        self.assertEqual(rotulo.GetPosition().x, control.GetPosition().x)
+            rect.y - formulario.ETIQUETA_A_CONTROL)
+        self.assertEqual(rotulo.GetPosition().x, rect.x)
         cliente = cuadro.GetClientSize()
         botones = [cuadro.btn_guardar, cuadro.btn_cancelar]
         self.assertEqual(len({b.GetPosition().y for b in botones}), 1)

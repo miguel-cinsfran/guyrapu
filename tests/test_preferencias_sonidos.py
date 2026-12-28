@@ -20,7 +20,8 @@ from guyrapu.ui.preferencias_sonidos import PaginaSonidos
 from guyrapu.voice import motores
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, armar_preferencias, destruir
+from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
+                                   rect_visible)
 
 
 class TestPaginaSonidos(unittest.TestCase):
@@ -120,7 +121,7 @@ class TestPaginaSonidos(unittest.TestCase):
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "&Tema de sonido:"][0]
         self.assertEqual(
-            control.GetPosition().y - (
+            rect_visible(control).y - (
                 etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
 
     def test_la_lista_ocupa_el_alto_libre(self):
@@ -131,8 +132,8 @@ class TestPaginaSonidos(unittest.TestCase):
 
     def test_la_lista_esta_alineada_con_el_combinado_del_tema(self):
         self.panel.Layout()
-        self.assertEqual(self.pagina._lista.GetPosition().x,
-                         self.pagina.cho_tema.GetPosition().x)
+        self.assertEqual(rect_visible(self.pagina._lista).x,
+                         rect_visible(self.pagina.cho_tema).x)
 
     def test_el_boton_oir_va_a_su_ancho_natural(self):
         (self.ruta.parent / "config.ini").write_text(

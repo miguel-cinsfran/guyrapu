@@ -25,7 +25,7 @@ from guyrapu.ui import ia_ventana as ventana
 from guyrapu.ui import lista_acciones
 from guyrapu.ui import tema
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 def _hilo_directo(target, nombre, **kwargs):
@@ -929,10 +929,10 @@ class TestVentanaIAVentana(unittest.TestCase):
 
     def test_hueco_entre_el_mensaje_y_las_acciones(self):
         dialogo = self._ventana()
-        mensaje = dialogo.txt_mensaje
+        mensaje = rect_visible(dialogo.txt_mensaje)
         self.assertEqual(
             dialogo.btn_enviar.GetPosition().y - (
-                mensaje.GetPosition().y + mensaje.GetSize().height),
+                mensaje.y + mensaje.height),
             formulario.CONTROL_A_ETIQUETA)
 
     def test_cerrar_va_en_el_pie_y_las_acciones_en_una_fila(self):
@@ -953,15 +953,14 @@ class TestVentanaIAVentana(unittest.TestCase):
 
     def test_margenes_y_huecos_son_del_formulario(self):
         dialogo = self._ventana()
-        self.assertEqual(dialogo.lst_conversacion.GetPosition().x,
-                         formulario.MARGEN)
-        self.assertEqual(dialogo.rotulo_conv.GetPosition().x,
-                         dialogo.lst_conversacion.GetPosition().x)
+        lista = rect_visible(dialogo.lst_conversacion)
+        mensaje = rect_visible(dialogo.txt_mensaje)
+        self.assertEqual(lista.x, formulario.MARGEN)
+        self.assertEqual(dialogo.rotulo_conv.GetPosition().x, lista.x)
         self.assertEqual(
             dialogo.rotulo_msg.GetPosition().y
             + dialogo.rotulo_msg.GetSize().height,
-            dialogo.txt_mensaje.GetPosition().y
-            - formulario.ETIQUETA_A_CONTROL)
+            mensaje.y - formulario.ETIQUETA_A_CONTROL)
 
 
 if __name__ == "__main__":

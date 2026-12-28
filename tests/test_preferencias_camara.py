@@ -14,7 +14,7 @@ from guyrapu.ui import preferencias_camara
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
-                                   pagina_por_titulo)
+                                   pagina_por_titulo, rect_visible)
 from pathlib import Path
 
 
@@ -68,7 +68,7 @@ class TestPaginaCamara(unittest.TestCase):
                     if isinstance(h, preferencias_camara.wx.StaticText)
                     and h.GetLabel() == "Cá&mara de OBS:"][0]
         self.assertEqual(
-            lista.GetPosition().y - (
+            rect_visible(lista).y - (
                 etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
 
     def test_la_lista_conserva_el_timbre_guardado(self):
@@ -157,9 +157,10 @@ class TestPaginaCamara(unittest.TestCase):
         escena = dialogo.pagina_camara.chk_escena_atajos_globales
         panel = camara.GetParent()
         panel.Layout()
-        self.assertEqual(escena.GetPosition().x, camara.GetPosition().x)
-        self.assertGreater(escena.GetPosition().y,
-                           camara.GetPosition().y + camara.GetSize().height)
+        rect_escena, rect_camara = rect_visible(escena), rect_visible(camara)
+        self.assertEqual(rect_escena.x, rect_camara.x)
+        self.assertGreater(rect_escena.y,
+                           rect_camara.y + rect_camara.height)
 
     def test_la_casilla_muestra_el_valor_guardado(self):
         dialogo = self._dialogo({"camara_atajos_globales": True})

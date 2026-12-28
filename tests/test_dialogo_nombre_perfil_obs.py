@@ -9,7 +9,7 @@ import wx
 
 from guyrapu.ui import formulario, paleta, tema
 from guyrapu.ui.dialogo_nombre_perfil_obs import DialogoNombrePerfil
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 class TestGeometria(unittest.TestCase):
@@ -34,7 +34,7 @@ class TestGeometria(unittest.TestCase):
         self.assertIsInstance(rotulo, wx.StaticText,
                               f"tamaño {ancho} x {alto}")
         self.assertLess(rotulo.GetPosition().y + rotulo.GetSize().height,
-                        cuadro.txt_nombre.GetPosition().y)
+                        rect_visible(cuadro.txt_nombre).y)
         self.assertEqual(cuadro.btn_aceptar.GetSize().width,
                          cuadro.btn_cancelar.GetSize().width)
         self.assertEqual(cuadro.btn_cancelar.GetPosition().x - (

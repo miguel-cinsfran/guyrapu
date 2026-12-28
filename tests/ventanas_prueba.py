@@ -17,11 +17,14 @@ def app_de_prueba():
     """Devuelve una sola wx.App sostenida hasta el final del proceso.
 
     unittest suelta cada prueba al terminarla y el App moría con ella.
+    Carga la letra con las rutas reales antes de que una prueba las redirija.
     """
     global _APP
     import wx
     if _APP is None:
         _APP = wx.App.Get() or wx.App(False)
+    from guyrapu.ui.skin import letra
+    letra._cargar()
     return _APP
 
 
@@ -54,6 +57,18 @@ def _indice(dialogo, titulo):
 def pagina_por_titulo(dialogo, titulo):
     """Devuelve el panel real de una categoría, no el panel vacío del libro."""
     return dialogo._libro_perezoso._paneles[_indice(dialogo, titulo)]
+
+
+def rect_visible(control):
+    """El rectángulo visible del control, con el marco que dibuja su padre."""
+    import wx
+    rect = control.GetRect()
+    padre = control.GetParent()
+    for hijo, dx, dy in getattr(padre, "_marcos", ()):
+        if hijo is control:
+            return wx.Rect(rect.x - dx, rect.y - dy,
+                           rect.width + 2 * dx, rect.height + 2 * dy)
+    return rect
 
 
 def destruir(ventana) -> None:

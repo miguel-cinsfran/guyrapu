@@ -12,7 +12,7 @@ import wx
 
 from guyrapu.obs.filtros_microfono import Estado
 from guyrapu.ui import escena_filtros, formulario, tema
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 class TestEscenaFiltros(unittest.TestCase):
@@ -66,7 +66,7 @@ class TestEscenaFiltros(unittest.TestCase):
         control = self.dialogo.cho_ganancia
         self.assertLessEqual(
             rotulo.GetPosition().y + rotulo.GetSize().height,
-            control.GetPosition().y)
+            rect_visible(control).y)
         botones = [self.dialogo.btn_aceptar, self.dialogo.btn_cancelar]
         self.assertEqual(botones[0].GetSize().width,
                          botones[1].GetSize().width)
@@ -77,9 +77,10 @@ class TestEscenaFiltros(unittest.TestCase):
         self.assertEqual(
             panel.GetClientSize().height - botones[-1].GetPosition().y
             - botones[-1].GetSize().height, formulario.MARGEN)
+        rect_control = rect_visible(control)
         self.assertGreaterEqual(
             botones[-1].GetPosition().y,
-            control.GetPosition().y + control.GetSize().height)
+            rect_control.y + rect_control.height)
         if not tema.ALTO_CONTRASTE:
             self.assertEqual(self.dialogo.btn_aceptar.GetBackgroundColour(),
                              tema._T.primary)

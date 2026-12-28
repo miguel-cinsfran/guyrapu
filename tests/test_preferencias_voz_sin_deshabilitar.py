@@ -19,7 +19,8 @@ from guyrapu.ui import (clave_elevenlabs, espera_sonora, gui_preferencias,
 from guyrapu.ui import preferencias_transmision
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, armar_preferencias, destruir
+from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
+                                   rect_visible)
 
 NO_HAY_VOCES = "(no hay voces instaladas: usa Administrar voces)"
 NO_HAY_RESPALDO = "(no hay voces disponibles)"
@@ -77,7 +78,7 @@ class TestListasDeVozSinDeshabilitar(unittest.TestCase):
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "Cl&ave de ElevenLabs:"][0]
         self.assertEqual(
-            campo.GetPosition().y - (
+            rect_visible(campo).y - (
                 etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
 
     def test_el_respaldo_de_elevenlabs_sin_voces_queda_habilitado(self):

@@ -7,7 +7,7 @@ from unittest import mock
 
 import wx
 
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from guyrapu.core.idioma import _
 from guyrapu.obs import ajustes_perfil, asistente_perfiles
 from guyrapu.ui import dialogo_asistente_perfiles as modulo
@@ -185,15 +185,6 @@ class TestAnteriores(unittest.TestCase):
         anunciar.assert_not_called()
 
 
-def _ancho_campo(control):
-    dx = 0
-    for hijo, a, _b in getattr(control.GetParent(), "_marcos", ()):
-        if hijo is control:
-            dx = a
-            break
-    return control.GetSize().width + 2 * dx
-
-
 class TestGeometria(unittest.TestCase):
 
     def setUp(self):
@@ -243,8 +234,8 @@ class TestGeometria(unittest.TestCase):
             cuadro.btn_cerrar.GetPosition().x
             + cuadro.btn_cerrar.GetSize().width), formulario.MARGEN)
         self.assertGreater(cuadro.btn_cerrar.GetPosition().y,
-                           cuadro.txt_resumen.GetPosition().y)
-        self.assertEqual(_ancho_campo(cuadro.txt_resumen),
+                           rect_visible(cuadro.txt_resumen).y)
+        self.assertEqual(rect_visible(cuadro.txt_resumen).width,
                          panel.GetClientSize().width - 2 * formulario.MARGEN)
 
     def _resumen(self):

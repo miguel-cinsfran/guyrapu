@@ -14,7 +14,7 @@ from guyrapu.ui import formulario, tema
 from guyrapu.ui.lista_chat import MensajeChat
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.test_nombre_msaa import _accesible
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 class EventoTeclado:
@@ -661,16 +661,17 @@ class TestDisenioComun(unittest.TestCase):
         self.assertGreaterEqual(ancho, formulario.ANCHO_MINIMO)
         self.assertLessEqual(alto, formulario.ALTO_MAXIMO)
         rotulo = cuadro.panel.etiqueta
-        texto = cuadro.panel.texto
+        texto = rect_visible(cuadro.panel.texto)
         self.assertEqual(
             rotulo.GetPosition().y + rotulo.GetSize().height,
-            texto.GetPosition().y - formulario.ETIQUETA_A_CONTROL)
-        self.assertEqual(rotulo.GetPosition().x, texto.GetPosition().x)
+            texto.y - formulario.ETIQUETA_A_CONTROL)
+        self.assertEqual(rotulo.GetPosition().x, texto.x)
         cliente = cuadro.GetClientSize()
-        self.assertEqual(texto.GetSize().width,
+        self.assertEqual(texto.width,
                          cliente.width - 2 * formulario.MARGEN)
         self.assertGreaterEqual(
-            texto.GetMinSize().height, 4 * texto.GetCharHeight() + 12)
+            cuadro.panel.texto.GetMinSize().height,
+            4 * cuadro.panel.texto.GetCharHeight() + 12)
         botones = [cuadro.panel.boton,
                    cuadro.FindWindowByName("Cancelar")]
         self.assertEqual(len({b.GetPosition().y for b in botones}), 1)

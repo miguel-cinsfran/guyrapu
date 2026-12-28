@@ -15,13 +15,13 @@ from guyrapu.ui import (
     botonera, comandos_ventana, formulario, medios_ventana,
     mensajes_automaticos_ventana, pagina_de_lista)
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 def _hueco(arriba, abajo):
     """Píxeles entre el borde inferior de un control y el superior del otro."""
-    return (abajo.GetPosition().y - arriba.GetPosition().y
-            - arriba.GetSize().height)
+    rect_arriba, rect_abajo = rect_visible(arriba), rect_visible(abajo)
+    return (rect_abajo.y - rect_arriba.y - rect_arriba.height)
 
 
 class PaginaDeListaTest(unittest.TestCase):
@@ -95,7 +95,7 @@ class PaginaDeListaTest(unittest.TestCase):
                 self.assertEqual(
                     _hueco(lista, boton), formulario.CONTROL_A_ETIQUETA)
                 self.assertEqual(rotulo.GetPosition().x, formulario.MARGEN)
-                self.assertEqual(lista.GetPosition().x, formulario.MARGEN)
+                self.assertEqual(rect_visible(lista).x, formulario.MARGEN)
                 self.assertEqual(boton.GetPosition().x, formulario.MARGEN)
                 self.assertEqual(
                     panel.GetClientSize().height - ultimo.GetPosition().y

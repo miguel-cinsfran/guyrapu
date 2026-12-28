@@ -13,7 +13,7 @@ from unittest import mock
 from guyrapu.downloads import formatos_reales, opciones_formato
 from guyrapu.downloads.busqueda_youtube import Resultado
 from guyrapu.ui import buscador_acciones
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 try:
     import wx
@@ -388,10 +388,11 @@ class TestDisenioComun(unittest.TestCase):
         indice = next(i for i, h in enumerate(hijos)
                       if isinstance(h, wx.StaticText) and h.GetLabel())
         rotulo, control = hijos[indice], hijos[indice + 1]
+        rect = rect_visible(control)
         self.assertEqual(
             rotulo.GetPosition().y + rotulo.GetSize().height,
-            control.GetPosition().y - formulario.ETIQUETA_A_CONTROL)
-        self.assertEqual(rotulo.GetPosition().x, control.GetPosition().x)
+            rect.y - formulario.ETIQUETA_A_CONTROL)
+        self.assertEqual(rotulo.GetPosition().x, rect.x)
         cliente = cuadro.GetClientSize()
         botones = [cuadro.btn_descargar, cuadro.btn_cancelar]
         self.assertEqual(len({b.GetPosition().y for b in botones}), 1)

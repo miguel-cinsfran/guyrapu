@@ -20,7 +20,7 @@ from guyrapu.voice import reproductor_pcm
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
-                                   pagina_por_titulo)
+                                   pagina_por_titulo, rect_visible)
 
 
 # Textos que arma otro módulo y aparecen en la parte recorrida: no se
@@ -125,7 +125,7 @@ class TestSalidaDeVoz(unittest.TestCase):
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "&Motor de voz:"][0]
         self.assertEqual(
-            dialogo.pagina_voz.cho_motor.GetPosition().y - (
+            rect_visible(dialogo.pagina_voz.cho_motor).y - (
                 etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
 
 

@@ -22,7 +22,8 @@ from guyrapu.ui.preferencias_ia_clave import SeccionClaveIA
 from guyrapu.voice import motores
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, armar_preferencias, destruir
+from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
+                                   rect_visible)
 
 
 class TestPseudoClaveIA(unittest.TestCase):
@@ -63,7 +64,7 @@ class TestPseudoClaveIA(unittest.TestCase):
             etiqueta = [h for h in panel.GetChildren()
                         if isinstance(h, wx.StaticText)
                         and h.GetLabel() == "Cla&ve:"][0]
-            separacion = campo.GetPosition().y - (
+            separacion = rect_visible(campo).y - (
                 etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight())
 
         self.assertEqual(separacion, 4)
@@ -84,7 +85,7 @@ class TestPseudoClaveIA(unittest.TestCase):
             etiqueta = [h for h in panel.GetChildren()
                         if isinstance(h, wx.StaticText)
                         and h.GetLabel() == "Cla&ve:"][0]
-            separacion = campo.GetPosition().y - (
+            separacion = rect_visible(campo).y - (
                 etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight())
 
         self.assertEqual(separacion, 4)

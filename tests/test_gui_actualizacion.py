@@ -19,7 +19,7 @@ from guyrapu.ui import espera_sonora
 from guyrapu.ui import gui_actualizacion as actualizacion
 from guyrapu.ui import formulario, tema
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
@@ -280,7 +280,7 @@ class TestDisenioComun(unittest.TestCase):
         ancho, alto = cuadro.GetSize()
         self.assertGreaterEqual(ancho, formulario.ANCHO_MINIMO)
         self.assertLessEqual(alto, formulario.ALTO_MAXIMO)
-        self.assertLess(cuadro.txt_estado.GetPosition().y,
+        self.assertLess(rect_visible(cuadro.txt_estado).y,
                         cuadro.gauge.GetPosition().y)
         cuadro.ofrecer_accion("&Descargar", lambda: None)
         cliente = cuadro.GetClientSize()

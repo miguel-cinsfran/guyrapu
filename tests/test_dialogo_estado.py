@@ -5,7 +5,7 @@
 import unittest
 from unittest import mock
 
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 try:
     import wx
@@ -111,7 +111,7 @@ class TestDisenioComun(unittest.TestCase):
         self.assertGreaterEqual(ancho, formulario.ANCHO_MINIMO)
         self.assertLessEqual(alto, formulario.ALTO_MAXIMO)
         cliente = cuadro.GetClientSize()
-        self.assertEqual(cuadro.lista.GetPosition().x, formulario.MARGEN)
+        self.assertEqual(rect_visible(cuadro.lista).x, formulario.MARGEN)
         boton = cuadro.btn_cerrar
         self.assertEqual(
             cliente.width - (boton.GetPosition().x + boton.GetSize().width),

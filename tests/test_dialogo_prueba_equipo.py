@@ -10,7 +10,7 @@ import wx
 
 from guyrapu.obs import ajustes_perfil, obs_cliente, prueba_equipo
 from guyrapu.ui import dialogo_prueba_equipo, formulario, paleta, tema
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 def _ajustes():
@@ -62,7 +62,7 @@ class TestDialogoPruebaEquipo(BaseCuadro):
     def test_el_texto_se_alcanza_con_tab_antes_de_los_botones(self):
         cuadro = self._mostrar(dialogo_prueba_equipo.DialogoPruebaEquipo(
             None, "Casa", _ajustes(), 48))
-        self.assertLess(cuadro.txt_detalle.GetPosition().y,
+        self.assertLess(rect_visible(cuadro.txt_detalle).y,
                         cuadro.btn_empezar.GetPosition().y)
 
 
@@ -77,7 +77,7 @@ class TestCasillaVertical(BaseCuadro):
             cuadro.chk_vertical.GetName(),
             "Incluir el lienzo vertical, para transmitir en horizontal y "
             "vertical a la vez")
-        self.assertLess(cuadro.txt_detalle.GetPosition().y,
+        self.assertLess(rect_visible(cuadro.txt_detalle).y,
                         cuadro.chk_vertical.GetPosition().y)
         self.assertLess(cuadro.chk_vertical.GetPosition().y,
                         cuadro.btn_empezar.GetPosition().y)
@@ -295,15 +295,6 @@ class TestFalloDelPanel(unittest.TestCase):
         self.assertEqual(recibidos[0][1], True)
 
 
-def _ancho_campo(control):
-    dx = 0
-    for hijo, a, _b in getattr(control.GetParent(), "_marcos", ()):
-        if hijo is control:
-            dx = a
-            break
-    return control.GetSize().width + 2 * dx
-
-
 class TestGeometria(BaseCuadro):
 
     def _tamaño(self, cuadro):
@@ -332,7 +323,7 @@ class TestGeometria(BaseCuadro):
             None, "Casa", _ajustes(), 48)
         self._tamaño(cuadro)
         panel = cuadro.btn_empezar.GetParent()
-        self.assertEqual(_ancho_campo(cuadro.txt_detalle),
+        self.assertEqual(rect_visible(cuadro.txt_detalle).width,
                          panel.GetClientSize().width - 2 * formulario.MARGEN)
         self._pie(cuadro, cuadro.btn_empezar, cuadro.btn_cancelar)
         if not tema.ALTO_CONTRASTE:
@@ -344,7 +335,7 @@ class TestGeometria(BaseCuadro):
         cuadro = dialogo_prueba_equipo.DialogoResultadoPrueba(None, resultado)
         self._tamaño(cuadro)
         panel = cuadro.btn_guardar.GetParent()
-        self.assertEqual(_ancho_campo(cuadro.txt_resultado),
+        self.assertEqual(rect_visible(cuadro.txt_resultado).width,
                          panel.GetClientSize().width - 2 * formulario.MARGEN)
         self._pie(cuadro, cuadro.btn_guardar, cuadro.btn_dejar)
         if not tema.ALTO_CONTRASTE:

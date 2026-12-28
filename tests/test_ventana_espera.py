@@ -12,7 +12,7 @@ from guyrapu.core.idioma import _
 from guyrapu.ui import espera_sonora, formulario, ventana_espera
 from guyrapu.ui.tema import _T
 from guyrapu.ui.ventana_espera import VentanaEspera
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 TITULO = "Probando la conexión"
 
@@ -52,7 +52,7 @@ class TestVentanaEspera(unittest.TestCase):
         self.assertTrue(estilo & wx.TE_READONLY)
         self.assertTrue(estilo & wx.TE_MULTILINE)
         self.assertIs(wx.Window.FindFocus(), cuadro.txt_estado)
-        self.assertLess(cuadro.txt_estado.GetPosition().y,
+        self.assertLess(rect_visible(cuadro.txt_estado).y,
                         cuadro._btn.GetPosition().y)
 
     def test_sin_parada_no_hay_cancelar(self):
@@ -134,9 +134,9 @@ class TestGeometria(unittest.TestCase):
         self.assertEqual(panel.GetClientSize().width - (
             cuadro._btn.GetPosition().x + cuadro._btn.GetSize().width),
             formulario.MARGEN)
-        self.assertGreater(cuadro._btn.GetPosition().y,
-                           cuadro.txt_estado.GetPosition().y)
-        self.assertEqual(cuadro.txt_estado.GetSize().width,
+        estado = rect_visible(cuadro.txt_estado)
+        self.assertGreater(cuadro._btn.GetPosition().y, estado.y)
+        self.assertEqual(estado.width,
                          panel.GetClientSize().width - 2 * formulario.MARGEN)
 
     def test_el_fondo_es_el_de_la_paleta(self):

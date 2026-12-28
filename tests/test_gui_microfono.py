@@ -18,7 +18,7 @@ except Exception:
 
 from guyrapu.ui import formulario, gui_microfono, tema
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 FUENTES = ("Mic/Aux", "Audio USB")
 PARES = (("Predeterminado", "default"), ("Micrófono (USB)", "{usb}"))
@@ -215,7 +215,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
                                  dialogo.cho_dispositivo)):
             self.assertLessEqual(
                 rotulo.GetPosition().y + rotulo.GetSize().height,
-                control.GetPosition().y)
+                rect_visible(control).y)
         botones = [dialogo.btn_aplicar, dialogo.btn_cerrar]
         self.assertEqual(botones[0].GetSize().width,
                          botones[1].GetSize().width)
@@ -226,10 +226,10 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
         self.assertEqual(
             panel.GetClientSize().height - botones[-1].GetPosition().y
             - botones[-1].GetSize().height, formulario.MARGEN)
+        rect_dispositivo = rect_visible(dialogo.cho_dispositivo)
         self.assertGreaterEqual(
             botones[-1].GetPosition().y,
-            dialogo.cho_dispositivo.GetPosition().y
-            + dialogo.cho_dispositivo.GetSize().height)
+            rect_dispositivo.y + rect_dispositivo.height)
         if not tema.ALTO_CONTRASTE:
             self.assertEqual(dialogo.btn_aplicar.GetBackgroundColour(),
                              tema._T.primary)

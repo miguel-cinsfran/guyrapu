@@ -21,7 +21,7 @@ from guyrapu.ui import (comando_cuadro, disparador_cuadro, encuesta_cuadro,
                         meta_cuadro, tema)
 from guyrapu.ui.preferencias_comun import fila_label
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 class BaseMedidas(unittest.TestCase):
@@ -74,16 +74,17 @@ class TestMedidas(BaseMedidas):
         cancelar = wx.Button(self.panel, wx.ID_CANCEL, "&Cancelar")
         formulario.agregar_pie(self.contenido, [aceptar, cancelar])
         self._medir()
-        self.assertEqual(campo.GetPosition().x, 16)
-        self.assertEqual(campo.GetPosition().y - (
+        rect_campo = rect_visible(campo)
+        self.assertEqual(rect_campo.x, 16)
+        self.assertEqual(rect_campo.y - (
             rotulo.GetPosition().y + rotulo.GetSize().height), 4)
         self.assertIsNotNone(segundo)
-        self.assertEqual(segundo.GetPosition().x, 16)
+        rect_segundo = rect_visible(segundo)
+        self.assertEqual(rect_segundo.x, 16)
         ancho = self.panel.GetClientSize().width
-        self.assertEqual(ancho - segundo.GetPosition().x
-                         - segundo.GetSize().width, 16)
+        self.assertEqual(ancho - rect_segundo.x - rect_segundo.width, 16)
         self.assertEqual(aceptar.GetPosition().y - (
-            segundo.GetPosition().y + segundo.GetSize().height), 16)
+            rect_segundo.y + rect_segundo.height), 16)
 
     def test_armar_pagina_deja_el_margen_en_los_cuatro_lados(self):
         rotulo, campo = self._fila("&Uno:", wx.TextCtrl(self.panel))
@@ -98,7 +99,7 @@ class TestMedidas(BaseMedidas):
         self.assertIs(item.GetSizer(), self.contenido)
         self.assertEqual(item.GetFlag() & wx.ALL, wx.ALL)
         self.assertEqual(item.GetBorder(), formulario.MARGEN)
-        self.assertEqual(campo.GetPosition().x, formulario.MARGEN)
+        self.assertEqual(rect_visible(campo).x, formulario.MARGEN)
         self.assertEqual(rotulo.GetPosition().y, formulario.MARGEN)
 
     def test_el_titulo_de_seccion_separa_veinte_pixeles(self):
@@ -109,8 +110,9 @@ class TestMedidas(BaseMedidas):
         self.contenido.Add(columna, 0, wx.EXPAND)
         self._medir()
         titulo = self._titulo()
+        rect_anterior = rect_visible(anterior)
         self.assertEqual(titulo.GetPosition().y - (
-            anterior.GetPosition().y + anterior.GetSize().height), 20)
+            rect_anterior.y + rect_anterior.height), 20)
 
     def test_agregar_seccion_crea_su_titulo_de_seccion_sin_caja(self):
         columna = wx.BoxSizer(wx.VERTICAL)
@@ -146,7 +148,7 @@ class TestMedidas(BaseMedidas):
                 titulo.GetPosition().y + titulo.GetSize().height),
             formulario.ETIQUETA_A_CONTROL)
         self.assertEqual(rotulo.GetPosition().x, formulario.MARGEN)
-        self.assertEqual(campo.GetPosition().x, formulario.MARGEN)
+        self.assertEqual(rect_visible(campo).x, formulario.MARGEN)
 
     def test_el_titulo_de_la_seccion_se_crea_antes_que_sus_controles(self):
         columna = wx.BoxSizer(wx.VERTICAL)
@@ -161,7 +163,7 @@ class TestMedidas(BaseMedidas):
         self.assertLess(hijos.index(primero), hijos.index(segundo))
         self.contenido.Add(columna, 0, wx.EXPAND)
         self._medir()
-        self.assertLess(titulo.GetPosition().y, primero.GetPosition().y)
+        self.assertLess(titulo.GetPosition().y, rect_visible(primero).y)
 
     def test_ya_no_existen_agregar_seccion_con_caja_ni_caja_de_grupo(self):
         from guyrapu.ui import gui
@@ -202,7 +204,7 @@ class TestMedidas(BaseMedidas):
         _, numero = self._fila("&Número:", wx.SpinCtrl(
             self.panel, min=0, max=100, initial=1), numerico=True)
         self._medir()
-        self.assertEqual(numero.GetSize().width, 96)
+        self.assertEqual(rect_visible(numero).width, 96)
 
     def test_agregar_par_iguala_mitades_y_limita_el_ancho_de_los_campos(self):
         self.assertFalse(hasattr(formulario, "agregar_filas_numericas"))
@@ -217,10 +219,11 @@ class TestMedidas(BaseMedidas):
         self._medir()
         self.assertEqual(rotulo_uno.GetSize().width,
                          rotulo_dos.GetSize().width)
-        self.assertEqual(uno.GetSize().width, dos.GetSize().width)
+        ancho_uno, ancho_dos = rect_visible(uno).width, rect_visible(dos).width
+        self.assertEqual(ancho_uno, ancho_dos)
         self.assertEqual(uno.GetMinSize().width, 120)
         self.assertEqual(dos.GetMinSize().width, 120)
-        self.assertLess(uno.GetSize().width, uno.GetBestSize().width)
+        self.assertLess(ancho_uno, uno.GetBestSize().width)
 
     def test_las_casillas_se_separan_ocho_pixeles(self):
         una = wx.CheckBox(self.panel, label="Una")
@@ -252,9 +255,9 @@ class TestMedidas(BaseMedidas):
         _, primero = self._fila("&Uno:", wx.TextCtrl(self.panel))
         rotulo, _ = self._fila("&Dos:", wx.TextCtrl(self.panel))
         self._medir()
+        rect_primero = rect_visible(primero)
         self.assertEqual(
-            rotulo.GetPosition().y - (
-                primero.GetPosition().y + primero.GetSize().height),
+            rotulo.GetPosition().y - (rect_primero.y + rect_primero.height),
             formulario.CONTROL_A_ETIQUETA)
 
     def test_la_primera_fila_de_un_sizer_vacio_no_tiene_hueco_arriba(self):
@@ -267,9 +270,9 @@ class TestMedidas(BaseMedidas):
         nota = wx.StaticText(self.panel, label="Ayuda")
         formulario.agregar_nota(self.contenido, nota)
         self._medir()
+        rect_control = rect_visible(control)
         self.assertEqual(
-            nota.GetPosition().y - (
-                control.GetPosition().y + control.GetSize().height),
+            nota.GetPosition().y - (rect_control.y + rect_control.height),
             formulario.ETIQUETA_A_CONTROL)
         self.assertGreaterEqual(nota.GetSize().width,
                                 self.panel.GetClientSize().width
@@ -281,11 +284,11 @@ class TestMedidas(BaseMedidas):
         formulario.agregar_lista(self.contenido, rotulo, lista)
         _, siguiente = self._fila("&Dos:", wx.TextCtrl(self.panel))
         self._medir()
+        rect_lista = rect_visible(lista)
         self.assertEqual(
-            lista.GetPosition().y - (
-                rotulo.GetPosition().y + rotulo.GetSize().height),
+            rect_lista.y - (rotulo.GetPosition().y + rotulo.GetSize().height),
             formulario.ETIQUETA_A_CONTROL)
-        self.assertEqual(lista.GetPosition().x, formulario.MARGEN)
+        self.assertEqual(rect_lista.x, formulario.MARGEN)
         item = next(it for it in self.contenido.GetChildren()
                     if it.GetWindow() is lista)
         self.assertEqual(item.GetProportion(), 1)
@@ -296,7 +299,7 @@ class TestMedidas(BaseMedidas):
                    False) for rotulo in ("&Uno:", "&Dos:")]
         formulario.agregar_par(self.contenido, *campos)
         self._medir()
-        anchos = [control.GetSize().width for _, control, _ in campos]
+        anchos = [rect_visible(control).width for _, control, _ in campos]
         libre = (self.panel.GetClientSize().width - 2 * formulario.MARGEN
                  - formulario.ENTRE_COLUMNAS)
         self.assertLessEqual(abs(anchos[0] - anchos[1]), 1)
@@ -308,9 +311,9 @@ class TestMedidas(BaseMedidas):
         rotulo, _ = self._fila("&Dos:", wx.TextCtrl(self.panel), sizer=bloque)
         formulario.agregar_bloque(self.contenido, bloque)
         self._medir()
+        rect_anterior = rect_visible(anterior)
         self.assertEqual(
-            rotulo.GetPosition().y - (
-                anterior.GetPosition().y + anterior.GetSize().height),
+            rotulo.GetPosition().y - (rect_anterior.y + rect_anterior.height),
             formulario.CONTROL_A_ETIQUETA)
 
     def test_agregar_bloque_junto_usa_el_hueco_de_etiqueta(self):
@@ -318,9 +321,9 @@ class TestMedidas(BaseMedidas):
         bloque = wx.StaticText(self.panel, label="Nota")
         formulario.agregar_bloque(self.contenido, bloque, junto=True)
         self._medir()
+        rect_anterior = rect_visible(anterior)
         self.assertEqual(
-            bloque.GetPosition().y - (
-                anterior.GetPosition().y + anterior.GetSize().height),
+            bloque.GetPosition().y - (rect_anterior.y + rect_anterior.height),
             formulario.ETIQUETA_A_CONTROL)
 
     def test_agregar_bloque_primero_no_tiene_hueco(self):
@@ -337,9 +340,9 @@ class TestMedidas(BaseMedidas):
         self.contenido.Add(columna, 0, wx.EXPAND)
         self._medir()
         titulo = self._titulo("Dos")
+        rect_campo = rect_visible(campo)
         self.assertEqual(
-            titulo.GetPosition().y - (
-                campo.GetPosition().y + campo.GetSize().height),
+            titulo.GetPosition().y - (rect_campo.y + rect_campo.height),
             formulario.ANTES_DE_TITULO)
 
     def test_el_marco_no_pasa_del_alto_maximo(self):
@@ -396,18 +399,6 @@ def _controles_enfocables(ventana):
     return [hijo for hijo in hijos if hijo.AcceptsFocusFromKeyboard()]
 
 
-def _rect_campo(control):
-    """El rectángulo visible del campo: su marco si el padre lo envuelve."""
-    dx = dy = 0
-    for hijo, a, b in getattr(control.GetParent(), "_marcos", ()):
-        if hijo is control:
-            dx, dy = a, b
-            break
-    pos, tam = control.GetPosition(), control.GetSize()
-    return wx.Rect(pos.x - dx, pos.y - dy,
-                   tam.width + 2 * dx, tam.height + 2 * dy)
-
-
 def _controles_visibles(ventana):
     for hijo in ventana.GetChildren():
         if isinstance(hijo, (wx.Panel, wx.ScrolledWindow)):
@@ -426,7 +417,7 @@ class TestCuadrosEnPantalla(BaseCuadros):
         return cuadro
 
     def _par(self, panel, primero, segundo):
-        uno, dos = _rect_campo(primero), _rect_campo(segundo)
+        uno, dos = rect_visible(primero), rect_visible(segundo)
         self.assertEqual(uno.y, dos.y, "y de contadores")
         self.assertLess(uno.x, dos.x)
         hijos = list(panel.GetChildren())
@@ -587,7 +578,7 @@ class TestCuadrosEnPantalla(BaseCuadros):
                     for control, numerico, rotulo in (
                             (primero, num_uno, rotulo_uno),
                             (segundo, num_dos, rotulo_dos)):
-                        ancho_control = _rect_campo(control).width
+                        ancho_control = rect_visible(control).width
                         if numerico:
                             self.assertEqual(
                                 ancho_control,

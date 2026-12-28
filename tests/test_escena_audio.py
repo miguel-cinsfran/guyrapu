@@ -15,7 +15,7 @@ from guyrapu.obs import escucha_microfono, nivel_microfono
 from guyrapu.obs.filtros_microfono import Estado
 from guyrapu.obs.obs_cliente import ObsError
 from guyrapu.ui import escena_pagina_audio, lista_acciones
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 TEXTO_INICIO = ("Probando Mic/Aux. Prueba del micrófono iniciada. "
                 "Habla como en un directo.")
@@ -621,14 +621,14 @@ class TestDisenoAudio(BaseAudio):
     def test_diseno_de_la_lista_y_la_fila_de_audio(self):
         pagina = self.pagina
         rotulo = pagina.rotulo_audio
-        lista = pagina.lst_audio
+        lista = rect_visible(pagina.lst_audio)
         self.assertEqual(
             rotulo.GetPosition().y + rotulo.GetSize().height,
-            lista.GetPosition().y - 4)
-        self.assertEqual(rotulo.GetPosition().x, lista.GetPosition().x)
-        self.assertEqual(lista.GetPosition().x, 8)
+            lista.y - 4)
+        self.assertEqual(rotulo.GetPosition().x, lista.x)
+        self.assertEqual(lista.x, 8)
         self.assertEqual(
-            lista.GetSize().width, pagina.GetClientSize().width - 16)
+            lista.width, pagina.GetClientSize().width - 16)
 
     def test_la_fila_de_audio_conserva_el_orden_y_el_espacio(self):
         pagina = self.pagina
@@ -638,10 +638,10 @@ class TestDisenoAudio(BaseAudio):
         self.assertEqual(
             [control.GetPosition().x for control in controles],
             sorted(control.GetPosition().x for control in controles))
+        lista = rect_visible(pagina.lst_audio)
         self.assertEqual(
             min(control.GetPosition().y for control in controles)
-            - (pagina.lst_audio.GetPosition().y
-               + pagina.lst_audio.GetSize().height), 8)
+            - (lista.y + lista.height), 8)
         for anterior, siguiente in zip(controles, controles[1:]):
             self.assertEqual(
                 siguiente.GetPosition().x

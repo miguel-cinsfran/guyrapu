@@ -20,7 +20,7 @@ from guyrapu.ui import gui_directo_youtube as directo
 from guyrapu.ui import espera_sonora, miniatura_directo
 from guyrapu.ui import formulario, tema
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from guyrapu.youtube.emision import (
     ETIQUETAS_PRIVACIDAD,
     PRIVACIDADES,
@@ -166,8 +166,10 @@ class TestDialogoDirectoVentana(unittest.TestCase):
 
     def test_titulo_con_ancho_minimo_para_que_no_se_corte(self):
         dialogo = self._dialogo(titulo="Hola")
-        self.assertGreaterEqual(
-            dialogo.txt_titulo.GetMinSize().GetWidth(), 420)
+        marco = getattr(dialogo.txt_titulo, "_marco_sizer", None)
+        if marco is None:
+            marco = dialogo.txt_titulo.GetContainingSizer()
+        self.assertGreaterEqual(marco.GetMinSize().width, 420)
 
     def test_botones_y_foco(self):
         dialogo = self._dialogo(titulo="Hola")
@@ -577,8 +579,8 @@ class TestDialogoDirectoVentana(unittest.TestCase):
     def test_zona_virtual_alcanza_para_todo_el_contenido(self):
         dialogo = self._dialogo(titulo="Hola")
         zona = dialogo.zona_desplazamiento
-        ultimo = dialogo.txt_revision
-        abajo = ultimo.GetPosition().y + ultimo.GetSize().height
+        ultimo = rect_visible(dialogo.txt_revision)
+        abajo = ultimo.y + ultimo.height
         self.assertGreaterEqual(zona.GetVirtualSize().height, abajo)
 
     def test_orden_de_tab_completo_con_el_pie_al_final(self):
@@ -795,10 +797,11 @@ class TestDisenioComun(unittest.TestCase):
         indice = next(i for i, h in enumerate(hijos)
                       if isinstance(h, wx.StaticText) and h.GetLabel())
         rotulo, control = hijos[indice], hijos[indice + 1]
+        rect = rect_visible(control)
         self.assertEqual(
             rotulo.GetPosition().y + rotulo.GetSize().height,
-            control.GetPosition().y - formulario.ETIQUETA_A_CONTROL)
-        self.assertEqual(rotulo.GetPosition().x, control.GetPosition().x)
+            rect.y - formulario.ETIQUETA_A_CONTROL)
+        self.assertEqual(rotulo.GetPosition().x, rect.x)
         cliente = cuadro.GetClientSize()
         botones = [cuadro.btn_crear, cuadro.btn_cancelar]
         self.assertEqual(len({b.GetPosition().y for b in botones}), 1)
@@ -817,10 +820,10 @@ class TestDisenioComun(unittest.TestCase):
         cuadro = directo.DialogoDirectoYoutube(None, titulo="Hola")
         self.addCleanup(destruir, cuadro)
         cuadro.Layout()
-        campo = cuadro.txt_miniatura
+        campo = rect_visible(cuadro.txt_miniatura)
         self.assertEqual(
             cuadro.btn_elegir_miniatura.GetPosition().y - (
-                campo.GetPosition().y + campo.GetSize().height),
+                campo.y + campo.height),
             formulario.ETIQUETA_A_CONTROL)
         self.assertEqual(
             cuadro.btn_quitar_miniatura.GetPosition().x - (
@@ -832,10 +835,10 @@ class TestDisenioComun(unittest.TestCase):
         cuadro = directo.DialogoDirectoYoutube(None, titulo="Hola")
         self.addCleanup(destruir, cuadro)
         cuadro.Layout()
+        lista = rect_visible(cuadro.cho_lista)
         self.assertEqual(
             cuadro.btn_cargar_listas.GetPosition().y - (
-                cuadro.cho_lista.GetPosition().y
-                + cuadro.cho_lista.GetSize().height),
+                lista.y + lista.height),
             formulario.ETIQUETA_A_CONTROL)
 
 

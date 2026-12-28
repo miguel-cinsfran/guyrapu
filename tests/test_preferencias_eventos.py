@@ -23,7 +23,7 @@ from guyrapu.ui import preferencias_transmision
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
-                                   pagina_por_titulo)
+                                   pagina_por_titulo, rect_visible)
 
 
 # Valores literales, no leídos de la página: así protegen el orden en vez
@@ -182,22 +182,21 @@ class TestTamanioDeFabrica(BaseEventos):
                 etiqueta = [h for h in pagina.GetChildren()
                             if isinstance(h, wx.StaticText)
                             and h.GetLabel() == texto][0]
+                rect_contador = rect_visible(contador)
                 self.assertEqual(etiqueta.GetPosition().x,
                                  objeto.chk_agrupar_entradas.GetPosition().x)
-                self.assertLess(etiqueta.GetPosition().x,
-                                contador.GetPosition().x)
+                self.assertLess(etiqueta.GetPosition().x, rect_contador.x)
                 self.assertLess(etiqueta.GetPosition().y,
-                                contador.GetPosition().y
-                                + contador.GetSize().height)
+                                rect_contador.y + rect_contador.height)
                 self.assertGreater(
                     etiqueta.GetPosition().y + etiqueta.GetSize().height,
-                    contador.GetPosition().y)
+                    rect_contador.y)
                 self.assertEqual(
-                    contador.GetPosition().x
+                    rect_contador.x
                     - (etiqueta.GetPosition().x
                        + etiqueta.GetSize().width),
                     formulario.ETIQUETA_A_CONTROL)
-                equis.append(contador.GetPosition().x)
+                equis.append(rect_contador.x)
         self.assertEqual(equis[0], equis[1])
 
     def test_la_etiqueta_de_plataformas_va_a_la_izquierda_del_cuadro(self):
@@ -207,15 +206,15 @@ class TestTamanioDeFabrica(BaseEventos):
         etiqueta = [h for h in pagina.GetChildren()
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "So&nido propio de cada plataforma:"][0]
-        cuadro = objeto.cho_sonido_plataformas
-        self.assertLess(etiqueta.GetPosition().x, cuadro.GetPosition().x)
+        cuadro = rect_visible(objeto.cho_sonido_plataformas)
+        self.assertLess(etiqueta.GetPosition().x, cuadro.x)
         self.assertLess(etiqueta.GetPosition().y,
-                        cuadro.GetPosition().y + cuadro.GetSize().height)
+                        cuadro.y + cuadro.height)
         self.assertGreater(
             etiqueta.GetPosition().y + etiqueta.GetSize().height,
-            cuadro.GetPosition().y)
+            cuadro.y)
         self.assertEqual(
-            cuadro.GetPosition().x
+            cuadro.x
             - (etiqueta.GetPosition().x + etiqueta.GetSize().width),
             formulario.ETIQUETA_A_CONTROL)
 
@@ -226,15 +225,15 @@ class TestTamanioDeFabrica(BaseEventos):
         etiqueta = [h for h in pagina.GetChildren()
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "A&viso:"][0]
-        cuadro = objeto.cho_aviso
-        self.assertLess(etiqueta.GetPosition().x, cuadro.GetPosition().x)
+        cuadro = rect_visible(objeto.cho_aviso)
+        self.assertLess(etiqueta.GetPosition().x, cuadro.x)
         self.assertLess(etiqueta.GetPosition().y,
-                        cuadro.GetPosition().y + cuadro.GetSize().height)
+                        cuadro.y + cuadro.height)
         self.assertGreater(
             etiqueta.GetPosition().y + etiqueta.GetSize().height,
-            cuadro.GetPosition().y)
+            cuadro.y)
         self.assertEqual(
-            cuadro.GetPosition().x
+            cuadro.x
             - (etiqueta.GetPosition().x + etiqueta.GetSize().width),
             formulario.ETIQUETA_A_CONTROL)
 

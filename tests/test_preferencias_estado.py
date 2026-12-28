@@ -17,7 +17,7 @@ from guyrapu.ui.preferencias_estado import PaginaEstado
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
-                                   pagina_por_titulo)
+                                   pagina_por_titulo, rect_visible)
 
 
 def _acomodar(ventana):
@@ -94,7 +94,7 @@ class TestPaginaEstado(unittest.TestCase):
 
         nota = [h for h in panel.GetChildren()
                 if isinstance(h, wx.StaticText) and h.GetName() == "NotaEstado"][0]
-        self.assertLess(nota.GetPosition().y, pagina._lista.GetPosition().y)
+        self.assertLess(nota.GetPosition().y, rect_visible(pagina._lista).y)
 
     def test_la_lista_tiene_nombre_y_es_la_unica_parada_de_tab(self):
         pagina, panel = self._pagina()

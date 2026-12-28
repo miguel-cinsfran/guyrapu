@@ -20,7 +20,7 @@ from guyrapu.voice import motores
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
-                                   pagina_por_titulo)
+                                   pagina_por_titulo, rect_visible)
 
 
 # Textos que arma otro módulo y aparecen en la parte recorrida: no se
@@ -74,7 +74,7 @@ class TestPseudoMusica(unittest.TestCase):
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "&Fundido entre canciones, en segundos:"][0]
         self.assertEqual(
-            dialogo.sp_musica_cruce.GetPosition().y - (
+            rect_visible(dialogo.sp_musica_cruce).y - (
                 etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
 
     def test_las_casillas_de_atenuacion_salen_del_registro_y_se_guardan(self):
