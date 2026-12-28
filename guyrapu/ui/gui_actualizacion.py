@@ -46,6 +46,7 @@ class DialogoActualizacion(wx.Dialog):
         self._crear_botones(panel, vs)
 
         formulario.ajustar_tamano(self, panel, vs)
+        paleta.pintar_ventana(self)
         self.Centre()
         self.btn_cerrar.Bind(wx.EVT_BUTTON, self._al_cerrar)
         self.Bind(wx.EVT_CLOSE, self._al_cerrar)

@@ -139,6 +139,7 @@ class DialogoResumenAsistente(wx.Dialog):
         self.btn_cerrar.SetDefault()
         formulario.agregar_pie(caja, [self.btn_cerrar])
         formulario.ajustar_tamano(self, panel, caja)
+        paleta.pintar_ventana(self)
         self.Centre()
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
         self.txt_resumen.SetFocus()
