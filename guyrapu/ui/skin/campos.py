@@ -9,7 +9,7 @@ from ctypes import wintypes
 
 import wx
 
-from guyrapu.ui.skin import letra, lienzo
+from guyrapu.ui.skin import desplazamiento, letra, lienzo
 from guyrapu.ui.tema import _T
 
 _USER32 = None
@@ -62,10 +62,20 @@ def _fuente_de(w):
                         fuente_actual.GetNumericWeight() > 500)
 
 
+def _solo_lectura(w) -> bool:
+    """Cuadro de varias líneas que solo se lee, no se escribe."""
+    return (isinstance(w, wx.TextCtrl) and w.IsMultiLine()
+            and not w.IsEditable())
+
+
+def _fondo_de(w):
+    return _T.bg if _solo_lectura(w) else _T.field
+
+
 def _poner_colores_de_campo(w) -> None:
     """Fondo y texto antes que la letra, para no dejar parches en oscuro."""
     if not w.UseBackgroundColour():
-        w.SetBackgroundColour(_T.field)
+        w.SetBackgroundColour(_fondo_de(w))
     if not w.UseForegroundColour():
         w.SetForegroundColour(_T.text)
 
@@ -82,11 +92,13 @@ def _registrar_marco(padre) -> None:
                 continue
             rect = control.GetRect()
             foco = control.HasFocus()
+            solo_lectura = _solo_lectura(control)
             lienzo.redondo(
                 gc, rect.x - dx, rect.y - dy,
                 rect.width + 2 * dx, rect.height + 2 * dy,
-                control.FromDIP(8), _T.field,
-                _T.accent if foco else _T.edge_control,
+                control.FromDIP(8), _T.bg if solo_lectura else _T.field,
+                _T.accent if foco else (
+                    _T.edge if solo_lectura else _T.edge_control),
                 control.FromDIP(2 if foco else 1))
         del gc
 
@@ -158,7 +170,8 @@ def enmarcar(w, dx, dy, estilo=True, alto=None) -> bool:
     padre._marcos.append((w, dx, dy))
     w._marco_sizer = interno
     w._marco_exterior = sizer
-    w.SetBackgroundColour(_T.field)
+    if not w.UseBackgroundColour():
+        w.SetBackgroundColour(_fondo_de(w))
     _enlazar_reborde(w, padre, dx, dy)
     return True
 
@@ -187,6 +200,8 @@ def medir_campo(w) -> None:
                           w.GetCharHeight() + 2 * w.FromDIP(2))
             alto = visible - 2 * w.FromDIP(7)
         enmarcar(w, 10, 7, alto=alto)
+        if w.IsMultiLine():
+            desplazamiento.vigilar(w)
     except Exception as exc:
         _fallo(w, "el cuadro de texto", exc)
 

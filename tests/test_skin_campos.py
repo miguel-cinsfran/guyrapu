@@ -1,0 +1,397 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas del aspecto de los cuadros de texto y de su barra vertical."""
+
+import ctypes
+import time
+import unittest
+from ctypes import wintypes
+from unittest import mock
+
+import wx
+
+from guyrapu.ui import paleta, tema
+from guyrapu.ui.skin import desplazamiento, vestir
+from guyrapu.ui.tema import _T
+from tests.ventanas_prueba import app_de_prueba, destruir
+
+_USER32 = ctypes.WinDLL("user32", use_last_error=True)
+_USER32.GetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int]
+_USER32.GetWindowLongW.restype = ctypes.c_long
+_USER32.GetSystemMetrics.argtypes = [ctypes.c_int]
+_USER32.GetSystemMetrics.restype = ctypes.c_int
+_USER32.SendMessageW.argtypes = [
+    wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p]
+_USER32.SendMessageW.restype = ctypes.c_ssize_t
+_GWL_STYLE = -16
+_WS_VSCROLL = 0x00200000
+_EM_GETRECT = 0x00B2
+
+
+def _rgb(color):
+    return (color.Red(), color.Green(), color.Blue())
+
+
+def _estilo(control):
+    return _USER32.GetWindowLongW(control.GetHandle(), _GWL_STYLE)
+
+
+def _tiene_barra(control):
+    return bool(_estilo(control) & _WS_VSCROLL)
+
+
+def _rect_util(control):
+    rect = wintypes.RECT()
+    _USER32.SendMessageW(
+        control.GetHandle(), _EM_GETRECT, 0, ctypes.addressof(rect))
+    return rect
+
+
+def _pixel(imagen, x, y):
+    return (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+            imagen.GetBlue(x, y))
+
+
+def _distancia(una, otra):
+    return sum((a - b) ** 2 for a, b in zip(una, otra))
+
+
+def _marco(panel, control):
+    for hijo, dx, dy in panel._marcos:
+        if hijo is control:
+            rect = control.GetRect()
+            return wx.Rect(rect.x - dx, rect.y - dy,
+                           rect.width + 2 * dx, rect.height + 2 * dy)
+    raise AssertionError("el control no tiene marco")
+
+
+def _imagen_marco(panel):
+    ancho, alto = panel.GetClientSize()
+    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
+    dc = wx.MemoryDC(bitmap)
+    dc.SetBackground(wx.Brush(wx.Colour(255, 0, 255)))
+    dc.Clear()
+    panel._pintar_marcos_skin(dc)
+    dc.SelectObject(wx.NullBitmap)
+    return bitmap.ConvertToImage()
+
+
+def _imagen_con_foco(panel, control):
+    with mock.patch.object(control, "HasFocus", return_value=True):
+        return _imagen_marco(panel)
+
+
+def _hay_color(imagen, rect, color, tolerancia=20):
+    buscado = _rgb(color)
+    for y in range(max(0, rect.y),
+                   min(imagen.GetHeight(), rect.y + rect.height)):
+        for x in range(max(0, rect.x),
+                       min(imagen.GetWidth(), rect.x + rect.width)):
+            if _distancia(_pixel(imagen, x, y), buscado) <= tolerancia ** 2:
+                return True
+    return False
+
+
+def _grosor_borde(imagen, rect, color, fondo):
+    buscado, base = _rgb(color), _rgb(fondo)
+    x = rect.x + rect.width // 2
+    filas = 0
+    for y in range(max(0, rect.y),
+                   min(imagen.GetHeight(), rect.y + 12)):
+        pixel = _pixel(imagen, x, y)
+        if _distancia(pixel, buscado) < _distancia(pixel, base):
+            filas += 1
+        elif filas:
+            break
+    return filas
+
+
+class TestSkinCampos(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _crear_dialogo(self):
+        dialogo = wx.Dialog(None, title="Campos", name="DialogoCampos")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="PanelCampos")
+        caja = wx.BoxSizer(wx.VERTICAL)
+        panel.SetSizer(caja)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        return dialogo, panel
+
+    def _agregar_campo(self, panel, estilo, texto, lineas=4, ancho=None,
+                       color=None):
+        campo = wx.TextCtrl(panel, value=texto, style=estilo, name="Campo")
+        if color is not None:
+            campo.SetBackgroundColour(color)
+        alto = lineas * campo.GetCharHeight() + 8
+        minimo = (campo.FromDIP(ancho) if ancho else -1, alto)
+        campo.SetMinSize(minimo)
+        panel.GetSizer().Add(campo, 1, wx.EXPAND | wx.ALL, 8)
+        return campo
+
+    def _mostrar(self, dialogo):
+        dialogo.Fit()
+        dialogo.Layout()
+        dialogo.Show()
+        dialogo.Layout()
+        wx.Yield()
+        paleta.pintar_ventana(dialogo)
+        dialogo.Layout()
+        wx.Yield()
+
+    def _un_campo(self, estilo, texto, lineas=6, ancho=240):
+        dialogo, panel = self._crear_dialogo()
+        campo = self._agregar_campo(
+            panel, estilo, texto, lineas=lineas, ancho=ancho)
+        self._mostrar(dialogo)
+        return dialogo, campo
+
+    def _esperar_barra(self, campo, visible, plazo=3.0):
+        fin = time.monotonic() + plazo
+        while time.monotonic() < fin:
+            if _tiene_barra(campo) == visible:
+                return
+            wx.Yield()
+            time.sleep(0.01)
+        estado = "visible" if visible else "oculta"
+        self.fail(f"la barra no quedó {estado}")
+
+    def _texto_limite(self, campo, ancho_util):
+        dc = wx.ClientDC(campo)
+        dc.SetFont(campo.GetFont())
+        barra = _USER32.GetSystemMetrics(2)
+        minimo = ancho_util - barra + 1
+        maximo = ancho_util - 1
+        base = ("palabra " * 80).strip()
+        for corte in range(len(base), 0, -1):
+            candidato = base[:corte].rstrip()
+            ancho = dc.GetTextExtent(candidato).x
+            if minimo < ancho <= maximo:
+                return candidato
+        self.fail("no se encontró un texto que quepa solo sin la barra")
+
+    def test_p1_solo_lectura_toma_el_fondo_y_borde_tenue(self):
+        dialogo, panel = self._crear_dialogo()
+        lectura = self._agregar_campo(
+            panel, wx.TE_MULTILINE | wx.TE_READONLY, "uno\ndos")
+        escritura = self._agregar_campo(
+            panel, wx.TE_MULTILINE, "uno\ndos")
+        propio = self._agregar_campo(
+            panel, wx.TE_MULTILINE | wx.TE_READONLY, "uno\ndos",
+            color=wx.Colour(12, 34, 56))
+        self._mostrar(dialogo)
+        self.assertEqual(lectura.GetBackgroundColour(), _T.bg)
+        self.assertEqual(escritura.GetBackgroundColour(), _T.field)
+        self.assertEqual(propio.GetBackgroundColour(),
+                         wx.Colour(12, 34, 56))
+        imagen = _imagen_marco(panel)
+        rect_lectura = _marco(panel, lectura)
+        rect_escritura = _marco(panel, escritura)
+        centro_lectura = (rect_lectura.x + rect_lectura.width // 2,
+                          rect_lectura.y + rect_lectura.height // 2)
+        centro_escritura = (
+            rect_escritura.x + rect_escritura.width // 2,
+            rect_escritura.y + rect_escritura.height // 2)
+        self.assertEqual(_pixel(imagen, *centro_lectura), _rgb(_T.bg))
+        self.assertEqual(_pixel(imagen, *centro_escritura), _rgb(_T.field))
+        self.assertTrue(_hay_color(imagen, rect_lectura, _T.edge))
+        self.assertTrue(
+            _hay_color(imagen, rect_escritura, _T.edge_control))
+
+    def test_p2_con_foco_los_dos_llevan_el_mismo_borde(self):
+        dialogo, panel = self._crear_dialogo()
+        lectura = self._agregar_campo(
+            panel, wx.TE_MULTILINE | wx.TE_READONLY, "uno\ndos")
+        escritura = self._agregar_campo(
+            panel, wx.TE_MULTILINE, "uno\ndos")
+        self._mostrar(dialogo)
+        rect_lectura = _marco(panel, lectura)
+        rect_escritura = _marco(panel, escritura)
+        imagen_lectura = _imagen_con_foco(panel, lectura)
+        imagen_escritura = _imagen_con_foco(panel, escritura)
+        self.assertTrue(_hay_color(imagen_lectura, rect_lectura, _T.accent))
+        self.assertTrue(
+            _hay_color(imagen_escritura, rect_escritura, _T.accent))
+        grosor_lectura = _grosor_borde(
+            imagen_lectura, rect_lectura, _T.accent, _T.bg)
+        grosor_escritura = _grosor_borde(
+            imagen_escritura, rect_escritura, _T.accent, _T.field)
+        self.assertEqual(grosor_lectura, grosor_escritura)
+        self.assertGreaterEqual(grosor_lectura, 2)
+
+    def test_p3_barra_solo_si_el_texto_no_entra(self):
+        with self.subTest("corto"):
+            _, campo = self._un_campo(
+                wx.TE_MULTILINE | wx.TE_READONLY, "uno\ndos")
+            self._esperar_barra(campo, False)
+        with self.subTest("largo"):
+            largo = "\n".join(f"línea {n}" for n in range(30))
+            _, campo = self._un_campo(wx.TE_MULTILINE, largo, lineas=4)
+            self._esperar_barra(campo, True)
+        with self.subTest("crece y se achica"):
+            _, campo = self._un_campo(wx.TE_MULTILINE, "uno", lineas=4)
+            self._esperar_barra(campo, False)
+            campo.AppendText(
+                "\n" + "\n".join(f"línea {n}" for n in range(20)))
+            self._esperar_barra(campo, True)
+            campo.SetValue("uno")
+            self._esperar_barra(campo, False)
+
+    def test_p3_no_toca_la_barra_si_ya_esta_como_corresponde(self):
+        with self.subTest("oculta"):
+            _, campo = self._un_campo(
+                wx.TE_MULTILINE, "uno", lineas=4)
+            self._esperar_barra(campo, False)
+            with mock.patch.object(
+                    desplazamiento, "_mostrar",
+                    wraps=desplazamiento._mostrar) as mostrar:
+                campo.SendSizeEvent()
+                wx.Yield()
+            mostrar.assert_not_called()
+        with self.subTest("visible"):
+            largo = "\n".join(f"línea {n}" for n in range(30))
+            _, campo = self._un_campo(
+                wx.TE_MULTILINE, largo, lineas=4)
+            self._esperar_barra(campo, True)
+            with mock.patch.object(
+                    desplazamiento, "_mostrar",
+                    wraps=desplazamiento._mostrar) as mostrar:
+                campo.SendSizeEvent()
+                wx.Yield()
+            mostrar.assert_not_called()
+            self.assertTrue(_tiene_barra(campo))
+
+    def test_p3_limite_justo_donde_la_barra_suma_un_renglon(self):
+        _, campo = self._un_campo(wx.TE_MULTILINE, "uno", lineas=4)
+        self._esperar_barra(campo, False)
+        rect = _rect_util(campo)
+        alto_util = rect.bottom - rect.top
+        ancho_util = rect.right - rect.left
+        cupo = max(1, alto_util // campo.GetCharHeight())
+        texto = self._texto_limite(campo, ancho_util)
+        limite = " ".join([texto] * cupo)
+        campo.SetValue(limite)
+        self._esperar_barra(campo, False)
+        largo = "\n".join(f"línea {n}" for n in range(cupo * 4 + 5))
+        campo.SetValue(largo)
+        self._esperar_barra(campo, True)
+        campo.SetValue(limite)
+        self._esperar_barra(campo, False)
+        for _ in range(3):
+            campo.SendSizeEvent()
+            wx.Yield()
+            self.assertFalse(_tiene_barra(campo))
+        dialogo, panel = self._crear_dialogo()
+        inicial = self._agregar_campo(
+            panel, wx.TE_MULTILINE, limite, lineas=4)
+        self._mostrar(dialogo)
+        self._esperar_barra(inicial, False)
+
+    def test_p3_se_salta_los_cuadros_que_no_corresponden(self):
+        casos = (
+            "sin barra",
+            "sin corte",
+            "enriquecido",
+        )
+        for nombre in casos:
+            with self.subTest(nombre):
+                dialogo, panel = self._crear_dialogo()
+                if nombre == "sin barra":
+                    estilo = wx.TE_MULTILINE | wx.TE_NO_VSCROLL
+                    texto = "uno\ndos"
+                elif nombre == "sin corte":
+                    estilo = wx.TE_MULTILINE | wx.TE_DONTWRAP
+                    texto = "x" * 400
+                else:
+                    estilo = wx.TE_MULTILINE | wx.TE_RICH2
+                    texto = "uno\ndos"
+                campo = self._agregar_campo(panel, estilo, texto)
+                antes = _estilo(campo)
+                with mock.patch.object(
+                        desplazamiento, "_ajustar") as ajustar:
+                    self._mostrar(dialogo)
+                ajustar.assert_not_called()
+                self.assertEqual(_estilo(campo), antes)
+
+    def test_p4_mostrar_o_esconder_la_barra_no_cambia_el_texto(self):
+        dialogo, campo = self._un_campo(
+            wx.TE_MULTILINE, "uno\ndos\ntres\ncuatro")
+        self._esperar_barra(campo, False)
+        campo.SetFocus()
+        wx.Yield()
+        self.assertIs(dialogo.FindFocus(), campo)
+        campo.SetInsertionPoint(4)
+        campo.SetSelection(1, 5)
+
+        def estado():
+            return (
+                campo.GetValue(), campo.GetInsertionPoint(),
+                campo.GetSelection(), campo.GetStringSelection(),
+                dialogo.FindFocus() is campo, campo.GetName(),
+                campo.GetClassName(), campo.IsEditable(),
+                campo.IsMultiLine())
+
+        antes = estado()
+        ancho, alto = campo.GetSize()
+        minimo = campo.GetMinSize()
+        chico = campo.GetCharHeight() + 4
+        campo.SetMinSize((minimo.width, chico))
+        campo.SetSize((ancho, chico))
+        campo.SendSizeEvent()
+        self._esperar_barra(campo, True)
+        self.assertEqual(estado(), antes)
+        campo.SetMinSize(minimo)
+        campo.SetSize((ancho, alto))
+        campo.SendSizeEvent()
+        self._esperar_barra(campo, False)
+        self.assertEqual(estado(), antes)
+
+    def test_p3_un_fallo_de_user32_se_registra_una_vez(self):
+        _, campo = self._un_campo(wx.TE_MULTILINE, "uno", lineas=3)
+        self._esperar_barra(campo, False)
+        with mock.patch.object(
+                desplazamiento, "_user32",
+                side_effect=OSError("sin user32")), \
+                mock.patch.object(
+                    desplazamiento.logger, "warning") as aviso:
+            campo.AppendText(
+                "\n" + "\n".join(f"línea {n}" for n in range(10)))
+            wx.Yield()
+            campo.AppendText("\notra")
+            wx.Yield()
+        self.assertEqual(aviso.call_count, 1)
+        self.assertFalse(_tiene_barra(campo))
+
+    def test_p5_con_alto_contraste_no_cambia_nada(self):
+        dialogo, panel = self._crear_dialogo()
+        lectura = self._agregar_campo(
+            panel, wx.TE_MULTILINE | wx.TE_READONLY, "uno\ndos")
+        escritura = self._agregar_campo(
+            panel, wx.TE_MULTILINE, "uno\ndos")
+        dialogo.Fit()
+        dialogo.Layout()
+        campos = (lectura, escritura)
+        antes = [(_rgb(c.GetBackgroundColour()),
+                  _rgb(c.GetForegroundColour()), _estilo(c))
+                 for c in campos]
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True), \
+                mock.patch.object(vestir, "medir") as medir, \
+                mock.patch.object(vestir, "dibujar") as dibujar, \
+                mock.patch.object(desplazamiento, "vigilar") as vigilar:
+            paleta.pintar_ventana(dialogo)
+        medir.assert_not_called()
+        dibujar.assert_not_called()
+        vigilar.assert_not_called()
+        despues = [(_rgb(c.GetBackgroundColour()),
+                    _rgb(c.GetForegroundColour()), _estilo(c))
+                   for c in campos]
+        self.assertEqual(despues, antes)
+        self.assertFalse(hasattr(panel, "_marcos"))
+
+
+if __name__ == "__main__":
+    unittest.main()
