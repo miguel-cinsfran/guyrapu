@@ -15,6 +15,7 @@ from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
 _USER32 = None
+_LB_SETHORIZONTALEXTENT = 0x194
 
 
 def _user32():
@@ -44,6 +45,27 @@ def alto_fila(w) -> int:
     return max(w.FromDIP(30), _enviar(w, 0x1A1, 0, None))
 
 
+def permitir_barra_horizontal(w, permitir) -> None:
+    """Da o quita la barra horizontal a una lista que se creó con ella.
+
+    El texto de ayuda de una lista vacía se parte en renglones, pero wx
+    mide su ancho entero en cada pausa: con el estilo puesto, la barra
+    vuelve sola aunque se ponga el ancho en cero.
+    """
+    if not getattr(w, "_medido", False):
+        return
+    estilo = w.GetWindowStyleFlag()
+    if not hasattr(w, "_con_barra_horizontal"):
+        w._con_barra_horizontal = bool(estilo & wx.LB_HSCROLL)
+    if not w._con_barra_horizontal:
+        return
+    if not permitir:
+        _enviar(w, _LB_SETHORIZONTALEXTENT, 0, None)
+    nuevo = estilo | wx.LB_HSCROLL if permitir else estilo & ~wx.LB_HSCROLL
+    if nuevo != estilo:
+        w.SetWindowStyleFlag(nuevo)
+
+
 def medir_lista(w) -> None:
     """Fija el alto de cada fila de una lista y le encarga el marco al padre."""
     try:
@@ -52,6 +74,7 @@ def medir_lista(w) -> None:
             w.SetFont(letra.fuente(16))
         alto = alto_fila(w)
         _enviar(w, 0x1A0, 0, alto)
+        permitir_barra_horizontal(w, not _explica_vacio(w))
         if getattr(w, "_marco_sizer", None) is None:
             campos.enmarcar(w, 4, 4)
     except Exception as exc:

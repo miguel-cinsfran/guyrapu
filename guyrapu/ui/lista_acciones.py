@@ -24,6 +24,7 @@ from guyrapu.ui.lista_pura import (
     clave_de_tecla, es_ctrl_a, motivo_de)
 from guyrapu.ui.menu_lista import (
     construir_menu, etiqueta_de_menu, mostrar_opciones)
+from guyrapu.ui.skin import listas
 from guyrapu.voice import sound_player as _snd
 
 # La tecla y el menú contextual pueden llegar los dos en la misma pulsación.
@@ -104,6 +105,7 @@ class ListaConVacio:
         self._textos = list(textos)
         self._claves = []
         self._lista.Clear()
+        self._permitir_barra(bool(self._textos))
         if not self._textos:
             self._casillas(False)
             self._lista.Append(self._texto_vacio)
@@ -111,6 +113,11 @@ class ListaConVacio:
         else:
             self._casillas(True)
             self._cargar(elegido, marcadas)
+
+    def _permitir_barra(self, hay_filas):
+        """Va antes de cargar las filas, que es cuando wx mide su ancho."""
+        if self._control is None:
+            listas.permitir_barra_horizontal(self._lista, hay_filas)
 
     def _casillas(self, activas):
         """Prende o apaga las casillas del control si hace falta."""
@@ -138,6 +145,7 @@ class ListaConVacio:
         internas = _con_apariciones(claves)
         seleccion = self._lista.GetSelection()
         clave_elegida = self._clave_en(seleccion)
+        self._permitir_barra(bool(filas))
         self._sincronizar(internas, filas)
         self._claves = internas
         self._textos = filas

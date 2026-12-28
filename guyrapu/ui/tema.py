@@ -217,7 +217,8 @@ def _limitar_ancho_de_lista(control) -> None:
     """Una lista con filas propias no pide el ancho de sus ítems."""
     if not isinstance(control, wx.ListBox):
         return
-    if not control.GetWindowStyle() & wx.LB_HSCROLL:
+    if not getattr(control, "_con_barra_horizontal",
+                   control.GetWindowStyle() & wx.LB_HSCROLL):
         from guyrapu.ui.skin import filas
         if filas.funcion(control) is None:
             return

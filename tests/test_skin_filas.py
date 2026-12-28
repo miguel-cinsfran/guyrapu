@@ -293,6 +293,32 @@ class TestListasVacias(_Base):
         self.assertTrue(_tiene_color(imagen2, _T.chosen))
         self.assertTrue(_tiene_color(imagen2, _T.accent))
 
+    def test_la_lista_vacia_no_pide_barra_horizontal(self):
+        dialogo, _panel, lista = self._dialogo_lista(
+            [], estilo=wx.LB_SINGLE | wx.LB_HSCROLL, tamano=(220, 240))
+        vacia = lista_acciones.ListaConVacio(lista, "Texto de ayuda " * 12)
+        vacia.fijar([])
+
+        def ancho():
+            # wx mide el ancho de las filas en la pausa, no al agregarlas.
+            wx.Yield()
+            bucle = wx.GUIEventLoop()
+            with wx.EventLoopActivator(bucle):
+                bucle.ProcessIdle()
+            return listas._enviar(lista, 0x193, 0, None)
+
+        self._vestir(dialogo)
+        self.assertEqual(ancho(), 0)
+        self.assertLess(lista.GetEffectiveMinSize().width, 220)
+        vacia.fijar(["Una fila real y larga " * 12])
+        self.assertGreater(ancho(), lista.GetClientSize().width)
+        vacia.fijar([])
+        self.assertEqual(ancho(), 0)
+        vacia.poner_al_dia(["a"], ["Una fila real y larga " * 12])
+        self.assertGreater(ancho(), lista.GetClientSize().width)
+        vacia.poner_al_dia([], [])
+        self.assertEqual(ancho(), 0)
+
     def test_p8_tabla_parte_el_texto_a_todo_el_ancho(self):
         dialogo = wx.Dialog(None, title="Tabla", size=(360, 240),
                             name="DialogoTablaP8")
