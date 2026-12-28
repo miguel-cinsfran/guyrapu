@@ -128,6 +128,14 @@ def linea_indice(numero, muestra, clase, variante, pagina, png, ancho,
             f"{pagina or '—'} · {ancho}x{alto}")
 
 
+def indice(lineas):
+    """El texto de indice.md, con las líneas de `linea_indice`."""
+    partes = ["# Galería de ventanas", "",
+              "Una línea por captura: imagen, muestra, clase, variante, "
+              "página y tamaño en píxeles.", ""]
+    return "\n".join(partes + (lineas or ["(sin capturas)"])) + "\n"
+
+
 def linea_fallida(numero, muestra, clase, variante, motivo) -> str:
     """Una línea del índice para la captura que no sirve, con su motivo."""
     base = linea_indice(numero, muestra, clase, variante, "", "", 0, 0)

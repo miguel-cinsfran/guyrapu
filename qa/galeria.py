@@ -61,9 +61,9 @@ def main(argv=None):
         lineas.extend(nuevas)
         fallidas += sum("FALLIDA:" in linea for linea in nuevas)
         siguiente += len(nuevas)
-        # Quien espera la corrida desde otra PC da por colgado lo que calla.
+        # Una galería que calla varios minutos parece colgada.
         print(f"{nombre}: {len(nuevas)}", flush=True)
-    (carpeta / "indice.md").write_text(_indice(lineas), encoding="utf-8")
+    (carpeta / "indice.md").write_text(geo.indice(lineas), encoding="utf-8")
     print(f"{len(lineas)} capturas, {fallidas} fallidas en {carpeta}")
     return 1 if fallidas else 0
 
@@ -93,13 +93,6 @@ def _una_muestra(numero, nombre, clase, variante, carpeta, oscura=False):
         return [geo.linea_indice(numero, nombre, clase, variante, "", "",
                                  0, 0) + " · FALLIDA: " + motivo[-160:]]
     return datos.get("lineas", [])
-
-
-def _indice(lineas):
-    partes = ["# Galería de ventanas", "",
-              "Una línea por captura: imagen, muestra, clase, variante, "
-              "página y tamaño en píxeles.", ""]
-    return "\n".join(partes + (lineas or ["(sin capturas)"])) + "\n"
 
 
 def _aislar(destino, pila):
