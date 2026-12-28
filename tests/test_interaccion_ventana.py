@@ -18,7 +18,7 @@ from guyrapu.ui import (
     disparadores_ventana, encuestas_ventana, ensayo_ventana, estilos_ventana,
     gui, gui_menu, interaccion_ventana, medios_ventana,
     mensajes_automaticos_ventana, menu_interaccion, metas_ventana,
-    palabras_bloqueadas_ventana, preguntas_ventana)
+    palabras_bloqueadas_ventana, paleta, preguntas_ventana)
 from tests.letras_acceso import (
     letras_de_contenedor, letras_repetidas, repetidas_con_lo_de_fuera)
 from tests.rutas_temporales import redirigir_rutas
@@ -277,8 +277,9 @@ class TestPaginas(BaseVentana):
 
     def test_p7_los_botones_entran_en_un_renglon_en_las_nueve_paginas(self):
         ventana = self._ventana()
-        self.assertLessEqual(ventana.GetSize().width, 900)
+        self.assertLessEqual(ventana.GetSize().width, 920)
         ventana.Show()
+        paleta.pintar_ventana(ventana)
         try:
             for indice, (clave, _etiqueta) in enumerate(
                     interaccion_ventana.PAGINAS):

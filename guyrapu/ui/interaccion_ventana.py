@@ -52,7 +52,7 @@ class VentanaInteraccion(wx.Dialog):
         conversion_disparadores.convertir_en_disco()
         super().__init__(
             padre, title=_("Interacción"), name=_("Interacción"),
-            size=(900, 640),
+            size=(920, 640),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         vs = wx.BoxSizer(wx.VERTICAL)
         self.libro = wx.Listbook(self, name=_("Interacción"))
