@@ -11,10 +11,12 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import socket
 import subprocess
 import time
 from contextlib import closing
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from websockets.sync.client import connect
 
@@ -63,6 +65,17 @@ def ruta_edge():
     return None
 
 
+def puerto_libre():
+    """Un puerto de este equipo que nadie está usando.
+
+    Con el puerto 0 la página ve un navegador automatizado y TikTok contesta
+    vacío a la lista y 403 al resto. Medido el 28/12/2026.
+    """
+    with socket.socket() as sonda:
+        sonda.bind(("127.0.0.1", 0))
+        return sonda.getsockname()[1]
+
+
 def perfil_en_uso(perfil):
     """Si algún Edge tiene tomado el perfil: su `lockfile` no se deja abrir."""
     archivo = Path(perfil) / "lockfile"
@@ -93,7 +106,7 @@ class EdgeInvisible:
             ruta,
             "--headless=new",
             "--mute-audio",
-            "--remote-debugging-port=0",
+            f"--remote-debugging-port={self._puerto}",
             f"--user-data-dir={self._perfil}",
             "--no-first-run",
             "--disable-extensions",
@@ -116,10 +129,7 @@ class EdgeInvisible:
             raise ErrorEscritura(Motivo.SIN_EDGE)
         if perfil_en_uso(self._perfil):
             raise ErrorEscritura(Motivo.PERFIL_EN_USO)
-        try:
-            (self._perfil / "DevToolsActivePort").unlink()
-        except OSError:
-            logger.debug("sin puerto anterior que borrar en el perfil")
+        self._puerto = puerto_libre()
         try:
             self._proceso = subprocess.Popen(
                 self._argumentos(ruta),
@@ -138,24 +148,30 @@ class EdgeInvisible:
                 raise
             raise ErrorEscritura(Motivo.PAGINA_NO_CARGO) from error
 
-    def _esperar_puerto(self, limite):
-        archivo = self._perfil / "DevToolsActivePort"
+    def _pedir_json(self, ruta, tope):
+        """Lo que contesta el puerto de depuración, o None si no contesta."""
+        try:
+            with closing(http.client.HTTPConnection(
+                    "127.0.0.1", self._puerto, timeout=tope)) as conexion:
+                conexion.request("GET", ruta)
+                cuerpo = conexion.getresponse().read()
+            return json.loads(cuerpo.decode("utf-8"))
+        except (OSError, ValueError, http.client.HTTPException):
+            return None
+
+    def _esperar_navegador(self, limite):
         while time.monotonic() < limite:
-            try:
-                lineas = archivo.read_text(encoding="ascii").splitlines()
-                puerto = int(lineas[0].strip()) if lineas else -1
-            except (OSError, ValueError):
-                puerto = -1
-            if puerto >= 0:
-                ruta = lineas[1].strip() if len(lineas) > 1 else ""
-                return puerto, ruta
+            datos = self._pedir_json("/json/version", 1.0)
+            direccion = (datos.get("webSocketDebuggerUrl")
+                         if isinstance(datos, dict) else None)
+            if direccion:
+                return urlsplit(direccion).path
             time.sleep(INTERVALO)
         raise ErrorEscritura(Motivo.PAGINA_NO_CARGO)
 
     def _conectar_pagina(self):
-        limite_puerto = time.monotonic() + TOPE_PUERTO
-        self._puerto, self._ruta_navegador = self._esperar_puerto(
-            limite_puerto)
+        self._ruta_navegador = self._esperar_navegador(
+            time.monotonic() + TOPE_PUERTO)
         limite_pagina = time.monotonic() + TOPE_PAGINA
         self._pedir_pid_navegador(limite_pagina)
         direccion = self._direccion_pagina(limite_pagina)
@@ -197,16 +213,7 @@ class EdgeInvisible:
             restante = limite - time.monotonic()
             if restante <= 0:
                 raise ErrorEscritura(Motivo.PAGINA_NO_CARGO)
-            try:
-                with closing(http.client.HTTPConnection(
-                        "127.0.0.1", self._puerto,
-                        timeout=min(restante, 5.0))) as conexion:
-                    conexion.request("GET", "/json")
-                    respuesta = conexion.getresponse()
-                    cuerpo = respuesta.read()
-                destinos = json.loads(cuerpo.decode("utf-8"))
-            except (OSError, ValueError, http.client.HTTPException):
-                destinos = []
+            destinos = self._pedir_json("/json", min(restante, 5.0))
             if isinstance(destinos, list):
                 for destino in destinos:
                     if (isinstance(destino, dict)

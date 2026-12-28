@@ -45,6 +45,8 @@ class TestOpcionesDeEdge(unittest.TestCase):
                     mock.patch.object(
                         tiktok_edge.subprocesos,
                         "vincular_a_la_app") as vincular, \
+                    mock.patch.object(tiktok_edge, "puerto_libre",
+                                      return_value=51234), \
                     mock.patch.object(
                         tiktok_edge.EdgeInvisible, "_conectar_pagina"):
                 try:
@@ -57,7 +59,7 @@ class TestOpcionesDeEdge(unittest.TestCase):
                 "C:\\Edge\\msedge.exe",
                 "--headless=new",
                 "--mute-audio",
-                "--remote-debugging-port=0",
+                "--remote-debugging-port=51234",
                 f"--user-data-dir={perfil}",
                 "--no-first-run",
                 "--disable-extensions",
@@ -78,8 +80,8 @@ class TestConexionesLocales(unittest.TestCase):
             edge = tiktok_edge.EdgeInvisible(
                 perfil, "http://127.0.0.1:9")
             with mock.patch.object(
-                    edge, "_esperar_puerto",
-                    return_value=(1234, "/devtools/browser/x")), \
+                    edge, "_esperar_navegador",
+                    return_value="/devtools/browser/x"), \
                     mock.patch.object(edge, "_pedir_pid_navegador"), \
                     mock.patch.object(
                         edge, "_direccion_pagina",
@@ -233,6 +235,10 @@ class TestEdgeConServidorFalso(unittest.TestCase):
         self.assertEqual(contexto.exception.motivo, Motivo.RECHAZADO)
         self.assertEqual(contexto.exception.detalle,
                          "No puedes escribir ahora")
+
+    def test_la_pagina_no_ve_un_navegador_automatizado(self):
+        self.assertIs(
+            self._edge.evaluar("() => navigator.webdriver"), False)
 
     def test_tiene_sesion_con_la_cookie(self):
         self.assertIs(self._edge.tiene_sesion(), True)
