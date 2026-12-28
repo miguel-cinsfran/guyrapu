@@ -8,6 +8,7 @@ Qué ofrece el menú Reproductor y cómo se enlazan sus comandos.
 import wx
 
 from guyrapu.core.idioma import _, N_
+from guyrapu.ui import menu_iconos
 
 CALIDADES = (
     (N_("Automática"), None),
@@ -23,6 +24,7 @@ CALIDADES = (
 def construir(frame, mb):
     m = wx.Menu()
     mi_rep_play  = m.Append(wx.ID_ANY, _("&Reproducir o pausar") + frame._accel("rep_play"))
+    menu_iconos.poner(mi_rep_play, "play-fill")
     mi_rep_retro = m.Append(wx.ID_ANY, _("R&etroceder 1 minuto") + frame._accel("rep_retro"))
     mi_rep_avanz = m.Append(wx.ID_ANY, _("&Avanzar 1 minuto") + frame._accel("rep_avanz"))
     mi_rep_directo = m.Append(wx.ID_ANY, _("&Ir al directo") + frame._accel("rep_directo"))
@@ -41,8 +43,8 @@ def construir(frame, mb):
     frame.mi_descargar_este = m.Append(
         wx.ID_ANY, _("Descargar este &vídeo…"))
     m.AppendSeparator()
-    mi_rep_volm  = m.Append(wx.ID_ANY, _("&Bajar volumen del reproductor") + frame._accel("rep_vol_menos"))
     mi_rep_volM  = m.Append(wx.ID_ANY, _("S&ubir volumen del reproductor") + frame._accel("rep_vol_mas"))
+    mi_rep_volm  = m.Append(wx.ID_ANY, _("&Bajar volumen del reproductor") + frame._accel("rep_vol_menos"))
     m.AppendSeparator()
     frame.mi_rep_botones = m.AppendCheckItem(wx.ID_ANY, _("Mostrar botones en &pantalla"))
     frame.mi_rep_botones.Check(bool(frame._config.get("mostrar_botones_reproductor", True)))

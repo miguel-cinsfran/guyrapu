@@ -13,7 +13,7 @@ from guyrapu.obs import obs_entradas_audio
 from guyrapu.obs import obs_ventana
 from guyrapu.ui import (
     camara_atajos, comando_cerrar_obs, diseno_atajo, encuadre_camara,
-    escena_atajos)
+    escena_atajos, menu_iconos)
 from guyrapu.ui.accesibilidad import anunciar
 
 
@@ -71,6 +71,7 @@ def _agregar_comandos(m, frame):
     frame.mi_obs_grabar = m.Append(
         wx.ID_ANY,
         _("Iniciar o detener g&rabación") + frame._accel("obs_grabar"))
+    menu_iconos.poner(frame.mi_obs_grabar, "record-fill")
     frame.mi_obs_pausar_grabacion = m.Append(
         wx.ID_ANY,
         _("Pa&usar o reanudar grabación") + frame._accel("obs_pausar_grabacion"))

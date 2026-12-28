@@ -325,6 +325,9 @@ SIN_ESCENARIO: dict[str, str] = {
         "lo cubren las pruebas con wx y usa la espera común; no abre una "
         "ventana propia."),
     "menu_habilitado.py": "Prende y apaga elementos de menú y no abre ventana propia.",
+    "menu_iconos.py": (
+        "pone el icono de un comando de la barra; lo recorren los escenarios "
+        "de los menús."),
     "ayuda_manual.py": (
         "Atiende F1 y arma la página de redirección; no abre ventana propia."),
     "icono_app.py": (

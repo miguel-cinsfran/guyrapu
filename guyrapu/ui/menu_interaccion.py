@@ -62,16 +62,16 @@ def _en_directo_cola(frame, m):
 
 
 def _en_directo_medios(frame, m):
-    frame.mi_video_silenciar = m.AppendCheckItem(
-        wx.ID_ANY,
-        _("Silencia&r medios") + frame._accel("video_silenciar"))
-    frame._bind_menu(frame.mi_video_silenciar,
-                     comando_en_directo.alternar_silencio, frame)
     frame.mi_video_panico = m.AppendCheckItem(
         wx.ID_ANY,
         _("Modo pánic&o") + frame._accel("video_panico"))
     frame._bind_menu(frame.mi_video_panico,
                      comando_en_directo.alternar_panico, frame)
+    frame.mi_video_silenciar = m.AppendCheckItem(
+        wx.ID_ANY,
+        _("Silencia&r medios") + frame._accel("video_silenciar"))
+    frame._bind_menu(frame.mi_video_silenciar,
+                     comando_en_directo.alternar_silencio, frame)
 
 
 def _comandos(frame, m):
@@ -107,8 +107,9 @@ def _estado(frame, m):
 
 
 def _en_directo(frame, m):
-    _en_directo_cola(frame, m)
     _en_directo_medios(frame, m)
+    m.AppendSeparator()
+    _en_directo_cola(frame, m)
     _comandos(frame, m)
     _encuesta(frame, m)
     _pregunta(frame, m)

@@ -20,6 +20,7 @@ from guyrapu.core import paths
 from guyrapu.ui import ajuste_tono, ayuda_manual
 from guyrapu.ui import confirmar
 from guyrapu.ui import dialogo_informe_problema
+from guyrapu.ui import menu_iconos
 from guyrapu.ui import menu_interaccion
 from guyrapu.ui import menu_obs
 from guyrapu.ui import menu_reproductor
@@ -46,12 +47,9 @@ def construir_menu(frame):
     anterior = frame.GetMenuBar()
     mb = wx.MenuBar()
 
-    # Archivo
     _construir_menu_archivo(frame, mb)
-    # Ver
     _construir_menu_ver(frame, mb)
 
-    # Chat
     _construir_menu_chat(frame, mb)
 
     _construir_menu_voz(frame, mb)
@@ -63,12 +61,12 @@ def construir_menu(frame):
 
     _construir_menu_musica(frame, mb)
 
-    # Herramientas
     _construir_menu_herramientas(frame, mb)
 
     _construir_menu_ayuda(frame, mb)
 
     frame.SetMenuBar(mb)
+    menu_iconos.poner(frame.mi_video_panico, "warning-octagon-fill")
     # Al reconstruir (Preferencias), la barra vieja solo se desengancha: hay
     # que destruirla, y el item de pausa nace como «Pausar» aunque la
     # lectura siga pausada.
@@ -82,6 +80,7 @@ def construir_menu(frame):
 def _construir_menu_archivo(frame, mb):
     m = wx.Menu()
     frame.mi_conectar = m.Append(wx.ID_ANY, _("&Conectar") + frame._accel("conectar"))
+    menu_iconos.poner(frame.mi_conectar, "plugs-connected-fill")
     frame.mi_desconectar = m.Append(wx.ID_ANY, _("&Desconectar") + frame._accel("desconectar"))
     frame.mi_copiar_enlace = m.Append(wx.ID_ANY, _("Copiar &enlace del directo") + frame._accel("copiar_enlace"))
     m.AppendSeparator()
@@ -143,12 +142,12 @@ def _construir_menu_voz(frame, mb):
     # que pausar/detener/vaciar. Los ajustes de voz de abajo sí quedan libres.
     frame._mi_voz_conexion = [frame.mi_pausa, mi_det, mi_vac]
     m.AppendSeparator()
-    _agregar_ajustes_de_voz(frame, m)
-    m.AppendSeparator()
     frame.mi_sil_lectura = m.AppendCheckItem(
         wx.ID_ANY, _("S&ilenciar lectura") + frame._accel("silenciar_lectura"))
     frame.mi_sil_sonidos = m.AppendCheckItem(
         wx.ID_ANY, _("Silenciar s&onidos") + frame._accel("silenciar_sonidos"))
+    m.AppendSeparator()
+    _agregar_ajustes_de_voz(frame, m)
     m.AppendSeparator()
     _publicar_menu_voz(frame, m, mb)
     frame._bind_menu(frame.mi_pausa, frame._on_pausa, None)
@@ -186,12 +185,12 @@ def _construir_submenu_filtro_chat(frame, menu):
 
 def _agregar_ajustes_de_voz(frame, menu):
     """Ajustes de velocidad, volumen y tono, cada uno con sus dos teclas."""
-    mi_vmenos = menu.Append(wx.ID_ANY, _("Bajar ve&locidad de la voz") + frame._accel("velocidad_menos"))
     mi_vmas   = menu.Append(wx.ID_ANY, _("Subi&r velocidad de la voz") + frame._accel("velocidad_mas"))
-    mi_volm   = menu.Append(wx.ID_ANY, _("&Bajar volumen de la voz") + frame._accel("volumen_menos"))
+    mi_vmenos = menu.Append(wx.ID_ANY, _("Bajar ve&locidad de la voz") + frame._accel("velocidad_menos"))
     mi_volM   = menu.Append(wx.ID_ANY, _("&Subir volumen de la voz") + frame._accel("volumen_mas"))
-    mi_tonom  = menu.Append(wx.ID_ANY, _("Bajar &tono de la voz") + frame._accel("tono_menos"))
+    mi_volm   = menu.Append(wx.ID_ANY, _("&Bajar volumen de la voz") + frame._accel("volumen_menos"))
     mi_tonoM  = menu.Append(wx.ID_ANY, _("S&ubir tono de la voz") + frame._accel("tono_mas"))
+    mi_tonom  = menu.Append(wx.ID_ANY, _("Bajar &tono de la voz") + frame._accel("tono_menos"))
     frame._bind_menu(mi_vmenos, frame._ajustar_rate, -1)
     frame._bind_menu(mi_vmas, frame._ajustar_rate, +1)
     frame._bind_menu(mi_volm, frame._ajustar_volume, -5)
