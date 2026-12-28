@@ -9,12 +9,12 @@ los deja `galeria.py` en `datos` antes de llamar.
 
 from __future__ import annotations
 
-import logging
 import queue
 import threading
 from types import SimpleNamespace
 from unittest import mock
 
+from galeria_muestras_chat import MUESTRAS as MUESTRAS_CHAT, destruir
 from galeria_muestras_interaccion import MUESTRAS as MUESTRAS_CUADROS
 from galeria_muestras_obs import MUESTRAS as MUESTRAS_OBS, sembrar_grabaciones
 from galeria_muestras_restream import MUESTRAS as MUESTRAS_RESTREAM
@@ -22,7 +22,6 @@ from galeria_muestras_varios import MUESTRAS as MUESTRAS_VARIOS
 
 MUESTRAS = []
 SIN_MUESTRA = {}
-logger = logging.getLogger(__name__)
 
 
 def _registrar(nombre, clase, variante, armar):
@@ -319,7 +318,7 @@ def _ensayo(datos):
     from guyrapu.ui import ensayo_ventana
 
     frame = wx.Frame(None)
-    datos.pila.callback(_destruir, frame)
+    datos.pila.callback(destruir, frame)
     frame._ensayo = True
     frame._conectado = False
     frame.chat_vivo = mock.Mock()
@@ -328,45 +327,6 @@ def _ensayo(datos):
     frame._encuesta_en_vivo = mock.Mock()
     frame._preguntas_en_vivo = mock.Mock()
     return ensayo_ventana.VentanaEnsayo(frame)
-
-
-def _destruir(ventana):
-    import wx
-    try:
-        ventana.Destroy()
-        wx.SafeYield()
-    except Exception as exc:
-        logger.debug("No se pudo destruir la ventana: %s", exc)
-
-
-def _acciones_chat(datos):
-    import wx
-    from guyrapu.ui import chat_acciones
-    from guyrapu.ui.chat_vivo import ControladorChat
-
-    padre = wx.Frame(None)
-    datos.pila.callback(_destruir, padre)
-    lista = wx.ListBox(padre)
-    chat = ControladorChat(
-        lista, 500, activo=lambda: True,
-        autor_oculto=lambda autor: False,
-        formatear=lambda *a: "", al_superchat=lambda monto: None)
-    return padre, chat_acciones.AccionesChat(
-        lista, chat, mock.Mock(), {}, lambda: None, padre)
-
-
-def _buscar_chat(datos):
-    from guyrapu.ui import chat_buscar
-
-    padre, acciones = _acciones_chat(datos)
-    return chat_buscar.CuadroBuscarChat(padre, acciones)
-
-
-def _participacion(datos):
-    from guyrapu.ui import chat_participacion
-
-    padre, acciones = _acciones_chat(datos)
-    return chat_participacion.VentanaParticipacion(padre, acciones)
 
 
 _registrar("principal_desconectada", "VentanaPrincipal", "desconectada",
@@ -382,9 +342,8 @@ _registrar("descargas", "GestorDescargasDialog", "con_datos", _descargas)
 _registrar("historial", "HistorialDialog", "con_datos", _historial)
 _registrar("voces", "VentanaVoces", "con_datos", _voces)
 _registrar("ensayo", "VentanaEnsayo", "con_datos", _ensayo)
-_registrar("participacion", "VentanaParticipacion", "con_datos", _participacion)
-_registrar("buscar_chat", "CuadroBuscarChat", "con_datos", _buscar_chat)
 
+MUESTRAS.extend(MUESTRAS_CHAT)
 MUESTRAS.extend(MUESTRAS_CUADROS)
 MUESTRAS.extend(MUESTRAS_OBS)
 MUESTRAS.extend(MUESTRAS_RESTREAM)
