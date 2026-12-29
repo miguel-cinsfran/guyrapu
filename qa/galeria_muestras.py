@@ -15,6 +15,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from galeria_muestras_chat import MUESTRAS as MUESTRAS_CHAT, destruir
+from galeria_muestras_cuadros import MUESTRAS as MUESTRAS_MENSAJES
 from galeria_muestras_interaccion import MUESTRAS as MUESTRAS_CUADROS
 from galeria_muestras_obs import MUESTRAS as MUESTRAS_OBS, sembrar_grabaciones
 from galeria_muestras_restream import MUESTRAS as MUESTRAS_RESTREAM
@@ -344,6 +345,7 @@ _registrar("voces", "VentanaVoces", "con_datos", _voces)
 _registrar("ensayo", "VentanaEnsayo", "con_datos", _ensayo)
 
 MUESTRAS.extend(MUESTRAS_CHAT)
+MUESTRAS.extend(MUESTRAS_MENSAJES)
 MUESTRAS.extend(MUESTRAS_CUADROS)
 MUESTRAS.extend(MUESTRAS_OBS)
 MUESTRAS.extend(MUESTRAS_RESTREAM)

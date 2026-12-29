@@ -157,7 +157,8 @@ class PaginaDestinos(wx.Panel):
     def confirmar(self, destino):
         return confirmar.preguntar(
             self, self.pregunta(destino), _("Eliminar destino"),
-            _("&Eliminar"), _("&Cancelar"), predeterminado_si=False)
+            _("&Eliminar"), _("&Cancelar"), predeterminado_si=False,
+            peligro=True)
 
     def _agregar(self):
         abrir_navegador(URL_DESTINOS)

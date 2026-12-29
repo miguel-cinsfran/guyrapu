@@ -577,7 +577,8 @@ class TestVentanaObs(unittest.TestCase):
             self.assertTrue(pagina._confirmar_eliminar("Juego"))
         preguntar.assert_called_once_with(
             pagina, "¿Eliminar la escena Juego?", "Eliminar escena",
-            "&Eliminar", "&Cancelar", predeterminado_si=False)
+            "&Eliminar", "&Cancelar", predeterminado_si=False,
+            peligro=True)
 
     def test_un_nombre_vacio_no_crea_nada(self):
         pagina = self.dialogo._pagina_escena
@@ -1873,7 +1874,8 @@ class TestVentanaObs(unittest.TestCase):
                 pagina.acciones_fuente._edicion._confirmar_eliminar("Cámara"))
         preguntar.assert_called_once_with(
             pagina, "¿Eliminar Cámara de esta escena?", "Eliminar fuente",
-            "&Eliminar", "&Cancelar", predeterminado_si=False)
+            "&Eliminar", "&Cancelar", predeterminado_si=False,
+            peligro=True)
 
     def test_duplicar_copia_y_selecciona_la_copia(self):
         pagina = self.dialogo._pagina_fuentes

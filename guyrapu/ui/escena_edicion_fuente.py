@@ -143,7 +143,7 @@ class AccionesEdicion:
             self._pagina,
             _("¿Eliminar {fuente} de esta escena?").format(fuente=fuente),
             _("Eliminar fuente"), _("&Eliminar"), _("&Cancelar"),
-            predeterminado_si=False)
+            predeterminado_si=False, peligro=True)
 
     def _eliminar_en_hilo(self, escena, fuente):
         fuentes_obs.eliminar(self._gestor, escena, fuente)

@@ -183,7 +183,8 @@ class SeccionClaveIA:
         if not confirmar.preguntar(
                 self._panel, mensaje, _("Eliminar clave"),
                 _("&Eliminar clave"), _("&Cancelar"),
-                icono=confirmar.ICON_WARNING, predeterminado_si=False):
+                icono=confirmar.ICON_WARNING, predeterminado_si=False,
+                peligro=True):
             self.btn_borrar.SetFocus()
             return
         try:

@@ -657,7 +657,8 @@ class PruebaVentanaRestream(unittest.TestCase):
             pagina.confirmar(_perfil(nombre="Canal"))
         preguntar.assert_called_once_with(
             pagina, "¿Eliminar el perfil Canal?", "Eliminar perfil",
-            "&Eliminar", "&Cancelar", predeterminado_si=False)
+            "&Eliminar", "&Cancelar", predeterminado_si=False,
+            peligro=True)
 
     def test_p7_renombrar_rechaza_vacio_y_repetido(self):
         original = _perfil(nombre="Canal")

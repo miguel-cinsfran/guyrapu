@@ -6,9 +6,12 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.ui import cuadro_mensaje
+
 
 # Nombres separados para que las pruebas sustituyan el cuadro sin abrir uno.
-MessageDialog = wx.MessageDialog
+MessageDialog = cuadro_mensaje.CuadroMensaje
+PELIGRO = cuadro_mensaje.PELIGRO
 OK = wx.OK
 YES_NO = wx.YES_NO
 CANCEL = wx.CANCEL
@@ -26,13 +29,15 @@ ID_CANCEL = wx.ID_CANCEL
 
 def preguntar(padre, mensaje, titulo, etiqueta_si, etiqueta_no, *,
               icono=ICON_QUESTION, predeterminado_si=True,
-              centrar=False) -> bool:
+              centrar=False, peligro=False) -> bool:
     """Pregunta con dos botones propios y dice si se eligió el primero."""
     estilo = OK | CANCEL | icono
     if not predeterminado_si:
         estilo |= CANCEL_DEFAULT
     if centrar:
         estilo |= CENTRE
+    if peligro:
+        estilo |= PELIGRO
     dialogo = MessageDialog(padre, mensaje, titulo, estilo)
     try:
         dialogo.SetOKCancelLabels(etiqueta_si, etiqueta_no)

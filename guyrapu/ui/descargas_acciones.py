@@ -56,7 +56,7 @@ def _confirmar_vaciar(padre) -> bool:
     return confirmar.preguntar(
         padre, mensaje, _("Vaciar lista"), _("&Vaciar lista"),
         _("&Cancelar"), icono=confirmar.ICON_WARNING,
-        predeterminado_si=False)
+        predeterminado_si=False, peligro=True)
 
 
 def _preguntar_carpeta(carpeta, padre) -> None:

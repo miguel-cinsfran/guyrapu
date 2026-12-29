@@ -155,7 +155,7 @@ def eliminar(padre, entradas, indice, anunciar, error, al_cambiar):
     if not confirmar.preguntar(
             padre, pregunta, _("Eliminar paquete de voces"),
             pgettext("paquete de voces", "&Eliminar"), _("&Cancelar"),
-            predeterminado_si=False):
+            predeterminado_si=False, peligro=True):
         return False
     for entrada in entradas:
         nombre = voces_disponibles.nombre(entrada)

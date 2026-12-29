@@ -218,7 +218,8 @@ class PaginaGeneral:
                   "de fábrica? Se guarda una copia de las actuales en "
                   "la carpeta de datos."),
                 _("Restablecer las preferencias"), _("&Restablecer"),
-                _("&Cancelar"), predeterminado_si=False, centrar=True):
+                _("&Cancelar"), predeterminado_si=False, centrar=True,
+                peligro=True):
             return
         try:
             preferencias_archivo.restablecer()

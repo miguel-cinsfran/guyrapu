@@ -288,7 +288,7 @@ class PaginaEscena(wx.Panel):
         return confirmar.preguntar(
             self, _("¿Eliminar la escena {escena}?").format(escena=escena),
             _("Eliminar escena"), _("&Eliminar"), _("&Cancelar"),
-            predeterminado_si=False)
+            predeterminado_si=False, peligro=True)
 
     def _eliminar_y_leer(self, escena, siguiente):
         escenas_obs.eliminar(self._gestor._pedir, escena)

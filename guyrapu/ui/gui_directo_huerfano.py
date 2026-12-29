@@ -187,7 +187,8 @@ def _preguntar(frame, huerfanos) -> None:
                        "¿Finalizarlos?").format(cuantos=len(huerfanos)))
         dejar = not confirmar.preguntar(
             frame, texto, _("Directo sin imagen"), _("&Finalizar directo"),
-            _("&Dejarlo en curso"), predeterminado_si=False)
+            _("&Dejarlo en curso"), predeterminado_si=False,
+            peligro=True)
         if dejar:
             logger.info("revisión de directo huérfano: el usuario dejó %d "
                         "directos en curso", len(huerfanos))

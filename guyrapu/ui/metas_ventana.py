@@ -195,7 +195,7 @@ class PanelMetas(wx.Panel):
                 _("¿Quieres eliminar la meta «{nombre}»?").format(
                     nombre=nombre),
                 _("Eliminar meta"), _("&Eliminar"), _("&Cancelar"),
-                predeterminado_si=False):
+                predeterminado_si=False, peligro=True):
             return
         self._metas.pop(indice)
         self._guardar()

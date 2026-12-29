@@ -997,6 +997,7 @@ class TestConfirmarFinalizarSinVentana(unittest.TestCase):
         self.assertTrue(args[3] & wx.OK)
         self.assertTrue(args[3] & wx.CANCEL)
         self.assertTrue(args[3] & wx.CANCEL_DEFAULT)
+        self.assertTrue(args[3] & modulo_confirmar.confirmar.PELIGRO)
         dialogo.SetOKCancelLabels.assert_called_once_with(
             "&Finalizar directo", "&Seguir transmitiendo")
         dialogo.Destroy.assert_called_once_with()

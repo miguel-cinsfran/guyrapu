@@ -270,7 +270,7 @@ class PanelMensajesAutomaticos(wx.Panel):
                 _("¿Quieres eliminar el mensaje «{nombre}»?").format(
                     nombre=mensaje.get("nombre", "")),
                 _("Eliminar mensaje automático"), _("&Eliminar"),
-                _("&Cancelar"), predeterminado_si=False):
+                _("&Cancelar"), predeterminado_si=False, peligro=True):
             return
         self._mensajes.pop(indice)
         self._guardar()

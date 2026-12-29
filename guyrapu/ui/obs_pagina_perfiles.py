@@ -309,7 +309,7 @@ class PaginaPerfiles(wx.Panel):
         if not confirmar.preguntar(
                 self, mensaje,
                 _("Eliminar perfil"), _("&Eliminar"), _("&Cancelar"),
-                predeterminado_si=False):
+                predeterminado_si=False, peligro=True):
             return
         siguiente = self._siguiente(indice)
         cambios = usos_perfil.cambios_al_eliminar(nombre, self._config)

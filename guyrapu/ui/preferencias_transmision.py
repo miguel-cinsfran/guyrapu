@@ -275,7 +275,7 @@ class PaginaTransmision:
                 _("¿Eliminar el diseño «{nombre}»? No se puede recuperar.").format(
                     nombre=nombre),
                 _("Eliminar diseño propio"), _("&Eliminar"), _("&Cancelar"),
-                predeterminado_si=False):
+                predeterminado_si=False, peligro=True):
             self.btn_eliminar_propio.SetFocus()
             return
         motivo = disenos_chat_propios.eliminar(

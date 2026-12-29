@@ -57,7 +57,7 @@ def _confirmar_borrar(parent, nombre):
     pregunta = _(anuncios.TEXTO_CONFIRMAR_BORRAR_LISTA).format(nombre=nombre)
     return confirmar.preguntar(
         parent, pregunta, _(TITULO), _("&Eliminar"), _("&Cancelar"),
-        predeterminado_si=False)
+        predeterminado_si=False, peligro=True)
 
 
 class AccionesVentanaMusica:

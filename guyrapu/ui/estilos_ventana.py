@@ -257,7 +257,8 @@ class PanelEstilos(wx.Panel):
                 "a usar Clásico.").format(cantidad=len(usados))
         if not confirmar.preguntar(
                 self, pregunta, _("Eliminar estilo del vídeo"),
-                _("&Eliminar"), _("&Cancelar"), predeterminado_si=False):
+                _("&Eliminar"), _("&Cancelar"),
+                predeterminado_si=False, peligro=True):
             return
         self._usuario.pop(posicion)
         for tipo, predeterminado in self._por_tipo.items():

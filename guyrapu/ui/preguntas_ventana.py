@@ -146,7 +146,7 @@ class PanelPreguntas(wx.Panel):
                 self,
                 _("¿Quieres vaciar la cola de preguntas?"),
                 _("Vaciar cola de preguntas"), _("&Vaciar"), _("&Cancelar"),
-                predeterminado_si=False):
+                predeterminado_si=False, peligro=True):
             return
         preguntas_en_vivo.vaciar(self._frame)
         anunciar(_("Cola de preguntas vaciada"))

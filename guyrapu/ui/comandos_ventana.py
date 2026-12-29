@@ -212,7 +212,7 @@ class PanelComandos(wx.Panel):
                 _("¿Quieres eliminar el comando «{nombre}»?").format(
                     nombre=nombre),
                 _("Eliminar comando"), _("&Eliminar"), _("&Cancelar"),
-                predeterminado_si=False):
+                predeterminado_si=False, peligro=True):
             return
         self._comandos.pop(indice)
         self._guardar()

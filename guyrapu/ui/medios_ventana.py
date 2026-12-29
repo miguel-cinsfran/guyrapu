@@ -307,7 +307,7 @@ class PanelMedios(wx.Panel):
                   "También se elimina su archivo de la carpeta Medios.").format(
                     nombre=medio["nombre"]),
                 _("Eliminar medio"), _("&Eliminar"), _("&Cancelar"),
-                predeterminado_si=False):
+                predeterminado_si=False, peligro=True):
 
             return
         medios_guardados.eliminar(self._carpeta, medio)

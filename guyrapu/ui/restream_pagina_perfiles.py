@@ -233,7 +233,7 @@ class PaginaPerfiles(wx.Panel):
             self, _("¿Eliminar el perfil {nombre}?").format(
                 nombre=perfil.nombre),
             _("Eliminar perfil"), _("&Eliminar"), _("&Cancelar"),
-            predeterminado_si=False)
+            predeterminado_si=False, peligro=True)
 
     def _nombre_copia(self, nombre):
         return nombres_escena.nombre_de_copia(

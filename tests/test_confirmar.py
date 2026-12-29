@@ -6,10 +6,12 @@ Los dos últimos cuadros son reales y solo corren en Windows: abren el
 diálogo nativo, leen el texto de sus botones y lo cierran con Escape.
 """
 
+import ast
 import ctypes
 import os
 import sys
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -119,6 +121,13 @@ class TestPreguntar(unittest.TestCase):
         self.assertTrue(dialogo.estilo & confirmar.ICON_ERROR)
         self.assertFalse(dialogo.estilo & confirmar.ICON_QUESTION)
 
+    def test_peligro_va_como_bit_propio_del_estilo(self):
+        _resultado, dialogo = self._correr(confirmar.ID_CANCEL)
+        self.assertFalse(dialogo.estilo & confirmar.PELIGRO)
+        _resultado, dialogo = self._correr(
+            confirmar.ID_CANCEL, peligro=True)
+        self.assertTrue(dialogo.estilo & confirmar.PELIGRO)
+
     def test_avisar_usa_ok_y_la_etiqueta_dada(self):
         DobleDialogo.respuesta = confirmar.OK
         with mock.patch.object(confirmar, "MessageDialog", DobleDialogo):
@@ -211,7 +220,7 @@ class TestCuadrosDeP1(unittest.TestCase):
         preguntar.assert_called_once_with(
             None, mock.ANY, _("Vaciar lista"), _("&Vaciar lista"),
             _("&Cancelar"), icono=confirmar.ICON_WARNING,
-            predeterminado_si=False)
+            predeterminado_si=False, peligro=True)
 
     def test_un_video_ya_en_el_historial(self):
         from guyrapu.ui import gui_descargas
@@ -308,7 +317,7 @@ class TestCuadrosDeP1(unittest.TestCase):
             None, _(anuncios.TEXTO_CONFIRMAR_BORRAR_LISTA).format(
                 nombre="Rock"),
             _("Música"), _("&Eliminar"), _("&Cancelar"),
-            predeterminado_si=False)
+            predeterminado_si=False, peligro=True)
 
     def test_restablecer_las_preferencias(self):
         from guyrapu.ui import preferencias_general
@@ -323,7 +332,8 @@ class TestCuadrosDeP1(unittest.TestCase):
               "de fábrica? Se guarda una copia de las actuales en "
               "la carpeta de datos."),
             _("Restablecer las preferencias"), _("&Restablecer"),
-            _("&Cancelar"), predeterminado_si=False, centrar=True)
+            _("&Cancelar"), predeterminado_si=False, centrar=True,
+            peligro=True)
 
     def test_los_avisos_de_restablecer_dicen_aceptar(self):
         from guyrapu.ui import preferencias_general
@@ -362,7 +372,8 @@ class TestCuadrosDeP1(unittest.TestCase):
             "panel", opciones_ia.TEXTO_CONFIRMAR_BORRADO.format(
                 proveedor="Gemini"),
             _("Eliminar clave"), _("&Eliminar clave"), _("&Cancelar"),
-            icono=confirmar.ICON_WARNING, predeterminado_si=False)
+            icono=confirmar.ICON_WARNING, predeterminado_si=False,
+            peligro=True)
         seccion.btn_borrar.SetFocus.assert_called_once_with()
 
     def test_eliminar_un_destino_de_restream(self):
@@ -377,7 +388,8 @@ class TestCuadrosDeP1(unittest.TestCase):
                     pagina, "TikTok: uno"))
         preguntar.assert_called_once_with(
             pagina, "¿Eliminar TikTok: uno?", _("Eliminar destino"),
-            _("&Eliminar"), _("&Cancelar"), predeterminado_si=False)
+            _("&Eliminar"), _("&Cancelar"), predeterminado_si=False,
+            peligro=True)
 
     def test_desconectar_la_cuenta_de_restream(self):
         from guyrapu.ui import restream_pagina_cuenta
@@ -407,7 +419,7 @@ class TestCuadrosDeP1(unittest.TestCase):
         preguntar.assert_called_once_with(
             pagina, _("¿Eliminar el perfil {nombre}?").format(nombre="Canal"),
             _("Eliminar perfil"), _("&Eliminar"), _("&Cancelar"),
-            predeterminado_si=False)
+            predeterminado_si=False, peligro=True)
 
     def test_finalizar_el_directo(self):
         from guyrapu.ui import confirmar_transmision
@@ -426,6 +438,7 @@ class TestCuadrosDeP1(unittest.TestCase):
                           _("&Seguir transmitiendo")))
         self.assertTrue(dialogo.estilo & confirmar.CANCEL_DEFAULT)
         self.assertTrue(dialogo.estilo & confirmar.ICON_QUESTION)
+        self.assertTrue(dialogo.estilo & confirmar.PELIGRO)
 
     def test_directo_sin_imagen(self):
         from guyrapu.ui import gui_directo_huerfano
@@ -448,6 +461,7 @@ class TestCuadrosDeP1(unittest.TestCase):
                          (_("&Finalizar directo"), _("&Dejarlo en curso")))
         self.assertTrue(dialogo.estilo & confirmar.CANCEL_DEFAULT)
         self.assertTrue(dialogo.estilo & confirmar.ICON_QUESTION)
+        self.assertTrue(dialogo.estilo & confirmar.PELIGRO)
 
     def test_reinicio_por_idioma(self):
         from guyrapu.ui import preferencias_general
@@ -468,6 +482,61 @@ class TestCuadrosDeP1(unittest.TestCase):
         self.assertFalse(dialogo.estilo & confirmar.CANCEL_DEFAULT)
         self.assertTrue(dialogo.estilo & confirmar.CENTRE)
         self.assertTrue(dialogo.estilo & confirmar.ICON_QUESTION)
+
+
+class TestPeligroDeLasLlamadas(unittest.TestCase):
+    """Solo los botones que eliminan, vacían o cortan llevan `peligro=True`."""
+
+    DESTRUCTIVAS = {
+        "&Eliminar", "&Eliminar clave", "&Vaciar", "&Vaciar lista",
+        "&Restablecer", "&Finalizar directo",
+    }
+
+    @staticmethod
+    def _etiqueta(nodo):
+        if isinstance(nodo, ast.Constant) and isinstance(nodo.value, str):
+            return nodo.value
+        if (isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Name)
+                and nodo.func.id in ("_", "pgettext") and nodo.args):
+            posicion = 1 if nodo.func.id == "pgettext" else 0
+            if len(nodo.args) > posicion:
+                argumento = nodo.args[posicion]
+                if (isinstance(argumento, ast.Constant)
+                        and isinstance(argumento.value, str)):
+                    return argumento.value
+        return None
+
+    def test_solo_las_destructivas_llevan_peligro(self):
+        raiz = Path(__file__).resolve().parent.parent / "guyrapu"
+        encontradas = []
+        for ruta in sorted(raiz.rglob("*.py")):
+            arbol = ast.parse(ruta.read_text(encoding="utf-8"))
+            for nodo in ast.walk(arbol):
+                if not (isinstance(nodo, ast.Call)
+                        and isinstance(nodo.func, ast.Attribute)
+                        and nodo.func.attr == "preguntar"
+                        and isinstance(nodo.func.value, ast.Name)
+                        and nodo.func.value.id in ("confirmar",
+                                                  "confirmaciones")):
+                    continue
+                etiqueta = (self._etiqueta(nodo.args[3])
+                            if len(nodo.args) > 3 else None)
+                peligro = next((palabra.value for palabra in nodo.keywords
+                                if palabra.arg == "peligro"), None)
+                if etiqueta in self.DESTRUCTIVAS:
+                    self.assertIsInstance(peligro, ast.Constant,
+                                          f"{ruta}:{nodo.lineno}")
+                    self.assertIs(peligro.value, True,
+                                  f"{ruta}:{nodo.lineno}")
+                    encontradas.append((ruta.name, etiqueta))
+                else:
+                    self.assertFalse(
+                        isinstance(peligro, ast.Constant)
+                        and peligro.value is True,
+                        f"{ruta}:{nodo.lineno} {etiqueta!r}")
+        self.assertEqual(len(encontradas), 22, encontradas)
+        self.assertEqual({etiqueta for _archivo, etiqueta in encontradas},
+                         self.DESTRUCTIVAS)
 
 
 def _hwnd_del_cuadro(titulo):

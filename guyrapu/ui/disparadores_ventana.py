@@ -196,7 +196,7 @@ class PanelDisparadores(wx.Panel):
                 _("¿Quieres eliminar la alerta «{nombre}»?").format(
                     nombre=nombre),
                 _("Eliminar alerta"), _("&Eliminar"), _("&Cancelar"),
-                predeterminado_si=False):
+                predeterminado_si=False, peligro=True):
             return
         self._disparadores.pop(indice)
         self._guardar()

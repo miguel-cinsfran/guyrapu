@@ -46,8 +46,10 @@ def _instalar_guarda_de_cuadros():
         import wx
     except Exception:
         return
-    for nombre in ("MessageDialog", "RichMessageDialog"):
-        clase = getattr(wx, nombre, None)
+    from guyrapu.ui.cuadro_mensaje import CuadroMensaje
+
+    for clase in (getattr(wx, "MessageDialog", None),
+                  getattr(wx, "RichMessageDialog", None), CuadroMensaje):
         if clase is None:
             continue
         original = clase.ShowModal

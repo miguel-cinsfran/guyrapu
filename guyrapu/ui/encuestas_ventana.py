@@ -167,7 +167,7 @@ class PanelEncuestas(wx.Panel):
                 _("¿Quieres eliminar la encuesta «{pregunta}»?").format(
                     pregunta=encuesta.get("pregunta", "")),
                 _("Eliminar encuesta"), _("&Eliminar"), _("&Cancelar"),
-                predeterminado_si=False):
+                predeterminado_si=False, peligro=True):
             return
         self._encuestas.pop(indice)
         self._guardar()

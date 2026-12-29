@@ -20,7 +20,8 @@ def confirmar_finalizar(padre) -> bool:
         padre,
         _("¿Finalizar el directo? Quienes te están viendo dejarán de verte."),
         _("Finalizar directo"), _("&Finalizar directo"),
-        _("&Seguir transmitiendo"), predeterminado_si=False)
+        _("&Seguir transmitiendo"), predeterminado_si=False,
+        peligro=True)
 
 
 def _frase_con_destinos(revision, destinos):

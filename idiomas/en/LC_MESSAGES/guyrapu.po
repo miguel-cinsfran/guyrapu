@@ -5192,7 +5192,8 @@ msgstr "Moderator"
 msgid "Propietario del canal"
 msgstr "Channel owner"
 
-#: guyrapu/interaction/ensayo.py guyrapu/ui/ia_ventana.py
+#: guyrapu/interaction/ensayo.py guyrapu/ui/cuadro_mensaje.py
+#: guyrapu/ui/ia_ventana.py
 msgid "Mensaje"
 msgstr "Message"
 
@@ -11988,20 +11989,21 @@ msgstr "Acti&vated"
 msgid "Mostrar en la l&ista de comandos"
 msgstr "Show in command &list"
 
-#: guyrapu/ui/comando_cuadro.py guyrapu/ui/dialogo_usos_perfil.py
-#: guyrapu/ui/disparador_cuadro.py guyrapu/ui/encuesta_cuadro.py
-#: guyrapu/ui/escena_captura_ventana.py guyrapu/ui/escena_disenos.py
-#: guyrapu/ui/escena_filtros.py guyrapu/ui/escena_propiedades.py
-#: guyrapu/ui/escena_tamano.py guyrapu/ui/estilo_cuadro.py
-#: guyrapu/ui/estilo_tipos_cuadro.py guyrapu/ui/medio_cuadro.py
-#: guyrapu/ui/mensaje_automatico_cuadro.py guyrapu/ui/meta_cuadro.py
-#: guyrapu/ui/preferencias_general.py guyrapu/ui/restream_dialogos_destino.py
+#: guyrapu/ui/comando_cuadro.py guyrapu/ui/cuadro_mensaje.py
+#: guyrapu/ui/dialogo_usos_perfil.py guyrapu/ui/disparador_cuadro.py
+#: guyrapu/ui/encuesta_cuadro.py guyrapu/ui/escena_captura_ventana.py
+#: guyrapu/ui/escena_disenos.py guyrapu/ui/escena_filtros.py
+#: guyrapu/ui/escena_propiedades.py guyrapu/ui/escena_tamano.py
+#: guyrapu/ui/estilo_cuadro.py guyrapu/ui/estilo_tipos_cuadro.py
+#: guyrapu/ui/medio_cuadro.py guyrapu/ui/mensaje_automatico_cuadro.py
+#: guyrapu/ui/meta_cuadro.py guyrapu/ui/preferencias_general.py
+#: guyrapu/ui/restream_dialogos_destino.py
 msgid "&Aceptar"
 msgstr "&Accept"
 
 #: guyrapu/ui/comando_cuadro.py guyrapu/ui/comandos_ventana.py
-#: guyrapu/ui/confirmar_transmision.py guyrapu/ui/descargas_acciones.py
-#: guyrapu/ui/dialogo_asistente_perfiles.py
+#: guyrapu/ui/confirmar_transmision.py guyrapu/ui/cuadro_mensaje.py
+#: guyrapu/ui/descargas_acciones.py guyrapu/ui/dialogo_asistente_perfiles.py
 #: guyrapu/ui/dialogo_nombre_perfil_obs.py guyrapu/ui/dialogo_prueba_conexion.py
 #: guyrapu/ui/dialogo_prueba_equipo.py guyrapu/ui/dialogo_usos_perfil.py
 #: guyrapu/ui/disparador_cuadro.py guyrapu/ui/disparadores_ventana.py
@@ -12272,17 +12274,19 @@ msgstr[1] "{n} commands imported."
 msgid "Ya hay comandos llamados {nombres}. ¿Quieres reemplazarlos?"
 msgstr "Commands named {nombres} already exist. Replace them?"
 
-#: guyrapu/ui/comandos_ventana.py guyrapu/ui/disparadores_ventana.py
-#: guyrapu/ui/encuestas_ventana.py guyrapu/ui/escena_pagina_fuentes.py
-#: guyrapu/ui/estilo_cuadro.py guyrapu/ui/medios_ventana.py
-#: guyrapu/ui/mensajes_automaticos_ventana.py guyrapu/ui/metas_ventana.py
+#: guyrapu/ui/comandos_ventana.py guyrapu/ui/cuadro_mensaje.py
+#: guyrapu/ui/disparadores_ventana.py guyrapu/ui/encuestas_ventana.py
+#: guyrapu/ui/escena_pagina_fuentes.py guyrapu/ui/estilo_cuadro.py
+#: guyrapu/ui/medios_ventana.py guyrapu/ui/mensajes_automaticos_ventana.py
+#: guyrapu/ui/metas_ventana.py
 msgid "&Sí"
 msgstr "&Yes"
 
-#: guyrapu/ui/comandos_ventana.py guyrapu/ui/disparadores_ventana.py
-#: guyrapu/ui/encuestas_ventana.py guyrapu/ui/escena_pagina_fuentes.py
-#: guyrapu/ui/estilo_cuadro.py guyrapu/ui/medios_ventana.py
-#: guyrapu/ui/mensajes_automaticos_ventana.py guyrapu/ui/metas_ventana.py
+#: guyrapu/ui/comandos_ventana.py guyrapu/ui/cuadro_mensaje.py
+#: guyrapu/ui/disparadores_ventana.py guyrapu/ui/encuestas_ventana.py
+#: guyrapu/ui/escena_pagina_fuentes.py guyrapu/ui/estilo_cuadro.py
+#: guyrapu/ui/medios_ventana.py guyrapu/ui/mensajes_automaticos_ventana.py
+#: guyrapu/ui/metas_ventana.py
 msgid "&No"
 msgstr "&No"
 

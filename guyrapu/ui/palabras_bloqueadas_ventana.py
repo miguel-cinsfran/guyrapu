@@ -148,7 +148,7 @@ class PanelPalabrasBloqueadas(wx.Panel):
                 _("¿Eliminar «{palabra}» de las palabras bloqueadas?").format(
                     palabra=palabra),
                 _("Eliminar palabra bloqueada"), _("&Eliminar"),
-                _("&Cancelar"), predeterminado_si=False):
+                _("&Cancelar"), predeterminado_si=False, peligro=True):
             return
         self._palabras.pop(indice)
         self._guardar()
