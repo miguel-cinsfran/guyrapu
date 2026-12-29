@@ -11,6 +11,7 @@ import wx
 from guyrapu.capture import redaccion
 from guyrapu.ui import gui_comentarios
 from guyrapu.ui import lista_acciones
+from guyrapu.ui.tema import _T, _pintar
 from guyrapu.youtube import youtube_api
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -61,9 +62,69 @@ class TestComentariosPanel(unittest.TestCase):
             self.frame, queue.Queue(), {"tamanio_fuente_chat": 12})
         self.addCleanup(destruir, self.panel)
 
-    def test_el_titulo_de_lista_es_negrita_como_el_del_chat(self):
+    def test_p6_el_rotulo_de_comentarios_igual_al_del_chat(self):
         etiqueta = self.panel.FindWindowByName("EtiquetaListaComentarios")
-        self.assertEqual(etiqueta.GetFont().GetWeight(), wx.FONTWEIGHT_BOLD)
+        chat = wx.StaticText(self.frame, label="Mensajes del chat:")
+        self.addCleanup(destruir, chat)
+        _pintar(chat, fg=_T.text)
+        self.assertEqual(etiqueta.GetForegroundColour(),
+                         chat.GetForegroundColour())
+        self.assertEqual(etiqueta.GetFont().GetFaceName(),
+                         chat.GetFont().GetFaceName())
+        self.assertEqual(etiqueta.GetFont().GetFractionalPointSize(),
+                         chat.GetFont().GetFractionalPointSize())
+        self.assertEqual(etiqueta.GetFont().GetWeight(),
+                         chat.GetFont().GetWeight())
+
+    def _bandas(self, controles):
+        bandas = []
+        for control in sorted(controles,
+                              key=lambda control: control.GetPosition().y):
+            arriba = control.GetPosition().y
+            abajo = arriba + control.GetSize().height
+            if bandas and arriba < bandas[-1][1]:
+                bandas[-1] = (bandas[-1][0], max(bandas[-1][1], abajo))
+            else:
+                bandas.append((arriba, abajo))
+        return bandas
+
+    def test_p5_aire_entre_filas_y_margen_al_ancho(self):
+        marco = wx.Frame(None, size=(900, 700))
+        self.addCleanup(destruir, marco)
+        panel = gui_comentarios.ComentariosPanel(
+            marco, queue.Queue(), {"tamanio_fuente_chat": 12})
+        self.addCleanup(destruir, panel)
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(panel, 1, wx.EXPAND)
+        marco.SetSizer(caja)
+        marco.Show()
+        marco.SendSizeEvent()
+        marco.Layout()
+        panel.Layout()
+        wx.SafeYield()
+        etiqueta = panel.FindWindowByName("EtiquetaListaComentarios")
+        fila_1 = [panel.cho_orden, panel.btn_aplicar_orden,
+                  panel.btn_recargar]
+        fila_2 = [panel.btn_mas, panel.btn_comentar]
+        anchas_1 = self._bandas(fila_1)
+        anchas_2 = self._bandas(fila_2)
+        self.assertEqual(len(anchas_1), 1)
+        self.assertEqual(len(anchas_2), 1)
+        self.assertEqual(panel.lb.GetPosition().y - anchas_1[0][1],
+                         etiqueta.GetSize().height + 16)
+        marco.SetSize((200, 700))
+        marco.SendSizeEvent()
+        marco.Layout()
+        panel.Layout()
+        wx.SafeYield()
+        angostas_1 = self._bandas(fila_1)
+        angostas_2 = self._bandas(fila_2)
+        self.assertGreater(len(angostas_1), 1)
+        self.assertGreater(len(angostas_2), 1)
+        for bandas in (angostas_1, angostas_2):
+            for (_arriba, abajo), (siguiente, _fin) in zip(
+                    bandas, bandas[1:]):
+                self.assertEqual(siguiente - abajo, 8)
 
     def test_la_lista_usa_la_letra_de_la_interfaz(self):
         de_interfaz = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)

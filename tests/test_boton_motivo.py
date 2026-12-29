@@ -116,6 +116,17 @@ class TestBotonMotivo(unittest.TestCase):
         self.assertEqual(con_motivo.GetMaxSize().width,
                          solo.GetMinSize().width)
 
+    def test_p3_poner_marca_el_motivo_y_al_perderlo_repinta(self):
+        boton = self._boton()
+        boton_motivo.poner(boton, self.base, self.motivo)
+        self.assertTrue(getattr(boton, "_con_motivo", False))
+        self.assertEqual(getattr(boton, "_rotulo_visible", ""), self.base)
+        with mock.patch.object(boton, "Refresh") as refrescar:
+            boton_motivo.poner(boton, self.base, "")
+        self.assertFalse(boton._con_motivo)
+        self.assertEqual(getattr(boton, "_rotulo_visible", ""), "")
+        refrescar.assert_called_once_with(False)
+
     def test_al_ir_se_el_motivo_vuelven_color_ancho_y_ayuda(self):
         if tema.ALTO_CONTRASTE:
             self.skipTest("con alto contraste dibuja Windows")

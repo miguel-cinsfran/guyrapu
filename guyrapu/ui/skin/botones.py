@@ -102,13 +102,18 @@ def _dibujar_contenido_boton(w, dc, gc, tamano) -> None:
         fila_atajo.dibujar(w, dc, gc, tamano)
         return
     activo = w.IsEnabled()
-    principal = _es_principal(w)
-    peligro = _es_peligro(w)
-    visible = getattr(w, "_rotulo_visible", "")
-    sobre = activo and w.GetScreenRect().Contains(wx.GetMousePosition())
+    con_motivo = activo and getattr(w, "_con_motivo", False)
+    principal = _es_principal(w) and not con_motivo
+    peligro = _es_peligro(w) and not con_motivo
+    sobre = (activo and not con_motivo
+             and w.GetScreenRect().Contains(wx.GetMousePosition()))
     pulsado = sobre and wx.GetMouseState().LeftIsDown()
     radio = w.FromDIP(8)
-    if principal and activo:
+    if con_motivo:
+        lienzo.redondo(gc, 0, 0, tamano.x, tamano.y, radio,
+                       _T.bg, _T.edge)
+        color_texto = _T.dim
+    elif principal and activo:
         relleno = _T.accent.ChangeLightness(92) if sobre else _T.accent
         lienzo.redondo(gc, 0, 0, tamano.x, tamano.y, radio, relleno)
         color_texto = _T.primary_t
@@ -121,7 +126,7 @@ def _dibujar_contenido_boton(w, dc, gc, tamano) -> None:
             relleno = _T.tonal_on if sobre else _T.tonal
         borde = _T.edge if not activo else (_T.accent if pulsado else None)
         lienzo.redondo(gc, 0, 0, tamano.x, tamano.y, radio, relleno, borde)
-        color_texto = (_T.dim if visible else _T.text) if activo else _T.off
+        color_texto = _T.text if activo else _T.off
         if peligro:
             color_texto = _T.red if activo else _T.off
     # Se mide siempre en negrita: el ancho no cambia si el botón pasa a principal.

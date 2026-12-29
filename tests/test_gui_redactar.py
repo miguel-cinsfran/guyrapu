@@ -377,6 +377,23 @@ class TestEnviarAVariasRedes(unittest.TestCase):
         wx.SafeYield()
         self.assertGreater(len(llamadas), antes)
 
+    def test_p4_la_caja_principal_tiene_dos_renglones_y_enviar_va_centrado(self):
+        lista, panel = self._armar((plataformas.YOUTUBE,))
+        pag = panel.GetParent()
+        pag.SetSize(self.frame.GetClientSize())
+        pag.Layout()
+        wx.SafeYield()
+        alto = panel.texto.GetCharHeight()
+        self.assertEqual(panel.texto.GetMinSize().height, 2 * alto + 12)
+        self.assertGreaterEqual(panel.texto.GetSize().height, 2 * alto + 12)
+        texto = panel.texto.GetRect()
+        boton = panel.boton.GetRect()
+        self.assertLessEqual(
+            abs((boton.y + boton.height / 2)
+                - (texto.y + texto.height / 2)), 1)
+        self.assertEqual(lista.GetSize().height,
+                         pag.GetClientSize().height - panel.GetSize().height)
+
     def test_p10_al_enfocar_el_cuadro_se_avisa_solo_una_vez(self):
         enfoques = []
         _lista, panel = self._armar(

@@ -9,7 +9,7 @@ from unittest import mock
 
 import wx
 
-from guyrapu.ui import paleta, tema
+from guyrapu.ui import acomodo_principal, boton_motivo, paleta, tema
 from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.skin import filas, letra, lienzo, tablas, vestir
 from guyrapu.ui.skin.filas import Fila
@@ -398,6 +398,49 @@ class TestComportamientos(unittest.TestCase):
         self.assertTrue(_tiene_color(imagen, _T.bg))
         self.assertTrue(_tiene_color(imagen, _T.edge, tolerancia=10))
         self.assertTrue(_tiene_color(imagen, _T.off))
+
+    def test_p1_boton_con_motivo_se_pinta_como_apagado(self):
+        for papel in ("normal", "principal", "peligro"):
+            with self.subTest(papel=papel):
+                boton, _otro = self._con_dos_controles(lambda panel: (
+                    wx.Button(panel, label="&Recargar comentarios"),
+                    wx.Button(panel, label="Otro")))
+                boton.GetParent().SetBackgroundColour(_T.field)
+                if papel == "principal":
+                    tema.boton_principal(boton)
+                elif papel == "peligro":
+                    tema.boton_peligro(boton)
+                boton_motivo.poner(boton, "&Recargar comentarios",
+                                   "falta la clave de API")
+                imagen = _capturar(boton)
+                self.assertTrue(_tiene_color(imagen, _T.bg))
+                self.assertTrue(_tiene_color(imagen, _T.edge, tolerancia=10))
+                self.assertTrue(_tiene_color(imagen, _T.dim))
+                self.assertFalse(_tiene_color(imagen, _T.tonal))
+                self.assertFalse(_tiene_color(imagen, _T.primary))
+                self.assertFalse(_tiene_color(imagen, _T.red_soft))
+                self.assertFalse(_tiene_color(imagen, _T.red))
+                rect = boton.GetScreenRect()
+                raton = wx.Point(rect.x + rect.width // 2,
+                                 rect.y + rect.height // 2)
+                self.assertTrue(_tiene_color(_capturar(boton, raton=raton),
+                                             _T.bg))
+                with mock.patch.object(boton, "HasFocus", return_value=True):
+                    self.assertTrue(_tiene_color(_capturar(boton), _T.accent))
+
+    def test_p2_rotulo_corto_se_ve_disponible_como_uno_normal(self):
+        corto, normal = self._con_dos_controles(lambda panel: (
+            wx.Button(panel, label="Mostrar botones del reproductor"),
+            wx.Button(panel, label="&Aceptar")))
+        acomodo_principal.rotular_alternador(corto, False)
+        imagen_corto = _capturar(corto)
+        imagen_normal = _capturar(normal)
+        self.assertFalse(getattr(corto, "_con_motivo", False))
+        self.assertTrue(_tiene_color(imagen_corto, _T.tonal))
+        self.assertTrue(_tiene_color(imagen_corto, _T.text))
+        self.assertFalse(_tiene_color(imagen_corto, _T.dim))
+        self.assertTrue(_tiene_color(imagen_normal, _T.tonal))
+        self.assertTrue(_tiene_color(imagen_normal, _T.text))
 
     def test_p10_principal_aunque_se_marque_despues_de_pintar(self):
         dialogo = wx.Dialog(None, title="Principal",

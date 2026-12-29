@@ -20,13 +20,14 @@ from guyrapu.youtube import youtube_api
 from guyrapu.voice import sound_player as _snd
 from guyrapu.capture import redaccion
 from guyrapu.ui import boton_motivo
+from guyrapu.ui import botonera
 from guyrapu.ui import confirmar
 from guyrapu.ui.gui_redactar import DialogoRedactar
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.gui import copiar_al_portapapeles
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.tema import _T, _tc, _pintar, _titulo, poner_fuente_de_lista
+from guyrapu.ui.tema import _T, _tc, _pintar, poner_fuente_de_lista
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -59,34 +60,35 @@ class ComentariosPanel(wx.Panel):
 
     # ── UI ───────────────────────────────────────────────────────────────────
 
+    def _fila(self, vs, controles):
+        row = wx.WrapSizer(wx.HORIZONTAL, flags=0)
+        for control in controles:
+            row.Add(control, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT | wx.BOTTOM, botonera.HUECO)
+        vs.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, botonera.HUECO)
+
     def _build_ui(self):
         vs = wx.BoxSizer(wx.VERTICAL)
 
         # Fila de control: orden + recargar. Sin campo URL: usa el de la barra.
-        row = wx.WrapSizer(wx.HORIZONTAL, flags=0)
         lbl = wx.StaticText(self, label=_("&Orden:"), name="EtiquetaOrden")
         _pintar(lbl, fg=_T.dim)
-        row.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         self.cho_orden = wx.Choice(self, choices=[_(o[0]) for o in _ORDENES],
                                    name=_("Orden de comentarios"))
         _tc(self.cho_orden)
         self.cho_orden.SetSelection(0)
-        row.Add(self.cho_orden, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 12)
         # Recorrer las opciones no debe gastar cuota de la API; se aplica aparte.
         self.btn_aplicar_orden = wx.Button(self, label=_("A&plicar orden"),
                                             name=_("Aplicar orden"))
         _btn(self.btn_aplicar_orden)
         self.btn_aplicar_orden.Bind(wx.EVT_BUTTON, lambda e: self._recargar())
-        row.Add(self.btn_aplicar_orden, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         self.btn_recargar = wx.Button(self, label=_("&Recargar comentarios"),
                                       name="RecargarComentarios")
         _btn(self.btn_recargar)
         self.btn_recargar.Bind(wx.EVT_BUTTON, lambda e: self._recargar())
-        row.Add(self.btn_recargar, 0, wx.ALIGN_CENTER_VERTICAL)
-        vs.Add(row, 0, wx.EXPAND | wx.ALL, 8)
+        self._fila(vs, (lbl, self.cho_orden, self.btn_aplicar_orden, self.btn_recargar))
 
         lbl = wx.StaticText(self, label=_("Co&mentarios:"), name="EtiquetaListaComentarios")
-        _titulo(lbl)
+        _pintar(lbl, fg=_T.text)
         vs.Add(lbl, 0, wx.LEFT | wx.RIGHT, 8)
         self.lb = wx.ListBox(self, style=wx.LB_SINGLE | wx.LB_HSCROLL,
                              name=_("Lista de comentarios"))
@@ -104,13 +106,11 @@ class ComentariosPanel(wx.Panel):
 
         # Botones de acción: solo los que NO dependen del comentario seleccionado
         # (cargar más páginas y comentar en el vídeo). El resto, en el menú.
-        row = wx.WrapSizer(wx.HORIZONTAL, flags=0)
         self.btn_mas   = wx.Button(self, label=_("Car&gar más"), name="CargarMas")
         self.btn_comentar  = wx.Button(self, label=_("Comen&tar en el vídeo"), name="ComentarVideo")
         for b in (self.btn_mas, self.btn_comentar):
             _btn(b)
-            row.Add(b, 0, wx.RIGHT, 6)
-        vs.Add(row, 0, wx.EXPAND | wx.ALL, 8)
+        self._fila(vs, (self.btn_mas, self.btn_comentar))
 
         self.SetSizer(vs)
 

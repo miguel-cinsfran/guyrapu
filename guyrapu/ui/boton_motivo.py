@@ -17,7 +17,10 @@ MARGEN = 14
 def poner(boton, base, motivo):
     """Rotula el botón; con el dibujo propio, mide lo que mide la acción."""
     boton.SetLabel(redaccion.etiqueta_con_motivo(base, motivo))
-    if not isinstance(boton, wx.Button) or tema.ALTO_CONTRASTE:
+    if not isinstance(boton, wx.Button):
+        return
+    boton._con_motivo = bool(motivo)
+    if tema.ALTO_CONTRASTE:
         return
     boton._rotulo_visible = base if motivo else ""
     if motivo:

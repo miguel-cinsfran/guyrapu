@@ -63,7 +63,7 @@ class PanelRedactar(wx.Panel):
             self, label=etiqueta, name="EtiquetaRedaccion")
         self.texto = wx.TextCtrl(
             self, style=wx.TE_MULTILINE, name=_("Mensaje para el chat"))
-        self.texto.SetMinSize((-1, (4 if en_dialogo else 3)
+        self.texto.SetMinSize((-1, (4 if en_dialogo else 2)
                                * self.texto.GetCharHeight() + 12))
         nombre_accesible(self.texto, _("Mensaje para el chat"))
         # Traductores: botón para enviar el mensaje.
@@ -88,7 +88,7 @@ class PanelRedactar(wx.Panel):
         fila = wx.BoxSizer(wx.HORIZONTAL)
         fila.Add(self.etiqueta, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         fila.Add(self.texto, 1, wx.EXPAND | wx.RIGHT, 6)
-        fila.Add(self.boton, 0, wx.ALIGN_BOTTOM)
+        fila.Add(self.boton, 0, wx.ALIGN_CENTER_VERTICAL)
         vs.Add(fila, 1, wx.EXPAND)
         return vs
 
