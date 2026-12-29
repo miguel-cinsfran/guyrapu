@@ -6,6 +6,7 @@ Se redirigen las rutas a un directorio temporal para no tocar el config.ini
 real del proyecto.
 """
 
+import copy
 import tempfile
 import unittest
 import logging
@@ -20,16 +21,54 @@ from guyrapu.core import ini_tipado
 from guyrapu.core import paths
 from tests.rutas_temporales import redirigir_rutas
 
+_CONFIGS_LEIDAS = {}
+
+
+def _sin_fsync(test):
+    """Evita el fsync de cada config temporal: aquí no se prueba la durabilidad."""
+    parche = mock.patch("os.fsync")
+    parche.start()
+    test.addCleanup(parche.stop)
+
+
+def _cambiar_raiz(valor, origen: str, destino: str):
+    """Recorre la configuración copiada y apunta sus rutas a la prueba actual."""
+    if isinstance(valor, str):
+        return valor.replace(origen, destino)
+    if isinstance(valor, Path):
+        return Path(str(valor).replace(origen, destino))
+    if isinstance(valor, list):
+        return [_cambiar_raiz(item, origen, destino) for item in valor]
+    if isinstance(valor, tuple):
+        return tuple(_cambiar_raiz(item, origen, destino) for item in valor)
+    if isinstance(valor, dict):
+        return {clave: _cambiar_raiz(item, origen, destino)
+                for clave, item in valor.items()}
+    return valor
+
+
+def _cargar_compartida(carpeta, contenido: str) -> dict:
+    """Lee cada contenido una vez y entrega una copia con sus rutas."""
+    raiz = str(Path(carpeta))
+    if contenido not in _CONFIGS_LEIDAS:
+        ruta = Path(carpeta) / "config.ini"
+        ruta.write_text(contenido, encoding="utf-8")
+        with redirigir_rutas(carpeta):
+            cfg = config.cargar_configuracion()
+        _CONFIGS_LEIDAS[contenido] = (
+            raiz, copy.deepcopy(cfg), ruta.read_text(encoding="utf-8"))
+    origen, cfg, texto = _CONFIGS_LEIDAS[contenido]
+    (Path(carpeta) / "config.ini").write_text(texto, encoding="utf-8")
+    return _cambiar_raiz(copy.deepcopy(cfg), origen, raiz)
+
 
 class TestCargarConfiguracion(unittest.TestCase):
 
     def _cargar_en(self, contenido: str) -> dict:
-        tmp = Path(self._tmp.name)
-        (tmp / "config.ini").write_text(contenido, encoding="utf-8")
-        with redirigir_rutas(tmp):
-            return config.cargar_configuracion()
+        return _cargar_compartida(self._tmp.name, contenido)
 
     def setUp(self):
+        _sin_fsync(self)
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
         self._root = logging.getLogger()
@@ -1379,14 +1418,12 @@ class TestMusicaCargador(unittest.TestCase):
     """El cargador expone la sección [musica] con sus trece claves."""
 
     def setUp(self):
+        _sin_fsync(self)
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
 
     def _cargar_en(self, contenido: str) -> dict:
-        tmp = Path(self._tmp.name)
-        (tmp / "config.ini").write_text(contenido, encoding="utf-8")
-        with redirigir_rutas(tmp):
-            return config.cargar_configuracion()
+        return _cargar_compartida(self._tmp.name, contenido)
 
     def test_trece_valores_de_fabrica_con_ini_vacio(self):
         cfg = self._cargar_en("")
@@ -1557,14 +1594,12 @@ class TestMusicaCargador(unittest.TestCase):
 
 class TestSalidaVozCargador(unittest.TestCase):
     def setUp(self):
+        _sin_fsync(self)
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
 
     def _cargar_en(self, contenido: str) -> dict:
-        tmp = Path(self._tmp.name)
-        (tmp / "config.ini").write_text(contenido, encoding="utf-8")
-        with redirigir_rutas(tmp):
-            return config.cargar_configuracion()
+        return _cargar_compartida(self._tmp.name, contenido)
 
     def test_salida_vacia_por_defecto(self):
         self.assertEqual(self._cargar_en("")["salida_voz"], "")
@@ -1578,14 +1613,12 @@ class TestSalidaVozCargador(unittest.TestCase):
 
 class TestPedidosDelPublico(unittest.TestCase):
     def setUp(self):
+        _sin_fsync(self)
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
 
     def _cargar_en(self, contenido: str) -> dict:
-        tmp = Path(self._tmp.name)
-        (tmp / "config.ini").write_text(contenido, encoding="utf-8")
-        with redirigir_rutas(tmp):
-            return config.cargar_configuracion()
+        return _cargar_compartida(self._tmp.name, contenido)
 
     def test_valores_de_fabrica(self):
         cfg = self._cargar_en("[voz]\nvoz = 0\n")

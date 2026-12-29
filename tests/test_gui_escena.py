@@ -211,7 +211,131 @@ def _asegurar_obs(probar_conexion, al_anunciar=None, parada=None):
 
 class TestVentanaObs(unittest.TestCase):
 
+    # Las pruebas de solo lectura comparten una ventana armada una sola vez.
+    COMPARTIDAS = frozenset({
+        "test_titulo_y_pestanas",
+        "test_eliminar_pregunta_con_eliminar_y_cancelar",
+        "test_cada_accion_de_la_lista_llama_a_su_metodo",
+        "test_las_teclas_de_la_lista_dan_sus_acciones",
+        "test_el_menu_de_la_fuente_tiene_sus_acciones_en_orden",
+        "test_el_menu_muestra_el_fondo_de_la_camara",
+        "test_el_menu_de_otra_fuente_no_muestra_el_fondo",
+        "test_el_submenu_ordenar_no_repite_letras_de_acceso",
+        "test_capturar_ventana_sin_ventana_elegida_dice_lo_de_siempre",
+        "test_el_cuadro_capturar_ventana_abre_con_la_capturada_elegida",
+        "test_escape_cancela_el_cuadro_de_ventana",
+        "test_el_cuadro_de_pantalla_vacio_avisa_y_deja_habilitado_aceptar",
+        "test_el_cuadro_de_juego_oculta_la_ventana_y_enfoca_el_modo",
+        "test_el_cuadro_de_juego_sin_ventanas_deja_habilitado_aceptar",
+        "test_el_cuadro_de_texto_abre_con_72_y_su_rango",
+        "test_el_cuadro_de_archivo_avisa_si_no_existe_y_no_cierra",
+        "test_el_cuadro_de_pagina_tiene_su_campo_y_orden_de_tab",
+        "test_el_cuadro_de_pagina_devuelve_la_direccion",
+        "test_el_cuadro_de_pagina_avisa_si_no_es_enlace_ni_archivo",
+        "test_nombres_accesibles",
+        "test_orden_de_tab_de_cada_pestana",
+        "test_cuadro_tamano_abre_con_el_comun_actual",
+        "test_cuadro_tamano_personalizado_abre_con_el_porcentaje_actual",
+        "test_elegir_personalizado_muestra_ancho",
+        "test_desmarcar_mantener_proporcion_muestra_alto",
+        "test_elegir_la_mitad_del_video_devuelve_su_porcentaje",
+        "test_aceptar_en_el_cuadro_devuelve_los_porcentajes",
+        "test_aceptar_con_un_lugar_devuelve_el_anclaje",
+        "test_cancelar_en_el_cuadro_no_devuelve_tamano",
+        "test_escape_cierra_el_cuadro_sin_tamano",
+        "test_eliminar_pregunta_con_cancelar_por_defecto",
+        "test_cada_accion_del_menu_de_transformar_llama_a_la_suya",
+        "test_el_menu_muestra_los_atajos_de_cada_accion",
+        "test_el_submenu_transformar_tiene_tres_separadores",
+        "test_el_submenu_transformar_no_repite_letras_de_acceso",
+        "test_el_pie_solo_tiene_cerrar",
+        "test_diseno_de_las_listas_de_escena_y_fuentes",
+        "test_botones_de_escena_y_fuentes_en_una_fila",
+    })
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+        carpeta = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(carpeta.cleanup)
+        parche_rutas = redirigir_rutas(Path(carpeta.name))
+        parche_rutas.__enter__()
+        cls.addClassCleanup(parche_rutas.__exit__, None, None, None)
+        cls.anuncios = []
+        cls.categorias = []
+        cls.sonar = mock.Mock()
+
+        def anunciar(texto, categoria=""):
+            cls.anuncios.append(texto)
+            cls.categorias.append(categoria)
+
+        def avisar(texto, sonido=None, *, error=False):
+            anunciar(texto)
+            if sonido:
+                cls.sonar.reproducir(sonido)
+
+        cls.asegurar = mock.Mock(side_effect=_asegurar_obs)
+        parches = [
+            mock.patch.object(threading, "Thread", HiloInmediato),
+            # Con hilos inmediatos el servidor real no vuelve de serve_forever.
+            mock.patch.object(escena_pagina_fuentes.chat_en_video.overlay_servidor,
+                              "esta_encendido", return_value=True),
+            mock.patch.object(obs_ventana.wx, "CallAfter",
+                              lambda funcion, *args: funcion(*args)),
+            mock.patch.object(obs_ventana.obs_lanzador, "asegurar_obs",
+                              cls.asegurar),
+            mock.patch.object(obs_ventana, "anunciar", anunciar),
+            mock.patch.object(escena_pagina_escena, "anunciar", anunciar),
+            mock.patch.object(escena_pagina_fuentes, "anunciar", anunciar),
+            mock.patch.object(escena_agregar_fuente, "anunciar", anunciar),
+            mock.patch.object(escena_acciones_fuente, "anunciar", anunciar),
+            mock.patch.object(escena_edicion_fuente, "anunciar", anunciar),
+            mock.patch.object(lista_acciones, "anunciar", anunciar),
+            mock.patch.object(escena_captura_ventana, "anunciar", anunciar),
+            mock.patch.object(gui_microfono, "anunciar", anunciar),
+            mock.patch.object(mover_con_flechas, "anunciar", anunciar),
+            mock.patch.object(operaciones_obs, "anunciar", anunciar),
+            mock.patch.object(operaciones_obs, "avisar", avisar),
+            mock.patch.object(gui_grabaciones.grabaciones, "existentes",
+                              return_value=[]),
+            mock.patch.object(gui_microfono, "abrir_microfono_obs"),
+        ]
+        for parche in parches:
+            parche.start()
+            cls.addClassCleanup(parche.stop)
+        cls.principal = PrincipalFalsa()
+        cls.gestor = GestorConCapas()
+        cls.dialogo = obs_ventana.VentanaObs(
+            None, cls.principal, gestor=cls.gestor)
+        cls.anuncios.clear()
+        cls.categorias.clear()
+        cls.asegurar.reset_mock()
+
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.dialogo)
+        del cls.dialogo
+        del cls.gestor
+        del cls.principal
+        del cls.asegurar
+        del cls.sonar
+        del cls.categorias
+        del cls.anuncios
+        del cls.app
+
     def setUp(self):
+        if self._testMethodName in self.COMPARTIDAS:
+            self.principal = type(self).principal
+            self.gestor = type(self).gestor
+            self.anuncios = type(self).anuncios
+            self.categorias = type(self).categorias
+            self.sonar = type(self).sonar
+            self.asegurar = type(self).asegurar
+            self.dialogo = type(self).dialogo
+            self.anuncios.clear()
+            self.categorias.clear()
+            self.asegurar.reset_mock()
+            return
         self.app = app_de_prueba()
         self._aislar_rutas()
         self.anuncios = []
@@ -264,6 +388,8 @@ class TestVentanaObs(unittest.TestCase):
         self.asegurar.reset_mock()
 
     def tearDown(self):
+        if self._testMethodName in self.COMPARTIDAS:
+            return
         for parche in reversed(self.parches):
             parche.stop()
 

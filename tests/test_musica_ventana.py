@@ -337,7 +337,49 @@ def _tiene_color(imagen, color, zona=None):
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
 class TestVentanaMusica(unittest.TestCase):
 
+    # Las pruebas de solo lectura comparten una ventana armada una sola vez.
+    COMPARTIDAS = frozenset({
+        "test_controles_y_nombres_en_orden_de_tab",
+        "test_mnemonicos_unicos_en_la_ventana",
+        "test_colecciones_con_el_color_de_los_campos",
+        "test_igualando_sin_flechas_de_desplazamiento",
+        "test_p7_abre_en_860_por_700_y_su_minimo_no_pasa_de_860",
+        "test_la_cola_arranca_oculta_de_fabrica",
+        "test_los_filtros_arrancan_ocultos_y_fuera_del_orden_de_tab",
+        "test_p3_eliminar_de_esta_lista_esta_en_el_menu_con_su_motivo",
+        "test_la_cola_vacia_muestra_que_hacer_para_agregar",
+        "test_el_menu_con_la_cola_vacia_conserva_sus_acciones_y_motivos",
+    })
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+        cls.anuncios = []
+        parche = mock.patch.object(
+            musica_ventana, "anunciar",
+            lambda texto, urgente=True: cls.anuncios.append(texto))
+        parche.start()
+        cls.addClassCleanup(parche.stop)
+        cls.control = ControlFalso(biblioteca=_biblioteca_de("Rock"))
+        cls.ventana = musica_ventana.VentanaMusica(None, cls.control)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.ventana._cancelar_temporizador()
+        destruir(cls.ventana)
+        del cls.ventana
+        del cls.control
+        del cls.anuncios
+        del cls.app
+
     def setUp(self):
+        if self._testMethodName in self.COMPARTIDAS:
+            self.app = type(self).app
+            self.anuncios = type(self).anuncios
+            self.control = type(self).control
+            self.ventana = type(self).ventana
+            self.anuncios.clear()
+            return
         self.app = app_de_prueba()
         self.tmp = tempfile.TemporaryDirectory()
         self.carpeta_listas = str(Path(self.tmp.name) / "listas")
@@ -349,6 +391,8 @@ class TestVentanaMusica(unittest.TestCase):
         self.ventana = None
 
     def tearDown(self):
+        if self._testMethodName in self.COMPARTIDAS:
+            return
         if self.ventana is not None:
             self.ventana._cancelar_temporizador()
             destruir(self.ventana)
@@ -412,7 +456,6 @@ class TestVentanaMusica(unittest.TestCase):
     # ── Controles, nombres y orden de Tab ──────────────────────────────────
 
     def test_controles_y_nombres_en_orden_de_tab(self):
-        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         self.assertFalse(self.ventana.lb_cola.IsShown())
         self.assertEqual(self._nombres_interactivos((
             wx.TextCtrl, wx.Choice, wx.ListBox, wx.ListCtrl, wx.Button,
@@ -456,7 +499,6 @@ class TestVentanaMusica(unittest.TestCase):
             "Siguiente canción"])
 
     def test_mnemonicos_unicos_en_la_ventana(self):
-        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         etiquetas = [
             control.GetLabel() for control in self._panel().GetChildren()
             if isinstance(control, (wx.StaticText, wx.Button))]
@@ -479,14 +521,12 @@ class TestVentanaMusica(unittest.TestCase):
     def test_colecciones_con_el_color_de_los_campos(self):
         if ALTO_CONTRASTE:
             self.skipTest("con alto contraste no se pinta nada")
-        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         self.assertEqual(self.ventana.lb_colecciones.GetBackgroundColour(),
                          _T.field)
         self.assertEqual(self.ventana.lb_colecciones.GetForegroundColour(),
                          _T.text)
 
     def test_igualando_sin_flechas_de_desplazamiento(self):
-        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         self.assertTrue(self.ventana.txt_igualando.GetWindowStyle()
                         & wx.TE_NO_VSCROLL)
 
@@ -707,7 +747,6 @@ class TestVentanaMusica(unittest.TestCase):
                         boton.GetBackgroundColour(), _T.primary)
 
     def test_p7_abre_en_860_por_700_y_su_minimo_no_pasa_de_860(self):
-        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         self.assertEqual(
             (self.ventana.GetSize().width, self.ventana.GetSize().height),
             (860, 700))
@@ -1298,7 +1337,6 @@ class TestVentanaMusica(unittest.TestCase):
     # ── Cola plegable ──────────────────────────────────────────────────────
 
     def test_la_cola_arranca_oculta_de_fabrica(self):
-        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         self.assertFalse(self.ventana.lb_cola.IsShown())
         self.assertEqual(self.ventana.btn_cola.GetLabel(),
                          "Mostrar c&ola")
@@ -1363,7 +1401,6 @@ class TestVentanaMusica(unittest.TestCase):
         cuadro.GetEventHandler().ProcessEvent(evento)
 
     def test_los_filtros_arrancan_ocultos_y_fuera_del_orden_de_tab(self):
-        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         self.assertFalse(self.ventana.filtros.visibles)
         self.assertEqual(self.ventana.filtros.btn.GetLabel(),
                          "Mostrar fi&ltros")
@@ -1774,7 +1811,6 @@ class TestVentanaMusica(unittest.TestCase):
         nueva.assert_called_once_with([tema])
 
     def test_p3_eliminar_de_esta_lista_esta_en_el_menu_con_su_motivo(self):
-        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         menu = self.ventana._canciones._construir_menu()
         self.addCleanup(menu.Destroy)
         item = next(item for item in menu.GetMenuItems()
@@ -1984,7 +2020,6 @@ class TestVentanaMusica(unittest.TestCase):
         self.assertEqual(self.ventana.lb_cola.GetSelection(), 2)
 
     def test_la_cola_vacia_muestra_que_hacer_para_agregar(self):
-        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         self.assertEqual(self.ventana.lb_cola.GetCount(), 1)
         self.assertEqual(
             self.ventana.lb_cola.GetString(0),
@@ -1992,7 +2027,6 @@ class TestVentanaMusica(unittest.TestCase):
             "Elige un tema y pulsa Ctrl+Intro para agregarlo.")
 
     def test_el_menu_con_la_cola_vacia_conserva_sus_acciones_y_motivos(self):
-        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         menu = self.ventana._cola._construir_menu()
         self.addCleanup(menu.Destroy)
         items = menu.GetMenuItems()

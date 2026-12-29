@@ -301,7 +301,138 @@ class OperacionesFalsas:
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
 class TestPanelTransmision(unittest.TestCase):
 
+    # Las pruebas de solo lectura comparten una ventana armada una sola vez.
+    COMPARTIDAS = frozenset({
+        "test_boton_directo_se_pinta_como_principal",
+        "test_no_queda_texto_con_preparar_destino_ni_panel",
+        "test_titulo_y_grupos",
+        "test_f1_abre_el_manual_de_uso",
+        "test_orden_de_tab_de_la_pestana",
+        "test_la_pestana_no_tiene_lista_ni_campo_de_destino",
+        "test_al_abrir_en_transmision_enfoca_el_boton_del_directo",
+        "test_general_tiene_un_campo_multilinea_de_solo_lectura",
+        "test_ventana_mide_al_menos_600_de_ancho",
+        "test_tras_un_fallo_el_foco_queda_donde_estaba",
+        "test_la_casilla_del_chat_no_existe",
+        "test_la_pestana_no_tiene_el_panel_de_grabacion",
+        "test_la_pestana_no_tiene_campo_de_estado_ni_actualizar",
+        "test_la_pestana_no_tiene_los_botones_que_salieron",
+        "test_el_panel_ya_no_tiene_los_controles_que_salieron",
+        "test_letras_de_atajo_unicas_y_ascii",
+        "test_los_botones_tienen_sus_nombres_accesibles",
+    })
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+        cls.anuncios = []
+        cls.categorias = []
+        cls.sonar = mock.Mock()
+
+        def anunciar(texto, categoria=""):
+            cls.anuncios.append(texto)
+            cls.categorias.append(categoria)
+
+        cls.encender = mock.Mock()
+        cls.apagar = mock.Mock()
+        cls.sonido = mock.Mock()
+        cls.recargar = mock.Mock()
+        cls.guardar_opcion = mock.Mock()
+        cls.diagnostico = mock.Mock()
+        parches = [
+            mock.patch.object(threading, "Thread", HiloInmediato),
+            mock.patch.object(gui_transmision.overlay_servidor,
+                              "esta_encendido", return_value=False),
+            mock.patch.object(gui_transmision.overlay_servidor, "encender",
+                              cls.encender),
+            mock.patch.object(gui_transmision.overlay_servidor, "apagar",
+                              cls.apagar),
+            mock.patch.object(gui_transmision, "sound_player", cls.sonido),
+            mock.patch.object(gui_transmision.obs_panel_recarga,
+                              "recargar_fuente_panel", cls.recargar),
+            mock.patch.object(gui_transmision, "diagnostico",
+                              cls.diagnostico),
+            mock.patch.object(modulo_gui, "guardar_opcion",
+                              cls.guardar_opcion),
+            mock.patch.object(obs_ventana.wx, "CallAfter",
+                              lambda funcion, *args: funcion(*args)),
+            mock.patch.object(gui_transmision.wx, "CallAfter",
+                              lambda funcion, *args: funcion(*args)),
+            mock.patch.object(obs_ventana, "anunciar", anunciar),
+            mock.patch.object(gui_transmision, "anunciar", anunciar),
+            mock.patch.object(gui_transmision.ganchos, "cargar_perfiles",
+                              return_value=[]),
+            mock.patch.object(operaciones_obs, "anunciar", anunciar),
+            mock.patch.object(gui_microfono, "anunciar", anunciar),
+            mock.patch.object(escena_pagina_escena, "anunciar", anunciar),
+            mock.patch.object(escena_pagina_fuentes, "anunciar", anunciar),
+            mock.patch.object(escena_captura_ventana, "anunciar", anunciar),
+            mock.patch.object(mover_con_flechas, "anunciar", anunciar),
+            mock.patch.object(comando_directo, "anunciar", anunciar),
+            mock.patch.object(operaciones_obs, "avisar",
+                              _avisar_de(anunciar, cls.sonar)),
+            mock.patch.object(control_grabacion, "avisar",
+                              _avisar_de(anunciar, cls.sonar)),
+            mock.patch.object(comando_directo, "avisar",
+                              _avisar_de(anunciar, cls.sonar)),
+            mock.patch.object(comando_directo._snd, "reproducir"),
+            mock.patch.object(gui_grabaciones.grabaciones, "existentes",
+                              return_value=[]),
+            mock.patch.object(gui_microfono, "abrir_microfono_obs"),
+        ]
+        for parche in parches:
+            parche.start()
+            cls.addClassCleanup(parche.stop)
+        cls.asegurar = mock.patch.object(
+            obs_ventana.obs_lanzador, "asegurar_obs", _asegurar_sin_obs)
+        cls.asegurar_mock = cls.asegurar.start()
+        cls.addClassCleanup(cls.asegurar.stop)
+        cls.principal = PrincipalFalsa()
+        cls.gestor = GestorFalso()
+        cls.ventana = obs_ventana.VentanaObs(
+            None, cls.principal, gestor=cls.gestor)
+        cls.dialogo = cls.ventana._pagina_transmision
+
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.ventana)
+        del cls.ventana
+        del cls.dialogo
+        del cls.principal
+        del cls.gestor
+        del cls.asegurar
+        del cls.asegurar_mock
+        del cls.diagnostico
+        del cls.guardar_opcion
+        del cls.recargar
+        del cls.sonido
+        del cls.apagar
+        del cls.encender
+        del cls.sonar
+        del cls.categorias
+        del cls.anuncios
+        del cls.app
+
     def setUp(self):
+        if self._testMethodName in self.COMPARTIDAS:
+            self.principal = type(self).principal
+            self.gestor = type(self).gestor
+            self.anuncios = type(self).anuncios
+            self.categorias = type(self).categorias
+            self.sonar = type(self).sonar
+            self.encender = type(self).encender
+            self.apagar = type(self).apagar
+            self.sonido = type(self).sonido
+            self.recargar = type(self).recargar
+            self.guardar_opcion = type(self).guardar_opcion
+            self.diagnostico = type(self).diagnostico
+            self.asegurar = type(self).asegurar
+            self.asegurar_mock = type(self).asegurar_mock
+            self.ventana = type(self).ventana
+            self.dialogo = type(self).dialogo
+            self.anuncios.clear()
+            self.categorias.clear()
+            return
         self.app = app_de_prueba()
         self.anuncios = []
         self.categorias = []
@@ -560,7 +691,8 @@ class TestPanelTransmision(unittest.TestCase):
     def test_una_excepcion_no_prevista_libera_el_dialogo_y_avisa(self):
         def falla():
             raise TypeError("'NoneType' object is not subscriptable")
-        with mock.patch.object(operaciones_obs.logger, "warning"):
+        with mock.patch.object(operaciones_obs.logger, "warning"), \
+                mock.patch.object(obs_cliente.logger, "warning"):
             self.ventana._en_hilo(falla)
         self.assertFalse(self.ventana._operaciones.en_vuelo)
         self.assertIn("OBS no pudo completar la operación",
