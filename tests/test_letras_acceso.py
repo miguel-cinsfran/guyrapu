@@ -29,7 +29,7 @@ from guyrapu.core.idioma import _
 from guyrapu.downloads import descargas, formatos_reales
 from guyrapu.obs import ajustes_perfil, disenos_escena, prueba_conexion, prueba_equipo
 from guyrapu.obs.filtros_microfono import Estado
-from guyrapu.ui import descargas_listas, operaciones_obs, elegir_formato, gui, gui_comentarios, gui_descargas, gui_directo_youtube, gui_grabaciones, gui_historial, gui_microfono, gui_transmision, gui_preferencias, control_grabacion, interaccion_ventana, mover_con_flechas
+from guyrapu.ui import descargas_listas, operaciones_obs, elegir_formato, gui, gui_comentarios, gui_descargas, gui_directo_youtube, gui_grabaciones, gui_historial, gui_microfono, gui_transmision, gui_preferencias, control_grabacion, instalar_obs, interaccion_ventana, mover_con_flechas
 from guyrapu.ui import escena_disenos
 from guyrapu.ui import escena_filtros
 from guyrapu.ui import escena_captura_ventana
@@ -932,6 +932,30 @@ class TestLetrasAccesoInteraccionEnIngles(TestLetrasAccesoInteraccion):
     def tearDownClass(cls):
         cls._ingles.__exit__(None, None, None)
         del cls._ingles
+
+
+class TestLetrasAccesoInstalarObs(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.marco = wx.Frame(None)
+        self.addCleanup(destruir, self.marco)
+
+    def _abrir(self, ruta):
+        with mock.patch.object(instalar_obs.obs_lanzador, "ruta_obs",
+                               return_value=ruta):
+            instalar_obs.abrir(self.marco)
+        ventana = self.marco._ventana_instalar_obs
+        self.addCleanup(destruir, ventana)
+        wx.Yield()
+        return ventana
+
+    def test_pregunta_inicial_sin_letras_repetidas(self):
+        self.assertEqual(letras_repetidas(self._abrir("")), {})
+
+    def test_ya_instalado_sin_letras_repetidas(self):
+        ventana = self._abrir("C:\\OBS\\obs64.exe")
+        self.assertEqual(letras_repetidas(ventana), {})
 
 
 class TestLetrasAccesoInformeProblema(unittest.TestCase):

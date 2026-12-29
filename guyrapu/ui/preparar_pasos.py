@@ -23,6 +23,7 @@ class Contexto:
     """Lo que un paso necesita para leer y guardar ajustes."""
 
     frame: object
+    transmitir: bool = False
 
 
 def guardar_cambio(frame, seccion: str, clave: str, texto: str) -> bool:
@@ -43,7 +44,8 @@ def guardar_cambio(frame, seccion: str, clave: str, texto: str) -> bool:
     return True
 
 
-from guyrapu.ui import preparar_final, preparar_lectura, preparar_voz  # noqa: E402
+from guyrapu.ui import (preparar_final, preparar_lectura,  # noqa: E402
+                        preparar_uso, preparar_voz)
 
 PASOS = (preparar_voz.PasoVoz, preparar_lectura.PasoLectura,
-         preparar_final.PasoFinal)
+         preparar_uso.PasoUso, preparar_final.PasoFinal)

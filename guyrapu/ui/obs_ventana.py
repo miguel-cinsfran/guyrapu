@@ -20,7 +20,7 @@ from guyrapu.obs.obs_panel import GestorPanelObs
 from guyrapu.obs.restablecimiento import RegistroRestablecimiento
 from guyrapu.ui import (aviso_importante, ayuda_manual, boton_motivo,
                         comando_cerrar_obs, dialogo_prueba_equipo,
-                        gui_microfono, paleta, tecla_escape)
+                        gui_microfono, obs_preparar, paleta, tecla_escape)
 from guyrapu.ui.accesibilidad import (
     anunciar, anunciar_con_sonido, enlazar_anuncio_de_pestana)
 from guyrapu.ui.escena_pagina_audio import PaginaAudio
@@ -53,10 +53,11 @@ def abierta() -> bool:
 class VentanaObs(wx.Dialog):
 
     def __init__(self, parent, principal, gestor=None,
-                 pestana=PESTANA_ESCENA):
+                 pestana=PESTANA_ESCENA, preparar=False):
         super().__init__(parent, title=_("Panel de OBS"), size=(680, 600),
                          name="DialogoObs")
         self._principal = principal
+        self._preparar = preparar
         self._propio = gestor is None
         self._gestor = gestor or GestorPanelObs()
         self._restablecimiento = RegistroRestablecimiento()
@@ -142,17 +143,6 @@ class VentanaObs(wx.Dialog):
             self._pagina_general.txt_estado.SetFocus()
         evento.Skip()
 
-    def _primer_control(self, indice):
-        controles = {
-            PESTANA_GENERAL: self._pagina_general.txt_estado,
-            PESTANA_AUDIO: self._pagina_audio.chk_silenciar}
-        return controles.get(indice)
-
-    def _enfocar_pestana(self, indice):
-        control = self._primer_control(indice)
-        if control is not None:
-            control.SetFocus()
-
     def _preferido(self):
         return gui_microfono.microfono_preferido(self._principal)
 
@@ -186,8 +176,14 @@ class VentanaObs(wx.Dialog):
 
     def _inicial_cargada(self, datos):
         leida = self._poner_datos(datos)
-        if self.nb.GetSelection() != self._pestana_inicial:
-            return
+        if self.nb.GetSelection() == self._pestana_inicial:
+            self._enfocar_inicial(leida)
+        if self._preparar:
+            self._preparar = False
+            obs_preparar.preparar_al_quedar_libre(
+                self._operaciones, self._pagina_perfiles.preparar_perfiles)
+
+    def _enfocar_inicial(self, leida):
         if self._pestana_inicial == PESTANA_TRANSMISION:
             self._pagina_transmision.enfocar_inicial()
         elif self._pestana_inicial == PESTANA_GRABACION:
@@ -199,8 +195,10 @@ class VentanaObs(wx.Dialog):
             if leida.descripcion:
                 anunciar(leida.descripcion)
             self._pagina_escena.lst_escenas.SetFocus()
-        else:
-            self._enfocar_pestana(self._pestana_inicial)
+        elif self._pestana_inicial == PESTANA_GENERAL:
+            self._pagina_general.txt_estado.SetFocus()
+        elif self._pestana_inicial == PESTANA_AUDIO:
+            self._pagina_audio.chk_silenciar.SetFocus()
 
     def _conectada_cargada(self, datos):
         self._poner_datos(datos)
@@ -388,9 +386,10 @@ class VentanaObs(wx.Dialog):
             logger.debug("no se pudo cerrar el gestor de OBS: %s", error)
 
 
-def abrir_obs(padre, principal, gestor=None, pestana=PESTANA_ESCENA):
+def abrir_obs(padre, principal, gestor=None, pestana=PESTANA_ESCENA,
+              preparar=False):
     global _abierta
-    dialogo = VentanaObs(padre, principal, gestor, pestana)
+    dialogo = VentanaObs(padre, principal, gestor, pestana, preparar=preparar)
     _abierta = True
     try:
         dialogo.ShowModal()

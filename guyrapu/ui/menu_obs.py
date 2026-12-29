@@ -9,12 +9,14 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
-from guyrapu.obs import obs_entradas_audio
+from guyrapu.obs import obs_entradas_audio, obs_lanzador
 from guyrapu.obs import obs_ventana
 from guyrapu.ui import (
     camara_atajos, comando_cerrar_obs, diseno_atajo, encuadre_camara,
     escena_atajos, menu_iconos)
 from guyrapu.ui.accesibilidad import anunciar
+
+logger = diagnostico.obtener_logger(__name__)
 
 
 def mostrar_obs() -> None:
@@ -62,6 +64,10 @@ def _agregar_encuadre(frame, m):
 
 def _agregar_comandos(m, frame):
     """Arma los comandos del menú OBS en su orden."""
+    frame.mi_obs_instalar = None
+    if not obs_lanzador.ruta_obs():
+        frame.mi_obs_instalar = m.Append(
+            wx.ID_ANY, _("Insta&lar OBS…"))
     frame.mi_obs_panel = m.Append(
         wx.ID_ANY, _("Panel de &OBS…") + frame._accel("abrir_obs"))
     frame.mi_obs_volver_diseno = m.Append(
@@ -105,8 +111,11 @@ def _enlazar(frame, m):
     """Conecta el menú OBS ya armado con sus manejadores."""
     from guyrapu.ui import comandos_clips
     from guyrapu.ui import comandos_grabacion
+    from guyrapu.ui import instalar_obs
     frame.Bind(wx.EVT_MENU, frame._on_obs_micro, frame.mi_obs_micro)
     frame.Bind(wx.EVT_MENU_OPEN, lambda e: _al_abrir_obs(frame, m, e))
+    if frame.mi_obs_instalar is not None:
+        frame._bind_menu(frame.mi_obs_instalar, instalar_obs.abrir, frame)
     frame._bind_menu(frame.mi_obs_panel, abrir_obs, frame)
     frame._bind_menu(frame.mi_obs_volver_diseno,
                      diseno_atajo.volver_a_aplicar, frame)
@@ -122,10 +131,24 @@ def _enlazar(frame, m):
                      frame._alternar_aviso_sobrecarga)
 
 
+def _quitar_instalar(frame, menu):
+    """Quita Instalar OBS del menú cuando OBS ya quedó instalado."""
+    item = getattr(frame, "mi_obs_instalar", None)
+    if item is None or not obs_lanzador.ruta_obs():
+        return
+    try:
+        menu.Remove(item)
+    except Exception as error:
+        logger.debug("no se pudo quitar Instalar OBS del menú: %s", error)
+        return
+    frame.mi_obs_instalar = None
+
+
 def _al_abrir_obs(frame, menu, evento):
     evento.Skip()
     if evento.GetMenu() is not menu:
         return
+    _quitar_instalar(frame, menu)
     if getattr(frame, "_consultando_micro", False):
         return
     frame._consultando_micro = True

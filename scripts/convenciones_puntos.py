@@ -24,6 +24,7 @@ ABREN_CUADRO = frozenset((
     "Estilos del vídeo",
     "Historial de directos",
     "Informar de un problema",
+    "Instalar OBS",
     "Mensajes automáticos",
     "Panel de OBS",
     "Participación en el chat",

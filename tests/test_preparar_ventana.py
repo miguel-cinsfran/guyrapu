@@ -18,8 +18,8 @@ import wx
 from guyrapu.core import config, config_predeterminada, primera_vez
 from guyrapu.core.idioma import N_
 from guyrapu.ui import (aviso_importante, gui_aplicar_preferencias,
-                        gui_al_abrir, gui_menu, preparar_ventana, preparar_voz,
-                        tema)
+                        gui_al_abrir, gui_menu, obs_ventana,
+                        preparar_uso, preparar_ventana, preparar_voz, tema)
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
@@ -128,6 +128,8 @@ class TestPrepararVentana(unittest.TestCase):
             mock.patch.object(gui_aplicar_preferencias, "aplicar_cambios"),
             mock.patch.object(preparar_voz, "idioma_actual", return_value="es"),
             mock.patch.object(motores, "listar_voces", return_value=list(VOCES)),
+            mock.patch.object(preparar_uso.obs_lanzador, "ruta_obs",
+                              return_value=""),
         ]
         self.anunciar = self._parches[0].start()
         self.aplicar = self._parches[1].start()
@@ -179,7 +181,7 @@ class TestPrepararVentana(unittest.TestCase):
         paso = ventana.pasos[0]
         self.assertEqual(
             ventana.GetTitle(),
-            "Preparar Guyrapu, paso 1 de 3: Elige la voz que lee el chat")
+            "Preparar Guyrapu, paso 1 de 4: Elige la voz que lee el chat")
         self.assertEqual(paso.titulo, "Elige la voz que lee el chat")
         self.assertEqual(
             paso.frase,
@@ -196,7 +198,7 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(ventana.btn_siguiente.GetName(), "Siguiente")
         self.assertTrue(self.anunciar.called)
         texto = self.anunciar.call_args.args[0]
-        self.assertIn("Paso 1 de 3", texto)
+        self.assertIn("Paso 1 de 4", texto)
         self.assertIn("Elige la voz que lee el chat", texto)
         self.assertIn("Guyrapu lee el chat", texto)
 
@@ -213,7 +215,9 @@ class TestPrepararVentana(unittest.TestCase):
             fuente_lectura.GetFractionalPointSize(),
             fuente_voz.GetFractionalPointSize(), places=1)
         self._siguiente(ventana)
-        final = ventana.pasos[2]
+        uso = ventana.pasos[2]
+        self._siguiente(ventana)
+        final = ventana.pasos[3]
         fuente_resumen = final.txt_resumen.GetFont()
         self.assertEqual(fuente_resumen.GetFaceName(),
                          fuente_voz.GetFaceName())
@@ -221,7 +225,10 @@ class TestPrepararVentana(unittest.TestCase):
             fuente_resumen.GetFractionalPointSize(),
             fuente_voz.GetFractionalPointSize(), places=1)
         self._click(ventana.btn_atras)
+        self._click(ventana.btn_atras)
         self.assertEqual(lectura.chk_nombre.GetFont().GetFaceName(),
+                         fuente_voz.GetFaceName())
+        self.assertEqual(uso.txt_uso.GetFont().GetFaceName(),
                          fuente_voz.GetFaceName())
 
     def test_p2_intro_en_el_desplegable_cerrado_y_abierto(self):
@@ -267,7 +274,8 @@ class TestPrepararVentana(unittest.TestCase):
         ventana = self._ventana()
         self._siguiente(ventana)
         self._siguiente(ventana)
-        final = ventana.pasos[2]
+        self._siguiente(ventana)
+        final = ventana.pasos[3]
         resumen = final.txt_resumen
         wx.Yield()
         lineas = resumen.GetValue().splitlines()
@@ -288,8 +296,9 @@ class TestPrepararVentana(unittest.TestCase):
         ventana = self._ventana()
         self._siguiente(ventana)
         self._siguiente(ventana)
+        self._siguiente(ventana)
         wx.Yield()
-        final = ventana.pasos[2]
+        final = ventana.pasos[3]
         self.assertFalse(ventana.btn_ahora_no.IsShown())
         self.assertEqual(ventana.btn_siguiente.GetScreenRect().right,
                          final.panel.GetScreenRect().right)
@@ -351,7 +360,7 @@ class TestPrepararVentana(unittest.TestCase):
         paso = ventana.pasos[1]
         self.assertEqual(
             ventana.GetTitle(),
-            "Preparar Guyrapu, paso 2 de 3: Elige qué se lee")
+            "Preparar Guyrapu, paso 2 de 4: Elige qué se lee")
         self.assertEqual(paso.titulo, "Elige qué se lee")
         self.assertEqual(
             paso.frase,
@@ -368,13 +377,14 @@ class TestPrepararVentana(unittest.TestCase):
                          "Omitir enlaces al leer")
         self.assertEqual(paso.chk_guy.GetName(),
                          "Guy suena por su cuenta de vez en cuando")
-        self.assertIn("Paso 2 de 3", self.anunciar.call_args.args[0])
+        self.assertIn("Paso 2 de 4", self.anunciar.call_args.args[0])
 
         self._siguiente(ventana)
-        final = ventana.pasos[2]
+        self._siguiente(ventana)
+        final = ventana.pasos[3]
         self.assertEqual(
             ventana.GetTitle(),
-            "Preparar Guyrapu, paso 3 de 3: Preparación completada")
+            "Preparar Guyrapu, paso 4 de 4: Preparación completada")
         self.assertEqual(final.titulo, "Preparación completada")
         self.assertEqual(
             final.frase,
@@ -387,13 +397,14 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertIn("Omitir emojis en la lista y al leer: Sí", resumen)
         self.assertIn("Omitir enlaces al leer: Sí", resumen)
         self.assertIn("Guy suena por su cuenta de vez en cuando: Sí", resumen)
+        self.assertIn("Transmitir desde este equipo: No", resumen)
         self.assertIn("Preferencias", resumen)
         self.assertEqual(ventana.btn_siguiente.GetLabel(), "&Iniciar")
         self.assertEqual(ventana.btn_siguiente.GetName(), "Iniciar")
         self.assertFalse(ventana.btn_ahora_no.IsShown())
         self.assertTrue(ventana.btn_atras.IsShown())
         self.assertEqual(wx.Window.FindFocus(), final.txt_resumen)
-        self.assertIn("Paso 3 de 3", self.anunciar.call_args.args[0])
+        self.assertIn("Paso 4 de 4", self.anunciar.call_args.args[0])
 
     def test_p5_atras_conserva_lo_elegido_y_guarda_al_pasar(self):
         ventana = self._ventana()
@@ -422,17 +433,18 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(ini.get("guy", "sonidos"), "al_tocar")
         self._click(ventana.btn_atras)
         self.assertEqual(ventana._indice, 1)
-        self.assertIn("Paso 2 de 3", self.anunciar.call_args.args[0])
+        self.assertIn("Paso 2 de 4", self.anunciar.call_args.args[0])
         self.assertEqual(wx.Window.FindFocus(), lectura.chk_nombre)
         self.assertFalse(lectura.chk_nombre.GetValue())
         self.assertFalse(lectura.chk_emojis.GetValue())
         self._click(ventana.btn_atras)
         self.assertEqual(ventana._indice, 0)
-        self.assertIn("Paso 1 de 3", self.anunciar.call_args.args[0])
+        self.assertIn("Paso 1 de 4", self.anunciar.call_args.args[0])
         self.assertEqual(paso.cho_voz.GetSelection(), 0)
         self.assertEqual(paso.sp_velocidad.GetValue(), 75)
         self.assertEqual(wx.Window.FindFocus(), paso.cho_voz)
 
+        self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
         self._click(ventana.btn_siguiente)
@@ -632,6 +644,82 @@ class TestPrepararVentana(unittest.TestCase):
                     sonar.assert_called_once_with("aviso")
                 else:
                     sonar.assert_not_called()
+
+    def test_p1_paso_uso_va_despues_de_lectura_y_el_resumen_lo_dice(self):
+        ventana = self._ventana()
+        self._siguiente(ventana)
+        self._siguiente(ventana)
+        uso = ventana.pasos[2]
+        self.assertIsInstance(uso, preparar_uso.PasoUso)
+        self.assertEqual(
+            ventana.GetTitle(),
+            "Preparar Guyrapu, paso 3 de 4: Elige para qué lo usas")
+        self.assertEqual(uso.titulo, "Elige para qué lo usas")
+        self.assertEqual(uso.frase, "Se puede cambiar cuando quieras.")
+        self.assertEqual(uso.rad_uso.GetSelection(), 0)
+        uso.rad_uso.SetSelection(1)
+        evento = wx.CommandEvent(wx.EVT_RADIOBOX.typeId, uso.rad_uso.GetId())
+        evento.SetEventObject(uso.rad_uso)
+        uso.rad_uso.GetEventHandler().ProcessEvent(evento)
+        wx.Yield()
+        self.assertTrue(ventana._contexto.transmitir)
+        self._siguiente(ventana)
+        final = ventana.pasos[3]
+        self.assertIn("Transmitir desde este equipo: Sí",
+                      final.txt_resumen.GetValue())
+        self._click(ventana.btn_atras)
+        self.assertEqual(ventana.pasos[2].rad_uso.GetSelection(), 1)
+        self.assertTrue(ventana._contexto.transmitir)
+
+    def _probar_p2(self, transmitir, resultado=wx.ID_OK, obs=""):
+        visto = {}
+        with mock.patch.object(
+                preparar_ventana, "VentanaPreparar") as clase, \
+                mock.patch("guyrapu.ui.instalar_obs.abrir") as instalar, \
+                mock.patch("guyrapu.ui.obs_ventana.abrir_obs") as panel, \
+                mock.patch("guyrapu.obs.obs_lanzador.ruta_obs",
+                           return_value=obs):
+            ventana = clase.return_value
+            ventana._contexto = SimpleNamespace(transmitir=transmitir)
+            ventana.ShowModal.return_value = resultado
+            ventana.Destroy.side_effect = lambda: visto.setdefault(
+                "destroy", True)
+            instalar.side_effect = lambda *a, **k: visto.setdefault(
+                "instalar", True)
+            panel.side_effect = lambda *a, **k: visto.setdefault(
+                "panel", True)
+            self.frame.txt_url.reset_mock()
+            preparar_ventana.abrir(self.frame)
+        return visto, instalar, panel
+
+    def test_p2_con_transmitir_y_sin_obs_instala_al_terminar(self):
+        visto, instalar, panel = self._probar_p2(True)
+        instalar.assert_called_once_with(self.frame, empezar=True)
+        panel.assert_not_called()
+        self.assertEqual(visto, {"destroy": True, "instalar": True})
+        self.frame.txt_url.SetFocus.assert_not_called()
+
+    def test_p2_con_transmitir_y_obs_instalado_abre_perfiles(self):
+        visto, instalar, panel = self._probar_p2(
+            True, obs="C:\\OBS\\obs64.exe")
+        panel.assert_called_once_with(
+            self.frame, self.frame,
+            pestana=obs_ventana.PESTANA_PERFILES, preparar=True)
+        instalar.assert_not_called()
+        self.assertEqual(visto, {"destroy": True, "panel": True})
+
+    def test_p2_cerrar_sin_empezar_no_instala_nada(self):
+        visto, instalar, panel = self._probar_p2(
+            True, resultado=wx.ID_CANCEL, obs="")
+        instalar.assert_not_called()
+        panel.assert_not_called()
+        self.assertEqual(visto, {"destroy": True})
+
+    def test_p2_sin_transmitir_enfoca_el_enlace_como_siempre(self):
+        visto, instalar, panel = self._probar_p2(False)
+        instalar.assert_not_called()
+        panel.assert_not_called()
+        self.frame.txt_url.SetFocus.assert_called_once_with()
 
     def test_entra_en_una_pantalla_de_768_y_alto_contraste_sin_franja(self):
         ventana = self._ventana()

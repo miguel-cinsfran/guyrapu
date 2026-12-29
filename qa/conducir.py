@@ -94,13 +94,13 @@ from escenarios_comandos import escenario_comandos  # noqa: E402
 # Cada modulo de interfaz con el escenario que lo recorre. Los `gui*.py` NO se
 # listan aca: se descubren del disco en `superficies_sin_escenario`, y esa es
 # toda la gracia. Una lista escrita a mano solo caza lo que alguien se acordo
-# de anotar, y el 25/08/2026 eso ya dejo dos escenarios registrados fuera de la
-# corrida completa sin que nadie avisara. Descubriendo, un `gui_algo.py` nuevo
-# sin escenario detiene la corrida y queda nombrado.
+# de anotar. Descubriendo, un `gui_algo.py` nuevo sin escenario detiene la
+# corrida y queda nombrado.
 #
 # `reproductor.py` e `iconos.py` van a mano porque dibujan interfaz y no se
 # llaman `gui*`: sin ellos el descubrimiento miraria para otro lado.
-from superficies import SIN_ESCENARIO, SUPERFICIES  # noqa: E402
+import superficies  # noqa: E402
+import superficies_sin_escena  # noqa: E402
 
 
 # Un modulo de `guyrapu/ui/` o de `guyrapu/player/` dibuja interfaz si crea o
@@ -156,9 +156,9 @@ def superficies_sin_escenario() -> list[str]:
             "quedaría en verde sin recorrer nada")
     huerfanos = []
     for nombre in sorted(modulos):
-        if nombre in SIN_ESCENARIO:
+        if nombre in superficies_sin_escena.SIN_ESCENARIO:
             continue
-        escenario = SUPERFICIES.get(nombre)
+        escenario = superficies.SUPERFICIES.get(nombre)
         if escenario is None or escenario not in ESCENARIOS:
             huerfanos.append(nombre)
     return huerfanos

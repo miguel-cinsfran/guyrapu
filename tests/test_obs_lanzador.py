@@ -330,8 +330,8 @@ class AsegurarObsTest(unittest.TestCase):
                          hubo_cierre_incorrecto=lambda: False)
         self.assertEqual(
             str(contexto.exception),
-            "OBS no está instalado en este equipo. Instálalo desde "
-            "obsproject.com y vuelve a intentarlo.")
+            "OBS no está instalado en este equipo. Instálalo desde el menú "
+            "OBS y vuelve a intentarlo.")
         abrir.assert_not_called()
         self.assertFalse(any("Abriendo" in str(llamada)
                              for llamada in anuncia.call_args_list))

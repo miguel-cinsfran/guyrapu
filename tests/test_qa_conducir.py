@@ -24,6 +24,8 @@ import banco_app  # noqa: E402
 import banco_auditoria  # noqa: E402
 import escenarios_app  # noqa: E402
 import escenarios_obs  # noqa: E402
+import superficies  # noqa: E402
+from superficies_sin_escena import SIN_ESCENARIO  # noqa: E402
 from guyrapu.core import idioma  # noqa: E402
 
 
@@ -83,7 +85,7 @@ class TestSuperficiesQa(unittest.TestCase):
     def test_cada_clave_de_superficies_existe_en_el_disco(self):
         raiz = Path(__file__).resolve().parent.parent
         faltan = [
-            nombre for nombre in conducir.SUPERFICIES
+            nombre for nombre in superficies.SUPERFICIES
             if not (raiz / "guyrapu" / "ui" / nombre).is_file()
             and not (raiz / "guyrapu" / "player" / nombre).is_file()
         ]
@@ -92,7 +94,7 @@ class TestSuperficiesQa(unittest.TestCase):
     def test_cada_clave_de_sin_escenario_existe_en_el_disco(self):
         raiz = Path(__file__).resolve().parent.parent
         faltan = [
-            nombre for nombre in conducir.SIN_ESCENARIO
+            nombre for nombre in SIN_ESCENARIO
             if not (raiz / "guyrapu" / "ui" / nombre).is_file()
             and not (raiz / "guyrapu" / "player" / nombre).is_file()
             and not (raiz / "qa" / nombre).is_file()
@@ -100,29 +102,33 @@ class TestSuperficiesQa(unittest.TestCase):
         self.assertEqual(faltan, [])
 
     def test_ningun_modulo_esta_en_superficies_y_en_sin_escenario(self):
-        repetidos = sorted(set(conducir.SUPERFICIES)
-                           & set(conducir.SIN_ESCENARIO))
+        repetidos = sorted(
+            set(superficies.SUPERFICIES) & set(SIN_ESCENARIO))
         self.assertEqual(repetidos, [])
+
+    def test_paleta_conserva_su_escena(self):
+        self.assertEqual(superficies.SUPERFICIES.get("paleta.py"),
+                         "actualizaciones")
 
     def test_declara_los_modulos_de_interfaz_de_la_musica(self):
         for nombre in ("musica_ventana.py", "musica_ventana_acciones.py",
                        "musica_filtros.py", "musica_menus.py",
                        "musica_dialogo_enlace.py"):
-            self.assertEqual(conducir.SUPERFICIES.get(nombre), "musica")
+            self.assertEqual(superficies.SUPERFICIES.get(nombre), "musica")
 
     def test_declara_los_modulos_de_interfaz_de_la_ia(self):
         for nombre in ("ia_ventana.py", "ia_agregar_captura.py",
                        "ia_consulta_rapida.py"):
-            self.assertEqual(conducir.SUPERFICIES.get(nombre), "ia")
+            self.assertEqual(superficies.SUPERFICIES.get(nombre), "ia")
 
     def test_declara_la_pestana_de_eventos_de_restream(self):
         self.assertEqual(
-            conducir.SUPERFICIES.get("restream_pagina_eventos.py"),
+            superficies.SUPERFICIES.get("restream_pagina_eventos.py"),
             "restream")
 
     def test_declara_el_cuadro_de_la_prueba_de_conexion(self):
         self.assertEqual(
-            conducir.SUPERFICIES.get("dialogo_prueba_conexion.py"),
+            superficies.SUPERFICIES.get("dialogo_prueba_conexion.py"),
             "escena")
 
 

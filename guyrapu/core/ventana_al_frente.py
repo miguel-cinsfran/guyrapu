@@ -10,6 +10,7 @@ Fuera de Windows no hay ventana que leer.
 from __future__ import annotations
 
 import ctypes
+import os
 import sys
 from ctypes import wintypes
 from dataclasses import dataclass
@@ -52,6 +53,14 @@ def ventana_al_frente() -> VentanaAlFrente | None:
     except Exception as error:
         logger.debug("no se pudo leer la ventana en primer plano: %s", error)
         return None
+
+
+def guyrapu_al_frente() -> bool:
+    """True si la ventana en primer plano es de este proceso."""
+    ventana = ventana_al_frente()
+    if ventana is None:
+        return False
+    return ventana.pid == os.getpid()
 
 
 def sigue_viva(identificador) -> bool:

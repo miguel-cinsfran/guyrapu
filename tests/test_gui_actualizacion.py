@@ -448,6 +448,33 @@ class TestAcabado(unittest.TestCase):
         self.assertFalse(dialogo.estampa.AcceptsFocusFromKeyboard())
         self.assertFalse(dialogo.estampa.AcceptsFocusRecursively())
 
+    def test_accion_principal_deja_secundario_el_cierre_con_foco_previo(self):
+        dialogo = self._dialogo()
+        self._mostrar(dialogo)
+        dialogo.btn_cerrar.SetFocus()
+        wx.Yield()
+        dialogo.ofrecer_accion("&Instalar OBS", lambda: None)
+        wx.Yield()
+        self.assertEqual(dialogo.btn_accion.GetBackgroundColour(),
+                         tema._T.primary)
+        self.assertEqual(dialogo.btn_cerrar.GetBackgroundColour(),
+                         tema._T.btn)
+
+    def test_con_alto_contraste_ofrecer_accion_no_repinta_el_cierre(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            dialogo = self._dialogo()
+            self._mostrar(dialogo)
+            dialogo.btn_cerrar.SetFocus()
+            wx.Yield()
+            antes_accion = dialogo.btn_accion.GetBackgroundColour()
+            antes_cierre = dialogo.btn_cerrar.GetBackgroundColour()
+            dialogo.ofrecer_accion("&Instalar OBS", lambda: None)
+            wx.Yield()
+        self.assertEqual(dialogo.btn_accion.GetBackgroundColour(),
+                         antes_accion)
+        self.assertEqual(dialogo.btn_cerrar.GetBackgroundColour(),
+                         antes_cierre)
+
     def test_p5_botones_abajo_a_la_derecha_y_su_texto_entra(self):
         dialogo = self._dialogo()
         dialogo.notas("Una novedad.")

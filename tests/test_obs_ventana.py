@@ -541,5 +541,103 @@ class TestFranjaEnVentana(unittest.TestCase):
         return nombres
 
 
+class TestPrepararPerfilesAlAbrir(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+
+    @classmethod
+    def tearDownClass(cls):
+        del cls.app
+
+    def _abrir(self, preparar, antes_de_terminar=None):
+        from tests.test_gui_transmision import GestorFalso
+
+        principal = SimpleNamespace(_config={"obs_microfono": "Mic/Aux"})
+        with mock.patch.object(
+                panel_obs.VentanaObs, "_en_hilo") as en_hilo, \
+                mock.patch.object(panel_obs.OperacionesObs, "en_hilo"), \
+                mock.patch.object(
+                    panel_obs.obs_lanzador, "asegurar_obs",
+                    lambda probar, al_anunciar=None, parada=None: probar()), \
+                mock.patch.object(panel_obs, "anunciar"):
+            ventana = panel_obs.VentanaObs(
+                None, principal, gestor=GestorFalso(),
+                pestana=panel_obs.PESTANA_PERFILES, preparar=preparar)
+            self.addCleanup(destruir, ventana)
+            ventana.Show()
+            self.addCleanup(ventana.Hide)
+            wx.Yield()
+            funcion, al_terminar = en_hilo.call_args.args
+            datos = funcion()
+            if antes_de_terminar is not None:
+                antes_de_terminar(ventana)
+            with mock.patch.object(
+                    ventana._pagina_perfiles,
+                    "preparar_perfiles") as preparar_perfiles:
+                al_terminar(datos)
+                ventana._preparar_perfiles_prueba = preparar_perfiles
+                ventana._datos_prueba = datos
+        return ventana
+
+    def _renglones(self, ventana):
+        return [hijo.GetName() for hijo in ventana._franja.GetChildren()
+                if isinstance(hijo, wx.StaticText)]
+
+    def test_preparar_true_llama_una_vez_a_preparar_perfiles(self):
+        ventana = self._abrir(True)
+        ventana._preparar_perfiles_prueba.assert_called_once_with()
+
+    def test_preparar_falso_no_llama_a_preparar_perfiles(self):
+        ventana = self._abrir(False)
+        ventana._preparar_perfiles_prueba.assert_not_called()
+
+    def test_preparar_espera_a_que_termine_la_carga_en_vuelo(self):
+        ventana = self._abrir(False)
+        preparar = mock.Mock()
+        ventana._pagina_perfiles.preparar_perfiles = preparar
+        ventana._preparar = True
+        ventana._operaciones.en_vuelo = True
+        with mock.patch.object(panel_obs.OperacionesObs, "en_hilo"), \
+                mock.patch.object(
+                    panel_obs.obs_preparar.wx, "CallLater") as llamar:
+            ventana._inicial_cargada(ventana._datos_prueba)
+            preparar.assert_not_called()
+            llamar.assert_called_once()
+            self.assertEqual(llamar.call_args.args[0], 50)
+            self.assertFalse(ventana._preparar)
+            funcion = llamar.call_args.args[1]
+            argumentos = llamar.call_args.args[2:]
+        ventana._operaciones.en_vuelo = False
+        funcion(*argumentos)
+        preparar.assert_called_once_with()
+
+    def test_preparar_funciona_si_cambian_de_pestana_durante_la_carga(self):
+        def cambiar_de_pestana(ventana):
+            ventana.nb.SetSelection(panel_obs.PESTANA_GENERAL)
+
+        ventana = self._abrir(
+            True, antes_de_terminar=cambiar_de_pestana)
+        self.assertEqual(ventana.nb.GetSelection(),
+                         panel_obs.PESTANA_GENERAL)
+        ventana._preparar_perfiles_prueba.assert_called_once_with()
+        self.assertIn("Sin transmitir", self._renglones(ventana))
+        self.assertEqual(ventana._franja._tono, banda.NORMAL)
+
+    def test_abrir_obs_pasa_preparar_a_la_ventana(self):
+        with mock.patch.object(panel_obs, "VentanaObs") as clase:
+            dialogo = clase.return_value
+            dialogo.ShowModal.return_value = wx.ID_CANCEL
+            panel_obs.abrir_obs(
+                "padre", "principal",
+                pestana=panel_obs.PESTANA_PERFILES, preparar=True)
+        clase.assert_called_once_with(
+            "padre", "principal", None, panel_obs.PESTANA_PERFILES,
+            preparar=True)
+        dialogo.ShowModal.assert_called_once_with()
+        dialogo.Destroy.assert_called_once_with()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -23,10 +23,11 @@ from tests.pseudo_prueba import con_pseudo
 from tests.ventanas_prueba import app_de_prueba, destruir
 from guyrapu.ui import chat_acciones
 from guyrapu.ui import gui
+from guyrapu.ui import menu_obs
 from guyrapu.ui.gui_menu import FILTROS
 
 
-def _construir_lista(accel=None, con_frame=False):
+def _construir_lista(accel=None, con_frame=False, ruta_obs=""):
     """Llama a `_build_menubar` con dobles y devuelve la lista ordenada."""
     barra = []
 
@@ -74,7 +75,9 @@ def _construir_lista(accel=None, con_frame=False):
         frame._accel.side_effect = accel
     frame._config = {"mostrar_botones_reproductor": True}
     with mock.patch.object(gui.wx, "Menu", side_effect=crear_menu), \
-            mock.patch.object(gui.wx, "MenuBar", side_effect=crear_barra):
+            mock.patch.object(gui.wx, "MenuBar", side_effect=crear_barra), \
+            mock.patch.object(menu_obs.obs_lanzador, "ruta_obs",
+                              return_value=ruta_obs):
         gui.VentanaPrincipal._build_menubar(frame)
     lista = []
     for titulo, menu in barra:
@@ -191,6 +194,7 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&Transmisión", "Transm&itir en directo…", ANY, "normal"),
             ("&Transmisión", "Re&stream…", ANY, "normal"),
             ("&Transmisión", "&Grabar también al transmitir", ANY, "check"),
+            ("&OBS", "Insta&lar OBS…", ANY, "normal"),
             ("&OBS", "Panel de &OBS…", ANY, "normal"),
             ("&OBS", "Volver a aplicar el &diseño", ANY, "normal"),
             ("&OBS", "Iniciar o detener g&rabación", ANY, "normal"),
@@ -889,14 +893,14 @@ class TestCableadoRestream(unittest.TestCase):
         self.assertIs(frame, abrir.call_args.args[0])
 
 
-def _entradas_de(menu):
+def _entradas_de(menu, ruta_obs=""):
     from guyrapu.core import config as cfg
 
     def accel(accion):
         valor = cfg.ATAJOS_DEFAULTS.get(accion, "")
         return ("\t" + gui._fmt_accel(valor)) if valor else ""
 
-    _, lista = _construir_lista(accel)
+    _, lista = _construir_lista(accel, ruta_obs=ruta_obs)
     return [fila for fila in lista if fila[0] == menu]
 
 
@@ -992,6 +996,7 @@ class TestMenuObs(unittest.TestCase):
     def test_contenido_en_orden(self):
         ANY = gui.wx.ID_ANY
         self.assertEqual([
+            ("&OBS", "Insta&lar OBS…", ANY, "normal"),
             ("&OBS", "Panel de &OBS…	Ctrl+Shift+O", ANY, "normal"),
             ("&OBS", "Volver a aplicar el &diseño	Ctrl+Alt+Shift+D",
              ANY, "normal"),
@@ -1033,6 +1038,79 @@ class TestMenuObs(unittest.TestCase):
     def test_elegir_microfono_no_esta_en_ningun_menu(self):
         _, lista = _construir_lista()
         self.assertFalse(any("Elegir micrófono" in fila[1] for fila in lista))
+
+    def test_instalar_obs_va_primero_solo_sin_obs_instalado(self):
+        sin_obs = _entradas_de("&OBS")
+        self.assertEqual(sin_obs[0],
+                         ("&OBS", "Insta&lar OBS…", gui.wx.ID_ANY, "normal"))
+        letras = [texto[texto.index("&") + 1].lower()
+                  for _menu, texto, _dato, _tipo in sin_obs
+                  if texto != "---" and "&" in texto]
+        self.assertEqual(letras.count("l"), 1)
+        self.assertEqual(len(letras), len(set(letras)))
+        con_obs = _entradas_de("&OBS", ruta_obs="C:\\OBS\\obs64.exe")
+        self.assertFalse(any("Instalar OBS" in fila[1]
+                             for fila in con_obs))
+
+    def test_instalar_obs_desaparece_al_abrir_el_menu_ya_instalado(self):
+        def abrir_con(ruta, frame):
+            item = mock.Mock()
+            frame.mi_obs_instalar = item
+            frame._consultando_micro = False
+            menu = mock.Mock()
+            evento = mock.Mock()
+            evento.GetMenu.return_value = menu
+            with mock.patch.object(menu_obs.obs_lanzador, "ruta_obs",
+                                   return_value=ruta), \
+                    mock.patch.object(menu_obs.diagnostico, "crear_hilo"):
+                menu_obs._al_abrir_obs(frame, menu, evento)
+            return frame, item, menu
+
+        frame = mock.Mock()
+        frame_instalado, item, menu = abrir_con(
+            "C:\\OBS\\obs64.exe", frame)
+        menu.Remove.assert_called_once_with(item)
+        self.assertIsNone(frame_instalado.mi_obs_instalar)
+
+        rotor = mock.Mock()
+        frame2, item2, menu2 = abrir_con("", rotor)
+        menu2.Remove.assert_not_called()
+        self.assertIs(frame2.mi_obs_instalar, item2)
+
+
+class TestCableadoInstalarObs(unittest.TestCase):
+    """Elegir Instalar OBS llama al comando único de la ventana."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+
+    @classmethod
+    def tearDownClass(cls):
+        del cls.app
+
+    def test_elegir_instalar_obs_abre_la_ventana(self):
+        from guyrapu.ui import instalar_obs
+
+        frame = wx.Frame(None)
+        self.addCleanup(destruir, frame)
+        frame._accel = lambda _accion: ""
+        frame._bind_menu = gui.VentanaPrincipal._bind_menu.__get__(frame)
+        frame._config = {"avisar_sobrecarga": True}
+        frame._on_obs_micro = mock.Mock()
+        frame._alternar_aviso_sobrecarga = mock.Mock()
+        barra = wx.MenuBar()
+        with mock.patch.object(instalar_obs, "abrir") as abrir, \
+                mock.patch.object(menu_obs.obs_lanzador, "ruta_obs",
+                                  return_value=""), \
+                mock.patch.object(menu_obs.wx, "CallAfter",
+                                  side_effect=lambda fn, *a: fn(*a)):
+            menu_obs.construir(frame, barra)
+            frame.SetMenuBar(barra)
+            evento = wx.CommandEvent(
+                wx.EVT_MENU.typeId, frame.mi_obs_instalar.GetId())
+            frame.GetEventHandler().ProcessEvent(evento)
+        abrir.assert_called_once_with(frame)
 
 
 class TestCableadoPanelObs(unittest.TestCase):

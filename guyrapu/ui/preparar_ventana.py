@@ -268,7 +268,18 @@ def abrir(frame, con_sonido: bool = False):
     finally:
         ventana.Destroy()
     if resultado == wx.ID_OK:
-        try:
-            frame.txt_url.SetFocus()
-        except Exception as exc:
-            logger.debug("no se pudo enfocar el campo de dirección: %s", exc)
+        if ventana._contexto.transmitir:
+            from guyrapu.obs import obs_lanzador
+            from guyrapu.ui import instalar_obs, obs_ventana
+
+            if obs_lanzador.ruta_obs():
+                obs_ventana.abrir_obs(
+                    frame, frame, pestana=obs_ventana.PESTANA_PERFILES,
+                    preparar=True)
+            else:
+                instalar_obs.abrir(frame, empezar=True)
+        else:
+            try:
+                frame.txt_url.SetFocus()
+            except Exception as exc:
+                logger.debug("no se pudo enfocar el campo de dirección: %s", exc)

@@ -268,7 +268,7 @@ def asegurar_obs(probar_conexion, al_anunciar=None, parada=None,
     ruta = buscar()
     if not ruta:
         raise ObsNoInstalado(_("OBS no está instalado en este equipo. "
-                               "Instálalo desde obsproject.com y vuelve a "
+                               "Instálalo desde el menú OBS y vuelve a "
                                "intentarlo."))
     modo_seguro = _modo_seguro_pendiente(hubo_cierre_incorrecto, borrar_cierre)
     if al_anunciar is not None:

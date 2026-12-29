@@ -243,6 +243,7 @@ class DialogoActualizacion(wx.Dialog):
             wx.EVT_BUTTON, lambda _event: self._accion())
         self.btn_accion.Show()
         tema.boton_principal(self.btn_accion)
+        tema.boton_secundario(self.btn_cerrar)
         self._ajustar_botones()
         self._reajustar()
         try:

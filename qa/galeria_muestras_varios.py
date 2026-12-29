@@ -166,6 +166,22 @@ _registrar("formato", "DialogoFormato", "con_datos", _formato)
 _registrar("redactar", "DialogoRedactar", "con_datos", _redactar)
 
 
+def _instalar_obs(datos):
+    import wx
+    from unittest import mock
+
+    from galeria_muestras_chat import destruir
+    from guyrapu.obs import obs_lanzador
+    from guyrapu.ui import instalar_obs
+
+    datos.pila.enter_context(mock.patch.object(
+        obs_lanzador, "ruta_obs", return_value=""))
+    marco = wx.Frame(None)
+    datos.pila.callback(destruir, marco)
+    instalar_obs.abrir(marco, empezar=False)
+    return marco._ventana_instalar_obs
+
+
 def _preparar_paso(datos, indice):
     from types import SimpleNamespace
 
@@ -190,6 +206,8 @@ def _preparar_paso(datos, indice):
     datos.pila.enter_context(mock.patch.object(
         preparar_ventana, "anunciar", mock.Mock()))
     datos.pila.enter_context(mock.patch(
+        "guyrapu.obs.obs_lanzador.ruta_obs", return_value=""))
+    datos.pila.enter_context(mock.patch(
         "guyrapu.ui.gui_aplicar_preferencias.leer_ajuste",
         side_effect=lambda _frame, entrada: configuracion.get(
             entrada.en_memoria, "")))
@@ -199,9 +217,13 @@ def _preparar_paso(datos, indice):
     return ventana
 
 
+_registrar("instalar_obs", "DialogoActualizacion", "pregunta_inicial",
+           _instalar_obs)
 _registrar("preparar_voz", "VentanaPreparar", "paso_voz",
            lambda datos: _preparar_paso(datos, 0))
 _registrar("preparar_lectura", "VentanaPreparar", "paso_lectura",
            lambda datos: _preparar_paso(datos, 1))
-_registrar("preparar_final", "VentanaPreparar", "paso_final",
+_registrar("preparar_uso", "VentanaPreparar", "paso_uso",
            lambda datos: _preparar_paso(datos, 2))
+_registrar("preparar_final", "VentanaPreparar", "paso_final",
+           lambda datos: _preparar_paso(datos, 3))

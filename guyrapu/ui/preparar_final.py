@@ -109,6 +109,8 @@ class PasoFinal:
                 valor=self._si_no(bool(self._leer("texto", "eliminar_urls")))),
             _("Guy suena por su cuenta de vez en cuando: {valor}").format(
                 valor=self._si_no(str(self._leer("guy", "sonidos")) == "todo")),
+            _("Transmitir desde este equipo: {valor}").format(
+                valor=self._si_no(self._contexto.transmitir)),
             _(CAMBIO),
         ]
         self._lineas = len(lineas)

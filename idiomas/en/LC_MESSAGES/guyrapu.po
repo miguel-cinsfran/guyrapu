@@ -9248,14 +9248,6 @@ msgstr "Waiting for OBS to finish starting."
 msgid "No se pudo abrir OBS."
 msgstr "Could not open OBS."
 
-#: guyrapu/obs/obs_lanzador.py
-msgid ""
-"OBS no está instalado en este equipo. Instálalo desde obsproject.com y "
-"vuelve a intentarlo."
-msgstr ""
-"OBS is not installed on this computer. Install it from obsproject.com and "
-"try again."
-
 #: guyrapu/obs/obs_prevuelo.py
 msgid "navegador"
 msgstr "browser"
@@ -21978,4 +21970,119 @@ msgstr[1] "{n} downloads waiting"
 #: guyrapu/downloads/resumen_descargas.py
 msgid "Sin descargas en curso"
 msgstr "No downloads in progress"
+
+#: guyrapu/obs/obs_lanzador.py
+msgid ""
+"OBS no está instalado en este equipo. Instálalo desde el menú OBS y vuelve "
+"a intentarlo."
+msgstr ""
+"OBS is not installed on this computer. Install it from the OBS menu and try"
+" again."
+
+#: guyrapu/ui/instalar_obs.py
+msgid "Instalar OBS"
+msgstr "Install OBS"
+
+#. Traductores: {megas} es el peso de la descarga en megabytes.
+#: guyrapu/ui/instalar_obs.py
+#, python-brace-format
+msgid ""
+"OBS no está instalado. Guyrapu lo descarga de su sitio oficial, lo instala "
+"y lo deja configurado. La descarga pesa {megas} MB y Windows va a pedir "
+"permiso una vez."
+msgstr ""
+"OBS is not installed. Guyrapu downloads it from its official site, installs"
+" it, and sets it up. The download is {megas} MB and Windows will ask for "
+"permission once."
+
+#: guyrapu/ui/instalar_obs.py
+msgid "OBS ya está instalado."
+msgstr "OBS is already installed."
+
+#: guyrapu/ui/instalar_obs.py
+msgid "Descargando OBS."
+msgstr "Downloading OBS."
+
+#. Traductores: {porcentaje} es el avance de 0 a 100.
+#: guyrapu/ui/instalar_obs.py
+#, python-brace-format
+msgid "Descargando OBS: {porcentaje} por ciento"
+msgstr "Downloading OBS: {porcentaje} percent"
+
+#: guyrapu/ui/instalar_obs.py
+msgid "Windows va a pedir permiso para instalar OBS. Acéptalo para seguir."
+msgstr "Windows will ask for permission to install OBS. Accept it to continue."
+
+#: guyrapu/ui/instalar_obs.py
+msgid "OBS está listo para instalarse. Falta tu permiso."
+msgstr "OBS is ready to install. Your permission is missing."
+
+#: guyrapu/ui/instalar_obs.py
+msgid "Instalando OBS. Puede tardar unos minutos."
+msgstr "Installing OBS. This may take a few minutes."
+
+#: guyrapu/ui/instalar_obs.py
+msgid "Abriendo OBS para comprobar que responde."
+msgstr "Opening OBS to check that it responds."
+
+#: guyrapu/ui/instalar_obs.py
+msgid ""
+"OBS está instalado y responde. Falta crear los perfiles, con la mejor "
+"configuración para este equipo."
+msgstr ""
+"OBS is installed and responds. Next, create the profiles with the best "
+"settings for this computer."
+
+#: guyrapu/ui/instalar_obs.py
+msgid "&Instalar OBS"
+msgstr "&Install OBS"
+
+#: guyrapu/ui/instalar_obs.py
+msgid "&Crear perfiles"
+msgstr "&Create profiles"
+
+#: guyrapu/ui/instalar_obs.py
+msgid "No se pudo instalar OBS. Vuelve a intentarlo."
+msgstr "Could not install OBS. Try again."
+
+#: guyrapu/ui/menu_obs.py
+msgid "Insta&lar OBS…"
+msgstr "Insta&ll OBS…"
+
+#: guyrapu/ui/preparar_final.py
+#, python-brace-format
+msgid "Transmitir desde este equipo: {valor}"
+msgstr "Broadcast from this computer: {valor}"
+
+#: guyrapu/ui/preparar_uso.py
+msgid "Elige para qué lo usas"
+msgstr "Choose what you use it for"
+
+#: guyrapu/ui/preparar_uso.py
+msgid "Se puede cambiar cuando quieras."
+msgstr "You can change this at any time."
+
+#: guyrapu/ui/preparar_uso.py
+msgid "Para qué lo usas"
+msgstr "What you use it for"
+
+#: guyrapu/ui/preparar_uso.py
+msgid "&Leer chat"
+msgstr "&Read chat"
+
+#: guyrapu/ui/preparar_uso.py
+msgid "Leer chat y &transmitir desde este equipo"
+msgstr "Read chat and &broadcast from this computer"
+
+#: guyrapu/ui/preparar_uso.py
+msgid "No hace falta nada más."
+msgstr "Nothing else is needed."
+
+#: guyrapu/ui/preparar_uso.py
+msgid "OBS ya está instalado. Al terminar se crean los perfiles."
+msgstr "OBS is already installed. The profiles will be created when you finish."
+
+#: guyrapu/ui/preparar_uso.py
+msgid "Al terminar, Guyrapu instala OBS."
+msgstr "When you finish, Guyrapu installs OBS."
 
