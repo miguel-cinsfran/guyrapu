@@ -381,6 +381,12 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertIn("Paso 2 de 4", self.anunciar.call_args.args[0])
 
         self._siguiente(ventana)
+        foco_al_renombrar = []
+        poner = ventana._poner_etiqueta
+        ventana._poner_etiqueta = lambda boton, etiqueta: (
+            foco_al_renombrar.append(wx.Window.FindFocus()),
+            poner(boton, etiqueta))
+        ventana.btn_siguiente.SetFocus()
         self._siguiente(ventana)
         final = ventana.pasos[3]
         self.assertEqual(
@@ -405,6 +411,7 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertFalse(ventana.btn_ahora_no.IsShown())
         self.assertTrue(ventana.btn_atras.IsShown())
         self.assertEqual(wx.Window.FindFocus(), final.txt_resumen)
+        self.assertEqual(foco_al_renombrar, [final.txt_resumen])
         self.assertEqual(
             ficha_lectura.leer_msaa(final.txt_resumen.GetHandle())["nombre"],
             "Resumen")

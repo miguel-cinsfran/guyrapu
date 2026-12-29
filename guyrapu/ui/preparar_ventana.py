@@ -153,13 +153,14 @@ class VentanaPreparar(wx.Dialog):
         self.btn_atras.Show(indice > 0)
         self.btn_ahora_no.Show(not ultimo)
         self._acomodar_separacion_pie(ultimo)
+        # Primero el foco: NVDA dice el nombre nuevo del botón que lo tiene.
+        self._enfocar_paso()
         etiqueta = _("&Iniciar") if ultimo else _("&Siguiente")
         if etiqueta != self._etiqueta_siguiente:
             self._poner_etiqueta(self.btn_siguiente, etiqueta)
             self._etiqueta_siguiente = etiqueta
         self._cuerpo.Layout()
         self._derecha.Layout()
-        self._enfocar_paso()
         if anunciar_ahora:
             anunciar(self._texto_anuncio(paso, indice))
 
