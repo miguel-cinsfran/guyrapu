@@ -24,7 +24,7 @@ from guyrapu.core import config
 from guyrapu.ui import gui_preferencias
 from guyrapu.ui import interaccion_ventana
 from guyrapu.ui import paleta, preferencias_ia, preferencias_ia_clave, tema
-from guyrapu.ui.skin import iconos_categorias
+from guyrapu.ui.skin import categorias, iconos_categorias
 from guyrapu.ui.tema import _T
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
@@ -78,6 +78,38 @@ def _capturar(control):
 
 def _rect(imagen):
     return wx.Rect(0, 0, imagen.GetWidth(), imagen.GetHeight())
+
+
+def _rect_pintado(lista, indice):
+    """El rectángulo que debería ocupar una fila según el reparto pedido."""
+    datos = categorias._datos(lista)
+    familias = []
+    for numero in range(lista.GetItemCount()):
+        meta = datos.get(lista.GetItemText(numero))
+        familias.append(meta[1] if meta else None)
+    fila = lista.FromDIP(24 if len(familias) > 12 else 36)
+    aire = lista.FromDIP(6)
+    linea = lista.FromDIP(1)
+    y = lista.FromDIP(12)
+    anterior = None
+    for numero, familia in enumerate(familias):
+        if (numero and anterior is not None and familia is not None
+                and familia != anterior):
+            y += 2 * aire + linea
+        if numero == indice:
+            return wx.Rect(0, y, lista.GetClientSize().width, fila)
+        y += fila
+        anterior = familia
+    raise IndexError(indice)
+
+
+def _clic(lista, y):
+    evento = wx.MouseEvent(wx.wxEVT_LEFT_DOWN)
+    evento.SetX(lista.FromDIP(60))
+    evento.SetY(y)
+    evento.SetEventObject(lista)
+    lista.GetEventHandler().ProcessEvent(evento)
+    wx.Yield()
 
 
 class _ConDialogo(unittest.TestCase):
@@ -138,18 +170,31 @@ class TestColumnaDeCategorias(_ConDialogo):
                         "sin icono en rail_dim")
         self.assertTrue(_hay_color(imagen, completo, _T.rail_t, 2),
                         "sin texto en rail_t")
-        fila = lista.GetItemRect(1)
+        fila = _rect_pintado(lista, 1)
         icono = wx.Rect(fila.x + lista.FromDIP(14), fila.y,
                         lista.FromDIP(18), fila.height)
         texto = wx.Rect(fila.x + lista.FromDIP(42), fila.y,
                         max(1, fila.width - lista.FromDIP(42)), fila.height)
         self.assertTrue(_hay_color(imagen, icono, _T.rail_dim, 2))
         self.assertTrue(_hay_color(imagen, texto, _T.rail_t, 2))
-        elegida = lista.GetItemRect(0)
+        elegida = _rect_pintado(lista, 0)
         self.assertTrue(_hay_color(imagen, elegida, _T.rail_on, 2))
         icono_elegido = wx.Rect(elegida.x + lista.FromDIP(14), elegida.y,
                                 lista.FromDIP(18), elegida.height)
         self.assertTrue(_hay_color(imagen, icono_elegido, _T.rail_t, 2))
+
+    def test_p1_la_primera_categoria_queda_a_doce_pixeles_del_borde(self):
+        _dialogo, lista = self._lista()
+        lista.Select(0)
+        imagen = _capturar(lista)
+        primera = _rect_pintado(lista, 0)
+        self.assertEqual(primera.y, lista.FromDIP(12))
+        centro = lista.GetClientSize().width // 2
+        self.assertTrue(_cercano(
+            _pixel(imagen, centro, primera.y - 1), _rgb(_T.rail), 4))
+        self.assertTrue(_cercano(
+            _pixel(imagen, centro, primera.y + lista.FromDIP(8)),
+            _rgb(_T.rail_on), 4))
 
     def test_p1_en_oscuro_usa_los_colores_oscuros(self):
         self.addCleanup(tema.usar_paleta, False)
@@ -179,8 +224,8 @@ class TestColumnaDeCategorias(_ConDialogo):
         ancho = lista.GetClientSize().width
         for indice in indices:
             with self.subTest(fila=indice):
-                fila = lista.GetItemRect(indice)
-                y = fila.y
+                fila = _rect_pintado(lista, indice)
+                y = fila.y - lista.FromDIP(6) - lista.FromDIP(1)
                 self.assertTrue(_cercano(
                     _pixel(imagen, ancho - lista.FromDIP(16), y),
                     _rgb(_T.rail_on), 4),
@@ -189,6 +234,12 @@ class TestColumnaDeCategorias(_ConDialogo):
                     _pixel(imagen, lista.FromDIP(8), y),
                     _rgb(_T.rail), 4),
                     f"la línea invade el costado en la fila {indice}")
+                for delta in (-1, -2, -3, -4, -5, -6, 1, 2, 3, 4, 5, 6):
+                    self.assertFalse(_cercano(
+                        _pixel(imagen, ancho - lista.FromDIP(16),
+                               y + lista.FromDIP(delta)),
+                        _rgb(_T.rail_on), 4),
+                        f"la línea no tiene aire de 6 en {delta}")
 
     def test_p5_nace_de_900_por_680_con_las_veintiuna_filas_visibles(self):
         dialogo = self._dialogo()
@@ -196,12 +247,45 @@ class TestColumnaDeCategorias(_ConDialogo):
         self.assertEqual((dialogo.GetSize().width,
                           dialogo.GetSize().height), (900, 683))
         self.assertEqual(lista.GetItemCount(), 21)
-        primera = lista.GetItemRect(0)
-        ultima = lista.GetItemRect(20)
-        self.assertEqual(primera.height, lista.FromDIP(28))
-        self.assertEqual(ultima.y - primera.y, 20 * lista.FromDIP(28))
+        primera = _rect_pintado(lista, 0)
+        ultima = _rect_pintado(lista, 20)
+        self.assertEqual(primera.height, lista.FromDIP(24))
+        self.assertEqual(primera.y, lista.FromDIP(12))
         self.assertLessEqual(ultima.bottom, lista.GetClientSize().height)
         self.assertFalse(lista.HasScrollbar(wx.VERTICAL))
+        lista.Select(20)
+        imagen = _capturar(lista)
+        self.assertTrue(_hay_color(imagen, ultima, _T.rail_on, 2),
+                        "la última categoría no se pinta entera")
+
+    def test_p4_un_clic_elige_la_categoria_pintada_y_junto_a_una_linea(self):
+        dialogo, lista = self._lista()
+        voces = list(categorias_preferencias.CATEGORIAS).index(
+            categorias_preferencias.VOCES)
+        fila = _rect_pintado(lista, voces)
+        _clic(lista, fila.y + fila.height // 2)
+        self.assertEqual(lista.GetFirstSelected(), voces)
+        self.assertEqual(dialogo.nb.GetSelection(), voces)
+        linea = fila.y - lista.FromDIP(6) - lista.FromDIP(1)
+        _clic(lista, linea - lista.FromDIP(2))
+        self.assertEqual(lista.GetFirstSelected(), voces - 1)
+        _clic(lista, linea + lista.FromDIP(2))
+        self.assertEqual(lista.GetFirstSelected(), voces)
+
+    def test_el_clic_en_el_centro_que_da_windows_elige_esa_categoria(self):
+        # NVDA lleva el ratón al centro que informa Windows, no al pintado.
+        _dialogo, lista = self._lista()
+        for indice in range(lista.GetItemCount()):
+            rect = lista.GetItemRect(indice)
+            _clic(lista, rect.y + rect.height // 2)
+            self.assertEqual(lista.GetFirstSelected(), indice)
+
+    def test_el_clic_lleva_el_teclado_a_la_lista(self):
+        dialogo, lista = self._lista()
+        dialogo.FindWindowByName("GuardarPreferencias").SetFocus()
+        self.assertIsNot(wx.Window.FindFocus(), lista)
+        _clic(lista, _rect_pintado(lista, 1).y + 2)
+        self.assertEqual(wx.Window.FindFocus(), lista)
 
     def test_p5_interaccion_dibuja_un_icono_en_cada_pagina(self):
         padre = wx.Frame(None)
@@ -218,9 +302,10 @@ class TestColumnaDeCategorias(_ConDialogo):
         lista.Select(0)
         imagen = _capturar(lista)
         self.assertEqual(lista.GetItemCount(), len(interaccion_ventana.PAGINAS))
+        self.assertEqual(_rect_pintado(lista, 0).y, lista.FromDIP(12))
         for indice in range(lista.GetItemCount()):
             with self.subTest(fila=indice):
-                fila = lista.GetItemRect(indice)
+                fila = _rect_pintado(lista, indice)
                 icono = wx.Rect(
                     fila.x + lista.FromDIP(14), fila.y,
                     lista.FromDIP(18), fila.height)
@@ -251,7 +336,7 @@ class TestColumnaDeCategorias(_ConDialogo):
         self.assertTrue(_hay_color(imagen, completo, _T.rail_t, 2))
         self.assertFalse(_hay_color(imagen, completo, _T.rail_dim, 2),
                          "el otro Listbook dibujó iconos")
-        primera = lista.GetItemRect(0)
+        primera = _rect_pintado(lista, 0)
         debajo = wx.Rect(0, primera.bottom, imagen.GetWidth(),
                          max(0, imagen.GetHeight() - primera.bottom))
         if debajo.height > 0:
@@ -269,6 +354,33 @@ class TestColumnaDeCategorias(_ConDialogo):
             self.assertFalse(getattr(lista, "_pintar_skin", None))
             self.assertFalse(getattr(lista, "_medido", False))
             self.assertFalse(hasattr(lista, "_filas"))
+
+
+class TestRepartoDeCategorias(unittest.TestCase):
+
+    def test_reparto_pone_aire_arriba_y_separa_familias_seis_y_seis(self):
+        ubicaciones, total = categorias._ubicaciones(
+            [0, 0, 1, 1, 2], 24, 12, 6, 1)
+        self.assertEqual([y for y, _ in ubicaciones],
+                         [12, 36, 73, 97, 134])
+        self.assertEqual([linea for _, linea in ubicaciones],
+                         [None, None, 66, None, 127])
+        self.assertEqual(total, 158)
+
+    def test_el_clic_elige_la_fila_y_su_aire_vecino(self):
+        ubicaciones, _total = categorias._ubicaciones(
+            [0, 1, 2], 24, 12, 6, 1)
+        self.assertIsNone(categorias._indice_en(ubicaciones, 24, 0))
+        self.assertEqual(categorias._indice_en(ubicaciones, 24, 12), 0)
+        self.assertEqual(categorias._indice_en(ubicaciones, 24, 35), 0)
+        self.assertEqual(categorias._indice_en(ubicaciones, 24, 42), 0)
+        self.assertEqual(categorias._indice_en(ubicaciones, 24, 43), 1)
+        self.assertEqual(categorias._indice_en(ubicaciones, 24, 48), 1)
+        self.assertEqual(categorias._indice_en(ubicaciones, 24, 72), 1)
+        self.assertEqual(categorias._indice_en(ubicaciones, 24, 79), 1)
+        self.assertEqual(categorias._indice_en(ubicaciones, 24, 80), 2)
+        self.assertEqual(categorias._indice_en(ubicaciones, 24, 86), 2)
+        self.assertIsNone(categorias._indice_en(ubicaciones, 24, 110))
 
 
 class TestRegistroDeCategorias(unittest.TestCase):

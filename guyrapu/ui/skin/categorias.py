@@ -11,6 +11,12 @@ from guyrapu.core.idioma import _
 from guyrapu.ui.skin import iconos_categorias, letra, lienzo
 from guyrapu.ui.tema import _T
 
+# La fila pintada es más baja que la nativa para que entren las 21 con su aire.
+ALTO_FILA = 24
+ALTO_FILA_POCAS = 36
+AIRE_ARRIBA = 12
+AIRE_FAMILIA = 6
+
 
 def _datos(w):
     """El icono y el número de familia de cada texto que es una categoría."""
@@ -28,8 +34,66 @@ def _datos(w):
         for categoria in categorias_preferencias.CATEGORIAS}
 
 
+def _familias(w):
+    """La familia de cada fila, en el orden de la lista."""
+    datos = _datos(w)
+    familias = []
+    for indice in range(w.GetItemCount()):
+        meta = datos.get(w.GetItemText(indice))
+        familias.append(meta[1] if meta else None)
+    return familias
+
+
+def _ubicaciones(familias, fila, arriba, aire, linea):
+    """La y pintada de cada fila y la de su línea de familia, con el total."""
+    ubicaciones = []
+    y = arriba
+    anterior = None
+    for familia in familias:
+        linea_y = None
+        if anterior is not None and familia is not None and familia != anterior:
+            linea_y = y + aire
+            y += 2 * aire + linea
+        ubicaciones.append((y, linea_y))
+        y += fila
+        anterior = familia
+    return ubicaciones, y
+
+
+def _indice_en(ubicaciones, fila, y):
+    """El índice de la categoría pintada en una y del contenido, o None."""
+    for indice, (arriba, linea) in enumerate(ubicaciones):
+        if y < arriba:
+            if linea is None:
+                return None
+            return indice - 1 if y <= linea else indice
+        if y < arriba + fila:
+            return indice
+    return None
+
+
+def _fila_pintada(w):
+    return w.FromDIP(ALTO_FILA if w.GetItemCount() > 12 else ALTO_FILA_POCAS)
+
+
+def _disposicion(w):
+    """Las y pintadas de la lista actual y su alto total."""
+    return _ubicaciones(
+        _familias(w), _fila_pintada(w), w.FromDIP(AIRE_ARRIBA),
+        w.FromDIP(AIRE_FAMILIA), w.FromDIP(1))
+
+
+def _desplazamiento(w):
+    """Los píxeles que subió el contenido con el desplazamiento nativo."""
+    if not w.GetItemCount():
+        return 0
+    tope = max(0, w.GetTopItem())
+    rect = w.GetItemRect(tope)
+    return tope * rect.height - rect.y
+
+
 def medir(w) -> None:
-    """Fija la fila (28 o 36), el ancho de la columna y el alto del libro."""
+    """Fija la fila, el ancho de la columna y el alto del libro."""
     try:
         w.SetFont(letra.fuente(16))
         w.SetWindowStyleFlag(
@@ -48,7 +112,7 @@ def medir(w) -> None:
             w.SetColumnWidth(0, ancho)
         w.SetMinSize((ancho + w.FromDIP(4), -1))
         libro = w.GetParent()
-        alto_libro = w.GetItemCount() * alto
+        alto_libro = max(w.GetItemCount() * alto, _disposicion(w)[1])
         libro.SetMinSize((libro.GetMinSize().x,
                           max(libro.GetMinSize().y, alto_libro)))
         libro.Layout()
@@ -56,34 +120,31 @@ def medir(w) -> None:
         lienzo.fallo(w, "la lista de categorías", exc)
 
 
-def _pintar_fila(w, dc, gc, tamano, indice, datos) -> None:
-    rect = w.GetItemRect(indice)
-    if rect.y > tamano.y:
+def _pintar_fila(w, dc, gc, tamano, indice, datos, y, linea, fila) -> None:
+    if linea is not None:
+        gc.SetPen(wx.TRANSPARENT_PEN)
+        gc.SetBrush(wx.Brush(_T.rail_on))
+        gc.DrawRectangle(w.FromDIP(14), linea,
+                         max(0, tamano.x - w.FromDIP(28)),
+                         w.FromDIP(1))
+    if y > tamano.y:
         return
     texto = w.GetItemText(indice)
     meta = datos.get(texto)
-    icono, familia = meta if meta else ("", None)
+    icono = meta[0] if meta else ""
     elegida = bool(w.GetItemState(indice, wx.LIST_STATE_SELECTED))
-    if meta and indice:
-        anterior = datos.get(w.GetItemText(indice - 1))
-        if anterior and anterior[1] != familia:
-            gc.SetPen(wx.TRANSPARENT_PEN)
-            gc.SetBrush(wx.Brush(_T.rail_on))
-            gc.DrawRectangle(w.FromDIP(14), rect.y,
-                             max(0, tamano.x - w.FromDIP(28)),
-                             w.FromDIP(1))
     foco = w.HasFocus()
     if elegida:
-        alto_elegida = max(0, rect.height - w.FromDIP(2))
+        alto_elegida = max(0, fila - w.FromDIP(2))
         lienzo.redondo(
-            gc, w.FromDIP(6), rect.y + w.FromDIP(1),
+            gc, w.FromDIP(6), y + w.FromDIP(1),
             max(0, tamano.x - w.FromDIP(12)), alto_elegida, w.FromDIP(6),
             _T.rail_on, _T.rail_t if foco else None,
             w.FromDIP(2 if foco else 0))
     x_texto = w.FromDIP(14)
     if icono:
         lado = w.FromDIP(18)
-        y_icono = rect.y + (rect.height - lado) / 2
+        y_icono = y + (fila - lado) / 2
         iconos_categorias.dibujar(
             gc, icono, w.FromDIP(14), y_icono, lado,
             _T.rail_t if elegida else _T.rail_dim)
@@ -92,9 +153,25 @@ def _pintar_fila(w, dc, gc, tamano, indice, datos) -> None:
     dc.SetTextForeground(_T.rail_t)
     dc.DrawLabel(
         texto,
-        wx.Rect(x_texto, rect.y, max(1, tamano.x - x_texto - w.FromDIP(8)),
-                rect.height),
+        wx.Rect(x_texto, y, max(1, tamano.x - x_texto - w.FromDIP(8)),
+                fila),
         wx.ALIGN_CENTER_VERTICAL)
+
+
+def _al_clic(w, evento) -> None:
+    """Traduce el clic con la misma cuenta del dibujo y elige la categoría."""
+    w.SetFocus()
+    try:
+        ubicaciones, _alto = _disposicion(w)
+        fila = _fila_pintada(w)
+        y = evento.GetY() + _desplazamiento(w)
+        indice = _indice_en(ubicaciones, fila, y)
+        if indice is not None:
+            w.Select(indice, True)
+            w.Focus(indice)
+            w.Refresh(False)
+    except Exception as exc:
+        lienzo.fallo(w, "la lista de categorías", exc)
 
 
 def dibujar(w) -> None:
@@ -111,11 +188,18 @@ def dibujar(w) -> None:
         gc.SetBrush(wx.Brush(_T.rail))
         gc.DrawRectangle(0, 0, tamano.x, tamano.y)
         datos = _datos(w)
-        for indice in range(max(0, w.GetTopItem()), w.GetItemCount()):
-            _pintar_fila(w, dc, gc, tamano, indice, datos)
+        ubicaciones, _alto = _disposicion(w)
+        fila = _fila_pintada(w)
+        desplazamiento = _desplazamiento(w)
+        for indice, (y, linea) in enumerate(ubicaciones):
+            y -= desplazamiento
+            if linea is not None:
+                linea -= desplazamiento
+            _pintar_fila(w, dc, gc, tamano, indice, datos, y, linea, fila)
 
     lienzo.lienzo(w, pintar)
     lienzo.al_cambiar(
         w, *lienzo.RATON, *lienzo.FOCO, wx.EVT_KEY_DOWN,
         wx.EVT_LIST_ITEM_SELECTED, wx.EVT_LIST_ITEM_FOCUSED,
         wx.EVT_MOUSEWHEEL, wx.EVT_SCROLLWIN)
+    w.Bind(wx.EVT_LEFT_DOWN, lambda evento: _al_clic(w, evento))
