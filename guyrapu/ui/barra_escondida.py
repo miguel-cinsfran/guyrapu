@@ -17,6 +17,7 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.ui import tema
+from guyrapu.ui.skin import barra_menus
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -25,6 +26,8 @@ _WM_SYSCOMMAND = 0x0112
 _WM_EXITMENULOOP = 0x0212
 _SC_KEYMENU = 0xF100
 _ID_SUBCLASE = 0x1425
+_MF_BYPOSITION = 0x0400
+_MF_POPUP = 0x0010
 
 _SUBCLASSPROC = ctypes.WINFUNCTYPE(
     ctypes.c_ssize_t, wintypes.HWND, wintypes.UINT,
@@ -35,6 +38,18 @@ _USER32.GetMenu.argtypes = [wintypes.HWND]
 _USER32.GetMenu.restype = wintypes.HMENU
 _USER32.SetMenu.argtypes = [wintypes.HWND, wintypes.HMENU]
 _USER32.SetMenu.restype = wintypes.BOOL
+_USER32.GetMenuItemCount.argtypes = [wintypes.HMENU]
+_USER32.GetMenuItemCount.restype = ctypes.c_int
+_USER32.GetSubMenu.argtypes = [wintypes.HMENU, ctypes.c_int]
+_USER32.GetSubMenu.restype = wintypes.HMENU
+_USER32.GetMenuStringW.argtypes = [
+    wintypes.HMENU, wintypes.UINT, wintypes.LPWSTR, ctypes.c_int,
+    wintypes.UINT]
+_USER32.GetMenuStringW.restype = ctypes.c_int
+_USER32.ModifyMenuW.argtypes = [
+    wintypes.HMENU, wintypes.UINT, wintypes.UINT, wintypes.WPARAM,
+    wintypes.LPCWSTR]
+_USER32.ModifyMenuW.restype = wintypes.BOOL
 _COMCTL32.SetWindowSubclass.argtypes = [
     wintypes.HWND, _SUBCLASSPROC, ctypes.c_size_t, ctypes.c_size_t]
 _COMCTL32.SetWindowSubclass.restype = wintypes.BOOL
@@ -56,6 +71,24 @@ def es_letra_de_menu(codigo: int, alt: bool, control: bool, shift: bool,
     if codigo < 1 or codigo > 0x10FFFF:
         return False
     return chr(codigo).lower() in {letra.lower() for letra in letras}
+
+
+def _forzar_medida(menu) -> None:
+    """Pide a Windows medir de nuevo la barra ya montada antes de la subclase.
+
+    Volver a poner la misma etiqueta a cada menú lo obliga a mandar su
+    medida, sin cambiar lo que se ve ni lo que lee el lector.
+    """
+    cantidad = _USER32.GetMenuItemCount(menu)
+    for indice in range(max(0, cantidad)):
+        submenu = _USER32.GetSubMenu(menu, indice)
+        if not submenu:
+            continue
+        buffer = ctypes.create_unicode_buffer(256)
+        _USER32.GetMenuStringW(
+            menu, indice, buffer, len(buffer), _MF_BYPOSITION)
+        _USER32.ModifyMenuW(
+            menu, indice, _MF_BYPOSITION | _MF_POPUP, submenu, buffer.value)
 
 
 def _letras_de_barra(barra) -> set[str]:
@@ -95,15 +128,26 @@ class BarraEscondida:
         if not _COMCTL32.SetWindowSubclass(
                 hwnd, self._procesar, _ID_SUBCLASE, 0):
             logger.warning("no se pudo enlazar la subclase de la barra de menús")
+        else:
+            menu = _USER32.GetMenu(hwnd)
+            if menu:
+                _forzar_medida(menu)
         ventana.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
 
     def _llamar(self, hwnd, mensaje, wparam, lparam,
                 _identificador, _datos):
         try:
             if mensaje == _WM_NCDESTROY:
-                _COMCTL32.RemoveWindowSubclass(
-                    hwnd, self._procesar, _ID_SUBCLASE)
+                try:
+                    barra_menus.atender(self.ventana, mensaje, lparam)
+                finally:
+                    _COMCTL32.RemoveWindowSubclass(
+                        hwnd, self._procesar, _ID_SUBCLASE)
             else:
+                resultado = barra_menus.atender(
+                    self.ventana, mensaje, lparam)
+                if resultado is not None:
+                    return resultado
                 self._al_recibir(hwnd, mensaje, wparam, lparam)
         except Exception:
             logger.exception("Fallo al atender la barra de menús")
