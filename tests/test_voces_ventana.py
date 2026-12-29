@@ -8,8 +8,11 @@ from unittest import mock
 
 import wx
 
-from guyrapu.core import idioma, paquetes_instalacion
-from guyrapu.ui import voces_filas, voces_ventana
+from guyrapu.core import idioma, paquetes_instalacion, voces_disponibles
+from guyrapu.ui import formulario, tema, voces_filas, voces_ventana
+from guyrapu.ui.skin import filas as skin_filas, lienzo
+from guyrapu.ui.skin import listas as skin_listas
+from guyrapu.ui.skin.filas import Fila
 from tests.letras_acceso import ingles, letras_repetidas
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
@@ -61,6 +64,32 @@ def _controles_visibles(ventana):
             yield hijo
 
 
+def _capturar_lista(control):
+    ancho, alto = control.GetSize()
+    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
+    dc = wx.MemoryDC(bitmap)
+    dc.SetBackground(wx.Brush(lienzo.fondo_de(control)))
+    dc.Clear()
+    dc.SetBackgroundMode(wx.TRANSPARENT)
+    gc = wx.GraphicsContext.Create(dc)
+    control._pintar_skin(dc, gc, wx.Size(max(1, ancho), max(1, alto)))
+    del gc
+    dc.SelectObject(wx.NullBitmap)
+    return bitmap.ConvertToImage()
+
+
+def _tiene_color(imagen, color, zona=None):
+    x0, y0, x1, y1 = zona or (0, 0, imagen.GetWidth(), imagen.GetHeight())
+    buscado = (color.Red(), color.Green(), color.Blue())
+    for y in range(max(0, y0), min(imagen.GetHeight(), y1)):
+        for x in range(max(0, x0), min(imagen.GetWidth(), x1)):
+            pixel = (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                     imagen.GetBlue(x, y))
+            if pixel == buscado:
+                return True
+    return False
+
+
 class _Instalados:
     def __init__(self, fichas=()):
         self.fichas = list(fichas)
@@ -80,6 +109,20 @@ class HiloInmediato:
 class HiloQuieto:
     def __init__(self, target, nombre, **kwargs):
         pass
+
+    def start(self):
+        pass
+
+
+class HiloPendiente:
+    """Guarda el trabajo para correrlo cuando la prueba lo pida."""
+
+    def __init__(self):
+        self.llamadas = []
+
+    def __call__(self, target, nombre, **kwargs):
+        self.llamadas.append(target)
+        return self
 
     def start(self):
         pass
@@ -147,7 +190,7 @@ class BaseVentana(unittest.TestCase):
             pedir = mock.Mock(return_value=_catalogo(*paquetes))
         else:
             pedir = mock.Mock(side_effect=fallo)
-        self._parchear(voces_ventana.red, "pedir_texto", pedir)
+        self.pedir = self._parchear(voces_ventana.red, "pedir_texto", pedir)
         self._parchear(voces_ventana.diagnostico, "crear_hilo", hilo)
         self._parchear(voces_ventana.wx, "CallAfter",
                        lambda funcion, *args: funcion(*args))
@@ -199,6 +242,7 @@ class TestControles(BaseVentana):
                 ("Actualizar", dialogo.btn_actualizar),
                 ("Eliminar", dialogo.btn_eliminar),
                 ("Vista previa de voz", dialogo.btn_previa),
+                ("Reintentar", dialogo.btn_reintentar),
                 ("Cerrar", dialogo.btn_cerrar)):
             self.assertEqual(control.GetName(), nombre)
 
@@ -223,7 +267,7 @@ class TestFilas(unittest.TestCase):
         self.marco = wx.Frame(None)
         self.addCleanup(destruir, self.marco)
 
-    def test_fila_campo_crea_el_rotulo_antes_y_centrado_a_la_izquierda(self):
+    def test_fila_campo_crea_el_rotulo_arriba_a_lo_ancho(self):
         panel = wx.Panel(self.marco)
         fila, control = voces_filas.fila_campo(
             panel, "&Texto:", lambda: wx.TextCtrl(panel, name="Campo"))
@@ -231,28 +275,157 @@ class TestFilas(unittest.TestCase):
         self.assertIsInstance(hijos[0], wx.StaticText)
         self.assertEqual(hijos[0].GetLabel(), "&Texto:")
         self.assertIs(hijos[1], control)
+        self.assertEqual(fila.GetOrientation(), wx.VERTICAL)
         self.assertIs(fila.GetItem(0).GetWindow(), hijos[0])
         self.assertIs(fila.GetItem(1).GetWindow(), control)
-        self.assertTrue(
-            fila.GetItem(0).GetFlag() & wx.ALIGN_CENTER_VERTICAL)
-        self.assertEqual(fila.GetItem(1).GetProportion(), 1)
+        self.assertTrue(fila.GetItem(0).GetFlag() & wx.EXPAND)
+        self.assertTrue(fila.GetItem(1).GetFlag() & wx.EXPAND)
+        self.assertTrue(fila.GetItem(1).GetFlag() & wx.TOP)
+        self.assertEqual(fila.GetItem(1).GetBorder(),
+                         formulario.ETIQUETA_A_CONTROL)
 
 
 class TestGeometria(BaseVentana):
 
-    def _armar(self, ancho=1920, alto=1032):
+    def _armar(self, ancho=1920, alto=1032, paquetes=(), instalados=(),
+               fallo=None):
         display = mock.Mock()
         display.GetClientArea.return_value = wx.Rect(0, 0, ancho, alto)
         with mock.patch.object(wx, "Display", return_value=display):
-            dialogo = self._dialogo()
+            dialogo = self._dialogo(paquetes=paquetes, instalados=instalados,
+                                    fallo=fallo)
         dialogo.Show()
         wx.Yield()
         dialogo.Layout()
         return dialogo
 
-    def test_p5_voces_abre_con_700_o_menos_y_botones_enteros(self):
+    @staticmethod
+    def _rotulo(dialogo, etiqueta):
+        return next(hijo for hijo in dialogo.GetChildren()
+                    if isinstance(hijo, wx.StaticText)
+                    and hijo.GetLabel() == etiqueta)
+
+    def test_p1_dos_columnas_y_rotulos_arriba_a_lo_ancho(self):
+        paquete = _paquete("piper-a", "piper", "Piper A", "es-ES",
+                           [_voz("Ana", "es-ES", "female")])
+        dialogo = self._armar(paquetes=(paquete,))
+        cliente = dialogo.GetClientSize()
+        self.assertEqual((cliente.width, cliente.height), (880, 600))
+        for control in (dialogo.cho_idioma, dialogo.lista_motores):
+            rect = rect_visible(control)
+            self.assertEqual((rect.x, rect.width), (16, 240))
+        for control in (dialogo.txt_buscar, dialogo.lista_voces,
+                        dialogo.txt_detalles):
+            rect = rect_visible(control)
+            self.assertEqual((rect.x, rect.width), (280, 584))
+        for etiqueta, control in (
+                ("&Idioma:", dialogo.cho_idioma),
+                ("&Motor de voz:", dialogo.lista_motores),
+                ("&Buscar voz:", dialogo.txt_buscar),
+                ("&Voces:", dialogo.lista_voces),
+                ("De&talles:", dialogo.txt_detalles)):
+            rotulo = self._rotulo(dialogo, etiqueta)
+            rect_rotulo, rect_control = rotulo.GetRect(), rect_visible(control)
+            with self.subTest(etiqueta=etiqueta):
+                self.assertEqual(rect_rotulo.x, rect_control.x)
+                self.assertEqual(rect_rotulo.width, rect_control.width)
+                self.assertEqual(
+                    rect_control.y - (rect_rotulo.y + rect_rotulo.height),
+                    formulario.ETIQUETA_A_CONTROL)
+        motor = self._rotulo(dialogo, "&Motor de voz:").GetRect()
+        self.assertEqual(
+            motor.y - rect_visible(dialogo.cho_idioma).bottom - 1,
+            formulario.CONTROL_A_ETIQUETA)
+        voces = self._rotulo(dialogo, "&Voces:").GetRect()
+        self.assertEqual(
+            voces.y - rect_visible(dialogo.txt_buscar).bottom - 1,
+            formulario.CONTROL_A_ETIQUETA)
+        detalles = self._rotulo(dialogo, "De&talles:").GetRect()
+        self.assertEqual(
+            detalles.y - rect_visible(dialogo.lista_voces).bottom - 1,
+            formulario.CONTROL_A_ETIQUETA)
+        botones = dialogo.btn_instalar.GetRect()
+        self.assertEqual(
+            botones.y - rect_visible(dialogo.txt_detalles).bottom - 1,
+            formulario.CONTROL_A_ETIQUETA)
+        self.assertEqual(
+            rect_visible(dialogo.lista_motores).bottom,
+            dialogo.btn_instalar.GetRect().bottom)
+        self.assertEqual(
+            dialogo.btn_cerrar.GetRect().y - (botones.y + botones.height),
+            formulario.ANTES_DEL_PIE)
+        self.assertEqual(
+            cliente.width - rect_visible(dialogo.txt_buscar).right - 1,
+            formulario.MARGEN)
+        self.assertEqual(
+            cliente.height - dialogo.btn_cerrar.GetRect().bottom - 1,
+            formulario.MARGEN)
+        self.assertGreaterEqual(dialogo.txt_detalles.GetMinSize().height,
+                                5 * dialogo.txt_detalles.GetCharHeight())
+
+    def test_a_880_por_600_y_760_por_520_nada_se_corta(self):
+        paquete = _paquete("piper-a", "piper", "Piper A", "es-ES",
+                           [_voz("Ana con un nombre bastante largo para la fila",
+                                 "es-ES", "female")])
+        estados = (
+            ("sin_paquetes", {}),
+            ("con_paquetes", {"paquetes": (paquete,)}),
+            ("sin_conexion", {"fallo": OSError("sin red")}),
+        )
+        for nombre, opciones in estados:
+            dialogo = self._armar(**opciones)
+            for ancho, alto in ((880, 600), (760, 520)):
+                with self.subTest(estado=nombre, tamano=(ancho, alto)):
+                    dialogo.SetSize((ancho, alto))
+                    dialogo.Layout()
+                    wx.Yield()
+                    self.assertEqual((dialogo.GetSize().width,
+                                      dialogo.GetSize().height), (ancho, alto))
+                    cliente = dialogo.GetClientSize()
+                    for control in _controles_visibles(dialogo):
+                        rect = rect_visible(control)
+                        self.assertGreaterEqual(rect.x, 0, control.GetName())
+                        self.assertGreaterEqual(rect.y, 0, control.GetName())
+                        self.assertLessEqual(rect.x + rect.width,
+                                             cliente.width, control.GetName())
+                        self.assertLessEqual(rect.y + rect.height,
+                                             cliente.height,
+                                             control.GetName())
+            dialogo.Hide()
+
+    def test_p4_instalar_es_el_principal_y_eliminar_va_en_rojo_separado(self):
+        if tema.ALTO_CONTRASTE:
+            self.skipTest("con alto contraste no se pinta nada")
+        paquete = _paquete("piper-a", "piper", "Piper A", "es-ES",
+                           [_voz("Ana", "es-ES", "female")])
+        dialogo = self._armar(paquetes=(paquete,))
+        self.assertEqual(dialogo.btn_instalar.GetBackgroundColour(),
+                         tema._T.primary)
+        self.assertEqual(dialogo.btn_instalar.GetForegroundColour(),
+                         tema._T.primary_t)
+        self.assertEqual(dialogo.btn_eliminar.GetBackgroundColour(),
+                         tema._T.btn)
+        self.assertEqual(dialogo.btn_eliminar.GetForegroundColour(),
+                         tema._T.red)
+        rects = [boton.GetRect() for boton in (
+            dialogo.btn_instalar, dialogo.btn_actualizar,
+            dialogo.btn_eliminar, dialogo.btn_previa)]
+        self.assertEqual(len({rect.y for rect in rects}), 1)
+        self.assertEqual(rects[1].x - (rects[0].x + rects[0].width),
+                         formulario.ENTRE_BOTONES)
+        self.assertEqual(rects[2].x - (rects[1].x + rects[1].width), 24)
+        self.assertEqual(rects[3].x - (rects[2].x + rects[2].width), 24)
+        self.assertEqual(
+            [control.GetName() for control in _enfocables(dialogo)], [
+                "Idioma", "Motor de voz", "Buscar voz", "Voces", "Detalles",
+                "Instalar", "Actualizar", "Eliminar", "Vista previa de voz",
+                "Cerrar"])
+
+    def test_ventana_abre_cliente_880_por_600_con_botones_enteros(self):
         dialogo = self._armar()
-        self.assertLessEqual(dialogo.GetSize().height, 700)
+        self.assertEqual(dialogo.GetClientSize(), wx.Size(880, 600))
+        self.assertEqual(dialogo.GetMinSize(), wx.Size(760, 520))
+        self.assertTrue(dialogo.GetWindowStyleFlag() & wx.RESIZE_BORDER)
         for boton in (dialogo.btn_instalar, dialogo.btn_actualizar,
                       dialogo.btn_eliminar, dialogo.btn_previa,
                       dialogo.btn_cerrar):
@@ -263,9 +436,10 @@ class TestGeometria(BaseVentana):
             dialogo.GetClientSize().height)
         self.assertEqual(
             [control.GetName() for control in _enfocables(dialogo)], [
-                "Idioma", "Motor de voz", "Buscar voz", "Voces", "Detalles",
+                "Idioma", "Motor de voz", "Buscar voz", "Voces",
                 "Instalar", "Actualizar", "Eliminar", "Vista previa de voz",
                 "Cerrar"])
+        self.assertIs(wx.Window.FindFocus(), dialogo.lista_motores)
 
     def test_p7_voces_no_aprieta_sus_controles(self):
         for ancho, alto in ((1920, 1032), (1360, 720)):
@@ -359,6 +533,252 @@ class TestListasYFiltros(BaseVentana):
         dialogo._al_elegir_motor(mock.Mock())
         self.assertEqual(dialogo.lista_voces.GetString(0),
                          "Elena, inglés (Estados Unidos), disponible")
+
+
+class TestFilasDibujadas(BaseVentana):
+
+    def test_p2_cada_motor_se_dibuja_con_su_nombre_y_sus_cuentas(self):
+        fon = _paquete("phonon-es", "phonon", "Phonon español", "es",
+                       [_voz("Noa", "es-ES"), _voz("Marc", "es-ES")])
+        a = _paquete("piper-a", "piper", "Piper A", "es-ES",
+                     [_voz("Ana", "es-ES")])
+        b = _paquete("piper-b", "piper", "Piper B", "es-ES",
+                     [_voz("Bruno", "es-ES")])
+        instalado = dict(b, instalado="2026-11-14T12:00:00-03:00")
+        dialogo = self._dialogo(paquetes=(fon, a, b),
+                                instalados=(instalado,))
+        funcion = skin_filas.funcion(dialogo.lista_motores)
+        self.assertTrue(skin_filas.titulo_negrita(dialogo.lista_motores))
+        self.assertEqual(funcion(0), Fila("Phonon", "2 voces, 0 instaladas"))
+        self.assertEqual(funcion(1), Fila("Piper", "2 voces, 1 instalada"))
+        self.assertIsNone(funcion(2))
+        self.assertEqual(dialogo.lista_motores.GetString(0),
+                         "Phonon, 2 voces, 0 instaladas")
+        self.assertEqual(dialogo.lista_motores.GetString(1),
+                         "Piper, 2 voces, 1 instalada")
+
+    def test_p3_cada_voz_se_dibuja_con_estado_aviso_y_datos(self):
+        instalada = dict(
+            _paquete("piper-a", "piper", "Piper A", "es-ES",
+                     [dict(_voz("Ana, la cantante", "es-ES", "female"),
+                           atributos={"calidad": "high"})]),
+            uso="no_comercial")
+        ficha_a = dict(instalada, instalado="2026-11-14T12:00:00-03:00")
+        viejo = _paquete("piper-b", "piper", "Piper B", "es-ES",
+                         [_voz("Bruno", "es-ES", "male")], version=1)
+        nuevo = dict(viejo, version=2)
+        ficha_b = dict(viejo, instalado="2026-11-14T12:00:00-03:00")
+        libre = _paquete("piper-c", "piper", "Piper C", "es-ES",
+                         [_voz("Carla", "es-ES", "female")])
+        dialogo = self._dialogo(
+            paquetes=(instalada, nuevo, libre),
+            instalados=(ficha_a, ficha_b))
+        funcion = skin_filas.funcion(dialogo.lista_voces)
+        self.assertTrue(skin_filas.titulo_negrita(dialogo.lista_voces))
+        self.assertEqual(
+            funcion(0),
+            Fila("Ana, la cantante",
+                 "Femenina, español (España), calidad alta",
+                 "Uso no comercial", "", "acento", "Instalada"))
+        self.assertEqual(
+            funcion(1),
+            Fila("Bruno", "Masculina, español (España)", "", "", "acento",
+                 "Actualización disponible"))
+        self.assertEqual(
+            funcion(2),
+            Fila("Carla", "Femenina, español (España)", "", "", "", ""))
+        self.assertIsNone(funcion(3))
+        self.assertEqual(
+            [dialogo.lista_voces.GetString(i)
+             for i in range(dialogo.lista_voces.GetCount())],
+            ["Ana, la cantante, femenina, español (España), calidad alta, "
+             "instalado, uso no comercial",
+             "Bruno, masculina, español (España), actualización disponible",
+             "Carla, femenina, español (España), disponible"])
+
+    def test_con_contraste_alto_las_listas_conservan_la_barra_y_el_texto(self):
+        paquete = _paquete("piper-a", "piper", "Piper A", "es-ES",
+                           [_voz("Ana con un nombre largo", "es-ES", "female")])
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            dialogo = self._dialogo(paquetes=(paquete,))
+            self.assertTrue(
+                dialogo.lista_motores.GetWindowStyleFlag() & wx.LB_HSCROLL)
+            self.assertTrue(
+                dialogo.lista_voces.GetWindowStyleFlag() & wx.LB_HSCROLL)
+            self.assertFalse(hasattr(dialogo.lista_voces, "_pintar_skin"))
+            self.assertEqual(
+                dialogo.lista_voces.GetString(0),
+                "Ana con un nombre largo, femenina, español (España), "
+                "disponible")
+
+    def test_dos_voces_elegidas_se_distinguen_con_el_dibujo_de_filas(self):
+        if tema.ALTO_CONTRASTE:
+            self.skipTest("con alto contraste manda el dibujo de Windows")
+        paquete = _paquete("piper-a", "piper", "Piper A", "es-ES",
+                           [_voz("Ana", "es-ES"), _voz("Bruno", "es-ES"),
+                            _voz("Carla", "es-ES")])
+        dialogo = self._dialogo(paquetes=(paquete,))
+        dialogo.Show()
+        try:
+            wx.Yield()
+            dialogo.Layout()
+            _elegir_voces(dialogo, 2)
+            self.assertEqual(
+                list(dialogo.lista_voces.GetSelections()), [0, 2])
+            imagen = _capturar_lista(dialogo.lista_voces)
+            for indice in (0, 1, 2):
+                rect = skin_listas._rect_fila(dialogo.lista_voces, indice)
+                zona = (0, rect.top, imagen.GetWidth(), rect.bottom)
+                if indice in (0, 2):
+                    self.assertTrue(
+                        _tiene_color(imagen, tema._T.chosen, zona),
+                        f"fila {indice} sin fondo elegido")
+                else:
+                    self.assertFalse(
+                        _tiene_color(imagen, tema._T.chosen, zona),
+                        f"fila {indice} con fondo elegido")
+        finally:
+            dialogo.Hide()
+
+
+class TestP5SinVoces(BaseVentana):
+
+    def test_p5_sin_voces_oculta_detalles_y_voces_dice_su_papel(self):
+        for hilo, texto_motor in (
+                (HiloQuieto, voces_disponibles.texto_vacio(True, False, False)),
+                (HiloInmediato, voces_disponibles.texto_vacio(False, False, False))):
+            with self.subTest(hilo=hilo.__name__):
+                dialogo = self._dialogo(hilo=hilo)
+                self.assertFalse(dialogo.txt_detalles.IsShown())
+                self.assertFalse(dialogo.rotulo_detalles.IsShown())
+                self.assertNotIn(dialogo.txt_detalles, _enfocables(dialogo))
+                self.assertEqual(dialogo.lista_motores.GetString(0), texto_motor)
+                self.assertEqual(
+                    dialogo.lista_voces.GetString(0),
+                    "Aquí aparecen las voces del motor elegido.")
+
+    def test_p5_busqueda_sin_resultados_usa_el_texto_de_hoy_y_oculta_detalles(self):
+        paquete = _paquete("piper-a", "piper", "Piper A", "es-ES",
+                           [_voz("Ana", "es-ES", "female")])
+        dialogo = self._dialogo(paquetes=(paquete,))
+        self.assertTrue(dialogo.txt_detalles.IsShown())
+        dialogo.txt_buscar.SetValue("zzz")
+        dialogo._al_buscar(None)
+        self.assertEqual(
+            dialogo.lista_voces.GetString(0),
+            voces_disponibles.texto_vacio_con_busqueda("zzz"))
+        self.assertFalse(dialogo.txt_detalles.IsShown())
+        self.assertNotIn(dialogo.txt_detalles, _enfocables(dialogo))
+        dialogo.txt_buscar.ChangeValue("")
+        dialogo._al_buscar(None)
+        self.assertTrue(dialogo.txt_detalles.IsShown())
+
+    def test_p5_si_detalles_se_oculta_con_el_foco_pasa_a_voces(self):
+        paquete = _paquete("piper-a", "piper", "Piper A", "es-ES",
+                           [_voz("Ana", "es-ES", "female")])
+        dialogo = self._dialogo(paquetes=(paquete,))
+        dialogo.Show()
+        try:
+            dialogo.txt_detalles.SetFocus()
+            wx.Yield()
+            self.assertIs(wx.Window.FindFocus(), dialogo.txt_detalles)
+            dialogo.txt_buscar.SetValue("zzz")
+            dialogo._al_buscar(None)
+            wx.Yield()
+            self.assertFalse(dialogo.txt_detalles.IsShown())
+            self.assertIs(wx.Window.FindFocus(), dialogo.lista_voces)
+        finally:
+            dialogo.Hide()
+
+
+class TestP6Reintentar(BaseVentana):
+
+    def test_p6_reintentar_nace_despues_de_motores_y_sin_fallo_no_existe(self):
+        for hilo in (HiloQuieto, HiloInmediato):
+            with self.subTest(hilo=hilo.__name__):
+                dialogo = self._dialogo(hilo=hilo)
+                hijos = dialogo.GetChildren()
+                self.assertEqual(hijos.index(dialogo.btn_reintentar),
+                                 hijos.index(dialogo.lista_motores) + 1)
+                self.assertEqual(dialogo.btn_reintentar.GetName(), "Reintentar")
+                dialogo.Show()
+                try:
+                    wx.Yield()
+                    self.assertFalse(dialogo.btn_reintentar.IsShown())
+                    self.assertNotIn(dialogo.btn_reintentar,
+                                     _enfocables(dialogo))
+                    self.assertFalse(dialogo.txt_detalles.IsShown())
+                finally:
+                    dialogo.Hide()
+
+    def test_p6_fallo_muestra_reintentar_y_cambia_el_texto_del_motor(self):
+        dialogo = self._dialogo(fallo=OSError("sin red"))
+        self.assertTrue(dialogo.btn_reintentar.IsShown())
+        self.assertEqual(
+            [control.GetName() for control in _enfocables(dialogo)],
+            ["Idioma", "Motor de voz", "Reintentar", "Buscar voz", "Voces",
+             "Instalar", "Actualizar", "Eliminar", "Vista previa de voz",
+             "Cerrar"])
+        self.assertTrue(dialogo.lista_motores.GetString(0).endswith(
+            "Revisa la conexión y usa Reintentar."))
+
+    def test_p6_reintentar_carga_y_no_lanza_dos_cargas(self):
+        paquete = _paquete("piper-a", "piper", "Piper A", "es-ES",
+                           [_voz("Ana", "es-ES", "female")])
+        dialogo = self._dialogo(fallo=OSError("sin red"))
+        fabrica = HiloPendiente()
+        self._parchear(voces_ventana.diagnostico, "crear_hilo", fabrica)
+        self.pedir.side_effect = None
+        self.pedir.return_value = _catalogo(paquete)
+        dialogo.Show()
+        try:
+            dialogo.btn_reintentar.SetFocus()
+            dialogo._al_reintentar(None)
+            self.assertFalse(dialogo.btn_reintentar.IsShown())
+            self.assertEqual(
+                dialogo.lista_motores.GetString(0),
+                voces_disponibles.texto_vacio(True, False, False))
+            self.assertEqual(
+                dialogo.lista_voces.GetString(0),
+                "Aquí aparecen las voces del motor elegido.")
+            self.assertIs(wx.Window.FindFocus(), dialogo.lista_motores)
+            self.assertEqual(len(fabrica.llamadas), 1)
+            dialogo._leer_catalogo()
+            self.assertEqual(len(fabrica.llamadas), 1)
+            self.anuncios.reset_mock()
+            fabrica.llamadas[0]()
+            self.assertEqual(
+                [dialogo.lista_voces.GetString(i)
+                 for i in range(dialogo.lista_voces.GetCount())],
+                ["Ana, femenina, español (España), disponible"])
+            self.anuncios.assert_called_with("1 voz")
+            self.assertFalse(dialogo.btn_reintentar.IsShown())
+            self.assertTrue(dialogo.txt_detalles.IsShown())
+        finally:
+            dialogo.Hide()
+
+    def test_p6_reintentar_que_vuelve_a_fallar_muestra_el_boton_y_avisa(self):
+        dialogo = self._dialogo(fallo=OSError("sin red"))
+        fabrica = HiloPendiente()
+        self._parchear(voces_ventana.diagnostico, "crear_hilo", fabrica)
+        self.pedir.side_effect = OSError("sigue sin red")
+        dialogo.Show()
+        try:
+            dialogo._al_reintentar(None)
+            self.assertFalse(dialogo.btn_reintentar.IsShown())
+            self.assertEqual(
+                dialogo.lista_motores.GetString(0),
+                voces_disponibles.texto_vacio(True, False, False))
+            fabrica.llamadas[0]()
+            self.assertTrue(dialogo.btn_reintentar.IsShown())
+            self.assertEqual(self.avisar.call_count, 2)
+            self.assertIn("sigue sin red", self.avisar.call_args.args[1])
+            self.assertEqual(self.sonido.call_count, 2)
+            self.assertIs(wx.Window.FindFocus(), dialogo.lista_motores)
+            self.assertTrue(dialogo.lista_motores.GetString(0).endswith(
+                "Revisa la conexión y usa Reintentar."))
+        finally:
+            dialogo.Hide()
 
 
 class TestInstalarYActualizar(BaseVentana):
@@ -494,9 +914,7 @@ class TestEliminar(BaseVentana):
         borrar.assert_called_once_with("piper-davefx", "voz")
         self.anuncios.assert_called_with("Paquete eliminado: Piper Davefx.")
         self.assertEqual(dialogo.lista_voces.GetString(0),
-                         "No hay paquetes de voces. Aquí aparecen los motores "
-                         "y las voces disponibles. Instala un paquete de voces "
-                         "para verlos.")
+                         "Aquí aparecen las voces del motor elegido.")
 
     def test_eliminar_varias_pide_una_sola_confirmacion(self):
         dialogo = self._dos_piper(("piper-a", "piper-b"))
@@ -576,6 +994,33 @@ class TestLetrasEnIngles(BaseVentana):
                                "es-ES", [_voz("Davefx", "es-ES")])
             dialogo = self._dialogo(paquetes=(paquete,), idioma="en")
             self.assertEqual(letras_repetidas(dialogo), {})
+
+    def test_los_textos_nuevos_se_traducen_al_ingles(self):
+        with ingles():
+            viejo = _paquete("piper-b", "piper", "Piper B", "es-ES",
+                             [_voz("Bruno", "es-ES", "male")], version=1)
+            nuevo = dict(viejo, version=2)
+            ficha = dict(viejo, instalado="2026-11-14T12:00:00-03:00")
+            dialogo = self._dialogo(paquetes=(nuevo,), instalados=(ficha,),
+                                    idioma="en")
+            self.assertEqual(dialogo.btn_reintentar.GetName(), "Retry")
+            fila = skin_filas.funcion(dialogo.lista_voces)(0)
+            self.assertEqual((fila.nota, fila.detalle),
+                             ("Update available", "Male, Spanish (Spain)"))
+            instalado = _paquete("piper-c", "piper", "Piper C", "es-ES",
+                                 [_voz("Carla", "es-ES", "female")])
+            ficha_inst = dict(instalado,
+                              instalado="2026-11-14T12:00:00-03:00")
+            dialogo = self._dialogo(paquetes=(instalado,),
+                                    instalados=(ficha_inst,), idioma="en")
+            self.assertEqual(
+                skin_filas.funcion(dialogo.lista_voces)(0).nota, "Installed")
+            dialogo = self._dialogo(fallo=OSError("sin red"), idioma="en")
+            self.assertEqual(
+                dialogo.lista_voces.GetString(0),
+                "Voices of the chosen engine appear here.")
+            self.assertTrue(dialogo.lista_motores.GetString(0).endswith(
+                "Check your connection and use Retry."))
 
 
 if __name__ == "__main__":

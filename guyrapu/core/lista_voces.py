@@ -9,15 +9,34 @@ from typing import NamedTuple
 
 from guyrapu.core import atributos_voz
 from guyrapu.core import voces_disponibles
-from guyrapu.core.idioma import ngettext
+from guyrapu.core.idioma import N_, _, ngettext
+
+# Traductores: nota de la fila de una voz ya instalada.
+NOTA_INSTALADA = N_("Instalada")
+# Traductores: nota de la fila de una voz con una versión más nueva.
+NOTA_ACTUALIZACION = N_("Actualización disponible")
+
+
+class FilaMotor(NamedTuple):
+    """Un motor, con su texto de siempre y las partes para dibujarlo."""
+
+    texto: str
+    motor: str
+    principal: str
+    detalle: str
 
 
 class FilaVoz(NamedTuple):
-    """Una voz, con el paquete al que pertenece y su puesto en él."""
+    """Una voz, con el paquete al que pertenece, su puesto y sus partes."""
 
     texto: str
     paquete: object
     indice: int
+    principal: str = ""
+    detalle: str = ""
+    derecha: str = ""
+    tono: str = ""
+    nota: str = ""
 
 
 def _normalizar(texto) -> str:
@@ -26,7 +45,19 @@ def _normalizar(texto) -> str:
                    if not unicodedata.combining(c)).casefold()
 
 
-def filas_motores(entradas) -> list[tuple[str, str]]:
+def _inicial(texto) -> str:
+    return texto[:1].upper() + texto[1:] if texto else ""
+
+
+def _nota(estado_codigo: str) -> str:
+    if estado_codigo in ("instalado", "fuera_del_catalogo"):
+        return _(NOTA_INSTALADA)
+    if estado_codigo == "actualizable":
+        return _(NOTA_ACTUALIZACION)
+    return ""
+
+
+def filas_motores(entradas) -> list[FilaMotor]:
     """Un motor por fila, con el total de voces y cuántas están instaladas."""
     filas = []
     for _nombre, motor in voces_disponibles.opciones_motor(entradas)[1:]:
@@ -38,13 +69,13 @@ def filas_motores(entradas) -> list[tuple[str, str]]:
             continue
         instaladas = sum(len(voces_disponibles.voces(entrada))
                          for entrada in propios if entrada.instalado is not None)
-        filas.append((
-            "{}, {}, {}".format(
-                voces_disponibles.nombre_motor(propios[0]),
-                ngettext("{n} voz", "{n} voces", total).format(n=total),
-                ngettext("{n} instalada", "{n} instaladas", instaladas).format(
-                    n=instaladas)),
-            motor))
+        nombre = voces_disponibles.nombre_motor(propios[0])
+        detalle = "{}, {}".format(
+            ngettext("{n} voz", "{n} voces", total).format(n=total),
+            ngettext("{n} instalada", "{n} instaladas", instaladas).format(
+                n=instaladas))
+        filas.append(FilaMotor(
+            ", ".join((nombre, detalle)), motor, nombre, detalle))
     return filas
 
 
@@ -55,8 +86,10 @@ def filas_voces(entradas, motor, texto="") -> list[FilaVoz]:
     for entrada in entradas:
         if voces_disponibles.motor_de(entrada) != motor:
             continue
+        estado_codigo = voces_disponibles.estado_codigo(entrada)
         estado = voces_disponibles.estado(entrada)
         aviso = voces_disponibles.aviso_uso(entrada)
+        nota = _nota(estado_codigo)
         for indice, voz in enumerate(voces_disponibles.voces(entrada)):
             nombre = str(voz.get("nombre") or "")
             if buscado and buscado not in _normalizar(nombre):
@@ -64,8 +97,11 @@ def filas_voces(entradas, motor, texto="") -> list[FilaVoz]:
             genero = voces_disponibles.nombre_genero(voz.get("genero"))
             idioma = voces_disponibles.nombre_idioma(voz.get("idioma"))
             atributos = atributos_voz.textos_fila(voz.get("atributos"))
+            partes_texto = (nombre, genero, idioma, *atributos, estado, aviso)
+            detalle = _inicial(", ".join(
+                parte for parte in (genero, idioma, *atributos) if parte))
             filas.append(FilaVoz(
-                ", ".join(parte for parte in
-                          (nombre, genero, idioma, *atributos, estado, aviso) if parte),
-                entrada, indice))
+                ", ".join(parte for parte in partes_texto if parte),
+                entrada, indice, nombre, detalle, _inicial(aviso),
+                "acento" if nota else "", nota))
     return filas

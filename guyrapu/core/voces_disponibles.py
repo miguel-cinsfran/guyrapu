@@ -283,7 +283,7 @@ VACIO_FILTRO = N_(
 # Traductores: fila cuando falló la consulta del catálogo.
 VACIO_FALLO = N_(
     "No hay paquetes de voces instalados. Aquí aparecen los motores y las "
-    "voces disponibles. Revisa la conexión y vuelve a abrir esta ventana.")
+    "voces disponibles. Revisa la conexión y usa Reintentar.")
 # Traductores: fila sin paquetes instalados.
 VACIO_SIN_PAQUETES = N_(
     "No hay paquetes de voces. Aquí aparecen los motores y las voces "
@@ -292,6 +292,8 @@ VACIO_SIN_PAQUETES = N_(
 VACIO_BUSQUEDA = N_(
     "No hay voces que coincidan con «{texto}». Aquí aparecen las voces del "
     "motor y del idioma elegidos. Prueba con otro texto en Buscar voz.")
+# Traductores: fila de «Voces» cuando la lista de motores ya explica el motivo.
+VACIO_VOCES = N_("Aquí aparecen las voces del motor elegido.")
 
 
 def texto_vacio(cargando, fallo, con_filtro) -> str:
@@ -303,6 +305,11 @@ def texto_vacio(cargando, fallo, con_filtro) -> str:
     if fallo:
         return _(VACIO_FALLO)
     return _(VACIO_SIN_PAQUETES)
+
+
+def texto_vacio_voces() -> str:
+    """La línea de «Voces» cuando los motores ya dicen por qué no hay nada."""
+    return _(VACIO_VOCES)
 
 
 def texto_vacio_con_busqueda(texto: str) -> str:

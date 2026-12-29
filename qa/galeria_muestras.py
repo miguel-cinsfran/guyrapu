@@ -292,13 +292,19 @@ def _historial(datos):
     return gui_historial.HistorialDialog(None, ruta, mock.Mock())
 
 
-def _voces(datos):
+def _voces(datos, paquetes=(), instalados=(), fallo=None):
     from guyrapu.ui import voces_ventana
     from tests.test_voces_ventana import _Instalados, _catalogo, HiloInmediato
 
+    if fallo is None:
+        pedir = mock.Mock(return_value=_catalogo(*paquetes))
+    else:
+        def pedir(_url):
+            raise fallo
     parches = (
-        (voces_ventana.paquetes_instalacion, "instalados", _Instalados([])),
-        (voces_ventana.red, "pedir_texto", _catalogo()),
+        (voces_ventana.paquetes_instalacion, "instalados",
+         _Instalados(instalados)),
+        (voces_ventana.red, "pedir_texto", pedir),
         (voces_ventana.diagnostico, "crear_hilo", HiloInmediato),
     )
     for objeto, nombre, nuevo in parches:
@@ -313,6 +319,32 @@ def _voces(datos):
                            (voces_ventana, "anunciar")):
         datos.pila.enter_context(mock.patch.object(objeto, nombre, mock.Mock()))
     return voces_ventana.VentanaVoces(None)
+
+
+def _voces_con_paquetes(datos):
+    from tests.test_voces_ventana import _paquete, _voz
+
+    fon = _paquete("phonon-es", "phonon", "Phonon español", "es",
+                   [_voz("Noa", "es-ES", "female"),
+                    _voz("Marc", "es-ES", "male"),
+                    _voz("Lia", "es-ES", "female")])
+    instalada = _paquete("piper-ana", "piper", "Piper Ana", "es-ES",
+                         [_voz("Ana", "es-ES", "female")])
+    ficha_ana = dict(instalada, instalado="2026-11-14T12:00:00-03:00")
+    viejo = _paquete("piper-bruno", "piper", "Piper Bruno", "es-ES",
+                     [_voz("Bruno", "es-ES", "male")], version=1)
+    nuevo = dict(viejo, version=2)
+    ficha_bruno = dict(viejo, instalado="2026-11-14T12:00:00-03:00")
+    no_comercial = dict(
+        _paquete("piper-carla", "piper", "Piper Carla", "es-ES",
+                 [_voz("Carla", "es-ES", "female")]),
+        uso="no_comercial")
+    return _voces(datos, paquetes=(fon, instalada, nuevo, no_comercial),
+                  instalados=(ficha_ana, ficha_bruno))
+
+
+def _voces_sin_conexion(datos):
+    return _voces(datos, fallo=OSError("sin conexión"))
 
 
 def _ensayo(datos):
@@ -343,6 +375,10 @@ _registrar("ia", "VentanaIA", "con_datos", _ia)
 _registrar("descargas", "GestorDescargasDialog", "con_datos", _descargas)
 _registrar("historial", "HistorialDialog", "con_datos", _historial)
 _registrar("voces", "VentanaVoces", "con_datos", _voces)
+_registrar("voces_con_paquetes", "VentanaVoces", "con_paquetes",
+           _voces_con_paquetes)
+_registrar("voces_sin_conexion", "VentanaVoces", "sin_conexion",
+           _voces_sin_conexion)
 _registrar("ensayo", "VentanaEnsayo", "con_datos", _ensayo)
 
 MUESTRAS.extend(MUESTRAS_CHAT)

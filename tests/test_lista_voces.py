@@ -54,10 +54,15 @@ class TestFilasDeMotores(unittest.TestCase):
         entradas = _entradas(
             [fon, piper_a, piper_b],
             [_instalado(fon), _instalado(piper_b)])
+        filas = lista_voces.filas_motores(entradas)
         self.assertEqual(
-            lista_voces.filas_motores(entradas),
+            [(fila.texto, fila.motor) for fila in filas],
             [("Phonon, 3 voces, 3 instaladas", "phonon"),
              ("Piper, 2 voces, 1 instalada", "piper")])
+        self.assertEqual((filas[0].principal, filas[0].detalle),
+                         ("Phonon", "3 voces, 3 instaladas"))
+        self.assertEqual((filas[1].principal, filas[1].detalle),
+                         ("Piper", "2 voces, 1 instalada"))
 
 
 class TestFilasDeVoces(unittest.TestCase):
@@ -121,6 +126,38 @@ class TestFilasDeVoces(unittest.TestCase):
             [fila.texto for fila in lista_voces.filas_voces(
                 entradas, "piper", "bruno")],
             ["Bruno, español (España), disponible"])
+
+    def test_cada_fila_suma_las_partes_sin_tocar_el_texto(self):
+        voz = dict(_voz("Ana, la cantante", "female"),
+                   atributos={"calidad": "high"})
+        fon = _paquete("phonon-es", "phonon", [voz], uso="no_comercial")
+        fila = lista_voces.filas_voces(_entradas([fon]), "phonon")[0]
+        self.assertEqual(
+            fila.texto,
+            "Ana, la cantante, femenina, español (España), calidad alta, "
+            "disponible, uso no comercial")
+        self.assertEqual(fila.principal, "Ana, la cantante")
+        self.assertEqual(fila.detalle,
+                         "Femenina, español (España), calidad alta")
+        self.assertEqual(fila.derecha, "Uso no comercial")
+        self.assertEqual((fila.tono, fila.nota), ("", ""))
+
+    def test_instalada_y_actualizable_cambian_la_nota_no_el_texto(self):
+        viejo = _paquete("piper-a", "piper", [_voz("Ana", "female")])
+        nuevo = dict(viejo, version=2)
+        instalado = dict(viejo, instalado="2026-11-14T12:00:00-03:00")
+        fila = lista_voces.filas_voces(
+            _entradas([nuevo], [instalado]), "piper")[0]
+        self.assertEqual(fila.texto,
+                         "Ana, femenina, español (España), actualización "
+                         "disponible")
+        self.assertEqual((fila.tono, fila.nota),
+                         ("acento", "Actualización disponible"))
+        fila = lista_voces.filas_voces(
+            _entradas([viejo], [instalado]), "piper")[0]
+        self.assertEqual(fila.texto,
+                         "Ana, femenina, español (España), instalado")
+        self.assertEqual((fila.tono, fila.nota), ("acento", "Instalada"))
 
     def test_cada_fila_da_su_paquete_y_su_indice(self):
         fon = _paquete("phonon-es", "phonon", [_voz("Noa"), _voz("Marc")])

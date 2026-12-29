@@ -14,6 +14,7 @@ from tests.reglas_detectores import Hallazgo
 
 PIEZAS = (
     "guyrapu/ui/acomodo_principal.py",
+    "guyrapu/ui/voces_acomodo.py",
     "guyrapu/ui/formulario.py",
     "guyrapu/ui/pagina_de_lista.py",
     "guyrapu/ui/botonera.py",
@@ -186,7 +187,6 @@ PENDIENTES_BORDES: dict[str, tuple[int, str]] = {
     "guyrapu/ui/gui_preferencias.py": (2, MOTIVO),
     "guyrapu/ui/descargas_buscador.py": (13, MOTIVO),
     "guyrapu/ui/gui_descargas.py": (7, MOTIVO),
-    "guyrapu/ui/voces_ventana.py": (11, MOTIVO),
     "guyrapu/ui/gui_construccion.py": (7, MOTIVO),
     "guyrapu/ui/musica_ventana.py": (12, MOTIVO),
     "guyrapu/ui/gui.py": (2, MOTIVO),
@@ -239,7 +239,6 @@ PENDIENTES_TAMANOS: dict[str, tuple[int, str]] = {
     "guyrapu/ui/musica_editor_lista.py": (1, MOTIVO),
     "guyrapu/ui/musica_filtros.py": (2, MOTIVO),
     "guyrapu/ui/musica_ventana.py": (2, MOTIVO),
-    "guyrapu/ui/voces_ventana.py": (1, MOTIVO),
     "guyrapu/ui/chat_buscar.py": (1, MOTIVO),
     "guyrapu/ui/chat_participacion.py": (1, MOTIVO),
     "guyrapu/ui/ensayo_ventana.py": (1, MOTIVO),

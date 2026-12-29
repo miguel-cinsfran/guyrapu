@@ -7,11 +7,11 @@ from guyrapu.core import (config, diagnostico, lista_voces, paquetes_catalogo,
                           paquetes_instalacion, red, voces_disponibles)
 from guyrapu.core.idioma import _, ngettext, pgettext
 from guyrapu.music import anuncios as anuncios_musica
-from guyrapu.ui import (ayuda_manual, confirmar, formulario, paleta,
-                        tecla_escape, voces_filas, voces_instalacion)
-from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui import (ayuda_manual, confirmar, fila_voces, paleta,
+                        tecla_escape, voces_acomodo, voces_instalacion)
+from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.preferencias_comun import fila_label, nombre_de_etiqueta
+from guyrapu.ui.skin import filas
 from guyrapu.ui.ventana_espera import VentanaEspera
 from guyrapu.voice import muestra_voz, sound_player as _snd
 from guyrapu.voice.proveedores import PROVEEDORES
@@ -47,11 +47,14 @@ class VentanaVoces(wx.Dialog):
 
     def __init__(self, padre):
         super().__init__(padre, title=_("Administrar voces"),
-                         name="VentanaVoces", size=(820, 700))
+                         style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+                         name="VentanaVoces")
         self._vivo = True
         self._espera = None
+        self._motores_pieza = None
         self._idioma_tocado = False
         self._cargando, self._fallo = True, False
+        self._leyendo = False
         self._valores_idioma = [""]
         self._catalogo, self._instalados = [], []
         self._entradas, self._por_idioma = [], []
@@ -59,6 +62,7 @@ class VentanaVoces(wx.Dialog):
         self._motor, self._buscado = "", ""
         self._crear_controles()
         ayuda_manual.enlazar(self, "voces")
+        voces_acomodo.fijar_tamano(self)
         paleta.pintar_ventana(self)
         self.Centre()
         self.Bind(wx.EVT_CLOSE, self._al_cerrar)
@@ -69,61 +73,12 @@ class VentanaVoces(wx.Dialog):
         self._leer_catalogo()
 
     def _crear_controles(self):
-        vs = wx.BoxSizer(wx.VERTICAL)
-        fila, self.cho_idioma = voces_filas.fila_campo(
-            self, _("&Idioma:"), lambda: wx.Choice(self, name=_("Idioma")))
-        self.cho_idioma.Bind(wx.EVT_CHOICE, self._al_cambiar_idioma)
-        vs.Add(fila, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM, 10)
-        vs.Add(fila_label(self, _("&Motor de voz:")), 0, wx.LEFT | wx.RIGHT, 10)
-        self.lista_motores = wx.ListBox(
-            self, size=(-1, formulario.ALTO_LISTA_MOTORES),
-            style=wx.LB_SINGLE | wx.LB_HSCROLL, name=_("Motor de voz"))
-        nombre_accesible(self.lista_motores, _("Motor de voz"))
-        self.lista_motores.Bind(wx.EVT_LISTBOX, self._al_elegir_motor)
-        self._motores_pieza = ListaConAcciones(
-            self.lista_motores, (),
-            voces_disponibles.texto_vacio(True, False, False))
-        vs.Add(self.lista_motores, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
-        fila, self.txt_buscar = voces_filas.fila_campo(
-            self, _("&Buscar voz:"), lambda: wx.TextCtrl(self, name=_("Buscar voz")))
-        nombre_accesible(self.txt_buscar, _("Buscar voz"))
-        self.txt_buscar.Bind(wx.EVT_TEXT, self._al_buscar)
-        self.txt_buscar.Bind(wx.EVT_KEY_DOWN, self._tecla_buscar)
-        vs.Add(fila, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
-        vs.Add(fila_label(self, _("&Voces:")), 0, wx.LEFT | wx.RIGHT, 10)
-        self.lista_voces = wx.ListBox(
-            self, size=(-1, formulario.ALTO_LISTA_VOCES),
-            style=wx.LB_EXTENDED | wx.LB_HSCROLL, name=_("Voces"))
-        nombre_accesible(self.lista_voces, _("Voces"))
+        voces_acomodo.crear_controles(self)
         self._voces = ListaVocesConAcciones(
             self.lista_voces, self._acciones_voces(),
             voces_disponibles.texto_vacio(True, False, False))
-        vs.Add(self.lista_voces, 2, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
-        vs.Add(fila_label(self, _("De&talles:")), 0, wx.LEFT | wx.RIGHT, 10)
-        self.txt_detalles = voces_filas.detalles(self, _("Detalles"))
-        vs.Add(self.txt_detalles, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
-        self._crear_botones(vs)
-        self.SetSizer(vs)
-
-    def _crear_botones(self, vs):
-        fila = wx.BoxSizer(wx.HORIZONTAL)
-        for clave, etiqueta in (
-                ("instalar", _("In&stalar")),
-                ("actualizar", _("&Actualizar")),
-                ("eliminar", pgettext("paquete de voces", "&Eliminar")),
-                ("previa", _("Vista p&revia de voz"))):
-            boton = wx.Button(self, label=etiqueta,
-                              name=nombre_de_etiqueta(etiqueta))
-            boton.Bind(wx.EVT_BUTTON,
-                       lambda _e, clave=clave: self._voces.ejecutar(clave))
-            setattr(self, "btn_" + clave, boton)
-            fila.Add(boton, 0, wx.RIGHT, 6)
-        vs.Add(fila, 0, wx.LEFT | wx.RIGHT, 10)
-        self.btn_cerrar = wx.Button(self, wx.ID_CANCEL, _("&Cerrar"),
-                                     name=_("Cerrar"))
-        self.btn_cerrar.Bind(wx.EVT_BUTTON, self._al_cerrar)
-        vs.AddSpacer(6)
-        vs.Add(self.btn_cerrar, 0, wx.ALIGN_RIGHT | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        filas.poner(self.lista_motores, self._fila_motor, negrita=True)
+        filas.poner(self.lista_voces, self._fila_voz, negrita=True)
 
     def _acciones_voces(self):
         return (
@@ -143,6 +98,10 @@ class VentanaVoces(wx.Dialog):
         return ""
 
     def _leer_catalogo(self):
+        if self._leyendo:
+            return
+        self._leyendo = True
+
         def trabajar():
             try:
                 texto = red.pedir_texto(paquetes_catalogo.URL_CATALOGO)
@@ -158,6 +117,7 @@ class VentanaVoces(wx.Dialog):
         diagnostico.crear_hilo(trabajar, "CatalogoVoces").start()
 
     def _catalogo_listo(self, paquetes):
+        self._leyendo = False
         if not self._vivo:
             return
         self._catalogo = paquetes
@@ -167,6 +127,7 @@ class VentanaVoces(wx.Dialog):
         self._rehacer(anunciar_conteo=True)
 
     def _catalogo_fallo(self, motivo):
+        self._leyendo = False
         if not self._vivo:
             return
         self._catalogo, self._fallo, self._cargando = [], True, False
@@ -208,12 +169,12 @@ class VentanaVoces(wx.Dialog):
             conservar = self._clave(fila) if fila is not None else None
         self._por_idioma = voces_disponibles.filtrar(self._entradas, self._idioma())
         self._motores = lista_voces.filas_motores(self._por_idioma)
-        if not any(motor == self._motor for _texto, motor in self._motores):
-            self._motor = self._motores[0][1] if self._motores else ""
-        seleccion = next((indice for indice, (_texto, motor)
-                          in enumerate(self._motores) if motor == self._motor), None)
+        if not any(fila.motor == self._motor for fila in self._motores):
+            self._motor = self._motores[0].motor if self._motores else ""
+        seleccion = next((indice for indice, fila in enumerate(self._motores)
+                          if fila.motor == self._motor), None)
         self._motores_pieza.fijar(
-            [texto for texto, _motor in self._motores], elegido=seleccion,
+            [fila.texto for fila in self._motores], elegido=seleccion,
             vacio=voces_disponibles.texto_vacio(
                 self._cargando, self._fallo, bool(self._idioma())))
         self._filtradas = lista_voces.filas_voces(
@@ -224,6 +185,8 @@ class VentanaVoces(wx.Dialog):
             [fila.texto for fila in self._filtradas],
             elegido=elegida if elegida is not None else elegido,
             vacio=self._texto_vacio_voces())
+        voces_acomodo.mostrar_reintentar(self, self._fallo)
+        voces_acomodo.mostrar_detalles(self, bool(self._filtradas))
         if anunciar_conteo:
             anunciar(ngettext("{n} voz", "{n} voces",
                               len(self._filtradas)).format(n=len(self._filtradas)))
@@ -232,8 +195,17 @@ class VentanaVoces(wx.Dialog):
     def _texto_vacio_voces(self):
         if self._buscado:
             return voces_disponibles.texto_vacio_con_busqueda(self._buscado)
-        return voces_disponibles.texto_vacio(
-            self._cargando, self._fallo, bool(self._idioma()))
+        return voces_disponibles.texto_vacio_voces()
+
+    def _fila_motor(self, indice):
+        if not 0 <= indice < len(self._motores):
+            return None
+        return fila_voces.motor(self._motores[indice])
+
+    def _fila_voz(self, indice):
+        if not 0 <= indice < len(self._filtradas):
+            return None
+        return fila_voces.voz(self._filtradas[indice])
 
     @staticmethod
     def _clave(fila):
@@ -270,9 +242,16 @@ class VentanaVoces(wx.Dialog):
     def _al_elegir_motor(self, evento):
         evento.Skip()
         indice = self._motores_pieza.indice()
-        self._motor = self._motores[indice][1] if (
+        self._motor = self._motores[indice].motor if (
             indice is not None and 0 <= indice < len(self._motores)) else ""
         self._rehacer()
+
+    def _al_reintentar(self, _evento=None):
+        voces_acomodo.mostrar_reintentar(self, False)
+        self._cargando, self._fallo = True, False
+        self._rehacer()
+        self.lista_motores.SetFocus()
+        self._leer_catalogo()
 
     def _al_buscar(self, _evento):
         self._buscado = self.txt_buscar.GetValue()

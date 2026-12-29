@@ -244,6 +244,12 @@ SIN_ESCENARIO: dict[str, str] = {
     "voces_filas.py": (
         "pieza de armado de las filas de Administrar voces; no abre ventana "
         "y la recorre el escenario de esa ventana."),
+    "voces_acomodo.py": (
+        "pieza de armado de las dos columnas de Administrar voces; no abre "
+        "ventana y la recorre el escenario de esa ventana."),
+    "fila_voces.py": (
+        "arma la fila dibujada de motores y voces; no abre ventana propia y "
+        "la recorren las pruebas con wx."),
     "pagina_de_lista.py": (
         "pieza de armado del rótulo, la lista y los botones; no abre ventana "
         "y la recorren los escenarios de las páginas que la usan."),

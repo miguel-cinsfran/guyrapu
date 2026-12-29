@@ -4176,15 +4176,6 @@ msgstr ""
 "There are no voice packs with this filter. The engines and voices for the "
 "selected language appear here. Try another language."
 
-#. Traductores: fila cuando falló la consulta del catálogo.
-#: guyrapu/core/voces_disponibles.py
-msgid ""
-"No hay paquetes de voces instalados. Aquí aparecen los motores y las voces "
-"disponibles. Revisa la conexión y vuelve a abrir esta ventana."
-msgstr ""
-"There are no installed voice packs. The available engines and voices appear"
-" here. Check the connection and reopen this window."
-
 #. Traductores: fila sin paquetes instalados.
 #: guyrapu/core/voces_disponibles.py
 msgid ""
@@ -21911,4 +21902,28 @@ msgstr "Press the shortcut"
 #, python-brace-format
 msgid "La descarga pesa {megas} MB."
 msgstr "The download is {megas} MB."
+
+#. Traductores: nota de la fila de una voz ya instalada.
+#: guyrapu/core/lista_voces.py
+msgid "Instalada"
+msgstr "Installed"
+
+#. Traductores: fila cuando falló la consulta del catálogo.
+#: guyrapu/core/voces_disponibles.py
+msgid ""
+"No hay paquetes de voces instalados. Aquí aparecen los motores y las voces "
+"disponibles. Revisa la conexión y usa Reintentar."
+msgstr ""
+"There are no installed voice packs. The available engines and voices appear"
+" here. Check your connection and use Retry."
+
+#. Traductores: fila de «Voces» cuando la lista de motores ya explica el
+#. motivo.
+#: guyrapu/core/voces_disponibles.py
+msgid "Aquí aparecen las voces del motor elegido."
+msgstr "Voices of the chosen engine appear here."
+
+#: guyrapu/ui/voces_acomodo.py
+msgid "Rei&ntentar"
+msgstr "Retr&y"
 
