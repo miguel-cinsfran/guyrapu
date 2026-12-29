@@ -367,7 +367,8 @@ class GestorDescargasDialog(wx.Dialog):
             self.Destroy()
 
     def _al_destruir(self, event):
-        if event.GetEventObject() is self:
+        # Al destruirse el cuadro, wx ya no lo reconoce como el mismo objeto.
+        if not self or event.GetEventObject() is self:
             self._alive = False
             self._soltar()
         event.Skip()

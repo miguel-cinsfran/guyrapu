@@ -59,6 +59,7 @@ class IgualandoVentanaMusica:
         self.Bind(wx.EVT_TIMER, self._tic_igualando,
                   self._temporizador_igualando)
         self._temporizador_igualando.Start(1000)
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir_igualando)
 
     def _fila_igualando(self, panel):
         """La fila horizontal con el campo y la barra, para el sizer.
@@ -237,6 +238,12 @@ class IgualandoVentanaMusica:
         self.txt_igualando.Hide()
         self.gauge_igualando.Hide()
         self._panel.Layout()
+
+    def _al_destruir_igualando(self, evento) -> None:
+        # Al destruirse el cuadro, wx ya no lo reconoce como el mismo objeto.
+        if not self or evento.GetEventObject() is self:
+            self._parar_igualando()
+        evento.Skip()
 
     def _parar_igualando(self) -> None:
         """Para el temporizador del progreso. Nunca lanza."""
