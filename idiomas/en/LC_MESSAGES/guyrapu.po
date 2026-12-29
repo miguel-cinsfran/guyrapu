@@ -22083,3 +22083,7 @@ msgstr "Paused"
 msgid "Nueva l&ista…"
 msgstr "&New playlist…"
 
+#. Traductores: nombre de la zona de la banda al pasar con F6; una palabra.
+#: guyrapu/ui/musica_regiones.py
+msgid "Reproducción"
+msgstr "Playback"

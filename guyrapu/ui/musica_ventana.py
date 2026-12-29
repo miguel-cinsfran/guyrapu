@@ -20,7 +20,7 @@ from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios, vista
 from guyrapu.ui import (ayuda_manual, botonera, menu_lista, musica_filtros,
-                        musica_teclas, tecla_escape)
+                        musica_regiones, musica_teclas, tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.banda_musica import BandaMusica
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
@@ -356,11 +356,33 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
     def _tecla_atajo(self, evento):
         if ayuda_manual.atender_f1(self, evento, "musica"):
             return
+        if self._tecla_region(evento):
+            return
         if musica_teclas.manejar_atajo_de_tecla(
                 self._control, self._combos, evento):
             self.refrescar_cola()
             return
         evento.Skip()
+
+    def _tecla_region(self, evento):
+        if evento.GetKeyCode() != wx.WXK_F6:
+            return False
+        mods = evento.GetModifiers()
+        if mods & (wx.MOD_CONTROL | wx.MOD_ALT):
+            return False
+        self._mover_region(-1 if mods & wx.MOD_SHIFT else 1)
+        return True
+
+    def _mover_region(self, paso):
+        zonas = musica_regiones.zonas_de(self)
+        foco = wx.Window.FindFocus()
+        visible = self.lb_cola.IsShown()
+        actual = musica_regiones.zona_actual(zonas, foco)
+        hueco = musica_regiones.hueco(zonas, foco, self._panel, visible)
+        destino = musica_regiones.zona_siguiente(actual, paso, visible, hueco)
+        musica_regiones.control_de(zonas, destino).SetFocus()
+        if destino == musica_regiones.ZONA_REPRODUCCION:
+            anunciar(_(musica_regiones.NOMBRE_REPRODUCCION))
 
 
 def abrir_ventana(control, abrir_listas=False):
