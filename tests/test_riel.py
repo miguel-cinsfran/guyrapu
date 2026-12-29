@@ -175,7 +175,7 @@ class TestRielMedidas(RielBase):
         self.assertFalse(estado.AcceptsFocus())
         self.assertFalse(voz.AcceptsFocus())
         esperados = ["Música", "OBS", "Interacción", "Descargas",
-                     "Inteligencia artificial", "Preferencias"]
+                     "Inteligencia artificial", "Preferencias", "Menú"]
         self.assertEqual([b.GetLabel() for b in riel_obj.botones], esperados)
         self.assertEqual([b.GetName() for b in riel_obj.botones], esperados)
         for boton in riel_obj.botones:
@@ -190,8 +190,13 @@ class TestRielMedidas(RielBase):
                                   riel_obj.botones[1:5]):
             self.assertEqual(despues.GetPosition().y,
                              antes.GetPosition().y + d(42))
-        pref = riel_obj.botones[-1]
-        self.assertEqual(pref.GetPosition().y + pref.GetSize().height + d(12),
+        pref = riel_obj.botones[-2]
+        menu = riel_obj.botones[-1]
+        self.assertEqual(menu.GetName(), "Menú")
+        self.assertEqual(menu._icono_riel, "list")
+        self.assertEqual(menu.GetPosition().y,
+                         pref.GetPosition().y + pref.GetSize().height)
+        self.assertEqual(menu.GetPosition().y + menu.GetSize().height + d(12),
                          secciones.GetClientSize().height)
 
     def test_p1_si_el_alto_no_alcanza_se_achica_guy_y_no_los_botones(self):
@@ -234,12 +239,14 @@ class TestRielComandos(RielBase):
         riel_obj = frame._riel
         botones = dict(zip(
             [b.GetLabel() for b in riel_obj.botones], riel_obj.botones))
+        from guyrapu.ui import barra_escondida, menu_de_columna
         with mock.patch.object(frame._musica, "abrir_ventana") as musica, \
                 mock.patch.object(menu_obs, "abrir_obs") as obs, \
                 mock.patch.object(comando_interaccion, "abrir") as interaccion, \
                 mock.patch.object(frame, "_abrir_descargas") as descargas, \
                 mock.patch.object(gui_menu, "_abrir_ia") as ia, \
-                mock.patch.object(frame, "_on_preferencias") as preferencias:
+                mock.patch.object(frame, "_on_preferencias") as preferencias, \
+                mock.patch.object(menu_de_columna, "abrir") as abrir_menu:
             for rotulo in botones:
                 self._pulsar(botones[rotulo])
         musica.assert_called_once_with()
@@ -248,6 +255,8 @@ class TestRielComandos(RielBase):
         descargas.assert_called_once_with()
         ia.assert_called_once_with(frame)
         preferencias.assert_called_once_with(None)
+        abrir_menu.assert_called_once_with(
+            frame, barra_escondida.para(frame).manija, botones["Menú"])
 
     def test_p3_el_riel_sigue_el_estado_por_actualizar_sb(self):
         frame = self._ventana()
@@ -374,6 +383,7 @@ class TestRielTabYAncho(RielBase):
         frame = self._ventana()
         r = frame._riel
         guy, botones = r.guy, r.botones
+        self.assertEqual(botones[-1].GetName(), "Menú")
         guy.SetFocus()
         wx.Yield()
         self._tecla(frame, wx.WXK_DOWN)
@@ -495,7 +505,7 @@ class TestRielTabYAncho(RielBase):
             self.assertEqual(
                 [b.GetLabel() for b in r.botones],
                 ["Música", "OBS", "Interacción", "Descargas",
-                 "Inteligencia artificial", "Preferencias"])
+                 "Inteligencia artificial", "Preferencias", "Menú"])
             self.assertGreater(r.ancho_visible(), frame.FromDIP(56))
             for boton in r.botones:
                 self.assertFalse(hasattr(boton, "_pintar_skin"))

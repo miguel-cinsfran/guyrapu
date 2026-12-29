@@ -9,8 +9,8 @@ import wx
 from guyrapu.capture import deteccion
 from guyrapu.core.idioma import _
 from guyrapu.ui import (
-    comando_interaccion, gui_menu, guy_en_la_app, menu_obs, riel_estado,
-    riel_foco, tema)
+    barra_escondida, comando_interaccion, gui_menu, guy_en_la_app,
+    menu_de_columna, menu_obs, riel_estado, riel_foco, tema)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.guy.boton import BotonGuy
 from guyrapu.ui.skin import letra
@@ -231,8 +231,16 @@ class Riel:
             panel, _("Preferencias"), "gear",
             lambda: self._frame._on_preferencias(None))
         sizer.Add(pref, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, self._d(8))
-        sizer.AddSpacer(self._d(12))
         self.botones.append(pref)
+        menu = self._nuevo_boton(
+            panel, _("Menú"), "list",
+            lambda: menu_de_columna.abrir(
+                self._frame, barra_escondida.para(self._frame).manija,
+                self.boton_menu))
+        sizer.Add(menu, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, self._d(8))
+        sizer.AddSpacer(self._d(12))
+        self.boton_menu = menu
+        self.botones.append(menu)
         panel.SetSizer(sizer)
         panel.SetMinSize((self._d(ANCHO), sizer.GetMinSize().height))
 

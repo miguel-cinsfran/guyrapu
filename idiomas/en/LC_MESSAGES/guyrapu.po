@@ -22100,3 +22100,7 @@ msgstr "Always show the menu bar"
 msgid "Mostrar siempre la barra de &menús"
 msgstr "Always show the &menu bar"
 
+#: guyrapu/ui/riel.py
+msgid "Menú"
+msgstr "Menu"
+
