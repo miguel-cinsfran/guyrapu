@@ -6,8 +6,10 @@ Abre ventanas. Comprueba el dibujo de cada fila, sus medidas, el texto que
 lee NVDA y los contratos de foco y captura.
 """
 
+import ctypes
 import tempfile
 import unittest
+from ctypes import wintypes
 from pathlib import Path
 from unittest import mock
 
@@ -25,6 +27,29 @@ from tests.ventanas_prueba import (app_de_prueba, armar_preferencias,
 
 
 ACCION_EDITABLE = "rep_play"
+
+_USER32 = ctypes.WinDLL("user32", use_last_error=True)
+_USER32.SendMessageW.argtypes = [
+    wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+_USER32.SendMessageW.restype = ctypes.c_ssize_t
+_WM_CHANGEUISTATE = 0x0127
+_UIS_SET = 0x0001
+_UIS_CLEAR = 0x0002
+_UISF_HIDEACCEL = 0x0002
+
+
+def _cambiar_estado(ventana, accion):
+    wparam = (accion & 0xFFFF) | (_UISF_HIDEACCEL << 16)
+    _USER32.SendMessageW(
+        ventana.GetHandle(), _WM_CHANGEUISTATE, wparam, 0)
+
+
+def _distintos(imagen_a, imagen_b):
+    for y in range(imagen_a.GetHeight()):
+        for x in range(imagen_a.GetWidth()):
+            if _pixel(imagen_a, x, y) != _pixel(imagen_b, x, y):
+                return True
+    return False
 
 
 def _rgb(color):
@@ -304,6 +329,23 @@ class TestDibujoFilaAtajo(_Base):
         with mock.patch.object(boton, "HasFocus", return_value=True):
             con_foco = _capturar(boton)
         self.assertTrue(_tiene_color(con_foco, _T.accent, 10))
+
+    def test_subrayado_de_la_accion_sigue_el_estado_de_windows(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_atajos
+        self._mostrar(dialogo)
+        boton = pagina._botones_atajo[ACCION_EDITABLE]
+        from guyrapu.ui.skin import fila_atajo
+        fila_atajo.poner(boton, lambda: ("&Reproducir", "Ctrl+P", "normal"))
+        _cambiar_estado(dialogo, _UIS_SET)
+        wx.Yield()
+        oculta = _capturar(boton)
+        _cambiar_estado(dialogo, _UIS_CLEAR)
+        wx.Yield()
+        visible = _capturar(boton)
+        self.assertTrue(
+            _distintos(oculta, visible),
+            "el subrayado de la fila no sigue el estado de Windows")
 
 
 class TestTextosYContratos(_Base):

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.ui.skin import letra, lienzo
+from guyrapu.ui.skin import letra, letra_acceso, lienzo
 from guyrapu.ui.tema import _T
 
 SEPARACION = 2
@@ -21,12 +21,6 @@ def poner(boton, partes) -> None:
 def funcion(boton):
     """La función que da las partes del atajo, o None."""
     return getattr(boton, "_partes_atajo", None)
-
-
-def _letra_acceso(texto):
-    marca = texto.replace("&&", "\0")
-    indice = marca.find("&")
-    return marca.replace("&", "").replace("\0", "&"), indice
 
 
 def _acortar(dc, texto, ancho):
@@ -66,7 +60,7 @@ def _dibujar_combinacion(w, dc, gc, tamano, texto, modo):
 def _dibujar_accion(w, dc, fin, tamano, accion):
     d = w.FromDIP
     dc.SetFont(letra.fuente(15, False))
-    texto, acceso = _letra_acceso(accion)
+    texto, acceso = letra_acceso.para_dibujar(w, accion)
     disponible = max(0, fin - 2 * d(12))
     texto = _acortar(dc, texto, disponible)
     if acceso >= len(texto):

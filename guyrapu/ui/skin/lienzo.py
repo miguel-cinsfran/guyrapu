@@ -130,13 +130,6 @@ def lienzo(w, pintar, arriba=lambda: 0, hueco=None) -> None:
     w.Bind(wx.EVT_ERASE_BACKGROUND, lambda evento: None)
 
 
-def con_letra(w):
-    """El texto sin la marca y la posición de la letra de acceso, que se subraya."""
-    texto = w.GetLabel().replace("&&", "\0")
-    indice = texto.find("&")
-    return texto.replace("&", "").replace("\0", "&"), indice
-
-
 def flecha(gc, x, y, tamano, color, arriba=False) -> None:
     """Triángulo de desplegable, con los tres puntos del caret-down del material."""
     izquierda = x + tamano * 0.19

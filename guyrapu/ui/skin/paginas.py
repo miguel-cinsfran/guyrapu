@@ -9,7 +9,7 @@ from ctypes import wintypes
 
 import wx
 
-from guyrapu.ui.skin import letra, lienzo
+from guyrapu.ui.skin import letra, letra_acceso, lienzo
 from guyrapu.ui.tema import _T
 
 _USER32 = None
@@ -73,6 +73,7 @@ def _zona_de_pagina(w):
 
 def dibujar_pestanas(w) -> None:
     """Dibuja las pestañas con la elegida en negrita y su marca de acento."""
+    letra_acceso.escuchar(w)
     try:
         if w.GetPageCount():
             _rect_pestana(w, 0)
@@ -86,13 +87,15 @@ def dibujar_pestanas(w) -> None:
             rect = _rect_pestana(w, indice)
             activa = w.GetSelection() == indice
             fin = max(fin, rect.bottom)
+            rotulo, acceso = letra_acceso.para_dibujar(
+                w, w.GetPageText(indice))
             dc.SetFont(letra.fuente(16, activa))
             dc.SetTextForeground(_T.text if activa else _T.dim)
             dc.DrawLabel(
-                w.GetPageText(indice).replace("&", ""),
+                rotulo,
                 wx.Rect(rect.left, rect.top, rect.right - rect.left,
                         rect.bottom - rect.top - w.FromDIP(4)),
-                wx.ALIGN_CENTER)
+                wx.ALIGN_CENTER, acceso)
             if activa:
                 lienzo.redondo(
                     gc, rect.left + w.FromDIP(8),

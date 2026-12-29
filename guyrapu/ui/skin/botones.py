@@ -7,7 +7,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.ui import boton_motivo
-from guyrapu.ui.skin import fila_atajo, letra, lienzo
+from guyrapu.ui.skin import fila_atajo, letra, letra_acceso, lienzo
 from guyrapu.ui.tema import _T
 
 
@@ -52,12 +52,6 @@ def _etiqueta_visible(w) -> str:
     return getattr(w, "_rotulo_visible", "") or w.GetLabel()
 
 
-def _letra_acceso(etiqueta):
-    texto = etiqueta.replace("&&", "\0")
-    indice = texto.find("&")
-    return texto.replace("&", "").replace("\0", "&"), indice
-
-
 def _dibujar_marca_menu(gc, x, y, ancho, alto, color) -> None:
     ruta = gc.CreatePath()
     ruta.MoveToPoint(x, y)
@@ -87,7 +81,7 @@ def _dibujar_texto_boton(w, dc, gc, tamano, color_texto, abre_menu) -> None:
         dc.DrawBitmap(bitmap, x, (tamano.y - bitmap.GetHeight()) // 2, True)
         x += ancho_icono + hueco
     if solo:
-        rotulo, acceso = _letra_acceso(etiqueta)
+        rotulo, acceso = letra_acceso.para_dibujar(w, etiqueta)
         dc.DrawLabel(rotulo, wx.Rect(x, 0, ancho_texto + w.FromDIP(2), tamano.y),
                      wx.ALIGN_CENTER_VERTICAL, acceso)
     if abre_menu:
@@ -144,6 +138,7 @@ def _dibujar_contenido_boton(w, dc, gc, tamano) -> None:
 
 def dibujar_boton(w) -> None:
     """Dibuja el botón, su icono, la letra de acceso y el foco."""
+    letra_acceso.escuchar(w)
     lienzo.lienzo(w, lambda dc, gc, tamano:
                   _dibujar_contenido_boton(w, dc, gc, tamano))
     lienzo.al_cambiar(w, *lienzo.RATON, *lienzo.FOCO,
@@ -190,12 +185,14 @@ def _dibujar_marca(w, dc, gc, tamano, radio) -> None:
 
 
 def _dibujar_casilla(w, radio):
+    letra_acceso.escuchar(w)
+
     def pintar(dc, gc, tamano):
         _dibujar_marca(w, dc, gc, tamano, radio)
         activo = w.IsEnabled()
         dc.SetFont(letra.fuente(16))
         dc.SetTextForeground(_T.text if activo else _T.off)
-        rotulo, acceso = lienzo.con_letra(w)
+        rotulo, acceso = letra_acceso.para_dibujar(w, w.GetLabel())
         dc.DrawLabel(rotulo, wx.Rect(w.FromDIP(30), 0,
                                      tamano.x - w.FromDIP(30), tamano.y),
                      wx.ALIGN_CENTER_VERTICAL, acceso)
