@@ -151,6 +151,12 @@ def _esperar(condicion, plazo=3.0):
     return bool(condicion())
 
 
+def _quedo_abierto(escritor):
+    # El doble se marca abierto antes de que el hilo anote su último uso.
+    with escritor._cond:
+        return escritor._edge is not None
+
+
 def _avisar(escritor):
     with escritor._cond:
         escritor._cond.notify_all()
@@ -305,8 +311,7 @@ class TestEscrituraTikTok(unittest.TestCase):
     def test_preparar_repetido_no_abre_segundo_y_renueva_reposo(self):
         escritor, reloj, fabrica = self._armar()
         escritor.preparar()
-        self.assertTrue(_esperar(
-            lambda: fabrica.creados and fabrica.creados[0].abierto))
+        self.assertTrue(_esperar(lambda: _quedo_abierto(escritor)))
         escritor.preparar()
         self.assertEqual(len(fabrica.creados), 1)
         reloj.avanzar(50.0)
@@ -323,8 +328,7 @@ class TestEscrituraTikTok(unittest.TestCase):
     def test_cierre_por_reposo_y_reapertura(self):
         escritor, reloj, fabrica = self._armar()
         escritor.preparar()
-        self.assertTrue(_esperar(
-            lambda: fabrica.creados and fabrica.creados[0].abierto))
+        self.assertTrue(_esperar(lambda: _quedo_abierto(escritor)))
         reloj.avanzar(60.0)
         _avisar(escritor)
         self.assertTrue(_esperar(lambda: fabrica.creados[0].cerrado))
