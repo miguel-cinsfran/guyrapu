@@ -23,13 +23,8 @@ _FUENTES_ENUMS = (
     (winreg.HKEY_LOCAL_MACHINE, "SOFTWARE" + _CLAVE_ENUMS),
     (winreg.HKEY_CURRENT_USER, "Software" + _CLAVE_ENUMS),
 )
-_VISTAS = (
-    (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_64KEY),
-    (winreg.KEY_WOW64_32KEY, winreg.KEY_WOW64_32KEY),
-)
-_CLASES = (
-    (winreg.HKEY_CLASSES_ROOT, "CLSID"),
-)
+_VISTAS = (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY)
+_CLASES = (winreg.HKEY_CLASSES_ROOT, "CLSID")
 
 
 def leer():
@@ -67,18 +62,16 @@ def borrar():
 
 
 def _ruta_clsid(clsid, vista):
-    for hive, subclave in _CLASES:
-        ruta_clave = f"{subclave}\\{clsid}\\InprocServer32"
-        try:
-            with winreg.OpenKey(
-                    hive, ruta_clave, 0,
-                    winreg.KEY_READ | vista) as clave:
-                ruta, _tipo = winreg.QueryValueEx(clave, "")
-        except OSError:
-            continue
-        if isinstance(ruta, str):
-            return ruta
-    return None
+    hive, subclave = _CLASES
+    ruta_clave = f"{subclave}\\{clsid}\\InprocServer32"
+    try:
+        with winreg.OpenKey(
+                hive, ruta_clave, 0,
+                winreg.KEY_READ | vista) as clave:
+            ruta, _tipo = winreg.QueryValueEx(clave, "")
+    except OSError:
+        return None
+    return ruta if isinstance(ruta, str) else None
 
 
 def _revisar_enumerador(enumeradores, nombre, vista):
@@ -98,11 +91,11 @@ def _revisar_enumerador(enumeradores, nombre, vista):
     return Path(ruta)
 
 
-def _buscar_en_fuente(hive, subclave, vista_enums, vista_clases):
+def _buscar_en_fuente(hive, subclave, vista):
     try:
         with winreg.OpenKey(
                 hive, subclave, 0,
-                winreg.KEY_READ | vista_enums) as enumeradores:
+                winreg.KEY_READ | vista) as enumeradores:
             i = 0
             while True:
                 try:
@@ -110,7 +103,7 @@ def _buscar_en_fuente(hive, subclave, vista_enums, vista_clases):
                 except OSError:
                     break
                 i += 1
-                ruta = _revisar_enumerador(enumeradores, nombre, vista_clases)
+                ruta = _revisar_enumerador(enumeradores, nombre, vista)
                 if ruta is not None:
                     return ruta
     except OSError:
@@ -118,7 +111,9 @@ def _buscar_en_fuente(hive, subclave, vista_enums, vista_clases):
     return None
 
 
-def _es_nuestra(ruta: Path) -> bool:
+def es_nuestra(ruta: Path | None) -> bool:
+    if ruta is None:
+        return False
     programa = os.path.normcase(os.path.abspath(
         str(rutas_actualizacion.carpeta_programa_voces_naturales())))
     ruta = os.path.normcase(os.path.abspath(str(ruta)))
@@ -133,15 +128,14 @@ def adaptador_registrado():
     que el adaptador cuente como ajeno.
     """
     rutas = []
-    for vista_enums, vista_clases in _VISTAS:
+    for vista in _VISTAS:
         for hive, subclave in _FUENTES_ENUMS:
-            ruta = _buscar_en_fuente(
-                hive, subclave, vista_enums, vista_clases)
+            ruta = _buscar_en_fuente(hive, subclave, vista)
             if ruta is not None:
                 rutas.append(ruta)
     if not rutas:
         return None
     for ruta in rutas:
-        if not _es_nuestra(ruta):
+        if not es_nuestra(ruta):
             return ruta
     return rutas[0]

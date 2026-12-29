@@ -84,9 +84,9 @@ class TestAdaptadorRegistrado(unittest.TestCase):
              lambda: self.programa),
             (naturales_registro, "_FUENTES_ENUMS",
              ((winreg.HKEY_CURRENT_USER, self.enumeradores),)),
-            (naturales_registro, "_VISTAS", ((0, 0),)),
+            (naturales_registro, "_VISTAS", (0,)),
             (naturales_registro, "_CLASES",
-             ((winreg.HKEY_CURRENT_USER, self.clases),)),
+             (winreg.HKEY_CURRENT_USER, self.clases)),
         )
         for objeto, nombre, valor in parches:
             p = mock.patch.object(objeto, nombre, valor)
@@ -146,9 +146,16 @@ class TestAdaptadorRegistrado(unittest.TestCase):
                 naturales_registro, "_FUENTES_ENUMS",
                 ((winreg.HKEY_CURRENT_USER, enums64),
                  (winreg.HKEY_CURRENT_USER, enums32))), \
-                mock.patch.object(naturales_registro, "_VISTAS", ((0, 0),)):
+                mock.patch.object(naturales_registro, "_VISTAS", (0,)):
             self.assertEqual(
                 naturales_registro.adaptador_registrado(), ajena)
+
+    def test_es_nuestra_reconoce_la_carpeta_y_rechaza_otra(self):
+        propia = self.programa / "x64" / "NaturalVoiceSAPIAdapter.dll"
+        ajena = self.programa.parent / "Otro" / "NaturalVoiceSAPIAdapter.dll"
+        self.assertTrue(naturales_registro.es_nuestra(propia))
+        self.assertFalse(naturales_registro.es_nuestra(ajena))
+        self.assertFalse(naturales_registro.es_nuestra(None))
 
 
 if __name__ == "__main__":

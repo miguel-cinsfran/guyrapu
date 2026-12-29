@@ -22396,10 +22396,11 @@ msgid ""
 msgstr "The natural voices adapter is in use. Restart the computer and try again."
 
 #: guyrapu/core/naturales_windows.py
+#, python-brace-format
 msgid ""
 "Las voces naturales se eliminaron. Una parte del adaptador está en uso y "
-"sigue en la carpeta de la aplicación, «Guyrapu voces naturales»."
+"sigue en {carpeta}."
 msgstr ""
 "The natural voices were removed. Part of the adapter is in use and remains "
-"in the application folder, \"Guyrapu voces naturales\"."
+"in {carpeta}."
 

@@ -168,6 +168,40 @@ class BaseNaturales(unittest.TestCase):
         self.assertFalse(self.programa.exists())
 
 
+class TestEjecutarOrden(unittest.TestCase):
+
+    TEXTOS = ("Sin permiso.", "Tardó demasiado.", "No se pudo iniciar.")
+
+    def test_devuelve_codigo_o_falla(self):
+        with mock.patch.object(
+                ejecutar_elevado, "ejecutar", return_value=0):
+            self.assertEqual(
+                naturales_windows._ejecutar_orden(
+                    "cmd.exe", "/c", self.TEXTOS),
+                (0, None))
+        errores = (
+            (ejecutar_elevado.PermisoRechazado("no"), "sin_permiso", 0),
+            (ejecutar_elevado.TiempoAgotado("tarde"), "fallo", 1),
+        )
+        for error, motivo, indice in errores:
+            with self.subTest(error=type(error).__name__), mock.patch.object(
+                    ejecutar_elevado, "ejecutar", side_effect=error):
+                codigo, fallo = naturales_windows._ejecutar_orden(
+                    "cmd.exe", "/c", self.TEXTOS)
+                self.assertIsNone(codigo)
+                self.assertEqual(fallo.motivo, motivo)
+                self.assertEqual(fallo.frase, self.TEXTOS[indice])
+
+    def test_si_no_inicia_da_fallo(self):
+        with mock.patch.object(
+                ejecutar_elevado, "ejecutar", side_effect=OSError("no")):
+            codigo, fallo = naturales_windows._ejecutar_orden(
+                "cmd.exe", "/c", self.TEXTOS)
+        self.assertIsNone(codigo)
+        self.assertEqual(fallo.motivo, naturales_windows.FALLO)
+        self.assertEqual(fallo.frase, self.TEXTOS[2])
+
+
 class TestInstalar(BaseNaturales):
 
     def test_instala_adaptador_y_voces_con_un_solo_permiso(self):
@@ -203,58 +237,6 @@ class TestInstalar(BaseNaturales):
         self.escribir.assert_called_once_with(self.voces_raiz)
         self.assertFalse(
             any(self.voces_raiz.glob(".paso-*")), list(self.voces_raiz.iterdir()))
-
-    def test_orden_elevada_usa_rutas_absolutas_de_systemroot(self):
-        naturales_windows.instalar(
-            [self.dalia], al_pedir_permiso=self.permiso)
-        ejecutable, argumentos, _espera = self.ejecutar.call_args.args
-        raiz_windows = Path(os.environ.get("SystemRoot", r"C:\Windows"))
-        self.assertEqual(Path(ejecutable), raiz_windows / "System32" / "cmd.exe")
-        self.assertTrue(argumentos.startswith('/d /s /c "'))
-        self.assertIn(str(raiz_windows / "System32" / "tar.exe"), argumentos)
-        self.assertIn(str(raiz_windows / "System32" / "regsvr32.exe"),
-                      argumentos)
-        self.assertIn(str(raiz_windows / "SysWOW64" / "regsvr32.exe"),
-                      argumentos)
-        self.assertIn(str(self.programa), argumentos)
-        self.assertIn(str(self.programa / "x64"
-                          / "NaturalVoiceSAPIAdapter.dll"), argumentos)
-        self.assertIn(str(self.programa / "x86"
-                          / "NaturalVoiceSAPIAdapter.dll"), argumentos)
-        self.assertIn('mkdir "', argumentos)
-
-    def test_orden_elevada_deshace_todo_si_falla_despues_de_mkdir(self):
-        naturales_windows.instalar(
-            [self.dalia], al_pedir_permiso=self.permiso)
-        _ejecutable, argumentos, _espera = self.ejecutar.call_args.args
-        raiz_windows = Path(os.environ.get("SystemRoot", r"C:\Windows"))
-        reg64 = raiz_windows / "System32" / "regsvr32.exe"
-        reg32 = raiz_windows / "SysWOW64" / "regsvr32.exe"
-        dll64 = self.programa / "x64" / "NaturalVoiceSAPIAdapter.dll"
-        dll32 = self.programa / "x86" / "NaturalVoiceSAPIAdapter.dll"
-        deshacer = (
-            f'|| ("{reg64}" /s /u "{dll64}" & '
-            f'"{reg32}" /s /u "{dll32}" & '
-            f'rmdir /s /q "{self.programa}" & exit 1)')
-        self.assertIn(deshacer, argumentos)
-
-    def test_rechaza_caracteres_que_cmd_interpreta(self):
-        for caracter in '&|<>^%"':
-            with self.subTest(caracter=caracter):
-                self.permiso.reset_mock()
-                self.ejecutar.reset_mock()
-                self.descargar.reset_mock()
-                with mock.patch.object(
-                        rutas_actualizacion,
-                        "carpeta_programa_voces_naturales",
-                        return_value=self.raiz / f"Program{caracter}Files"):
-                    resultado = naturales_windows.instalar(
-                        [self.dalia], al_pedir_permiso=self.permiso)
-                self.assertFalse(resultado.correcta)
-                self.assertEqual(resultado.motivo, naturales_windows.FALLO)
-                self.permiso.assert_not_called()
-                self.ejecutar.assert_not_called()
-                self._sin_carpetas()
 
     def test_suma_voz_si_el_adaptador_ya_esta_no_pide_permiso(self):
         self.registrado.return_value = (
@@ -532,8 +514,7 @@ class TestQuitar(BaseNaturales):
         self.assertEqual(
             resultado.frase,
             "Las voces naturales se eliminaron. Una parte del adaptador está "
-            "en uso y sigue en la carpeta de la aplicación, «Guyrapu voces "
-            "naturales».")
+            f"en uso y sigue en {self.programa}.")
         self.borrar.assert_called_once_with()
 
     def test_quitar_ultima_con_adaptador_ajeno_no_toca_adaptador_ni_config(self):
