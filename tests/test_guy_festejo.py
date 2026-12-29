@@ -165,6 +165,13 @@ class TestGestoFestejar(unittest.TestCase):
         self.assertGreater(max(xs), 210)
         self.assertEqual(trazos, _petalos_dibujados(0.4))
 
+    def test_petalos_llenan_la_escena_y_no_bajan_en_fila(self):
+        for ms in (600, 1500, 2300, 3000):
+            zonas = {(min(2, max(0, int((trazo[1].x + 18) // 79))),
+                      min(2, max(0, int((trazo[1].y + 40) // 70))))
+                     for trazo in _petalos_dibujados(ms / 1500)}
+            self.assertEqual(9, len(zonas), f"{ms} ms")
+
     def test_petalos_se_apagan_al_llegar_a_la_rama(self):
         trazos = _petalos_dibujados(1.0889)
         cerca = [trazo for trazo in trazos if trazo[1].y >= 160]

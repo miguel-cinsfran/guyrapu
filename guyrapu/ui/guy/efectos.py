@@ -135,7 +135,7 @@ def _petalos(a):
     q, L = min(1, a.p["petalos"]), a.lamina
     colores = ("rosa", "amarillo", "blanco")
     for i in range(18):
-        t = (a.p["fase"] * (.9 + .05 * (i % 3)) + i / 18) % 1
+        t = (a.p["fase"] * (.9 + .05 * (i % 3)) + i * 7 % 18 / 18) % 1
         x = -18 + (i + .5) * 236 / 18 + 12 * math.sin(7 * t + i)
         y = -40 + 210 * t
         capa = 31 if i % 2 else -45
