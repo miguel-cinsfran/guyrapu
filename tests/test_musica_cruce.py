@@ -131,6 +131,50 @@ class TestSiguienteLocal(unittest.TestCase):
             self.cola, [2, 0, 1], 2, "no"))
 
 
+class TestSiguienteConocida(unittest.TestCase):
+
+    def setUp(self):
+        self.local = Tema("C:/musica/a.mp3", "A")
+        self.local2 = Tema("C:/musica/b.mp3", "B")
+        self.enlace = Tema("https://ejemplo/b", "B")
+        self.cola = (self.local, self.local2, self.enlace)
+        self.orden = [0, 1, 2]
+
+    def test_sin_cursor_no_hay_siguiente(self):
+        self.assertIsNone(cruce.siguiente_conocida(
+            self.cola, self.orden, None, "no"))
+        self.assertIsNone(cruce.siguiente_conocida(
+            self.cola, self.orden, None, "tema"))
+
+    def test_repetir_tema_da_la_misma(self):
+        self.assertEqual(cruce.siguiente_conocida(
+            self.cola, self.orden, 0, "tema"), self.local)
+        self.assertEqual(cruce.siguiente_conocida(
+            (self.enlace,), [0], 0, "tema"), self.enlace)
+        self.assertIsNone(cruce.siguiente_conocida(
+            self.cola, self.orden, 9, "tema"))
+
+    def test_siguiente_en_el_orden_aunque_sea_enlace(self):
+        self.assertEqual(cruce.siguiente_conocida(
+            self.cola, self.orden, 0, "no"), self.local2)
+        self.assertEqual(cruce.siguiente_conocida(
+            self.cola, self.orden, 1, "no"), self.enlace)
+        self.assertIsNone(cruce.siguiente_conocida(
+            self.cola, self.orden, 2, "no"))
+
+    def test_al_final_no_hay_aunque_repita_todo(self):
+        self.assertIsNone(cruce.siguiente_conocida(
+            self.cola, self.orden, 2, "todo"))
+
+    def test_orden_mezclado_usa_el_siguiente_del_orden(self):
+        self.assertEqual(cruce.siguiente_conocida(
+            self.cola, [2, 0, 1], 0, "no"), self.local)
+        self.assertEqual(cruce.siguiente_conocida(
+            self.cola, [2, 0, 1], 1, "no"), self.local2)
+        self.assertIsNone(cruce.siguiente_conocida(
+            self.cola, [2, 0, 1], 2, "no"))
+
+
 class TestConstantes(unittest.TestCase):
 
     def test_valores(self):

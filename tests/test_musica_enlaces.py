@@ -378,6 +378,99 @@ class TestUrlAudio(unittest.TestCase):
         pedir.assert_called_once_with("abc123")
 
 
+def _info_con_url(video_id):
+    url = (f"https://r1.googlevideo.com/videoplayback?expire="
+           f"{int(time.time()) + 6 * 3600}&id={video_id}")
+    return {"duration": 240, "formats": [
+        {"vcodec": "none", "acodec": "mp4a", "url": url,
+         "language_preference": 10},
+    ]}
+
+
+class TestPedidosSimultaneos(unittest.TestCase):
+
+    def setUp(self):
+        for video_id in ("simultaneo1", "simultaneo2"):
+            enlaces.CACHE.olvidar(video_id)
+            self.addCleanup(enlaces.CACHE.olvidar, video_id)
+
+    def test_dos_hilos_mismo_video_hacen_un_solo_pedido(self):
+        info = _info_con_url("simultaneo1")
+        url = info["formats"][0]["url"]
+        empezo = threading.Event()
+        soltar = threading.Event()
+        self.addCleanup(soltar.set)
+
+        def lenta(video_id):
+            empezo.set()
+            soltar.wait(timeout=5)
+            return info
+
+        resultados = []
+
+        def pedir():
+            resultados.append(enlaces.url_audio_con_cache(
+                "https://www.youtube.com/watch?v=simultaneo1"))
+
+        with mock.patch.object(enlaces.ytdlp_bin, "ruta_ytdlp",
+                               return_value=r"C:\yt-dlp.exe"), \
+                mock.patch.object(enlaces.ytdlp_bin, "info_video",
+                                  side_effect=lenta) as info_video:
+            hilos = [threading.Thread(target=pedir, daemon=True)
+                     for _ in range(2)]
+            hilos[0].start()
+            self.assertTrue(empezo.wait(5))
+            hilos[1].start()
+            self.assertTrue(esperar(
+                lambda: enlaces._CANDADOS.get(
+                    "simultaneo1", (None, 0))[1] == 2, 5.0))
+            soltar.set()
+            for hilo in hilos:
+                hilo.join(timeout=5)
+                self.assertFalse(hilo.is_alive())
+        self.assertEqual(info_video.call_count, 1)
+        self.assertEqual([r[0] for r in resultados], [url, url])
+        self.assertEqual(sorted(r[1] for r in resultados), [False, True])
+        self.assertEqual(enlaces._CANDADOS, {})
+
+    def test_cada_video_tiene_su_candado_y_se_suelta_al_terminar(self):
+        empezo = threading.Event()
+        soltar = threading.Event()
+        self.addCleanup(soltar.set)
+
+        def lenta(video_id):
+            if video_id == "simultaneo1":
+                empezo.set()
+                soltar.wait(timeout=5)
+            return _info_con_url(video_id)
+
+        resultados = {}
+
+        def pedir(video_id):
+            resultados[video_id] = enlaces.url_audio_con_cache(
+                f"https://www.youtube.com/watch?v={video_id}")
+
+        with mock.patch.object(enlaces.ytdlp_bin, "ruta_ytdlp",
+                               return_value=r"C:\yt-dlp.exe"), \
+                mock.patch.object(enlaces.ytdlp_bin, "info_video",
+                                  side_effect=lenta) as info_video:
+            lento = threading.Thread(
+                target=pedir, args=("simultaneo1",), daemon=True)
+            lento.start()
+            self.assertTrue(empezo.wait(5))
+            rapido = threading.Thread(
+                target=pedir, args=("simultaneo2",), daemon=True)
+            rapido.start()
+            rapido.join(timeout=5)
+            self.assertFalse(rapido.is_alive(), "otro vídeo esperó al candado ajeno")
+            self.assertIn("simultaneo2", resultados)
+            soltar.set()
+            lento.join(timeout=5)
+            self.assertFalse(lento.is_alive())
+        self.assertEqual(info_video.call_count, 2)
+        self.assertEqual(enlaces._CANDADOS, {})
+
+
 _MARCAS_LISTA_FALTANTE = (
     "does not exist", "not exist", "not found", "no longer",
     "not available", "unavailable", "private", "deleted", "removed",

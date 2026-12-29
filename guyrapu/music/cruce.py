@@ -77,6 +77,25 @@ def salto_inicial_ms(bordes: Bordes | None) -> int:
     return silencio
 
 
+def siguiente_conocida(cola, orden, cursor, repetir):
+    """El tema que sigue según el orden actual, o None si no se sabe.
+
+    Con repetir "tema" la siguiente es la misma. Al final del orden no hay
+    siguiente aunque se repita todo: el ciclo nuevo se mezcla y no se sabe
+    cuál viene.
+    """
+    if cursor is None:
+        return None
+    if repetir == "tema":
+        if not 0 <= cursor < len(orden):
+            return None
+        return cola[orden[cursor]]
+    destino = cursor + 1
+    if not 0 <= destino < len(orden):
+        return None
+    return cola[orden[destino]]
+
+
 def hay_siguiente_local(cola, orden, cursor, repetir) -> bool:
     """Verdadero si la canción actual tiene una siguiente local que cruzar.
 
@@ -84,13 +103,5 @@ def hay_siguiente_local(cola, orden, cursor, repetir) -> bool:
     siguiente aunque se repita todo: el ciclo nuevo se mezcla y no se sabe
     cuál viene. Un enlace de YouTube no se cruza.
     """
-    if cursor is None:
-        return False
-    if repetir == "tema":
-        if not 0 <= cursor < len(orden):
-            return False
-        return not cola[orden[cursor]].es_enlace
-    destino = cursor + 1
-    if not 0 <= destino < len(orden):
-        return False
-    return not cola[orden[destino]].es_enlace
+    tema = siguiente_conocida(cola, orden, cursor, repetir)
+    return tema is not None and not tema.es_enlace

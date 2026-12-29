@@ -466,7 +466,7 @@ class Coordinador(TransporteMusica):
         with self._lock:
             if self._posicion is None or self._cursor is None:
                 return Resultado(False, SIN_TEMA, self._estado())
-            tiempo = self._tiempo_actual()
+            tiempo = self.tiempo_ms()
             if tiempo is not None and tiempo > UMBRAL_REINICIO_MS:
                 try:
                     self._adaptador.ir_a(0)
@@ -739,15 +739,6 @@ class Coordinador(TransporteMusica):
             self._a_continuacion -= 1
         else:
             self._a_continuacion = 0
-
-    def _tiempo_actual(self) -> int | None:
-        metodo = getattr(self._adaptador, "tiempo_ms", None)
-        if not callable(metodo):
-            return None
-        try:
-            return metodo()
-        except Exception:
-            return None
 
     def _cargar(self, tema: Tema) -> None:
         self._ficha += 1

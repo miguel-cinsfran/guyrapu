@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from guyrapu.music import cruce
 from guyrapu.music.modelo import (
     ERROR_MOTOR, OK, SIN_TEMA, EstadoMusica, Resultado, Tema,
 )
@@ -46,6 +47,16 @@ class ResultadoSalto:
 
 class TransporteMusica:
     """Silencio y saltos del coordinador, compartidos con la interfaz."""
+
+    _orden = ()
+    _cursor = None
+    _repetir = "no"
+
+    def siguiente_conocida(self):
+        """La canción que sigue según el orden actual, o None si no se sabe."""
+        with self._lock:
+            return cruce.siguiente_conocida(
+                self._cola, self._orden, self._cursor, self._repetir)
 
     def tiempo_ms(self) -> int | None:
         """Posición del tema actual en milisegundos, o None si no se sabe."""

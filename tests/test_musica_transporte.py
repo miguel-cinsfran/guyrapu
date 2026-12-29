@@ -6,7 +6,7 @@ import unittest
 
 from guyrapu.music.coordinador import Coordinador
 from guyrapu.music.modelo import (
-    ERROR_MOTOR, OK, SIN_TEMA,
+    ERROR_MOTOR, OK, SIN_TEMA, Tema,
 )
 from tests.test_musica_coordinador import AdaptadorFalso, tema
 
@@ -123,6 +123,25 @@ class TestSaltar(unittest.TestCase):
         salto = c.saltar(10_000)
         self.assertEqual(salto.codigo, ERROR_MOTOR)
         self.assertIsNone(salto.posicion_ms)
+
+
+class TestSiguienteConocida(unittest.TestCase):
+
+    def test_da_la_siguiente_del_coordinador(self):
+        c = Coordinador(AdaptadorFalso())
+        self.assertIsNone(c.siguiente_conocida())
+        enlace = Tema("https://www.youtube.com/watch?v=b", "B")
+        c.reproducir_lista([tema("a"), enlace])
+        self.assertEqual(c.siguiente_conocida(), enlace)
+        c.siguiente()
+        self.assertIsNone(c.siguiente_conocida())
+
+    def test_repetir_tema_da_la_misma(self):
+        c = Coordinador(AdaptadorFalso())
+        enlace = Tema("https://www.youtube.com/watch?v=b", "B")
+        c.fijar_repetir("tema")
+        c.reproducir_lista([enlace])
+        self.assertEqual(c.siguiente_conocida(), enlace)
 
 
 if __name__ == "__main__":

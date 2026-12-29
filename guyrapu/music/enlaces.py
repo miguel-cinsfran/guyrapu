@@ -13,7 +13,9 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 from guyrapu.core.idioma import N_, _
@@ -26,6 +28,9 @@ from guyrapu.player import formatos
 TOPE_PROGRAMA = 60
 
 CACHE = CacheEnlaces()
+
+_CANDADOS = {}
+_CANDADOS_LOCK = threading.Lock()
 
 _ID_EN_URL = (
     re.compile(r"[?&]v=([A-Za-z0-9_-]+)"),
@@ -223,6 +228,26 @@ def duracion_segundos(origen: str) -> int:
     return info_estado_duracion(origen).duracion
 
 
+@contextmanager
+def _candado_de(video_id):
+    """Candado exclusivo por vídeo mientras se pide su dirección."""
+    with _CANDADOS_LOCK:
+        candado, usos = _CANDADOS.get(video_id, (None, 0))
+        if candado is None:
+            candado = threading.Lock()
+        _CANDADOS[video_id] = (candado, usos + 1)
+    try:
+        with candado:
+            yield
+    finally:
+        with _CANDADOS_LOCK:
+            candado, usos = _CANDADOS[video_id]
+            if usos <= 1:
+                del _CANDADOS[video_id]
+            else:
+                _CANDADOS[video_id] = (candado, usos - 1)
+
+
 def url_audio_con_cache(origen: str) -> tuple[str, bool]:
     """Dirección del audio para reproducir ese vídeo ahora y si salió del
     caché. Se guarda en memoria hasta que esté por vencer. Bloqueante (usar
@@ -230,19 +255,20 @@ def url_audio_con_cache(origen: str) -> tuple[str, bool]:
     video_id = id_de_url(origen)
     if not video_id:
         raise ErrorEnlace(_(TEXTO_NO_SE_PUDO_LEER))
-    url = CACHE.buscar(video_id, time.time())
-    if url:
-        return url, True
-    info = _info_video(video_id)
-    url = formatos.mejor_audio(info)
-    if not url:
-        raise ErrorEnlace(_(TEXTO_NO_SE_PUDO_LEER))
-    time.sleep(formatos.segundos_hasta_disponible(info, (url,), time.time()))
-    directo = (info.get("is_live")
-               or info.get("live_status") in ("is_live", "is_upcoming"))
-    if not directo:
-        CACHE.guardar(video_id, url, info.get("duration"))
-    return url, False
+    with _candado_de(video_id):
+        url = CACHE.buscar(video_id, time.time())
+        if url:
+            return url, True
+        info = _info_video(video_id)
+        url = formatos.mejor_audio(info)
+        if not url:
+            raise ErrorEnlace(_(TEXTO_NO_SE_PUDO_LEER))
+        time.sleep(formatos.segundos_hasta_disponible(info, (url,), time.time()))
+        directo = (info.get("is_live")
+                   or info.get("live_status") in ("is_live", "is_upcoming"))
+        if not directo:
+            CACHE.guardar(video_id, url, info.get("duration"))
+        return url, False
 
 
 def url_audio(origen: str) -> str:

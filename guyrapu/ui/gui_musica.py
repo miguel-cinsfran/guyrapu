@@ -16,15 +16,14 @@ from guyrapu.core import anuncio_ajuste, musica_decir
 from guyrapu.core import config as cfg
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
-from guyrapu.music import anuncios, atenuacion, cruce, enlaces
+from guyrapu.music import anuncios, atenuacion, cruce, enlaces, precarga
 from guyrapu.music.adaptador_vlc import AdaptadorVlc, MotorNoDisponible
 from guyrapu.music.coordinador import Coordinador
 from guyrapu.music.guardado_diferido import GuardadoDiferido
 from guyrapu.music.modelo import (
     AVANZO, FIN_LISTA, EstadoMusica, Resultado, SIN_TEMA)
 from guyrapu.music.transporte import (
-    PASO_VOLUMEN, VOLUMEN_INICIAL, VOLUMEN_MAX, VOLUMEN_MIN, nuevo_volumen,
-    toca_pausar,)
+    PASO_VOLUMEN, VOLUMEN_INICIAL, VOLUMEN_MAX, nuevo_volumen, toca_pausar)
 from guyrapu.music.normalizado import Normalizado
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
@@ -54,13 +53,13 @@ class ControlMusica(ColaMusica, EnlacesMusica, IndiceMusica, SonoridadMusica,
         self._preparando = False
         self._cerrado = False
         self._biblioteca = None
-        # La ventana de música abierta, si hay.
         self._ventanas = {}
         self._retomo_intentado = False
         self._cache_etiquetas = None
         self._generacion_etiquetas = 0
         self._guardado_memoria = GuardadoDiferido(wx.CallLater)
         self._guardado_volumen = GuardadoDiferido(wx.CallLater)
+        self._precarga = precarga.armar(self, wx.CallLater)
         self._desde_fuera = DesdeFueraMusica(
             frame, self._config, self.acciones_musica(), self._avisar,
             self.estado, self.ejecutar_atajo)
@@ -250,6 +249,7 @@ class ControlMusica(ColaMusica, EnlacesMusica, IndiceMusica, SonoridadMusica,
             self._guardado_volumen.vaciar()
         except Exception:
             logger.exception("No se pudo guardar lo pendiente de la música")
+        self._precarga.cerrar()
         self._desde_fuera.soltar()
         if self._adaptador is not None:
             try:
@@ -330,6 +330,7 @@ class ControlMusica(ColaMusica, EnlacesMusica, IndiceMusica, SonoridadMusica,
     def _refrescar_ventana_abierta(self) -> None:
         """Pone al día la cola de la ventana y los controles de medios."""
         self._desde_fuera.poner_al_dia()
+        self._precarga.revisar()
         ventana = self._ventanas.get("musica")
         try:
             if ventana is not None:
