@@ -575,24 +575,24 @@ class TestConfigFaltantesAlLeer(unittest.TestCase):
 
 
 class TestBarraDeMenusFija(unittest.TestCase):
-    """La barra de menús se esconde de fábrica y se puede dejar fija."""
+    """La barra de menús está a la vista de fábrica y se puede esconder."""
 
-    def test_fabrica_viene_sin_marcar(self):
-        self.assertEqual(pred.obtener("ui", "barra_de_menus_fija"), "false")
+    def test_fabrica_viene_marcada(self):
+        self.assertEqual(pred.obtener("ui", "barra_de_menus_fija"), "true")
 
-    def test_primera_ejecucion_la_carga_en_falso(self):
+    def test_primera_ejecucion_la_deja_fija(self):
         with tempfile.TemporaryDirectory() as tmp:
             with redirigir_rutas(Path(tmp)):
                 cfg = config.cargar_configuracion()
-        self.assertIs(cfg["barra_de_menus_fija"], False)
+        self.assertIs(cfg["barra_de_menus_fija"], True)
 
     def test_lee_el_valor_guardado(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "config.ini").write_text(
-                "[ui]\nbarra_de_menus_fija = true\n", encoding="utf-8")
+                "[ui]\nbarra_de_menus_fija = false\n", encoding="utf-8")
             with redirigir_rutas(Path(tmp)):
                 cfg = config.cargar_configuracion()
-        self.assertIs(cfg["barra_de_menus_fija"], True)
+        self.assertIs(cfg["barra_de_menus_fija"], False)
 
 
 class TestEventosDelRegistro(unittest.TestCase):
