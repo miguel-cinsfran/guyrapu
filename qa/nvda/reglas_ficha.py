@@ -346,6 +346,9 @@ def _compara_nombre(parada) -> bool:
         return False
     if parada.get("elegido") or parada.get("rol") in (33, 34, 45, 60):
         return False
+    # Un botón se lee por su texto, que cambia con el estado o el motivo.
+    if parada.get("rol") == 43 and normalizar_nombre(parada.get("nombre")):
+        return False
     clase = str(parada.get("clase") or "")
     if parada.get("boton_opcion") or clase.endswith(
             ("RadioButton", "RadioBox", "ListBox", "ListCtrl", "ListView")):

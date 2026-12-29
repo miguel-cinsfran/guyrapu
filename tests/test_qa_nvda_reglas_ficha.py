@@ -182,11 +182,16 @@ class TestReglasFicha(unittest.TestCase):
         self.assertEqual(len(hallazgos(
             "Ancho:", "Ancho en porcentaje del vídeo")), 1)
         self.assertEqual(len(hallazgos(
-            "Desconectar", "Conectar")), 1)
-        self.assertEqual(len(hallazgos(
             "Clave de API:", "Clave de API de YouTube")), 1)
-        self.assertEqual(len(hallazgos(
-            "Enviar (motivo)", "Enviar mensaje al chat")), 1)
+
+    def test_r7_un_boton_con_texto_vale_por_su_texto(self):
+        def hallazgos(nombre):
+            return reglas_ficha.nombre_distinto(_datos(paradas=[{
+                "id": 1, "nombre": nombre, "declarado": "Conectar",
+                "rol": 43, "clase": "wxButton"}]))
+
+        self.assertEqual(hallazgos("Desconectar"), [])
+        self.assertEqual(len(hallazgos("▶")), 1)
 
     def test_p6_marca_el_recorrido_que_no_vuelve_o_se_sale(self):
         hallazgo = reglas_ficha.fallo_recorrido(
