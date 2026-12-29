@@ -411,8 +411,9 @@ class TestInstalar(BaseNaturales):
         self.assertEqual(resultado.motivo, naturales_windows.EN_USO)
         self.assertEqual(
             resultado.frase,
-            "El adaptador de las voces naturales está en uso. Reinicia el "
-            "equipo y vuelve a intentarlo.")
+            "El adaptador de las voces naturales está en uso. Cierra Guyrapu, "
+            "ábrelo y vuelve a intentarlo. Si sigue igual, reinicia "
+            "el equipo.")
         self.escribir.assert_not_called()
         self.assertFalse((self.voces_raiz / "Dalia").exists())
 

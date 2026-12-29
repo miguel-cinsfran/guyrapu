@@ -223,8 +223,9 @@ def _instalar_adaptador(zip_adaptador: Path, al_pedir_permiso) -> Resultado | No
     if codigo != 0:
         if existia:
             return _fallo(
-                _("El adaptador de las voces naturales está en uso. Reinicia "
-                  "el equipo y vuelve a intentarlo."), EN_USO)
+                _("El adaptador de las voces naturales está en uso. Cierra "
+                  "Guyrapu, ábrelo y vuelve a intentarlo. Si sigue igual, "
+                  "reinicia el equipo."), EN_USO)
         return _fallo(_("El instalador de las voces naturales terminó con un "
                         "error. Vuelve a intentarlo."), FALLO)
     return None
