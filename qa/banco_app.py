@@ -100,8 +100,8 @@ class Aplicacion:
         entorno[VAR_ORDENES] = str(self.ordenes_ruta)
         entorno[VAR_RESULTADOS] = str(self.resultados_ruta)
         codigo = (
-            "import sys; sys.path.insert(0, r'%s'); "
-            "import sonda as qa_sonda; qa_sonda.arrancar_aplicacion(r'%s')"
+            "import sys; sys.path.insert(0, r'%s'); from guyrapu.core import primera_vez as p; "
+            "p.asegurar_hecha(); import sonda as s; s.arrancar_aplicacion(r'%s')"
             % (RAIZ / "qa", RAIZ / "main.py")
         )
         # La salida de la aplicacion NO se tira: wx escribe ahi sus avisos de

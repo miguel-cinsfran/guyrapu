@@ -31,6 +31,7 @@ SUPERFICIES = {
     "guy/lapacho.py": "principal",
     "guy/laminas.py": "principal",
     "guy/luciernaga.py": "principal",
+    "guy/estampa.py": "principal",
     "guy/momento.py": "principal",
     "guy/medidor.py": "principal",
     "guy/movimiento.py": "principal",
@@ -227,6 +228,18 @@ SIN_ESCENARIO: dict[str, str] = {
     "elegir_de_lista.py": (
         "cuadro común para elegir de una lista; lo cubren sus pruebas con wx "
         "y la galería."),
+    "gui_al_abrir.py": (
+        "programa las revisiones de arranque; no abre ventana propia y lo "
+        "cubren las pruebas de la apertura."),
+    "preparar_ventana.py": (
+        "la ventana de primeros pasos la cubren las pruebas con wx y la "
+        "galería; el banco no la ve porque deja preparacion en hecha."),
+    "preparar_voz.py": (
+        "paso de Preparar Guyrapu; lo cubren las pruebas con wx y la galería."),
+    "preparar_lectura.py": (
+        "paso de Preparar Guyrapu; lo cubren las pruebas con wx y la galería."),
+    "preparar_final.py": (
+        "paso de Preparar Guyrapu; lo cubren las pruebas con wx y la galería."),
     "voces_filas.py": (
         "pieza de armado de las filas de Administrar voces; no abre ventana "
         "y la recorre el escenario de esa ventana."),

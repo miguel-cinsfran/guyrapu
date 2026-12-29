@@ -27,7 +27,7 @@ from guyrapu.ai import ajustes_ia  # noqa: E402
 
 CONFIGURACION_DE_HOY = (
     "[mcp]\nactivo = true\nsolo_mirar = false\n\n"
-    "[ui]\ntamanio_fuente_chat = 12\n")
+    "[ui]\ntamanio_fuente_chat = 12\npreparacion = hecha\n")
 
 
 class TestConfiguracionTemporal(unittest.TestCase):

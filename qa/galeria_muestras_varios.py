@@ -140,3 +140,44 @@ _registrar("informe_problema", "DialogoInformeProblema", "con_datos",
            _informe_problema)
 _registrar("formato", "DialogoFormato", "con_datos", _formato)
 _registrar("redactar", "DialogoRedactar", "con_datos", _redactar)
+
+
+def _preparar_paso(datos, indice):
+    from types import SimpleNamespace
+
+    from unittest import mock
+
+    from guyrapu.core import config
+    from guyrapu.ui import preparar_ventana
+    from guyrapu.voice import motores, proveedores
+
+    (datos.carpeta / "config.ini").write_text(config._CONFIG_FALLBACK,
+                                              encoding="utf-8")
+    configuracion = {
+        "motor": proveedores.PREDETERMINADO, "voz": "Voz de prueba",
+        "velocidad_voz": 50, "volumen": 1.0, "tono": 50,
+        "formato_prefijo": "nombre_mensaje", "limpiar_emojis": True,
+        "eliminar_urls": True, "guy_sonidos": "todo",
+        "preparacion": "hecha",
+    }
+    marco = SimpleNamespace(_config=configuracion, txt_url=mock.Mock())
+    datos.pila.enter_context(mock.patch.object(
+        motores, "listar_voces", return_value=["Voz de prueba", "Otra voz"]))
+    datos.pila.enter_context(mock.patch.object(
+        preparar_ventana, "anunciar", mock.Mock()))
+    datos.pila.enter_context(mock.patch(
+        "guyrapu.ui.gui_aplicar_preferencias.leer_ajuste",
+        side_effect=lambda _frame, entrada: configuracion.get(
+            entrada.en_memoria, "")))
+    ventana = preparar_ventana.VentanaPreparar(None, marco)
+    if indice:
+        ventana._mostrar_paso(indice)
+    return ventana
+
+
+_registrar("preparar_voz", "VentanaPreparar", "paso_voz",
+           lambda datos: _preparar_paso(datos, 0))
+_registrar("preparar_lectura", "VentanaPreparar", "paso_lectura",
+           lambda datos: _preparar_paso(datos, 1))
+_registrar("preparar_final", "VentanaPreparar", "paso_final",
+           lambda datos: _preparar_paso(datos, 2))

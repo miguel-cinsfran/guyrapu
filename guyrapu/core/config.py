@@ -11,7 +11,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from guyrapu.core import avisos_tiktok
-from guyrapu.core import config_faltantes, config_predeterminada
+from guyrapu.core import config_faltantes, config_predeterminada, primera_vez
 from guyrapu.core.catalogo_ajustes import entero
 from guyrapu.core import diagnostico, migracion_escena_global
 from guyrapu.core.ini_tipado import leer_texto, a_entero, leer_booleano, separar_por_comas
@@ -293,8 +293,7 @@ def guardar_opcion(ruta: Path | None, seccion: str, clave: str, valor: str) -> b
     return guardar_opciones(ruta, [(seccion, clave, valor)])
 
 
-# La sección [musica] vive en `config_musica`: mismo nombre corto para lo
-# que la usaba por acá.
+# La sección [musica] vive en `config_musica`: mismo nombre corto de antes.
 _opciones_musica = opciones_musica
 # La sección [lectura] vive en `config_lectura`: mismo nombre corto.
 _opciones_lectura = opciones_lectura
@@ -320,7 +319,7 @@ def _estado_toggles(p) -> set:
 def _leer_config_ini(ruta: Path) -> configparser.ConfigParser:
     if not ruta.exists():
         logger.warning("config.ini no encontrado. Creando con valores por defecto.")
-        try:    ruta.write_text(_CONFIG_FALLBACK, encoding="utf-8")
+        try:    primera_vez.crear(ruta, _CONFIG_FALLBACK)
         except Exception as exc: logger.error("No se pudo crear config.ini: %s", exc)
 
     p = _mk_parser()
@@ -371,6 +370,7 @@ def cargar_configuracion() -> dict:
         **_opciones_cola_texto(p),
         **_opciones_lectura(p),
         **opciones_ui(p), **opciones_ui_booleans(p),
+        "preparacion": leer_texto(p, "ui", "preparacion").lower(),
         "silenciar_lectura": leer_booleano(p, "sesion", "silenciar_lectura"),
         **opciones_tiktok(p),
         **_opciones_transmision(p),

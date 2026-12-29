@@ -243,6 +243,7 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&Herramientas", "&Preferencias…", ANY, "normal"),
             ("A&yuda", "Manual de &uso\tF1", ANY, "normal"),
             ("A&yuda", "&Novedades", ANY, "normal"),
+            ("A&yuda", "Pr&eparar Guyrapu…", ANY, "normal"),
             ("A&yuda", "&Guía de configuración de la API", ANY, "normal"),
             ("A&yuda", "&Licencias de las voces", ANY, "normal"),
             ("A&yuda", "&Marcar incidencia", ANY, "normal"),

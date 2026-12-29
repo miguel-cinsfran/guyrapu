@@ -37,7 +37,7 @@ paths.carpeta_obs = _carpeta_obs
 
 CONFIGURACION = (
     "[mcp]\nactivo = true\nsolo_mirar = false\n\n"
-    "[ui]\ntamanio_fuente_chat = 12\n")
+    "[ui]\ntamanio_fuente_chat = 12\npreparacion = hecha\n")
 CONFIGURACION_IA = (
     "\n[ia]\nproveedor = {}\nmodelo = {}\nprivacidad_aceptada = true\n".format(
         PROVEEDOR_IA, MODELO_IA))

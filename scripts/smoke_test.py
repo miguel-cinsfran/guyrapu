@@ -37,7 +37,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 sys.path.insert(0, RAIZ)
 
-from guyrapu.core.config import APP_NAME  # noqa: E402
+from guyrapu.core import config, primera_vez  # noqa: E402
 # El mutex vive en instancia.py, que es puro y no arrastra wx: una sola
 # fuente en vez del nombre duplicado.
 from guyrapu.core.instancia import _NOMBRE_MUTEX as _MUTEX_INSTANCIA  # noqa: E402
@@ -97,7 +97,7 @@ _MINIMO_CONTROLES = 20
 
 _MODULOS_PUROS, _MODULOS_GUI = _modulos_de_la_raiz()
 
-_PREFIJO_TITULO = APP_NAME
+_PREFIJO_TITULO = config.APP_NAME
 _PROCESOS_APLICACION = {"python.exe", "pythonw.exe", "guyrapu.exe"}
 
 _SYNCHRONIZE = 0x00100000
@@ -482,11 +482,11 @@ def main():
     no_gui = "--no-gui" in sys.argv
     _configurar_salida()
     os.chdir(RAIZ)
-    if RAIZ not in sys.path:
-        sys.path.insert(0, RAIZ)
 
     r1 = fase1_logica()
     r2 = fase2_gui()
+    if not no_gui:
+        primera_vez.asegurar_hecha()
     r3 = True if no_gui else fase3_accesibilidad()
 
     _titulo("RESUMEN")

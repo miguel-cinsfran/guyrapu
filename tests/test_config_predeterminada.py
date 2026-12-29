@@ -53,7 +53,8 @@ class TestPrimeraEjecucion(unittest.TestCase):
             cfg = config.cargar_configuracion()
         self.assertTrue((tmp / "config.ini").exists())
         texto = (tmp / "config.ini").read_text(encoding="utf-8")
-        self.assertEqual(texto, pred.generar_texto())
+        self.assertEqual(texto, pred.generar_texto().replace(
+            "preparacion = hecha", "preparacion = pendiente"))
         # valores clave del dict deben coincidir con la fuente
         self.assertEqual(cfg["voz"], "")
         self.assertEqual(cfg["velocidad_voz"], 50)

@@ -1,0 +1,648 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas de la ventana Preparar Guyrapu, con ventanas de verdad."""
+
+from __future__ import annotations
+
+import configparser
+import ctypes
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+import wx
+
+from guyrapu.core import config, config_predeterminada, primera_vez
+from guyrapu.core.idioma import N_
+from guyrapu.ui import (aviso_importante, gui_aplicar_preferencias,
+                        gui_al_abrir, gui_menu, preparar_ventana, preparar_voz,
+                        tema)
+from guyrapu.voice import motores
+from tests.rutas_temporales import redirigir_rutas
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
+
+VOCES = [
+    "Voz inglesa, English (United States)",
+    "Voz española, español (España)",
+]
+
+VK_RETURN = 0x0D
+
+if sys.platform == "win32":
+    from ctypes import wintypes
+
+    _user32 = ctypes.WinDLL("user32", use_last_error=True)
+    _user32.MapVirtualKeyW.argtypes = (wintypes.UINT, wintypes.UINT)
+    _user32.MapVirtualKeyW.restype = wintypes.UINT
+    _user32.PostMessageW.argtypes = (
+        wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
+    _user32.PostMessageW.restype = wintypes.BOOL
+    _user32.SendMessageW.argtypes = (
+        wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p)
+    _user32.SendMessageW.restype = ctypes.c_ssize_t
+    _user32.GetWindowLongW.argtypes = (wintypes.HWND, ctypes.c_int)
+    _user32.GetWindowLongW.restype = ctypes.c_long
+    _user32.GetFocus.argtypes = ()
+    _user32.GetFocus.restype = wintypes.HWND
+else:
+    _user32 = None
+
+CB_SHOWDROPDOWN = 0x014F
+_GWL_STYLE = -16
+_WS_VSCROLL = 0x00200000
+
+
+def _tiene_barra(control):
+    estilo = _user32.GetWindowLongW(control.GetHandle(), _GWL_STYLE)
+    return bool(estilo & _WS_VSCROLL)
+
+
+def _abrir_desplegable(choice):
+    _user32.SendMessageW(choice.GetHandle(), CB_SHOWDROPDOWN, 1, 0)
+
+
+def _postear_tecla(handle, codigo):
+    mapa = _user32.MapVirtualKeyW(codigo, 0)
+    abajo = 1 | (mapa << 16)
+    arriba = (1 | (3 << 30) | (mapa << 16)) - (1 << 32)
+    _user32.PostMessageW(handle, 0x0100, codigo, abajo)
+    _user32.PostMessageW(handle, 0x0101, codigo, arriba)
+
+
+def _foco(ventana):
+    actual = wx.Window.FindFocus()
+    if actual is not None:
+        return actual.GetHandle()
+    handle = _user32.GetFocus()
+    if handle:
+        return handle
+    return ventana.GetHandle()
+
+
+def _modal_teclas(ventana, acciones, cierre=700):
+    temporizadores = []
+    fallo = {}
+
+    def correr(accion):
+        try:
+            accion()
+        except Exception as exc:
+            fallo["error"] = exc
+
+    for milisegundos, accion in acciones:
+        temporizadores.append(wx.CallLater(milisegundos, correr, accion))
+
+    def cerrar():
+        if ventana.IsModal():
+            ventana.EndModal(wx.ID_CANCEL)
+
+    temporizadores.append(wx.CallLater(cierre, cerrar))
+    try:
+        ventana.ShowModal()
+    finally:
+        for temporizador in temporizadores:
+            if temporizador.IsRunning():
+                temporizador.Stop()
+    if "error" in fallo:
+        raise fallo["error"]
+
+
+class TestPrepararVentana(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.carpeta = Path(self.tmp.name)
+        parche = redirigir_rutas(self.carpeta)
+        parche.__enter__()
+        self.addCleanup(parche.__exit__, None, None, None)
+        self._preparar_config()
+        self.frame = SimpleNamespace(_config=None, txt_url=mock.Mock())
+        self._cargar()
+        self._parches = [
+            mock.patch.object(preparar_ventana, "anunciar"),
+            mock.patch.object(gui_aplicar_preferencias, "aplicar_cambios"),
+            mock.patch.object(preparar_voz, "idioma_actual", return_value="es"),
+            mock.patch.object(motores, "listar_voces", return_value=list(VOCES)),
+        ]
+        self.anunciar = self._parches[0].start()
+        self.aplicar = self._parches[1].start()
+        for parche_activo in self._parches[2:]:
+            parche_activo.start()
+        for parche_activo in self._parches:
+            self.addCleanup(parche_activo.stop)
+
+    def _preparar_config(self):
+        primera_vez.crear(self.carpeta / "config.ini",
+                          config._CONFIG_FALLBACK)
+
+    def _cargar(self):
+        self.frame._config = config.cargar_configuracion()
+
+    def _ventana(self):
+        ventana = preparar_ventana.VentanaPreparar(None, self.frame)
+        self.addCleanup(destruir, ventana)
+        ventana.Show()
+        wx.Yield()
+        return ventana
+
+    def _ini(self):
+        parser = configparser.ConfigParser(interpolation=None,
+                                           default_section="__none__")
+        parser.read(self.carpeta / "config.ini", encoding="utf-8")
+        return parser
+
+    @staticmethod
+    def _click(boton):
+        evento = wx.CommandEvent(wx.EVT_BUTTON.typeId, boton.GetId())
+        evento.SetEventObject(boton)
+        boton.GetEventHandler().ProcessEvent(evento)
+        wx.Yield()
+
+    @staticmethod
+    def _tecla(ventana, codigo):
+        evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+        evento.SetKeyCode(codigo)
+        ventana.GetEventHandler().ProcessEvent(evento)
+        wx.Yield()
+
+    def _siguiente(self, ventana):
+        self._click(ventana.btn_siguiente)
+        return ventana
+
+    def test_p2_voz_inicial_del_idioma_y_controles(self):
+        ventana = self._ventana()
+        paso = ventana.pasos[0]
+        self.assertEqual(
+            ventana.GetTitle(),
+            "Preparar Guyrapu, paso 1 de 3: Elige la voz que lee el chat")
+        self.assertEqual(paso.titulo, "Elige la voz que lee el chat")
+        self.assertEqual(
+            paso.frase,
+            "Guyrapu lee el chat con su propia voz, aparte de tu lector de "
+            "pantalla.")
+        self.assertEqual(paso.cho_voz.GetName(), "Voz")
+        self.assertEqual(paso.cho_voz.GetSelection(), 1)
+        self.assertEqual(paso.sp_velocidad.GetName(), "Velocidad")
+        self.assertEqual(paso.sp_velocidad.GetValue(), 50)
+        self.assertEqual(paso.btn_escuchar.GetName(), "Escuchar")
+        self.assertFalse(ventana.btn_atras.IsShown())
+        self.assertTrue(ventana.btn_siguiente.IsShown())
+        self.assertTrue(ventana.btn_ahora_no.IsShown())
+        self.assertEqual(ventana.btn_siguiente.GetName(), "Siguiente")
+        self.assertTrue(self.anunciar.called)
+        texto = self.anunciar.call_args.args[0]
+        self.assertIn("Paso 1 de 3", texto)
+        self.assertIn("Elige la voz que lee el chat", texto)
+        self.assertIn("Guyrapu lee el chat", texto)
+
+    def test_p2_y_p3_salen_con_la_letra_de_la_app(self):
+        ventana = self._ventana()
+        paso_voz = ventana.pasos[0]
+        self._siguiente(ventana)
+        lectura = ventana.pasos[1]
+        fuente_voz = paso_voz.cho_voz.GetFont()
+        fuente_lectura = lectura.chk_nombre.GetFont()
+        self.assertEqual(fuente_lectura.GetFaceName(),
+                         fuente_voz.GetFaceName())
+        self.assertAlmostEqual(
+            fuente_lectura.GetFractionalPointSize(),
+            fuente_voz.GetFractionalPointSize(), places=1)
+        self._siguiente(ventana)
+        final = ventana.pasos[2]
+        fuente_resumen = final.txt_resumen.GetFont()
+        self.assertEqual(fuente_resumen.GetFaceName(),
+                         fuente_voz.GetFaceName())
+        self.assertAlmostEqual(
+            fuente_resumen.GetFractionalPointSize(),
+            fuente_voz.GetFractionalPointSize(), places=1)
+        self._click(ventana.btn_atras)
+        self.assertEqual(lectura.chk_nombre.GetFont().GetFaceName(),
+                         fuente_voz.GetFaceName())
+
+    def test_p2_intro_en_el_desplegable_cerrado_y_abierto(self):
+        for abierto, esperado in ((False, 1), (True, 0)):
+            with self.subTest(abierto=abierto):
+                self._preparar_config()
+                self._cargar()
+                self.anunciar.reset_mock()
+                ventana = preparar_ventana.VentanaPreparar(None, self.frame)
+                self.addCleanup(destruir, ventana)
+                paso = ventana.pasos[0]
+                if abierto:
+                    acciones = [
+                        (120, lambda: _abrir_desplegable(paso.cho_voz)),
+                        (300, lambda ventana=ventana:
+                            _postear_tecla(_foco(ventana), VK_RETURN)),
+                    ]
+                else:
+                    acciones = [
+                        (150, lambda ventana=ventana:
+                            _postear_tecla(_foco(ventana), VK_RETURN)),
+                    ]
+                _modal_teclas(ventana, acciones)
+                self.assertEqual(ventana._indice, esperado)
+
+    def test_p3_las_cuatro_casillas_van_seguidas_y_sin_cortarse(self):
+        ventana = self._ventana()
+        self._siguiente(ventana)
+        lectura = ventana.pasos[1]
+        casillas = (lectura.chk_nombre, lectura.chk_emojis,
+                    lectura.chk_enlaces, lectura.chk_guy)
+        wx.Yield()
+        for casilla in casillas:
+            with self.subTest(casilla=casilla.GetName()):
+                self.assertGreaterEqual(casilla.GetSize().width,
+                                        casilla.GetBestSize().width)
+        saltos = [b.GetPosition().y - a.GetPosition().y
+                  for a, b in zip(casillas, casillas[1:])]
+        self.assertEqual(len(set(saltos)), 1)
+        self.assertGreater(saltos[0], 0)
+
+    def test_p3_el_resumen_mide_sus_renglones_y_deja_espacio(self):
+        ventana = self._ventana()
+        self._siguiente(ventana)
+        self._siguiente(ventana)
+        final = ventana.pasos[2]
+        resumen = final.txt_resumen
+        wx.Yield()
+        lineas = resumen.GetValue().splitlines()
+        esperado = len(lineas) * resumen.GetCharHeight() + 16
+        self.assertEqual(resumen.GetMinSize().height, esperado)
+        self.assertEqual(resumen.GetSize().height, esperado)
+        self.assertLess(rect_visible(resumen).GetBottom(),
+                        final.panel.GetClientSize().height)
+
+        ventana.SetClientSize((760, 360))
+        wx.Yield()
+        self.assertLess(resumen.GetSize().height, esperado)
+        self.assertLessEqual(rect_visible(resumen).GetBottom(),
+                             final.panel.GetClientSize().height)
+        self.assertTrue(_tiene_barra(resumen))
+
+    def test_p3_el_boton_iniciar_termina_en_el_borde_derecho(self):
+        ventana = self._ventana()
+        self._siguiente(ventana)
+        self._siguiente(ventana)
+        wx.Yield()
+        final = ventana.pasos[2]
+        self.assertFalse(ventana.btn_ahora_no.IsShown())
+        self.assertEqual(ventana.btn_siguiente.GetScreenRect().right,
+                         final.panel.GetScreenRect().right)
+
+    def test_p3_guy_guarda_todo_al_marcarla_y_al_tocar_al_desmarcarla(self):
+        for guardado, marca, esperado in (
+                ("al_tocar", True, "todo"), ("todo", False, "al_tocar")):
+            with self.subTest(guardado=guardado):
+                self._preparar_config()
+                texto = config_predeterminada.generar_texto().replace(
+                    "sonidos = todo", f"sonidos = {guardado}", 1)
+                (self.carpeta / "config.ini").write_text(
+                    texto, encoding="utf-8")
+                self._cargar()
+                ventana = self._ventana()
+                self._siguiente(ventana)
+                lectura = ventana.pasos[1]
+                self.assertEqual(lectura.chk_guy.GetValue(),
+                                 guardado == "todo")
+                lectura.chk_guy.SetValue(marca)
+                lectura._al_tocar_guy()
+                self.assertTrue(lectura.guardar())
+                self.assertEqual(
+                    self._ini().get("guy", "sonidos"), esperado)
+
+    def test_p2_escuchar_usa_lo_elegido_sin_guardar(self):
+        prueba = mock.Mock()
+        with mock.patch.object(preparar_voz, "PruebaVoz", return_value=prueba):
+            ventana = self._ventana()
+            paso = ventana.pasos[0]
+            paso.cho_voz.SetSelection(0)
+            paso.sp_velocidad.SetValue(70)
+            self._click(paso.btn_escuchar)
+
+        prueba.probar_motor.assert_called_once_with(
+            "sapi", 0, 70, 100, 50)
+        self.assertEqual(self._ini().get("voz", "voz"), "")
+        self.assertEqual(self._ini().get("ui", "preparacion"), "pendiente")
+
+    def test_p2_sin_voces_lo_dice_ofrece_administrar_y_deja_seguir(self):
+        with mock.patch.object(motores, "listar_voces", return_value=[]):
+            ventana = self._ventana()
+        paso = ventana.pasos[0]
+        self.assertIsNone(paso.cho_voz)
+        self.assertIsNotNone(paso.btn_admin)
+        self.assertTrue(paso.btn_admin.IsShown())
+        self.assertEqual(paso.btn_admin.GetName(), "Administrar voces…")
+        textos = [hijo.GetLabel() for hijo in paso.panel.GetChildren()
+                  if isinstance(hijo, wx.StaticText)]
+        self.assertIn("No hay voces disponibles para el motor de voz en uso.",
+                      textos)
+        self.assertTrue(paso.guardar())
+        self._siguiente(ventana)
+        self.assertEqual(ventana._indice, 1)
+
+    def test_p3_lectura_de_fabrica_y_p4_resumen(self):
+        ventana = self._ventana()
+        self._siguiente(ventana)
+        paso = ventana.pasos[1]
+        self.assertEqual(
+            ventana.GetTitle(),
+            "Preparar Guyrapu, paso 2 de 3: Elige qué se lee")
+        self.assertEqual(paso.titulo, "Elige qué se lee")
+        self.assertEqual(
+            paso.frase,
+            "Se puede cambiar cuando quieras en Preferencias, Lectura.")
+        self.assertTrue(paso.chk_nombre.GetValue())
+        self.assertTrue(paso.chk_emojis.GetValue())
+        self.assertTrue(paso.chk_enlaces.GetValue())
+        self.assertTrue(paso.chk_guy.GetValue())
+        self.assertEqual(paso.chk_nombre.GetName(),
+                         "Anunciar nombre de quien escribe")
+        self.assertEqual(paso.chk_emojis.GetName(),
+                         "Omitir emojis en la lista y al leer")
+        self.assertEqual(paso.chk_enlaces.GetName(),
+                         "Omitir enlaces al leer")
+        self.assertEqual(paso.chk_guy.GetName(),
+                         "Guy suena por su cuenta de vez en cuando")
+        self.assertIn("Paso 2 de 3", self.anunciar.call_args.args[0])
+
+        self._siguiente(ventana)
+        final = ventana.pasos[2]
+        self.assertEqual(
+            ventana.GetTitle(),
+            "Preparar Guyrapu, paso 3 de 3: Preparación completada")
+        self.assertEqual(final.titulo, "Preparación completada")
+        self.assertEqual(
+            final.frase,
+            "Para empezar, pega el enlace de un directo en la ventana "
+            "principal.")
+        resumen = final.txt_resumen.GetValue()
+        self.assertIn("Voz española, español (España)", resumen)
+        self.assertIn("Velocidad: 50", resumen)
+        self.assertIn("Anunciar nombre de quien escribe: Sí", resumen)
+        self.assertIn("Omitir emojis en la lista y al leer: Sí", resumen)
+        self.assertIn("Omitir enlaces al leer: Sí", resumen)
+        self.assertIn("Guy suena por su cuenta de vez en cuando: Sí", resumen)
+        self.assertIn("Preferencias", resumen)
+        self.assertEqual(ventana.btn_siguiente.GetLabel(), "&Iniciar")
+        self.assertEqual(ventana.btn_siguiente.GetName(), "Iniciar")
+        self.assertFalse(ventana.btn_ahora_no.IsShown())
+        self.assertTrue(ventana.btn_atras.IsShown())
+        self.assertEqual(wx.Window.FindFocus(), final.txt_resumen)
+        self.assertIn("Paso 3 de 3", self.anunciar.call_args.args[0])
+
+    def test_p5_atras_conserva_lo_elegido_y_guarda_al_pasar(self):
+        ventana = self._ventana()
+        paso = ventana.pasos[0]
+        paso.cho_voz.SetSelection(0)
+        paso.sp_velocidad.SetValue(75)
+        self._siguiente(ventana)
+        ini = self._ini()
+        self.assertEqual(ini.get("voz", "voz"), VOCES[0])
+        self.assertEqual(ini.get("voz", "velocidad_voz"), "75")
+        self.assertEqual(self.frame._config["voz"], VOCES[0])
+        self.assertEqual(self.frame._config["velocidad_voz"], 75)
+        self.assertTrue(self.aplicar.called)
+
+        lectura = ventana.pasos[1]
+        lectura.chk_nombre.SetValue(False)
+        lectura._al_tocar_formato()
+        lectura.chk_emojis.SetValue(False)
+        lectura.chk_enlaces.SetValue(False)
+        lectura.chk_guy.SetValue(False)
+        self._siguiente(ventana)
+        ini = self._ini()
+        self.assertEqual(ini.get("lectura", "formato_prefijo"), "solo_mensaje")
+        self.assertEqual(ini.get("texto", "limpiar_emojis"), "false")
+        self.assertEqual(ini.get("texto", "eliminar_urls"), "false")
+        self.assertEqual(ini.get("guy", "sonidos"), "al_tocar")
+        self._click(ventana.btn_atras)
+        self.assertEqual(ventana._indice, 1)
+        self.assertIn("Paso 2 de 3", self.anunciar.call_args.args[0])
+        self.assertEqual(wx.Window.FindFocus(), lectura.chk_nombre)
+        self.assertFalse(lectura.chk_nombre.GetValue())
+        self.assertFalse(lectura.chk_emojis.GetValue())
+        self._click(ventana.btn_atras)
+        self.assertEqual(ventana._indice, 0)
+        self.assertIn("Paso 1 de 3", self.anunciar.call_args.args[0])
+        self.assertEqual(paso.cho_voz.GetSelection(), 0)
+        self.assertEqual(paso.sp_velocidad.GetValue(), 75)
+        self.assertEqual(wx.Window.FindFocus(), paso.cho_voz)
+
+        self._siguiente(ventana)
+        self._siguiente(ventana)
+        self._click(ventana.btn_siguiente)
+        self.assertEqual(self._ini().get("ui", "preparacion"), "hecha")
+        self.assertFalse(ventana.IsShown())
+        self.frame.txt_url.SetFocus.assert_called_once_with()
+
+    def test_p6_ahora_no_escape_y_cerrar_hacen_lo_mismo(self):
+        for camino in ("ahora_no", "escape", "cerrar"):
+            with self.subTest(camino=camino):
+                self._preparar_config()
+                self._cargar()
+                self.anunciar.reset_mock()
+                ventana = self._ventana()
+                paso = ventana.pasos[0]
+                paso.cho_voz.SetSelection(0)
+                self._siguiente(ventana)
+                lectura = ventana.pasos[1]
+                lectura.chk_emojis.SetValue(False)
+                if camino == "ahora_no":
+                    self._click(ventana.btn_ahora_no)
+                elif camino == "escape":
+                    self._tecla(ventana, wx.WXK_ESCAPE)
+                else:
+                    ventana.Close()
+                    wx.Yield()
+                ini = self._ini()
+                self.assertEqual(ini.get("voz", "voz"), VOCES[0])
+                self.assertEqual(ini.get("texto", "limpiar_emojis"), "true")
+                self.assertEqual(ini.get("ui", "preparacion"), "hecha")
+                self.assertEqual(self.frame._config["preparacion"], "hecha")
+                self.assertFalse(ventana.IsShown())
+                anuncios = [llamada.args[0]
+                            for llamada in self.anunciar.call_args_list]
+                self.assertIn(
+                    "Puedes volver a abrirlo desde el menú Ayuda.", anuncios)
+                self.assertFalse(primera_vez.debe_abrir(
+                    self._ini().get("ui", "preparacion")))
+
+    def test_p7_abre_desde_ayuda_y_muestra_lo_elegido(self):
+        texto = config_predeterminada.generar_texto()
+        texto = texto.replace("voz =", f"voz = {VOCES[0]}", 1)
+        texto = texto.replace("velocidad_voz = 50", "velocidad_voz = 65", 1)
+        texto = texto.replace("formato_prefijo = nombre_mensaje",
+                              "formato_prefijo = solo_mensaje", 1)
+        texto = texto.replace("limpiar_emojis = true",
+                              "limpiar_emojis = false", 1)
+        texto = texto.replace("eliminar_urls = true",
+                              "eliminar_urls = false", 1)
+        texto = texto.replace("sonidos = todo", "sonidos = ninguno", 1)
+        (self.carpeta / "config.ini").write_text(texto, encoding="utf-8")
+        self._cargar()
+
+        ventana = self._ventana()
+        paso = ventana.pasos[0]
+        self.assertEqual(paso.cho_voz.GetSelection(), 0)
+        self.assertEqual(paso.sp_velocidad.GetValue(), 65)
+        self._siguiente(ventana)
+        lectura = ventana.pasos[1]
+        self.assertFalse(lectura.chk_nombre.GetValue())
+        self.assertFalse(lectura.chk_emojis.GetValue())
+        self.assertFalse(lectura.chk_enlaces.GetValue())
+        self.assertFalse(lectura.chk_guy.GetValue())
+
+        frame = mock.Mock()
+        frame._accel.return_value = ""
+        elementos = []
+        enlaces = []
+
+        def crear_menu(*_args, **_kwargs):
+            menu = mock.MagicMock()
+
+            def agregar(*args):
+                item = mock.Mock()
+                item._etiqueta = args[-1]
+                elementos.append(item)
+                return item
+
+            menu.Append.side_effect = agregar
+            return menu
+
+        frame._bind_menu.side_effect = (
+            lambda item, fn, *args: enlaces.append((item, fn, args)))
+        with mock.patch.object(gui_menu.wx, "Menu", side_effect=crear_menu):
+            gui_menu._construir_menu_ayuda(frame, mock.Mock())
+        item = next(elemento for elemento in elementos
+                    if elemento._etiqueta == "Pr&eparar Guyrapu…")
+        self.assertIn(
+            (item, preparar_ventana.abrir, (frame,)), enlaces)
+
+    def test_un_paso_que_no_corresponde_cambia_el_total(self):
+        class PasoOculto:
+            titulo = N_("No se muestra")
+            frase = ""
+
+            @classmethod
+            def corresponde(cls, contexto):
+                return False
+
+        pasos = (preparar_voz.PasoVoz, PasoOculto,
+                 preparar_ventana.preparar_pasos.PASOS[1],
+                 preparar_ventana.preparar_pasos.PASOS[2])
+        with mock.patch.object(preparar_ventana.preparar_pasos, "PASOS",
+                               pasos):
+            ventana = self._ventana()
+        self.assertEqual(len(ventana.pasos), 3)
+        self.assertEqual(
+            ventana.GetTitle(),
+            "Preparar Guyrapu, paso 1 de 3: Elige la voz que lee el chat")
+
+    def test_con_formato_de_lectura_distinto_no_se_pisa_si_no_se_toca(self):
+        texto = config_predeterminada.generar_texto().replace(
+            "formato_prefijo = nombre_mensaje",
+            "formato_prefijo = mensaje_nombre", 1)
+        (self.carpeta / "config.ini").write_text(texto, encoding="utf-8")
+        self._cargar()
+        ventana = self._ventana()
+        ventana._mostrar_paso(1)
+        lectura = ventana.pasos[1]
+        self.assertTrue(lectura.chk_nombre.GetValue())
+        self.assertTrue(lectura.guardar())
+        self.assertEqual(
+            self._ini().get("lectura", "formato_prefijo"), "mensaje_nombre")
+        self.assertFalse(self.aplicar.called)
+
+        lectura.chk_nombre.SetValue(False)
+        lectura._al_tocar_formato()
+        self.assertTrue(lectura.guardar())
+        self.assertEqual(
+            self._ini().get("lectura", "formato_prefijo"), "solo_mensaje")
+        self.assertTrue(self.aplicar.called)
+
+    def test_guardar_falla_avisa_y_no_pasa_de_paso(self):
+        ventana = self._ventana()
+        with mock.patch.object(
+                gui_aplicar_preferencias, "aplicar_ajuste",
+                side_effect=ValueError("no se pudo guardar")), \
+                mock.patch.object(aviso_importante, "avisar") as avisar:
+            self._siguiente(ventana)
+        self.assertEqual(ventana._indice, 0)
+        avisar.assert_called_once()
+        self.assertEqual(avisar.call_args.args[1], "error")
+        self.assertTrue(avisar.call_args.kwargs.get("error"))
+
+    def test_p1_arranque_nuevo_programa_la_ventana_con_sonido(self):
+        frame = SimpleNamespace(_config={"preparacion": "pendiente"})
+        with mock.patch.object(
+                gui_al_abrir.gui_actualizar_app,
+                "programar_confirmacion_arranque") as confirmacion, \
+                mock.patch.object(
+                    gui_al_abrir.gui_actualizar_app,
+                    "programar_resultado_actualizacion") as resultado, \
+                mock.patch.object(
+                    gui_al_abrir.gui_actualizar_app,
+                    "programar_aviso_version") as aviso, \
+                mock.patch.object(
+                    gui_al_abrir.gui_directo_huerfano,
+                    "programar_revision") as revision, \
+                mock.patch.object(
+                    gui_al_abrir.aviso_diferido, "cuando_libre",
+                    side_effect=lambda _frame, fn, *args: fn(*args)), \
+                mock.patch.object(preparar_ventana, "abrir") as abrir:
+            gui_al_abrir.programar(frame, "")
+        confirmacion.assert_called_once_with()
+        resultado.assert_called_once_with(frame)
+        aviso.assert_called_once_with(frame)
+        revision.assert_called_once_with(frame)
+        abrir.assert_called_once_with(frame, con_sonido=True)
+
+    def test_p1_con_enlace_no_programa_la_ventana(self):
+        frame = SimpleNamespace(_config={"preparacion": "pendiente"})
+        with mock.patch.object(
+                gui_al_abrir.aviso_diferido, "cuando_libre") as cuando, \
+                mock.patch.object(preparar_ventana, "abrir") as abrir, \
+                mock.patch.object(gui_al_abrir.gui_actualizar_app,
+                                  "programar_confirmacion_arranque"), \
+                mock.patch.object(gui_al_abrir.gui_actualizar_app,
+                                  "programar_resultado_actualizacion"), \
+                mock.patch.object(gui_al_abrir.gui_actualizar_app,
+                                  "programar_aviso_version"), \
+                mock.patch.object(gui_al_abrir.gui_directo_huerfano,
+                                  "programar_revision"):
+            gui_al_abrir.programar(frame, "https://youtu.be/abcdefghijk")
+        cuando.assert_not_called()
+        abrir.assert_not_called()
+
+    def test_abrir_suena_solo_cuando_se_abre_sola(self):
+        for con_sonido in (True, False):
+            with self.subTest(con_sonido=con_sonido):
+                with mock.patch.object(
+                        preparar_ventana, "VentanaPreparar") as clase, \
+                        mock.patch.object(
+                            preparar_ventana._snd, "reproducir") as sonar:
+                    clase.return_value.ShowModal.return_value = wx.ID_CANCEL
+                    preparar_ventana.abrir(self.frame, con_sonido=con_sonido)
+                if con_sonido:
+                    sonar.assert_called_once_with("aviso")
+                else:
+                    sonar.assert_not_called()
+
+    def test_entra_en_una_pantalla_de_768_y_alto_contraste_sin_franja(self):
+        ventana = self._ventana()
+        self.assertEqual(ventana.GetClientSize(), wx.Size(760, 520))
+        self.assertLessEqual(ventana.GetSize().height, 768)
+        self.assertIsNotNone(ventana.estampa)
+
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            otra = self._ventana()
+        self.assertIsNone(otra.estampa)
+
+
+if __name__ == "__main__":
+    unittest.main()

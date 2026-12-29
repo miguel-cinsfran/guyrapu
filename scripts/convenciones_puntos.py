@@ -28,6 +28,7 @@ ABREN_CUADRO = frozenset((
     "Panel de OBS",
     "Participación en el chat",
     "Preferencias",
+    "Preparar Guyrapu",
     "Preguntar a la IA sobre la imagen",
     "Probar sin directo",
     "Restream",

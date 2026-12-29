@@ -25,6 +25,7 @@ from guyrapu.ui import menu_interaccion
 from guyrapu.ui import menu_obs
 from guyrapu.ui import menu_reproductor
 from guyrapu.ui import menu_transmision
+from guyrapu.ui import preparar_ventana
 from guyrapu.ui import voces_ventana
 from guyrapu.ui.accesibilidad import anunciar, anunciar_con_sonido
 from guyrapu.ui.atajos_captura import ETIQUETAS
@@ -211,6 +212,7 @@ def _construir_menu_ayuda(frame, mb):
     m = wx.Menu()
     mi_manual = m.Append(wx.ID_ANY, _("Manual de &uso") + "\tF1")
     mi_novedades = m.Append(wx.ID_ANY, _("&Novedades"))
+    mi_preparar = m.Append(wx.ID_ANY, _("Pr&eparar Guyrapu…"))
     mi_guia = m.Append(wx.ID_ANY, _("&Guía de configuración de la API"))
     # Traductores: entrada del menú Ayuda, abre la licencia de cada paquete de voces.
     mi_licencias = m.Append(wx.ID_ANY, _("&Licencias de las voces"))
@@ -224,6 +226,7 @@ def _construir_menu_ayuda(frame, mb):
         frame, "MANUAL", _("Manual de uso")), mi_manual)
     frame.Bind(wx.EVT_MENU, lambda e: abrir_documento_paquete(
         frame, "CHANGELOG", _("Novedades")), mi_novedades)
+    frame._bind_menu(mi_preparar, preparar_ventana.abrir, frame)
     frame.Bind(wx.EVT_MENU, lambda e: webbrowser.open(
         f"{URL_REPOSITORIO}/blob/main/docs/CONFIGURACION_API.md"),
         mi_guia)

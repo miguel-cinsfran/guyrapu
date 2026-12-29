@@ -867,13 +867,17 @@ class TestCableado(unittest.TestCase):
         resto = texto[inicio:]
         siguiente = resto.find("\ndef ", 1)
         cuerpo = resto[:siguiente if siguiente != -1 else len(resto)]
+        self.assertIn("gui_al_abrir.programar(frame, url_inicial)", cuerpo)
+        ruta = (Path(__file__).resolve().parent.parent
+                / "guyrapu" / "ui" / "gui_al_abrir.py")
+        al_abrir = ruta.read_text(encoding="utf-8")
         for nombre in ("programar_confirmacion_arranque",
                        "programar_resultado_actualizacion",
                        "programar_aviso_version"):
             with self.subTest(nombre=nombre):
-                self.assertIn(nombre, cuerpo)
-        self.assertIn("programar_aviso_version(frame)", cuerpo)
-        self.assertIn("programar_resultado_actualizacion(frame)", cuerpo)
+                self.assertIn(nombre, al_abrir)
+        self.assertIn("programar_aviso_version(frame)", al_abrir)
+        self.assertIn("programar_resultado_actualizacion(frame)", al_abrir)
 
     def test_menu_ayuda_ofrece_buscar_antes_de_acerca(self):
         ruta = (Path(__file__).resolve().parent.parent

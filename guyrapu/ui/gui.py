@@ -1094,11 +1094,8 @@ def iniciar_gui(config, cola, stats, worker, parada,
         frame.txt_url.SetFocus()
     except Exception as error:
         logger.debug("no se pudo enfocar el campo de dirección: %s", error)
-    from guyrapu.ui import gui_actualizar_app, gui_directo_huerfano
-    gui_actualizar_app.programar_confirmacion_arranque()
-    gui_actualizar_app.programar_resultado_actualizacion(frame)
-    gui_actualizar_app.programar_aviso_version(frame)
-    gui_directo_huerfano.programar_revision(frame)
+    from guyrapu.ui import gui_al_abrir
+    gui_al_abrir.programar(frame, url_inicial)
     if config.get("sonido_inicio", True):
         diagnostico.crear_hilo(lambda: _snd.reproducir("app_inicio"), "SonidoInicio").start()
     wx.CallAfter(frame._arrancar_precalentamiento)

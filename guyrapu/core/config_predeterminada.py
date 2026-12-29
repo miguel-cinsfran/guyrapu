@@ -90,6 +90,7 @@ _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
         ("idioma", "windows"),
         ("avisos_cuadro", "false"),
         ("interaccion_pagina", "mensajes"),
+        ("preparacion", "hecha"),
     ]),
     ("guy", [
         ("mostrar", "true"),
