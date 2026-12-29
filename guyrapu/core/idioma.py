@@ -21,6 +21,7 @@ import gettext
 import locale
 import logging
 import os
+import threading
 from pathlib import Path
 
 from guyrapu.core import paths
@@ -36,6 +37,8 @@ _estado = {
     "traduccion": None,
     "carpeta": None,
 }
+# Un hilo que resuelve tarde no puede pisar el idioma que otro ya fijó.
+_candado = threading.RLock()
 
 
 class _TraduccionPseudo:
@@ -148,9 +151,10 @@ def _cargar(codigo, carpeta):
 
 
 def _instalar_en_memoria(codigo, carpeta):
-    _estado["codigo"] = codigo
-    _estado["carpeta"] = Path(carpeta)
-    _estado["traduccion"] = _cargar(codigo, _estado["carpeta"])
+    with _candado:
+        _estado["codigo"] = codigo
+        _estado["carpeta"] = Path(carpeta)
+        _estado["traduccion"] = _cargar(codigo, _estado["carpeta"])
     logger.debug("idioma %s, catálogos en %s", codigo, carpeta)
 
 
@@ -163,14 +167,17 @@ def instalar(codigo, carpeta=None):
 def _resolver():
     if _estado["traduccion"] is not None:
         return
-    carpeta = paths.carpeta_idiomas()
-    codigo = elegir_codigo(
-        os.environ.get("GUYRAPU_IDIOMA", ""),
-        _idioma_config(),
-        idioma_windows(),
-        codigos_con_catalogo(carpeta),
-    )
-    _instalar_en_memoria(codigo, carpeta)
+    with _candado:
+        if _estado["traduccion"] is not None:
+            return
+        carpeta = paths.carpeta_idiomas()
+        codigo = elegir_codigo(
+            os.environ.get("GUYRAPU_IDIOMA", ""),
+            _idioma_config(),
+            idioma_windows(),
+            codigos_con_catalogo(carpeta),
+        )
+        _instalar_en_memoria(codigo, carpeta)
 
 
 def idioma_actual():

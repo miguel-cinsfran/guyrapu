@@ -4,6 +4,7 @@
 
 import os
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -246,6 +247,32 @@ class TestIdiomasDisponibles(unittest.TestCase):
                     idioma.idiomas_disponibles(tmp),
                     [("windows", "Idioma de Windows"), ("es", "Español"),
                      ("en", "English")])
+
+
+class TestDosHilos(unittest.TestCase):
+
+    def test_resolver_en_un_hilo_no_pisa_el_idioma_fijado_en_otro(self):
+        idioma._reiniciar()
+        self.addCleanup(idioma._reiniciar)
+        dentro, seguir = threading.Event(), threading.Event()
+
+        def leer_despacio():
+            dentro.set()
+            seguir.wait(5)
+            return "es"
+
+        with mock.patch.object(idioma, "_idioma_config", leer_despacio):
+            resuelve = threading.Thread(target=idioma.idioma_actual)
+            resuelve.start()
+            self.assertTrue(dentro.wait(5))
+            fija = threading.Thread(
+                target=idioma.instalar, args=(idioma.IDIOMA_PSEUDO,))
+            fija.start()
+            fija.join(0.2)
+            seguir.set()
+            resuelve.join(5)
+            fija.join(5)
+        self.assertEqual(idioma.idioma_actual(), idioma.IDIOMA_PSEUDO)
 
 
 if __name__ == "__main__":
