@@ -304,6 +304,8 @@ def instalar():
 VENTANAS = (
     {
         "nombre": "principal",
+        # Por su cuenta canta a deshora y cada lectura registra otro sonido.
+        "ajustes": [{"seccion": "guy", "clave": "sonidos", "valor": "al_tocar"}],
         "titulo": "Ventana principal",
         "desde": "Conectar",
         "primero": "Enlace del directo o vídeo",
