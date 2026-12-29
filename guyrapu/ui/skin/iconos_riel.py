@@ -8,7 +8,7 @@ from __future__ import annotations
 import wx
 import wx.svg  # noqa: F401
 
-_TRAZOS = {
+TRAZOS = {
     "music-notes": (
         "M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V"
         "166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V"
@@ -46,6 +46,12 @@ _TRAZOS = {
         "22.62,0L36.68,198.63a16,16,0,0,1,0-22.63L176,36.69a16,16,0,0,1,"
         "22.63,0l20.68,20.68A16,16,0,0,1,219.31,80ZM208,68.69,187.31,48l-"
         "32,32L176,100.69Z"),
+    "warning": (
+        "M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a"
+        "23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,"
+        "24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,"
+        "8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,"
+        "1,128,192Z"),
     "gear": (
         "M216,130.16q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.6,"
         "107.6,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-"
@@ -74,7 +80,7 @@ def icono(nombre, color, lado):
     hexa = color.GetAsString(wx.C2S_HTML_SYNTAX)
     clave = (nombre, hexa, lado)
     if clave not in _HECHOS:
-        svg = _PLANTILLA.format(color=hexa, trazo=_TRAZOS[nombre])
+        svg = _PLANTILLA.format(color=hexa, trazo=TRAZOS[nombre])
         _HECHOS[clave] = wx.BitmapBundle.FromSVG(
             svg.encode("utf-8"), wx.Size(lado, lado)).GetBitmap(
                 wx.Size(lado, lado))

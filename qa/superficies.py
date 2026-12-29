@@ -89,6 +89,8 @@ SUPERFICIES = {
     "gui_grabaciones.py": "grabacion",
     "obs_ventana.py": "escena",
     "obs_franja.py": "escena",
+    "banda.py": "escena",
+    "banda_descargas.py": "descargas",
     "obs_pagina_grabacion.py": "grabacion",
     "obs_pagina_general.py": "escena",
     "obs_pagina_perfiles.py": "escena",

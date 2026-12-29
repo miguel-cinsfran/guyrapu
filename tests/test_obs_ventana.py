@@ -19,7 +19,7 @@ from guyrapu.ui import gui_transmision
 from guyrapu.ui import obs_pagina_general
 from guyrapu.ui import obs_ventana as panel_obs
 from guyrapu.ui import operaciones_obs
-from guyrapu.ui import tema
+from guyrapu.ui import banda, tema
 from guyrapu.ui.preferencias_comun import CampoEstado
 
 
@@ -397,7 +397,7 @@ class TestFranjaEnVentana(unittest.TestCase):
         self.assertIn(
             "Escena actual: Principal. Micrófono Mic/Aux: activado. "
             "Grabación: detenida", renglones)
-        self.assertEqual(ventana._franja._simbolo, "transmitiendo")
+        self.assertEqual(ventana._franja._tono, banda.VIVO)
 
     def test_franja_no_hace_lecturas_propias(self):
         ventana = self._crear()
@@ -407,6 +407,37 @@ class TestFranjaEnVentana(unittest.TestCase):
             ventana._general_leida((self._estado(), {}))
         leer.assert_not_called()
         GestorConectado.estadisticas.assert_not_called()
+
+    def test_la_banda_va_arriba_de_las_pestanas_pegada_a_tres_bordes(self):
+        ventana = self._crear()
+        ventana.ShowWithoutActivating()
+        ventana.Layout()
+        panel = ventana._franja.GetParent()
+        panel.SetSize(ventana.GetClientSize())
+        panel.Layout()
+        banda_rect = ventana._franja.GetRect()
+        pestanas = ventana.nb.GetRect()
+        self.assertEqual((banda_rect.x, banda_rect.y), (0, 0))
+        self.assertEqual(banda_rect.width, panel.GetClientSize().width)
+        self.assertEqual(
+            pestanas.y - (banda_rect.y + banda_rect.height), 12)
+        ventana.Hide()
+
+    def test_la_banda_no_hace_crecer_la_ventana_a_lo_ancho(self):
+        ventana = self._crear()
+        ventana._general_leida((self._estado(), {}))
+        ventana.SetSize((680, 600))
+        panel_obs.paleta.pintar_ventana(ventana)
+        ancho = ventana.GetSize().width
+        ventana._franja.poner(
+            "Un título de transmisión bastante largo " * 8,
+            "Un detalle de transmisión bastante largo " * 8)
+        ventana.SetSize((680, 600))
+        panel_obs.paleta.pintar_ventana(ventana)
+        self.assertEqual(ventana.GetSize().width, ancho)
+        self.assertLessEqual(ventana.GetSize().width, 1366)
+        self.assertLessEqual(ventana.GetSize().height, 768)
+        ventana.Hide()
 
     def test_orden_de_tab_de_las_seis_pestanas_no_cambia(self):
         ventana = self._crear()
@@ -451,7 +482,7 @@ class TestFranjaEnVentana(unittest.TestCase):
             "Conectado con OBS. Perfil: Perfil.",
             "Uso de CPU: 13 %.",
         ])
-        self.assertEqual(ventana._franja._simbolo, "aviso")
+        self.assertEqual(ventana._franja._tono, banda.AVISO)
 
     def test_las_listas_que_crecen_lo_hacen_por_igual(self):
         ventana = self._crear()

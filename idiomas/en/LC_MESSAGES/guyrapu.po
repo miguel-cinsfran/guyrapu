@@ -21951,3 +21951,31 @@ msgstr "Answer"
 msgid "Pregunta"
 msgstr "Question"
 
+#: guyrapu/downloads/resumen_descargas.py
+#, python-brace-format
+msgid "Última: {nombre}"
+msgstr "Last: {nombre}"
+
+#: guyrapu/downloads/resumen_descargas.py
+#, python-brace-format
+msgid "1 descarga en curso"
+msgid_plural "{n} descargas en curso"
+msgstr[0] "1 download in progress"
+msgstr[1] "{n} downloads in progress"
+
+#: guyrapu/downloads/resumen_descargas.py
+#, python-brace-format
+msgid "Avance total: {porcentaje} %"
+msgstr "Total progress: {porcentaje} %"
+
+#: guyrapu/downloads/resumen_descargas.py
+#, python-brace-format
+msgid "1 descarga en espera"
+msgid_plural "{n} descargas en espera"
+msgstr[0] "1 download waiting"
+msgstr[1] "{n} downloads waiting"
+
+#: guyrapu/downloads/resumen_descargas.py
+msgid "Sin descargas en curso"
+msgstr "No downloads in progress"
+

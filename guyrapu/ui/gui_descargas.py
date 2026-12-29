@@ -34,6 +34,7 @@ from guyrapu.downloads import historial_descargas
 from guyrapu.downloads.opciones_formato import (
     BITRATES, FORMATOS, RESOLUCIONES, clase_de_calidad,
     etiquetas_de_calidad, transitorias_de)
+from guyrapu.ui.banda_descargas import BandaDescargas
 from guyrapu.ui.descargas_buscador import PaginaBuscador
 from guyrapu.ui.descargas_listas import _ESTADOS_FINALES, PaginaDescargas
 from guyrapu.ui.buscador_acciones import anunciar_agregados
@@ -208,12 +209,15 @@ class GestorDescargasDialog(wx.Dialog):
     def _build_ui(self):
         panel = wx.Panel(self, name="PanelGestorDescargas")
         vs = wx.BoxSizer(wx.VERTICAL)
-
+        self._banda = BandaDescargas(panel)
+        vs.Add(self._banda, 0, wx.EXPAND)
+        vs.AddSpacer(12)
         vs.Add(self._seccion_listas(panel), 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
         vs.Add(self._seccion_opciones(panel), 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 24)
         vs.AddSpacer(12)
         vs.Add(self._seccion_botones(panel), 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 24)
         panel.SetSizer(vs)
+        self._banda.mostrar(self.pagina_descargas._todas)
 
     def _seccion_opciones(self, parent):
         fila = wx.BoxSizer(wx.HORIZONTAL)
@@ -352,6 +356,7 @@ class GestorDescargasDialog(wx.Dialog):
         if not self or not self._alive or not self.pagina_descargas.lista:
             return
         self.pagina_descargas.refrescar()
+        self._banda.mostrar(self.pagina_descargas._todas)
 
     def _on_cerrar(self, _event):
         self._alive = False

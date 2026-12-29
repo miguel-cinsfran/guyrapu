@@ -8,7 +8,7 @@ from unittest import mock
 import wx
 
 from guyrapu.obs import estado_panel
-from guyrapu.ui import obs_franja
+from guyrapu.ui import banda, obs_franja
 from guyrapu.ui.obs_franja import FranjaEstado
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -49,6 +49,42 @@ class TestFranjaEstado(unittest.TestCase):
         marco.SetClientSize((400, 100))
         marco.Layout()
         return marco, franja
+
+    def test_muestra_el_mismo_titular_y_detalle_que_estado_panel(self):
+        _marco, franja = self._crear()
+        casos = (
+            (_estado(transmision={"outputActive": True,
+                                  "outputDuration": 30}),
+             {"outputActive": True, "outputDuration": 30}, True),
+            (_estado(), {"outputActive": False}, True),
+            (_estado(problemas=("Algo que revisar.",)),
+             {"outputActive": False}, True),
+            (None, {}, False),
+        )
+        for estado, transmision, conectado in casos:
+            with self.subTest(conectado=conectado):
+                _simbolo, titular, detalle = estado_panel.franja(
+                    estado, transmision, conectado)
+                franja.mostrar(estado, transmision, conectado)
+                self.assertEqual(franja._titular.GetName(), titular)
+                self.assertEqual(franja._detalle.GetName(), detalle)
+                self.assertEqual(franja._detalle.IsShown(), bool(detalle))
+
+    def test_cada_estado_usa_su_tono(self):
+        _marco, franja = self._crear()
+        casos = (
+            (_estado(transmision={"outputActive": True,
+                                  "outputDuration": 30}),
+             {"outputActive": True, "outputDuration": 30}, True, banda.VIVO),
+            (_estado(), {"outputActive": False}, True, banda.NORMAL),
+            (_estado(problemas=("Algo que revisar.",)),
+             {"outputActive": False}, True, banda.AVISO),
+            (None, {}, False, banda.APAGADO),
+        )
+        for estado, transmision, conectado, tono in casos:
+            with self.subTest(tono=tono):
+                franja.mostrar(estado, transmision, conectado)
+                self.assertEqual(franja._tono, tono)
 
     def test_sin_detalle_el_titular_queda_centrado_y_el_alto_no_cambia(self):
         marco, franja = self._crear()
@@ -108,7 +144,7 @@ class TestFranjaEstado(unittest.TestCase):
 
     def _imagen(self, franja, estado, transmision, conectado):
         franja.mostrar(estado, transmision, conectado)
-        ancho, alto = 220, 70
+        ancho, alto = 400, 76
         mapa = wx.Bitmap(ancho, alto)
         dc = wx.MemoryDC(mapa)
         dc.SetBackground(wx.Brush(franja.GetParent().GetBackgroundColour()))
@@ -120,9 +156,9 @@ class TestFranjaEstado(unittest.TestCase):
         dc.SelectObject(wx.NullBitmap)
         gris = mapa.ConvertToImage().ConvertToGreyscale()
         return tuple(gris.GetRed(x, y)
-                     for y in range(27, 43) for x in range(12, 28))
+                     for y in range(16, 60) for x in range(20, 64))
 
-    def test_los_cuatro_simbolos_son_distintos_tambien_en_gris(self):
+    def test_los_cuatro_tonos_son_distintos_tambien_en_gris(self):
         _marco, franja = self._crear()
         estados = (
             (_estado(transmision={"outputActive": True,
@@ -133,9 +169,14 @@ class TestFranjaEstado(unittest.TestCase):
              {"outputActive": False}, True),
             (None, {}, False),
         )
-        imagenes = [self._imagen(franja, estado, transmision, conectado)
-                    for estado, transmision, conectado in estados]
+        imagenes = []
+        titulos = []
+        for estado, transmision, conectado in estados:
+            imagenes.append(
+                self._imagen(franja, estado, transmision, conectado))
+            titulos.append(franja._titular.GetName())
         self.assertEqual(len(set(imagenes)), 4)
+        self.assertEqual(len(set(titulos)), 4)
 
     def test_al_destruir_detiene_el_reloj(self):
         marco, franja = self._crear()

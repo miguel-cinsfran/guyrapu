@@ -253,14 +253,14 @@ def _descargas(datos):
     descargas.reiniciar_gestor()
     datos.pila.callback(descargas.reiniciar_gestor)
     datos.pila.callback(setattr, gui_descargas, "_dialogo_activo", None)
-    gestor = descargas.gestor()
     for item in (
             descargas.ItemDescarga(
                 "en-curso", "https://x/1", "video", estado="descargando",
                 progreso=42.0, velocidad=870400, eta=125, nombre="Documental.mp4"),
-            descargas.ItemDescarga("en-espera", "https://x/2", "video", nombre="Charla.mp4")):
-        gestor._items[item.id] = item
-        gestor._orden.append(item.id)
+            descargas.ItemDescarga("en-espera", "https://x/2", "video", nombre="Charla.mp4"),
+            descargas.ItemDescarga("en-espera-2", "https://x/3", "video", nombre="Música.mp4")):
+        descargas.gestor()._items[item.id] = item
+        descargas.gestor()._orden.append(item.id)
     return gui_descargas.GestorDescargasDialog(None)
 
 

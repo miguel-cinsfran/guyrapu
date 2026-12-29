@@ -13,7 +13,7 @@ from guyrapu.downloads import busqueda_youtube
 from guyrapu.downloads import filas_descargas
 from guyrapu.music.modelo import Tema
 from guyrapu.ui import barra_progreso, descargas_acciones, descargas_buscador, descargas_listas, gui_descargas
-from guyrapu.ui import lista_acciones, paleta, preferencias_comun
+from guyrapu.ui import banda_descargas, lista_acciones, paleta, preferencias_comun
 from guyrapu.ui import accesibilidad
 from guyrapu.ui import tema as _tema
 from guyrapu.ui import buscador_acciones, buscador_escucha
@@ -285,7 +285,7 @@ class TestPaginaUnica(unittest.TestCase):
         panel.SetSize(dialogo.GetClientSize())
         panel.Layout()
         caja = panel.GetSizer()
-        opciones = caja.GetItem(1)
+        opciones = caja.GetItem(3)
         hueco = (dialogo.btn_cerrar.GetPosition().y -
                  (opciones.GetPosition().y + opciones.GetSize().height))
         self.assertEqual(hueco, 12)
@@ -1082,6 +1082,90 @@ class TestPaginaUnica(unittest.TestCase):
         self.assertEqual(pagina.lista.GetFirstSelected(), 1)
         self.assertIs(wx.Window.FindFocus(), pagina.lista)
         anunciar.assert_not_called()
+
+    def test_p3_la_banda_al_abrir_dice_lo_que_se_descarga(self):
+        gestor = descargas.gestor()
+        item = descargas.ItemDescarga(
+            "activa", "https://youtu.be/activa", "video",
+            estado="descargando", progreso=42.0, velocidad=870400,
+            eta=125, nombre="Documental.mp4")
+        gestor._items[item.id] = item
+        gestor._orden.append(item.id)
+        dialogo = self._dialogo()
+        self.assertIsInstance(dialogo._banda,
+                              banda_descargas.BandaDescargas)
+        self.assertEqual(dialogo._banda._titular.GetName(),
+                         "1 descarga en curso")
+        self.assertEqual(dialogo._banda._detalle.GetName(),
+                         "Documental.mp4, quedan 2 minutos")
+        self.assertEqual(dialogo._banda._avance, 0.42)
+
+    def test_la_banda_dice_lo_que_se_descarga_aunque_el_filtro_lo_oculte(self):
+        dialogo = self._dialogo()
+        item = descargas.ItemDescarga(
+            "activa", "https://youtu.be/activa", "video",
+            estado="descargando", progreso=42.0, nombre="Documental.mp4")
+        dialogo._gestor._items[item.id] = item
+        dialogo._gestor._orden.append(item.id)
+        dialogo.pagina_descargas._filtro = (
+            descargas_listas.filas_descargas.COMPLETADAS)
+        dialogo._on_refresco(None)
+        self.assertEqual([], dialogo.pagina_descargas._filas)
+        self.assertEqual("1 descarga en curso",
+                         dialogo._banda._titular.GetName())
+
+    def test_p3_banda_muestra_la_descarga_en_curso_y_una_sola_vuelta(self):
+        dialogo = self._dialogo()
+        item = descargas.ItemDescarga(
+            "activa", "https://youtu.be/activa", "video",
+            estado="descargando", progreso=42.0, velocidad=870400,
+            eta=125, nombre="Documental.mp4")
+        dialogo._gestor._items[item.id] = item
+        dialogo._gestor._orden.append(item.id)
+        construir = descargas_listas.filas_descargas.construir
+        with mock.patch.object(descargas_listas.filas_descargas, "construir",
+                               wraps=construir) as construir_mock:
+            dialogo._on_refresco(None)
+        self.assertEqual(construir_mock.call_count, 1)
+        self.assertEqual(dialogo._banda._titular.GetName(),
+                         "1 descarga en curso")
+        self.assertEqual(dialogo._banda._detalle.GetName(),
+                         "Documental.mp4, quedan 2 minutos")
+        self.assertEqual(dialogo._banda._avance, 0.42)
+
+    def test_p3_al_terminar_la_banda_cambia_en_la_vuelta_siguiente(self):
+        dialogo = self._dialogo()
+        item = descargas.ItemDescarga(
+            "activa", "https://youtu.be/activa", "video",
+            estado="descargando", progreso=42.0, eta=125,
+            nombre="Documental.mp4")
+        dialogo._gestor._items[item.id] = item
+        dialogo._gestor._orden.append(item.id)
+        dialogo._on_refresco(None)
+        self.assertEqual(dialogo._banda._titular.GetName(),
+                         "1 descarga en curso")
+        item.estado = "completado"
+        dialogo._on_refresco(None)
+        self.assertEqual(dialogo._banda._titular.GetName(),
+                         "Sin descargas en curso")
+        self.assertEqual(dialogo._banda._detalle.GetName(),
+                         "Última: Documental.mp4")
+
+    def test_p7_la_banda_no_agranda_la_ventana_a_lo_ancho(self):
+        dialogo = self._dialogo()
+        item = descargas.ItemDescarga(
+            "activa", "https://youtu.be/activa", "video",
+            estado="descargando", progreso=42.0, eta=125,
+            nombre="Un nombre de vídeo bastante largo " * 8)
+        dialogo._gestor._items[item.id] = item
+        dialogo._gestor._orden.append(item.id)
+        dialogo._on_refresco(None)
+        dialogo.SetSize((940, 700))
+        paleta.pintar_ventana(dialogo)
+        self.assertEqual(dialogo.GetSize().width, 940)
+        self.assertLessEqual(dialogo.GetSize().width, 1366)
+        self.assertLessEqual(dialogo.GetSize().height, 768)
+        dialogo.Hide()
 
 
 def _resultado_busqueda(id, tipo="video", directo=False, programado=False):

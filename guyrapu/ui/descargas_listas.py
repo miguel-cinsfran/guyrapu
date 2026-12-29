@@ -158,6 +158,7 @@ class PaginaDescargas(wx.Panel):
             gestor, ruta, preparar_opciones, self._tras_cambiar)
         self._historial = historial_descargas.cargar(self._ruta)
         self._filas: list = []
+        self._todas: list = []
         self._filtro = filas_descargas.TODAS
         vs = wx.BoxSizer(wx.VERTICAL)
         vs.Add(self._seccion_filtro(), 0, wx.EXPAND | wx.ALL, 8)
@@ -226,6 +227,7 @@ class PaginaDescargas(wx.Panel):
     def refrescar(self) -> None:
         """Pone al día las filas sin mover el foco ni la selección."""
         todas = filas_descargas.construir(self._gestor.lista(), self._historial)
+        self._todas = todas
         self._actualizar_choice(filas_descargas.cantidades(todas))
         filtradas = filas_descargas.filtrar(todas, self._filtro)
         claves = [f.clave for f in filtradas]
