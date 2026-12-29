@@ -120,10 +120,8 @@ def _si_no(valor):
     return SI if bool(valor) else NO
 
 
-def _volumen_actual(control, contexto):
-    estado = control.estado()
-    if estado is not None:
-        return int(estado.volumen)
+def _volumen_actual(contexto):
+    """El volumen guardado, que es desde donde cuenta `cambiar_volumen`."""
     valor = _config(contexto).get("musica_volumen", VOLUMEN_INICIAL)
     try:
         return max(0, min(100, int(valor)))
@@ -155,7 +153,7 @@ def _sin_musica(control, contexto, estado):
         volumen, aleatorio, repetir = (
             estado.volumen, estado.aleatorio, estado.repetir)
     else:
-        volumen = _volumen_actual(control, contexto)
+        volumen = _volumen_actual(contexto)
         aleatorio = bool(config.get("musica_aleatorio", False))
         repetir = config.get("musica_repetir", "no")
     return [
@@ -230,7 +228,7 @@ def _por_accion(control, contexto, accion):
 
 
 def _fijar_volumen(control, contexto, pedido):
-    actual = _volumen_actual(control, contexto)
+    actual = _volumen_actual(contexto)
     if pedido == actual:
         return YA_VOLUMEN.format(porcentaje=pedido)
     control.cambiar_volumen(pedido - actual)

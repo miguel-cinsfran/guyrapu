@@ -233,6 +233,11 @@ class TestSet(Base):
         self.assertEqual(control.llamadas, [])
         self.assertIn("already", respuesta["parts"][0]["text"])
 
+    def test_p3_el_paso_parte_del_volumen_guardado_como_el_menu(self):
+        control = ControlFalso(_estado(volumen=60))
+        self._set(control, {"volume_percent": 70}, musica_volumen=50)
+        self.assertEqual(control.llamadas, [("cambiar_volumen", 20)])
+
     def test_p3_con_volumen_y_accion_primero_el_volumen(self):
         control = ControlFalso(None)
         respuesta = self._set(
