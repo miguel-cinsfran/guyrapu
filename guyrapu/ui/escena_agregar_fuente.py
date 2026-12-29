@@ -16,6 +16,7 @@ from guyrapu.obs import (
 from guyrapu.ui import (
     agregar_camara, confirmar, escena_captura_ventana, escena_propiedades)
 from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.pedir_texto import pedir_texto
 
 
 def etiquetas_menu() -> tuple:
@@ -148,26 +149,22 @@ def _agregada(pagina, escena, nombre, filas):
         nombre=nombre, escena=escena))
 
 
-def _dialogo_nombre(pagina, propuesto):
-    return wx.TextEntryDialog(
-        pagina, _("Nombre de la fuente:"), _("Agregar fuente"), propuesto)
-
-
 def _pedir_nombre(pagina, tipo, ocupados):
     propuesto = tipos_fuente.nombre_propuesto(tipo, ocupados)
-    ocupados = {nombre.casefold() for nombre in ocupados}
-    while True:
-        with _dialogo_nombre(pagina, propuesto) as dialogo:
-            if dialogo.ShowModal() != wx.ID_OK:
-                return None
-            nombre = dialogo.GetValue().strip()
+    repetidos = {nombre.casefold() for nombre in ocupados}
+
+    def validar(texto):
+        nombre = texto.strip()
         if not nombre:
-            return None
-        if nombre.casefold() in ocupados:
-            anunciar(_("Ya hay una fuente con ese nombre."))
-            propuesto = nombre
-            continue
-        return nombre
+            return _("Escribe un nombre.")
+        if nombre.casefold() in repetidos:
+            return _("Ya hay una fuente con ese nombre.")
+        return ""
+
+    nombre = pedir_texto(
+        pagina, _("Agregar fuente"), _("&Nombre de la fuente:"), propuesto,
+        accion=_("&Agregar"), validar=validar)
+    return nombre.strip() if nombre is not None else None
 
 
 def _agregar_camara(pagina):

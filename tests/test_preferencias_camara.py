@@ -287,8 +287,8 @@ class TestPaginaCamara(unittest.TestCase):
                                   return_value="Cámara. Se ve completa."), \
                 mock.patch.object(agregar_camara.obs_camara,
                                   "fuentes_video", return_value=("Cámara",)), \
-                mock.patch.object(agregar_camara.wx,
-                                  "SingleChoiceDialog") as cuadro, \
+                mock.patch.object(agregar_camara,
+                                  "elegir_de_lista") as cuadro, \
                 mock.patch.object(agregar_camara.wx, "CallAfter",
                                   side_effect=lambda funcion, *args:
                                   funcion(*args)), \
@@ -437,23 +437,18 @@ class TestPaginaCamara(unittest.TestCase):
 
     def test_con_varias_camaras_pregunta_con_titulo_y_nombres(self):
         dialogo = self._dialogo({})
-        cuadro = mock.Mock()
-        cuadro.ShowModal.return_value = agregar_camara.wx.ID_OK
-        cuadro.GetSelection.return_value = 1
         al_agregar = dialogo.pagina_camara._llenar_camaras
-        with mock.patch.object(agregar_camara.wx,
-                               "SingleChoiceDialog",
-                               return_value=cuadro) as clase, \
+        with mock.patch.object(agregar_camara, "elegir_de_lista",
+                               return_value=1) as elegir, \
                 mock.patch.object(agregar_camara,
                                   "_agregar_en_hilo") as agregar:
             agregar_camara._preguntar_camara(
                 dialogo, al_agregar,
                 (("Primera", "a"), ("Segunda", "b")))
-        clase.assert_called_once_with(
-            dialogo, "Cámaras de Windows:", "Elegir cámara",
-            ["Primera", "Segunda"])
+        elegir.assert_called_once_with(
+            dialogo, "Elegir cámara", "&Cámaras de Windows:",
+            ["Primera", "Segunda"], elegida=0, accion="&Elegir")
         agregar.assert_called_once_with(dialogo, al_agregar, "b")
-        cuadro.Destroy.assert_called_once_with()
 
     def test_agregado_ignora_el_dialogo_destruido(self):
         dialogo = self._dialogo({})

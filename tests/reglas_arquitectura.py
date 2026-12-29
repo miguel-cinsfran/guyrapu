@@ -44,6 +44,7 @@ from tests.reglas_detectores import (
     detectar_capas,
     detectar_controles,
     detectar_cuadros,
+    detectar_dialogos_de_entrada,
     detectar_escape,
     detectar_esperas,
     detectar_interaccion,
@@ -468,5 +469,12 @@ REGLAS = (
         detectar=detectar_mcp_sin_wx,
         pendientes={},
         ambito=_mcp,
+    ),
+    Regla(
+        id="R29",
+        prohibido="wx.TextEntryDialog y wx.SingleChoiceDialog no se usan en guyrapu/: usar pedir_texto y elegir_de_lista",
+        detectar=detectar_dialogos_de_entrada,
+        pendientes={},
+        ambito=_paquete,
     ),
 )

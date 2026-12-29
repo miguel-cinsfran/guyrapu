@@ -338,28 +338,35 @@ class TestVentanaObs(unittest.TestCase):
             menu.Destroy()
         return etiquetas, textos
 
-    def _dialogo_de_nombre(self, valores):
+    def _dialogo_de_nombre(self, valores, modulo=escena_pagina_escena):
         creados = []
 
-        class Dialogo:
+        class PedirTexto:
 
-            def __init__(self, padre, mensaje, titulo, value=""):
-                self.mensaje = mensaje
+            def __init__(self, padre, titulo, rotulo, inicial="", *,
+                         accion, validar=None, nota=""):
+                self.padre = padre
                 self.titulo = titulo
-                self.value = value
+                self.rotulo = rotulo
+                self.inicial = inicial
+                self.accion = accion
+                self.validar = validar
+                self.nota = nota
+                self.intentos = []
                 creados.append(self)
 
-            def ShowModal(self):
-                return wx.ID_OK
+            def resolver(self):
+                for valor in valores:
+                    error = self.validar(valor) if self.validar else ""
+                    self.intentos.append((valor, error))
+                    if not error:
+                        return valor
+                return None
 
-            def GetValue(self):
-                return valores.pop(0)
+        def fabrica(*args, **kwargs):
+            return PedirTexto(*args, **kwargs).resolver()
 
-            def Destroy(self):
-                pass
-
-        return mock.patch.object(
-            escena_pagina_escena.wx, "TextEntryDialog", Dialogo), creados
+        return mock.patch.object(modulo, "pedir_texto", fabrica), creados
 
     def _abrir_menu_agregar(self, pagina, al_elegir=None):
         etiquetas = []
@@ -506,9 +513,10 @@ class TestVentanaObs(unittest.TestCase):
         parche, creados = self._dialogo_de_nombre(["Escena 1"])
         with parche:
             self._pulsar(pagina.btn_agregar)
-        self.assertEqual(creados[0].mensaje, "Nombre de la escena:")
+        self.assertEqual(creados[0].rotulo, "&Nombre de la escena:")
         self.assertEqual(creados[0].titulo, "Agregar escena")
-        self.assertEqual(creados[0].value, "Escena 1")
+        self.assertEqual(creados[0].inicial, "Escena 1")
+        self.assertEqual(creados[0].accion, "&Crear")
 
     def test_cambiar_nombre_relee_con_la_escena_elegida(self):
         pagina = self.dialogo._pagina_escena
@@ -530,9 +538,10 @@ class TestVentanaObs(unittest.TestCase):
         parche, creados = self._dialogo_de_nombre(["Juego"])
         with parche:
             pagina._cambiar_nombre()
-        self.assertEqual(creados[0].mensaje, "Nombre de la escena:")
+        self.assertEqual(creados[0].rotulo, "&Nombre de la escena:")
         self.assertEqual(creados[0].titulo, "Cambiar nombre")
-        self.assertEqual(creados[0].value, "Juego")
+        self.assertEqual(creados[0].inicial, "Juego")
+        self.assertEqual(creados[0].accion, "Cambiar &nombre")
 
     def test_duplicar_crea_la_copia_con_las_mismas_fuentes(self):
         pagina = self.dialogo._pagina_escena
@@ -582,22 +591,27 @@ class TestVentanaObs(unittest.TestCase):
 
     def test_un_nombre_vacio_no_crea_nada(self):
         pagina = self.dialogo._pagina_escena
-        parche, _creados = self._dialogo_de_nombre([""])
+        parche, creados = self._dialogo_de_nombre([""])
         with parche:
             pagina._agregar()
+        self.assertEqual(creados[0].intentos,
+                         [("", "Escribe un nombre.")])
         self.assertNotIn("CreateScene",
                          [tipo for tipo, _datos in self.gestor.peticiones])
         self.assertEqual(len(self.gestor.escenas_por_nombre), 2)
 
-    def test_un_nombre_repetido_avisa_y_vuelve_a_pedirlo(self):
+    def test_un_nombre_repetido_no_cierra_el_cuadro_ni_crea(self):
         pagina = self.dialogo._pagina_escena
-        parche, creados = self._dialogo_de_nombre(["Juego", "Charla"])
+        parche, creados = self._dialogo_de_nombre(["Juego"])
         with parche:
-            self.assertEqual(
-                pagina._pedir_nombre("Agregar escena", "Escena 3"),
-                "Charla")
-        self.assertEqual(len(creados), 2)
-        self.assertIn("Ya hay una escena con ese nombre.", self.anuncios)
+            pagina._agregar()
+        self.assertEqual(len(creados), 1)
+        self.assertEqual(
+            creados[0].intentos,
+            [("Juego", "Ya hay una escena con ese nombre.")])
+        self.assertNotIn("CreateScene",
+                         [tipo for tipo, _datos in self.gestor.peticiones])
+        self.assertEqual(len(self.gestor.escenas_por_nombre), 2)
 
     def test_el_menu_de_la_escena_tiene_sus_acciones_en_orden(self):
         pagina = self.dialogo._pagina_escena
@@ -1777,14 +1791,17 @@ class TestVentanaObs(unittest.TestCase):
         pagina = self.dialogo._pagina_fuentes
         self._elegir_fuente(pagina, "Cámara")
         filas = (FilaFuente("Cámara nueva", "Cámara nueva", True, False),)
-        with mock.patch.object(
-                pagina.acciones_fuente._edicion, "_pedir_nombre",
-                return_value="Cámara nueva") as pedir, \
+        parche, creados = self._dialogo_de_nombre(
+            ["Cámara nueva"], modulo=escena_edicion_fuente)
+        with parche, \
                 mock.patch.object(fuentes_obs, "renombrar") as renombrar, \
                 mock.patch.object(self.gestor, "filas_escena",
                                   return_value=filas):
             pagina.acciones_fuente.renombrar()
-        pedir.assert_called_once_with("Cámara")
+        self.assertEqual(creados[0].titulo, "Cambiar nombre")
+        self.assertEqual(creados[0].rotulo, "&Nombre nuevo:")
+        self.assertEqual(creados[0].inicial, "Cámara")
+        self.assertEqual(creados[0].accion, "Cambiar &nombre")
         renombrar.assert_called_once_with(
             self.gestor, "Principal", "Cámara", "Cámara nueva")
         self.assertEqual(pagina.fuente(), "Cámara nueva")
@@ -1792,27 +1809,27 @@ class TestVentanaObs(unittest.TestCase):
             "Cámara cambiada a Cámara nueva. El nombre cambia en todas las "
             "escenas que la usan.", self.anuncios)
 
-    def test_renombrar_con_un_nombre_ocupado_vuelve_a_pedir(self):
+    def test_renombrar_con_un_nombre_ocupado_no_guarda(self):
         pagina = self.dialogo._pagina_fuentes
         self._elegir_fuente(pagina, "Cámara")
-        filas = (FilaFuente("Cámara nueva", "Cámara nueva", True, False),)
-        with mock.patch.object(
-                pagina.acciones_fuente._edicion, "_pedir_nombre",
-                side_effect=["Juego", "Cámara nueva"]) as pedir, \
-                mock.patch.object(fuentes_obs, "renombrar"), \
-                mock.patch.object(self.gestor, "filas_escena",
-                                  return_value=filas):
+        parche, creados = self._dialogo_de_nombre(
+            ["Juego"], modulo=escena_edicion_fuente)
+        with parche, \
+                mock.patch.object(fuentes_obs, "renombrar") as renombrar:
             pagina.acciones_fuente.renombrar()
-        self.assertEqual(pedir.call_count, 2)
-        self.assertIn("Ya hay una fuente con ese nombre.", self.anuncios)
+        renombrar.assert_not_called()
+        self.assertEqual(
+            creados[0].intentos,
+            [("Juego", "Ya hay una fuente con ese nombre.")])
+        self.assertEqual(pagina.fuente(), "Cámara")
 
     def test_renombrar_actualiza_la_camara_guardada(self):
         pagina = self.dialogo._pagina_fuentes
         self._elegir_fuente(pagina, "Cámara")
         filas = (FilaFuente("Cámara nueva", "Cámara nueva", True, False),)
-        with mock.patch.object(
-                pagina.acciones_fuente._edicion, "_pedir_nombre",
-                return_value="Cámara nueva"), \
+        parche, _creados = self._dialogo_de_nombre(
+            ["Cámara nueva"], modulo=escena_edicion_fuente)
+        with parche, \
                 mock.patch.object(fuentes_obs, "renombrar"), \
                 mock.patch.object(self.gestor, "filas_escena",
                                   return_value=filas), \
@@ -1983,14 +2000,15 @@ class TestVentanaObs(unittest.TestCase):
         pagina = self.dialogo._pagina_fuentes
         self._elegir_fuente(pagina, "Chat en el vídeo")
         filas = (FilaFuente("Chat nuevo", "Chat nuevo", True, False),)
-        with mock.patch.object(
-                pagina.acciones_fuente._edicion, "_pedir_nombre",
-                return_value="Chat nuevo") as pedir, \
+        parche, creados = self._dialogo_de_nombre(
+            ["Chat nuevo"], modulo=escena_edicion_fuente)
+        with parche, \
                 mock.patch.object(fuentes_obs, "renombrar") as renombrar, \
                 mock.patch.object(self.gestor, "filas_escena",
                                   return_value=filas):
             pagina._tecla_fuente(EventoTecla(wx.WXK_F2))
-        pedir.assert_called_once_with("Chat en el vídeo")
+        self.assertEqual(creados[0].inicial, "Chat en el vídeo")
+        self.assertEqual(creados[0].accion, "Cambiar &nombre")
         renombrar.assert_called_once_with(
             self.gestor, "Principal", "Chat en el vídeo", "Chat nuevo")
         self.assertEqual(pagina.fuente(), "Chat nuevo")

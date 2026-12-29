@@ -19,6 +19,7 @@ from guyrapu.ui import confirmar
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
+from guyrapu.ui.pedir_texto import pedir_texto
 from guyrapu.ui.preferencias_comun import fila_label
 
 VACIO = N_(
@@ -29,16 +30,11 @@ REPETIDA = N_("Esa palabra ya está en la lista.")
 VACIA = N_("Escribe una palabra o frase.")
 
 
-def pedir_palabra(padre, inicial=""):
+def pedir_palabra(padre, inicial="", *, accion=None, validar=None):
     """Pide una palabra o frase, o None si se cancela."""
-    dialogo = wx.TextEntryDialog(
-        padre, _("Palabra o frase:"), _("Palabras bloqueadas"), value=inicial)
-    try:
-        if dialogo.ShowModal() == wx.ID_OK:
-            return dialogo.GetValue()
-        return None
-    finally:
-        dialogo.Destroy()
+    return pedir_texto(
+        padre, _("Palabras bloqueadas"), _("&Palabra o frase:"), inicial,
+        accion=accion or _("&Agregar"), validar=validar)
 
 
 def _acciones(panel):
@@ -100,18 +96,19 @@ class PanelPalabrasBloqueadas(wx.Panel):
                    if indice != salvo)
 
     def _agregar(self):
-        while True:
-            palabra = pedir_palabra(self)
-            if palabra is None:
-                return
-            palabra = palabra.strip()
+        def validar(texto):
+            palabra = texto.strip()
             if not palabra:
-                anunciar(_(VACIA))
-                continue
+                return _(VACIA)
             if self._repetida(palabra):
-                anunciar(_(REPETIDA))
-                continue
-            break
+                return _(REPETIDA)
+            return ""
+
+        palabra = pedir_palabra(
+            self, accion=_("&Agregar"), validar=validar)
+        if palabra is None:
+            return
+        palabra = palabra.strip()
         self._palabras.append(palabra)
         self._guardar()
         self._fijar(len(self._palabras) - 1)
@@ -121,18 +118,21 @@ class PanelPalabrasBloqueadas(wx.Panel):
         indice = self._elegido()
         if indice is None:
             return
-        while True:
-            palabra = pedir_palabra(self, self._palabras[indice])
-            if palabra is None:
-                return
-            palabra = palabra.strip()
+
+        def validar(texto):
+            palabra = texto.strip()
             if not palabra:
-                anunciar(_(VACIA))
-                continue
+                return _(VACIA)
             if self._repetida(palabra, salvo=indice):
-                anunciar(_(REPETIDA))
-                continue
-            break
+                return _(REPETIDA)
+            return ""
+
+        palabra = pedir_palabra(
+            self, self._palabras[indice], accion=_("&Guardar"),
+            validar=validar)
+        if palabra is None:
+            return
+        palabra = palabra.strip()
         self._palabras[indice] = palabra
         self._guardar()
         self._fijar(indice)

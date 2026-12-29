@@ -11,11 +11,12 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core import diagnostico
+from guyrapu.core import diagnostico, paths
 from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios, listas, vista
 from guyrapu.ui import confirmar, fila_musica, musica_dialogo_enlace, musica_menus
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
+from guyrapu.ui.pedir_texto import pedir_texto
 from guyrapu.ui.skin import filas
 
 logger = diagnostico.obtener_logger(__name__)
@@ -24,7 +25,6 @@ logger = diagnostico.obtener_logger(__name__)
 TITULO = N_("Música")
 TITULO_NUEVA = N_("Nueva lista")
 TITULO_RENOMBRAR = N_("Cambiar nombre de la lista")
-TEXTO_NOMBRE = N_("Nombre de la lista:")
 # Traductores: fila de la cola sin temas; Ctrl+Intro agrega el tema elegido.
 TEXTO_COLA_VACIA = N_(
     "La cola está vacía. Aquí aparecen las canciones que van a sonar. "
@@ -47,10 +47,27 @@ def _validar_nombre(nombre):
 
 
 def _pedir_nombre(parent, titulo, valor=""):
-    with wx.TextEntryDialog(parent, _(TEXTO_NOMBRE), titulo, valor) as dialogo:
-        if dialogo.ShowModal() != wx.ID_OK:
-            return None
-        return dialogo.GetValue()
+    renombrar = titulo == _(TITULO_RENOMBRAR)
+
+    def validar(texto):
+        if not texto.strip():
+            return _("Escribe un nombre.")
+        try:
+            limpio = listas.validar_nombre(texto)
+        except listas.ErrorListas as error:
+            return str(error)
+        if renombrar:
+            ocupados = {nombre.casefold()
+                        for nombre in listas.nombres(paths.listas_musica())}
+            if (limpio.casefold() != str(valor).casefold()
+                    and limpio.casefold() in ocupados):
+                return _(listas.TEXTO_DUPLICADO)
+        return ""
+
+    accion = _("Cambiar &nombre") if renombrar else _("&Crear")
+    return pedir_texto(
+        parent, titulo, _("&Nombre de la lista:"), valor, accion=accion,
+        validar=validar)
 
 
 def _confirmar_borrar(parent, nombre):

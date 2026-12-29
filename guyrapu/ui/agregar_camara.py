@@ -17,6 +17,7 @@ from guyrapu.obs import obs_camara_nueva
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import obs_disposicion
 from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.elegir_de_lista import elegir_de_lista
 
 
 logger = diagnostico.obtener_logger(__name__)
@@ -92,17 +93,13 @@ def pedir_camara(padre, opciones, actual=""):
     if not opciones:
         return None
     valores = [valor for _nombre, valor in opciones]
-    dialogo = wx.SingleChoiceDialog(
-        padre, _("Cámaras de Windows:"), _("Elegir cámara"),
-        [nombre for nombre, _valor in opciones])
-    try:
-        if actual in valores:
-            dialogo.SetSelection(valores.index(actual))
-        if dialogo.ShowModal() != wx.ID_OK:
-            return None
-        indice = dialogo.GetSelection()
-    finally:
-        dialogo.Destroy()
+    elegida = valores.index(actual) if actual in valores else 0
+    indice = elegir_de_lista(
+        padre, _("Elegir cámara"), _("&Cámaras de Windows:"),
+        [nombre for nombre, _valor in opciones], elegida=elegida,
+        accion=_("&Elegir"))
+    if indice is None:
+        return None
     return valores[indice] if 0 <= indice < len(valores) else None
 
 

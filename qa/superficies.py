@@ -222,6 +222,12 @@ SIN_ESCENARIO: dict[str, str] = {
     "formulario.py": (
         "pieza de armado de los cuadros; no abre ventana y la recorren los "
         "escenarios de los cuadros que la usan."),
+    "pedir_texto.py": (
+        "cuadro común para pedir un texto; lo cubren sus pruebas con wx y la "
+        "galería."),
+    "elegir_de_lista.py": (
+        "cuadro común para elegir de una lista; lo cubren sus pruebas con wx "
+        "y la galería."),
     "voces_filas.py": (
         "pieza de armado de las filas de Administrar voces; no abre ventana "
         "y la recorre el escenario de esa ventana."),

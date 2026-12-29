@@ -110,7 +110,7 @@ CLASES_DE_WX_QUE_DIBUJAN = frozenset({
     "Dialog", "Frame", "Panel", "Menu", "MenuBar", "StaticText", "TextCtrl",
     "Button", "BitmapButton", "Choice", "ComboBox", "ListBox", "ListCtrl",
     "CheckBox", "RadioButton", "RadioBox", "Slider", "SpinCtrl", "Notebook",
-    "TextEntryDialog", "SingleChoiceDialog", "MessageDialog", "DirDialog",
+    "MessageDialog", "DirDialog",
     "FileDialog", "FilePickerCtrl", "DirPickerCtrl",
 })
 

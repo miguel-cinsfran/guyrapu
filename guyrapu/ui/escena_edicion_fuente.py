@@ -4,12 +4,11 @@
 
 from __future__ import annotations
 
-import wx
-
 from guyrapu.core.idioma import _
 from guyrapu.obs import chat_en_video, consultas_transmision, fuente_chat, fuentes_obs
 from guyrapu.ui import confirmar, preferencias_camara
 from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.pedir_texto import pedir_texto
 
 
 class AccionesEdicion:
@@ -36,26 +35,27 @@ class AccionesEdicion:
             lambda filas: self._renombrado(filas, fuente, nuevo))
 
     def _pedir_nombre_libre(self, actual):
-        while True:
-            nuevo = self._pedir_nombre(actual)
-            self._enfocar()
-            if nuevo is None:
-                return None
-            nuevo = nuevo.strip()
-            if not nuevo or nuevo == actual:
-                return None
-            if self._nombre_ocupado(nuevo):
-                anunciar(_("Ya hay una fuente con ese nombre."))
-                continue
-            return nuevo
+        def validar(texto):
+            nombre = texto.strip()
+            if not nombre:
+                return _("Escribe un nombre.")
+            if nombre != actual and self._nombre_ocupado(nombre):
+                return _("Ya hay una fuente con ese nombre.")
+            return ""
 
-    def _pedir_nombre(self, actual):
-        with wx.TextEntryDialog(
-                self._pagina, _("Nombre nuevo:"), _("Cambiar nombre"),
-                actual) as dialogo:
-            if dialogo.ShowModal() != wx.ID_OK:
-                return None
-            return dialogo.GetValue()
+        nuevo = self._pedir_nombre(actual, validar)
+        self._enfocar()
+        if nuevo is None:
+            return None
+        nuevo = nuevo.strip()
+        if nuevo == actual:
+            return None
+        return nuevo
+
+    def _pedir_nombre(self, actual, validar=None):
+        return pedir_texto(
+            self._pagina, _("Cambiar nombre"), _("&Nombre nuevo:"), actual,
+            accion=_("Cambiar &nombre"), validar=validar)
 
     def _nombre_ocupado(self, nombre):
         buscado = nombre.casefold()

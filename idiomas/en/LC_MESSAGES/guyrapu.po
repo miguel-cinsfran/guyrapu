@@ -11008,10 +11008,6 @@ msgid "Windows no tiene ninguna cámara disponible para OBS."
 msgstr "Windows has no camera available for OBS."
 
 #: guyrapu/ui/agregar_camara.py
-msgid "Cámaras de Windows:"
-msgstr "Windows cameras:"
-
-#: guyrapu/ui/agregar_camara.py
 msgid "Elegir cámara"
 msgstr "Choose camera"
 
@@ -11633,11 +11629,6 @@ msgstr "Assign &alias to {autor}…"
 #, python-brace-format
 msgid "Cambiar &alias de {autor}…"
 msgstr "Change &alias of {autor}…"
-
-#: guyrapu/ui/chat_acciones.py
-#, python-brace-format
-msgid "Alias para {autor}. Déjalo vacío para eliminarlo."
-msgstr "Alias for {autor}. Leave it empty to remove it."
 
 #: guyrapu/ui/chat_acciones.py
 msgid "Alias del usuario"
@@ -13227,10 +13218,6 @@ msgstr ""
 " tab of the OBS window."
 
 #: guyrapu/ui/disenos_nombres.py
-msgid "Nombre del diseño:"
-msgstr "Layout name:"
-
-#: guyrapu/ui/disenos_nombres.py
 msgid "Guardar diseño"
 msgstr "Save layout"
 
@@ -13778,10 +13765,6 @@ msgid "{nombre} agregada a la escena {escena}."
 msgstr "{nombre} added to scene {escena}."
 
 #: guyrapu/ui/escena_agregar_fuente.py
-msgid "Nombre de la fuente:"
-msgstr "Source name:"
-
-#: guyrapu/ui/escena_agregar_fuente.py
 msgid "Agregar fuente"
 msgstr "Add source"
 
@@ -14054,10 +14037,6 @@ msgstr "Backgro&und:"
 #: guyrapu/ui/escena_disenos_opciones.py
 msgid "Ajuste del fondo"
 msgstr "Fit for the background"
-
-#: guyrapu/ui/escena_edicion_fuente.py
-msgid "Nombre nuevo:"
-msgstr "New name:"
 
 #: guyrapu/ui/escena_edicion_fuente.py
 #, python-brace-format
@@ -14389,10 +14368,6 @@ msgstr "Scene {nombre} added."
 #: guyrapu/ui/escena_pagina_escena.py
 msgid "Ya hay una escena con ese nombre."
 msgstr "A scene with that name already exists."
-
-#: guyrapu/ui/escena_pagina_escena.py
-msgid "Nombre de la escena:"
-msgstr "Scene name:"
 
 #: guyrapu/ui/escena_pagina_escena.py
 #, python-brace-format
@@ -18556,10 +18531,6 @@ msgstr "Hide the queue"
 msgid "Cambiar nombre de la lista"
 msgstr "Rename playlist"
 
-#: guyrapu/ui/musica_ventana_acciones.py
-msgid "Nombre de la lista:"
-msgstr "Playlist name:"
-
 #. Traductores: fila de la cola sin temas; Ctrl+Intro agrega el tema elegido.
 #: guyrapu/ui/musica_ventana_acciones.py
 msgid ""
@@ -18803,10 +18774,6 @@ msgstr "That word is already in the list."
 #: guyrapu/ui/palabras_bloqueadas_ventana.py
 msgid "Escribe una palabra o frase."
 msgstr "Type a word or phrase."
-
-#: guyrapu/ui/palabras_bloqueadas_ventana.py
-msgid "Palabra o frase:"
-msgstr "Word or phrase:"
 
 #: guyrapu/ui/palabras_bloqueadas_ventana.py
 msgid "Palabras &bloqueadas:"
@@ -21459,4 +21426,64 @@ msgstr "Signed in. You can go back to the application."
 #: guyrapu/youtube/youtube_api.py
 msgid "Sin título"
 msgstr "Untitled"
+
+#: guyrapu/ui/agregar_camara.py
+msgid "&Cámaras de Windows:"
+msgstr "&Windows cameras:"
+
+#: guyrapu/ui/agregar_camara.py
+msgid "&Elegir"
+msgstr "&Choose"
+
+#: guyrapu/ui/chat_acciones.py
+#, python-brace-format
+msgid "&Alias para {autor}:"
+msgstr "&Alias for {autor}:"
+
+#: guyrapu/ui/chat_acciones.py
+msgid "Déjalo vacío para eliminarlo."
+msgstr "Leave it empty to remove it."
+
+#: guyrapu/ui/disenos_nombres.py guyrapu/ui/escena_agregar_fuente.py
+#: guyrapu/ui/escena_edicion_fuente.py guyrapu/ui/escena_pagina_escena.py
+#: guyrapu/ui/musica_ventana_acciones.py
+msgid "Escribe un nombre."
+msgstr "Type a name."
+
+#: guyrapu/ui/disenos_nombres.py
+msgid "&Nombre del diseño:"
+msgstr "&Layout name:"
+
+#: guyrapu/ui/elegir_de_lista.py
+msgid "No hay opciones."
+msgstr "There are no options."
+
+#: guyrapu/ui/escena_agregar_fuente.py
+msgid "&Nombre de la fuente:"
+msgstr "&Source name:"
+
+#: guyrapu/ui/escena_edicion_fuente.py
+msgid "&Nombre nuevo:"
+msgstr "&New name:"
+
+#: guyrapu/ui/escena_edicion_fuente.py guyrapu/ui/escena_pagina_escena.py
+#: guyrapu/ui/musica_ventana_acciones.py
+msgid "Cambiar &nombre"
+msgstr "Change &name"
+
+#: guyrapu/ui/escena_pagina_escena.py
+msgid "&Nombre de la escena:"
+msgstr "&Scene name:"
+
+#: guyrapu/ui/escena_pagina_escena.py guyrapu/ui/musica_ventana_acciones.py
+msgid "&Crear"
+msgstr "C&reate"
+
+#: guyrapu/ui/musica_ventana_acciones.py
+msgid "&Nombre de la lista:"
+msgstr "&Playlist name:"
+
+#: guyrapu/ui/palabras_bloqueadas_ventana.py
+msgid "&Palabra o frase:"
+msgstr "&Word or phrase:"
 

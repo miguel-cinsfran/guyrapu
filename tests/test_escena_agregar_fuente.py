@@ -10,7 +10,6 @@ from guyrapu.obs import fuente_nueva, tipos_fuente
 from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
 from guyrapu.ui import escena_agregar_fuente, escena_acciones_fuente
 
-_ID_OK = 5100
 _WXK_RETURN = 13
 
 
@@ -127,23 +126,33 @@ class Pagina:
         self.releido = (escena, fuente)
 
 
-class DialogoNombre:
+class PedirTextoDoble:
     valores = []
+    ultimo = None
 
-    def __init__(self, propuesto=""):
-        self.propuesto = propuesto
+    def __init__(self, padre, titulo, rotulo, inicial="", *, accion,
+                 validar=None, nota=""):
+        self.padre = padre
+        self.titulo = titulo
+        self.rotulo = rotulo
+        self.inicial = inicial
+        self.accion = accion
+        self.validar = validar
+        self.nota = nota
+        self.intentos = []
+        PedirTextoDoble.ultimo = self
 
-    def __enter__(self):
-        return self
+    def resolver(self):
+        for valor in PedirTextoDoble.valores:
+            error = self.validar(valor) if self.validar else ""
+            self.intentos.append((valor, error))
+            if not error:
+                return valor
+        return None
 
-    def __exit__(self, *_args):
-        return False
 
-    def ShowModal(self):
-        return _ID_OK
-
-    def GetValue(self):
-        return self.valores.pop(0)
+def _fabrica_pedir_texto(*args, **kwargs):
+    return PedirTextoDoble(*args, **kwargs).resolver()
 
 
 class MenuTest(unittest.TestCase):
@@ -157,19 +166,36 @@ class MenuTest(unittest.TestCase):
 
 
 class NombreTest(unittest.TestCase):
-    def test_un_nombre_repetido_avisa_y_vuelve_a_pedirlo(self):
+    def test_un_nombre_repetido_no_cierra_ni_usa_el_repetido(self):
         pagina = Pagina()
-        DialogoNombre.valores = ["Imagen", "Imagen 2"]
-        anuncios = []
+        PedirTextoDoble.valores = ["Imagen", "Imagen 2"]
         with mock.patch.object(
-                escena_agregar_fuente, "_dialogo_nombre",
-                lambda _pagina, propuesto: DialogoNombre(propuesto)), \
-                mock.patch.object(escena_agregar_fuente, "anunciar",
-                                  anuncios.append):
+                escena_agregar_fuente, "pedir_texto",
+                _fabrica_pedir_texto):
             nombre = escena_agregar_fuente._pedir_nombre(
                 pagina, tipos_fuente.por_clave("imagen"), {"Imagen"})
+        dialogo = PedirTextoDoble.ultimo
         self.assertEqual(nombre, "Imagen 2")
-        self.assertEqual(anuncios, ["Ya hay una fuente con ese nombre."])
+        self.assertEqual(dialogo.titulo, "Agregar fuente")
+        self.assertEqual(dialogo.rotulo, "&Nombre de la fuente:")
+        self.assertEqual(dialogo.inicial, "Imagen 2")
+        self.assertEqual(dialogo.accion, "&Agregar")
+        self.assertEqual(
+            dialogo.intentos,
+            [("Imagen", "Ya hay una fuente con ese nombre."),
+             ("Imagen 2", "")])
+
+    def test_un_nombre_vacio_dice_que_falta(self):
+        pagina = Pagina()
+        PedirTextoDoble.valores = [""]
+        with mock.patch.object(
+                escena_agregar_fuente, "pedir_texto",
+                _fabrica_pedir_texto):
+            nombre = escena_agregar_fuente._pedir_nombre(
+                pagina, tipos_fuente.por_clave("imagen"), {"Imagen"})
+        self.assertIsNone(nombre)
+        self.assertEqual(PedirTextoDoble.ultimo.intentos,
+                         [("", "Escribe un nombre.")])
 
 
 class CancelarTest(unittest.TestCase):

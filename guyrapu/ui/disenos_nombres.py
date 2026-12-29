@@ -4,22 +4,18 @@
 
 from __future__ import annotations
 
-import wx
-
 from guyrapu.core.idioma import _
+from guyrapu.ui.pedir_texto import pedir_texto
 
 
 def pedir_nombre(padre, inicial, titulo=None):
     """Pide un nombre para guardar el diseño, o None si se cancela."""
-    dialogo = wx.TextEntryDialog(
-        padre, _("Nombre del diseño:"), titulo or _("Guardar diseño"),
-        value=inicial)
-    try:
-        if dialogo.ShowModal() == wx.ID_OK:
-            return dialogo.GetValue()
-        return None
-    finally:
-        dialogo.Destroy()
+    def validar(texto):
+        return "" if texto.strip() else _("Escribe un nombre.")
+
+    return pedir_texto(
+        padre, titulo or _("Guardar diseño"), _("&Nombre del diseño:"),
+        inicial, accion=_("&Guardar"), validar=validar)
 
 
 def buscar_guardado(guardados, nombre):

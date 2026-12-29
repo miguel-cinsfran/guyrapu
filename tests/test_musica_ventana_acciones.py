@@ -12,35 +12,36 @@ from guyrapu.core.idioma import _
 from guyrapu.ui import musica_ventana_acciones as acciones
 
 
-class DobleEntradaTexto:
-    """TextEntryDialog falso: captura el mensaje y el título, sin ventana."""
+class DoblePedirTexto:
+    """pedir_texto falso: captura sus argumentos y devuelve un texto."""
 
     ultimo = None
+    respuesta = "Mi lista"
 
-    def __init__(self, parent, mensaje, titulo, valor=""):
-        self.mensaje = mensaje
+    def __init__(self, padre, titulo, rotulo, inicial="", *, accion,
+                 validar=None, nota=""):
+        self.padre = padre
         self.titulo = titulo
-        self.valor = valor
-        DobleEntradaTexto.ultimo = self
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        return False
-
-    def ShowModal(self):
-        return wx.ID_OK
-
-    def GetValue(self):
-        return "Mi lista"
+        self.rotulo = rotulo
+        self.inicial = inicial
+        self.accion = accion
+        self.validar = validar
+        self.nota = nota
+        DoblePedirTexto.ultimo = self
 
 
-class DobleEntradaCancelada(DobleEntradaTexto):
-    """TextEntryDialog falso que vuelve como si se hubiera cancelado."""
+class DoblePedirTextoCancelado(DoblePedirTexto):
+    """pedir_texto falso que vuelve como si se hubiera cancelado."""
 
-    def ShowModal(self):
-        return wx.ID_CANCEL
+    respuesta = None
+
+
+def _doble_pedir_texto(*args, **kwargs):
+    return DoblePedirTexto(*args, **kwargs).respuesta
+
+
+def _doble_pedir_texto_cancelado(*args, **kwargs):
+    return DoblePedirTextoCancelado(*args, **kwargs).respuesta
 
 
 class DobleConfirmar:
@@ -120,8 +121,7 @@ class TestConstantesAcciones(unittest.TestCase):
     """Las constantes de los diálogos salen marcadas donde se usan."""
 
     def test_constantes_salen_marcadas(self):
-        nombres = ("TITULO", "TITULO_NUEVA", "TITULO_RENOMBRAR",
-                   "TEXTO_NOMBRE")
+        nombres = ("TITULO", "TITULO_NUEVA", "TITULO_RENOMBRAR")
         with con_pseudo():
             for nombre in nombres:
                 with self.subTest(nombre=nombre):
@@ -162,20 +162,40 @@ class TestOpcionesAgregarALista(unittest.TestCase):
 class TestDialogosAcciones(unittest.TestCase):
     """Los diálogos muestran el mensaje y el título marcados, sin abrirse."""
 
-    def test_pedir_nombre_muestra_mensaje_y_titulo_marcados(self):
-        with mock.patch.object(acciones.wx, "TextEntryDialog",
-                               DobleEntradaTexto):
+    def test_pedir_nombre_muestra_rotulo_y_titulo_marcados(self):
+        with mock.patch.object(acciones, "pedir_texto",
+                               _doble_pedir_texto):
             with con_pseudo():
                 nombre = acciones._pedir_nombre(
                     None, _(acciones.TITULO_NUEVA), "Vieja")
-        dialogo = DobleEntradaTexto.ultimo
+        dialogo = DoblePedirTexto.ultimo
         self.assertEqual(nombre, "Mi lista")
-        self.assertTrue(dialogo.mensaje.startswith("[¡"), dialogo.mensaje)
+        self.assertTrue(dialogo.rotulo.startswith("[¡"), dialogo.rotulo)
         self.assertTrue(dialogo.titulo.startswith("[¡"), dialogo.titulo)
+        self.assertEqual(dialogo.inicial, "Vieja")
+        self.assertIn("&Crear", dialogo.accion)
+
+    def test_pedir_nombre_renombrado_usa_cambiar_nombre(self):
+        with mock.patch.object(acciones, "pedir_texto",
+                               _doble_pedir_texto):
+            with con_pseudo():
+                acciones._pedir_nombre(
+                    None, _(acciones.TITULO_RENOMBRAR), "Rock")
+        self.assertIn("Cambiar &nombre", DoblePedirTexto.ultimo.accion)
+
+    def test_validar_nombre_de_lista_dice_los_errores(self):
+        with mock.patch.object(acciones, "pedir_texto",
+                               _doble_pedir_texto):
+            acciones._pedir_nombre(None, acciones._("Nueva lista"))
+        validar = DoblePedirTexto.ultimo.validar
+        self.assertEqual(validar("   "), "Escribe un nombre.")
+        self.assertEqual(
+            validar("a/b"),
+            "El nombre no puede tener \\ / : * ? \" < > |")
 
     def test_pedir_nombre_cancelado_devuelve_none(self):
-        with mock.patch.object(acciones.wx, "TextEntryDialog",
-                               DobleEntradaCancelada):
+        with mock.patch.object(acciones, "pedir_texto",
+                               _doble_pedir_texto_cancelado):
             with con_pseudo():
                 self.assertIsNone(
                     acciones._pedir_nombre(None, _(acciones.TITULO_NUEVA)))

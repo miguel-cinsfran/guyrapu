@@ -2667,36 +2667,28 @@ class TestPseudoAnunciosVentana(unittest.TestCase):
                                          "Elige una en Preferencias, "
                                          "categoría Música!]"])
 
-    def test_renombrar_muestra_titulo_marcado(self):
+    def test_renombrar_muestra_rotulo_y_titulo_marcados(self):
         self._abrir(ControlFalso(biblioteca=None))
         capturados = {}
 
-        class Dialogo:
-            def __init__(self, parent, mensaje, titulo, valor=""):
-                capturados["mensaje"] = mensaje
-                capturados["titulo"] = titulo
-
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *exc):
-                return False
-
-            def ShowModal(self):
-                return wx.ID_CANCEL
-
-            def GetValue(self):
-                return ""
+        def pedir(padre, titulo, rotulo, inicial="", *, accion,
+                  validar=None, nota=""):
+            capturados["rotulo"] = rotulo
+            capturados["titulo"] = titulo
+            capturados["accion"] = accion
+            return None
 
         with mock.patch.object(self.ventana, "_coleccion_elegida",
                                return_value="Rock"), \
-                mock.patch("wx.TextEntryDialog", Dialogo):
+                mock.patch.object(musica_ventana_acciones, "pedir_texto",
+                                  pedir):
             with con_pseudo():
                 self.ventana._renombrar_lista()
-        self.assertTrue(capturados["mensaje"].startswith("[¡"),
-                        capturados["mensaje"])
+        self.assertTrue(capturados["rotulo"].startswith("[¡"),
+                        capturados["rotulo"])
         self.assertTrue(capturados["titulo"].startswith("[¡"),
                         capturados["titulo"])
+        self.assertIn("Cambiar &nombre", capturados["accion"])
 
     def test_borrar_pide_confirmacion_marcada(self):
         self._abrir(ControlFalso(biblioteca=None))

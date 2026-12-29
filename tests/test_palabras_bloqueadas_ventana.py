@@ -41,9 +41,21 @@ class BaseVentana(unittest.TestCase):
         return filtro_publico.cargar(paths.palabras_bloqueadas())
 
     def _pedir(self, *valores):
+        self.intentos = []
+        self.acciones = []
+
+        def fabrica(padre, inicial="", *, accion=None, validar=None):
+            self.acciones.append(accion)
+            for valor in valores:
+                error = validar(valor) if validar else ""
+                self.intentos.append((valor, error))
+                if not error:
+                    return valor
+            return None
+
         return mock.patch.object(
             palabras_bloqueadas_ventana, "pedir_palabra",
-            side_effect=valores)
+            side_effect=fabrica)
 
 
 class TestLista(BaseVentana):
@@ -112,33 +124,38 @@ class TestLista(BaseVentana):
 class TestCuadro(BaseVentana):
 
     def test_p5_pide_la_palabra_o_frase(self):
-        class Dialogo:
-            def __init__(self, padre, mensaje, titulo, value="") -> None:
-                self.mensaje = mensaje
-                self.titulo = titulo
-                self.value = value
-
-            def ShowModal(self):
-                return wx.ID_OK
-
-            def GetValue(self):
-                return "tonto"
-
-            def Destroy(self):
-                pass
-
         creados = []
 
-        def fabrica(*args, **kwargs):
-            creados.append(Dialogo(*args, **kwargs))
-            return creados[-1]
+        def fabrica(padre, titulo, rotulo, inicial="", *, accion,
+                    validar=None, nota=""):
+            creados.append({
+                "padre": padre, "titulo": titulo, "rotulo": rotulo,
+                "inicial": inicial, "accion": accion,
+                "validar": validar, "nota": nota})
+            return "tonto"
 
         with mock.patch.object(
-                palabras_bloqueadas_ventana.wx, "TextEntryDialog",
-                fabrica):
+                palabras_bloqueadas_ventana, "pedir_texto", fabrica):
             self.assertEqual(
                 palabras_bloqueadas_ventana.pedir_palabra(None), "tonto")
-        self.assertEqual(creados[0].mensaje, "Palabra o frase:")
+        self.assertEqual(creados[0]["titulo"], "Palabras bloqueadas")
+        self.assertEqual(creados[0]["rotulo"], "&Palabra o frase:")
+        self.assertEqual(creados[0]["accion"], "&Agregar")
+
+    def test_p5_pedir_palabra_con_accion_de_guardar(self):
+        captado = {}
+
+        def fabrica(padre, titulo, rotulo, inicial="", *, accion,
+                    validar=None, nota=""):
+            captado["accion"] = accion
+            return inicial
+
+        with mock.patch.object(
+                palabras_bloqueadas_ventana, "pedir_texto", fabrica):
+            self.assertEqual(
+                palabras_bloqueadas_ventana.pedir_palabra(
+                    None, "tonto", accion="&Guardar"), "tonto")
+        self.assertEqual(captado["accion"], "&Guardar")
 
 
 class TestAgregarYEditar(BaseVentana):
@@ -152,26 +169,31 @@ class TestAgregarYEditar(BaseVentana):
             panel._agregar()
         self.assertEqual(self._en_disco(), ["tonto"])
         self.assertEqual(panel.lista.GetSelection(), 0)
+        self.assertEqual(self.acciones, ["&Agregar"])
         foco.assert_called_once_with()
         decir.assert_called_once_with("Palabra agregada")
 
     def test_p5_vacia_no_se_guarda_y_se_dice_por_que(self):
         panel = self._panel([])
-        with self._pedir("   ", None), \
+        with self._pedir("   "), \
                 mock.patch.object(palabras_bloqueadas_ventana,
                                   "anunciar") as decir:
             panel._agregar()
         self.assertEqual(self._en_disco(), [])
-        decir.assert_called_once_with("Escribe una palabra o frase.")
+        self.assertEqual(self.intentos,
+                         [("   ", "Escribe una palabra o frase.")])
+        decir.assert_not_called()
 
     def test_p5_repetida_no_se_guarda_y_se_dice_por_que(self):
         panel = self._panel(["Tonto"])
-        with self._pedir("tonto", None), \
+        with self._pedir("tonto"), \
                 mock.patch.object(palabras_bloqueadas_ventana,
                                   "anunciar") as decir:
             panel._agregar()
         self.assertEqual(self._en_disco(), ["Tonto"])
-        decir.assert_called_once_with("Esa palabra ya está en la lista.")
+        self.assertEqual(self.intentos,
+                         [("tonto", "Esa palabra ya está en la lista.")])
+        decir.assert_not_called()
 
     def test_p5_editar_guarda_y_deja_el_foco_en_la_entrada(self):
         panel = self._panel(["tonto", "otro"])
@@ -183,18 +205,21 @@ class TestAgregarYEditar(BaseVentana):
             panel._editar()
         self.assertEqual(self._en_disco(), ["nuevo", "otro"])
         self.assertEqual(panel.lista.GetSelection(), 0)
+        self.assertEqual(self.acciones, ["&Guardar"])
         foco.assert_called_once_with()
         decir.assert_called_once_with("Palabra guardada")
 
     def test_p5_editar_a_una_repetida_no_se_guarda(self):
         panel = self._panel(["tonto", "otro"])
         panel.lista.SetSelection(0)
-        with self._pedir("OTRO", None), \
+        with self._pedir("OTRO"), \
                 mock.patch.object(palabras_bloqueadas_ventana,
                                   "anunciar") as decir:
             panel._editar()
         self.assertEqual(self._en_disco(), ["tonto", "otro"])
-        decir.assert_called_once_with("Esa palabra ya está en la lista.")
+        self.assertEqual(self.intentos,
+                         [("OTRO", "Esa palabra ya está en la lista.")])
+        decir.assert_not_called()
 
 
 class TestEliminar(BaseVentana):

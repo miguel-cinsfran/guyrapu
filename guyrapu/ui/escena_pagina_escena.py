@@ -16,6 +16,7 @@ from guyrapu.ui import (
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.escena_pagina_fuentes import PaginaFuentes
 from guyrapu.ui.lista_acciones import ListaConAcciones
+from guyrapu.ui.pedir_texto import pedir_texto
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
 from guyrapu.ui.skin import filas
 
@@ -194,30 +195,22 @@ class PaginaEscena(wx.Panel):
         leida = consultas_transmision.leer_escena(self._gestor, escena)
         return inventario, escena, al_aire, leida
 
-    def _pedir_nombre(self, titulo, inicial, excepto=""):
-        while True:
-            nombre = self._dialogo_nombre(titulo, inicial)
-            if nombre is None:
-                return ""
-            problema = nombres_escena.validar_nombre(
-                nombre, self._nombres(), excepto)
-            if problema == nombres_escena.NOMBRE_REPETIDO:
-                anunciar(_("Ya hay una escena con ese nombre."))
-                inicial = nombre
-                continue
-            if problema == nombres_escena.NOMBRE_VACIO:
-                return ""
-            return nombre.strip()
+    def _pedir_nombre(self, titulo, inicial, excepto="", accion=None):
+        ocupados = self._nombres()
 
-    def _dialogo_nombre(self, titulo, inicial):
-        dialogo = wx.TextEntryDialog(
-            self, _("Nombre de la escena:"), titulo, value=inicial)
-        try:
-            if dialogo.ShowModal() != wx.ID_OK:
-                return None
-            return dialogo.GetValue()
-        finally:
-            dialogo.Destroy()
+        def validar(texto):
+            problema = nombres_escena.validar_nombre(
+                texto, ocupados, excepto)
+            if problema == nombres_escena.NOMBRE_REPETIDO:
+                return _("Ya hay una escena con ese nombre.")
+            if problema == nombres_escena.NOMBRE_VACIO:
+                return _("Escribe un nombre.")
+            return ""
+
+        nombre = pedir_texto(
+            self, titulo, _("&Nombre de la escena:"), inicial,
+            accion=accion or _("&Crear"), validar=validar)
+        return nombre.strip() if nombre is not None else None
 
     def _cambiar_nombre(self, _event=None):
         if not self._operaciones.puede_correr():
@@ -225,7 +218,9 @@ class PaginaEscena(wx.Panel):
         antes = self.escena()
         if not antes:
             return
-        nombre = self._pedir_nombre(_("Cambiar nombre"), antes, excepto=antes)
+        nombre = self._pedir_nombre(
+            _("Cambiar nombre"), antes, excepto=antes,
+            accion=_("Cambiar &nombre"))
         if not nombre or nombre == antes:
             self.lst_escenas.SetFocus()
             return

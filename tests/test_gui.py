@@ -1362,23 +1362,6 @@ class TestFilasEventosTikTok(unittest.TestCase):
         self.assertEqual(texto, "Ana: hola, 12:00")
 
 
-class DialogoAliasFalso:
-
-    def __init__(self, aceptar, valor):
-        self.aceptar = aceptar
-        self.valor = valor
-        self.destruido = False
-
-    def ShowModal(self):
-        return gui.wx.ID_OK if self.aceptar else gui.wx.ID_CANCEL
-
-    def GetValue(self):
-        return self.valor
-
-    def Destroy(self):
-        self.destruido = True
-
-
 class MenuChatFalso:
 
     def __init__(self):
@@ -1417,34 +1400,53 @@ class TestAliasDesdeElChat(unittest.TestCase):
             frame.lb_chat, frame.chat_vivo, None, {}, lambda: frame.sesion, frame)
         return frame
 
+    def _pedir_alias(self, resultado):
+        captado = {}
+
+        def pedir(padre, titulo, rotulo, inicial="", *, accion,
+                  validar=None, nota=""):
+            captado.update(
+                padre=padre, titulo=titulo, rotulo=rotulo, inicial=inicial,
+                accion=accion, validar=validar, nota=nota)
+            return resultado
+
+        return pedir, captado
+
     def test_aceptar_guarda_persiste_y_redibuja(self):
         frame = self._frame()
-        dialogo = DialogoAliasFalso(True, "Carlos")
+        pedir, captado = self._pedir_alias("Carlos")
         alias.usar({})
-        with mock.patch.object(gui.wx, "TextEntryDialog", return_value=dialogo), \
+        with mock.patch.object(chat_acciones, "pedir_texto", pedir), \
                 mock.patch.object(chat_acciones.alias, "guardar") as guardar, \
                 mock.patch.object(chat_acciones, "anunciar") as anunciar:
             frame._chat_acciones._editar_alias_autor(self.autor)
 
         self.assertEqual(alias.visible(self.autor), "Carlos")
+        self.assertEqual(captado["titulo"], "Alias del usuario")
+        self.assertEqual(captado["rotulo"],
+                         f"&Alias para {self.autor}:")
+        self.assertEqual(captado["inicial"], "")
+        self.assertEqual(captado["accion"], "&Guardar")
+        self.assertEqual(captado["nota"],
+                         "Déjalo vacío para eliminarlo.")
         guardar.assert_called_once_with(
             paths.alias(), {self.autor.lower(): "Carlos"})
         frame.chat_vivo.reconstruir.assert_called_once_with()
         frame.lb_chat.SetFocus.assert_called_once_with()
-        self.assertTrue(dialogo.destruido)
         anunciar.assert_called_once_with("Alias guardado, Carlos")
         alias.usar({})
 
     def test_aceptar_vacio_quita_el_alias(self):
         frame = self._frame()
-        dialogo = DialogoAliasFalso(True, "")
+        pedir, captado = self._pedir_alias("")
         alias.usar({self.autor.lower(): "Carlos"})
-        with mock.patch.object(gui.wx, "TextEntryDialog", return_value=dialogo), \
+        with mock.patch.object(chat_acciones, "pedir_texto", pedir), \
                 mock.patch.object(chat_acciones.alias, "guardar") as guardar, \
                 mock.patch.object(chat_acciones, "anunciar") as anunciar:
             frame._chat_acciones._editar_alias_autor(self.autor)
 
         self.assertEqual(alias.visible(self.autor), self.autor)
+        self.assertEqual(captado["inicial"], "Carlos")
         guardar.assert_called_once_with(paths.alias(), {})
         frame.chat_vivo.reconstruir.assert_called_once_with()
         anunciar.assert_called_once_with("Alias eliminado")
@@ -1452,9 +1454,9 @@ class TestAliasDesdeElChat(unittest.TestCase):
 
     def test_cancelar_no_guarda_ni_redibuja(self):
         frame = self._frame()
-        dialogo = DialogoAliasFalso(False, "Carlos")
+        pedir, _captado = self._pedir_alias(None)
         alias.usar({})
-        with mock.patch.object(gui.wx, "TextEntryDialog", return_value=dialogo), \
+        with mock.patch.object(chat_acciones, "pedir_texto", pedir), \
                 mock.patch.object(chat_acciones.alias, "guardar") as guardar, \
                 mock.patch.object(chat_acciones, "anunciar"):
             frame._chat_acciones._editar_alias_autor(self.autor)
@@ -6487,15 +6489,13 @@ class TestPseudoAnunciosGui(unittest.TestCase):
         marco.chat_vivo.reconstruir = mock.Mock()
         captado = {}
 
-        def fabrica(padre, mensaje, titulo, value=""):
-            captado["mensaje"] = mensaje
-            captado["titulo"] = titulo
-            dialogo = mock.Mock()
-            dialogo.ShowModal.return_value = gui.wx.ID_OK
-            dialogo.GetValue.return_value = ""
-            return dialogo
+        def pedir(padre, titulo, rotulo, inicial="", *, accion,
+                  validar=None, nota=""):
+            captado.update(titulo=titulo, rotulo=rotulo, accion=accion,
+                           nota=nota)
+            return ""
 
-        with mock.patch.object(gui.wx, "TextEntryDialog", fabrica), \
+        with mock.patch.object(chat_acciones, "pedir_texto", pedir), \
                 mock.patch.object(chat_acciones.alias, "vigente", return_value={}), \
                 mock.patch.object(chat_acciones.alias, "poner",
                                   return_value={"ana": "Ana"}), \
@@ -6504,8 +6504,10 @@ class TestPseudoAnunciosGui(unittest.TestCase):
                 mock.patch.object(gui.paths, "alias",
                                   return_value="ruta"):
             marco._chat_acciones._editar_alias_autor("Ana")
-        self.assertTrue(captado["mensaje"].startswith("[¡"))
         self.assertTrue(captado["titulo"].startswith("[¡"))
+        self.assertTrue(captado["rotulo"].startswith("[¡"))
+        self.assertIn("&Guardar", captado["accion"])
+        self.assertTrue(captado["nota"].startswith("[¡"))
         self._exigir_marcados(1)
 
     def test_cuadros_propios_marcados(self):

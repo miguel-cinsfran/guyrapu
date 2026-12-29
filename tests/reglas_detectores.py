@@ -20,6 +20,7 @@ FUENTES = RAIZ / "guyrapu"
 MAIN = RAIZ / "main.py"
 
 ATRIBUTOS_CUADRO = {"MessageBox", "MessageDialog"}
+ATRIBUTOS_ENTRADA = {"TextEntryDialog", "SingleChoiceDialog"}
 
 
 class Hallazgo(NamedTuple):
@@ -43,6 +44,18 @@ def detectar_cuadros(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
         for nodo in ast.walk(arbol)
         if isinstance(nodo, ast.Attribute)
         and nodo.attr in ATRIBUTOS_CUADRO
+        and _termina_en_wx(nodo.value)
+    ]
+    return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
+
+
+def detectar_dialogos_de_entrada(archivo: str,
+                                 arbol: ast.Module) -> list[Hallazgo]:
+    hallazgos = [
+        Hallazgo(archivo, nodo.lineno)
+        for nodo in ast.walk(arbol)
+        if isinstance(nodo, ast.Attribute)
+        and nodo.attr in ATRIBUTOS_ENTRADA
         and _termina_en_wx(nodo.value)
     ]
     return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)

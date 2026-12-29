@@ -21,6 +21,7 @@ from guyrapu.core.idioma import _
 from guyrapu.translation.proveedores.base import Traduccion
 from guyrapu.ui import confirmar, menu_moderacion
 from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.pedir_texto import pedir_texto
 from guyrapu.ui.chat_vacio import es_linea_vacia, filas_de_chat
 from guyrapu.ui.gui_menu import FILTROS
 from guyrapu.ui.lista_chat import texto_fila
@@ -230,15 +231,15 @@ class AccionesChat:
     def _editar_alias_autor(self, autor: str) -> None:
         mapa = alias.vigente()
         actual = mapa.get(alias.clave(autor), "")
-        dialogo = wx.TextEntryDialog(
-            self._padre, _("Alias para {autor}. Déjalo vacío para eliminarlo.").format(autor=autor),
-            _("Alias del usuario"), value=actual)
         try:
-            if dialogo.ShowModal() != wx.ID_OK:
+            nuevo = pedir_texto(
+                self._padre, _("Alias del usuario"),
+                _("&Alias para {autor}:").format(autor=autor),
+                actual, accion=_("&Guardar"),
+                nota=_("Déjalo vacío para eliminarlo."))
+            if nuevo is None:
                 return
-            nuevo = dialogo.GetValue()
         finally:
-            dialogo.Destroy()
             self.lb_chat.SetFocus()
 
         actualizado = alias.poner(mapa, autor, nuevo)
