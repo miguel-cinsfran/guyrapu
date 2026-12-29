@@ -144,7 +144,7 @@ def _redactar(datos):
     from guyrapu.ui import gui_redactar
 
     cuadro = gui_redactar.DialogoRedactar(
-        None, "&Comentario:", 200, lambda texto: None)
+        None, "Co&mentario:", 200, lambda texto: None)
     cuadro.panel.texto.SetValue("¡Bienvenido al directo!")
     return cuadro
 

@@ -638,7 +638,7 @@ class TestPseudoRedactar(unittest.TestCase):
     def test_dialogo_sin_texto_ajeno_no_deja_nada(self):
         with con_pseudo():
             dialogo = gui_redactar.DialogoRedactar(
-                self.frame, _("&Comentario:"), 200, lambda texto: None,
+                self.frame, _("Co&mentario:"), 200, lambda texto: None,
                 titulo=_("Comentar"), nombre_texto=_("Texto del comentario"),
                 nombre_boton=_("Publicar"))
             sin_marcar = textos_sin_marcar(dialogo)
@@ -648,7 +648,7 @@ class TestPseudoRedactar(unittest.TestCase):
     def test_valores_por_defecto_salen_marcados(self):
         with con_pseudo():
             dialogo = gui_redactar.DialogoRedactar(
-                self.frame, _("&Comentario:"), 200, lambda texto: None)
+                self.frame, _("Co&mentario:"), 200, lambda texto: None)
             titulo = dialogo.GetTitle()
             nombre_texto = dialogo.panel.texto.GetName()
             boton = dialogo.panel.boton.GetLabel()

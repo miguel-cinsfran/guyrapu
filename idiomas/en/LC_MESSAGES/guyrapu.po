@@ -15355,8 +15355,8 @@ msgstr "Comment copied"
 
 #: guyrapu/ui/gui_comentarios.py
 #, python-brace-format
-msgid "&Comentario para {autor}:"
-msgstr "&Comment for {autor}:"
+msgid "Co&mentario para {autor}:"
+msgstr "Co&mment for {autor}:"
 
 #: guyrapu/ui/gui_comentarios.py
 msgid "Respuesta publicada"
@@ -15376,8 +15376,8 @@ msgid "Publicar"
 msgstr "Publish"
 
 #: guyrapu/ui/gui_comentarios.py
-msgid "&Comentario:"
-msgstr "&Comment:"
+msgid "Co&mentario:"
+msgstr "Co&mment:"
 
 #: guyrapu/ui/gui_comentarios.py
 msgid "Comentar"
@@ -22059,8 +22059,8 @@ msgid "&Leer chat"
 msgstr "&Read chat"
 
 #: guyrapu/ui/preparar_uso.py
-msgid "Leer chat y &transmitir desde este equipo"
-msgstr "Read chat and &broadcast from this computer"
+msgid "Leer chat y t&ransmitir desde este equipo"
+msgstr "Read chat and br&oadcast from this computer"
 
 #: guyrapu/ui/preparar_uso.py
 msgid "No hace falta nada más."
