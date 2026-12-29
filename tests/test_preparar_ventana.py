@@ -956,6 +956,28 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(lineas[0], "Sin configurar: Voz.")
         self.assertEqual(final.titulo, "Todo listo")
 
+    def test_completar_un_paso_omitido_lo_quita_del_resumen(self):
+        ventana = self._ventana()
+        self._siguiente(ventana)
+        self._click(ventana.btn_omitir)
+        self._click(ventana.btn_atras)
+        self._siguiente(ventana)
+        self._siguiente(ventana)
+        final = ventana.pasos[ventana._indice]
+        self.assertEqual(final.id, "final")
+        self.assertNotIn("Sin configurar", final.txt_resumen.GetValue())
+
+    def test_finalizar_olvida_el_paso_guardado(self):
+        ventana = self._ventana()
+        self._siguiente(ventana)
+        ventana.Close()
+        self.assertEqual(self._ini().get("ui", "asistente_paso"), "voz")
+        otra = self._ventana()
+        while otra.pasos[otra._indice].id != "final":
+            self._siguiente(otra)
+        self._siguiente(otra)
+        self.assertEqual(self._ini().get("ui", "asistente_paso"), "")
+
     def test_botones_del_pie_nombres_foco_al_omitir_y_letras_por_paso(self):
         ventana = self._ventana()
         self.assertEqual(ventana.btn_omitir.GetLabel(), "&Omitir")
