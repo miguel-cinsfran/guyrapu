@@ -21902,3 +21902,7 @@ msgstr "Manage &voices…"
 msgid "Voz"
 msgstr "Voice"
 
+#: guyrapu/ui/preferencias_atajos.py
+msgid "Pulsa la combinación"
+msgstr "Press the shortcut"
+

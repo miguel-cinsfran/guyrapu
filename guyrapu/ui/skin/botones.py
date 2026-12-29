@@ -7,7 +7,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.ui import boton_motivo
-from guyrapu.ui.skin import letra, lienzo
+from guyrapu.ui.skin import fila_atajo, letra, lienzo
 from guyrapu.ui.tema import _T
 
 
@@ -98,6 +98,9 @@ def _dibujar_texto_boton(w, dc, gc, tamano, color_texto, abre_menu) -> None:
 
 
 def _dibujar_contenido_boton(w, dc, gc, tamano) -> None:
+    if fila_atajo.funcion(w) is not None:
+        fila_atajo.dibujar(w, dc, gc, tamano)
+        return
     activo = w.IsEnabled()
     principal = _es_principal(w)
     peligro = _es_peligro(w)

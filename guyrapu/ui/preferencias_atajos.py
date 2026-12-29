@@ -17,8 +17,10 @@ from guyrapu.ui import atajos_captura
 from guyrapu.ui import confirmar, tecla_escape, formulario
 from guyrapu.ui.atajos_captura import etiqueta_de_accion
 from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui import tema
 from guyrapu.ui.tema import _T
 from guyrapu.ui.preferencias_comun import ANCHO_NOTA, crear_panel
+from guyrapu.ui.skin import fila_atajo
 
 
 _AREA_AYUDA = atajos_captura._AREA_AYUDA
@@ -94,7 +96,29 @@ class PaginaAtajos:
                              lambda e, a=accion, et=etiqueta: self._capturar_atajo(a, et))
                     btn.Bind(wx.EVT_KILL_FOCUS, self._atajo_perdio_foco)
                 self._botones_atajo[accion] = btn
-                formulario.agregar_fila(interior, None, btn)
+                self._colocar_fila_atajo(interior, btn, accion, etiqueta)
+
+    def _colocar_fila_atajo(self, interior, btn, accion, etiqueta):
+        if tema.ALTO_CONTRASTE:
+            formulario.agregar_fila(interior, None, btn)
+            return
+        fila_atajo.poner(
+            btn, lambda a=accion, e=etiqueta: self._partes_atajo(a, e))
+        btn.SetMaxSize((btn.FromDIP(fila_atajo.ANCHO_MAXIMO), -1))
+        borde = fila_atajo.SEPARACION if interior.GetChildren() else 0
+        interior.Add(btn, 0, wx.EXPAND | wx.TOP, borde)
+
+    def _partes_atajo(self, accion, etiqueta):
+        valor = self._valores_atajo.get(accion, "")
+        if (self._capturando_atajo is not None
+                and self._capturando_atajo[0] == accion):
+            return etiqueta, _("Pulsa la combinación"), "esperando"
+        legible = atajos_captura.mostrar_atajo(valor)
+        if accion in cfg.ATAJOS_FIJOS:
+            return etiqueta, legible, "fijo"
+        if not valor:
+            return etiqueta, legible, "vacio"
+        return etiqueta, legible, "normal"
 
     def _atajo_fijo(self, event):
         # Traductores: aviso al activar un atajo que no se puede cambiar.
@@ -105,13 +129,15 @@ class PaginaAtajos:
         boton = self._botones_atajo[accion]
         # Traductores: aviso de captura de un atajo; {accion} es su nombre.
         boton.SetLabel(_("{accion}: pulsa la combinación").format(accion=etiqueta))
+        boton.Refresh(False)
         anunciar(atajos_captura.texto_de_espera(
             etiqueta, _AREA_AYUDA.get(cfg.ATAJOS_AREA.get(accion), "")))
 
     def _restaurar_etiqueta_atajo(self, accion, etiqueta):
         valor = self._valores_atajo.get(accion, "")
-        self._botones_atajo[accion].SetLabel(
-            _etiqueta_boton_atajo(accion, etiqueta, valor))
+        boton = self._botones_atajo[accion]
+        boton.SetLabel(_etiqueta_boton_atajo(accion, etiqueta, valor))
+        boton.Refresh(False)
 
     def _salir_captura_atajo(self, anunciar_cambio=False):
         if self._capturando_atajo is None:
