@@ -12,6 +12,7 @@ from guyrapu.ui.guy.gestos_alas import GESTOS as GESTOS_ALAS
 from guyrapu.ui.guy.gestos_cabeza import GESTOS as GESTOS_CABEZA
 from guyrapu.ui.guy.gestos_cuerpo import GESTOS as GESTOS_CUERPO
 from guyrapu.ui.guy.gestos_epicos import GESTOS as GESTOS_EPICOS
+from guyrapu.ui.guy.gestos_festejo import GESTOS as GESTOS_FESTEJO
 from guyrapu.ui.guy.gestos_monte import GESTOS as GESTOS_MONTE
 from guyrapu.ui.guy.gestos_sueno import GESTOS as GESTOS_SUENO
 from guyrapu.ui.guy.gestos_viaje import MUDARSE, en_alto
@@ -41,7 +42,7 @@ def _en(pista, ms, base):
 
 GESTOS = {**GESTOS_ALAS, **GESTOS_CABEZA, **GESTOS_CUERPO, **GESTOS_SUENO,
           **GESTOS_EPICOS, **GESTOS_MONTE, **GESTOS_VISITAS,
-          "mudarse": MUDARSE}
+          **GESTOS_FESTEJO, "mudarse": MUDARSE}
 
 
 def _para_alto(gesto, estiro=1.0):

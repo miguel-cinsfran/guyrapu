@@ -12,7 +12,8 @@ class TestReacciones(unittest.TestCase):
     def test_cada_suceso_hace_su_gesto(self):
         esperados = {
             "conectado": "cantar_alto",
-            "al_aire": "auriculares",
+            "al_aire": "salir_al_aire",
+            "meta": "festejar",
             "regalo": "gran_campanada_alto",
             "seguidor": "reverencia",
             "miembro": "reverencia",
@@ -30,8 +31,8 @@ class TestReacciones(unittest.TestCase):
     def test_un_suceso_desconocido_no_hace_gesto(self):
         self.assertIsNone(reacciones.Reacciones().reaccionar("inventado", 1.0))
 
-    def test_regalo_y_miembro_no_repiten_gesto_antes_de_8_segundos(self):
-        for suceso in ("regalo", "miembro"):
+    def test_regalo_miembro_y_meta_no_repiten_gesto_antes_de_8_segundos(self):
+        for suceso in ("regalo", "miembro", "meta"):
             with self.subTest(suceso=suceso):
                 r = reacciones.Reacciones()
                 gesto = r.reaccionar(suceso, 10.0)
@@ -63,7 +64,7 @@ class TestReacciones(unittest.TestCase):
             r.reaccionar("al_aire", 2.0, "gran_campanada_alto"))
         duracion = movimiento.GESTOS["gran_campanada_alto"][0] / 1000.0
         self.assertEqual(
-            "auriculares", r.reaccionar("al_aire", 1.0 + duracion, None))
+            "salir_al_aire", r.reaccionar("al_aire", 1.0 + duracion, None))
 
     def test_la_reaccion_solo_devuelve_gesto_sin_texto_ni_sonido(self):
         resultado = reacciones.Reacciones().reaccionar("regalo", 1.0)

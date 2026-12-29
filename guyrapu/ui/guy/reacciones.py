@@ -5,7 +5,8 @@ from guyrapu.ui.guy.movimiento import GESTOS
 
 GESTOS_POR_SUCESO = {
     "conectado": "cantar_alto",
-    "al_aire": "auriculares",
+    "al_aire": "salir_al_aire",
+    "meta": "festejar",
     "regalo": "gran_campanada_alto",
     "seguidor": "reverencia",
     "miembro": "reverencia",
@@ -16,7 +17,7 @@ GESTOS_POR_SUCESO = {
 }
 REACCIONES = frozenset(GESTOS_POR_SUCESO.values())
 ESPERA_ENTRE = 8.0
-_LIMITADOS = frozenset(("regalo", "miembro"))
+_LIMITADOS = frozenset(("regalo", "miembro", "meta"))
 
 
 class Reacciones:

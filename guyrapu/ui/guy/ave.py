@@ -34,7 +34,7 @@ REPOSO = dict(rumbo=58, cara=0, cabeceo=0, ladeo=0, inclina=0, agacha=0,
               otro_ala_d=0, otro_alza_i=0, otro_alza_d=0, otro_plumas=0,
               otro_ojo=0, otro_ojo2=0, otro_feliz=0, otro_vuelco=0,
               otro_ondas=0, otro_cola=0, otro_garganta=0, otro_ceja=0,
-              otro_abanico=0, otro_pata=0, mudanza=0)
+              otro_abanico=0, otro_pata=0, mudanza=0, petalos=0)
 
 
 class Ave:

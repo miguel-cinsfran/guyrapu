@@ -321,7 +321,7 @@ class Vida:
         elif anterior == SIN_CONEXION and nueva == LEYENDO:
             nuevo = "cantar_alto"
         elif nueva == AL_AIRE:
-            nuevo = "auriculares"
+            nuevo = "salir_al_aire"
         if self.movimiento != TODO or gesto in LARGOS:
             return None
         if nuevo is not None:

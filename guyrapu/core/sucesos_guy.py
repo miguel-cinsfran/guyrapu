@@ -9,6 +9,8 @@ from guyrapu.core.config import TIPO_COFRE, TIPO_STICKER, TIPO_SUPERCHAT, TIPO_T
 SUCESOS = {
     "conectado": "conectado",
     "al_aire": "al_aire",
+    "meta_cumplida": "meta",
+    "meta": "meta",
     "regalo_chico": "regalo",
     "regalo_mediano": "regalo",
     "regalo_grande": "regalo",

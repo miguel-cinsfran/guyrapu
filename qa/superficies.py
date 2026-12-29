@@ -25,6 +25,7 @@ SUPERFICIES = {
     "guy/gestos_cabeza.py": "principal",
     "guy/gestos_cuerpo.py": "principal",
     "guy/gestos_epicos.py": "principal",
+    "guy/gestos_festejo.py": "principal",
     "guy/gestos_monte.py": "principal",
     "guy/gestos_sueno.py": "principal",
     "guy/gestos_viaje.py": "principal",

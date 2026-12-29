@@ -1,6 +1,7 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Lo que rodea a Guy: la rama, la campanada, el resplandor, notas, corazones y sueño."""
+"""Lo que rodea a Guy: la rama, la campanada, el resplandor, notas, corazones,
+pétalos y sueño."""
 import math
 
 from guyrapu.ui.guy import lapacho
@@ -129,6 +130,20 @@ def _hojas(a, color="rosa"):
                        min(1, h) * math.sin(math.pi * t) ** .5)
 
 
+def _petalos(a):
+    """Pétalos de lapacho que caen por toda la escena, mitad atrás y mitad adelante."""
+    q, L = min(1, a.p["petalos"]), a.lamina
+    colores = ("rosa", "amarillo", "blanco")
+    for i in range(18):
+        t = (a.p["fase"] * (.9 + .05 * (i % 3)) + i / 18) % 1
+        x = -18 + (i + .5) * 236 / 18 + 12 * math.sin(7 * t + i)
+        y = -40 + 210 * t
+        capa = 31 if i % 2 else -45
+        lapacho.petalo(
+            L, capa, x, y, 300 * t + 60 * i, 8 + i % 6, colores[i % 3],
+            q * math.sin(math.pi * t) ** .5)
+
+
 def _respuesta(a):
     """La otra campana: anillos chicos que nacen del monte, lejos."""
     for i in range(3):
@@ -148,6 +163,8 @@ def dibujar(a, color="rosa"):
         _viento(a)
     if a.p["hojas"] > 0:
         _hojas(a, color)
+    if a.p["petalos"] > 0:
+        _petalos(a)
     if a.p["respuesta"] > 0:
         _respuesta(a)
     if a.p["ondas"] > 0:

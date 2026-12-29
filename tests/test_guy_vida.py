@@ -128,6 +128,7 @@ class TestBolsaDeGestos(unittest.TestCase):
             gesto, _texto, _familia = v.tocar(i * 3.0, True)
             hechos.append(gesto)
         self.assertNotIn("auriculares", hechos)
+        self.assertNotIn("salir_al_aire", hechos)
         self.assertEqual("cantar", hechos[0])
 
 
@@ -221,6 +222,8 @@ class TestTextoYSonidoAlTocar(unittest.TestCase):
             "saludar": "aleteo",
             "bailar": "trino",
             "auriculares": "trino",
+            "festejar": "trino",
+            "salir_al_aire": "trino",
             "una_pata": "trino",
             "tambalear": "aleteo",
             "abanicar_cola": "plumas",
@@ -363,7 +366,7 @@ class TestSueno(unittest.TestCase):
         v.cambiar_situacion(vida.SIN_CONEXION, 220.0)
         self.assertEqual("cantar_alto",
                          v.cambiar_situacion(vida.LEYENDO, 230.0))
-        self.assertEqual("auriculares",
+        self.assertEqual("salir_al_aire",
                          v.cambiar_situacion(vida.AL_AIRE, 240.0))
         self.assertIsNone(v.cambiar_situacion(vida.EN_PAUSA, 250.0))
 
@@ -513,7 +516,7 @@ class TestTextos(unittest.TestCase):
             textos.texto_de_gesto("trueno", _Elige(0), momento.NOCHE))
 
     def test_los_textos_cubren_todos_los_gestos_y_las_situaciones(self):
-        sin_texto = {"adormecerse", "dormirse"}
+        sin_texto = {"adormecerse", "dormirse", "festejar", "salir_al_aire"}
         self.assertEqual(set(movimiento.GESTOS) - sin_texto,
                          set(textos.TEXTOS))
         for gesto in set(movimiento.GESTOS) - sin_texto:
