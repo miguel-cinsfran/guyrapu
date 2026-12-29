@@ -56,7 +56,7 @@ def _k_guardar_cola(rec):
         rec.corta("musica_real: no abrió «Nueva lista»")
     rec._escribir_cuadro("Nueva lista", NOMBRE_LISTA)
     n = len(rec.propia.anuncios)
-    rec._pulsar_aceptar("Nueva lista")
+    rec._pulsar_y_cerrar("Nueva lista", "Crear")
     esperado = anuncios_musica.TEXTO_LISTA_GUARDADA.format(
         nombre=NOMBRE_LISTA)
     if not rec.propia.esperar_dicho(esperado, segundos=10, desde=n):

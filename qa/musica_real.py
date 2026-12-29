@@ -196,18 +196,6 @@ class RecorridoMusica:
         self.corta(f"musica_real: no se pudo aislar «{esperado}» "
                    "con el buscador")
 
-    def _boton_aceptar(self, ventana):
-        for control in self._arbol(ventana):
-            if control.get("clase") not in ("Button", "BitmapButton"):
-                continue
-            texto = ((control.get("nombre") or "") + " "
-                     + (control.get("etiqueta") or "")).lower()
-            if ("aceptar" in texto or texto.strip() == "ok"
-                    or " ok " in f" {texto} "):
-                return (control.get("nombre")
-                        or control.get("etiqueta"))
-        return None
-
     def _escribir_cuadro(self, ventana, valor):
         campo = next((c for c in self._arbol(ventana)
                       if c.get("clase") == "TextCtrl"), None)
@@ -227,15 +215,6 @@ class RecorridoMusica:
                     return
                 self.corta(f"musica_real: el cuadro de «{ventana}» no tomó "
                            f"«{valor}»")
-
-    def _pulsar_aceptar(self, ventana):
-        nombre = self._boton_aceptar(ventana)
-        if nombre is None:
-            self.corta(f"musica_real: «{ventana}» no ofrece ningún botón "
-                       "para aceptar")
-        self.propia.pedir("pulsar", nombre=nombre, ventana=ventana)
-        if self.propia.esperar_ventana(ventana, segundos=3) is not None:
-            self.corta(f"musica_real: «{ventana}» no cerró al aceptar")
 
     def _pulsar_y_cerrar(self, ventana, boton):
         self.propia.pedir("pulsar", nombre=boton, ventana=ventana)
