@@ -90,8 +90,11 @@ class TestReproductorPCM(unittest.TestCase):
             reproductor.cerrar()
 
     def test_una_salida_real_abre_el_stream(self):
-        reproductor = reproductor_pcm.ReproductorPCM(
-            reproductor_pcm.listar_salidas()[0])
+        # La primera de la lista puede ser una salida que no abre.
+        predeterminada = reproductor_pcm._salida_predeterminada()
+        reproductor = reproductor_pcm.ReproductorPCM(next(
+            nombre for indice, nombre in reproductor_pcm._salidas_wasapi()
+            if indice == predeterminada))
         try:
             reproductor.empezar(TASA)
             self.assertFalse(reproductor._mudo)
