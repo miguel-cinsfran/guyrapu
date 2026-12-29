@@ -42,6 +42,7 @@ from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
 from guyrapu.ui import preferencias_sonidos
 from guyrapu.ui import preferencias_transmision
+from guyrapu.ui import preferencias_voz
 from guyrapu.voice import motores
 from guyrapu.voice import reproductor_pcm
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
@@ -154,6 +155,41 @@ class GestorPerfilesFalso:
 
 
 class TestPaginaObsClips(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        app_de_prueba()
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.ruta = Path(cls.tmp.name)
+        cls.parche_rutas = redirigir_rutas(cls.ruta)
+        cls.parche_rutas.__enter__()
+        cls.addClassCleanup(cls.parche_rutas.__exit__, None, None, None)
+        cls.parche_voces = mock.patch.object(
+            motores, "listar_voces", return_value=[])
+        cls.parche_voces.start()
+        cls.addClassCleanup(cls.parche_voces.stop)
+        cls.marco = wx.Frame(None, size=(900, 680))
+        cls.transmision = preferencias_transmision.PaginaTransmision(
+            cls.marco, {})
+        panel = cls.transmision.construir(cls.marco)
+        panel.SetSize((880, 620))
+        panel.Layout()
+        cls.voz = preferencias_voz.PaginaVoz(cls.marco, {})
+        panel = cls.voz.construir(cls.marco)
+        panel.SetSize((880, 620))
+        panel.Layout()
+
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.marco)
+        del cls.marco
+        del cls.transmision
+        del cls.voz
+        del cls.tmp
+        del cls.ruta
+        del cls.parche_rutas
+        del cls.parche_voces
+
     def setUp(self):
         self.app = app_de_prueba()
         self.tmp = tempfile.TemporaryDirectory()
@@ -164,26 +200,19 @@ class TestPaginaObsClips(unittest.TestCase):
         parche = redirigir_rutas(self.ruta)
         parche.__enter__()
         self.addCleanup(parche.__exit__, None, None, None)
-        sin_clave = mock.patch.object(
-            preferencias_ia_clave.claves, "leer", return_value="")
-        sin_clave.start()
-        self.addCleanup(sin_clave.stop)
-        catalogo_vacio = mock.patch.object(
-            preferencias_ia.catalogo, "cargar",
-            return_value={"version": catalogo.VERSION, "fecha": None,
-                          "proveedores": {}})
-        catalogo_vacio.start()
-        self.addCleanup(catalogo_vacio.stop)
 
-    def _dialogo(self, configuracion=None, titulos=("OBS",)):
-        with mock.patch.object(motores, "listar_voces", return_value=[]):
-            dialogo = armar_preferencias(configuracion or {}, *titulos)
-        self.addCleanup(destruir, dialogo)
-        return dialogo
+    def _pagina_transmision(self, configuracion=None):
+        marco = wx.Frame(None, size=(900, 680))
+        self.addCleanup(destruir, marco)
+        pagina = preferencias_transmision.PaginaTransmision(
+            marco, configuracion or {})
+        panel = pagina.construir(marco)
+        panel.SetSize((880, 620))
+        panel.Layout()
+        return pagina
 
     def test_lista_de_clips_con_treinta_segundos_de_fabrica(self):
-        dialogo = self._dialogo()
-        pagina = dialogo.pagina_transmision
+        pagina = self.transmision
         self.assertEqual(
             [pagina.cho_clips.GetString(i) for i in range(3)],
             ["Desactivados", "30 segundos", "60 segundos"])
@@ -191,30 +220,24 @@ class TestPaginaObsClips(unittest.TestCase):
         self.assertEqual(pagina.cho_clips.GetName(), "Clips")
 
     def test_el_boton_administrar_voces_tiene_su_nombre(self):
-        pagina = self._dialogo(titulos=("Voces",)).pagina_voz
+        pagina = self.voz
         self.assertEqual(pagina.btn_voces.GetLabel(), "Admi&nistrar voces…")
         self.assertEqual(pagina.btn_voces.GetName(), "Administrar voces…")
 
     def test_la_pagina_voces_no_repite_letras_con_administrar(self):
         from tests.letras_acceso import letras_repetidas
 
-        pagina = self._dialogo(titulos=("Voces",)).pagina_voz
+        pagina = self.voz
         self.assertEqual(letras_repetidas(pagina._pag_voz_panel), {})
 
     def test_la_pagina_obs_no_repite_letras_de_acceso(self):
         from tests.letras_acceso import letras_repetidas
 
-        with mock.patch.object(motores, "listar_voces", return_value=[]):
-            dialogo = gui_preferencias.PreferenciasDialog(None, {})
-        self.addCleanup(destruir, dialogo)
-        pagina = next(dialogo.nb.GetPage(i)
-                      for i in range(dialogo.nb.GetPageCount())
-                      if dialogo.nb.GetPageText(i) == "OBS")
+        pagina = self.transmision.cho_clips.GetParent()
         self.assertEqual(letras_repetidas(pagina), {})
 
     def test_guardar_clips_escribe_los_segundos_elegidos(self):
-        dialogo = self._dialogo()
-        pagina = dialogo.pagina_transmision
+        pagina = self._pagina_transmision()
         pagina.cho_clips.SetSelection(2)
         guardados = {}
         pagina.guardar(
@@ -223,7 +246,7 @@ class TestPaginaObsClips(unittest.TestCase):
         self.assertEqual(guardados[("transmision", "clips")], "60")
 
     def test_clip_del_chat_activo_y_un_minuto_de_fabrica(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self.transmision
         self.assertTrue(pagina.chk_clips_chat.GetValue())
         self.assertEqual(pagina.chk_clips_chat.GetLabel(),
                          "Permitir !clip en el c&hat")
@@ -234,7 +257,7 @@ class TestPaginaObsClips(unittest.TestCase):
                          "Espera entre clips del chat")
 
     def test_guardar_clip_del_chat_escribe_sus_dos_opciones(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self._pagina_transmision()
         pagina.chk_clips_chat.SetValue(False)
         pagina.sp_clips_chat_espera.SetValue(15)
         guardados = {}
@@ -246,7 +269,7 @@ class TestPaginaObsClips(unittest.TestCase):
             guardados[("transmision", "clips_chat_espera")], "15")
 
     def test_seguir_la_ventana_activa_apagada_de_fabrica(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self.transmision
         self.assertFalse(pagina.chk_seguir_ventana.GetValue())
         self.assertEqual(pagina.chk_seguir_ventana.GetLabel(),
                          "Captura de ventana que &sigue la ventana activa")
@@ -255,7 +278,7 @@ class TestPaginaObsClips(unittest.TestCase):
             "Captura de ventana que sigue la ventana activa")
 
     def test_guardar_seguir_la_ventana_activa_escribe_la_clave(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self._pagina_transmision()
         pagina.chk_seguir_ventana.SetValue(True)
         guardados = {}
         pagina.guardar(
@@ -265,7 +288,7 @@ class TestPaginaObsClips(unittest.TestCase):
             guardados[("transmision", "seguir_ventana_activa")], "true")
 
     def test_mantener_el_diseno_apagado_de_fabrica(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self.transmision
         self.assertFalse(pagina.chk_mantener_diseno.GetValue())
         self.assertEqual(
             pagina.chk_mantener_diseno.GetLabel(),
@@ -275,7 +298,7 @@ class TestPaginaObsClips(unittest.TestCase):
             "Mantener diseño de la escena al aire")
 
     def test_guardar_mantener_el_diseno_escribe_la_clave(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self._pagina_transmision()
         pagina.chk_mantener_diseno.SetValue(True)
         guardados = {}
         pagina.guardar(
@@ -286,9 +309,8 @@ class TestPaginaObsClips(unittest.TestCase):
 
     def test_eliminar_diseno_propio_es_boton_destructivo(self):
         with mock.patch.object(tema, "ALTO_CONTRASTE", False):
-            dialogo = self._dialogo()
-            paleta.pintar_ventana(dialogo)
-        pagina = dialogo.pagina_transmision
+            pagina = self._pagina_transmision()
+            paleta.pintar_ventana(pagina.cho_diseno_chat.GetParent())
         self.assertEqual(pagina.btn_eliminar_propio.GetForegroundColour(),
                          _T.red)
         self.assertNotEqual(
@@ -296,14 +318,14 @@ class TestPaginaObsClips(unittest.TestCase):
 
     def test_con_alto_contraste_eliminar_diseno_propio_queda_como_hoy(self):
         with mock.patch.object(tema, "ALTO_CONTRASTE", True):
-            dialogo = self._dialogo()
-            paleta.pintar_ventana(dialogo)
-        boton = dialogo.pagina_transmision.btn_eliminar_propio
+            pagina = self._pagina_transmision()
+            paleta.pintar_ventana(pagina.cho_diseno_chat.GetParent())
+        boton = pagina.btn_eliminar_propio
         self.assertFalse(boton.UseForegroundColour())
         self.assertFalse(boton.UseBackgroundColour())
 
     def test_diseno_del_chat_tiene_tres_nombres_y_su_descripcion(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self.transmision
         lista = pagina.cho_diseno_chat
         self.assertEqual([lista.GetString(i) for i in range(3)],
                          ["Tarjetas", "Subtítulos", "Burbujas"])
@@ -328,15 +350,14 @@ class TestPaginaObsClips(unittest.TestCase):
         self.assertEqual(len(etiqueta), 1)
 
     def test_diseno_del_chat_guardado_se_carga_con_su_descripcion(self):
-        pagina = self._dialogo(
-            {"overlay_diseno_chat": "burbujas"}).pagina_transmision
+        pagina = self._pagina_transmision({"overlay_diseno_chat": "burbujas"})
         self.assertEqual(pagina.cho_diseno_chat.GetStringSelection(), "Burbujas")
         self.assertEqual(
             pagina.txt_aspecto_chat.GetValue(),
             disenos_chat.por_clave("burbujas").descripcion)
 
     def test_cambiar_el_diseno_actualiza_el_aspecto_y_lo_anuncia(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self._pagina_transmision()
         pagina.cho_diseno_chat.SetValue("burbujas")
         evento = wx.CommandEvent(wx.wxEVT_CHOICE,
                                  pagina.cho_diseno_chat.GetId())
@@ -358,7 +379,7 @@ class TestPaginaObsClips(unittest.TestCase):
 
     def test_p8_los_propios_van_despues_de_los_de_fabrica_con_su_descripcion(self):
         self._crear_propio()
-        pagina = self._dialogo().pagina_transmision
+        pagina = self._pagina_transmision()
         lista = pagina.cho_diseno_chat
         self.assertEqual([lista.GetString(i) for i in range(lista.GetCount())],
                          ["Tarjetas", "Subtítulos", "Burbujas", "Azul"])
@@ -368,7 +389,7 @@ class TestPaginaObsClips(unittest.TestCase):
         self.assertEqual(pagina.txt_aspecto_chat.GetValue(), "Fondo azul")
 
     def test_eleccion_texto_al_cambiar_opciones_conserva_y_devuelve_la_clave(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self._pagina_transmision()
         lista = pagina.cho_diseno_chat
         lista.SetValue("subtitulos")
         lista.fijar_opciones([("propio-1", "Azul"),
@@ -386,8 +407,8 @@ class TestPaginaObsClips(unittest.TestCase):
         from guyrapu.ui import confirmar, disenos_nombres
 
         self._crear_propio()
-        pagina = self._dialogo({"overlay_diseno_chat": "propio-1"})
-        pagina = pagina.pagina_transmision
+        pagina = self._pagina_transmision(
+            {"overlay_diseno_chat": "propio-1"})
         with mock.patch.object(disenos_nombres, "pedir_nombre",
                                return_value="Celeste") as pedir, \
                 mock.patch.object(preferencias_transmision, "anunciar") as anunciar:
@@ -426,8 +447,8 @@ class TestPaginaObsClips(unittest.TestCase):
         from guyrapu.ui import disenos_nombres
 
         self._crear_propio()
-        pagina = self._dialogo(
-            {"overlay_diseno_chat": "propio-1"}).pagina_transmision
+        pagina = self._pagina_transmision(
+            {"overlay_diseno_chat": "propio-1"})
         ruta = rutas_escena.disenos_chat_propios()
         for propuesto in ("   ", "Burbujas"):
             with self.subTest(propuesto=propuesto), \
@@ -452,8 +473,8 @@ class TestPaginaObsClips(unittest.TestCase):
         from guyrapu.ui import confirmar
 
         self._crear_propio()
-        pagina = self._dialogo(
-            {"overlay_diseno_chat": "propio-1"}).pagina_transmision
+        pagina = self._pagina_transmision(
+            {"overlay_diseno_chat": "propio-1"})
         with mock.patch.object(confirmar, "preguntar",
                                return_value=False), \
                 mock.patch.object(preferencias_transmision,
@@ -471,7 +492,7 @@ class TestPaginaObsClips(unittest.TestCase):
     def test_p9_con_un_diseno_de_fabrica_anuncia_el_motivo_y_no_actua(self):
         from guyrapu.ui import confirmar, disenos_nombres
 
-        pagina = self._dialogo().pagina_transmision
+        pagina = self._pagina_transmision()
         for boton in (pagina.btn_renombrar_propio, pagina.btn_eliminar_propio):
             with self.subTest(boton=boton.GetName()), \
                     mock.patch.object(disenos_nombres, "pedir_nombre") as pedir, \
@@ -488,11 +509,11 @@ class TestPaginaObsClips(unittest.TestCase):
 
     def test_abrir_la_pagina_no_anuncia_el_diseno(self):
         with mock.patch.object(preferencias_transmision, "anunciar") as anunciar:
-            self._dialogo()
+            self._pagina_transmision()
         anunciar.assert_not_called()
 
     def test_el_diseno_va_despues_del_puerto_y_el_aspecto_justo_despues(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self.transmision
         panel = pagina.cho_diseno_chat.GetParent()
         hijos = list(panel.GetChildren())
         puerto = hijos.index(pagina.sp_puerto_overlay)
@@ -504,7 +525,7 @@ class TestPaginaObsClips(unittest.TestCase):
         self.assertLess(aspecto, boton)
 
     def test_perfil_para_grabar_tiene_su_nombre_y_arranca_en_el_actual(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self.transmision
         self.assertEqual(pagina.cho_perfil_grabar.GetName(),
                          "Perfil para grabar")
         self.assertEqual(pagina.cho_perfil_grabar.GetCount(), 1)
@@ -513,8 +534,7 @@ class TestPaginaObsClips(unittest.TestCase):
         self.assertEqual(pagina.cho_perfil_grabar.GetSelection(), 0)
 
     def test_el_perfil_guardado_se_carga_seleccionado_al_abrir(self):
-        pagina = self._dialogo(
-            {"perfil_grabar": "Grabar"}).pagina_transmision
+        pagina = self._pagina_transmision({"perfil_grabar": "Grabar"})
         self.assertEqual(
             [pagina.cho_perfil_grabar.GetString(i)
              for i in range(pagina.cho_perfil_grabar.GetCount())],
@@ -531,7 +551,7 @@ class TestPaginaObsClips(unittest.TestCase):
                            return_value=gestor), \
                 mock.patch.object(preferencias_transmision.wx, "CallAfter",
                                   lambda funcion, *args: funcion(*args)):
-            pagina = self._dialogo().pagina_transmision
+            pagina = self._pagina_transmision()
         self.assertEqual(
             [pagina.cho_perfil_grabar.GetString(i)
              for i in range(pagina.cho_perfil_grabar.GetCount())],
@@ -548,7 +568,7 @@ class TestPaginaObsClips(unittest.TestCase):
                            return_value=gestor), \
                 mock.patch.object(preferencias_transmision.wx, "CallAfter",
                                   lambda funcion, *args: funcion(*args)):
-            pagina = self._dialogo().pagina_transmision
+            pagina = self._pagina_transmision()
         pagina.cho_perfil_grabar.SetStringSelection("Grabar")
         guardados = {}
         memoria = {}
@@ -562,7 +582,7 @@ class TestPaginaObsClips(unittest.TestCase):
         self.assertEqual(memoria["perfil_grabar"], "")
 
     def test_las_listas_de_transmision_tienen_nombre_y_valor_de_fabrica(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self.transmision
         self.assertEqual(pagina.cho_perfil_horizontal.GetName(),
                          "Perfil para transmitir en horizontal")
         self.assertEqual(pagina.cho_perfil_vertical.GetName(),
@@ -575,7 +595,7 @@ class TestPaginaObsClips(unittest.TestCase):
             self.assertEqual(lista.GetSelection(), 0)
 
     def test_las_listas_nuevas_van_antes_de_la_de_grabar(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self.transmision
         hijos = list(pagina.cho_perfil_horizontal.GetParent().GetChildren())
         self.assertLess(hijos.index(pagina.cho_perfil_horizontal),
                         hijos.index(pagina.cho_perfil_vertical))
@@ -583,9 +603,9 @@ class TestPaginaObsClips(unittest.TestCase):
                         hijos.index(pagina.cho_perfil_grabar))
 
     def test_los_perfiles_de_transmision_guardados_se_cargan_elegidos(self):
-        pagina = self._dialogo(
+        pagina = self._pagina_transmision(
             {"perfil_horizontal": "Mi horizontal",
-             "perfil_vertical": "Mi vertical"}).pagina_transmision
+             "perfil_vertical": "Mi vertical"})
         self.assertEqual(
             pagina.cho_perfil_horizontal.GetStringSelection(), "Mi horizontal")
         self.assertEqual(
@@ -600,7 +620,7 @@ class TestPaginaObsClips(unittest.TestCase):
                            return_value=gestor), \
                 mock.patch.object(preferencias_transmision.wx, "CallAfter",
                                   lambda funcion, *args: funcion(*args)):
-            pagina = self._dialogo().pagina_transmision
+            pagina = self._pagina_transmision()
         for lista in (pagina.cho_perfil_horizontal,
                       pagina.cho_perfil_vertical,
                       pagina.cho_perfil_grabar):
@@ -618,7 +638,7 @@ class TestPaginaObsClips(unittest.TestCase):
                            return_value=gestor), \
                 mock.patch.object(preferencias_transmision.wx, "CallAfter",
                                   lambda funcion, *args: funcion(*args)):
-            pagina = self._dialogo().pagina_transmision
+            pagina = self._pagina_transmision()
         pagina.cho_perfil_horizontal.SetStringSelection("Grabar")
         pagina.cho_perfil_vertical.SetStringSelection("Directo")
         guardados = {}
@@ -637,7 +657,7 @@ class TestPaginaObsClips(unittest.TestCase):
         self.assertEqual(memoria["perfil_horizontal"], "")
 
     def test_los_clips_estan_a_cuatro_pixeles_de_su_rotulo(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self.transmision
         control = pagina.cho_clips
         panel = control.GetParent()
         panel.Layout()
@@ -649,7 +669,7 @@ class TestPaginaObsClips(unittest.TestCase):
                 etiqueta.GetPosition().y + etiqueta.GetSize().height), 4)
 
     def test_activar_websocket_va_a_su_ancho_natural(self):
-        pagina = self._dialogo().pagina_transmision
+        pagina = self.transmision
         boton = pagina.btn_activar_servidor_websocket_obs
         boton.GetParent().Layout()
         self.assertEqual(boton.GetSize().width, boton.GetBestSize().width)
@@ -666,43 +686,35 @@ class TestPaginaVocesMotor(unittest.TestCase):
         parche = redirigir_rutas(self.ruta)
         parche.__enter__()
         self.addCleanup(parche.__exit__, None, None, None)
-        sin_clave = mock.patch.object(
-            preferencias_ia_clave.claves, "leer", return_value="")
-        sin_clave.start()
-        self.addCleanup(sin_clave.stop)
-        catalogo_vacio = mock.patch.object(
-            preferencias_ia.catalogo, "cargar",
-            return_value={"version": catalogo.VERSION, "fecha": None,
-                          "proveedores": {}})
-        catalogo_vacio.start()
-        self.addCleanup(catalogo_vacio.stop)
 
-    def _dialogo(self, configuracion=None, voces=()):
+    def _pagina(self, configuracion=None, voces=()):
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
         with mock.patch.object(motores, "listar_voces",
                                return_value=list(voces)):
-            dialogo = armar_preferencias(configuracion or {}, "Voces")
-        self.addCleanup(destruir, dialogo)
-        return dialogo
+            pagina = preferencias_voz.PaginaVoz(marco, configuracion or {})
+            pagina.construir(marco)
+        return pagina
 
     def test_con_un_motor_local_se_ve_el_respaldo_y_no_la_clave(self):
-        pagina = self._dialogo({"motor": "phonon"}).pagina_voz
+        pagina = self._pagina({"motor": "phonon"})
         self.assertTrue(pagina._eleven.lbl_respaldo.IsShown())
         self.assertTrue(pagina._eleven.cho_voz_respaldo.IsShown())
         self.assertFalse(pagina._eleven.txt_clave_eleven.IsShown())
 
     def test_con_sapi_no_se_ve_ni_el_respaldo_ni_la_clave(self):
-        pagina = self._dialogo({"motor": "sapi"}).pagina_voz
+        pagina = self._pagina({"motor": "sapi"})
         self.assertFalse(pagina._eleven.lbl_respaldo.IsShown())
         self.assertFalse(pagina._eleven.cho_voz_respaldo.IsShown())
         self.assertFalse(pagina._eleven.txt_clave_eleven.IsShown())
 
     def test_con_elevenlabs_se_ven_la_clave_y_el_respaldo(self):
-        pagina = self._dialogo({"motor": "elevenlabs"}).pagina_voz
+        pagina = self._pagina({"motor": "elevenlabs"})
         self.assertTrue(pagina._eleven.txt_clave_eleven.IsShown())
         self.assertTrue(pagina._eleven.lbl_respaldo.IsShown())
 
     def test_una_lista_sin_voces_avisa_donde_administrarlas(self):
-        cho = self._dialogo({"motor": "phonon"}, voces=()).pagina_voz.cho_voz
+        cho = self._pagina({"motor": "phonon"}, voces=()).cho_voz
         self.assertEqual([cho.GetString(i) for i in range(cho.GetCount())],
                          ["(no hay voces instaladas: usa Administrar voces)"])
         self.assertTrue(cho.IsEnabled())
@@ -735,10 +747,15 @@ class TestPaginaDescargas(unittest.TestCase):
         self.addCleanup(destruir, dialogo)
         return dialogo
 
+    def _pagina(self):
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        pagina = preferencias_descargas.PaginaDescargasPreferencias()
+        pagina.construir(marco)
+        return pagina
+
     def test_pagina_descargas_tras_musica_con_nueve_controles(self):
-        with mock.patch.object(motores, "listar_voces", return_value=[]):
-            dialogo = gui_preferencias.PreferenciasDialog(None, {})
-        self.addCleanup(destruir, dialogo)
+        dialogo = self._dialogo()
         textos = [dialogo.nb.GetPageText(i)
                   for i in range(dialogo.nb.GetPageCount())]
         self.assertEqual(textos[textos.index("Música") + 1], "Descargas")
@@ -772,8 +789,7 @@ class TestPaginaDescargas(unittest.TestCase):
         texto = config._CONFIG_FALLBACK.replace(
             "[descargas]\n", "[descargas]\npreguntar_al_terminar = true\n")
         (self.ruta / "config.ini").write_text(texto, encoding="utf-8")
-        dialogo = self._dialogo()
-        pagina = dialogo.pagina_descargas
+        pagina = self._pagina()
         self.assertEqual(pagina.chk_descargas_preguntar.GetName(),
                          "DescargasPreguntarAlTerminar")
         self.assertTrue(pagina.chk_descargas_preguntar.GetValue())
@@ -787,8 +803,7 @@ class TestPaginaDescargas(unittest.TestCase):
             config.obtener_opciones_descarga()["preguntar_al_terminar"])
 
     def test_anunciar_progreso_carga_desmarcada_y_guarda(self):
-        dialogo = self._dialogo()
-        pagina = dialogo.pagina_descargas
+        pagina = self._pagina()
         self.assertEqual(pagina.chk_descargas_anunciar_progreso.GetName(),
                          "DescargasAnunciarProgreso")
         self.assertFalse(pagina.chk_descargas_anunciar_progreso.GetValue())
@@ -798,13 +813,12 @@ class TestPaginaDescargas(unittest.TestCase):
             config.obtener_opciones_descarga()["anunciar_progreso"])
         self.assertIn("anunciar_progreso = true",
                       (self.ruta / "config.ini").read_text(encoding="utf-8"))
-        otro = self._dialogo()
+        otro = self._pagina()
         self.assertTrue(
-            otro.pagina_descargas.chk_descargas_anunciar_progreso.GetValue())
+            otro.chk_descargas_anunciar_progreso.GetValue())
 
     def test_guardar_descargas_no_pierde_formato_ni_resolucion(self):
-        dialogo = self._dialogo()
-        pagina = dialogo.pagina_descargas
+        pagina = self._pagina()
         with mock.patch.object(config, "obtener_opciones_descarga",
                                return_value={"formato": "mp4", "bitrate": 192,
                                              "resolucion": 720, "carpeta": "/vieja",
@@ -854,8 +868,7 @@ class TestPaginaDescargas(unittest.TestCase):
         texto = config._CONFIG_FALLBACK.replace(
             "[descargas]\n", "[descargas]\ncanal_ytdlp = diario\n")
         (self.ruta / "config.ini").write_text(texto, encoding="utf-8")
-        dialogo = self._dialogo()
-        pagina = dialogo.pagina_descargas
+        pagina = self._pagina()
         self.assertEqual(pagina.cho_descargas_canal.GetStringSelection(),
                          "Diario")
         pagina.cho_descargas_canal.SetSelection(0)
@@ -884,32 +897,48 @@ CLAVES_GENERAL = {
 
 
 class TestPreferenciasPerezosas(unittest.TestCase):
-
-    def setUp(self):
-        self.app = app_de_prueba()
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.ruta = Path(self.tmp.name)
-        (self.ruta / "config.ini").write_text(config._CONFIG_FALLBACK,
-                                              encoding="utf-8")
-        parche = redirigir_rutas(self.ruta)
-        parche.__enter__()
-        self.addCleanup(parche.__exit__, None, None, None)
-        sin_clave = mock.patch.object(
+    @classmethod
+    def setUpClass(cls):
+        app_de_prueba()
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.ruta = Path(cls.tmp.name)
+        (cls.ruta / "config.ini").write_text(config._CONFIG_FALLBACK,
+                                             encoding="utf-8")
+        cls.parche_rutas = redirigir_rutas(cls.ruta)
+        cls.parche_rutas.__enter__()
+        cls.addClassCleanup(cls.parche_rutas.__exit__, None, None, None)
+        cls.parche_clave = mock.patch.object(
             preferencias_ia_clave.claves, "leer", return_value="")
-        sin_clave.start()
-        self.addCleanup(sin_clave.stop)
-        catalogo_vacio = mock.patch.object(
+        cls.parche_clave.start()
+        cls.addClassCleanup(cls.parche_clave.stop)
+        cls.parche_catalogo = mock.patch.object(
             preferencias_ia.catalogo, "cargar",
             return_value={"version": catalogo.VERSION, "fecha": None,
                           "proveedores": {}})
-        catalogo_vacio.start()
-        self.addCleanup(catalogo_vacio.stop)
+        cls.parche_catalogo.start()
+        cls.addClassCleanup(cls.parche_catalogo.stop)
+        cls.parche_voces = mock.patch.object(
+            motores, "listar_voces", return_value=[])
+        cls.parche_voces.start()
+        cls.addClassCleanup(cls.parche_voces.stop)
+        cls.dialogo = gui_preferencias.PreferenciasDialog(
+            None, {}, perezosa=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.dialogo)
+        del cls.dialogo
+        del cls.tmp
+        del cls.ruta
+        del cls.parche_rutas
+        del cls.parche_clave
+        del cls.parche_catalogo
+        del cls.parche_voces
 
     def _dialogo(self, configuracion=None):
-        with mock.patch.object(motores, "listar_voces", return_value=[]):
-            dialogo = gui_preferencias.PreferenciasDialog(
-                None, configuracion or {}, perezosa=True)
+        dialogo = gui_preferencias.PreferenciasDialog(
+            None, configuracion or {}, perezosa=True)
         self.addCleanup(destruir, dialogo)
         return dialogo
 
@@ -920,7 +949,7 @@ class TestPreferenciasPerezosas(unittest.TestCase):
         self.fail(f"No está la categoría {titulo}")
 
     def test_recien_creado_solo_general_esta_construida(self):
-        dialogo = self._dialogo()
+        dialogo = self.dialogo
         textos = [dialogo.nb.GetPageText(i)
                   for i in range(dialogo.nb.GetPageCount())]
         self.assertEqual(textos, CATEGORIAS)
@@ -930,7 +959,7 @@ class TestPreferenciasPerezosas(unittest.TestCase):
             self.assertFalse(libro.construida(i))
 
     def test_las_categorias_del_dialogo_salen_de_la_tabla_comun(self):
-        dialogo = self._dialogo()
+        dialogo = self.dialogo
         textos = [dialogo.nb.GetPageText(i)
                   for i in range(dialogo.nb.GetPageCount())]
         self.assertEqual(textos, list(categorias_preferencias.CATEGORIAS))
@@ -1096,43 +1125,56 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
     )
     TITULOS = tuple(pagina[0] for pagina in PAGINAS) + ("Estado (F2)",)
 
-    def setUp(self):
-        self.app = app_de_prueba()
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.ruta = Path(self.tmp.name)
-        (self.ruta / "config.ini").write_text(config._CONFIG_FALLBACK,
-                                              encoding="utf-8")
-        parche = redirigir_rutas(self.ruta)
-        parche.__enter__()
-        self.addCleanup(parche.__exit__, None, None, None)
-        sin_clave = mock.patch.object(
+    @classmethod
+    def setUpClass(cls):
+        app_de_prueba()
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.ruta = Path(cls.tmp.name)
+        (cls.ruta / "config.ini").write_text(config._CONFIG_FALLBACK,
+                                             encoding="utf-8")
+        cls.parche_rutas = redirigir_rutas(cls.ruta)
+        cls.parche_rutas.__enter__()
+        cls.addClassCleanup(cls.parche_rutas.__exit__, None, None, None)
+        cls.parche_clave = mock.patch.object(
             preferencias_ia_clave.claves, "leer", return_value="")
-        sin_clave.start()
-        self.addCleanup(sin_clave.stop)
-        catalogo_vacio = mock.patch.object(
+        cls.parche_clave.start()
+        cls.addClassCleanup(cls.parche_clave.stop)
+        cls.parche_catalogo = mock.patch.object(
             preferencias_ia.catalogo, "cargar",
             return_value={"version": catalogo.VERSION, "fecha": None,
                           "proveedores": {}})
-        catalogo_vacio.start()
-        self.addCleanup(catalogo_vacio.stop)
+        cls.parche_catalogo.start()
+        cls.addClassCleanup(cls.parche_catalogo.stop)
+        cls.parche_voces = mock.patch.object(
+            motores, "listar_voces", return_value=[])
+        cls.parche_voces.start()
+        cls.addClassCleanup(cls.parche_voces.stop)
+        cls.parche_salidas = mock.patch.object(
+            reproductor_pcm, "listar_salidas", return_value=[])
+        cls.parche_salidas.start()
+        cls.addClassCleanup(cls.parche_salidas.stop)
+        cls.dialogo = armar_preferencias({}, *cls.TITULOS)
 
-    def _dialogo(self, *titulos):
-        with mock.patch.object(motores, "listar_voces", return_value=[]), \
-                mock.patch.object(reproductor_pcm, "listar_salidas",
-                                  return_value=[]):
-            dialogo = armar_preferencias({}, *titulos)
-        self.addCleanup(destruir, dialogo)
-        return dialogo
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.dialogo)
+        del cls.dialogo
+        del cls.tmp
+        del cls.ruta
+        del cls.parche_rutas
+        del cls.parche_clave
+        del cls.parche_catalogo
+        del cls.parche_voces
+        del cls.parche_salidas
 
     def test_la_cache_de_video_es_un_contador_accesible(self):
-        dialogo = self._dialogo("Reproductor")
-        self.assertIsInstance(dialogo.sp_cache_video, ContadorAccesible)
+        self.assertIsInstance(self.dialogo.sp_cache_video, ContadorAccesible)
 
     def test_el_rotulo_y_su_control_estan_a_cuatro_pixeles(self):
         for titulo, atributo, texto in self.PAGINAS:
             with self.subTest(pagina=titulo):
-                dialogo = self._dialogo(titulo)
+                dialogo = self.dialogo
                 pagina = pagina_por_titulo(dialogo, titulo)
                 control = getattr(dialogo, atributo)
                 pagina.Layout()
@@ -1145,7 +1187,7 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
 
     def test_la_etiqueta_de_estado_separa_doce_de_la_nota_y_cuatro_de_la_lista(self):
         titulo = "Estado (F2)"
-        dialogo = self._dialogo(titulo)
+        dialogo = self.dialogo
         pagina = pagina_por_titulo(dialogo, titulo)
         pagina.Layout()
         nota = [h for h in pagina.GetChildren()
@@ -1161,7 +1203,7 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
             rotulo.GetPosition().y + rotulo.GetSize().height), 4)
 
     def test_el_primer_control_esta_al_margen_de_su_panel(self):
-        dialogo = self._dialogo(*self.TITULOS)
+        dialogo = self.dialogo
         for titulo in self.TITULOS:
             with self.subTest(pagina=titulo):
                 pagina = pagina_por_titulo(dialogo, titulo)
@@ -1175,7 +1217,7 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
                     (formulario.MARGEN, formulario.ENTRE_CASILLAS), titulo)
 
     def test_ningun_control_baja_de_su_ancho_natural(self):
-        dialogo = self._dialogo(*self.TITULOS)
+        dialogo = self.dialogo
         for titulo in self.TITULOS:
             pagina = pagina_por_titulo(dialogo, titulo)
             pagina.Layout()
@@ -1188,32 +1230,53 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
 
 
 class TestTituloDeLasPaginas(unittest.TestCase):
-
-    def setUp(self):
-        self.app = app_de_prueba()
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.ruta = Path(self.tmp.name)
-        (self.ruta / "config.ini").write_text(config._CONFIG_FALLBACK,
-                                              encoding="utf-8")
-        parche = redirigir_rutas(self.ruta)
-        parche.__enter__()
-        self.addCleanup(parche.__exit__, None, None, None)
-        sin_clave = mock.patch.object(
+    @classmethod
+    def setUpClass(cls):
+        app_de_prueba()
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.ruta = Path(cls.tmp.name)
+        (cls.ruta / "config.ini").write_text(config._CONFIG_FALLBACK,
+                                             encoding="utf-8")
+        cls.parche_rutas = redirigir_rutas(cls.ruta)
+        cls.parche_rutas.__enter__()
+        cls.addClassCleanup(cls.parche_rutas.__exit__, None, None, None)
+        cls.parche_clave = mock.patch.object(
             preferencias_ia_clave.claves, "leer", return_value="")
-        sin_clave.start()
-        self.addCleanup(sin_clave.stop)
-        catalogo_vacio = mock.patch.object(
+        cls.parche_clave.start()
+        cls.addClassCleanup(cls.parche_clave.stop)
+        cls.parche_catalogo = mock.patch.object(
             preferencias_ia.catalogo, "cargar",
             return_value={"version": catalogo.VERSION, "fecha": None,
                           "proveedores": {}})
-        catalogo_vacio.start()
-        self.addCleanup(catalogo_vacio.stop)
+        cls.parche_catalogo.start()
+        cls.addClassCleanup(cls.parche_catalogo.stop)
+        cls.parche_voces = mock.patch.object(
+            motores, "listar_voces", return_value=[])
+        cls.parche_voces.start()
+        cls.addClassCleanup(cls.parche_voces.stop)
+        cls.parche_salidas = mock.patch.object(
+            reproductor_pcm, "listar_salidas", return_value=[])
+        cls.parche_salidas.start()
+        cls.addClassCleanup(cls.parche_salidas.stop)
+        cls.dialogo = gui_preferencias.PreferenciasDialog(
+            None, {}, perezosa=False)
+
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.dialogo)
+        del cls.dialogo
+        del cls.tmp
+        del cls.ruta
+        del cls.parche_rutas
+        del cls.parche_clave
+        del cls.parche_catalogo
+        del cls.parche_voces
+        del cls.parche_salidas
 
     def _dialogo(self, perezosa):
-        with mock.patch.object(motores, "listar_voces", return_value=[]):
-            dialogo = gui_preferencias.PreferenciasDialog(
-                None, {}, perezosa=perezosa)
+        dialogo = gui_preferencias.PreferenciasDialog(
+            None, {}, perezosa=perezosa)
         self.addCleanup(destruir, dialogo)
         return dialogo
 
@@ -1225,7 +1288,7 @@ class TestTituloDeLasPaginas(unittest.TestCase):
         return titulos[0]
 
     def test_cada_pagina_tiene_su_titulo_sin_pereza(self):
-        dialogo = self._dialogo(False)
+        dialogo = self.dialogo
         for indice in range(dialogo.nb.GetPageCount()):
             titulo = dialogo.nb.GetPageText(indice)
             with self.subTest(pagina=titulo):
@@ -1261,7 +1324,7 @@ class TestTituloDeLasPaginas(unittest.TestCase):
             formulario.MARGEN)
 
     def test_el_titulo_no_entra_en_el_tab_ni_cambia_el_nombre_de_los_controles(self):
-        dialogo = self._dialogo(False)
+        dialogo = self.dialogo
         pagina = pagina_por_titulo(dialogo, "Interfaz")
         titulo = self._titulo(pagina, "Interfaz")
         self.assertFalse(titulo.AcceptsFocus())

@@ -18,7 +18,8 @@ from unittest import mock
 import wx
 
 from tests.letras_acceso import (
-    ingles, letras_repetidas, repetidas_con_lo_de_fuera)
+    ingles as _ingles_original, letras_repetidas, repetidas_con_lo_de_fuera)
+from guyrapu.core import idioma
 from tests.test_gui_microfono import FUENTES, PARES
 from tests.test_gui_transmision import (
     GestorFalso, HiloInmediato, OperacionesFalsas, PrincipalFalsa)
@@ -50,6 +51,33 @@ from guyrapu.ui import preferencias_ia_clave
 from guyrapu.ui import restream_ventana
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
+
+
+_INGLES = None
+
+
+class ingles:
+    """`ingles` del ayudante con el catálogo compilado una sola vez."""
+
+    def __enter__(self):
+        global _INGLES
+        if _INGLES is None:
+            _INGLES = _ingles_original()
+            _INGLES.__enter__()
+        else:
+            idioma.instalar("en", Path(_INGLES._temporal.name))
+        return self
+
+    def __exit__(self, *exc):
+        idioma._reiniciar()
+        return False
+
+
+def tearDownModule():
+    global _INGLES
+    if _INGLES is not None:
+        _INGLES.__exit__(None, None, None)
+        _INGLES = None
 
 
 class TestAyudanteLetrasAcceso(unittest.TestCase):
@@ -286,9 +314,18 @@ class TestLetrasAccesoTransmision(unittest.TestCase):
 
 
 class TestLetrasAccesoPanelObs(unittest.TestCase):
-    def setUp(self):
-        self.app = app_de_prueba()
-        self.parches = [
+    @staticmethod
+    def _ventana():
+        principal = SimpleNamespace(
+            _config={"grabar_al_transmitir": False,
+                     "obs_microfono": "Mic/Aux"})
+        return obs_ventana.VentanaObs(
+            None, principal, gestor=GestorFalso())
+
+    @classmethod
+    def setUpClass(cls):
+        app_de_prueba()
+        parches = [
             mock.patch.object(threading, "Thread", HiloInmediato),
             mock.patch.object(obs_ventana.wx, "CallAfter",
                               lambda funcion, *args: funcion(*args)),
@@ -317,19 +354,15 @@ class TestLetrasAccesoPanelObs(unittest.TestCase):
             mock.patch.object(gui_grabaciones.grabaciones, "existentes",
                               return_value=[]),
         ]
-        for parche in self.parches:
+        for parche in parches:
             parche.start()
-        self.addCleanup(self._frenar)
-        self.principal = SimpleNamespace(
-            _config={"grabar_al_transmitir": False,
-                     "obs_microfono": "Mic/Aux"})
-        self.dialogo = obs_ventana.VentanaObs(
-            None, self.principal, gestor=GestorFalso())
-        self.addCleanup(destruir, self.dialogo)
+            cls.addClassCleanup(parche.stop)
+        cls.dialogo = cls._ventana()
 
-    def _frenar(self):
-        for parche in reversed(self.parches):
-            parche.stop()
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.dialogo)
+        del cls.dialogo
 
     def test_cada_pestana_sin_letras_repetidas_con_ayuda(self):
         for pagina, repetidas in repetidas_con_lo_de_fuera(
@@ -350,11 +383,13 @@ class TestLetrasAccesoPanelObs(unittest.TestCase):
                          _("Probar conexión…"))
 
     def test_etiquetas_alternativas_de_grabacion(self):
-        grabacion = self.dialogo._pagina_grabacion._grabacion
+        dialogo = self._ventana()
+        self.addCleanup(destruir, dialogo)
+        grabacion = dialogo._pagina_grabacion._grabacion
         for grabando, pausa in ((True, False), (True, True)):
             grabacion.fijar(grabando, pausa)
             for pagina, repetidas in repetidas_con_lo_de_fuera(
-                    self.dialogo, self.dialogo.nb).items():
+                    dialogo, dialogo.nb).items():
                 with self.subTest(pagina=pagina):
                     self.assertEqual(repetidas, {})
 
@@ -801,9 +836,11 @@ class TestLetrasAccesoPanelObsEnIngles(TestLetrasAccesoPanelObs):
     def setUpClass(cls):
         cls._ingles = ingles()
         cls._ingles.__enter__()
+        super().setUpClass()
 
     @classmethod
     def tearDownClass(cls):
+        super().tearDownClass()
         cls._ingles.__exit__(None, None, None)
         del cls._ingles
 

@@ -107,6 +107,16 @@ class TestResultadoDirecto(unittest.TestCase):
 class TestDialogoDirectoVentana(unittest.TestCase):
     # Con ventana: las corre el dueño. No correr aquí.
 
+    @classmethod
+    def setUpClass(cls):
+        app_de_prueba()
+        cls.dialogo = directo.DialogoDirectoYoutube(None, titulo="Hola")
+
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.dialogo)
+        del cls.dialogo
+
     def setUp(self):
         self.app = app_de_prueba()
 
@@ -165,7 +175,7 @@ class TestDialogoDirectoVentana(unittest.TestCase):
         self.assertFalse(estilo & wx.TE_PROCESS_TAB)
 
     def test_titulo_con_ancho_minimo_para_que_no_se_corte(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         marco = getattr(dialogo.txt_titulo, "_marco_sizer", None)
         if marco is None:
             marco = dialogo.txt_titulo.GetContainingSizer()
@@ -245,7 +255,7 @@ class TestDialogoDirectoVentana(unittest.TestCase):
         fin.assert_called_once_with(wx.ID_OK)
 
     def test_nombres_accesibles_de_las_opciones(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         self.assertEqual(dialogo.cho_latencia.GetName(), "Latencia")
         self.assertEqual(dialogo.chk_ninos.GetName(), "Creado para niños")
         self.assertEqual(dialogo.chk_dvr.GetName(), "Permitir rebobinar")
@@ -262,7 +272,7 @@ class TestDialogoDirectoVentana(unittest.TestCase):
                          "Cargar listas")
 
     def test_rotulos_con_mnemonicas(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         textos = [h.GetLabel() for h in _controles_en_orden(dialogo)
                   if isinstance(h, wx.StaticText)]
         self.assertIn("&Latencia:", textos)
@@ -281,7 +291,7 @@ class TestDialogoDirectoVentana(unittest.TestCase):
                          "Ca&rgar listas (sin sesión de YouTube)")
 
     def test_casillas_en_la_grilla_comun(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         grilla = dialogo.chk_ninos.GetContainingSizer()
         self.assertIs(grilla, dialogo.chk_dvr.GetContainingSizer())
         self.assertEqual(grilla.GetItem(dialogo.chk_ninos).GetFlag()
@@ -293,7 +303,7 @@ class TestDialogoDirectoVentana(unittest.TestCase):
         self.assertEqual(partida.GetBorder(), formulario.CONTROL_A_ETIQUETA)
 
     def test_orden_de_tab_con_las_opciones(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         nombres = ("Título del directo", "Descripción del directo",
                    "Privacidad", "Latencia", "Creado para niños",
                    "Permitir rebobinar", "Categoría", "Etiquetas",
@@ -330,7 +340,7 @@ class TestDialogoDirectoVentana(unittest.TestCase):
         self.assertEqual(dialogo.txt_miniatura.GetValue(), "foto.jpg")
         self.assertTrue(
             dialogo.txt_miniatura.GetWindowStyle() & wx.TE_READONLY)
-        otro = self._dialogo(titulo="Hola")
+        otro = self.dialogo
         self.assertEqual(otro.txt_miniatura.GetValue(), "Ninguna")
 
     def test_miniatura_entra_en_el_tab(self):
@@ -375,7 +385,7 @@ class TestDialogoDirectoVentana(unittest.TestCase):
         anunciar.assert_called_once_with("Sin miniatura.")
 
     def test_selector_lista_sin_recordada(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         self.assertEqual(dialogo.cho_lista.GetCount(), 1)
         self.assertEqual(dialogo.cho_lista.GetString(0), "Ninguna")
         self.assertEqual(dialogo.cho_lista.GetSelection(), 0)
@@ -390,7 +400,7 @@ class TestDialogoDirectoVentana(unittest.TestCase):
         self.assertEqual(dialogo.cho_lista.GetSelection(), 1)
 
     def test_boton_cargar_listas_sin_cargador_habilitado_con_motivo(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         self.assertTrue(dialogo.btn_cargar_listas.IsEnabled())
         self.assertEqual(dialogo.btn_cargar_listas.GetLabel(),
                          "Ca&rgar listas (sin sesión de YouTube)")
@@ -548,7 +558,7 @@ class TestDialogoDirectoVentana(unittest.TestCase):
         fin.assert_called_once_with(wx.ID_OK)
 
     def test_zona_con_desplazamiento_con_los_botones_fuera(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         zona = dialogo.zona_desplazamiento
         self.assertIsInstance(zona, wx.ScrolledWindow)
         self.assertTrue(zona.GetWindowStyle() & wx.VSCROLL)
@@ -564,7 +574,7 @@ class TestDialogoDirectoVentana(unittest.TestCase):
                         hijos.index(dialogo.btn_crear))
 
     def test_alto_entre_300_y_700_con_pantalla_real(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         alto = dialogo.GetSize().height
         self.assertGreater(alto, 300)
         self.assertLessEqual(alto, 700)
@@ -577,14 +587,14 @@ class TestDialogoDirectoVentana(unittest.TestCase):
         self.assertLessEqual(dialogo.GetSize().height, 500)
 
     def test_zona_virtual_alcanza_para_todo_el_contenido(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         zona = dialogo.zona_desplazamiento
         ultimo = rect_visible(dialogo.txt_revision)
         abajo = ultimo.y + ultimo.height
         self.assertGreaterEqual(zona.GetVirtualSize().height, abajo)
 
     def test_orden_de_tab_completo_con_el_pie_al_final(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         nombres = ("Título del directo", "Descripción del directo",
                    "Privacidad", "Latencia", "Creado para niños",
                    "Permitir rebobinar", "Categoría", "Etiquetas",
@@ -599,7 +609,7 @@ class TestDialogoDirectoVentana(unittest.TestCase):
                         hijos.index(dialogo.btn_cancelar))
 
     def test_descripcion_conserva_tres_lineas_de_alto(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         campo = dialogo.txt_descripcion
         self.assertEqual(
             rect_visible(campo).height,
@@ -607,7 +617,7 @@ class TestDialogoDirectoVentana(unittest.TestCase):
             + 2 * campo.FromDIP(7))
 
     def test_miniatura_sin_flechas_de_desplazamiento(self):
-        dialogo = self._dialogo(titulo="Hola")
+        dialogo = self.dialogo
         self.assertTrue(dialogo.txt_miniatura.GetWindowStyle()
                         & wx.TE_NO_VSCROLL)
 
@@ -784,12 +794,18 @@ class TestPseudoAnunciosDirectoYoutube(unittest.TestCase):
 
 class TestDisenioComun(unittest.TestCase):
 
-    def setUp(self):
-        self.app = app_de_prueba()
+    @classmethod
+    def setUpClass(cls):
+        app_de_prueba()
+        cls.cuadro = directo.DialogoDirectoYoutube(None, titulo="Hola")
+
+    @classmethod
+    def tearDownClass(cls):
+        destruir(cls.cuadro)
+        del cls.cuadro
 
     def test_geometria_y_desplazamiento_del_cuadro(self):
-        cuadro = directo.DialogoDirectoYoutube(None, titulo="Hola")
-        self.addCleanup(destruir, cuadro)
+        cuadro = self.cuadro
         ancho, _alto = cuadro.GetSize()
         self.assertGreaterEqual(ancho, formulario.ANCHO_MINIMO)
         zona = cuadro.zona_desplazamiento
@@ -819,8 +835,7 @@ class TestDisenioComun(unittest.TestCase):
                          tema._T.primary)
 
     def test_los_botones_de_la_miniatura_no_pisan_el_campo(self):
-        cuadro = directo.DialogoDirectoYoutube(None, titulo="Hola")
-        self.addCleanup(destruir, cuadro)
+        cuadro = self.cuadro
         cuadro.Layout()
         campo = rect_visible(cuadro.txt_miniatura)
         self.assertEqual(
@@ -834,8 +849,7 @@ class TestDisenioComun(unittest.TestCase):
             formulario.ENTRE_BOTONES)
 
     def test_cargar_listas_va_junto_a_la_lista(self):
-        cuadro = directo.DialogoDirectoYoutube(None, titulo="Hola")
-        self.addCleanup(destruir, cuadro)
+        cuadro = self.cuadro
         cuadro.Layout()
         lista = rect_visible(cuadro.cho_lista)
         self.assertEqual(
