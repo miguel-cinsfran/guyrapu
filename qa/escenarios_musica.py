@@ -402,14 +402,13 @@ def escenario_musica(app: Aplicacion, args, res: Resultado):
     música real no se toca: la ventana solo se abre, se audita y se cierra.
     """
     res.nota("Música: no se reproduce nada, la ventana solo se audita")
+    app.pedir("callar_pregunta_de_igualar")
     esperados = ("Colecciones", "Buscar en la música", "Mostrar filtros",
                   "Canciones", "Mostrar cola", "Abrir enlace", "Nueva lista",
                  "Cambiar carpeta", "Cerrar")
     auditar_dialogo(
-        app, res, "Elegir música…", "Música",
-        vueltas_tab=14,
-        esperados=esperados,
-        esperados_en_tab=esperados)
+        app, res, "Elegir música…", "Música", vueltas_tab=14,
+        esperados=esperados, esperados_en_tab=esperados)
 
 
 def escenario_musica_real(app: Aplicacion, args, res: Resultado):

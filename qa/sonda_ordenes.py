@@ -23,6 +23,12 @@ def _fingir_sesion_api(frame, orden):
     return {}
 
 
+def _callar_pregunta_de_igualar(frame, orden):
+    """Con canciones sin igualar, Música abre una pregunta que tapa la ventana."""
+    frame._musica.confirmar_pregunta = lambda pendientes, total: None
+    return {}
+
+
 def _reproductor(frame, orden):
     """La posición que la aplicación le da al usuario, no lo que anuncia."""
     panel = getattr(frame, "_rep_panel", None)
@@ -38,6 +44,7 @@ def _pid(frame, orden):
 
 ORDENES = {
     "fingir_sesion_api": _fingir_sesion_api,
+    "callar_pregunta_de_igualar": _callar_pregunta_de_igualar,
     "reproductor": _reproductor,
     "pid": _pid,
 }
