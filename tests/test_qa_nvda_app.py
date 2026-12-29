@@ -28,7 +28,7 @@ from guyrapu.interaction import comandos
 from guyrapu.obs import obs_lanzador
 from guyrapu.ui import accesibilidad, comando_cuadro, gui
 from guyrapu.voice import sound_player
-from qa.nvda import app, preparaciones, recorrido, ventanas_app
+from qa.nvda import app, cliente, preparaciones, recorrido, ventanas_app
 
 _DESTINO_ORIGINAL = claves._destino
 
@@ -593,6 +593,11 @@ class TestVentana(unittest.TestCase):
         self.assertEqual(visto["acciones"], entrada["acciones"])
 
     def test_recorrer_pasada_perdonada_deja_el_motivo_en_las_lineas(self):
+        for falla in (app.InstrumentoRoto, cliente.ErrorCliente):
+            with self.subTest(falla=falla.__name__):
+                self._pasada_que_falla(falla)
+
+    def _pasada_que_falla(self, falla):
         entrada = ventanas_app.VENTANAS[0]
         lineas = []
         resultado = {}
@@ -602,8 +607,7 @@ class TestVentana(unittest.TestCase):
             mock.patch.object(app, "_pid", return_value=7),
             mock.patch.object(
                 app, "_ventana",
-                side_effect=app.InstrumentoRoto(
-                    "no se llegó con Tab a X")),
+                side_effect=falla("no se llegó con Tab a X")),
             mock.patch.object(app.reglas, "leer_catalogo_ingles",
                               return_value=set()),
             mock.patch("builtins.print"),

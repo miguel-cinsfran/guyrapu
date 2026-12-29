@@ -14,8 +14,13 @@ import socket
 import time
 from pathlib import Path
 
+from qa.nvda.recorrido import InstrumentoRoto
 
-class ErrorCliente(Exception):
+# Lo que se le da de más sobre el tope que ya espera el complemento.
+MARGEN_S = 2.0
+
+
+class ErrorCliente(InstrumentoRoto):
     """El complemento no está, no contestó o rechazó la orden."""
 
 
@@ -51,13 +56,18 @@ class Cliente:
         pedido["clave"] = estado["clave"]
         linea = (json.dumps(pedido, ensure_ascii=False) + "\n").encode("utf-8")
         espera = self._espera_s if tope_s is None else tope_s
-        with socket.create_connection(
-                ("127.0.0.1", int(estado["puerto"])),
-                timeout=espera) as conexion:
-            archivo = conexion.makefile("rwb")
-            archivo.write(linea)
-            archivo.flush()
-            respuesta = archivo.readline()
+        try:
+            with socket.create_connection(
+                    ("127.0.0.1", int(estado["puerto"])),
+                    timeout=espera) as conexion:
+                archivo = conexion.makefile("rwb")
+                archivo.write(linea)
+                archivo.flush()
+                respuesta = archivo.readline()
+        except TimeoutError:
+            raise ErrorCliente(
+                f"el complemento no contestó «{orden.get('orden')}» "
+                f"en {espera:g} s") from None
         if not respuesta:
             raise ErrorCliente("el complemento cerró sin contestar")
         try:
@@ -81,7 +91,7 @@ class Cliente:
         """Espera en el complemento a que NVDA diga la frase desde una marca."""
         respuesta = self._pedir(
             orden="esperar_frase", frase=frase, indice=int(desde),
-            plazo_s=float(plazo_s), tope_s=float(plazo_s) + 2.0)
+            plazo_s=float(plazo_s), tope_s=float(plazo_s) + MARGEN_S)
         return {"oida": bool(respuesta["oida"]),
                 "eventos": respuesta["eventos"]}
 
@@ -95,7 +105,8 @@ class Cliente:
     def tecla(self, gesto, silencio_ms=400, tope_ms=10000) -> dict:
         return self._pedir(orden="tecla", gesto=gesto,
                            silencio_ms=int(silencio_ms),
-                           tope_ms=int(tope_ms))
+                           tope_ms=int(tope_ms),
+                           tope_s=int(tope_ms) / 1000.0 + MARGEN_S)
 
     def paso(self, gesto, silencio_ms=400, tope_ms=10000) -> dict:
         """Manda una tecla y devuelve lo dicho y el foco desde antes."""

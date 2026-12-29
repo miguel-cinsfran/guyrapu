@@ -6,8 +6,10 @@ import json
 import socket
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from qa.nvda import cliente
 
@@ -168,3 +170,29 @@ class TestEsperarCliente(unittest.TestCase):
                 cliente.esperar_cliente(
                     Path(base) / "carril.json", tope_s=0.2,
                     dormir=lambda _s: None)
+
+
+class TestPlazos(unittest.TestCase):
+
+    def setUp(self):
+        self.servidor = ServidorFalso()
+        self.addCleanup(self.servidor.cerrar)
+        self.estado = EstadoTemporal(self.servidor.puerto)
+        self.addCleanup(self.estado.cerrar)
+        self.cliente = cliente.Cliente(self.estado.ruta, espera_s=0.2)
+
+    def _tardar(self, segundos):
+        def responder(_pedido, _numero):
+            time.sleep(segundos)
+            return {"ok": True, "agotado": True}
+        self.servidor.respuestas["tecla"] = responder
+
+    def test_la_tecla_espera_todo_el_tope_que_le_dio_al_complemento(self):
+        self._tardar(0.6)
+        self.assertTrue(self.cliente.tecla("tab", tope_ms=600)["agotado"])
+
+    def test_un_complemento_mudo_es_un_error_del_cliente(self):
+        self._tardar(0.6)
+        with mock.patch.object(cliente, "MARGEN_S", 0.1):
+            with self.assertRaisesRegex(cliente.ErrorCliente, "no contestó"):
+                self.cliente.tecla("tab", tope_ms=100)
