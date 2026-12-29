@@ -2529,6 +2529,16 @@ class TestImagenVisiblePanel(unittest.TestCase):
         panel._detener(silencioso=True)
         self.assertFalse(panel._video.IsShown())
 
+    def test_si_el_siguiente_video_no_carga_el_recuadro_desaparece(self):
+        panel = self._panel()
+        self._vuelta(panel, 1, 10.0)
+        panel.cargar = mock.Mock()
+        panel.set_video("B" * 11, autoplay=True)
+        with mock.patch.object(reproductor, "anunciar"), \
+                mock.patch("guyrapu.voice.sound_player.reproducir"):
+            panel._error_carga()
+        self.assertFalse(panel._video.IsShown())
+
     def test_p3_al_pasar_de_un_video_a_otro_no_se_oculta(self):
         panel = self._panel()
         self._vuelta(panel, 1, 10.0)
