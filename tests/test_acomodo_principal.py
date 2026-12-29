@@ -142,9 +142,11 @@ class TestAcomodoPrincipal(unittest.TestCase):
         frame.SetSize((860, 700))
         gui.wx.Yield()
         campo = rect_visible(frame.txt_url)
+        ancho_riel = frame._riel.ancho_visible()
+        ancho_contenido = panel.GetClientSize().width - ancho_riel
         self.assertAlmostEqual(
             campo.x + campo.width / 2,
-            panel.GetClientSize().width / 2, delta=2)
+            ancho_riel + ancho_contenido / 2, delta=2)
 
     def test_p3_con_conexion_fila_y_reproductor_a_la_derecha(self):
         frame = self._ventana()

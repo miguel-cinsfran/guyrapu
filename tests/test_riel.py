@@ -69,6 +69,24 @@ class RielBase(unittest.TestCase):
         evento.SetEventObject(boton)
         boton.GetEventHandler().ProcessEvent(evento)
 
+    def _tecla(self, frame, codigo, mods=wx.MOD_NONE):
+        evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+        evento.SetKeyCode(codigo)
+        if mods & wx.MOD_CONTROL:
+            evento.SetControlDown(True)
+        if mods & wx.MOD_ALT:
+            evento.SetAltDown(True)
+        if mods & wx.MOD_SHIFT:
+            evento.SetShiftDown(True)
+        foco = wx.Window.FindFocus()
+        destino = foco if foco is not None else frame._riel.contenedor
+        destino.GetEventHandler().ProcessEvent(evento)
+        wx.Yield()
+
+    @staticmethod
+    def _nombres_riel(r):
+        return {r.guy.GetName(), *(b.GetName() for b in r.botones)}
+
     @staticmethod
     def _recorrido(frame):
         frame.txt_url.SetFocus()
@@ -96,10 +114,12 @@ class TestRielMedidas(RielBase):
         panel = frame._panel_principal
         riel_obj = frame._riel
         guy_panel, secciones = riel_obj.panel_guy, riel_obj.panel_secciones
+        contenedor = riel_obj.contenedor
         self.assertEqual("PanelGuy", guy_panel.GetName())
         self.assertEqual("PanelSecciones", secciones.GetName())
-        self.assertIs(guy_panel.GetParent(), panel)
-        self.assertIs(secciones.GetParent(), panel)
+        self.assertIs(guy_panel.GetParent(), contenedor)
+        self.assertIs(secciones.GetParent(), contenedor)
+        self.assertIs(contenedor.GetParent(), panel)
         self.assertTrue(getattr(guy_panel, piel_riel.MARCA, False))
         self.assertTrue(getattr(secciones, piel_riel.MARCA, False))
         for estado in (False, True):
@@ -118,7 +138,8 @@ class TestRielMedidas(RielBase):
             self.assertEqual((g.x, g.y, g.width), (0, 0, d(236)))
             self.assertEqual((s.x, s.width), (0, d(236)))
             self.assertEqual(s.y, g.height)
-            self.assertEqual(s.y + s.height, panel.GetClientSize().height)
+            self.assertEqual(s.y + s.height,
+                             contenedor.GetClientSize().height)
             self.assertGreaterEqual(guy_panel.GetSize().height, d(160))
             self.assertGreaterEqual(secciones.GetSize().height, d(264))
 
@@ -193,6 +214,17 @@ class TestRielMedidas(RielBase):
         self.assertEqual((gui.ANCHO_DEFECTO, gui.ALTO_DEFECTO), (1016, 700))
         self.assertEqual(tuple(frame.GetSize()), (1016, 700))
         self.assertEqual(tuple(frame.GetMinSize()), (640, 480))
+
+    def test_p3_el_contenedor_es_barra_de_herramientas_secciones(self):
+        frame = self._ventana()
+        contenedor = frame._riel.contenedor
+        self.assertFalse(contenedor.AcceptsFocus())
+        accesible = contenedor.GetAccessible()
+        self.assertIsNotNone(accesible)
+        self.assertEqual(accesible.GetName(wx.ACC_SELF),
+                         (wx.ACC_OK, "Secciones"))
+        self.assertEqual(accesible.GetRole(wx.ACC_SELF),
+                         (wx.ACC_OK, wx.ROLE_SYSTEM_TOOLBAR))
 
 
 class TestRielComandos(RielBase):
@@ -307,16 +339,25 @@ class TestRielComandos(RielBase):
 
 class TestRielTabYAncho(RielBase):
 
-    def test_p5_guy_tras_conectar_y_transmitir_y_botones_al_final(self):
+    def test_p1_la_columna_es_una_sola_parada_y_la_ultima_de_la_ventana(self):
+        from guyrapu.ui import riel_foco
         frame = self._ventana()
-        riel_obj = frame._riel
+        r = frame._riel
+        self.assertIsInstance(r.guy, riel_foco.Enfocable)
+        for boton in r.botones:
+            self.assertIsInstance(boton, riel_foco.Enfocable)
+        de_riel = self._nombres_riel(r)
         nombres = self._recorrido(frame)
-        guy = riel_obj.guy.GetName()
-        conectar = frame.btn_conectar.GetName()
-        directo = frame._boton_directo.boton.GetName()
-        self.assertEqual(nombres.index(guy), nombres.index(conectar) + 2)
-        self.assertEqual(nombres.index(guy), nombres.index(directo) + 1)
-        self.assertEqual(nombres[-6:], [b.GetName() for b in riel_obj.botones])
+        self.assertEqual([n for n in nombres if n in de_riel],
+                         [r.guy.GetName()])
+        self.assertEqual(nombres[-1], r.guy.GetName())
+        r.botones[1].SetFocus()
+        wx.Yield()
+        self.assertIs(r.foco.vigente(), r.botones[1])
+        nombres = self._recorrido(frame)
+        self.assertEqual([n for n in nombres if n in de_riel],
+                         [r.botones[1].GetName()])
+        self.assertEqual(nombres[-1], r.botones[1].GetName())
         frame._conectado = True
         frame.sesion.conexion_propia = True
         frame._mostrar_zona(True)
@@ -325,36 +366,145 @@ class TestRielTabYAncho(RielBase):
         frame._actualizar_boton_directo()
         wx.Yield()
         nombres = self._recorrido(frame)
-        guy = riel_obj.guy.GetName()
-        self.assertEqual(nombres[nombres.index(guy) - 1],
-                         frame._boton_directo.boton.GetName())
-        self.assertGreater(nombres.index(guy),
-                           nombres.index(frame.btn_conectar.GetName()))
-        self.assertEqual(nombres[-6:], [b.GetName() for b in riel_obj.botones])
+        self.assertEqual([n for n in nombres if n in de_riel],
+                         [r.botones[1].GetName()])
+        self.assertEqual(nombres[-1], r.botones[1].GetName())
 
-    def test_p6_se_esconde_bajo_879_y_vuelve_en_880_y_mueve_el_foco(self):
+    def test_p2_flechas_inicio_y_fin_en_la_columna(self):
+        frame = self._ventana()
+        r = frame._riel
+        guy, botones = r.guy, r.botones
+        guy.SetFocus()
+        wx.Yield()
+        self._tecla(frame, wx.WXK_DOWN)
+        self.assertIs(wx.Window.FindFocus(), botones[0])
+        self._tecla(frame, wx.WXK_RIGHT)
+        self.assertIs(wx.Window.FindFocus(), botones[1])
+        self._tecla(frame, wx.WXK_UP)
+        self.assertIs(wx.Window.FindFocus(), botones[0])
+        self._tecla(frame, wx.WXK_LEFT)
+        self.assertIs(wx.Window.FindFocus(), guy)
+        self._tecla(frame, wx.WXK_UP)
+        self.assertIs(wx.Window.FindFocus(), guy)
+        self._tecla(frame, wx.WXK_HOME)
+        self.assertIs(wx.Window.FindFocus(), guy)
+        self._tecla(frame, wx.WXK_END)
+        self.assertIs(wx.Window.FindFocus(), botones[-1])
+        self._tecla(frame, wx.WXK_DOWN)
+        self.assertIs(wx.Window.FindFocus(), botones[-1])
+        self._tecla(frame, wx.WXK_HOME)
+        self.assertIs(wx.Window.FindFocus(), guy)
+        botones[0].SetFocus()
+        wx.Yield()
+        self._tecla(frame, wx.WXK_DOWN, wx.MOD_CONTROL)
+        self.assertIs(wx.Window.FindFocus(), botones[0])
+        self._tecla(frame, wx.WXK_DOWN, wx.MOD_ALT)
+        self.assertIs(wx.Window.FindFocus(), botones[0])
+        self._tecla(frame, wx.WXK_DOWN, wx.MOD_SHIFT)
+        self.assertIs(wx.Window.FindFocus(), botones[0])
+
+    def test_p2_evt_char_hook_recibe_las_flechas_con_foco_real(self):
+        frame = self._ventana()
+        r = frame._riel
+        r.guy.SetFocus()
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), r.guy)
+        self._tecla(frame, wx.WXK_DOWN)
+        self.assertIs(wx.Window.FindFocus(), r.botones[0])
+
+    def test_p2_enter_y_espacio_siguen_abriendo_como_hoy(self):
+        frame = self._ventana()
+        r = frame._riel
+        boton = r.botones[0]
+        with mock.patch.object(frame._musica, "abrir_ventana") as abrir:
+            self._pulsar(boton)
+        abrir.assert_called_once_with()
+
+    def test_p5_tira_angosta_bajo_880_y_vuelve_en_880(self):
         frame = self._ventana()
         r = frame._riel
         d = frame.FromDIP
         frame.SetSize((879, 700))
         wx.Yield()
+        self.assertTrue(r.contenedor.IsShown())
         self.assertFalse(r.panel_guy.IsShown())
-        self.assertFalse(r.panel_secciones.IsShown())
-        self.assertEqual(r.ancho_visible(), 0)
+        self.assertTrue(r.panel_secciones.IsShown())
+        self.assertFalse(r.guy.IsShown())
+        self.assertFalse(r.estado.IsShown())
+        self.assertFalse(r.voz.IsShown())
+        self.assertEqual(r.ancho_visible(), d(56))
+        self.assertEqual(r.panel_secciones.GetSize().width, d(56))
+        self.assertEqual(r.contenedor.GetSize().width, d(56))
+        for boton in r.botones:
+            self.assertTrue(boton.IsShown())
+            self.assertTrue(getattr(boton, "_riel_estrecho", False))
+            self.assertEqual(boton.GetToolTipText(), boton.GetName())
+            self.assertEqual(boton.GetName(), boton.GetLabel())
+        de_riel = self._nombres_riel(r)
         nombres = self._recorrido(frame)
+        self.assertEqual([n for n in nombres if n in de_riel],
+                         [r.botones[0].GetName()])
         self.assertNotIn(r.guy.GetName(), nombres)
-        self.assertFalse(any(b.GetName() in nombres for b in r.botones))
         frame.SetSize((880, 700))
         wx.Yield()
         self.assertTrue(r.panel_guy.IsShown())
         self.assertTrue(r.panel_secciones.IsShown())
+        self.assertTrue(r.guy.IsShown())
+        self.assertTrue(r.estado.IsShown())
+        self.assertTrue(r.voz.IsShown())
         self.assertEqual(r.ancho_visible(), d(236))
-        r.botones[0].SetFocus()
+        self.assertEqual(r.panel_secciones.GetSize().width, d(236))
+        for boton in r.botones:
+            self.assertFalse(getattr(boton, "_riel_estrecho", False))
+            self.assertEqual(boton.GetToolTipText(), "")
+        r.guy.SetFocus()
         wx.Yield()
-        self.assertIs(wx.Window.FindFocus(), r.botones[0])
         frame.SetSize((879, 700))
         wx.Yield()
-        self.assertIs(wx.Window.FindFocus(), frame.txt_url)
+        self.assertIs(wx.Window.FindFocus(), r.botones[0])
+        r.botones[2].SetFocus()
+        wx.Yield()
+        frame.SetSize((880, 700))
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), r.botones[2])
+        frame.SetSize((879, 700))
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), r.botones[2])
+
+    def test_p5_la_tira_dibuja_solo_el_icono_centrado_de_22(self):
+        frame = self._ventana()
+        r = frame._riel
+        frame.SetSize((860, 700))
+        wx.Yield()
+        boton = r.botones[0]
+        dc, gc = mock.Mock(), mock.Mock()
+        piel_riel._dibujar_contenido(boton, dc, gc, wx.Size(40, 42))
+        dc.DrawBitmap.assert_called_once()
+        self.assertEqual(dc.DrawBitmap.call_args.args[1],
+                         (40 - boton.FromDIP(22)) // 2)
+        self.assertEqual(dc.DrawBitmap.call_args.args[2],
+                         (42 - boton.FromDIP(22)) // 2)
+        dc.DrawLabel.assert_not_called()
+
+    def test_p6_alto_contraste_tira_con_palabras_y_ancho_de_la_mas_larga(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            frame = self._ventana()
+            r = frame._riel
+            frame.SetSize((860, 700))
+            wx.Yield()
+            self.assertEqual(
+                [b.GetLabel() for b in r.botones],
+                ["Música", "OBS", "Interacción", "Descargas",
+                 "Inteligencia artificial", "Preferencias"])
+            self.assertGreater(r.ancho_visible(), frame.FromDIP(56))
+            for boton in r.botones:
+                self.assertFalse(hasattr(boton, "_pintar_skin"))
+                self.assertTrue(boton.IsShown())
+                self.assertGreaterEqual(
+                    boton.GetSize().width,
+                    boton.GetTextExtent(boton.GetLabel())[0])
+            self.assertGreaterEqual(
+                r.panel_secciones.GetSize().width, r.ancho_visible())
 
     def test_p8_claro_oscuro_y_alto_contraste(self):
         frame = self._ventana()
@@ -411,7 +561,11 @@ class TestRielGuy(RielBase):
         self._aplicar(frame, guy_mostrar=True)
         wx.Yield()
         self.assertTrue(guy.IsEnabled())
-        self.assertIn(guy.GetName(), self._recorrido(frame))
+        r.botones[0].SetFocus()
+        wx.Yield()
+        self._tecla(frame, wx.WXK_HOME)
+        self.assertIs(wx.Window.FindFocus(), guy)
+        self.assertEqual(r.foco.vigente(), guy)
         mapa = guy._dibujar_mapa(236, 212)
         self.assertNotEqual(mapa.ConvertToImage().GetData(),
                             esperada.ConvertToImage().GetData())
@@ -426,6 +580,26 @@ class TestRielGuy(RielBase):
         self._aplicar(frame, guy_mostrar=False)
         wx.Yield()
         self.assertIs(wx.Window.FindFocus(), frame.txt_url)
+
+    def test_p7_con_guy_oculto_la_columna_empieza_en_musica(self):
+        frame = self._ventana()
+        r = frame._riel
+        self._aplicar(frame, guy_mostrar=False)
+        wx.Yield()
+        self.assertFalse(r.guy.AcceptsFocusFromKeyboard())
+        self.assertEqual(r.foco.vigente(), r.botones[0])
+        de_riel = self._nombres_riel(r)
+        nombres = self._recorrido(frame)
+        self.assertEqual([n for n in nombres if n in de_riel],
+                         [r.botones[0].GetName()])
+        r.botones[0].SetFocus()
+        wx.Yield()
+        self._tecla(frame, wx.WXK_HOME)
+        self.assertIs(wx.Window.FindFocus(), r.botones[0])
+        self._tecla(frame, wx.WXK_UP)
+        self.assertIs(wx.Window.FindFocus(), r.botones[0])
+        self._tecla(frame, wx.WXK_DOWN)
+        self.assertIs(wx.Window.FindFocus(), r.botones[1])
 
     def test_p2_sin_guy_no_suena_no_se_mueve_ni_anuncia(self):
         anuncios, sonidos = [], []

@@ -34,6 +34,7 @@ from guyrapu.ui.menu_habilitado import habilitar, habilitar_varios
 from guyrapu.ui import atajos_captura, confirmar
 from guyrapu.ui import gui_cierre
 from guyrapu.ui import gui_construccion
+from guyrapu.ui import gui_regiones
 from guyrapu.ui import gui_sesion
 from guyrapu.ui import registro_wx
 from guyrapu.voice import escala_voz
@@ -72,11 +73,11 @@ PAG_CHAT = 0
 PAG_COMENTARIOS = 1
 
 # Regiones que recorre F6 / Shift+F6.
-REG_CONEXION = 0
-REG_CONTENIDO = 1
-REG_REPRODUCTOR = 2
-# Traductores: regiones que recorre F6 en la ventana principal.
-_NOMBRE_REGION = (N_("Conexión"), N_("Contenido"), N_("Reproductor"))
+REG_CONEXION = gui_regiones.REG_CONEXION
+REG_CONTENIDO = gui_regiones.REG_CONTENIDO
+REG_REPRODUCTOR = gui_regiones.REG_REPRODUCTOR
+REG_SECCIONES = gui_regiones.REG_SECCIONES
+_NOMBRE_REGION = gui_regiones._NOMBRE_REGION
 
 logger = diagnostico.obtener_logger(__name__)
 _OBS_COMPONENTES = frozenset(("obs_transmision", "obs_grabacion", "obs_escena"))
@@ -313,28 +314,10 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
     # ── Navegación de paneles ────────────────────────────────────────────────
 
     def _navegar_region(self, delta: int):
-        if not self._conectado:
-            self.txt_url.SetFocus()
-            anunciar(_("Conéctate primero para usar los paneles"))
-            return
-        self._region_idx = (self._region_idx + delta) % len(self._regiones)
-        self._ir_region(self._region_idx)
+        gui_regiones.navegar_region(self, delta)
 
     def _ir_region(self, idx: int):
-        if not (0 <= idx < len(self._regiones)):
-            return
-        if idx != REG_CONEXION and not self._conectado:
-            anunciar(_("Conéctate primero para usar los paneles"))
-            return
-        self._region_idx = idx
-        try:    self._regiones[idx]()
-        except Exception as exc: logger.debug("ir_region %d: %s", idx, exc)
-        nombre = _(_NOMBRE_REGION[idx])
-        if idx == REG_CONTENIDO:
-            # Traductores: región actual y pestaña al moverse con F6.
-            nombre = _("{region}: {pagina}").format(
-                region=nombre, pagina=self.nb.GetPageText(self.nb.GetSelection()))
-        anunciar(nombre)
+        gui_regiones.ir_region(self, idx)
 
     def _ir_lista(self):
         """Alt+L: foco directo a la lista de la pestaña actual (chat o comentarios)."""

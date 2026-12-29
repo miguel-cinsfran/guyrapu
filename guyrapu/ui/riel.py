@@ -9,7 +9,8 @@ import wx
 from guyrapu.capture import deteccion
 from guyrapu.core.idioma import _
 from guyrapu.ui import (
-    comando_interaccion, gui_menu, guy_en_la_app, menu_obs, riel_estado)
+    comando_interaccion, gui_menu, guy_en_la_app, menu_obs, riel_estado,
+    riel_foco, tema)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.guy.boton import BotonGuy
 from guyrapu.ui.skin import letra
@@ -18,9 +19,47 @@ from guyrapu.ui.tema import _T, _pintar
 from guyrapu.voice import sound_player as _snd
 
 ANCHO = 236
+ANCHO_TIRA = 56
 CORTE_OCULTO = 880
 ALTO_GUY_MIN = 160
 ALTO_GUY_MAX = 330
+
+
+class _PanelSinFoco(wx.Panel):
+    """Panel de la columna: sin foco propio y con sus hijos en el Tab."""
+
+    def _hay_foco_debajo(self):
+        return any(
+            hijo.IsShown() and hijo.IsEnabled()
+            and hijo.AcceptsFocusFromKeyboard()
+            for hijo in self.GetChildren())
+
+    def AcceptsFocus(self):
+        return False
+
+    def AcceptsFocusFromKeyboard(self):
+        return self._hay_foco_debajo()
+
+    def AcceptsFocusRecursively(self):
+        return self._hay_foco_debajo()
+
+
+class _AccesibleSecciones(wx.Accessible):
+    """Anuncia el contenedor de la columna como una barra de herramientas."""
+
+    def GetName(self, childId):
+        return (wx.ACC_OK, _("Secciones"))
+
+    def GetRole(self, childId):
+        return (wx.ACC_OK, wx.ROLE_SYSTEM_TOOLBAR)
+
+
+class _BotonGuy(riel_foco.Enfocable, BotonGuy):
+    pass
+
+
+class _BotonRiel(riel_foco.Enfocable, wx.Button):
+    pass
 
 
 def _sonar_guy(familia):
@@ -58,31 +97,43 @@ class Riel:
         self._frame = frame
         self._panel = panel
         self._d = panel.FromDIP
-        self._visible = True
+        self._en_tira = False
         self._situacion = None
         self._texto = None
         self._guy_texto = None
         self._voz_texto = None
         self._voz_mostrado = None
         self._guy_app = None
+        self._crear_contenedor()
         self._crear_guy()
         self._crear_secciones()
         riel_sizer = wx.BoxSizer(wx.VERTICAL)
         riel_sizer.Add(self.panel_guy, 0, wx.EXPAND)
         riel_sizer.Add(self.panel_secciones, 1, wx.EXPAND)
-        hs.Add(riel_sizer, 0, wx.EXPAND)
+        self.contenedor.SetSizer(riel_sizer)
+        hs.Add(self.contenedor, 0, wx.EXPAND)
         hs.Add(vs, 1, wx.EXPAND)
-        self.panel_guy.MoveAfterInTabOrder(frame._boton_directo.boton)
+        self.foco = riel_foco.GrupoFoco([self.guy] + self.botones)
+        self.foco.vincular(self.contenedor)
         panel.Bind(wx.EVT_SIZE, self._al_redimensionar)
 
+    def _crear_contenedor(self):
+        panel = _PanelSinFoco(self._panel, name="PanelRiel")
+        setattr(panel, piel_riel.MARCA, True)
+        _pintar(panel, bg=_T.rail)
+        panel.SetMinSize((self._d(ANCHO), -1))
+        self.contenedor = panel
+        self._accesible = _AccesibleSecciones()
+        panel.SetAccessible(self._accesible)
+
     def _crear_guy(self):
-        panel = wx.Panel(self._panel, name="PanelGuy")
+        panel = _PanelSinFoco(self.contenedor, name="PanelGuy")
         setattr(panel, piel_riel.MARCA, True)
         _pintar(panel, bg=_T.rail)
         panel.SetMinSize((self._d(ANCHO), -1))
         self.panel_guy = panel
         sizer = wx.BoxSizer(wx.VERTICAL)
-        self.guy = BotonGuy(
+        self.guy = _BotonGuy(
             panel, fondo=_T.rail, anunciar=anunciar,
             sonar=self._sonar_al_tocar,
             puede_sonar_solo=self._puede_sonar_solo,
@@ -152,7 +203,7 @@ class Riel:
         return self._guy_app.hablando() if self._guy_app is not None else False
 
     def _crear_secciones(self):
-        panel = wx.Panel(self._panel, name="PanelSecciones")
+        panel = _PanelSinFoco(self.contenedor, name="PanelSecciones")
         setattr(panel, piel_riel.MARCA, True)
         _pintar(panel, bg=_T.rail)
         panel.SetMinSize((self._d(ANCHO), -1))
@@ -186,8 +237,9 @@ class Riel:
         panel.SetMinSize((self._d(ANCHO), sizer.GetMinSize().height))
 
     def _nuevo_boton(self, panel, rotulo, icono, accion):
-        boton = wx.Button(panel, label=rotulo, name=rotulo)
+        boton = _BotonRiel(panel, label=rotulo, name=rotulo)
         boton._icono_riel = icono
+        boton._riel_estrecho = False
         boton.SetMinSize((-1, self._d(42)))
         boton.Bind(wx.EVT_BUTTON, lambda event, a=accion: a())
         return boton
@@ -196,7 +248,14 @@ class Riel:
         return (self._d(12) + self._textos.GetMinSize().height
                 + self._d(16))
 
+    def anclar_foco(self):
+        boton = self.foco.vigente()
+        if boton is not None:
+            boton.SetFocus()
+
     def ajustar_alto(self):
+        if self._en_tira:
+            return
         alto_panel = self._panel.GetClientSize().height
         if alto_panel <= 0:
             return
@@ -210,32 +269,57 @@ class Riel:
             self.panel_guy.SetMinSize(nuevo)
             self._panel.Layout()
 
-    def ancho_visible(self):
-        return self._d(ANCHO) if self._visible else 0
+    def _ancho_tira(self):
+        if not tema.ALTO_CONTRASTE:
+            return self._d(ANCHO_TIRA)
+        margen = 2 * self._d(8)
+        return max([self._d(ANCHO_TIRA)]
+                   + [b.GetBestSize().width + margen for b in self.botones])
 
-    def _en_riel(self, ventana):
-        for panel in (self.panel_guy, self.panel_secciones):
-            actual = ventana
-            while actual is not None:
-                if actual is panel:
-                    return True
-                actual = actual.GetParent()
-        return False
+    def ancho_visible(self):
+        return self._ancho_tira() if self._en_tira else self._d(ANCHO)
+
+    def _mostrar_tira(self, tira):
+        visible = not tira
+        self.panel_guy.Show(visible)
+        self.guy.Show(visible)
+        self.estado.Show(visible)
+        self.voz.Show(visible)
+        self.panel_secciones.Show(True)
+
+    def _aplicar_medidas(self, tira):
+        ancho = self.ancho_visible()
+        ancho_boton = max(1, ancho - 2 * self._d(8))
+        for boton in self.botones:
+            boton._riel_estrecho = tira
+            if tira:
+                boton.SetMinSize((ancho_boton, self._d(42)))
+                boton.SetToolTip(boton.GetName())
+            else:
+                boton.SetMinSize((-1, self._d(42)))
+                boton.UnsetToolTip()
+            boton.Refresh(False)
+        alto = self.panel_secciones.GetSizer().GetMinSize().height
+        self.panel_secciones.SetMinSize((ancho, alto))
+        if not tira:
+            self.panel_guy.SetMinSize((ancho,
+                                       self.panel_guy.GetMinSize().height))
+        self.contenedor.SetMinSize((ancho, -1))
 
     def ajustar_ancho(self, ancho):
-        visible = ancho >= self._d(CORTE_OCULTO)
-        if visible == self._visible:
+        tira = ancho < self._d(CORTE_OCULTO)
+        if tira == self._en_tira:
             return
-        if not visible:
-            foco = wx.Window.FindFocus()
-            if foco is not None and self._en_riel(foco):
-                self._frame.txt_url.SetFocus()
-        self._visible = visible
-        self.panel_guy.Show(visible)
-        self.panel_secciones.Show(visible)
+        foco = wx.Window.FindFocus()
+        a_musica = tira and foco is self.guy
+        self._en_tira = tira
+        self._mostrar_tira(tira)
+        self._aplicar_medidas(tira)
         self._panel.Layout()
-        if visible:
+        if not tira:
             self.ajustar_alto()
+        elif a_musica:
+            self.botones[0].SetFocus()
 
     def _al_redimensionar(self, evento):
         evento.Skip()

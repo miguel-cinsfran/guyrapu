@@ -6267,15 +6267,16 @@ class TestCableadoAnuncioAjuste(unittest.TestCase):
 
 
 class TestNombresRegion(unittest.TestCase):
-    # Pura, sin ventana: la tabla cubre las tres regiones y da el texto de hoy.
-    # Lo que se guarda y se compara sigue siendo el índice.
+    # Pura, sin ventana: la tabla cubre las cuatro regiones y da el texto de
+    # hoy. Lo que se guarda y se compara sigue siendo el índice.
 
-    def test_tabla_cubre_las_tres_regiones_con_el_texto_de_hoy(self):
+    def test_tabla_cubre_las_cuatro_regiones_con_el_texto_de_hoy(self):
         self.assertEqual(
             [gui._NOMBRE_REGION[gui.REG_CONEXION],
              gui._NOMBRE_REGION[gui.REG_CONTENIDO],
-             gui._NOMBRE_REGION[gui.REG_REPRODUCTOR]],
-            ["Conexión", "Contenido", "Reproductor"])
+             gui._NOMBRE_REGION[gui.REG_REPRODUCTOR],
+             gui._NOMBRE_REGION[gui.REG_SECCIONES]],
+            ["Conexión", "Contenido", "Reproductor", "Secciones"])
 
 
 class TestPseudoAnunciosGui(unittest.TestCase):

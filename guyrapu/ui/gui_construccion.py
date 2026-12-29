@@ -71,6 +71,7 @@ def construir(frame):
         lambda: frame.txt_url.SetFocus(),
         frame._foco_contenido,
         frame._rep_panel.anclar_foco,
+        frame._riel.anclar_foco,
     ]
 
     frame.sb = frame.CreateStatusBar(4, name="BarraEstado")

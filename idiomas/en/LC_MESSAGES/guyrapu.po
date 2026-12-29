@@ -22087,3 +22087,8 @@ msgstr "&New playlist…"
 #: guyrapu/ui/musica_regiones.py
 msgid "Reproducción"
 msgstr "Playback"
+
+#: guyrapu/ui/gui_regiones.py guyrapu/ui/riel.py
+msgid "Secciones"
+msgstr "Sections"
+

@@ -47,6 +47,7 @@ SUPERFICIES = {
     "guy/visitas.py": "principal",
     "gui_cierre.py": "principal",
     "gui_construccion.py": "principal",
+    "gui_regiones.py": "principal",
     "gui_mcp.py": "principal",
     "gui_sesion.py": "principal",
     "campo_enlace.py": "principal",
