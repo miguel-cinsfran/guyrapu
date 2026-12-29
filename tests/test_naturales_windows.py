@@ -223,6 +223,21 @@ class TestInstalar(BaseNaturales):
                           / "NaturalVoiceSAPIAdapter.dll"), argumentos)
         self.assertIn('mkdir "', argumentos)
 
+    def test_orden_elevada_deshace_todo_si_falla_despues_de_mkdir(self):
+        naturales_windows.instalar(
+            [self.dalia], al_pedir_permiso=self.permiso)
+        _ejecutable, argumentos, _espera = self.ejecutar.call_args.args
+        raiz_windows = Path(os.environ.get("SystemRoot", r"C:\Windows"))
+        reg64 = raiz_windows / "System32" / "regsvr32.exe"
+        reg32 = raiz_windows / "SysWOW64" / "regsvr32.exe"
+        dll64 = self.programa / "x64" / "NaturalVoiceSAPIAdapter.dll"
+        dll32 = self.programa / "x86" / "NaturalVoiceSAPIAdapter.dll"
+        deshacer = (
+            f'|| ("{reg64}" /s /u "{dll64}" & '
+            f'"{reg32}" /s /u "{dll32}" & '
+            f'rmdir /s /q "{self.programa}" & exit 1)')
+        self.assertIn(deshacer, argumentos)
+
     def test_rechaza_caracteres_que_cmd_interpreta(self):
         for caracter in '&|<>^%"':
             with self.subTest(caracter=caracter):
@@ -404,6 +419,31 @@ class TestInstalar(BaseNaturales):
         self.assertTrue(resultado.correcta, resultado.frase)
         self.assertEqual(vistos, ["retenido"])
 
+    def test_instalar_si_falla_con_carpeta_previa_dice_en_uso(self):
+        self.programa.mkdir(parents=True)
+        self.ejecutar.return_value = 1
+        resultado = naturales_windows.instalar(
+            [self.dalia], al_pedir_permiso=self.permiso)
+
+        self.assertFalse(resultado.correcta)
+        self.assertEqual(resultado.motivo, naturales_windows.EN_USO)
+        self.assertEqual(
+            resultado.frase,
+            "El adaptador de las voces naturales está en uso. Reinicia el "
+            "equipo y vuelve a intentarlo.")
+        self.escribir.assert_not_called()
+        self.assertFalse((self.voces_raiz / "Dalia").exists())
+
+    def test_instalar_si_falla_sin_carpeta_previa_no_dice_en_uso(self):
+        self.ejecutar.return_value = 1
+        resultado = naturales_windows.instalar(
+            [self.dalia], al_pedir_permiso=self.permiso)
+
+        self.assertFalse(resultado.correcta)
+        self.assertEqual(resultado.motivo, naturales_windows.FALLO)
+        self.assertIn("error", resultado.frase.lower())
+        self.assertNotEqual(resultado.motivo, naturales_windows.EN_USO)
+
     def test_adaptador_instalado_por_la_persona_no_se_toca(self):
         self.registrado.return_value = (
             self.raiz / "Program Files" / "Otro" / "x64"
@@ -474,7 +514,7 @@ class TestQuitar(BaseNaturales):
         self.assertTrue(carpeta.is_dir())
         self.borrar.assert_not_called()
 
-    def test_quitar_ultima_con_carpeta_en_uso_informa_reinicio(self):
+    def test_quitar_ultima_con_carpeta_en_uso_informa_archivos_de_programa(self):
         self._crear_voz(self.dalia)
         self.programa.mkdir(parents=True)
         self.registrado.return_value = (
@@ -489,7 +529,11 @@ class TestQuitar(BaseNaturales):
 
         self.assertTrue(resultado.correcta, resultado.frase)
         self.assertEqual(resultado.motivo, naturales_windows.ELIMINADO)
-        self.assertIn("reiniciar", resultado.frase.lower())
+        self.assertEqual(
+            resultado.frase,
+            "Las voces naturales se eliminaron. Una parte del adaptador está "
+            "en uso y sigue en la carpeta de la aplicación, «Guyrapu voces "
+            "naturales».")
         self.borrar.assert_called_once_with()
 
     def test_quitar_ultima_con_adaptador_ajeno_no_toca_adaptador_ni_config(self):

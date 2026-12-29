@@ -30,6 +30,7 @@ _CARACTERES_PROHIBIDOS = set('&|<>^%"')
 INSTALADO = "instalado"
 YA_ESTABA = "ya_estaba"
 ELIMINADO = "eliminado"
+EN_USO = "en_uso"
 NO_ESTABA = "no_estaba"
 CANCELADO = "cancelado"
 SIN_CONEXION = "sin_conexion"
@@ -188,7 +189,10 @@ def _orden(carpeta: Path, zip_adaptador: Path | None = None):
     if zip_adaptador is not None:
         p, z = str(carpeta), str(zip_adaptador)
         orden = (f'mkdir "{p}" & "{tar}" -xf "{z}" -C "{p}" && '
-                 f'"{reg64}" /s "{dll64}" && "{reg32}" /s "{dll32}"')
+                 f'"{reg64}" /s "{dll64}" && "{reg32}" /s "{dll32}" || '
+                 f'("{reg64}" /s /u "{dll64}" & '
+                 f'"{reg32}" /s /u "{dll32}" & '
+                 f'rmdir /s /q "{p}" & exit 1)')
     else:
         orden = (f'"{reg64}" /s /u "{dll64}" & '
                  f'"{reg32}" /s /u "{dll32}" & rmdir /s /q "{carpeta}"')
@@ -206,8 +210,9 @@ def _ejecutar_orden(ejecutable, argumentos, textos):
         return None, _fallo(inicio, FALLO)
 
 def _instalar_adaptador(zip_adaptador: Path, al_pedir_permiso) -> Resultado | None:
-    orden = _orden(
-        rutas_actualizacion.carpeta_programa_voces_naturales(), zip_adaptador)
+    carpeta = rutas_actualizacion.carpeta_programa_voces_naturales()
+    existia = carpeta.exists()
+    orden = _orden(carpeta, zip_adaptador)
     if orden is None:
         return _fallo(
             _("La ruta de las voces naturales tiene un carácter no permitido."),
@@ -238,6 +243,10 @@ def _instalar_adaptador(zip_adaptador: Path, al_pedir_permiso) -> Resultado | No
     logger.info("el instalador de las voces naturales terminó con código %s",
                 codigo)
     if codigo != 0:
+        if existia:
+            return _fallo(
+                _("El adaptador de las voces naturales está en uso. Reinicia "
+                  "el equipo y vuelve a intentarlo."), EN_USO)
         return _fallo(_("El instalador de las voces naturales terminó con un "
                         "error. Vuelve a intentarlo."), FALLO)
     return None
@@ -340,8 +349,9 @@ def _resultado_quitar(ajeno, queda_carpeta) -> Resultado:
         frase = _("Las voces naturales se eliminaron. El adaptador instalado "
                   "por otra vía no se tocó.")
     elif queda_carpeta:
-        frase = _("Las voces naturales se eliminaron. La carpeta del adaptador "
-                  "se terminará de borrar al reiniciar.")
+        frase = _("Las voces naturales se eliminaron. Una parte del adaptador "
+                  "está en uso y sigue en la carpeta de la aplicación, "
+                  "«Guyrapu voces naturales».")
     else:
         frase = _("Las voces naturales se eliminaron.")
     return _bien(frase, ELIMINADO)

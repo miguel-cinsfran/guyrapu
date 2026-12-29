@@ -22374,14 +22374,6 @@ msgstr ""
 "touched."
 
 #: guyrapu/core/naturales_windows.py
-msgid ""
-"Las voces naturales se eliminaron. La carpeta del adaptador se terminará de"
-" borrar al reiniciar."
-msgstr ""
-"The natural voices were removed. The adapter folder will finish being "
-"deleted on restart."
-
-#: guyrapu/core/naturales_windows.py
 msgid "Las voces naturales se eliminaron."
 msgstr "The natural voices were removed."
 
@@ -22396,4 +22388,18 @@ msgstr "The specified natural voices were not installed."
 #: guyrapu/core/naturales_windows.py
 msgid "No se pudieron eliminar las voces naturales. Vuelve a intentarlo."
 msgstr "Could not remove the natural voices. Try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"El adaptador de las voces naturales está en uso. Reinicia el equipo y "
+"vuelve a intentarlo."
+msgstr "The natural voices adapter is in use. Restart the computer and try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"Las voces naturales se eliminaron. Una parte del adaptador está en uso y "
+"sigue en la carpeta de la aplicación, «Guyrapu voces naturales»."
+msgstr ""
+"The natural voices were removed. Part of the adapter is in use and remains "
+"in the application folder, \"Guyrapu voces naturales\"."
 

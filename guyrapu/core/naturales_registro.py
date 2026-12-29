@@ -12,18 +12,23 @@ import os
 import winreg
 from pathlib import Path
 
+from guyrapu.core import rutas_actualizacion
+
 _CLAVE = r"Software\NaturalVoiceSAPIAdapter\Enumerator"
 _VALOR_CARPETA = "NarratorVoicePath"
 _VALOR_SIN_EDGE = "NoEdgeVoices"
 _NOMBRE_DLL = "naturalvoicesapiadapter.dll"
-_VISTAS = (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY)
-_FUENTES_TOKENS = (
-    (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Speech\Voices\Tokens"),
-    (winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Speech\Voices\Tokens"),
+_CLAVE_ENUMS = r"\Microsoft\Speech\Voices\TokenEnums"
+_FUENTES_ENUMS = (
+    (winreg.HKEY_LOCAL_MACHINE, "SOFTWARE" + _CLAVE_ENUMS),
+    (winreg.HKEY_CURRENT_USER, "Software" + _CLAVE_ENUMS),
+)
+_VISTAS = (
+    (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_64KEY),
+    (winreg.KEY_WOW64_32KEY, winreg.KEY_WOW64_32KEY),
 )
 _CLASES = (
-    (winreg.HKEY_CLASSES_ROOT, "CLSID", winreg.KEY_WOW64_64KEY),
-    (winreg.HKEY_CLASSES_ROOT, "CLSID", winreg.KEY_WOW64_32KEY),
+    (winreg.HKEY_CLASSES_ROOT, "CLSID"),
 )
 
 
@@ -61,8 +66,8 @@ def borrar():
         pass
 
 
-def _ruta_clsid(clsid):
-    for hive, subclave, vista in _CLASES:
+def _ruta_clsid(clsid, vista):
+    for hive, subclave in _CLASES:
         ruta_clave = f"{subclave}\\{clsid}\\InprocServer32"
         try:
             with winreg.OpenKey(
@@ -76,15 +81,15 @@ def _ruta_clsid(clsid):
     return None
 
 
-def _revisar_token(tokens, nombre):
+def _revisar_enumerador(enumeradores, nombre, vista):
     try:
-        with winreg.OpenKey(tokens, nombre) as token:
-            clsid, _tipo = winreg.QueryValueEx(token, "CLSID")
+        with winreg.OpenKey(enumeradores, nombre) as enumerador:
+            clsid, _tipo = winreg.QueryValueEx(enumerador, "CLSID")
     except OSError:
         return None
     if not isinstance(clsid, str):
         return None
-    ruta = _ruta_clsid(clsid)
+    ruta = _ruta_clsid(clsid, vista)
     if not ruta:
         return None
     ruta = os.path.expandvars(ruta).strip('"')
@@ -93,18 +98,19 @@ def _revisar_token(tokens, nombre):
     return Path(ruta)
 
 
-def _buscar_en_fuente(hive, subclave, vista):
+def _buscar_en_fuente(hive, subclave, vista_enums, vista_clases):
     try:
         with winreg.OpenKey(
-                hive, subclave, 0, winreg.KEY_READ | vista) as tokens:
+                hive, subclave, 0,
+                winreg.KEY_READ | vista_enums) as enumeradores:
             i = 0
             while True:
                 try:
-                    nombre = winreg.EnumKey(tokens, i)
+                    nombre = winreg.EnumKey(enumeradores, i)
                 except OSError:
                     break
                 i += 1
-                ruta = _revisar_token(tokens, nombre)
+                ruta = _revisar_enumerador(enumeradores, nombre, vista_clases)
                 if ruta is not None:
                     return ruta
     except OSError:
@@ -112,11 +118,30 @@ def _buscar_en_fuente(hive, subclave, vista):
     return None
 
 
+def _es_nuestra(ruta: Path) -> bool:
+    programa = os.path.normcase(os.path.abspath(
+        str(rutas_actualizacion.carpeta_programa_voces_naturales())))
+    ruta = os.path.normcase(os.path.abspath(str(ruta)))
+    return ruta.startswith(programa + os.sep)
+
+
 def adaptador_registrado():
-    """La biblioteca del adaptador registrada en SAPI, o None si no está."""
-    for vista in _VISTAS:
-        for hive, subclave in _FUENTES_TOKENS:
-            ruta = _buscar_en_fuente(hive, subclave, vista)
+    """La biblioteca del adaptador registrada, o None si no está.
+
+    Recorre los enumeradores de SAPI en las vistas de 64 y de 32 bits. Si
+    alguna vista apunta fuera de la carpeta de Guyrapu, esa ruta gana para
+    que el adaptador cuente como ajeno.
+    """
+    rutas = []
+    for vista_enums, vista_clases in _VISTAS:
+        for hive, subclave in _FUENTES_ENUMS:
+            ruta = _buscar_en_fuente(
+                hive, subclave, vista_enums, vista_clases)
             if ruta is not None:
-                return ruta
-    return None
+                rutas.append(ruta)
+    if not rutas:
+        return None
+    for ruta in rutas:
+        if not _es_nuestra(ruta):
+            return ruta
+    return rutas[0]
