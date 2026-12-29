@@ -224,6 +224,31 @@ class TestBarraMenus(unittest.TestCase):
         self.assertTrue(hay_texto, "no se ve texto claro en la barra")
         self.assertEqual(abajo - arriba, marco.FromDIP(37))
 
+    def test_p1_el_contenido_no_tapa_la_barra_ya_puesta(self):
+        for fija in (True, False):
+            with self.subTest(fija=fija):
+                marco = wx.Frame(None, title="Guyrapu", size=(520, 220))
+                self.addCleanup(destruir, marco)
+                marco._config = {"barra_de_menus_fija": fija}
+                barra = wx.MenuBar()
+                for titulo in _TITULOS:
+                    menu = wx.Menu()
+                    menu.Append(wx.ID_ANY, "&Uno")
+                    barra.Append(menu, titulo)
+                marco.SetMenuBar(barra)
+                barra.EnableTop(1, False)
+                marco.ShowWithoutActivating()
+                wx.Yield()
+                barra_escondida.instalar(marco)
+                barra_escondida.para(marco).mostrar()
+                wx.Yield()
+                abajo = _rect_barra(marco)[3]
+                contenido = (marco.ClientToScreen((0, 0)).y
+                             - marco.GetScreenPosition().y)
+                self.assertGreaterEqual(contenido, abajo)
+                self.assertFalse(barra.IsEnabledTop(1))
+                self.assertTrue(barra.IsEnabledTop(0))
+
     def test_p1_medida_de_cada_menu_con_texto_sin_ampersand(self):
         marco, _barra = self._marco()
         datos = barra_menus._MEDIDA()
@@ -288,6 +313,14 @@ class TestBarraMenus(unittest.TestCase):
                          _color(_T.rail))
         self.assertEqual(_color(barra_menus.color_texto(0)),
                          _color(_T.rail_t))
+
+    def test_p4_en_oscuro_no_queda_una_raya_clara_debajo(self):
+        tema.usar_paleta(True)
+        marco, _barra = self._marco()
+        imagen = _capturar(marco)
+        izq, _arriba, der, abajo = _rect_barra(marco)
+        for x in (izq + 4, (izq + der) // 2, der - 4):
+            self.assertEqual(_pixel(imagen, x, abajo), _color(_T.rail))
 
     def test_p5_con_alto_contraste_no_pinta_nada(self):
         marco, _barra = self._marco()

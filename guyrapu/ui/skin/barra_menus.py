@@ -23,6 +23,8 @@ from guyrapu.ui.tema import _T
 logger = diagnostico.obtener_logger(__name__)
 
 _WM_NCDESTROY = 0x0082
+_WM_NCPAINT = 0x0085
+_WM_NCACTIVATE = 0x0086
 _WM_UAHDRAWMENU = 0x0091
 _WM_UAHDRAWMENUITEM = 0x0092
 _WM_UAHMEASUREMENUITEM = 0x0094
@@ -95,6 +97,10 @@ _USER32.GetMenuBarInfo.restype = wintypes.BOOL
 _USER32.GetWindowRect.argtypes = [
     wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
 _USER32.GetWindowRect.restype = wintypes.BOOL
+_USER32.GetWindowDC.argtypes = [wintypes.HWND]
+_USER32.GetWindowDC.restype = wintypes.HDC
+_USER32.ReleaseDC.argtypes = [wintypes.HWND, wintypes.HDC]
+_USER32.ReleaseDC.restype = ctypes.c_int
 _USER32.FillRect.argtypes = [
     wintypes.HDC, ctypes.POINTER(wintypes.RECT), wintypes.HBRUSH]
 _USER32.FillRect.restype = ctypes.c_int
@@ -164,6 +170,28 @@ def atender(ventana, mensaje: int, lparam: int):
     except Exception as error:
         _anotar_fallo(ventana, error)
         return None
+
+
+def tapar_raya(ventana, hwnd: int, mensaje: int) -> None:
+    """Pinta del color de la barra la raya clara que Windows deja debajo.
+
+    La dibuja al final, después de los avisos de la barra.
+    """
+    if (mensaje not in (_WM_NCPAINT, _WM_NCACTIVATE) or tema.ALTO_CONTRASTE
+            or getattr(ventana, _FALLO, False)):
+        return
+    try:
+        rect = _rect_barra(ventana)
+        if rect is None or rect.bottom - rect.top <= 1:
+            return
+        rect.top = rect.bottom - 1
+        hdc = _USER32.GetWindowDC(hwnd)
+        try:
+            _rellenar(hdc, rect, _T.rail)
+        finally:
+            _USER32.ReleaseDC(hwnd, hdc)
+    except Exception as error:
+        _anotar_fallo(ventana, error)
 
 
 def _anotar_fallo(ventana, error) -> None:

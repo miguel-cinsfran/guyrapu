@@ -28,6 +28,7 @@ _SC_KEYMENU = 0xF100
 _ID_SUBCLASE = 0x1425
 _MF_BYPOSITION = 0x0400
 _MF_POPUP = 0x0010
+_MF_APAGADO = 0x0003
 
 _SUBCLASSPROC = ctypes.WINFUNCTYPE(
     ctypes.c_ssize_t, wintypes.HWND, wintypes.UINT,
@@ -40,6 +41,9 @@ _USER32.SetMenu.argtypes = [wintypes.HWND, wintypes.HMENU]
 _USER32.SetMenu.restype = wintypes.BOOL
 _USER32.GetMenuItemCount.argtypes = [wintypes.HMENU]
 _USER32.GetMenuItemCount.restype = ctypes.c_int
+_USER32.GetMenuState.argtypes = [
+    wintypes.HMENU, wintypes.UINT, wintypes.UINT]
+_USER32.GetMenuState.restype = wintypes.UINT
 _USER32.GetSubMenu.argtypes = [wintypes.HMENU, ctypes.c_int]
 _USER32.GetSubMenu.restype = wintypes.HMENU
 _USER32.GetMenuStringW.argtypes = [
@@ -73,11 +77,12 @@ def es_letra_de_menu(codigo: int, alt: bool, control: bool, shift: bool,
     return chr(codigo).lower() in {letra.lower() for letra in letras}
 
 
-def _forzar_medida(menu) -> None:
+def _forzar_medida(hwnd, menu) -> None:
     """Pide a Windows medir de nuevo la barra ya montada antes de la subclase.
 
     Volver a poner la misma etiqueta a cada menú lo obliga a mandar su
-    medida, sin cambiar lo que se ve ni lo que lee el lector.
+    medida, sin cambiar lo que se ve ni lo que lee el lector. Sacar la barra
+    y ponerla después le hace lugar: si no, el contenido tapa su mitad.
     """
     cantidad = _USER32.GetMenuItemCount(menu)
     for indice in range(max(0, cantidad)):
@@ -87,8 +92,13 @@ def _forzar_medida(menu) -> None:
         buffer = ctypes.create_unicode_buffer(256)
         _USER32.GetMenuStringW(
             menu, indice, buffer, len(buffer), _MF_BYPOSITION)
+        apagado = _USER32.GetMenuState(
+            menu, indice, _MF_BYPOSITION) & _MF_APAGADO
         _USER32.ModifyMenuW(
-            menu, indice, _MF_BYPOSITION | _MF_POPUP, submenu, buffer.value)
+            menu, indice, _MF_BYPOSITION | _MF_POPUP | apagado, submenu,
+            buffer.value)
+    _USER32.SetMenu(hwnd, None)
+    _USER32.SetMenu(hwnd, menu)
 
 
 def _letras_de_barra(barra) -> set[str]:
@@ -131,7 +141,7 @@ class BarraEscondida:
         else:
             menu = _USER32.GetMenu(hwnd)
             if menu:
-                _forzar_medida(menu)
+                _forzar_medida(hwnd, menu)
         ventana.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
 
     def _llamar(self, hwnd, mensaje, wparam, lparam,
@@ -152,8 +162,11 @@ class BarraEscondida:
         except Exception:
             logger.exception("Fallo al atender la barra de menús")
         try:
-            return _COMCTL32.DefSubclassProc(
+            resultado = _COMCTL32.DefSubclassProc(
                 hwnd, mensaje, wparam, lparam)
+            if not self.escondida:
+                barra_menus.tapar_raya(self.ventana, hwnd, mensaje)
+            return resultado
         finally:
             if mensaje == _WM_NCDESTROY:
                 _BARRAS.pop(hwnd, None)
