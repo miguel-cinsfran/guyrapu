@@ -1,0 +1,137 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Formato de los cuadros de solo lectura: estado y novedades.
+
+Su única razón para cambiar es cómo se ve ese texto. Los dos cuadros son
+`wx.TextCtrl` con `wx.TE_RICH2`, así NVDA los lee igual que antes.
+"""
+
+from __future__ import annotations
+
+import ctypes
+from ctypes import wintypes
+
+import wx
+
+from guyrapu.core import diagnostico
+from guyrapu.ui import tema, texto_de_cuadro
+from guyrapu.ui.skin import letra
+
+logger = diagnostico.obtener_logger(__name__)
+
+_EM_SETPARAFORMAT = 0x0400 + 71
+_PFM_SPACEAFTER = 0x00000080
+_PFM_LINESPACING = 0x00000100
+_LINE_SPACING_MULTIPLE = 5
+_TWIPS_POR_PUNTO = 20
+_INTERLINEADO = round(1.2 * _TWIPS_POR_PUNTO)
+_ESPACIO_DESPUES = 6 * _TWIPS_POR_PUNTO
+_USER32 = None
+
+
+class _ParaFormat2(ctypes.Structure):
+    _fields_ = [
+        ("cbSize", wintypes.UINT),
+        ("dwMask", wintypes.DWORD),
+        ("wNumbering", wintypes.WORD),
+        ("wEffects", wintypes.WORD),
+        ("dxStartIndent", wintypes.LONG),
+        ("dxRightIndent", wintypes.LONG),
+        ("dxOffset", wintypes.LONG),
+        ("wAlignment", wintypes.WORD),
+        ("cTabCount", ctypes.c_short),
+        ("rgxTabs", wintypes.LONG * 32),
+        ("dySpaceBefore", wintypes.LONG),
+        ("dySpaceAfter", wintypes.LONG),
+        ("dyLineSpacing", wintypes.LONG),
+        ("sStyle", ctypes.c_short),
+        ("bLineSpacingRule", ctypes.c_ubyte),
+        ("bOutlineLevel", ctypes.c_ubyte),
+        ("wShadingWeight", wintypes.WORD),
+        ("wShadingStyle", wintypes.WORD),
+        ("wNumberingStart", wintypes.WORD),
+        ("wNumberingStyle", wintypes.WORD),
+        ("wNumberingTab", wintypes.WORD),
+        ("wBorderSpace", wintypes.WORD),
+        ("wBorderWidth", wintypes.WORD),
+        ("wBorders", wintypes.WORD),
+    ]
+
+
+def _user32():
+    global _USER32
+    if _USER32 is None:
+        _USER32 = ctypes.WinDLL("user32", use_last_error=True)
+    return _USER32
+
+
+def _enviar(control, mensaje, wparam, lparam):
+    user32 = _user32()
+    user32.SendMessageW.argtypes = [
+        wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p]
+    user32.SendMessageW.restype = ctypes.c_ssize_t
+    return int(user32.SendMessageW(
+        control.GetHandle(), mensaje, wparam, lparam))
+
+
+def _color(rol):
+    if tema.ALTO_CONTRASTE:
+        return wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT)
+    return getattr(tema._T, rol)
+
+
+def _atributo(pixeles, negrita, color):
+    atributo = wx.TextAttr()
+    atributo.SetFont(letra.fuente(pixeles, negrita))
+    atributo.SetTextColour(color)
+    return atributo
+
+
+def _al_principio(control):
+    control.SetInsertionPoint(0)
+    try:
+        control.ShowPosition(0)
+    except Exception as error:
+        logger.debug("no se pudo llevar el texto al principio: %s", error)
+
+
+def _parrafo_de_novedades(control):
+    formato = _ParaFormat2()
+    formato.cbSize = ctypes.sizeof(formato)
+    formato.dwMask = _PFM_LINESPACING | _PFM_SPACEAFTER
+    formato.dySpaceAfter = _ESPACIO_DESPUES
+    formato.dyLineSpacing = _INTERLINEADO
+    formato.bLineSpacingRule = _LINE_SPACING_MULTIPLE
+    control.SetSelection(0, len(control.GetValue()))
+    try:
+        _enviar(control, _EM_SETPARAFORMAT, 0, ctypes.addressof(formato))
+    finally:
+        control.SetInsertionPoint(0)
+
+
+def estado(control, texto) -> None:
+    """La primera frase en 24 negrita y el resto debajo en 16 con `dim`."""
+    principal, resto = texto_de_cuadro.partir(texto or "")
+    if principal and resto:
+        visible = principal + "\n" + resto
+    else:
+        visible = principal or resto
+    control.SetValue(visible)
+    if visible:
+        control.SetStyle(
+            0, len(visible), _atributo(16, False, _color("dim")))
+        if principal:
+            control.SetStyle(
+                0, len(principal), _atributo(24, True, _color("text")))
+    _al_principio(control)
+
+
+def novedades(control, texto) -> None:
+    """16 con `text`, interlineado de 1,2 y 6 puntos después de cada párrafo."""
+    visible = texto or ""
+    control.SetValue(visible)
+    if visible:
+        control.SetStyle(
+            0, len(visible), _atributo(16, False, _color("text")))
+        _parrafo_de_novedades(control)
+    _al_principio(control)

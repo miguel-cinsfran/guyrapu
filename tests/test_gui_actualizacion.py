@@ -48,6 +48,9 @@ class TestDialogoActualizacion(unittest.TestCase):
         dialogo = self._dialogo()
         dialogo.ofrecer_accion("&Instalar", lambda: None)
         self.assertEqual(dialogo.btn_accion.GetName(), "Instalar")
+        dialogo.etiqueta_cerrar("&Recordármelo la próxima vez")
+        self.assertGreaterEqual(dialogo.btn_cerrar.GetMinSize().width,
+                                dialogo.btn_cerrar.GetBestSize().width)
         dialogo.etiqueta_cerrar("&Más tarde")
         self.assertEqual(dialogo.btn_cerrar.GetName(), "Más tarde")
 
@@ -62,7 +65,8 @@ class TestDialogoActualizacion(unittest.TestCase):
     def test_orden_de_tab(self):
         dialogo = self._dialogo()
         self.assertEqual(
-            list(dialogo.panel.GetChildren()),
+            [hijo for hijo in dialogo.panel.GetChildren()
+             if hijo is not dialogo.estampa],
             [dialogo.txt_estado, dialogo.gauge, dialogo.txt_notas,
              dialogo.btn_accion, dialogo.btn_cerrar])
 
@@ -234,7 +238,8 @@ class TestReajuste(unittest.TestCase):
 
     def _orden_tab(self, dialogo):
         self.assertEqual(
-            list(dialogo.panel.GetChildren()),
+            [hijo for hijo in dialogo.panel.GetChildren()
+             if hijo is not dialogo.estampa],
             [dialogo.txt_estado, dialogo.gauge, dialogo.txt_notas,
              dialogo.btn_accion, dialogo.btn_cerrar])
 
@@ -289,13 +294,243 @@ class TestDisenioComun(unittest.TestCase):
         self.assertEqual(
             cliente.width - max(b.GetPosition().x + b.GetSize().width
                                 for b in botones),
-            formulario.MARGEN)
+            24)
         self.assertEqual(
             cliente.height - (botones[0].GetPosition().y
                               + botones[0].GetSize().height),
-            formulario.MARGEN)
+            24)
         self.assertEqual(cuadro.btn_accion.GetBackgroundColour(),
                          tema._T.primary)
+
+
+@unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
+class TestAcabado(unittest.TestCase):
+    """Acabado de la ventana real y mostrada."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _dialogo(self, con_novedades=True):
+        dialogo = actualizacion.DialogoActualizacion(
+            None, "Actualizar algo", con_novedades=con_novedades)
+        self.addCleanup(destruir, dialogo)
+        return dialogo
+
+    def _mostrar(self, dialogo):
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        wx.Yield()
+        dialogo.Layout()
+        wx.Yield()
+        return dialogo
+
+    def _fuera_del_panel(self, dialogo):
+        area = dialogo.panel.GetClientSize()
+        fuera = []
+        for control in dialogo.panel.GetChildren():
+            if not control.IsShown():
+                continue
+            pos = control.GetPosition()
+            tam = control.GetSize()
+            if (pos.x < 0 or pos.y < 0
+                    or pos.x + tam.width > area.width
+                    or pos.y + tam.height > area.height):
+                fuera.append(control.GetName() or type(control).__name__)
+        return fuera
+
+    def test_ventana_fija_de_860_por_560_y_380_sin_novedades(self):
+        cuadro = self._dialogo()
+        self.assertEqual(cuadro.GetClientSize(), wx.Size(860, 560))
+        corto = self._dialogo(con_novedades=False)
+        self.assertEqual(corto.GetClientSize(), wx.Size(860, 380))
+        self._mostrar(cuadro)
+        cuadro.notas("Una novedad.")
+        cuadro.ofrecer_accion("&Descargar e instalar", lambda: None)
+        cuadro.Layout()
+        wx.Yield()
+        self.assertEqual(cuadro.GetClientSize(), wx.Size(860, 560))
+
+    def test_p2_la_barra_se_ve_solo_con_avance_parcial_y_no_corre_nada(self):
+        dialogo = self._dialogo()
+        dialogo.notas("Una novedad.")
+        dialogo.ofrecer_accion("&Descargar e instalar", lambda: None)
+        self._mostrar(dialogo)
+        self.assertFalse(dialogo.gauge.IsShown())
+        tamano = dialogo.GetSize()
+        quietos = (dialogo.txt_estado, dialogo.txt_notas,
+                   dialogo.btn_accion, dialogo.btn_cerrar)
+        posiciones = [control.GetPosition() for control in quietos]
+
+        dialogo.progreso(42)
+        dialogo.Layout()
+        wx.Yield()
+        self.assertTrue(dialogo.gauge.IsShown())
+        self.assertEqual(dialogo.GetSize(), tamano)
+        self.assertEqual(
+            [control.GetPosition() for control in quietos], posiciones)
+
+        dialogo.progreso(100)
+        dialogo.Layout()
+        wx.Yield()
+        self.assertFalse(dialogo.gauge.IsShown())
+        self.assertEqual(dialogo.GetSize(), tamano)
+        self.assertEqual(
+            [control.GetPosition() for control in quietos], posiciones)
+
+        dialogo.progreso(0)
+        dialogo.Layout()
+        wx.Yield()
+        self.assertFalse(dialogo.gauge.IsShown())
+
+        for valor in (1, 99):
+            dialogo.progreso(valor)
+            dialogo.Layout()
+            wx.Yield()
+            self.assertTrue(dialogo.gauge.IsShown(), valor)
+
+        dialogo.progreso(None)
+        dialogo.Layout()
+        wx.Yield()
+        self.assertTrue(dialogo.gauge.IsShown())
+        self.assertEqual(
+            [control.GetPosition() for control in quietos], posiciones)
+
+    def test_p3_novedades_sin_borde_ocupan_el_lugar_y_siguen_a_la_vista(self):
+        dialogo = self._dialogo()
+        self._mostrar(dialogo)
+        texto = "\n".join([
+            "- Corrige la lectura del chat",
+            "- Mejora la voz",
+            "- Suma atajos",
+            "- Arregla descargas",
+            "- Actualiza yt-dlp",
+            "- Evita un cierre inesperado",
+        ])
+        esperado = actualizacion.notas_legibles(texto)
+        dialogo.notas(texto)
+        dialogo.ofrecer_accion("&Descargar e instalar", lambda: None)
+        dialogo.Layout()
+        wx.Yield()
+        self.assertTrue(dialogo.txt_notas.IsShown())
+        self.assertEqual(dialogo.txt_notas.GetValue(), esperado)
+        self.assertEqual(esperado.count("\n"), 5)
+        self.assertTrue(getattr(dialogo.txt_notas, "_sin_borde", False))
+        self.assertTrue(getattr(dialogo.txt_estado, "_sin_borde", False))
+        self.assertEqual(
+            dialogo.txt_estado.GetPosition().x,
+            dialogo.gauge.GetPosition().x)
+        alto = dialogo.txt_notas.GetSize().height
+        self.assertGreater(alto, 3 * dialogo.txt_notas.GetCharHeight())
+        self.assertLess(
+            dialogo.txt_notas.GetPosition().y + alto,
+            dialogo.btn_cerrar.GetPosition().y)
+        self.assertEqual(self._fuera_del_panel(dialogo), [])
+
+        dialogo.progreso(42)
+        dialogo.avance("Descargando la versión 1.2.3: 42 por ciento")
+        dialogo.Layout()
+        wx.Yield()
+        self.assertTrue(dialogo.txt_notas.IsShown())
+        self.assertEqual(dialogo.txt_notas.GetValue(), esperado)
+        self.assertEqual(dialogo.txt_notas.GetSize().height, alto)
+        self.assertEqual(self._fuera_del_panel(dialogo), [])
+
+    def test_p4_franja_a_la_izquierda_entera_y_sin_foco_ni_nombre(self):
+        dialogo = self._dialogo()
+        self._mostrar(dialogo)
+        self.assertIsNotNone(dialogo.estampa)
+        self.assertEqual(dialogo.estampa.GetSize().width, 260)
+        self.assertEqual(
+            dialogo.estampa.GetSize().height,
+            dialogo.panel.GetClientSize().height)
+        self.assertEqual(dialogo.estampa.GetName(), "")
+        self.assertFalse(dialogo.estampa.AcceptsFocus())
+        self.assertFalse(dialogo.estampa.AcceptsFocusFromKeyboard())
+        self.assertFalse(dialogo.estampa.AcceptsFocusRecursively())
+
+    def test_p5_botones_abajo_a_la_derecha_y_su_texto_entra(self):
+        dialogo = self._dialogo()
+        dialogo.notas("Una novedad.")
+        dialogo.ofrecer_accion("&Descargar e instalar", lambda: None)
+        self._mostrar(dialogo)
+        area = dialogo.GetClientSize()
+        cambios = (
+            ("&Descargar e instalar", "&Cerrar"),
+            ("&Instalar y reiniciar", "&Más tarde"),
+            ("&Abrir página", "&Cerrar"),
+        )
+        for etiqueta_accion, etiqueta_cierre in cambios:
+            with self.subTest(accion=etiqueta_accion,
+                              cierre=etiqueta_cierre):
+                dialogo.ofrecer_accion(etiqueta_accion, lambda: None)
+                dialogo.etiqueta_cerrar(etiqueta_cierre)
+                dialogo.Layout()
+                wx.Yield()
+                botones = (dialogo.btn_accion, dialogo.btn_cerrar)
+                self.assertEqual(
+                    len({boton.GetPosition().y for boton in botones}), 1)
+                self.assertLess(botones[0].GetPosition().x,
+                                botones[1].GetPosition().x)
+                self.assertEqual(
+                    area.width - max(
+                        boton.GetPosition().x + boton.GetSize().width
+                        for boton in botones),
+                    24)
+                self.assertEqual(
+                    area.height - (
+                        botones[1].GetPosition().y
+                        + botones[1].GetSize().height),
+                    24)
+                for boton in botones:
+                    dc = wx.ClientDC(boton)
+                    dc.SetFont(boton.GetFont())
+                    texto = wx.Control.RemoveMnemonics(boton.GetLabel())
+                    self.assertGreater(
+                        boton.GetSize().width,
+                        dc.GetTextExtent(texto).x, texto)
+                self.assertEqual(self._fuera_del_panel(dialogo), [])
+
+    def test_avance_cambia_el_estado_con_formato_sin_anunciar_ni_sonar(self):
+        dialogo = self._dialogo()
+        with mock.patch.object(actualizacion, "anunciar") as anunciar, \
+                mock.patch.object(
+                    espera_sonora.sound_player, "reproducir") as sonar:
+            dialogo.estado("Buscando la última versión.")
+            dialogo.progreso(100)
+            sonar.reset_mock()
+            with mock.patch.object(
+                    actualizacion.texto_vestido, "estado",
+                    wraps=actualizacion.texto_vestido.estado) as formatear:
+                dialogo.avance("Primera frase. Segunda frase.")
+            anunciar.assert_called_once_with(
+                "Buscando la última versión.")
+        formatear.assert_called_once_with(
+            dialogo.txt_estado, "Primera frase. Segunda frase.")
+        self.assertEqual(dialogo.txt_estado.GetValue(),
+                         "Primera frase.\nSegunda frase.")
+        sonar.assert_not_called()
+        self.assertFalse(dialogo._espera._timer.IsRunning())
+
+    def test_p7_alto_contraste_sin_franja_y_colores_del_sistema(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            dialogo = self._dialogo()
+            self._mostrar(dialogo)
+            self.assertIsNone(dialogo.estampa)
+            self.assertNotIn(
+                "EstampaGuy",
+                [type(hijo).__name__
+                 for hijo in dialogo.panel.GetChildren()])
+            dialogo.avance("Primera frase. Segunda frase.")
+            dialogo.notas("Una novedad.\nOtra novedad.")
+            sistema = wx.SystemSettings.GetColour(
+                wx.SYS_COLOUR_WINDOWTEXT)
+            for control in (dialogo.txt_estado, dialogo.txt_notas):
+                with self.subTest(control=control.GetName()):
+                    atributo = wx.TextAttr()
+                    self.assertTrue(control.GetStyle(0, atributo))
+                    self.assertEqual(atributo.GetTextColour(), sistema)
+                    self.assertEqual(
+                        control.GetForegroundColour(), sistema)
 
 
 if __name__ == "__main__":

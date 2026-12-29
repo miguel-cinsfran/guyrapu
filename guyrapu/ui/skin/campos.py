@@ -13,6 +13,9 @@ from guyrapu.ui.skin import desplazamiento, letra, lienzo
 from guyrapu.ui.tema import _T
 
 _USER32 = None
+MARCA_SIN_BORDE = "_sin_borde"
+MARGEN_X = 10
+MARGEN_Y = 7
 
 
 class _InfoCombo(ctypes.Structure):
@@ -92,6 +95,8 @@ def _registrar_marco(padre) -> None:
                 continue
             rect = control.GetRect()
             foco = control.HasFocus()
+            if getattr(control, MARCA_SIN_BORDE, False) and not foco:
+                continue
             solo_lectura = _solo_lectura(control)
             lienzo.redondo(
                 gc, rect.x - dx, rect.y - dy,
@@ -200,7 +205,7 @@ def medir_campo(w) -> None:
             visible = max(w.FromDIP(36),
                           w.GetCharHeight() + 2 * w.FromDIP(2))
             alto = visible - 2 * w.FromDIP(7)
-        enmarcar(w, 10, 7, alto=alto)
+        enmarcar(w, MARGEN_X, MARGEN_Y, alto=alto)
         if w.IsMultiLine():
             desplazamiento.vigilar(w)
     except Exception as exc:

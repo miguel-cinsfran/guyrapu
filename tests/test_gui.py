@@ -4487,6 +4487,9 @@ class TestActualizarYtdlp(unittest.TestCase):
             self.estados.append(texto)
             self.anuncios.append(texto)
 
+        def avance(self, texto):
+            self.textos_sin_anunciar.append(texto)
+
         def terminar_espera(self, sonido):
             self.sonido_final = sonido
 
@@ -4514,7 +4517,7 @@ class TestActualizarYtdlp(unittest.TestCase):
             hilo.nombre = nombre
             return hilo
 
-        def fabrica(padre, titulo):
+        def fabrica(padre, titulo, con_novedades=True):
             ventana = self.VentanaFalsa(padre, titulo)
             ventanas.append(ventana)
             return ventana

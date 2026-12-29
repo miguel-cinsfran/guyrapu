@@ -15,15 +15,37 @@ def _registrar(nombre, clase, variante, armar):
     MUESTRAS.append((nombre, clase, variante, armar))
 
 
+PUNTOS_DE_NOVEDADES = "\n".join((
+    "- Corrige la lectura del chat de YouTube.",
+    "- Mejora la voz y sus pausas.",
+    "- Suma atajos para la cola.",
+    "- Arregla la descarga de yt-dlp.",
+    "- Recuerda el tamaño de la letra del chat.",
+    "- Evita un cierre inesperado al salir.",
+))
+
+
 def _actualizacion(datos):
     from guyrapu.ui import gui_actualizacion
 
     cuadro = gui_actualizacion.DialogoActualizacion(
         None, "Hay una versión nueva")
-    cuadro.estado("Descargando la versión 1.2.3…")
-    cuadro.notas("Versión 1.2.3\nCorrige la lectura del chat y mejora la voz.")
-    cuadro.progreso(65)
-    cuadro.ofrecer_accion("&Descargar", lambda: None)
+    cuadro.estado("Hay una versión nueva, la 1.2.3. La instalada es la "
+                  "1.1.0. La descarga pesa 12 MB.")
+    cuadro.notas(PUNTOS_DE_NOVEDADES)
+    cuadro.progreso(100)
+    cuadro.ofrecer_accion("&Descargar e instalar", lambda: None)
+    return cuadro
+
+
+def _actualizacion_bajando(datos):
+    from guyrapu.ui import gui_actualizacion
+
+    cuadro = gui_actualizacion.DialogoActualizacion(
+        None, "Hay una versión nueva")
+    cuadro.estado("Descargando la versión 1.2.3: 42 por ciento.")
+    cuadro.notas(PUNTOS_DE_NOVEDADES)
+    cuadro.progreso(42)
     return cuadro
 
 
@@ -129,6 +151,8 @@ def _redactar(datos):
 
 _registrar("actualizacion", "DialogoActualizacion", "con_datos",
            _actualizacion)
+_registrar("actualizacion_bajando", "DialogoActualizacion", "bajando",
+           _actualizacion_bajando)
 _registrar("agregar_captura", "DialogoAgregarCaptura", "con_datos",
            _agregar_captura)
 _registrar("elegir_destino", "DialogoElegirDestino", "con_datos",

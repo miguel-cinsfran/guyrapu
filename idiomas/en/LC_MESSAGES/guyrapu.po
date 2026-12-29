@@ -21906,3 +21906,9 @@ msgstr "Voice"
 msgid "Pulsa la combinación"
 msgstr "Press the shortcut"
 
+#. Traductores: {megas} es el peso de la descarga en megabytes.
+#: guyrapu/ui/gui_actualizacion.py
+#, python-brace-format
+msgid "La descarga pesa {megas} MB."
+msgstr "The download is {megas} MB."
+

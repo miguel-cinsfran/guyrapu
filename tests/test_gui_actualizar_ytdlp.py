@@ -55,6 +55,9 @@ class VentanaFalsa:
     def estado(self, texto):
         self.estados.append(texto)
 
+    def avance(self, texto):
+        self.valores.append(texto)
+
     def terminar_espera(self, sonido):
         self.sonidos_finales.append(sonido)
 
@@ -82,9 +85,10 @@ class TestVentanaYtdlp(unittest.TestCase):
         from guyrapu.downloads import ytdlp_actualizar
         ventanas = []
 
-        def fabrica(padre, titulo):
+        def fabrica(padre, titulo, con_novedades=True):
             ventana = VentanaFalsa()
             ventana.titulo = titulo
+            ventana.con_novedades = con_novedades
             ventanas.append(ventana)
             return ventana
 
@@ -108,6 +112,7 @@ class TestVentanaYtdlp(unittest.TestCase):
             _frame, ventana = self._abrir(actualizar)
         self.assertTrue(ventana.mostrada)
         self.assertEqual(ventana.titulo, "[¡Actualizar yt-dlp!]")
+        self.assertFalse(ventana.con_novedades)
         self.assertEqual(ventana.estados[0],
                          "[¡Buscando la última versión de yt-dlp.!]")
         self.assertIn("[¡yt-dlp ya está actualizado, versión 1.0.!]",
@@ -126,8 +131,8 @@ class TestVentanaYtdlp(unittest.TestCase):
         self.assertIn("[¡Hay una versión nueva de yt-dlp, la 2.0. "
                       "Descargando.!]", ventana.estados)
         self.assertIn(40, ventana.progresos)
-        self.assertIn("[¡Descargando yt-dlp: 40 por ciento!]",
-                      ventana.valores)
+        self.assertEqual(
+            ventana.valores, ["[¡Descargando yt-dlp: 40 por ciento!]"])
 
     def test_segunda_apertura_enfoca_la_ya_abierta(self):
         def actualizar(avisar=None, progreso=None, cancelar=None):

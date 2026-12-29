@@ -16,36 +16,69 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.actualizacion import notas_legibles
 from guyrapu.core.idioma import _
-from guyrapu.ui import formulario, paleta, tema
+from guyrapu.core.version_legible import version_legible as _v
+from guyrapu.ui import formulario, paleta, preparar_pasos, tema, texto_vestido
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.espera_sonora import EsperaSonora
+from guyrapu.ui.guy import estampa
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
+from guyrapu.ui.skin import campos
 
 logger = diagnostico.obtener_logger(__name__)
 
 _SIN_TERMINAR = object()
+ANCHO = 860
+ALTO = 560
+ALTO_SIN_NOVEDADES = 380
+MARGEN = preparar_pasos.MARGEN
+ANCHO_FRANJA = estampa.ANCHO_FRANJA
+
+
+def texto_version_nueva(version_nueva, version_instalada, tamanio) -> str:
+    """Frase de versión nueva con el peso de la descarga si se sabe."""
+    texto = _("Hay una versión nueva, la {nueva}. La instalada es la {instalada}.").format(
+        nueva=_v(version_nueva), instalada=_v(version_instalada))
+    if tamanio is not None:
+        megas = round(tamanio / (1024 * 1024))
+        # Traductores: {megas} es el peso de la descarga en megabytes.
+        texto += " " + _("La descarga pesa {megas} MB.").format(megas=megas)
+    return texto
 
 
 class DialogoActualizacion(wx.Dialog):
     _espera_habilitada = True
     _espera_activa = False
 
-    def __init__(self, parent, titulo):
+    def __init__(self, parent, titulo, con_novedades=True):
         super().__init__(parent, title=titulo,
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
                          name="DialogoActualizacion")
         self._cerrado = False
         self._cancelado = threading.Event()
         self._accion = None
+        self._con_novedades = con_novedades
+        self.estampa = None
 
         panel = wx.Panel(self, name="PanelActualizacion")
         self.panel = panel
-        vs = wx.BoxSizer(wx.VERTICAL)
-        self._crear_estado_y_progreso(panel, vs)
-        self._crear_novedades(panel, vs)
-        self._crear_botones(panel, vs)
-
-        formulario.ajustar_tamano(self, panel, vs)
+        horizontal = wx.BoxSizer(wx.HORIZONTAL)
+        contenido = wx.BoxSizer(wx.VERTICAL)
+        self._crear_estado_y_progreso(panel, contenido)
+        self._crear_novedades(panel, contenido)
+        self._crear_botones(panel, contenido)
+        if not tema.ALTO_CONTRASTE:
+            self.estampa = estampa.EstampaGuy(panel)
+            self.estampa.SetMinSize((ANCHO_FRANJA, -1))
+            horizontal.Add(self.estampa, 0, wx.EXPAND)
+        horizontal.Add(contenido, 1, wx.EXPAND | wx.ALL, MARGEN)
+        panel.SetSizer(horizontal)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        self.SetSizer(marco)
+        alto = ALTO if con_novedades else ALTO_SIN_NOVEDADES
+        self.SetClientSize((ANCHO, alto))
+        panel.Layout()
+        self.Layout()
         paleta.pintar_ventana(self)
         self.Centre()
         self.btn_cerrar.Bind(wx.EVT_BUTTON, self._al_cerrar)
@@ -57,39 +90,41 @@ class DialogoActualizacion(wx.Dialog):
 
     def _crear_estado_y_progreso(self, panel, vs) -> None:
         self.txt_estado = wx.TextCtrl(
-            panel, value="", style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL,
+            panel, value="",
+            style=(wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL
+                   | wx.TE_RICH2),
             # Traductores: nombre del cuadro de estado.
             name=_("Estado"))
         self.txt_estado.SetMinSize(
-            (380, 3 * self.txt_estado.GetCharHeight() + 12))
+            (380, 4 * self.txt_estado.GetCharHeight() + 12))
+        setattr(self.txt_estado, campos.MARCA_SIN_BORDE, True)
         # Traductores: nombre del cuadro de estado.
         nombre_accesible(self.txt_estado, _("Estado"))
-        formulario.agregar_fila(vs, None, self.txt_estado)
+        vs.Add(self.txt_estado, 0, wx.EXPAND)
+        vs.AddSpacer(formulario.ENTRE_CASILLAS)
 
         # Traductores: nombre de la barra de progreso.
         self.gauge = wx.Gauge(panel, range=100, name=_("Progreso"))
         # Traductores: nombre de la barra de progreso.
         nombre_accesible(self.gauge, _("Progreso"))
-        formulario.agregar_fila(vs, None, self.gauge)
+        vs.Add(self.gauge, 0,
+               wx.EXPAND | wx.LEFT | wx.RIGHT | wx.RESERVE_SPACE_EVEN_IF_HIDDEN,
+               campos.MARGEN_X)
+        self.gauge.Hide()
         self._espera = EsperaSonora(self)
 
     def _crear_novedades(self, panel, vs) -> None:
         self.txt_notas = wx.TextCtrl(
-            panel, value="", style=wx.TE_MULTILINE | wx.TE_READONLY,
+            panel, value="",
+            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
             # Traductores: nombre del cuadro de novedades.
             name=_("Novedades"))
-        try:
-            ancho60 = 60 * self.txt_notas.GetCharWidth()
-        except Exception:
-            ancho60 = -1
-        try:
-            alto_notas = 12 * self.txt_notas.GetCharHeight() + 12
-        except Exception:
-            alto_notas = -1
-        self.txt_notas.SetMinSize((ancho60, alto_notas))
+        setattr(self.txt_notas, campos.MARCA_SIN_BORDE, True)
         # Traductores: nombre del cuadro de novedades.
         nombre_accesible(self.txt_notas, _("Novedades"))
-        formulario.agregar_fila(vs, None, self.txt_notas)
+        vs.Add(self.txt_notas, 1,
+               wx.EXPAND | wx.TOP | wx.RESERVE_SPACE_EVEN_IF_HIDDEN,
+               formulario.CONTROL_A_ETIQUETA)
         self.txt_notas.Hide()
 
     def _crear_botones(self, panel, vs) -> None:
@@ -120,12 +155,16 @@ class DialogoActualizacion(wx.Dialog):
         return resultado
 
     def estado(self, texto, sonido=_SIN_TERMINAR) -> None:
-        self.txt_estado.SetValue(texto)
+        texto_vestido.estado(self.txt_estado, texto)
         anunciar(texto)
         if sonido is _SIN_TERMINAR:
             self._empezar_espera()
         else:
             self.terminar_espera(sonido)
+
+    def avance(self, texto) -> None:
+        """Cambia el estado sin anunciar ni sonar."""
+        texto_vestido.estado(self.txt_estado, texto)
 
     def _empezar_espera(self) -> None:
         if not self._espera_habilitada or self._espera_activa:
@@ -140,50 +179,56 @@ class DialogoActualizacion(wx.Dialog):
 
     def progreso(self, porcentaje) -> None:
         if porcentaje is None:
+            self._mostrar_barra(True)
             self.gauge.Pulse()
             return
         valor = int(porcentaje)
         self.gauge.SetValue(valor)
+        self._mostrar_barra(1 <= valor <= 99)
         if valor in (0, 100):
             self.terminar_espera(None)
 
+    def _mostrar_barra(self, visible) -> None:
+        if self.gauge.IsShown() == visible:
+            return
+        self.gauge.Show(visible)
+        self._reajustar()
+
     def _reajustar(self) -> None:
-        # Reparte el espacio y agranda o achica la ventana a su contenido,
-        # para que todo control visible tenga alto mayor que cero y quede
-        # dentro del área cliente. No toca el foco ni re-centra: el foco lo
-        # dejan `ofrecer_accion` y `quitar_accion` como siempre.
         try:
             self.panel.Layout()
             self.Layout()
-        except Exception as error:
-            logger.debug("no se pudo repartir la ventana: %s", error)
-        try:
-            self.Fit()
-        except Exception as error:
-            logger.debug("no se pudo ajustar la ventana: %s", error)
-        try:
-            self.panel.Layout()
-            self.Layout()
+            # Al moverse los botones, Windows deja sin pintar parte del texto.
+            self.txt_notas.Refresh()
         except Exception as error:
             logger.debug("no se pudo repartir la ventana: %s", error)
 
     def notas(self, texto) -> None:
         limpio = notas_legibles(texto)
-        self.txt_notas.SetValue(limpio)
         if limpio:
             self.txt_notas.Show()
-            try:
-                self.txt_notas.SetInsertionPoint(0)
-                self.txt_notas.ShowPosition(0)
-            except Exception as error:
-                logger.debug("no se pudo llevar al inicio las novedades: %s", error)
         else:
             self.txt_notas.Hide()
+        texto_vestido.novedades(self.txt_notas, limpio)
         self._reajustar()
+
+    def _ajustar_botones(self) -> None:
+        botones = (self.btn_accion, self.btn_cerrar)
+        for boton in botones:
+            boton.InvalidateBestSize()
+        ancho = max([formulario.ANCHO_MINIMO_BOTON]
+                    + [boton.GetBestSize().GetWidth() for boton in botones])
+        for boton in botones:
+            minimo = boton.GetMinSize()
+            boton.SetMinSize((ancho, minimo.height))
+        grupo = (botones, tuple(boton.GetLabel() for boton in botones))
+        for boton in botones:
+            setattr(boton, "_grupo_ancho", grupo)
 
     def etiqueta_cerrar(self, etiqueta) -> None:
         self.btn_cerrar.SetLabel(etiqueta)
         self.btn_cerrar.SetName(nombre_de_etiqueta(etiqueta))
+        self._ajustar_botones()
         self._reajustar()
 
     def ofrecer_accion(self, etiqueta, al_pulsar) -> None:
@@ -198,6 +243,7 @@ class DialogoActualizacion(wx.Dialog):
             wx.EVT_BUTTON, lambda _event: self._accion())
         self.btn_accion.Show()
         tema.boton_principal(self.btn_accion)
+        self._ajustar_botones()
         self._reajustar()
         try:
             self.btn_accion.SetFocus()

@@ -31,12 +31,12 @@ except Exception:
 VERSION_NUEVA = "99.0.0"
 
 
-def _paquete(version=VERSION_NUEVA, notas="novedades"):
+def _paquete(version=VERSION_NUEVA, notas="novedades", tamanio=None):
     return paquete_release.PaqueteElegido(
         version=version, notas=notas,
         url_zip="https://ejemplo.com/bajada/App.zip",
         url_firma="https://ejemplo.com/bajada/App.zip.sha256",
-        tamanio=10)
+        tamanio=tamanio)
 
 
 class VentanaFalsa:
@@ -90,6 +90,9 @@ class VentanaFalsa:
         self.estados.append(texto)
         self.anuncios.append(texto)
         self.sonidos.append(sonido)
+
+    def avance(self, texto):
+        self.textos_sin_anunciar.append(texto)
 
     def progreso(self, porcentaje):
         self.progresos.append(porcentaje)
@@ -228,6 +231,38 @@ class TestVentana(unittest.TestCase):
                          ventana.anuncios[-1])
         self.assertEqual(["novedades"], ventana.notas_vistas)
         self.assertEqual("&Descargar e instalar", ventana.accion_etiqueta)
+
+    def test_p6_version_nueva_dice_el_peso_de_la_descarga_si_se_sabe(self):
+        _, ventana, _ = self._abrir(
+            consultar=_paquete(VERSION_NUEVA, tamanio=12 * 1024 * 1024),
+            frozen=True, admite=True)
+        self.assertEqual(
+            f"Hay una versión nueva, la {VERSION_NUEVA}. "
+            f"La instalada es la {version_legible(APP_VERSION)}. "
+            "La descarga pesa 12 MB.",
+            ventana.anuncios[-1])
+        self.assertIn("La descarga pesa 12 MB.", ventana.anuncios[-1])
+
+    def test_p6_sin_peso_no_agrega_la_frase(self):
+        _, ventana, _ = self._abrir(
+            consultar=_paquete(VERSION_NUEVA, tamanio=None),
+            frozen=True, admite=True)
+        self.assertEqual(
+            f"Hay una versión nueva, la {VERSION_NUEVA}. "
+            f"La instalada es la {version_legible(APP_VERSION)}.",
+            ventana.anuncios[-1])
+        self.assertNotIn("pesa", ventana.anuncios[-1])
+
+    def test_p6_sin_permiso_tambien_dice_el_peso_antes_de_la_explicacion(self):
+        _, ventana, _ = self._abrir(
+            consultar=_paquete(VERSION_NUEVA, tamanio=8 * 1024 * 1024),
+            frozen=True, admite=False)
+        self.assertEqual(
+            f"Hay una versión nueva, la {VERSION_NUEVA}. "
+            f"La instalada es la {version_legible(APP_VERSION)}. "
+            "La descarga pesa 8 MB. La carpeta de la aplicación no admite "
+            "cambios. Se puede descargar manualmente desde la página.",
+            ventana.anuncios[-1])
 
     def _abrir_descargable(self, descargar, **kwargs):
         params = {"extraer": lambda *a: Path("raiz"),
@@ -830,22 +865,24 @@ class TestDialogoNotas(unittest.TestCase):
     def _doble(self):
         return mock.Mock()
 
-    def test_notas_limpia_markdown_y_ubica_el_cursor(self):
+    def test_notas_limpia_markdown_y_pasa_por_texto_vestido(self):
         from guyrapu.ui import gui_actualizacion as ui
         doble = self._doble()
-        ui.DialogoActualizacion.notas(doble, "\r\n\r\n- **Uno** seguido")
-        doble.txt_notas.SetValue.assert_called_once_with("• Uno seguido")
+        with mock.patch.object(
+                ui.texto_vestido, "novedades") as formatear:
+            ui.DialogoActualizacion.notas(doble, "\r\n\r\n- **Uno** seguido")
+        formatear.assert_called_once_with(
+            doble.txt_notas, "• Uno seguido")
         doble.txt_notas.Show.assert_called_once_with()
-        doble.txt_notas.SetInsertionPoint.assert_called_once_with(0)
-        doble.txt_notas.ShowPosition.assert_called_once_with(0)
 
     def test_notas_vacias_ocultan_el_cuadro(self):
         from guyrapu.ui import gui_actualizacion as ui
         doble = self._doble()
-        ui.DialogoActualizacion.notas(doble, "   \r\n")
-        doble.txt_notas.SetValue.assert_called_once_with("")
+        with mock.patch.object(
+                ui.texto_vestido, "novedades") as formatear:
+            ui.DialogoActualizacion.notas(doble, "   \r\n")
+        formatear.assert_called_once_with(doble.txt_notas, "")
         doble.txt_notas.Hide.assert_called_once_with()
-        doble.txt_notas.SetInsertionPoint.assert_not_called()
 
     def test_etiqueta_cerrar_cambia_el_boton(self):
         from guyrapu.ui import gui_actualizacion as ui

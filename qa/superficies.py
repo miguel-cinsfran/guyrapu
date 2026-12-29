@@ -60,6 +60,7 @@ SUPERFICIES = {
     "gui_actualizacion.py": "actualizaciones",
     "gui_actualizar_app.py": "actualizaciones",
     "gui_actualizar_ytdlp.py": "actualizaciones",
+    "texto_vestido.py": "actualizaciones",
     "gui_aplicar_preferencias.py": "preferencias",
     "gui_comentarios.py": "comentarios",
     "gui_descargas.py": "descargas",

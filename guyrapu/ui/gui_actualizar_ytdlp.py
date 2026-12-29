@@ -30,7 +30,8 @@ def abrir_ventana_actualizacion(frame) -> None:
         except Exception as error:
             logger.debug("no se pudo enfocar el cierre: %s", error)
         return
-    ventana = DialogoActualizacion(frame, _("Actualizar yt-dlp"))
+    ventana = DialogoActualizacion(
+        frame, _("Actualizar yt-dlp"), con_novedades=False)
     frame._ventana_actualizar_ytdlp = ventana
     ventana.Show()
     ventana.estado(_("Buscando la última versión de yt-dlp."))
@@ -65,7 +66,7 @@ class _ActualizacionYtdlp:
             self.ultimo_texto = porcentaje
             # Traductores: {porcentaje} es el avance de 0 a 100.
             texto = _("Descargando yt-dlp: {porcentaje} por ciento")
-            self.ventana.txt_estado.SetValue(texto.format(porcentaje=porcentaje))
+            self.ventana.avance(texto.format(porcentaje=porcentaje))
 
     def _terminar(self, estado, texto):
         from guyrapu.ui.gui import logger

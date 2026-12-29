@@ -464,6 +464,24 @@ class TestSkinCampos(unittest.TestCase):
         self.assertEqual(aviso.call_count, 1)
         self.assertFalse(_tiene_barra(campo))
 
+    def test_p5_sin_borde_marca_no_dibuja_recuadro_y_con_foco_sale_el_anillo(self):
+        from guyrapu.ui.skin import campos
+        dialogo, panel = self._crear_dialogo()
+        campo = self._agregar_campo(
+            panel, wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            "uno\ndos", lineas=4, ancho=240)
+        setattr(campo, campos.MARCA_SIN_BORDE, True)
+        self._mostrar(dialogo)
+        rect = _marco(panel, campo)
+        with mock.patch.object(campo, "HasFocus", return_value=False):
+            imagen = _imagen_marco(panel)
+        self.assertFalse(_hay_color(imagen, rect, _T.edge))
+        self.assertFalse(_hay_color(imagen, rect, _T.edge_control))
+        imagen_foco = _imagen_con_foco(panel, campo)
+        self.assertTrue(_hay_color(imagen_foco, rect, _T.accent))
+        self.assertGreaterEqual(
+            _grosor_borde(imagen_foco, rect, _T.accent, _T.bg), 2)
+
     def test_p5_con_alto_contraste_no_cambia_nada(self):
         dialogo, panel = self._crear_dialogo()
         lectura = self._agregar_campo(

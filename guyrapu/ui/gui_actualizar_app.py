@@ -26,7 +26,7 @@ from guyrapu.core.config import APP_NAME, APP_VERSION, guardar_opcion
 from guyrapu.core.idioma import _
 from guyrapu.core.version_legible import version_legible as _v
 from guyrapu.downloads import ytdlp_actualizar
-from guyrapu.ui import aviso_diferido
+from guyrapu.ui import aviso_diferido, gui_actualizacion
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.voice import sound_player as _snd
 
@@ -262,8 +262,8 @@ class _FlujoActualizacion:
             self.ventana.estado(_("Esta es la última versión, la {version}.").format(version=_v(APP_VERSION)))
             return
         self.paquete_elegido = paquete
-        texto = (_("Hay una versión nueva, la {nueva}. La instalada es la {instalada}.").format(
-            nueva=_v(paquete.version), instalada=_v(APP_VERSION)))
+        texto = gui_actualizacion.texto_version_nueva(
+            paquete.version, APP_VERSION, paquete.tamanio)
         if not getattr(sys, "frozen", False):
             self.ventana.estado(texto + _(" Desde el código fuente no se instala: "
                                           "se actualiza con git."))
@@ -323,9 +323,9 @@ class _FlujoActualizacion:
         if ytdlp_actualizar.debe_actualizar_texto_progreso(
                 self.ultimo_texto, porcentaje):
             self.ultimo_texto = porcentaje
-            self.ventana.txt_estado.SetValue(
-                _("Descargando la versión {version}: {porcentaje} por ciento").format(
-                    version=_v(self.paquete_elegido.version), porcentaje=porcentaje))
+            frase = _("Descargando la versión {version}: {porcentaje} por ciento")
+            self.ventana.avance(frase.format(
+                version=_v(self.paquete_elegido.version), porcentaje=porcentaje))
 
     def _terminar_descarga(self, resultado):
         if not resultado.correcta:
