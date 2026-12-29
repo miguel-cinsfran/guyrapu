@@ -18,6 +18,7 @@ from unittest import mock
 import wx
 
 from guyrapu.ui import accesibilidad
+from qa import ventanas_escritorio
 from qa.nvda import ficha_lectura, fichas, ventanas_app, ventanas_principal
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -44,7 +45,7 @@ class TestRenglon(unittest.TestCase):
         parada = {
             "fase": "ida", "nombre": "Aceptar", "rol": 43,
             "estados": ["FOCUSABLE", "FOCUSED", "CHECKED"], "valor": "",
-            "descripcion": "", "atajo": "Alt+a",
+            "descripcion": "", "atajo": "Alt+a", "grupo": "Recuadro",
         }
         linea = ficha_lectura.renglon(parada)
         self.assertIn("fase=ida", linea)
@@ -55,15 +56,17 @@ class TestRenglon(unittest.TestCase):
         self.assertIn("valor=''", linea)
         self.assertIn("descripcion=''", linea)
         self.assertIn("atajo='Alt+a'", linea)
+        self.assertIn("grupo='Recuadro'", linea)
 
     def test_lo_variable_y_la_carpeta_temporal_se_reemplazan_igual(self):
         parada = {
             "fase": "ida", "nombre": "Estado", "rol": 42,
             "estados": [], "valor": "Revisa antes de transmitir",
-            "descripcion": "", "atajo": "",
+            "descripcion": "", "atajo": "", "grupo": "",
         }
         con_variable = ficha_lectura.renglon(parada, ("Estado",))
         self.assertIn("valor=''", con_variable)
+        self.assertIn("grupo=''", con_variable)
         otra = {
             **parada, "nombre": "Archivo",
             "valor": r"C:\Users\Alguien\AppData\Local\Temp\tmpabc\ficha.txt",
@@ -281,6 +284,9 @@ class TestFichaDeDialogo(unittest.TestCase):
                           name="Desplegable")
         accesibilidad.nombre_accesible(combo, "Desplegable")
         combo.SetSelection(1)
+        etiqueta = wx.StaticText(dialogo, label="Etiqueta de prueba")
+        oculta = wx.StaticText(dialogo, label="Etiqueta oculta")
+        oculta.Hide()
         panel = _PanelDeFoco(dialogo)
         accesibilidad.nombre_accesible(panel, "Panel de prueba")
         panel.SetCanFocus(True)
@@ -291,22 +297,35 @@ class TestFichaDeDialogo(unittest.TestCase):
         caja_panel.Add(panel.boton_dos, 0, wx.ALL, 4)
         panel.SetSizer(caja_panel)
         caja = wx.BoxSizer(wx.VERTICAL)
-        for control in (boton, casilla, campo, lista, combo, panel):
+        for control in (boton, casilla, campo, lista, combo, etiqueta,
+                        panel):
             caja.Add(control, 0, wx.EXPAND | wx.ALL, 6)
         dialogo.SetSizer(caja)
         dialogo.Show()
         wx.SafeYield()
+        visibles = [handle for handle, _titulo, _pid
+                    in ventanas_escritorio.ventanas_visibles()]
+        self.assertIn(int(dialogo.GetHandle()), visibles)
         boton.SetFocus()
         wx.SafeYield()
         controles = {
             "boton": boton, "casilla": casilla, "campo": campo,
-            "lista": lista, "combo": combo, "panel": panel,
+            "lista": lista, "combo": combo, "etiqueta": etiqueta,
+            "panel": panel,
         }
         return dialogo, controles
 
     def _ficha(self):
-        paradas = ventanas_principal.carril_ficha(None, self.titulo)
-        return ficha_lectura.texto(paradas)
+        resultado = ventanas_principal.carril_ficha(None, self.titulo)
+        return ficha_lectura.texto(resultado["cuadro"],
+                                   resultado["paradas"])
+
+    def test_la_ficha_empieza_por_el_cuadro_con_titulo_y_etiquetas(self):
+        primera = self._ficha().splitlines()[0]
+        self.assertTrue(primera.startswith("cuadro titulo="))
+        self.assertIn(self.titulo, primera)
+        self.assertIn("Etiqueta de prueba", primera)
+        self.assertNotIn("Etiqueta oculta", primera)
 
     def _fila(self, ficha, nombre):
         for linea in ficha.splitlines():
@@ -377,7 +396,8 @@ class TestFichaDeDialogo(unittest.TestCase):
         self.assertNotEqual(base, nueva)
 
     def test_recorrido_ida_y_vuelta_vuelve_al_primer_control(self):
-        paradas = ventanas_principal.carril_ficha(None, self.titulo)
+        resultado = ventanas_principal.carril_ficha(None, self.titulo)
+        paradas = resultado["paradas"]
         fases = [parada["fase"] for parada in paradas]
         self.assertIn("vuelta", fases)
         corte = fases.index("vuelta")

@@ -13,7 +13,7 @@ import ctypes
 from ctypes import wintypes
 
 from qa import valores_de_la_pc
-from qa.nvda import transcripcion
+from qa.nvda import ficha_contorno, transcripcion
 
 TOPE_PARADAS = 150
 OBJID_CLIENT = 0xFFFFFFFC
@@ -159,16 +159,19 @@ def _elegido_desplegable(accesible):
 
 def _vacio() -> dict:
     return {"nombre": "", "rol": "", "estados": [], "valor": "",
-            "descripcion": "", "atajo": "", "elegido": None}
+            "descripcion": "", "atajo": "", "grupo": "",
+            "elegido": None}
 
 
 def leer_msaa(hwnd) -> dict:
     """Lo que MSAA entrega del objeto cliente de una ventana."""
+    datos = _vacio()
+    datos["grupo"] = ficha_contorno.grupo_de(hwnd)
     try:
         accesible = _obtener_accesible(hwnd)
     except Exception:
-        return _vacio()
-    datos = _leer_propiedades(accesible, CHILDID_SELF)
+        return datos
+    datos.update(_leer_propiedades(accesible, CHILDID_SELF))
     try:
         seleccion = _normalizar_seleccion(
             _leer_propiedad(accesible, "accSelection", None))
@@ -212,10 +215,11 @@ def renglon(parada, valor_variable=(), valores=()) -> str:
     valor = "" if variable else _normalizar(parada.get("valor"), valores)
     descripcion = _normalizar(parada.get("descripcion"), valores)
     atajo = _normalizar(parada.get("atajo"), valores)
+    grupo = _normalizar(parada.get("grupo"), valores)
     linea = (
         f"fase={parada.get('fase')} nombre={nombre!r} rol={rol!r} "
         f"estados={_estados(parada.get('estados'))!r} valor={valor!r} "
-        f"descripcion={descripcion!r} atajo={atajo!r}")
+        f"descripcion={descripcion!r} atajo={atajo!r} grupo={grupo!r}")
     elegido = parada.get("elegido")
     if elegido:
         nombre_e = _normalizar(elegido.get("nombre"), valores)
@@ -227,12 +231,30 @@ def renglon(parada, valor_variable=(), valores=()) -> str:
     return linea
 
 
-def texto(paradas, valor_variable=()) -> str:
-    """La ficha entera: un renglón por parada y salto final."""
+def _linea_cuadro(cuadro, valor_variable, valores) -> str:
+    datos = cuadro or {}
+    titulo = _normalizar(datos.get("titulo"), valores)
+    textos = []
+    for item in datos.get("textos") or ():
+        if isinstance(item, dict):
+            if item.get("nombre") in valor_variable:
+                continue
+            texto = item.get("texto")
+        else:
+            texto = item
+        if texto in valor_variable:
+            continue
+        textos.append(_normalizar(texto, valores))
+    return f"cuadro titulo={titulo!r} textos={textos!r}"
+
+
+def texto(cuadro, paradas, valor_variable=()) -> str:
+    """La ficha entera: cabecera, un renglón por parada y salto final."""
     valores = valores_de_la_pc.calcular()
-    lineas = [renglon(parada, valor_variable, valores)
-              for parada in paradas]
-    return "\n".join(lineas) + ("\n" if lineas else "")
+    lineas = [_linea_cuadro(cuadro, valor_variable, valores)]
+    lineas.extend(renglon(parada, valor_variable, valores)
+                  for parada in paradas)
+    return "\n".join(lineas) + "\n"
 
 
 def _es_libro(control) -> bool:
@@ -269,21 +291,13 @@ def _en_pagina(control, libro) -> bool:
     return _pagina_de(control, libro) == libro.GetSelection()
 
 
-def _visible(control):
-    while control is not None:
-        if not control.IsShown():
-            return False
-        control = control.GetParent()
-    return True
-
-
 def _foco(ventana, invertir=False):
     hijos = list(ventana.GetChildren())
     if invertir:
         hijos.reverse()
     for hijo in hijos:
         try:
-            if not hijo.IsEnabled() or not _visible(hijo):
+            if not hijo.IsEnabled() or not ficha_contorno.visible(hijo):
                 continue
             if hijo.AcceptsFocus() and hijo.AcceptsFocusFromKeyboard():
                 return hijo
@@ -351,33 +365,12 @@ def _sentido(objetivo, paradas, inicial, atras, fase) -> None:
         f"{fase} no volvió al primer control en {TOPE_PARADAS} paradas")
 
 
-def _titulo_de(ventana) -> str:
-    try: return ventana.GetTitle() or ""
-    except Exception: return ""
-
-
-def _ventana_por_titulo(ventana, titulo):
-    import wx
-
-    if not titulo or titulo == "Ventana principal":
-        if ventana is None:
-            raise RuntimeError("no hay ventana principal")
-        return ventana
-    objetivo = titulo.strip().lower()
-    candidatas = list(wx.GetTopLevelWindows())
-    if ventana is not None:
-        candidatas.append(ventana)
-    for abierta in candidatas:
-        if _visible(abierta) and objetivo in _titulo_de(abierta).lower():
-            return abierta
-    raise RuntimeError(f"no hay ventana «{titulo}»")
-
-
-def recorrer(ventana, titulo) -> list[dict]:
+def recorrer(ventana, titulo) -> dict:
     """Recorre la ventana con foco: ida con Tab, vuelta al revés."""
     import wx
 
-    objetivo = _ventana_por_titulo(ventana, titulo)
+    objetivo = ficha_contorno.ventana_por_titulo(ventana, titulo)
+    cuadro = ficha_contorno.leer_cuadro(objetivo)
     foco = wx.Window.FindFocus()
     libro = _libro_de(foco) if foco is not None else None
     if (libro is not None
@@ -386,7 +379,7 @@ def recorrer(ventana, titulo) -> list[dict]:
         if pagina is not None:
             foco = _foco(pagina) or foco
     if (foco is None or wx.GetTopLevelParent(foco) is not objetivo
-            or not _visible(foco)):
+            or not ficha_contorno.visible(foco)):
         foco = _foco(objetivo)
     if foco is None:
         raise RuntimeError("la ventana no tiene controles que tomen foco")
@@ -399,4 +392,4 @@ def recorrer(ventana, titulo) -> list[dict]:
     paradas = []
     _sentido(objetivo, paradas, inicial, False, "ida")
     _sentido(objetivo, paradas, inicial, True, "vuelta")
-    return paradas
+    return {"cuadro": cuadro, "paradas": paradas}

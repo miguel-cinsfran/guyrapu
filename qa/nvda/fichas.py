@@ -176,9 +176,11 @@ def _extraer(banco, entrada):
             respuesta = banco.pedir(
                 "llamar", metodo="carril_ficha", args=[entrada["titulo"]],
                 tiempo=120.0)
-            paradas = respuesta.get("datos", {}).get("devuelto") or []
+            devuelto = respuesta.get("datos", {}).get("devuelto") or {}
             return ficha_lectura.texto(
-                paradas, entrada.get("valor_variable") or ())
+                devuelto.get("cuadro") or {},
+                devuelto.get("paradas") or [],
+                entrada.get("valor_variable") or ())
         finally:
             _cerrar(banco, entrada)
 
