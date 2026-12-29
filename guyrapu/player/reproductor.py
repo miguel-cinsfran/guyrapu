@@ -43,6 +43,7 @@ from guyrapu.player import esclavo_audio
 from guyrapu.player.estado_relevo import EstadoRelevo
 from guyrapu.player.tarea_cache_video import EstadoCacheVideo
 from guyrapu.player import flujo_tiktok
+from guyrapu.player.imagen_visible import ImagenVisible, salidas_de_video
 from guyrapu.player import motor_vlc
 from guyrapu.player.pantalla_completa import AccionesPantalla, PantallaCompleta
 from guyrapu.player import reproductor_ciclo
@@ -214,6 +215,7 @@ class ReproductorPanel(wx.Panel):
     _solo_audio = False
     # La arma `acomodo_principal.armar_columna`.
     _fila_botones = None
+    _imagen_visible = None
 
     def __init__(self, parent, config):
         super().__init__(parent, name="PanelReproductor")
@@ -263,6 +265,7 @@ class ReproductorPanel(wx.Panel):
         self._fs = None        # ventana de pantalla completa, si está activa
         self._precalentamiento_cancelado = False
         self._ciclo = reproductor_ciclo.CicloReproductor()
+        self._imagen_visible = ImagenVisible()
         self._estado_relevo = EstadoRelevo()
         self._cache_video = EstadoCacheVideo()
         # Recargas automáticas seguidas tras interrumpirse un directo por
@@ -680,23 +683,7 @@ class ReproductorPanel(wx.Panel):
         self._ajustar_ancho_estado()
 
     def _ajustar_ancho_estado(self) -> None:
-        """Reajusta el salto de línea de lbl_estado al ancho disponible: sin
-        esto, un aviso largo (p. ej. el de espera al cargar) se salía de la
-        ventana en vez de bajar de línea."""
-        if not hasattr(self, "lbl_estado"):
-            return
-        try:
-            ancho = max(150, self.GetClientSize().Width - 40)
-            # Wrap() mete saltos de línea literales en la etiqueta y solo
-            # estrecha, nunca ensancha: al agrandar la ventana el texto seguía
-            # partido. Se parte siempre desde el texto original.
-            texto = getattr(self, "_texto_estado", None)
-            if texto is None:
-                texto = self.lbl_estado.GetLabel()
-            self.lbl_estado.SetLabel(texto)
-            self.lbl_estado.Wrap(ancho)
-        except Exception as error:
-            logger.debug("no se pudo ajustar el texto de estado: %s", error)
+        acomodo_principal.ajustar_ancho_estado(self)
 
     def _fijar_estado(self, texto: str) -> None:
         self._texto_estado = texto
@@ -761,15 +748,7 @@ class ReproductorPanel(wx.Panel):
         return self._botones_visibles
 
     def _aplicar_visibilidad_botones(self) -> None:
-        """Muestra u oculta la fila de botones y reajusta el layout. Ocultos,
-        salen además del recorrido de Tab (wx omite las ventanas no visibles)."""
-        sizer = self.GetSizer()
-        if sizer is None or not hasattr(self, "_fila_botones"):
-            return
-        sizer.Show(self._fila_botones, self._botones_visibles, recursive=True)
-        acomodo_principal.rotular_alternador(
-            self.btn_toggle_botones, self._botones_visibles)
-        self.Layout()
+        acomodo_principal.aplicar_visibilidad_botones(self)
 
     def set_botones_visibles(self, visibles: bool) -> None:
         """Fija la visibilidad y avisa a la ventana (para el menú y persistir)."""
@@ -796,7 +775,7 @@ class ReproductorPanel(wx.Panel):
             return
         if self._diferir_si_en_retirada(False, video_id or "", autoplay):
             return
-        self._detener(silencioso=True)
+        self._detener(silencioso=True, conservar_imagen=bool(self._video_id) and autoplay)
         self._info = None
         self._calidad_sel = None
         self._alturas = []
@@ -820,7 +799,7 @@ class ReproductorPanel(wx.Panel):
             return
         if self._diferir_si_en_retirada(True, url or "", autoplay):
             return
-        self._detener(silencioso=True)
+        self._detener(silencioso=True, conservar_imagen=bool(self._url_flujo) and autoplay)
         self._info = None
         self._calidad_sel = None
         self._alturas = []
@@ -1316,6 +1295,8 @@ class ReproductorPanel(wx.Panel):
             self._estado_inicio.cancelar()
         self._detener_relevo_ffmpeg()
         self._timer_progreso.Stop()
+        if self._imagen_visible is not None:
+            acomodo_principal.mostrar_video(self, self._imagen_visible.detener())
         from guyrapu.voice import sound_player as _snd
         _snd.reproducir("error")
         self._fijar_estado(_("No se pudo cargar el vídeo."))
@@ -1340,6 +1321,8 @@ class ReproductorPanel(wx.Panel):
         self.btn_play.SetBitmap(self._ic_pause if reproduciendo else self._ic_play)
         # Traductores: botón de pausa y reproducción.
         self.btn_play.SetLabel(_("Pausar") if reproduciendo else _("Reproducir"))
+        if reproduciendo and self._imagen_visible is not None:
+            self._imagen_visible.renovar(time.monotonic())
 
     def _hay_medio(self) -> bool:
         """Hay un vídeo o un directo cargado en el panel."""
@@ -1468,7 +1451,8 @@ class ReproductorPanel(wx.Panel):
                 if aviso:
                     anunciar(aviso)
 
-    def _detener(self, silencioso: bool = False, en_segundo_plano: bool = False):
+    def _detener(self, silencioso: bool = False, en_segundo_plano: bool = False,
+                 conservar_imagen: bool = False):
         if not silencioso and self._avisar_sin_medio():
             return
         # Invalida cualquier carga en vuelo (yt-dlp) y desbloquea futuras cargas:
@@ -1535,6 +1519,8 @@ class ReproductorPanel(wx.Panel):
                 except Exception as error: logger.debug("no se pudo detener: %s", error)
         if hasattr(self, "_timer"):
             self._timer.Stop()
+        if not conservar_imagen and self._imagen_visible is not None:
+            acomodo_principal.mostrar_video(self, self._imagen_visible.detener())
         if hasattr(self, "btn_play"):
             self._mostrar_pausa(False)
             self._fijar_tiempo(0, 0, mover_slider=True, anunciar_t=False)
@@ -1890,22 +1876,34 @@ class ReproductorPanel(wx.Panel):
         self._avisar_fallo(_("No se pudo abrir el directo de TikTok"))
         flujo_tiktok.sondear_en_hilo(self._url_flujo)
 
+    def _actualizar_imagen(self) -> None:
+        if self._imagen_visible is None:
+            return
+        salidas = salidas_de_video(self._player, logger)
+        visible = self._imagen_visible.vuelta(salidas, self._fs is not None, time.monotonic())
+        acomodo_principal.mostrar_video(self, visible)
+
+    def _sincronizar_volumen(self, reproduciendo: bool) -> None:
+        if self._muted or not reproduciendo:
+            return
+        try:
+            actual = self._player.audio_get_volume()
+            if actual >= 0 and actual != self._vol:
+                self._player.audio_set_volume(self._vol)
+        except Exception as error:
+            logger.debug("no se pudo fijar el volumen: %s", error)
+
     def _on_timer(self, event):
         if self._player is None:
             return
+        self._actualizar_imagen()
         try:
             estado_actual = self._estado_vlc_actual()
             reproduciendo = estado_actual == "playing"
         except Exception:
             estado_actual = "desconocido"
             reproduciendo = False
-        if not self._muted and reproduciendo:
-            try:
-                actual = self._player.audio_get_volume()
-                if actual >= 0 and actual != self._vol:
-                    self._player.audio_set_volume(self._vol)
-            except Exception as error:
-                logger.debug("no se pudo fijar el volumen: %s", error)
+        self._sincronizar_volumen(reproduciendo)
         inicio = getattr(self, "_estado_inicio", None)
         if inicio is not None and inicio.requiere:
             estado_inicio = self._estado_vlc_actual()

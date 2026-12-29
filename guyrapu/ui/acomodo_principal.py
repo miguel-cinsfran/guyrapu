@@ -11,11 +11,13 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core import nombre_msaa
+from guyrapu.core import diagnostico, nombre_msaa
 from guyrapu.core.idioma import _
 from guyrapu.ui import titulo_directo
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.tema import _T, _pintar
+
+logger = diagnostico.obtener_logger(__name__)
 
 ANCHO_BLOQUE = 520
 ANCHO_REPRODUCTOR = 280
@@ -311,6 +313,51 @@ def acomodar_columna(rep, estrecho):
     rep._aplicar_visibilidad_botones()
 
 
+def mostrar_video(rep, visible):
+    """Muestra u oculta el recuadro del vídeo y reacomoda la columna una vez."""
+    visible = bool(visible)
+    if getattr(rep, "_video_visible", None) == visible:
+        return
+    rep._video_visible = visible
+    rep._video.Show(visible)
+    rep.GetSizer().Show(rep._video, visible)
+    rep.Layout()
+    padre = rep.GetParent()
+    if padre is not None:
+        padre.Layout()
+
+
+def aplicar_visibilidad_botones(rep):
+    """Muestra u oculta la fila de botones y reajusta el layout. Ocultos,
+    salen además del recorrido de Tab (wx omite las ventanas no visibles)."""
+    sizer = rep.GetSizer()
+    if sizer is None or not hasattr(rep, "_fila_botones"):
+        return
+    sizer.Show(rep._fila_botones, rep._botones_visibles, recursive=True)
+    rotular_alternador(rep.btn_toggle_botones, rep._botones_visibles)
+    rep.Layout()
+
+
+def ajustar_ancho_estado(rep):
+    """Reajusta el salto de línea de lbl_estado al ancho disponible: sin
+    esto, un aviso largo (p. ej. el de espera al cargar) se salía de la
+    ventana en vez de bajar de línea."""
+    if not hasattr(rep, "lbl_estado"):
+        return
+    try:
+        ancho = max(150, rep.GetClientSize().Width - 40)
+        # Wrap() mete saltos de línea literales en la etiqueta y solo
+        # estrecha, nunca ensancha: al agrandar la ventana el texto seguía
+        # partido. Se parte siempre desde el texto original.
+        texto = getattr(rep, "_texto_estado", None)
+        if texto is None:
+            texto = rep.lbl_estado.GetLabel()
+        rep.lbl_estado.SetLabel(texto)
+        rep.lbl_estado.Wrap(ancho)
+    except Exception as error:
+        logger.debug("no se pudo ajustar el texto de estado: %s", error)
+
+
 def etiqueta_alternador(visibles):
     """La acción completa: es lo que lee el lector de pantalla."""
     return (_("Ocultar botones del reproductor") if visibles
@@ -352,3 +399,4 @@ def armar_columna(rep):
     columna.Add(rep.btn_toggle_botones, 0)
     rep.SetSizer(columna, True)
     acomodar_columna(rep, False)
+    mostrar_video(rep, False)

@@ -21,6 +21,7 @@ except Exception:
 
 from guyrapu.player import motor_vlc
 from guyrapu.player import reproductor
+from guyrapu.player.imagen_visible import salidas_de_video
 from guyrapu.player.estado_relevo import EstadoRelevo
 from guyrapu.player.tarea_cache_video import EstadoCacheVideo
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
@@ -2428,6 +2429,221 @@ class TestPseudoAnunciosReproductor(unittest.TestCase):
                                return_value=None):
             panel._on_timer(mock.Mock())
         self._exigir_marcados(1)
+
+
+class _ReproductorFalso:
+    """Sólo lo que consulta el reloj del panel."""
+
+    def __init__(self, salidas=0, estado="playing"):
+        self.salidas = salidas
+        self.estado = estado
+        self.error = None
+
+    def has_vout(self):
+        if self.error is not None:
+            raise self.error
+        return self.salidas
+
+    def get_state(self):
+        return types.SimpleNamespace(name=self.estado.title())
+
+    def get_time(self):
+        return 0
+
+    def get_length(self):
+        return 0
+
+    def audio_get_volume(self):
+        return 80
+
+    def audio_set_volume(self, _volumen):
+        pass
+
+    def stop(self):
+        pass
+
+    def set_hwnd(self, _hwnd):
+        pass
+
+    def release(self):
+        pass
+
+
+@unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
+class TestImagenVisiblePanel(unittest.TestCase):
+    """El recuadro del vídeo en la columna, con el panel real y VLC falso."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _panel(self):
+        import wx
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        marco.ShowWithoutActivating()
+        self.marco = marco
+        config = {"mostrar_botones_reproductor": True,
+                  "reproductor_solo_audio": True}
+        with mock.patch.object(reproductor, "disponible",
+                               return_value=True):
+            panel = reproductor.ReproductorPanel(marco, config)
+        self.addCleanup(destruir, panel)
+        panel._muted = True
+        panel._player = _ReproductorFalso()
+        return panel
+
+    def _vuelta(self, panel, salidas, ahora, estado=None):
+        panel._player.salidas = salidas
+        if estado is not None:
+            panel._player.estado = estado
+        with mock.patch.object(reproductor.time, "monotonic",
+                               return_value=ahora):
+            panel._on_timer(None)
+
+    def test_p1_el_recuadro_nace_oculto_y_con_solo_audio_sigue_oculto(self):
+        panel = self._panel()
+        self.assertFalse(panel._video.IsShown())
+        self._vuelta(panel, 0, 10.0)
+        self.assertFalse(panel._video.IsShown())
+
+    def test_p2_p3_muestra_oculta_y_cambia_el_alto_de_la_columna(self):
+        panel = self._panel()
+        alto_oculto = panel.GetSizer().CalcMin().height
+        self._vuelta(panel, 1, 10.0)
+        self.assertTrue(panel._video.IsShown())
+        self.assertEqual(tuple(panel._video.GetMinSize()),
+                         (panel.FromDIP(280), panel.FromDIP(158)))
+        self.assertGreater(panel.GetSizer().CalcMin().height, alto_oculto)
+        self._vuelta(panel, 1, 10.5, estado="paused")
+        self.assertTrue(panel._video.IsShown())
+        self._vuelta(panel, 0, 11.5, estado="playing")
+        self.assertTrue(panel._video.IsShown())
+        self._vuelta(panel, 0, 12.5, estado="playing")
+        self.assertFalse(panel._video.IsShown())
+        self.assertEqual(panel.GetSizer().CalcMin().height, alto_oculto)
+
+    def test_p3_al_detener_el_recuadro_desaparece(self):
+        panel = self._panel()
+        self._vuelta(panel, 1, 10.0)
+        self.assertTrue(panel._video.IsShown())
+        panel._detener(silencioso=True)
+        self.assertFalse(panel._video.IsShown())
+
+    def test_p3_al_pasar_de_un_video_a_otro_no_se_oculta(self):
+        panel = self._panel()
+        self._vuelta(panel, 1, 10.0)
+        self.assertTrue(panel._video.IsShown())
+        panel.cargar = mock.Mock()
+        panel.set_video("B" * 11, autoplay=True)
+        self.assertTrue(panel._video.IsShown())
+
+    def test_p5_mostrar_y_ocultar_no_mueve_el_foco_ni_anuncia(self):
+        import wx
+        panel = self._panel()
+        panel.btn_play.SetFocus()
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), panel.btn_play)
+        orden = [id(hijo) for hijo in panel.GetChildren()]
+        with mock.patch.object(reproductor, "anunciar") as anunciar, \
+                mock.patch.object(reproductor, "anunciar_con_sonido") as con_sonido, \
+                mock.patch("guyrapu.voice.sound_player.reproducir") as sonido:
+            self._vuelta(panel, 1, 10.0)
+            self.assertTrue(panel._video.IsShown())
+            self._vuelta(panel, 0, 12.0)
+            self.assertFalse(panel._video.IsShown())
+        self.assertIs(wx.Window.FindFocus(), panel.btn_play)
+        self.assertEqual([id(hijo) for hijo in panel.GetChildren()], orden)
+        self.assertEqual(panel._video.GetName(),
+                         "Vídeo. Ctrl+F abre la pantalla completa.")
+        anunciar.assert_not_called()
+        con_sonido.assert_not_called()
+        sonido.assert_not_called()
+
+    def test_error_de_has_vout_cuenta_como_sin_imagen_y_va_al_registro(self):
+        panel = self._panel()
+        self._vuelta(panel, 1, 10.0)
+        self.assertTrue(panel._video.IsShown())
+        panel._player.error = RuntimeError("sin salida de vídeo")
+        with mock.patch.object(reproductor.logger, "debug") as registro, \
+                mock.patch.object(reproductor, "anunciar") as anunciar, \
+                mock.patch("guyrapu.voice.sound_player.reproducir") as sonido:
+            self._vuelta(panel, 0, 12.0)
+        self.assertFalse(panel._video.IsShown())
+        self.assertTrue(registro.called)
+        anunciar.assert_not_called()
+        sonido.assert_not_called()
+
+
+@unittest.skipUnless(_HAY_WX and motor_vlc.disponible(),
+                     "libVLC no está disponible")
+class TestSalidasVideoReal(unittest.TestCase):
+    """libVLC de verdad: un vídeo local con imagen da una salida y con
+    `:no-video`, ninguna."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def test_video_local_da_salida_y_no_video_ninguna(self):
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        import wx
+        from guyrapu.downloads import ffmpeg_bin
+
+        ffmpeg = ffmpeg_bin.ruta_ffmpeg()
+        if not ffmpeg:
+            self.skipTest("sin ffmpeg")
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        ruta = Path(carpeta.name) / "video.mp4"
+        proceso = subprocess.run(
+            [ffmpeg, "-y", "-f", "lavfi",
+             "-i", "testsrc=size=320x180:rate=10", "-t", "2",
+             "-pix_fmt", "yuv420p", str(ruta)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if proceso.returncode != 0 or not ruta.is_file():
+            self.skipTest("ffmpeg no pudo generar el video")
+        instancia = motor_vlc.instancia()
+        if instancia is None:
+            self.skipTest("no se pudo crear la instancia de libVLC")
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        marco.ShowWithoutActivating()
+
+        def recorrer(sin_video):
+            player = instancia.media_player_new()
+            medio = instancia.media_new_path(str(ruta))
+            if sin_video:
+                medio.add_option(":no-video")
+            player.set_hwnd(marco.GetHandle())
+            player.set_media(medio)
+            vistos = 0
+            try:
+                player.play()
+                limite = time.monotonic() + 10
+                estado = ""
+                while time.monotonic() < limite:
+                    vistos = max(vistos,
+                                 salidas_de_video(player, reproductor.logger))
+                    estado = player.get_state()
+                    nombre = getattr(estado, "name", str(estado)).lower()
+                    if sin_video and "ended" in nombre:
+                        break
+                    if not sin_video and vistos > 0:
+                        break
+                    time.sleep(0.05)
+                return vistos, nombre
+            finally:
+                try:
+                    player.stop()
+                    player.release()
+                except Exception:
+                    pass
+
+        salidas, _estado = recorrer(False)
+        self.assertGreater(salidas, 0)
+        salidas, _estado = recorrer(True)
+        self.assertEqual(salidas, 0)
 
 
 if __name__ == "__main__":

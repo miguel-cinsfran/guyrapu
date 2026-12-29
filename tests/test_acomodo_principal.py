@@ -15,7 +15,7 @@ from unittest import mock
 import wx
 
 from guyrapu.player import reproductor
-from guyrapu.ui import gui, recientes_inicio, tema
+from guyrapu.ui import acomodo_principal, gui, recientes_inicio, tema
 from guyrapu.ui.skin import letra
 from guyrapu.ui.tema import _T
 from tests.rutas_temporales import redirigir_rutas
@@ -336,6 +336,23 @@ class TestAcomodoPrincipal(unittest.TestCase):
         filas = [boton.GetPosition().y
                  for boton in self._botones_reproductor(frame)]
         self.assertEqual(len(set(filas)), 1)
+
+    def test_p1_p2_video_nace_oculto_y_la_columna_se_reacomoda_una_vez(self):
+        frame = self._ventana()
+        frame.SetMaxSize((2000, 1000))
+        frame.SetSize((1200, 700))
+        gui.wx.Yield()
+        self._conectar(frame)
+        panel = frame._rep_panel
+        self.assertFalse(panel._video.IsShown())
+        alto_oculto = frame._zona.GetSizer().CalcMin().height
+        with mock.patch.object(panel, "Layout", wraps=panel.Layout) as layout:
+            acomodo_principal.mostrar_video(panel, True)
+            self.assertTrue(panel._video.IsShown())
+            self.assertEqual(layout.call_count, 1)
+            acomodo_principal.mostrar_video(panel, True)
+            self.assertEqual(layout.call_count, 1)
+        self.assertGreater(frame._zona.GetSizer().CalcMin().height, alto_oculto)
 
     def test_p8_barra_estado_con_cuatro_campos_y_letra_de_la_app(self):
         frame = self._ventana()

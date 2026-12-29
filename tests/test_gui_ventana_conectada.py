@@ -15,7 +15,7 @@ from unittest import mock
 import wx
 
 from guyrapu.player import reproductor
-from guyrapu.ui import gui, gui_cierre, gui_construccion, tema
+from guyrapu.ui import acomodo_principal, gui, gui_cierre, gui_construccion, tema
 from guyrapu.voice import sound_player
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -98,6 +98,7 @@ class TestVentanaConectadaFabrica(unittest.TestCase):
         for ancho in (gui.ANCHO_DEFECTO, 860):
             with self.subTest(ancho=ancho):
                 frame = self._ventana()
+                acomodo_principal.mostrar_video(frame._rep_panel, True)
                 datos = self._medir(frame, ancho)
                 self.assertGreaterEqual(
                     datos["video"][1], 100,
