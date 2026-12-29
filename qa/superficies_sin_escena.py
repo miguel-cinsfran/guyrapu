@@ -41,6 +41,12 @@ SIN_ESCENARIO: dict[str, str] = {
     "voces_filas.py": (
         "pieza de armado de las filas de Administrar voces; no abre ventana "
         "y la recorre el escenario de esa ventana."),
+    "voces_naturales.py": (
+        "recorrido de instalar y eliminar las voces naturales de Windows; no "
+        "abre ventana propia y lo cubren las pruebas de Administrar voces."),
+    "voces_cambiadas.py": (
+        "avisa a la lectura que cambiaron las voces de Windows; no abre "
+        "ventana propia y lo cubren las pruebas de Administrar voces."),
     "voces_acomodo.py": (
         "pieza de armado de las dos columnas de Administrar voces; no abre "
         "ventana y la recorre el escenario de esa ventana."),

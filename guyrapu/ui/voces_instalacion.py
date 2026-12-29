@@ -133,6 +133,27 @@ def terminar_instalacion(espera, texto, sonido):
     except RuntimeError as error:
         logger.debug("la espera ya no existe: %s", error)
 
+def pregunta_eliminar(entradas):
+    if len(entradas) == 1:
+        return _(
+            "¿Eliminar {nombre}? Se liberan {tamano} del disco. Para "
+            "volver a usarlo, hay que instalarlo de nuevo.").format(
+                nombre=voces_disponibles.nombre(entradas[0]),
+                tamano=voces_disponibles.tamano(entradas[0]))
+    return ngettext(
+        "¿Eliminar {n} paquete de voces? Para volver a usarlos, hay "
+        "que instalarlos de nuevo.",
+        "¿Eliminar {n} paquetes de voces? Para volver a usarlos, hay "
+        "que instalarlos de nuevo.", len(entradas)).format(n=len(entradas))
+
+
+def confirmar_eliminar(padre, entradas) -> bool:
+    return confirmar.preguntar(
+        padre, pregunta_eliminar(entradas), _("Eliminar paquete de voces"),
+        pgettext("paquete de voces", "&Eliminar"), _("&Cancelar"),
+        predeterminado_si=False, peligro=True)
+
+
 def eliminar(padre, entradas, indice, anunciar, error, al_cambiar):
     """Elimina los paquetes elegidos con una sola confirmación."""
     for entrada in entradas:
@@ -140,22 +161,7 @@ def eliminar(padre, entradas, indice, anunciar, error, al_cambiar):
             anunciar(_("{nombre} no está instalado.").format(
                 nombre=voces_disponibles.nombre(entrada)))
             return False
-    if len(entradas) == 1:
-        pregunta = _(
-            "¿Eliminar {nombre}? Se liberan {tamano} del disco. Para "
-            "volver a usarlo, hay que instalarlo de nuevo.").format(
-                nombre=voces_disponibles.nombre(entradas[0]),
-                tamano=voces_disponibles.tamano(entradas[0]))
-    else:
-        pregunta = ngettext(
-            "¿Eliminar {n} paquete de voces? Para volver a usarlos, hay "
-            "que instalarlos de nuevo.",
-            "¿Eliminar {n} paquetes de voces? Para volver a usarlos, hay "
-            "que instalarlos de nuevo.", len(entradas)).format(n=len(entradas))
-    if not confirmar.preguntar(
-            padre, pregunta, _("Eliminar paquete de voces"),
-            pgettext("paquete de voces", "&Eliminar"), _("&Cancelar"),
-            predeterminado_si=False, peligro=True):
+    if not confirmar_eliminar(padre, entradas):
         return False
     for entrada in entradas:
         nombre = voces_disponibles.nombre(entrada)

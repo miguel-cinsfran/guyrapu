@@ -174,7 +174,11 @@ def _aplicar_voz(frame, voces_actuales, anunciar=True):
         cambia_salida = (proveedores.es_local(motor_cfg)
                          and (frame._config.get("salida_voz") or "")
                          != (frame._worker.salida_voz or ""))
-        if motor_cfg != motor_actual or cambia_salida:
+        voz_cfg = frame._config.get("voz")
+        voz_fuera = (bool(voces_actuales) and bool(voz_cfg)
+                     and _gui.escala_voz.resolver_voz(
+                         voz_cfg, voces_actuales) is None)
+        if motor_cfg != motor_actual or cambia_salida or voz_fuera:
             _recrear_motor(frame, motor_cfg,
                            anunciar and motor_cfg != motor_actual)
         else:
@@ -208,6 +212,21 @@ def _recrear_motor(frame, motor_cfg, anunciar=True):
     if anunciar:
         _gui.anunciar(_("Motor de voz: {nombre}").format(
             nombre=_(motores.NOMBRES.get(motor_cfg, motor_cfg))))
+
+
+def recargar_motor(frame):
+    """Reabre el mismo motor al cambiar las voces de Windows."""
+    from guyrapu.ui import gui as _gui
+    from guyrapu.voice import motores
+    from guyrapu.voice import proveedores
+    motor_cfg = frame._config.get("motor") or proveedores.PREDETERMINADO
+    voces_nuevas = motores.listar_voces(motor_cfg)
+    idx_nuevo = _gui.escala_voz.resolver_voz(
+        frame._config.get("voz"), voces_nuevas)
+    frame.poblar_voces(voces_nuevas, 0 if idx_nuevo is None else idx_nuevo)
+    frame._worker.cambiar_motor(motor_cfg, frame._config.get("voz"))
+    if idx_nuevo is None and voces_nuevas:
+        frame._aplicar_voz(0)
 
 
 def _aplicar_ajustes_de_voz(frame):

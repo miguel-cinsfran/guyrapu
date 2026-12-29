@@ -368,6 +368,19 @@ class TestCambioDeMotor(unittest.TestCase):
         self.assertEqual([t for t, _ in sapi.hablados], ["sigue hablando"])
 
 
+    def test_comando_motor_cierra_siempre_el_respaldo_y_la_secundaria(self):
+        worker = tts_worker.TTSWorker(
+            queue.Queue(), {}, fabrica_motor=FabricaFalsa(
+                {"sapi": MotorFalso()}))
+        worker._gestor = mock.Mock()
+        worker._eleccion = mock.Mock()
+        worker._cmds.put(("motor", ("sapi", "Voz A")))
+        worker._procesar_comandos()
+        worker._gestor.cambiar.assert_called_once_with(
+            "sapi", "Voz A", 50, 100, 50)
+        worker._eleccion.cerrar.assert_called_once_with()
+
+
 class TestUltimoAutor(unittest.TestCase):
     """El worker recuerda quién mandó lo que empezó a leer (F3)."""
 

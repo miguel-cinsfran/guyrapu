@@ -263,12 +263,9 @@ class TTSWorker(threading.Thread):
                 if cmd == "voice":
                     self._gestor.cambiar_voz_base(val)
                 elif cmd == "motor":
-                    salida_antes = self.salida_voz
                     self._gestor.cambiar(val[0], val[1], self._rate,
                                          self._volume, self._tono)
-                    if salida_antes != self.salida_voz:
-                        # La secundaria tiene su motor local: se reabre con la nueva.
-                        self._eleccion.voz_secundaria.cerrar()
+                    self._eleccion.cerrar()
                 elif cmd == "elevenlabs":
                     self._eleccion.configurar_elevenlabs(*val)
                 elif cmd == "voz_secundaria":

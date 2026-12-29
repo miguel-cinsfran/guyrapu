@@ -8,7 +8,8 @@ from unittest import mock
 
 import wx
 
-from guyrapu.core import idioma, paquetes_instalacion, voces_disponibles
+from guyrapu.core import (idioma, paquetes_instalacion, voces_disponibles,
+                          voces_naturales_fichas)
 from guyrapu.ui import formulario, tema, voces_filas, voces_ventana
 from guyrapu.ui.skin import filas as skin_filas, lienzo
 from guyrapu.ui.skin import listas as skin_listas
@@ -186,6 +187,8 @@ class BaseVentana(unittest.TestCase):
         self.instalados = _Instalados(instalados)
         self._parchear(voces_ventana.paquetes_instalacion, "instalados",
                        self.instalados)
+        self._parchear(voces_naturales_fichas, "fichas", lambda: [])
+        self._parchear(voces_naturales_fichas, "instaladas", lambda: [])
         if fallo is None:
             pedir = mock.Mock(return_value=_catalogo(*paquetes))
         else:

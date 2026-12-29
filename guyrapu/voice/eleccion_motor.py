@@ -41,6 +41,8 @@ class EleccionMotor:
             config.get("elevenlabs_solo_importantes"))
         self._caida_motor = caida_motor.CaidaMotor()
         self._caida_secundaria = caida_motor.CaidaMotor()
+        self._sonando_ajeno = False
+        self._cierre_pendiente = False
 
     @property
     def sonando_secundaria(self) -> bool:
@@ -49,6 +51,7 @@ class EleccionMotor:
     def hablar(self, texto: str, voz=None, importante=False,
                secundaria=False) -> None:
         """Lee el mensaje con el motor y la voz que le corresponden."""
+        self._cerrar_pendiente()
         rate, volumen, tono = self._ajustes()
         if secundaria:
             propio = self.voz_secundaria.preparar(
@@ -79,7 +82,10 @@ class EleccionMotor:
         Un motor SAPI no tiene a dónde caer. Una purga (Alt+D) llega como
         lectura terminada, no como fallo."""
         try:
-            sono = self._leer_frase(motor, texto)
+            if motor is self._gestor.motor:
+                sono = self._leer_frase(motor, texto)
+            else:
+                sono = self._leer_ajena(motor, texto)
         except Exception:
             if motor.motor == proveedores.RESPALDO:
                 raise
@@ -92,6 +98,17 @@ class EleccionMotor:
                      else self._caida_motor)
             caida.exito()
 
+    def _leer_ajena(self, motor, texto: str):
+        """Lee con el respaldo o la voz secundaria y anota si suena."""
+        anterior = self._sonando_ajeno
+        self._sonando_ajeno = True
+        try:
+            return self._leer_frase(motor, texto)
+        finally:
+            self._sonando_ajeno = anterior
+            if not self._sonando_ajeno:
+                self._cerrar_pendiente()
+
     def _caer_a_windows(self, texto: str, nombre: str,
                         secundaria: bool) -> None:
         caida = self._caida_secundaria if secundaria else self._caida_motor
@@ -100,7 +117,7 @@ class EleccionMotor:
             self._avisar(aviso)
         respaldo = self._conseguir_respaldo(secundaria)
         if respaldo is not None:
-            self._leer_frase(respaldo, texto)
+            self._leer_ajena(respaldo, texto)
 
     def _hablar_elevenlabs(self, texto: str, importante: bool,
                            secundaria: bool = False) -> None:
@@ -111,7 +128,7 @@ class EleccionMotor:
         if elegido is not self._gestor.motor:
             # Ya se avisó al elegir (tope) o no corresponde aviso (solo
             # importantes): el mensaje va derecho al respaldo.
-            self._leer_frase(elegido, texto)
+            self._leer_ajena(elegido, texto)
             return
         try:
             sono = self._leer_frase(elegido, texto)
@@ -121,7 +138,7 @@ class EleccionMotor:
                 self._avisar(aviso)
             respaldo = self._conseguir_respaldo(secundaria)
             if respaldo is not None:
-                self._leer_frase(respaldo, texto)
+                self._leer_ajena(respaldo, texto)
             return
         if sono:
             # Un mensaje bien leído por ElevenLabs cierra la racha: el próximo
@@ -170,6 +187,17 @@ class EleccionMotor:
             voz, velocidad, volumen, respaldo, self.respaldo.voz, tono, motor)
 
     def cerrar(self) -> None:
-        """Cierra el respaldo y la voz secundaria."""
+        """Cierra el respaldo y la voz secundaria, o lo deja para el final."""
+        if self._sonando_ajeno:
+            self._cierre_pendiente = True
+            return
+        self._cerrar_ahora()
+
+    def _cerrar_pendiente(self) -> None:
+        if self._cierre_pendiente and not self._sonando_ajeno:
+            self._cerrar_ahora()
+
+    def _cerrar_ahora(self) -> None:
+        self._cierre_pendiente = False
         self.respaldo.cerrar()
         self.voz_secundaria.cerrar()

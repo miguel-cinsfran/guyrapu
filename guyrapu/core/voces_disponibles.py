@@ -13,6 +13,7 @@ from typing import NamedTuple
 
 from guyrapu.core import atributos_voz
 from guyrapu.core import paquetes_catalogo
+from guyrapu.core import voces_naturales_fichas
 from guyrapu.core.idioma import N_, _, idioma_actual, ngettext
 from guyrapu.voice import proveedores
 
@@ -63,10 +64,22 @@ _USO_DETALLE = {
         "qué datos parte."),
 }
 
+_MOTOR_NATURAL = N_("Naturales de Windows")
+_DETALLE_NATURAL = N_(
+    "Origen: voz de Microsoft, publicada por un tercero. Puede dejar de "
+    "funcionar.")
+_USO_NATURAL = N_("Para usarla: motor de voz Windows SAPI 5.")
+
+
 def _orden_motor(codigo) -> int:
-    """Puesto del motor en el registro; los que no están van al final."""
+    """Puesto del motor; naturales va antes del último proveedor."""
     ids = tuple(proveedor.id for proveedor in proveedores.PROVEEDORES)
-    return ids.index(codigo) if codigo in ids else len(ids)
+    if codigo == voces_naturales_fichas.PROVEEDOR:
+        return max(0, len(ids) - 1)
+    if codigo not in ids:
+        return len(ids) + 1
+    puesto = ids.index(codigo)
+    return puesto + 1 if puesto >= len(ids) - 1 else puesto
 
 
 class PaqueteVoz(NamedTuple):
@@ -121,10 +134,13 @@ def motor_de(entrada) -> str:
 
 
 def nombre_motor(entrada) -> str:
-    proveedor = proveedores.obtener(motor_de(entrada))
+    motor = motor_de(entrada)
+    if motor == voces_naturales_fichas.PROVEEDOR:
+        return _(_MOTOR_NATURAL)
+    proveedor = proveedores.obtener(motor)
     if proveedor is not None:
         return proveedor.nombre_corto
-    return motor_de(entrada).capitalize()
+    return motor.capitalize()
 
 
 def voces(entrada) -> list[dict]:
@@ -207,6 +223,8 @@ def estado(entrada) -> str:
 
 
 def aviso_uso(entrada) -> str:
+    if voces_naturales_fichas.es_natural(entrada):
+        return ""
     aviso = _USO_FILA.get(paquetes_catalogo.uso_de(_ficha(entrada)))
     return _(aviso) if aviso else ""
 
@@ -262,8 +280,11 @@ def detalles(entrada, indice=0) -> str:
     ))
     if len(listado) > 1:
         lineas.append(_("Phonon instala todas las voces del idioma juntas."))
+    lineas.append("{} {}".format(_("Estado:"), estado(entrada)))
+    if voces_naturales_fichas.es_natural(entrada):
+        lineas.extend((_(_DETALLE_NATURAL), _(_USO_NATURAL)))
+        return "\n".join(lineas)
     lineas.extend((
-        "{} {}".format(_("Estado:"), estado(entrada)),
         "{} {}".format(_("Licencia:"), str(ficha.get("licencia") or "")),
     ))
     lineas.append(_(_USO_DETALLE[paquetes_catalogo.uso_de(ficha)]))

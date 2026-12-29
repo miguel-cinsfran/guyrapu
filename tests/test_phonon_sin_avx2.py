@@ -9,7 +9,8 @@ from unittest import mock
 
 import wx
 
-from guyrapu.core import idioma, paquetes_instalacion, voces_disponibles
+from guyrapu.core import (idioma, naturales_windows, paquetes_instalacion,
+                          voces_disponibles)
 from guyrapu.ui import preparar_voz, voces_ventana
 from guyrapu.ui.skin import filas as skin_filas
 from guyrapu.ui.skin.filas import Fila
@@ -20,7 +21,7 @@ from tests.ventanas_prueba import app_de_prueba, destruir
 MEGA = 1024 * 1024
 SHA = "a" * 64
 MENSAJE = "El procesador de este equipo no admite las voces de Phonon."
-SUGERENCIA = "Puedes instalar una voz de Piper."
+SUGERENCIA = "Puedes instalar una voz natural de Windows o una de Piper."
 
 
 def _voz(nombre, idioma_voz="es-ES", genero=None):
@@ -131,6 +132,7 @@ class BaseVentana(unittest.TestCase):
         self.instalados = _Instalados(instalados)
         self._parchear(
             voces_ventana.paquetes_instalacion, "instalados", self.instalados)
+        self._parchear(naturales_windows, "listar", lambda: [])
         self._parchear(
             voces_ventana.red, "pedir_texto",
             mock.Mock(return_value=_catalogo(*paquetes)))
@@ -161,6 +163,11 @@ class BaseVentana(unittest.TestCase):
         dialogo.lista_voces.Select(indice)
         dialogo.lista_voces.SetSelection(indice)
 
+    @staticmethod
+    def _elegir_phonon(dialogo):
+        dialogo.lista_motores.SetSelection(0)
+        dialogo._al_elegir_motor(mock.Mock())
+
     def _paso(self, avx2, voces):
         self._parchear(phonon, "_admite_avx2", lambda: avx2)
         self._parchear(preparar_voz, "idioma_actual", lambda: "es")
@@ -189,13 +196,17 @@ class TestFilaSinAvx2(BaseVentana):
             dialogo.lista_motores.GetString(0),
             "Phonon (no disponible en este equipo), 2 voces, 0 instaladas")
         self.assertEqual(dialogo.lista_motores.GetString(1),
+                         "Naturales de Windows, 4 voces, 0 instaladas")
+        self.assertEqual(dialogo.lista_motores.GetString(2),
                          "Piper, 1 voz, 0 instaladas")
         funcion = skin_filas.funcion(dialogo.lista_motores)
         self.assertEqual(
             funcion(0),
             Fila("Phonon (no disponible en este equipo)",
                  "2 voces, 0 instaladas"))
-        self.assertEqual(funcion(1), Fila("Piper", "1 voz, 0 instaladas"))
+        self.assertEqual(funcion(1),
+                         Fila("Naturales de Windows", "4 voces, 0 instaladas"))
+        self.assertEqual(funcion(2), Fila("Piper", "1 voz, 0 instaladas"))
         self.assertEqual(
             [control.GetName() for control in _enfocables(dialogo)], [
                 "Idioma", "Motor de voz", "Buscar voz", "Voces", "Detalles",
@@ -213,6 +224,7 @@ class TestInstalarSinAvx2(BaseVentana):
         dialogo = self._dialogo(paquetes=paquetes, instalados=instalados)
         dialogo.Show()
         try:
+            self._elegir_phonon(dialogo)
             self._elegir_solo(dialogo, 1)
             dialogo.lista_voces.SetFocus()
             wx.Yield()
@@ -289,6 +301,7 @@ class TestConAvx2(BaseVentana):
                          "Phonon, 1 voz, 0 instaladas")
         self.instalar.return_value = paquetes_instalacion.ResultadoInstalacion(
             True, "instalado")
+        self._elegir_phonon(dialogo)
         dialogo._voces.ejecutar("instalar")
         self.instalar.assert_called_once()
         self.avisar.assert_not_called()

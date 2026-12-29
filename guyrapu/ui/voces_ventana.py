@@ -4,12 +4,13 @@
 from __future__ import annotations
 import wx
 from guyrapu.core import (config, diagnostico, lista_voces, paquetes_catalogo,
-                          paquetes_instalacion, red, voces_disponibles)
+                          paquetes_instalacion, red, voces_disponibles,
+                          voces_naturales_fichas)
 from guyrapu.core.idioma import _, ngettext, pgettext
 from guyrapu.music import anuncios as anuncios_musica
 from guyrapu.ui import (ayuda_manual, confirmar, fila_voces, paleta,
                         tecla_escape, voces_acomodo, voces_filas,
-                        voces_instalacion)
+                        voces_instalacion, voces_naturales)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.skin import filas
@@ -141,9 +142,11 @@ class VentanaVoces(wx.Dialog):
         self.lista_motores.SetFocus()
 
     def _recargar_instalados(self):
-        self._instalados = paquetes_instalacion.instalados("voz")
-        self._entradas = voces_disponibles.ordenar(
-            voces_disponibles.reunir(self._catalogo, self._instalados))
+        self._instalados = (paquetes_instalacion.instalados("voz")
+                            + voces_naturales_fichas.instaladas())
+        self._entradas = voces_disponibles.ordenar(voces_disponibles.reunir(
+            list(self._catalogo) + voces_naturales_fichas.fichas(),
+            self._instalados))
 
     def _rehacer_filtros(self):
         elegido = self._valor(self.cho_idioma, self._valores_idioma)
@@ -312,9 +315,11 @@ class VentanaVoces(wx.Dialog):
         if not paquetes:
             return
         indice = self._voces.indice()
-        if voces_instalacion.eliminar(
-                self, paquetes, indice, self._anunciar, self._error,
-                self._rehacer_tras_eliminar):
+        recorrido = (voces_naturales.eliminar
+                     if voces_naturales_fichas.es_natural(paquetes[0])
+                     else voces_instalacion.eliminar)
+        if recorrido(self, paquetes, indice, self._anunciar, self._error,
+                     self._rehacer_tras_eliminar):
             self._rehacer()
             self.lista_voces.SetFocus()
 
@@ -326,10 +331,16 @@ class VentanaVoces(wx.Dialog):
         if self._espera is not None:
             return
         self._ultimo_porcentaje = None
-        voces_instalacion.empezar(
-            paquetes, accion, self._crear_espera, self._poner_espera,
-            self._aviso_porcentaje, self._preparar_paquete,
-            self._terminar_instalacion)
+        if voces_naturales_fichas.es_natural(paquetes[0]):
+            voces_naturales.instalar(
+                self, paquetes, self._crear_espera, self._poner_espera,
+                self._aviso_porcentaje, self._preparar_paquete,
+                self._terminar_instalacion)
+        else:
+            voces_instalacion.empezar(
+                paquetes, accion, self._crear_espera, self._poner_espera,
+                self._aviso_porcentaje, self._preparar_paquete,
+                self._terminar_instalacion)
         if self._vivo:
             self._recargar_instalados()
             self._rehacer_filtros()

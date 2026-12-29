@@ -15,7 +15,8 @@ from guyrapu.voice import motores
 # Traductores: aviso de la fila de un motor que no sirve en este equipo.
 NO_DISPONIBLE = N_("{nombre} (no disponible en este equipo)")
 # Traductores: alternativa cuando Phonon no sirve en este equipo.
-SUGERENCIA_PIPER = N_("Puedes instalar una voz de Piper.")
+SUGERENCIA = N_(
+    "Puedes instalar una voz natural de Windows o una de Piper.")
 
 
 def filas_motores(filas):
@@ -36,7 +37,7 @@ def aviso_no_disponible(paquetes) -> str:
         motor = voces_disponibles.motor_de(entrada)
         motivo = motores.motivo_no_disponible(motor)
         if motivo:
-            return f"{motivo} {_(SUGERENCIA_PIPER)}"
+            return f"{motivo} {_(SUGERENCIA)}"
     return ""
 
 
