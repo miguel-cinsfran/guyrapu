@@ -14,7 +14,7 @@ class TestEstado(unittest.TestCase):
         casos = (
             ((True, True, True, True, True), (vida.AL_AIRE, "En directo")),
             ((False, False, False, False, False),
-             (vida.SIN_CONEXION, "Sin conexión")),
+             (vida.SIN_CONEXION, "Desconectado")),
             ((True, True, True, False, False),
              (vida.EN_PAUSA, "Lectura en pausa")),
             ((True, True, False, True, False),
@@ -35,7 +35,7 @@ class TestEstado(unittest.TestCase):
             riel_estado.estado(False, False, True, True, True))
         # Sin conexión gana a pausa y a silencio.
         self.assertEqual(
-            (vida.SIN_CONEXION, "Sin conexión"),
+            (vida.SIN_CONEXION, "Desconectado"),
             riel_estado.estado(False, True, True, True, False))
         # La pausa gana al silencio.
         self.assertEqual(
@@ -43,8 +43,8 @@ class TestEstado(unittest.TestCase):
             riel_estado.estado(True, False, True, True, False))
 
     def test_nombre_del_estado_en_minuscula_salvo_sigla(self):
-        self.assertEqual("sin conexión",
-                         riel_estado.nombre_estado("Sin conexión"))
+        self.assertEqual("desconectado",
+                         riel_estado.nombre_estado("Desconectado"))
         self.assertEqual("en directo",
                          riel_estado.nombre_estado("En directo"))
         self.assertEqual("OBS conectado",

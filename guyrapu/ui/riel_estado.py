@@ -15,7 +15,7 @@ def estado(conectado, hay_chat, pausada, silenciada, transmitiendo):
     if transmitiendo:
         return vida.AL_AIRE, _("En directo")
     if not conectado:
-        return vida.SIN_CONEXION, _("Sin conexión")
+        return vida.SIN_CONEXION, _("Desconectado")
     if pausada:
         return vida.EN_PAUSA, _("Lectura en pausa")
     if silenciada:

@@ -220,9 +220,9 @@ class TestRielComandos(RielBase):
     def test_p3_el_riel_sigue_el_estado_por_actualizar_sb(self):
         frame = self._ventana()
         r = frame._riel
-        self.assertEqual(r.estado.GetLabel(), "Sin conexión")
-        self.assertEqual(r.guy.GetName(), "Guy: sin conexión")
-        self.assertEqual(r.guy.GetLabel(), "Guy: sin conexión")
+        self.assertEqual(r.estado.GetLabel(), "Desconectado")
+        self.assertEqual(r.guy.GetName(), "Guy: desconectado")
+        self.assertEqual(r.guy.GetLabel(), "Guy: desconectado")
         self.assertEqual(r.guy._vida.situacion, vida.SIN_CONEXION)
         self.assertEqual(r.voz.GetLabel(), "Voz: —, velocidad 0")
         frame._conectado = True
@@ -376,7 +376,7 @@ class TestRielTabYAncho(RielBase):
             self.assertFalse(r.panel_guy.UseBackgroundColour())
             self.assertFalse(r.panel_secciones.UseBackgroundColour())
             self.assertIsInstance(r.guy, wx.Button)
-            self.assertEqual(r.guy.GetLabel(), "Guy: sin conexión")
+            self.assertEqual(r.guy.GetLabel(), "Guy: desconectado")
             self.assertFalse(any(hasattr(b, "_pintar_skin")
                                  for b in r.botones))
 

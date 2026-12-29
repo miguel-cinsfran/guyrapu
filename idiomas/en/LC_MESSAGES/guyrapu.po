@@ -20727,10 +20727,6 @@ msgid "Destino eliminado."
 msgstr "Destination deleted."
 
 #: guyrapu/ui/riel_estado.py
-msgid "Sin conexión"
-msgstr "Disconnected"
-
-#: guyrapu/ui/riel_estado.py
 msgid "Leyendo el chat"
 msgstr "Reading the chat"
 
