@@ -23,6 +23,10 @@ class TestLetras(unittest.TestCase):
     def setUpClass(cls):
         cls.app = app_de_prueba()
 
+    @classmethod
+    def tearDownClass(cls):
+        del cls.app
+
     def setUp(self):
         self.frame = wx.Frame(None)
         self.addCleanup(destruir, self.frame)
