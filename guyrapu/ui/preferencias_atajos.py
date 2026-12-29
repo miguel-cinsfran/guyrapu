@@ -100,11 +100,12 @@ class PaginaAtajos:
 
     def _colocar_fila_atajo(self, interior, btn, accion, etiqueta):
         if tema.ALTO_CONTRASTE:
-            formulario.agregar_fila(interior, None, btn)
+            borde = (formulario.CONTROL_A_ETIQUETA
+                     if interior.GetChildren() else 0)
+            interior.Add(btn, 0, wx.EXPAND | wx.TOP, borde)
             return
         fila_atajo.poner(
             btn, lambda a=accion, e=etiqueta: self._partes_atajo(a, e))
-        btn.SetMaxSize((btn.FromDIP(fila_atajo.ANCHO_MAXIMO), -1))
         borde = fila_atajo.SEPARACION if interior.GetChildren() else 0
         interior.Add(btn, 0, wx.EXPAND | wx.TOP, borde)
 

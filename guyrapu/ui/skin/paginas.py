@@ -49,7 +49,7 @@ def dibujar_grupo(w) -> None:
         texto = w.GetLabelText()
         ancho, alto = dc.GetTextExtent(texto or "X")
         lienzo.redondo(gc, 0, alto // 2, tamano.x, tamano.y - alto // 2,
-                       w.FromDIP(8), None, _T.edge, w.FromDIP(1))
+                       w.FromDIP(8), _T.field, _T.edge, w.FromDIP(1))
         if texto:
             gc.SetPen(wx.TRANSPARENT_PEN)
             gc.SetBrush(wx.Brush(lienzo.fondo_de(w)))

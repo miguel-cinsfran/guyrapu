@@ -65,8 +65,10 @@ class SeccionClaveIA:
             panel, label=_("E&liminar clave guardada"), name="BorrarClaveIA")
         self.btn_borrar.Bind(wx.EVT_BUTTON, self._on_borrar)
         tema.boton_peligro(self.btn_borrar)
-        formulario.agregar_fila(sizer, None, self.btn_nueva, expandir=False)
-        formulario.agregar_fila(sizer, None, self.btn_borrar, expandir=False)
+        formulario.agregar_fila(sizer, None, self.btn_nueva, expandir=False,
+                                dentro=True)
+        formulario.agregar_fila(sizer, None, self.btn_borrar, expandir=False,
+                                dentro=True)
 
     def actualizar(self):
         """Vuelve al estado que corresponde al proveedor elegido."""
@@ -133,8 +135,12 @@ class SeccionClaveIA:
         hay = bool(guardada)
         escribiendo = hay and self._escribiendo
         self.txt_estado.SetValue(opciones_ia.estado_de_clave(guardada))
-        self.txt_estado.Show(hay and not escribiendo)
-        self.txt_clave.Show(not hay or escribiendo)
+        if hay and not escribiendo:
+            self.txt_estado.Show(True)
+            self.txt_clave.Show(False)
+        else:
+            self.txt_clave.Show(True)
+            self.txt_estado.Show(False)
         self.btn_guardar.Show(not hay or escribiendo)
         self.btn_nueva.Show(hay and not escribiendo)
         self.btn_borrar.Show(hay)

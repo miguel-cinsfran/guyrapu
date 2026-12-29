@@ -42,7 +42,7 @@ class PaginaCola:
             style=wx.RA_SPECIFY_COLS, name=_("Estrategia de la cola"))
         self.rb_estrategia.SetSelection(
             0 if self._config.get("estrategia", "limite") == "todas" else 1)
-        formulario.agregar_fila(vs, None, self.rb_estrategia, expandir=False)
+        formulario.agregar_bloque(vs, self.rb_estrategia)
 
         rotulo = fila_label(p, _("Tamaño &máximo de la cola:"))
         minimo, maximo = catalogo_ajustes.rango("cola", "tamanio_maximo")

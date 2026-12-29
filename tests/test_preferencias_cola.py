@@ -15,7 +15,7 @@ from guyrapu.ui import gui
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
-                                   pagina_por_titulo)
+                                   pagina_por_titulo, rect_visible)
 
 
 class TestUmbralEnSizer(unittest.TestCase):
@@ -74,6 +74,15 @@ class TestUmbralEnSizer(unittest.TestCase):
                 for item in sizer.GetChildren())
 
         self.assertTrue(contiene(self._contenido(pagina), exterior))
+
+    def test_el_radio_box_tiene_el_ancho_de_la_superficie(self):
+        dialogo = self._dialogo()
+        pagina = self._pagina_cola(dialogo)
+        pagina.SetSize((760, 700))
+        pagina.Layout()
+        contenido = self._contenido(pagina)
+        self.assertEqual(rect_visible(dialogo.rb_estrategia).width,
+                         contenido.GetSize().width)
 
     def test_contador_con_los_mismos_margenes_que_tamanio_maximo(self):
         dialogo = self._dialogo()

@@ -152,10 +152,17 @@ class TestCategoriaEventos(BaseEventos):
 
 
 class TestTamanioDeFabrica(BaseEventos):
-    def test_p2_la_pagina_no_se_desplaza_a_tamanio_de_fabrica(self):
+    def test_p2_al_llevar_el_foco_al_ultimo_control_queda_entero(self):
         dialogo = self._a_fabrica()
         pagina = self._pagina(dialogo, "Eventos del directo")
         self.assertTrue(pagina.HasScrollbar(wx.VERTICAL))
+        ultimo = dialogo.pagina_eventos.chk_decir_plataforma
+        ultimo.SetFocus()
+        wx.Yield()
+        rect_control = ultimo.GetScreenRect()
+        rect_pagina = pagina.GetScreenRect()
+        self.assertTrue(rect_pagina.Contains(rect_control),
+                        (rect_pagina, rect_control))
 
     def test_p3_la_columna_evento_alcanza_para_el_texto_mas_largo(self):
         dialogo = self._a_fabrica()

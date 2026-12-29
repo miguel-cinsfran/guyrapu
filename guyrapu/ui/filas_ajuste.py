@@ -13,15 +13,15 @@ from types import SimpleNamespace
 
 import wx
 
-from guyrapu.ui import tema
+from guyrapu.ui import filas_ajuste_fila, tema
+from guyrapu.ui.filas_ajuste_dibujo import (
+    pintar as _pintar_filas, reserva_actual as _reserva_actual)
+from guyrapu.ui.filas_ajuste_fila import crear_fila, ventanas_de_sizer
 from guyrapu.ui.skin import lienzo
-from guyrapu.ui.tema import _T
 
-MARGEN = 16
-MARGEN_FILA = 10
-ALTO_MINIMO = 36
-ANCHO_ROTULO = 300
-ANCHO_CONTADOR = 96
+MARGEN = filas_ajuste_fila.MARGEN
+MARGEN_FILA = filas_ajuste_fila.MARGEN_FILA
+ANCHO_ROTULO = filas_ajuste_fila.ANCHO_ROTULO
 
 _NO_FILAS = (wx.StaticText, wx.RadioBox, wx.CheckListBox, wx.ListBox,
              wx.ListCtrl)
@@ -88,60 +88,15 @@ def _es_fila(control) -> bool:
             and not (isinstance(control, wx.TextCtrl) and control.IsMultiLine()))
 
 
-def _fondo_fila(ventana) -> None:
-    if not tema.ALTO_CONTRASTE:
-        setattr(ventana, "_fondo_grupo", _T.field)
-        tema._pintar(ventana, bg=_T.field)
-
-
-def _crear_fila(estado, rotulo, control, *, numerico=False, casilla=False):
-    panel = estado.panel
-    d = panel.FromDIP
-    fila_sizer = wx.BoxSizer(wx.VERTICAL)
-    linea = wx.BoxSizer(wx.HORIZONTAL)
-    linea.Add(0, d(ALTO_MINIMO), 0)
-    linea.AddSpacer(d(MARGEN))
-    ventanas = [control]
-    if casilla:
-        tipo = "casilla"
-        linea.Add(control, 1, wx.ALIGN_CENTER_VERTICAL)
-    else:
-        tipo = "boton" if isinstance(control, wx.Button) and rotulo is None else "campo"
-        if rotulo is not None:
-            setattr(rotulo, "_ancho_fila", ANCHO_ROTULO)
-            _fondo_fila(rotulo)
-            linea.Add(rotulo, 0, wx.ALIGN_CENTER_VERTICAL)
-            ventanas.insert(0, rotulo)
-        else:
-            linea.AddSpacer(d(ANCHO_ROTULO + MARGEN))
-        fijo = (isinstance(control, (wx.Button, wx.SpinCtrl, wx.SpinCtrlDouble))
-                or numerico) and not isinstance(control, wx.Slider)
-        if fijo and not isinstance(control, wx.Button):
-            minimo = control.GetMinSize()
-            control.SetMinSize((d(ANCHO_CONTADOR), minimo.height))
-        linea.Add(control, 0 if fijo else 1,
-                  wx.ALIGN_CENTER_VERTICAL | (
-                      wx.LEFT if rotulo is not None else 0),
-                  d(MARGEN) if rotulo is not None else 0)
-    _fondo_fila(control)
-    linea.AddSpacer(d(MARGEN))
-    fila_sizer.Add(linea, 0, wx.EXPAND | wx.TOP | wx.BOTTOM, d(MARGEN_FILA))
-    fila = SimpleNamespace(control=control, kind=tipo, windows=tuple(ventanas),
-                           row_sizer=fila_sizer, sizer=None, grupo=None,
-                           visible=None)
-    control.Bind(
-        wx.EVT_SHOW, lambda evento, f=fila: _al_mostrar(estado, f, evento))
-    return fila
-
-
 def _sincronizar(estado, fila) -> None:
-    if fila.sizer is None or not lienzo.sigue(fila.control):
+    if fila.sizer is None:
         return
-    visible = bool(fila.control.IsShown())
+    visible = any(lienzo.sigue(v) and v.IsShown()
+                  for v in fila.control_windows)
     if fila.visible == visible:
         return
     fila.visible = visible
-    fila.sizer.Show(fila.row_sizer, visible)
+    fila.sizer.Show(fila.row_sizer, visible, False)
     if lienzo.sigue(estado.panel):
         estado.panel.Refresh(False)
 
@@ -149,6 +104,14 @@ def _sincronizar(estado, fila) -> None:
 def _al_mostrar(estado, fila, evento) -> None:
     evento.Skip()
     _sincronizar(estado, fila)
+    if lienzo.sigue(estado.panel):
+        estado.panel.Refresh(False)
+
+
+def _anotar(sizer, fila) -> None:
+    filas = getattr(sizer, "_filas_ajuste_filas", [])
+    sizer._filas_ajuste_filas = filas
+    filas.append(fila)
 
 
 def _inscribir(estado, sizer, fila) -> None:
@@ -168,29 +131,54 @@ def _inscribir(estado, sizer, fila) -> None:
     fila.grupo = grupo
     fila.sizer = sizer
     sizer.Add(fila.row_sizer, 0, wx.EXPAND | (wx.TOP if salto else 0), salto)
-    filas = getattr(sizer, "_filas_ajuste_filas", [])
-    sizer._filas_ajuste_filas = filas
-    filas.append(fila)
+    _anotar(sizer, fila)
     estado.ultimo[sid] = "fila"
     _sincronizar(estado, fila)
 
 
-def _nueva(estado, sizer, rotulo, control, *, numerico=False, casilla=False):
-    fila = _crear_fila(estado, rotulo, control, numerico=numerico,
-                       casilla=casilla)
+def _inscribir_suelta(estado, sizer, fila) -> None:
+    alto = 12 if sizer.GetChildren() else 0
+    marcar_ajena(estado.panel, sizer)
+    fila.sizer = sizer
+    sizer.Add(fila.row_sizer, 0, wx.EXPAND | (wx.TOP if alto else 0), alto)
+    _anotar(sizer, fila)
+    _sincronizar(estado, fila)
+
+
+def _nueva(estado, sizer, rotulo, control, *, numerico=False, casilla=False,
+           dentro=True):
+    fila = crear_fila(
+        estado.panel, rotulo, control, numerico=numerico, casilla=casilla,
+        dentro=dentro,
+        al_mostrar=lambda f, evento: _al_mostrar(estado, f, evento))
+    if fila is None:
+        return None
     estado.filas.append(fila)
-    _inscribir(estado, sizer, fila)
+    if fila.dentro:
+        _inscribir(estado, sizer, fila)
+    else:
+        _inscribir_suelta(estado, sizer, fila)
     return fila
 
 
-def agregar_fila(sizer, rotulo, control, expandir=True, numerico=False) -> bool:
-    if not isinstance(control, wx.Window) or not _es_fila(control):
+def agregar_fila(sizer, rotulo, control, expandir=True, numerico=False,
+                 dentro=False) -> bool:
+    if isinstance(control, wx.Sizer):
+        ventanas = ventanas_de_sizer(control)
+        if not ventanas:
+            return False
+        if not dentro and all(isinstance(v, wx.Button) for v in ventanas):
+            return False
+        panel = panel_de(control)
+    elif isinstance(control, wx.Window) and _es_fila(control):
+        panel = control.GetParent()
+    else:
         return False
-    estado = _estado_de(control.GetParent())
+    estado = _estado_de(panel)
     if estado is None:
         return False
     _nueva(estado, sizer, rotulo, control, numerico=numerico,
-           casilla=isinstance(control, wx.CheckBox))
+           casilla=isinstance(control, wx.CheckBox), dentro=dentro)
     return True
 
 
@@ -226,7 +214,10 @@ def _mover_filas(estado, sizer, bloque, filas) -> None:
         _quitar_grupo(estado, fila)
         fila.sizer = None
         fila.visible = None
-        _inscribir(estado, sizer, fila)
+        if fila.dentro:
+            _inscribir(estado, sizer, fila)
+        else:
+            _inscribir_suelta(estado, sizer, fila)
         ventanas.extend(fila.windows)
     bloque._ventanas_filas_ajuste = tuple(ventanas)
 
@@ -293,66 +284,12 @@ def agregar_seccion(columna, panel, titulo, rotulo, interior):
     return interior
 
 
-def _rect_fila(fila):
-    rects = [v.GetRect() for v in fila.windows
-             if lienzo.sigue(v) and v.IsShown()]
-    rects = [r for r in rects if r.width > 0 and r.height > 0]
-    if not rects:
-        return None
-    return wx.Rect(
-        min(r.x for r in rects), min(r.y for r in rects),
-        max(r.x + r.width for r in rects) - min(r.x for r in rects),
-        max(r.y + r.height for r in rects) - min(r.y for r in rects))
-
-
-def _pintar_grupo(panel, gc, visibles, izquierda, derecha) -> None:
-    d = panel.FromDIP
-    cajas = []
-    for fila, rect in visibles:
-        extra = (max(d(ALTO_MINIMO), rect.height) - rect.height) // 2
-        cajas.append((fila, rect.y - d(MARGEN_FILA) - extra,
-                      rect.y + rect.height + d(MARGEN_FILA) + extra))
-    if not cajas:
-        return
-    arriba, abajo = cajas[0][1], cajas[-1][2]
-    lienzo.redondo(gc, izquierda, arriba, derecha - izquierda,
-                   abajo - arriba, d(8), _T.field, _T.edge, d(1))
-    gc.SetPen(wx.Pen(_T.edge, d(1)))
-    for indice in range(1, len(cajas)):
-        anterior, fila = cajas[indice - 1][0], cajas[indice][0]
-        if (fila.kind == "boton" or (
-                isinstance(anterior.control, wx.Slider)
-                and isinstance(fila.control, wx.Slider))):
-            continue
-        y = (cajas[indice - 1][2] + cajas[indice][1]) / 2
-        gc.StrokeLine(izquierda + d(MARGEN), y,
-                      derecha - d(MARGEN), y)
-
-
-def _reserva_actual(panel) -> int:
-    nativa = panel.GetSize().width - panel.GetClientSize().width
-    return max(0, wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X) - nativa)
-
-
 def pintar(panel, gc) -> None:
     if tema.ALTO_CONTRASTE:
         return
     estado = _estado_de(panel)
-    if estado is None:
-        return
-    d = panel.FromDIP
-    izquierda = d(MARGEN)
-    derecha = panel.GetClientSize().width - d(MARGEN) - _reserva_actual(panel)
-    if derecha <= izquierda:
-        return
-    for grupo in estado.grupos:
-        visibles = []
-        for fila in grupo.filas:
-            rect = _rect_fila(fila)
-            if rect is not None:
-                visibles.append((fila, rect))
-        if visibles:
-            _pintar_grupo(panel, gc, visibles, izquierda, derecha)
+    if estado is not None:
+        _pintar_filas(panel, gc, estado)
 
 
 def _actualizar_reserva(panel) -> bool:

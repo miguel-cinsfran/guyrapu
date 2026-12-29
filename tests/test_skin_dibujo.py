@@ -173,6 +173,12 @@ class TestPiezas(unittest.TestCase):
                 return self.controles[nombre]
         self.fail(f"Sin representante para {clases}")
 
+    def test_el_grupo_con_titulo_tiene_relleno_field(self):
+        control = self.controles["grupo"]
+        with mock.patch.object(control, "HasFocus", return_value=False):
+            imagen = _capturar(control)
+        self.assertTrue(_tiene_color(imagen, _T.field))
+
     def test_cada_pieza_tiene_medir_y_dibujar_y_su_control(self):
         for clases, medir, dibujar in vestir.PIEZAS:
             with self.subTest(clases=clases):

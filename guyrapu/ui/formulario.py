@@ -47,21 +47,17 @@ def armar_pagina(panel, contenido):
     panel.SetSizer(exterior)
 
 
-def agregar_fila(sizer, rotulo, control, *, expandir=True, numerico=False):
+def agregar_fila(sizer, rotulo, control, *, expandir=True, numerico=False,
+                 dentro=False):
     """Agrega el rótulo y su control, ya creados en ese orden, con el ritmo común."""
     from guyrapu.ui import filas_ajuste
-    if isinstance(control, wx.Window):
-        panel = control.GetParent()
-        if filas_ajuste.activa(panel):
-            if filas_ajuste.agregar_fila(
-                    sizer, rotulo, control, expandir=expandir,
-                    numerico=numerico):
-                return
-            filas_ajuste.marcar_ajena(panel, sizer)
-    else:
-        panel = filas_ajuste.panel_de(sizer)
-        if panel is not None and filas_ajuste.activa(panel):
-            filas_ajuste.marcar_ajena(panel, sizer)
+    panel = filas_ajuste.panel_de(control)
+    if panel is not None and filas_ajuste.activa(panel):
+        if filas_ajuste.agregar_fila(
+                sizer, rotulo, control, expandir=expandir,
+                numerico=numerico, dentro=dentro):
+            return
+        filas_ajuste.marcar_ajena(panel, sizer)
     alto = CONTROL_A_ETIQUETA if sizer.GetChildren() else 0
     if rotulo is not None:
         sizer.Add(rotulo, 0, wx.TOP, alto)

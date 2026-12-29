@@ -129,7 +129,8 @@ class PaginaIA:
             wx.EVT_BUTTON, self._on_ia_probar_clave)
         botones = fila_botones((self.ia_clave.btn_guardar,
                                 self.btn_ia_probar_clave))
-        formulario.agregar_fila(vs, None, botones, expandir=False)
+        formulario.agregar_fila(vs, None, botones, expandir=False,
+                                dentro=True)
 
     def _ia_modelo(self, p, vs):
         rotulo = fila_label(p, _("&Modelo:"))

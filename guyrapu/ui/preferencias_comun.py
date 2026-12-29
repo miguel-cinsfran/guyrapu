@@ -120,7 +120,7 @@ def poner_titulo(panel, titulo):
 
 
 def fila_botones(botones, borde=6):
-    fila = wx.WrapSizer(wx.HORIZONTAL)
+    fila = wx.WrapSizer(wx.HORIZONTAL, flags=0)
     for boton in botones:
         fila.Add(boton, 0, wx.RIGHT, borde)
     return fila

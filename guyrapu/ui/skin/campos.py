@@ -100,13 +100,18 @@ def _registrar_marco(padre) -> None:
             if getattr(control, MARCA_SIN_BORDE, False) and not foco:
                 continue
             solo_lectura = _solo_lectura(control)
+            control_en_superficie = (
+                getattr(control, "_fondo_grupo", None) is not None)
             lienzo.redondo(
                 gc, rect.x - dx, rect.y - dy,
                 rect.width + 2 * dx, rect.height + 2 * dy,
                 control.FromDIP(8), _T.bg if solo_lectura else _T.field,
                 _T.accent if foco else (
-                    _T.edge if solo_lectura or not isinstance(control, wx.TextCtrl)
-                    else _T.edge_control),
+                    _T.edge_control
+                    if not solo_lectura and (
+                        isinstance(control, wx.TextCtrl)
+                        or control_en_superficie)
+                    else _T.edge),
                 control.FromDIP(2 if foco else 1))
         del gc
 
@@ -228,7 +233,7 @@ def _medir_rotulo_fila(w) -> None:
         else:
             actual = prueba
     alto_linea = max(w.GetCharHeight(), dc.GetTextExtent("Ag").height)
-    alto = lineas * alto_linea + w.FromDIP(4)
+    alto = lineas * alto_linea
     w.SetMinSize((ancho, alto))
     w.SetMaxSize((ancho, alto))
 

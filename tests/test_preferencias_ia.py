@@ -21,6 +21,7 @@ from guyrapu.ai import protocolos
 from guyrapu.ui import confirmar, gui
 from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
+from guyrapu.ui.tema import _T
 from guyrapu.voice import motores
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
@@ -135,6 +136,42 @@ class TestDisenoIA(unittest.TestCase):
                     for elemento in fila.GetChildren()]
         self.assertLess(ventanas.index(modelo),
                         ventanas.index(actualizar))
+
+    def test_clave_modelo_y_botones_quedan_en_la_superficie(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_ia
+        panel = pagina_por_titulo(dialogo, "Inteligencia artificial")
+        panel.SetSize((760, 900))
+        panel.Layout()
+        columna = rect_visible(pagina.cho_ia_proveedor).x
+        al_principio = (pagina.ia_clave.txt_clave,
+                        pagina.ia_clave.txt_estado, pagina.cho_ia_modelo,
+                        pagina.ia_clave.btn_guardar,
+                        pagina.ia_clave.btn_nueva, pagina.ia_clave.btn_borrar,
+                        pagina.txt_ia_otro)
+        for control in (pagina.ia_clave.txt_clave, pagina.ia_clave.txt_estado,
+                        pagina.cho_ia_modelo, pagina.btn_ia_actualizar,
+                        pagina.ia_clave.btn_guardar,
+                        pagina.btn_ia_probar_clave,
+                        pagina.ia_clave.btn_nueva,
+                        pagina.ia_clave.btn_borrar,
+                        pagina.chk_ia_gratis, pagina.txt_ia_otro):
+            with self.subTest(control=control.GetName()):
+                self.assertEqual(
+                    getattr(control, "_fondo_grupo", None), _T.field)
+                if control in al_principio and control.IsShown():
+                    self.assertEqual(rect_visible(control).x, columna)
+                elif control is not pagina.chk_ia_gratis and control.IsShown():
+                    self.assertGreater(rect_visible(control).x, columna)
+        derecha = (rect_visible(pagina.txt_ia_otro).x
+                   + rect_visible(pagina.txt_ia_otro).width)
+        self.assertEqual(
+            rect_visible(pagina.btn_ia_actualizar).x
+            + rect_visible(pagina.btn_ia_actualizar).width, derecha)
+        self.assertIsNone(
+            getattr(pagina.btn_ia_restaurar, "_fondo_grupo", None))
+        self.assertIsNone(
+            getattr(pagina.txt_ia_pregunta, "_fondo_grupo", None))
 
     def test_el_proveedor_esta_a_cuatro_pixeles_de_su_rotulo(self):
         dialogo = self._dialogo()

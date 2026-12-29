@@ -26,7 +26,7 @@ from guyrapu.core.sonidos_ini import con_silenciados, silenciados
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.preferencias_comun import fila_label
+from guyrapu.ui.preferencias_comun import crear_panel, fila_label
 from guyrapu.ui.tema import _T, _pintar, _tc
 from guyrapu.voice import sound_player as _snd
 
@@ -97,12 +97,7 @@ class PaginaSonidos:
         self._eventos_visibles = []
 
     def construir(self, libro) -> wx.ScrolledWindow:
-        self._panel = wx.ScrolledWindow(
-            libro, name="PagSonidos",
-            style=wx.TAB_TRAVERSAL | wx.VSCROLL)
-        self._panel.SetScrollRate(0, 20)
-        self._panel.SetBackgroundColour(_T.bg)
-        self._panel.SetForegroundColour(_T.text)
+        self._panel = crear_panel(libro, "PagSonidos")
         vs = wx.BoxSizer(wx.VERTICAL)
         self._crear_tema(vs)
         rotulo = wx.StaticText(self._panel, label=_("&Sonidos:"))

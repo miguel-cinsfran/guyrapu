@@ -15,8 +15,9 @@ import wx
 from guyrapu.core import config
 from guyrapu.core import paths
 from guyrapu.core.eventos_sonido import EVENTOS
-from guyrapu.ui import preferencias_sonidos
+from guyrapu.ui import filas_ajuste, formulario, preferencias_sonidos
 from guyrapu.ui.preferencias_sonidos import PaginaSonidos
+from guyrapu.ui.tema import _T
 from guyrapu.voice import motores
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
@@ -114,18 +115,30 @@ class TestPaginaSonidos(unittest.TestCase):
                    if isinstance(c, wx.StaticText)]
         self.assertIn("&Sonidos:", [r.GetLabel() for r in rotulos])
 
+    def test_el_panel_es_de_filas_y_el_tema_va_en_la_superficie(self):
+        self.assertTrue(filas_ajuste.activa(self.panel))
+        self.assertEqual(getattr(self.pagina.cho_tema, "_fondo_grupo", None),
+                         _T.field)
+        self.assertIsNone(getattr(self.pagina._lista, "_fondo_grupo", None))
+
     def test_el_tema_esta_a_cuatro_pixeles_de_su_rotulo(self):
         control = self.pagina.cho_tema
         self.panel.Layout()
         etiqueta = [h for h in self.panel.GetChildren()
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "&Tema de sonido:"][0]
+        rect = rect_visible(control)
+        self.assertGreater(rect.x, etiqueta.GetPosition().x)
         self.assertEqual(
-            rect_visible(control).y - (
-                etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
+            rect.x - (etiqueta.GetPosition().x
+                      + etiqueta.GetSize().width),
+            control.FromDIP(16))
 
     def test_la_lista_ocupa_el_alto_libre(self):
-        contenido = self.panel.GetSizer().GetChildren()[0].GetSizer()
+        marco = next(it.GetSizer() for it in self.panel.GetSizer().GetChildren()
+                     if it.GetSizer() is not None)
+        contenido = next(it.GetSizer() for it in marco.GetChildren()
+                         if it.GetSizer() is not None)
         item = next(it for it in contenido.GetChildren()
                     if it.GetWindow() is self.pagina._lista)
         self.assertEqual(item.GetProportion(), 1)
@@ -133,7 +146,9 @@ class TestPaginaSonidos(unittest.TestCase):
     def test_la_lista_esta_alineada_con_el_combinado_del_tema(self):
         self.panel.Layout()
         self.assertEqual(rect_visible(self.pagina._lista).x,
-                         rect_visible(self.pagina.cho_tema).x)
+                         formulario.MARGEN)
+        self.assertNotEqual(rect_visible(self.pagina._lista).x,
+                            rect_visible(self.pagina.cho_tema).x)
 
     def test_el_boton_oir_va_a_su_ancho_natural(self):
         (self.ruta.parent / "config.ini").write_text(

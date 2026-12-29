@@ -276,16 +276,12 @@ class TestDibujoFilaAtajo(_Base):
                                        + primera.GetSize().height),
             primera.FromDIP(2))
         disponible = panel.GetClientSize().width - 2 * 16
-        esperado_ancho = min(disponible, primera.FromDIP(640))
         for boton in pagina._botones_atajo.values():
-            self.assertLessEqual(boton.GetSize().width, boton.FromDIP(640))
-            self.assertAlmostEqual(boton.GetSize().width, esperado_ancho,
+            self.assertAlmostEqual(boton.GetSize().width, disponible,
                                    delta=1)
-        self.assertEqual(esperado_ancho, primera.FromDIP(640))
         panel_angosto, _pagina_angosta = self._pagina_en_cuadro(520)
         boton = _pagina_angosta._botones_atajo[acciones[0]]
         disponible = panel_angosto.GetClientSize().width - 2 * 16
-        self.assertLess(disponible, boton.FromDIP(640))
         self.assertAlmostEqual(boton.GetSize().width, disponible, delta=1)
 
     def test_accion_larga_se_corta_y_la_combinacion_sigue_entera(self):
