@@ -5,6 +5,7 @@
 Abre ventanas con wx. Se corre en la PC sin dueño.
 """
 
+import ctypes
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -15,6 +16,28 @@ from guyrapu.ui import confirmar, cuadro_mensaje, tema
 from guyrapu.ui.cuadro_mensaje import CuadroMensaje
 from tests import cuadros_reales_permitidos
 from tests.ventanas_prueba import app_de_prueba, destruir
+
+_user32 = ctypes.WinDLL("user32", use_last_error=True)
+_user32.PostMessageW.argtypes = (
+    ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t)
+_user32.PostMessageW.restype = ctypes.c_int
+_user32.MapVirtualKeyW.argtypes = (ctypes.c_uint, ctypes.c_uint)
+_user32.MapVirtualKeyW.restype = ctypes.c_uint
+
+VK_RETURN = 0x0D
+VK_TAB = 0x09
+VK_SPACE = 0x20
+VK_LEFT = 0x25
+VK_DOWN = 0x28
+VK_E = 0x45
+
+
+def _postear_tecla(handle, codigo):
+    mapa = _user32.MapVirtualKeyW(codigo, 0)
+    abajo = 1 | (mapa << 16)
+    arriba = (1 | (3 << 30) | (mapa << 16)) - (1 << 32)
+    _user32.PostMessageW(handle, 0x0100, codigo, abajo)
+    _user32.PostMessageW(handle, 0x0101, codigo, arriba)
 
 
 def _descendientes(ventana):
@@ -111,6 +134,43 @@ class BaseCuadro(unittest.TestCase):
     def _modal_cuadro(self, cuadro, accion):
         return self._modal(cuadro.ShowModal, accion)
 
+    def _modal_teclas(self, cuadro, teclas, despues=None):
+        estado = {}
+        temporizadores = []
+
+        def enviar(indice=0):
+            if indice >= len(teclas):
+                if despues is not None:
+                    despues(cuadro, estado)
+                return
+            foco = wx.Window.FindFocus()
+            ventana = foco if foco is not None else cuadro
+            _postear_tecla(int(ventana.GetHandle()), teclas[indice])
+            temporizadores.append(wx.CallLater(120, enviar, indice + 1))
+
+        def vencer():
+            if cuadro.IsModal():
+                estado["vencido"] = True
+                cuadro.EndModal(wx.ID_CANCEL)
+
+        temporizadores.append(wx.CallLater(200, enviar, 0))
+        temporizadores.append(wx.CallLater(3000, vencer))
+        try:
+            resultado = cuadro.ShowModal()
+        finally:
+            for temporizador in temporizadores:
+                temporizador.Stop()
+        self.assertFalse(
+            estado.get("vencido", False),
+            "el cuadro siguió abierto a los 3 segundos")
+        return resultado, estado
+
+    @staticmethod
+    def _mirar_foco(cuadro, estado):
+        foco = wx.Window.FindFocus()
+        estado["foco"] = foco.GetId() if foco is not None else None
+        cuadro.EndModal(wx.ID_CANCEL)
+
 
 class TestP1(BaseCuadro):
 
@@ -199,21 +259,32 @@ class TestP3(BaseCuadro):
 
 class TestP4(BaseCuadro):
 
-    def test_intro_activa_el_predeterminado(self):
-        cuadro = self._cuadro("¿Seguir?", "Prueba",
-                              wx.OK | wx.CANCEL | wx.ICON_QUESTION)
-        cuadro.SetOKCancelLabels("&Sí", "&No")
-        resultado = self._modal_cuadro(
-            cuadro, lambda c: c._al_tecla(_evento(wx.WXK_RETURN)))
-        self.assertEqual(resultado, wx.ID_OK)
-
+    def _cuadro_eliminar(
+            self, mensaje="¿Quieres eliminar el comando «hola»? "
+                          "No se puede deshacer."):
         cuadro = self._cuadro(
-            "¿Seguir?", "Prueba",
-            wx.OK | wx.CANCEL | wx.ICON_QUESTION | wx.CANCEL_DEFAULT)
-        cuadro.SetOKCancelLabels("&Sí", "&No")
-        resultado = self._modal_cuadro(
-            cuadro, lambda c: c._al_tecla(_evento(wx.WXK_RETURN)))
-        self.assertEqual(resultado, wx.ID_CANCEL)
+            mensaje, "Eliminar",
+            wx.OK | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION
+            | cuadro_mensaje.PELIGRO)
+        cuadro.SetOKCancelLabels("&Eliminar", "&Cancelar")
+        return cuadro
+
+    def _cuadro_largo(self):
+        mensaje = "No se pudo. " + " ".join(
+            ["Detalle largo del error que ocupa mucho.\n"] * 70)
+        return self._cuadro_eliminar(mensaje)
+
+    def test_intro_activa_el_predeterminado(self):
+        for estilo, esperado in (
+                (wx.OK | wx.CANCEL | wx.ICON_QUESTION, wx.ID_OK),
+                (wx.OK | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION,
+                 wx.ID_CANCEL)):
+            with self.subTest(esperado=esperado):
+                cuadro = self._cuadro("¿Seguir?", "Prueba", estilo)
+                cuadro.SetOKCancelLabels("&Eliminar", "&Cancelar")
+                resultado, _estado = self._modal_teclas(
+                    cuadro, [VK_RETURN])
+                self.assertEqual(resultado, esperado)
 
     def test_escape_equivale_a_cancelar_o_al_unico_boton(self):
         cuadro = self._cuadro("¿Seguir?", "Prueba",
@@ -239,49 +310,41 @@ class TestP4(BaseCuadro):
             self._modal_cuadro(cuadro, lambda c: c.Close()),
             wx.ID_CANCEL)
 
-    def test_la_letra_de_acceso_activa_su_boton(self):
-        cuadro = self._cuadro("¿Seguir?", "Prueba",
-                              wx.OK | wx.CANCEL | wx.ICON_QUESTION)
-        cuadro.SetOKCancelLabels("&Sí", "&No")
-        self.assertEqual(
-            self._modal_cuadro(
-                cuadro,
-                lambda c: c._al_tecla(
-                    _evento(ord("N"), wx.MOD_ALT))),
-            wx.ID_CANCEL)
-        cuadro = self._cuadro("¿Seguir?", "Prueba",
-                              wx.OK | wx.CANCEL | wx.ICON_QUESTION)
-        cuadro.SetOKCancelLabels("&Sí", "&No")
-        self.assertEqual(
-            self._modal_cuadro(
-                cuadro,
-                lambda c: c._al_tecla(
-                    _evento(ord("S"), wx.MOD_ALT))),
-            wx.ID_OK)
+    def test_tab_e_intro_activan_el_siguiente_boton(self):
+        cuadro = self._cuadro_eliminar()
+        resultado, _estado = self._modal_teclas(
+            cuadro, [VK_TAB, VK_RETURN])
+        self.assertEqual(resultado, wx.ID_OK)
 
-    def test_tab_y_flechas_recorren_los_botones(self):
-        cuadro = self._mostrar(self._cuadro(
-            "¿Seguir?", "Prueba",
-            wx.YES_NO | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION))
-        cuadro.SetYesNoCancelLabels("&Sí", "&No", "&Cancelar")
-        primero, segundo, tercero = _botones(cuadro)
-        primero.SetFocus()
-        wx.Yield()
-        cuadro._al_tecla(_evento(wx.WXK_TAB))
-        wx.Yield()
-        self.assertIs(wx.Window.FindFocus(), segundo)
-        cuadro._al_tecla(_evento(wx.WXK_TAB))
-        wx.Yield()
-        self.assertIs(wx.Window.FindFocus(), tercero)
-        cuadro._al_tecla(_evento(wx.WXK_TAB))
-        wx.Yield()
-        self.assertIs(wx.Window.FindFocus(), primero)
-        cuadro._al_tecla(_evento(wx.WXK_RIGHT))
-        wx.Yield()
-        self.assertIs(wx.Window.FindFocus(), segundo)
-        cuadro._al_tecla(_evento(wx.WXK_LEFT))
-        wx.Yield()
-        self.assertIs(wx.Window.FindFocus(), primero)
+    def test_flecha_izquierda_e_intro_activan_el_anterior(self):
+        cuadro = self._cuadro_eliminar()
+        resultado, _estado = self._modal_teclas(
+            cuadro, [VK_LEFT, VK_RETURN])
+        self.assertEqual(resultado, wx.ID_OK)
+
+    def test_la_letra_de_acceso_sola_activa_su_boton(self):
+        cuadro = self._cuadro_eliminar()
+        resultado, _estado = self._modal_teclas(cuadro, [VK_E])
+        self.assertEqual(resultado, wx.ID_OK)
+
+    def test_espacio_activa_el_boton_enfocado(self):
+        cuadro = self._cuadro_eliminar()
+        resultado, _estado = self._modal_teclas(cuadro, [VK_SPACE])
+        self.assertEqual(resultado, wx.ID_CANCEL)
+
+    def test_mensaje_largo_tab_llega_al_campo(self):
+        cuadro = self._cuadro_largo()
+        campo = _campos(cuadro)[0]
+        _resultado, estado = self._modal_teclas(
+            cuadro, [VK_TAB], self._mirar_foco)
+        self.assertEqual(estado["foco"], campo.GetId())
+
+    def test_mensaje_largo_flecha_abajo_queda_en_el_campo(self):
+        cuadro = self._cuadro_largo()
+        campo = _campos(cuadro)[0]
+        _resultado, estado = self._modal_teclas(
+            cuadro, [VK_TAB, VK_DOWN], self._mirar_foco)
+        self.assertEqual(estado["foco"], campo.GetId())
 
     def test_ctrl_c_copia_titulo_y_mensaje_sin_anunciar(self):
         titulo = "Título de prueba"
@@ -298,6 +361,32 @@ class TestP4(BaseCuadro):
         finally:
             wx.TheClipboard.Close()
         self.assertEqual(copiado, titulo + "\n\n" + mensaje)
+
+    def test_ctrl_c_en_el_campo_copia_la_seleccion_o_el_cuadro(self):
+        cuadro = self._cuadro_largo()
+        campo = _campos(cuadro)[0]
+        self._mostrar(cuadro)
+        campo.SetFocus()
+        wx.Yield()
+        cuadro._al_tecla(_evento(ord("C"), wx.MOD_CONTROL))
+        self.assertTrue(wx.TheClipboard.Open())
+        try:
+            dato = wx.TextDataObject()
+            self.assertTrue(wx.TheClipboard.GetData(dato))
+            self.assertEqual(
+                dato.GetText(),
+                "Eliminar\n\n" + cuadro._mensaje)
+        finally:
+            wx.TheClipboard.Close()
+        campo.SetSelection(0, 7)
+        cuadro._al_tecla(_evento(ord("C"), wx.MOD_CONTROL))
+        self.assertTrue(wx.TheClipboard.Open())
+        try:
+            dato = wx.TextDataObject()
+            self.assertTrue(wx.TheClipboard.GetData(dato))
+            self.assertEqual(dato.GetText(), campo.GetValue()[:7])
+        finally:
+            wx.TheClipboard.Close()
 
 
 class TestP5(BaseCuadro):

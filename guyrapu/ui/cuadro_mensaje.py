@@ -278,58 +278,26 @@ class CuadroMensaje(wx.Dialog):
 
     def _al_tecla(self, evento):
         codigo = evento.GetKeyCode()
-        mods = evento.GetModifiers()
         if tecla_escape.es_escape(codigo):
             self._terminar(self._id_escape)
             return
-        if codigo in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
-            actual = self._indice_actual()
-            destino = (self._id_default if actual is None
-                       else self._botones[actual].GetId())
-            self._terminar(destino)
-            return
+        mods = evento.GetModifiers()
         if mods & wx.MOD_CONTROL and codigo in (3, ord("C"), ord("c")):
-            self._copiar()
+            if self._hay_seleccion_en_mensaje():
+                self.resto.Copy()
+            else:
+                self._copiar()
             return
-        if codigo == wx.WXK_TAB:
-            self._mover_foco(-1 if mods & wx.MOD_SHIFT else 1)
-            return
-        if codigo in (wx.WXK_LEFT, wx.WXK_UP, wx.WXK_RIGHT, wx.WXK_DOWN):
-            atras = codigo in (wx.WXK_LEFT, wx.WXK_UP)
-            self._mover_foco(-1 if atras else 1)
-            return
-        if mods & wx.MOD_ALT and 0 <= codigo < 0x110000:
-            letra = chr(codigo).lower()
-            for boton in self._botones:
-                if self._acceso_de(boton.GetLabel()) == letra:
-                    self._terminar(boton.GetId())
-                    return
         evento.Skip()
 
-    def _acceso_de(self, etiqueta):
-        texto = etiqueta.replace("&&", "\0")
-        indice = texto.find("&")
-        if indice < 0 or indice + 1 >= len(texto):
-            return None
-        letra = texto[indice + 1]
-        return None if letra == "\0" else letra.lower()
-
-    def _indice_actual(self):
+    def _hay_seleccion_en_mensaje(self):
+        if not isinstance(self.resto, wx.TextCtrl):
+            return False
         foco = wx.Window.FindFocus()
-        if foco is None:
-            return None
-        for indice, boton in enumerate(self._botones):
-            if foco.GetId() == boton.GetId():
-                return indice
-        return None
-
-    def _mover_foco(self, paso):
-        actual = self._indice_actual()
-        if actual is None:
-            destino = 0 if paso > 0 else len(self._botones) - 1
-        else:
-            destino = (actual + paso) % len(self._botones)
-        self._botones[destino].SetFocus()
+        if foco is None or foco.GetId() != self.resto.GetId():
+            return False
+        inicio, fin = self.resto.GetSelection()
+        return inicio != fin
 
     def _copiar(self):
         texto = f"{self._titulo}\n\n{self._mensaje}"
