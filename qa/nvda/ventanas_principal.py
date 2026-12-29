@@ -19,6 +19,8 @@ from qa.nvda.cuentas_falsas import (
     CHAT_ID, CUENTA_TIKTOK, ESCRITOR_FALSO, ClienteFalso, EdgeFalso)
 from qa.nvda.estados_paneles import (
     ESTADOS as ESTADOS_PANELES, VENTANAS as VENTANAS_PANELES)
+from qa.nvda.ventanas_ayuda import (
+    ESTADOS as ESTADOS_AYUDA, VENTANAS as VENTANAS_AYUDA)
 from qa.nvda.ventanas_chat import (
     ESTADOS as ESTADOS_CHAT, VENTANAS as VENTANAS_CHAT)
 
@@ -200,6 +202,7 @@ ESTADOS = {
     "directo_youtube": _directo_youtube,
     "transmitiendo_dos_redes": _transmitiendo_dos_redes,
     **ESTADOS_PANELES,
+    **ESTADOS_AYUDA,
     **ESTADOS_CHAT,
 }
 
@@ -300,6 +303,7 @@ def instalar():
 
 
 VENTANAS = (
+    *VENTANAS_AYUDA,
     {
         "nombre": "principal",
         # Por su cuenta canta a deshora y cada lectura registra otro sonido.
