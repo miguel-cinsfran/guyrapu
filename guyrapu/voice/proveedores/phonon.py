@@ -119,6 +119,13 @@ def _admite_avx2():
     return _avx2
 
 
+def motivo_no_disponible() -> str:
+    """El motivo por el que Phonon no sirve en este equipo, o texto vacío."""
+    if _admite_avx2():
+        return ""
+    return _(_MSG_SIN_AVX2)
+
+
 def _ptts():
     import ptts
     return ptts
@@ -206,8 +213,9 @@ def listar_voces(fabrica_contexto=None) -> list[str]:
 
 
 def crear(clave_elevenlabs=None, salida=None, al_avisar=None):
-    if not _admite_avx2():
-        raise MotorNoDisponible(_(_MSG_SIN_AVX2))
+    motivo = motivo_no_disponible()
+    if motivo:
+        raise MotorNoDisponible(motivo)
     if not listar_voces():
         raise MotorNoDisponible(_(_MSG_SIN_VOCES))
     from guyrapu.voice.motor_local import MotorLocal
@@ -225,4 +233,5 @@ PROVEEDOR_PHONON = Proveedor(
     capacidades=_CAPACIDADES,
     crear=crear,
     listar_voces=listar_voces,
+    motivo_no_disponible=motivo_no_disponible,
 )

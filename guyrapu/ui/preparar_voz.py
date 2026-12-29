@@ -111,7 +111,10 @@ class PasoVoz:
         self.panel = wx.Panel(padre, name="PasoVoz")
         vs = wx.BoxSizer(wx.VERTICAL)
         self._motor = self._motor_en_uso()
-        self._voces = list(motores.listar_voces(self._motor))
+        if motores.motivo_no_disponible(self._motor):
+            self._voces = []
+        else:
+            self._voces = list(motores.listar_voces(self._motor))
         if not self._voces:
             self._construir_sin_voces(vs)
         else:

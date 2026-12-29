@@ -54,6 +54,10 @@ class Capacidades:
     local: bool
 
 
+def _sin_motivo() -> str:
+    return ""
+
+
 @dataclass(frozen=True)
 class Proveedor:
     """Un motor registrado, con lo que hace y cómo se crea."""
@@ -65,3 +69,4 @@ class Proveedor:
     capacidades: Capacidades
     crear: Callable[..., Motor]
     listar_voces: Callable[..., list[str]]
+    motivo_no_disponible: Callable[[], str] = _sin_motivo

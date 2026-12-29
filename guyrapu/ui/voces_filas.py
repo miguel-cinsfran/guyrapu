@@ -6,8 +6,38 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.core import voces_disponibles
+from guyrapu.core.idioma import N_, _
 from guyrapu.ui import formulario
 from guyrapu.ui.preferencias_comun import fila_label
+from guyrapu.voice import motores
+
+# Traductores: aviso de la fila de un motor que no sirve en este equipo.
+NO_DISPONIBLE = N_("{nombre} (no disponible en este equipo)")
+# Traductores: alternativa cuando Phonon no sirve en este equipo.
+SUGERENCIA_PIPER = N_("Puedes instalar una voz de Piper.")
+
+
+def filas_motores(filas):
+    """Las filas de motores con el aviso de los que no sirven en este equipo."""
+    resultado = []
+    for fila in filas:
+        if motores.motivo_no_disponible(fila.motor):
+            nombre = _(NO_DISPONIBLE).format(nombre=fila.principal)
+            fila = fila._replace(
+                texto=", ".join((nombre, fila.detalle)), principal=nombre)
+        resultado.append(fila)
+    return resultado
+
+
+def aviso_no_disponible(paquetes) -> str:
+    """El texto que explica por qué no se descargan estos paquetes, o vacío."""
+    for entrada in paquetes:
+        motor = voces_disponibles.motor_de(entrada)
+        motivo = motores.motivo_no_disponible(motor)
+        if motivo:
+            return f"{motivo} {_(SUGERENCIA_PIPER)}"
+    return ""
 
 
 def fila_campo(padre, etiqueta, fabrica):

@@ -22208,3 +22208,14 @@ msgstr "pound"
 msgid "libras"
 msgstr "pounds"
 
+#. Traductores: aviso de la fila de un motor que no sirve en este equipo.
+#: guyrapu/ui/voces_filas.py
+#, python-brace-format
+msgid "{nombre} (no disponible en este equipo)"
+msgstr "{nombre} (not available on this device)"
+
+#. Traductores: alternativa cuando Phonon no sirve en este equipo.
+#: guyrapu/ui/voces_filas.py
+msgid "Puedes instalar una voz de Piper."
+msgstr "You can install a Piper voice."
+

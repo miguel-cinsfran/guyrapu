@@ -8,7 +8,8 @@ from guyrapu.core import (config, diagnostico, lista_voces, paquetes_catalogo,
 from guyrapu.core.idioma import _, ngettext, pgettext
 from guyrapu.music import anuncios as anuncios_musica
 from guyrapu.ui import (ayuda_manual, confirmar, fila_voces, paleta,
-                        tecla_escape, voces_acomodo, voces_instalacion)
+                        tecla_escape, voces_acomodo, voces_filas,
+                        voces_instalacion)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.skin import filas
@@ -168,7 +169,8 @@ class VentanaVoces(wx.Dialog):
             fila = self._voz_elegida()
             conservar = self._clave(fila) if fila is not None else None
         self._por_idioma = voces_disponibles.filtrar(self._entradas, self._idioma())
-        self._motores = lista_voces.filas_motores(self._por_idioma)
+        self._motores = voces_filas.filas_motores(
+            lista_voces.filas_motores(self._por_idioma))
         if not any(fila.motor == self._motor for fila in self._motores):
             self._motor = self._motores[0].motor if self._motores else ""
         seleccion = next((indice for indice, fila in enumerate(self._motores)
@@ -296,7 +298,12 @@ class VentanaVoces(wx.Dialog):
                     continue
             paquetes.append(entrada)
         if paquetes:
-            self._empezar(paquetes, accion)
+            aviso = voces_filas.aviso_no_disponible(paquetes)
+            if aviso:
+                confirmar.avisar(self, aviso, _("Administrar voces"),
+                                 _("Aceptar"))
+            else:
+                self._empezar(paquetes, accion)
         self._rehacer()
         self.lista_voces.SetFocus()
 

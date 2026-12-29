@@ -13,7 +13,7 @@ from guyrapu.voice import proveedores
 from guyrapu.voice.proveedores.base import MotorNoDisponible
 
 __all__ = ("MOTORES", "NOMBRES", "MotorNoDisponible", "crear_motor",
-           "listar_voces")
+           "listar_voces", "motivo_no_disponible")
 
 MOTORES = tuple(proveedor.id for proveedor in proveedores.PROVEEDORES)
 NOMBRES = {proveedor.id: proveedor.nombre
@@ -45,3 +45,11 @@ def listar_voces(motor, fabrica_contexto=None) -> list[str]:
     if proveedor is None:
         return []
     return proveedor.listar_voces(fabrica_contexto)
+
+
+def motivo_no_disponible(motor) -> str:
+    """El motivo por el que el motor no sirve en este equipo, o texto vacío."""
+    proveedor = proveedores.obtener(motor)
+    if proveedor is None:
+        return ""
+    return proveedor.motivo_no_disponible()
