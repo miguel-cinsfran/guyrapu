@@ -36,6 +36,12 @@ _ESTADOS_MSAA = (
 )
 
 _MODULO_OLEACC = None
+_USUARIO = ctypes.WinDLL("user32", use_last_error=True)
+_USUARIO.GetFocus.restype = wintypes.HWND
+
+
+def _hwnd_con_foco() -> int:
+    return int(_USUARIO.GetFocus() or 0)
 
 
 def estados_de(mascara) -> list[str]:
@@ -200,6 +206,14 @@ def leer_control(control) -> dict:
     if not hwnd:
         return _vacio()
     datos = leer_msaa(hwnd)
+    if datos.get("rol") == 52:
+        foco = _hwnd_con_foco()
+        if foco and foco != hwnd:
+            datos = leer_msaa(foco)
+    if datos.get("rol") == 60:
+        indice = control.GetSelection()
+        if 0 <= indice < control.GetPageCount():
+            datos["nombre"] = str(control.GetPageText(indice))
     datos["acciones"] = ficha_acciones.leer(control)
     return datos
 
@@ -289,10 +303,6 @@ def _pagina_de(control, libro):
     return -1
 
 
-def _en_pagina(control, libro) -> bool:
-    return _pagina_de(control, libro) == libro.GetSelection()
-
-
 def _foco(ventana, invertir=False):
     hijos = list(ventana.GetChildren())
     if invertir:
@@ -330,22 +340,16 @@ def _mover_foco(objetivo, atras: bool):
             raise RuntimeError("la ventana no tiene controles que tomen foco")
         ctrl.SetFocus()
         ctrl = wx.Window.FindFocus() or ctrl
-    libro_antes = _libro_de(ctrl)
-    antes_en_pagina = libro_antes is not None and _en_pagina(ctrl, libro_antes)
+    if isinstance(ctrl, wx.Notebook) and not atras:
+        pagina = ctrl.GetCurrentPage()
+        destino = _foco(pagina) if pagina is not None else None
+        if destino is not None:
+            destino.SetFocus()
+            return wx.Window.FindFocus() or destino
     _navegar(ctrl, atras)
     despues = wx.Window.FindFocus()
     if despues is None or wx.GetTopLevelParent(despues) is not objetivo:
         raise RuntimeError("el foco salió de la ventana recorrida")
-    libro = _libro_de(despues)
-    if (isinstance(libro, wx.Notebook)
-            and not _en_pagina(despues, libro)
-            and not antes_en_pagina):
-        pagina = libro.GetCurrentPage()
-        if pagina is not None:
-            destino = (_foco(pagina, True) if atras else _foco(pagina))
-            if destino is not None:
-                destino.SetFocus()
-                despues = wx.Window.FindFocus() or destino
     return despues
 
 

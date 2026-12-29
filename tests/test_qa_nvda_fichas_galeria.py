@@ -123,6 +123,63 @@ class TestFichaDeGaleria(unittest.TestCase):
         self.assertEqual(
             fichas_galeria.recorrer_ventana(sano, "sana")["hallazgos"], [])
 
+    def test_r5_selector_de_carpeta_no_se_marca_fuera_del_tab(self):
+        dialogo = wx.Dialog(None, title="Selector de carpeta",
+                            name="DialogoSelectorCarpeta")
+        self.addCleanup(destruir, dialogo)
+        etiqueta = wx.StaticText(dialogo, label="Carpeta de &música:")
+        picker = wx.DirPickerCtrl(
+            dialogo, path="C:/temp", name="Carpeta de música",
+            message="Elige la carpeta de música")
+        if hasattr(picker, "GetTextCtrl"):
+            from guyrapu.ui import accesibilidad
+            accesibilidad.nombre_accesible(
+                picker.GetTextCtrl(), "Carpeta de música")
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(etiqueta, 0, wx.ALL, 6)
+        caja.Add(picker, 0, wx.EXPAND | wx.ALL, 6)
+        dialogo.SetSizer(caja)
+        dialogo.Show()
+        dialogo.Layout()
+        wx.SafeYield()
+        picker.SetFocus()
+        wx.SafeYield()
+        resultado = fichas_galeria.recorrer_ventana(
+            dialogo, "preferencias")
+        fuera = [hallazgo for hallazgo in resultado["hallazgos"]
+                 if hallazgo["regla"] == "fuera_del_tab"
+                 and "Carpeta de música" in hallazgo["control"]]
+        self.assertEqual(fuera, [])
+
+    def test_r6_marca_nombre_distinto_con_un_cuadro_de_solo_lectura(self):
+        from guyrapu.core import nombre_msaa
+        from guyrapu.ui import accesibilidad
+
+        dialogo = wx.Dialog(None, title="Nombre distinto",
+                            name="DialogoNombreDistinto")
+        self.addCleanup(destruir, dialogo)
+        boton = wx.Button(dialogo, label="&Iniciar", name="Iniciar")
+        campo = wx.TextCtrl(
+            dialogo, style=wx.TE_MULTILINE | wx.TE_READONLY,
+            name="Resumen")
+        accesibilidad.nombre_accesible(campo, "Resumen")
+        nombre_msaa.poner(campo.GetHandle(), "Iniciar")
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(boton, 0, wx.ALL, 6)
+        caja.Add(campo, 0, wx.EXPAND | wx.ALL, 6)
+        dialogo.SetSizer(caja)
+        dialogo.Show()
+        dialogo.Layout()
+        wx.SafeYield()
+        campo.SetFocus()
+        wx.SafeYield()
+        resultado = fichas_galeria.recorrer_ventana(dialogo, "prueba")
+        hallazgos = [hallazgo for hallazgo in resultado["hallazgos"]
+                     if hallazgo["regla"] == "nombre_distinto"]
+        self.assertEqual(len(hallazgos), 1)
+        self.assertIn("Resumen", hallazgos[0]["control"])
+        self.assertIn("Iniciar", hallazgos[0]["detalle"])
+
     def test_abre_una_muestra_real_de_la_galeria_y_la_recorre(self):
         resultado = fichas_galeria._una_muestra("principal_desconectada")
         self.assertEqual(resultado["muestra"], "principal_desconectada")

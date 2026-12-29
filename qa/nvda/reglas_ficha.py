@@ -14,11 +14,19 @@ REGLAS = {
     "fuera_del_tab": "el control toma foco del teclado y Tab no llega",
     "vuelta_distinta": "la vuelta no recorre las mismas paradas al revés",
     "letra_repetida": "dos controles de la página comparten letra de acceso",
+    "nombre_distinto": "el nombre accesible no es el que declara la app",
     "foco_trabado": "el foco se queda trabado o se sale de la ventana",
     "fallo_muestra": "la muestra no se pudo armar o recorrer",
 }
 
 _TEXTO_FIJO = "wxStaticText"
+_INTERNOS_WX = frozenset((
+    "button", "checkbox", "choice", "combobox", "dialog", "frame", "gauge",
+    "listbox", "listctrl", "notebook", "panel", "progressbar", "radiobutton",
+    "radiobox", "scrolledwindow", "slider", "spin", "spinctrl", "staticbox",
+    "statictext", "text", "textctrl", "togglebutton", "tree", "treectrl",
+    "window",
+))
 
 
 def hallazgo(muestra, pagina, control, regla, detalle="") -> dict:
@@ -169,6 +177,27 @@ def sin_nombre(datos) -> list:
     return salida
 
 
+def _alcanzados(focos, controles) -> set:
+    alcanzados = {_clave(parada, indice)
+                  for indice, parada in enumerate(focos)}
+    padres = {}
+    for control in controles:
+        ident = _id_de(control)
+        if ident is not None:
+            padres[ident] = control.get("padre")
+    pendientes = [ident for ident in
+                  {_id_de(parada) for parada in focos}
+                  if ident is not None]
+    while pendientes:
+        ident = pendientes.pop()
+        padre = padres.get(ident)
+        if padre is None or ("id", padre) in alcanzados:
+            continue
+        alcanzados.add(("id", padre))
+        pendientes.append(padre)
+    return alcanzados
+
+
 def fuera_del_tab(datos) -> list:
     """Un control visible, habilitado y enfocable al que Tab no llega."""
     muestra = datos.get("muestra")
@@ -176,9 +205,8 @@ def fuera_del_tab(datos) -> list:
     paradas = datos.get("paradas") or []
     ida = [parada for parada in paradas if parada.get("fase") == "ida"]
     focos = ida if ida else paradas
-    alcanzados = {_clave(parada, indice)
-                  for indice, parada in enumerate(focos)}
     controles = datos.get("controles") or []
+    alcanzados = _alcanzados(focos, controles)
     radios = _radios_permitidos(controles)
     salida = []
     for indice, control in enumerate(controles):
@@ -285,9 +313,76 @@ def letra_repetida(datos) -> list:
     return salida
 
 
+def normalizar_nombre(texto) -> str:
+    """El nombre comparable: sin `&`, sin dos puntos ni puntos suspensivos."""
+    limpio = str(texto or "").replace("&", "").strip()
+    while True:
+        if limpio.endswith("..."):
+            limpio = limpio[:-3].rstrip()
+        elif limpio.endswith("…"):
+            limpio = limpio[:-1].rstrip()
+        elif limpio.endswith(":"):
+            limpio = limpio[:-1].rstrip()
+        else:
+            break
+    return " ".join(limpio.split()).casefold()
+
+
+def _es_nombre_interno_wx(texto) -> bool:
+    return str(texto or "").strip().casefold() in _INTERNOS_WX
+
+
+def _es_identificador_camel(texto) -> bool:
+    limpio = str(texto or "").strip()
+    if not limpio or any(caracter.isspace() for caracter in limpio):
+        return False
+    return ("_" in limpio
+            or any(caracter.isupper() for caracter in limpio[1:]))
+
+
+def _compara_nombre(parada) -> bool:
+    declarado = str(parada.get("declarado") or "").strip()
+    if not declarado or not str(parada.get("nombre") or "").strip():
+        return False
+    if parada.get("elegido") or parada.get("rol") in (33, 34, 45, 60):
+        return False
+    clase = str(parada.get("clase") or "")
+    if parada.get("boton_opcion") or clase.endswith(
+            ("RadioButton", "RadioBox", "ListBox", "ListCtrl", "ListView")):
+        return False
+    if _es_nombre_interno_wx(declarado):
+        return False
+    return not _es_identificador_camel(declarado)
+
+
+def nombre_distinto(datos) -> list:
+    """El nombre accesible no coincide con el que declara la app con GetName."""
+    muestra = datos.get("muestra")
+    pagina = datos.get("pagina")
+    sancionados = set()
+    salida = []
+    for indice, parada in enumerate(datos.get("paradas") or []):
+        clave = _clave(parada, indice)
+        if clave in sancionados or not _compara_nombre(parada):
+            continue
+        sancionados.add(clave)
+        nombre = str(parada.get("nombre") or "")
+        declarado = str(parada.get("declarado") or "").strip()
+        if normalizar_nombre(nombre) == normalizar_nombre(declarado):
+            continue
+        ident = _id_de(parada)
+        control = (f"{declarado} (#{ident})" if ident is not None
+                   else declarado)
+        salida.append(hallazgo(
+            muestra, pagina, control, "nombre_distinto",
+            f"el lector dice «{nombre}» y la app declara «{declarado}»"))
+    return salida
+
+
 def analizar(datos) -> list:
     """Todos los incumplimientos de una página recorrida."""
     hallazgos = []
-    for funcion in (sin_nombre, fuera_del_tab, vuelta_distinta, letra_repetida):
+    for funcion in (sin_nombre, fuera_del_tab, vuelta_distinta,
+                    letra_repetida, nombre_distinto):
         hallazgos.extend(funcion(datos))
     return hallazgos

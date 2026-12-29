@@ -249,7 +249,11 @@ def _recorrer_con_ids(ventana) -> dict:
 
     def leer(control):
         datos = original(control)
+        clase = str(_leer(control, "GetClassName", type(control).__name__))
         datos["id"] = _id_control(control)
+        datos["declarado"] = str(_leer(control, "GetName", "") or "")
+        datos["clase"] = clase
+        datos["boton_opcion"] = clase.endswith(("RadioButton", "RadioBox"))
         return datos
 
     with mock.patch.object(ficha_lectura, "leer_control", leer):

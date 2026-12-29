@@ -19,7 +19,9 @@ import wx
 
 from guyrapu.ui import accesibilidad
 from qa import ventanas_escritorio
-from qa.nvda import ficha_lectura, fichas, ventanas_app, ventanas_principal
+from qa.nvda import (
+    ficha_lectura, fichas, fichas_galeria, reglas_ficha, ventanas_app,
+    ventanas_principal)
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 
@@ -425,6 +427,108 @@ class TestFichaDeDialogo(unittest.TestCase):
         primera = self._ficha().encode("utf-8")
         segunda = self._ficha().encode("utf-8")
         self.assertEqual(primera, segunda)
+
+
+class TestFichaDeControles(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _dialogo_pestanas(self, propietario):
+        dialogo = wx.Dialog(None, title=f"Pestañas {propietario}",
+                            name="DialogoPestanas")
+        self.addCleanup(destruir, dialogo)
+        antes = wx.Button(dialogo, label="Antes", name="Antes")
+        nb = wx.Notebook(dialogo, name="PestanasR")
+        pag1 = wx.Panel(nb, name="PaginaUno")
+        uno = wx.Button(pag1, label="Uno", name="Uno")
+        uno_bis = wx.Button(pag1, label="Uno bis", name="Uno bis")
+        pag2 = wx.Panel(nb, name="PaginaDos")
+        dos = wx.Button(pag2, label="Dos", name="Dos")
+        for pag, botones in ((pag1, (uno, uno_bis)), (pag2, (dos,))):
+            caja_pag = wx.BoxSizer(wx.VERTICAL)
+            for boton in botones:
+                caja_pag.Add(boton, 0, wx.ALL, 4)
+            pag.SetSizer(caja_pag)
+        nb.AddPage(pag1, "Primera")
+        nb.AddPage(pag2, "Segunda")
+        despues = wx.Button(dialogo, label="Después", name="Despues")
+        caja = wx.BoxSizer(wx.VERTICAL)
+        for control in (antes, nb, despues):
+            caja.Add(control, 0, wx.ALL, 4)
+        dialogo.SetSizer(caja)
+        dialogo.Show()
+        dialogo.Layout()
+        wx.SafeYield()
+        return dialogo, nb, {"uno": uno, "dos": dos, "antes": antes,
+                             "despues": despues}
+
+    def test_r1_cuadro_numerico_se_lee_por_la_ventana_con_foco(self):
+        dialogo = wx.Dialog(None, title="Cuadro numérico",
+                            name="DialogoContador")
+        self.addCleanup(destruir, dialogo)
+        etiqueta = wx.StaticText(dialogo, label="&Segundos en pantalla:")
+        spin = accesibilidad.ContadorAccesible(
+            dialogo, min=3, max=60, initial=8, name="Segundos en pantalla")
+        accesibilidad.nombre_accesible(spin, "Segundos en pantalla")
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(etiqueta, 0, wx.ALL, 6)
+        caja.Add(spin, 0, wx.ALL, 6)
+        dialogo.SetSizer(caja)
+        dialogo.Show()
+        dialogo.Layout()
+        wx.SafeYield()
+        spin.SetFocus()
+        wx.SafeYield()
+        parada = ficha_lectura.leer_control(spin)
+        self.assertEqual(parada["nombre"], "Segundos en pantalla:")
+
+    def test_r2_la_pestana_tiene_el_nombre_de_la_elegida(self):
+        dialogo, nb, controles = self._dialogo_pestanas("R2")
+        controles["uno"].SetFocus()
+        wx.SafeYield()
+        paradas = ficha_lectura.recorrer(dialogo, "")["paradas"]
+        pestanas = [parada for parada in paradas
+                    if parada.get("rol") == 60]
+        self.assertTrue(pestanas)
+        self.assertEqual({parada["nombre"] for parada in pestanas},
+                         {"Primera"})
+        self.assertEqual(reglas_ficha.sin_nombre({
+            "muestra": "pestanas", "pagina": None, "paradas": pestanas,
+        }), [])
+        nb.SetSelection(1)
+        controles["dos"].SetFocus()
+        wx.SafeYield()
+        paradas = ficha_lectura.recorrer(dialogo, "")["paradas"]
+        pestanas = [parada for parada in paradas
+                    if parada.get("rol") == 60]
+        self.assertEqual({parada["nombre"] for parada in pestanas},
+                         {"Segunda"})
+
+    def test_r3_la_vuelta_con_pestanas_es_la_ida_al_reves(self):
+        dialogo, nb, controles = self._dialogo_pestanas("R3")
+        controles["uno"].SetFocus()
+        wx.SafeYield()
+        paradas = ficha_lectura.recorrer(dialogo, "")["paradas"]
+        fases = [parada["fase"] for parada in paradas]
+        corte = fases.index("vuelta")
+        ida = [(parada["nombre"], parada["rol"])
+               for parada in paradas[:corte]]
+        vuelta = [(parada["nombre"], parada["rol"])
+                  for parada in paradas[corte:]]
+        self.assertIn(("Primera", 60), ida)
+        self.assertIn(("Primera", 60), vuelta)
+        self.assertEqual(ida[:-1], list(reversed(vuelta[:-1])))
+
+    def test_r4_la_primera_pagina_no_queda_como_foco_trabado(self):
+        dialogo, nb, controles = self._dialogo_pestanas("R4")
+        nb.SetFocus()
+        wx.SafeYield()
+        paradas = ficha_lectura.recorrer(dialogo, "")["paradas"]
+        self.assertIn("Uno", [parada.get("nombre") for parada in paradas])
+        resultado = fichas_galeria.recorrer_ventana(dialogo, "primera")
+        reglas = {hallazgo["regla"] for hallazgo in resultado["hallazgos"]}
+        self.assertNotIn("foco_trabado", reglas)
 
 
 if __name__ == "__main__":

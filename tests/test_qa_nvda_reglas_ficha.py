@@ -134,6 +134,33 @@ class TestReglasFicha(unittest.TestCase):
         ])
         self.assertEqual(reglas_ficha.letra_repetida(solo), [])
 
+    def test_r6_marca_nombre_distinto_y_omite_los_casos_del_contrato(self):
+        def parada(nombre, declarado, **extra):
+            datos = {
+                "id": 1, "nombre": nombre, "declarado": declarado,
+                "rol": 42, "clase": "wxTextCtrl",
+            }
+            datos.update(extra)
+            return datos
+
+        def hallazgos(dato):
+            return reglas_ficha.nombre_distinto(_datos(paradas=[dato]))
+
+        self.assertEqual(len(hallazgos(parada("Iniciar", "Resumen"))), 1)
+        self.assertEqual(hallazgos(parada("Aceptar", "&Aceptar:")), [])
+        self.assertEqual(hallazgos(parada("Guardar", "guardar...")), [])
+        self.assertEqual(hallazgos(parada(
+            "Uno", "Lista", elegido={"nombre": "Uno", "rol": 34,
+                                     "estados": []})), [])
+        self.assertEqual(hallazgos(parada("Uno", "Lista", rol=34)), [])
+        self.assertEqual(hallazgos(parada("Opción", "Grupo", rol=45)), [])
+        self.assertEqual(hallazgos(parada(
+            "Opción", "Grupo", clase="wxRadioButton")), [])
+        for interno in ("button", "staticText", "radioButton", "panel"):
+            self.assertEqual(hallazgos(parada("Aceptar", interno)), [])
+        for ident in ("PanelPrincipal", "campoResumen", "PestanasRestream"):
+            self.assertEqual(hallazgos(parada("Aceptar", ident)), [])
+
     def test_p6_marca_el_recorrido_que_no_vuelve_o_se_sale(self):
         hallazgo = reglas_ficha.fallo_recorrido(
             "musica", "General", "el foco salió de la ventana recorrida")
