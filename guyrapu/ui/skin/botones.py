@@ -110,11 +110,13 @@ def _dibujar_contenido_boton(w, dc, gc, tamano) -> None:
         lienzo.redondo(gc, 0, 0, tamano.x, tamano.y, radio, relleno)
         color_texto = _T.primary_t
     else:
-        relleno = _T.soft if sobre else _T.field
-        if pulsado:
-            borde = _T.accent
+        if not activo:
+            relleno = _T.bg
+        elif peligro:
+            relleno = _T.red_soft
         else:
-            borde = _T.edge_control if activo else _T.edge
+            relleno = _T.tonal_on if sobre else _T.tonal
+        borde = _T.edge if not activo else (_T.accent if pulsado else None)
         lienzo.redondo(gc, 0, 0, tamano.x, tamano.y, radio, relleno, borde)
         color_texto = (_T.dim if visible else _T.text) if activo else _T.off
         if peligro:

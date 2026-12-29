@@ -19,6 +19,8 @@ from guyrapu.ui import (
     gui, gui_menu, interaccion_ventana, medios_ventana,
     mensajes_automaticos_ventana, menu_interaccion, metas_ventana,
     palabras_bloqueadas_ventana, paleta, preguntas_ventana)
+from guyrapu.ui.skin import iconos_categorias
+from guyrapu.ui.tema import _T
 from tests.letras_acceso import (
     letras_de_contenedor, letras_repetidas, repetidas_con_lo_de_fuera)
 from tests.rutas_temporales import redirigir_rutas
@@ -142,6 +144,32 @@ class TestPaginas(BaseVentana):
         self.assertIsInstance(
             ventana.libro.GetPage(8),
             palabras_bloqueadas_ventana.PanelPalabrasBloqueadas)
+
+    def test_p5_cada_pagina_de_paginas_tiene_icono_y_se_dibuja_sin_error(self):
+        for clave, _etiqueta in interaccion_ventana.PAGINAS:
+            with self.subTest(pagina=clave):
+                icono = interaccion_ventana.ICONOS_PAGINAS.get(clave)
+                self.assertTrue(icono)
+                self.assertIn(icono, iconos_categorias.TRAZOS)
+                bitmap = wx.Bitmap(32, 32)
+                dc = wx.MemoryDC(bitmap)
+                gc = wx.GraphicsContext.Create(dc)
+                try:
+                    iconos_categorias.dibujar(gc, icono, 0, 0, 18, _T.rail_dim)
+                finally:
+                    del gc
+                    dc.SelectObject(wx.NullBitmap)
+
+    def test_p5_las_filas_de_interaccion_miden_36(self):
+        ventana = self._ventana()
+        ventana.Show()
+        try:
+            ventana.Layout()
+            wx.Yield()
+            lista = ventana.lista_paginas
+            self.assertEqual(lista.GetItemRect(0).height, lista.FromDIP(36))
+        finally:
+            ventana.Hide()
 
     def test_recargar_comandos_usa_la_pagina_de_comandos(self):
         ventana = self._ventana()

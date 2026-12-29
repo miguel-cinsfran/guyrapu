@@ -202,6 +202,33 @@ class TestSkinCampos(unittest.TestCase):
         self.assertTrue(
             _hay_color(imagen, rect_escritura, _T.edge_control))
 
+    def test_p4_lista_con_edge_y_cuadro_de_escritura_con_edge_control(self):
+        dialogo, panel = self._crear_dialogo()
+        lista = wx.ListBox(panel, choices=["uno", "dos"], name="Lista")
+        lista.SetMinSize((220, 80))
+        panel.GetSizer().Add(lista, 1, wx.EXPAND | wx.ALL, 8)
+        campo = self._agregar_campo(
+            panel, wx.TE_MULTILINE, "uno\ndos", lineas=4, ancho=220)
+        self._mostrar(dialogo)
+        rect_lista = _marco(panel, lista)
+        rect_campo = _marco(panel, campo)
+        with mock.patch.object(lista, "HasFocus", return_value=False), \
+                mock.patch.object(campo, "HasFocus", return_value=False):
+            imagen = _imagen_marco(panel)
+        self.assertTrue(_hay_color(imagen, rect_lista, _T.edge))
+        self.assertFalse(_hay_color(imagen, rect_lista, _T.edge_control))
+        self.assertTrue(_hay_color(imagen, rect_campo, _T.edge_control))
+        imagen_lista = _imagen_con_foco(panel, lista)
+        imagen_campo = _imagen_con_foco(panel, campo)
+        self.assertTrue(_hay_color(imagen_lista, rect_lista, _T.accent))
+        self.assertTrue(_hay_color(imagen_campo, rect_campo, _T.accent))
+        grosor_lista = _grosor_borde(
+            imagen_lista, rect_lista, _T.accent, _T.field)
+        grosor_campo = _grosor_borde(
+            imagen_campo, rect_campo, _T.accent, _T.field)
+        self.assertEqual(grosor_lista, grosor_campo)
+        self.assertGreaterEqual(grosor_lista, 2)
+
     def test_p2_con_foco_los_dos_llevan_el_mismo_borde(self):
         dialogo, panel = self._crear_dialogo()
         lectura = self._agregar_campo(

@@ -26,6 +26,7 @@ from guyrapu.ui.mensajes_automaticos_ventana import PanelMensajesAutomaticos
 from guyrapu.ui.palabras_bloqueadas_ventana import PanelPalabrasBloqueadas
 from guyrapu.ui.preferencias_comun import ajustar_ancho_categorias
 from guyrapu.ui.preguntas_ventana import PanelPreguntas
+from guyrapu.ui.skin.columna import PieDeColumna
 
 PAGINAS = (
     ("comandos", N_("Comandos")),
@@ -38,6 +39,18 @@ PAGINAS = (
     ("estilos", N_("Estilos")),
     ("palabras", N_("Palabras bloqueadas")),
 )
+
+ICONOS_PAGINAS = {
+    "comandos": "terminal-window",
+    "disparadores": "bell-ringing",
+    "mensajes": "chat-centered-dots",
+    "encuestas": "chart-bar",
+    "preguntas": "question",
+    "metas": "target",
+    "medios": "image",
+    "estilos": "palette",
+    "palabras": "prohibit",
+}
 
 
 def _indice_de(pagina):
@@ -58,12 +71,15 @@ class VentanaInteraccion(wx.Dialog):
         self.libro = wx.Listbook(self, name=_("Interacción"))
         self.lista_paginas = self.libro.GetListView()
         nombre_accesible(self.lista_paginas, _("Páginas de interacción"))
+        self.libro._iconos_categorias = {
+            _(etiqueta): ICONOS_PAGINAS[clave]
+            for clave, etiqueta in PAGINAS}
         self._paginas = self._crear_paginas(padre)
         for clave, etiqueta in PAGINAS:
             self.libro.AddPage(self._paginas[clave], _(etiqueta))
         self.libro.SetSelection(self._pagina_inicial(padre, pagina))
         ajustar_ancho_categorias(self.libro, self.lista_paginas)
-        vs.Add(self.libro, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 10)
+        vs.Add(self.libro, 1, wx.EXPAND)
         self.btn_probar = wx.Button(
             self, label=_("Probar sin direc&to"), name=_("Probar sin directo"))
         self.btn_probar.Bind(wx.EVT_BUTTON, self._al_probar)
@@ -76,7 +92,10 @@ class VentanaInteraccion(wx.Dialog):
         pie = wx.BoxSizer(wx.VERTICAL)
         formulario.agregar_pie(pie, [self.btn_probar, self.btn_cerrar,
                                      self.btn_ayuda])
-        vs.Add(pie, 0, wx.EXPAND | wx.RIGHT | wx.BOTTOM, 10)
+        abajo = wx.BoxSizer(wx.HORIZONTAL)
+        abajo.Add(PieDeColumna(self, self.lista_paginas), 0, wx.EXPAND)
+        abajo.Add(pie, 1, wx.EXPAND | wx.ALL, 10)
+        vs.Add(abajo, 0, wx.EXPAND)
         self.SetSizer(vs)
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
         self.Bind(wx.EVT_CLOSE, self._al_cerrar)

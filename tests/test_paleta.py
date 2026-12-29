@@ -66,12 +66,25 @@ class TestColores(unittest.TestCase):
                           _T.rail_dim.Blue()), (0x9C, 0xC5, 0xBF))
         self.assertEqual((_T.rail_on.Red(), _T.rail_on.Green(),
                           _T.rail_on.Blue()), (0x15, 0x54, 0x50))
+        for papel, rgb in (
+                ("tonal", (0xD6, 0xE9, 0xE6)),
+                ("tonal_on", (0xC2, 0xDF, 0xDA)),
+                ("red_soft", (0xFB, 0xE7, 0xE4))):
+            color = getattr(_T, papel)
+            with self.subTest(papel=papel):
+                self.assertEqual(
+                    (color.Red(), color.Green(), color.Blue()), rgb)
 
     def test_contraste_de_cada_par(self):
         for texto in (_T.text, _T.dim, _T.accent, _T.red):
             for fondo in (_T.bg, _T.surface, _T.field, _T.btn):
                 with self.subTest(texto=texto, fondo=fondo):
                     self.assertGreaterEqual(_relacion(texto, fondo), 4.5)
+        for texto, fondo in (
+                (_T.text, _T.tonal), (_T.text, _T.tonal_on),
+                (_T.dim, _T.tonal_on), (_T.red, _T.red_soft)):
+            with self.subTest(texto=texto, fondo=fondo):
+                self.assertGreaterEqual(_relacion(texto, fondo), 4.5)
         self.assertGreaterEqual(_relacion(_T.primary_t, _T.primary), 4.5)
         self.assertGreaterEqual(_relacion(_T.btn_t, _T.btn), 4.5)
         for texto in (_T.text, _T.dim, _T.accent):
@@ -106,6 +119,9 @@ class TestColores(unittest.TestCase):
             "soft": (0x1F, 0x3B, 0x39),
             "off": (0x74, 0x88, 0x8B),
             "chosen": (0x22, 0x47, 0x43),
+            "tonal": (0x23, 0x3B, 0x3A),
+            "tonal_on": (0x2C, 0x4B, 0x49),
+            "red_soft": (0x3E, 0x25, 0x24),
             "rail": (0x0B, 0x24, 0x23),
             "rail_t": (0xEA, 0xF5, 0xF3),
             "rail_dim": (0x9C, 0xC5, 0xBF),
@@ -123,6 +139,11 @@ class TestColores(unittest.TestCase):
             for fondo in (_T.bg, _T.surface, _T.field, _T.btn):
                 with self.subTest(texto=texto, fondo=fondo):
                     self.assertGreaterEqual(_relacion(texto, fondo), 4.5)
+        for texto, fondo in (
+                (_T.text, _T.tonal), (_T.text, _T.tonal_on),
+                (_T.dim, _T.tonal_on), (_T.red, _T.red_soft)):
+            with self.subTest(texto=texto, fondo=fondo):
+                self.assertGreaterEqual(_relacion(texto, fondo), 4.5)
         self.assertGreaterEqual(_relacion(_T.primary_t, _T.primary), 4.5)
         self.assertGreaterEqual(_relacion(_T.btn_t, _T.btn), 4.5)
         for texto in (_T.text, _T.dim, _T.accent):
@@ -141,8 +162,9 @@ class TestColores(unittest.TestCase):
         self.addCleanup(tema.usar_paleta, False)
         papeles = ("bg", "surface", "field", "text", "dim", "accent", "red",
                    "btn", "btn_t", "primary", "primary_t", "edge",
-                   "edge_control", "soft", "off", "chosen", "rail", "rail_t",
-                   "rail_dim", "rail_on")
+                   "edge_control", "soft", "off", "chosen", "tonal",
+                   "tonal_on", "red_soft", "rail", "rail_t", "rail_dim",
+                   "rail_on")
         clara = {papel: getattr(_T, papel) for papel in papeles}
         for _ in range(2):
             tema.usar_paleta(False)

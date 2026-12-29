@@ -49,7 +49,7 @@ def _rgb(color):
     return (color.Red(), color.Green(), color.Blue())
 
 
-def _capturar(control):
+def _capturar(control, raton=None, pulsado=False):
     ancho, alto = control.GetSize()
     bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
     dc = wx.MemoryDC(bitmap)
@@ -57,8 +57,11 @@ def _capturar(control):
     dc.Clear()
     dc.SetBackgroundMode(wx.TRANSPARENT)
     gc = wx.GraphicsContext.Create(dc)
-    with mock.patch.object(wx, "GetMousePosition",
-                           return_value=wx.Point(-10000, -10000)):
+    posicion = raton if raton is not None else wx.Point(-10000, -10000)
+    estado = mock.Mock()
+    estado.LeftIsDown.return_value = pulsado
+    with mock.patch.object(wx, "GetMousePosition", return_value=posicion), \
+            mock.patch.object(wx, "GetMouseState", return_value=estado):
         control._pintar_skin(dc, gc, wx.Size(max(1, ancho), max(1, alto)))
     del gc
     dc.SelectObject(wx.NullBitmap)
@@ -230,8 +233,8 @@ class TestPiezas(unittest.TestCase):
     def _verificar_estados(self, control, clase):
         if isinstance(control, (wx.Button, wx.CheckBox, wx.RadioButton)):
             if isinstance(control, wx.Button):
-                self._exigir(_tiene_color(_capturar(control), _T.field),
-                             control, "_T.field")
+                self._exigir(_tiene_color(_capturar(control), _T.tonal),
+                             control, "_T.tonal")
                 control.Enable(False)
                 apagado = _capturar(control)
                 self._exigir(_tiene_color(apagado, _T.edge) or
@@ -363,6 +366,39 @@ class TestComportamientos(unittest.TestCase):
         wx.Yield()
         self.assertFalse(casilla.IsFrozen())
 
+    def test_p1_secundario_tonal_sin_borde_hover_y_pulsado(self):
+        boton, _otro = self._con_dos_controles(lambda panel: (
+            wx.Button(panel, label="&Aceptar"), wx.Button(panel, label="Otro")))
+        normal = _capturar(boton)
+        self.assertTrue(_tiene_color(normal, _T.tonal))
+        self.assertFalse(_tiene_color(normal, _T.edge_control))
+        rect = boton.GetScreenRect()
+        raton = wx.Point(rect.x + rect.width // 2, rect.y + rect.height // 2)
+        hover = _capturar(boton, raton=raton)
+        self.assertTrue(_tiene_color(hover, _T.tonal_on))
+        self.assertFalse(_tiene_color(hover, _T.tonal))
+        pulsado = _capturar(boton, raton=raton, pulsado=True)
+        self.assertTrue(_tiene_color(pulsado, _T.accent, tolerancia=10))
+
+    def test_p2_boton_de_eliminar_red_soft_y_red_sin_borde(self):
+        boton, _otro = self._con_dos_controles(lambda panel: (
+            wx.Button(panel, label="E&liminar"), wx.Button(panel, label="Otro")))
+        tema.boton_peligro(boton)
+        imagen = _capturar(boton)
+        self.assertTrue(_tiene_color(imagen, _T.red_soft))
+        self.assertTrue(_tiene_color(imagen, _T.red))
+        self.assertFalse(_tiene_color(imagen, _T.edge_control))
+
+    def test_p3_boton_apagado_con_fondo_bg_borde_edge_y_texto_off(self):
+        boton, _otro = self._con_dos_controles(lambda panel: (
+            wx.Button(panel, label="&Aceptar"), wx.Button(panel, label="Otro")))
+        boton.GetParent().SetBackgroundColour(_T.field)
+        boton.Enable(False)
+        imagen = _capturar(boton)
+        self.assertTrue(_tiene_color(imagen, _T.bg))
+        self.assertTrue(_tiene_color(imagen, _T.edge, tolerancia=10))
+        self.assertTrue(_tiene_color(imagen, _T.off))
+
     def test_p10_principal_aunque_se_marque_despues_de_pintar(self):
         dialogo = wx.Dialog(None, title="Principal",
                             name="DialogoPrincipalBoton")
@@ -380,7 +416,7 @@ class TestComportamientos(unittest.TestCase):
         wx.Yield()
         paleta.pintar_ventana(dialogo)
         imagen_normal = _capturar(boton)
-        self.assertTrue(_tiene_color(imagen_normal, _T.field))
+        self.assertTrue(_tiene_color(imagen_normal, _T.primary))
         tema.boton_principal(boton)
         self.assertTrue(_tiene_color(_capturar(boton), _T.primary))
         encendido = _capturar(apagado)
@@ -402,6 +438,7 @@ class TestComportamientos(unittest.TestCase):
         paleta.pintar_ventana(ventana)
         ventana.ShowWithoutActivating()
         ventana.Layout()
+        wx.Yield()
         return controles
 
     def test_la_fila_elegida_lleva_su_barra_sin_el_foco(self):

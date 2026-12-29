@@ -98,7 +98,8 @@ def _registrar_marco(padre) -> None:
                 rect.width + 2 * dx, rect.height + 2 * dy,
                 control.FromDIP(8), _T.bg if solo_lectura else _T.field,
                 _T.accent if foco else (
-                    _T.edge if solo_lectura else _T.edge_control),
+                    _T.edge if solo_lectura or not isinstance(control, wx.TextCtrl)
+                    else _T.edge_control),
                 control.FromDIP(2 if foco else 1))
         del gc
 

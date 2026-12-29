@@ -22,6 +22,7 @@ except Exception:
 from guyrapu.core import categorias_preferencias
 from guyrapu.core import config
 from guyrapu.ui import gui_preferencias
+from guyrapu.ui import interaccion_ventana
 from guyrapu.ui import paleta, preferencias_ia, preferencias_ia_clave, tema
 from guyrapu.ui.skin import iconos_categorias
 from guyrapu.ui.tema import _T
@@ -193,7 +194,7 @@ class TestColumnaDeCategorias(_ConDialogo):
         dialogo = self._dialogo()
         lista = dialogo.lista_categorias
         self.assertEqual((dialogo.GetSize().width,
-                          dialogo.GetSize().height), (917, 683))
+                          dialogo.GetSize().height), (900, 683))
         self.assertEqual(lista.GetItemCount(), 21)
         primera = lista.GetItemRect(0)
         ultima = lista.GetItemRect(20)
@@ -201,6 +202,30 @@ class TestColumnaDeCategorias(_ConDialogo):
         self.assertEqual(ultima.y - primera.y, 20 * lista.FromDIP(28))
         self.assertLessEqual(ultima.bottom, lista.GetClientSize().height)
         self.assertFalse(lista.HasScrollbar(wx.VERTICAL))
+
+    def test_p5_interaccion_dibuja_un_icono_en_cada_pagina(self):
+        padre = wx.Frame(None)
+        padre._config = {}
+        padre.mi_programados_activo = mock.Mock()
+        padre.programador = mock.Mock()
+        self.addCleanup(destruir, padre)
+        ventana = interaccion_ventana.VentanaInteraccion(padre)
+        self.addCleanup(destruir, ventana)
+        ventana.ShowWithoutActivating()
+        ventana.Layout()
+        wx.Yield()
+        lista = ventana.lista_paginas
+        lista.Select(0)
+        imagen = _capturar(lista)
+        self.assertEqual(lista.GetItemCount(), len(interaccion_ventana.PAGINAS))
+        for indice in range(lista.GetItemCount()):
+            with self.subTest(fila=indice):
+                fila = lista.GetItemRect(indice)
+                icono = wx.Rect(
+                    fila.x + lista.FromDIP(14), fila.y,
+                    lista.FromDIP(18), fila.height)
+                color = _T.rail_t if indice == 0 else _T.rail_dim
+                self.assertTrue(_hay_color(imagen, icono, color, 2))
 
     def test_p6_otro_listbook_usa_la_columna_sin_iconos_ni_lineas(self):
         dialogo = wx.Dialog(None, title="Otro libro", name="DialogoOtroLibro",

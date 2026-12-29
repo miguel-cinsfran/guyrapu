@@ -38,6 +38,7 @@ from guyrapu.ui.preferencias_guy import OPCIONES_GUY
 from guyrapu.ui.preferencias_cola import OPCIONES_COLA
 from guyrapu.ui.preferencias_conexion import OPCIONES_CONEXION
 from guyrapu.ui.preferencias_reproductor import OPCIONES_REPRODUCTOR
+from guyrapu.ui.skin.columna import PieDeColumna
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -128,7 +129,7 @@ class PreferenciasDialog(wx.Dialog):
         # más alta (Atajos, más de 1200 px) y el sizer lo desbordaría en vez
         # de dejar que la página se desplace.
         self.nb.SetMinSize((320, 240))
-        vs.Add(self.nb, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
+        vs.Add(self.nb, 1, wx.EXPAND)
 
         row = wx.BoxSizer(wx.HORIZONTAL)
         btn_guardar = wx.Button(panel, wx.ID_OK, _("&Guardar"), name="GuardarPreferencias")
@@ -136,7 +137,11 @@ class PreferenciasDialog(wx.Dialog):
         paleta.tema.boton_principal(btn_guardar)
         for b in (btn_guardar, btn_cancelar):
             row.Add(b, 0, wx.RIGHT, 6)
-        vs.Add(row, 0, wx.ALIGN_RIGHT | wx.ALL, 10)
+        abajo = wx.BoxSizer(wx.HORIZONTAL)
+        abajo.Add(PieDeColumna(panel, self.lista_categorias), 0, wx.EXPAND)
+        abajo.AddStretchSpacer()
+        abajo.Add(row, 0, wx.ALL, 10)
+        vs.Add(abajo, 0, wx.EXPAND)
 
         armar_dialogo(self, panel, vs)
         btn_guardar.Bind(wx.EVT_BUTTON, self._on_guardar)

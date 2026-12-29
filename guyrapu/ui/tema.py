@@ -36,6 +36,9 @@ class _T:
     soft         = wx.Colour(0xDD, 0xEF, 0xEC)  # #DDEFEC  elegido o hover
     off          = wx.Colour(0x8A, 0x98, 0x96)  # #8A9896  apagado
     chosen       = wx.Colour(0xCB, 0xE6, 0xE1)  # #CBE6E1  fila elegida
+    tonal        = wx.Colour(0xD6, 0xE9, 0xE6)  # #D6E9E6  botón secundario
+    tonal_on     = wx.Colour(0xC2, 0xDF, 0xDA)  # #C2DFDA  secundario bajo el mouse
+    red_soft     = wx.Colour(0xFB, 0xE7, 0xE4)  # #FBE7E4  botón de eliminar
     money        = wx.Colour(0xFF, 0xF1, 0xCF)  # #FFF1CF  fondo con dinero
     money_t      = wx.Colour(0x6B, 0x47, 0x00)  # #6B4700  nota con dinero
     money_mark   = wx.Colour(0xE0, 0xA2, 0x1B)  # #E0A21B  franja con dinero
@@ -50,9 +53,9 @@ class _T:
 
 _ROLES = ("bg", "surface", "field", "text", "dim", "accent", "red",
           "btn", "btn_t", "primary", "primary_t", "edge", "edge_control",
-          "soft", "off", "chosen", "money", "money_t", "money_mark",
-          "member", "member_t", "member_mark", "rail", "rail_t", "rail_dim",
-          "rail_on")
+          "soft", "off", "chosen", "tonal", "tonal_on", "red_soft", "money",
+          "money_t", "money_mark", "member", "member_t", "member_mark",
+          "rail", "rail_t", "rail_dim", "rail_on")
 
 _CLARA = {rol: getattr(_T, rol) for rol in _ROLES}
 
@@ -75,6 +78,9 @@ _OSCURA = {
     "soft": (0x1F, 0x3B, 0x39),
     "off": (0x74, 0x88, 0x8B),
     "chosen": (0x22, 0x47, 0x43),
+    "tonal": (0x23, 0x3B, 0x3A),
+    "tonal_on": (0x2C, 0x4B, 0x49),
+    "red_soft": (0x3E, 0x25, 0x24),
     "money": (0x3A, 0x2F, 0x14),
     "money_t": (0xFF, 0xD9, 0x8A),
     "money_mark": (0xE0, 0xA2, 0x1B),

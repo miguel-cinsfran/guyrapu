@@ -12,8 +12,11 @@ from guyrapu.ui.skin import iconos_categorias, letra, lienzo
 from guyrapu.ui.tema import _T
 
 
-def _datos():
+def _datos(w):
     """El icono y el número de familia de cada texto que es una categoría."""
+    propios = getattr(w.GetParent(), "_iconos_categorias", None)
+    if propios is not None:
+        return {texto: (icono, 0) for texto, icono in propios.items()}
     familias = {}
     for numero, (_nombre, categorias) in enumerate(
             categorias_preferencias.FAMILIAS):
@@ -26,12 +29,12 @@ def _datos():
 
 
 def medir(w) -> None:
-    """Fija la fila de 28, el ancho de la columna y el alto del libro."""
+    """Fija la fila (28 o 36), el ancho de la columna y el alto del libro."""
     try:
         w.SetFont(letra.fuente(16))
         w.SetWindowStyleFlag(
             (w.GetWindowStyleFlag() & ~wx.BORDER_MASK) | wx.BORDER_NONE)
-        alto = w.FromDIP(28)
+        alto = w.FromDIP(28 if w.GetItemCount() > 12 else 36)
         if not hasattr(w, "_filas"):
             # Windows suma un píxel a la fila del ImageList.
             w._filas = wx.ImageList(max(1, alto - 1), max(1, alto - 1))
@@ -107,7 +110,7 @@ def dibujar(w) -> None:
         gc.SetPen(wx.TRANSPARENT_PEN)
         gc.SetBrush(wx.Brush(_T.rail))
         gc.DrawRectangle(0, 0, tamano.x, tamano.y)
-        datos = _datos()
+        datos = _datos(w)
         for indice in range(max(0, w.GetTopItem()), w.GetItemCount()):
             _pintar_fila(w, dc, gc, tamano, indice, datos)
 
