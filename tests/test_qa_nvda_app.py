@@ -412,9 +412,20 @@ class TestVentanas(unittest.TestCase):
         por_nombre = {entrada["nombre"]: entrada
                       for entrada in ventanas_app.VENTANAS}
         # La tecla sale del catálogo con el que la app arma sus menús.
-        intro = gettext.translation(
-            "teclas_wx", str(paths.carpeta_idiomas()), ["es"]).pgettext(
-                "keyboard key", "Enter")
+        try:
+            intro = gettext.translation(
+                "teclas_wx", str(paths.carpeta_idiomas()), ["es"]).pgettext(
+                    "keyboard key", "Enter")
+        except FileNotFoundError:
+            from babel.messages import pofile
+
+            ruta = (paths.carpeta_idiomas() / "es" / "LC_MESSAGES"
+                    / "teclas_wx.po")
+            with open(ruta, "rb") as archivo:
+                catalogo = pofile.read_po(archivo)
+            intro = next(mensaje.string for mensaje in catalogo
+                         if mensaje.id == "Enter"
+                         and mensaje.context == "keyboard key")
         casos = {
             "historial": (por_nombre["historial"]["primero"],
                           _("&Conectar").replace("&", ""), f"Conectar\t{intro}"),
@@ -1256,6 +1267,8 @@ class TestArrancarCarril(unittest.TestCase):
             mock.patch.object(app, "preparar"),
             mock.patch.object(gui.VentanaPrincipal, "carril_estado", None,
                               create=True),
+            mock.patch.object(gui.VentanaPrincipal, "carril_ficha", None,
+                              create=True),
             mock.patch.object(obs_lanzador, "asegurar_obs"),
             mock.patch("runpy.run_path"),
         ):
@@ -1284,7 +1297,10 @@ class TestArrancarCarril(unittest.TestCase):
             app.arrancar("main.py")
         self.assertIs(gui.VentanaPrincipal.carril_estado,
                       ventanas_principal.carril_estado)
+        self.assertIs(gui.VentanaPrincipal.carril_ficha,
+                      ventanas_principal.carril_ficha)
         delattr(gui.VentanaPrincipal, "carril_estado")
+        delattr(gui.VentanaPrincipal, "carril_ficha")
         correr.assert_called_once_with("main.py", run_name="__main__")
 
 
@@ -1460,6 +1476,66 @@ class TestPreparar(unittest.TestCase):
             self.assertEqual(
                 (original / "config.ini").read_text(encoding="utf-8"),
                 "[musica]\ncarpeta = C:/Users/Alguien/Music\n")
+
+    def test_con_la_variable_de_fichas_no_llama_al_lector_ni_habilita_sonidos(self):
+        real_gui = mock.Mock()
+        real_accesibilidad = mock.Mock()
+        grabador = mock.Mock()
+        self.addCleanup(setattr, accesibilidad, "_lector",
+                        accesibilidad._lector)
+
+        def _init_grabando():
+            accesibilidad._lector = grabador
+
+        with (
+            mock.patch.dict(os.environ, {app.VAR_FICHAS: "1"}),
+            mock.patch.object(gui, "_lector_init", real_gui),
+            mock.patch.object(accesibilidad, "_lector_init",
+                              real_accesibilidad),
+            mock.patch.object(app.sonda, "instalar") as instalar,
+            mock.patch.object(sound_player, "silenciar_todo") as silenciar,
+        ):
+            def _instalar():
+                gui._lector_init = _init_grabando
+                accesibilidad._lector_init = _init_grabando
+                accesibilidad._lector = grabador
+
+            instalar.side_effect = _instalar
+            app.preparar()
+            gui._lector_init()
+        silenciar.assert_called_once_with(True)
+        self.assertIs(accesibilidad._lector, grabador)
+        real_gui.assert_not_called()
+        real_accesibilidad.assert_not_called()
+
+    def test_sin_la_variable_de_fichas_si_usa_el_lector_y_los_sonidos(self):
+        real = mock.Mock()
+        grabador = mock.Mock()
+        self.addCleanup(setattr, accesibilidad, "_lector",
+                        accesibilidad._lector)
+
+        def _init_real():
+            accesibilidad._lector = real
+
+        def _instalar():
+            accesibilidad._lector = grabador
+
+        with (
+            mock.patch.dict(os.environ, {app.VAR_FICHAS: ""}),
+            mock.patch.object(gui, "_lector_init", _init_real),
+            mock.patch.object(accesibilidad, "_lector_init", _init_real),
+            mock.patch.object(app.sonda, "instalar",
+                              side_effect=_instalar),
+            mock.patch.object(sound_player, "silenciar_todo") as silenciar,
+        ):
+            app.preparar()
+            gui._lector_init()
+            doble = accesibilidad._lector
+            self.assertIsInstance(doble, app.DobleLector)
+            doble.speak("Hola")
+        silenciar.assert_called_once_with(False)
+        real.speak.assert_called_once_with("Hola", interrupt=False)
+        grabador.speak.assert_called_once_with("Hola", interrupt=False)
 
     def test_el_inicializador_deja_el_doble_que_usa_anunciar(self):
         real = mock.Mock()

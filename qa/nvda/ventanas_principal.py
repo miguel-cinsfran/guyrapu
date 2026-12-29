@@ -266,11 +266,32 @@ ESTADOS = {
 }
 
 
+def paginas_de_interaccion() -> list:
+    """Los nombres que muestra la lista de páginas de Interacción, en su orden."""
+    from guyrapu.core import idioma
+    from guyrapu.ui import interaccion_ventana
+
+    return [idioma._(etiqueta)
+            for _clave, etiqueta in interaccion_ventana.PAGINAS]
+
+
 def carril_estado(ventana, nombre):
     """Arma el estado con nombre en la ventana principal del carril."""
     if nombre not in ESTADOS:
         raise ValueError(f"no hay estado de carril «{nombre}»")
     ESTADOS[nombre](ventana)
+
+
+def carril_ficha(ventana, titulo):
+    """Recorre la ventana del carril y devuelve sus paradas para la ficha."""
+    import wx
+
+    from qa.nvda import ficha_lectura
+
+    if ventana is not None and hasattr(ventana, "_actualizar_sb"):
+        ventana._actualizar_sb()
+    wx.SafeYield()
+    return ficha_lectura.recorrer(ventana, titulo)
 
 
 def enfocar(banco, entrada):
@@ -292,12 +313,51 @@ def _obs_que_no_termina_de_abrir(*_args, **_opciones):
     threading.Event().wait()
 
 
+def _buscar_control_visible(raiz, nombre):
+    from qa import sonda
+
+    objetivo = (nombre or "").strip().lower()
+    parciales = []
+    for control in sonda._iterar(raiz):
+        try:
+            visible = bool(control.IsShownOnScreen())
+            propio = (control.GetName() or "").strip().lower()
+            etiqueta = ((control.GetLabel() or "").strip().lower()
+                        .replace("&", ""))
+        except Exception:
+            continue
+        if propio == objetivo or etiqueta == objetivo:
+            if visible:
+                return control
+        elif visible and objetivo and (objetivo in propio
+                                       or objetivo in etiqueta):
+            parciales.append(control)
+    if parciales:
+        return parciales[0]
+    return sonda._buscar_control(raiz, nombre)
+
+
 def instalar():
-    """Deja carril_estado al alcance de la sonda y el OBS de la PC, quieto."""
+    """Deja carril_estado y carril_ficha al alcance de la sonda y el OBS quieto."""
+    import os
+
+    from guyrapu.core import instancia
     from guyrapu.obs import obs_lanzador
     from guyrapu.ui import gui
+    from qa import sonda
+    from qa.nvda.app import VAR_FICHAS
 
     gui.VentanaPrincipal.carril_estado = carril_estado
+    gui.VentanaPrincipal.carril_ficha = carril_ficha
+    if os.environ.get(VAR_FICHAS):
+        instancia.verificar_instancia_unica = (
+            lambda *argumentos, **opciones: True)
+        sonda._buscar_control = _buscar_control_visible
+        instalar_dobles(permanente=True)
+        # Una carga de fondo de una ventana no puede cambiar la ficha a mitad
+        # del recorrido: queda esperando y la ventana conserva su estado.
+        from guyrapu.core import red
+        red.urlopen = lambda *argumentos, **opciones: threading.Event().wait()
     obs_lanzador.asegurar_obs = _obs_que_no_termina_de_abrir
 
 

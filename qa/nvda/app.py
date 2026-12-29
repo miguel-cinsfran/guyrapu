@@ -33,6 +33,7 @@ COD_TRANSCRIPCION = 7
 INTENTOS = 3
 ESPERA_REINTENTO = 3
 VAR_DATOS = "GUYRAPU_QA_DATOS"
+VAR_FICHAS = "GUYRAPU_QA_FICHAS"
 ESPACIO_CREDENCIALES = "GuyrapuCarril/"
 
 
@@ -171,8 +172,14 @@ def preparar() -> None:
     from guyrapu.ui import accesibilidad, gui
     from guyrapu.voice import sound_player
 
-    originales = (gui._lector_init, accesibilidad._lector_init)
+    mudo = bool(os.environ.get(VAR_FICHAS))
+    originales = None
+    if not mudo:
+        originales = (gui._lector_init, accesibilidad._lector_init)
     sonda.instalar()
+    if mudo:
+        sound_player.silenciar_todo(True)
+        return
     sound_player.silenciar_todo(False)
     grabador = accesibilidad._lector
 
@@ -241,13 +248,7 @@ def _pid(banco) -> int:
     return pid
 
 
-def _paginas_de_interaccion() -> list:
-    """Los nombres que muestra la lista de páginas, en su orden."""
-    from guyrapu.core import idioma
-    from guyrapu.ui import interaccion_ventana
-
-    return [idioma._(etiqueta)
-            for _clave, etiqueta in interaccion_ventana.PAGINAS]
+_paginas_de_interaccion = ventanas_principal.paginas_de_interaccion
 
 
 def _contestar_cuadro_previo(entrada):
