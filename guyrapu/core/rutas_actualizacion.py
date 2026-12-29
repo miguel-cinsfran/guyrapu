@@ -4,10 +4,14 @@
 instalación: por eso cada ruta tiene su variante `..._en(instalacion)`
 que arma la misma ruta relativa a la instalación recibida por argumento.
 Las sin sufijo llaman a esas con `carpeta_instalacion()`.
+
+También arma las dos rutas de las voces naturales, que viven fuera de las
+dos raíces de la aplicación.
 """
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from guyrapu.core import paths
@@ -61,3 +65,23 @@ def resultado_actualizacion_en(instalacion: Path) -> Path:
 
 def registro_actualizacion_en(instalacion: Path) -> Path:
     return carpeta_actualizacion_en(instalacion) / "registro.log"
+
+
+def _unidad_del_sistema() -> str:
+    return (os.environ.get("SystemDrive") or "C:").rstrip(":\\/")
+
+
+def carpeta_programa_voces_naturales() -> Path:
+    """Donde vive el adaptador de las voces naturales, solo para administradores."""
+    programas = os.environ.get("ProgramFiles")
+    if not programas:
+        programas = f"{_unidad_del_sistema()}:\\Program Files"
+    return Path(programas) / "Guyrapu voces naturales"
+
+
+def carpeta_voces_naturales() -> Path:
+    """La carpeta con una subcarpeta por voz natural, sin tildes en los nombres."""
+    datos = os.environ.get("ProgramData")
+    if not datos:
+        datos = f"{_unidad_del_sistema()}:\\ProgramData"
+    return Path(datos) / "Guyrapu" / "voces-naturales"

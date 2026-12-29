@@ -22252,3 +22252,148 @@ msgstr ""
 "Could not change the configuration for {nombre}. Remove Guyrapu from that "
 "application."
 
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"El tamaño del instalador de las voces naturales no coincide. Vuelve a "
+"intentarlo."
+msgstr "The natural voices installer size does not match. Try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"La suma del instalador de las voces naturales no coincide. Vuelve a "
+"intentarlo."
+msgstr "The natural voices installer checksum does not match. Try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid "No se pudo leer el instalador de las voces naturales. Vuelve a intentarlo."
+msgstr "Could not read the natural voices installer. Try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid "No se pudo descomprimir la voz natural. Vuelve a intentarlo."
+msgstr "Could not extract the natural voice. Try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid "La ruta de las voces naturales tiene un carácter no permitido."
+msgstr "The natural voices path contains a character that is not allowed."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"Las voces naturales no se instalaron porque no se concedieron permisos de "
+"administrador. Vuelve a intentarlo y acepta el aviso de permisos."
+msgstr ""
+"The natural voices were not installed because administrator permissions "
+"were not granted. Try again and accept the permissions prompt."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"La instalación de las voces naturales tardó demasiado. Comprueba si terminó"
+" y vuelve a intentarlo."
+msgstr ""
+"The natural voices installation took too long. Check whether it finished "
+"and try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"No se pudo iniciar el instalador de las voces naturales. Vuelve a "
+"intentarlo."
+msgstr "Could not start the natural voices installer. Try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"El instalador de las voces naturales terminó con un error. Vuelve a "
+"intentarlo."
+msgstr "The natural voices installer finished with an error. Try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid "No se pudieron instalar las voces naturales. Vuelve a intentarlo."
+msgstr "Could not install the natural voices. Try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid "Las voces naturales se instalaron y su configuración quedó lista."
+msgstr "The natural voices were installed and their configuration is ready."
+
+#: guyrapu/core/naturales_windows.py
+msgid "No se indicó ninguna voz natural para instalar."
+msgstr "No natural voice was specified to install."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"Ya hay un adaptador de voces naturales instalado por otra vía. No se "
+"reemplazó ni se cambió su configuración."
+msgstr ""
+"A natural voices adapter installed another way already exists. It was not "
+"replaced and its configuration was not changed."
+
+#: guyrapu/core/naturales_windows.py
+msgid "Las voces naturales ya estaban instaladas."
+msgstr "The natural voices were already installed."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"No hay suficiente espacio libre para instalar las voces naturales. Libera "
+"espacio en el disco e inténtalo de nuevo."
+msgstr ""
+"There is not enough free space to install the natural voices. Free up disk "
+"space and try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"No se pudo preparar la carpeta de descarga de las voces naturales. Vuelve a"
+" intentarlo."
+msgstr "Could not prepare the natural voices download folder. Try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"El adaptador de las voces naturales no se eliminó porque no se concedieron "
+"permisos de administrador. Vuelve a intentarlo y acepta el aviso de "
+"permisos."
+msgstr ""
+"The natural voices adapter was not removed because administrator "
+"permissions were not granted. Try again and accept the permissions prompt."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"La eliminación de las voces naturales tardó demasiado. Comprueba si terminó"
+" y vuelve a intentarlo."
+msgstr ""
+"Removing the natural voices took too long. Check whether it finished and "
+"try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"No se pudo iniciar la eliminación del adaptador de las voces naturales. "
+"Vuelve a intentarlo."
+msgstr "Could not start removing the natural voices adapter. Try again."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"Las voces naturales se eliminaron. El adaptador instalado por otra vía no "
+"se tocó."
+msgstr ""
+"The natural voices were removed. The adapter installed another way was not "
+"touched."
+
+#: guyrapu/core/naturales_windows.py
+msgid ""
+"Las voces naturales se eliminaron. La carpeta del adaptador se terminará de"
+" borrar al reiniciar."
+msgstr ""
+"The natural voices were removed. The adapter folder will finish being "
+"deleted on restart."
+
+#: guyrapu/core/naturales_windows.py
+msgid "Las voces naturales se eliminaron."
+msgstr "The natural voices were removed."
+
+#: guyrapu/core/naturales_windows.py
+msgid "No se indicó ninguna voz natural para eliminar."
+msgstr "No natural voice was specified to remove."
+
+#: guyrapu/core/naturales_windows.py
+msgid "Las voces naturales indicadas no estaban instaladas."
+msgstr "The specified natural voices were not installed."
+
+#: guyrapu/core/naturales_windows.py
+msgid "No se pudieron eliminar las voces naturales. Vuelve a intentarlo."
+msgstr "Could not remove the natural voices. Try again."
+

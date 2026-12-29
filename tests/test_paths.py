@@ -692,6 +692,47 @@ class TestRutasComplementos(unittest.TestCase):
             self.assertFalse(datos.exists())
 
 
+class TestRutasVocesNaturales(unittest.TestCase):
+    """El programa y las voces naturales, fuera de las dos raíces de la app."""
+
+    def test_cuelgan_de_programfiles_y_programdata(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict(os.environ, {"ProgramFiles": tmp + "PF",
+                                             "ProgramData": tmp + "PD"}):
+            self.assertEqual(
+                rutas_actualizacion.carpeta_programa_voces_naturales(),
+                Path(tmp + "PF") / "Guyrapu voces naturales")
+            self.assertEqual(
+                rutas_actualizacion.carpeta_voces_naturales(),
+                Path(tmp + "PD") / "Guyrapu" / "voces-naturales")
+
+    def test_sin_variables_usan_la_unidad_del_sistema(self):
+        with mock.patch.dict(os.environ, {"SystemDrive": "D:"}, clear=True):
+            self.assertEqual(
+                rutas_actualizacion.carpeta_programa_voces_naturales(),
+                Path("D:/Program Files") / "Guyrapu voces naturales")
+            self.assertEqual(
+                rutas_actualizacion.carpeta_voces_naturales(),
+                Path("D:/ProgramData") / "Guyrapu" / "voces-naturales")
+
+    def test_sin_variables_ni_unidad_usan_c(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(
+                rutas_actualizacion.carpeta_programa_voces_naturales(),
+                Path("C:/Program Files") / "Guyrapu voces naturales")
+            self.assertEqual(
+                rutas_actualizacion.carpeta_voces_naturales(),
+                Path("C:/ProgramData") / "Guyrapu" / "voces-naturales")
+
+    def test_no_crean_nada_en_disco(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict(os.environ, {"ProgramFiles": tmp,
+                                             "ProgramData": tmp}):
+            rutas_actualizacion.carpeta_programa_voces_naturales()
+            rutas_actualizacion.carpeta_voces_naturales()
+            self.assertEqual(os.listdir(tmp), [])
+
+
 class TestRutasMcp(unittest.TestCase):
     """La puerta, el registro y el manual del servidor MCP."""
 
