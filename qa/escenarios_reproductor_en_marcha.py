@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import time
 
+import bloqueo_youtube
 from banco_app import (
     Aplicacion, DIRECTO_YOUTUBE, OrdenRechazada, Resultado, VentanaNoActiva,
     conectar_de_verdad,
@@ -117,10 +118,12 @@ def _grabado_reproduce(app: Aplicacion, args, res: Resultado) -> bool:
     url = getattr(args, "url_vod", None) or VOD_YOUTUBE
     res.nota(f"reproductor en marcha (grabado): {url}")
     n = len(app.anuncios)
+    antes = bloqueo_youtube.marca()
     if not conectar_de_verdad(app, res, url, "reproductor en marcha"):
         return False
     if not app.esperar_dicho("reproduciendo", segundos=60, desde=n):
-        res.fallo("reproductor en marcha: no se oyó «Reproduciendo» en 60 s")
+        res.fallo("reproductor en marcha: no se oyó «Reproduciendo» en 60 s"
+                  + bloqueo_youtube.motivo(antes))
         return False
     estado, ok = esperar_reproductor(
         app, lambda e: e.get("estado") == "playing", 60.0)
@@ -231,12 +234,13 @@ def _directo_reproduce(app: Aplicacion, args, res: Resultado) -> bool:
     url = getattr(args, "url_youtube", None) or DIRECTO_YOUTUBE
     res.nota(f"reproductor en marcha (directo): {url}")
     n = len(app.anuncios)
+    antes = bloqueo_youtube.marca()
     if not conectar_de_verdad(app, res, url, "reproductor en marcha "
                                              "(directo)"):
         return False
     if not app.esperar_dicho("reproduciendo", segundos=60, desde=n):
         res.fallo("reproductor en marcha (directo): no se oyó "
-                  "«Reproduciendo» en 60 s")
+                  "«Reproduciendo» en 60 s" + bloqueo_youtube.motivo(antes))
         return False
     estado, ok = esperar_reproductor(
         app, lambda e: e.get("estado") == "playing", 60.0)

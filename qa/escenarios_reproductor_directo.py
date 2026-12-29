@@ -19,6 +19,7 @@ import signal
 import time
 from ctypes import wintypes
 
+import bloqueo_youtube
 from banco_app import (
     Aplicacion, DIRECTO_YOUTUBE, Resultado, conectar_de_verdad,
 )
@@ -230,10 +231,12 @@ def escenario_reproductor_directo(app: Aplicacion, args, res: Resultado):
     url = getattr(args, "url_youtube", None) or DIRECTO_YOUTUBE
     res.nota(f"reproductor directo: {url}")
     n = len(app.anuncios)
+    antes = bloqueo_youtube.marca()
     if not conectar_de_verdad(app, res, url, "reproductor directo"):
         return
     if not app.esperar_dicho("reproduciendo", segundos=60, desde=n):
-        res.fallo("reproductor directo: no se oyó «Reproduciendo» en 60 s")
+        res.fallo("reproductor directo: no se oyó «Reproduciendo» en 60 s"
+                  + bloqueo_youtube.motivo(antes))
         return
     limite = time.monotonic() + 60
     estado = _leer_estado(app)
