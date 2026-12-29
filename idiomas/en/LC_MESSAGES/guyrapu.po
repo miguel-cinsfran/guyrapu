@@ -22243,3 +22243,12 @@ msgstr ""
 "Could not change the configuration for {nombre}. Use Copy configuration and"
 " paste it by hand."
 
+#: guyrapu/mcp/clientes_equipo.py
+#, python-brace-format
+msgid ""
+"No se pudo cambiar la configuración de {nombre}. Elimina Guyrapu desde esa "
+"aplicación."
+msgstr ""
+"Could not change the configuration for {nombre}. Remove Guyrapu from that "
+"application."
+

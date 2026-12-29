@@ -29,8 +29,13 @@ def _candidatos(identificador):
         rutas = rutas_clientes_ia.opencode_archivos()
         return list(rutas), rutas[1]
     if identificador == "claude_desktop":
-        rutas = rutas_clientes_ia.claude_desktop_archivos()
-        return list(rutas), rutas_clientes_ia.claude_desktop_archivo()
+        carpetas = rutas_clientes_ia.claude_desktop_carpetas()
+        if len(carpetas) > 1:
+            rutas = tuple(carpeta / "claude_desktop_config.json"
+                          for carpeta in carpetas[1:])
+        else:
+            rutas = (rutas_clientes_ia.claude_desktop_archivo(),)
+        return list(rutas), rutas[0]
     ruta = rutas_clientes_ia.cursor_archivo()
     return [ruta], ruta
 
@@ -163,10 +168,23 @@ def _verificar(destino, esperado, bom):
     return texto == esperado.replace("\r\n", "\n").replace("\r", "\n")
 
 
+def _fin_de_linea(original):
+    if original is None:
+        return None
+    if b"\r\n" in original:
+        return "\r\n"
+    if b"\n" in original:
+        return "\n"
+    if b"\r" in original:
+        return "\r"
+    return None
+
+
 def _guardar(ruta, original, texto, datos, bom, exito):
     destino = ruta.resolve()
     sangria = _sangria(texto)
     nuevo = _texto_nuevo(datos, texto, bom, sangria)
+    fin_de_linea = _fin_de_linea(original)
     if original is None:
         if destino.exists():
             return clientes.ERROR
@@ -184,7 +202,8 @@ def _guardar(ruta, original, texto, datos, bom, exito):
         else:
             destino.parent.mkdir(parents=True, exist_ok=True)
         intento = True
-        archivos.escribir_texto_atomico(destino, nuevo)
+        archivos.escribir_texto_atomico(
+            destino, nuevo, fin_de_linea=fin_de_linea)
         if not _verificar(destino, nuevo, bom):
             raise ValueError("no coincidió lo escrito")
     except Exception:

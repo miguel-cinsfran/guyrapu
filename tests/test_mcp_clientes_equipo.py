@@ -338,6 +338,24 @@ class TestAgregarQuitar(_BaseEquipo):
         self.assertFalse(resultado.ok)
         self.assertEqual(rota.read_bytes(), b'{"mcpServers": {')
 
+    def test_fallo_al_quitar_pide_eliminar_desde_la_aplicacion(self):
+        esperado = ("No se pudo cambiar la configuración de Cursor. "
+                    "Elimina Guyrapu desde esa aplicación.")
+        ruta = self.escribir_config("cursor", self.comando)
+        contenido = ruta.read_bytes()
+        with mock.patch.object(archivos, "escribir_texto_atomico",
+                               side_effect=OSError("sin permiso")):
+            resultado = clientes_equipo.quitar("cursor")
+        self.assertFalse(resultado.ok)
+        self.assertEqual(resultado.codigo, clientes_equipo.ERROR)
+        self.assertEqual(resultado.texto, esperado)
+        self.assertEqual(ruta.read_bytes(), contenido)
+        ruta.write_bytes(b'{"mcpServers": {')
+        resultado = clientes_equipo.quitar("cursor")
+        self.assertFalse(resultado.ok)
+        self.assertEqual(resultado.codigo, clientes_equipo.A_MANO)
+        self.assertEqual(resultado.texto, esperado)
+
     def test_p6_fallo_de_escritura_deja_el_archivo_igual(self):
         ruta = self.escribir_config(
             "cursor", [r"C:\Otra\Guyrapu.exe", "--mcp"])

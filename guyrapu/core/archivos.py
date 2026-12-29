@@ -22,7 +22,7 @@ from guyrapu.core import diagnostico
 logger = diagnostico.obtener_logger(__name__)
 
 
-def escribir_texto_atomico(ruta, texto) -> None:
+def escribir_texto_atomico(ruta, texto, fin_de_linea=None) -> None:
     """Escribe `texto` en `ruta` vía temporal + os.replace.
 
     Mismo mecanismo que `escribir_json_atomico`: temporal al lado, `fsync`
@@ -34,7 +34,8 @@ def escribir_texto_atomico(ruta, texto) -> None:
     ruta = Path(ruta)
     temporal = ruta.with_suffix(ruta.suffix + ".tmp")
     try:
-        with open(temporal, "w", encoding="utf-8") as archivo:
+        with open(temporal, "w", encoding="utf-8",
+                  newline=fin_de_linea) as archivo:
             archivo.write(texto)
             archivo.flush()
             os.fsync(archivo.fileno())

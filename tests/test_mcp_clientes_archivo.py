@@ -107,6 +107,90 @@ class TestFormato(_BaseArchivo):
         self.assertEqual(
             datos["mcpServers"]["guyrapu"]["command"], self.comando[0])
 
+    def test_con_paquete_de_claude_desktop_usa_solo_el_archivo_del_paquete(self):
+        normal = self.roaming / "Claude" / "claude_desktop_config.json"
+        normal.parent.mkdir(parents=True)
+        normal.write_text(json.dumps({
+            "mcpServers": {"guyrapu": {
+                "command": self.comando[0],
+                "args": self.comando[1:]}}}, ensure_ascii=False),
+            encoding="utf-8")
+        original_normal = normal.read_bytes()
+        paquete = (self.local / "Packages" / "Claude_abc" / "LocalCache"
+                   / "Roaming" / "Claude")
+        paquete.mkdir(parents=True)
+        archivo_paquete = paquete / "claude_desktop_config.json"
+        estado = clientes_equipo.estado("claude_desktop")
+        self.assertTrue(estado.ok)
+        self.assertEqual(estado.codigo, clientes_equipo.SIN_AGREGAR)
+        resultado = clientes_equipo.agregar("claude_desktop")
+        self.assertTrue(resultado.ok)
+        self.assertEqual(normal.read_bytes(), original_normal)
+        self.assertTrue(archivo_paquete.is_file())
+        self.assertEqual(
+            json.loads(archivo_paquete.read_text(encoding="utf-8"))
+            ["mcpServers"]["guyrapu"]["command"], self.comando[0])
+        self.assertEqual(
+            clientes_equipo.estado("claude_desktop").codigo,
+            clientes_equipo.CON_ESTA_ORDEN)
+        self.assertTrue(clientes_equipo.quitar("claude_desktop").ok)
+        self.assertEqual(normal.read_bytes(), original_normal)
+        self.assertNotIn(
+            "guyrapu",
+            json.loads(archivo_paquete.read_text(encoding="utf-8"))
+            ["mcpServers"])
+        self.assertEqual(
+            clientes_equipo.estado("claude_desktop").codigo,
+            clientes_equipo.SIN_AGREGAR)
+        self.assertTrue(clientes_equipo.quitar("claude_desktop").ok)
+        self.assertEqual(normal.read_bytes(), original_normal)
+
+    def test_conserva_el_fin_de_linea_al_agregar_y_quitar(self):
+        ruta = rutas_clientes_ia.cursor_archivo()
+        ruta.parent.mkdir(parents=True)
+        base = (
+            b'{\n'
+            b'  "mcpServers": {\n'
+            b'    "otro": {\n'
+            b'      "command": "x.exe"\n'
+            b'    }\n'
+            b'  },\n'
+            b'  "ajena": 1\n'
+            b'}\n')
+        for fin in (b"\n", b"\r\n"):
+            with self.subTest(fin=fin):
+                ruta.write_bytes(base if fin == b"\n"
+                                 else base.replace(b"\n", b"\r\n"))
+                self.assertTrue(clientes_equipo.agregar("cursor").ok)
+                datos = ruta.read_bytes()
+                if fin == b"\n":
+                    self.assertNotIn(b"\r\n", datos)
+                else:
+                    self.assertIn(b"\r\n", datos)
+                    self.assertEqual(datos.count(b"\n"),
+                                     datos.count(b"\r\n"))
+                self.assertTrue(clientes_equipo.quitar("cursor").ok)
+                datos = ruta.read_bytes()
+                if fin == b"\n":
+                    self.assertNotIn(b"\r\n", datos)
+                else:
+                    self.assertIn(b"\r\n", datos)
+                    self.assertEqual(datos.count(b"\n"),
+                                     datos.count(b"\r\n"))
+
+    def test_escribir_texto_atomico_respeta_el_fin_de_linea(self):
+        ruta = self.raiz / "fin-de-linea.txt"
+        archivos.escribir_texto_atomico(ruta, "a\nb\n",
+                                        fin_de_linea="\n")
+        self.assertEqual(ruta.read_bytes(), b"a\nb\n")
+        archivos.escribir_texto_atomico(ruta, "a\nb\n",
+                                        fin_de_linea="\r\n")
+        self.assertEqual(ruta.read_bytes(), b"a\r\nb\r\n")
+        archivos.escribir_texto_atomico(ruta, "a\nb\n")
+        self.assertEqual(
+            ruta.read_bytes(),
+            f"a{os.linesep}b{os.linesep}".encode("utf-8"))
+
     def test_opencode_elige_archivo_con_guyrapu_o_el_que_exista(self):
         carpeta = self.user / ".config" / "opencode"
         carpeta.mkdir(parents=True)
@@ -159,7 +243,7 @@ class TestFallos(_BaseArchivo):
         original = b'{"mcpServers": {}}\n'
         ruta.write_bytes(original)
 
-        def escribir_mal(destino, texto):
+        def escribir_mal(destino, texto, **opciones):
             Path(destino).write_text("contenido roto", encoding="utf-8")
 
         with mock.patch.object(archivos, "escribir_texto_atomico",

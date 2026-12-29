@@ -59,6 +59,12 @@ def _texto_manual(nombre):
         "Usa Copiar configuración y pégala a mano.").format(nombre=nombre)
 
 
+def _texto_manual_quitar(nombre):
+    return _(
+        "No se pudo cambiar la configuración de {nombre}. "
+        "Elimina Guyrapu desde esa aplicación.").format(nombre=nombre)
+
+
 def _cliente(identificador):
     for cliente in clientes.CLIENTES:
         if cliente.id == identificador:
@@ -216,7 +222,8 @@ def quitar(identificador):
     """Quita la entrada de Guyrapu de la aplicación."""
     cliente = _cliente(identificador)
     if cliente is None or not (cliente.por_orden or cliente.por_archivo):
-        return Resultado(False, _texto_manual(_nombre(cliente)), A_MANO)
+        return Resultado(False, _texto_manual_quitar(_nombre(cliente)),
+                         A_MANO)
     nombre = _nombre(cliente)
     try:
         if cliente.por_archivo:
@@ -230,4 +237,4 @@ def quitar(identificador):
         return Resultado(True, _texto_quitado(nombre), QUITADO)
     if codigo not in (A_MANO, ERROR):
         codigo = ERROR
-    return Resultado(False, _texto_manual(nombre), codigo)
+    return Resultado(False, _texto_manual_quitar(nombre), codigo)
