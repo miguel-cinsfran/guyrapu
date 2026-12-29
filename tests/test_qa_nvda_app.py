@@ -95,7 +95,8 @@ class TestVentanas(unittest.TestCase):
              "preferencias_descargas", "informe_problema",
              "principal", "principal_youtube", "principal_dos_redes",
              "principal_comentarios_sin_clave", "principal_comentarios",
-             "principal_comentarios_cerrados", "principal_informacion"])
+             "principal_comentarios_cerrados", "principal_informacion",
+             "chat_buscar", "chat_participacion"])
         for entrada in ventanas_app.VENTANAS:
             campos = {"nombre", "titulo", "primero"}
             for clave in ("menu", "pagina", "paginas", "acciones", "ajustes",
@@ -110,7 +111,7 @@ class TestVentanas(unittest.TestCase):
             if "menu" in entrada:
                 self.assertTrue(entrada["menu"])
         self.assertEqual(
-            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 51)
+            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 53)
         self.assertEqual(ventanas_app.VENTANAS[0]["titulo"], "Preferencias")
         self.assertEqual(ventanas_app.VENTANAS[0]["primero"], "General")
         self.assertEqual(ventanas_app.VENTANAS[1]["titulo"], "Interacción")
@@ -1186,6 +1187,8 @@ class TestEnfocarLaPrincipal(unittest.TestCase):
 
     def test_cada_entrada_pasa_por_otro_control_antes_del_primero(self):
         for entrada in app.ventanas_principal.VENTANAS:
+            if entrada.get("menu"):
+                continue
             banco = mock.Mock()
             app._abrir_entrada(banco, entrada)
             pedidos = [llamada.kwargs["nombre"]

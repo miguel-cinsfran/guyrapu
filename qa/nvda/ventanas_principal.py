@@ -19,6 +19,8 @@ from qa.nvda.cuentas_falsas import (
     CHAT_ID, CUENTA_TIKTOK, ESCRITOR_FALSO, ClienteFalso, EdgeFalso)
 from qa.nvda.estados_paneles import (
     ESTADOS as ESTADOS_PANELES, VENTANAS as VENTANAS_PANELES)
+from qa.nvda.ventanas_chat import (
+    ESTADOS as ESTADOS_CHAT, VENTANAS as VENTANAS_CHAT)
 
 VIDEO_ID = "video-de-prueba"
 HORA_MENSAJE = "20:15:00"
@@ -195,6 +197,7 @@ ESTADOS = {
     "directo_youtube": _directo_youtube,
     "transmitiendo_dos_redes": _transmitiendo_dos_redes,
     **ESTADOS_PANELES,
+    **ESTADOS_CHAT,
 }
 
 
@@ -334,4 +337,5 @@ VENTANAS = (
         "deshacer": [{"clase": "estado", "nombre": "sin_conexion"}],
     },
     *VENTANAS_PANELES,
+    *VENTANAS_CHAT,
 )
