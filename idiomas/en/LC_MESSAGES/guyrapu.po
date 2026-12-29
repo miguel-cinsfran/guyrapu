@@ -22104,3 +22104,107 @@ msgstr "Always show the &menu bar"
 msgid "Menú"
 msgstr "Menu"
 
+#: guyrapu/core/monto_hablado.py
+msgid "guaraní"
+msgstr "guarani"
+
+#: guyrapu/core/monto_hablado.py
+msgid "guaraníes"
+msgstr "guaranies"
+
+#: guyrapu/core/monto_hablado.py
+msgid "dólar"
+msgstr "dollar"
+
+#: guyrapu/core/monto_hablado.py
+msgid "dólares"
+msgstr "dollars"
+
+#: guyrapu/core/monto_hablado.py
+msgid "euro"
+msgstr "euro"
+
+#: guyrapu/core/monto_hablado.py
+msgid "euros"
+msgstr "euros"
+
+#: guyrapu/core/monto_hablado.py
+msgid "real"
+msgstr "real"
+
+#: guyrapu/core/monto_hablado.py
+msgid "reales"
+msgstr "reais"
+
+#: guyrapu/core/monto_hablado.py
+msgid "peso argentino"
+msgstr "Argentine peso"
+
+#: guyrapu/core/monto_hablado.py
+msgid "pesos argentinos"
+msgstr "Argentine pesos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "peso chileno"
+msgstr "Chilean peso"
+
+#: guyrapu/core/monto_hablado.py
+msgid "pesos chilenos"
+msgstr "Chilean pesos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "peso colombiano"
+msgstr "Colombian peso"
+
+#: guyrapu/core/monto_hablado.py
+msgid "pesos colombianos"
+msgstr "Colombian pesos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "peso uruguayo"
+msgstr "Uruguayan peso"
+
+#: guyrapu/core/monto_hablado.py
+msgid "pesos uruguayos"
+msgstr "Uruguayan pesos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "peso mexicano"
+msgstr "Mexican peso"
+
+#: guyrapu/core/monto_hablado.py
+msgid "pesos mexicanos"
+msgstr "Mexican pesos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "peso dominicano"
+msgstr "Dominican peso"
+
+#: guyrapu/core/monto_hablado.py
+msgid "pesos dominicanos"
+msgstr "Dominican pesos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "sol"
+msgstr "sol"
+
+#: guyrapu/core/monto_hablado.py
+msgid "soles"
+msgstr "soles"
+
+#: guyrapu/core/monto_hablado.py
+msgid "boliviano"
+msgstr "boliviano"
+
+#: guyrapu/core/monto_hablado.py
+msgid "bolivianos"
+msgstr "bolivianos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "libra"
+msgstr "pound"
+
+#: guyrapu/core/monto_hablado.py
+msgid "libras"
+msgstr "pounds"
+

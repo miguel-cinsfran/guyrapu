@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 
 from guyrapu.core.idioma import _
+from guyrapu.core.monto_hablado import hablado
 from guyrapu.core.tipos_mensaje import (
     TIPO_SUPERCHAT, TIPO_MIEMBRO, TIPO_ENTRADA, TIPO_SEGUIR, TIPO_COMPARTIR,
     TIPO_COFRE, TIPO_ME_GUSTA, TIPO_ENCUESTA, TIPO_ENCUESTA_FIN, TIPO_META,
@@ -106,7 +107,8 @@ def texto_para_leer(autor_visible: str, ml: str, mensaje: str, tipo: str,
         # Traductores: {etiqueta} es «Super Chat» o «Regalo».
         return (_("{etiqueta} de {autor}: {monto}. {mensaje}") if ml
                 else _("{etiqueta} de {autor}: {monto}")).format(
-            etiqueta=_(etiqueta_monto), autor=autor_visible, monto=monto, mensaje=ml)
+            etiqueta=_(etiqueta_monto), autor=autor_visible,
+            monto=hablado(monto), mensaje=ml)
     texto_del_evento = texto_evento(tipo, autor_visible, monto, mensaje)
     if texto_del_evento is not None:
         return texto_del_evento
