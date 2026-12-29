@@ -82,8 +82,7 @@ class PaginaBuscador(wx.Panel):
 
     def _crear_controles(self):
         vs = wx.BoxSizer(wx.VERTICAL)
-        self._crear_campo(vs)
-        self._crear_filtros(vs)
+        self._crear_filtros(vs, self._crear_campo(vs))
         self._crear_lista(vs)
         self._crear_pie(vs)
         self.SetSizer(vs)
@@ -104,17 +103,17 @@ class PaginaBuscador(wx.Panel):
         vs.Add(fila, 0, wx.EXPAND | wx.ALL, 8)
         self.filtros = FiltrosBusqueda(self, self._on_orden)
         self.filtros.chk_filtros.Bind(wx.EVT_CHECKBOX, self._on_filtros)
+        return fila
 
-    def _crear_filtros(self, vs):
-        fila_cantidad = wx.BoxSizer(wx.HORIZONTAL)
-        fila_cantidad.Add(self.filtros.chk_filtros, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+    def _crear_filtros(self, vs, fila):
+        """Van en el renglón de la búsqueda, para dejarle alto a la lista."""
+        fila.Add(self.filtros.chk_filtros, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 16)
         lbl_cantidad = wx.StaticText(self, label=_("Ca&ntidad:"))
-        fila_cantidad.Add(lbl_cantidad, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+        fila.Add(lbl_cantidad, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT | wx.RIGHT, 8)
         self.cho_cantidad = wx.Choice(self, choices=list(_CANTIDADES),
                                      name=_("Cantidad"))
-        fila_cantidad.Add(self.cho_cantidad, 0)
+        fila.Add(self.cho_cantidad, 0)
         self.cho_cantidad.MoveAfterInTabOrder(self.filtros.chk_filtros)
-        vs.Add(fila_cantidad, 0, wx.EXPAND | wx.ALL, 8)
         vs.Add(self.filtros.sizer, 0, wx.EXPAND | wx.ALL, 8)
 
     def _crear_lista(self, vs):
@@ -138,13 +137,14 @@ class PaginaBuscador(wx.Panel):
         vs.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
     def _crear_pie(self, vs):
-        lbl = wx.StaticText(self, label=_("D&etalles:"))
-        vs.Add(lbl, 0, wx.LEFT | wx.RIGHT, 8)
+        detalles = wx.BoxSizer(wx.HORIZONTAL)
+        detalles.Add(wx.StaticText(self, label=_("D&etalles:")), 0, wx.RIGHT, 8)
         self.txt_detalles = wx.TextCtrl(
             self, style=wx.TE_MULTILINE | wx.TE_READONLY,
             name=_("Detalles"))
         self.txt_detalles.SetMinSize((-1, 3 * self.txt_detalles.GetCharHeight() + 8))
-        vs.Add(self.txt_detalles, 0, wx.EXPAND | wx.ALL, 8)
+        detalles.Add(self.txt_detalles, 1, wx.EXPAND)
+        vs.Add(detalles, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         fila = wx.BoxSizer(wx.HORIZONTAL)
         self.btn_volver = self._crear_boton(
             fila, _("&Volver a los resultados"), "VolverResultados")
