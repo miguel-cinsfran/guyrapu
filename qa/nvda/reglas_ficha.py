@@ -9,6 +9,8 @@ página, el control y la regla. No toca la interfaz ni el sistema.
 
 from __future__ import annotations
 
+import re
+
 REGLAS = {
     "sin_nombre": "la parada no tiene nombre accesible",
     "fuera_del_tab": "el control toma foco del teclado y Tab no llega",
@@ -20,6 +22,12 @@ REGLAS = {
 }
 
 _TEXTO_FIJO = "wxStaticText"
+_SIN_CONTENIDO = frozenset((
+    "a", "al", "ante", "bajo", "cabe", "con", "contra", "de", "del",
+    "desde", "durante", "el", "en", "entre", "hacia", "hasta", "la", "las",
+    "lo", "los", "mediante", "para", "por", "según", "sin", "so", "sobre",
+    "tras", "un", "una", "unos", "unas", "versus", "vía",
+))
 _INTERNOS_WX = frozenset((
     "button", "checkbox", "choice", "combobox", "dialog", "frame", "gauge",
     "listbox", "listctrl", "notebook", "panel", "progressbar", "radiobutton",
@@ -314,18 +322,10 @@ def letra_repetida(datos) -> list:
 
 
 def normalizar_nombre(texto) -> str:
-    """El nombre comparable: sin `&`, sin dos puntos ni puntos suspensivos."""
-    limpio = str(texto or "").replace("&", "").strip()
-    while True:
-        if limpio.endswith("..."):
-            limpio = limpio[:-3].rstrip()
-        elif limpio.endswith("…"):
-            limpio = limpio[:-1].rstrip()
-        elif limpio.endswith(":"):
-            limpio = limpio[:-1].rstrip()
-        else:
-            break
-    return " ".join(limpio.split()).casefold()
+    """Las palabras con contenido del nombre, en minúscula y sin signos."""
+    palabras = re.findall(r"\w+", str(texto or "").replace("&", "").casefold())
+    return " ".join(palabra for palabra in palabras
+                    if palabra not in _SIN_CONTENIDO)
 
 
 def _es_nombre_interno_wx(texto) -> bool:
@@ -368,7 +368,9 @@ def nombre_distinto(datos) -> list:
         sancionados.add(clave)
         nombre = str(parada.get("nombre") or "")
         declarado = str(parada.get("declarado") or "").strip()
-        if normalizar_nombre(nombre) == normalizar_nombre(declarado):
+        palabras_lector = set(normalizar_nombre(nombre).split())
+        palabras_declaradas = set(normalizar_nombre(declarado).split())
+        if palabras_declaradas <= palabras_lector:
             continue
         ident = _id_de(parada)
         control = (f"{declarado} (#{ident})" if ident is not None

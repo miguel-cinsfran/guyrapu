@@ -161,6 +161,33 @@ class TestReglasFicha(unittest.TestCase):
         for ident in ("PanelPrincipal", "campoResumen", "PestanasRestream"):
             self.assertEqual(hallazgos(parada("Aceptar", ident)), [])
 
+    def test_r7_nombre_distinto_solo_si_pierde_palabras_del_nombre_declarado(self):
+        def parada(nombre, declarado):
+            return {
+                "id": 1, "nombre": nombre, "declarado": declarado,
+                "rol": 42, "clase": "wxTextCtrl",
+            }
+
+        def hallazgos(nombre, declarado):
+            return reglas_ficha.nombre_distinto(
+                _datos(paradas=[parada(nombre, declarado)]))
+
+        self.assertEqual(hallazgos(
+            "Tamaño de letra del chat (8 a 24):",
+            "Tamaño de letra del chat"), [])
+        self.assertEqual(hallazgos(
+            "Agrupar entradas durante (segundos):",
+            "Agrupar entradas durante, en segundos"), [])
+        self.assertEqual(hallazgos("Conectar", "Co&nectar"), [])
+        self.assertEqual(len(hallazgos(
+            "Ancho:", "Ancho en porcentaje del vídeo")), 1)
+        self.assertEqual(len(hallazgos(
+            "Desconectar", "Conectar")), 1)
+        self.assertEqual(len(hallazgos(
+            "Clave de API:", "Clave de API de YouTube")), 1)
+        self.assertEqual(len(hallazgos(
+            "Enviar (motivo)", "Enviar mensaje al chat")), 1)
+
     def test_p6_marca_el_recorrido_que_no_vuelve_o_se_sale(self):
         hallazgo = reglas_ficha.fallo_recorrido(
             "musica", "General", "el foco salió de la ventana recorrida")

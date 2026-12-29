@@ -14,26 +14,11 @@ from ctypes import wintypes
 
 from qa import valores_de_la_pc
 from qa.nvda import ficha_acciones, ficha_contorno, ficha_opciones, transcripcion
+from qa.nvda.ficha_estados import estados_de
 
 TOPE_PARADAS = 150
 OBJID_CLIENT = 0xFFFFFFFC
 CHILDID_SELF = 0
-
-_ESTADOS_MSAA = (
-    (0x1, "UNAVAILABLE"), (0x2, "SELECTED"), (0x4, "FOCUSED"),
-    (0x10, "CHECKED"), (0x20, "MIXED"), (0x40, "READONLY"),
-    (0x80, "HOTTRACKED"), (0x100, "DEFAULT"), (0x200, "EXPANDED"),
-    (0x400, "COLLAPSED"), (0x800, "BUSY"), (0x1000, "FLOATING"),
-    (0x2000, "MARQUEED"), (0x4000, "ANIMATED"), (0x8000, "INVISIBLE"),
-    (0x10000, "OFFSCREEN"), (0x20000, "SIZEABLE"),
-    (0x40000, "MOVEABLE"), (0x80000, "SELFVOICING"),
-    (0x100000, "FOCUSABLE"), (0x200000, "SELECTABLE"),
-    (0x400000, "LINKED"), (0x800000, "TRAVERSED"),
-    (0x1000000, "MULTISELECTABLE"), (0x2000000, "EXTSELECTABLE"),
-    (0x4000000, "ALERT_LOW"), (0x8000000, "ALERT_MEDIUM"),
-    (0x10000000, "ALERT_HIGH"), (0x20000000, "PROTECTED"),
-    (0x40000000, "HASPOPUP"),
-)
 
 _MODULO_OLEACC = None
 _USUARIO = ctypes.WinDLL("user32", use_last_error=True)
@@ -42,15 +27,6 @@ _USUARIO.GetFocus.restype = wintypes.HWND
 
 def _hwnd_con_foco() -> int:
     return int(_USUARIO.GetFocus() or 0)
-
-
-def estados_de(mascara) -> list[str]:
-    """Los nombres MSAA de la máscara, ordenados y sin FOCUSED."""
-    if not isinstance(mascara, int):
-        return []
-    return sorted(
-        nombre for bit, nombre in _ESTADOS_MSAA
-        if mascara & bit and nombre != "FOCUSED")
 
 
 def _modulo_oleacc():
