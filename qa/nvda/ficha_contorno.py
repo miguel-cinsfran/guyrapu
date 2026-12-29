@@ -15,6 +15,11 @@ from ctypes import wintypes
 GW_HWNDPREV = 3
 GWL_STYLE = -16
 GA_PARENT = 1
+ES_MULTILINE = 0x0004
+EM_LINEINDEX = 0x00BB
+EM_LINELENGTH = 0x00C1
+EM_GETLINE = 0x00C4
+EM_LINEFROMCHAR = 0x00C9
 _ROLES_SIN_VOZ = (9, 10)
 BS_TIPOMASCARA = 0x0F
 BS_GROUPBOX = 0x07
@@ -25,6 +30,9 @@ _USUARIO.GetWindow.restype = wintypes.HWND
 _USUARIO.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
 _USUARIO.GetAncestor.restype = wintypes.HWND
 _USUARIO.GetDesktopWindow.restype = wintypes.HWND
+_USUARIO.SendMessageW.argtypes = [
+    wintypes.HWND, wintypes.UINT, ctypes.c_size_t, ctypes.c_void_p]
+_USUARIO.SendMessageW.restype = ctypes.c_ssize_t
 _USUARIO.GetClassNameW.argtypes = [
     wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
 _USUARIO.GetClassNameW.restype = ctypes.c_int
@@ -87,6 +95,25 @@ def grupo_de(hwnd) -> str:
                 return _texto(hermana)
         hermana = _USUARIO.GetWindow(hermana, GW_HWNDPREV)
     return ""
+
+
+def renglon_del_cursor(hwnd):
+    """El renglón donde está el cursor de un cuadro de varios renglones, que
+    es lo que NVDA lee al llegar; None si no es uno de esos.
+
+    Depende de dónde corta el ancho del cuadro, y el valor entero no."""
+    if (not hwnd or "edit" not in _clase(hwnd).casefold()
+            or not _USUARIO.GetWindowLongW(hwnd, GWL_STYLE) & ES_MULTILINE):
+        return None
+    ultimo = ctypes.c_size_t(-1).value
+    linea = _USUARIO.SendMessageW(hwnd, EM_LINEFROMCHAR, ultimo, None)
+    inicio = _USUARIO.SendMessageW(hwnd, EM_LINEINDEX, linea, None)
+    largo = _USUARIO.SendMessageW(hwnd, EM_LINELENGTH, max(inicio, 0), None)
+    # La primera palabra del búfer le dice a Windows cuánto entra.
+    bufer = ctypes.create_unicode_buffer(max(largo, 1) + 2)
+    bufer[0] = chr(len(bufer) - 1)
+    copiados = _USUARIO.SendMessageW(hwnd, EM_GETLINE, linea, bufer)
+    return bufer[:copiados].rstrip("\r\n")
 
 
 def contenedores_de(hwnd, leer) -> list:

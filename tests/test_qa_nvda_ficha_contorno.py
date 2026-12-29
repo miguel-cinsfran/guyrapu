@@ -134,6 +134,21 @@ class TestContorno(unittest.TestCase):
         linea = ficha_lectura.renglon(ficha_lectura.leer_control(boton))
         self.assertIn("dentro_de=[(22, 'Secciones')]", linea)
 
+    def test_el_renglon_del_cursor_cambia_con_el_ancho_del_cuadro(self):
+        texto = "Los mensajes nuevos entran por el borde inferior y suben"
+        cuadro = wx.TextCtrl(
+            self.marco, value=texto, size=(500, 80), style=wx.TE_MULTILINE)
+        ancho = ficha_contorno.renglon_del_cursor(cuadro.GetHandle())
+        cuadro.SetSize((120, 80))
+        angosto = ficha_contorno.renglon_del_cursor(cuadro.GetHandle())
+        self.assertEqual(ancho, texto)
+        self.assertTrue(angosto and texto.startswith(angosto.strip()))
+        self.assertLess(len(angosto), len(texto))
+        self.assertIn(f"renglon={angosto!r}", ficha_lectura.renglon(
+            ficha_lectura.leer_control(cuadro)))
+        simple = wx.TextCtrl(self.marco, value="uno")
+        self.assertIsNone(ficha_contorno.renglon_del_cursor(simple.GetHandle()))
+
     def test_un_recuadro_oculto_no_cuenta(self):
         grupo = self._hijo("Recuadro oculto", 20, 20, 300, 120,
                            grupo=True)

@@ -160,7 +160,7 @@ def _elegido_desplegable(accesible):
 def _vacio() -> dict:
     return {"nombre": "", "rol": "", "estados": [], "valor": "",
             "descripcion": "", "atajo": "", "grupo": "",
-            "dentro_de": [], "elegido": None}
+            "dentro_de": [], "renglon": None, "elegido": None}
 
 
 def _propiedades_de(hwnd) -> dict:
@@ -172,6 +172,7 @@ def leer_msaa(hwnd) -> dict:
     """Lo que MSAA entrega del objeto cliente de una ventana."""
     datos = _vacio()
     datos["grupo"] = ficha_contorno.grupo_de(hwnd)
+    datos["renglon"] = ficha_contorno.renglon_del_cursor(hwnd)
     datos["dentro_de"] = ficha_contorno.contenedores_de(hwnd, _propiedades_de)
     try:
         accesible = _obtener_accesible(hwnd)
@@ -229,6 +230,8 @@ def renglon(parada, valor_variable=(), valores=()) -> str:
     dentro = [(rol_c, _normalizar(nombre_c, valores))
               for rol_c, nombre_c in parada.get("dentro_de") or ()]
     linea += f" dentro_de={dentro!r}"
+    if parada.get("renglon") is not None and not variable:
+        linea += f" renglon={_normalizar(parada['renglon'], valores)!r}"
     elegido = parada.get("elegido")
     if elegido:
         nombre_e = _normalizar(elegido.get("nombre"), valores)
