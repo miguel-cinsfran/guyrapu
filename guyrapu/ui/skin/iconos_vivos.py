@@ -142,7 +142,9 @@ class Columna:
         self._sincronizar_ventana()
 
     def _al_destruir(self, evento):
-        self.cerrar()
+        # También llega cuando se destruye un control de adentro.
+        if self._panel.IsBeingDeleted():
+            self.cerrar()
         evento.Skip()
 
     def _sincronizar_ventana(self):

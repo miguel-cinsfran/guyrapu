@@ -491,11 +491,10 @@ class TestRielTabYAncho(RielBase):
         boton = r.botones[0]
         dc, gc = mock.Mock(), mock.Mock()
         piel_riel._dibujar_contenido(boton, dc, gc, wx.Size(40, 42))
-        dc.DrawBitmap.assert_called_once()
-        self.assertEqual(dc.DrawBitmap.call_args.args[1],
-                         (40 - boton.FromDIP(22)) // 2)
-        self.assertEqual(dc.DrawBitmap.call_args.args[2],
-                         (42 - boton.FromDIP(22)) // 2)
+        lado = boton.FromDIP(22)
+        gc.DrawBitmap.assert_called_once()
+        self.assertEqual(gc.DrawBitmap.call_args.args[1:],
+                         ((40 - lado) // 2, (42 - lado) // 2, lado, lado))
         dc.DrawLabel.assert_not_called()
 
     def test_p6_alto_contraste_tira_con_palabras_y_ancho_de_la_mas_larga(self):
@@ -927,6 +926,45 @@ class TestRielIconosVivos(RielBase):
                 else:
                     pintar.assert_not_called()
                     evento.Skip.assert_called_once_with()
+
+    def test_p1_el_cuadro_rapido_deja_el_icono_igual_que_el_completo(self):
+        frame, r, vivos = self._vivo()
+
+        def leer(boton, zona):
+            mapa = wx.Bitmap(zona.width, zona.height, 24)
+            memoria = wx.MemoryDC(mapa)
+            memoria.Blit(0, 0, zona.width, zona.height,
+                         wx.ClientDC(boton), zona.x, zona.y)
+            memoria.SelectObject(wx.NullBitmap)
+            return bytes(mapa.ConvertToImage().GetData())
+
+        for boton in r.botones:
+            zona = piel_riel.rect_icono(boton)
+            zona.Inflate(boton.FromDIP(iconos_vivos.MARGEN_PX))
+            for ms in (0, 160):
+                with self.subTest(boton=boton.GetName(), ms=ms):
+                    boton._pose_icono = iconos_vivos.pose(
+                        boton._icono_riel, iconos_vivos.GESTO, ms)
+                    boton.Refresh()
+                    boton.Update()
+                    completo = leer(boton, zona)
+                    with mock.patch.object(
+                            piel_riel, "_pintar_rapido",
+                            wraps=piel_riel._pintar_rapido) as rapido:
+                        boton.RefreshRect(zona, False)
+                        boton.Update()
+                    rapido.assert_called_once()
+                    distinto = max(abs(a - b) for a, b in zip(
+                        completo, leer(boton, zona)))
+                    self.assertLessEqual(distinto, 2)
+
+    def test_p2_destruir_un_control_de_la_columna_no_corta_el_movimiento(self):
+        frame, r, vivos = self._vivo()
+        sobrante = wx.Window(r.panel_secciones)
+        sobrante.Destroy()
+        wx.Yield()
+        vivos.gesto(r.botones[0])
+        self.assertTrue(self._corriendo(vivos))
 
     def test_p5_el_icono_se_dibuja_desde_un_mapa_al_doble(self):
         frame, r, vivos = self._vivo()

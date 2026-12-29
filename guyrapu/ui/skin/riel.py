@@ -57,11 +57,11 @@ def _pintar_foco(w, gc, tamano) -> None:
                        _T.rail_t, w.FromDIP(2))
 
 
-def _dibujar_icono(w, dc, gc, nombre, color, lado, rect) -> None:
+def _dibujar_icono(w, gc, nombre, color, lado, rect) -> None:
     pose = getattr(w, "_pose_icono", None)
     if not pose or pose == (0.0, 0.0, 0.0, 1.0):
         bitmap = iconos_riel.icono(nombre, color, lado)
-        dc.DrawBitmap(bitmap, rect.x, rect.y, True)
+        gc.DrawBitmap(bitmap, rect.x, rect.y, lado, lado)
         return
     dx, dy, giro, escala = pose
     factor = w.FromDIP(1000) / 1000.0
@@ -81,7 +81,7 @@ def _dibujar_contenido(w, dc, gc, tamano) -> None:
     _pintar_fondo(w, gc, tamano)
     rect = rect_icono(w, tamano)
     lado = rect.width
-    _dibujar_icono(w, dc, gc, getattr(w, "_icono_riel", "gear"),
+    _dibujar_icono(w, gc, getattr(w, "_icono_riel", "gear"),
                    _T.rail_dim, lado, rect)
     if not getattr(w, "_riel_estrecho", False):
         x_icono = rect.x
@@ -99,13 +99,11 @@ def _pintar_rapido(w, caja, tamano) -> None:
     memoria = wx.MemoryDC(bitmap)
     memoria.SetBackground(wx.Brush(lienzo.fondo_de(w)))
     memoria.Clear()
-    memoria.SetBackgroundMode(wx.TRANSPARENT)
-    memoria.SetDeviceOrigin(-caja.x, -caja.y)
     gc = wx.GraphicsContext.Create(memoria)
     gc.Translate(-caja.x, -caja.y)
     _pintar_fondo(w, gc, tamano)
     rect = rect_icono(w, tamano)
-    _dibujar_icono(w, memoria, gc, getattr(w, "_icono_riel", "gear"),
+    _dibujar_icono(w, gc, getattr(w, "_icono_riel", "gear"),
                    _T.rail_dim, rect.width, rect)
     _pintar_foco(w, gc, tamano)
     del gc
