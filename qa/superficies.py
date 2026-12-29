@@ -159,6 +159,7 @@ SUPERFICIES = {
     "escena_fondo.py": "escena",
     "escena_fondo_dialogo.py": "escena",
     "escena_disenos.py": "escena",
+    "escena_disenos_listas.py": "escena",
     "disenos_nombres.py": "escena",
     "control_grabacion.py": "transmision",
     "directo_panel.py": "transmision",

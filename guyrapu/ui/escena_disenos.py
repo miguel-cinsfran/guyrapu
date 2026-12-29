@@ -18,6 +18,8 @@ from guyrapu.ui import formulario, paleta, tecla_escape
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.disenos_nombres import buscar_guardado as _buscar_guardado
 from guyrapu.ui.disenos_nombres import pedir_nombre as _pedir_nombre
+from guyrapu.ui.escena_disenos_listas import (
+    seleccionar_fondo, seleccionar_fuente, seleccionar_valor, valor)
 from guyrapu.ui.escena_disenos_opciones import (
     _ETIQUETAS_FONDO, _ETIQUETAS_LUGAR, _ETIQUETAS_LUGAR_VERTICAL,
     _OPCION_NINGUNO, _OPCIONES_AJUSTE, _OPCIONES_CHAT,
@@ -166,18 +168,18 @@ class DisenoEscenaDialog(wx.Dialog):
             if lugar == "fondo":
                 continue
             nombre = getattr(diseno, lugar, "")
-            _seleccionar_fuente(grupo[2], nombre)
-            _seleccionar_valor(
+            seleccionar_fuente(grupo[2], nombre)
+            seleccionar_valor(
                 grupo[5], diseno.modos.get(nombre, ""), _OPCIONES_AJUSTE)
-        _seleccionar_fondo(self.cho_fondo, diseno.fondo)
-        _seleccionar_valor(
+        seleccionar_fondo(self.cho_fondo, diseno.fondo)
+        seleccionar_valor(
             self.cho_ajuste_fondo, diseno.modo_fondo, _OPCIONES_AJUSTE)
-        _seleccionar_valor(self.cho_esquina, diseno.esquina, _OPCIONES_ESQUINA)
-        _seleccionar_valor(self.cho_tamano, diseno.tamano, _OPCIONES_TAMANO)
-        _seleccionar_valor(
+        seleccionar_valor(self.cho_esquina, diseno.esquina, _OPCIONES_ESQUINA)
+        seleccionar_valor(self.cho_tamano, diseno.tamano, _OPCIONES_TAMANO)
+        seleccionar_valor(
             self.cho_reparto, diseno.proporcion, _OPCIONES_REPARTO)
-        _seleccionar_valor(self.cho_chat, diseno.chat, _OPCIONES_CHAT)
-        _seleccionar_valor(
+        seleccionar_valor(self.cho_chat, diseno.chat, _OPCIONES_CHAT)
+        seleccionar_valor(
             self.cho_esquina_chat, diseno.esquina_chat, _OPCIONES_ESQUINA)
 
     def _actualizar_visibilidad(self):
@@ -192,7 +194,7 @@ class DisenoEscenaDialog(wx.Dialog):
         self._mostrar_opcion("tamano", imagen)
         self._mostrar_opcion("reparto", self._clase == "dividida")
         self._mostrar_opcion("chat", self._clase is not None)
-        self._mostrar_opcion("esquina_chat", self._clase is not None and _valor(
+        self._mostrar_opcion("esquina_chat", self._clase is not None and valor(
             self.cho_chat, _OPCIONES_CHAT) == "superpuesto")
         self.nota_disposicion.Show(self._clase is None)
         self.Layout()
@@ -221,25 +223,25 @@ class DisenoEscenaDialog(wx.Dialog):
             nombre = control.GetStringSelection()
             valores[lugar] = nombre
             if nombre:
-                modos[nombre] = _valor(
+                modos[nombre] = valor(
                     self._lugares[lugar][5], _OPCIONES_AJUSTE)
         fondo = self.cho_fondo.GetStringSelection()
         if self.cho_fondo.GetSelection() <= 0:
             fondo = ""
         modo_fondo = (
-            _valor(self.cho_ajuste_fondo, _OPCIONES_AJUSTE) if fondo else "")
+            valor(self.cho_ajuste_fondo, _OPCIONES_AJUSTE) if fondo else "")
         return Diseno(
             clase=self._clase,
             **valores,
-            esquina=(_valor(self.cho_esquina, _OPCIONES_ESQUINA)
+            esquina=(valor(self.cho_esquina, _OPCIONES_ESQUINA)
                      if self._clase == "imagen_en_imagen"
                      else "inferior-derecha"),
-            tamano=(_valor(self.cho_tamano, _OPCIONES_TAMANO)
+            tamano=(valor(self.cho_tamano, _OPCIONES_TAMANO)
                     if self._clase == "imagen_en_imagen" else "mediana"),
-            proporcion=(_valor(self.cho_reparto, _OPCIONES_REPARTO)
+            proporcion=(valor(self.cho_reparto, _OPCIONES_REPARTO)
                         if self._clase == "dividida" else "mitades"),
-            chat=_valor(self.cho_chat, _OPCIONES_CHAT),
-            esquina_chat=_valor(self.cho_esquina_chat, _OPCIONES_ESQUINA),
+            chat=valor(self.cho_chat, _OPCIONES_CHAT),
+            esquina_chat=valor(self.cho_esquina_chat, _OPCIONES_ESQUINA),
             modos=modos, fondo=fondo, modo_fondo=modo_fondo)
 
     def _al_elegir_diseno(self, _event):
@@ -360,32 +362,6 @@ class DisenoEscenaDialog(wx.Dialog):
 
     def _enfocar(self, lugar):
         self._lugares[lugar][2].SetFocus()
-
-
-def _seleccionar_fuente(control, nombre):
-    if not control.SetStringSelection(nombre):
-        control.SetSelection(wx.NOT_FOUND)
-
-
-def _seleccionar_fondo(control, nombre):
-    if not nombre or not control.SetStringSelection(nombre):
-        control.SetSelection(0)
-
-
-def _seleccionar_valor(control, valor, opciones):
-    valores = [clave for clave, _texto in opciones]
-    try:
-        indice = valores.index(valor)
-    except ValueError:
-        indice = 0
-    control.SetSelection(indice)
-
-
-def _valor(control, opciones):
-    indice = control.GetSelection()
-    if 0 <= indice < len(opciones):
-        return opciones[indice][0]
-    return opciones[0][0]
 
 
 def pedir_diseno(padre, fuentes, guardados, vertical=False, disposiciones=()):

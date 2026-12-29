@@ -15,6 +15,7 @@ from guyrapu.obs import (catalogo_disenos, disenos_escena, disenos_fabrica,
 from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
 from guyrapu.ui import disenos_nombres
 from guyrapu.ui import escena_disenos
+from guyrapu.ui import escena_disenos_listas
 from guyrapu.ui import escena_disenos_opciones
 from guyrapu.ui import formulario
 from guyrapu.ui import tema
@@ -137,6 +138,25 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         dialogo = self._dialogo()
         self.assertEqual(dialogo.cho_ajuste_principal.GetStrings(),
                          ["Automático", "Ajustar", "Cubrir"])
+
+    def test_las_listas_del_cuadro_buscan_y_leen_su_valor(self):
+        dialogo = self._dialogo()
+        control = dialogo.cho_ajuste_principal
+        escena_disenos_listas.seleccionar_valor(
+            control, "llenar", escena_disenos_opciones._OPCIONES_AJUSTE)
+        self.assertEqual(
+            escena_disenos_listas.valor(
+                control, escena_disenos_opciones._OPCIONES_AJUSTE), "llenar")
+        escena_disenos_listas.seleccionar_valor(
+            control, "no-existe", escena_disenos_opciones._OPCIONES_AJUSTE)
+        self.assertEqual(
+            escena_disenos_listas.valor(
+                control, escena_disenos_opciones._OPCIONES_AJUSTE), "")
+        escena_disenos_listas.seleccionar_fuente(
+            dialogo.cho_principal, "No está")
+        self.assertEqual(dialogo.cho_principal.GetSelection(), wx.NOT_FOUND)
+        escena_disenos_listas.seleccionar_fondo(dialogo.cho_fondo, "")
+        self.assertEqual(dialogo.cho_fondo.GetSelection(), 0)
 
     def test_los_controles_ajustan_el_diseno(self):
         dialogo = self._dialogo()
