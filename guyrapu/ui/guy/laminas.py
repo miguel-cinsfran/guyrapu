@@ -38,7 +38,7 @@ ZONAS = {
     "flor": (-9, -9, 18, 18),
     "nube_2": (-37.5, -33, 75, 45), "tormenta": (-96, -84, 192, 116),
 }
-_escaladas, _mapas, _plumas, _fallidas = {}, {}, {}, set()
+_escaladas, _mapas, _plumas, _fallidas, _flores = {}, {}, {}, set(), {}
 # Las plumas son del motor de dibujo: soltarlas después de que se apaga tumba el proceso.
 atexit.register(_plumas.clear)
 # Lo que mide cada pluma sin escalar: (ancho, largo).
@@ -95,6 +95,21 @@ def _escalada(nombre, pixeles):
             _escaladas[nombre] = imagen.Scale(
                 *medidas, wx.IMAGE_QUALITY_HIGH)
     return _escaladas[nombre]
+
+
+def flor(tamano):
+    """La flor rosa al tamaño pedido, sin tocar las láminas del paisaje.
+
+    Se lee una vez por tamaño; si no se puede leer devuelve None.
+    """
+    tamano = max(1, int(round(tamano)))
+    if tamano not in _flores:
+        imagen = _leer("flor_rosa")
+        _flores[tamano] = (
+            None if imagen is None
+            else wx.Bitmap(imagen.Scale(
+                tamano, tamano, wx.IMAGE_QUALITY_HIGH)))
+    return _flores[tamano]
 
 
 def pluma(gc, nombre, tono):

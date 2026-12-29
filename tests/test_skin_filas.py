@@ -515,16 +515,11 @@ class TestListasVacias(_Base):
         self._vestir(dialogo)
         self.assertEqual(lista.GetSelection(), 0)
         self.assertTrue(lista.explica_vacio())
-        rect = listas._rect_fila(lista, 0)
-        alto_texto = lista.GetCharHeight()
         imagen = _capturar(lista)
         self.assertFalse(_tiene_color(imagen, _T.chosen))
         self.assertFalse(_tiene_color(imagen, _T.accent))
-        y1 = rect.top + lista.FromDIP(4) + alto_texto
-        y2 = y1 + alto_texto
-        self.assertTrue(_tiene_color(
-            imagen, _T.dim, 60,
-            (lista.FromDIP(14), y1, imagen.GetWidth() - 4, y2)))
+        self.assertTrue(_tiene_color(imagen, _T.text, 40))
+        self.assertTrue(_tiene_color(imagen, _T.dim, 40))
         chat_vacio.sacar_linea_vacia(lista)
         lista.Append("Un mensaje real")
         lista.SetSelection(0)

@@ -10,7 +10,7 @@ from ctypes import wintypes
 import wx
 
 from guyrapu.core import diagnostico
-from guyrapu.ui.skin import campos, filas, letra, lienzo
+from guyrapu.ui.skin import campos, filas, letra, lienzo, vacio
 from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
@@ -83,18 +83,7 @@ def medir_lista(w) -> None:
 
 def _envolver(dc, texto, ancho):
     """Parte el texto en renglones que entran en el ancho dado."""
-    renglones = []
-    for parrafo in texto.splitlines() or [""]:
-        actual = ""
-        for palabra in parrafo.split():
-            prueba = f"{actual} {palabra}".strip()
-            if not actual or dc.GetTextExtent(prueba).x <= ancho:
-                actual = prueba
-            else:
-                renglones.append(actual)
-                actual = palabra
-        renglones.append(actual)
-    return renglones
+    return vacio.envolver(dc, texto, ancho)
 
 
 def _rect_fila(w, indice):
@@ -163,6 +152,11 @@ def _pintar_fila_lista(w, dc, gc, tamano, indice, casillas, rect) -> None:
         filas.pintar(w, dc, gc, tamano, rect, w.IsSelected(indice), fila,
                      indice)
         return
+    texto = w.GetString(indice)
+    vacio_aqui = _explica_vacio(w)
+    if (vacio_aqui and indice == 0
+            and vacio.pintar(w, dc, tamano, texto)):
+        return
     fuente = w.GetFont() if getattr(w, "_letra_elegida", 0) else letra.fuente(16)
     dc.SetFont(fuente)
     x = w.FromDIP(14)
@@ -172,15 +166,13 @@ def _pintar_fila_lista(w, dc, gc, tamano, indice, casillas, rect) -> None:
         y = (rect.top + rect.bottom) / 2 - w.FromDIP(9)
         _marca_casilla(w, gc, x, y, marcado)
         x += w.FromDIP(28)
-    texto = w.GetString(indice)
     ancho = max(1, tamano.x - x - w.FromDIP(12))
-    vacio = _explica_vacio(w)
-    lineas = _envolver(dc, texto, ancho) if vacio else None
-    if w.IsSelected(indice) and not vacio:
+    lineas = _envolver(dc, texto, ancho) if vacio_aqui else None
+    if w.IsSelected(indice) and not vacio_aqui:
         _fondo_elegido(w, gc, rect.top, tamano.x - w.FromDIP(4),
                        rect.bottom - rect.top)
     dc.SetTextForeground(
-        (_T.dim if activo else _T.off) if vacio
+        (_T.dim if activo else _T.off) if vacio_aqui
         else (_T.text if activo else _T.off))
     if lineas is None:
         desplazamiento = w.GetScrollPos(wx.HORIZONTAL)

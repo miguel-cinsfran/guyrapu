@@ -19,6 +19,7 @@ def _limpiar():
     laminas._escaladas.clear()
     laminas._mapas.clear()
     laminas._plumas.clear()
+    laminas._flores.clear()
     laminas._fallidas.clear()
     figura._cuerpos.clear()
     visitas._vistos.clear()
@@ -131,6 +132,43 @@ class TestLaminas(unittest.TestCase):
                         self.assertEqual((32, 38), (transparente.GetWidth(),
                                                     transparente.GetHeight()))
                         self.assertEqual(0, sum(transparente.GetAlpha()))
+
+    def test_la_flor_se_da_al_tamano_pedido_y_se_lee_una_vez_por_tamano(self):
+        with mock.patch.object(laminas, "_leer", wraps=laminas._leer) as leer:
+            flor = laminas.flor(48)
+            otra = laminas.flor(48)
+            grande = laminas.flor(64)
+        self.assertEqual((48, 48), (flor.GetWidth(), flor.GetHeight()))
+        self.assertIs(flor, otra)
+        self.assertEqual((64, 64), (grande.GetWidth(), grande.GetHeight()))
+        self.assertEqual(["flor_rosa", "flor_rosa"],
+                         [llamada.args[0] for llamada in leer.call_args_list])
+
+    def test_pedir_la_flor_no_suelta_las_laminas_del_paisaje(self):
+        mapa = laminas.mapa("baja_rosa_dia", 1.0)
+        escaladas = dict(laminas._escaladas)
+        mapas = dict(laminas._mapas)
+        with mock.patch.object(laminas, "_leer", wraps=laminas._leer) as leer:
+            flor = laminas.flor(48)
+        self.assertIsNotNone(flor)
+        self.assertEqual(["flor_rosa"],
+                         [llamada.args[0] for llamada in leer.call_args_list])
+        self.assertEqual(set(escaladas), set(laminas._escaladas))
+        self.assertEqual(set(mapas), set(laminas._mapas))
+        self.assertIs(mapa, laminas.mapa("baja_rosa_dia", 1.0))
+        self.assertIs(escaladas["baja_rosa_dia"],
+                      laminas._escaladas["baja_rosa_dia"])
+        self.assertNotIn("flor_rosa", laminas._escaladas)
+
+    def test_si_la_flor_no_se_lee_devuelve_none_y_avisa_una_vez(self):
+        temporal, carpeta = _copia_sin("flor_rosa.webp")
+        with temporal, mock.patch.object(laminas, "CARPETA", carpeta):
+            with self.assertLogs(level="WARNING") as registros:
+                self.assertIsNone(laminas.flor(48))
+                self.assertIsNone(laminas.flor(48))
+            self._sin_dialogo()
+        avisos = [r for r in registros.records if "flor_rosa" in r.getMessage()]
+        self.assertEqual(1, len(avisos))
 
 
 if __name__ == "__main__":
