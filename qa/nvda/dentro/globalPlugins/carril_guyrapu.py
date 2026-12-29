@@ -31,7 +31,7 @@ import nvwave
 import queueHandler
 import tones
 import versionInfo
-import watchdog
+from globalPlugins._carril_reposo import en_reposo
 from speech.extensions import pre_speech, speechCanceled
 
 TOPE_ESPERA_MS = 10000.0
@@ -363,7 +363,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
     def _tecla(self, pedido) -> dict:
         nombre = str(pedido.get("gesto") or "tab")
-        silencio = float(pedido.get("silencio_ms", 400)) / 1000.0
+        silencio = float(pedido.get("silencio_ms", 120)) / 1000.0
         tope = min(float(pedido.get("tope_ms", TOPE_ESPERA_MS)),
                    TOPE_ESPERA_MS) / 1000.0
         limite = time.monotonic() + tope
@@ -392,7 +392,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             else:
                 base, plazo = hora_tecla, espera_sin_habla
             callado = (time.monotonic() - base) >= plazo
-            if watchdog.isCoreAsleep() and callado:
+            if callado and en_reposo():
                 return True
             time.sleep(0.02)
         return False

@@ -102,13 +102,13 @@ class Cliente:
         """El foco y el proceso y nombre de la ventana en primer plano."""
         return self._pedir(orden="foco")
 
-    def tecla(self, gesto, silencio_ms=400, tope_ms=10000) -> dict:
+    def tecla(self, gesto, silencio_ms=120, tope_ms=10000) -> dict:
         return self._pedir(orden="tecla", gesto=gesto,
                            silencio_ms=int(silencio_ms),
                            tope_ms=int(tope_ms),
                            tope_s=int(tope_ms) / 1000.0 + MARGEN_S)
 
-    def paso(self, gesto, silencio_ms=400, tope_ms=10000) -> dict:
+    def paso(self, gesto, silencio_ms=120, tope_ms=10000) -> dict:
         """Manda una tecla y devuelve lo dicho y el foco desde antes."""
         antes = self.marca()
         respuesta = self.tecla(gesto, silencio_ms, tope_ms)
