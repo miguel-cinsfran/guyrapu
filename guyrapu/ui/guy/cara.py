@@ -34,17 +34,18 @@ def garganta(a):
     formas = [capsula(cs[0][0], cs[1][0]), capsula(cs[1][0], cs[2][0])]
     (x0, y0, r0), (_x2, y2, _r) = cs[0][0], cs[2][0]
     # La sombra que la piel suelta deja en el pecho.
-    a.lamina.forma(
-        capa - .1, Union([(x + 1.6, y + 2.2) for x, y in f] for f in formas),
-        "#7F9AB580")
+    x2, r2 = cs[2][0][0], cs[2][0][2]
+    a.lamina.elipse(capa - .1, x2 - 1.5, y2 + r2 * .55, r2 * 1.5, r2 * 1.1, radial(
+        x2 - 1.5, y2 + r2 * .55, r2 * 1.5, "#6E8AA8B0", "#6E8AA870", "#6E8AA800"))
     a.lamina.forma(capa + .1, Union(formas),
                    radial(x0 - 1, (y0 + y2) / 2 - 4, abs(y2 - y0) * .5 + r0 * 1.5,
                           PIEL_MEDIA, PIEL, PIEL, PARPADO))
     # La piel no es lisa: manchones de luz del lado del sol y de sombra del otro.
-    for tono, lado in ((PIEL_MEDIA, -1), (PARPADO, 1)):
-        a.lamina.forma(capa + .12, Plumas("plumon_1", [
-            (x + lado * radio * .42, y - radio * .7, 8 * lado, radio * 1.7, radio * .95)
-            for (x, y, radio), _z in cs]), tono)
+    for tono, lado in ((PIEL_LUZ, -1), (PIEL_OSCURA, 1)):
+        for (x, y, radio), _z in cs[1:]:
+            x += lado * radio * .40
+            a.lamina.elipse(capa + .12, x, y - radio * .3, radio * .58, radio * .95, radial(
+                x, y - radio * .3, radio * .95, tono + "90", tono + "50", tono + "00"))
     # Tres pliegues: la piel suelta cuelga y se arruga al recogerse.
     b0, b1 = cs[1][0], cs[2][0]
     for lado in (-.5, .05, .55):
@@ -61,8 +62,8 @@ def _plumas_del_pecho(a, capa, cs):
     # De perfil, la garganta es el borde de la figura: por delante no hay pecho.
     hacia = seno(a.p["rumbo"] + a.p["cara"] * .5)
     lados = [q for q in (-1, 1) if q * hacia < .55]
-    for i in range(13):
-        t = i / 12 * 2
+    for i in range(17):
+        t = i / 16 * 2
         (x0, y0, r0), (x1, y1, r1) = cs[int(min(1, t))][0], cs[int(min(1, t)) + 1][0]
         t -= int(min(1, t))
         x, y, r = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r0 + (r1 - r0) * t
@@ -72,7 +73,8 @@ def _plumas_del_pecho(a, capa, cs):
             # Nacen afuera, sobre el pecho, y caen con la garganta.
             grupos[(i + lado) % 3].append(
                 (x + lado * dy / paso * (r + 1.3), y - lado * dx / paso * (r + 1.3) - 3.4,
-                 math.degrees(math.atan2(-dx, dy)) - 9 * lado, 8.2, 5.2))
+                 math.degrees(math.atan2(-dx, dy)) - 9 * lado,
+                 6.4 + 1.5 * (i % 3), 4.4 + .5 * (i % 2)))
     for k, plumas in grupos.items():
         a.lamina.forma(capa, Plumas(f"plumon_{k}", plumas), MEDIA if k else CLARA)
 
@@ -126,14 +128,29 @@ def ojo(a, lado, abre):
         return
     L.elipse(12, ex, ey, rx * 1.62, ry * 1.55, radial(
         ex, ey, ry * 1.62, PIEL_OSCURA, PIEL_OSCURA + "E0", PIEL_OSCURA + "00"))
-    ay = ry * min(1, abre)
+    ay = ry * max(1, abre) if abre > 1 else ry
     L.elipse(12.1, ex, ey, rx, ay, radial(ex, ey + 2, max(rx, ay) + 2.4, IRIS, "#5A2C17", OJO))
-    L.elipse(12.15, ex, ey, rx * .70, min(ay, ry * .70), OJO)
+    L.elipse(12.15, ex, ey, rx * .70, ry * .70, OJO)
+    if abre < .9:
+        _parpado(L, ex, ey, rx * 1.12, ry * 1.12, abre)
     if abre > .5:
         g = min(1, ve * 1.4)
-        L.elipse(12.2, ex + rx * .32, ey - ry * .36, 1.9 * g, 1.9 * g, PLUMA)
+        L.elipse(12.2, ex + rx * .32, ey - ry * .36, 2.3 * g, 2.3 * g, PLUMA)
         L.elipse(12.2, ex - rx * .36, ey + ry * .36, .9, .9, PLUMA,
                  opacidad=.45)
+
+
+def _parpado(L, ex, ey, rx, ry, abre):
+    """El párpado baja sobre el ojo entero: entrecerrar no lo achata."""
+    corte = max(-.9, min(.9, 2 * abre - 1))
+    desde = math.degrees(math.asin(corte))
+    arriba = [(ex + rx * coseno(g), ey - ry * seno(g))
+              for g in (desde + (180 - 2 * desde) * i / 10 for i in range(11))]
+    (x0, y0), (x1, _y) = arriba[-1], arriba[0]
+    borde = [(x0 + (x1 - x0) * t, y0 + ry * .34 * (1 - (2 * t - 1) ** 2))
+             for t in (0, .2, .4, .6, .8, 1)]
+    L.forma(12.25, [*arriba, *borde], PIEL)
+    L.forma(12.26, borde, None, OJO_CERRADO, 1.5)
 
 
 def ceja(a, lado, abre):
@@ -151,18 +168,22 @@ def ceja(a, lado, abre):
     s = 1 if px >= ex else -1
     rx, ry = 6.0 * min(1, ve * 1.2), 6.5
     d = max(0, (c - CEJA_REPOSO) / (1 - CEJA_REPOSO))
-    dentro = (ex + s * rx * 1.15, ey - ry * (.98 - .40 * d))
-    fuera = (ex - s * rx * 1.15, ey - ry * (1.12 + .04 * d))
+    # En reposo el párpado sigue la curva del ojo; al bajar el ceño se endereza.
+    dentro = (ex + s * rx * 1.05, ey - ry * (1.12 - .54 * d))
+    fuera = (ex - s * rx * 1.12, ey - ry * (.98 + .18 * d))
     medio = mezcla(dentro, fuera, .5)
-    medio = (medio[0], medio[1] - ry * .10 * (1 - d))
+    medio = (medio[0], medio[1] - ry * .30 * (1 - d))
     # El párpado es el casquete del ojo que queda por encima del ceño.
     casquete = [(ex + s * rx * 1.24 * coseno(g),
                  ey + .3 - ry * 1.19 * seno(g))
                 for g in range(140, 24, -12)]
-    a.lamina.forma(12.3, [dentro, medio, fuera, *casquete], PARPADO)
-    a.lamina.forma(12.4, [dentro, mezcla(dentro, medio, .6), medio,
-                          mezcla(fuera, medio, .6), fuera], None,
-                   "#123F3D", 1.35)
+    if d > 0:
+        a.lamina.forma(12.3, [dentro, medio, fuera, *casquete], PARPADO, opacidad=min(1, d * 4))
+    alto = (medio[0], medio[1] - (dentro[1] + fuera[1] - 2 * medio[1]) / 6)
+    a.lamina.forma(
+        12.4, curva(dentro, mezcla(dentro, alto, .67),
+                    mezcla(fuera, alto, .67), fuera, 8),
+        None, "#123F3D", 1.0 + .35 * d, .55 + .45 * d)
 
 
 def pico(a):
@@ -172,8 +193,8 @@ def pico(a):
     de_frente = max(0, a.cara(0, 0)[2] / a.r) ** 2
     ancho, largo = 38 - 9 * de_frente, 1.62 - .16 * de_frente
     izq, der = a.cara(ancho, -14), a.cara(-ancho, -14)
-    arriba = a.cara(0, -4 + 40 * g, largo)
-    abajo = a.cara(0, -9 - 44 * g, largo - .12 + .04 * g)
+    arriba = a.cara(0, -4 + 17 * g, largo)
+    abajo = a.cara(0, -9 - 46 * g, largo - .14 - .06 * g)
     if arriba[2] < -4 and izq[2] < 0 and der[2] < 0:
         return
     capa = 14 if arriba[2] > -2 else -7
@@ -182,9 +203,10 @@ def pico(a):
     menton = a.en(a.cara(0, -30, .98))
     A, B = a.en(arriba), a.en(abajo)
     # El lomo del pico se curva y la punta cae apenas sobre la de abajo.
-    lomo = a.en(a.cara(0, 5 + 28 * g, 1.40))
+    lomo = a.en(a.cara(0, 5 + 13 * g, 1.40))
     papada = a.en(a.cara(0, -21 - 34 * g, 1.28))
-    de_arriba, de_abajo = [*com, frente, lomo, A], [*com, menton, papada, B]
+    de_arriba = [*com, *curva(frente, mezcla(frente, lomo, .9), mezcla(lomo, A, .45), A, 7)]
+    de_abajo = [*com, *curva(menton, mezcla(menton, papada, .9), mezcla(papada, B, .45), B, 7)]
     medio = mezcla(*com, .5)
     # La base se hunde en la piel: una sombra blanda y no un contorno.
     ancho_base = math.dist(*com) * .5 + 3.4
@@ -204,17 +226,22 @@ def pico(a):
     L.forma(capa + .32, envolvente(de_arriba),
             lineal(frente[0], frente[1] - 1, frente[0],
                    max(baja, frente[1] + 4), PICO_LUZ, "#4A5A60", PICO, "#1A2428"))
-    L.forma(capa + .34, [mezcla(frente, lomo, .3), lomo, mezcla(lomo, A, .7)],
-            None, "#DCE8EA70", 1.0)
+    L.forma(capa + .34, [mezcla(p, medio, .10) for p in de_arriba[4:8]],
+            None, "#DCE8EA60", 1.0)
     if a.p["fruta"] > 0:
-        x, y = mezcla(mezcla(A, B, .5), medio, .12)
-        r = 5.2 * min(1, a.p["fruta"])
-        L.elipse(capa + .4, x, y, r, r, FRUTA, FRUTA_OSCURA, 1.2)
-        L.elipse(capa + .5, x - r * .3, y - r * .35, r * .25, r * .25, PLUMA,
-                 opacidad=.8)
+        _fruta(L, capa, A, B, medio, a.p["fruta"])
     n = a.cara(14, 2, 1.2)
     if n[2] > 0:
         L.elipse(capa + .4, *a.en(n), .9, .9, NARINA)
+
+
+def _fruta(L, capa, A, B, medio, fruta):
+    """La fruta morada que Guy sostiene en la punta del pico."""
+    x, y = mezcla(mezcla(A, B, .5), medio, .12)
+    r = 5.2 * min(1, fruta)
+    L.elipse(capa + .4, x, y, r, r, FRUTA, FRUTA_OSCURA, 1.2)
+    L.elipse(capa + .5, x - r * .3, y - r * .35, r * .25, r * .25, PLUMA,
+             opacidad=.8)
 
 
 def auriculares(a):
@@ -235,12 +262,22 @@ def auriculares(a):
             [en(p) for p in q])
     for grupo, capa in ((lejos, -6), (cerca, 16)):
         for tramo in grupo:
-            L.forma(capa, tramo, None, PICO, 4.4, v)
-            L.forma(capa + .1, tramo, None, ORO, 1.5, v)
+            L.forma(capa, tramo, None, PICO, 4.6, v)
+            # La luz corre por el lomo de la diadema, no por el medio.
+            L.forma(capa + .1, [(x - .5, y - .9) for x, y in tramo], None, PICO_LUZ, 1.7, v * .8)
     for lon in (90, -90):
         q = a.cara(lon, -2, 1.06)
         if q[2] > -4:
             x, y = en(q)
             rx = 3.6 + 5.4 * max(0, q[2] / a.r)
-            L.elipse(17, x, y, rx, 9.2, PICO, opacidad=v)
-            L.elipse(17.1, x, y, rx * .55, 5.2, ORO, opacidad=v)
+            _copa(L, x, y, rx, v)
+
+
+def _copa(L, x, y, rx, v):
+    """La almohadilla blanda, la tapa redonda y su chapita de oro."""
+    L.elipse(17, x, y, rx, 9.4, radial(
+        x - rx * .3, y - 4, 13, "#4A5A60", PICO, "#10181B"), opacidad=v)
+    L.elipse(17.1, x, y, rx * .72, 6.9, radial(
+        x - rx * .25, y - 3, 9, "#7C8D92", "#33434A", "#182327"), opacidad=v)
+    L.elipse(17.2, x, y, rx * .36, 3.4, radial(
+        x - rx * .1, y - 1.2, 4, "#FFE9A8", ORO, "#A87418"), opacidad=v)

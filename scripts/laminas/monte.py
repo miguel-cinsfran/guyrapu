@@ -195,8 +195,10 @@ def tierra(falta, noche=False, c=None):
 
 def _de_noche(c):
     gris = c.c.mean(2, keepdims=True)
-    c.c = np.clip(
-        (c.c * .48 + gris * .52) * rgb("#A3B4DC") * .90, 0, 1)
+    # Con la luna, el amarillo se enfría más que los otros: si no, parece seco.
+    dorado = np.clip((c.c[..., :1] - c.c[..., 2:]) * 1.6 - .25, 0, 1) * (c.c[..., 1:2] > .45)
+    queda = .48 * (1 - .62 * dorado)
+    c.c = np.clip((c.c * queda + gris * (1 - queda)) * rgb("#A3B4DC") * (.90 + .16 * dorado), 0, 1)
     return c
 
 

@@ -7,7 +7,7 @@ from guyrapu.ui.guy import lapacho
 from guyrapu.ui.guy.trazos import coseno, curva, seno, unitario
 
 ORO, ORO_CLARO, ONDA, ROSA, SUENO = (
-    "#F2B93B", "#FFE3A1", "#5CCFC0", "#F0657A", "#BFE3DE")
+    "#F2B93B", "#FFE3A1", "#F4FFFC", "#F0657A", "#BFE3DE")
 
 
 def _ondas(a, pico):

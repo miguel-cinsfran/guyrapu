@@ -12,10 +12,10 @@ from guyrapu.ui.guy.trazos import Imagen, lineal, radial
 
 # arriba, medio, horizonte, altura del astro, tamaño, brillo, estrellas
 CIELOS = {
-    (DIA, "sin_conexion"): ("#5E9DBE", "#A9CFD3", "#FBD9B0", 100, .60, .15, 0),
+    (DIA, "sin_conexion"): ("#5B95BC", "#B4CDD6", "#F8C39A", 100, .60, .15, 0),
     (DIA, "en_pausa"): ("#4A97C4", "#93CBDD", "#F3E3C4", 26, .56, .3, 0),
     (DIA, "leyendo"): ("#3189C4", "#7DC4E2", "#DDF1EC", -40, .54, .4, 0),
-    (DIA, "al_aire"): ("#2A82C4", "#86C6DE", "#FFE6A8", -84, .74, 1, 0),
+    (DIA, "al_aire"): ("#2A82C4", "#8CCBE4", "#FFDDB0", -84, .74, 1, 0),
     (NOCHE, "sin_conexion"): ("#071B34", "#12395A", "#2F6478", 100, .74, 0, 1),
     (NOCHE, "en_pausa"): ("#081F3A", "#143F62", "#347083", 26, .72, 0, 1),
     (NOCHE, "leyendo"): ("#0A2340", "#17466B", "#3B7B8D", -40, .70, 0, 1),
@@ -66,8 +66,8 @@ def entre(desde, hasta, t):
 def _astro(L, m, x, y, e, brillo, gira, op, capa):
     if m == DIA:
         if brillo > .5:
-            r = 150 * brillo
-            L.elipse(capa - .1, x, y, r, r, radial(x, y, r, "#FFF3C4A0", "#FFE48A50", "#FFE48A00"),
+            r = 128 * brillo
+            L.elipse(capa - .1, x, y, r, r, radial(x, y, r, "#FFF6E4B0", "#FFE9D048", "#FFE9D000"),
                      opacidad=op)
         L.imagen(capa, Imagen("sol", x, y, e, gira), op)
         return

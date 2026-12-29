@@ -84,8 +84,8 @@ def larga(semilla, punta=.62, ancho=5.2, nace=.22):
     izq = [(-perfil(q) * .82, 48 * q) for q in t]
     der = [(perfil(q), 48 * q) for q in t]
     c.forma(
-        [(x * 1.05 + .2, y + .8) for x, y in izq + der[::-1]],
-        np.full(3, .50, np.float32), .42, .55)
+        [(x * 1.03 + .2, y + .6) for x, y in izq + der[::-1]],
+        np.full(3, .70, np.float32), .30, .7)
     c.forma(
         izq + [(0, 48 * q) for q in t[::-1]],
         np.full(3, .985, np.float32), 1, .1)

@@ -8,8 +8,9 @@ from guyrapu.ui.guy.momento import DIA
 from guyrapu.ui.guy.plumaje import patas, plumaje, sombra_en_la_rama
 from guyrapu.ui.guy.trazos import Lamina
 
-# Cuánto crecen los pájaros y sus cosas que la rama donde están.
-CERCA = .13
+# Cuánto más grandes que la rama se ven los pájaros y sus cosas: con las alas abiertas o
+# corrido por una visita, Guy se aleja un poco para entrar entero.
+CERCA, LEJOS = .26, .13
 ANCHO, ALTO, IZQUIERDA, ARRIBA = 236, 330, -18, -148
 
 
@@ -71,7 +72,9 @@ def _acercado(p):
     """
     alto = max(0, min(1, p["y"] / 60))
     derecha = max(0, min(1, max(p["terere"], (p["inclina"] - 45) / 35)))
-    return 1 + CERCA * (1 - alto), 100 + p["x"] * alto + 112 * derecha, 160 - p["y"] * alto
+    aparta = max(0, min(1, max(p["ala_i"], p["ala_d"], abs(p["x"]) / 34)))
+    return (1 + (CERCA + (LEJOS - CERCA) * aparta) * (1 - alto),
+            100 + p["x"] * alto + 112 * derecha, 160 - p["y"] * alto)
 
 
 def guy(pose=None, color="rosa", otro=None, par=(DIA, "leyendo"), desde=None, t=1.0):

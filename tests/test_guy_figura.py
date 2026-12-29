@@ -10,8 +10,9 @@ from guyrapu.ui.guy import (
     escena, estados, figura, luciernaga, momento, movimiento, plumaje,
     utileria)
 from guyrapu.ui.guy.ave import (
-    Ave, BOCA, LENGUA, NARINA, OJO, OJO_CERRADO, PICO, PICO_LUZ,
-    PLUMA, REPOSO)
+    Ave, BOCA, IRIS, LENGUA, NARINA, OJO, OJO_CERRADO, PICO, PICO_LUZ,
+    PIEL, PLUMA, REPOSO)
+from guyrapu.ui.guy.cara import FRUTA, FRUTA_OSCURA
 from guyrapu.ui.guy.trazos import Imagen
 
 BASES = tuple(estados.BASES.values())
@@ -21,6 +22,45 @@ def _astros(trazos):
     return [q.nombre for _capa, q, *_resto in trazos
             if isinstance(q, Imagen)
             and q.nombre in ("sol", "luna", "luna_dorada")]
+
+
+def _color_opaco(color):
+    return isinstance(color, str) and (
+        len(color) == 7 or color[7:9].upper() == "FF")
+
+
+def _relleno_opaco(relleno):
+    if isinstance(relleno, str):
+        return _color_opaco(relleno)
+    if isinstance(relleno, tuple) and relleno:
+        return _color_opaco(
+            relleno[4] if relleno[0] == "radial" else relleno[5])
+    return False
+
+
+def _cubre(puntos, x, y):
+    if isinstance(puntos, tuple) and len(puntos) == 4:
+        cx, cy, rx, ry = puntos
+        return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+    if (isinstance(puntos, list) and puntos
+            and all(isinstance(p, tuple) and len(p) == 2 for p in puntos)):
+        dentro = False
+        j = len(puntos) - 1
+        for i, (xi, yi) in enumerate(puntos):
+            xj, yj = puntos[j]
+            if (yi > y) != (yj > y) and x < (
+                    xj - xi) * (y - yi) / (yj - yi) + xi:
+                dentro = not dentro
+            j = i
+        return dentro
+    return False
+
+
+def _tapa_el_sol(trazos, x, y):
+    return any(
+        capa > -98 and opacidad >= .99 and _relleno_opaco(relleno)
+        and _cubre(puntos, x, y)
+        for capa, puntos, relleno, _linea, _grosor, opacidad in trazos)
 
 
 def _cuerpo_armado(pose):
@@ -59,6 +99,97 @@ class TestPosturas(unittest.TestCase):
             else:
                 self.assertEqual(una[clave], otra[clave], clave)
 
+    def test_los_cuatro_reposos_tienen_los_ojos_abiertos_y_el_ceno_atento(self):
+        for situacion, base in estados.BASES.items():
+            with self.subTest(situacion=situacion):
+                pose = movimiento.pose(None, 0, base)
+                self.assertGreater(pose["ojo"], .9)
+                self.assertGreater(pose["ojo2"], .9)
+                self.assertLess(pose["ceja"], .6)
+
+    def test_en_reposo_guy_se_ve_mas_grande_que_con_las_alas_abiertas(self):
+        reposo = figura._acercado(REPOSO)[0]
+        alas = figura._acercado(dict(REPOSO, ala_i=1, ala_d=1))[0]
+        visita = figura._acercado(dict(REPOSO, x=34))[0]
+        self.assertGreater(reposo, alas)
+        self.assertGreater(reposo, visita)
+
+
+class TestCara(unittest.TestCase):
+
+    def _cejas(self, pose):
+        return [trazo for trazo in figura.dibujar(pose, rama=False)
+                if trazo[2] is None and trazo[3] == "#123F3D"]
+
+    def test_en_reposo_la_ceja_es_mas_fina_y_sigue_la_curva_del_ojo(self):
+        def curvatura(puntos):
+            (x0, y0), (x1, y1) = puntos[0], puntos[-1]
+            largo = math.hypot(x1 - x0, y1 - y0) or 1
+            return max(abs((x1 - x0) * (y0 - y) - (x0 - x) * (y1 - y0))
+                       / largo for x, y in puntos)
+        reposo = self._cejas(REPOSO)
+        epico = self._cejas(dict(REPOSO, ceja=1))
+        self.assertTrue(reposo)
+        self.assertEqual(len(reposo), len(epico))
+        for fino, grueso in zip(reposo, epico):
+            self.assertLess(fino[4], grueso[4])
+            self.assertLess(fino[5], grueso[5])
+            self.assertGreater(curvatura(fino[1]), curvatura(grueso[1]))
+            self.assertLess(sum(p[1] for p in fino[1]) / len(fino[1]),
+                            sum(p[1] for p in grueso[1]) / len(grueso[1]))
+
+    def _iris(self, pose):
+        return [trazo[1] for trazo in figura.dibujar(pose, rama=False)
+                if isinstance(trazo[2], tuple) and trazo[2][0] == "radial"
+                and trazo[2][4] == IRIS]
+
+    def test_con_el_ojo_entrecerrado_el_iris_no_se_achata_y_baja_el_parpado(self):
+        abierto = self._iris(dict(REPOSO))
+        entrecerrado = self._iris(dict(REPOSO, ojo=.5, ojo2=.5))
+        self.assertTrue(abierto)
+        self.assertEqual(len(abierto), len(entrecerrado))
+        for uno, otro in zip(abierto, entrecerrado):
+            self.assertAlmostEqual(uno[2], otro[2])
+            self.assertAlmostEqual(uno[3], otro[3])
+        trazos = figura.dibujar(dict(REPOSO, ojo=.5, ojo2=.5), rama=False)
+        self.assertTrue(any(trazo[2] is None and trazo[3] == OJO_CERRADO
+                            and trazo[0] > 12.2 for trazo in trazos))
+        self.assertTrue(any(trazo[2] == PIEL and trazo[3] is None
+                            and trazo[0] > 12.2 for trazo in trazos))
+
+    def test_cuanto_mas_cierra_el_ojo_mas_baja_el_parpado(self):
+        def borde(ojo):
+            trazos = figura.dibujar(dict(REPOSO, ojo=ojo, ojo2=ojo), rama=False)
+            return max(y for capa, puntos, relleno, linea, *_resto in trazos
+                       if capa > 12.2 and relleno is None and linea == OJO_CERRADO
+                       for _x, y in puntos)
+        self.assertLess(borde(.7), borde(.5))
+        self.assertLess(borde(.5), borde(.3))
+
+    def test_al_comer_sostiene_la_fruta_y_en_reposo_no(self):
+        def frutas(pose):
+            return [t for t in figura.dibujar(pose, rama=False)
+                    if t[2] == FRUTA and t[3] == FRUTA_OSCURA]
+        self.assertEqual([], frutas(dict(REPOSO)))
+        self.assertTrue(frutas(movimiento.pose(
+            "comer_fruta", 900, estados.BASES["leyendo"])))
+
+    def test_al_cantar_la_punta_de_arriba_del_pico_va_adelante_de_su_base(self):
+        pose = movimiento.pose("cantar", 900, estados.BASES["leyendo"])
+        trazos = figura.dibujar(pose, rama=False)
+        arriba = [trazo for trazo in trazos
+                  if trazo[2] == PICO and trazo[3] == PICO]
+        self.assertEqual(1, len(arriba))
+        puntos = arriba[0][1]
+        punta = max(puntos, key=lambda punto: punto[0])
+        fondo = max(punto[1] for punto in puntos)
+        base = max(punto[0] for punto in puntos
+                   if abs(punto[1] - fondo) < 1e-6)
+        self.assertGreater(punta[0], base)
+        rellenos = {trazo[2] for trazo in trazos}
+        self.assertIn(BOCA, rellenos)
+        self.assertIn(LENGUA, rellenos)
+
 
 class TestCuadros(unittest.TestCase):
 
@@ -94,11 +225,20 @@ class TestSueno(unittest.TestCase):
                             movimiento.pose(gesto, ms, ()))
 
     def test_dormitar_muestra_la_postura_dormida_una_sola_vez(self):
-        for ms in (0, movimiento.GESTOS["dormitar"][0]):
-            pose = movimiento.pose("dormitar", ms, movimiento.DORMIDO)
-            self.assertEqual(-150, pose["cara"])
-            self.assertEqual(-16, pose["cabeceo"])
-            self.assertEqual(1, pose["sueno"])
+        casos = (
+            ("dormirse", movimiento.GESTOS["dormirse"][0]),
+            ("dormitar", 0),
+            ("dormitar", movimiento.GESTOS["dormitar"][0]),
+            ("despertar", 0),
+        )
+        for gesto, ms in casos:
+            with self.subTest(gesto=gesto, ms=ms):
+                pose = movimiento.pose(gesto, ms, movimiento.DORMIDO)
+                self.assertEqual(movimiento.DORMIDO["cara"], pose["cara"])
+                self.assertEqual(movimiento.DORMIDO["cabeceo"],
+                                 pose["cabeceo"])
+        pose = movimiento.pose("dormitar", 0, movimiento.DORMIDO)
+        self.assertEqual(1, pose["sueno"])
 
     def _misma_postura(self, una, otra):
         for clave in set(una) | set(otra):
@@ -157,6 +297,14 @@ class TestCielos(unittest.TestCase):
         con = figura.fondo((momento.NOCHE, "leyendo"), gran=.6)
         self.assertEqual(["luna"], _astros(sin))
         self.assertTrue({"luna", "luna_dorada"} <= set(_astros(con)))
+
+    def test_con_la_tormenta_encima_no_se_ve_el_sol_ni_alto_ni_asomado(self):
+        for situacion in ("al_aire", "leyendo"):
+            with self.subTest(situacion=situacion):
+                y = escena.CIELOS[(momento.DIA, situacion)][3]
+                trazos = figura.dibujar(dict(REPOSO, nubes=1),
+                                        par=(momento.DIA, situacion))
+                self.assertTrue(_tapa_el_sol(trazos, escena.SOL_X, y))
 
 class TestCuerpoGuardado(unittest.TestCase):
 

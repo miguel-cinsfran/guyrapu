@@ -69,8 +69,8 @@ for _base, _alto, _estiro in (
     GESTOS[_alto] = en_alto(_para_alto(GESTOS[_base], _estiro))
 ADORMILADO = dict(ojo=.45, ojo2=.45, cabeceo=-10, plumas=.6, agacha=.4,
                   cuello=-.4, porte=.3, ceja=0)
-DORMIDO = dict(ojo=0, ojo2=0, cabeceo=-16, plumas=1.3, agacha=.9, cuello=-.9,
-               cara=-150, sueno=1, porte=0, ceja=0)
+DORMIDO = dict(ojo=0, ojo2=0, cabeceo=-24, plumas=1.3, agacha=.9, cuello=-.9,
+               cara=-34, sueno=1, porte=0, ceja=0)
 DEL_SUENO = ("adormecerse", "dormirse", "dormitar", "despertar")
 
 

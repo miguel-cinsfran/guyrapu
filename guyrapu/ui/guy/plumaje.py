@@ -25,7 +25,8 @@ def _tono(normal, grano=0):
 
 def _bulto(x, z, y, r):
     """El plumaje se junta en unas pocas masas, con su luz arriba y su sombra abajo."""
-    return 2.1 * math.sin(7.5 * z / r + 2.2 * math.sin(3 * math.atan2(y, x + .01)))
+    vuelta = math.atan2(y, x + .01)
+    return 1.3 * math.sin(5.2 * z / r + 2.6 * math.sin(2 * vuelta + 2 * z / r) + 3 * vuelta)
 
 
 def _giro(dx, dy):
@@ -217,7 +218,7 @@ def _pluma_de_ala(a, lado, abre, alza, t):
         mezcla((-8, lado * 13 * g, 67), (3, lado * 20 * g, 55), t),
         mezcla((-22, lado * 10 * g, 42), (-28, lado * 6, 14), t))
     b1 = (-3 - 2 * t, lado * (17 + 27 * t * coseno(brazo)),
-          68 + 27 * t * seno(brazo))
+          73 + 27 * t * seno(brazo))
     largo = 33 + 31 * math.sin(math.pi * (.08 + .5 * t))
     t1 = (b1[0] - 7 - 5 * t, b1[1] + lado * largo * coseno(ang),
           b1[2] + largo * seno(ang))
@@ -249,20 +250,20 @@ def _ala(a, lado, abre, alza):
             for h in (mezcla((.50 - .10 * t,), (.40,), abre)[0],
                       mezcla((.78 - .16 * t,), (.66,), abre)[0])]
         largas.append(_pluma(
-            "remera", c0, punta, 9.5 + 6.5 * abre,
+            "remera", c0, punta, 9.5 + 11.5 * abre,
             (SOMBRA, SOMBRA_HONDA)[i % 2] if abre < .5
             else (CLARA, MEDIA)[i % 2]))
         medias.append(_pluma(
-            "cobertera", c0, media, 11 + 5.5 * abre,
+            "cobertera", c0, media, 11 + 9 * abre,
             (MEDIA, MEDIA_SOMBRA)[i % 2] if abre < .5
             else (PLUMA, CLARA)[i % 2]))
         chicas.append(_pluma(
-            "cobertera", c0, corta, 11.5 + 5 * abre,
+            "cobertera", c0, corta, 11.5 + 7.5 * abre,
             (CLARA, MEDIA)[i % 2] if abre < .5
             else (MEDIA, CLARA)[i % 2]))
     hombro, codo = (
-        mezcla((-7, lado * 14 * g, 70), (-3, lado * 18, 69), abre),
-        mezcla((1, lado * 20 * g, 56), (-4, lado * 38, 77 + alza * .25), abre))
+        mezcla((-7, lado * 14 * g, 70), (-3, lado * 16, 77), abre),
+        mezcla((1, lado * 20 * g, 56), (-4, lado * 37, 83 + alza * .25), abre))
     manto = []
     for fila, (corre, baja) in enumerate(((-6, 5), (0, 7), (5, 3), (-2, 0), (3, -3))):
         for i in range(5):
