@@ -6,10 +6,9 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core.idioma import _
 from guyrapu.obs import consultas_transmision
-from guyrapu.ui import formulario, paleta, tecla_escape
+from guyrapu.ui import boton_motivo, formulario, paleta, tecla_escape
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.preferencias_comun import (
     boton, fila_label, lista_con_nombre, nombre_de_etiqueta)
@@ -64,8 +63,8 @@ class DialogoCapturarVentana(wx.Dialog):
             panel, _("&Cancelar"), nombre_de_etiqueta(_("&Cancelar")),
             wx.ID_CANCEL)
         if not self._valores:
-            self.btn_aceptar.SetLabel(redaccion.etiqueta_con_motivo(
-                _("&Aceptar"), self._vacio.rstrip(".")))
+            boton_motivo.poner(
+                self.btn_aceptar, _("&Aceptar"), self._vacio.rstrip("."))
 
     def _enlazar_eventos(self):
         self.btn_aceptar.Bind(wx.EVT_BUTTON, self._al_aceptar)

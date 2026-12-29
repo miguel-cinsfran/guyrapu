@@ -12,12 +12,11 @@ from __future__ import annotations
 from guyrapu.core import diagnostico
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core import historial
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui.accesibilidad import (
     anunciar, enlazar_anuncio_de_pestana, nombre_accesible)
-from guyrapu.ui import ayuda_manual, fila_historial, paleta
+from guyrapu.ui import ayuda_manual, boton_motivo, fila_historial, paleta
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.skin import filas
 from guyrapu.ui.tema import _T, _pintar
@@ -128,10 +127,8 @@ class HistorialDialog(wx.Dialog):
                 [historial.etiqueta(e) for e in entradas], indice)
         motivo = ("" if any(self._entradas.values())
                   else _(historial.MOTIVO_VACIO))
-        self.btn_conectar.SetLabel(
-            redaccion.etiqueta_con_motivo(_("&Conectar"), motivo))
-        self.btn_quitar.SetLabel(
-            redaccion.etiqueta_con_motivo(_("E&liminar"), motivo))
+        boton_motivo.poner(self.btn_conectar, _("&Conectar"), motivo)
+        boton_motivo.poner(self.btn_quitar, _("E&liminar"), motivo)
 
     def _motivo_sin_seleccion(self) -> str:
         if not any(self._entradas.values()):

@@ -6,10 +6,14 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import N_, _
+from guyrapu.ui import boton_motivo
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preferencias_comun import (
     CampoEstado, boton, nombre_de_etiqueta)
+
+TEXTO_SIN_CONEXION = N_(
+    "Sin conexión con OBS. Ábrelo y usa Conectar, en General.")
 
 
 class PaginaGeneral(wx.Panel):
@@ -89,6 +93,13 @@ class PaginaGeneral(wx.Panel):
 
     def _probar_equipo(self, event):
         self._al_probar_equipo()
+
+    def fijar_conexion(self, conectada):
+        base = (_("Ac&tualizar estado") if conectada
+                else _("Conec&tar"))
+        self.btn_actualizar._etiqueta_base = base
+        boton_motivo.poner(self.btn_actualizar, base, "")
+        self.btn_actualizar.SetName(nombre_de_etiqueta(base))
 
     def mostrar(self, lineas):
         if hasattr(lineas, "titular"):

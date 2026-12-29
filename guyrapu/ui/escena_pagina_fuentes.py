@@ -109,6 +109,10 @@ class PaginaFuentes(wx.Panel):
         self.lista_vacia.fijar(
             [fila.texto for fila in self._filas], indice)
 
+    def fijar_vacio(self, vacio):
+        if not self._filas:
+            self.lista_vacia.fijar([], vacio=vacio)
+
     def fuente(self):
         indice = self.lista_vacia.indice()
         if indice is not None:

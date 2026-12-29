@@ -21,12 +21,12 @@ from guyrapu.ai import proveedores
 from guyrapu.ai import ventana_ia
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
-from guyrapu.capture import redaccion
 from guyrapu.core import paths
 from guyrapu.obs.obs_panel import GestorPanelObs
 from guyrapu.ui import ia_privacidad
 from guyrapu.ui import ia_guardar_conversacion as guardar_conv
-from guyrapu.ui import ayuda_manual, botonera, formulario, paleta, tecla_escape
+from guyrapu.ui import (
+    ayuda_manual, boton_motivo, botonera, formulario, paleta, tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.ia_agregar_captura import pedir_captura
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
@@ -160,7 +160,7 @@ class VentanaIA(wx.Dialog):
         motivo = _(ventana_ia.MOTIVO_ESPERANDO) if en_curso else ""
         for boton, base in ((self.btn_enviar, _("&Enviar")),
                             (self.btn_captura, _("Agregar &captura"))):
-            boton.SetLabel(redaccion.etiqueta_con_motivo(base, motivo))
+            boton_motivo.poner(boton, base, motivo)
 
     def _al_enviar(self, _event=None) -> None:
         if self._en_curso or self._cerrada:

@@ -238,6 +238,9 @@ class TestVentanaSinDeshabilitar(unittest.TestCase):
         dialogo = self._fallar(self._crear())
         boton = dialogo._pagina_escena.btn_cambiar
         self.assertIn("(sin conexión con OBS)", boton.GetLabel())
+        self.assertEqual(
+            getattr(boton, "_rotulo_visible", ""), _("Cambiar e&scena"))
+        self.assertEqual(boton.GetToolTipText(), _("Sin conexión con OBS"))
         with mock.patch.object(operaciones_obs, "anunciar") as anunciar, \
                 mock.patch.object(dialogo._operaciones,
                                   "en_hilo") as en_hilo:
@@ -259,11 +262,14 @@ class TestVentanaSinDeshabilitar(unittest.TestCase):
             dialogo._pagina_perfiles.btn_usar,
             dialogo._pagina_fuentes.btn_diseno,
             dialogo._pagina_fuentes.btn_restaurar,
-            dialogo._pagina_general.btn_actualizar,
         )
         for control in controles:
             with self.subTest(control=control.GetName()):
                 self.assertIn("(sin conexión con OBS)", control.GetLabel())
+        boton = dialogo._pagina_general.btn_actualizar
+        self.assertEqual(
+            wx.Control.RemoveMnemonics(boton.GetLabel()), "Conectar")
+        self.assertNotIn("(", boton.GetLabel())
 
     def test_en_vuelo_una_accion_avisa_y_no_cambia_su_etiqueta(self):
         dialogo = self._crear()
@@ -310,8 +316,13 @@ class TestVentanaSinDeshabilitar(unittest.TestCase):
         dialogo._gestor.conectado = True
         dialogo._operaciones._terminar(None, None)
         self.assertEqual(boton.GetLabel(), _("Cambiar e&scena"))
+        self.assertEqual(getattr(boton, "_rotulo_visible", ""), "")
+        self.assertEqual(boton.GetToolTipText(), "")
         self.assertNotIn(
             "sin conexión", dialogo._pagina_general.btn_actualizar.GetLabel())
+        self.assertEqual(
+            dialogo._pagina_general.btn_actualizar.GetName(),
+            "Actualizar estado")
 
     def test_sin_conexion_probar_el_equipo_sigue_abriendo_el_cuadro(self):
         dialogo = self._fallar(self._crear())

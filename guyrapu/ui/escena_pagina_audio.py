@@ -6,13 +6,12 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (
     filtros_microfono, nivel_microfono, prueba_microfono)
 from guyrapu.ui import (
-    escena_escucha, escena_filtros, fila_audio, fila_obs, gui_microfono,
-    lista_acciones)
+    boton_motivo, escena_escucha, escena_filtros, fila_audio, fila_obs,
+    gui_microfono, lista_acciones)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
 from guyrapu.ui.skin import filas
@@ -141,6 +140,10 @@ class PaginaAudio(wx.Panel):
         self._listo = True
         if self._es_visible():
             self._releer_lista()
+
+    def fijar_vacio(self, vacio):
+        if not self._filas:
+            self.lista_vacia.fijar([], vacio=vacio)
 
     def _releer_lista(self, preferido=None):
         if self._es_visible():
@@ -326,10 +329,10 @@ class PaginaAudio(wx.Panel):
 
     def _cambiar_rotulo(self, texto):
         self.btn_probar._etiqueta_base = texto
-        etiqueta = redaccion.etiqueta_con_motivo(
-            texto, getattr(self.btn_probar, "_motivo", ""))
-        self.btn_probar.SetLabel(etiqueta)
-        self.btn_probar.SetName(nombre_de_etiqueta(etiqueta))
+        boton_motivo.poner(
+            self.btn_probar, texto, getattr(self.btn_probar, "_motivo", ""))
+        self.btn_probar.SetName(
+            nombre_de_etiqueta(self.btn_probar.GetLabel()))
 
     def _al_filtros(self, evento=None):
         if not self._operaciones.puede_correr():

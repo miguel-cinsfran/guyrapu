@@ -157,6 +157,10 @@ class PaginaPerfiles(wx.Panel):
         if foco is not None:
             self.lista.SetFocus()
 
+    def fijar_vacio(self, vacio):
+        if not self._perfiles:
+            self._lista_acciones.fijar([], vacio=vacio)
+
     def _indice(self, nombre):
         if nombre in self._perfiles:
             return self._perfiles.index(nombre)

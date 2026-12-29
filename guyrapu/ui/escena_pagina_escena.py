@@ -103,6 +103,10 @@ class PaginaEscena(wx.Panel):
     def _poner_textos(self):
         self._lista.fijar(self._textos())
 
+    def fijar_vacio(self, vacio):
+        if not self._escenas:
+            self._lista.fijar([], vacio=vacio)
+
     def _textos(self):
         return [
             nombres_escena.texto_de_fila(nombre, cantidad,

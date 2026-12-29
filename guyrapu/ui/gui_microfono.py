@@ -15,7 +15,6 @@ import threading
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico
 from guyrapu.core.config import guardar_opcion
 from guyrapu.core.idioma import _
@@ -23,7 +22,8 @@ from guyrapu.obs import obs_audio
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import obs_entradas_audio
 from guyrapu.ui.accesibilidad import anunciar
-from guyrapu.ui import ayuda_manual, formulario, paleta, tecla_escape
+from guyrapu.ui import (
+    ayuda_manual, boton_motivo, formulario, paleta, tecla_escape)
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.preferencias_comun import fila_label
 from guyrapu.voice import sound_player as _snd
@@ -209,8 +209,8 @@ class MicrofonoObsDialog(wx.Dialog):
         return ""
 
     def _actualizar_boton_aplicar(self) -> None:
-        self.btn_aplicar.SetLabel(redaccion.etiqueta_con_motivo(
-            _("&Aplicar"), self._motivo_en_curso()))
+        boton_motivo.poner(
+            self.btn_aplicar, _("&Aplicar"), self._motivo_en_curso())
 
     def _espera_de_microfono(self):
         if not hasattr(self, "_espera"):

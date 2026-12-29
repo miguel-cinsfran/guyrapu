@@ -12,10 +12,9 @@ from functools import partial
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core.idioma import N_, _
 from guyrapu.restream import resumen_cuenta
-from guyrapu.ui import confirmar, tema
+from guyrapu.ui import boton_motivo, confirmar, tema
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import (
     CampoEstado, fila_horizontal, mostrar_control)
@@ -104,12 +103,10 @@ class PaginaCuenta(wx.Panel):
     def fijar_trabajo_en_curso(self, trabajo_en_curso):
         self._trabajo_en_curso = trabajo_en_curso
         motivo = _(_MOTIVO_ESPERANDO) if trabajo_en_curso else ""
-        self.btn_conectar.SetLabel(
-            redaccion.etiqueta_con_motivo(_("&Conectar"), motivo))
-        self.btn_reautorizar.SetLabel(
-            redaccion.etiqueta_con_motivo(_("&Volver a autorizar"), motivo))
-        self.btn_desconectar.SetLabel(
-            redaccion.etiqueta_con_motivo(_("&Desconectar"), motivo))
+        boton_motivo.poner(self.btn_conectar, _("&Conectar"), motivo)
+        boton_motivo.poner(
+            self.btn_reautorizar, _("&Volver a autorizar"), motivo)
+        boton_motivo.poner(self.btn_desconectar, _("&Desconectar"), motivo)
 
     def _al_pulsar(self, accion, _evento):
         if self._trabajo_en_curso:

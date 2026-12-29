@@ -12,11 +12,10 @@ import webbrowser
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico
 from guyrapu.core.config import URL_REPOSITORIO
 from guyrapu.core.idioma import _
-from guyrapu.ui import confirmar, formulario
+from guyrapu.ui import boton_motivo, confirmar, formulario
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.espera_sonora import EsperaSonora
@@ -134,11 +133,13 @@ class PaginaApi:
         self._fijar_botones()
 
     def _fijar_botones(self):
-        self.btn_api_login.SetLabel(redaccion.etiqueta_con_motivo(
-            _("&Iniciar sesión"), motivo_iniciar_sesion(
-                youtube_api.google_disponible(), self._login_en_curso)))
-        self.btn_api_logout.SetLabel(redaccion.etiqueta_con_motivo(
-            _("Cerrar s&esión"), motivo_cerrar_sesion(credenciales.hay_sesion())))
+        boton_motivo.poner(
+            self.btn_api_login, _("&Iniciar sesión"),
+            motivo_iniciar_sesion(
+                youtube_api.google_disponible(), self._login_en_curso))
+        boton_motivo.poner(
+            self.btn_api_logout, _("Cerrar s&esión"),
+            motivo_cerrar_sesion(credenciales.hay_sesion()))
 
     def _api_guardar(self, event):
         credenciales.guardar_campo("api_key", self.txt_api.GetValue().strip())

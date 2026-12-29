@@ -12,9 +12,8 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import clave_elevenlabs, formulario
+from guyrapu.ui import boton_motivo, clave_elevenlabs, formulario
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.gui import ContadorAccesible, _T, _tc
 from guyrapu.ui.preferencias_comun import fila_label
@@ -122,8 +121,8 @@ class BloqueElevenLabs:
         if comprobando:
             self._espera.empezar()
         motivo = _(_MOTIVO_COMPROBANDO) if comprobando else ""
-        self.btn_comprobar_clave.SetLabel(
-            redaccion.etiqueta_con_motivo(_("Compro&bar clave"), motivo))
+        boton_motivo.poner(
+            self.btn_comprobar_clave, _("Compro&bar clave"), motivo)
 
     def _on_comprobar_clave(self, event) -> None:
         if self._comprobando:

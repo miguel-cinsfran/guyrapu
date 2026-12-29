@@ -20,11 +20,10 @@ from guyrapu.ai import envio_ia
 from guyrapu.ai import opciones_ia
 from guyrapu.ai import proveedores
 from guyrapu.ai import sondeo_gratis
-from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico
 from guyrapu.core import paths
 from guyrapu.core.idioma import _
-from guyrapu.ui import formulario
+from guyrapu.ui import boton_motivo, formulario
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.tema import _tc
@@ -322,8 +321,8 @@ class PaginaIA:
         if probando:
             self._espera.empezar()
         motivo = _(opciones_ia.MOTIVO_PROBANDO) if probando else ""
-        self.btn_ia_probar_clave.SetLabel(
-            redaccion.etiqueta_con_motivo(_("Compro&bar clave"), motivo))
+        boton_motivo.poner(
+            self.btn_ia_probar_clave, _("Compro&bar clave"), motivo)
 
     def _ia_probar_en_hilo(self, ajustes, muestra, clave):
         # La red nunca corre en el hilo de la interfaz.

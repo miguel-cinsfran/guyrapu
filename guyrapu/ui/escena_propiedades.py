@@ -8,11 +8,10 @@ import os
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core.idioma import _
 from guyrapu.obs import tipos_fuente
-from guyrapu.ui import (agregar_camara, escena_captura_ventana, formulario,
-                        paleta, tecla_escape)
+from guyrapu.ui import (agregar_camara, boton_motivo, escena_captura_ventana,
+                        formulario, paleta, tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import (
     boton, fila_label, lista_con_nombre, nombre_de_etiqueta)
@@ -129,8 +128,9 @@ class DialogoEleccion(DialogoBase):
     def _crear_botones(self):
         super()._crear_botones()
         if not self._opciones:
-            self.btn_aceptar.SetLabel(redaccion.etiqueta_con_motivo(
-                self._etiqueta_aceptar, self._vacio.rstrip(".")))
+            boton_motivo.poner(
+                self.btn_aceptar, self._etiqueta_aceptar,
+                self._vacio.rstrip("."))
 
     def _al_aceptar(self, _event):
         if not self._opciones:
@@ -197,8 +197,8 @@ class DialogoJuego(DialogoBase):
         self.aviso_vacio.Show(bool(vacia))
         if hasattr(self, "btn_aceptar"):
             motivo = self._vacio.rstrip(".") if vacia else ""
-            self.btn_aceptar.SetLabel(redaccion.etiqueta_con_motivo(
-                self._etiqueta_aceptar, motivo))
+            boton_motivo.poner(
+                self.btn_aceptar, self._etiqueta_aceptar, motivo)
         if not mostrar and self.cho_ventana.HasFocus():
             self.cho_modo.SetFocus()
         self.Layout()

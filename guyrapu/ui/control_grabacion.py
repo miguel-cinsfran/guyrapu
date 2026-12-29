@@ -10,9 +10,8 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import comandos_grabacion
+from guyrapu.ui import boton_motivo, comandos_grabacion
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.preferencias_comun import mostrar_control, nombre_de_etiqueta
 
@@ -61,10 +60,9 @@ class ControlGrabacion:
     @staticmethod
     def _fijar_boton(control, etiqueta):
         control._etiqueta_base = _(etiqueta)
-        texto = redaccion.etiqueta_con_motivo(
-            _(etiqueta), getattr(control, "_motivo", ""))
-        control.SetLabel(texto)
-        control.SetName(nombre_de_etiqueta(texto))
+        boton_motivo.poner(
+            control, _(etiqueta), getattr(control, "_motivo", ""))
+        control.SetName(nombre_de_etiqueta(control.GetLabel()))
 
     def _alternar(self, event):
         if not self._operaciones.puede_correr():

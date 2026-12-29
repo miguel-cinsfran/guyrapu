@@ -18,16 +18,17 @@ from guyrapu.obs import obs_lanzador
 from guyrapu.obs.obs_destinos import DESTINOS
 from guyrapu.obs.obs_panel import GestorPanelObs
 from guyrapu.obs.restablecimiento import RegistroRestablecimiento
-from guyrapu.ui import (aviso_importante, ayuda_manual, comando_cerrar_obs,
-                        dialogo_prueba_equipo, gui_microfono, paleta,
-                        tecla_escape)
-from guyrapu.ui.accesibilidad import anunciar, enlazar_anuncio_de_pestana
+from guyrapu.ui import (aviso_importante, ayuda_manual, boton_motivo,
+                        comando_cerrar_obs, dialogo_prueba_equipo,
+                        gui_microfono, paleta, tecla_escape)
+from guyrapu.ui.accesibilidad import (
+    anunciar, anunciar_con_sonido, enlazar_anuncio_de_pestana)
 from guyrapu.ui.escena_pagina_audio import PaginaAudio
 from guyrapu.ui.escena_pagina_escena import PaginaEscena
 from guyrapu.ui.gui_transmision import PaginaTransmision
 from guyrapu.ui.obs_franja import FranjaEstado
 from guyrapu.ui.obs_pagina_grabacion import PaginaGrabacion
-from guyrapu.ui.obs_pagina_general import PaginaGeneral
+from guyrapu.ui.obs_pagina_general import PaginaGeneral, TEXTO_SIN_CONEXION
 from guyrapu.ui.obs_pagina_perfiles import PaginaPerfiles
 from guyrapu.ui.operaciones_obs import OperacionesObs
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
@@ -174,7 +175,7 @@ class VentanaObs(wx.Dialog):
         estadisticas = self._gestor.estadisticas()
         return inventario, escena, al_aire, leida, estado, estadisticas
 
-    def _inicial_cargada(self, datos):
+    def _poner_datos(self, datos):
         inventario, escena, al_aire, leida, estado, estadisticas = datos
         self._pagina_escena.cargar(
             inventario, escena, al_aire, leida.filas, leida.fuente)
@@ -182,6 +183,10 @@ class VentanaObs(wx.Dialog):
         self._pagina_grabacion.aplicar(estado)
         self._pagina_transmision.cargar(estado)
         self._mostrar_general(estado, estadisticas)
+        return leida
+
+    def _inicial_cargada(self, datos):
+        leida = self._poner_datos(datos)
         if self.nb.GetSelection() != self._pestana_inicial:
             return
         if self._pestana_inicial == PESTANA_TRANSMISION:
@@ -197,6 +202,10 @@ class VentanaObs(wx.Dialog):
             self._pagina_escena.lst_escenas.SetFocus()
         else:
             self._enfocar_pestana(self._pestana_inicial)
+
+    def _conectada_cargada(self, datos):
+        self._poner_datos(datos)
+        anunciar_con_sonido(_("Conectado con OBS."), "listo")
 
     def _escena_elegida(self):
         return self._pagina_escena.escena()
@@ -244,7 +253,10 @@ class VentanaObs(wx.Dialog):
         self._en_hilo(lambda: self._leer_general(destino), self._general_leida)
 
     def _actualizar_general(self):
-        if not self._operaciones.puede_correr():
+        if not self._operaciones.puede_correr(necesita_conexion=False):
+            return
+        if not bool(self._gestor.conectado):
+            self._en_hilo(self._cargar_inicial, self._conectada_cargada)
             return
         destino = self._pagina_transmision.destino_actual()
         self._en_hilo(lambda: self._leer_general(destino),
@@ -305,20 +317,32 @@ class VentanaObs(wx.Dialog):
             self._anunciar_equipo, self._escribir_fallo).empezar()
 
     def _fijar_motivos(self):
-        motivo = "" if self._gestor.conectado else _("Sin conexión con OBS")
+        conectado = bool(self._gestor.conectado)
+        motivo = "" if conectado else _("Sin conexión con OBS")
+        vacio = None if conectado else _(TEXTO_SIN_CONEXION)
         paginas = (self._pagina_transmision, self._pagina_escena,
                    self._pagina_audio, self._pagina_grabacion,
                    self._pagina_perfiles, self._pagina_fuentes,
                    self._pagina_general)
         for pagina in paginas:
+            fijar_vacio = getattr(pagina, "fijar_vacio", None)
+            if fijar_vacio is not None:
+                fijar_vacio(vacio)
             for control in pagina.acciones:
+                if control is self._pagina_general.btn_actualizar:
+                    continue
                 base = getattr(control, "_etiqueta_base", None)
                 if base is None:
                     continue
                 control._motivo = motivo
-                etiqueta = redaccion.etiqueta_con_motivo(base, motivo)
-                control.SetLabel(etiqueta)
+                if isinstance(control, wx.Button):
+                    boton_motivo.poner(control, base, motivo)
+                    etiqueta = control.GetLabel()
+                else:
+                    etiqueta = redaccion.etiqueta_con_motivo(base, motivo)
+                    control.SetLabel(etiqueta)
                 control.SetName(nombre_de_etiqueta(etiqueta))
+        self._pagina_general.fijar_conexion(conectado)
 
     def _tras_operacion(self, resultado):
         """La lista de fuentes se refresca en el callback de cada acción."""
@@ -335,6 +359,9 @@ class VentanaObs(wx.Dialog):
 
     def _al_tecla(self, evento):
         if ayuda_manual.atender_f1(self, evento, "panel_obs"):
+            return
+        if evento.GetKeyCode() == wx.WXK_F5:
+            self._actualizar_general()
             return
         if tecla_escape.es_escape(evento.GetKeyCode()):
             if self._pagina_fuentes.en_ajuste:

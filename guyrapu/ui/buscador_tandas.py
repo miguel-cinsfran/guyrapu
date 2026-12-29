@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
+from guyrapu.ui import boton_motivo
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.voice import sound_player as _snd
 
@@ -70,8 +70,8 @@ class Tandas:
 
     def actualizar_boton(self) -> None:
         """Deja en el botón su etiqueta base con el motivo entre paréntesis."""
-        self._btn_mas.SetLabel(redaccion.etiqueta_con_motivo(
-            _("Mostrar &más"), self.motivo))
+        boton_motivo.poner(
+            self._btn_mas, _("Mostrar &más"), self.motivo)
 
     def _fijar_estado(self, hay_mas: bool, buscado: bool) -> None:
         self._hay_mas = hay_mas

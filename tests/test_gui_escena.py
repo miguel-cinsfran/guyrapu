@@ -10,6 +10,7 @@ from unittest import mock
 
 import wx
 
+from guyrapu.core.idioma import _
 from guyrapu.obs import (
     catalogo_disenos, disenos_escena, disenos_fabrica, disenos_guardados,
     disposiciones_propias, fuentes_obs, obs_capas, obs_cliente,
@@ -33,6 +34,7 @@ from guyrapu.ui import obs_ventana
 from guyrapu.ui import gui_microfono
 from guyrapu.ui import lista_acciones
 from guyrapu.ui import mover_con_flechas
+from guyrapu.ui import obs_pagina_perfiles
 from guyrapu.ui import operaciones_obs
 from guyrapu.ui import tema
 from tests.rutas_temporales import redirigir_rutas
@@ -183,6 +185,24 @@ class GestorConCapas(GestorFalso):
             self.orden.pop(indice)
             self.orden.insert(total - 1 - destino, fuente)
         return movio, frase
+
+
+class GestorReconecta(GestorConCapas):
+
+    def __init__(self):
+        super().__init__()
+        self._conectado = False
+        self.intentos = 0
+
+    @property
+    def conectado(self):
+        return self._conectado
+
+    def conectar(self):
+        self.intentos += 1
+        if self.intentos == 1:
+            raise obs_cliente.ObsError("OBS no está disponible")
+        self._conectado = True
 
 
 def _asegurar_obs(probar_conexion, al_anunciar=None, parada=None):
@@ -452,6 +472,98 @@ class TestVentanaObs(unittest.TestCase):
         self.assertTrue(gestor.conectado)
         self.assertEqual(dialogo._pagina_fuentes.lst_fuentes.GetStrings(),
                          ["Cámara", "Chat en el vídeo", "Juego"])
+
+    def _cuatro_listas(self, dialogo):
+        return (
+            dialogo._pagina_escena.lst_escenas,
+            dialogo._pagina_fuentes.lst_fuentes,
+            dialogo._pagina_audio.lst_audio,
+            dialogo._pagina_perfiles.lista,
+        )
+
+    def test_sin_conexion_las_cuatro_listas_dicen_que_abra_obs(self):
+        dialogo = self._crear(gestor=GestorReconecta())
+        aviso = _("Sin conexión con OBS. Ábrelo y usa Conectar, en General.")
+        for lista in self._cuatro_listas(dialogo):
+            with self.subTest(lista=lista.GetName()):
+                self.assertEqual(lista.GetStrings(), [aviso])
+                self.assertEqual(lista.GetSelection(), 0)
+        boton = dialogo._pagina_general.btn_actualizar
+        self.assertEqual(
+            wx.Control.RemoveMnemonics(boton.GetLabel()), "Conectar")
+        self.assertNotIn("(", boton.GetLabel())
+        self.assertEqual(boton.GetName(), "Conectar")
+
+    def test_conectar_conecta_carga_todo_y_conserva_el_foco(self):
+        gestor = GestorReconecta()
+        dialogo = self._crear(gestor=gestor)
+        boton = dialogo._pagina_general.btn_actualizar
+        self.asegurar.reset_mock()
+        boton.SetFocus()
+        self.assertIs(dialogo.FindFocus(), boton)
+        with mock.patch.object(
+                obs_ventana, "anunciar_con_sonido") as con_sonido:
+            self._pulsar(boton)
+        self.assertEqual(gestor.intentos, 2)
+        self.asegurar.assert_called_once()
+        self.assertIs(dialogo.FindFocus(), boton)
+        self.assertEqual(
+            wx.Control.RemoveMnemonics(boton.GetLabel()), "Actualizar estado")
+        self.assertEqual(boton.GetName(), "Actualizar estado")
+        con_sonido.assert_called_once_with("Conectado con OBS.", "listo")
+        self.assertEqual(
+            dialogo._pagina_escena.lst_escenas.GetStrings(),
+            ["Principal, escena actual, 3 fuentes", "Juego, 1 fuente"])
+        self.assertEqual(
+            dialogo._pagina_fuentes.lst_fuentes.GetStrings(),
+            ["Cámara", "Chat en el vídeo", "Juego"])
+        self.assertEqual(
+            dialogo._pagina_fuentes.lst_fuentes.GetStringSelection(),
+            "Chat en el vídeo")
+        self.assertEqual(
+            dialogo._pagina_audio.lst_audio.GetStrings(),
+            [_(escena_pagina_audio.VACIO)])
+        self.assertEqual(
+            dialogo._pagina_perfiles.lista.GetStrings(),
+            [_(obs_pagina_perfiles.VACIO)])
+
+    def test_f5_sin_conexion_conecta_como_el_boton(self):
+        gestor = GestorReconecta()
+        dialogo = self._crear(gestor=gestor)
+        boton = dialogo._pagina_general.btn_actualizar
+        with mock.patch.object(
+                obs_ventana, "anunciar_con_sonido") as con_sonido:
+            dialogo._al_tecla(EventoTecla(wx.WXK_F5))
+        self.assertEqual(gestor.intentos, 2)
+        self.assertEqual(
+            wx.Control.RemoveMnemonics(boton.GetLabel()), "Actualizar estado")
+        con_sonido.assert_called_once_with("Conectado con OBS.", "listo")
+        self.assertEqual(
+            dialogo._pagina_escena.lst_escenas.GetStrings(),
+            ["Principal, escena actual, 3 fuentes", "Juego, 1 fuente"])
+
+    def test_f5_con_conexion_actualiza_el_estado_como_el_boton(self):
+        self.anuncios.clear()
+        self.dialogo._al_tecla(EventoTecla(wx.WXK_F5))
+        self.assertTrue(any("Escena actual: Principal" in anuncio
+                            for anuncio in self.anuncios))
+
+    def test_si_se_cae_la_conexion_las_listas_llenas_no_cambian(self):
+        dialogo = self.dialogo
+        self._elegir_escena(dialogo._pagina_escena, "Juego")
+        self._elegir_fuente(dialogo._pagina_fuentes, "Captura")
+        dialogo._pagina_audio._poner_filas(
+            (("Mic/Aux", False, ()), ("Música", True, ())), "Música")
+        dialogo._pagina_perfiles.fijar(["Uno", "Dos"], "Dos")
+        antes = [
+            (lista.GetStrings(), lista.GetSelection())
+            for lista in self._cuatro_listas(dialogo)]
+        self.gestor.fallo = True
+        dialogo._operaciones._terminar(None, None)
+        despues = [
+            (lista.GetStrings(), lista.GetSelection())
+            for lista in self._cuatro_listas(dialogo)]
+        self.assertEqual(despues, antes)
 
     def test_con_la_conexion_abierta_no_reconecta(self):
         gestor = GestorConexion(conectado=True)

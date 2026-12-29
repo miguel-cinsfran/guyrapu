@@ -13,11 +13,10 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios, vista
-from guyrapu.ui import (ayuda_manual, musica_filtros,
+from guyrapu.ui import (ayuda_manual, boton_motivo, musica_filtros,
                         musica_teclas, tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
@@ -271,8 +270,8 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
 
     def _rotular_carpeta(self):
         motivo = _(MOTIVO_CARGANDO) if self._cargando else ""
-        self.btn_carpeta.SetLabel(redaccion.etiqueta_con_motivo(
-            _("Cambiar car&peta…"), motivo))
+        boton_motivo.poner(
+            self.btn_carpeta, _("Cambiar car&peta…"), motivo)
         if self._sin_carpeta:
             tema.boton_principal(self.btn_carpeta)
         else:

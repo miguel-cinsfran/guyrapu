@@ -1361,6 +1361,28 @@ class TestFilasEventosTikTok(unittest.TestCase):
 
         self.assertEqual(texto, "Ana: hola, 12:00")
 
+    def test_mensaje_solo_de_emojis_se_muestra_como_solo_emojis(self):
+        texto = self._frame()._format_display(
+            "vale_mza", "😀🎉", "20:18:03", config.TIPO_TEXTO, "")
+        self.assertEqual(texto, "vale_mza: solo emojis, 20:18:03")
+
+    def test_mensaje_que_llego_vacio_sigue_vacio(self):
+        texto = self._frame()._format_display(
+            "vale_mza", "", "20:18:03", config.TIPO_TEXTO, "")
+        self.assertEqual(texto, "vale_mza: , 20:18:03")
+
+    def test_lo_que_se_copia_conserva_el_mensaje_original(self):
+        acciones = chat_acciones.AccionesChat(
+            None, None, None, {"limpiar_emojis": True}, None, None)
+        acciones._get_selected_data = lambda: MensajeChat(
+            plataforma="youtube", autor="vale_mza", identificador="1",
+            texto="😀🎉", hora="20:18:03", tipo=config.TIPO_TEXTO, monto="")
+        acciones._clipboard_set = mock.Mock()
+        with mock.patch.object(chat_acciones._snd, "reproducir"), \
+                mock.patch.object(chat_acciones, "anunciar"):
+            acciones._copiar_mensaje()
+        acciones._clipboard_set.assert_called_once_with("😀🎉")
+
 
 class MenuChatFalso:
 

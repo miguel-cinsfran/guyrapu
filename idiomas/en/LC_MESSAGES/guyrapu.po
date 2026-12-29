@@ -21927,3 +21927,19 @@ msgstr "Voices of the chosen engine appear here."
 msgid "Rei&ntentar"
 msgstr "Retr&y"
 
+#: guyrapu/ui/lista_chat.py
+msgid "solo emojis"
+msgstr "emojis only"
+
+#: guyrapu/ui/obs_pagina_general.py
+msgid "Sin conexión con OBS. Ábrelo y usa Conectar, en General."
+msgstr "Not connected to OBS. Open it and use Connect, under General."
+
+#: guyrapu/ui/obs_pagina_general.py
+msgid "Conec&tar"
+msgstr "Connec&t"
+
+#: guyrapu/ui/obs_ventana.py
+msgid "Conectado con OBS."
+msgstr "Connected to OBS."
+

@@ -13,11 +13,12 @@ from datetime import datetime
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import obs_prevuelo
-from guyrapu.ui import ayuda_manual, formulario, miniatura_directo, paleta, tecla_escape
+from guyrapu.ui import (
+    ayuda_manual, boton_motivo, formulario, miniatura_directo, paleta,
+    tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.youtube import youtube_api
@@ -275,7 +276,9 @@ class DialogoDirectoYoutube(wx.Dialog):
 
     def _fijar_motivo(self, motivo) -> None:
         self._motivo = motivo
-        self.btn_cargar_listas.SetLabel(redaccion.etiqueta_con_motivo(_("Ca&rgar listas"), _(motivo) if motivo else ""))
+        boton_motivo.poner(
+            self.btn_cargar_listas, _("Ca&rgar listas"),
+            _(motivo) if motivo else "")
 
     @property
     def datos(self):

@@ -17,7 +17,7 @@ MARGEN = 14
 def poner(boton, base, motivo):
     """Rotula el botón; con el dibujo propio, mide lo que mide la acción."""
     boton.SetLabel(redaccion.etiqueta_con_motivo(base, motivo))
-    if tema.ALTO_CONTRASTE:
+    if not isinstance(boton, wx.Button) or tema.ALTO_CONTRASTE:
         return
     boton._rotulo_visible = base if motivo else ""
     if motivo:
@@ -32,6 +32,12 @@ def medir(boton):
     """Fija el ancho por la acción: Windows lo calcularía con el motivo."""
     visible = getattr(boton, "_rotulo_visible", "") or boton.GetLabel()
     ancho = boton.GetTextExtent(wx.Control.RemoveMnemonics(visible)).width
+    bitmap = boton.GetBitmap()
+    if bitmap.IsOk():
+        ancho_icono = bitmap.GetWidth()
+        if ancho:
+            ancho += boton.FromDIP(8)
+        ancho += ancho_icono
     margen = boton.FromDIP(2 * MARGEN)
     total = ancho + margen
     boton.SetMinSize((total, boton.GetMinSize().y))

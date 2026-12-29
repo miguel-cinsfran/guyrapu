@@ -1022,13 +1022,7 @@ class AplicacionPrincipal(wx.App):
     def OnInit(self):
         aplicar_apariencia(self)
         self.Bind(wx.EVT_END_SESSION, self._on_fin_sesion)
-        # Hay que guardar la referencia en la app, si el recolector la libera
-        # wx queda llamando a memoria liberada
-        try:
-            self._wx_log = registro_wx._LogWx()
-            wx.Log.SetActiveTarget(self._wx_log)
-        except Exception as exc:
-            logger.warning("No se pudo instalar el registro de wx: %s", exc)
+        registro_wx.instalar()
         return True
 
     def OnAssert(self, archivo, linea, condicion, mensaje):

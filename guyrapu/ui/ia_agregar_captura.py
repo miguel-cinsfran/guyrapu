@@ -13,7 +13,6 @@ import threading
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import obs_activacion
@@ -21,7 +20,7 @@ from guyrapu.obs import obs_captura_ia
 from guyrapu.obs import obs_cliente
 from guyrapu.player import fotograma_video
 from guyrapu.ui import ia_captura_video
-from guyrapu.ui import formulario, paleta, tecla_escape
+from guyrapu.ui import boton_motivo, formulario, paleta, tecla_escape
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.voice.sound_player import reproducir
@@ -153,8 +152,8 @@ class DialogoAgregarCaptura(wx.Dialog):
         self._motivo = motivo
         if motivo in (TEXTO_CARGANDO_MOTIVO, TEXTO_CAPTURANDO):
             self._espera_del_cuadro().empezar()
-        self.btn_capturar.SetLabel(redaccion.etiqueta_con_motivo(
-            _("Captu&rar"), _(motivo) if motivo else ""))
+        boton_motivo.poner(
+            self.btn_capturar, _("Captu&rar"), _(motivo) if motivo else "")
 
     def _cargar_opciones(self) -> None:
         paleta.pintar_ventana(self)

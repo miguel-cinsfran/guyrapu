@@ -13,10 +13,10 @@ import threading
 
 import wx
 
-from guyrapu.capture import redaccion, tiktok_sesion, tiktok_textos
+from guyrapu.capture import tiktok_sesion, tiktok_textos
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
-from guyrapu.ui import confirmar, formulario
+from guyrapu.ui import boton_motivo, confirmar, formulario
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.preferencias_comun import (
@@ -117,18 +117,16 @@ class PaginaTikTok:
     def _fijar_botones(self):
         hay_sesion = tiktok_sesion.hay_sesion()
         self._poner_boton(
-            self.btn_login,
-            redaccion.etiqueta_con_motivo(
-                _("&Iniciar sesión"), motivo_iniciar_sesion(hay_sesion)))
+            self.btn_login, _("&Iniciar sesión"),
+            motivo_iniciar_sesion(hay_sesion))
         self._poner_boton(
-            self.btn_logout,
-            redaccion.etiqueta_con_motivo(
-                _("Cerrar s&esión"), motivo_cerrar_sesion(hay_sesion)))
+            self.btn_logout, _("Cerrar s&esión"),
+            motivo_cerrar_sesion(hay_sesion))
 
     @staticmethod
-    def _poner_boton(boton, etiqueta):
-        boton.SetLabel(etiqueta)
-        nombre_accesible(boton, nombre_de_etiqueta(etiqueta))
+    def _poner_boton(boton, base, motivo):
+        boton_motivo.poner(boton, base, motivo)
+        nombre_accesible(boton, nombre_de_etiqueta(boton.GetLabel()))
 
     def _login(self, event):
         motivo = motivo_iniciar_sesion(tiktok_sesion.hay_sesion())

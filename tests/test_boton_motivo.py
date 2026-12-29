@@ -10,7 +10,7 @@ from unittest import mock
 
 import wx
 
-from guyrapu.ui import boton_motivo, paleta, tema
+from guyrapu.ui import boton_motivo, iconos, paleta, tema
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -83,6 +83,27 @@ class TestBotonMotivo(unittest.TestCase):
         self.addCleanup(destruir, completo)
         self.assertLess(con_motivo.GetMinSize().width,
                         completo.GetBestSize().width)
+
+    def test_medir_boton_con_icono_conserva_lugar_y_ancho(self):
+        if tema.ALTO_CONTRASTE:
+            self.skipTest("con alto contraste dibuja Windows")
+        sin_icono = self._boton()
+        con_icono = self._boton()
+        con_icono.SetBitmap(iconos.icono(
+            "play", wx.Colour("white"), wx.Colour("black")))
+        boton_motivo.poner(sin_icono, self.base, "")
+        boton_motivo.poner(con_icono, self.base, "")
+        ancho_sin = sin_icono.GetMinSize().width
+        ancho_icono = con_icono.GetMinSize().width
+        self.assertGreaterEqual(
+            ancho_icono - ancho_sin,
+            con_icono.GetBitmap().GetWidth() + con_icono.FromDIP(8))
+        boton_motivo.poner(con_icono, self.base, self.motivo)
+        self.assertEqual(con_icono.GetMinSize().width, ancho_icono)
+        self.assertEqual(con_icono.GetMaxSize().width, ancho_icono)
+        boton_motivo.poner(con_icono, self.base, "")
+        self.assertEqual(con_icono.GetMinSize().width, ancho_icono)
+        self.assertEqual(con_icono.GetMaxSize().width, ancho_icono)
 
     def test_medir_boton_respeta_el_ancho_de_la_accion(self):
         solo = self._boton()
