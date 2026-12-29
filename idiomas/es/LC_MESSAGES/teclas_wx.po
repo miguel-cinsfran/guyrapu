@@ -1,0 +1,116 @@
+# Nombres en español de las teclas que wx escribe en los menús.
+msgid ""
+msgstr ""
+"Project-Id-Version: Guyrapu VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-29 04:30-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgctxt "keyboard key"
+msgid "Shift"
+msgstr "Mayús"
+
+msgctxt "keyboard key"
+msgid "Shift+"
+msgstr "Mayús+"
+
+msgctxt "keyboard key"
+msgid "Del"
+msgstr "Supr"
+
+msgctxt "keyboard key"
+msgid "Delete"
+msgstr "Supr"
+
+msgctxt "keyboard key"
+msgid "Ins"
+msgstr "Ins"
+
+msgctxt "keyboard key"
+msgid "Insert"
+msgstr "Ins"
+
+msgctxt "keyboard key"
+msgid "Enter"
+msgstr "Intro"
+
+msgctxt "keyboard key"
+msgid "Return"
+msgstr "Intro"
+
+msgctxt "keyboard key"
+msgid "Space"
+msgstr "Espacio"
+
+msgctxt "keyboard key"
+msgid "Back"
+msgstr "Retroceso"
+
+msgctxt "keyboard key"
+msgid "Backspace"
+msgstr "Retroceso"
+
+msgctxt "keyboard key"
+msgid "Home"
+msgstr "Inicio"
+
+msgctxt "keyboard key"
+msgid "End"
+msgstr "Fin"
+
+msgctxt "keyboard key"
+msgid "Up"
+msgstr "Flecha arriba"
+
+msgctxt "keyboard key"
+msgid "Down"
+msgstr "Flecha abajo"
+
+msgctxt "keyboard key"
+msgid "Left"
+msgstr "Flecha izquierda"
+
+msgctxt "keyboard key"
+msgid "Right"
+msgstr "Flecha derecha"
+
+msgctxt "keyboard key"
+msgid "PageUp"
+msgstr "Re Pág"
+
+msgctxt "keyboard key"
+msgid "Page Up"
+msgstr "Re Pág"
+
+msgctxt "keyboard key"
+msgid "PgUp"
+msgstr "Re Pág"
+
+msgctxt "keyboard key"
+msgid "PageDown"
+msgstr "Av Pág"
+
+msgctxt "keyboard key"
+msgid "Page Down"
+msgstr "Av Pág"
+
+msgctxt "keyboard key"
+msgid "PgDn"
+msgstr "Av Pág"
+
+msgctxt "keyboard key"
+msgid "Esc"
+msgstr "Esc"
+
+msgctxt "keyboard key"
+msgid "Tab"
+msgstr "Tab"
+
