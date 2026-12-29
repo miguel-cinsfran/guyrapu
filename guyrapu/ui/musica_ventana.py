@@ -104,7 +104,7 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
     def _disponer(self, panel):
         arriba = wx.BoxSizer(wx.HORIZONTAL)
         izquierda = wx.BoxSizer(wx.VERTICAL)
-        izquierda.Add(wx.StaticText(panel, label=_("Co&lecciones:")),
+        izquierda.Add(wx.StaticText(panel, label=_("Coleccione&s:")),
                       0, wx.BOTTOM, 8)
         izquierda.Add(self.lb_colecciones, 1, wx.EXPAND)
         derecha = wx.BoxSizer(wx.VERTICAL)

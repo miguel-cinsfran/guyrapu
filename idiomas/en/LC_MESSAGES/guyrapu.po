@@ -18407,8 +18407,8 @@ msgid "Cola de reproducción"
 msgstr "Playback queue"
 
 #: guyrapu/ui/musica_ventana.py
-msgid "Co&lecciones:"
-msgstr "Co&llections:"
+msgid "Coleccione&s:"
+msgstr "Coll&ections:"
 
 #: guyrapu/ui/musica_ventana.py
 msgid "C&anciones:"

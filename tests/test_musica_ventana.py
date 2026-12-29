@@ -501,7 +501,7 @@ class TestVentanaMusica(unittest.TestCase):
     def test_mnemonicos_unicos_en_la_ventana(self):
         etiquetas = [
             control.GetLabel() for control in self._panel().GetChildren()
-            if isinstance(control, (wx.StaticText, wx.Button))]
+            if isinstance(control, (wx.StaticText, wx.Button, wx.CheckBox))]
         mnemonicos = [etiqueta[etiqueta.index("&") + 1].lower()
                       for etiqueta in etiquetas if "&" in etiqueta]
         self.assertEqual(len(mnemonicos), len(set(mnemonicos)))
@@ -513,7 +513,7 @@ class TestVentanaMusica(unittest.TestCase):
         etiquetas = [
             control.GetLabel() for control in self._panel().GetChildren()
             if isinstance(control, wx.StaticText)]
-        for esperado in ("Co&lecciones:", "&Buscar:", "C&anciones:",
+        for esperado in ("Coleccione&s:", "&Buscar:", "C&anciones:",
                          "&Mostrar:", "Or&denar por:"):
             self.assertIn(esperado, etiquetas)
         self.assertNotIn("C&ola:", etiquetas)
@@ -2500,7 +2500,7 @@ class TestDialogoEnlace(unittest.TestCase):
         dialogo = self._abrir()
         etiquetas = [
             control.GetLabel() for control in self._panel().GetChildren()
-            if isinstance(control, (wx.StaticText, wx.Button))]
+            if isinstance(control, (wx.StaticText, wx.Button, wx.CheckBox))]
         mnemonicos = [etiqueta[etiqueta.index("&") + 1].lower()
                       for etiqueta in etiquetas if "&" in etiqueta]
         self.assertEqual(len(mnemonicos), len(set(mnemonicos)))
