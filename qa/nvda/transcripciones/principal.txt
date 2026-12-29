@@ -6,3 +6,20 @@ tecla=shift+tab fase=vuelta dijo='Secciones barra de herramientas Guy: desconect
 tecla=shift+tab fase=vuelta dijo='Transmitir en directo botón Alt+ i' foco={nombre='Transmitir en directo', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+i'}
 tecla=shift+tab fase=vuelta dijo='Conectar botón Alt+ c' foco={nombre='Conectar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=shift+tab fase=vuelta dijo='Enlace del directo o vídeo edición Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+e'}
+tecla=alt fase=accion dijo='Archivo submenú Alt+ a' foco={nombre='Archivo', rol='MENUITEM', estados=['FOCUSABLE', 'HASPOPUP'], valor='', atajo='Alt+a'}
+tecla=rightArrow fase=accion dijo='Ver submenú Alt+ v' foco={nombre='Ver', rol='MENUITEM', estados=['FOCUSABLE', 'HASPOPUP'], valor='', atajo='Alt+v'}
+tecla=downArrow fase=accion dijo='Región siguiente\tF6 no disponible s' foco={nombre='Región siguiente\tF6', rol='MENUITEM', estados=['UNAVAILABLE'], valor='', atajo='s'}
+tecla=escape fase=accion dijo='Ver submenú Alt+ v' foco={nombre='Ver', rol='MENUITEM', estados=['FOCUSABLE', 'HASPOPUP'], valor='', atajo='Alt+v'}
+tecla=escape fase=accion dijo='Guyrapu 3.0.0 beta 11 Enlace del directo o vídeo edición Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+e'}
+tecla=alt+v fase=accion dijo='Región siguiente\tF6 no disponible s' foco={nombre='Región siguiente\tF6', rol='MENUITEM', estados=['UNAVAILABLE'], valor='', atajo='s'}
+tecla=escape fase=accion dijo='Ver submenú Alt+ v' foco={nombre='Ver', rol='MENUITEM', estados=['FOCUSABLE', 'HASPOPUP'], valor='', atajo='Alt+v'}
+tecla=escape fase=accion dijo='Guyrapu 3.0.0 beta 11 Enlace del directo o vídeo edición Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+e'}
+tecla=shift+tab fase=accion dijo='Secciones barra de herramientas Guy: desconectado botón' foco={nombre='Guy: desconectado', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=end fase=accion dijo='Menú botón' foco={nombre='Menú', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=enter fase=accion dijo='Contexto menú' foco={nombre='Contexto', rol='POPUPMENU', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=downArrow fase=accion dijo='Archivo submenú a' foco={nombre='Archivo', rol='MENUITEM', estados=['HASPOPUP'], valor='', atajo='a'}
+tecla=rightArrow fase=accion dijo='Conectar\tMayús+Alt+C c' foco={nombre='Conectar\tMayús+Alt+C', rol='MENUITEM', estados=[], valor='', atajo='c'}
+tecla=escape fase=accion dijo='Archivo submenú a' foco={nombre='Archivo', rol='MENUITEM', estados=['HASPOPUP'], valor='', atajo='a'}
+tecla=escape fase=accion dijo='Guyrapu 3.0.0 beta 11 Secciones barra de herramientas Menú botón' foco={nombre='Menú', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=accion dijo='Enlace del directo o vídeo edición Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+e'}
+tecla=tab fase=accion dijo='Conectar botón Alt+ c' foco={nombre='Conectar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
