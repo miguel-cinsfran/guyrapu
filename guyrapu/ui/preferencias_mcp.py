@@ -4,8 +4,9 @@
 
 Dueña de sus controles: encender el canal, el modo de solo mirar, cómo se
 avisan los cambios, la aplicación de IA que se configura y el registro de
-pedidos. El diálogo la construye por composición y copia los controles que
-lee su tabla de opciones simples.
+pedidos. La conexión con las aplicaciones vive en `preferencias_mcp_conexion`.
+El diálogo la construye por composición y copia los controles que lee su tabla
+de opciones simples.
 """
 
 from __future__ import annotations
@@ -15,16 +16,13 @@ import os
 import wx
 
 from guyrapu.core import config_mcp
-from guyrapu.core import paths
 from guyrapu.core import rutas_mcp
 from guyrapu.core.idioma import _
-from guyrapu.mcp import clientes
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import anunciar_con_sonido
-from guyrapu.ui.gui import copiar_al_portapapeles
 from guyrapu.ui.preferencias_comun import (
-    EleccionTexto, crear_panel, fila_botones, fila_label, lista_con_nombre,
-    mostrar_fila, nombre_de_etiqueta)
+    EleccionTexto, crear_panel, fila_label, mostrar_fila, nombre_de_etiqueta)
+from guyrapu.ui.preferencias_mcp_conexion import ConexionMCP
 from guyrapu.ui.tema import _tc
 
 
@@ -56,24 +54,19 @@ class PaginaMCP:
         self._crear_avisos(p, vs)
         self._crear_fuentes(p, vs)
 
-        rotulo = fila_label(p, _("&Aplicación de IA:"))
-        self.cho_mcp_cliente = lista_con_nombre(
-            p, _("&Aplicación de IA:"),
-            [_(cliente.nombre) for cliente in clientes.CLIENTES])
-        _tc(self.cho_mcp_cliente)
-        self.cho_mcp_cliente.SetSelection(0)
-        formulario.agregar_fila(vs, rotulo, self.cho_mcp_cliente)
+        self._conexion = ConexionMCP(self._marcar_permiso_para_guardar)
+        self._conexion.crear(p, vs)
+        self.cho_mcp_cliente = self._conexion.cho_mcp_cliente
+        self.btn_mcp_copiar = self._conexion.btn_mcp_copiar
+        self.btn_mcp_accion = self._conexion.btn_accion
+        self.lbl_mcp_estado = self._conexion.lbl_estado
 
-        self.btn_mcp_copiar = wx.Button(
-            p, label=_("Copiar con&figuración"),
-            name=nombre_de_etiqueta(_("Copiar con&figuración")))
-        self.btn_mcp_copiar.Bind(wx.EVT_BUTTON, self._on_copiar)
         self.btn_mcp_registro = wx.Button(
             p, label=_("Abrir &registro de pedidos"),
             name=nombre_de_etiqueta(_("Abrir &registro de pedidos")))
         self.btn_mcp_registro.Bind(wx.EVT_BUTTON, self._on_abrir_registro)
-        botones = fila_botones((self.btn_mcp_copiar, self.btn_mcp_registro))
-        formulario.agregar_fila(vs, None, botones, expandir=False)
+        formulario.agregar_fila(vs, None, self.btn_mcp_registro,
+                                expandir=False)
 
         self.chk_mcp_activo.SetValue(
             bool(self._config.get("mcp_activo", False)))
@@ -119,18 +112,15 @@ class PaginaMCP:
         mostrar_fila(self._fila_avisos, visible, self.chk_mcp_activo)
         mostrar_fila(self._fila_fuentes_en_vivo, visible, self.chk_mcp_activo)
 
-    def cliente_elegido(self):
-        indice = self.cho_mcp_cliente.GetSelection()
-        if 0 <= indice < len(clientes.CLIENTES):
-            return clientes.CLIENTES[indice]
-        return clientes.CLIENTES[0]
+    def _marcar_permiso_para_guardar(self):
+        if self.chk_mcp_activo.GetValue():
+            return False
+        self.chk_mcp_activo.SetValue(True)
+        self._mostrar_dependientes()
+        return True
 
-    def _on_copiar(self, event):
-        cliente = self.cliente_elegido()
-        texto = clientes.configuracion(
-            cliente.id, paths.orden_de_la_app() + ["--mcp"])
-        copiar_al_portapapeles(texto)
-        anunciar_con_sonido(_(cliente.indicacion), "listo")
+    def cliente_elegido(self):
+        return self._conexion.cliente_elegido()
 
     def _on_abrir_registro(self, event):
         ruta = rutas_mcp.registro()

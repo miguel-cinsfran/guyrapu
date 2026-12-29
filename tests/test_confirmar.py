@@ -534,7 +534,7 @@ class TestPeligroDeLasLlamadas(unittest.TestCase):
                         isinstance(peligro, ast.Constant)
                         and peligro.value is True,
                         f"{ruta}:{nodo.lineno} {etiqueta!r}")
-        self.assertEqual(len(encontradas), 22, encontradas)
+        self.assertEqual(len(encontradas), 23, encontradas)
         self.assertEqual({etiqueta for _archivo, etiqueta in encontradas},
                          self.DESTRUCTIVAS)
 

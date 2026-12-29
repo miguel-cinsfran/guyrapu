@@ -22489,3 +22489,46 @@ msgstr ""
 "The natural voices were removed. Part of the adapter is in use and remains "
 "in {carpeta}."
 
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Agregar G&uyrapu"
+msgstr "Add G&uyrapu"
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Copia la configuración y pégala en esa aplicación."
+msgstr "Copy the configuration and paste it into that application."
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "No se encontró en este equipo."
+msgstr "It was not found on this computer."
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Guyrapu está agregado."
+msgstr "Guyrapu is added."
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Guyrapu no está agregado."
+msgstr "Guyrapu is not added."
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid ""
+"Guyrapu está agregado con otra ubicación. Agrégalo de nuevo para "
+"actualizarla."
+msgstr "Guyrapu is added with another location. Add it again to update it."
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Eliminar G&uyrapu"
+msgstr "Remove G&uyrapu"
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+#, python-brace-format
+msgid "¿Eliminar Guyrapu de {nombre}? {nombre} deja de poder usarlo."
+msgstr "Remove Guyrapu from {nombre}? {nombre} will no longer be able to use it."
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Eliminar Guyrapu"
+msgstr "Remove Guyrapu"
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Se marcó el permiso para usar Guyrapu. Elige Guardar para aplicarlo."
+msgstr "The permission to use Guyrapu was checked. Choose Save to apply it."
+

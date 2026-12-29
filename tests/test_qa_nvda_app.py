@@ -160,6 +160,35 @@ class TestVentanas(unittest.TestCase):
             with self.subTest(nombre=nombre):
                 self.assertEqual(por_nombre[nombre]["primero"], texto)
 
+    def test_el_carril_fija_las_aplicaciones_de_ia_con_dobles(self):
+        from guyrapu.mcp import clientes_equipo
+        from qa.nvda import dobles_aplicaciones_ia
+
+        nombres = ("presentes", "estado", "agregar", "quitar")
+        originales = {nombre: getattr(clientes_equipo, nombre)
+                      for nombre in nombres}
+        dobles_aplicaciones_ia.poner()
+        try:
+            self.assertEqual(clientes_equipo.presentes(), ["claude_code"])
+            for nombre in ("estado", "agregar", "quitar"):
+                resultado = getattr(clientes_equipo, nombre)("claude_code")
+                self.assertTrue(resultado.ok)
+                self.assertEqual(resultado.codigo,
+                                 clientes_equipo.SIN_AGREGAR)
+        finally:
+            dobles_aplicaciones_ia.devolver()
+        self.assertEqual(
+            {nombre: getattr(clientes_equipo, nombre) for nombre in nombres},
+            originales)
+        entrada = next(item for item in ventanas_app.VENTANAS
+                       if item["nombre"] == "preferencias_aplicaciones_ia")
+        self.assertEqual(
+            entrada["preparar"],
+            [{"clase": "estado", "nombre": dobles_aplicaciones_ia.ESTADO}])
+        self.assertEqual(
+            entrada["deshacer"],
+            [{"clase": "estado", "nombre": dobles_aplicaciones_ia.SOLTAR}])
+
     def test_musica_e_ia_estan_en_la_tabla_con_su_menu_titulo_y_primero(self):
         from guyrapu.core.idioma import _
         from guyrapu.ui import ia_ventana, musica_ventana

@@ -12,11 +12,14 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import wx
+
 from guyrapu.core import paths
 from guyrapu.core.idioma import _
-from guyrapu.mcp import clientes
+from guyrapu.mcp import clientes, clientes_equipo
 from guyrapu.ui import gui_preferencias
 from guyrapu.ui import preferencias_mcp
+from guyrapu.ui import preferencias_mcp_conexion
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, armar_preferencias, destruir
 
@@ -32,6 +35,18 @@ class TestPaginaMCP(unittest.TestCase):
         parche = redirigir_rutas(self.datos)
         parche.__enter__()
         self.addCleanup(parche.__exit__, None, None, None)
+        for nombre, valor in (
+                ("presentes", []),
+                ("estado", clientes_equipo.Resultado(
+                    True, "", clientes_equipo.SIN_AGREGAR)),
+                ("agregar", clientes_equipo.Resultado(
+                    False, "", clientes_equipo.ERROR)),
+                ("quitar", clientes_equipo.Resultado(
+                    False, "", clientes_equipo.ERROR))):
+            doble = mock.patch.object(clientes_equipo, nombre,
+                                     return_value=valor)
+            doble.start()
+            self.addCleanup(doble.stop)
 
     def escribir_config(self, activo, solo_mirar, avisos=None,
                         fuentes_en_vivo=None):
@@ -169,11 +184,19 @@ class TestPaginaMCP(unittest.TestCase):
         self.assertEqual(pagina.cho_mcp_cliente.GetSelection(), 0)
         self.assertEqual(pagina.cliente_elegido().id, "claude_code")
 
+    @staticmethod
+    def _copiar(pagina):
+        evento = wx.CommandEvent(wx.wxEVT_BUTTON,
+                                 pagina.btn_mcp_copiar.GetId())
+        pagina.btn_mcp_copiar.GetEventHandler().ProcessEvent(evento)
+
     def test_copiar_copia_el_texto_de_la_aplicacion_elegida(self):
         pagina = self._dialogo().pagina_mcp
-        with mock.patch.object(preferencias_mcp, "copiar_al_portapapeles") as copiar, \
-                mock.patch.object(preferencias_mcp, "anunciar_con_sonido") as anunciar:
-            pagina._on_copiar(None)
+        with mock.patch.object(
+                preferencias_mcp_conexion, "copiar_al_portapapeles") as copiar, \
+                mock.patch.object(
+                    preferencias_mcp_conexion, "anunciar_con_sonido") as anunciar:
+            self._copiar(pagina)
         texto = copiar.call_args.args[0]
         self.assertIn("claude mcp add --scope user guyrapu --", texto)
         self.assertIn(f'"{sys.executable}"', texto)
@@ -182,13 +205,27 @@ class TestPaginaMCP(unittest.TestCase):
             _(clientes.INDICACION_TERMINAL), "listo")
 
         pagina.cho_mcp_cliente.SetSelection(2)
-        with mock.patch.object(preferencias_mcp, "copiar_al_portapapeles") as copiar, \
-                mock.patch.object(preferencias_mcp, "anunciar_con_sonido") as anunciar:
-            pagina._on_copiar(None)
+        with mock.patch.object(
+                preferencias_mcp_conexion, "copiar_al_portapapeles") as copiar, \
+                mock.patch.object(
+                    preferencias_mcp_conexion, "anunciar_con_sonido") as anunciar:
+            self._copiar(pagina)
         datos = json.loads(copiar.call_args.args[0])
         self.assertEqual(datos["mcp"]["guyrapu"]["command"][-1], "--mcp")
         anunciar.assert_called_once_with(
             _(clientes.INDICACION_OPENCODE), "listo")
+
+        pagina.cho_mcp_cliente.SetSelection(len(clientes.CLIENTES) - 1)
+        with mock.patch.object(
+                preferencias_mcp_conexion, "copiar_al_portapapeles") as copiar, \
+                mock.patch.object(
+                    preferencias_mcp_conexion, "anunciar_con_sonido") as anunciar:
+            self._copiar(pagina)
+        datos = json.loads(copiar.call_args.args[0])
+        self.assertEqual(
+            datos["mcpServers"]["guyrapu"]["args"][-1], "--mcp")
+        anunciar.assert_called_once_with(
+            _(clientes.INDICACION_OTRA), "listo")
 
     def test_abrir_registro_sin_archivo_lo_anuncia(self):
         pagina = self._dialogo().pagina_mcp
@@ -217,7 +254,8 @@ class TestPaginaMCP(unittest.TestCase):
         self.assertEqual(
             pagina.chk_mcp_fuentes_en_vivo.GetName(),
             "Agregar fuentes y cambiar lo que capturan mientras transmites")
-        self.assertEqual(pagina.cho_mcp_cliente.GetName(), "Aplicación de IA")
+        self.assertEqual(pagina.cho_mcp_cliente.GetName(),
+                         "Aplicación de IA, no se encontró en este equipo")
         self.assertEqual(pagina.cho_mcp_avisos.GetName(),
                          "Avisar los cambios de la aplicación de IA")
         self.assertEqual(pagina.btn_mcp_copiar.GetName(), "Copiar configuración")
