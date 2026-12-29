@@ -11,17 +11,16 @@ los datos de la PC.
 from __future__ import annotations
 
 import threading
-from concurrent.futures import Future
 from contextlib import ExitStack
 
 from unittest import mock
 
+from qa.nvda.cuentas_falsas import (
+    CHAT_ID, CUENTA_TIKTOK, ESCRITOR_FALSO, ClienteFalso, EdgeFalso)
 from qa.nvda.estados_paneles import (
     ESTADOS as ESTADOS_PANELES, VENTANAS as VENTANAS_PANELES)
 
-CUENTA_TIKTOK = "cuenta_de_prueba"
 VIDEO_ID = "video-de-prueba"
-CHAT_ID = "chat-de-prueba"
 HORA_MENSAJE = "20:15:00"
 MENSAJES = (
     ("Ana", "Hola desde YouTube", HORA_MENSAJE, "youtube"),
@@ -51,73 +50,6 @@ def _hay_lectura(datos=None):
 
 def _lectura_falsa(activa):
     _LECTURA_FALSA[0] = activa
-
-
-class _ClienteFalso:
-    def __init__(self, credenciales=None):
-        self._credenciales = credenciales
-
-    def enviar_mensaje_live(self, lcid, texto):
-        return None
-
-    def token_actualizado(self):
-        return None
-
-    def detalles_directo(self, video_id):
-        return {"espectadores": 0, "comienzo": ""}
-
-    def datos_chat_directo(self, video_id):
-        return {"hay_video": True, "hay_directo": True,
-                "live_chat_id": CHAT_ID, "canal_id": ""}
-
-    def leer_comentarios(self, video_id, page_token="", orden=""):
-        return [], ""
-
-    def id_canal_propio(self):
-        return ""
-
-    def banear_usuario(self, lcid, canal_id, segundos):
-        return None
-
-
-class _EscritorFalso:
-    def preparar(self):
-        return None
-
-    def enviar(self, usuario, texto):
-        futuro = Future()
-        futuro.set_result("mensaje-de-prueba")
-        return futuro
-
-    def cerrar(self):
-        return None
-
-
-class _EdgeFalso:
-    def __init__(self, perfil=None, origen=None):
-        self._perfil = perfil
-        self._origen = origen
-
-    def abrir(self):
-        return None
-
-    def cerrar(self):
-        return None
-
-    def tiene_sesion(self):
-        return True
-
-    def usuario(self):
-        return CUENTA_TIKTOK
-
-    def identificador(self):
-        return "1001"
-
-    def evaluar(self, guion, *args):
-        return {}
-
-
-ESCRITOR_FALSO = _EscritorFalso()
 
 
 def _sin_red(*args, **kwargs):
@@ -156,7 +88,7 @@ def instalar_dobles(permanente=False):
         (credenciales, "cerrar_sesion", lambda: False),
         (credenciales, "usa_cliente_de_la_app", lambda datos=None: False),
         (youtube_api, "google_disponible", lambda: True),
-        (youtube_api, "ClienteYouTube", _ClienteFalso),
+        (youtube_api, "ClienteYouTube", ClienteFalso),
         (cuota_pagina, "actualizar_en_segundo_plano", lambda: None),
         (tiktok_captura, "capturar_con_reconexion", _capturar_falso),
         (tiktok_sesion, "hay_sesion", lambda: _SESION_FALSA[0]),
@@ -168,7 +100,7 @@ def instalar_dobles(permanente=False):
         (tiktok_sesion, "cerrar", lambda: None),
         (tiktok_escritura, "compartido", lambda: ESCRITOR_FALSO),
         (tiktok_escritura, "cerrar_compartido", lambda: None),
-        (tiktok_edge, "EdgeInvisible", _EdgeFalso),
+        (tiktok_edge, "EdgeInvisible", EdgeFalso),
         (reproductor, "_info_video", _sin_red),
     )
     for modulo, nombre, valor in cambios:
