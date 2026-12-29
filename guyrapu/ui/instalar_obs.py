@@ -39,7 +39,12 @@ TEXTO_PERMISO = N_("Windows va a pedir permiso para instalar OBS. Acéptalo "
 TEXTO_ESPERA_PERMISO = N_("OBS está listo para instalarse. Falta tu "
                           "permiso.")
 TEXTO_INSTALANDO = N_("Instalando OBS. Puede tardar unos minutos.")
-TEXTO_COMPROBANDO = N_("Abriendo OBS para comprobar que responde.")
+# El servidor de OBS escucha en todas las redes y Windows pregunta la primera
+# vez que se abre. Guyrapu se conecta desde el mismo equipo y no lo necesita.
+TEXTO_COMPROBANDO = N_(
+    "Abriendo OBS para comprobar que responde. Si Windows pregunta si "
+    "permites que las redes accedan a OBS, elige Cancelar: Guyrapu no lo "
+    "necesita.")
 TEXTO_LISTO = N_("OBS está instalado y responde. Falta crear los perfiles, "
                  "con la mejor configuración para este equipo.")
 BOTON_INSTALAR = N_("&Instalar OBS")

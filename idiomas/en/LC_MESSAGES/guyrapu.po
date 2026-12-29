@@ -22006,8 +22006,12 @@ msgid "Instalando OBS. Puede tardar unos minutos."
 msgstr "Installing OBS. This may take a few minutes."
 
 #: guyrapu/ui/instalar_obs.py
-msgid "Abriendo OBS para comprobar que responde."
-msgstr "Opening OBS to check that it responds."
+msgid ""
+"Abriendo OBS para comprobar que responde. Si Windows pregunta si permites "
+"que las redes accedan a OBS, elige Cancelar: Guyrapu no lo necesita."
+msgstr ""
+"Opening OBS to check that it responds. If Windows asks whether to allow "
+"networks to access OBS, choose Cancel: Guyrapu does not need it."
 
 #: guyrapu/ui/instalar_obs.py
 msgid ""

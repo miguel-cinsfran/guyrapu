@@ -247,10 +247,10 @@ class TestFlujoInstalar(BaseInstalarObs):
         self.assertEqual(ventana.btn_accion.GetLabel(), "&Crear perfiles")
         self.assertEqual(
             self.anuncios[-2],
-            _("Abriendo OBS para comprobar que responde."))
+            _(instalar_obs.TEXTO_COMPROBANDO))
         self.assertEqual(
             self.anuncios.count(
-                _("Abriendo OBS para comprobar que responde.")), 1)
+                _(instalar_obs.TEXTO_COMPROBANDO)), 1)
         self.assertIn("listo", self.sonidos)
         self.assertIs(wx.Window.FindFocus(), ventana.btn_accion)
         with mock.patch("guyrapu.ui.obs_ventana.abrir_obs") as abrir:
