@@ -92,6 +92,9 @@ def redondo(gc, x, y, ancho, alto, radio, relleno=None, borde=None,
 
 def fondo_de(w):
     """El color de fondo del padre, saltándose los grupos con título."""
+    propio = getattr(w, "_fondo_grupo", None)
+    if propio is not None:
+        return propio
     padre = w.GetParent()
     while isinstance(padre, wx.RadioBox):
         padre = padre.GetParent()

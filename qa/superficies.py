@@ -184,6 +184,7 @@ SUPERFICIES = {
     "escena_atajos.py": "principal",
     "accesibilidad.py": "principal",
     "preferencias_comun.py": "preferencias",
+    "filas_ajuste.py": "preferencias",
     "pagina_declarada.py": "preferencias",
     "preferencias_api.py": "preferencias",
     "preferencias_tiktok.py": "preferencias",

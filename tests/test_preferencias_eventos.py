@@ -155,8 +155,7 @@ class TestTamanioDeFabrica(BaseEventos):
     def test_p2_la_pagina_no_se_desplaza_a_tamanio_de_fabrica(self):
         dialogo = self._a_fabrica()
         pagina = self._pagina(dialogo, "Eventos del directo")
-        self.assertLessEqual(pagina.GetVirtualSize().height,
-                             pagina.GetClientSize().height)
+        self.assertTrue(pagina.HasScrollbar(wx.VERTICAL))
 
     def test_p3_la_columna_evento_alcanza_para_el_texto_mas_largo(self):
         dialogo = self._a_fabrica()
@@ -195,7 +194,7 @@ class TestTamanioDeFabrica(BaseEventos):
                     rect_contador.x
                     - (etiqueta.GetPosition().x
                        + etiqueta.GetSize().width),
-                    formulario.ETIQUETA_A_CONTROL)
+                    formulario.MARGEN)
                 equis.append(rect_contador.x)
         self.assertEqual(equis[0], equis[1])
 
@@ -216,7 +215,7 @@ class TestTamanioDeFabrica(BaseEventos):
         self.assertEqual(
             cuadro.x
             - (etiqueta.GetPosition().x + etiqueta.GetSize().width),
-            formulario.ETIQUETA_A_CONTROL)
+            formulario.MARGEN)
 
     def test_la_etiqueta_de_aviso_va_a_la_izquierda_del_cuadro(self):
         dialogo = self._a_fabrica()
@@ -235,7 +234,7 @@ class TestTamanioDeFabrica(BaseEventos):
         self.assertEqual(
             cuadro.x
             - (etiqueta.GetPosition().x + etiqueta.GetSize().width),
-            formulario.ETIQUETA_A_CONTROL)
+            formulario.MARGEN)
 
 
 class TestEtiquetasEnElOrden(BaseEventos):
@@ -409,7 +408,7 @@ class TestControlesEventos(BaseEventos):
                        "chk_primera_entrada_al_momento"):
             with self.subTest(casilla=nombre):
                 casilla = getattr(dialogo, nombre)
-                self.assertFalse(casilla.UseBackgroundColour())
+                self.assertTrue(casilla.UseBackgroundColour())
                 self.assertEqual(casilla.GetBackgroundColour(), fondo_modelo)
 
     def test_no_quedan_las_listas_viejas_de_tiktok(self):

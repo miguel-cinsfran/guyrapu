@@ -144,9 +144,12 @@ class TestDisenoIA(unittest.TestCase):
         etiqueta = [h for h in panel.GetChildren()
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "&Proveedor:"][0]
+        rect = rect_visible(choice)
+        self.assertGreater(rect.x, etiqueta.GetPosition().x)
         self.assertEqual(
-            rect_visible(choice).y - (
-                etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
+            rect.x - (etiqueta.GetPosition().x
+                      + etiqueta.GetSize().width),
+            choice.FromDIP(16))
 
 
 class TestClaveConFormatoAjeno(unittest.TestCase):

@@ -47,7 +47,9 @@ class TestUmbralEnSizer(unittest.TestCase):
         return pagina_por_titulo(dialogo, "Cola de lectura")
 
     def _contenido(self, pagina):
-        return next(it.GetSizer() for it in pagina.GetSizer().GetChildren()
+        marco = next(it.GetSizer() for it in pagina.GetSizer().GetChildren()
+                     if it.GetSizer() is not None)
+        return next(it.GetSizer() for it in marco.GetChildren()
                     if it.GetSizer() is not None)
 
     def _item(self, pagina, control):
@@ -62,7 +64,16 @@ class TestUmbralEnSizer(unittest.TestCase):
         control = dialogo.sp_umbral_nombre
         exterior = getattr(control, "_marco_exterior",
                            control.GetContainingSizer())
-        self.assertIs(exterior, self._contenido(pagina))
+
+        def contiene(sizer, buscado):
+            if sizer is buscado:
+                return True
+            return any(
+                item.GetSizer() is not None
+                and contiene(item.GetSizer(), buscado)
+                for item in sizer.GetChildren())
+
+        self.assertTrue(contiene(self._contenido(pagina), exterior))
 
     def test_contador_con_los_mismos_margenes_que_tamanio_maximo(self):
         dialogo = self._dialogo()
@@ -70,8 +81,8 @@ class TestUmbralEnSizer(unittest.TestCase):
         for control in (dialogo.sp_cola_maxima, dialogo.sp_umbral_nombre):
             with self.subTest(control=control.GetName()):
                 item = self._item(pagina, control)
-                self.assertEqual(item.GetBorder(), 4)
-                self.assertTrue(item.GetFlag() & gui.wx.TOP)
+                self.assertEqual(item.GetBorder(), 16)
+                self.assertTrue(item.GetFlag() & gui.wx.LEFT)
 
 
 if __name__ == "__main__":

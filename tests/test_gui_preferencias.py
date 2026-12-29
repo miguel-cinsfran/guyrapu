@@ -664,9 +664,12 @@ class TestPaginaObsClips(unittest.TestCase):
         etiqueta = [h for h in panel.GetChildren()
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "C&lips:"][0]
+        rect = rect_visible(control)
+        self.assertGreater(rect.x, etiqueta.GetPosition().x)
         self.assertEqual(
-            rect_visible(control).y - (
-                etiqueta.GetPosition().y + etiqueta.GetSize().height), 4)
+            rect.x - (etiqueta.GetPosition().x
+                      + etiqueta.GetSize().width),
+            control.FromDIP(16))
 
     def test_activar_websocket_va_a_su_ancho_natural(self):
         pagina = self.transmision
@@ -1181,9 +1184,12 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
                 etiqueta = [h for h in pagina.GetChildren()
                             if isinstance(h, wx.StaticText)
                             and h.GetLabel() == texto][0]
+                rect = rect_visible(control)
+                self.assertGreater(rect.x, etiqueta.GetPosition().x)
                 self.assertEqual(
-                    rect_visible(control).y - (
-                        etiqueta.GetPosition().y + etiqueta.GetSize().height), 4)
+                    rect.x - (etiqueta.GetPosition().x
+                              + etiqueta.GetSize().width),
+                    control.FromDIP(16))
 
     def test_la_etiqueta_de_estado_separa_doce_de_la_nota_y_cuatro_de_la_lista(self):
         titulo = "Estado (F2)"
@@ -1317,11 +1323,14 @@ class TestTituloDeLasPaginas(unittest.TestCase):
                      if isinstance(h, wx.Control) and h is not titulo]
         primero = min(contenido,
                       key=lambda h: (h.GetPosition().y, h.GetPosition().x))
-        self.assertEqual(primero.GetPosition().x, formulario.MARGEN)
+        rect = rect_visible(primero)
+        from guyrapu.ui import filas_ajuste
         self.assertEqual(
-            primero.GetPosition().y -
-            (titulo.GetPosition().y + titulo.GetSize().height),
-            formulario.MARGEN)
+            rect.x, formulario.MARGEN + filas_ajuste.MARGEN
+            + filas_ajuste.ANCHO_ROTULO + filas_ajuste.MARGEN)
+        self.assertEqual(
+            rect.y - (titulo.GetPosition().y + titulo.GetSize().height),
+            formulario.MARGEN + filas_ajuste.MARGEN_FILA)
 
     def test_el_titulo_no_entra_en_el_tab_ni_cambia_el_nombre_de_los_controles(self):
         dialogo = self.dialogo

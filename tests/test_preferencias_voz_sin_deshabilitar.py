@@ -77,9 +77,12 @@ class TestListasDeVozSinDeshabilitar(unittest.TestCase):
         etiqueta = [h for h in panel.GetChildren()
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "Cl&ave de ElevenLabs:"][0]
+        rect = rect_visible(campo)
+        self.assertGreater(rect.x, etiqueta.GetPosition().x)
         self.assertEqual(
-            rect_visible(campo).y - (
-                etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
+            rect.x - (etiqueta.GetPosition().x
+                      + etiqueta.GetSize().width),
+            campo.FromDIP(16))
 
     def test_el_respaldo_de_elevenlabs_sin_voces_queda_habilitado(self):
         dialogo = self._dialogo({"motor": "elevenlabs"}, {"sapi": []})

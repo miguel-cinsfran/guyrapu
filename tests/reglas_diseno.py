@@ -16,6 +16,7 @@ PIEZAS = (
     "guyrapu/ui/acomodo_principal.py",
     "guyrapu/ui/voces_acomodo.py",
     "guyrapu/ui/formulario.py",
+    "guyrapu/ui/filas_ajuste.py",
     "guyrapu/ui/pagina_de_lista.py",
     "guyrapu/ui/botonera.py",
     "guyrapu/ui/deslizador.py",

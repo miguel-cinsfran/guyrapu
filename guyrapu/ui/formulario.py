@@ -38,6 +38,10 @@ ALTO_MAXIMO = 728
 
 def armar_pagina(panel, contenido):
     """Pone el contenido con el margen común y se lo da a la página."""
+    from guyrapu.ui import filas_ajuste
+    if filas_ajuste.activa(panel):
+        filas_ajuste.armar_pagina(panel, contenido)
+        return
     exterior = wx.BoxSizer(wx.VERTICAL)
     exterior.Add(contenido, 1, wx.EXPAND | wx.ALL, MARGEN)
     panel.SetSizer(exterior)
@@ -45,6 +49,19 @@ def armar_pagina(panel, contenido):
 
 def agregar_fila(sizer, rotulo, control, *, expandir=True, numerico=False):
     """Agrega el rótulo y su control, ya creados en ese orden, con el ritmo común."""
+    from guyrapu.ui import filas_ajuste
+    if isinstance(control, wx.Window):
+        panel = control.GetParent()
+        if filas_ajuste.activa(panel):
+            if filas_ajuste.agregar_fila(
+                    sizer, rotulo, control, expandir=expandir,
+                    numerico=numerico):
+                return
+            filas_ajuste.marcar_ajena(panel, sizer)
+    else:
+        panel = filas_ajuste.panel_de(sizer)
+        if panel is not None and filas_ajuste.activa(panel):
+            filas_ajuste.marcar_ajena(panel, sizer)
     alto = CONTROL_A_ETIQUETA if sizer.GetChildren() else 0
     if rotulo is not None:
         sizer.Add(rotulo, 0, wx.TOP, alto)
@@ -96,6 +113,9 @@ def agregar_par(sizer, primero, segundo):
 
 def agregar_lista(sizer, rotulo, lista):
     """Agrega el rótulo y la lista, que toma el alto libre, con el ritmo común."""
+    from guyrapu.ui import filas_ajuste
+    if filas_ajuste.activa(lista.GetParent()):
+        filas_ajuste.marcar_ajena(lista.GetParent(), sizer)
     alto = CONTROL_A_ETIQUETA if sizer.GetChildren() else 0
     sizer.Add(rotulo, 0, wx.TOP, alto)
     sizer.Add(lista, 1, wx.EXPAND | wx.TOP, ETIQUETA_A_CONTROL)
@@ -103,6 +123,12 @@ def agregar_lista(sizer, rotulo, lista):
 
 def agregar_bloque(sizer, bloque, *, junto=False):
     """Agrega un sizer o una ventana a lo ancho, con el hueco común arriba."""
+    from guyrapu.ui import filas_ajuste
+    panel = filas_ajuste.panel_de(bloque)
+    if panel is not None and filas_ajuste.activa(panel):
+        if filas_ajuste.agregar_bloque(sizer, bloque):
+            return
+        filas_ajuste.marcar_ajena(panel, sizer)
     hueco = ETIQUETA_A_CONTROL if junto else CONTROL_A_ETIQUETA
     alto = hueco if sizer.GetChildren() else 0
     sizer.Add(bloque, 0, wx.EXPAND | wx.TOP, alto)
@@ -110,6 +136,9 @@ def agregar_bloque(sizer, bloque, *, junto=False):
 
 def agregar_nota(sizer, nota):
     """Agrega el texto que acompaña al control de arriba, a lo ancho."""
+    from guyrapu.ui import filas_ajuste
+    if filas_ajuste.activa(nota.GetParent()):
+        filas_ajuste.marcar_ajena(nota.GetParent(), sizer)
     sizer.Add(nota, 0, wx.EXPAND | wx.TOP, ETIQUETA_A_CONTROL)
 
 
@@ -126,15 +155,27 @@ def agregar_seccion(columna, panel, titulo):
     rotulo = wx.StaticText(panel, label=titulo, name=titulo)
     setattr(rotulo, _MARCA_TITULO, True)
     tema._titulo(rotulo)
+    interior = wx.BoxSizer(wx.VERTICAL)
+    from guyrapu.ui import filas_ajuste
+    if filas_ajuste.activa(panel):
+        return filas_ajuste.agregar_seccion(
+            columna, panel, titulo, rotulo, interior)
     alto = ANTES_DE_TITULO if columna.GetChildren() else 0
     columna.Add(rotulo, 0, wx.EXPAND | wx.TOP, alto)
-    interior = wx.BoxSizer(wx.VERTICAL)
     columna.Add(interior, 0, wx.EXPAND | wx.TOP, ETIQUETA_A_CONTROL)
     return interior
 
 
 def agregar_casillas(sizer, casillas):
     """Casillas seguidas, en dos columnas y con el hueco común."""
+    casillas = tuple(casillas)
+    from guyrapu.ui import filas_ajuste
+    if casillas:
+        panel = casillas[0].GetParent()
+        if filas_ajuste.activa(panel):
+            if filas_ajuste.agregar_casillas(sizer, casillas):
+                return
+            filas_ajuste.marcar_ajena(panel, sizer)
     columnas = 1 if len(casillas) == 1 else 2
     grilla = wx.GridSizer(0, columnas, ENTRE_CASILLAS, ENTRE_CASILLAS)
     for casilla in casillas:
@@ -145,6 +186,11 @@ def agregar_casillas(sizer, casillas):
 
 def agregar_pie(contenido, botones):
     """Botones abajo a la derecha, del mismo ancho y con el hueco común."""
+    from guyrapu.ui import filas_ajuste
+    if botones:
+        panel = botones[0].GetParent()
+        if filas_ajuste.activa(panel):
+            filas_ajuste.marcar_ajena(panel, contenido)
     ancho = max([ANCHO_MINIMO_BOTON]
                 + [boton.GetBestSize().GetWidth() for boton in botones])
     grupo = (tuple(botones), tuple(boton.GetLabel() for boton in botones))

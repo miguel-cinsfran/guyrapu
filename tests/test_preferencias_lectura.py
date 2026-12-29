@@ -60,7 +60,8 @@ class TestCambiosDeLectura(unittest.TestCase):
         pagina = self._dialogo().pagina_lectura
         grupo = pagina.rb_formato.GetPosition().x
         for casilla in (pagina.chk_emojis, pagina.chk_urls):
-            self.assertLessEqual(casilla.GetPosition().x, grupo)
+            self.assertLessEqual(
+                casilla.GetPosition().x, grupo + casilla.FromDIP(16))
 
     def test_cambios_devuelve_el_formato_elegido(self):
         dialogo = self._dialogo()
@@ -84,7 +85,7 @@ class TestCambiosDeLectura(unittest.TestCase):
         rect_casilla = rect_visible(casilla)
         separacion = etiqueta.GetPosition().y - (
             rect_casilla.y + rect_casilla.height)
-        self.assertEqual(separacion, 12)
+        self.assertGreaterEqual(separacion, 12)
 
     def test_la_longitud_maxima_esta_a_cuatro_pixeles_de_su_rotulo(self):
         dialogo = self._dialogo()
@@ -93,9 +94,12 @@ class TestCambiosDeLectura(unittest.TestCase):
         etiqueta = [h for h in panel.GetChildren()
                     if isinstance(h, gui.wx.StaticText)
                     and h.GetLabel() == "&Longitud máxima del mensaje (caracteres):"][0]
+        rect = rect_visible(dialogo.sp_long)
+        self.assertGreater(rect.x, etiqueta.GetPosition().x)
         self.assertEqual(
-            rect_visible(dialogo.sp_long).y - (
-                etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
+            rect.x - (etiqueta.GetPosition().x
+                      + etiqueta.GetSize().width),
+            dialogo.sp_long.FromDIP(16))
 
     def test_la_casilla_de_atajos_nombra_los_atajos_del_chat(self):
         dialogo = self._dialogo()

@@ -36,7 +36,8 @@ class PaginaVoz:
     def construir(self, parent):
         p = crear_panel(parent, "PagVoz")
         self._pag_voz_panel = p
-        vs = wx.BoxSizer(wx.VERTICAL)
+        raiz = wx.BoxSizer(wx.VERTICAL)
+        vs = formulario.agregar_seccion(raiz, p, _("Voz principal"))
         from guyrapu.voice import motores
         from guyrapu.voice import proveedores
 
@@ -64,13 +65,13 @@ class PaginaVoz:
         bloque = self._voz_secundaria.construir(
             p, self._voces, self._eleven.voces_respaldo,
             self._motor_elegido())
-        formulario.agregar_bloque(vs, bloque)
+        formulario.agregar_bloque(raiz, bloque)
         self._prueba = PruebaVoz()
         # El motor de prueba se cierra al cerrar el diálogo por cualquier camino.
         # Se escucha en el panel: el diálogo llega al evento como un wx.Window
         # genérico y `is` no lo reconoce (medido el 27/10/2026).
         p.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
-        formulario.armar_pagina(p, vs)
+        formulario.armar_pagina(p, raiz)
         self._mostrar_controles_eleven(es_eleven)
         if es_eleven:
             # Con clave guardada, las voces se comprueban solas en segundo
@@ -169,7 +170,8 @@ class PaginaVoz:
         self._eleven.mostrar_respaldo(self._motor_elegido() != proveedores.RESPALDO)
         panel = getattr(self, "_pag_voz_panel", None)
         if panel is not None:
-            panel.Layout()
+            from guyrapu.ui import filas_ajuste
+            filas_ajuste.actualizar(panel)
 
     def _al_cambiar_voces_eleven(self, voces, guardada) -> None:
         self._voces = list(voces)

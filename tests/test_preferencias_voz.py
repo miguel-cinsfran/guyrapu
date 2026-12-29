@@ -124,9 +124,12 @@ class TestSalidaDeVoz(unittest.TestCase):
         etiqueta = [h for h in panel.GetChildren()
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "&Motor de voz:"][0]
+        control = rect_visible(dialogo.pagina_voz.cho_motor)
+        self.assertGreater(control.x, etiqueta.GetPosition().x)
         self.assertEqual(
-            rect_visible(dialogo.pagina_voz.cho_motor).y - (
-                etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
+            control.x - (etiqueta.GetPosition().x
+                         + etiqueta.GetSize().width),
+            dialogo.pagina_voz.cho_motor.FromDIP(16))
 
 
 

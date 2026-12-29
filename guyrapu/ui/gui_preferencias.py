@@ -25,7 +25,7 @@ from guyrapu.ui import gui_aplicar_preferencias
 from guyrapu.voice import sound_player as _snd
 from guyrapu.ui.gui import _T, _tc, nombre_accesible
 from guyrapu.ui.libro_perezoso import LibroPerezoso
-from guyrapu.ui import paleta
+from guyrapu.ui import paleta, tema
 from guyrapu.ui.preferencias_comun import (
     ajustar_ancho_categorias, alto_minimo_de_preferencias, armar_dialogo,
     poner_titulo)
@@ -38,6 +38,7 @@ from guyrapu.ui.preferencias_guy import OPCIONES_GUY
 from guyrapu.ui.preferencias_cola import OPCIONES_COLA
 from guyrapu.ui.preferencias_conexion import OPCIONES_CONEXION
 from guyrapu.ui.preferencias_reproductor import OPCIONES_REPRODUCTOR
+from guyrapu.ui.skin import lienzo
 from guyrapu.ui.skin.columna import PieDeColumna
 
 logger = diagnostico.obtener_logger(__name__)
@@ -144,10 +145,20 @@ class PreferenciasDialog(wx.Dialog):
         vs.Add(abajo, 0, wx.EXPAND)
 
         armar_dialogo(self, panel, vs)
+        lienzo.lienzo(panel, self._pintar_separador)
         btn_guardar.Bind(wx.EVT_BUTTON, self._on_guardar)
         self._cargar_opciones_simples()
         self._perezoso = perezosa
         self.lista_categorias.SetFocus()
+
+    def _pintar_separador(self, _dc, gc, tamano):
+        if tema.ALTO_CONTRASTE:
+            return
+        y = self.nb.GetPosition().y + self.nb.GetSize().height
+        if y <= 0:
+            return
+        gc.SetPen(wx.Pen(_T.edge, self.FromDIP(1)))
+        gc.StrokeLine(0, y, tamano.x, y)
 
     def _entradas(self):
         return entradas_preferencias.entradas(self)

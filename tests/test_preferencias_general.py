@@ -339,9 +339,12 @@ class TestRitmoDeLaPagina(unittest.TestCase):
         etiqueta = [h for h in panel.GetChildren()
                     if isinstance(h, gui.wx.StaticText)
                     and h.GetLabel() == "Idi&oma:"][0]
+        rect = rect_visible(control)
+        self.assertGreater(rect.x, etiqueta.GetPosition().x)
         self.assertEqual(
-            rect_visible(control).y - (
-                etiqueta.GetPosition().y + etiqueta.GetSize().height), 4)
+            rect.x - (etiqueta.GetPosition().x
+                      + etiqueta.GetSize().width),
+            control.FromDIP(16))
 
     def test_restablecer_preferencias_va_a_su_ancho_natural(self):
         dialogo = self._dialogo()

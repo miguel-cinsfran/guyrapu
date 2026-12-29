@@ -149,7 +149,7 @@ def _preferencias(datos):
 
     (datos.carpeta / "config.ini").write_text(config._CONFIG_FALLBACK,
                                               encoding="utf-8")
-    _parche(datos, motores, "listar_voces", return_value=[])
+    _parche(datos, motores, "listar_voces", return_value=["Valentina", "Mateo", "Lucía"])
     _parche(datos, preferencias_ia_clave.claves, "leer", return_value="")
     _parche(datos, preferencias_ia.catalogo, "cargar", return_value={
         "version": catalogo.VERSION, "fecha": None, "proveedores": {}})

@@ -90,6 +90,8 @@ def _registrar_marco(padre) -> None:
 
     def pintar_marcos(dc) -> None:
         gc = wx.GraphicsContext.Create(dc)
+        from guyrapu.ui import filas_ajuste
+        filas_ajuste.pintar(padre, gc)
         for control, dx, dy in padre._marcos:
             if not lienzo.sigue(control) or not control.IsShown():
                 continue
@@ -212,11 +214,33 @@ def medir_campo(w) -> None:
         _fallo(w, "el cuadro de texto", exc)
 
 
+def _medir_rotulo_fila(w) -> None:
+    ancho = w.FromDIP(w._ancho_fila)
+    dc = wx.ClientDC(w)
+    dc.SetFont(w.GetFont())
+    palabras = wx.Control.RemoveMnemonics(w.GetLabel()).split()
+    lineas, actual = 1, ""
+    for palabra in palabras:
+        prueba = f"{actual} {palabra}".strip()
+        if actual and dc.GetTextExtent(prueba).width > ancho:
+            lineas += 1
+            actual = palabra
+        else:
+            actual = prueba
+    alto_linea = max(w.GetCharHeight(), dc.GetTextExtent("Ag").height)
+    alto = lineas * alto_linea + w.FromDIP(4)
+    w.SetMinSize((ancho, alto))
+    w.SetMaxSize((ancho, alto))
+
+
 def medir_rotulo(w) -> None:
     """La letra nueva de un rótulo y el ancho mínimo que hace entrar su texto."""
     w.SetFont(_fuente_de(w))
     w.InvalidateBestSize()
     if w is getattr(w.GetTopLevelParent(), "lbl_tipo", None):
+        return
+    if getattr(w, "_ancho_fila", None) is not None:
+        _medir_rotulo_fila(w)
         return
     minimo = w.GetMinSize()
     if minimo.x <= 0:

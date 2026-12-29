@@ -100,10 +100,14 @@ class TestDisenoDeLosCampos(unittest.TestCase):
             with self.subTest(campo=campo.GetName()):
                 rotulo = self._rotulo(panel, texto)
                 rect = rect_visible(campo)
-                self.assertEqual(rotulo.GetPosition().x, rect.x)
-                self.assertLessEqual(
-                    rotulo.GetPosition().y + rotulo.GetSize().height,
-                    rect.y + 1)
+                self.assertGreater(rect.x, rotulo.GetPosition().x)
+                self.assertEqual(
+                    rect.x - (rotulo.GetPosition().x
+                              + rotulo.GetSize().width),
+                    campo.FromDIP(16))
+                self.assertLess(rotulo.GetPosition().y, rect.y + rect.height)
+                self.assertGreater(
+                    rotulo.GetPosition().y + rotulo.GetSize().height, rect.y)
 
     def test_los_campos_ocupan_el_ancho_de_la_pagina(self):
         dialogo = self._dialogo()
@@ -112,12 +116,17 @@ class TestDisenoDeLosCampos(unittest.TestCase):
         self._medir(panel)
         ancho = panel.GetClientSize().width
         self.assertGreater(ancho, 100)
+        from guyrapu.ui import filas_ajuste
+        barra = wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X)
         for campo in (pagina.txt_api, pagina.txt_cid, pagina.txt_secret):
             with self.subTest(campo=campo.GetName()):
                 rect = rect_visible(campo)
-                self.assertEqual(rect.x, formulario.MARGEN)
-                self.assertEqual(ancho - (rect.x + rect.width),
-                                 formulario.MARGEN)
+                self.assertEqual(
+                    rect.x, formulario.MARGEN + filas_ajuste.MARGEN
+                    + filas_ajuste.ANCHO_ROTULO + filas_ajuste.MARGEN)
+                self.assertEqual(
+                    ancho - (rect.x + rect.width),
+                    formulario.MARGEN + filas_ajuste.MARGEN + barra)
 
     def test_la_clave_esta_a_cuatro_pixeles_de_su_rotulo(self):
         dialogo = self._dialogo()
@@ -125,9 +134,11 @@ class TestDisenoDeLosCampos(unittest.TestCase):
         campo = dialogo.pagina_api.txt_api
         self._medir(panel)
         rotulo = self._rotulo(panel, "Clave de API")
+        rect = rect_visible(campo)
         self.assertEqual(
-            rect_visible(campo).y - (
-                rotulo.GetPosition().y + rotulo.GetSize().height), 4)
+            rect.x - (rotulo.GetPosition().x
+                      + rotulo.GetSize().width),
+            campo.FromDIP(16))
 
     def test_guardar_claves_va_a_su_ancho_natural(self):
         dialogo = self._dialogo()

@@ -67,9 +67,12 @@ class TestPaginaCamara(unittest.TestCase):
         etiqueta = [h for h in panel.GetChildren()
                     if isinstance(h, preferencias_camara.wx.StaticText)
                     and h.GetLabel() == "Cá&mara de OBS:"][0]
+        rect = rect_visible(lista)
+        self.assertGreater(rect.x, etiqueta.GetPosition().x)
         self.assertEqual(
-            rect_visible(lista).y - (
-                etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
+            rect.x - (etiqueta.GetPosition().x
+                      + etiqueta.GetSize().width),
+            lista.FromDIP(16))
 
     def test_la_lista_conserva_el_timbre_guardado(self):
         dialogo = self._dialogo({"guia_timbre": "calido"})

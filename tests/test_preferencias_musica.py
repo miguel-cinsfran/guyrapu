@@ -73,9 +73,12 @@ class TestPseudoMusica(unittest.TestCase):
         etiqueta = [h for h in panel.GetChildren()
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == "&Fundido entre canciones, en segundos:"][0]
+        rect = rect_visible(dialogo.sp_musica_cruce)
+        self.assertGreater(rect.x, etiqueta.GetPosition().x)
         self.assertEqual(
-            rect_visible(dialogo.sp_musica_cruce).y - (
-                etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
+            rect.x - (etiqueta.GetPosition().x
+                      + etiqueta.GetSize().width),
+            dialogo.sp_musica_cruce.FromDIP(16))
 
     def test_las_casillas_de_atenuacion_salen_del_registro_y_se_guardan(self):
         dialogo = self._dialogo()

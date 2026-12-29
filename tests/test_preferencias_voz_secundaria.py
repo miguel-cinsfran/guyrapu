@@ -284,9 +284,12 @@ class TestBloqueVozSecundaria(unittest.TestCase):
         etiqueta = [h for h in panel.GetChildren()
                     if isinstance(h, gui.wx.StaticText)
                     and h.GetLabel() == "Motor de vo&z:"][0]
+        rect = rect_visible(choice)
+        self.assertGreater(rect.x, etiqueta.GetPosition().x)
         self.assertEqual(
-            rect_visible(choice).y - (
-                etiqueta.GetPosition().y + etiqueta.GetSize().GetHeight()), 4)
+            rect.x - (etiqueta.GetPosition().x
+                      + etiqueta.GetSize().width),
+            choice.FromDIP(16))
 
     def test_el_orden_de_tab_del_grupo(self):
         bloque = self._bloque(self.pagina)

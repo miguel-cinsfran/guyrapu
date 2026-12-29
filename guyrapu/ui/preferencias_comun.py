@@ -86,6 +86,8 @@ def crear_panel(parent, name):
     p.SetScrollRate(0, 20)
     p.SetBackgroundColour(_T.bg)
     p.SetForegroundColour(_T.text)
+    from guyrapu.ui import filas_ajuste
+    filas_ajuste.declarar(p)
     return p
 
 
@@ -131,15 +133,30 @@ def fila_horizontal(controles, borde=4):
     return fila
 
 
-def mostrar_fila(fila, visible, foco):
-    for hijo in fila.GetChildren():
+def _ventanas_de(sizer):
+    for hijo in sizer.GetChildren():
         ventana = hijo.GetWindow()
-        if ventana is None:
-            continue
+        if ventana is not None:
+            yield ventana
+        elif hijo.GetSizer() is not None:
+            yield from _ventanas_de(hijo.GetSizer())
+
+
+def mostrar_fila(fila, visible, foco):
+    ventanas = list(getattr(fila, "_ventanas_filas_ajuste", ()))
+    if not ventanas:
+        ventanas = list(_ventanas_de(fila))
+    paneles = set()
+    for ventana in ventanas:
         if not visible and ventana.HasFocus():
             foco.SetFocus()
+        ventana.Show(visible)
         fila.Show(ventana, visible)
+        paneles.add(ventana.GetParent())
     fila.Layout()
+    from guyrapu.ui import filas_ajuste
+    for panel in paneles:
+        filas_ajuste.actualizar(panel)
 
 
 def mostrar_control(control, visible, foco):

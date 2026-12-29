@@ -2258,7 +2258,8 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
         esperados = ["Motor de voz", "Voz principal", "Velocidad de la voz",
                      "Volumen de la voz", "Tono de la voz", "Probar voz"]
         orden = [h.GetName() for h in pagina.GetChildren()
-                 if h.GetName() in esperados]
+                 if not isinstance(h, gui.wx.StaticText)
+                 and h.GetName() in esperados]
         self.assertEqual(orden, esperados)
         for control in (dialogo.pagina_voz.sp_velocidad,
                         dialogo.pagina_voz.sp_volumen,

@@ -66,7 +66,9 @@ class TestAtajosSinTextosSinEnvolver(unittest.TestCase):
 
     def test_la_nota_deja_el_hueco_comun_de_cuatro_pixeles(self):
         pagina = self._pagina(self._dialogo())
-        contenido = next(it.GetSizer() for it in pagina.GetSizer().GetChildren()
+        marco = next(it.GetSizer() for it in pagina.GetSizer().GetChildren()
+                     if it.GetSizer() is not None)
+        contenido = next(it.GetSizer() for it in marco.GetChildren()
                          if it.GetSizer() is not None)
         item = next(it for it in contenido.GetChildren()
                     if it.GetWindow() is not None

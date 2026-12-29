@@ -194,6 +194,8 @@ class BloqueVozSecundaria:
     def mostrar_respaldo(self, visible: bool) -> None:
         self.lbl_respaldo.Show(visible)
         self.cho_respaldo.Show(visible)
+        from guyrapu.ui import filas_ajuste
+        filas_ajuste.actualizar(self.cho_respaldo.GetParent())
 
     def datos_de_prueba(self):
         """La voz elegida (vacía es la principal), la velocidad y el volumen."""
