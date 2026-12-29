@@ -14,12 +14,17 @@ from ctypes import wintypes
 
 GW_HWNDPREV = 3
 GWL_STYLE = -16
+GA_PARENT = 1
+_ROLES_SIN_VOZ = (9, 10)
 BS_TIPOMASCARA = 0x0F
 BS_GROUPBOX = 0x07
 
 _USUARIO = ctypes.WinDLL("user32", use_last_error=True)
 _USUARIO.GetWindow.argtypes = [wintypes.HWND, wintypes.UINT]
 _USUARIO.GetWindow.restype = wintypes.HWND
+_USUARIO.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+_USUARIO.GetAncestor.restype = wintypes.HWND
+_USUARIO.GetDesktopWindow.restype = wintypes.HWND
 _USUARIO.GetClassNameW.argtypes = [
     wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
 _USUARIO.GetClassNameW.restype = ctypes.c_int
@@ -84,6 +89,22 @@ def grupo_de(hwnd) -> str:
     return ""
 
 
+def contenedores_de(hwnd, leer) -> list:
+    """Rol y nombre de las ventanas que encierran al control, de afuera
+    hacia adentro, sin las que NVDA calla (ventana y cliente).
+
+    `leer(hwnd)` da las propiedades MSAA de una ventana."""
+    cadena = []
+    escritorio = _USUARIO.GetDesktopWindow()
+    padre = _USUARIO.GetAncestor(hwnd, GA_PARENT) if hwnd else None
+    while padre and padre != escritorio:
+        datos = leer(padre)
+        if datos.get("rol") not in _ROLES_SIN_VOZ:
+            cadena.insert(0, (datos.get("rol"), datos.get("nombre")))
+        padre = _USUARIO.GetAncestor(padre, GA_PARENT)
+    return cadena
+
+
 def visible(control) -> bool:
     while control is not None:
         if not control.IsShown():
@@ -140,3 +161,21 @@ def leer_cuadro(ventana) -> dict:
 
     recorrer(ventana)
     return {"titulo": titulo_de(ventana), "textos": textos}
+
+
+def linea_cuadro(cuadro, valor_variable, normalizar) -> str:
+    """El primer renglón de la ficha."""
+    datos = cuadro or {}
+    titulo = normalizar(datos.get("titulo"))
+    textos = []
+    for item in datos.get("textos") or ():
+        if isinstance(item, dict):
+            if item.get("nombre") in valor_variable:
+                continue
+            texto = item.get("texto")
+        else:
+            texto = item
+        if texto in valor_variable:
+            continue
+        textos.append(normalizar(texto))
+    return f"cuadro titulo={titulo!r} textos={textos!r}"

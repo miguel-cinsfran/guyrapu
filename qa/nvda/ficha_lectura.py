@@ -160,13 +160,19 @@ def _elegido_desplegable(accesible):
 def _vacio() -> dict:
     return {"nombre": "", "rol": "", "estados": [], "valor": "",
             "descripcion": "", "atajo": "", "grupo": "",
-            "elegido": None}
+            "dentro_de": [], "elegido": None}
+
+
+def _propiedades_de(hwnd) -> dict:
+    try: return _leer_propiedades(_obtener_accesible(hwnd))
+    except Exception: return {}
 
 
 def leer_msaa(hwnd) -> dict:
     """Lo que MSAA entrega del objeto cliente de una ventana."""
     datos = _vacio()
     datos["grupo"] = ficha_contorno.grupo_de(hwnd)
+    datos["dentro_de"] = ficha_contorno.contenedores_de(hwnd, _propiedades_de)
     try:
         accesible = _obtener_accesible(hwnd)
     except Exception:
@@ -220,6 +226,9 @@ def renglon(parada, valor_variable=(), valores=()) -> str:
         f"fase={parada.get('fase')} nombre={nombre!r} rol={rol!r} "
         f"estados={_estados(parada.get('estados'))!r} valor={valor!r} "
         f"descripcion={descripcion!r} atajo={atajo!r} grupo={grupo!r}")
+    dentro = [(rol_c, _normalizar(nombre_c, valores))
+              for rol_c, nombre_c in parada.get("dentro_de") or ()]
+    linea += f" dentro_de={dentro!r}"
     elegido = parada.get("elegido")
     if elegido:
         nombre_e = _normalizar(elegido.get("nombre"), valores)
@@ -231,27 +240,11 @@ def renglon(parada, valor_variable=(), valores=()) -> str:
     return linea
 
 
-def _linea_cuadro(cuadro, valor_variable, valores) -> str:
-    datos = cuadro or {}
-    titulo = _normalizar(datos.get("titulo"), valores)
-    textos = []
-    for item in datos.get("textos") or ():
-        if isinstance(item, dict):
-            if item.get("nombre") in valor_variable:
-                continue
-            texto = item.get("texto")
-        else:
-            texto = item
-        if texto in valor_variable:
-            continue
-        textos.append(_normalizar(texto, valores))
-    return f"cuadro titulo={titulo!r} textos={textos!r}"
-
-
 def texto(cuadro, paradas, valor_variable=()) -> str:
     """La ficha entera: cabecera, un renglón por parada y salto final."""
     valores = valores_de_la_pc.calcular()
-    lineas = [_linea_cuadro(cuadro, valor_variable, valores)]
+    lineas = [ficha_contorno.linea_cuadro(
+        cuadro, valor_variable, lambda valor: _normalizar(valor, valores))]
     lineas.extend(renglon(parada, valor_variable, valores)
                   for parada in paradas)
     return "\n".join(lineas) + "\n"

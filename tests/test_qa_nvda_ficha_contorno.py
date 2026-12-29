@@ -119,6 +119,21 @@ class TestContorno(unittest.TestCase):
         self.assertEqual(ficha_contorno.grupo_de(control),
                          "Recuadro cercano")
 
+    def test_el_contenedor_con_nombre_propio_sale_en_el_renglon(self):
+        class Barra(wx.Accessible):
+            def GetName(self, _hijo):
+                return wx.ACC_OK, "Secciones"
+
+            def GetRole(self, _hijo):
+                return wx.ACC_OK, wx.ROLE_SYSTEM_TOOLBAR
+
+        panel = wx.Panel(self.marco)
+        accesible = Barra()
+        panel.SetAccessible(accesible)
+        boton = wx.Button(wx.Panel(panel), label="Uno")
+        linea = ficha_lectura.renglon(ficha_lectura.leer_control(boton))
+        self.assertIn("dentro_de=[(22, 'Secciones')]", linea)
+
     def test_un_recuadro_oculto_no_cuenta(self):
         grupo = self._hijo("Recuadro oculto", 20, 20, 300, 120,
                            grupo=True)
