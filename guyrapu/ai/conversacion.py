@@ -27,6 +27,9 @@ PREGUNTA_INICIAL = N_("Revisa esta captura de la transmisión como si fueras "
 CORTA = "corta"
 MEDIA = "media"
 LARGA = "larga"
+TIPO_CAPTURA = "captura"
+TIPO_PREGUNTA = "pregunta"
+TIPO_RESPUESTA = "respuesta"
 
 # Traductores: lo que Guyrapu muestra en el vídeo; {texto} es el de la pieza.
 MOSTRANDO = N_("Guyrapu está mostrando en el vídeo: {texto}.")
@@ -99,6 +102,7 @@ class Conversacion:
         self.sesion = str(uuid.uuid4())
         self.mensajes = []
         self.filas = []
+        self.partes = []
         self._pendiente = None
 
     def agregar_captura(self, imagen, fuente, hora):
@@ -109,11 +113,13 @@ class Conversacion:
             for i in range(len(self.filas) - 1, -1, -1):
                 if self.filas[i] == anterior:
                     del self.filas[i]
+                    del self.partes[i]
                     break
         self._pendiente = _Pendiente(imagen, fuente, hora)
         # Traductores: fila del historial; {fuente} es OBS o TikTok y {hora} la hora.
         self.filas.append(_("Captura: {fuente}, {hora}").format(
             fuente=fuente, hora=hora))
+        self.partes.append((TIPO_CAPTURA, f"{fuente}, {hora}"))
 
     def hay_captura(self):
         if self._pendiente is not None:
@@ -144,10 +150,13 @@ class Conversacion:
         # Traductores: filas del historial; {texto} es lo escrito o respondido.
         self.filas.append(_("Pregunta: {texto}").format(texto=texto_enviado))
         self.filas.append(_("Respuesta: {texto}").format(texto=respuesta))
+        self.partes.append((TIPO_PREGUNTA, texto_enviado))
+        self.partes.append((TIPO_RESPUESTA, respuesta))
         self._pendiente = None
 
     def nueva(self):
         self.sesion = str(uuid.uuid4())
         self.mensajes = []
         self.filas = []
+        self.partes = []
         self._pendiente = None

@@ -16,9 +16,10 @@ from guyrapu.core import historial
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui.accesibilidad import (
     anunciar, enlazar_anuncio_de_pestana, nombre_accesible)
-from guyrapu.ui import ayuda_manual, boton_motivo, fila_historial, paleta
+from guyrapu.ui import (
+    ayuda_manual, boton_motivo, fila_historial, formulario, paleta, tema)
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.skin import filas
+from guyrapu.ui.skin import filas, letra, vacio
 from guyrapu.ui.tema import _T, _pintar
 
 logger = diagnostico.obtener_logger(__name__)
@@ -40,9 +41,14 @@ class HistorialDialog(wx.Dialog):
         self._ruta = ruta
         self._on_conectar = on_conectar
         self._lista = historial.cargar(ruta)
+        self._ancho_nota = None
         self._build_ui()
+        self.Bind(wx.EVT_SIZE, self._al_redimensionar)
         ayuda_manual.enlazar(self, "descargas")
+        self._ajustar_nota()
         paleta.pintar_ventana(self)
+        self._ancho_nota = None
+        self._ajustar_nota()
         self.Centre()
         wx.CallAfter(self._listas["youtube"].SetFocus)
 
@@ -50,13 +56,13 @@ class HistorialDialog(wx.Dialog):
         panel = wx.Panel(self, name="PanelHistorial")
         vs = wx.BoxSizer(wx.VERTICAL)
 
-        nota = wx.StaticText(panel, name="NotaHistorial", label=_(
+        self._nota_texto = _(
             "Un directo de YouTube terminado no se vuelve a abrir. Uno de "
-            "TikTok, solo si la cuenta está en directo."))
-        _pintar(nota, fg=_T.dim)
-        # 520 deja el texto dentro de los 760 px del cuadro al crecer la letra.
-        nota.Wrap(520)
-        vs.Add(nota, 0, wx.ALL, 10)
+            "TikTok, solo si la cuenta está en directo.")
+        self._nota = wx.StaticText(
+            panel, name="NotaHistorial", label=self._nota_texto)
+        _pintar(self._nota, fg=_T.dim)
+        vs.Add(self._nota, 0, wx.ALL, 10)
 
         self.nb = wx.Notebook(panel, name="PestanasHistorial")
         self._listas: dict[str, wx.ListBox] = {}
@@ -69,16 +75,40 @@ class HistorialDialog(wx.Dialog):
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.btn_conectar = wx.Button(panel, label=_("&Conectar"), name="ConectarHistorial")
         self.btn_quitar   = wx.Button(panel, label=_("E&liminar"), name="QuitarHistorial")
-        btn_cerrar        = wx.Button(panel, wx.ID_CANCEL, _("C&errar"), name="CerrarHistorial")
-        for b in (self.btn_conectar, self.btn_quitar, btn_cerrar):
-            row.Add(b, 0, wx.RIGHT, 6)
-        vs.Add(row, 0, wx.ALIGN_RIGHT | wx.ALL, 10)
+        self.btn_cerrar   = wx.Button(panel, wx.ID_CANCEL, _("C&errar"), name="CerrarHistorial")
+        row.Add(self.btn_quitar, 0, wx.RIGHT, 6)
+        row.AddStretchSpacer(1)
+        row.Add(self.btn_conectar, 0)
+        row.AddSpacer(formulario.ENTRE_BOTONES)
+        row.Add(self.btn_cerrar, 0)
+        vs.Add(row, 0, wx.EXPAND | wx.ALL, 10)
 
         panel.SetSizer(vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        self.SetSizer(marco)
+        tema.boton_principal(self.btn_conectar)
+        tema.boton_peligro(self.btn_quitar)
         self.btn_conectar.Bind(wx.EVT_BUTTON, lambda e: self._conectar())
         self.btn_quitar.Bind(wx.EVT_BUTTON, lambda e: self._quitar())
 
         self._poblar()
+
+    def _al_redimensionar(self, evento):
+        evento.Skip()
+        self._ajustar_nota()
+
+    def _ajustar_nota(self):
+        self._nota.SetFont(letra.fuente(16))
+        ancho = (self.GetClientSize().width
+                 - 2 * self.FromDIP(10) - self.FromDIP(2))
+        if ancho <= 0 or ancho == self._ancho_nota:
+            return
+        self._ancho_nota = ancho
+        dc = wx.ClientDC(self._nota)
+        dc.SetFont(self._nota.GetFont())
+        self._nota.SetLabel(
+            "\n".join(vacio.envolver(dc, self._nota_texto, ancho)))
 
     def _crear_pagina(self, titulo, plat):
         """La pestaña de una plataforma y su lista, ya enlazada."""

@@ -26,6 +26,10 @@ MUESTRAS = []
 SIN_MUESTRA = {}
 
 
+def _parche(datos, modulo, nombre, *args, **kwargs):
+    datos.pila.enter_context(mock.patch.object(modulo, nombre, *args, **kwargs))
+
+
 def _registrar(nombre, clase, variante, armar):
     MUESTRAS.append((nombre, clase, variante, armar))
 
@@ -113,8 +117,7 @@ def _principal(datos, con_chat=False):
     datos.pila.enter_context(mock.patch.object(gui.diagnostico, "crear_hilo"))
     # Las teclas globales son de toda la sesión de Windows: no se le toman a
     # quien esté usando la PC.
-    datos.pila.enter_context(mock.patch.object(
-        gui.VentanaPrincipal, "RegisterHotKey", return_value=True))
+    _parche(datos, gui.VentanaPrincipal, "RegisterHotKey", return_value=True)
     frame = gui.VentanaPrincipal(None, config, queue.Queue(), stats, worker,
                                  threading.Event())
     if con_chat:
@@ -126,15 +129,13 @@ def _principal(datos, con_chat=False):
             "Directo de prueba con un título largo que se corta con puntos "
             "suspensivos al final")
         gui_construccion.fijar_tipo(frame, _("Directo de YouTube"))
-        datos.pila.enter_context(mock.patch.object(
-            chat_vivo.wx, "CallLater", return_value=mock.Mock()))
+        _parche(datos, chat_vivo.wx, "CallLater", return_value=mock.Mock())
         for autor, texto in (("Ana", "¡Hola a todos!"),
                              ("Beto", "Buen directo"),
                              ("Cris", "Gracias por venir")):
             frame.agregar_mensaje_chat(autor, texto, "20:15:00", "text",
                                        "", plataforma="youtube")
-        datos.pila.enter_context(mock.patch.object(
-            chat_vivo.wx.Window, "FindFocus", return_value=None))
+        _parche(datos, chat_vivo.wx.Window, "FindFocus", return_value=None)
         frame.chat_vivo.volcar()
     return frame
 
@@ -147,14 +148,10 @@ def _preferencias(datos):
 
     (datos.carpeta / "config.ini").write_text(config._CONFIG_FALLBACK,
                                               encoding="utf-8")
-    datos.pila.enter_context(mock.patch.object(
-        motores, "listar_voces", return_value=[]))
-    datos.pila.enter_context(mock.patch.object(
-        preferencias_ia_clave.claves, "leer", return_value=""))
-    datos.pila.enter_context(mock.patch.object(
-        preferencias_ia.catalogo, "cargar",
-        return_value={"version": catalogo.VERSION, "fecha": None,
-                      "proveedores": {}}))
+    _parche(datos, motores, "listar_voces", return_value=[])
+    _parche(datos, preferencias_ia_clave.claves, "leer", return_value="")
+    _parche(datos, preferencias_ia.catalogo, "cargar", return_value={
+        "version": catalogo.VERSION, "fecha": None, "proveedores": {}})
     return gui_preferencias.PreferenciasDialog(None, {})
 
 
@@ -197,10 +194,8 @@ def _musica(datos):
     control = ControlFalso(biblioteca=biblioteca, estado=estado,
                            cola_visible=True)
     control.cola = estado.cola
-    datos.pila.enter_context(mock.patch.object(
-        musica_ventana.wx, "CallAfter", lambda *a, **k: None))
-    datos.pila.enter_context(mock.patch.object(
-        musica_ventana, "anunciar", mock.Mock()))
+    _parche(datos, musica_ventana.wx, "CallAfter", lambda *a, **k: None)
+    _parche(datos, musica_ventana, "anunciar", mock.Mock())
     return musica_ventana.VentanaMusica(None, control)
 
 
@@ -209,25 +204,32 @@ def _obs(datos):
     from tests.test_gui_transmision import GestorFalso, PrincipalFalsa
 
     sembrar_grabaciones(datos)
-    datos.pila.enter_context(mock.patch.object(
-        obs_ventana.OperacionesObs, "en_hilo", lambda *a, **k: None))
-    datos.pila.enter_context(mock.patch.object(
-        obs_ventana.obs_lanzador, "asegurar_obs", lambda *a, **k: False))
-    datos.pila.enter_context(mock.patch.object(
-        obs_ventana.wx, "CallAfter", lambda *a, **k: None))
-    datos.pila.enter_context(mock.patch.object(obs_ventana, "anunciar",
-                                              mock.Mock()))
+    _parche(datos, obs_ventana.OperacionesObs, "en_hilo", lambda *a, **k: None)
+    _parche(datos, obs_ventana.obs_lanzador, "asegurar_obs", lambda *a, **k: False)
+    _parche(datos, obs_ventana.wx, "CallAfter", lambda *a, **k: None)
+    _parche(datos, obs_ventana, "anunciar", mock.Mock())
     return obs_ventana.VentanaObs(None, PrincipalFalsa(), gestor=GestorFalso())
 
 
-def _ia(datos):
+def _ia(datos, con_datos=True):
     from guyrapu.ui import ia_ventana
 
-    datos.pila.enter_context(mock.patch.object(
-        ia_ventana.diagnostico, "crear_hilo", mock.Mock()))
-    datos.pila.enter_context(mock.patch.object(
-        ia_ventana.wx, "CallAfter", lambda *a, **k: None))
-    return ia_ventana.VentanaIA(None)
+    _parche(datos, ia_ventana.diagnostico, "crear_hilo", mock.Mock())
+    _parche(datos, ia_ventana.wx, "CallAfter", lambda *a, **k: None)
+    ventana = ia_ventana.VentanaIA(None)
+    if not con_datos:
+        return ventana
+    charla = ventana._charla
+    charla.agregar_captura(b"jpg-falso", "OBS", "20:15")
+    charla.confirmar("¿Qué se ve en la escena?",
+                     "Se ve una cámara en el centro y un cartel.")
+    charla.confirmar(
+        "¿Qué dice el cartel?",
+        "El cartel dice «Guyrapu» en letras grandes.\n\n"
+        "Alrededor hay un borde claro.\n\n"
+        "Abajo a la derecha se ve la hora.")
+    ventana._rehacer_lista()
+    return ventana
 
 
 def _descargas(datos):
@@ -242,14 +244,12 @@ def _descargas(datos):
     for modulo, nombre, valor in (
             (descargas_listas.historial_descargas, "cargar", historial),
             (descargas_buscador.busquedas_recientes, "cargar", [])):
-        datos.pila.enter_context(mock.patch.object(
-            modulo, nombre, return_value=list(valor)))
+        _parche(datos, modulo, nombre, return_value=list(valor))
     for modulo in (descargas_listas.historial_descargas,
                    descargas_acciones.historial_descargas,
                    descargas_buscador.busquedas_recientes):
         datos.pila.enter_context(mock.patch.object(modulo, "guardar"))
-    datos.pila.enter_context(mock.patch.object(
-        gui_descargas.wx, "CallAfter", lambda *a, **k: None))
+    _parche(datos, gui_descargas.wx, "CallAfter", lambda *a, **k: None)
     descargas.reiniciar_gestor()
     datos.pila.callback(descargas.reiniciar_gestor)
     datos.pila.callback(setattr, gui_descargas, "_dialogo_activo", None)
@@ -287,8 +287,7 @@ def _historial(datos):
 
     ruta = datos.carpeta / "historial.json"
     historial.guardar(ruta, _entradas_historial())
-    datos.pila.enter_context(mock.patch.object(
-        gui_historial.wx, "CallAfter", lambda *a, **k: None))
+    _parche(datos, gui_historial.wx, "CallAfter", lambda *a, **k: None)
     return gui_historial.HistorialDialog(None, ruta, mock.Mock())
 
 
@@ -309,11 +308,8 @@ def _voces(datos, paquetes=(), instalados=(), fallo=None):
     )
     for objeto, nombre, nuevo in parches:
         datos.pila.enter_context(mock.patch.object(objeto, nombre, nuevo))
-    datos.pila.enter_context(mock.patch.object(
-        voces_ventana.voces_disponibles, "idioma_actual", return_value="es"))
-    datos.pila.enter_context(mock.patch.object(
-        voces_ventana.wx, "CallAfter",
-        lambda funcion, *a, **k: funcion(*a, **k)))
+    _parche(datos, voces_ventana.voces_disponibles, "idioma_actual", return_value="es")
+    _parche(datos, voces_ventana.wx, "CallAfter", lambda funcion, *a, **k: funcion(*a, **k))
     for objeto, nombre in ((voces_ventana.confirmar, "avisar"),
                            (voces_ventana._snd, "reproducir"),
                            (voces_ventana, "anunciar")):
@@ -372,6 +368,8 @@ _registrar("interaccion", "VentanaInteraccion", "con_datos", _interaccion)
 _registrar("musica", "VentanaMusica", "con_datos", _musica)
 _registrar("obs", "VentanaObs", "sin_obs", _obs)
 _registrar("ia", "VentanaIA", "con_datos", _ia)
+_registrar("ia_vacia", "VentanaIA", "vacia",
+           lambda datos: _ia(datos, con_datos=False))
 _registrar("descargas", "GestorDescargasDialog", "con_datos", _descargas)
 _registrar("historial", "HistorialDialog", "con_datos", _historial)
 _registrar("voces", "VentanaVoces", "con_datos", _voces)

@@ -23,13 +23,11 @@ from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.core import paths
 from guyrapu.obs.obs_panel import GestorPanelObs
-from guyrapu.ui import ia_privacidad
-from guyrapu.ui import ia_guardar_conversacion as guardar_conv
+from guyrapu.ui import ia_lectura, ia_privacidad
 from guyrapu.ui import (
-    ayuda_manual, boton_motivo, botonera, formulario, paleta, tecla_escape)
+    ayuda_manual, boton_motivo, formulario, paleta, tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.ia_agregar_captura import pedir_captura
-from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.voice.sound_player import reproducir
 
 logger = diagnostico.obtener_logger(__name__)
@@ -81,24 +79,24 @@ class VentanaIA(wx.Dialog):
         paleta.pintar_ventana(self)
 
     def _crear_conversacion(self, vs) -> None:
-        """El rótulo y la lista de la conversación, en el sizer vertical."""
-        self.rotulo_conv = wx.StaticText(self, label=_("Con&versación:"))
-        self.lst_conversacion = wx.ListBox(
-            self, style=wx.LB_SINGLE, name=_("Conversación"))
-        nombre_accesible(self.lst_conversacion, _("Conversación"))
-        self._lista_acciones = ListaConAcciones(
-            self.lst_conversacion,
-             (Accion("ver", _("Ver mensaje completo…"),
-                     self._mostrar_mensaje, tecla="intro"),
-              Accion("copiar", _("Copiar mensaje"), self._copiar_mensaje,
-                     tecla="ctrl+c"),
-              Accion("guardar", _("Guardar conversación…"),
-                     lambda: guardar_conv.guardar(self, self._charla),
-                     tecla="ctrl+s", necesita_elemento=False,
-                     motivo=lambda: guardar_conv.motivo_vacio(self._charla))),
-             _(ventana_ia.FILA_GUIA))
-        formulario.agregar_fila(vs, self.rotulo_conv, self.lst_conversacion)
-        vs.GetChildren()[-1].SetProportion(1)
+        """El rótulo, la lista y el recuadro de la conversación."""
+        (self.rotulo_conv, self.lst_conversacion, self._lista_acciones,
+         self.lectura) = ia_lectura.crear(self, vs, self._charla)
+
+    def _fila_botones(self):
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        botones = (self.btn_captura, self.btn_copiar, self.btn_nueva)
+        ancho = max([formulario.ANCHO_MINIMO_BOTON]
+                    + [boton.GetBestSize().width for boton in botones])
+        grupo = (botones, tuple(boton.GetLabel() for boton in botones))
+        for boton in botones:
+            boton.SetMinSize((ancho, -1))
+            setattr(boton, "_grupo_ancho", grupo)
+            fila.Add(boton, 0, wx.RIGHT, formulario.ENTRE_BOTONES)
+        fila.AddStretchSpacer(1)
+        self.btn_cerrar.SetMinSize((formulario.ANCHO_MINIMO_BOTON, -1))
+        fila.Add(self.btn_cerrar, 0)
+        return fila
 
     def _crear_controles(self) -> None:
         exterior = wx.BoxSizer(wx.VERTICAL)
@@ -109,9 +107,14 @@ class VentanaIA(wx.Dialog):
         self.txt_mensaje = wx.TextCtrl(
             self, name=_("Mensaje"), style=wx.TE_PROCESS_ENTER)
         nombre_accesible(self.txt_mensaje, _("Mensaje"))
-        formulario.agregar_fila(vs, self.rotulo_msg, self.txt_mensaje)
         self.btn_enviar = wx.Button(self, wx.ID_ANY, _("&Enviar"),
                                     name=_("Enviar"))
+        self.btn_enviar.SetMinSize((self.FromDIP(120), -1))
+        fila_msg = wx.BoxSizer(wx.HORIZONTAL)
+        fila_msg.Add(self.txt_mensaje, 1, wx.EXPAND)
+        fila_msg.Add(self.btn_enviar, 0, wx.EXPAND | wx.LEFT,
+                     formulario.ENTRE_BOTONES)
+        formulario.agregar_fila(vs, self.rotulo_msg, fila_msg)
         self.btn_captura = wx.Button(self, wx.ID_ANY, _("Agregar &captura"),
                                      name=_("Agregar captura"))
         self.btn_copiar = wx.Button(self, wx.ID_ANY, _("C&opiar respuesta"),
@@ -120,11 +123,10 @@ class VentanaIA(wx.Dialog):
                                    name=_("Nueva conversación"))
         self.btn_cerrar = wx.Button(self, wx.ID_CLOSE, _("Ce&rrar"),
                                     name=_("Cerrar"))
-        botones = (self.btn_enviar, self.btn_captura, self.btn_copiar, self.btn_nueva)
-        formulario.agregar_fila(vs, None, botonera.armar(self, botones=botones))
-        formulario.agregar_pie(vs, [self.btn_cerrar])
+        formulario.agregar_fila(vs, None, self._fila_botones())
         self.SetSizer(exterior)
-        self.SetClientSize((640, 480))
+        self.SetClientSize((860, 560))
+        self.SetMinClientSize((self.FromDIP(720), self.FromDIP(480)))
         self.btn_enviar.SetDefault()
         self._temporizador = wx.Timer(self)
         self.txt_mensaje.Bind(wx.EVT_TEXT_ENTER, self._al_enviar)
@@ -138,9 +140,7 @@ class VentanaIA(wx.Dialog):
         self.Bind(wx.EVT_CLOSE, self._al_cerrar)
 
     def _rehacer_lista(self) -> None:
-        filas = list(self._charla.filas)
-        self._lista_acciones.fijar(
-            filas, elegido=len(filas) - 1 if filas else None)
+        ia_lectura.rehacer(self)
 
     def _mostrar_mensaje(self) -> None:
         if not self._charla.filas:

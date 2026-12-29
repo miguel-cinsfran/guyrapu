@@ -21939,3 +21939,15 @@ msgstr "Connec&t"
 msgid "Conectado con OBS."
 msgstr "Connected to OBS."
 
+#: guyrapu/ui/fila_ia.py
+msgid "Captura"
+msgstr "Screenshot"
+
+#: guyrapu/ui/fila_ia.py
+msgid "Respuesta"
+msgstr "Answer"
+
+#: guyrapu/ui/fila_ia.py
+msgid "Pregunta"
+msgstr "Question"
+

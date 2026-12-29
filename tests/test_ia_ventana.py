@@ -906,11 +906,14 @@ class TestVentanaIAVentana(unittest.TestCase):
         self.assertFalse(dialogo._temporizador.IsRunning())
         self.assertFalse(dialogo._temporizador_melodia.IsRunning())
 
-    def test_abre_con_area_cliente_de_al_menos_640_por_480(self):
+    def test_abre_con_area_cliente_de_860_por_560_y_no_baja_de_720_por_480(
+            self):
         dialogo = self._ventana()
         cliente = dialogo.GetClientSize()
-        self.assertGreaterEqual(cliente.width, 640)
-        self.assertGreaterEqual(cliente.height, 480)
+        self.assertEqual((cliente.width, cliente.height), (860, 560))
+        minimo = dialogo.GetMinClientSize()
+        self.assertGreaterEqual(minimo.width, dialogo.FromDIP(720))
+        self.assertGreaterEqual(minimo.height, dialogo.FromDIP(480))
 
     def test_la_conversacion_crece_al_agrandar_la_ventana(self):
         dialogo = self._ventana()
@@ -927,29 +930,116 @@ class TestVentanaIAVentana(unittest.TestCase):
         self.assertEqual(dialogo.btn_enviar.GetForegroundColour(),
                          tema._T.primary_t)
 
-    def test_hueco_entre_el_mensaje_y_las_acciones(self):
+    def test_p4_enviar_va_junto_al_campo_y_mide_120_de_ancho(self):
         dialogo = self._ventana()
-        mensaje = rect_visible(dialogo.txt_mensaje)
-        self.assertEqual(
-            dialogo.btn_enviar.GetPosition().y - (
-                mensaje.y + mensaje.height),
-            formulario.CONTROL_A_ETIQUETA)
+        campo = rect_visible(dialogo.txt_mensaje)
+        enviar = dialogo.btn_enviar
+        self.assertEqual(enviar.GetPosition().y, campo.y)
+        self.assertEqual(enviar.GetSize().height, campo.height)
+        self.assertEqual(enviar.GetSize().width, dialogo.FromDIP(120))
+        self.assertEqual(enviar.GetPosition().x - (campo.x + campo.width),
+                         formulario.ENTRE_BOTONES)
 
-    def test_cerrar_va_en_el_pie_y_las_acciones_en_una_fila(self):
+    def test_p4_cerrar_va_a_la_derecha_de_la_fila_de_acciones(self):
         dialogo = self._ventana()
         cliente = dialogo.GetClientSize()
-        acciones = [dialogo.btn_enviar, dialogo.btn_captura,
-                    dialogo.btn_copiar, dialogo.btn_nueva]
+        acciones = [dialogo.btn_captura, dialogo.btn_copiar,
+                    dialogo.btn_nueva]
         self.assertEqual(len({boton.GetPosition().y for boton in acciones}), 1)
         self.assertEqual(len({boton.GetSize().width for boton in acciones}), 1)
+        for primero, segundo in zip(acciones, acciones[1:]):
+            self.assertLess(primero.GetPosition().x, segundo.GetPosition().x)
         cerrar = dialogo.btn_cerrar
-        self.assertGreater(cerrar.GetPosition().y, acciones[0].GetPosition().y)
+        self.assertEqual(cerrar.GetPosition().y, acciones[0].GetPosition().y)
+        self.assertGreater(cerrar.GetPosition().x,
+                           acciones[-1].GetPosition().x
+                           + acciones[-1].GetSize().width)
         self.assertEqual(
             cliente.width - (cerrar.GetPosition().x + cerrar.GetSize().width),
             formulario.MARGEN)
         self.assertEqual(
             cliente.height - (cerrar.GetPosition().y + cerrar.GetSize().height),
             formulario.MARGEN)
+
+    def _charla_con_mensajes(self, dialogo):
+        dialogo._charla.agregar_captura(b"j", "Fuente", "10:00")
+        dialogo._charla.confirmar(
+            "¿qué se ve?\nCon detalle", "Se ve bien.\n\nY otra cosa.")
+        dialogo._rehacer_lista()
+        return dialogo
+
+    def test_p2_el_recuadro_lee_el_mensaje_elegido_y_cambia_sin_anunciar(
+            self):
+        dialogo = self._charla_con_mensajes(self._ventana())
+        self.assertTrue(dialogo.lectura.IsShown())
+        self.assertEqual(dialogo.lectura.titulo, "Respuesta")
+        self.assertEqual(dialogo.lectura.texto,
+                         "Se ve bien.\n\nY otra cosa.")
+        dialogo.lst_conversacion.SetSelection(1)
+        evento = wx.CommandEvent(
+            wx.wxEVT_LISTBOX, dialogo.lst_conversacion.GetId())
+        with mock.patch("guyrapu.ui.accesibilidad.anunciar") as anunciar:
+            dialogo.lst_conversacion.GetEventHandler().ProcessEvent(evento)
+        self.assertEqual(dialogo.lectura.titulo, "Pregunta")
+        self.assertEqual(dialogo.lectura.texto,
+                         "¿qué se ve?\nCon detalle")
+        anunciar.assert_not_called()
+        dialogo.lst_conversacion.SetSelection(0)
+        evento = wx.CommandEvent(
+            wx.wxEVT_LISTBOX, dialogo.lst_conversacion.GetId())
+        with mock.patch("guyrapu.ui.accesibilidad.anunciar") as anunciar:
+            dialogo.lst_conversacion.GetEventHandler().ProcessEvent(evento)
+        self.assertEqual(dialogo.lectura.titulo, "Captura")
+        self.assertEqual(dialogo.lectura.texto, "Fuente, 10:00")
+        anunciar.assert_not_called()
+
+    def test_p2_p3_sin_mensajes_no_esta_el_recuadro_y_la_lista_ocupa_todo(
+            self):
+        dialogo = self._ventana()
+        self.assertFalse(dialogo.lectura.IsShown())
+        cliente = dialogo.GetClientSize()
+        lista = rect_visible(dialogo.lst_conversacion)
+        self.assertEqual(lista.x, formulario.MARGEN)
+        self.assertEqual(cliente.width - (lista.x + lista.width),
+                         formulario.MARGEN)
+        self._charla_con_mensajes(dialogo)
+        self.assertTrue(dialogo.lectura.IsShown())
+        lista = rect_visible(dialogo.lst_conversacion)
+        lectura = rect_visible(dialogo.lectura)
+        self.assertEqual(lista.width, dialogo.FromDIP(300))
+        self.assertEqual(lectura.x - (lista.x + lista.width),
+                         dialogo.FromDIP(16))
+        self.assertEqual(cliente.width - (lectura.x + lectura.width),
+                         formulario.MARGEN)
+
+    def test_p6_el_recuadro_no_esta_en_el_orden_de_tab(self):
+        dialogo = self._charla_con_mensajes(self._ventana())
+        dialogo.lst_conversacion.SetFocus()
+        vistos = []
+        for _vuelta in range(8):
+            foco = wx.Window.FindFocus()
+            if foco is None:
+                break
+            vistos.append(foco.GetName())
+            foco.Navigate(wx.NavigationKeyEvent.IsForward)
+        self.assertEqual(vistos, [
+            "Conversación", "Mensaje", "Enviar", "Agregar captura",
+            "Copiar respuesta", "Nueva conversación", "Cerrar",
+            "Conversación"])
+
+    def test_el_recuadro_no_roba_el_foco_de_la_lista_al_hacer_clic(self):
+        dialogo = self._charla_con_mensajes(self._ventana())
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        wx.Yield()
+        dialogo.lst_conversacion.SetFocus()
+        wx.Yield()
+        evento = wx.MouseEvent(wx.wxEVT_LEFT_DOWN)
+        evento.SetX(5)
+        evento.SetY(5)
+        dialogo.lectura.ProcessEvent(evento)
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), dialogo.lst_conversacion)
 
     def test_margenes_y_huecos_son_del_formulario(self):
         dialogo = self._ventana()

@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from guyrapu.capture import redaccion
-from guyrapu.ui import fila_historial, gui_historial
+from guyrapu.ui import fila_historial, gui_historial, tema
 from guyrapu.ui import lista_acciones
 from guyrapu.ui.skin import filas
 from guyrapu.core import historial
@@ -492,6 +492,59 @@ class PruebasHistorialDialog(unittest.TestCase):
             " ".join(nota.GetLabel().split()),
             "Un directo de YouTube terminado no se vuelve a abrir. Uno de "
             "TikTok, solo si la cuenta está en directo.")
+
+    def test_p5_conectar_es_el_principal_y_eliminar_va_en_rojo_aparte(self):
+        dialogo = self._dialogo([
+            entrada("youtube", "yt", "https://youtube.com/watch?v=yt")])
+        conectar = dialogo.btn_conectar
+        quitar = dialogo.btn_quitar
+        cerrar = dialogo.btn_cerrar
+        self.assertEqual(conectar.GetBackgroundColour(), tema._T.primary)
+        self.assertEqual(conectar.GetForegroundColour(), tema._T.primary_t)
+        self.assertEqual(quitar.GetBackgroundColour(), tema._T.btn)
+        self.assertEqual(quitar.GetForegroundColour(), tema._T.red)
+        self.assertLess(quitar.GetPosition().x, conectar.GetPosition().x)
+        self.assertLess(conectar.GetPosition().x, cerrar.GetPosition().x)
+        self.assertEqual(quitar.GetPosition().y, conectar.GetPosition().y)
+        self.assertEqual(conectar.GetPosition().y, cerrar.GetPosition().y)
+        self.assertEqual(
+            dialogo.GetClientSize().width
+            - (cerrar.GetPosition().x + cerrar.GetSize().width),
+            dialogo.FromDIP(10))
+
+    def test_p6_el_tab_de_los_botones_sigue_conectar_eliminar_cerrar(self):
+        dialogo = self._dialogo([
+            entrada("youtube", "yt", "https://youtube.com/watch?v=yt")])
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        gui_historial.wx.Yield()
+        dialogo.btn_conectar.SetFocus()
+        gui_historial.wx.Yield()
+        self.assertIs(gui_historial.wx.Window.FindFocus(),
+                      dialogo.btn_conectar)
+        dialogo.btn_conectar.Navigate()
+        self.assertIs(gui_historial.wx.Window.FindFocus(), dialogo.btn_quitar)
+        dialogo.btn_quitar.Navigate()
+        self.assertIs(gui_historial.wx.Window.FindFocus(), dialogo.btn_cerrar)
+
+    def test_la_nota_se_parte_al_ancho_real_del_cuadro_y_no_a_520(self):
+        dialogo = self._dialogo([])
+        nota = dialogo.FindWindowByName("NotaHistorial")
+        ancho = dialogo.GetClientSize().width - 2 * dialogo.FromDIP(10)
+        dc = gui_historial.wx.ClientDC(nota)
+        dc.SetFont(nota.GetFont())
+        primera = nota.GetLabel().splitlines()[0]
+        self.assertGreater(dc.GetTextExtent(primera).x, 520)
+        self.assertLessEqual(dc.GetTextExtent(primera).x, ancho)
+        dialogo.SetClientSize((1100, 540))
+        dialogo.Layout()
+        gui_historial.wx.Yield()
+        ancho_nuevo = dialogo.GetClientSize().width - 2 * dialogo.FromDIP(10)
+        dc.SetFont(nota.GetFont())
+        lineas = nota.GetLabel().splitlines()
+        self.assertGreater(len(lineas[0]), len(primera))
+        for linea in lineas:
+            self.assertLessEqual(dc.GetTextExtent(linea).x, ancho_nuevo)
 
     def test_no_queda_ningun_texto_visible_sin_envolver(self):
         with con_pseudo():

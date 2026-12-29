@@ -39,6 +39,11 @@ def _revisar_invariantes(test, charla):
     for mensaje in charla.mensajes:
         if mensaje.imagen is not None:
             test.assertEqual(mensaje.rol, "usuario")
+    test.assertEqual(len(charla.partes), len(charla.filas))
+    tipos = [tipo for tipo, _texto in charla.partes]
+    test.assertEqual(tipos.count(conversacion.TIPO_CAPTURA), len(imagenes) + (1 if charla._pendiente is not None else 0))
+    test.assertEqual(tipos.count(conversacion.TIPO_PREGUNTA), len(charla.mensajes) // 2)
+    test.assertEqual(tipos.count(conversacion.TIPO_RESPUESTA), len(charla.mensajes) // 2)
     capturas = [f for f in charla.filas if f.startswith("Captura: ")]
     esperadas = len(imagenes) + (1 if charla._pendiente is not None else 0)
     test.assertEqual(len(capturas), esperadas)
@@ -230,17 +235,37 @@ class TestFilasYReemplazo(unittest.TestCase):
         charla = Conversacion()
         charla.agregar_captura(IMAGEN_UNO, "OBS", "10:00")
         self.assertEqual(charla.filas, ["Captura: OBS, 10:00"])
+        self.assertEqual(charla.partes, [
+            (conversacion.TIPO_CAPTURA, "OBS, 10:00")])
         pedido = charla.preparar("¿Qué se ve?", conversacion.PREGUNTA_INICIAL)
         charla.confirmar(pedido[-1].texto, "Se ve algo")
         self.assertEqual(charla.filas, ["Captura: OBS, 10:00",
                                         "Pregunta: ¿Qué se ve?",
                                         "Respuesta: Se ve algo"])
+        self.assertEqual(charla.partes, [
+            (conversacion.TIPO_CAPTURA, "OBS, 10:00"),
+            (conversacion.TIPO_PREGUNTA, "¿Qué se ve?"),
+            (conversacion.TIPO_RESPUESTA, "Se ve algo")])
 
-    def test_reemplazo_quita_la_fila_anterior(self):
+    def test_partes_guardan_los_saltos_de_linea_tal_cual(self):
+        charla = Conversacion()
+        charla.agregar_captura(IMAGEN_UNO, "OBS", "10:00")
+        pedido = charla.preparar(
+            "¿Qué se ve?\nCon detalle", conversacion.PREGUNTA_INICIAL)
+        charla.confirmar(pedido[-1].texto, "Uno.\n\nDos.")
+        self.assertEqual(charla.partes[1],
+                         (conversacion.TIPO_PREGUNTA,
+                          "¿Qué se ve?\nCon detalle"))
+        self.assertEqual(charla.partes[2],
+                         (conversacion.TIPO_RESPUESTA, "Uno.\n\nDos."))
+
+    def test_reemplazo_quita_la_fila_y_su_parte_anteriores(self):
         charla = Conversacion()
         charla.agregar_captura(IMAGEN_UNO, "OBS", "10:00")
         charla.agregar_captura(IMAGEN_DOS, "TikTok", "10:01")
         self.assertEqual(charla.filas, ["Captura: TikTok, 10:01"])
+        self.assertEqual(charla.partes, [
+            (conversacion.TIPO_CAPTURA, "TikTok, 10:01")])
         pedido = charla.preparar("¿Qué hay?", conversacion.PREGUNTA_INICIAL)
         self.assertIs(pedido[-1].imagen, IMAGEN_DOS)
 
@@ -260,6 +285,7 @@ class TestFilasYReemplazo(unittest.TestCase):
         charla.nueva()
         self.assertEqual(charla.mensajes, [])
         self.assertEqual(charla.filas, [])
+        self.assertEqual(charla.partes, [])
         self.assertFalse(charla.hay_captura())
         self.assertNotEqual(charla.sesion, sesion_vieja)
         with self.assertRaises(conversacion.SinCaptura):
