@@ -29,6 +29,8 @@ ANCHO_RAMA = 190
 class Banda(wx.Panel):
     """Banda de estado que no recibe el foco ni tiene reloj propio."""
 
+    ALTO_MINIMO = 76
+
     def __init__(self, padre, icono):
         super().__init__(padre, name="")
         self._icono_nombre = icono
@@ -73,7 +75,7 @@ class Banda(wx.Panel):
         alto_detalle = dc.GetCharHeight()
         self._alto_lineas = (alto_titular, alto_detalle)
         # El alto cuenta los dos renglones: sin detalle, la página no salta.
-        alto = max(self.FromDIP(76),
+        alto = max(self.FromDIP(self.ALTO_MINIMO),
                    alto_titular + self.FromDIP(4) + alto_detalle
                    + self.FromDIP(24))
         self._alto = alto
@@ -92,10 +94,13 @@ class Banda(wx.Panel):
         self._ajustar_textos()
         self.Refresh(False)
 
+    def _reserva_derecha(self):
+        return self.FromDIP(ANCHO_RAMA)
+
     def _ajustar_textos(self):
         ancho = self.GetClientSize().width
         ancho_texto = max(
-            1, ancho - self.FromDIP(80) - self.FromDIP(ANCHO_RAMA))
+            1, ancho - self.FromDIP(80) - self._reserva_derecha())
         dc = wx.ClientDC(self)
         for control, texto in ((self._titular, self._titular_completo),
                                (self._detalle, self._detalle_completo)):
@@ -109,7 +114,7 @@ class Banda(wx.Panel):
     def _colocar_textos(self, ancho, alto):
         x = self.FromDIP(80)
         ancho_texto = max(
-            1, ancho - x - self.FromDIP(ANCHO_RAMA))
+            1, ancho - x - self._reserva_derecha())
         alto_titular, alto_detalle = self._alto_lineas
         separacion = self.FromDIP(4)
         if self._detalle_completo:

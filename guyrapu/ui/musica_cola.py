@@ -13,6 +13,12 @@ from guyrapu.music.modelo import FIN_LISTA
 class ColaMusica:
     """Operaciones de la cola de música: reproducir, mover y reordenar."""
 
+    def tiempo_ms(self):
+        """La posición del tema actual, o None si el motor no nació."""
+        if self._coordinador is None:
+            return None
+        return self._coordinador.tiempo_ms()
+
     def reproducir_temas(self, temas, en_orden: bool = False) -> None:
         """Pone la lista como cola y empieza por el primer tema."""
         self._asegurar_motor(lambda: self._iniciar_lista(tuple(temas), en_orden))

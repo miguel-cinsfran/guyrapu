@@ -181,18 +181,17 @@ def _temas_musica():
     )
 
 
-def _musica(datos):
+def _musica(datos, tiempo=0):
     from guyrapu.music.biblioteca import Biblioteca
     from guyrapu.music.modelo import EstadoMusica
     from guyrapu.ui import musica_ventana
     from tests.test_musica_ventana import ControlFalso
 
-    temas = _temas_musica()
     biblioteca = Biblioteca("C:/Musica")
-    biblioteca._temas = temas
-    estado = EstadoMusica(temas[:4], 1, False, False, 50, False)
+    biblioteca._temas = _temas_musica()
+    estado = EstadoMusica(biblioteca._temas[:4], 1, False, False, 50, False)
     control = ControlFalso(biblioteca=biblioteca, estado=estado,
-                           cola_visible=True)
+                           cola_visible=True, tiempo=tiempo)
     control.cola = estado.cola
     _parche(datos, musica_ventana.wx, "CallAfter", lambda *a, **k: None)
     _parche(datos, musica_ventana, "anunciar", mock.Mock())
@@ -366,6 +365,7 @@ _registrar("principal_con_chat", "VentanaPrincipal", "con_chat",
 _registrar("preferencias", "PreferenciasDialog", "con_datos", _preferencias)
 _registrar("interaccion", "VentanaInteraccion", "con_datos", _interaccion)
 _registrar("musica", "VentanaMusica", "con_datos", _musica)
+_registrar("musica_sonando", "VentanaMusica", "con_cancion", lambda datos: _musica(datos, 72000))
 _registrar("obs", "VentanaObs", "sin_obs", _obs)
 _registrar("ia", "VentanaIA", "con_datos", _ia)
 _registrar("ia_vacia", "VentanaIA", "vacia",

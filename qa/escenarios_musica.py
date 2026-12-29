@@ -395,19 +395,17 @@ def escenario_reproductor(app: Aplicacion, args, res: Resultado):
 def escenario_musica(app: Aplicacion, args, res: Resultado):
     """La ventana de música, abierta por sus dos entradas del menú.
 
-    Sin carpeta ningún control queda deshabilitado: «Cambiar carpeta» queda
-    habilitado y dice que está cargando mientras carga la carpeta, así que
-    los ocho entran en el orden de Tab. No se pulsa Reproducir ni
-    ningún atajo de reproducción, y si la configuración trae una carpeta de
-    música real no se toca: la ventana solo se abre, se audita y se cierra.
+    Sin carpeta nadie queda deshabilitado y «Más acciones» y la banda de
+    abajo ponen sus mandos en el orden de Tab. No se pulsa Reproducir ni
+    ningún atajo, y la carpeta real no se toca: solo se abre, audita y cierra.
     """
     res.nota("Música: no se reproduce nada, la ventana solo se audita")
     app.pedir("callar_pregunta_de_igualar")
-    esperados = ("Colecciones", "Buscar en la música", "Mostrar filtros",
-                  "Canciones", "Mostrar cola", "Abrir enlace", "Nueva lista",
-                 "Cambiar carpeta", "Cerrar")
+    esperados = ("Colecciones", "Buscar en la música", "Mostrar filtros", "Canciones",
+                 "Mostrar cola", "Abrir enlace", "Nueva lista", "Más acciones",
+                 "Cerrar", "Canción anterior", "Reproducir o pausar", "Siguiente canción")
     auditar_dialogo(
-        app, res, "Elegir música…", "Música", vueltas_tab=14,
+        app, res, "Elegir música…", "Música", vueltas_tab=16,
         esperados=esperados, esperados_en_tab=esperados)
 
 

@@ -65,7 +65,7 @@ class ControlFalso:
                  midiendo=False, datos_pregunta=None,
                  resultado_igualacion=None, pendientes_calculadas=(),
                  total_calculado=0, responder_pedidos=True,
-                 filtros_guardados=(False, "", "coleccion")):
+                 filtros_guardados=(False, "", "coleccion"), tiempo=0):
         self._biblio = biblioteca
         self._carpeta_listas = carpeta_listas
         self._temas_listas = dict(temas_listas or {})
@@ -77,6 +77,7 @@ class ControlFalso:
         self._cola_visible = bool(cola_visible)
         self._filtros_guardados = tuple(filtros_guardados)
         self._progreso_sonoridad = None
+        self.tiempo = tiempo
         self._midiendo = bool(midiendo)
         self.datos_pregunta = datos_pregunta
         self.resultado_igualacion = resultado_igualacion
@@ -105,6 +106,18 @@ class ControlFalso:
 
     def estado(self):
         return self.estado_actual
+
+    def tiempo_ms(self):
+        return self.tiempo
+
+    def anterior(self):
+        self.llamadas.append(("anterior",))
+
+    def reproducir_o_pausar(self):
+        self.llamadas.append(("reproducir_o_pausar",))
+
+    def siguiente(self):
+        self.llamadas.append(("siguiente",))
 
     def cola_actual(self):
         return self.cola
@@ -234,6 +247,46 @@ class ControlFalso:
         return [llamada[0] for llamada in self.llamadas]
 
 
+class ControlQueRefresca(ControlFalso):
+    """Control de mentira que llama a refrescar_cola tras cada cambio."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.ventana = None
+
+    def _refrescar(self):
+        if self.ventana is not None:
+            self.ventana.refrescar_cola()
+
+    def _cambiar(self, **cambios):
+        estado = self.estado_actual
+        if estado is not None:
+            campos = dict(
+                cola=estado.cola, posicion=estado.posicion,
+                pausado=estado.pausado, terminado=estado.terminado,
+                volumen=estado.volumen, aleatorio=estado.aleatorio)
+            campos.update(cambios)
+            self.estado_actual = EstadoMusica(
+                campos["cola"], campos["posicion"], campos["pausado"],
+                campos["terminado"], campos["volumen"], campos["aleatorio"])
+        self._refrescar()
+
+    def anterior(self):
+        self.llamadas.append(("anterior",))
+        estado = self.estado_actual
+        self._cambiar(posicion=max(0, estado.posicion - 1))
+
+    def reproducir_o_pausar(self):
+        self.llamadas.append(("reproducir_o_pausar",))
+        self._cambiar(pausado=not self.estado_actual.pausado)
+
+    def siguiente(self):
+        self.llamadas.append(("siguiente",))
+        estado = self.estado_actual
+        self._cambiar(
+            posicion=min(len(estado.cola) - 1, estado.posicion + 1))
+
+
 def _biblioteca_de(*titulos, **campos):
     biblio = Biblioteca("C:/Musica")
     biblio._temas = tuple(
@@ -316,22 +369,61 @@ class TestVentanaMusica(unittest.TestCase):
     def _crear_lista(self, nombre, temas=()):
         listas.guardar(self.carpeta_listas, nombre, temas)
 
+    def _nombres_interactivos(self, tipos):
+        def recorrer(contenedor):
+            for control in contenedor.GetChildren():
+                if isinstance(control, tipos):
+                    yield control.GetName()
+                elif isinstance(control, wx.Panel):
+                    yield from recorrer(control)
+        return list(recorrer(self._panel()))
+
+    def _menu_mas(self, elegir=None):
+        vistos = []
+
+        def mirar(menu, _posicion=None):
+            items = menu.GetMenuItems()
+            vistos.extend(
+                (item.GetItemLabel(), item.IsEnabled()) for item in items)
+            if elegir is not None:
+                for item in items:
+                    if elegir(item):
+                        menu.ProcessEvent(wx.CommandEvent(
+                            wx.EVT_MENU.typeId, item.GetId()))
+                        break
+
+        evento = wx.CommandEvent(
+            wx.EVT_BUTTON.typeId, self.ventana.btn_mas.GetId())
+        evento.SetEventObject(self.ventana.btn_mas)
+        with mock.patch.object(
+                self.ventana.btn_mas, "PopupMenu", side_effect=mirar):
+            self.ventana.btn_mas.GetEventHandler().ProcessEvent(evento)
+        return vistos
+
+    def test_cerrar_mas_acciones_sin_elegir_deja_el_foco_en_el_boton(self):
+        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
+        with mock.patch.object(self.ventana.btn_mas, "SetFocus") as enfocar:
+            self._menu_mas()
+            enfocar.assert_called_once_with()
+            enfocar.reset_mock()
+            self._menu_mas(lambda item: "Igualar" in item.GetItemLabel())
+            enfocar.assert_not_called()
+
     # ── Controles, nombres y orden de Tab ──────────────────────────────────
 
     def test_controles_y_nombres_en_orden_de_tab(self):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         self.assertFalse(self.ventana.lb_cola.IsShown())
-        interactivos = [
-            control for control in self._panel().GetChildren()
-            if isinstance(control, (wx.TextCtrl, wx.Choice, wx.ListBox,
-                                    wx.ListCtrl, wx.Button, wx.CheckBox))]
-        self.assertEqual([control.GetName() for control in interactivos], [
+        self.assertEqual(self._nombres_interactivos((
+            wx.TextCtrl, wx.Choice, wx.ListBox, wx.ListCtrl, wx.Button,
+            wx.CheckBox)), [
             "Colecciones", "Buscar en la música", "Mostrar filtros",
             "Mostrar", "Ordenar por", "Canciones",
             "Mostrar cola", "Cola de reproducción",
             "Igualación del volumen", "Abrir enlace",
-            "Nueva lista", "Cambiar carpeta", "Igualar volumen",
-            "Actualizar carpeta", "Cerrar"])
+            "Nueva lista", "Más acciones", "Cerrar",
+            "Canción anterior", "Reproducir o pausar",
+            "Siguiente canción"])
 
     def test_instala_busqueda_por_tecleo_en_las_tres_listas(self):
         control = ControlFalso(biblioteca=_biblioteca_de("Rock"))
@@ -354,16 +446,14 @@ class TestVentanaMusica(unittest.TestCase):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock"),
                                  cola_visible=True))
         self.assertTrue(self.ventana.lb_cola.IsShown())
-        interactivos = [
-            control for control in self._panel().GetChildren()
-            if isinstance(control, (wx.TextCtrl, wx.ListBox, wx.ListCtrl,
-                                    wx.Button, wx.CheckBox))]
-        self.assertEqual([control.GetName() for control in interactivos], [
+        self.assertEqual(self._nombres_interactivos((
+            wx.TextCtrl, wx.ListBox, wx.ListCtrl, wx.Button, wx.CheckBox)), [
             "Colecciones", "Buscar en la música", "Mostrar filtros",
             "Canciones", "Ocultar cola", "Cola de reproducción",
             "Igualación del volumen", "Abrir enlace",
-            "Nueva lista", "Cambiar carpeta", "Igualar volumen",
-            "Actualizar carpeta", "Cerrar"])
+            "Nueva lista", "Más acciones", "Cerrar",
+            "Canción anterior", "Reproducir o pausar",
+            "Siguiente canción"])
 
     def test_mnemonicos_unicos_en_la_ventana(self):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
@@ -402,19 +492,25 @@ class TestVentanaMusica(unittest.TestCase):
 
     # ── Cambiar carpeta mientras carga ─────────────────────────────────────
 
+    def _etiqueta_carpeta(self):
+        items = self._menu_mas()
+        return next(etiqueta for etiqueta, _activo in items
+                    if etiqueta.startswith("Cambiar car&peta"))
+
     def test_cambiar_carpeta_nunca_se_deshabilita(self):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         self.ventana._cambiar_estado(_(TEXTO_CARGANDO))
-        self.assertTrue(self.ventana.btn_carpeta.IsEnabled())
+        items = dict(self._menu_mas())
+        self.assertTrue(items["Cambiar car&peta… (cargando la carpeta)"])
         self.ventana._estado_listo()
-        self.assertTrue(self.ventana.btn_carpeta.IsEnabled())
+        self.assertTrue(dict(self._menu_mas())["Cambiar car&peta…"])
 
     def test_cambiar_carpeta_lleva_el_motivo_mientras_carga(self):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
-        base = self.ventana.btn_carpeta.GetLabel()
+        base = self._etiqueta_carpeta()
         self.ventana._cambiar_estado(_(TEXTO_CARGANDO))
         self.assertEqual(
-            self.ventana.btn_carpeta.GetLabel(),
+            self._etiqueta_carpeta(),
             redaccion.etiqueta_con_motivo(base, _(MOTIVO_CARGANDO)))
 
     def test_cargar_carpeta_suena_espera_y_listo(self):
@@ -450,26 +546,24 @@ class TestVentanaMusica(unittest.TestCase):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
         self.ventana._cambiar_estado(_(TEXTO_CARGANDO))
         del self.anuncios[:]
-        boton = self.ventana.btn_carpeta
-        evento = wx.CommandEvent(wx.EVT_BUTTON.typeId, boton.GetId())
-        evento.SetEventObject(boton)
         with mock.patch.object(
                 musica_ventana_acciones.wx, "DirDialog") as cuadro:
-            boton.GetEventHandler().ProcessEvent(evento)
+            self._menu_mas(lambda item: item.GetItemLabel().startswith(
+                "Cambiar car&peta"))
         cuadro.assert_not_called()
         self.assertEqual(self.anuncios, [f"{_(MOTIVO_CARGANDO)}."])
 
     def test_cambiar_carpeta_vuelve_a_la_base_al_terminar(self):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
-        base = self.ventana.btn_carpeta.GetLabel()
+        base = self._etiqueta_carpeta()
         self.ventana._cambiar_estado(_(TEXTO_CARGANDO))
-        self.assertNotEqual(self.ventana.btn_carpeta.GetLabel(), base)
+        self.assertNotEqual(self._etiqueta_carpeta(), base)
         self.ventana._estado_listo()
-        self.assertEqual(self.ventana.btn_carpeta.GetLabel(), base)
+        self.assertEqual(self._etiqueta_carpeta(), base)
         self.ventana._cambiar_estado(_(TEXTO_CARGANDO))
-        self.assertNotEqual(self.ventana.btn_carpeta.GetLabel(), base)
+        self.assertNotEqual(self._etiqueta_carpeta(), base)
         self.ventana._cambiar_estado(_(TEXTO_SIN_CARPETA))
-        self.assertEqual(self.ventana.btn_carpeta.GetLabel(), base)
+        self.assertEqual(self._etiqueta_carpeta(), base)
 
     # ── Filas de dos renglones ─────────────────────────────────────────────
 
@@ -578,36 +672,93 @@ class TestVentanaMusica(unittest.TestCase):
                         self._panel().GetSize().height,
                         ventana.GetClientSize().height)
                     for boton in (ventana.btn_enlace, ventana.btn_nueva,
-                                  ventana.btn_carpeta, ventana.btn_igualar,
-                                  ventana.btn_examinar, ventana.btn_cerrar):
+                                  ventana.btn_mas, ventana.btn_cerrar):
                         rect = boton.GetRect()
                         self.assertGreater(rect.height, 0)
                         self.assertGreaterEqual(rect.y, 0)
                         self.assertLessEqual(
                             rect.y + rect.height,
                             self._panel().GetClientSize().height)
+                    for boton in (ventana.banda.btn_anterior,
+                                  ventana.banda.btn_reproducir,
+                                  ventana.banda.btn_siguiente):
+                        rect = boton.GetRect()
+                        self.assertGreater(rect.height, 0)
+                        self.assertGreaterEqual(rect.y, 0)
+                        self.assertLessEqual(
+                            rect.y + rect.height,
+                            ventana.banda.GetClientSize().height)
 
-    def test_p7_sin_carpeta_cambiar_carpeta_es_el_principal_y_con_carpeta_ninguno(
-            self):
+    def test_p7_la_fila_visible_es_la_de_cuatro_botones(self):
         if ALTO_CONTRASTE:
             self.skipTest("con alto contraste no se pinta nada")
-        self._abrir(ControlFalso(biblioteca=None))
-        self.assertEqual(self.ventana.btn_carpeta.GetBackgroundColour(),
-                         _T.primary)
-        self.assertEqual(self.ventana.btn_carpeta.GetForegroundColour(),
-                         _T.primary_t)
-        self.ventana._estado_listo()
-        botones = (self.ventana.btn_enlace, self.ventana.btn_nueva,
-                   self.ventana.btn_carpeta, self.ventana.btn_igualar,
-                   self.ventana.btn_examinar, self.ventana.btn_cerrar)
-        for boton in botones:
-            self.assertNotEqual(boton.GetBackgroundColour(), _T.primary)
-        self._cancelar_ventana()
+        for biblioteca in (None, _biblioteca_de("Rock")):
+            with self.subTest(con_carpeta=biblioteca is not None):
+                self._cancelar_ventana()
+                self._abrir(ControlFalso(biblioteca=biblioteca))
+                self.assertFalse(hasattr(self.ventana, "btn_carpeta"))
+                self.assertFalse(hasattr(self.ventana, "btn_igualar"))
+                self.assertFalse(hasattr(self.ventana, "btn_examinar"))
+                for boton in (self.ventana.btn_enlace,
+                              self.ventana.btn_nueva,
+                              self.ventana.btn_mas,
+                              self.ventana.btn_cerrar):
+                    self.assertNotEqual(
+                        boton.GetBackgroundColour(), _T.primary)
+
+    def test_p7_abre_en_860_por_700_y_su_minimo_no_pasa_de_860(self):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
-        for boton in (self.ventana.btn_enlace, self.ventana.btn_nueva,
-                      self.ventana.btn_carpeta, self.ventana.btn_igualar,
-                      self.ventana.btn_examinar, self.ventana.btn_cerrar):
-            self.assertNotEqual(boton.GetBackgroundColour(), _T.primary)
+        self.assertEqual(
+            (self.ventana.GetSize().width, self.ventana.GetSize().height),
+            (860, 700))
+        self.assertLessEqual(self.ventana.GetMinSize().width, 860)
+
+    def test_p7_tres_partes_para_canciones_dos_para_cola_y_sin_separador(self):
+        self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock"),
+                                 cola_visible=True))
+        sizer = self._panel().GetSizer()
+        self.assertEqual(sizer.GetItem(0).GetProportion(), 3)
+        cola = next(
+            sizer.GetItem(indice)
+            for indice in range(sizer.GetItemCount())
+            if sizer.GetItem(indice).GetProportion() == 2)
+        self.assertEqual(cola.GetProportion(), 2)
+        self.assertFalse(any(
+            isinstance(hijo, wx.StaticLine)
+            for hijo in self._panel().GetChildren()))
+
+    def test_p5_la_banda_sigue_al_control_que_refresca_la_cola(self):
+        temas = (Tema("C:/Musica/uno.mp3", "Uno", artista="Ana",
+                      duracion_ms=187000),
+                 Tema("C:/Musica/dos.mp3", "Dos", artista="Beto",
+                      duracion_ms=200000))
+        estado = EstadoMusica(temas, 0, False, False, 50, False)
+        control = ControlQueRefresca(estado=estado)
+        self._abrir(control)
+        control.ventana = self.ventana
+        banda = self.ventana.banda
+        self.assertEqual(banda._titular.GetName(), "Uno")
+        self.assertEqual(banda._detalle.GetName(), "Ana, 0:00 de 3:07")
+        self.assertEqual(banda.btn_reproducir.simbolo, "pause")
+        self._pulsar(banda.btn_siguiente)
+        self.assertEqual(banda._titular.GetName(), "Dos")
+        self.assertEqual(banda._detalle.GetName(), "Beto, 0:00 de 3:20")
+        self._pulsar(banda.btn_reproducir)
+        self.assertTrue(banda._detalle.GetName().startswith("En pausa"))
+        self.assertEqual(banda.btn_reproducir.simbolo, "play")
+        self._pulsar(banda.btn_reproducir)
+        self.assertFalse(banda._detalle.GetName().startswith("En pausa"))
+        self.assertEqual(banda.btn_reproducir.simbolo, "pause")
+        control.estado_actual = EstadoMusica(
+            temas, 1, False, True, 50, False)
+        self.ventana.refrescar_cola()
+        self.assertEqual(banda._titular.GetName(), "No hay música sonando")
+        self.assertIsNone(banda._avance)
+
+    def _pulsar(self, boton):
+        evento = wx.CommandEvent(wx.EVT_BUTTON.typeId, boton.GetId())
+        evento.SetEventObject(boton)
+        boton.GetEventHandler().ProcessEvent(evento)
 
     def _cancelar_ventana(self):
         if self.ventana is not None:
@@ -1951,7 +2102,7 @@ class TestVentanaMusica(unittest.TestCase):
         control = ControlFalso(biblioteca=None)
         self._abrir(control)
         self.assertEqual(self.ventana.lb_temas.GetStrings(),
-                         [musica_ventana.TEXTO_SIN_CARPETA])
+                         [TEXTO_SIN_CARPETA])
         self._tecla_temas(wx.wxEVT_CHAR_HOOK, wx.WXK_RETURN)
         self.assertNotIn("reproducir_ahora", control.nombres())
 
@@ -2144,27 +2295,24 @@ class TestVentanaBotonIgualar(unittest.TestCase):
                          ["Igualación del volumen detenida."])
         self.assertEqual(self.sonidos, [])
 
-    def test_el_tic_rotula_el_boton_al_empezar_y_al_terminar(self):
+    def test_el_tic_rotula_el_comando_al_empezar_y_al_terminar(self):
         control = ControlFalso(biblioteca=_biblioteca_de("Rock"))
         self._abrir(control)
-        self.assertEqual(self.ventana.btn_igualar.GetLabel(),
-                         "&Igualar volumen")
+        self.assertEqual(self.ventana.etiqueta_igualar, "&Igualar volumen")
         control._midiendo = True
         self.ventana._tic_igualando()
-        self.assertEqual(self.ventana.btn_igualar.GetLabel(),
-                         "Detener la &igualación")
+        self.assertEqual(self.ventana.etiqueta_igualar, "Detener")
         control._midiendo = False
         self.ventana._tic_igualando()
-        self.assertEqual(self.ventana.btn_igualar.GetLabel(),
-                         "&Igualar volumen")
+        self.assertEqual(self.ventana.etiqueta_igualar, "&Igualar volumen")
 
-    def test_el_foco_en_el_boton_se_queda_en_el_boton(self):
+    def test_el_tic_no_mueve_el_foco(self):
         control = ControlFalso(biblioteca=_biblioteca_de("Rock"))
         self._abrir(control)
-        self.ventana.btn_igualar.SetFocus()
+        self.ventana.btn_cerrar.SetFocus()
         control._midiendo = True
         self.ventana._tic_igualando()
-        self.assertIs(wx.Window.FindFocus(), self.ventana.btn_igualar)
+        self.assertIs(wx.Window.FindFocus(), self.ventana.btn_cerrar)
 
 
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
@@ -2421,14 +2569,12 @@ class TestVentanaVigiaYExaminar(unittest.TestCase):
     def _crear_lista(self, nombre, temas=()):
         listas.guardar(self.carpeta_listas, nombre, temas)
 
-    def test_el_boton_examinar_tiene_rotulo_nombre_y_tab(self):
+    def test_el_comando_examinar_tiene_rotulo_y_el_tab_sigue(self):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
-        self.assertEqual(self.ventana.btn_examinar.GetLabel(),
+        self.assertEqual(self.ventana.acciones_mas[2].etiqueta,
                          "Actuali&zar carpeta")
-        self.assertEqual(self.ventana.btn_examinar.GetName(),
-                         "Actualizar carpeta")
-        self.ventana.btn_examinar.SetFocus()
-        self.ventana.btn_examinar.Navigate()
+        self.ventana.btn_mas.SetFocus()
+        self.ventana.btn_mas.Navigate()
         self.assertIs(wx.Window.FindFocus(), self.ventana.btn_cerrar)
 
     def test_el_vigia_pone_al_dia_sin_perder_filtro_ni_seleccion(self):

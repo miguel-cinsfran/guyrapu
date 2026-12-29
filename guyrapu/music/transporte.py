@@ -47,6 +47,16 @@ class ResultadoSalto:
 class TransporteMusica:
     """Silencio y saltos del coordinador, compartidos con la interfaz."""
 
+    def tiempo_ms(self) -> int | None:
+        """Posición del tema actual en milisegundos, o None si no se sabe."""
+        metodo = getattr(self._adaptador, "tiempo_ms", None)
+        if not callable(metodo):
+            return None
+        try:
+            return metodo()
+        except Exception:
+            return None
+
     def fijar_silencio(self, activo: bool) -> Resultado:
         """Silencia o devuelve el sonido sin cambiar el volumen guardado."""
         with self._lock:
@@ -68,7 +78,7 @@ class TransporteMusica:
         with self._lock:
             if self._posicion is None or self._terminado:
                 return ResultadoSalto(False, SIN_TEMA, self._estado())
-            tiempo = self._tiempo_actual()
+            tiempo = self.tiempo_ms()
             if tiempo is None:
                 return ResultadoSalto(False, SIN_TEMA, self._estado())
             destino = max(0, tiempo + delta_ms)

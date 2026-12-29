@@ -159,6 +159,43 @@ class TestOpcionesAgregarALista(unittest.TestCase):
         self.assertIs(ventana.nueva, temas)
 
 
+class TestAccionesDelMenu(unittest.TestCase):
+    """Las tres acciones que viven en «Más acciones»."""
+
+    def test_p6_las_tres_acciones_van_en_el_menu(self):
+        class Ventana(acciones.AccionesVentanaMusica):
+            def __init__(self):
+                self._cargando = False
+                self.hechas = []
+
+            def _cambiar_carpeta(self, cargando):
+                self.hechas.append(("cambiar", cargando))
+
+            def alternar_igualacion(self):
+                self.hechas.append(("igualar",))
+
+            def examinar_carpeta(self):
+                self.hechas.append(("examinar",))
+
+            @property
+            def cargando_carpeta(self):
+                return self._cargando
+
+        ventana = Ventana()
+        lista = ventana._acciones_del_menu()
+        self.assertEqual(
+            [accion.etiqueta for accion in lista],
+            ["Cambiar car&peta…", "&Igualar volumen",
+             "Actuali&zar carpeta"])
+        for accion in lista:
+            accion.manejador()
+        ventana._cargando = True
+        lista[0].manejador()
+        self.assertEqual(ventana.hechas, [
+            ("cambiar", False), ("igualar",), ("examinar",),
+            ("cambiar", True)])
+
+
 class TestDialogosAcciones(unittest.TestCase):
     """Los diálogos muestran el mensaje y el título marcados, sin abrirse."""
 

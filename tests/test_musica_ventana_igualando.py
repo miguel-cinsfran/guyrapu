@@ -31,12 +31,17 @@ except Exception:
 class ControlFalso:
     """Mínimo para abrir la ventana y mover el progreso de igualación."""
 
-    def __init__(self, biblioteca=None):
+    def __init__(self, biblioteca=None,
+                 resultado_igualacion=None):
         self._biblio = biblioteca
         self._cola_visible = False
         self._filtros_guardados = (False, "", "coleccion")
         self._progreso_sonoridad = None
         self._midiendo = False
+        self.llamadas = []
+        self.resultado_igualacion = (
+            resultado_igualacion
+            or ResultadoIgualacion(sonoridad.NADA_PENDIENTE))
 
     def biblioteca(self, al_lista):
         al_lista(self._biblio)
@@ -83,6 +88,17 @@ class ControlFalso:
     def midiendo_igualacion(self):
         return self._midiendo
 
+    def iniciar_medicion(self, pendientes):
+        self.llamadas.append(("iniciar_medicion", tuple(pendientes)))
+        if self.resultado_igualacion.codigo in (
+                sonoridad.INICIO, sonoridad.YA_MIDIENDO):
+            self._midiendo = True
+        return self.resultado_igualacion
+
+    def detener_igualacion(self):
+        self.llamadas.append(("detener_igualacion",))
+        self._midiendo = False
+
 
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
 class TestIgualandoPseudo(unittest.TestCase):
@@ -114,17 +130,83 @@ class TestIgualandoPseudo(unittest.TestCase):
             sin_marcar = textos_sin_marcar(self.ventana)
         self.assertEqual(sorted(sin_marcar), sorted(self.PENDIENTES))
 
-    def test_el_boton_rotulado_pasa_por_gettext(self):
+    def test_el_comando_rotulado_pasa_por_gettext(self):
         with con_pseudo():
             self.control = ControlFalso()
             self.ventana = musica_ventana.VentanaMusica(None, self.control)
             self.control._midiendo = True
             self.ventana._tic_igualando()
-            rotulo = self.ventana.btn_igualar.GetLabel()
-            # nombre_accesible pisa el nombre interno con el accesible.
-            nombre = self.ventana.btn_igualar.GetName()
-        self.assertEqual(rotulo, "[¡Detener la &igualación!]")
-        self.assertEqual(nombre, "[¡Detener la igualación!]")
+            rotulo = self.ventana.etiqueta_igualar
+        self.assertEqual(rotulo, "[¡Detener!]")
+
+
+class BibliotecaFalsa:
+    def temas(self):
+        return ()
+
+
+@unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
+class TestMenuMasAcciones(unittest.TestCase):
+    """El menú de «Más acciones» y sus comandos de igualación."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.ventana = None
+
+    def tearDown(self):
+        if self.ventana is not None:
+            self.ventana._cancelar_temporizador()
+            self.ventana._parar_igualando()
+            self.ventana.banda.detener()
+            destruir(self.ventana)
+
+    def _items_menu(self, elegir=None):
+        vistos = []
+
+        def mirar(menu, _posicion=None):
+            items = menu.GetMenuItems()
+            vistos.extend(
+                (item.GetItemLabel(), item.IsEnabled()) for item in items)
+            if elegir is not None:
+                for item in items:
+                    if elegir(item):
+                        menu.ProcessEvent(wx.CommandEvent(
+                            wx.EVT_MENU.typeId, item.GetId()))
+                        break
+
+        boton = self.ventana.btn_mas
+        evento = wx.CommandEvent(wx.EVT_BUTTON.typeId, boton.GetId())
+        evento.SetEventObject(boton)
+        with mock.patch.object(
+                boton, "PopupMenu", side_effect=mirar):
+            boton.GetEventHandler().ProcessEvent(evento)
+        return vistos
+
+    def test_p6_el_menu_tiene_cambiar_carpeta_igualar_y_actualizar(self):
+        control = ControlFalso(biblioteca=BibliotecaFalsa())
+        self.ventana = musica_ventana.VentanaMusica(None, control)
+        self.assertEqual(
+            [etiqueta for etiqueta, _activo in self._items_menu()],
+            ["Cambiar car&peta…", "&Igualar volumen",
+             "Actuali&zar carpeta"])
+        self.assertTrue(all(activo for _etiqueta, activo in self._items_menu()))
+
+    def test_p6_igualar_y_detener_siguen_andando_desde_el_menu(self):
+        control = ControlFalso(
+            biblioteca=BibliotecaFalsa(),
+            resultado_igualacion=ResultadoIgualacion(sonoridad.INICIO, 2))
+        self.ventana = musica_ventana.VentanaMusica(None, control)
+        with mock.patch.object(igualando, "anunciar"), \
+                mock.patch.object(igualando._snd, "reproducir"):
+            self._items_menu(lambda item: item.GetItemLabelText() ==
+                             "Igualar volumen")
+            self.assertIn(("iniciar_medicion", ()), control.llamadas)
+            vistos = self._items_menu()
+            self.assertIn(("Detener", True), vistos)
+            self._items_menu(
+                lambda item: item.GetItemLabelText() == "Detener")
+        self.assertIn(("detener_igualacion",), control.llamadas)
+        self.assertIn(("&Igualar volumen", True), self._items_menu())
 
 
 class TestPseudoAnunciosIgualando(unittest.TestCase):

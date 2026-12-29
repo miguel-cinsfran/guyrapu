@@ -11,21 +11,24 @@ quien anuncia.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import wx
 
+from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios, vista
-from guyrapu.ui import (ayuda_manual, boton_motivo, musica_filtros,
+from guyrapu.ui import (ayuda_manual, botonera, menu_lista, musica_filtros,
                         musica_teclas, tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui.banda_musica import BandaMusica
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
 from guyrapu.ui.lista_ctrl import ListaCtrlComoListBox
-from guyrapu.ui import paleta, tema
+from guyrapu.ui import paleta
 from guyrapu.ui.skin import letra, listas
 from guyrapu.ui.musica_colecciones import (
-    MOTIVO_CARGANDO, TEXTO_CARGANDO, TEXTO_SIN_CARPETA,
-    ColeccionesVentanaMusica)
+    MOTIVO_CARGANDO, TEXTO_CARGANDO, ColeccionesVentanaMusica)
 from guyrapu.ui.musica_ventana_acciones import AccionesVentanaMusica
 from guyrapu.ui.musica_ventana_igualando import IgualandoVentanaMusica
 
@@ -38,7 +41,7 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
                      IgualandoVentanaMusica, wx.Dialog):
 
     def __init__(self, parent, control, abrir_listas=False):
-        super().__init__(parent, title=_(TITULO), size=(820, 620),
+        super().__init__(parent, title=_(TITULO), size=(860, 700),
                          name="VentanaMusica")
         self._control = control
         self._abrir_listas = bool(abrir_listas)
@@ -50,11 +53,11 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self._generacion = 0
         self._examinando = False
         self._cargando = False
-        self._sin_carpeta = False
         self._primera_carga = True
         self._temporizador = None
         self._combos = control.combos_atajo() or {}
         self._crear_controles()
+        self._panel.SetSize(self.GetClientSize())
         self._fijar_alto_de_listas()
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla_atajo)
         self.Centre()
@@ -84,6 +87,7 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self._armar_cola()
         self._crear_igualando(panel)
         self._crear_pie(panel)
+        self.banda = BandaMusica(panel, self._control)
         self._disponer(panel)
         self._conectar()
         self._reload_colecciones()
@@ -115,13 +119,12 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         arriba.Add(izquierda, 0, wx.EXPAND | wx.RIGHT, 8)
         arriba.Add(derecha, 1, wx.EXPAND)
         vs = wx.BoxSizer(wx.VERTICAL)
-        vs.Add(arriba, 1, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
+        vs.Add(arriba, 3, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
         vs.Add(self.btn_cola, 0, wx.TOP | wx.LEFT | wx.RIGHT, 12)
-        vs.Add(self.lb_cola, 1, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
+        vs.Add(self.lb_cola, 2, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
         vs.Add(self._fila_igualando(panel), 0, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
-        vs.Add(wx.StaticLine(panel), 0,
-               wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
         vs.Add(self._fila_pie(panel), 0, wx.EXPAND | wx.ALL, 12)
+        vs.Add(self.banda, 0, wx.EXPAND)
         panel.SetSizer(vs)
 
     @staticmethod
@@ -154,19 +157,48 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         # Traductores: abre el diálogo del enlace; segunda, su nombre accesible.
         self.btn_enlace = self._boton(panel, _("Abrir &enlace…"), _("Abrir enlace"))
         # Traductores: crea una lista nueva; segunda, su nombre accesible.
-        self.btn_nueva = self._boton(panel, _("&Nueva lista…"), _("Nueva lista"))
-        # Traductores: cambia la carpeta de música; segunda, su nombre accesible.
-        self.btn_carpeta = self._boton(
-            panel, _("Cambiar car&peta…"), _("Cambiar carpeta"))
-        # Traductores: mide e iguala el volumen; segunda, su nombre accesible.
-        self.btn_igualar = self._boton(
-            panel, _("&Igualar volumen"), _("Igualar volumen"))
-        # Traductores: actualiza la carpeta; segunda, su nombre accesible.
-        self.btn_examinar = self._boton(
-            panel, _("Actuali&zar carpeta"), _("Actualizar carpeta"))
+        self.btn_nueva = self._boton(panel, _("Nueva l&ista…"), _("Nueva lista"))
+        self.btn_mas = self._armar_mas_acciones(panel)
         # Traductores: cierra la ventana; segunda, su nombre accesible.
         self.btn_cerrar = wx.Button(panel, wx.ID_CANCEL, _("&Cerrar"),
                                     name=_("Cerrar"))
+
+    def _armar_mas_acciones(self, panel):
+        acciones = self._acciones_del_menu()
+        lista = SimpleNamespace(ejecutar=self._ejecutar_mas,
+                                abrir_mas=self._abrir_mas)
+        boton = botonera._crear_boton_mas(panel, lista, acciones)
+        ancho = max(botonera.ANCHO_MINIMO,
+                    boton.GetBestSize().width + boton.FromDIP(16))
+        boton.SetMinSize((ancho, -1))
+        return boton
+
+    def _ejecutar_mas(self, clave):
+        for accion in self._acciones_del_menu():
+            if accion.clave == clave:
+                accion.manejador()
+                return
+
+    def _abrir_mas(self, boton, claves):
+        self._acciones_del_menu()
+        acciones = tuple(accion for accion in self.acciones_mas
+                         if accion.clave in claves)
+        elegida = False
+
+        def ejecutar(clave):
+            nonlocal elegida
+            elegida = True
+            self._ejecutar_mas(clave)
+
+        menu = menu_lista.construir_menu(
+            acciones, {accion.clave: True for accion in acciones}, ejecutar)
+        posicion = wx.Point(0, boton.GetSize().height)
+        try:
+            boton.PopupMenu(menu, posicion)
+        finally:
+            menu.Destroy()
+        if not elegida:
+            boton.SetFocus()
 
     def _conectar(self):
         self.txt_buscar.Bind(wx.EVT_TEXT, self._al_filtrar)
@@ -175,12 +207,6 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self.btn_cola.Bind(wx.EVT_BUTTON, lambda e: self._alternar_cola())
         self.btn_enlace.Bind(wx.EVT_BUTTON, lambda e: self._abrir_enlace())
         self.btn_nueva.Bind(wx.EVT_BUTTON, lambda e: self._nueva_lista())
-        self.btn_carpeta.Bind(
-            wx.EVT_BUTTON, lambda e: self._cambiar_carpeta(self._cargando))
-        self.btn_igualar.Bind(
-            wx.EVT_BUTTON, lambda e: self.alternar_igualacion())
-        self.btn_examinar.Bind(
-            wx.EVT_BUTTON, lambda e: self.examinar_carpeta())
         self.btn_cerrar.Bind(wx.EVT_BUTTON, lambda e: self._cerrar())
 
     def _ajustar_minimo(self):
@@ -257,7 +283,6 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
 
     def _cambiar_estado(self, texto):
         self._cargando = texto == _(TEXTO_CARGANDO)
-        self._sin_carpeta = texto == _(TEXTO_SIN_CARPETA)
         if texto == _(TEXTO_CARGANDO):
             self._temas_filtrados = ()
         self._canciones.fijar([], vacio=texto)
@@ -265,17 +290,16 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
 
     def _estado_listo(self):
         self._cargando = False
-        self._sin_carpeta = False
         self._rotular_carpeta()
+
+    @property
+    def cargando_carpeta(self):
+        return self._cargando
 
     def _rotular_carpeta(self):
         motivo = _(MOTIVO_CARGANDO) if self._cargando else ""
-        boton_motivo.poner(
-            self.btn_carpeta, _("Cambiar car&peta…"), motivo)
-        if self._sin_carpeta:
-            tema.boton_principal(self.btn_carpeta)
-        else:
-            tema.boton_secundario(self.btn_carpeta)
+        self.etiqueta_carpeta = redaccion.etiqueta_con_motivo(
+            _("Cambiar car&peta…"), motivo)
 
     def _con_tema(self):
         if self._cargando:
@@ -348,5 +372,6 @@ def abrir_ventana(control, abrir_listas=False):
     finally:
         ventana._cancelar_temporizador()
         ventana._parar_igualando()
+        ventana.banda.detener()
         control.olvidar_ventana()
         ventana.Destroy()

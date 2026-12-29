@@ -74,8 +74,7 @@ class IgualandoVentanaMusica:
     def _fila_pie(self, panel):
         """La fila de botones al pie, para el sizer."""
         pie = wx.BoxSizer(wx.HORIZONTAL)
-        for boton in (self.btn_enlace, self.btn_nueva, self.btn_carpeta,
-                      self.btn_igualar, self.btn_examinar):
+        for boton in (self.btn_enlace, self.btn_nueva, self.btn_mas):
             pie.Add(boton, 0, wx.RIGHT, 8)
         pie.AddStretchSpacer(1)
         pie.Add(self.btn_cerrar, 0)
@@ -90,6 +89,8 @@ class IgualandoVentanaMusica:
         if self._midiendo_igualacion():
             self._control.detener_igualacion()
             anunciar(_(sonoridad.TEXTO_IGUALACION_DETENIDA))
+            if getattr(self, "etiqueta_igualar", None) is not None:
+                self._rotular_si_cambio()
             return
         biblioteca = self._control.biblioteca_actual()
         if biblioteca is None:
@@ -128,6 +129,8 @@ class IgualandoVentanaMusica:
             anunciar(_(sonoridad.TEXTO_SIN_FFMPEG))
         else:
             anunciar(_(sonoridad.TEXTO_NADA_PENDIENTE))
+        if getattr(self, "etiqueta_igualar", None) is not None:
+            self._rotular_si_cambio()
 
     def preguntar_igualacion(self, biblioteca) -> None:
         """Pregunta, diferida, si hay que igualar el volumen.
@@ -165,14 +168,10 @@ class IgualandoVentanaMusica:
         elif respuesta == confirmar.ID_NO:
             self._control.fijar_preguntar_igualar(False)
 
-    def _rotular_boton_igualar(self, midiendo) -> None:
-        """Rotula el botón según se esté midiendo o no."""
-        if midiendo:
-            self.btn_igualar.SetLabel(_("Detener la &igualación"))
-            nombre_accesible(self.btn_igualar, _("Detener la igualación"))
-        else:
-            self.btn_igualar.SetLabel(_("&Igualar volumen"))
-            nombre_accesible(self.btn_igualar, _("Igualar volumen"))
+    def _rotular_accion_igualar(self, midiendo) -> None:
+        """Rotula el comando del menú según se esté midiendo o no."""
+        self.etiqueta_igualar = (
+            _("Detener") if midiendo else _("&Igualar volumen"))
 
     def _midiendo_igualacion(self) -> bool:
         """Si el control tiene una medición en curso."""
@@ -180,29 +179,20 @@ class IgualandoVentanaMusica:
         return bool(lee()) if callable(lee) else False
 
     def _rotular_si_cambio(self) -> None:
-        """Rotula el botón si la medición empezó o terminó.
-
-        Si el foco estaba en el botón, se queda en el botón.
-        """
+        """Rotula el comando si la medición empezó o terminó."""
         midiendo = self._midiendo_igualacion()
         if midiendo == self._igualando_midiendo:
             return
         self._igualando_midiendo = midiendo
-        try:
-            foco = wx.Window.FindFocus() is self.btn_igualar
-        except Exception:
-            foco = False
-        self._rotular_boton_igualar(midiendo)
-        if foco:
-            self.btn_igualar.SetFocus()
+        self._rotular_accion_igualar(midiendo)
 
     def _tic_igualando(self, evento=None) -> None:
-        """Pone al día el campo, la barra y el botón con el control.
+        """Pone al día el campo, la barra y el comando con el control.
 
         Con progreso los muestra si estaban ocultos, cambia el campo con
         `ChangeValue` solo si el texto cambió y pone la barra en el
         porcentaje. Sin progreso los oculta y, si el foco estaba en el
-        campo, lo pasa a `lb_temas`. Además rotula el botón cuando la
+        campo, lo pasa a `lb_temas`. Además rotula el comando cuando la
         medición empieza o termina. Nunca anuncia ni lanza.
         """
         self._rotular_si_cambio()

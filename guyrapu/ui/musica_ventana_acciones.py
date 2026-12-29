@@ -312,6 +312,7 @@ class AccionesVentanaMusica:
         self._cola.poner_al_dia(
             list(range(len(filas))), filas,
             indice if indice >= 0 else None)
+        self.banda.refrescar()
 
     def _indice_cola(self):
         return self._cola.indice()
@@ -350,6 +351,26 @@ class AccionesVentanaMusica:
             return
         self._control.guardar_cola_como_lista(limpio)
         self._reload_colecciones(preferir=self._fuente)
+
+    def _acciones_del_menu(self):
+        """Las tres acciones que viven en el botón «Más acciones»."""
+        if not hasattr(self, "etiqueta_carpeta"):
+            self.etiqueta_carpeta = _("Cambiar car&peta…")
+        if not hasattr(self, "etiqueta_igualar"):
+            self.etiqueta_igualar = _("&Igualar volumen")
+        self.acciones_mas = (
+            Accion(
+                "cambiar_carpeta", self.etiqueta_carpeta,
+                lambda: self._cambiar_carpeta(self.cargando_carpeta),
+                necesita_elemento=False),
+            Accion(
+                "igualar_volumen", self.etiqueta_igualar,
+                self.alternar_igualacion, necesita_elemento=False),
+            Accion(
+                "actualizar_carpeta", _("Actuali&zar carpeta"),
+                self.examinar_carpeta, necesita_elemento=False),
+        )
+        return self.acciones_mas
 
     def _abrir_enlace(self):
         datos = musica_dialogo_enlace.pedir_enlace(self)

@@ -18423,10 +18423,6 @@ msgstr "Open lin&k…"
 msgid "Cambiar car&peta…"
 msgstr "Change &folder…"
 
-#: guyrapu/ui/musica_ventana.py
-msgid "Cambiar carpeta"
-msgstr "Change folder"
-
 #: guyrapu/ui/musica_ventana.py guyrapu/ui/musica_ventana_igualando.py
 msgid "&Igualar volumen"
 msgstr "&Match the volume"
@@ -18434,10 +18430,6 @@ msgstr "&Match the volume"
 #: guyrapu/ui/musica_ventana.py
 msgid "Actuali&zar carpeta"
 msgstr "Refresh f&older"
-
-#: guyrapu/ui/musica_ventana.py
-msgid "Actualizar carpeta"
-msgstr "Refresh folder"
 
 #: guyrapu/ui/musica_ventana.py
 msgid "Ocultar c&ola"
@@ -18488,14 +18480,6 @@ msgstr "Choose the music folder"
 #: guyrapu/ui/musica_ventana_igualando.py
 msgid "Progreso de la igualación"
 msgstr "Matching progress"
-
-#: guyrapu/ui/musica_ventana_igualando.py
-msgid "Detener la &igualación"
-msgstr "Stop matchin&g"
-
-#: guyrapu/ui/musica_ventana_igualando.py
-msgid "Detener la igualación"
-msgstr "Stop matching"
 
 #: guyrapu/ui/obs_pagina_general.py
 msgid "&Estado:"
@@ -22085,4 +22069,13 @@ msgstr "OBS is already installed. The profiles will be created when you finish."
 #: guyrapu/ui/preparar_uso.py
 msgid "Al terminar, Guyrapu instala OBS."
 msgstr "When you finish, Guyrapu installs OBS."
+
+#: guyrapu/ui/banda_musica.py
+msgid "En pausa"
+msgstr "Paused"
+
+#. Traductores: crea una lista nueva; segunda, su nombre accesible.
+#: guyrapu/ui/musica_ventana.py
+msgid "Nueva l&ista…"
+msgstr "&New playlist…"
 
