@@ -14,7 +14,7 @@ from guyrapu.core import avisos_tiktok
 from guyrapu.core import config_faltantes, config_predeterminada, primera_vez
 from guyrapu.core.catalogo_ajustes import entero
 from guyrapu.core import diagnostico, migracion_escena_global
-from guyrapu.core.ini_tipado import leer_texto, a_entero, leer_booleano, separar_por_comas
+from guyrapu.core.ini_tipado import leer_texto, leer_booleano, separar_por_comas
 from guyrapu.core.eventos_sonido import EVENTOS as _EVENTOS_SONIDO
 from guyrapu.core import paths
 from guyrapu.core import sonidos_fabrica
