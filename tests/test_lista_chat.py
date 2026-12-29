@@ -18,7 +18,8 @@ from guyrapu.core.tipos_mensaje import (
     TIPO_ENCUESTA, TIPO_ENCUESTA_FIN, TIPO_META, TIPO_BATALLA,
     TIPO_BATALLA_FIN, VARIANTE_REGALO, VARIANTE_SUPERFANS,
 )
-from guyrapu.ui.lista_chat import ListaChat, MensajeChat, texto_fila, texto_reciente
+from guyrapu.ui.lista_chat import (
+    ListaChat, MensajeChat, texto_fila, texto_mensaje, texto_reciente)
 from tests.pseudo_prueba import con_pseudo
 
 
@@ -284,6 +285,27 @@ class TestTextoReciente(unittest.TestCase):
             for n in range(1, min(11, largo + 1)):
                 with self.subTest(largo=largo, n=n):
                     self.assertEqual(texto_reciente(filas, n), filas[largo - n])
+
+
+class TestTextoMensaje(unittest.TestCase):
+
+    def test_mensaje_que_llego_vacio_queda_vacio(self):
+        for limpiar in (True, False):
+            with self.subTest(limpiar=limpiar):
+                self.assertEqual(texto_mensaje("", limpiar), "")
+
+    def test_solo_emojis_dice_solo_emojis(self):
+        self.assertEqual(texto_mensaje("😀🎉", True), "solo emojis")
+
+    def test_con_texto_quita_solo_los_emojis(self):
+        self.assertEqual(texto_mensaje("hola 😀", True), "hola ")
+
+    def test_sin_limpiar_deja_el_mensaje_tal_cual(self):
+        self.assertEqual(texto_mensaje("😀", False), "😀")
+
+    def test_solo_emojis_sale_marcado_en_pseudo(self):
+        with con_pseudo():
+            self.assertEqual(texto_mensaje("😀", True), "[¡solo emojis!]")
 
 
 class TestTextoFila(unittest.TestCase):

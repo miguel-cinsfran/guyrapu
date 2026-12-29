@@ -24,7 +24,7 @@ from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.pedir_texto import pedir_texto
 from guyrapu.ui.chat_vacio import es_linea_vacia, filas_de_chat
 from guyrapu.ui.gui_menu import FILTROS
-from guyrapu.ui.lista_chat import texto_fila
+from guyrapu.ui.lista_chat import texto_fila, texto_mensaje
 from guyrapu.voice import sound_player as _snd
 
 # La clave de cada filtro y su índice salen de la tabla del menú.
@@ -384,7 +384,5 @@ class AccionesChat:
         autor = alias.visible(autor)
         # Si "quitar emojis" está activo, también se ocultan en la lista (incluye
         # los shortcodes :nombre: de YouTube). Los marcadores 💲🎨⭐ se conservan.
-        if self._config.get("limpiar_emojis", True):
-            from guyrapu.voice.tts_worker import quitar_emojis
-            msg = quitar_emojis(msg)
+        msg = texto_mensaje(msg, self._config.get("limpiar_emojis", True))
         return texto_fila(autor, msg, hora, tipo, monto)

@@ -21,6 +21,7 @@ from guyrapu.core.config import (
     TIPO_SUPERCHAT, TIPO_STICKER, TIPO_MIEMBRO, TIPO_ENTRADA,
     TIPO_SEGUIR, TIPO_COMPARTIR, TIPO_COFRE, TIPO_ME_GUSTA,
 )
+from guyrapu.core.lectura_eventos import quitar_emojis
 from guyrapu.core.tipos_mensaje import (
     TIPO_ENCUESTA, TIPO_ENCUESTA_FIN, TIPO_META, TIPO_BATALLA,
     TIPO_BATALLA_FIN, VARIANTE_REGALO, VARIANTE_SUPERFANS,
@@ -137,6 +138,16 @@ def _texto_aviso(autor, msg, hora, tipo, monto) -> str | None:
         # frase y {hora} la hora.
         return _("{mensaje}, {hora}").format(mensaje=msg, hora=hora)
     return None
+
+
+def texto_mensaje(mensaje: str, limpiar_emojis: bool = True) -> str:
+    """Texto del mensaje para la lista; si solo traía emojis, lo dice."""
+    if not mensaje:
+        return ""
+    if not limpiar_emojis:
+        return mensaje
+    limpio = quitar_emojis(mensaje)
+    return limpio or _("solo emojis")
 
 
 def texto_fila(autor, msg, hora, tipo, monto) -> str:

@@ -62,5 +62,18 @@ class TestLineaDeVacioEnLasAcciones(unittest.TestCase):
                 anunciar.assert_called_once_with(texto)
 
 
+class TestEmojisEnLaFila(unittest.TestCase):
+
+    def test_la_fila_respeta_la_opcion_de_quitar_emojis(self):
+        for limpiar, esperado in ((True, _("solo emojis")), (False, "\U0001f600")):
+            with self.subTest(limpiar=limpiar):
+                acciones = chat_acciones.AccionesChat(
+                    _Lista([]), mock.Mock(), mock.Mock(),
+                    {"limpiar_emojis": limpiar}, mock.Mock(), mock.Mock())
+                fila = acciones._format_display(
+                    "Ana", "\U0001f600", "10:00", "", "")
+                self.assertIn(esperado, fila)
+
+
 if __name__ == "__main__":
     unittest.main()
