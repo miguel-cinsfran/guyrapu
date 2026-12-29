@@ -13,7 +13,7 @@ from guyrapu.ui import (
     menu_de_columna, menu_obs, riel_estado, riel_foco, tema)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.guy.boton import BotonGuy
-from guyrapu.ui.skin import letra
+from guyrapu.ui.skin import iconos_vivos, letra
 from guyrapu.ui.skin import riel as piel_riel
 from guyrapu.ui.tema import _T, _pintar
 from guyrapu.voice import sound_player as _snd
@@ -113,6 +113,8 @@ class Riel:
         self.contenedor.SetSizer(riel_sizer)
         hs.Add(self.contenedor, 0, wx.EXPAND)
         hs.Add(vs, 1, wx.EXPAND)
+        self._vivos = iconos_vivos.Columna(
+            frame, self.panel_secciones, self.botones)
         self.foco = riel_foco.GrupoFoco([self.guy] + self.botones)
         self.foco.vincular(self.contenedor)
         panel.Bind(wx.EVT_SIZE, self._al_redimensionar)
@@ -352,10 +354,13 @@ class Riel:
         self._poner_estado(situacion, texto)
         self._poner_voz(riel_estado.texto_voz(
             getattr(frame, "_voz_nombre", "") or "—", velocidad))
+        self._vivos.actualizar(
+            riel_estado.activos(frame, _transmitiendo(frame)))
         if self._guy_app is not None:
             self._guy_app.poner_al_dia()
 
     def cerrar(self):
+        self._vivos.cerrar()
         if self._guy_app is not None:
             self._guy_app.cerrar()
 

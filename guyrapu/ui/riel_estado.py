@@ -55,6 +55,72 @@ def ajustar_texto(texto, medir, ancho):
     return recorte.rstrip() + "..."
 
 
+def musica_sonando(estado):
+    """Si hay una canción sonando y no en pausa ni terminada."""
+    if estado is None:
+        return False
+    return bool(getattr(estado, "actual", None) is not None
+                and not getattr(estado, "pausado", False)
+                and not getattr(estado, "terminado", False))
+
+
+def obs_trabajando(transmitiendo, estado_obs):
+    """Si OBS transmite o graba según lo último que se supo."""
+    if transmitiendo:
+        return True
+    if estado_obs is None:
+        return False
+    for campo in ("transmision", "grabacion"):
+        datos = getattr(estado_obs, campo, None) or {}
+        if isinstance(datos, dict) and datos.get("outputActive"):
+            return True
+    return False
+
+
+def descarga_en_curso(items):
+    """Si hay una descarga descargando en la cola."""
+    return any(getattr(item, "estado", "") == "descargando"
+               for item in (items or ()))
+
+
+def _estado_musica(frame):
+    try:
+        control = getattr(frame, "_musica", None)
+        return control.estado() if control is not None else None
+    except Exception:
+        return None
+
+
+def _estado_obs(frame):
+    try:
+        vigilante = getattr(frame, "_obs_vigilante", None)
+        return vigilante.estado() if vigilante is not None else None
+    except Exception:
+        return None
+
+
+def _descarga_en_curso():
+    try:
+        from guyrapu.downloads import descargas
+        manejador = getattr(descargas, "_gestor_unico", None)
+        return bool(manejador is not None
+                    and descarga_en_curso(manejador.lista()))
+    except Exception:
+        return False
+
+
+def activos(frame, transmitiendo=False):
+    """Los iconos que se mueven sin parar, leído de lo que ya hay en memoria."""
+    encontrados = set()
+    if musica_sonando(_estado_musica(frame)):
+        encontrados.add("music-notes")
+    if obs_trabajando(transmitiendo, _estado_obs(frame)):
+        encontrados.add("broadcast")
+    if _descarga_en_curso():
+        encontrados.add("download-simple")
+    return encontrados
+
+
 def textos_barra(frame):
     """Los cuatro textos de la barra de estado de la ventana principal."""
     from guyrapu.ui.barra_estado import textos_barra_estado

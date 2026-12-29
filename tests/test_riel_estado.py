@@ -3,7 +3,10 @@
 """Pruebas puras del estado del riel y del renglón de voz."""
 
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
+from guyrapu.downloads import descargas
 from guyrapu.ui import riel_estado
 from guyrapu.ui.guy import vida
 
@@ -83,6 +86,74 @@ class TestEstado(unittest.TestCase):
             ["Desconectado", "Voz: —, velocidad 0, volumen 100 %",
              "Cola: 0, leídos: 0", "Super Chats: 0"],
             riel_estado.textos_barra(marco))
+
+
+class TestActividad(unittest.TestCase):
+
+    def test_musica_sonando_solo_con_tema_activo_y_sin_pausa(self):
+        activa = SimpleNamespace(actual=object(), pausado=False,
+                                 terminado=False)
+        self.assertTrue(riel_estado.musica_sonando(activa))
+        for estado in (None,
+                       SimpleNamespace(actual=None, pausado=False,
+                                       terminado=False),
+                       SimpleNamespace(actual=object(), pausado=True,
+                                       terminado=False),
+                       SimpleNamespace(actual=object(), pausado=False,
+                                       terminado=True)):
+            with self.subTest(estado=estado):
+                self.assertFalse(riel_estado.musica_sonando(estado))
+
+    def test_obs_trabaja_si_transmite_o_graba(self):
+        transmite = SimpleNamespace(
+            transmision={"outputActive": True}, grabacion={})
+        graba = SimpleNamespace(
+            transmision={"outputActive": False},
+            grabacion={"outputActive": True})
+        quieto = SimpleNamespace(
+            transmision={"outputActive": False},
+            grabacion={"outputActive": False})
+        self.assertTrue(riel_estado.obs_trabajando(True, None))
+        self.assertTrue(riel_estado.obs_trabajando(False, transmite))
+        self.assertTrue(riel_estado.obs_trabajando(False, graba))
+        self.assertFalse(riel_estado.obs_trabajando(False, quieto))
+        self.assertFalse(riel_estado.obs_trabajando(False, None))
+
+    def test_descarga_en_curso_solo_con_descargando(self):
+        self.assertTrue(riel_estado.descarga_en_curso([
+            SimpleNamespace(estado="descargando")]))
+        self.assertFalse(riel_estado.descarga_en_curso([
+            SimpleNamespace(estado="en_cola")]))
+        self.assertFalse(riel_estado.descarga_en_curso([
+            SimpleNamespace(estado="completado")]))
+        self.assertFalse(riel_estado.descarga_en_curso([]))
+        self.assertFalse(riel_estado.descarga_en_curso(None))
+
+    def test_activos_lee_lo_que_ya_esta_en_memoria(self):
+        musica = SimpleNamespace(estado=lambda: SimpleNamespace(
+            actual=object(), pausado=False, terminado=False))
+        vigilante = SimpleNamespace(estado=lambda: SimpleNamespace(
+            transmision={"outputActive": False},
+            grabacion={"outputActive": True}))
+        marco = SimpleNamespace(_musica=musica, _obs_vigilante=vigilante)
+        manejador = SimpleNamespace(
+            lista=lambda: [SimpleNamespace(estado="descargando")])
+        with mock.patch.object(descargas, "_gestor_unico", manejador):
+            self.assertEqual(
+                {"music-notes", "broadcast", "download-simple"},
+                riel_estado.activos(marco, False))
+        with mock.patch.object(descargas, "_gestor_unico", None):
+            self.assertEqual({"music-notes", "broadcast"},
+                             riel_estado.activos(marco, True))
+            self.assertEqual(set(), riel_estado.activos(
+                SimpleNamespace(), False))
+
+    def test_activos_no_crea_el_gestor_ni_pregunta_a_obs(self):
+        marco = SimpleNamespace()
+        with mock.patch.object(descargas, "_gestor_unico", None), \
+                mock.patch.object(descargas, "gestor",
+                                  side_effect=AssertionError("no se pide")):
+            self.assertEqual(set(), riel_estado.activos(marco, False))
 
 
 if __name__ == "__main__":

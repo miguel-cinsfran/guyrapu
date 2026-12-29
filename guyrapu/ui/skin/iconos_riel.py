@@ -89,3 +89,8 @@ def icono(nombre, color, lado):
             svg.encode("utf-8"), wx.Size(lado, lado)).GetBitmap(
                 wx.Size(lado, lado))
     return _HECHOS[clave]
+
+
+def icono_doble(nombre, color, lado):
+    """El mapa del icono al doble, para girarlo o agrandarlo nítido."""
+    return icono(nombre, color, lado * 2)

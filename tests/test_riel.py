@@ -8,18 +8,20 @@ Abre ventanas.
 import queue
 import tempfile
 import threading
+import time
 import unittest
 from types import SimpleNamespace
 from unittest import mock
 
 import wx
 
+from guyrapu.downloads import descargas
 from guyrapu.player import reproductor
 from guyrapu.ui import (
     comando_interaccion, gui, gui_menu, menu_obs, recientes_inicio, riel,
     tema)
 from guyrapu.ui.guy import textos, vida
-from guyrapu.ui.skin import letra
+from guyrapu.ui.skin import iconos_riel, iconos_vivos, letra
 from guyrapu.ui.skin import riel as piel_riel
 from guyrapu.ui.tema import _T
 from tests.rutas_temporales import redirigir_rutas
@@ -678,6 +680,271 @@ class TestRielGuy(RielBase):
             guy._al_ocio(None)
         self.assertEqual(1, len(anuncios))
         self.assertIn(anuncios[0], textos.TEXTOS["ladear"])
+
+
+class TestRielIconosVivos(RielBase):
+
+    def setUp(self):
+        super().setUp()
+        self.reloj = [1000.0]
+        for objeto, nombre, valor in (
+                (iconos_vivos, "_animaciones_activas", lambda: True),
+                (tema, "ALTO_CONTRASTE", False)):
+            parche = mock.patch.object(objeto, nombre, valor)
+            parche.start()
+            self.addCleanup(parche.stop)
+
+    def _vivo(self):
+        frame = self._ventana()
+        vivos = frame._riel._vivos
+        vivos._reloj = lambda: self.reloj[0]
+        return frame, frame._riel, vivos
+
+    @staticmethod
+    def _corriendo(vivos):
+        return bool(vivos._timer is not None and vivos._timer.IsRunning())
+
+    @staticmethod
+    def _musica(sonando=True, pausada=False, terminada=False):
+        return SimpleNamespace(
+            actual=object() if sonando else None,
+            pausado=pausada, terminado=terminada)
+
+    @staticmethod
+    def _esperar(condicion, plazo=2.0):
+        fin = time.monotonic() + plazo
+        while time.monotonic() < fin:
+            wx.Yield()
+            if condicion():
+                return
+            time.sleep(0.01)
+        raise AssertionError("la condición no se cumplió en el plazo")
+
+    def test_p1_gesto_de_320_y_el_siguiente_foco_corta_el_anterior(self):
+        frame, r, vivos = self._vivo()
+        b0, b1 = r.botones[0], r.botones[1]
+        b0.SetFocus()
+        wx.Yield()
+        self.assertTrue(self._corriendo(vivos))
+        self.reloj[0] += 0.160
+        vivos._al_cuadro()
+        self.assertEqual((0.0, -3.0, 0.0, 1.0), b0._pose_icono)
+        b1.SetFocus()
+        wx.Yield()
+        vivos._al_cuadro()
+        self.assertEqual(iconos_vivos.REPOSO, b0._pose_icono)
+        self.reloj[0] += 0.160
+        vivos._al_cuadro()
+        self.assertNotEqual(iconos_vivos.REPOSO, b1._pose_icono)
+        self.reloj[0] += 0.160
+        vivos._al_cuadro()
+        self.assertEqual(iconos_vivos.REPOSO, b1._pose_icono)
+        self.assertFalse(self._corriendo(vivos))
+
+    def test_p1_entrar_con_el_mouse_hace_el_gesto(self):
+        frame, r, vivos = self._vivo()
+        boton = r.botones[0]
+        evento = wx.MouseEvent(wx.wxEVT_ENTER_WINDOW)
+        evento.SetEventObject(boton)
+        boton.GetEventHandler().ProcessEvent(evento)
+        wx.Yield()
+        self.assertTrue(self._corriendo(vivos))
+        self.reloj[0] += 0.160
+        vivos._al_cuadro()
+        self.assertEqual((0.0, -3.0, 0.0, 1.0), boton._pose_icono)
+
+    def test_p2_musica_corre_mientras_suena_y_al_pausar_se_detiene(self):
+        frame, r, vivos = self._vivo()
+        estado = {"actual": object(), "pausado": False, "terminado": False}
+        with mock.patch.object(frame._musica, "estado",
+                               side_effect=lambda: SimpleNamespace(**estado)):
+            frame._actualizar_sb()
+            self.assertTrue(self._corriendo(vivos))
+            self.assertIn(r.botones[0], vivos._sostenidos)
+            self.reloj[0] += 0.600
+            vivos._al_cuadro()
+            self.assertEqual((0.0, -2.0, 0.0, 1.0),
+                             r.botones[0]._pose_icono)
+            estado["pausado"] = True
+            frame._actualizar_sb()
+            self.reloj[0] += 0.160
+            vivos._al_cuadro()
+            self.assertEqual(iconos_vivos.REPOSO, r.botones[0]._pose_icono)
+            self.assertFalse(self._corriendo(vivos))
+
+    def test_p2_obs_se_mueve_al_transmitir_o_grabar_y_para_al_terminar(self):
+        frame, r, vivos = self._vivo()
+        estado = {"outputs": (False, False)}
+        def leer():
+            transmision, grabacion = estado["outputs"]
+            return SimpleNamespace(
+                transmision={"outputActive": transmision},
+                grabacion={"outputActive": grabacion})
+        frame._obs_vigilante = SimpleNamespace(estado=leer)
+        for outputs, espera in (((True, False), True),
+                                ((False, True), True),
+                                ((False, False), False)):
+            with self.subTest(outputs=outputs):
+                estado["outputs"] = outputs
+                frame._actualizar_sb()
+                self.assertEqual(espera, r.botones[1] in vivos._sostenidos)
+                if espera:
+                    self.assertTrue(self._corriendo(vivos))
+                    self.reloj[0] += 0.100
+                    vivos._al_cuadro()
+        frame._actualizar_sb()
+        self.reloj[0] += 0.160
+        vivos._al_cuadro()
+        self.assertEqual(iconos_vivos.REPOSO, r.botones[1]._pose_icono)
+        self.assertFalse(self._corriendo(vivos))
+
+    def test_p2_descargas_se_mueve_solo_mientras_descarga(self):
+        frame, r, vivos = self._vivo()
+        item = SimpleNamespace(estado="descargando")
+        manejador = SimpleNamespace(lista=lambda: [item])
+        with mock.patch.object(descargas, "_gestor_unico", manejador):
+            frame._actualizar_sb()
+            self.assertIn(r.botones[3], vivos._sostenidos)
+            self.reloj[0] += 0.500
+            vivos._al_cuadro()
+            self.assertEqual((0.0, 3.0, 0.0, 1.0),
+                             r.botones[3]._pose_icono)
+            item.estado = "completado"
+            frame._actualizar_sb()
+            self.reloj[0] += 0.160
+            vivos._al_cuadro()
+            self.assertEqual(iconos_vivos.REPOSO, r.botones[3]._pose_icono)
+            self.assertFalse(self._corriendo(vivos))
+
+    def test_p3_sin_nada_en_movimiento_no_hay_reloj(self):
+        frame, r, vivos = self._vivo()
+        self.assertFalse(self._corriendo(vivos))
+        frame._actualizar_sb()
+        self.assertFalse(self._corriendo(vivos))
+        vivos.gesto(r.botones[0])
+        self.assertTrue(self._corriendo(vivos))
+        self.reloj[0] += 0.320
+        vivos._al_cuadro()
+        self.assertFalse(self._corriendo(vivos))
+
+    def test_p4_animaciones_apagadas_o_alto_contraste_no_se_mueve(self):
+        for parche in (
+                mock.patch.object(iconos_vivos, "_animaciones_activas",
+                                  return_value=False),
+                mock.patch.object(tema, "ALTO_CONTRASTE", True)):
+            with parche:
+                frame, r, vivos = self._vivo()
+                with mock.patch.object(
+                        frame._musica, "estado",
+                        return_value=self._musica()):
+                    frame._actualizar_sb()
+                vivos.gesto(r.botones[0])
+                self.assertFalse(self._corriendo(vivos))
+                self.assertFalse(vivos._sostenidos)
+
+    def test_p5_minimizada_u_oculta_detiene_y_al_volver_sigue(self):
+        frame, r, vivos = self._vivo()
+        with mock.patch.object(frame._musica, "estado",
+                               return_value=self._musica()):
+            frame._actualizar_sb()
+            self.assertTrue(self._corriendo(vivos))
+            frame.Iconize(True)
+            wx.Yield()
+            self._esperar(lambda: not self._corriendo(vivos))
+            frame.Iconize(False)
+            frame.Show()
+            wx.Yield()
+            self._esperar(lambda: self._corriendo(vivos))
+            frame.Hide()
+            wx.Yield()
+            self._esperar(lambda: not self._corriendo(vivos))
+            frame.Show()
+            wx.Yield()
+            self._esperar(lambda: self._corriendo(vivos))
+
+    def test_p6_nombres_no_cambian_y_no_anuncia_ni_suena(self):
+        frame, r, vivos = self._vivo()
+        nombres = [(b.GetName(), b.GetLabel()) for b in r.botones]
+        with mock.patch.object(frame._musica, "estado",
+                               return_value=self._musica()), \
+                mock.patch.object(riel, "anunciar") as anunciar, \
+                mock.patch.object(riel._snd, "reproducir") as sonar:
+            frame._actualizar_sb()
+            self.reloj[0] += 0.600
+            vivos._al_cuadro()
+            vivos.gesto(r.botones[0])
+            self.reloj[0] += 0.160
+            vivos._al_cuadro()
+        self.assertEqual(nombres,
+                         [(b.GetName(), b.GetLabel()) for b in r.botones])
+        anunciar.assert_not_called()
+        sonar.assert_not_called()
+
+    def test_p4_cada_cuadro_redibuja_solo_el_icono_con_4_px_de_margen(self):
+        frame, r, vivos = self._vivo()
+        botones = r.botones
+        refrescos = [mock.patch.object(b, "RefreshRect") for b in botones]
+        iniciados = [parche.start() for parche in refrescos]
+        try:
+            vivos.gesto(botones[0])
+            self.reloj[0] += 0.040
+            vivos._al_cuadro()
+            self.assertEqual(1, iniciados[0].call_count)
+            for otro in iniciados[1:]:
+                otro.assert_not_called()
+            margen = botones[0].FromDIP(iconos_vivos.MARGEN_PX)
+            rect = piel_riel.rect_icono(botones[0])
+            esperado = wx.Rect(rect.x - margen, rect.y - margen,
+                               rect.width + 2 * margen,
+                               rect.height + 2 * margen)
+            self.assertEqual(esperado, iniciados[0].call_args.args[0])
+        finally:
+            for parche in refrescos:
+                parche.stop()
+
+    def test_p4_el_cuadro_del_icono_se_pinta_rapido_y_lo_demas_completo(self):
+        frame, r, vivos = self._vivo()
+        boton = r.botones[0]
+        tamano = boton.GetClientSize()
+        rect = piel_riel.rect_icono(boton, tamano)
+        margen = boton.FromDIP(iconos_vivos.MARGEN_PX)
+        zona = wx.Rect(rect.x - margen, rect.y - margen,
+                       rect.width + 2 * margen, rect.height + 2 * margen)
+        for caja, rapido in ((zona, True),
+                             (wx.Rect(0, 0, tamano.x, tamano.y), False)):
+            with self.subTest(rapido=rapido):
+                region = mock.Mock()
+                region.IsEmpty.return_value = False
+                region.GetBox.return_value = caja
+                evento = mock.Mock()
+                with mock.patch.object(boton, "GetUpdateRegion",
+                                       return_value=region), \
+                        mock.patch.object(piel_riel, "_pintar_rapido") as pintar:
+                    piel_riel._al_pintar_riel(boton, evento)
+                if rapido:
+                    pintar.assert_called_once_with(boton, caja, tamano)
+                    evento.Skip.assert_not_called()
+                else:
+                    pintar.assert_not_called()
+                    evento.Skip.assert_called_once_with()
+
+    def test_p5_el_icono_se_dibuja_desde_un_mapa_al_doble(self):
+        frame, r, vivos = self._vivo()
+        boton = r.botones[0]
+        lado = boton.FromDIP(22)
+        mapa = iconos_riel.icono_doble("music-notes", _T.rail_dim, lado)
+        self.assertEqual((lado * 2, lado * 2),
+                         (mapa.GetWidth(), mapa.GetHeight()))
+        boton._pose_icono = (0.0, -3.0, 0.0, 1.0)
+        dc, gc = mock.Mock(), mock.Mock()
+        with mock.patch.object(iconos_riel, "icono_doble",
+                               wraps=iconos_riel.icono_doble) as doble:
+            piel_riel._dibujar_contenido(boton, dc, gc, wx.Size(236, 42))
+            doble.assert_called_once_with("music-notes", _T.rail_dim, lado)
+        gc.DrawBitmap.assert_called_once()
+        bitmap, _x, _y, ancho, alto = gc.DrawBitmap.call_args.args
+        self.assertEqual(lado * 2, bitmap.GetWidth())
+        self.assertEqual((lado, lado), (ancho, alto))
 
 
 if __name__ == "__main__":
