@@ -50,6 +50,8 @@ class Banda(wx.Panel):
         self._titular.SetFont(letra.fuente(20, True))
         self._detalle.SetFont(letra.fuente(15))
         if not tema.ALTO_CONTRASTE:
+            for texto in (self._titular, self._detalle):
+                texto.SetBackgroundColour(_T.rail)
             self._titular.SetForegroundColour(_T.rail_t)
             self._detalle.SetForegroundColour(_T.rail_dim)
         self._crear_textos()

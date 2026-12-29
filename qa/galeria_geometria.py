@@ -48,6 +48,13 @@ def fuente_diccionario(fuente, ppi=None) -> dict:
     }
 
 
+def texto_dibujado(control, etiqueta) -> str:
+    """Lo que se ve escrito: un botón que dibuja un símbolo no muestra texto."""
+    if getattr(control, "simbolo", ""):
+        return ""
+    return getattr(control, "_rotulo_visible", "") or etiqueta
+
+
 def medida_de_etiqueta(etiqueta, medir) -> list:
     """Ancho y alto de la etiqueta tal como se dibuja, sin letra de acceso.
 

@@ -170,6 +170,13 @@ class TestGeometriaCapturas(unittest.TestCase):
         self.assertEqual(
             geometria.medida_de_etiqueta("&Una\ndos", medir), [21, 30])
 
+    def test_un_boton_que_dibuja_un_simbolo_no_tiene_texto_que_medir(self):
+        con_simbolo = mock.Mock(simbolo="pausa", _rotulo_visible="")
+        con_rotulo = mock.Mock(simbolo="", _rotulo_visible="Corto")
+        self.assertEqual(geometria.texto_dibujado(con_simbolo, "Pausar"), "")
+        self.assertEqual(geometria.texto_dibujado(con_rotulo, "Largo"), "Corto")
+        self.assertEqual(geometria.texto_dibujado(object(), "Largo"), "Largo")
+
     def test_rect_relativo_al_origen_del_cliente(self):
         self.assertEqual(geometria.rect_relativo((300, 220, 80, 25),
                                                  (100, 200)),

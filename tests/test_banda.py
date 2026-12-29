@@ -113,6 +113,14 @@ class TestBanda(unittest.TestCase):
         self.assertTrue(panel._titular.GetLabel().endswith(("...", "…")))
         self.assertTrue(panel._detalle.GetLabel().endswith(("...", "…")))
 
+    def test_los_textos_declaran_el_fondo_de_la_banda(self):
+        # En alto contraste mandan los colores del sistema.
+        if tema.ALTO_CONTRASTE:
+            self.skipTest("alto contraste")
+        _marco, panel = self._crear()
+        for texto in (panel._titular, panel._detalle):
+            self.assertEqual(texto.GetBackgroundColour(), panel.GetBackgroundColour())
+
     def test_los_cuatro_tonos_se_distinguen_en_gris_y_tienen_su_dibujo(self):
         _marco, panel = self._crear()
         imagenes = [self._gris_circulo(panel, tono)
@@ -152,8 +160,13 @@ class TestBanda(unittest.TestCase):
     def test_si_la_lamina_falla_la_banda_queda_sin_rama(self):
         _marco, panel = self._crear()
         panel.poner("Título", "")
-        with mock.patch.object(banda.laminas, "mapa",
-                               side_effect=OSError("sin lámina")):
+
+        def sin_lamina(*_args):
+            # Una excepción ya creada, guardada en el doble, retiene el lienzo
+            # hasta el cierre y el proceso muere al soltarlo.
+            raise OSError("sin lámina")
+
+        with mock.patch.object(banda.laminas, "mapa", sin_lamina):
             imagen = self._capturar(panel)
         self.assertEqual(self._pixel(imagen, 390, 10), (0x0A, 0x36, 0x34))
 
