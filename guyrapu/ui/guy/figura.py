@@ -5,9 +5,11 @@ from guyrapu.ui.guy import efectos, escena, lapacho, utileria
 from guyrapu.ui.guy.ave import REPOSO, Ave
 from guyrapu.ui.guy.cara import auriculares, ceja, garganta, mancha, ojo, pico
 from guyrapu.ui.guy.momento import DIA
-from guyrapu.ui.guy.plumaje import patas, plumaje
+from guyrapu.ui.guy.plumaje import patas, plumaje, sombra_en_la_rama
 from guyrapu.ui.guy.trazos import Lamina
 
+# Cuánto crecen los pájaros y sus cosas que la rama donde están.
+CERCA = .13
 ANCHO, ALTO, IZQUIERDA, ARRIBA = 236, 330, -18, -148
 
 
@@ -19,36 +21,79 @@ def fondo(par=(DIA, "leyendo"), desde=None, t=1.0, gran=0.0, fase=0.0,
     return lamina.ordenados()
 
 
-def _armar(a, rama=False, color="rosa"):
-    plumaje(a)
-    garganta(a)
-    mancha(a)
+# Lo que la pose le cambia al cuerpo: si nada de esto se movió, sirve el de antes.
+DEL_CUERPO = ("rumbo", "x", "y", "cabeceo", "ladeo", "cara", "inclina", "agacha", "cuello",
+              "porte", "vuelco", "plumas", "ala_i", "ala_d", "alza_i", "alza_d", "cola", "abanico",
+              "pata", "terere")
+_cuerpos = {}
+
+
+def _cuerpo(a, luz):
+    """El cuerpo, las plumas y las patas, que cuestan casi todo el cuadro."""
+    clave = luz, *(a.p[k] for k in DEL_CUERPO)
+    if clave not in _cuerpos:
+        sombra_en_la_rama(a)
+        plumaje(a)
+        patas(a)
+        a.lamina.alumbrar(luz)
+        a.lamina.acercar(*_acercado(a.p))
+        _cuerpos.clear()
+        _cuerpos[clave] = a.lamina.soltar()
+    return _cuerpos[clave]
+
+
+def _armar(a, rama=False, color="rosa", luz=None, cuerpo=True):
+    if cuerpo:
+        sombra_en_la_rama(a)
+        plumaje(a)
+        patas(a)
+    if a.desnuda:
+        garganta(a)
+        mancha(a)
     ojo(a, 1, a.p["ojo"])
     ojo(a, -1, a.p["ojo2"])
     ceja(a, 1, a.p["ojo"])
     ceja(a, -1, a.p["ojo2"])
     pico(a)
     auriculares(a)
-    patas(a)
+    if luz:
+        a.lamina.alumbrar(luz)
     efectos.dibujar(a, color)
     if rama:
-        lapacho.rama(a.lamina, a.p["temblor"], a.p["viento"], color)
+        lapacho.rama(a.lamina, DIA, a.p["temblor"], a.p["viento"], color)
 
 
-def guy(pose=None, color="rosa", otro=None):
+def _acercado(p):
+    """Cuánto crece lo dibujado y desde qué punto, para que nada se salga del cuadro.
+
+    Crece desde los pies de Guy, y en la rama alta, cerca del borde, ya no. Con algo
+    grande a la derecha o echado hacia adelante, crece desde ese borde.
+    """
+    alto = max(0, min(1, p["y"] / 60))
+    derecha = max(0, min(1, max(p["terere"], (p["inclina"] - 45) / 35)))
+    return 1 + CERCA * (1 - alto), 100 + p["x"] * alto + 112 * derecha, 160 - p["y"] * alto
+
+
+def guy(pose=None, color="rosa", otro=None, par=(DIA, "leyendo"), desde=None, t=1.0):
     """Guy, la rama baja, los efectos, la utilería y las visitas, sin el cielo."""
     from guyrapu.ui.guy import visitas
 
     a = Ave(pose)
     v = a.p["mudanza"] if otro else 0
     tono = otro if v > .5 else color
-    _armar(a, False, tono)
+    tormenta = max(0, 1 - abs(a.p["nubes"] - 1)) if a.p["nubes"] else 0
+    luz, momento = escena.luz(par, desde, t, tormenta), par[0]
+    cuerpo = _cuerpo(a, luz)
+    _armar(a, False, tono, luz, cuerpo=False)
     utileria.dibujar(a)
-    visitas.dibujar(a)
-    lapacho.rama(a.lamina, a.p["temblor"], a.p["viento"], color,
-                 -escena.PASO * v)
+    cerca = _acercado(a.p)
+    a.lamina.acercar(*cerca)
+    a.lamina.con(visitas.dibujar(a, luz, cerca))
+    a.lamina.con(cuerpo)
+    lapacho.rama(a.lamina, momento, a.p["temblor"], a.p["viento"], color,
+                 -escena.PASO * v, tormenta)
     if otro and v > .4:
-        lapacho.rama(a.lamina, a.p["temblor"], 0, otro,
+        lapacho.rama(a.lamina, momento, a.p["temblor"], 0, otro,
                      escena.PASO * (1 - v))
     return a.lamina.ordenados()
 
@@ -64,13 +109,19 @@ def dibujar(pose=None, rama=True, par=(DIA, "leyendo"), desde=None, t=1.0,
     p.update(pose or {})
     return sorted(
         fondo(par, desde, t, p["gran"], p["fase"], color, otro,
-              p["mudanza"]) + guy(pose, color, otro),
+              p["mudanza"]) + guy(pose, color, otro, par, desde, t),
         key=lambda trazo: trazo[0])
 
 
 def puntos_de_control(pose=None):
-    """Cabeza, pico, cuerpo y cola de la pose, para medir el movimiento."""
-    a = Ave(pose)
+    """Cabeza, pico, cuerpo y cola de la pose, para medir el movimiento.
+
+    El giro a tres cuartos de la cara es del dibujo y puede cambiar de lado al
+    cruzar de frente: no es parte del movimiento de la pose.
+    """
+    p = dict(pose or {})
+    p.update(pico=0, ojo=1, ojo2=1, feliz=0)
+    a = Ave(p)
     return [
         (a.cx, a.cy),
         a.en(a.cara(0, -4, 1.6)),

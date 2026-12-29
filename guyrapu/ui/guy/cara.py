@@ -4,10 +4,13 @@
 import math
 
 from guyrapu.ui.guy.ave import (
-    BOCA, LENGUA, LINEA, NARINA, OJO, OJO_CERRADO, ORO, PARPADO, PICO,
-    PICO_LUZ, PIEL, PIEL_OSCURA, PLUMA)
-from guyrapu.ui.guy.trazos import arco, capsula, coseno, envolvente, mezcla, seno
+    BOCA, IRIS, LENGUA, NARINA, OJO, OJO_CERRADO, ORO, PARPADO, PICO,
+    PICO_LUZ, PIEL, PIEL_LUZ, PIEL_OSCURA, PLUMA)
+from guyrapu.ui.guy.ave import CLARA, MEDIA
+from guyrapu.ui.guy.trazos import (
+    Plumas, Union, arco, capsula, coseno, curva, envolvente, lineal, mezcla, radial, seno)
 
+PIEL_MEDIA = "#4CC4B4"
 FRUTA = "#7A3B8F"
 FRUTA_OSCURA = "#4E1F60"
 CEJA_REPOSO = .35
@@ -24,36 +27,68 @@ def garganta(a):
 
     cs = [
         a.bola(punto(17 + 2 * k, 0, 89 + 7 * k, .95), 10.5 * g),
-        a.bola(punto(21 + k, 0, 77 + 4 * k, .5), 9.4 * g),
-        a.bola(punto(24 * a.gordo, 0, 66, .15), 5.4 * g),
+        a.bola(punto(21 + k, 0, 78.5 + 4 * k, .5), 8.8 * g),
+        a.bola(punto(22 * a.gordo, 0, 72.5, .2), 5.6 * g),
     ]
     capa = 6 if cs[1][1] > a.ver(a.torso(5, 0, 80))[2] else -6
     formas = [capsula(cs[0][0], cs[1][0]), capsula(cs[1][0], cs[2][0])]
-    for q in formas:
-        a.lamina.forma(capa, q, PIEL, PIEL_OSCURA, 2.4)
-    for q in formas:
-        a.lamina.forma(capa + .1, q, PIEL)
-    for df, dl, u in ((9, 3, 88), (8.5, -4, 85), (9, 1, 80), (8, 5, 78),
-                      (8, -3, 75), (6.5, 1.5, 70)):
-        x, y, z = a.ver(punto(17 + df * g * .9, dl, u + 5 * k,
-                              .9 if u > 84 else .5))
-        if z > 4:
-            a.lamina.forma(capa + .2, [(x, y), (x + .6, y + 2.6)], None,
-                           PIEL_OSCURA, 1.1)
+    (x0, y0, r0), (_x2, y2, _r) = cs[0][0], cs[2][0]
+    # La sombra que la piel suelta deja en el pecho.
+    a.lamina.forma(
+        capa - .1, Union([(x + 1.6, y + 2.2) for x, y in f] for f in formas),
+        "#7F9AB580")
+    a.lamina.forma(capa + .1, Union(formas),
+                   radial(x0 - 1, (y0 + y2) / 2 - 4, abs(y2 - y0) * .5 + r0 * 1.5,
+                          PIEL_MEDIA, PIEL, PIEL, PARPADO))
+    # La piel no es lisa: manchones de luz del lado del sol y de sombra del otro.
+    for tono, lado in ((PIEL_MEDIA, -1), (PARPADO, 1)):
+        a.lamina.forma(capa + .12, Plumas("plumon_1", [
+            (x + lado * radio * .42, y - radio * .7, 8 * lado, radio * 1.7, radio * .95)
+            for (x, y, radio), _z in cs]), tono)
+    # Tres pliegues: la piel suelta cuelga y se arruga al recogerse.
+    b0, b1 = cs[1][0], cs[2][0]
+    for lado in (-.5, .05, .55):
+        a.lamina.forma(capa + .15, curva(
+            (x0 + r0 * lado, y0 + r0 * .75), *[(b0[0] + b0[2] * lado * 1.15, b0[1])] * 2,
+            (b1[0] + b1[2] * lado * .5, b1[1] + b1[2] * (.1 - .3 * abs(lado))), 8),
+                       None, PARPADO + "70", 1.2 - .3 * abs(lado))
+    _plumas_del_pecho(a, capa + .3, cs)
+
+
+def _plumas_del_pecho(a, capa, cs):
+    """El plumaje blanco que pisa los costados de la garganta, para que no parezca pegada."""
+    grupos = {0: [], 1: [], 2: []}
+    # De perfil, la garganta es el borde de la figura: por delante no hay pecho.
+    hacia = seno(a.p["rumbo"] + a.p["cara"] * .5)
+    lados = [q for q in (-1, 1) if q * hacia < .55]
+    for i in range(13):
+        t = i / 12 * 2
+        (x0, y0, r0), (x1, y1, r1) = cs[int(min(1, t))][0], cs[int(min(1, t)) + 1][0]
+        t -= int(min(1, t))
+        x, y, r = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r0 + (r1 - r0) * t
+        dx, dy = x1 - x0, y1 - y0
+        paso = math.hypot(dx, dy) or 1
+        for lado in lados:
+            # Nacen afuera, sobre el pecho, y caen con la garganta.
+            grupos[(i + lado) % 3].append(
+                (x + lado * dy / paso * (r + 1.3), y - lado * dx / paso * (r + 1.3) - 3.4,
+                 math.degrees(math.atan2(-dx, dy)) - 9 * lado, 8.2, 5.2))
+    for k, plumas in grupos.items():
+        a.lamina.forma(capa, Plumas(f"plumon_{k}", plumas), MEDIA if k else CLARA)
 
 
 _MANCHA = [
     (0, 17), (26, 30), (52, 31), (70, 14), (70, -10), (58, -34), (44, -60),
     (0, -78), (-44, -60), (-58, -34), (-70, -10), (-70, 14), (-52, 31),
     (-26, 30)]
-_BORDE = [mezcla(p, q, i / 5)
+BORDE = [mezcla(p, q, i / 5)
           for p, q in zip(_MANCHA, _MANCHA[1:] + _MANCHA[:1])
           for i in range(5)]
 
 
 def mancha(a):
     """La piel de la cara, cortada por el borde visible de la cabeza y cerrada por el arco corto."""
-    puntos = [a.cara(*p) for p in _BORDE]
+    puntos = [a.cara(*p) for p in BORDE]
     ve = [p[2] > 0 for p in puntos]
     if not any(ve):
         return
@@ -67,7 +102,10 @@ def mancha(a):
         borde += arco(
             0, 0, a.r, desde,
             desde + (hasta - desde + math.pi) % (2 * math.pi) - math.pi)
-    a.lamina.forma(10, [a.en(p) for p in borde], PIEL, PIEL, 1.5)
+    x, y = a.en(a.cara(24, 20)[:2])
+    a.lamina.forma(10, [a.en(p) for p in borde], PIEL)
+    a.lamina.forma(10.1, [a.en(p) for p in borde],
+                   radial(x, y, a.r * 1.5, PIEL_MEDIA, PIEL, PARPADO))
 
 
 def ojo(a, lado, abre):
@@ -78,20 +116,24 @@ def ojo(a, lado, abre):
     ex, ey = a.en((x, y))
     rx, ry = 6.0 * min(1, ve * 1.2), 6.5
     L = a.lamina
-    L.elipse(12, ex, ey, rx * 1.34, ry * 1.28, PARPADO)
     if a.p["feliz"] > .5 or abre < .16:
-        alto = 6.9 if a.p["feliz"] > .5 else -5.1
-        L.forma(12.1, [(ex + rx * t, ey + .8
-                        - alto * (1 - t * t) * .75)
-                       for t in (-1, -.7, -.35, 0, .35, .7, 1)],
-                None, OJO_CERRADO, 2.3)
+        alto = 5.4 if a.p["feliz"] > .5 else -4.2
+        L.elipse(
+            12, ex, ey, rx * 1.10, ry * .98,
+            radial(ex - 1.5, ey - 3, ry * 1.5, PIEL_LUZ, PIEL, PARPADO))
+        L.forma(12.1, [(ex + rx * .92 * t, ey + .8 - alto * (1 - t * t) * .75)
+                       for t in (-1, -.7, -.35, 0, .35, .7, 1)], None, OJO_CERRADO, 2.2)
         return
-    L.elipse(12.1, ex, ey, rx, ry * min(1, abre), OJO)
+    L.elipse(12, ex, ey, rx * 1.62, ry * 1.55, radial(
+        ex, ey, ry * 1.62, PIEL_OSCURA, PIEL_OSCURA + "E0", PIEL_OSCURA + "00"))
+    ay = ry * min(1, abre)
+    L.elipse(12.1, ex, ey, rx, ay, radial(ex, ey + 2, max(rx, ay) + 2.4, IRIS, "#5A2C17", OJO))
+    L.elipse(12.15, ex, ey, rx * .70, min(ay, ry * .70), OJO)
     if abre > .5:
         g = min(1, ve * 1.4)
-        L.elipse(12.2, ex + rx * .32, ey - ry * .36, 2.3 * g, 2.3 * g, PLUMA)
-        L.elipse(12.2, ex - rx * .36, ey + ry * .36, 1.1, 1.1, PLUMA,
-                 opacidad=.75)
+        L.elipse(12.2, ex + rx * .32, ey - ry * .36, 1.9 * g, 1.9 * g, PLUMA)
+        L.elipse(12.2, ex - rx * .36, ey + ry * .36, .9, .9, PLUMA,
+                 opacidad=.45)
 
 
 def ceja(a, lado, abre):
@@ -113,20 +155,25 @@ def ceja(a, lado, abre):
     fuera = (ex - s * rx * 1.15, ey - ry * (1.12 + .04 * d))
     medio = mezcla(dentro, fuera, .5)
     medio = (medio[0], medio[1] - ry * .10 * (1 - d))
-    a.lamina.forma(12.3, [dentro, medio, fuera, (fuera[0], fuera[1] - 2.4),
-                          (ex, ey - ry * 1.36), (dentro[0], dentro[1] - 2.4)],
-                   PIEL)
+    # El párpado es el casquete del ojo que queda por encima del ceño.
+    casquete = [(ex + s * rx * 1.24 * coseno(g),
+                 ey + .3 - ry * 1.19 * seno(g))
+                for g in range(140, 24, -12)]
+    a.lamina.forma(12.3, [dentro, medio, fuera, *casquete], PARPADO)
     a.lamina.forma(12.4, [dentro, mezcla(dentro, medio, .6), medio,
                           mezcla(fuera, medio, .6), fuera], None,
-                   OJO_CERRADO, 1.7)
+                   "#123F3D", 1.35)
 
 
 def pico(a):
     """Corto y ancho en la base; la boca se abre entera, como al cantar."""
     g, L = a.p["pico"], a.lamina
-    izq, der = a.cara(38, -14), a.cara(-38, -14)
-    arriba = a.cara(0, -4 + 40 * g, 1.62)
-    abajo = a.cara(0, -9 - 44 * g, 1.5 + .04 * g)
+    # De frente se ve por la punta: más angosto y más corto, para que asomen los ojos.
+    de_frente = max(0, a.cara(0, 0)[2] / a.r) ** 2
+    ancho, largo = 38 - 9 * de_frente, 1.62 - .16 * de_frente
+    izq, der = a.cara(ancho, -14), a.cara(-ancho, -14)
+    arriba = a.cara(0, -4 + 40 * g, largo)
+    abajo = a.cara(0, -9 - 44 * g, largo - .12 + .04 * g)
     if arriba[2] < -4 and izq[2] < 0 and der[2] < 0:
         return
     capa = 14 if arriba[2] > -2 else -7
@@ -134,10 +181,17 @@ def pico(a):
     frente = a.en(a.cara(0, 9))
     menton = a.en(a.cara(0, -30, .98))
     A, B = a.en(arriba), a.en(abajo)
+    # El lomo del pico se curva y la punta cae apenas sobre la de abajo.
+    lomo = a.en(a.cara(0, 5 + 28 * g, 1.40))
+    papada = a.en(a.cara(0, -21 - 34 * g, 1.28))
+    de_arriba, de_abajo = [*com, frente, lomo, A], [*com, menton, papada, B]
     medio = mezcla(*com, .5)
-    for q in ([*com, menton, B], [*com, frente, A]):
-        L.forma(capa - .1, envolvente(q), LINEA, LINEA, 6)
-    L.forma(capa, envolvente([*com, menton, B]), PICO_LUZ, PICO, 3.4)
+    # La base se hunde en la piel: una sombra blanda y no un contorno.
+    ancho_base = math.dist(*com) * .5 + 3.4
+    L.elipse(capa - .1, *medio, ancho_base, ancho_base * .86, radial(
+        *medio, ancho_base, PIEL_OSCURA, PIEL_OSCURA + "B0", PIEL_OSCURA + "00"))
+    L.forma(capa, envolvente(de_abajo), lineal(
+        *menton, *mezcla(medio, B, .5), "#1A2428", "#34444A"))
     if g > .06:
         L.forma(capa + .1, envolvente([*com, A, B]), BOCA)
         L.forma(
@@ -145,7 +199,13 @@ def pico(a):
             capsula((*mezcla(medio, menton, .35), 2.6),
                     (*mezcla(medio, B, .5), 2.0)),
             LENGUA, opacidad=min(1, g * 2))
-    L.forma(capa + .3, envolvente([*com, frente, A]), PICO, PICO, 3.4)
+    L.forma(capa + .3, envolvente(de_arriba), PICO, PICO, 1.0)
+    baja = max(com[0][1], com[1][1])
+    L.forma(capa + .32, envolvente(de_arriba),
+            lineal(frente[0], frente[1] - 1, frente[0],
+                   max(baja, frente[1] + 4), PICO_LUZ, "#4A5A60", PICO, "#1A2428"))
+    L.forma(capa + .34, [mezcla(frente, lomo, .3), lomo, mezcla(lomo, A, .7)],
+            None, "#DCE8EA70", 1.0)
     if a.p["fruta"] > 0:
         x, y = mezcla(mezcla(A, B, .5), medio, .12)
         r = 5.2 * min(1, a.p["fruta"])

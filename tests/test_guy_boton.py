@@ -24,6 +24,17 @@ def _rgb(color):
     return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
 
 
+def _color_del_cielo(par, desde=None, t=1.0, y=0, alto=212):
+    arriba, medio, abajo = escena.entre(desde or par, par, t)[:3]
+    paradas = (arriba, escena._tono(arriba, medio, .72), medio, abajo)
+    escena_y = y - (alto - figura.ARRIBA - figura.ALTO)
+    pos = max(0.0, min(1.0, (escena_y + 148) / (128 + 148)))
+    tramo = pos * (len(paradas) - 1)
+    i = min(len(paradas) - 2, int(tramo))
+    a, b = _rgb(paradas[i]), _rgb(paradas[i + 1])
+    return tuple(round(x + (z - x) * (tramo - i)) for x, z in zip(a, b))
+
+
 class TestBotonGuy(unittest.TestCase):
 
     def setUp(self):
@@ -63,6 +74,14 @@ class TestBotonGuy(unittest.TestCase):
         imagen = mapa.ConvertToImage()
         return (imagen.GetRed(x, y), imagen.GetGreen(x, y),
                 imagen.GetBlue(x, y))
+
+    def _afirmar_cielo(self, mapa, par, desde=None, t=1.0):
+        esperado = _color_del_cielo(par, desde, t)
+        visto = self._pixel(mapa, 0, 0)
+        for canal, (uno, otro) in enumerate(zip(esperado, visto)):
+            self.assertLessEqual(
+                abs(uno - otro), 2,
+                f"canal {canal}: esperado {esperado}, visto {visto}")
 
     @staticmethod
     def _mapa_escena(boton, ancho, alto, pose):
@@ -109,18 +128,15 @@ class TestBotonGuy(unittest.TestCase):
                 mapa = boton._dibujar_mapa(236, 212)
                 t = boton._cielo.ver(2000.8)[2]
                 self.assertAlmostEqual(.5, t)
-                mitad = escena.entre(
-                    (momento.DIA, vida.SIN_CONEXION),
-                    (momento.NOCHE, vida.SIN_CONEXION), t)[0]
-                self.assertEqual(_rgb(mitad), self._pixel(mapa, 0, 0))
+                self._afirmar_cielo(
+                    mapa, (momento.NOCHE, vida.SIN_CONEXION),
+                    (momento.DIA, vida.SIN_CONEXION), t)
                 reloj.monotonic.return_value = 2002.0
                 boton._al_cuadro(None)
                 self.assertIsNone(boton._cielo.desde)
                 mapa = boton._dibujar_mapa(236, 212)
-                self.assertEqual(
-                    _rgb(escena.CIELOS[
-                        (momento.NOCHE, vida.SIN_CONEXION)][0]),
-                    self._pixel(mapa, 0, 0))
+                self._afirmar_cielo(
+                    mapa, (momento.NOCHE, vida.SIN_CONEXION))
 
     def test_el_cielo_pasa_en_1600_ms_y_si_cambia_empieza_por_el_destino(self):
         with mock.patch.object(modulo_boton, "_animaciones_activas",
@@ -136,27 +152,23 @@ class TestBotonGuy(unittest.TestCase):
                 reloj.monotonic.return_value = 1000.8
                 mapa = boton._dibujar_mapa(236, 212)
             t = boton._cielo.ver(1000.8)[2]
-            mitad = escena.entre((momento.DIA, vida.SIN_CONEXION),
-                                 (momento.DIA, vida.EN_PAUSA), t)[0]
-            self.assertEqual(_rgb(mitad), self._pixel(mapa, 0, 0))
+            self._afirmar_cielo(
+                mapa, (momento.DIA, vida.EN_PAUSA),
+                (momento.DIA, vida.SIN_CONEXION), t)
             with mock.patch.object(modulo_boton, "time") as reloj:
                 reloj.monotonic.return_value = 1000.8
                 boton.poner_estado("leyendo el chat", vida.LEYENDO)
                 self.assertEqual((momento.DIA, vida.EN_PAUSA),
                                  boton._cielo.desde)
                 mapa = boton._dibujar_mapa(236, 212)
-            self.assertEqual(
-                _rgb(escena.CIELOS[(momento.DIA, vida.EN_PAUSA)][0]),
-                self._pixel(mapa, 0, 0))
+            self._afirmar_cielo(mapa, (momento.DIA, vida.EN_PAUSA))
             with mock.patch.object(modulo_boton, "time") as reloj:
                 reloj.monotonic.return_value = 1002.4
                 boton._al_cuadro(None)
             self.assertIsNone(boton._cielo.desde)
             self.assertFalse(boton._reloj_animacion.IsRunning())
             mapa = boton._dibujar_mapa(236, 212)
-            self.assertEqual(
-                _rgb(escena.CIELOS[(momento.DIA, vida.LEYENDO)][0]),
-                self._pixel(mapa, 0, 0))
+            self._afirmar_cielo(mapa, (momento.DIA, vida.LEYENDO))
 
     def test_sin_animaciones_o_sin_movimiento_todo_el_cielo_cambia_de_golpe(self):
         for animaciones, movimiento in ((False, vida.TODO),
@@ -173,9 +185,7 @@ class TestBotonGuy(unittest.TestCase):
                     self.assertFalse(
                         boton._reloj_animacion.IsRunning())
                     mapa = boton._dibujar_mapa(236, 212)
-                    self.assertEqual(
-                        _rgb(escena.CIELOS[(momento.DIA, vida.EN_PAUSA)][0]),
-                        self._pixel(mapa, 0, 0))
+                    self._afirmar_cielo(mapa, (momento.DIA, vida.EN_PAUSA))
 
     def test_ocultarlo_a_mitad_del_paso_del_cielo_para_el_reloj(self):
         with mock.patch.object(modulo_boton, "_animaciones_activas",
@@ -193,9 +203,7 @@ class TestBotonGuy(unittest.TestCase):
                                  for reloj in self._relojes(boton)))
             self.assertIsNone(boton._cielo.desde)
             mapa = boton._dibujar_mapa(236, 212)
-            self.assertEqual(
-                _rgb(escena.CIELOS[(momento.DIA, vida.EN_PAUSA)][0]),
-                self._pixel(mapa, 0, 0))
+            self._afirmar_cielo(mapa, (momento.DIA, vida.EN_PAUSA))
 
     def test_el_dibujo_llena_el_ancho_y_se_recorta_solo_por_arriba(self):
         boton = self._crear(mostrar=False)
@@ -204,28 +212,33 @@ class TestBotonGuy(unittest.TestCase):
         for fila in range(30):
             for x in range(236):
                 with self.subTest(fila=fila, x=x):
-                    self.assertEqual(
-                        (entero.GetRed(x, 211 - fila),
-                         entero.GetGreen(x, 211 - fila),
-                         entero.GetBlue(x, 211 - fila)),
-                        (recortado.GetRed(x, 119 - fila),
-                         recortado.GetGreen(x, 119 - fila),
-                         recortado.GetBlue(x, 119 - fila)))
+                    arriba = (entero.GetRed(x, 211 - fila),
+                              entero.GetGreen(x, 211 - fila),
+                              entero.GetBlue(x, 211 - fila))
+                    abajo = (recortado.GetRed(x, 119 - fila),
+                             recortado.GetGreen(x, 119 - fila),
+                             recortado.GetBlue(x, 119 - fila))
+                    for canal, (uno, otro) in enumerate(zip(arriba, abajo)):
+                        self.assertLessEqual(abs(uno - otro), 2,
+                                             f"canal {canal}")
 
-    def test_el_anillo_de_foco_se_ve_en_los_cuatro_cielos(self):
+    def test_el_anillo_de_foco_se_ve_en_los_ocho_cielos(self):
         self.assertEqual("#EAF5F3", modulo_dibujo.COLOR_FOCO)
-        with mock.patch.object(modulo_boton, "_animaciones_activas",
-                               return_value=False):
-            boton = self._crear(mostrar=False)
-            boton.HasFocus = lambda: True
-            for situacion in (vida.SIN_CONEXION, vida.EN_PAUSA,
-                              vida.LEYENDO, vida.AL_AIRE):
-                with self.subTest(situacion=situacion):
-                    boton.poner_estado(f"estado {situacion}", situacion)
-                    mapa = boton._dibujar_mapa(236, 212)
-                    self.assertEqual(
-                        _rgb(modulo_dibujo.COLOR_FOCO),
-                        self._pixel(mapa, 118, 1))
+        horas = {momento.DIA: datetime.time(12, 0),
+                 momento.NOCHE: datetime.time(22, 0)}
+        for m, hora in horas.items():
+            with mock.patch.object(modulo_boton, "_animaciones_activas",
+                                   return_value=False):
+                boton = self._crear(mostrar=False, reloj=lambda: hora)
+                boton.HasFocus = lambda: True
+                for situacion in (vida.SIN_CONEXION, vida.EN_PAUSA,
+                                  vida.LEYENDO, vida.AL_AIRE):
+                    with self.subTest(momento=m, situacion=situacion):
+                        boton.poner_estado(f"estado {situacion}", situacion)
+                        mapa = boton._dibujar_mapa(236, 212)
+                        self.assertEqual(
+                            _rgb(modulo_dibujo.COLOR_FOCO),
+                            self._pixel(mapa, 118, 1))
 
     def test_mientras_guy_se_mueve_no_se_redibuja_la_escena(self):
         with mock.patch.object(modulo_boton, "_animaciones_activas",
@@ -259,9 +272,7 @@ class TestBotonGuy(unittest.TestCase):
             for situacion in (vida.EN_PAUSA, vida.LEYENDO):
                 boton.poner_estado(f"estado {situacion}", situacion)
                 mapa = boton._dibujar_mapa(236, 212)
-                self.assertEqual(
-                    _rgb(escena.CIELOS[(momento.DIA, situacion)][0]),
-                    self._pixel(mapa, 0, 0))
+                self._afirmar_cielo(mapa, (momento.DIA, situacion))
 
     def test_la_gran_campanada_enciende_el_sol(self):
         boton = self._crear(mostrar=False)

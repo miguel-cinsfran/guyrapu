@@ -10,7 +10,8 @@ hacia la derecha, fuera del cuadro, y él lo va a buscar y lo devuelve.
 import math
 
 from guyrapu.ui.guy import escena, luciernaga
-from guyrapu.ui.guy.trazos import coseno, curva, mezcla, seno
+from guyrapu.ui.guy.trazos import (
+    Imagen, Union, coseno, curva, lineal, llevado, mezcla, radial, seno)
 
 MADERA, MADERA_OSCURA, MADERA_LUZ, CUERDA = (
     "#B4713A", "#5E3517", "#DDA468", "#FFF1CF")
@@ -51,17 +52,36 @@ class _Corrida:
     def __init__(self, lamina, dx):
         self._lamina, self._dx = lamina, dx
 
-    def forma(self, capa, puntos, *resto, **extra):
+    @property
+    def corrida(self):
+        return self._dx
+
+    def forma(self, capa, puntos, relleno=None, *resto, **extra):
         self._lamina.forma(capa, [(x + self._dx, y) for x, y in puntos],
-                           *resto, **extra)
+                           self._corrido(relleno), *resto, **extra)
+
+    def _corrido(self, relleno):
+        """Un degradado se corre con lo que pinta."""
+        if not isinstance(relleno, tuple):
+            return relleno
+        return llevado(relleno, lambda x, y: (x + self._dx, y), 1, str)
 
     def elipse(self, capa, x, *resto, **extra):
         self._lamina.elipse(capa, x + self._dx, *resto, **extra)
 
 
+def _apoyo(L, x, ancho, op):
+    """La sombra de una cosa sobre la rama."""
+    L.elipse(
+        -2.7, x, 162, ancho, 4.6,
+        radial(x + L.corrida, 162, ancho,
+               "#120C0AB0", "#120C0A60", "#120C0A00"), opacidad=op)
+
+
 def _arpa(a):
     """El arpa paraguaya: caja ancha abajo, cuello en onda y columna recta."""
-    L, op = _Corrida(a.lamina, a.p["trae"]), a.p["arpa"]
+    L, op = _Corrida(a.lamina, a.p["trae"] - 4), a.p["arpa"]
+    _apoyo(L, 182, 20, op)
     cuello = (curva((149, 92), (156, 78), (167, 80), (173, 88), 8)
               + curva((173, 88), (180, 96), (188, 88), (192, 76), 8))
     for i in range(9):
@@ -73,10 +93,10 @@ def _arpa(a):
             (x + 2.4 * toca * math.sin(math.pi * k / 6)
              * math.sin(a.p["fase"] * 60 + i), arriba + (abajo - arriba) * k / 6)
             for k in range(7)], None, CUERDA, 1.1 + .5 * toca, op)
-    L.forma(33, [(192, 76), (195, 77), (194, 163), (189, 163)], MADERA_LUZ,
-            MADERA_OSCURA, 1.4, op)
+    L.forma(33, [(192, 76), (195, 77), (194, 163), (189, 163)],
+            lineal(189, 0, 195, 0, "#F0C48C", MADERA, MADERA_OSCURA), MADERA_OSCURA, 1, op)
     L.forma(33.2, [(145, 95), (152, 91), (193, 156), (194, 165), (172, 165)],
-            MADERA, MADERA_OSCURA, 1.6, op)
+            lineal(150, 96, 178, 170, "#E3A968", "#B4713A", "#7A4520"), MADERA_OSCURA, 1.2, op)
     for q in (.42, .62, .82):
         x, y = 149 + 34 * q, 96 + 63 * q
         L.elipse(33.3, x, y, 2.6 * q + .6, 2.6 * q + .6, MADERA_OSCURA,
@@ -87,24 +107,35 @@ def _arpa(a):
 
 def _terere(a):
     """La guampa con su aro de plata y la bombilla, y el termo atado con una correa."""
-    L, op = _Corrida(a.lamina, a.p["trae"]), a.p["terere"]
+    L, op = _Corrida(a.lamina, a.p["trae"] - 8), a.p["terere"]
+    _apoyo(L, 188, 27, op)
     L.forma(32.5, curva((187, 150), (192, 162), (196, 161), (199, 152), 6),
             None, CUERO_OSCURO, 2.4, op)
-    L.forma(32.6, [(197, 104), (217, 104), (218, 108), (218, 158), (196, 158),
-                   (196, 108)], CUERO, CUERO_OSCURO, 1.6, op)
-    L.forma(32.7, [(200, 93), (214, 93), (216, 104), (198, 104)], PLATA,
-            PLATA_OSCURA, 1.2, op)
+    L.forma(
+        32.6,
+        [(197, 104), (217, 104), (218, 108), (218, 158), (196, 158),
+         (196, 108)],
+        lineal(196, 0, 218, 0, "#7A3F22", "#C27A4C", "#8A4B2B", "#4A2412"),
+        CUERO_OSCURO + "70", .7, op)
+    L.forma(
+        32.7, [(200, 93), (214, 93), (216, 104), (198, 104)],
+        lineal(198, 0, 216, 0, "#9FB2B6", "#FFFFFF", "#C3D0D2", "#6F8587"),
+        PLATA_OSCURA + "80", .6, op)
     for y in (113, 152):
         L.forma(32.7, [(197, y), (217, y)], None, "#E3C48F", 1.3, op)
     L.elipse(32.7, 207, 132, 6, 6, None, "#E3C48F", 1.3, op)
     bombilla = [(176, 130), (171, 103), (166, 95)]
     L.forma(32.8, bombilla, None, PLATA_OSCURA, 4.4, op)
     L.forma(32.9, bombilla, None, PLATA, 2.6, op)
-    L.forma(33, [(161, 126), (189, 126), (184, 160), (168, 163)], CUERNO,
-            CUERNO_OSCURO, 1.6, op)
+    L.forma(
+        33, [(161, 126), (189, 126), (183, 161.5), (167, 161.5)],
+        lineal(161, 0, 189, 0, "#5A3A28", "#A87B5A", "#6B4A35", "#2B1A13"),
+        CUERNO_OSCURO + "70", .7, op)
     L.forma(33.1, [(167, 136), (170, 157)], None, "#94694B", 2.2, op)
-    L.forma(33.2, [(160, 123), (190, 123), (189, 131), (161, 131)], PLATA,
-            PLATA_OSCURA, 1.2, op)
+    L.forma(
+        33.2, [(160, 123), (190, 123), (189, 131), (161, 131)],
+        lineal(160, 0, 190, 0, "#9FB2B6", "#FFFFFF", "#C3D0D2", "#6F8587"),
+        PLATA_OSCURA + "80", .6, op)
     L.elipse(33.3, 175, 123.5, 14.5, 2.8, "#3E6B45", PLATA_OSCURA, 1, op)
 
 
@@ -114,10 +145,14 @@ def _gota(a):
     alto = a.cy - 20
     if v < 1:
         y = -34 + (alto + 34) * v
-        L.forma(34, curva((a.cx, y - 11), (a.cx - 7, y), (a.cx - 5, y + 5),
-                          (a.cx, y + 5))
-                + curva((a.cx, y + 5), (a.cx + 5, y + 5), (a.cx + 7, y),
-                        (a.cx, y - 11)), AGUA, "#3F8FA6", 1.2, op)
+        L.forma(
+            34,
+            curva((a.cx, y - 11), (a.cx - 7, y), (a.cx - 5, y + 5),
+                  (a.cx, y + 5))
+            + curva((a.cx, y + 5), (a.cx + 5, y + 5), (a.cx + 7, y),
+                    (a.cx, y - 11)),
+            radial(a.cx - 1.5, y - .5, 9, "#F2FCFF", AGUA, "#3F8FA6"),
+            "#3F8FA6", .8, op)
         return
     t = v - 1
     for i in range(7):
@@ -194,10 +229,10 @@ def _mariposa(a):
 
         L.forma(34, ala(curva((1, 1), (9, 0), (15, 4), (10, 12), 6)
                         + curva((10, 12), (7, 15), (3, 9), (1, 4), 6)),
-                AZUL, AZUL_OSCURO, 1.8, op)
+                radial(x, y, 24, "#BFE6FF", AZUL, "#1F5FA8"), AZUL_OSCURO, 1.4, op)
         L.forma(34.05, ala(curva((1, -3), (6, -17), (17, -21), (20, -15), 6)
                            + curva((20, -15), (21, -6), (12, 2), (1, 1), 6)),
-                AZUL, AZUL_OSCURO, 2, op)
+                radial(x, y, 28, "#BFE6FF", AZUL, "#1F5FA8"), AZUL_OSCURO, 1.4, op)
         L.forma(34.1, ala(curva((4, -4), (8, -13), (14, -15), (16, -12), 5)),
                 None, "#BFE2FF", 1.6, op)
     L.forma(34.2, [(x, y - 7), (x, y + 6)], None, AZUL_OSCURO, 2.6, op)
@@ -223,7 +258,9 @@ def _pluma(a):
              for k in range(9)] + [
         en(-11 + 22 * k / 8, -4.6 * math.sin(math.pi * k / 8) ** .8)
         for k in range(8, -1, -1)]
-    L.forma(34, borde, "#FFFFFF", "#527A76", 1.5, a.p["pluma"])
+    L.forma(
+        34, borde, lineal(*en(0, -5), *en(0, 5), "#FFFFFF", "#D3E0E6"),
+        "#55727E", 1, a.p["pluma"])
     L.forma(34.1, [en(-15, 0), en(8, 0)], None, "#527A76", 1.1, a.p["pluma"])
 
 
@@ -242,8 +279,10 @@ def _tapa(a):
         return (curva((0, 0), (.06, .22 * s), (.22, .37 * s), (.46, .345 * s), 9)
                 + curva((.46, .345 * s), (.70, .32 * s), (.84, .13 * s), (1, 0), 9))
 
-    L.forma(40, [en(*p) for p in lado(1) + lado(-1)[::-1]], escena.HOJA,
-            escena.HOJA_OSCURA, 2, op)
+    L.forma(
+        40, [en(*p) for p in lado(1) + lado(-1)[::-1]],
+        lineal(*en(.4, -.35), *en(.5, .35), "#8FD08A", escena.HOJA,
+               "#2F7A4C"), escena.HOJA_OSCURA, 1.4, op)
     L.forma(40.1, [en(*p) for p in lado(-1) + [(0, 0)]], "#62B77D",
             opacidad=.55 * op)
     L.forma(40.2, [en(-.04, 0), en(.95, 0)], None, escena.HOJA_OSCURA, 2.2, op)
@@ -260,47 +299,72 @@ def _burbuja(a):
     q, L = a.p["burbuja"], a.lamina
     x, y = _punta(a, 1.75)
     r = 2 + 12 * q
-    L.elipse(33, x + r * .8, y + r * .5, r, r, "#D6F2F0", "#5CCFC0", 1.4,
-             .62 * min(1, q * 6))
+    L.elipse(
+        33, x + r * .8, y + r * .5, r, r,
+        radial(x + r * .8, y + r * .5, r,
+               "#FFFFFF10", "#D6F2F040", "#A8E4F0C0"),
+        "#DDF7FF", .8, min(1, q * 6))
     L.elipse(33.1, x + r * .5, y + r * .1, r * .22, r * .22, "#FFFFFF",
              opacidad=.9 * min(1, q * 4))
 
 
-_NUBES = ((40, -96, 58), (150, -110, 66), (96, -58, 60), (196, -46, 52),
-          (10, -30, 48), (112, 2, 56), (206, 18, 46), (40, 34, 50),
-          (134, 56, 48), (72, 78, 46))
+_NUBES = (
+    (0, 44, -84, 1.0), (1, 168, -96, 1.1), (2, 104, -52, 1.15),
+    (1, 10, -30, .9), (0, 196, -26, .95))
+
+
+def _lluvia(a, tapa):
+    """Hilos de agua finos, unos adelante y otros atrás de Guy."""
+    for capa, cuantos, largo, ancho, op in ((-44, 46, 15, .7, .34), (35, 20, 24, 1.1, .42)):
+        hilos = Union()
+        for i in range(cuantos):
+            t = (a.p["fase"] * (2.6 if capa > 0 else 2.0) + i * .6180) % 1
+            x, y = -20 + (i * 67.3) % 262 - 26 * t, -40 + 250 * t
+            hilos.append([(x, y), (x - largo * .16, y + largo)])
+        a.lamina.forma(capa, hilos, None, "#CFE9F5", ancho, op * tapa)
 
 
 def _nubes(a):
     """La tormenta tapa el sol: entra por la derecha (0 a 1) y se va por la izquierda (1 a 2)."""
     q, L = a.p["nubes"], a.lamina
     tapa = max(0, 1 - abs(q - 1))
-    L.forma(-96, [(-40, -170), (240, -170), (240, 200), (-40, 200)], "#0B2F33",
-            opacidad=.72 * tapa ** .7)
-    for i, (x, y, r) in enumerate(_NUBES):
+    L.forma(-46, [(-40, -170), (240, -170), (240, 200), (-40, 200)],
+            lineal(0, -148, 0, 150, "#1C2A38F0", "#2A3C4CD8", "#33485870"), opacidad=tapa ** .7)
+    # Lo que asoma del sol por debajo de las nubes.
+    L.elipse(
+        -45.95, 40, 100, 74, 62,
+        radial(40, 100, 74, "#4A5E70F0", "#4A5E70D0", "#4A5E7000"),
+        opacidad=tapa)
+    for i, (cual, x, y, e) in enumerate(_NUBES):
         x += (1 - q) * (300 + 26 * (i % 3))
-        if not -120 < x < 340:
-            continue
-        for capa, baja, tono in ((-95 + .1 * i, 3, "#1F4348"),
-                                 (-94.95 + .1 * i, -3, "#33595D")):
-            L.forma(capa, [
-                (x + r * (1 + .10 * abs(seno(3 * b + 30 * i))) * coseno(b),
-                 y + baja + r * .46 * (1 + .22 * abs(seno(3 * b + 30 * i))) * seno(b))
-                for b in range(0, 360, 12)], tono)
+        if -160 < x < 380:
+            L.imagen(-45.9 + .1 * i, Imagen(f"tormenta_{cual}", x, y, e), min(1, tapa * 3))
+    if tapa > .4:
+        _lluvia(a, min(1, (tapa - .4) * 3))
 
 
 def _rayo(a):
-    """El cielo se enciende y un rayo baja lejos, sobre el monte."""
+    """El cielo se enciende y un rayo se abre lejos, sobre el monte."""
     q, L = min(1, a.p["rayo"]), a.lamina
-    L.forma(-57, [(-40, -170), (240, -170), (240, 200), (-40, 200)], "#CFF1EE",
-            opacidad=.42 * q)
-    eje = ((196, -150), (182, -104), (200, -70), (186, -34), (174, 6), (190, 34), (170, 72), (184,
-        96), (172, 138))
-    ancho = (4.6, 4.5, 4.4, 4.2, 4, 3.6, 3, 2.2, .3)
-    L.forma(-56, [(x - w, y) for (x, y), w in zip(eje, ancho)]
-            + [(x + w, y) for (x, y), w in zip(eje[::-1], ancho[::-1])],
-            RAYO, "#FFE7AE", 1.2, q)
-    L.forma(-56, [(190, 34), (204, 58), (199, 80)], None, RAYO, 1.8, q)
+    L.forma(-45, [(-40, -170), (240, -170), (240, 200), (-40, 200)],
+            radial(178, -40, 260, "#F3FAFFE0", "#BFDDF580", "#8FB4DA20"), opacidad=.75 * q)
+    eje = [
+        (190, -70), (180, -48), (188, -30), (172, -4), (180, 14),
+        (164, 44), (170, 62), (160, 96), (163, 128)]
+    brazos = Union([
+        eje, [(172, -4), (152, 14), (146, 34), (134, 48)],
+        [(164, 44), (182, 62), (186, 82), (198, 98)],
+        [(146, 34), (150, 50), (143, 62)]])
+    for grosor, tono, op in ((11, "#9CC8FF", .22), (5.5, "#CDE5FF", .5)):
+        L.forma(-44.9, brazos, None, tono, grosor, op * q)
+    L.forma(-44.8, brazos, None, "#FFFFFF", 1.3, q)
+    L.forma(
+        -44.8,
+        [(x - w, y) for (x, y), w
+         in zip(eje, (2, 2, 1.9, 1.8, 1.6, 1.4, 1.1, .8, .2))]
+        + [(x + w, y) for (x, y), w
+           in zip(eje[::-1], (.2, .8, 1.1, 1.4, 1.6, 1.8, 1.9, 2, 2))],
+        "#FFFFFF", opacidad=q)
 
 
 def _coro(a):

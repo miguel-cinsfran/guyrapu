@@ -20,9 +20,8 @@ def _ondas(a, pico):
         t = (p["fase"] * 2.4 + i / 3) % 1
         op = (1 - t) * min(1, p["ondas"], t * 6)
         if frente:
-            color = ORO_CLARO if epica else ONDA
             L.elipse(-55, a.cx, a.cy + 8, 24 + 74 * t, 24 + 74 * t, None,
-                     color, 4.6 - 2.6 * t, op)
+                     ONDA, 4.6 - 2.6 * t, op)
         else:
             m = math.atan2(dy, dx)
             r = 7 + 34 * t
@@ -88,8 +87,9 @@ def _corazon(L, x, y, e, op):
 
 
 def _zeta(L, x, y, e, op):
-    L.forma(32, [(x, y), (x + 6 * e, y), (x, y + 7 * e),
-                 (x + 6 * e, y + 7 * e)], None, SUENO, 2.2, op)
+    trazo = [(x, y), (x + 8 * e, y), (x, y + 9 * e), (x + 8 * e, y + 9 * e)]
+    L.forma(32, trazo, None, "#1F4E79", 4.4, op)
+    L.forma(32.1, trazo, None, "#FFFFFF", 2.2, op)
 
 
 def _flotan(a, pico, clave, signo, cuantos):
@@ -125,7 +125,7 @@ def _hojas(a, color="rosa"):
         x = 30 + i * 33 + 14 * math.sin(7 * t + i) - v * 190 * (t - .3)
         y = -26 + 196 * t * (1 - .45 * v)
         lapacho.petalo(L, 31 if i % 2 else -45, x, y, 300 * t + 60 * i,
-                       (9 + 2 * (i % 3)) * 1.1, lapacho.FLORES[color],
+                       9 + 2 * (i % 3), color,
                        min(1, h) * math.sin(math.pi * t) ** .5)
 
 

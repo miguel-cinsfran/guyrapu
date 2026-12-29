@@ -3,9 +3,84 @@
 """Geometría y trazos básicos de Guy. Todo termina en polilíneas y elipses.
 
 Un trazo es (capa, puntos, relleno, línea, grosor, opacidad). Una elipse va
-en el lugar de los puntos como (x, y, rx, ry). None es sin relleno o sin línea.
+en el lugar de los puntos como (x, y, rx, ry), y varias siluetas que se pintan
+como una sola, en una `Union`. None es sin relleno o sin línea. Un relleno es
+un color, `radial(...)` o `lineal(...)`. Un color puede llevar su alfa.
 """
 import math
+from functools import lru_cache
+from typing import NamedTuple
+
+
+class Imagen(NamedTuple):
+    """Una pieza pintada de `laminas`, corrida, a escala y girada sobre un eje."""
+
+    nombre: str
+    x: float = 0.0
+    y: float = 0.0
+    escala: float = 1.0
+    giro: float = 0.0
+    eje_x: float = 0.0
+    eje_y: float = 0.0
+
+
+class Plumas(list):
+    """Plumas pintadas de una misma pieza y un mismo tono: (x, y, giro, largo, ancho)
+    de cada una, desde donde nace. El tono va en el relleno."""
+
+    def __init__(self, nombre, plumas=()):
+        super().__init__(plumas)
+        self.nombre = nombre
+
+
+class Union(list):
+    """Varias siluetas, o varias líneas, que se pintan de una sola vez."""
+
+
+def radial(x, y, r, *colores):
+    """Del centro al borde, con los colores repartidos por igual."""
+    return ("radial", x, y, r, *colores)
+
+
+def lineal(x0, y0, x1, y1, *colores):
+    return ("lineal", x0, y0, x1, y1, *colores)
+
+
+def llevado(relleno, lleva, escala, tinta):
+    """Un degradado en otro lugar, a otra escala y con otros colores."""
+    if relleno[0] == "radial":
+        return radial(*lleva(*relleno[1:3]), relleno[3] * escala, *map(tinta, relleno[4:]))
+    return lineal(*lleva(*relleno[1:3]), *lleva(*relleno[3:5]), *map(tinta, relleno[5:]))
+
+
+def movido(puntos, lleva, escala):
+    """Lo mismo que se iba a pintar, en otro lugar y a otra escala."""
+    if isinstance(puntos, Imagen):
+        x, y = lleva(puntos.x, puntos.y)
+        return puntos._replace(x=x, y=y, escala=puntos.escala * escala,
+                               eje_x=puntos.eje_x * escala, eje_y=puntos.eje_y * escala)
+    if isinstance(puntos, tuple):
+        return (*lleva(*puntos[:2]), puntos[2] * escala, puntos[3] * escala)
+    if isinstance(puntos, Plumas):
+        return Plumas(puntos.nombre, [(*lleva(x, y), giro, largo * escala, ancho * escala)
+                                      for x, y, giro, largo, ancho in puntos])
+    if isinstance(puntos, Union):
+        return Union([lleva(*q) for q in silueta] for silueta in puntos)
+    return [lleva(*q) for q in puntos]
+
+
+def tenido(relleno, tinta):
+    """Un color o un degradado con cada uno de sus colores cambiado."""
+    if not isinstance(relleno, tuple):
+        return tinta(relleno)
+    return tuple(tinta(q) if isinstance(q, str) and q[0] == "#" else q for q in relleno)
+
+
+def medio(a, b):
+    """El color que está justo entre dos."""
+    return "#" + "".join(
+        f"{(int(a[i:i + 2], 16) + int(b[i:i + 2], 16)) // 2:02X}"
+        for i in (1, 3, 5))
 
 
 def seno(a):
@@ -72,6 +147,21 @@ def curva(p0, p1, p2, p3, n=8):
     ]
 
 
+# El borde del plumaje que da al sol, y el mismo borde con la luna.
+FILO, FILO_DE_LUNA = "#FFF9E9", "#DDEBFF"
+
+
+@lru_cache(maxsize=4096)
+def alumbrado(c, luz):
+    """Un color bajo la luz del lugar: (rojo, verde, azul, contraste)."""
+    if not c:
+        return c
+    if c == FILO:
+        return FILO if luz[0] > .95 * luz[2] else FILO_DE_LUNA
+    tono = [round(255 * m * (int(c[i:i + 2], 16) / 255) ** luz[3]) for i, m in zip((1, 3, 5), luz)]
+    return "#" + "".join(f"{min(255, v):02X}" for v in tono) + c[7:]
+
+
 class Lamina:
     """Junta los trazos y los entrega de atrás hacia adelante."""
 
@@ -88,5 +178,36 @@ class Lamina:
                opacidad=1.0):
         self.forma(capa, (x, y, rx, ry), relleno, linea, grosor, opacidad)
 
+    def imagen(self, capa, imagen, opacidad=1.0):
+        self.forma(capa, imagen, opacidad=opacidad)
+
+    def alumbrar(self, luz):
+        """Lleva lo dibujado hasta acá a la luz del lugar."""
+        self._trazos = [
+            (capa, q, *(tenido(c, lambda k: alumbrado(k, luz))
+                       for c in (relleno, linea)), grosor, op)
+            for capa, q, relleno, linea, grosor, op in self._trazos]
+
+    def acercar(self, escala, x, y):
+        """Agranda lo dibujado hasta acá sin mover el punto (x, y)."""
+        def lleva(px, py):
+            return x + (px - x) * escala, y + (py - y) * escala
+
+        self._trazos = [
+            (capa, movido(q, lleva, escala),
+             *(llevado(c, lleva, escala, str)
+               if isinstance(c, tuple) else c for c in (relleno, linea)),
+             grosor * escala, op)
+            for capa, q, relleno, linea, grosor, op in self._trazos]
+
+    def soltar(self):
+        """Entrega lo dibujado hasta acá, como quedó, y sigue en limpio."""
+        trazos, self._trazos = self._trazos, []
+        return trazos
+
     def ordenados(self):
         return sorted(self._trazos, key=lambda t: t[0])
+
+    def con(self, trazos):
+        """Suma trazos ya hechos por otra lámina."""
+        self._trazos += trazos

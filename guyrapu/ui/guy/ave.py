@@ -7,14 +7,18 @@ Cada parte vive en el espacio del ave: f adelante, l a su izquierda, u arriba.
 una cadena de esferas y se dibuja su contorno, así que ningún giro lo aplasta.
 Los rasgos de la cara van sobre la esfera de la cabeza, por longitud y latitud.
 """
-from guyrapu.ui.guy.trazos import Lamina, coseno, seno
+from guyrapu.ui.guy.trazos import Lamina, Union, coseno, radial, seno
 
-PLUMA, SOMBRA, LINEA, TENUE = "#FFFFFF", "#D9E8E6", "#527A76", "#9DBBB7"
-PIEL, PIEL_OSCURA, PARPADO = "#28AFA1", "#15776D", "#17857A"
+# La luz llega de arriba a la izquierda, del lado del sol y de la luna.
+PLUMA, MEDIA, SOMBRA, HONDA = "#FFFFFF", "#EBF1F6", "#C9D6E4", "#9DB2C8"
+# Los tonos de entre medio, para que el plumón pase de la luz a la sombra sin escalones.
+CLARA, MEDIA_SOMBRA, SOMBRA_HONDA = "#F6F9FC", "#DAE4ED", "#B4C5D7"
+LINEA, TENUE = "#55727E", "#A3B9C3"
+PIEL, PIEL_LUZ, PIEL_OSCURA, PARPADO = "#28AFA1", "#7FE3D0", "#0F6A66", "#17857A"
 PICO, PICO_LUZ, BOCA, LENGUA, NARINA = (
-    "#1E2B2A", "#3A4C4A", "#120C0E", "#C4606E", "#60716F")
-OJO, OJO_CERRADO, PATA, PATA_OSCURA, ORO = (
-    "#2A1712", "#0E2B28", "#4A5B59", "#2A3836", "#F2B93B")
+    "#28343A", "#77898E", "#120C0E", "#C4606E", "#8A9C9D")
+OJO, IRIS, OJO_CERRADO, PATA, PATA_LUZ, PATA_OSCURA, ORO = (
+    "#160C0A", "#8A4B25", "#0E2B28", "#6B7C84", "#A9B8BE", "#38474F", "#F2B93B")
 
 REPOSO = dict(rumbo=58, cara=0, cabeceo=0, ladeo=0, inclina=0, agacha=0,
               y=0, x=0, vuelco=0, pico=0, ojo=1, ojo2=1, feliz=0, ala_i=0,
@@ -36,7 +40,9 @@ REPOSO = dict(rumbo=58, cara=0, cabeceo=0, ladeo=0, inclina=0, agacha=0,
 class Ave:
     """Una pose: ubica cada punto del cuerpo y de la cara en el dibujo."""
 
-    def __init__(self, pose=None):
+    def __init__(self, pose=None, desnuda=True):
+        # La cara y la garganta sin plumas son del macho.
+        self.desnuda = desnuda
         self.p = p = dict(REPOSO)
         p.update(pose or {})
         q = p["porte"]
@@ -45,7 +51,17 @@ class Ave:
         p["inclina"] -= 3 * q
         p["cuello"] += .3 * q
         p["cabeceo"] += 5 * q
+        # De frente, el pico abierto o los ojos cerrados no se entienden: gira a tres cuartos.
+        de_frente = max(0, coseno(p["rumbo"] + p["cara"]) - .6) / .4
+        lado = 1 if p["rumbo"] + p["cara"] >= 0 else -1
+        p["cara"] += 40 * lado * de_frente * min(
+            1, max(p["pico"], 1 - min(p["ojo"], p["ojo2"]), p["feliz"]))
         self.lamina = Lamina()
+        # Los giros de la pose, que cada punto del dibujo vuelve a usar.
+        self._inclina, self._rumbo, self._vuelco, self._cabeceo, self._cara, self._ladeo = (
+            (coseno(g), seno(g)) for g in (
+                p["inclina"], p["rumbo"], p["vuelco"], p["cabeceo"],
+                p["rumbo"] + p["cara"], p["ladeo"] + p["vuelco"]))
         self.gordo = 1 + .13 * p["plumas"]
         self.baja = 4 + 9 * p["agacha"]
         self.r = 19.2
@@ -54,15 +70,15 @@ class Ave:
 
     def torso(self, f, l, u):
         """Gira sobre la cadera con la inclinación, y se levanta para no hundirse en la rama."""
-        a, b, du = coseno(self.p["inclina"]), seno(self.p["inclina"]), u - 22
+        (a, b), du = self._inclina, u - 22
         return f * a + du * b, l, 22 - f * b + du * a - self.baja + 14 * max(0, b)
 
     def ver(self, punto):
         f, l, u = punto
         p = self.p
-        a, b = seno(p["rumbo"]), coseno(p["rumbo"])
+        b, a = self._rumbo
         x, z, y = f * a + l * b, f * b - l * a, u - 50
-        a, b = coseno(p["vuelco"]), seno(p["vuelco"])
+        a, b = self._vuelco
         return (100 + p["x"] + x * a - y * b,
                 108 - p["y"] - x * b - y * a, z)
 
@@ -72,13 +88,12 @@ class Ave:
 
     def cara(self, lon, lat, lejos=1.0):
         """Punto sobre la cabeza, respecto de su centro y con y hacia arriba."""
-        p = self.p
         v = (coseno(lat) * coseno(lon), coseno(lat) * seno(lon), seno(lat))
-        a, b = coseno(p["cabeceo"]), seno(p["cabeceo"])
+        a, b = self._cabeceo
         v = (v[0] * a - v[2] * b, v[1], v[0] * b + v[2] * a)
-        a, b = seno(p["rumbo"] + p["cara"]), coseno(p["rumbo"] + p["cara"])
+        b, a = self._cara
         x, z, y = v[0] * a + v[1] * b, v[0] * b - v[1] * a, v[2]
-        a, b = coseno(p["ladeo"] + p["vuelco"]), seno(p["ladeo"] + p["vuelco"])
+        a, b = self._ladeo
         r = self.r * lejos
         return (x * a - y * b) * r, (x * b + y * a) * r, z * r
 
@@ -86,10 +101,10 @@ class Ave:
         return self.cx + punto[0], self.cy - punto[1]
 
     def blancas(self, capa, formas, detalle):
-        """Las partes blancas de una capa comparten una sola silueta."""
-        for q in formas:
-            self.lamina.forma(capa - .5, q, PLUMA, LINEA, 3.4)
-        for q in formas:
-            self.lamina.forma(capa, q, PLUMA)
+        """El bulto de las partes blancas, y encima sus plumas."""
+        if formas:
+            x, y, _z = self.ver(self.torso(4, 0, 66))
+            self.lamina.forma(capa, Union(formas),
+                              radial(x - 12, y - 16, 74, PLUMA, MEDIA, SOMBRA, HONDA))
         for q, relleno, linea, grosor in detalle:
             self.lamina.forma(capa + .1, q, relleno, linea, grosor)

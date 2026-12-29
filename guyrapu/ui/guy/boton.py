@@ -18,7 +18,7 @@ from guyrapu.ui.guy.vida import (
     FAMILIA_DE_SONIDO, LARGOS, NINGUNO, SIN_CONEXION, TODO, Vida,
     demora_del_sonido)
 
-INTERVALO = 33
+INTERVALO = 42
 PARPADEO_MS = 160
 PARPADEO_MIN = 3.0
 PARPADEO_MAX = 6.0

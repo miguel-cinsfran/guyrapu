@@ -1,13 +1,12 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""La luciérnaga con cuerpo, cara y farol."""
+"""La luciérnaga: cuerpo oscuro, alas y el farol encendido."""
 import math
 
-from guyrapu.ui.guy.trazos import coseno, seno
+from guyrapu.ui.guy.trazos import coseno, radial, seno
 
-LUZ, FAROL, BRASA = "#FFF08A", "#F7F06A", "#FFFFF0"
-CARITA, BICHO, BICHO_OSCURO = "#F6CF96", "#A8683F", "#3A211B"
-CAPERUZA, ALITA, RUBOR = "#E8705A", "#EAFBF6", "#F2908F"
+LUZ, BRASA = "#FFF08A", "#FFFFF0"
+BICHO, BICHO_OSCURO, ALITA = "#54382B", "#2A1A17", "#EAFBF6"
 
 
 def _entre(v):
@@ -35,7 +34,7 @@ class _Con_viaje:
 def _vuelo(a, ronda):
     v = a.p["viaje"]
     q = _entre(v - 3)
-    corre = 9 * q * q * (3 - 2 * q)                # se posa en la punta y no encima del pico
+    corre = 19 * q * q * (3 - 2 * q)                # se posa en la punta y no encima del pico
     x, y = ronda(a, 7)
     x += corre
     posada = _entre((v - 3) * 2 - 1) * _entre((4.25 - v) * 4)
@@ -58,10 +57,11 @@ def _resplandor(a, L, op, ronda, v, corre, capa, fx, fy, late):
             ex += corre
             L.elipse(capa - .3, ex, ey + 2, 1.9 - .3 * i, 1.9 - .3 * i,
                      LUZ, opacidad=op * (.62 - .13 * i))
-    for i in range(11):
-        r = (31 - 2.3 * i) * (.78 + .22 * late)
-        L.elipse(capa - .2, fx, fy, r, r, LUZ,
-                 opacidad=op * (.034 + .02 * late))
+    r = 36 * (.78 + .22 * late)
+    L.elipse(
+        capa - .2, fx, fy, r, r,
+        radial(fx, fy, r, LUZ + "B0", LUZ + "48", LUZ + "18", LUZ + "00"),
+        opacidad=op * (.62 + .38 * late))
 
 
 def _alas(L, op, p, capa, s, e, fase, posada):
@@ -72,51 +72,27 @@ def _alas(L, op, p, capa, s, e, fase, posada):
         bx, by = p(-.6, -3)
         L.forma(capa, _ovalo(
             bx + e * rx * .85 * coseno(g), by + e * rx * .85 * seno(g),
-            rx * e, 3.3 * e, g), ALITA, "#7FA9A2", 1.1, op * .72)
+            rx * e, 3.3 * e, g), ALITA, None, 1, op * .55)
 
 
 def _cuerpo(L, op, p, capa, fx, fy, s, sube, late, e, posada, fase):
+    """Cuerpo oscuro y alargado, cabeza chica con antenas finas, y el farol encendido atrás."""
     _alas(L, op, p, capa, s, e, fase, posada)
-    # Farol, cuerpo, caperuza y cabeza.
     giro = 10 * s + sube
-    L.forma(capa + .1, _ovalo(fx, fy, 6.4 * e, 4.9 * e, giro),
-            FAROL, BICHO_OSCURO, 1.5, op)
-    L.forma(capa + .15, _ovalo(*p(-7.4, 1.4), (2.4 + 1.6 * late) * e,
-            (1.8 + 1.2 * late) * e, giro), BRASA, None, 1,
-            op * (.55 + .45 * late))
-    L.forma(capa + .2, _ovalo(*p(-.4, .2), 4.6 * e, 4.4 * e, giro),
-            BICHO, BICHO_OSCURO, 1.5, op)
-    L.forma(capa + .3, _ovalo(*p(5.2, -2.2), 6.9 * e, 6.3 * e, 0),
-            CARITA, BICHO_OSCURO, 1.5, op)
-    gorro = [p(5.2, -2.2 + 5.8 * seno(g), 6.4 * coseno(g))
-             for g in range(188, 353, 11)]
-    L.forma(capa + .32, [*gorro, p(5.2, -5.6, 3.4), p(5.2, -4.9),
-            p(5.2, -5.6, -3.4)], CAPERUZA, None, 1, op)
+    L.forma(capa + .1, _ovalo(fx, fy, 5.6 * e, 3.9 * e, giro),
+            radial(fx, fy, 6.6 * e, "#FFFFF0", LUZ, "#F2C637"), None, 1, op)
+    L.forma(capa + .15, _ovalo(*p(-7.0, 1.7), (2.2 + 1.4 * late) * e, (1.5 + 1.0 * late) * e, giro),
+            BRASA, None, 1, op * (.55 + .45 * late))
+    L.forma(capa + .2, _ovalo(*p(.2, -.2), 5.4 * e, 3.3 * e, giro),
+            radial(*p(.8, -2.0), 6.4 * e, "#8A6A4E", BICHO, BICHO_OSCURO), None, 1, op)
+    L.forma(capa + .3, _ovalo(*p(5.2, -1.2), 2.9 * e, 2.7 * e, 0),
+            radial(*p(5.6, -2.4), 4 * e, "#A5714A", BICHO, BICHO_OSCURO), None, 1, op)
     for lado in (-1, 1):
-        L.forma(capa + .25, [p(5.4, -8.2, 2 * lado),
-                p(5.6, -11.4, 2.6 * lado), p(5.7, -13.5, 3.9 * lado)],
-                None, BICHO_OSCURO, 1.5, op)
-        L.elipse(capa + .26, *p(5.7, -13.5, 3.9 * lado), 1.5, 1.5, LUZ,
-                 BICHO_OSCURO, .8, op)
-    _cara(L, op, p, capa, e, posada, fase)
-
-
-def _cara(L, op, p, capa, e, posada, fase):
-    # Dos ojos grandes con brillo; parpadea, y posada los abre más.
-    guino = 1 if (fase * 1.5) % 2.6 > .16 else .12
-    for lado in (-2.3, 2.3):
-        r = 2.05 * (1 + .12 * posada)
-        ox, oy = p(5.8, -1.6, lado)
-        L.elipse(capa + .4, ox, oy, r * e, r * e * 1.22 * guino,
-                 BICHO_OSCURO, opacidad=op)
-        if guino == 1:
-            L.elipse(capa + .5, ox + .5, oy - 1.1, 1.05, 1.05,
-                     "#FFFFFF", opacidad=op)
-    for lado in (-4, 4):
-        L.elipse(capa + .38, *p(5.4, 1.3, lado), 1.4 * e, .9 * e, RUBOR,
-                 opacidad=op * .8)
-    L.forma(capa + .45, [p(5.8, 1.0, -.9), p(5.8, 1.9), p(5.8, 1.0, .9)],
-            None, BICHO_OSCURO, 1.1, op)
+        L.forma(
+            capa + .25,
+            [p(6.4, -3.0, .6 * lado), p(8.4, -5.8, 1.3 * lado),
+             p(10.8, -7.0, 2.3 * lado)],
+            None, BICHO_OSCURO, .8, op)
 
 
 def luz(a, ronda):
@@ -126,7 +102,7 @@ def luz(a, ronda):
     fase = a.p["fase"]
     late = .5 + .5 * math.sin(fase * 6.3)          # una respiración cada segundo y medio
     late = late * late * (3 - 2 * late)
-    e = 1.25
+    e = 1.1
 
     def p(dx, dy, lado=0):
         """`dx` va hacia adelante y se achica al girar; `lado` es el ancho de la cara."""

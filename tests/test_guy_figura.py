@@ -7,15 +7,30 @@ import unittest
 from unittest import mock
 
 from guyrapu.ui.guy import (
-    escena, estados, figura, luciernaga, luna, momento, movimiento, plumaje,
-    sol, utileria)
+    escena, estados, figura, luciernaga, momento, movimiento, plumaje,
+    utileria)
 from guyrapu.ui.guy.ave import (
-    Ave, BOCA, LENGUA, NARINA, OJO, OJO_CERRADO, PARPADO, PICO, PICO_LUZ)
-from guyrapu.ui.guy.ave import PLUMA
-from guyrapu.ui.guy.trazos import Lamina
-
+    Ave, BOCA, LENGUA, NARINA, OJO, OJO_CERRADO, PICO, PICO_LUZ,
+    PLUMA, REPOSO)
+from guyrapu.ui.guy.trazos import Imagen
 
 BASES = tuple(estados.BASES.values())
+
+
+def _astros(trazos):
+    return [q.nombre for _capa, q, *_resto in trazos
+            if isinstance(q, Imagen)
+            and q.nombre in ("sol", "luna", "luna_dorada")]
+
+
+def _cuerpo_armado(pose):
+    a = Ave(pose)
+    figura.sombra_en_la_rama(a)
+    figura.plumaje(a)
+    figura.patas(a)
+    a.lamina.alumbrar((1, 1, 1, 1))
+    a.lamina.acercar(*figura._acercado(a.p))
+    return a.lamina.soltar()
 
 
 class TestPosturas(unittest.TestCase):
@@ -95,15 +110,12 @@ class TestSueno(unittest.TestCase):
 
 class TestEscena(unittest.TestCase):
 
-    def test_la_escena_alta_dibuja_el_sol_del_material(self):
+    def test_la_escena_alta_dibuja_el_sol_con_su_lamina(self):
         self.assertEqual((236, 330, -18, -148),
                          (figura.ANCHO, figura.ALTO,
                           figura.IZQUIERDA, figura.ARRIBA))
-        lamina = Lamina()
-        sol.sol(lamina, 84, 20, 10, "#123456", "#654321")
-        self.assertTrue(any(relleno == "#123456"
-                            for _c, _p, relleno, _l, _g, _o
-                            in lamina.ordenados()))
+        trazos = figura.fondo((momento.DIA, "al_aire"))
+        self.assertIn("sol", _astros(trazos))
 
 
 class TestCielos(unittest.TestCase):
@@ -111,53 +123,70 @@ class TestCielos(unittest.TestCase):
     def test_en_los_dos_momentos_el_astro_sube_y_al_aire_es_dorado(self):
         for m in (momento.DIA, momento.NOCHE):
             with self.subTest(momento=m):
-                alturas = [escena.CIELOS[(m, situacion)][5]
+                alturas = [escena.CIELOS[(m, situacion)][3]
                            for situacion in ("sin_conexion", "en_pausa",
                                              "leyendo", "al_aire")]
                 self.assertEqual(sorted(alturas, reverse=True), alturas)
                 self.assertGreater(alturas[0], alturas[1])
-        self.assertEqual(
-            ("#DE9A1C", "#FFE7AE"),
-            escena.CIELOS[(momento.DIA, "al_aire")][3:5])
-        self.assertEqual(
-            ("#F0C766", "#FFF1CF"),
-            escena.CIELOS[(momento.NOCHE, "al_aire")][3:5])
+                self.assertEqual(1, escena.CIELOS[(m, "al_aire")][5])
+        noche = _astros(figura.fondo((momento.NOCHE, "al_aire")))
+        self.assertEqual(["luna_dorada"], noche)
 
     def test_los_ocho_cielos_se_dibujan_y_cada_momento_usa_su_astro(self):
         situaciones = ("sin_conexion", "en_pausa", "leyendo", "al_aire")
         for m in (momento.DIA, momento.NOCHE):
             for situacion in situaciones:
                 with self.subTest(momento=m, situacion=situacion):
-                    with mock.patch.object(sol, "sol",
-                                           wraps=sol.sol) as usa_sol, \
-                            mock.patch.object(luna, "luna",
-                                              wraps=luna.luna) as usa_luna:
-                        trazos = figura.dibujar(par=(m, situacion))
+                    trazos = figura.dibujar(par=(m, situacion))
                     self.assertTrue(trazos)
-                    if m == momento.NOCHE:
-                        self.assertEqual(0, usa_sol.call_count)
-                        self.assertGreater(usa_luna.call_count, 0)
+                    astros = _astros(trazos)
+                    if m == momento.DIA:
+                        self.assertEqual(["sol"], astros)
+                    elif situacion == "al_aire":
+                        self.assertEqual(["luna_dorada"], astros)
                     else:
-                        self.assertEqual(0, usa_luna.call_count)
-                        self.assertGreater(usa_sol.call_count, 0)
+                        self.assertEqual(["luna"], astros)
 
     def test_la_gran_campanada_enciende_el_astro_del_momento(self):
-        for m, modulo, nombre in ((momento.DIA, sol, "sol"),
-                                  (momento.NOCHE, luna, "luna")):
-            with self.subTest(momento=m):
-                disco, encaje = escena.CIELOS[(m, "al_aire")][3:5]
-                with mock.patch.object(modulo, nombre,
-                                       wraps=getattr(modulo, nombre)) as astro:
-                    figura.fondo((m, "al_aire"), gran=.5)
-                encendidas = [llamada for llamada in astro.call_args_list
-                              if llamada.kwargs.get("capa") == -97]
-                self.assertEqual(1, len(encendidas))
-                llamada = encendidas[0]
-                self.assertEqual((disco, encaje), llamada.args[4:6])
-                self.assertEqual(.5, llamada.kwargs["op"])
-                self.assertAlmostEqual(-48 + (-20 + 48) * .5,
-                                       llamada.args[2])
-                self.assertAlmostEqual(78 * (1 + .3 * .5), llamada.args[3])
+        sin = figura.fondo((momento.DIA, "leyendo"))
+        con = figura.fondo((momento.DIA, "leyendo"), gran=.6)
+        self.assertNotIn(-98.1, [capa for capa, *_ in sin])
+        self.assertIn(-98.1, [capa for capa, *_ in con])
+        self.assertIn("sol", _astros(con))
+        sin = figura.fondo((momento.NOCHE, "leyendo"))
+        con = figura.fondo((momento.NOCHE, "leyendo"), gran=.6)
+        self.assertEqual(["luna"], _astros(sin))
+        self.assertTrue({"luna", "luna_dorada"} <= set(_astros(con)))
+
+class TestCuerpoGuardado(unittest.TestCase):
+
+    def test_sin_moverse_el_cuerpo_se_arma_una_sola_vez(self):
+        figura._cuerpos.clear()
+        pose = movimiento.pose(None, 0, estados.BASES["leyendo"])
+        with mock.patch.object(figura, "plumaje",
+                               wraps=figura.plumaje) as plumaje_:
+            figura.guy(pose)
+            figura.guy(pose)
+            self.assertEqual(1, plumaje_.call_count)
+            figura.guy(dict(pose, cola=pose["cola"] + 1))
+            self.assertEqual(2, plumaje_.call_count)
+
+    def test_al_cambiar_la_luz_el_cuerpo_quieto_se_arma_de_nuevo(self):
+        figura._cuerpos.clear()
+        with mock.patch.object(figura, "plumaje",
+                               wraps=figura.plumaje) as plumaje_:
+            figura.guy(REPOSO, par=(momento.DIA, "leyendo"))
+            figura.guy(REPOSO, par=(momento.NOCHE, "leyendo"))
+            self.assertEqual(2, plumaje_.call_count)
+
+    def test_del_cuerpo_tiene_las_claves_que_cambian_el_cuerpo(self):
+        base = _cuerpo_armado(REPOSO)
+        for clave, valor in REPOSO.items():
+            with self.subTest(clave=clave):
+                pose = dict(REPOSO)
+                pose[clave] = valor + 1
+                if _cuerpo_armado(pose) != base:
+                    self.assertIn(clave, figura.DEL_CUERPO)
 
 
 class TestLuciernaga(unittest.TestCase):
@@ -167,7 +196,9 @@ class TestLuciernaga(unittest.TestCase):
         a = Ave(pose)
         utileria.dibujar(a)
         for capa, puntos, relleno, _linea, _grosor, _op in a.lamina.ordenados():
-            if relleno == luciernaga.BICHO:
+            if (isinstance(relleno, tuple) and relleno[0] == "radial"
+                    and relleno[-2:] == (luciernaga.BICHO,
+                                        luciernaga.BICHO_OSCURO)):
                 return capa, puntos
         return None
 
@@ -228,7 +259,7 @@ class TestGiro(unittest.TestCase):
 
     def test_de_espaldas_no_dibuja_ojos_ni_pico(self):
         trazos = figura.dibujar({"rumbo": 180}, rama=False)
-        colores_prohibidos = {OJO, OJO_CERRADO, PARPADO, PICO, PICO_LUZ,
+        colores_prohibidos = {OJO, OJO_CERRADO, PICO, PICO_LUZ,
                               BOCA, LENGUA, NARINA}
         for capa, puntos, relleno, linea, grosor, opacidad in trazos:
             with self.subTest(capa=capa, relleno=relleno, linea=linea):

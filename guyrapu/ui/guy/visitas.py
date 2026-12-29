@@ -7,57 +7,105 @@ colores. Cada pista `otro_x` es lo que el otro se aparta de su reposo. `otro` di
 """
 from guyrapu.core.idioma import N_
 from guyrapu.ui.guy import figura, pasos
-from guyrapu.ui.guy.ave import REPOSO, Ave
+from guyrapu.ui.guy.ave import (
+    CLARA, HONDA, LINEA, MEDIA, MEDIA_SOMBRA, PARPADO, PIEL, PIEL_LUZ,
+    PIEL_OSCURA, PLUMA, REPOSO, SOMBRA, SOMBRA_HONDA, TENUE, Ave)
+from guyrapu.ui.guy.trazos import FILO, Lamina, Plumas, alumbrado, llevado, medio, movido
 
 RUMBO = REPOSO["rumbo"]
-_PARTES = ("rumbo", "x", "y", "cabeceo", "ladeo", "pico", "inclina", "agacha", "cuello", "ala_i",
-    "ala_d",
-           "alza_i", "alza_d", "plumas", "ojo", "ojo2", "feliz", "vuelco", "ondas", "cola",
-               "garganta",
-           "ceja", "abanico", "pata")
+_PARTES = (
+    "rumbo", "x", "y", "cabeceo", "ladeo", "pico", "inclina", "agacha",
+    "cuello", "ala_i", "ala_d", "alza_i", "alza_d", "plumas", "ojo", "ojo2",
+    "feliz", "vuelco", "ondas", "cola", "garganta", "ceja", "abanico", "pata")
 CLAVES = ("otro",) + tuple("otro_" + k for k in _PARTES)
 JOVEN, HEMBRA = 2, 3
 SITIO = 28
-_HEMBRA = {"#FFFFFF": "#8FA650", "#D9E8E6": "#6C8438", "#527A76": "#3A4A1E", "#9DBBB7": "#DDE08A",
-           "#28AFA1": "#5C6453", "#15776D": "#3B4236", "#17857A": "#474F40"}
-_JOVEN = {"#FFFFFF": "#A9BC74", "#D9E8E6": "#86A052", "#527A76": "#44562A", "#9DBBB7": "#E6E9B4",
-          "#28AFA1": "#4F9386", "#15776D": "#2E5F55", "#17857A": "#3B7468"}
+_TENIDO = (PLUMA, MEDIA, SOMBRA, HONDA, LINEA, TENUE, PIEL, PIEL_LUZ, PIEL_OSCURA, PARPADO)
+_HEMBRA = dict(zip(_TENIDO, (
+    "#BCCD76", "#A0B658", "#76903C", "#3F5520", "#33431A",
+    "#4E6328", "#6B7462", "#9AA48C", "#3B4236", "#525B49")))
+_JOVEN = dict(zip(_TENIDO, (
+    "#D2DFA2", "#BBCD82", "#93AC5C", "#5A7434", "#3D4F24",
+    "#657C3E", "#4F9386", "#86C7B8", "#275850", "#3B7468")))
+for _colores, _filo in ((_HEMBRA, "#D8E596"), (_JOVEN, "#E6F0BE")):
+    _colores[FILO] = _filo
+    _colores.update({entre: medio(_colores[x], _colores[y]) for entre, x, y in (
+        (CLARA, PLUMA, MEDIA), (MEDIA_SOMBRA, MEDIA, SOMBRA), (SOMBRA_HONDA, SOMBRA, HONDA))})
+_CABEZA = {PLUMA: "#7F9048", CLARA: "#73843F", MEDIA: "#667637", MEDIA_SOMBRA: "#586730",
+           SOMBRA: "#4A5829", SOMBRA_HONDA: "#3D4A22", HONDA: "#313C1B", FILO: "#9CAD5C"}
 _QUIEN = {JOVEN: (.76, _JOVEN), HEMBRA: (.86, _HEMBRA)}
 
 
+# Cómo se para cada uno: ella, larga y echada hacia adelante; el joven, redondo y encogido.
+_PORTE = {JOVEN: {"plumas": .45, "cuello": -.5, "ceja": .3},
+          HEMBRA: {"inclina": 9, "cuello": .25, "cabeceo": -5, "cola": 7, "ceja": .25}}
+
+
 def _estrias(otro):
-    """Las rayas claras que bajan por el pecho de la hembra y del joven."""
-    for u in range(24, 82, 11):
-        for lado in (-16, -8, 0, 8, 16):
-            x, y, z = otro.ver(otro.torso(17 - abs(lado) * .45, lado + 4 * (u % 2), u))
-            if z > 6:
-                otro.lamina.forma(24, [(x, y), (x + .8, y + 6.5)], None, "#9DBBB7", 1.7, .85)
+    """Las vetas claras que bajan por el pecho de la hembra y del joven."""
+    vetas = {0: [], 1: [], 2: []}
+    for fila, u in enumerate(range(24, 84, 6)):
+        for lado in range(-21, 22, 6):
+            corre = 3 * (fila % 2) + (lado * 5 + u * 3) % 4 * .5
+            x, y, z = otro.ver(otro.torso(17 - abs(lado) * .5, lado + corre, u))
+            if z > 5 + (lado + u) % 3:
+                vetas[(fila + lado) % 3].append(
+                    (x, y - 3, (lado * 7 + u * 3) % 13 - 6,
+                     9 + (lado * 3 + u) % 4, 1.7 + (lado + u) % 3 * .4))
+    for i, q in vetas.items():
+        otro.lamina.forma(.6, Plumas(f"plumon_{i}", q), "#BCCB74")
 
 
-def dibujar(a):
-    """El otro pájaro, parado en `SITIO`, con los pies a la altura de los de Guy."""
+_vistos = {}
+
+
+def dibujar(a, luz, cerca):
+    """Los trazos del otro pájaro, parado en `SITIO`, con los pies a la altura de los de Guy.
+
+    `cerca` es cuánto se agranda la escena y desde dónde. Mientras no se mueve,
+    son los mismos de la vez anterior.
+    """
     quien = round(a.p["otro"])
     if quien not in _QUIEN:
-        return
+        return []
+    porte = _PORTE[quien]
+    pose = {k: REPOSO[k] + porte.get(k, 0) + a.p["otro_" + k] for k in _PARTES}
+    # Solo el canto se mueve con el tiempo.
+    pose["fase"] = a.p["fase"] if pose["ondas"] > 0 else 0
+    clave = quien, luz, cerca, *pose.values()
+    if clave not in _vistos:
+        _vistos.clear()
+        _vistos[clave] = _trazar(quien, pose, luz, cerca)
+    return _vistos[clave]
+
+
+def _trazar(quien, pose, luz, cerca):
     escala, colores = _QUIEN[quien]
-    pose = {k: REPOSO[k] + a.p["otro_" + k] for k in _PARTES}
-    pose["fase"] = a.p["fase"]
-    otro = Ave(pose)
+    # La hembra tiene plumas en toda la cabeza, oscuras, y ninguna piel a la vista.
+    otro = Ave(pose, desnuda=quien == JOVEN)
     figura._armar(otro, False)
     _estrias(otro)
 
     def lleva(x, y):
         return SITIO + (x - 100) * escala, 158 + (y - 158) * escala
 
+    def tinta(c):
+        if not c:
+            return c
+        c = tonos.get(c[:7], c[:7]) + c[7:]
+        return alumbrado(c, luz) if luz else c
+
+    lamina = Lamina()
     for capa, puntos, relleno, linea, grosor, opacidad in otro.lamina.ordenados():
-        if isinstance(puntos, tuple):
-            x, y = lleva(*puntos[:2])
-            puntos = (x, y, puntos[2] * escala, puntos[3] * escala)
-        else:
-            puntos = [lleva(*q) for q in puntos]
-        a.lamina.forma(capa - 1.5 if capa > 0 else capa, puntos, colores.get(relleno, relleno),
-            colores.get(linea, linea),
-                       grosor * escala, opacidad)
+        tonos = _CABEZA if capa == 4 and quien == HEMBRA else colores
+        relleno, linea = (
+            llevado(q, lleva, escala, tinta) if isinstance(q, tuple)
+            else tinta(q) for q in (relleno, linea))
+        # Entero por detrás de Guy.
+        lamina.forma(capa / 50 - 1.5 if capa > -1 else capa, movido(puntos, lleva, escala),
+                     relleno, linea, grosor * escala, opacidad)
+    lamina.acercar(*cerca)
+    return lamina.soltar()
 
 
 def _bate(desde, golpes, ciclo=160, sube=50, baja=-34):

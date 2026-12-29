@@ -811,6 +811,8 @@ class TestGuardaRutas(unittest.TestCase):
     EXCEPCIONES = (
         ("config.py", "def app_dir",
          "app_dir se conserva delegando en paths, para herramientas fuera del alcance"),
+        ("laminas.py", "CARPETA = Path(__file__)",
+         "las láminas viajan junto al módulo, como la tabla de idiomas"),
     )
 
     def _exceptuado(self, archivo: str, codigo: str) -> bool:
