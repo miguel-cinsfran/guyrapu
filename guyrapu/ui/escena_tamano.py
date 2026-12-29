@@ -69,7 +69,7 @@ class TamanoFuenteDialog(wx.Dialog):
             vertical, self.rotulo_tamano, self.cho_tamano)
 
     def _crear_ancho(self, vertical, porcentaje_ancho):
-        self.rotulo_ancho = fila_label(self._panel, _("A&ncho:"))
+        self.rotulo_ancho = fila_label(self._panel, _("A&ncho en porcentaje del vídeo:"))
         self.sp_ancho = ContadorAccesible(
             self._panel, min=5, max=100,
             initial=self._en_rango(porcentaje_ancho),
@@ -87,7 +87,8 @@ class TamanoFuenteDialog(wx.Dialog):
         formulario.agregar_fila(vertical, None, self.chk_proporcion)
 
     def _crear_alto(self, vertical, porcentaje_ancho, porcentaje_alto):
-        self.rotulo_alto = fila_label(self._panel, _("A&lto:"))
+        self.rotulo_alto = fila_label(
+            self._panel, _("A&lto en porcentaje del vídeo:"))
         self.sp_alto = ContadorAccesible(
             self._panel, min=5, max=100,
             initial=self._en_rango(porcentaje_alto

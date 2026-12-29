@@ -14480,8 +14480,8 @@ msgid "Personalizado"
 msgstr "Custom"
 
 #: guyrapu/ui/escena_tamano.py
-msgid "A&ncho:"
-msgstr "Wi&dth:"
+msgid "A&ncho en porcentaje del vídeo:"
+msgstr "Wi&dth as a percentage of the video:"
 
 #: guyrapu/ui/escena_tamano.py
 msgid "Ancho en porcentaje del vídeo"
@@ -14492,8 +14492,8 @@ msgid "&Mantener proporción"
 msgstr "&Keep aspect ratio"
 
 #: guyrapu/ui/escena_tamano.py
-msgid "A&lto:"
-msgstr "H&eight:"
+msgid "A&lto en porcentaje del vídeo:"
+msgstr "H&eight as a percentage of the video:"
 
 #: guyrapu/ui/escena_tamano.py
 msgid "Alto en porcentaje del vídeo"
@@ -18770,8 +18770,8 @@ msgid "Cla&ve de API:"
 msgstr "&API key:"
 
 #: guyrapu/ui/preferencias_api.py
-msgid "Clave de API de YouTube"
-msgstr "YouTube API key"
+msgid "Clave de API"
+msgstr "API key"
 
 #: guyrapu/ui/preferencias_api.py
 msgid "ID de cliente &OAuth:"

@@ -76,7 +76,7 @@ class PaginaApi:
             formulario.agregar_bloque(vs, aviso)
 
         datos = credenciales.cargar()
-        self.txt_api = self._fila_api(p, vs, _("Cla&ve de API:"), _("Clave de API de YouTube"),
+        self.txt_api = self._fila_api(p, vs, _("Cla&ve de API:"), _("Clave de API"),
                                        datos.get("api_key", ""))
         self.txt_cid = self._fila_api(p, vs, _("ID de cliente &OAuth:"),
                                        _("ID de cliente OAuth"), datos.get("oauth_client_id", ""))

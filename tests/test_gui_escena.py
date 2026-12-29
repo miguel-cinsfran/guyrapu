@@ -1897,6 +1897,11 @@ class TestVentanaObs(unittest.TestCase):
                          "Ancho en porcentaje del vídeo")
         self.assertEqual(dialogo.sp_alto.GetName(),
                          "Alto en porcentaje del vídeo")
+        # NVDA lee el rótulo de al lado y no el nombre del contador.
+        self.assertEqual(dialogo.rotulo_ancho.GetLabelText(),
+                         "Ancho en porcentaje del vídeo:")
+        self.assertEqual(dialogo.rotulo_alto.GetLabelText(),
+                         "Alto en porcentaje del vídeo:")
         self.assertTrue(dialogo.chk_proporcion.GetValue())
         self.assertFalse(dialogo.sp_ancho.IsShown())
         self.assertFalse(dialogo.sp_alto.IsShown())
