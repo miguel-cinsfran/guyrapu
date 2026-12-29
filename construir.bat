@@ -90,7 +90,8 @@ call uv run pyinstaller main.py ^
   --exclude-module imageio_ffmpeg ^
   --hidden-import vlc ^
   --add-data "!YTDOC!;googleapiclient/discovery_cache/documents" ^
-  --add-data "%~dp0guyrapu\translation\nombres_idiomas.json;guyrapu/translation"
+  --add-data "%~dp0guyrapu\translation\nombres_idiomas.json;guyrapu/translation" ^
+  --add-data "%~dp0guyrapu\ui\guy\imagenes;guyrapu/ui/guy/imagenes"
 if errorlevel 1 ( echo ERROR en PyInstaller. & pause & exit /b 1 )
 
 echo == Ensamblando la carpeta distribuible ==

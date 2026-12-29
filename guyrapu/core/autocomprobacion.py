@@ -64,6 +64,20 @@ def _idiomas():
             idioma.DOMINIO, localedir=str(carpeta), languages=[codigo])
 
 
+def _laminas():
+    import importlib
+
+    laminas = importlib.import_module("guyrapu.ui.guy.laminas")
+    for nombre in laminas.NOMBRES:
+        ruta = laminas.CARPETA / f"{nombre}.webp"
+        try:
+            with ruta.open("rb"):
+                pass
+        except OSError as exc:
+            raise FileNotFoundError(
+                f"falta {nombre}.webp: {exc}") from exc
+
+
 def _traduccion_chat():
     from guyrapu.translation import idiomas
     idiomas.opciones()
@@ -143,6 +157,7 @@ PIEZAS = (
     ("yt-dlp", _yt_dlp),
     ("VLC", _vlc),
     ("Idiomas", _idiomas),
+    ("Láminas", _laminas),
     ("Traducción del chat", _traduccion_chat),
     ("Detector de rostros", _detector_rostros),
     ("Piper", _piper),

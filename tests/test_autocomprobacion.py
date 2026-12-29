@@ -139,6 +139,32 @@ class TestPiezaIdiomas(unittest.TestCase):
         self.assertIsNotNone(error)
 
 
+class TestPiezaLaminas(unittest.TestCase):
+    """La pieza Láminas abre cada lámina declarada y nombra la que falte."""
+
+    def _pieza(self):
+        piezas = dict(autocomprobacion.PIEZAS)
+        self.assertIn("Láminas", piezas)
+        return piezas["Láminas"]
+
+    def test_las_laminas_reales_dan_ok(self):
+        resultados = autocomprobacion.comprobar(
+            [("Láminas", self._pieza())])
+        self.assertEqual(resultados, [("Láminas", None)])
+
+    def test_sin_una_lamina_nombra_la_que_falta(self):
+        from guyrapu.ui.guy import laminas
+        with mock.patch.object(laminas, "NOMBRES",
+                               (*laminas.NOMBRES, "no_existe")):
+            resultados = autocomprobacion.comprobar(
+                [("Láminas", self._pieza())])
+        self.assertEqual(len(resultados), 1)
+        nombre, error = resultados[0]
+        self.assertEqual(nombre, "Láminas")
+        self.assertIn("FileNotFoundError", error)
+        self.assertIn("no_existe", error)
+
+
 class TestPiezaTraduccionDelChat(unittest.TestCase):
     """La pieza Traducción del chat lee la tabla junto al módulo de idiomas."""
 
@@ -234,9 +260,9 @@ class TestPiezas(unittest.TestCase):
         self.assertEqual(
             [nombre for nombre, _ in autocomprobacion.PIEZAS],
             ["wxPython", "Prism", "pytchat", "TikTokLive", "API de Google",
-             "yt-dlp", "VLC", "Idiomas", "Traducción del chat",
-             "Detector de rostros", "Piper", "Phonon", "Salida de audio",
-             "Firma de actualizaciones"])
+             "yt-dlp", "VLC", "Idiomas", "Láminas",
+             "Traducción del chat", "Detector de rostros", "Piper", "Phonon",
+             "Salida de audio", "Firma de actualizaciones"])
 
 
 class TestPiezasReales(unittest.TestCase):
@@ -277,6 +303,7 @@ class TestCorridaRealDeMain(unittest.TestCase):
             "OK yt-dlp",
             "OK VLC",
             "OK Idiomas",
+            "OK Láminas",
             "OK Traducción del chat",
             "OK Detector de rostros",
             "OK Piper",
@@ -317,6 +344,18 @@ class TestConstruirLlevaTablaDeIdiomas(unittest.TestCase):
             '--add-data "%~dp0guyrapu\\translation\\'
             'nombres_idiomas.json;guyrapu/translation"',
             self._texto())
+
+
+class TestConstruirLlevaLaminas(unittest.TestCase):
+    """construir.bat manda la carpeta de láminas al paquete."""
+
+    def _texto(self):
+        return (RAIZ / "construir.bat").read_text(encoding="utf-8")
+
+    def test_paquete_copia_las_laminas_junto_al_modulo(self):
+        self.assertIn(
+            '--add-data "%~dp0guyrapu\\ui\\guy\\imagenes;'
+            'guyrapu/ui/guy/imagenes"', self._texto())
 
 
 if __name__ == "__main__":
