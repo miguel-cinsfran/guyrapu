@@ -21,6 +21,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 _RAIZ = Path(__file__).resolve().parent.parent
 _QA = Path(__file__).resolve().parent
@@ -107,39 +108,39 @@ def _aislar(destino, pila):
     pila.enter_context(redirigir_rutas(destino))
 
 
-def _hijo(args):
+def _preparar_muestra(nombre, oscura, pila):
+    """Arma una muestra aislada, en silencio y con la pantalla simulada."""
     import wx
     from guyrapu.core import idioma
 
     por_nombre = {entrada[0]: entrada for entrada in muestras.MUESTRAS}
-    nombre, clase, variante, armar = por_nombre[args._muestra]
+    entrada = por_nombre[nombre]
     app = wx.App(False)
-    argumentos.preparar_apariencia(app, args._oscura)
-    apariencia = argumentos.apariencia_de(args._oscura)
+    argumentos.preparar_apariencia(app, oscura)
     idioma.instalar("es")
-    with tempfile.TemporaryDirectory(prefix="galeria-") as temporal:
-        contexto = contextlib.ExitStack()
-        with contexto:
-            datos = _Contexto(Path(temporal), contexto)
-            contexto.enter_context(galeria_pantalla.simular())
-            _aislar(datos.carpeta, contexto)
-            _silenciar(contexto)
-            ventana = armar(datos)
-            ventana.ShowWithoutActivating()
-            _aplicar_layout(ventana)
-            valores = pc.calcular()
-            lineas = _capturar(ventana, nombre, clase, variante,
-                               args._carpeta, args._numero, valores,
-                               apariencia)
+    temporal = pila.enter_context(
+        tempfile.TemporaryDirectory(prefix="galeria-"))
+    datos = SimpleNamespace(carpeta=Path(temporal), pila=pila)
+    pila.enter_context(galeria_pantalla.simular())
+    _aislar(datos.carpeta, pila)
+    _silenciar(pila)
+    ventana = entrada[3](datos)
+    ventana.ShowWithoutActivating()
+    _aplicar_layout(ventana)
+    return ventana, entrada, app
+
+
+def _hijo(args):
+    with contextlib.ExitStack() as pila:
+        ventana, entrada, app = _preparar_muestra(
+            args._muestra, args._oscura, pila)
+        valores = pc.calcular()
+        lineas = _capturar(ventana, entrada[0], entrada[1], entrada[2],
+                           args._carpeta, args._numero, valores,
+                           argumentos.apariencia_de(args._oscura))
     del app
     print(json.dumps({"lineas": lineas}))
     return 0
-
-
-class _Contexto:
-    def __init__(self, carpeta, pila):
-        self.carpeta = carpeta
-        self.pila = pila
 
 
 def _silenciar(pila):
