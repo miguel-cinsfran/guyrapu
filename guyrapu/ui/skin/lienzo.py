@@ -7,6 +7,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core import diagnostico
+from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -91,13 +92,13 @@ def redondo(gc, x, y, ancho, alto, radio, relleno=None, borde=None,
 
 
 def fondo_de(w):
-    """El color de fondo del padre, saltándose los grupos con título."""
+    """El color que hay detrás del control."""
     propio = getattr(w, "_fondo_grupo", None)
     if propio is not None:
         return propio
     padre = w.GetParent()
-    while isinstance(padre, wx.RadioBox):
-        padre = padre.GetParent()
+    if isinstance(padre, wx.RadioBox):
+        return _T.field
     return padre.GetBackgroundColour()
 
 

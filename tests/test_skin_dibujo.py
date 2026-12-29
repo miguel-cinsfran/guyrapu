@@ -179,6 +179,14 @@ class TestPiezas(unittest.TestCase):
             imagen = _capturar(control)
         self.assertTrue(_tiene_color(imagen, _T.field))
 
+    def test_las_opciones_de_un_grupo_tienen_el_relleno_del_grupo(self):
+        opciones = self.controles["grupo"].GetChildren()
+        self.assertEqual(len(opciones), 2)
+        for opcion in opciones:
+            imagen = _capturar(opcion)
+            self.assertEqual(
+                _pixel(imagen, imagen.GetWidth() - 1, 1), _rgb(_T.field))
+
     def test_cada_pieza_tiene_medir_y_dibujar_y_su_control(self):
         for clases, medir, dibujar in vestir.PIEZAS:
             with self.subTest(clases=clases):
