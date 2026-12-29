@@ -116,6 +116,16 @@ class TestEstadosPrincipales(unittest.TestCase):
         self._estado("sin_conexion")
         self.assertEqual(self._retrato(), inicial)
 
+    def test_cada_estado_deja_a_guy_como_parada_de_la_columna(self):
+        columna = self.frame._riel
+        for nombre in ("sin_conexion", "directo_youtube",
+                       "transmitiendo_dos_redes"):
+            with self.subTest(estado=nombre):
+                columna.foco.marcar(columna.botones[-1])
+                self._estado(nombre)
+                self.assertIs(columna.foco.vigente(), columna.guy)
+        self._estado("sin_conexion")
+
     def test_directo_youtube_queda_con_una_red_y_su_cuadro(self):
         inicial = self._retrato()
         self._estado("directo_youtube")

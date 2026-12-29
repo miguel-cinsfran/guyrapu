@@ -147,6 +147,9 @@ def _limpiar(ventana):
     _lectura_falsa(None)
     with _sin_entregas_diferidas():
         ventana.set_conectado(False)
+    # La columna recuerda el último botón usado: sin esto, lo que se lee
+    # dependería de qué ventana se recorrió antes.
+    ventana._riel.foco.marcar(ventana._riel.guy)
 
 
 def _poner_directo(ventana):
