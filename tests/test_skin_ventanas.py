@@ -470,8 +470,7 @@ class TestLibroYTabla(unittest.TestCase):
     def test_la_tabla_dibuja_la_imagen_de_su_fila(self):
         tabla = wx.ListCtrl(self.marco, style=wx.LC_REPORT)
         tabla.AssignImageList(
-            barra_progreso.lista_de_imagenes(wx.Colour("#FFFFFF")),
-            wx.IMAGE_LIST_SMALL)
+            barra_progreso.lista_de_imagenes(), wx.IMAGE_LIST_SMALL)
         tabla.InsertColumn(0, "Progreso", width=160)
         tabla.InsertItem(0, "", barra_progreso.TRAMOS)
         tabla.InsertItem(1, "", -1)

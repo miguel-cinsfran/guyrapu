@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import math
 
-ANCHO = 60
-ALTO = 12
+ANCHO = 72
+ALTO = 14
 TRAMOS = 20
 
 
@@ -34,7 +34,9 @@ def tramo(estado, progreso) -> int:
 
 
 def _colores():
-    """Pista, relleno y contorno: del tema, o del sistema en alto contraste."""
+    """Pista, relleno y contorno: del tema, o del sistema en alto contraste.
+
+    Con el tema la barra no lleva contorno: la pista se distingue sola."""
     import wx
 
     from guyrapu.ui import tema
@@ -43,37 +45,43 @@ def _colores():
         ventana = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
         return (ventana, wx.SystemSettings.GetColour(wx.SYS_COLOUR_HIGHLIGHT),
                 wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT))
-    return (tema._T.field, tema._T.accent, tema._T.dim)
+    fondo, tono = tema._T.field, tema._T.dim
+    pista = wx.Colour(*(round(f + (t - f) * 0.35) for f, t in
+                        zip(fondo.Get(False), tono.Get(False))))
+    return (pista, tema._T.accent, None)
 
 
-def _imagen(n, fondo, pista, relleno, contorno):
-    """El mapa de bits N, con N veinteavos rellenos, sobre `fondo`."""
+def _imagen(n, pista, relleno, contorno):
+    """El mapa de bits N, con N veinteavos rellenos, transparente alrededor:
+    la fila elegida tiene otro fondo."""
     import wx
 
-    bmp = wx.Bitmap(ANCHO, ALTO)
+    lienzo = wx.Image(ANCHO, ALTO)
+    lienzo.InitAlpha()
+    lienzo.SetAlpha(bytes(ANCHO * ALTO))
+    bmp = wx.Bitmap(lienzo)
     dc = wx.MemoryDC(bmp)
-    dc.SetBackground(wx.Brush(fondo))
-    dc.Clear()
-    izquierda, arriba = 1, 2
-    ancho, alto = ANCHO - 2, ALTO - 4
-    dc.SetPen(wx.Pen(contorno))
-    dc.SetBrush(wx.Brush(pista))
-    dc.DrawRectangle(izquierda, arriba, ancho, alto)
-    relleno_ancho = round((ancho - 2) * n / TRAMOS)
-    if relleno_ancho > 0:
-        dc.SetPen(wx.Pen(relleno))
-        dc.SetBrush(wx.Brush(relleno))
-        dc.DrawRectangle(izquierda + 1, arriba + 1, relleno_ancho, alto - 2)
+    gc = wx.GraphicsContext.Create(dc)
+    ancho, alto = ANCHO - 1, ALTO - 5
+    gc.SetPen(wx.Pen(contorno) if contorno else wx.TRANSPARENT_PEN)
+    gc.SetBrush(wx.Brush(pista))
+    gc.DrawRoundedRectangle(0.5, 2.5, ancho, alto, alto / 2)
+    if n:
+        # Menos ancho que alto dejaría de ser una punta redonda.
+        gc.SetPen(wx.TRANSPARENT_PEN)
+        gc.SetBrush(wx.Brush(relleno))
+        gc.DrawRoundedRectangle(0.5, 2.5, max(alto, ancho * n / TRAMOS), alto, alto / 2)
+    del gc
     dc.SelectObject(wx.NullBitmap)
     return bmp
 
 
-def lista_de_imagenes(fondo):
-    """Las 21 imágenes de la columna Progreso, de 60 por 12 píxeles."""
+def lista_de_imagenes():
+    """Las 21 imágenes de la columna Progreso."""
     import wx
 
     pista, relleno, contorno = _colores()
     lista = wx.ImageList(ANCHO, ALTO)
     for n in range(TRAMOS + 1):
-        lista.Add(_imagen(n, fondo, pista, relleno, contorno))
+        lista.Add(_imagen(n, pista, relleno, contorno))
     return lista

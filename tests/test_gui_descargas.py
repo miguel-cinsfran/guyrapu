@@ -3283,18 +3283,18 @@ class TestBarraProgresoEnLista(unittest.TestCase):
              "url": "https://youtu.be/mala", "carpeta": "C:/D", "ruta": ""}],
             activos=[item])
 
-    def test_lista_de_imagenes_con_21_tramos_de_60_por_12(self):
+    def test_lista_de_imagenes_con_21_tramos(self):
         pagina = self._dialogo_con_filas().pagina_descargas
         imagenes = pagina.lista.GetImageList(wx.IMAGE_LIST_SMALL)
         self.assertEqual(imagenes.GetImageCount(), 21)
         for indice in (0, 20):
             self.assertEqual(tuple(imagenes.GetBitmap(indice).GetSize()),
-                             (60, 12))
+                             (barra_progreso.ANCHO, barra_progreso.ALTO))
         relleno = (self._relleno().Red(), self._relleno().Green(),
                    self._relleno().Blue())
         vacia = imagenes.GetBitmap(0).ConvertToImage()
-        for x in range(60):
-            for y in range(12):
+        for x in range(barra_progreso.ANCHO):
+            for y in range(barra_progreso.ALTO):
                 self.assertNotEqual(
                     (vacia.GetRed(x, y), vacia.GetGreen(x, y),
                      vacia.GetBlue(x, y)), relleno)
@@ -3302,6 +3302,18 @@ class TestBarraProgresoEnLista(unittest.TestCase):
         self.assertEqual(
             (llena.GetRed(30, 6), llena.GetGreen(30, 6),
              llena.GetBlue(30, 6)), relleno)
+
+    def test_la_barra_deja_ver_el_fondo_de_la_fila(self):
+        imagen = barra_progreso.lista_de_imagenes().GetBitmap(10)
+        lienzo = wx.Bitmap(barra_progreso.ANCHO, barra_progreso.ALTO, 24)
+        dc = wx.MemoryDC(lienzo)
+        dc.SetBackground(wx.Brush(wx.Colour(200, 10, 200)))
+        dc.Clear()
+        dc.DrawBitmap(imagen, 0, 0, True)
+        borde, pista = dc.GetPixel(0, 0), dc.GetPixel(barra_progreso.ANCHO - 10, 6)
+        self.assertEqual(borde.Get(False), (200, 10, 200))
+        self.assertNotEqual(pista.Get(False), (200, 10, 200))
+        self.assertNotEqual(pista.Get(False), self._relleno().Get(False))
 
     def test_filas_con_barra_texto_e_imagen(self):
         dialogo = self._dialogo()

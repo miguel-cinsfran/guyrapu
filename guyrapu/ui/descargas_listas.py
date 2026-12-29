@@ -186,9 +186,8 @@ class PaginaDescargas(wx.Panel):
                                  name="ListaDescargas")
         nombre_accesible(self.lista, _("Lista de descargas"))
         self.lista.AssignImageList(
-            barra_progreso.lista_de_imagenes(self.lista.GetBackgroundColour()),
-            wx.IMAGE_LIST_SMALL)
-        self.lista.InsertColumn(0, _("Progreso"), width=120)
+            barra_progreso.lista_de_imagenes(), wx.IMAGE_LIST_SMALL)
+        self.lista.InsertColumn(0, _("Progreso"), width=132)
         self.lista.InsertColumn(1, _("Estado"), width=160)
         self.lista.InsertColumn(2, _("Nombre"), width=320)
         self.lista.InsertColumn(3, _("Fecha"), width=140)
