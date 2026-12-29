@@ -12,6 +12,8 @@ from __future__ import annotations
 import ctypes
 from ctypes import wintypes
 
+from qa.nvda import ficha_opciones
+
 GW_HWNDPREV = 3
 GWL_STYLE = -16
 GA_PARENT = 1
@@ -187,7 +189,8 @@ def leer_cuadro(ventana) -> dict:
             recorrer(hijo)
 
     recorrer(ventana)
-    return {"titulo": titulo_de(ventana), "textos": textos}
+    return {"titulo": titulo_de(ventana), "textos": textos,
+            "menus": ficha_opciones.leer_barra(ventana)}
 
 
 def linea_cuadro(cuadro, valor_variable, normalizar) -> str:
@@ -206,3 +209,11 @@ def linea_cuadro(cuadro, valor_variable, normalizar) -> str:
             continue
         textos.append(normalizar(texto))
     return f"cuadro titulo={titulo!r} textos={textos!r}"
+
+
+def lineas_cuadro(cuadro, valor_variable, normalizar) -> list[str]:
+    """El renglón del cuadro y, si la hay, la barra de menús antes del resto."""
+    lineas = [linea_cuadro(cuadro, valor_variable, normalizar)]
+    lineas.extend(ficha_opciones.armar(
+        (cuadro or {}).get("menus"), normalizar))
+    return lineas
