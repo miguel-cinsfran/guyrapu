@@ -10,6 +10,7 @@ PALETAS = {
         "#CBD8D8", "#74888B", "#DDEFEC", "#8A9896", "#CBE6E1",
         "#FFF1CF", "#6B4700", "#E0A21B", "#FBE9F1", "#A02A63", "#B0306F",
         "#0A3634", "#EAF5F3", "#9CC5BF", "#155450",
+        "#D6E9E6", "#C2DFDA", "#FBE7E4",
     )),
     # La paleta oscura de `guyrapu/ui/tema.py` (`_OSCURA`).
     "oscura": frozenset((
@@ -17,6 +18,7 @@ PALETAS = {
         "#06211D", "#2E3C3E", "#6F8587", "#1F3B39", "#74888B", "#224743",
         "#3A2F14", "#FFD98A", "#E0A21B", "#3A2230", "#F2A0C6", "#D9679D",
         "#0B2423", "#EAF5F3", "#9CC5BF", "#17413E",
+        "#233B3A", "#2C4B49", "#3E2524",
     )),
 }
 
