@@ -308,10 +308,14 @@ class RechazosTest(Base):
             self._cambiar(doble, {"camera": CAMARA, "mode": "remove",
                                   "file": ruta})
 
-    def test_sin_nada_que_cambiar_dice_que_no_hay_nada(self):
+    def test_sin_nada_que_cambiar_es_error_y_nombra_los_campos(self):
         doble = Doble()
-        self.assertEqual(_texto(self._cambiar(doble, {"camera": CAMARA})),
-                         fondo_mcp.NADA)
+        with self.assertRaises(obs_cliente.ObsError) as contexto:
+            self._cambiar(doble, {"camera": CAMARA})
+        texto = str(contexto.exception)
+        self.assertTrue(texto.startswith("Nothing to change."))
+        for campo in ("mode", "file", "gallery", "method", "intensity"):
+            self.assertIn(campo, texto)
 
     def test_una_camara_que_no_existe_se_rechaza(self):
         doble = Doble()

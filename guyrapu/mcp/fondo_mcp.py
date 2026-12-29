@@ -51,7 +51,7 @@ SIN_FORMA = N_(
     "AI plugin nor a green screen is available. The plugin is installed from "
     "Guyrapu, in its camera background window; nothing is installed from "
     "here.")
-NADA = N_("Nothing to change.")
+NADA = N_("Nothing to change. Give at least one of: {campos}.")
 AVISO = N_("{aplicacion} cambió el fondo de la cámara {camara}.")
 
 
@@ -237,7 +237,8 @@ def cambiar(argumentos, contexto, fabricante=None):
         estado = fondo_camara.estado(cliente, camara)
         pedidos = ("mode", "file", "gallery", "method", "intensity")
         if not any(clave in argumentos for clave in pedidos):
-            return [{"text": NADA}]
+            raise obs_cliente.ObsError(
+                NADA.format(campos=", ".join(pedidos)))
         _comprobar_en_vivo(gestor, camara)
         archivo, modo = _archivo_y_modo(argumentos, estado)
         formas = _formas_disponibles(cliente)

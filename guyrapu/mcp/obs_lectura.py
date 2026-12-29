@@ -62,8 +62,9 @@ def escena(argumentos, fabricante=None):
     with _gestor(fabricante) as gestor:
         nombres = gestor.escenas()
         if pedida is not None and pedida not in nombres:
-            return [{"text": SIN_ESCENA.format(
-                escena=pedida, escenas="\n".join(nombres))}]
+            from guyrapu.mcp import atender
+            raise atender.Rechazo(SIN_ESCENA.format(
+                escena=pedida, escenas="\n".join(nombres)))
         texto = gestor.descripcion_escena(pedida)
         objetivo = pedida if pedida is not None else gestor.escena_al_aire()
         lienzo = gestor._pedir("GetVideoSettings")

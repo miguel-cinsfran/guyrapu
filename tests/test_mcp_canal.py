@@ -163,6 +163,13 @@ class TestCanal(unittest.TestCase):
             for conexion in abiertas:
                 conexion.close()
 
+    def test_sin_respuesta_del_despachador_dice_que_no_se_hizo_y_se_puede_reintentar(self):
+        _canal, puerto = self._arrancar(
+            despachar=lambda pedido, plazo: None)
+        respuesta = _pedir(puerto, "a" * 48, "status_get")
+        self.assertIs(respuesta["ok"], False)
+        self.assertIn("try again", respuesta["parts"][0]["text"])
+
     def test_un_pedido_vencido_no_se_ejecuta(self):
         ejecutada = []
 

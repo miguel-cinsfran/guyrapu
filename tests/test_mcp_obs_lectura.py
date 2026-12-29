@@ -115,11 +115,19 @@ class TestEscena(unittest.TestCase):
         self.assertIn("Warnings:", texto)
         self.assertNotIn("Problems:", texto)
 
-    def test_una_escena_que_no_existe_responde_la_lista(self):
+    def test_una_escena_que_no_existe_es_error_con_la_lista(self):
         doble = DobleCompleto(escenas=("Juego", "Otra"), escena="Juego")
-        texto = obs_lectura.escena(
-            {"scene": "Fantasma"}, fabricante=_fabricante(doble))[0]["text"]
-        self.assertIn("Fantasma", texto)
+        original = obs_panel.GestorPanelObs
+        with tempfile.TemporaryDirectory() as tmp, \
+                redirigir_rutas(Path(tmp)), \
+                mock.patch.object(obs_lectura.obs_panel, "GestorPanelObs",
+                                  lambda: original(doble)):
+            respuesta = atender.atender(
+                {"tool": "scene_get", "arguments": {"scene": "Fantasma"}},
+                CONTEXTO, solo_mirar=lambda: False)
+        self.assertIs(respuesta["ok"], False)
+        texto = respuesta["parts"][0]["text"]
+        self.assertIn("There is no scene named Fantasma.", texto)
         self.assertIn("Juego", texto)
         self.assertIn("Otra", texto)
         self.assertNotIn("Problems:", texto)

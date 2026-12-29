@@ -132,13 +132,12 @@ class RenombrarTest(unittest.TestCase):
         self._redirigir.__enter__()
         self.addCleanup(self._redirigir.__exit__, None, None, None)
 
-    def test_p2_rechaza_vacio_el_mismo_y_uno_ocupado(self):
+    def test_p2_rechaza_vacio_y_uno_ocupado(self):
         cliente = _cliente()
         cliente.entradas.append(
             {"inputName": "Otra", "inputKind": "image_source"})
         casos = (
             ("  ", "cannot be empty"),
-            ("Captura", "already named"),
             ("otra", "already used"),
         )
         for nombre, frase in casos:
@@ -148,6 +147,17 @@ class RenombrarTest(unittest.TestCase):
                         {"source": "Captura", "name": nombre},
                         _contexto([]), fabricante=_fabricante(cliente))
                 self.assertIn(frase, str(error.exception))
+        self.assertNotIn("SetInputName", _tipos(cliente))
+
+    def test_p4_el_mismo_nombre_no_es_error(self):
+        cliente = _cliente()
+        avisos = []
+        partes = fuentes_edicion.renombrar(
+            {"source": "Captura", "name": "Captura"},
+            _contexto(avisos), fabricante=_fabricante(cliente))
+        self.assertEqual(
+            partes[0]["text"], "The source is already named Captura.")
+        self.assertEqual(avisos, [])
         self.assertNotIn("SetInputName", _tipos(cliente))
 
     def test_p2_renombra_avisa_y_dice_que_cambia_en_todas_las_escenas(self):

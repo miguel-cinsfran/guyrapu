@@ -89,10 +89,10 @@ class ControlMusica(ColaMusica, EnlacesMusica, IndiceMusica, SonoridadMusica,
         self._accion_coordinador("detener")
 
     def subir_volumen(self) -> None:
-        self._cambiar_volumen(PASO_VOLUMEN)
+        self.cambiar_volumen(PASO_VOLUMEN)
 
     def bajar_volumen(self) -> None:
-        self._cambiar_volumen(-PASO_VOLUMEN)
+        self.cambiar_volumen(-PASO_VOLUMEN)
 
     def que_suena(self) -> None:
         if self._coordinador is None:
@@ -368,7 +368,7 @@ class ControlMusica(ColaMusica, EnlacesMusica, IndiceMusica, SonoridadMusica,
                                            self._config.get("musica_decir", "titulo")))
         self._refrescar_ventana_abierta()
 
-    def _cambiar_volumen(self, paso) -> None:
+    def cambiar_volumen(self, paso) -> None:
         actual = self._config.get("musica_volumen", VOLUMEN_INICIAL)
         nuevo = nuevo_volumen(actual, paso)
         self._config["musica_volumen"] = nuevo

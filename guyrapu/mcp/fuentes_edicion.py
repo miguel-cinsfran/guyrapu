@@ -137,7 +137,7 @@ def renombrar(argumentos, contexto, fabricante=None):
     if not nombre:
         raise obs_cliente.ObsError(fuentes_mcp.NOMBRE_VACIO)
     if nombre == antes:
-        raise obs_cliente.ObsError(INTACTA.format(fuente=antes))
+        return [{"text": INTACTA.format(fuente=antes)}]
     with obs_escena.abrir_gestor(fabricante) as gestor:
         ocupados = fuente_nueva.nombres_ocupados(gestor._pedir)
         if nombre.casefold() in {otro.casefold() for otro in ocupados}:

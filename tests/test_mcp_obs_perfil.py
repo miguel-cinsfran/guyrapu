@@ -226,11 +226,14 @@ class TestCambiar(unittest.TestCase):
         self.assertFalse([tipo for tipo in cliente.tipos()
                           if tipo.startswith("Set")])
 
-    def test_sin_ajustes_se_rechaza_sin_conectar(self):
+    def test_sin_ajustes_se_rechaza_sin_conectar_y_nombra_los_campos(self):
         cliente = self._cliente(("A",), actual="A")
         with self.assertRaises(ValueError) as contexto:
             _cambiar(cliente, {}, Avisos())
-        self.assertEqual(str(contexto.exception), "Nothing to change.")
+        texto = str(contexto.exception)
+        self.assertTrue(texto.startswith("Nothing to change."))
+        for nombre, _etiqueta, _regla in obs_perfil.CAMPOS:
+            self.assertIn(nombre, texto)
         self.assertEqual([], cliente.tipos())
 
     def test_si_guardar_falla_no_avisa(self):

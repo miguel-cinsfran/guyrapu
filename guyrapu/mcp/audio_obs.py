@@ -19,7 +19,7 @@ from guyrapu.obs import obs_cliente, obs_entradas_audio
 SIN_FUENTE = N_(
     "There is no audio source named {fuente}. The audio sources are: "
     "{fuentes}")
-NADA = N_("Nothing to change.")
+NADA = N_("Nothing to change. Give at least one of: {campos}.")
 SILENCIADA = N_("Muted {fuente}; it was active.")
 ACTIVADA = N_("Unmuted {fuente}; it was muted.")
 YA_SILENCIADA = N_("The audio source {fuente} was already muted.")
@@ -275,7 +275,8 @@ def cambiar(argumentos, contexto, crear_cliente=None):
     fuente = argumentos["source"]
     pedidos = ("muted", "volume_percent", "device", "monitoring")
     if not any(clave in argumentos for clave in pedidos):
-        return [{"text": NADA}]
+        raise obs_cliente.ObsError(
+            NADA.format(campos=", ".join(pedidos)))
     with _cliente(crear_cliente) as cliente:
         _comprobar_fuente(cliente, fuente)
         partes = []
@@ -316,7 +317,8 @@ def aplicar_filtros(argumentos, contexto, crear_cliente=None):
     fuente = argumentos["source"]
     pedidos = ("noise_suppression", "noise_gate", "gain_db")
     if not any(clave in argumentos for clave in pedidos):
-        return [{"text": NADA}]
+        raise obs_cliente.ObsError(
+            NADA.format(campos=", ".join(pedidos)))
     with _cliente(crear_cliente) as cliente:
         _comprobar_fuente(cliente, fuente)
     actual = filtros_microfono.leer(fuente, crear_cliente)

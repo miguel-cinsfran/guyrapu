@@ -123,7 +123,8 @@ class Canal:
             if respuesta is None:
                 self._rechazo(
                     conexion,
-                    N_("Guyrapu did not answer in time; nothing was done."))
+                    N_("Guyrapu did not answer in time; nothing was done. "
+                       "You can try again."))
             else:
                 self._responder(conexion, respuesta)
         except Exception as error:

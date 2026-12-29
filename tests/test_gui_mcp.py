@@ -293,6 +293,94 @@ class TestGuiMcp(unittest.TestCase):
         self.assertIs(respuesta["ok"], True)
         anunciar.assert_called_once_with("Hola", "aviso")
 
+    def test_p1_el_contexto_lleva_el_estado_de_la_sesion(self):
+        from guyrapu.capture import estado_sesion
+        frame = SimpleNamespace(
+            _snapshot_sesion=lambda: estado_sesion.SnapshotSesion())
+        capturado = {}
+
+        def falso(_pedido, contexto, **_opciones):
+            capturado.update(contexto)
+            return {"ok": True, "parts": [{"text": "listo"}]}
+
+        with mock.patch.object(gui_mcp.atender, "atender", falso):
+            gui_mcp._atender(
+                {"tool": "status_get", "arguments": {}},
+                time.monotonic() + 5, frame)
+        esperadas = estado_sesion.formatear_estado(
+            estado_sesion.SnapshotSesion(), estado_sesion.COMPONENTES,
+            "largo").splitlines()
+        self.assertEqual(capturado["estado_sesion"](), esperadas)
+
+    def test_el_contexto_lleva_la_musica_de_la_ventana(self):
+        control = object()
+        frame = SimpleNamespace(_musica=control)
+        capturado = {}
+
+        def falso(_pedido, contexto, **_opciones):
+            capturado.update(contexto)
+            return {"ok": True, "parts": [{"text": "listo"}]}
+
+        with mock.patch.object(gui_mcp.atender, "atender", falso):
+            gui_mcp._atender(
+                {"tool": "music_get", "arguments": {}},
+                time.monotonic() + 5, frame)
+        self.assertIs(capturado["musica"](), control)
+
+    def test_p5_pedido_que_empezo_y_no_termina_dice_que_sigue(self):
+        entro = threading.Event()
+        liberar = threading.Event()
+
+        def lento(_pedido, _contexto, **_opciones):
+            entro.set()
+            liberar.wait(5)
+            return {"ok": True, "parts": [{"text": "listo"}]}
+
+        resultado = {}
+
+        def correr():
+            try:
+                resultado["valor"] = gui_mcp._despachar(
+                    {"tool": "status_get", "arguments": {}},
+                    time.monotonic() + 1)
+            finally:
+                liberar.set()
+
+        with mock.patch.object(gui_mcp.atender, "atender", lento):
+            hilo = threading.Thread(target=correr)
+            hilo.start()
+            self._bombear_hasta(hilo)
+        self.assertTrue(entro.is_set(), "el pedido no empezó")
+        self.assertIsNotNone(resultado.get("valor"))
+        self.assertIs(resultado["valor"]["ok"], False)
+        texto = resultado["valor"]["parts"][0]["text"]
+        self.assertIn("still", texto.lower())
+        self.assertIn("status_get", texto)
+
+    def test_p5_pedido_que_no_empezo_dice_que_se_reintente_y_no_lo_ejecuta(self):
+        llamadas = []
+
+        def espia(_pedido, _contexto, **_opciones):
+            llamadas.append(True)
+            return {"ok": True, "parts": [{"text": "no debía"}]}
+
+        with mock.patch.object(gui_mcp.atender, "atender", espia):
+            respuesta = gui_mcp._despachar(
+                {"tool": "status_get", "arguments": {}},
+                time.monotonic() - 1)
+            marcador = threading.Event()
+            wx.CallAfter(marcador.set)
+            tope = time.monotonic() + 5
+            while not marcador.is_set() and time.monotonic() < tope:
+                self.app.Yield()
+                time.sleep(0.01)
+        self.assertTrue(marcador.is_set())
+        self.assertIs(respuesta["ok"], False)
+        texto = respuesta["parts"][0]["text"]
+        self.assertIn("nothing was done", texto)
+        self.assertIn("try again", texto)
+        self.assertEqual(llamadas, [])
+
     def test_el_contexto_lleva_el_aplicador_de_ajustes(self):
         frame = self._ventana()
         capturado = {}

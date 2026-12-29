@@ -121,6 +121,21 @@ def _hay_clave_ia(proveedor):
     return claves.leer(proveedor) is not None
 
 
+def _estado_sesion(frame):
+    from guyrapu.capture import estado_sesion
+    return estado_sesion.formatear_estado(
+        frame._snapshot_sesion(), estado_sesion.COMPONENTES,
+        "largo").splitlines()
+
+
+def _leer_musica(frame):
+    return frame._musica
+
+
+def _respuesta_de_espera(texto):
+    return {"ok": False, "parts": [{"text": texto}]}
+
+
 def _atender(pedido, plazo, frame=None):
     return atender.atender(
         pedido,
@@ -135,6 +150,8 @@ def _atender(pedido, plazo, frame=None):
             "fuentes_del_momento": partial(_fuentes_del_momento, frame),
             "voces_del_motor": _voces_del_motor,
             "hay_clave_ia": _hay_clave_ia,
+            "estado_sesion": partial(_estado_sesion, frame),
+            "musica": partial(_leer_musica, frame),
         },
         solo_mirar=config_mcp.solo_mirar,
         plazo=plazo,
@@ -146,8 +163,16 @@ def _despachar(pedido, plazo, frame=None):
         return _atender(pedido, plazo, frame)
     resultado = {}
     listo = threading.Event()
+    candado = threading.Lock()
+    estado = {"empezado": False, "cancelado": False}
 
     def _correr():
+        with candado:
+            if estado["cancelado"] or time.monotonic() > plazo:
+                estado["cancelado"] = True
+                listo.set()
+                return
+            estado["empezado"] = True
         try:
             resultado["valor"] = _atender(pedido, plazo, frame)
         finally:
@@ -155,6 +180,13 @@ def _despachar(pedido, plazo, frame=None):
 
     wx.CallAfter(_correr)
     restante = plazo - time.monotonic()
-    if restante <= 0 or not listo.wait(restante):
-        return None
-    return resultado.get("valor")
+    if restante > 0 and listo.wait(restante):
+        if "valor" in resultado:
+            return resultado["valor"]
+        return _respuesta_de_espera(atender.VENCIDO)
+    with candado:
+        empezado = estado["empezado"]
+        if not empezado:
+            estado["cancelado"] = True
+    texto = atender.EN_CURSO if empezado else atender.VENCIDO
+    return _respuesta_de_espera(texto)

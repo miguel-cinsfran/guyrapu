@@ -28,7 +28,7 @@ SIN_FUENTE = N_(
     "are: {fuentes}")
 ALTO_SIN_ANCHO = N_(
     "The argument height_percent is used only with width_percent.")
-NADA = N_("Nothing to change.")
+NADA = N_("Nothing to change. Give at least one of: {campos}.")
 SIN_DESHACER = N_("There is nothing to undo.")
 CAMBIADO = N_(
     "Changed {fuente} in the scene {escena}: {cambios}.")
@@ -320,7 +320,9 @@ def cambiar(argumentos, contexto, fabricante=None):
             raise obs_cliente.ObsError(ALTO_SIN_ANCHO)
         cambios = _cambios(argumentos)
         if not cambios:
-            return [{"text": NADA}]
+            campos = ", ".join(nombre for nombre in _PROPIEDADES
+                               if nombre not in ("source", "scene"))
+            raise obs_cliente.ObsError(NADA.format(campos=campos))
         pila = PilaDeshacer()
         pila.guardar(gestor, escena, fuente, "ai_change")
         realizados = []

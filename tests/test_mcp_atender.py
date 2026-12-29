@@ -60,6 +60,35 @@ class TestAtender(unittest.TestCase):
         texto = self._atender(_pedido("status_get"), solo=True)["parts"][0]["text"]
         self.assertIn("AI may only look: yes", texto)
 
+    def test_p1_status_get_suma_el_estado_de_la_sesion_tras_session(self):
+        contexto = {**CONTEXTO, "estado_sesion": lambda: ["Desconectado",
+                                                          "Mensajes en cola: 0"]}
+        respuesta = modulo.atender(
+            _pedido("status_get"), contexto, solo_mirar=lambda: False)
+        texto = respuesta["parts"][0]["text"]
+        self.assertTrue(texto.startswith(
+            "Version: 1.2.3\nInterface language: es\n"
+            "AI may only look: no"))
+        self.assertIn(
+            "\nSession:\nDesconectado\nMensajes en cola: 0", texto)
+
+    def test_p1_status_get_sigue_andando_sin_estado_de_sesion(self):
+        def revienta():
+            raise RuntimeError("falla")
+
+        for contexto in (CONTEXTO, {**CONTEXTO, "estado_sesion": revienta}):
+            with self.subTest(contexto=contexto):
+                respuesta = modulo.atender(
+                    _pedido("status_get"), contexto,
+                    solo_mirar=lambda: False)
+                self.assertIs(respuesta["ok"], True)
+                texto = respuesta["parts"][0]["text"]
+                self.assertNotIn("Session:", texto)
+                self.assertEqual(
+                    texto,
+                    "Version: 1.2.3\nInterface language: es\n"
+                    "AI may only look: no")
+
     def test_guide_get_sin_seccion_lista_las_secciones(self):
         respuesta = self._atender(_pedido("guide_get"))
         self.assertIs(respuesta["ok"], True)
@@ -80,22 +109,35 @@ class TestAtender(unittest.TestCase):
         self.assertNotIn("(Lines 1", texto)
         self.assertIn("(Lines 3 to 4 of 4.)", texto)
 
-    def test_una_seccion_que_no_existe_responde_la_lista(self):
+    def test_una_seccion_que_no_existe_es_error_con_la_lista(self):
         respuesta = self._atender(
             _pedido("guide_get", {"section": "No existe"}))
+        self.assertIs(respuesta["ok"], False)
         texto = respuesta["parts"][0]["text"]
+        self.assertIn("There is no section named No existe.", texto)
         self.assertIn("Uso", texto)
         self.assertIn("Preguntas", texto)
 
-    def test_una_herramienta_desconocida_se_rechaza(self):
+    def test_una_herramienta_desconocida_se_rechaza_y_dice_como_seguir(self):
         respuesta = self._atender(_pedido("no_existe_get"))
         self.assertIs(respuesta["ok"], False)
-        self.assertIn("no_existe_get", respuesta["parts"][0]["text"])
+        texto = respuesta["parts"][0]["text"]
+        self.assertIn("no_existe_get", texto)
+        self.assertIn("list of tools again", texto)
 
-    def test_un_argumento_que_el_esquema_no_acepta_se_rechaza(self):
+    def test_un_argumento_que_el_esquema_no_acepta_nombra_los_aceptados(self):
         respuesta = self._atender(_pedido("status_get", {"sobra": 1}))
         self.assertIs(respuesta["ok"], False)
-        self.assertIn("sobra", respuesta["parts"][0]["text"])
+        texto = respuesta["parts"][0]["text"]
+        self.assertIn("sobra", texto)
+        self.assertIn("does not take arguments", texto)
+        respuesta = self._atender(
+            _pedido("guide_get", {"section": "Uso", "sobra": 1}))
+        self.assertIs(respuesta["ok"], False)
+        texto = respuesta["parts"][0]["text"]
+        self.assertIn("sobra", texto)
+        self.assertIn("section", texto)
+        self.assertIn("from", texto)
 
     def test_un_argumento_del_tipo_equivocado_se_rechaza(self):
         respuesta = self._atender(_pedido("guide_get", {"from": "tres"}))

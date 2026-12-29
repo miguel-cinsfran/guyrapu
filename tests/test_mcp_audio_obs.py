@@ -415,12 +415,16 @@ class TestCambio(unittest.TestCase):
         self.assertEqual(
             avisos, ["Claude Code cambió el volumen de Mic/Aux a 50 %."])
 
-    def test_p2_sin_cambios_lo_dice(self):
+    def test_p2_sin_cambios_es_error_y_nombra_los_campos(self):
         cliente = DobleCliente()
-        partes = audio_obs.cambiar(
-            {"source": "Mic/Aux"}, _contexto([]),
-            crear_cliente=_fabricante(cliente))
-        self.assertEqual(partes, [{"text": audio_obs.NADA}])
+        with self.assertRaises(obs_cliente.ObsError) as contexto:
+            audio_obs.cambiar(
+                {"source": "Mic/Aux"}, _contexto([]),
+                crear_cliente=_fabricante(cliente))
+        texto = str(contexto.exception)
+        self.assertTrue(texto.startswith("Nothing to change."))
+        for campo in ("muted", "volume_percent", "device", "monitoring"):
+            self.assertIn(campo, texto)
 
     def test_p2_fuente_desconocida_se_rechaza_con_la_lista(self):
         cliente = DobleCliente()
@@ -471,13 +475,17 @@ class TestFiltros(unittest.TestCase):
                 crear_cliente=_fabricante(cliente))
         self.assertIn("Mic/Aux", str(contexto.exception))
 
-    def test_p3_sin_cambios_lo_dice(self):
+    def test_p3_sin_cambios_es_error_y_nombra_los_campos(self):
         cliente = DobleCliente()
         avisos = []
-        partes = audio_obs.aplicar_filtros(
-            {"source": "Mic/Aux"}, _contexto(avisos),
-            crear_cliente=_fabricante(cliente))
-        self.assertEqual(partes, [{"text": audio_obs.NADA}])
+        with self.assertRaises(obs_cliente.ObsError) as contexto:
+            audio_obs.aplicar_filtros(
+                {"source": "Mic/Aux"}, _contexto(avisos),
+                crear_cliente=_fabricante(cliente))
+        texto = str(contexto.exception)
+        self.assertTrue(texto.startswith("Nothing to change."))
+        for campo in ("noise_suppression", "noise_gate", "gain_db"):
+            self.assertIn(campo, texto)
         self.assertEqual(avisos, [])
 
     def test_p4_con_transmision_activa_pide_a_obs_igual(self):

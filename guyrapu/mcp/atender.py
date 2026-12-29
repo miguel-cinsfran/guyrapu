@@ -29,7 +29,29 @@ SOLO_MIRAR = N_(
     "Guyrapu lets the AI only look, not change anything: the user chooses "
     "that in Preferences."
 )
-VENCIDO = N_("Guyrapu did not answer in time; nothing was done.")
+VENCIDO = N_(
+    "Guyrapu did not answer in time; nothing was done. You can try again."
+)
+EN_CURSO = N_(
+    "Guyrapu is still working on it, maybe because it is asking the user "
+    "something. Read the status with status_get before repeating it."
+)
+HERRAMIENTA_DESCONOCIDA = N_(
+    "Unknown tool: {nombre}. Ask for the list of tools again."
+)
+ARGUMENTO_DESCONOCIDO = N_(
+    "Unknown argument: {clave}. The arguments are: {argumentos}."
+)
+SIN_ARGUMENTOS = N_(
+    "Unknown argument: {clave}. This tool does not take arguments."
+)
+SIN_SECCION = N_(
+    "There is no section named {seccion}. The sections are:\n{listas}"
+)
+
+
+class Rechazo(Exception):
+    """Un rechazo que conserva el texto completo, aunque tenga varias líneas."""
 
 
 def _primera_linea(error):
@@ -49,7 +71,10 @@ def _validar(esquema, argumentos):
     propiedades = esquema.get("properties", {})
     for clave in argumentos:
         if clave not in propiedades:
-            return N_("Unknown argument: {clave}.").format(clave=clave)
+            if not propiedades:
+                return SIN_ARGUMENTOS.format(clave=clave)
+            return ARGUMENTO_DESCONOCIDO.format(
+                clave=clave, argumentos=", ".join(propiedades))
     for clave, regla in propiedades.items():
         if clave not in argumentos:
             continue
@@ -89,6 +114,12 @@ def _status_get(argumentos, contexto):
         idioma=contexto["idioma"],
         solo=solo,
     )
+    try:
+        lineas = contexto["estado_sesion"]()
+    except Exception:
+        lineas = None
+    if lineas:
+        texto += "\nSession:\n" + "\n".join(lineas)
     return [{"text": texto}]
 
 
@@ -100,9 +131,8 @@ def _guide_get(argumentos, contexto):
     cuerpo = guia.cuerpo(texto, seccion)
     if cuerpo is None:
         listado = "\n".join(guia.secciones(texto))
-        return [{"text": (
-            f"There is no section named {seccion}. The sections are:\n"
-            f"{listado}")}]
+        raise Rechazo(SIN_SECCION.format(
+            seccion=seccion, listas=listado))
     return [{"text": guia.pagina(cuerpo, argumentos.get("from", 1))}]
 
 
@@ -207,7 +237,7 @@ def atender(pedido, contexto, *, solo_mirar, plazo=None,
          if candidata["name"] == nombre), None)
     if entrada is None:
         return _rechazo(
-            nombre, N_("Unknown tool: {nombre}.").format(nombre=nombre),
+            nombre, HERRAMIENTA_DESCONOCIDA.format(nombre=nombre),
             cliente)
     try:
         solo = bool(solo_mirar())
@@ -221,11 +251,13 @@ def atender(pedido, contexto, *, solo_mirar, plazo=None,
     manejador = ATENDER.get(nombre)
     if manejador is None:
         return _rechazo(
-            nombre, N_("Unknown tool: {nombre}.").format(nombre=nombre),
+            nombre, HERRAMIENTA_DESCONOCIDA.format(nombre=nombre),
             cliente)
     try:
         partes = manejador(argumentos, {
             **contexto, "solo_mirar": solo, "client": cliente})
+    except Rechazo as error:
+        return _rechazo(nombre, str(error), cliente)
     except Exception as error:
         return _rechazo(nombre, _primera_linea(error), cliente)
     registro.escribir(nombre, cliente=cliente)

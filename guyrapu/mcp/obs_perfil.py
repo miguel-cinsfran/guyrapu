@@ -18,7 +18,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.mcp import clientes
 from guyrapu.obs import ajustes_perfil, codificadores_obs, obs_panel, perfiles_obs
 
-NADA_QUE_CAMBIAR = N_("Nothing to change.")
+NADA_QUE_CAMBIAR = N_("Nothing to change. Give at least one of: {campos}.")
 YA_ESTABA = N_("Profile {perfil} already had those values.")
 AVANZADO = N_(
     "Este perfil está en modo Avanzado. El codificador, la tasa de bits de vídeo "
@@ -184,7 +184,8 @@ def cambiar(argumentos, fabricante=None, avisar=None, aplicacion=None):
                for nombre, _etiqueta, _regla in CAMPOS
                if nombre in argumentos}
     if not pedidos:
-        raise ValueError(_(NADA_QUE_CAMBIAR))
+        campos = ", ".join(nombre for nombre, _etiqueta, _regla in CAMPOS)
+        raise ValueError(_(NADA_QUE_CAMBIAR).format(campos=campos))
     with _gestor(fabricante) as gestor:
         cliente = gestor._cliente
         _perfiles, actual = perfiles_obs.listar_perfiles(cliente)

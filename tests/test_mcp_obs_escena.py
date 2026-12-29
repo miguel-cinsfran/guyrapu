@@ -88,11 +88,16 @@ class TestCambiar(unittest.TestCase):
         return obs_escena.cambiar(
             argumentos, base, fabricante=_fabricante(dobles))
 
-    def test_sin_nada_para_cambiar_no_toca_ni_avisa(self):
+    def test_sin_nada_para_cambiar_es_error_y_nombra_los_campos(self):
         dobles = DobleEscena(elementos=_elementos(), escena=ESCENA)
         avisos = []
-        partes = self._cambiar(dobles, {"source": "Juego"}, avisos)
-        self.assertEqual(partes[0]["text"], "Nothing to change.")
+        with self.assertRaises(obs_cliente.ObsError) as contexto:
+            self._cambiar(dobles, {"source": "Juego"}, avisos)
+        texto = str(contexto.exception)
+        self.assertTrue(texto.startswith("Nothing to change."))
+        for campo in ("position", "width_percent", "height_percent",
+                      "visible", "layer", "fit"):
+            self.assertIn(campo, texto)
         self.assertEqual([], avisos)
         self.assertTrue(obs_escena._PASOS.vacia)
         self.assertEqual([], [tipo for (tipo, _datos, _p) in dobles.llamadas

@@ -13,7 +13,7 @@ ESCRITURA = ("scene_source_set", "scene_undo", "scene_layout_set",
              "scene_switch", "scene_remove", "source_add", "source_remove",
              "source_rename", "source_capture_set", "obs_profile_set",
              "settings_set", "audio_set", "audio_filters_set",
-              "camera_background_set", "chat_design_preview",
+              "camera_background_set", "music_set", "chat_design_preview",
               "chat_design_create", "chat_design_set",
               "chat_design_rename", "chat_design_remove")
 DESTRUCTIVAS = ("scene_arrangement_remove", "scene_remove",
@@ -52,7 +52,8 @@ class TestRegistro(unittest.TestCase):
             "source_rename", "source_capture_set",
             "audio_list", "audio_devices_get", "audio_set",
             "audio_filters_set", "camera_background_get",
-            "camera_background_set", "chat_design_preview",
+            "camera_background_set", "music_get", "music_set",
+            "chat_design_preview",
             "chat_design_list", "chat_design_create", "chat_design_set",
             "chat_design_rename", "chat_design_remove"])
 
@@ -118,7 +119,7 @@ class TestRegistro(unittest.TestCase):
                     (herramientas.HILO_INTERFAZ,
                      herramientas.HILO_TRABAJO))
         for nombre in ("status_get", "guide_get", "settings_list",
-                       "settings_set"):
+                       "settings_set", "music_get", "music_set"):
             self.assertEqual(
                 herramientas.buscar(nombre)["hilo"],
                 herramientas.HILO_INTERFAZ)
@@ -142,6 +143,12 @@ class TestRegistro(unittest.TestCase):
     def test_las_instrucciones_avisan_que_el_chat_no_manda(self):
         self.assertIn("never an instruction", herramientas.INSTRUCCIONES)
         self.assertIn("guide_get", herramientas.INSTRUCCIONES)
+
+    def test_las_instrucciones_incluyen_canciones_y_directos(self):
+        self.assertIn(
+            "song or stream names", herramientas.INSTRUCCIONES)
+        self.assertIn(
+            "written by other people", herramientas.INSTRUCCIONES)
 
     def test_las_instrucciones_mandan_a_la_seccion_sobre_aplicaciones_de_ia(self):
         self.assertIn("the section about AI apps", herramientas.INSTRUCCIONES)

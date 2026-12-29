@@ -108,6 +108,7 @@ class TestAyudante(unittest.TestCase):
             "audio_list", "audio_devices_get", "audio_set",
             "audio_filters_set",
             "camera_background_get", "camera_background_set",
+            "music_get", "music_set",
             "chat_design_preview", "chat_design_list", "chat_design_create",
             "chat_design_set", "chat_design_rename", "chat_design_remove"])
         for herramienta in lista.tools:
@@ -120,7 +121,7 @@ class TestAyudante(unittest.TestCase):
                                     "source_capture_set",
                                     "settings_set", "audio_set",
                                     "audio_filters_set",
-                                     "camera_background_set",
+                                     "camera_background_set", "music_set",
                                      "chat_design_preview",
                                      "chat_design_create",
                                      "chat_design_set",
