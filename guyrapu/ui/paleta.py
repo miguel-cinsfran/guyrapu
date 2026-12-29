@@ -198,7 +198,12 @@ def _agrandar_si_no_entra(ventana) -> None:
     alto = max(actual.height, min(necesidad.height + borde_y, tope_alto))
     if (ancho, alto) == (actual.width, actual.height):
         return
-    ventana.SetSize((ancho, alto))
+    # Crece desde el centro: las ventanas se centran antes de pintarse, y con
+    # la esquina fija la parte nueva se saldría de la pantalla.
+    x, y = ventana.GetPosition()
+    x = min(x - (ancho - actual.width) // 2, area.x + area.width - ancho)
+    y = min(y - (alto - actual.height) // 2, area.y + area.height - alto)
+    ventana.SetSize(max(area.x, x), max(area.y, y), ancho, alto)
     _reacomodar(ventana)
 
 

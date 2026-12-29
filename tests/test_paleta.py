@@ -485,6 +485,39 @@ class TestPintarVentana(unittest.TestCase):
         self.assertLessEqual(chico.GetSize().width, area.width)
         self.assertLessEqual(chico.GetSize().height, area.height)
 
+    def _crecida(self, lugar):
+        """Rectángulo de un diálogo de 200 por 100 en `lugar` ya crecido."""
+        dialogo = wx.Dialog(None)
+        self.addCleanup(destruir, dialogo)
+        dialogo.SetSize(*lugar, 200, 100)
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        sizer.Add(600, 300)
+        dialogo.SetSizer(sizer)
+        paleta._agrandar_si_no_entra(dialogo)
+        rect = dialogo.GetRect()
+        self.assertGreaterEqual(rect.width, 600)
+        self.assertGreaterEqual(rect.height, 300)
+        return rect
+
+    def test_al_crecer_conserva_el_centro(self):
+        area = wx.Display(0).GetClientArea()
+        x = area.x + (area.width - 200) // 2
+        y = area.y + (area.height - 100) // 2
+        rect = self._crecida((x, y))
+        self.assertAlmostEqual(rect.x + rect.width / 2, x + 100, delta=1)
+        self.assertAlmostEqual(rect.y + rect.height / 2, y + 50, delta=1)
+
+    def test_al_crecer_junto_a_un_borde_no_se_sale_de_la_pantalla(self):
+        area = wx.Display(0).GetClientArea()
+        for lugar in ((area.x, area.y),
+                      (area.x + area.width - 200, area.y + area.height - 100)):
+            with self.subTest(lugar=lugar):
+                rect = self._crecida(lugar)
+                self.assertGreaterEqual(rect.x, area.x)
+                self.assertGreaterEqual(rect.y, area.y)
+                self.assertLessEqual(rect.x + rect.width, area.x + area.width)
+                self.assertLessEqual(rect.y + rect.height, area.y + area.height)
+
     def test_no_crece_mas_alla_del_alto_maximo_declarado(self):
         dialogo = wx.Dialog(None, title="Prueba", name="DialogoMaximo")
         self.addCleanup(destruir, dialogo)
