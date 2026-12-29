@@ -21,6 +21,7 @@ from guyrapu.ui import (aviso_importante, gui_aplicar_preferencias,
                         gui_al_abrir, gui_menu, obs_ventana,
                         preparar_uso, preparar_ventana, preparar_voz, tema)
 from guyrapu.voice import motores
+from qa.nvda import ficha_lectura
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
@@ -404,6 +405,9 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertFalse(ventana.btn_ahora_no.IsShown())
         self.assertTrue(ventana.btn_atras.IsShown())
         self.assertEqual(wx.Window.FindFocus(), final.txt_resumen)
+        self.assertEqual(
+            ficha_lectura.leer_msaa(final.txt_resumen.GetHandle())["nombre"],
+            "Resumen")
         self.assertIn("Paso 4 de 4", self.anunciar.call_args.args[0])
 
     def test_p5_atras_conserva_lo_elegido_y_guarda_al_pasar(self):
