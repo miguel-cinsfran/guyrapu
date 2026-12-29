@@ -324,6 +324,22 @@ class TestBandaMusicaReal(unittest.TestCase):
         self.assertEqual(banda._titular.GetName(), "Segunda")
         self.assertIs(wx.Window.FindFocus(), banda.btn_siguiente)
 
+    def test_con_tab_se_llega_a_los_tres_mandos_y_no_a_la_banda(self):
+        # En un wx.Frame, `Navigate` no mueve el foco: hace falta un diálogo.
+        dialogo = wx.Dialog(None)
+        self.addCleanup(destruir, dialogo)
+        antes = wx.Button(dialogo, label="antes")
+        banda = BandaMusica(dialogo, ControlBanda(_estado(), 0))
+        dialogo.Show()
+        antes.SetFocus()
+        paradas = []
+        for _vez in range(4):
+            wx.Window.FindFocus().Navigate(wx.NavigationKeyEvent.IsForward)
+            paradas.append(wx.Window.FindFocus())
+        self.assertEqual(paradas, [
+            banda.btn_anterior, banda.btn_reproducir, banda.btn_siguiente,
+            antes])
+
     def test_con_alto_contraste_los_mandos_son_botones_nativos_con_texto(
             self):
         with mock.patch.object(tema, "ALTO_CONTRASTE", True):

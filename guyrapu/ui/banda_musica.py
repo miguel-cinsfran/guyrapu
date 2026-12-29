@@ -155,6 +155,11 @@ class BandaMusica(banda.Banda):
         self._colocar_mandos(*self.GetClientSize())
         self.refrescar()
 
+    def AcceptsFocusFromKeyboard(self):
+        # La banda común deja fuera del Tab también lo que contiene. Así el
+        # Tab entra y para en los mandos, no en el panel.
+        return True
+
     def _reserva_derecha(self):
         return self.FromDIP(banda.ANCHO_RAMA + _ANCHO_MANDOS)
 
