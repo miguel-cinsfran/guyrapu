@@ -217,7 +217,7 @@ VENTANAS = (
              "espera": "el historial está vacío"},
             {"control": "Eliminar (el historial está vacío)",
              "espera": "el historial está vacío"},
-            *_menu_de_lista(_VACIO_HISTORIAL, "Conectar", "Conectar\tEnter"),
+            *_menu_de_lista(_VACIO_HISTORIAL, "Conectar", "Conectar\tIntro"),
         ],
     },
     {
@@ -251,7 +251,7 @@ VENTANAS = (
         "primero": "Mensaje",
         "acciones": _menu_de_lista(
             _(ventana_ia.FILA_GUIA), "Ver mensaje completo…",
-            "Ver mensaje completo…\tEnter"),
+            "Ver mensaje completo…\tIntro"),
     },
     {
         "nombre": "voces",

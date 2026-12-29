@@ -10,6 +10,7 @@ carril.
 
 import configparser
 import ctypes
+import gettext
 import logging
 import os
 import subprocess
@@ -265,7 +266,7 @@ class TestVentanas(unittest.TestCase):
               "el historial está vacío"),
              (historial["primero"], "Contexto"),
              ("Contexto", "Conectar"),
-             ("Conectar\tEnter", historial["primero"])])
+             ("Conectar\tIntro", historial["primero"])])
 
     def test_las_cuatro_paginas_de_interaccion_tienen_su_entrada(self):
         esperadas = {
@@ -410,13 +411,17 @@ class TestVentanas(unittest.TestCase):
 
         por_nombre = {entrada["nombre"]: entrada
                       for entrada in ventanas_app.VENTANAS}
+        # La tecla sale del catálogo con el que la app arma sus menús.
+        intro = gettext.translation(
+            "teclas_wx", str(paths.carpeta_idiomas()), ["es"]).pgettext(
+                "keyboard key", "Enter")
         casos = {
             "historial": (por_nombre["historial"]["primero"],
-                          _("&Conectar").replace("&", ""), "Conectar\tEnter"),
+                          _("&Conectar").replace("&", ""), f"Conectar\t{intro}"),
             "interaccion": (por_nombre["interaccion"]["primero"],
                             _("A&gregar").replace("&", ""), "Agregar"),
             "ia": (_(ventana_ia.FILA_GUIA), _("Ver mensaje completo…"),
-                   "Ver mensaje completo…\tEnter"),
+                   f"Ver mensaje completo…\t{intro}"),
         }
         for nombre, (vacio, primera, opcion) in casos.items():
             with self.subTest(nombre=nombre):
