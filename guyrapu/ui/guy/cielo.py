@@ -1,21 +1,11 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
 """El paso suavizado del cielo de Guy entre dos pares (momento, situación), sin wx."""
-import ctypes
+
+from guyrapu.ui.skin.movimiento import activo
 
 DURACION_CIELO_MS = 1600
-SPI_GETCLIENTAREAANIMATION = 0x1042
-
-
-def _animaciones_activas():
-    try:
-        valor = ctypes.c_int(1)
-        if ctypes.windll.user32.SystemParametersInfoW(
-                SPI_GETCLIENTAREAANIMATION, 0, ctypes.byref(valor), 0):
-            return bool(valor.value)
-    except Exception:
-        return True
-    return True
+_animaciones_activas = activo
 
 
 def cielo_actual(par, desde, inicio, ahora, duracion):

@@ -35,7 +35,7 @@ from guyrapu.ui.accesibilidad import anunciar_con_sonido
 from guyrapu.ui.chat_vacio import poner_linea_vacia, sacar_linea_vacia
 from guyrapu.ui.lista_chat import ListaChat, MensajeChat
 from guyrapu.ui.participacion_chat import Participacion
-from guyrapu.ui.skin import filas
+from guyrapu.ui.skin import encendido, filas
 from guyrapu.voice import sound_player as _snd
 
 
@@ -76,6 +76,8 @@ class ControladorChat:
         self._traducciones = {}
         self.recibidos = 0
         filas.poner(self.lista, self.fila_dibujada)
+        self.encendido = encendido.Encendido(
+            self.lista, self.modelo.dato_en_fila, reloj=reloj)
 
     def fila_dibujada(self, indice):
         """La fila dibujada de un índice, o None para la línea de vacío."""
@@ -248,6 +250,7 @@ class ControladorChat:
         if visible:
             sacar_linea_vacia(self.lista)
             self.lista.Append(self._texto_fila(registro))
+            self.encendido.encender(registro)
         return visible
 
     def _podar_traducciones(self) -> None:
@@ -356,6 +359,7 @@ class ControladorChat:
                 logger.debug("No se pudo parar el temporizador del chat: %s", exc)
             self._timer = None
         self._pendientes.clear()
+        self.encendido.vaciar()
 
     def vaciar(self) -> None:
         """Deja el chat en limpio, con la línea de vacío como única fila."""
@@ -371,6 +375,7 @@ class ControladorChat:
         # se pierda del recuento/reconstrucción: se procesa YA con el estado
         # vigente antes de leer el modelo.
         self.volcar_ya()
+        self.encendido.vaciar()
         self.lista.Clear()
         visibles = self.modelo.reconstruir(
             lambda it: not self._autor_oculto(it.autor)

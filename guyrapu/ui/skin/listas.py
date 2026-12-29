@@ -160,7 +160,8 @@ def _pintar_fila_lista(w, dc, gc, tamano, indice, casillas, rect) -> None:
     activo = w.IsEnabled()
     fila = _fila_en_lista(w, indice, casillas)
     if fila is not None:
-        filas.pintar(w, dc, gc, tamano, rect, w.IsSelected(indice), fila)
+        filas.pintar(w, dc, gc, tamano, rect, w.IsSelected(indice), fila,
+                     indice)
         return
     fuente = w.GetFont() if getattr(w, "_letra_elegida", 0) else letra.fuente(16)
     dc.SetFont(fuente)
@@ -196,21 +197,59 @@ def _pintar_fila_lista(w, dc, gc, tamano, indice, casillas, rect) -> None:
         y += dc.GetCharHeight()
 
 
+def _solapa(rect, zona):
+    x, y, ancho, alto = zona
+    return (rect.left < x + ancho and rect.right > x
+            and rect.top < y + alto and rect.bottom > y)
+
+
+def _anotar_zona_pintada(w) -> None:
+    """Anota, antes del DC de pintura, si Windows pide solo un trozo."""
+    def al_pintar(evento):
+        try:
+            region = w.GetUpdateRegion()
+            caja = region.GetBox() if not region.IsEmpty() else None
+            tamano = w.GetClientSize()
+            if (caja is None
+                    or (caja.x <= 0 and caja.y <= 0
+                        and caja.width >= tamano.x
+                        and caja.height >= tamano.y)):
+                w._skin_zona_pintada = None
+            else:
+                w._skin_zona_pintada = (caja.x, caja.y,
+                                        caja.width, caja.height)
+        except RuntimeError:
+            w._skin_zona_pintada = None
+        evento.Skip()
+    w.Bind(wx.EVT_PAINT, al_pintar)
+
+
+def _pintar_lista(w, dc, gc, tamano, casillas) -> None:
+    zona = getattr(w, "_skin_zona_pintada", None)
+    w._skin_zona_pintada = None
+    if getattr(w, "_letra_elegida", 0):
+        fuente = w.GetFont()
+    else:
+        fuente = letra.fuente(16)
+    dc.SetFont(fuente)
+    gc.SetPen(wx.TRANSPARENT_PEN)
+    gc.SetBrush(wx.Brush(_T.field))
+    if zona is None:
+        gc.DrawRectangle(0, 0, tamano.x, tamano.y)
+    else:
+        gc.DrawRectangle(zona[0], zona[1], zona[2], zona[3])
+    for indice in range(max(0, w.GetTopItem()), w.GetCount()):
+        rect = _rect_fila(w, indice)
+        if rect.top > tamano.y:
+            break
+        if zona is not None and not _solapa(rect, zona):
+            continue
+        _pintar_fila_lista(w, dc, gc, tamano, indice, casillas, rect)
+
+
 def _dibujar_lista(w, casillas) -> None:
     def pintar(dc, gc, tamano):
-        gc.SetPen(wx.TRANSPARENT_PEN)
-        gc.SetBrush(wx.Brush(_T.field))
-        gc.DrawRectangle(0, 0, tamano.x, tamano.y)
-        if getattr(w, "_letra_elegida", 0):
-            fuente = w.GetFont()
-        else:
-            fuente = letra.fuente(16)
-        dc.SetFont(fuente)
-        for indice in range(max(0, w.GetTopItem()), w.GetCount()):
-            rect = _rect_fila(w, indice)
-            if rect.top > tamano.y:
-                break
-            _pintar_fila_lista(w, dc, gc, tamano, indice, casillas, rect)
+        _pintar_lista(w, dc, gc, tamano, casillas)
     try:
         if w.GetCount():
             _rect_fila(w, w.GetTopItem())
@@ -218,6 +257,7 @@ def _dibujar_lista(w, casillas) -> None:
         lienzo.fallo(w, "la lista", exc)
         return
     lienzo.lienzo(w, pintar)
+    _anotar_zona_pintada(w)
     eventos = [*lienzo.RATON, *lienzo.FOCO, wx.EVT_LISTBOX,
                wx.EVT_KEY_DOWN, wx.EVT_MOUSEWHEEL, wx.EVT_SCROLLWIN]
     if casillas:

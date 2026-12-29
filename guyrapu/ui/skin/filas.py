@@ -34,6 +34,11 @@ def funcion(lista):
     return getattr(lista, "_fila_skin", None)
 
 
+def encendido(lista):
+    """El encendido de filas de la lista, o None."""
+    return getattr(lista, "_encendido", None)
+
+
 def titulo_negrita(lista) -> bool:
     """Si el título de las filas va siempre en negrita."""
     return bool(getattr(lista, "_fila_negrita", False))
@@ -80,13 +85,25 @@ def _color_de_tono(tono):
     return None, _T.dim, None
 
 
-def _fondo(w, gc, rect, tamano, alto_fila, fondo, franja, elegida) -> None:
+def _mezclar(a, b, t):
+    return wx.Colour(
+        int(round(a.Red() + (b.Red() - a.Red()) * t)),
+        int(round(a.Green() + (b.Green() - a.Green()) * t)),
+        int(round(a.Blue() + (b.Blue() - a.Blue()) * t)))
+
+
+def _fondo(w, gc, rect, tamano, alto_fila, fondo, franja, elegida,
+           cuanto=0.0) -> None:
     d = w.FromDIP
     if fondo is not None:
         lienzo.redondo(gc, d(2), rect.top + d(1), tamano.x - d(4),
                        alto_fila - d(2), d(6), fondo)
         lienzo.redondo(gc, d(5), rect.top + d(7), d(3), alto_fila - d(14),
                        d(3) / 2, franja)
+    elif not elegida and cuanto > 0:
+        lienzo.redondo(gc, d(2), rect.top + d(1), tamano.x - d(4),
+                       alto_fila - d(2), d(6),
+                       _mezclar(_T.field, _T.soft, cuanto))
     if not elegida:
         return
     if fondo is not None:
@@ -208,11 +225,16 @@ def _pintar_compacta(w, dc, fila, x, fin, y, linea, tinta) -> None:
                      wx.ALIGN_CENTER_VERTICAL)
 
 
-def pintar(w, dc, gc, tamano, rect, elegida, fila) -> None:
+def pintar(w, dc, gc, tamano, rect, elegida, fila, indice=None) -> None:
     """Dibuja una fila con tono, marca, nombre, nota, hora y detalle."""
     alto_fila = rect.bottom - rect.top
     fondo, tinta, franja = _color_de_tono(fila.tono)
-    _fondo(w, gc, rect, tamano, alto_fila, fondo, franja, elegida)
+    cuanto = 0.0
+    if fondo is None and not elegida and indice is not None:
+        enc = encendido(w)
+        if enc is not None:
+            cuanto = enc.cuanto(indice)
+    _fondo(w, gc, rect, tamano, alto_fila, fondo, franja, elegida, cuanto)
     dc.SetFont(_fuente(w, 0))
     linea = dc.GetCharHeight()
     if compacta(w):

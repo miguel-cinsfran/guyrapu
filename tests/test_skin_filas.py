@@ -2,9 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas del dibujo de filas de dos renglones sobre ventanas reales."""
 
+import ctypes
 import queue
 import threading
 import unittest
+from contextlib import ExitStack
+from ctypes import wintypes
 from types import SimpleNamespace
 from unittest import mock
 
@@ -17,10 +20,47 @@ from guyrapu.ui import chat_vacio, gui, lista_acciones, paleta, tema
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.lista_chat import MensajeChat, texto_fila
 from guyrapu.ui.lista_ctrl import ListaCtrlComoListBox
-from guyrapu.ui.skin import filas, letra, lienzo, listas
+from guyrapu.ui.skin import encendido, filas, letra, lienzo, listas
 from guyrapu.ui.skin.filas import Fila
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
+
+WINEVENTPROC = ctypes.WINFUNCTYPE(
+    None, ctypes.c_void_p, wintypes.DWORD, wintypes.HWND, wintypes.LONG,
+    wintypes.LONG, wintypes.DWORD, wintypes.DWORD)
+
+
+def _mezcla(a, b, t):
+    return tuple(int(round(x + (y - x) * t))
+                 for x, y in zip(_rgb(a), _rgb(b)))
+
+
+class _TimerConLatido:
+    def __init__(self, lista, manejador):
+        self.lista = lista
+        self.manejador = manejador
+        self.ms = None
+        self.corriendo = False
+
+    def Start(self, ms):
+        self.ms = ms
+        self.corriendo = True
+
+    def Stop(self):
+        self.corriendo = False
+
+    def IsRunning(self):
+        return self.corriendo
+
+    def latir(self):
+        self.manejador()
+
+
+def _registro_chat(numero=0, tipo=TIPO_TEXTO, texto=None, monto=""):
+    return MensajeChat(
+        "youtube", "Ana", str(numero),
+        f"mensaje {numero}" if texto is None else texto,
+        "12:00:00", tipo, monto)
 
 
 def _rgb(color):
@@ -264,6 +304,206 @@ class TestFilasChat(_Base):
         self.assertEqual(despues, antes)
         self.assertEqual(lista.GetName(), "Chat del directo")
         self.assertEqual(lista.GetCount(), len(antes))
+
+
+class TestEncendidoEnLista(_Base):
+
+    def _control(self, lista, reloj):
+        return ControladorChat(
+            lista, 500, activo=lambda: True,
+            autor_oculto=lambda autor: False,
+            formatear=texto_fila, al_superchat=mock.Mock(),
+            reloj=lambda: reloj[0])
+
+    def _parches(self):
+        pila = ExitStack()
+        pila.enter_context(
+            mock.patch.object(encendido, "_temporizador", _TimerConLatido))
+        pila.enter_context(
+            mock.patch.object(encendido.movimiento, "activo",
+                              return_value=True))
+        pila.enter_context(
+            mock.patch.object(tema, "ALTO_CONTRASTE", False))
+        pila.enter_context(
+            mock.patch("guyrapu.ui.chat_vivo._snd.reproducir"))
+        return pila
+
+    def test_p1_la_fila_nueva_se_ve_soft_y_se_apaga_en_600_ms(self):
+        dialogo, _panel, lista = self._dialogo_lista(
+            [], tamano=(640, 400))
+        ahora = [100.0]
+        with self._parches():
+            control = self._control(lista, ahora)
+            self._vestir(dialogo)
+            control._procesar(_registro_chat(0, texto="hola"))
+            imagen0 = _capturar(lista)
+            self.assertTrue(_tiene_color(imagen0, _T.soft))
+            ahora[0] = 100.3
+            imagen300 = _capturar(lista)
+            esperado = wx.Colour(*_mezcla(_T.field, _T.soft, 0.25))
+            self.assertTrue(_tiene_color(imagen300, esperado))
+            self.assertFalse(_tiene_color(imagen300, _T.soft))
+            ahora[0] = 100.7
+            imagen700 = _capturar(lista)
+            self.assertFalse(_tiene_color(imagen700, _T.soft))
+            self.assertFalse(_tiene_color(imagen700, esperado))
+
+    def test_p2_fila_con_tono_y_elegida_se_ven_como_hoy(self):
+        claves = [object(), object()]
+
+        def fila(indice):
+            if indice == 0:
+                return Fila("Ana", "gracias", "12:00", "coin", "dinero",
+                            "$5")
+            return Fila("Beto", "hola", "12:01")
+
+        dialogo, _panel, lista = self._dialogo_lista(
+            ["uno", "dos"], fila, tamano=(420, 220))
+        with self._parches():
+            self._vestir(dialogo)
+            enc = encendido.Encendido(
+                lista, lambda indice: claves[indice],
+                reloj=lambda: 100.0)
+            lista.SetSelection(1)
+            self.assertTrue(enc.encender(claves[0]))
+            self.assertTrue(enc.encender(claves[1]))
+            imagen = _capturar(lista)
+            self.assertTrue(_tiene_color(imagen, _T.money))
+            self.assertTrue(_tiene_color(imagen, _T.chosen))
+            self.assertFalse(_tiene_color(imagen, _T.soft))
+            self.assertFalse(_tiene_color(
+                imagen, wx.Colour(*_mezcla(_T.field, _T.soft, 1.0))))
+
+    def test_p3_p6_pinta_solo_la_fila_encendida_y_mide_cpu(self):
+        dialogo, _panel, lista = self._dialogo_lista(
+            [], tamano=(640, 400))
+        ahora = [100.0]
+        with self._parches():
+            control = self._control(lista, ahora)
+            for numero in range(19):
+                control._procesar(_registro_chat(numero))
+            self._vestir(dialogo)
+            lista.Update()
+            wx.Yield()
+            control._pendientes = [_registro_chat(19)]
+            control.volcar()
+            lista.SetFirstItem(lista.GetCount() - 1)
+            lista.Update()
+            wx.Yield()
+            self.assertEqual(control.encendido.cuanto(19), 1.0)
+            timer = control.encendido._timer
+            dibujadas = []
+            original = listas._pintar_fila_lista
+
+            def contar(w, dc, gc, tamano, indice, casillas, rect):
+                dibujadas.append(indice)
+                return original(w, dc, gc, tamano, indice, casillas, rect)
+
+            with mock.patch.object(listas, "_pintar_fila_lista", contar):
+                for paso in range(1, 11):
+                    ahora[0] = 100.0 + paso * 0.06
+                    timer.latir()
+                    lista.Update()
+                    wx.Yield()
+            self.assertEqual(dibujadas, [19] * 10)
+            self.assertEqual(control.encendido.cuanto(19), 0.0)
+            self.assertFalse(timer.IsRunning())
+
+    def test_volcar_enciende_reconstruir_no_y_reubicar_tras_borrar(self):
+        dialogo, _panel, lista = self._dialogo_lista(
+            [], tamano=(640, 400))
+        ahora = [100.0]
+        with self._parches():
+            control = self._control(lista, ahora)
+            self._vestir(dialogo)
+            control._pendientes = [_registro_chat(0, texto="nueva")]
+            control.volcar()
+            self.assertEqual(control.encendido.cuanto(0), 1.0)
+            control.reconstruir()
+            self.assertEqual(control.encendido.cuanto(0), 0.0)
+            with mock.patch.object(encendido.movimiento, "activo",
+                                   return_value=False):
+                for numero in range(500):
+                    control._procesar(_registro_chat(100 + numero))
+            self.assertEqual(lista.GetCount(), 500)
+            control._pendientes = [_registro_chat(700, texto="ultima")]
+            control.volcar()
+            self.assertEqual(lista.GetCount(), 500)
+            self.assertEqual(control.encendido.cuanto(499), 1.0)
+            self.assertEqual(control.encendido.cuanto(0), 0.0)
+
+    def test_la_lista_destruida_no_deja_el_temporizador_vivo(self):
+        dialogo, _panel, lista = self._dialogo_lista(
+            [], tamano=(400, 300))
+        ahora = [100.0]
+        with self._parches():
+            control = self._control(lista, ahora)
+            self._vestir(dialogo)
+            control._procesar(_registro_chat(0))
+            timer = control.encendido._timer
+            self.assertTrue(timer.IsRunning())
+            dialogo.Destroy()
+            wx.SafeYield()
+            self.assertFalse(timer.IsRunning())
+            self.assertIsNone(control.encendido._timer)
+
+    def test_encender_y_apagar_no_emite_eventos_de_accesibilidad(self):
+        dialogo, _panel, lista = self._dialogo_lista(
+            [], tamano=(500, 300))
+        ahora = [100.0]
+        with self._parches():
+            control = self._control(lista, ahora)
+            control._procesar(_registro_chat(0, texto="viejo"))
+            self._vestir(dialogo)
+            lista.SetSelection(0)
+            lista.SetFocus()
+            wx.Yield()
+            antes_foco = wx.Window.FindFocus()
+            antes_sel = lista.GetSelection()
+            antes = [lista.GetString(i) for i in range(lista.GetCount())]
+            eventos = []
+            usuario = ctypes.WinDLL("user32", use_last_error=True)
+            usuario.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+            usuario.GetAncestor.restype = wintypes.HWND
+            usuario.SetWinEventHook.argtypes = [
+                wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
+                WINEVENTPROC, wintypes.DWORD, wintypes.DWORD, wintypes.DWORD]
+            usuario.SetWinEventHook.restype = ctypes.c_void_p
+            usuario.UnhookWinEvent.argtypes = [ctypes.c_void_p]
+            usuario.UnhookWinEvent.restype = wintypes.BOOL
+
+            def al_evento(_hook, evento, hwnd, _obj, _hijo, _hilo, _hora):
+                if evento not in (0x8005, 0x8006, 0x800C) or not hwnd:
+                    return
+                if usuario.GetAncestor(hwnd, 2) != dialogo.GetHandle():
+                    return
+                eventos.append(evento)
+
+            callback = WINEVENTPROC(al_evento)
+            hook = usuario.SetWinEventHook(
+                0x8005, 0x800C, None, callback, 0, 0, 0)
+            self.assertTrue(hook)
+            try:
+                control._pendientes = [
+                    _registro_chat(1, texto="nuevo")]
+                control.volcar()
+                timer = control.encendido._timer
+                for paso in range(1, 11):
+                    ahora[0] = 100.0 + paso * 0.06
+                    timer.latir()
+                    lista.Update()
+                    wx.Yield()
+                    self.assertEqual(eventos, [])
+                for _vuelta in range(5):
+                    wx.Yield()
+            finally:
+                usuario.UnhookWinEvent(hook)
+            self.assertEqual(eventos, [])
+            self.assertIs(wx.Window.FindFocus(), antes_foco)
+            self.assertEqual(lista.GetSelection(), antes_sel)
+            self.assertEqual(
+                [lista.GetString(i) for i in range(lista.GetCount())],
+                antes + ["Ana: nuevo, 12:00:00"])
 
 
 class TestListasVacias(_Base):

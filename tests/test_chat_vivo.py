@@ -11,10 +11,11 @@ from guyrapu.core.config import (
 )
 from guyrapu.core.avisos_tiktok import FILTRO_COMANDOS, TIPOS_AVISO
 from guyrapu.core.idioma import _
-from guyrapu.ui import chat_vacio, chat_vivo
+from guyrapu.ui import chat_vacio, chat_vivo, tema
 from guyrapu.translation.proveedores.base import Traduccion
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.lista_chat import MensajeChat
+from guyrapu.ui.skin import encendido, movimiento
 
 
 def _registro(tipo=TIPO_TEXTO, autor="Ana", texto="hola", monto="",
@@ -73,6 +74,35 @@ class _ListaFilas:
 
     def GetTopLevelParent(self):
         return mock.Mock()
+
+
+class _ListaEncendible(_ListaFilas):
+    """Lista falsa que se deja ver para probar el encendido."""
+
+    def IsShownOnScreen(self):
+        return True
+
+    def GetTopLevelParent(self):
+        return None
+
+    def SetFirstItem(self, _indice):
+        pass
+
+
+class _TimerFalso:
+    def __init__(self):
+        self.ms = None
+        self.corriendo = False
+
+    def Start(self, ms):
+        self.ms = ms
+        self.corriendo = True
+
+    def Stop(self):
+        self.corriendo = False
+
+    def IsRunning(self):
+        return self.corriendo
 
 
 class TestRecibidos(unittest.TestCase):
@@ -676,6 +706,73 @@ class TestTraduccionEnLaLista(unittest.TestCase):
             control.volcar()
         pedir.assert_not_called()
         control.lista.Append.assert_called_once_with("Ana: hola, 12:00")
+
+
+class TestEncendidoDelChat(unittest.TestCase):
+
+    def _control(self, lista, reloj, maximo=500):
+        return ControladorChat(
+            lista, maximo, activo=lambda: True,
+            autor_oculto=lambda autor: False,
+            formatear=lambda autor, texto, hora, tipo, monto:
+                f"{autor}: {texto}, {hora}",
+            al_superchat=mock.Mock(), reloj=lambda: reloj[0])
+
+    def test_volcar_enciende_la_fila_nueva_y_reconstruir_no(self):
+        ahora = [10.0]
+        lista = _ListaEncendible()
+        timer = _TimerFalso()
+        with mock.patch.object(
+                encendido, "_temporizador",
+                lambda _lista, _manejador: timer), \
+                mock.patch.object(movimiento, "activo",
+                                  return_value=True), \
+                mock.patch.object(tema, "ALTO_CONTRASTE", False), \
+                mock.patch.object(chat_vivo._snd, "reproducir"), \
+                mock.patch.object(chat_vivo.wx.Window, "FindFocus",
+                                  return_value=lista):
+            control = self._control(lista, ahora)
+            control._pendientes = [_registro(texto="hola")]
+            control.volcar()
+            self.assertEqual(control.encendido.cuanto(0), 1.0)
+            self.assertTrue(timer.IsRunning())
+            control.reconstruir()
+            self.assertEqual(lista.filas, ["Ana: hola, 12:00"])
+            self.assertEqual(control.encendido.cuanto(0), 0.0)
+            self.assertFalse(timer.IsRunning())
+            control._procesar(_registro(texto="otra"))
+            self.assertEqual(control.encendido.cuanto(1), 1.0)
+            control.vaciar()
+            self.assertEqual(control.encendido.cuanto(0), 0.0)
+            self.assertFalse(timer.IsRunning())
+
+    def test_con_501_la_encendida_es_la_nueva_tras_borrar_la_primera(self):
+        ahora = [10.0]
+        lista = _ListaEncendible()
+        timer = _TimerFalso()
+        control = self._control(lista, ahora)
+        with mock.patch.object(
+                encendido, "_temporizador",
+                lambda _lista, _manejador: timer), \
+                mock.patch.object(tema, "ALTO_CONTRASTE", False), \
+                mock.patch.object(chat_vivo._snd, "reproducir"), \
+                mock.patch.object(chat_vivo.wx.Window, "FindFocus",
+                                  return_value=lista):
+            with mock.patch.object(movimiento, "activo",
+                                   return_value=False):
+                for numero in range(500):
+                    control._procesar(
+                        _registro(texto=f"viejo {numero}"))
+            self.assertEqual(len(lista.filas), 500)
+            with mock.patch.object(movimiento, "activo",
+                                   return_value=True):
+                self.assertTrue(
+                    control._procesar(_registro(texto="nueva")))
+            self.assertEqual(len(lista.filas), 500)
+            self.assertEqual(lista.filas[0], "Ana: viejo 1, 12:00")
+            self.assertEqual(lista.filas[-1], "Ana: nueva, 12:00")
+            self.assertEqual(control.encendido.cuanto(499), 1.0)
+            self.assertEqual(control.encendido.cuanto(0), 0.0)
 
 
 class TestInformeDelEnsayo(unittest.TestCase):
