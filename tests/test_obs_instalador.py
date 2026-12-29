@@ -160,6 +160,18 @@ class TestInstalar(BaseInstalador):
         corrida.preparar.assert_called_once_with()
         self._assert_sin_descarga()
 
+    @unittest.skipUnless(os.name == "nt", "la retención es de Windows")
+    def test_mientras_instala_nadie_puede_cambiar_lo_comprobado(self):
+        def ejecutar(ruta, argumentos, espera):
+            with self.assertRaises(PermissionError):
+                open(ruta, "ab").close()
+            return 0
+
+        corrida = self._correr(ejecutar=ejecutar)
+
+        self.assertTrue(corrida.resultado.correcta, corrida.resultado.frase)
+        corrida.ejecutar.assert_called_once()
+
     def test_con_la_suma_mala_no_abre_el_instalador(self):
         permiso = mock.Mock()
         version = self.version._replace(sha256="0" * 64)
