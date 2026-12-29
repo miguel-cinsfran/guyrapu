@@ -9,6 +9,8 @@ from unittest import mock
 from guyrapu.music import enlaces, precarga
 from guyrapu.music.coordinador import Coordinador
 from guyrapu.music.modelo import Tema
+from guyrapu.ui.gui_musica import ControlMusica
+from tests import test_gui_musica as musica_falsa
 
 
 class _AdaptadorFalso:
@@ -352,6 +354,31 @@ class TestPreparacion(unittest.TestCase):
             objeto.revisar()
             programador.disparar()
         self.assertEqual(creados, [("musica-precarga", True)])
+
+
+class TestEnLaMusicaDeLaApp(unittest.TestCase):
+    """La espera la mueve `ControlMusica`, no solo quien la llama a mano."""
+
+    def test_empieza_con_la_cancion_se_renueva_al_cambiar_y_muere_al_cerrar(self):
+        with musica_falsa._entorno() as env:
+            control = ControlMusica(musica_falsa._frame())
+
+            def esperas():
+                return [t for t in env.programador.temporizadores
+                        if t.vivo and t.ms == precarga.ESPERA_MS]
+
+            self.assertEqual(esperas(), [])
+            control._asegurar_motor(
+                lambda: control._coordinador.reproducir_lista(
+                    [_tema_link("prec-uno"), _tema_link("prec-dos")]))
+            primera = esperas()
+            self.assertEqual(len(primera), 1)
+            control._al_cambiar(control._coordinador.siguiente())
+            segunda = esperas()
+            self.assertEqual(len(segunda), 1)
+            self.assertIsNot(segunda[0], primera[0])
+            control.cerrar()
+            self.assertEqual(esperas(), [])
 
 
 if __name__ == "__main__":
