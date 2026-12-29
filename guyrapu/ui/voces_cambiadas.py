@@ -9,6 +9,7 @@ motor activo es Windows SAPI 5, le pide que recargue su lista de voces.
 from __future__ import annotations
 
 from guyrapu.ui import gui_aplicar_preferencias
+from guyrapu.voice import proveedores
 from guyrapu.voice.proveedores import prism
 
 
@@ -27,5 +28,7 @@ def avisar(padre):
     ventana = _ventana_con_worker(padre)
     if ventana is None:
         return
-    if ventana._worker.motor_activo() == prism.PROVEEDOR_SAPI.id:
+    # Con otro motor elegido que cayó a Windows, recargar vaciaría la lista.
+    elegido = ventana._config.get("motor") or proveedores.PREDETERMINADO
+    if elegido == ventana._worker.motor_activo() == prism.PROVEEDOR_SAPI.id:
         gui_aplicar_preferencias.recargar_motor(ventana)

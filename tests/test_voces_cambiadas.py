@@ -16,6 +16,7 @@ class Ventana:
         self._padre = padre
         if con_worker:
             self._worker = worker
+            self._config = {}
 
     def GetParent(self):
         return self._padre
@@ -46,6 +47,16 @@ class TestAvisar(unittest.TestCase):
 
     def test_con_otro_motor_activo_no_recarga(self):
         _raiz, recargar = self._avisar(None, motor="onecore")
+        recargar.assert_not_called()
+
+    def test_si_el_motor_elegido_es_otro_y_cayo_a_windows_no_recarga(self):
+        worker = SimpleNamespace(motor_activo=mock.Mock(return_value="sapi"))
+        raiz = Ventana(worker=worker, con_worker=True)
+        raiz._config = {"motor": "phonon"}
+        with mock.patch.object(
+                voces_cambiadas.gui_aplicar_preferencias,
+                "recargar_motor") as recargar:
+            voces_cambiadas.avisar(raiz)
         recargar.assert_not_called()
 
     def test_sin_ventana_con_worker_no_hace_nada(self):

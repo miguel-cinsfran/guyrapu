@@ -72,14 +72,10 @@ _USO_NATURAL = N_("Para usarla: motor de voz Windows SAPI 5.")
 
 
 def _orden_motor(codigo) -> int:
-    """Puesto del motor; naturales va antes del último proveedor."""
-    ids = tuple(proveedor.id for proveedor in proveedores.PROVEEDORES)
-    if codigo == voces_naturales_fichas.PROVEEDOR:
-        return max(0, len(ids) - 1)
-    if codigo not in ids:
-        return len(ids) + 1
-    puesto = ids.index(codigo)
-    return puesto + 1 if puesto >= len(ids) - 1 else puesto
+    """Puesto del motor; las naturales van delante del último proveedor."""
+    ids = [proveedor.id for proveedor in proveedores.PROVEEDORES]
+    ids.insert(-1, voces_naturales_fichas.PROVEEDOR)
+    return ids.index(codigo) if codigo in ids else len(ids)
 
 
 class PaqueteVoz(NamedTuple):
