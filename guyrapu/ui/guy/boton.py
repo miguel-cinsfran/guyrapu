@@ -7,6 +7,7 @@ from datetime import datetime
 
 import wx
 
+from guyrapu.core import ventana_tapada
 from guyrapu.core.idioma import _
 from guyrapu.ui import menu_habilitado, tema
 from guyrapu.ui.guy import (
@@ -26,6 +27,7 @@ PARPADEO_MAX = 6.0
 
 class BotonGuy(wx.Button):
     """Botón accesible con el dibujo de Guy y sus gestos."""
+    _en_pantalla = ventana_tapada.en_pantalla
 
     def __init__(self, padre, fondo, anunciar, sonar=None, movimiento=TODO,
                  reloj=lambda: datetime.now().time(),
@@ -208,6 +210,7 @@ class BotonGuy(wx.Button):
 
     def _al_cuadro(self, evento):
         ahora = time.monotonic()
+        vista = None
         self._sonido.revisar(ahora)
         en_cielo = self._cielo.sigue(ahora)
         hablando = self._voz(ahora)
@@ -229,17 +232,13 @@ class BotonGuy(wx.Button):
             self._programar_ocio()
         if not activo and not self._enlace.activo(ahora):
             self._reloj_animacion.Stop()
+        elif vista is None and ventana_tapada.mirar(self, ahora):
             return
         self.Refresh()
 
     def _al_cambiar_foco(self, evento):
         self.Refresh()
         evento.Skip()
-
-    def _en_pantalla(self):
-        superior = self.GetTopLevelParent()
-        return self.IsShownOnScreen() and not (
-            superior is not None and superior.IsIconized())
 
     def _al_cambiar_visibilidad(self, evento):
         if evento.IsShown() and self._en_pantalla():

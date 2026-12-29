@@ -3,10 +3,20 @@
 """Pruebas del atenuador de la música, con el reloj en manos de la prueba."""
 
 import threading
+import time
 import unittest
 from unittest import mock
 
 from guyrapu.music import atenuacion
+
+
+def esperar(condicion, plazo=1.0):
+    fin = time.monotonic() + plazo
+    while time.monotonic() < fin:
+        if condicion():
+            return True
+        time.sleep(0.01)
+    return condicion()
 
 
 class RelojFalso:
@@ -187,6 +197,9 @@ class TestHiloAtenuacion(unittest.TestCase):
             def factor(self, ahora):
                 return self.valor
 
+            def pedir(self, fuente, segundos):
+                self.valor = 0.3
+
         falso = Falso()
         aviso = threading.Event()
         with mock.patch.object(atenuacion, "_atenuador", falso):
@@ -194,7 +207,7 @@ class TestHiloAtenuacion(unittest.TestCase):
             with atenuacion._bloqueo:
                 self.assertIsNotNone(atenuacion._hilo)
                 self.assertTrue(atenuacion._hilo.is_alive())
-            falso.valor = 0.3
+            atenuacion.pedir("voz", 1)
             self.assertTrue(aviso.wait(1.0))
 
     def test_al_cambiar_enseguida_de_detener_deja_un_solo_hilo(self):
@@ -221,6 +234,64 @@ class TestHiloAtenuacion(unittest.TestCase):
         atenuacion.detener()
         atenuacion.detener()
         self._esperar_sin_hilo()
+
+    def test_sin_pedidos_ni_cambio_el_hilo_duerme_sin_vueltas(self):
+        atenuador = atenuacion.Atenuador()
+        with mock.patch.object(atenuacion, "_atenuador", atenuador):
+            atenuacion.al_cambiar(lambda: None)
+            with mock.patch.object(atenuador, "factor",
+                                   wraps=atenuador.factor) as factor:
+                time.sleep(0.4)
+            self.assertLessEqual(factor.call_count, 1)
+
+    def test_pedir_al_dormir_despierta_el_hilo(self):
+        atenuador = atenuacion.Atenuador()
+        aviso = threading.Event()
+        base = threading.Event
+
+        class EventoEspia(base):
+            def __init__(self):
+                super().__init__()
+                self.durmio = base()
+
+            def wait(self, timeout=None):
+                if timeout is None and not self.is_set():
+                    self.durmio.set()
+                return super().wait(timeout)
+
+        with mock.patch.object(atenuacion, "_atenuador", atenuador), \
+                mock.patch.object(atenuacion.threading, "Event",
+                                  EventoEspia):
+            atenuador.configurar(("voz",), 30)
+            atenuacion.al_cambiar(aviso.set)
+            evento = atenuacion._aviso
+            self.assertTrue(evento.durmio.wait(1.0))
+            atenuacion.pedir("voz", 5)
+            self.assertTrue(aviso.wait(0.5))
+
+    def test_un_pedido_que_vence_solo_notifica_la_subida(self):
+        atenuador = atenuacion.Atenuador()
+        avisos = []
+        with mock.patch.object(atenuacion, "_atenuador", atenuador), \
+                mock.patch.object(atenuacion, "BAJADA_S", 0.02), \
+                mock.patch.object(atenuacion, "ESPERA_S", 0.0), \
+                mock.patch.object(atenuacion, "SUBIDA_S", 0.02):
+            atenuador.configurar(("voz",), 30)
+
+            def avisar():
+                avisos.append(atenuacion._ultimo)
+
+            atenuacion.al_cambiar(avisar)
+            atenuacion.pedir("voz", 0.06)
+            self.assertTrue(esperar(
+                lambda: bool(avisos) and avisos[-1] == 1.0, 1.0))
+
+    def test_detener_con_el_hilo_dormido_vuelve_en_menos_de_200_ms(self):
+        atenuacion.al_cambiar(lambda: None)
+        time.sleep(0.05)
+        inicio = time.perf_counter()
+        atenuacion.detener()
+        self.assertLess(time.perf_counter() - inicio, 0.2)
 
 
 if __name__ == "__main__":

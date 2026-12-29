@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Movimiento de volúmenes y vigilancia del final durante un cambio de tema.
 
-Un hilo daemon da un paso cada 50 ms: mueve las ganancias de un fundido
-cruzado y vigila el tiempo del tema que suena para avisar dónde termina su
-sonido real. Mide los bordes con ffmpeg en otro hilo y los guarda en memoria
-por archivo. Nunca llama al adaptador ni al coordinador con su lock tomado.
+Un hilo daemon da un paso cada 50 ms mientras tiene trabajo: mueve las
+ganancias de un fundido cruzado y vigila el tiempo del tema que suena para
+avisar dónde termina su sonido real. Mide los bordes con ffmpeg en otro hilo
+y los guarda en memoria por archivo. Nunca llama al adaptador ni al
+coordinador con su lock tomado.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ class Transiciones:
         self._ruta_ffmpeg_de = ruta_ffmpeg_de
         self._lock = threading.Lock()
         self._parar = threading.Event()
+        self._aviso = threading.Event()
         self._cache = {}
         self._vigilancia = None
         self._cruce = None
@@ -70,6 +72,7 @@ class Transiciones:
                 "token": token,
                 "cruce_ms": int(segundos * 1000),
             }
+        self._aviso.set()
         threading.Thread(
             target=self._medir_bordes, args=(token, ruta),
             name="musica-bordes", daemon=True).start()
@@ -114,6 +117,7 @@ class Transiciones:
             estado["bordes"] = medidos
             estado["listo"] = True
             reproductor = estado["reproductor"]
+        self._aviso.set()
         salto = cruce.salto_inicial_ms(medidos)
         if salto > 0:
             self._saltar(reproductor, salto)
@@ -149,6 +153,7 @@ class Transiciones:
                 "inicio": None,
                 "soltado": False,
             }
+        self._aviso.set()
 
     def en_fundido(self, reproductor):
         """Verdadero si ese reproductor participa de un cruce en curso."""
@@ -199,6 +204,7 @@ class Transiciones:
         """Termina el cruce y el hilo. Repetirlo no falla."""
         self.terminar_ya()
         self._parar.set()
+        self._aviso.set()
         with self._lock:
             self._vigilancia = None
             self._token += 1
@@ -206,13 +212,27 @@ class Transiciones:
         if hilo is not None and hilo is not threading.current_thread():
             hilo.join(timeout=2.0)
 
+    def _hay_trabajo(self):
+        with self._lock:
+            if self._cruce is not None:
+                return True
+            estado = self._vigilancia
+            return (estado is not None and estado["listo"]
+                    and not estado["avisado"])
+
     def _bucle(self):
-        while not self._parar.wait(PASO_S):
+        while not self._parar.is_set():
+            self._aviso.clear()
+            if not self._hay_trabajo():
+                self._aviso.wait()
+                continue
             try:
                 self._paso_cruce()
                 self._paso_vigilancia()
             except Exception:
                 logger.exception("Falló un paso del fundido entre canciones")
+            if self._hay_trabajo():
+                self._aviso.wait(PASO_S)
 
     def _paso_cruce(self):
         soltar = None

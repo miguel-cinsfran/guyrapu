@@ -21,8 +21,7 @@ from guyrapu.core import sonidos_fabrica
 from guyrapu.core import sonidos_tema
 from guyrapu.core.atajos import (
     ATAJOS_DEFAULTS, ATAJOS_FIJOS_DEFAULTS, ATAJOS_FIJOS, ATAJOS_GRUPOS,
-    _AREA_POR_GRUPO, ATAJOS_AREA, _SIMBOLOS_PERMITIDOS, _TECLAS_NOMBRE,
-    _RE_ATAJO, _RE_CTRL_ALT, _RE_FKEY, _RE_CTRL_FKEY, Atajo,
+    _AREA_POR_GRUPO, ATAJOS_AREA, Atajo,
     todos_los_atajos_default, _normalizar_atajo, atajo_valido_para_area,
     parsear_atajos, detectar_conflictos_atajos, migrar_atajos_config,
 )  # noqa: F401  (reexport para quien importa desde config)
@@ -236,8 +235,6 @@ def _aplicar_opcion(lineas: list[str], seccion: str, clave: str, valor: str) -> 
             insert_pos = i + 1
 
     if in_sec:
-        if insert_pos is None:
-            insert_pos = len(lineas)
         # Si la línea anterior no termina en salto (final de archivo), la
         # clave nueva quedaría pegada a ella.
         if insert_pos > 0 and not lineas[insert_pos - 1].endswith("\n"):
@@ -253,10 +250,10 @@ def guardar_opciones(ruta: Path | None, cambios: list[tuple[str, str, str]]) -> 
 
     `cambios` es una lista de tuplas `(seccion, clave, valor)` en orden. Se
     aplican sobre las líneas en memoria con las mismas reglas que
-    `guardar_opcion`, y se escribe una sola vez de forma atómica (temporal al
-    lado + reemplazo). Devuelve True si escribió, si `ruta` es None o si la
-    lista está vacía; False si no pudo leer o escribir. El fallo se registra
-    como aviso, porque el usuario pierde datos.
+    `guardar_opcion`, y se escribe una sola vez de forma atómica si el texto
+    cambió. Devuelve True si escribió, si nada cambió, si `ruta` es None o si
+    la lista está vacía; False si no pudo leer o escribir. El fallo se
+    registra como aviso, porque el usuario pierde datos.
     """
     from guyrapu.core import archivos
 
@@ -273,9 +270,12 @@ def guardar_opciones(ruta: Path | None, cambios: list[tuple[str, str, str]]) -> 
     lineas = txt.splitlines(keepends=True)
     for seccion, clave, valor in cambios:
         _aplicar_opcion(lineas, seccion, clave, valor)
+    nuevo = "".join(lineas)
+    if nuevo == txt:
+        return True
 
     try:
-        archivos.escribir_texto_atomico(ruta, "".join(lineas))
+        archivos.escribir_texto_atomico(ruta, nuevo)
     except Exception as exc:
         logger.warning("guardar_opciones: no se pudo escribir %s: %s", ruta, exc)
         return False

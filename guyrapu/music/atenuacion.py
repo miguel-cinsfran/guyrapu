@@ -128,21 +128,25 @@ _atenuador = Atenuador()
 _ultimo = 1.0
 _hilo = None
 _parada = threading.Event()
+_aviso = threading.Event()
 
 
 def configurar(activas, porcentaje):
     """Aplica al atenuador compartido las preferencias guardadas."""
     _atenuador.configurar(activas, porcentaje)
+    _aviso.set()
 
 
 def pedir(fuente, segundos):
     """Pide al atenuador compartido que baje la música."""
     _atenuador.pedir(fuente, segundos)
+    _aviso.set()
 
 
 def soltar(fuente):
     """Da por terminado un pedido del atenuador compartido."""
     _atenuador.soltar(fuente)
+    _aviso.set()
 
 
 @contextmanager
@@ -169,7 +173,7 @@ def aplicar(config):
 
 def al_cambiar(funcion):
     """Avisa a `funcion` cada vez que el factor se mueve."""
-    global _hilo
+    global _hilo, _aviso
     try:
         referencia = weakref.WeakMethod(funcion)
     except TypeError:
@@ -178,40 +182,55 @@ def al_cambiar(funcion):
         _avisados.append(referencia)
         if _hilo is None or _parada.is_set():
             _parada.clear()
-            _hilo = diagnostico.crear_hilo(_atender, "musica-atenuacion")
+            _aviso = threading.Event()
+            _hilo = diagnostico.crear_hilo(
+                _atender, "musica-atenuacion", args=(_aviso,))
             _hilo.start()
 
 
 def detener():
     """Pide al hilo del módulo que salga de su bucle sin esperarlo."""
     _parada.set()
+    _aviso.set()
 
 
-def _atender():
-    """Despierta cada 50 ms y avisa solo cuando el factor cambió."""
+def _hay_trabajo(ahora):
+    if getattr(_atenuador, "_pedidos", None):
+        return True
+    factor = _atenuador.factor(ahora)
+    return factor != 1.0 or factor != _ultimo
+
+
+def _atender(evento):
+    """Duerme hasta que haya trabajo y avisa cuando el factor cambió."""
     global _hilo, _ultimo
     actual = threading.current_thread()
-    while not _parada.wait(PASO_S):
-        if _hilo is not actual:
+    while True:
+        evento.clear()
+        if _parada.is_set() or _hilo is not actual:
             break
-        factor = _atenuador.factor(time.monotonic())
-        if factor == _ultimo:
+        ahora = time.monotonic()
+        if not _hay_trabajo(ahora):
+            evento.wait()
             continue
-        _ultimo = factor
-        with _bloqueo:
-            vivos = []
-            avisados = []
-            for referencia in _avisados:
-                funcion = referencia()
-                if funcion is not None:
-                    vivos.append(referencia)
-                    avisados.append(funcion)
-            _avisados[:] = vivos
-        for funcion in avisados:
-            try:
-                funcion()
-            except Exception as exc:
-                logger.debug("No se pudo reaplicar la atenuación: %s", exc)
+        factor = _atenuador.factor(ahora)
+        if factor != _ultimo:
+            _ultimo = factor
+            with _bloqueo:
+                vivos = []
+                avisados = []
+                for referencia in _avisados:
+                    funcion = referencia()
+                    if funcion is not None:
+                        vivos.append(referencia)
+                        avisados.append(funcion)
+                _avisados[:] = vivos
+            for funcion in avisados:
+                try:
+                    funcion()
+                except Exception as exc:
+                    logger.debug("No se pudo reaplicar la atenuación: %s", exc)
+        evento.wait(PASO_S)
     with _bloqueo:
         if _hilo is actual:
             _hilo = None

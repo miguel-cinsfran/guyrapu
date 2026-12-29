@@ -10,6 +10,7 @@ from unittest import mock
 
 import wx
 
+from guyrapu.core import ventana_tapada
 from guyrapu.ui import tema
 from guyrapu.ui.guy import boton as modulo_boton
 from guyrapu.ui.guy import dibujo as modulo_dibujo
@@ -742,6 +743,80 @@ class TestBotonGuy(unittest.TestCase):
                 wx.Yield()
                 self.assertIsNone(boton.reaccionar("regalo", 1000.0))
                 self.assertIsNone(boton._gesto)
+
+    def _taparlo(self, boton):
+        cubierta = wx.Frame(None, style=wx.FRAME_NO_TASKBAR | wx.STAY_ON_TOP)
+        self.addCleanup(destruir, cubierta)
+        rect = boton.GetScreenRect()
+        cubierta.SetPosition(rect.GetTopLeft() - wx.Point(20, 20))
+        cubierta.SetSize(rect.GetSize() + wx.Size(40, 40))
+        cubierta.Show()
+        cubierta.Raise()
+        wx.Yield()
+        limite = time.monotonic() + 1.0
+        while (not ventana_tapada.tapado(
+                boton.GetHandle(), *boton.GetClientSize())
+                and time.monotonic() < limite):
+            wx.Yield()
+            time.sleep(0.01)
+        self.assertTrue(ventana_tapada.tapado(
+            boton.GetHandle(), *boton.GetClientSize()))
+        return cubierta
+
+    def test_p4_tapado_salta_cuadros_intermedios_y_pide_el_ultimo(self):
+        with mock.patch.object(modulo_boton, "_animaciones_activas",
+                               return_value=True):
+            boton = self._crear(mostrar=True)
+            cubierta = self._taparlo(boton)
+            with mock.patch.object(boton, "Refresh",
+                                   wraps=boton.Refresh) as refresco, \
+                    mock.patch.object(modulo_boton, "time") as reloj:
+                reloj.monotonic.return_value = 1000.0
+                reloj.perf_counter.return_value = 1000.0
+                boton._empezar_gesto("ladear", 1000.0)
+                refresco.reset_mock()
+                for ms in (0, 42, 84, 126):
+                    reloj.monotonic.return_value = 1000.0 + ms / 1000.0
+                    boton._al_cuadro(None)
+                self.assertEqual(refresco.call_count, 0)
+                reloj.monotonic.return_value = 1003.3
+                boton._al_cuadro(None)
+                self.assertEqual(refresco.call_count, 1)
+            cubierta.Hide()
+            wx.Yield()
+            self.assertFalse(ventana_tapada.tapado(
+                boton.GetHandle(), *boton.GetClientSize()))
+            with mock.patch.object(boton, "Refresh",
+                                   wraps=boton.Refresh) as refresco, \
+                    mock.patch.object(modulo_boton, "time") as reloj:
+                reloj.monotonic.return_value = 2000.0
+                reloj.perf_counter.return_value = 2000.0
+                boton._empezar_gesto("ladear", 2000.0)
+                refresco.reset_mock()
+                reloj.monotonic.return_value = 2000.042
+                boton._al_cuadro(None)
+                self.assertEqual(refresco.call_count, 1)
+
+    def test_p4_tapado_no_cambia_nombre_avisos_ni_sonidos(self):
+        with mock.patch.object(modulo_boton, "_animaciones_activas",
+                               return_value=True):
+            boton = self._crear(mostrar=True,
+                                puede_sonar_solo=lambda: True)
+            nombre = boton.GetName()
+            self._taparlo(boton)
+            with mock.patch.object(modulo_boton, "time") as reloj:
+                reloj.monotonic.return_value = 1000.0
+                reloj.perf_counter.return_value = 1000.0
+                boton._proxima_espera = 1000.0
+                boton._proximo_parpadeo = 2000.0
+                with mock.patch.object(
+                        boton._vida, "esperar",
+                        return_value=("coro", 12.0)), \
+                        mock.patch.object(boton.ritmo, "toca_sonar",
+                                          return_value=True):
+                    boton._al_ocio(None)
+            self.assertEqual(nombre, boton.GetName())
+            self.assertEqual(["coro"], self.sonidos)
 
     def test_punto8_sin_todo_o_sin_animaciones_no_hay_gesto_sonido_ni_pico(self):
         for mov, animaciones in ((vida.NINGUNO, True),

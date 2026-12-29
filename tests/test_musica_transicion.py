@@ -6,6 +6,7 @@ import ctypes
 import os
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -184,6 +185,48 @@ class TestTransiciones(unittest.TestCase):
         time.sleep(0.15)
 
         self.assertEqual(len(medidas), 1)
+
+
+class TestHiloDeTransicion(unittest.TestCase):
+
+    def _crear(self, cls=Transiciones):
+        objeto = cls(cruce_de=lambda: 6)
+        self.addCleanup(objeto.cerrar)
+        return objeto
+
+    def test_sin_trabajo_el_hilo_no_da_vueltas(self):
+        objeto = self._crear()
+        pasos = []
+        with mock.patch.object(objeto, "_paso_cruce",
+                               side_effect=lambda: pasos.append(1)), \
+                mock.patch.object(objeto, "_paso_vigilancia",
+                                  side_effect=lambda: pasos.append(1)):
+            time.sleep(0.4)
+        self.assertLessEqual(len(pasos), 1)
+
+    def test_el_trabajo_dado_al_dormir_despierta_el_hilo(self):
+        listo = threading.Event()
+
+        class Espia(Transiciones):
+            def _hay_trabajo(self):
+                hay = super()._hay_trabajo()
+                if not hay:
+                    listo.set()
+                return hay
+
+        objeto = self._crear(Espia)
+        self.assertTrue(listo.wait(1.0))
+        sale, entra = ReproductorFalso(), ReproductorFalso()
+        soltados = []
+        objeto.cruzar(sale, 100, entra, 80, 1, soltados.append)
+        self.assertTrue(esperar(lambda: bool(soltados), plazo=0.5))
+
+    def test_cerrar_con_el_hilo_dormido_vuelve_en_menos_de_200_ms(self):
+        objeto = self._crear()
+        time.sleep(0.05)
+        inicio = time.perf_counter()
+        objeto.cerrar()
+        self.assertLess(time.perf_counter() - inicio, 0.2)
 
 
 def _generar_wav(ruta, ffmpeg):

@@ -358,6 +358,37 @@ class PruebasHiloSonido(unittest.TestCase):
         self.assertTrue(sound_player._cola_sonidos.empty())
         self.assertEqual(self.llamadas, [])
 
+    def test_sin_sonido_ni_alias_el_hilo_no_barre(self):
+        with mock.patch.object(sound_player, "_barrer_alias") as barrer:
+            sound_player._iniciar_hilo_sonido()
+            time.sleep(0.7)
+        self.assertEqual(barrer.call_count, 0)
+
+    def test_con_alias_abierto_el_hilo_lo_cierra(self):
+        sound_player._alias_activos["ytcsnd1"] = time.monotonic()
+        sound_player._iniciar_hilo_sonido()
+        self._esperar(lambda: sound_player._alias_activos == {}, 1.5)
+
+    def test_un_sonido_con_el_hilo_dormido_empieza_en_el_momento(self):
+        sound_player._iniciar_hilo_sonido()
+        time.sleep(0.55)
+        listo = threading.Event()
+        with mock.patch.object(
+                sound_player, "_reproducir_en_hilo",
+                side_effect=lambda _elemento: listo.set()):
+            inicio = time.perf_counter()
+            sound_player._encolar(Path("mensaje.wav"))
+            self.assertTrue(listo.wait(0.2))
+        self.assertLess(time.perf_counter() - inicio, 0.2)
+
+    def test_cerrar_con_el_hilo_dormido_vuelve_en_menos_de_200_ms(self):
+        sound_player._iniciar_hilo_sonido()
+        time.sleep(0.05)
+        inicio = time.perf_counter()
+        sound_player.cerrar()
+        self.assertLess(time.perf_counter() - inicio, 0.2)
+        self.assertFalse(sound_player._hilo_sonido.is_alive())
+
 
 class PruebasTomasAlReproducir(unittest.TestCase):
     def setUp(self):

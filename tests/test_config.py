@@ -2,9 +2,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de la identidad de la aplicación y los textos que la muestran."""
 
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from guyrapu.core import acerca_de
+from guyrapu.core import archivos
 from guyrapu.core import config
 from guyrapu.core.version_legible import version_legible
 
@@ -71,6 +75,35 @@ class TestAcercaDe(unittest.TestCase):
 
     def test_la_licencia_nombra_los_archivos(self):
         self.assertIn("archivos LICENSE y NOTICE", self.texto)
+
+
+class TestGuardarOpcionesSinCambios(unittest.TestCase):
+
+    def _ruta(self):
+        temporal = tempfile.TemporaryDirectory(dir=Path.cwd())
+        self.addCleanup(temporal.cleanup)
+        ruta = Path(temporal.name) / "config.ini"
+        ruta.write_text("[a]\nx = 1\n", encoding="utf-8")
+        return ruta
+
+    def test_el_mismo_valor_no_reemplaza_el_archivo(self):
+        ruta = self._ruta()
+        antes = ruta.stat()
+        with mock.patch.object(archivos, "escribir_texto_atomico",
+                               wraps=archivos.escribir_texto_atomico) as escribir:
+            self.assertTrue(config.guardar_opcion(ruta, "a", "x", "1"))
+        escribir.assert_not_called()
+        despues = ruta.stat()
+        self.assertEqual(antes.st_mtime_ns, despues.st_mtime_ns)
+        self.assertEqual(ruta.read_text(encoding="utf-8"), "[a]\nx = 1\n")
+
+    def test_un_valor_distinto_si_se_escribe(self):
+        ruta = self._ruta()
+        with mock.patch.object(archivos, "escribir_texto_atomico",
+                               wraps=archivos.escribir_texto_atomico) as escribir:
+            self.assertTrue(config.guardar_opcion(ruta, "a", "x", "2"))
+        self.assertEqual(escribir.call_count, 1)
+        self.assertEqual(ruta.read_text(encoding="utf-8"), "[a]\nx = 2\n")
 
 
 if __name__ == "__main__":

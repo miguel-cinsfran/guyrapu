@@ -56,6 +56,7 @@ _cola_sonidos: queue.Queue = queue.Queue(maxsize=_MAX_PENDIENTES)
 
 _hilo_sonido: threading.Thread | None = None
 _parada_sonido = threading.Event()
+_aviso_sonido = threading.Event()
 
 # MCI reserva memoria por cada alias abierto. Si nunca los cerramos, se
 # acumulan. El barrido cierra cada alias cuando MCI dice que ya no suena
@@ -158,6 +159,7 @@ def _encolar(ruta: Path, nivel: float = 1.0) -> None:
             _cola_sonidos.put_nowait((ruta, nivel))
         except queue.Full:
             return
+        _aviso_sonido.set()
         _marcar_ultimo()
     else:
         if not ruta.exists():
@@ -233,6 +235,7 @@ def reproducir_archivo(ruta: Path | str | None) -> None:
 
 def cerrar() -> None:
     _parada_sonido.set()
+    _aviso_sonido.set()
     if _hilo_sonido and _hilo_sonido.is_alive():
         _hilo_sonido.join(timeout=1.0)
     _vaciar_cola()
@@ -283,16 +286,37 @@ def _vaciar_cola() -> None:
 
 def _bucle_sonido() -> None:
     while not _parada_sonido.is_set():
+        _aviso_sonido.clear()
         try:
-            elemento = _cola_sonidos.get(timeout=0.5)
+            elemento = _cola_sonidos.get_nowait()
         except queue.Empty:
-            pass
-        else:
+            elemento = None
+        if elemento is not None:
             _reproducir_en_hilo(elemento)
+            try:
+                _barrer_alias()
+            except Exception as exc:
+                logger.debug("sonidos: %s", exc)
+            if not _cola_sonidos.empty():
+                continue
+            with _alias_lock:
+                hay_alias = bool(_alias_activos)
+            if hay_alias:
+                _aviso_sonido.wait(0.5)
+            continue
+        with _alias_lock:
+            hay_alias = bool(_alias_activos)
+        if not hay_alias:
+            _aviso_sonido.wait()
+            continue
         try:
             _barrer_alias()
         except Exception as exc:
             logger.debug("sonidos: %s", exc)
+        with _alias_lock:
+            hay_alias = bool(_alias_activos)
+        if hay_alias:
+            _aviso_sonido.wait(0.5)
     # Los alias abiertos se cierran desde este mismo hilo antes de terminar.
     try:
         _cerrar_alias_abiertos()
