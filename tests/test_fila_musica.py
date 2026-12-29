@@ -42,7 +42,7 @@ class TestCancion(unittest.TestCase):
 
 class TestCola(unittest.TestCase):
 
-    def test_p2_principal_numerado_y_la_que_suena_lleva_play(self):
+    def test_p2_principal_numerado_y_la_que_suena_lleva_barras(self):
         estado = _estado((
             Tema("C:/Musica/a.mp3", "Uno", artista="Ana", duracion_ms=1000),
             Tema("C:/Musica/b.mp3", "Dos", artista="Beto", duracion_ms=61000),
@@ -52,7 +52,7 @@ class TestCola(unittest.TestCase):
             Fila("1. Uno", "Ana", "0:01"))
         self.assertEqual(
             fila_musica.de_cola(estado, 1),
-            Fila("2. Dos", "Beto", "1:01", "play", "acento", "Sonando"))
+            Fila("2. Dos", "Beto", "1:01", "barras", "acento", "Sonando"))
 
     def test_p2_en_pausa_lleva_pause(self):
         estado = _estado((
@@ -83,7 +83,7 @@ class TestCola(unittest.TestCase):
         ), posicion=0)
         self.assertEqual(
             fila_musica.de_cola(estado, 0),
-            Fila("1. Título, con coma", "Ana", "", "play", "acento",
+            Fila("1. Título, con coma", "Ana", "", "barras", "acento",
                  "Sonando"))
 
 

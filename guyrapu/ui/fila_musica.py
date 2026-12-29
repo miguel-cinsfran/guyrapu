@@ -30,5 +30,5 @@ def de_cola(estado, indice) -> Fila:
             nota=pgettext("fila de música", "En pausa"))
     # Traductores: nota de la fila del tema que suena; una sola palabra.
     return fila._replace(
-        marca="play", tono="acento",
+        marca="barras", tono="acento",
         nota=pgettext("fila de música", "Sonando"))
