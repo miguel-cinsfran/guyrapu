@@ -1,16 +1,18 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Dónde carga OBS los complementos de terceros.
+"""Dónde carga OBS los complementos de terceros y dónde se baja su instalador.
 
 Una sola razón para cambiar: la ubicación de esas carpetas, que vive fuera
-de la aplicación. Está aparte de `paths` para que ese módulo, ya en su tope
-de líneas, no crezca.
+de la aplicación o aparte de `paths` para que ese módulo, ya en su tope de
+líneas, no crezca.
 """
 
 from __future__ import annotations
 
 import os
 from pathlib import Path
+
+from guyrapu.core import paths
 
 
 def _unidad_del_sistema() -> str:
@@ -32,3 +34,8 @@ def carpeta_complementos_vieja() -> Path:
     if not programas:
         programas = f"{_unidad_del_sistema()}:\\Program Files"
     return Path(programas) / "obs-studio" / "obs-plugins" / "64bit"
+
+
+def carpeta_instalador_obs() -> Path:
+    """La subcarpeta de datos donde Guyrapu baja el instalador de OBS."""
+    return paths.carpeta_datos() / "instalador-obs"

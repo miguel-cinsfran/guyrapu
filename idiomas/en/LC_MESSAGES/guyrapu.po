@@ -21650,3 +21650,113 @@ msgstr "whole queue"
 msgid "one song"
 msgstr "one song"
 
+#: guyrapu/core/ejecutar_elevado.py
+msgid "El proceso no terminó dentro de la espera."
+msgstr "The process did not finish within the waiting time."
+
+#: guyrapu/core/ejecutar_elevado.py
+msgid "No se concedieron permisos de administrador."
+msgstr "Administrator permissions were not granted."
+
+#: guyrapu/obs/obs_instalador.py
+msgid "El tamaño del instalador de OBS no coincide. Vuelve a intentarlo."
+msgstr "The OBS installer size does not match. Try again."
+
+#: guyrapu/obs/obs_instalador.py
+msgid "La suma del instalador de OBS no coincide. Vuelve a intentarlo."
+msgstr "The OBS installer checksum does not match. Try again."
+
+#: guyrapu/obs/obs_instalador.py
+msgid ""
+"OBS no se instaló porque no se concedieron permisos de administrador. "
+"Vuelve a intentarlo y acepta el aviso de permisos."
+msgstr ""
+"OBS was not installed because administrator permissions were not granted. "
+"Try again and accept the permissions prompt."
+
+#: guyrapu/obs/obs_instalador.py
+msgid ""
+"La instalación de OBS tardó demasiado. Comprueba si terminó y vuelve a "
+"intentarlo."
+msgstr "The OBS installation took too long. Check whether it finished and try again."
+
+#: guyrapu/obs/obs_instalador.py
+msgid "No se pudo iniciar el instalador de OBS. Vuelve a intentarlo."
+msgstr "Could not start the OBS installer. Try again."
+
+#: guyrapu/obs/obs_instalador.py
+msgid "No se pudo leer el instalador de OBS. Vuelve a intentarlo."
+msgstr "Could not read the OBS installer. Try again."
+
+#: guyrapu/obs/obs_instalador.py
+msgid ""
+"OBS se instaló, pero está abierto y no se cambió su configuración. Ciérralo"
+" y vuelve a intentarlo."
+msgstr ""
+"OBS was installed, but it is open and its configuration was not changed. "
+"Close it and try again."
+
+#: guyrapu/obs/obs_instalador.py
+#, python-brace-format
+msgid "OBS se instaló, pero no se pudo preparar su configuración. {detalle}."
+msgstr "OBS was installed, but its configuration could not be prepared. {detalle}."
+
+#: guyrapu/obs/obs_instalador.py
+msgid "OBS se instaló y su configuración quedó lista."
+msgstr "OBS was installed and its configuration is ready."
+
+#: guyrapu/obs/obs_instalador.py
+msgid ""
+"OBS ya está instalado. Está abierto, así que no se cambió su configuración."
+" Ciérralo y vuelve a intentarlo."
+msgstr ""
+"OBS is already installed. It is open, so its configuration was not changed."
+" Close it and try again."
+
+#: guyrapu/obs/obs_instalador.py
+#, python-brace-format
+msgid ""
+"OBS ya estaba instalado, pero no se pudo preparar su configuración. "
+"{detalle}."
+msgstr ""
+"OBS was already installed, but its configuration could not be prepared. "
+"{detalle}."
+
+#: guyrapu/obs/obs_instalador.py
+msgid "OBS ya estaba instalado y su configuración quedó lista."
+msgstr "OBS was already installed and its configuration is ready."
+
+#: guyrapu/obs/obs_instalador.py
+msgid ""
+"No hay suficiente espacio libre para instalar OBS. Libera espacio en el "
+"disco e inténtalo de nuevo."
+msgstr ""
+"There is not enough free space to install OBS. Free up space on the disk "
+"and try again."
+
+#: guyrapu/obs/obs_instalador.py
+msgid "No se pudo preparar la carpeta de descarga de OBS. Vuelve a intentarlo."
+msgstr "Could not prepare the OBS download folder. Try again."
+
+#: guyrapu/obs/obs_instalador.py
+msgid ""
+"El instalador de OBS terminó, pero OBS no se encuentra en el equipo. Vuelve"
+" a intentarlo."
+msgstr "The OBS installer finished, but OBS is not found on the computer. Try again."
+
+#: guyrapu/obs/obs_primera_configuracion.py
+msgid "No se pudo preparar la configuración de OBS. Vuelve a intentarlo."
+msgstr "Could not prepare the OBS configuration. Try again."
+
+#: guyrapu/obs/obs_primera_configuracion.py
+msgid "La configuración inicial de OBS quedó lista."
+msgstr "The initial OBS configuration is ready."
+
+#: guyrapu/obs/obs_primera_configuracion.py
+msgid "No se pudo leer la configuración de OBS. Ciérralo y vuelve a intentarlo."
+msgstr "Could not read the OBS configuration. Close it and try again."
+
+#: guyrapu/obs/obs_primera_configuracion.py
+msgid "La configuración de OBS ya tiene el servidor WebSocket activado."
+msgstr "The OBS configuration already has the WebSocket server enabled."
+

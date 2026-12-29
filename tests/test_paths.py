@@ -177,7 +177,9 @@ class TestFunciones(unittest.TestCase):
                 for nombre in ("paquete_descargado", "paquete_extraido"):
                     with self.subTest(funcion=nombre):
                         getattr(rutas_actualizacion, nombre)()
-                for nombre in ("carpeta_complementos", "carpeta_complementos_vieja"):
+                for nombre in ("carpeta_complementos",
+                               "carpeta_complementos_vieja",
+                               "carpeta_instalador_obs"):
                     with self.subTest(funcion=nombre):
                         getattr(rutas_complementos, nombre)()
             self.assertFalse(destino.exists())
@@ -673,6 +675,21 @@ class TestRutasComplementos(unittest.TestCase):
                 rutas_complementos.carpeta_complementos_vieja(),
                 Path("D:/Program Files") / "obs-studio" / "obs-plugins"
                 / "64bit")
+
+    def test_instalador_obs_cuelga_de_carpeta_datos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            datos = Path(tmp) / "datos"
+            with mock.patch.object(paths, "carpeta_datos", return_value=datos):
+                self.assertEqual(
+                    rutas_complementos.carpeta_instalador_obs(),
+                    datos / "instalador-obs")
+
+    def test_instalador_obs_no_crea_nada_en_disco(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            datos = Path(tmp) / "inexistente"
+            with mock.patch.object(paths, "carpeta_datos", return_value=datos):
+                rutas_complementos.carpeta_instalador_obs()
+            self.assertFalse(datos.exists())
 
 
 class TestRutasMcp(unittest.TestCase):
