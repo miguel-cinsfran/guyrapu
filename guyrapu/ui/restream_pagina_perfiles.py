@@ -15,10 +15,10 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import nombres_escena
 from guyrapu.restream import perfiles, resumen_cuenta
-from guyrapu.ui import confirmar, fila_restream
+from guyrapu.ui import botonera, confirmar, fila_restream
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.preferencias_comun import fila_horizontal, nombre_de_etiqueta
+from guyrapu.ui.preferencias_comun import fila_horizontal
 from guyrapu.ui.restream_perfil import (
     DialogoNombrePerfil,
     DialogoPerfilRestream,
@@ -99,13 +99,8 @@ class PaginaPerfiles(wx.Panel):
                          self.btn_duplicar, self.btn_eliminar)
 
     def _boton(self, etiqueta, clave):
-        control = wx.Button(
-            self, label=etiqueta, name=nombre_de_etiqueta(etiqueta))
-        nombre_accesible(control, control.GetName())
-        control.Bind(
-            wx.EVT_BUTTON,
-            lambda _evento: self._lista_acciones.ejecutar(clave))
-        return control
+        return botonera.boton_de_accion(
+            self, self._lista_acciones, etiqueta, etiqueta, clave)
 
     def cantidad(self):
         return len(self._perfiles)

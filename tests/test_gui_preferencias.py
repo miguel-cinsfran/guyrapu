@@ -24,6 +24,8 @@ from guyrapu.obs import disenos_chat
 from guyrapu.translation import idiomas as idiomas_traduccion
 from guyrapu.ui.accesibilidad import ContadorAccesible
 from guyrapu.ui import formulario
+from guyrapu.ui import paleta
+from guyrapu.ui import tema
 from guyrapu.ui.skin import letra
 from guyrapu.ui.tema import _T
 from guyrapu.ui import gui_aplicar_preferencias
@@ -281,6 +283,24 @@ class TestPaginaObsClips(unittest.TestCase):
                 (seccion, clave), valor), {})
         self.assertEqual(
             guardados[("transmision", "mantener_diseno")], "true")
+
+    def test_eliminar_diseno_propio_es_boton_destructivo(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            dialogo = self._dialogo()
+            paleta.pintar_ventana(dialogo)
+        pagina = dialogo.pagina_transmision
+        self.assertEqual(pagina.btn_eliminar_propio.GetForegroundColour(),
+                         _T.red)
+        self.assertNotEqual(
+            pagina.btn_renombrar_propio.GetForegroundColour(), _T.red)
+
+    def test_con_alto_contraste_eliminar_diseno_propio_queda_como_hoy(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            dialogo = self._dialogo()
+            paleta.pintar_ventana(dialogo)
+        boton = dialogo.pagina_transmision.btn_eliminar_propio
+        self.assertFalse(boton.UseForegroundColour())
+        self.assertFalse(boton.UseBackgroundColour())
 
     def test_diseno_del_chat_tiene_tres_nombres_y_su_descripcion(self):
         pagina = self._dialogo().pagina_transmision

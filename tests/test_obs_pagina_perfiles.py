@@ -20,6 +20,7 @@ from guyrapu.obs import perfiles_obs, salidas_audio
 from guyrapu.ui import gui
 from guyrapu.ui import lista_acciones
 from guyrapu.ui import obs_pagina_perfiles as pagina_mod
+from guyrapu.ui import paleta, tema
 from guyrapu.ui.obs_pagina_perfiles import PaginaPerfiles
 
 
@@ -200,6 +201,26 @@ class TestPestana(BasePagina):
 
     def test_la_lista_tiene_su_nombre_accesible(self):
         self.assertEqual(self.pagina.lista.GetName(), "Perfiles de OBS")
+
+    def test_el_boton_eliminar_es_destructivo(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            pagina = PaginaPerfiles(self.marco, self.principal,
+                                    GestorFalso(), self.operaciones)
+            self.addCleanup(destruir, pagina)
+            paleta.pintar_ventana(self.marco)
+        self.assertEqual(pagina.btn_eliminar.GetForegroundColour(),
+                         tema._T.red)
+        self.assertNotEqual(pagina.btn_editar.GetForegroundColour(),
+                            tema._T.red)
+
+    def test_con_alto_contraste_eliminar_queda_como_hoy(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            pagina = PaginaPerfiles(self.marco, self.principal,
+                                    GestorFalso(), self.operaciones)
+            self.addCleanup(destruir, pagina)
+            paleta.pintar_ventana(self.marco)
+        self.assertFalse(pagina.btn_eliminar.UseForegroundColour())
+        self.assertFalse(pagina.btn_eliminar.UseBackgroundColour())
 
     def test_estan_los_siete_botones_de_la_pestana(self):
         etiquetas = [boton.GetLabel() for boton in (

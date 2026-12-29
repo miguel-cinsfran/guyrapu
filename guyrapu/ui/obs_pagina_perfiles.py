@@ -23,7 +23,6 @@ from guyrapu.ui.dialogo_asistente_perfiles import AsistentePerfilesPanel
 from guyrapu.ui.dialogo_nombre_perfil_obs import DialogoNombrePerfil
 from guyrapu.ui.dialogo_usos_perfil import DialogoUsosPerfil
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from guyrapu.ui.skin import filas
 
 # Traductores: fila sin perfiles en OBS; «Nuevo…» es el botón de la página.
@@ -119,13 +118,9 @@ class PaginaPerfiles(wx.Panel):
             etiquetas["preparar"], _("Preparar perfiles…"), "preparar")
 
     def _boton(self, etiqueta, nombre, clave):
-        control = wx.Button(self, label=etiqueta,
-                            name=nombre_de_etiqueta(nombre))
+        control = botonera.boton_de_accion(
+            self, self._lista_acciones, etiqueta, nombre, clave)
         control._etiqueta_base = etiqueta
-        nombre_accesible(control, control.GetName())
-        control.Bind(
-            wx.EVT_BUTTON,
-            lambda _evento: self._lista_acciones.ejecutar(clave))
         return control
 
     def _cliente(self):

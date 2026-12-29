@@ -29,7 +29,7 @@ from guyrapu.ui import restream_pagina_eventos
 from guyrapu.ui import restream_pagina_perfiles
 from guyrapu.ui import restream_perfil
 from guyrapu.ui import restream_ventana
-from guyrapu.ui import formulario, tema
+from guyrapu.ui import formulario, paleta, tema
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from tests.letras_acceso import (
     _letra_de_acceso, letras_repetidas, repetidas_con_lo_de_fuera)
@@ -498,6 +498,24 @@ class PruebaVentanaRestream(unittest.TestCase):
             ["Nuevo perfil", "Editar…", "Cambiar nombre…", "Duplicar",
              "Eliminar"],
             [boton.GetName() for boton in botones])
+
+    def test_el_boton_eliminar_es_destructivo(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            dialogo = self._ventana(guardados=[_perfil()])
+            paleta.pintar_ventana(dialogo)
+        pagina = dialogo._pagina_perfiles
+        self.assertEqual(pagina.btn_eliminar.GetForegroundColour(),
+                         tema._T.red)
+        self.assertNotEqual(pagina.btn_duplicar.GetForegroundColour(),
+                            tema._T.red)
+
+    def test_con_alto_contraste_eliminar_queda_como_hoy(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            dialogo = self._ventana(guardados=[_perfil()])
+            paleta.pintar_ventana(dialogo)
+        boton = dialogo._pagina_perfiles.btn_eliminar
+        self.assertFalse(boton.UseForegroundColour())
+        self.assertFalse(boton.UseBackgroundColour())
 
     def test_suprimir_y_el_boton_eliminar_llaman_a_eliminar(self):
         dialogo = self._ventana(guardados=[_perfil()])

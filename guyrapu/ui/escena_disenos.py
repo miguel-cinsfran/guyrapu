@@ -14,7 +14,7 @@ from guyrapu.core.idioma import _, ngettext
 from guyrapu.obs import (catalogo_disenos, disenos_fabrica, disenos_guardados,
                          disposiciones_propias)
 from guyrapu.obs.disenos_escena import Diseno
-from guyrapu.ui import formulario, paleta, tecla_escape
+from guyrapu.ui import formulario, paleta, tecla_escape, tema
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.disenos_nombres import buscar_guardado as _buscar_guardado
 from guyrapu.ui.disenos_nombres import pedir_nombre as _pedir_nombre
@@ -135,6 +135,7 @@ class DisenoEscenaDialog(wx.Dialog):
             setattr(self, nombre, boton(
                 self._panel, etiqueta, nombre_de_etiqueta(etiqueta),
                 identificador))
+        tema.boton_peligro(self.btn_eliminar)
         self.btn_aplicar.SetDefault()
         formulario.agregar_pie(
             caja, [self.btn_eliminar, self.btn_guardar,

@@ -15,7 +15,7 @@ from guyrapu.ai import claves
 from guyrapu.ai import opciones_ia
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
-from guyrapu.ui import confirmar, formulario
+from guyrapu.ui import confirmar, formulario, tema
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.tema import _T, _tc
@@ -64,6 +64,7 @@ class SeccionClaveIA:
         self.btn_borrar = wx.Button(
             panel, label=_("E&liminar clave guardada"), name="BorrarClaveIA")
         self.btn_borrar.Bind(wx.EVT_BUTTON, self._on_borrar)
+        tema.boton_peligro(self.btn_borrar)
         formulario.agregar_fila(sizer, None, self.btn_nueva, expandir=False)
         formulario.agregar_fila(sizer, None, self.btn_borrar, expandir=False)
 

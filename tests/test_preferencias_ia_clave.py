@@ -16,8 +16,10 @@ from unittest import mock
 import wx
 
 from guyrapu.ai import catalogo
+from guyrapu.ui import paleta
 from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
+from guyrapu.ui import tema
 from guyrapu.ui.preferencias_ia_clave import SeccionClaveIA
 from guyrapu.voice import motores
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
@@ -111,6 +113,36 @@ class TestBotonesDeLaClave(unittest.TestCase):
                           "proveedores": {}})
         catalogo_vacio.start()
         self.addCleanup(catalogo_vacio.stop)
+
+    def test_eliminar_clave_guardada_es_boton_destructivo(self):
+        clave = "AIza" + "a" * 35
+        with mock.patch.object(tema, "ALTO_CONTRASTE", False), \
+                mock.patch.object(preferencias_ia_clave.claves, "leer",
+                                  return_value=clave), \
+                mock.patch.object(motores, "listar_voces",
+                                  return_value=["Voz de prueba"]):
+            dialogo = armar_preferencias({}, "Inteligencia artificial")
+            paleta.pintar_ventana(dialogo)
+        self.addCleanup(destruir, dialogo)
+        seccion = dialogo.pagina_ia.ia_clave
+        self.assertEqual(seccion.btn_borrar.GetForegroundColour(),
+                         tema._T.red)
+        self.assertNotEqual(seccion.btn_nueva.GetForegroundColour(),
+                            tema._T.red)
+
+    def test_con_alto_contraste_eliminar_clave_queda_como_hoy(self):
+        clave = "AIza" + "a" * 35
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True), \
+                mock.patch.object(preferencias_ia_clave.claves, "leer",
+                                  return_value=clave), \
+                mock.patch.object(motores, "listar_voces",
+                                  return_value=["Voz de prueba"]):
+            dialogo = armar_preferencias({}, "Inteligencia artificial")
+            paleta.pintar_ventana(dialogo)
+        self.addCleanup(destruir, dialogo)
+        boton = dialogo.pagina_ia.ia_clave.btn_borrar
+        self.assertFalse(boton.UseForegroundColour())
+        self.assertFalse(boton.UseBackgroundColour())
 
     def test_comprobar_clave_va_a_su_ancho_natural(self):
         with mock.patch.object(motores, "listar_voces",

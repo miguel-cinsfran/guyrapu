@@ -18,6 +18,7 @@ from guyrapu.ui import escena_disenos
 from guyrapu.ui import escena_disenos_listas
 from guyrapu.ui import escena_disenos_opciones
 from guyrapu.ui import formulario
+from guyrapu.ui import paleta
 from guyrapu.ui import tema
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
@@ -181,6 +182,23 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         self._elegir(dialogo, _indice("dividida"))
         dialogo.cho_reparto.SetSelection(1)
         self.assertEqual(dialogo._diseno_actual().proporcion, "dos_tercios")
+
+    def test_eliminar_es_boton_destructivo(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            dialogo = self._dialogo()
+            paleta.pintar_ventana(dialogo)
+        self.assertEqual(dialogo.btn_eliminar.GetForegroundColour(),
+                         tema._T.red)
+        self.assertNotEqual(dialogo.btn_guardar.GetForegroundColour(),
+                            tema._T.red)
+
+    def test_con_alto_contraste_eliminar_queda_como_hoy(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            dialogo = self._dialogo()
+            paleta.pintar_ventana(dialogo)
+        boton = dialogo.btn_eliminar
+        self.assertFalse(boton.UseForegroundColour())
+        self.assertFalse(boton.UseBackgroundColour())
 
     def test_aceptar_devuelve_el_nombre_y_el_diseno_completo(self):
         dialogo = self._dialogo()

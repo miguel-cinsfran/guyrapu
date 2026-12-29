@@ -12,6 +12,7 @@ import wx
 from guyrapu.core import nombre_msaa
 from guyrapu.core.idioma import _
 from guyrapu.ui import tema
+from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 
 ANCHO_MINIMO = 96
@@ -51,6 +52,18 @@ def _letra_acceso(etiqueta):
         return None
     letra = texto[indice + 1]
     return None if letra == "\0" else letra
+
+
+def boton_de_accion(panel, lista, etiqueta, nombre, clave):
+    """Crea el botón de una acción; eliminar lleva el papel destructivo."""
+    boton = wx.Button(panel, label=etiqueta,
+                      name=nombre_de_etiqueta(nombre))
+    nombre_accesible(boton, boton.GetName())
+    boton.Bind(wx.EVT_BUTTON,
+               lambda _evento: lista.ejecutar(clave))
+    if clave == "eliminar":
+        tema.boton_peligro(boton)
+    return boton
 
 
 def _crear_boton(panel, accion, lista):

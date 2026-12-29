@@ -119,6 +119,28 @@ class TestBotonera(unittest.TestCase):
         self.assertEqual(len({boton.GetSize().width for boton in botones}), 1)
         self.assertGreater(botones[0].GetSize().width, 96)
 
+    def test_boton_de_accion_nombra_ejecuta_y_pinta_solo_eliminar(self):
+        lista = mock.Mock()
+        eliminar = botonera.boton_de_accion(
+            self.panel, lista, "E&liminar", "Eliminar", "eliminar")
+        editar = botonera.boton_de_accion(
+            self.panel, lista, "&Editar", "Editar", "editar")
+        self.assertEqual(eliminar.GetName(), "Eliminar")
+        self.assertEqual(editar.GetName(), "Editar")
+        self.assertEqual(eliminar.GetForegroundColour(), _T.red)
+        self.assertNotEqual(editar.GetForegroundColour(), _T.red)
+        evento = wx.CommandEvent(wx.wxEVT_BUTTON, eliminar.GetId())
+        eliminar.GetEventHandler().ProcessEvent(evento)
+        lista.ejecutar.assert_called_once_with("eliminar")
+
+    def test_boton_de_accion_dice_a_windows_su_nombre_y_no_su_etiqueta(self):
+        from tests.test_nombre_msaa import _accesible
+        boton = botonera.boton_de_accion(
+            self.panel, mock.Mock(), "Pre&parar…", "Preparar perfiles…",
+            "preparar")
+        self.assertEqual("Preparar perfiles",
+                         _accesible(boton.GetHandle()).accName(0).rstrip("…"))
+
     def test_las_diez_paginas_usan_la_botonera(self):
         raiz = Path(__file__).resolve().parent.parent
         for nombre in PAGINAS:

@@ -25,6 +25,7 @@ from guyrapu.obs import overlay_servidor
 from guyrapu.ui import confirmar
 from guyrapu.ui import disenos_nombres
 from guyrapu.ui import formulario
+from guyrapu.ui import tema
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar
 from guyrapu.ui.preferencias_comun import EleccionTexto, crear_panel, fila_label
 
@@ -215,6 +216,7 @@ class PaginaTransmision:
             p, label=_("El&iminar diseño propio"),
             name=_("Eliminar diseño propio"))
         self.btn_eliminar_propio.Bind(wx.EVT_BUTTON, self._eliminar_propio)
+        tema.boton_peligro(self.btn_eliminar_propio)
         formulario.agregar_fila(
             vs, None, self.btn_eliminar_propio, expandir=False)
 
