@@ -234,7 +234,8 @@ class AccionesChat:
         try:
             nuevo = pedir_texto(
                 self._padre, _("Alias del usuario"),
-                _("&Alias para {autor}:").format(autor=autor),
+                _("&Alias para {autor}:").format(
+                    autor=autor.replace("&", "&&")),
                 actual, accion=_("&Guardar"),
                 nota=_("Déjalo vacío para eliminarlo."))
             if nuevo is None:

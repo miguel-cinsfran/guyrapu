@@ -17,7 +17,7 @@ logger = diagnostico.obtener_logger(__name__)
 
 def nombre_de_etiqueta(etiqueta) -> str:
     """El nombre accesible de un rótulo, sin la letra de acceso ni los dos puntos."""
-    return etiqueta.replace("&", "").rstrip(":")
+    return wx.Control.RemoveMnemonics(etiqueta).rstrip(":")
 
 
 def lista_con_nombre(padre, etiqueta, opciones=None):

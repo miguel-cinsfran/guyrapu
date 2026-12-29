@@ -37,8 +37,7 @@ class DialogoElegirLista(wx.Dialog):
         self.lista_vacia = ListaConVacio(self.lista, _(VACIO))
         self.lista_vacia.fijar(
             [str(opcion) for opcion in opciones], elegida)
-        formulario.agregar_fila(caja, self.rotulo, self.lista,
-                                expandir=False)
+        formulario.agregar_fila(caja, self.rotulo, self.lista)
         self.btn_aceptar = boton(
             self._panel, accion, nombre_de_etiqueta(accion), wx.ID_OK)
         self.btn_cancelar = boton(

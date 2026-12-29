@@ -47,7 +47,7 @@ class TestAperturaElegirLista(BaseElegirLista):
         self.assertEqual(dialogo.btn_cancelar.GetLabel(), "&Cancelar")
         self.assertIs(dialogo.GetDefaultItem(), dialogo.btn_aceptar)
 
-    def test_la_lista_es_con_vacio_y_mide_380(self):
+    def test_la_lista_es_con_vacio_y_llega_al_borde(self):
         dialogo = self._dialogo()
         dialogo.Show()
         self.addCleanup(dialogo.Hide)
@@ -55,8 +55,8 @@ class TestAperturaElegirLista(BaseElegirLista):
         wx.SafeYield()
         self.assertIsInstance(dialogo.lista_vacia, ListaConVacio)
         self.assertFalse(hasattr(dialogo.lista_vacia, "ejecutar"))
-        self.assertEqual(rect_visible(dialogo.lista).width,
-                         dialogo.lista.FromDIP(380))
+        self.assertEqual(rect_visible(dialogo.lista).GetRight(),
+                         rect_visible(dialogo.btn_cancelar).GetRight())
 
     def test_tab_va_de_la_lista_a_la_accion_y_a_cancelar(self):
         dialogo = self._dialogo()

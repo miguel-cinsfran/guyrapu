@@ -52,8 +52,7 @@ class DialogoPedirTexto(wx.Dialog):
             self._panel, value=inicial, name=nombre_de_etiqueta(etiqueta))
         nombre_accesible(self.txt_texto, self.txt_texto.GetName())
         self.txt_texto.SetMinSize((self.txt_texto.FromDIP(380), -1))
-        formulario.agregar_fila(
-            self._caja, self.rotulo, self.txt_texto, expandir=False)
+        formulario.agregar_fila(self._caja, self.rotulo, self.txt_texto)
         self.nota = None
         if nota:
             self.nota = wx.StaticText(

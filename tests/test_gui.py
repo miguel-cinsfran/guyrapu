@@ -1436,6 +1436,13 @@ class TestAliasDesdeElChat(unittest.TestCase):
         anunciar.assert_called_once_with("Alias guardado, Carlos")
         alias.usar({})
 
+    def test_el_rotulo_conserva_el_ampersand_del_nombre(self):
+        frame = self._frame()
+        pedir, captado = self._pedir_alias(None)
+        with mock.patch.object(chat_acciones, "pedir_texto", pedir):
+            frame._chat_acciones._editar_alias_autor("Tom & Ana")
+        self.assertEqual(captado["rotulo"], "&Alias para Tom && Ana:")
+
     def test_aceptar_vacio_quita_el_alias(self):
         frame = self._frame()
         pedir, captado = self._pedir_alias("")

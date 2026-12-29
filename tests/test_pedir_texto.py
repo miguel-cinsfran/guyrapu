@@ -55,13 +55,13 @@ class TestApertura(BasePedirTexto):
         self.assertEqual(dialogo.btn_cancelar.GetLabel(), "&Cancelar")
         self.assertIs(dialogo.GetDefaultItem(), dialogo.btn_aceptar)
 
-    def test_la_nota_va_debajo_y_el_campo_mide_380(self):
+    def test_la_nota_va_debajo_y_el_campo_llega_al_borde(self):
         dialogo = self._dialogo(
             rotulo="&Alias para Ana:", accion="&Guardar",
             nota="Déjalo vacío para eliminarlo.")
         self._mostrar(dialogo)
-        self.assertEqual(rect_visible(dialogo.txt_texto).width,
-                         dialogo.txt_texto.FromDIP(380))
+        self.assertEqual(rect_visible(dialogo.txt_texto).GetRight(),
+                         rect_visible(dialogo.btn_cancelar).GetRight())
         notas = [hijo.GetLabel() for hijo in dialogo._panel.GetChildren()
                  if isinstance(hijo, wx.StaticText)
                  and hijo.GetLabel() == "Déjalo vacío para eliminarlo."]
@@ -70,6 +70,11 @@ class TestApertura(BasePedirTexto):
         rect_nota = rect_visible(dialogo.nota)
         self.assertGreater(rect_nota.y, rect_campo.y + rect_campo.height)
         self.assertEqual(dialogo.txt_texto.GetName(), "Alias para Ana")
+
+    def test_un_nombre_con_ampersand_se_conserva(self):
+        dialogo = self._dialogo(rotulo="&Alias para Tom && Ana:",
+                                accion="&Guardar")
+        self.assertEqual(dialogo.txt_texto.GetName(), "Alias para Tom & Ana")
 
     def test_el_rotulo_pierde_la_letra_si_choca_con_la_accion(self):
         dialogo = self._dialogo(rotulo="&Nombre de la escena:",

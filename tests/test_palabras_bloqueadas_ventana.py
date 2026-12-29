@@ -221,6 +221,15 @@ class TestAgregarYEditar(BaseVentana):
                          [("OTRO", "Esa palabra ya está en la lista.")])
         decir.assert_not_called()
 
+    def test_p5_editar_deja_cambiar_solo_las_mayusculas(self):
+        panel = self._panel(["tonto", "otro"])
+        panel.lista.SetSelection(0)
+        with self._pedir("Tonto"), \
+                mock.patch.object(palabras_bloqueadas_ventana, "anunciar"):
+            panel._editar()
+        self.assertEqual(self.intentos, [("Tonto", "")])
+        self.assertEqual(self._en_disco(), ["Tonto", "otro"])
+
 
 class TestEliminar(BaseVentana):
 
