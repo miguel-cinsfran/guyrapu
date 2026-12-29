@@ -7,6 +7,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core import diagnostico
+from guyrapu.core.idioma import _
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui import formulario, tema
 from guyrapu.ui.skin import letra
@@ -18,6 +19,15 @@ logger = diagnostico.obtener_logger(__name__)
 def nombre_de_etiqueta(etiqueta) -> str:
     """El nombre accesible de un rótulo, sin la letra de acceso ni los dos puntos."""
     return wx.Control.RemoveMnemonics(etiqueta).rstrip(":")
+
+
+def nombrar_selector_carpeta(selector) -> None:
+    if hasattr(selector, "GetTextCtrl"):
+        nombre_accesible(selector.GetTextCtrl(), _("Carpeta de destino de las descargas"))
+    if hasattr(selector, "GetPickerCtrl"):
+        boton_carpeta = selector.GetPickerCtrl()
+        boton_carpeta.SetLabel(_("Examinar…"))
+        nombre_accesible(boton_carpeta, _("Examinar…"))
 
 
 def lista_con_nombre(padre, etiqueta, opciones=None):

@@ -21,8 +21,8 @@ from guyrapu.ui import formulario, opciones_musica
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar, nombre_accesible
 from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.tema import _T, _tc
-from guyrapu.ui.gui_descargas import nombrar_selector_carpeta
-from guyrapu.ui.preferencias_comun import EleccionTexto, crear_panel, fila_label
+from guyrapu.ui.preferencias_comun import (EleccionTexto, crear_panel,
+                                           fila_label, nombrar_selector_carpeta)
 
 
 # Filas de música de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma tabla, mismo orden.

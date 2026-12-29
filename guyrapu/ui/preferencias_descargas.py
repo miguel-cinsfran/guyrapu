@@ -16,8 +16,8 @@ from guyrapu.downloads.opciones_formato import (
     LIMITE_MAX, PLANTILLAS, SIMULTANEAS_MAX, SIMULTANEAS_MIN)
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import ContadorAccesible, nombre_accesible
-from guyrapu.ui.gui_descargas import nombrar_selector_carpeta
-from guyrapu.ui.preferencias_comun import crear_panel, fila_label
+from guyrapu.ui.preferencias_comun import (crear_panel, fila_label,
+                                           nombrar_selector_carpeta)
 from guyrapu.ui.tema import _T, _tc
 
 

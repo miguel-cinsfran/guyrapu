@@ -13,7 +13,7 @@ from guyrapu.downloads import busqueda_youtube
 from guyrapu.downloads import filas_descargas
 from guyrapu.music.modelo import Tema
 from guyrapu.ui import barra_progreso, descargas_acciones, descargas_buscador, descargas_listas, gui_descargas
-from guyrapu.ui import lista_acciones, paleta
+from guyrapu.ui import lista_acciones, paleta, preferencias_comun
 from guyrapu.ui import accesibilidad
 from guyrapu.ui import tema as _tema
 from guyrapu.ui import buscador_acciones, buscador_escucha
@@ -210,8 +210,9 @@ class TestNombrarSelectorCarpeta(unittest.TestCase):
         def nombrar(control, nombre):
             llamadas.append((control, nombre))
 
-        with mock.patch.object(gui_descargas, "nombre_accesible", nombrar):
-            gui_descargas.nombrar_selector_carpeta(selector)
+        with mock.patch.object(preferencias_comun, "nombre_accesible",
+                               nombrar):
+            preferencias_comun.nombrar_selector_carpeta(selector)
 
         self.assertEqual(
             llamadas[0], (selector.texto, "Carpeta de destino de las descargas"))
@@ -221,8 +222,9 @@ class TestNombrarSelectorCarpeta(unittest.TestCase):
         self.assertNotEqual(llamadas[1][1], "Browse")
 
     def test_acepta_selector_sin_controles_internos(self):
-        with mock.patch.object(gui_descargas, "nombre_accesible") as nombrar:
-            gui_descargas.nombrar_selector_carpeta(object())
+        with mock.patch.object(preferencias_comun,
+                               "nombre_accesible") as nombrar:
+            preferencias_comun.nombrar_selector_carpeta(object())
 
         nombrar.assert_not_called()
 

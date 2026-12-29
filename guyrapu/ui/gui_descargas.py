@@ -38,21 +38,12 @@ from guyrapu.ui.descargas_buscador import PaginaBuscador
 from guyrapu.ui.descargas_listas import _ESTADOS_FINALES, PaginaDescargas
 from guyrapu.ui.buscador_acciones import anunciar_agregados
 from guyrapu.ui.descargas_acciones import ofrecer_carpeta
-from guyrapu.ui.gui import anunciar, nombre_accesible
+from guyrapu.ui.gui import anunciar
 from guyrapu.ui import ayuda_manual, confirmar, paleta
 from guyrapu.ui.accesibilidad import enlazar_anuncio_de_pestana
 from guyrapu.voice import sound_player as _snd
 
 logger = diagnostico.obtener_logger(__name__)
-
-
-def nombrar_selector_carpeta(selector) -> None:
-    if hasattr(selector, "GetTextCtrl"):
-        nombre_accesible(selector.GetTextCtrl(), _("Carpeta de destino de las descargas"))
-    if hasattr(selector, "GetPickerCtrl"):
-        boton_carpeta = selector.GetPickerCtrl()
-        boton_carpeta.SetLabel(_("Examinar…"))
-        nombre_accesible(boton_carpeta, _("Examinar…"))
 
 
 # Cada fin de descarga avisa con su sonido propio.
