@@ -127,10 +127,12 @@ def _piper():
 
 
 def _phonon():
+    from guyrapu.voice import motores
     from guyrapu.voice.proveedores import phonon
     # Sin AVX2, cargar la biblioteca cierra el programa.
-    if not phonon._admite_avx2():
-        raise RuntimeError("este procesador no tiene AVX2")
+    motivo = motores.motivo_no_disponible(phonon.PROVEEDOR_PHONON.id)
+    if motivo:
+        raise RuntimeError(motivo)
     phonon._ptts()
 
 
