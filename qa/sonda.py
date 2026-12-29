@@ -38,7 +38,7 @@ from foco_ventanas import primer_foco
 from sonda_listas import (
     clase_visible, describir_filas, es_lista_activable,
     es_lista_o_desplegable, evento_de_activar, evento_de_elegir)
-from sonda_reproductor import estado_reproductor
+import sonda_ordenes
 
 VAR_DESTINO = "GUYRAPU_QA_ANUNCIOS"
 VAR_ORDENES = "GUYRAPU_QA_ORDENES"
@@ -474,15 +474,8 @@ class Sonda:
                     "hilos": sorted(detallados, key=lambda h: h["nombre"]),
                 })
 
-            elif op == "fingir_sesion_api":
-                # Solo hace creer a la ventana que hay sesión de YouTube: no
-                # escribe credenciales ni puede enviar nada.
-                if orden.get("activa", True):
-                    frame._sesion_api_disponible = lambda: True
-                else:
-                    vars(frame).pop("_sesion_api_disponible", None)
-                frame._actualizar_motivo_redaccion()
-                self.responder(id_orden, True, {})
+            elif op in sonda_ordenes.ORDENES:
+                self.responder(id_orden, True, sonda_ordenes.ejecutar(op, frame, orden))
 
             elif op == "llamar":
                 # Llama a un método público del frame. Es lo que usa `main.py`
@@ -854,16 +847,6 @@ class Sonda:
                 objetivo.Close(bool(forzar))
                 self.responder(id_orden, True)
 
-            elif op == "reproductor":
-                # Solo lectura: la posición que la aplicación le da al
-                # usuario, no lo que anuncia. No toca nada del panel.
-                if frame is None:
-                    raise RuntimeError("todavía no hay ventana principal")
-                panel = getattr(frame, "_rep_panel", None)
-                if panel is None:
-                    raise RuntimeError("no hay panel del reproductor")
-                self.responder(id_orden, True, estado_reproductor(panel))
-
             elif op == "directo_sin_imagen":
                 # Abre la pregunta de directo huérfano con un id inventado.
                 # Se responde ANTES de agendar: el diálogo es modal y la
@@ -880,13 +863,6 @@ class Sonda:
                 for v in list(wx.GetTopLevelWindows()):
                     try:    v.Destroy()
                     except Exception: pass
-
-            elif op == "pid":
-                # El pid del proceso de la aplicación, para el medidor de
-                # sonido de `musica_real`. En Windows el `python.exe` del
-                # `.venv` es un lanzador que crea otro proceso, así que el
-                # pid del `Popen` no es el que suena.
-                self.responder(id_orden, True, {"pid": os.getpid()})
 
             elif op == "capturar":
                 # Guarda un PNG de una ventana con `PrintWindow`, sin mover

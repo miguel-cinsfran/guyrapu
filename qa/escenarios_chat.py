@@ -885,11 +885,9 @@ def escenario_redactar(app: Aplicacion, args, res: Resultado):
     else:
         res.fallo("redactar: con el cuadro vacio no avisa")
 
-    orden = recorrer_tab(app, res, "redactar", vueltas=24)
-    res.nota("redactar, orden de Tab: " + " > ".join(orden))
-    esperado = ["Chat del directo", "Mensaje para el chat", "Enviar"]
-    juntos = " > ".join(orden)
-    if not all(x in juntos for x in esperado):
+    juntos = " > ".join(recorrer_tab(app, res, "redactar", vueltas=24))
+    res.nota("redactar, orden de Tab: " + juntos)
+    if not all(x in juntos for x in ("Chat del directo", "Mensaje para el chat", "Enviar")):
         res.fallo("redactar: el orden de Tab no pasa por lista, cuadro y "
                   "boton; da %s" % juntos)
 
