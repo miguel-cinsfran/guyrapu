@@ -5,15 +5,15 @@
   "pagina": "TikTok",
   "png": "20_preferencias_tiktok.png",
   "tamano": [
-    1096,
+    1088,
     720
   ],
   "cliente": [
-    1080,
+    1072,
     681
   ],
   "tamano_minimo": [
-    1079,
+    1071,
     480
   ],
   "pantalla": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        1096,
+        1088,
         720
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        1080,
+        1072,
         681
       ],
       "visible": true,
@@ -84,7 +84,7 @@
       "nombre": "Categorías de preferencias",
       "etiqueta": "",
       "rect": [
-        4,
+        0,
         0,
         1072,
         625
@@ -112,7 +112,7 @@
       "nombre": "Categorías",
       "etiqueta": "",
       "rect": [
-        4,
+        0,
         0,
         221,
         625
@@ -140,7 +140,7 @@
       "nombre": "PagGeneral",
       "etiqueta": "PagGeneral",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -168,7 +168,7 @@
       "nombre": "staticText",
       "etiqueta": "Idioma:",
       "rect": [
-        246,
+        242,
         59,
         54,
         24
@@ -196,7 +196,7 @@
       "nombre": "Idioma",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         87,
         814,
         36
@@ -224,7 +224,7 @@
       "nombre": "Mostrar avisos importantes también en un cuadro de mensaje",
       "etiqueta": "Mostrar avisos importantes también en un cuadro de mensaje",
       "rect": [
-        246,
+        242,
         135,
         814,
         30
@@ -252,7 +252,7 @@
       "nombre": "Buscar actualizaciones al iniciar",
       "etiqueta": "Buscar actualizaciones al iniciar",
       "rect": [
-        246,
+        242,
         177,
         814,
         30
@@ -280,7 +280,7 @@
       "nombre": "staticText",
       "etiqueta": "Canal de actualización:",
       "rect": [
-        246,
+        242,
         219,
         160,
         24
@@ -308,7 +308,7 @@
       "nombre": "Canal de actualización",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         247,
         814,
         36
@@ -336,7 +336,7 @@
       "nombre": "Preguntar antes de salir si hay un chat conectado o una transmisión en curso",
       "etiqueta": "Preguntar antes de salir si hay un chat conectado o una transmisión en curso",
       "rect": [
-        246,
+        242,
         295,
         814,
         30
@@ -364,7 +364,7 @@
       "nombre": "Reproducir sonido de inicio",
       "etiqueta": "Reproducir sonido de inicio",
       "rect": [
-        246,
+        242,
         337,
         814,
         30
@@ -392,7 +392,7 @@
       "nombre": "Guardar un registro detallado para diagnosticar errores",
       "etiqueta": "Guardar un registro detallado para diagnosticar errores",
       "rect": [
-        246,
+        242,
         379,
         814,
         30
@@ -420,7 +420,7 @@
       "nombre": "Abrir carpeta de datos",
       "etiqueta": "Abrir carpeta de datos",
       "rect": [
-        246,
+        242,
         421,
         287,
         36
@@ -448,7 +448,7 @@
       "nombre": "Exportar preferencias",
       "etiqueta": "Exportar preferencias…",
       "rect": [
-        541,
+        537,
         421,
         287,
         36
@@ -476,7 +476,7 @@
       "nombre": "Importar preferencias",
       "etiqueta": "Importar preferencias…",
       "rect": [
-        246,
+        242,
         465,
         287,
         36
@@ -504,7 +504,7 @@
       "nombre": "Restablecer todas las preferencias",
       "etiqueta": "Restablecer todas las preferencias…",
       "rect": [
-        541,
+        537,
         465,
         287,
         36
@@ -532,7 +532,7 @@
       "nombre": "General",
       "etiqueta": "General",
       "rect": [
-        246,
+        242,
         8,
         90,
         35
@@ -560,7 +560,7 @@
       "nombre": "PagInterfaz",
       "etiqueta": "PagInterfaz",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -588,7 +588,7 @@
       "nombre": "staticText",
       "etiqueta": "Tamaño de letra del chat (8 a 24):",
       "rect": [
-        246,
+        242,
         59,
         238,
         24
@@ -616,7 +616,7 @@
       "nombre": "Tamaño de letra del chat",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         90,
         76,
         31
@@ -644,7 +644,7 @@
       "nombre": "Mostrar total de Super Chats en la barra de estado",
       "etiqueta": "Mostrar total de Super Chats en la barra de estado",
       "rect": [
-        246,
+        242,
         136,
         395,
         30
@@ -672,7 +672,7 @@
       "nombre": "Mostrar pestaña de información del vídeo",
       "etiqueta": "Mostrar pestaña de información del vídeo",
       "rect": [
-        246,
+        242,
         178,
         334,
         30
@@ -700,7 +700,7 @@
       "nombre": "Interfaz",
       "etiqueta": "Interfaz",
       "rect": [
-        246,
+        242,
         8,
         91,
         35
@@ -728,7 +728,7 @@
       "nombre": "PagGuy",
       "etiqueta": "PagGuy",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -756,7 +756,7 @@
       "nombre": "Mostrar a Guy",
       "etiqueta": "Mostrar a Guy",
       "rect": [
-        246,
+        242,
         59,
         814,
         30
@@ -784,7 +784,7 @@
       "nombre": "staticText",
       "etiqueta": "Movimientos:",
       "rect": [
-        246,
+        242,
         93,
         95,
         24
@@ -812,7 +812,7 @@
       "nombre": "Movimientos",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         121,
         814,
         36
@@ -840,7 +840,7 @@
       "nombre": "staticText",
       "etiqueta": "Sonidos:",
       "rect": [
-        246,
+        242,
         161,
         61,
         24
@@ -868,7 +868,7 @@
       "nombre": "Sonidos",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         189,
         814,
         36
@@ -896,7 +896,7 @@
       "nombre": "Anunciar lo que hace por su cuenta",
       "etiqueta": "Anunciar lo que hace por su cuenta",
       "rect": [
-        246,
+        242,
         229,
         814,
         30
@@ -924,7 +924,7 @@
       "nombre": "Sonido ambiente del monte",
       "etiqueta": "Sonido ambiente del monte",
       "rect": [
-        246,
+        242,
         271,
         814,
         30
@@ -952,7 +952,7 @@
       "nombre": "staticText",
       "etiqueta": "Volumen del ambiente:",
       "rect": [
-        230,
+        226,
         0,
         164,
         24
@@ -980,7 +980,7 @@
       "nombre": "Volumen del ambiente",
       "etiqueta": "",
       "rect": [
-        230,
+        226,
         0,
         100,
         24
@@ -1008,7 +1008,7 @@
       "nombre": "Guy",
       "etiqueta": "Guy",
       "rect": [
-        246,
+        242,
         8,
         45,
         35
@@ -1036,7 +1036,7 @@
       "nombre": "PagSonidos",
       "etiqueta": "PagSonidos",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -1064,7 +1064,7 @@
       "nombre": "staticText",
       "etiqueta": "Tema de sonido:",
       "rect": [
-        246,
+        242,
         59,
         118,
         24
@@ -1092,7 +1092,7 @@
       "nombre": "Tema de sonido",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         87,
         814,
         36
@@ -1120,7 +1120,7 @@
       "nombre": "staticText",
       "etiqueta": "Sonidos:",
       "rect": [
-        246,
+        242,
         135,
         61,
         24
@@ -1148,7 +1148,7 @@
       "nombre": "Sonidos",
       "etiqueta": "",
       "rect": [
-        250,
+        246,
         167,
         806,
         390
@@ -1176,7 +1176,7 @@
       "nombre": "OirSonido",
       "etiqueta": "Reproducir sonido elegido",
       "rect": [
-        246,
+        242,
         573,
         218,
         36
@@ -1204,7 +1204,7 @@
       "nombre": "Sonidos",
       "etiqueta": "Sonidos",
       "rect": [
-        246,
+        242,
         8,
         91,
         35
@@ -1232,7 +1232,7 @@
       "nombre": "PagAtajos",
       "etiqueta": "PagAtajos",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -1260,7 +1260,7 @@
       "nombre": "NotaAtajos",
       "etiqueta": "Cada familia de atajos tiene su modificador. Ctrl es para el reproductor, Alt para el\nchat y Ctrl+Mayús para abrir ventanas. Alt+Mayús es para el directo y OBS, y Ctrl+Alt\npara la música. Ctrl+Alt+Mayús es para lo que se muestra en el vídeo, y las teclas F\npara la voz. Pulsa un botón y luego la combinación que quieras. La aplicación\ncomprueba que sirva para esa familia y que no coincida con otra. F6, Mayús+F6, F9 a\nF12 y Alt+F4 son fijas, y se muestran para que no se puedan reemplazar.",
       "rect": [
-        246,
+        242,
         63,
         797,
         139
@@ -1288,7 +1288,7 @@
       "nombre": "Reproductor (Ctrl)",
       "etiqueta": "Reproductor (Ctrl)",
       "rect": [
-        246,
+        242,
         222,
         797,
         24
@@ -1316,9 +1316,9 @@
       "nombre": "Atajo_rep_play",
       "etiqueta": "Reproducir o pausar: Ctrl+P",
       "rect": [
-        246,
+        242,
         250,
-        797,
+        640,
         36
       ],
       "visible": false,
@@ -1344,9 +1344,9 @@
       "nombre": "Atajo_rep_retro",
       "etiqueta": "Retroceder 1 minuto: Ctrl+Flecha izquierda",
       "rect": [
-        246,
-        298,
-        797,
+        242,
+        288,
+        640,
         36
       ],
       "visible": false,
@@ -1372,9 +1372,9 @@
       "nombre": "Atajo_rep_avanz",
       "etiqueta": "Avanzar 1 minuto: Ctrl+Flecha derecha",
       "rect": [
-        246,
-        346,
-        797,
+        242,
+        326,
+        640,
         36
       ],
       "visible": false,
@@ -1400,9 +1400,9 @@
       "nombre": "Atajo_rep_directo",
       "etiqueta": "Ir al directo: Ctrl+Fin",
       "rect": [
-        246,
-        394,
-        797,
+        242,
+        364,
+        640,
         36
       ],
       "visible": false,
@@ -1428,9 +1428,9 @@
       "nombre": "Atajo_rep_detener",
       "etiqueta": "Detener vídeo: Ctrl+D",
       "rect": [
-        246,
-        442,
-        797,
+        242,
+        402,
+        640,
         36
       ],
       "visible": false,
@@ -1456,9 +1456,9 @@
       "nombre": "Atajo_rep_mute",
       "etiqueta": "Silenciar o activar audio: Ctrl+M",
       "rect": [
-        246,
-        490,
-        797,
+        242,
+        440,
+        640,
         36
       ],
       "visible": false,
@@ -1484,9 +1484,9 @@
       "nombre": "Atajo_rep_vol_menos",
       "etiqueta": "Bajar volumen del reproductor: Ctrl+Flecha abajo",
       "rect": [
-        246,
-        538,
-        797,
+        242,
+        478,
+        640,
         36
       ],
       "visible": false,
@@ -1512,9 +1512,9 @@
       "nombre": "Atajo_rep_vol_mas",
       "etiqueta": "Subir volumen del reproductor: Ctrl+Flecha arriba",
       "rect": [
-        246,
-        586,
-        797,
+        242,
+        516,
+        640,
         36
       ],
       "visible": false,
@@ -1540,9 +1540,9 @@
       "nombre": "Atajo_pantalla_completa",
       "etiqueta": "Pantalla completa: Ctrl+F",
       "rect": [
-        246,
-        634,
-        797,
+        242,
+        554,
+        640,
         36
       ],
       "visible": false,
@@ -1568,8 +1568,8 @@
       "nombre": "Chat (Alt)",
       "etiqueta": "Chat (Alt)",
       "rect": [
-        246,
-        690,
+        242,
+        610,
         797,
         24
       ],
@@ -1596,9 +1596,9 @@
       "nombre": "Atajo_enviar_chat",
       "etiqueta": "Enviar mensaje al chat: Alt+Intro",
       "rect": [
-        246,
-        718,
-        797,
+        242,
+        638,
+        640,
         36
       ],
       "visible": false,
@@ -1624,9 +1624,9 @@
       "nombre": "Atajo_buscar_chat",
       "etiqueta": "Buscar en el chat: Alt+B",
       "rect": [
-        246,
-        766,
-        797,
+        242,
+        676,
+        640,
         36
       ],
       "visible": false,
@@ -1652,9 +1652,9 @@
       "nombre": "Atajo_participacion_chat",
       "etiqueta": "Participación en el chat: Alt+P",
       "rect": [
-        246,
-        814,
-        797,
+        242,
+        714,
+        640,
         36
       ],
       "visible": false,
@@ -1680,8 +1680,8 @@
       "nombre": "Ventanas (Ctrl+Mayús)",
       "etiqueta": "Ventanas (Ctrl+Mayús)",
       "rect": [
-        246,
-        870,
+        242,
+        770,
         797,
         24
       ],
@@ -1708,9 +1708,9 @@
       "nombre": "Atajo_abrir_preferencias",
       "etiqueta": "Abrir Preferencias: Ctrl+Mayús+P",
       "rect": [
-        246,
-        898,
-        797,
+        242,
+        798,
+        640,
         36
       ],
       "visible": false,
@@ -1736,9 +1736,9 @@
       "nombre": "Atajo_abrir_historial",
       "etiqueta": "Abrir el historial de directos: Ctrl+Mayús+H",
       "rect": [
-        246,
-        946,
-        797,
+        242,
+        836,
+        640,
         36
       ],
       "visible": false,
@@ -1764,9 +1764,9 @@
       "nombre": "Atajo_abrir_restream",
       "etiqueta": "Abrir Restream: Ctrl+Mayús+R",
       "rect": [
-        246,
-        994,
-        797,
+        242,
+        874,
+        640,
         36
       ],
       "visible": false,
@@ -1792,9 +1792,9 @@
       "nombre": "Atajo_abrir_obs",
       "etiqueta": "Abrir panel de OBS: Ctrl+Mayús+O",
       "rect": [
-        246,
-        1042,
-        797,
+        242,
+        912,
+        640,
         36
       ],
       "visible": false,
@@ -1820,9 +1820,9 @@
       "nombre": "Atajo_mensajes_automaticos",
       "etiqueta": "Abrir la ventana Interacción: Ctrl+Mayús+A",
       "rect": [
-        246,
-        1090,
-        797,
+        242,
+        950,
+        640,
         36
       ],
       "visible": false,
@@ -1848,9 +1848,9 @@
       "nombre": "Atajo_descargas_abrir",
       "etiqueta": "Abrir Administrador de descargas: Ctrl+Mayús+D",
       "rect": [
-        246,
-        1138,
-        797,
+        242,
+        988,
+        640,
         36
       ],
       "visible": false,
@@ -1876,9 +1876,9 @@
       "nombre": "Atajo_musica_ventana",
       "etiqueta": "Abrir la ventana de música: Ctrl+Mayús+M",
       "rect": [
-        246,
-        1186,
-        797,
+        242,
+        1026,
+        640,
         36
       ],
       "visible": false,
@@ -1904,9 +1904,9 @@
       "nombre": "Atajo_preguntar_ia",
       "etiqueta": "Preguntar a la IA sobre la imagen: Ctrl+Mayús+I",
       "rect": [
-        246,
-        1234,
-        797,
+        242,
+        1064,
+        640,
         36
       ],
       "visible": false,
@@ -1932,8 +1932,8 @@
       "nombre": "Directo y OBS (Alt+Mayús)",
       "etiqueta": "Directo y OBS (Alt+Mayús)",
       "rect": [
-        246,
-        1290,
+        242,
+        1120,
         797,
         24
       ],
@@ -1960,9 +1960,9 @@
       "nombre": "Atajo_conectar",
       "etiqueta": "Conectar: Alt+Mayús+C",
       "rect": [
-        246,
-        1318,
-        797,
+        242,
+        1148,
+        640,
         36
       ],
       "visible": false,
@@ -1988,9 +1988,9 @@
       "nombre": "Atajo_desconectar",
       "etiqueta": "Desconectar: Alt+Mayús+D",
       "rect": [
-        246,
-        1366,
-        797,
+        242,
+        1186,
+        640,
         36
       ],
       "visible": false,
@@ -2016,9 +2016,9 @@
       "nombre": "Atajo_ir_lista",
       "etiqueta": "Ir a la lista del panel actual: Alt+Mayús+L",
       "rect": [
-        246,
-        1414,
-        797,
+        242,
+        1224,
+        640,
         36
       ],
       "visible": false,
@@ -2044,9 +2044,9 @@
       "nombre": "Atajo_copiar_enlace",
       "etiqueta": "Copiar enlace del directo: Alt+Mayús+E",
       "rect": [
-        246,
-        1462,
-        797,
+        242,
+        1262,
+        640,
         36
       ],
       "visible": false,
@@ -2072,9 +2072,9 @@
       "nombre": "Atajo_marcar_incidencia",
       "etiqueta": "Marcar incidencia: Alt+Mayús+I",
       "rect": [
-        246,
-        1510,
-        797,
+        242,
+        1300,
+        640,
         36
       ],
       "visible": false,
@@ -2100,9 +2100,9 @@
       "nombre": "Atajo_obs_micro",
       "etiqueta": "Silenciar el micrófono de OBS: Alt+Mayús+M",
       "rect": [
-        246,
-        1558,
-        797,
+        242,
+        1338,
+        640,
         36
       ],
       "visible": false,
@@ -2128,9 +2128,9 @@
       "nombre": "Atajo_obs_grabar",
       "etiqueta": "Iniciar o detener la grabación: Alt+Mayús+G",
       "rect": [
-        246,
-        1606,
-        797,
+        242,
+        1376,
+        640,
         36
       ],
       "visible": false,
@@ -2156,9 +2156,9 @@
       "nombre": "Atajo_obs_pausar_grabacion",
       "etiqueta": "Pausar o reanudar la grabación: Alt+Mayús+P",
       "rect": [
-        246,
-        1654,
-        797,
+        242,
+        1414,
+        640,
         36
       ],
       "visible": false,
@@ -2184,9 +2184,9 @@
       "nombre": "Atajo_guardar_clip",
       "etiqueta": "Guardar clip: Alt+Mayús+R",
       "rect": [
-        246,
-        1702,
-        797,
+        242,
+        1452,
+        640,
         36
       ],
       "visible": false,
@@ -2212,9 +2212,9 @@
       "nombre": "Atajo_avisos_sobrecarga",
       "etiqueta": "Activar o desactivar los avisos de sobrecarga: Alt+Mayús+A",
       "rect": [
-        246,
-        1750,
-        797,
+        242,
+        1490,
+        640,
         36
       ],
       "visible": false,
@@ -2240,9 +2240,9 @@
       "nombre": "Atajo_mostrar_obs",
       "etiqueta": "Mostrar OBS: Alt+Mayús+O",
       "rect": [
-        246,
-        1798,
-        797,
+        242,
+        1528,
+        640,
         36
       ],
       "visible": false,
@@ -2268,8 +2268,8 @@
       "nombre": "Voz y lectura (teclas F)",
       "etiqueta": "Voz y lectura (teclas F)",
       "rect": [
-        246,
-        1854,
+        242,
+        1584,
         797,
         24
       ],
@@ -2296,9 +2296,9 @@
       "nombre": "Atajo_pausa",
       "etiqueta": "Pausar o reanudar lectura: F5",
       "rect": [
-        246,
-        1882,
-        797,
+        242,
+        1612,
+        640,
         36
       ],
       "visible": false,
@@ -2324,9 +2324,9 @@
       "nombre": "Atajo_detener_tts",
       "etiqueta": "Detener voz actual: F8",
       "rect": [
-        246,
-        1930,
-        797,
+        242,
+        1650,
+        640,
         36
       ],
       "visible": false,
@@ -2352,9 +2352,9 @@
       "nombre": "Atajo_velocidad_menos",
       "etiqueta": "Bajar velocidad de la voz: F9 (fija)",
       "rect": [
-        246,
-        1978,
-        797,
+        242,
+        1688,
+        640,
         36
       ],
       "visible": false,
@@ -2380,9 +2380,9 @@
       "nombre": "Atajo_velocidad_mas",
       "etiqueta": "Subir velocidad de la voz: F10 (fija)",
       "rect": [
-        246,
-        2026,
-        797,
+        242,
+        1726,
+        640,
         36
       ],
       "visible": false,
@@ -2408,9 +2408,9 @@
       "nombre": "Atajo_volumen_menos",
       "etiqueta": "Bajar volumen de la voz: F11 (fija)",
       "rect": [
-        246,
-        2074,
-        797,
+        242,
+        1764,
+        640,
         36
       ],
       "visible": false,
@@ -2436,9 +2436,9 @@
       "nombre": "Atajo_volumen_mas",
       "etiqueta": "Subir volumen de la voz: F12 (fija)",
       "rect": [
-        246,
-        2122,
-        797,
+        242,
+        1802,
+        640,
         36
       ],
       "visible": false,
@@ -2464,9 +2464,9 @@
       "nombre": "Atajo_tono_menos",
       "etiqueta": "Bajar tono de la voz: Ctrl+F9",
       "rect": [
-        246,
-        2170,
-        797,
+        242,
+        1840,
+        640,
         36
       ],
       "visible": false,
@@ -2492,9 +2492,9 @@
       "nombre": "Atajo_tono_mas",
       "etiqueta": "Subir tono de la voz: Ctrl+F10",
       "rect": [
-        246,
-        2218,
-        797,
+        242,
+        1878,
+        640,
         36
       ],
       "visible": false,
@@ -2520,9 +2520,9 @@
       "nombre": "Atajo_silenciar_lectura",
       "etiqueta": "Silenciar lectura: F4",
       "rect": [
-        246,
-        2266,
-        797,
+        242,
+        1916,
+        640,
         36
       ],
       "visible": false,
@@ -2548,9 +2548,9 @@
       "nombre": "Atajo_silenciar_sonidos",
       "etiqueta": "Silenciar sonidos: F7",
       "rect": [
-        246,
-        2314,
-        797,
+        242,
+        1954,
+        640,
         36
       ],
       "visible": false,
@@ -2576,9 +2576,9 @@
       "nombre": "Atajo_anunciar_estado",
       "etiqueta": "Anunciar estado: F2",
       "rect": [
-        246,
-        2362,
-        797,
+        242,
+        1992,
+        640,
         36
       ],
       "visible": false,
@@ -2604,9 +2604,9 @@
       "nombre": "Atajo_anunciar_autor",
       "etiqueta": "Anunciar autor del último mensaje: F3",
       "rect": [
-        246,
-        2410,
-        797,
+        242,
+        2030,
+        640,
         36
       ],
       "visible": false,
@@ -2632,9 +2632,9 @@
       "nombre": "Atajo_describir_escena",
       "etiqueta": "Describir escena de OBS: Ctrl+F2",
       "rect": [
-        246,
-        2458,
-        797,
+        242,
+        2068,
+        640,
         36
       ],
       "visible": false,
@@ -2660,9 +2660,9 @@
       "nombre": "Atajo_consulta_rapida_ia",
       "etiqueta": "Preguntar a la IA sobre la escena: Ctrl+Mayús+F2",
       "rect": [
-        246,
-        2506,
-        797,
+        242,
+        2106,
+        640,
         36
       ],
       "visible": false,
@@ -2688,9 +2688,9 @@
       "nombre": "Atajo_anunciar_encuadre",
       "etiqueta": "Anunciar encuadre de cámara: Ctrl+F3",
       "rect": [
-        246,
-        2554,
-        797,
+        242,
+        2144,
+        640,
         36
       ],
       "visible": false,
@@ -2716,9 +2716,9 @@
       "nombre": "Atajo_avisos_encuadre",
       "etiqueta": "Avisar si el rostro queda fuera del encuadre: Ctrl+Mayús+F3",
       "rect": [
-        246,
-        2602,
-        797,
+        242,
+        2182,
+        640,
         36
       ],
       "visible": false,
@@ -2744,9 +2744,9 @@
       "nombre": "Atajo_camara_visible",
       "etiqueta": "Mostrar u ocultar la cámara: Alt+F3",
       "rect": [
-        246,
-        2650,
-        797,
+        242,
+        2220,
+        640,
         36
       ],
       "visible": false,
@@ -2772,8 +2772,8 @@
       "nombre": "Música (Ctrl+Alt)",
       "etiqueta": "Música (Ctrl+Alt)",
       "rect": [
-        246,
-        2706,
+        242,
+        2276,
         797,
         24
       ],
@@ -2800,9 +2800,9 @@
       "nombre": "Atajo_musica_play",
       "etiqueta": "Reproducir o pausar la música: Ctrl+Alt+Espacio",
       "rect": [
-        246,
-        2734,
-        797,
+        242,
+        2304,
+        640,
         36
       ],
       "visible": false,
@@ -2828,9 +2828,9 @@
       "nombre": "Atajo_musica_siguiente",
       "etiqueta": "Siguiente canción: Ctrl+Alt+Flecha derecha",
       "rect": [
-        246,
-        2782,
-        797,
+        242,
+        2342,
+        640,
         36
       ],
       "visible": false,
@@ -2856,9 +2856,9 @@
       "nombre": "Atajo_musica_anterior",
       "etiqueta": "Canción anterior: Ctrl+Alt+Flecha izquierda",
       "rect": [
-        246,
-        2830,
-        797,
+        242,
+        2380,
+        640,
         36
       ],
       "visible": false,
@@ -2884,9 +2884,9 @@
       "nombre": "Atajo_musica_vol_mas",
       "etiqueta": "Subir el volumen de la música: Ctrl+Alt+Flecha arriba",
       "rect": [
-        246,
-        2878,
-        797,
+        242,
+        2418,
+        640,
         36
       ],
       "visible": false,
@@ -2912,9 +2912,9 @@
       "nombre": "Atajo_musica_vol_menos",
       "etiqueta": "Bajar el volumen de la música: Ctrl+Alt+Flecha abajo",
       "rect": [
-        246,
-        2926,
-        797,
+        242,
+        2456,
+        640,
         36
       ],
       "visible": false,
@@ -2940,9 +2940,9 @@
       "nombre": "Atajo_musica_que_suena",
       "etiqueta": "Anunciar canción actual: Ctrl+Alt+T",
       "rect": [
-        246,
-        2974,
-        797,
+        242,
+        2494,
+        640,
         36
       ],
       "visible": false,
@@ -2968,9 +2968,9 @@
       "nombre": "Atajo_musica_silenciar",
       "etiqueta": "Silenciar o activar el audio de la música: Ctrl+Alt+M",
       "rect": [
-        246,
-        3022,
-        797,
+        242,
+        2532,
+        640,
         36
       ],
       "visible": false,
@@ -2996,9 +2996,9 @@
       "nombre": "Atajo_musica_aleatorio",
       "etiqueta": "Orden aleatorio de la música: Ctrl+Alt+A",
       "rect": [
-        246,
-        3070,
-        797,
+        242,
+        2570,
+        640,
         36
       ],
       "visible": false,
@@ -3024,9 +3024,9 @@
       "nombre": "Atajo_musica_repetir",
       "etiqueta": "Cambiar la repetición de la música: Ctrl+Alt+R",
       "rect": [
-        246,
-        3118,
-        797,
+        242,
+        2608,
+        640,
         36
       ],
       "visible": false,
@@ -3052,9 +3052,9 @@
       "nombre": "Atajo_musica_detener",
       "etiqueta": "Detener música: Ctrl+Alt+D",
       "rect": [
-        246,
-        3166,
-        797,
+        242,
+        2646,
+        640,
         36
       ],
       "visible": false,
@@ -3080,9 +3080,9 @@
       "nombre": "Atajo_musica_adelantar",
       "etiqueta": "Avanzar la música 10 segundos: Ctrl+Alt+Mayús+Flecha derecha",
       "rect": [
-        246,
-        3214,
-        797,
+        242,
+        2684,
+        640,
         36
       ],
       "visible": false,
@@ -3108,9 +3108,9 @@
       "nombre": "Atajo_musica_retroceder",
       "etiqueta": "Retroceder la música 10 segundos: Ctrl+Alt+Mayús+Flecha izquierda",
       "rect": [
-        246,
-        3262,
-        797,
+        242,
+        2722,
+        640,
         36
       ],
       "visible": false,
@@ -3136,8 +3136,8 @@
       "nombre": "Interacción en directo (Ctrl+Alt+Mayús)",
       "etiqueta": "Interacción en directo (Ctrl+Alt+Mayús)",
       "rect": [
-        246,
-        3318,
+        242,
+        2778,
         797,
         24
       ],
@@ -3164,9 +3164,9 @@
       "nombre": "Atajo_video_pausar",
       "etiqueta": "Pausar la cola del vídeo: Ctrl+Alt+Mayús+P",
       "rect": [
-        246,
-        3346,
-        797,
+        242,
+        2806,
+        640,
         36
       ],
       "visible": false,
@@ -3192,9 +3192,9 @@
       "nombre": "Atajo_video_saltar",
       "etiqueta": "Omitir el mensaje del vídeo: Ctrl+Alt+Mayús+S",
       "rect": [
-        246,
-        3394,
-        797,
+        242,
+        2844,
+        640,
         36
       ],
       "visible": false,
@@ -3220,9 +3220,9 @@
       "nombre": "Atajo_video_vaciar",
       "etiqueta": "Vaciar la cola del vídeo: Ctrl+Alt+Mayús+V",
       "rect": [
-        246,
-        3442,
-        797,
+        242,
+        2882,
+        640,
         36
       ],
       "visible": false,
@@ -3248,9 +3248,9 @@
       "nombre": "Atajo_video_silenciar",
       "etiqueta": "Silenciar los medios: Ctrl+Alt+Mayús+M",
       "rect": [
-        246,
-        3490,
-        797,
+        242,
+        2920,
+        640,
         36
       ],
       "visible": false,
@@ -3276,9 +3276,9 @@
       "nombre": "Atajo_video_panico",
       "etiqueta": "Modo pánico: Ctrl+Alt+Mayús+Q",
       "rect": [
-        246,
-        3538,
-        797,
+        242,
+        2958,
+        640,
         36
       ],
       "visible": false,
@@ -3304,9 +3304,9 @@
       "nombre": "Atajo_mensajes_automaticos_alternar",
       "etiqueta": "Activar o desactivar los mensajes automáticos: Ctrl+Alt+Mayús+A",
       "rect": [
-        246,
-        3586,
-        797,
+        242,
+        2996,
+        640,
         36
       ],
       "visible": false,
@@ -3332,9 +3332,9 @@
       "nombre": "Atajo_comandos_pausar",
       "etiqueta": "Pausar los comandos del chat: Ctrl+Alt+Mayús+C",
       "rect": [
-        246,
-        3634,
-        797,
+        242,
+        3034,
+        640,
         36
       ],
       "visible": false,
@@ -3360,9 +3360,9 @@
       "nombre": "Atajo_encuesta_cerrar",
       "etiqueta": "Cerrar la encuesta: Ctrl+Alt+Mayús+E",
       "rect": [
-        246,
-        3682,
-        797,
+        242,
+        3072,
+        640,
         36
       ],
       "visible": false,
@@ -3388,9 +3388,9 @@
       "nombre": "Atajo_pregunta_siguiente",
       "etiqueta": "Leer la siguiente pregunta: Ctrl+Alt+Mayús+R",
       "rect": [
-        246,
-        3730,
-        797,
+        242,
+        3110,
+        640,
         36
       ],
       "visible": false,
@@ -3416,9 +3416,9 @@
       "nombre": "Atajo_interaccion_estado",
       "etiqueta": "Estado de la interacción: Ctrl+Alt+Mayús+I",
       "rect": [
-        246,
-        3778,
-        797,
+        242,
+        3148,
+        640,
         36
       ],
       "visible": false,
@@ -3444,9 +3444,9 @@
       "nombre": "Atajo_diseno_volver_a_aplicar",
       "etiqueta": "Volver a aplicar el diseño: Ctrl+Alt+Mayús+D",
       "rect": [
-        246,
-        3826,
-        797,
+        242,
+        3186,
+        640,
         36
       ],
       "visible": false,
@@ -3472,8 +3472,8 @@
       "nombre": "Ventana y navegación (fijos)",
       "etiqueta": "Ventana y navegación (fijos)",
       "rect": [
-        246,
-        3882,
+        242,
+        3242,
         797,
         24
       ],
@@ -3500,9 +3500,9 @@
       "nombre": "Atajo_salir",
       "etiqueta": "Salir de la aplicación: Alt+F4 (fija)",
       "rect": [
-        246,
-        3910,
-        797,
+        242,
+        3270,
+        640,
         36
       ],
       "visible": false,
@@ -3528,9 +3528,9 @@
       "nombre": "Atajo_region_siguiente",
       "etiqueta": "Región siguiente: F6 (fija)",
       "rect": [
-        246,
-        3958,
-        797,
+        242,
+        3308,
+        640,
         36
       ],
       "visible": false,
@@ -3556,9 +3556,9 @@
       "nombre": "Atajo_region_anterior",
       "etiqueta": "Región anterior: Mayús+F6 (fija)",
       "rect": [
-        246,
-        4006,
-        797,
+        242,
+        3346,
+        640,
         36
       ],
       "visible": false,
@@ -3584,8 +3584,8 @@
       "nombre": "Recientes y filtro del chat (fijos)",
       "etiqueta": "Recientes y filtro del chat (fijos)",
       "rect": [
-        246,
-        4062,
+        242,
+        3402,
         797,
         24
       ],
@@ -3612,9 +3612,9 @@
       "nombre": "Atajo_chat_reciente_1",
       "etiqueta": "Leer el último mensaje del chat: Ctrl+Mayús+1 (fija)",
       "rect": [
-        246,
-        4090,
-        797,
+        242,
+        3430,
+        640,
         36
       ],
       "visible": false,
@@ -3640,9 +3640,9 @@
       "nombre": "Atajo_chat_reciente_2",
       "etiqueta": "Leer el mensaje 2 desde el final del chat: Ctrl+Mayús+2 (fija)",
       "rect": [
-        246,
-        4138,
-        797,
+        242,
+        3468,
+        640,
         36
       ],
       "visible": false,
@@ -3668,9 +3668,9 @@
       "nombre": "Atajo_chat_reciente_3",
       "etiqueta": "Leer el mensaje 3 desde el final del chat: Ctrl+Mayús+3 (fija)",
       "rect": [
-        246,
-        4186,
-        797,
+        242,
+        3506,
+        640,
         36
       ],
       "visible": false,
@@ -3696,9 +3696,9 @@
       "nombre": "Atajo_chat_reciente_4",
       "etiqueta": "Leer el mensaje 4 desde el final del chat: Ctrl+Mayús+4 (fija)",
       "rect": [
-        246,
-        4234,
-        797,
+        242,
+        3544,
+        640,
         36
       ],
       "visible": false,
@@ -3724,9 +3724,9 @@
       "nombre": "Atajo_chat_reciente_5",
       "etiqueta": "Leer el mensaje 5 desde el final del chat: Ctrl+Mayús+5 (fija)",
       "rect": [
-        246,
-        4282,
-        797,
+        242,
+        3582,
+        640,
         36
       ],
       "visible": false,
@@ -3752,9 +3752,9 @@
       "nombre": "Atajo_chat_reciente_6",
       "etiqueta": "Leer el mensaje 6 desde el final del chat: Ctrl+Mayús+6 (fija)",
       "rect": [
-        246,
-        4330,
-        797,
+        242,
+        3620,
+        640,
         36
       ],
       "visible": false,
@@ -3780,9 +3780,9 @@
       "nombre": "Atajo_chat_reciente_7",
       "etiqueta": "Leer el mensaje 7 desde el final del chat: Ctrl+Mayús+7 (fija)",
       "rect": [
-        246,
-        4378,
-        797,
+        242,
+        3658,
+        640,
         36
       ],
       "visible": false,
@@ -3808,9 +3808,9 @@
       "nombre": "Atajo_chat_reciente_8",
       "etiqueta": "Leer el mensaje 8 desde el final del chat: Ctrl+Mayús+8 (fija)",
       "rect": [
-        246,
-        4426,
-        797,
+        242,
+        3696,
+        640,
         36
       ],
       "visible": false,
@@ -3836,9 +3836,9 @@
       "nombre": "Atajo_chat_reciente_9",
       "etiqueta": "Leer el mensaje 9 desde el final del chat: Ctrl+Mayús+9 (fija)",
       "rect": [
-        246,
-        4474,
-        797,
+        242,
+        3734,
+        640,
         36
       ],
       "visible": false,
@@ -3864,9 +3864,9 @@
       "nombre": "Atajo_chat_reciente_10",
       "etiqueta": "Leer el mensaje 10 desde el final del chat: Ctrl+Mayús+0 (fija)",
       "rect": [
-        246,
-        4522,
-        797,
+        242,
+        3772,
+        640,
         36
       ],
       "visible": false,
@@ -3892,9 +3892,9 @@
       "nombre": "Atajo_chat_filtro_anterior",
       "etiqueta": "Filtro anterior del chat: Ctrl+Mayús+<tecla sc0c> (fija)",
       "rect": [
-        246,
-        4570,
-        797,
+        242,
+        3810,
+        640,
         36
       ],
       "visible": false,
@@ -3920,9 +3920,9 @@
       "nombre": "Atajo_chat_filtro_siguiente",
       "etiqueta": "Filtro siguiente del chat: Ctrl+Mayús+<tecla sc0d> (fija)",
       "rect": [
-        246,
-        4618,
-        797,
+        242,
+        3848,
+        640,
         36
       ],
       "visible": false,
@@ -3937,7 +3937,7 @@
         "peso": 700
       },
       "texto_px": [
-        316,
+        319,
         21
       ]
     },
@@ -3948,8 +3948,8 @@
       "nombre": "RestablecerAtajos",
       "etiqueta": "Restablecer atajos de fábrica",
       "rect": [
-        246,
-        4666,
+        242,
+        3896,
         235,
         36
       ],
@@ -3976,7 +3976,7 @@
       "nombre": "Atajos",
       "etiqueta": "Atajos",
       "rect": [
-        246,
+        242,
         8,
         71,
         35
@@ -4004,7 +4004,7 @@
       "nombre": "PagVoz",
       "etiqueta": "PagVoz",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -4032,7 +4032,7 @@
       "nombre": "staticText",
       "etiqueta": "Motor de voz:",
       "rect": [
-        246,
+        242,
         59,
         95,
         24
@@ -4060,7 +4060,7 @@
       "nombre": "Motor de voz",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         87,
         797,
         36
@@ -4088,7 +4088,7 @@
       "nombre": "staticText",
       "etiqueta": "Clave de ElevenLabs:",
       "rect": [
-        230,
+        226,
         0,
         149,
         24
@@ -4116,7 +4116,7 @@
       "nombre": "Clave de ElevenLabs",
       "etiqueta": "",
       "rect": [
-        230,
+        226,
         0,
         110,
         23
@@ -4144,7 +4144,7 @@
       "nombre": "Comprobar clave",
       "etiqueta": "Comprobar clave",
       "rect": [
-        230,
+        226,
         0,
         112,
         23
@@ -4172,7 +4172,7 @@
       "nombre": "staticText",
       "etiqueta": "Voz principal:",
       "rect": [
-        246,
+        242,
         135,
         94,
         24
@@ -4200,7 +4200,7 @@
       "nombre": "Voz principal",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         163,
         797,
         36
@@ -4228,7 +4228,7 @@
       "nombre": "Administrar voces…",
       "etiqueta": "Administrar voces…",
       "rect": [
-        246,
+        242,
         211,
         170,
         36
@@ -4256,7 +4256,7 @@
       "nombre": "staticText",
       "etiqueta": "Salida de audio de la voz (Phonon y Piper):",
       "rect": [
-        246,
+        242,
         259,
         296,
         24
@@ -4284,7 +4284,7 @@
       "nombre": "Salida de audio de la voz (Phonon y Piper)",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         287,
         797,
         36
@@ -4312,7 +4312,7 @@
       "nombre": "staticText",
       "etiqueta": "Velocidad:",
       "rect": [
-        246,
+        242,
         335,
         73,
         24
@@ -4340,7 +4340,7 @@
       "nombre": "Velocidad de la voz",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         363,
         280,
         30
@@ -4368,7 +4368,7 @@
       "nombre": "staticText",
       "etiqueta": "Volumen:",
       "rect": [
-        246,
+        242,
         405,
         67,
         24
@@ -4396,7 +4396,7 @@
       "nombre": "Volumen de la voz",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         433,
         280,
         30
@@ -4424,7 +4424,7 @@
       "nombre": "staticText",
       "etiqueta": "Tono:",
       "rect": [
-        246,
+        242,
         475,
         40,
         24
@@ -4452,7 +4452,7 @@
       "nombre": "Tono de la voz",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         503,
         280,
         30
@@ -4480,7 +4480,7 @@
       "nombre": "Probar voz",
       "etiqueta": "Probar voz",
       "rect": [
-        246,
+        242,
         545,
         104,
         36
@@ -4508,7 +4508,7 @@
       "nombre": "staticText",
       "etiqueta": "Límite de caracteres por sesión (0 sin límite):",
       "rect": [
-        230,
+        226,
         0,
         322,
         24
@@ -4536,7 +4536,7 @@
       "nombre": "Límite de caracteres de ElevenLabs",
       "etiqueta": "",
       "rect": [
-        227,
+        223,
         0,
         70,
         23
@@ -4564,7 +4564,7 @@
       "nombre": "Solo lo importante con ElevenLabs",
       "etiqueta": "Usar ElevenLabs solo con Super Chats, miembros, cofres, propietario y moderadores",
       "rect": [
-        230,
+        226,
         0,
         464,
         15
@@ -4592,7 +4592,7 @@
       "nombre": "staticText",
       "etiqueta": "Voz de Windows de respaldo:",
       "rect": [
-        230,
+        226,
         0,
         207,
         24
@@ -4620,7 +4620,7 @@
       "nombre": "Voz de Windows de respaldo",
       "etiqueta": "",
       "rect": [
-        230,
+        226,
         0,
         168,
         36
@@ -4648,7 +4648,7 @@
       "nombre": "Voz secundaria",
       "etiqueta": "Voz secundaria",
       "rect": [
-        246,
+        242,
         593,
         797,
         24
@@ -4676,7 +4676,7 @@
       "nombre": "staticText",
       "etiqueta": "Motor de voz:",
       "rect": [
-        246,
+        242,
         621,
         95,
         24
@@ -4704,7 +4704,7 @@
       "nombre": "Motor de la voz secundaria",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         649,
         797,
         36
@@ -4732,7 +4732,7 @@
       "nombre": "staticText",
       "etiqueta": "Voz:",
       "rect": [
-        246,
+        242,
         697,
         29,
         24
@@ -4760,7 +4760,7 @@
       "nombre": "Voz secundaria",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         725,
         797,
         36
@@ -4788,7 +4788,7 @@
       "nombre": "staticText",
       "etiqueta": "Velocidad:",
       "rect": [
-        246,
+        242,
         773,
         73,
         24
@@ -4816,7 +4816,7 @@
       "nombre": "Velocidad de la voz secundaria",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         801,
         280,
         30
@@ -4844,7 +4844,7 @@
       "nombre": "staticText",
       "etiqueta": "Volumen:",
       "rect": [
-        246,
+        242,
         843,
         67,
         24
@@ -4872,7 +4872,7 @@
       "nombre": "Volumen de la voz secundaria",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         871,
         280,
         30
@@ -4900,7 +4900,7 @@
       "nombre": "Probar voz secundaria",
       "etiqueta": "Probar voz secundaria",
       "rect": [
-        246,
+        242,
         913,
         187,
         36
@@ -4928,7 +4928,7 @@
       "nombre": "staticText",
       "etiqueta": "Voz de Windows de respaldo:",
       "rect": [
-        230,
+        226,
         0,
         207,
         24
@@ -4956,7 +4956,7 @@
       "nombre": "Voz de Windows de respaldo de la voz secundaria",
       "etiqueta": "",
       "rect": [
-        230,
+        226,
         0,
         108,
         36
@@ -4984,7 +4984,7 @@
       "nombre": "Voces",
       "etiqueta": "Voces",
       "rect": [
-        246,
+        242,
         8,
         68,
         35
@@ -5012,7 +5012,7 @@
       "nombre": "PagLectura",
       "etiqueta": "PagLectura",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -5040,7 +5040,7 @@
       "nombre": "Formato de lectura",
       "etiqueta": "Formato de lectura",
       "rect": [
-        246,
+        242,
         59,
         797,
         173
@@ -5068,7 +5068,7 @@
       "nombre": "radioButton",
       "etiqueta": "Nombre y mensaje",
       "rect": [
-        256,
+        252,
         81,
         174,
         30
@@ -5096,7 +5096,7 @@
       "nombre": "radioButton",
       "etiqueta": "Mensaje y después el nombre",
       "rect": [
-        256,
+        252,
         118,
         253,
         30
@@ -5124,7 +5124,7 @@
       "nombre": "radioButton",
       "etiqueta": "Solo el mensaje",
       "rect": [
-        256,
+        252,
         155,
         153,
         30
@@ -5152,7 +5152,7 @@
       "nombre": "radioButton",
       "etiqueta": "Solo el nombre",
       "rect": [
-        256,
+        252,
         192,
         148,
         30
@@ -5180,7 +5180,7 @@
       "nombre": "LimpiarEmojis",
       "etiqueta": "Omitir emojis en la lista y al leer",
       "rect": [
-        246,
+        242,
         244,
         797,
         30
@@ -5208,7 +5208,7 @@
       "nombre": "EliminarURLs",
       "etiqueta": "Omitir enlaces al leer",
       "rect": [
-        246,
+        242,
         286,
         797,
         30
@@ -5236,7 +5236,7 @@
       "nombre": "staticText",
       "etiqueta": "Longitud máxima del mensaje (caracteres):",
       "rect": [
-        246,
+        242,
         328,
         307,
         24
@@ -5264,7 +5264,7 @@
       "nombre": "Longitud máxima del mensaje",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         359,
         76,
         31
@@ -5292,7 +5292,7 @@
       "nombre": "staticText",
       "etiqueta": "Leer los mensajes recientes con:",
       "rect": [
-        246,
+        242,
         405,
         236,
         24
@@ -5320,7 +5320,7 @@
       "nombre": "Leer los mensajes recientes con",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         433,
         797,
         36
@@ -5348,7 +5348,7 @@
       "nombre": "LecturaAtajosGlobales",
       "etiqueta": "Usar atajos del chat en cualquier aplicación",
       "rect": [
-        246,
+        242,
         481,
         797,
         30
@@ -5376,7 +5376,7 @@
       "nombre": "Traducir chat",
       "etiqueta": "Traducir chat",
       "rect": [
-        246,
+        242,
         523,
         797,
         30
@@ -5404,7 +5404,7 @@
       "nombre": "staticText",
       "etiqueta": "Traducir:",
       "rect": [
-        246,
+        242,
         565,
         63,
         24
@@ -5432,7 +5432,7 @@
       "nombre": "Traducir",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         593,
         797,
         36
@@ -5460,7 +5460,7 @@
       "nombre": "staticText",
       "etiqueta": "Idioma original:",
       "rect": [
-        246,
+        242,
         641,
         111,
         24
@@ -5488,7 +5488,7 @@
       "nombre": "Idioma original",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         669,
         797,
         36
@@ -5516,7 +5516,7 @@
       "nombre": "staticText",
       "etiqueta": "Traducir al:",
       "rect": [
-        246,
+        242,
         717,
         79,
         24
@@ -5544,7 +5544,7 @@
       "nombre": "Traducir al",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         745,
         797,
         36
@@ -5572,7 +5572,7 @@
       "nombre": "Lectura",
       "etiqueta": "Lectura",
       "rect": [
-        246,
+        242,
         8,
         85,
         35
@@ -5600,7 +5600,7 @@
       "nombre": "PagCola",
       "etiqueta": "PagCola",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -5628,7 +5628,7 @@
       "nombre": "Estrategia de la cola",
       "etiqueta": "Estrategia de la cola",
       "rect": [
-        246,
+        242,
         59,
         363,
         99
@@ -5656,7 +5656,7 @@
       "nombre": "radioButton",
       "etiqueta": "Leer todos los mensajes",
       "rect": [
-        256,
+        252,
         81,
         215,
         30
@@ -5684,7 +5684,7 @@
       "nombre": "radioButton",
       "etiqueta": "Descartar los más antiguos si se acumulan",
       "rect": [
-        256,
+        252,
         118,
         343,
         30
@@ -5712,7 +5712,7 @@
       "nombre": "staticText",
       "etiqueta": "Tamaño máximo de la cola:",
       "rect": [
-        246,
+        242,
         170,
         193,
         24
@@ -5740,7 +5740,7 @@
       "nombre": "Tamaño máximo de la cola",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         201,
         76,
         31
@@ -5768,7 +5768,7 @@
       "nombre": "staticText",
       "etiqueta": "Leer solo el nombre desde esta cantidad de mensajes en cola:",
       "rect": [
-        246,
+        242,
         247,
         444,
         24
@@ -5796,7 +5796,7 @@
       "nombre": "Leer solo el nombre desde esta cantidad de mensajes en cola",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         278,
         76,
         31
@@ -5824,7 +5824,7 @@
       "nombre": "staticText",
       "etiqueta": "Con 0, esta opción queda desactivada.",
       "rect": [
-        246,
+        242,
         316,
         814,
         24
@@ -5852,7 +5852,7 @@
       "nombre": "Cola de lectura",
       "etiqueta": "Cola de lectura",
       "rect": [
-        246,
+        242,
         8,
         175,
         35
@@ -5880,7 +5880,7 @@
       "nombre": "PagEventos",
       "etiqueta": "PagEventos",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -5908,7 +5908,7 @@
       "nombre": "Eventos",
       "etiqueta": "",
       "rect": [
-        250,
+        246,
         63,
         806,
         108
@@ -5936,7 +5936,7 @@
       "nombre": "staticText",
       "etiqueta": "Aviso:",
       "rect": [
-        246,
+        242,
         193,
         42,
         24
@@ -5964,7 +5964,7 @@
       "nombre": "Aviso",
       "etiqueta": "",
       "rect": [
-        292,
+        288,
         187,
         768,
         31
@@ -5992,7 +5992,7 @@
       "nombre": "Agrupación",
       "etiqueta": "Agrupación",
       "rect": [
-        246,
+        242,
         243,
         814,
         24
@@ -6020,7 +6020,7 @@
       "nombre": "Agrupar entradas",
       "etiqueta": "Agrupar entradas",
       "rect": [
-        246,
+        242,
         271,
         814,
         30
@@ -6048,7 +6048,7 @@
       "nombre": "staticText",
       "etiqueta": "Agrupar entradas durante (segundos):",
       "rect": [
-        246,
+        242,
         319,
         274,
         24
@@ -6076,7 +6076,7 @@
       "nombre": "Agrupar entradas durante, en segundos",
       "etiqueta": "",
       "rect": [
-        534,
+        530,
         316,
         76,
         31
@@ -6104,7 +6104,7 @@
       "nombre": "Avisar al momento la primera entrada",
       "etiqueta": "Avisar al momento la primera entrada",
       "rect": [
-        246,
+        242,
         362,
         814,
         30
@@ -6132,7 +6132,7 @@
       "nombre": "Agrupar me gusta",
       "etiqueta": "Agrupar me gusta",
       "rect": [
-        246,
+        242,
         404,
         814,
         30
@@ -6160,7 +6160,7 @@
       "nombre": "staticText",
       "etiqueta": "Agrupar me gusta durante (segundos):",
       "rect": [
-        246,
+        242,
         452,
         274,
         24
@@ -6188,7 +6188,7 @@
       "nombre": "Agrupar me gusta durante, en segundos",
       "etiqueta": "",
       "rect": [
-        534,
+        530,
         449,
         76,
         31
@@ -6216,7 +6216,7 @@
       "nombre": "Varias plataformas",
       "etiqueta": "Varias plataformas",
       "rect": [
-        246,
+        242,
         503,
         814,
         24
@@ -6244,7 +6244,7 @@
       "nombre": "staticText",
       "etiqueta": "Sonido propio de cada plataforma:",
       "rect": [
-        246,
+        242,
         537,
         242,
         24
@@ -6272,7 +6272,7 @@
       "nombre": "Sonido propio de cada plataforma",
       "etiqueta": "",
       "rect": [
-        492,
+        488,
         531,
         568,
         31
@@ -6300,7 +6300,7 @@
       "nombre": "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats",
       "etiqueta": "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats",
       "rect": [
-        246,
+        242,
         579,
         814,
         30
@@ -6328,7 +6328,7 @@
       "nombre": "Eventos del directo",
       "etiqueta": "Eventos del directo",
       "rect": [
-        246,
+        242,
         8,
         222,
         35
@@ -6356,7 +6356,7 @@
       "nombre": "PagFiltros",
       "etiqueta": "PagFiltros",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -6384,7 +6384,7 @@
       "nombre": "staticText",
       "etiqueta": "Palabras silenciadas (separadas por comas):",
       "rect": [
-        246,
+        242,
         59,
         313,
         24
@@ -6412,7 +6412,7 @@
       "nombre": "Palabras silenciadas",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         94,
         794,
         22
@@ -6440,7 +6440,7 @@
       "nombre": "staticText",
       "etiqueta": "Usuarios silenciados (separados por comas):",
       "rect": [
-        246,
+        242,
         135,
         318,
         24
@@ -6468,7 +6468,7 @@
       "nombre": "Usuarios silenciados",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         170,
         794,
         22
@@ -6496,7 +6496,7 @@
       "nombre": "NotaFiltros",
       "etiqueta": "Estos filtros ocultan y no leen los mensajes que contengan esas palabras o de esos\nusuarios. Se aplican a partir del próximo mensaje.",
       "rect": [
-        246,
+        242,
         203,
         814,
         47
@@ -6524,7 +6524,7 @@
       "nombre": "Filtros",
       "etiqueta": "Filtros",
       "rect": [
-        246,
+        242,
         8,
         74,
         35
@@ -6552,7 +6552,7 @@
       "nombre": "PagEstado",
       "etiqueta": "PagEstado",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -6580,7 +6580,7 @@
       "nombre": "NotaEstado",
       "etiqueta": "Elige qué dice la tecla F2 (estado de sesión). Marca lo que quieras oír; por defecto, los\ndatos del vídeo y del chat. El orden en que se dice es fijo.",
       "rect": [
-        246,
+        242,
         59,
         607,
         47
@@ -6608,7 +6608,7 @@
       "nombre": "staticText",
       "etiqueta": "Lo que dice F2:",
       "rect": [
-        246,
+        242,
         118,
         109,
         24
@@ -6636,7 +6636,7 @@
       "nombre": "Lo que dice F2",
       "etiqueta": "",
       "rect": [
-        250,
+        246,
         150,
         806,
         455
@@ -6664,7 +6664,7 @@
       "nombre": "Estado (F2)",
       "etiqueta": "Estado (F2)",
       "rect": [
-        246,
+        242,
         8,
         129,
         35
@@ -6692,7 +6692,7 @@
       "nombre": "PagConexion",
       "etiqueta": "PagConexion",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -6720,7 +6720,7 @@
       "nombre": "Reconectar automáticamente",
       "etiqueta": "Reconectar automáticamente",
       "rect": [
-        246,
+        242,
         59,
         249,
         30
@@ -6748,7 +6748,7 @@
       "nombre": "staticText",
       "etiqueta": "Espera máxima entre intentos, en segundos:",
       "rect": [
-        246,
+        242,
         101,
         316,
         24
@@ -6776,7 +6776,7 @@
       "nombre": "Espera máxima entre intentos, en segundos",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         132,
         76,
         31
@@ -6804,7 +6804,7 @@
       "nombre": "staticText",
       "etiqueta": "Número máximo de intentos:",
       "rect": [
-        246,
+        242,
         178,
         207,
         24
@@ -6832,7 +6832,7 @@
       "nombre": "Número máximo de intentos",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         209,
         76,
         31
@@ -6860,7 +6860,7 @@
       "nombre": "Conexión",
       "etiqueta": "Conexión",
       "rect": [
-        246,
+        242,
         8,
         107,
         35
@@ -6888,7 +6888,7 @@
       "nombre": "PagApi",
       "etiqueta": "PagApi",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -6916,7 +6916,7 @@
       "nombre": "IntroApi",
       "etiqueta": "La clave de API permite leer comentarios sin iniciar sesión. Con la sesión iniciada\ntambién se puede moderar el chat, enviar mensajes y comentar.",
       "rect": [
-        246,
+        242,
         59,
         814,
         47
@@ -6944,7 +6944,7 @@
       "nombre": "staticText",
       "etiqueta": "Clave de API:",
       "rect": [
-        246,
+        242,
         118,
         93,
         24
@@ -6972,7 +6972,7 @@
       "nombre": "Clave de API de YouTube",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         153,
         794,
         22
@@ -7000,7 +7000,7 @@
       "nombre": "staticText",
       "etiqueta": "ID de cliente OAuth:",
       "rect": [
-        246,
+        242,
         194,
         143,
         24
@@ -7028,7 +7028,7 @@
       "nombre": "ID de cliente OAuth",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         229,
         794,
         22
@@ -7056,7 +7056,7 @@
       "nombre": "staticText",
       "etiqueta": "Secreto de cliente OAuth:",
       "rect": [
-        246,
+        242,
         270,
         181,
         24
@@ -7084,7 +7084,7 @@
       "nombre": "Secreto de cliente OAuth",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         305,
         794,
         22
@@ -7112,7 +7112,7 @@
       "nombre": "EstadoSesion",
       "etiqueta": "Estado: sin sesión. Solo lectura de comentarios (si hay clave de API).",
       "rect": [
-        246,
+        242,
         338,
         814,
         24
@@ -7140,7 +7140,7 @@
       "nombre": "GuardarClaves",
       "etiqueta": "Guardar claves",
       "rect": [
-        246,
+        242,
         374,
         134,
         36
@@ -7168,9 +7168,9 @@
       "nombre": "IniciarSesion",
       "etiqueta": "Iniciar sesión",
       "rect": [
-        388,
+        384,
         374,
-        126,
+        127,
         36
       ],
       "visible": false,
@@ -7196,9 +7196,9 @@
       "nombre": "CerrarSesion",
       "etiqueta": "Cerrar sesión (no hay sesión iniciada)",
       "rect": [
-        522,
+        519,
         374,
-        300,
+        124,
         36
       ],
       "visible": false,
@@ -7213,7 +7213,7 @@
         "peso": 700
       },
       "texto_px": [
-        273,
+        96,
         21
       ]
     },
@@ -7224,7 +7224,7 @@
       "nombre": "AbrirGuia",
       "etiqueta": "Abrir guía",
       "rect": [
-        830,
+        651,
         374,
         99,
         36
@@ -7252,7 +7252,7 @@
       "nombre": "YouTube",
       "etiqueta": "YouTube",
       "rect": [
-        246,
+        242,
         8,
         102,
         35
@@ -7280,7 +7280,7 @@
       "nombre": "PagTikTok",
       "etiqueta": "PagTikTok",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -7308,7 +7308,7 @@
       "nombre": "IntroTikTok",
       "etiqueta": "Con la sesión iniciada puedes escribir en el chat de los directos de TikTok. Se inicia\nuna vez, en una ventana de Microsoft Edge que usa solo Guyrapu.",
       "rect": [
-        246,
+        242,
         59,
         814,
         47
@@ -7336,7 +7336,7 @@
       "nombre": "EstadoSesionTikTok",
       "etiqueta": "Estado: sin sesión.",
       "rect": [
-        246,
+        242,
         110,
         814,
         24
@@ -7364,9 +7364,9 @@
       "nombre": "Iniciar sesión",
       "etiqueta": "Iniciar sesión",
       "rect": [
-        246,
+        242,
         146,
-        126,
+        127,
         36
       ],
       "visible": true,
@@ -7392,9 +7392,9 @@
       "nombre": "Cerrar sesión (no hay sesión iniciada)",
       "etiqueta": "Cerrar sesión (no hay sesión iniciada)",
       "rect": [
-        380,
+        377,
         146,
-        300,
+        124,
         36
       ],
       "visible": true,
@@ -7409,7 +7409,7 @@
         "peso": 700
       },
       "texto_px": [
-        273,
+        96,
         21
       ]
     },
@@ -7420,7 +7420,7 @@
       "nombre": "TikTok",
       "etiqueta": "TikTok",
       "rect": [
-        246,
+        242,
         8,
         78,
         35
@@ -7448,7 +7448,7 @@
       "nombre": "PagIA",
       "etiqueta": "PagIA",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -7476,7 +7476,7 @@
       "nombre": "staticText",
       "etiqueta": "Proveedor:",
       "rect": [
-        246,
+        242,
         59,
         77,
         24
@@ -7504,7 +7504,7 @@
       "nombre": "ProveedorIA",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         87,
         797,
         36
@@ -7532,7 +7532,7 @@
       "nombre": "staticText",
       "etiqueta": "Dirección del servicio:",
       "rect": [
-        230,
+        226,
         0,
         157,
         24
@@ -7560,7 +7560,7 @@
       "nombre": "DireccionIA",
       "etiqueta": "",
       "rect": [
-        230,
+        226,
         0,
         110,
         23
@@ -7588,7 +7588,7 @@
       "nombre": "staticText",
       "etiqueta": "Clave:",
       "rect": [
-        246,
+        242,
         135,
         42,
         24
@@ -7616,7 +7616,7 @@
       "nombre": "EstadoClaveIA",
       "etiqueta": "",
       "rect": [
-        230,
+        226,
         0,
         127,
         38
@@ -7644,7 +7644,7 @@
       "nombre": "ClaveIA",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         170,
         777,
         22
@@ -7672,7 +7672,7 @@
       "nombre": "GuardarClaveIA",
       "etiqueta": "Guardar clave",
       "rect": [
-        246,
+        242,
         211,
         126,
         36
@@ -7700,7 +7700,7 @@
       "nombre": "NuevaClaveIA",
       "etiqueta": "Escribir una clave nueva",
       "rect": [
-        230,
+        226,
         0,
         147,
         23
@@ -7728,7 +7728,7 @@
       "nombre": "BorrarClaveIA",
       "etiqueta": "Eliminar clave guardada",
       "rect": [
-        230,
+        226,
         0,
         147,
         23
@@ -7756,7 +7756,7 @@
       "nombre": "Comprobar clave",
       "etiqueta": "Comprobar clave",
       "rect": [
-        378,
+        374,
         211,
         148,
         36
@@ -7784,7 +7784,7 @@
       "nombre": "staticText",
       "etiqueta": "Modelo:",
       "rect": [
-        246,
+        242,
         259,
         57,
         24
@@ -7812,7 +7812,7 @@
       "nombre": "ModeloIA",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         287,
         568,
         36
@@ -7840,7 +7840,7 @@
       "nombre": "SoloGratuitosIA",
       "etiqueta": "Solo gratuitos",
       "rect": [
-        230,
+        226,
         0,
         95,
         15
@@ -7868,7 +7868,7 @@
       "nombre": "ActualizarModelosIA",
       "etiqueta": "Actualizar lista de modelos",
       "rect": [
-        818,
+        814,
         287,
         225,
         36
@@ -7896,7 +7896,7 @@
       "nombre": "staticText",
       "etiqueta": "Otro modelo:",
       "rect": [
-        246,
+        242,
         335,
         93,
         24
@@ -7924,7 +7924,7 @@
       "nombre": "OtroModeloIA",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         370,
         777,
         22
@@ -7952,7 +7952,7 @@
       "nombre": "AvisoModeloIA",
       "etiqueta": "",
       "rect": [
-        230,
+        226,
         0,
         1,
         24
@@ -7980,7 +7980,7 @@
       "nombre": "staticText",
       "etiqueta": "Instrucción para las capturas:",
       "rect": [
-        246,
+        242,
         411,
         209,
         24
@@ -8008,7 +8008,7 @@
       "nombre": "PreguntaIA",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         446,
         777,
         96
@@ -8036,7 +8036,7 @@
       "nombre": "RestablecerPreguntaIA",
       "etiqueta": "Restablecer instrucción",
       "rect": [
-        246,
+        242,
         561,
         198,
         36
@@ -8064,7 +8064,7 @@
       "nombre": "staticText",
       "etiqueta": "Extensión de la respuesta:",
       "rect": [
-        246,
+        242,
         609,
         187,
         24
@@ -8092,7 +8092,7 @@
       "nombre": "LargoIA",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         637,
         797,
         36
@@ -8120,7 +8120,7 @@
       "nombre": "staticText",
       "etiqueta": "Tiempo de espera en segundos:",
       "rect": [
-        246,
+        242,
         685,
         229,
         24
@@ -8148,7 +8148,7 @@
       "nombre": "TiempoIA",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         716,
         76,
         31
@@ -8176,7 +8176,7 @@
       "nombre": "DecirAnalizandoIA",
       "etiqueta": "Anunciar «Analizando» mientras espera",
       "rect": [
-        246,
+        242,
         762,
         797,
         30
@@ -8204,7 +8204,7 @@
       "nombre": "Inteligencia artificial",
       "etiqueta": "Inteligencia artificial",
       "rect": [
-        246,
+        242,
         8,
         239,
         35
@@ -8232,7 +8232,7 @@
       "nombre": "PagMCP",
       "etiqueta": "PagMCP",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -8260,7 +8260,7 @@
       "nombre": "Permitir que una aplicación de IA de este equipo use Guyrapu",
       "etiqueta": "Permitir que una aplicación de IA de este equipo use Guyrapu",
       "rect": [
-        246,
+        242,
         59,
         814,
         30
@@ -8288,7 +8288,7 @@
       "nombre": "Solo mirar: la aplicación de IA no puede cambiar nada",
       "etiqueta": "Solo mirar: la aplicación de IA no puede cambiar nada",
       "rect": [
-        230,
+        226,
         0,
         306,
         15
@@ -8316,7 +8316,7 @@
       "nombre": "staticText",
       "etiqueta": "Avisar los cambios de la aplicación de IA:",
       "rect": [
-        230,
+        226,
         0,
         291,
         24
@@ -8344,7 +8344,7 @@
       "nombre": "Avisar los cambios de la aplicación de IA",
       "etiqueta": "",
       "rect": [
-        230,
+        226,
         0,
         127,
         36
@@ -8372,7 +8372,7 @@
       "nombre": "Agregar fuentes y cambiar lo que capturan mientras transmites",
       "etiqueta": "Agregar fuentes y cambiar lo que capturan mientras transmites",
       "rect": [
-        230,
+        226,
         0,
         354,
         15
@@ -8400,7 +8400,7 @@
       "nombre": "staticText",
       "etiqueta": "Aplicación de IA:",
       "rect": [
-        246,
+        242,
         101,
         119,
         24
@@ -8428,7 +8428,7 @@
       "nombre": "Aplicación de IA",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         129,
         814,
         36
@@ -8456,7 +8456,7 @@
       "nombre": "Copiar configuración",
       "etiqueta": "Copiar configuración",
       "rect": [
-        246,
+        242,
         177,
         178,
         36
@@ -8484,7 +8484,7 @@
       "nombre": "Abrir registro de pedidos",
       "etiqueta": "Abrir registro de pedidos",
       "rect": [
-        430,
+        426,
         177,
         209,
         36
@@ -8512,7 +8512,7 @@
       "nombre": "Aplicaciones de IA",
       "etiqueta": "Aplicaciones de IA",
       "rect": [
-        246,
+        242,
         8,
         214,
         35
@@ -8540,7 +8540,7 @@
       "nombre": "PagTransmision",
       "etiqueta": "PagTransmision",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -8568,7 +8568,7 @@
       "nombre": "AvisarSobrecargaObs",
       "etiqueta": "Avisar si OBS se sobrecarga",
       "rect": [
-        246,
+        242,
         59,
         797,
         30
@@ -8596,7 +8596,7 @@
       "nombre": "TituloEstadoObs",
       "etiqueta": "Mostrar en el título de la ventana si se transmite o se graba",
       "rect": [
-        246,
+        242,
         101,
         797,
         30
@@ -8624,7 +8624,7 @@
       "nombre": "staticText",
       "etiqueta": "Perfil para transmitir en horizontal:",
       "rect": [
-        246,
+        242,
         143,
         245,
         24
@@ -8652,7 +8652,7 @@
       "nombre": "Perfil para transmitir en horizontal",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         171,
         797,
         36
@@ -8680,7 +8680,7 @@
       "nombre": "staticText",
       "etiqueta": "Perfil para transmitir en vertical:",
       "rect": [
-        246,
+        242,
         219,
         226,
         24
@@ -8708,7 +8708,7 @@
       "nombre": "Perfil para transmitir en vertical",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         247,
         797,
         36
@@ -8736,7 +8736,7 @@
       "nombre": "staticText",
       "etiqueta": "Perfil para grabar:",
       "rect": [
-        246,
+        242,
         295,
         126,
         24
@@ -8764,7 +8764,7 @@
       "nombre": "Perfil para grabar",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         323,
         797,
         36
@@ -8792,7 +8792,7 @@
       "nombre": "staticText",
       "etiqueta": "Clips:",
       "rect": [
-        246,
+        242,
         371,
         39,
         24
@@ -8820,7 +8820,7 @@
       "nombre": "Clips",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         399,
         797,
         36
@@ -8848,7 +8848,7 @@
       "nombre": "Permitir !clip en el chat",
       "etiqueta": "Permitir !clip en el chat",
       "rect": [
-        246,
+        242,
         447,
         797,
         30
@@ -8876,7 +8876,7 @@
       "nombre": "Captura de ventana que sigue la ventana activa",
       "etiqueta": "Captura de ventana que sigue la ventana activa",
       "rect": [
-        246,
+        242,
         489,
         797,
         30
@@ -8904,7 +8904,7 @@
       "nombre": "Mantener diseño de la escena al aire",
       "etiqueta": "Mantener diseño de la escena al aire",
       "rect": [
-        246,
+        242,
         531,
         797,
         30
@@ -8932,7 +8932,7 @@
       "nombre": "staticText",
       "etiqueta": "Espera entre clips del chat (minutos):",
       "rect": [
-        246,
+        242,
         573,
         264,
         24
@@ -8960,7 +8960,7 @@
       "nombre": "Espera entre clips del chat",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         604,
         76,
         31
@@ -8988,7 +8988,7 @@
       "nombre": "staticText",
       "etiqueta": "Puerto del chat en el vídeo:",
       "rect": [
-        246,
+        242,
         650,
         192,
         24
@@ -9016,7 +9016,7 @@
       "nombre": "Puerto del chat en el vídeo",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         681,
         76,
         31
@@ -9044,7 +9044,7 @@
       "nombre": "staticText",
       "etiqueta": "Diseño del chat en el vídeo:",
       "rect": [
-        246,
+        242,
         727,
         195,
         24
@@ -9072,7 +9072,7 @@
       "nombre": "Diseño del chat en el vídeo",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         755,
         797,
         36
@@ -9100,7 +9100,7 @@
       "nombre": "staticText",
       "etiqueta": "Aspecto para el público:",
       "rect": [
-        246,
+        242,
         803,
         170,
         24
@@ -9128,7 +9128,7 @@
       "nombre": "Aspecto para el público",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         838,
         777,
         238
@@ -9156,7 +9156,7 @@
       "nombre": "Cambiar nombre del diseño propio",
       "etiqueta": "Cambiar nombre del diseño propio",
       "rect": [
-        246,
+        242,
         1095,
         277,
         36
@@ -9184,7 +9184,7 @@
       "nombre": "Eliminar diseño propio",
       "etiqueta": "Eliminar diseño propio",
       "rect": [
-        246,
+        242,
         1143,
         192,
         36
@@ -9212,7 +9212,7 @@
       "nombre": "Activar servidor WebSocket de OBS",
       "etiqueta": "Activar servidor WebSocket de OBS",
       "rect": [
-        246,
+        242,
         1191,
         282,
         36
@@ -9240,7 +9240,7 @@
       "nombre": "OBS",
       "etiqueta": "OBS",
       "rect": [
-        246,
+        242,
         8,
         49,
         35
@@ -9268,7 +9268,7 @@
       "nombre": "PagCamara",
       "etiqueta": "PagCamara",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -9296,7 +9296,7 @@
       "nombre": "AvisarEncuadre",
       "etiqueta": "Avisar si el rostro queda fuera del encuadre",
       "rect": [
-        246,
+        242,
         59,
         814,
         30
@@ -9324,7 +9324,7 @@
       "nombre": "staticText",
       "etiqueta": "Cámara de OBS:",
       "rect": [
-        246,
+        242,
         101,
         114,
         24
@@ -9352,7 +9352,7 @@
       "nombre": "Cámara de OBS",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         129,
         814,
         36
@@ -9380,7 +9380,7 @@
       "nombre": "InvertirCamara",
       "etiqueta": "Invertir izquierda y derecha",
       "rect": [
-        246,
+        242,
         177,
         814,
         30
@@ -9408,7 +9408,7 @@
       "nombre": "staticText",
       "etiqueta": "Sonido de la guía:",
       "rect": [
-        246,
+        242,
         219,
         125,
         24
@@ -9436,7 +9436,7 @@
       "nombre": "Sonido de la guía",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         247,
         814,
         36
@@ -9464,7 +9464,7 @@
       "nombre": "CamaraAtajosGlobales",
       "etiqueta": "Usar atajos de cámara en cualquier aplicación",
       "rect": [
-        246,
+        242,
         295,
         814,
         30
@@ -9492,7 +9492,7 @@
       "nombre": "EscenaAtajosGlobales",
       "etiqueta": "Describir la escena y consultar a la IA en cualquier aplicación",
       "rect": [
-        246,
+        242,
         337,
         814,
         30
@@ -9520,7 +9520,7 @@
       "nombre": "Cámara",
       "etiqueta": "Cámara",
       "rect": [
-        246,
+        242,
         8,
         86,
         35
@@ -9548,7 +9548,7 @@
       "nombre": "PagReproductor",
       "etiqueta": "PagReproductor",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -9576,7 +9576,7 @@
       "nombre": "Reproducir audio automáticamente al conectar",
       "etiqueta": "Reproducir audio automáticamente al conectar",
       "rect": [
-        246,
+        242,
         59,
         372,
         30
@@ -9604,7 +9604,7 @@
       "nombre": "Reproducir solo el audio, sin imagen",
       "etiqueta": "Reproducir solo el audio, sin imagen",
       "rect": [
-        246,
+        242,
         101,
         298,
         30
@@ -9632,7 +9632,7 @@
       "nombre": "Mostrar botones del reproductor",
       "etiqueta": "Mostrar botones del reproductor",
       "rect": [
-        246,
+        242,
         143,
         272,
         30
@@ -9660,7 +9660,7 @@
       "nombre": "staticText",
       "etiqueta": "Tamaño máximo de la caché de vídeo, en megabytes:",
       "rect": [
-        246,
+        242,
         185,
         377,
         24
@@ -9688,7 +9688,7 @@
       "nombre": "Tamaño máximo de la caché de vídeo, en megabytes",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         216,
         76,
         31
@@ -9716,7 +9716,7 @@
       "nombre": "Reproductor",
       "etiqueta": "Reproductor",
       "rect": [
-        246,
+        242,
         8,
         140,
         35
@@ -9744,7 +9744,7 @@
       "nombre": "PagMusica",
       "etiqueta": "PagMusica",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -9772,7 +9772,7 @@
       "nombre": "staticText",
       "etiqueta": "Carpeta de música:",
       "rect": [
-        246,
+        242,
         59,
         136,
         24
@@ -9800,7 +9800,7 @@
       "nombre": "Carpeta de música",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         87,
         797,
         36
@@ -9828,7 +9828,7 @@
       "nombre": "Carpeta de música",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         94,
         667,
         22
@@ -9856,7 +9856,7 @@
       "nombre": "Examinar…",
       "etiqueta": "Examinar…",
       "rect": [
-        938,
+        934,
         87,
         105,
         36
@@ -9884,7 +9884,7 @@
       "nombre": "MusicaAleatorio",
       "etiqueta": "Orden aleatorio",
       "rect": [
-        246,
+        242,
         135,
         797,
         30
@@ -9912,7 +9912,7 @@
       "nombre": "staticText",
       "etiqueta": "Repetir:",
       "rect": [
-        246,
+        242,
         177,
         56,
         24
@@ -9940,7 +9940,7 @@
       "nombre": "Repetir la música",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         205,
         797,
         36
@@ -9968,7 +9968,7 @@
       "nombre": "MusicaRetomar",
       "etiqueta": "Recordar última lista al abrir",
       "rect": [
-        246,
+        242,
         253,
         797,
         30
@@ -9996,7 +9996,7 @@
       "nombre": "staticText",
       "etiqueta": "Fundido entre canciones, en segundos:",
       "rect": [
-        246,
+        242,
         295,
         279,
         24
@@ -10024,7 +10024,7 @@
       "nombre": "Fundido entre canciones, en segundos",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         326,
         76,
         31
@@ -10052,7 +10052,7 @@
       "nombre": "staticText",
       "etiqueta": "Anunciar al cambiar de canción:",
       "rect": [
-        246,
+        242,
         372,
         225,
         24
@@ -10080,7 +10080,7 @@
       "nombre": "Anunciar al cambiar de canción",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         400,
         797,
         36
@@ -10108,7 +10108,7 @@
       "nombre": "MusicaDecirPausa",
       "etiqueta": "Anunciar pausa, reanudación y vuelta al comienzo",
       "rect": [
-        246,
+        242,
         448,
         797,
         30
@@ -10136,7 +10136,7 @@
       "nombre": "staticText",
       "etiqueta": "Volumen de la música:",
       "rect": [
-        246,
+        242,
         490,
         160,
         24
@@ -10164,7 +10164,7 @@
       "nombre": "Volumen de la música",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         518,
         280,
         30
@@ -10192,7 +10192,7 @@
       "nombre": "Igualar volumen de las canciones",
       "etiqueta": "Igualar volumen de las canciones",
       "rect": [
-        246,
+        242,
         560,
         394,
         30
@@ -10220,7 +10220,7 @@
       "nombre": "Preguntar al abrir Música si igualar el volumen",
       "etiqueta": "Preguntar al abrir Música si igualar el volumen",
       "rect": [
-        648,
+        644,
         560,
         394,
         30
@@ -10248,7 +10248,7 @@
       "nombre": "staticText",
       "etiqueta": "Volumen de la música al bajarla:",
       "rect": [
-        246,
+        242,
         602,
         227,
         24
@@ -10276,7 +10276,7 @@
       "nombre": "Volumen de la música al bajarla",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         630,
         280,
         30
@@ -10304,7 +10304,7 @@
       "nombre": "Bajar música mientras habla la voz",
       "etiqueta": "Bajar música mientras habla la voz",
       "rect": [
-        246,
+        242,
         672,
         394,
         30
@@ -10332,7 +10332,7 @@
       "nombre": "Bajar música mientras suena un medio",
       "etiqueta": "Bajar música mientras suena un medio",
       "rect": [
-        648,
+        644,
         672,
         394,
         30
@@ -10360,7 +10360,7 @@
       "nombre": "staticText",
       "etiqueta": "Salida de audio de la música:",
       "rect": [
-        246,
+        242,
         714,
         204,
         24
@@ -10388,7 +10388,7 @@
       "nombre": "Salida de audio de la música",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         742,
         797,
         36
@@ -10416,7 +10416,7 @@
       "nombre": "Buscar salidas de audio",
       "etiqueta": "Buscar salidas de audio",
       "rect": [
-        246,
+        242,
         790,
         199,
         36
@@ -10444,7 +10444,7 @@
       "nombre": "MusicaAtajosGlobales",
       "etiqueta": "Usar atajos de música en cualquier aplicación",
       "rect": [
-        246,
+        242,
         838,
         394,
         30
@@ -10472,7 +10472,7 @@
       "nombre": "Usar teclas multimedia del teclado",
       "etiqueta": "Usar teclas multimedia del teclado",
       "rect": [
-        648,
+        644,
         838,
         394,
         30
@@ -10500,7 +10500,7 @@
       "nombre": "Pedidos del público",
       "etiqueta": "Pedidos del público",
       "rect": [
-        246,
+        242,
         888,
         797,
         24
@@ -10528,7 +10528,7 @@
       "nombre": "staticText",
       "etiqueta": "Reproducir pedidos:",
       "rect": [
-        246,
+        242,
         916,
         144,
         24
@@ -10556,7 +10556,7 @@
       "nombre": "Reproducir pedidos",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         944,
         797,
         36
@@ -10584,7 +10584,7 @@
       "nombre": "staticText",
       "etiqueta": "Duración máxima de un pedido (minutos):",
       "rect": [
-        246,
+        242,
         992,
         297,
         24
@@ -10612,7 +10612,7 @@
       "nombre": "Duración máxima de un pedido, en minutos",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         1023,
         76,
         31
@@ -10640,7 +10640,7 @@
       "nombre": "staticText",
       "etiqueta": "Pedidos pendientes por persona:",
       "rect": [
-        246,
+        242,
         1069,
         235,
         24
@@ -10668,7 +10668,7 @@
       "nombre": "Pedidos pendientes por persona",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         1100,
         76,
         31
@@ -10696,7 +10696,7 @@
       "nombre": "staticText",
       "etiqueta": "Pedidos pendientes en total:",
       "rect": [
-        246,
+        242,
         1146,
         202,
         24
@@ -10724,7 +10724,7 @@
       "nombre": "Pedidos pendientes en total",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         1177,
         76,
         31
@@ -10752,7 +10752,7 @@
       "nombre": "Responder en el chat cuando un pedido no se agrega",
       "etiqueta": "Responder en el chat cuando un pedido no se agrega",
       "rect": [
-        246,
+        242,
         1223,
         797,
         30
@@ -10780,7 +10780,7 @@
       "nombre": "Rechazar temas con palabras bloqueadas",
       "etiqueta": "Rechazar temas con palabras bloqueadas",
       "rect": [
-        246,
+        242,
         1265,
         797,
         30
@@ -10808,7 +10808,7 @@
       "nombre": "Música",
       "etiqueta": "Música",
       "rect": [
-        246,
+        242,
         8,
         80,
         35
@@ -10836,7 +10836,7 @@
       "nombre": "PagDescargas",
       "etiqueta": "PagDescargas",
       "rect": [
-        230,
+        226,
         0,
         846,
         625
@@ -10864,7 +10864,7 @@
       "nombre": "staticText",
       "etiqueta": "Carpeta de descargas:",
       "rect": [
-        246,
+        242,
         59,
         158,
         24
@@ -10892,7 +10892,7 @@
       "nombre": "Carpeta de descargas",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         87,
         814,
         36
@@ -10920,7 +10920,7 @@
       "nombre": "Carpeta de descargas",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         94,
         684,
         22
@@ -10948,7 +10948,7 @@
       "nombre": "Examinar…",
       "etiqueta": "Examinar…",
       "rect": [
-        955,
+        951,
         87,
         105,
         36
@@ -10976,7 +10976,7 @@
       "nombre": "DescargasNumerar",
       "etiqueta": "Numerar archivos de listas",
       "rect": [
-        246,
+        242,
         135,
         403,
         30
@@ -11004,7 +11004,7 @@
       "nombre": "DescargasCarpetaLista",
       "etiqueta": "Carpeta propia para cada lista",
       "rect": [
-        657,
+        653,
         135,
         403,
         30
@@ -11032,7 +11032,7 @@
       "nombre": "DescargasPreguntarAlTerminar",
       "etiqueta": "Preguntar si se abre la carpeta al terminar la cola",
       "rect": [
-        246,
+        242,
         173,
         403,
         30
@@ -11060,7 +11060,7 @@
       "nombre": "DescargasAnunciarProgreso",
       "etiqueta": "Anunciar progreso de las descargas",
       "rect": [
-        246,
+        242,
         215,
         814,
         30
@@ -11088,7 +11088,7 @@
       "nombre": "staticText",
       "etiqueta": "Nombre de los archivos:",
       "rect": [
-        246,
+        242,
         257,
         172,
         24
@@ -11116,7 +11116,7 @@
       "nombre": "Nombre de los archivos",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         285,
         814,
         36
@@ -11144,7 +11144,7 @@
       "nombre": "staticText",
       "etiqueta": "Descargas simultáneas:",
       "rect": [
-        246,
+        242,
         333,
         169,
         24
@@ -11172,7 +11172,7 @@
       "nombre": "Descargas simultáneas",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         364,
         76,
         31
@@ -11200,7 +11200,7 @@
       "nombre": "staticText",
       "etiqueta": "Límite de velocidad en MB/s, 0 sin límite:",
       "rect": [
-        246,
+        242,
         410,
         291,
         24
@@ -11228,7 +11228,7 @@
       "nombre": "Límite de velocidad en MB/s",
       "etiqueta": "",
       "rect": [
-        256,
+        252,
         441,
         76,
         31
@@ -11256,7 +11256,7 @@
       "nombre": "staticText",
       "etiqueta": "Canal de actualización de yt-dlp:",
       "rect": [
-        246,
+        242,
         487,
         226,
         24
@@ -11284,7 +11284,7 @@
       "nombre": "Canal de actualización de yt-dlp",
       "etiqueta": "",
       "rect": [
-        246,
+        242,
         515,
         814,
         36
@@ -11312,7 +11312,7 @@
       "nombre": "Descargas",
       "etiqueta": "Descargas",
       "rect": [
-        246,
+        242,
         8,
         117,
         35
@@ -11340,7 +11340,7 @@
       "nombre": "GuardarPreferencias",
       "etiqueta": "Guardar",
       "rect": [
-        885,
+        877,
         635,
         84,
         36
@@ -11368,7 +11368,7 @@
       "nombre": "CancelarPreferencias",
       "etiqueta": "Cancelar",
       "rect": [
-        975,
+        967,
         635,
         89,
         36
@@ -11387,6 +11387,34 @@
       "texto_px": [
         62,
         21
+      ]
+    },
+    {
+      "id": -31590,
+      "padre": -31993,
+      "clase": "wxPanel",
+      "nombre": "PieDeColumna",
+      "etiqueta": "PieDeColumna",
+      "rect": [
+        0,
+        625,
+        221,
+        56
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#000000",
+      "bg": "#0A3634",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        90,
+        19
       ]
     }
   ],

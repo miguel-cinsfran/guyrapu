@@ -91,7 +91,7 @@
       ],
       "visible": true,
       "habilitado": true,
-      "enfocable": true,
+      "enfocable": false,
       "fg": "#16211F",
       "bg": "#FFFFFF",
       "fuente": {

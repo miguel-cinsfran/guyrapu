@@ -57,9 +57,9 @@
       "etiqueta": "",
       "rect": [
         0,
-        10,
+        0,
         904,
-        519
+        529
       ],
       "visible": true,
       "habilitado": true,
@@ -85,9 +85,9 @@
       "etiqueta": "",
       "rect": [
         0,
-        10,
+        0,
         229,
-        519
+        529
       ],
       "visible": true,
       "habilitado": true,
@@ -113,9 +113,9 @@
       "etiqueta": "PanelMensajesAutomaticos",
       "rect": [
         234,
-        10,
+        0,
         670,
-        519
+        529
       ],
       "visible": true,
       "habilitado": true,
@@ -141,7 +141,7 @@
       "etiqueta": "Los mensajes automáticos se muestran a intervalos en el chat del directo, en el vídeo\no en los dos. Para el chat se necesita la sesión de Google iniciada y un directo de\nYouTube conectado. El intervalo mínimo es de 5 minutos y cada mensaje admite 200\ncaracteres. YouTube suele bloquear los enlaces en el chat: escribe el nombre de\nusuario en lugar del enlace completo.",
       "rect": [
         250,
-        26,
+        16,
         606,
         116
       ],
@@ -169,7 +169,7 @@
       "etiqueta": "Activar mensajes automáticos",
       "rect": [
         250,
-        154,
+        144,
         252,
         30
       ],
@@ -197,7 +197,7 @@
       "etiqueta": "Lista de mensajes:",
       "rect": [
         250,
-        196,
+        186,
         133,
         24
       ],
@@ -225,9 +225,9 @@
       "etiqueta": "",
       "rect": [
         254,
-        228,
+        218,
         630,
-        233
+        243
       ],
       "visible": true,
       "habilitado": true,
@@ -393,9 +393,9 @@
       "etiqueta": "PanelComandos",
       "rect": [
         234,
-        10,
+        0,
         670,
-        519
+        529
       ],
       "visible": false,
       "habilitado": true,
@@ -421,7 +421,7 @@
       "etiqueta": "Lista de comandos:",
       "rect": [
         250,
-        26,
+        16,
         138,
         24
       ],
@@ -449,9 +449,9 @@
       "etiqueta": "",
       "rect": [
         254,
-        58,
+        48,
         630,
-        403
+        413
       ],
       "visible": false,
       "habilitado": true,
@@ -617,9 +617,9 @@
       "etiqueta": "PanelEncuestas",
       "rect": [
         234,
-        10,
+        0,
         670,
-        519
+        529
       ],
       "visible": false,
       "habilitado": true,
@@ -645,7 +645,7 @@
       "etiqueta": "Lista de encuestas:",
       "rect": [
         250,
-        26,
+        16,
         137,
         24
       ],
@@ -673,9 +673,9 @@
       "etiqueta": "",
       "rect": [
         254,
-        58,
+        48,
         630,
-        403
+        413
       ],
       "visible": false,
       "habilitado": true,
@@ -841,9 +841,9 @@
       "etiqueta": "PanelPreguntas",
       "rect": [
         234,
-        10,
+        0,
         670,
-        519
+        529
       ],
       "visible": false,
       "habilitado": true,
@@ -869,7 +869,7 @@
       "etiqueta": "Preguntas:",
       "rect": [
         250,
-        26,
+        16,
         76,
         24
       ],
@@ -897,9 +897,9 @@
       "etiqueta": "",
       "rect": [
         254,
-        58,
+        48,
         630,
-        403
+        413
       ],
       "visible": false,
       "habilitado": true,
@@ -1037,9 +1037,9 @@
       "etiqueta": "PanelDisparadores",
       "rect": [
         234,
-        10,
+        0,
         670,
-        519
+        529
       ],
       "visible": false,
       "habilitado": true,
@@ -1065,7 +1065,7 @@
       "etiqueta": "Lista de alertas:",
       "rect": [
         250,
-        26,
+        16,
         112,
         24
       ],
@@ -1093,9 +1093,9 @@
       "etiqueta": "",
       "rect": [
         254,
-        58,
+        48,
         630,
-        403
+        413
       ],
       "visible": false,
       "habilitado": true,
@@ -1261,9 +1261,9 @@
       "etiqueta": "PanelMetas",
       "rect": [
         234,
-        10,
+        0,
         670,
-        519
+        529
       ],
       "visible": false,
       "habilitado": true,
@@ -1289,7 +1289,7 @@
       "etiqueta": "Lista de metas:",
       "rect": [
         250,
-        26,
+        16,
         108,
         24
       ],
@@ -1317,9 +1317,9 @@
       "etiqueta": "",
       "rect": [
         254,
-        58,
+        48,
         630,
-        403
+        413
       ],
       "visible": false,
       "habilitado": true,
@@ -1485,9 +1485,9 @@
       "etiqueta": "PanelMedios",
       "rect": [
         234,
-        10,
+        0,
         670,
-        519
+        529
       ],
       "visible": false,
       "habilitado": true,
@@ -1513,7 +1513,7 @@
       "etiqueta": "Lista de medios:",
       "rect": [
         250,
-        26,
+        16,
         117,
         24
       ],
@@ -1541,9 +1541,9 @@
       "etiqueta": "",
       "rect": [
         254,
-        58,
+        48,
         630,
-        333
+        343
       ],
       "visible": false,
       "habilitado": true,
@@ -1765,9 +1765,9 @@
       "etiqueta": "PanelEstilos",
       "rect": [
         234,
-        10,
+        0,
         670,
-        519
+        529
       ],
       "visible": false,
       "habilitado": true,
@@ -1793,7 +1793,7 @@
       "etiqueta": "Estilos del vídeo:",
       "rect": [
         250,
-        26,
+        16,
         119,
         24
       ],
@@ -1821,9 +1821,9 @@
       "etiqueta": "",
       "rect": [
         254,
-        58,
+        48,
         630,
-        403
+        413
       ],
       "visible": false,
       "habilitado": true,
@@ -1989,9 +1989,9 @@
       "etiqueta": "PanelPalabrasBloqueadas",
       "rect": [
         234,
-        10,
+        0,
         670,
-        519
+        529
       ],
       "visible": false,
       "habilitado": true,
@@ -2017,7 +2017,7 @@
       "etiqueta": "Palabras bloqueadas:",
       "rect": [
         250,
-        26,
+        16,
         150,
         24
       ],
@@ -2045,9 +2045,9 @@
       "etiqueta": "",
       "rect": [
         254,
-        58,
+        48,
         630,
-        403
+        413
       ],
       "visible": false,
       "habilitado": true,
@@ -2231,6 +2231,34 @@
       "texto_px": [
         44,
         21
+      ]
+    },
+    {
+      "id": -31877,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "PieDeColumna",
+      "etiqueta": "PieDeColumna",
+      "rect": [
+        0,
+        529,
+        229,
+        72
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#000000",
+      "bg": "#0A3634",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        90,
+        19
       ]
     }
   ],

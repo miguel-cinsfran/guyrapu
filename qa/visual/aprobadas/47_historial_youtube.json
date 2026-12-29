@@ -252,9 +252,9 @@
       "nombre": "ConectarHistorial",
       "etiqueta": "Conectar",
       "rect": [
-        463,
+        461,
         455,
-        91,
+        92,
         36
       ],
       "visible": true,
@@ -280,9 +280,9 @@
       "nombre": "QuitarHistorial",
       "etiqueta": "Eliminar",
       "rect": [
-        560,
+        559,
         455,
-        87,
+        88,
         36
       ],
       "visible": true,

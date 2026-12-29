@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "37_musica_base.png",
   "tamano": [
-    859,
+    860,
     645
   ],
   "cliente": [
-    843,
+    844,
     606
   ],
   "tamano_minimo": [
-    859,
+    860,
     645
   ],
   "pantalla": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        859,
+        860,
         645
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        843,
+        844,
         606
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         311,
         19,
-        510,
+        511,
         22
       ],
       "visible": true,
@@ -282,7 +282,7 @@
       "rect": [
         244,
         130,
-        583,
+        584,
         108
       ],
       "visible": true,
@@ -338,7 +338,7 @@
       "rect": [
         16,
         306,
-        811,
+        812,
         222
       ],
       "visible": true,
@@ -478,7 +478,7 @@
       "rect": [
         274,
         558,
-        156,
+        157,
         36
       ],
       "visible": true,
@@ -504,7 +504,7 @@
       "nombre": "Igualar volumen",
       "etiqueta": "Igualar volumen",
       "rect": [
-        438,
+        439,
         558,
         144,
         36
@@ -532,7 +532,7 @@
       "nombre": "Actualizar carpeta",
       "etiqueta": "Actualizar carpeta",
       "rect": [
-        590,
+        591,
         558,
         158,
         36
@@ -560,7 +560,7 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        756,
+        757,
         558,
         75,
         36
@@ -674,7 +674,7 @@
       "rect": [
         12,
         544,
-        819,
+        820,
         2
       ],
       "visible": true,
