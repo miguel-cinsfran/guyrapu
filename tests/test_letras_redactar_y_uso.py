@@ -9,8 +9,10 @@ from unittest import mock
 
 import wx
 
-from guyrapu.ui import (gui_comentarios, gui_redactar, preparar_pasos,
-                        preparar_ventana)
+from guyrapu.ui import (gui_comentarios, gui_redactar, preparar_final,
+                        preparar_lectura, preparar_pasos, preparar_uso,
+                        preparar_ventana, preparar_voz)
+from guyrapu.voice import motores
 from tests.letras_acceso import ingles, letras_repetidas
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -57,18 +59,36 @@ class TestLetras(unittest.TestCase):
                     with contexto():
                         self.assertEqual(self._al_abrir(accion), [{}])
 
-    def test_paso_de_uso_con_los_botones_de_la_ventana(self):
-        from guyrapu.ui import preparar_uso
-
+    def test_cada_paso_con_los_botones_de_la_ventana(self):
+        self.frame._config = {
+            "motor": "sapi", "voz": "Voz de prueba",
+            "velocidad_voz": 50, "formato_prefijo": "nombre_mensaje",
+            "limpiar_emojis": True, "eliminar_urls": True,
+            "guy_sonidos": "todo",
+        }
+        pasos = (
+            (preparar_uso.PasoUso,
+             (preparar_uso.PasoUso, preparar_final.PasoFinal)),
+            (preparar_voz.PasoVoz,
+             (preparar_voz.PasoVoz, preparar_final.PasoFinal)),
+            (preparar_lectura.PasoLectura,
+             (preparar_lectura.PasoLectura, preparar_final.PasoFinal)),
+            (preparar_final.PasoFinal, (preparar_final.PasoFinal,)),
+        )
         for idioma, contexto in IDIOMAS:
-            with self.subTest(idioma=idioma), contexto(), mock.patch.object(
-                    preparar_uso.obs_lanzador, "ruta_obs", return_value=""):
-                with mock.patch.object(preparar_pasos, "PASOS",
-                                       (preparar_uso.PasoUso,)):
-                    ventana = preparar_ventana.VentanaPreparar(
-                        None, self.frame)
-                self.addCleanup(destruir, ventana)
-                self.assertEqual(letras_repetidas(ventana), {})
+            for clase, combinacion in pasos:
+                with self.subTest(idioma=idioma, paso=clase.__name__), \
+                        contexto(), mock.patch.object(
+                            preparar_uso.obs_lanzador, "ruta_obs",
+                            return_value=""), mock.patch.object(
+                            motores, "listar_voces",
+                            return_value=["Voz de prueba", "Otra voz"]):
+                    with mock.patch.object(preparar_pasos, "PASOS",
+                                           combinacion):
+                        ventana = preparar_ventana.VentanaPreparar(
+                            None, self.frame)
+                    self.addCleanup(destruir, ventana)
+                    self.assertEqual(letras_repetidas(ventana), {})
 
 
 if __name__ == "__main__":

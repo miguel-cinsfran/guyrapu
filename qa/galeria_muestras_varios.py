@@ -182,7 +182,7 @@ def _instalar_obs(datos):
     return marco._ventana_instalar_obs
 
 
-def _preparar_paso(datos, indice):
+def _preparar_paso(datos, paso_id):
     from types import SimpleNamespace
 
     from unittest import mock
@@ -212,6 +212,8 @@ def _preparar_paso(datos, indice):
         side_effect=lambda _frame, entrada: configuracion.get(
             entrada.en_memoria, "")))
     ventana = preparar_ventana.VentanaPreparar(None, marco)
+    indice = next(i for i, paso in enumerate(ventana.pasos)
+                  if paso.id == paso_id)
     if indice:
         ventana._mostrar_paso(indice)
     return ventana
@@ -220,10 +222,10 @@ def _preparar_paso(datos, indice):
 _registrar("instalar_obs", "DialogoActualizacion", "pregunta_inicial",
            _instalar_obs)
 _registrar("preparar_voz", "VentanaPreparar", "paso_voz",
-           lambda datos: _preparar_paso(datos, 0))
+           lambda datos: _preparar_paso(datos, "voz"))
 _registrar("preparar_lectura", "VentanaPreparar", "paso_lectura",
-           lambda datos: _preparar_paso(datos, 1))
+           lambda datos: _preparar_paso(datos, "lectura"))
 _registrar("preparar_uso", "VentanaPreparar", "paso_uso",
-           lambda datos: _preparar_paso(datos, 2))
+           lambda datos: _preparar_paso(datos, "uso"))
 _registrar("preparar_final", "VentanaPreparar", "paso_final",
-           lambda datos: _preparar_paso(datos, 3))
+           lambda datos: _preparar_paso(datos, "final"))

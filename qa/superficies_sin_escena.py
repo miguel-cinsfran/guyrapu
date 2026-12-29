@@ -32,12 +32,17 @@ SIN_ESCENARIO: dict[str, str] = {
         "la ventana de primeros pasos la cubren las pruebas con wx y la "
         "galería; el banco no la ve porque deja preparacion en hecha."),
     "preparar_voz.py": (
-        "paso de Preparar Guyrapu; lo cubren las pruebas con wx y la galería."),
+        "paso del Asistente de configuración inicial; lo cubren las pruebas "
+        "con wx y la galería."),
     "preparar_lectura.py": (
-        "paso de Preparar Guyrapu; lo cubren las pruebas con wx y la galería."),
-    "preparar_uso.py": "paso de Preparar Guyrapu; lo cubren las pruebas con wx y la galería.",
+        "paso del Asistente de configuración inicial; lo cubren las pruebas "
+        "con wx y la galería."),
+    "preparar_uso.py": (
+        "paso del Asistente de configuración inicial; lo cubren las pruebas "
+        "con wx y la galería."),
     "preparar_final.py": (
-        "paso de Preparar Guyrapu; lo cubren las pruebas con wx y la galería."),
+        "paso del Asistente de configuración inicial; lo cubren las pruebas "
+        "con wx y la galería."),
     "voces_filas.py": (
         "pieza de armado de las filas de Administrar voces; no abre ventana "
         "y la recorre el escenario de esa ventana."),

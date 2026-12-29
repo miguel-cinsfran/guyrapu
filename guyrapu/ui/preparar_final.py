@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Último paso de Preparar Guyrapu: el resumen de lo elegido."""
+"""Último paso del Asistente de configuración inicial: el resumen de lo elegido."""
 
 from __future__ import annotations
 
@@ -10,13 +10,18 @@ from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui.accesibilidad import nombre_accesible
 
-TITULO = N_("Preparación completada")
+ID = "final"
+NOMBRE = N_("Resumen")
+TITULO = N_("Todo listo")
 FRASE = N_("Para empezar, pega el enlace de un directo en la ventana principal.")
 SIN_VOZ = N_("sin voz")
 CAMBIO = N_("Se cambia en Preferencias, Voces, Lectura y Guy.")
+SIN_CONFIGURAR = N_("Sin configurar: {pasos}.")
 
 
 class PasoFinal:
+    id = ID
+    nombre = NOMBRE
     titulo = TITULO
     frase = FRASE
 
@@ -26,6 +31,7 @@ class PasoFinal:
 
     def __init__(self, contexto):
         self._contexto = contexto
+        self.nombre = _(self.nombre)
         self.titulo = _(self.titulo)
         self.frase = _(self.frase)
         self.panel = None
@@ -100,7 +106,12 @@ class PasoFinal:
         formato = str(self._leer("lectura", "formato_prefijo") or "")
         dice_nombre = formato in (
             "nombre_mensaje", "mensaje_nombre", "solo_nombre")
-        lineas = [
+        omitidos = tuple(getattr(self._contexto, "omitidos", ()))
+        lineas = []
+        if omitidos:
+            lineas.append(_(SIN_CONFIGURAR).format(
+                pasos=", ".join(omitidos)))
+        lineas.extend([
             _("Voz: {voz}").format(voz=voz),
             _("Velocidad: {velocidad}").format(velocidad=velocidad),
             _("Anunciar nombre de quien escribe: {valor}").format(
@@ -114,7 +125,7 @@ class PasoFinal:
             _("Transmitir desde este equipo: {valor}").format(
                 valor=self._si_no(self._contexto.transmitir)),
             _(CAMBIO),
-        ]
+        ])
         self._lineas = len(lineas)
         self.txt_resumen.SetValue("\n".join(lineas))
         self._ajustar_alto()

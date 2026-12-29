@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Cuándo se abre la ventana Preparar Guyrapu y cuándo queda hecha.
+"""Cuándo se abre el Asistente de configuración inicial y cuándo queda hecha.
 
 La decisión es pura y la escritura vive acá para que la app no repita el
 valor de la clave en sus ventanas.

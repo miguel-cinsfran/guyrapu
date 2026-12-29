@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Paso de uso de Preparar Guyrapu: leer el chat o también transmitir."""
+"""Paso de uso del Asistente de configuración inicial: leer el chat o también transmitir."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ from guyrapu.obs import obs_lanzador
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 
+ID = "uso"
+NOMBRE = N_("Uso")
 TITULO = N_("Elige para qué lo usas")
 FRASE = N_("Se puede cambiar cuando quieras.")
 GRUPO = N_("Para qué lo usas")
@@ -22,6 +24,8 @@ INSTALA_OBS = N_("Al terminar, Guyrapu instala OBS.")
 
 
 class PasoUso:
+    id = ID
+    nombre = NOMBRE
     titulo = TITULO
     frase = FRASE
 
@@ -31,6 +35,7 @@ class PasoUso:
 
     def __init__(self, contexto):
         self._contexto = contexto
+        self.nombre = _(self.nombre)
         self.titulo = _(self.titulo)
         self.frase = _(self.frase)
         self.panel = None
@@ -55,11 +60,15 @@ class PasoUso:
         return self.panel
 
     def _al_cambiar_uso(self, evento=None):
-        self._contexto.transmitir = self.rad_uso.GetSelection() == 1
         self._refrescar(True)
 
+    def _transmitir(self) -> bool:
+        if self.rad_uso is None:
+            return self._contexto.transmitir
+        return self.rad_uso.GetSelection() == 1
+
     def _texto(self) -> str:
-        if not self._contexto.transmitir:
+        if not self._transmitir():
             return _(NADA_MAS)
         if obs_lanzador.ruta_obs():
             return _(CON_OBS)
@@ -68,7 +77,6 @@ class PasoUso:
     def _refrescar(self, avisar):
         if self.rad_uso is None or self.txt_uso is None:
             return
-        self.rad_uso.SetSelection(1 if self._contexto.transmitir else 0)
         texto = self._texto()
         self.txt_uso.SetLabel(texto)
         self.txt_uso.SetName(texto)

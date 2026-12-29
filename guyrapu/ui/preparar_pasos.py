@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Los pasos de Preparar Guyrapu y la pieza común para guardar un ajuste."""
+"""Los pasos del Asistente de configuración inicial y la pieza común para guardar un ajuste."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ ANCHO_FRANJA = 236
 
 TEXTO_ERROR_GUARDAR = N_(
     "No se pudo guardar la configuración. Comprueba que el archivo se pueda escribir.")
+TITULO_VENTANA = N_("Asistente de configuración inicial")
 
 
 @dataclass
@@ -24,6 +25,7 @@ class Contexto:
 
     frame: object
     transmitir: bool = False
+    omitidos: tuple[str, ...] = ()
 
 
 def guardar_cambio(frame, seccion: str, clave: str, texto: str) -> bool:
@@ -47,5 +49,5 @@ def guardar_cambio(frame, seccion: str, clave: str, texto: str) -> bool:
 from guyrapu.ui import (preparar_final, preparar_lectura,  # noqa: E402
                         preparar_uso, preparar_voz)
 
-PASOS = (preparar_voz.PasoVoz, preparar_lectura.PasoLectura,
-         preparar_uso.PasoUso, preparar_final.PasoFinal)
+PASOS = (preparar_uso.PasoUso, preparar_voz.PasoVoz,
+         preparar_lectura.PasoLectura, preparar_final.PasoFinal)

@@ -38,7 +38,9 @@ INTERNAS = {
     ("ui", "filtro_activo"): "lo cambia el menú de filtros (gui.py:1309)",
     ("ui", "silenciar_sonidos"): "lo cambia F7 en la ventana principal (gui.py:1332)",
     ("ui", "interaccion_pagina"): "la recuerda la ventana Interacción al cerrar (comando_interaccion.abrir)",
-    ("ui", "preparacion"): "la escribe la ventana Preparar Guyrapu al cerrarse (primera_vez.marcar_hecha)",
+    ("ui", "preparacion"): "la escribe el Asistente de configuración inicial al cerrarse (primera_vez.marcar_hecha)",
+    ("ui", "asistente_paso"): "lo guarda el Asistente de configuración inicial al cerrar a la mitad (asistente_avance.guardar_paso)",
+    ("ui", "asistente_uso"): "lo guarda el Asistente de configuración inicial al pasar por Siguiente (asistente_avance.guardar_uso)",
     ("mcp", "activo"): "la lee config_mcp; su página de Preferencias va aparte",
     ("mcp", "solo_mirar"): "la lee config_mcp; su página de Preferencias va aparte",
 }

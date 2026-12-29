@@ -135,11 +135,12 @@ def _entrada(nombre, menu, titulo, primero, estado, soltar, acciones,
 
 VENTANAS = (
     _entrada(
-        "preparar", "Ayuda > Preparar Guyrapu…", "Preparar Guyrapu", "Voz",
+        "preparar", "Ayuda > Asistente de configuración inicial…",
+        "Asistente de configuración inicial", "Para qué lo usas",
         ESTADO_PREPARAR, SOLTAR_PREPARAR, (
             {"control": "Siguiente", "espera": "Paso 2 de 4"},
             {"control": "Siguiente", "espera": "Paso 3 de 4"},
-            {"control": "Siguiente", "espera": "Paso 4 de 4"},
+            {"control": "Omitir", "espera": "Paso 4 de 4"},
             {"gesto": "escape", "espera": ESPERA_PRINCIPAL,
              "cierra": True},
         )),

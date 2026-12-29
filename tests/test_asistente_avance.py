@@ -1,0 +1,52 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas de lo que el asistente recuerda entre dos aperturas."""
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from guyrapu.core import asistente_avance
+
+
+class TestAsistenteAvance(unittest.TestCase):
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.ruta = Path(self._tmp.name) / "config.ini"
+
+    def test_sin_archivo_no_recuerda_nada(self):
+        avance = asistente_avance.leer(self.ruta)
+        self.assertEqual((avance.paso, avance.uso), ("", ""))
+
+    def test_guarda_y_lee_paso_y_uso_sin_pisar_el_resto(self):
+        self.ruta.write_text(
+            "# comentario propio\n[ui]\nidioma = es\n\n[voz]\nvoz = Ana\n",
+            encoding="utf-8")
+        self.assertTrue(asistente_avance.guardar_uso(
+            self.ruta, asistente_avance.TRANSMITIR))
+        self.assertTrue(asistente_avance.guardar_paso(
+            self.ruta, "lectura"))
+        avance = asistente_avance.leer(self.ruta)
+        self.assertEqual((avance.paso, avance.uso),
+                         ("lectura", "transmitir"))
+        texto = self.ruta.read_text(encoding="utf-8")
+        self.assertIn("# comentario propio", texto)
+        self.assertIn("idioma = es", texto)
+        self.assertIn("voz = Ana", texto)
+        self.assertTrue(asistente_avance.guardar_paso(self.ruta, ""))
+        self.assertEqual(asistente_avance.leer(self.ruta).paso, "")
+
+    def test_valores_desconocidos_valen_como_vacio(self):
+        self.ruta.write_text(
+            "[ui]\nasistente_paso = inventado\nasistente_uso = raro\n",
+            encoding="utf-8")
+        avance = asistente_avance.leer(self.ruta)
+        self.assertEqual((avance.paso, avance.uso), ("", ""))
+        self.assertTrue(asistente_avance.guardar_uso(self.ruta, "raro"))
+        self.assertEqual(asistente_avance.leer(self.ruta).uso, "")
+
+
+if __name__ == "__main__":
+    unittest.main()

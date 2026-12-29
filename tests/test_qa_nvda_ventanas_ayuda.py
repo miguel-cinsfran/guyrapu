@@ -36,7 +36,8 @@ class TestEntradasDeAyuda(unittest.TestCase):
     def test_la_tabla_tiene_las_dos_entradas_con_su_menu_titulo_y_primero(self):
         esperadas = {
             "preparar": (
-                "Ayuda > Preparar Guyrapu…", "Preparar Guyrapu", "Voz"),
+                "Ayuda > Asistente de configuración inicial…",
+                "Asistente de configuración inicial", "Para qué lo usas"),
             "actualizacion": (
                 "Ayuda > Buscar actualizaciones…", "Buscar actualizaciones",
                 "Abrir página"),
@@ -73,7 +74,7 @@ class TestEntradasDeAyuda(unittest.TestCase):
         self.assertEqual(entrada["acciones"], [
             {"control": "Siguiente", "espera": "Paso 2 de 4"},
             {"control": "Siguiente", "espera": "Paso 3 de 4"},
-            {"control": "Siguiente", "espera": "Paso 4 de 4"},
+            {"control": "Omitir", "espera": "Paso 4 de 4"},
             {"gesto": "escape",
              "espera": ventanas_ayuda.ESPERA_PRINCIPAL, "cierra": True},
         ])

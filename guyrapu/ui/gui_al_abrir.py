@@ -24,7 +24,9 @@ def programar(frame, url_inicial: str = "") -> None:
         if pendiente:
             aviso_diferido.cuando_libre(frame, _abrir_preparacion, frame)
     except Exception as exc:
-        logger.warning("No se pudo programar Preparar Guyrapu: %s", exc)
+        logger.warning(
+            "No se pudo programar el Asistente de configuración inicial: %s",
+            exc)
 
 
 def _abrir_preparacion(frame) -> None:
@@ -33,4 +35,5 @@ def _abrir_preparacion(frame) -> None:
         if primera_vez.debe_abrir(valor):
             preparar_ventana.abrir(frame, con_sonido=True)
     except Exception as exc:
-        logger.warning("No se pudo abrir Preparar Guyrapu: %s", exc)
+        logger.warning(
+            "No se pudo abrir el Asistente de configuración inicial: %s", exc)

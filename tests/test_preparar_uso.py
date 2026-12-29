@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Pruebas del paso de uso de Preparar Guyrapu, con ventanas reales."""
+"""Pruebas del paso de uso del Asistente de configuración inicial, con ventanas reales."""
 
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ class TestPasoUso(unittest.TestCase):
             rad = self.paso.rad_uso
             _elegir(rad, 1)
             texto = "OBS ya está instalado. Al terminar se crean los perfiles."
-            self.assertTrue(self.contexto.transmitir)
+            self.assertFalse(self.contexto.transmitir)
             self.assertEqual(self.paso.txt_uso.GetLabel(), texto)
             self.assertEqual(self.paso.txt_uso.GetName(), texto)
             self.anunciar.assert_called_once_with(texto)
@@ -87,7 +87,7 @@ class TestPasoUso(unittest.TestCase):
                                return_value=""):
             _elegir(rad, 1)
         texto = "Al terminar, Guyrapu instala OBS."
-        self.assertTrue(self.contexto.transmitir)
+        self.assertFalse(self.contexto.transmitir)
         self.assertEqual(self.paso.txt_uso.GetLabel(), texto)
         self.anunciar.assert_called_once_with(texto)
         self.assertEqual(letras_repetidas(panel), {})
@@ -111,6 +111,18 @@ class TestPasoUso(unittest.TestCase):
                          "Al terminar, Guyrapu instala OBS.")
         self.assertEqual(self.paso.guardar(), True)
         self.assertEqual(letras_repetidas(panel), {})
+
+    def test_mover_la_opcion_no_escribe_el_contexto_hasta_guardar(self):
+        self._construir()
+        rad = self.paso.rad_uso
+        with mock.patch.object(preparar_uso.obs_lanzador, "ruta_obs",
+                               return_value=""):
+            _elegir(rad, 1)
+        self.assertFalse(self.contexto.transmitir)
+        self.assertEqual(self.paso.txt_uso.GetLabel(),
+                         "Al terminar, Guyrapu instala OBS.")
+        self.assertTrue(self.paso.guardar())
+        self.assertTrue(self.contexto.transmitir)
 
 
 if __name__ == "__main__":

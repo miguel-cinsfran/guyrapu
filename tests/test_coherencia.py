@@ -340,6 +340,8 @@ LEIDAS_FUERA = {
     ("mcp", "solo_mirar"): "la lee config_mcp.solo_mirar (config_mcp.py)",
     ("mcp", "fuentes_en_vivo"): "la lee config_mcp.fuentes_en_vivo (config_mcp.py)",
     ("mcp", "avisos"): "la lee config_mcp.avisos (config_mcp.py)",
+    ("ui", "asistente_paso"): "lo recuerda asistente_avance.leer (asistente_avance.py)",
+    ("ui", "asistente_uso"): "lo recuerda asistente_avance.leer (asistente_avance.py)",
 }
 
 # Pares sin control a propósito que solo migran configuraciones viejas.

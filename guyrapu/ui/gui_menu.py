@@ -207,7 +207,8 @@ def _construir_menu_ayuda(frame, mb):
     m = wx.Menu()
     mi_manual = m.Append(wx.ID_ANY, _("Manual de &uso") + "\tF1")
     mi_novedades = m.Append(wx.ID_ANY, _("&Novedades"))
-    mi_preparar = m.Append(wx.ID_ANY, _("Pr&eparar Guyrapu…"))
+    mi_preparar = m.Append(
+        wx.ID_ANY, _("Asistente de &configuración inicial…"))
     mi_guia = m.Append(wx.ID_ANY, _("&Guía de configuración de la API"))
     # Traductores: entrada del menú Ayuda, abre la licencia de cada paquete de voces.
     mi_licencias = m.Append(wx.ID_ANY, _("&Licencias de las voces"))

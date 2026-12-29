@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Paso de lo que se lee de cada mensaje en Preparar Guyrapu."""
+"""Paso de lo que se lee de cada mensaje en el Asistente de configuración inicial."""
 
 from __future__ import annotations
 
@@ -12,15 +12,19 @@ from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 
+ID = "lectura"
+NOMBRE = N_("Lectura")
 TITULO = N_("Elige qué se lee")
 FRASE = N_("Se puede cambiar cuando quieras en Preferencias, Lectura.")
 ETIQUETA_NOMBRE = N_("A&nunciar nombre de quien escribe")
-ETIQUETA_EMOJIS = N_("Omitir em&ojis en la lista y al leer")
+ETIQUETA_EMOJIS = N_("Omitir &emojis en la lista y al leer")
 ETIQUETA_ENLACES = N_("Omitir en&laces al leer")
 ETIQUETA_GUY = N_("&Guy suena por su cuenta de vez en cuando")
 
 
 class PasoLectura:
+    id = ID
+    nombre = NOMBRE
     titulo = TITULO
     frase = FRASE
 
@@ -30,6 +34,7 @@ class PasoLectura:
 
     def __init__(self, contexto):
         self._contexto = contexto
+        self.nombre = _(self.nombre)
         self.titulo = _(self.titulo)
         self.frase = _(self.frase)
         self.panel = None
@@ -64,6 +69,8 @@ class PasoLectura:
     def construir(self, padre):
         self.panel = wx.Panel(padre, name="PasoLectura")
         vs = wx.BoxSizer(wx.VERTICAL)
+        self._formato_tocado = False
+        self._guy_tocado = False
 
         self._formato_actual = str(
             self._leer("lectura", "formato_prefijo") or "")

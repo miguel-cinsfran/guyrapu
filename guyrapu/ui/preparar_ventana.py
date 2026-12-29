@@ -1,13 +1,12 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Ventana Preparar Guyrapu: los pasos iniciales de voz y lectura."""
+"""Ventana del Asistente de configuración inicial: los pasos iniciales."""
 
 from __future__ import annotations
 
 import wx
 
-from guyrapu.core import diagnostico, paths, primera_vez
-from guyrapu.core.config import APP_NAME
+from guyrapu.core import asistente_avance, diagnostico, paths, primera_vez
 from guyrapu.core.idioma import _
 from guyrapu.ui import (formulario, paleta, preparar_pasos, tecla_escape,
                         tema)
@@ -25,20 +24,24 @@ class VentanaPreparar(wx.Dialog):
 
     def __init__(self, parent, frame=None):
         self._main = parent if frame is None else frame
-        super().__init__(parent, title=_("Preparar Guyrapu"),
+        super().__init__(parent, title=_(preparar_pasos.TITULO_VENTANA),
                          name="VentanaPreparar")
         self._contexto = preparar_pasos.Contexto(self._main)
-        self.pasos = [clase(self._contexto)
-                      for clase in preparar_pasos.PASOS
-                      if clase.corresponde(self._contexto)]
-        self._indice = 0
+        self._clases = tuple(preparar_pasos.PASOS)
+        avance = asistente_avance.leer(
+            paths.config_ini(), [clase.id for clase in self._clases])
+        self._contexto.transmitir = (
+            avance.uso == asistente_avance.TRANSMITIR)
+        self._objetos = {}
+        self._omitidos = set()
         self._paneles = {}
+        self.pasos = []
+        self._indice = 0
         self._terminada = False
         self._etiqueta_siguiente = ""
         self.estampa = None
         self._crear_controles()
-        if self.pasos:
-            self._mostrar_paso(0, anunciar_ahora=True)
+        self._abrir_en(avance.paso)
         self.SetClientSize((preparar_pasos.ANCHO_VENTANA,
                             preparar_pasos.ALTO_VENTANA))
         paleta.pintar_ventana(self)
@@ -79,11 +82,11 @@ class VentanaPreparar(wx.Dialog):
 
         self.btn_atras = self._boton(_("A&trás"), self._al_atras)
         self.btn_siguiente = self._boton(_("&Siguiente"), self._al_siguiente)
-        self.btn_ahora_no = self._boton(_("&Ahora no"), self._al_ahora_no)
+        self.btn_omitir = self._boton(_("&Omitir"), self._al_omitir)
         self.btn_siguiente.SetDefault()
         tema.boton_principal(self.btn_siguiente)
         formulario.agregar_pie(
-            vs, [self.btn_atras, self.btn_siguiente, self.btn_ahora_no])
+            vs, [self.btn_atras, self.btn_siguiente, self.btn_omitir])
 
         marco = wx.BoxSizer(wx.VERTICAL)
         marco.Add(vs, 1, wx.EXPAND | wx.ALL, preparar_pasos.MARGEN)
@@ -121,18 +124,51 @@ class VentanaPreparar(wx.Dialog):
             return f"{cuenta}. {paso.titulo}. {paso.frase}"
         return f"{cuenta}. {paso.titulo}"
 
+    def _abrir_en(self, paso_id):
+        self._actualizar_visibles()
+        indice = next((i for i, paso in enumerate(self.pasos)
+                       if paso.id == paso_id), 0)
+        if self.pasos:
+            self._mostrar_paso(indice, anunciar_ahora=True)
+
+    def _actualizar_visibles(self):
+        visibles = []
+        for clase in self._clases:
+            if not clase.corresponde(self._contexto):
+                continue
+            paso = self._objetos.get(clase.id)
+            if paso is None:
+                paso = clase(self._contexto)
+                self._objetos[clase.id] = paso
+            visibles.append(paso)
+        self.pasos = visibles
+        self._contexto.omitidos = tuple(
+            paso.nombre for paso in self.pasos
+            if paso.id in self._omitidos)
+
+    def _recalcular(self):
+        actual = self.pasos[self._indice].id if self.pasos else ""
+        self._actualizar_visibles()
+        return actual
+
+    def _indice_de(self, paso_id):
+        for indice, paso in enumerate(self.pasos):
+            if paso.id == paso_id:
+                return indice
+        return -1
+
     def _mostrar_paso(self, indice, anunciar_ahora=False):
-        if indice not in self._paneles:
-            paso = self.pasos[indice]
+        if not self.pasos:
+            return
+        paso = self.pasos[indice]
+        panel = self._paneles.get(paso.id)
+        if panel is None:
             panel = paso.construir(self._cuerpo)
             paleta.pintar_ventana(panel)
-            self._paneles[indice] = panel
+            self._paneles[paso.id] = panel
             self._cuerpo_sizer.Add(panel, 1, wx.EXPAND)
-        else:
-            paso = self.pasos[indice]
-            panel = self._paneles[indice]
-        for posicion, otro in self._paneles.items():
-            otro.Show(posicion == indice)
+        for otro_id, otro in self._paneles.items():
+            otro.Show(otro_id == paso.id)
         self._indice = indice
         refrescar = getattr(paso, "refrescar", None)
         if callable(refrescar):
@@ -145,17 +181,17 @@ class VentanaPreparar(wx.Dialog):
         self.lbl_frase.Wrap(self.FromDIP(
             preparar_pasos.ANCHO_VENTANA - preparar_pasos.ANCHO_FRANJA
             - 2 * preparar_pasos.MARGEN))
-        self.SetTitle(_("Preparar {app}, paso {n} de {total}: {titulo}").format(
-            app=APP_NAME, n=indice + 1, total=len(self.pasos),
-            titulo=paso.titulo))
+        self.SetTitle(_("Paso {n} de {total}, {nombre}. {app}").format(
+            n=indice + 1, total=len(self.pasos), nombre=paso.nombre,
+            app=_(preparar_pasos.TITULO_VENTANA)))
 
         ultimo = indice == len(self.pasos) - 1
         self.btn_atras.Show(indice > 0)
-        self.btn_ahora_no.Show(not ultimo)
+        self.btn_omitir.Show(not ultimo)
         self._acomodar_separacion_pie(ultimo)
         # Primero el foco: NVDA dice el nombre nuevo del botón que lo tiene.
         self._enfocar_paso()
-        etiqueta = _("&Iniciar") if ultimo else _("&Siguiente")
+        etiqueta = _("&Finalizar") if ultimo else _("&Siguiente")
         if etiqueta != self._etiqueta_siguiente:
             self._poner_etiqueta(self.btn_siguiente, etiqueta)
             self._etiqueta_siguiente = etiqueta
@@ -196,7 +232,11 @@ class VentanaPreparar(wx.Dialog):
 
     def _al_atras(self, evento=None):
         if self._indice > 0:
-            self._mostrar_paso(self._indice - 1, anunciar_ahora=True)
+            actual = self._recalcular()
+            indice = self._indice_de(actual)
+            if indice < 0:
+                indice = self._indice
+            self._mostrar_paso(max(0, indice - 1), anunciar_ahora=True)
 
     def _al_siguiente(self, evento=None):
         if not self.pasos:
@@ -204,24 +244,68 @@ class VentanaPreparar(wx.Dialog):
         paso = self.pasos[self._indice]
         if not paso.guardar():
             return
+        self._omitidos.discard(paso.id)
+        uso = (asistente_avance.TRANSMITIR if self._contexto.transmitir
+               else asistente_avance.LEER)
+        asistente_avance.guardar_uso(paths.config_ini(), uso)
         if self._indice == len(self.pasos) - 1:
             self._empezar()
-        else:
-            self._mostrar_paso(self._indice + 1, anunciar_ahora=True)
+            return
+        actual = self._recalcular()
+        indice = self._indice_de(actual)
+        if indice < 0:
+            indice = 0
+        self._mostrar_paso(min(indice + 1, len(self.pasos) - 1),
+                           anunciar_ahora=True)
 
-    def _al_ahora_no(self, evento=None):
-        self._cerrar_con_aviso()
+    def _al_omitir(self, evento=None):
+        if not self.pasos or self._es_ultimo():
+            return
+        paso = self.pasos[self._indice]
+        self._omitidos.add(paso.id)
+        self._destruir_panel(paso)
+        actual = self._recalcular()
+        indice = self._indice_de(actual)
+        if indice < 0:
+            indice = self._indice
+        self._mostrar_paso(min(indice + 1, len(self.pasos) - 1),
+                           anunciar_ahora=True)
+
+    def _destruir_panel(self, paso):
+        panel = self._paneles.pop(paso.id, None)
+        if panel is not None:
+            self._cuerpo_sizer.Detach(panel)
+            panel.Destroy()
+
+    def _es_ultimo(self):
+        return bool(self.pasos) and self._indice == len(self.pasos) - 1
+
+    def _cerrar_a_mitad(self):
+        self._guardar_parada()
+        self._marcar_hecha()
+        anunciar(_("Puedes seguir donde lo dejaste desde el menú Ayuda."))
 
     def _cerrar_con_aviso(self):
-        self._marcar_hecha()
-        anunciar(_("Puedes volver a abrirlo desde el menú Ayuda."))
+        if self._es_ultimo():
+            self._empezar()
+            return
+        self._cerrar_a_mitad()
         if self.IsModal():
             self.EndModal(wx.ID_CANCEL)
         else:
             self.Hide()
 
+    def _guardar_parada(self):
+        if not self.pasos:
+            return
+        paso = self.pasos[self._indice]
+        if not asistente_avance.guardar_paso(paths.config_ini(), paso.id):
+            logger.warning("No se pudo guardar el paso del asistente.")
+
     def _empezar(self):
         self._marcar_hecha()
+        if not asistente_avance.guardar_paso(paths.config_ini(), ""):
+            logger.warning("No se pudo borrar el paso guardado del asistente.")
         if self.IsModal():
             self.EndModal(wx.ID_OK)
         else:
@@ -235,8 +319,13 @@ class VentanaPreparar(wx.Dialog):
         if self._terminada:
             evento.Skip()
             return
-        self._marcar_hecha()
-        anunciar(_("Puedes volver a abrirlo desde el menú Ayuda."))
+        if self._es_ultimo():
+            modal = self.IsModal()
+            self._empezar()
+            if not modal:
+                evento.Skip()
+            return
+        self._cerrar_a_mitad()
         if self.IsModal():
             self.EndModal(wx.ID_CANCEL)
         else:

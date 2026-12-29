@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Paso de la voz de Preparar Guyrapu."""
+"""Paso de la voz del Asistente de configuración inicial."""
 
 from __future__ import annotations
 
@@ -16,6 +16,8 @@ from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from guyrapu.ui.prueba_voz import PruebaVoz
 
+ID = "voz"
+NOMBRE = N_("Voz")
 TITULO = N_("Elige la voz que lee el chat")
 FRASE = N_("Guyrapu lee el chat con su propia voz, aparte de tu lector de pantalla.")
 SIN_VOCES = N_("No hay voces disponibles para el motor de voz en uso.")
@@ -53,6 +55,8 @@ def _base(codigo: str) -> str:
 
 
 class PasoVoz:
+    id = ID
+    nombre = NOMBRE
     titulo = TITULO
     frase = FRASE
 
@@ -62,6 +66,7 @@ class PasoVoz:
 
     def __init__(self, contexto):
         self._contexto = contexto
+        self.nombre = _(self.nombre)
         self.titulo = _(self.titulo)
         self.frase = _(self.frase)
         self.panel = None
