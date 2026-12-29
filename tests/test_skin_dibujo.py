@@ -364,6 +364,24 @@ class TestComportamientos(unittest.TestCase):
         pendiente.args[0](*pendiente.args[1:])
         self.assertTrue(True)
 
+    def test_una_opcion_destruida_no_recibe_el_repintado_pendiente(self):
+        dialogo = wx.Dialog(None, title="Grupo", name="DialogoGrupo")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="PanelGrupo")
+        grupo = wx.RadioBox(
+            panel, label="Grupo", choices=["Uno", "Dos"], name="Grupo")
+        paleta.pintar_ventana(dialogo)
+        opcion = grupo.GetChildren()[0]
+        evento = wx.CommandEvent(wx.EVT_RADIOBUTTON.typeId, opcion.GetId())
+        evento.SetEventObject(opcion)
+        with mock.patch.object(lienzo, "_despues") as diferir, \
+                mock.patch.object(lienzo, "_soltar") as soltar:
+            opcion.GetEventHandler().ProcessEvent(evento)
+            pendiente = diferir.call_args
+            panel.Destroy()
+            pendiente.args[0](*pendiente.args[1:])
+        soltar.assert_not_called()
+
     def test_p9_evento_normal_descongela_y_repinta(self):
         dialogo = wx.Dialog(None, title="Cierre dos", name="DialogoCierreDos")
         panel = wx.Panel(dialogo, name="PanelP9b")

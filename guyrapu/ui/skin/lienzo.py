@@ -47,15 +47,26 @@ def _soltar(w) -> None:
 
 def al_cambiar(w, *eventos) -> None:
     """Congela y repinta una sola vez los cambios de estado que dibuja Windows."""
+    # Las opciones de un grupo las crea wx, no Python: cuando se destruyen,
+    # `bool(w)` sigue diciendo que existen y usarlas cierra la aplicación.
+    identificador = w.GetId()
+    vivo = [True]
+
+    def destruido(evento):
+        evento.Skip()
+        if evento.GetEventObject().GetId() == identificador:
+            vivo.clear()
+
     def _(evento):
         evento.Skip()
         try:
             if w.IsFrozen():
                 return
             w.Freeze()
-            _despues(_soltar, w)
+            _despues(lambda: _soltar(w) if vivo else None)
         except RuntimeError:
             pass
+    w.Bind(wx.EVT_WINDOW_DESTROY, destruido)
     for evento in eventos:
         w.Bind(evento, _)
 
