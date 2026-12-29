@@ -51,7 +51,7 @@ class TestPasoUso(unittest.TestCase):
         self.assertEqual(rad.GetName(), "Para qué lo usas")
         self.assertEqual(rad.GetStrings(), [
             "&Leer chat",
-            "Leer chat y &transmitir desde este equipo"])
+            "Leer chat y t&ransmitir desde este equipo"])
         self.assertEqual(rad.GetSelection(), 0)
         self.assertIs(self.paso.primer_control(), rad)
         self.assertEqual(self.paso.txt_uso.GetLabel(),

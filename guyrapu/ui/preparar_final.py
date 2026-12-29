@@ -8,6 +8,7 @@ import wx
 
 from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import N_, _
+from guyrapu.ui.accesibilidad import nombre_accesible
 
 TITULO = N_("Preparación completada")
 FRASE = N_("Para empezar, pega el enlace de un directo en la ventana principal.")
@@ -48,6 +49,7 @@ class PasoFinal:
         self.txt_resumen = wx.TextCtrl(
             self.panel, style=wx.TE_MULTILINE | wx.TE_READONLY,
             name=_("Resumen"))
+        nombre_accesible(self.txt_resumen, self.txt_resumen.GetName())
         vs.Add(self.txt_resumen, 0, wx.EXPAND)
         self.panel.SetSizer(vs)
         self.panel.Bind(wx.EVT_SIZE, self._al_cambiar_tamano)

@@ -9,7 +9,7 @@ from typing import NamedTuple
 import wx
 
 from guyrapu.ui import tema
-from guyrapu.ui.skin import iconos_fila, letra, lienzo
+from guyrapu.ui.skin import barritas, iconos_fila, letra, lienzo
 from guyrapu.ui.tema import _T
 
 
@@ -136,13 +136,38 @@ def _acortar(dc, texto, ancho):
     return wx.Control.Ellipsize(texto, dc, wx.ELLIPSIZE_END, ancho)
 
 
-def _primera(w, dc, fila, x, fin, y, linea, tinta) -> None:
+def _solo_icono(w, fila, y, linea, zona) -> bool:
+    if fila.marca != "barras" or zona is None:
+        return False
     d = w.FromDIP
-    if fila.marca:
+    lado = d(16)
+    x = d(14)
+    arriba = y + (linea - lado) // 2
+    return (zona[0] >= x and zona[1] >= arriba
+            and zona[0] + zona[2] <= x + lado
+            and zona[1] + zona[3] <= arriba + lado)
+
+
+def _marca(w, dc, gc, fila, x, y, linea, tinta, indice) -> int:
+    d = w.FromDIP
+    lado = d(16)
+    if fila.marca == "barras":
+        barritas.pintar(w, gc, tinta, x, y + (linea - lado) // 2, lado,
+                        indice)
+    elif fila.marca:
         dc.DrawBitmap(
-            iconos_fila.icono(fila.marca, tinta, d(16)),
-            x, y + (linea - d(16)) // 2, True)
-        x += d(16) + d(6)
+            iconos_fila.icono(fila.marca, tinta, lado),
+            x, y + (linea - lado) // 2, True)
+    if fila.marca != "barras":
+        barritas.ocultar(w, indice)
+    if fila.marca:
+        return x + lado + d(6)
+    return x
+
+
+def _primera(w, dc, gc, fila, x, fin, y, linea, tinta, indice) -> None:
+    d = w.FromDIP
+    x = _marca(w, dc, gc, fila, x, y, linea, tinta, indice)
     disponible = max(0, fin - x)
     dc.SetFont(_fuente(w, 2, fila.tono == "dinero"))
     ancho_nota = (dc.GetTextExtent(fila.nota).x if fila.nota else 0)
@@ -178,13 +203,10 @@ def _detalle(w, dc, fila, y, linea, tamano) -> None:
                  wx.ALIGN_CENTER_VERTICAL)
 
 
-def _pintar_compacta(w, dc, fila, x, fin, y, linea, tinta) -> None:
+def _pintar_compacta(w, dc, gc, fila, x, fin, y, linea, tinta,
+                     indice) -> None:
     d = w.FromDIP
-    if fila.marca:
-        dc.DrawBitmap(
-            iconos_fila.icono(fila.marca, tinta, d(16)),
-            x, y + (linea - d(16)) // 2, True)
-        x += d(16) + d(6)
+    x = _marca(w, dc, gc, fila, x, y, linea, tinta, indice)
     disponible = max(0, fin - x)
     fuente_nota = _fuente(w, 2, fila.tono == "dinero")
     fuente_principal = _fuente(w, 1, True)
@@ -237,11 +259,16 @@ def pintar(w, dc, gc, tamano, rect, elegida, fila, indice=None) -> None:
     _fondo(w, gc, rect, tamano, alto_fila, fondo, franja, elegida, cuanto)
     dc.SetFont(_fuente(w, 0))
     linea = dc.GetCharHeight()
+    zona = getattr(w, "_skin_zona_pintada", None)
     if compacta(w):
         y = rect.top + (alto_fila - linea) // 2
+        if _solo_icono(w, fila, y, linea, zona):
+            _marca(w, dc, gc, fila, w.FromDIP(14), y, linea, tinta, indice)
+            return
         color_hora = _T.text if fila.tono else _T.dim
         fin = _derecha(w, dc, fila, y, linea, tamano, color_hora)
-        _pintar_compacta(w, dc, fila, w.FromDIP(14), fin, y, linea, tinta)
+        _pintar_compacta(w, dc, gc, fila, w.FromDIP(14), fin, y, linea,
+                         tinta, indice)
         return
     if fila.detalle:
         y = rect.top + (alto_fila - 2 * linea) // 2
@@ -249,8 +276,11 @@ def pintar(w, dc, gc, tamano, rect, elegida, fila, indice=None) -> None:
     else:
         y = rect.top + (alto_fila - linea) // 2
         y_detalle = None
+    if _solo_icono(w, fila, y, linea, zona):
+        _marca(w, dc, gc, fila, w.FromDIP(14), y, linea, tinta, indice)
+        return
     color_hora = _T.text if fila.tono else _T.dim
     fin = _derecha(w, dc, fila, y, linea, tamano, color_hora)
-    _primera(w, dc, fila, w.FromDIP(14), fin, y, linea, tinta)
+    _primera(w, dc, gc, fila, w.FromDIP(14), fin, y, linea, tinta, indice)
     if y_detalle is not None:
         _detalle(w, dc, fila, y_detalle, linea, tamano)

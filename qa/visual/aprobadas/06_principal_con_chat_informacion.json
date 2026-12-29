@@ -6,15 +6,15 @@
   "png": "06_principal_con_chat_informacion.png",
   "tamano": [
     1016,
-    700
+    709
   ],
   "cliente": [
     1000,
-    612
+    603
   ],
   "tamano_minimo": [
     843,
-    692
+    700
   ],
   "pantalla": [
     1360,
@@ -31,7 +31,7 @@
         0,
         0,
         1016,
-        700
+        709
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         1000,
-        612
+        603
       ],
       "visible": true,
       "habilitado": true,
@@ -255,7 +255,7 @@
         256,
         128,
         724,
-        464
+        455
       ],
       "visible": true,
       "habilitado": true,
@@ -283,7 +283,7 @@
         256,
         128,
         484,
-        464
+        455
       ],
       "visible": true,
       "habilitado": true,
@@ -311,7 +311,7 @@
         260,
         174,
         476,
-        414
+        405
       ],
       "visible": false,
       "habilitado": true,
@@ -367,7 +367,7 @@
         272,
         218,
         452,
-        282
+        273
       ],
       "visible": false,
       "habilitado": true,
@@ -393,7 +393,7 @@
       "etiqueta": "PanelRedactar",
       "rect": [
         268,
-        512,
+        503,
         460,
         68
       ],
@@ -421,7 +421,7 @@
       "etiqueta": "Enviar a:",
       "rect": [
         268,
-        512,
+        503,
         59,
         24
       ],
@@ -449,7 +449,7 @@
       "etiqueta": "",
       "rect": [
         268,
-        512,
+        503,
         108,
         36
       ],
@@ -477,7 +477,7 @@
       "etiqueta": "Mensaje:",
       "rect": [
         268,
-        534,
+        525,
         64,
         24
       ],
@@ -505,7 +505,7 @@
       "etiqueta": "",
       "rect": [
         348,
-        519,
+        510,
         291,
         54
       ],
@@ -533,7 +533,7 @@
       "etiqueta": "Enviar (conéctate a un directo para escribir en el chat)",
       "rect": [
         655,
-        528,
+        519,
         73,
         36
       ],
@@ -563,7 +563,7 @@
         260,
         174,
         476,
-        414
+        405
       ],
       "visible": false,
       "habilitado": true,
@@ -731,7 +731,7 @@
         272,
         306,
         452,
-        218
+        209
       ],
       "visible": false,
       "habilitado": true,
@@ -757,7 +757,7 @@
       "etiqueta": "Cargar más (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)",
       "rect": [
         268,
-        544,
+        535,
         109,
         36
       ],
@@ -785,7 +785,7 @@
       "etiqueta": "Comentar en el vídeo (conéctate a un vídeo para poder comentar)",
       "rect": [
         385,
-        544,
+        535,
         181,
         36
       ],
@@ -815,7 +815,7 @@
         260,
         174,
         476,
-        414
+        405
       ],
       "visible": true,
       "habilitado": true,
@@ -871,7 +871,7 @@
         278,
         221,
         440,
-        352
+        343
       ],
       "visible": true,
       "habilitado": true,
@@ -1431,7 +1431,7 @@
         0,
         0,
         236,
-        612
+        603
       ],
       "visible": true,
       "habilitado": true,
@@ -1459,7 +1459,7 @@
         0,
         0,
         236,
-        348
+        297
       ],
       "visible": true,
       "habilitado": true,
@@ -1487,7 +1487,7 @@
         0,
         0,
         236,
-        265
+        214
       ],
       "visible": true,
       "habilitado": true,
@@ -1513,7 +1513,7 @@
       "etiqueta": "Desconectado",
       "rect": [
         20,
-        277,
+        226,
         196,
         29
       ],
@@ -1541,7 +1541,7 @@
       "etiqueta": "Voz: —, velocidad 0",
       "rect": [
         20,
-        310,
+        259,
         196,
         22
       ],
@@ -1569,9 +1569,9 @@
       "etiqueta": "PanelSecciones",
       "rect": [
         0,
-        348,
+        297,
         236,
-        264
+        306
       ],
       "visible": true,
       "habilitado": true,
@@ -1597,7 +1597,7 @@
       "etiqueta": "Música",
       "rect": [
         8,
-        348,
+        297,
         220,
         42
       ],
@@ -1625,7 +1625,7 @@
       "etiqueta": "OBS",
       "rect": [
         8,
-        390,
+        339,
         220,
         42
       ],
@@ -1653,7 +1653,7 @@
       "etiqueta": "Interacción",
       "rect": [
         8,
-        432,
+        381,
         220,
         42
       ],
@@ -1681,7 +1681,7 @@
       "etiqueta": "Descargas",
       "rect": [
         8,
-        474,
+        423,
         220,
         42
       ],
@@ -1709,7 +1709,7 @@
       "etiqueta": "Inteligencia artificial",
       "rect": [
         8,
-        516,
+        465,
         220,
         42
       ],
@@ -1737,7 +1737,7 @@
       "etiqueta": "Preferencias",
       "rect": [
         8,
-        558,
+        507,
         220,
         42
       ],
@@ -1758,6 +1758,34 @@
       ]
     },
     {
+      "id": -31808,
+      "padre": -31815,
+      "clase": "wxButton",
+      "nombre": "Menú",
+      "etiqueta": "Menú",
+      "rect": [
+        8,
+        549,
+        220,
+        42
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#000000",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        40,
+        23
+      ]
+    },
+    {
       "id": 0,
       "padre": null,
       "clase": "wxStatusBar",
@@ -1765,7 +1793,7 @@
       "etiqueta": "",
       "rect": [
         0,
-        612,
+        603,
         1000,
         29
       ],

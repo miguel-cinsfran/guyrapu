@@ -13,7 +13,7 @@ import ctypes
 from ctypes import wintypes
 
 from qa import valores_de_la_pc
-from qa.nvda import ficha_acciones, ficha_contorno, transcripcion
+from qa.nvda import ficha_acciones, ficha_contorno, ficha_opciones, transcripcion
 
 TOPE_PARADAS = 150
 OBJID_CLIENT = 0xFFFFFFFC
@@ -215,6 +215,7 @@ def leer_control(control) -> dict:
         if 0 <= indice < control.GetPageCount():
             datos["nombre"] = str(control.GetPageText(indice))
     datos["acciones"] = ficha_acciones.leer(control)
+    datos["opciones"] = ficha_opciones.leer_control(control, datos.get("rol"))
     return datos
 
 
@@ -256,8 +257,10 @@ def renglon(parada, valor_variable=(), valores=()) -> str:
         linea += (
             f" elegido_nombre={nombre_e!r} elegido_rol={rol_e!r} "
             f"elegido_estados={_estados(elegido.get('estados'))!r}")
-    extras = ficha_acciones.armar(
-        parada.get("acciones"), lambda valor: _normalizar(valor, valores))
+    normalizar = lambda valor: _normalizar(valor, valores)
+    extras = ficha_acciones.armar(parada.get("acciones"), normalizar)
+    if not variable:
+        extras += ficha_opciones.armar(parada.get("opciones"), normalizar)
     for extra in extras:
         linea += "\n" + extra
     return linea
@@ -266,8 +269,8 @@ def renglon(parada, valor_variable=(), valores=()) -> str:
 def texto(cuadro, paradas, valor_variable=()) -> str:
     """La ficha entera: cabecera, un renglón por parada y salto final."""
     valores = valores_de_la_pc.calcular()
-    lineas = [ficha_contorno.linea_cuadro(
-        cuadro, valor_variable, lambda valor: _normalizar(valor, valores))]
+    lineas = ficha_contorno.lineas_cuadro(
+        cuadro, valor_variable, lambda valor: _normalizar(valor, valores))
     lineas.extend(renglon(parada, valor_variable, valores)
                   for parada in paradas)
     return "\n".join(lineas) + "\n"

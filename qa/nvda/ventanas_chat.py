@@ -73,5 +73,5 @@ VENTANAS = (
     _entrada("chat_buscar", "Chat > Buscar en el chat…",
              "Buscar en el chat", "Buscar en el chat"),
     _entrada("chat_participacion", "Chat > Participación en el chat…",
-             "Participación en el chat", "Participación"),
+             "Participación en el chat", "Ana (YouTube): 2 mensajes"),
 )

@@ -58,7 +58,7 @@ class TestEntradasDeChat(unittest.TestCase):
                 "Buscar en el chat"),
             "chat_participacion": (
                 "Chat > Participación en el chat…",
-                "Participación en el chat", "Participación"),
+                "Participación en el chat", "Ana (YouTube): 2 mensajes"),
         }
         for nombre, (menu, titulo, primero) in esperadas.items():
             with self.subTest(nombre=nombre):

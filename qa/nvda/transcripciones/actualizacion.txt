@@ -1,0 +1,9 @@
+tecla=tab fase=ida dijo='Cerrar botón Alt+ c' foco={nombre='Cerrar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
+tecla=tab fase=ida dijo='Estado edición sólo lectura multilínea Hay una versión nueva, la 99.0.0.' foco={nombre='Estado', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE', 'READONLY'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Novedades edición sólo lectura multilínea • Corrige la lectura del chat de YouTube.' foco={nombre='Novedades', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE', 'READONLY'], valor='• Corrige la lectura del chat de YouTube.\r• Mejora la voz y sus pausas.\r• Suma atajos para la cola.\r', atajo=''}
+tecla=tab fase=ida dijo='Abrir página botón Alt+ a' foco={nombre='Abrir página', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
+tecla=shift+tab fase=vuelta dijo='Novedades edición sólo lectura multilínea • Corrige la lectura del chat de YouTube.' foco={nombre='Novedades', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE', 'READONLY'], valor='• Corrige la lectura del chat de YouTube.\r• Mejora la voz y sus pausas.\r• Suma atajos para la cola.\r', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Estado edición sólo lectura multilínea Hay una versión nueva, la 99.0.0.' foco={nombre='Estado', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE', 'READONLY'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Cerrar botón Alt+ c' foco={nombre='Cerrar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
+tecla=shift+tab fase=vuelta dijo='Abrir página botón Alt+ a' foco={nombre='Abrir página', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
+tecla=escape fase=accion dijo='Guyrapu 3.0.0 beta 11 Enlace del directo o vídeo edición Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+e'} espera='Enlace del directo o vídeo' oída=True

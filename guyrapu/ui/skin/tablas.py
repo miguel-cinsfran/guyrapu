@@ -11,7 +11,7 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.ui.skin import (
-    campos, categorias, filas, letra, lienzo, listas)
+    cabeceras, campos, categorias, filas, letra, lienzo, listas)
 from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
@@ -49,6 +49,7 @@ def medir_tabla(w) -> None:
         w._filas = wx.ImageList(1, alto)
         w.SetImageList(w._filas, wx.IMAGE_LIST_SMALL)
     campos.enmarcar(w, 4, 4)
+    cabeceras.vestir(w)
 
 
 def _cabecera_tabla(w) -> int:
@@ -121,7 +122,7 @@ def _pintar_fila_tabla(w, dc, gc, tamano, indice, rect) -> None:
     elegido = bool(w.GetItemState(indice, wx.LIST_STATE_SELECTED))
     fila = listas._fila_en_lista(w, indice, False)
     if fila is not None:
-        filas.pintar(w, dc, gc, tamano, rect, elegido, fila)
+        filas.pintar(w, dc, gc, tamano, rect, elegido, fila, indice)
         return
     vacio = listas._explica_vacio(w)
     columnas = max(1, w.GetColumnCount())
@@ -161,16 +162,24 @@ def dibujar_tabla(w) -> None:
         return
 
     def pintar(dc, gc, tamano):
+        zona = getattr(w, "_skin_zona_pintada", None)
         gc.SetPen(wx.TRANSPARENT_PEN)
         gc.SetBrush(wx.Brush(_T.field))
-        gc.DrawRectangle(0, 0, tamano.x, tamano.y)
+        if zona is None:
+            gc.DrawRectangle(0, 0, tamano.x, tamano.y)
+        else:
+            gc.DrawRectangle(zona[0], zona[1], zona[2], zona[3])
         for indice in range(max(0, w.GetTopItem()), w.GetItemCount()):
             rect = w.GetItemRect(indice)
             if rect.y > tamano.y:
                 break
+            if zona is not None and not listas._solapa(rect, zona):
+                continue
             _pintar_fila_tabla(w, dc, gc, tamano, indice, rect)
+        w._skin_zona_pintada = None
 
     lienzo.lienzo(w, pintar, arriba=lambda: _cabecera_tabla(w))
+    listas._anotar_zona_pintada(w)
     lienzo.al_cambiar(
         w, *lienzo.RATON, *lienzo.FOCO, wx.EVT_KEY_DOWN,
         wx.EVT_LIST_ITEM_SELECTED, wx.EVT_LIST_ITEM_FOCUSED,

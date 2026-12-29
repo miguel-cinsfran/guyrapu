@@ -15355,8 +15355,8 @@ msgstr "Comment copied"
 
 #: guyrapu/ui/gui_comentarios.py
 #, python-brace-format
-msgid "&Comentario para {autor}:"
-msgstr "&Comment for {autor}:"
+msgid "Co&mentario para {autor}:"
+msgstr "Co&mment for {autor}:"
 
 #: guyrapu/ui/gui_comentarios.py
 msgid "Respuesta publicada"
@@ -15376,8 +15376,8 @@ msgid "Publicar"
 msgstr "Publish"
 
 #: guyrapu/ui/gui_comentarios.py
-msgid "&Comentario:"
-msgstr "&Comment:"
+msgid "Co&mentario:"
+msgstr "Co&mment:"
 
 #: guyrapu/ui/gui_comentarios.py
 msgid "Comentar"
@@ -22059,8 +22059,8 @@ msgid "&Leer chat"
 msgstr "&Read chat"
 
 #: guyrapu/ui/preparar_uso.py
-msgid "Leer chat y &transmitir desde este equipo"
-msgstr "Read chat and &broadcast from this computer"
+msgid "Leer chat y t&ransmitir desde este equipo"
+msgstr "Read chat and br&oadcast from this computer"
 
 #: guyrapu/ui/preparar_uso.py
 msgid "No hace falta nada más."
@@ -22103,4 +22103,108 @@ msgstr "Always show the &menu bar"
 #: guyrapu/ui/riel.py
 msgid "Menú"
 msgstr "Menu"
+
+#: guyrapu/core/monto_hablado.py
+msgid "guaraní"
+msgstr "guarani"
+
+#: guyrapu/core/monto_hablado.py
+msgid "guaraníes"
+msgstr "guaranies"
+
+#: guyrapu/core/monto_hablado.py
+msgid "dólar"
+msgstr "dollar"
+
+#: guyrapu/core/monto_hablado.py
+msgid "dólares"
+msgstr "dollars"
+
+#: guyrapu/core/monto_hablado.py
+msgid "euro"
+msgstr "euro"
+
+#: guyrapu/core/monto_hablado.py
+msgid "euros"
+msgstr "euros"
+
+#: guyrapu/core/monto_hablado.py
+msgid "real"
+msgstr "real"
+
+#: guyrapu/core/monto_hablado.py
+msgid "reales"
+msgstr "reais"
+
+#: guyrapu/core/monto_hablado.py
+msgid "peso argentino"
+msgstr "Argentine peso"
+
+#: guyrapu/core/monto_hablado.py
+msgid "pesos argentinos"
+msgstr "Argentine pesos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "peso chileno"
+msgstr "Chilean peso"
+
+#: guyrapu/core/monto_hablado.py
+msgid "pesos chilenos"
+msgstr "Chilean pesos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "peso colombiano"
+msgstr "Colombian peso"
+
+#: guyrapu/core/monto_hablado.py
+msgid "pesos colombianos"
+msgstr "Colombian pesos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "peso uruguayo"
+msgstr "Uruguayan peso"
+
+#: guyrapu/core/monto_hablado.py
+msgid "pesos uruguayos"
+msgstr "Uruguayan pesos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "peso mexicano"
+msgstr "Mexican peso"
+
+#: guyrapu/core/monto_hablado.py
+msgid "pesos mexicanos"
+msgstr "Mexican pesos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "peso dominicano"
+msgstr "Dominican peso"
+
+#: guyrapu/core/monto_hablado.py
+msgid "pesos dominicanos"
+msgstr "Dominican pesos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "sol"
+msgstr "sol"
+
+#: guyrapu/core/monto_hablado.py
+msgid "soles"
+msgstr "soles"
+
+#: guyrapu/core/monto_hablado.py
+msgid "boliviano"
+msgstr "boliviano"
+
+#: guyrapu/core/monto_hablado.py
+msgid "bolivianos"
+msgstr "bolivianos"
+
+#: guyrapu/core/monto_hablado.py
+msgid "libra"
+msgstr "pound"
+
+#: guyrapu/core/monto_hablado.py
+msgid "libras"
+msgstr "pounds"
 

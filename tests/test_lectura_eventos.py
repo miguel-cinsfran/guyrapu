@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Texto de la voz por evento del directo y tipos de mensaje."""
 
+import queue
 import unittest
 
+import main
 from guyrapu.core import config
 from guyrapu.core import tipos_mensaje
 from guyrapu.core.config import TIPO_TEXTO as TIPO_TEXTO_DESDE_CONFIG
@@ -88,6 +90,46 @@ class TextoDeEventoTests(unittest.TestCase):
                 self.assertEqual(
                     texto_evento(tipo, "", "", frase), frase)
                 self.assertEqual(texto_evento(tipo, "", ""), "")
+
+
+class SuperChatEnLaColaDeVozTests(unittest.TestCase):
+
+    def _cfg(self):
+        return {
+            "usuarios_silenciados": [],
+            "palabras_silenciadas": [],
+            "silenciados_ocultar": set(),
+            "silenciados_runtime": set(),
+            "silenciar_lectura": False,
+            "limpiar_emojis": True,
+            "eliminar_urls": False,
+            "max_longitud_mensaje": 200,
+            "umbral_solo_nombre": 0,
+            "formato_prefijo": "nombre_mensaje",
+            "estrategia": "todas",
+            "tamanio_maximo": 10,
+        }
+
+    def test_p1_superchat_en_guaranies_llega_a_la_cola_con_su_nombre(self):
+        cola = queue.Queue()
+        main.procesar_entrante(
+            "Ana", "hola", TIPO_SUPERCHAT, "PYG 20,000", "canal", cola,
+            self._cfg(), main.Stats())
+        self.assertEqual(
+            cola.get_nowait()["texto_tts"],
+            "Super Chat de Ana: 20000 guaraníes. hola")
+
+    def test_p5_el_monto_original_sigue_en_el_mensaje_del_chat(self):
+        cola = queue.Queue()
+        recibido = []
+        main.procesar_entrante(
+            "Ana", "hola", TIPO_SUPERCHAT, "PYG 20,000", "canal", cola,
+            self._cfg(), main.Stats(),
+            on_message=lambda *args, **kwargs: recibido.append(args))
+        self.assertEqual(
+            cola.get_nowait()["texto_tts"],
+            "Super Chat de Ana: 20000 guaraníes. hola")
+        self.assertEqual(recibido[0][4], "PYG 20,000")
 
 
 if __name__ == "__main__":

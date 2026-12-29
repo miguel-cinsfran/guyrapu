@@ -340,7 +340,7 @@ class ComentariosPanel(wx.Panel):
         if not c:
             return
         dlg = DialogoRedactar(
-            self, _("&Comentario para {autor}:").format(autor=c.autor), redaccion.MAXIMO_CHAT,
+            self, _("Co&mentario para {autor}:").format(autor=c.autor), redaccion.MAXIMO_CHAT,
             lambda texto: self._enviar_escritura(
                 lambda cli: cli.responder_comentario(c.comment_id, texto),
                 _("Respuesta publicada")),
@@ -357,7 +357,7 @@ class ComentariosPanel(wx.Panel):
             anunciar(motivo)
             return
         dlg = DialogoRedactar(
-            self, _("&Comentario:"), redaccion.MAXIMO_CHAT,
+            self, _("Co&mentario:"), redaccion.MAXIMO_CHAT,
             lambda texto: self._enviar_escritura(
                 lambda cli: cli.publicar_comentario(self._video_id, texto),
                 _("Comentario publicado")),

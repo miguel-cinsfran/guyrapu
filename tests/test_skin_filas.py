@@ -20,7 +20,7 @@ from guyrapu.ui import chat_vacio, gui, lista_acciones, paleta, tema
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.lista_chat import MensajeChat, texto_fila
 from guyrapu.ui.lista_ctrl import ListaCtrlComoListBox
-from guyrapu.ui.skin import encendido, filas, letra, lienzo, listas
+from guyrapu.ui.skin import barritas, encendido, filas, letra, lienzo, listas
 from guyrapu.ui.skin.filas import Fila
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -609,6 +609,233 @@ class TestFilasSeguras(_Base):
         self.assertTrue(_tiene_color(imagen, _T.chosen))
 
 
+class TestBarrasEnCola(_Base):
+
+    def _dialogo_cola(self, textos, funcion):
+        dialogo = wx.Dialog(None, title="Cola", size=(460, 240),
+                            name="DialogoColaBarras")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="PanelColaBarras")
+        vs = wx.BoxSizer(wx.VERTICAL)
+        tabla = ListaCtrlComoListBox(
+            panel, varias=True, name="Cola de reproducción")
+        for texto in textos:
+            tabla.Append(texto)
+        filas.poner(tabla, funcion, negrita=True)
+        vs.Add(tabla, 1, wx.EXPAND | wx.ALL, 8)
+        panel.SetSizer(vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        return dialogo, tabla
+
+    def _barras_visibles(self, imagen, tabla, alto_fila, indice=0):
+        rect = tabla.GetItemRect(indice)
+        d = tabla.FromDIP
+        lado = d(16)
+        ancho = d(3)
+        hueco = d(2)
+        total = 3 * ancho + 2 * hueco
+        inicio = d(14) + (lado - total) // 2
+        alturas = []
+        for i in range(3):
+            x0 = inicio + i * (ancho + hueco)
+            ys = []
+            for x in range(x0, x0 + ancho):
+                for y in range(rect.y, rect.y + rect.height):
+                    pixel = (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                             imagen.GetBlue(x, y))
+                    if _cerca(pixel, _T.accent, 25):
+                        ys.append(y)
+            alturas.append(max(ys) - min(ys) + 1 if ys else 0)
+        return tuple(alturas)
+
+    def test_p1_la_fila_que_suena_dibuja_tres_barras_que_cambian(self):
+        estado = ["barras"]
+        dialogo, tabla = self._dialogo_cola(
+            ["1. Tema"], lambda indice: Fila(
+                "1. Tema", "Ana", "3:00", estado[indice], "acento",
+                "Sonando"))
+        with mock.patch.object(barritas.movimiento, "activo",
+                               return_value=True), \
+                mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            self._vestir(dialogo)
+            alto = tabla.GetItemRect(0).height
+            imagen = _capturar(tabla)
+            alturas = self._barras_visibles(imagen, tabla, alto)
+            self.assertTrue(all(altura > 0 for altura in alturas), alturas)
+            obj = tabla._barritas
+            ahora = [0.0]
+            obj._reloj = lambda: ahora[0]
+            primera = self._barras_visibles(_capturar(tabla), tabla, alto)
+            ahora[0] = 0.45
+            segunda = self._barras_visibles(_capturar(tabla), tabla, alto)
+            self.assertNotEqual(primera, segunda)
+
+    def test_p2_el_reloj_corre_con_una_fila_que_suena_y_se_detiene_en_pausa(
+            self):
+        estado = ["barras", "pause"]
+        dialogo, tabla = self._dialogo_cola(
+            ["1. Uno", "2. Dos"], lambda indice: Fila(
+                f"{indice + 1}. Tema {indice}", "Ana", "3:00",
+                estado[indice], "acento", "Sonando"))
+        with mock.patch.object(barritas.movimiento, "activo",
+                               return_value=True), \
+                mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            self._vestir(dialogo)
+            _capturar(tabla)
+            obj = tabla._barritas
+            self.assertIsNotNone(obj._timer)
+            self.assertTrue(obj._timer.IsRunning())
+            estado[0] = "pause"
+            with mock.patch.object(
+                    filas.iconos_fila, "icono",
+                    wraps=filas.iconos_fila.icono) as icono:
+                _capturar(tabla)
+                self.assertTrue(any(
+                    llamada.args[0] == "pause"
+                    for llamada in icono.call_args_list))
+            self.assertFalse(obj._timer.IsRunning())
+            estado[0] = "barras"
+            _capturar(tabla)
+            self.assertTrue(obj._timer.IsRunning())
+
+    def test_p2_el_reloj_se_frena_con_la_fila_fuera_de_la_vista(self):
+        estado = ["barras"] + ["pause"] * 29
+        dialogo, tabla = self._dialogo_cola(
+            [f"{i + 1}. Tema" for i in range(30)],
+            lambda indice: Fila(
+                f"{indice + 1}. Tema", "Ana", "3:00", estado[indice],
+                "acento", "Sonando"))
+        with mock.patch.object(barritas.movimiento, "activo",
+                               return_value=True), \
+                mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            self._vestir(dialogo)
+            tabla.EnsureVisible(0)
+            _capturar(tabla)
+            obj = tabla._barritas
+            timer = obj._timer
+            self.assertTrue(timer.IsRunning())
+            tabla.EnsureVisible(29)
+            tabla.Update()
+            wx.Yield()
+            _capturar(tabla)
+            self.assertGreater(tabla.GetTopItem(), 0)
+            obj._al_tiempo()
+            self.assertFalse(timer.IsRunning())
+
+    def test_p3_animaciones_apagadas_o_contraste_alto_dan_barras_quietas(
+            self):
+        for nombre, activo, contraste in (
+                ("animaciones", False, False),
+                ("contraste", True, True)):
+            with self.subTest(nombre=nombre):
+                estado = ["barras"]
+                dialogo, tabla = self._dialogo_cola(
+                    ["1. Tema"], lambda indice: Fila(
+                        "1. Tema", "Ana", "3:00", estado[indice],
+                        "acento", "Sonando"))
+                with mock.patch.object(tema, "ALTO_CONTRASTE", False):
+                    self._vestir(dialogo)
+                alto = tabla.GetItemRect(0).height
+                if contraste:
+                    parche = mock.patch.object(
+                        tema, "ALTO_CONTRASTE", True)
+                else:
+                    parche = mock.patch.object(
+                        barritas.movimiento, "activo", return_value=activo)
+                with parche:
+                    imagen = _capturar(tabla)
+                    alturas = self._barras_visibles(imagen, tabla, alto)
+                    self.assertTrue(all(altura > 0 for altura in alturas),
+                                    alturas)
+                    self.assertEqual(len(set(alturas)), 3, alturas)
+                    obj = getattr(tabla, "_barritas", None)
+                    self.assertTrue(
+                        obj is None or obj._timer is None
+                        or not obj._timer.IsRunning())
+
+    def test_p4_cada_cuadro_repinta_solo_el_cuadrado_del_icono(self):
+        estado = ["barras"]
+        dialogo, tabla = self._dialogo_cola(
+            ["1. Tema"], lambda indice: Fila(
+                "1. Tema", "Ana", "3:00", estado[indice], "acento",
+                "Sonando"))
+        with mock.patch.object(barritas.movimiento, "activo",
+                               return_value=True), \
+                mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            self._vestir(dialogo)
+            _capturar(tabla)
+            obj = tabla._barritas
+            rect = obj._rect
+            lado = tabla.FromDIP(16)
+            self.assertEqual((rect.width, rect.height), (lado, lado))
+            self.assertEqual(rect.left, tabla.FromDIP(14))
+            fila = tabla.GetItemRect(0)
+            self.assertLess(rect.width, tabla.GetClientSize().width)
+            self.assertLess(rect.height, fila.height)
+            self.assertTrue(fila.y <= rect.top <= fila.y + fila.height)
+
+    def test_p5_vaciar_y_cerrar_la_ventana_detienen_el_reloj(self):
+        estado = ["barras"]
+        dialogo, tabla = self._dialogo_cola(
+            ["1. Tema"], lambda indice: Fila(
+                "1. Tema", "Ana", "3:00", estado[indice], "acento",
+                "Sonando") if indice < len(estado) else None)
+        with mock.patch.object(barritas.movimiento, "activo",
+                               return_value=True), \
+                mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            self._vestir(dialogo)
+            _capturar(tabla)
+            obj = tabla._barritas
+            timer = obj._timer
+            self.assertTrue(timer.IsRunning())
+            estado.clear()
+            tabla.Clear()
+            tabla.Append("La cola está vacía.")
+            tabla.Update()
+            wx.Yield()
+            _capturar(tabla)
+            obj._al_tiempo()
+            self.assertFalse(timer.IsRunning())
+            estado.append("barras")
+            dialogo2, tabla2 = self._dialogo_cola(
+                ["1. Tema"], lambda indice: Fila(
+                    "1. Tema", "Ana", "3:00", estado[indice], "acento",
+                    "Sonando") if indice < len(estado) else None)
+            self._vestir(dialogo2)
+            _capturar(tabla2)
+            obj2 = tabla2._barritas
+            timer2 = obj2._timer
+            self.assertTrue(timer2.IsRunning())
+            dialogo2.Destroy()
+            wx.SafeYield()
+            self.assertFalse(timer2.IsRunning())
+            self.assertIsNone(obj2._timer)
+
+    def test_p7_el_texto_el_nombre_y_la_seleccion_no_cambian_ni_avisa(self):
+        estado = ["barras", "barras"]
+        dialogo, tabla = self._dialogo_cola(
+            ["1. Uno", "2. Dos"], lambda indice: Fila(
+                f"{indice + 1}. Tema {indice}", "Ana", "3:00",
+                estado[indice], "acento", "Sonando"))
+        with mock.patch.object(barritas.movimiento, "activo",
+                               return_value=True), \
+                mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            self._vestir(dialogo)
+            tabla.SetSelection(1)
+            _capturar(tabla)
+            obj = tabla._barritas
+            antes = [tabla.GetString(i) for i in range(tabla.GetCount())]
+            with mock.patch("guyrapu.ui.accesibilidad.anunciar") as aviso:
+                obj._al_tiempo()
+                obj._al_tiempo()
+            self.assertEqual(
+                [tabla.GetString(i) for i in range(tabla.GetCount())], antes)
+            self.assertEqual(tabla.GetName(), "Cola de reproducción")
+            self.assertEqual(tabla.GetSelections(), [1])
+            aviso.assert_not_called()
+
 class TestVentanaChat(_Base):
 
     def _ventana(self):
@@ -776,7 +1003,7 @@ class TestFilasTabla(_Base):
     def test_p2_la_marca_y_la_nota_van_en_el_color_de_acento(self):
         def fila(indice):
             if indice == 0:
-                return Fila("1. Uno", "Ana", "3:42", "play", "acento",
+                return Fila("1. Uno", "Ana", "3:42", "barras", "acento",
                             "Sonando")
             return Fila("2. Dos", "Beto", "1:01", "pause", "acento",
                         "En pausa")
