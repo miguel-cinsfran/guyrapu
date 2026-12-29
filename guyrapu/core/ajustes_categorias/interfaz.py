@@ -18,4 +18,7 @@ AJUSTES: tuple[ajuste.Ajuste, ...] = (
     ajuste.Ajuste("ui", "mostrar_metadatos", "mostrar_metadatos", bool,
                   rotulo=N_("Mostrar pestaña de información del vídeo"),
                   categoria=categorias_preferencias.INTERFAZ),
+    ajuste.Ajuste("ui", "barra_de_menus_fija", "barra_de_menus_fija", bool,
+                  rotulo=N_("Mostrar siempre la barra de menús"),
+                  categoria=categorias_preferencias.INTERFAZ),
 )

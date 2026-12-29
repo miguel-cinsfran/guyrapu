@@ -18,6 +18,7 @@ from guyrapu.core.idioma import _, N_, idioma_actual
 from guyrapu.core import paquetes_catalogo
 from guyrapu.core import paths
 from guyrapu.ui import ajuste_tono, ayuda_manual
+from guyrapu.ui import barra_escondida
 from guyrapu.ui import confirmar
 from guyrapu.ui import dialogo_informe_problema
 from guyrapu.ui import menu_iconos
@@ -45,7 +46,6 @@ FILTROS = [
 
 
 def construir_menu(frame):
-    anterior = frame.GetMenuBar()
     mb = wx.MenuBar()
 
     _construir_menu_archivo(frame, mb)
@@ -66,16 +66,11 @@ def construir_menu(frame):
 
     _construir_menu_ayuda(frame, mb)
 
-    frame.SetMenuBar(mb)
+    barra_escondida.reemplazar_barra(frame, mb)
     menu_iconos.poner(frame.mi_video_panico, "warning-octagon-fill")
-    # Al reconstruir (Preferencias), la barra vieja solo se desengancha: hay
-    # que destruirla, y el item de pausa nace como «Pausar» aunque la
-    # lectura siga pausada.
-    if anterior is not None:
-        try:    anterior.Destroy()
-        except Exception as error: logger.debug("no se pudo destruir el menú anterior: %s", error)
     frame._sincronizar_pausa()
     _registrar_menus(frame)
+    barra_escondida.instalar(frame)
 
 
 def _construir_menu_archivo(frame, mb):

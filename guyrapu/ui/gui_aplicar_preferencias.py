@@ -21,6 +21,7 @@ from guyrapu.core import catalogo_ajustes
 from guyrapu.core import ajuste
 from guyrapu.core import paths
 from guyrapu.core.idioma import _
+from guyrapu.ui import barra_escondida
 from guyrapu.ui import encuadre_camara
 from guyrapu.ui import guy_en_la_app
 from guyrapu.ui import tema
@@ -273,6 +274,8 @@ def _aplicar_interfaz_y_vista(frame):
         frame.set_metadatos_visible(bool(frame._config.get("mostrar_metadatos", True)))
     except Exception as exc:
         logger.debug("aplicar visibilidad de metadatos desde preferencias: %s", exc, exc_info=True)
+    barra_escondida.fijar(
+        frame, bool(frame._config.get("barra_de_menus_fija", False)))
 
 
 def _aplicar_reproductor(frame):

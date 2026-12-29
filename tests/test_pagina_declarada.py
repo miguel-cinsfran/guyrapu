@@ -66,7 +66,7 @@ class TestArmador(unittest.TestCase):
         self.assertEqual(
             self.controles(),
             [self.pagina.sp_fuente, self.pagina.chk_total_sc,
-             self.pagina.chk_metadatos])
+             self.pagina.chk_metadatos, self.pagina.chk_barra_menus])
 
     def test_tipo_desconocido_falla_y_nombra_el_atributo(self):
         tabla = (
@@ -84,7 +84,7 @@ class TestPaginaInterfaz(unittest.TestCase):
     def setUp(self):
         self.app = app_de_prueba()
 
-    def test_arma_los_tres_controles_y_conserva_su_tabla(self):
+    def test_arma_los_cuatro_controles_y_conserva_su_tabla(self):
         marco = wx.Frame(None)
         self.addCleanup(destruir, marco)
         pagina = PaginaInterfaz()
@@ -93,6 +93,11 @@ class TestPaginaInterfaz(unittest.TestCase):
         self.assertIsInstance(pagina.sp_fuente, ContadorAccesible)
         self.assertIsInstance(pagina.chk_total_sc, wx.CheckBox)
         self.assertIsInstance(pagina.chk_metadatos, wx.CheckBox)
+        self.assertIsInstance(pagina.chk_barra_menus, wx.CheckBox)
+        self.assertEqual(pagina.chk_barra_menus.GetLabel(),
+                         "Mostrar siempre la barra de &menús")
+        self.assertEqual(pagina.chk_barra_menus.GetName(),
+                         "Mostrar siempre la barra de menús")
         rotulos = [hijo.GetLabel() for hijo in panel.GetChildren()
                    if isinstance(hijo, wx.StaticText)]
         self.assertEqual(rotulos, ["Tamaño de &letra del chat (8 a 24):"])
@@ -100,7 +105,8 @@ class TestPaginaInterfaz(unittest.TestCase):
             OPCIONES_INTERFAZ,
             (("sp_fuente", "ui", "tamanio_fuente_chat"),
              ("chk_total_sc", "ui", "mostrar_total_superchats"),
-             ("chk_metadatos", "ui", "mostrar_metadatos")))
+             ("chk_metadatos", "ui", "mostrar_metadatos"),
+             ("chk_barra_menus", "ui", "barra_de_menus_fija")))
 
 
 class TestPaginaConexion(unittest.TestCase):

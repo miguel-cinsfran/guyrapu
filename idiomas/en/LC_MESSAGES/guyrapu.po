@@ -22092,3 +22092,11 @@ msgstr "Playback"
 msgid "Secciones"
 msgstr "Sections"
 
+#: guyrapu/core/ajustes_categorias/interfaz.py
+msgid "Mostrar siempre la barra de menús"
+msgstr "Always show the menu bar"
+
+#: guyrapu/ui/preferencias_interfaz.py
+msgid "Mostrar siempre la barra de &menús"
+msgstr "Always show the &menu bar"
+

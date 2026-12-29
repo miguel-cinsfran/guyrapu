@@ -109,6 +109,7 @@ def _principal(datos, con_chat=False):
     config = {
         "atajos_raw": {}, "filtro_activo": "todos",
         "mostrar_botones_reproductor": False, "mostrar_metadatos": True,
+        "barra_de_menus_fija": False,
         "mostrar_total_superchats": True, "overlay_activo": False,
         "programados_activo": False,
     }

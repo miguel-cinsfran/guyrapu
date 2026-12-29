@@ -28,6 +28,9 @@ CONTROLES_INTERFAZ = (
     ControlDeclarado("chk_metadatos", "ui", "mostrar_metadatos",
                      N_("Mostrar pestaña de &información del vídeo"),
                      "casilla"),
+    ControlDeclarado("chk_barra_menus", "ui", "barra_de_menus_fija",
+                     N_("Mostrar siempre la barra de &menús"),
+                     "casilla"),
 )
 
 # Misma forma de hoy (atributo, sección, clave) para `_OPCIONES_SIMPLES`.

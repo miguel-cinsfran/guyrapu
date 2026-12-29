@@ -574,6 +574,27 @@ class TestConfigFaltantesAlLeer(unittest.TestCase):
                 self.assertEqual(config_mcp.avisos(), "sonido_y_texto")
 
 
+class TestBarraDeMenusFija(unittest.TestCase):
+    """La barra de menús se esconde de fábrica y se puede dejar fija."""
+
+    def test_fabrica_viene_sin_marcar(self):
+        self.assertEqual(pred.obtener("ui", "barra_de_menus_fija"), "false")
+
+    def test_primera_ejecucion_la_carga_en_falso(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with redirigir_rutas(Path(tmp)):
+                cfg = config.cargar_configuracion()
+        self.assertIs(cfg["barra_de_menus_fija"], False)
+
+    def test_lee_el_valor_guardado(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "config.ini").write_text(
+                "[ui]\nbarra_de_menus_fija = true\n", encoding="utf-8")
+            with redirigir_rutas(Path(tmp)):
+                cfg = config.cargar_configuracion()
+        self.assertIs(cfg["barra_de_menus_fija"], True)
+
+
 class TestEventosDelRegistro(unittest.TestCase):
     def test_seccion_eventos_viene_de_avisos_tiktok(self):
         from guyrapu.core import avisos_tiktok

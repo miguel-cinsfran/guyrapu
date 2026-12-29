@@ -122,6 +122,7 @@ def opciones_ui_booleans(p) -> dict:
     """Las casillas de [ui] que se cargan en memoria."""
     return {
         "mostrar_metadatos": leer_booleano(p, "ui", "mostrar_metadatos"),
+        "barra_de_menus_fija": leer_booleano(p, "ui", "barra_de_menus_fija"),
         "confirmar_salida": leer_booleano(p, "ui", "confirmar_salida"),
         "sonido_inicio": leer_booleano(p, "ui", "sonido_inicio"),
         "silenciar_sonidos": leer_booleano(p, "ui", "silenciar_sonidos"),

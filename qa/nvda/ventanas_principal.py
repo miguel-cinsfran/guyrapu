@@ -373,6 +373,10 @@ VENTANAS = (
         "grupo": "principal",
         "preparar": [{"clase": "estado", "nombre": "sin_conexion"}],
         "deshacer": [{"clase": "estado", "nombre": "sin_conexion"}],
+        # La barra de menús está escondida: tiene que oírse como una a la vista.
+        "acciones": [{"gesto": tecla} for tecla in (
+            "alt", "rightArrow", "downArrow", "escape", "escape",
+            "alt+v", "escape", "escape", "tab")],
     },
     {
         "nombre": "principal_youtube",

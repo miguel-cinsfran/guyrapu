@@ -41,6 +41,7 @@ COMENTARIOS: dict[str, str] = {
         "# transmisión en curso; sonido_inicio suena al arrancar.\n"
         "# idioma: windows o un código (es, en); se aplica al reiniciar.\n"
         "# avisos_cuadro muestra también en un cuadro los resultados importantes.\n"
+        "# barra_de_menus_fija deja la barra de menús siempre a la vista.\n"
     ),
     "sesion": "# Silenciar lectura al arrancar.\n",
     plataformas.TIKTOK: "# Usuario de TikTok. Los avisos de cada evento van en [eventos].\n",

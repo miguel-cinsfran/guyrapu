@@ -814,6 +814,25 @@ class TestVentanaReal(unittest.TestCase):
         self.assertFalse(bool(anterior))
         self.assertEqual(frame.mi_pausa.GetItemLabelText(), "Reanudar lectura")
 
+    def test_la_ventana_abre_con_la_barra_de_menus_escondida(self):
+        from guyrapu.ui import barra_escondida
+        frame = self._ventana()
+        self.assertIsNotNone(frame.GetMenuBar())
+        self.assertTrue(barra_escondida.para(frame).escondida)
+
+    def test_aplicar_preferencias_fija_o_esconde_la_barra(self):
+        from guyrapu.ui import barra_escondida
+        frame = self._ventana()
+        instancia = barra_escondida.para(frame)
+        frame._config["barra_de_menus_fija"] = True
+        with mock.patch.object(gui, "anunciar"):
+            gui_aplicar_preferencias.aplicar_en_caliente(frame)
+        self.assertFalse(instancia.escondida)
+        frame._config["barra_de_menus_fija"] = False
+        with mock.patch.object(gui, "anunciar"):
+            gui_aplicar_preferencias.aplicar_en_caliente(frame)
+        self.assertTrue(instancia.escondida)
+
     def test_campo_mensaje_con_el_color_de_los_campos(self):
         if gui.ALTO_CONTRASTE:
             self.skipTest("con alto contraste no se pinta nada")
@@ -2018,6 +2037,7 @@ class TestCategoriasDePreferencias(unittest.TestCase):
             ("ui", "autoplay_reproductor"),
             ("ui", "reproductor_solo_audio"),
             ("ui", "mostrar_metadatos"),
+            ("ui", "barra_de_menus_fija"),
             ("ui", "mostrar_botones_reproductor"),
             ("ui", "cache_video_mb"),
             ("voz", "motor"), ("voz", "voz"), ("voz", "salida"),
