@@ -371,7 +371,7 @@ class TestComportamientos(unittest.TestCase):
             wx.Button(panel, label="&Aceptar"), wx.Button(panel, label="Otro")))
         normal = _capturar(boton)
         self.assertTrue(_tiene_color(normal, _T.tonal))
-        self.assertFalse(_tiene_color(normal, _T.edge_control))
+        self.assertEqual(_pixel(normal, 1, normal.GetHeight() // 2), _rgb(_T.tonal))
         rect = boton.GetScreenRect()
         raton = wx.Point(rect.x + rect.width // 2, rect.y + rect.height // 2)
         hover = _capturar(boton, raton=raton)
@@ -387,7 +387,7 @@ class TestComportamientos(unittest.TestCase):
         imagen = _capturar(boton)
         self.assertTrue(_tiene_color(imagen, _T.red_soft))
         self.assertTrue(_tiene_color(imagen, _T.red))
-        self.assertFalse(_tiene_color(imagen, _T.edge_control))
+        self.assertEqual(_pixel(imagen, 1, imagen.GetHeight() // 2), _rgb(_T.red_soft))
 
     def test_p3_boton_apagado_con_fondo_bg_borde_edge_y_texto_off(self):
         boton, _otro = self._con_dos_controles(lambda panel: (

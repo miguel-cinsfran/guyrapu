@@ -125,13 +125,12 @@ class TestPieDeColumna(unittest.TestCase):
     def test_p7_la_primera_fila_empieza_arriba_sin_hueco(self):
         ventana = self._interaccion()
         lista = ventana.lista_paginas
-        fila = lista.GetItemRect(0)
-        self.assertLess(fila.y, fila.height)
-        self.assertEqual(fila.y, 0)
+        self.assertEqual(lista.GetItemRect(0).y, 0)
+        self.assertEqual(_punto(ventana, lista).y, 0)
         preferencias = self._preferencias()
-        fila = preferencias.lista_categorias.GetItemRect(0)
-        self.assertLess(fila.y, fila.height)
-        self.assertEqual(fila.y, 0)
+        lista = preferencias.lista_categorias
+        self.assertEqual(lista.GetItemRect(0).y, 0)
+        self.assertEqual(_punto(preferencias, lista).y, 0)
 
     def test_p8_con_alto_contraste_el_pie_se_crea_oculto_y_no_ocupa_lugar(self):
         with mock.patch.object(tema, "ALTO_CONTRASTE", True):
