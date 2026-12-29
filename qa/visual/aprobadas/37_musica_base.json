@@ -6,15 +6,15 @@
   "png": "37_musica_base.png",
   "tamano": [
     860,
-    645
+    700
   ],
   "cliente": [
     844,
-    606
+    661
   ],
   "tamano_minimo": [
     860,
-    645
+    700
   ],
   "pantalla": [
     1360,
@@ -31,7 +31,7 @@
         0,
         0,
         860,
-        645
+        700
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         844,
-        606
+        661
       ],
       "visible": true,
       "habilitado": true,
@@ -87,7 +87,7 @@
         16,
         48,
         212,
-        190
+        227
       ],
       "visible": true,
       "habilitado": true,
@@ -283,7 +283,7 @@
         244,
         130,
         584,
-        108
+        145
       ],
       "visible": true,
       "habilitado": true,
@@ -309,7 +309,7 @@
       "etiqueta": "Ocultar cola",
       "rect": [
         12,
-        254,
+        291,
         115,
         36
       ],
@@ -337,9 +337,9 @@
       "etiqueta": "",
       "rect": [
         16,
-        306,
+        343,
         812,
-        222
+        166
       ],
       "visible": true,
       "habilitado": true,
@@ -421,7 +421,7 @@
       "etiqueta": "Abrir enlace…",
       "rect": [
         12,
-        558,
+        525,
         126,
         36
       ],
@@ -449,7 +449,7 @@
       "etiqueta": "Nueva lista…",
       "rect": [
         146,
-        558,
+        525,
         120,
         36
       ],
@@ -473,12 +473,12 @@
       "id": -31978,
       "padre": -31993,
       "clase": "wxButton",
-      "nombre": "Cambiar carpeta",
-      "etiqueta": "Cambiar carpeta…",
+      "nombre": "Más acciones",
+      "etiqueta": "Más acciones",
       "rect": [
         274,
-        558,
-        157,
+        525,
+        140,
         36
       ],
       "visible": true,
@@ -493,63 +493,7 @@
         "peso": 700
       },
       "texto_px": [
-        129,
-        21
-      ]
-    },
-    {
-      "id": -31977,
-      "padre": -31993,
-      "clase": "wxButton",
-      "nombre": "Igualar volumen",
-      "etiqueta": "Igualar volumen",
-      "rect": [
-        439,
-        558,
-        144,
-        36
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 11,
-        "px": 15,
-        "peso": 700
-      },
-      "texto_px": [
-        117,
-        21
-      ]
-    },
-    {
-      "id": -31976,
-      "padre": -31993,
-      "clase": "wxButton",
-      "nombre": "Actualizar carpeta",
-      "etiqueta": "Actualizar carpeta",
-      "rect": [
-        591,
-        558,
-        158,
-        36
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 11,
-        "px": 15,
-        "peso": 700
-      },
-      "texto_px": [
-        131,
+        97,
         21
       ]
     },
@@ -561,7 +505,7 @@
       "etiqueta": "Cerrar",
       "rect": [
         757,
-        558,
+        525,
         75,
         36
       ],
@@ -582,7 +526,175 @@
       ]
     },
     {
-      "id": -31975,
+      "id": -31974,
+      "padre": -31993,
+      "clase": "wxPanel",
+      "nombre": "BandaMusica",
+      "etiqueta": "",
+      "rect": [
+        0,
+        573,
+        844,
+        88
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#0A3634",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31973,
+      "padre": -31974,
+      "clase": "wxStaticText",
+      "nombre": "Segunda canción",
+      "etiqueta": "Segunda canción",
+      "rect": [
+        80,
+        590,
+        430,
+        28
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#EAF5F3",
+      "bg": "#0A3634",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 15,
+        "px": 20,
+        "peso": 700
+      },
+      "texto_px": [
+        157,
+        28
+      ]
+    },
+    {
+      "id": -31972,
+      "padre": -31974,
+      "clase": "wxStaticText",
+      "nombre": "0:00 de 3:07",
+      "etiqueta": "0:00 de 3:07",
+      "rect": [
+        80,
+        622,
+        430,
+        21
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#9CC5BF",
+      "bg": "#0A3634",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        89,
+        23
+      ]
+    },
+    {
+      "id": -31971,
+      "padre": -31974,
+      "clase": "wxButton",
+      "nombre": "Canción anterior",
+      "etiqueta": "Canción anterior",
+      "rect": [
+        510,
+        597,
+        40,
+        40
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31970,
+      "padre": -31974,
+      "clase": "wxButton",
+      "nombre": "Reproducir o pausar",
+      "etiqueta": "Reproducir o pausar",
+      "rect": [
+        558,
+        593,
+        48,
+        48
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31969,
+      "padre": -31974,
+      "clase": "wxButton",
+      "nombre": "Siguiente canción",
+      "etiqueta": "Siguiente canción",
+      "rect": [
+        614,
+        597,
+        40,
+        40
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31968,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -610,7 +722,7 @@
       ]
     },
     {
-      "id": -31974,
+      "id": -31967,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -638,7 +750,7 @@
       ]
     },
     {
-      "id": -31973,
+      "id": -31966,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -663,34 +775,6 @@
       "texto_px": [
         77,
         23
-      ]
-    },
-    {
-      "id": -31972,
-      "padre": -31993,
-      "clase": "wxStaticLine",
-      "nombre": "staticLine",
-      "etiqueta": "",
-      "rect": [
-        12,
-        544,
-        820,
-        2
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#000000",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 11,
-        "px": 15,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
       ]
     }
   ],

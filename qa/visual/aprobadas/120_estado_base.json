@@ -1,0 +1,138 @@
+{
+  "muestra": "estado",
+  "clase": "DialogoEstado",
+  "variante": "con_datos",
+  "pagina": null,
+  "png": "120_estado_base.png",
+  "tamano": [
+    456,
+    221
+  ],
+  "cliente": [
+    440,
+    182
+  ],
+  "tamano_minimo": [
+    440,
+    -1
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31994,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "DialogoEstado",
+      "etiqueta": "Estado de la sesión",
+      "rect": [
+        0,
+        0,
+        456,
+        221
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        116,
+        19
+      ]
+    },
+    {
+      "id": -31993,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "PanelEstado",
+      "etiqueta": "PanelEstado",
+      "rect": [
+        0,
+        0,
+        440,
+        182
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        74,
+        19
+      ]
+    },
+    {
+      "id": -31992,
+      "padre": -31993,
+      "clase": "wxListBox",
+      "nombre": "Estado de la sesión",
+      "etiqueta": "",
+      "rect": [
+        20,
+        20,
+        400,
+        90
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": 5101,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Cerrar",
+      "etiqueta": "Cerrar",
+      "rect": [
+        328,
+        130,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        44,
+        21
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}

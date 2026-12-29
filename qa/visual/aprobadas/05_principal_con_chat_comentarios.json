@@ -221,8 +221,8 @@
       "id": -31819,
       "padre": -31820,
       "clase": "wxButton",
-      "nombre": "Guy: sin conexión",
-      "etiqueta": "Guy: sin conexión",
+      "nombre": "Guy: desconectado",
+      "etiqueta": "Guy: desconectado",
       "rect": [
         0,
         0,
@@ -241,7 +241,7 @@
         "peso": 400
       },
       "texto_px": [
-        107,
+        116,
         19
       ]
     },
@@ -250,7 +250,7 @@
       "padre": -31820,
       "clase": "wxStaticText",
       "nombre": "EstadoGuy",
-      "etiqueta": "Sin conexión",
+      "etiqueta": "Desconectado",
       "rect": [
         20,
         277,
@@ -269,7 +269,7 @@
         "peso": 700
       },
       "texto_px": [
-        119,
+        132,
         28
       ]
     },

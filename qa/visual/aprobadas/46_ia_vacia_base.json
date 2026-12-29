@@ -1,0 +1,334 @@
+{
+  "muestra": "ia_vacia",
+  "clase": "VentanaIA",
+  "variante": "vacia",
+  "pagina": null,
+  "png": "46_ia_vacia_base.png",
+  "tamano": [
+    876,
+    599
+  ],
+  "cliente": [
+    860,
+    560
+  ],
+  "tamano_minimo": [
+    736,
+    519
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31994,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "VentanaIA",
+      "etiqueta": "Preguntar a la IA",
+      "rect": [
+        0,
+        0,
+        876,
+        599
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        103,
+        19
+      ]
+    },
+    {
+      "id": -31993,
+      "padre": null,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Conversación:",
+      "rect": [
+        16,
+        16,
+        100,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        99,
+        23
+      ]
+    },
+    {
+      "id": -31992,
+      "padre": null,
+      "clase": "wxListBox",
+      "nombre": "Conversación",
+      "etiqueta": "",
+      "rect": [
+        20,
+        48,
+        820,
+        368
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "LecturaIA",
+      "etiqueta": "LecturaIA",
+      "rect": [
+        0,
+        0,
+        20,
+        20
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        58,
+        19
+      ]
+    },
+    {
+      "id": -31990,
+      "padre": null,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Mensaje:",
+      "rect": [
+        16,
+        432,
+        64,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        63,
+        23
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": null,
+      "clase": "wxTextCtrl",
+      "nombre": "Mensaje",
+      "etiqueta": "",
+      "rect": [
+        26,
+        467,
+        680,
+        22
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31988,
+      "padre": null,
+      "clase": "wxButton",
+      "nombre": "Enviar",
+      "etiqueta": "Enviar",
+      "rect": [
+        724,
+        460,
+        120,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        45,
+        21
+      ]
+    },
+    {
+      "id": -31987,
+      "padre": null,
+      "clase": "wxButton",
+      "nombre": "Agregar captura",
+      "etiqueta": "Agregar captura",
+      "rect": [
+        16,
+        508,
+        171,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        115,
+        21
+      ]
+    },
+    {
+      "id": -31986,
+      "padre": null,
+      "clase": "wxButton",
+      "nombre": "Copiar respuesta",
+      "etiqueta": "Copiar respuesta",
+      "rect": [
+        195,
+        508,
+        171,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        122,
+        21
+      ]
+    },
+    {
+      "id": -31985,
+      "padre": null,
+      "clase": "wxButton",
+      "nombre": "Nueva conversación",
+      "etiqueta": "Nueva conversación",
+      "rect": [
+        374,
+        508,
+        171,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        144,
+        21
+      ]
+    },
+    {
+      "id": 5001,
+      "padre": null,
+      "clase": "wxButton",
+      "nombre": "Cerrar",
+      "etiqueta": "Cerrar",
+      "rect": [
+        748,
+        508,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        44,
+        21
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}

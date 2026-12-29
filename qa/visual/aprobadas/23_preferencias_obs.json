@@ -7736,7 +7736,7 @@
       "visible": false,
       "habilitado": true,
       "enfocable": true,
-      "fg": "#16211F",
+      "fg": "#B42318",
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
@@ -9192,7 +9192,7 @@
       "visible": true,
       "habilitado": true,
       "enfocable": true,
-      "fg": "#16211F",
+      "fg": "#B42318",
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
