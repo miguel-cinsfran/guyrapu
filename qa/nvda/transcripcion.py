@@ -71,9 +71,10 @@ def _linea(paso, valor_variable=(), valores=()) -> str:
              valores_de_la_pc.normalizar(
                  _sin_temporal(foco.get("valor")), valores))
     atajo = valores_de_la_pc.normalizar(foco.get("atajo"), valores)
+    nombre = valores_de_la_pc.normalizar(foco.get("nombre"), valores)
     linea = (f"tecla={paso.get('tecla')} fase={paso.get('fase')} "
              f"dijo={dicho!r} "
-             f"foco={{nombre={foco.get('nombre')!r}, "
+             f"foco={{nombre={nombre!r}, "
              f"rol={rol!r}, estados={estados!r}, "
              f"valor={valor!r}, atajo={atajo!r}}}")
     if paso.get("espera"):

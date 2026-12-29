@@ -78,6 +78,23 @@ class TestValoresDeLaPC(unittest.TestCase):
         self.assertEqual(casa, oficina)
         self.assertIn("Ctrl+Mayús+<tecla sc0d>", casa)
 
+    def test_el_nombre_del_control_tampoco_depende_de_la_distribucion(self):
+        def con_nombre(caracter):
+            caso = caso_de_tecla(caracter)
+            caso["pasos"][0]["foco"]["nombre"] = (
+                f"Filtro siguiente del chat: Ctrl+Mayús+{caracter} (fija)")
+            return caso
+
+        with mock.patch.object(tecla_fisica, "texto_tecla",
+                               distribucion("'", "¡")):
+            espana = transcripcion.texto(con_nombre("¡"))
+        with mock.patch.object(tecla_fisica, "texto_tecla",
+                               distribucion("'", "¿")):
+            latinoamerica = transcripcion.texto(con_nombre("¿"))
+        self.assertEqual(espana, latinoamerica)
+        self.assertIn("nombre='Filtro siguiente del chat: "
+                      "Ctrl+Mayús+<tecla sc0d> (fija)'", espana)
+
     def test_la_tecla_sc0c_con_apostrofo_o_guion_da_la_misma_linea(self):
         with mock.patch.object(tecla_fisica, "texto_tecla",
                                distribucion("'", "-")):
