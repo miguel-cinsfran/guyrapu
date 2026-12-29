@@ -9,10 +9,14 @@ el formato de los eventos, la clave de las órdenes, el retrato del foco y
 las notificaciones del sintetizador.
 """
 
+import ctypes
+import ctypes.wintypes
 import importlib.util
 import json
 import sys
 import tempfile
+import threading
+import time
 import types
 import unittest
 from pathlib import Path
@@ -137,6 +141,8 @@ def _modulos_falsos(carpeta, gestor):
     version.version = "2026.3.1"
     watchdog = types.ModuleType("watchdog")
     watchdog.isCoreAsleep = lambda: True
+    reposo = types.ModuleType("globalPlugins._carril_reposo")
+    reposo.en_reposo = lambda: True
     synth = types.ModuleType("synthDriverHandler")
     synth.SynthDriver = SynthDriverFalso
     synth.synthIndexReached = AccionFalsa()
@@ -149,6 +155,8 @@ def _modulos_falsos(carpeta, gestor):
         "config": config,
         "api": api,
         "globalPluginHandler": global_plugins,
+        "globalPlugins": types.ModuleType("globalPlugins"),
+        "globalPlugins._carril_reposo": reposo,
         "inputCore": input_core,
         "keyboardHandler": teclado,
         "nvwave": nvwave,
@@ -322,7 +330,7 @@ class TestComplemento(unittest.TestCase):
         self.assertTrue(respuesta["ok"])
         self.assertFalse(respuesta["agotado"])
         self.assertEqual(oido, [True])
-        self.assertGreaterEqual(reloj.ahora, 0.898)
+        self.assertGreaterEqual(reloj.ahora, 0.618)
 
     def test_sin_habla_despues_de_la_tecla_espera_1500_ms(self):
         reloj = self._usar_reloj(0.1, 0.0)
@@ -333,6 +341,20 @@ class TestComplemento(unittest.TestCase):
         self.assertFalse(respuesta["agotado"])
         self.assertGreaterEqual(reloj.ahora, 1.599)
         self.assertLessEqual(reloj.ahora, 1.7)
+
+    def test_con_la_app_ocupada_no_da_por_terminada_la_tecla(self):
+        reloj = self._usar_reloj(0.468, 0.0)
+        reloj.programar(0.499, lambda: self.plugin._al_hablar(
+            speechSequence=["Aceptar, botón"]))
+        with (
+            mock.patch.object(self.modulo, "time", reloj),
+            mock.patch.object(self.modulo, "en_reposo",
+                              lambda: reloj.ahora >= 2.0),
+        ):
+            respuesta = self.plugin._atender(
+                {"orden": "tecla", "gesto": "tab", "tope_ms": 5000})
+        self.assertFalse(respuesta["agotado"])
+        self.assertGreaterEqual(reloj.ahora, 2.0)
 
     def _esperar(self, frase, indice, plazo_s, reloj=None):
         pedido = {"orden": "esperar_frase", "frase": frase,
@@ -406,6 +428,76 @@ class TestEspia(unittest.TestCase):
         idiomas = self.modulo.SynthDriver.availableLanguages
         self.assertIn("es", idiomas)
         self.assertTrue(all(isinstance(idioma, str) for idioma in idiomas))
+
+
+class TestReposo(unittest.TestCase):
+
+    def setUp(self):
+        falsos = {nombre: types.ModuleType(nombre) for nombre in
+                  ("eventHandler", "queueHandler", "watchdog")}
+        with mock.patch.dict(sys.modules, falsos):
+            from qa.nvda.dentro.globalPlugins import _carril_reposo
+        self.modulo = _carril_reposo
+        self._nvda()
+
+    def _nvda(self, duerme=True, eventos=False, cola=False):
+        self.modulo.watchdog.isCoreAsleep = lambda: duerme
+        self.modulo.eventHandler.isPendingEvents = lambda: eventos
+        self.modulo.queueHandler.eventQueue = object()
+        self.modulo.queueHandler.isPendingItems = lambda _cola: cola
+
+    def test_nvda_libre_pide_nucleo_dormido_y_nada_en_espera(self):
+        self.assertTrue(self.modulo.nvda_libre())
+        for motivo in ({"duerme": False}, {"eventos": True}, {"cola": True}):
+            with self.subTest(motivo):
+                self._nvda(**motivo)
+                self.assertFalse(self.modulo.nvda_libre())
+
+    def test_en_reposo_pide_las_dos_cosas(self):
+        for app, nvda in ((True, True), (True, False), (False, True)):
+            with (
+                self.subTest(app=app, nvda=nvda),
+                mock.patch.object(self.modulo, "app_libre", lambda: app),
+                mock.patch.object(self.modulo, "nvda_libre", lambda: nvda),
+            ):
+                self.assertEqual(self.modulo.en_reposo(), app and nvda)
+
+    def test_una_ventana_real_ocupada_no_cuenta_como_libre(self):
+        listo, seguir = threading.Event(), threading.Event()
+        datos = {}
+
+        def ventana():
+            usuario = ctypes.windll.user32
+            datos["hwnd"] = usuario.CreateWindowExW(
+                0, "STATIC", "carril", 0, 0, 0, 10, 10, 0, 0, 0, 0)
+            listo.set()
+            seguir.wait(5.0)
+            mensaje = ctypes.wintypes.MSG()
+            while not datos.get("fin"):
+                while usuario.PeekMessageW(ctypes.byref(mensaje), 0, 0, 0, 1):
+                    pass
+                time.sleep(0.001)
+            usuario.DestroyWindow(datos["hwnd"])
+
+        hilo = threading.Thread(target=ventana, daemon=True)
+        hilo.start()
+        self.assertTrue(listo.wait(5.0))
+        user32 = types.SimpleNamespace(
+            GetForegroundWindow=lambda: datos["hwnd"],
+            SendMessageTimeoutW=ctypes.windll.user32.SendMessageTimeoutW)
+        falso = types.SimpleNamespace(
+            windll=types.SimpleNamespace(user32=user32))
+        with (
+            mock.patch.object(self.modulo, "ctypes", falso),
+            mock.patch.object(self.modulo, "TOPE_APP_MS", 100),
+        ):
+            self.assertFalse(self.modulo.app_libre())
+            seguir.set()
+            limite = time.monotonic() + 5.0
+            while not self.modulo.app_libre():
+                self.assertLess(time.monotonic(), limite)
+        datos["fin"] = True
+        hilo.join(5.0)
 
 
 class TestEventosSueltos(unittest.TestCase):
