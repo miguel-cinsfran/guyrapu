@@ -22219,3 +22219,27 @@ msgstr "{nombre} (not available on this device)"
 msgid "Puedes instalar una voz de Piper."
 msgstr "You can install a Piper voice."
 
+#: guyrapu/mcp/clientes_equipo.py
+#, python-brace-format
+msgid "Guyrapu se agregó a {nombre}."
+msgstr "Guyrapu was added to {nombre}."
+
+#: guyrapu/mcp/clientes_equipo.py
+#, python-brace-format
+msgid "Guyrapu se eliminó de {nombre}."
+msgstr "Guyrapu was removed from {nombre}."
+
+#: guyrapu/mcp/clientes_equipo.py
+#, python-brace-format
+msgid "Cierra {nombre} y vuelve a abrirlo para usar Guyrapu."
+msgstr "Close {nombre} and reopen it to use Guyrapu."
+
+#: guyrapu/mcp/clientes_equipo.py
+#, python-brace-format
+msgid ""
+"No se pudo cambiar la configuración de {nombre}. Usa Copiar configuración y"
+" pégala a mano."
+msgstr ""
+"Could not change the configuration for {nombre}. Use Copy configuration and"
+" paste it by hand."
+

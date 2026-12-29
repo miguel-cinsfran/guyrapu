@@ -60,6 +60,23 @@ class TestConfiguracion(unittest.TestCase):
                         cliente.indicacion, clientes.INDICACION_OTRA)
 
 
+class TestFormaDeAgregar(unittest.TestCase):
+
+    def test_cada_entrada_dice_si_se_agrega_por_orden_o_por_archivo(self):
+        esperado = {
+            "claude_code": (True, False),
+            "codex": (True, False),
+            "opencode": (False, True),
+            "claude_desktop": (False, True),
+            "cursor": (False, True),
+            "otra": (False, False),
+        }
+        self.assertEqual(
+            {cliente.id: (cliente.por_orden, cliente.por_archivo)
+             for cliente in clientes.CLIENTES},
+            esperado)
+
+
 class TestNombre(unittest.TestCase):
 
     def setUp(self):

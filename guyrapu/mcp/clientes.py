@@ -57,6 +57,17 @@ def de_contexto(contexto):
     return nombre(contexto.get("client"))
 
 
+# Cómo queda Guyrapu en una aplicación y cómo resulta cambiarlo.
+CON_ESTA_ORDEN = "con_esta_orden"
+CON_OTRA_ORDEN = "con_otra_orden"
+SIN_AGREGAR = "sin_agregar"
+AGREGADO = "agregado"
+QUITADO = "quitado"
+REINICIAR = "reiniciar"
+A_MANO = "a_mano"
+ERROR = "error"
+
+
 @dataclass(frozen=True)
 class Cliente:
     """Lo que se conoce de una aplicación de IA."""
@@ -65,6 +76,8 @@ class Cliente:
     nombre: str
     forma: str
     indicacion: str
+    por_orden: bool = False
+    por_archivo: bool = False
 
 
 INDICACION_TERMINAL = N_(
@@ -76,12 +89,16 @@ INDICACION_OTRA = N_(
     "de IA.")
 
 CLIENTES = (
-    Cliente("claude_code", N_("Claude Code"), CLAUDE, INDICACION_TERMINAL),
-    Cliente("codex", N_("Codex"), CODEX, INDICACION_TERMINAL),
-    Cliente("opencode", N_("opencode"), OPENCODE, INDICACION_OPENCODE),
+    Cliente("claude_code", N_("Claude Code"), CLAUDE, INDICACION_TERMINAL,
+            por_orden=True),
+    Cliente("codex", N_("Codex"), CODEX, INDICACION_TERMINAL,
+            por_orden=True),
+    Cliente("opencode", N_("opencode"), OPENCODE, INDICACION_OPENCODE,
+            por_archivo=True),
     Cliente("claude_desktop", N_("Claude Desktop"), MCP_SERVERS,
-            INDICACION_OTRA),
-    Cliente("cursor", N_("Cursor"), MCP_SERVERS, INDICACION_OTRA),
+            INDICACION_OTRA, por_archivo=True),
+    Cliente("cursor", N_("Cursor"), MCP_SERVERS, INDICACION_OTRA,
+            por_archivo=True),
     Cliente("otra", N_("Otra aplicación"), MCP_SERVERS, INDICACION_OTRA),
 )
 
