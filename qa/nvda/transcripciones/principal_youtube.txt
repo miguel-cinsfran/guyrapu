@@ -4,7 +4,6 @@ tecla=tab fase=ida dijo='lista de pestañas Chat del directo pestaña selecciona
 tecla=tab fase=ida dijo='Mensajes del chat: lista No hay mensajes en el chat. Aquí aparecen los mensajes y avisos del directo a medida que llegan.' foco={nombre='No hay mensajes en el chat. Aquí aparecen los mensajes y avisos del directo a medida que llegan.', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Mensaje para el chat edición multilínea Alt+ m en blanco' foco={nombre='Mensaje para el chat', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE'], valor='', atajo='Alt+m'}
 tecla=tab fase=ida dijo='Enviar botón Alt+ n' foco={nombre='Enviar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
-tecla=tab fase=ida dijo='Vídeo. Ctrl+F abre la pantalla completa.' foco={nombre='Vídeo. Ctrl+F abre la pantalla completa.', rol='UNKNOWN', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Reproducir botón' foco={nombre='Reproducir', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Retroceder 1 min botón' foco={nombre='Retroceder 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Avanzar 1 min botón' foco={nombre='Avanzar 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
@@ -36,7 +35,6 @@ tecla=shift+tab fase=vuelta dijo='Detener botón' foco={nombre='Detener', rol='B
 tecla=shift+tab fase=vuelta dijo='Avanzar 1 min botón' foco={nombre='Avanzar 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Retroceder 1 min botón' foco={nombre='Retroceder 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Reproducir botón' foco={nombre='Reproducir', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
-tecla=shift+tab fase=vuelta dijo='Vídeo. Ctrl+F abre la pantalla completa.' foco={nombre='Vídeo. Ctrl+F abre la pantalla completa.', rol='UNKNOWN', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='lista de pestañas Enviar botón Alt+ n' foco={nombre='Enviar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
 tecla=shift+tab fase=vuelta dijo='Mensaje para el chat edición multilínea Alt+ m en blanco' foco={nombre='Mensaje para el chat', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE'], valor='', atajo='Alt+m'}
 tecla=shift+tab fase=vuelta dijo='Mensajes del chat: lista No hay mensajes en el chat. Aquí aparecen los mensajes y avisos del directo a medida que llegan.' foco={nombre='No hay mensajes en el chat. Aquí aparecen los mensajes y avisos del directo a medida que llegan.', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}

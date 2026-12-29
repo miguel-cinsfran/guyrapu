@@ -5,7 +5,6 @@ tecla=tab fase=ida dijo='Mensajes del chat: lista Ana: Hola desde YouTube, 20:15
 tecla=tab fase=ida dijo='Enviar a: cuadro combinado Todas las redes contraído Alt+ v' foco={nombre='Enviar a:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Todas las redes', atajo='Alt+v'}
 tecla=tab fase=ida dijo='Mensaje para todas las redes edición multilínea Alt+ m en blanco' foco={nombre='Mensaje para todas las redes', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE'], valor='', atajo='Alt+m'}
 tecla=tab fase=ida dijo='Enviar botón Alt+ n' foco={nombre='Enviar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
-tecla=tab fase=ida dijo='Vídeo. Ctrl+F abre la pantalla completa.' foco={nombre='Vídeo. Ctrl+F abre la pantalla completa.', rol='UNKNOWN', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Reproducir botón' foco={nombre='Reproducir', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Retroceder 1 min botón' foco={nombre='Retroceder 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Avanzar 1 min botón' foco={nombre='Avanzar 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
@@ -37,7 +36,6 @@ tecla=shift+tab fase=vuelta dijo='Detener botón' foco={nombre='Detener', rol='B
 tecla=shift+tab fase=vuelta dijo='Avanzar 1 min botón' foco={nombre='Avanzar 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Retroceder 1 min botón' foco={nombre='Retroceder 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Reproducir botón' foco={nombre='Reproducir', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
-tecla=shift+tab fase=vuelta dijo='Vídeo. Ctrl+F abre la pantalla completa.' foco={nombre='Vídeo. Ctrl+F abre la pantalla completa.', rol='UNKNOWN', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='lista de pestañas Enviar botón Alt+ n' foco={nombre='Enviar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
 tecla=shift+tab fase=vuelta dijo='Mensaje para todas las redes edición multilínea Alt+ m en blanco' foco={nombre='Mensaje para todas las redes', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE'], valor='', atajo='Alt+m'}
 tecla=shift+tab fase=vuelta dijo='Enviar a: cuadro combinado Todas las redes contraído Alt+ v' foco={nombre='Enviar a:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Todas las redes', atajo='Alt+v'}
