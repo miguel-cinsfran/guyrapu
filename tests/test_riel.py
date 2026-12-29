@@ -615,7 +615,9 @@ class TestRielGuy(RielBase):
         guy._al_ocio(None)
         self.assertIsNone(guy.reaccionar("regalo", 1000.0))
         self.assertEqual([], anuncios)
-        self.assertEqual([], sonidos)
+        # Otra Guyrapu abierta ocupa los atajos globales y eso suena aparte.
+        self.assertEqual(
+            [], [s for s in sonidos if s.startswith("guy_")])
         self.assertIsNone(guy._gesto)
         self.assertFalse(guy._reloj_ocio.IsRunning())
         self.assertFalse(guy._reloj_animacion.IsRunning())
