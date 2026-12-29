@@ -58,6 +58,17 @@ class TestRenglon(unittest.TestCase):
         self.assertIn("atajo='Alt+a'", linea)
         self.assertIn("grupo='Recuadro'", linea)
 
+    def test_parada_sin_lista_ni_motivo_da_el_renglon_de_hoy(self):
+        parada = {
+            "fase": "ida", "nombre": "Aceptar", "rol": 43,
+            "estados": ["FOCUSABLE"], "valor": "", "descripcion": "",
+            "atajo": "", "grupo": "",
+        }
+        self.assertEqual(
+            ficha_lectura.renglon(parada),
+            "fase=ida nombre='Aceptar' rol=43 estados=['FOCUSABLE'] "
+            "valor='' descripcion='' atajo='' grupo='' dentro_de=[]")
+
     def test_lo_variable_y_la_carpeta_temporal_se_reemplazan_igual(self):
         parada = {
             "fase": "ida", "nombre": "Estado", "rol": 42,

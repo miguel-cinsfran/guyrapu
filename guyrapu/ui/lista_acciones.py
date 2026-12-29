@@ -57,6 +57,7 @@ class ListaConVacio:
         self._control = lista if isinstance(lista, wx.ListCtrl) else None
         self._lista = _envuelta(lista)
         lista.explica_vacio = self.vacia
+        lista.lista_vacio = self
         self._con_casillas = bool(
             self._control is not None and self._control.HasCheckBoxes())
         self._varias = bool(
@@ -243,6 +244,7 @@ class ListaConAcciones:
         self._lista = _envuelta(lista)
         self._acciones = tuple(acciones)
         self._vacio = ListaConVacio(lista, texto_vacio)
+        lista.lista_acciones = self
         self._ultimo_menu = None
         self._lista.Bind(wx.EVT_KEY_DOWN, self._al_tecla)
         self._lista.Bind(wx.EVT_CONTEXT_MENU, self._al_contexto)
@@ -345,6 +347,10 @@ class ListaConAcciones:
             self._lista.PopupMenu(menu)
         finally:
             menu.Destroy()
+
+    def menu(self):
+        """El menú contextual armado ahora, sin mostrarlo."""
+        return self._construir_menu()
 
     def _construir_menu(self, claves=None, ejecutar=None):
         acciones = self._acciones

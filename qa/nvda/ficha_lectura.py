@@ -13,7 +13,7 @@ import ctypes
 from ctypes import wintypes
 
 from qa import valores_de_la_pc
-from qa.nvda import ficha_contorno, transcripcion
+from qa.nvda import ficha_acciones, ficha_contorno, transcripcion
 
 TOPE_PARADAS = 150
 OBJID_CLIENT = 0xFFFFFFFC
@@ -199,7 +199,9 @@ def leer_control(control) -> dict:
         return _vacio()
     if not hwnd:
         return _vacio()
-    return leer_msaa(hwnd)
+    datos = leer_msaa(hwnd)
+    datos["acciones"] = ficha_acciones.leer(control)
+    return datos
 
 
 def _normalizar(valor, valores) -> str:
@@ -240,6 +242,10 @@ def renglon(parada, valor_variable=(), valores=()) -> str:
         linea += (
             f" elegido_nombre={nombre_e!r} elegido_rol={rol_e!r} "
             f"elegido_estados={_estados(elegido.get('estados'))!r}")
+    extras = ficha_acciones.armar(
+        parada.get("acciones"), lambda valor: _normalizar(valor, valores))
+    for extra in extras:
+        linea += "\n" + extra
     return linea
 
 
