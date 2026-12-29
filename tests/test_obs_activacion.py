@@ -3,6 +3,7 @@
 """Pruebas de la activación del servidor websocket de OBS."""
 
 import subprocess
+import sys
 import json
 import tempfile
 import unittest
@@ -11,7 +12,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from tests.pseudo_prueba import con_pseudo
-from guyrapu.obs import obs_activacion
+from guyrapu.obs import obs_activacion, obs_lanzador
 
 
 class TestActivacionObs(unittest.TestCase):
@@ -156,6 +157,29 @@ class TestPseudoActivacion(unittest.TestCase):
                 Path(directorio) / "inexistente.json")
         self.assertTrue(exito.startswith("[¡"), exito)
         self.assertTrue(error.startswith("[¡"), error)
+
+
+class TestRespuestaEnOtraPagina(unittest.TestCase):
+    """Un byte que Python no entiende no puede hacer fallar la pregunta."""
+
+    def _con_salida(self, salida):
+        real = subprocess.run
+
+        def ejecutar(_orden, **opciones):
+            return real([sys.executable, "-c",
+                         "import sys; sys.stdout.buffer.write(%r)" % salida],
+                        **opciones)
+        return mock.patch.object(subprocess, "run", ejecutar), ejecutar
+
+    def test_obs_abierto_y_cerrado(self):
+        for salida, abierto in ((b"\x81 obs64.exe 12", True),
+                                (b"INFORMACI\x81N: no hay", False)):
+            with self.subTest(salida=salida), self._con_salida(salida)[0]:
+                self.assertIs(obs_activacion.obs_esta_en_ejecucion(), abierto)
+
+    def test_los_procesos_de_obs(self):
+        ejecutar = self._con_salida(b'"obs64.exe","12","\x81"')[1]
+        self.assertEqual(obs_lanzador._pids_obs(ejecutar), [12])
 
 
 if __name__ == "__main__":

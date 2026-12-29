@@ -37,7 +37,8 @@ def obs_esta_en_ejecucion():
         resultado = subprocess.run(
             ["tasklist", "/FI", "IMAGENAME eq obs64.exe"],
             capture_output=True,
-            text=True,
+            # Windows contesta en la página de la consola, no en la de Python.
+            text=True, errors="replace",
             check=False,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )

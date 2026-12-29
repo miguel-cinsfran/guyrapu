@@ -148,7 +148,7 @@ def _pids_obs(ejecutar=subprocess.run):
         resultado = ejecutar(
             ["tasklist", "/FI", "IMAGENAME eq obs64.exe",
              "/FO", "CSV", "/NH"],
-            capture_output=True, text=True, check=False,
+            capture_output=True, text=True, errors="replace", check=False,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (OSError, subprocess.SubprocessError):
         return []
@@ -166,7 +166,7 @@ def _pids_obs(ejecutar=subprocess.run):
 def _terminar_obs(pid, ejecutar=subprocess.run):
     """Pide a OBS que se cierre, sin forzarlo."""
     ejecutar(["taskkill", "/PID", str(pid)],
-             capture_output=True, text=True, check=False,
+             capture_output=True, text=True, errors="replace", check=False,
              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
