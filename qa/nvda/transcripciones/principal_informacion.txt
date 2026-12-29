@@ -2,7 +2,6 @@ tecla=tab fase=ida dijo='Desconectar botón Alt+ d' foco={nombre='Desconectar', 
 tecla=tab fase=ida dijo='Guy: leyendo el chat botón' foco={nombre='Guy: leyendo el chat', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='lista de pestañas Información pestaña seleccionado' foco={nombre='Información', rol='TAB', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Información del vídeo: edición sólo lectura multilínea Directo de prueba' foco={nombre='Información del vídeo:', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE', 'READONLY'], valor='Directo de prueba\rCanal: Canal de prueba\rPublicado: 15/01/2026\r\rDescripción:\rPrimera línea de la descripción inventada.\rEnlace de prueba: https://example.com\r', atajo=''}
-tecla=tab fase=ida dijo='Vídeo. Ctrl+F abre la pantalla completa.' foco={nombre='Vídeo. Ctrl+F abre la pantalla completa.', rol='UNKNOWN', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Reproducir botón' foco={nombre='Reproducir', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Retroceder 1 min botón' foco={nombre='Retroceder 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Avanzar 1 min botón' foco={nombre='Avanzar 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
@@ -34,7 +33,6 @@ tecla=shift+tab fase=vuelta dijo='Detener botón' foco={nombre='Detener', rol='B
 tecla=shift+tab fase=vuelta dijo='Avanzar 1 min botón' foco={nombre='Avanzar 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Retroceder 1 min botón' foco={nombre='Retroceder 1 min', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Reproducir botón' foco={nombre='Reproducir', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
-tecla=shift+tab fase=vuelta dijo='Vídeo. Ctrl+F abre la pantalla completa.' foco={nombre='Vídeo. Ctrl+F abre la pantalla completa.', rol='UNKNOWN', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='lista de pestañas Información del vídeo: edición sólo lectura multilínea Directo de prueba' foco={nombre='Información del vídeo:', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE', 'READONLY'], valor='Directo de prueba\rCanal: Canal de prueba\rPublicado: 15/01/2026\r\rDescripción:\rPrimera línea de la descripción inventada.\rEnlace de prueba: https://example.com\r', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Información pestaña seleccionado' foco={nombre='Información', rol='TAB', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Guy: leyendo el chat botón' foco={nombre='Guy: leyendo el chat', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}

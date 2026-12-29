@@ -1,6 +1,6 @@
 tecla=tab fase=ida dijo='Conectar botón Alt+ c' foco={nombre='Conectar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=tab fase=ida dijo='Transmitir en directo botón Alt+ i' foco={nombre='Transmitir en directo', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+i'}
-tecla=tab fase=ida dijo='Guy: sin conexión botón' foco={nombre='Guy: sin conexión', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Guy: desconectado botón' foco={nombre='Guy: desconectado', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Música botón' foco={nombre='Música', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='OBS botón' foco={nombre='OBS', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Interacción botón' foco={nombre='Interacción', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
@@ -14,7 +14,7 @@ tecla=shift+tab fase=vuelta dijo='Descargas botón' foco={nombre='Descargas', ro
 tecla=shift+tab fase=vuelta dijo='Interacción botón' foco={nombre='Interacción', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='OBS botón' foco={nombre='OBS', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Música botón' foco={nombre='Música', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
-tecla=shift+tab fase=vuelta dijo='Guy: sin conexión botón' foco={nombre='Guy: sin conexión', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Guy: desconectado botón' foco={nombre='Guy: desconectado', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Transmitir en directo botón Alt+ i' foco={nombre='Transmitir en directo', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+i'}
 tecla=shift+tab fase=vuelta dijo='Conectar botón Alt+ c' foco={nombre='Conectar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=shift+tab fase=vuelta dijo='Enlace del directo o vídeo edición Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+e'}
