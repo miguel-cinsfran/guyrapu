@@ -238,15 +238,17 @@ class TestPrepararChatVideo(BasePreparar):
         self.assertEqual(
             lineas[indice + 1],
             "Diseño del chat en el vídeo: Burbujas.")
-        self.assertEqual(
-            lineas[indice + 2],
-            "Al terminar: se instala OBS y se preparan los perfiles.")
-        self.assertEqual(
-            lineas[indice + 3],
-            "Al terminar se agrega a OBS: micrófono.")
         self.assertTrue(
-            lineas[indice + 4].startswith(("Sesión iniciada",
+            lineas[indice + 2].startswith(("Sesión iniciada",
                                            "Sin sesión iniciada")))
+        al_terminar = lineas.index("Al terminar:")
+        self.assertLess(al_terminar, lineas.index("Elegido:"))
+        self.assertEqual(
+            lineas[al_terminar + 1],
+            "Se instala OBS y se preparan los perfiles.")
+        self.assertEqual(
+            lineas[al_terminar + 2],
+            "Se agrega a OBS: micrófono.")
 
     def test_p6_resumen_muestra_el_nombre_visible_de_un_diseno_propio(self):
         clave = self._crear_propio("Celeste", "Fondo celeste")

@@ -162,19 +162,19 @@ class TestPrepararObs(BasePreparar):
             ventana._contexto.eleccion,
             usos_de_perfiles.Eleccion([], True, True, False))
         lineas = ventana.pasos[ventana._indice].txt_resumen.GetValue().splitlines()
-        self.assertIn("Al terminar: se instala OBS.", lineas)
+        self.assertIn("Se instala OBS.", lineas)
         self.assertFalse(
             [linea for linea in lineas if "se preparan los perfiles" in linea])
 
     def test_p7_resumen_dice_lo_que_se_preparara_al_terminar(self):
         casos = (
             ("", (["perfil_horizontal"], True),
-             "Al terminar: se instala OBS y se preparan los perfiles."),
+             "Se instala OBS y se preparan los perfiles."),
             ("C:\\OBS\\obs64.exe", (["perfil_horizontal"], True),
-             "Al terminar: se preparan los perfiles."),
-            ("", ([], True), "Al terminar: se instala OBS."),
+             "Se preparan los perfiles."),
+            ("", ([], True), "Se instala OBS."),
             ("C:\\OBS\\obs64.exe", ([], True),
-             "Al terminar: no se prepara ningún perfil."),
+             "No se prepara ningún perfil."),
         )
         for ruta, eleccion, esperado in casos:
             with self.subTest(ruta=ruta, eleccion=eleccion):
@@ -192,6 +192,16 @@ class TestPrepararObs(BasePreparar):
                     lineas = final.txt_resumen.GetValue().splitlines()
                     self.assertIn(esperado, lineas)
 
+    def test_p8_la_frase_explica_que_es_un_perfil(self):
+        ventana = self._ventana()
+        paso = self._al_obs(ventana)
+        self.assertEqual(
+            paso.frase,
+            "OBS es la aplicación gratuita que envía el vídeo. Guyrapu lo "
+            "maneja por ti. Un perfil guarda la forma y la calidad del "
+            "vídeo.")
+        self.assertIn(paso.frase, self.anunciar.call_args.args[0])
+
     def test_p7_omitir_el_paso_lo_nombra_y_no_promete_preparar(self):
         ventana = self._ventana()
         self._al_obs(ventana)
@@ -199,9 +209,11 @@ class TestPrepararObs(BasePreparar):
         final = ventana.pasos[ventana._indice]
         self.assertEqual(final.id, "final")
         lineas = final.txt_resumen.GetValue().splitlines()
-        self.assertEqual(lineas[0], "Sin configurar: OBS y perfiles.")
+        self.assertEqual(lineas[0], "Falta:")
+        self.assertIn("Sin configurar: OBS y perfiles.", lineas)
         self.assertFalse(
-            [linea for linea in lineas if linea.startswith("Al terminar:")])
+            [linea for linea in lineas
+             if "se preparan los perfiles" in linea.lower()])
 
     def test_p7_con_el_paso_completado_no_nombra_omitidos(self):
         ventana = self._ventana()

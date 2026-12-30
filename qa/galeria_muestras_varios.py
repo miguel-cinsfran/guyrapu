@@ -194,11 +194,13 @@ def _dobles_equipo(datos, paso_id=None):
         _dobles_voz(datos)
 
 
-def _config_de_paso(paso_id):
+def _config_de_paso(paso_id, transmitir=None):
     from guyrapu.core import config
 
     texto = config._CONFIG_FALLBACK
-    if paso_id in ("chat_video", "obs", "equipo"):
+    if transmitir is None:
+        transmitir = paso_id in ("lectura", "chat_video", "obs", "equipo")
+    if transmitir:
         texto = texto.replace(
             "asistente_uso =", "asistente_uso = transmitir", 1)
     if paso_id in ("lectura", "aspecto", "chat_video", "obs", "equipo"):
@@ -207,19 +209,9 @@ def _config_de_paso(paso_id):
     return texto
 
 
-def _preparar_paso(datos, paso_id):
-    from types import SimpleNamespace
+def _configuracion_de_muestra(voz):
+    from guyrapu.voice import proveedores
 
-    from unittest import mock
-
-    from guyrapu.capture import tiktok_sesion
-    from guyrapu.ui import preparar_ventana
-    from guyrapu.voice import motores, proveedores
-    from guyrapu.youtube import credenciales
-
-    texto_config = _config_de_paso(paso_id)
-    (datos.carpeta / "config.ini").write_text(texto_config,
-                                              encoding="utf-8")
     configuracion = {
         "motor": proveedores.PREDETERMINADO, "voz": "Voz de prueba",
         "velocidad_voz": 50, "volumen": 1.0, "tono": 50,
@@ -227,8 +219,47 @@ def _preparar_paso(datos, paso_id):
         "eliminar_urls": True, "guy_sonidos": "todo",
         "sonido_inicio": True, "guy_mostrar": True,
         "tamanio_fuente_chat": 12, "preparacion": "hecha",
+        "lectura_atajos_globales": False,
     }
-    marco = SimpleNamespace(_config=configuracion, txt_url=mock.Mock())
+    if voz is not None:
+        configuracion["voz"] = voz
+    return configuracion
+
+
+def _marco_de_muestra(configuracion):
+    from types import SimpleNamespace
+
+    from unittest import mock
+
+    from guyrapu.core import atajos
+
+    por_defecto = atajos.parsear_atajos({})
+
+    def _accel(accion):
+        atajo = por_defecto.get(accion)
+        return ("\t" + atajo.texto.upper()) if atajo else ""
+
+    return SimpleNamespace(_config=configuracion, txt_url=mock.Mock(),
+                           _accel=_accel)
+
+
+def _preparar_paso(datos, paso_id, transmitir=None, voz=None, idioma=None):
+    from unittest import mock
+
+    from guyrapu.capture import tiktok_sesion
+    from guyrapu.ui import preparar_ventana
+    from guyrapu.voice import motores
+    from guyrapu.youtube import credenciales
+
+    if idioma == "en":
+        from tests.dobles import en_ingles
+
+        datos.pila.enter_context(en_ingles())
+    texto_config = _config_de_paso(paso_id, transmitir)
+    (datos.carpeta / "config.ini").write_text(texto_config,
+                                              encoding="utf-8")
+    configuracion = _configuracion_de_muestra(voz)
+    marco = _marco_de_muestra(configuracion)
     datos.pila.enter_context(mock.patch.object(
         motores, "listar_voces", return_value=["Voz de prueba", "Otra voz"]))
     datos.pila.enter_context(mock.patch.object(
@@ -268,11 +299,11 @@ def _dobles_voz(datos):
         phonon, "_admite_avx2", lambda: True))
 
 
-def _preparar_ia(datos):
+def _preparar_ia(datos, idioma=None):
     import galeria_muestras_mcp
 
     galeria_muestras_mcp.dobles_mcp(datos)
-    return _preparar_paso(datos, "ia")
+    return _preparar_paso(datos, "ia", idioma=idioma)
 
 
 _registrar("instalar_obs", "DialogoActualizacion", "pregunta_inicial",
@@ -334,3 +365,19 @@ _registrar("obs_aviso", "VentanaObs", "con_aviso",
            lambda datos: _obs_aviso(datos, "OBS volvió a responder."))
 _registrar("obs_aviso_error", "VentanaObs", "con_aviso_error",
            lambda datos: _obs_aviso(datos, "OBS no responde.", True))
+_registrar("preparar_final_con_faltas", "VentanaPreparar",
+           "paso_final_con_faltas",
+           lambda datos: _preparar_paso(
+               datos, "final", transmitir=True, voz=""))
+_registrar("preparar_lectura_en", "VentanaPreparar", "paso_lectura_en",
+           lambda datos: _preparar_paso(datos, "lectura", idioma="en"))
+_registrar("preparar_obs_en", "VentanaPreparar", "paso_obs_en",
+           lambda datos: _preparar_paso(datos, "obs", idioma="en"))
+_registrar("preparar_ia_en", "VentanaPreparar", "paso_ia_en",
+           lambda datos: _preparar_ia(datos, idioma="en"))
+_registrar("preparar_final_en", "VentanaPreparar", "paso_final_en",
+           lambda datos: _preparar_paso(datos, "final", idioma="en"))
+_registrar("preparar_final_con_faltas_en", "VentanaPreparar",
+           "paso_final_con_faltas_en",
+           lambda datos: _preparar_paso(
+               datos, "final", transmitir=True, voz="", idioma="en"))

@@ -35,7 +35,8 @@ VOCES = [
 NOMBRE_CASILLA = "Permitir que una aplicación de IA use Guyrapu"
 ANUNCIO_IA = (
     "Paso 6 de 7. Conecta una aplicación de IA. Si le das permiso, puede "
-    "manejar Guyrapu cuando se lo pidas.")
+    "manejar Guyrapu cuando se lo pidas. No hace falta para describir "
+    "imágenes.")
 AVISO_SIGUIENTE = (
     "Se marcó el permiso para usar Guyrapu. Elige Siguiente para aplicarlo.")
 
@@ -248,7 +249,8 @@ class TestPrepararIA(unittest.TestCase):
         self.assertEqual(paso.titulo, "Conecta una aplicación de IA")
         self.assertEqual(
             paso.frase,
-            "Si le das permiso, puede manejar Guyrapu cuando se lo pidas.")
+            "Si le das permiso, puede manejar Guyrapu cuando se lo pidas. "
+            "No hace falta para describir imágenes.")
         casilla = self._casilla(paso)
         self.assertEqual(casilla.GetName(), NOMBRE_CASILLA)
         self.assertEqual(casilla.GetLabel(),

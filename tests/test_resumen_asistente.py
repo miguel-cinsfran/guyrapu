@@ -1,0 +1,160 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Pruebas del resumen del último paso del Asistente de configuración inicial.
+
+No abren ventanas: el resumen recibe los datos ya leídos y devuelve el
+título y las líneas en orden.
+"""
+
+from __future__ import annotations
+
+import unittest
+
+from guyrapu.core import resumen_asistente as resumen
+
+TECLAS = {
+    "pausa": "F5",
+    "silenciar_lectura": "F4",
+    "anunciar_estado": "F2",
+}
+
+
+def _datos(**cambios):
+    base = {
+        "omitidos": (),
+        "voz": "Voz de prueba",
+        "velocidad": 50,
+        "dice_nombre": True,
+        "limpiar_emojis": True,
+        "eliminar_urls": True,
+        "tema": "Predeterminado",
+        "guy_todo": True,
+        "con_ia": False,
+        "mcp_activo": False,
+        "transmitir": False,
+        "diseno_chat": "",
+        "obs_omitido": False,
+        "equipo_omitido": False,
+        "obs_instalado": False,
+        "prepara_perfiles": True,
+        "microfono": False,
+        "camara": False,
+        "hay_youtube": False,
+        "hay_tiktok": False,
+        "teclas": dict(TECLAS),
+    }
+    base.update(cambios)
+    return resumen.Datos(**base)
+
+
+class TestResumenAsistente(unittest.TestCase):
+
+    def test_p1_titulo_y_grupos_en_orden_con_renglon_en_blanco(self):
+        sin_faltas = resumen.armar(_datos())
+        self.assertEqual(sin_faltas.titulo, "Todo listo")
+        self.assertNotIn("Falta:", sin_faltas.lineas)
+        posiciones = [sin_faltas.lineas.index(nombre)
+                      for nombre in ("Para empezar:", "Elegido:")]
+        self.assertEqual(posiciones, sorted(posiciones))
+        self.assertEqual(posiciones[0], 0)
+        self.assertEqual(sin_faltas.lineas[posiciones[1]], "Elegido:")
+        self.assertEqual(sin_faltas.lineas[posiciones[1] - 1], "")
+        self.assertEqual(sin_faltas.lineas[-1],
+                         "Se cambia en Preferencias, Voces, Lectura y Guy.")
+
+        con_falta = resumen.armar(_datos(voz=""))
+        self.assertEqual(con_falta.titulo, "Falta poco")
+        self.assertEqual(con_falta.lineas[0], "Falta:")
+        posiciones = [con_falta.lineas.index(nombre)
+                      for nombre in ("Falta:", "Para empezar:", "Elegido:")]
+        self.assertEqual(posiciones, sorted(posiciones))
+        self.assertEqual(con_falta.lineas[posiciones[1] - 1], "")
+        self.assertEqual(con_falta.lineas[posiciones[2] - 1], "")
+        self.assertEqual(con_falta.lineas[-1],
+                         "Se cambia en Preferencias, Voces, Lectura y Guy.")
+
+    def test_p1_sin_faltas_no_sale_el_grupo_vacio_de_al_terminar(self):
+        resultado = resumen.armar(_datos())
+        self.assertNotIn("Al terminar:", resultado.lineas)
+
+    def test_p2_paso_omitido_y_voz_dicen_donde_se_resuelven(self):
+        omitido = resumen.armar(_datos(omitidos=("Voz", "Lectura")))
+        self.assertEqual(omitido.titulo, "Falta poco")
+        self.assertEqual(omitido.lineas[0], "Falta:")
+        self.assertIn("Sin configurar: Voz, Lectura.", omitido.lineas)
+        self.assertIn(
+            "Se resuelve en Ayuda, Asistente de configuración inicial.",
+            omitido.lineas)
+        sin_voz = resumen.armar(_datos(voz=""))
+        self.assertIn(
+            "No hay ninguna voz. Se resuelve en Preferencias, Voces.",
+            sin_voz.lineas)
+
+    def test_p2_sesion_solo_falta_al_transmitir_sin_youtube_ni_tiktok(self):
+        transmite = resumen.armar(_datos(transmitir=True))
+        self.assertEqual(transmite.titulo, "Falta poco")
+        self.assertIn(
+            "Sin sesión iniciada en YouTube ni en TikTok. Se resuelve en "
+            "Preferencias, YouTube y TikTok.", transmite.lineas)
+        no_transmite = resumen.armar(_datos(transmitir=False))
+        self.assertEqual(no_transmite.titulo, "Todo listo")
+        self.assertNotIn("Falta:", no_transmite.lineas)
+        una_sesion = resumen.armar(_datos(
+            transmitir=True, hay_youtube=True))
+        self.assertEqual(una_sesion.titulo, "Todo listo")
+        self.assertNotIn("Falta:", una_sesion.lineas)
+
+    def test_p3_una_tecla_por_renglon_con_las_fijas(self):
+        resultado = resumen.armar(_datos())
+        for linea in (
+                "F5: pausar o reanudar la lectura",
+                "F4: silenciar la lectura",
+                "F2: anunciar el estado",
+                "F6: pasar entre las partes de la ventana",
+                "F1: abrir el manual"):
+            with self.subTest(linea=linea):
+                self.assertIn(linea, resultado.lineas)
+
+    def test_p3_tecla_cambiada_por_el_usuario_se_nombra_la_nueva(self):
+        resultado = resumen.armar(_datos(teclas={
+            "pausa": "Ctrl+F5",
+            "silenciar_lectura": "F4",
+            "anunciar_estado": "F2",
+        }))
+        self.assertIn("Ctrl+F5: pausar o reanudar la lectura",
+                      resultado.lineas)
+        self.assertNotIn("F5: pausar o reanudar la lectura",
+                         resultado.lineas)
+
+    def test_p3_una_accion_sin_tecla_no_se_nombra(self):
+        resultado = resumen.armar(_datos(teclas={
+            "silenciar_lectura": "F4",
+            "anunciar_estado": "F2",
+        }))
+        self.assertFalse(
+            [linea for linea in resultado.lineas
+             if "pausar o reanudar la lectura" in linea])
+        self.assertIn("F6: pasar entre las partes de la ventana",
+                      resultado.lineas)
+        self.assertIn("F1: abrir el manual", resultado.lineas)
+
+    def test_p4_dice_que_en_la_principal_estan_musica_descargas_y_comentarios(self):
+        resultado = resumen.armar(_datos())
+        self.assertIn(
+            "En la ventana principal están también Música, Descargas y los "
+            "comentarios de los vídeos.", resultado.lineas)
+
+    def test_p5_grupo_al_terminar_con_su_nombre_sin_repetirlo_en_las_lineas(self):
+        resultado = resumen.armar(_datos(
+            transmitir=True, hay_youtube=True, obs_instalado=True,
+            prepara_perfiles=True, microfono=True))
+        self.assertIn("Al terminar:", resultado.lineas)
+        self.assertIn("Se preparan los perfiles.", resultado.lineas)
+        self.assertIn("Se agrega a OBS: micrófono.", resultado.lineas)
+        self.assertFalse(
+            [linea for linea in resultado.lineas
+             if linea.startswith("Al terminar: ")])
+
+
+if __name__ == "__main__":
+    unittest.main()

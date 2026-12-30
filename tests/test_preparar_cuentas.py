@@ -479,7 +479,8 @@ class TestPrepararCuentas(unittest.TestCase):
         self.assertEqual(ventana.pasos[ventana._indice].id, "voz")
         final = self._al_final(ventana)
         lineas = final.txt_resumen.GetValue().splitlines()
-        self.assertEqual(lineas[0], "Sin configurar: Cuentas.")
+        self.assertEqual(lineas[0], "Falta:")
+        self.assertIn("Sin configurar: Cuentas.", lineas)
         self.assertIn("Sin sesión iniciada en YouTube ni en TikTok.", lineas)
 
     def test_p6_omitir_con_sesion_no_lo_deja_sin_configurar(self):

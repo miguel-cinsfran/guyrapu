@@ -187,10 +187,10 @@ class TestPasoEquipo(BaseEquipo):
 
     def test_p8_el_resumen_dice_lo_que_se_agrega_a_obs(self):
         casos = (
-            (True, False, "Al terminar se agrega a OBS: micrófono."),
-            (False, True, "Al terminar se agrega a OBS: cámara."),
+            (True, False, "Se agrega a OBS: micrófono."),
+            (False, True, "Se agrega a OBS: cámara."),
             (True, True,
-             "Al terminar se agrega a OBS: micrófono y cámara."),
+             "Se agrega a OBS: micrófono y cámara."),
         )
         for microfono, camara, esperado in casos:
             with self.subTest(microfono=microfono, camara=camara):
@@ -215,7 +215,7 @@ class TestPasoEquipo(BaseEquipo):
             final = ventana.pasos[ventana._indice]
             self.assertFalse(
                 [linea for linea in final.txt_resumen.GetValue().splitlines()
-                 if linea.startswith("Al terminar se agrega a OBS:")])
+                 if linea.startswith("Se agrega a OBS:")])
         finally:
             destruir(ventana)
 
@@ -232,7 +232,7 @@ class TestPasoEquipo(BaseEquipo):
             self.assertFalse(eleccion.camara)
             self.assertFalse(
                 [linea for linea in final.txt_resumen.GetValue().splitlines()
-                 if linea.startswith("Al terminar se agrega a OBS:")])
+                 if linea.startswith("Se agrega a OBS:")])
         finally:
             destruir(ventana)
 
@@ -247,7 +247,7 @@ class TestPasoEquipo(BaseEquipo):
             self.assertEqual(final.id, "final")
             self.assertFalse(
                 [linea for linea in final.txt_resumen.GetValue().splitlines()
-                 if linea.startswith("Al terminar se agrega a OBS:")])
+                 if linea.startswith("Se agrega a OBS:")])
         finally:
             destruir(ventana)
 

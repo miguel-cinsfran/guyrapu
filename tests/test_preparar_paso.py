@@ -203,7 +203,7 @@ class TestPasoBase(BasePreparar):
             obtenido[clase.id] = [
                 [type(hijo).__name__, _rotulo(hijo), hijo.GetName()]
                 for hijo in panel.GetChildren()
-                if hijo.AcceptsFocusFromKeyboard()
+                if hijo.AcceptsFocusFromKeyboard() and hijo.IsShown()
             ]
         self.maxDiff = None
         self.assertEqual(obtenido, TAB_ESPERADO)
@@ -301,7 +301,7 @@ class TestPasoBase(BasePreparar):
     def test_las_casillas_de_ajuste_salen_de_la_tabla_de_controles(self):
         self.assertEqual(
             [fila.atributo for fila in preparar_lectura.CONTROLES_LECTURA],
-            ["chk_emojis", "chk_enlaces"])
+            ["chk_emojis", "chk_enlaces", "chk_atajos"])
         self.assertEqual(
             [fila.atributo for fila in preparar_ia.CONTROLES_IA],
             ["chk_mcp_activo"])
@@ -312,7 +312,13 @@ class TestPasoBase(BasePreparar):
         self.assertEqual(
             [(fila.seccion, fila.clave)
              for fila in preparar_lectura.CONTROLES_LECTURA],
-            [("texto", "limpiar_emojis"), ("texto", "eliminar_urls")])
+            [("texto", "limpiar_emojis"), ("texto", "eliminar_urls"),
+             ("lectura", "atajos_globales")])
+        self.assertEqual(
+            [fila.rotulo for fila in preparar_lectura.CONTROLES_LECTURA],
+            [preparar_lectura.ETIQUETA_EMOJIS,
+             preparar_lectura.ETIQUETA_ENLACES,
+             preparar_lectura.ETIQUETA_ATAJOS])
         self.assertEqual(
             [(fila.seccion, fila.clave)
              for fila in preparar_ia.CONTROLES_IA],

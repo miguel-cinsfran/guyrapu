@@ -17,7 +17,7 @@ NOMBRE = N_("OBS y perfiles")
 TITULO = N_("Prepara OBS para transmitir")
 FRASE = N_(
     "OBS es la aplicación gratuita que envía el vídeo. Guyrapu lo maneja "
-    "por ti.")
+    "por ti. Un perfil guarda la forma y la calidad del vídeo.")
 CON_OBS = N_("OBS está instalado. Al terminar, Guyrapu crea los perfiles.")
 SIN_OBS = N_(
     "OBS no está instalado. Al terminar, Guyrapu lo descarga y lo instala. "

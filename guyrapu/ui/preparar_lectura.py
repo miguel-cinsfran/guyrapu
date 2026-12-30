@@ -20,12 +20,15 @@ FRASE = N_("Se puede cambiar cuando quieras en Preferencias, Lectura.")
 ETIQUETA_NOMBRE = N_("A&nunciar nombre de quien escribe")
 ETIQUETA_EMOJIS = N_("Omitir &emojis en la lista y al leer")
 ETIQUETA_ENLACES = N_("Omitir en&laces al leer")
+ETIQUETA_ATAJOS = N_("Usar atajos del chat en cual&quier aplicación")
 
 CONTROLES_LECTURA = (
     ControlDeclarado("chk_emojis", "texto", "limpiar_emojis",
                      ETIQUETA_EMOJIS, "casilla"),
     ControlDeclarado("chk_enlaces", "texto", "eliminar_urls",
                      ETIQUETA_ENLACES, "casilla"),
+    ControlDeclarado("chk_atajos", "lectura", "atajos_globales",
+                     ETIQUETA_ATAJOS, "casilla"),
 )
 
 
@@ -42,6 +45,7 @@ class PasoLectura(Paso):
         self.chk_nombre = None
         self.chk_emojis = None
         self.chk_enlaces = None
+        self.chk_atajos = None
         self._formato_actual = ""
         self._formato_inicial = False
         self._formato_tocado = False
@@ -66,13 +70,16 @@ class PasoLectura(Paso):
         formulario.agregar_casillas(vs, (self.chk_nombre,))
 
         armar_controles(self, self.panel, vs, CONTROLES_LECTURA)
-        self.chk_emojis.SetValue(
-            bool(self.leer("texto", "limpiar_emojis")))
-        self.chk_enlaces.SetValue(
-            bool(self.leer("texto", "eliminar_urls")))
+        for fila in CONTROLES_LECTURA:
+            getattr(self, fila.atributo).SetValue(
+                bool(self.leer(fila.seccion, fila.clave)))
+        self.refrescar()
 
     def _al_tocar_formato(self, evento=None):
         self._formato_tocado = True
+
+    def refrescar(self) -> None:
+        self.chk_atajos.Show(bool(self.contexto.transmitir))
 
     def guardar(self) -> bool:
         from guyrapu.ui import preparar_pasos
@@ -95,6 +102,8 @@ class PasoLectura(Paso):
 
         for fila in CONTROLES_LECTURA:
             casilla = getattr(self, fila.atributo)
+            if not casilla.IsShown():
+                continue
             if not preparar_pasos.guardar_cambio(
                     self.frame, fila.seccion, fila.clave,
                     "true" if casilla.GetValue() else "false"):

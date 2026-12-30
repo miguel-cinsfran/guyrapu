@@ -11,7 +11,9 @@ from guyrapu.ui.preparar_paso import Paso
 ID = "ia"
 NOMBRE = N_("Aplicación de IA")
 TITULO = N_("Conecta una aplicación de IA")
-FRASE = N_("Si le das permiso, puede manejar Guyrapu cuando se lo pidas.")
+FRASE = N_(
+    "Si le das permiso, puede manejar Guyrapu cuando se lo pidas. No hace "
+    "falta para describir imágenes.")
 AVISO_PERMISO = N_(
     "Se marcó el permiso para usar Guyrapu. Elige Siguiente para aplicarlo.")
 ETIQUETA_PERMISO = N_(

@@ -16,14 +16,15 @@ from unittest import mock
 import wx
 
 from guyrapu.capture import tiktok_sesion
+from guyrapu.core import atajos as _atajos
 from guyrapu.core import config, config_predeterminada, primera_vez
 from guyrapu.core.idioma import N_, _
 from guyrapu.mcp import clientes_equipo
-from guyrapu.ui import (aviso_importante, gui_aplicar_preferencias,
-                        gui_al_abrir, gui_menu, obs_ventana,
-                        preparar_equipo, preparar_final, preparar_lectura,
-                        preparar_obs, preparar_uso, preparar_ventana,
-                        preparar_voz, tema, usos_de_perfiles)
+from guyrapu.ui import (aviso_importante, confirmar, gui,
+                        gui_aplicar_preferencias, gui_al_abrir, gui_menu,
+                        obs_ventana, preparar_equipo, preparar_final,
+                        preparar_lectura, preparar_obs, preparar_uso,
+                        preparar_ventana, preparar_voz, tema, usos_de_perfiles)
 from guyrapu.voice import motores
 from guyrapu.youtube import credenciales
 from qa.nvda import ficha_lectura
@@ -164,7 +165,8 @@ class TestPrepararVentana(unittest.TestCase):
         parche.__enter__()
         self.addCleanup(parche.__exit__, None, None, None)
         self._preparar_config()
-        self.frame = SimpleNamespace(_config=None, txt_url=mock.Mock())
+        self.frame = SimpleNamespace(_config=None, txt_url=mock.Mock(),
+                                     _accel=self._accel)
         self._cargar()
         presentes = mock.patch.object(
             clientes_equipo, "presentes", return_value=[])
@@ -185,6 +187,12 @@ class TestPrepararVentana(unittest.TestCase):
         ]
         self.anunciar = self._parches[0].start()
         self.aplicar = self._parches[1].start()
+        # Otra prueba puede dejar una confirmación programada al terminar una
+        # descarga: que no abra ni rompa el bucle de esta ventana.
+        self._confirmar = mock.patch.object(
+            confirmar, "preguntar", return_value=False)
+        self._confirmar.start()
+        self.addCleanup(self._confirmar.stop)
         for parche_activo in self._parches[2:]:
             parche_activo.start()
         for parche_activo in self._parches:
@@ -201,6 +209,11 @@ class TestPrepararVentana(unittest.TestCase):
 
     def _cargar(self):
         self.frame._config = config.cargar_configuracion()
+
+    def _accel(self, accion):
+        atajo = _atajos.parsear_atajos(
+            self.frame._config.get("atajos_raw")).get(accion)
+        return ("\t" + gui._fmt_accel(atajo.texto)) if atajo else ""
 
     def _ventana(self):
         ventana = preparar_ventana.VentanaPreparar(None, self.frame)
@@ -366,16 +379,23 @@ class TestPrepararVentana(unittest.TestCase):
                     def abrir_e_intro(ventana=ventana, paso=paso):
                         # Todo en la misma vuelta: entre dos esperas, la lista
                         # puede cerrarse sola si otra ventana toma el foco.
+                        if not ventana.IsModal() or ventana._indice != 2:
+                            return
                         _abrir_desplegable(paso.cho_voz)
                         _postear_tecla(_foco(ventana), VK_RETURN)
 
-                    acciones = [(150, abrir_e_intro)]
+                    acciones = [(100, abrir_e_intro)]
                 else:
+                    def pedir_intro(ventana=ventana):
+                        if not ventana.IsModal() or ventana._indice != 2:
+                            return
+                        _postear_tecla(_foco(ventana), VK_RETURN)
+
                     acciones = [
-                        (150, lambda ventana=ventana:
-                            _postear_tecla(_foco(ventana), VK_RETURN)),
+                        (milisegundos, pedir_intro)
+                        for milisegundos in range(100, 801, 100)
                     ]
-                _modal_teclas(ventana, acciones)
+                _modal_teclas(ventana, acciones, cierre=1000)
                 self.assertEqual(ventana._indice, esperado)
 
     def test_p3_las_tres_casillas_van_seguidas_y_sin_cortarse(self):
@@ -408,10 +428,13 @@ class TestPrepararVentana(unittest.TestCase):
         wx.Yield()
         lineas = resumen.GetValue().splitlines()
         esperado = len(lineas) * resumen.GetCharHeight() + 16
-        self.assertEqual(resumen.GetMinSize().height, esperado)
-        self.assertEqual(resumen.GetSize().height, esperado)
+        self.assertEqual(resumen.GetMinSize().height,
+                         resumen.GetSize().height)
+        self.assertLessEqual(resumen.GetSize().height, esperado)
         self.assertLess(rect_visible(resumen).GetBottom(),
                         final.panel.GetClientSize().height)
+        if resumen.GetSize().height < esperado:
+            self.assertTrue(_tiene_barra(resumen))
 
         ventana.SetClientSize((760, 360))
         wx.Yield()
@@ -534,8 +557,9 @@ class TestPrepararVentana(unittest.TestCase):
         final = ventana.pasos[5]
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 6 de 6, Resumen. Asistente de configuración inicial")
+            "Paso 6 de 6, Todo listo. Asistente de configuración inicial")
         self.assertEqual(final.titulo, "Todo listo")
+        self.assertEqual(final.nombre, "Todo listo")
         self.assertEqual(
             final.frase,
             "Para empezar, pega el enlace de un directo en la ventana "
@@ -962,9 +986,8 @@ class TestPrepararVentana(unittest.TestCase):
                         "Guy suena por su cuenta de vez en cuando:",
                         "Transmitir desde este equipo: Sí",
                         "Diseño del chat en el vídeo:",
-                        "Al terminar: se instala OBS y se preparan los "
-                        "perfiles.",
-                        "Al terminar se agrega a OBS: micrófono."):
+                        "Se instala OBS y se preparan los perfiles.",
+                        "Se agrega a OBS: micrófono."):
             with self.subTest(prefijo=prefijo):
                 self.assertTrue(any(linea.startswith(prefijo)
                                     for linea in lineas), prefijo)
@@ -1033,14 +1056,12 @@ class TestPrepararVentana(unittest.TestCase):
                     [linea for linea in resumen
                      if linea.startswith("Sin configurar")])
                 if obs:
-                    self.assertIn("Al terminar: se preparan los perfiles.",
-                                  resumen)
+                    self.assertIn("Se preparan los perfiles.", resumen)
                 else:
                     self.assertIn(
-                        "Al terminar: se instala OBS y se preparan los "
-                        "perfiles.", resumen)
-                self.assertIn(
-                    "Al terminar se agrega a OBS: micrófono.", resumen)
+                        "Se instala OBS y se preparan los perfiles.",
+                        resumen)
+                self.assertIn("Se agrega a OBS: micrófono.", resumen)
                 esperado = usos_de_perfiles.recomendada()
                 if obs:
                     self.assertEqual(
@@ -1080,8 +1101,8 @@ class TestPrepararVentana(unittest.TestCase):
 
         marco, llamadas, panel, instalar = self._abrir_y_guiar(
             guiar, obs="C:\\OBS\\obs64.exe")
-        self.assertIn("Al terminar: se preparan los perfiles.", resumen)
-        self.assertIn("Al terminar se agrega a OBS: micrófono.", resumen)
+        self.assertIn("Se preparan los perfiles.", resumen)
+        self.assertIn("Se agrega a OBS: micrófono.", resumen)
         self.assertFalse(
             [linea for linea in resumen if linea.startswith("Sin configurar")])
         self.assertEqual(
@@ -1394,8 +1415,14 @@ class TestPrepararVentana(unittest.TestCase):
         final = ventana.pasos[ventana._indice]
         self.assertEqual(final.id, "final")
         lineas = final.txt_resumen.GetValue().splitlines()
-        self.assertEqual(lineas[0], "Sin configurar: Voz.")
-        self.assertEqual(final.titulo, "Todo listo")
+        self.assertEqual(lineas[0], "Falta:")
+        self.assertIn("Sin configurar: Voz.", lineas)
+        self.assertIn(
+            "Se resuelve en Ayuda, Asistente de configuración inicial.",
+            lineas)
+        self.assertEqual(final.titulo, "Falta poco")
+        self.assertIn("Falta poco", ventana.GetTitle())
+        self.assertIn("Falta poco", self.anunciar.call_args.args[0])
 
     def test_completar_un_paso_omitido_lo_quita_del_resumen(self):
         ventana = self._ventana()
@@ -1419,6 +1446,148 @@ class TestPrepararVentana(unittest.TestCase):
         self._hasta(otra, "final")
         self._siguiente(otra)
         self.assertEqual(self._ini().get("ui", "asistente_paso"), "")
+
+    def _config_con_cambios(self, cambios, camino="paso"):
+        texto = config_predeterminada.generar_texto()
+        if camino:
+            texto = texto.replace(
+                "asistente_camino =", f"asistente_camino = {camino}", 1)
+        for viejo, nuevo in cambios:
+            self.assertIn(viejo, texto)
+            texto = texto.replace(viejo, nuevo, 1)
+        (self.carpeta / "config.ini").write_text(texto, encoding="utf-8")
+        self._cargar()
+
+    def _al_lectura(self, ventana, transmitir):
+        if transmitir:
+            self._elegir_radio(ventana.pasos[0].rad_uso, 1)
+        self._siguiente(ventana)
+        self._siguiente(ventana)
+        self._siguiente(ventana)
+        self.assertEqual(ventana.pasos[ventana._indice].id, "lectura")
+        return ventana.pasos[ventana._indice]
+
+    def test_p3_tecla_cambiada_y_accion_sin_tecla_en_el_resumen(self):
+        casos = (
+            ("pausa = f5", "pausa = ctrl+f5",
+             "Ctrl+F5: pausar o reanudar la lectura"),
+            ("pausa = f5", "pausa =", None),
+        )
+        for viejo, nuevo, esperado in casos:
+            with self.subTest(atajo=nuevo):
+                self._config_con_cambios([(viejo, nuevo)])
+                ventana = self._ventana()
+                final = self._hasta(ventana, "final")
+                lineas = final.txt_resumen.GetValue().splitlines()
+                if esperado is None:
+                    self.assertFalse(
+                        [linea for linea in lineas
+                         if "pausar o reanudar la lectura" in linea])
+                else:
+                    self.assertIn(esperado, lineas)
+                    self.assertNotIn("F5: pausar o reanudar la lectura",
+                                     lineas)
+                for prefijo in ("F4: silenciar la lectura",
+                                "F2: anunciar el estado",
+                                "F6: pasar entre las partes de la ventana",
+                                "F1: abrir el manual"):
+                    self.assertIn(prefijo, lineas)
+
+    def test_p2_transmitir_sin_sesiones_dice_que_falta_y_donde(self):
+        self._preparar_config(camino="")
+        self._cargar()
+        ventana = self._ventana()
+        self._elegir_radio(ventana.pasos[0].rad_uso, 1)
+        final = self._hasta(ventana, "final")
+        self.assertEqual(final.titulo, "Falta poco")
+        self.assertIn("Falta poco", ventana.GetTitle())
+        lineas = final.txt_resumen.GetValue().splitlines()
+        self.assertEqual(lineas[0], "Falta:")
+        self.assertIn(
+            "Sin sesión iniciada en YouTube ni en TikTok. Se resuelve en "
+            "Preferencias, YouTube y TikTok.", lineas)
+
+    def test_p5_atajos_globales_en_lectura_solo_al_transmitir(self):
+        self._preparar_config(camino="paso")
+        self._cargar()
+        ventana = self._ventana()
+        paso = self._al_lectura(ventana, False)
+        self.assertFalse(paso.chk_atajos.IsShown())
+        destruir(ventana)
+
+        ventana = self._ventana()
+        paso = self._al_lectura(ventana, True)
+        self.assertTrue(paso.chk_atajos.IsShown())
+        self.assertEqual(
+            paso.chk_atajos.GetLabel(),
+            "Usar atajos del chat en cual&quier aplicación")
+        self.assertEqual(
+            paso.chk_atajos.GetName(),
+            "Usar atajos del chat en cualquier aplicación")
+        self.assertFalse(paso.chk_atajos.GetValue())
+        enfocables = [hijo for hijo in paso.panel.GetChildren()
+                      if hijo.AcceptsFocusFromKeyboard()]
+        self.assertEqual(enfocables[-1], paso.chk_atajos)
+        self.assertIs(wx.Window.FindFocus(), paso.chk_nombre)
+        paso.chk_atajos.SetValue(True)
+        self._siguiente(ventana)
+        self.assertEqual(
+            self._ini().get("lectura", "atajos_globales"), "true")
+        self.assertTrue(self.frame._config["lectura_atajos_globales"])
+
+    def test_p5_en_recomendada_no_se_activa_sola_y_no_cambia_las_teclas(self):
+        self._preparar_config(camino="")
+        self._cargar()
+        ventana = self._ventana()
+        self._elegir_radio(ventana.pasos[0].rad_uso, 1)
+        final = self._hasta(ventana, "final")
+        self.assertNotIn("lectura", [paso.id for paso in ventana.pasos])
+        self.assertEqual(
+            self._ini().get("lectura", "atajos_globales"), "false")
+        lineas = final.txt_resumen.GetValue().splitlines()
+        for tecla in ("F5: pausar o reanudar la lectura",
+                      "F4: silenciar la lectura",
+                      "F2: anunciar el estado"):
+            self.assertIn(tecla, lineas)
+
+    def test_p5_al_cambiar_el_uso_la_casilla_aparece_o_se_va(self):
+        self._preparar_config(camino="paso")
+        self._cargar()
+        ventana = self._ventana()
+        paso = self._al_lectura(ventana, False)
+        self.assertFalse(paso.chk_atajos.IsShown())
+        paso.chk_emojis.SetValue(not paso.chk_emojis.GetValue())
+        elegido = paso.chk_emojis.GetValue()
+        self._click(ventana.btn_atras)
+        self._click(ventana.btn_atras)
+        self._click(ventana.btn_atras)
+        self.assertEqual(ventana.pasos[ventana._indice].id, "uso")
+        self._elegir_radio(ventana.pasos[0].rad_uso, 1)
+        self._siguiente(ventana)
+        self._siguiente(ventana)
+        self._siguiente(ventana)
+        paso = ventana.pasos[ventana._indice]
+        self.assertEqual(paso.id, "lectura")
+        self.assertTrue(paso.chk_atajos.IsShown())
+        self.assertEqual(paso.chk_emojis.GetValue(), elegido)
+        self._click(ventana.btn_atras)
+        self._click(ventana.btn_atras)
+        self._click(ventana.btn_atras)
+        self.assertEqual(ventana.pasos[ventana._indice].id, "uso")
+        self._elegir_radio(ventana.pasos[0].rad_uso, 0)
+        self._siguiente(ventana)
+        self._siguiente(ventana)
+        self._siguiente(ventana)
+        paso = ventana.pasos[ventana._indice]
+        self.assertEqual(paso.id, "lectura")
+        self.assertFalse(paso.chk_atajos.IsShown())
+
+    def test_p5_en_lectura_usa_el_valor_que_tenga(self):
+        self._config_con_cambios(
+            [("atajos_globales = false", "atajos_globales = true")])
+        ventana = self._ventana()
+        paso = self._al_lectura(ventana, True)
+        self.assertTrue(paso.chk_atajos.GetValue())
 
     def test_botones_del_pie_nombres_foco_al_omitir_y_letras_por_paso(self):
         ventana = self._ventana()

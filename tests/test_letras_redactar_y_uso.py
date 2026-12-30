@@ -11,6 +11,7 @@ import wx
 
 from guyrapu.capture import tiktok_sesion
 from guyrapu.core import paquetes_instalacion, voces_naturales_fichas
+from guyrapu.core.idioma import _
 from guyrapu.mcp import clientes_equipo
 from guyrapu.ui import (gui_comentarios, gui_redactar, preparar_cuentas,
                         preparar_final, preparar_ia, preparar_lectura, preparar_pasos,
@@ -62,6 +63,31 @@ class TestLetras(unittest.TestCase):
                 with self.subTest(idioma=idioma, accion=accion.__name__):
                     with contexto():
                         self.assertEqual(self._al_abrir(accion), [{}])
+
+    def test_lectura_con_atajos_globales_ultima_sin_letras_repetidas(self):
+        self.frame._config = {
+            "formato_prefijo": "nombre_mensaje",
+            "limpiar_emojis": True,
+            "eliminar_urls": True,
+            "lectura_atajos_globales": False,
+        }
+        for idioma, contexto in IDIOMAS:
+            with self.subTest(idioma=idioma), contexto():
+                marco = wx.Frame(None)
+                self.addCleanup(destruir, marco)
+                contexto_paso = preparar_pasos.Contexto(
+                    self.frame, transmitir=True, recomendada=False)
+                paso = preparar_lectura.PasoLectura(contexto_paso)
+                panel = paso.construir(marco)
+                self.addCleanup(destruir, panel)
+                self.assertTrue(paso.chk_atajos.IsShown())
+                enfocables = [hijo.GetName() for hijo in panel.GetChildren()
+                              if hijo.AcceptsFocusFromKeyboard()]
+                self.assertEqual(enfocables[-1],
+                                 _("Usar atajos del chat en cualquier aplicación"))
+                for texto in ("A&trás", "&Siguiente", "&Omitir"):
+                    wx.Button(marco, label=_(texto))
+                self.assertEqual(letras_repetidas(marco), {})
 
     def test_cada_paso_con_los_botones_de_la_ventana(self):
         self.frame._config = {
