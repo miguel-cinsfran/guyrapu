@@ -149,8 +149,8 @@ def _descargar(url: str, destino: Path, aviso, cancelar) -> Resultado | None:
     except red.DescargaCancelada:
         return _fallo(_("Instalación cancelada."), CANCELADO)
     except OSError:
-        return _fallo(_("Sin conexión. Comprueba la conexión e inténtalo de "
-                        "nuevo."), SIN_CONEXION)
+        return _fallo(_("Sin conexión. Comprueba la conexión y vuelve a "
+                        "intentarlo."), SIN_CONEXION)
     return None
 
 

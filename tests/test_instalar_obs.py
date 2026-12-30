@@ -368,8 +368,8 @@ class TestFlujoInstalar(BaseInstalarObs):
             en_instalacion.set()
             self.assertTrue(seguir.wait(5))
             return obs_instalador.Resultado(
-                False, _("Sin conexión. Comprueba la conexión e inténtalo de "
-                         "nuevo."), obs_instalador.SIN_CONEXION)
+                False, _("Sin conexión. Comprueba la conexión y vuelve a "
+                         "intentarlo."), obs_instalador.SIN_CONEXION)
 
         self._instalar(instalar, frente=True)
         ventana = self._abrir()
@@ -394,8 +394,8 @@ class TestFlujoInstalar(BaseInstalarObs):
             llamadas.append(1)
             if len(llamadas) == 1:
                 return obs_instalador.Resultado(
-                    False, _("Sin conexión. Comprueba la conexión e inténtalo "
-                             "de nuevo."), obs_instalador.SIN_CONEXION)
+                    False, _("Sin conexión. Comprueba la conexión y vuelve a "
+                             "intentarlo."), obs_instalador.SIN_CONEXION)
             segunda_en_descarga.set()
             self.assertTrue(seguir_segunda.wait(5))
             return obs_instalador.Resultado(

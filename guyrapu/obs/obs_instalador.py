@@ -118,8 +118,8 @@ def _descargar(version: Version, destino: Path, aviso, cancelar):
         return Resultado(False, _("Instalación cancelada."), CANCELADO)
     except OSError:
         return Resultado(
-            False, _("Sin conexión. Comprueba la conexión e inténtalo de "
-                     "nuevo."), SIN_CONEXION)
+            False, _("Sin conexión. Comprueba la conexión y vuelve a "
+                     "intentarlo."), SIN_CONEXION)
     return None
 
 
