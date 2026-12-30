@@ -587,6 +587,26 @@ class TestGuiMcp(unittest.TestCase):
         self.assertEqual(deshacer["items"],
                          {"canal": True, "titulo": True})
 
+    def test_checklist_set_vuelve_a_encender_un_sonido_callado(self):
+        self._restaurar_sonidos()
+        ruta = self.datos / "sounds.ini"
+        ruta.write_text(
+            "[sonidos]\nactivar = false\nvolumen = 0.7\ntema = default\n"
+            "copiar =\nlisto =\n", encoding="utf-8")
+        sound_player.cargar(config.cargar_sonidos())
+        self.assertNotIn("copiar", sound_player._eventos)
+        frame = self._ventana()
+        with mock.patch.object(gui_mcp, "anunciar_con_sonido"):
+            respuesta = gui_mcp._atender(
+                {"tool": "checklist_set",
+                 "arguments": {"list": "sounds", "items": {"copiar": True}}},
+                time.monotonic() + 5, frame)
+        self.assertIs(respuesta["ok"], True, respuesta)
+        self.assertIn("copiar", sound_player._eventos)
+        self.assertNotIn("listo", sound_player._eventos)
+        self.assertEqual(
+            gui_mcp.sonidos_ini.leer_silenciados(ruta), {"listo"})
+
     def test_checklist_set_falla_al_escribir_y_deja_la_memoria(self):
         self._restaurar_sonidos()
         ruta = self.datos / "sounds.ini"
