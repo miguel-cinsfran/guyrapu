@@ -9,7 +9,7 @@ import unicodedata
 import wx
 
 from guyrapu.core.idioma import N_, _, idioma_actual
-from guyrapu.ui import formulario
+from guyrapu.ui import aviso_motor, formulario
 from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preparar_paso import Paso
@@ -110,8 +110,9 @@ class PasoVoz(Paso):
         self.panel.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
 
     def _construir_sin_voces(self, vs):
-        aviso = wx.StaticText(self.panel, label=_(SIN_VOCES),
-                              name=_(SIN_VOCES))
+        texto = aviso_motor.texto(self._motor) or _(SIN_VOCES)
+        aviso = wx.StaticText(self.panel, label=texto, name=texto)
+        aviso.Wrap(self.panel.FromDIP(formulario.ANCHO_MINIMO))
         formulario.agregar_fila(vs, None, aviso)
         self.btn_admin = self.boton(
             _(ADMINISTRAR), self._al_administrar)

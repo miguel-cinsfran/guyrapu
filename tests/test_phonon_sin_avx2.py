@@ -295,7 +295,9 @@ class TestPrepararSinAvx2(BaseVentana):
         listar.assert_not_called()
         etiquetas = [hijo.GetLabel() for hijo in paso.panel.GetChildren()
                      if isinstance(hijo, wx.StaticText)]
-        self.assertIn(preparar_voz.SIN_VOCES, etiquetas)
+        self.assertIn(f"{MENSAJE} {SUGERENCIA}",
+                      [" ".join(texto.split()) for texto in etiquetas])
+        self.assertNotIn(preparar_voz.SIN_VOCES, etiquetas)
 
 
 class TestConAvx2(BaseVentana):
