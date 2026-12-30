@@ -21,10 +21,11 @@ from guyrapu.core.idioma import _
 from guyrapu.obs import obs_audio
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import obs_entradas_audio
+from guyrapu.obs import obs_microfono_nuevo
 from guyrapu.obs import permiso_windows
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui import (
-    ayuda_manual, boton_motivo, formulario, paleta, tecla_escape)
+    ayuda_manual, boton_motivo, confirmar, formulario, paleta, tecla_escape)
 from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.preferencias_comun import fila_label
@@ -47,12 +48,6 @@ def _cerrar(cliente) -> None:
         cliente.cerrar()
     except Exception as exc:
         logger.debug("No se pudo cerrar la conexión con OBS: %s", exc)
-
-
-def _pares_de_elegir(fuentes):
-    """Pares para `elegir_microfono`: las fuentes ya son micrófonos."""
-    return [(nombre, obs_entradas_audio.TIPO_MICROFONO)
-            for nombre in fuentes]
 
 
 def _devolver_foco(frame, al_cerrar) -> None:
@@ -117,6 +112,79 @@ def microfono_preferido(frame) -> str:
     return config.get("obs_microfono", "") or ""
 
 
+def _leer_microfono(cliente, preferido, elegida="") -> tuple | None:
+    fuentes = obs_entradas_audio.microfonos(cliente)
+    if not fuentes:
+        return None
+    if not elegida:
+        pares = [(nombre, obs_entradas_audio.TIPO_MICROFONO)
+                 for nombre in fuentes]
+        elegida = obs_audio.elegir_microfono(
+            pares, preferido, obs_entradas_audio.microfono_especial(cliente))
+    pares, actual = obs_entradas_audio.dispositivos(cliente, elegida)
+    return fuentes, elegida, pares, actual
+
+
+def _mostrar_dialogo(frame, al_cerrar, fuentes, elegida, pares, actual) -> None:
+    dialogo = MicrofonoObsDialog(frame, fuentes, elegida, pares, actual)
+    try:
+        dialogo.ShowModal()
+    finally:
+        dialogo.Destroy()
+    _devolver_foco(frame, al_cerrar)
+
+
+def _guardar_fuente(frame, fuente) -> None:
+    # RUTA_CONFIG vive en gui y solo vale tras iniciar: se lee tarde.
+    from guyrapu.ui.gui import RUTA_CONFIG
+    guardar_opcion(RUTA_CONFIG, "obs", "microfono", fuente)
+    frame._config["obs_microfono"] = fuente
+
+
+def _fallo_agregar(espera, exc) -> None:
+    espera.terminar("error")
+    anunciar(obs_cliente.mensaje_de_fallo_obs(exc))
+
+
+def _agregar_microfono_listo(frame, al_cerrar, espera, fuente, datos) -> None:
+    espera.terminar("listo")
+    _guardar_fuente(frame, fuente)
+    anunciar(_("Micrófono agregado a OBS."))
+    _mostrar_dialogo(frame, al_cerrar, *datos)
+
+
+def _agregar_microfono_en_obs(frame, al_cerrar, preferido, espera) -> None:
+    cliente = None
+    try:
+        cliente = _conectar()
+        fuente = obs_microfono_nuevo.agregar(cliente)
+        datos = _leer_microfono(cliente, preferido, fuente)
+    except Exception as exc:
+        wx.CallAfter(_fallo_agregar, espera, exc)
+    else:
+        wx.CallAfter(_agregar_microfono_listo, frame, al_cerrar, espera,
+                     fuente, datos)
+    finally:
+        _cerrar(cliente)
+
+
+def _preguntar_agregar(frame, al_cerrar, preferido) -> None:
+    if not confirmar.preguntar(
+            frame,
+            _("OBS no tiene ningún micrófono. ¿Quieres agregar el "
+              "predeterminado de Windows? Se va a oír en todas tus escenas."),
+            _("Agregar micrófono"), _("&Agregar"), _("&No"),
+            predeterminado_si=True):
+        _devolver_foco(frame, al_cerrar)
+        return
+    espera = EsperaSonora(frame)
+    espera.empezar()
+    diagnostico.crear_hilo(
+        lambda: _agregar_microfono_en_obs(
+            frame, al_cerrar, preferido, espera),
+        "AgregarMicrofono").start()
+
+
 def abrir_microfono_obs(frame, al_cerrar=None) -> None:
     """Lee los micrófonos en un hilo y abre el cuadro con lo que elija."""
     preferido = microfono_preferido(frame)
@@ -125,29 +193,16 @@ def abrir_microfono_obs(frame, al_cerrar=None) -> None:
         cliente = None
         try:
             cliente = _conectar()
-            fuentes = obs_entradas_audio.microfonos(cliente)
-            if not fuentes:
-                wx.CallAfter(
-                    anunciar, _(obs_entradas_audio.AVISO_SIN_MICROFONO))
-                return
-            especial = obs_entradas_audio.microfono_especial(cliente)
-            elegida = obs_audio.elegir_microfono(
-                _pares_de_elegir(fuentes), preferido, especial)
-            pares, actual = obs_entradas_audio.dispositivos(cliente, elegida)
+            datos = _leer_microfono(cliente, preferido)
         except Exception as exc:
             wx.CallAfter(anunciar, obs_cliente.mensaje_de_fallo_obs(exc))
         else:
-            wx.CallAfter(_mostrar, fuentes, elegida, pares, actual)
+            if datos is None:
+                wx.CallAfter(_preguntar_agregar, frame, al_cerrar, preferido)
+            else:
+                wx.CallAfter(_mostrar_dialogo, frame, al_cerrar, *datos)
         finally:
             _cerrar(cliente)
-
-    def _mostrar(fuentes, elegida, pares, actual):
-        dialogo = MicrofonoObsDialog(frame, fuentes, elegida, pares, actual)
-        try:
-            dialogo.ShowModal()
-        finally:
-            dialogo.Destroy()
-        _devolver_foco(frame, al_cerrar)
 
     diagnostico.crear_hilo(consultar, "MicrofonoObs").start()
 
@@ -311,7 +366,7 @@ class MicrofonoObsDialog(wx.Dialog):
         if not self:
             return
         self._cambiar_aplicando(False)
-        self._guardar_fuente(fuente)
+        _guardar_fuente(self._padre, fuente)
         # Traductores: {dispositivo} es el nombre del dispositivo elegido.
         anunciar(_("Micrófono cambiado: {dispositivo}.").format(
             dispositivo=nombre))
@@ -334,12 +389,6 @@ class MicrofonoObsDialog(wx.Dialog):
         self._cambiar_aplicando(False)
         self._espera_de_microfono().terminar("error")
         anunciar(mensaje)
-
-    def _guardar_fuente(self, fuente) -> None:
-        # RUTA_CONFIG vive en gui y solo vale tras iniciar: se lee tarde.
-        from guyrapu.ui.gui import RUTA_CONFIG
-        guardar_opcion(RUTA_CONFIG, "obs", "microfono", fuente)
-        self._padre._config["obs_microfono"] = fuente
 
     def _al_cerrar(self, _event) -> None:
         self._parada.set()

@@ -22937,3 +22937,23 @@ msgstr ""
 "An unexpected error occurred and the operation could not be completed. Try "
 "again."
 
+#: guyrapu/ui/gui_microfono.py
+msgid "Micrófono agregado a OBS."
+msgstr "Microphone added to OBS."
+
+#: guyrapu/ui/gui_microfono.py
+msgid ""
+"OBS no tiene ningún micrófono. ¿Quieres agregar el predeterminado de "
+"Windows? Se va a oír en todas tus escenas."
+msgstr ""
+"OBS has no microphone. Do you want to add the Windows default? It will be "
+"heard in all your scenes."
+
+#: guyrapu/ui/gui_microfono.py
+msgid "Agregar micrófono"
+msgstr "Add microphone"
+
+#: guyrapu/obs/obs_microfono_nuevo.py
+msgid "Micrófono"
+msgstr "Microphone"
+

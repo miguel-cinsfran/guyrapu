@@ -16,6 +16,7 @@ try:
 except Exception:
     _HAY_WX = False
 
+from guyrapu.obs import obs_cliente
 from guyrapu.ui import formulario, gui_microfono, tema
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
@@ -26,6 +27,9 @@ PARES = (("Predeterminado", "default"), ("Micrófono (USB)", "{usb}"))
 SIN_OBS = "OBS no pudo completar la operación. Vuelve a intentarlo."
 AVISO_SIN_MICROFONO = ("OBS no tiene ningún micrófono. Elige uno en el "
                        "Panel de OBS, pestaña Audio, Elegir micrófono.")
+PREGUNTA_AGREGAR = ("OBS no tiene ningún micrófono. ¿Quieres agregar el "
+                    "predeterminado de Windows? Se va a oír en todas tus "
+                    "escenas.")
 FRASE_MICROFONO = (
     "Windows tiene bloqueado el micrófono para las aplicaciones. Permite el "
     "acceso en Configuración de Windows, Privacidad, Micrófono, y vuelve a "
@@ -90,7 +94,8 @@ def _aplicar_en(dialogo, senal=None, fallo=None, silenciada=False):
 class TestAbrirMicrofonoObs(unittest.TestCase):
 
     def _abrir(self, frame, conectar=None, microfonos=None,
-               especial="", dispositivos=None, al_cerrar=None):
+               especial="", dispositivos=None, al_cerrar=None,
+               pregunta=False):
         cliente = mock.Mock()
         with mock.patch.object(gui_microfono, "_conectar",
                                return_value=cliente) as conectar_mock, \
@@ -103,6 +108,8 @@ class TestAbrirMicrofonoObs(unittest.TestCase):
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "dispositivos",
                                   return_value=dispositivos or ((), "")), \
+                mock.patch.object(gui_microfono.confirmar, "preguntar",
+                                  return_value=pregunta) as preguntar, \
                 mock.patch.object(gui_microfono, "MicrofonoObsDialog") \
                 as dialogo_clase, \
                 mock.patch.object(gui_microfono, "anunciar") as anunciar, \
@@ -110,11 +117,11 @@ class TestAbrirMicrofonoObs(unittest.TestCase):
             if conectar is not None:
                 conectar_mock.side_effect = conectar
             gui_microfono.abrir_microfono_obs(frame, al_cerrar=al_cerrar)
-        return cliente, dialogo_clase, anunciar
+        return cliente, dialogo_clase, anunciar, preguntar
 
     def test_con_datos_abre_el_cuadro_con_la_fuente_elegida(self):
         frame = _frame()
-        cliente, dialogo_clase, anunciar = self._abrir(
+        cliente, dialogo_clase, anunciar, preguntar = self._abrir(
             frame, microfonos=FUENTES, especial="Mic/Aux",
             dispositivos=(PARES, "{usb}"))
         dialogo_clase.assert_called_once_with(
@@ -124,12 +131,13 @@ class TestAbrirMicrofonoObs(unittest.TestCase):
         dialogo.Destroy.assert_called_once_with()
         frame.SetFocus.assert_called_once_with()
         anunciar.assert_not_called()
+        preguntar.assert_not_called()
         cliente.cerrar.assert_called_once_with()
 
     def test_al_cerrar_reemplaza_el_foco_del_marco(self):
         frame = _frame()
         al_cerrar = mock.Mock()
-        _cliente, _dialogo, _anunciar = self._abrir(
+        _cliente, _dialogo, _anunciar, _preguntar = self._abrir(
             frame, microfonos=FUENTES, especial="Mic/Aux",
             dispositivos=(PARES, "{usb}"), al_cerrar=al_cerrar)
         al_cerrar.assert_called_once_with()
@@ -137,19 +145,131 @@ class TestAbrirMicrofonoObs(unittest.TestCase):
 
     def test_sin_obs_no_abre_y_anuncia_el_fallo(self):
         frame = _frame()
-        _cliente, dialogo_clase, anunciar = self._abrir(
+        _cliente, dialogo_clase, anunciar, preguntar = self._abrir(
             frame, conectar=RuntimeError("caído"))
         dialogo_clase.assert_not_called()
         anunciar.assert_called_once_with(SIN_OBS)
+        preguntar.assert_not_called()
         frame.SetFocus.assert_not_called()
 
-    def test_sin_microfonos_no_abre_y_anuncia_el_aviso(self):
+    def test_sin_microfonos_pregunta_si_se_agrega_uno(self):
         frame = _frame()
-        cliente, dialogo_clase, anunciar = self._abrir(
+        cliente, dialogo_clase, anunciar, preguntar = self._abrir(
             frame, microfonos=())
         dialogo_clase.assert_not_called()
-        anunciar.assert_called_once_with(AVISO_SIN_MICROFONO)
+        anunciar.assert_not_called()
+        preguntar.assert_called_once_with(
+            frame, PREGUNTA_AGREGAR, "Agregar micrófono", "&Agregar", "&No",
+            predeterminado_si=True)
+        frame.SetFocus.assert_called_once_with()
         cliente.cerrar.assert_called_once_with()
+
+    def test_rechazar_no_crea_nada_y_devuelve_el_foco(self):
+        frame = _frame()
+        al_cerrar = mock.Mock()
+        cliente = mock.Mock()
+        with mock.patch.object(gui_microfono, "_conectar",
+                               return_value=cliente), \
+                mock.patch.object(gui_microfono.obs_entradas_audio,
+                                  "microfonos", return_value=()), \
+                mock.patch.object(gui_microfono.confirmar, "preguntar",
+                                  return_value=False) as preguntar, \
+                mock.patch.object(gui_microfono.obs_microfono_nuevo,
+                                  "agregar") as agregar, \
+                mock.patch.object(gui_microfono, "EsperaSonora") as espera, \
+                mock.patch.object(gui_microfono, "MicrofonoObsDialog") \
+                as dialogo, \
+                mock.patch.object(gui_microfono, "anunciar") as anunciar, \
+                _hilo_sincrono(), _llamada_directa():
+            gui_microfono.abrir_microfono_obs(frame, al_cerrar=al_cerrar)
+        preguntar.assert_called_once_with(
+            frame, PREGUNTA_AGREGAR, "Agregar micrófono", "&Agregar", "&No",
+            predeterminado_si=True)
+        agregar.assert_not_called()
+        espera.assert_not_called()
+        dialogo.assert_not_called()
+        anunciar.assert_not_called()
+        al_cerrar.assert_called_once_with()
+        frame.SetFocus.assert_not_called()
+        cliente.cerrar.assert_called_once_with()
+
+    def test_aceptar_agrega_guarda_anuncia_y_abre_el_cuadro(self):
+        frame = _frame()
+        cliente = mock.Mock()
+        with mock.patch.object(gui_microfono, "_conectar",
+                               return_value=cliente), \
+                mock.patch.object(gui_microfono.obs_entradas_audio,
+                                  "microfonos",
+                                  side_effect=[(), ("Micrófono",)]), \
+                mock.patch.object(gui_microfono.obs_entradas_audio,
+                                  "microfono_especial", return_value=""), \
+                mock.patch.object(gui_microfono.obs_entradas_audio,
+                                  "dispositivos",
+                                  return_value=(PARES, "default")), \
+                mock.patch.object(gui_microfono.confirmar, "preguntar",
+                                  return_value=True) as preguntar, \
+                mock.patch.object(gui_microfono.obs_microfono_nuevo,
+                                  "agregar",
+                                  return_value="Micrófono") as agregar, \
+                mock.patch.object(gui_microfono, "EsperaSonora") \
+                as espera_clase, \
+                mock.patch.object(gui_microfono, "MicrofonoObsDialog") \
+                as dialogo_clase, \
+                mock.patch.object(gui_microfono, "guardar_opcion") \
+                as guardar, \
+                mock.patch("guyrapu.ui.gui.RUTA_CONFIG", "RUTA"), \
+                mock.patch.object(gui_microfono, "anunciar") as anunciar, \
+                _hilo_sincrono(), _llamada_directa():
+            gui_microfono.abrir_microfono_obs(frame)
+        preguntar.assert_called_once_with(
+            frame, PREGUNTA_AGREGAR, "Agregar micrófono", "&Agregar", "&No",
+            predeterminado_si=True)
+        agregar.assert_called_once_with(cliente)
+        espera_clase.assert_called_once_with(frame)
+        espera = espera_clase.return_value
+        espera.empezar.assert_called_once_with()
+        espera.terminar.assert_called_once_with("listo")
+        guardar.assert_called_once_with("RUTA", "obs", "microfono",
+                                        "Micrófono")
+        self.assertEqual(frame._config["obs_microfono"], "Micrófono")
+        anunciar.assert_called_once_with("Micrófono agregado a OBS.")
+        dialogo_clase.assert_called_once_with(
+            frame, ("Micrófono",), "Micrófono", PARES, "default")
+        dialogo = dialogo_clase.return_value
+        dialogo.ShowModal.assert_called_once_with()
+        dialogo.Destroy.assert_called_once_with()
+        frame.SetFocus.assert_called_once_with()
+        cliente.cerrar.assert_called()
+
+    def test_fallo_de_obs_dice_el_motivo_y_termina_con_error(self):
+        frame = _frame()
+        clientes = [mock.Mock(), mock.Mock()]
+        error = obs_cliente.ObsError("OBS no pudo crear el micrófono.")
+        with mock.patch.object(gui_microfono, "_conectar",
+                               side_effect=clientes), \
+                mock.patch.object(gui_microfono.obs_entradas_audio,
+                                  "microfonos", return_value=()), \
+                mock.patch.object(gui_microfono.confirmar, "preguntar",
+                                  return_value=True), \
+                mock.patch.object(gui_microfono.obs_microfono_nuevo,
+                                  "agregar", side_effect=error), \
+                mock.patch.object(gui_microfono, "EsperaSonora") \
+                as espera_clase, \
+                mock.patch.object(gui_microfono, "MicrofonoObsDialog") \
+                as dialogo_clase, \
+                mock.patch.object(gui_microfono, "guardar_opcion") \
+                as guardar, \
+                mock.patch.object(gui_microfono, "anunciar") as anunciar, \
+                _hilo_sincrono(), _llamada_directa():
+            gui_microfono.abrir_microfono_obs(frame)
+        espera_clase.assert_called_once_with(frame)
+        espera_clase.return_value.terminar.assert_called_once_with("error")
+        anunciar.assert_called_once_with("OBS no pudo crear el micrófono.")
+        guardar.assert_not_called()
+        dialogo_clase.assert_not_called()
+        self.assertEqual(frame._config["obs_microfono"], "Audio USB")
+        for cliente in clientes:
+            cliente.cerrar.assert_called_once_with()
 
 
 class TestMicrofonoPreferido(unittest.TestCase):
