@@ -6,10 +6,11 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
+from guyrapu.ui.pagina_declarada import ControlDeclarado, armar_controles
+from guyrapu.ui.preparar_paso import Paso
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 
 ID = "lectura"
@@ -21,23 +22,23 @@ ETIQUETA_EMOJIS = N_("Omitir &emojis en la lista y al leer")
 ETIQUETA_ENLACES = N_("Omitir en&laces al leer")
 ETIQUETA_GUY = N_("&Guy suena por su cuenta de vez en cuando")
 
+CONTROLES_LECTURA = (
+    ControlDeclarado("chk_emojis", "texto", "limpiar_emojis",
+                     ETIQUETA_EMOJIS, "casilla"),
+    ControlDeclarado("chk_enlaces", "texto", "eliminar_urls",
+                     ETIQUETA_ENLACES, "casilla"),
+)
 
-class PasoLectura:
+
+class PasoLectura(Paso):
     id = ID
     nombre = NOMBRE
     titulo = TITULO
     frase = FRASE
-
-    @classmethod
-    def corresponde(cls, contexto) -> bool:
-        return True
+    nombre_panel = "PasoLectura"
 
     def __init__(self, contexto):
-        self._contexto = contexto
-        self.nombre = _(self.nombre)
-        self.titulo = _(self.titulo)
-        self.frase = _(self.frase)
-        self.panel = None
+        super().__init__(contexto)
         self.chk_nombre = None
         self.chk_emojis = None
         self.chk_enlaces = None
@@ -49,16 +50,6 @@ class PasoLectura:
         self._guy_inicial = False
         self._guy_tocado = False
 
-    @property
-    def _frame(self):
-        return self._contexto.frame
-
-    def _leer(self, seccion: str, clave: str):
-        from guyrapu.ui import gui_aplicar_preferencias
-
-        entrada = catalogo_ajustes.ajuste(seccion, clave)
-        return gui_aplicar_preferencias.leer_ajuste(self._frame, entrada)
-
     def _casilla(self, etiqueta: str) -> wx.CheckBox:
         texto = _(etiqueta)
         casilla = wx.CheckBox(self.panel, label=texto,
@@ -66,48 +57,37 @@ class PasoLectura:
         nombre_accesible(casilla, casilla.GetName())
         return casilla
 
-    def construir(self, padre):
-        self.panel = wx.Panel(padre, name="PasoLectura")
-        vs = wx.BoxSizer(wx.VERTICAL)
+    def _armar(self, vs):
         self._formato_tocado = False
         self._guy_tocado = False
 
         self._formato_actual = str(
-            self._leer("lectura", "formato_prefijo") or "")
+            self.leer("lectura", "formato_prefijo") or "")
         self._formato_inicial = self._formato_actual in (
             "nombre_mensaje", "mensaje_nombre", "solo_nombre")
         self.chk_nombre = self._casilla(ETIQUETA_NOMBRE)
         self.chk_nombre.SetValue(self._formato_inicial)
         self.chk_nombre.Bind(wx.EVT_CHECKBOX, self._al_tocar_formato)
+        formulario.agregar_casillas(vs, (self.chk_nombre,))
 
-        self.chk_emojis = self._casilla(ETIQUETA_EMOJIS)
-        self.chk_emojis.SetValue(bool(self._leer("texto", "limpiar_emojis")))
+        armar_controles(self, self.panel, vs, CONTROLES_LECTURA)
+        self.chk_emojis.SetValue(
+            bool(self.leer("texto", "limpiar_emojis")))
+        self.chk_enlaces.SetValue(
+            bool(self.leer("texto", "eliminar_urls")))
 
-        self.chk_enlaces = self._casilla(ETIQUETA_ENLACES)
-        self.chk_enlaces.SetValue(bool(self._leer("texto", "eliminar_urls")))
-
-        self._guy_actual = str(self._leer("guy", "sonidos") or "")
+        self._guy_actual = str(self.leer("guy", "sonidos") or "")
         self._guy_inicial = self._guy_actual == "todo"
         self.chk_guy = self._casilla(ETIQUETA_GUY)
         self.chk_guy.SetValue(self._guy_inicial)
         self.chk_guy.Bind(wx.EVT_CHECKBOX, self._al_tocar_guy)
-
-        # Una por renglón: en dos columnas estos textos no entran.
-        for casilla in (self.chk_nombre, self.chk_emojis, self.chk_enlaces,
-                        self.chk_guy):
-            formulario.agregar_casillas(vs, (casilla,))
-
-        self.panel.SetSizer(vs)
-        return self.panel
+        formulario.agregar_casillas(vs, (self.chk_guy,))
 
     def _al_tocar_formato(self, evento=None):
         self._formato_tocado = True
 
     def _al_tocar_guy(self, evento=None):
         self._guy_tocado = True
-
-    def primer_control(self):
-        return self.chk_nombre
 
     def guardar(self) -> bool:
         from guyrapu.ui import preparar_pasos
@@ -117,21 +97,21 @@ class PasoLectura:
                        else "solo_mensaje")
             if deseado != self._formato_actual:
                 if not preparar_pasos.guardar_cambio(
-                        self._frame, "lectura", "formato_prefijo", deseado):
+                        self.frame, "lectura", "formato_prefijo",
+                        deseado):
                     return False
         elif (self._formato_tocado
               or self.chk_nombre.GetValue() != self._formato_inicial):
             deseado = ("nombre_mensaje" if self.chk_nombre.GetValue()
                        else "solo_mensaje")
             if not preparar_pasos.guardar_cambio(
-                    self._frame, "lectura", "formato_prefijo", deseado):
+                    self.frame, "lectura", "formato_prefijo", deseado):
                 return False
 
-        for clave, casilla in (
-                ("limpiar_emojis", self.chk_emojis),
-                ("eliminar_urls", self.chk_enlaces)):
+        for fila in CONTROLES_LECTURA:
+            casilla = getattr(self, fila.atributo)
             if not preparar_pasos.guardar_cambio(
-                    self._frame, "texto", clave,
+                    self.frame, fila.seccion, fila.clave,
                     "true" if casilla.GetValue() else "false"):
                 return False
 
@@ -140,6 +120,6 @@ class PasoLectura:
             deseado = "todo" if self.chk_guy.GetValue() else "al_tocar"
             if deseado != self._guy_actual:
                 if not preparar_pasos.guardar_cambio(
-                        self._frame, "guy", "sonidos", deseado):
+                        self.frame, "guy", "sonidos", deseado):
                     return False
         return True

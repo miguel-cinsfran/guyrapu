@@ -384,13 +384,13 @@ def actualizar(panel) -> None:
     panel.Layout()
 
 
-def armar_pagina(panel, contenido):
+def armar_pagina(panel, contenido, *, margen=MARGEN):
     estado = _estado_de(panel)
     exterior = wx.BoxSizer(wx.VERTICAL)
     marco = wx.BoxSizer(wx.HORIZONTAL)
     marco.Add(contenido, 1, wx.EXPAND)
     reserva = marco.AddSpacer(0)
-    exterior.Add(marco, 1, wx.EXPAND | wx.ALL, panel.FromDIP(MARGEN))
+    exterior.Add(marco, 1, wx.EXPAND | wx.ALL, panel.FromDIP(margen))
     panel.SetSizer(exterior)
     estado.reserva = reserva
     _actualizar_reserva(panel)

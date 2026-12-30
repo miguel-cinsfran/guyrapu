@@ -170,9 +170,7 @@ class VentanaPreparar(wx.Dialog):
         for otro_id, otro in self._paneles.items():
             otro.Show(otro_id == paso.id)
         self._indice = indice
-        refrescar = getattr(paso, "refrescar", None)
-        if callable(refrescar):
-            refrescar()
+        paso.refrescar()
 
         self._poner_texto(self.lbl_paso, _("Paso {n} de {total}").format(
             n=indice + 1, total=len(self.pasos)))
@@ -264,8 +262,7 @@ class VentanaPreparar(wx.Dialog):
         if not self.pasos or self._es_ultimo():
             return
         paso = self.pasos[self._indice]
-        omitido_cuenta = getattr(paso, "omitido_cuenta", None)
-        if omitido_cuenta is None or omitido_cuenta():
+        if paso.omitido_cuenta():
             self._omitidos.add(paso.id)
         self._destruir_panel(paso)
         actual = self._recalcular()

@@ -7,9 +7,10 @@ from __future__ import annotations
 import wx
 
 from guyrapu.capture import tiktok_sesion
-from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import N_, _
+from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
+from guyrapu.ui.preparar_paso import Paso
 from guyrapu.youtube import credenciales
 
 ID = "final"
@@ -24,48 +25,27 @@ PERMISO_IA = N_("Permitir que una aplicación de IA use Guyrapu: {valor}")
 SIN_CONFIGURAR = N_("Sin configurar: {pasos}.")
 
 
-class PasoFinal:
+class PasoFinal(Paso):
     id = ID
     nombre = NOMBRE
     titulo = TITULO
     frase = FRASE
-
-    @classmethod
-    def corresponde(cls, contexto) -> bool:
-        return True
+    nombre_panel = "PasoFinal"
 
     def __init__(self, contexto):
-        self._contexto = contexto
-        self.nombre = _(self.nombre)
-        self.titulo = _(self.titulo)
-        self.frase = _(self.frase)
-        self.panel = None
+        super().__init__(contexto)
         self.txt_resumen = None
         self._lineas = 0
         self._ajustando_alto = False
 
-    @property
-    def _frame(self):
-        return self._contexto.frame
-
-    def _leer(self, seccion: str, clave: str):
-        from guyrapu.ui import gui_aplicar_preferencias
-
-        entrada = catalogo_ajustes.ajuste(seccion, clave)
-        return gui_aplicar_preferencias.leer_ajuste(self._frame, entrada)
-
-    def construir(self, padre):
-        self.panel = wx.Panel(padre, name="PasoFinal")
-        vs = wx.BoxSizer(wx.VERTICAL)
+    def _armar(self, vs):
         self.txt_resumen = wx.TextCtrl(
             self.panel, style=wx.TE_MULTILINE | wx.TE_READONLY,
             name=_("Resumen"))
         nombre_accesible(self.txt_resumen, self.txt_resumen.GetName())
-        vs.Add(self.txt_resumen, 0, wx.EXPAND)
-        self.panel.SetSizer(vs)
+        formulario.agregar_bloque(vs, self.txt_resumen)
         self.panel.Bind(wx.EVT_SIZE, self._al_cambiar_tamano)
         self.refrescar()
-        return self.panel
 
     def _si_no(self, valor) -> str:
         return _("Sí") if valor else _("No")
@@ -119,13 +99,13 @@ class PasoFinal:
 
         if self.txt_resumen is None:
             return
-        voz = str(self._leer("voz", "voz") or "") or _(SIN_VOZ)
-        velocidad = self._leer("voz", "velocidad_voz")
-        formato = str(self._leer("lectura", "formato_prefijo") or "")
+        voz = str(self.leer("voz", "voz") or "") or _(SIN_VOZ)
+        velocidad = self.leer("voz", "velocidad_voz")
+        formato = str(self.leer("lectura", "formato_prefijo") or "")
         dice_nombre = formato in (
             "nombre_mensaje", "mensaje_nombre", "solo_nombre")
-        con_ia = preparar_ia.PasoIA.corresponde(self._contexto)
-        omitidos = tuple(getattr(self._contexto, "omitidos", ()))
+        con_ia = preparar_ia.PasoIA.corresponde(self.contexto)
+        omitidos = tuple(getattr(self.contexto, "omitidos", ()))
         lineas = []
         if omitidos:
             lineas.append(_(SIN_CONFIGURAR).format(
@@ -136,25 +116,22 @@ class PasoFinal:
             _("Anunciar nombre de quien escribe: {valor}").format(
                 valor=self._si_no(dice_nombre)),
             _("Omitir emojis en la lista y al leer: {valor}").format(
-                valor=self._si_no(bool(self._leer("texto", "limpiar_emojis")))),
+                valor=self._si_no(bool(self.leer(
+                    "texto", "limpiar_emojis")))),
             _("Omitir enlaces al leer: {valor}").format(
-                valor=self._si_no(bool(self._leer("texto", "eliminar_urls")))),
+                valor=self._si_no(bool(self.leer(
+                    "texto", "eliminar_urls")))),
             _("Guy suena por su cuenta de vez en cuando: {valor}").format(
-                valor=self._si_no(str(self._leer("guy", "sonidos")) == "todo")),
+                valor=self._si_no(str(self.leer(
+                    "guy", "sonidos")) == "todo")),
         ])
         if con_ia:
             lineas.append(_(PERMISO_IA).format(
-                valor=self._si_no(bool(self._leer("mcp", "activo")))))
+                valor=self._si_no(bool(self.leer("mcp", "activo")))))
         lineas.append(_("Transmitir desde este equipo: {valor}").format(
-            valor=self._si_no(self._contexto.transmitir)))
+            valor=self._si_no(self.contexto.transmitir)))
         lineas.append(self._linea_sesion())
         lineas.append(_(CAMBIO_IA if con_ia else CAMBIO))
         self._lineas = len(lineas)
         self.txt_resumen.SetValue("\n".join(lineas))
         self._ajustar_alto()
-
-    def primer_control(self):
-        return self.txt_resumen
-
-    def guardar(self) -> bool:
-        return True

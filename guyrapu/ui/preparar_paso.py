@@ -1,0 +1,83 @@
+# Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
+# SPDX-License-Identifier: GPL-3.0-only
+"""Base común de los pasos del Asistente de configuración inicial."""
+
+from __future__ import annotations
+
+import wx
+
+from guyrapu.core import catalogo_ajustes
+from guyrapu.core.idioma import _
+from guyrapu.ui import filas_ajuste, formulario
+from guyrapu.ui.accesibilidad import nombre_accesible
+from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
+
+
+class Paso:
+    """Lo que un paso le ofrece a la ventana del asistente."""
+
+    id = ""
+    nombre = ""
+    titulo = ""
+    frase = ""
+    nombre_panel = "Paso"
+
+    @classmethod
+    def corresponde(cls, contexto) -> bool:
+        return True
+
+    def __init__(self, contexto):
+        self._contexto = contexto
+        self.nombre = _(self.nombre)
+        self.titulo = _(self.titulo)
+        self.frase = _(self.frase)
+        self.panel = None
+
+    @property
+    def contexto(self):
+        return self._contexto
+
+    @property
+    def frame(self):
+        return self._contexto.frame
+
+    def leer(self, seccion: str, clave: str):
+        from guyrapu.ui import gui_aplicar_preferencias
+
+        entrada = catalogo_ajustes.ajuste(seccion, clave)
+        return gui_aplicar_preferencias.leer_ajuste(self.frame, entrada)
+
+    def boton(self, etiqueta: str, manejador) -> wx.Button:
+        boton = wx.Button(self.panel, label=etiqueta,
+                          name=nombre_de_etiqueta(etiqueta))
+        nombre_accesible(boton, boton.GetName())
+        boton.Bind(wx.EVT_BUTTON, manejador)
+        return boton
+
+    def construir(self, padre):
+        self.panel = wx.Panel(padre, name=self.nombre_panel)
+        filas_ajuste.declarar(self.panel)
+        vs = wx.BoxSizer(wx.VERTICAL)
+        self._armar(vs)
+        formulario.armar_pagina(self.panel, vs, margen=0)
+        return self.panel
+
+    def _armar(self, vs):
+        raise NotImplementedError
+
+    def refrescar(self) -> None:
+        pass
+
+    def primer_control(self):
+        if self.panel is None:
+            return None
+        for hijo in self.panel.GetChildren():
+            if hijo.AcceptsFocusFromKeyboard():
+                return hijo
+        return None
+
+    def guardar(self) -> bool:
+        return True
+
+    def omitido_cuenta(self) -> bool:
+        return True

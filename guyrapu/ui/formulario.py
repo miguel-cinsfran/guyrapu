@@ -38,14 +38,14 @@ ALTO_LISTA_VOCES = 150
 ALTO_MAXIMO = 728
 
 
-def armar_pagina(panel, contenido):
-    """Pone el contenido con el margen común y se lo da a la página."""
+def armar_pagina(panel, contenido, *, margen=MARGEN):
+    """Pone el contenido con el margen pedido y se lo da a la página."""
     from guyrapu.ui import filas_ajuste
     if filas_ajuste.activa(panel):
-        filas_ajuste.armar_pagina(panel, contenido)
+        filas_ajuste.armar_pagina(panel, contenido, margen=margen)
         return
     exterior = wx.BoxSizer(wx.VERTICAL)
-    exterior.Add(contenido, 1, wx.EXPAND | wx.ALL, MARGEN)
+    exterior.Add(contenido, 1, wx.EXPAND | wx.ALL, margen)
     panel.SetSizer(exterior)
 
 

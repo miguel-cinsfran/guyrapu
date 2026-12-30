@@ -10,6 +10,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import obs_lanzador
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui.preparar_paso import Paso
 
 ID = "uso"
 NOMBRE = N_("Uso")
@@ -23,48 +24,37 @@ CON_OBS = N_("OBS ya está instalado. Al terminar se crean los perfiles.")
 INSTALA_OBS = N_("Al terminar, Guyrapu instala OBS.")
 
 
-class PasoUso:
+class PasoUso(Paso):
     id = ID
     nombre = NOMBRE
     titulo = TITULO
     frase = FRASE
-
-    @classmethod
-    def corresponde(cls, contexto) -> bool:
-        return True
+    nombre_panel = "PasoUso"
 
     def __init__(self, contexto):
-        self._contexto = contexto
-        self.nombre = _(self.nombre)
-        self.titulo = _(self.titulo)
-        self.frase = _(self.frase)
-        self.panel = None
+        super().__init__(contexto)
         self.rad_uso = None
         self.txt_uso = None
 
-    def construir(self, padre):
-        self.panel = wx.Panel(padre, name="PasoUso")
-        vs = wx.BoxSizer(wx.VERTICAL)
+    def _armar(self, vs):
         self.rad_uso = wx.RadioBox(
             self.panel, label="",
             choices=[_(LEER), _(TRANSMITIR)],
             majorDimension=1, style=wx.RA_SPECIFY_COLS, name=_(GRUPO))
         nombre_accesible(self.rad_uso, self.rad_uso.GetName())
-        self.rad_uso.SetSelection(1 if self._contexto.transmitir else 0)
+        self.rad_uso.SetSelection(1 if self.contexto.transmitir else 0)
         self.rad_uso.Bind(wx.EVT_RADIOBOX, self._al_cambiar_uso)
-        formulario.agregar_fila(vs, None, self.rad_uso, expandir=False)
+        formulario.agregar_bloque(vs, self.rad_uso)
         self.txt_uso = wx.StaticText(self.panel, label="", name="")
         formulario.agregar_nota(vs, self.txt_uso)
-        self.panel.SetSizer(vs)
         self._refrescar(False)
-        return self.panel
 
     def _al_cambiar_uso(self, evento=None):
         self._refrescar(True)
 
     def _transmitir(self) -> bool:
         if self.rad_uso is None:
-            return self._contexto.transmitir
+            return self.contexto.transmitir
         return self.rad_uso.GetSelection() == 1
 
     def _texto(self) -> str:
@@ -86,10 +76,7 @@ class PasoUso:
     def refrescar(self) -> None:
         self._refrescar(False)
 
-    def primer_control(self):
-        return self.rad_uso
-
     def guardar(self) -> bool:
         if self.rad_uso is not None:
-            self._contexto.transmitir = self.rad_uso.GetSelection() == 1
+            self.contexto.transmitir = self.rad_uso.GetSelection() == 1
         return True

@@ -8,12 +8,11 @@ import unicodedata
 
 import wx
 
-from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import N_, _, idioma_actual
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.deslizador import deslizador_accesible
-from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
+from guyrapu.ui.preparar_paso import Paso
 from guyrapu.ui.prueba_voz import PruebaVoz
 
 ID = "voz"
@@ -54,22 +53,15 @@ def _base(codigo: str) -> str:
     return str(codigo or "").replace("_", "-").split("-", 1)[0].lower()
 
 
-class PasoVoz:
+class PasoVoz(Paso):
     id = ID
     nombre = NOMBRE
     titulo = TITULO
     frase = FRASE
-
-    @classmethod
-    def corresponde(cls, contexto) -> bool:
-        return True
+    nombre_panel = "PasoVoz"
 
     def __init__(self, contexto):
-        self._contexto = contexto
-        self.nombre = _(self.nombre)
-        self.titulo = _(self.titulo)
-        self.frase = _(self.frase)
-        self.panel = None
+        super().__init__(contexto)
         self.cho_voz = None
         self.sp_velocidad = None
         self.btn_escuchar = None
@@ -78,21 +70,16 @@ class PasoVoz:
         self._motor = ""
         self._prueba = None
 
-    @property
-    def _frame(self):
-        return self._contexto.frame
-
     def _motor_en_uso(self) -> str:
         from guyrapu.voice import proveedores
 
-        return self._frame._config.get("motor") or proveedores.PREDETERMINADO
+        return (self.frame._config.get("motor")
+                or proveedores.PREDETERMINADO)
 
     def _indice_inicial(self, voces):
-        from guyrapu.ui import gui_aplicar_preferencias
         from guyrapu.voice import escala_voz
 
-        entrada = catalogo_ajustes.ajuste("voz", "voz")
-        guardada = gui_aplicar_preferencias.leer_ajuste(self._frame, entrada)
+        guardada = self.leer("voz", "voz")
         indice = escala_voz.resolver_voz(guardada, voces)
         if indice is not None:
             return indice
@@ -103,18 +90,14 @@ class PasoVoz:
         return 0
 
     def _velocidad_inicial(self) -> int:
-        from guyrapu.ui import gui_aplicar_preferencias
         from guyrapu.voice import escala_voz
 
-        entrada = catalogo_ajustes.ajuste("voz", "velocidad_voz")
-        valor = gui_aplicar_preferencias.leer_ajuste(self._frame, entrada)
+        valor = self.leer("voz", "velocidad_voz")
         return escala_voz.ajustar_velocidad(int(valor), 0)
 
-    def construir(self, padre):
+    def _armar(self, vs):
         from guyrapu.voice import motores
 
-        self.panel = wx.Panel(padre, name="PasoVoz")
-        vs = wx.BoxSizer(wx.VERTICAL)
         self._motor = self._motor_en_uso()
         if motores.motivo_no_disponible(self._motor):
             self._voces = []
@@ -124,19 +107,14 @@ class PasoVoz:
             self._construir_sin_voces(vs)
         else:
             self._construir_con_voces(vs)
-        self.panel.SetSizer(vs)
         self.panel.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
-        return self.panel
 
     def _construir_sin_voces(self, vs):
         aviso = wx.StaticText(self.panel, label=_(SIN_VOCES),
                               name=_(SIN_VOCES))
         formulario.agregar_fila(vs, None, aviso)
-        etiqueta = _(ADMINISTRAR)
-        self.btn_admin = wx.Button(
-            self.panel, label=etiqueta, name=nombre_de_etiqueta(etiqueta))
-        nombre_accesible(self.btn_admin, self.btn_admin.GetName())
-        self.btn_admin.Bind(wx.EVT_BUTTON, self._al_administrar)
+        self.btn_admin = self.boton(
+            _(ADMINISTRAR), self._al_administrar)
         formulario.agregar_fila(vs, None, self.btn_admin, expandir=False)
 
     def _construir_con_voces(self, vs):
@@ -155,11 +133,8 @@ class PasoVoz:
         formulario.agregar_fila(vs, rotulo, self.sp_velocidad,
                                 expandir=False)
 
-        etiqueta = _("&Escuchar")
-        self.btn_escuchar = wx.Button(
-            self.panel, label=etiqueta, name=nombre_de_etiqueta(etiqueta))
-        nombre_accesible(self.btn_escuchar, self.btn_escuchar.GetName())
-        self.btn_escuchar.Bind(wx.EVT_BUTTON, self._al_escuchar)
+        self.btn_escuchar = self.boton(
+            _("&Escuchar"), self._al_escuchar)
         formulario.agregar_fila(vs, None, self.btn_escuchar, expandir=False)
         self._prueba = PruebaVoz()
 
@@ -172,21 +147,15 @@ class PasoVoz:
     def _al_escuchar(self, evento=None):
         if self.cho_voz is None or self._prueba is None:
             return
-        from guyrapu.ui import gui_aplicar_preferencias
 
         posicion = self.cho_voz.GetSelection()
         if posicion < 0:
             posicion = 0
-        volumen = int(gui_aplicar_preferencias.leer_ajuste(
-            self._frame, catalogo_ajustes.ajuste("voz", "volumen")))
-        tono = int(gui_aplicar_preferencias.leer_ajuste(
-            self._frame, catalogo_ajustes.ajuste("voz", "tono")))
+        volumen = int(self.leer("voz", "volumen"))
+        tono = int(self.leer("voz", "tono"))
         self._prueba.probar_motor(
             self._motor, posicion, self.sp_velocidad.GetValue(),
             volumen, tono)
-
-    def primer_control(self):
-        return self.cho_voz if self.cho_voz is not None else self.btn_admin
 
     def guardar(self) -> bool:
         if not self._voces:
@@ -196,12 +165,12 @@ class PasoVoz:
 
         voz = self.cho_voz.GetStringSelection()
         if not preparar_pasos.guardar_cambio(
-                self._frame, "voz", "voz", voz):
+                self.frame, "voz", "voz", voz):
             return False
         velocidad = str(escala_voz.ajustar_velocidad(
             self.sp_velocidad.GetValue(), 0))
         return preparar_pasos.guardar_cambio(
-            self._frame, "voz", "velocidad_voz", velocidad)
+            self.frame, "voz", "velocidad_voz", velocidad)
 
     def _al_destruir(self, evento):
         if evento.GetEventObject() is self.panel and self._prueba is not None:

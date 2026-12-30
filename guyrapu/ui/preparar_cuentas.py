@@ -11,6 +11,7 @@ from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import boton_motivo, formulario
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui.preparar_paso import Paso
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from guyrapu.ui.sesion_tiktok import SesionTikTok
 from guyrapu.ui.sesion_youtube import SesionYouTube
@@ -37,24 +38,17 @@ BASE_TIKTOK = N_("Iniciar sesión en Ti&kTok")
 MOTIVO_SESION = N_("Ya hay una sesión iniciada")
 
 
-class PasoCuentas:
+class PasoCuentas(Paso):
     id = ID
     nombre = NOMBRE
     titulo = TITULO
     frase = FRASE
-
-    @classmethod
-    def corresponde(cls, contexto) -> bool:
-        return True
+    nombre_panel = "PasoCuentas"
 
     def __init__(self, contexto):
-        self._contexto = contexto
-        self.nombre = _(self.nombre)
-        self.titulo = _(self.titulo)
-        self.frase = _(self.frase)
+        super().__init__(contexto)
         self._base_youtube = _(BASE_YOUTUBE)
         self._base_tiktok = _(BASE_TIKTOK)
-        self.panel = None
         self.lbl_youtube = None
         self.btn_youtube = None
         self.lbl_tiktok = None
@@ -62,29 +56,21 @@ class PasoCuentas:
         self._sesion_youtube = None
         self._sesion_tiktok = None
 
-    def construir(self, padre):
-        self.panel = wx.Panel(padre, name="PasoCuentas")
+    def _armar(self, vs):
         self.panel.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
-        vs = wx.BoxSizer(wx.VERTICAL)
         self.lbl_youtube = wx.StaticText(self.panel, label="", name="")
-        self.btn_youtube = wx.Button(
-            self.panel, label=self._base_youtube,
-            name=nombre_de_etiqueta(self._base_youtube))
-        self.btn_youtube.Bind(wx.EVT_BUTTON, self._iniciar_youtube)
+        self.btn_youtube = self.boton(
+            self._base_youtube, self._iniciar_youtube)
         self.lbl_tiktok = wx.StaticText(self.panel, label="", name="")
-        self.btn_tiktok = wx.Button(
-            self.panel, label=self._base_tiktok,
-            name=nombre_de_etiqueta(self._base_tiktok))
-        self.btn_tiktok.Bind(wx.EVT_BUTTON, self._iniciar_tiktok)
+        self.btn_tiktok = self.boton(
+            self._base_tiktok, self._iniciar_tiktok)
         for control in (self.lbl_youtube, self.btn_youtube,
                         self.lbl_tiktok, self.btn_tiktok):
             formulario.agregar_fila(
                 vs, None, control,
                 expandir=not isinstance(control, wx.Button))
-        self.panel.SetSizer(vs)
         self._crear_sesiones()
         self.refrescar()
-        return self.panel
 
     def _crear_sesiones(self):
         if self._sesion_youtube is not None:
@@ -193,12 +179,6 @@ class PasoCuentas:
             sufijo = sufijo[0].lower() + sufijo[1:]
         nombre_accesible(
             boton, f"{nombre_de_etiqueta(base)}, {sufijo}")
-
-    def primer_control(self):
-        return self.btn_youtube
-
-    def guardar(self) -> bool:
-        return True
 
     def omitido_cuenta(self) -> bool:
         return not (credenciales.hay_sesion() or tiktok_sesion.hay_sesion())
