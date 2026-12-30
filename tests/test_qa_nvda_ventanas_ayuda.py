@@ -72,10 +72,11 @@ class TestEntradasDeAyuda(unittest.TestCase):
 
         entrada = _entrada("preparar")
         self.assertEqual(entrada["acciones"], [
-            {"control": "Siguiente", "espera": "Paso 2 de 5"},
-            {"control": "Siguiente", "espera": "Paso 3 de 5"},
-            {"control": "Siguiente", "espera": "Paso 4 de 5"},
-            {"control": "Omitir", "espera": "Paso 5 de 5"},
+            {"control": "Siguiente", "espera": "Paso 2 de 6"},
+            {"control": "Siguiente", "espera": "Paso 3 de 6"},
+            {"control": "Siguiente", "espera": "Paso 4 de 6"},
+            {"control": "Siguiente", "espera": "Paso 5 de 6"},
+            {"control": "Omitir", "espera": "Paso 6 de 6"},
             {"gesto": "escape",
              "espera": ventanas_ayuda.ESPERA_PRINCIPAL, "cierra": True},
         ])

@@ -65,9 +65,11 @@ def _restaurar(clave):
 
 
 def _aplicar_preparar(_ventana):
+    from guyrapu.capture import tiktok_sesion
     from guyrapu.obs import obs_lanzador
     from guyrapu.ui import gui_aplicar_preferencias
     from guyrapu.voice import motores
+    from guyrapu.youtube import credenciales
     from qa.nvda import dobles_aplicaciones_ia
 
     dobles_aplicaciones_ia.poner()
@@ -77,6 +79,10 @@ def _aplicar_preparar(_ventana):
     _reemplazar(
         ESTADO_PREPARAR, gui_aplicar_preferencias, "leer_ajuste",
         lambda _frame, entrada: CONFIGURACION.get(entrada.en_memoria, ""))
+    _reemplazar(ESTADO_PREPARAR, credenciales, "hay_sesion",
+                lambda: False)
+    _reemplazar(ESTADO_PREPARAR, tiktok_sesion, "hay_sesion",
+                lambda: False)
 
 
 def _soltar_preparar(_ventana):
@@ -143,10 +149,11 @@ VENTANAS = (
         "preparar", "Ayuda > Asistente de configuración inicial…",
         "Asistente de configuración inicial", "Para qué lo usas",
         ESTADO_PREPARAR, SOLTAR_PREPARAR, (
-            {"control": "Siguiente", "espera": "Paso 2 de 5"},
-            {"control": "Siguiente", "espera": "Paso 3 de 5"},
-            {"control": "Siguiente", "espera": "Paso 4 de 5"},
-            {"control": "Omitir", "espera": "Paso 5 de 5"},
+            {"control": "Siguiente", "espera": "Paso 2 de 6"},
+            {"control": "Siguiente", "espera": "Paso 3 de 6"},
+            {"control": "Siguiente", "espera": "Paso 4 de 6"},
+            {"control": "Siguiente", "espera": "Paso 5 de 6"},
+            {"control": "Omitir", "espera": "Paso 6 de 6"},
             {"gesto": "escape", "espera": ESPERA_PRINCIPAL,
              "cierra": True},
         )),

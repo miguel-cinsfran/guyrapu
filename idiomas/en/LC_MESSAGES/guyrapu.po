@@ -22614,3 +22614,77 @@ msgstr "Volume"
 msgid "Salida y atajos"
 msgstr "Output and shortcuts"
 
+#: guyrapu/ui/preparar_cuentas.py
+msgid "Cuentas"
+msgstr "Accounts"
+
+#: guyrapu/ui/preparar_cuentas.py
+msgid "Inicia sesión en tus cuentas"
+msgstr "Sign in to your accounts"
+
+#: guyrapu/ui/preparar_cuentas.py
+msgid ""
+"Sirve para escribir y moderar en el chat. Para escuchar un directo no hace "
+"falta."
+msgstr ""
+"Use it to write and moderate in the chat. You do not need it to listen to a"
+" live stream."
+
+#: guyrapu/ui/preparar_cuentas.py
+msgid "YouTube: sin sesión."
+msgstr "YouTube: not signed in."
+
+#: guyrapu/ui/preparar_cuentas.py
+msgid "YouTube: sesión iniciada."
+msgstr "YouTube: signed in."
+
+#: guyrapu/ui/preparar_cuentas.py
+msgid "TikTok: sin sesión."
+msgstr "TikTok: not signed in."
+
+#: guyrapu/ui/preparar_cuentas.py
+msgid "TikTok: sesión iniciada."
+msgstr "TikTok: signed in."
+
+#: guyrapu/ui/preparar_cuentas.py
+#, python-brace-format
+msgid "TikTok: sesión iniciada con la cuenta {usuario}."
+msgstr "TikTok: signed in with the account {usuario}."
+
+#: guyrapu/ui/preparar_cuentas.py
+msgid "sin sesión"
+msgstr "not signed in"
+
+#: guyrapu/ui/preparar_cuentas.py
+msgid "sesión iniciada"
+msgstr "signed in"
+
+#: guyrapu/ui/preparar_cuentas.py
+#, python-brace-format
+msgid "sesión iniciada con la cuenta {usuario}"
+msgstr "signed in with the account {usuario}"
+
+#: guyrapu/ui/preparar_cuentas.py
+msgid "Iniciar sesión en &YouTube"
+msgstr "Sign in to &YouTube"
+
+#: guyrapu/ui/preparar_cuentas.py
+msgid "Iniciar sesión en Ti&kTok"
+msgstr "Sign in to Ti&kTok"
+
+#: guyrapu/ui/preparar_final.py
+msgid "Sesión iniciada: YouTube y TikTok."
+msgstr "Signed in: YouTube and TikTok."
+
+#: guyrapu/ui/preparar_final.py
+msgid "Sesión iniciada: YouTube."
+msgstr "Signed in: YouTube."
+
+#: guyrapu/ui/preparar_final.py
+msgid "Sesión iniciada: TikTok."
+msgstr "Signed in: TikTok."
+
+#: guyrapu/ui/preparar_final.py
+msgid "Sin sesión iniciada en YouTube ni en TikTok."
+msgstr "Not signed in to YouTube or TikTok."
+

@@ -9,11 +9,13 @@ from unittest import mock
 
 import wx
 
+from guyrapu.capture import tiktok_sesion
 from guyrapu.mcp import clientes_equipo
-from guyrapu.ui import (gui_comentarios, gui_redactar, preparar_final,
-                        preparar_ia, preparar_lectura, preparar_pasos,
+from guyrapu.ui import (gui_comentarios, gui_redactar, preparar_cuentas,
+                        preparar_final, preparar_ia, preparar_lectura, preparar_pasos,
                         preparar_uso, preparar_ventana, preparar_voz)
 from guyrapu.voice import motores
+from guyrapu.youtube import credenciales
 from tests.letras_acceso import ingles, letras_repetidas
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -70,6 +72,8 @@ class TestLetras(unittest.TestCase):
         pasos = (
             (preparar_uso.PasoUso,
              (preparar_uso.PasoUso, preparar_final.PasoFinal)),
+            (preparar_cuentas.PasoCuentas,
+             (preparar_cuentas.PasoCuentas, preparar_final.PasoFinal)),
             (preparar_voz.PasoVoz,
              (preparar_voz.PasoVoz, preparar_final.PasoFinal)),
             (preparar_lectura.PasoLectura,
@@ -92,7 +96,15 @@ class TestLetras(unittest.TestCase):
                             clientes_equipo, "estado",
                             return_value=clientes_equipo.Resultado(
                                 True, "",
-                                clientes_equipo.SIN_AGREGAR)):
+                                clientes_equipo.SIN_AGREGAR)), \
+                        mock.patch.object(
+                            credenciales, "hay_sesion",
+                            return_value=False), \
+                        mock.patch.object(
+                            tiktok_sesion, "hay_sesion",
+                            return_value=False), \
+                        mock.patch.object(
+                            tiktok_sesion, "usuario", return_value=""):
                     with mock.patch.object(preparar_pasos, "PASOS",
                                            combinacion):
                         ventana = preparar_ventana.VentanaPreparar(

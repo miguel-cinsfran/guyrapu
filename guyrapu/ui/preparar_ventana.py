@@ -9,7 +9,7 @@ import wx
 from guyrapu.core import asistente_avance, diagnostico, paths, primera_vez
 from guyrapu.core.idioma import _
 from guyrapu.ui import (formulario, paleta, preparar_pasos, tecla_escape,
-                        tema)
+                        tema, texto_partido)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.guy import estampa
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
@@ -178,9 +178,11 @@ class VentanaPreparar(wx.Dialog):
             n=indice + 1, total=len(self.pasos)))
         self._poner_texto(self.lbl_titulo, paso.titulo)
         self._poner_texto(self.lbl_frase, paso.frase)
-        self.lbl_frase.Wrap(self.FromDIP(
-            preparar_pasos.ANCHO_VENTANA - preparar_pasos.ANCHO_FRANJA
-            - 2 * preparar_pasos.MARGEN))
+        texto_partido.partir(
+            self.lbl_frase, paso.frase,
+            self.FromDIP(preparar_pasos.ANCHO_VENTANA
+                         - preparar_pasos.ANCHO_FRANJA
+                         - 2 * preparar_pasos.MARGEN))
         self.SetTitle(_("Paso {n} de {total}, {nombre}. {app}").format(
             n=indice + 1, total=len(self.pasos), nombre=paso.nombre,
             app=_(preparar_pasos.TITULO_VENTANA)))
@@ -262,7 +264,9 @@ class VentanaPreparar(wx.Dialog):
         if not self.pasos or self._es_ultimo():
             return
         paso = self.pasos[self._indice]
-        self._omitidos.add(paso.id)
+        omitido_cuenta = getattr(paso, "omitido_cuenta", None)
+        if omitido_cuenta is None or omitido_cuenta():
+            self._omitidos.add(paso.id)
         self._destruir_panel(paso)
         actual = self._recalcular()
         indice = self._indice_de(actual)

@@ -187,9 +187,11 @@ def _preparar_paso(datos, paso_id):
 
     from unittest import mock
 
+    from guyrapu.capture import tiktok_sesion
     from guyrapu.core import config
     from guyrapu.ui import preparar_ventana
     from guyrapu.voice import motores, proveedores
+    from guyrapu.youtube import credenciales
 
     (datos.carpeta / "config.ini").write_text(config._CONFIG_FALLBACK,
                                               encoding="utf-8")
@@ -205,6 +207,12 @@ def _preparar_paso(datos, paso_id):
         motores, "listar_voces", return_value=["Voz de prueba", "Otra voz"]))
     datos.pila.enter_context(mock.patch.object(
         preparar_ventana, "anunciar", mock.Mock()))
+    datos.pila.enter_context(mock.patch.object(
+        credenciales, "hay_sesion", return_value=False))
+    datos.pila.enter_context(mock.patch.object(
+        tiktok_sesion, "hay_sesion", return_value=False))
+    datos.pila.enter_context(mock.patch.object(
+        tiktok_sesion, "usuario", return_value=""))
     datos.pila.enter_context(mock.patch(
         "guyrapu.obs.obs_lanzador.ruta_obs", return_value=""))
     datos.pila.enter_context(mock.patch(
@@ -235,5 +243,7 @@ _registrar("preparar_lectura", "VentanaPreparar", "paso_lectura",
 _registrar("preparar_ia", "VentanaPreparar", "paso_ia", _preparar_ia)
 _registrar("preparar_uso", "VentanaPreparar", "paso_uso",
            lambda datos: _preparar_paso(datos, "uso"))
+_registrar("preparar_cuentas", "VentanaPreparar", "paso_cuentas",
+           lambda datos: _preparar_paso(datos, "cuentas"))
 _registrar("preparar_final", "VentanaPreparar", "paso_final",
            lambda datos: _preparar_paso(datos, "final"))

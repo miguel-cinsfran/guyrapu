@@ -6,9 +6,11 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.capture import tiktok_sesion
 from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui.accesibilidad import nombre_accesible
+from guyrapu.youtube import credenciales
 
 ID = "final"
 NOMBRE = N_("Resumen")
@@ -101,6 +103,17 @@ class PasoFinal:
         finally:
             self._ajustando_alto = False
 
+    def _linea_sesion(self) -> str:
+        hay_youtube = credenciales.hay_sesion()
+        hay_tiktok = tiktok_sesion.hay_sesion()
+        if hay_youtube and hay_tiktok:
+            return _("Sesión iniciada: YouTube y TikTok.")
+        if hay_youtube:
+            return _("Sesión iniciada: YouTube.")
+        if hay_tiktok:
+            return _("Sesión iniciada: TikTok.")
+        return _("Sin sesión iniciada en YouTube ni en TikTok.")
+
     def refrescar(self) -> None:
         from guyrapu.ui import preparar_ia
 
@@ -134,6 +147,7 @@ class PasoFinal:
                 valor=self._si_no(bool(self._leer("mcp", "activo")))))
         lineas.append(_("Transmitir desde este equipo: {valor}").format(
             valor=self._si_no(self._contexto.transmitir)))
+        lineas.append(self._linea_sesion())
         lineas.append(_(CAMBIO_IA if con_ia else CAMBIO))
         self._lineas = len(lineas)
         self.txt_resumen.SetValue("\n".join(lineas))
