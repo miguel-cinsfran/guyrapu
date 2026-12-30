@@ -2082,7 +2082,6 @@ msgid "Agregar fuentes y cambiar lo que capturan mientras transmites"
 msgstr "Add sources and change what they capture while transmitting"
 
 #: guyrapu/core/ajustes_categorias/aplicaciones_de_ia.py
-#: guyrapu/ui/preferencias_mcp.py
 msgid "Avisar los cambios de la aplicación de IA"
 msgstr "Notify changes made by the AI application"
 
@@ -2107,17 +2106,14 @@ msgid "Describir la escena y consultar a la IA en cualquier aplicación"
 msgstr "Describe the scene and ask the AI from any application"
 
 #: guyrapu/core/ajustes_categorias/cola_de_lectura.py
-#: guyrapu/ui/preferencias_cola.py
 msgid "Tamaño máximo de la cola"
 msgstr "Maximum queue size"
 
 #: guyrapu/core/ajustes_categorias/cola_de_lectura.py
-#: guyrapu/ui/preferencias_cola.py
 msgid "Leer solo el nombre desde esta cantidad de mensajes en cola"
 msgstr "Read only the name from this many queued messages"
 
 #: guyrapu/core/ajustes_categorias/cola_de_lectura.py
-#: guyrapu/ui/preferencias_cola.py
 msgid "Estrategia de la cola"
 msgstr "Queue strategy"
 
@@ -2182,7 +2178,6 @@ msgid "Aviso de comandos del chat"
 msgstr "Alert for chat commands"
 
 #: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-#: guyrapu/ui/preferencias_eventos.py
 msgid "Agrupar entradas"
 msgstr "Group joins"
 
@@ -2191,12 +2186,10 @@ msgid "Agrupar entradas durante (segundos)"
 msgstr "Group joins for (seconds)"
 
 #: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-#: guyrapu/ui/preferencias_eventos.py
 msgid "Avisar al momento la primera entrada"
 msgstr "Notify the first join immediately"
 
 #: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-#: guyrapu/ui/preferencias_eventos.py
 msgid "Agrupar me gusta"
 msgstr "Group likes"
 
@@ -2205,12 +2198,10 @@ msgid "Agrupar me gusta durante (segundos)"
 msgstr "Group likes for (seconds)"
 
 #: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-#: guyrapu/ui/preferencias_eventos.py
 msgid "Sonido propio de cada plataforma"
 msgstr "Each platform's own sound"
 
 #: guyrapu/core/ajustes_categorias/eventos_del_directo.py
-#: guyrapu/ui/preferencias_eventos.py
 msgid "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats"
 msgstr "Announce which platform each message has when there are multiple chats"
 
@@ -2219,37 +2210,37 @@ msgstr "Announce which platform each message has when there are multiple chats"
 msgid "Idioma"
 msgstr "Language"
 
-#: guyrapu/core/ajustes_categorias/general.py guyrapu/ui/preferencias_general.py
+#: guyrapu/core/ajustes_categorias/general.py
 msgid "Mostrar avisos importantes también en un cuadro de mensaje"
 msgstr "Also show important notices in a message box"
 
-#: guyrapu/core/ajustes_categorias/general.py guyrapu/ui/preferencias_general.py
+#: guyrapu/core/ajustes_categorias/general.py
 msgid "Buscar actualizaciones al iniciar"
 msgstr "Check for updates at startup"
 
-#: guyrapu/core/ajustes_categorias/general.py guyrapu/ui/preferencias_general.py
+#: guyrapu/core/ajustes_categorias/general.py
 msgid "Preguntar antes de salir si hay un chat conectado o una transmisión en curso"
 msgstr "Ask before quitting if a chat is connected or a broadcast is in progress"
 
-#: guyrapu/core/ajustes_categorias/general.py guyrapu/ui/preferencias_general.py
+#: guyrapu/core/ajustes_categorias/general.py
 msgid "Reproducir sonido de inicio"
 msgstr "Play startup sound"
 
-#: guyrapu/core/ajustes_categorias/general.py guyrapu/ui/preferencias_general.py
+#: guyrapu/core/ajustes_categorias/general.py
 msgid "Guardar un registro detallado para diagnosticar errores"
 msgstr "Save a detailed log for diagnosing errors"
 
-#: guyrapu/core/ajustes_categorias/guy.py guyrapu/ui/preferencias_guy.py
+#: guyrapu/core/ajustes_categorias/guy.py
 msgid "Mostrar a Guy"
 msgstr "Show Guy"
 
-#: guyrapu/core/ajustes_categorias/guy.py guyrapu/ui/preferencias_guy.py
+#: guyrapu/core/ajustes_categorias/guy.py
 msgid "Movimientos"
 msgstr "Movements"
 
 #. Traductores: nombre accesible de la lista de sonidos.
 #: guyrapu/core/ajustes_categorias/guy.py guyrapu/core/categorias_preferencias.py
-#: guyrapu/ui/preferencias_guy.py guyrapu/ui/preferencias_sonidos.py
+#: guyrapu/ui/preferencias_sonidos.py
 msgid "Sonidos"
 msgstr "Sounds"
 
@@ -2261,7 +2252,7 @@ msgstr "Announce what he does on his own"
 msgid "Sonido ambiente del monte"
 msgstr "Ambient sound of the hills"
 
-#: guyrapu/core/ajustes_categorias/guy.py guyrapu/ui/preferencias_guy.py
+#: guyrapu/core/ajustes_categorias/guy.py
 msgid "Volumen del ambiente"
 msgstr "Ambient volume"
 
@@ -2313,7 +2304,7 @@ msgstr "Skip links when reading"
 msgid "Longitud máxima del mensaje (caracteres)"
 msgstr "Maximum message length (characters)"
 
-#: guyrapu/core/ajustes_categorias/lectura.py guyrapu/ui/preferencias_lectura.py
+#: guyrapu/core/ajustes_categorias/lectura.py
 msgid "Leer los mensajes recientes con"
 msgstr "Read recent messages with"
 
@@ -2321,19 +2312,19 @@ msgstr "Read recent messages with"
 msgid "Usar atajos del chat en cualquier aplicación"
 msgstr "Use chat shortcuts in any application"
 
-#: guyrapu/core/ajustes_categorias/lectura.py guyrapu/ui/preferencias_lectura.py
+#: guyrapu/core/ajustes_categorias/lectura.py
 msgid "Traducir chat"
 msgstr "Translate chat"
 
-#: guyrapu/core/ajustes_categorias/lectura.py guyrapu/ui/preferencias_lectura.py
+#: guyrapu/core/ajustes_categorias/lectura.py
 msgid "Traducir"
 msgstr "Translate"
 
-#: guyrapu/core/ajustes_categorias/lectura.py guyrapu/ui/preferencias_lectura.py
+#: guyrapu/core/ajustes_categorias/lectura.py
 msgid "Idioma original"
 msgstr "Original language"
 
-#: guyrapu/core/ajustes_categorias/lectura.py guyrapu/ui/preferencias_lectura.py
+#: guyrapu/core/ajustes_categorias/lectura.py
 msgid "Traducir al"
 msgstr "Translate to"
 
@@ -2425,7 +2416,7 @@ msgstr "Reject songs with blocked words"
 msgid "Puerto del chat en el vídeo"
 msgstr "Chat on video port"
 
-#: guyrapu/core/ajustes_categorias/obs.py guyrapu/ui/preferencias_transmision.py
+#: guyrapu/core/ajustes_categorias/obs.py guyrapu/ui/diseno_de_chat.py
 msgid "Diseño del chat en el vídeo"
 msgstr "Chat on video design"
 
@@ -4810,7 +4801,8 @@ msgid "Para mostrarlo en el chat, escribe un texto."
 msgstr "To show it in the chat, enter text."
 
 #. Traductores: descripción del comando. {n} es el número del atajo.
-#: guyrapu/interaction/descripcion_comando.py guyrapu/ui/comando_cuadro.py
+#: guyrapu/interaction/descripcion_comando.py guyrapu/mcp/interaccion_tipos.py
+#: guyrapu/ui/comando_cuadro.py
 #, python-brace-format
 msgid "Ctrl+Alt+Mayús+{n}"
 msgstr "Ctrl+Alt+Shift+{n}"
@@ -5228,8 +5220,9 @@ msgstr "There is no interaction in progress."
 msgid "Predeterminado ({estilo})"
 msgstr "Default ({estilo})"
 
-#: guyrapu/interaction/estilo_elegido.py guyrapu/ui/estilos_ventana.py
-#: guyrapu/ui/fila_interaccion.py guyrapu/ui/metas_ventana.py
+#: guyrapu/interaction/estilo_elegido.py guyrapu/mcp/interaccion_tipos.py
+#: guyrapu/ui/estilos_ventana.py guyrapu/ui/fila_interaccion.py
+#: guyrapu/ui/metas_ventana.py
 msgid "nombre"
 msgstr "name"
 
@@ -7330,6 +7323,7 @@ msgstr "Folder refreshed: {partes}."
 #: guyrapu/music/vista.py guyrapu/obs/duraciones.py
 #: guyrapu/obs/obs_disposicion.py guyrapu/obs/revision_escena.py
 #: guyrapu/obs/usos_perfil.py guyrapu/ui/gui_comentarios.py
+#: guyrapu/ui/preparar_final.py
 msgid " y "
 msgstr " and "
 
@@ -8290,6 +8284,7 @@ msgstr "NVIDIA"
 #. Traductores: nombre fijo de la fuente en OBS; no se traduce al usarlo.
 #: guyrapu/obs/fuente_chat.py guyrapu/obs/tipos_fuente.py
 #: guyrapu/ui/escena_agregar_fuente.py guyrapu/ui/preferencias_transmision.py
+#: guyrapu/ui/preparar_chat_video.py
 msgid "Chat en el vídeo"
 msgstr "Chat on video"
 
@@ -8302,6 +8297,7 @@ msgid "Solo puede haber un chat en el vídeo."
 msgstr "There can only be one chat on the video."
 
 #: guyrapu/obs/fuentes_obs.py guyrapu/obs/tipos_obs.py
+#: guyrapu/ui/preparar_final.py
 msgid "cámara"
 msgstr "camera"
 
@@ -9025,15 +9021,15 @@ msgstr ""
 "OBS has no microphone. Choose one in the OBS panel, Audio tab, Choose a "
 "device"
 
-#: guyrapu/obs/obs_escena.py guyrapu/obs/tipos_obs.py
+#: guyrapu/obs/tipos_obs.py
 msgid "captura de pantalla"
 msgstr "screen capture"
 
-#: guyrapu/obs/obs_escena.py guyrapu/obs/tipos_obs.py
+#: guyrapu/obs/tipos_obs.py
 msgid "captura de ventana"
 msgstr "window capture"
 
-#: guyrapu/obs/obs_escena.py guyrapu/obs/tipos_obs.py
+#: guyrapu/obs/tipos_obs.py
 msgid "captura de juego"
 msgstr "game capture"
 
@@ -11891,7 +11887,7 @@ msgstr "Show in command &list"
 
 #: guyrapu/ui/cuadro_edicion.py guyrapu/ui/cuadro_mensaje.py
 #: guyrapu/ui/escena_disenos.py guyrapu/ui/escena_filtros.py
-#: guyrapu/ui/preferencias_general.py
+#: guyrapu/ui/preferencias_general.py guyrapu/ui/preparar_voz_natural.py
 msgid "&Aceptar"
 msgstr "&Accept"
 
@@ -11910,9 +11906,10 @@ msgstr "&Accept"
 #: guyrapu/ui/preferencias_general.py guyrapu/ui/preferencias_ia_clave.py
 #: guyrapu/ui/preferencias_mcp_conexion.py guyrapu/ui/preferencias_tiktok.py
 #: guyrapu/ui/preferencias_transmision.py guyrapu/ui/preguntas_ventana.py
-#: guyrapu/ui/restream_pagina_cuenta.py guyrapu/ui/restream_pagina_destinos.py
-#: guyrapu/ui/restream_pagina_perfiles.py guyrapu/ui/ventana_espera.py
-#: guyrapu/ui/voces_instalacion.py guyrapu/ui/voces_naturales.py
+#: guyrapu/ui/preparar_voz_natural.py guyrapu/ui/restream_pagina_cuenta.py
+#: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_perfiles.py
+#: guyrapu/ui/ventana_espera.py guyrapu/ui/voces_instalacion.py
+#: guyrapu/ui/voces_naturales.py
 msgid "&Cancelar"
 msgstr "&Cancel"
 
@@ -12015,7 +12012,7 @@ msgstr ""
 "exclamation mark before them, such as hello, appear here. What each one "
 "replies appears here too. Use Add to create one."
 
-#: guyrapu/ui/comandos_ventana.py
+#: guyrapu/mcp/interaccion_tipos.py guyrapu/ui/comandos_ventana.py
 msgid "La lista de comandos no se puede eliminar ni duplicar"
 msgstr "The command list cannot be deleted or duplicated"
 
@@ -12161,7 +12158,7 @@ msgstr "&Yes"
 
 #: guyrapu/ui/cuadro_mensaje.py guyrapu/ui/encuestas_ventana.py
 #: guyrapu/ui/escena_pagina_fuentes.py guyrapu/ui/estilo_cuadro.py
-#: guyrapu/ui/panel_de_coleccion.py
+#: guyrapu/ui/gui_microfono.py guyrapu/ui/panel_de_coleccion.py
 msgid "&No"
 msgstr "&No"
 
@@ -12728,15 +12725,15 @@ msgstr ""
 "them and leaves them assigned. Your profiles are not touched. It may take a"
 " few minutes."
 
-#: guyrapu/ui/dialogo_asistente_perfiles.py
+#: guyrapu/ui/usos_de_perfiles.py
 msgid "&Transmitir en horizontal (YouTube)"
 msgstr "&Broadcast horizontally (YouTube)"
 
-#: guyrapu/ui/dialogo_asistente_perfiles.py
+#: guyrapu/ui/usos_de_perfiles.py
 msgid "Transmitir en &vertical (TikTok)"
 msgstr "Broadcast &vertically (TikTok)"
 
-#: guyrapu/ui/dialogo_asistente_perfiles.py guyrapu/ui/dialogo_usos_perfil.py
+#: guyrapu/ui/dialogo_usos_perfil.py guyrapu/ui/usos_de_perfiles.py
 msgid "&Grabar"
 msgstr "&Record"
 
@@ -12756,7 +12753,7 @@ msgstr "Prepare OBS profiles"
 msgid "Cómo funciona"
 msgstr "How it works"
 
-#: guyrapu/ui/dialogo_asistente_perfiles.py
+#: guyrapu/ui/usos_de_perfiles.py
 msgid "Probar cada perfil con el e&quipo"
 msgstr "Test each profile with the co&mputer"
 
@@ -13674,7 +13671,7 @@ msgstr ""
 " viewers can see them."
 
 #: guyrapu/ui/escena_agregar_fuente.py guyrapu/ui/gui_descargas.py
-#: guyrapu/ui/palabras_bloqueadas_ventana.py
+#: guyrapu/ui/gui_microfono.py guyrapu/ui/palabras_bloqueadas_ventana.py
 msgid "&Agregar"
 msgstr "&Add"
 
@@ -16178,7 +16175,6 @@ msgstr "Choose a device."
 msgid "Micrófono cambiado: {dispositivo}."
 msgstr "Microphone changed: {dispositivo}."
 
-#. Traductores: el micrófono quedó elegido pero OBS lo silencia.
 #: guyrapu/ui/gui_microfono.py
 msgid "El micrófono está silenciado en OBS."
 msgstr "The microphone is muted in OBS."
@@ -19925,15 +19921,15 @@ msgstr "Wait between chat clips"
 msgid "&Puerto del chat en el vídeo:"
 msgstr "Chat on video &port:"
 
-#: guyrapu/ui/preferencias_transmision.py
+#: guyrapu/ui/diseno_de_chat.py
 msgid "&Diseño del chat en el vídeo:"
 msgstr "Chat on video &design:"
 
-#: guyrapu/ui/preferencias_transmision.py
+#: guyrapu/ui/diseno_de_chat.py
 msgid "Aspecto para el público:"
 msgstr "Appearance for the audience:"
 
-#: guyrapu/ui/preferencias_transmision.py
+#: guyrapu/ui/diseno_de_chat.py
 msgid "Aspecto para el público"
 msgstr "Appearance for the audience"
 
@@ -20910,7 +20906,7 @@ msgstr "To use them, choose the Windows SAPI 5 voice engine in Preferences, Voic
 msgid "las voces naturales"
 msgstr "the natural voices"
 
-#: guyrapu/ui/voces_naturales.py
+#: guyrapu/ui/preparar_voz_natural.py guyrapu/ui/voces_naturales.py
 msgid "&Instalar"
 msgstr "In&stall"
 
@@ -21871,6 +21867,54 @@ msgstr "There are no voices available for the current voice engine."
 msgid "Administrar &voces…"
 msgstr "Manage &voices…"
 
+#: guyrapu/ui/preparar_voz_natural.py
+#, python-brace-format
+msgid ""
+"Una voz natural se entiende mejor que las que trae Windows. La recomendada "
+"para este equipo es {voz}."
+msgstr ""
+"A natural voice is easier to understand than the ones built into Windows. "
+"The one recommended for this PC is {voz}."
+
+#: guyrapu/ui/preparar_voz_natural.py
+#, python-brace-format
+msgid "{nombre}, natural de Windows"
+msgstr "{nombre}, Windows natural voice"
+
+#: guyrapu/ui/preparar_voz_natural.py
+msgid "&Instalar voz natural"
+msgstr "&Install natural voice"
+
+#: guyrapu/ui/preparar_voz_natural.py
+msgid "&Usar voz natural"
+msgstr "&Use natural voice"
+
+#: guyrapu/ui/preparar_voz_natural.py
+#, python-brace-format
+msgid "Se va a descargar {voz}. Son {tamano}."
+msgstr "{voz} will be downloaded. It is {tamano}."
+
+#: guyrapu/ui/preparar_voz_natural.py
+msgid "Instalar voz natural"
+msgstr "Install natural voice"
+
+#: guyrapu/ui/preparar_voz_natural.py
+msgid "Leyendo la lista de paquetes de voces."
+msgstr "Reading the list of voice packages."
+
+#: guyrapu/ui/preparar_voz_natural.py
+#, python-brace-format
+msgid ""
+"No se pudo cargar la lista de paquetes de voces: {motivo}. Comprueba la "
+"conexión a internet y vuelve a intentarlo."
+msgstr ""
+"Could not load the list of voice packages: {motivo}. Check the internet "
+"connection and try again."
+
+#: guyrapu/ui/preparar_voz_natural.py
+msgid "No se encontró la voz recomendada en la lista de paquetes de voces."
+msgstr "The recommended voice was not found in the list of voice packages."
+
 #: guyrapu/ui/preparar_voz.py
 msgid "Voz"
 msgstr "Voice"
@@ -22240,11 +22284,6 @@ msgstr "pounds"
 msgid "{nombre} (no disponible en este equipo)"
 msgstr "{nombre} (not available on this computer)"
 
-#. Traductores: alternativa cuando un motor de voz no sirve en este equipo.
-#: guyrapu/ui/aviso_motor.py
-msgid "Puedes instalar una voz natural de Windows o una de Piper."
-msgstr "You can install a Windows natural voice or a Piper voice."
-
 #: guyrapu/mcp/clientes_equipo.py
 #, python-brace-format
 msgid "Guyrapu se agregó a {nombre}."
@@ -22526,6 +22565,11 @@ msgstr "Change &word"
 #: guyrapu/ui/aviso_motor.py
 msgid "(no disponible en este equipo)"
 msgstr "(not available on this computer)"
+
+#. Traductores: alternativa cuando un motor de voz no sirve en este equipo.
+#: guyrapu/ui/aviso_motor.py
+msgid "Te conviene una voz natural de Windows. También hay voces de Piper."
+msgstr "A Windows natural voice is a good choice. Piper voices are also available."
 
 #: guyrapu/ui/preferencias_ia.py
 msgid "Servicio"
