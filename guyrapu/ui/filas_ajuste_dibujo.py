@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.ui.filas_ajuste_fila import ALTO_MINIMO, MARGEN, MARGEN_FILA
+from guyrapu.ui.filas_ajuste_fila import MARGEN
 from guyrapu.ui.skin import lienzo
 from guyrapu.ui.tema import _T
 
@@ -26,10 +26,10 @@ def _rect_fila(fila):
 def _pintar_grupo(panel, gc, visibles, izquierda, derecha) -> None:
     d = panel.FromDIP
     cajas = []
-    for fila, rect in visibles:
-        extra = (max(d(ALTO_MINIMO), rect.height) - rect.height) // 2
-        cajas.append((fila, rect.y - d(MARGEN_FILA) - extra,
-                      rect.y + rect.height + d(MARGEN_FILA) + extra))
+    for fila, _rect in visibles:
+        posicion = fila.row_sizer.GetPosition()
+        tamano = fila.row_sizer.GetSize()
+        cajas.append((fila, posicion.y, posicion.y + tamano.height))
     if not cajas:
         return
     arriba, abajo = cajas[0][1], cajas[-1][2]

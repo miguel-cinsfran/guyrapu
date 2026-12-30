@@ -22580,3 +22580,37 @@ msgstr "You can continue where you left off from the Help menu."
 msgid "Cambiar &palabra"
 msgstr "Change &word"
 
+#. Traductores: aviso de la lista de voces de un motor que no sirve en este
+#. equipo.
+#: guyrapu/ui/aviso_motor.py
+msgid "(no disponible en este equipo)"
+msgstr "(not available on this device)"
+
+#: guyrapu/ui/preferencias_ia.py
+msgid "Servicio"
+msgstr "Service"
+
+#: guyrapu/ui/preferencias_ia.py
+msgid "Respuestas"
+msgstr "Responses"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Escenas"
+msgstr "Scenes"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Conexión con OBS"
+msgstr "Connection to OBS"
+
+#: guyrapu/ui/preferencias_musica.py
+msgid "Anuncios"
+msgstr "Announcements"
+
+#: guyrapu/ui/preferencias_musica.py
+msgid "Volumen"
+msgstr "Volume"
+
+#: guyrapu/ui/preferencias_musica.py
+msgid "Salida y atajos"
+msgstr "Output and shortcuts"
+

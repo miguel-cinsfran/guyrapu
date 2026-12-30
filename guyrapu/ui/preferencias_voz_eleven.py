@@ -54,7 +54,7 @@ class BloqueElevenLabs:
         self.btn_comprobar_clave.SetForegroundColour(_T.btn_t)
         self.btn_comprobar_clave.Bind(wx.EVT_BUTTON, self._on_comprobar_clave)
         formulario.agregar_fila(vs, None, self.btn_comprobar_clave,
-                                expandir=False)
+                                expandir=False, dentro=True)
         self.controles.extend((rotulo, self.txt_clave_eleven,
                                self.btn_comprobar_clave))
 

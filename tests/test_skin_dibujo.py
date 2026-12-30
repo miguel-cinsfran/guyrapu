@@ -11,7 +11,7 @@ import wx
 
 from guyrapu.ui import acomodo_principal, boton_motivo, paleta, tema
 from guyrapu.ui.deslizador import deslizador_accesible
-from guyrapu.ui.skin import filas, letra, lienzo, tablas, vestir
+from guyrapu.ui.skin import filas, letra, lienzo, paginas, tablas, vestir
 from guyrapu.ui.skin.filas import Fila
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -179,6 +179,24 @@ class TestPiezas(unittest.TestCase):
             imagen = _capturar(control)
         self.assertTrue(_tiene_color(imagen, _T.field))
 
+    def test_p5_el_titulo_va_a_la_izquierda_y_la_superficie_debajo(self):
+        control = self.controles["grupo"]
+        with mock.patch.object(control, "HasFocus", return_value=False):
+            imagen = _capturar(control)
+        dc = wx.ClientDC(control)
+        dc.SetFont(letra.fuente(16, True))
+        _ancho, alto = dc.GetTextExtent(control.GetLabelText())
+        centro = imagen.GetWidth() // 2
+        self.assertTrue(any(
+            _pixel(imagen, x, y) == _rgb(_T.accent)
+            for y in range(min(alto, imagen.GetHeight()))
+            for x in range(0, 6)))
+        self.assertNotEqual(
+            _pixel(imagen, centro, (alto // 2 + alto) // 2),
+            _rgb(_T.field))
+        self.assertEqual(
+            _pixel(imagen, centro, alto + 5), _rgb(_T.field))
+
     def test_las_opciones_de_un_grupo_tienen_el_relleno_del_grupo(self):
         opciones = self.controles["grupo"].GetChildren()
         self.assertEqual(len(opciones), 2)
@@ -343,6 +361,20 @@ class TestComportamientos(unittest.TestCase):
 
     def setUp(self):
         self.app = app_de_prueba()
+
+    def test_p5_el_grupo_en_alto_contraste_no_se_dibuja(self):
+        dialogo = wx.Dialog(None, title="Contraste", name="DialogoContrasteGrupo")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="PanelContrasteGrupo")
+        grupo = wx.RadioBox(panel, label="Grupo", choices=["Uno", "Dos"],
+                            name="GrupoContraste")
+        panel.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        panel.GetSizer().Add(grupo, 0, wx.ALL, 8)
+        dialogo.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        dialogo.GetSizer().Add(panel, 1, wx.EXPAND)
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            paginas.dibujar_grupo(grupo)
+        self.assertFalse(hasattr(grupo, "_pintar_skin"))
 
     def test_p9_cerrar_con_repintado_pendiente_no_da_error(self):
         dialogo = wx.Dialog(None, title="Cierre", name="DialogoCierre")

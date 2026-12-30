@@ -13,11 +13,12 @@ from types import SimpleNamespace
 
 import wx
 
-from guyrapu.ui import filas_ajuste_fila, tema
+from guyrapu.ui import filas_ajuste_fila, formulario, tema
 from guyrapu.ui.filas_ajuste_dibujo import (
     pintar as _pintar_filas, reserva_actual as _reserva_actual)
-from guyrapu.ui.filas_ajuste_fila import crear_fila, ventanas_de_sizer
-from guyrapu.ui.skin import lienzo
+from guyrapu.ui.filas_ajuste_fila import (
+    crear_fila, crear_fila_grupo, ventanas_de_sizer)
+from guyrapu.ui.skin import lienzo, paginas
 
 MARGEN = filas_ajuste_fila.MARGEN
 MARGEN_FILA = filas_ajuste_fila.MARGEN_FILA
@@ -88,11 +89,27 @@ def _es_fila(control) -> bool:
             and not (isinstance(control, wx.TextCtrl) and control.IsMultiLine()))
 
 
+def _esta_visible(fila) -> bool:
+    return any(lienzo.sigue(v) and v.IsShown()
+               for v in fila.control_windows)
+
+
+def _sizer_con_visibles(sizer) -> bool:
+    for item in sizer.GetChildren():
+        ventana = item.GetWindow()
+        if ventana is not None:
+            if lienzo.sigue(ventana) and ventana.IsShown():
+                return True
+        elif (item.GetSizer() is not None
+              and _sizer_con_visibles(item.GetSizer())):
+            return True
+    return False
+
+
 def _sincronizar(estado, fila) -> None:
     if fila.sizer is None:
         return
-    visible = any(lienzo.sigue(v) and v.IsShown()
-                  for v in fila.control_windows)
+    visible = _esta_visible(fila)
     if fila.visible == visible:
         return
     fila.visible = visible
@@ -118,7 +135,7 @@ def _inscribir(estado, sizer, fila) -> None:
     sid = id(sizer)
     previo = estado.ultimo.get(sid)
     if previo is None:
-        previo = "otro" if sizer.GetChildren() else None
+        previo = "otro" if _sizer_con_visibles(sizer) else None
     grupo = estado.abiertos.get(sid)
     if previo == "fila" and grupo is not None:
         grupo.filas.append(fila)
@@ -127,7 +144,8 @@ def _inscribir(estado, sizer, fila) -> None:
         grupo = SimpleNamespace(filas=[fila])
         estado.grupos.append(grupo)
         estado.abiertos[sid] = grupo
-        salto = 12 if previo == "otro" else 0
+        salto = (formulario.HUECO_TRAS_SUPERFICIE
+                 if previo not in (None, "fila") else 0)
     fila.grupo = grupo
     fila.sizer = sizer
     sizer.Add(fila.row_sizer, 0, wx.EXPAND | (wx.TOP if salto else 0), salto)
@@ -137,12 +155,39 @@ def _inscribir(estado, sizer, fila) -> None:
 
 
 def _inscribir_suelta(estado, sizer, fila) -> None:
-    alto = 12 if sizer.GetChildren() else 0
-    marcar_ajena(estado.panel, sizer)
+    sid = id(sizer)
     fila.sizer = sizer
+    visible = _esta_visible(fila)
+    if visible:
+        previo = estado.ultimo.get(sid)
+        grupo = estado.abiertos.get(sid)
+        superficie = (previo == "fila" and grupo is not None
+                      and any(f.visible for f in grupo.filas))
+        if previo == "suelta":
+            alto = (formulario.ENTRE_BOTONES_SUELTOS
+                    if _sizer_con_visibles(sizer) else 0)
+        elif superficie or _sizer_con_visibles(sizer):
+            alto = formulario.HUECO_TRAS_SUPERFICIE
+        else:
+            alto = 0
+        estado.ultimo[sid] = "suelta"
+        estado.abiertos.pop(sid, None)
+    else:
+        alto = 0
     sizer.Add(fila.row_sizer, 0, wx.EXPAND | (wx.TOP if alto else 0), alto)
     _anotar(sizer, fila)
     _sincronizar(estado, fila)
+
+
+def ultimo_es_superficie(panel, sizer) -> bool:
+    estado = _estado_de(panel)
+    if estado is None or sizer is None:
+        return False
+    sid = id(sizer)
+    if estado.ultimo.get(sid) != "fila":
+        return False
+    grupo = estado.abiertos.get(sid)
+    return grupo is not None and any(f.visible for f in grupo.filas)
 
 
 def _nueva(estado, sizer, rotulo, control, *, numerico=False, casilla=False,
@@ -166,8 +211,6 @@ def agregar_fila(sizer, rotulo, control, expandir=True, numerico=False,
     if isinstance(control, wx.Sizer):
         ventanas = ventanas_de_sizer(control)
         if not ventanas:
-            return False
-        if not dentro and all(isinstance(v, wx.Button) for v in ventanas):
             return False
         panel = panel_de(control)
     elif isinstance(control, wx.Window) and _es_fila(control):
@@ -262,6 +305,8 @@ def agregar_bloque(sizer, bloque) -> bool:
     if isinstance(bloque, wx.CheckBox):
         _nueva(estado, sizer, None, bloque, casilla=True)
         return True
+    if isinstance(bloque, wx.RadioBox):
+        return _agregar_grupo(estado, sizer, bloque)
     if not isinstance(bloque, wx.Sizer):
         return False
     filas = getattr(bloque, "_filas_ajuste_filas", None)
@@ -274,6 +319,20 @@ def agregar_bloque(sizer, bloque) -> bool:
         sizer.Add(bloque, 0, wx.EXPAND | (wx.TOP if salto else 0), salto)
         return True
     return _convertir_sizer(estado, sizer, bloque)
+
+
+def _agregar_grupo(estado, sizer, bloque) -> bool:
+    if tema.ALTO_CONTRASTE:
+        return False
+    titulo = wx.Control.RemoveMnemonics(bloque.GetLabel())
+    interior = formulario.agregar_seccion(sizer, estado.panel, titulo)
+    fila = crear_fila_grupo(
+        estado.panel, bloque,
+        al_mostrar=lambda f, evento: _al_mostrar(estado, f, evento))
+    setattr(bloque, paginas.MARCA_GRUPO_EN_FILA, True)
+    estado.filas.append(fila)
+    _inscribir(estado, interior, fila)
+    return True
 
 
 def agregar_seccion(columna, panel, titulo, rotulo, interior):

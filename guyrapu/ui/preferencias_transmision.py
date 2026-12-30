@@ -151,6 +151,19 @@ class PaginaTransmision:
         self.chk_clips_chat.SetValue(bool(self._config.get("clips_chat", True)))
         formulario.agregar_casillas(vs, (self.chk_clips_chat,))
 
+        rotulo = fila_label(p, _("Espe&ra entre clips del chat (minutos):"))
+        self.sp_clips_chat_espera = ContadorAccesible(
+            p, min=1, max=60,
+            name=_("Espera entre clips del chat"))
+        try:
+            minutos = int(self._config.get("clips_chat_espera", 1))
+        except (TypeError, ValueError):
+            minutos = 1
+        self.sp_clips_chat_espera.SetValue(min(60, max(1, minutos)))
+        formulario.agregar_fila(vs, rotulo, self.sp_clips_chat_espera,
+                                numerico=True)
+
+    def _agregar_escenas(self, p, vs):
         self.chk_seguir_ventana = wx.CheckBox(
             p, label=_("Captura de ventana que &sigue la ventana activa"),
             name=_("Captura de ventana que sigue la ventana activa"))
@@ -164,18 +177,6 @@ class PaginaTransmision:
         self.chk_mantener_diseno.SetValue(
             bool(self._config.get("mantener_diseno", False)))
         formulario.agregar_casillas(vs, (self.chk_mantener_diseno,))
-
-        rotulo = fila_label(p, _("Espe&ra entre clips del chat (minutos):"))
-        self.sp_clips_chat_espera = ContadorAccesible(
-            p, min=1, max=60,
-            name=_("Espera entre clips del chat"))
-        try:
-            minutos = int(self._config.get("clips_chat_espera", 1))
-        except (TypeError, ValueError):
-            minutos = 1
-        self.sp_clips_chat_espera.SetValue(min(60, max(1, minutos)))
-        formulario.agregar_fila(vs, rotulo, self.sp_clips_chat_espera,
-                                numerico=True)
 
     def _agregar_puerto(self, p, vs):
         rotulo = fila_label(p, _("&Puerto del chat en el vídeo:"))
@@ -296,19 +297,27 @@ class PaginaTransmision:
         p = crear_panel(parent, "PagTransmision")
         vs = wx.BoxSizer(wx.VERTICAL)
 
-        self.chk_avisar_sobrecarga, self.chk_titulo_estado_obs = self._casillas_de_aviso(p, vs)
+        transmision = formulario.agregar_seccion(vs, p, _("Transmisión"))
+        (self.chk_avisar_sobrecarga,
+         self.chk_titulo_estado_obs) = self._casillas_de_aviso(
+             p, transmision)
+        self._agregar_perfiles(p, transmision)
 
-        self._agregar_perfiles(p, vs)
+        clips = formulario.agregar_seccion(vs, p, _("Clips"))
+        self._agregar_clips(p, clips)
 
-        self._agregar_clips(p, vs)
+        escenas = formulario.agregar_seccion(vs, p, _("Escenas"))
+        self._agregar_escenas(p, escenas)
 
-        self._agregar_puerto(p, vs)
-        self._agregar_diseno_chat(p, vs)
+        chat = formulario.agregar_seccion(vs, p, _("Chat en el vídeo"))
+        self._agregar_puerto(p, chat)
+        self._agregar_diseno_chat(p, chat)
 
+        conexion = formulario.agregar_seccion(vs, p, _("Conexión con OBS"))
         self.btn_activar_servidor_websocket_obs = wx.Button(
             p, label=_("&Activar servidor WebSocket de OBS"),
             name=_("Activar servidor WebSocket de OBS"))
-        formulario.agregar_fila(vs, None,
+        formulario.agregar_fila(conexion, None,
                                 self.btn_activar_servidor_websocket_obs,
                                 expandir=False)
         self.btn_activar_servidor_websocket_obs.Bind(

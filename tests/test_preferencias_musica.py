@@ -15,7 +15,7 @@ from unittest import mock
 import wx
 
 from guyrapu.music import atenuacion
-from guyrapu.ui import gui_preferencias, preferencias_transmision
+from guyrapu.ui import formulario, gui_preferencias, preferencias_transmision
 from guyrapu.voice import motores
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
@@ -44,6 +44,17 @@ class TestPseudoMusica(unittest.TestCase):
             dialogo = armar_preferencias({}, "Música")
         self.addCleanup(destruir, dialogo)
         return dialogo
+
+    def test_los_grupos_tienen_titulo_en_orden(self):
+        dialogo = self._dialogo()
+        panel = pagina_por_titulo(dialogo, "Música")
+        titulos = [h.GetLabel() for h in panel.GetChildren()
+                   if isinstance(h, wx.StaticText)
+                   and formulario.es_titulo_de_seccion(h)]
+        self.assertEqual(
+            titulos,
+            ["Reproducción", "Anuncios", "Volumen", "Salida y atajos",
+             "Pedidos del público"])
 
     def test_no_queda_ningun_texto_visible_sin_envolver(self):
         with con_pseudo():

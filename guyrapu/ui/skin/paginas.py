@@ -9,10 +9,12 @@ from ctypes import wintypes
 
 import wx
 
+from guyrapu.ui import tema
 from guyrapu.ui.skin import letra, letra_acceso, lienzo
 from guyrapu.ui.tema import _T
 
 _USER32 = None
+MARCA_GRUPO_EN_FILA = "_grupo_en_fila"
 
 
 def _user32():
@@ -43,19 +45,22 @@ def medir_grupo(w) -> None:
 
 
 def dibujar_grupo(w) -> None:
-    """Dibuja el borde de adorno y el título en acento."""
+    """Dibuja el título a la izquierda y la superficie debajo."""
+    if tema.ALTO_CONTRASTE:
+        return
+    if getattr(w, MARCA_GRUPO_EN_FILA, False):
+        lienzo.lienzo(w, lambda dc, gc, tamano: None)
+        return
+
     def pintar(dc, gc, tamano):
         dc.SetFont(letra.fuente(16, True))
         texto = w.GetLabelText()
-        ancho, alto = dc.GetTextExtent(texto or "X")
-        lienzo.redondo(gc, 0, alto // 2, tamano.x, tamano.y - alto // 2,
+        _ancho, alto = dc.GetTextExtent(texto or "X")
+        lienzo.redondo(gc, 0, alto, tamano.x, tamano.y - alto,
                        w.FromDIP(8), _T.field, _T.edge, w.FromDIP(1))
         if texto:
-            gc.SetPen(wx.TRANSPARENT_PEN)
-            gc.SetBrush(wx.Brush(lienzo.fondo_de(w)))
-            gc.DrawRectangle(w.FromDIP(9), 0, ancho + w.FromDIP(10), alto)
             dc.SetTextForeground(_T.accent)
-            dc.DrawText(texto, w.FromDIP(14), 0)
+            dc.DrawText(texto, 0, 0)
     lienzo.lienzo(w, pintar)
 
 

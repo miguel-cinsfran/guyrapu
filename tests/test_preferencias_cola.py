@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from guyrapu.core import config
-from guyrapu.ui import gui
+from guyrapu.ui import filas_ajuste_fila, formulario, gui
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
@@ -75,14 +75,22 @@ class TestUmbralEnSizer(unittest.TestCase):
 
         self.assertTrue(contiene(self._contenido(pagina), exterior))
 
-    def test_el_radio_box_tiene_el_ancho_de_la_superficie(self):
+    def test_el_radio_box_va_en_su_fila_con_el_margen_de_la_superficie(self):
         dialogo = self._dialogo()
         pagina = self._pagina_cola(dialogo)
         pagina.SetSize((760, 700))
         pagina.Layout()
         contenido = self._contenido(pagina)
-        self.assertEqual(rect_visible(dialogo.rb_estrategia).width,
+        rb = dialogo.rb_estrategia
+        fila = next(f for f in pagina._filas_ajuste.filas
+                    if f.control is rb)
+        self.assertEqual(fila.row_sizer.GetSize().width,
                          contenido.GetSize().width)
+        margen = pagina.FromDIP(filas_ajuste_fila.MARGEN)
+        self.assertEqual(rect_visible(rb).x,
+                         pagina.FromDIP(formulario.MARGEN) + margen)
+        self.assertEqual(rect_visible(rb).width,
+                         contenido.GetSize().width - 2 * margen)
 
     def test_contador_con_los_mismos_margenes_que_tamanio_maximo(self):
         dialogo = self._dialogo()

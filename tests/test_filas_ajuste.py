@@ -26,8 +26,10 @@ from guyrapu.ai import catalogo
 from guyrapu.core import config
 from guyrapu.voice import motores
 from guyrapu.voice import reproductor_pcm
-from guyrapu.ui import formulario, gui_preferencias, paleta, tema
+from guyrapu.ui import filas_ajuste, filas_ajuste_fila, formulario
+from guyrapu.ui import gui_preferencias, paleta, tema
 from guyrapu.ui import preferencias_ia, preferencias_ia_clave
+from guyrapu.ui import preferencias_transmision
 from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.pedir_texto import DialogoPedirTexto
 from guyrapu.ui.preferencias_comun import crear_panel, fila_label
@@ -593,6 +595,290 @@ class TestNuevoP3Alternativas(unittest.TestCase):
         self.assertNotEqual(
             _pixel(imagen, margen + panel.FromDIP(8), y_oculto),
             _rgb(_T.field))
+
+
+class TestP1BotonesEnSuSuperficie(BasePreferencias):
+
+    def test_los_cuatro_botones_van_en_la_columna_de_controles(self):
+        dialogo = self._dialogo({"motor": "elevenlabs"}, "Voces")
+        panel = pagina_por_titulo(dialogo, "Voces")
+        panel.SetSize((760, 900))
+        panel.Layout()
+        _mostrar(panel)
+        pagina = dialogo.pagina_voz
+        columna = rect_visible(pagina.cho_motor).x
+        for boton in (pagina.btn_voces, pagina.btn_probar_voz,
+                      pagina._voz_secundaria.btn_probar,
+                      pagina.btn_comprobar_clave):
+            with self.subTest(boton=boton.GetName()):
+                self.assertEqual(rect_visible(boton).x, columna)
+                self.assertEqual(
+                    getattr(boton, "_fondo_grupo", None), _T.field)
+
+
+class TestP2BotonesSueltosEnElBorde(BasePreferencias):
+
+    def test_los_botones_sueltos_empiezan_en_el_borde_izquierdo(self):
+        with mock.patch.object(preferencias_transmision, "_crear_hilo",
+                               return_value=mock.Mock()):
+            dialogo = self._dialogo(
+                {}, "General", "Sonidos", "Inteligencia artificial", "OBS")
+        general = pagina_por_titulo(dialogo, "General")
+        general.SetSize((760, 900))
+        general.Layout()
+        _mostrar(general)
+        borde = rect_visible(dialogo.pagina_general.btn_abrir_datos).x
+        self.assertEqual(borde, general.FromDIP(formulario.MARGEN))
+        botones = (
+            ("Sonidos", dialogo.pagina_sonidos._btn_oir),
+            ("Inteligencia artificial",
+             dialogo.pagina_ia.btn_ia_restaurar),
+            ("OBS", dialogo.pagina_transmision.btn_renombrar_propio),
+            ("OBS", dialogo.pagina_transmision.btn_eliminar_propio),
+            ("OBS", dialogo.pagina_transmision.btn_activar_servidor_websocket_obs),
+        )
+        for titulo, boton in botones:
+            with self.subTest(boton=boton.GetName()):
+                panel = pagina_por_titulo(dialogo, titulo)
+                panel.SetSize((760, 900))
+                panel.Layout()
+                _mostrar(panel)
+                self.assertEqual(rect_visible(boton).x, borde)
+                self.assertIsNone(getattr(boton, "_fondo_grupo", None))
+
+
+class TestP3EscondidosNoParteLaSuperficie(BasePreferencias):
+
+    def test_motor_y_voz_comparten_superficie_y_lo_escondido_aparece_dentro(self):
+        dialogo = self._dialogo({"motor": "sapi"}, "Voces")
+        panel = pagina_por_titulo(dialogo, "Voces")
+        panel.SetSize((760, 900))
+        panel.Layout()
+        _mostrar(panel)
+        pagina = dialogo.pagina_voz
+        self.assertFalse(pagina.txt_clave_eleven.IsShown())
+        motor = rect_visible(pagina.cho_motor)
+        voz = rect_visible(pagina.cho_voz)
+        self.assertEqual(
+            voz.y - motor.y,
+            panel.FromDIP(filas_ajuste_fila.ALTO_MINIMO
+                          + 2 * filas_ajuste.MARGEN_FILA))
+        pagina.cho_motor.SetSelection(motores.MOTORES.index("elevenlabs"))
+        pagina._on_motor_cambiado(None)
+        panel.Layout()
+        _mostrar(panel)
+        columna = rect_visible(pagina.cho_motor).x
+        for control in (pagina.txt_clave_eleven,
+                        pagina.btn_comprobar_clave, pagina.cho_voz):
+            with self.subTest(control=control.GetName()):
+                self.assertEqual(rect_visible(control).x, columna)
+                self.assertEqual(
+                    getattr(control, "_fondo_grupo", None), _T.field)
+
+
+def _fondo_de_superficie(panel, control):
+    fila = next(f for f in panel._filas_ajuste.filas
+                if f.control is control)
+    posicion = fila.row_sizer.GetPosition()
+    return posicion.y + fila.row_sizer.GetSize().height
+
+
+class TestP6HuecosDeLasSuperficies(BasePreferencias):
+
+    def _panel(self, dialogo, titulo):
+        panel = pagina_por_titulo(dialogo, titulo)
+        panel.SetSize((760, 900))
+        panel.Layout()
+        _mostrar(panel)
+        return panel
+
+    def test_la_nota_va_a_doce_de_la_superficie(self):
+        dialogo = self._dialogo({}, "Cola de lectura")
+        panel = self._panel(dialogo, "Cola de lectura")
+        control = dialogo.pagina_cola.sp_umbral_nombre
+        nota = [h for h in panel.GetChildren()
+                if isinstance(h, wx.StaticText)
+                and h.GetLabel() == "Con 0, esta opción queda desactivada."][0]
+        self.assertEqual(
+            nota.GetPosition().y - _fondo_de_superficie(panel, control),
+            panel.FromDIP(12))
+
+    def test_el_boton_va_a_doce_de_la_superficie_y_a_ocho_del_otro(self):
+        with mock.patch.object(preferencias_transmision, "_crear_hilo",
+                               return_value=mock.Mock()):
+            dialogo = self._dialogo({}, "Música", "OBS")
+        panel = self._panel(dialogo, "Música")
+        salida = dialogo.pagina_musica.cho_musica_salida
+        buscar = dialogo.pagina_musica.btn_buscar_salidas
+        self.assertEqual(
+            rect_visible(buscar).y - _fondo_de_superficie(panel, salida),
+            panel.FromDIP(12))
+        panel = self._panel(dialogo, "OBS")
+        uno = dialogo.pagina_transmision.btn_renombrar_propio
+        dos = dialogo.pagina_transmision.btn_eliminar_propio
+        rect_uno = rect_visible(uno)
+        self.assertEqual(
+            rect_visible(dos).y - (rect_uno.y + rect_uno.height),
+            panel.FromDIP(8))
+
+
+class TestP8BloqueConBotonSuelto(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def test_una_fila_de_boton_suelta_en_un_bloque_queda_fuera_de_la_superficie(self):
+        dialogo = wx.Dialog(None, size=(760, 600), name="DialogoBloqueSuelto")
+        self.addCleanup(destruir, dialogo)
+        panel = crear_panel(dialogo, "PagBloqueSuelto")
+        vs = wx.BoxSizer(wx.VERTICAL)
+        campo = wx.Choice(panel, choices=["Uno"], name="CampoBloque")
+        formulario.agregar_fila(vs, fila_label(panel, "&Campo:"), campo)
+        bloque = wx.BoxSizer(wx.VERTICAL)
+        boton = wx.Button(panel, label="&Suelto", name="BotonSuelto")
+        formulario.agregar_fila(bloque, None, boton, expandir=False)
+        formulario.agregar_bloque(vs, bloque)
+        formulario.armar_pagina(panel, vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        _mostrar(dialogo)
+        self.assertEqual(
+            rect_visible(boton).x, panel.FromDIP(formulario.MARGEN))
+        self.assertIsNone(getattr(boton, "_fondo_grupo", None))
+        self.assertEqual(
+            getattr(campo, "_fondo_grupo", None), _T.field)
+
+
+class TestRadioBoxEnSuperficie(BasePreferencias):
+    """El grupo de opciones va en su fila, con título de sección y sus
+    círculos alineados con las casillas.
+
+    Abren ventanas.
+    """
+
+    def _panel(self, dialogo, titulo):
+        panel = pagina_por_titulo(dialogo, titulo)
+        panel.SetSize((760, 700))
+        panel.Layout()
+        _mostrar(panel)
+        return panel
+
+    def _contenido(self, panel):
+        marco = next(it.GetSizer() for it in panel.GetSizer().GetChildren()
+                     if it.GetSizer() is not None)
+        return next(it.GetSizer() for it in marco.GetChildren()
+                    if it.GetSizer() is not None)
+
+    def test_titulo_superficie_circulos_y_margenes_en_lectura_y_cola(self):
+        dialogo = self._dialogo({}, "Lectura", "Cola de lectura", "Música")
+        panel_musica = self._panel(dialogo, "Música")
+        titulo_musica = next(
+            h for h in panel_musica.GetChildren()
+            if isinstance(h, wx.StaticText)
+            and formulario.es_titulo_de_seccion(h))
+        casos = (
+            ("Lectura", "pagina_lectura", "rb_formato",
+             "Formato de lectura", "Formato de lectura"),
+            ("Cola de lectura", "pagina_cola", "rb_estrategia",
+             "Estrategia de la cola", "&Estrategia de la cola"),
+        )
+        for titulo_pagina, atributo_pagina, atributo_rb, texto, etiqueta in casos:
+            with self.subTest(pagina=titulo_pagina):
+                panel = self._panel(dialogo, titulo_pagina)
+                rb = getattr(getattr(dialogo, atributo_pagina), atributo_rb)
+                titulos = [h for h in panel.GetChildren()
+                           if isinstance(h, wx.StaticText)
+                           and formulario.es_titulo_de_seccion(h)
+                           and h.GetLabel() == texto]
+                self.assertEqual(len(titulos), 1)
+                titulo = titulos[0]
+                self.assertFalse(titulo.AcceptsFocusFromKeyboard())
+                self.assertEqual(titulo.GetForegroundColour(), _T.accent)
+                self.assertEqual(titulo.GetForegroundColour(),
+                                 titulo_musica.GetForegroundColour())
+                self.assertEqual(
+                    titulo.GetFont().GetFractionalPointSize(),
+                    titulo_musica.GetFont().GetFractionalPointSize())
+                self.assertEqual(titulo.GetPosition().x,
+                                 titulo_musica.GetPosition().x)
+                self.assertEqual(titulo.GetPosition().x,
+                                 panel.FromDIP(formulario.MARGEN))
+                self.assertEqual(rb.GetLabel(), etiqueta)
+                fila = next(f for f in panel._filas_ajuste.filas
+                            if f.control is rb)
+                superficie = fila.row_sizer
+                self.assertEqual(superficie.GetPosition().x,
+                                 titulo.GetPosition().x)
+                self.assertEqual(
+                    superficie.GetPosition().y
+                    - (titulo.GetPosition().y + titulo.GetSize().height),
+                    panel.FromDIP(8))
+                self.assertEqual(superficie.GetSize().width,
+                                 self._contenido(panel).GetSize().width)
+                opciones = [h for h in rb.GetChildren()
+                            if isinstance(h, wx.RadioButton)]
+                self.assertTrue(opciones)
+                esperado_x = panel.FromDIP(
+                    formulario.MARGEN + filas_ajuste_fila.MARGEN)
+                for opcion in opciones:
+                    self.assertEqual(
+                        rb.GetPosition().x + opcion.GetPosition().x,
+                        esperado_x)
+                if titulo_pagina == "Lectura":
+                    for casilla in (dialogo.pagina_lectura.chk_emojis,
+                                    dialogo.pagina_lectura.chk_urls):
+                        self.assertEqual(esperado_x, casilla.GetPosition().x)
+                marca = panel.FromDIP(20)
+                arriba = (rb.GetPosition().y + opciones[0].GetPosition().y
+                          + (opciones[0].GetSize().height - marca) // 2)
+                ultima = opciones[-1]
+                abajo = (rb.GetPosition().y + ultima.GetPosition().y
+                         + (ultima.GetSize().height - marca) // 2 + marca)
+                borde_arriba = superficie.GetPosition().y
+                borde_abajo = borde_arriba + superficie.GetSize().height
+                margen_arriba = arriba - borde_arriba
+                margen_abajo = borde_abajo - abajo
+                self.assertGreaterEqual(margen_arriba, panel.FromDIP(12))
+                self.assertLessEqual(margen_arriba, panel.FromDIP(16))
+                self.assertGreaterEqual(margen_abajo, panel.FromDIP(12))
+                self.assertLessEqual(margen_abajo, panel.FromDIP(16))
+                self.assertLessEqual(
+                    abs(margen_arriba - margen_abajo), panel.FromDIP(3))
+
+    def test_el_grupo_en_superficie_pinta_solo_el_fondo(self):
+        dialogo = self._dialogo({}, "Lectura")
+        self._panel(dialogo, "Lectura")
+        rb = dialogo.pagina_lectura.rb_formato
+        self.assertIsNotNone(getattr(rb, "_pintar_skin", None))
+        imagen = _imagen_control(rb)
+        for y in range(imagen.GetHeight()):
+            for x in range(imagen.GetWidth()):
+                if not _cerca(imagen, x, y, _T.field):
+                    self.fail(f"píxel fuera del fondo en {x},{y}")
+
+    def test_alto_contraste_ve_el_radio_box_de_windows_sin_titulo_extra(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            dialogo = self._dialogo({}, "Lectura", "Cola de lectura")
+            for titulo_pagina, atributo_pagina, atributo_rb, etiqueta in (
+                    ("Lectura", "pagina_lectura", "rb_formato",
+                     "Formato de lectura"),
+                    ("Cola de lectura", "pagina_cola", "rb_estrategia",
+                     "&Estrategia de la cola")):
+                with self.subTest(pagina=titulo_pagina):
+                    panel = pagina_por_titulo(dialogo, titulo_pagina)
+                    panel.SetSize((760, 700))
+                    panel.Layout()
+                    rb = getattr(getattr(dialogo, atributo_pagina), atributo_rb)
+                    self.assertEqual(rb.GetLabel(), etiqueta)
+                    textos = [h for h in panel.GetChildren()
+                              if isinstance(h, wx.StaticText)
+                              and formulario.es_titulo_de_seccion(h)]
+                    self.assertEqual(textos, [])
+                    opciones = [h for h in rb.GetChildren()
+                                if isinstance(h, wx.RadioButton)]
+                    self.assertGreater(opciones[0].GetPosition().x, 0)
+                    self.assertGreater(opciones[0].GetPosition().y, 0)
 
 
 if __name__ == "__main__":

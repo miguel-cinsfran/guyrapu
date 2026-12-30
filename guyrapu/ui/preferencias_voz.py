@@ -113,7 +113,8 @@ class PaginaVoz:
         self.btn_voces = wx.Button(p, label=_("Admi&nistrar voces…"), name=_("Administrar voces…"))
         self.btn_voces.Bind(wx.EVT_BUTTON, lambda _e: voces_ventana.abrir(
             self._ventana, al_cerrar=lambda: self._on_motor_cambiado(None)))
-        formulario.agregar_fila(vs, None, self.btn_voces, expandir=False)
+        formulario.agregar_fila(vs, None, self.btn_voces, expandir=False,
+                                dentro=True)
         self._crear_salida(p, vs)
 
     def _crear_salida(self, p, vs):
@@ -161,7 +162,8 @@ class PaginaVoz:
         self.btn_probar_voz.SetBackgroundColour(_T.btn)
         self.btn_probar_voz.SetForegroundColour(_T.btn_t)
         self.btn_probar_voz.Bind(wx.EVT_BUTTON, self._on_probar_voz)
-        formulario.agregar_fila(vs, None, self.btn_probar_voz, expandir=False)
+        formulario.agregar_fila(vs, None, self.btn_probar_voz, expandir=False,
+                                dentro=True)
 
     def _mostrar_controles_eleven(self, visible: bool) -> None:
         from guyrapu.voice import proveedores

@@ -63,16 +63,18 @@ class PaginaIA:
         self._pag_ia_panel = p
         vs = wx.BoxSizer(wx.VERTICAL)
         self._ia_leer_estado()
-        self._ia_proveedor(p, vs)
-        self._ia_clave(p, vs)
-        self._ia_modelo(p, vs)
+        servicio = formulario.agregar_seccion(vs, p, _("Servicio"))
+        self._ia_proveedor(p, servicio)
+        self._ia_clave(p, servicio)
+        self._ia_modelo(p, servicio)
         self.ia_lista = ActualizacionModelosIA(
             self.btn_ia_actualizar, self._ia_proveedor_actual,
             self._ia_lista_recibida,
             lambda: opciones_ia.modelo_elegido(
                 self._ia_id_en_lista(), self.txt_ia_otro.GetValue()))
-        self._ia_pregunta(p, vs)
-        self._ia_largo(p, vs)
+        respuestas = formulario.agregar_seccion(vs, p, _("Respuestas"))
+        self._ia_pregunta(p, respuestas)
+        self._ia_largo(p, respuestas)
         self._ia_mostrar_condicionales()
         self._ia_pintar_campos()
         formulario.armar_pagina(p, vs)

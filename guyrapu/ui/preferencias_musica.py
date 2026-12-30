@@ -56,11 +56,16 @@ class PaginaMusica:
     def construir(self, parent):
         p = crear_panel(parent, "PagMusica")
         vs = wx.BoxSizer(wx.VERTICAL)
-        self._musica_carpeta(p, vs)
-        self._musica_orden(p, vs)
-        self._musica_anuncios(p, vs)
-        self._musica_audio(p, vs)
-        self._musica_atajos(p, vs)
+        reproduccion = formulario.agregar_seccion(vs, p, _("Reproducción"))
+        self._musica_carpeta(p, reproduccion)
+        self._musica_orden(p, reproduccion)
+        anuncios = formulario.agregar_seccion(vs, p, _("Anuncios"))
+        self._musica_anuncios(p, anuncios)
+        volumen = formulario.agregar_seccion(vs, p, _("Volumen"))
+        self._musica_volumen(p, volumen)
+        salida = formulario.agregar_seccion(vs, p, _("Salida y atajos"))
+        self._musica_salida(p, salida)
+        self._musica_atajos(p, salida)
         self._musica_pedidos(p, vs)
         formulario.armar_pagina(p, vs)
         return p
@@ -186,7 +191,7 @@ class PaginaMusica:
         self.chk_musica_decir_pausa.SetForegroundColour(_T.text)
         formulario.agregar_casillas(vs, (self.chk_musica_decir_pausa,))
 
-    def _musica_audio(self, p, vs):
+    def _musica_volumen(self, p, vs):
         rotulo = fila_label(p, _("&Volumen de la música:"))
         minimo, maximo = catalogo_ajustes.rango("musica", "volumen")
         self.sp_musica_volumen = deslizador_accesible(
@@ -198,6 +203,7 @@ class PaginaMusica:
         self._casilla_igualar(p, vs)
         self._atenuacion(p, vs)
 
+    def _musica_salida(self, p, vs):
         # Al abrir no se consulta VLC: la lista se arma solo con la salida
         # guardada (o la predeterminada) y se completa con el botón.
         rotulo = fila_label(p, _("Salida de a&udio de la música:"))

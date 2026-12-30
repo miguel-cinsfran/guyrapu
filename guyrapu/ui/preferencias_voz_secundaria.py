@@ -139,7 +139,8 @@ class BloqueVozSecundaria:
         self.btn_probar.SetBackgroundColour(_T.btn)
         self.btn_probar.SetForegroundColour(_T.btn_t)
         self.btn_probar.Bind(wx.EVT_BUTTON, lambda _evento: self._al_probar())
-        formulario.agregar_fila(sizer, None, self.btn_probar, expandir=False)
+        formulario.agregar_fila(sizer, None, self.btn_probar, expandir=False,
+                                dentro=True)
 
     def _crear_respaldo(self, padre, sizer):
         self.lbl_respaldo = fila_label(

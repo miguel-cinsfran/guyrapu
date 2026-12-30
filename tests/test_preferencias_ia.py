@@ -18,7 +18,7 @@ import wx
 from guyrapu.ai import catalogo
 from guyrapu.ai import opciones_ia
 from guyrapu.ai import protocolos
-from guyrapu.ui import confirmar, gui
+from guyrapu.ui import confirmar, formulario, gui
 from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
 from guyrapu.ui.tema import _T
@@ -56,6 +56,14 @@ class TestPseudoIA(unittest.TestCase):
             dialogo = armar_preferencias({}, "Inteligencia artificial")
         self.addCleanup(destruir, dialogo)
         return dialogo
+
+    def test_los_grupos_tienen_titulo_en_orden(self):
+        dialogo = self._dialogo()
+        panel = pagina_por_titulo(dialogo, "Inteligencia artificial")
+        titulos = [h.GetLabel() for h in panel.GetChildren()
+                   if isinstance(h, wx.StaticText)
+                   and formulario.es_titulo_de_seccion(h)]
+        self.assertEqual(titulos, ["Servicio", "Respuestas"])
 
     def test_no_queda_ningun_texto_visible_sin_envolver(self):
         with con_pseudo():

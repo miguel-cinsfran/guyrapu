@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import wx
 
 from guyrapu.ui import tema
+from guyrapu.ui.skin import lienzo
 from guyrapu.ui.tema import _T
 
 MARGEN = 16
@@ -16,6 +17,8 @@ MARGEN_FILA = 10
 ALTO_MINIMO = 36
 ANCHO_ROTULO = 300
 ANCHO_CONTADOR = 96
+HUECO_OPCIONES = 8
+ALTO_OPCION = 30
 
 
 def _fondo_fila(ventana) -> None:
@@ -80,8 +83,9 @@ def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
     en_superficie = dentro or not es_boton
     fila_sizer = wx.BoxSizer(wx.VERTICAL)
     linea = wx.BoxSizer(wx.HORIZONTAL)
-    linea.Add(0, d(ALTO_MINIMO), 0)
-    linea.AddSpacer(d(MARGEN))
+    if en_superficie:
+        linea.Add(0, d(ALTO_MINIMO), 0)
+        linea.AddSpacer(d(MARGEN))
     ventanas = list(controles)
     if casilla:
         tipo = "casilla"
@@ -91,7 +95,7 @@ def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
         if rotulo is not None:
             _agregar_rotulo(linea, rotulo, d, en_superficie)
             ventanas.insert(0, rotulo)
-        else:
+        elif en_superficie:
             linea.AddSpacer(d(ANCHO_ROTULO + MARGEN))
         fijo = (isinstance(
             control, (wx.Button, wx.SpinCtrl, wx.SpinCtrlDouble))
@@ -103,8 +107,11 @@ def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
     if en_superficie:
         for ventana in controles:
             _fondo_fila(ventana)
-    linea.AddSpacer(d(MARGEN))
-    fila_sizer.Add(linea, 0, wx.EXPAND | wx.TOP | wx.BOTTOM, d(MARGEN_FILA))
+        linea.AddSpacer(d(MARGEN))
+        fila_sizer.Add(linea, 0, wx.EXPAND | wx.TOP | wx.BOTTOM,
+                       d(MARGEN_FILA))
+    else:
+        fila_sizer.Add(linea, 0, wx.EXPAND)
     fila = SimpleNamespace(
         control=control, kind=tipo, windows=tuple(ventanas),
         control_windows=controles, row_sizer=fila_sizer, sizer=None,
@@ -112,4 +119,51 @@ def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
     for ventana in controles:
         ventana.Bind(
             wx.EVT_SHOW, lambda evento, f=fila: al_mostrar(f, evento))
+    return fila
+
+
+def reubicar_grupo(control) -> None:
+    """Pone las opciones en la esquina del RadioBox y ajusta su alto mínimo."""
+    if not lienzo.sigue(control):
+        return
+    d = control.FromDIP
+    hueco = d(HUECO_OPCIONES)
+    opciones = [h for h in control.GetChildren()
+                if isinstance(h, wx.RadioButton)]
+    if not opciones:
+        return
+    y = 0
+    for opcion in opciones:
+        opcion.SetPosition((0, y))
+        alto = max(opcion.GetMinSize().height, opcion.GetSize().height,
+                   d(ALTO_OPCION))
+        y += alto + hueco
+    minimo = y - hueco
+    if control.GetMinSize().height != minimo:
+        control.SetMinSize((-1, minimo))
+
+
+def crear_fila_grupo(panel, control, al_mostrar=None):
+    """Arma la fila de un RadioBox como la de cualquier control en superficie."""
+    d = panel.FromDIP
+    reubicar_grupo(control)
+    control.Bind(
+        wx.EVT_SIZE,
+        lambda evento: (evento.Skip(),
+                        wx.CallAfter(reubicar_grupo, control)))
+    wx.CallAfter(reubicar_grupo, control)
+    fila_sizer = wx.BoxSizer(wx.VERTICAL)
+    linea = wx.BoxSizer(wx.HORIZONTAL)
+    linea.AddSpacer(d(MARGEN))
+    linea.Add(control, 1, wx.EXPAND)
+    linea.AddSpacer(d(MARGEN))
+    fila_sizer.Add(linea, 0, wx.EXPAND | wx.TOP | wx.BOTTOM,
+                   d(MARGEN_FILA))
+    _fondo_fila(control)
+    fila = SimpleNamespace(
+        control=control, kind="grupo", windows=(control,),
+        control_windows=(control,), row_sizer=fila_sizer, sizer=None,
+        grupo=None, visible=True, dentro=True)
+    if al_mostrar is not None:
+        control.Bind(wx.EVT_SHOW, lambda evento: al_mostrar(fila, evento))
     return fila

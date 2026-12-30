@@ -23,6 +23,8 @@ ANTES_DE_TITULO = 20
 ENTRE_COLUMNAS = 16
 ENTRE_CASILLAS = 8
 ENTRE_BOTONES = 8
+HUECO_TRAS_SUPERFICIE = CONTROL_A_ETIQUETA
+ENTRE_BOTONES_SUELTOS = ENTRE_BOTONES
 ANTES_DEL_PIE = 16
 
 ANCHO_MINIMO = 440
@@ -133,9 +135,14 @@ def agregar_bloque(sizer, bloque, *, junto=False):
 def agregar_nota(sizer, nota):
     """Agrega el texto que acompaña al control de arriba, a lo ancho."""
     from guyrapu.ui import filas_ajuste
-    if filas_ajuste.activa(nota.GetParent()):
-        filas_ajuste.marcar_ajena(nota.GetParent(), sizer)
-    sizer.Add(nota, 0, wx.EXPAND | wx.TOP, ETIQUETA_A_CONTROL)
+    panel = nota.GetParent()
+    hueco = ETIQUETA_A_CONTROL
+    if filas_ajuste.activa(panel):
+        if filas_ajuste.ultimo_es_superficie(panel, sizer):
+            hueco = HUECO_TRAS_SUPERFICIE
+        if nota.IsShown():
+            filas_ajuste.marcar_ajena(panel, sizer)
+    sizer.Add(nota, 0, wx.EXPAND | wx.TOP, hueco)
 
 
 _MARCA_TITULO = "_titulo_seccion"

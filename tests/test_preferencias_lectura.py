@@ -15,6 +15,7 @@ from unittest import mock
 
 from guyrapu.core import config
 from guyrapu.translation import idiomas
+from guyrapu.ui import filas_ajuste_fila, formulario
 from guyrapu.ui import gui, gui_preferencias
 from guyrapu.ui import preferencias_transmision
 from guyrapu.ui.preferencias_lectura import PaginaLectura
@@ -87,18 +88,25 @@ class TestCambiosDeLectura(unittest.TestCase):
             rect_casilla.y + rect_casilla.height)
         self.assertGreaterEqual(separacion, 12)
 
-    def test_el_radio_box_tiene_el_ancho_de_la_superficie(self):
+    def test_el_radio_box_va_en_su_fila_con_el_margen_de_la_superficie(self):
         dialogo = self._dialogo()
-        panel = dialogo.pagina_lectura.rb_formato.GetParent()
+        rb = dialogo.pagina_lectura.rb_formato
+        panel = rb.GetParent()
         panel.SetSize((760, 700))
         panel.Layout()
         marco = next(it.GetSizer() for it in panel.GetSizer().GetChildren()
                      if it.GetSizer() is not None)
         contenido = next(it.GetSizer() for it in marco.GetChildren()
                          if it.GetSizer() is not None)
-        self.assertEqual(
-            rect_visible(dialogo.pagina_lectura.rb_formato).width,
-            contenido.GetSize().width)
+        fila = next(f for f in panel._filas_ajuste.filas
+                    if f.control is rb)
+        self.assertEqual(fila.row_sizer.GetSize().width,
+                         contenido.GetSize().width)
+        margen = panel.FromDIP(filas_ajuste_fila.MARGEN)
+        self.assertEqual(rect_visible(rb).x,
+                         panel.FromDIP(formulario.MARGEN) + margen)
+        self.assertEqual(rect_visible(rb).width,
+                         contenido.GetSize().width - 2 * margen)
 
     def test_la_longitud_maxima_esta_a_cuatro_pixeles_de_su_rotulo(self):
         dialogo = self._dialogo()
