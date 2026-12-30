@@ -3024,7 +3024,8 @@ msgstr "Reading paused"
 msgid "Desconexión del chat"
 msgstr "Chat disconnected"
 
-#: guyrapu/core/eventos_sonido.py guyrapu/obs/obs_estado.py
+#: guyrapu/core/eventos_sonido.py guyrapu/obs/estado_panel.py
+#: guyrapu/obs/obs_estado.py
 msgid "Grabación detenida"
 msgstr "Recording stopped"
 
@@ -8565,9 +8566,14 @@ msgstr "Microphone on: Windows default"
 msgid "Micrófono activado: {corto}"
 msgstr "Microphone on: {corto}"
 
-#: guyrapu/obs/obs_audio.py
+#: guyrapu/obs/estado_panel.py guyrapu/obs/obs_audio.py
 msgid "Micrófono activado"
 msgstr "Microphone on"
+
+#: guyrapu/obs/estado_panel.py
+#, python-brace-format
+msgid "Escena: {escena}"
+msgstr "Scene: {escena}"
 
 #. Traductores: {corto} es el nombre corto del dispositivo.
 #: guyrapu/obs/obs_audio.py
@@ -8585,9 +8591,13 @@ msgstr "Microphone muted: Windows default"
 msgid "Micrófono silenciado: {corto}"
 msgstr "Microphone muted: {corto}"
 
-#: guyrapu/obs/obs_audio.py
+#: guyrapu/obs/estado_panel.py guyrapu/obs/obs_audio.py
 msgid "Micrófono silenciado"
 msgstr "Microphone muted"
+
+#: guyrapu/obs/estado_panel.py
+msgid "Micrófono sin sonido"
+msgstr "No sound from the microphone"
 
 #. Traductores: {fuente} es el nombre de la fuente y {estado} su estado.
 #: guyrapu/obs/obs_audio.py
@@ -9156,10 +9166,15 @@ msgstr ", with {n} percent of the last minute's frames delayed"
 msgid "Directo a {destino}: {frase}"
 msgstr "Live to {destino}: {frase}"
 
-#: guyrapu/obs/obs_estado.py
+#: guyrapu/obs/estado_panel.py guyrapu/obs/obs_estado.py
 #, python-brace-format
 msgid "Grabación en pausa, {tiempo}"
 msgstr "Recording paused, {tiempo}"
+
+#: guyrapu/obs/estado_panel.py
+#, python-brace-format
+msgid "Grabación en curso, {tiempo}"
+msgstr "Recording in progress, {tiempo}"
 
 #: guyrapu/obs/obs_estado.py
 #, python-brace-format
