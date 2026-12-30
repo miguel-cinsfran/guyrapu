@@ -7478,7 +7478,7 @@ msgstr "Installation canceled."
 
 #: guyrapu/core/naturales_windows.py guyrapu/obs/complemento_fondo.py
 #: guyrapu/obs/obs_instalador.py
-msgid "Sin conexión. Comprueba la conexión e inténtalo de nuevo."
+msgid "Sin conexión. Comprueba la conexión y vuelve a intentarlo."
 msgstr "No connection. Check the connection and try again."
 
 #: guyrapu/obs/complemento_fondo.py guyrapu/ui/escena_fondo.py
@@ -21716,7 +21716,7 @@ msgstr "OBS was already installed and its configuration is ready."
 #: guyrapu/obs/obs_instalador.py
 msgid ""
 "No hay suficiente espacio libre para instalar OBS. Libera espacio en el "
-"disco e inténtalo de nuevo."
+"disco y vuelve a intentarlo."
 msgstr ""
 "There is not enough free space to install OBS. Free up space on the disk "
 "and try again."
@@ -22358,7 +22358,7 @@ msgstr "The natural voices were already installed."
 #: guyrapu/core/naturales_windows.py
 msgid ""
 "No hay suficiente espacio libre para instalar las voces naturales. Libera "
-"espacio en el disco e inténtalo de nuevo."
+"espacio en el disco y vuelve a intentarlo."
 msgstr ""
 "There is not enough free space to install the natural voices. Free up disk "
 "space and try again."

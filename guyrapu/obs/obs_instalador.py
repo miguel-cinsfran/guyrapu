@@ -207,7 +207,7 @@ def instalar(aviso=None, cancelar=None, al_pedir_permiso=None) -> Resultado:
         return Resultado(
             False,
             _("No hay suficiente espacio libre para instalar OBS. Libera "
-              "espacio en el disco e inténtalo de nuevo."),
+              "espacio en el disco y vuelve a intentarlo."),
             SIN_ESPACIO)
     destino = (carpeta
                / f"OBS-Studio-{version.etiqueta}-Windows-x64-Installer.exe")

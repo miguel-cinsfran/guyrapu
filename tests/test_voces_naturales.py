@@ -372,9 +372,9 @@ class TestInstalar(BaseNaturales):
             (_resultado(False, "Instalación cancelada.",
                         naturales_windows.CANCELADO),
              "Instalación cancelada.", []),
-            (_resultado(False, "Sin conexión. Comprueba la conexión e "
-                        "inténtalo de nuevo.", naturales_windows.SIN_CONEXION),
-             "Sin conexión. Comprueba la conexión e inténtalo de nuevo.",
+            (_resultado(False, "Sin conexión. Comprueba la conexión y "
+                        "vuelve a intentarlo.", naturales_windows.SIN_CONEXION),
+             "Sin conexión. Comprueba la conexión y vuelve a intentarlo.",
              ["error"]),
         )
         for resultado, final, sonidos in casos:

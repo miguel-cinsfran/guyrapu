@@ -290,8 +290,8 @@ def instalar(voces=None, aviso=None, cancelar=None,
             _("Las voces naturales ya estaban instaladas."), YA_ESTABA)
     if not _hay_espacio():
         return _fallo(_("No hay suficiente espacio libre para instalar las "
-                        "voces naturales. Libera espacio en el disco e "
-                        "inténtalo de nuevo."), SIN_ESPACIO)
+                        "voces naturales. Libera espacio en el disco y "
+                        "vuelve a intentarlo."), SIN_ESPACIO)
     try:
         with _paso_temporal() as paso:
             return _instalar_en_paso(

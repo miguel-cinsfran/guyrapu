@@ -216,7 +216,7 @@ def instalar(aviso=None, cancelar=None, base=None, base_vieja=None,
     except OSError:
         _borrar_si_existe(zip)
         return Resultado(
-            False, _("Sin conexión. Comprueba la conexión e inténtalo de nuevo."))
+            False, _("Sin conexión. Comprueba la conexión y vuelve a intentarlo."))
     try:
         fallo = _comprobar(zip, version)
         if fallo is not None:

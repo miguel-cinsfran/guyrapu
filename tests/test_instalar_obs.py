@@ -405,7 +405,7 @@ class TestFlujoInstalar(BaseInstalarObs):
         self._instalar(instalar, frente=True)
         ventana = self._abrir()
         _click(ventana.btn_accion)
-        frase = _("Sin conexión. Comprueba la conexión e inténtalo de nuevo.")
+        frase = _("Sin conexión. Comprueba la conexión y vuelve a intentarlo.")
         self.assertTrue(_esperar(
             lambda: ventana.txt_estado.GetValue() == _visible(frase)))
         self.assertTrue(ventana.btn_accion.IsShown())
