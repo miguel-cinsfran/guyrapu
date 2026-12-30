@@ -60,7 +60,8 @@ def mensaje_de_actualizacion(estado, version_actual="", version_nueva="",
         # Traductores: {version} es la versión nueva de yt-dlp.
         return _("yt-dlp se actualizó a la versión {version}.").format(version=version_nueva or version_actual)
     if estado == "sin_conexion":
-        return _("No se pudo comprobar la última versión de yt-dlp. Revisa la conexión a internet.")
+        return _("No se pudo comprobar la última versión de yt-dlp. "
+                 "Comprueba la conexión a internet.")
     if estado == "firma_incorrecta":
         return _("La descarga de yt-dlp no pasó una comprobación de seguridad. No se instaló nada.")
     if estado == "cancelado":

@@ -300,7 +300,7 @@ VACIO_FILTRO = N_(
 # Traductores: fila cuando falló la consulta del catálogo.
 VACIO_FALLO = N_(
     "No hay paquetes de voces instalados. Aquí aparecen los motores y las "
-    "voces disponibles. Revisa la conexión y usa Reintentar.")
+    "voces disponibles. Comprueba la conexión y usa Reintentar.")
 # Traductores: fila sin paquetes instalados.
 VACIO_SIN_PAQUETES = N_(
     "No hay paquetes de voces. Aquí aparecen los motores y las voces "

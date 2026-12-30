@@ -97,12 +97,12 @@ def _frase_saturado() -> str:
 
 
 def _frase_silencio() -> str:
-    return _("No llega sonido. Revisa que el micrófono esté conectado y "
+    return _("No llega sonido. Comprueba que el micrófono esté conectado y "
              "no silenciado en Windows.")
 
 
 def _frase_sin_muestras() -> str:
-    return _("OBS no recibe nada de este micrófono. Revisa que esté "
+    return _("OBS no recibe nada de este micrófono. Comprueba que esté "
              "conectado o elige otro en Elegir micrófono.")
 
 

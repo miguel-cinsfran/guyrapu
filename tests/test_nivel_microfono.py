@@ -16,11 +16,11 @@ FRASE_MICROFONO = (
     "Windows tiene bloqueado el micrófono para las aplicaciones. Permite el "
     "acceso en Configuración de Windows, Privacidad, Micrófono, y vuelve a "
     "intentarlo.")
-TEXTO_SIN_SENAL = ("El micrófono no recibe sonido. Revisa cuál está elegido "
+TEXTO_SIN_SENAL = ("El micrófono no recibe sonido. Comprueba cuál está elegido "
                    "en Windows o en OBS.")
-FRASE_SILENCIO = ("No llega sonido. Revisa que el micrófono esté conectado y "
+FRASE_SILENCIO = ("No llega sonido. Comprueba que el micrófono esté conectado y "
                   "no silenciado en Windows.")
-FRASE_SIN_MUESTRAS = ("OBS no recibe nada de este micrófono. Revisa que esté "
+FRASE_SIN_MUESTRAS = ("OBS no recibe nada de este micrófono. Comprueba que esté "
                       "conectado o elige otro en Elegir micrófono.")
 
 
@@ -151,9 +151,9 @@ class FraseDeTramoTest(unittest.TestCase):
             ALTO: "Nivel alto. Aléjate un poco del micrófono.",
             SATURADO: "El sonido se satura. Aléjate del micrófono o baja su "
                       "volumen en Windows.",
-            SILENCIO: "No llega sonido. Revisa que el micrófono esté "
+            SILENCIO: "No llega sonido. Comprueba que el micrófono esté "
                       "conectado y no silenciado en Windows.",
-            SIN_MUESTRAS: "OBS no recibe nada de este micrófono. Revisa que "
+            SIN_MUESTRAS: "OBS no recibe nada de este micrófono. Comprueba que "
                           "esté conectado o elige otro en Elegir micrófono.",
         }
         with mock.patch.object(permiso_windows, "_leer_valor",

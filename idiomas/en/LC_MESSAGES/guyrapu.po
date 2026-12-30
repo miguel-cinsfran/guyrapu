@@ -4177,6 +4177,15 @@ msgstr ""
 "There are no voice packs with this filter. The engines and voices for the "
 "selected language appear here. Try another language."
 
+#. Traductores: fila cuando falló la consulta del catálogo.
+#: guyrapu/core/voces_disponibles.py
+msgid ""
+"No hay paquetes de voces instalados. Aquí aparecen los motores y las voces "
+"disponibles. Comprueba la conexión y usa Reintentar."
+msgstr ""
+"There are no installed voice packs. The available engines and voices appear"
+" here. Check your connection and use Retry."
+
 #. Traductores: fila sin paquetes instalados.
 #: guyrapu/core/voces_disponibles.py
 msgid ""
@@ -4544,7 +4553,7 @@ msgstr "yt-dlp updated to version {version}."
 
 #: guyrapu/downloads/ytdlp_actualizar.py
 msgid ""
-"No se pudo comprobar la última versión de yt-dlp. Revisa la conexión a "
+"No se pudo comprobar la última versión de yt-dlp. Comprueba la conexión a "
 "internet."
 msgstr "Could not check the latest yt-dlp version. Check your internet connection."
 
@@ -8459,15 +8468,15 @@ msgstr ""
 
 #: guyrapu/obs/nivel_microfono.py
 msgid ""
-"No llega sonido. Revisa que el micrófono esté conectado y no silenciado en "
-"Windows."
+"No llega sonido. Comprueba que el micrófono esté conectado y no silenciado "
+"en Windows."
 msgstr ""
 "No sound is coming in. Check that the microphone is connected and not muted"
 " in Windows."
 
 #: guyrapu/obs/nivel_microfono.py
 msgid ""
-"OBS no recibe nada de este micrófono. Revisa que esté conectado o elige "
+"OBS no recibe nada de este micrófono. Comprueba que esté conectado o elige "
 "otro en Elegir micrófono."
 msgstr ""
 "OBS is getting nothing from this microphone. Check that it is connected or "
@@ -20762,7 +20771,7 @@ msgstr "Installation complete: {nombre}."
 #: guyrapu/ui/voces_instalacion.py
 #, python-brace-format
 msgid ""
-"No se pudo instalar {nombre}: {motivo}. Revisa la conexión a internet y "
+"No se pudo instalar {nombre}: {motivo}. Comprueba la conexión a internet y "
 "vuelve a intentarlo."
 msgstr ""
 "Could not install {nombre}: {motivo}. Check the internet connection and try"
@@ -21933,15 +21942,6 @@ msgstr "The download is {megas} MB."
 #: guyrapu/core/lista_voces.py
 msgid "Instalada"
 msgstr "Installed"
-
-#. Traductores: fila cuando falló la consulta del catálogo.
-#: guyrapu/core/voces_disponibles.py
-msgid ""
-"No hay paquetes de voces instalados. Aquí aparecen los motores y las voces "
-"disponibles. Revisa la conexión y usa Reintentar."
-msgstr ""
-"There are no installed voice packs. The available engines and voices appear"
-" here. Check your connection and use Retry."
 
 #. Traductores: fila de «Voces» cuando la lista de motores ya explica el
 #. motivo.

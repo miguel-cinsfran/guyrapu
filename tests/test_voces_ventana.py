@@ -709,7 +709,7 @@ class TestP6Reintentar(BaseVentana):
              "Instalar", "Actualizar", "Eliminar", "Vista previa de voz",
              "Cerrar"])
         self.assertTrue(dialogo.lista_motores.GetString(0).endswith(
-            "Revisa la conexión y usa Reintentar."))
+            "Comprueba la conexión y usa Reintentar."))
 
     def test_p6_reintentar_carga_y_no_lanza_dos_cargas(self):
         paquete = _paquete("piper-a", "piper", "Piper A", "es-ES",
@@ -765,7 +765,7 @@ class TestP6Reintentar(BaseVentana):
             self.assertEqual(self.sonido.call_count, 2)
             self.assertIs(wx.Window.FindFocus(), dialogo.lista_motores)
             self.assertTrue(dialogo.lista_motores.GetString(0).endswith(
-                "Revisa la conexión y usa Reintentar."))
+                "Comprueba la conexión y usa Reintentar."))
         finally:
             dialogo.Hide()
 

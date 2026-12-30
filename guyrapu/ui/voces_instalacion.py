@@ -45,7 +45,7 @@ def texto_final(cantidad, correctas, fallidos, cancelada, accion, nombre):
                      else _("Instalación completada: {nombre}."))
             return frase.format(nombre=nombre), "listo"
         motivo = fallidos[0][1] if fallidos else ""
-        return (_("No se pudo instalar {nombre}: {motivo}. Revisa la "
+        return (_("No se pudo instalar {nombre}: {motivo}. Comprueba la "
                   "conexión a internet y vuelve a intentarlo.").format(
                       nombre=nombre,
                       motivo=motivo or _("motivo desconocido")), "error")

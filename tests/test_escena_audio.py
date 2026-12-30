@@ -226,10 +226,10 @@ class TestPaginaAudioPrueba(BaseAudio):
         al_tramo = self.clase.call_args.args[1]
         casos = (
             (nivel_microfono.SILENCIO,
-             "No llega sonido. Revisa que el micrófono esté conectado y no "
+             "No llega sonido. Comprueba que el micrófono esté conectado y no "
              "silenciado en Windows."),
             (nivel_microfono.SIN_MUESTRAS,
-             "OBS no recibe nada de este micrófono. Revisa que esté conectado "
+             "OBS no recibe nada de este micrófono. Comprueba que esté conectado "
              "o elige otro en Elegir micrófono."),
         )
         for estado, frase in casos:

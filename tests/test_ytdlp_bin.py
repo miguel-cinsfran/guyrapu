@@ -105,7 +105,7 @@ class PruebasYtdlpBin(unittest.TestCase):
     def test_mensaje_sin_conexion_completo(self):
         self.assertEqual(
             "No se pudo comprobar la última versión de yt-dlp. "
-            "Revisa la conexión a internet.",
+            "Comprueba la conexión a internet.",
             ytdlp_actualizar.mensaje_de_actualizacion("sin_conexion"),
         )
 
