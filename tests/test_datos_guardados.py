@@ -532,6 +532,44 @@ class TestLeerLista(unittest.TestCase):
                          [{"a": 1}, {"b": 2}])
 
 
+class TestResguardo(unittest.TestCase):
+
+    def setUp(self):
+        temporal = tempfile.TemporaryDirectory()
+        self.addCleanup(temporal.cleanup)
+        self.ruta = Path(temporal.name) / "comandos.json"
+        self.copia = Path(temporal.name) / "comandos.json.roto"
+
+    def test_guardar_despues_de_un_archivo_roto_no_pierde_lo_que_tenia(self):
+        roto = '[{"nombre": "hola", "respuesta": "Buenas"},'
+        self.ruta.write_text(roto, encoding="utf-8")
+        with self.assertLogs("guyrapu", level="WARNING"):
+            cargados = comandos_guardados.cargar(self.ruta)
+        comandos_guardados.guardar(self.ruta, cargados)
+        self.assertEqual(self.copia.read_text(encoding="utf-8"), roto)
+
+    def test_los_estilos_rotos_tambien_dejan_su_copia(self):
+        self.ruta.write_text('"otra cosa"', encoding="utf-8")
+        with self.assertLogs("guyrapu", level="WARNING"):
+            self.assertEqual(estilos_aviso.cargar_estilos(self.ruta), [])
+        self.assertEqual(self.copia.read_text(encoding="utf-8"), '"otra cosa"')
+
+    def test_un_archivo_que_falta_sano_o_vacio_no_deja_copia(self):
+        datos_guardados.leer_lista(self.ruta)
+        self.ruta.write_text("[]", encoding="utf-8")
+        datos_guardados.leer_lista(self.ruta)
+        self.ruta.write_text("", encoding="utf-8")
+        with self.assertLogs("guyrapu", level="WARNING"):
+            datos_guardados.leer_lista(self.ruta)
+        self.assertFalse(self.copia.exists())
+
+    def test_si_la_copia_no_se_puede_escribir_se_carga_igual(self):
+        self.ruta.write_text("{", encoding="utf-8")
+        self.copia.mkdir()
+        with self.assertLogs("guyrapu", level="WARNING"):
+            self.assertEqual(datos_guardados.leer_lista(self.ruta), [])
+
+
 class TestValores(unittest.TestCase):
 
     def setUp(self):

@@ -9,6 +9,7 @@ la persona pudo editar a mano y cómo se fuerzan los tipos de sus valores.
 from __future__ import annotations
 
 import math
+import shutil
 from pathlib import Path
 
 from guyrapu.core import archivos
@@ -18,14 +19,30 @@ logger = archivos.logger
 _FALTA = object()
 
 
+def resguardar(ruta) -> None:
+    """Copia al lado un archivo dañado, porque el próximo guardado lo pisa."""
+    ruta = Path(ruta)
+    copia = ruta.with_name(ruta.name + ".roto")
+    try:
+        if ruta.stat().st_size:
+            shutil.copyfile(ruta, copia)
+            logger.warning("Quedó una copia de %s en %s", ruta.name, copia.name)
+    except FileNotFoundError:
+        pass
+    except OSError as fallo:
+        logger.warning("No se pudo copiar %s: %s", ruta.name, fallo)
+
+
 def leer_valores(ruta) -> list:
     """Lee una lista guardada sin filtrar sus elementos."""
     datos = archivos.leer_json(ruta, _FALTA)
     if datos is _FALTA:
+        resguardar(ruta)
         return []
     if not isinstance(datos, list):
         logger.warning("No se pudo leer %s (se usa una lista vacía): "
                        "no es una lista", Path(ruta).name)
+        resguardar(ruta)
         return []
     return datos
 

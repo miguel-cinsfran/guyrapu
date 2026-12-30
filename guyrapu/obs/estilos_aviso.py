@@ -288,6 +288,7 @@ def _leer_datos(ruta) -> tuple[list, dict]:
     """Lee el archivo en sus dos formas: la vieja lista o el diccionario nuevo."""
     datos = archivos.leer_json(ruta, _FALTA)
     if datos is _FALTA:
+        datos_guardados.resguardar(ruta)
         return [], {}
     if isinstance(datos, list):
         return datos, {}
@@ -299,6 +300,7 @@ def _leer_datos(ruta) -> tuple[list, dict]:
     archivos.logger.warning(
         "No se pudo leer %s (se usan datos vacíos): no es una lista ni un "
         "objeto", Path(ruta).name)
+    datos_guardados.resguardar(ruta)
     return [], {}
 
 
