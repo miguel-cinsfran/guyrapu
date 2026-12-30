@@ -95,7 +95,7 @@ class TestEntradasDeEspera(unittest.TestCase):
     def test_p1_ia_prueba_y_actualiza_con_doble_pulsacion_sin_control(self):
         entrada = self._entradas()["espera_ia"]
         self.assertEqual(entrada["pagina"], "Inteligencia artificial")
-        self.assertEqual(entrada["primero"], "Proveedor:")
+        self.assertEqual(entrada["primero"], "Proveedor")
         self.assertNotIn("ajustes", entrada)
         acciones = entrada["acciones"]
         self.assertEqual(len(acciones), 4)
