@@ -4,11 +4,18 @@
 
 `silenciados` lee qué eventos están callados (clave presente con valor
 vacío) y `con_silenciados` devuelve el texto con los cambios aplicados,
-conservando comentarios, orden y el resto de líneas. La lectura y la
-escritura del archivo viven en la página de Preferencias.
+conservando comentarios, orden y el resto de líneas. `leer_silenciados` y
+`guardar_silenciados` aplican eso al archivo de sounds.ini.
 """
 
 from __future__ import annotations
+
+from pathlib import Path
+
+from guyrapu.core import archivos
+from guyrapu.core import diagnostico
+
+logger = diagnostico.obtener_logger(__name__)
 
 
 def _en_sonidos(linea: str, dentro: bool) -> bool:
@@ -119,3 +126,24 @@ def con_silenciados(texto: str, silenciar: set, eventos: list) -> str:
         for j, ev in enumerate(faltan):
             lineas.insert(pos + j, f"{ev} =\n")
     return "".join(lineas)
+
+
+def leer_silenciados(ruta: Path) -> set:
+    """Eventos callados en el sounds.ini de `ruta`; sin archivo o error, ninguno."""
+    try:
+        texto = ruta.read_text(encoding="utf-8")
+    except OSError as exc:
+        logger.warning("Sonidos: no se pudo leer %s: %s", ruta, exc)
+        return set()
+    return silenciados(texto)
+
+
+def guardar_silenciados(ruta: Path, callados: set, eventos: list) -> None:
+    """Escribe `callados` en `ruta` conservando el resto del archivo.
+
+    Lanza OSError si no se puede leer o escribir: quien llama decide qué
+    decir y si conserva lo que tenía en memoria.
+    """
+    texto = ruta.read_text(encoding="utf-8")
+    archivos.escribir_texto_atomico(
+        ruta, con_silenciados(texto, callados, eventos))

@@ -18,6 +18,9 @@ import wx
 from guyrapu.core import config
 from guyrapu.core import config_mcp
 from guyrapu.core import idioma
+from guyrapu.core import paths
+from guyrapu.core import sonidos_ini
+from guyrapu.core.eventos_sonido import EVENTOS
 from guyrapu.core.idioma import _
 from guyrapu.mcp import atender
 from guyrapu.mcp import herramientas
@@ -149,6 +152,58 @@ def _recargar_programador(frame):
     comando_interaccion.recargar_programador(frame)
 
 
+def _listas_leer(frame, lista):
+    if lista == "sounds":
+        callados = sonidos_ini.leer_silenciados(paths.sounds_ini())
+        return set(EVENTOS) - callados
+    from guyrapu.capture import componentes_estado
+    return componentes_estado.activos(getattr(frame, "_config", None) or {})
+
+
+def _aplicar_sonidos(cambios):
+    ruta = paths.sounds_ini()
+    callados = sonidos_ini.leer_silenciados(ruta)
+    for clave, encendido in cambios.items():
+        if encendido:
+            callados.discard(clave)
+        else:
+            callados.add(clave)
+    try:
+        sonidos_ini.guardar_silenciados(ruta, callados, EVENTOS)
+    except OSError as error:
+        raise ValueError(f"Could not save sounds.ini: {error}") from None
+    _snd.cargar(config.cargar_sonidos())
+
+
+def _aplicar_estado(frame, cambios):
+    pendientes = [("estado", clave, "true" if encendido else "false")
+                  for clave, encendido in cambios.items()]
+    if not config.guardar_opciones(paths.config_ini(), pendientes):
+        raise ValueError("Guyrapu could not save config.ini.")
+    from guyrapu.capture import componentes_estado
+    activos = componentes_estado.activos(frame._config)
+    for clave, encendido in cambios.items():
+        if encendido:
+            activos.add(clave)
+        else:
+            activos.discard(clave)
+    frame._config["estado_toggles"] = activos
+
+
+def _listas_aplicar(frame, lista, cambios):
+    if lista == "sounds":
+        _aplicar_sonidos(cambios)
+    elif lista == "status_f2":
+        _aplicar_estado(frame, cambios)
+
+
+def _listas_acceso(frame):
+    return SimpleNamespace(
+        leer=partial(_listas_leer, frame),
+        aplicar=partial(_listas_aplicar, frame),
+    )
+
+
 def _respuesta_de_espera(texto):
     return {"ok": False, "parts": [{"text": texto}]}
 
@@ -172,6 +227,7 @@ def _atender(pedido, plazo, frame=None):
             "encuesta": partial(_leer_encuesta, frame),
             "interaccion_abierta": comando_interaccion.abierta,
             "recargar_programador": partial(_recargar_programador, frame),
+            "listas": partial(_listas_acceso, frame),
         },
         solo_mirar=config_mcp.solo_mirar,
         plazo=plazo,

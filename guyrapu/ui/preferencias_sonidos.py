@@ -15,13 +15,12 @@ from pathlib import Path
 
 import wx
 
-from guyrapu.core import archivos
 from guyrapu.core import diagnostico
 from guyrapu.core import paths
+from guyrapu.core import sonidos_ini
 from guyrapu.core import sonidos_tema
 from guyrapu.core.eventos_sonido import CATALOGO, FAMILIAS, NOMBRES
 from guyrapu.core.idioma import N_, _
-from guyrapu.core.sonidos_ini import con_silenciados, silenciados
 from guyrapu.ui import columnas, formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
@@ -36,15 +35,6 @@ logger = diagnostico.obtener_logger(__name__)
 VACIO = N_(
     "No hay sonidos. Aquí aparecen los avisos de la app con su familia. "
     "La app los carga al abrir Preferencias.")
-
-
-def _leer_texto(ruta: Path) -> str:
-    """Texto de sounds.ini o «» si no se puede leer."""
-    try:
-        return ruta.read_text(encoding="utf-8")
-    except OSError as exc:
-        logger.warning("Sonidos: no se pudo leer %s: %s", ruta, exc)
-        return ""
 
 
 def _ruta_evento(evento: str, tema: str) -> Path:
@@ -126,8 +116,7 @@ class PaginaSonidos:
         formulario.agregar_lista(vs, rotulo, self._lista)
 
     def _cargar_filas(self):
-        texto = _leer_texto(paths.sounds_ini())
-        self._inicial = silenciados(texto)
+        self._inicial = sonidos_ini.leer_silenciados(paths.sounds_ini())
         self._eventos_visibles = []
         nombres_familia = dict(FAMILIAS)
         filas = []
@@ -173,25 +162,16 @@ class PaginaSonidos:
         ruta = paths.sounds_ini()
         if tema_cambio and not self._tema.guardar():
             return False
-        if callados_cambio and not self._guardar_callados(ruta, callados):
-            return False
+        if callados_cambio:
+            # Se guarda después del tema, para que con_silenciados no lo pise
+            # al reescribir el archivo entero.
+            try:
+                sonidos_ini.guardar_silenciados(
+                    ruta, callados, self._eventos_visibles)
+            except OSError as exc:
+                logger.warning("Sonidos: no se pudo escribir %s: %s",
+                               ruta, exc)
+                return False
         self._tema.recargar()
         self._inicial = callados
-        return True
-
-    def _guardar_callados(self, ruta, callados) -> bool:
-        # Se lee después de escribir el tema, para que con_silenciados no lo
-        # pise al reescribir el archivo entero.
-        try:
-            texto = ruta.read_text(encoding="utf-8")
-        except OSError as exc:
-            logger.warning("Sonidos: no se pudo leer %s: %s", ruta, exc)
-            return False
-        try:
-            archivos.escribir_texto_atomico(
-                ruta, con_silenciados(
-                    texto, callados, self._eventos_visibles))
-        except OSError as exc:
-            logger.warning("Sonidos: no se pudo escribir %s: %s", ruta, exc)
-            return False
         return True

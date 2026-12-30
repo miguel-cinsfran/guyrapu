@@ -23010,3 +23010,74 @@ msgstr ""
 msgid "Sin modelos. Escribe en Otro modelo."
 msgstr "No models. Type in Other model."
 
+#: guyrapu/mcp/listas_mcp.py
+msgid ""
+"Read a checklist of Guyrapu: the sounds that can be muted or the parts that"
+" F2 can say. Give list as sounds or status_f2. One item per line: its key, "
+"its name and whether it is on."
+msgstr ""
+"Read a checklist of Guyrapu: the sounds that can be muted or the parts that"
+" F2 can say. Give list as sounds or status_f2. One item per line: its key, "
+"its name and whether it is on."
+
+#: guyrapu/mcp/listas_mcp.py
+msgid ""
+"Turn on or off one or more items of a checklist of Guyrapu by their keys. "
+"It is saved and applies at once, like Save in Preferences. Items already as"
+" requested are not a change. The answer says what changed and the exact "
+"checklist_set request to undo it. Not while Preferences is open. Read "
+"checklist_get first."
+msgstr ""
+"Turn on or off one or more items of a checklist of Guyrapu by their keys. "
+"It is saved and applies at once, like Save in Preferences. Items already as"
+" requested are not a change. The answer says what changed and the exact "
+"checklist_set request to undo it. Not while Preferences is open. Read "
+"checklist_get first."
+
+#: guyrapu/mcp/listas_mcp.py
+msgid "Give list as sounds or status_f2."
+msgstr "Give list as sounds or status_f2."
+
+#: guyrapu/mcp/listas_mcp.py
+msgid "Give items as an object from key to true or false, with at least one key."
+msgstr "Give items as an object from key to true or false, with at least one key."
+
+#: guyrapu/mcp/listas_mcp.py
+#, python-brace-format
+msgid "The value for {clave} must be true or false."
+msgstr "The value for {clave} must be true or false."
+
+#: guyrapu/mcp/listas_mcp.py
+#, python-brace-format
+msgid "There is no item {clave} in {lista}. Read checklist_get to see the keys."
+msgstr "There is no item {clave} in {lista}. Read checklist_get to see the keys."
+
+#: guyrapu/mcp/listas_mcp.py
+#, python-brace-format
+msgid "Nothing changed in checklist {lista}: every item was already as requested."
+msgstr "Nothing changed in checklist {lista}: every item was already as requested."
+
+#: guyrapu/mcp/listas_mcp.py
+#, python-brace-format
+msgid ""
+"Checklist {lista} changed: {cambios}. To undo, call checklist_set with: "
+"{deshacer}."
+msgstr ""
+"Checklist {lista} changed: {cambios}. To undo, call checklist_set with: "
+"{deshacer}."
+
+#: guyrapu/mcp/listas_mcp.py
+#, python-brace-format
+msgid "{clave} from {antes} to {despues}"
+msgstr "{clave} from {antes} to {despues}"
+
+#: guyrapu/mcp/listas_mcp.py
+#, python-brace-format
+msgid "{aplicacion} cambió qué sonidos suenan."
+msgstr "{aplicacion} changed which sounds play."
+
+#: guyrapu/mcp/listas_mcp.py
+#, python-brace-format
+msgid "{aplicacion} cambió lo que dice F2."
+msgstr "{aplicacion} changed what F2 says."
+

@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de la edición textual de sounds.ini (sin wx ni ventanas)."""
 
+import tempfile
 import unittest
+from pathlib import Path
 
 from guyrapu.core import sonidos_ini
 
@@ -78,6 +80,28 @@ class TestConSilenciados(unittest.TestCase):
                                  - set(eventos))
                 self.assertEqual(sonidos_ini.silenciados(nuevo),
                                  set(silenciar) | previos_fuera)
+
+
+class TestArchivo(unittest.TestCase):
+
+    def test_leer_y_guardar_conserva_comentarios_y_tema(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / "sounds.ini"
+            ruta.write_text(TEXTO_BASE, encoding="utf-8")
+            sonidos_ini.guardar_silenciados(
+                ruta, {"mensaje_nuevo"}, ["copiar", "mensaje_nuevo",
+                                          "superchat"])
+            texto = ruta.read_text(encoding="utf-8")
+            self.assertEqual(
+                sonidos_ini.leer_silenciados(ruta), {"mensaje_nuevo"})
+            for linea in ("# Comentario de cabecera", "volumen = 0.7",
+                          "tema = default", "# Comentario final."):
+                self.assertIn(linea, texto)
+
+    def test_leer_sin_archivo_no_tiene_callados(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / "no_existe.ini"
+            self.assertEqual(sonidos_ini.leer_silenciados(ruta), set())
 
 
 if __name__ == "__main__":

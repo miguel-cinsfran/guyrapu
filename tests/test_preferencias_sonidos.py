@@ -14,6 +14,7 @@ import wx
 
 from guyrapu.core import config
 from guyrapu.core import paths
+from guyrapu.core import sonidos_ini
 from guyrapu.core.eventos_sonido import EVENTOS
 from guyrapu.ui import (columnas, filas_ajuste, formulario,
                         preferencias_sonidos, tema_de_sonido)
@@ -71,7 +72,7 @@ class TestPaginaSonidos(unittest.TestCase):
         self.assertIn(f"{EVENTOS[0]} =", texto)
 
     def test_sin_cambios_no_escribe(self):
-        with mock.patch.object(preferencias_sonidos.archivos,
+        with mock.patch.object(sonidos_ini.archivos,
                                "escribir_texto_atomico") as escribir:
             self.assertTrue(self.pagina.guardar())
             escribir.assert_not_called()

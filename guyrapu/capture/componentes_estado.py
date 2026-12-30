@@ -115,3 +115,10 @@ def etiqueta(componente: str) -> str:
     if texto is None:
         return componente
     return _(texto)
+
+
+def activos(config: dict) -> set[str]:
+    """Componentes de F2 encendidos según la configuración en memoria."""
+    if "estado_toggles" in config:
+        return set(config.get("estado_toggles") or ())
+    return set(ACTIVOS_DEFECTO)

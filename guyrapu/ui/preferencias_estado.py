@@ -11,6 +11,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.capture import estado_sesion
+from guyrapu.capture.componentes_estado import activos as componentes_activos
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import columnas, formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
@@ -64,7 +65,7 @@ class PaginaEstado:
         return p
 
     def _cargar_filas(self):
-        activos = self._config.get("estado_toggles") or estado_sesion.ACTIVOS_DEFECTO
+        activos = componentes_activos(self._config)
         filas = [estado_sesion.etiqueta(componente)
                  for componente in estado_sesion.COMPONENTES]
         marcadas = [indice for indice, componente

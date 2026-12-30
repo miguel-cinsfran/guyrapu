@@ -15,6 +15,7 @@ from unittest import mock
 
 import wx
 
+from guyrapu.core import config
 from guyrapu.core import paths
 from guyrapu.mcp import puerta
 from guyrapu.player import reproductor
@@ -25,6 +26,7 @@ from guyrapu.ui import gui_aplicar_preferencias
 from guyrapu.ui import gui_cierre
 from guyrapu.ui import gui_mcp
 from guyrapu.ui import gui_sesion
+from guyrapu.voice import sound_player
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 
@@ -493,6 +495,137 @@ class TestGuiMcp(unittest.TestCase):
         self.assertIn(
             "tamanio_fuente_chat = 18",
             (self.datos / "config.ini").read_text(encoding="utf-8"))
+
+    def _restaurar_sonidos(self):
+        estado = {nombre: getattr(sound_player, nombre) for nombre in (
+            "_eventos", "_tomas", "_selector", "_volumen", "_activo")}
+        def restaurar():
+            for nombre, valor in estado.items():
+                setattr(sound_player, nombre, valor)
+        self.addCleanup(restaurar)
+
+    def test_checklist_set_por_la_puerta_calla_sonido_y_recarga(self):
+        self._restaurar_sonidos()
+        ruta = self.datos / "sounds.ini"
+        ruta.write_text(
+            "# comentario de sonidos\n[sonidos]\nactivar = false\n"
+            "volumen = 0.7\ntema = suave\n# final\n", encoding="utf-8")
+        sound_player.cargar(config.cargar_sonidos())
+        self.assertIn("copiar", sound_player._eventos)
+        self._ventana()
+        puerto, clave = puerta.leer()
+        resultado = {}
+
+        def pedir():
+            try:
+                resultado["valor"] = _pedir(
+                    puerto, clave, "checklist_set",
+                    {"list": "sounds", "items": {"copiar": False}})
+            except Exception as error:
+                resultado["error"] = error
+
+        with mock.patch.object(
+                gui_mcp, "anunciar_con_sonido") as avisar:
+            hilo = threading.Thread(target=pedir)
+            hilo.start()
+            self._bombear_hasta(hilo)
+        self.assertNotIn("error", resultado, resultado.get("error"))
+        respuesta = resultado["valor"]
+        self.assertIs(respuesta["ok"], True)
+        self.assertIn("copiar from on to off",
+                      respuesta["parts"][0]["text"])
+        texto = ruta.read_text(encoding="utf-8")
+        self.assertIn("copiar =", texto)
+        for linea in ("# comentario de sonidos", "activar = false",
+                      "volumen = 0.7", "tema = suave", "# final"):
+            self.assertIn(linea, texto)
+        self.assertNotIn("copiar", sound_player._eventos)
+        avisar.assert_called_once_with(
+            "Una aplicación de IA cambió qué sonidos suenan.", "aviso")
+
+    def test_checklist_set_estado_escribe_config_ini_y_actualiza_f2(self):
+        ruta = self.datos / "config.ini"
+        ruta.write_text(
+            "# comentario de config\n[mcp]\nactivo = true\n"
+            "solo_mirar = false\n[estado]\ntitulo = true\ncanal = true\n",
+            encoding="utf-8")
+        frame = self._ventana()
+        frame._config["estado_toggles"] = {"estado", "titulo", "canal"}
+        resultado = {}
+
+        def correr():
+            resultado["valor"] = gui_mcp._despachar(
+                {"tool": "checklist_set",
+                 "arguments": {
+                     "list": "status_f2",
+                     "items": {"canal": False, "titulo": False}}},
+                time.monotonic() + 10, frame=frame)
+
+        with mock.patch.object(gui_mcp, "anunciar_con_sonido") as avisar:
+            hilo = threading.Thread(target=correr)
+            hilo.start()
+            self._bombear_hasta(hilo)
+        respuesta = resultado["valor"]
+        self.assertIs(respuesta["ok"], True)
+        self.assertEqual(frame._config["estado_toggles"], {"estado"})
+        texto = ruta.read_text(encoding="utf-8")
+        self.assertIn("# comentario de config", texto)
+        self.assertIn("canal = false", texto)
+        self.assertIn("titulo = false", texto)
+        parser = config._mk_parser()
+        parser.read(ruta, encoding="utf-8")
+        activos = config._estado_toggles(parser)
+        self.assertNotIn("canal", activos)
+        self.assertNotIn("titulo", activos)
+        self.assertIn("estado", activos)
+        avisar.assert_called_once_with(
+            "Una aplicación de IA cambió lo que dice F2.", "aviso")
+        deshacer = json.loads(
+            respuesta["parts"][0]["text"].split(
+                "with: ", 1)[1].rstrip("."))
+        self.assertEqual(deshacer["list"], "status_f2")
+        self.assertEqual(deshacer["items"],
+                         {"canal": True, "titulo": True})
+
+    def test_checklist_set_falla_al_escribir_y_deja_la_memoria(self):
+        self._restaurar_sonidos()
+        ruta = self.datos / "sounds.ini"
+        ruta.write_text(
+            "[sonidos]\nactivar = false\nvolumen = 0.7\ntema = default\n",
+            encoding="utf-8")
+        sound_player.cargar(config.cargar_sonidos())
+        frame = self._ventana()
+        frame._config["estado_toggles"] = {"estado", "titulo"}
+        with mock.patch.object(
+                gui_mcp, "anunciar_con_sonido") as avisar, \
+                mock.patch.object(
+                    gui_mcp.sonidos_ini, "guardar_silenciados",
+                    side_effect=OSError("disco lleno")):
+            sonido = gui_mcp._atender(
+                {"tool": "checklist_set",
+                 "arguments": {
+                     "list": "sounds", "items": {"copiar": False}}},
+                time.monotonic() + 5, frame)
+        self.assertIs(sonido["ok"], False)
+        self.assertIn("disco lleno", sonido["parts"][0]["text"])
+        self.assertIn("copiar", sound_player._eventos)
+        avisar.assert_not_called()
+
+        with mock.patch.object(
+                gui_mcp, "anunciar_con_sonido") as avisar, \
+                mock.patch.object(
+                    gui_mcp.config, "guardar_opciones",
+                    return_value=False):
+            fallo = gui_mcp._atender(
+                {"tool": "checklist_set",
+                 "arguments": {
+                     "list": "status_f2", "items": {"titulo": False}}},
+                time.monotonic() + 5, frame)
+        self.assertIs(fallo["ok"], False)
+        self.assertIn("config.ini", fallo["parts"][0]["text"])
+        self.assertEqual(
+            frame._config["estado_toggles"], {"estado", "titulo"})
+        avisar.assert_not_called()
 
     def test_settings_set_no_anuncia_preferencias_y_si_el_aviso_de_la_ia(self):
         frame = self._ventana()
