@@ -138,6 +138,7 @@ class TestAparienciaDeLaGaleria(unittest.TestCase):
                              (_RAIZ / "app.ico").read_bytes())
 
     def test_parada_si_wx_no_activa_el_modo_oscuro(self):
+        self.addCleanup(tema.usar_paleta, False)
         app = mock.Mock()
         app.MSWEnableDarkMode.return_value = False
         with self.assertRaises(RuntimeError) as salida:
