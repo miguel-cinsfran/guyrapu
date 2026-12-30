@@ -20,7 +20,7 @@ from guyrapu.downloads.textos_busqueda import (
 from guyrapu.downloads import busquedas_recientes
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
 from guyrapu.ui.aviso_importante import avisar
-from guyrapu.ui import buscador_acciones, buscador_escucha, buscador_lista, columnas
+from guyrapu.ui import buscador_acciones, buscador_escucha, buscador_lista, columnas, formulario
 from guyrapu.ui.buscador_acciones import AccionesResultado
 from guyrapu.ui import buscador_contenido
 from guyrapu.ui import buscador_tandas
@@ -91,12 +91,11 @@ class PaginaBuscador(wx.Panel):
     def _crear_campo(self, vs):
         fila = wx.BoxSizer(wx.HORIZONTAL)
         lbl = wx.StaticText(self, label=_("B&uscar o pegar enlace:"))
-        fila.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         self.campo = wx.ComboBox(
             self, style=wx.CB_DROPDOWN | wx.TE_PROCESS_ENTER,
             name=_("Buscar o pegar enlace"))
         self.campo.Bind(wx.EVT_TEXT_ENTER, self._on_buscar)
-        fila.Add(self.campo, 1, wx.EXPAND)
+        formulario.agregar_en_renglon(fila, lbl, self.campo)
         self.btn_buscar = wx.Button(self, label=_("&Buscar"), name="BuscarYoutube")
         boton_principal(self.btn_buscar)
         self.btn_buscar.Bind(wx.EVT_BUTTON, self._on_buscar)
@@ -110,9 +109,9 @@ class PaginaBuscador(wx.Panel):
         """Van en el renglón de la búsqueda, para dejarle alto a la lista."""
         fila.Add(self.filtros.chk_filtros, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 16)
         lbl_cantidad = wx.StaticText(self, label=_("Ca&ntidad:"))
-        fila.Add(lbl_cantidad, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT | wx.RIGHT, 8)
         self.cho_cantidad = crear(self, _("Cantidad"), _CANTIDADES)
-        fila.Add(self.cho_cantidad, 0)
+        formulario.agregar_en_renglon(
+            fila, lbl_cantidad, self.cho_cantidad, expandir=False)
         self.cho_cantidad.MoveAfterInTabOrder(self.filtros.chk_filtros)
         vs.Add(self.filtros.sizer, 0, wx.EXPAND | wx.ALL, 8)
 

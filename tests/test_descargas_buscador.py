@@ -7,9 +7,9 @@ from unittest import mock
 
 from guyrapu.downloads import busqueda_youtube, descargas
 from guyrapu.ui import (descargas_acciones, descargas_buscador,
-                        descargas_listas, gui_descargas)
+                        descargas_listas, formulario, gui_descargas)
 from guyrapu.ui import buscador_tandas
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 try:
     import wx
@@ -160,6 +160,80 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
             with self.subTest(fila=indice):
                 self.assertGreater(rect.height, 0)
                 self.assertLessEqual(rect.y + rect.height, alto)
+
+    def test_el_orden_de_los_hijos_es_el_de_main(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_buscador
+
+        def firma(hijo):
+            if isinstance(hijo, wx.StaticText):
+                return (type(hijo).__name__, hijo.GetLabel())
+            return (type(hijo).__name__, hijo.GetName())
+
+        self.assertEqual(
+            [firma(hijo) for hijo in pagina.GetChildren()],
+            [("StaticText", "B&uscar o pegar enlace:"),
+             ("ComboBox", "Buscar o pegar enlace"),
+             ("Button", "BuscarYoutube"),
+             ("CheckBox", "Mostrar filtros"),
+             ("Choice", "Cantidad"),
+             ("StaticText", "Ti&po:"),
+             ("Choice", "Tipo"),
+             ("StaticText", "Du&ración:"),
+             ("Choice", "Duración"),
+             ("StaticText", "Fec&ha:"),
+             ("Choice", "Fecha"),
+             ("StaticText", "&Orden:"),
+             ("Choice", "Orden"),
+             ("StaticText", "Ca&ntidad:"),
+             ("ListCtrl", "Resultados de la búsqueda"),
+             ("StaticText", "D&etalles:"),
+             ("TextCtrl", "Detalles"),
+             ("Button", "VolverResultados"),
+             ("Button", "AgregarListaEntera"),
+             ("Button", "AgregarACola"),
+             ("Button", "MostrarMas")])
+
+    def test_la_separacion_comun_va_en_el_campo_la_cantidad_y_los_filtros(self):
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        pagina = dialogo.pagina_buscador
+        pagina.filtros.chk_filtros.SetValue(True)
+        pagina._on_filtros(None)
+        pagina.Layout()
+        wx.SafeYield()
+        hijos = list(pagina.GetChildren())
+        rotulo_campo = next(
+            hijo for hijo in hijos if isinstance(hijo, wx.StaticText)
+            and hijo.GetLabel() == "B&uscar o pegar enlace:")
+        campo = rect_visible(pagina.campo)
+        self.assertEqual(
+            campo.x - (rotulo_campo.GetPosition().x
+                       + rotulo_campo.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+        controles = pagina.filtros._controles_filtros
+        for indice in range(0, len(controles), 2):
+            rotulo, control = controles[indice], controles[indice + 1]
+            rect = rect_visible(control)
+            self.assertEqual(
+                rect.x - (rotulo.GetPosition().x
+                          + rotulo.GetSize().width),
+                formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+            if indice:
+                anterior = rect_visible(controles[indice - 1])
+                self.assertEqual(
+                    rotulo.GetPosition().x
+                    - (anterior.x + anterior.width),
+                    formulario.ENTRE_PARES_EN_RENGLON)
+        rotulo_cantidad = next(
+            hijo for hijo in hijos if isinstance(hijo, wx.StaticText)
+            and hijo.GetLabel() == "Ca&ntidad:")
+        cantidad = rect_visible(pagina.cho_cantidad)
+        self.assertEqual(
+            cantidad.x - (rotulo_cantidad.GetPosition().x
+                          + rotulo_cantidad.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
 
 
 if __name__ == "__main__":

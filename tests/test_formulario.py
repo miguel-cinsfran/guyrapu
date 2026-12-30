@@ -91,6 +91,8 @@ class TestMedidas(BaseMedidas):
         self.assertEqual(formulario.ANCHO_NUMERICO, 96)
         self.assertEqual(formulario.ENTRE_CASILLAS, 8)
         self.assertEqual(formulario.ENTRE_BOTONES, 8)
+        self.assertEqual(formulario.ETIQUETA_A_CONTROL_EN_RENGLON, 8)
+        self.assertEqual(formulario.ENTRE_PARES_EN_RENGLON, 16)
         self.assertEqual(formulario.ANTES_DEL_PIE, 16)
         self.assertEqual(formulario.ALTO_MAXIMO, 728)
 
@@ -226,6 +228,43 @@ class TestMedidas(BaseMedidas):
             ["Uno", "Dos", "Tres", "Cuatro"])
         for titulo in (self._titulo("Primera"), self._titulo("Segunda")):
             self.assertFalse(titulo.AcceptsFocusFromKeyboard())
+
+    def test_agregar_en_renglon_centra_separa_y_estira(self):
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        rotulo = fila_label(self.panel, "&Uno:")
+        control = wx.Choice(self.panel, choices=["Una", "Otra"])
+        formulario.agregar_en_renglon(fila, rotulo, control)
+        fila.Add((0, 60), 0)
+        self.contenido.Add(fila, 0, wx.EXPAND)
+        self._medir()
+        rect_control = rect_visible(control)
+        self.assertEqual(
+            rect_control.x - (rotulo.GetPosition().x
+                              + rotulo.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+        centro_rotulo = rotulo.GetPosition().y + rotulo.GetSize().height / 2
+        centro_control = rect_control.y + rect_control.height / 2
+        self.assertLessEqual(abs(centro_rotulo - centro_control), 1)
+        self.assertEqual(
+            rect_control.x + rect_control.width,
+            self.panel.GetClientSize().width - formulario.MARGEN)
+
+    def test_agregar_en_renglon_separa_entre_pares_y_no_estira(self):
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        rotulo_uno = fila_label(self.panel, "&Uno:")
+        uno = wx.Choice(self.panel, choices=["Una"])
+        rotulo_dos = fila_label(self.panel, "&Dos:")
+        dos = wx.Choice(self.panel, choices=["Dos"])
+        formulario.agregar_en_renglon(fila, rotulo_uno, uno, expandir=False)
+        formulario.agregar_en_renglon(fila, rotulo_dos, dos, expandir=False)
+        self.contenido.Add(fila, 0, wx.EXPAND)
+        self._medir()
+        self.assertEqual(
+            rotulo_dos.GetPosition().x
+            - (uno.GetPosition().x + uno.GetSize().width),
+            formulario.ENTRE_PARES_EN_RENGLON)
+        self.assertEqual(uno.GetSize().width, uno.GetBestSize().width)
+        self.assertEqual(dos.GetSize().width, dos.GetBestSize().width)
 
     def test_el_campo_numerico_no_se_estira(self):
         _, numero = self._fila("&Número:", wx.SpinCtrl(

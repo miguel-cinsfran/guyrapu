@@ -11,10 +11,10 @@ from unittest import mock
 
 from guyrapu.core.avisos_tiktok import pasa_filtro
 from guyrapu.core.config import TIPO_SUPERCHAT, TIPO_TEXTO
-from guyrapu.ui import chat_acciones, chat_buscar
+from guyrapu.ui import chat_acciones, chat_buscar, formulario
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.lista_chat import MensajeChat
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 try:
     import wx
@@ -207,6 +207,44 @@ class TestCuadroBuscarChat(unittest.TestCase):
                   for etiqueta in etiquetas if "&" in etiqueta]
         self.assertEqual(len(letras), len(set(letras)))
         self.assertEqual(letras, ["b", "r", "c"])
+
+    def test_el_orden_de_los_hijos_es_el_de_main(self):
+        dialogo = self._abrir()
+
+        def firma(hijo):
+            if isinstance(hijo, wx.StaticText):
+                return (type(hijo).__name__, hijo.GetLabel())
+            return (type(hijo).__name__, hijo.GetName())
+
+        self.assertEqual(
+            [firma(hijo) for hijo in dialogo._panel.GetChildren()],
+            [("StaticText", "&Buscar en el chat:"),
+             ("TextCtrl", "Buscar en el chat"),
+             ("StaticText", "&Resultados:"),
+             ("ListBox", "Resultados"),
+             ("Button", "Cerrar")])
+
+    def test_los_rotulos_quedan_arriba_con_la_separacion_comun(self):
+        dialogo = self._abrir()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        dialogo.Layout()
+        wx.SafeYield()
+        rotulo_buscar, _, rotulo_resultados, _, _ = (
+            dialogo._panel.GetChildren())
+        campo = rect_visible(dialogo.txt_buscar)
+        lista = rect_visible(dialogo.lb_resultados)
+        self.assertEqual(
+            campo.y - (rotulo_buscar.GetPosition().y
+                       + rotulo_buscar.GetSize().height),
+            formulario.ETIQUETA_A_CONTROL)
+        self.assertEqual(
+            lista.y - (rotulo_resultados.GetPosition().y
+                       + rotulo_resultados.GetSize().height),
+            formulario.ETIQUETA_A_CONTROL)
+        self.assertEqual(campo.x, 8)
+        self.assertEqual(
+            dialogo._panel.GetClientSize().width - campo.x - campo.width, 8)
 
 
 if __name__ == "__main__":

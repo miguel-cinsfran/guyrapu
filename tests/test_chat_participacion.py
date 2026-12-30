@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 from guyrapu.core.config import TIPO_SUPERCHAT, TIPO_TEXTO
-from guyrapu.ui import chat_acciones, chat_participacion
+from guyrapu.ui import chat_acciones, chat_participacion, formulario
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.lista_chat import MensajeChat
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
@@ -121,6 +121,23 @@ class TestVentanaParticipacion(unittest.TestCase):
         orden = rect_visible(dialogo.cb_orden)
         separacion = orden.y - lista.y - lista.height
         self.assertEqual(separacion, 8)
+
+    def test_el_rotulo_queda_arriba_de_la_lista_con_la_separacion_comun(self):
+        self._sumar()
+        dialogo = self._abrir()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        dialogo.Layout()
+        wx.SafeYield()
+        rotulo = dialogo._panel.GetChildren()[0]
+        lista = rect_visible(dialogo.lb_participacion)
+        self.assertEqual(
+            lista.y - (rotulo.GetPosition().y
+                       + rotulo.GetSize().height),
+            formulario.ETIQUETA_A_CONTROL)
+        self.assertEqual(lista.x, 8)
+        self.assertEqual(
+            dialogo._panel.GetClientSize().width - lista.x - lista.width, 8)
 
     def test_el_boton_de_resumenes_existe_con_su_nombre(self):
         dialogo = self._abrir()
@@ -246,6 +263,24 @@ class TestVentanaParticipacion(unittest.TestCase):
                       for etiqueta in etiquetas if "&" in etiqueta]
         self.assertEqual(len(letras), len(set(letras)))
         self.assertEqual(letras, ["p", "t", "s", "o", "c"])
+
+    def test_el_orden_de_los_hijos_es_el_de_main(self):
+        dialogo = self._abrir()
+
+        def firma(hijo):
+            if isinstance(hijo, wx.StaticText):
+                return (type(hijo).__name__, hijo.GetLabel())
+            return (type(hijo).__name__, hijo.GetName())
+
+        self.assertEqual(
+            [firma(hijo) for hijo in dialogo._panel.GetChildren()],
+            [("StaticText", "&Participación:"),
+             ("ListBox", "Participación"),
+             ("StaticText", "Or&denar por:"),
+             ("Choice", "Ordenar por"),
+             ("Button", "Guardar"),
+             ("Button", "Abrir carpeta de resúmenes"),
+             ("Button", "Cerrar")])
 
 
 if __name__ == "__main__":

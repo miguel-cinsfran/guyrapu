@@ -12,7 +12,8 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import ayuda_manual, busqueda_chat, paleta, tecla_escape
+from guyrapu.ui import (ayuda_manual, busqueda_chat, formulario, paleta,
+                        tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
 from guyrapu.ui.lista_acciones import ListaConVacio
 
@@ -63,25 +64,25 @@ class CuadroBuscarChat(wx.Dialog):
         self._panel = panel
         vs = wx.BoxSizer(wx.VERTICAL)
 
-        vs.Add(wx.StaticText(panel, label=_("&Buscar en el chat:")),
-               0, wx.ALL, 8)
+        rotulo_buscar = wx.StaticText(panel, label=_("&Buscar en el chat:"))
         self.txt_buscar = wx.TextCtrl(panel, name=_("Buscar en el chat"))
         nombre_accesible(self.txt_buscar, _("Buscar en el chat"))
-        vs.Add(self.txt_buscar, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        formulario.agregar_fila(vs, rotulo_buscar, self.txt_buscar)
 
-        vs.Add(wx.StaticText(panel, label=_("&Resultados:")), 0, wx.ALL, 8)
+        rotulo_resultados = wx.StaticText(panel, label=_("&Resultados:"))
         self.lb_resultados = wx.ListBox(
             panel, style=wx.LB_SINGLE | wx.LB_HSCROLL, name=_("Resultados"))
         nombre_accesible(self.lb_resultados, _("Resultados"))
         self.lista_vacia = ListaConVacio(
             self.lb_resultados, _(TEXTO_ESCRIBE))
-        vs.Add(self.lb_resultados, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        formulario.agregar_lista(vs, rotulo_resultados, self.lb_resultados)
 
         self.btn_cerrar = wx.Button(
             panel, wx.ID_CANCEL, _("&Cerrar"), name=_("Cerrar"))
-        vs.Add(self.btn_cerrar, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
-
-        panel.SetSizer(vs)
+        vs.Add(self.btn_cerrar, 0, wx.ALIGN_RIGHT | wx.TOP, 8)
+        exterior = wx.BoxSizer(wx.VERTICAL)
+        exterior.Add(vs, 1, wx.EXPAND | wx.ALL, 8)
+        panel.SetSizer(exterior)
         self._conectar()
 
     def _conectar(self):

@@ -14,6 +14,7 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.downloads.busqueda_youtube import Filtros
+from guyrapu.ui import formulario
 from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.tema import _T, _tc
 
@@ -49,10 +50,9 @@ class FiltrosBusqueda:
         for texto, nombre, _opciones in pares:
             lbl = wx.StaticText(panel, label=texto)
             lbl.SetForegroundColour(_T.text)
-            fila.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
             cho = crear(panel, nombre)
             _tc(cho)
-            fila.Add(cho, 1, wx.EXPAND | wx.RIGHT, 6)
+            formulario.agregar_en_renglon(fila, lbl, cho)
             self._controles_filtros.extend((lbl, cho))
             elecciones.append(cho)
         (self.cho_tipo, self.cho_duracion,

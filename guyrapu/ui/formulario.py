@@ -18,9 +18,11 @@ SECCION_ALCANCE = N_("Permiso y espera")
 
 MARGEN = 16
 ETIQUETA_A_CONTROL = 4
+ETIQUETA_A_CONTROL_EN_RENGLON = 8
 CONTROL_A_ETIQUETA = 12
 ANTES_DE_TITULO = 20
 ENTRE_COLUMNAS = 16
+ENTRE_PARES_EN_RENGLON = 16
 ENTRE_CASILLAS = 8
 ENTRE_BOTONES = 8
 HUECO_TRAS_SUPERFICIE = CONTROL_A_ETIQUETA
@@ -72,6 +74,17 @@ def agregar_fila(sizer, rotulo, control, *, expandir=True, numerico=False,
         banderas = wx.TOP
     borde = alto if rotulo is None else ETIQUETA_A_CONTROL
     sizer.Add(control, 0, banderas, borde)
+
+
+def agregar_en_renglon(sizer, rotulo, control, *, expandir=True):
+    """Agrega el rótulo y su control en un renglón, centrados en alto."""
+    centrado = wx.ALIGN_CENTER_VERTICAL
+    if sizer.GetChildren():
+        sizer.Add(rotulo, 0, centrado | wx.LEFT, ENTRE_PARES_EN_RENGLON)
+    else:
+        sizer.Add(rotulo, 0, centrado)
+    sizer.Add(control, 1 if expandir else 0, centrado | wx.LEFT,
+              ETIQUETA_A_CONTROL_EN_RENGLON)
 
 
 def agregar_par(sizer, primero, segundo):

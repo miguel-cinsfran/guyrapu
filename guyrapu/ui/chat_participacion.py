@@ -16,7 +16,8 @@ import wx
 
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import ayuda_manual, confirmar, paleta, tecla_escape
+from guyrapu.ui import (ayuda_manual, confirmar, formulario, paleta,
+                        tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.lista_acciones import ListaConVacio
@@ -61,20 +62,20 @@ class VentanaParticipacion(wx.Dialog):
         self._panel = panel
         vs = wx.BoxSizer(wx.VERTICAL)
 
-        vs.Add(wx.StaticText(panel, label=_("&Participación:")),
-               0, wx.ALL, 8)
+        rotulo = wx.StaticText(panel, label=_("&Participación:"))
         self.lb_participacion = wx.ListBox(
             panel, style=wx.LB_SINGLE | wx.LB_HSCROLL, name=_("Participación"))
         nombre_accesible(self.lb_participacion, _("Participación"))
         self.lista_vacia = ListaConVacio(
             self.lb_participacion, _(TEXTO_VACIO))
-        vs.Add(self.lb_participacion, 1,
-               wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        formulario.agregar_lista(vs, rotulo, self.lb_participacion)
 
         self._crear_orden(panel, vs)
         self._crear_botones(panel, vs)
 
-        panel.SetSizer(vs)
+        exterior = wx.BoxSizer(wx.VERTICAL)
+        exterior.Add(vs, 1, wx.EXPAND | wx.ALL, 8)
+        panel.SetSizer(exterior)
         self._conectar()
 
     def _crear_orden(self, panel, vs):
@@ -83,9 +84,9 @@ class VentanaParticipacion(wx.Dialog):
         self.cb_orden = crear(
             panel, _("Ordenar por"),
             [_(etiqueta) for _clave, etiqueta in ORDENES], 0)
-        fila.Add(self.lb_orden, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        fila.Add(self.cb_orden, 0, wx.ALIGN_CENTER_VERTICAL)
-        vs.Add(fila, 0, wx.LEFT | wx.RIGHT, 8)
+        formulario.agregar_en_renglon(
+            fila, self.lb_orden, self.cb_orden, expandir=False)
+        vs.Add(fila, 0, wx.TOP, 8)
 
     def _crear_botones(self, panel, vs):
         fila = wx.BoxSizer(wx.HORIZONTAL)
@@ -100,7 +101,7 @@ class VentanaParticipacion(wx.Dialog):
         fila.Add(self.btn_guardar, 0, wx.RIGHT, 8)
         fila.Add(self.btn_resumenes, 0, wx.RIGHT, 8)
         fila.Add(self.btn_cerrar)
-        vs.Add(fila, 0, wx.EXPAND | wx.ALL, 8)
+        vs.Add(fila, 0, wx.EXPAND | wx.TOP, 8)
 
     def _conectar(self):
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla_dialogo)
