@@ -14,10 +14,11 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import dispositivo_windows
 from guyrapu.obs import obs_audio
 from guyrapu.obs import obs_cliente
+from guyrapu.obs import tipos_obs
 
 logger = diagnostico.obtener_logger(__name__)
 
-TIPO_MICROFONO = "wasapi_input_capture"
+TIPO_MICROFONO = tipos_obs.MICROFONO
 
 # 1 << 16 habilita solo InputVolumeMeters en las suscripciones del websocket.
 SUSCRIPCION_METROS = 1 << 16

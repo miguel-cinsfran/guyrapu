@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from guyrapu.core import esperas
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (fondo_geometria, fondo_lectura, formas_fondo,
-                         obs_cliente, obs_png)
+                         obs_cliente, obs_png, tipos_obs)
 
 # Fijo, sin traducir: es un identificador dentro de OBS y así se reconoce el
 # filtro de Guyrapu en cualquier idioma.
@@ -35,9 +35,7 @@ ESPERA_MEDIDA = 1.5
 PASO_MEDIDA = 0.25
 
 MONITOR_NINGUNA = "OBS_MONITORING_TYPE_NONE"
-_IMAGEN = "image_source"
-_VIDEO = "ffmpeg_source"
-_CLASES = {"imagen": _IMAGEN, "video": _VIDEO}
+_CLASES = {"imagen": tipos_obs.IMAGEN, "video": tipos_obs.VIDEO}
 
 FALTA_FORMA = N_(
     "Falta el complemento de IA o una tela verde para eliminar el fondo de "
@@ -313,9 +311,11 @@ def estado(cliente, camara) -> Estado:
             forma_id = forma.id
             intensidad = _intensidad(cliente, modo, forma, ajustes)
     fondo = next((n for n in _entradas_fondo(cliente, _uuid(cliente, camara))
-                  if _clase(cliente, n) in (_IMAGEN, _VIDEO)), None)
+                  if _clase(cliente, n) in (tipos_obs.IMAGEN,
+                                            tipos_obs.VIDEO)), None)
     if fondo:
-        modo = "imagen" if _clase(cliente, fondo) == _IMAGEN else "video"
+        modo = ("imagen" if _clase(cliente, fondo) == tipos_obs.IMAGEN
+                else "video")
         ajustes_fondo = _datos(cliente, "GetInputSettings", {
             "inputName": fondo}).get("inputSettings", {}) or {}
         clave = "file" if modo == "imagen" else "local_file"

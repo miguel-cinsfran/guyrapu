@@ -12,8 +12,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from guyrapu.core.idioma import N_, _
-from guyrapu.obs import geometria_fuente, obs_disposicion
+from guyrapu.core.idioma import _
+from guyrapu.obs import geometria_fuente, obs_disposicion, tipos_obs
 
 _FUERA_AVISO = 10.0
 _FUERA_PROBLEMA = 50.0
@@ -25,14 +25,8 @@ _DEFORMA_PROBLEMA = 50.0
 _VACIO_AVISO = 15.0
 _VACIO_PROBLEMA = 50.0
 
-_MOTIVOS = {
-    "window_capture": N_("la ventana capturada no está abierta o está "
-                         "minimizada"),
-    "game_capture": N_("el juego no está abierto o OBS todavía no lo captura"),
-    "monitor_capture": N_("OBS no puede capturar esa pantalla"),
-    "dshow_input": N_("la cámara no está conectada o la está usando otra "
-                      "aplicación"),
-}
+_MOTIVOS = {tipo.nombre_obs: tipo.motivo
+            for tipo in tipos_obs.TIPOS if tipo.motivo}
 
 
 @dataclass(frozen=True, slots=True)

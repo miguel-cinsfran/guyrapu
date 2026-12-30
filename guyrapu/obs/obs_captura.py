@@ -11,15 +11,13 @@ from __future__ import annotations
 from guyrapu.core import esperas
 from guyrapu.core.idioma import N_, _
 from guyrapu.core.tiempo import resolver_tiempo
-from guyrapu.obs import obs_cliente, tipos_fuente
+from guyrapu.obs import obs_cliente, tipos_fuente, tipos_obs
 
 
 NOMBRE_CAPTURA = N_("Captura de ventana")
 NOMBRE_SONDA = N_("Guyrapu, lista de ventanas")
 NOMBRE_SONDA_ANTERIOR = N_("Bellbird, lista de ventanas")
 NOMBRES_SONDA = (NOMBRE_SONDA, NOMBRE_SONDA_ANTERIOR)
-
-_TIPOS_CAPTURA = ("window_capture", "game_capture")
 
 
 def ventana_legible(item_name) -> str:
@@ -106,7 +104,7 @@ def captura_de_escena(cliente, escena, parada=None):
         if not elemento.get("sourceName", ""):
             continue
         clase = _clase(elemento, por_nombre)
-        if clase not in _TIPOS_CAPTURA:
+        if clase not in tipos_obs.CAPTURAS_CON_VENTANA:
             continue
         copia = dict(elemento)
         copia["inputKind"] = clase
@@ -213,7 +211,7 @@ def ventanas(cliente, escena, parada=None, dormir=None, reloj=None):
     if not _sonda_en_lista(cliente, parada):
         cliente.pedir("CreateInput", {"sceneName": escena,
                                       "inputName": NOMBRE_SONDA,
-                                      "inputKind": "window_capture",
+                                      "inputKind": tipos_obs.VENTANA,
                                       "sceneItemEnabled": False},
                       parada=parada)
     try:
@@ -247,7 +245,7 @@ def usar_ventana(cliente, escena, item_value, parada=None, nombre="") -> str:
     if captura is not None:
         nombre = captura.get("sourceName", "")
         ajustes = {"window": item_value, "overlay": True}
-        if captura.get("inputKind", "") == "game_capture":
+        if captura.get("inputKind", "") == tipos_obs.JUEGO:
             ajustes["capture_mode"] = "window"
         cliente.pedir("SetInputSettings",
                       {"inputName": nombre, "inputSettings": ajustes},
@@ -262,7 +260,7 @@ def usar_ventana(cliente, escena, item_value, parada=None, nombre="") -> str:
     nombre = nombre or _nombre_nuevo(cliente, parada)
     respuesta = cliente.pedir(
         "CreateInput", {"sceneName": escena, "inputName": nombre,
-                        "inputKind": "window_capture",
+                        "inputKind": tipos_obs.VENTANA,
                         "inputSettings": {"window": item_value},
                         "sceneItemEnabled": True}, parada=parada)
     identificador = (respuesta.get("responseData", {}) or {}).get(

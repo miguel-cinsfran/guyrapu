@@ -15,7 +15,7 @@ import time
 
 from guyrapu.core import diagnostico, esperas, ventana_al_frente
 from guyrapu.core.tiempo import TiempoDeFunciones
-from guyrapu.obs import seguir_ventana
+from guyrapu.obs import seguir_ventana, tipos_obs
 from guyrapu.obs.obs_panel import GestorPanelObs
 
 INTERVALO_SEGUIMIENTO = 1.0
@@ -118,8 +118,8 @@ class SeguidorVentana:
 
     def _fuentes(self, gestor, escena):
         elementos = gestor.elementos(escena, self._parada)
-        ventana = self._primera(elementos, "window_capture")
-        pantalla = self._primera(elementos, "monitor_capture")
+        ventana = self._primera(elementos, tipos_obs.VENTANA)
+        pantalla = self._primera(elementos, tipos_obs.PANTALLA)
         return ventana, pantalla
 
     @staticmethod

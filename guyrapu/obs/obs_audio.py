@@ -5,6 +5,7 @@
 import unicodedata
 
 from guyrapu.core.idioma import N_, _
+from guyrapu.obs import tipos_obs
 
 
 def _contiene_microfono(nombre: str) -> bool:
@@ -32,7 +33,7 @@ def elegir_microfono(entradas, preferido: str, especial: str = "") -> str:
     for candidato in (preferido, especial):
         if candidato in nombres:
             return candidato
-    return next((n for n, t in entradas if t == "wasapi_input_capture"),
+    return next((n for n, t in entradas if t == tipos_obs.MICROFONO),
                 next((n for n, u in entradas if _contiene_microfono(n)), ""))
 
 

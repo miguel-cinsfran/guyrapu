@@ -6,12 +6,8 @@ from __future__ import annotations
 
 from guyrapu.obs import chat_en_video
 from guyrapu.obs import disenos_escena
-from guyrapu.obs import fuente_chat
+from guyrapu.obs import fuente_chat, tipos_obs
 
-_TIPO_CAMARA = "dshow_input"
-_TIPOS_CAPTURA = ("game_capture", "monitor_capture", "window_capture")
-_TIPOS_AUDIO = ("wasapi_input_capture", "wasapi_output_capture",
-                "wasapi_process_output_capture")
 _ORDEN_TIPOS = {"captura": 0, "otra": 1, "camara": 2, "chat": 3}
 
 
@@ -42,7 +38,7 @@ def fuentes_y_lienzo(gestor, escena):
 def _leer(gestor, escena, nombres_chat):
     elementos = [
         elemento for elemento in gestor.elementos(escena)
-        if elemento.get("inputKind") not in _TIPOS_AUDIO]
+        if elemento.get("inputKind") not in tipos_obs.AUDIOS]
     pares = [(_fuente(elemento, nombres_chat),
               elemento.get("sceneItemEnabled", True))
              for elemento in elementos]
@@ -65,9 +61,9 @@ def _tipo(elemento, nombres_chat):
     if elemento.get("sourceName") in nombres_chat:
         return "chat"
     clase = elemento.get("inputKind")
-    if clase in _TIPOS_CAPTURA:
+    if clase in tipos_obs.CAPTURAS:
         return "captura"
-    if clase == _TIPO_CAMARA:
+    if clase == tipos_obs.CAMARA:
         return "camara"
     return "otra"
 

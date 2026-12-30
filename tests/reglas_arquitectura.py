@@ -53,6 +53,7 @@ from tests.reglas_detectores import (
 )
 from tests.reglas_plataformas import detectar_ids_de_plataforma
 from tests.reglas_sonido import detectar_avisar, detectar_avisar_error
+from guyrapu.obs import tipos_obs
 
 
 @dataclass(frozen=True)
@@ -181,6 +182,20 @@ def detectar_mcp_sin_wx(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
         elif (isinstance(nodo, ast.ImportFrom)
               and (nodo.module or "").startswith("wx")):
             hallazgos.append(Hallazgo(archivo, nodo.lineno))
+    return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
+
+
+def detectar_tipos_de_obs(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
+    """El nombre de cada tipo de fuente de OBS solo vive en tipos_obs.py."""
+    if archivo == "guyrapu/obs/tipos_obs.py":
+        return []
+    hallazgos = [
+        Hallazgo(archivo, nodo.lineno)
+        for nodo in ast.walk(arbol)
+        if isinstance(nodo, ast.Constant)
+        and isinstance(nodo.value, str)
+        and tipos_obs.es_tipo(nodo.value)
+    ]
     return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
 
 
@@ -475,6 +490,14 @@ REGLAS = (
         prohibido="wx.TextEntryDialog y wx.SingleChoiceDialog no se usan en guyrapu/: usar pedir_texto y elegir_de_lista",
         detectar=detectar_dialogos_de_entrada,
         pendientes={},
+        ambito=_paquete,
+    ),
+    Regla(
+        id="R30",
+        prohibido="el nombre de un tipo de fuente de OBS solo se escribe en guyrapu/obs/tipos_obs.py",
+        detectar=detectar_tipos_de_obs,
+        pendientes={},
+        duenos=("guyrapu/obs/tipos_obs.py",),
         ambito=_paquete,
     ),
 )

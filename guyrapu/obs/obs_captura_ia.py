@@ -16,15 +16,12 @@ from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
 from guyrapu.obs import luz_imagen
 from guyrapu.obs import obs_prevuelo
+from guyrapu.obs import tipos_obs
 
 
 logger = diagnostico.obtener_logger(__name__)
 
-_TIPOS_SIN_IMAGEN = ("wasapi_input_capture", "wasapi_output_capture",
-                     "wasapi_process_output_capture")
-
-TIPOS_CAPTURA = ("monitor_capture", "window_capture", "game_capture",
-                 "dshow_input")
+TIPOS_CAPTURA = tipos_obs.CAPTURAS_Y_CAMARA
 
 
 class CapturaFallida(Exception):
@@ -56,14 +53,14 @@ def sin_elegir(clase, ajustes) -> bool:
     defecto, así que lo ausente cuenta como vacío.
     """
     ajustes = ajustes or {}
-    if clase == "monitor_capture":
+    if clase == tipos_obs.PANTALLA:
         return ajustes.get("monitor_id", "") in ("", "DUMMY", None)
-    if clase == "window_capture":
+    if clase == tipos_obs.VENTANA:
         return not (ajustes.get("window") or "")
-    if clase == "game_capture":
+    if clase == tipos_obs.JUEGO:
         return (ajustes.get("capture_mode") == "window"
                 and not (ajustes.get("window") or ""))
-    if clase == "dshow_input":
+    if clase == tipos_obs.CAMARA:
         return not (ajustes.get("video_device_id") or "")
     return False
 
@@ -115,7 +112,7 @@ def _opcion_elemento(elemento, por_nombre):
     if ancho <= 0 or alto <= 0:
         return None
     clase = por_nombre.get(nombre, "") or ""
-    if clase in _TIPOS_SIN_IMAGEN:
+    if clase in tipos_obs.AUDIOS:
         return None
     tipo = obs_prevuelo._TIPOS.get(clase, "")
     if tipo:

@@ -14,6 +14,7 @@ from guyrapu.interaction import zonas
 from guyrapu.obs import estilos_aviso, fondo_tarjeta, fuentes_windows
 from guyrapu.obs import luz_imagen
 from guyrapu.obs import obs_cliente
+from guyrapu.obs import tipos_obs
 from guyrapu.obs.fondo_guardado import borrar, guardar_fondo
 
 # Fijos, sin traducir: son identificadores dentro de OBS.
@@ -136,8 +137,8 @@ class EscenaGuyrapu:
         entradas = {entrada.get("inputName", "") for entrada in
                     self._pedir("GetInputList",
                                 parada=parada).get("inputs", ())}
-        for nombre, tipo in ((FONDO, "image_source"),
-                             (TEXTO, "text_gdiplus_v3")):
+        for nombre, tipo in ((FONDO, tipos_obs.IMAGEN),
+                             (TEXTO, tipos_obs.texto_versionado(3))):
             if nombre not in entradas:
                 self._pedir("CreateInput", {
                     "sceneName": TARJETA, "inputName": nombre,

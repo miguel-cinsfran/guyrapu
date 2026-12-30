@@ -13,6 +13,7 @@ import os
 from dataclasses import dataclass
 
 from guyrapu.core.idioma import N_, _
+from guyrapu.obs import tipos_obs
 
 
 @dataclass(frozen=True)
@@ -27,39 +28,31 @@ class TipoFuente:
 # El orden es el del menú Agregar fuente.
 CATALOGO = (
     TipoFuente("camara", N_("&Cámara…"), N_("Cámara"),
-               "dshow_input", "camara"),
+               tipos_obs.CAMARA, "camara"),
     TipoFuente("pantalla", N_("Captura de &pantalla…"),
-               N_("Captura de pantalla"), "monitor_capture", "ajustada"),
+               N_("Captura de pantalla"), tipos_obs.PANTALLA, "ajustada"),
     TipoFuente("ventana", N_("Captura de &ventana…"),
-               N_("Captura de ventana"), "window_capture", "ventana"),
+               N_("Captura de ventana"), tipos_obs.VENTANA, "ventana"),
     TipoFuente("juego", N_("Captura de &juego…"),
-               N_("Captura de juego"), "game_capture", "ajustada"),
+               N_("Captura de juego"), tipos_obs.JUEGO, "ajustada"),
     TipoFuente("imagen", N_("&Imagen…"), N_("Imagen"),
-               "image_source", "ajustada"),
+               tipos_obs.IMAGEN, "ajustada"),
     TipoFuente("multimedia", N_("&Archivo multimedia…"),
-               N_("Archivo multimedia"), "ffmpeg_source", "ajustada"),
+               N_("Archivo multimedia"), tipos_obs.VIDEO, "ajustada"),
     TipoFuente("pagina", N_("Página &web…"), N_("Página web"),
-               "browser_source", "ajustada"),
+               tipos_obs.NAVEGADOR, "ajustada"),
     TipoFuente("texto", N_("&Texto…"), N_("Texto"),
-               "text_gdiplus", "texto"),
+               tipos_obs.TEXTO, "texto"),
     TipoFuente("chat", N_("C&hat en el vídeo…"), N_("Chat en el vídeo"),
-               "browser_source", "chat"),
+               tipos_obs.NAVEGADOR, "chat"),
     TipoFuente("otra_escena", N_("&Fuente de otra escena…"), "",
                "", "otra_escena"),
 )
 
 # Los tipos legibles que pone `obs_prevuelo` en las filas de la escena.
-TIPOS_CAPTURA = (N_("captura de ventana"), N_("captura de juego"))
-
-_TIPOS_OBS = {
-    "dshow_input": "camara",
-    "monitor_capture": "pantalla",
-    "window_capture": "ventana",
-    "game_capture": "juego",
-    "image_source": "imagen",
-    "ffmpeg_source": "multimedia",
-    "browser_source": "pagina",
-}
+TIPOS_CAPTURA = tuple(
+    tipos_obs.de_nombre(nombre).etiqueta
+    for nombre in tipos_obs.CAPTURAS_CON_VENTANA)
 
 
 def por_clave(clave):
@@ -89,17 +82,18 @@ def nombre_propuesto(tipo, ocupados) -> str:
 def tipo_de_texto(tipos) -> str:
     """El tipo de texto versionado que trae OBS, o su base si no hay."""
     for tipo in tipos or ():
-        if tipo == "text_gdiplus" or str(tipo).startswith("text_gdiplus_v"):
+        if tipos_obs.es_texto(tipo):
             return tipo
-    return "text_gdiplus"
+    return tipos_obs.TEXTO
 
 
 def clave_de_obs(tipo_obs) -> str:
     """La clave de Guyrapu para un `inputKind` de OBS, o vacío si es ajeno."""
     texto = str(tipo_obs or "")
-    if texto == "text_gdiplus" or texto.startswith("text_gdiplus_v"):
+    if tipos_obs.es_texto(texto):
         return "texto"
-    return _TIPOS_OBS.get(texto, "")
+    tipo = tipos_obs.de_nombre(texto)
+    return tipo.clave if tipo is not None else ""
 
 
 def hay_captura(filas) -> bool:

@@ -11,8 +11,9 @@ OBS solo ofrece el predeterminado del sistema.
 from __future__ import annotations
 
 from guyrapu.core.idioma import N_, _
+from guyrapu.obs import tipos_obs
 
-TIPO_SALIDA = "wasapi_output_capture"
+TIPO_SALIDA = tipos_obs.ESCRITORIO
 NOMBRE_POR_DEFECTO = N_("Por defecto")
 VALOR_POR_DEFECTO = "default"
 

@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from guyrapu.core.idioma import _
-from guyrapu.obs import obs_cliente
+from guyrapu.obs import obs_cliente, tipos_obs
 from guyrapu.obs.transformar_fuente import (
     limpiar_transformacion, nombre_de_copia)
 
@@ -50,7 +50,7 @@ def duplicar(gestor, escena, fuente, tipo="", parada=None, *,
     if entrada is None:
         raise obs_cliente.ObsError(
             obs_cliente.mensaje_de_fallo_obs("not found"))
-    if entrada.get("inputKind") == "dshow_input":
+    if entrada.get("inputKind") == tipos_obs.CAMARA:
         raise NoSePuedeDuplicar(
             motivo_para_no_duplicar(fuente, _("cámara"), nombres_chat))
     elemento = _elemento(gestor, escena, fuente, parada)

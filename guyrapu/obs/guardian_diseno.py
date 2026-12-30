@@ -18,13 +18,12 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.core.tiempo import TiempoDeFunciones
 from guyrapu.obs import (
     aplicar_diseno, disenos_escena, disenos_fabrica, guardia_diseno,
-    ultimo_diseno)
+    tipos_obs, ultimo_diseno)
 from guyrapu.obs.obs_panel import GestorPanelObs
 
 INTERVALO_GUARDIA = 1.0
 VECES_FRENO = 3
 VENTANA_FRENO = 30.0
-_TIPOS_RECORTE = ("window_capture", "monitor_capture")
 FRASE_DISPUTA = N_(
     "Otra aplicación mueve las fuentes de la escena {escena}. Se dejó de "
     "mantener su diseño hasta que se vuelva a aplicar.")
@@ -142,7 +141,7 @@ class GuardianDiseno:
         if not self._seguir_ventana():
             return ()
         return {elemento.get("sourceName") for elemento in elementos
-                if elemento.get("inputKind") in _TIPOS_RECORTE}
+                if elemento.get("inputKind") in tipos_obs.CAPTURAS_RECORTABLES}
 
     def _cerrar_gestor(self, logger, gestor):
         try:

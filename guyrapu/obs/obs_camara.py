@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
-from guyrapu.obs import obs_captura_ia
+from guyrapu.obs import obs_captura_ia, tipos_obs
 
 
 logger = diagnostico.obtener_logger(__name__)
@@ -92,7 +92,7 @@ def _buscar_en(elementos, cliente, por_nombre, nombre, nivel, acumulado,
         visible = bool(elemento.get("sceneItemEnabled", True))
         signo = acumulado * _factor_espejo(elemento)
         es_camara = (fuente == nombre if nombre
-                     else por_nombre.get(fuente, "") == "dshow_input")
+                     else por_nombre.get(fuente, "") == tipos_obs.CAMARA)
         if es_camara:
             if not visible and not incluir_oculta:
                 continue
@@ -120,7 +120,7 @@ def fuentes_video(cliente, parada=None) -> tuple:
         cliente, "GetInputList", parada=parada).get("inputs", ()) or ()
     return tuple(entrada.get("inputName", "")
                  for entrada in entradas
-                 if entrada.get("inputKind", "") == "dshow_input"
+                 if entrada.get("inputKind", "") == tipos_obs.CAMARA
                  and entrada.get("inputName", ""))
 
 
@@ -148,7 +148,7 @@ def buscar_camara(cliente, nombre="", parada=None) -> CamaraObs:
                 _("La fuente {nombre} no está en la escena actual.").format(
                     nombre=nombre))
         return hallada
-    if "dshow_input" not in por_nombre.values():
+    if tipos_obs.CAMARA not in por_nombre.values():
         raise CamaraNoEncontrada(_("No hay ninguna cámara en OBS."))
     hallada = _buscar_en(elementos, cliente, por_nombre, "", 1, 1.0,
                          parada, contenedor=escena)
@@ -180,7 +180,7 @@ def elemento_camara(cliente, nombre="", parada=None) -> ElementoCamara:
     Las escenas y grupos que la contienen sí tienen que estar visibles.
     """
     escena, por_nombre, elementos = _datos_de_escena(cliente, parada)
-    if not nombre and "dshow_input" not in por_nombre.values():
+    if not nombre and tipos_obs.CAMARA not in por_nombre.values():
         raise CamaraNoEncontrada(_("No hay ninguna cámara en OBS."))
     hallada = _buscar_en(elementos, cliente, por_nombre, nombre, 1, 1.0,
                          parada, contenedor=escena, incluir_oculta=True)

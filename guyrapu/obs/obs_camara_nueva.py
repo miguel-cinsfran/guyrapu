@@ -11,7 +11,8 @@ from __future__ import annotations
 from guyrapu.core import esperas
 from guyrapu.core.idioma import N_, _
 from guyrapu.core.tiempo import resolver_tiempo
-from guyrapu.obs import obs_cliente, obs_disposicion, obs_panel, tipos_fuente
+from guyrapu.obs import (obs_cliente, obs_disposicion, obs_panel, tipos_fuente,
+                         tipos_obs)
 
 
 NOMBRE_CAMARA = N_("Cámara")
@@ -94,7 +95,7 @@ def camaras_disponibles(cliente, escena, parada=None, dormir=None,
     if not _sonda_en_lista(cliente, parada):
         cliente.pedir("CreateInput", {"sceneName": escena,
                                       "inputName": NOMBRE_SONDA,
-                                      "inputKind": "dshow_input",
+                                      "inputKind": tipos_obs.CAMARA,
                                       "sceneItemEnabled": False},
                       parada=parada)
     try:
@@ -119,7 +120,7 @@ def camaras_existentes(cliente, parada=None) -> dict:
     entradas = _datos(cliente, "GetInputList", parada=parada).get(
         "inputs", ()) or ()
     for entrada in entradas:
-        if entrada.get("inputKind", "") != "dshow_input":
+        if entrada.get("inputKind", "") != tipos_obs.CAMARA:
             continue
         nombre = entrada.get("inputName", "")
         if not nombre:
@@ -235,7 +236,7 @@ def agregar(cliente, escena, valor, parada=None, nombre="", oculta=False):
         nombre = _nombre_nuevo(cliente, parada)
     respuesta = cliente.pedir(
         "CreateInput", {"sceneName": escena, "inputName": nombre,
-                        "inputKind": "dshow_input",
+                        "inputKind": tipos_obs.CAMARA,
                         "inputSettings": {"video_device_id": valor},
                         "sceneItemEnabled": not oculta}, parada=parada)
     identificador = (respuesta.get("responseData", {}) or {}).get(

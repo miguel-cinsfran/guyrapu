@@ -15,23 +15,17 @@ from dataclasses import dataclass
 from guyrapu.core import cortina_nvda, diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs.obs_png import imagen_vacia_png
-from guyrapu.obs import escena_gemela, obs_grabacion, revision_escena
+from guyrapu.obs import escena_gemela, obs_grabacion, revision_escena, tipos_obs
 
 logger = diagnostico.obtener_logger(__name__)
 
 
 # Tipo legible por inputKind. Lo que no está acá se muestra tal cual.
 _TIPOS = {
-    "window_capture": N_("captura de ventana"),
-    "game_capture": N_("captura de juego"),
-    "monitor_capture": N_("captura de pantalla"),
-    "dshow_input": N_("cámara"),
-    "browser_source": N_("navegador"),
-    "image_source": N_("imagen"),
-    "ffmpeg_source": N_("vídeo"),
-    "text_gdiplus_v3": N_("texto"),
-    "text_gdiplus": N_("texto"),
-}
+    tipo.nombre_obs: tipo.etiqueta
+    for tipo in tipos_obs.TIPOS if tipo.clave}
+_TIPOS[tipos_obs.texto_versionado(3)] = tipos_obs.de_nombre(
+    tipos_obs.TEXTO).etiqueta
 
 _TIPO_ESCENA = N_("escena")
 
@@ -46,10 +40,6 @@ def tipos_de_entradas(entradas) -> dict:
         clase = entrada.get("inputKind", "") or ""
         tipos[nombre] = _(_TIPOS[clase]) if clase in _TIPOS else ""
     return tipos
-
-
-_MICROFONO = "wasapi_input_capture"
-_ESCRITORIO = "wasapi_output_capture"
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,7 +143,7 @@ def _base_obs(cliente, destino, parada):
 
 
 def _detalle_fuente(cliente, nombre, clase, parada) -> str:
-    if clase in ("window_capture", "game_capture"):
+    if clase in tipos_obs.CAPTURAS_CON_VENTANA:
         try:
             ajustes = _datos(cliente, "GetInputSettings",
                              {"inputName": nombre}, parada).get(
@@ -161,7 +151,7 @@ def _detalle_fuente(cliente, nombre, clase, parada) -> str:
         except Exception:
             ajustes = {}
         return _detalle_ventana(ajustes)
-    if clase == "browser_source":
+    if clase == tipos_obs.NAVEGADOR:
         try:
             ajustes = _datos(cliente, "GetInputSettings",
                              {"inputName": nombre}, parada).get(
@@ -189,8 +179,8 @@ def _fuentes_obs(cliente, elementos, por_nombre, escenas, parada) -> list:
             tipo = ""
         fuentes.append(Fuente(nombre, tipo,
                               _detalle_fuente(cliente, nombre, clase, parada)
-                              if clase in ("window_capture", "game_capture",
-                                           "browser_source") else "",
+                              if clase in tipos_obs.CAPTURAS_CON_VENTANA
+                              or clase == tipos_obs.NAVEGADOR else "",
                               visible))
     return fuentes
 
@@ -200,7 +190,7 @@ def _audio_obs(cliente, entradas, parada) -> list:
     for entrada in entradas:
         clase = entrada.get("inputKind", "")
         nombre = entrada.get("inputName", "")
-        if clase not in (_MICROFONO, _ESCRITORIO) or not nombre:
+        if clase not in (tipos_obs.MICROFONO, tipos_obs.ESCRITORIO) or not nombre:
             continue
         try:
             silenciada = bool(_datos(cliente, "GetInputMute",
@@ -209,7 +199,7 @@ def _audio_obs(cliente, entradas, parada) -> list:
         except Exception:
             continue
         audio.append(EntradaAudio(nombre, silenciada,
-                                  clase == _ESCRITORIO))
+                                  clase == tipos_obs.ESCRITORIO))
     # Micrófonos primero para un orden estable venga como venga de OBS.
     audio.sort(key=lambda entrada: entrada.escritorio)
     return audio
@@ -225,7 +215,7 @@ def _capturas_cortina(cliente, elementos, por_nombre, parada) -> list:
         if not elemento.get("sceneItemEnabled", True):
             continue
         clase = por_nombre.get(nombre, {}).get("inputKind", "") or ""
-        if clase != "monitor_capture":
+        if clase != tipos_obs.PANTALLA:
             continue
         try:
             ajustes = _datos(cliente, "GetInputSettings",

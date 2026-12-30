@@ -18,13 +18,14 @@ from guyrapu.core import diagnostico, esperas
 from guyrapu.core.archivos import en_uso
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (codificadores_obs, escalones_equipo, escenas_obs,
-                         movimiento_prueba, obs_cliente, perfiles_obs)
+                         movimiento_prueba, obs_cliente, perfiles_obs,
+                         tipos_obs)
 
 logger = diagnostico.obtener_logger(__name__)
 
 NOMBRE_ESCENA = N_("Guyrapu prueba del equipo")
 NOMBRE_FUENTE = N_("Guyrapu prueba del equipo (movimiento)")
-TIPO_FUENTE = "browser_source"
+TIPO_FUENTE = tipos_obs.NAVEGADOR
 CALENTAMIENTO = 2.0
 MEDICION = 10.0
 _ESPERA_DETENCION = 10.0

@@ -8,14 +8,14 @@ from urllib.parse import urlsplit
 
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_
-from guyrapu.obs import obs_cliente
+from guyrapu.obs import obs_cliente, tipos_obs
 
 logger = diagnostico.obtener_logger(__name__)
 
 # Traductores: nombre fijo de la fuente en OBS; no se traduce al usarlo.
 NOMBRE_FUENTE = N_("Chat en el vídeo")
 NOMBRE_ANTERIOR = "Chat YTChat"
-TIPO_FUENTE = "browser_source"
+TIPO_FUENTE = tipos_obs.NAVEGADOR
 
 _EQUIPOS_DEL_PANEL = frozenset(("127.0.0.1", "localhost", "::1"))
 _RUTAS_DEL_PANEL = frozenset(("/chat", "/chat/"))

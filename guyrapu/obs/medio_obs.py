@@ -10,7 +10,7 @@ muestra y se reproduce un medio dentro de OBS.
 from __future__ import annotations
 
 from guyrapu.interaction import medios
-from guyrapu.obs import escena_guyrapu, obs_cliente
+from guyrapu.obs import escena_guyrapu, obs_cliente, tipos_obs
 
 # Fijos, sin traducir: son identificadores dentro de OBS.
 IMAGEN, MEDIO = "Guyrapu imagen", "Guyrapu medio"
@@ -83,8 +83,8 @@ class MedioObs:
         lienzo = self._pedir("GetVideoSettings", parada=parada)
         ancho = int(lienzo.get("baseWidth") or 0)
         alto = int(lienzo.get("baseHeight") or 0)
-        imagen = self._asegurar(IMAGEN, "image_source", parada)
-        medio = self._asegurar(MEDIO, "ffmpeg_source", parada)
+        imagen = self._asegurar(IMAGEN, tipos_obs.IMAGEN, parada)
+        medio = self._asegurar(MEDIO, tipos_obs.VIDEO, parada)
         if tipo == "imagen":
             self._pedir("SetInputSettings", {
                 "inputName": IMAGEN,

@@ -14,7 +14,7 @@ import json
 from pathlib import Path
 
 from guyrapu.core import diagnostico, paths
-from guyrapu.obs import perfil_en_disco
+from guyrapu.obs import ajustes_perfil, perfil_en_disco
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -30,7 +30,7 @@ CODIFICADOR_POR_ID = {
     "h264_texture_amf": "amd",
     "amd_amf_h264": "amd",
 }
-PRIORIDAD = ("nvenc", "qsv", "amd", "x264")
+PRIORIDAD = ajustes_perfil.PRIORIDAD_CODIFICADORES
 _INICIO_VIDEO = "Video" + " Encoders:"
 _FIN_VIDEO = "Audio" + " Encoders:"
 
