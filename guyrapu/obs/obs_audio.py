@@ -120,7 +120,7 @@ def frase_microfono(fuente: str, silenciado: bool, dispositivo: str = "",
 # el 23/10: un micrófono prendido sin hablar sobresale con pico de 0,049.
 UMBRAL_SENAL = 0.0001
 
-TEXTO_SIN_SENAL = N_("El micrófono no recibe sonido. Revisa cuál está "
+TEXTO_SIN_SENAL = N_("El micrófono no recibe sonido. Comprueba cuál está "
                      "elegido en Windows o en OBS.")
 
 

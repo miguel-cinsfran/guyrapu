@@ -8600,7 +8600,9 @@ msgid "OBS no tiene ninguna fuente de audio"
 msgstr "OBS has no audio source"
 
 #: guyrapu/obs/obs_audio.py
-msgid "El micrófono no recibe sonido. Revisa cuál está elegido en Windows o en OBS."
+msgid ""
+"El micrófono no recibe sonido. Comprueba cuál está elegido en Windows o en "
+"OBS."
 msgstr ""
 "The microphone is getting no sound. Check which one is chosen in Windows or"
 " in OBS."

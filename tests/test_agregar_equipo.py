@@ -21,7 +21,7 @@ FRASE_MICROFONO = (
     "acceso en Configuración de Windows, Privacidad, Micrófono, y vuelve a "
     "intentarlo.")
 SIN_SENAL = (
-    "El micrófono no recibe sonido. Revisa cuál está elegido en Windows o en "
+    "El micrófono no recibe sonido. Comprueba cuál está elegido en Windows o en "
     "OBS.")
 SILENCIADO = "El micrófono está silenciado en OBS."
 RECIBE = "El micrófono recibe sonido."

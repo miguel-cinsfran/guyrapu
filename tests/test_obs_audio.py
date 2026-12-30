@@ -8,7 +8,7 @@ from guyrapu.core.idioma import _
 from guyrapu.obs import obs_audio
 from guyrapu.obs.obs_audio import elegir_microfono, frase_microfono, nombre_corto
 
-TEXTO_SIN_SENAL = ("El micrófono no recibe sonido. Revisa cuál está elegido "
+TEXTO_SIN_SENAL = ("El micrófono no recibe sonido. Comprueba cuál está elegido "
                    "en Windows o en OBS.")
 
 

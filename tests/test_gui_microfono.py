@@ -304,7 +304,7 @@ class TestTextoDeMedicion(unittest.TestCase):
                                return_value="Allow"):
             self.assertEqual(
                 gui_microfono.texto_de_medicion(False),
-                "El micrófono no recibe sonido. Revisa cuál está elegido en "
+                "El micrófono no recibe sonido. Comprueba cuál está elegido en "
                 "Windows o en OBS.")
         with mock.patch.object(gui_microfono.permiso_windows, "_leer_valor",
                                side_effect=_bloqueado):
@@ -735,7 +735,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
             orden,
             [("anuncio", "Micrófono cambiado: Micrófono (USB)."),
              ("sonido", "microfono_sin_senal"),
-             ("anuncio", "El micrófono no recibe sonido. Revisa cuál está "
+             ("anuncio", "El micrófono no recibe sonido. Comprueba cuál está "
               "elegido en Windows o en OBS.")])
 
     def test_sin_senal_con_windows_bloqueado_dice_el_motivo_y_suena_igual(

@@ -6,7 +6,7 @@ from unittest import mock
 from guyrapu.ui import gui
 from tests.dobles import HiloInmediato
 
-TEXTO_SIN_SENAL = ("El micrófono no recibe sonido. Revisa cuál está elegido "
+TEXTO_SIN_SENAL = ("El micrófono no recibe sonido. Comprueba cuál está elegido "
                    "en Windows o en OBS.")
 
 
