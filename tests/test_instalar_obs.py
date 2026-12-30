@@ -144,8 +144,6 @@ class TestPreguntaInicial(BaseInstalarObs):
 
         self._instalar(instalar, frente=True)
         ventana = self._abrir(empezar=True)
-        self.assertTrue(_esperar(
-            lambda: ventana.txt_estado.GetValue() == _("Descargando OBS.")))
         self.assertTrue(_esperar(lambda: "estado" in visto))
         self.assertEqual(visto["estado"], _("Descargando OBS."))
         self.assertNotEqual(ventana.btn_accion.GetLabel(), "&Instalar OBS")

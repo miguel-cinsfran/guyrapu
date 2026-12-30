@@ -3307,7 +3307,7 @@ class TestPreferenciasElevenLabs(unittest.TestCase):
         self.assertNotIn("c", letras)
 
     def test_comprobar_clave_con_error_deja_la_voz_habilitada(self):
-        from tests.test_clave_elevenlabs import _HiloInmediato
+        from tests.dobles import HiloInmediato as _HiloInmediato
         from guyrapu.ui import clave_elevenlabs
         from guyrapu.voice import elevenlabs
         dialogo = self._dialogo({"motor": "elevenlabs"})
@@ -3331,7 +3331,7 @@ class TestPreferenciasElevenLabs(unittest.TestCase):
         anunciar.assert_called_once_with("ElevenLabs no reconoce la clave.")
 
     def test_comprobar_clave_con_exito_llena_voces_y_anuncia(self):
-        from tests.test_clave_elevenlabs import _HiloInmediato
+        from tests.dobles import HiloInmediato as _HiloInmediato
         from guyrapu.ui import clave_elevenlabs
         from guyrapu.voice import elevenlabs
         dialogo = self._dialogo({"motor": "elevenlabs"})
