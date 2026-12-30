@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from guyrapu.core import archivos
 from guyrapu.interaction import encuestas_guardadas
 
 
@@ -109,7 +110,7 @@ class TestArchivo(unittest.TestCase):
 
     def test_un_archivo_danado_da_lista_vacia_y_se_registra(self):
         self.ruta.write_text("{esto no es json", encoding="utf-8")
-        with self.assertLogs(encuestas_guardadas.logger,
+        with self.assertLogs(archivos.logger,
                              level="WARNING") as registros:
             self.assertEqual(encuestas_guardadas.cargar(self.ruta), [])
         self.assertTrue(registros.output)
@@ -119,7 +120,7 @@ class TestArchivo(unittest.TestCase):
 
     def test_un_json_que_no_es_lista_se_lee_como_lista_vacia(self):
         self.ruta.write_text('{"pregunta": "¿Qué?"}', encoding="utf-8")
-        with self.assertLogs(encuestas_guardadas.logger, level="WARNING"):
+        with self.assertLogs(archivos.logger, level="WARNING"):
             self.assertEqual(encuestas_guardadas.cargar(self.ruta), [])
 
 

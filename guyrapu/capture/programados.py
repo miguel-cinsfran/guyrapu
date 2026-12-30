@@ -4,11 +4,10 @@
 
 from __future__ import annotations
 
-import json
 import math
 import re
 
-from guyrapu.core import archivos
+from guyrapu.core import archivos, datos_guardados
 from guyrapu.capture import redaccion
 from guyrapu.core.idioma import _, ngettext
 from guyrapu.interaction import contenido, descripcion_disparador
@@ -197,31 +196,12 @@ def describir_proximo(mensajes: list[dict], ahora: float) -> str:
                     minutos).format(minutos=minutos)
 
 
-def _a_bool(valor) -> bool:
-    if isinstance(valor, str):
-        return valor.strip().lower() in ("true", "1", "yes", "si", "sí", "on")
-    return bool(valor)
-
-
 def _normalizar_mensaje(mensaje: dict) -> dict:
-    resultado = dict(VALORES_POR_DEFECTO)
-    resultado.update(mensaje)
     # Un JSON editado a mano puede traer "10" o "true": se fuerzan los tipos
     # conocidos para que el temporizador de la GUI no reviente con un TypeError.
-    for clave, defecto in VALORES_POR_DEFECTO.items():
-        valor = resultado[clave]
-        try:
-            if isinstance(defecto, bool):
-                resultado[clave] = _a_bool(valor)
-            elif isinstance(defecto, int):
-                resultado[clave] = int(float(valor))   # admite "15" y "15.0"
-            elif isinstance(defecto, float):
-                resultado[clave] = float(valor)
-            else:
-                resultado[clave] = "" if valor is None else str(valor)
-        except (TypeError, ValueError):
-            resultado[clave] = defecto
-    resultado["nombre"] = resultado["nombre"].strip() or nombre_del_texto(resultado["texto"])
+    resultado = datos_guardados.forzar_tipos(mensaje, VALORES_POR_DEFECTO)
+    resultado["nombre"] = (resultado["nombre"].strip()
+                           or nombre_del_texto(resultado["texto"]))
     return _acotar_mensaje(resultado)
 
 
@@ -235,15 +215,8 @@ def _acotar_mensaje(mensaje: dict) -> dict:
 
 def cargar(ruta) -> list[dict]:
     """Carga mensajes y devuelve una lista segura aunque el archivo esté roto."""
-    try:
-        with open(ruta, "r", encoding="utf-8") as archivo:
-            datos = json.load(archivo)
-        if not isinstance(datos, list):
-            return []
-        return [_normalizar_mensaje(mensaje) for mensaje in datos
-                if isinstance(mensaje, dict)]
-    except Exception:
-        return []
+    return [_normalizar_mensaje(mensaje)
+            for mensaje in datos_guardados.leer_lista(ruta)]
 
 
 def guardar(ruta, mensajes: list[dict]) -> None:

@@ -9,10 +9,10 @@ contraste y fuente.
 
 from __future__ import annotations
 
-import json
 import re
+from pathlib import Path
 
-from guyrapu.core import archivos
+from guyrapu.core import archivos, datos_guardados
 from guyrapu.core.idioma import _, N_
 from guyrapu.interaction.animacion import ENTRADAS, SALIDAS
 from guyrapu.obs.overlay_datos import relacion_de_contraste
@@ -266,30 +266,10 @@ def validar_estilo(estilo: dict, otros) -> str:
     return ""
 
 
-def _a_bool(valor) -> bool:
-    if isinstance(valor, str):
-        return valor.strip().lower() in ("true", "1", "yes", "si", "sí", "on")
-    return bool(valor)
-
-
 def _normalizar_estilo(estilo: dict) -> dict:
-    resultado = dict(_DEFECTOS)
-    resultado.update(estilo)
     # Un JSON editado a mano puede traer "true" o "6.5": se fuerzan los tipos
     # de las claves conocidas para que la ventana no reviente al usarlas.
-    for clave, defecto in _DEFECTOS.items():
-        valor = resultado[clave]
-        try:
-            if isinstance(defecto, bool):
-                resultado[clave] = _a_bool(valor)
-            elif isinstance(defecto, int):
-                resultado[clave] = int(float(valor))
-            elif isinstance(defecto, float):
-                resultado[clave] = float(valor)
-            else:
-                resultado[clave] = "" if valor is None else str(valor)
-        except (TypeError, ValueError):
-            resultado[clave] = defecto
+    resultado = datos_guardados.forzar_tipos(estilo, _DEFECTOS)
     for clave in ("ms_entrada", "ms_salida"):
         resultado[clave] = min(1000, max(100, resultado[clave]))
     if resultado["entrada"] not in _CLAVES_ENTRADA:
@@ -301,12 +281,13 @@ def _normalizar_estilo(estilo: dict) -> dict:
     return resultado
 
 
+_FALTA = object()
+
+
 def _leer_datos(ruta) -> tuple[list, dict]:
     """Lee el archivo en sus dos formas: la vieja lista o el diccionario nuevo."""
-    try:
-        with open(ruta, "r", encoding="utf-8") as archivo:
-            datos = json.load(archivo)
-    except Exception:
+    datos = archivos.leer_json(ruta, _FALTA)
+    if datos is _FALTA:
         return [], {}
     if isinstance(datos, list):
         return datos, {}
@@ -315,6 +296,9 @@ def _leer_datos(ruta) -> tuple[list, dict]:
         por_tipo = datos.get("por_tipo")
         return (estilos if isinstance(estilos, list) else [],
                 por_tipo if isinstance(por_tipo, dict) else {})
+    archivos.logger.warning(
+        "No se pudo leer %s (se usan datos vacíos): no es una lista ni un "
+        "objeto", Path(ruta).name)
     return [], {}
 
 

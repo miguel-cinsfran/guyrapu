@@ -8,9 +8,7 @@ tapan y cuándo un texto es casi todo símbolos.
 
 from __future__ import annotations
 
-import json
-
-from guyrapu.core import archivos
+from guyrapu.core import archivos, datos_guardados
 from guyrapu.interaction.texto import normalizar
 
 TAPADO = "***"
@@ -20,15 +18,9 @@ PROPORCION_SIMBOLOS = 0.6
 
 def cargar(ruta) -> list[str]:
     """Carga las palabras y devuelve una lista aunque el archivo esté roto."""
-    try:
-        with open(ruta, "r", encoding="utf-8") as archivo:
-            datos = json.load(archivo)
-        if not isinstance(datos, list):
-            return []
-        return [str(palabra).strip() for palabra in datos
-                if str(palabra).strip()]
-    except Exception:
-        return []
+    return [str(palabra).strip()
+            for palabra in datos_guardados.leer_valores(ruta)
+            if str(palabra).strip()]
 
 
 def guardar(ruta, palabras) -> None:

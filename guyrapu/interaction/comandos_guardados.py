@@ -8,9 +8,7 @@ y cómo se pasa de y a `Comando`.
 
 from __future__ import annotations
 
-import json
-
-from guyrapu.core import archivos
+from guyrapu.core import archivos, datos_guardados
 from guyrapu.core.idioma import idioma_actual
 from guyrapu.interaction.comandos import (
     DESTINOS, ESPECIAL_LISTA, ESPECIALES, PERMISOS, UBICACIONES, Comando,
@@ -33,70 +31,55 @@ DEFECTOS = {
 }
 
 
-def _texto(valor) -> str:
-    return "" if valor is None else str(valor)
-
-
-def _a_bool(valor) -> bool:
-    if isinstance(valor, str):
-        return valor.strip().lower() in ("true", "1", "yes", "si", "sí", "on")
-    return bool(valor)
-
-
 def _lista(valor, separar) -> tuple[str, ...]:
     if isinstance(valor, (list, tuple)):
         return tuple(str(parte).strip() for parte in valor
                      if str(parte).strip())
-    return separar(_texto(valor))
-
-
-def _numero(valor, defecto, tipo):
-    try:
-        return tipo(float(valor))
-    except (TypeError, ValueError):
-        return defecto
-
-
-def _elegido(valor, validos, defecto) -> str:
-    texto = _texto(valor).strip()
-    return texto if texto in validos else defecto
+    return separar(datos_guardados.texto(valor))
 
 
 def _especial(datos: dict) -> str:
     """El tipo especial, con el campo `lista` de los archivos anteriores."""
-    especial = _elegido(datos.get("especial"), ESPECIALES, "")
+    especial = datos_guardados.elegido(
+        datos.get("especial"), ESPECIALES, "")
     if especial:
         return especial
-    return ESPECIAL_LISTA if _a_bool(datos.get("lista", False)) else ""
+    return (ESPECIAL_LISTA
+            if datos_guardados.si_o_no(datos.get("lista", False)) else "")
 
 
 def _estilo(datos: dict) -> str:
     """El estilo elegido, que puede ser el vacío, o Clásico si falta el dato."""
     if "estilo" not in datos:
         return "clasico"
-    return _texto(datos.get("estilo")).strip()
+    return datos_guardados.texto_limpio(datos.get("estilo"))
 
 
 def a_comando(datos: dict) -> Comando:
     """Convierte los datos guardados en un `Comando` seguro de usar."""
     datos = datos if isinstance(datos, dict) else {}
     return Comando(
-        nombre=_texto(datos.get("nombre")),
+        nombre=datos_guardados.texto(datos.get("nombre")),
         alias=_lista(datos.get("alias"), separar_alias),
-        respuesta=_texto(datos.get("respuesta")),
-        medio=_texto(datos.get("medio")),
-        destino=_elegido(datos.get("destino"), DESTINOS, "video"),
-        permiso=_elegido(datos.get("permiso"), PERMISOS, "todos"),
+        respuesta=datos_guardados.texto(datos.get("respuesta")),
+        medio=datos_guardados.texto(datos.get("medio")),
+        destino=datos_guardados.elegido(
+            datos.get("destino"), DESTINOS, "video"),
+        permiso=datos_guardados.elegido(
+            datos.get("permiso"), PERMISOS, "todos"),
         nombres=_lista(datos.get("nombres"), separar_nombres),
-        espera_general=_numero(datos.get("espera_general"), 5.0, float),
-        espera_persona=_numero(datos.get("espera_persona"), 30.0, float),
-        activo=_a_bool(datos.get("activo", True)),
+        espera_general=datos_guardados.numero(
+            datos.get("espera_general"), 5.0, float),
+        espera_persona=datos_guardados.numero(
+            datos.get("espera_persona"), 30.0, float),
+        activo=datos_guardados.si_o_no(datos.get("activo", True)),
         estilo=_estilo(datos),
-        segundos=_numero(datos.get("segundos"), 8, int),
+        segundos=datos_guardados.numero(datos.get("segundos"), 8, int),
         especial=_especial(datos),
-        en_lista=_a_bool(datos.get("en_lista", True)),
-        ubicacion=_elegido(datos.get("ubicacion"), UBICACIONES, "principio"),
-        atajo=_numero(datos.get("atajo"), 0, int),
+        en_lista=datos_guardados.si_o_no(datos.get("en_lista", True)),
+        ubicacion=datos_guardados.elegido(
+            datos.get("ubicacion"), UBICACIONES, "principio"),
+        atajo=datos_guardados.numero(datos.get("atajo"), 0, int),
     )
 
 
@@ -129,15 +112,8 @@ def normalizar(datos: dict) -> dict:
 
 def cargar(ruta) -> list[dict]:
     """Carga los comandos y devuelve siempre una colección con su lista."""
-    try:
-        with open(ruta, "r", encoding="utf-8") as archivo:
-            datos = json.load(archivo)
-    except Exception:
-        datos = None
-    if not isinstance(datos, list):
-        datos = []
-    convertidos = [a_comando(comando) for comando in datos
-                   if isinstance(comando, dict)]
+    convertidos = [a_comando(comando)
+                   for comando in datos_guardados.leer_lista(ruta)]
     return [desde_comando(comando) for comando in asegurar_especiales(
         convertidos, idioma_actual())]
 

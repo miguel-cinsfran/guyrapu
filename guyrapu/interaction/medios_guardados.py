@@ -8,51 +8,33 @@ cómo se copian, renombran y borran los archivos de la biblioteca.
 
 from __future__ import annotations
 
-import json
-import math
 import shutil
 import unicodedata
 from pathlib import Path
 
-from guyrapu.core import archivos, diagnostico
+from guyrapu.core import archivos, datos_guardados
 from guyrapu.interaction import medios
 from guyrapu.music import sonoridad
-
-logger = diagnostico.obtener_logger(__name__)
 
 VOLUMEN_POR_DEFECTO = 100
 
 
-def _texto(valor) -> str:
-    return "" if valor is None else str(valor).strip()
-
-
 def _duracion(valor) -> int:
-    try:
-        numero = int(float(valor))
-    except (TypeError, ValueError):
-        return 0
-    return max(0, numero)
+    return max(0, datos_guardados.numero(valor, 0, int))
 
 
 def _volumen(valor) -> int:
     if isinstance(valor, bool):
         return VOLUMEN_POR_DEFECTO
-    try:
-        numero = int(float(valor))
-    except (TypeError, ValueError, OverflowError):
-        return VOLUMEN_POR_DEFECTO
+    numero = datos_guardados.numero(valor, VOLUMEN_POR_DEFECTO, int)
     return max(0, min(sonoridad.VOLUMEN_MAXIMO_VLC, numero))
 
 
 def _ganancia(valor):
     if isinstance(valor, bool):
         return None
-    try:
-        numero = float(valor)
-    except (TypeError, ValueError):
-        return None
-    if not math.isfinite(numero):
+    numero = datos_guardados.numero(valor, None, float)
+    if numero is None:
         return None
     return max(sonoridad.GANANCIA_MINIMA_DB,
                min(sonoridad.GANANCIA_MAXIMA_DB, numero))
@@ -61,14 +43,16 @@ def _ganancia(valor):
 def normalizar(datos: dict) -> dict:
     """Los datos de un medio tal como se guardan, con los tipos forzados."""
     datos = datos if isinstance(datos, dict) else {}
-    archivo = Path(_texto(datos.get("archivo"))).name
-    nombre = _texto(datos.get("nombre")) or Path(archivo).stem
-    tipo = _texto(datos.get("tipo"))
-    if tipo not in medios.CLAVES:
-        tipo = medios.tipo_de(archivo) or ""
+    archivo = Path(datos_guardados.texto_limpio(
+        datos.get("archivo"))).name
+    nombre = (datos_guardados.texto_limpio(datos.get("nombre"))
+              or Path(archivo).stem)
+    tipo = datos_guardados.elegido(
+        datos.get("tipo"), medios.CLAVES, medios.tipo_de(archivo) or "")
     return {
         "nombre": nombre,
-        "descripcion": _texto(datos.get("descripcion")),
+        "descripcion": datos_guardados.texto_limpio(
+            datos.get("descripcion")),
         "tipo": tipo,
         "archivo": archivo,
         "duracion": _duracion(datos.get("duracion")),
@@ -79,7 +63,7 @@ def normalizar(datos: dict) -> dict:
 
 def indice_de_archivo(guardados, archivo) -> int | None:
     """El índice del medio que usa esa copia, o None si ya no está."""
-    nombre = Path(_texto(archivo)).name
+    nombre = Path(datos_guardados.texto_limpio(archivo)).name
     for indice, medio in enumerate(guardados):
         if normalizar(medio)["archivo"] == nombre:
             return indice
@@ -88,21 +72,8 @@ def indice_de_archivo(guardados, archivo) -> int | None:
 
 def cargar(ruta) -> list[dict]:
     """Carga los medios y devuelve una lista aunque el archivo esté roto."""
-    try:
-        with open(ruta, "r", encoding="utf-8") as archivo:
-            datos = json.load(archivo)
-    except FileNotFoundError:
-        return []
-    except Exception as exc:
-        logger.warning("No se pudo leer %s (se usa una lista vacía): %s",
-                       Path(ruta).name, exc)
-        return []
-    if not isinstance(datos, list):
-        logger.warning("No se pudo leer %s (se usa una lista vacía): "
-                       "no es una lista", Path(ruta).name)
-        return []
-    return [normalizar(medio) for medio in datos
-            if isinstance(medio, dict)]
+    return [normalizar(medio)
+            for medio in datos_guardados.leer_lista(ruta)]
 
 
 def guardar(ruta, medios_guardados) -> None:
@@ -203,7 +174,7 @@ def archivo_de(carpeta, medio) -> Path:
 
 def medio_para_video(guardados, carpeta, nombre):
     """El medio con ese nombre listo para la capa del vídeo, o None."""
-    nombre = _texto(nombre)
+    nombre = datos_guardados.texto_limpio(nombre)
     if not nombre:
         return None
     for guardado in guardados:

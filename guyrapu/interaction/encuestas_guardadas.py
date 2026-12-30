@@ -8,28 +8,14 @@ y cómo se pasa de y a sus datos.
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
-from guyrapu.core import archivos, diagnostico
+from guyrapu.core import archivos, datos_guardados
 from guyrapu.core.idioma import _, ngettext
 from guyrapu.interaction.encuestas import MAXIMO_OPCIONES
 
-logger = diagnostico.obtener_logger(__name__)
 
 DESTINOS = ("video", "chat", "ambos")
 DURACION_POR_DEFECTO = 120
 ESTILO_POR_DEFECTO = "clasico"
-
-
-def _texto(valor) -> str:
-    return "" if valor is None else str(valor).strip()
-
-
-def _a_bool(valor) -> bool:
-    if isinstance(valor, str):
-        return valor.strip().lower() in ("true", "1", "yes", "si", "sí", "on")
-    return bool(valor)
 
 
 def _opciones(valor) -> list[str]:
@@ -44,22 +30,18 @@ def _opciones(valor) -> list[str]:
 
 
 def _segundos(valor) -> int:
-    try:
-        numero = int(float(valor))
-    except (TypeError, ValueError):
-        return DURACION_POR_DEFECTO
+    numero = datos_guardados.numero(valor, DURACION_POR_DEFECTO, int)
     return numero if numero > 0 else DURACION_POR_DEFECTO
 
 
 def _destino(valor) -> str:
-    texto = _texto(valor)
-    return texto if texto in DESTINOS else "video"
+    return datos_guardados.elegido(valor, DESTINOS, "video")
 
 
 def _estilo(valor) -> str:
     if valor is None:
         return ESTILO_POR_DEFECTO
-    return _texto(valor)
+    return datos_guardados.texto_limpio(valor)
 
 
 def normalizar(datos: dict) -> dict:
@@ -69,7 +51,8 @@ def normalizar(datos: dict) -> dict:
     combinar lo importado reconocen una encuesta.
     """
     datos = datos if isinstance(datos, dict) else {}
-    pregunta = _texto(datos.get("pregunta")) or _texto(datos.get("nombre"))
+    pregunta = (datos_guardados.texto_limpio(datos.get("pregunta"))
+                or datos_guardados.texto_limpio(datos.get("nombre")))
     return {
         "pregunta": pregunta,
         "nombre": pregunta,
@@ -77,27 +60,14 @@ def normalizar(datos: dict) -> dict:
         "segundos": _segundos(datos.get("segundos")),
         "destino": _destino(datos.get("destino")),
         "estilo": _estilo(datos.get("estilo")),
-        "avisar": _a_bool(datos.get("avisar", True)),
+        "avisar": datos_guardados.si_o_no(datos.get("avisar", True)),
     }
 
 
 def cargar(ruta) -> list[dict]:
     """Carga las encuestas y devuelve una lista aunque el archivo esté roto."""
-    try:
-        with open(ruta, "r", encoding="utf-8") as archivo:
-            datos = json.load(archivo)
-    except FileNotFoundError:
-        return []
-    except Exception as exc:
-        logger.warning("No se pudo leer %s (se usa una lista vacía): %s",
-                       Path(ruta).name, exc)
-        return []
-    if not isinstance(datos, list):
-        logger.warning("No se pudo leer %s (se usa una lista vacía): "
-                       "no es una lista", Path(ruta).name)
-        return []
-    return [normalizar(encuesta) for encuesta in datos
-            if isinstance(encuesta, dict)]
+    return [normalizar(encuesta)
+            for encuesta in datos_guardados.leer_lista(ruta)]
 
 
 def guardar(ruta, encuestas) -> None:
