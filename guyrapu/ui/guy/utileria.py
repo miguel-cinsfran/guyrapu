@@ -334,7 +334,7 @@ def _nubes(a):
         radial(40, -58, 100, "#2C4257", "#2C4257F0", "#2C425700"),
         opacidad=tapa)
     L.elipse(
-        -45.95, 40, 100, 74, 62,
+        -45.95, 40, 100, 74, 74,
         radial(40, 100, 74, "#4A5E70F0", "#4A5E70D0", "#4A5E7000"),
         opacidad=tapa)
     for i, (cual, x, y, e) in enumerate(_NUBES):

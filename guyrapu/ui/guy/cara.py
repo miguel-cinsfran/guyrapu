@@ -27,8 +27,8 @@ def garganta(a):
 
     cs = [
         a.bola(punto(17 + 2 * k, 0, 89 + 7 * k, .95), 10.5 * g),
-        a.bola(punto(21 + k, 0, 78.5 + 4 * k, .5), 8.8 * g),
-        a.bola(punto(22 * a.gordo, 0, 72.5, .2), 5.6 * g),
+        a.bola(punto(21 + k, 0, 81 + 4 * k, .5), 8.6 * g),
+        a.bola(punto(22 * a.gordo, 0, 76.5 - 4 * a.p["garganta"], .2), 5.4 * g),
     ]
     capa = 6 if cs[1][1] > a.ver(a.torso(5, 0, 80))[2] else -6
     formas = [capsula(cs[0][0], cs[1][0]), capsula(cs[1][0], cs[2][0])]
@@ -120,9 +120,10 @@ def ojo(a, lado, abre):
     L = a.lamina
     if a.p["feliz"] > .5 or abre < .16:
         alto = 5.4 if a.p["feliz"] > .5 else -4.2
-        L.elipse(
-            12, ex, ey, rx * 1.10, ry * .98,
-            radial(ex - 1.5, ey - 3, ry * 1.5, PIEL_LUZ, PIEL, PARPADO))
+        if a.desnuda:
+            L.elipse(
+                12, ex, ey, rx * 1.10, ry * .98,
+                radial(ex - 1.5, ey - 3, ry * 1.5, PIEL_LUZ, PIEL, PARPADO))
         L.forma(12.1, [(ex + rx * .92 * t, ey + .8 - alto * (1 - t * t) * .75)
                        for t in (-1, -.7, -.35, 0, .35, .7, 1)], None, OJO_CERRADO, 2.2)
         return
@@ -132,7 +133,8 @@ def ojo(a, lado, abre):
     L.elipse(12.1, ex, ey, rx, ay, radial(ex, ey + 2, max(rx, ay) + 2.4, IRIS, "#5A2C17", OJO))
     L.elipse(12.15, ex, ey, rx * .70, ry * .70, OJO)
     if abre < .9:
-        _parpado(L, ex, ey, rx * 1.12, ry * 1.12, abre)
+        _parpado(L, ex, ey, rx * 1.12, ry * 1.12, abre,
+                 PIEL if a.desnuda else PARPADO)
     if abre > .5:
         g = min(1, ve * 1.4)
         L.elipse(12.2, ex + rx * .32, ey - ry * .36, 2.3 * g, 2.3 * g, PLUMA)
@@ -140,16 +142,16 @@ def ojo(a, lado, abre):
                  opacidad=.45)
 
 
-def _parpado(L, ex, ey, rx, ry, abre):
+def _parpado(L, ex, ey, rx, ry, abre, tono):
     """El párpado baja sobre el ojo entero: entrecerrar no lo achata."""
     corte = max(-.9, min(.9, 2 * abre - 1))
     desde = math.degrees(math.asin(corte))
     arriba = [(ex + rx * coseno(g), ey - ry * seno(g))
               for g in (desde + (180 - 2 * desde) * i / 10 for i in range(11))]
     (x0, y0), (x1, _y) = arriba[-1], arriba[0]
-    borde = [(x0 + (x1 - x0) * t, y0 + ry * .34 * (1 - (2 * t - 1) ** 2))
+    borde = [(x0 + (x1 - x0) * t, y0 - ry * .16 * (1 - (2 * t - 1) ** 2))
              for t in (0, .2, .4, .6, .8, 1)]
-    L.forma(12.25, [*arriba, *borde], PIEL)
+    L.forma(12.25, [*arriba, *borde], tono)
     L.forma(12.26, borde, None, OJO_CERRADO, 1.5)
 
 

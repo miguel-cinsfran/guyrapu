@@ -298,9 +298,11 @@ def plumaje(a):
 
 def patas(a):
     aire = min(1, max(0, a.p["y"] / 8))
+    # En vuelo largo las recoge contra el vientre.
+    recoge = min(1, max(0, (a.p["y"] - 12) / 14))
     for l in (6.5, -6.5):
         arriba = a.p["pata"] if l > 0 else 0
-        pie = mezcla(mezcla((4, l, 1.5), (-4, l, 8), aire),
+        pie = mezcla(mezcla(mezcla((4, l, 1.5), (-4, l, 8), aire), (-9, l * .7, 19), recoge),
                      (12, l + 1, 15), arriba)
         cadera = a.torso(2, l, 22)
         rodilla = mezcla(mezcla(cadera, pie, .55), (cadera[0] - 5, l, 15), .5)

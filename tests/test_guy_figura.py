@@ -7,11 +7,11 @@ import unittest
 from unittest import mock
 
 from guyrapu.ui.guy import (
-    escena, estados, figura, luciernaga, momento, movimiento, plumaje,
+    cara, escena, estados, figura, luciernaga, momento, movimiento, plumaje,
     utileria)
 from guyrapu.ui.guy.ave import (
     Ave, BOCA, IRIS, LENGUA, NARINA, OJO, OJO_CERRADO, PICO, PICO_LUZ,
-    PIEL, PLUMA, REPOSO)
+    PIEL, PIEL_LUZ, PLUMA, REPOSO)
 from guyrapu.ui.guy.cara import FRUTA, FRUTA_OSCURA
 from guyrapu.ui.guy.trazos import Imagen
 
@@ -165,6 +165,35 @@ class TestCara(unittest.TestCase):
                        for _x, y in puntos)
         self.assertLess(borde(.7), borde(.5))
         self.assertLess(borde(.5), borde(.3))
+
+    def test_sin_piel_a_la_vista_el_ojo_cerrado_no_lleva_un_disco_claro(self):
+        def discos(desnuda, **ojos):
+            a = Ave(dict(REPOSO, **ojos), desnuda=desnuda)
+            cara.ojo(a, -1, a.p["ojo"])
+            return [t for t in a.lamina.ordenados() if t[2] == PIEL
+                    or isinstance(t[2], tuple) and PIEL_LUZ in t[2]]
+        for ojos in (dict(ojo=0), dict(ojo=.5), dict(feliz=1)):
+            with self.subTest(ojos=ojos):
+                self.assertTrue(discos(True, **ojos))
+                self.assertFalse(discos(False, **ojos))
+
+    def test_en_vuelo_recoge_las_patas_y_en_un_salto_no(self):
+        def largo(y):
+            a = Ave(dict(REPOSO, y=y))
+            plumaje.patas(a)
+            _x, cadera, _z = a.ver(a.torso(2, 6.5, 22))
+            return max(y for _capa, puntos, *_resto in a.lamina.ordenados()
+                       for q in puntos for _x, y in q) - cadera
+        self.assertGreater(largo(10), 10)
+        self.assertLess(largo(30), 8)
+
+    def test_las_nubes_no_dejan_un_disco_cortado(self):
+        a = Ave(dict(REPOSO, nubes=1))
+        utileria._nubes(a)
+        for _capa, forma, relleno, *_resto in a.lamina.ordenados():
+            if (isinstance(relleno, tuple) and relleno[0] == "radial"
+                    and isinstance(forma, tuple) and len(forma) == 4):
+                self.assertGreaterEqual(min(forma[2:]), relleno[3])
 
     def test_al_comer_sostiene_la_fruta_y_en_reposo_no(self):
         def frutas(pose):
