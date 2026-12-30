@@ -62,7 +62,7 @@ def on_conectar(ventana, event):
     else:
         url = ventana.txt_url.GetValue().strip()
         if not url:
-            confirmar.avisar(ventana, _("Introduce un enlace o un ID de YouTube."),
+            confirmar.avisar(ventana, _("Pega un enlace de YouTube o TikTok, o un ID de YouTube."),
                              _("Falta el enlace"), _("Aceptar"), icono=confirmar.ICON_WARNING)
             ventana.txt_url.SetFocus()
             return

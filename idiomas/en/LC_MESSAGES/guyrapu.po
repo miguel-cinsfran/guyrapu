@@ -16318,8 +16318,8 @@ msgid "Conexión cancelada"
 msgstr "Connection canceled"
 
 #: guyrapu/ui/gui_sesion.py
-msgid "Introduce un enlace o un ID de YouTube."
-msgstr "Enter a YouTube link or ID."
+msgid "Pega un enlace de YouTube o TikTok, o un ID de YouTube."
+msgstr "Paste a YouTube or TikTok link, or a YouTube ID."
 
 #: guyrapu/ui/gui_sesion.py
 msgid "Falta el enlace"
