@@ -34,9 +34,7 @@ from guyrapu.obs.obs_panel import GestorPanelObs
 from guyrapu.player import fotograma_video
 from guyrapu.ui import ensayo_captura
 from guyrapu.ui import gui_envio_chat
-from guyrapu.ui import ia_agregar_captura
 from guyrapu.ui import ia_privacidad
-from guyrapu.ui import ia_ventana
 from guyrapu.ui.ia_captura_video import (
     ETIQUETA_FOTOGRAMA, TEXTO_FOTOGRAMA_FALLIDO, TEXTO_SIN_VIDEO)
 from guyrapu.ui.accesibilidad import anunciar
@@ -198,6 +196,7 @@ class ConsultaRapida:
         reproducir("ia_error")
 
     def _avisar_negra(self, opcion, captura) -> None:
+        from guyrapu.ui import ia_agregar_captura
         self._en_curso = False
         anunciar(ia_agregar_captura.texto_negra(
             opcion.etiqueta, captura.motivo, captura.fuente_motivo))
@@ -209,6 +208,7 @@ class ConsultaRapida:
         reproducir("ia_error")
 
     def _vuelta_captura(self, opcion, captura, descripcion) -> None:
+        from guyrapu.ui import ia_ventana
         marco = self._frame
         if not marco:
             return

@@ -16,7 +16,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios
 from guyrapu.obs import obs_activacion, obs_camara, obs_cliente
 from guyrapu.obs.obs_camara import CamaraNoEncontrada
-from guyrapu.ui import atajos_globales, encuadre_camara, ia_agregar_captura
+from guyrapu.ui import atajos_globales, encuadre_camara
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.atajos_globales import combinacion_funcion
 from guyrapu.voice import sound_player as _snd
@@ -50,6 +50,7 @@ def alternar_camara(frame) -> None:
 
 
 def _alternar_en_hilo(frame) -> None:
+    from guyrapu.ui import ia_agregar_captura
     if not obs_activacion.obs_esta_en_ejecucion():
         anunciar(_(ia_agregar_captura.TEXTO_OBS_CERRADO))
         return

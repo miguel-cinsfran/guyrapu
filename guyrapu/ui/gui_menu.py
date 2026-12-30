@@ -17,17 +17,14 @@ from guyrapu.core.config import (
 from guyrapu.core.idioma import _, N_, idioma_actual
 from guyrapu.core import paquetes_catalogo
 from guyrapu.core import paths
-from guyrapu.ui import ajuste_tono, ayuda_manual
+from guyrapu.ui import abrir_ventanas, ajuste_tono, ayuda_manual
 from guyrapu.ui import barra_escondida
 from guyrapu.ui import confirmar
-from guyrapu.ui import dialogo_informe_problema
 from guyrapu.ui import menu_iconos
 from guyrapu.ui import menu_interaccion
 from guyrapu.ui import menu_obs
 from guyrapu.ui import menu_reproductor
 from guyrapu.ui import menu_transmision
-from guyrapu.ui import preparar_ventana
-from guyrapu.ui import voces_ventana
 from guyrapu.ui.accesibilidad import anunciar, anunciar_con_sonido
 from guyrapu.ui.atajos_captura import ETIQUETAS
 
@@ -199,7 +196,7 @@ def _publicar_menu_voz(frame, menu, barra):
     """Cierra el menú Voz con Administrar voces y lo pone en la barra."""
     frame.mi_administrar_voces = menu.Append(wx.ID_ANY, _("&Administrar voces…"))
     barra.Append(menu, _("Vo&z"))
-    frame.Bind(wx.EVT_MENU, lambda e: voces_ventana.abrir(frame),
+    frame.Bind(wx.EVT_MENU, lambda e: abrir_ventanas.voces(frame),
                frame.mi_administrar_voces)
 
 
@@ -222,7 +219,7 @@ def _construir_menu_ayuda(frame, mb):
         frame, "MANUAL", _("Manual de uso")), mi_manual)
     frame.Bind(wx.EVT_MENU, lambda e: abrir_documento_paquete(
         frame, "CHANGELOG", _("Novedades")), mi_novedades)
-    frame._bind_menu(mi_preparar, preparar_ventana.abrir, frame)
+    frame._bind_menu(mi_preparar, abrir_ventanas.asistente, frame)
     frame.Bind(wx.EVT_MENU, lambda e: webbrowser.open(
         f"{URL_REPOSITORIO}/blob/main/docs/CONFIGURACION_API.md"),
         mi_guia)
@@ -230,7 +227,7 @@ def _construir_menu_ayuda(frame, mb):
         paquetes_catalogo.URL_LICENCIAS), mi_licencias)
     frame.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(
         frame._on_marcar_incidencia, None), mi_incidente)
-    frame._bind_menu(mi_informe, dialogo_informe_problema.abrir, frame)
+    frame._bind_menu(mi_informe, abrir_ventanas.informe_de_problema, frame)
     frame.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(
         abrir_carpeta_registros, frame), mi_registros)
     frame.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(

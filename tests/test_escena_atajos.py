@@ -15,7 +15,7 @@ import wx
 
 from guyrapu.core import config
 from guyrapu.core.atajos import Atajo
-from guyrapu.ui import escena_atajos
+from guyrapu.ui import escena_atajos, ia_consulta_rapida
 from tests.rutas_temporales import redirigir_rutas
 
 
@@ -151,7 +151,7 @@ class TestRegistroDeAtajos(unittest.TestCase):
     def test_cada_accion_llama_a_su_funcion(self):
         marco = MarcoFalso({"escena_atajos_globales": False}, _atajos())
         atajos = escena_atajos.EscenaAtajos(marco)
-        with mock.patch.object(escena_atajos.ia_consulta_rapida,
+        with mock.patch.object(ia_consulta_rapida,
                                "consultar") as consultar:
             acciones = atajos._globales._acciones
             acciones["describir_escena"]()

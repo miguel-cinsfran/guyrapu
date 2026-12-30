@@ -14,7 +14,7 @@ import wx
 from guyrapu.core import config, diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios
-from guyrapu.ui import atajos_globales, ia_consulta_rapida
+from guyrapu.ui import atajos_globales
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.atajos_globales import combinacion_funcion
 from guyrapu.voice import sound_player as _snd
@@ -34,6 +34,11 @@ ORDEN = ("describir_escena", "consulta_rapida_ia")
 BASE_IDS = 0xB300
 
 
+def _consultar_rapida(frame):
+    from guyrapu.ui import ia_consulta_rapida
+    ia_consulta_rapida.consultar(frame)
+
+
 class EscenaAtajos:
     """Los atajos de escena e IA dentro de la app o en todo el sistema.
 
@@ -47,8 +52,7 @@ class EscenaAtajos:
         self._config = frame._config
         self._acciones = {
             "describir_escena": lambda: frame._describir_escena(),
-            "consulta_rapida_ia":
-                lambda: ia_consulta_rapida.consultar(frame),
+            "consulta_rapida_ia": lambda: _consultar_rapida(frame),
         }
         self._globales = atajos_globales.AtajosGlobales(
             frame, self._acciones, orden=ORDEN, base_ids=BASE_IDS,

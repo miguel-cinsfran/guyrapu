@@ -10,7 +10,6 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
 from guyrapu.obs import obs_entradas_audio, obs_lanzador
-from guyrapu.obs import obs_ventana
 from guyrapu.ui import (
     camara_atajos, comando_cerrar_obs, diseno_atajo, encuadre_camara,
     escena_atajos, menu_iconos)
@@ -21,6 +20,7 @@ logger = diagnostico.obtener_logger(__name__)
 
 def mostrar_obs() -> None:
     """Trae al frente la ventana principal de OBS, si está abierto."""
+    from guyrapu.obs import obs_ventana
     texto = obs_ventana.mostrar()
     if texto:
         anunciar(texto)

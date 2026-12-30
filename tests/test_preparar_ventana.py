@@ -609,8 +609,10 @@ class TestPrepararVentana(unittest.TestCase):
         item = next(elemento for elemento in elementos
                     if elemento._etiqueta
                     == "Asistente de &configuración inicial…")
-        self.assertIn(
-            (item, preparar_ventana.abrir, (frame,)), enlaces)
+        enlace = next(enlace for enlace in enlaces if enlace[0] is item)
+        with mock.patch.object(preparar_ventana, "abrir") as abrir:
+            enlace[1](*enlace[2])
+        abrir.assert_called_once_with(frame)
 
     def test_un_paso_que_no_corresponde_cambia_el_total(self):
         class PasoOculto:

@@ -20,7 +20,8 @@ import wx
 from guyrapu.core import ventana_al_frente
 from guyrapu.core.idioma import _
 from guyrapu.obs import obs_cliente, obs_instalador, obs_lanzador
-from guyrapu.ui import gui_actualizacion, instalar_obs, texto_de_cuadro
+from guyrapu.ui import (ensayo_ventana, gui_actualizacion, instalar_obs,
+                        obs_ventana, texto_de_cuadro)
 from guyrapu.voice import sound_player
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -102,7 +103,7 @@ class BaseInstalarObs(unittest.TestCase):
 
     def _responde(self):
         parche = mock.patch.object(
-            instalar_obs.ensayo_ventana, "_responde_obs", mock.Mock())
+            ensayo_ventana, "_responde_obs", mock.Mock())
         parche.start()
         self.addCleanup(parche.stop)
         return parche
@@ -161,7 +162,7 @@ class TestPreguntaInicial(BaseInstalarObs):
             _click(ventana.btn_accion)
         abrir.assert_called_once_with(
             self.frame, self.frame,
-            pestana=instalar_obs.obs_ventana.PESTANA_PERFILES,
+            pestana=obs_ventana.PESTANA_PERFILES,
             preparar=True)
         self.assertTrue(ventana.cerrado)
 
@@ -257,7 +258,7 @@ class TestFlujoInstalar(BaseInstalarObs):
             _click(ventana.btn_accion)
         abrir.assert_called_once_with(
             self.frame, self.frame,
-            pestana=instalar_obs.obs_ventana.PESTANA_PERFILES,
+            pestana=obs_ventana.PESTANA_PERFILES,
             preparar=True)
         self.assertTrue(ventana.cerrado)
 

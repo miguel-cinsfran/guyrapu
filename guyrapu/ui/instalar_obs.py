@@ -18,7 +18,6 @@ from guyrapu.core import diagnostico, ventana_al_frente
 from guyrapu.core.idioma import N_, _
 from guyrapu.downloads import ytdlp_actualizar
 from guyrapu.obs import obs_cliente, obs_instalador, obs_lanzador
-from guyrapu.ui import ensayo_ventana, obs_ventana
 from guyrapu.ui.accesibilidad import anunciar, anunciar_con_sonido
 from guyrapu.voice import sound_player as _snd
 
@@ -227,6 +226,7 @@ class _FlujoInstalar:
             self._comprobar_obs, "ComprobarObs").start()
 
     def _comprobar_obs(self):
+        from guyrapu.ui import ensayo_ventana
         try:
             obs_lanzador.asegurar_obs(
                 ensayo_ventana._responde_obs,
@@ -255,6 +255,7 @@ class _FlujoInstalar:
         self.ventana.ofrecer_accion(_(BOTON_CREAR), self.crear_perfiles)
 
     def crear_perfiles(self):
+        from guyrapu.ui import obs_ventana
         self.ventana.Close()
         obs_ventana.abrir_obs(
             self.frame, self.frame,

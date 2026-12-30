@@ -22,6 +22,7 @@ from guyrapu.ai import consulta
 from guyrapu.ai import protocolos
 from guyrapu.interaction.cola_pantalla import ColaPantalla, Pieza
 from guyrapu.player import fotograma_video
+from guyrapu.ui import ia_agregar_captura, ia_ventana
 from guyrapu.ui import ia_consulta_rapida as rapida
 from tests.pseudo_prueba import con_pseudo
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -166,10 +167,10 @@ class TestConsultaRapida(unittest.TestCase):
         instancia = self._instancia()
         self.assertEqual(
             instancia._temporizador.inicios,
-            [rapida.ia_ventana.INTERVALO_AVISO_MS])
+            [ia_ventana.INTERVALO_AVISO_MS])
         self.assertEqual(
             instancia._melodia.inicios,
-            [rapida.ia_ventana.INTERVALO_MELODIA_MS])
+            [ia_ventana.INTERVALO_MELODIA_MS])
         self.assertEqual(instancia._temporizador.frenos, 1)
         self.assertEqual(instancia._melodia.frenos, 1)
         self.assertFalse(instancia._en_curso)
@@ -329,7 +330,7 @@ class TestConsultaRapida(unittest.TestCase):
                                    "confirmar") as confirmar:
             rapida.consultar(self.marco)
         self.m_anunciar.assert_called_once_with(
-            rapida.ia_agregar_captura.texto_negra(
+            ia_agregar_captura.texto_negra(
                 "Escena al aire: Juego", "sin_fuente", ""))
         self.m_sonar.assert_called_once_with("ia_imagen_negra")
         envio.assert_not_called()

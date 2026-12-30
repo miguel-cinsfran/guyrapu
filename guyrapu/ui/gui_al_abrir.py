@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from guyrapu.core import diagnostico, primera_vez
 from guyrapu.ui import aviso_diferido, gui_actualizar_app, gui_directo_huerfano
-from guyrapu.ui import preparar_ventana
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -30,6 +29,7 @@ def programar(frame, url_inicial: str = "") -> None:
 
 
 def _abrir_preparacion(frame) -> None:
+    from guyrapu.ui import preparar_ventana
     try:
         valor = frame._config.get(primera_vez.CLAVE, primera_vez.HECHA)
         if primera_vez.debe_abrir(valor):

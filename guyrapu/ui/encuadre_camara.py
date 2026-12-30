@@ -24,7 +24,6 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import obs_activacion, obs_camara, obs_cliente
 from guyrapu.obs.obs_camara import CamaraNoEncontrada
 from guyrapu.obs.obs_captura_ia import CapturaFallida
-from guyrapu.ui import guia_encuadre, ia_agregar_captura
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.voice.sound_player import reproducir
 
@@ -83,6 +82,7 @@ class _Encuadre:
         self._contador = encuadre.ContadorCongelada()
         self._ultima_frase = ""
         self._candado = threading.Lock()
+        from guyrapu.ui import guia_encuadre
         self._guia = guia_encuadre.Guia()
         self._ultima_pulsacion = 0.0
 
@@ -144,6 +144,7 @@ def _timbre(marco) -> str:
 
 def anunciar_encuadre(frame) -> None:
     """Dice el encuadre actual; dos veces seguidas inicia la guía."""
+    from guyrapu.ui import guia_encuadre, ia_agregar_captura
     inst = _instancia_para(frame)
     ahora = time.monotonic()
     if inst._guia.en_marcha():
@@ -247,8 +248,10 @@ def aplicar_preferencia(frame) -> None:
 
 def sincronizar(frame) -> None:
     """Pone en marcha o detiene la vigilancia según la preferencia."""
-    inst = _instancia_para(frame)
     quiere = bool(frame._config.get("avisar_encuadre", False))
+    if not quiere and _INSTANCIAS.get(id(frame)) is None:
+        return
+    inst = _instancia_para(frame)
     with inst._candado:
         vivo = inst._hilo is not None and inst._hilo.is_alive()
         if quiere and not vivo:
@@ -332,6 +335,7 @@ def _paso(inst, ahora) -> float:
 
 
 def _vuelta(inst, ahora) -> None:
+    from guyrapu.ui import ia_agregar_captura
     marco = inst._frame
     if marco is None:
         raise _Terminar()

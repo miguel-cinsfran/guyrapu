@@ -43,7 +43,9 @@ def _construir_lista(accel=None, con_frame=False, ruta_obs=""):
                 etiqueta = args[0] if args and isinstance(args[0], str) else repr(args)
                 identificador = args[0] if args else None
             menu._entradas.append((tipo, etiqueta, identificador))
-            return mock.Mock()
+            item = mock.Mock()
+            item._etiqueta = etiqueta
+            return item
 
         def _sub(sub, titulo, *args, **kwargs):
             menu._entradas.append(("submenu", titulo, sub))
@@ -1182,10 +1184,11 @@ class TestCableadoMostrarObs(unittest.TestCase):
         return frame
 
     def test_elegir_mostrar_obs_anuncia_lo_que_devuelve_mostrar(self):
+        from guyrapu.obs import obs_ventana
         from guyrapu.ui import menu_obs
 
         frame = self._frame_con_menu()
-        with mock.patch.object(menu_obs.obs_ventana, "mostrar",
+        with mock.patch.object(obs_ventana, "mostrar",
                                return_value="OBS no está abierto.") as mostrar, \
                 mock.patch.object(menu_obs, "anunciar") as anunciar, \
                 mock.patch.object(menu_obs.wx, "CallAfter",
@@ -1415,14 +1418,48 @@ class TestMenuInformeProblema(unittest.TestCase):
     """La entrada de Ayuda abre el cuadro de Informar de un problema."""
 
     def test_la_entrada_llama_a_abrir(self):
-        from guyrapu.ui import dialogo_informe_problema
+        from guyrapu.ui import abrir_ventanas, dialogo_informe_problema
 
         _, lista, frame = _construir_lista(con_frame=True)
         self.assertIn(("A&yuda", "Informar de un &problema…",
                        gui.wx.ID_ANY, "normal"), lista)
         enlace = next(llamada for llamada in frame._bind_menu.call_args_list
-                      if llamada.args[1] is dialogo_informe_problema.abrir)
-        self.assertIs(enlace.args[2], frame)
+                      if llamada.args[1]
+                      is abrir_ventanas.informe_de_problema)
+        with mock.patch.object(dialogo_informe_problema, "abrir") as abrir:
+            enlace.args[1](*enlace.args[2:])
+        abrir.assert_called_once_with(frame)
+
+
+class TestComandosDeVentanaDelMenu(unittest.TestCase):
+    """Los comandos de menú que antes importaban su ventana la abren igual."""
+
+    def test_cada_comando_abre_su_ventana_con_el_marco(self):
+        from guyrapu.ui import (
+            dialogo_informe_problema, ensayo_ventana, preparar_ventana,
+            voces_ventana)
+
+        _, _lista, frame = _construir_lista(con_frame=True)
+        casos = (
+            ("Probar sin &directo…", ensayo_ventana),
+            ("Asistente de &configuración inicial…", preparar_ventana),
+            ("Informar de un &problema…", dialogo_informe_problema),
+        )
+        for etiqueta, modulo in casos:
+            with self.subTest(etiqueta=etiqueta):
+                llamada = next(
+                    llamada for llamada in frame._bind_menu.call_args_list
+                    if getattr(llamada.args[0], "_etiqueta", None) == etiqueta)
+                with mock.patch.object(modulo, "abrir") as abrir:
+                    llamada.args[1](*llamada.args[2:])
+                abrir.assert_called_once_with(frame)
+        with mock.patch.object(voces_ventana, "abrir") as abrir:
+            manejador = next(
+                llamada.args[1] for llamada in frame.Bind.call_args_list
+                if len(llamada.args) > 2
+                and llamada.args[2] is frame.mi_administrar_voces)
+            manejador(None)
+        abrir.assert_called_once_with(frame)
 
 
 if __name__ == "__main__":

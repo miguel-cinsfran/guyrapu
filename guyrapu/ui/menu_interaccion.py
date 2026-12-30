@@ -8,7 +8,7 @@ from guyrapu.core.idioma import _
 from guyrapu.ui import (
     botonera_atajos, comando_comandos_chat, comando_en_directo,
     comando_estilos, comando_interaccion, comando_mensajes_automaticos,
-    ensayo_ventana, interaccion_atajos)
+    interaccion_atajos)
 
 
 def _programados(frame, m):
@@ -28,9 +28,14 @@ def _abrir(frame, m):
     frame._bind_menu(frame.mi_interaccion, comando_interaccion.abrir, frame)
 
 
+def _abrir_ensayo(frame):
+    from guyrapu.ui import ensayo_ventana
+    ensayo_ventana.abrir(frame)
+
+
 def _probar(frame, m):
     frame.mi_ensayo = m.Append(wx.ID_ANY, _("Probar sin &directo…"))
-    frame._bind_menu(frame.mi_ensayo, ensayo_ventana.abrir, frame)
+    frame._bind_menu(frame.mi_ensayo, _abrir_ensayo, frame)
 
 
 def _mensajes(frame, m):

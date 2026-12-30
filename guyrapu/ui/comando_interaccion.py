@@ -10,11 +10,11 @@ from __future__ import annotations
 
 from guyrapu.capture import programados
 from guyrapu.core import paths
-from guyrapu.ui import interaccion_ventana
 
 
 def abrir(frame, pagina=None):
     """Muestra la ventana, guarda la página a la vista y recarga la lista."""
+    from guyrapu.ui import interaccion_ventana
     ventana = interaccion_ventana.VentanaInteraccion(frame, pagina)
     try:
         ventana.ShowModal()
