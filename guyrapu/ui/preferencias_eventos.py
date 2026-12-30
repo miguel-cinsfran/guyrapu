@@ -17,7 +17,7 @@ import wx
 from guyrapu.core.avisos_tiktok import EVENTOS, MODOS_EVENTO
 from guyrapu.core import plataformas
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import formulario
+from guyrapu.ui import columnas, formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.lista_acciones import ListaConAcciones
 from guyrapu.ui.pagina_declarada import (
@@ -104,7 +104,6 @@ class PaginaEventos:
         self._refrescar_filas()
         armar_controles(self, p, contenido, CONTROLES_EVENTOS)
         formulario.armar_pagina(p, contenido)
-        self._ajustar_columnas()
         return p
 
     def _cargar_avisos(self):
@@ -124,7 +123,6 @@ class PaginaEventos:
         self.lista_eventos.InsertColumn(0, _("Evento"))
         # Traductores: columna con el aviso elegido para cada evento.
         self.lista_eventos.InsertColumn(1, _("Aviso"))
-        self.lista_eventos.Bind(wx.EVT_SIZE, self._al_tamanio_lista)
         self.lista_eventos.Bind(wx.EVT_LIST_ITEM_SELECTED,
                                 self._al_elegir_evento)
         self._pieza = ListaConAcciones(
@@ -148,6 +146,7 @@ class PaginaEventos:
         self._pieza.fijar(filas)
         self.cho_aviso.SetValue(self._avisos[EVENTOS[0][0]])
         self._fijar_alto_minimo()
+        columnas.llenar(self.lista_eventos, (0, 1))
 
     def _fijar_alto_minimo(self):
         """Deja la lista con la cabecera y cuatro filas de alto como mínimo."""
@@ -163,22 +162,6 @@ class PaginaEventos:
         fila.Add(control, 1, wx.EXPAND | wx.LEFT,
                  formulario.ETIQUETA_A_CONTROL)
         formulario.agregar_bloque(sizer, fila)
-
-    def _al_tamanio_lista(self, evento):
-        self._ajustar_columnas()
-        evento.Skip()
-
-    def _ajustar_columnas(self):
-        ancho = self.lista_eventos.GetClientSize().width
-        if ancho <= 0:
-            return
-        textos = [self.lista_eventos.GetItemText(i, 0)
-                  for i in range(self.lista_eventos.GetItemCount())]
-        medido = max((self.lista_eventos.GetTextExtent(texto)[0]
-                      for texto in textos), default=0)
-        primera = min(medido + 2 * formulario.ENTRE_CASILLAS, ancho)
-        self.lista_eventos.SetColumnWidth(0, primera)
-        self.lista_eventos.SetColumnWidth(1, ancho - primera)
 
     def _al_elegir_evento(self, evento):
         indice = evento.GetIndex()

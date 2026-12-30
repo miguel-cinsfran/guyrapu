@@ -18,7 +18,7 @@ from guyrapu.core import avisos_tiktok
 from guyrapu.core import config
 from guyrapu.core import config_predeterminada as pred
 from guyrapu.ui import formulario
-from guyrapu.ui import gui, gui_preferencias
+from guyrapu.ui import columnas, gui, gui_preferencias
 from guyrapu.ui import preferencias_transmision
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
@@ -177,6 +177,43 @@ class TestTamanioDeFabrica(BaseEventos):
         self.assertGreaterEqual(
             lista.GetColumnWidth(0),
             mas_largo + 2 * formulario.ENTRE_CASILLAS)
+
+    def test_p1_columnas_llenan_el_ancho_al_abrir_y_al_redimensionar(self):
+        dialogo = self._a_fabrica()
+        lista = dialogo.pagina_eventos.lista_eventos
+
+        def suma():
+            return sum(lista.GetColumnWidth(i)
+                       for i in range(lista.GetColumnCount()))
+
+        self.assertEqual(suma(), lista.GetClientSize().width)
+        dialogo.SetSize((640, 600))
+        _acomodar(dialogo)
+        self.assertEqual(suma(), lista.GetClientSize().width)
+        ancho_antes = lista.GetClientSize().width
+        dialogo.SetSize((1000, 600))
+        _acomodar(dialogo)
+        self.assertGreater(lista.GetClientSize().width, ancho_antes)
+        self.assertEqual(suma(), lista.GetClientSize().width)
+        original = wx.ListCtrl.SetColumnWidth
+        pedidos = []
+
+        def contar(control, indice, ancho):
+            pedidos.append((indice, ancho))
+            return original(control, indice, ancho)
+
+        with mock.patch.object(wx.ListCtrl, "SetColumnWidth", contar):
+            lista.SendSizeEvent()
+        self.assertEqual(pedidos, [])
+
+    def test_p1_cambiar_las_filas_vuelve_a_llenar_las_columnas(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_eventos
+        with mock.patch.object(columnas, "llenar",
+                               wraps=columnas.llenar) as llenar:
+            pagina._refrescar_filas()
+        self.assertIn(mock.call(pagina.lista_eventos, (0, 1)),
+                      llenar.call_args_list)
 
     def test_p4_cada_contador_va_en_la_fila_de_su_etiqueta(self):
         dialogo = self._a_fabrica()

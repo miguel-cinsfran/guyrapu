@@ -22,7 +22,7 @@ from guyrapu.core import sonidos_tema
 from guyrapu.core.eventos_sonido import CATALOGO, FAMILIAS, NOMBRES
 from guyrapu.core.idioma import N_, _
 from guyrapu.core.sonidos_ini import con_silenciados, silenciados
-from guyrapu.ui import formulario
+from guyrapu.ui import columnas, formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.preferencias_comun import crear_panel
@@ -118,22 +118,12 @@ class PaginaSonidos:
         # Traductores: columna con la familia de cada sonido.
         self._lista.InsertColumn(1, _("Familia"), width=180)
         self._lista.EnableCheckBoxes(True)
-        self._lista.Bind(wx.EVT_SIZE, self._on_tamanio_lista)
         # Traductores: acción del menú contextual de la lista de sonidos.
         etiqueta_oir = _("&Reproducir sonido")
         self._pieza = ListaConAcciones(self._lista, (
             Accion("oir", etiqueta_oir, self._on_oir),
         ), _(VACIO))
         formulario.agregar_lista(vs, rotulo, self._lista)
-
-    def _on_tamanio_lista(self, event):
-        # Las dos columnas se reparten el cliente: sin franja vacía a la
-        # derecha cuando la ventana se agranda. El nombre lleva más ancho.
-        ancho = self._lista.GetClientSize().width
-        primera = ancho * 3 // 5
-        self._lista.SetColumnWidth(0, primera)
-        self._lista.SetColumnWidth(1, ancho - primera)
-        event.Skip()
 
     def _cargar_filas(self):
         texto = _leer_texto(paths.sounds_ini())
@@ -148,6 +138,7 @@ class PaginaSonidos:
         self._pieza.fijar(filas)
         for indice, evento in enumerate(CATALOGO):
             self._lista.CheckItem(indice, evento.clave not in self._inicial)
+        columnas.llenar(self._lista, (3, 2))
 
     def _marcados(self) -> set:
         """Eventos destildados, o sea callados, según la lista."""

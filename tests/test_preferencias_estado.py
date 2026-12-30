@@ -111,6 +111,26 @@ class TestPaginaEstado(unittest.TestCase):
         self.assertIsInstance(anterior, wx.StaticText)
         self.assertEqual(anterior.GetLabel(), "&Lo que dice F2:")
 
+    def test_p1_la_columna_ocupa_el_ancho_al_abrir_y_al_redimensionar(self):
+        pagina, _panel = self._pagina()
+        lista = pagina._lista
+        for ancho in (60, 200, 320):
+            with self.subTest(ancho=ancho):
+                lista.SetSize((ancho, 150))
+                lista.SendSizeEvent()
+                self.assertEqual(lista.GetColumnWidth(0),
+                                 lista.GetClientSize().width)
+        original = wx.ListCtrl.SetColumnWidth
+        pedidos = []
+
+        def contar(control, indice, ancho):
+            pedidos.append((indice, ancho))
+            return original(control, indice, ancho)
+
+        with mock.patch.object(wx.ListCtrl, "SetColumnWidth", contar):
+            lista.SendSizeEvent()
+        self.assertEqual(pedidos, [])
+
 
 class TestTamanioDeFabrica(unittest.TestCase):
     """La página entra entera al tamaño de fábrica de Preferencias."""

@@ -19,6 +19,8 @@ def repartir(total, columnas):
                 if peso > 0]
     if not con_peso:
         return anchos
+    if len(columnas) == 1:
+        return [total]
     fijas = sum(minimo for minimo, peso in columnas if peso == 0)
     minimos = sum(columnas[indice][0] for indice in con_peso)
     if total >= fijas + minimos:

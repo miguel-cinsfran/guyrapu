@@ -15,8 +15,8 @@ import wx
 from guyrapu.core import config
 from guyrapu.core import paths
 from guyrapu.core.eventos_sonido import EVENTOS
-from guyrapu.ui import (filas_ajuste, formulario, preferencias_sonidos,
-                        tema_de_sonido)
+from guyrapu.ui import (columnas, filas_ajuste, formulario,
+                        preferencias_sonidos, tema_de_sonido)
 from guyrapu.ui.preferencias_sonidos import PaginaSonidos
 from guyrapu.ui.tema import _T
 from guyrapu.voice import motores
@@ -305,6 +305,41 @@ class TestPaginaSonidos(unittest.TestCase):
                          lista.GetClientSize().width)
         self.assertGreater(lista.GetColumnWidth(0), 0)
         self.assertGreater(lista.GetColumnWidth(1), 0)
+        self.assertGreater(lista.GetColumnWidth(0), lista.GetColumnWidth(1))
+
+    def test_p1_las_columnas_no_se_reescriben_si_el_ancho_no_cambia(self):
+        lista = self.pagina._lista
+        lista.SetSize((500, 300))
+        lista.SendSizeEvent()
+        original = wx.ListCtrl.SetColumnWidth
+        pedidos = []
+
+        def contar(control, indice, ancho):
+            pedidos.append((indice, ancho))
+            return original(control, indice, ancho)
+
+        with mock.patch.object(wx.ListCtrl, "SetColumnWidth", contar):
+            lista.SendSizeEvent()
+        self.assertEqual(pedidos, [])
+
+    def test_p1_cambiar_un_estado_no_vuelve_a_medir(self):
+        lista = self.pagina._lista
+        lista.SetSize((500, 300))
+        lista.SendSizeEvent()
+        original = wx.ListCtrl.SetColumnWidth
+        pedidos = []
+
+        def contar(control, indice, ancho):
+            pedidos.append((indice, ancho))
+            return original(control, indice, ancho)
+
+        with mock.patch.object(columnas, "_minimo_columna",
+                               side_effect=AssertionError("midió")) as medir, \
+                mock.patch.object(wx.ListCtrl, "SetColumnWidth", contar):
+            lista.CheckItem(0, False)
+            lista.SendSizeEvent()
+        self.assertEqual(pedidos, [])
+        medir.assert_not_called()
 
     def test_mnemonicos_no_chocan_con_guardar(self):
         letras = []

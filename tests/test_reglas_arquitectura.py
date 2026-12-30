@@ -29,13 +29,13 @@ def _lineas(hallazgos):
 
 class TestTabla(unittest.TestCase):
 
-    def test_las_treinta_y_tres_reglas_estan_en_la_tabla(self):
+    def test_las_treinta_y_cuatro_reglas_estan_en_la_tabla(self):
         self.assertEqual([regla.id for regla in reglas.REGLAS],
                          ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8",
                           "R9", "R10", "R11", "R12", "R13", "R14", "R15",
                           "R16", "R17", "R18", "R19", "R20", "R21",
                           "R22", "R23", "R24", "R25", "R26", "R27", "R28",
-                          "R29", "R30", "R31", "R32", "R33"])
+                          "R29", "R30", "R31", "R32", "R33", "R34"])
         for regla in reglas.REGLAS:
             with self.subTest(regla=regla.id):
                 self.assertTrue(regla.prohibido)
@@ -196,6 +196,21 @@ class TestDetectores(unittest.TestCase):
             """.replace("__WX__", WX)
         hallazgos = _hallazgos(reglas.detectar_choice, codigo)
         self.assertEqual([1, 4, 5], _lineas(hallazgos))
+
+    def test_set_column_width(self):
+        hallazgos = _hallazgos(reglas.detectar_set_column_width, """\
+            lista.SetColumnWidth(0, 100)
+            self.control.SetColumnWidth(1, self.ancho)
+            # lista.SetColumnWidth(0, 100)
+            texto = "lista.SetColumnWidth(0, 100)"
+            lista.GetColumnWidth(0)
+            """)
+        self.assertEqual([1, 2], _lineas(hallazgos))
+        regla = next(regla for regla in reglas.REGLAS if regla.id == "R34")
+        self.assertEqual(regla.duenos, (
+            "guyrapu/ui/columnas.py",
+            "guyrapu/ui/preferencias_comun.py",
+            "guyrapu/ui/skin/categorias.py"))
 
     def test_literales_de_tipos_de_obs(self):
         hallazgos = _hallazgos(reglas.detectar_tipos_de_obs, """\

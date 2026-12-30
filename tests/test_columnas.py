@@ -3,6 +3,7 @@
 """Pruebas del reparto de ancho entre las columnas de una lista."""
 
 import unittest
+from unittest import mock
 
 from guyrapu.ui import columnas
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -47,6 +48,12 @@ class TestRepartir(unittest.TestCase):
     def test_sin_columnas_con_peso_conserva_sus_minimos(self):
         self.assertEqual(
             columnas.repartir(500, ((100, 0), (50, 0))), [100, 50])
+
+    def test_una_columna_con_peso_ocupa_el_ancho_aunque_sea_menor_que_el_minimo(self):
+        for total in (0, 60, 120, 300):
+            with self.subTest(total=total):
+                self.assertEqual(
+                    columnas.repartir(total, ((120, 1),)), [total])
 
 
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
@@ -102,6 +109,27 @@ class TestLlenar(unittest.TestCase):
         self.assertLess(lista.GetClientSize().width, ancho_sin_barra)
         self.assertEqual(sum(self._anchos(lista)),
                          lista.GetClientSize().width)
+
+    def test_llenar_no_escribe_el_ancho_si_ya_es_el_que_corresponde(self):
+        marco, lista = self._lista()
+        columnas.llenar(lista, (0, 1, 2, 0))
+        original = wx.ListCtrl.SetColumnWidth
+        pedidos = []
+
+        def contar(control, indice, ancho):
+            pedidos.append((indice, ancho))
+            return original(control, indice, ancho)
+
+        with mock.patch.object(wx.ListCtrl, "SetColumnWidth", contar):
+            lista.SendSizeEvent()
+            self.assertEqual(pedidos, [])
+            marco.SetSize((620, 220))
+            marco.Layout()
+            lista.SendSizeEvent()
+            self.assertTrue(pedidos)
+            pedidos.clear()
+            lista.SendSizeEvent()
+        self.assertEqual(pedidos, [])
 
     def test_los_textos_ya_medidos_se_guardan(self):
         _marco, lista = self._lista()

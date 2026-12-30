@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.ui import columnas
+
 
 class ListaCtrlEnvuelta:
     """Las operaciones de `wx.ListBox` sobre un `wx.ListCtrl` de informe."""
@@ -128,15 +130,7 @@ class ListaCtrlComoListBox(wx.ListCtrl):
         super().__init__(parent, style=estilo, **kwargs)
         self._envuelta = ListaCtrlEnvuelta(self, crudo=True)
         self.InsertColumn(0, "")
-        self.Bind(wx.EVT_SIZE, self._al_cambiar_tamano)
-        self._ajustar_columna()
-
-    def _al_cambiar_tamano(self, evento):
-        evento.Skip()
-        self._ajustar_columna()
-
-    def _ajustar_columna(self):
-        self.SetColumnWidth(0, self.GetClientSize().width)
+        columnas.llenar(self, (1,))
 
     def GetString(self, indice):
         return self._envuelta.GetString(indice)[0]

@@ -12,7 +12,7 @@ import wx
 
 from guyrapu.capture import estado_sesion
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import formulario
+from guyrapu.ui import columnas, formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.lista_acciones import ListaConAcciones
 from guyrapu.ui.preferencias_comun import ANCHO_NOTA, crear_panel
@@ -56,7 +56,6 @@ class PaginaEstado:
         # Traductores: columna con lo que dice cada componente de F2.
         self._lista.InsertColumn(0, _("Lo que dice F2"))
         self._lista.EnableCheckBoxes(True)
-        self._lista.Bind(wx.EVT_SIZE, self._on_tamanio_lista)
         self._pieza = ListaConAcciones(self._lista, (), _(VACIO))
         formulario.agregar_lista(vs, rotulo, self._lista)
         self._cargar_filas()
@@ -72,12 +71,7 @@ class PaginaEstado:
                     in enumerate(estado_sesion.COMPONENTES)
                     if componente in activos]
         self._pieza.fijar(filas, marcadas=marcadas)
-
-    def _on_tamanio_lista(self, event):
-        # La única columna ocupa el ancho de la lista: sin franja vacía a la
-        # derecha cuando la ventana se agranda.
-        self._lista.SetColumnWidth(0, self._lista.GetClientSize().width)
-        event.Skip()
+        columnas.llenar(self._lista, (1,))
 
     def guardar(self, fijar, en_memoria):
         activos = set()

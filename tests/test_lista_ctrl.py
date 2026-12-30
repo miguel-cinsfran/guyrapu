@@ -3,6 +3,7 @@
 """Pruebas del envoltorio de `wx.ListCtrl` de la pieza de listas."""
 
 import unittest
+from unittest import mock
 
 import wx
 
@@ -142,6 +143,28 @@ class PruebaListaComoListBox(unittest.TestCase):
         self.lista.SendSizeEvent()
         self.assertEqual(self.lista.GetColumnWidth(0),
                          self.lista.GetClientSize().width)
+
+    def test_p2_no_escribe_el_ancho_si_ya_es_el_que_corresponde(self):
+        self.lista.SetSize((200, 120))
+        self.lista.SendSizeEvent()
+        original = wx.ListCtrl.SetColumnWidth
+        pedidos = []
+
+        def contar(control, indice, ancho):
+            pedidos.append((indice, ancho))
+            return original(control, indice, ancho)
+
+        with mock.patch.object(wx.ListCtrl, "SetColumnWidth", contar):
+            self.lista.SendSizeEvent()
+            self.assertEqual(pedidos, [])
+            self.lista.SetSize((320, 120))
+            self.lista.SendSizeEvent()
+            self.assertTrue(pedidos)
+            self.assertEqual(pedidos[-1],
+                             (0, self.lista.GetClientSize().width))
+            pedidos.clear()
+            self.lista.SendSizeEvent()
+        self.assertEqual(pedidos, [])
 
 
 class PruebaEnLaVentanaDeMusica(unittest.TestCase):

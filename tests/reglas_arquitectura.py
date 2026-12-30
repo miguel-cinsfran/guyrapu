@@ -200,6 +200,17 @@ def detectar_choice(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
     return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
 
 
+def detectar_set_column_width(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
+    hallazgos = [
+        Hallazgo(archivo, nodo.lineno)
+        for nodo in ast.walk(arbol)
+        if isinstance(nodo, ast.Call)
+        and isinstance(nodo.func, ast.Attribute)
+        and nodo.func.attr == "SetColumnWidth"
+    ]
+    return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
+
+
 def _musica(archivo: str) -> bool:
     return archivo.startswith("guyrapu/music/")
 
@@ -591,6 +602,18 @@ REGLAS = (
         pendientes={},
         duenos=("guyrapu/ui/desplegable.py",
                 "guyrapu/ui/preferencias_comun.py"),
+        ambito=_paquete,
+    ),
+    Regla(
+        id="R34",
+        prohibido="SetColumnWidth se llama solo en guyrapu/ui/columnas.py, "
+                  "guyrapu/ui/preferencias_comun.py y "
+                  "guyrapu/ui/skin/categorias.py",
+        detectar=detectar_set_column_width,
+        pendientes={},
+        duenos=("guyrapu/ui/columnas.py",
+                "guyrapu/ui/preferencias_comun.py",
+                "guyrapu/ui/skin/categorias.py"),
         ambito=_paquete,
     ),
 )
