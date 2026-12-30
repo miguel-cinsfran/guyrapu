@@ -144,6 +144,11 @@ class BarraEscondida:
                 _forzar_medida(hwnd, menu)
         ventana.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
 
+    @property
+    def se_esconde(self) -> bool:
+        """Si la barra sale solo al usarla, esté o no a la vista ahora."""
+        return not (self.fija or tema.ALTO_CONTRASTE)
+
     def _llamar(self, hwnd, mensaje, wparam, lparam,
                 _identificador, _datos):
         try:

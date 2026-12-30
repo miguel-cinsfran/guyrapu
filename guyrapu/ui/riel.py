@@ -190,7 +190,7 @@ class Riel:
         if menu is None:
             return
         barra = barra_escondida.para(self._frame)
-        visible = bool(barra is not None and barra.escondida)
+        visible = bool(barra is not None and barra.se_esconde)
         if menu.IsShown() == visible:
             return
         if not visible and menu.HasFocus():
@@ -241,7 +241,7 @@ class Riel:
             lambda: menu_de_columna.abrir(
                 self._frame, barra_escondida.para(self._frame).manija,
                 self.boton_menu))
-        menu.Show(barra_escondida.para(self._frame).escondida)
+        menu.Show(barra_escondida.para(self._frame).se_esconde)
         sizer.Add(menu, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, self._d(8))
         sizer.AddSpacer(self._d(12))
         self.boton_menu = menu

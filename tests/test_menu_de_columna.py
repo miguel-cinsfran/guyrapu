@@ -355,6 +355,17 @@ class TestMenuDeColumnaEnVentana(unittest.TestCase):
         self._tecla(frame, wx.WXK_END)
         self.assertIs(wx.Window.FindFocus(), boton)
 
+    def test_el_boton_menu_sigue_despues_de_usar_la_barra_con_alt(self):
+        frame = self._ventana()
+        instancia = barra_escondida.para(frame)
+        boton = frame._riel.boton_menu
+        instancia.mostrar()
+        wx.Yield()
+        self.assertTrue(boton.IsShown())
+        instancia.esconder()
+        wx.Yield()
+        self.assertTrue(boton.IsShown())
+
     def test_p3_p4_boton_menu_abre_los_once_menus_con_estado_y_barra_intacta(self):
         frame = self._ventana()
         instancia = barra_escondida.para(frame)
