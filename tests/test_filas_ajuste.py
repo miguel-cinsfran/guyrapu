@@ -409,6 +409,14 @@ class TestP9Cuadros(BasePreferencias):
         self.assertEqual(rect_visible(campo).x, formulario.MARGEN)
 
 
+def _sin_subrayado(dialogo):
+    """Windows subraya la letra de acceso según la última tecla que recibió."""
+    cambiar_estado, poner, ocultar_letras = 0x0127, 1, 2
+    ctypes.windll.user32.SendMessageW(
+        wintypes.HWND(dialogo.GetHandle()), cambiar_estado,
+        poner | ocultar_letras << 16, 0)
+
+
 class TestNuevoP1Alineacion(unittest.TestCase):
 
     def setUp(self):
@@ -445,6 +453,7 @@ class TestNuevoP1Alineacion(unittest.TestCase):
         paleta.pintar_ventana(dialogo)
         dialogo.ShowWithoutActivating()
         dialogo.Layout()
+        _sin_subrayado(dialogo)
         _mostrar(dialogo)
         return dialogo, panel, filas
 
