@@ -1,4 +1,4 @@
-tecla=space fase=pulsar dijo='Agregar encuesta diálogo Pregunta:\nRespuestas, una por línea:\nDuración:\nMostrar resultado en:\nEstilo: Pregunta edición Alt+ p en blanco' foco={nombre='Pregunta', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+p'}
+tecla=space fase=pulsar dijo='Agregar encuesta diálogo Pregunta edición Alt+ p en blanco' foco={nombre='Pregunta', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+p'}
 tecla=tab fase=ida dijo='Respuestas, una por línea edición multilínea Alt+ r en blanco' foco={nombre='Respuestas, una por línea', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE'], valor='', atajo='Alt+r'}
 tecla=tab fase=ida dijo='Duración cuadro combinado 2 minutos contraído Alt+ d' foco={nombre='Duración', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='2 minutos', atajo='Alt+d'}
 tecla=tab fase=ida dijo='Mostrar resultado en cuadro combinado Vídeo contraído Alt+ m' foco={nombre='Mostrar resultado en', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Vídeo', atajo='Alt+m'}
@@ -15,4 +15,4 @@ tecla=shift+tab fase=vuelta dijo='Mostrar resultado en cuadro combinado Vídeo c
 tecla=shift+tab fase=vuelta dijo='Duración cuadro combinado 2 minutos contraído Alt+ d' foco={nombre='Duración', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='2 minutos', atajo='Alt+d'}
 tecla=shift+tab fase=vuelta dijo='Respuestas, una por línea edición multilínea Alt+ r en blanco' foco={nombre='Respuestas, una por línea', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE'], valor='', atajo='Alt+r'}
 tecla=shift+tab fase=vuelta dijo='Pregunta edición Alt+ p en blanco' foco={nombre='Pregunta', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+p'}
-tecla=alt+c fase=accion dijo='Interacción diálogo Lista de encuestas: Agregar botón Alt+ g' foco={nombre='Agregar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'} espera='Agregar' oída=True
+tecla=alt+c fase=accion dijo='Interacción diálogo Agregar botón Alt+ g' foco={nombre='Agregar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'} espera='Agregar' oída=True

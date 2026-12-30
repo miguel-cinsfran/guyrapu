@@ -1,4 +1,4 @@
-tecla=space fase=pulsar dijo='Abrir enlace diálogo Enlace de YouTube: Enlace de YouTube edición Alt+ d en blanco' foco={nombre='Enlace de YouTube', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+d'}
+tecla=space fase=pulsar dijo='Abrir enlace diálogo Enlace de YouTube edición Alt+ d en blanco' foco={nombre='Enlace de YouTube', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+d'}
 tecla=tab fase=ida dijo='Reproducir ahora botón Alt+ a' foco={nombre='Reproducir ahora', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+a'}
 tecla=tab fase=ida dijo='A continuación botón Alt+ n' foco={nombre='A continuación', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
 tecla=tab fase=ida dijo='Agregar a la cola botón Alt+ c' foco={nombre='Agregar a la cola', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}

@@ -1,4 +1,4 @@
-tecla=space fase=pulsar dijo='Agregar meta diálogo Nombre:\nTipo:\nEstilo:\nFestejo: Nombre edición Alt+ n en blanco' foco={nombre='Nombre', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
+tecla=space fase=pulsar dijo='Agregar meta diálogo Nombre edición Alt+ n en blanco' foco={nombre='Nombre', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
 tecla=tab fase=ida dijo='Tipo cuadro combinado Me gusta contraído Alt+ t' foco={nombre='Tipo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Me gusta', atajo='Alt+t'}
 tecla=tab fase=ida dijo='Objetivo: edición Alt+ o seleccionado 1' foco={nombre='Objetivo:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='1', atajo='Alt+o'}
 tecla=tab fase=ida dijo='Estilo cuadro combinado Predeterminado (Banda) contraído Alt+ l' foco={nombre='Estilo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Predeterminado (Banda)', atajo='Alt+l'}
@@ -17,4 +17,4 @@ tecla=shift+tab fase=vuelta dijo='Estilo cuadro combinado Predeterminado (Banda)
 tecla=shift+tab fase=vuelta dijo='Objetivo: edición Alt+ o seleccionado 1' foco={nombre='Objetivo:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='1', atajo='Alt+o'}
 tecla=shift+tab fase=vuelta dijo='Tipo cuadro combinado Me gusta contraído Alt+ t' foco={nombre='Tipo', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Me gusta', atajo='Alt+t'}
 tecla=shift+tab fase=vuelta dijo='Nombre edición Alt+ n en blanco' foco={nombre='Nombre', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
-tecla=alt+c fase=accion dijo='Interacción diálogo Lista de metas: Agregar botón Alt+ g' foco={nombre='Agregar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'} espera='Agregar' oída=True
+tecla=alt+c fase=accion dijo='Interacción diálogo Agregar botón Alt+ g' foco={nombre='Agregar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'} espera='Agregar' oída=True

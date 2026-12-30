@@ -31,4 +31,4 @@ tecla=shift+tab fase=vuelta dijo='Nombre del regalo. Déjalo vacío para cualqui
 tecla=shift+tab fase=vuelta dijo='Cantidad mínima edición Alt+ i en blanco' foco={nombre='Cantidad mínima', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+i'}
 tecla=shift+tab fase=vuelta dijo='Evento cuadro combinado Super Chats y regalos contraído Alt+ v' foco={nombre='Evento', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Super Chats y regalos', atajo='Alt+v'}
 tecla=shift+tab fase=vuelta dijo='Nombre edición Alt+ n en blanco' foco={nombre='Nombre', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
-tecla=alt+c fase=accion dijo='Interacción diálogo Lista de alertas: Agregar botón Alt+ g' foco={nombre='Agregar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'} espera='Agregar' oída=True
+tecla=alt+c fase=accion dijo='Interacción diálogo Agregar botón Alt+ g' foco={nombre='Agregar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'} espera='Agregar' oída=True
