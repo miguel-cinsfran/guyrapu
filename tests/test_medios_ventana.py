@@ -5,6 +5,7 @@
 Abre ventanas.
 """
 
+import os
 import tempfile
 import time
 import types
@@ -14,9 +15,11 @@ from unittest import mock
 
 import wx
 
+from guyrapu.capture import programados
 from guyrapu.core import paths
 from guyrapu.interaction import (
-    ajustes_interaccion, comandos_guardados, medios, medios_guardados, paquetes)
+    ajustes_interaccion, comandos_guardados, disparadores_guardados, medios,
+    medios_guardados, metas_guardadas, paquetes)
 from guyrapu.ui import comandos_ventana, interaccion_ventana, medio_cuadro, medios_ventana
 from guyrapu.ui import panel_de_coleccion
 from tests.letras_acceso import letras_repetidas
@@ -78,6 +81,35 @@ class BaseVentana(unittest.TestCase):
 
     def _en_disco(self):
         return medios_guardados.cargar(paths.medios())
+
+    def _usos(self, nombre):
+        comandos_guardados.guardar(paths.comandos(), [
+            {"nombre": "saludar", "medio": nombre},
+            {"nombre": "otro", "medio": "Otra"}])
+        disparadores_guardados.guardar(paths.disparadores(), [
+            {"nombre": "alerta", "evento": "regalo", "medio": nombre}])
+        programados.guardar(paths.mensajes_programados(), [
+            {"nombre": "aviso", "texto": "Hola", "medio": nombre}])
+        metas_guardadas.guardar(paths.metas(), [
+            {"nombre": "meta", "festejo": nombre}])
+
+    def _campos(self):
+        return {
+            "comandos": next(
+                comando["medio"]
+                for comando in comandos_guardados.cargar(paths.comandos())
+                if comando["nombre"] == "saludar"),
+            "disparadores": next(
+                disparador["medio"]
+                for disparador in disparadores_guardados.cargar(
+                    paths.disparadores())),
+            "mensajes": next(
+                mensaje["medio"]
+                for mensaje in programados.cargar(
+                    paths.mensajes_programados())),
+            "metas": next(
+                meta["festejo"]
+                for meta in metas_guardadas.cargar(paths.metas()))}
 
 
 class TestPagina(BaseVentana):
@@ -327,8 +359,8 @@ class TestPagina(BaseVentana):
         pagina = comandos_ventana.PanelComandos(marco)
         self.addCleanup(destruir, pagina)
         marco._paginas = {"comandos": pagina}
-        marco.recargar_comandos = types.MethodType(
-            interaccion_ventana.VentanaInteraccion.recargar_comandos, marco)
+        marco.recargar = types.MethodType(
+            interaccion_ventana.VentanaInteraccion.recargar, marco)
         self._mostrada(marco)
         panel.lista.SetFocus()
         capturado = {}
@@ -374,6 +406,130 @@ class TestPagina(BaseVentana):
                           comandos_guardados.cargar(paths.comandos())],
                          ["commands", "music"])
         decir.assert_not_called()
+
+
+class TestUsos(BaseVentana):
+
+    def test_p1_cambiar_el_nombre_lo_cambia_en_las_cuatro_colecciones(self):
+        panel = self._panel([_datos()])
+        self._mostrada(panel.GetParent())
+        self._usos("Risa")
+        with mock.patch.object(medios_ventana.medio_cuadro, "abrir",
+                               return_value=_datos(nombre="Sonrisa")), \
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.editar()
+        self.assertEqual(self._campos(), {
+            "comandos": "Sonrisa", "disparadores": "Sonrisa",
+            "mensajes": "Sonrisa", "metas": "Sonrisa"})
+        self.assertEqual(panel.lista.GetSelection(), 0)
+        self.assertIs(wx.Window.FindFocus(), panel.lista)
+        decir.assert_called_once_with("Medio guardado")
+
+    def test_p1_con_otro_medio_con_el_nombre_anterior_no_cambia_los_usos(self):
+        panel = self._panel([
+            _datos(nombre="Risa", archivo="a.wav"),
+            _datos(nombre="Risa", archivo="b.wav")])
+        self._usos("Risa")
+        panel.lista.SetSelection(0)
+        with mock.patch.object(medios_ventana.medio_cuadro, "abrir",
+                               return_value=_datos(
+                                   nombre="Sonrisa", archivo="a.wav")), \
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.editar()
+        self.assertEqual(self._campos(), {
+            "comandos": "Risa", "disparadores": "Risa",
+            "mensajes": "Risa", "metas": "Risa"})
+        self.assertEqual(sorted(medio["nombre"] for medio in self._en_disco()),
+                         ["Risa", "Sonrisa"])
+
+    def test_p3_eliminar_un_medio_en_uso_dice_cuantos_lo_usan(self):
+        panel = self._panel([_datos()])
+        self._mostrada(panel.GetParent())
+        comandos_guardados.guardar(paths.comandos(), [
+            {"nombre": "saludar", "medio": "Risa"}])
+        with mock.patch.object(medios_ventana.confirmar, "preguntar",
+                               return_value=True) as preguntar, \
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.eliminar()
+        self.assertFalse(preguntar.call_args.kwargs["predeterminado_si"])
+        self.assertEqual(
+            preguntar.call_args.args[1],
+            "¿Quieres eliminar el medio «Risa»? También se elimina su archivo "
+            "de la carpeta Medios.\n\nLo usa un elemento de Interacción, "
+            "que deja de mostrarlo.")
+        self.assertIs(wx.Window.FindFocus(), panel.lista)
+        guardados = comandos_guardados.cargar(paths.comandos())
+        comando = next(c for c in guardados if c["nombre"] == "saludar")
+        self.assertEqual(comando["medio"], "Risa")
+
+    def test_p3_eliminar_un_medio_con_varios_usos_los_cuenta_en_plural(self):
+        panel = self._panel([_datos()])
+        comandos_guardados.guardar(paths.comandos(), [
+            {"nombre": "uno", "medio": "Risa"},
+            {"nombre": "dos", "medio": "Risa"}])
+        with mock.patch.object(medios_ventana.confirmar, "preguntar",
+                               return_value=False) as preguntar:
+            panel.eliminar()
+        self.assertFalse(preguntar.call_args.kwargs["predeterminado_si"])
+        self.assertEqual(
+            preguntar.call_args.args[1],
+            "¿Quieres eliminar el medio «Risa»? También se elimina su archivo "
+            "de la carpeta Medios.\n\nLo usan 2 elementos de Interacción, "
+            "que dejan de mostrarlo.")
+
+    def test_p3_con_otro_medio_con_el_mismo_nombre_no_cuenta_usos(self):
+        panel = self._panel([
+            _datos(nombre="Risa", archivo="a.wav"),
+            _datos(nombre="Risa", archivo="b.wav")])
+        self._mostrada(panel.GetParent())
+        comandos_guardados.guardar(paths.comandos(), [
+            {"nombre": "saludar", "medio": "Risa"}])
+        panel.lista.SetSelection(0)
+        with mock.patch.object(medios_ventana.confirmar, "preguntar",
+                               return_value=True) as preguntar, \
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.eliminar()
+        self.assertFalse(preguntar.call_args.kwargs["predeterminado_si"])
+        self.assertEqual(
+            preguntar.call_args.args[1],
+            "¿Quieres eliminar el medio «Risa»? También se elimina su archivo "
+            "de la carpeta Medios.")
+        self.assertIs(wx.Window.FindFocus(), panel.lista)
+
+    def test_p4_si_no_cambia_el_nombre_no_escribe_otros_archivos(self):
+        panel = self._panel([_datos()])
+        self._usos("Risa")
+        rutas = [paths.comandos(), paths.disparadores(),
+                 paths.mensajes_programados(), paths.metas()]
+        for ruta in rutas:
+            os.utime(ruta, (1_000_000_000, 1_000_000_000))
+        antes = {ruta: (ruta.stat().st_mtime_ns, ruta.read_bytes())
+                 for ruta in rutas}
+        with mock.patch.object(medios_ventana.medio_cuadro, "abrir",
+                               return_value=_datos(descripcion="Otra risa")), \
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.editar()
+        for ruta in rutas:
+            self.assertEqual(
+                (ruta.stat().st_mtime_ns, ruta.read_bytes()), antes[ruta])
+        self.assertEqual(self._en_disco()[0]["descripcion"], "Otra risa")
+
+    def test_p4_cambiar_el_nombre_sin_usos_no_escribe_otros_archivos(self):
+        panel = self._panel([_datos()])
+        comandos_guardados.guardar(paths.comandos(), [
+            {"nombre": "otro", "medio": "Otra"}])
+        ruta = paths.comandos()
+        os.utime(ruta, (1_000_000_000, 1_000_000_000))
+        antes = (ruta.stat().st_mtime_ns, ruta.read_bytes())
+        with mock.patch.object(medios_ventana.medio_cuadro, "abrir",
+                               return_value=_datos(nombre="Sonrisa")), \
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.editar()
+        self.assertEqual((ruta.stat().st_mtime_ns, ruta.read_bytes()), antes)
+        for otra in (paths.disparadores(), paths.mensajes_programados(),
+                     paths.metas()):
+            self.assertFalse(otra.exists())
+        self.assertEqual(self._en_disco()[0]["nombre"], "Sonrisa")
 
 
 class TestCarpeta(BaseVentana):

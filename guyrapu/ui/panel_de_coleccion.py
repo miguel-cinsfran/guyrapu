@@ -33,13 +33,16 @@ class PanelDeColeccion(PanelDeLista):
     def _cargar(self):
         return self.ALMACEN.cargar(self._ruta)
 
+    def _textos(self):
+        raise NotImplementedError
+
     def guardar(self):
         self.ALMACEN.guardar(self._ruta, self._elementos)
 
     def recargar(self):
         elegido = self.elegido()
         self._elementos = self._cargar()
-        self.fijar(elegido)
+        self.lista_acciones.fijar(self._textos(), elegido)
 
     def _otros(self, indice):
         return [elemento for posicion, elemento in enumerate(self._elementos)
@@ -64,8 +67,10 @@ class PanelDeColeccion(PanelDeLista):
         datos = self._abrir_cuadro(actual, self._otros(indice))
         if datos is None:
             return
-        self._elementos[indice] = self._elemento_editado(actual, datos)
+        nuevo = self._elemento_editado(actual, datos)
+        self._elementos[indice] = nuevo
         self.guardar()
+        self._despues_de_editar(actual, nuevo)
         self.fijar(indice)
         anunciar(_(self.TEXTO_GUARDADO))
 
@@ -132,10 +137,13 @@ class PanelDeColeccion(PanelDeLista):
             return
         elemento = self._elementos[indice]
         nombre = self._nombre_para_eliminar(elemento)
+        pregunta = _(self.PREGUNTA_ELIMINAR).format(
+            nombre=nombre, pregunta=nombre)
+        aviso = self._aviso_eliminar(elemento)
+        if aviso:
+            pregunta += "\n\n" + aviso
         if not confirmar.preguntar(
-                self,
-                _(self.PREGUNTA_ELIMINAR).format(
-                    nombre=nombre, pregunta=nombre),
+                self, pregunta,
                 _(self.TITULO_ELIMINAR), _("&Eliminar"), _("&Cancelar"),
                 predeterminado_si=False, peligro=True):
             return
@@ -213,8 +221,14 @@ class PanelDeColeccion(PanelDeLista):
     def _despues_de_agregar(self, _elemento):
         pass
 
+    def _despues_de_editar(self, _anterior, _nuevo):
+        pass
+
     def _nombre_para_eliminar(self, elemento):
         return str(elemento.get("nombre", ""))
+
+    def _aviso_eliminar(self, _elemento):
+        return ""
 
     def _antes_de_eliminar(self, _elemento):
         pass

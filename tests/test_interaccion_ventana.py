@@ -12,14 +12,16 @@ from unittest import mock
 import wx
 
 from guyrapu.core import config_predeterminada, paths
-from guyrapu.interaction import filtro_publico
+from guyrapu.interaction import (
+    comandos_guardados, filtro_publico, medios_guardados)
 from guyrapu.ui import (
     atajos_captura, botonera_atajos, comando_comandos_chat, comando_estilos,
     comando_interaccion, comando_mensajes_automaticos, comandos_ventana,
     disparadores_ventana, encuestas_ventana, ensayo_ventana, estilos_ventana,
     gui, gui_menu, interaccion_ventana, medios_ventana,
     mensajes_automaticos_ventana, menu_interaccion, metas_ventana,
-    palabras_bloqueadas_ventana, paleta, preguntas_ventana)
+    palabras_bloqueadas_ventana, paleta, panel_de_coleccion,
+    preguntas_ventana)
 from guyrapu.ui.skin import iconos_categorias
 from guyrapu.ui.tema import _T
 from tests.letras_acceso import (
@@ -172,11 +174,69 @@ class TestPaginas(BaseVentana):
         finally:
             ventana.Hide()
 
-    def test_recargar_comandos_usa_la_pagina_de_comandos(self):
+    def test_recargar_usa_la_pagina_de_comandos(self):
         ventana = self._ventana()
         with mock.patch.object(ventana._paginas["comandos"], "recargar") as recargar:
-            ventana.recargar_comandos()
+            ventana.recargar(["comandos"])
         recargar.assert_called_once_with()
+
+    def test_p2_renombrar_un_medio_actualiza_la_pagina_abierta_de_comandos(self):
+        paths.carpeta_datos().mkdir(parents=True, exist_ok=True)
+        paths.carpeta_medios().mkdir(parents=True, exist_ok=True)
+        medio = {"nombre": "Risa", "descripcion": "", "tipo": "sonido",
+                 "archivo": "risa.wav", "duracion": 3, "ganancia_db": None,
+                 "volumen": 100}
+        medios_guardados.guardar(paths.medios(), [medio])
+        (paths.carpeta_medios() / "risa.wav").write_bytes(b"AAA")
+        comandos_guardados.guardar(paths.comandos(), [
+            {"nombre": "saludar", "respuesta": "Hola", "medio": "Risa"}])
+        ventana = self._ventana("comandos")
+        ventana.Show()
+        try:
+            wx.Yield()
+            comandos = ventana._paginas["comandos"]
+            ventana.libro.SetSelection(
+                interaccion_ventana._indice_de("medios"))
+            wx.Yield()
+            medios = ventana._paginas["medios"]
+            medios.lista.SetSelection(0)
+            with mock.patch.object(
+                    medios_ventana.medio_cuadro, "abrir",
+                    return_value={**medio, "nombre": "Sonrisa"}), \
+                    mock.patch.object(panel_de_coleccion, "anunciar"):
+                medios.editar()
+            ventana.libro.SetSelection(
+                interaccion_ventana._indice_de("comandos"))
+            wx.Yield()
+            fila = next(indice for indice in range(comandos.lista.GetCount())
+                        if "saludar" in comandos.lista.GetString(indice))
+            self.assertIn("Sonrisa", comandos.lista.GetString(fila))
+            comandos.lista.SetSelection(fila)
+            with mock.patch.object(panel_de_coleccion, "anunciar"):
+                comandos.pausar()
+            guardado = next(
+                comando for comando in comandos_guardados.cargar(
+                    paths.comandos()) if comando["nombre"] == "saludar")
+            self.assertEqual(guardado["medio"], "Sonrisa")
+            self.assertFalse(guardado["activo"])
+        finally:
+            ventana.Hide()
+
+    def test_recargar_pagina_oculta_no_mueve_el_foco_ni_anuncia(self):
+        ventana = self._ventana("comandos")
+        ventana.Show()
+        try:
+            wx.Yield()
+            ventana.libro.SetSelection(
+                interaccion_ventana._indice_de("medios"))
+            wx.Yield()
+            ventana.lista_paginas.SetFocus()
+            with mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+                ventana.recargar(["comandos", "metas"])
+            self.assertIs(wx.Window.FindFocus(), ventana.lista_paginas)
+            decir.assert_not_called()
+        finally:
+            ventana.Hide()
 
     def test_p2_el_boton_ayuda_va_despues_de_cerrar_y_abre_la_pagina(self):
         ventana = self._ventana("estilos")
@@ -439,9 +499,9 @@ class TestPereza(BaseVentana):
         finally:
             ventana.Hide()
 
-    def test_p3_recargar_comandos_sin_armar_no_falla_ni_la_arma(self):
+    def test_p3_recargar_sin_armar_no_falla_ni_la_arma(self):
         ventana = self._ventana("estilos", perezosa=True)
-        ventana.recargar_comandos()
+        ventana.recargar(["comandos"])
         self.assertNotIn("comandos", ventana._paginas)
 
     def test_p3_escape_sin_pagina_de_medios_cierra(self):

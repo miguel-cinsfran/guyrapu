@@ -19196,10 +19196,6 @@ msgid "Beta"
 msgstr "Beta"
 
 #: guyrapu/ui/preferencias_general.py
-msgid "Canal de actualización"
-msgstr "Update channel"
-
-#: guyrapu/ui/preferencias_general.py
 msgid "Abrir carpeta de da&tos"
 msgstr "Open the da&ta folder"
 
@@ -22652,4 +22648,11 @@ msgstr "Not signed in to YouTube or TikTok."
 #: guyrapu/ui/preparar_ia.py
 msgid "&Permitir que una aplicación de IA use Guyrapu"
 msgstr "A&llow an AI application to use Guyrapu"
+
+#: guyrapu/ui/medios_ventana.py
+#, python-brace-format
+msgid "Lo usa un elemento de Interacción, que deja de mostrarlo."
+msgid_plural "Lo usan {n} elementos de Interacción, que dejan de mostrarlo."
+msgstr[0] "Used by one Interaction element, which will stop showing it."
+msgstr[1] "Used by {n} Interaction elements, which will stop showing them."
 

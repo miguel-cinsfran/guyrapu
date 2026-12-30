@@ -139,11 +139,12 @@ class VentanaInteraccion(wx.Dialog):
         """El identificador de la página a la vista."""
         return PAGINAS[self.libro.GetSelection()][0]
 
-    def recargar_comandos(self):
-        """Vuelve a leer los comandos sin cerrar la ventana."""
-        comandos = self._paginas.get("comandos")
-        if comandos is not None:
-            comandos.recargar()
+    def recargar(self, claves):
+        """Vuelve a leer del disco las páginas ya construidas de la lista."""
+        for clave in claves:
+            pagina = self._paginas.get(clave)
+            if pagina is not None:
+                pagina.recargar()
 
     def _al_tecla(self, evento):
         if ayuda_manual.atender_f1(self, evento, self.pagina_actual()):

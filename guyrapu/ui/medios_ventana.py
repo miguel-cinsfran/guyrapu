@@ -13,11 +13,11 @@ import threading
 
 import wx
 
-from guyrapu.core import paths
+from guyrapu.core import datos_guardados, paths
 from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import (
     ajustes_interaccion, coleccion, comandos_guardados, medios,
-    medios_guardados, paquetes)
+    medios_guardados, paquetes, usos_de_medio)
 from guyrapu.ui import comando_cuadro, confirmar, medio_cuadro, medios_medicion
 from guyrapu.ui import fila_interaccion
 from guyrapu.ui.accesibilidad import anunciar
@@ -133,8 +133,37 @@ class PanelMedios(PanelDeColeccion):
                                            self._elementos)
         return medios_guardados.duplicar(self._carpeta, elemento, nombre)
 
+    def _despues_de_editar(self, anterior, nuevo):
+        anterior_nombre = datos_guardados.texto_limpio(anterior.get("nombre"))
+        nuevo_nombre = datos_guardados.texto_limpio(nuevo.get("nombre"))
+        if not anterior_nombre or anterior_nombre == nuevo_nombre:
+            return
+        if any(datos_guardados.texto_limpio(medio.get("nombre"))
+               == anterior_nombre
+               for medio in self._elementos if medio is not nuevo):
+            return
+        claves = usos_de_medio.renombrar(anterior_nombre, nuevo_nombre)
+        recargar = getattr(self.GetTopLevelParent(), "recargar", None)
+        if claves and recargar is not None:
+            recargar(claves)
+
     def _nombre_para_eliminar(self, elemento):
         return elemento["nombre"]
+
+    def _aviso_eliminar(self, elemento):
+        nombre = datos_guardados.texto_limpio(elemento.get("nombre"))
+        if not nombre:
+            return ""
+        if any(datos_guardados.texto_limpio(medio.get("nombre")) == nombre
+               for medio in self._elementos if medio is not elemento):
+            return ""
+        cantidad = usos_de_medio.contar(nombre)
+        if not cantidad:
+            return ""
+        return ngettext(
+            "Lo usa un elemento de Interacción, que deja de mostrarlo.",
+            "Lo usan {n} elementos de Interacción, que dejan de mostrarlo.",
+            cantidad).format(n=cantidad)
 
     def _antes_de_eliminar(self, elemento):
         medios_guardados.eliminar(self._carpeta, elemento)
@@ -293,7 +322,7 @@ class PanelMedios(PanelDeColeccion):
             return
         otros.append(datos)
         comandos_guardados.guardar(paths.comandos(), otros)
-        self.GetTopLevelParent().recargar_comandos()
+        self.GetTopLevelParent().recargar(["comandos"])
         self.fijar(indice)
         anunciar(_("Comando agregado"))
 
