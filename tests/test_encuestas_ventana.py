@@ -213,6 +213,18 @@ class TestPagina(BaseVentana):
         self.assertEqual(panel.lista.GetSelection(), 1)
         decir.assert_called_once_with("Encuesta duplicada")
 
+    def test_importar_una_repetida_sin_reemplazar_cambia_su_pregunta(self):
+        panel = self._panel([_datos()])
+        with mock.patch.object(panel_de_coleccion.confirmar, "preguntar",
+                               return_value=False), \
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel._incorporar([_datos()])
+        en_disco = encuestas_guardadas.cargar(paths.encuestas())
+        self.assertEqual(len(en_disco), 2)
+        self.assertNotEqual(en_disco[1]["pregunta"], "¿Qué pizza?")
+        self.assertTrue(panel.lista.GetString(1).startswith(
+            en_disco[1]["pregunta"]))
+
     def test_escuchar_dice_la_pregunta_y_las_opciones(self):
         panel = self._panel([_datos("¿Qué pizza?")])
         panel.lista.SetSelection(0)
