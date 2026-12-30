@@ -13,6 +13,7 @@ from guyrapu.core.idioma import _
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import ContadorAccesible
 from guyrapu.ui.deslizador import deslizador_accesible
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import (
     EleccionTexto, fila_label, nombre_de_etiqueta)
 from guyrapu.ui.tema import _T, _tc
@@ -105,10 +106,8 @@ def armar_desplegable(panel, sizer, fila):
         control = EleccionTexto(panel, opciones, name=nombre)
         control.SetValue(_valor_de_fabrica(fila))
     else:
-        control = wx.Choice(
-            panel,
-            choices=[etiqueta for _valor, etiqueta in opciones],
-            name=nombre)
+        control = crear(
+            panel, nombre, [etiqueta for _valor, etiqueta in opciones])
     _tc(control)
     formulario.agregar_fila(sizer, rotulo, control)
     return control, None

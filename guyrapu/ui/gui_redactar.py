@@ -11,6 +11,7 @@ from guyrapu.core import plataformas
 from guyrapu.core.idioma import _
 from guyrapu.ui import boton_motivo, formulario, paleta
 from guyrapu.ui.accesibilidad import nombre_accesible
+from guyrapu.ui.desplegable import crear, llenar
 
 
 def _anunciar(texto: str) -> None:
@@ -55,7 +56,7 @@ class PanelRedactar(wx.Panel):
             self.label_envio = wx.StaticText(
                 self, label=_("En&viar a:"), name="EtiquetaEnviarA")
             # Traductores: nombre accesible del cuadro combinado para elegir el destino.
-            self.envio = wx.Choice(self, choices=[], name=_("Enviar a"))
+            self.envio = crear(self, _("Enviar a"))
             self.envio.Hide()
             self.label_envio.Hide()
             self.envio.Bind(wx.EVT_CHOICE, self._on_elegir_destino)
@@ -209,7 +210,7 @@ class PanelRedactar(wx.Panel):
         if opciones:
             etiquetas = [self._etiqueta_opcion(v) for v in opciones]
             if tuple(self.envio.GetStrings()) != tuple(etiquetas):
-                self.envio.Set(etiquetas)
+                llenar(self.envio, etiquetas)
             indice = opciones.index(valor) if valor in opciones else 0
             if self.envio.GetSelection() != indice:
                 self.envio.SetSelection(indice)

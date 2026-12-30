@@ -588,14 +588,7 @@ REGLAS = (
         prohibido="wx.Choice se crea solo en guyrapu/ui/desplegable.py y "
                   "hereda en guyrapu/ui/preferencias_comun.py",
         detectar=detectar_choice,
-        pendientes=_pendientes(
-            "usar desplegable.crear", {
-                "guyrapu/ui/gui_redactar.py": 1,
-                "guyrapu/ui/preferencias_general.py": 1,
-                "guyrapu/ui/preferencias_ia.py": 2,
-                "guyrapu/ui/preferencias_musica.py": 1,
-                "guyrapu/ui/preparar_voz.py": 1,
-            }),
+        pendientes={},
         duenos=("guyrapu/ui/desplegable.py",
                 "guyrapu/ui/preferencias_comun.py"),
         ambito=_paquete,

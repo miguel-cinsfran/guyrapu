@@ -27,7 +27,8 @@ from guyrapu.ui import boton_motivo, formulario, preferencias_comun
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.tema import _tc
-from guyrapu.ui.preferencias_comun import EleccionTexto, crear_panel, fila_botones, fila_label
+from guyrapu.ui.preferencias_comun import (
+    EleccionTexto, crear_panel, lista_con_nombre, fila_botones, fila_label)
 from guyrapu.ui.preferencias_ia_clave import SeccionClaveIA
 from guyrapu.ui.preferencias_ia_lista import ActualizacionModelosIA
 from guyrapu.voice import sound_player as _snd
@@ -98,9 +99,9 @@ class PaginaIA:
 
     def _ia_proveedor(self, p, vs):
         rotulo = fila_label(p, _("&Proveedor:"))
-        self.cho_ia_proveedor = wx.Choice(
-            p, choices=[_(pr.nombre) for pr in proveedores.PROVEEDORES],
-            name="ProveedorIA")
+        self.cho_ia_proveedor = lista_con_nombre(
+            p, _("&Proveedor:"),
+            [_(pr.nombre) for pr in proveedores.PROVEEDORES])
         actual = proveedores.por_id(self._ia_ajustes.proveedor)
         if actual is None:
             actual = proveedores.PROVEEDORES[0]
@@ -136,7 +137,7 @@ class PaginaIA:
 
     def _ia_modelo(self, p, vs):
         rotulo = fila_label(p, _("&Modelo:"))
-        self.cho_ia_modelo = wx.Choice(p, choices=[], name="ModeloIA")
+        self.cho_ia_modelo = lista_con_nombre(p, _("&Modelo:"))
         self.cho_ia_modelo.Bind(wx.EVT_CHOICE, self._on_ia_modelo)
         self.btn_ia_actualizar = wx.Button(p, label=_("&Actualizar lista de modelos"),
                                            name="ActualizarModelosIA")

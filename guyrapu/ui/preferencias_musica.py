@@ -20,6 +20,7 @@ from guyrapu.music import atenuacion
 from guyrapu.ui import formulario, opciones_musica
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar, nombre_accesible
 from guyrapu.ui.deslizador import deslizador_accesible
+from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.tema import _T, _tc
 from guyrapu.ui.preferencias_comun import (EleccionTexto, crear_panel,
                                            fila_label, nombrar_selector_carpeta)
@@ -211,9 +212,8 @@ class PaginaMusica:
             str(self._config.get("musica_salida", "") or ""),
             str(self._config.get("musica_salida_nombre", "") or ""), [])
         self._musica_salidas_ids = identificadores
-        self.cho_musica_salida = wx.Choice(
-            p, choices=etiquetas, name=_("Salida de audio de la música"))
-        self.cho_musica_salida.SetSelection(seleccion)
+        self.cho_musica_salida = crear(
+            p, _("Salida de audio de la música"), etiquetas, seleccion)
         formulario.agregar_fila(vs, rotulo, self.cho_musica_salida)
 
         self.btn_buscar_salidas = wx.Button(
@@ -295,7 +295,7 @@ class PaginaMusica:
         etiquetas, identificadores, seleccion = opciones_musica.opciones_salida(
             elegida_id, elegida_nombre, salidas or [])
         self._musica_salidas_ids = identificadores
-        self.cho_musica_salida.Set(etiquetas)
+        llenar(self.cho_musica_salida, etiquetas)
         self.cho_musica_salida.SetSelection(seleccion)
         cantidad = len({ident for ident, _nombre in (salidas or []) if ident})
         if cantidad == 1:

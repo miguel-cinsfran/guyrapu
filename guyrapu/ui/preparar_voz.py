@@ -10,8 +10,8 @@ import wx
 
 from guyrapu.core.idioma import N_, _, idioma_actual
 from guyrapu.ui import formulario
-from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.deslizador import deslizador_accesible
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preparar_paso import Paso
 from guyrapu.ui.prueba_voz import PruebaVoz
 
@@ -119,10 +119,8 @@ class PasoVoz(Paso):
 
     def _construir_con_voces(self, vs):
         rotulo = wx.StaticText(self.panel, label=_("Voz"), name=_("Voz"))
-        self.cho_voz = wx.Choice(self.panel, choices=self._voces,
-                                 name=_("Voz"))
-        nombre_accesible(self.cho_voz, self.cho_voz.GetName())
-        self.cho_voz.SetSelection(self._indice_inicial(self._voces))
+        self.cho_voz = crear(self.panel, _("Voz"), self._voces,
+                             self._indice_inicial(self._voces))
         formulario.agregar_fila(vs, rotulo, self.cho_voz)
 
         rotulo = wx.StaticText(self.panel, label=_("Velocidad"),
