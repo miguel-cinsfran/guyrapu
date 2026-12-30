@@ -222,6 +222,10 @@ def cambiar(argumentos, contexto):
     nombre = str(argumentos["name"]).strip()
     indice = _indice(entrada, lista, nombre)
     nuevo = indice is None
+    # Sin esto, un nombre mal escrito crearía otro elemento.
+    if nuevo and argumentos.get("new_name") is not None:
+        raise ValueError(_(NO_ENCONTRADO).format(
+            tipo=entrada.clave, nombre=nombre))
     if nuevo:
         datos = entrada.normalizar(
             {entrada.nombre_clave: nombre, **entrada.defectos})

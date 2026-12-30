@@ -299,6 +299,12 @@ class TestCadaTipo(Base):
         self.assertIn("commands", nombres)
         self.assertIn("music", nombres)
 
+    def test_cambiar_el_nombre_de_algo_que_no_existe_no_crea_otro(self):
+        texto = self._mal(self._set("goal", "metta", {}, new_name="otra"))
+        self.assertIn("metta", texto)
+        self.assertFalse(self._archivo("goal").exists())
+        self.assertEqual(self.avisos, [])
+
     def test_p6_un_mensaje_nuevo_nace_pausado_salvo_que_se_pida_activo(self):
         pausado = _json(self._set("message", "uno", {"text": "Hola"}))
         self.assertIs(pausado["active"], False)
