@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from guyrapu.obs import grabaciones, obs_cliente
+from guyrapu.obs import conexion_corta, grabaciones, obs_cliente
 from guyrapu.ui import comandos_grabacion, orden_de_obs
 
 
@@ -199,7 +199,7 @@ class TestComandosGrabacion(unittest.TestCase):
             raise obs_cliente.ObsError("no se pudo cerrar")
 
         gestor.cerrar = cerrar
-        with self.assertLogs(orden_de_obs.logger, level="DEBUG"):
+        with self.assertLogs(conexion_corta.logger, level="DEBUG"):
             gestor, avisar = self._correr(
                 comandos_grabacion.alternar_grabacion, gestor)
         avisar.assert_called_once_with("Grabación iniciada", "grabacion_iniciada")

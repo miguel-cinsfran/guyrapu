@@ -21,7 +21,8 @@ from guyrapu.camera import detector_rostros, encuadre
 from guyrapu.camera.detector_rostros import DetectorRostros
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
-from guyrapu.obs import obs_activacion, obs_camara, obs_cliente
+from guyrapu.obs import (conexion_corta, obs_activacion, obs_camara,
+                         obs_cliente)
 from guyrapu.obs.obs_camara import CamaraNoEncontrada
 from guyrapu.obs.obs_captura_ia import CapturaFallida
 from guyrapu.ui.accesibilidad import anunciar
@@ -176,18 +177,16 @@ def _consultar_en_hilo(inst) -> None:
     if marco is None:
         inst._en_curso = False
         return
-    cliente = None
     try:
-        cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
-        cliente.conectar()
-        camara = obs_camara.buscar_camara(cliente, _fuente(marco))
-        bmp = obs_camara.capturar_cuadro(cliente, camara)
-        cuadro = DetectorRostros().analizar(bmp)
-        estado = encuadre.analizar(
-            cuadro.rostros, cuadro.ancho, cuadro.alto,
-            espejo=(camara.espejo != _invertir(marco)),
-            luz_rostro=cuadro.luz_rostro, luz_fondo=cuadro.luz_fondo)
-        frase = encuadre.frase(estado)
+        with conexion_corta.abierta() as cliente:
+            camara = obs_camara.buscar_camara(cliente, _fuente(marco))
+            bmp = obs_camara.capturar_cuadro(cliente, camara)
+            cuadro = DetectorRostros().analizar(bmp)
+            estado = encuadre.analizar(
+                cuadro.rostros, cuadro.ancho, cuadro.alto,
+                espejo=(camara.espejo != _invertir(marco)),
+                luz_rostro=cuadro.luz_rostro, luz_fondo=cuadro.luz_fondo)
+            frase = encuadre.frase(estado)
     except (CamaraNoEncontrada, CapturaFallida) as fallo:
         wx.CallAfter(_vuelta_texto, inst, str(fallo))
         return
@@ -195,13 +194,6 @@ def _consultar_en_hilo(inst) -> None:
         wx.CallAfter(_vuelta_texto, inst,
                      obs_cliente.mensaje_de_fallo_obs(fallo))
         return
-    finally:
-        if cliente is not None:
-            try:
-                cliente.cerrar()
-            except Exception as fallo:
-                logger.warning("EncuadreCamara: no se pudo cerrar OBS: %s",
-                               fallo)
     wx.CallAfter(_vuelta_texto, inst, frase)
 
 

@@ -9,12 +9,10 @@ fuentes de audio de OBS. Repite las operaciones de `obs_entradas_audio` y
 
 from __future__ import annotations
 
-import contextlib
-
 from guyrapu.core.idioma import N_, _
 from guyrapu.mcp import clientes
-from guyrapu.obs import escucha_microfono, filtros_microfono, obs_audio
-from guyrapu.obs import obs_cliente, obs_entradas_audio
+from guyrapu.obs import conexion_corta, escucha_microfono, filtros_microfono
+from guyrapu.obs import obs_audio, obs_cliente, obs_entradas_audio
 
 SIN_FUENTE = N_(
     "There is no audio source named {fuente}. The audio sources are: "
@@ -175,23 +173,9 @@ def _elegir_dispositivo(pares, pedido):
     return None
 
 
-def _cliente_por_defecto():
-    return obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
-
-
-@contextlib.contextmanager
-def _cliente(crear_cliente):
-    cliente = (crear_cliente or _cliente_por_defecto)()
-    try:
-        cliente.conectar()
-        yield cliente
-    finally:
-        cliente.cerrar()
-
-
 def listar(argumentos, contexto, crear_cliente=None):
     """Las fuentes de audio de OBS con su estado, volumen, dB y monitorización."""
-    with _cliente(crear_cliente) as cliente:
+    with conexion_corta.abierta(crear_cliente) as cliente:
         fuentes = obs_entradas_audio.fuentes_audio(cliente)
         lineas = [_linea(cliente, fuente) for fuente in fuentes]
         return [{"text": "\n".join(lineas)}]
@@ -200,7 +184,7 @@ def listar(argumentos, contexto, crear_cliente=None):
 def dispositivos_de(argumentos, contexto, crear_cliente=None):
     """Los dispositivos de una fuente, con el actual y el predeterminado."""
     fuente = argumentos["source"]
-    with _cliente(crear_cliente) as cliente:
+    with conexion_corta.abierta(crear_cliente) as cliente:
         _comprobar_fuente(cliente, fuente)
         pares, actual = obs_entradas_audio.dispositivos(cliente, fuente)
     buscado = actual or "default"
@@ -277,7 +261,7 @@ def cambiar(argumentos, contexto, crear_cliente=None):
     if not any(clave in argumentos for clave in pedidos):
         raise obs_cliente.ObsError(
             NADA.format(campos=", ".join(pedidos)))
-    with _cliente(crear_cliente) as cliente:
+    with conexion_corta.abierta(crear_cliente) as cliente:
         _comprobar_fuente(cliente, fuente)
         partes = []
         if "muted" in argumentos:
@@ -319,7 +303,7 @@ def aplicar_filtros(argumentos, contexto, crear_cliente=None):
     if not any(clave in argumentos for clave in pedidos):
         raise obs_cliente.ObsError(
             NADA.format(campos=", ".join(pedidos)))
-    with _cliente(crear_cliente) as cliente:
+    with conexion_corta.abierta(crear_cliente) as cliente:
         _comprobar_fuente(cliente, fuente)
     actual = filtros_microfono.leer(fuente, crear_cliente)
     elegido = filtros_microfono.Estado(

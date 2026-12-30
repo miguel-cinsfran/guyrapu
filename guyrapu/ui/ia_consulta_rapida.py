@@ -23,6 +23,7 @@ from guyrapu.ai import envio_ia
 from guyrapu.ai import ventana_ia
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _, N_
+from guyrapu.obs import conexion_corta
 from guyrapu.obs import obs_activacion
 from guyrapu.obs import obs_captura_ia
 from guyrapu.obs import obs_cliente
@@ -120,11 +121,10 @@ class ConsultaRapida:
         return tomada
 
     def _capturar_en_hilo(self, texto) -> None:
-        cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
         try:
-            cliente.conectar()
-            opcion = obs_captura_ia.opciones(cliente)[0]
-            captura = obs_captura_ia.capturar(cliente, opcion)
+            with conexion_corta.abierta() as cliente:
+                opcion = obs_captura_ia.opciones(cliente)[0]
+                captura = obs_captura_ia.capturar(cliente, opcion)
         except obs_captura_ia.CapturaFallida as fallo:
             wx.CallAfter(self._vuelta_fallo, str(fallo))
             return
@@ -132,12 +132,6 @@ class ConsultaRapida:
             wx.CallAfter(self._vuelta_fallo,
                          obs_cliente.mensaje_de_fallo_obs(fallo))
             return
-        finally:
-            try:
-                cliente.cerrar()
-            except Exception as fallo:
-                logger.warning("ConsultaRapida: no se pudo cerrar OBS: %s",
-                               fallo)
         wx.CallAfter(self._vuelta_captura, opcion, captura,
                      self._descripcion_para(texto))
 
@@ -167,19 +161,12 @@ class ConsultaRapida:
         wx.CallAfter(self._vuelta_captura, opcion, captura, "")
 
     def _descripcion_escena(self) -> str:
-        gestor = GestorPanelObs()
         try:
-            gestor.conectar()
-            return gestor.descripcion_escena()
+            with conexion_corta.abierta(GestorPanelObs) as gestor:
+                return gestor.descripcion_escena()
         except Exception as fallo:
             logger.warning("ConsultaRapida: sin descripción: %s", fallo)
             return ""
-        finally:
-            try:
-                gestor.cerrar()
-            except Exception as fallo:
-                logger.warning("ConsultaRapida: no se pudo cerrar: %s",
-                               fallo)
 
     def _vuelta_fallo(self, mensaje) -> None:
         if not self._frame:

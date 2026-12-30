@@ -29,6 +29,7 @@ from guyrapu.capture import batallas
 from guyrapu.capture import metas
 from guyrapu.core.doble_pulsacion import DoblePulsacion
 from guyrapu.core.idioma import _
+from guyrapu.obs import conexion_corta
 from guyrapu.ui import encuesta_en_vivo
 
 _PULSACIONES = DoblePulsacion()
@@ -221,19 +222,11 @@ def describir_escena(frame):
     frame._descripcion_escena_en_curso = True
 
     def _trabajo():
-        gestor = None
         try:
-            gestor = _gui.GestorPanelObs()
-            gestor.conectar()
-            texto = gestor.descripcion_escena()
+            with conexion_corta.abierta(_gui.GestorPanelObs) as gestor:
+                texto = gestor.descripcion_escena()
         except Exception as error:
             texto = _gui.obs_cliente.mensaje_de_fallo_obs(error)
-        finally:
-            if gestor is not None:
-                try:
-                    gestor.cerrar()
-                except Exception as error:
-                    _gui.logger.debug("no se pudo cerrar el gestor de OBS: %s", error)
-            _gui.wx.CallAfter(frame._anunciar_descripcion_escena, texto)
+        _gui.wx.CallAfter(frame._anunciar_descripcion_escena, texto)
 
     _gui.diagnostico.crear_hilo(_trabajo, "DescribirEscena").start()

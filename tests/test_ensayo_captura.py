@@ -9,6 +9,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
+from guyrapu.obs import obs_cliente
 from guyrapu.ui import ensayo_captura
 
 
@@ -42,9 +43,9 @@ class Base(unittest.TestCase):
                               side_effect=_hilo_directo),
             mock.patch.object(ensayo_captura.obs_activacion,
                               "obs_esta_en_ejecucion", return_value=True),
-            mock.patch.object(ensayo_captura.obs_cliente, "ClienteObs",
+            mock.patch.object(obs_cliente, "ClienteObs",
                               return_value=mock.Mock()),
-            mock.patch.object(ensayo_captura.obs_cliente, "leer_ajustes",
+            mock.patch.object(obs_cliente, "leer_ajustes",
                               return_value=object()),
             mock.patch.object(ensayo_captura.obs_captura_ia, "opciones",
                               return_value=(self.opcion,)),

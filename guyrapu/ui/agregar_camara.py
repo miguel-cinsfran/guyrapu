@@ -12,8 +12,7 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
-from guyrapu.obs import obs_camara
-from guyrapu.obs import obs_camara_nueva
+from guyrapu.obs import conexion_corta, obs_camara, obs_camara_nueva
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import obs_disposicion
 from guyrapu.obs import permiso_windows
@@ -21,22 +20,10 @@ from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.elegir_de_lista import elegir_de_lista
 
 
-logger = diagnostico.obtener_logger(__name__)
-
-
 def _escena_al_aire(cliente):
     datos = cliente.pedir("GetCurrentProgramScene")
     return (datos.get("responseData", {}) or {}).get(
         "currentProgramSceneName", "") or ""
-
-
-def cerrar_cliente(cliente):
-    if cliente is None:
-        return
-    try:
-        cliente.cerrar()
-    except Exception as error:
-        logger.debug("no se pudo cerrar el cliente de OBS: %s", error)
 
 
 def agregar(ventana, al_agregar, al_pedir_nombre=None):
@@ -47,21 +34,17 @@ def agregar(ventana, al_agregar, al_pedir_nombre=None):
 
 
 def _consultar_camaras(ventana, al_agregar, al_pedir_nombre=None):
-    cliente = None
+    existentes, ocupados = {}, set()
     try:
-        cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
-        cliente.conectar()
-        escena = _escena_al_aire(cliente)
-        camaras = obs_camara_nueva.camaras_disponibles(cliente, escena)
-        existentes, ocupados = {}, set()
-        if al_pedir_nombre is not None:
-            existentes = obs_camara_nueva.camaras_existentes(cliente)
-            ocupados = obs_camara_nueva.nombres_ocupados(cliente)
+        with conexion_corta.abierta() as cliente:
+            escena = _escena_al_aire(cliente)
+            camaras = obs_camara_nueva.camaras_disponibles(cliente, escena)
+            if al_pedir_nombre is not None:
+                existentes = obs_camara_nueva.camaras_existentes(cliente)
+                ocupados = obs_camara_nueva.nombres_ocupados(cliente)
     except Exception as exc:
         wx.CallAfter(anunciar, obs_cliente.mensaje_de_fallo_obs(exc))
         return
-    finally:
-        cerrar_cliente(cliente)
     wx.CallAfter(_camaras_windows, ventana, al_agregar, camaras,
                  al_pedir_nombre, existentes, ocupados)
 
@@ -125,22 +108,19 @@ def _agregar_en_hilo(ventana, al_agregar, valor, nombre=""):
 
 
 def _agregar_camara_en_obs(ventana, al_agregar, valor, nombre=""):
-    cliente = None
     try:
-        cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
-        cliente.conectar()
-        escena = _escena_al_aire(cliente)
-        nombre, nueva = obs_camara_nueva.agregar(cliente, escena, valor, nombre=nombre)
-        if not nueva:
-            wx.CallAfter(_camara_ya_esta, ventana, nombre)
-            return
-        descripcion = obs_camara_nueva.descripcion(cliente, escena, nombre)
-        fuentes = obs_camara.fuentes_video(cliente)
+        with conexion_corta.abierta() as cliente:
+            escena = _escena_al_aire(cliente)
+            nombre, nueva = obs_camara_nueva.agregar(
+                cliente, escena, valor, nombre=nombre)
+            if not nueva:
+                wx.CallAfter(_camara_ya_esta, ventana, nombre)
+                return
+            descripcion = obs_camara_nueva.descripcion(cliente, escena, nombre)
+            fuentes = obs_camara.fuentes_video(cliente)
     except Exception as exc:
         wx.CallAfter(anunciar, obs_cliente.mensaje_de_fallo_obs(exc))
         return
-    finally:
-        cerrar_cliente(cliente)
     wx.CallAfter(_camara_agregada, ventana, al_agregar, nombre, escena,
                  descripcion, fuentes)
 

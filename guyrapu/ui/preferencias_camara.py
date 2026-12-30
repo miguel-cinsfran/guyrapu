@@ -12,10 +12,9 @@ import wx
 from guyrapu.camera import tono_guia
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
+from guyrapu.obs import conexion_corta
 from guyrapu.obs import obs_camara
-from guyrapu.obs import obs_cliente
 from guyrapu.ui import formulario
-from guyrapu.ui.agregar_camara import cerrar_cliente
 from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.preferencias_comun import (
     crear_panel, fila_label, opciones_con_elegida)
@@ -136,16 +135,12 @@ class PaginaCamara:
     def _consultar_camaras(self):
         # Consultar OBS puede tardar o no responder, por eso nunca corre en la interfaz.
         def consultar():
-            cliente = None
             try:
-                cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
-                cliente.conectar()
-                fuentes = obs_camara.fuentes_video(cliente)
+                with conexion_corta.abierta() as cliente:
+                    fuentes = obs_camara.fuentes_video(cliente)
             except Exception as exc:
                 logger.debug("no se pudieron leer las cámaras de OBS: %s", exc)
                 return
-            finally:
-                cerrar_cliente(cliente)
             wx.CallAfter(self._aplicar_fuentes, fuentes)
 
         diagnostico.crear_hilo(consultar, "CamarasPrefs").start()

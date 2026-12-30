@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from guyrapu.core import diagnostico
-from guyrapu.obs import obs_activacion, obs_captura_ia, obs_cliente
+from guyrapu.obs import conexion_corta, obs_activacion, obs_captura_ia
 
 
 logger = diagnostico.obtener_logger(__name__)
@@ -60,19 +60,13 @@ def _capturar_en_hilo(clave, texto):
         return
     if not obs_activacion.obs_esta_en_ejecucion():
         return
-    cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
     try:
-        cliente.conectar()
-        opcion = obs_captura_ia.opciones(cliente)[0]
-        captura = obs_captura_ia.capturar(cliente, opcion)
+        with conexion_corta.abierta() as cliente:
+            opcion = obs_captura_ia.opciones(cliente)[0]
+            captura = obs_captura_ia.capturar(cliente, opcion)
     except Exception as fallo:
         logger.debug("ensayo_captura: no se pudo capturar: %s", fallo)
         return
-    finally:
-        try:
-            cliente.cerrar()
-        except Exception as fallo:
-            logger.debug("ensayo_captura: no se pudo cerrar OBS: %s", fallo)
     if clave in _ULTIMAS:
         _ULTIMAS[clave] = Ultima(captura.jpeg, captura.ancho,
                                  captura.alto, texto)

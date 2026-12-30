@@ -13,7 +13,8 @@ import wx
 from guyrapu.core import diagnostico, plataformas
 from guyrapu.core.idioma import N_, _
 from guyrapu.interaction import ensayo, informe_ensayo
-from guyrapu.obs import obs_activacion, obs_cliente, obs_lanzador
+from guyrapu.obs import (conexion_corta, obs_activacion, obs_cliente,
+                         obs_lanzador)
 from guyrapu.ui import (
     ayuda_manual, confirmar, encuesta_en_vivo, ensayo_captura, formulario,
     gui_envio_chat, ia_consulta_rapida, lista_acciones, preguntas_en_vivo,
@@ -84,11 +85,8 @@ def _mostrar_ventana(frame):
 
 
 def _responde_obs():
-    cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
-    try:
-        cliente.conectar()
-    finally:
-        cliente.cerrar()
+    with conexion_corta.abierta():
+        pass
 
 
 def _asegurar_y_mostrar(frame):

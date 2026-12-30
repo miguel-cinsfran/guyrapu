@@ -530,8 +530,11 @@ class TestRegistro(unittest.TestCase):
         for valor in (150, -1):
             with self.subTest(valor=valor):
                 with mock.patch.object(
-                        audio_obs, "_cliente_por_defecto",
-                        side_effect=AssertionError("pidió a OBS")) as fabrica:
+                        audio_obs.obs_cliente, "leer_ajustes",
+                        return_value=object()), \
+                        mock.patch.object(
+                            audio_obs.obs_cliente, "ClienteObs",
+                            side_effect=AssertionError("pidió a OBS")) as fabrica:
                     respuesta = atender.atender(
                         {"tool": "audio_set",
                          "arguments": {"source": "Mic/Aux",
@@ -561,7 +564,11 @@ class TestRegistro(unittest.TestCase):
         cliente = DobleCliente()
         avisos = []
         with mock.patch.object(
-                audio_obs, "_cliente_por_defecto", return_value=cliente):
+                audio_obs.obs_cliente, "leer_ajustes",
+                return_value=object()), \
+                mock.patch.object(
+                    audio_obs.obs_cliente, "ClienteObs",
+                    return_value=cliente):
             respuesta = atender.atender(
                 {"tool": "audio_set",
                  "arguments": {"source": "Mic/Aux",
@@ -579,7 +586,11 @@ class TestRegistro(unittest.TestCase):
     def test_audio_devices_get_no_se_rechaza_con_solo_mirar(self):
         cliente = DobleCliente()
         with mock.patch.object(
-                audio_obs, "_cliente_por_defecto", return_value=cliente):
+                audio_obs.obs_cliente, "leer_ajustes",
+                return_value=object()), \
+                mock.patch.object(
+                    audio_obs.obs_cliente, "ClienteObs",
+                    return_value=cliente):
             respuesta = atender.atender(
                 {"tool": "audio_devices_get",
                  "arguments": {"source": "Mic/Aux"}},

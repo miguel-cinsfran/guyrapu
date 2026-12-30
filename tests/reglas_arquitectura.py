@@ -211,6 +211,19 @@ def detectar_set_column_width(archivo: str, arbol: ast.Module) -> list[Hallazgo]
     return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
 
 
+def detectar_cliente_obs(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
+    hallazgos = [
+        Hallazgo(archivo, nodo.lineno)
+        for nodo in ast.walk(arbol)
+        if isinstance(nodo, ast.Call)
+        and ((isinstance(nodo.func, ast.Attribute)
+              and nodo.func.attr == "ClienteObs")
+             or (isinstance(nodo.func, ast.Name)
+                 and nodo.func.id == "ClienteObs"))
+    ]
+    return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
+
+
 def _musica(archivo: str) -> bool:
     return archivo.startswith("guyrapu/music/")
 
@@ -615,5 +628,18 @@ REGLAS = (
                 "guyrapu/ui/preferencias_comun.py",
                 "guyrapu/ui/skin/categorias.py"),
         ambito=_paquete,
+    ),
+    Regla(
+        id="R35",
+        prohibido="ClienteObs se llama solo en los dueños que mantienen "
+                  "abierta su conexión con OBS",
+        detectar=detectar_cliente_obs,
+        pendientes={},
+        duenos=("guyrapu/ui/capa_video.py",
+                "guyrapu/ui/guia_encuadre.py",
+                "guyrapu/ui/encuadre_camara.py",
+                "guyrapu/ui/ia_agregar_captura.py",
+                "guyrapu/ui/gui_microfono.py"),
+        ambito=_ui,
     ),
 )

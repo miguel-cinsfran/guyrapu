@@ -11,7 +11,8 @@ from __future__ import annotations
 
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
-from guyrapu.obs import obs_activacion, obs_camara, obs_cliente
+from guyrapu.obs import (conexion_corta, obs_activacion, obs_camara,
+                         obs_cliente)
 from guyrapu.obs.obs_camara import CamaraNoEncontrada
 from guyrapu.ui import encuadre_camara, grupo_de_atajos
 from guyrapu.ui.accesibilidad import anunciar
@@ -50,26 +51,17 @@ def _alternar_en_hilo(frame) -> None:
     if not obs_activacion.obs_esta_en_ejecucion():
         anunciar(_(ia_agregar_captura.TEXTO_OBS_CERRADO))
         return
-    cliente = None
     cambio = False
     try:
-        cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
-        cliente.conectar()
-        fuente = str(frame._config.get("camara_fuente", "") or "")
-        visible = obs_camara.alternar_camara(cliente, fuente)
-        cambio = True
-        texto = _(TEXTO_CAMARA_VISIBLE if visible else TEXTO_CAMARA_OCULTA)
+        with conexion_corta.abierta() as cliente:
+            fuente = str(frame._config.get("camara_fuente", "") or "")
+            visible = obs_camara.alternar_camara(cliente, fuente)
+            cambio = True
+            texto = _(TEXTO_CAMARA_VISIBLE if visible else TEXTO_CAMARA_OCULTA)
     except CamaraNoEncontrada as fallo:
         texto = str(fallo)
     except Exception as fallo:
         texto = obs_cliente.mensaje_de_fallo_obs(fallo)
-    finally:
-        if cliente is not None:
-            try:
-                cliente.cerrar()
-            except Exception as fallo:
-                logger.warning("CamaraAtajos: no se pudo cerrar OBS: %s",
-                               fallo)
     anunciar(texto)
     if cambio:
         encuadre_camara.olvidar_camara(frame)

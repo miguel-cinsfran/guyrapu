@@ -8,6 +8,7 @@ Abren ventanas.
 import unittest
 from unittest import mock
 
+from guyrapu.obs import obs_cliente
 from guyrapu.ui import agregar_camara
 from guyrapu.ui import gui_preferencias
 from guyrapu.ui import preferencias_camara
@@ -223,9 +224,9 @@ class TestPaginaCamara(unittest.TestCase):
         with (
                 mock.patch.object(preferencias_camara.diagnostico, "crear_hilo",
                                   side_effect=crear_hilo),
-                mock.patch.object(preferencias_camara.obs_cliente, "ClienteObs",
+                mock.patch.object(obs_cliente, "ClienteObs",
                                   return_value=cliente),
-                mock.patch.object(preferencias_camara.obs_cliente,
+                mock.patch.object(obs_cliente,
                                   "leer_ajustes"),
                 mock.patch.object(preferencias_camara.obs_camara,
                                   "fuentes_video", return_value=("Cam",)),
@@ -253,9 +254,9 @@ class TestPaginaCamara(unittest.TestCase):
         with (
                 mock.patch.object(preferencias_camara.diagnostico, "crear_hilo",
                                   side_effect=_crear_hilo_inmediato),
-                mock.patch.object(preferencias_camara.obs_cliente, "ClienteObs",
+                mock.patch.object(obs_cliente, "ClienteObs",
                                   return_value=cliente),
-                mock.patch.object(preferencias_camara.obs_cliente,
+                mock.patch.object(obs_cliente,
                                   "leer_ajustes"),
                 mock.patch("guyrapu.ui.accesibilidad.anunciar") as anunciar,
                 mock.patch.object(preferencias_camara.wx, "CallAfter") as diferido,

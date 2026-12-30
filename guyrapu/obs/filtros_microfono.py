@@ -11,11 +11,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
-from guyrapu.obs import obs_cliente
-
-logger = diagnostico.obtener_logger(__name__)
+from guyrapu.obs import conexion_corta
 
 TIPO_RUIDO = "noise_suppress_filter_v2"
 TIPO_PUERTA = "noise_gate_filter"
@@ -154,26 +151,6 @@ def resumen(elegido):
         detalle=" ".join(activos))
 
 
-def _cliente_por_defecto():
-    return obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
-
-
-def _con_cliente(fuente, accion, crear_cliente=None):
-    fabrica = crear_cliente or _cliente_por_defecto
-    cliente = None
-    try:
-        cliente = fabrica()
-        cliente.conectar()
-        return accion(cliente, fuente)
-    finally:
-        if cliente is not None:
-            try:
-                cliente.cerrar()
-            except Exception as exc:
-                logger.debug("No se pudo cerrar la conexión de los filtros "
-                             "del micrófono: %s", exc)
-
-
 def _crudos(cliente, fuente):
     respuesta = cliente.pedir(
         "GetSourceFilterList", {"sourceName": fuente})
@@ -182,7 +159,8 @@ def _crudos(cliente, fuente):
 
 def leer_filtros(fuente, crear_cliente=None):
     """La lista de filtros de la fuente, tal como la devuelve OBS."""
-    return _con_cliente(fuente, _crudos, crear_cliente)
+    with conexion_corta.abierta(crear_cliente) as cliente:
+        return _crudos(cliente, fuente)
 
 
 def leer_filtros_de(fuentes, crear_cliente=None):
@@ -190,28 +168,19 @@ def leer_filtros_de(fuentes, crear_cliente=None):
 
     Devuelve un diccionario con el nombre de la fuente y su lista.
     """
-
-    def accion(cliente, nombres):
-        return {nombre: _crudos(cliente, nombre) for nombre in nombres}
-
-    return _con_cliente(tuple(fuentes), accion, crear_cliente)
+    with conexion_corta.abierta(crear_cliente) as cliente:
+        return {nombre: _crudos(cliente, nombre) for nombre in fuentes}
 
 
 def leer(fuente, crear_cliente=None):
     """El estado de los filtros del micrófono en OBS."""
-
-    def accion(cliente, nombre):
-        return estado_de(_crudos(cliente, nombre))
-
-    return _con_cliente(fuente, accion, crear_cliente)
+    with conexion_corta.abierta(crear_cliente) as cliente:
+        return estado_de(_crudos(cliente, fuente))
 
 
 def aplicar(fuente, elegido, crear_cliente=None):
     """Deja en OBS los filtros elegidos."""
-
-    def accion(cliente, nombre):
-        filtros = _crudos(cliente, nombre)
+    with conexion_corta.abierta(crear_cliente) as cliente:
+        filtros = _crudos(cliente, fuente)
         for tipo, datos in plan(filtros, elegido):
-            cliente.pedir(tipo, {"sourceName": nombre, **datos})
-
-    return _con_cliente(fuente, accion, crear_cliente)
+            cliente.pedir(tipo, {"sourceName": fuente, **datos})

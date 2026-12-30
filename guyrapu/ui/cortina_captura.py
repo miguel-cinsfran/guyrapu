@@ -17,13 +17,11 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
-from guyrapu.obs import captura_cortina, obs_cliente
+from guyrapu.obs import captura_cortina, conexion_corta, obs_cliente
 from guyrapu.ui import confirmar
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.voice import sound_player as _snd
-
-logger = diagnostico.obtener_logger(__name__)
 
 
 def ofrecer(padre, revision, continuar) -> None:
@@ -52,21 +50,13 @@ def ofrecer(padre, revision, continuar) -> None:
 
 def _cambiar(revision, continuar) -> None:
     def _trabajar():
-        cliente = None
         try:
-            cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
-            cliente.conectar()
-            captura_cortina.cambiar(cliente, revision.cortina)
+            with conexion_corta.abierta() as cliente:
+                captura_cortina.cambiar(cliente, revision.cortina)
         except Exception as error:
             wx.CallAfter(_fallo, revision, continuar, error)
         else:
             wx.CallAfter(_cambiado, revision, continuar)
-        finally:
-            if cliente is not None:
-                try:
-                    cliente.cerrar()
-                except Exception as error:
-                    logger.debug("no se pudo cerrar OBS: %s", error)
 
     diagnostico.crear_hilo(_trabajar, "CortinaCapturaCambiar").start()
 
