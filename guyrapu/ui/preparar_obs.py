@@ -71,5 +71,10 @@ class PasoObs(Paso):
         formulario.agregar_casillas(vs, self._usos.controles())
 
     def guardar(self) -> bool:
-        self.contexto.eleccion = self._usos.eleccion()
+        eleccion = self._usos.eleccion()
+        actual = getattr(self.contexto, "eleccion", None)
+        if actual is not None and len(actual) > 3:
+            eleccion = eleccion._replace(
+                microfono=bool(actual[2]), camara=bool(actual[3]))
+        self.contexto.eleccion = eleccion
         return True

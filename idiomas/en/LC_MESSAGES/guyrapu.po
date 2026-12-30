@@ -23081,3 +23081,41 @@ msgstr "{aplicacion} changed which sounds play."
 msgid "{aplicacion} cambió lo que dice F2."
 msgstr "{aplicacion} changed what F2 says."
 
+#: guyrapu/ui/preparar_equipo.py
+msgid "Cámara y micrófono"
+msgstr "Camera and microphone"
+
+#: guyrapu/ui/preparar_equipo.py
+msgid "Elige qué se ve y se oye de ti"
+msgstr "Choose what you show and say"
+
+#: guyrapu/ui/preparar_equipo.py
+msgid ""
+"Guyrapu los agrega a OBS al terminar. Se cambian cuando quieras en el Panel"
+" de OBS."
+msgstr ""
+"Guyrapu adds them to OBS when you finish. You can change them anytime in "
+"the OBS panel."
+
+#: guyrapu/ui/preparar_equipo.py
+msgid "Usar el &micrófono"
+msgstr "Use the &microphone"
+
+#: guyrapu/ui/preparar_equipo.py
+#, python-brace-format
+msgid "Usar el &micrófono: {nombre}"
+msgstr "Use the &microphone: {nombre}"
+
+#: guyrapu/ui/preparar_equipo.py
+msgid "Agregar la &cámara"
+msgstr "Add the &camera"
+
+#: guyrapu/ui/preparar_final.py
+#, python-brace-format
+msgid "Al terminar se agrega a OBS: {equipo}."
+msgstr "When you finish, Guyrapu adds to OBS: {equipo}."
+
+#: guyrapu/ui/preparar_final.py
+msgid "micrófono"
+msgstr "microphone"
+

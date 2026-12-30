@@ -18,6 +18,7 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.config import guardar_opcion
 from guyrapu.core.idioma import _
+from guyrapu.obs import conexion_corta
 from guyrapu.obs import obs_audio
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import obs_entradas_audio
@@ -32,22 +33,6 @@ from guyrapu.ui.preferencias_comun import fila_label
 from guyrapu.voice import sound_player as _snd
 
 logger = diagnostico.obtener_logger(__name__)
-
-
-def _conectar():
-    """Cliente conectado al websocket de OBS; quien lo pide lo cierra."""
-    cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
-    cliente.conectar()
-    return cliente
-
-
-def _cerrar(cliente) -> None:
-    if cliente is None:
-        return
-    try:
-        cliente.cerrar()
-    except Exception as exc:
-        logger.debug("No se pudo cerrar la conexión con OBS: %s", exc)
 
 
 def _devolver_foco(frame, al_cerrar) -> None:
@@ -134,11 +119,24 @@ def _mostrar_dialogo(frame, al_cerrar, fuentes, elegida, pares, actual) -> None:
     _devolver_foco(frame, al_cerrar)
 
 
-def _guardar_fuente(frame, fuente) -> None:
+def guardar_fuente(destino, fuente) -> None:
     # RUTA_CONFIG vive en gui y solo vale tras iniciar: se lee tarde.
     from guyrapu.ui.gui import RUTA_CONFIG
     guardar_opcion(RUTA_CONFIG, "obs", "microfono", fuente)
-    frame._config["obs_microfono"] = fuente
+    config = destino if isinstance(destino, dict) else destino._config
+    config["obs_microfono"] = fuente
+
+
+def texto_de_medicion(senal) -> str:
+    """Lo que se dice tras medir el micrófono, o vacío si no se midió."""
+    if senal is False:
+        return permiso_windows.frase("microfono") or _(
+            obs_audio.TEXTO_SIN_SENAL)
+    if senal == "silenciada":
+        return _("El micrófono está silenciado en OBS.")
+    if senal is True:
+        return _("El micrófono recibe sonido.")
+    return ""
 
 
 def _fallo_agregar(espera, exc) -> None:
@@ -148,24 +146,21 @@ def _fallo_agregar(espera, exc) -> None:
 
 def _agregar_microfono_listo(frame, al_cerrar, espera, fuente, datos) -> None:
     espera.terminar("listo")
-    _guardar_fuente(frame, fuente)
+    guardar_fuente(frame, fuente)
     anunciar(_("Micrófono agregado a OBS."))
     _mostrar_dialogo(frame, al_cerrar, *datos)
 
 
 def _agregar_microfono_en_obs(frame, al_cerrar, preferido, espera) -> None:
-    cliente = None
     try:
-        cliente = _conectar()
-        fuente = obs_microfono_nuevo.agregar(cliente)
-        datos = _leer_microfono(cliente, preferido, fuente)
+        with conexion_corta.abierta() as cliente:
+            fuente = obs_microfono_nuevo.agregar(cliente)
+            datos = _leer_microfono(cliente, preferido, fuente)
     except Exception as exc:
         wx.CallAfter(_fallo_agregar, espera, exc)
     else:
         wx.CallAfter(_agregar_microfono_listo, frame, al_cerrar, espera,
                      fuente, datos)
-    finally:
-        _cerrar(cliente)
 
 
 def _preguntar_agregar(frame, al_cerrar, preferido) -> None:
@@ -190,10 +185,9 @@ def abrir_microfono_obs(frame, al_cerrar=None) -> None:
     preferido = microfono_preferido(frame)
 
     def consultar():
-        cliente = None
         try:
-            cliente = _conectar()
-            datos = _leer_microfono(cliente, preferido)
+            with conexion_corta.abierta() as cliente:
+                datos = _leer_microfono(cliente, preferido)
         except Exception as exc:
             wx.CallAfter(anunciar, obs_cliente.mensaje_de_fallo_obs(exc))
         else:
@@ -201,8 +195,6 @@ def abrir_microfono_obs(frame, al_cerrar=None) -> None:
                 wx.CallAfter(_preguntar_agregar, frame, al_cerrar, preferido)
             else:
                 wx.CallAfter(_mostrar_dialogo, frame, al_cerrar, *datos)
-        finally:
-            _cerrar(cliente)
 
     diagnostico.crear_hilo(consultar, "MicrofonoObs").start()
 
@@ -290,19 +282,16 @@ class MicrofonoObsDialog(wx.Dialog):
         self._cambiar_recargando(fuente)
 
         def recargar():
-            cliente = None
             try:
-                cliente = _conectar()
-                pares, actual = obs_entradas_audio.dispositivos(
-                    cliente, fuente)
+                with conexion_corta.abierta() as cliente:
+                    pares, actual = obs_entradas_audio.dispositivos(
+                        cliente, fuente)
             except Exception as exc:
                 wx.CallAfter(
                     self._fallo_recarga, fuente,
                     obs_cliente.mensaje_de_fallo_obs(exc))
             else:
                 wx.CallAfter(self._recarga_lista, fuente, pares, actual)
-            finally:
-                _cerrar(cliente)
 
         diagnostico.crear_hilo(recargar, "MicrofonoDispositivos").start()
         event.Skip()
@@ -339,15 +328,15 @@ class MicrofonoObsDialog(wx.Dialog):
         self._cambiar_aplicando(True)
 
         def aplicar():
-            cliente = None
             try:
-                cliente = _conectar()
-                obs_entradas_audio.cambiar_dispositivo(cliente, fuente, valor)
-                if obs_entradas_audio.silenciada(cliente, fuente):
-                    senal = "silenciada"
-                else:
-                    senal = obs_entradas_audio.senal_microfono(
-                        fuente, parada=parada)
+                with conexion_corta.abierta() as cliente:
+                    obs_entradas_audio.cambiar_dispositivo(
+                        cliente, fuente, valor)
+                    if obs_entradas_audio.silenciada(cliente, fuente):
+                        senal = "silenciada"
+                    else:
+                        senal = obs_entradas_audio.senal_microfono(
+                            fuente, parada=parada)
             except Exception as exc:
                 if not parada.is_set():
                     wx.CallAfter(
@@ -357,8 +346,6 @@ class MicrofonoObsDialog(wx.Dialog):
                 if not parada.is_set():
                     wx.CallAfter(
                         self._aplicacion_lista, fuente, nombre, senal)
-            finally:
-                _cerrar(cliente)
 
         diagnostico.crear_hilo(aplicar, "MicrofonoAplicar").start()
 
@@ -366,21 +353,18 @@ class MicrofonoObsDialog(wx.Dialog):
         if not self:
             return
         self._cambiar_aplicando(False)
-        _guardar_fuente(self._padre, fuente)
+        guardar_fuente(self._padre, fuente)
         # Traductores: {dispositivo} es el nombre del dispositivo elegido.
         anunciar(_("Micrófono cambiado: {dispositivo}.").format(
             dispositivo=nombre))
+        aviso = texto_de_medicion(senal)
         if senal is False:
             _snd.reproducir("microfono_sin_senal")
-            anunciar(permiso_windows.frase("microfono")
-                     or _(obs_audio.TEXTO_SIN_SENAL))
+            anunciar(aviso)
             self._espera_de_microfono().terminar(None)
             return
-        if senal == "silenciada":
-            # Traductores: el micrófono quedó elegido pero OBS lo silencia.
-            anunciar(_("El micrófono está silenciado en OBS."))
-        elif senal is True:
-            anunciar(_("El micrófono recibe sonido."))
+        if aviso:
+            anunciar(aviso)
         self._espera_de_microfono().terminar("listo")
 
     def _fallo_aplicacion(self, mensaje) -> None:

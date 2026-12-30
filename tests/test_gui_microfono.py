@@ -7,6 +7,7 @@ hilos van con dobles. Las de `MicrofonoObsDialog` crean el cuadro de
 verdad: NO correr en esta máquina (abren ventanas); las corre el dueño.
 """
 
+import contextlib
 import unittest
 from unittest import mock
 
@@ -34,6 +35,27 @@ FRASE_MICROFONO = (
     "Windows tiene bloqueado el micrófono para las aplicaciones. Permite el "
     "acceso en Configuración de Windows, Privacidad, Micrófono, y vuelve a "
     "intentarlo.")
+
+
+def _conexion(cliente=None, fallo=None, clientes=None):
+    pendientes = iter(clientes or ())
+
+    @contextlib.contextmanager
+    def abierta(crear=None):
+        if fallo is not None:
+            raise fallo
+        actual = next(pendientes) if clientes is not None else (
+            cliente if cliente is not None else mock.Mock())
+        try:
+            yield actual
+        finally:
+            actual.cerrar()
+    return mock.patch.object(gui_microfono.conexion_corta, "abierta",
+                             side_effect=abierta)
+
+
+def _conexiones(clientes):
+    return _conexion(clientes=clientes)
 
 
 def _bloqueado(raiz, clave, nombre):
@@ -65,8 +87,7 @@ def _frame():
 def _aplicar_en(dialogo, senal=None, fallo=None, silenciada=False):
     """Pulsa Aplicar con OBS falseado y devuelve los dobles para afirmar."""
     cliente = mock.Mock()
-    with mock.patch.object(gui_microfono, "_conectar",
-                           return_value=cliente), \
+    with _conexion(cliente), \
             mock.patch.object(gui_microfono.obs_entradas_audio,
                               "cambiar_dispositivo") as cambiar, \
             mock.patch.object(gui_microfono.obs_entradas_audio,
@@ -97,8 +118,7 @@ class TestAbrirMicrofonoObs(unittest.TestCase):
                especial="", dispositivos=None, al_cerrar=None,
                pregunta=False):
         cliente = mock.Mock()
-        with mock.patch.object(gui_microfono, "_conectar",
-                               return_value=cliente) as conectar_mock, \
+        with _conexion(cliente, fallo=conectar), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "microfonos",
                                   return_value=tuple(microfonos or ())), \
@@ -114,8 +134,6 @@ class TestAbrirMicrofonoObs(unittest.TestCase):
                 as dialogo_clase, \
                 mock.patch.object(gui_microfono, "anunciar") as anunciar, \
                 _hilo_sincrono(), _llamada_directa():
-            if conectar is not None:
-                conectar_mock.side_effect = conectar
             gui_microfono.abrir_microfono_obs(frame, al_cerrar=al_cerrar)
         return cliente, dialogo_clase, anunciar, preguntar
 
@@ -168,8 +186,7 @@ class TestAbrirMicrofonoObs(unittest.TestCase):
         frame = _frame()
         al_cerrar = mock.Mock()
         cliente = mock.Mock()
-        with mock.patch.object(gui_microfono, "_conectar",
-                               return_value=cliente), \
+        with _conexion(cliente), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "microfonos", return_value=()), \
                 mock.patch.object(gui_microfono.confirmar, "preguntar",
@@ -196,8 +213,7 @@ class TestAbrirMicrofonoObs(unittest.TestCase):
     def test_aceptar_agrega_guarda_anuncia_y_abre_el_cuadro(self):
         frame = _frame()
         cliente = mock.Mock()
-        with mock.patch.object(gui_microfono, "_conectar",
-                               return_value=cliente), \
+        with _conexion(cliente), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "microfonos",
                                   side_effect=[(), ("Micrófono",)]), \
@@ -245,8 +261,7 @@ class TestAbrirMicrofonoObs(unittest.TestCase):
         frame = _frame()
         clientes = [mock.Mock(), mock.Mock()]
         error = obs_cliente.ObsError("OBS no pudo crear el micrófono.")
-        with mock.patch.object(gui_microfono, "_conectar",
-                               side_effect=clientes), \
+        with _conexiones(clientes), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "microfonos", return_value=()), \
                 mock.patch.object(gui_microfono.confirmar, "preguntar",
@@ -280,6 +295,27 @@ class TestMicrofonoPreferido(unittest.TestCase):
 
     def test_sin_configuracion_devuelve_vacio(self):
         self.assertEqual(gui_microfono.microfono_preferido(object()), "")
+
+
+class TestTextoDeMedicion(unittest.TestCase):
+
+    def test_dice_el_estado_o_el_bloqueo_de_windows(self):
+        with mock.patch.object(gui_microfono.permiso_windows, "_leer_valor",
+                               return_value="Allow"):
+            self.assertEqual(
+                gui_microfono.texto_de_medicion(False),
+                "El micrófono no recibe sonido. Revisa cuál está elegido en "
+                "Windows o en OBS.")
+        with mock.patch.object(gui_microfono.permiso_windows, "_leer_valor",
+                               side_effect=_bloqueado):
+            self.assertEqual(gui_microfono.texto_de_medicion(False),
+                             FRASE_MICROFONO)
+        self.assertEqual(
+            gui_microfono.texto_de_medicion("silenciada"),
+            "El micrófono está silenciado en OBS.")
+        self.assertEqual(gui_microfono.texto_de_medicion(True),
+                         "El micrófono recibe sonido.")
+        self.assertEqual(gui_microfono.texto_de_medicion(None), "")
 
 
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
@@ -428,7 +464,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_cerrar_durante_la_escucha_no_escribe_en_el_cuadro(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar"), \
+        with _conexion(), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "cambiar_dispositivo"), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
@@ -458,8 +494,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_cambiar_fuente_recarga_con_cliente_nuevo(self):
         dialogo = self._dialogo()
         cliente = mock.Mock()
-        with mock.patch.object(gui_microfono, "_conectar",
-                               return_value=cliente), \
+        with _conexion(cliente), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "dispositivos",
                                   return_value=(PARES, "default")) \
@@ -478,7 +513,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_cambiar_fuente_no_deshabilita_y_muestra_el_motivo(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar"), \
+        with _conexion(), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "dispositivos",
                                   return_value=(PARES, "default")), \
@@ -501,8 +536,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_fallo_de_recarga_vuelve_a_la_base(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar",
-                               side_effect=RuntimeError("caído")), \
+        with _conexion(fallo=RuntimeError("caído")), \
                 mock.patch.object(gui_microfono.diagnostico, "crear_hilo",
                                   side_effect=lambda f, n: funciones.append(f)
                                   or mock.Mock()), \
@@ -521,7 +555,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_aplicar_con_recarga_en_curso_anuncia_y_no_hace_nada(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar") as conectar, \
+        with _conexion() as conectar, \
                 mock.patch.object(gui_microfono.diagnostico, "crear_hilo",
                                   side_effect=lambda f, n: funciones.append(f)
                                   or mock.Mock()), \
@@ -544,7 +578,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_aplicar_con_aplicacion_en_curso_anuncia_y_no_hace_nada(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar") as conectar, \
+        with _conexion() as conectar, \
                 mock.patch.object(gui_microfono.diagnostico, "crear_hilo",
                                   side_effect=lambda f, n: funciones.append(f)
                                   or mock.Mock()), \
@@ -566,7 +600,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_recarga_vieja_no_termina_la_carga_nueva(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar"), \
+        with _conexion(), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "dispositivos",
                                   return_value=(PARES, "default")), \
@@ -591,8 +625,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_recarga_vieja_con_error_no_anuncia_ni_termina_la_nueva(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar",
-                               side_effect=RuntimeError("caído")), \
+        with _conexion(fallo=RuntimeError("caído")), \
                 mock.patch.object(gui_microfono.diagnostico, "crear_hilo",
                                   side_effect=lambda f, n: funciones.append(f)
                                   or mock.Mock()), \
@@ -634,7 +667,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_aplicar_no_deshabilita_y_muestra_el_motivo(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar"), \
+        with _conexion(), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "cambiar_dispositivo"), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
@@ -659,7 +692,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_fallo_al_aplicar_vuelve_a_la_base(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar"), \
+        with _conexion(), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "cambiar_dispositivo",
                                   side_effect=RuntimeError("caído")), \
@@ -680,7 +713,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_sin_senal_suena_antes_de_la_frase(self):
         dialogo = self._dialogo()
         orden = []
-        with mock.patch.object(gui_microfono, "_conectar"), \
+        with _conexion(), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "cambiar_dispositivo"), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
@@ -720,7 +753,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_cargar_dispositivos_suena_espera_y_listo(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar"), \
+        with _conexion(), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "dispositivos",
                                   return_value=(PARES, "default")), \
@@ -743,8 +776,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_fallo_de_recarga_suena_error(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar",
-                               side_effect=RuntimeError("caído")), \
+        with _conexion(fallo=RuntimeError("caído")), \
                 mock.patch.object(gui_microfono.diagnostico, "crear_hilo",
                                   side_effect=lambda f, n: funciones.append(f)
                                   or mock.Mock()), \
@@ -763,7 +795,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_aplicar_suena_espera_y_listo(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar"), \
+        with _conexion(), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "cambiar_dispositivo"), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
@@ -791,7 +823,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_aplicar_sin_senal_termina_sin_listo(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar"), \
+        with _conexion(), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "cambiar_dispositivo"), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
@@ -817,7 +849,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_fallo_al_aplicar_suena_error(self):
         dialogo = self._dialogo()
         funciones = []
-        with mock.patch.object(gui_microfono, "_conectar"), \
+        with _conexion(), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "cambiar_dispositivo",
                                   side_effect=RuntimeError("caído")), \
@@ -866,7 +898,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
         self.assertEqual(dialogo.cho_dispositivo.GetSelection(), wx.NOT_FOUND)
         with mock.patch.object(gui_microfono.diagnostico, "crear_hilo") \
                 as hilos, \
-                mock.patch.object(gui_microfono, "_conectar") as conectar, \
+                _conexion() as conectar, \
                 mock.patch.object(gui_microfono, "anunciar") as anunciar:
             evento = wx.CommandEvent(wx.EVT_BUTTON.typeId,
                                      dialogo.btn_aplicar.GetId())
@@ -879,8 +911,7 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
     def test_silenciado_no_mide_y_avisa_que_esta_silenciado(self):
         dialogo = self._dialogo()
         cliente = mock.Mock()
-        with mock.patch.object(gui_microfono, "_conectar",
-                               return_value=cliente), \
+        with _conexion(cliente), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "cambiar_dispositivo") as cambiar, \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
@@ -938,7 +969,7 @@ class TestPseudoMicrofonoObs(unittest.TestCase):
         # manejador directamente, como en `test_gui_elegir_destino`.
         dialogo = self._dialogo()
         with con_pseudo(), \
-                mock.patch.object(gui_microfono, "_conectar"), \
+                _conexion(), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,
                                   "cambiar_dispositivo"), \
                 mock.patch.object(gui_microfono.obs_entradas_audio,

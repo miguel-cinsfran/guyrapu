@@ -22,7 +22,8 @@ from guyrapu.mcp import clientes_equipo
 from guyrapu.ui import (aviso_importante, gui_aplicar_preferencias,
                         gui_al_abrir, gui_menu, obs_ventana,
                         preparar_final, preparar_lectura, preparar_uso,
-                        preparar_ventana, preparar_voz, tema)
+                        preparar_ventana, preparar_voz, tema,
+                        usos_de_perfiles)
 from guyrapu.voice import motores
 from guyrapu.youtube import credenciales
 from qa.nvda import ficha_lectura
@@ -796,9 +797,11 @@ class TestPrepararVentana(unittest.TestCase):
         self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
-        final = ventana.pasos[7]
+        self._siguiente(ventana)
+        final = ventana.pasos[8]
         self.assertIn("Transmitir desde este equipo: Sí",
                       final.txt_resumen.GetValue())
+        self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
@@ -854,6 +857,43 @@ class TestPrepararVentana(unittest.TestCase):
         instalar.assert_called_once_with(
             self.frame, empezar=True, eleccion=eleccion)
         panel.assert_not_called()
+
+    def test_p4_con_equipo_la_eleccion_completa_llega_al_panel(self):
+        eleccion = usos_de_perfiles.Eleccion(
+            ["perfil_horizontal"], False, True, True)
+        visto, instalar, panel = self._probar_p2(
+            True, obs="C:\\OBS\\obs64.exe", eleccion=eleccion)
+        panel.assert_called_once_with(
+            self.frame, self.frame,
+            pestana=obs_ventana.PESTANA_PERFILES, preparar=eleccion)
+        instalar.assert_not_called()
+        self.assertEqual(visto, {"destroy": True, "panel": True})
+
+    def test_p9_con_obs_omitido_y_equipo_marcado_abre_el_panel(self):
+        eleccion = usos_de_perfiles.Eleccion(
+            ["perfil_horizontal"], True, True, False)
+        visto, instalar, panel = self._probar_p2(
+            True, obs="C:\\OBS\\obs64.exe", omitidos=("obs",),
+            eleccion=eleccion)
+        panel.assert_called_once_with(
+            self.frame, self.frame,
+            pestana=obs_ventana.PESTANA_PERFILES,
+            preparar=usos_de_perfiles.Eleccion([], False, True, False))
+        instalar.assert_not_called()
+        self.assertEqual(visto, {"destroy": True, "panel": True})
+
+    def test_p6_con_equipo_omitido_no_se_agrega_al_panel(self):
+        eleccion = usos_de_perfiles.Eleccion(
+            ["perfil_horizontal"], True, True, True)
+        visto, instalar, panel = self._probar_p2(
+            True, obs="C:\\OBS\\obs64.exe", omitidos=("equipo",),
+            eleccion=eleccion)
+        panel.assert_called_once_with(
+            self.frame, self.frame,
+            pestana=obs_ventana.PESTANA_PERFILES,
+            preparar=usos_de_perfiles.Eleccion(["perfil_horizontal"], True))
+        instalar.assert_not_called()
+        self.assertEqual(visto, {"destroy": True, "panel": True})
 
     def test_p5_omitir_obs_no_instala_ni_abre_nada_y_enfoca_el_enlace(self):
         for obs in ("", "C:\\OBS\\obs64.exe"):
@@ -1032,9 +1072,9 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(otra.pasos[otra._indice].id, "lectura")
         self.assertEqual(
             otra.GetTitle(),
-            "Paso 4 de 8, Lectura. Asistente de configuración inicial")
+            "Paso 4 de 9, Lectura. Asistente de configuración inicial")
         self.assertTrue(otra._contexto.transmitir)
-        self.assertIn("Paso 4 de 8", self.anunciar.call_args.args[0])
+        self.assertIn("Paso 4 de 9", self.anunciar.call_args.args[0])
         self.assertIn("Elige qué se lee", self.anunciar.call_args.args[0])
         self._click(otra.btn_atras)
         self._click(otra.btn_atras)

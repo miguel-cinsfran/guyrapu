@@ -9,7 +9,7 @@ import wx
 from guyrapu.core import asistente_avance, diagnostico, paths, primera_vez
 from guyrapu.core.idioma import _
 from guyrapu.ui import (formulario, paleta, preparar_pasos, tecla_escape,
-                        tema, texto_partido)
+                        tema, texto_partido, usos_de_perfiles)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.guy import estampa
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
@@ -136,6 +136,9 @@ class VentanaPreparar(wx.Dialog):
             self._mostrar_paso(indice, anunciar_ahora=True)
 
     def _actualizar_visibles(self):
+        self._contexto.omitidos = tuple(
+            self._objetos[clase_id].nombre for clase_id in self._objetos
+            if clase_id in self._omitidos)
         visibles = []
         for clase in self._clases:
             if not clase.corresponde(self._contexto):
@@ -146,9 +149,6 @@ class VentanaPreparar(wx.Dialog):
                 self._objetos[clase.id] = paso
             visibles.append(paso)
         self.pasos = visibles
-        self._contexto.omitidos = tuple(
-            paso.nombre for paso in self.pasos
-            if paso.id in self._omitidos)
 
     def _recalcular(self):
         actual = self.pasos[self._indice].id if self.pasos else ""
@@ -362,23 +362,32 @@ def abrir(frame, con_sonido: bool = False):
         resultado = ventana.ShowModal()
     finally:
         ventana.Destroy()
-    if resultado == wx.ID_OK:
-        omitido_obs = preparar_pasos.preparar_obs.ID in ventana._omitidos
-        if ventana._contexto.transmitir and not omitido_obs:
-            from guyrapu.obs import obs_lanzador
-            from guyrapu.ui import instalar_obs, obs_ventana
-
-            eleccion = getattr(ventana._contexto, "eleccion", None)
-            preparar = True if eleccion is None else eleccion
-            if obs_lanzador.ruta_obs():
-                obs_ventana.abrir_obs(
-                    frame, frame, pestana=obs_ventana.PESTANA_PERFILES,
-                    preparar=preparar)
-            else:
-                instalar_obs.abrir(
-                    frame, empezar=True, eleccion=eleccion)
-        else:
-            try:
-                frame.txt_url.SetFocus()
-            except Exception as exc:
-                logger.debug("no se pudo enfocar el campo de dirección: %s", exc)
+    if resultado != wx.ID_OK:
+        return
+    contexto = ventana._contexto
+    omitido_obs = preparar_pasos.preparar_obs.ID in ventana._omitidos
+    omitido_equipo = preparar_pasos.preparar_equipo.ID in ventana._omitidos
+    eleccion = getattr(contexto, "eleccion", None)
+    if omitido_equipo and eleccion is not None:
+        eleccion = usos_de_perfiles.Eleccion(
+            list(eleccion[0]), bool(eleccion[1]))
+    con_equipo = bool(eleccion is not None and len(eleccion) > 3
+                      and (eleccion[2] or eleccion[3]))
+    if contexto.transmitir and (not omitido_obs or con_equipo):
+        from guyrapu.obs import obs_lanzador
+        from guyrapu.ui import instalar_obs, obs_ventana
+        if obs_lanzador.ruta_obs():
+            if omitido_obs:
+                eleccion = usos_de_perfiles.Eleccion(
+                    [], False, eleccion[2], eleccion[3])
+            obs_ventana.abrir_obs(
+                frame, frame, pestana=obs_ventana.PESTANA_PERFILES,
+                preparar=True if eleccion is None else eleccion)
+            return
+        if not omitido_obs:
+            instalar_obs.abrir(frame, empezar=True, eleccion=eleccion)
+            return
+    try:
+        frame.txt_url.SetFocus()
+    except Exception as exc:
+        logger.debug("no se pudo enfocar el campo de dirección: %s", exc)

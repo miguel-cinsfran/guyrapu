@@ -29,6 +29,9 @@ AL_TERMINAR_PERFILES = N_("Al terminar: se preparan los perfiles.")
 AL_TERMINAR_AMBOS = N_(
     "Al terminar: se instala OBS y se preparan los perfiles.")
 AL_TERMINAR_NADA = N_("Al terminar: no se prepara ningún perfil.")
+AL_TERMINAR_EQUIPO = N_("Al terminar se agrega a OBS: {equipo}.")
+MICROFONO = N_("micrófono")
+CAMARA = N_("cámara")
 
 
 class PasoFinal(Paso):
@@ -111,21 +114,43 @@ class PasoFinal(Paso):
             return _("Sesión iniciada: TikTok.")
         return _("Sin sesión iniciada en YouTube ni en TikTok.")
 
+    def _linea_equipo(self, omitidos) -> str:
+        from guyrapu.ui import preparar_equipo
+
+        if _(preparar_equipo.NOMBRE) in omitidos:
+            return ""
+        eleccion = getattr(self.contexto, "eleccion", None)
+        if eleccion is None or len(eleccion) < 3:
+            return ""
+        partes = []
+        if eleccion[2]:
+            partes.append(_(MICROFONO))
+        if len(eleccion) > 3 and eleccion[3]:
+            partes.append(_(CAMARA))
+        if not partes:
+            return ""
+        return _(AL_TERMINAR_EQUIPO).format(equipo=_(" y ").join(partes))
+
     def _linea_obs(self, omitidos) -> str:
         from guyrapu.ui import preparar_obs
 
-        if _(preparar_obs.NOMBRE) in omitidos:
-            return ""
-        eleccion = getattr(self.contexto, "eleccion", None)
-        prepara = eleccion is None or bool(eleccion[0])
-        instala = not bool(getattr(self.contexto, "obs_instalado", False))
-        if instala and prepara:
-            return _(AL_TERMINAR_AMBOS)
-        if instala:
-            return _(AL_TERMINAR_INSTALA)
-        if prepara:
-            return _(AL_TERMINAR_PERFILES)
-        return _(AL_TERMINAR_NADA)
+        lineas = []
+        if _(preparar_obs.NOMBRE) not in omitidos:
+            eleccion = getattr(self.contexto, "eleccion", None)
+            prepara = eleccion is None or bool(eleccion[0])
+            instala = not bool(getattr(self.contexto, "obs_instalado", False))
+            if instala and prepara:
+                lineas.append(_(AL_TERMINAR_AMBOS))
+            elif instala:
+                lineas.append(_(AL_TERMINAR_INSTALA))
+            elif prepara:
+                lineas.append(_(AL_TERMINAR_PERFILES))
+            else:
+                lineas.append(_(AL_TERMINAR_NADA))
+        linea = self._linea_equipo(omitidos)
+        if linea:
+            lineas.append(linea)
+        return "\n".join(lineas)
 
     def refrescar(self) -> None:
         from guyrapu.ui import preparar_ia

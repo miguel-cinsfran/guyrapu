@@ -16,7 +16,7 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import asistente_perfiles
 from guyrapu.restream import transmitir
-from guyrapu.ui import formulario, paleta, tecla_escape, tema
+from guyrapu.ui import agregar_equipo, formulario, paleta, tecla_escape, tema
 from guyrapu.ui import usos_de_perfiles
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
@@ -145,8 +145,17 @@ class AsistentePerfilesPanel:
         self._ventana = ventana
         self._operaciones = operaciones
         self._cliente = cliente
-        self._config = dict(config or {})
+        self._config = config if config is not None else {}
         self._al_terminar = al_terminar
+        self._eleccion = usos_de_perfiles.Eleccion([], False)
+
+    @staticmethod
+    def _normalizar(eleccion):
+        if isinstance(eleccion, usos_de_perfiles.Eleccion):
+            return eleccion
+        datos = tuple(eleccion)
+        datos = datos + (False,) * (4 - len(datos))
+        return usos_de_perfiles.Eleccion(*datos[:4])
 
     def empezar(self, eleccion=None):
         if eleccion is None:
@@ -157,8 +166,10 @@ class AsistentePerfilesPanel:
                 eleccion = dialogo.eleccion()
             finally:
                 dialogo.Destroy()
-        usos, probar = eleccion
+        self._eleccion = self._normalizar(eleccion)
+        usos, probar = self._eleccion.usos, self._eleccion.probar
         if not usos:
+            self._agregar_equipo()
             return
         self._correr(usos, probar)
 
@@ -185,6 +196,13 @@ class AsistentePerfilesPanel:
             progreso.ShowModal()
         finally:
             progreso.Destroy()
+        self._agregar_equipo()
+
+    def _agregar_equipo(self):
+        if not (self._eleccion.microfono or self._eleccion.camara):
+            return
+        agregar_equipo.empezar(
+            self._ventana, self._config, self._eleccion)
 
     def _anteriores(self):
         return {clave: self._config.get(clave, "") or ""

@@ -8,11 +8,20 @@ perfiles: las cuatro casillas y su elección.
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
+
+
+class Eleccion(NamedTuple):
+    usos: list
+    probar: bool
+    microfono: bool = False
+    camara: bool = False
 
 CASILLAS = (
     ("perfil_horizontal", N_("&Transmitir en horizontal (YouTube)"), True),
@@ -54,4 +63,4 @@ class UsosDePerfiles:
         return self.chk_probar.GetValue()
 
     def eleccion(self):
-        return self.usos(), self.probar()
+        return Eleccion(self.usos(), self.probar())

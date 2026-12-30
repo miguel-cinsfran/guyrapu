@@ -18,7 +18,7 @@ import wx
 from guyrapu.core.idioma import _
 from guyrapu.obs import obs_instalador, obs_lanzador
 from guyrapu.ui import (dialogo_asistente_perfiles, preparar_obs,
-                        preparar_pasos)
+                        preparar_pasos, usos_de_perfiles)
 from tests.letras_acceso import ingles, letras_repetidas
 from tests.test_preparar_paso import BasePreparar
 from tests.ventanas_prueba import destruir
@@ -148,8 +148,10 @@ class TestPrepararObs(BasePreparar):
         with mock.patch.object(preparar_pasos, "guardar_cambio") as guardar:
             self._click(ventana.btn_siguiente)
         guardar.assert_not_called()
-        self.assertEqual(ventana._contexto.eleccion,
-                         (["perfil_vertical", "perfil_grabar"], False))
+        self.assertEqual(
+            ventana._contexto.eleccion,
+            usos_de_perfiles.Eleccion(
+                ["perfil_vertical", "perfil_grabar"], False))
 
     def test_sin_casillas_de_uso_avanza_y_no_se_prepara_ningun_perfil(self):
         ventana = self._ventana()
@@ -157,8 +159,15 @@ class TestPrepararObs(BasePreparar):
         for casilla in paso.casillas.values():
             casilla.SetValue(False)
         self._click(ventana.btn_siguiente)
+        self.assertEqual(ventana.pasos[ventana._indice].id, "equipo")
+        self.assertEqual(
+            ventana._contexto.eleccion,
+            usos_de_perfiles.Eleccion([], True, False, False))
+        self._click(ventana.btn_siguiente)
         self.assertEqual(ventana.pasos[ventana._indice].id, "final")
-        self.assertEqual(ventana._contexto.eleccion, ([], True))
+        self.assertEqual(
+            ventana._contexto.eleccion,
+            usos_de_perfiles.Eleccion([], True, True, False))
         lineas = ventana.pasos[ventana._indice].txt_resumen.GetValue().splitlines()
         self.assertIn("Al terminar: se instala OBS.", lineas)
         self.assertFalse(
@@ -184,6 +193,7 @@ class TestPrepararObs(BasePreparar):
                         casilla.SetValue(clave in eleccion[0])
                     paso.chk_probar.SetValue(eleccion[1])
                     self._click(ventana.btn_siguiente)
+                    self._click(ventana.btn_siguiente)
                     final = ventana.pasos[ventana._indice]
                     self.assertEqual(final.id, "final")
                     lineas = final.txt_resumen.GetValue().splitlines()
@@ -203,6 +213,7 @@ class TestPrepararObs(BasePreparar):
     def test_p7_con_el_paso_completado_no_nombra_omitidos(self):
         ventana = self._ventana()
         self._al_obs(ventana)
+        self._click(ventana.btn_siguiente)
         self._click(ventana.btn_siguiente)
         final = ventana.pasos[ventana._indice]
         self.assertEqual(final.id, "final")

@@ -11,7 +11,7 @@ from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from guyrapu.core.idioma import _
 from guyrapu.obs import ajustes_perfil, asistente_perfiles
 from guyrapu.ui import dialogo_asistente_perfiles as modulo
-from guyrapu.ui import formulario, paleta, tema
+from guyrapu.ui import formulario, paleta, tema, usos_de_perfiles
 
 
 def _perfil(nombre, uso):
@@ -59,7 +59,7 @@ class TestDialogoAsistentePerfiles(unittest.TestCase):
         self.assertEqual(
             self.dialogo.eleccion(),
             (["perfil_horizontal", "perfil_vertical", "perfil_grabar"],
-             False))
+             False, False, False))
 
 
 class TestAsistenteConEleccion(unittest.TestCase):
@@ -96,6 +96,151 @@ class TestAsistenteConEleccion(unittest.TestCase):
             panel.empezar(([], True))
         cuadro.assert_not_called()
         correr.assert_not_called()
+
+    def _correr_con_equipo(self, resultado, eventos, eleccion):
+        class Operaciones:
+            def en_hilo(self, funcion, al_terminar=None):
+                valor = funcion()
+                if al_terminar is not None:
+                    al_terminar(valor)
+
+        class Progreso:
+            def __init__(self, _ventana, _titulo, _texto, _parada):
+                pass
+
+            def ShowModal(self):
+                return wx.ID_OK
+
+            def EndModal(self, _codigo):
+                pass
+
+            def Destroy(self):
+                eventos.append("destroy")
+
+            def estado(self, _texto):
+                pass
+
+            def terminar(self, texto, error=False):
+                eventos.append(("terminar", texto, error))
+
+        class Resumen:
+            def __init__(self, _padre, _texto):
+                pass
+
+            def ShowModal(self):
+                eventos.append("resumen")
+                return wx.ID_OK
+
+            def Destroy(self):
+                pass
+
+        panel = modulo.AsistentePerfilesPanel(
+            None, Operaciones(), lambda: object(), {},
+            lambda _resultado: None)
+        with mock.patch.object(modulo.asistente_perfiles, "preparar",
+                               return_value=resultado), \
+                mock.patch.object(modulo, "VentanaEspera", Progreso), \
+                mock.patch.object(modulo, "DialogoResumenAsistente",
+                                  Resumen), \
+                mock.patch.object(modulo.agregar_equipo, "empezar") \
+                as empezar:
+            empezar.side_effect = lambda *args: eventos.append(
+                ("equipo", args))
+            panel.empezar(eleccion)
+        return empezar
+
+    def test_con_equipo_y_perfiles_bien_lo_agrega_tras_cerrar_el_resumen(self):
+        eventos = []
+        eleccion = usos_de_perfiles.Eleccion(
+            ["perfil_vertical"], False, True, True)
+        empezar = self._correr_con_equipo(
+            asistente_perfiles.ResultadoAsistente(()), eventos, eleccion)
+        empezar.assert_called_once_with(None, {}, eleccion)
+        self.assertEqual(
+            [evento if isinstance(evento, str) else evento[0]
+             for evento in eventos],
+            ["resumen", "destroy", "equipo"])
+
+    def test_con_equipo_y_fallo_de_perfiles_igual_lo_agrega(self):
+        eventos = []
+        eleccion = usos_de_perfiles.Eleccion(
+            ["perfil_grabar"], True, True, False)
+        with mock.patch.object(
+                modulo.asistente_perfiles, "preparar",
+                side_effect=RuntimeError("sin OBS")):
+            # El trabajo devuelve el error; el panel lo deja escrito y sigue.
+            class Operaciones:
+                def en_hilo(self, funcion, al_terminar=None):
+                    al_terminar(funcion())
+
+            class Progreso:
+                def __init__(self, _ventana, _titulo, _texto, _parada):
+                    pass
+
+                def ShowModal(self):
+                    return wx.ID_CANCEL
+
+                def EndModal(self, _codigo):
+                    pass
+
+                def Destroy(self):
+                    eventos.append("destroy")
+
+                def estado(self, _texto):
+                    pass
+
+                def terminar(self, texto, error=False):
+                    eventos.append(("terminar", texto, error))
+
+            panel = modulo.AsistentePerfilesPanel(
+                None, Operaciones(), lambda: object(), {},
+                lambda _resultado: None)
+            with mock.patch.object(modulo, "VentanaEspera", Progreso), \
+                    mock.patch.object(modulo.agregar_equipo, "empezar") \
+                    as empezar:
+                empezar.side_effect = lambda *args: eventos.append(
+                    ("equipo", args))
+                panel.empezar(eleccion)
+        empezar.assert_called_once_with(None, {}, eleccion)
+        self.assertEqual(
+            [evento[0] if isinstance(evento, tuple) else evento
+             for evento in eventos],
+            ["terminar", "destroy", "equipo"])
+        self.assertEqual(eventos[0][1], "sin OBS")
+
+    def test_con_equipo_y_perfiles_cancelados_igual_lo_agrega(self):
+        eventos = []
+        eleccion = usos_de_perfiles.Eleccion(
+            ["perfil_horizontal"], False, False, True)
+        empezar = self._correr_con_equipo(
+            asistente_perfiles.ResultadoAsistente((), cancelada=True),
+            eventos, eleccion)
+        empezar.assert_called_once_with(None, {}, eleccion)
+        self.assertEqual(eventos[-1][0], "equipo")
+
+    def test_sin_usos_con_equipo_lo_agrega_enseguida(self):
+        eventos = []
+        eleccion = usos_de_perfiles.Eleccion(
+            [], False, True, True)
+        panel = modulo.AsistentePerfilesPanel(
+            None, _OperacionesQueEjecuta(), lambda: object(), {},
+            lambda _resultado: None)
+        with mock.patch.object(modulo, "DialogoAsistentePerfiles") as cuadro, \
+                mock.patch.object(modulo.asistente_perfiles, "preparar") \
+                as correr, \
+                mock.patch.object(modulo.agregar_equipo, "empezar") as empezar:
+            panel.empezar(eleccion)
+        cuadro.assert_not_called()
+        correr.assert_not_called()
+        empezar.assert_called_once_with(None, {}, eleccion)
+
+    def test_sin_usos_ni_equipo_no_llama_a_agregar(self):
+        panel = modulo.AsistentePerfilesPanel(
+            None, _OperacionesQueEjecuta(), lambda: object(), {},
+            lambda _resultado: None)
+        with mock.patch.object(modulo.agregar_equipo, "empezar") as empezar:
+            panel.empezar(([], False))
+        empezar.assert_not_called()
 
     def test_sin_eleccion_pregunta_al_cuadro_y_usa_su_eleccion(self):
         class CuadroFalso:

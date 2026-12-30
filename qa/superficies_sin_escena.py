@@ -58,6 +58,12 @@ SIN_ESCENARIO: dict[str, str] = {
     "preparar_obs.py": (
         "paso del Asistente de configuración inicial; lo cubren las pruebas "
         "con wx y la galería."),
+    "preparar_equipo.py": (
+        "paso del Asistente de configuración inicial; lo cubren las pruebas "
+        "con wx y la galería."),
+    "agregar_equipo.py": (
+        "agrega a OBS el micrófono y la cámara al terminar el asistente; no "
+        "abre ventana propia y lo cubren las pruebas del asistente."),
     "preparar_ia.py": (
         "paso del Asistente de configuración inicial; lo cubren las pruebas "
         "con wx y la galería."),

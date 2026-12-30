@@ -52,8 +52,10 @@ class TestUsosDePerfiles(unittest.TestCase):
         self.assertEqual(self.usos.usos(),
                          ["perfil_vertical", "perfil_grabar"])
         self.assertFalse(self.usos.probar())
-        self.assertEqual(self.usos.eleccion(),
-                         (["perfil_vertical", "perfil_grabar"], False))
+        self.assertEqual(
+            self.usos.eleccion(),
+            usos_de_perfiles.Eleccion(
+                ["perfil_vertical", "perfil_grabar"], False))
 
 
 if __name__ == "__main__":

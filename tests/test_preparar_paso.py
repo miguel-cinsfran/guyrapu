@@ -79,6 +79,10 @@ TAB_ESPERADO = {
         ["CheckBox", "Probar cada perfil con el e&quipo",
          "Probar cada perfil con el equipo"],
     ],
+    "equipo": [
+        ["CheckBox", "Usar el &micrófono", "Usar el micrófono"],
+        ["CheckBox", "Agregar la &cámara", "Agregar la cámara"],
+    ],
     "ia": [
         ["CheckBox",
          "&Permitir que una aplicación de IA use Guyrapu",

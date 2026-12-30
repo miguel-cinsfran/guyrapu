@@ -182,6 +182,16 @@ def _instalar_obs(datos):
     return marco._ventana_instalar_obs
 
 
+def _dobles_equipo(datos):
+    from unittest import mock
+
+    datos.pila.enter_context(mock.patch(
+        "guyrapu.obs.dispositivo_windows.microfono_predeterminado",
+        return_value=""))
+    datos.pila.enter_context(mock.patch(
+        "guyrapu.obs.permiso_windows.frase", return_value=""))
+
+
 def _preparar_paso(datos, paso_id):
     from types import SimpleNamespace
 
@@ -194,7 +204,7 @@ def _preparar_paso(datos, paso_id):
     from guyrapu.youtube import credenciales
 
     texto_config = config._CONFIG_FALLBACK
-    if paso_id in ("chat_video", "obs"):
+    if paso_id in ("chat_video", "obs", "equipo"):
         texto_config = texto_config.replace(
             "asistente_uso =", "asistente_uso = transmitir", 1)
     (datos.carpeta / "config.ini").write_text(texto_config,
@@ -220,6 +230,7 @@ def _preparar_paso(datos, paso_id):
         tiktok_sesion, "usuario", return_value=""))
     datos.pila.enter_context(mock.patch(
         "guyrapu.obs.obs_lanzador.ruta_obs", return_value=""))
+    _dobles_equipo(datos)
     datos.pila.enter_context(mock.patch(
         "guyrapu.ui.gui_aplicar_preferencias.leer_ajuste",
         side_effect=lambda _frame, entrada: configuracion.get(
@@ -251,6 +262,8 @@ _registrar("preparar_chat_video", "VentanaPreparar", "paso_chat_video",
            lambda datos: _preparar_paso(datos, "chat_video"))
 _registrar("preparar_obs", "VentanaPreparar", "paso_obs",
            lambda datos: _preparar_paso(datos, "obs"))
+_registrar("preparar_equipo", "VentanaPreparar", "paso_equipo",
+           lambda datos: _preparar_paso(datos, "equipo"))
 _registrar("preparar_ia", "VentanaPreparar", "paso_ia", _preparar_ia)
 _registrar("preparar_uso", "VentanaPreparar", "paso_uso",
            lambda datos: _preparar_paso(datos, "uso"))

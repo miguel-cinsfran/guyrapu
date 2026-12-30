@@ -83,11 +83,11 @@ class TestPrepararChatVideo(BasePreparar):
         self._click(ventana.btn_siguiente)
         self.assertEqual([paso.id for paso in ventana.pasos],
                          ["uso", "cuentas", "voz", "lectura", "aspecto",
-                          "chat_video", "obs", "final"])
+                          "chat_video", "obs", "equipo", "final"])
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 2 de 8, Cuentas. Asistente de configuración inicial")
-        self.assertIn("Paso 2 de 8", self.anunciar.call_args.args[0])
+            "Paso 2 de 9, Cuentas. Asistente de configuración inicial")
+        self.assertIn("Paso 2 de 9", self.anunciar.call_args.args[0])
         self._click(ventana.btn_atras)
         self._elegir_uso(ventana, False)
         self._click(ventana.btn_siguiente)
@@ -106,7 +106,7 @@ class TestPrepararChatVideo(BasePreparar):
         self._click(ventana.btn_siguiente)
         self.assertEqual([paso.id for paso in ventana.pasos],
                          ["uso", "cuentas", "voz", "lectura", "aspecto",
-                          "chat_video", "obs", "ia", "final"])
+                          "chat_video", "obs", "equipo", "ia", "final"])
 
     def test_p2_ofrece_fabrica_y_propios_con_descripcion_y_orden_de_tab(self):
         self._crear_propio()
@@ -168,6 +168,7 @@ class TestPrepararChatVideo(BasePreparar):
             self._click(ventana.btn_siguiente)
             self.assertEqual(ventana.pasos[ventana._indice].id, "obs")
             self._click(ventana.btn_siguiente)
+            self._click(ventana.btn_siguiente)
         self.assertEqual(ventana.pasos[ventana._indice].id, "final")
         self.assertEqual(self._valores_ini(), antes)
         aplicar.assert_not_called()
@@ -185,6 +186,7 @@ class TestPrepararChatVideo(BasePreparar):
                 gui_aplicar_preferencias, "aplicar_cambios") as aplicar:
             self._click(ventana.btn_siguiente)
             self.assertEqual(ventana.pasos[ventana._indice].id, "obs")
+            self._click(ventana.btn_siguiente)
             self._click(ventana.btn_siguiente)
         despues = self._valores_ini()
         self.assertEqual(ventana.pasos[ventana._indice].id, "final")
@@ -212,6 +214,7 @@ class TestPrepararChatVideo(BasePreparar):
             self._click(ventana.btn_omitir)
             self.assertEqual(ventana.pasos[ventana._indice].id, "obs")
             self._click(ventana.btn_siguiente)
+            self._click(ventana.btn_siguiente)
         self.assertEqual(ventana.pasos[ventana._indice].id, "final")
         self.assertEqual(self._valores_ini(), antes)
         self.assertEqual(self.frame._config["overlay_diseno_chat"],
@@ -234,6 +237,7 @@ class TestPrepararChatVideo(BasePreparar):
         lista.SetValue("burbujas")
         self._click(ventana.btn_siguiente)
         self._click(ventana.btn_siguiente)
+        self._click(ventana.btn_siguiente)
         final = ventana.pasos[ventana._indice]
         self.assertEqual(final.id, "final")
         lineas = final.txt_resumen.GetValue().splitlines()
@@ -244,8 +248,11 @@ class TestPrepararChatVideo(BasePreparar):
         self.assertEqual(
             lineas[indice + 2],
             "Al terminar: se instala OBS y se preparan los perfiles.")
+        self.assertEqual(
+            lineas[indice + 3],
+            "Al terminar se agrega a OBS: micrófono.")
         self.assertTrue(
-            lineas[indice + 3].startswith(("Sesión iniciada",
+            lineas[indice + 4].startswith(("Sesión iniciada",
                                            "Sin sesión iniciada")))
 
     def test_p6_resumen_muestra_el_nombre_visible_de_un_diseno_propio(self):
@@ -254,6 +261,7 @@ class TestPrepararChatVideo(BasePreparar):
         paso = self._al_chat_video(ventana)
         lista = paso.cho_diseno_chat
         lista.SetValue(clave)
+        self._click(ventana.btn_siguiente)
         self._click(ventana.btn_siguiente)
         self._click(ventana.btn_siguiente)
         final = ventana.pasos[ventana._indice]

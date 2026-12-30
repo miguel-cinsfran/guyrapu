@@ -638,8 +638,7 @@ REGLAS = (
         duenos=("guyrapu/ui/capa_video.py",
                 "guyrapu/ui/guia_encuadre.py",
                 "guyrapu/ui/encuadre_camara.py",
-                "guyrapu/ui/ia_agregar_captura.py",
-                "guyrapu/ui/gui_microfono.py"),
+                "guyrapu/ui/ia_agregar_captura.py"),
         ambito=_ui,
     ),
 )

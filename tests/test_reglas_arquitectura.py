@@ -227,8 +227,7 @@ class TestDetectores(unittest.TestCase):
             "guyrapu/ui/capa_video.py",
             "guyrapu/ui/guia_encuadre.py",
             "guyrapu/ui/encuadre_camara.py",
-            "guyrapu/ui/ia_agregar_captura.py",
-            "guyrapu/ui/gui_microfono.py"))
+            "guyrapu/ui/ia_agregar_captura.py"))
         self.assertTrue(regla.ambito("guyrapu/ui/agregar_camara.py"))
         self.assertFalse(regla.ambito("guyrapu/obs/conexion_corta.py"))
 
