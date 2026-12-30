@@ -71,7 +71,7 @@ class DialogoCapturarVentana(wx.Dialog):
         self.btn_cancelar.Bind(wx.EVT_BUTTON, self._al_cancelar)
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
 
-    def valor(self):
+    def datos(self):
         indice = self.cho_ventana.GetSelection()
         if indice == wx.NOT_FOUND or indice < 0 or indice >= len(self._valores):
             return ""
@@ -81,7 +81,7 @@ class DialogoCapturarVentana(wx.Dialog):
         if not self._valores:
             anunciar(self._vacio)
             return
-        if not self.valor():
+        if not self.datos():
             anunciar(_("Elige primero una ventana en Ventana."))
             return
         self.EndModal(wx.ID_OK)
@@ -99,7 +99,7 @@ def pedir_valor(padre, opciones, actual):
     try:
         if dialogo.ShowModal() != wx.ID_OK:
             return None
-        return dialogo.valor() or None
+        return dialogo.datos() or None
     finally:
         dialogo.Destroy()
 
@@ -119,7 +119,7 @@ def _abrir(padre, gestor, operaciones, escena, datos, al_aplicar, al_cerrar):
     dialogo = DialogoCapturarVentana(padre, opciones, actual)
     try:
         aceptado = dialogo.ShowModal() == wx.ID_OK
-        valor = dialogo.valor()
+        valor = dialogo.datos()
     finally:
         dialogo.Destroy()
     al_cerrar()

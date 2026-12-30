@@ -392,7 +392,7 @@ MUESTRAS.extend(galeria_muestras_varios.MUESTRAS)
 # Las bases de las que cuelgan otros cuadros y la ventana que no se puede
 # armar fuera de la app sin tocar guyrapu/. El motivo nunca puede quedar vacío.
 _SIN_MUESTRA_TEXTO = {
-    "DialogoBase": "base abstracta",
+    "CuadroEdicion": "base abstracta",
     "DialogoDestinoBase": "base abstracta",
     "PantallaCompleta": "ocupa la pantalla entera: llama a ShowFullScreen al "
                         "construirse y sin un reproductor real solo muestra "

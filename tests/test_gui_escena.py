@@ -16,6 +16,7 @@ from guyrapu.obs import (
     disposiciones_propias, fuentes_obs, obs_capas, obs_cliente,
     obs_disposicion, tipos_fuente)
 from guyrapu.obs.obs_escena import FilaFuente
+from guyrapu.ui import cuadro_edicion
 from guyrapu.ui import escena_acciones_fuente
 from guyrapu.ui import escena_agregar_fuente
 from guyrapu.ui import escena_disenos
@@ -1768,7 +1769,7 @@ class TestVentanaObs(unittest.TestCase):
             self.dialogo, "imagen", {"archivo": "C:/no-existe.png"})
         self.addCleanup(destruir, dialogo)
         dialogo.EndModal = mock.Mock()
-        with mock.patch.object(escena_propiedades, "anunciar") as anunciar:
+        with mock.patch.object(cuadro_edicion, "anunciar") as anunciar:
             dialogo._al_aceptar(None)
         dialogo.EndModal.assert_not_called()
         anunciar.assert_called_once_with("Elige un archivo que exista.")
@@ -1803,7 +1804,7 @@ class TestVentanaObs(unittest.TestCase):
             self.dialogo, "pagina", {"direccion": "ni una cosa ni otra"})
         self.addCleanup(destruir, dialogo)
         dialogo.EndModal = mock.Mock()
-        with mock.patch.object(escena_propiedades, "anunciar") as anunciar:
+        with mock.patch.object(cuadro_edicion, "anunciar") as anunciar:
             dialogo._al_aceptar(None)
         dialogo.EndModal.assert_not_called()
         anunciar.assert_called_once()

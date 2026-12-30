@@ -15,7 +15,7 @@ from guyrapu.core import paths
 from guyrapu.core.idioma import _
 from guyrapu.interaction import disparadores, medios_guardados
 from guyrapu.obs import estilos_aviso
-from guyrapu.ui import disparador_cuadro
+from guyrapu.ui import cuadro_edicion, disparador_cuadro
 from guyrapu.ui.accesibilidad import ContadorAccesible
 from tests.letras_acceso import letras_repetidas
 from tests.rutas_temporales import redirigir_rutas
@@ -61,9 +61,9 @@ class BaseCuadro(unittest.TestCase):
         return cuadro
 
     def _aceptar_con_error(self, cuadro):
-        with mock.patch.object(disparador_cuadro, "anunciar") as decir, \
+        with mock.patch.object(cuadro_edicion, "anunciar") as decir, \
                 mock.patch.object(cuadro, "EndModal") as cerrar:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_not_called()
         return decir
 
@@ -261,7 +261,8 @@ class TestDatos(BaseCuadro):
         cuadro.cho_medio.SetSelection(1)
         cuadro.cho_destino.SetSelection(2)
         cuadro.txt_tarjeta.SetValue("Gracias")
-        cuadro._elegir_estilo("banda")
+        cuadro.cho_estilo.SetSelection(
+            cuadro._opciones.indice_de_estilo("banda"))
         cuadro.sp_segundos.SetValue(15)
         cuadro.cho_permiso.SetSelection(2)
         cuadro.txt_nombres.SetValue("Ana, Beto")

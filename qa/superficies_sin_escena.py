@@ -19,6 +19,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "formulario.py": (
         "pieza de armado de los cuadros; no abre ventana y la recorren los "
         "escenarios de los cuadros que la usan."),
+    "cuadro_edicion.py": (
+        "pieza común de los cuadros que editan algo; no abre ventana y la "
+        "recorren las pruebas y los escenarios de los cuadros que la usan."),
     "pedir_texto.py": (
         "cuadro común para pedir un texto; lo cubren sus pruebas con wx y la "
         "galería."),

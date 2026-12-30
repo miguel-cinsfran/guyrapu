@@ -18,6 +18,7 @@ from guyrapu.interaction import comandos_guardados, medios_guardados, paquetes
 from guyrapu.obs import estilos_aviso
 from guyrapu.ui import comando_cuadro
 from guyrapu.ui import comandos_ventana
+from guyrapu.ui import cuadro_edicion
 from guyrapu.ui import formulario
 from tests.letras_acceso import letras_repetidas
 from tests.rutas_temporales import redirigir_rutas
@@ -298,7 +299,7 @@ class TestCuadro(BaseVentana):
         self.assertEqual(cuadro.ayuda.GetLabel(),
                          "Puedes usar {usuario}, {contador}, {texto} y {lista}.")
         with mock.patch.object(cuadro, "EndModal") as cerrar:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_called_once_with(wx.ID_OK)
         self.assertEqual(cuadro.datos()["especial"], "lista")
 
@@ -310,7 +311,7 @@ class TestCuadro(BaseVentana):
         self.assertEqual(cuadro.ayuda.GetLabel(),
                          "Puedes usar {usuario}, {contador}, {texto} y {titulo}.")
         with mock.patch.object(cuadro, "EndModal") as cerrar:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_called_once_with(wx.ID_OK)
         self.assertEqual(cuadro.datos()["especial"], "musica")
 
@@ -357,7 +358,8 @@ class TestCuadro(BaseVentana):
         cuadro.cho_atajo.SetSelection(4)
         cuadro.sp_espera.SetValue(10)
         cuadro.sp_persona.SetValue(40)
-        cuadro._elegir_estilo("banda")
+        cuadro.cho_estilo.SetSelection(
+            cuadro._opciones.indice_de_estilo("banda"))
         cuadro.sp_segundos.SetValue(15)
         cuadro.chk_activo.SetValue(False)
         cuadro.chk_en_lista.SetValue(False)
@@ -370,13 +372,13 @@ class TestCuadro(BaseVentana):
             "especial": "", "en_lista": False,
             "ubicacion": "cualquiera", "atajo": 4})
         with mock.patch.object(cuadro, "EndModal") as cerrar:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_called_once_with(wx.ID_OK)
 
     def _aceptar_con_error(self, cuadro):
-        with mock.patch.object(comando_cuadro, "anunciar") as decir, \
+        with mock.patch.object(cuadro_edicion, "anunciar") as decir, \
                 mock.patch.object(cuadro, "EndModal") as cerrar:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_not_called()
         return decir
 
@@ -385,7 +387,7 @@ class TestCuadro(BaseVentana):
         cuadro.txt_palabra.SetValue("comandos")
         cuadro.txt_respuesta.SetValue("Hola")
         with mock.patch.object(cuadro, "EndModal") as cerrar:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_called_once_with(wx.ID_OK)
 
     def test_una_variable_desconocida_manda_el_foco_a_la_respuesta(self):

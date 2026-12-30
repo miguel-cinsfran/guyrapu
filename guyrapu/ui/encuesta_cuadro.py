@@ -10,14 +10,13 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _
 from guyrapu.interaction import encuestas, encuestas_guardadas
-from guyrapu.interaction import estilo_elegido
-from guyrapu.obs import estilo_segun_chat, estilos_aviso
-from guyrapu.ui import formulario, paleta, tecla_escape
-from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
-from guyrapu.ui.preferencias_comun import fila_label, nombre_de_etiqueta
+from guyrapu.interaction.opciones_guardadas import OpcionesGuardadas
+from guyrapu.ui import formulario
+from guyrapu.ui.cuadro_edicion import (CuadroEdicion, campo, casilla,
+                                       eleccion, pedir)
+from guyrapu.ui.preferencias_comun import fila_label
 
 TITULO_AGREGAR = N_("Agregar encuesta")
 TITULO_EDITAR = N_("Editar encuesta")
@@ -40,83 +39,52 @@ DESTINOS = (
 )
 
 
-class DialogoEncuesta(wx.Dialog):
+class DialogoEncuesta(CuadroEdicion):
     """Pregunta, respuestas, duración, destino y estilo de una encuesta."""
 
+    ajusta_con_fit = True
+
     def __init__(self, padre, datos):
+        self._datos = datos or {}
+        self._opciones = OpcionesGuardadas("encuesta")
         super().__init__(
             padre,
-            title=_(TITULO_EDITAR if datos else TITULO_AGREGAR),
-            name="DialogoEncuesta")
-        self._usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        self._por_tipo = estilo_segun_chat.predeterminados()
-        self._estilos = estilos_aviso.todos(self._usuario)
-        self._crear_controles(datos)
-        self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
-        self.Fit()
-        self.Centre()
-        paleta.pintar_ventana(self)
-        self.txt_pregunta.SetFocus()
+            _(TITULO_EDITAR if self._datos else TITULO_AGREGAR),
+            "DialogoEncuesta", nombre_panel="PanelEncuesta")
 
-    def _crear_controles(self, datos):
-        panel = wx.Panel(self, name="PanelEncuesta")
-        vs = wx.BoxSizer(wx.VERTICAL)
+    def _crear_controles(self):
+        panel = self.panel
+        vs = self.vertical
         rotulo = fila_label(panel, _("&Pregunta:"))
-        self.txt_pregunta = self._campo(panel, "&Pregunta:")
+        self.txt_pregunta = campo(panel, _("&Pregunta:"))
         formulario.agregar_fila(vs, rotulo, self.txt_pregunta)
         rotulo = fila_label(panel, _("&Respuestas, una por línea:"))
-        self.txt_respuestas = wx.TextCtrl(
-            panel, style=wx.TE_MULTILINE,
-            name=nombre_de_etiqueta(_("&Respuestas, una por línea:")))
-        nombre_accesible(self.txt_respuestas, self.txt_respuestas.GetName())
+        self.txt_respuestas = campo(
+            panel, _("&Respuestas, una por línea:"),
+            estilo=wx.TE_MULTILINE)
         self.txt_respuestas.SetMinSize((-1, 120))
         formulario.agregar_fila(vs, rotulo, self.txt_respuestas)
         rotulo = fila_label(panel, _("&Duración:"))
-        self.cho_duracion = wx.Choice(
-            panel, choices=[_(texto) for _segundos, texto in DURACIONES],
-            name=nombre_de_etiqueta(_("&Duración:")))
-        nombre_accesible(self.cho_duracion, self.cho_duracion.GetName())
+        self.cho_duracion = eleccion(
+            panel, _("&Duración:"),
+            [_(texto) for _segundos, texto in DURACIONES])
         formulario.agregar_fila(vs, rotulo, self.cho_duracion)
         rotulo = fila_label(panel, _("&Mostrar resultado en:"))
-        self.cho_destino = wx.Choice(
-            panel, choices=[_(texto) for _clave, texto in DESTINOS],
-            name=nombre_de_etiqueta(_("&Mostrar resultado en:")))
-        nombre_accesible(self.cho_destino, self.cho_destino.GetName())
+        self.cho_destino = eleccion(
+            panel, _("&Mostrar resultado en:"),
+            [_(texto) for _clave, texto in DESTINOS])
         formulario.agregar_fila(vs, rotulo, self.cho_destino)
         rotulo = fila_label(panel, _("&Estilo:"))
-        self.cho_estilo = wx.Choice(
-            panel, choices=estilo_elegido.opciones(
-                self._usuario, self._por_tipo, "encuesta"),
-            name=nombre_de_etiqueta(_("&Estilo:")))
-        nombre_accesible(self.cho_estilo, self.cho_estilo.GetName())
+        self.cho_estilo = eleccion(
+            panel, _("&Estilo:"), self._opciones.opciones_estilo())
         formulario.agregar_fila(vs, rotulo, self.cho_estilo)
-        etiqueta = _("Avisar cuando quedan 10 segundos y cuando cambia &quién gana")
-        self.chk_avisar = wx.CheckBox(
-            panel, label=etiqueta, name=nombre_de_etiqueta(etiqueta))
-        nombre_accesible(self.chk_avisar, self.chk_avisar.GetName())
+        self.chk_avisar = casilla(
+            panel,
+            _("Avisar cuando quedan 10 segundos y cuando cambia &quién gana"))
         formulario.agregar_casillas(vs, (self.chk_avisar,))
-        formulario.agregar_pie(vs, self._botones(panel))
-        formulario.ajustar_tamano(self, panel, vs)
-        self._cargar(datos)
 
-    def _campo(self, panel, etiqueta):
-        campo = wx.TextCtrl(panel, name=nombre_de_etiqueta(_(etiqueta)))
-        nombre_accesible(campo, nombre_de_etiqueta(_(etiqueta)))
-        return campo
-
-    def _botones(self, panel):
-        self.btn_aceptar = wx.Button(panel, wx.ID_OK, _("&Aceptar"),
-                                     name=_("Aceptar"))
-        self.btn_cancelar = wx.Button(
-            panel, wx.ID_CANCEL, _("&Cancelar"), name=_("Cancelar"))
-        self.btn_aceptar.SetDefault()
-        self.btn_aceptar.Bind(wx.EVT_BUTTON, self._aceptar)
-        self.btn_cancelar.Bind(
-            wx.EVT_BUTTON, lambda _evento: self.EndModal(wx.ID_CANCEL))
-        return [self.btn_aceptar, self.btn_cancelar]
-
-    def _cargar(self, datos):
-        encuesta = encuestas_guardadas.normalizar(datos or {})
+    def _cargar(self):
+        encuesta = encuestas_guardadas.normalizar(self._datos)
         self.txt_pregunta.SetValue(encuesta["pregunta"])
         self.txt_respuestas.SetValue("\n".join(encuesta["opciones"]))
         self.cho_duracion.SetSelection(
@@ -125,12 +93,9 @@ class DialogoEncuesta(wx.Dialog):
         self.cho_destino.SetSelection(
             next((indice for indice, (clave, _texto) in enumerate(DESTINOS)
                   if clave == encuesta["destino"]), 0))
-        self._elegir_estilo(encuesta["estilo"] if datos else "")
+        self.cho_estilo.SetSelection(self._opciones.indice_de_estilo(
+            encuesta["estilo"] if self._datos else ""))
         self.chk_avisar.SetValue(encuesta["avisar"])
-
-    def _elegir_estilo(self, clave):
-        self.cho_estilo.SetSelection(
-            estilo_elegido.indice_de(clave, self._estilos))
 
     def _datos_de_campos(self):
         return {
@@ -140,19 +105,18 @@ class DialogoEncuesta(wx.Dialog):
                          if linea.strip()],
             "segundos": DURACIONES[self.cho_duracion.GetSelection()][0],
             "destino": DESTINOS[self.cho_destino.GetSelection()][0],
-            "estilo": estilo_elegido.clave_de(
-                self.cho_estilo.GetSelection(), self._estilos),
+            "estilo": self._opciones.clave_de_estilo(
+                self.cho_estilo.GetSelection()),
             "avisar": self.chk_avisar.GetValue(),
         }
 
-    def _aceptar(self, _evento):
+    def _error(self):
         datos = self._datos_de_campos()
-        error = encuestas.validar_encuesta(datos["pregunta"], datos["opciones"])
-        if error:
-            anunciar(error)
-            self._campo_del_error(datos).SetFocus()
-            return
-        self.EndModal(wx.ID_OK)
+        error = encuestas.validar_encuesta(
+            datos["pregunta"], datos["opciones"])
+        if not error:
+            return None
+        return error, self._campo_del_error(datos)
 
     def _campo_del_error(self, datos):
         if not (datos["pregunta"] or "").strip():
@@ -163,16 +127,7 @@ class DialogoEncuesta(wx.Dialog):
         """La encuesta tal como se guarda."""
         return self._datos_de_campos()
 
-    def _al_tecla(self, evento):
-        tecla_escape.cancelar_si_escape(self, evento)
-
 
 def abrir(padre, datos=None):
     """Abre el cuadro y devuelve los datos de la encuesta, o None."""
-    dialogo = DialogoEncuesta(padre, datos or {})
-    try:
-        if dialogo.ShowModal() != wx.ID_OK:
-            return None
-        return dialogo.datos()
-    finally:
-        dialogo.Destroy()
+    return pedir(DialogoEncuesta(padre, datos or {}))

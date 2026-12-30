@@ -7,7 +7,7 @@ from unittest import mock
 
 import wx
 
-from guyrapu.ui import escena_captura_ventana, escena_propiedades
+from guyrapu.ui import cuadro_edicion, escena_captura_ventana, escena_propiedades
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 VACIO_VENTANA = "No hay ventanas para capturar."
@@ -19,7 +19,7 @@ class TestAceptarDeLosCuadrosDeEscena(unittest.TestCase):
     def setUp(self):
         self.app = app_de_prueba()
         self.anuncios = []
-        for modulo in (escena_captura_ventana, escena_propiedades):
+        for modulo in (escena_captura_ventana, cuadro_edicion):
             parche = mock.patch.object(modulo, "anunciar",
                                        self.anuncios.append)
             parche.start()
@@ -103,6 +103,15 @@ class TestAceptarDeLosCuadrosDeEscena(unittest.TestCase):
             self.anuncios,
             [VACIO_VENTANA, VACIO_PANTALLA, VACIO_VENTANA])
 
+    def test_aceptar_sin_opciones_no_mueve_el_foco(self):
+        eleccion = self._eleccion(())
+        juego = self._juego(())
+        for dialogo, vacia in ((eleccion, eleccion.lista),
+                               (juego, juego.cho_ventana)):
+            vacia.SetFocus = mock.Mock()
+            self._aceptar(dialogo)
+            vacia.SetFocus.assert_not_called()
+
     def test_con_opciones_aceptar_hace_lo_de_hoy(self):
         capturar = self._capturar_ventana((("Champions", "champions"),))
         capturar.cho_ventana.SetSelection(0)
@@ -112,17 +121,17 @@ class TestAceptarDeLosCuadrosDeEscena(unittest.TestCase):
         eleccion = self._eleccion((("HP", "hp"),))
         fin = self._aceptar(eleccion)
         fin.assert_called_once_with(wx.ID_OK)
-        self.assertEqual(eleccion.valor(), "hp")
+        self.assertEqual(eleccion.datos(), "hp")
 
         juego = self._juego((("Champions", "champions"),))
         juego.cho_ventana.SetSelection(0)
         fin = self._aceptar(juego)
         fin.assert_called_once_with(wx.ID_OK)
-        self.assertEqual(juego.valor(),
+        self.assertEqual(juego.datos(),
                          {"modo": "window", "ventana": "champions"})
 
         libre = self._juego((), modo="any_fullscreen")
         fin = self._aceptar(libre)
         fin.assert_called_once_with(wx.ID_OK)
-        self.assertEqual(libre.valor(),
+        self.assertEqual(libre.datos(),
                          {"modo": "any_fullscreen", "ventana": ""})

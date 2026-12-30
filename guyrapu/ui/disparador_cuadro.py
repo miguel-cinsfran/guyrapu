@@ -10,14 +10,14 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _
 from guyrapu.interaction import comandos, disparadores, disparadores_guardados
-from guyrapu.interaction import estilo_elegido, medios_guardados
-from guyrapu.obs import estilo_segun_chat, estilos_aviso
-from guyrapu.ui import formulario, paleta, seccion_contenido, tecla_escape
-from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar, nombre_accesible
-from guyrapu.ui.preferencias_comun import fila_label, nombre_de_etiqueta
+from guyrapu.interaction.opciones_guardadas import OpcionesGuardadas
+from guyrapu.ui import formulario, seccion_contenido
+from guyrapu.ui.accesibilidad import ContadorAccesible, nombre_accesible
+from guyrapu.ui.cuadro_edicion import (CuadroEdicion, campo, casilla,
+                                       contador, eleccion, pedir)
+from guyrapu.ui.preferencias_comun import fila_label
 
 TITULO_AGREGAR = N_("Agregar alerta")
 TITULO_EDITAR = N_("Editar alerta")
@@ -38,10 +38,6 @@ def _destinos():
     return [_("Vídeo"), _("Chat"), _("Chat y vídeo")]
 
 
-def _medios():
-    return medios_guardados.cargar(paths.medios())
-
-
 def _numero(valor) -> str:
     numero = float(valor)
     if numero.is_integer():
@@ -49,50 +45,34 @@ def _numero(valor) -> str:
     return f"{numero:g}"
 
 
-class DialogoDisparador(wx.Dialog):
+class DialogoDisparador(CuadroEdicion):
     """Cuándo, qué, aspecto, permiso y esperas de un disparador."""
 
+    ajusta_con_fit = True
+
     def __init__(self, padre, datos, otros):
-        super().__init__(
-            padre,
-            title=_(TITULO_EDITAR if datos else TITULO_AGREGAR),
-            name="DialogoDisparador")
+        self._datos = datos or {}
         self._otros = [disparadores_guardados.a_disparador(otro)
                        for otro in otros]
-        self._usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        self._por_tipo = estilo_segun_chat.predeterminados()
-        self._estilos = estilos_aviso.todos(self._usuario)
-        self._medios = _medios()
-        self._crear_controles(datos)
-        self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
-        self.Fit()
-        self.Centre()
-        paleta.pintar_ventana(self)
-        self.txt_nombre.SetFocus()
+        self._opciones = OpcionesGuardadas("disparador")
+        super().__init__(
+            padre,
+            _(TITULO_EDITAR if self._datos else TITULO_AGREGAR),
+            "DialogoDisparador", nombre_panel="PanelDisparador")
 
-    def _crear_controles(self, datos):
-        panel = wx.Panel(self, name="PanelDisparador")
-        contenido = wx.BoxSizer(wx.VERTICAL)
+    def _crear_controles(self):
+        panel = self.panel
         izquierda = wx.BoxSizer(wx.VERTICAL)
         derecha = wx.BoxSizer(wx.VERTICAL)
         self._crear_cuando(panel, izquierda)
         self._crear_contenido(panel, derecha)
         self._crear_alcance(panel, derecha)
         self._crear_aviso(panel, derecha)
-        formulario.columnas(contenido, izquierda, derecha)
-        self.btn_aceptar = wx.Button(
-            panel, wx.ID_OK, _("&Aceptar"), name=_("Aceptar"))
-        self.btn_cancelar = wx.Button(
-            panel, wx.ID_CANCEL, _("&Cancelar"), name=_("Cancelar"))
-        self.btn_aceptar.SetDefault()
-        self.btn_aceptar.Bind(wx.EVT_BUTTON, self._aceptar)
-        self.btn_cancelar.Bind(
-            wx.EVT_BUTTON, lambda _evento: self.EndModal(wx.ID_CANCEL))
-        formulario.agregar_pie(
-            contenido, [self.btn_aceptar, self.btn_cancelar])
-        formulario.ajustar_tamano(self, panel, contenido)
-        self._nombrar_etiquetas(panel)
-        self._cargar(datos)
+        formulario.columnas(self.vertical, izquierda, derecha)
+
+    def _crear_botones(self):
+        super()._crear_botones()
+        self._nombrar_etiquetas(self.panel)
 
     def _nombrar_etiquetas(self, panel):
         # NVDA omite un texto estático del texto del diálogo cuando el control
@@ -112,19 +92,19 @@ class DialogoDisparador(wx.Dialog):
         vs = formulario.agregar_seccion(
             columna, panel, _(formulario.SECCION_CUANDO))
         rotulo = fila_label(panel, _("&Nombre:"))
-        self.txt_nombre = self._campo(panel, _("&Nombre:"))
+        self.txt_nombre = campo(panel, _("&Nombre:"))
         formulario.agregar_fila(vs, rotulo, self.txt_nombre)
         rotulo = fila_label(panel, _("E&vento:"))
-        self.cho_evento = self._eleccion(panel, _("E&vento:"), _eventos())
+        self.cho_evento = eleccion(panel, _("E&vento:"), _eventos())
         formulario.agregar_fila(vs, rotulo, self.cho_evento)
         rotulo = fila_label(panel, _("Cantidad mín&ima:"))
-        self.txt_minimo = self._campo(panel, _("Cantidad mín&ima:"))
+        self.txt_minimo = campo(panel, _("Cantidad mín&ima:"))
         formulario.agregar_fila(vs, rotulo, self.txt_minimo)
         rotulo = fila_label(panel, _("Nom&bre del regalo:"))
-        self.txt_regalo = self._campo(
+        self.txt_regalo = campo(
             panel, _("Nom&bre del regalo:"),
-            _("Déjalo vacío para cualquier regalo. Escribe el nombre tal "
-              "como lo lee Guyrapu."))
+            ayuda=_("Déjalo vacío para cualquier regalo. Escribe el nombre "
+                    "tal como lo lee Guyrapu."))
         formulario.agregar_fila(vs, rotulo, self.txt_regalo)
 
     def _crear_contenido(self, panel, columna):
@@ -132,9 +112,8 @@ class DialogoDisparador(wx.Dialog):
             panel, columna,
             ("texto", "mostrar_en", "medio", "segundos", "estilo"),
             ayuda=_(AYUDA_TARJETA), destinos=_destinos(),
-            medios=self._nombres_de_medios(),
-            estilos=estilo_elegido.opciones(
-                self._usuario, self._por_tipo, "disparador"))
+            medios=self._opciones.nombres_medios(),
+            estilos=self._opciones.opciones_estilo())
         self.txt_tarjeta = self._contenido.txt_texto
         self.cho_destino = self._contenido.cho_destino
         self.cho_medio = self._contenido.cho_medio
@@ -145,54 +124,30 @@ class DialogoDisparador(wx.Dialog):
         vs = formulario.agregar_seccion(
             columna, panel, _(formulario.SECCION_ALCANCE))
         rotulo_permiso = fila_label(panel, _("Pe&rmiso:"))
-        self.cho_permiso = self._eleccion(
+        self.cho_permiso = eleccion(
             panel, _("Pe&rmiso:"), _permisos())
         rotulo_nombres = fila_label(panel, _("Nombres &permitidos:"))
-        self.txt_nombres = self._campo(panel, _("Nombres &permitidos:"))
+        self.txt_nombres = campo(panel, _("Nombres &permitidos:"))
         formulario.agregar_par(
             vs, (rotulo_permiso, self.cho_permiso, False),
             (rotulo_nombres, self.txt_nombres, False))
         rotulo_uno = fila_label(panel, _("Espera &general (segundos):"))
-        self.sp_espera = self._contador(
+        self.sp_espera = contador(
             panel, _("Espera &general (segundos):"), 0, 3600, 5)
         rotulo_dos = fila_label(panel, _("Espera por pers&ona (segundos):"))
-        self.sp_persona = self._contador(
+        self.sp_persona = contador(
             panel, _("Espera por pers&ona (segundos):"), 0, 3600, 30)
         formulario.agregar_par(
             vs, (rotulo_uno, self.sp_espera, True),
             (rotulo_dos, self.sp_persona, True))
 
     def _crear_aviso(self, panel, columna):
-        etiqueta = _("Avisar cuando se m&uestra en el vídeo")
-        self.chk_avisar = wx.CheckBox(
-            panel, label=etiqueta, name=nombre_de_etiqueta(etiqueta))
-        nombre_accesible(self.chk_avisar, self.chk_avisar.GetName())
+        self.chk_avisar = casilla(
+            panel, _("Avisar cuando se m&uestra en el vídeo"))
         formulario.agregar_casillas(columna, (self.chk_avisar,))
 
-    def _nombres_de_medios(self):
-        return [str(medio.get("nombre", "")) for medio in self._medios]
-
-    def _campo(self, panel, etiqueta, ayuda=""):
-        nombre = nombre_de_etiqueta(etiqueta)
-        campo = wx.TextCtrl(panel, name=nombre)
-        nombre_accesible(campo, f"{nombre}. {ayuda}" if ayuda else nombre)
-        return campo
-
-    def _eleccion(self, panel, etiqueta, opciones):
-        eleccion = wx.Choice(
-            panel, choices=opciones, name=nombre_de_etiqueta(etiqueta))
-        nombre_accesible(eleccion, eleccion.GetName())
-        return eleccion
-
-    def _contador(self, panel, etiqueta, minimo, maximo, inicial):
-        nombre = nombre_de_etiqueta(etiqueta)
-        control = ContadorAccesible(
-            panel, min=minimo, max=maximo, initial=inicial, name=nombre)
-        nombre_accesible(control, nombre)
-        return control
-
-    def _cargar(self, datos):
-        disparador = disparadores_guardados.a_disparador(datos or {})
+    def _cargar(self):
+        disparador = disparadores_guardados.a_disparador(self._datos)
         self._activo = disparador.activo
         self.txt_nombre.SetValue(disparador.nombre)
         self._elegir_evento(disparador.evento)
@@ -205,8 +160,9 @@ class DialogoDisparador(wx.Dialog):
             "mostrar_en": comandos.DESTINOS.index(disparador.destino),
             "medio": disparador.medio,
             "segundos": disparador.segundos,
+            "estilo": self._opciones.indice_de_estilo(
+                disparador.estilo if self._datos else ""),
         })
-        self._elegir_estilo(disparador.estilo if datos else "")
         self.cho_permiso.SetSelection(
             comandos.PERMISOS.index(disparador.permiso))
         self.txt_nombres.SetValue(", ".join(disparador.nombres))
@@ -221,10 +177,6 @@ class DialogoDisparador(wx.Dialog):
             indice = 0
         self.cho_evento.SetSelection(indice)
 
-    def _elegir_estilo(self, clave):
-        self._contenido.poner(
-            {"estilo": estilo_elegido.indice_de(clave, self._estilos)})
-
     def _minimo_de_campo(self):
         texto = self.txt_minimo.GetValue().strip()
         if not texto:
@@ -235,10 +187,7 @@ class DialogoDisparador(wx.Dialog):
             return None
 
     def _medio_elegido(self):
-        indice = self.cho_medio.GetSelection()
-        if indice <= 0:
-            return ""
-        return self._nombres_de_medios()[indice - 1]
+        return self._opciones.nombre_de_medio(self.cho_medio.GetSelection())
 
     def _disparador_de_campos(self):
         evento = disparadores.EVENTOS_DE_ALERTA[
@@ -253,8 +202,8 @@ class DialogoDisparador(wx.Dialog):
             medio=self._medio_elegido(),
             destino=comandos.DESTINOS[self.cho_destino.GetSelection()],
             tarjeta=self.txt_tarjeta.GetValue(),
-            estilo=estilo_elegido.clave_de(
-                self.cho_estilo.GetSelection(), self._estilos),
+            estilo=self._opciones.clave_de_estilo(
+                self.cho_estilo.GetSelection()),
             segundos=self.sp_segundos.GetValue(),
             permiso=comandos.PERMISOS[self.cho_permiso.GetSelection()],
             nombres=comandos.separar_nombres(self.txt_nombres.GetValue()),
@@ -264,14 +213,12 @@ class DialogoDisparador(wx.Dialog):
             avisar=self.chk_avisar.GetValue(),
         )
 
-    def _aceptar(self, _evento):
+    def _error(self):
         disparador = self._disparador_de_campos()
         error = disparadores.validar(disparador, self._otros)
-        if error:
-            anunciar(error)
-            self._campo_del_error(disparador).SetFocus()
-            return
-        self.EndModal(wx.ID_OK)
+        if not error:
+            return None
+        return error, self._campo_del_error(disparador)
 
     def _campo_del_error(self, disparador):
         campos = {
@@ -289,16 +236,7 @@ class DialogoDisparador(wx.Dialog):
         return disparadores_guardados.desde_disparador(
             self._disparador_de_campos())
 
-    def _al_tecla(self, evento):
-        tecla_escape.cancelar_si_escape(self, evento)
-
 
 def abrir(padre, datos=None, otros=()):
     """Abre el cuadro y devuelve los datos del disparador, o None."""
-    dialogo = DialogoDisparador(padre, datos or {}, otros)
-    try:
-        if dialogo.ShowModal() != wx.ID_OK:
-            return None
-        return dialogo.datos()
-    finally:
-        dialogo.Destroy()
+    return pedir(DialogoDisparador(padre, datos or {}, otros))

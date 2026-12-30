@@ -17,7 +17,7 @@ from guyrapu.capture import programados
 from guyrapu.core import paths
 from guyrapu.interaction import animacion, paquetes
 from guyrapu.obs import descripcion_estilo, estilos_aviso
-from guyrapu.ui import estilo_cuadro, estilos_ventana
+from guyrapu.ui import cuadro_edicion, estilo_cuadro, estilos_ventana
 from guyrapu.ui.lista_acciones import clave_de_tecla
 from tests.letras_acceso import letras_repetidas
 from tests.rutas_temporales import redirigir_rutas
@@ -560,10 +560,10 @@ class TestCuadro(BaseVentana):
 
     def test_p5_un_error_dice_y_devuelve_el_foco_al_nombre(self):
         cuadro = self._cuadro()
-        with mock.patch.object(estilo_cuadro, "anunciar") as decir, \
+        with mock.patch.object(cuadro_edicion, "anunciar") as decir, \
                 mock.patch.object(cuadro, "EndModal") as cerrar, \
                 mock.patch.object(cuadro.txt_nombre, "SetFocus") as foco:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_not_called()
         decir.assert_called_once_with("El estilo necesita un nombre.")
         foco.assert_called_once()
@@ -575,7 +575,7 @@ class TestCuadro(BaseVentana):
         with mock.patch.object(estilo_cuadro.confirmar, "preguntar",
                                return_value=False) as preguntar, \
                 mock.patch.object(cuadro, "EndModal") as cerrar:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_not_called()
         self.assertFalse(preguntar.call_args.kwargs["predeterminado_si"])
         self.assertIn(estilos_aviso.aviso_contraste(cuadro.datos()),
@@ -588,7 +588,7 @@ class TestCuadro(BaseVentana):
         with mock.patch.object(estilo_cuadro.confirmar, "preguntar",
                                return_value=True), \
                 mock.patch.object(cuadro, "EndModal") as cerrar:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_called_once_with(wx.ID_OK)
 
     def test_escape_cierra_el_cuadro(self):

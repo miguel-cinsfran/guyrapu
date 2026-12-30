@@ -12,15 +12,15 @@ import re
 
 import wx
 
-from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _
 from guyrapu.interaction import comandos
-from guyrapu.interaction import comandos_guardados, estilo_elegido, medios_guardados
+from guyrapu.interaction import comandos_guardados
+from guyrapu.interaction.opciones_guardadas import OpcionesGuardadas
 from guyrapu.interaction.texto import normalizar
-from guyrapu.obs import estilo_segun_chat, estilos_aviso
-from guyrapu.ui import formulario, paleta, seccion_contenido, tecla_escape
-from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar, nombre_accesible
-from guyrapu.ui.preferencias_comun import fila_label, nombre_de_etiqueta
+from guyrapu.ui import formulario, seccion_contenido
+from guyrapu.ui.cuadro_edicion import (CuadroEdicion, campo, casilla,
+                                       contador, eleccion, pedir)
+from guyrapu.ui.preferencias_comun import fila_label
 
 TITULO_AGREGAR = N_("Agregar comando")
 TITULO_EDITAR = N_("Editar comando")
@@ -46,58 +46,44 @@ def _atajos():
         _("Ctrl+Alt+Mayús+{n}").format(n=numero) for numero in range(1, 10)]
 
 
-def _medios():
-    return medios_guardados.cargar(paths.medios())
-
-
 def _nombre_invalido(nombre: str) -> bool:
     limpio = normalizar(nombre)
     return not limpio or limpio.isdecimal() or len(limpio.split()) > 1
 
 
-class DialogoComando(wx.Dialog):
+class DialogoComando(CuadroEdicion):
     """Campos, respuesta, destino, permiso, esperas y aspecto de un comando."""
 
+    ajusta_con_fit = True
+
     def __init__(self, padre, datos, otros):
+        self._datos = datos or {}
+        self._especial = comandos_guardados.a_comando(self._datos).especial
+        self._otros = [comandos_guardados.a_comando(otro) for otro in otros]
+        self._opciones = OpcionesGuardadas("comando")
         super().__init__(
             padre,
-            title=_(TITULO_EDITAR if datos else TITULO_AGREGAR),
-            name="DialogoComando")
-        self._especial = comandos_guardados.a_comando(datos or {}).especial
-        self._otros = [comandos_guardados.a_comando(otro) for otro in otros]
-        self._usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        self._por_tipo = estilo_segun_chat.predeterminados()
-        self._estilos = estilos_aviso.todos(self._usuario)
-        self._medios = _medios()
-        self._crear_controles(datos)
-        self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
-        self.Fit()
-        self.Centre()
-        paleta.pintar_ventana(self)
-        self.txt_palabra.SetFocus()
+            _(TITULO_EDITAR if self._datos else TITULO_AGREGAR),
+            "DialogoComando", nombre_panel="PanelComando")
 
-    def _crear_controles(self, datos):
-        panel = wx.Panel(self, name="PanelComando")
-        contenido = wx.BoxSizer(wx.VERTICAL)
+    def _crear_controles(self):
+        panel = self.panel
         izquierda = wx.BoxSizer(wx.VERTICAL)
         derecha = wx.BoxSizer(wx.VERTICAL)
         self._crear_activacion(panel, izquierda)
         formulario.agregar_casillas(izquierda, self._crear_casillas(panel))
         self._crear_contenido(panel, derecha)
         self._crear_permiso_espera(panel, derecha)
-        formulario.columnas(contenido, izquierda, derecha)
-        formulario.agregar_pie(contenido, self._botones(panel))
-        formulario.ajustar_tamano(self, panel, contenido)
-        self._cargar(datos)
+        formulario.columnas(self.vertical, izquierda, derecha)
 
     def _crear_activacion(self, panel, columna):
         vs = formulario.agregar_seccion(
             columna, panel, _(formulario.SECCION_CUANDO))
         rotulo = fila_label(panel, _("Pala&bra:"))
-        self.txt_palabra = self._campo(panel, _("Pala&bra:"))
+        self.txt_palabra = campo(panel, _("Pala&bra:"))
         formulario.agregar_fila(vs, rotulo, self.txt_palabra)
         rotulo = fila_label(panel, _("A&lias:"))
-        self.txt_alias = self._campo(panel, _("A&lias:"))
+        self.txt_alias = campo(panel, _("A&lias:"))
         formulario.agregar_fila(vs, rotulo, self.txt_alias)
         self._crear_ubicacion(panel, vs)
         self._crear_atajo(panel, vs)
@@ -106,12 +92,10 @@ class DialogoComando(wx.Dialog):
         vs = formulario.agregar_seccion(
             columna, panel, _(formulario.SECCION_ALCANCE))
         rotulo_permiso = fila_label(panel, _("&Permiso:"))
-        self.cho_permiso = wx.Choice(
-            panel, choices=_permisos(),
-            name=nombre_de_etiqueta(_("&Permiso:")))
-        nombre_accesible(self.cho_permiso, self.cho_permiso.GetName())
+        self.cho_permiso = eleccion(
+            panel, _("&Permiso:"), _permisos())
         rotulo_nombres = fila_label(panel, _("&Nombres:"))
-        self.txt_nombres = self._campo(panel, _("&Nombres:"))
+        self.txt_nombres = campo(panel, _("&Nombres:"))
         formulario.agregar_par(
             vs, (rotulo_permiso, self.cho_permiso, False),
             (rotulo_nombres, self.txt_nombres, False))
@@ -121,9 +105,8 @@ class DialogoComando(wx.Dialog):
         self._contenido = seccion_contenido.SeccionContenido(
             panel, vs, ("texto", "mostrar_en", "medio", "segundos", "estilo"),
             nota=_(comandos.ayuda_de(self._especial)),
-            destinos=_destinos(), medios=self._nombres_de_medios(),
-            estilos=estilo_elegido.opciones(
-                self._usuario, self._por_tipo, "comando"))
+            destinos=_destinos(), medios=self._opciones.nombres_medios(),
+            estilos=self._opciones.opciones_estilo())
         self.txt_respuesta = self._contenido.txt_texto
         self.cho_destino = self._contenido.cho_destino
         self.cho_medio = self._contenido.cho_medio
@@ -133,72 +116,37 @@ class DialogoComando(wx.Dialog):
 
     def _crear_ubicacion(self, panel, vs):
         rotulo = fila_label(panel, _("&Ubicación:"))
-        self.cho_ubicacion = wx.Choice(
-            panel, choices=_ubicaciones(),
-            name=nombre_de_etiqueta(_("&Ubicación:")))
-        nombre_accesible(self.cho_ubicacion, self.cho_ubicacion.GetName())
+        self.cho_ubicacion = eleccion(
+            panel, _("&Ubicación:"), _ubicaciones())
         formulario.agregar_fila(vs, rotulo, self.cho_ubicacion)
 
     def _crear_atajo(self, panel, vs):
         rotulo = fila_label(panel, _("Ata&jo:"))
-        self.cho_atajo = wx.Choice(
-            panel, choices=_atajos(),
-            name=nombre_de_etiqueta(_("Ata&jo:")))
-        nombre_accesible(self.cho_atajo, self.cho_atajo.GetName())
+        self.cho_atajo = eleccion(panel, _("Ata&jo:"), _atajos())
         formulario.agregar_fila(vs, rotulo, self.cho_atajo)
 
-    def _nombres_de_medios(self):
-        return [str(medio.get("nombre", "")) for medio in self._medios]
-
     def _medio_elegido(self):
-        indice = self.cho_medio.GetSelection()
-        if indice <= 0:
-            return ""
-        return self._nombres_de_medios()[indice - 1]
+        return self._opciones.nombre_de_medio(self.cho_medio.GetSelection())
 
     def _crear_esperas(self, panel, vs):
         rotulo_uno = fila_label(panel, _("Espera ent&re usos (segundos):"))
-        self.sp_espera = self._contador(
+        self.sp_espera = contador(
             panel, _("Espera ent&re usos (segundos):"), 0, 3600, 5)
         rotulo_dos = fila_label(panel, _("Espera por pers&ona (segundos):"))
-        self.sp_persona = self._contador(
+        self.sp_persona = contador(
             panel, _("Espera por pers&ona (segundos):"), 0, 3600, 30)
         formulario.agregar_par(
             vs, (rotulo_uno, self.sp_espera, True),
             (rotulo_dos, self.sp_persona, True))
 
     def _crear_casillas(self, panel):
-        self.chk_activo = wx.CheckBox(
-            panel, label=_("Acti&vado"), name=nombre_de_etiqueta(_("Acti&vado")))
-        self.chk_en_lista = wx.CheckBox(
-            panel, label=_("Mostrar en la l&ista de comandos"),
-            name=nombre_de_etiqueta(_("Mostrar en la l&ista de comandos")))
+        self.chk_activo = casilla(panel, _("Acti&vado"))
+        self.chk_en_lista = casilla(
+            panel, _("Mostrar en la l&ista de comandos"))
         return self.chk_activo, self.chk_en_lista
 
-    def _campo(self, panel, etiqueta):
-        campo = wx.TextCtrl(panel, name=nombre_de_etiqueta(etiqueta))
-        nombre_accesible(campo, nombre_de_etiqueta(etiqueta))
-        return campo
-
-    def _contador(self, panel, etiqueta, minimo, maximo, inicial):
-        nombre = nombre_de_etiqueta(etiqueta)
-        control = ContadorAccesible(
-            panel, min=minimo, max=maximo, initial=inicial, name=nombre)
-        nombre_accesible(control, nombre)
-        return control
-
-    def _botones(self, panel):
-        self.btn_aceptar = wx.Button(panel, wx.ID_OK, _("&Aceptar"), name=_("Aceptar"))
-        self.btn_cancelar = wx.Button(
-            panel, wx.ID_CANCEL, _("&Cancelar"), name=_("Cancelar"))
-        self.btn_aceptar.SetDefault()
-        self.btn_aceptar.Bind(wx.EVT_BUTTON, self._aceptar)
-        self.btn_cancelar.Bind(
-            wx.EVT_BUTTON, lambda _evento: self.EndModal(wx.ID_CANCEL))
-        return [self.btn_aceptar, self.btn_cancelar]
-
-    def _cargar(self, datos):
-        comando = comandos_guardados.a_comando(datos or {})
+    def _cargar(self):
+        comando = comandos_guardados.a_comando(self._datos)
         self.txt_palabra.SetValue(comando.nombre)
         self.txt_alias.SetValue(", ".join(comando.alias))
         self._contenido.poner({
@@ -206,8 +154,9 @@ class DialogoComando(wx.Dialog):
             "mostrar_en": comandos.DESTINOS.index(comando.destino),
             "medio": comando.medio,
             "segundos": comando.segundos,
+            "estilo": self._opciones.indice_de_estilo(
+                comando.estilo if self._datos else ""),
         })
-        self._elegir_estilo(comando.estilo if datos else "")
         self.cho_permiso.SetSelection(comandos.PERMISOS.index(comando.permiso))
         self.txt_nombres.SetValue(", ".join(comando.nombres))
         self.cho_ubicacion.SetSelection(
@@ -219,10 +168,6 @@ class DialogoComando(wx.Dialog):
         self.chk_en_lista.SetValue(comando.en_lista)
         if self._especial:
             self.chk_en_lista.Hide()
-
-    def _elegir_estilo(self, clave):
-        self._contenido.poner(
-            {"estilo": estilo_elegido.indice_de(clave, self._estilos)})
 
     def _comando_de_campos(self):
         return comandos.Comando(
@@ -238,21 +183,19 @@ class DialogoComando(wx.Dialog):
             espera_general=float(self.sp_espera.GetValue()),
             espera_persona=float(self.sp_persona.GetValue()),
             activo=self.chk_activo.GetValue(),
-            estilo=estilo_elegido.clave_de(
-                self.cho_estilo.GetSelection(), self._estilos),
+            estilo=self._opciones.clave_de_estilo(
+                self.cho_estilo.GetSelection()),
             segundos=self.sp_segundos.GetValue(),
             especial=self._especial,
             en_lista=self.chk_en_lista.GetValue(),
         )
 
-    def _aceptar(self, _evento):
+    def _error(self):
         comando = self._comando_de_campos()
         error = comandos.validar(comando, self._otros)
-        if error:
-            anunciar(error)
-            self._campo_del_error(comando).SetFocus()
-            return
-        self.EndModal(wx.ID_OK)
+        if not error:
+            return None
+        return error, self._campo_del_error(comando)
 
     def _campo_del_error(self, comando):
         if _nombre_invalido(comando.nombre):
@@ -284,16 +227,7 @@ class DialogoComando(wx.Dialog):
         """El comando tal como se guarda."""
         return comandos_guardados.desde_comando(self._comando_de_campos())
 
-    def _al_tecla(self, evento):
-        tecla_escape.cancelar_si_escape(self, evento)
-
 
 def abrir(padre, datos=None, otros=()):
     """Abre el cuadro y devuelve los datos del comando, o None."""
-    dialogo = DialogoComando(padre, datos or {}, otros)
-    try:
-        if dialogo.ShowModal() != wx.ID_OK:
-            return None
-        return dialogo.datos()
-    finally:
-        dialogo.Destroy()
+    return pedir(DialogoComando(padre, datos or {}, otros))

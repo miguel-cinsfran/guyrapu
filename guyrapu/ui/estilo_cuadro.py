@@ -14,9 +14,10 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import estilos_aviso
-from guyrapu.ui import confirmar, estilo_opciones, formulario, paleta, tecla_escape
-from guyrapu.ui.accesibilidad import (ContadorAccesible, DecimalAccesible,
-                                      anunciar, nombre_accesible)
+from guyrapu.ui import confirmar, estilo_opciones, formulario
+from guyrapu.ui.accesibilidad import DecimalAccesible
+from guyrapu.ui.cuadro_edicion import (CuadroEdicion, campo, casilla,
+                                       contador, pedir)
 from guyrapu.ui.preferencias_comun import (EleccionTexto, fila_label,
                                            nombre_de_etiqueta)
 
@@ -34,50 +35,32 @@ def clave_nueva(usados) -> str:
             return clave
 
 
-class DialogoEstilo(wx.Dialog):
+class DialogoEstilo(CuadroEdicion):
     """Todos los campos de un estilo del vídeo."""
 
+    ajusta_con_fit = True
+
     def __init__(self, padre, estilo, otros):
-        super().__init__(
-            padre,
-            title=_(TITULO_EDITAR if estilo else TITULO_AGREGAR),
-            name="DialogoEstiloVideo")
         self._otros = list(otros)
         self._base = (dict(estilo) if estilo
                       else dict(estilos_aviso.FABRICA[0], nombre="", clave=""))
         self._clave = (self._base.get("clave", "") if estilo
                        else clave_nueva(self._otros))
-        self._crear_controles()
-        self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
-        self.Fit()
-        self.Centre()
-        paleta.pintar_ventana(self)
-        self.txt_nombre.SetFocus()
+        super().__init__(
+            padre,
+            _(TITULO_EDITAR if estilo else TITULO_AGREGAR),
+            "DialogoEstiloVideo", nombre_panel="PanelEstiloVideo")
 
     def _crear_controles(self):
-        panel = wx.Panel(self, name="PanelEstiloVideo")
-        vs = wx.BoxSizer(wx.VERTICAL)
+        panel = self.panel
         izquierda = self._columna_izquierda(panel)
         derecha = self._columna_derecha(panel)
-        formulario.columnas(vs, izquierda, derecha)
-        self.btn_aceptar = wx.Button(panel, wx.ID_OK, _("&Aceptar"),
-                                     name=_("Aceptar"))
-        self.btn_cancelar = wx.Button(panel, wx.ID_CANCEL, _("&Cancelar"),
-                                      name=_("Cancelar"))
-        self.btn_aceptar.SetDefault()
-        self.btn_aceptar.Bind(wx.EVT_BUTTON, self._aceptar)
-        self.btn_cancelar.Bind(
-            wx.EVT_BUTTON, lambda _evento: self.EndModal(wx.ID_CANCEL))
-        formulario.agregar_pie(vs, [self.btn_aceptar, self.btn_cancelar])
-        formulario.ajustar_tamano(self, panel, vs)
-        self._cargar()
+        formulario.columnas(self.vertical, izquierda, derecha)
 
     def _columna_izquierda(self, panel):
         columna = wx.BoxSizer(wx.VERTICAL)
         rotulo = fila_label(panel, _("&Nombre:"))
-        self.txt_nombre = wx.TextCtrl(
-            panel, name=nombre_de_etiqueta(_("Nombre:")))
-        nombre_accesible(self.txt_nombre, self.txt_nombre.GetName())
+        self.txt_nombre = campo(panel, _("&Nombre:"))
         formulario.agregar_fila(columna, rotulo, self.txt_nombre)
 
         rotulo = fila_label(panel, _("&Fuente:"))
@@ -94,9 +77,7 @@ class DialogoEstilo(wx.Dialog):
         formulario.agregar_fila(
             columna, rotulo, self.sp_tamano, numerico=True)
 
-        self.chk_negrita = wx.CheckBox(
-            panel, label=_("Ne&grita"),
-            name=nombre_de_etiqueta(_("Negrita")))
+        self.chk_negrita = casilla(panel, _("Ne&grita"))
         formulario.agregar_fila(columna, None, self.chk_negrita)
 
         etiqueta, self._color_texto = self._campo_color(
@@ -119,19 +100,12 @@ class DialogoEstilo(wx.Dialog):
     def _fila_color_y_contador(self, columna, panel, rotulo_color, codigo,
                                rotulo_contador, maximo):
         etiqueta_color, color = self._campo_color(panel, rotulo_color, codigo)
-        etiqueta_contador, control = self._fila_contador(
-            panel, rotulo_contador, 0, maximo, 0)
+        etiqueta_contador = fila_label(panel, rotulo_contador)
+        control = contador(panel, rotulo_contador, 0, maximo, 0)
         formulario.agregar_par(
             columna, (etiqueta_color, color.control, False),
             (etiqueta_contador, control, True))
         return color, control
-
-    def _fila_contador(self, panel, rotulo, minimo, maximo, inicial):
-        etiqueta = fila_label(panel, rotulo)
-        control = ContadorAccesible(
-            panel, min=minimo, max=maximo, initial=inicial,
-            name=nombre_de_etiqueta(rotulo))
-        return etiqueta, control
 
     def _fila_eleccion(self, columna, panel, rotulo, opciones):
         etiqueta = fila_label(panel, rotulo)
@@ -160,18 +134,16 @@ class DialogoEstilo(wx.Dialog):
             columna, panel, _("Animación de &entrada:"),
             estilo_opciones.opciones_entrada())
         self.sp_ms_entrada = self._fila_numero(
-            columna, panel, _("Du&ración de la entrada (milisegundos):"), 100, 1000, 350)
+            columna, panel,
+            _("Du&ración de la entrada (milisegundos):"), 100, 1000, 350)
         self.cho_salida = self._fila_eleccion(
             columna, panel, _("Animación de &salida:"),
             estilo_opciones.opciones_salida())
         self.sp_ms_salida = self._fila_numero(
-            columna, panel, _("D&uración de la salida (milisegundos):"), 100, 1000, 250)
-        self.chk_esquinas = wx.CheckBox(
-            panel, label=_("Es&quinas redondeadas"),
-            name=nombre_de_etiqueta(_("Esquinas redondeadas")))
-        self.chk_sombra = wx.CheckBox(
-            panel, label=_("So&mbra"),
-            name=nombre_de_etiqueta(_("Sombra")))
+            columna, panel,
+            _("D&uración de la salida (milisegundos):"), 100, 1000, 250)
+        self.chk_esquinas = casilla(panel, _("Es&quinas redondeadas"))
+        self.chk_sombra = casilla(panel, _("So&mbra"))
         formulario.agregar_casillas(
             columna, (self.chk_esquinas, self.chk_sombra))
         return columna
@@ -221,21 +193,22 @@ class DialogoEstilo(wx.Dialog):
             "sombra": self.chk_sombra.GetValue(),
         }
 
-    def _aceptar(self, _evento):
+    def _error(self):
         estilo = self.datos()
         error = estilos_aviso.validar_estilo(estilo, self._otros)
-        if error:
-            anunciar(error)
-            self._campo_del_error(estilo).SetFocus()
-            return
-        aviso = estilos_aviso.aviso_contraste(estilo)
-        if aviso and not confirmar.preguntar(
-                self,
-                _("¿Quieres guardar el estilo de todos modos?") + "\n\n" + aviso,
-                _("Guardar estilo del vídeo"), _("&Sí"), _("&No"),
-                predeterminado_si=False):
-            return
-        self.EndModal(wx.ID_OK)
+        if not error:
+            return None
+        return error, self._campo_del_error(estilo)
+
+    def _confirmar(self):
+        aviso = estilos_aviso.aviso_contraste(self.datos())
+        if not aviso:
+            return True
+        return confirmar.preguntar(
+            self,
+            _("¿Quieres guardar el estilo de todos modos?") + "\n\n" + aviso,
+            _("Guardar estilo del vídeo"), _("&Sí"), _("&No"),
+            predeterminado_si=False)
 
     def _campo_del_error(self, estilo):
         """El primer campo que `validar_estilo` rechaza, en su mismo orden."""
@@ -264,16 +237,7 @@ class DialogoEstilo(wx.Dialog):
                 return True
         return False
 
-    def _al_tecla(self, evento):
-        tecla_escape.cancelar_si_escape(self, evento)
-
 
 def abrir(padre, estilo=None, otros=()):
     """Abre el cuadro y devuelve el estilo, o None si se cancela."""
-    dialogo = DialogoEstilo(padre, estilo, otros)
-    try:
-        if dialogo.ShowModal() != wx.ID_OK:
-            return None
-        return dialogo.datos()
-    finally:
-        dialogo.Destroy()
+    return pedir(DialogoEstilo(padre, estilo, otros))

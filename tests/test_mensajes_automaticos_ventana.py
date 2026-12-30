@@ -17,6 +17,7 @@ from guyrapu.core import paths
 from guyrapu.interaction import paquetes
 from guyrapu.obs import estilos_aviso
 from guyrapu.ui import comando_mensajes_automaticos
+from guyrapu.ui import cuadro_edicion
 from guyrapu.ui import gui
 from guyrapu.ui import mensaje_automatico_cuadro
 from guyrapu.ui import mensajes_automaticos_ventana
@@ -155,28 +156,28 @@ class TestContratos(BaseVentana):
     def test_el_cuadro_no_guarda_con_nombre_vacio_o_repetido(self):
         cuadro = self._cuadro()
         cuadro.txt_texto.SetValue("Hola")
-        with mock.patch.object(mensaje_automatico_cuadro, "anunciar") as decir, \
+        with mock.patch.object(cuadro_edicion, "anunciar") as decir, \
                 mock.patch.object(cuadro, "EndModal") as cerrar, \
                 mock.patch.object(cuadro.txt_nombre, "SetFocus") as foco:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_not_called()
         decir.assert_called_once_with("El mensaje necesita un nombre.")
         foco.assert_called_once()
         repetido = self._cuadro(otros=[{"nombre": "A"}])
         repetido.txt_nombre.SetValue("A")
-        with mock.patch.object(mensaje_automatico_cuadro, "anunciar") as decir, \
+        with mock.patch.object(cuadro_edicion, "anunciar") as decir, \
                 mock.patch.object(repetido, "EndModal") as cerrar:
-            repetido._aceptar(None)
+            repetido._al_aceptar(None)
         cerrar.assert_not_called()
         decir.assert_called_once_with("Ya hay un mensaje llamado A.")
 
     def test_el_cuadro_no_guarda_con_texto_o_intervalo_rechazado(self):
         cuadro = self._cuadro()
         cuadro.txt_nombre.SetValue("A")
-        with mock.patch.object(mensaje_automatico_cuadro, "anunciar") as decir, \
+        with mock.patch.object(cuadro_edicion, "anunciar") as decir, \
                 mock.patch.object(cuadro, "EndModal") as cerrar, \
                 mock.patch.object(cuadro.txt_texto, "SetFocus") as foco:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_not_called()
         decir.assert_called_once_with(
             "El mensaje automático necesita un texto o un medio.")
@@ -184,10 +185,10 @@ class TestContratos(BaseVentana):
         cuadro.txt_texto.SetValue("Hola")
         with mock.patch.object(cuadro.sp_min, "GetValue", return_value=10), \
                 mock.patch.object(cuadro.sp_max, "GetValue", return_value=4), \
-                mock.patch.object(mensaje_automatico_cuadro, "anunciar") as decir, \
+                mock.patch.object(cuadro_edicion, "anunciar") as decir, \
                 mock.patch.object(cuadro, "EndModal") as cerrar, \
                 mock.patch.object(cuadro.sp_max, "SetFocus") as foco:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_not_called()
         decir.assert_called_once_with(
             "El intervalo máximo no puede ser menor que el mínimo.")

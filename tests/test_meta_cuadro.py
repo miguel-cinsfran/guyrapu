@@ -15,7 +15,7 @@ from guyrapu.core import paths
 from guyrapu.core.idioma import _
 from guyrapu.interaction import medios_guardados, metas
 from guyrapu.obs import estilos_aviso
-from guyrapu.ui import meta_cuadro
+from guyrapu.ui import cuadro_edicion, meta_cuadro
 from tests.letras_acceso import letras_repetidas
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -48,9 +48,9 @@ class BaseCuadro(unittest.TestCase):
         return cuadro
 
     def _aceptar_con_error(self, cuadro):
-        with mock.patch.object(meta_cuadro, "anunciar") as decir, \
+        with mock.patch.object(cuadro_edicion, "anunciar") as decir, \
                 mock.patch.object(cuadro, "EndModal") as cerrar:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_not_called()
         return decir
 
@@ -156,7 +156,8 @@ class TestDatos(BaseCuadro):
         cuadro.cho_que_cuenta.SetSelection(metas.QUE_CUENTA.index("regalos"))
         cuadro.sp_objetivo.SetValue(500)
         cuadro.cho_festejo.SetSelection(1)
-        cuadro._elegir_estilo("banda")
+        cuadro.cho_estilo.SetSelection(
+            cuadro._opciones.indice_de_estilo("banda"))
         self.assertEqual(cuadro.datos(), {
             "nombre": "Viaje", "que_cuenta": "regalos", "objetivo": 500,
             "estilo": "banda", "festejo": "aplauso.gif", "activa": True,
@@ -184,7 +185,7 @@ class TestDatos(BaseCuadro):
         cuadro = self._cuadro()
         cuadro.txt_nombre.SetValue("Viaje")
         with mock.patch.object(cuadro, "EndModal") as cerrar:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_called_once_with(wx.ID_OK)
 
     def test_conserva_el_estado_de_pausa_al_editar(self):

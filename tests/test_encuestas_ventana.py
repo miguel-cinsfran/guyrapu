@@ -12,9 +12,9 @@ from unittest import mock
 import wx
 
 from guyrapu.core import paths
-from guyrapu.interaction import encuestas_guardadas, estilo_elegido
+from guyrapu.interaction import encuestas_guardadas
 from guyrapu.interaction.encuestas import validar_encuesta
-from guyrapu.ui import encuesta_cuadro, encuestas_ventana
+from guyrapu.ui import cuadro_edicion, encuesta_cuadro, encuestas_ventana
 from tests.letras_acceso import letras_repetidas
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -295,8 +295,8 @@ class TestCuadro(BaseVentana):
         self.assertEqual(cuadro.cho_duracion.GetSelection(), 4)
         self.assertEqual(cuadro.cho_destino.GetSelection(), 1)
         self.assertEqual(
-            estilo_elegido.clave_de(
-                cuadro.cho_estilo.GetSelection(), cuadro._estilos),
+            cuadro._opciones.clave_de_estilo(
+                cuadro.cho_estilo.GetSelection()),
             "banda")
 
     def test_guarda_cada_campo_y_descarta_las_lineas_vacias(self):
@@ -305,16 +305,17 @@ class TestCuadro(BaseVentana):
         cuadro.txt_respuestas.SetValue("uno\n\ndos\n")
         cuadro.cho_duracion.SetSelection(4)
         cuadro.cho_destino.SetSelection(2)
-        cuadro._elegir_estilo("banda")
+        cuadro.cho_estilo.SetSelection(
+            cuadro._opciones.indice_de_estilo("banda"))
         self.assertEqual(cuadro.datos(), {
             "pregunta": "¿Qué?", "opciones": ["uno", "dos"],
             "segundos": 300, "destino": "ambos", "estilo": "banda",
             "avisar": True})
 
     def _aceptar_con_error(self, cuadro):
-        with mock.patch.object(encuesta_cuadro, "anunciar") as decir, \
+        with mock.patch.object(cuadro_edicion, "anunciar") as decir, \
                 mock.patch.object(cuadro, "EndModal") as cerrar:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_not_called()
         return decir
 
