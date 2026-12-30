@@ -15,7 +15,6 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 from typing import NamedTuple
-from guyrapu.core import actualizacion
 from guyrapu.core import ejecutar_elevado
 from guyrapu.core import naturales_catalogo
 from guyrapu.core import naturales_orden
@@ -156,6 +155,7 @@ def _descargar(url: str, destino: Path, aviso, cancelar) -> Resultado | None:
 
 
 def _preparar_voces(paso: Path, faltan, aviso, cancelar):
+    from guyrapu.core import actualizacion
     origenes = {}
     for voz in faltan:
         zip_ruta = paso / f"{voz.carpeta}.msix"

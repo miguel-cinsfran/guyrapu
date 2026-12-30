@@ -11,11 +11,9 @@ import time
 import uuid
 from dataclasses import dataclass
 
-from websockets.exceptions import ConnectionClosed
-from websockets.sync.client import connect
-
-from guyrapu.core import esperas, paths
+from guyrapu.core import esperas, paths, red_websocket
 from guyrapu.core.idioma import N_, _
+from guyrapu.core.red_websocket import connect
 from guyrapu.obs import candado_obs, obs_activacion
 
 logger = logging.getLogger(f"guyrapu.{__name__}")
@@ -230,7 +228,7 @@ class ClienteObs:
                     return respuesta
                 except ObsError:
                     raise
-                except ConnectionClosed as error:
+                except red_websocket.ConexionCerrada as error:
                     # OBS colgó: si el transporte se quedara, conectado seguiría
                     # en True y cada petición fallaría con «Vuelve a intentarlo».
                     self.cerrar()
@@ -354,7 +352,7 @@ class ClienteObs:
                     break
                 try:
                     mensaje = self._mensaje_seguido(transporte, restante)
-                except ConnectionClosed as error:
+                except red_websocket.ConexionCerrada as error:
                     self.cerrar()
                     raise ObsError(_(MENSAJE_CONEXION_PERDIDA)) from error
                 except Exception as error:

@@ -14,9 +14,8 @@ import threading
 import time
 from urllib.parse import quote
 
-from websockets.sync.client import connect
-
 from guyrapu.core import diagnostico, esperas
+from guyrapu.core.red_websocket import connect
 
 logger = diagnostico.obtener_logger(__name__)
 

@@ -598,6 +598,16 @@ class EscuchaTest(unittest.TestCase):
         with self.assertRaisesRegex(obs_cliente.ObsError, "no pudo completar"):
             self.cliente(TransporteDoble([])).escuchar("InputVolumeMeters", 0.1)
 
+    def test_obs_cierra_la_conexion_y_el_cliente_deja_de_estar_conectado(self):
+        transporte = TransporteDoble([])
+        transporte.recv = mock.Mock(side_effect=ConnectionClosed(None, None))
+        cliente = self.cliente(transporte)
+        cliente._transporte = transporte
+        with self.assertRaisesRegex(obs_cliente.ObsError, "Se perdió la conexión"):
+            cliente.escuchar("InputVolumeMeters", 0.2)
+        self.assertFalse(cliente.conectado)
+        self.assertTrue(transporte.cerrado)
+
     def test_sin_nada_que_recibir_termina_al_agotar_el_tiempo(self):
         transporte = TransporteDoble([])
         cliente = self.cliente(transporte)

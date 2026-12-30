@@ -9,8 +9,6 @@ cambiar es hablar con Google y leer su respuesta.
 
 from __future__ import annotations
 
-import httpx
-
 from guyrapu.core.idioma import N_, _
 from guyrapu.translation.proveedores.base import (
     ErrorTraduccion,
@@ -21,23 +19,23 @@ from guyrapu.translation.proveedores.base import (
 URL_LOTE = "https://clients5.google.com/translate_a/t"
 URL_SUELTA = "https://translate.googleapis.com/translate_a/single"
 
-_FALLOS = (httpx.HTTPError, ValueError, TypeError, IndexError, KeyError)
-
 
 def traducir(textos, destino, plazo, cliente=None):
     """Traduce el lote y devuelve una Traduccion por texto, en su orden."""
     if not textos:
         return []
+    import httpx
+    fallos = (httpx.HTTPError, ValueError, TypeError, IndexError, KeyError)
     propio = cliente is None
     cliente = cliente or httpx.Client()
     try:
         try:
             return _por_lote(cliente, textos, destino, plazo)
-        except _FALLOS:
+        except fallos:
             try:
                 return [_de_a_uno(cliente, texto, destino, plazo)
                         for texto in textos]
-            except _FALLOS:
+            except fallos:
                 raise ErrorTraduccion(
                     _("No se pudo traducir. Se lee el mensaje original.")
                 ) from None

@@ -17,11 +17,28 @@ RAIZ = Path(__file__).resolve().parents[1]
 
 
 GUION = """
+import builtins
 import json
 import os
 import sys
 
 sys.path.insert(0, os.getcwd())
+
+OBJETIVOS = ("httpx", "websockets", "python_socks", "click", "numpy")
+
+origenes = {}
+_import_real = builtins.__import__
+
+
+def _import_vigilado(name, globals=None, locals=None, fromlist=(), level=0):
+    raiz = name.split(".")[0]
+    if (raiz in OBJETIVOS and raiz not in sys.modules
+            and raiz not in origenes):
+        origenes[raiz] = (globals or {}).get("__name__", "?")
+    return _import_real(name, globals, locals, fromlist, level)
+
+
+builtins.__import__ = _import_vigilado
 
 import wx
 from guyrapu.ui import gui
@@ -34,6 +51,8 @@ def foto(etapa):
         "numpy": "numpy" in sys.modules,
         "googleapiclient": "googleapiclient.discovery" in sys.modules,
     }
+    for nombre in OBJETIVOS:
+        estados[etapa][nombre] = nombre in sys.modules
 
 
 foto("gui")
@@ -52,6 +71,9 @@ estados["google"] = {
     "numpy": "numpy" in sys.modules,
     "googleapiclient": "googleapiclient.discovery" in sys.modules,
 }
+import main
+foto("arranque")
+estados["origenes"] = origenes
 print(json.dumps(estados))
 """
 
@@ -88,6 +110,18 @@ class TestArranqueLiviano(unittest.TestCase):
     def test_google_disponible_da_bien_sin_importar_discovery(self):
         self.assertTrue(self.estados["google"]["disponible"])
         self.assertFalse(self.estados["google"]["googleapiclient"])
+
+    def test_arranque_no_carga_bibliotecas_de_red(self):
+        # asyncio no se incluye: lo cargan tiktok_captura, tiktok_sala y
+        # tiktok_vivo, que solo se cambian probándolos con un directo real.
+        cargadas = [
+            f"{nombre} (lo trajo "
+            f"{self.estados['origenes'].get(nombre, 'desconocido')})"
+            for nombre in ("httpx", "websockets", "python_socks", "click",
+                           "numpy")
+            if self.estados["arranque"][nombre]
+        ]
+        self.assertEqual(cargadas, [], "Bibliotecas cargadas al arrancar")
 
 
 if __name__ == "__main__":

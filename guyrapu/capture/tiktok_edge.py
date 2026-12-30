@@ -18,10 +18,9 @@ from contextlib import closing
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from websockets.sync.client import connect
-
 from guyrapu.capture.tiktok_escritura import ErrorEscritura, Motivo
 from guyrapu.core import diagnostico, subprocesos
+from guyrapu.core.red_websocket import connect
 
 logger = diagnostico.obtener_logger(__name__)
 
