@@ -16,6 +16,7 @@ from guyrapu.obs import obs_camara
 from guyrapu.obs import obs_camara_nueva
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import obs_disposicion
+from guyrapu.obs import permiso_windows
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.elegir_de_lista import elegir_de_lista
 
@@ -70,7 +71,8 @@ def _camaras_windows(ventana, al_agregar, camaras, al_pedir_nombre=None,
     if not ventana:
         return
     if not camaras:
-        anunciar(_("Windows no tiene ninguna cámara disponible para OBS."))
+        anunciar(permiso_windows.frase("camara")
+                 or _("Windows no tiene ninguna cámara disponible para OBS."))
     elif len(camaras) == 1:
         _decidir(ventana, al_agregar, camaras[0][1], al_pedir_nombre,
                  existentes, ocupados)

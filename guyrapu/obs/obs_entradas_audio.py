@@ -14,6 +14,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import dispositivo_windows
 from guyrapu.obs import obs_audio
 from guyrapu.obs import obs_cliente
+from guyrapu.obs import permiso_windows
 from guyrapu.obs import tipos_obs
 
 logger = diagnostico.obtener_logger(__name__)
@@ -242,7 +243,9 @@ def microfono_por_atajo(preferido, avisar, al_estado=None) -> None:
         al_estado(None if not fuente else silenciado)
     if fuente and not silenciado and obs_audio.es_microfono(fuente):
         if senal_microfono(fuente) is False:
-            avisar(_(obs_audio.TEXTO_SIN_SENAL), "aviso")
+            aviso = (permiso_windows.frase("microfono")
+                     or _(obs_audio.TEXTO_SIN_SENAL))
+            avisar(aviso, "aviso")
 
 
 def dispositivo(cliente, fuente, predeterminado, parada=None) -> tuple:

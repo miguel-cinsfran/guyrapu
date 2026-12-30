@@ -11,7 +11,7 @@ from unittest import mock
 
 import wx
 
-from guyrapu.obs import escucha_microfono, nivel_microfono
+from guyrapu.obs import escucha_microfono, nivel_microfono, permiso_windows
 from guyrapu.obs.filtros_microfono import Estado
 from guyrapu.obs.obs_cliente import ObsError
 from guyrapu.ui import escena_pagina_audio, lista_acciones
@@ -25,6 +25,14 @@ AVISO_SIN_FUENTE = "Elige una fuente de audio."
 TEXTO_VACIO_AUDIO = (
     "No hay fuentes de audio. Aquí aparecen las fuentes de OBS que se pueden "
     "silenciar o escuchar. Conecta OBS con una fuente de audio para verla aquí.")
+FRASE_MICROFONO = (
+    "Windows tiene bloqueado el micrófono para las aplicaciones. Permite el "
+    "acceso en Configuración de Windows, Privacidad, Micrófono, y vuelve a "
+    "intentarlo.")
+
+
+def _bloqueado(raiz, clave, nombre):
+    return "Deny" if clave.endswith("NonPackaged") else "Allow"
 
 
 class GestorFalso:
@@ -197,6 +205,43 @@ class TestPaginaAudioPrueba(BaseAudio):
         self.reproducir.assert_called_once_with("microfono_bien")
         self.anunciar.assert_called_once_with("Nivel correcto.", False)
         instancia.detener.assert_not_called()
+
+    def test_tramo_sin_senal_con_windows_bloqueado_dice_el_motivo(self):
+        self._iniciar()
+        al_tramo = self.clase.call_args.args[1]
+        for estado in (nivel_microfono.SILENCIO,
+                       nivel_microfono.SIN_MUESTRAS):
+            with self.subTest(estado=estado):
+                self.reproducir.reset_mock()
+                self.anunciar.reset_mock()
+                with mock.patch.object(permiso_windows, "_leer_valor",
+                                       side_effect=_bloqueado):
+                    al_tramo(nivel_microfono.Nivel(estado, None))
+                self.reproducir.assert_called_once_with(
+                    "microfono_sin_senal")
+                self.anunciar.assert_called_once_with(FRASE_MICROFONO, False)
+
+    def test_tramo_sin_senal_sin_bloqueo_pide_revisar_la_conexion(self):
+        self._iniciar()
+        al_tramo = self.clase.call_args.args[1]
+        casos = (
+            (nivel_microfono.SILENCIO,
+             "No llega sonido. Revisa que el micrófono esté conectado y no "
+             "silenciado en Windows."),
+            (nivel_microfono.SIN_MUESTRAS,
+             "OBS no recibe nada de este micrófono. Revisa que esté conectado "
+             "o elige otro en Elegir micrófono."),
+        )
+        for estado, frase in casos:
+            with self.subTest(estado=estado):
+                self.reproducir.reset_mock()
+                self.anunciar.reset_mock()
+                with mock.patch.object(permiso_windows, "_leer_valor",
+                                       return_value="Allow"):
+                    al_tramo(nivel_microfono.Nivel(estado, None))
+                self.reproducir.assert_called_once_with(
+                    "microfono_sin_senal")
+                self.anunciar.assert_called_once_with(frase, False)
 
     def test_pulsar_otra_vez_detiene_la_prueba(self):
         instancia = self._iniciar()

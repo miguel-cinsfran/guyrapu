@@ -8,6 +8,7 @@ import math
 from dataclasses import dataclass
 
 from guyrapu.core.idioma import _
+from guyrapu.obs import permiso_windows
 
 SILENCIO = "silencio"
 BAJO = "bajo"
@@ -117,6 +118,10 @@ _FRASES = {
 
 def frase_de_tramo(nivel: Nivel) -> str:
     """Anuncio del nivel de un tramo con qué hacer para mejorarlo."""
+    if nivel.estado in (SILENCIO, SIN_MUESTRAS):
+        aviso = permiso_windows.frase("microfono")
+        if aviso:
+            return aviso
     return _FRASES.get(nivel.estado, _frase_sin_muestras)()
 
 

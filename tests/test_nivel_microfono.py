@@ -5,10 +5,27 @@
 import random
 import unittest
 from dataclasses import FrozenInstanceError
+from unittest import mock
 
+from guyrapu.obs import obs_entradas_audio, permiso_windows
 from guyrapu.obs.nivel_microfono import (
     ALTO, BAJO, BIEN, SATURADO, SILENCIO, SIN_MUESTRAS, Nivel,
     frase_de_tramo, nivel_de, sonido_de_tramo)
+
+FRASE_MICROFONO = (
+    "Windows tiene bloqueado el micrófono para las aplicaciones. Permite el "
+    "acceso en Configuración de Windows, Privacidad, Micrófono, y vuelve a "
+    "intentarlo.")
+TEXTO_SIN_SENAL = ("El micrófono no recibe sonido. Revisa cuál está elegido "
+                   "en Windows o en OBS.")
+FRASE_SILENCIO = ("No llega sonido. Revisa que el micrófono esté conectado y "
+                  "no silenciado en Windows.")
+FRASE_SIN_MUESTRAS = ("OBS no recibe nada de este micrófono. Revisa que esté "
+                      "conectado o elige otro en Elegir micrófono.")
+
+
+def _bloqueado(raiz, clave, nombre):
+    return "Deny" if clave.endswith("NonPackaged") else "Allow"
 
 
 def _evento(canales, fuente="Mic/Aux"):
@@ -139,9 +156,64 @@ class FraseDeTramoTest(unittest.TestCase):
             SIN_MUESTRAS: "OBS no recibe nada de este micrófono. Revisa que "
                           "esté conectado o elige otro en Elegir micrófono.",
         }
-        for estado, esperado in casos.items():
-            with self.subTest(estado=estado):
-                self.assertEqual(frase_de_tramo(Nivel(estado, -3.0)), esperado)
+        with mock.patch.object(permiso_windows, "_leer_valor",
+                               return_value="Allow"):
+            for estado, esperado in casos.items():
+                with self.subTest(estado=estado):
+                    self.assertEqual(
+                        frase_de_tramo(Nivel(estado, -3.0)), esperado)
+
+    def test_silencio_y_sin_muestras_con_bloqueo_dicen_el_motivo(self):
+        with mock.patch.object(permiso_windows, "_leer_valor",
+                               side_effect=_bloqueado):
+            for estado in (SILENCIO, SIN_MUESTRAS):
+                with self.subTest(estado=estado):
+                    self.assertEqual(
+                        frase_de_tramo(Nivel(estado, None)),
+                        FRASE_MICROFONO)
+            self.assertEqual(
+                frase_de_tramo(Nivel(BIEN, -3.0)), "Nivel correcto.")
+
+    def test_silencio_y_sin_muestras_sin_bloqueo_conservan_su_frase(self):
+        with mock.patch.object(permiso_windows, "_leer_valor",
+                               side_effect=lambda *_: "Allow"):
+            self.assertEqual(
+                frase_de_tramo(Nivel(SILENCIO, None)), FRASE_SILENCIO)
+            self.assertEqual(
+                frase_de_tramo(Nivel(SIN_MUESTRAS, None)),
+                FRASE_SIN_MUESTRAS)
+
+
+class AvisoDeMicrofonoBloqueadoTest(unittest.TestCase):
+    def _avisar(self, lectura):
+        gestor = mock.Mock()
+        gestor.entradas_audio.return_value = (
+            ("Mic/Aux", "wasapi_input_capture"),)
+        gestor.microfono_especial.return_value = ""
+        gestor.alternar_silencio.return_value = False
+        gestor.dispositivo.return_value = ("Micrófono (USB)", False)
+        avisos = []
+        with mock.patch.object(permiso_windows, "_leer_valor",
+                               side_effect=lectura), \
+                mock.patch("guyrapu.obs.obs_panel.GestorPanelObs",
+                           return_value=gestor), \
+                mock.patch.object(obs_entradas_audio, "senal_microfono",
+                                  return_value=False):
+            obs_entradas_audio.microfono_por_atajo(
+                "Mic/Aux", lambda texto, sonido: avisos.append((texto, sonido)))
+        return avisos
+
+    def test_activar_sin_senal_con_windows_bloqueado_dice_el_motivo(self):
+        self.assertEqual(
+            self._avisar(_bloqueado),
+            [("Micrófono activado: USB", ""),
+             (FRASE_MICROFONO, "aviso")])
+
+    def test_activar_sin_senal_sin_bloqueo_conserva_el_aviso(self):
+        self.assertEqual(
+            self._avisar(lambda *_: "Allow"),
+            [("Micrófono activado: USB", ""),
+             (TEXTO_SIN_SENAL, "aviso")])
 
 
 class SonidoDeTramoTest(unittest.TestCase):

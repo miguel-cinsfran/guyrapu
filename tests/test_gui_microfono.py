@@ -26,6 +26,14 @@ PARES = (("Predeterminado", "default"), ("Micrófono (USB)", "{usb}"))
 SIN_OBS = "OBS no pudo completar la operación. Vuelve a intentarlo."
 AVISO_SIN_MICROFONO = ("OBS no tiene ningún micrófono. Elige uno en el "
                        "Panel de OBS, pestaña Audio, Elegir micrófono.")
+FRASE_MICROFONO = (
+    "Windows tiene bloqueado el micrófono para las aplicaciones. Permite el "
+    "acceso en Configuración de Windows, Privacidad, Micrófono, y vuelve a "
+    "intentarlo.")
+
+
+def _bloqueado(raiz, clave, nombre):
+    return "Deny" if clave.endswith("NonPackaged") else "Allow"
 
 
 def _hilo_sincrono():
@@ -160,6 +168,11 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
 
     def setUp(self):
         self.app = app_de_prueba()
+        self.parche_permiso = mock.patch.object(
+            gui_microfono.permiso_windows, "_leer_valor",
+            return_value="Allow")
+        self.parche_permiso.start()
+        self.addCleanup(self.parche_permiso.stop)
 
     def _padre(self):
         padre = wx.Frame(None)
@@ -571,6 +584,18 @@ class TestMicrofonoObsDialogVentana(unittest.TestCase):
              ("sonido", "microfono_sin_senal"),
              ("anuncio", "El micrófono no recibe sonido. Revisa cuál está "
               "elegido en Windows o en OBS.")])
+
+    def test_sin_senal_con_windows_bloqueado_dice_el_motivo_y_suena_igual(
+            self):
+        dialogo = self._dialogo()
+        with mock.patch.object(gui_microfono.permiso_windows, "_leer_valor",
+                               side_effect=_bloqueado):
+            _cliente, _cambiar, _guardar, anunciar, reproducir = \
+                self._aplicar(dialogo, senal=False)
+        self.assertEqual(
+            [llamada.args[0] for llamada in anunciar.call_args_list],
+            ["Micrófono cambiado: Micrófono (USB).", FRASE_MICROFONO])
+        reproducir.assert_called_once_with("microfono_sin_senal")
 
     def test_cargar_dispositivos_suena_espera_y_listo(self):
         dialogo = self._dialogo()

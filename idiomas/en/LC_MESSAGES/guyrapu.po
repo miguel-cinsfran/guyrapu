@@ -22835,3 +22835,20 @@ msgstr "{aplicacion} changed the goal {nombre}."
 msgid "{aplicacion} eliminó la meta {nombre}."
 msgstr "{aplicacion} removed the goal {nombre}."
 
+#: guyrapu/obs/permiso_windows.py
+msgid ""
+"Windows tiene bloqueada la cámara para las aplicaciones. Permite el acceso "
+"en Configuración de Windows, Privacidad, Cámara, y vuelve a intentarlo."
+msgstr ""
+"Windows has blocked the camera for applications. Allow access in Settings, "
+"Privacy, Camera, and try again."
+
+#: guyrapu/obs/permiso_windows.py
+msgid ""
+"Windows tiene bloqueado el micrófono para las aplicaciones. Permite el "
+"acceso en Configuración de Windows, Privacidad, Micrófono, y vuelve a "
+"intentarlo."
+msgstr ""
+"Windows has blocked the microphone for applications. Allow access in "
+"Settings, Privacy, Microphone, and try again."
+

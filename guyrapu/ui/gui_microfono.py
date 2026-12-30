@@ -21,6 +21,7 @@ from guyrapu.core.idioma import _
 from guyrapu.obs import obs_audio
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import obs_entradas_audio
+from guyrapu.obs import permiso_windows
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui import (
     ayuda_manual, boton_motivo, formulario, paleta, tecla_escape)
@@ -316,7 +317,8 @@ class MicrofonoObsDialog(wx.Dialog):
             dispositivo=nombre))
         if senal is False:
             _snd.reproducir("microfono_sin_senal")
-            anunciar(_(obs_audio.TEXTO_SIN_SENAL))
+            anunciar(permiso_windows.frase("microfono")
+                     or _(obs_audio.TEXTO_SIN_SENAL))
             self._espera_de_microfono().terminar(None)
             return
         if senal == "silenciada":
