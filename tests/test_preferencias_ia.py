@@ -184,6 +184,24 @@ class TestDisenoIA(unittest.TestCase):
         self.assertIsNone(
             getattr(pagina.txt_ia_pregunta, "_fondo_grupo", None))
 
+    def test_p4_sin_modelos_el_desplegable_muestra_el_texto_entero(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_ia
+        panel = pagina_por_titulo(dialogo, "Inteligencia artificial")
+        panel.SetSize((760, 900))
+        panel.Layout()
+        texto = "Sin modelos. Escribe en Otro modelo."
+        self.assertEqual(opciones_ia.TEXTO_SIN_MODELOS, texto)
+        choice = pagina.cho_ia_modelo
+        self.assertEqual(choice.GetString(0), texto)
+        self.assertEqual(choice.GetSelection(), 0)
+        dc = wx.ClientDC(choice)
+        dc.SetFont(choice.GetFont())
+        ancho_texto = dc.GetTextExtent(texto).x
+        self.assertLessEqual(
+            ancho_texto, choice.GetSize().width - choice.FromDIP(46),
+            (ancho_texto, choice.GetSize().width))
+
     def test_el_proveedor_esta_a_cuatro_pixeles_de_su_rotulo(self):
         dialogo = self._dialogo()
         choice = dialogo.pagina_ia.cho_ia_proveedor

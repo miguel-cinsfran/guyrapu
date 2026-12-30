@@ -64,6 +64,27 @@ class TestAtajosSinTextosSinEnvolver(unittest.TestCase):
         self.assertEqual(sorted(map(_normalizar, sin_marcar)),
                          sorted(map(_normalizar, PENDIENTES_ATAJOS)))
 
+    def test_p5_la_nota_empieza_por_que_hacer_y_tiene_tres_parrafos(self):
+        pagina = self._pagina(self._dialogo())
+        notas = [h for h in pagina.GetChildren()
+                 if h.GetName() == "NotaAtajos"]
+        self.assertEqual(len(notas), 1)
+        parrafos = (
+            "Pulsa un botón y luego la combinación que quieras. La "
+            "aplicación comprueba que sirva para esa familia y que no "
+            "coincida con otra.",
+            "Cada familia tiene su modificador. Ctrl es para el reproductor, "
+            "Alt para el chat y Ctrl+Mayús para abrir ventanas. Alt+Mayús "
+            "es para el directo y OBS, y Ctrl+Alt para la música. "
+            "Ctrl+Alt+Mayús es para lo que se muestra en el vídeo, y las "
+            "teclas F para la voz.",
+            "F6, Mayús+F6, F9 a F12 y Alt+F4 son fijas, y se muestran para "
+            "que no se puedan reemplazar.",
+        )
+        vistos = [" ".join(parrafo.split())
+                  for parrafo in notas[0].GetLabel().split("\n\n")]
+        self.assertEqual(vistos, list(parrafos))
+
     def test_la_nota_deja_el_hueco_comun_de_cuatro_pixeles(self):
         pagina = self._pagina(self._dialogo())
         marco = next(it.GetSizer() for it in pagina.GetSizer().GetChildren()

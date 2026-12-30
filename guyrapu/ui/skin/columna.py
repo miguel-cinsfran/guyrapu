@@ -37,11 +37,11 @@ class PieDeColumna(wx.Panel):
         ancho = self._lista.GetSize().x
         if ancho != self.GetMinSize().x:
             self.SetMinSize((ancho, -1))
-            wx.CallAfter(self._reacomodar)
+            wx.CallAfter(self._ajustar)
 
-    def _reacomodar(self):
+    def _ajustar(self):
         if self:
-            self.GetParent().Layout()
+            self.SetSize((self._lista.GetSize().x, self.GetSize().height))
 
     def _pintar(self, _dc, gc, tamano):
         gc.SetPen(wx.TRANSPARENT_PEN)

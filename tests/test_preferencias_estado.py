@@ -111,6 +111,20 @@ class TestPaginaEstado(unittest.TestCase):
         self.assertIsInstance(anterior, wx.StaticText)
         self.assertEqual(anterior.GetLabel(), "&Lo que dice F2:")
 
+    def test_p3_la_lista_no_muestra_cabecera_y_conserva_tipo_y_casillas(self):
+        pagina, _panel = self._pagina()
+        lista = pagina._lista
+        estilo = lista.GetWindowStyleFlag()
+        self.assertEqual(estilo & wx.LC_NO_HEADER, wx.LC_NO_HEADER)
+        self.assertEqual(estilo & wx.LC_REPORT, wx.LC_REPORT)
+        self.assertEqual(estilo & wx.LC_SINGLE_SEL, wx.LC_SINGLE_SEL)
+        self.assertEqual(lista.GetColumnCount(), 1)
+        self.assertTrue(lista.HasCheckBoxes())
+        self.assertEqual(lista.GetName(), "Lo que dice F2")
+        antes = lista.IsItemChecked(0)
+        lista.CheckItem(0, not antes)
+        self.assertEqual(lista.IsItemChecked(0), not antes)
+
     def test_p1_la_columna_ocupa_el_ancho_al_abrir_y_al_redimensionar(self):
         pagina, _panel = self._pagina()
         lista = pagina._lista

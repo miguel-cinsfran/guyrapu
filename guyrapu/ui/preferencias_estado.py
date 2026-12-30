@@ -48,7 +48,7 @@ class PaginaEstado:
         rotulo.SetForegroundColour(_T.text)
 
         self._lista = wx.ListCtrl(
-            p, style=wx.LC_REPORT | wx.LC_SINGLE_SEL,
+            p, style=wx.LC_REPORT | wx.LC_NO_HEADER | wx.LC_SINGLE_SEL,
             name=_("Lo que dice F2"))
         _pintar(self._lista, _T.field, _T.text)
         # Traductores: nombre accesible de la lista de lo que dice F2.

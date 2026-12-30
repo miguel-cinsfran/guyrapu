@@ -48,7 +48,48 @@ def _send_message(w):
     return user32.SendMessageW(w.GetHandle(), 0x46A, 0, None)
 
 
-def _recortar(w, handle) -> None:
+def _centrar_edicion(w, handle) -> int:
+    """Baja el texto lo justo sin cambiar el alto del campo ni su borde bajo."""
+    user32 = _user32()
+    user32.GetWindowRect.argtypes = [
+        wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user32.GetWindowRect.restype = wintypes.BOOL
+    rect_edicion = wintypes.RECT()
+    rect_control = wintypes.RECT()
+    if not user32.GetWindowRect(handle, ctypes.byref(rect_edicion)):
+        raise OSError("GetWindowRect del campo devolvió falso")
+    if not user32.GetWindowRect(w.GetHandle(), ctypes.byref(rect_control)):
+        raise OSError("GetWindowRect del contador devolvió falso")
+    alto = rect_control.bottom - rect_control.top
+    ancho = rect_edicion.right - rect_edicion.left
+    linea = w.GetCharHeight()
+    # La letra reserva abajo el espacio de los trazos que bajan; para que el
+    # número quede centrado a la vista se compensa la mitad de ese espacio.
+    deseo = max(0, (linea - w.GetFont().GetPixelSize().height) // 2)
+    desplazamiento = min(
+        max(0, 2 * deseo - 1), max(0, alto - linea))
+    parent = user32.GetParent(handle)
+    if not parent:
+        raise OSError("el campo del contador no tiene ventana madre")
+    punto = wintypes.POINT(
+        rect_edicion.left, rect_control.top + desplazamiento)
+    user32.ScreenToClient.argtypes = [
+        wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
+    user32.ScreenToClient.restype = wintypes.BOOL
+    if not user32.ScreenToClient(parent, ctypes.byref(punto)):
+        raise OSError("ScreenToClient del campo devolvió falso")
+    user32.SetWindowPos.argtypes = [
+        wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int,
+        ctypes.c_int, ctypes.c_int, wintypes.UINT]
+    user32.SetWindowPos.restype = wintypes.BOOL
+    if not user32.SetWindowPos(
+            handle, None, punto.x, punto.y, ancho, alto - desplazamiento,
+            0x0004 | 0x0010):   # NOZORDER, NOACTIVATE
+        raise OSError("SetWindowPos del campo devolvió falso")
+    return desplazamiento
+
+
+def _recortar(w, handle, abajo=None) -> None:
     """Recorta la zona visible del campo interno para quitar su línea de borde."""
     user32 = _user32()
     gdi32 = _gdi32()
@@ -59,11 +100,13 @@ def _recortar(w, handle) -> None:
     if not user32.GetClientRect(handle, ctypes.byref(rect)):
         raise OSError("GetClientRect devolvió falso")
     borde = w.FromDIP(2)
+    if abajo is None:
+        abajo = borde
     gdi32.CreateRectRgn.argtypes = [
         ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int]
     gdi32.CreateRectRgn.restype = wintypes.HRGN
     region = gdi32.CreateRectRgn(
-        borde, borde, rect.right, rect.bottom - borde)
+        borde, borde, rect.right, rect.bottom - abajo)
     if not region:
         raise OSError("CreateRectRgn devolvió cero")
     user32.SetWindowRgn.argtypes = [
@@ -98,9 +141,13 @@ def _sin_borde_contador(w) -> None:
         wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR]
     uxtheme.SetWindowTheme.restype = ctypes.c_long
     uxtheme.SetWindowTheme(handle, "", "")
-    w._recorta = lambda: _recortar(w, handle)
+    def recortar():
+        desplazamiento = _centrar_edicion(w, handle)
+        _recortar(w, handle,
+                  w.FromDIP(1) if desplazamiento else None)
+    w._recorta = recortar
     w.Bind(wx.EVT_SIZE, lambda evento: _al_redimensionar(w, evento))
-    w._recorta()
+    _recortar(w, handle)
 
 
 def medir_contador(w) -> None:

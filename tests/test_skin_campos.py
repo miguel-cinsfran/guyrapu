@@ -3,30 +3,43 @@
 """Pruebas del aspecto de los cuadros de texto y de su barra vertical."""
 
 import ctypes
+import sys
 import time
 import unittest
 from ctypes import wintypes
+from pathlib import Path
 from unittest import mock
 
 import wx
 
+_RAIZ = Path(__file__).resolve().parent.parent
+_QA = _RAIZ / "qa"
+if str(_QA) not in sys.path:
+    sys.path.insert(0, str(_QA))
+from qa import captura_ventana  # noqa: E402
+
 from guyrapu.ui import formulario, paleta, tema
+from guyrapu.ui.accesibilidad import ContadorAccesible
 from guyrapu.ui.desplegable import crear
+from guyrapu.ui.preferencias_comun import crear_panel, fila_label
 from guyrapu.ui.skin import desplazamiento, vestir
 from guyrapu.ui.tema import _T
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 _USER32 = ctypes.WinDLL("user32", use_last_error=True)
 _USER32.GetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int]
 _USER32.GetWindowLongW.restype = ctypes.c_long
 _USER32.GetSystemMetrics.argtypes = [ctypes.c_int]
 _USER32.GetSystemMetrics.restype = ctypes.c_int
-_USER32.SendMessageW.argtypes = [
-    wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p]
-_USER32.SendMessageW.restype = ctypes.c_ssize_t
 _USER32.GetWindowRect.argtypes = [
     wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
 _USER32.GetWindowRect.restype = wintypes.BOOL
+_USER32.ClientToScreen.argtypes = [
+    wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
+_USER32.ClientToScreen.restype = wintypes.BOOL
+_USER32.SendMessageW.argtypes = [
+    wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p]
+_USER32.SendMessageW.restype = ctypes.c_ssize_t
 _GWL_STYLE = -16
 _WS_VSCROLL = 0x00200000
 _EM_GETRECT = 0x00B2
@@ -108,6 +121,94 @@ def _grosor_borde(imagen, rect, color, fondo):
         elif filas:
             break
     return filas
+
+
+def _descendientes(ventana):
+    for hijo in ventana.GetChildren():
+        yield hijo
+        yield from _descendientes(hijo)
+
+
+def _ventana_rect(hwnd):
+    rect = wintypes.RECT()
+    if not _USER32.GetWindowRect(hwnd, ctypes.byref(rect)):
+        raise AssertionError("GetWindowRect devolvió falso")
+    return rect
+
+
+def _campo_en_imagen(dialogo, control):
+    rect_ventana = _ventana_rect(dialogo.GetHandle())
+    panel = control.GetParent()
+    rect = rect_visible(control)
+    punto = wintypes.POINT(0, 0)
+    if not _USER32.ClientToScreen(panel.GetHandle(), ctypes.byref(punto)):
+        raise AssertionError("ClientToScreen devolvió falso")
+    return (punto.x - rect_ventana.left + rect.x,
+            punto.y - rect_ventana.top + rect.y,
+            rect.width, rect.height)
+
+
+class TestContadorCentrado(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _dialogo(self):
+        dialogo = wx.Dialog(None, title="Contador", name="DialogoContador",
+                            size=(460, 220))
+        self.addCleanup(destruir, dialogo)
+        panel = crear_panel(dialogo, "PagContador")
+        vs = wx.BoxSizer(wx.VERTICAL)
+        contador = ContadorAccesible(
+            panel, min=0, max=9999, initial=1024, name="Cuenta")
+        formulario.agregar_fila(
+            vs, fila_label(panel, "&Cuenta:"), contador, numerico=True)
+        formulario.armar_pagina(panel, vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        paleta.pintar_ventana(dialogo)
+        dialogo.ShowWithoutActivating()
+        dialogo.Layout()
+        wx.Yield()
+        return dialogo, contador
+
+    def test_p7_el_numero_queda_centrado_en_alto_en_su_campo(self):
+        dialogo, contador = self._dialogo()
+        campo = rect_visible(contador)
+        esperado = max(
+            contador.GetBestSize().height,
+            contador.FromDIP(36) - 2 * contador.FromDIP(3)
+        ) + 2 * contador.FromDIP(3)
+        self.assertEqual(campo.height, esperado)
+        captura_ventana.pintar_completo(
+            dialogo, (dialogo, *_descendientes(dialogo)))
+        ancho, alto, rgb = captura_ventana._dibujar_ventana_a_rgb(dialogo)
+        imagen = wx.Image(ancho, alto, bytes(rgb))
+        from guyrapu.ui.skin import contadores
+        handle = wintypes.HWND(contadores._send_message(contador))
+        rect_edicion = _ventana_rect(handle)
+        rect_ventana = _ventana_rect(dialogo.GetHandle())
+        x0 = rect_edicion.left - rect_ventana.left + 1
+        x1 = rect_edicion.right - rect_ventana.left - 1
+        fx, fy, fw, fh = _campo_en_imagen(dialogo, contador)
+        x0, x1 = max(fx, x0), min(fx + fw, x1)
+        fondo, texto = _rgb(_T.field), _rgb(_T.text)
+        filas = []
+        for yy in range(fy, fy + fh):
+            cuantos = 0
+            for xx in range(x0, x1):
+                pixel = _pixel(imagen, xx, yy)
+                if (_distancia(pixel, texto)
+                        < _distancia(pixel, fondo) * 0.5):
+                    cuantos += 1
+            if cuantos >= 2:
+                filas.append(yy)
+        self.assertTrue(filas, (campo, (x0, x1, fy, fh)))
+        arriba = filas[0] - fy
+        abajo = fy + fh - 1 - filas[-1]
+        self.assertLessEqual(abs(arriba - abajo), 1,
+                             (arriba, abajo, filas, campo))
 
 
 class TestSkinCampos(unittest.TestCase):

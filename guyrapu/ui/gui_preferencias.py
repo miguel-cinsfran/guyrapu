@@ -19,7 +19,7 @@ from guyrapu.core import config_mcp
 from guyrapu.core import paths
 from guyrapu.core.ini_tipado import separar_por_comas
 from guyrapu.core.idioma import _
-from guyrapu.ui import atajos_captura, ayuda_manual, confirmar
+from guyrapu.ui import atajos_captura, ayuda_manual, confirmar, formulario
 from guyrapu.ui import entradas_preferencias
 from guyrapu.ui import gui_aplicar_preferencias
 from guyrapu.voice import sound_player as _snd
@@ -129,12 +129,16 @@ class PreferenciasDialog(wx.Dialog):
         btn_guardar = wx.Button(panel, wx.ID_OK, _("&Guardar"), name="GuardarPreferencias")
         btn_cancelar = wx.Button(panel, wx.ID_CANCEL, _("&Cancelar"), name="CancelarPreferencias")
         paleta.tema.boton_principal(btn_guardar)
-        for b in (btn_guardar, btn_cancelar):
-            row.Add(b, 0, wx.RIGHT, 6)
+        row.Add(btn_guardar, 0, wx.RIGHT, 8)
+        row.Add(btn_cancelar, 0)
+        barra = wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X)
+        derecha = wx.BoxSizer(wx.HORIZONTAL)
+        derecha.Add(
+            row, 0, wx.RIGHT, self.FromDIP(formulario.MARGEN) + barra)
         abajo = wx.BoxSizer(wx.HORIZONTAL)
         abajo.Add(PieDeColumna(panel, self.lista_categorias), 0, wx.EXPAND)
         abajo.AddStretchSpacer()
-        abajo.Add(row, 0, wx.ALL, 10)
+        abajo.Add(derecha, 0, wx.TOP | wx.BOTTOM, 10)
         vs.Add(abajo, 0, wx.EXPAND)
 
         armar_dialogo(self, panel, vs)
@@ -150,6 +154,12 @@ class PreferenciasDialog(wx.Dialog):
         y = self.nb.GetPosition().y + self.nb.GetSize().height
         if y <= 0:
             return
+        x_columna = self.lista_categorias.GetSize().width
+        if tamano.x > x_columna:
+            gc.SetPen(wx.TRANSPARENT_PEN)
+            gc.SetBrush(wx.Brush(_T.field))
+            gc.DrawRectangle(
+                x_columna, y, tamano.x - x_columna, tamano.y - y)
         gc.SetPen(wx.Pen(_T.edge, self.FromDIP(1)))
         gc.StrokeLine(0, y, tamano.x, y)
 

@@ -66,6 +66,20 @@ def _pixel(imagen, x, y):
             imagen.GetBlue(x, y))
 
 
+def _contraste(uno, otro):
+    def luminancia(color):
+        def lineal(canal):
+            canal = canal / 255.0
+            return (canal / 12.92 if canal <= 0.03928
+                    else ((canal + 0.055) / 1.055) ** 2.4)
+        return (0.2126 * lineal(color.Red())
+                + 0.7152 * lineal(color.Green())
+                + 0.0722 * lineal(color.Blue()))
+    clara, oscura = sorted((luminancia(uno), luminancia(otro)),
+                           reverse=True)
+    return (clara + 0.05) / (oscura + 0.05)
+
+
 def _caja_color(imagen, color, tolerancia=0, zona=None):
     x0, y0, x1, y1 = zona or (0, 0, imagen.GetWidth(), imagen.GetHeight())
     xs, ys = [], []
@@ -196,6 +210,31 @@ class TestDibujoFilaAtajo(_Base):
             atajos_captura.mostrar_atajo(
                 cfg.todos_los_atajos_default()[ACCION_EDITABLE]),
             "normal"))
+
+    def test_p6_sobre_la_fila_la_combinacion_va_sobre_field(self):
+        self.addCleanup(tema.usar_paleta, False)
+        for oscura in (False, True):
+            with self.subTest(oscura=oscura):
+                tema.usar_paleta(oscura)
+                dialogo = self._dialogo()
+                pagina = dialogo.pagina_atajos
+                self._mostrar(dialogo)
+                boton = pagina._botones_atajo[ACCION_EDITABLE]
+                ancho, alto = boton.GetSize()
+                rect = boton.GetScreenRect()
+                raton = wx.Point(rect.x + rect.width // 2,
+                                 rect.y + rect.height // 2)
+                imagen = _capturar(boton, raton=raton)
+                self.assertEqual(_pixel(imagen, 2, alto // 2),
+                                 _rgb(_T.soft))
+                zona = (ancho // 2, 0, ancho, alto)
+                self.assertTrue(
+                    _tiene_color_en(imagen, _T.field, 2, zona=zona),
+                    "la combinación no va sobre field con el puntero encima")
+                self.assertFalse(
+                    _tiene_color_en(imagen, _T.tonal, 2, zona=zona))
+                self.assertGreaterEqual(
+                    _contraste(_T.text, _T.field), 4.5)
 
     def test_p2_fijo_y_vacio_van_en_gris_sin_recuadro(self):
         dialogo = self._dialogo()

@@ -31,17 +31,17 @@ def _acortar(dc, texto, ancho):
     return wx.Control.Ellipsize(texto, dc, wx.ELLIPSIZE_END, ancho)
 
 
-def _estilo_combinacion(modo):
+def _estilo_combinacion(modo, sobre=False):
     if modo == "esperando":
         return _T.primary_t, _T.accent, True
     if modo in ("fijo", "vacio"):
         return _T.dim, None, False
-    return _T.text, _T.tonal, True
+    return _T.text, _T.field if sobre else _T.tonal, True
 
 
-def _dibujar_combinacion(w, dc, gc, tamano, texto, modo):
+def _dibujar_combinacion(w, dc, gc, tamano, texto, modo, sobre=False):
     d = w.FromDIP
-    color, relleno, negrita = _estilo_combinacion(modo)
+    color, relleno, negrita = _estilo_combinacion(modo, sobre)
     dc.SetFont(letra.fuente(13, negrita))
     ancho_texto = dc.GetTextExtent(texto).x
     margen_texto = d(8) if relleno is not None else 0
@@ -80,7 +80,7 @@ def dibujar(w, dc, gc, tamano) -> None:
     sobre = activo and w.GetScreenRect().Contains(wx.GetMousePosition())
     relleno = _T.soft if sobre else _T.field
     lienzo.redondo(gc, 0, 0, tamano.x, tamano.y, d(8), relleno)
-    fin = _dibujar_combinacion(w, dc, gc, tamano, combinacion, modo)
+    fin = _dibujar_combinacion(w, dc, gc, tamano, combinacion, modo, sobre)
     _dibujar_accion(w, dc, fin, tamano, accion)
     if w.HasFocus():
         margen = d(3)
