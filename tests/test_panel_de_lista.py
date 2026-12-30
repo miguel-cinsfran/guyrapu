@@ -84,7 +84,9 @@ class PanelDeListaTest(unittest.TestCase):
         self.addCleanup(destruir, panel)
         return panel
 
-    def test_arma_rotulo_lista_botones_y_foco(self):
+    def test_arma_rotulo_lista_botones_sin_tomar_el_foco(self):
+        self.marco.Show()
+        self.addCleanup(self.marco.Hide)
         panel = self._panel()
         self.assertEqual(panel.GetName(), "PanelMinimo")
         self.assertEqual(panel.lista.GetName(), "Elementos de prueba")
@@ -96,9 +98,7 @@ class PanelDeListaTest(unittest.TestCase):
         self.assertEqual(
             [boton.GetLabel() for boton in botones],
             ["A&gregar", "&Editar", "&Pausar o reanudar", "E&liminar"])
-        self.marco.Show()
-        self.addCleanup(self.marco.Hide)
-        self.assertIs(wx.Window.FindFocus(), panel.lista)
+        self.assertIsNot(wx.Window.FindFocus(), panel.lista)
 
     def test_la_linea_vacia_sale_de_la_clase(self):
         panel = self._panel()

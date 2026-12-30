@@ -69,7 +69,6 @@ class PanelPalabrasBloqueadas(wx.Panel):
         agregar_lista(vs, rotulo, self.lista)
         agregar_botones(vs, self._fila_de_botones())
         self.SetSizer(vs)
-        self.lista.SetFocus()
 
     def _fila_de_botones(self):
         return botonera.armar_pagina(

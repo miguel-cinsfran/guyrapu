@@ -15,7 +15,8 @@ from guyrapu.core import paths
 def abrir(frame, pagina=None):
     """Muestra la ventana, guarda la página a la vista y recarga la lista."""
     from guyrapu.ui import interaccion_ventana
-    ventana = interaccion_ventana.VentanaInteraccion(frame, pagina)
+    ventana = interaccion_ventana.VentanaInteraccion(
+        frame, pagina, perezosa=True)
     try:
         ventana.ShowModal()
     finally:

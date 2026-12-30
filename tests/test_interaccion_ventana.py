@@ -11,7 +11,8 @@ from unittest import mock
 
 import wx
 
-from guyrapu.core import config_predeterminada
+from guyrapu.core import config_predeterminada, paths
+from guyrapu.interaction import filtro_publico
 from guyrapu.ui import (
     atajos_captura, botonera_atajos, comando_comandos_chat, comando_estilos,
     comando_interaccion, comando_mensajes_automaticos, comandos_ventana,
@@ -88,9 +89,9 @@ class BaseVentana(unittest.TestCase):
         self.addCleanup(destruir, padre)
         return padre
 
-    def _ventana(self, pagina=None, configuracion=None):
+    def _ventana(self, pagina=None, configuracion=None, perezosa=False):
         ventana = interaccion_ventana.VentanaInteraccion(
-            self._padre(configuracion), pagina)
+            self._padre(configuracion), pagina, perezosa=perezosa)
         self.addCleanup(destruir, ventana)
         return ventana
 
@@ -396,6 +397,105 @@ class TestPaginas(BaseVentana):
                     ejecutar.assert_called_once_with(accion.clave)
 
 
+class TestPereza(BaseVentana):
+
+    def _construidas(self, ventana):
+        libro = ventana._libro_perezoso
+        return [indice
+                for indice in range(len(interaccion_ventana.PAGINAS))
+                if libro.construida(indice)]
+
+    def test_p1_con_pereza_solo_se_arma_la_pagina_pedida(self):
+        ventana = self._ventana("estilos", perezosa=True)
+        indice = interaccion_ventana._indice_de("estilos")
+        self.assertEqual(self._construidas(ventana), [indice])
+        self.assertEqual(list(ventana._paginas), ["estilos"])
+        self.assertIs(ventana._libro_perezoso._paneles[indice],
+                      ventana._paginas["estilos"])
+        self.assertEqual(ventana._paginas["estilos"].GetName(),
+                         "PanelEstilos")
+        self.assertIs(ventana._paginas["estilos"].GetParent(),
+                      ventana.libro.GetPage(indice))
+
+    def test_p1_con_pereza_arma_solo_la_pagina_guardada(self):
+        ventana = self._ventana(
+            configuracion={"interaccion_pagina": "medios"}, perezosa=True)
+        indice = interaccion_ventana._indice_de("medios")
+        self.assertEqual(ventana.pagina_actual(), "medios")
+        self.assertEqual(self._construidas(ventana), [indice])
+
+    def test_p2_elegir_otra_pagina_deja_el_foco_en_la_lista_y_la_arma(self):
+        ventana = self._ventana("comandos", perezosa=True)
+        ventana.Show()
+        try:
+            wx.Yield()
+            ventana.lista_paginas.SetFocus()
+            indice = interaccion_ventana._indice_de("palabras")
+            ventana.libro.SetSelection(indice)
+            wx.Yield()
+            self.assertIn("palabras", ventana._paginas)
+            self.assertTrue(ventana._libro_perezoso.construida(indice))
+            self.assertIs(wx.Window.FindFocus(), ventana.lista_paginas)
+        finally:
+            ventana.Hide()
+
+    def test_p3_recargar_comandos_sin_armar_no_falla_ni_la_arma(self):
+        ventana = self._ventana("estilos", perezosa=True)
+        ventana.recargar_comandos()
+        self.assertNotIn("comandos", ventana._paginas)
+
+    def test_p3_escape_sin_pagina_de_medios_cierra(self):
+        evento = mock.Mock()
+        evento.GetKeyCode.return_value = wx.WXK_ESCAPE
+        ventana = self._ventana("comandos", perezosa=True)
+        with mock.patch.object(ventana, "EndModal") as cerrar:
+            ventana._al_tecla(evento)
+        cerrar.assert_called_once_with(wx.ID_CANCEL)
+        self.assertNotIn("medios", ventana._paginas)
+
+    def test_p3_cerrar_sin_pagina_de_medios_no_falla(self):
+        ventana = self._ventana("comandos", perezosa=True)
+        with mock.patch.object(ventana, "EndModal") as cerrar:
+            ventana._al_cerrar(None)
+        cerrar.assert_called_once_with(wx.ID_CANCEL)
+        self.assertNotIn("medios", ventana._paginas)
+
+    def test_p4_pagina_armada_tarde_muestra_lo_guardado_entonces(self):
+        ventana = self._ventana("comandos", perezosa=True)
+        filtro_publico.guardar(paths.palabras_bloqueadas(), ["nueva"])
+        ventana.libro.SetSelection(
+            interaccion_ventana._indice_de("palabras"))
+        panel = ventana._paginas["palabras"]
+        self.assertEqual(
+            [panel.lista.GetString(indice)
+             for indice in range(panel.lista.GetCount())],
+            ["nueva"])
+
+    def test_con_pereza_el_foco_inicial_va_a_la_lista_de_la_pagina(self):
+        ventana = self._ventana("medios", perezosa=True)
+        ventana.Show()
+        try:
+            wx.Yield()
+            self.assertIs(wx.Window.FindFocus(),
+                          ventana._paginas["medios"].lista)
+        finally:
+            ventana.Hide()
+
+    def test_tab_desde_la_lista_de_paginas_entra_a_la_pagina_elegida(self):
+        ventana = self._ventana("comandos", perezosa=True)
+        ventana.Show()
+        try:
+            wx.Yield()
+            ventana.lista_paginas.SetFocus()
+            wx.Yield()
+            self.assertIs(wx.Window.FindFocus(), ventana.lista_paginas)
+            ventana.lista_paginas.Navigate(wx.NavigationKeyEvent.IsForward)
+            self.assertIs(wx.Window.FindFocus(),
+                          ventana._paginas["comandos"].lista)
+        finally:
+            ventana.Hide()
+
+
 class TestPaginaRecordada(BaseVentana):
 
     def test_p2_sin_pagina_abre_en_la_guardada(self):
@@ -494,8 +594,11 @@ class TestCableado(BaseVentana):
         frame, _ = self._menu()
         abiertas = []
 
+        armadas = []
+
         def mostrar(dialogo):
             abiertas.append(dialogo.pagina_actual())
+            armadas.append(list(dialogo._paginas))
             return wx.ID_CANCEL
 
         with mock.patch.object(interaccion_ventana.VentanaInteraccion,
@@ -514,6 +617,7 @@ class TestCableado(BaseVentana):
                     fn(*args)
         self.assertEqual(abiertas,
                          ["comandos", "mensajes", "comandos", "estilos"])
+        self.assertEqual(armadas, [[pagina] for pagina in abiertas])
 
     def test_p7_la_accion_conserva_su_nombre_y_cambia_la_etiqueta(self):
         self.assertEqual(

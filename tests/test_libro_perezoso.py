@@ -78,6 +78,16 @@ class TestLibroPerezoso(unittest.TestCase):
         libro.SetSelection(1)
         self.assertEqual(llamadas, [1, 1, 1])
 
+    def test_con_pereza_arma_solo_la_inicial_pedida(self):
+        libro = self._libro()
+        llamadas = [0, 0, 0]
+        libro_perezoso = LibroPerezoso(
+            libro, self._entradas(llamadas), True, inicial=2)
+        self.assertEqual(llamadas, [0, 0, 1])
+        self.assertEqual(libro.GetSelection(), 2)
+        self.assertTrue(libro_perezoso.construida(2))
+        self.assertFalse(libro_perezoso.construida(0))
+
     def test_construir_dos_veces_no_repite_la_pagina(self):
         libro = self._libro()
         llamadas = [0, 0, 0]

@@ -23,20 +23,26 @@ class LibroPerezoso:
     esa página queda elegida, sin mover el foco ni anunciar nada.
     """
 
-    def __init__(self, libro, entradas, perezoso):
+    def __init__(self, libro, entradas, perezoso, inicial=0):
         self._libro = libro
         self._entradas = tuple(entradas)
         self._paneles = [None] * len(self._entradas)
+        if not (0 <= inicial < len(self._entradas)):
+            inicial = 0
         if not perezoso:
             for indice, (titulo, fabrica) in enumerate(self._entradas):
                 self._paneles[indice] = fabrica(libro)
                 libro.AddPage(self._paneles[indice], titulo)
+        else:
+            for indice, (titulo, _fabrica) in enumerate(self._entradas):
+                vacio = wx.Panel(libro)
+                vacio.SetSizer(wx.BoxSizer(wx.VERTICAL))
+                vacio.Bind(wx.EVT_SHOW, partial(self._al_mostrar, indice))
+                libro.AddPage(vacio, titulo)
+        if self._entradas and libro.GetSelection() != inicial:
+            libro.SetSelection(inicial)
+        if not perezoso:
             return
-        for indice, (titulo, _fabrica) in enumerate(self._entradas):
-            vacio = wx.Panel(libro)
-            vacio.SetSizer(wx.BoxSizer(wx.VERTICAL))
-            vacio.Bind(wx.EVT_SHOW, partial(self._al_mostrar, indice))
-            libro.AddPage(vacio, titulo)
         libro.Bind(wx.EVT_LISTBOOK_PAGE_CHANGED, self._al_cambiar)
         self.construir(libro.GetSelection())
 

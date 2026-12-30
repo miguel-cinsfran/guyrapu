@@ -9,6 +9,8 @@ elige por su identificador y se recuerda al cerrar.
 
 from __future__ import annotations
 
+from functools import partial
+
 import wx
 
 from guyrapu.core.idioma import N_, _
@@ -20,6 +22,7 @@ from guyrapu.ui.comandos_ventana import PanelComandos
 from guyrapu.ui.disparadores_ventana import PanelDisparadores
 from guyrapu.ui.encuestas_ventana import PanelEncuestas
 from guyrapu.ui.estilos_ventana import PanelEstilos
+from guyrapu.ui.libro_perezoso import LibroPerezoso
 from guyrapu.ui.medios_ventana import PanelMedios
 from guyrapu.ui.metas_ventana import PanelMetas
 from guyrapu.ui.mensajes_automaticos_ventana import PanelMensajesAutomaticos
@@ -61,7 +64,7 @@ def _indice_de(pagina):
 class VentanaInteraccion(wx.Dialog):
     """Las páginas de interacción con una lista para elegirlas."""
 
-    def __init__(self, padre, pagina=None):
+    def __init__(self, padre, pagina=None, perezosa=False):
         conversion_disparadores.convertir_en_disco()
         super().__init__(
             padre, title=_("Interacción"), name=_("Interacción"),
@@ -74,10 +77,10 @@ class VentanaInteraccion(wx.Dialog):
         self.libro._iconos_categorias = {
             _(etiqueta): ICONOS_PAGINAS[clave]
             for clave, etiqueta in PAGINAS}
-        self._paginas = self._crear_paginas(padre)
-        for clave, etiqueta in PAGINAS:
-            self.libro.AddPage(self._paginas[clave], _(etiqueta))
-        self.libro.SetSelection(self._pagina_inicial(padre, pagina))
+        self._paginas = {}
+        inicial = self._pagina_inicial(padre, pagina)
+        self._libro_perezoso = LibroPerezoso(
+            self.libro, self._entradas(padre), perezosa, inicial)
         ajustar_ancho_categorias(self.libro, self.lista_paginas)
         vs.Add(self.libro, 1, wx.EXPAND)
         self.btn_probar = wx.Button(
@@ -103,18 +106,28 @@ class VentanaInteraccion(wx.Dialog):
         self.Centre()
         self._paginas[self.pagina_actual()].lista.SetFocus()
 
-    def _crear_paginas(self, padre):
-        return {
-            "mensajes": PanelMensajesAutomaticos(self.libro, padre),
-            "comandos": PanelComandos(self.libro),
-            "encuestas": PanelEncuestas(self.libro),
-            "preguntas": PanelPreguntas(self.libro, padre),
-            "disparadores": PanelDisparadores(self.libro),
-            "metas": PanelMetas(self.libro),
-            "medios": PanelMedios(self.libro),
-            "estilos": PanelEstilos(self.libro),
-            "palabras": PanelPalabrasBloqueadas(self.libro),
+    def _entradas(self, padre):
+        fabricas = {
+            "mensajes": partial(
+                PanelMensajesAutomaticos, principal=padre),
+            "comandos": PanelComandos,
+            "encuestas": PanelEncuestas,
+            "preguntas": partial(PanelPreguntas, frame=padre),
+            "disparadores": PanelDisparadores,
+            "metas": PanelMetas,
+            "medios": PanelMedios,
+            "estilos": PanelEstilos,
+            "palabras": PanelPalabrasBloqueadas,
         }
+        return [(_(etiqueta), self._envolver(clave, fabricas[clave]))
+                for clave, etiqueta in PAGINAS]
+
+    def _envolver(self, clave, fabrica):
+        def armar(contenedor):
+            panel = fabrica(contenedor)
+            self._paginas[clave] = panel
+            return panel
+        return armar
 
     def _pagina_inicial(self, padre, pagina):
         indice = _indice_de(pagina)
@@ -128,13 +141,16 @@ class VentanaInteraccion(wx.Dialog):
 
     def recargar_comandos(self):
         """Vuelve a leer los comandos sin cerrar la ventana."""
-        self._paginas["comandos"].recargar()
+        comandos = self._paginas.get("comandos")
+        if comandos is not None:
+            comandos.recargar()
 
     def _al_tecla(self, evento):
         if ayuda_manual.atender_f1(self, evento, self.pagina_actual()):
             return
+        medios = self._paginas.get("medios")
         if (tecla_escape.es_escape(evento.GetKeyCode())
-                and self._paginas["medios"].detener_escucha()):
+                and medios is not None and medios.detener_escucha()):
             return
         tecla_escape.cancelar_si_escape(self, evento)
 
@@ -145,5 +161,7 @@ class VentanaInteraccion(wx.Dialog):
         ayuda_manual.abrir(self, self.pagina_actual())
 
     def _al_cerrar(self, _evento):
-        self._paginas["medios"].soltar()
+        medios = self._paginas.get("medios")
+        if medios is not None:
+            medios.soltar()
         self.EndModal(wx.ID_CANCEL)

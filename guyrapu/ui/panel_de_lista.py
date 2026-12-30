@@ -60,7 +60,6 @@ class PanelDeLista(wx.Panel):
         self._despues_de_lista(vs)
         pagina_de_lista.agregar_botones(vs, self._fila_de_botones())
         self.SetSizer(vs)
-        self.lista.SetFocus()
 
     def _antes_de_lista(self, _sizer):
         pass

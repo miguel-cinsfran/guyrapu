@@ -60,6 +60,15 @@ class BaseVentana(unittest.TestCase):
 
 class TestLista(BaseVentana):
 
+    def test_p4_al_construirse_no_toma_el_foco(self):
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        marco.Show()
+        self.addCleanup(marco.Hide)
+        panel = palabras_bloqueadas_ventana.PanelPalabrasBloqueadas(marco)
+        self.addCleanup(destruir, panel)
+        self.assertIsNot(wx.Window.FindFocus(), panel.lista)
+
     def test_p4_la_lista_tiene_su_nombre_accesible(self):
         panel = self._panel([])
         self.assertEqual(panel.lista.GetName(), "Palabras bloqueadas")
