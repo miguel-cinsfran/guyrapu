@@ -221,7 +221,7 @@ class TestBandaMusicaReal(unittest.TestCase):
         estado = _estado(_tema(titulo="Título muy largo " * 10))
         _marco, banda, _control = self._crear(estado)
         banda.SetSize((860, 88))
-        banda._ajustar_textos()
+        banda.ajustar_textos()
         for texto in (banda._titular, banda._detalle):
             self.assertLessEqual(
                 texto.GetRect().GetRight(),

@@ -2,11 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de la franja superior del Panel de OBS."""
 
+import queue
+import time
 import unittest
 from unittest import mock
 
 import wx
 
+from guyrapu.core.tiempo import TiempoDoble
 from guyrapu.obs import estado_panel
 from guyrapu.ui import banda, obs_franja
 from guyrapu.ui.obs_franja import FranjaEstado
@@ -28,6 +31,67 @@ def _estado(**cambios):
     return estado_panel.resumir(**datos)
 
 
+def _evento(pico, fuente="Mic/Aux"):
+    return {"inputs": [{"inputName": fuente,
+                        "inputLevelsMul": [[pico, pico, pico]]}]}
+
+
+class ClienteEspera:
+    """Cliente doble que no entrega niveles y espera la parada."""
+
+    def __init__(self):
+        self.conectado = False
+        self.cerrado = False
+        self.intervalos = []
+
+    def conectar(self, parada=None):
+        self.conectado = True
+
+    def escuchar(self, tipo_evento, segundos, parada=None):
+        self.intervalos.append((tipo_evento, segundos))
+        if parada is not None:
+            parada.wait(segundos)
+        else:
+            time.sleep(segundos)
+        return []
+
+    def cerrar(self):
+        self.cerrado = True
+
+
+class ClienteControlado:
+    """Cliente doble al que la prueba le entrega cada tramo."""
+
+    def __init__(self, tiempo):
+        self.tiempo = tiempo
+        self.entradas = queue.Queue()
+        self.conectado = False
+        self.cerrado = False
+        self.consumidas = 0
+        self.intervalos = []
+
+    def conectar(self, parada=None):
+        self.conectado = True
+
+    def escuchar(self, tipo_evento, segundos, parada=None):
+        self.intervalos.append((tipo_evento, segundos))
+        while parada is None or not parada.is_set():
+            try:
+                eventos = self.entradas.get(timeout=0.01)
+            except queue.Empty:
+                continue
+            self.consumidas += 1
+            self.tiempo.avanzar(segundos)
+            return eventos
+        return []
+
+    def cerrar(self):
+        self.cerrado = True
+
+    def alimentar(self, eventos=()):
+        self.entradas.put(list(eventos))
+
+
 class TestFranjaEstado(unittest.TestCase):
 
     @classmethod
@@ -38,17 +102,29 @@ class TestFranjaEstado(unittest.TestCase):
     def tearDownClass(cls):
         del cls.app
 
-    def _crear(self):
+    def _crear(self, crear_cliente=None, tiempo=None, ancho=400):
         marco = wx.Frame(None)
         self.addCleanup(destruir, marco)
-        franja = FranjaEstado(marco)
+        franja = FranjaEstado(
+            marco, crear_cliente=crear_cliente or ClienteEspera,
+            tiempo=tiempo)
         self.addCleanup(destruir, franja)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(franja, 0, wx.EXPAND)
         marco.SetSizer(sizer)
-        marco.SetClientSize((400, 100))
+        marco.SetClientSize((ancho, 100))
         marco.Layout()
         return marco, franja
+
+    def _procesar(self, condicion, segundos=3.0):
+        limite = time.monotonic() + segundos
+        while time.monotonic() < limite:
+            wx.SafeYield()
+            if condicion():
+                return True
+            time.sleep(0.002)
+        wx.SafeYield()
+        return condicion()
 
     def test_muestra_el_mismo_titular_y_detalle_que_estado_panel(self):
         _marco, franja = self._crear()
@@ -188,6 +264,182 @@ class TestFranjaEstado(unittest.TestCase):
         franja.Destroy()
         wx.SafeYield()
         self.assertFalse(franja._timer.IsRunning())
+
+    def _abrir_con_guion(self):
+        tiempo = TiempoDoble()
+        cliente = ClienteControlado(tiempo)
+        marco, franja = self._crear(
+            crear_cliente=lambda: cliente, tiempo=tiempo, ancho=700)
+        marco.Show()
+        wx.Yield()
+        franja.mostrar(_estado(), {"outputActive": False}, True)
+        self.assertTrue(self._procesar(lambda: cliente.conectado))
+        return marco, franja, tiempo, cliente
+
+    def test_cliente_doble_cambia_el_ancho_y_dice_sin_sonido_a_los_cinco_segundos(
+            self):
+        marco, franja, _tiempo, cliente = self._abrir_con_guion()
+        cliente.alimentar([_evento(0.5)])
+        self.assertTrue(self._procesar(
+            lambda: franja._medidor_nivel.ancho_relleno() > 0))
+        self.assertGreater(franja._medidor_nivel.ancho_relleno(), 0)
+        self.assertEqual(
+            franja._detalle.GetName(),
+            "Micrófono activado. Grabación detenida. Escena: Principal")
+        for _ in range(50):
+            cliente.alimentar()
+        self.assertTrue(self._procesar(lambda: cliente.consumidas >= 51))
+        wx.SafeYield()
+        self.assertEqual(
+            franja._detalle.GetName(),
+            "Micrófono activado. Grabación detenida. Escena: Principal")
+        cliente.alimentar()
+        self.assertTrue(self._procesar(lambda: cliente.consumidas >= 52))
+        self.assertTrue(self._procesar(
+            lambda: franja._detalle.GetName() ==
+            "Micrófono sin sonido. Grabación detenida. Escena: Principal"))
+        cliente.alimentar([_evento(0.5)])
+        self.assertTrue(self._procesar(lambda: cliente.consumidas >= 53))
+        self.assertTrue(self._procesar(
+            lambda: franja._detalle.GetName() ==
+            "Micrófono activado. Grabación detenida. Escena: Principal"))
+        franja.detener()
+
+    def test_microfono_silenciado_deja_el_medidor_vacio_y_lo_dice(self):
+        tiempo = TiempoDoble()
+        cliente = ClienteControlado(tiempo)
+        marco, franja = self._crear(
+            crear_cliente=lambda: cliente, tiempo=tiempo, ancho=700)
+        marco.Show()
+        wx.Yield()
+        franja.mostrar(
+            _estado(silenciado=True), {"outputActive": False}, True)
+        self.assertTrue(self._procesar(lambda: cliente.conectado))
+        cliente.alimentar([_evento(0.5)])
+        self.assertTrue(self._procesar(lambda: cliente.consumidas >= 1))
+        wx.SafeYield()
+        self.assertEqual(
+            franja._detalle.GetName(),
+            "Micrófono silenciado. Grabación detenida. Escena: Principal")
+        self.assertEqual(franja._medidor_nivel.ancho_relleno(), 0)
+        self.assertTrue(franja._medidor_nivel.IsShown())
+        franja.detener()
+
+    def test_sin_microfono_no_hay_medidor(self):
+        _marco, franja = self._crear()
+        franja.mostrar(_estado(microfono=""), {"outputActive": False}, True)
+        self.assertFalse(franja._medidor_nivel.IsShown())
+        self.assertIsNone(franja._medidor)
+
+    def test_el_medidor_queda_entero_y_solo_se_corta_la_escena(self):
+        marco, franja = self._crear(ancho=900)
+        marco.Show()
+        wx.Yield()
+        transmision = {"outputActive": True, "outputDuration": 30}
+        estado = _estado(
+            destino="Un destino con un nombre muy largo " * 4,
+            transmision=transmision,
+            escena="Escena con un nombre muy largo " * 8)
+        franja.mostrar(estado, transmision, True)
+        franja.SetSize((900, 76))
+        franja.ajustar_textos()
+        medidor = franja._medidor_nivel
+        self.assertTrue(medidor.IsShown())
+        self.assertEqual(medidor.GetSize().width, medidor.FromDIP(140))
+        self.assertEqual(medidor.GetSize().height, medidor.FromDIP(8))
+        titulo = franja._titular.GetRect()
+        self.assertEqual(medidor.GetRect().x,
+                         titulo.x + titulo.width + franja.FromDIP(16))
+        self.assertAlmostEqual(
+            medidor.GetRect().y + medidor.GetRect().height / 2,
+            titulo.y + titulo.height / 2, delta=1)
+        self.assertNotEqual(
+            franja._titular.GetLabel(), franja._titular.GetName())
+        detalle = franja._detalle.GetLabel()
+        self.assertTrue(detalle.startswith(
+            "Micrófono activado. Grabación detenida. Escena: "))
+        self.assertTrue(detalle.endswith(("...", "…")))
+        self.assertNotEqual(detalle, franja._detalle.GetName())
+
+    def test_p5_minimizar_detiene_el_hilo_y_restaurar_lo_vuelve_a_arrancar(
+            self):
+        tiempo = TiempoDoble()
+        clientes = []
+
+        def crear():
+            cliente = ClienteControlado(tiempo)
+            clientes.append(cliente)
+            return cliente
+
+        marco, franja = self._crear(
+            crear_cliente=crear, tiempo=tiempo, ancho=700)
+        marco.Show()
+        wx.Yield()
+        franja.mostrar(_estado(), {"outputActive": False}, True)
+        self.assertTrue(self._procesar(
+            lambda: len(clientes) == 1 and clientes[0].conectado))
+        medidor = franja._medidor
+        self.assertTrue(medidor.activo)
+        marco.Iconize(True)
+        wx.Yield()
+        self.assertTrue(self._procesar(lambda: not medidor.activo))
+        self.assertIsNone(franja._medidor)
+        marco.Iconize(False)
+        wx.Yield()
+        self.assertTrue(self._procesar(
+            lambda: len(clientes) == 2 and clientes[1].conectado))
+        self.assertTrue(franja._medidor.activo)
+        franja.detener()
+
+    def test_p5_cerrar_detiene_el_hilo(self):
+        marco, franja, _tiempo, _cliente = self._abrir_con_guion()
+        medidor = franja._medidor
+        self.assertTrue(medidor.activo)
+        franja.detener()
+        self.assertTrue(self._procesar(lambda: not medidor.activo))
+        self.assertIsNone(franja._medidor)
+
+    def test_p5_perder_conexion_detiene_y_reconectar_vuelve(self):
+        tiempo = TiempoDoble()
+        clientes = []
+
+        def crear():
+            cliente = ClienteControlado(tiempo)
+            clientes.append(cliente)
+            return cliente
+
+        marco, franja = self._crear(
+            crear_cliente=crear, tiempo=tiempo, ancho=700)
+        marco.Show()
+        wx.Yield()
+        franja.mostrar(_estado(), {"outputActive": False}, True)
+        self.assertTrue(self._procesar(
+            lambda: len(clientes) == 1 and clientes[0].conectado))
+        medidor = franja._medidor
+        franja.mostrar(_estado(), {"outputActive": False}, False)
+        self.assertTrue(self._procesar(lambda: not medidor.activo))
+        self.assertIsNone(franja._medidor)
+        self.assertFalse(franja._medidor_nivel.IsShown())
+        self.assertEqual(franja._detalle.GetName(), "")
+        franja.mostrar(_estado(), {"outputActive": False}, True)
+        self.assertTrue(self._procesar(
+            lambda: len(clientes) == 2 and clientes[1].conectado))
+        self.assertTrue(franja._medidor.activo)
+        self.assertTrue(franja._medidor_nivel.IsShown())
+        franja.detener()
+
+    def test_el_medidor_no_toma_foco_ni_anuncia(self):
+        with mock.patch("guyrapu.ui.accesibilidad.anunciar") as anunciar:
+            _marco, franja = self._crear()
+            medidor = franja._medidor_nivel
+            self.assertFalse(franja.AcceptsFocus())
+            self.assertFalse(franja.AcceptsFocusFromKeyboard())
+            self.assertFalse(franja.AcceptsFocusRecursively())
+            self.assertFalse(medidor.AcceptsFocus())
+            self.assertFalse(medidor.AcceptsFocusFromKeyboard())
+            self.assertFalse(medidor.AcceptsFocusRecursively())
+            self.assertEqual(medidor.GetName(), "")
+            anunciar.assert_not_called()
 
 
 if __name__ == "__main__":

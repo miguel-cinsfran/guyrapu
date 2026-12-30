@@ -93,22 +93,31 @@ class Banda(wx.Panel):
         self._avance = avance
         self._titular_completo = titulo or ""
         self._detalle_completo = detalle or ""
-        self._ajustar_textos()
+        self.ajustar_textos()
         self.Refresh(False)
 
     def _reserva_derecha(self):
         return self.FromDIP(ANCHO_RAMA)
 
-    def _ajustar_textos(self):
+    def _hueco_derecha_titular(self):
+        return 0
+
+    def _colocar_extra_titular(self, x, y, alto_titular, ancho_titular):
+        """Lugar para un accesorio a la derecha del titular."""
+
+    def ajustar_textos(self):
         ancho = self.GetClientSize().width
         ancho_texto = max(
             1, ancho - self.FromDIP(80) - self._reserva_derecha())
+        ancho_titular = max(
+            1, ancho_texto - self._hueco_derecha_titular())
         dc = wx.ClientDC(self)
-        for control, texto in ((self._titular, self._titular_completo),
-                               (self._detalle, self._detalle_completo)):
+        for control, texto, ancho_linea in (
+                (self._titular, self._titular_completo, ancho_titular),
+                (self._detalle, self._detalle_completo, ancho_texto)):
             dc.SetFont(control.GetFont())
             corto = wx.Control.Ellipsize(
-                texto, dc, wx.ELLIPSIZE_END, ancho_texto)
+                texto, dc, wx.ELLIPSIZE_END, ancho_linea)
             control.SetLabel(corto)
             nombre_accesible(control, texto)
         self._colocar_textos(ancho, self.GetClientSize().height)
@@ -117,23 +126,26 @@ class Banda(wx.Panel):
         x = self.FromDIP(80)
         ancho_texto = max(
             1, ancho - x - self._reserva_derecha())
+        ancho_titular = max(
+            1, ancho_texto - self._hueco_derecha_titular())
         alto_titular, alto_detalle = self._alto_lineas
         separacion = self.FromDIP(4)
         if self._detalle_completo:
             total = alto_titular + separacion + alto_detalle
             y = max(0, (alto - total) // 2)
-            self._titular.SetSize(x, y, ancho_texto, alto_titular)
+            self._titular.SetSize(x, y, ancho_titular, alto_titular)
             self._detalle.Show(True)
             self._detalle.SetSize(
                 x, y + alto_titular + separacion, ancho_texto, alto_detalle)
         else:
             y = max(0, (alto - alto_titular) // 2)
-            self._titular.SetSize(x, y, ancho_texto, alto_titular)
+            self._titular.SetSize(x, y, ancho_titular, alto_titular)
             self._detalle.Show(False)
+        self._colocar_extra_titular(x, y, alto_titular, ancho_titular)
 
     def _al_redimensionar(self, evento):
         evento.Skip()
-        self._ajustar_textos()
+        self.ajustar_textos()
         self.Refresh(False)
 
     def _color(self, valor):

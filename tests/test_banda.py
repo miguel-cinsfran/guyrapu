@@ -102,7 +102,7 @@ class TestBanda(unittest.TestCase):
         detalle = "Un detalle muy largo para la banda " * 8
         panel.poner(titulo, detalle)
         panel.SetSize((320, 76))
-        panel._ajustar_textos()
+        panel.ajustar_textos()
         textos = [hijo for hijo in panel.GetChildren()
                   if isinstance(hijo, wx.StaticText)]
         self.assertEqual(len(textos), 2)

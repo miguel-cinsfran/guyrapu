@@ -413,8 +413,8 @@ class TestFranjaEnVentana(unittest.TestCase):
         renglones = self._renglones(ventana)
         self.assertIn("Transmisión activa desde hace 1 min", renglones)
         self.assertIn(
-            "Escena actual: Principal. Micrófono Mic/Aux: activado. "
-            "Grabación: detenida", renglones)
+            "Micrófono activado. Grabación detenida. Escena: Principal",
+            renglones)
         self.assertEqual(ventana._franja._tono, banda.VIVO)
 
     def test_franja_no_hace_lecturas_propias(self):

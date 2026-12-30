@@ -24,6 +24,10 @@ class EstadoPanel:
     tono: str
     lineas: tuple
     destino: str = field(default="", compare=False, repr=False)
+    microfono: str = field(default="", compare=False, repr=False)
+    silenciado: bool = field(default=False, compare=False, repr=False)
+    grabacion: str = field(default="", compare=False, repr=False)
+    escena: str = field(default="", compare=False, repr=False)
 
 
 def _titular(destino, transmision, problemas) -> tuple:
@@ -61,6 +65,15 @@ def _lineas(escena, microfono, silenciado, grabacion) -> tuple:
     return tuple(lineas)
 
 
+def _grabacion_corta(grabacion) -> str:
+    if bool(grabacion.get("outputActive", False)):
+        tiempo = str(grabacion.get("outputTimecode", "")).split(".", 1)[0]
+        if bool(grabacion.get("outputPaused", False)):
+            return _("Grabación en pausa, {tiempo}").format(tiempo=tiempo)
+        return _("Grabación en curso, {tiempo}").format(tiempo=tiempo)
+    return _("Grabación detenida")
+
+
 def resumir(destino, transmision, grabacion, escena, microfono, silenciado,
             problemas) -> EstadoPanel:
     """Resume en un titular, un tono y las líneas que lo acompañan."""
@@ -71,28 +84,48 @@ def resumir(destino, transmision, grabacion, escena, microfono, silenciado,
     return EstadoPanel(
         titular=titular, tono=tono,
         lineas=_lineas(escena, microfono, silenciado, grabacion),
-        destino=destino)
+        destino=destino,
+        microfono=microfono or "",
+        silenciado=bool(silenciado),
+        grabacion=_grabacion_corta(grabacion),
+        escena=escena or "")
 
 
-def _detalle(estado) -> str:
+def _detalle(estado, sin_sonido=False) -> str:
     if estado is None:
         return ""
-    return ". ".join(linea for linea in estado.lineas if linea)
+    if not (estado.microfono or estado.grabacion or estado.escena):
+        return ". ".join(linea for linea in estado.lineas if linea)
+    partes = []
+    if estado.microfono:
+        if estado.silenciado:
+            partes.append(_("Micrófono silenciado"))
+        elif sin_sonido:
+            partes.append(_("Micrófono sin sonido"))
+        else:
+            partes.append(_("Micrófono activado"))
+    if estado.grabacion:
+        partes.append(estado.grabacion)
+    if estado.escena:
+        partes.append(_("Escena: {escena}").format(escena=estado.escena))
+    return ". ".join(partes)
 
 
-def franja(estado, transmision, conectado) -> tuple:
+def franja(estado, transmision, conectado, sin_sonido=False) -> tuple:
     """Devuelve el símbolo, el titular y el detalle de la franja superior."""
     if not conectado:
         return (SIMBOLO_SIN_CONEXION, _("Sin conexión con OBS"), "")
     transmision = transmision or {}
     activa = bool(transmision.get("outputActive", False))
     if estado is not None and estado.tono == "aviso" and not activa:
-        return SIMBOLO_AVISO, estado.titular, _detalle(estado)
+        return (SIMBOLO_AVISO, estado.titular,
+                _detalle(estado, sin_sonido))
     if activa or (estado is not None and estado.tono == "activo"):
         titular = estado.titular if estado is not None else _(
             "Sin conexión con OBS")
-        return SIMBOLO_TRANSMITIENDO, titular, _detalle(estado)
-    return SIMBOLO_SIN_TRANSMITIR, _("Sin transmitir"), _detalle(estado)
+        return SIMBOLO_TRANSMITIENDO, titular, _detalle(estado, sin_sonido)
+    return (SIMBOLO_SIN_TRANSMITIR, _("Sin transmitir"),
+            _detalle(estado, sin_sonido))
 
 
 def titular_con_duracion(estado, transmision, segundos):

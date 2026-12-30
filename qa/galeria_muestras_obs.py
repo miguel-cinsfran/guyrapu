@@ -128,8 +128,9 @@ def _obs_conectada(datos):
         datos.pila.enter_context(mock.patch.object(objeto, nombre, valor))
     config = {"tiktok_usuario": "", "obs_microfono": "Mic/Aux",
               "perfil_horizontal": "Casa", "perfil_grabar": "Grabación"}
-    return obs_ventana.VentanaObs(
-        None, PrincipalFalsa(config), gestor=_gestor_muestra())
+    ventana = obs_ventana.VentanaObs(None, PrincipalFalsa(config), gestor=_gestor_muestra())
+    ventana._franja._medidor_nivel.poner(-12.0)
+    return ventana
 
 
 def _ajustes():

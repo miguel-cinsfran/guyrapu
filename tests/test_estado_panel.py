@@ -125,8 +125,7 @@ class TestFranja(unittest.TestCase):
         self.assertEqual(estado_panel.franja(estado, transmision, True), (
             estado_panel.SIMBOLO_TRANSMITIENDO,
             "Transmisión a YouTube activa desde hace menos de un minuto",
-            "Escena actual: Principal. Micrófono Mic/Aux: activado. "
-            "Grabación: detenida"))
+            "Micrófono activado. Grabación detenida. Escena: Principal"))
 
     def test_sin_transmitir_da_su_simbolo_y_titular(self):
         self.assertEqual(
@@ -157,7 +156,7 @@ class TestFranja(unittest.TestCase):
             "outputTimecode": "00:01:02.500"})
         self.assertEqual(
             estado_panel.franja(estado, {"outputActive": False}, True)[2],
-            "Escena actual: Principal. Grabación: en curso, 00:01:02")
+            "Grabación en curso, 00:01:02. Escena: Principal")
 
     def test_grabacion_en_pausa_aparece_en_el_detalle(self):
         estado = _resumir(grabacion={
@@ -165,8 +164,28 @@ class TestFranja(unittest.TestCase):
             "outputTimecode": "00:02:03.500"})
         self.assertEqual(
             estado_panel.franja(estado, {"outputActive": False}, True)[2],
-            "Escena actual: Principal. Micrófono Mic/Aux: activado. "
-            "Grabación: en pausa, 00:02:03")
+            "Micrófono activado. Grabación en pausa, 00:02:03. "
+            "Escena: Principal")
+
+    def test_el_detalle_sin_sonido_dice_microfono_sin_sonido(self):
+        estado = _resumir()
+        self.assertEqual(
+            estado_panel.franja(
+                estado, {"outputActive": False}, True, sin_sonido=True)[2],
+            "Micrófono sin sonido. Grabación detenida. Escena: Principal")
+
+    def test_el_detalle_silenciado_dice_microfono_silenciado(self):
+        estado = _resumir(silenciado=True)
+        self.assertEqual(
+            estado_panel.franja(
+                estado, {"outputActive": False}, True, sin_sonido=True)[2],
+            "Micrófono silenciado. Grabación detenida. Escena: Principal")
+
+    def test_el_detalle_omite_la_escena_si_no_hay(self):
+        estado = _resumir(escena="")
+        self.assertEqual(
+            estado_panel.franja(estado, {"outputActive": False}, True)[2],
+            "Micrófono activado. Grabación detenida")
 
 
 if __name__ == "__main__":
