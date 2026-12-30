@@ -45,6 +45,29 @@ def texto_version_nueva(version_nueva, version_instalada, tamanio) -> str:
     return texto
 
 
+def traer_al_frente(frame, atributo, foco=None) -> bool:
+    """Trae al frente la ventana abierta del atributo y le pone el foco.
+
+    Devuelve si había una abierta. Sin `foco`, enfoca el botón de la acción
+    si se ve y, si no, el de cerrar; `foco` nombra el botón que se quiere.
+    """
+    abierta = getattr(frame, atributo, None)
+    if abierta is None or abierta.cerrado:
+        return False
+    try:
+        abierta.Raise()
+    except Exception as error:
+        logger.debug("no se pudo traer al frente la ventana: %s", error)
+    control = (getattr(abierta, foco) if foco is not None else (
+        abierta.btn_accion if abierta.btn_accion.IsShown()
+        else abierta.btn_cerrar))
+    try:
+        control.SetFocus()
+    except Exception as error:
+        logger.debug("no se pudo enfocar el botón: %s", error)
+    return True
+
+
 class DialogoActualizacion(wx.Dialog):
     _espera_habilitada = True
     _espera_activa = False
@@ -56,6 +79,7 @@ class DialogoActualizacion(wx.Dialog):
         self._cerrado = False
         self._cancelado = threading.Event()
         self._accion = None
+        self._ultimo_texto = None
         self._con_novedades = con_novedades
         self.estampa = None
 
@@ -165,6 +189,22 @@ class DialogoActualizacion(wx.Dialog):
     def avance(self, texto) -> None:
         """Cambia el estado sin anunciar ni sonar."""
         texto_vestido.estado(self.txt_estado, texto)
+
+    def avanzar(self, porcentaje, frase) -> None:
+        """Mueve la barra y cambia el estado cada decena, sin anunciar."""
+        self.progreso(porcentaje)
+        if porcentaje is None:
+            return
+        anterior = self._ultimo_texto
+        if (anterior is not None and porcentaje < anterior + 10
+                and porcentaje != 100):
+            return
+        self._ultimo_texto = porcentaje
+        self.avance(frase.format(porcentaje=porcentaje))
+
+    def reiniciar_avance(self) -> None:
+        """Empieza de cero la cuenta del texto de avance."""
+        self._ultimo_texto = None
 
     def _empezar_espera(self) -> None:
         if not self._espera_habilitada or self._espera_activa:

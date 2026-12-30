@@ -2,12 +2,17 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Las preguntas del público puestas en la app: aviso, página y vídeo."""
 
+import os
+import tempfile
 import types
 import unittest
 from unittest import mock
 
+from guyrapu.core import paths
+from guyrapu.interaction import filtro_publico
 from guyrapu.interaction.evento import desde_entrante
 from guyrapu.ui import preguntas_en_vivo
+from tests.rutas_temporales import redirigir_rutas
 
 
 def _evento(texto, autor="Ana", autor_id="A"):
@@ -109,6 +114,34 @@ class TestPagina(Base):
         self._recibir("!pregunta Dos", "Beto", "B")
         self.assertEqual(len(cambios), 1)
         preguntas_en_vivo.desuscribir(self.frame, aviso)
+
+
+class TestRecargaDePalabras(unittest.TestCase):
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        parche = redirigir_rutas(self.tmp.name)
+        parche.__enter__()
+        self.addCleanup(parche.__exit__, None, None, None)
+        self.frame = types.SimpleNamespace()
+
+    def _recibir(self, texto, autor="Ana", autor_id="A"):
+        return preguntas_en_vivo.recibir(
+            self.frame, _evento(texto, autor, autor_id), 0.0)
+
+    def test_relee_las_palabras_bloqueadas_cuando_cambia_el_archivo(self):
+        ruta = paths.palabras_bloqueadas()
+        filtro_publico.guardar(ruta, ["tonto"])
+        self._recibir("!pregunta Hola tonto")
+        filtro_publico.guardar(ruta, [])
+        futuro = ruta.stat().st_mtime + 10
+        os.utime(ruta, (futuro, futuro))
+        self._recibir("!pregunta Hola tonto")
+        self.assertEqual(
+            [pregunta.texto
+             for pregunta in preguntas_en_vivo.pendientes(self.frame)],
+            ["Hola tonto"])
 
 
 class TestVideo(Base):

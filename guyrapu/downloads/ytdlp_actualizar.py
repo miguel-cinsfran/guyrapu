@@ -95,13 +95,6 @@ def firma_sha256(texto: str, nombre: str) -> str:
     return ""
 
 
-def debe_actualizar_texto_progreso(anterior: int | None, actual: int | None) -> bool:
-    """Indica si el texto debe cambiar al avanzar otra decena."""
-    if actual is None:
-        return False
-    return anterior is None or actual >= anterior + 10 or actual == 100
-
-
 def descargar_ytdlp(url: str, firma: str, destino: str | os.PathLike,
                     aviso_progreso=None, cancelar=None) -> ResultadoDescarga:
     """Descarga, verifica y reemplaza un ejecutable sin ejecutar el temporal."""

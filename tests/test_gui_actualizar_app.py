@@ -69,6 +69,8 @@ class VentanaFalsa:
         self.accion = None
         self.txt_estado = mock.Mock()
         self.txt_estado.SetValue.side_effect = self.textos_sin_anunciar.append
+        self.btn_accion = mock.Mock()
+        self.btn_accion.IsShown.return_value = True
         self.btn_cerrar = mock.Mock()
         self.etiqueta_cerrar_vista = None
 
@@ -91,8 +93,10 @@ class VentanaFalsa:
         self.anuncios.append(texto)
         self.sonidos.append(sonido)
 
-    def avance(self, texto):
-        self.textos_sin_anunciar.append(texto)
+    def avanzar(self, porcentaje, frase):
+        self.progreso(porcentaje)
+        self.textos_sin_anunciar.append(
+            frase.format(porcentaje=porcentaje))
 
     def progreso(self, porcentaje):
         self.progresos.append(porcentaje)
@@ -1008,7 +1012,7 @@ class TestPseudoAvisos(unittest.TestCase):
             flujo._mostrar_respuesta(_paquete())
             flujo._mostrar_sin_respuesta()
             flujo._descargar()
-            flujo._actualizar_progreso(40)
+            flujo._aviso_progreso(40)
             flujo._mostrar_paquete_invalido("falta el ejecutable")
             flujo._mostrar_listo(Path("raiz"), "App.exe")
             flujo._mostrar_descarga_fallida(

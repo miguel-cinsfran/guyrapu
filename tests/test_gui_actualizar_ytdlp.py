@@ -36,6 +36,8 @@ class VentanaFalsa:
         self.sonidos_finales = []
         self.txt_estado = mock.Mock()
         self.txt_estado.SetValue.side_effect = self.valores.append
+        self.btn_accion = mock.Mock()
+        self.btn_accion.IsShown.return_value = True
         self.btn_cerrar = mock.Mock()
 
     @property
@@ -55,8 +57,9 @@ class VentanaFalsa:
     def estado(self, texto):
         self.estados.append(texto)
 
-    def avance(self, texto):
-        self.valores.append(texto)
+    def avanzar(self, porcentaje, frase):
+        self.progreso(porcentaje)
+        self.valores.append(frase.format(porcentaje=porcentaje))
 
     def terminar_espera(self, sonido):
         self.sonidos_finales.append(sonido)

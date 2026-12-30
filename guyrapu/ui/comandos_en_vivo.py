@@ -19,6 +19,7 @@ import wx
 
 from guyrapu.capture.estado_espectadores import _fmt_num
 from guyrapu.core import diagnostico, paths, plataformas
+from guyrapu.core.archivo_vigilado import ArchivoVigilado
 from guyrapu.core.config import TIPO_TEXTO
 from guyrapu.core.config_musica import DONDE_AHORA, DONDE_CONTINUACION
 from guyrapu.core.idioma import N_, _
@@ -89,10 +90,8 @@ class ComandosEnVivo:
         conversion_disparadores.convertir_en_disco()
         self._frame = frame
         self._atencion = atencion.Atencion()
-        self._cargado = False
-        self._mtime = None
-        self._cargado_palabras = False
-        self._mtime_palabras = None
+        self._vigilado_comandos = ArchivoVigilado()
+        self._vigilado_palabras = ArchivoVigilado()
         self._avisado_cuota = False
         self._respondidos = 0
         self._ultimo = ("", "")
@@ -300,28 +299,16 @@ class ComandosEnVivo:
 
     def _recargar_comandos(self) -> None:
         ruta = paths.comandos()
-        try:
-            mtime = ruta.stat().st_mtime_ns
-        except OSError:
-            mtime = None
-        if self._cargado and mtime == self._mtime:
+        if not self._vigilado_comandos.cambio(ruta):
             return
-        self._cargado = True
-        self._mtime = mtime
         self._atencion.fijar_comandos([
             comandos_guardados.a_comando(datos)
             for datos in comandos_guardados.cargar(ruta)])
 
     def _recargar_palabras(self) -> None:
         ruta = paths.palabras_bloqueadas()
-        try:
-            mtime = ruta.stat().st_mtime_ns
-        except OSError:
-            mtime = None
-        if self._cargado_palabras and mtime == self._mtime_palabras:
+        if not self._vigilado_palabras.cambio(ruta):
             return
-        self._cargado_palabras = True
-        self._mtime_palabras = mtime
         self._atencion.fijar_palabras_bloqueadas(
             filtro_publico.cargar(ruta))
 

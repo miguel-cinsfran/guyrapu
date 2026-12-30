@@ -168,8 +168,11 @@ class TestPreguntaInicial(BaseInstalarObs):
 
     def test_segunda_apertura_enfoca_la_misma_ventana(self):
         primera = self._abrir()
+        primera.btn_cerrar.SetFocus()
+        wx.Yield()
         instalar_obs.abrir(self.frame)
         self.assertIs(self.frame._ventana_instalar_obs, primera)
+        self.assertIs(wx.Window.FindFocus(), primera.btn_accion)
 
     def test_cerrar_con_ahora_no_no_instala(self):
         ventana = self._abrir()
@@ -391,6 +394,40 @@ class TestFlujoInstalar(BaseInstalarObs):
                    "intentarlo.")
         self.assertTrue(_esperar(
             lambda: ventana.txt_estado.GetValue() == _visible(frase2)))
+
+    def test_p2_reintentar_vuelve_a_empezar_el_texto_del_avance(self):
+        llamadas = []
+        seguir_primera = threading.Event()
+        seguir_segunda = threading.Event()
+        termino = threading.Event()
+
+        def instalar(aviso=None, cancelar=None, al_pedir_permiso=None):
+            llamadas.append(1)
+            if len(llamadas) == 1:
+                aviso(40)
+                self.assertTrue(seguir_primera.wait(5))
+                return obs_instalador.Resultado(
+                    False, _("Sin conexión."), obs_instalador.SIN_CONEXION)
+            aviso(10)
+            termino.set()
+            self.assertTrue(seguir_segunda.wait(5))
+            return obs_instalador.Resultado(
+                False, _("Sin conexión."), obs_instalador.SIN_CONEXION)
+
+        self._instalar(instalar, frente=True)
+        ventana = self._abrir()
+        _click(ventana.btn_accion)
+        self.assertTrue(_esperar(
+            lambda: ventana.txt_estado.GetValue()
+            == _visible(_("Descargando OBS: 40 por ciento"))))
+        seguir_primera.set()
+        self.assertTrue(_esperar(lambda: ventana.btn_accion.IsShown()))
+        _click(ventana.btn_accion)
+        self.assertTrue(_esperar(termino.is_set))
+        self.assertTrue(_esperar(
+            lambda: ventana.txt_estado.GetValue()
+            == _visible(_("Descargando OBS: 10 por ciento"))))
+        seguir_segunda.set()
 
     def test_p7_cancelado_no_suena_a_error(self):
         def instalar(aviso=None, cancelar=None, al_pedir_permiso=None):

@@ -25,7 +25,6 @@ from guyrapu.core import actualizacion, diagnostico, novedades, paths, rutas_act
 from guyrapu.core.config import APP_NAME, APP_VERSION, guardar_opcion
 from guyrapu.core.idioma import _
 from guyrapu.core.version_legible import version_legible as _v
-from guyrapu.downloads import ytdlp_actualizar
 from guyrapu.ui import aviso_diferido, gui_actualizacion
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.voice import sound_player as _snd
@@ -234,7 +233,6 @@ class _FlujoActualizacion:
         self.frame = frame
         self.ventana = ventana
         self.paquete_elegido = None
-        self.ultimo_texto = None
 
     def arrancar(self, paquete):
         """Muestra el paquete dado o consulta en un hilo si no hay."""
@@ -316,16 +314,11 @@ class _FlujoActualizacion:
         self.ventana.en_hilo_principal(self._terminar_descarga, resultado)
 
     def _aviso_progreso(self, porcentaje):
-        self.ventana.en_hilo_principal(self._actualizar_progreso, porcentaje)
-
-    def _actualizar_progreso(self, porcentaje):
-        self.ventana.progreso(porcentaje)
-        if ytdlp_actualizar.debe_actualizar_texto_progreso(
-                self.ultimo_texto, porcentaje):
-            self.ultimo_texto = porcentaje
-            frase = _("Descargando la versión {version}: {porcentaje} por ciento")
-            self.ventana.avance(frase.format(
-                version=_v(self.paquete_elegido.version), porcentaje=porcentaje))
+        frase = _("Descargando la versión {version}: {porcentaje} por ciento")
+        self.ventana.en_hilo_principal(
+            self.ventana.avanzar, porcentaje,
+            frase.format(version=_v(self.paquete_elegido.version),
+                         porcentaje="{porcentaje}"))
 
     def _terminar_descarga(self, resultado):
         if not resultado.correcta:
@@ -407,16 +400,8 @@ def abrir_ventana_actualizacion(frame, paquete=None, al_arrancar=False) -> None:
     Con `al_arrancar` el botón Cerrar pasa a decir «Más tarde».
     """
     from guyrapu.ui.gui_actualizacion import DialogoActualizacion
-    abierta = getattr(frame, "_ventana_actualizar_app", None)
-    if abierta is not None and not abierta.cerrado:
-        try:
-            abierta.Raise()
-        except Exception as error:
-            logger.debug("no se pudo traer al frente la ventana: %s", error)
-        try:
-            abierta.btn_cerrar.SetFocus()
-        except Exception as error:
-            logger.debug("no se pudo enfocar el cierre: %s", error)
+    if gui_actualizacion.traer_al_frente(
+            frame, "_ventana_actualizar_app", "btn_cerrar"):
         return
     ventana = DialogoActualizacion(frame, _("Buscar actualizaciones"))
     frame._ventana_actualizar_app = ventana

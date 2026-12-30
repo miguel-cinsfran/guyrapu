@@ -36,12 +36,6 @@ class PruebasYtdlpBin(unittest.TestCase):
         self.assertTrue(ytdlp_actualizar.resultado_actualizacion_es_fallo("sin_conexion"))
         self.assertTrue(ytdlp_actualizar.resultado_actualizacion_es_fallo("otro_fallo"))
 
-    def test_texto_solo_avanza_en_decenas(self):
-        self.assertTrue(ytdlp_actualizar.debe_actualizar_texto_progreso(None, 0))
-        self.assertFalse(ytdlp_actualizar.debe_actualizar_texto_progreso(0, 9))
-        self.assertTrue(ytdlp_actualizar.debe_actualizar_texto_progreso(0, 10))
-        self.assertTrue(ytdlp_actualizar.debe_actualizar_texto_progreso(90, 100))
-
     def test_descarga_usa_content_length_y_avisos_de_progreso(self):
         contenido = b"0123456789"
         respuesta = MagicMock()

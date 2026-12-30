@@ -18,6 +18,7 @@ import wx
 
 from guyrapu.capture import contador_me_gusta
 from guyrapu.core import diagnostico, paths
+from guyrapu.core.archivo_vigilado import ArchivoVigilado
 from guyrapu.core.idioma import _
 from guyrapu.interaction import (
     avisos_en_vivo, ensayo, medio_en_video, metas, metas_guardadas,
@@ -70,8 +71,7 @@ class MetasEnVivo:
         self._reloj = reloj or time.monotonic
         self._programar = programar or wx.CallLater
         self._progresos = {}
-        self._cargado = False
-        self._mtime = None
+        self._vigilado = ArchivoVigilado()
         self._fijada = None
         self._texto = ""
         self._ultima = 0.0
@@ -110,7 +110,7 @@ class MetasEnVivo:
         """Olvida el avance y saca la pieza fija de la conexión anterior."""
         self._progresos = {}
         self._umbrales = {}
-        self._cargado = False
+        self._vigilado = ArchivoVigilado()
         self._quitar_fija()
 
     def _avisar_avance(self, progreso, anterior) -> None:
@@ -200,14 +200,8 @@ class MetasEnVivo:
     def _recargar(self) -> None:
         """Vuelve a leer las metas si el archivo cambió, sin perder el avance."""
         ruta = paths.metas()
-        try:
-            mtime = ruta.stat().st_mtime_ns
-        except OSError:
-            mtime = None
-        if self._cargado and mtime == self._mtime:
+        if not self._vigilado.cambio(ruta):
             return
-        self._cargado = True
-        self._mtime = mtime
         anteriores = self._progresos
         self._progresos = {}
         for datos in metas_guardadas.cargar(ruta):

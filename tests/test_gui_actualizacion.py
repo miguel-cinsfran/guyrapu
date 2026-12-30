@@ -6,6 +6,7 @@ Crea diálogos reales sin llamar a `Show()` ni a `ShowModal()`, así que no
 abre nada en pantalla y se corre en esta máquina.
 """
 
+import types
 import unittest
 from unittest import mock
 
@@ -140,6 +141,41 @@ class TestDialogoActualizacion(unittest.TestCase):
         with mock.patch.object(dialogo.gauge, "Pulse") as pulso:
             dialogo.progreso(None)
         pulso.assert_called_once_with()
+
+    def test_avanzar_cambia_barra_y_texto_cada_decena_sin_anunciar(self):
+        dialogo = self._dialogo()
+        frase = "Descargando: {porcentaje} por ciento"
+        with mock.patch.object(actualizacion, "anunciar") as anunciar:
+            dialogo.avanzar(0, frase)
+            self.assertEqual(dialogo.gauge.GetValue(), 0)
+            self.assertEqual(dialogo.txt_estado.GetValue(),
+                             "Descargando: 0 por ciento")
+            dialogo.avanzar(9, frase)
+            self.assertEqual(dialogo.gauge.GetValue(), 9)
+            self.assertEqual(dialogo.txt_estado.GetValue(),
+                             "Descargando: 0 por ciento")
+            dialogo.avanzar(10, frase)
+            self.assertEqual(dialogo.txt_estado.GetValue(),
+                             "Descargando: 10 por ciento")
+            dialogo.avanzar(19, frase)
+            self.assertEqual(dialogo.gauge.GetValue(), 19)
+            self.assertEqual(dialogo.txt_estado.GetValue(),
+                             "Descargando: 10 por ciento")
+            dialogo.avanzar(90, frase)
+            self.assertEqual(dialogo.txt_estado.GetValue(),
+                             "Descargando: 90 por ciento")
+            dialogo.avanzar(95, frase)
+            self.assertEqual(dialogo.txt_estado.GetValue(),
+                             "Descargando: 90 por ciento")
+            dialogo.avanzar(100, frase)
+            self.assertEqual(dialogo.txt_estado.GetValue(),
+                             "Descargando: 100 por ciento")
+            with mock.patch.object(dialogo.gauge, "Pulse") as pulso:
+                dialogo.avanzar(None, frase)
+        pulso.assert_called_once_with()
+        self.assertEqual(dialogo.txt_estado.GetValue(),
+                         "Descargando: 100 por ciento")
+        anunciar.assert_not_called()
 
     def test_notas_muestra_y_oculta(self):
         dialogo = self._dialogo()
@@ -434,6 +470,27 @@ class TestAcabado(unittest.TestCase):
         self.assertEqual(dialogo.txt_notas.GetValue(), esperado)
         self.assertEqual(dialogo.txt_notas.GetSize().height, alto)
         self.assertEqual(self._fuera_del_panel(dialogo), [])
+
+    def test_traer_al_frente_enfoca_accion_si_se_ve_y_sino_cerrar(self):
+        dialogo = self._dialogo()
+        self._mostrar(dialogo)
+        frame = types.SimpleNamespace(_ventana_prueba=dialogo)
+        self.assertTrue(actualizacion.traer_al_frente(
+            frame, "_ventana_prueba"))
+        self.assertIs(wx.Window.FindFocus(), dialogo.btn_cerrar)
+        dialogo.ofrecer_accion("&Instalar", lambda: None)
+        wx.Yield()
+        self.assertTrue(actualizacion.traer_al_frente(
+            frame, "_ventana_prueba"))
+        self.assertIs(wx.Window.FindFocus(), dialogo.btn_accion)
+        self.assertTrue(actualizacion.traer_al_frente(
+            frame, "_ventana_prueba", "btn_cerrar"))
+        self.assertIs(wx.Window.FindFocus(), dialogo.btn_cerrar)
+        self.assertFalse(actualizacion.traer_al_frente(
+            frame, "_no_existe"))
+        dialogo._al_cerrar(mock.Mock())
+        self.assertFalse(actualizacion.traer_al_frente(
+            frame, "_ventana_prueba"))
 
     def test_p4_franja_a_la_izquierda_entera_y_sin_foco_ni_nombre(self):
         dialogo = self._dialogo()

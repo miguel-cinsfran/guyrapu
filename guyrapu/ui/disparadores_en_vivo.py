@@ -13,6 +13,7 @@ lectura del chat.
 from __future__ import annotations
 
 from guyrapu.core import diagnostico, paths
+from guyrapu.core.archivo_vigilado import ArchivoVigilado
 from guyrapu.core.config import TIPO_TEXTO
 from guyrapu.core.idioma import _
 from guyrapu.interaction import (
@@ -57,10 +58,8 @@ class DisparadoresEnVivo:
         self._esperas = comandos.Esperas()
         self._contadores: dict[str, int] = {}
         self._ultimo_chat = None
-        self._cargado = False
-        self._mtime = None
-        self._cargado_palabras = False
-        self._mtime_palabras = None
+        self._vigilado_disparadores = ArchivoVigilado()
+        self._vigilado_palabras = ArchivoVigilado()
 
     def atender(self, registro, ahora) -> None:
         if not ensayo.en_vivo_o_ensayo(self._frame):
@@ -132,26 +131,14 @@ class DisparadoresEnVivo:
 
     def _recargar_disparadores(self) -> None:
         ruta = paths.disparadores()
-        try:
-            mtime = ruta.stat().st_mtime_ns
-        except OSError:
-            mtime = None
-        if self._cargado and mtime == self._mtime:
+        if not self._vigilado_disparadores.cambio(ruta):
             return
-        self._cargado = True
-        self._mtime = mtime
         self._disparadores = [
             disparadores_guardados.a_disparador(datos)
             for datos in disparadores_guardados.cargar(ruta)]
 
     def _recargar_palabras(self) -> None:
         ruta = paths.palabras_bloqueadas()
-        try:
-            mtime = ruta.stat().st_mtime_ns
-        except OSError:
-            mtime = None
-        if self._cargado_palabras and mtime == self._mtime_palabras:
+        if not self._vigilado_palabras.cambio(ruta):
             return
-        self._cargado_palabras = True
-        self._mtime_palabras = mtime
         self._palabras_bloqueadas = filtro_publico.cargar(ruta)

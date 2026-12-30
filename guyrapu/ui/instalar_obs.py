@@ -16,7 +16,6 @@ import wx
 
 from guyrapu.core import diagnostico, ventana_al_frente
 from guyrapu.core.idioma import N_, _
-from guyrapu.downloads import ytdlp_actualizar
 from guyrapu.obs import obs_cliente, obs_instalador, obs_lanzador
 from guyrapu.ui.accesibilidad import anunciar, anunciar_con_sonido
 from guyrapu.voice import sound_player as _snd
@@ -58,26 +57,12 @@ class _Cancelado(Exception):
     """Se cerró la ventana mientras se esperaba el permiso."""
 
 
-def _enfocar(ventana) -> None:
-    control = ventana.btn_accion if ventana.btn_accion.IsShown() else (
-        ventana.btn_cerrar)
-    try:
-        control.SetFocus()
-    except Exception as error:
-        logger.debug("no se pudo enfocar el botón: %s", error)
-
-
 def abrir(frame, empezar=False):
     """Abre la ventana de instalación o enfoca la que ya está abierta."""
+    from guyrapu.ui import gui_actualizacion
     from guyrapu.ui.gui_actualizacion import DialogoActualizacion
 
-    abierta = getattr(frame, "_ventana_instalar_obs", None)
-    if abierta is not None and not abierta.cerrado:
-        try:
-            abierta.Raise()
-        except Exception as error:
-            logger.debug("no se pudo traer al frente la ventana: %s", error)
-        _enfocar(abierta)
+    if gui_actualizacion.traer_al_frente(frame, "_ventana_instalar_obs"):
         return
     ventana = DialogoActualizacion(frame, _(TITULO), con_novedades=False)
     frame._ventana_instalar_obs = ventana
@@ -98,7 +83,6 @@ class _FlujoInstalar:
     def __init__(self, frame, ventana):
         self.frame = frame
         self.ventana = ventana
-        self.ultimo_texto = None
         self._continuar = threading.Event()
 
     def preguntar(self):
@@ -112,7 +96,7 @@ class _FlujoInstalar:
         self.ventana.ofrecer_accion(_(BOTON_CREAR), self.crear_perfiles)
 
     def empezar_descarga(self):
-        self.ultimo_texto = None
+        self.ventana.reiniciar_avance()
         self._continuar.clear()
         self.ventana.quitar_accion()
         self.ventana.estado(_(TEXTO_DESCARGANDO))
@@ -156,15 +140,7 @@ class _FlujoInstalar:
 
     def _aviso(self, porcentaje):
         self.ventana.en_hilo_principal(
-            self._actualizar_progreso, porcentaje)
-
-    def _actualizar_progreso(self, porcentaje):
-        self.ventana.progreso(porcentaje)
-        if ytdlp_actualizar.debe_actualizar_texto_progreso(
-                self.ultimo_texto, porcentaje):
-            self.ultimo_texto = porcentaje
-            self.ventana.avance(
-                _(TEXTO_AVANCE).format(porcentaje=porcentaje))
+            self.ventana.avanzar, porcentaje, _(TEXTO_AVANCE))
 
     def _al_pedir_permiso(self):
         if ventana_al_frente.guyrapu_al_frente():

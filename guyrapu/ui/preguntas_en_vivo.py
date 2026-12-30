@@ -11,6 +11,7 @@ solo llaman a sus funciones.
 from __future__ import annotations
 
 from guyrapu.core import paths
+from guyrapu.core.archivo_vigilado import ArchivoVigilado
 from guyrapu.core.idioma import _
 from guyrapu.interaction import ensayo, filtro_publico, preguntas
 from guyrapu.interaction.cola_pantalla import Pieza
@@ -103,8 +104,7 @@ class SesionPreguntas:
         self._frame = frame
         self.cola = preguntas.ColaPreguntas()
         self._palabras = []
-        self._cargado = False
-        self._mtime = None
+        self._vigilado = ArchivoVigilado()
 
     def recibir(self, evento, argumentos, ahora) -> None:
         self._recargar()
@@ -125,12 +125,6 @@ class SesionPreguntas:
 
     def _recargar(self) -> None:
         ruta = paths.palabras_bloqueadas()
-        try:
-            mtime = ruta.stat().st_mtime_ns
-        except OSError:
-            mtime = None
-        if self._cargado and mtime == self._mtime:
+        if not self._vigilado.cambio(ruta):
             return
-        self._cargado = True
-        self._mtime = mtime
         self._palabras = filtro_publico.cargar(ruta)
