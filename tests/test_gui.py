@@ -4414,6 +4414,11 @@ class TestEstadoObsEnF2(unittest.TestCase):
         texto = anunciar.call_args.args[0]
         self.assertTrue(all(x in texto for x in ("Transmisión activa desde hace 1 min, 2 de 10 fotogramas perdidos",
                                                    "Grabando, 00:01:00", "Escena actual: Principal")))
+    def test_f2_con_todo_apagado_no_vuelve_a_los_de_fabrica(self):
+        with mock.patch.object(gui, "anunciar") as anunciar:
+            self._frame(set())._anunciar_estado()
+        self.assertEqual(anunciar.call_args.args[0],
+                         "Sin información de estado.")
     def test_f2_omite_dato_pasado_y_sin_vigilante(self):
         for toggles, vigilante in (({"estado", *gui._OBS_COMPONENTES}, mock.Mock(estado=lambda: None)),
                                     ({"estado"}, None)):

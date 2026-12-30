@@ -24,6 +24,7 @@ from datetime import datetime
 
 from guyrapu.capture.montos import texto_importes
 from guyrapu.capture import chat_adicional
+from guyrapu.capture import componentes_estado
 from guyrapu.capture import encuestas
 from guyrapu.capture import batallas
 from guyrapu.capture import metas
@@ -196,7 +197,7 @@ def anunciar_estado(frame):
         dialogo_estado.abrir_estado(frame, lineas)
         return
 
-    toggles = frame._config.get("estado_toggles") or _gui.estado_sesion.ACTIVOS_DEFECTO
+    toggles = componentes_estado.activos(frame._config)
     texto = _gui.estado_sesion.formatear_estado(frame._snapshot_sesion(), toggles)
     _gui.anunciar(texto or _("Sin información de estado."))
 
