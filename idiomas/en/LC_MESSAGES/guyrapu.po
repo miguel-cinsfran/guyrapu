@@ -16183,6 +16183,13 @@ msgstr "Microphone changed: {dispositivo}."
 msgid "El micrófono está silenciado en OBS."
 msgstr "The microphone is muted in OBS."
 
+#: guyrapu/ui/agregar_equipo.py
+msgid ""
+"El micrófono está en OBS, pero no se pudo comprobar si recibe sonido."
+msgstr ""
+"The microphone is in OBS, but Guyrapu couldn't check whether it is receiving "
+"sound."
+
 #: guyrapu/ui/gui_microfono.py
 msgid "El micrófono recibe sonido."
 msgstr "The microphone is receiving sound."
@@ -23087,7 +23094,7 @@ msgstr "Camera and microphone"
 
 #: guyrapu/ui/preparar_equipo.py
 msgid "Elige qué se ve y se oye de ti"
-msgstr "Choose what you show and say"
+msgstr "Choose how people see and hear you"
 
 #: guyrapu/ui/preparar_equipo.py
 msgid ""

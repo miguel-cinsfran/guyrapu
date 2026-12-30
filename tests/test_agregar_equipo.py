@@ -191,6 +191,15 @@ class TestAgregarEquipo(unittest.TestCase):
         self.assertEqual(self.sonidos, [])
         self.espera.terminar.assert_called_once_with("listo")
 
+    def test_sin_poder_medir_lo_dice(self):
+        with ExitStack() as pila:
+            self._microfono_en_obs(pila, senal=None)
+            self._correr(microfono=True)
+        self.assertEqual(self.anuncios, [
+            "El micrófono está en OBS, pero no se pudo comprobar si recibe "
+            "sonido."])
+        self.espera.terminar.assert_called_once_with("listo")
+
     def test_fallo_de_obs_se_dice_y_pide_la_camara_igual(self):
         error = obs_cliente.ObsError(SIN_OBS)
         with _abierta(mock.Mock(), self.eventos, fallo=error), \

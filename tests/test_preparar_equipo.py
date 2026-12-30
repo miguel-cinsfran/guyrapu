@@ -131,7 +131,7 @@ class TestPasoEquipo(BaseEquipo):
         foco = wx.Window.FindFocus()
         with mock.patch.object(
                 preparar_equipo.dispositivo_windows,
-                "microfono_predeterminado", return_value="Micrófono USB"), \
+                "microfono_predeterminado", return_value="Micrófono R&D"), \
                 mock.patch.object(preparar_equipo.wx, "CallAfter",
                                   side_effect=lambda fn, *a, **k:
                                   fn(*a, **k)):
@@ -139,10 +139,10 @@ class TestPasoEquipo(BaseEquipo):
                 target()
         self.assertEqual(
             paso.chk_microfono.GetLabel(),
-            "Usar el &micrófono: Micrófono USB")
+            "Usar el &micrófono: Micrófono R&&D")
         self.assertEqual(
             paso.chk_microfono.GetName(),
-            "Usar el micrófono: Micrófono USB")
+            "Usar el micrófono: Micrófono R&D")
         self.assertFalse(paso.chk_microfono.GetValue())
         self.assertIs(wx.Window.FindFocus(), foco)
         destruir(ventana)
@@ -162,12 +162,13 @@ class TestPasoEquipo(BaseEquipo):
                 try:
                     paso = self._al_equipo(ventana)
                     self.assertEqual(
-                        tuple(control.GetValue() for control in paso.avisos),
-                        esperadas)
-                    for control in paso.avisos:
-                        self.assertTrue(
-                            control.GetWindowStyleFlag() & wx.TE_READONLY)
-                        self.assertTrue(control.AcceptsFocusFromKeyboard())
+                        tuple(paso.aviso.GetValue().splitlines()), esperadas)
+                    self.assertTrue(
+                        paso.aviso.GetWindowStyleFlag() & wx.TE_READONLY)
+                    self.assertTrue(paso.aviso.AcceptsFocusFromKeyboard())
+                    self.assertLessEqual(
+                        paso.aviso.GetRect().Bottom,
+                        paso.panel.GetClientSize().Height)
                     texto = self.anunciar.call_args.args[0]
                     self.assertLess(texto.index(paso.titulo),
                                     texto.index(paso.frase))

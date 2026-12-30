@@ -25,6 +25,7 @@ FRASE = N_(
 MICROFONO = N_("Usar el &micrófono")
 MICROFONO_NOMBRE = N_("Usar el &micrófono: {nombre}")
 CAMARA = N_("Agregar la &cámara")
+RENGLONES_POR_AVISO = 3
 
 
 class PasoEquipo(Paso):
@@ -55,7 +56,7 @@ class PasoEquipo(Paso):
         super().__init__(contexto)
         self.chk_microfono = None
         self.chk_camara = None
-        self.avisos = []
+        self.aviso = None
         self._frases_aviso = tuple(
             frase for frase in (
                 permiso_windows.frase("microfono"),
@@ -67,7 +68,7 @@ class PasoEquipo(Paso):
         self.chk_camara = self._casilla(CAMARA, False)
         formulario.agregar_casillas(
             vs, (self.chk_microfono, self.chk_camara))
-        self._armar_avisos(vs)
+        self._armar_aviso(vs)
         self.panel.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
         self._pedir_nombre_microfono()
 
@@ -79,16 +80,18 @@ class PasoEquipo(Paso):
         casilla.SetValue(marcada)
         return casilla
 
-    def _armar_avisos(self, vs):
-        for frase in self._frases_aviso:
-            control = wx.TextCtrl(
-                self.panel, value=frase,
-                style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL,
-                name=frase)
-            nombre_accesible(control, frase)
-            control.SetMinSize((-1, 3 * control.GetCharHeight() + 8))
-            formulario.agregar_bloque(vs, control)
-            self.avisos.append(control)
+    def _armar_aviso(self, vs):
+        if not self._frases_aviso:
+            return
+        self.aviso = wx.TextCtrl(
+            self.panel, value="\n".join(self._frases_aviso),
+            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL,
+            name=self.estado)
+        nombre_accesible(self.aviso, self.estado)
+        renglones = RENGLONES_POR_AVISO * len(self._frases_aviso)
+        self.aviso.SetMinSize(
+            (-1, renglones * self.aviso.GetCharHeight() + 8))
+        formulario.agregar_bloque(vs, self.aviso)
 
     def _pedir_nombre_microfono(self):
         diagnostico.crear_hilo(
@@ -111,7 +114,8 @@ class PasoEquipo(Paso):
             if not casilla:
                 return
             marcada = casilla.GetValue()
-            texto = _(MICROFONO_NOMBRE).format(nombre=nombre)
+            texto = _(MICROFONO_NOMBRE).format(
+                nombre=nombre.replace("&", "&&"))
             casilla.SetLabel(texto)
             nombre_accesible(casilla, nombre_de_etiqueta(texto))
             casilla.SetValue(marcada)
@@ -123,7 +127,7 @@ class PasoEquipo(Paso):
             self.panel = None
             self.chk_microfono = None
             self.chk_camara = None
-            self.avisos = []
+            self.aviso = None
         evento.Skip()
 
     def guardar(self) -> bool:

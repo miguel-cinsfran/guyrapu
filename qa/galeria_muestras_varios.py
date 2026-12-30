@@ -187,7 +187,7 @@ def _dobles_equipo(datos):
 
     datos.pila.enter_context(mock.patch(
         "guyrapu.obs.dispositivo_windows.microfono_predeterminado",
-        return_value=""))
+        return_value="Micrófono (Realtek High Definition Audio)"))
     datos.pila.enter_context(mock.patch(
         "guyrapu.obs.permiso_windows.frase", return_value=""))
 

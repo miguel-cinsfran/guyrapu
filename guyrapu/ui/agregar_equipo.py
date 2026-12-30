@@ -60,14 +60,15 @@ def _agregar_microfono(ventana, config, espera, camara) -> None:
 
 def _listo(ventana, config, espera, camara, fuente, senal) -> None:
     gui_microfono.guardar_fuente(config, fuente)
-    aviso = gui_microfono.texto_de_medicion(senal)
+    aviso = gui_microfono.texto_de_medicion(senal) or _(
+        "El micrófono está en OBS, pero no se pudo comprobar si recibe "
+        "sonido.")
     if senal is False:
         _snd.reproducir("microfono_sin_senal")
         anunciar(aviso)
         espera.terminar(None)
     else:
-        if aviso:
-            anunciar(aviso)
+        anunciar(aviso)
         espera.terminar("listo")
     if camara:
         _pedir_camara(ventana)
