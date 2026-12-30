@@ -22146,6 +22146,28 @@ msgstr "OBS is already installed. The profiles will be created when you finish."
 msgid "Al terminar, Guyrapu instala OBS."
 msgstr "When you finish, Guyrapu installs OBS."
 
+#: guyrapu/ui/preparar_uso.py
+msgid "Cómo prefieres configurarlo"
+msgstr "How you want to set it up"
+
+#: guyrapu/ui/preparar_uso.py
+msgid "Re&comendada: Guyrapu elige por ti"
+msgstr "Re&commended: Guyrapu chooses for you"
+
+#: guyrapu/ui/preparar_uso.py
+msgid "Paso a &paso"
+msgstr "S&tep by step"
+
+#: guyrapu/ui/preparar_uso.py
+msgid "Solo se pregunta por tus cuentas y la voz. El resto lo verás en el resumen."
+msgstr ""
+"You are only asked about your accounts and the voice. You will see the rest"
+" in the summary."
+
+#: guyrapu/ui/preparar_uso.py
+msgid "Se pregunta cada cosa."
+msgstr "You are asked about everything."
+
 #: guyrapu/ui/banda_musica.py
 msgid "En pausa"
 msgstr "Paused"
