@@ -2215,6 +2215,10 @@ msgid "Mostrar avisos importantes también en un cuadro de mensaje"
 msgstr "Also show important notices in a message box"
 
 #: guyrapu/core/ajustes_categorias/general.py
+msgid "Mostrar los avisos en pantalla"
+msgstr "Show notifications on screen"
+
+#: guyrapu/core/ajustes_categorias/general.py
 msgid "Buscar actualizaciones al iniciar"
 msgstr "Check for updates at startup"
 
@@ -3804,11 +3808,11 @@ msgstr "Lower voice speed"
 msgid "Subir velocidad de la voz"
 msgstr "Raise voice speed"
 
-#: guyrapu/core/registro_atajos.py
+#: guyrapu/core/registro_atajos.py guyrapu/ui/riel_voz.py
 msgid "Bajar volumen de la voz"
 msgstr "Lower voice volume"
 
-#: guyrapu/core/registro_atajos.py
+#: guyrapu/core/registro_atajos.py guyrapu/ui/riel_voz.py
 msgid "Subir volumen de la voz"
 msgstr "Raise voice volume"
 
@@ -3820,7 +3824,7 @@ msgstr "Lower voice pitch"
 msgid "Subir tono de la voz"
 msgstr "Raise voice pitch"
 
-#: guyrapu/core/registro_atajos.py
+#: guyrapu/core/registro_atajos.py guyrapu/ui/riel_voz.py
 msgid "Silenciar lectura"
 msgstr "Mute reading"
 
@@ -10377,7 +10381,7 @@ msgid "No se pudo cargar el vídeo"
 msgstr "Could not load the video"
 
 #. Traductores: botón de pausa y reproducción.
-#: guyrapu/player/reproductor.py
+#: guyrapu/player/reproductor.py guyrapu/ui/riel_voz.py
 msgid "Pausar"
 msgstr "Pause"
 
@@ -19174,6 +19178,10 @@ msgstr "&Language:"
 #: guyrapu/ui/preferencias_general.py
 msgid "Mostrar a&visos importantes también en un cuadro de mensaje"
 msgstr "Also show important &notices in a message box"
+
+#: guyrapu/ui/preferencias_general.py
+msgid "Mostrar los avisos &en pantalla"
+msgstr "Show noti&fications on screen"
 
 #: guyrapu/ui/preferencias_general.py
 msgid "Buscar &actualizaciones al iniciar"
