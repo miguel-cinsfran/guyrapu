@@ -5,6 +5,7 @@
 import tempfile
 import threading
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -167,6 +168,11 @@ class GestorConCapas(GestorFalso):
             return {}
         destino.append(origen[indice])
         return {"sceneItemId": len(destino)}
+
+    def redimensionar(self, escena, ancho, alto, *, fuente=""):
+        super().redimensionar(escena, ancho, alto, fuente=fuente)
+        self.snap_nuevo = replace(self.snap, ancho=ancho, alto=alto)
+        self.snap = self.snap_nuevo
 
     def mover_capa(self, escena, movimiento, parada=None, *, fuente=""):
         self._llamar("mover_capa", (escena, movimiento), {"fuente": fuente})
