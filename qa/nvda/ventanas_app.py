@@ -210,9 +210,9 @@ VENTANAS = (
         # El foco cae en la edición interna del combo y NVDA no le pone nombre.
         "primero": "",
         "acciones": (
-            [{"control": "Formato:", "gesto": "downArrow"}]
+            [{"control": "Formato", "gesto": "downArrow"}]
             * _FLECHAS_A_FLAC
-            + [{"control": "Formato:", "gesto": "tab",
+            + [{"control": "Formato", "gesto": "tab",
                 "espera": etiquetas_de_calidad("flac")[0]}]
         ),
     },
