@@ -2441,8 +2441,8 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         self.clave_guardada = "clave"
         dialogo = self._dialogo()
         self.assertEqual(self._orden_de_tab(dialogo), [
-            "ProveedorIA", "EstadoClaveIA", "NuevaClaveIA",
-            "BorrarClaveIA", "Comprobar clave", "ModeloIA",
+            "Proveedor", "EstadoClaveIA", "NuevaClaveIA",
+            "BorrarClaveIA", "Comprobar clave", "Modelo",
             "ActualizarModelosIA", "OtroModeloIA", "PreguntaIA",
             "RestablecerPreguntaIA", "LargoIA", "TiempoIA", "DecirAnalizandoIA",
         ])
@@ -2453,8 +2453,8 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         boton = dialogo.pagina_ia.ia_clave.btn_nueva
         boton.GetEventHandler().ProcessEvent(self._evento_boton(boton))
         self.assertEqual(self._orden_de_tab(dialogo), [
-            "ProveedorIA", "ClaveIA", "GuardarClaveIA",
-            "BorrarClaveIA", "Comprobar clave", "ModeloIA",
+            "Proveedor", "ClaveIA", "GuardarClaveIA",
+            "BorrarClaveIA", "Comprobar clave", "Modelo",
             "ActualizarModelosIA", "OtroModeloIA", "PreguntaIA",
             "RestablecerPreguntaIA", "LargoIA", "TiempoIA", "DecirAnalizandoIA",
         ])
@@ -3190,8 +3190,8 @@ class TestPaginaInteligenciaArtificialSoloLectura(unittest.TestCase):
     def test_orden_de_tab_sin_clave_guardada(self):
         dialogo = self.dialogo
         self.assertEqual(self._orden_de_tab(dialogo), [
-            "ProveedorIA", "ClaveIA", "GuardarClaveIA",
-            "Comprobar clave", "ModeloIA", "ActualizarModelosIA",
+            "Proveedor", "ClaveIA", "GuardarClaveIA",
+            "Comprobar clave", "Modelo", "ActualizarModelosIA",
             "OtroModeloIA", "PreguntaIA", "RestablecerPreguntaIA",
             "LargoIA", "TiempoIA", "DecirAnalizandoIA",
         ])
