@@ -23,6 +23,9 @@ CONFIGURACION = {
     "limpiar_emojis": True,
     "eliminar_urls": True,
     "guy_sonidos": "todo",
+    "sonido_inicio": True,
+    "guy_mostrar": True,
+    "tamanio_fuente_chat": 12,
     "preparacion": "hecha",
 }
 VERSION_NUEVA = "99.0.0"
@@ -149,11 +152,12 @@ VENTANAS = (
         "preparar", "Ayuda > Asistente de configuración inicial…",
         "Asistente de configuración inicial", "Para qué lo usas",
         ESTADO_PREPARAR, SOLTAR_PREPARAR, (
-            {"control": "Siguiente", "espera": "Paso 2 de 6"},
-            {"control": "Siguiente", "espera": "Paso 3 de 6"},
-            {"control": "Siguiente", "espera": "Paso 4 de 6"},
-            {"control": "Siguiente", "espera": "Paso 5 de 6"},
-            {"control": "Omitir", "espera": "Paso 6 de 6"},
+            {"control": "Siguiente", "espera": "Paso 2 de 7"},
+            {"control": "Siguiente", "espera": "Paso 3 de 7"},
+            {"control": "Siguiente", "espera": "Paso 4 de 7"},
+            {"control": "Siguiente", "espera": "Paso 5 de 7"},
+            {"control": "Siguiente", "espera": "Paso 6 de 7"},
+            {"control": "Omitir", "espera": "Paso 7 de 7"},
             {"gesto": "escape", "espera": ESPERA_PRINCIPAL,
              "cierra": True},
         )),

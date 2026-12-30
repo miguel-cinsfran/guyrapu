@@ -94,7 +94,8 @@ class TestPrepararAspecto(BasePreparar):
                                         self.assertLessEqual(
                                             rect.y + rect.height,
                                             superficie.y + superficie.height)
-                self.assertEqual(visitados, {"uso", "voz", "lectura", "ia"})
+                self.assertEqual(visitados,
+                                 {"uso", "voz", "lectura", "aspecto", "ia"})
 
     def test_ninguna_casilla_ni_opcion_mide_menos_que_su_ancho_mejor(self):
         for codigo, _contexto in IDIOMAS:
@@ -233,7 +234,8 @@ class TestPrepararAspecto(BasePreparar):
         try:
             self.assertEqual(
                 [paso.id for paso in ventana.pasos],
-                ["uso", "cuentas", "voz", "lectura", "ia", "final"])
+                ["uso", "cuentas", "voz", "lectura", "aspecto", "ia",
+                 "final"])
             pie = ventana.btn_siguiente.GetScreenRect().top
             for indice, paso in enumerate(ventana.pasos):
                 with self.subTest(idioma=codigo, paso=paso.id):

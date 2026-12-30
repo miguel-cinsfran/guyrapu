@@ -47,6 +47,13 @@ class TestAsistenteAvance(unittest.TestCase):
             self.ruta, "cuentas"))
         self.assertEqual(asistente_avance.leer(self.ruta).paso, "cuentas")
 
+    def test_aspecto_es_un_paso_que_se_puede_retomar(self):
+        self.ruta.write_text("[ui]\n", encoding="utf-8")
+        self.assertIn("aspecto", asistente_avance.IDS_PASOS)
+        self.assertTrue(asistente_avance.guardar_paso(
+            self.ruta, "aspecto"))
+        self.assertEqual(asistente_avance.leer(self.ruta).paso, "aspecto")
+
     def test_valores_desconocidos_valen_como_vacio(self):
         self.ruta.write_text(
             "[ui]\nasistente_paso = inventado\nasistente_uso = raro\n",

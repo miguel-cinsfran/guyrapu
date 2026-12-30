@@ -20,9 +20,10 @@ from guyrapu.core import config, primera_vez
 from guyrapu.core.idioma import N_
 from guyrapu.mcp import clientes_equipo
 from guyrapu.ui import (formulario, gui_aplicar_preferencias,
-                        pagina_declarada, preparar_cuentas, preparar_final,
-                        preparar_ia, preparar_lectura, preparar_pasos,
-                        preparar_uso, preparar_ventana, preparar_voz)
+                        pagina_declarada, preparar_aspecto,
+                        preparar_cuentas, preparar_final, preparar_ia,
+                        preparar_lectura, preparar_pasos, preparar_uso,
+                        preparar_ventana, preparar_voz)
 from guyrapu.voice import motores
 from guyrapu.youtube import credenciales
 from tests.letras_acceso import ingles
@@ -54,8 +55,15 @@ TAB_ESPERADO = {
          "Omitir emojis en la lista y al leer"],
         ["CheckBox", "Omitir en&laces al leer",
          "Omitir enlaces al leer"],
-        ["CheckBox", "&Guy suena por su cuenta de vez en cuando",
+    ],
+    "aspecto": [
+        ["Choice", "", "Tema de sonido"],
+        ["CheckBox", "Reproducir sonido de &inicio",
+         "Reproducir sonido de inicio"],
+        ["CheckBox", "&Mostrar a Guy", "Mostrar a Guy"],
+        ["CheckBox", "G&uy suena por su cuenta de vez en cuando",
          "Guy suena por su cuenta de vez en cuando"],
+        ["ContadorAccesible", "", "Tamaño de letra del chat"],
     ],
     "ia": [
         ["CheckBox",
@@ -182,16 +190,17 @@ class TestPasoBase(BasePreparar):
                 self.assertNotIn("boton", vars(clase))
         for clase in (preparar_uso.PasoUso, preparar_cuentas.PasoCuentas,
                       preparar_voz.PasoVoz, preparar_lectura.PasoLectura,
-                      preparar_final.PasoFinal):
+                      preparar_aspecto.PasoAspecto, preparar_final.PasoFinal):
             self.assertNotIn("corresponde", vars(clase))
         for clase in (preparar_uso.PasoUso, preparar_voz.PasoVoz,
-                      preparar_lectura.PasoLectura, preparar_ia.PasoIA,
-                      preparar_final.PasoFinal):
+                      preparar_lectura.PasoLectura, preparar_aspecto.PasoAspecto,
+                      preparar_ia.PasoIA, preparar_final.PasoFinal):
             self.assertNotIn("omitido_cuenta", vars(clase))
         self.assertIn("corresponde", vars(preparar_ia.PasoIA))
         self.assertIn("omitido_cuenta", vars(preparar_cuentas.PasoCuentas))
         for clase in (preparar_uso.PasoUso, preparar_voz.PasoVoz,
-                      preparar_lectura.PasoLectura, preparar_ia.PasoIA):
+                      preparar_lectura.PasoLectura, preparar_aspecto.PasoAspecto,
+                      preparar_ia.PasoIA):
             self.assertIn("guardar", vars(clase))
         for clase in (preparar_uso.PasoUso, preparar_cuentas.PasoCuentas,
                       preparar_final.PasoFinal):
@@ -262,6 +271,20 @@ class TestPasoBase(BasePreparar):
             [(fila.seccion, fila.clave)
              for fila in preparar_ia.CONTROLES_IA],
             [("mcp", "activo")])
+        self.assertEqual(
+            [fila.atributo for fila in preparar_aspecto.CONTROLES_ASPECTO],
+            ["chk_sonido_inicio", "chk_guy_mostrar", "chk_guy",
+             "sp_fuente"])
+        for fila in preparar_aspecto.CONTROLES_ASPECTO:
+            self.assertIsInstance(fila, pagina_declarada.ControlDeclarado)
+        self.assertEqual(
+            [fila.tipo for fila in preparar_aspecto.CONTROLES_ASPECTO],
+            ["casilla", "casilla", "casilla", "contador"])
+        self.assertEqual(
+            [(fila.seccion, fila.clave)
+             for fila in preparar_aspecto.CONTROLES_ASPECTO],
+            [("ui", "sonido_inicio"), ("guy", "mostrar"),
+             ("guy", "sonidos"), ("ui", "tamanio_fuente_chat")])
 
 
 if __name__ == "__main__":

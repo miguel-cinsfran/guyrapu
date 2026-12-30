@@ -20,7 +20,6 @@ FRASE = N_("Se puede cambiar cuando quieras en Preferencias, Lectura.")
 ETIQUETA_NOMBRE = N_("A&nunciar nombre de quien escribe")
 ETIQUETA_EMOJIS = N_("Omitir &emojis en la lista y al leer")
 ETIQUETA_ENLACES = N_("Omitir en&laces al leer")
-ETIQUETA_GUY = N_("&Guy suena por su cuenta de vez en cuando")
 
 CONTROLES_LECTURA = (
     ControlDeclarado("chk_emojis", "texto", "limpiar_emojis",
@@ -42,13 +41,9 @@ class PasoLectura(Paso):
         self.chk_nombre = None
         self.chk_emojis = None
         self.chk_enlaces = None
-        self.chk_guy = None
         self._formato_actual = ""
         self._formato_inicial = False
         self._formato_tocado = False
-        self._guy_actual = ""
-        self._guy_inicial = False
-        self._guy_tocado = False
 
     def _casilla(self, etiqueta: str) -> wx.CheckBox:
         texto = _(etiqueta)
@@ -59,7 +54,6 @@ class PasoLectura(Paso):
 
     def _armar(self, vs):
         self._formato_tocado = False
-        self._guy_tocado = False
 
         self._formato_actual = str(
             self.leer("lectura", "formato_prefijo") or "")
@@ -76,18 +70,8 @@ class PasoLectura(Paso):
         self.chk_enlaces.SetValue(
             bool(self.leer("texto", "eliminar_urls")))
 
-        self._guy_actual = str(self.leer("guy", "sonidos") or "")
-        self._guy_inicial = self._guy_actual == "todo"
-        self.chk_guy = self._casilla(ETIQUETA_GUY)
-        self.chk_guy.SetValue(self._guy_inicial)
-        self.chk_guy.Bind(wx.EVT_CHECKBOX, self._al_tocar_guy)
-        formulario.agregar_casillas(vs, (self.chk_guy,))
-
     def _al_tocar_formato(self, evento=None):
         self._formato_tocado = True
-
-    def _al_tocar_guy(self, evento=None):
-        self._guy_tocado = True
 
     def guardar(self) -> bool:
         from guyrapu.ui import preparar_pasos
@@ -114,12 +98,4 @@ class PasoLectura(Paso):
                     self.frame, fila.seccion, fila.clave,
                     "true" if casilla.GetValue() else "false"):
                 return False
-
-        if (self._guy_tocado
-                or self.chk_guy.GetValue() != self._guy_inicial):
-            deseado = "todo" if self.chk_guy.GetValue() else "al_tocar"
-            if deseado != self._guy_actual:
-                if not preparar_pasos.guardar_cambio(
-                        self.frame, "guy", "sonidos", deseado):
-                    return False
         return True

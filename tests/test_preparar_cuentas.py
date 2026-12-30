@@ -165,7 +165,8 @@ class TestPrepararCuentas(unittest.TestCase):
             self):
         ventana = self._ventana()
         self.assertEqual([paso.id for paso in ventana.pasos],
-                         ["uso", "cuentas", "voz", "lectura", "final"])
+                         ["uso", "cuentas", "voz", "lectura", "aspecto",
+                          "final"])
         vistos = []
         self.anunciar.side_effect = (
             lambda texto: vistos.append((texto, wx.Window.FindFocus())))
@@ -177,11 +178,11 @@ class TestPrepararCuentas(unittest.TestCase):
         self.assertEqual(paso.titulo, "Inicia sesión en tus cuentas")
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 2 de 5, Cuentas. Asistente de configuración inicial")
+            "Paso 2 de 6, Cuentas. Asistente de configuración inicial")
         texto, foco = vistos[-1]
         self.assertEqual(
             texto,
-            "Paso 2 de 5. Inicia sesión en tus cuentas. Sirve para escribir "
+            "Paso 2 de 6. Inicia sesión en tus cuentas. Sirve para escribir "
             "y moderar en el chat. Para escuchar un directo no hace falta.")
         self.assertIs(foco, paso.btn_youtube)
 

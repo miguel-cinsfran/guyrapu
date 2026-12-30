@@ -7,8 +7,9 @@ from __future__ import annotations
 import wx
 
 from guyrapu.capture import tiktok_sesion
+from guyrapu.core import config as cfg
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import formulario
+from guyrapu.ui import formulario, tema_de_sonido
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preparar_paso import Paso
 from guyrapu.youtube import credenciales
@@ -121,6 +122,9 @@ class PasoFinal(Paso):
             _("Omitir enlaces al leer: {valor}").format(
                 valor=self._si_no(bool(self.leer(
                     "texto", "eliminar_urls")))),
+            _("Tema de sonido: {tema}").format(
+                tema=tema_de_sonido.nombre_visible_tema(
+                    cfg.tema_sonido_actual())),
             _("Guy suena por su cuenta de vez en cuando: {valor}").format(
                 valor=self._si_no(str(self.leer(
                     "guy", "sonidos")) == "todo")),

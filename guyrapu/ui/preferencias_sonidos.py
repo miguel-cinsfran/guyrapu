@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Página Sonidos del diálogo de Preferencias.
 
-Dueña de su estado: el tema elegido, la lista de casillas y el conjunto
-inicial de silenciados. El diálogo solo la construye y le pide `guardar()`.
-Cada fila es un evento de `eventos_sonido.CATALOGO` con su nombre llano y
-su familia; destildar lo calla al guardar, sin reiniciar.
+Dueña de su lista de casillas y del conjunto inicial de silenciados. El tema
+de sonido vive en `tema_de_sonido.TemaDeSonido`. El diálogo solo la construye
+y le pide `guardar()`. Cada fila es un evento de `eventos_sonido.CATALOGO`
+con su nombre llano y su familia; destildar lo calla al guardar, sin reiniciar.
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ import wx
 from guyrapu.core import archivos
 from guyrapu.core import diagnostico
 from guyrapu.core import paths
-from guyrapu.core import config as cfg
 from guyrapu.core import sonidos_tema
 from guyrapu.core.eventos_sonido import CATALOGO, FAMILIAS, NOMBRES
 from guyrapu.core.idioma import N_, _
@@ -26,8 +25,9 @@ from guyrapu.core.sonidos_ini import con_silenciados, silenciados
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.preferencias_comun import crear_panel, fila_label
-from guyrapu.ui.tema import _T, _pintar, _tc
+from guyrapu.ui.preferencias_comun import crear_panel
+from guyrapu.ui.tema import _T, _pintar
+from guyrapu.ui.tema_de_sonido import TemaDeSonido
 from guyrapu.voice import sound_player as _snd
 
 logger = diagnostico.obtener_logger(__name__)
@@ -70,18 +70,6 @@ def _ruta_evento(evento: str, tema: str) -> Path:
         paths.carpeta_sonidos() / "themes" / tema, evento)
 
 
-def _nombre_visible_tema(tema: str) -> str:
-    """Nombre que muestra el combinado: traducido el predeterminado y
-    con mayúscula inicial cualquier otro."""
-    if tema == "default":
-        # Traductores: nombre visible del tema de sonido predeterminado.
-        return _("Predeterminado")
-    if tema == "suave":
-        # Traductores: nombre visible del tema de sonido suave.
-        return _("Suave")
-    return tema[:1].upper() + tema[1:]
-
-
 class PaginaSonidos:
     """Tema de sonido y lista con casilla, oír el elegido y guardar."""
 
@@ -90,16 +78,18 @@ class PaginaSonidos:
         self._lista = None
         self._pieza = None
         self._btn_oir = None
-        self.cho_tema = None
-        self._temas = []
-        self._tema_inicial = ""
+        self._tema = TemaDeSonido()
         self._inicial = set()
         self._eventos_visibles = []
+
+    @property
+    def cho_tema(self):
+        return self._tema.cho_tema
 
     def construir(self, libro) -> wx.ScrolledWindow:
         self._panel = crear_panel(libro, "PagSonidos")
         vs = wx.BoxSizer(wx.VERTICAL)
-        self._crear_tema(vs)
+        self._tema.crear(self._panel, vs)
         rotulo = wx.StaticText(self._panel, label=_("&Sonidos:"))
         self._crear_lista(vs, rotulo)
         self._btn_oir = wx.Button(
@@ -112,39 +102,9 @@ class PaginaSonidos:
         self._cargar_filas()
         return self._panel
 
-    def _crear_tema(self, vs):
-        rotulo = fila_label(self._panel, _("&Tema de sonido:"))
-        temas = cfg.listar_temas_sonido()
-        self._temas = temas
-        visibles = [_nombre_visible_tema(t) for t in temas]
-        self.cho_tema = wx.Choice(self._panel, choices=visibles,
-                                   name=_("Tema de sonido"))
-        _tc(self.cho_tema)
-        actual = cfg.tema_sonido_actual()
-        self._tema_inicial = actual
-        self.cho_tema.SetSelection(temas.index(actual) if actual in temas else 0)
-        self.cho_tema.Bind(wx.EVT_CHOICE, self._on_muestra_tema)
-        formulario.agregar_fila(vs, rotulo, self.cho_tema)
-
-    def _tema_elegido(self) -> str:
-        indice = self.cho_tema.GetSelection()
-        if 0 <= indice < len(self._temas):
-            return self._temas[indice]
-        return cfg.tema_sonido_actual()
-
     def tema_cambiado(self) -> bool:
         """Si el combinado difiere del tema guardado en sounds.ini."""
-        return self._tema_elegido() != self._tema_inicial
-
-    def _on_muestra_tema(self, event):
-        """Suena la muestra del tema elegido sin cambiar el tema activo."""
-        try:
-            tema = self._tema_elegido()
-            if tema:
-                _snd.reproducir_archivo(cfg.ruta_muestra_tema(tema))
-        except Exception as exc:
-            logger.warning("Sonidos: no se pudo oír la muestra: %s", exc)
-        event.Skip()
+        return self._tema.cambio()
 
     def _crear_lista(self, vs, rotulo):
         self._lista = wx.ListCtrl(
@@ -206,7 +166,7 @@ class PaginaSonidos:
         try:
             _snd.reproducir_archivo(
                 _ruta_evento(self._eventos_visibles[indice],
-                             self._tema_elegido()))
+                             self._tema.elegido()))
         except Exception as exc:
             logger.warning("Sonidos: no se pudo oír: %s", exc)
 
@@ -214,19 +174,17 @@ class PaginaSonidos:
         """Escribe el tema y los callados en sounds.ini y recarga una sola
         vez. Sin cambios no escribe. Un fallo de escritura se registra y
         devuelve False."""
-        tema = self._tema_elegido()
-        tema_cambio = tema != self._tema_inicial
+        tema_cambio = self._tema.cambio()
         callados = self._marcados()
         callados_cambio = callados != self._inicial
         if not tema_cambio and not callados_cambio:
             return True
         ruta = paths.sounds_ini()
-        if tema_cambio and not cfg.guardar_opcion(ruta, "sonidos", "tema", tema):
+        if tema_cambio and not self._tema.guardar():
             return False
         if callados_cambio and not self._guardar_callados(ruta, callados):
             return False
-        self._recargar()
-        self._tema_inicial = tema
+        self._tema.recargar()
         self._inicial = callados
         return True
 
@@ -246,9 +204,3 @@ class PaginaSonidos:
             logger.warning("Sonidos: no se pudo escribir %s: %s", ruta, exc)
             return False
         return True
-
-    def _recargar(self):
-        try:
-            _snd.cargar(cfg.cargar_sonidos())
-        except Exception as exc:
-            logger.warning("recargar sonidos: %s", exc)

@@ -64,10 +64,10 @@ class TestEtiquetasDeTablas(unittest.TestCase):
                         visibles)
 
     def test_tema_suave_sale_marcado(self):
-        from guyrapu.ui import preferencias_sonidos
+        from guyrapu.ui import tema_de_sonido
 
         self.assertTrue(
-            preferencias_sonidos._nombre_visible_tema("suave").startswith("[¡"))
+            tema_de_sonido.nombre_visible_tema("suave").startswith("[¡"))
 
 
 class TestNombreReservado(unittest.TestCase):

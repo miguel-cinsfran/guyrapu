@@ -47,10 +47,11 @@ def guardar_cambio(frame, seccion: str, clave: str, texto: str) -> bool:
     return True
 
 
-from guyrapu.ui import (preparar_cuentas, preparar_final,  # noqa: E402
-                        preparar_ia, preparar_lectura, preparar_uso,
-                        preparar_voz)
+from guyrapu.ui import (preparar_aspecto, preparar_cuentas,  # noqa: E402
+                        preparar_final, preparar_ia, preparar_lectura,
+                        preparar_uso, preparar_voz)
 
 PASOS = (preparar_uso.PasoUso, preparar_cuentas.PasoCuentas,
          preparar_voz.PasoVoz, preparar_lectura.PasoLectura,
-         preparar_ia.PasoIA, preparar_final.PasoFinal)
+         preparar_aspecto.PasoAspecto, preparar_ia.PasoIA,
+         preparar_final.PasoFinal)

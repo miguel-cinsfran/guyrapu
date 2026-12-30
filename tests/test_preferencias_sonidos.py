@@ -15,7 +15,8 @@ import wx
 from guyrapu.core import config
 from guyrapu.core import paths
 from guyrapu.core.eventos_sonido import EVENTOS
-from guyrapu.ui import filas_ajuste, formulario, preferencias_sonidos
+from guyrapu.ui import (filas_ajuste, formulario, preferencias_sonidos,
+                        tema_de_sonido)
 from guyrapu.ui.preferencias_sonidos import PaginaSonidos
 from guyrapu.ui.tema import _T
 from guyrapu.voice import motores
@@ -43,9 +44,9 @@ class TestPaginaSonidos(unittest.TestCase):
         self.panel = self.pagina.construir(self.libro)
 
     def _pagina_con_temas(self, temas, actual):
-        with mock.patch.object(preferencias_sonidos.cfg,
+        with mock.patch.object(tema_de_sonido.cfg,
                                "listar_temas_sonido", return_value=temas), \
-                mock.patch.object(preferencias_sonidos.cfg,
+                mock.patch.object(tema_de_sonido.cfg,
                                   "tema_sonido_actual", return_value=actual):
             libro = wx.Notebook(wx.Frame(None), name="LibroPruebaTema")
             self.addCleanup(libro.GetParent().Destroy)
@@ -60,8 +61,8 @@ class TestPaginaSonidos(unittest.TestCase):
 
     def test_destildar_y_guardar_escribe_la_linea_vacia_y_recarga(self):
         self.pagina._lista.CheckItem(0, False)
-        with mock.patch.object(preferencias_sonidos._snd, "cargar") as cargar, \
-                mock.patch.object(preferencias_sonidos.cfg, "cargar_sonidos",
+        with mock.patch.object(tema_de_sonido._snd, "cargar") as cargar, \
+                mock.patch.object(tema_de_sonido.cfg, "cargar_sonidos",
                                    return_value={"eventos": {}}) as fabrica:
             self.assertTrue(self.pagina.guardar())
             fabrica.assert_called_once_with()
@@ -183,7 +184,7 @@ class TestPaginaSonidos(unittest.TestCase):
         indice = self.pagina._eventos_visibles.index("chat_cortado")
         self.pagina._lista.CheckItem(indice, False)
         with mock.patch.object(preferencias_sonidos._snd, "cargar"), \
-                mock.patch.object(preferencias_sonidos.cfg, "cargar_sonidos",
+                mock.patch.object(tema_de_sonido.cfg, "cargar_sonidos",
                                    return_value={"eventos": {}}):
             self.assertTrue(self.pagina.guardar())
         texto = self.ruta.read_text(encoding="utf-8")
@@ -199,7 +200,8 @@ class TestPaginaSonidos(unittest.TestCase):
                 mock.patch.object(preferencias_sonidos._snd,
                                   "reproducir_archivo") as oir:
             self.pagina._on_oir(None)
-        ruta.assert_called_once_with("chat_cortado", self.pagina._tema_elegido())
+        ruta.assert_called_once_with("chat_cortado",
+                                     self.pagina._tema.elegido())
         oir.assert_called_once_with(Path("elegido.wav"))
 
     def test_nombres_y_familias_pasan_por_traduccion(self):
@@ -224,26 +226,6 @@ class TestPaginaSonidos(unittest.TestCase):
             ruta = str(oir.call_args.args[0])
         archivo = eventos_sonido.SONIDOS.get(EVENTOS[0], EVENTOS[0])
         self.assertTrue(ruta.endswith(f"{archivo}.wav"))
-
-    def test_cambiar_tema_suena_muestra_sin_guardar(self):
-        from guyrapu.core import config as cfg
-        pagina = PaginaSonidos()
-        pagina.cho_tema = mock.Mock()
-        pagina._temas = ["default", "suave"]
-        pagina.cho_tema.GetSelection.return_value = 1
-        evento = mock.Mock()
-        esperada = cfg.ruta_muestra_tema("suave")
-        with mock.patch.object(preferencias_sonidos._snd,
-                               "reproducir_archivo") as sonar, \
-                mock.patch.object(preferencias_sonidos.cfg,
-                                  "guardar_opcion") as guardar, \
-                mock.patch.object(preferencias_sonidos.cfg,
-                                  "cargar_sonidos") as recarga:
-            pagina._on_muestra_tema(evento)
-        sonar.assert_called_once_with(esperada)
-        guardar.assert_not_called()
-        recarga.assert_not_called()
-        evento.Skip.assert_called_once_with()
 
     def test_elegir_tema_en_control_suena_muestra(self):
         from guyrapu.core import config as cfg
@@ -289,7 +271,7 @@ class TestPaginaSonidos(unittest.TestCase):
         pagina.cho_tema.SetStringSelection("Suave")
         pagina._lista.CheckItem(0, False)
         with mock.patch.object(preferencias_sonidos._snd, "cargar") as cargar, \
-                mock.patch.object(preferencias_sonidos.cfg, "cargar_sonidos",
+                mock.patch.object(tema_de_sonido.cfg, "cargar_sonidos",
                                    return_value={"eventos": {}}) as fabrica:
             self.assertTrue(pagina.guardar())
         fabrica.assert_called_once_with()
@@ -301,8 +283,8 @@ class TestPaginaSonidos(unittest.TestCase):
     def test_elegir_suave_guarda_la_carpeta_en_minuscula(self):
         pagina = self._pagina_con_temas(["default", "suave"], "default")
         pagina.cho_tema.SetStringSelection("Suave")
-        with mock.patch.object(preferencias_sonidos._snd, "cargar") as cargar, \
-                mock.patch.object(preferencias_sonidos.cfg, "cargar_sonidos",
+        with mock.patch.object(tema_de_sonido._snd, "cargar") as cargar, \
+                mock.patch.object(tema_de_sonido.cfg, "cargar_sonidos",
                                    return_value={"eventos": {}}) as fabrica:
             self.assertTrue(pagina.guardar())
         fabrica.assert_called_once_with()
@@ -341,7 +323,7 @@ class TestPaginaSonidos(unittest.TestCase):
             pagina = PaginaSonidos()
             panel = pagina.construir(libro)
             # Los nombres de los temas son datos de afuera, como los de las voces.
-            temas = preferencias_sonidos.cfg.listar_temas_sonido()
+            temas = tema_de_sonido.cfg.listar_temas_sonido()
             visibles = [t[:1].upper() + t[1:] for t in temas if t != "default"]
             sin_marcar = textos_sin_marcar(panel, propios=temas + visibles)
 

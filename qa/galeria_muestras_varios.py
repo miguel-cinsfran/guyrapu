@@ -200,7 +200,8 @@ def _preparar_paso(datos, paso_id):
         "velocidad_voz": 50, "volumen": 1.0, "tono": 50,
         "formato_prefijo": "nombre_mensaje", "limpiar_emojis": True,
         "eliminar_urls": True, "guy_sonidos": "todo",
-        "preparacion": "hecha",
+        "sonido_inicio": True, "guy_mostrar": True,
+        "tamanio_fuente_chat": 12, "preparacion": "hecha",
     }
     marco = SimpleNamespace(_config=configuracion, txt_url=mock.Mock())
     datos.pila.enter_context(mock.patch.object(
@@ -240,6 +241,8 @@ _registrar("preparar_voz", "VentanaPreparar", "paso_voz",
            lambda datos: _preparar_paso(datos, "voz"))
 _registrar("preparar_lectura", "VentanaPreparar", "paso_lectura",
            lambda datos: _preparar_paso(datos, "lectura"))
+_registrar("preparar_aspecto", "VentanaPreparar", "paso_aspecto",
+           lambda datos: _preparar_paso(datos, "aspecto"))
 _registrar("preparar_ia", "VentanaPreparar", "paso_ia", _preparar_ia)
 _registrar("preparar_uso", "VentanaPreparar", "paso_uso",
            lambda datos: _preparar_paso(datos, "uso"))
