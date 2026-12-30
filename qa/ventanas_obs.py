@@ -12,6 +12,7 @@ funciones del banco que necesita y se limita a ordenar las llamadas.
 
 from __future__ import annotations
 
+import subprocess
 import time
 
 SEGUNDOS_CARGA_OBS = 90.0
@@ -139,6 +140,18 @@ def esperar_habilitado(app, faltan_habilitados, nombre: str, segundos: float,
 def _pestana_actual(app) -> int:
     datos = app.pedir("pestanas", ventana=TITULO_VENTANA).get("datos", {})
     return int(datos.get("actual", -1))
+
+
+def obs_abierto() -> bool:
+    """¿Hay un proceso `obs64.exe` corriendo? Falso ante cualquier error."""
+    try:
+        r = subprocess.run(
+            ["tasklist", "/FI", "IMAGENAME eq obs64.exe", "/NH"],
+            capture_output=True, text=True, timeout=10,
+            creationflags=subprocess.CREATE_NO_WINDOW)
+        return "obs64.exe" in (r.stdout or "").lower()
+    except Exception:
+        return False
 
 
 def _abrir_panel(app, res) -> bool:

@@ -24,6 +24,7 @@ from encuadre_imagenes import (  # noqa: E402
     Alternador, variantes_foto, variantes_gris,
 )
 import ventanas_obs  # noqa: E402
+from ventanas_obs import obs_abierto  # noqa: E402
 
 def escenario_restream(app: Aplicacion, args, res: Resultado):
     """La ventana de Restream: la pestaña que abre sola y la de destinos.
@@ -40,18 +41,6 @@ def escenario_restream(app: Aplicacion, args, res: Resultado):
     auditar_dialogo(app, res, "Transmisión > Restream…", "Restream",
                     vueltas_tab=12, esperados=destinos,
                     esperados_en_tab=destinos, pestana="Destinos")
-
-
-def obs_abierto() -> bool:
-    """¿Hay un proceso `obs64.exe` corriendo? Falso ante cualquier error."""
-    try:
-        r = subprocess.run(
-            ["tasklist", "/FI", "IMAGENAME eq obs64.exe", "/NH"],
-            capture_output=True, text=True, timeout=10,
-            creationflags=subprocess.CREATE_NO_WINDOW)
-        return "obs64.exe" in (r.stdout or "").lower()
-    except Exception:
-        return False
 
 
 def limpiar_sentinel_obs() -> int:
