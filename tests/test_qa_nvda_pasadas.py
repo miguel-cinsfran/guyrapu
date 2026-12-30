@@ -20,9 +20,11 @@ class TestPasadas(unittest.TestCase):
 
     def _correr(self, args, efectos, lineas_iniciales=()):
         vistos = []
+        self.compartidas = []
 
         def pasada(_cliente, args_pasada, lineas, revisar=None, resultado=None,
-                   perdonar=True):
+                   perdonar=True, compartir=True):
+            self.compartidas.append(compartir)
             vistos.append(list(args_pasada.ventana))
             efecto = efectos[len(vistos) - 1]
             resultado.setdefault("recorridas", set()).update(
@@ -98,6 +100,15 @@ class TestPasadas(unittest.TestCase):
         self.assertEqual(candidatas, {"a": "primera\n"})
         self.assertFalse(any("dos lecturas distintas" in linea
                              for linea in lineas))
+
+    def test_la_relectura_no_comparte_ventana_entre_paginas(self):
+        self._correr(
+            self._args(ventana=["a", "b"], confirmar=True),
+            [{"recorridas": ("a", "b"), "diferentes": ("a", "b"),
+              "lecturas": {"a": "1", "b": "1"}},
+             {"recorridas": ("a", "b"),
+              "lecturas": {"a": "1", "b": "1"}}])
+        self.assertEqual(self.compartidas, [True, False])
 
     def test_dos_lecturas_distintas_quitan_la_candidata_y_lo_dicen(self):
         vistos, lineas, candidatas = self._correr(

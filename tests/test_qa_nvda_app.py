@@ -1722,7 +1722,8 @@ class TestReutilizacionDeVentana(unittest.TestCase):
         return next(entrada for entrada in ventanas_app.VENTANAS
                     if entrada["nombre"] == nombre)
 
-    def _recorrer(self, entradas, conducta=None, revisar=None, banco=None):
+    def _recorrer(self, entradas, conducta=None, revisar=None, banco=None,
+                  compartir=True):
         banco = banco or BancoRecorrido()
         lineas = []
         vistas = []
@@ -1748,7 +1749,7 @@ class TestReutilizacionDeVentana(unittest.TestCase):
         ):
             app.recorrer_pasada(
                 mock.Mock(), SimpleNamespace(aprobar=False), lineas,
-                revisar=revisar)
+                revisar=revisar, compartir=compartir)
         return banco, lineas, vistas
 
     def _menu_clicks(self, banco):
@@ -1814,10 +1815,10 @@ class TestReutilizacionDeVentana(unittest.TestCase):
         self.assertIn("ventanas reutilizadas: 1", lineas)
 
     def test_la_segunda_lectura_abre_la_ventana_de_nuevo(self):
-        entrada = self._entrada("preferencias_interfaz")
+        entradas = [self._entrada(nombre) for nombre in (
+            "preferencias_interfaz", "preferencias_guy")]
         banco = BancoRecorrido()
-        self._recorrer([entrada], banco=banco)
-        self._recorrer([entrada], banco=banco)
+        self._recorrer(entradas, banco=banco, compartir=False)
         self.assertEqual(len(self._menu_clicks(banco)), 2)
         self.assertEqual(len(self._cierres(banco)), 2)
 

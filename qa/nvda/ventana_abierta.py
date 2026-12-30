@@ -224,7 +224,9 @@ def ventana(banco, cliente, entrada, pid, catalogo, aprobar,
                 return intentar_ventana(
                     banco, cliente, entrada, pid, catalogo, aprobar,
                     resultado, estado, True, mantener)
-            except Exception:
+            except Exception as exc:
+                print(f"{entrada['nombre']}: se repite con la ventana recién "
+                      f"abierta: {exc}", flush=True)
                 cerrar_abierta(banco, estado)
         for intento in range(INTENTOS):
             try:

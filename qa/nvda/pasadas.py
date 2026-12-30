@@ -32,7 +32,7 @@ def _confirmar(cliente, args, nombres, lecturas, lineas, revisar):
     args_confirmar.ventana = list(nombres)
     resultado = {}
     app.recorrer_pasada(cliente, args_confirmar, [], revisar, resultado,
-                        perdonar=True)
+                        perdonar=True, compartir=False)
     for nombre in nombres:
         segunda = resultado["lecturas"].get(nombre)
         if segunda is None:

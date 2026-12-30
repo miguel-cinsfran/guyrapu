@@ -272,8 +272,11 @@ def _recorrer_entrada(banco, cliente, entrada, pid, catalogo, aprobar,
 
 
 def recorrer_pasada(cliente, args, lineas, revisar=None, resultado=None,
-                    perdonar=False):
-    """Arranca la app, recorre sus ventanas y escribe en `lineas`."""
+                    perdonar=False, compartir=True):
+    """Arranca la app, recorre sus ventanas y escribe en `lineas`.
+
+    Sin `compartir`, cada página abre su ventana de nuevo.
+    """
     aprobar = bool(getattr(args, "aprobar", False))
     catalogo = reglas.leer_catalogo_ingles()
     if resultado is not None:
@@ -298,7 +301,7 @@ def recorrer_pasada(cliente, args, lineas, revisar=None, resultado=None,
                             revisar()
                         siguiente = (entradas[indice + 1]
                                      if indice + 1 < len(entradas) else None)
-                        mantener = ventana_abierta.puede_reutilizar(
+                        mantener = compartir and ventana_abierta.puede_reutilizar(
                             entrada, siguiente)
                         _recorrer_entrada(
                             banco, cliente, entrada, pid, catalogo, aprobar,
