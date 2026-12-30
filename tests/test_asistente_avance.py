@@ -82,6 +82,34 @@ class TestAsistenteAvance(unittest.TestCase):
         self.assertTrue(asistente_avance.guardar_uso(self.ruta, "raro"))
         self.assertEqual(asistente_avance.leer(self.ruta).uso, "")
 
+    def test_sin_archivo_el_camino_es_recomendada(self):
+        self.assertEqual(asistente_avance.leer(self.ruta).camino,
+                         asistente_avance.RECOMENDADA)
+
+    def test_guarda_y_lee_el_camino_sin_pisar_el_resto(self):
+        self.ruta.write_text(
+            "# comentario propio\n[ui]\nidioma = es\n",
+            encoding="utf-8")
+        self.assertTrue(asistente_avance.guardar_camino(
+            self.ruta, asistente_avance.PASO))
+        self.assertEqual(asistente_avance.leer(self.ruta).camino, "paso")
+        self.assertTrue(asistente_avance.guardar_camino(
+            self.ruta, asistente_avance.RECOMENDADA))
+        self.assertEqual(asistente_avance.leer(self.ruta).camino,
+                         "recomendada")
+        texto = self.ruta.read_text(encoding="utf-8")
+        self.assertIn("# comentario propio", texto)
+        self.assertIn("idioma = es", texto)
+
+    def test_camino_desconocido_vale_recomendada(self):
+        self.ruta.write_text(
+            "[ui]\nasistente_camino = raro\n", encoding="utf-8")
+        self.assertEqual(asistente_avance.leer(self.ruta).camino,
+                         asistente_avance.RECOMENDADA)
+        self.assertTrue(asistente_avance.guardar_camino(self.ruta, "raro"))
+        self.assertEqual(asistente_avance.leer(self.ruta).camino,
+                         asistente_avance.RECOMENDADA)
+
 
 if __name__ == "__main__":
     unittest.main()

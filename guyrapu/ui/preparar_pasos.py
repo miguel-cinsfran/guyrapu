@@ -25,10 +25,42 @@ class Contexto:
 
     frame: object
     transmitir: bool = False
+    recomendada: bool = True
     omitidos: tuple[str, ...] = ()
+    omitidos_ids: tuple[str, ...] = ()
     ia_instalada: tuple[str, ...] | None = None
     eleccion: tuple | None = None
     obs_instalado: bool | None = None
+
+
+def _oculta(clase, contexto) -> bool:
+    return bool(getattr(clase, "a_medida", False)
+                and getattr(contexto, "recomendada", False))
+
+
+def actualizar_pasos(clases, objetos, omitidos, contexto):
+    """Arma los pasos visibles del camino y calcula los omitidos."""
+    contexto.omitidos = tuple(
+        objetos[clase.id].nombre for clase in clases
+        if clase.id in objetos and clase.id in omitidos
+        and not _oculta(clase, contexto))
+    visibles = []
+    for clase in clases:
+        if _oculta(clase, contexto) or not clase.corresponde(contexto):
+            continue
+        paso = objetos.get(clase.id)
+        if paso is None:
+            paso = clase(contexto)
+            objetos[clase.id] = paso
+        visibles.append(paso)
+    vistos = {paso.id for paso in visibles}
+    ids = tuple(clase.id for clase in clases
+                if clase.id in omitidos and clase.id in vistos
+                and not _oculta(clase, contexto))
+    contexto.omitidos_ids = ids
+    contexto.omitidos = tuple(objetos[clase_id].nombre
+                              for clase_id in ids)
+    return visibles
 
 
 def guardar_cambio(frame, seccion: str, clave: str, texto: str) -> bool:

@@ -134,16 +134,16 @@ class TestPrepararIA(unittest.TestCase):
     def _preparar_config(self, activo=False, paso=""):
         primera_vez.crear(self.carpeta / "config.ini",
                           config._CONFIG_FALLBACK)
-        if activo or paso:
-            ruta = self.carpeta / "config.ini"
-            texto = ruta.read_text(encoding="utf-8")
-            if activo:
-                texto = texto.replace(
-                    "[mcp]\nactivo = false", "[mcp]\nactivo = true", 1)
-            if paso:
-                texto = texto.replace(
-                    "asistente_paso =", f"asistente_paso = {paso}", 1)
-            ruta.write_text(texto, encoding="utf-8")
+        ruta = self.carpeta / "config.ini"
+        texto = ruta.read_text(encoding="utf-8").replace(
+            "asistente_camino =", "asistente_camino = paso", 1)
+        if activo:
+            texto = texto.replace(
+                "[mcp]\nactivo = false", "[mcp]\nactivo = true", 1)
+        if paso:
+            texto = texto.replace(
+                "asistente_paso =", f"asistente_paso = {paso}", 1)
+        ruta.write_text(texto, encoding="utf-8")
 
     def _cargar(self):
         self.frame._config = config.cargar_configuracion()

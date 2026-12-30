@@ -35,6 +35,7 @@ class PasoLectura(Paso):
     titulo = TITULO
     frase = FRASE
     nombre_panel = "PasoLectura"
+    a_medida = True
 
     def __init__(self, contexto):
         super().__init__(contexto)

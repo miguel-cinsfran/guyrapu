@@ -31,6 +31,13 @@ CASILLAS = (
 CASILLA_PROBAR = N_("Probar cada perfil con el e&quipo")
 
 
+def recomendada() -> Eleccion:
+    """La elección de fábrica: los perfiles marcados, con prueba y micrófono."""
+    return Eleccion(
+        [clave for clave, _rotulo, marcada in CASILLAS if marcada],
+        True, True, False)
+
+
 def _casilla(panel, rotulo, marcada):
     texto = _(rotulo)
     casilla = wx.CheckBox(panel, label=texto,

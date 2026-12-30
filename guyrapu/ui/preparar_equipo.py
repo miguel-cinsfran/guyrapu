@@ -34,6 +34,7 @@ class PasoEquipo(Paso):
     titulo = TITULO
     frase = FRASE
     nombre_panel = "PasoEquipo"
+    a_medida = True
 
     @classmethod
     def corresponde(cls, contexto) -> bool:

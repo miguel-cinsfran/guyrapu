@@ -9,7 +9,8 @@ from unittest import mock
 
 import wx
 
-from guyrapu.ui import preparar_pasos, preparar_uso
+from guyrapu.ui import (filas_ajuste_dibujo, formulario, preparar_pasos,
+                        preparar_uso, usos_de_perfiles)
 from tests.letras_acceso import letras_repetidas
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -123,6 +124,99 @@ class TestPasoUso(unittest.TestCase):
                          "Al terminar, Guyrapu instala OBS.")
         self.assertTrue(self.paso.guardar())
         self.assertTrue(self.contexto.transmitir)
+
+    def test_tarjetas_y_notas_bien_puestas_con_su_titulo_visible(self):
+        panel = self._construir()
+        panel.SetSize((476, 323))
+        panel.Layout()
+        wx.Yield()
+        estado = panel._filas_ajuste
+        tarjetas = [
+            filas_ajuste_dibujo.rect_superficie(panel, estado, grupo)
+            for grupo in estado.grupos
+        ]
+        self.assertEqual(len(tarjetas), 2)
+        uso, camino = tarjetas
+        nota_uso = self.paso.txt_uso.GetRect()
+        nota_camino = self.paso.txt_camino.GetRect()
+        self.assertLess(uso.GetBottom(), camino.GetTop())
+        self.assertGreater(nota_uso.GetTop(), uso.GetBottom())
+        self.assertLess(nota_uso.GetBottom(), camino.GetTop())
+        self.assertGreater(nota_camino.GetTop(), camino.GetBottom())
+        self.assertGreater(nota_camino.GetTop(), nota_uso.GetBottom())
+        titulo = next(
+            hijo for hijo in panel.GetChildren()
+            if isinstance(hijo, wx.StaticText)
+            and hijo.GetLabel() == "Cómo prefieres configurarlo")
+        self.assertTrue(formulario.es_titulo_de_seccion(titulo))
+        self.assertTrue(titulo.IsShown())
+        rect_titulo = titulo.GetRect()
+        self.assertGreater(rect_titulo.GetTop(), nota_uso.GetBottom())
+        self.assertLess(rect_titulo.GetBottom(), camino.GetTop())
+
+    def test_camino_por_defecto_es_recomendada_con_segundo_grupo_debajo(self):
+        panel = self._construir()
+        rad = self.paso.rad_camino
+        self.assertIsInstance(rad, wx.RadioBox)
+        self.assertEqual(rad.GetName(), "Cómo prefieres configurarlo")
+        self.assertEqual(rad.GetStrings(), [
+            "Re&comendada: Guyrapu elige por ti",
+            "Paso a &paso"])
+        self.assertEqual(rad.GetSelection(), 0)
+        self.assertEqual(
+            " ".join(self.paso.txt_camino.GetLabel().split()),
+            "Solo se pregunta por tus cuentas y la voz. El resto lo verás en "
+            "el resumen.")
+        hijos = list(panel.GetChildren())
+        self.assertLess(hijos.index(self.paso.rad_uso),
+                        hijos.index(self.paso.rad_camino))
+        self.assertEqual(
+            [hijo for hijo in hijos if hijo.AcceptsFocusFromKeyboard()],
+            [self.paso.rad_uso, self.paso.rad_camino])
+
+    def test_cambiar_camino_anuncia_su_renglon_y_uso_no_lo_repite(self):
+        panel = self._construir()
+        rad = self.paso.rad_camino
+        _elegir(rad, 1)
+        self.assertEqual(self.anunciar.call_args.args[0],
+                         "Se pregunta cada cosa.")
+        self.assertEqual(self.anunciar.call_count, 1)
+        self.assertEqual(
+            " ".join(self.paso.txt_camino.GetLabel().split()),
+            "Se pregunta cada cosa.")
+        self.anunciar.reset_mock()
+        with mock.patch.object(preparar_uso.obs_lanzador, "ruta_obs",
+                               return_value=""):
+            _elegir(self.paso.rad_uso, 1)
+        self.assertEqual(self.anunciar.call_args.args[0],
+                         "Al terminar, Guyrapu instala OBS.")
+        self.assertEqual(self.anunciar.call_count, 1)
+        self.anunciar.reset_mock()
+        _elegir(rad, 0)
+        self.assertEqual(
+            self.anunciar.call_args.args[0],
+            "Solo se pregunta por tus cuentas y la voz. El resto lo verás en "
+            "el resumen.")
+        self.assertEqual(self.anunciar.call_count, 1)
+        self.assertFalse(self.contexto.transmitir)
+        self.assertEqual(letras_repetidas(panel), {})
+
+    def test_guardar_el_camino_y_descarta_la_eleccion_al_pasar_a_paso(
+            self):
+        self.contexto.eleccion = usos_de_perfiles.recomendada()
+        self._construir()
+        _elegir(self.paso.rad_camino, 1)
+        self.assertTrue(self.paso.guardar())
+        self.assertFalse(self.contexto.recomendada)
+        self.assertIsNone(self.contexto.eleccion)
+
+    def test_vuelve_con_el_camino_del_contexto(self):
+        self.contexto.recomendada = False
+        self._construir()
+        self.assertEqual(self.paso.rad_camino.GetSelection(), 1)
+        self.assertEqual(
+            " ".join(self.paso.txt_camino.GetLabel().split()),
+            "Se pregunta cada cosa.")
 
 
 if __name__ == "__main__":

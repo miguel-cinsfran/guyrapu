@@ -37,7 +37,10 @@ VOCES = [
 ]
 
 TAB_ESPERADO = {
-    "uso": [["RadioBox", "", "Para qué lo usas"]],
+    "uso": [
+        ["RadioBox", "", "Para qué lo usas"],
+        ["RadioBox", "", "Cómo prefieres configurarlo"],
+    ],
     "cuentas": [
         ["Button", "Iniciar sesión en &YouTube",
          "Iniciar sesión en YouTube, sin sesión"],
@@ -102,6 +105,18 @@ def _rotulo(control):
         return ""
 
 
+def hasta_paso(ventana, paso_id, click, hacia="siguiente"):
+    """Recorre los pasos con tope hasta el pedido y falla si no llega."""
+    for _ in range(len(ventana.pasos) + 2):
+        if ventana.pasos[ventana._indice].id == paso_id:
+            return ventana.pasos[ventana._indice]
+        if hacia == "atras":
+            click(ventana.btn_atras)
+        else:
+            click(ventana.btn_siguiente)
+    raise AssertionError(f"no llegó al paso {paso_id}")
+
+
 def _mostrados(ventana):
     for hijo in ventana.GetChildren():
         if hijo.IsShown():
@@ -121,6 +136,10 @@ class BasePreparar(unittest.TestCase):
         self.addCleanup(parche.__exit__, None, None, None)
         primera_vez.crear(self.carpeta / "config.ini",
                           config._CONFIG_FALLBACK)
+        ruta = self.carpeta / "config.ini"
+        ruta.write_text(ruta.read_text(encoding="utf-8").replace(
+            "asistente_camino =", "asistente_camino = paso", 1),
+            encoding="utf-8")
         self.frame = SimpleNamespace(_config=None, txt_url=mock.Mock())
         self._cargar()
         self._presentes = []
@@ -271,6 +290,13 @@ class TestPasoBase(BasePreparar):
         self.assertEqual(final.id, "final")
         self.assertNotIn("Sin configurar",
                          final.txt_resumen.GetValue())
+
+    def test_los_pasos_a_medida_son_los_cinco_del_camino_largo(self):
+        a_medida = {clase.id for clase in preparar_pasos.PASOS
+                    if clase.a_medida}
+        self.assertEqual(a_medida,
+                         {"lectura", "aspecto", "chat_video", "obs",
+                          "equipo"})
 
     def test_las_casillas_de_ajuste_salen_de_la_tabla_de_controles(self):
         self.assertEqual(

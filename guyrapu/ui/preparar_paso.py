@@ -21,6 +21,7 @@ class Paso:
     titulo = ""
     frase = ""
     nombre_panel = "Paso"
+    a_medida = False
 
     @classmethod
     def corresponde(cls, contexto) -> bool:
@@ -53,6 +54,20 @@ class Paso:
         nombre_accesible(boton, boton.GetName())
         boton.Bind(wx.EVT_BUTTON, manejador)
         return boton
+
+    def tarjeta_con_nota(self, sizer, control, nota, titulo=""):
+        """Agrega una tarjeta de opciones con su nota y un título opcional."""
+        if titulo:
+            seccion = wx.BoxSizer(wx.VERTICAL)
+            interior = formulario.agregar_seccion(
+                seccion, self.panel, _(titulo))
+            formulario.agregar_bloque(interior, control)
+            sizer.Add(seccion, 0, wx.EXPAND | wx.TOP,
+                      self.panel.FromDIP(formulario.ANTES_DE_TITULO))
+        else:
+            formulario.agregar_bloque(sizer, control)
+        sizer.Add(nota, 0, wx.EXPAND | wx.TOP,
+                  self.panel.FromDIP(formulario.ENTRE_CASILLAS))
 
     def construir(self, padre):
         self.panel = wx.Panel(padre, name=self.nombre_panel)

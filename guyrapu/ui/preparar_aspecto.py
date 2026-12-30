@@ -39,6 +39,7 @@ class PasoAspecto(Paso):
     titulo = TITULO
     frase = FRASE
     nombre_panel = "PasoAspecto"
+    a_medida = True
 
     def __init__(self, contexto):
         super().__init__(contexto)

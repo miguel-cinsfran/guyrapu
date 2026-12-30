@@ -20,7 +20,7 @@ from guyrapu.core import rutas_escena
 from guyrapu.obs import disenos_chat, disenos_chat_propios
 from guyrapu.ui import diseno_de_chat, gui_aplicar_preferencias
 from tests.letras_acceso import ingles, letras_repetidas
-from tests.test_preparar_paso import BasePreparar
+from tests.test_preparar_paso import BasePreparar, hasta_paso
 from tests.ventanas_prueba import destruir
 
 IDIOMAS = (("es", contextlib.nullcontext), ("en", ingles))
@@ -53,16 +53,9 @@ class TestPrepararChatVideo(BasePreparar):
         uso.rad_uso.GetEventHandler().ProcessEvent(evento)
         wx.Yield()
 
-    def _hasta(self, ventana, paso_id):
-        for _ in range(len(ventana.pasos) + 2):
-            if ventana.pasos[ventana._indice].id == paso_id:
-                return ventana.pasos[ventana._indice]
-            self._click(ventana.btn_siguiente)
-        raise AssertionError(f"no llegó al paso {paso_id}")
-
     def _al_chat_video(self, ventana):
         self._elegir_uso(ventana, True)
-        return self._hasta(ventana, "chat_video")
+        return hasta_paso(ventana, "chat_video", self._click)
 
     def _crear_propio(self, nombre="Azul", descripcion="Fondo azul"):
         clave, motivo = disenos_chat_propios.crear(
@@ -223,7 +216,7 @@ class TestPrepararChatVideo(BasePreparar):
 
     def test_p6_resumen_sin_transmitir_no_dice_el_diseno(self):
         ventana = self._ventana()
-        final = self._hasta(ventana, "final")
+        final = hasta_paso(ventana, "final", self._click)
         lineas = final.txt_resumen.GetValue().splitlines()
         self.assertIn("Transmitir desde este equipo: No", lineas)
         self.assertFalse(

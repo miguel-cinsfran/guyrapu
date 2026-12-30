@@ -17,18 +17,19 @@ import wx
 
 from guyrapu.capture import tiktok_sesion
 from guyrapu.core import config, config_predeterminada, primera_vez
-from guyrapu.core.idioma import N_
+from guyrapu.core.idioma import N_, _
 from guyrapu.mcp import clientes_equipo
 from guyrapu.ui import (aviso_importante, gui_aplicar_preferencias,
                         gui_al_abrir, gui_menu, obs_ventana,
-                        preparar_final, preparar_lectura, preparar_uso,
-                        preparar_ventana, preparar_voz, tema,
-                        usos_de_perfiles)
+                        preparar_equipo, preparar_final, preparar_lectura,
+                        preparar_obs, preparar_uso, preparar_ventana,
+                        preparar_voz, tema, usos_de_perfiles)
 from guyrapu.voice import motores
 from guyrapu.youtube import credenciales
 from qa.nvda import ficha_lectura
 from tests.letras_acceso import letras_de_contenedor
 from tests.rutas_temporales import redirigir_rutas
+from tests.test_preparar_paso import hasta_paso
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
@@ -189,9 +190,14 @@ class TestPrepararVentana(unittest.TestCase):
         for parche_activo in self._parches:
             self.addCleanup(parche_activo.stop)
 
-    def _preparar_config(self):
+    def _preparar_config(self, camino="paso"):
         primera_vez.crear(self.carpeta / "config.ini",
                           config._CONFIG_FALLBACK)
+        if camino:
+            ruta = self.carpeta / "config.ini"
+            texto = ruta.read_text(encoding="utf-8").replace(
+                "asistente_camino =", f"asistente_camino = {camino}", 1)
+            ruta.write_text(texto, encoding="utf-8")
 
     def _cargar(self):
         self.frame._config = config.cargar_configuracion()
@@ -226,6 +232,47 @@ class TestPrepararVentana(unittest.TestCase):
     def _siguiente(self, ventana):
         self._click(ventana.btn_siguiente)
         return ventana
+
+    def _elegir_radio(self, radio, indice):
+        radio.SetSelection(indice)
+        evento = wx.CommandEvent(wx.EVT_RADIOBOX.typeId, radio.GetId())
+        evento.SetEventObject(radio)
+        radio.GetEventHandler().ProcessEvent(evento)
+        wx.Yield()
+
+    def _hasta(self, ventana, paso_id):
+        return hasta_paso(ventana, paso_id, self._click)
+
+    def _abrir_y_guiar(self, guiar, obs=""):
+        llamadas = {}
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        marco._config = self.frame._config
+        marco.txt_url = mock.Mock()
+
+        def modal(ventana):
+            ventana.Show()
+            wx.Yield()
+            guiar(ventana)
+            return wx.ID_OK
+
+        def anotar(clave, args, kwargs):
+            llamadas[clave] = (args, kwargs)
+
+        with mock.patch.object(
+                preparar_ventana.VentanaPreparar, "ShowModal", modal), \
+                mock.patch.object(
+                    obs_ventana, "abrir_obs",
+                    side_effect=lambda *a, **k: anotar("panel", a, k)
+                ) as panel, \
+                mock.patch(
+                    "guyrapu.ui.instalar_obs.abrir",
+                    side_effect=lambda *a, **k: anotar("instalar", a, k)
+                ) as instalar, \
+                mock.patch("guyrapu.obs.obs_lanzador.ruta_obs",
+                           return_value=obs):
+            preparar_ventana.abrir(marco)
+        return marco, llamadas, panel, instalar
 
     def test_p3_uso_es_primero_y_voz_inicial_del_idioma_y_controles(self):
         ventana = self._ventana()
@@ -393,7 +440,8 @@ class TestPrepararVentana(unittest.TestCase):
             with self.subTest(guardado=guardado):
                 self._preparar_config()
                 texto = config_predeterminada.generar_texto().replace(
-                    "sonidos = todo", f"sonidos = {guardado}", 1)
+                    "sonidos = todo", f"sonidos = {guardado}", 1).replace(
+                    "asistente_camino =", "asistente_camino = paso", 1)
                 (self.carpeta / "config.ini").write_text(
                     texto, encoding="utf-8")
                 self._cargar()
@@ -613,6 +661,8 @@ class TestPrepararVentana(unittest.TestCase):
         texto = texto.replace("eliminar_urls = true",
                               "eliminar_urls = false", 1)
         texto = texto.replace("sonidos = todo", "sonidos = ninguno", 1)
+        texto = texto.replace(
+            "asistente_camino =", "asistente_camino = paso", 1)
         (self.carpeta / "config.ini").write_text(texto, encoding="utf-8")
         self._cargar()
 
@@ -684,7 +734,8 @@ class TestPrepararVentana(unittest.TestCase):
     def test_con_formato_de_lectura_distinto_no_se_pisa_si_no_se_toca(self):
         texto = config_predeterminada.generar_texto().replace(
             "formato_prefijo = nombre_mensaje",
-            "formato_prefijo = mensaje_nombre", 1)
+            "formato_prefijo = mensaje_nombre", 1).replace(
+            "asistente_camino =", "asistente_camino = paso", 1)
         (self.carpeta / "config.ini").write_text(texto, encoding="utf-8")
         self._cargar()
         ventana = self._ventana()
@@ -812,9 +863,258 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(ventana.pasos[0].rad_uso.GetSelection(), 1)
         self.assertTrue(ventana._contexto.transmitir)
 
+    def test_p1_p2_p3_cada_camino_muestra_sus_pasos_al_leer_y_transmitir(
+            self):
+        casos = (
+            ("", False, ["uso", "cuentas", "voz", "final"]),
+            ("", True, ["uso", "cuentas", "voz", "final"]),
+            ("paso", False,
+             ["uso", "cuentas", "voz", "lectura", "aspecto", "final"]),
+            ("paso", True,
+             ["uso", "cuentas", "voz", "lectura", "aspecto",
+              "chat_video", "obs", "equipo", "final"]),
+        )
+        for camino, transmitir, esperados in casos:
+            with self.subTest(camino=camino, transmitir=transmitir):
+                self._preparar_config(camino=camino)
+                self._cargar()
+                ventana = self._ventana()
+                self.assertEqual(
+                    ventana.pasos[0].rad_camino.GetSelection(),
+                    0 if camino == "" else 1)
+                if transmitir:
+                    self._elegir_radio(ventana.pasos[0].rad_uso, 1)
+                self._siguiente(ventana)
+                self.assertEqual([paso.id for paso in ventana.pasos],
+                                 esperados)
+                self.assertEqual(
+                    ventana.GetTitle(),
+                    f"Paso 2 de {len(esperados)}, Cuentas. "
+                    "Asistente de configuración inicial")
+
+    def test_p2_en_recomendada_la_aplicacion_de_ia_aparece_si_corresponde(
+            self):
+        with mock.patch.object(
+                clientes_equipo, "presentes", return_value=["claude_code"]):
+            self._preparar_config(camino="")
+            self._cargar()
+            ventana = self._ventana()
+        self.assertEqual([paso.id for paso in ventana.pasos],
+                         ["uso", "cuentas", "voz", "ia", "final"])
+        self.assertEqual(
+            ventana.GetTitle(),
+            "Paso 1 de 5, Uso. Asistente de configuración inicial")
+
+    def test_uso_enfoca_el_primer_grupo_y_tab_sigue_al_segundo(self):
+        self._preparar_config(camino="")
+        self._cargar()
+        ventana = self._ventana()
+        uso = ventana.pasos[0]
+        foco = wx.Window.FindFocus()
+        self.assertTrue(
+            foco is uso.rad_uso or foco.GetParent() is uso.rad_uso)
+        enfocables = [hijo for hijo in uso.panel.GetChildren()
+                      if hijo.AcceptsFocusFromKeyboard()]
+        self.assertEqual(enfocables, [uso.rad_uso, uso.rad_camino])
+
+    def test_p8_cambiar_de_camino_actualiza_el_total_al_pasar(self):
+        self._preparar_config(camino="")
+        self._cargar()
+        ventana = self._ventana()
+        self.assertEqual(len(ventana.pasos), 4)
+        self._siguiente(ventana)
+        self.assertEqual(ventana.pasos[ventana._indice].id, "cuentas")
+        self._click(ventana.btn_atras)
+        uso = ventana.pasos[0]
+        self._elegir_radio(uso.rad_camino, 1)
+        self._siguiente(ventana)
+        self.assertEqual([paso.id for paso in ventana.pasos],
+                         ["uso", "cuentas", "voz", "lectura", "aspecto",
+                          "final"])
+        self.assertEqual(
+            ventana.GetTitle(),
+            "Paso 2 de 6, Cuentas. Asistente de configuración inicial")
+        self.assertEqual(self._ini().get("ui", "asistente_camino"), "paso")
+        self._click(ventana.btn_atras)
+        self._elegir_radio(ventana.pasos[0].rad_camino, 0)
+        self._siguiente(ventana)
+        self.assertEqual(len(ventana.pasos), 4)
+        self.assertEqual(
+            ventana.GetTitle(),
+            "Paso 2 de 4, Cuentas. Asistente de configuración inicial")
+        self.assertEqual(self._ini().get("ui", "asistente_camino"),
+                         "recomendada")
+
+    def test_p6_resumen_en_recomendada_sin_omitidos_muestra_lo_de_siempre(
+            self):
+        self._preparar_config(camino="")
+        self._cargar()
+        ventana = self._ventana()
+        self._elegir_radio(ventana.pasos[0].rad_uso, 1)
+        self._siguiente(ventana)
+        final = self._hasta(ventana, "final")
+        lineas = final.txt_resumen.GetValue().splitlines()
+        self.assertFalse(
+            [linea for linea in lineas if linea.startswith("Sin configurar")])
+        for prefijo in ("Voz:", "Velocidad:", "Anunciar nombre de quien "
+                        "escribe:", "Omitir emojis en la lista y al leer:",
+                        "Omitir enlaces al leer:", "Tema de sonido:",
+                        "Guy suena por su cuenta de vez en cuando:",
+                        "Transmitir desde este equipo: Sí",
+                        "Diseño del chat en el vídeo:",
+                        "Al terminar: se instala OBS y se preparan los "
+                        "perfiles.",
+                        "Al terminar se agrega a OBS: micrófono."):
+            with self.subTest(prefijo=prefijo):
+                self.assertTrue(any(linea.startswith(prefijo)
+                                    for linea in lineas), prefijo)
+
+    def test_p5_recomendada_no_escribe_las_opciones_de_los_pasos_ocultos(
+            self):
+        texto = config_predeterminada.generar_texto()
+        cambios = (
+            ("formato_prefijo = nombre_mensaje",
+             "formato_prefijo = solo_mensaje"),
+            ("limpiar_emojis = true", "limpiar_emojis = false"),
+            ("eliminar_urls = true", "eliminar_urls = false"),
+            ("sonido_inicio = true", "sonido_inicio = false"),
+            ("tamanio_fuente_chat = 12", "tamanio_fuente_chat = 14"),
+            ("sonidos = todo", "sonidos = al_tocar"),
+            ("diseno_chat = tarjetas", "diseno_chat = burbujas"),
+        )
+        for viejo, nuevo in cambios:
+            texto = texto.replace(viejo, nuevo, 1)
+        (self.carpeta / "config.ini").write_text(texto, encoding="utf-8")
+        self._cargar()
+        ventana = self._ventana()
+        self._elegir_radio(ventana.pasos[0].rad_uso, 1)
+        self._siguiente(ventana)
+        self._hasta(ventana, "final")
+        ini = self._ini()
+        self.assertEqual(ini.get("lectura", "formato_prefijo"),
+                         "solo_mensaje")
+        self.assertEqual(ini.get("texto", "limpiar_emojis"), "false")
+        self.assertEqual(ini.get("texto", "eliminar_urls"), "false")
+        self.assertEqual(ini.get("ui", "sonido_inicio"), "false")
+        self.assertEqual(ini.get("ui", "tamanio_fuente_chat"), "14")
+        self.assertEqual(ini.get("guy", "sonidos"), "al_tocar")
+        self.assertEqual(ini.get("overlay", "diseno_chat"), "burbujas")
+
+    def test_p4_p6_p7_omitir_obs_y_pasar_a_recomendada_prepara_todo(self):
+        for obs in ("C:\\OBS\\obs64.exe", ""):
+            with self.subTest(obs=obs):
+                self._preparar_config(camino="paso")
+                self._cargar()
+                resumen = []
+
+                def guiar(ventana, resumen=resumen):
+                    self._elegir_radio(ventana.pasos[0].rad_uso, 1)
+                    self._hasta(ventana, "obs")
+                    self._click(ventana.btn_omitir)
+                    self.assertIn("obs", ventana._omitidos)
+                    self.assertIn("obs",
+                                  ventana._contexto.omitidos_ids)
+                    self.assertIn(_(preparar_obs.NOMBRE),
+                                  ventana._contexto.omitidos)
+                    hasta_paso(ventana, "uso", self._click,
+                               hacia="atras")
+                    self._elegir_radio(
+                        ventana.pasos[0].rad_camino, 0)
+                    final = self._hasta(ventana, "final")
+                    self.assertEqual(ventana._contexto.omitidos_ids, ())
+                    self.assertEqual(ventana._contexto.omitidos, ())
+                    resumen.extend(
+                        final.txt_resumen.GetValue().splitlines())
+                    self._siguiente(ventana)
+
+                marco, llamadas, panel, instalar = self._abrir_y_guiar(
+                    guiar, obs=obs)
+                self.assertFalse(
+                    [linea for linea in resumen
+                     if linea.startswith("Sin configurar")])
+                if obs:
+                    self.assertIn("Al terminar: se preparan los perfiles.",
+                                  resumen)
+                else:
+                    self.assertIn(
+                        "Al terminar: se instala OBS y se preparan los "
+                        "perfiles.", resumen)
+                self.assertIn(
+                    "Al terminar se agrega a OBS: micrófono.", resumen)
+                esperado = usos_de_perfiles.recomendada()
+                if obs:
+                    self.assertEqual(
+                        llamadas.get("panel"),
+                        ((marco, marco), {
+                            "pestana": obs_ventana.PESTANA_PERFILES,
+                            "preparar": esperado}))
+                    instalar.assert_not_called()
+                else:
+                    self.assertEqual(
+                        llamadas.get("instalar"),
+                        ((marco,), {"empezar": True,
+                                    "eleccion": esperado}))
+                    panel.assert_not_called()
+
+    def test_p4_p7_retomar_en_voz_con_recomendada_prepara_todo(self):
+        self._preparar_config(camino="recomendada")
+        ruta = self.carpeta / "config.ini"
+        texto = ruta.read_text(encoding="utf-8").replace(
+            "asistente_uso =", "asistente_uso = transmitir", 1).replace(
+            "asistente_paso =", "asistente_paso = voz", 1)
+        ruta.write_text(texto, encoding="utf-8")
+        self._cargar()
+        resumen = []
+
+        def guiar(ventana):
+            self.assertEqual(
+                ventana.pasos[ventana._indice].id, "voz")
+            self.assertEqual(
+                ventana.GetTitle(),
+                "Paso 3 de 4, Voz. Asistente de configuración inicial")
+            self.assertEqual(ventana._contexto.eleccion,
+                             usos_de_perfiles.recomendada())
+            final = self._hasta(ventana, "final")
+            resumen.extend(final.txt_resumen.GetValue().splitlines())
+            self._siguiente(ventana)
+
+        marco, llamadas, panel, instalar = self._abrir_y_guiar(
+            guiar, obs="C:\\OBS\\obs64.exe")
+        self.assertIn("Al terminar: se preparan los perfiles.", resumen)
+        self.assertIn("Al terminar se agrega a OBS: micrófono.", resumen)
+        self.assertFalse(
+            [linea for linea in resumen if linea.startswith("Sin configurar")])
+        self.assertEqual(
+            llamadas.get("panel"),
+            ((marco, marco), {
+                "pestana": obs_ventana.PESTANA_PERFILES,
+                "preparar": usos_de_perfiles.recomendada()}))
+        instalar.assert_not_called()
+
+    def test_p7_el_camino_elegido_se_recuerda_al_retomar(self):
+        self._preparar_config(camino="")
+        self._cargar()
+        ventana = self._ventana()
+        self._elegir_radio(ventana.pasos[0].rad_camino, 1)
+        self._siguiente(ventana)
+        self.assertEqual(ventana.pasos[ventana._indice].id, "cuentas")
+        self._tecla(ventana, wx.WXK_ESCAPE)
+        self.assertEqual(self._ini().get("ui", "asistente_camino"), "paso")
+        otra = self._ventana()
+        self.assertEqual([paso.id for paso in otra.pasos],
+                         ["uso", "cuentas", "voz", "lectura", "aspecto",
+                          "final"])
+        self.assertEqual(otra.pasos[otra._indice].id, "cuentas")
+        self._click(otra.btn_atras)
+        self.assertEqual(otra.pasos[0].rad_camino.GetSelection(), 1)
+
     def _probar_p2(self, transmitir, resultado=wx.ID_OK, obs="",
                    omitidos=(), eleccion=None):
         visto = {}
+        nombres = {
+            "obs": _(preparar_obs.NOMBRE),
+            "equipo": _(preparar_equipo.NOMBRE),
+        }
         with mock.patch.object(
                 preparar_ventana, "VentanaPreparar") as clase, \
                 mock.patch("guyrapu.ui.instalar_obs.abrir") as instalar, \
@@ -823,8 +1123,9 @@ class TestPrepararVentana(unittest.TestCase):
                            return_value=obs):
             ventana = clase.return_value
             ventana._contexto = SimpleNamespace(
-                transmitir=transmitir, eleccion=eleccion)
-            ventana._omitidos = set(omitidos)
+                transmitir=transmitir, eleccion=eleccion,
+                omitidos=tuple(nombres[nombre] for nombre in omitidos),
+                omitidos_ids=tuple(omitidos))
             ventana.ShowModal.return_value = resultado
             ventana.Destroy.side_effect = lambda: visto.setdefault(
                 "destroy", True)
@@ -1017,7 +1318,8 @@ class TestPrepararVentana(unittest.TestCase):
 
     def test_retomar_un_paso_que_ya_no_corresponde_abre_en_el_primero(self):
         texto = config_predeterminada.generar_texto().replace(
-            "asistente_paso =", "asistente_paso = extra", 1)
+            "asistente_paso =", "asistente_paso = extra", 1).replace(
+            "asistente_camino =", "asistente_camino = paso", 1)
         (self.carpeta / "config.ini").write_text(texto, encoding="utf-8")
         self._cargar()
         pasos = (preparar_uso.PasoUso, PasoExtra, preparar_voz.PasoVoz,
@@ -1114,8 +1416,7 @@ class TestPrepararVentana(unittest.TestCase):
         ventana.Close()
         self.assertEqual(self._ini().get("ui", "asistente_paso"), "cuentas")
         otra = self._ventana()
-        while otra.pasos[otra._indice].id != "final":
-            self._siguiente(otra)
+        self._hasta(otra, "final")
         self._siguiente(otra)
         self.assertEqual(self._ini().get("ui", "asistente_paso"), "")
 

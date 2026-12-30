@@ -41,6 +41,7 @@ INTERNAS = {
     ("ui", "preparacion"): "la escribe el Asistente de configuración inicial al cerrarse (primera_vez.marcar_hecha)",
     ("ui", "asistente_paso"): "lo guarda el Asistente de configuración inicial al cerrar a la mitad (asistente_avance.guardar_paso)",
     ("ui", "asistente_uso"): "lo guarda el Asistente de configuración inicial al pasar por Siguiente (asistente_avance.guardar_uso)",
+    ("ui", "asistente_camino"): "lo guarda el Asistente de configuración inicial al pasar por Siguiente (asistente_avance.guardar_camino)",
     ("mcp", "activo"): "la lee config_mcp; su página de Preferencias va aparte",
     ("mcp", "solo_mirar"): "la lee config_mcp; su página de Preferencias va aparte",
 }

@@ -94,6 +94,7 @@ _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
         ("preparacion", "hecha"),
         ("asistente_paso", ""),
         ("asistente_uso", ""),
+        ("asistente_camino", ""),
     ]),
     ("guy", [
         ("mostrar", "true"),

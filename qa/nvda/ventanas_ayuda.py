@@ -160,7 +160,9 @@ VENTANAS = (
             {"control": "Omitir", "espera": "Paso 7 de 7"},
             {"gesto": "escape", "espera": ESPERA_PRINCIPAL,
              "cierra": True},
-        )),
+        ),
+        ajustes=[{"seccion": "ui", "clave": "asistente_camino",
+                  "valor": "paso"}]),
     _entrada(
         "actualizacion", "Ayuda > Buscar actualizaciones…",
         "Buscar actualizaciones", "Abrir página",

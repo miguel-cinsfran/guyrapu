@@ -19,7 +19,7 @@ from guyrapu.core.idioma import _
 from guyrapu.ui import (preparar_equipo, preparar_obs, preparar_uso,
                         usos_de_perfiles)
 from tests.letras_acceso import ingles, letras_repetidas
-from tests.test_preparar_paso import BasePreparar
+from tests.test_preparar_paso import BasePreparar, hasta_paso
 from tests.ventanas_prueba import destruir
 
 IDIOMAS = (("es", contextlib.nullcontext), ("en", ingles))
@@ -56,16 +56,9 @@ class BaseEquipo(BasePreparar):
         uso.rad_uso.GetEventHandler().ProcessEvent(evento)
         wx.Yield()
 
-    def _hasta(self, ventana, paso_id):
-        for _ in range(len(ventana.pasos) + 2):
-            if ventana.pasos[ventana._indice].id == paso_id:
-                return ventana.pasos[ventana._indice]
-            self._click(ventana.btn_siguiente)
-        raise AssertionError(f"no llegó al paso {paso_id}")
-
     def _al_equipo(self, ventana):
         self._elegir_uso(ventana, True)
-        return self._hasta(ventana, "equipo")
+        return hasta_paso(ventana, "equipo", self._click)
 
 
 class TestPasoEquipo(BaseEquipo):
@@ -96,7 +89,7 @@ class TestPasoEquipo(BaseEquipo):
                                return_value="C:\\OBS\\obs64.exe"):
             ventana = self._ventana()
             self._elegir_uso(ventana, True)
-            self._hasta(ventana, "obs")
+            hasta_paso(ventana, "obs", self._click)
             self._click(ventana.btn_omitir)
             self.assertEqual(ventana.pasos[ventana._indice].id, "equipo")
 

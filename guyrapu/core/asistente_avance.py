@@ -15,9 +15,13 @@ from pathlib import Path
 SECCION = "ui"
 CLAVE_PASO = "asistente_paso"
 CLAVE_USO = "asistente_uso"
+CLAVE_CAMINO = "asistente_camino"
 LEER = "leer"
 TRANSMITIR = "transmitir"
 USOS = (LEER, TRANSMITIR)
+RECOMENDADA = "recomendada"
+PASO = "paso"
+CAMINOS = (RECOMENDADA, PASO)
 IDS_PASOS = ("uso", "cuentas", "voz", "lectura", "aspecto", "chat_video",
              "obs", "equipo", "ia", "final")
 
@@ -26,6 +30,7 @@ IDS_PASOS = ("uso", "cuentas", "voz", "lectura", "aspecto", "chat_video",
 class Avance:
     paso: str = ""
     uso: str = ""
+    camino: str = RECOMENDADA
 
 
 def _ruta(ruta=None) -> Path:
@@ -52,7 +57,10 @@ def leer(ruta=None, pasos=IDS_PASOS) -> Avance:
     uso = parser.get(SECCION, CLAVE_USO, fallback="").strip().lower()
     if uso not in USOS:
         uso = ""
-    return Avance(paso=paso, uso=uso)
+    camino = parser.get(SECCION, CLAVE_CAMINO, fallback="").strip().lower()
+    if camino not in CAMINOS:
+        camino = RECOMENDADA
+    return Avance(paso=paso, uso=uso, camino=camino)
 
 
 def _guardar(ruta, clave, valor):
@@ -72,3 +80,11 @@ def guardar_uso(ruta, uso) -> bool:
     if valor not in USOS:
         valor = ""
     return _guardar(ruta, CLAVE_USO, valor)
+
+
+def guardar_camino(ruta, camino) -> bool:
+    """Guarda el camino elegido; un valor desconocido queda en Recomendada."""
+    valor = str(camino or "").strip().lower()
+    if valor not in CAMINOS:
+        valor = RECOMENDADA
+    return _guardar(ruta, CLAVE_CAMINO, valor)

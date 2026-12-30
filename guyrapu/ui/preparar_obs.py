@@ -31,6 +31,7 @@ class PasoObs(Paso):
     titulo = TITULO
     frase = FRASE
     nombre_panel = "PasoObs"
+    a_medida = True
 
     @classmethod
     def corresponde(cls, contexto) -> bool:

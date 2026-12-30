@@ -22,6 +22,7 @@ class PasoChatVideo(Paso):
     titulo = TITULO
     frase = FRASE
     nombre_panel = "PasoChatVideo"
+    a_medida = True
 
     @classmethod
     def corresponde(cls, contexto) -> bool:

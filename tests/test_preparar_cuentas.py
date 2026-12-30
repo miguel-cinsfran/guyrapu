@@ -25,6 +25,7 @@ from guyrapu.ui import (gui_aplicar_preferencias, preparar_cuentas,
 from guyrapu.voice import motores
 from guyrapu.youtube import credenciales
 from tests.rutas_temporales import redirigir_rutas
+from tests.test_preparar_paso import hasta_paso
 from tests.ventanas_prueba import app_de_prueba, destruir
 from tests.dobles import EsperaFalsa, HiloInmediato
 
@@ -63,6 +64,10 @@ class TestPrepararCuentas(unittest.TestCase):
         self.addCleanup(parche.__exit__, None, None, None)
         primera_vez.crear(self.carpeta / "config.ini",
                           config._CONFIG_FALLBACK)
+        ruta = self.carpeta / "config.ini"
+        ruta.write_text(ruta.read_text(encoding="utf-8").replace(
+            "asistente_camino =", "asistente_camino = paso", 1),
+            encoding="utf-8")
         self.frame = SimpleNamespace(_config=None, txt_url=mock.Mock())
         self.frame._config = config.cargar_configuracion()
         self.sesion = {"youtube": False, "tiktok": False, "usuario": ""}
@@ -116,11 +121,7 @@ class TestPrepararCuentas(unittest.TestCase):
         return ventana, ventana.pasos[ventana._indice]
 
     def _al_final(self, ventana):
-        for _ in range(len(ventana.pasos) + 1):
-            if ventana.pasos[ventana._indice].id == "final":
-                return ventana.pasos[ventana._indice]
-            self._siguiente(ventana)
-        raise AssertionError("no llegó al resumen")
+        return hasta_paso(ventana, "final", self._click)
 
     @contextlib.contextmanager
     def _parchear(self, parches):

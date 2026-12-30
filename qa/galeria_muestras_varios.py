@@ -194,21 +194,30 @@ def _dobles_equipo(datos, paso_id=None):
         _dobles_voz(datos)
 
 
+def _config_de_paso(paso_id):
+    from guyrapu.core import config
+
+    texto = config._CONFIG_FALLBACK
+    if paso_id in ("chat_video", "obs", "equipo"):
+        texto = texto.replace(
+            "asistente_uso =", "asistente_uso = transmitir", 1)
+    if paso_id in ("lectura", "aspecto", "chat_video", "obs", "equipo"):
+        texto = texto.replace(
+            "asistente_camino =", "asistente_camino = paso", 1)
+    return texto
+
+
 def _preparar_paso(datos, paso_id):
     from types import SimpleNamespace
 
     from unittest import mock
 
     from guyrapu.capture import tiktok_sesion
-    from guyrapu.core import config
     from guyrapu.ui import preparar_ventana
     from guyrapu.voice import motores, proveedores
     from guyrapu.youtube import credenciales
 
-    texto_config = config._CONFIG_FALLBACK
-    if paso_id in ("chat_video", "obs", "equipo"):
-        texto_config = texto_config.replace(
-            "asistente_uso =", "asistente_uso = transmitir", 1)
+    texto_config = _config_de_paso(paso_id)
     (datos.carpeta / "config.ini").write_text(texto_config,
                                               encoding="utf-8")
     configuracion = {

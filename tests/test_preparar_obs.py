@@ -20,7 +20,7 @@ from guyrapu.obs import obs_instalador, obs_lanzador
 from guyrapu.ui import (dialogo_asistente_perfiles, preparar_obs,
                         preparar_pasos, usos_de_perfiles)
 from tests.letras_acceso import ingles, letras_repetidas
-from tests.test_preparar_paso import BasePreparar
+from tests.test_preparar_paso import BasePreparar, hasta_paso
 from tests.ventanas_prueba import destruir
 
 IDIOMAS = (("es", contextlib.nullcontext), ("en", ingles))
@@ -36,16 +36,9 @@ class TestPrepararObs(BasePreparar):
         uso.rad_uso.GetEventHandler().ProcessEvent(evento)
         wx.Yield()
 
-    def _hasta(self, ventana, paso_id):
-        for _ in range(len(ventana.pasos) + 2):
-            if ventana.pasos[ventana._indice].id == paso_id:
-                return ventana.pasos[ventana._indice]
-            self._click(ventana.btn_siguiente)
-        raise AssertionError(f"no llegó al paso {paso_id}")
-
     def _al_obs(self, ventana):
         self._elegir_uso(ventana, True)
-        return self._hasta(ventana, "obs")
+        return hasta_paso(ventana, "obs", self._click)
 
     def test_p1_aparece_despues_de_chat_video_solo_si_se_transmite(self):
         ventana = self._ventana()
@@ -119,7 +112,7 @@ class TestPrepararObs(BasePreparar):
     def test_foco_en_la_primera_casilla_y_estado_anunciado_al_llegar(self):
         ventana = self._ventana()
         self._elegir_uso(ventana, True)
-        paso = self._hasta(ventana, "obs")
+        paso = hasta_paso(ventana, "obs", self._click)
         self.assertIs(wx.Window.FindFocus(),
                       paso.casillas["perfil_horizontal"])
         texto = self.anunciar.call_args.args[0]

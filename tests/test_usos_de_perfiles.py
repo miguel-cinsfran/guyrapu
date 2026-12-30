@@ -57,6 +57,13 @@ class TestUsosDePerfiles(unittest.TestCase):
             usos_de_perfiles.Eleccion(
                 ["perfil_vertical", "perfil_grabar"], False))
 
+    def test_recomendada_sale_de_las_casillas_marcadas_con_prueba_y_micro(
+            self):
+        self.assertEqual(
+            usos_de_perfiles.recomendada(),
+            usos_de_perfiles.Eleccion(
+                ["perfil_horizontal", "perfil_vertical"], True, True, False))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -32,6 +32,7 @@ class VentanaPreparar(wx.Dialog):
             paths.config_ini(), [clase.id for clase in self._clases])
         self._contexto.transmitir = (
             avance.uso == asistente_avance.TRANSMITIR)
+        self._contexto.recomendada = avance.camino != asistente_avance.PASO
         self._objetos = {}
         self._omitidos = set()
         self._paneles = {}
@@ -136,19 +137,16 @@ class VentanaPreparar(wx.Dialog):
             self._mostrar_paso(indice, anunciar_ahora=True)
 
     def _actualizar_visibles(self):
-        self._contexto.omitidos = tuple(
-            self._objetos[clase_id].nombre for clase_id in self._objetos
-            if clase_id in self._omitidos)
-        visibles = []
-        for clase in self._clases:
-            if not clase.corresponde(self._contexto):
-                continue
-            paso = self._objetos.get(clase.id)
-            if paso is None:
-                paso = clase(self._contexto)
-                self._objetos[clase.id] = paso
-            visibles.append(paso)
-        self.pasos = visibles
+        if self._contexto.recomendada:
+            self._contexto.eleccion = (
+                usos_de_perfiles.recomendada()
+                if self._contexto.transmitir else None)
+            if (self._contexto.transmitir
+                    and self._contexto.obs_instalado is None):
+                from guyrapu.obs import obs_lanzador
+                self._contexto.obs_instalado = bool(obs_lanzador.ruta_obs())
+        self.pasos = preparar_pasos.actualizar_pasos(
+            self._clases, self._objetos, self._omitidos, self._contexto)
 
     def _recalcular(self):
         actual = self.pasos[self._indice].id if self.pasos else ""
@@ -252,6 +250,9 @@ class VentanaPreparar(wx.Dialog):
         uso = (asistente_avance.TRANSMITIR if self._contexto.transmitir
                else asistente_avance.LEER)
         asistente_avance.guardar_uso(paths.config_ini(), uso)
+        camino = (asistente_avance.PASO if not self._contexto.recomendada
+                  else asistente_avance.RECOMENDADA)
+        asistente_avance.guardar_camino(paths.config_ini(), camino)
         if self._indice == len(self.pasos) - 1:
             self._empezar()
             return
@@ -365,8 +366,9 @@ def abrir(frame, con_sonido: bool = False):
     if resultado != wx.ID_OK:
         return
     contexto = ventana._contexto
-    omitido_obs = preparar_pasos.preparar_obs.ID in ventana._omitidos
-    omitido_equipo = preparar_pasos.preparar_equipo.ID in ventana._omitidos
+    omitidos = tuple(getattr(contexto, "omitidos_ids", ()))
+    omitido_obs = preparar_pasos.preparar_obs.ID in omitidos
+    omitido_equipo = preparar_pasos.preparar_equipo.ID in omitidos
     eleccion = getattr(contexto, "eleccion", None)
     if omitido_equipo and eleccion is not None:
         eleccion = usos_de_perfiles.Eleccion(

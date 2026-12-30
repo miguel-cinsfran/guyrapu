@@ -20,7 +20,7 @@ from guyrapu.core import config_predeterminada
 from guyrapu.ui import gui_aplicar_preferencias, preparar_aspecto
 from guyrapu.ui import tema_de_sonido
 from tests.letras_acceso import ingles, letras_repetidas
-from tests.test_preparar_paso import BasePreparar
+from tests.test_preparar_paso import BasePreparar, hasta_paso
 from tests.ventanas_prueba import destruir
 
 IDIOMAS = (("es", contextlib.nullcontext), ("en", ingles))
@@ -67,9 +67,7 @@ class TestPasoAspecto(BasePreparar):
         return ventana.pasos[indice]
 
     def _hasta(self, ventana, paso_id):
-        while ventana.pasos[ventana._indice].id != paso_id:
-            self._click(ventana.btn_siguiente)
-        return ventana.pasos[ventana._indice]
+        return hasta_paso(ventana, paso_id, self._click)
 
     def test_p1_aparece_despues_de_lectura_antes_de_ia_y_sin_ia(self):
         for presentes, esperados in (
@@ -172,7 +170,8 @@ class TestPasoAspecto(BasePreparar):
 
     def test_p4_la_casilla_de_guy_se_muda_de_lectura_a_aspecto(self):
         texto = config_predeterminada.generar_texto().replace(
-            "sonidos = todo", "sonidos = al_tocar", 1)
+            "sonidos = todo", "sonidos = al_tocar", 1).replace(
+            "asistente_camino =", "asistente_camino = paso", 1)
         (self.carpeta / "config.ini").write_text(texto, encoding="utf-8")
         self._cargar()
         ventana = self._ventana()
