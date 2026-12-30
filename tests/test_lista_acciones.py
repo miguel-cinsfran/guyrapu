@@ -11,8 +11,8 @@ import wx
 from tests.ventanas_prueba import app_de_prueba, destruir
 from guyrapu.ui import lista_acciones, paleta
 from guyrapu.ui.lista_ctrl import ListaCtrlEnvuelta
-from guyrapu.ui.skin import lienzo
 from guyrapu.ui.tema import _T
+from tests.dobles import capturar as _capturar
 
 
 def _accion(clave, tecla=None, necesita_elemento=True, manejador=None,
@@ -1069,21 +1069,6 @@ class PruebaPonerAlDiaListCtrl(unittest.TestCase):
         self.vacio.poner_al_dia(["a"], [("a", "1")])
         self.assertEqual(self._textos(), ["a"])
         self.assertEqual(self.control.insertadas, [(0, "a")])
-
-
-def _capturar(control):
-    ancho, alto = control.GetSize()
-    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
-    dc = wx.MemoryDC(bitmap)
-    dc.SetBackground(wx.Brush(lienzo.fondo_de(control)))
-    dc.Clear()
-    dc.SetBackgroundMode(wx.TRANSPARENT)
-    gc = wx.GraphicsContext.Create(dc)
-    control._pintar_skin(
-        dc, gc, wx.Size(max(1, ancho), max(1, alto)))
-    del gc
-    dc.SelectObject(wx.NullBitmap)
-    return bitmap.ConvertToImage()
 
 
 def _tiene_color(imagen, color):

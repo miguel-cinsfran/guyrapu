@@ -18,6 +18,7 @@ from guyrapu.youtube.emision import (
     error_de_miniatura, esperar_en_vivo, etiquetas_de_texto,
     preparar_en_youtube, titulo_por_defecto, url_video,
 )
+from tests.dobles import RelojFalso
 
 
 class TestChatLegible(unittest.TestCase):
@@ -578,17 +579,6 @@ class TestCargadorListas(unittest.TestCase):
         guardados = []
         emision.cargador_listas(cliente, guardados.append)()
         self.assertEqual(guardados, [])
-
-
-class RelojFalso:
-    def __init__(self):
-        self.ahora = 0.0
-
-    def reloj(self):
-        return self.ahora
-
-    def dormir(self, segundos):
-        self.ahora += segundos
 
 
 class TestEsperarEnVivo(unittest.TestCase):

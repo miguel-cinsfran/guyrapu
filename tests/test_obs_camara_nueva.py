@@ -9,6 +9,7 @@ import unittest
 
 from guyrapu.obs import obs_camara_nueva
 from guyrapu.obs import obs_disposicion
+from tests.dobles import RelojFalso
 
 
 def item(nombre, valor, habilitado=True):
@@ -94,17 +95,6 @@ class Doble:
 
     def tipos(self):
         return [llamada[0] for llamada in self.llamadas]
-
-
-class RelojFalso:
-    def __init__(self):
-        self.ahora = 0.0
-
-    def __call__(self):
-        return self.ahora
-
-    def dormir(self, segundos):
-        self.ahora += segundos
 
 
 def _disponibles(doble):

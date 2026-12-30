@@ -11,18 +11,11 @@ from unittest import mock
 from guyrapu.core.idioma import _
 from guyrapu.obs import grabaciones, obs_cliente, obs_clips
 from guyrapu.ui import comandos_clips, orden_de_obs
+from tests.dobles import avisar_de
 
 
 def _llamada_inmediata(funcion, *args, **kwargs):
     return funcion(*args, **kwargs)
-
-
-def _avisar_de(anunciar, sonar):
-    def _avisar(texto, sonido=None, *, error=False):
-        anunciar(texto)
-        if sonido:
-            sonar(sonido)
-    return _avisar
 
 
 class HiloInmediato:
@@ -96,7 +89,7 @@ class TestComandosClips(unittest.TestCase):
             mock.patch.object(comandos_clips.wx, "CallAfter",
                               side_effect=_llamada_inmediata),
             mock.patch.object(orden_de_obs, "avisar",
-                              _avisar_de(anunciar, sonar)),
+                              avisar_de(anunciar, sonar)),
         ])
         for aplicado in parches:
             aplicado.start()
@@ -209,7 +202,7 @@ class TestComandosClips(unittest.TestCase):
             mock.patch.object(comandos_clips.wx, "CallAfter",
                               side_effect=_llamada_inmediata),
             mock.patch.object(comandos_clips, "avisar",
-                              _avisar_de(anunciar, sonar)),
+                              avisar_de(anunciar, sonar)),
         ])
         for aplicado in parches:
             aplicado.start()

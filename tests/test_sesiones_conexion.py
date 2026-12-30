@@ -9,6 +9,7 @@ from unittest import mock
 
 from guyrapu.capture.conexion import Conexiones, _VistaNula
 from guyrapu.capture.sesiones import RegistroSesiones
+from tests.dobles import HiloInmediato as HiloEjecuta
 
 
 class RegistroEspia(RegistroSesiones):
@@ -25,14 +26,6 @@ class RegistroEspia(RegistroSesiones):
 class HiloInerte:
     def start(self):
         return None
-
-
-class HiloEjecuta:
-    def __init__(self, objetivo):
-        self.objetivo = objetivo
-
-    def start(self):
-        self.objetivo()
 
 
 def crear_hilo_inerte(*args, **kwargs):

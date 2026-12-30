@@ -11,23 +11,10 @@ import wx
 
 from guyrapu.obs import grabaciones
 from guyrapu.ui import fila_grabacion, gui_grabaciones, lista_acciones
-from guyrapu.ui.skin import filas, lienzo
+from guyrapu.ui.skin import filas
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
-
-
-def _capturar(control):
-    ancho, alto = control.GetSize()
-    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
-    dc = wx.MemoryDC(bitmap)
-    dc.SetBackground(wx.Brush(lienzo.fondo_de(control)))
-    dc.Clear()
-    dc.SetBackgroundMode(wx.TRANSPARENT)
-    gc = wx.GraphicsContext.Create(dc)
-    control._pintar_skin(dc, gc, wx.Size(max(1, ancho), max(1, alto)))
-    del gc
-    dc.SelectObject(wx.NullBitmap)
-    return bitmap.ConvertToImage()
+from tests.dobles import capturar
 
 
 def _tiene_color(imagen, color, tolerancia=0, zona=None):
@@ -338,7 +325,7 @@ class TestPanelGrabaciones(unittest.TestCase):
         self.assertEqual(funcion(0), fila_grabacion.entrada(
             grabaciones.existentes(self.ruta)[0]))
         alto = filas.alto(lista)
-        imagen = _capturar(lista)
+        imagen = capturar(lista)
         mitad = alto // 2
         self.assertTrue(_tiene_color(imagen, _T.text, 40,
                                      (0, 0, imagen.GetWidth(), mitad)))

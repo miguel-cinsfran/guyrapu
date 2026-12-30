@@ -11,6 +11,7 @@ import wx
 from guyrapu.capture import tiktok_sesion
 from guyrapu.capture.tiktok_escritura import ErrorEscritura, Motivo
 from guyrapu.ui import sesion_tiktok
+from tests.dobles import EsperaFalsa, HiloInmediato
 
 TITULO_ESPERA = "Iniciar sesión en TikTok"
 TEXTO_ESPERA = ("Inicia sesión en la ventana de Edge y ciérrala cuando "
@@ -38,14 +39,6 @@ class VentanaFalsa:
             manejador(evento)
 
 
-class HiloInmediato:
-    def __init__(self, target, nombre, **kwargs):
-        self.target = target
-
-    def start(self):
-        self.target()
-
-
 class HiloGuardado(HiloInmediato):
     creado = None
 
@@ -55,32 +48,6 @@ class HiloGuardado(HiloInmediato):
 
     def start(self):
         pass
-
-
-class EsperaFalsa:
-    instancias = []
-
-    def __init__(self, padre, titulo, texto, parada=None):
-        self.padre = padre
-        self.titulo = titulo
-        self.texto = texto
-        self.parada = parada
-        self.terminado = None
-        self.end_modal = None
-        self.destruida = False
-        EsperaFalsa.instancias.append(self)
-
-    def ShowModal(self):
-        return wx.ID_CANCEL
-
-    def terminar(self, texto, error=False):
-        self.terminado = (texto, error)
-
-    def EndModal(self, codigo):
-        self.end_modal = codigo
-
-    def Destroy(self):
-        self.destruida = True
 
 
 class TestSesionTikTok(unittest.TestCase):

@@ -8,14 +8,7 @@ from unittest import mock
 
 from guyrapu.obs import disenos_escena
 from guyrapu.ui import diseno_atajo, orden_de_obs
-
-
-class HiloInmediato:
-    def __init__(self, target, nombre=None, **kwargs):
-        self._target = target
-
-    def start(self):
-        self._target()
+from tests.dobles import HiloInmediato
 
 
 class GestorFalso:

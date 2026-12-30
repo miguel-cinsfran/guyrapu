@@ -12,6 +12,7 @@ from unittest import mock
 from guyrapu.core import paths
 from guyrapu.obs import ajustes_perfil, codificadores_obs, obs_cliente, perfiles_obs
 from tests.test_perfil_en_disco import crear_perfil
+from tests.dobles import audio_de
 
 PARAMETROS_DE_FABRICA = {
     ("Output", "Mode"): "Simple",
@@ -164,18 +165,6 @@ class ClienteFalso:
     def cambios_de_perfil(self):
         return [datos["profileName"] for tipo, datos in self.llamadas
                 if tipo == "SetCurrentProfile"]
-
-
-def audio_de(ruta):
-    valores = {}
-    for linea in ruta.read_text(encoding="utf-8-sig").splitlines():
-        limpia = linea.strip()
-        if "=" not in limpia:
-            continue
-        clave, valor = limpia.split("=", 1)
-        if clave.strip() in ("SampleRate", "ChannelSetup"):
-            valores[clave.strip()] = valor.strip()
-    return valores
 
 
 class ClienteQueMiraElArchivo(ClienteFalso):

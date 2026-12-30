@@ -18,6 +18,7 @@ from guyrapu.obs import perfil_previo
 from guyrapu.obs.obs_destinos import (
     Destino, cambiar_coleccion, coleccion_para, frase_destino_listo,
     preparar_destino, preparar_para_transmitir, usa_usuario_tiktok)
+from tests.dobles import audio_de
 
 
 class DobleObsDestinos:
@@ -137,18 +138,6 @@ class DobleObsDestinos:
 
     def tipos(self):
         return [llamada[0] for llamada in self.llamadas]
-
-
-def audio_de(ruta):
-    valores = {}
-    for linea in ruta.read_text(encoding="utf-8-sig").splitlines():
-        limpia = linea.strip()
-        if "=" not in limpia:
-            continue
-        clave, valor = limpia.split("=", 1)
-        if clave.strip() in ("SampleRate", "ChannelSetup"):
-            valores[clave.strip()] = valor.strip()
-    return valores
 
 
 class DobleConAudio(DobleObsDestinos):

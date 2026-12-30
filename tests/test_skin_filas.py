@@ -20,10 +20,11 @@ from guyrapu.ui import chat_vacio, gui, lista_acciones, paleta, tema
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.lista_chat import MensajeChat, texto_fila
 from guyrapu.ui.lista_ctrl import ListaCtrlComoListBox
-from guyrapu.ui.skin import barritas, encendido, filas, letra, lienzo, listas
+from guyrapu.ui.skin import barritas, encendido, filas, letra, listas
 from guyrapu.ui.skin.filas import Fila
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.dobles import capturar as _capturar
 
 WINEVENTPROC = ctypes.WINFUNCTYPE(
     None, ctypes.c_void_p, wintypes.DWORD, wintypes.HWND, wintypes.LONG,
@@ -65,21 +66,6 @@ def _registro_chat(numero=0, tipo=TIPO_TEXTO, texto=None, monto=""):
 
 def _rgb(color):
     return (color.Red(), color.Green(), color.Blue())
-
-
-def _capturar(control):
-    ancho, alto = control.GetSize()
-    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
-    dc = wx.MemoryDC(bitmap)
-    dc.SetBackground(wx.Brush(lienzo.fondo_de(control)))
-    dc.Clear()
-    dc.SetBackgroundMode(wx.TRANSPARENT)
-    gc = wx.GraphicsContext.Create(dc)
-    control._pintar_skin(
-        dc, gc, wx.Size(max(1, ancho), max(1, alto)))
-    del gc
-    dc.SelectObject(wx.NullBitmap)
-    return bitmap.ConvertToImage()
 
 
 def _cerca(pixel, color, tolerancia=0):

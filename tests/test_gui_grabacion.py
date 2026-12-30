@@ -16,8 +16,9 @@ from guyrapu.ui import control_grabacion
 from guyrapu.ui import gui_grabaciones
 from guyrapu.ui import gui_transmitir
 from guyrapu.ui import obs_ventana
-from tests.test_gui_transmision import GestorFalso, HiloInmediato
+from tests.test_gui_transmision import GestorFalso
 from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.dobles import HiloInmediato, avisar_de
 
 
 class PrincipalFalsa:
@@ -82,14 +83,6 @@ def setUpModule():
     _APP = app_de_prueba()
 
 
-def _avisar_de(anunciar, sonar):
-    def _avisar(texto, sonido=None, *, error=False):
-        anunciar(texto)
-        if sonido:
-            sonar(sonido)
-    return _avisar
-
-
 def _asegurar_obs(probar_conexion, al_anunciar=None, parada=None):
     return probar_conexion()
 
@@ -150,7 +143,7 @@ class TestPanelObsEnGrabacion(unittest.TestCase):
                               _asegurar_sin_conectar),
             mock.patch.object(obs_ventana, "anunciar", anunciar),
             mock.patch.object(control_grabacion, "avisar",
-                              _avisar_de(anunciar, self.sonar)),
+                              avisar_de(anunciar, self.sonar)),
             mock.patch.object(gui_grabaciones.grabaciones, "existentes",
                               return_value=[]),
         ]

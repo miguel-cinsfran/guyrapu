@@ -55,6 +55,7 @@ from tests.test_preferencias_voz import (
     PENDIENTES_OTROS_MODULOS as PENDIENTES_VOZ)
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
                                    pagina_por_titulo, rect_visible)
+from tests.dobles import HiloInmediato
 
 
 # Textos que arma otro módulo y aparecen en el recorrido del diálogo
@@ -120,16 +121,6 @@ class TestDialogoSinTextosSinEnvolver(unittest.TestCase):
 
         self.assertEqual(sorted(map(_normalizar, sin_marcar)),
                          sorted(map(_normalizar, esperados)))
-
-
-class HiloInmediato:
-    """Doble de `diagnostico.crear_hilo` que ejecuta el objetivo al arrancar."""
-
-    def __init__(self, target, nombre, **kwargs):
-        self.target = target
-
-    def start(self):
-        self.target()
 
 
 class ClientePerfilesFalso:

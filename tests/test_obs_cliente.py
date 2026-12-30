@@ -18,6 +18,7 @@ from guyrapu.core import paths
 from guyrapu.core.idioma import _
 from guyrapu.obs import obs_cliente
 from tests.pseudo_prueba import con_pseudo
+from tests.dobles import RelojFalso
 
 
 class AjustesObsTest(unittest.TestCase):
@@ -220,17 +221,6 @@ class TransporteNoListo(TransporteDoble):
                 "responseData": {"ok": True},
             },
         }))
-
-
-class RelojFalso:
-    def __init__(self):
-        self.ahora = 0.0
-
-    def reloj(self):
-        return self.ahora
-
-    def dormir(self, segundos):
-        self.ahora += segundos
 
 
 class ReintentoNoListoTest(unittest.TestCase):

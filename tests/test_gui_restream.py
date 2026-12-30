@@ -36,6 +36,7 @@ from tests.letras_acceso import (
     _letra_de_acceso, letras_repetidas, repetidas_con_lo_de_fuera)
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
+from tests.dobles import avisar_de as _avisar_de
 
 
 class CuentaFalsa:
@@ -60,14 +61,6 @@ def _canales():
 def _destinos():
     return [Canal(1, 67, "TikTok", "uno", "", True),
             Canal(2, 5, "YouTube", "dos", "", True)]
-
-
-def _avisar_de(anunciar, sonar):
-    def _avisar(texto, sonido=None, *, error=False):
-        anunciar(texto)
-        if sonido:
-            sonar(sonido)
-    return _avisar
 
 
 def _esperar(prueba, limite=5.0):

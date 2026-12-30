@@ -2,35 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de la fila dibujada de las listas del Panel de OBS, sin wx."""
 
-import shutil
-import tempfile
 import unittest
-from contextlib import contextmanager
-from pathlib import Path
 
-from guyrapu.core import idioma
 from guyrapu.obs import filtros_microfono
 from guyrapu.obs.obs_escena import FilaFuente
 from guyrapu.obs import obs_escena
 from guyrapu.ui import fila_obs
 from guyrapu.ui.skin.filas import Fila
-from scripts import traducciones
-
-
-@contextmanager
-def _en_ingles():
-    with tempfile.TemporaryDirectory() as tmp:
-        carpeta = Path(tmp)
-        destino = traducciones.ruta_po(carpeta, "en")
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(traducciones.ruta_po(
-            traducciones.CARPETA_IDIOMAS, "en"), destino)
-        traducciones.compilar(carpeta_idiomas=carpeta)
-        idioma.instalar("en", carpeta)
-        try:
-            yield
-        finally:
-            idioma._reiniciar()
+from tests.dobles import en_ingles
 
 
 def _filtro(tipo, activo=True, **ajustes):
@@ -136,7 +115,7 @@ class TestPerfil(unittest.TestCase):
 class TestTextosEnIngles(unittest.TestCase):
 
     def test_p2_p3_las_notas_nuevas_se_traducen(self):
-        with _en_ingles():
+        with en_ingles():
             self.assertEqual(
                 fila_obs.escena("Juego", 3, True).nota, "Current scene")
             self.assertEqual(

@@ -27,6 +27,7 @@ from guyrapu.youtube.emision import (
     EmisionError,
     titulo_por_defecto,
 )
+from tests.dobles import exigir_marcados
 
 
 def _controles_en_orden(dialogo):
@@ -722,11 +723,7 @@ class TestPseudoAnunciosDirectoYoutube(unittest.TestCase):
         parche_vivo.start()
         self.addCleanup(parche_vivo.stop)
 
-    def _exigir_marcados(self, cantidad):
-        self.assertEqual(len(self.captados), cantidad)
-        for frase in self.captados:
-            self.assertTrue(frase.startswith("[¡"), frase)
-        del self.captados[:]
+    _exigir_marcados = exigir_marcados
 
     def _dialogo(self):
         dialogo = directo.DialogoDirectoYoutube.__new__(

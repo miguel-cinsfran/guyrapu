@@ -14,6 +14,7 @@ from unittest import mock
 
 from guyrapu.ui import gui_directo_huerfano as huerfano
 from tests.pseudo_prueba import con_pseudo
+from tests.dobles import exigir_marcados
 
 
 class TestDirectosSinImagen(unittest.TestCase):
@@ -260,11 +261,7 @@ class TestPseudoAnunciosHuerfano(unittest.TestCase):
         pseudo.__enter__()
         self.addCleanup(pseudo.__exit__, None, None, None)
 
-    def _exigir_marcados(self, cantidad):
-        self.assertEqual(len(self.captados), cantidad)
-        for frase in self.captados:
-            self.assertTrue(frase.startswith("[¡"), frase)
-        del self.captados[:]
+    _exigir_marcados = exigir_marcados
 
     def _frame(self):
         return SimpleNamespace(

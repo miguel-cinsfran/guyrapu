@@ -14,18 +14,11 @@ import wx
 from guyrapu.core.atajos import Atajo
 from guyrapu.obs.obs_camara import CamaraNoEncontrada
 from guyrapu.ui import camara_atajos, grupo_de_atajos
-
-
-class _HiloInmediato:
-    def __init__(self, target):
-        self._target = target
-
-    def start(self):
-        self._target()
+from tests.dobles import HiloInmediato
 
 
 def _crear_hilo_inmediato(target, nombre, **kwargs):
-    return _HiloInmediato(target)
+    return HiloInmediato(target)
 
 
 class MarcoFalso:

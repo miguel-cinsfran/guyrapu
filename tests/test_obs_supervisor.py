@@ -26,17 +26,7 @@ from tests.pseudo_prueba import con_pseudo
 from guyrapu.core.idioma import _
 from guyrapu.youtube import emision
 from guyrapu.youtube import fin_pendiente
-
-
-class RelojFalso:
-    def __init__(self):
-        self.ahora = 0.0
-
-    def reloj(self):
-        return self.ahora
-
-    def dormir(self, segundos):
-        self.ahora += segundos
+from tests.dobles import RelojFalso
 
 
 def muestra(activa=True, duracion=0, perdidos=0, totales=0,

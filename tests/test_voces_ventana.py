@@ -11,11 +11,12 @@ import wx
 from guyrapu.core import (idioma, paquetes_instalacion, voces_disponibles,
                           voces_naturales_fichas)
 from guyrapu.ui import formulario, tema, voces_filas, voces_ventana
-from guyrapu.ui.skin import filas as skin_filas, lienzo
+from guyrapu.ui.skin import filas as skin_filas
 from guyrapu.ui.skin import listas as skin_listas
 from guyrapu.ui.skin.filas import Fila
 from tests.letras_acceso import ingles, letras_repetidas
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
+from tests.dobles import HiloInmediato, capturar
 
 MEGA = 1024 * 1024
 SHA = "a" * 64
@@ -65,20 +66,6 @@ def _controles_visibles(ventana):
             yield hijo
 
 
-def _capturar_lista(control):
-    ancho, alto = control.GetSize()
-    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
-    dc = wx.MemoryDC(bitmap)
-    dc.SetBackground(wx.Brush(lienzo.fondo_de(control)))
-    dc.Clear()
-    dc.SetBackgroundMode(wx.TRANSPARENT)
-    gc = wx.GraphicsContext.Create(dc)
-    control._pintar_skin(dc, gc, wx.Size(max(1, ancho), max(1, alto)))
-    del gc
-    dc.SelectObject(wx.NullBitmap)
-    return bitmap.ConvertToImage()
-
-
 def _tiene_color(imagen, color, zona=None):
     x0, y0, x1, y1 = zona or (0, 0, imagen.GetWidth(), imagen.GetHeight())
     buscado = (color.Red(), color.Green(), color.Blue())
@@ -97,14 +84,6 @@ class _Instalados:
 
     def __call__(self, _tipo):
         return list(self.fichas)
-
-
-class HiloInmediato:
-    def __init__(self, target, nombre, **kwargs):
-        self._target = target
-
-    def start(self):
-        self._target()
 
 
 class HiloQuieto:
@@ -635,7 +614,7 @@ class TestFilasDibujadas(BaseVentana):
             _elegir_voces(dialogo, 2)
             self.assertEqual(
                 list(dialogo.lista_voces.GetSelections()), [0, 2])
-            imagen = _capturar_lista(dialogo.lista_voces)
+            imagen = capturar(dialogo.lista_voces)
             for indice in (0, 1, 2):
                 rect = skin_listas._rect_fila(dialogo.lista_voces, indice)
                 zona = (0, rect.top, imagen.GetWidth(), rect.bottom)

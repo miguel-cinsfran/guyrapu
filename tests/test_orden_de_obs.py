@@ -7,15 +7,7 @@ from unittest import mock
 
 from guyrapu.obs import obs_cliente
 from guyrapu.ui import orden_de_obs
-
-
-class HiloInmediato:
-    def __init__(self, target, nombre, **kwargs):
-        self.target = target
-        self.nombre = nombre
-
-    def start(self):
-        self.target()
+from tests.dobles import HiloInmediato
 
 
 class GestorFalso:

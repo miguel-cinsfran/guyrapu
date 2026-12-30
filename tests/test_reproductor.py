@@ -26,6 +26,7 @@ from guyrapu.player.estado_relevo import EstadoRelevo
 from guyrapu.player.tarea_cache_video import EstadoCacheVideo
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.dobles import exigir_marcados
 
 
 _MONOTONIC_REAL = time.monotonic
@@ -1964,11 +1965,7 @@ class TestPseudoAnunciosReproductor(unittest.TestCase):
     def _guardar(self, frase, *args, **kwargs):
         self.captados.append(frase)
 
-    def _exigir_marcados(self, cantidad):
-        self.assertEqual(len(self.captados), cantidad)
-        for frase in self.captados:
-            self.assertTrue(frase.startswith("[¡"), frase)
-        del self.captados[:]
+    _exigir_marcados = exigir_marcados
 
     def _panel(self, relevo=None, **attrs):
         panel = reproductor.ReproductorPanel.__new__(reproductor.ReproductorPanel)

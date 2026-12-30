@@ -15,6 +15,7 @@ from guyrapu.obs import obs_cliente
 from guyrapu.obs import obs_lanzador
 from guyrapu.obs.obs_lanzador import (
     ObsNoInstalado, abrir_obs, asegurar_obs, cerrar_obs, ruta_obs)
+from tests.dobles import RelojFalso
 
 try:
     from guyrapu.ui import obs_ventana
@@ -217,17 +218,6 @@ class BorrarMarcaCierreTest(unittest.TestCase):
         with self.assertLogs(obs_lanzador.logger, level="WARNING"):
             self.assertFalse(obs_lanzador.borrar_marca_cierre(
                 "alguna", listar=lambda carpeta: ["run_1"], borrar=borrar))
-
-
-class RelojFalso:
-    def __init__(self):
-        self.ahora = 0.0
-
-    def reloj(self):
-        return self.ahora
-
-    def dormir(self, segundos):
-        self.ahora += segundos
 
 
 class EjecutarFalso:

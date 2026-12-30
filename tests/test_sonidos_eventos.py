@@ -20,6 +20,7 @@ from guyrapu.core.tipos_mensaje import (
     TIPO_ENCUESTA, TIPO_ENCUESTA_FIN, TIPO_META, TIPO_BATALLA,
     TIPO_BATALLA_FIN,
 )
+from tests.dobles import HiloInmediato
 
 
 class TestFamiliasDeSonido(unittest.TestCase):
@@ -481,7 +482,7 @@ class TestReenvioRolConexion(unittest.TestCase):
             callbacks.update(kwargs)
 
         def hilo(objetivo, nombre, **kwargs):
-            return _HiloEjecuta(objetivo) if nombre == "Chat" else _HiloInerte()
+            return HiloInmediato(objetivo) if nombre == "Chat" else _HiloInerte()
 
         conexiones._crear_hilo = hilo
         with mock.patch.object(main, "obtener_info_video",
@@ -508,7 +509,7 @@ class TestReenvioRolConexion(unittest.TestCase):
             callbacks.update(kwargs)
 
         def hilo(objetivo, nombre, **kwargs):
-            return _HiloEjecuta(objetivo) if nombre == "TikTok" else _HiloInerte()
+            return HiloInmediato(objetivo) if nombre == "TikTok" else _HiloInerte()
 
         conexiones._crear_hilo = hilo
         from guyrapu.capture import tiktok_captura
@@ -532,14 +533,6 @@ class TestReenvioRolConexion(unittest.TestCase):
 class _HiloInerte:
     def start(self):
         return None
-
-
-class _HiloEjecuta:
-    def __init__(self, objetivo):
-        self.objetivo = objetivo
-
-    def start(self):
-        self.objetivo()
 
 
 class TestSonidoGuiPorRol(unittest.TestCase):

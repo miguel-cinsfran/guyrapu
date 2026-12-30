@@ -4,17 +4,10 @@ import unittest
 from unittest import mock
 
 from guyrapu.ui import gui
+from tests.dobles import HiloInmediato
 
 TEXTO_SIN_SENAL = ("El micrófono no recibe sonido. Revisa cuál está elegido "
                    "en Windows o en OBS.")
-
-
-class HiloInmediato:
-    def __init__(self, funcion):
-        self.funcion = funcion
-
-    def start(self):
-        self.funcion()
 
 
 class AccionMicrofonoObsTest(unittest.TestCase):

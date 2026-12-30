@@ -17,6 +17,8 @@ from unittest import mock
 from guyrapu.core import paths
 from guyrapu.obs import obs_cliente, obs_clips, obs_lanzador
 from tests.test_perfil_en_disco import crear_perfil
+from tests.dobles import RelojFalso as Reloj
+from tests.dobles import audio_de
 
 
 class ObsFalso:
@@ -95,18 +97,6 @@ class ObsFalso:
         return [tipo for tipo, _datos in self.llamadas]
 
 
-def audio_de(ruta):
-    valores = {}
-    for linea in ruta.read_text(encoding="utf-8-sig").splitlines():
-        limpia = linea.strip()
-        if "=" not in limpia:
-            continue
-        clave, valor = limpia.split("=", 1)
-        if clave.strip() in ("SampleRate", "ChannelSetup"):
-            valores[clave.strip()] = valor.strip()
-    return valores
-
-
 class ObsConAudio(ObsFalso):
     """Responde el audio del perfil en uso y mira el archivo al cambiar."""
 
@@ -140,17 +130,6 @@ class ObsQueFallaAlPonerAudio(ObsConAudio):
                 and datos.get("parameterCategory") == "Audio"):
             raise obs_cliente.ObsError("OBS no pudo completar la operación.")
         return super().pedir(tipo, datos, parada)
-
-
-class Reloj:
-    def __init__(self):
-        self.ahora = 0.0
-
-    def __call__(self):
-        return self.ahora
-
-    def dormir(self, segundos):
-        self.ahora += segundos
 
 
 class DecisionTest(unittest.TestCase):

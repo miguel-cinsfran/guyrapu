@@ -23,6 +23,7 @@ from guyrapu.ui import gui_envio_chat
 from guyrapu.ui import gui_preferencias
 from guyrapu.ui.sesion_conectada import SesionConectada
 from tests.pseudo_prueba import con_pseudo
+from tests.dobles import HiloInmediato as HiloDirecto
 
 
 FRASE_SESION = ("Tu sesión de YouTube caducó. Vuelve a iniciar sesión en "
@@ -33,16 +34,6 @@ FRASE_PROGRAMADO = ("Los mensajes automáticos se detuvieron porque la sesión "
 
 class RefreshError(Exception):
     """Doble con el mismo nombre de clase que google.auth RefreshError."""
-
-
-class HiloDirecto:
-    """El hilo de trabajo corre en el acto, como en las pruebas de gui."""
-
-    def __init__(self, objetivo):
-        self.objetivo = objetivo
-
-    def start(self):
-        self.objetivo()
 
 
 class TestSesionCaducada(unittest.TestCase):

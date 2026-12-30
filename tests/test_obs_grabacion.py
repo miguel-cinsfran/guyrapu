@@ -21,6 +21,7 @@ from guyrapu.obs.obs_grabacion import (
     alternar_con_ruta, alternar_pausa, codificador_propio,
     codificador_propio_en_obs, grabar_al_transmitir)
 from guyrapu.obs.obs_supervisor import SupervisorTransmision
+from tests.dobles import RelojFalso
 
 
 def muestra(activa=True):
@@ -94,17 +95,6 @@ class AlternarPausaTest(unittest.TestCase):
                         (nuevo, inicial))
 
 
-class RelojGrabacion:
-    def __init__(self):
-        self.ahora = 0.0
-
-    def reloj(self):
-        return self.ahora
-
-    def dormir(self, segundos):
-        self.ahora += segundos
-
-
 class AlternarConRutaTest(unittest.TestCase):
     """Iniciar y detener esperan a que OBS confirme el estado nuevo."""
 
@@ -125,7 +115,7 @@ class AlternarConRutaTest(unittest.TestCase):
                 return {}
             raise AssertionError(tipo)
 
-        reloj = RelojGrabacion()
+        reloj = RelojFalso()
         parches = self._parchear(reloj)
         with parches[0], parches[1]:
             self.assertEqual(alternar_con_ruta(pedir), (True, ""))
@@ -142,7 +132,7 @@ class AlternarConRutaTest(unittest.TestCase):
                 return {"outputPath": "C:/Videos/clip.mkv"}
             raise AssertionError(tipo)
 
-        reloj = RelojGrabacion()
+        reloj = RelojFalso()
         parches = self._parchear(reloj)
         with parches[0], parches[1]:
             self.assertEqual(alternar_con_ruta(pedir),
@@ -157,7 +147,7 @@ class AlternarConRutaTest(unittest.TestCase):
                 return {}
             raise AssertionError(tipo)
 
-        reloj = RelojGrabacion()
+        reloj = RelojFalso()
         parches = self._parchear(reloj)
         with parches[0], parches[1]:
             self.assertEqual(alternar_con_ruta(pedir), (True, ""))

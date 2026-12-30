@@ -8,15 +8,7 @@ from unittest import mock
 from tests.pseudo_prueba import con_pseudo
 from guyrapu.ui import clave_elevenlabs
 from guyrapu.voice import elevenlabs
-
-
-class _HiloInmediato:
-
-    def __init__(self, target):
-        self._target = target
-
-    def start(self):
-        self._target()
+from tests.dobles import HiloInmediato
 
 
 class TestTextoClaveValida(unittest.TestCase):
@@ -45,7 +37,7 @@ class TestComprobar(unittest.TestCase):
         al_fallo = mock.Mock()
         with mock.patch.object(
                 clave_elevenlabs.diagnostico, "crear_hilo",
-                side_effect=lambda target, nombre, **kw: _HiloInmediato(target)), \
+                side_effect=lambda target, nombre, **kw: HiloInmediato(target)), \
                 mock.patch.object(
                     clave_elevenlabs.wx, "CallAfter",
                     side_effect=lambda funcion, *args: funcion(*args)), \

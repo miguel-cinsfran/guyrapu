@@ -17,22 +17,7 @@ from guyrapu.ui import comando_directo
 from guyrapu.ui import directo_panel
 from guyrapu.ui import menu_transmision
 from tests.pseudo_prueba import con_pseudo
-
-
-def _avisar_de(anunciar, sonar):
-    def _avisar(texto, sonido=None, *, error=False):
-        anunciar(texto)
-        if sonido:
-            sonar(sonido)
-    return _avisar
-
-
-class _Hilo:
-    def __init__(self, target):
-        self._target = target
-
-    def start(self):
-        self._target()
+from tests.dobles import HiloInmediato, avisar_de, exigir_marcados
 
 
 def _marco_directo(**cambios):
@@ -143,7 +128,7 @@ class TestTransmitirSinVentana(unittest.TestCase):
                 mock.patch.object(comando_directo._snd,
                                   "reproducir") as sonido, \
                 mock.patch.object(comando_directo, "avisar",
-                                  _avisar_de(anunciar, sonido)), \
+                                  avisar_de(anunciar, sonido)), \
                 mock.patch.object(comando_directo.diagnostico,
                                   "crear_hilo") as hilos:
             comando._transmitir(marco)
@@ -472,11 +457,7 @@ class TestPseudoAnunciosComandoDirecto(unittest.TestCase):
         pseudo.__enter__()
         self.addCleanup(pseudo.__exit__, None, None, None)
 
-    def _exigir_marcados(self, cantidad):
-        self.assertEqual(len(self.captados), cantidad)
-        for frase in self.captados:
-            self.assertTrue(frase.startswith("[¡"), frase)
-        del self.captados[:]
+    _exigir_marcados = exigir_marcados
 
     def _comando(self, **config):
         comando = comando_directo.ComandoDirecto(mock.Mock())
@@ -639,7 +620,7 @@ class TestDecisionDelSupervisor(unittest.TestCase):
                 mock.patch.object(comando_directo, "GestorPanelObs",
                                   return_value=gestor), \
                 mock.patch.object(comando_directo.diagnostico, "crear_hilo",
-                                  side_effect=lambda f, n: _Hilo(f)), \
+                                  side_effect=lambda f, n: HiloInmediato(f)), \
                 mock.patch.object(comando_directo.wx, "CallAfter",
                                   side_effect=lambda f, *a: f(*a)), \
                 mock.patch.object(comando_directo, "avisar") as avisar:
@@ -686,7 +667,7 @@ class TestCierreYoutubeDesdeLosTresSitios(unittest.TestCase):
                 mock.patch.object(comando_directo, "GestorPanelObs",
                                   return_value=mock.Mock()), \
                 mock.patch.object(comando_directo.diagnostico, "crear_hilo",
-                                  side_effect=lambda f, n: _Hilo(f)), \
+                                  side_effect=lambda f, n: HiloInmediato(f)), \
                 mock.patch.object(comando_directo.wx, "CallAfter",
                                   side_effect=lambda f, *a: f(*a)), \
                 mock.patch.object(comando_directo, "avisar"):

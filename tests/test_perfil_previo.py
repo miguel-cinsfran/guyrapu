@@ -14,6 +14,7 @@ from unittest import mock
 from guyrapu.core import paths
 from guyrapu.obs import obs_cliente, perfil_previo
 from tests.test_perfil_en_disco import crear_perfil
+from tests.dobles import HiloInmediato, audio_de
 
 
 class ObsFalso:
@@ -81,18 +82,6 @@ class GestorFalso:
         self.cerrado = True
 
 
-def audio_de(ruta):
-    valores = {}
-    for linea in ruta.read_text(encoding="utf-8-sig").splitlines():
-        limpia = linea.strip()
-        if "=" not in limpia:
-            continue
-        clave, valor = limpia.split("=", 1)
-        if clave.strip() in ("SampleRate", "ChannelSetup"):
-            valores[clave.strip()] = valor.strip()
-    return valores
-
-
 class ObsQueMiraElArchivo(ObsFalso):
     """Responde el audio del perfil en uso y mira el archivo al cambiar."""
 
@@ -113,15 +102,6 @@ class ObsQueMiraElArchivo(ObsFalso):
         if tipo == "SetCurrentProfile" and self.ruta is not None:
             self.audio_al_cambiar = audio_de(self.ruta)
         return super().pedir(tipo, datos, parada)
-
-
-class HiloFalso:
-    def __init__(self, target, nombre):
-        self.target = target
-        self.nombre = nombre
-
-    def start(self):
-        self.target()
 
 
 class PerfilPrevioTest(unittest.TestCase):
@@ -245,7 +225,7 @@ class PerfilPrevioTest(unittest.TestCase):
 
         def crear_hilo(target, nombre, **kwargs):
             hilos.append((target, nombre))
-            return HiloFalso(target, nombre)
+            return HiloInmediato(target, nombre)
 
         perfil_previo.recordar("YouTube", "TikTok")
         with mock.patch("guyrapu.obs.obs_panel.GestorPanelObs",

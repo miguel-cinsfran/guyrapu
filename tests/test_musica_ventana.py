@@ -27,12 +27,13 @@ from guyrapu.ui import (confirmar, espera_sonora, fila_musica, formulario,
 from guyrapu.ui.musica_colecciones import (
 
     MOTIVO_CARGANDO, TEXTO_CARGANDO, TEXTO_SIN_CARPETA)
-from guyrapu.ui.skin import filas, letra, lienzo
+from guyrapu.ui.skin import filas, letra
 from guyrapu.ui.skin import listas as listas_skin
 from guyrapu.ui.tema import ALTO_CONTRASTE, _T
 from tests.letras_acceso import ingles
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
+from tests.dobles import capturar
 
 try:
     import wx
@@ -307,21 +308,6 @@ def _estado(*titulos, posicion=0):
     return EstadoMusica(
         tuple(Tema(f"C:/Musica/{t.lower()}.mp3", t) for t in titulos),
         posicion, False, False, 50, False)
-
-
-def _capturar(control):
-    ancho, alto = control.GetSize()
-    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
-    dc = wx.MemoryDC(bitmap)
-    dc.SetBackground(wx.Brush(lienzo.fondo_de(control)))
-    dc.Clear()
-    dc.SetBackgroundMode(wx.TRANSPARENT)
-    gc = wx.GraphicsContext.Create(dc)
-    control._pintar_skin(
-        dc, gc, wx.Size(max(1, ancho), max(1, alto)))
-    del gc
-    dc.SelectObject(wx.NullBitmap)
-    return bitmap.ConvertToImage()
 
 
 def _tiene_color(imagen, color, zona=None):
@@ -706,7 +692,7 @@ class TestVentanaMusica(unittest.TestCase):
         with mock.patch.object(
                 letra, "fuente_en_puntos",
                 wraps=letra.fuente_en_puntos) as fuente:
-            _capturar(self.ventana.lb_temas)
+            capturar(self.ventana.lb_temas)
         llamadas = [llamada.args for llamada in
                     fuente.call_args_list if len(llamada.args) > 1]
         self.assertTrue(any(negrita for _puntos, negrita in llamadas))
@@ -742,7 +728,7 @@ class TestVentanaMusica(unittest.TestCase):
         self.ventana.lb_temas.Select(0)
         self.ventana.lb_temas.Select(2)
         self.assertEqual(self.ventana.lb_temas.GetSelections(), [0, 2])
-        imagen = _capturar(self.ventana.lb_temas)
+        imagen = capturar(self.ventana.lb_temas)
         rects = [self.ventana.lb_temas.GetItemRect(i) for i in range(3)]
         for indice in (0, 2):
             rect = rects[indice]

@@ -21,6 +21,7 @@ from guyrapu.core import atajos
 from guyrapu.obs.obs_camara import CamaraNoEncontrada, CamaraObs
 from guyrapu.obs.obs_captura_ia import CapturaFallida
 from guyrapu.ui import camara_atajos, encuadre_camara, guia_encuadre
+from tests.dobles import HiloInmediato
 
 
 def _rostro_centrado():
@@ -47,16 +48,8 @@ class MarcoFalso:
         return False
 
 
-class _HiloInmediato:
-    def __init__(self, target):
-        self._target = target
-
-    def start(self):
-        self._target()
-
-
 def _crear_hilo_inmediato(target, nombre, **kwargs):
-    return _HiloInmediato(target)
+    return HiloInmediato(target)
 
 
 def _nuevo_marco(**config):

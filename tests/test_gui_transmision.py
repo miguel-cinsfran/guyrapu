@@ -31,6 +31,7 @@ from guyrapu.ui import operaciones_obs
 from guyrapu.ui import tema
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.dobles import HiloInmediato, avisar_de as _avisar_de
 
 try:
     import wx
@@ -191,12 +192,6 @@ class GestorFalso:
         return "Ahora se captura Champions, de juego.exe."
 
 
-class HiloInmediato:
-
-    def __init__(self, target, **kwargs): self.target = target
-    def start(self): self.target()
-
-
 class Evento:
     def Skip(self): pass
 
@@ -217,14 +212,6 @@ class EventoTecla:
 
 def _asegurar_sin_obs(*args, **kwargs):
     return False
-
-
-def _avisar_de(anunciar, sonar):
-    def _avisar(texto, sonido=None, *, error=False):
-        anunciar(texto)
-        if sonido:
-            sonar(sonido)
-    return _avisar
 
 
 def _asegurar_conecta(probar_conexion, al_anunciar=None, parada=None):

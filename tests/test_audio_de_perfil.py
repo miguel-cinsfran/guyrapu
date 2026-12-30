@@ -7,6 +7,7 @@ import unittest
 from guyrapu.obs import audio_de_perfil, obs_cliente
 from tests.test_perfil_en_disco import (
     carpeta_de_perfiles, crear_perfil, lectura_que_falla)
+from tests.dobles import audio_de
 
 
 class ClienteQueFalla:
@@ -40,18 +41,6 @@ class ClienteFalso:
                 datos.get("parameterValue")
                 for tipo, datos in self.llamadas
                 if tipo == "SetProfileParameter"}
-
-
-def audio_de(ruta):
-    valores = {}
-    for linea in ruta.read_text(encoding="utf-8-sig").splitlines():
-        limpia = linea.strip()
-        if "=" not in limpia:
-            continue
-        clave, valor = limpia.split("=", 1)
-        if clave.strip() in ("SampleRate", "ChannelSetup"):
-            valores[clave.strip()] = valor.strip()
-    return valores
 
 
 class TestIgualar(unittest.TestCase):

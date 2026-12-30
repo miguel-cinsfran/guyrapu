@@ -8,9 +8,10 @@ from unittest import mock
 import wx
 
 from guyrapu.ui import lista_acciones, paleta, tema
-from guyrapu.ui.skin import lienzo, vacio
+from guyrapu.ui.skin import vacio
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.dobles import capturar as _capturar
 
 
 class TestReparto(unittest.TestCase):
@@ -85,20 +86,6 @@ class TestReparto(unittest.TestCase):
 
 def _rgb(color):
     return (color.Red(), color.Green(), color.Blue())
-
-
-def _capturar(control):
-    ancho, alto = control.GetSize()
-    bitmap = wx.Bitmap(max(1, ancho), max(1, alto))
-    dc = wx.MemoryDC(bitmap)
-    dc.SetBackground(wx.Brush(lienzo.fondo_de(control)))
-    dc.Clear()
-    dc.SetBackgroundMode(wx.TRANSPARENT)
-    gc = wx.GraphicsContext.Create(dc)
-    control._pintar_skin(dc, gc, wx.Size(max(1, ancho), max(1, alto)))
-    del gc
-    dc.SelectObject(wx.NullBitmap)
-    return bitmap.ConvertToImage()
 
 
 def _cerca(pixel, color, tolerancia=0):

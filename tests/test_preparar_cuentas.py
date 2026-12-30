@@ -26,6 +26,7 @@ from guyrapu.voice import motores
 from guyrapu.youtube import credenciales
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.dobles import EsperaFalsa, HiloInmediato
 
 VOCES = ["Voz de prueba", "Otra voz"]
 TOKEN = '{"refresh_token": "x"}'
@@ -39,14 +40,6 @@ BASE_YOUTUBE = "Iniciar sesión en &YouTube"
 BASE_TIKTOK = "Iniciar sesión en Ti&kTok"
 
 
-class HiloInmediato:
-    def __init__(self, target, nombre, **kwargs):
-        self.target = target
-
-    def start(self):
-        self.target()
-
-
 class HiloGuardado(HiloInmediato):
     creado = None
 
@@ -56,32 +49,6 @@ class HiloGuardado(HiloInmediato):
 
     def start(self):
         pass
-
-
-class EsperaFalsa:
-    instancias = []
-
-    def __init__(self, padre, titulo, texto, parada=None):
-        self.padre = padre
-        self.titulo = titulo
-        self.texto = texto
-        self.parada = parada
-        self.terminado = None
-        self.end_modal = None
-        self.destruida = False
-        EsperaFalsa.instancias.append(self)
-
-    def ShowModal(self):
-        return wx.ID_CANCEL
-
-    def terminar(self, texto, error=False):
-        self.terminado = (texto, error)
-
-    def EndModal(self, codigo):
-        self.end_modal = codigo
-
-    def Destroy(self):
-        self.destruida = True
 
 
 class TestPrepararCuentas(unittest.TestCase):

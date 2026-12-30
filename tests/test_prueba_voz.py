@@ -16,15 +16,7 @@ from guyrapu.ui import prueba_voz
 from guyrapu.voice import escala_voz
 from guyrapu.voice import motor_elevenlabs
 from guyrapu.voice import motores
-
-
-class _HiloInmediato:
-
-    def __init__(self, target):
-        self._target = target
-
-    def start(self):
-        self._target()
+from tests.dobles import HiloInmediato as _HiloInmediato
 
 
 class _HiloQuieto:

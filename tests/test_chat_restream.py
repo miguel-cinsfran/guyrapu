@@ -8,6 +8,7 @@ from unittest import mock
 
 from guyrapu.capture import chat_adicional, tiktok_vivo
 from guyrapu.restream import chat_restream
+from tests.dobles import HiloInmediato, RelojFalso
 
 
 class FrameFalso:
@@ -24,28 +25,6 @@ class FrameFalso:
 
     def _al_conectar(self, _evento):
         self._conectado = True
-
-
-class HiloInmediato:
-
-    def __init__(self, target, nombre=""):
-        self.target = target
-        self.nombre = nombre
-
-    def start(self):
-        self.target()
-
-
-class RelojFalso:
-
-    def __init__(self):
-        self.ahora = 0.0
-
-    def reloj(self):
-        return self.ahora
-
-    def dormir(self, segundos):
-        self.ahora += segundos
 
 
 def _resultado(en_vivo, cuenta_sin_directos=False, limitado=False):

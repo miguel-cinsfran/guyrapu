@@ -18,6 +18,7 @@ from guyrapu.core import config
 from guyrapu.ui import gui, gui_transmitir
 from guyrapu.ui.sesion_conectada import SesionConectada
 from tests.pseudo_prueba import con_pseudo
+from tests.dobles import exigir_marcados
 
 
 def _llamada_inmediata(funcion, *args, **kwargs):
@@ -728,11 +729,7 @@ class TestPseudoAnuncios(unittest.TestCase):
         pseudo.__enter__()
         self.addCleanup(pseudo.__exit__, None, None, None)
 
-    def _exigir_marcados(self, cantidad):
-        self.assertEqual(len(self.captados), cantidad)
-        for frase in self.captados:
-            self.assertTrue(frase.startswith("[¡"), frase)
-        del self.captados[:]
+    _exigir_marcados = exigir_marcados
 
     def test_cambiar_overlay_marca_los_tres_caminos(self):
         frame = SimpleNamespace(_config={"overlay_puerto": 8730})

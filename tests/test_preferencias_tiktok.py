@@ -21,6 +21,7 @@ from guyrapu.ui import preferencias_tiktok, sesion_tiktok
 from guyrapu.ui.tema import _T
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.dobles import EsperaFalsa, HiloInmediato
 
 INTRO = ("Con la sesión iniciada puedes escribir en el chat de los directos "
          "de TikTok. Se inicia una vez, en una ventana de Microsoft Edge que "
@@ -34,16 +35,6 @@ CONFIRMAR = ("¿Cerrar la sesión de TikTok en Guyrapu? Para volver a escribir "
              "en el chat, tendrás que iniciar sesión otra vez.")
 
 
-class HiloInmediato:
-    """Doble de `diagnostico.crear_hilo` que corre el objetivo al arrancar."""
-
-    def __init__(self, target, nombre, **kwargs):
-        self.target = target
-
-    def start(self):
-        self.target()
-
-
 class HiloGuardado(HiloInmediato):
     creado = None
 
@@ -53,34 +44,6 @@ class HiloGuardado(HiloInmediato):
 
     def start(self):
         pass
-
-
-class EsperaFalsa:
-    """Doble de `VentanaEspera` que anota lo que recibe."""
-
-    instancias = []
-
-    def __init__(self, padre, titulo, texto, parada=None):
-        self.padre = padre
-        self.titulo = titulo
-        self.texto = texto
-        self.parada = parada
-        self.terminado = None
-        self.end_modal = None
-        self.destruida = False
-        EsperaFalsa.instancias.append(self)
-
-    def ShowModal(self):
-        return wx.ID_CANCEL
-
-    def terminar(self, texto, error=False):
-        self.terminado = (texto, error)
-
-    def EndModal(self, codigo):
-        self.end_modal = codigo
-
-    def Destroy(self):
-        self.destruida = True
 
 
 class _PaginaTikTok(unittest.TestCase):

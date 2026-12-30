@@ -2,36 +2,15 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de las filas dibujadas de las listas de Restream, sin interfaz."""
 
-import shutil
-import tempfile
 import unittest
-from contextlib import contextmanager
 from datetime import datetime, timezone
-from pathlib import Path
 
-from guyrapu.core import idioma
 from guyrapu.restream import eventos
 from guyrapu.restream.api import Canal
 from guyrapu.restream.perfiles import Perfil
 from guyrapu.ui import fila_restream
 from guyrapu.ui.skin.filas import Fila
-from scripts import traducciones
-
-
-@contextmanager
-def _en_ingles():
-    with tempfile.TemporaryDirectory() as tmp:
-        carpeta = Path(tmp)
-        destino = traducciones.ruta_po(carpeta, "en")
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(traducciones.ruta_po(
-            traducciones.CARPETA_IDIOMAS, "en"), destino)
-        traducciones.compilar(carpeta_idiomas=carpeta)
-        idioma.instalar("en", carpeta)
-        try:
-            yield
-        finally:
-            idioma._reiniciar()
+from tests.dobles import en_ingles
 
 
 def _segundos(anio, mes, dia, hora, minuto, segundo=0):
@@ -171,7 +150,7 @@ class TestPerfil(unittest.TestCase):
 class TestTextosEnIngles(unittest.TestCase):
 
     def test_p2_p3_p4_los_textos_nuevos_se_traducen(self):
-        with _en_ingles():
+        with en_ingles():
             canal = Canal(2, 5, "YouTube", "dos", "", False)
             self.assertEqual(
                 fila_restream.destino(canal).nota, "Off")

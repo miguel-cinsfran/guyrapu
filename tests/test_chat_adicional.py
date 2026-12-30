@@ -10,6 +10,7 @@ from unittest import mock
 from guyrapu.capture import chat_adicional, tiktok_captura
 from guyrapu.capture.conexion import Conexiones
 from guyrapu.ui import gui
+from tests.dobles import HiloInmediato
 
 
 class VistaGuiFalsa:
@@ -45,20 +46,12 @@ class HiloInerte:
         return None
 
 
-class HiloEjecuta:
-    def __init__(self, objetivo):
-        self.objetivo = objetivo
-
-    def start(self):
-        self.objetivo()
-
-
 def crear_hilo_inerte(*args, **kwargs):
     return HiloInerte()
 
 
 def crear_hilo_ejecuta(objetivo, nombre, **kwargs):
-    return HiloEjecuta(objetivo)
+    return HiloInmediato(objetivo)
 
 
 def _chat(vista, crear_hilo=crear_hilo_inerte):

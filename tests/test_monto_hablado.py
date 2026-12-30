@@ -2,15 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Cómo se dice en voz alta el importe de un mensaje pagado."""
 
-import shutil
-import tempfile
 import unittest
-from contextlib import contextmanager
-from pathlib import Path
 
 from guyrapu.core import idioma
 from guyrapu.core.monto_hablado import hablado
-from scripts import traducciones
+from tests.dobles import en_ingles
 
 MONEDAS = (
     (("PYG", "₲", "Gs", "Gs."), "guaraní", "guaraníes",
@@ -36,22 +32,6 @@ MONEDAS = (
 )
 
 
-@contextmanager
-def _en_ingles():
-    with tempfile.TemporaryDirectory() as tmp:
-        carpeta = Path(tmp)
-        destino = traducciones.ruta_po(carpeta, "en")
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(traducciones.ruta_po(
-            traducciones.CARPETA_IDIOMAS, "en"), destino)
-        traducciones.compilar(carpeta_idiomas=carpeta)
-        idioma.instalar("en", carpeta)
-        try:
-            yield
-        finally:
-            idioma._reiniciar()
-
-
 class MontoHabladoTests(unittest.TestCase):
 
     def tearDown(self):
@@ -64,7 +44,7 @@ class MontoHabladoTests(unittest.TestCase):
                 with self.subTest(alias=uno):
                     self.assertEqual(hablado(f"{uno} 20"),
                                      f"20 {plural}")
-        with _en_ingles():
+        with en_ingles():
             for alias, _singular, _plural, _en_singular, en_plural in MONEDAS:
                 for uno in alias:
                     with self.subTest(alias=uno, idioma="en"):
@@ -76,7 +56,7 @@ class MontoHabladoTests(unittest.TestCase):
         self.assertEqual(hablado("US$ 1,234.56"), "1234,56 dólares")
         self.assertEqual(hablado("US$ 5.00"), "5 dólares")
         self.assertEqual(hablado("€15.5"), "15,50 euros")
-        with _en_ingles():
+        with en_ingles():
             self.assertEqual(hablado("US$ 1,234.56"), "1234.56 dollars")
             self.assertEqual(hablado("US$ 5.00"), "5 dollars")
             self.assertEqual(hablado("PYG 20,000"), "20000 guaranies")
@@ -88,7 +68,7 @@ class MontoHabladoTests(unittest.TestCase):
                 with self.subTest(alias=uno):
                     self.assertEqual(hablado(f"{uno} 1"),
                                      f"1 {singular}")
-        with _en_ingles():
+        with en_ingles():
             self.assertEqual(hablado("US$ 1.00"), "1 dollar")
 
     def test_p4_moneda_desconocida_o_ilegible_queda_igual(self):

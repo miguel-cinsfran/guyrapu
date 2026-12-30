@@ -2,35 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de las filas dibujadas de las listas de Interacción, sin interfaz."""
 
-import shutil
-import tempfile
 import unittest
-from contextlib import contextmanager
-from pathlib import Path
 
-from guyrapu.core import idioma
 from guyrapu.interaction import (
     comandos, disparadores, metas, preguntas)
 from guyrapu.obs import estilos_aviso
 from guyrapu.ui import fila_interaccion
 from guyrapu.ui.skin.filas import Fila
-from scripts import traducciones
-
-
-@contextmanager
-def _en_ingles():
-    with tempfile.TemporaryDirectory() as tmp:
-        carpeta = Path(tmp)
-        destino = traducciones.ruta_po(carpeta, "en")
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(traducciones.ruta_po(
-            traducciones.CARPETA_IDIOMAS, "en"), destino)
-        traducciones.compilar(carpeta_idiomas=carpeta)
-        idioma.instalar("en", carpeta)
-        try:
-            yield
-        finally:
-            idioma._reiniciar()
+from tests.dobles import en_ingles
 
 
 def _disparador(**cambios):
@@ -217,7 +196,7 @@ class TestEstilo(unittest.TestCase):
 class TestTextosEnIngles(unittest.TestCase):
 
     def test_p2_la_nota_de_pausado_se_traduce_en_las_cuatro_listas(self):
-        with _en_ingles():
+        with en_ingles():
             self.assertEqual(
                 fila_interaccion.comando(
                     comandos.Comando("a", (), "x", activo=False)).nota,
@@ -234,7 +213,7 @@ class TestTextosEnIngles(unittest.TestCase):
                 "Paused")
 
     def test_p2_la_nota_de_fabrica_se_traduce(self):
-        with _en_ingles():
+        with en_ingles():
             self.assertEqual(
                 fila_interaccion.estilo(
                     estilos_aviso.FABRICA[0], True, {}).nota,
