@@ -14,7 +14,7 @@ from guyrapu.downloads import estados_descarga
 from guyrapu.downloads import filas_descargas
 from guyrapu.music.modelo import Tema
 from guyrapu.ui import barra_progreso, descargas_acciones, descargas_buscador, descargas_listas, gui_descargas
-from guyrapu.ui import banda_descargas, lista_acciones, paleta, preferencias_comun
+from guyrapu.ui import banda_descargas, formulario, lista_acciones, paleta, preferencias_comun
 from guyrapu.ui import accesibilidad
 from guyrapu.ui import tema as _tema
 from guyrapu.ui import buscador_acciones, buscador_escucha
@@ -359,6 +359,77 @@ class TestPaginaUnica(unittest.TestCase):
              for i in range(pagina.lista.GetColumnCount())],
             ["Progreso", "Estado", "Nombre", "Fecha"])
         self.assertEqual(dialogo.pestanas.GetName(), "PestanasDescargas")
+
+    def test_p2_formato_y_calidad_en_el_renglon_comun_y_con_su_orden(self):
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        panel = dialogo.btn_cerrar.GetParent()
+        self.assertEqual(
+            [(type(hijo).__name__,
+              hijo.GetLabel() if isinstance(hijo, wx.StaticText)
+              else hijo.GetName())
+             for hijo in panel.GetChildren()],
+            [("BandaDescargas", "BandaDescargas"),
+             ("Notebook", "PestanasDescargas"),
+             ("StaticText", "&Formato:"),
+             ("Choice", "Formato"),
+             ("StaticText", "Cali&dad:"),
+             ("Choice", "Calidad"),
+             ("Button", "CerrarGestorDescargas")])
+        panel.SetSize(dialogo.GetClientSize())
+        panel.Layout()
+        wx.SafeYield()
+        etiqueta_formato = next(
+            hijo for hijo in panel.GetChildren()
+            if hijo.GetName() == "EtiquetaFormato")
+        etiqueta_calidad = next(
+            hijo for hijo in panel.GetChildren()
+            if hijo.GetName() == "EtiquetaCalidad")
+        formato = rect_visible(dialogo.cho_formato)
+        self.assertEqual(
+            formato.x - (etiqueta_formato.GetPosition().x
+                         + etiqueta_formato.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+        self.assertEqual(
+            etiqueta_calidad.GetPosition().x - (formato.x + formato.width),
+            formulario.ENTRE_PARES_EN_RENGLON)
+        calidad = rect_visible(dialogo.cho_calidad)
+        self.assertEqual(
+            calidad.x - (etiqueta_calidad.GetPosition().x
+                         + etiqueta_calidad.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+
+    def test_p2_mostrar_en_descargas_usa_el_renglon_comun_y_su_orden(self):
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        dialogo.pestanas.SetSelection(1)
+        self._acomodar(dialogo)
+        wx.SafeYield()
+        pagina = dialogo.pagina_descargas
+        self.assertEqual(
+            [(type(hijo).__name__,
+              hijo.GetLabel() if isinstance(hijo, wx.StaticText)
+              else hijo.GetName())
+             for hijo in pagina.GetChildren()],
+            [("StaticText", "&Mostrar:"),
+             ("Choice", "Mostrar"),
+             ("ListCtrl", "Lista de descargas"),
+             ("Button", "CancelarDescarga"),
+             ("Button", "VaciarLista")])
+        rotulo = next(
+            hijo for hijo in pagina.GetChildren()
+            if isinstance(hijo, wx.StaticText)
+            and hijo.GetLabel() == "&Mostrar:")
+        elegir = rect_visible(pagina.cho_mostrar)
+        self.assertEqual(
+            elegir.x - (rotulo.GetPosition().x
+                        + rotulo.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+        self.assertEqual(
+            elegir.x + elegir.width,
+            pagina.GetClientSize().width - 8)
 
     def test_la_lista_de_descargas_anota_el_nombre_para_msaa(self):
         with mock.patch.object(nombre_msaa, "poner",

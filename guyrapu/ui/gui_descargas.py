@@ -42,7 +42,7 @@ from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.buscador_acciones import anunciar_agregados
 from guyrapu.ui.descargas_acciones import ofrecer_carpeta
 from guyrapu.ui.gui import anunciar
-from guyrapu.ui import ayuda_manual, confirmar, paleta
+from guyrapu.ui import ayuda_manual, confirmar, formulario, paleta
 from guyrapu.ui.accesibilidad import enlazar_anuncio_de_pestana
 from guyrapu.voice import sound_player as _snd
 
@@ -218,7 +218,6 @@ class GestorDescargasDialog(wx.Dialog):
         fila = wx.BoxSizer(wx.HORIZONTAL)
         lbl_fmt = wx.StaticText(parent, label=_("&Formato:"),
                                 name="EtiquetaFormato")
-        fila.Add(lbl_fmt, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         etiquetas = [_(et) for et, _sin_uso in FORMATOS]
         valores = [v for _sin_uso, v in FORMATOS]
         self.cho_formato = crear(parent, _("Formato"), etiquetas)
@@ -226,12 +225,11 @@ class GestorDescargasDialog(wx.Dialog):
         try:    self.cho_formato.SetSelection(valores.index(actual))
         except ValueError: self.cho_formato.SetSelection(0)
         self.cho_formato.Bind(wx.EVT_CHOICE, self._on_formato)
-        fila.Add(self.cho_formato, 1, wx.EXPAND | wx.RIGHT, 12)
+        formulario.agregar_en_renglon(fila, lbl_fmt, self.cho_formato)
         lbl_cal = wx.StaticText(parent, label=_("Cali&dad:"),
                                 name="EtiquetaCalidad")
-        fila.Add(lbl_cal, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         self.cho_calidad = crear(parent, _("Calidad"))
-        fila.Add(self.cho_calidad, 1, wx.EXPAND)
+        formulario.agregar_en_renglon(fila, lbl_cal, self.cho_calidad)
         self._on_formato()   # llena la calidad
         return fila
 

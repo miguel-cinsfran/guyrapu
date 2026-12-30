@@ -1354,6 +1354,39 @@ class PruebaPaginaEventos(unittest.TestCase):
         self.assertFalse(hasattr(pagina, "btn_copiar"))
         self.assertFalse(hasattr(pagina, "btn_estadisticas"))
 
+    def test_p2_mostrar_en_eventos_usa_el_renglon_comun_y_su_orden(self):
+        pagina = self._pagina()
+        marco = pagina.GetParent()
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(pagina, 1, wx.EXPAND)
+        marco.SetSizer(caja)
+        marco.SetSize((640, 480))
+        marco.Show()
+        self.addCleanup(marco.Hide)
+        marco.Layout()
+        wx.SafeYield()
+        self.assertEqual(
+            [(type(hijo).__name__,
+              hijo.GetLabel() if isinstance(hijo, wx.StaticText)
+              else hijo.GetName())
+             for hijo in pagina.GetChildren()],
+            [("StaticText", "&Mostrar:"),
+             ("Choice", "Mostrar"),
+             ("ListBox", "Eventos"),
+             ("StaticText", "&Detalle del evento:"),
+             ("CampoEstado", "Detalle del evento"),
+             ("Button", "Actualizar")])
+        mostrar = rect_visible(pagina.cho_mostrar)
+        self.assertEqual(
+            mostrar.x - (pagina.lbl_mostrar.GetPosition().x
+                         + pagina.lbl_mostrar.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+        ancho = mostrar.width
+        marco.SetSize((820, 480))
+        marco.Layout()
+        wx.SafeYield()
+        self.assertEqual(rect_visible(pagina.cho_mostrar).width, ancho)
+
     def test_p12_cada_tecla_llama_a_su_accion(self):
         pagina = self._pagina()
         eventos = (

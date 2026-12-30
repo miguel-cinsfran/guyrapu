@@ -13,6 +13,7 @@ import wx
 
 from guyrapu.core.idioma import _
 from guyrapu.music import anuncios, filtros
+from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.tema import _T, _pintar
@@ -63,13 +64,10 @@ class FiltrosMusica:
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(self.btn, 0)
         cuadros = wx.BoxSizer(wx.HORIZONTAL)
-        cuadros.Add(self.lb_mostrar, 0,
-                    wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        cuadros.Add(self.cb_mostrar, 0,
-                    wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 16)
-        cuadros.Add(self.lb_ordenar, 0,
-                    wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        cuadros.Add(self.cb_ordenar, 0, wx.ALIGN_CENTER_VERTICAL)
+        formulario.agregar_en_renglon(
+            cuadros, self.lb_mostrar, self.cb_mostrar, expandir=False)
+        formulario.agregar_en_renglon(
+            cuadros, self.lb_ordenar, self.cb_ordenar, expandir=False)
         sizer.Add(cuadros, 0, wx.TOP, 8)
         return sizer
 

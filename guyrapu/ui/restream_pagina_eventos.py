@@ -18,7 +18,7 @@ from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.restream import eventos as eventos_restream
 from guyrapu.restream.api import ErrorApi
-from guyrapu.ui import fila_restream, restream_menus
+from guyrapu.ui import fila_restream, formulario, restream_menus
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.gui import copiar_al_portapapeles
@@ -79,9 +79,8 @@ class PaginaEventos(wx.Panel):
             [_("Próximos"), _("En directo"), _("Historial")], 0)
         self.cho_mostrar.Bind(wx.EVT_CHOICE, self._al_cambiar_mostrar)
         fila_mostrar = wx.BoxSizer(wx.HORIZONTAL)
-        fila_mostrar.Add(self.lbl_mostrar, 0,
-                         wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
-        fila_mostrar.Add(self.cho_mostrar, 0, wx.ALIGN_CENTER_VERTICAL)
+        formulario.agregar_en_renglon(
+            fila_mostrar, self.lbl_mostrar, self.cho_mostrar, expandir=False)
         vs.Add(fila_mostrar, 0, wx.ALL, 8)
 
     def _crear_lista(self, vs):

@@ -14,9 +14,9 @@ from tests.ventanas_prueba import app_de_prueba
 
 try:
     import wx
-    from guyrapu.ui import musica_filtros
+    from guyrapu.ui import formulario, musica_filtros
     from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
-    from tests.ventanas_prueba import destruir
+    from tests.ventanas_prueba import destruir, rect_visible
     _HAY_WX = True
 except Exception:
     _HAY_WX = False
@@ -326,6 +326,44 @@ class TestCasillaFiltros(unittest.TestCase):
         self.assertFalse(cuadros.cb_mostrar.IsShown())
         self.assertEqual(avisos[-1], "Filtros ocultos")
         self.assertEqual(cuadros.btn.GetLabel(), "Mostrar fi&ltros")
+
+    def test_p2_mostrar_y_ordenar_por_usan_el_renglon_comun(self):
+        self.marco = wx.Frame(None, size=(760, 240))
+        cuadros = musica_filtros.FiltrosMusica(self.marco, visibles=True)
+        self.marco.SetSizer(cuadros.sizer)
+        self.marco.Show()
+        self.marco.Layout()
+        wx.SafeYield()
+        self.assertEqual(
+            [(type(hijo).__name__,
+              hijo.GetLabel() if isinstance(hijo, wx.StaticText)
+              else hijo.GetName())
+             for hijo in self.marco.GetChildren()],
+            [("CheckBox", "Mostrar filtros"),
+             ("StaticText", "&Mostrar:"),
+             ("Choice", "Mostrar"),
+             ("StaticText", "Or&denar por:"),
+             ("Choice", "Ordenar por")])
+        mostrar = rect_visible(cuadros.cb_mostrar)
+        self.assertEqual(
+            mostrar.x - (cuadros.lb_mostrar.GetPosition().x
+                         + cuadros.lb_mostrar.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+        self.assertEqual(
+            cuadros.lb_ordenar.GetPosition().x - (mostrar.x + mostrar.width),
+            formulario.ENTRE_PARES_EN_RENGLON)
+        ordenar = rect_visible(cuadros.cb_ordenar)
+        self.assertEqual(
+            ordenar.x - (cuadros.lb_ordenar.GetPosition().x
+                         + cuadros.lb_ordenar.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+        anchos = (mostrar.width, ordenar.width)
+        self.marco.SetSize((1000, 240))
+        self.marco.Layout()
+        wx.SafeYield()
+        self.assertEqual(
+            (rect_visible(cuadros.cb_mostrar).width,
+             rect_visible(cuadros.cb_ordenar).width), anchos)
 
 
 if __name__ == "__main__":

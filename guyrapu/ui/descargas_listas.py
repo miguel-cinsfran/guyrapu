@@ -17,6 +17,7 @@ from guyrapu.downloads import historial_descargas
 from guyrapu.ui import aviso_progreso
 from guyrapu.ui import barra_progreso
 from guyrapu.ui import columnas
+from guyrapu.ui import formulario
 from guyrapu.ui.descargas_acciones import AccionesDescarga
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.gui import nombre_accesible, _T, _tc
@@ -168,13 +169,12 @@ class PaginaDescargas(wx.Panel):
         fila = wx.BoxSizer(wx.HORIZONTAL)
         lbl = wx.StaticText(self, label=_("&Mostrar:"), name="EtiquetaMostrar")
         lbl.SetForegroundColour(_T.text)
-        fila.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         self.cho_mostrar = crear(
             self, _("Mostrar"),
             [_texto_filtro(f, 0) for f in _FILTROS_ORDEN], 0)
         _tc(self.cho_mostrar)
         self.cho_mostrar.Bind(wx.EVT_CHOICE, self._on_filtro)
-        fila.Add(self.cho_mostrar, 1, wx.EXPAND)
+        formulario.agregar_en_renglon(fila, lbl, self.cho_mostrar)
         return fila
 
     def _seccion_lista(self):

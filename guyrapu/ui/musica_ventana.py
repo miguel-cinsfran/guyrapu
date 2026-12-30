@@ -19,8 +19,9 @@ from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios, vista
-from guyrapu.ui import (ayuda_manual, botonera, menu_lista, musica_filtros,
-                        musica_regiones, musica_teclas, tecla_escape)
+from guyrapu.ui import (ayuda_manual, botonera, formulario, menu_lista,
+                        musica_filtros, musica_regiones, musica_teclas,
+                        tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.banda_musica import BandaMusica
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
@@ -109,9 +110,9 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         izquierda.Add(self.lb_colecciones, 1, wx.EXPAND)
         derecha = wx.BoxSizer(wx.VERTICAL)
         fila_buscar = wx.BoxSizer(wx.HORIZONTAL)
-        fila_buscar.Add(wx.StaticText(panel, label=_("&Buscar:")), 0,
-                        wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        fila_buscar.Add(self.txt_buscar, 1, wx.EXPAND)
+        formulario.agregar_en_renglon(
+            fila_buscar, wx.StaticText(panel, label=_("&Buscar:")),
+            self.txt_buscar)
         derecha.Add(fila_buscar, 0, wx.EXPAND | wx.BOTTOM, 8)
         derecha.Add(self.filtros.sizer, 0, wx.EXPAND | wx.BOTTOM, 8)
         derecha.Add(wx.StaticText(panel, label=_("C&anciones:")), 0, wx.BOTTOM, 8)

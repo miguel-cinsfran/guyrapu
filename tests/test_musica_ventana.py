@@ -19,10 +19,11 @@ from guyrapu.music import sonoridad
 from guyrapu.music.biblioteca import Biblioteca
 from guyrapu.music.modelo import EstadoMusica, Tema
 from guyrapu.music.sonoridad import ResultadoIgualacion
-from guyrapu.ui import (confirmar, espera_sonora, fila_musica, lista_acciones,
-                        musica_colecciones, musica_dialogo_enlace,
-                        musica_editor_lista, musica_menus, musica_ventana,
-                        musica_ventana_acciones, musica_ventana_igualando)
+from guyrapu.ui import (confirmar, espera_sonora, fila_musica, formulario,
+                        lista_acciones, musica_colecciones,
+                        musica_dialogo_enlace, musica_editor_lista,
+                        musica_menus, musica_ventana, musica_ventana_acciones,
+                        musica_ventana_igualando)
 from guyrapu.ui.musica_colecciones import (
 
     MOTIVO_CARGANDO, TEXTO_CARGANDO, TEXTO_SIN_CARPETA)
@@ -31,7 +32,7 @@ from guyrapu.ui.skin import listas as listas_skin
 from guyrapu.ui.tema import ALTO_CONTRASTE, _T
 from tests.letras_acceso import ingles
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 try:
     import wx
@@ -518,6 +519,78 @@ class TestVentanaMusica(unittest.TestCase):
                          "&Mostrar:", "Or&denar por:"):
             self.assertIn(esperado, etiquetas)
         self.assertNotIn("C&ola:", etiquetas)
+
+    def test_p2_buscar_y_filtros_usan_el_renglon_comun_y_su_orden(self):
+        self._abrir(ControlFalso(
+            biblioteca=_biblioteca_de("Rock"),
+            filtros_guardados=(True, "", "coleccion")))
+        self.ventana.Show()
+        panel = self._panel()
+        panel.SetSize(self.ventana.GetClientSize())
+        panel.Layout()
+        wx.SafeYield()
+        self.assertEqual(
+            [(type(hijo).__name__,
+              hijo.GetLabel() if isinstance(hijo, wx.StaticText)
+              else hijo.GetName())
+             for hijo in panel.GetChildren()],
+            [("ListBox", "Colecciones"),
+             ("TextCtrl", "Buscar en la música"),
+             ("CheckBox", "Mostrar filtros"),
+             ("StaticText", "&Mostrar:"),
+             ("Choice", "Mostrar"),
+             ("StaticText", "Or&denar por:"),
+             ("Choice", "Ordenar por"),
+             ("ListaCtrlComoListBox", "Canciones"),
+             ("Button", "Mostrar cola"),
+             ("ListaCtrlComoListBox", "Cola de reproducción"),
+             ("TextCtrl", "Igualación del volumen"),
+             ("Gauge", "Progreso de la igualación"),
+             ("Button", "Abrir enlace"),
+             ("Button", "Nueva lista"),
+             ("Button", "Más acciones"),
+             ("Button", "Cerrar"),
+             ("BandaMusica", "BandaMusica"),
+             ("StaticText", "Coleccione&s:"),
+             ("StaticText", "&Buscar:"),
+             ("StaticText", "C&anciones:")])
+        etiqueta_buscar = next(
+            hijo for hijo in panel.GetChildren()
+            if isinstance(hijo, wx.StaticText)
+            and hijo.GetLabel() == "&Buscar:")
+        buscar = rect_visible(self.ventana.txt_buscar)
+        self.assertEqual(
+            buscar.x - (etiqueta_buscar.GetPosition().x
+                        + etiqueta_buscar.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+        self.assertEqual(
+            buscar.x + buscar.width,
+            panel.GetClientSize().width - 12)
+        filtros = self.ventana.filtros
+        mostrar = rect_visible(filtros.cb_mostrar)
+        self.assertEqual(
+            mostrar.x - (filtros.lb_mostrar.GetPosition().x
+                         + filtros.lb_mostrar.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+        self.assertEqual(
+            filtros.lb_ordenar.GetPosition().x - (mostrar.x + mostrar.width),
+            formulario.ENTRE_PARES_EN_RENGLON)
+        ordenar = rect_visible(filtros.cb_ordenar)
+        self.assertEqual(
+            ordenar.x - (filtros.lb_ordenar.GetPosition().x
+                         + filtros.lb_ordenar.GetSize().width),
+            formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+        anchos = (mostrar.width, ordenar.width)
+        panel.SetSize((panel.GetSize().width + 160, panel.GetSize().height))
+        panel.Layout()
+        wx.SafeYield()
+        self.assertEqual(
+            (rect_visible(filtros.cb_mostrar).width,
+             rect_visible(filtros.cb_ordenar).width), anchos)
+        buscar = rect_visible(self.ventana.txt_buscar)
+        self.assertEqual(
+            buscar.x + buscar.width,
+            panel.GetClientSize().width - 12)
 
     def test_colecciones_con_el_color_de_los_campos(self):
         if ALTO_CONTRASTE:

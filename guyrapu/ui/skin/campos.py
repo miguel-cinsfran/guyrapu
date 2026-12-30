@@ -16,6 +16,11 @@ _USER32 = None
 MARCA_SIN_BORDE = "_sin_borde"
 MARGEN_X = 10
 MARGEN_Y = 7
+# Medido el 30/12/2026 con una ventana real, wxPython del proyecto y
+# GetWindowRect: wx devuelve el renglón del desplegable a su medida original
+# (25) en el primer acomodo y deja el control en 31 de alto. Mandar otra vez
+# este alto desde EVT_SIZE lo deja en 36; el renglón de 30 da ese control.
+ALTO_RENGLON_DESPLEGABLE = 30
 
 
 class _InfoCombo(ctypes.Structure):
@@ -267,12 +272,32 @@ def medir_rotulo(w) -> None:
         h.SetMinSize((ancho, -1))
 
 
+def _ajustar_renglon_desplegable(w) -> None:
+    """Pone el renglón en su alto si wx lo devolvió a la medida original."""
+    alto = w.FromDIP(ALTO_RENGLON_DESPLEGABLE)
+    if _enviar(w, 0x154, wintypes.WPARAM(-1).value, 0) == alto:
+        return
+    _enviar(w, 0x153, wintypes.WPARAM(-1).value, alto)
+
+
+def _enlazar_renglon_desplegable(w) -> None:
+    def al_cambiar_tamano(evento) -> None:
+        evento.Skip()
+        try:
+            if lienzo.sigue(w):
+                _ajustar_renglon_desplegable(w)
+        except Exception as exc:
+            _fallo(w, "el desplegable", exc)
+    w.Bind(wx.EVT_SIZE, al_cambiar_tamano)
+
+
 def medir_desplegable(w) -> None:
     """Letra, alto y ancho suficiente del desplegable sin escritura."""
     try:
         _poner_colores_de_campo(w)
         w.SetFont(letra.fuente(16))
-        _enviar(w, 0x153, wintypes.WPARAM(-1).value, w.FromDIP(32))
+        _ajustar_renglon_desplegable(w)
+        _enlazar_renglon_desplegable(w)
         w.InvalidateBestSize()
         dc = wx.ClientDC(w)
         dc.SetFont(letra.fuente(16))
@@ -289,7 +314,7 @@ def medir_desplegable(w) -> None:
 def dibujar_desplegable(w) -> None:
     """Dibuja el marco, el texto elegido y el triángulo del desplegable."""
     try:
-        _enviar(w, 0x153, wintypes.WPARAM(-1).value, w.FromDIP(30))
+        _ajustar_renglon_desplegable(w)
     except Exception as exc:
         _fallo(w, "el desplegable", exc)
         return
@@ -326,6 +351,8 @@ def medir_combo_escritura(w) -> None:
         _poner_colores_de_campo(w)
         w.SetFont(_fuente_de(w))
         w.InvalidateBestSize()
+        _ajustar_renglon_desplegable(w)
+        _enlazar_renglon_desplegable(w)
         minimo = w.GetMinSize()
         w.SetMinSize((minimo.x, max(minimo.y, w.FromDIP(36))))
     except Exception as exc:
@@ -336,6 +363,7 @@ def dibujar_combo_escritura(w) -> None:
     """Dibuja el marco y el triángulo sin tapar el campo editable nativo."""
     try:
         _hueco_combo(w)
+        _ajustar_renglon_desplegable(w)
     except Exception as exc:
         _fallo(w, "el desplegable con escritura", exc)
         return

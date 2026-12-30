@@ -10,7 +10,8 @@ from unittest import mock
 
 import wx
 
-from guyrapu.ui import paleta, tema
+from guyrapu.ui import formulario, paleta, tema
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.skin import desplazamiento, vestir
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -23,6 +24,9 @@ _USER32.GetSystemMetrics.restype = ctypes.c_int
 _USER32.SendMessageW.argtypes = [
     wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p]
 _USER32.SendMessageW.restype = ctypes.c_ssize_t
+_USER32.GetWindowRect.argtypes = [
+    wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+_USER32.GetWindowRect.restype = wintypes.BOOL
 _GWL_STYLE = -16
 _WS_VSCROLL = 0x00200000
 _EM_GETRECT = 0x00B2
@@ -481,6 +485,70 @@ class TestSkinCampos(unittest.TestCase):
         self.assertTrue(_hay_color(imagen_foco, rect, _T.accent))
         self.assertGreaterEqual(
             _grosor_borde(imagen_foco, rect, _T.accent, _T.bg), 2)
+
+    def _alto_real(self, control):
+        rect = wintypes.RECT()
+        if not _USER32.GetWindowRect(control.GetHandle(), ctypes.byref(rect)):
+            self.fail("GetWindowRect devolvió falso")
+        return rect.bottom - rect.top
+
+    def _ventana_desplegables(self):
+        dialogo = wx.Dialog(None, title="Desplegables",
+                            name="DialogoDesplegables")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="PanelDesplegables")
+        caja = wx.BoxSizer(wx.VERTICAL)
+        panel.SetSizer(caja)
+        controles = {}
+        for tipo in ("desplegable", "combo"):
+            for posicion in ("centrado", "estirado"):
+                fila = wx.BoxSizer(wx.HORIZONTAL)
+                rotulo = wx.StaticText(panel, label=f"{tipo} {posicion}:")
+                if tipo == "desplegable":
+                    control = crear(panel, f"{tipo} {posicion}",
+                                    ["Uno", "Dos"])
+                else:
+                    control = wx.ComboBox(
+                        panel, choices=["Uno", "Dos"], style=wx.CB_DROPDOWN,
+                        name=f"{tipo} {posicion}")
+                formulario.agregar_en_renglon(
+                    fila, rotulo, control, expandir=posicion == "estirado")
+                caja.Add(fila, 0, wx.EXPAND | wx.ALL, 8)
+                controles[(tipo, posicion)] = control
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        dialogo.SetClientSize((520, 260))
+        paleta.pintar_ventana(dialogo)
+        return dialogo, controles
+
+    def test_p1_desplegables_miden_36_al_abrir_al_redimensionar_y_al_mostrarse(
+            self):
+        dialogo, controles = self._ventana_desplegables()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        dialogo.Layout()
+        wx.SafeYield()
+
+        def comprobar(momento):
+            for (tipo, posicion), control in controles.items():
+                with self.subTest(momento=momento, tipo=tipo,
+                                  posicion=posicion):
+                    self.assertEqual(
+                        self._alto_real(control), control.FromDIP(36))
+
+        comprobar("al abrir")
+        ancho, alto = dialogo.GetSize()
+        dialogo.SetSize((ancho + 120, alto + 80))
+        dialogo.Layout()
+        wx.SafeYield()
+        comprobar("al redimensionar")
+        dialogo.Hide()
+        wx.SafeYield()
+        dialogo.Show()
+        dialogo.Layout()
+        wx.SafeYield()
+        comprobar("al ocultar y mostrar")
 
     def test_p5_con_alto_contraste_no_cambia_nada(self):
         dialogo, panel = self._crear_dialogo()
