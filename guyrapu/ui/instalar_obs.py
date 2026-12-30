@@ -57,7 +57,7 @@ class _Cancelado(Exception):
     """Se cerró la ventana mientras se esperaba el permiso."""
 
 
-def abrir(frame, empezar=False):
+def abrir(frame, empezar=False, eleccion=None):
     """Abre la ventana de instalación o enfoca la que ya está abierta."""
     from guyrapu.ui import gui_actualizacion
     from guyrapu.ui.gui_actualizacion import DialogoActualizacion
@@ -68,7 +68,7 @@ def abrir(frame, empezar=False):
     frame._ventana_instalar_obs = ventana
     ventana.etiqueta_cerrar(_(CERRAR_AHORA_NO))
     ventana.Show()
-    flujo = _FlujoInstalar(frame, ventana)
+    flujo = _FlujoInstalar(frame, ventana, eleccion)
     if obs_lanzador.ruta_obs():
         flujo.ya_instalado()
     elif empezar:
@@ -80,9 +80,10 @@ def abrir(frame, empezar=False):
 class _FlujoInstalar:
     """El recorrido de la ventana: descarga, permiso, instalación y final."""
 
-    def __init__(self, frame, ventana):
+    def __init__(self, frame, ventana, eleccion=None):
         self.frame = frame
         self.ventana = ventana
+        self._eleccion = eleccion
         self._continuar = threading.Event()
 
     def preguntar(self):
@@ -233,6 +234,7 @@ class _FlujoInstalar:
     def crear_perfiles(self):
         from guyrapu.ui import obs_ventana
         self.ventana.Close()
+        preparar = True if self._eleccion is None else self._eleccion
         obs_ventana.abrir_obs(
             self.frame, self.frame,
-            pestana=obs_ventana.PESTANA_PERFILES, preparar=True)
+            pestana=obs_ventana.PESTANA_PERFILES, preparar=preparar)

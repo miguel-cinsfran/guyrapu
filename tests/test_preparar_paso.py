@@ -70,6 +70,15 @@ TAB_ESPERADO = {
         ["EleccionTexto", "", "Diseño del chat en el vídeo"],
         ["TextCtrl", "", "Aspecto para el público"],
     ],
+    "obs": [
+        ["CheckBox", "Transmitir &en horizontal (YouTube)",
+         "Transmitir en horizontal (YouTube)"],
+        ["CheckBox", "Transmitir en &vertical (TikTok)",
+         "Transmitir en vertical (TikTok)"],
+        ["CheckBox", "&Grabar", "Grabar"],
+        ["CheckBox", "Probar cada perfil con el e&quipo",
+         "Probar cada perfil con el equipo"],
+    ],
     "ia": [
         ["CheckBox",
          "&Permitir que una aplicación de IA use Guyrapu",

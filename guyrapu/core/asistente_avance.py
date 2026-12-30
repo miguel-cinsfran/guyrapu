@@ -19,7 +19,7 @@ LEER = "leer"
 TRANSMITIR = "transmitir"
 USOS = (LEER, TRANSMITIR)
 IDS_PASOS = ("uso", "cuentas", "voz", "lectura", "aspecto", "chat_video",
-             "ia", "final")
+             "obs", "ia", "final")
 
 
 @dataclass(frozen=True)

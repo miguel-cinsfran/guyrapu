@@ -133,7 +133,8 @@ class _AsistenteFalso:
         type(self).visto = {"config": dict(config)}
         self._al_terminar = al_terminar
 
-    def empezar(self):
+    def empezar(self, eleccion=None):
+        type(self).visto["eleccion"] = eleccion
         self._al_terminar(type(self).resultado)
 
 
@@ -320,6 +321,7 @@ class TestPrepararPerfiles(BasePagina):
                                _AsistenteFalso), \
                 mock.patch.object(gui, "RUTA_CONFIG", ruta):
             self.pagina.preparar_perfiles()
+        self.assertIsNone(_AsistenteFalso.visto["eleccion"])
         self.assertEqual(self._leer(ruta, "perfil_horizontal"),
                          "Guyrapu horizontal")
         self.assertEqual(self._leer(ruta, "perfil_grabar"),
@@ -328,6 +330,16 @@ class TestPrepararPerfiles(BasePagina):
                          "Guyrapu horizontal")
         self.assertEqual(self.principal._config["perfil_grabar"],
                          "Guyrapu grabación")
+
+    def test_preparar_perfiles_entrega_la_eleccion_al_asistente(self):
+        ruta = self._archivo()
+        _AsistenteFalso.resultado = asistente_perfiles.ResultadoAsistente(())
+        eleccion = (["perfil_grabar"], False)
+        with mock.patch.object(pagina_mod, "AsistentePerfilesPanel",
+                               _AsistenteFalso), \
+                mock.patch.object(gui, "RUTA_CONFIG", ruta):
+            self.pagina.preparar_perfiles(eleccion)
+        self.assertEqual(_AsistenteFalso.visto["eleccion"], eleccion)
 
 
 class TestUsar(BasePagina):

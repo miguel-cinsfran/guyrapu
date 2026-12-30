@@ -194,7 +194,7 @@ def _preparar_paso(datos, paso_id):
     from guyrapu.youtube import credenciales
 
     texto_config = config._CONFIG_FALLBACK
-    if paso_id == "chat_video":
+    if paso_id in ("chat_video", "obs"):
         texto_config = texto_config.replace(
             "asistente_uso =", "asistente_uso = transmitir", 1)
     (datos.carpeta / "config.ini").write_text(texto_config,
@@ -249,6 +249,8 @@ _registrar("preparar_aspecto", "VentanaPreparar", "paso_aspecto",
            lambda datos: _preparar_paso(datos, "aspecto"))
 _registrar("preparar_chat_video", "VentanaPreparar", "paso_chat_video",
            lambda datos: _preparar_paso(datos, "chat_video"))
+_registrar("preparar_obs", "VentanaPreparar", "paso_obs",
+           lambda datos: _preparar_paso(datos, "obs"))
 _registrar("preparar_ia", "VentanaPreparar", "paso_ia", _preparar_ia)
 _registrar("preparar_uso", "VentanaPreparar", "paso_uso",
            lambda datos: _preparar_paso(datos, "uso"))

@@ -24,6 +24,11 @@ CAMBIO_IA = N_(
     "Se cambia en Preferencias, Voces, Lectura, Guy y Aplicaciones de IA.")
 PERMISO_IA = N_("Permitir que una aplicación de IA use Guyrapu: {valor}")
 SIN_CONFIGURAR = N_("Sin configurar: {pasos}.")
+AL_TERMINAR_INSTALA = N_("Al terminar: se instala OBS.")
+AL_TERMINAR_PERFILES = N_("Al terminar: se preparan los perfiles.")
+AL_TERMINAR_AMBOS = N_(
+    "Al terminar: se instala OBS y se preparan los perfiles.")
+AL_TERMINAR_NADA = N_("Al terminar: no se prepara ningún perfil.")
 
 
 class PasoFinal(Paso):
@@ -106,6 +111,22 @@ class PasoFinal(Paso):
             return _("Sesión iniciada: TikTok.")
         return _("Sin sesión iniciada en YouTube ni en TikTok.")
 
+    def _linea_obs(self, omitidos) -> str:
+        from guyrapu.ui import preparar_obs
+
+        if _(preparar_obs.NOMBRE) in omitidos:
+            return ""
+        eleccion = getattr(self.contexto, "eleccion", None)
+        prepara = eleccion is None or bool(eleccion[0])
+        instala = not bool(getattr(self.contexto, "obs_instalado", False))
+        if instala and prepara:
+            return _(AL_TERMINAR_AMBOS)
+        if instala:
+            return _(AL_TERMINAR_INSTALA)
+        if prepara:
+            return _(AL_TERMINAR_PERFILES)
+        return _(AL_TERMINAR_NADA)
+
     def refrescar(self) -> None:
         from guyrapu.ui import preparar_ia
 
@@ -147,6 +168,9 @@ class PasoFinal(Paso):
             valor=self._si_no(self.contexto.transmitir)))
         if self.contexto.transmitir:
             lineas.append(self._linea_diseno_chat())
+            linea_obs = self._linea_obs(omitidos)
+            if linea_obs:
+                lineas.append(linea_obs)
         lineas.append(self._linea_sesion())
         lineas.append(_(CAMBIO_IA if con_ia else CAMBIO))
         self._lineas = len(lineas)

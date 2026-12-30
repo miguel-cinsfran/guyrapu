@@ -17,6 +17,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import asistente_perfiles
 from guyrapu.restream import transmitir
 from guyrapu.ui import formulario, paleta, tecla_escape, tema
+from guyrapu.ui import usos_de_perfiles
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from guyrapu.ui.ventana_espera import VentanaEspera
@@ -28,11 +29,7 @@ EXPLICACION = N_(
     "los prueba y los deja asignados. Tus perfiles no se tocan. Puede tardar "
     "unos minutos.")
 
-CASILLAS = (
-    ("perfil_horizontal", N_("&Transmitir en horizontal (YouTube)"), True),
-    ("perfil_vertical", N_("Transmitir en &vertical (TikTok)"), True),
-    ("perfil_grabar", N_("&Grabar"), False),
-)
+CASILLAS = usos_de_perfiles.CASILLAS
 
 SIN_USO = N_("Marca al menos una de las tres primeras casillas.")
 
@@ -67,22 +64,10 @@ class DialogoAsistentePerfiles(wx.Dialog):
         self.txt_explicacion.SetValue(_(EXPLICACION))
         self.txt_explicacion.SetMinSize((-1, 90))
         formulario.agregar_fila(caja, None, self.txt_explicacion)
-        self.casillas = {}
-        casillas = []
-        for clave, rotulo, marcada in CASILLAS:
-            casilla = wx.CheckBox(
-                panel, label=_(rotulo), name=nombre_de_etiqueta(_(rotulo)))
-            nombre_accesible(casilla, casilla.GetName())
-            casilla.SetValue(marcada)
-            self.casillas[clave] = casilla
-            casillas.append(casilla)
-        self.chk_probar = wx.CheckBox(
-            panel, label=_("Probar cada perfil con el e&quipo"),
-            name=nombre_de_etiqueta(_("Probar cada perfil con el e&quipo")))
-        nombre_accesible(self.chk_probar, self.chk_probar.GetName())
-        self.chk_probar.SetValue(True)
-        casillas.append(self.chk_probar)
-        formulario.agregar_casillas(caja, casillas)
+        self._usos = usos_de_perfiles.UsosDePerfiles(panel)
+        self.casillas = self._usos.casillas
+        self.chk_probar = self._usos.chk_probar
+        formulario.agregar_casillas(caja, self._usos.controles())
         self._fila_botones(panel, caja)
         formulario.ajustar_tamano(self, panel, caja)
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
@@ -100,14 +85,13 @@ class DialogoAsistentePerfiles(wx.Dialog):
 
     def usos(self):
         """Las claves de los tres usos que quedaron marcadas."""
-        return [clave for clave, casilla in self.casillas.items()
-                if casilla.GetValue()]
+        return self._usos.usos()
 
     def probar(self) -> bool:
-        return self.chk_probar.GetValue()
+        return self._usos.probar()
 
     def eleccion(self):
-        return self.usos(), self.probar()
+        return self._usos.eleccion()
 
     def _al_preparar(self, _evento):
         if not self.usos():
@@ -164,14 +148,16 @@ class AsistentePerfilesPanel:
         self._config = dict(config or {})
         self._al_terminar = al_terminar
 
-    def empezar(self):
-        dialogo = DialogoAsistentePerfiles(self._ventana)
-        try:
-            if dialogo.ShowModal() != wx.ID_OK:
-                return
-            usos, probar = dialogo.eleccion()
-        finally:
-            dialogo.Destroy()
+    def empezar(self, eleccion=None):
+        if eleccion is None:
+            dialogo = DialogoAsistentePerfiles(self._ventana)
+            try:
+                if dialogo.ShowModal() != wx.ID_OK:
+                    return
+                eleccion = dialogo.eleccion()
+            finally:
+                dialogo.Destroy()
+        usos, probar = eleccion
         if not usos:
             return
         self._correr(usos, probar)

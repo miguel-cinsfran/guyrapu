@@ -605,7 +605,12 @@ class TestPrepararPerfilesAlAbrir(unittest.TestCase):
 
     def test_preparar_true_llama_una_vez_a_preparar_perfiles(self):
         ventana = self._abrir(True)
-        ventana._preparar_perfiles_prueba.assert_called_once_with()
+        ventana._preparar_perfiles_prueba.assert_called_once_with(None)
+
+    def test_preparar_con_eleccion_la_entrega_a_preparar_perfiles(self):
+        eleccion = (["perfil_vertical"], False)
+        ventana = self._abrir(eleccion)
+        ventana._preparar_perfiles_prueba.assert_called_once_with(eleccion)
 
     def test_preparar_falso_no_llama_a_preparar_perfiles(self):
         ventana = self._abrir(False)
@@ -629,7 +634,7 @@ class TestPrepararPerfilesAlAbrir(unittest.TestCase):
             argumentos = llamar.call_args.args[2:]
         ventana._operaciones.en_vuelo = False
         funcion(*argumentos)
-        preparar.assert_called_once_with()
+        preparar.assert_called_once_with(None)
 
     def test_preparar_funciona_si_cambian_de_pestana_durante_la_carga(self):
         def cambiar_de_pestana(ventana):
@@ -639,7 +644,7 @@ class TestPrepararPerfilesAlAbrir(unittest.TestCase):
             True, antes_de_terminar=cambiar_de_pestana)
         self.assertEqual(ventana.nb.GetSelection(),
                          panel_obs.PESTANA_GENERAL)
-        ventana._preparar_perfiles_prueba.assert_called_once_with()
+        ventana._preparar_perfiles_prueba.assert_called_once_with(None)
         self.assertIn("Sin transmitir", self._renglones(ventana))
         self.assertEqual(ventana._franja._tono, banda.NORMAL)
 
@@ -653,6 +658,20 @@ class TestPrepararPerfilesAlAbrir(unittest.TestCase):
         clase.assert_called_once_with(
             "padre", "principal", None, panel_obs.PESTANA_PERFILES,
             preparar=True)
+        dialogo.ShowModal.assert_called_once_with()
+        dialogo.Destroy.assert_called_once_with()
+
+    def test_abrir_obs_pasa_la_eleccion_a_la_ventana(self):
+        eleccion = (["perfil_grabar"], True)
+        with mock.patch.object(panel_obs, "VentanaObs") as clase:
+            dialogo = clase.return_value
+            dialogo.ShowModal.return_value = wx.ID_CANCEL
+            panel_obs.abrir_obs(
+                "padre", "principal",
+                pestana=panel_obs.PESTANA_PERFILES, preparar=eleccion)
+        clase.assert_called_once_with(
+            "padre", "principal", None, panel_obs.PESTANA_PERFILES,
+            preparar=eleccion)
         dialogo.ShowModal.assert_called_once_with()
         dialogo.Destroy.assert_called_once_with()
 

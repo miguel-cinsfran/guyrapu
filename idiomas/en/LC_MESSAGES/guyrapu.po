@@ -22957,3 +22957,50 @@ msgstr "Add microphone"
 msgid "Micrófono"
 msgstr "Microphone"
 
+#: guyrapu/ui/preparar_obs.py
+msgid "OBS y perfiles"
+msgstr "OBS and profiles"
+
+#: guyrapu/ui/preparar_obs.py
+msgid "Prepara OBS para transmitir"
+msgstr "Prepare OBS to broadcast"
+
+#: guyrapu/ui/preparar_obs.py
+msgid "OBS es la aplicación gratuita que envía el vídeo. Guyrapu lo maneja por ti."
+msgstr ""
+"OBS is the free application that sends the video. Guyrapu handles it for "
+"you."
+
+#: guyrapu/ui/preparar_obs.py
+msgid "OBS está instalado. Al terminar, Guyrapu crea los perfiles."
+msgstr "OBS is installed. When you finish, Guyrapu creates the profiles."
+
+#: guyrapu/ui/preparar_obs.py
+#, python-brace-format
+msgid ""
+"OBS no está instalado. Al terminar, Guyrapu lo descarga y lo instala. Son "
+"{megas} MB."
+msgstr ""
+"OBS is not installed. When you finish, Guyrapu downloads and installs it. "
+"The download is {megas} MB."
+
+#: guyrapu/ui/preparar_obs.py
+msgid "Transmitir &en horizontal (YouTube)"
+msgstr "Broadcast &horizontally (YouTube)"
+
+#: guyrapu/ui/preparar_final.py
+msgid "Al terminar: se instala OBS."
+msgstr "When you finish: OBS will be installed."
+
+#: guyrapu/ui/preparar_final.py
+msgid "Al terminar: se preparan los perfiles."
+msgstr "When you finish: the profiles will be prepared."
+
+#: guyrapu/ui/preparar_final.py
+msgid "Al terminar: se instala OBS y se preparan los perfiles."
+msgstr "When you finish: OBS will be installed and the profiles will be prepared."
+
+#: guyrapu/ui/preparar_final.py
+msgid "Al terminar: no se prepara ningún perfil."
+msgstr "When you finish: no profile will be prepared."
+

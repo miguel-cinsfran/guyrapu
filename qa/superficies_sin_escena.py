@@ -55,12 +55,18 @@ SIN_ESCENARIO: dict[str, str] = {
     "preparar_chat_video.py": (
         "paso del Asistente de configuración inicial; lo cubren las pruebas "
         "con wx y la galería."),
+    "preparar_obs.py": (
+        "paso del Asistente de configuración inicial; lo cubren las pruebas "
+        "con wx y la galería."),
     "preparar_ia.py": (
         "paso del Asistente de configuración inicial; lo cubren las pruebas "
         "con wx y la galería."),
     "preparar_uso.py": (
         "paso del Asistente de configuración inicial; lo cubren las pruebas "
         "con wx y la galería."),
+    "usos_de_perfiles.py": (
+        "arma las casillas de usos de los perfiles de OBS; lo recorren las "
+        "pruebas con wx y los cuadros que lo usan."),
     "preparar_final.py": (
         "paso del Asistente de configuración inicial; lo cubren las pruebas "
         "con wx y la galería."),

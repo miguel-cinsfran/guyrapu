@@ -120,9 +120,13 @@ class VentanaPreparar(wx.Dialog):
     def _texto_anuncio(self, paso, indice):
         cuenta = _("Paso {n} de {total}").format(
             n=indice + 1, total=len(self.pasos))
+        texto = f"{cuenta}. {paso.titulo}"
         if paso.frase:
-            return f"{cuenta}. {paso.titulo}. {paso.frase}"
-        return f"{cuenta}. {paso.titulo}"
+            texto += f". {paso.frase}"
+        estado = getattr(paso, "estado", "")
+        if estado:
+            texto += f". {estado}"
+        return texto
 
     def _abrir_en(self, paso_id):
         self._actualizar_visibles()
@@ -359,16 +363,20 @@ def abrir(frame, con_sonido: bool = False):
     finally:
         ventana.Destroy()
     if resultado == wx.ID_OK:
-        if ventana._contexto.transmitir:
+        omitido_obs = preparar_pasos.preparar_obs.ID in ventana._omitidos
+        if ventana._contexto.transmitir and not omitido_obs:
             from guyrapu.obs import obs_lanzador
             from guyrapu.ui import instalar_obs, obs_ventana
 
+            eleccion = getattr(ventana._contexto, "eleccion", None)
+            preparar = True if eleccion is None else eleccion
             if obs_lanzador.ruta_obs():
                 obs_ventana.abrir_obs(
                     frame, frame, pestana=obs_ventana.PESTANA_PERFILES,
-                    preparar=True)
+                    preparar=preparar)
             else:
-                instalar_obs.abrir(frame, empezar=True)
+                instalar_obs.abrir(
+                    frame, empezar=True, eleccion=eleccion)
         else:
             try:
                 frame.txt_url.SetFocus()

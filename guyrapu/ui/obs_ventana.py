@@ -179,9 +179,11 @@ class VentanaObs(wx.Dialog):
         if self.nb.GetSelection() == self._pestana_inicial:
             self._enfocar_inicial(leida)
         if self._preparar:
+            eleccion = None if self._preparar is True else self._preparar
             self._preparar = False
             obs_preparar.preparar_al_quedar_libre(
-                self._operaciones, self._pagina_perfiles.preparar_perfiles)
+                self._operaciones,
+                lambda: self._pagina_perfiles.preparar_perfiles(eleccion))
 
     def _enfocar_inicial(self, leida):
         if self._pestana_inicial == PESTANA_TRANSMISION:

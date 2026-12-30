@@ -795,9 +795,11 @@ class TestPrepararVentana(unittest.TestCase):
         self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
-        final = ventana.pasos[6]
+        self._siguiente(ventana)
+        final = ventana.pasos[7]
         self.assertIn("Transmitir desde este equipo: Sí",
                       final.txt_resumen.GetValue())
+        self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
@@ -807,7 +809,8 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(ventana.pasos[0].rad_uso.GetSelection(), 1)
         self.assertTrue(ventana._contexto.transmitir)
 
-    def _probar_p2(self, transmitir, resultado=wx.ID_OK, obs=""):
+    def _probar_p2(self, transmitir, resultado=wx.ID_OK, obs="",
+                   omitidos=(), eleccion=None):
         visto = {}
         with mock.patch.object(
                 preparar_ventana, "VentanaPreparar") as clase, \
@@ -816,7 +819,9 @@ class TestPrepararVentana(unittest.TestCase):
                 mock.patch("guyrapu.obs.obs_lanzador.ruta_obs",
                            return_value=obs):
             ventana = clase.return_value
-            ventana._contexto = SimpleNamespace(transmitir=transmitir)
+            ventana._contexto = SimpleNamespace(
+                transmitir=transmitir, eleccion=eleccion)
+            ventana._omitidos = set(omitidos)
             ventana.ShowModal.return_value = resultado
             ventana.Destroy.side_effect = lambda: visto.setdefault(
                 "destroy", True)
@@ -830,10 +835,36 @@ class TestPrepararVentana(unittest.TestCase):
 
     def test_p2_con_transmitir_y_sin_obs_instala_al_terminar(self):
         visto, instalar, panel = self._probar_p2(True)
-        instalar.assert_called_once_with(self.frame, empezar=True)
+        instalar.assert_called_once_with(
+            self.frame, empezar=True, eleccion=None)
         panel.assert_not_called()
         self.assertEqual(visto, {"destroy": True, "instalar": True})
         self.frame.txt_url.SetFocus.assert_not_called()
+
+    def test_p4_con_eleccion_la_entrega_al_panel_o_a_la_instalacion(self):
+        eleccion = (["perfil_vertical", "perfil_grabar"], False)
+        visto, instalar, panel = self._probar_p2(
+            True, obs="C:\\OBS\\obs64.exe", eleccion=eleccion)
+        panel.assert_called_once_with(
+            self.frame, self.frame,
+            pestana=obs_ventana.PESTANA_PERFILES, preparar=eleccion)
+        instalar.assert_not_called()
+        visto, instalar, panel = self._probar_p2(
+            True, obs="", eleccion=eleccion)
+        instalar.assert_called_once_with(
+            self.frame, empezar=True, eleccion=eleccion)
+        panel.assert_not_called()
+
+    def test_p5_omitir_obs_no_instala_ni_abre_nada_y_enfoca_el_enlace(self):
+        for obs in ("", "C:\\OBS\\obs64.exe"):
+            with self.subTest(obs=obs):
+                visto, instalar, panel = self._probar_p2(
+                    True, obs=obs, omitidos=("obs",),
+                    eleccion=(["perfil_horizontal"], True))
+                instalar.assert_not_called()
+                panel.assert_not_called()
+                self.frame.txt_url.SetFocus.assert_called_once_with()
+                self.assertEqual(visto, {"destroy": True})
 
     def test_p2_con_transmitir_y_obs_instalado_abre_perfiles(self):
         visto, instalar, panel = self._probar_p2(
@@ -1001,9 +1032,9 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(otra.pasos[otra._indice].id, "lectura")
         self.assertEqual(
             otra.GetTitle(),
-            "Paso 4 de 7, Lectura. Asistente de configuración inicial")
+            "Paso 4 de 8, Lectura. Asistente de configuración inicial")
         self.assertTrue(otra._contexto.transmitir)
-        self.assertIn("Paso 4 de 7", self.anunciar.call_args.args[0])
+        self.assertIn("Paso 4 de 8", self.anunciar.call_args.args[0])
         self.assertIn("Elige qué se lee", self.anunciar.call_args.args[0])
         self._click(otra.btn_atras)
         self._click(otra.btn_atras)

@@ -382,12 +382,12 @@ class PaginaPerfiles(wx.Panel):
                 _("Ajustes guardados en el perfil {nombre}.").format(
                     nombre=nombre), nombre))
 
-    def preparar_perfiles(self):
+    def preparar_perfiles(self, eleccion=None):
         if not self._operaciones.puede_correr():
             return
         AsistentePerfilesPanel(
             self, self._operaciones, self._cliente, self._config,
-            self._asistente_terminado).empezar()
+            self._asistente_terminado).empezar(eleccion)
 
     def _asistente_terminado(self, resultado):
         self._guardar_cambios([(perfil.uso, perfil.nombre)

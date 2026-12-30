@@ -27,6 +27,8 @@ class Contexto:
     transmitir: bool = False
     omitidos: tuple[str, ...] = ()
     ia_instalada: tuple[str, ...] | None = None
+    eleccion: tuple | None = None
+    obs_instalado: bool | None = None
 
 
 def guardar_cambio(frame, seccion: str, clave: str, texto: str) -> bool:
@@ -49,9 +51,10 @@ def guardar_cambio(frame, seccion: str, clave: str, texto: str) -> bool:
 
 from guyrapu.ui import (preparar_aspecto, preparar_chat_video,  # noqa: E402
                         preparar_cuentas, preparar_final, preparar_ia,
-                        preparar_lectura, preparar_uso, preparar_voz)
+                        preparar_lectura, preparar_obs, preparar_uso,
+                        preparar_voz)
 
 PASOS = (preparar_uso.PasoUso, preparar_cuentas.PasoCuentas,
          preparar_voz.PasoVoz, preparar_lectura.PasoLectura,
          preparar_aspecto.PasoAspecto, preparar_chat_video.PasoChatVideo,
-         preparar_ia.PasoIA, preparar_final.PasoFinal)
+         preparar_obs.PasoObs, preparar_ia.PasoIA, preparar_final.PasoFinal)

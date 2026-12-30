@@ -70,8 +70,8 @@ class BaseInstalarObs(unittest.TestCase):
         self.addCleanup(parche_anunciar.stop)
         self.addCleanup(parche_sonar.stop)
 
-    def _abrir(self, empezar=False):
-        instalar_obs.abrir(self.frame, empezar=empezar)
+    def _abrir(self, empezar=False, eleccion=None):
+        instalar_obs.abrir(self.frame, empezar=empezar, eleccion=eleccion)
         ventana = self.frame._ventana_instalar_obs
         self.addCleanup(destruir, ventana)
         wx.Yield()
@@ -166,6 +166,19 @@ class TestPreguntaInicial(BaseInstalarObs):
             preparar=True)
         self.assertTrue(ventana.cerrado)
 
+    def test_p4_con_eleccion_ofrece_crear_perfiles_y_la_entrega_al_abrir(self):
+        eleccion = (["perfil_grabar"], False)
+        with mock.patch.object(obs_lanzador, "ruta_obs",
+                               return_value="C:\\OBS\\obs64.exe"):
+            ventana = self._abrir(eleccion=eleccion)
+        with mock.patch("guyrapu.ui.obs_ventana.abrir_obs") as abrir:
+            _click(ventana.btn_accion)
+        abrir.assert_called_once_with(
+            self.frame, self.frame,
+            pestana=obs_ventana.PESTANA_PERFILES,
+            preparar=eleccion)
+        self.assertTrue(ventana.cerrado)
+
     def test_segunda_apertura_enfoca_la_misma_ventana(self):
         primera = self._abrir()
         primera.btn_cerrar.SetFocus()
@@ -190,6 +203,26 @@ class TestFlujoInstalar(BaseInstalarObs):
         parche.start()
         self.addCleanup(parche.stop)
         self._responde()
+
+    def test_p4_con_eleccion_al_terminar_abre_el_panel_con_ella(self):
+        eleccion = (["perfil_horizontal"], False)
+        self._instalar(
+            lambda aviso=None, cancelar=None, al_pedir_permiso=None:
+            obs_instalador.Resultado(
+                True, _("OBS se instaló y su configuración quedó lista."),
+                obs_instalador.INSTALADO),
+            frente=True)
+        self._asegurar()
+        ventana = self._abrir(empezar=True, eleccion=eleccion)
+        self.assertTrue(_esperar(
+            lambda: ventana.btn_accion.IsShown()
+            and ventana.btn_accion.GetLabel() == "&Crear perfiles"))
+        with mock.patch("guyrapu.ui.obs_ventana.abrir_obs") as abrir:
+            _click(ventana.btn_accion)
+        abrir.assert_called_once_with(
+            self.frame, self.frame,
+            pestana=obs_ventana.PESTANA_PERFILES,
+            preparar=eleccion)
 
     def test_p4_p5_p6_etapas_descarga_instalacion_y_crear_perfiles(self):
         en_descarga = threading.Event()

@@ -62,6 +62,75 @@ class TestDialogoAsistentePerfiles(unittest.TestCase):
              False))
 
 
+class TestAsistenteConEleccion(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def test_con_eleccion_no_abre_el_cuadro_y_llega_a_preparar(self):
+        capturado = {}
+
+        def preparar_falso(cliente, usos, **opciones):
+            capturado["usos"] = usos
+            capturado.update(opciones)
+            return asistente_perfiles.ResultadoAsistente(())
+
+        panel = modulo.AsistentePerfilesPanel(
+            None, _OperacionesQueEjecuta(), lambda: object(), {},
+            lambda _resultado: None)
+        with mock.patch.object(modulo, "DialogoAsistentePerfiles") as cuadro, \
+                mock.patch.object(modulo.asistente_perfiles, "preparar",
+                                  preparar_falso), \
+                mock.patch.object(modulo, "VentanaEspera", _ProgresoFalso):
+            panel.empezar((["perfil_vertical"], False))
+        cuadro.assert_not_called()
+        self.assertEqual(capturado["usos"], ["perfil_vertical"])
+        self.assertIs(capturado["probar"], False)
+
+    def test_con_eleccion_sin_usos_no_abre_ni_corre(self):
+        panel = modulo.AsistentePerfilesPanel(
+            None, _OperacionesQueEjecuta(), lambda: object(), {},
+            lambda _resultado: None)
+        with mock.patch.object(modulo, "DialogoAsistentePerfiles") as cuadro, \
+                mock.patch.object(modulo.asistente_perfiles, "preparar") as correr:
+            panel.empezar(([], True))
+        cuadro.assert_not_called()
+        correr.assert_not_called()
+
+    def test_sin_eleccion_pregunta_al_cuadro_y_usa_su_eleccion(self):
+        class CuadroFalso:
+            def __init__(self, padre):
+                pass
+
+            def ShowModal(self):
+                return wx.ID_OK
+
+            def Destroy(self):
+                pass
+
+            def eleccion(self):
+                return (["perfil_grabar"], True)
+
+        capturado = {}
+
+        def preparar_falso(cliente, usos, **opciones):
+            capturado["usos"] = usos
+            capturado.update(opciones)
+            return asistente_perfiles.ResultadoAsistente(())
+
+        panel = modulo.AsistentePerfilesPanel(
+            None, _OperacionesQueEjecuta(), lambda: object(), {},
+            lambda _resultado: None)
+        with mock.patch.object(modulo, "DialogoAsistentePerfiles",
+                               CuadroFalso), \
+                mock.patch.object(modulo.asistente_perfiles, "preparar",
+                                  preparar_falso), \
+                mock.patch.object(modulo, "VentanaEspera", _ProgresoFalso):
+            panel.empezar()
+        self.assertEqual(capturado["usos"], ["perfil_grabar"])
+        self.assertIs(capturado["probar"], True)
+
+
 class TestDialogoResumen(unittest.TestCase):
 
     def setUp(self):
