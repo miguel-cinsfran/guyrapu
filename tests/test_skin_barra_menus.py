@@ -203,6 +203,26 @@ class TestBarraMenus(unittest.TestCase):
         _redibujar(marco)
         return marco, barra
 
+    def test_las_opciones_de_un_menu_abierto_las_dibuja_windows(self):
+        marco, _barra = self._marco()
+        barra = _USER32.GetMenu(marco.GetHandle())
+        abierto = _USER32.GetSubMenu(barra, 0)
+        for menu, contesta in ((barra, True), (abierto, False)):
+            medida = barra_menus._MEDIDA()
+            dibujo = barra_menus._DIBUJO()
+            medida.um.hmenu = dibujo.um.hmenu = menu
+            with self.subTest(de_la_barra=contesta):
+                with mock.patch.object(barra_menus, "_dibujar_menu",
+                                       return_value=1):
+                    respuestas = [
+                        barra_menus.atender(
+                            marco, mensaje, ctypes.addressof(datos))
+                        for mensaje, datos in (
+                            (_WM_UAHMEASUREMENUITEM, medida),
+                            (_WM_UAHDRAWMENUITEM, dibujo))]
+                self.assertEqual(respuestas, [1, 1] if contesta
+                                 else [None, None])
+
     def test_p1_fondo_texto_letra_y_alto(self):
         marco, _barra = self._marco()
         self.assertEqual(_pixel_de_barra(marco), _color(_T.rail))

@@ -87,6 +87,8 @@ class _MEDIDA(ctypes.Structure):
                 ("umi", _UAHMENUITEM)]
 
 
+_ITEMS = {_WM_UAHDRAWMENUITEM: _DIBUJO, _WM_UAHMEASUREMENUITEM: _MEDIDA}
+
 _USER32 = ctypes.WinDLL("user32", use_last_error=True)
 _GDI32 = ctypes.WinDLL("gdi32", use_last_error=True)
 
@@ -108,6 +110,8 @@ _USER32.DrawTextW.argtypes = [
     wintypes.HDC, wintypes.LPCWSTR, ctypes.c_int,
     ctypes.POINTER(wintypes.RECT), wintypes.UINT]
 _USER32.DrawTextW.restype = ctypes.c_int
+_USER32.GetMenu.argtypes = [wintypes.HWND]
+_USER32.GetMenu.restype = wintypes.HMENU
 _USER32.GetMenuStringW.argtypes = [
     wintypes.HMENU, wintypes.UINT, wintypes.LPWSTR, ctypes.c_int,
     wintypes.UINT]
@@ -162,14 +166,25 @@ def atender(ventana, mensaje: int, lparam: int):
     try:
         if mensaje == _WM_UAHDRAWMENU:
             return _dibujar_fondo(ventana, lparam)
+        tipo = _ITEMS.get(mensaje)
+        if tipo is None or not _es_de_la_barra(ventana, tipo, lparam):
+            return None
         if mensaje == _WM_UAHDRAWMENUITEM:
             return _dibujar_menu(ventana, lparam)
-        if mensaje == _WM_UAHMEASUREMENUITEM:
-            return _medir_menu(ventana, lparam)
-        return None
+        return _medir_menu(ventana, lparam)
     except Exception as error:
         _anotar_fallo(ventana, error)
         return None
+
+
+def _es_de_la_barra(ventana, tipo, lparam: int) -> bool:
+    """¿El aviso es de un menú de la barra y no de una opción de adentro?
+
+    Windows manda los mismos avisos por las opciones de un menú abierto. Si se
+    contesta su medida, no reparte las columnas y las deja sin texto.
+    """
+    menu = tipo.from_address(lparam).um.hmenu
+    return bool(menu) and menu == _USER32.GetMenu(int(ventana.GetHandle()))
 
 
 def tapar_raya(ventana, hwnd: int, mensaje: int) -> None:
