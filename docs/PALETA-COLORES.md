@@ -49,88 +49,77 @@ Configuración, Personalización y Colores, y se aplica al volver a abrir
 Guyrapu; el cambio no se escucha en caliente. Con contraste alto se apaga la
 paleta entera, ver arriba.
 
-### Paleta clara
+Una prueba compara esta tabla con el código, así que un color cambiado en
+`tema.py` y no acá se nota enseguida.
 
-| Nombre en código | Hex | Papel |
+| Nombre en código | Clara | Oscura | Papel |
+|---|---|---|---|
+| `bg` | `#F1F5F5` | `#121A1B` | Fondo de la ventana y de los diálogos. |
+| `surface` | `#F1F5F5` | `#121A1B` | Páginas y grupos. Hoy es igual al fondo: se agrupa con espacio, no con cajas. |
+| `field` | `#FFFFFF` | `#1B2526` | Campos, listas y superficies de opciones: lo que se recorta del fondo. |
+| `text` | `#16211F` | `#E8F0EF` | Texto principal y etiquetas. |
+| `dim` | `#51625F` | `#A5B6B4` | Texto secundario: notas, estados y subtítulos. |
+| `accent` | `#0B6E63` | `#5CCFC0` | El color de la marca: títulos de grupo, foco y elemento elegido. |
+| `red` | `#B42318` | `#FF8F85` | Errores, eliminar y finalizar el directo. |
+| `btn` | `#FFFFFF` | `#1B2526` | Relleno base de un botón. |
+| `btn_t` | `#16211F` | `#E8F0EF` | Texto de un botón. |
+| `primary` | `#0B6E63` | `#5CCFC0` | Relleno del botón principal. Uno solo por ventana. |
+| `primary_t` | `#FFFFFF` | `#06211D` | Texto del botón principal. |
+| `edge` | `#CBD8D8` | `#2E3C3E` | Línea de adorno entre partes. Nunca es la única señal de algo. |
+| `edge_control` | `#74888B` | `#6F8587` | Borde de un campo o de una casilla. |
+| `soft` | `#DDEFEC` | `#1F3B39` | La fila bajo el mouse. |
+| `off` | `#8A9896` | `#74888B` | Control apagado. |
+| `chosen` | `#CBE6E1` | `#224743` | Fila elegida, siempre con una barra de `accent` al costado. |
+| `tonal` | `#D6E9E6` | `#233B3A` | Botones que no son el principal. |
+| `tonal_on` | `#C2DFDA` | `#2C4B49` | Los mismos, bajo el mouse. |
+| `red_soft` | `#FBE7E4` | `#3E2524` | Botón de eliminar, con el texto en `red`. |
+| `money` | `#FFF1CF` | `#3A2F14` | Fila del chat con dinero o un regalo. |
+| `money_t` | `#6B4700` | `#FFD98A` | Nota de esa fila. |
+| `money_mark` | `#E0A21B` | `#E0A21B` | Barra de esa fila. |
+| `member` | `#FBE9F1` | `#3A2230` | Fila del chat de un miembro o una suscripción. |
+| `member_t` | `#A02A63` | `#F2A0C6` | Nota de esa fila. |
+| `member_mark` | `#B0306F` | `#D9679D` | Barra de esa fila. |
+| `rail` | `#0A3634` | `#0B2423` | Columna de la izquierda, oscura en las dos paletas. Es el fondo de Guy. |
+| `rail_t` | `#EAF5F3` | `#EAF5F3` | Texto de la columna. |
+| `rail_dim` | `#9CC5BF` | `#9CC5BF` | Texto secundario de la columna. |
+| `rail_on` | `#155450` | `#17413E` | Opción elegida de la columna o bajo el mouse. |
+
+Contraste medido de los pares más ajustados. El texto pide 4,5 y un borde que
+es la única señal de un control, 3:
+
+| Par | Clara | Oscura |
 |---|---|---|
-| `bg` | `#F3F6F6` | Blanco frío. Fondo general de la ventana y de los diálogos. |
-| `surface` | `#FFFFFF` | Blanco. Paneles, grupos y pestañas. |
-| `field` | `#FFFFFF` | Blanco. Campos de texto y listas: se recortan del fondo frío. |
-| `text` | `#1C2629` | Pizarra muy oscura. Texto principal y etiquetas de campo. |
-| `dim` | `#56656A` | Pizarra media. Texto secundario: notas, estados, subtítulos. |
-| `accent` | `#0B6E63` | Turquesa oscuro. Títulos de los recuadros y estados «bien». |
-| `red` | `#B42318` | Rojo. Solo texto: errores. |
-| `btn` / `btn_t` | `#E2E8E8` / `#1C2629` | Gris verdoso claro. Botones secundarios. |
-| `primary` / `primary_t` | `#0B6E63` / `#FFFFFF` | Turquesa oscuro con texto blanco. Un solo botón principal por ventana. |
+| `text` sobre `bg` | 15,04 | 15,25 |
+| `text` sobre `field` | 16,52 | 13,55 |
+| `text` sobre `chosen` | 12,54 | 8,85 |
+| `text` sobre `tonal_on` | 11,69 | 8,21 |
+| `dim` sobre `bg` | 5,86 | 8,37 |
+| `dim` sobre `field` | 6,44 | 7,43 |
+| `dim` sobre `chosen` | 4,89 | 4,85 |
+| `accent` sobre `bg` | 5,58 | 9,37 |
+| `accent` sobre `field` | 6,13 | 8,32 |
+| `red` sobre `bg` | 5,99 | 8,00 |
+| `red` sobre `red_soft` | 5,53 | 6,37 |
+| `primary_t` sobre `primary` | 6,13 | 8,96 |
+| `money_t` sobre `money` | 7,42 | 9,74 |
+| `member_t` sobre `member` | 6,00 | 7,32 |
+| `rail_t` sobre `rail_on` | 7,80 | 10,12 |
+| `rail_dim` sobre `rail` | 7,01 | 8,64 |
+| `edge_control` sobre `bg` | 3,39 | 4,52 |
+| `edge_control` sobre `field` | 3,73 | 4,02 |
 
-Contraste medido (WCAG) de los pares que existen de verdad en la ventana:
+**Un solo camino de color.** Toda ventana llama a `paleta.pintar_ventana` al
+final de su construcción. Pinta cada control según su tipo y respeta el que ya
+tenga un papel propio, como una nota en `dim` o un error en `red`. El botón
+principal es el que se activa con Intro. Una ventana sin botón por defecto
+marca el suyo con `tema.boton_principal`.
 
-| Par | Relación |
-|---|---|
-| `text` sobre `bg` | 14,22 |
-| `text` sobre `surface` y `field` | 15,46 |
-| `text` sobre `btn` | 12,47 |
-| `dim` sobre `bg` | 5,58 |
-| `dim` sobre `surface` y `field` | 6,06 |
-| `dim` sobre `btn` | 4,89 |
-| `accent` sobre `bg` | 5,64 |
-| `accent` sobre `surface` y `field` | 6,13 |
-| `accent` sobre `btn` | 4,95 |
-| `red` sobre `bg` | 6,05 |
-| `red` sobre `surface` y `field` | 6,57 |
-| `red` sobre `btn` | 5,30 |
-| `btn_t` sobre `btn` | 12,47 |
-| `primary_t` sobre `primary` | 6,13 |
+**Los controles siguen siendo los de Windows.** Se dibujan encima, con los
+módulos de `guyrapu/ui/skin/`, y su clase, su nombre y su estado no cambian:
+un lector de pantalla los lee igual que antes.
 
-### Paleta oscura
-
-| Nombre en código | Hex | Papel |
-|---|---|---|
-| `bg` | `#161C1E` | Carbón frío. Fondo general de la ventana y de los diálogos. |
-| `surface` | `#1F2729` | Carbón menos oscuro. Paneles, grupos y pestañas. |
-| `field` | `#252E31` | Carbón claro. Campos y listas: se recortan del fondo. |
-| `text` | `#E6EDEE` | Blanco frío. Texto principal y etiquetas de campo. |
-| `dim` | `#A3B1B5` | Gris frío claro. Texto secundario: notas, estados, subtítulos. |
-| `accent` | `#5CCFC0` | Turquesa claro. Títulos de los recuadros y estados «bien». |
-| `red` | `#FF8F85` | Rojo claro. Solo texto: errores. |
-| `btn` / `btn_t` | `#2F3A3D` / `#E6EDEE` | Gris verdoso oscuro. Botones secundarios. |
-| `primary` / `primary_t` | `#5CCFC0` / `#0A1F1C` | Turquesa claro con texto oscuro. Un solo botón principal por ventana. |
-
-Contraste medido (WCAG) de los mismos pares:
-
-| Par | Relación |
-|---|---|
-| `text` sobre `bg` | 14,53 |
-| `text` sobre `surface` | 12,83 |
-| `text` sobre `field` | 11,70 |
-| `text` sobre `btn` | 9,88 |
-| `dim` sobre `bg` | 7,80 |
-| `dim` sobre `surface` | 6,89 |
-| `dim` sobre `field` | 6,28 |
-| `dim` sobre `btn` | 5,30 |
-| `accent` sobre `bg` | 9,14 |
-| `accent` sobre `surface` | 8,07 |
-| `accent` sobre `field` | 7,36 |
-| `accent` sobre `btn` | 6,21 |
-| `red` sobre `bg` | 7,81 |
-| `red` sobre `surface` | 6,90 |
-| `red` sobre `field` | 6,29 |
-| `red` sobre `btn` | 5,31 |
-| `btn_t` sobre `btn` | 9,88 |
-| `primary_t` sobre `primary` | 9,09 |
-
-**Un solo camino de color.** Toda ventana llama a `paleta.pintar_ventana`
-al final de su construcción. Pinta el color de base por tipo de control y
-respeta el que un control ya tenga con papel propio (una nota en `dim`, un
-error en `red`). Dos papeles se aplican siempre: el botón por defecto sale
-como principal, y el título de cada recuadro en `accent` y en negrita. Una
-ventana sin botón por defecto marca su acción principal con
-`tema.boton_principal`. Los deslizadores y las barras de progreso toman el
-fondo de su panel.
-
-**Dónde va el turquesa.** Solo en los títulos de los recuadros y en la acción
-principal, así el color marca la jerarquía. Las etiquetas de campo van en
-`text`.
+**El dorado y el rosa están reservados.** El dorado es dinero y regalos, y el
+rosa, miembros y suscripciones. Ningún otro elemento de la ventana los usa.
 
 ## Panel de chat para la emisión: `web/chat.html` y `overlay_datos.py`
 
