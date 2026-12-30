@@ -349,7 +349,6 @@ class TestVentanas(unittest.TestCase):
     def test_las_acciones_de_sonidos_siguen_el_orden_del_catalogo(self):
         from guyrapu.core.eventos_sonido import CATALOGO, FAMILIAS, NOMBRES
         from guyrapu.core.idioma import _
-        from guyrapu.downloads import opciones_formato
         from guyrapu.ui.busqueda_lista import buscar_prefijo
 
         familias = dict(FAMILIAS)
@@ -379,13 +378,6 @@ class TestVentanas(unittest.TestCase):
             {"control": visibles[primera], "gesto": "f",
              "espera": nombres[fin_cola]},
         ])
-
-        valores = [valor for _etiqueta, valor in opciones_formato.FORMATOS]
-        flechas = valores.index("flac") - valores.index("mp4")
-        self.assertEqual(
-            [paso["control"]
-             for paso in por_nombre["descargas"]["acciones"][:flechas]],
-            ["Formato:"] * flechas)
 
     def test_preferencias_atajos_activa_cada_atajo_fijo(self):
         from guyrapu.core import config as cfg
@@ -436,8 +428,8 @@ class TestVentanas(unittest.TestCase):
                       for entrada in ventanas_app.VENTANAS}
         self.assertEqual(
             por_nombre["descargas"]["acciones"],
-            [{"control": "Formato:", "gesto": "downArrow"}] * flechas
-            + [{"control": "Formato:", "gesto": "tab", "espera": calidad}])
+            [{"control": "Formato", "gesto": "downArrow"}] * flechas
+            + [{"control": "Formato", "gesto": "tab", "espera": calidad}])
 
     def test_historial_abre_su_menu_contextual(self):
         from guyrapu.ai import ventana_ia
@@ -1436,6 +1428,7 @@ class TestPreparar(unittest.TestCase):
                 esperado["musica"]["carpeta"] = str(aislada / "musica")
                 esperado["mcp"]["activo"] = "true"
                 esperado["guy"]["sonidos"] = "al_tocar"
+                esperado["ui"]["asistente_camino"] = "paso"
                 self.assertEqual(_leer_config(aislada / "config.ini"),
                                  esperado)
 
@@ -1460,6 +1453,7 @@ class TestPreparar(unittest.TestCase):
             esperado["musica"]["carpeta"] = str(aislada / "musica")
             esperado["mcp"]["activo"] = "true"
             esperado["guy"]["sonidos"] = "al_tocar"
+            esperado["ui"]["asistente_camino"] = "paso"
             self.assertEqual(_leer_config(aislada / "config.ini"), esperado)
 
     def test_aislar_datos_aplica_los_ajustes_de_la_entrada_sin_tocar_el_real(self):

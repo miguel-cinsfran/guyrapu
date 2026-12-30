@@ -65,7 +65,7 @@ class TestAparienciaDeLaGaleria(unittest.TestCase):
     def test_p1_la_opcion_pide_paleta_oscura_y_modo_oscuro_de_wx(self):
         with tempfile.TemporaryDirectory() as base:
             with mock.patch.object(
-                    galeria.subprocess, "run",
+                    galeria.proceso_con_tope, "correr",
                     return_value=mock.Mock(
                         stdout=json.dumps({"lineas": []}))) as correr:
                 galeria.main(["--oscura", "--solo", "musica",
@@ -84,7 +84,7 @@ class TestAparienciaDeLaGaleria(unittest.TestCase):
         self.assertFalse(argumentos._argumentos([]).oscura)
         with tempfile.TemporaryDirectory() as base:
             with mock.patch.object(
-                    galeria.subprocess, "run",
+                    galeria.proceso_con_tope, "correr",
                     return_value=mock.Mock(
                         stdout=json.dumps({"lineas": []}))) as correr:
                 galeria.main(["--solo", "musica", "--salida", base])
@@ -100,7 +100,7 @@ class TestAparienciaDeLaGaleria(unittest.TestCase):
         dicho = io.StringIO()
         with tempfile.TemporaryDirectory() as base:
             with mock.patch.object(
-                    galeria.subprocess, "run",
+                    galeria.proceso_con_tope, "correr",
                     return_value=mock.Mock(
                         stdout=json.dumps({"lineas": ["una", "dos"]}))):
                 with contextlib.redirect_stdout(dicho):
