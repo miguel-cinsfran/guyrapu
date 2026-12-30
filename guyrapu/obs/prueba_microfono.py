@@ -14,6 +14,7 @@ import time
 
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
+from guyrapu.obs import conexion_corta
 from guyrapu.obs import dispositivo_windows
 from guyrapu.obs import nivel_microfono
 from guyrapu.obs import obs_audio
@@ -97,32 +98,24 @@ class PruebaMicrofono:
         self._parada.set()
 
     def _correr(self) -> None:
-        cliente = None
         motivo = MOTIVO_DETENIDA
         comienzo = time.monotonic()
         try:
-            cliente = self._crear_cliente()
-            cliente.conectar()
-            while not self._parada.is_set():
-                restante = self._tope - (time.monotonic() - comienzo)
-                if restante <= 0:
-                    motivo = MOTIVO_TOPE
-                    break
-                eventos = cliente.escuchar(
-                    "InputVolumeMeters",
-                    min(self._segundos_tramo, restante), self._parada)
-                if self._parada.is_set():
-                    break
-                self._al_tramo(
-                    nivel_microfono.nivel_de(eventos, self._fuente))
+            with conexion_corta.abierta(self._crear_cliente) as cliente:
+                while not self._parada.is_set():
+                    restante = self._tope - (time.monotonic() - comienzo)
+                    if restante <= 0:
+                        motivo = MOTIVO_TOPE
+                        break
+                    eventos = cliente.escuchar(
+                        "InputVolumeMeters",
+                        min(self._segundos_tramo, restante), self._parada)
+                    if self._parada.is_set():
+                        break
+                    self._al_tramo(
+                        nivel_microfono.nivel_de(eventos, self._fuente))
         except Exception as exc:
             logger.debug("La prueba del micrófono se cortó: %s", exc)
             motivo = MOTIVO_FALLO
         finally:
-            if cliente is not None:
-                try:
-                    cliente.cerrar()
-                except Exception as exc:
-                    logger.debug("No se pudo cerrar la prueba del micrófono: "
-                                 "%s", exc)
             self._al_terminar(motivo)

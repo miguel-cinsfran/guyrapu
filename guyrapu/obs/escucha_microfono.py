@@ -9,11 +9,8 @@ en OBS y no cambia lo que sale en la transmisión.
 
 from __future__ import annotations
 
-from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
-from guyrapu.obs import obs_cliente
-
-logger = diagnostico.obtener_logger(__name__)
+from guyrapu.obs import conexion_corta
 
 NINGUNA = "OBS_MONITORING_TYPE_NONE"
 SOLO_MONITOR = "OBS_MONITORING_TYPE_MONITOR_ONLY"
@@ -46,26 +43,6 @@ def texto(tipo):
     return TEXTOS.get(tipo, TEXTOS[NINGUNA])
 
 
-def _cliente_por_defecto():
-    return obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
-
-
-def _con_cliente(accion, crear_cliente=None):
-    fabrica = crear_cliente or _cliente_por_defecto
-    cliente = None
-    try:
-        cliente = fabrica()
-        cliente.conectar()
-        return accion(cliente)
-    finally:
-        if cliente is not None:
-            try:
-                cliente.cerrar()
-            except Exception as exc:
-                logger.debug("No se pudo cerrar la conexión de la "
-                             "monitorización del micrófono: %s", exc)
-
-
 def tipo_actual(cliente, fuente):
     respuesta = cliente.pedir(
         "GetInputAudioMonitorType", {"inputName": fuente})
@@ -79,24 +56,18 @@ def fijar(cliente, fuente, tipo):
 
 def activar(fuente, crear_cliente=None):
     """Pone la fuente en monitorizar y emitir y devuelve el tipo anterior."""
-
-    def accion(cliente):
+    with conexion_corta.abierta(crear_cliente) as cliente:
         anterior = tipo_actual(cliente, fuente)
         if anterior != MONITOR_Y_SALIDA:
             fijar(cliente, fuente, MONITOR_Y_SALIDA)
         return anterior
 
-    return _con_cliente(accion, crear_cliente)
-
 
 def restaurar(fuente, anterior, crear_cliente=None):
     """Devuelve la fuente al tipo que tenía antes de activar la escucha."""
-
-    def accion(cliente):
+    with conexion_corta.abierta(crear_cliente) as cliente:
         if anterior != MONITOR_Y_SALIDA:
             fijar(cliente, fuente, anterior)
-
-    return _con_cliente(accion, crear_cliente)
 
 
 def frase_activada(anterior):
