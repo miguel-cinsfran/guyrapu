@@ -37,6 +37,7 @@ from guyrapu.ui import preferencias_descargas
 from guyrapu.ui import preferencias_estado
 from guyrapu.ui import preferencias_filtros
 from guyrapu.ui import preferencias_interfaz
+from guyrapu.ui import muestra_chat
 from guyrapu.ui import preferencias_reproductor
 from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
@@ -999,6 +1000,11 @@ class TestPreferenciasPerezosas(unittest.TestCase):
                   for i in range(dialogo.nb.GetPageCount())]
         self.assertEqual(textos, list(categorias_preferencias.CATEGORIAS))
 
+    def test_la_muestra_del_chat_arranca_con_el_tamano_guardado(self):
+        dialogo = self._dialogo({"tamanio_fuente_chat": 18})
+        dialogo.nb.SetSelection(self._indice(dialogo, "Interfaz"))
+        self.assertEqual(dialogo.pagina_interfaz.muestra.puntos, 18)
+
     def test_guardar_solo_escribe_lo_construido(self):
         dialogo = self._dialogo(
             {"motor": "sapi", "musica_carpeta": "/x", "velocidad_voz": 100})
@@ -1202,6 +1208,84 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
         del cls.parche_catalogo
         del cls.parche_voces
         del cls.parche_salidas
+
+    def test_la_muestra_va_en_el_grupo_entre_el_contador_y_la_casilla(self):
+        dialogo = self.dialogo
+        pagina = pagina_por_titulo(dialogo, "Interfaz")
+        pagina.Layout()
+        muestra = dialogo.pagina_interfaz.muestra
+        self.assertIsInstance(muestra, muestra_chat.MuestraChat)
+        self.assertEqual(muestra.puntos, 12)
+        estado = pagina._filas_ajuste
+        fila_sp = next(f for f in estado.filas
+                       if f.control is dialogo.sp_fuente)
+        fila_muestra = next(f for f in estado.filas
+                            if f.control is muestra)
+        fila_casilla = next(f for f in estado.filas
+                            if f.control is dialogo.chk_total_sc)
+        self.assertIs(fila_muestra.grupo, fila_sp.grupo)
+        self.assertIs(fila_muestra.grupo, fila_casilla.grupo)
+        grupo = fila_sp.grupo
+        self.assertLess(grupo.filas.index(fila_sp),
+                        grupo.filas.index(fila_muestra))
+        self.assertLess(grupo.filas.index(fila_muestra),
+                        grupo.filas.index(fila_casilla))
+        self.assertEqual(
+            muestra.GetPosition().y - (
+                fila_sp.row_sizer.GetPosition().y
+                + fila_sp.row_sizer.GetSize().height),
+            pagina.FromDIP(8))
+        self.assertEqual(
+            fila_casilla.row_sizer.GetPosition().y - (
+                muestra.GetPosition().y + muestra.GetSize().height),
+            pagina.FromDIP(12))
+        self.assertEqual(
+            muestra.GetSize().width,
+            fila_casilla.row_sizer.GetSize().width - 2 * pagina.FromDIP(16))
+
+    def test_cambiar_el_contador_cambia_la_muestra_y_el_invalido_no(self):
+        dialogo = self.dialogo
+        self.addCleanup(dialogo.sp_fuente.SetValue,
+                        dialogo.sp_fuente.GetValue())
+        muestra = dialogo.pagina_interfaz.muestra
+        alto = muestra.GetMinSize().height
+        dialogo.sp_fuente.SetValue(18)
+        self.assertEqual(muestra.puntos, 18)
+        for texto in ("2", "", "30", "1a"):
+            with self.subTest(texto=texto), mock.patch.object(
+                    dialogo.sp_fuente, "GetTextValue", return_value=texto):
+                evento = wx.CommandEvent(wx.wxEVT_TEXT,
+                                         dialogo.sp_fuente.GetId())
+                evento.SetEventObject(dialogo.sp_fuente)
+                dialogo.sp_fuente.GetEventHandler().ProcessEvent(evento)
+                self.assertEqual(muestra.puntos, 18)
+        self.assertEqual(muestra.GetMinSize().height, alto)
+        with mock.patch.object(dialogo.sp_fuente, "GetTextValue",
+                               return_value="24"):
+            evento = wx.CommandEvent(wx.wxEVT_SPINCTRL,
+                                     dialogo.sp_fuente.GetId())
+            evento.SetEventObject(dialogo.sp_fuente)
+            dialogo.sp_fuente.GetEventHandler().ProcessEvent(evento)
+        self.assertEqual(muestra.puntos, 24)
+        self.assertEqual(muestra.GetMinSize().height, alto)
+
+    def test_la_muestra_no_entra_en_el_tab_y_los_controles_conservan_su_orden(
+            self):
+        dialogo = self.dialogo
+        pagina = pagina_por_titulo(dialogo, "Interfaz")
+        muestra = dialogo.pagina_interfaz.muestra
+        self.assertFalse(muestra.AcceptsFocus())
+        self.assertFalse(muestra.AcceptsFocusFromKeyboard())
+        self.assertFalse(muestra.AcceptsFocusRecursively())
+        enfocables = [
+            hijo for hijo in pagina.GetChildren()
+            if isinstance(hijo, wx.Control)
+            and hijo.AcceptsFocusFromKeyboard()]
+        self.assertEqual(
+            enfocables,
+            [dialogo.sp_fuente, dialogo.chk_total_sc,
+             dialogo.chk_metadatos, dialogo.chk_barra_menus])
+        self.assertNotIn(muestra, enfocables)
 
     def test_la_cache_de_video_es_un_contador_accesible(self):
         self.assertIsInstance(self.dialogo.sp_cache_video, ContadorAccesible)

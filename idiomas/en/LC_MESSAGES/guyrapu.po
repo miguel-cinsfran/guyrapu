@@ -16184,11 +16184,10 @@ msgid "El micrófono está silenciado en OBS."
 msgstr "The microphone is muted in OBS."
 
 #: guyrapu/ui/agregar_equipo.py
-msgid ""
-"El micrófono está en OBS, pero no se pudo comprobar si recibe sonido."
+msgid "El micrófono está en OBS, pero no se pudo comprobar si recibe sonido."
 msgstr ""
-"The microphone is in OBS, but Guyrapu couldn't check whether it is receiving "
-"sound."
+"The microphone is in OBS, but Guyrapu couldn't check whether it is "
+"receiving sound."
 
 #: guyrapu/ui/gui_microfono.py
 msgid "El micrófono recibe sonido."
@@ -23125,4 +23124,14 @@ msgstr "When you finish, Guyrapu adds to OBS: {equipo}."
 #: guyrapu/ui/preparar_final.py
 msgid "micrófono"
 msgstr "microphone"
+
+#. Traductores: mensaje de ejemplo de la muestra del tamaño de letra del chat.
+#: guyrapu/ui/muestra_chat.py
+msgid "Ana: ¡Buenas! Se te oye perfecto"
+msgstr "Ana: Hi! I can hear you perfectly"
+
+#. Traductores: mensaje de ejemplo de la muestra del tamaño de letra del chat.
+#: guyrapu/ui/muestra_chat.py
+msgid "Luis: ¿Hoy hay sorteo?"
+msgstr "Luis: Is there a giveaway today?"
 

@@ -9,6 +9,7 @@ copia solo los controles que lee su tabla de opciones simples.
 from __future__ import annotations
 
 from guyrapu.core.idioma import N_
+from guyrapu.ui import muestra_chat
 from guyrapu.ui.pagina_declarada import (
     ControlDeclarado, PaginaDeclarada, opciones_de)
 
@@ -39,3 +40,8 @@ class PaginaInterfaz(PaginaDeclarada):
 
     PANEL = "PagInterfaz"
     CONTROLES = CONTROLES_INTERFAZ
+
+    def construir(self, parent):
+        panel = super().construir(parent)
+        self.muestra = muestra_chat.colocar(panel, self.sp_fuente)
+        return panel
