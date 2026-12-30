@@ -158,9 +158,7 @@ class PaginaEventos:
 
     def _fila_eleccion(self, sizer, rotulo, control):
         fila = wx.BoxSizer(wx.HORIZONTAL)
-        fila.Add(rotulo, 0, wx.ALIGN_CENTER_VERTICAL)
-        fila.Add(control, 1, wx.EXPAND | wx.LEFT,
-                 formulario.ETIQUETA_A_CONTROL)
+        formulario.agregar_en_renglon(fila, rotulo, control)
         formulario.agregar_bloque(sizer, fila)
 
     def _al_elegir_evento(self, evento):
