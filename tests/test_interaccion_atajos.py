@@ -17,7 +17,8 @@ from guyrapu.core import config
 from guyrapu.interaction import preguntas
 from guyrapu.interaction.evento import desde_entrante
 from guyrapu.ui import (
-    comando_en_directo, diseno_atajo, interaccion_atajos, preguntas_en_vivo)
+    comando_en_directo, diseno_atajo, grupo_de_atajos,
+    interaccion_atajos, preguntas_en_vivo)
 from guyrapu.ui.atajos_captura import atajo_legible
 from guyrapu.ui.atajos_globales import combinacion_ctrl_alt_mayus
 
@@ -98,7 +99,7 @@ class TestInteraccionAtajos(unittest.TestCase):
 
     def _atajos(self, ventana=None):
         ventana = ventana or _Ventana()
-        with mock.patch.object(interaccion_atajos.wx, "CallAfter"):
+        with mock.patch.object(grupo_de_atajos.wx, "CallAfter"):
             atajos = interaccion_atajos.InteraccionAtajos(ventana)
             atajos.activar_arranque()
         return atajos, ventana
@@ -122,7 +123,7 @@ class TestInteraccionAtajos(unittest.TestCase):
                 self.assertEqual(ventana.registrados[ident],
                                  (MODS, ord(letra.upper())))
             for identificador, manejador in list(ventana.manejadores.items()):
-                with mock.patch.object(interaccion_atajos.wx, "CallAfter",
+                with mock.patch.object(grupo_de_atajos.wx, "CallAfter",
                                        side_effect=lambda f: f()):
                     manejador(None)
         finally:
@@ -134,9 +135,9 @@ class TestInteraccionAtajos(unittest.TestCase):
     def test_un_atajo_ocupado_se_nombra_una_vez(self):
         ventana = _Ventana(fallan={ord("P")})
         anuncios = []
-        with mock.patch.object(interaccion_atajos, "anunciar",
+        with mock.patch.object(grupo_de_atajos, "anunciar",
                                side_effect=anuncios.append), \
-                mock.patch.object(interaccion_atajos._snd,
+                mock.patch.object(grupo_de_atajos._snd,
                                   "reproducir") as reproducir:
             self._atajos(ventana)
         self.assertEqual(len(anuncios), 1)
@@ -163,7 +164,7 @@ class TestInteraccionAtajos(unittest.TestCase):
         anuncios = []
         with mock.patch.object(comando_en_directo, "anunciar",
                                side_effect=anuncios.append), \
-                mock.patch.object(interaccion_atajos.wx, "CallAfter",
+                mock.patch.object(grupo_de_atajos.wx, "CallAfter",
                                   side_effect=lambda funcion: funcion()):
             self._manejador_de(ventana, "pregunta_siguiente")(None)
         self.assertEqual(anuncios,
@@ -175,7 +176,7 @@ class TestInteraccionAtajos(unittest.TestCase):
         anuncios = []
         with mock.patch.object(comando_en_directo, "anunciar",
                                side_effect=anuncios.append), \
-                mock.patch.object(interaccion_atajos.wx, "CallAfter",
+                mock.patch.object(grupo_de_atajos.wx, "CallAfter",
                                   side_effect=lambda funcion: funcion()):
             self._manejador_de(ventana, "pregunta_siguiente")(None)
         self.assertEqual(anuncios, ["No hay preguntas."])

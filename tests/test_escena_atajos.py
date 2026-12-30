@@ -15,7 +15,7 @@ import wx
 
 from guyrapu.core import config
 from guyrapu.core.atajos import Atajo
-from guyrapu.ui import escena_atajos, ia_consulta_rapida
+from guyrapu.ui import escena_atajos, grupo_de_atajos, ia_consulta_rapida
 from tests.rutas_temporales import redirigir_rutas
 
 
@@ -65,10 +65,10 @@ def _atajos(usuario=False):
 class TestRegistroDeAtajos(unittest.TestCase):
 
     def _crear(self, marco):
-        with mock.patch.object(escena_atajos.wx, "CallAfter",
+        with mock.patch.object(grupo_de_atajos.wx, "CallAfter",
                                side_effect=lambda fn, *a: fn(*a)), \
-                mock.patch.object(escena_atajos, "anunciar"), \
-                mock.patch.object(escena_atajos._snd, "reproducir"):
+                mock.patch.object(grupo_de_atajos, "anunciar"), \
+                mock.patch.object(grupo_de_atajos._snd, "reproducir"):
             return escena_atajos.EscenaAtajos(marco)
 
     def test_registra_las_dos_acciones_con_los_atajos_del_usuario(self):
@@ -76,8 +76,8 @@ class TestRegistroDeAtajos(unittest.TestCase):
                            _atajos(usuario=True))
         atajos = escena_atajos.EscenaAtajos(marco)
         marco._config["escena_atajos_globales"] = True
-        with mock.patch.object(escena_atajos, "anunciar"), \
-                mock.patch.object(escena_atajos._snd, "reproducir"):
+        with mock.patch.object(grupo_de_atajos, "anunciar"), \
+                mock.patch.object(grupo_de_atajos._snd, "reproducir"):
             atajos.aplicar_preferencias()
         self.assertEqual(
             set(marco.registrados.values()),
@@ -90,19 +90,19 @@ class TestRegistroDeAtajos(unittest.TestCase):
             with redirigir_rutas(Path(tmp)):
                 configuracion = config.cargar_configuracion()
         marco = MarcoFalso(configuracion, _atajos())
-        with mock.patch.object(escena_atajos.wx, "CallAfter",
+        with mock.patch.object(grupo_de_atajos.wx, "CallAfter",
                                side_effect=lambda fn, *a: fn(*a)), \
-                mock.patch.object(escena_atajos, "anunciar"), \
-                mock.patch.object(escena_atajos._snd, "reproducir"):
+                mock.patch.object(grupo_de_atajos, "anunciar"), \
+                mock.patch.object(grupo_de_atajos._snd, "reproducir"):
             escena_atajos.EscenaAtajos(marco)
         self.assertEqual(len(marco.registrados), 2)
 
     def test_arranque_callado_sin_fallos(self):
         marco = MarcoFalso({"escena_atajos_globales": True}, _atajos())
-        with mock.patch.object(escena_atajos.wx, "CallAfter",
+        with mock.patch.object(grupo_de_atajos.wx, "CallAfter",
                                side_effect=lambda fn, *a: fn(*a)), \
-                mock.patch.object(escena_atajos, "anunciar") as anunciar, \
-                mock.patch.object(escena_atajos._snd,
+                mock.patch.object(grupo_de_atajos, "anunciar") as anunciar, \
+                mock.patch.object(grupo_de_atajos._snd,
                                   "reproducir") as reproducir:
             escena_atajos.EscenaAtajos(marco)
         anunciar.assert_not_called()
@@ -112,10 +112,10 @@ class TestRegistroDeAtajos(unittest.TestCase):
     def test_arranque_con_fallo_avisa_con_el_tono_de_ocupado(self):
         marco = MarcoFalso({"escena_atajos_globales": True}, _atajos())
         marco.fallan_vk = {0x71}
-        with mock.patch.object(escena_atajos.wx, "CallAfter",
+        with mock.patch.object(grupo_de_atajos.wx, "CallAfter",
                                side_effect=lambda fn, *a: fn(*a)), \
-                mock.patch.object(escena_atajos, "anunciar") as anunciar, \
-                mock.patch.object(escena_atajos._snd,
+                mock.patch.object(grupo_de_atajos, "anunciar") as anunciar, \
+                mock.patch.object(grupo_de_atajos._snd,
                                   "reproducir") as reproducir:
             escena_atajos.EscenaAtajos(marco)
         reproducir.assert_called_once_with("atajos_ocupados")
@@ -126,8 +126,8 @@ class TestRegistroDeAtajos(unittest.TestCase):
         marco = MarcoFalso({"escena_atajos_globales": False}, _atajos())
         atajos = escena_atajos.EscenaAtajos(marco)
         marco._config["escena_atajos_globales"] = True
-        with mock.patch.object(escena_atajos, "anunciar") as anunciar, \
-                mock.patch.object(escena_atajos._snd,
+        with mock.patch.object(grupo_de_atajos, "anunciar") as anunciar, \
+                mock.patch.object(grupo_de_atajos._snd,
                                   "reproducir") as reproducir:
             atajos.aplicar_preferencias()
         anunciar.assert_called_once_with(
@@ -139,8 +139,8 @@ class TestRegistroDeAtajos(unittest.TestCase):
         marco = MarcoFalso({"escena_atajos_globales": True}, _atajos())
         atajos = self._crear(marco)
         marco._config["escena_atajos_globales"] = False
-        with mock.patch.object(escena_atajos, "anunciar") as anunciar, \
-                mock.patch.object(escena_atajos._snd,
+        with mock.patch.object(grupo_de_atajos, "anunciar") as anunciar, \
+                mock.patch.object(grupo_de_atajos._snd,
                                   "reproducir") as reproducir:
             atajos.aplicar_preferencias()
         anunciar.assert_called_once_with(
@@ -164,8 +164,8 @@ class TestRegistroDeAtajos(unittest.TestCase):
         marco.fallan_vk = {0x71}
         atajos = escena_atajos.EscenaAtajos(marco)
         marco._config["escena_atajos_globales"] = True
-        with mock.patch.object(escena_atajos, "anunciar") as anunciar, \
-                mock.patch.object(escena_atajos._snd,
+        with mock.patch.object(grupo_de_atajos, "anunciar") as anunciar, \
+                mock.patch.object(grupo_de_atajos._snd,
                                   "reproducir") as reproducir:
             atajos.aplicar_preferencias()
         reproducir.assert_called_once_with("atajos_ocupados")

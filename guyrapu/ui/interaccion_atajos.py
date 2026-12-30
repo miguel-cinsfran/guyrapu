@@ -9,16 +9,8 @@ Dentro de la app valen igual por los aceleradores del menú Interacción.
 
 from __future__ import annotations
 
-import wx
-
-from guyrapu.core import diagnostico
-from guyrapu.music import anuncios
-from guyrapu.ui import atajos_globales, comando_en_directo, diseno_atajo
-from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui import comando_en_directo, diseno_atajo, grupo_de_atajos
 from guyrapu.ui.atajos_globales import combinacion_ctrl_alt_mayus
-from guyrapu.voice import sound_player as _snd
-
-logger = diagnostico.obtener_logger(__name__)
 
 # Acciones de interacción en directo con atajo global, en orden: el índice
 # da el id.
@@ -64,7 +56,7 @@ def _acciones(frame):
     }
 
 
-class InteraccionAtajos:
+class InteraccionAtajos(grupo_de_atajos.GrupoDeAtajos):
     """Los atajos de interacción en directo, activos siempre.
 
     `frame` es la ventana principal: de ella salen los atajos configurados y
@@ -73,46 +65,8 @@ class InteraccionAtajos:
     """
 
     def __init__(self, frame) -> None:
-        self._ventana = frame
-        self._acciones = _acciones(frame)
-        self._globales = atajos_globales.AtajosGlobales(
-            frame, self._acciones, orden=ORDEN, base_ids=BASE_IDS,
-            traducir=combinacion_ctrl_alt_mayus)
-        # Después de que la ventana exista: el registro es del sistema y pide
-        # el bucle de eventos.
-        try:
-            wx.CallAfter(self.activar_arranque)
-        except Exception:
-            logger.debug("No se pudieron activar los atajos de interacción")
-
-    def _textos(self) -> dict:
-        """Los atajos efectivos de interacción, acción → texto guardado."""
-        atajos = getattr(self._ventana, "_atajos", None) or {}
-        textos = {}
-        for accion in ORDEN:
-            atajo = atajos.get(accion)
-            texto = getattr(atajo, "texto", atajo)
-            if texto:
-                textos[accion] = texto
-        return textos
-
-    def activar_arranque(self) -> None:
-        """Registra los globales y dice una vez los que usa otro programa."""
-        try:
-            fallidos = self._globales.activar(self._textos())
-        except Exception:
-            logger.exception("No se pudieron activar los atajos de interacción")
-            return
-        if fallidos:
-            self._avisar(anuncios.aviso_atajos_globales_fallo(fallidos))
-
-    def _avisar(self, aviso) -> None:
-        if aviso is None:
-            return
-        if aviso.sonido:
-            try:
-                _snd.reproducir(aviso.sonido)
-            except Exception:
-                logger.debug("No se pudo reproducir el sonido %s", aviso.sonido)
-        if aviso.texto:
-            anunciar(aviso.texto)
+        super().__init__(
+            frame, _acciones(frame), ORDEN, BASE_IDS,
+            combinacion_ctrl_alt_mayus,
+            lambda: grupo_de_atajos.textos_de_la_ventana(frame, ORDEN),
+            getattr(frame, "_config", {}))

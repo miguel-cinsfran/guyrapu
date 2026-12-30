@@ -9,9 +9,9 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.config_transmision import leer_ajustes_clips_chat
 from guyrapu.core.idioma import _
-from guyrapu.obs import obs_cliente, obs_clips
-from guyrapu.obs import grabaciones
+from guyrapu.obs import grabaciones, obs_clips
 from guyrapu.obs.obs_panel import GestorPanelObs
+from guyrapu.ui import orden_de_obs
 from guyrapu.ui.aviso_importante import avisar
 
 logger = diagnostico.obtener_logger(__name__)
@@ -25,24 +25,6 @@ def _avisar(frase, sonido):
         avisar(frase, sonido)
 
 
-def _ejecutar_en_obs(operacion):
-    """Conecta, ejecuta la operación y avisa el resultado fuera del hilo."""
-    def _trabajar():
-        gestor = GestorPanelObs()
-        try:
-            gestor.conectar()
-            frase, sonido = operacion(gestor)
-        except Exception as error:
-            frase, sonido = obs_cliente.mensaje_de_fallo_obs(error), "error"
-        finally:
-            try:
-                gestor.cerrar()
-            except Exception as error:
-                logger.debug("no se pudo cerrar el gestor de OBS: %s", error)
-        _avisar(frase, sonido)
-    diagnostico.crear_hilo(_trabajar, "ClipsObs").start()
-
-
 def _anotar_clip(ruta):
     if ruta:
         grabaciones.anotar(ruta, tipo="clip")
@@ -51,30 +33,30 @@ def _anotar_clip(ruta):
 def _guardar_el_clip(cliente):
     ruta = obs_clips.guardar(cliente)
     _anotar_clip(ruta)
-    return _(obs_clips.MENSAJE_CLIP_GUARDADO).format(
-        archivo=Path(ruta).name), "clip"
+    return (_(obs_clips.MENSAJE_CLIP_GUARDADO).format(
+        archivo=Path(ruta).name), "clip", False)
 
 
 def _operacion(gestor):
     cliente = getattr(gestor, "_cliente", gestor)
     segundos = obs_clips.leer_segundos()
     if not segundos:
-        return _(obs_clips.MENSAJE_DESACTIVADOS), "error"
+        return _(obs_clips.MENSAJE_DESACTIVADOS), "error", True
     estado = obs_clips.leer_estado(cliente, segundos)
     if not estado.soportado:
-        return _(obs_clips.MENSAJE_NO_DISPONIBLE), "error"
+        return _(obs_clips.MENSAJE_NO_DISPONIBLE), "error", True
     decision = obs_clips.decidir(
         estado.salida_activa, estado.buffer_activo, estado.preparado)
     if decision == obs_clips.GUARDAR:
         return _guardar_el_clip(cliente)
     if decision == obs_clips.RECHAZAR:
-        return _(obs_clips.MENSAJE_SALIDA_ACTIVA), "error"
+        return _(obs_clips.MENSAJE_SALIDA_ACTIVA), "error", True
     if decision == obs_clips.PREPARAR:
         obs_clips.preparar(cliente, segundos)
     else:
         obs_clips.iniciar(cliente)
     return (_(obs_clips.MENSAJE_CLIPS_LISTOS).format(segundos=segundos),
-            "clip")
+            "clip", False)
 
 
 def _operacion_chat(gestor, autor):
@@ -139,4 +121,4 @@ def guardar_clip_del_chat(autor, al_terminar=None):
 
 def guardar_clip(frame):
     """Guarda el último tramo del directo o prepara el búfer si hace falta."""
-    _ejecutar_en_obs(_operacion)
+    orden_de_obs.correr(_operacion, "ClipsObs")

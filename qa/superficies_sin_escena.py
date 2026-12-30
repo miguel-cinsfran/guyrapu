@@ -111,6 +111,12 @@ SIN_ESCENARIO: dict[str, str] = {
         "es el comando Probar de las páginas de estilos y mensajes "
         "automáticos; no abre ventana propia."),
     "operaciones_obs.py": "opera sobre OBS en un hilo para las ventanas; no abre una propia.",
+    "orden_de_obs.py": (
+        "ejecuta una orden contra OBS en un hilo para los comandos del menú; "
+        "no abre una ventana propia."),
+    "grupo_de_atajos.py": (
+        "registra los atajos globales de un grupo; no abre una ventana "
+        "propia."),
     "comandos_grabacion.py": "comandos del menú OBS que actúan sobre OBS; no abren ventana.",
     "comandos_clips.py": "comanda el búfer de clips del menú OBS; no abre ventana.",
     "diseno_atajo.py": (

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from guyrapu.obs import disenos_escena
-from guyrapu.ui import diseno_atajo
+from guyrapu.ui import diseno_atajo, orden_de_obs
 
 
 class HiloInmediato:
@@ -37,11 +37,11 @@ class GestorFalso:
 
 
 def _ejecutar(gestor, recordado, resultado):
-    with mock.patch.object(diseno_atajo, "GestorPanelObs",
+    with mock.patch.object(orden_de_obs, "GestorPanelObs",
                            return_value=gestor), \
-            mock.patch.object(diseno_atajo.diagnostico, "crear_hilo",
+            mock.patch.object(orden_de_obs.diagnostico, "crear_hilo",
                               HiloInmediato), \
-            mock.patch.object(diseno_atajo, "avisar") as avisar, \
+            mock.patch.object(orden_de_obs, "avisar") as avisar, \
             mock.patch.object(diseno_atajo.ultimo_diseno, "ultimo",
                               return_value=recordado), \
             mock.patch.object(diseno_atajo.ultimo_diseno,
@@ -97,7 +97,7 @@ class TestVolverAAplicar(unittest.TestCase):
     def test_si_obs_no_responde_lo_dice_como_los_demas_atajos(self):
         gestor = GestorFalso(falla=True)
         with mock.patch.object(
-                diseno_atajo.obs_cliente, "mensaje_de_fallo_obs",
+                orden_de_obs.obs_cliente, "mensaje_de_fallo_obs",
                 return_value="OBS no responde."):
             avisar, _aplicar, _recordar = _ejecutar(gestor, None, None)
 

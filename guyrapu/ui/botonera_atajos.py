@@ -11,13 +11,7 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core import diagnostico
-from guyrapu.music import anuncios
-from guyrapu.ui import atajos_globales, comandos_en_vivo
-from guyrapu.ui.accesibilidad import anunciar
-from guyrapu.voice import sound_player as _snd
-
-logger = diagnostico.obtener_logger(__name__)
+from guyrapu.ui import comandos_en_vivo, grupo_de_atajos
 
 # Acciones de la botonera, en orden: el índice da el id y el número.
 ORDEN = tuple(f"disparador_{numero}" for numero in range(1, 10))
@@ -47,7 +41,7 @@ def combinacion_ctrl_alt_mayus_numero(
     return (wx.MOD_CONTROL | wx.MOD_ALT | wx.MOD_SHIFT, ord(tecla))
 
 
-class BotoneraAtajos:
+class BotoneraAtajos(grupo_de_atajos.GrupoDeAtajos):
     """Las nueve combinaciones globales que llaman a los comandos.
 
     `frame` es la ventana principal: de ella salen la ventana que registra
@@ -56,45 +50,16 @@ class BotoneraAtajos:
     """
 
     def __init__(self, frame) -> None:
-        self._ventana = frame
-        self._acciones = {
+        acciones = {
             accion: (lambda numero=numero:
                      comandos_en_vivo.disparar(frame, numero))
             for numero, accion in enumerate(ORDEN, start=1)}
-        self._globales = atajos_globales.AtajosGlobales(
-            frame, self._acciones, orden=ORDEN, base_ids=BASE_IDS,
-            traducir=combinacion_ctrl_alt_mayus_numero)
-        # Después de que la ventana exista: el registro es del sistema y pide
-        # el bucle de eventos.
-        try:
-            wx.CallAfter(self.activar_arranque)
-        except Exception:
-            logger.debug(
-                "No se pudieron activar los atajos de los comandos")
+        super().__init__(
+            frame, acciones, ORDEN, BASE_IDS,
+            combinacion_ctrl_alt_mayus_numero, self._textos,
+            getattr(frame, "_config", {}))
 
     def _textos(self) -> dict:
         """Las nueve combinaciones, acción → texto guardado."""
         return {accion: f"ctrl+alt+shift+{numero}"
                 for numero, accion in enumerate(ORDEN, start=1)}
-
-    def activar_arranque(self) -> None:
-        """Registra los globales y dice una vez los que usa otro programa."""
-        try:
-            fallidos = self._globales.activar(self._textos())
-        except Exception:
-            logger.exception(
-                "No se pudieron activar los atajos de los comandos")
-            return
-        if fallidos:
-            self._avisar(anuncios.aviso_atajos_globales_fallo(fallidos))
-
-    def _avisar(self, aviso) -> None:
-        if aviso is None:
-            return
-        if aviso.sonido:
-            try:
-                _snd.reproducir(aviso.sonido)
-            except Exception:
-                logger.debug("No se pudo reproducir el sonido %s", aviso.sonido)
-        if aviso.texto:
-            anunciar(aviso.texto)

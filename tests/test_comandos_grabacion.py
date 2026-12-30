@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from guyrapu.obs import grabaciones, obs_cliente
-from guyrapu.ui import comandos_grabacion
+from guyrapu.ui import comandos_grabacion, orden_de_obs
 
 
 def _llamada_inmediata(funcion, *args, **kwargs):
@@ -82,13 +82,13 @@ class TestComandosGrabacion(unittest.TestCase):
             activa, ruta = gestor.alternar_grabacion_con_ruta()
             return activa, ruta, ""
 
-        with mock.patch.object(comandos_grabacion, "GestorPanelObs",
+        with mock.patch.object(orden_de_obs, "GestorPanelObs",
                                return_value=gestor), \
-                mock.patch.object(comandos_grabacion.diagnostico,
+                mock.patch.object(orden_de_obs.diagnostico,
                                   "crear_hilo", HiloInmediato), \
                 mock.patch.object(comandos_grabacion.perfil_grabacion,
                                   "alternar", side_effect=alternar), \
-                mock.patch.object(comandos_grabacion, "avisar") as avisar:
+                mock.patch.object(orden_de_obs, "avisar") as avisar:
             funcion(SimpleNamespace(_config=config or {}))
         return gestor, avisar
 
@@ -103,14 +103,14 @@ class TestComandosGrabacion(unittest.TestCase):
     def test_alternar_grabacion_pasa_el_perfil_de_la_configuracion(self):
         gestor = GestorGrabacionFalso(grabando=False)
         gestor._cliente = object()
-        with mock.patch.object(comandos_grabacion, "GestorPanelObs",
+        with mock.patch.object(orden_de_obs, "GestorPanelObs",
                                return_value=gestor), \
-                mock.patch.object(comandos_grabacion.diagnostico,
+                mock.patch.object(orden_de_obs.diagnostico,
                                   "crear_hilo", HiloInmediato), \
                 mock.patch.object(comandos_grabacion.perfil_grabacion,
                                   "alternar",
                                   return_value=(True, "", "")) as alternar, \
-                mock.patch.object(comandos_grabacion, "avisar"):
+                mock.patch.object(orden_de_obs, "avisar"):
             comandos_grabacion.alternar_grabacion(
                 SimpleNamespace(_config={"perfil_grabar": "Grabar"}))
         alternar.assert_called_once_with(gestor._cliente, "Grabar")
@@ -118,16 +118,16 @@ class TestComandosGrabacion(unittest.TestCase):
     def test_alternar_grabacion_antepone_el_aviso_al_anuncio(self):
         gestor = GestorGrabacionFalso(grabando=False)
         gestor._cliente = object()
-        with mock.patch.object(comandos_grabacion, "GestorPanelObs",
+        with mock.patch.object(orden_de_obs, "GestorPanelObs",
                                return_value=gestor), \
-                mock.patch.object(comandos_grabacion.diagnostico,
+                mock.patch.object(orden_de_obs.diagnostico,
                                   "crear_hilo", HiloInmediato), \
                 mock.patch.object(
                     comandos_grabacion.perfil_grabacion, "alternar",
                     return_value=(True, "",
                                   "Con el directo en marcha, se graba "
                                   "con el perfil Directo.")), \
-                mock.patch.object(comandos_grabacion, "avisar") as avisar:
+                mock.patch.object(orden_de_obs, "avisar") as avisar:
             comandos_grabacion.alternar_grabacion(
                 SimpleNamespace(_config={"perfil_grabar": "Grabar"}))
         avisar.assert_called_once_with(
@@ -199,7 +199,7 @@ class TestComandosGrabacion(unittest.TestCase):
             raise obs_cliente.ObsError("no se pudo cerrar")
 
         gestor.cerrar = cerrar
-        with self.assertLogs(comandos_grabacion.logger, level="DEBUG"):
+        with self.assertLogs(orden_de_obs.logger, level="DEBUG"):
             gestor, avisar = self._correr(
                 comandos_grabacion.alternar_grabacion, gestor)
         avisar.assert_called_once_with("Grabación iniciada", "grabacion_iniciada")
@@ -222,30 +222,30 @@ class TestComandosGrabacion(unittest.TestCase):
 
     def test_el_menu_usa_la_operacion_comun_de_grabacion(self):
         gestor = GestorGrabacionFalso()
-        with mock.patch.object(comandos_grabacion, "GestorPanelObs",
+        with mock.patch.object(orden_de_obs, "GestorPanelObs",
                                return_value=gestor), \
-                mock.patch.object(comandos_grabacion.diagnostico,
+                mock.patch.object(orden_de_obs.diagnostico,
                                   "crear_hilo", HiloInmediato), \
                 mock.patch.object(
                     comandos_grabacion, "alternar_grabacion_obs",
                     return_value=("Grabación iniciada", "grabacion_iniciada",
                                   True)) as operacion, \
-                mock.patch.object(comandos_grabacion, "avisar"):
+                mock.patch.object(orden_de_obs, "avisar"):
             comandos_grabacion.alternar_grabacion(
                 SimpleNamespace(_config={"perfil_grabar": "Grabar"}))
         operacion.assert_called_once_with(gestor, "Grabar")
 
     def test_el_menu_usa_la_operacion_comun_de_pausa(self):
         gestor = GestorGrabacionFalso(grabando=True)
-        with mock.patch.object(comandos_grabacion, "GestorPanelObs",
+        with mock.patch.object(orden_de_obs, "GestorPanelObs",
                                return_value=gestor), \
-                mock.patch.object(comandos_grabacion.diagnostico,
+                mock.patch.object(orden_de_obs.diagnostico,
                                   "crear_hilo", HiloInmediato), \
                 mock.patch.object(
                     comandos_grabacion, "alternar_pausa_obs",
                     return_value=("Grabación en pausa", "grabacion_en_pausa",
                                   True)) as operacion, \
-                mock.patch.object(comandos_grabacion, "avisar"):
+                mock.patch.object(orden_de_obs, "avisar"):
             comandos_grabacion.alternar_pausa_grabacion(
                 SimpleNamespace(_config={}))
         operacion.assert_called_once_with(gestor)
@@ -263,9 +263,9 @@ class TestComandosGrabacion(unittest.TestCase):
             def start(self):
                 pass
 
-        with mock.patch.object(comandos_grabacion, "GestorPanelObs",
+        with mock.patch.object(orden_de_obs, "GestorPanelObs",
                                return_value=gestor), \
-                mock.patch.object(comandos_grabacion.diagnostico,
+                mock.patch.object(orden_de_obs.diagnostico,
                                   "crear_hilo", HiloSinArrancar):
             comandos_grabacion.alternar_grabacion(
                 SimpleNamespace(_config={"perfil_grabar": ""}))

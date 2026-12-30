@@ -2,40 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Comandos de grabación del menú OBS, sin abrir el panel."""
 
-from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
-from guyrapu.obs import grabaciones, obs_cliente, obs_estado, obs_grabacion
+from guyrapu.obs import grabaciones, obs_estado, obs_grabacion
 from guyrapu.obs import perfil_grabacion
-from guyrapu.obs.obs_panel import GestorPanelObs
-from guyrapu.ui.aviso_importante import avisar
-
-logger = diagnostico.obtener_logger(__name__)
-
-
-def _avisar(frase, sonido):
-    """Anuncia y suena, desde el hilo que sea."""
-    if sonido in ("error", "transmision_problema"):
-        avisar(frase, sonido, error=True)
-    else:
-        avisar(frase, sonido)
-
-
-def _ejecutar_en_obs(operacion):
-    """Conecta, ejecuta la operación y avisa el resultado fuera del hilo."""
-    def _trabajar():
-        gestor = GestorPanelObs()
-        try:
-            gestor.conectar()
-            frase, sonido = operacion(gestor)
-        except Exception as error:
-            frase, sonido = obs_cliente.mensaje_de_fallo_obs(error), "error"
-        finally:
-            try:
-                gestor.cerrar()
-            except Exception as error:
-                logger.debug("no se pudo cerrar el gestor de OBS: %s", error)
-        _avisar(frase, sonido)
-    diagnostico.crear_hilo(_trabajar, "GrabacionObs").start()
+from guyrapu.ui import orden_de_obs
 
 
 def alternar_grabacion_obs(gestor, perfil):
@@ -52,9 +22,10 @@ def alternar_grabacion_obs(gestor, perfil):
 def alternar_grabacion(frame):
     """Inicia o detiene la grabación de OBS, como el botón del panel."""
     def _operacion(gestor):
-        return alternar_grabacion_obs(
-            gestor, frame._config.get("perfil_grabar", ""))[:2]
-    _ejecutar_en_obs(_operacion)
+        frase, sonido, _activa = alternar_grabacion_obs(
+            gestor, frame._config.get("perfil_grabar", ""))
+        return frase, sonido, sonido in ("error", "transmision_problema")
+    orden_de_obs.correr(_operacion, "GrabacionObs")
 
 
 def alternar_pausa_obs(gestor):
@@ -73,5 +44,6 @@ def alternar_pausa_obs(gestor):
 def alternar_pausa_grabacion(frame):
     """Pausa o reanuda la grabación; sin ninguna en curso, lo dice."""
     def _operacion(gestor):
-        return alternar_pausa_obs(gestor)[:2]
-    _ejecutar_en_obs(_operacion)
+        frase, sonido, _cambio = alternar_pausa_obs(gestor)
+        return frase, sonido, sonido in ("error", "transmision_problema")
+    orden_de_obs.correr(_operacion, "GrabacionObs")

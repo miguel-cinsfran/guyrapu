@@ -9,17 +9,13 @@ en cualquier programa si la casilla de Preferencias lo pide.
 
 from __future__ import annotations
 
-import wx
-
-from guyrapu.core import config, diagnostico
+from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
-from guyrapu.music import anuncios
 from guyrapu.obs import obs_activacion, obs_camara, obs_cliente
 from guyrapu.obs.obs_camara import CamaraNoEncontrada
-from guyrapu.ui import atajos_globales, encuadre_camara
+from guyrapu.ui import encuadre_camara, grupo_de_atajos
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.atajos_globales import combinacion_funcion
-from guyrapu.voice import sound_player as _snd
 
 
 logger = diagnostico.obtener_logger(__name__)
@@ -79,7 +75,7 @@ def _alternar_en_hilo(frame) -> None:
         encuadre_camara.olvidar_camara(frame)
 
 
-class CamaraAtajos:
+class CamaraAtajos(grupo_de_atajos.GrupoDeAtajos):
     """Los atajos de cámara dentro de la app o en todo el sistema.
 
     `frame` es la ventana principal: de ella salen los atajos configurados,
@@ -88,82 +84,16 @@ class CamaraAtajos:
     """
 
     def __init__(self, frame) -> None:
-        self._ventana = frame
-        self._config = frame._config
-        self._acciones = {
+        acciones = {
             "anunciar_encuadre":
                 lambda: encuadre_camara.anunciar_encuadre(frame),
             "avisos_encuadre":
                 lambda: encuadre_camara.alternar_avisos(frame),
             "camara_visible": lambda: alternar_camara(frame),
         }
-        self._globales = atajos_globales.AtajosGlobales(
-            frame, self._acciones, orden=ORDEN, base_ids=BASE_IDS,
-            traducir=combinacion_funcion)
-        self._globales_atajos = None
-        if bool(self._config.get("camara_atajos_globales", False)):
-            # Después de que la ventana exista: el registro es del sistema
-            # y pide el bucle de eventos.
-            try:
-                wx.CallAfter(self.activar_arranque)
-            except Exception:
-                logger.debug("No se pudieron activar los atajos de cámara")
-
-    def _textos(self) -> dict:
-        """Los atajos efectivos de cámara, acción → texto guardado."""
-        atajos = getattr(self._ventana, "_atajos", None) or {}
-        textos = {}
-        for accion in ORDEN:
-            atajo = atajos.get(accion)
-            texto = getattr(atajo, "texto", atajo)
-            if texto:
-                textos[accion] = texto
-        return textos
-
-    def activar_arranque(self) -> None:
-        """Activa los globales al arrancar: calla salvo que algo falle."""
-        try:
-            textos = self._textos()
-            fallidos = self._globales.activar(textos)
-        except Exception:
-            logger.exception("No se pudieron activar los atajos de cámara")
-            return
-        self._globales_atajos = textos
-        if fallidos:
-            self._avisar(anuncios.aviso_atajos_globales_fallo(fallidos))
-
-    def aplicar_preferencias(self) -> None:
-        """Activa o desactiva los globales según la preferencia.
-
-        Al activar desde Preferencias se anuncia (y el fallo, con el tono de
-        ocupado); al desactivar, también. Nunca lanza.
-        """
-        try:
-            if bool(self._config.get("camara_atajos_globales", False)):
-                textos = self._textos()
-                if self._globales.activos and textos == self._globales_atajos:
-                    return
-                fallidos = self._globales.activar(textos)
-                self._globales_atajos = dict(textos)
-                if fallidos:
-                    self._avisar(anuncios.aviso_atajos_globales_fallo(fallidos))
-                else:
-                    self._avisar(anuncios.Aviso(_(TEXTO_ACTIVOS)))
-            elif self._globales.activos:
-                self._globales.desactivar()
-                self._globales_atajos = None
-                self._avisar(anuncios.Aviso(
-                    _(_TEXTO_SOLO).format(app=config.APP_NAME)))
-        except Exception:
-            logger.exception("No se pudieron aplicar los atajos de cámara")
-
-    def _avisar(self, aviso) -> None:
-        if aviso is None:
-            return
-        if aviso.sonido:
-            try:
-                _snd.reproducir(aviso.sonido)
-            except Exception:
-                logger.debug("No se pudo reproducir el sonido %s", aviso.sonido)
-        if aviso.texto:
-            anunciar(aviso.texto)
+        super().__init__(
+            frame, acciones, ORDEN, BASE_IDS, combinacion_funcion,
+            lambda: grupo_de_atajos.textos_de_la_ventana(frame, ORDEN),
+            getattr(frame, "_config", {}),
+            clave="camara_atajos_globales",
+            texto_activos=TEXTO_ACTIVOS, texto_solo=_TEXTO_SOLO)

@@ -12,7 +12,7 @@ from unittest import mock
 
 import wx
 
-from guyrapu.ui import botonera_atajos, comandos_en_vivo
+from guyrapu.ui import botonera_atajos, comandos_en_vivo, grupo_de_atajos
 from guyrapu.ui.atajos_captura import atajo_legible
 
 MODS = wx.MOD_CONTROL | wx.MOD_ALT | wx.MOD_SHIFT
@@ -74,9 +74,9 @@ class TestBotoneraAtajos(unittest.TestCase):
     def test_p7_un_atajo_ocupado_se_nombra_una_vez(self):
         ventana = _Ventana(fallan={ord("4")})
         anuncios = []
-        with mock.patch.object(botonera_atajos, "anunciar",
+        with mock.patch.object(grupo_de_atajos, "anunciar",
                                side_effect=anuncios.append), \
-                mock.patch.object(botonera_atajos._snd,
+                mock.patch.object(grupo_de_atajos._snd,
                                   "reproducir") as reproducir:
             self._atajos(ventana)
         self.assertEqual(len(anuncios), 1)

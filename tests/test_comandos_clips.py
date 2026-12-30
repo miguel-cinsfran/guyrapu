@@ -10,7 +10,7 @@ from unittest import mock
 
 from guyrapu.core.idioma import _
 from guyrapu.obs import grabaciones, obs_cliente, obs_clips
-from guyrapu.ui import comandos_clips
+from guyrapu.ui import comandos_clips, orden_de_obs
 
 
 def _llamada_inmediata(funcion, *args, **kwargs):
@@ -89,13 +89,13 @@ class TestComandosClips(unittest.TestCase):
         parches = [mock.patch.object(comandos_clips.obs_clips, nombre, valor)
                    for nombre, valor in funciones.items()]
         parches.extend([
-            mock.patch.object(comandos_clips, "GestorPanelObs",
+            mock.patch.object(orden_de_obs, "GestorPanelObs",
                               return_value=gestor),
-            mock.patch.object(comandos_clips.diagnostico, "crear_hilo",
+            mock.patch.object(orden_de_obs.diagnostico, "crear_hilo",
                               HiloInmediato),
             mock.patch.object(comandos_clips.wx, "CallAfter",
                               side_effect=_llamada_inmediata),
-            mock.patch.object(comandos_clips, "avisar",
+            mock.patch.object(orden_de_obs, "avisar",
                               _avisar_de(anunciar, sonar)),
         ])
         for aplicado in parches:
@@ -287,9 +287,9 @@ class TestComandosClips(unittest.TestCase):
             def start(self):
                 pass
 
-        with mock.patch.object(comandos_clips, "GestorPanelObs",
+        with mock.patch.object(orden_de_obs, "GestorPanelObs",
                                return_value=gestor), \
-                mock.patch.object(comandos_clips.diagnostico, "crear_hilo",
+                mock.patch.object(orden_de_obs.diagnostico, "crear_hilo",
                                   HiloSinArrancar):
             comandos_clips.guardar_clip(SimpleNamespace())
         self.assertEqual([hilo.nombre for hilo in hilos], ["ClipsObs"])

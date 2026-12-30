@@ -13,20 +13,13 @@ con `GetCount` y `GetString`.
 
 from __future__ import annotations
 
-import wx
-
 from guyrapu.core import atajos as _atajos_fijos
-from guyrapu.core import config, diagnostico
-from guyrapu.core.idioma import N_, _
-from guyrapu.music import anuncios
-from guyrapu.ui import atajos_globales
+from guyrapu.core.idioma import N_
+from guyrapu.ui import grupo_de_atajos
 from guyrapu.ui.atajos_globales import combinacion_ctrl_mayus
 from guyrapu.ui.chat_vacio import filas_de_chat
 from guyrapu.ui.lista_chat import texto_reciente
-from guyrapu.voice import sound_player as _snd
 
-
-logger = diagnostico.obtener_logger(__name__)
 
 # Acciones fijas de recientes, en orden: el índice da el id desde BASE_IDS.
 ORDEN = (
@@ -57,7 +50,7 @@ TEXTO_ACTIVOS = N_("Mensajes recientes del chat en cualquier aplicación")
 TEXTO_SOLO = N_("Mensajes recientes del chat solo en {app}")
 
 
-class LecturaRecientes:
+class LecturaRecientes(grupo_de_atajos.GrupoDeAtajos):
     """Lee un mensaje reciente por su posición y maneja sus atajos globales.
 
     `ventana` es el frame, `lista` es `lb_chat` y `config` el dict de
@@ -68,34 +61,26 @@ class LecturaRecientes:
     """
 
     def __init__(self, ventana, lista, config, cola=None, acciones=None) -> None:
-        self._ventana = ventana
         self._lista = lista
-        self._config = config
         self._cola = cola
         self._acciones_chat = acciones
-        self._acciones = {accion: (lambda n=n: self.leer(n))
-                          for n, accion in enumerate(ORDEN, start=1)}
-        self._acciones["chat_filtro_anterior"] = (
+        acciones_atajos = {accion: (lambda n=n: self.leer(n))
+                           for n, accion in enumerate(ORDEN, start=1)}
+        acciones_atajos["chat_filtro_anterior"] = (
             lambda: self.cambiar_filtro(-1))
-        self._acciones["chat_filtro_siguiente"] = (
+        acciones_atajos["chat_filtro_siguiente"] = (
             lambda: self.cambiar_filtro(1))
-        self._globales = atajos_globales.AtajosGlobales(
-            ventana, self._acciones, orden=ORDEN_GLOBALES, base_ids=BASE_IDS,
-            traducir=combinacion_ctrl_mayus)
-        self._globales_atajos = None
-        if bool(config.get("lectura_atajos_globales", False)):
-            # Después de que la ventana exista: el registro es del sistema
-            # y pide el bucle de eventos.
-            try:
-                wx.CallAfter(self.activar_arranque)
-            except Exception:
-                logger.debug("No se pudieron activar los atajos de recientes")
+        super().__init__(
+            ventana, acciones_atajos, ORDEN_GLOBALES, BASE_IDS,
+            combinacion_ctrl_mayus, self._textos, config,
+            clave="lectura_atajos_globales",
+            texto_activos=TEXTO_ACTIVOS, texto_solo=TEXTO_SOLO)
 
     def leer(self, n: int) -> None:
         """Anuncia el mensaje `n` desde el final de la lista del chat."""
         from guyrapu.ui import gui as _gui
         texto = texto_reciente(filas_de_chat(self._lista), n)
-        if (self._config.get("lectura_recientes") == "voz"
+        if (self.config.get("lectura_recientes") == "voz"
                 and self._cola is not None):
             self._cola.adelantar({"texto_tts": texto, "autor": ""})
         else:
@@ -110,58 +95,3 @@ class LecturaRecientes:
         """Los atajos efectivos del chat, acción → texto guardado."""
         return {accion: _atajos_fijos.ATAJOS_FIJOS_DEFAULTS[accion]
                 for accion in ORDEN_GLOBALES}
-
-    def activar_arranque(self) -> None:
-        """Activa los globales al arrancar: calla salvo que algo falle."""
-        try:
-            textos = self._textos()
-            fallidos = self._globales.activar(textos)
-        except Exception:
-            logger.exception("No se pudieron activar los atajos de recientes")
-            return
-        self._globales_atajos = textos
-        if fallidos:
-            self._avisar(anuncios.aviso_atajos_globales_fallo(fallidos))
-
-    def aplicar_preferencias(self) -> None:
-        """Activa o desactiva los globales según la preferencia.
-
-        Al activar desde Preferencias se anuncia (y el fallo, con error);
-        al desactivar, también. Nunca lanza.
-        """
-        try:
-            if bool(self._config.get("lectura_atajos_globales", False)):
-                textos = self._textos()
-                if self._globales.activos and textos == self._globales_atajos:
-                    return
-                fallidos = self._globales.activar(textos)
-                self._globales_atajos = dict(textos)
-                if fallidos:
-                    self._avisar(anuncios.aviso_atajos_globales_fallo(fallidos))
-                else:
-                    self._avisar(anuncios.Aviso(_(TEXTO_ACTIVOS)))
-            elif self._globales.activos:
-                self._globales.desactivar()
-                self._globales_atajos = None
-                self._avisar(anuncios.Aviso(_(TEXTO_SOLO).format(app=config.APP_NAME)))
-        except Exception:
-            logger.exception("No se pudieron aplicar los atajos de recientes")
-
-    def cerrar(self) -> None:
-        """Suelta los atajos. Nunca lanza."""
-        try:
-            self._globales.desactivar()
-        except Exception:
-            logger.debug("No se pudieron soltar los atajos de recientes")
-
-    def _avisar(self, aviso) -> None:
-        if aviso is None:
-            return
-        if aviso.sonido:
-            try:
-                _snd.reproducir(aviso.sonido)
-            except Exception:
-                logger.debug("No se pudo reproducir el sonido %s", aviso.sonido)
-        if aviso.texto:
-            from guyrapu.ui import gui as _gui
-            _gui.anunciar(aviso.texto)

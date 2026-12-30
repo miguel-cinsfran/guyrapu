@@ -17,7 +17,8 @@ from guyrapu.core.atajos import ATAJOS_FIJOS_DEFAULTS
 from guyrapu.core.config import APP_NAME
 from guyrapu.core.idioma import _
 from guyrapu.ui import (
-    atajos_globales, chat_acciones, chat_recientes, chat_vacio, gui)
+    atajos_globales, chat_acciones, chat_recientes, chat_vacio, gui,
+    grupo_de_atajos)
 from guyrapu.ui.atajos_globales import AtajosGlobales, combinacion_ctrl_mayus
 from guyrapu.ui.gui_menu import FILTROS
 from guyrapu.voice.cola_tts import ColaTTS
@@ -170,7 +171,7 @@ class TestLecturaRecientes(unittest.TestCase):
 
     def test_aplicar_con_preferencia_encendida_activa_y_anuncia(self):
         lector = _recientes({"lectura_atajos_globales": True})
-        with mock.patch.object(gui, "anunciar") as anunciar:
+        with mock.patch.object(grupo_de_atajos, "anunciar") as anunciar:
             lector.aplicar_preferencias()
         self.assertEqual(lector._globales.activaciones, [_textos_globales()])
         anunciar.assert_called_once_with(chat_recientes.TEXTO_ACTIVOS)
@@ -178,8 +179,8 @@ class TestLecturaRecientes(unittest.TestCase):
     def test_aplicar_con_preferencia_apagada_suelta_y_anuncia(self):
         lector = _recientes({"lectura_atajos_globales": True})
         lector._globales._activos = True
-        lector._config["lectura_atajos_globales"] = False
-        with mock.patch.object(gui, "anunciar") as anunciar:
+        lector.config["lectura_atajos_globales"] = False
+        with mock.patch.object(grupo_de_atajos, "anunciar") as anunciar:
             lector.aplicar_preferencias()
         anunciar.assert_called_once_with(
             _(chat_recientes.TEXTO_SOLO).format(app=APP_NAME))
@@ -188,7 +189,7 @@ class TestLecturaRecientes(unittest.TestCase):
         lector = _recientes({"lectura_atajos_globales": True})
         lector._globales._activos = True
         lector._globales_atajos = lector._textos()
-        with mock.patch.object(gui, "anunciar") as anunciar:
+        with mock.patch.object(grupo_de_atajos, "anunciar") as anunciar:
             lector.aplicar_preferencias()
         self.assertEqual(lector._globales.activaciones, [])
         anunciar.assert_not_called()
@@ -196,8 +197,9 @@ class TestLecturaRecientes(unittest.TestCase):
     def test_fallo_al_activar_anuncia_con_sonido(self):
         lector = _recientes({"lectura_atajos_globales": True})
         lector._globales.fallidos = ["Ctrl+Mayús+1"]
-        with mock.patch.object(gui, "anunciar") as anunciar, \
-                mock.patch.object(chat_recientes._snd, "reproducir") as sonar:
+        with mock.patch.object(grupo_de_atajos, "anunciar") as anunciar, \
+                mock.patch.object(grupo_de_atajos._snd,
+                                  "reproducir") as sonar:
             lector.aplicar_preferencias()
         anunciar.assert_called_once()
         self.assertIn("Ctrl+Mayús+1", anunciar.call_args.args[0])
@@ -273,7 +275,7 @@ class TestAtajosDelFiltro(unittest.TestCase):
                                side_effect=self._traducir), \
                 mock.patch.object(chat_acciones, "guardar_opcion") as guardar, \
                 mock.patch.object(chat_acciones, "anunciar") as anunciar, \
-                mock.patch.object(chat_recientes.wx, "CallAfter",
+                mock.patch.object(grupo_de_atajos.wx, "CallAfter",
                                   side_effect=lambda fn, *a: fn(*a)):
             lector = chat_recientes.LecturaRecientes(
                 ventana, _ListaFalsa([]), config, None, acciones)
@@ -293,7 +295,7 @@ class TestAtajosDelFiltro(unittest.TestCase):
                                side_effect=self._traducir), \
                 mock.patch.object(chat_acciones, "guardar_opcion"), \
                 mock.patch.object(chat_acciones, "anunciar"), \
-                mock.patch.object(chat_recientes.wx, "CallAfter",
+                mock.patch.object(grupo_de_atajos.wx, "CallAfter",
                                   side_effect=lambda fn, *a: fn(*a)):
             lector = chat_recientes.LecturaRecientes(
                 ventana, _ListaFalsa([]),
@@ -315,12 +317,14 @@ class TestPseudoTextos(unittest.TestCase):
     def test_avisos_de_atajos_salen_marcados(self):
         with con_pseudo():
             encendido = _recientes({"lectura_atajos_globales": True})
-            with mock.patch.object(gui, "anunciar") as anunciar_on:
+            with mock.patch.object(grupo_de_atajos,
+                                   "anunciar") as anunciar_on:
                 encendido.aplicar_preferencias()
             apagado = _recientes({"lectura_atajos_globales": True})
             apagado._globales._activos = True
-            apagado._config["lectura_atajos_globales"] = False
-            with mock.patch.object(gui, "anunciar") as anunciar_off:
+            apagado.config["lectura_atajos_globales"] = False
+            with mock.patch.object(grupo_de_atajos,
+                                   "anunciar") as anunciar_off:
                 apagado.aplicar_preferencias()
             marcados = [_(chat_recientes.TEXTO_ACTIVOS),
                         _(chat_recientes.TEXTO_SOLO).format(app=APP_NAME)]
