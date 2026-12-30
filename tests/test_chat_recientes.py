@@ -115,19 +115,19 @@ class TestLecturaRecientes(unittest.TestCase):
         lector = _recientes({}, ["primero", "segundo", "último"])
         with mock.patch.object(gui, "anunciar") as anunciar:
             lector.leer(1)
-        anunciar.assert_called_once_with("último")
+        anunciar.assert_called_once_with("último", a_la_vista=False)
 
     def test_leer_con_menos_filas_avisa_cuantas_hay(self):
         lector = _recientes({}, ["solo uno"])
         with mock.patch.object(gui, "anunciar") as anunciar:
             lector.leer(5)
-        anunciar.assert_called_once_with("El chat tiene 1 mensaje.")
+        anunciar.assert_called_once_with("El chat tiene 1 mensaje.", a_la_vista=False)
 
     def test_leer_sin_mensajes_avisa_que_no_hay(self):
         lector = _recientes({})
         with mock.patch.object(gui, "anunciar") as anunciar:
             lector.leer(1)
-        anunciar.assert_called_once_with("Todavía no hay mensajes en el chat.")
+        anunciar.assert_called_once_with("Todavía no hay mensajes en el chat.", a_la_vista=False)
 
     def test_la_linea_de_vacio_no_cuenta_como_mensaje(self):
         for texto in (_(chat_vacio.VACIO_CHAT),
@@ -159,7 +159,7 @@ class TestLecturaRecientes(unittest.TestCase):
                             ["primero", "último"], cola)
         with mock.patch.object(gui, "anunciar") as anunciar:
             lector.leer(1)
-        anunciar.assert_called_once_with("último")
+        anunciar.assert_called_once_with("último", a_la_vista=False)
         cola.adelantar.assert_not_called()
 
     def test_con_voz_sin_cola_anuncia(self):
@@ -167,7 +167,7 @@ class TestLecturaRecientes(unittest.TestCase):
                             ["primero", "último"])
         with mock.patch.object(gui, "anunciar") as anunciar:
             lector.leer(1)
-        anunciar.assert_called_once_with("último")
+        anunciar.assert_called_once_with("último", a_la_vista=False)
 
     def test_aplicar_con_preferencia_encendida_activa_y_anuncia(self):
         lector = _recientes({"lectura_atajos_globales": True})

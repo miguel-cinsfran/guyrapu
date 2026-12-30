@@ -45,12 +45,14 @@ class AnunciarRegistroTest(unittest.TestCase):
             accesibilidad.anunciar("Hola")
         self.assertEqual(len(_lineas_anuncio(registro)), 1)
 
-    def test_sin_lector_no_toca_la_interfaz(self):
+    def test_sin_lector_comprueba_el_hilo_antes_de_mostrar(self):
         with mock.patch.object(accesibilidad, "_lector", None), \
                 mock.patch.object(gui.wx, "IsMainThread") as es_principal, \
+                mock.patch.object(accesibilidad, "_mostrar_aviso") as mostrar, \
                 mock.patch.object(accesibilidad, "logger"):
             accesibilidad.anunciar("Hola")
-        es_principal.assert_not_called()
+        es_principal.assert_called_once_with()
+        mostrar.assert_called_once_with("Hola", False)
 
 
 if __name__ == "__main__":

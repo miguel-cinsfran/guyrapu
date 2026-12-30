@@ -347,7 +347,7 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
             self.nb.ChangeSelection(idx)
             self._region_idx = REG_CONTENIDO
             self._foco_contenido()
-            anunciar(self.nb.GetPageText(idx))
+            anunciar(self.nb.GetPageText(idx), a_la_vista=False)
 
     def _rep_accion(self, metodo: str, *args):
         if getattr(self, "_rep_panel", None) is None:

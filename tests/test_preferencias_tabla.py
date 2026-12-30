@@ -45,6 +45,7 @@ OPCIONES_ESPERADAS = [
     ("sp_cache_video", "ui", "cache_video_mb", "cache_video_mb", int),
     ("cho_idioma", "ui", "idioma", "idioma", str),
     ("chk_avisos_cuadro", "ui", "avisos_cuadro", "avisos_cuadro", bool),
+    ("chk_avisos_pantalla", "ui", "avisos_pantalla", "avisos_pantalla", bool),
     ("chk_emojis", "texto", "limpiar_emojis", "limpiar_emojis", bool),
     ("chk_urls", "texto", "eliminar_urls", "eliminar_urls", bool),
     ("chk_agrupar_entradas", "tiktok", "agrupar_entradas", "tiktok_agrupar_entradas", bool),
@@ -189,11 +190,11 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                 config[en_memoria] = por_defecto + 1
         return config
 
-    def test_tabla_tiene_65_filas_sin_repetir_y_cada_atributo_existe(self):
+    def test_tabla_tiene_66_filas_sin_repetir_y_cada_atributo_existe(self):
         tabla = gui_preferencias._OPCIONES_SIMPLES
-        self.assertEqual(len(tabla), 65)
+        self.assertEqual(len(tabla), 66)
         atributos = [fila[0] for fila in tabla]
-        self.assertEqual(len(set(atributos)), 65)
+        self.assertEqual(len(set(atributos)), 66)
         dialogo = self._dialogo()
         for atributo in atributos:
             with self.subTest(atributo=atributo):

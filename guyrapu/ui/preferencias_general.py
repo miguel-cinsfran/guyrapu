@@ -39,6 +39,9 @@ CONTROLES_GENERAL = (
         N_("Mostrar a&visos importantes también en un cuadro de mensaje"),
         "casilla"),
     ControlDeclarado(
+        "chk_avisos_pantalla", "ui", "avisos_pantalla",
+        N_("Mostrar los avisos &en pantalla"), "casilla"),
+    ControlDeclarado(
         "chk_buscar_actualizaciones", "actualizaciones", "buscar_al_iniciar",
         N_("Buscar &actualizaciones al iniciar"), "casilla"),
     ControlDeclarado(

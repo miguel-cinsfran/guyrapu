@@ -186,6 +186,7 @@ SUPERFICIES = {
     "camara_atajos.py": "principal",
     "escena_atajos.py": "principal",
     "accesibilidad.py": "principal",
+    "aviso_visible.py": "principal",
     "preferencias_comun.py": "preferencias",
     "filas_ajuste.py": "preferencias",
     "filas_ajuste_dibujo.py": "preferencias",

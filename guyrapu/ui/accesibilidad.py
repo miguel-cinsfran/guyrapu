@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core import diagnostico, nombre_msaa
+from guyrapu.core import avisos_pantalla, diagnostico, nombre_msaa
 from guyrapu.voice import sound_player
 
 
@@ -34,8 +34,129 @@ def _lector_init():
         logger.warning("La aplicación se quedó sin salida para lector de pantalla: %s", exc)
 
 
-def anunciar(texto: str, urgente: bool = True) -> None:
+def _viva_ventana(ventana) -> bool:
+    try:
+        return bool(ventana) and not ventana.IsBeingDeleted()
+    except RuntimeError:
+        return False
+
+
+def _ventana_principal():
+    from guyrapu.ui import gui
+    ventana = getattr(gui, "_gui_frame", None)
+    if _viva_ventana(ventana):
+        return ventana
+    for actual in wx.GetTopLevelWindows():
+        if isinstance(actual, gui.VentanaPrincipal) and _viva_ventana(actual):
+            return actual
+    return None
+
+
+def _es_propia(ventana) -> bool:
+    return type(ventana).__module__.startswith("guyrapu.")
+
+
+def _cuelga_de(ventana, principal) -> bool:
+    while ventana is not None:
+        if ventana is principal:
+            return True
+        ventana = ventana.GetParent()
+    return False
+
+
+def ventana_en_uso():
+    """La ventana de Guyrapu en uso, o la principal si no hay activa."""
+    activa = wx.GetActiveWindow()
+    if activa is not None and _es_propia(activa):
+        return activa
+    principal = _ventana_principal()
+    if principal is not None:
+        return activa if _cuelga_de(activa, principal) else principal
+    for actual in reversed(wx.GetTopLevelWindows()):
+        if _es_propia(actual) and _viva_ventana(actual):
+            return actual
+    return None
+
+
+def modo_de_ventana(ventana) -> str:
+    iconizar = getattr(ventana, "IsIconized", None)
+    if callable(iconizar) and iconizar():
+        return avisos_pantalla.MINIMIZADA
+    if ventana.IsShown() and ventana.IsActive():
+        return avisos_pantalla.ACTIVO
+    return avisos_pantalla.FONDO
+
+
+def area_contenido(ventana, ancho_cliente: int) -> tuple[int, int]:
+    riel = getattr(ventana, "_riel", None)
+    contenedor = getattr(riel, "contenedor", None)
+    if contenedor is not None and contenedor.IsShown():
+        columna = int(riel.ancho_visible())
+        columna = max(0, min(ancho_cliente, columna))
+        return columna, max(1, ancho_cliente - columna)
+    return 0, max(1, ancho_cliente)
+
+
+def avisos_habilitados(ventana) -> bool:
+    """Si Preferencias, General, tiene encendidos los avisos en pantalla."""
+    config = getattr(ventana, "_config", None)
+    if config is None:
+        principal = _ventana_principal()
+        config = getattr(principal, "_config", None) if principal else None
+    if config is None:
+        return True
+    return bool(config.get("avisos_pantalla", True))
+
+
+def recortar_redondeada(ventana, ancho: int, alto: int, radio: int) -> None:
+    """Recorta la ventana a un rectángulo redondeado con SetWindowRgn."""
+    if ancho <= 0 or alto <= 0:
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+        user32 = ctypes.windll.user32
+        gdi32 = ctypes.windll.gdi32
+        gdi32.CreateRoundRectRgn.argtypes = [ctypes.c_int] * 6
+        gdi32.CreateRoundRectRgn.restype = wintypes.HRGN
+        region = gdi32.CreateRoundRectRgn(
+            0, 0, ancho + 1, alto + 1, radio * 2, radio * 2)
+        if not region:
+            return
+        user32.SetWindowRgn.argtypes = [
+            wintypes.HWND, wintypes.HRGN, wintypes.BOOL]
+        user32.SetWindowRgn.restype = ctypes.c_int
+        if not user32.SetWindowRgn(ventana.GetHandle(), region, True):
+            gdi32.DeleteObject.argtypes = [wintypes.HGDIOBJ]
+            gdi32.DeleteObject.restype = wintypes.BOOL
+            gdi32.DeleteObject(region)
+    except Exception as exc:
+        logger.debug("No se pudo recortar el aviso: %s", exc)
+
+
+def _mostrar_aviso(texto: str, error: bool = False) -> None:
+    try:
+        from guyrapu.ui import aviso_visible
+        aviso_visible.mostrar(texto, error)
+    except Exception as exc:
+        logger.debug("No se pudo mostrar el aviso en pantalla: %s", exc)
+
+
+def _avisar_en_pantalla(texto: str, error: bool) -> None:
+    if not wx.IsMainThread():
+        try:
+            wx.CallAfter(_mostrar_aviso, texto, error)
+        except Exception as exc:
+            logger.debug("No se pudo diferir el aviso al hilo de la interfaz: %s", exc)
+        return
+    _mostrar_aviso(texto, error)
+
+
+def anunciar(texto: str, urgente: bool = True, a_la_vista: bool = True,
+             error: bool = False) -> None:
     if _lector is None:
+        if a_la_vista:
+            _avisar_en_pantalla(texto, error)
         logger.info("ANUNCIO sin lector %s", texto)
         return
     if not wx.IsMainThread():
@@ -44,10 +165,15 @@ def anunciar(texto: str, urgente: bool = True) -> None:
         # reenvía al hilo de la interfaz, que es donde se crea y se usa el
         # lector porque JAWS crea su COM ahí.
         try:
-            wx.CallAfter(anunciar, texto, urgente)
+            if not a_la_vista or error:
+                wx.CallAfter(anunciar, texto, urgente, a_la_vista, error)
+            else:
+                wx.CallAfter(anunciar, texto, urgente)
         except Exception as exc:
             logger.debug("No se pudo pasar el anuncio al hilo de la interfaz: %s", exc)
         return
+    if a_la_vista:
+        _mostrar_aviso(texto, error)
     logger.info("ANUNCIO %s", texto)
     try:
         # Casi todos responden a una tecla y deben llegar antes del próximo foco.
@@ -64,10 +190,16 @@ def anunciar(texto: str, urgente: bool = True) -> None:
 
 def anunciar_con_sonido(frase: str, sonido: str | None = None) -> None:
     """Reproduce el sonido y anuncia la frase desde el hilo de la interfaz."""
+    from guyrapu.core import eventos_sonido
+    error = eventos_sonido.es_problema(sonido)
+
     def _avisar():
         if sonido:
             sound_player.reproducir(sonido)
-        anunciar(frase)
+        if error:
+            anunciar(frase, error=True)
+        else:
+            anunciar(frase)
 
     try:
         wx.CallAfter(_avisar)
@@ -80,7 +212,7 @@ def enlazar_anuncio_de_pestana(notebook) -> None:
     def _al_cambiar(event):
         idx = event.GetSelection()
         if 0 <= idx < notebook.GetPageCount():
-            anunciar(notebook.GetPageText(idx))
+            anunciar(notebook.GetPageText(idx), a_la_vista=False)
         event.Skip()
     notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, _al_cambiar)
 

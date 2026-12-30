@@ -297,6 +297,9 @@ def _aplicar_interfaz_y_vista(frame):
         logger.debug("aplicar visibilidad de metadatos desde preferencias: %s", exc, exc_info=True)
     barra_escondida.fijar(
         frame, bool(frame._config.get("barra_de_menus_fija", False)))
+    if not bool(frame._config.get("avisos_pantalla", True)):
+        from guyrapu.ui import aviso_visible
+        aviso_visible.ocultar_todo()
 
 
 def _aplicar_reproductor(frame):

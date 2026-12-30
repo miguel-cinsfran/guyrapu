@@ -1578,7 +1578,7 @@ class ReproductorPanel(wx.Panel):
         anunciar(anuncio_ajuste.COMPARTIDO.frase(
             _CONTROL_VOLUMEN,
             _("Volumen del reproductor: {nuevo} por ciento").format(nuevo=nuevo),
-            _("{nuevo} por ciento").format(nuevo=nuevo)))
+            _("{nuevo} por ciento").format(nuevo=nuevo)), a_la_vista=False)
 
     # ── Pantalla completa ──────────────────────────────────────────────────────
 
@@ -1670,7 +1670,7 @@ class ReproductorPanel(wx.Panel):
         gen = bus.generacion
         if anunciar_usuario:
             # Traductores: {hablado} es la posición hablada, como «2 minutos».
-            anunciar(_("Moviendo a {hablado}").format(hablado=_fmt_hablado(destino)))
+            anunciar(_("Moviendo a {hablado}").format(hablado=_fmt_hablado(destino)), True, False)
         dur = self._duracion_actual()
         self._fijar_tiempo(bus.confirmada, dur, mover_slider=True, anunciar_t=False)
         # asegurar observación periódica aunque el medio esté pausado
@@ -1724,7 +1724,7 @@ class ReproductorPanel(wx.Panel):
             logger.debug("%s", traza_busqueda_desenlace(
                 self._topologia_actual(), estado, confirmada_previa, destino_previo, muestra, edad_previa, "confirmado"))
             # Traductores: {hablado} es la posición hablada, como «2 minutos».
-            anunciar(_("Posición {hablado}").format(hablado=_fmt_hablado(int(valor))))
+            anunciar(_("Posición {hablado}").format(hablado=_fmt_hablado(int(valor))), True, False)
         elif evento in ("fallo", "vencido"):
             logger.debug("%s", traza_busqueda_desenlace(
                 self._topologia_actual(), estado, confirmada_previa, destino_previo, muestra, edad_previa, evento))

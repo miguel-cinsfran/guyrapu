@@ -52,4 +52,4 @@ def ir_region(ventana, idx):
         nombre = _("{region}: {pagina}").format(
             region=nombre, pagina=ventana.nb.GetPageText(
                 ventana.nb.GetSelection()))
-    gui.anunciar(nombre)
+    gui.anunciar(nombre, a_la_vista=False)

@@ -84,7 +84,7 @@ class LecturaRecientes(grupo_de_atajos.GrupoDeAtajos):
                 and self._cola is not None):
             self._cola.adelantar({"texto_tts": texto, "autor": ""})
         else:
-            _gui.anunciar(texto)
+            _gui.anunciar(texto, a_la_vista=False)
 
     def cambiar_filtro(self, paso: int) -> None:
         """Pasa el filtro del chat al anterior o al siguiente."""

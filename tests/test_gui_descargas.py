@@ -992,10 +992,11 @@ class TestPaginaUnica(unittest.TestCase):
         dialogo = self._dialogo()
         with mock.patch.object(accesibilidad, "anunciar") as anunciar:
             dialogo.pestanas.AdvanceSelection()
-            anunciar.assert_called_once_with("Descargas")
+            anunciar.assert_called_once_with("Descargas", a_la_vista=False)
             anunciar.reset_mock()
             dialogo.pestanas.AdvanceSelection()
-            anunciar.assert_called_once_with("Buscar en YouTube")
+            anunciar.assert_called_once_with("Buscar en YouTube",
+                                             a_la_vista=False)
 
     def test_abrir_no_anuncia_ninguna_pestana(self):
         with mock.patch.object(gui_descargas, "anunciar") as anunciar:

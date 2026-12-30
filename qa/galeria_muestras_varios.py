@@ -296,3 +296,41 @@ _registrar("preparar_cuentas", "VentanaPreparar", "paso_cuentas",
            lambda datos: _preparar_paso(datos, "cuentas"))
 _registrar("preparar_final", "VentanaPreparar", "paso_final",
            lambda datos: _preparar_paso(datos, "final"))
+
+
+def _con_aviso(datos, armar, texto, error=False):
+    import wx
+    from unittest import mock
+
+    import galeria_muestras
+    from guyrapu.ui import aviso_visible
+    from guyrapu.ui.skin import movimiento
+
+    ventana = armar(datos)
+    ventana.ShowWithoutActivating()
+    wx.Yield()
+    with mock.patch.object(movimiento, "activo", return_value=False):
+        aviso_visible.mostrar(texto, error)
+    wx.Yield()
+    return ventana
+
+
+def _principal_aviso(datos, texto, error=False):
+    import galeria_muestras
+    return _con_aviso(datos, galeria_muestras._principal, texto, error)
+
+
+def _obs_aviso(datos, texto, error=False):
+    import galeria_muestras
+    return _con_aviso(datos, galeria_muestras._obs, texto, error)
+
+
+_registrar("principal_aviso", "VentanaPrincipal", "con_aviso",
+           lambda datos: _principal_aviso(datos, "Perfil guardado"))
+_registrar("principal_aviso_error", "VentanaPrincipal", "con_aviso_error",
+           lambda datos: _principal_aviso(
+               datos, "No se pudo activar el chat en el vídeo", True))
+_registrar("obs_aviso", "VentanaObs", "con_aviso",
+           lambda datos: _obs_aviso(datos, "OBS volvió a responder."))
+_registrar("obs_aviso_error", "VentanaObs", "con_aviso_error",
+           lambda datos: _obs_aviso(datos, "OBS no responde.", True))

@@ -122,7 +122,8 @@ class Riel:
         self.panel_guy = panel
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.guy = _BotonGuy(
-            panel, fondo=_T.rail, anunciar=anunciar,
+            panel, fondo=_T.rail,
+            anunciar=lambda texto: anunciar(texto, a_la_vista=False),
             sonar=self._sonar_al_tocar,
             puede_sonar_solo=self._puede_sonar_solo,
             puede_anunciar_solo=self._puede_anunciar_solo,

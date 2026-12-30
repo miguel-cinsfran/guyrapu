@@ -101,7 +101,7 @@ class AnuncioDePestanaTest(unittest.TestCase):
         evento = _EventoFalso(1)
         with mock.patch.object(accesibilidad, "anunciar") as anunciar:
             nb.manejador(evento)
-        anunciar.assert_called_once_with("Comentarios")
+        anunciar.assert_called_once_with("Comentarios", a_la_vista=False)
         self.assertTrue(evento.skip)
 
     def test_un_indice_fuera_de_rango_no_anuncia(self):

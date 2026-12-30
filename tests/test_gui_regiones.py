@@ -84,7 +84,7 @@ class TestRegiones(unittest.TestCase):
         self._conectar(frame)
         captados = []
 
-        def anotar(texto):
+        def anotar(texto, **_opciones):
             captados.append((texto, wx.Window.FindFocus()))
 
         with mock.patch.object(gui, "anunciar", anotar):
@@ -104,13 +104,13 @@ class TestRegiones(unittest.TestCase):
         self.assertEqual(frame._region_idx, gui.REG_CONTENIDO)
         with mock.patch.object(gui, "anunciar") as anunciar:
             gui.VentanaPrincipal._navegar_region(frame, -1)
-        anunciar.assert_called_once_with("Conexión")
+        anunciar.assert_called_once_with("Conexión", a_la_vista=False)
 
     def test_ir_region_secciones_enfoca_la_columna_antes_de_anunciar(self):
         frame = self._ventana()
         captados = []
 
-        def anotar(texto):
+        def anotar(texto, **_opciones):
             captados.append((texto, wx.Window.FindFocus()))
 
         with mock.patch.object(gui, "anunciar", anotar):
@@ -123,7 +123,7 @@ class TestRegiones(unittest.TestCase):
         frame = self._ventana()
         captados = []
 
-        def anotar(texto):
+        def anotar(texto, **_opciones):
             captados.append((texto, wx.Window.FindFocus()))
 
         with mock.patch.object(gui, "anunciar", anotar):

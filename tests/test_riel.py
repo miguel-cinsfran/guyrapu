@@ -337,7 +337,8 @@ class TestRielComandos(RielBase):
 
     def test_p4_activar_a_guy_anuncia_y_suena_con_la_familia(self):
         anuncios, sonidos = [], []
-        with mock.patch.object(riel, "anunciar", anuncios.append), \
+        with mock.patch.object(riel, "anunciar",
+                              lambda texto, **_: anuncios.append(texto)), \
                 mock.patch.object(riel._snd, "reproducir", sonidos.append):
             frame = self._ventana()
             guy = frame._riel.guy
@@ -680,7 +681,8 @@ class TestRielGuy(RielBase):
 
     def test_p2_sin_guy_no_suena_no_se_mueve_ni_anuncia(self):
         anuncios, sonidos = [], []
-        with mock.patch.object(riel, "anunciar", anuncios.append), \
+        with mock.patch.object(riel, "anunciar",
+                              lambda texto, **_: anuncios.append(texto)), \
                 mock.patch.object(riel._snd, "reproducir", sonidos.append):
             frame = self._ventana()
         r = frame._riel

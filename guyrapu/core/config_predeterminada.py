@@ -90,6 +90,7 @@ _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
         ("sonido_inicio", "true"),
         ("idioma", "windows"),
         ("avisos_cuadro", "false"),
+        ("avisos_pantalla", "true"),
         ("interaccion_pagina", "mensajes"),
         ("preparacion", "hecha"),
         ("asistente_paso", ""),

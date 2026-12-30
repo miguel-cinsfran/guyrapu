@@ -312,17 +312,17 @@ def _par(tamano):
 
 def _controles(ventana, origen, ppi, valores=()):
     salida = []
-
-    def recorrer(control, padre):
-        salida.append(_describir_control(control, padre, ventana, origen, ppi, valores))
+    pendientes = [(ventana, None)]
+    while pendientes:
+        control, padre = pendientes.pop()
+        if not getattr(control, "_es_aviso_pantalla", False):
+            salida.append(_describir_control(
+                control, padre, ventana, origen, ppi, valores))
         try:
             hijos = list(control.GetChildren())
         except Exception:
             hijos = []
-        for hijo in hijos:
-            recorrer(hijo, control)
-
-    recorrer(ventana, None)
+        pendientes.extend((hijo, control) for hijo in reversed(hijos))
     return salida
 
 

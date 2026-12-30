@@ -127,4 +127,5 @@ def opciones_ui_booleans(p) -> dict:
         "sonido_inicio": leer_booleano(p, "ui", "sonido_inicio"),
         "silenciar_sonidos": leer_booleano(p, "ui", "silenciar_sonidos"),
         "avisos_cuadro": leer_booleano(p, "ui", "avisos_cuadro"),
+        "avisos_pantalla": leer_booleano(p, "ui", "avisos_pantalla"),
     }

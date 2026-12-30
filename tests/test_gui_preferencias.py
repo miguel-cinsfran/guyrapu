@@ -924,6 +924,7 @@ CATEGORIAS = [
 CLAVES_GENERAL = {
     ("ui", "idioma"),
     ("ui", "avisos_cuadro"),
+    ("ui", "avisos_pantalla"),
     ("actualizaciones", "buscar_al_iniciar"),
     ("ui", "confirmar_salida"),
     ("ui", "sonido_inicio"),

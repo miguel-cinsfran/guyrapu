@@ -2081,6 +2081,7 @@ class TestCategoriasDePreferencias(unittest.TestCase):
             ("ui", "sonido_inicio"),
             ("ui", "idioma"),
             ("ui", "avisos_cuadro"),
+            ("ui", "avisos_pantalla"),
             ("diagnostico", "registro_detallado"),
             ("overlay", "puerto"),
             ("overlay", "diseno_chat"),
@@ -2180,6 +2181,7 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
         self.assertEqual(
             casillas,
             ["Mostrar avisos importantes también en un cuadro de mensaje",
+             "Mostrar los avisos en pantalla",
              "Buscar actualizaciones al iniciar",
              "Preguntar antes de salir si hay un chat conectado "
              "o una transmisión en curso",
@@ -3830,8 +3832,8 @@ class TestPreferenciasArchivoBotones(unittest.TestCase):
         hijos = pagina.GetChildren()
         self.assertEqual(
             [type(h).__name__ for h in hijos],
-            ["StaticText", "EleccionTexto", "CheckBox", "CheckBox",
-             "StaticText", "Choice"] + ["CheckBox"] * 3 + ["Button"] * 4
+            ["StaticText", "EleccionTexto"] + ["CheckBox"] * 3
+            + ["StaticText", "Choice"] + ["CheckBox"] * 3 + ["Button"] * 4
             + ["StaticText"])
         self.assertEqual(
             [h.GetName() for h in hijos if isinstance(h, gui.wx.Button)],
@@ -6773,8 +6775,9 @@ class TestPseudoIrRegion(unittest.TestCase):
 
     def test_ir_region_anuncia_marcado_en_fija_y_en_contenido(self):
         captados = []
-        with con_pseudo(), mock.patch.object(gui, "anunciar",
-                                             captados.append):
+        def anotar(texto, **_opciones):
+            captados.append(texto)
+        with con_pseudo(), mock.patch.object(gui, "anunciar", anotar):
             frame = self._ventana()
             gui.VentanaPrincipal._ir_region(frame, gui.REG_CONEXION)
             frame._conectado = True

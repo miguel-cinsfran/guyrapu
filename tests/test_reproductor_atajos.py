@@ -65,7 +65,7 @@ class TestCableadoAnuncioAjuste(unittest.TestCase):
             panel._vol_flecha(+1)
             anunciar.assert_not_called()
             panel.ajustar_volumen(+1)
-        anunciar.assert_called_once_with("42 por ciento")
+        anunciar.assert_called_once_with("42 por ciento", a_la_vista=False)
 
 
 if __name__ == "__main__":
