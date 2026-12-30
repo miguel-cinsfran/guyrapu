@@ -12,54 +12,42 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import estilos_aviso
-from guyrapu.ui import formulario, paleta, tecla_escape
+from guyrapu.ui import formulario
+from guyrapu.ui.cuadro_edicion import CuadroEdicion, casilla
 
 TITULO = N_("Establecer como predeterminado")
 
 
-class DialogoTipos(wx.Dialog):
+class DialogoTipos(CuadroEdicion):
     """Las casillas de tipos, marcadas las que ya usan el estilo."""
 
-    def __init__(self, padre, marcados):
-        super().__init__(padre, title=_(TITULO),
-                         name="DialogoEstiloPredeterminado")
-        self._crear_controles(marcados)
-        self.Fit()
-        self.Centre()
-        paleta.pintar_ventana(self)
-        self._casillas[estilos_aviso.TIPOS[0][0]].SetFocus()
+    ajusta_con_fit = True
 
-    def _crear_controles(self, marcados):
-        panel = wx.Panel(self, name="PanelEstiloPredeterminado")
-        vs = wx.BoxSizer(wx.VERTICAL)
+    def __init__(self, padre, marcados):
+        self._marcados_iniciales = set(marcados)
+        super().__init__(
+            padre, _(TITULO), "DialogoEstiloPredeterminado",
+            nombre_panel="PanelEstiloPredeterminado")
+
+    def _crear_controles(self):
         self._casillas = {}
         for tipo, nombre in estilos_aviso.TIPOS:
-            casilla = wx.CheckBox(panel, label=_(nombre), name=_(nombre))
-            casilla.SetValue(tipo in marcados)
-            self._casillas[tipo] = casilla
-        formulario.agregar_casillas(vs, self._casillas.values())
-        self.btn_aceptar = wx.Button(panel, wx.ID_OK, _("&Aceptar"),
-                                     name=_("Aceptar"))
-        self.btn_cancelar = wx.Button(panel, wx.ID_CANCEL, _("&Cancelar"),
-                                      name=_("Cancelar"))
-        self.btn_aceptar.SetDefault()
-        self.btn_aceptar.Bind(wx.EVT_BUTTON, self._aceptar)
-        self.btn_cancelar.Bind(
-            wx.EVT_BUTTON, lambda _evento: self.EndModal(wx.ID_CANCEL))
-        formulario.agregar_pie(vs, [self.btn_aceptar, self.btn_cancelar])
-        formulario.ajustar_tamano(self, panel, vs)
-        self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
+            control = casilla(self.panel, _(nombre))
+            control.SetValue(tipo in self._marcados_iniciales)
+            self._casillas[tipo] = control
+        formulario.agregar_casillas(
+            self.vertical, self._casillas.values())
+
+    def _leer(self):
+        return self.marcados()
+
+    def _enfocar(self):
+        self._casillas[estilos_aviso.TIPOS[0][0]].SetFocus()
 
     def marcados(self) -> set[str]:
         """Los tipos que quedan marcados."""
         return {tipo for tipo, casilla in self._casillas.items()
                 if casilla.GetValue()}
-
-    def _aceptar(self, _evento):
-        self.EndModal(wx.ID_OK)
-
-    def _al_tecla(self, evento):
-        tecla_escape.cancelar_si_escape(self, evento)
 
 
 def abrir(padre, marcados):

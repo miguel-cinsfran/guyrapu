@@ -19,7 +19,7 @@ class TestAceptarDeLosCuadrosDeEscena(unittest.TestCase):
     def setUp(self):
         self.app = app_de_prueba()
         self.anuncios = []
-        for modulo in (escena_captura_ventana, cuadro_edicion):
+        for modulo in (cuadro_edicion,):
             parche = mock.patch.object(modulo, "anunciar",
                                        self.anuncios.append)
             parche.start()

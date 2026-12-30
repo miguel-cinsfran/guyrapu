@@ -292,7 +292,7 @@ class TestVentanaObs(unittest.TestCase):
             mock.patch.object(escena_acciones_fuente, "anunciar", anunciar),
             mock.patch.object(escena_edicion_fuente, "anunciar", anunciar),
             mock.patch.object(lista_acciones, "anunciar", anunciar),
-            mock.patch.object(escena_captura_ventana, "anunciar", anunciar),
+            mock.patch.object(cuadro_edicion, "anunciar", anunciar),
             mock.patch.object(gui_microfono, "anunciar", anunciar),
             mock.patch.object(mover_con_flechas, "anunciar", anunciar),
             mock.patch.object(operaciones_obs, "anunciar", anunciar),
@@ -370,7 +370,7 @@ class TestVentanaObs(unittest.TestCase):
             mock.patch.object(escena_acciones_fuente, "anunciar", anunciar),
             mock.patch.object(escena_edicion_fuente, "anunciar", anunciar),
             mock.patch.object(lista_acciones, "anunciar", anunciar),
-            mock.patch.object(escena_captura_ventana, "anunciar", anunciar),
+            mock.patch.object(cuadro_edicion, "anunciar", anunciar),
             mock.patch.object(gui_microfono, "anunciar", anunciar),
             mock.patch.object(mover_con_flechas, "anunciar", anunciar),
             mock.patch.object(operaciones_obs, "anunciar", anunciar),
@@ -534,7 +534,9 @@ class TestVentanaObs(unittest.TestCase):
     def _modal_con_seleccion(indice):
         def mostrar(dialogo):
             dialogo.cho_ventana.SetSelection(indice)
-            return wx.ID_OK
+            with mock.patch.object(dialogo, "EndModal"):
+                dialogo._al_aceptar(None)
+            return wx.ID_OK if dialogo.datos() else wx.ID_CANCEL
         return mostrar
 
     def _cuadro_tamano(self, porcentaje_ancho=29, porcentaje_alto=69):
@@ -1907,6 +1909,7 @@ class TestVentanaObs(unittest.TestCase):
         self.assertFalse(dialogo.sp_ancho.IsShown())
         self.assertFalse(dialogo.sp_alto.IsShown())
         self.assertIs(dialogo.GetDefaultItem(), dialogo.btn_aceptar)
+        self.assertIs(dialogo.FindFocus(), dialogo.cho_tamano)
 
     def test_cuadro_tamano_personalizado_abre_con_el_porcentaje_actual(self):
         dialogo = self._cuadro_tamano(29, 69)

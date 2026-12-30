@@ -8,89 +8,68 @@ import wx
 
 from guyrapu.core.idioma import _
 from guyrapu.obs import consultas_transmision
-from guyrapu.ui import boton_motivo, formulario, paleta, tecla_escape
-from guyrapu.ui.accesibilidad import anunciar
-from guyrapu.ui.preferencias_comun import (
-    boton, fila_label, lista_con_nombre, nombre_de_etiqueta)
+from guyrapu.ui import boton_motivo, formulario
+from guyrapu.ui.cuadro_edicion import CuadroEdicion
+from guyrapu.ui.preferencias_comun import fila_label, lista_con_nombre
 
 
-class DialogoCapturarVentana(wx.Dialog):
+class DialogoCapturarVentana(CuadroEdicion):
     """Pide una ventana; el foco empieza en la lista."""
 
     def __init__(self, padre, opciones, actual):
-        super().__init__(padre, title=_("Capturar ventana"),
-                         name="DialogoCapturarVentana")
-        self._valores = [valor for _texto, valor in opciones or ()]
-        self._crear_controles(opciones, actual)
-        paleta.pintar_ventana(self)
-        self.Centre()
-        self.cho_ventana.SetFocus()
+        self._opciones = tuple(opciones or ())
+        self._lista_valores = [valor for _texto, valor in self._opciones]
+        self._actual = actual
+        super().__init__(padre, _("Capturar ventana"),
+                         "DialogoCapturarVentana")
 
-    def _crear_controles(self, opciones, actual):
-        self._panel = wx.Panel(self)
-        vertical = wx.BoxSizer(wx.VERTICAL)
-        self.rotulo_ventana = fila_label(self._panel, _("&Ventana:"))
+    def _crear_controles(self):
+        self.rotulo_ventana = fila_label(self.panel, _("&Ventana:"))
         self.cho_ventana = lista_con_nombre(
-            self._panel, _("&Ventana:"),
-            [texto for texto, _valor in opciones or ()])
-        self.cho_ventana.SetSelection(self._seleccion(actual))
+            self.panel, _("&Ventana:"),
+            [texto for texto, _valor in self._opciones])
+        self.cho_ventana.SetSelection(self._seleccion(self._actual))
         formulario.agregar_fila(
-            vertical, self.rotulo_ventana, self.cho_ventana)
+            self.vertical, self.rotulo_ventana, self.cho_ventana)
         self.aviso_vacio = None
         self._vacio = _("No hay ventanas para capturar.")
-        if not opciones:
-            self.aviso_vacio = wx.StaticText(self._panel, label=self._vacio)
+        if not self._opciones:
+            self.aviso_vacio = wx.StaticText(self.panel, label=self._vacio)
             self.aviso_vacio.Wrap(
                 formulario.ANCHO_MINIMO - 2 * formulario.MARGEN)
-            formulario.agregar_fila(vertical, None, self.aviso_vacio)
-        self._crear_botones(self._panel)
-        formulario.agregar_pie(
-            vertical, [self.btn_aceptar, self.btn_cancelar])
-        formulario.ajustar_tamano(self, self._panel, vertical)
-        self._enlazar_eventos()
+            formulario.agregar_fila(
+                self.vertical, None, self.aviso_vacio)
+
+    def _cargar(self):
+        if not self._opciones:
+            boton_motivo.poner(
+                self.btn_aceptar, self.etiqueta_aceptar,
+                self._vacio.rstrip("."))
 
     def _seleccion(self, actual):
-        if actual in self._valores:
-            return self._valores.index(actual)
+        if actual in self._lista_valores:
+            return self._lista_valores.index(actual)
         return wx.NOT_FOUND
 
-    def _crear_botones(self, panel):
-        self.btn_aceptar = boton(
-            panel, _("&Aceptar"), nombre_de_etiqueta(_("&Aceptar")),
-            wx.ID_OK)
-        self.btn_aceptar.SetDefault()
-        self.btn_cancelar = boton(
-            panel, _("&Cancelar"), nombre_de_etiqueta(_("&Cancelar")),
-            wx.ID_CANCEL)
-        if not self._valores:
-            boton_motivo.poner(
-                self.btn_aceptar, _("&Aceptar"), self._vacio.rstrip("."))
-
-    def _enlazar_eventos(self):
-        self.btn_aceptar.Bind(wx.EVT_BUTTON, self._al_aceptar)
-        self.btn_cancelar.Bind(wx.EVT_BUTTON, self._al_cancelar)
-        self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
-
-    def datos(self):
+    def _valor(self):
         indice = self.cho_ventana.GetSelection()
-        if indice == wx.NOT_FOUND or indice < 0 or indice >= len(self._valores):
-            return ""
-        return self._valores[indice]
+        if (indice == wx.NOT_FOUND or indice < 0
+                or indice >= len(self._lista_valores)):
+            return None
+        return self._lista_valores[indice] or None
 
-    def _al_aceptar(self, _event):
-        if not self._valores:
-            anunciar(self._vacio)
-            return
-        if not self.datos():
-            anunciar(_("Elige primero una ventana en Ventana."))
-            return
-        self.EndModal(wx.ID_OK)
+    def _error(self):
+        if not self._opciones:
+            return self._vacio, None
+        if not self._valor():
+            return _("Elige primero una ventana en Ventana."), None
+        return None
 
-    def _al_cancelar(self, _event):
-        self.EndModal(wx.ID_CANCEL)
+    def _leer(self):
+        return self._valor()
 
-    def _al_tecla(self, event):
-        tecla_escape.cancelar_si_escape(self, event)
+    def _enfocar(self):
+        self.cho_ventana.SetFocus()
 
 
 def pedir_valor(padre, opciones, actual):

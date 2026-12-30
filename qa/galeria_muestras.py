@@ -393,7 +393,6 @@ MUESTRAS.extend(galeria_muestras_varios.MUESTRAS)
 # armar fuera de la app sin tocar guyrapu/. El motivo nunca puede quedar vacío.
 _SIN_MUESTRA_TEXTO = {
     "CuadroEdicion": "base abstracta",
-    "DialogoDestinoBase": "base abstracta",
     "PantallaCompleta": "ocupa la pantalla entera: llama a ShowFullScreen al "
                         "construirse y sin un reproductor real solo muestra "
                         "un control de vídeo vacío",

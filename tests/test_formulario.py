@@ -634,6 +634,31 @@ class TestCuadros(BaseCuadros):
     def test_el_cuadro_de_los_tipos_cabe(self):
         self._comprobar(estilo_tipos_cuadro.DialogoTipos(None, set()))
 
+    def test_los_seis_cuadros_de_destino_y_escena_heredan_de_la_base(self):
+        from guyrapu.ui import (cuadro_edicion, dialogo_usos_perfil,
+                                escena_captura_ventana, escena_tamano,
+                                restream_dialogos_destino)
+        cuadros = (
+            restream_dialogos_destino.DialogoMetaDestino,
+            restream_dialogos_destino.DialogoDestinoManual,
+            escena_captura_ventana.DialogoCapturarVentana,
+            escena_tamano.TamanoFuenteDialog,
+            estilo_tipos_cuadro.DialogoTipos,
+            dialogo_usos_perfil.DialogoUsosPerfil,
+        )
+        for cuadro in cuadros:
+            with self.subTest(cuadro=cuadro.__name__):
+                self.assertTrue(
+                    issubclass(cuadro, cuadro_edicion.CuadroEdicion))
+        self.assertFalse(
+            hasattr(restream_dialogos_destino, "DialogoDestinoBase"))
+        self.assertTrue(estilo_tipos_cuadro.DialogoTipos.ajusta_con_fit)
+        for cuadro in cuadros:
+            if cuadro is estilo_tipos_cuadro.DialogoTipos:
+                continue
+            with self.subTest(fit=cuadro.__name__):
+                self.assertFalse(cuadro.ajusta_con_fit)
+
     def test_el_cuadro_del_medio_cabe(self):
         self._comprobar(medio_cuadro.DialogoMedio(None, {}))
 

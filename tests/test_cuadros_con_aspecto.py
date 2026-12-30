@@ -6,8 +6,6 @@ import unittest
 from pathlib import Path
 
 _UI = Path(__file__).resolve().parent.parent / "guyrapu" / "ui"
-# Una base que no se abre sola: la pintan las clases que la heredan.
-_BASES = {"DialogoDestinoBase"}
 
 
 def _sin_aspecto(texto):
@@ -22,7 +20,7 @@ def _sin_aspecto(texto):
             continue
         pintan = {m.name for m in clase.body if isinstance(m, ast.FunctionDef)
                   and "pintar_ventana(" in ast.unparse(m)}
-        if not pintan - {"Show"} and clase.name not in _BASES:
+        if not pintan - {"Show"}:
             yield clase.name
 
 

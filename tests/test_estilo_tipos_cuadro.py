@@ -68,7 +68,7 @@ class TestCuadro(unittest.TestCase):
     def test_aceptar_cierra_con_ok(self):
         cuadro = self._cuadro()
         with mock.patch.object(cuadro, "EndModal") as cerrar:
-            cuadro._aceptar(None)
+            cuadro._al_aceptar(None)
         cerrar.assert_called_once_with(wx.ID_OK)
 
 

@@ -16,6 +16,7 @@ from unittest import mock
 import wx
 
 from guyrapu.restream.api import Canal, ErrorApi, MetaCanal
+from guyrapu.ui import cuadro_edicion
 from guyrapu.ui import restream_acciones_destino as acciones
 from guyrapu.ui import restream_dialogos_destino as dialogos
 from guyrapu.ui import formulario, tema
@@ -69,13 +70,29 @@ class PruebaDialogoMeta(unittest.TestCase):
                          dialogo.lbl_descripcion.GetLabel())
         self.assertEqual("Aceptar", dialogo.btn_aceptar.GetName())
         self.assertEqual("Cancelar", dialogo.btn_cancelar.GetName())
+        self.assertIs(dialogo.FindFocus(), dialogo.txt_titulo)
+
+    def test_p4_cancelar_y_enter_aceptan_como_los_demas_cuadros(self):
+        dialogo = self._dialogo()
+        self.assertIs(dialogo.GetDefaultItem(), dialogo.btn_aceptar)
+        self.assertFalse(
+            dialogo.txt_titulo.GetWindowStyleFlag() & wx.TE_PROCESS_ENTER)
+        self.assertFalse(
+            dialogo.txt_descripcion.GetWindowStyleFlag() & wx.TE_PROCESS_ENTER)
+        self.assertTrue(
+            dialogo.txt_descripcion.GetWindowStyleFlag() & wx.TE_MULTILINE)
+        evento = wx.CommandEvent(
+            wx.EVT_BUTTON.typeId, dialogo.btn_cancelar.GetId())
+        with mock.patch.object(dialogo, "EndModal") as fin:
+            dialogo.btn_cancelar.GetEventHandler().ProcessEvent(evento)
+        fin.assert_called_once_with(wx.ID_CANCEL)
 
     def test_p3_aceptar_devuelve_lo_escrito(self):
         dialogo = self._dialogo()
         dialogo.txt_titulo.SetValue("Nuevo")
         dialogo.txt_descripcion.SetValue("Otra")
         with mock.patch.object(dialogo, "EndModal") as fin:
-            dialogo._aceptar(None)
+            dialogo._al_aceptar(None)
 
         fin.assert_called_once_with(wx.ID_OK)
         self.assertEqual(("Nuevo", "Otra"), dialogo.datos())
@@ -127,16 +144,49 @@ class PruebaDialogoManual(unittest.TestCase):
                          dialogo.lbl_clave.GetLabel())
         self.assertTrue(
             dialogo.txt_clave.GetWindowStyleFlag() & wx.TE_PASSWORD)
+        self.assertIs(dialogo.FindFocus(), dialogo.cho_plataforma)
+
+    def test_p4_cancelar_y_enter_aceptan_como_los_demas_cuadros(self):
+        dialogo = self._dialogo()
+        self.assertIs(dialogo.GetDefaultItem(), dialogo.btn_aceptar)
+        for campo in (dialogo.txt_nombre, dialogo.txt_servidor,
+                      dialogo.txt_clave):
+            self.assertFalse(
+                campo.GetWindowStyleFlag() & wx.TE_PROCESS_ENTER)
+        evento = wx.CommandEvent(
+            wx.EVT_BUTTON.typeId, dialogo.btn_cancelar.GetId())
+        with mock.patch.object(dialogo, "EndModal") as fin:
+            dialogo.btn_cancelar.GetEventHandler().ProcessEvent(evento)
+        fin.assert_called_once_with(wx.ID_CANCEL)
+
+    def test_p5_el_primer_falta_respeta_el_orden_plataforma_servidor_clave(
+            self):
+        dialogo = self._dialogo()
+        for preparar, mensaje, control in (
+                (lambda: None, "Falta la plataforma.",
+                 dialogo.cho_plataforma),
+                (lambda: dialogo.cho_plataforma.SetSelection(1),
+                 "Falta el servidor.", dialogo.txt_servidor),
+                (lambda: dialogo.txt_servidor.SetValue("rtmp://servidor"),
+                 "Falta la clave de transmisión.", dialogo.txt_clave)):
+            preparar()
+            with mock.patch.object(cuadro_edicion, "anunciar") as anunciar, \
+                    mock.patch.object(control, "SetFocus") as foco, \
+                    mock.patch.object(dialogo, "EndModal") as fin:
+                dialogo._al_aceptar(None)
+            anunciar.assert_called_once_with(mensaje)
+            foco.assert_called_once_with()
+            fin.assert_not_called()
 
     def test_p5_falta_plataforma_avisa_y_enfoca(self):
         dialogo = self._dialogo()
         dialogo.txt_servidor.SetValue("rtmp://servidor")
         dialogo.txt_clave.SetValue("secreta")
-        with mock.patch.object(dialogos, "anunciar") as anunciar, \
+        with mock.patch.object(cuadro_edicion, "anunciar") as anunciar, \
                 mock.patch.object(dialogo.cho_plataforma,
                                   "SetFocus") as foco, \
                 mock.patch.object(dialogo, "EndModal") as fin:
-            dialogo._aceptar(None)
+            dialogo._al_aceptar(None)
 
         anunciar.assert_called_once_with("Falta la plataforma.")
         foco.assert_called_once_with()
@@ -147,11 +197,11 @@ class PruebaDialogoManual(unittest.TestCase):
         dialogo = self._dialogo()
         dialogo.cho_plataforma.SetSelection(1)
         dialogo.txt_clave.SetValue("secreta")
-        with mock.patch.object(dialogos, "anunciar") as anunciar, \
+        with mock.patch.object(cuadro_edicion, "anunciar") as anunciar, \
                 mock.patch.object(dialogo.txt_servidor,
                                   "SetFocus") as foco, \
                 mock.patch.object(dialogo, "EndModal") as fin:
-            dialogo._aceptar(None)
+            dialogo._al_aceptar(None)
 
         anunciar.assert_called_once_with("Falta el servidor.")
         foco.assert_called_once_with()
@@ -162,10 +212,10 @@ class PruebaDialogoManual(unittest.TestCase):
         dialogo = self._dialogo()
         dialogo.cho_plataforma.SetSelection(1)
         dialogo.txt_servidor.SetValue("rtmp://servidor")
-        with mock.patch.object(dialogos, "anunciar") as anunciar, \
+        with mock.patch.object(cuadro_edicion, "anunciar") as anunciar, \
                 mock.patch.object(dialogo.txt_clave, "SetFocus") as foco, \
                 mock.patch.object(dialogo, "EndModal") as fin:
-            dialogo._aceptar(None)
+            dialogo._al_aceptar(None)
 
         anunciar.assert_called_once_with("Falta la clave de transmisión.")
         foco.assert_called_once_with()
@@ -179,7 +229,7 @@ class PruebaDialogoManual(unittest.TestCase):
         dialogo.txt_servidor.SetValue("rtmp://servidor")
         dialogo.txt_clave.SetValue("secreta")
         with mock.patch.object(dialogo, "EndModal") as fin:
-            dialogo._aceptar(None)
+            dialogo._al_aceptar(None)
 
         fin.assert_called_once_with(wx.ID_OK)
         self.assertEqual(

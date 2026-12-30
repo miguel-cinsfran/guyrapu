@@ -17,7 +17,7 @@ from guyrapu.obs.obs_escena import FilaFuente
 from guyrapu.ui import confirmar_transmision as modulo_confirmar
 from guyrapu.ui import control_grabacion
 from guyrapu.ui import comando_directo
-from guyrapu.ui import escena_captura_ventana
+from guyrapu.ui import cuadro_edicion
 from guyrapu.ui import escena_pagina_escena
 from guyrapu.ui import escena_pagina_fuentes
 from guyrapu.ui import gui_grabaciones
@@ -366,7 +366,7 @@ class TestPanelTransmision(unittest.TestCase):
             mock.patch.object(gui_microfono, "anunciar", anunciar),
             mock.patch.object(escena_pagina_escena, "anunciar", anunciar),
             mock.patch.object(escena_pagina_fuentes, "anunciar", anunciar),
-            mock.patch.object(escena_captura_ventana, "anunciar", anunciar),
+            mock.patch.object(cuadro_edicion, "anunciar", anunciar),
             mock.patch.object(mover_con_flechas, "anunciar", anunciar),
             mock.patch.object(comando_directo, "anunciar", anunciar),
             mock.patch.object(operaciones_obs, "avisar",
@@ -473,7 +473,7 @@ class TestPanelTransmision(unittest.TestCase):
             mock.patch.object(gui_microfono, "anunciar", anunciar),
             mock.patch.object(escena_pagina_escena, "anunciar", anunciar),
             mock.patch.object(escena_pagina_fuentes, "anunciar", anunciar),
-            mock.patch.object(escena_captura_ventana, "anunciar", anunciar),
+            mock.patch.object(cuadro_edicion, "anunciar", anunciar),
             mock.patch.object(mover_con_flechas, "anunciar", anunciar),
             mock.patch.object(comando_directo, "anunciar", anunciar),
             mock.patch.object(operaciones_obs, "avisar",
