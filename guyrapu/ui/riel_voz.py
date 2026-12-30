@@ -98,6 +98,7 @@ class FilaVoz:
     def _sizer_normal(self, tira):
         if tira:
             fila = wx.BoxSizer(wx.VERTICAL)
+            fila.AddSpacer(self._d(12))
             fila.Add(self.botones[0], 0, wx.LEFT, self._d(10))
             fila.AddSpacer(self._d(8))
             fila.Add(self.botones[1], 0, wx.LEFT, self._d(10))

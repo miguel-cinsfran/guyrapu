@@ -335,6 +335,7 @@ class TestFilaVozComandos(FilaVozBase):
         wx.Yield()
         self.assertEqual(r.fila_voz.panel.GetSize().width, d(56))
         self.assertEqual(botones[0].GetPosition().x, d(10))
+        self.assertEqual(botones[0].GetPosition().y, d(12))
         self.assertEqual(botones[1].GetPosition().x, d(10))
         self.assertEqual(botones[1].GetPosition().y,
                          botones[0].GetPosition().y

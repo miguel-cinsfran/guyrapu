@@ -490,7 +490,7 @@ class TestRielTabYAncho(RielBase):
         self.assertTrue(r.fila_voz.panel.IsShown())
         self.assertEqual(r.fila_voz.panel.GetPosition().y, 0)
         self.assertEqual(r.fila_voz.panel.GetSize().width, d(56))
-        self.assertEqual(r.fila_voz.panel.GetSize().height, d(80))
+        self.assertEqual(r.fila_voz.panel.GetSize().height, d(92))
         self.assertEqual(r.fila_voz.panel.GetPosition().y
                          + r.fila_voz.panel.GetSize().height + d(12),
                          r.panel_secciones.GetPosition().y)
