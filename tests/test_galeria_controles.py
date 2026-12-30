@@ -75,6 +75,18 @@ class TestBotonesSinPintar(unittest.TestCase):
         self.assertEqual(captura_ventana.botones_sin_pintar(
             wx.Image(100, 100), controles, (0, 0)), ["B2"])
 
+    def test_un_icono_de_una_sola_raya_fina_cuenta_como_pintado(self):
+        import wx
+        from qa import captura_ventana
+
+        imagen = wx.Image(100, 100)
+        imagen.SetRGB(wx.Rect(21, 27, 14, 2), 255, 255, 255)
+        boton = {"id": 1, "padre": None, "clase": "wxButton",
+                 "rect": [10, 10, 36, 36], "visible": True,
+                 "etiqueta": "Bajar", "nombre": "Bajar"}
+        self.assertEqual(
+            captura_ventana.botones_sin_pintar(imagen, [boton], (0, 0)), [])
+
 
 if __name__ == "__main__":
     unittest.main()

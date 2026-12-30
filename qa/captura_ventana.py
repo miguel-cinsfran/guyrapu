@@ -182,7 +182,8 @@ def botones_sin_pintar(imagen, controles, desplazamiento):
                 and c["etiqueta"].strip() and _a_la_vista(c, por_id)):
             continue
         x, y, ancho_c, alto_c = c["rect"]
-        paso_x, paso_y = max(2, ancho_c // 8), max(2, alto_c // 8)
+        # Los trazos de un icono miden uno o dos píxeles.
+        paso_x, paso_y = max(1, ancho_c // 32), max(1, alto_c // 32)
         pixeles = [
             (imagen.GetRed(xx, yy), imagen.GetGreen(xx, yy),
              imagen.GetBlue(xx, yy))
