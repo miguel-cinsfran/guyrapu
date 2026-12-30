@@ -187,6 +187,7 @@ SUPERFICIES = {
     "filas_ajuste.py": "preferencias",
     "filas_ajuste_dibujo.py": "preferencias",
     "filas_ajuste_fila.py": "preferencias",
+    "controles_declarados.py": "preferencias",
     "pagina_declarada.py": "preferencias",
     "preferencias_api.py": "preferencias",
     "preferencias_tiktok.py": "preferencias",

@@ -2226,10 +2226,12 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
     def test_pagina_lectura_tiene_los_controles_en_el_orden_de_tab(self):
         dialogo = self.dialogo
         pagina = next(p for p in dialogo._paginas() if p.GetName() == "PagLectura")
-        esperados = ["Formato de lectura", "LimpiarEmojis", "EliminarURLs",
+        esperados = ["Formato de lectura",
+                     "Omitir emojis en la lista y al leer",
+                     "Omitir enlaces al leer",
                      "Longitud máxima del mensaje",
                      "Leer los mensajes recientes con",
-                     "LecturaAtajosGlobales"]
+                     "Usar atajos del chat en cualquier aplicación"]
         orden = []
         pendientes = list(reversed(pagina.GetChildren()))
         while pendientes:

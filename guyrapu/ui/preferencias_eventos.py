@@ -5,10 +5,9 @@
 Por composición, igual que `PaginaLectura`: recibe en el constructor lo que
 necesita del diálogo (el dict de config y dos helpers como funciones) y
 expone `construir(parent)`, que devuelve el panel. La página guarda en su
-`guardar` el aviso elegido de cada evento; los demás controles siguen en la
-tabla de opciones simples. Los controles conservan nombre, rótulo, `name=` y
-orden; el diálogo los reexporta como atributos propios para las pruebas y la
-tabla.
+`guardar` el aviso elegido de cada evento; los demás controles salen de su
+tabla. Los controles conservan nombre, rótulo, `name=` y orden; el diálogo
+los reexporta como atributos propios para las pruebas y la tabla.
 """
 
 from __future__ import annotations
@@ -16,12 +15,13 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.avisos_tiktok import EVENTOS, MODOS_EVENTO
-from guyrapu.core import catalogo_ajustes
 from guyrapu.core import plataformas
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import formulario
-from guyrapu.ui.accesibilidad import ContadorAccesible, nombre_accesible
+from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.lista_acciones import ListaConAcciones
+from guyrapu.ui.pagina_declarada import (
+    ControlDeclarado, armar_controles, opciones_de)
 from guyrapu.ui.preferencias_comun import EleccionTexto, nombre_de_etiqueta
 from guyrapu.ui.tema import _T, _pintar, _tc
 
@@ -46,18 +46,42 @@ VACIO = N_(
     "La app los carga al abrir Preferencias.")
 
 
+# Filas de eventos de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma tabla,
+# mismo orden.
+CONTROLES_EVENTOS = (
+    ControlDeclarado("", "", "", N_("Agrupación"), "titulo"),
+    ControlDeclarado("chk_agrupar_entradas", "tiktok", "agrupar_entradas",
+                     N_("Agrupar ent&radas"), "casilla"),
+    ControlDeclarado(
+        "sp_segundos_entradas", "tiktok", "segundos_entradas",
+        N_("Agrupar entradas durante (segund&os):"), "contador",
+        nombre=N_("Agrupar entradas durante, en segundos")),
+    ControlDeclarado(
+        "chk_primera_entrada_al_momento", plataformas.TIKTOK,
+        "primera_entrada_al_momento",
+        N_("Av&isar al momento la primera entrada"), "casilla"),
+    ControlDeclarado("chk_agrupar_me_gusta", "tiktok", "agrupar_me_gusta",
+                     N_("Agru&par me gusta"), "casilla"),
+    ControlDeclarado(
+        "sp_segundos_me_gusta", "tiktok", "segundos_me_gusta",
+        N_("&Agrupar me gusta durante (segundos):"), "contador",
+        nombre=N_("Agrupar me gusta durante, en segundos")),
+    ControlDeclarado("", "", "", N_("Varias plataformas"), "titulo"),
+    ControlDeclarado(
+        "cho_sonido_plataformas", "lectura", "sonido_plataformas",
+        N_("So&nido propio de cada plataforma:"), "desplegable",
+        opciones=(("varios", N_("Solo con varios chats")),
+                  ("siempre", N_("Siempre")),
+                  ("nunca", N_("Nunca")))),
+    ControlDeclarado(
+        "chk_decir_plataforma", "lectura", "decir_plataforma",
+        N_("Anunciar &qué plataforma tiene cada mensaje cuando hay varios "
+           "chats"), "casilla"),
+)
+
 # Los controles que siguen en la tabla de opciones simples. Los avisos de los
 # eventos salen de la lista y los guarda `guardar`.
-OPCIONES_EVENTOS = (
-    ("chk_agrupar_entradas", "tiktok", "agrupar_entradas"),
-    ("sp_segundos_entradas", "tiktok", "segundos_entradas"),
-    ("chk_primera_entrada_al_momento", plataformas.TIKTOK,
-     "primera_entrada_al_momento"),
-    ("chk_agrupar_me_gusta", "tiktok", "agrupar_me_gusta"),
-    ("sp_segundos_me_gusta", "tiktok", "segundos_me_gusta"),
-    ("cho_sonido_plataformas", "lectura", "sonido_plataformas"),
-    ("chk_decir_plataforma", "lectura", "decir_plataforma"),
-)
+OPCIONES_EVENTOS = opciones_de(CONTROLES_EVENTOS)
 
 
 class PaginaEventos:
@@ -78,8 +102,7 @@ class PaginaEventos:
         self._crear_lista(p, contenido)
         self._crear_aviso(p, contenido)
         self._refrescar_filas()
-        self._crear_agrupacion(p, contenido)
-        self._crear_plataformas(p, contenido)
+        armar_controles(self, p, contenido, CONTROLES_EVENTOS)
         formulario.armar_pagina(p, contenido)
         self._ajustar_columnas()
         return p
@@ -134,83 +157,12 @@ class PaginaEventos:
         self.lista_eventos.SetMinSize(
             (-1, renglon.y + 4 * renglon.height))
 
-    def _crear_agrupacion(self, p, contenido):
-        grupo = formulario.agregar_seccion(contenido, p, _("Agrupación"))
-        self.chk_agrupar_entradas = self._casilla(
-            p, _("Agrupar ent&radas"), _("Agrupar entradas"))
-        formulario.agregar_bloque(grupo, self.chk_agrupar_entradas)
-        rotulo_entradas = self._fila_label(
-            p, _("Agrupar entradas durante (segund&os):"))
-        self.sp_segundos_entradas = self._contador(
-            p, plataformas.TIKTOK, "segundos_entradas",
-            _("Agrupar entradas durante, en segundos"))
-        self._fila_contador(grupo, rotulo_entradas,
-                            self.sp_segundos_entradas)
-        self.chk_primera_entrada_al_momento = self._casilla(
-            p, _("Av&isar al momento la primera entrada"),
-            _("Avisar al momento la primera entrada"))
-        formulario.agregar_bloque(grupo, self.chk_primera_entrada_al_momento)
-        self.chk_agrupar_me_gusta = self._casilla(
-            p, _("Agru&par me gusta"), _("Agrupar me gusta"))
-        formulario.agregar_bloque(grupo, self.chk_agrupar_me_gusta)
-        rotulo_me_gusta = self._fila_label(
-            p, _("&Agrupar me gusta durante (segundos):"))
-        self.sp_segundos_me_gusta = self._contador(
-            p, plataformas.TIKTOK, "segundos_me_gusta",
-            _("Agrupar me gusta durante, en segundos"))
-        self._fila_contador(grupo, rotulo_me_gusta,
-                            self.sp_segundos_me_gusta)
-        self._igualar_etiquetas((rotulo_entradas, rotulo_me_gusta))
-
-    @staticmethod
-    def _igualar_etiquetas(rotulos):
-        """Da a las etiquetas el ancho de la más larga, para compartir columna."""
-        ancho = max(rotulo.GetBestSize().GetWidth() for rotulo in rotulos)
-        for rotulo in rotulos:
-            rotulo.SetMinSize((ancho, -1))
-
-    def _fila_contador(self, grupo, rotulo, contador):
-        contador.SetMinSize((formulario.ANCHO_NUMERICO, -1))
-        fila = wx.BoxSizer(wx.HORIZONTAL)
-        fila.Add(rotulo, 0, wx.ALIGN_CENTER_VERTICAL)
-        fila.Add(contador, 0, wx.LEFT, formulario.ETIQUETA_A_CONTROL)
-        formulario.agregar_bloque(grupo, fila)
-
     def _fila_eleccion(self, sizer, rotulo, control):
         fila = wx.BoxSizer(wx.HORIZONTAL)
         fila.Add(rotulo, 0, wx.ALIGN_CENTER_VERTICAL)
         fila.Add(control, 1, wx.EXPAND | wx.LEFT,
                  formulario.ETIQUETA_A_CONTROL)
         formulario.agregar_bloque(sizer, fila)
-
-    def _crear_plataformas(self, p, contenido):
-        grupo = formulario.agregar_seccion(
-            contenido, p, _("Varias plataformas"))
-        rotulo = self._fila_label(
-            p, _("So&nido propio de cada plataforma:"))
-        self.cho_sonido_plataformas = EleccionTexto(
-            p, (("varios", _("Solo con varios chats")),
-                ("siempre", _("Siempre")),
-                ("nunca", _("Nunca"))),
-            name=_("Sonido propio de cada plataforma"))
-        _tc(self.cho_sonido_plataformas)
-        self._fila_eleccion(grupo, rotulo, self.cho_sonido_plataformas)
-        self.chk_decir_plataforma = self._casilla(
-            p, _("Anunciar &qué plataforma tiene cada mensaje cuando hay varios chats"),
-            _("Anunciar qué plataforma tiene cada mensaje cuando hay varios chats"))
-        formulario.agregar_bloque(grupo, self.chk_decir_plataforma)
-
-    def _casilla(self, p, etiqueta, nombre):
-        casilla = wx.CheckBox(p, label=etiqueta, name=nombre)
-        casilla.SetForegroundColour(_T.text)
-        return casilla
-
-    def _contador(self, p, seccion, clave, nombre):
-        minimo, maximo = catalogo_ajustes.rango(seccion, clave)
-        contador = ContadorAccesible(
-            p, min=minimo, max=maximo, name=nombre)
-        _tc(contador)
-        return contador
 
     def _al_tamanio_lista(self, evento):
         self._ajustar_columnas()

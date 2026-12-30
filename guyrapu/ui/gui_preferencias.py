@@ -37,6 +37,7 @@ from guyrapu.ui.preferencias_interfaz import OPCIONES_INTERFAZ
 from guyrapu.ui.preferencias_guy import OPCIONES_GUY
 from guyrapu.ui.preferencias_cola import OPCIONES_COLA
 from guyrapu.ui.preferencias_conexion import OPCIONES_CONEXION
+from guyrapu.ui.preferencias_mcp import OPCIONES_MCP
 from guyrapu.ui.preferencias_reproductor import OPCIONES_REPRODUCTOR
 from guyrapu.ui.skin import lienzo
 from guyrapu.ui.skin.columna import PieDeColumna
@@ -62,21 +63,12 @@ _FILAS_SIMPLES = (
     OPCIONES_COLA
     + OPCIONES_CONEXION
     + (
-        ("chk_buscar_actualizaciones", "actualizaciones", "buscar_al_iniciar"),
-        ("chk_confirmar_salida", "ui", "confirmar_salida"),
-        ("chk_sonido_inicio", "ui", "sonido_inicio"),
-        ("chk_registro_detallado", "diagnostico", "registro_detallado"),
         ("sp_puerto_overlay", "overlay", "puerto"),
         ("cho_diseno_chat", "overlay", "diseno_chat"),
         ("chk_avisar_sobrecarga", "transmision", "avisar_sobrecarga"),
         ("chk_titulo_estado_obs", "transmision", "titulo_estado_obs"),
     )
-) + OPCIONES_MUSICA + (
-    ("chk_mcp_activo", "mcp", "activo"),
-    ("chk_mcp_solo_mirar", "mcp", "solo_mirar"),
-    ("chk_mcp_fuentes_en_vivo", "mcp", "fuentes_en_vivo"),
-    ("cho_mcp_avisos", "mcp", "avisos"),
-)
+) + OPCIONES_MUSICA + OPCIONES_MCP
 _PUERTO_FABRICA = catalogo_ajustes.fabrica(catalogo_ajustes.ajuste("overlay", "puerto"))
 _OPCIONES_SIMPLES = tuple(
     catalogo_ajustes.fila(*fila) for fila in _FILAS_SIMPLES)
@@ -217,8 +209,7 @@ class PreferenciasDialog(wx.Dialog):
         setattr(self, atributo, pagina)
         panel = pagina.construir(parent)
         for nombre in tuple(f[0] for f in _OPCIONES_SIMPLES) + (
-                "cho_tema", "rb_formato", "rb_estrategia",
-                "txt_palabras", "txt_usuarios"):
+                "cho_tema", "txt_palabras", "txt_usuarios"):
             if hasattr(pagina, nombre):
                 setattr(self, nombre, getattr(pagina, nombre))
         return panel
@@ -245,17 +236,6 @@ class PreferenciasDialog(wx.Dialog):
         motor_no_disponible = False
         if hasattr(self, "pagina_voz"):
             motor_no_disponible = self.pagina_voz.guardar(self._set, c)
-        # Lectura: la página calcula el valor en cambios(); se aplica con el
-        # _set de hoy, igual que los demás controles manuales de abajo.
-        if hasattr(self, "pagina_lectura"):
-            formato = self.pagina_lectura.cambios()[0][2]
-            self._set("lectura", "formato_prefijo", formato)
-            c["formato_prefijo"] = formato
-        # Se guarda la clave, no la etiqueta, porque config.ini solo admite estas claves.
-        if hasattr(self, "rb_estrategia"):
-            estrategia = ("todas", "limite")[self.rb_estrategia.GetSelection()]
-            self._set("cola", "estrategia", estrategia)
-            c["estrategia"] = estrategia
         for nombre in ("pagina_transmision", "pagina_camara", "pagina_musica",
                        "pagina_estado", "pagina_eventos"):
             pagina = getattr(self, nombre, None)

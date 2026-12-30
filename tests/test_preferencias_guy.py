@@ -141,6 +141,18 @@ class TestPaginaGuy(unittest.TestCase):
         _tocar(pagina.chk_guy_ambiente)
         self.assertFalse(pagina.sp_guy_volumen_ambiente.IsShown())
 
+    def test_los_dependientes_empiezan_ocultos_si_su_casilla_esta_desmarcada(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_guy
+        self.assertFalse(pagina.sp_guy_volumen_ambiente.IsShown())
+        otro = self._dialogo({"guy_mostrar": False})
+        pagina_otro = otro.pagina_guy
+        for control in (pagina_otro.cho_guy_movimientos,
+                        pagina_otro.cho_guy_sonidos,
+                        pagina_otro.chk_guy_anunciar):
+            with self.subTest(oculto=control.GetName()):
+                self.assertFalse(control.IsShown())
+
     def test_el_ambiente_no_depende_de_mostrar_a_guy(self):
         dialogo = self._dialogo({"guy_mostrar": False, "guy_ambiente": True})
         pagina = dialogo.pagina_guy

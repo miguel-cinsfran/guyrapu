@@ -168,7 +168,6 @@ class TestCatalogoContraTabla(unittest.TestCase):
                 "superchat", "miembro", "entrada", "me_gusta", "seguir",
                 "compartir", "cofre", "encuesta", "meta", "batalla",
                 "comando")},
-            ("lectura", "formato_prefijo"), ("cola", "estrategia"),
             ("transmision", "youtube_privacidad"),
             ("transmision", "youtube_latencia"),
             ("transmision", "youtube_categoria"),

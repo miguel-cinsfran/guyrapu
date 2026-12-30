@@ -8,12 +8,9 @@ copia solo los controles que lee su tabla de opciones simples.
 
 from __future__ import annotations
 
-import wx
-
 from guyrapu.core.idioma import N_
-from guyrapu.ui import formulario
-from guyrapu.ui.pagina_declarada import ControlDeclarado, armar_controles
-from guyrapu.ui.preferencias_comun import crear_panel
+from guyrapu.ui.pagina_declarada import (
+    ControlDeclarado, PaginaDeclarada, opciones_de)
 
 
 # Filas del reproductor de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma
@@ -32,17 +29,11 @@ CONTROLES_REPRODUCTOR = (
 )
 
 # Misma forma de hoy (atributo, sección, clave) para `_OPCIONES_SIMPLES`.
-OPCIONES_REPRODUCTOR = tuple(
-    (control.atributo, control.seccion, control.clave)
-    for control in CONTROLES_REPRODUCTOR)
+OPCIONES_REPRODUCTOR = opciones_de(CONTROLES_REPRODUCTOR)
 
 
-class PaginaReproductor:
+class PaginaReproductor(PaginaDeclarada):
     """Página Reproductor: audio, botones y caché de vídeo."""
 
-    def construir(self, parent):
-        p = crear_panel(parent, "PagReproductor")
-        vs = wx.BoxSizer(wx.VERTICAL)
-        armar_controles(self, p, vs, CONTROLES_REPRODUCTOR)
-        formulario.armar_pagina(p, vs)
-        return p
+    PANEL = "PagReproductor"
+    CONTROLES = CONTROLES_REPRODUCTOR

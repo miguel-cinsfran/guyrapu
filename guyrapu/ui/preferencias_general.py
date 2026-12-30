@@ -20,19 +20,45 @@ from guyrapu.core import idioma
 from guyrapu.core import instancia
 from guyrapu.core import paths
 from guyrapu.core import preferencias_archivo
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import N_, _
 from guyrapu.ui import botonera, confirmar, formulario
 from guyrapu.ui.accesibilidad import anunciar
-from guyrapu.ui.preferencias_comun import EleccionTexto, crear_panel, fila_label
-from guyrapu.ui.tema import _tc
+from guyrapu.ui.pagina_declarada import (
+    ControlDeclarado, armar_controles, opciones_de)
+from guyrapu.ui.preferencias_comun import crear_panel
 
 
-# Fila de idioma de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma tabla,
+# Filas de general de `_OPCIONES_SIMPLES` en `gui_preferencias`: misma tabla,
 # mismo orden.
-OPCIONES_GENERAL = (
-    ("cho_idioma", "ui", "idioma"),
-    ("chk_avisos_cuadro", "ui", "avisos_cuadro"),
+CONTROLES_GENERAL = (
+    ControlDeclarado(
+        "cho_idioma", "ui", "idioma", N_("Idi&oma:"), "desplegable",
+        opciones=idioma.idiomas_disponibles),
+    ControlDeclarado(
+        "chk_avisos_cuadro", "ui", "avisos_cuadro",
+        N_("Mostrar a&visos importantes también en un cuadro de mensaje"),
+        "casilla"),
+    ControlDeclarado(
+        "chk_buscar_actualizaciones", "actualizaciones", "buscar_al_iniciar",
+        N_("Buscar &actualizaciones al iniciar"), "casilla"),
+    ControlDeclarado(
+        "cho_canal_actualizaciones", "", "",
+        N_("Canal de actuali&zación:"), "desplegable",
+        opciones=(("estable", N_("Estable")), ("beta", N_("Beta")))),
+    ControlDeclarado(
+        "chk_confirmar_salida", "ui", "confirmar_salida",
+        N_("Preguntar antes de &salir si hay un chat conectado o una "
+           "transmisión en curso"), "casilla"),
+    ControlDeclarado(
+        "chk_sonido_inicio", "ui", "sonido_inicio",
+        N_("Reproducir sonido de &inicio"), "casilla"),
+    ControlDeclarado(
+        "chk_registro_detallado", "diagnostico", "registro_detallado",
+        N_("Guardar un registro &detallado para diagnosticar errores"),
+        "casilla"),
 )
+
+OPCIONES_GENERAL = opciones_de(CONTROLES_GENERAL)
 
 
 def ofrecer_reinicio(parent) -> bool:
@@ -71,60 +97,12 @@ class PaginaGeneral:
     def construir(self, parent):
         p = crear_panel(parent, "PagGeneral")
         vs = wx.BoxSizer(wx.VERTICAL)
-        rotulo = fila_label(p, _("Idi&oma:"))
-        self.cho_idioma = EleccionTexto(p, idioma.idiomas_disponibles(),
-                                        name=_("Idioma"))
-        formulario.agregar_fila(vs, rotulo, self.cho_idioma)
-        self._avisos_cuadro(p, vs)
-        self._casillas(p, vs)
+        armar_controles(self, p, vs, CONTROLES_GENERAL)
+        self.cho_canal_actualizaciones.SetSelection(
+            1 if canal_app.canal_guardado() == "beta" else 0)
         self._botones(p, vs)
         formulario.armar_pagina(p, vs)
         return p
-
-    def _avisos_cuadro(self, p, vs):
-        self.chk_avisos_cuadro = wx.CheckBox(
-            p, label=_("Mostrar a&visos importantes también en un cuadro de "
-                       "mensaje"),
-            name=_("Mostrar avisos importantes también en un cuadro de "
-                   "mensaje"))
-        formulario.agregar_casillas(vs, (self.chk_avisos_cuadro,))
-        # La tabla de opciones simples del diálogo lee el control por este
-        # nombre; la página lo deja puesto al construirse.
-        self._ventana.chk_avisos_cuadro = self.chk_avisos_cuadro
-
-    def _casillas(self, p, vs):
-        self.chk_buscar_actualizaciones = wx.CheckBox(
-            p, label=_("Buscar &actualizaciones al iniciar"),
-            name=_("Buscar actualizaciones al iniciar"))
-        formulario.agregar_casillas(vs, (self.chk_buscar_actualizaciones,))
-        self._canal_actualizaciones(p, vs)
-
-        self.chk_confirmar_salida = wx.CheckBox(
-            p, label=_("Preguntar antes de &salir si hay un chat conectado "
-                       "o una transmisión en curso"),
-            name=_("Preguntar antes de salir si hay un chat conectado "
-                   "o una transmisión en curso"))
-        formulario.agregar_casillas(vs, (self.chk_confirmar_salida,))
-
-        self.chk_sonido_inicio = wx.CheckBox(
-            p, label=_("Reproducir sonido de &inicio"),
-            name=_("Reproducir sonido de inicio"))
-        formulario.agregar_casillas(vs, (self.chk_sonido_inicio,))
-
-        self.chk_registro_detallado = wx.CheckBox(
-            p, label=_("Guardar un registro &detallado para diagnosticar errores"),
-            name=_("Guardar un registro detallado para diagnosticar errores"))
-        formulario.agregar_casillas(vs, (self.chk_registro_detallado,))
-
-    def _canal_actualizaciones(self, p, vs):
-        rotulo = fila_label(p, _("Canal de actuali&zación:"))
-        self.cho_canal_actualizaciones = wx.Choice(
-            p, choices=[_("Estable"), _("Beta")],
-            name=_("Canal de actualización"))
-        _tc(self.cho_canal_actualizaciones)
-        self.cho_canal_actualizaciones.SetSelection(
-            1 if canal_app.canal_guardado() == "beta" else 0)
-        formulario.agregar_fila(vs, rotulo, self.cho_canal_actualizaciones)
 
     def cambios_canal(self):
         """Lo que esta página guarda fuera de la tabla: (sección, clave, valor)."""

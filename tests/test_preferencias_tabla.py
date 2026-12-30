@@ -12,7 +12,7 @@ from unittest import mock
 from guyrapu.ui import gui
 from guyrapu.ui import gui_preferencias
 from guyrapu.ui import preferencias_transmision
-from guyrapu.ui.pagina_declarada import _RANGO_EN_EL_ROTULO
+from guyrapu.ui.controles_declarados import _RANGO_EN_EL_ROTULO
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from guyrapu.voice import motores
 from guyrapu.core import catalogo_ajustes
@@ -28,6 +28,7 @@ from pathlib import Path
 
 # (atributo del control, sección, clave ini, clave en memoria, tipo).
 OPCIONES_ESPERADAS = [
+    ("rb_formato", "lectura", "formato_prefijo", "formato_prefijo", str),
     ("sp_fuente", "ui", "tamanio_fuente_chat", "tamanio_fuente_chat", int),
     ("chk_total_sc", "ui", "mostrar_total_superchats", "mostrar_total_superchats", bool),
     ("chk_guy_mostrar", "guy", "mostrar", "guy_mostrar", bool),
@@ -54,6 +55,7 @@ OPCIONES_ESPERADAS = [
     ("sp_long", "texto", "max_longitud_mensaje", "max_longitud_mensaje", int),
     ("cho_lectura_recientes", "lectura", "recientes", "lectura_recientes", str),
     ("chk_lectura_atajos_globales", "lectura", "atajos_globales", "lectura_atajos_globales", bool),
+    ("rb_estrategia", "cola", "estrategia", "estrategia", str),
     ("sp_cola_maxima", "cola", "tamanio_maximo", "tamanio_maximo", int),
     ("sp_umbral_nombre", "cola", "umbral_solo_nombre", "umbral_solo_nombre", int),
     ("chk_reconectar", "reconexion", "reconectar", "reconectar", bool),
@@ -113,6 +115,8 @@ def _rotulo_del_control(control):
     """El texto de la casilla o el del rótulo que precede al control."""
     if isinstance(control, gui.wx.CheckBox):
         return control.GetLabel()
+    if isinstance(control, gui.wx.RadioBox):
+        return control.GetLabel()
     marco = getattr(control, "_marco_sizer", None)
     sizer = (getattr(control, "_marco_exterior", None)
              if marco is not None else control.GetContainingSizer())
@@ -169,6 +173,8 @@ class TestTablaOpcionesSimples(unittest.TestCase):
             elif tipo is str:
                 config[en_memoria] = {"musica_decir": "artista",
                                       "lectura_recientes": "voz",
+                                      "formato_prefijo": "mensaje_nombre",
+                                      "estrategia": "todas",
                                       "idioma": "es",
                                       "sonido_plataformas": "siempre",
                                       "mcp_avisos": "sonido",
@@ -183,11 +189,11 @@ class TestTablaOpcionesSimples(unittest.TestCase):
                 config[en_memoria] = por_defecto + 1
         return config
 
-    def test_tabla_tiene_63_filas_sin_repetir_y_cada_atributo_existe(self):
+    def test_tabla_tiene_65_filas_sin_repetir_y_cada_atributo_existe(self):
         tabla = gui_preferencias._OPCIONES_SIMPLES
-        self.assertEqual(len(tabla), 63)
+        self.assertEqual(len(tabla), 65)
         atributos = [fila[0] for fila in tabla]
-        self.assertEqual(len(set(atributos)), 63)
+        self.assertEqual(len(set(atributos)), 65)
         dialogo = self._dialogo()
         for atributo in atributos:
             with self.subTest(atributo=atributo):
@@ -232,6 +238,8 @@ class TestTablaOpcionesSimples(unittest.TestCase):
             elif tipo is str:
                 control.SetValue({"musica_decir": "artista",
                                   "lectura_recientes": "voz",
+                                  "formato_prefijo": "mensaje_nombre",
+                                  "estrategia": "todas",
                                   "idioma": "es",
                                   "guy_movimientos": "al_tocar",
                                   "guy_sonidos": "al_tocar",
@@ -393,7 +401,8 @@ class TestPorDefectoContraFabrica(unittest.TestCase):
             if clave == "sonido_plataformas":
                 return texto if texto in ("varios", "siempre", "nunca") else "varios"
             if clave in ("traducir_que", "traducir_idioma_original",
-                         "traducir_destino", "diseno_chat"):
+                         "traducir_destino", "diseno_chat",
+                         "formato_prefijo", "estrategia"):
                 return texto
             if clave in ("superchat", "miembro", "entrada", "me_gusta",
                          "seguir", "compartir", "cofre", "encuesta",

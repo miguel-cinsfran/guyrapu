@@ -3,9 +3,9 @@
 """Pruebas de la página Lectura y de su guardado.
 
 Abren ventanas. La
-primera mata la mutación que devuelve siempre el mismo formato desde
-`PaginaLectura.cambios()`; la segunda comprueba el cableado hasta el
-archivo, que guardar escribe en `[lectura] formato_prefijo` lo elegido.
+primera mata la mutación que devuelve siempre el mismo formato desde el
+grupo de opciones; la segunda comprueba el cableado hasta el archivo, que
+guardar escribe en `[lectura] formato_prefijo` lo elegido.
 """
 
 import tempfile
@@ -64,7 +64,7 @@ class TestCambiosDeLectura(unittest.TestCase):
             self.assertLessEqual(
                 casilla.GetPosition().x, grupo + casilla.FromDIP(16))
 
-    def test_cambios_devuelve_el_formato_elegido(self):
+    def test_el_grupo_devuelve_el_formato_elegido(self):
         dialogo = self._dialogo()
         pagina = dialogo.pagina_lectura
         self.assertIsInstance(pagina, PaginaLectura)
@@ -72,8 +72,7 @@ class TestCambiosDeLectura(unittest.TestCase):
         for indice, esperado in enumerate(FORMATOS_ESPERADOS):
             with self.subTest(formato=esperado):
                 dialogo.rb_formato.SetSelection(indice)
-                self.assertEqual(pagina.cambios(),
-                                 [("lectura", "formato_prefijo", esperado)])
+                self.assertEqual(dialogo.rb_formato.GetValue(), esperado)
 
     def test_entre_traducir_chat_y_que_se_traduce_hay_12_pixeles(self):
         dialogo = self._dialogo()

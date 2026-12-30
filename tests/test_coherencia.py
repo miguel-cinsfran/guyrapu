@@ -410,6 +410,10 @@ def _filas_de_tabla(nodo, tablas):
         for elemento in nodo.elts:
             filas.extend(_filas_de_tabla(elemento, tablas))
         return filas
+    if (isinstance(nodo, ast.Call) and len(nodo.args) == 1
+            and isinstance(nodo.func, ast.Name)
+            and nodo.func.id == "opciones_de"):
+        return _filas_de_tabla(nodo.args[0], tablas)
     if isinstance(nodo, ast.Call) and len(nodo.args) >= 3:
         seccion = _texto_de_nodo(nodo.args[1])
         clave = _texto_de_nodo(nodo.args[2])
@@ -463,6 +467,7 @@ def _pares_con_control():
         "guyrapu/ui/preferencias_cola.py",
         "guyrapu/ui/preferencias_conexion.py",
         "guyrapu/ui/preferencias_reproductor.py",
+        "guyrapu/ui/preferencias_mcp.py",
         "guyrapu/ui/preferencias_estado.py",
         "guyrapu/ui/preferencias_filtros.py")}
     for arbol in arboles.values():
@@ -478,7 +483,11 @@ def _pares_con_control():
                         "OPCIONES_INTERFAZ", "OPCIONES_COLA",
                         "OPCIONES_CONEXION", "OPCIONES_REPRODUCTOR",
                         "CONTROLES_INTERFAZ", "CONTROLES_CONEXION",
-                        "CONTROLES_REPRODUCTOR", "OPCIONES_GUY"):
+                        "CONTROLES_REPRODUCTOR", "OPCIONES_GUY",
+                        "CONTROLES_GENERAL", "CONTROLES_LECTURA",
+                        "CONTROLES_EVENTOS", "CONTROLES_GUY",
+                        "CONTROLES_COLA", "CONTROLES_MCP",
+                        "OPCIONES_MCP"):
                     tablas[destino.id] = nodo.value
     for tabla in tablas.values():
         con_control.update(_filas_de_tabla(tabla, tablas))
