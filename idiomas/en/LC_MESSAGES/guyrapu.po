@@ -23218,3 +23218,19 @@ msgstr "Ana: Hi! I can hear you perfectly"
 msgid "Luis: ¿Hoy hay sorteo?"
 msgstr "Luis: Is there a giveaway today?"
 
+#: guyrapu/ui/riel_voz.py
+msgid "Activar lectura"
+msgstr "Unmute reading"
+
+#: guyrapu/ui/riel_voz.py
+msgid "Reanudar lectura"
+msgstr "Resume reading"
+
+#: guyrapu/ui/riel_voz.py
+msgid "Pausar lectura"
+msgstr "Pause reading"
+
+#: guyrapu/ui/riel_voz.py
+msgid "Silenciar"
+msgstr "Mute"
+
