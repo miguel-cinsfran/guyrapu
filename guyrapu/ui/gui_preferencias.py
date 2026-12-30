@@ -27,7 +27,7 @@ from guyrapu.ui.gui import _T, _tc, nombre_accesible
 from guyrapu.ui.libro_perezoso import LibroPerezoso
 from guyrapu.ui import paleta, tema
 from guyrapu.ui.preferencias_comun import (
-    ajustar_ancho_categorias, alto_minimo_de_preferencias, armar_dialogo,
+    ajustar_ancho_categorias, acomodar_preferencias, armar_dialogo,
     poner_titulo)
 from guyrapu.ui.preferencias_general import OPCIONES_GENERAL, ofrecer_reinicio
 from guyrapu.ui.preferencias_musica import OPCIONES_MUSICA
@@ -79,7 +79,8 @@ class PreferenciasDialog(wx.Dialog):
     def __init__(self, parent, config: dict, perezosa: bool = False):
         # Redimensionable: quien ve poco puede agrandarlo; las páginas se
         # desplazan solas si no caben.
-        super().__init__(parent, title=_("Preferencias"), size=(960, 680),
+        super().__init__(parent, title=_("Preferencias"), size=(960, min(
+            720, wx.Display().GetClientArea().height)),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
                          name="DialogoPreferencias")
         self._config = config
@@ -183,10 +184,14 @@ class PreferenciasDialog(wx.Dialog):
         return (self.nb.GetPage(i) for i in range(self.nb.GetPageCount()))
 
     def _ajustar_minimo(self):
-        """Ancho y alto mínimos para que la página elegida entre entera."""
+        """Ancho mínimo para que la página elegida entre entera.
+
+        El alto no sigue a la página, que se desplaza sola: la ventana no
+        cambia de tamaño al pasar de una categoría a otra.
+        """
         try:
             actual = self.GetSize()
-            alto = alto_minimo_de_preferencias(self)
+            alto = acomodar_preferencias(self)
             self.Layout()
             visible = self.nb.GetPage(0).GetClientSize().width
             necesario = max(p.GetSizer().GetMinSize().width

@@ -104,7 +104,7 @@ class TestAnchoDePreferencias(unittest.TestCase):
                         dialogo.ShowWithoutActivating()
                         dialogo.Layout()
                         wx.Yield()
-                        ancho_inicial = dialogo.GetSize().width
+                        ancho_inicial, alto_inicial = dialogo.GetSize()
                         for indice in range(dialogo.nb.GetPageCount()):
                             dialogo.nb.SetSelection(indice)
                             dialogo.nb.GetParent().Layout()
@@ -112,7 +112,10 @@ class TestAnchoDePreferencias(unittest.TestCase):
                             titulo = dialogo.nb.GetPageText(indice)
                             panel = dialogo._libro_perezoso._paneles[indice]
                             necesario = panel.GetSizer().GetMinSize().width
-                            ancho = dialogo.GetSize().width
+                            ancho, alto = dialogo.GetSize()
+                            self.assertEqual(
+                                alto, alto_inicial,
+                                f"La página {titulo} cambió el alto")
                             if ancho != ancho_inicial:
                                 self.fail(
                                     f"La página {titulo} lo cambió: pidió "

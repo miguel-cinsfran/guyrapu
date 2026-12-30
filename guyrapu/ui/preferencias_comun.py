@@ -238,24 +238,11 @@ def ajustar_ancho_categorias(libro, lista):
         logger.debug("ancho de las categorías: %s", exc)
 
 
-def alto_minimo_de_preferencias(dialogo) -> int:
-    """Alto para que entre la página elegida, sin pasar del área de trabajo."""
+def acomodar_preferencias(dialogo) -> int:
+    """Acomoda el diálogo a su tamaño y da el alto mínimo, que cabe en la pantalla."""
     panel = dialogo.FindWindowByName("PanelPreferencias")
     if panel is not None:
         panel.SetSize(dialogo.GetClientSize())
         dialogo.Layout()
         panel.Layout()
-    alto = 480
-    seleccion = dialogo.nb.GetSelection()
-    if 0 <= seleccion < dialogo.nb.GetPageCount():
-        pagina = dialogo.nb.GetPage(seleccion)
-        if dialogo._libro_perezoso.construida(seleccion):
-            pagina = dialogo._libro_perezoso._paneles[seleccion]
-        sizer = pagina.GetSizer()
-        if sizer is not None:
-            visible = pagina.GetClientSize().height
-            necesario = sizer.GetMinSize().height
-            if necesario > visible > 0:
-                alto = max(alto, dialogo.GetSize().height
-                           + necesario - visible)
-    return min(alto, wx.Display(dialogo).GetClientArea().height)
+    return min(480, wx.Display(dialogo).GetClientArea().height)

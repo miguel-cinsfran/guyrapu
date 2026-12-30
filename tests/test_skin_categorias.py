@@ -241,11 +241,11 @@ class TestColumnaDeCategorias(_ConDialogo):
                         _rgb(_T.rail_on), 4),
                         f"la línea no tiene aire de 6 en {delta}")
 
-    def test_p5_nace_de_960_por_680_con_las_veintiuna_filas_visibles(self):
+    def test_p5_nace_de_960_por_720_con_las_veintiuna_filas_visibles(self):
         dialogo = self._dialogo()
         lista = dialogo.lista_categorias
         self.assertEqual((dialogo.GetSize().width,
-                          dialogo.GetSize().height), (960, 683))
+                          dialogo.GetSize().height), (960, 720))
         self.assertEqual(lista.GetItemCount(), 21)
         primera = _rect_pintado(lista, 0)
         ultima = _rect_pintado(lista, 20)
