@@ -10,7 +10,7 @@ from tests.dobles import en_ingles
 
 MONEDAS = (
     (("PYG", "₲", "Gs", "Gs."), "guaraní", "guaraníes",
-     "guarani", "guaranies"),
+     "guarani", "guaranis"),
     (("US$", "USD"), "dólar", "dólares", "dollar", "dollars"),
     (("€", "EUR"), "euro", "euros", "euro", "euros"),
     (("R$", "BRL"), "real", "reales", "real", "reais"),
@@ -59,7 +59,7 @@ class MontoHabladoTests(unittest.TestCase):
         with en_ingles():
             self.assertEqual(hablado("US$ 1,234.56"), "1234.56 dollars")
             self.assertEqual(hablado("US$ 5.00"), "5 dollars")
-            self.assertEqual(hablado("PYG 20,000"), "20000 guaranies")
+            self.assertEqual(hablado("PYG 20,000"), "20000 guaranis")
 
     def test_p3_con_valor_uno_usa_el_singular(self):
         self.assertEqual(hablado("US$ 1.00"), "1 dólar")

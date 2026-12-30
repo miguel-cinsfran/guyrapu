@@ -7605,20 +7605,20 @@ msgstr ""
 
 #: guyrapu/obs/disenos_chat_propios.py
 msgid "El diseño necesita un nombre."
-msgstr "The layout needs a name."
+msgstr "The design needs a name."
 
 #: guyrapu/obs/disenos_chat_propios.py
 msgid "El diseño necesita una descripción."
-msgstr "The layout needs a description."
+msgstr "The design needs a description."
 
 #: guyrapu/obs/disenos_chat_propios.py
 msgid "La base debe ser un diseño de fábrica."
-msgstr "The base must be a factory layout."
+msgstr "The base must be a factory design."
 
 #: guyrapu/obs/disenos_chat_propios.py
 #, python-brace-format
 msgid "Ya hay un diseño llamado {nombre}."
-msgstr "A layout named {nombre} already exists."
+msgstr "A design named {nombre} already exists."
 
 #: guyrapu/obs/disenos_chat_propios.py
 #, python-brace-format
@@ -7647,7 +7647,7 @@ msgstr "The value {clave} must be true or false."
 
 #: guyrapu/obs/disenos_chat_propios.py
 msgid "Los valores del diseño deben tener nombres y valores."
-msgstr "The layout values must have names and values."
+msgstr "The design values must have names and values."
 
 #: guyrapu/obs/disenos_chat_propios.py
 #, python-brace-format
@@ -7656,7 +7656,7 @@ msgstr "The value {clave} does not exist."
 
 #: guyrapu/obs/disenos_chat_propios.py
 msgid "No hay un diseño propio con esa clave."
-msgstr "There is no custom layout with that key."
+msgstr "There is no custom design with that key."
 
 #: guyrapu/obs/disenos_fabrica.py
 msgid "Falta la fuente principal."
@@ -16787,7 +16787,7 @@ msgstr "Guy has the sun at his back: the live stream is on air."
 
 #: guyrapu/ui/guy/textos.py
 msgid "Guy sale en el directo y mantiene la pose."
-msgstr "Guy goes live and holds the pose."
+msgstr "Guy appears on the live stream and holds the pose."
 
 #: guyrapu/ui/guy/textos.py
 msgid "Guy canta bajito: hay gente escuchando."
@@ -19933,23 +19933,23 @@ msgstr "Appearance for the audience"
 
 #: guyrapu/ui/preferencias_transmision.py
 msgid "Cambiar &nombre del diseño propio"
-msgstr "Change custom layout &name"
+msgstr "Change custom design &name"
 
 #: guyrapu/ui/preferencias_transmision.py
 msgid "Cambiar nombre del diseño propio"
-msgstr "Change custom layout name"
+msgstr "Change custom design name"
 
 #: guyrapu/ui/preferencias_transmision.py
 msgid "El&iminar diseño propio"
-msgstr "Delete c&ustom layout"
+msgstr "Delete c&ustom design"
 
 #: guyrapu/ui/preferencias_transmision.py
 msgid "Eliminar diseño propio"
-msgstr "Delete custom layout"
+msgstr "Delete custom design"
 
 #: guyrapu/ui/preferencias_transmision.py
 msgid "Los diseños de fábrica no se pueden cambiar de nombre ni eliminar"
-msgstr "Factory layouts cannot be renamed or deleted."
+msgstr "Factory designs cannot be renamed or deleted"
 
 #: guyrapu/ui/preferencias_transmision.py
 #, python-brace-format
@@ -19959,12 +19959,12 @@ msgstr "Name changed to {nombre}"
 #: guyrapu/ui/preferencias_transmision.py
 #, python-brace-format
 msgid "¿Eliminar el diseño «{nombre}»? No se puede recuperar."
-msgstr "Delete the layout «{nombre}»? It cannot be recovered."
+msgstr "Delete the design «{nombre}»? It cannot be recovered."
 
 #: guyrapu/ui/preferencias_transmision.py
 #, python-brace-format
 msgid "Diseño {nombre} eliminado"
-msgstr "Layout {nombre} deleted"
+msgstr "Design {nombre} deleted"
 
 #: guyrapu/ui/preferencias_transmision.py
 msgid "&Activar servidor WebSocket de OBS"
@@ -22130,7 +22130,7 @@ msgstr "guarani"
 
 #: guyrapu/core/monto_hablado.py
 msgid "guaraníes"
-msgstr "guaranies"
+msgstr "guaranis"
 
 #: guyrapu/core/monto_hablado.py
 msgid "dólar"
@@ -22232,7 +22232,7 @@ msgstr "pounds"
 #: guyrapu/ui/voces_filas.py
 #, python-brace-format
 msgid "{nombre} (no disponible en este equipo)"
-msgstr "{nombre} (not available on this device)"
+msgstr "{nombre} (not available on this computer)"
 
 #. Traductores: alternativa cuando un motor de voz no sirve en este equipo.
 #: guyrapu/ui/aviso_motor.py
@@ -22519,7 +22519,7 @@ msgstr "Change &word"
 #. equipo.
 #: guyrapu/ui/aviso_motor.py
 msgid "(no disponible en este equipo)"
-msgstr "(not available on this device)"
+msgstr "(not available on this computer)"
 
 #: guyrapu/ui/preferencias_ia.py
 msgid "Servicio"
