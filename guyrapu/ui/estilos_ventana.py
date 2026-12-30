@@ -21,6 +21,7 @@ from guyrapu.ui import paquetes_ventana
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
+from guyrapu.ui.pedir_texto import pedir_texto
 from guyrapu.ui.skin import filas
 from guyrapu.ui.preferencias_comun import fila_label
 
@@ -173,15 +174,17 @@ class PanelEstilos(wx.Panel):
         anunciar(_("Nombre cambiado"))
 
     def _pedir_nombre(self, actual, otros):
-        while True:
-            nombre = estilo_cuadro.pedir_nombre(self, actual.get("nombre", ""))
-            if nombre is None:
-                return None
-            error = estilos_aviso.validar_estilo(
-                dict(actual, nombre=nombre), otros)
-            if not error:
-                return nombre
-            anunciar(error)
+        def validar(texto):
+            return estilos_aviso.validar_estilo(
+                dict(actual, nombre=texto.strip()), otros)
+
+        nombre = pedir_texto(
+            self, _("Cambiar nombre"), _("&Nombre:"),
+            actual.get("nombre", ""), accion=_("Cambiar &nombre"),
+            validar=validar)
+        if nombre is None:
+            return None
+        return nombre.strip()
 
     def _duplicar(self):
         indice = self._elegido()

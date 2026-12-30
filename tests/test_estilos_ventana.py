@@ -213,6 +213,31 @@ class TestAcciones(BaseVentana):
         self.assertEqual(panel.lista.GetSelection(), 4)
         decir.assert_called_once_with("Estilo duplicado")
 
+    def test_renombrar_valida_el_nombre_con_pedir_texto(self):
+        panel = self._panel([_estilo("A", clave="a"), _estilo("B", clave="b")])
+        panel.lista.SetSelection(4)
+        captado = {}
+
+        def pedir(padre, titulo, rotulo, inicial="", *, accion, validar=None,
+                  nota=""):
+            captado.update(titulo=titulo, rotulo=rotulo, inicial=inicial,
+                           accion=accion, validar=validar)
+            return "nuevo"
+
+        with mock.patch.object(estilos_ventana, "pedir_texto", pedir), \
+                mock.patch.object(estilos_ventana, "anunciar") as decir:
+            panel._renombrar()
+        validar = captado["validar"]
+        self.assertEqual(validar(""), "El estilo necesita un nombre.")
+        self.assertEqual(validar("B"), "Ya hay un estilo llamado B.")
+        self.assertEqual(validar("nuevo"), "")
+        self.assertEqual(captado["titulo"], "Cambiar nombre")
+        self.assertEqual(captado["rotulo"], "&Nombre:")
+        self.assertEqual(captado["accion"], "Cambiar &nombre")
+        self.assertEqual(captado["inicial"], "A")
+        self.assertEqual(self._nombres_en_disco(), ["nuevo", "B"])
+        decir.assert_called_once_with("Nombre cambiado")
+
     def test_duplicar_un_estilo_del_usuario_lo_deja_debajo(self):
         panel = self._panel([_estilo("A", clave="a"),
                              _estilo("B", clave="b")])

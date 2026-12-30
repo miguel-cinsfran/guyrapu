@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Cuadro que edita un comando del chat y el que cambia solo su palabra.
+"""Cuadro que edita un comando del chat.
 
 Recoge los datos y valida: no guarda. La colección y el disco los maneja la
 ventana de comandos del chat.
@@ -288,38 +288,6 @@ class DialogoComando(wx.Dialog):
         tecla_escape.cancelar_si_escape(self, evento)
 
 
-class DialogoPalabra(wx.Dialog):
-    """Pide una palabra, sin validarla: el bucle de la ventana lo repite."""
-
-    def __init__(self, padre, palabra):
-        super().__init__(padre, title=_("Cambiar palabra"),
-                         name="DialogoPalabraComando")
-        panel = wx.Panel(self, name="PanelPalabra")
-        caja = wx.BoxSizer(wx.VERTICAL)
-        rotulo = fila_label(panel, _("&Palabra:"))
-        self.txt_palabra = wx.TextCtrl(
-            panel, name=nombre_de_etiqueta(_("&Palabra:")))
-        nombre_accesible(self.txt_palabra, self.txt_palabra.GetName())
-        self.txt_palabra.SetValue(palabra)
-        formulario.agregar_fila(caja, rotulo, self.txt_palabra)
-        self.btn_aceptar = wx.Button(panel, wx.ID_OK, _("&Aceptar"), name=_("Aceptar"))
-        self.btn_cancelar = wx.Button(
-            panel, wx.ID_CANCEL, _("&Cancelar"), name=_("Cancelar"))
-        self.btn_aceptar.SetDefault()
-        formulario.agregar_pie(caja, [self.btn_aceptar, self.btn_cancelar])
-        formulario.ajustar_tamano(self, panel, caja)
-        self.Centre()
-        paleta.pintar_ventana(self)
-        self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
-        self.txt_palabra.SetFocus()
-
-    def palabra(self) -> str:
-        return self.txt_palabra.GetValue().strip()
-
-    def _al_tecla(self, evento):
-        tecla_escape.cancelar_si_escape(self, evento)
-
-
 def abrir(padre, datos=None, otros=()):
     """Abre el cuadro y devuelve los datos del comando, o None."""
     dialogo = DialogoComando(padre, datos or {}, otros)
@@ -327,16 +295,5 @@ def abrir(padre, datos=None, otros=()):
         if dialogo.ShowModal() != wx.ID_OK:
             return None
         return dialogo.datos()
-    finally:
-        dialogo.Destroy()
-
-
-def pedir_palabra(padre, palabra) -> str | None:
-    """Abre el cuadro de la palabra y devuelve el texto, o None."""
-    dialogo = DialogoPalabra(padre, palabra)
-    try:
-        if dialogo.ShowModal() != wx.ID_OK:
-            return None
-        return dialogo.palabra()
     finally:
         dialogo.Destroy()

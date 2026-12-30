@@ -167,15 +167,30 @@ class TestAcciones(BaseVentana):
         self.assertEqual(panel.lista.GetSelection(), 1)
         decir.assert_called_once_with("Alerta guardada")
 
-    def test_renombrar_repite_la_validacion(self):
+    def test_renombrar_valida_el_nombre_con_pedir_texto(self):
         panel = self._panel([_datos("A"), _datos("B", evento="cofre")])
         panel.lista.SetSelection(0)
-        with mock.patch.object(disparador_cuadro, "pedir_nombre",
-                               side_effect=["B", "nuevo"]), \
+        captado = {}
+
+        def pedir(padre, titulo, rotulo, inicial="", *, accion, validar=None,
+                  nota=""):
+            captado.update(titulo=titulo, rotulo=rotulo, inicial=inicial,
+                           accion=accion, validar=validar)
+            return "nuevo"
+
+        with mock.patch.object(disparadores_ventana, "pedir_texto", pedir), \
                 mock.patch.object(disparadores_ventana, "anunciar") as decir:
             panel._renombrar()
+        validar = captado["validar"]
+        self.assertEqual(validar(""), "La alerta necesita un nombre.")
+        self.assertEqual(validar("B"), "La alerta B ya existe.")
+        self.assertEqual(validar("nuevo"), "")
+        self.assertEqual(captado["titulo"], "Cambiar nombre")
+        self.assertEqual(captado["rotulo"], "&Nombre:")
+        self.assertEqual(captado["accion"], "Cambiar &nombre")
+        self.assertEqual(captado["inicial"], "A")
         self.assertEqual(self._nombres_en_disco(), ["nuevo", "B"])
-        self.assertIn("B", decir.call_args_list[0].args[0])
+        decir.assert_called_once_with("Nombre cambiado")
 
     def test_duplicar_deja_la_copia_debajo(self):
         panel = self._panel([_datos("A"), _datos("B", evento="cofre")])

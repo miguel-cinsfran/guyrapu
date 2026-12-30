@@ -21,6 +21,7 @@ from guyrapu.ui import paquetes_ventana
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
+from guyrapu.ui.pedir_texto import pedir_texto
 from guyrapu.ui.skin import filas
 from guyrapu.ui.preferencias_comun import fila_label
 
@@ -152,18 +153,20 @@ class PanelComandos(wx.Panel):
         anunciar(_("Palabra cambiada"))
 
     def _pedir_palabra(self, actual, otros):
-        while True:
-            palabra = comando_cuadro.pedir_palabra(self, actual["nombre"])
-            if palabra is None:
-                return None
+        def validar(texto):
             prueba = comandos_guardados.a_comando(
-                {**actual, "nombre": palabra})
-            error = comandos.validar(
+                {**actual, "nombre": texto.strip()})
+            return comandos.validar(
                 prueba, [comandos_guardados.a_comando(otro)
                          for otro in otros])
-            if not error:
-                return prueba.nombre
-            anunciar(error)
+
+        palabra = pedir_texto(
+            self, _("Cambiar palabra"), _("&Palabra:"), actual["nombre"],
+            accion=_("Cambiar &palabra"), validar=validar)
+        if palabra is None:
+            return None
+        return comandos_guardados.a_comando(
+            {**actual, "nombre": palabra.strip()}).nombre
 
     def _duplicar(self):
         indice = self._elegido()

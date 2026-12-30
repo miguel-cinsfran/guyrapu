@@ -40,11 +40,6 @@ def _comando(datos):
     return comando_cuadro.DialogoComando(None, ejemplo, ())
 
 
-def _palabra(datos):
-    from guyrapu.ui import comando_cuadro
-    return comando_cuadro.DialogoPalabra(None, "gracias")
-
-
 def _encuesta(datos):
     from guyrapu.ui import encuesta_cuadro
     return encuesta_cuadro.DialogoEncuesta(None, {
@@ -85,11 +80,6 @@ def _meta(datos):
         "nombre": "Mil seguidores", "objetivo": 1000, "estilo": "clasico"}, ())
 
 
-def _nombre(datos):
-    from guyrapu.ui import mensaje_automatico_cuadro
-    return mensaje_automatico_cuadro.DialogoNombre(None, "Saludo")
-
-
 def _disparador(datos):
     _medios(datos)
     from guyrapu.ui import disparador_cuadro
@@ -97,12 +87,10 @@ def _disparador(datos):
 
 
 _registrar("comando", "DialogoComando", "con_datos", _comando)
-_registrar("palabra", "DialogoPalabra", "con_datos", _palabra)
 _registrar("encuesta", "DialogoEncuesta", "con_datos", _encuesta)
 _registrar("estilo", "DialogoEstilo", "con_datos", _estilo)
 _registrar("tipos", "DialogoTipos", "con_datos", _tipos)
 _registrar("medio", "DialogoMedio", "con_datos", _medio)
 _registrar("mensaje", "DialogoMensaje", "con_datos", _mensaje)
 _registrar("meta", "DialogoMeta", "con_datos", _meta)
-_registrar("nombre", "DialogoNombre", "con_datos", _nombre)
 _registrar("disparador", "DialogoDisparador", "con_datos", _disparador)

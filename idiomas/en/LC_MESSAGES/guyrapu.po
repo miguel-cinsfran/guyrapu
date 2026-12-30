@@ -22576,3 +22576,7 @@ msgstr "&Finish"
 msgid "Puedes seguir donde lo dejaste desde el menú Ayuda."
 msgstr "You can continue where you left off from the Help menu."
 
+#: guyrapu/ui/comandos_ventana.py
+msgid "Cambiar &palabra"
+msgstr "Change &word"
+

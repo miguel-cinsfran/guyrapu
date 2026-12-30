@@ -237,6 +237,33 @@ class TestAcciones(BaseVentana):
                         if not accion.necesita_elemento}
         self.assertEqual(sin_elemento, {"agregar", "exportar", "importar"})
 
+    def test_renombrar_valida_el_nombre_con_pedir_texto(self):
+        panel = self._panel([_mensaje("A"), _mensaje("B")])
+        panel.lista.SetSelection(0)
+        captado = {}
+
+        def pedir(padre, titulo, rotulo, inicial="", *, accion, validar=None,
+                  nota=""):
+            captado.update(titulo=titulo, rotulo=rotulo, inicial=inicial,
+                           accion=accion, validar=validar)
+            return "nuevo"
+
+        with mock.patch.object(mensajes_automaticos_ventana, "pedir_texto",
+                               pedir), \
+                mock.patch.object(mensajes_automaticos_ventana,
+                                  "anunciar") as decir:
+            panel._renombrar()
+        validar = captado["validar"]
+        self.assertEqual(validar(""), "El mensaje necesita un nombre.")
+        self.assertEqual(validar("B"), "Ya hay un mensaje llamado B.")
+        self.assertEqual(validar("nuevo"), "")
+        self.assertEqual(captado["titulo"], "Cambiar nombre")
+        self.assertEqual(captado["rotulo"], "&Nombre:")
+        self.assertEqual(captado["accion"], "Cambiar &nombre")
+        self.assertEqual(captado["inicial"], "A")
+        self.assertEqual(self._nombres_en_disco(), ["nuevo", "B"])
+        decir.assert_called_once_with("Nombre cambiado")
+
     def test_duplicar_deja_la_copia_debajo_del_original(self):
         panel = self._panel([_mensaje("A"), _mensaje("B")])
         panel.lista.SetSelection(0)

@@ -24,6 +24,7 @@ from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.pagina_de_lista import (
     BORDE_LISTA, BORDE_ROTULO, ESPACIO_LISTA_BOTONES,
     agregar_botones, agregar_lista)
+from guyrapu.ui.pedir_texto import pedir_texto
 from guyrapu.ui.preferencias_comun import ANCHO_NOTA, fila_label
 from guyrapu.ui.skin import filas
 from guyrapu.ui.tema import _T
@@ -176,14 +177,15 @@ class PanelMensajesAutomaticos(wx.Panel):
         anunciar(_("Nombre cambiado"))
 
     def _pedir_nombre(self, actual, otros):
-        while True:
-            nombre = mensaje_automatico_cuadro.pedir_nombre(self, actual)
-            if nombre is None:
-                return None
-            error = programados.validar_nombre(nombre, otros)
-            if not error:
-                return nombre
-            anunciar(error)
+        def validar(texto):
+            return programados.validar_nombre(texto.strip(), otros)
+
+        nombre = pedir_texto(
+            self, _("Cambiar nombre"), _("&Nombre:"), actual,
+            accion=_("Cambiar &nombre"), validar=validar)
+        if nombre is None:
+            return None
+        return nombre.strip()
 
     def _duplicar(self):
         indice = self._elegido()

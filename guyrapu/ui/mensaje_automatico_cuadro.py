@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Cuadro que edita un mensaje automático y el que cambia solo su nombre.
+"""Cuadro que edita un mensaje automático.
 
 Recoge los datos y valida: no guarda. La colección y el disco los maneja la
 ventana de mensajes automáticos.
@@ -195,38 +195,6 @@ class DialogoMensaje(wx.Dialog):
         tecla_escape.cancelar_si_escape(self, evento)
 
 
-class DialogoNombre(wx.Dialog):
-    """Pide un nombre, sin validarlo: el bucle de la ventana lo repite."""
-
-    def __init__(self, padre, nombre):
-        super().__init__(padre, title=_("Cambiar nombre"),
-                         name="DialogoNombreMensaje")
-        panel = wx.Panel(self, name="PanelNombreMensaje")
-        caja = wx.BoxSizer(wx.VERTICAL)
-        rotulo = fila_label(panel, _("&Nombre:"))
-        self.txt_nombre = wx.TextCtrl(
-            panel, name=nombre_de_etiqueta(_("Nombre:")))
-        nombre_accesible(self.txt_nombre, self.txt_nombre.GetName())
-        self.txt_nombre.SetValue(nombre)
-        formulario.agregar_fila(caja, rotulo, self.txt_nombre)
-        self.btn_aceptar = wx.Button(panel, wx.ID_OK, _("&Aceptar"), name=_("Aceptar"))
-        self.btn_cancelar = wx.Button(
-            panel, wx.ID_CANCEL, _("&Cancelar"), name=_("Cancelar"))
-        self.btn_aceptar.SetDefault()
-        formulario.agregar_pie(caja, [self.btn_aceptar, self.btn_cancelar])
-        formulario.ajustar_tamano(self, panel, caja)
-        self.Centre()
-        paleta.pintar_ventana(self)
-        self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
-        self.txt_nombre.SetFocus()
-
-    def nombre(self) -> str:
-        return self.txt_nombre.GetValue().strip()
-
-    def _al_tecla(self, evento):
-        tecla_escape.cancelar_si_escape(self, evento)
-
-
 def abrir(padre, mensaje=None, otros=()):
     """Abre el cuadro y devuelve el mensaje, o None si se cancela."""
     dialogo = DialogoMensaje(padre, mensaje or {}, otros)
@@ -234,16 +202,5 @@ def abrir(padre, mensaje=None, otros=()):
         if dialogo.ShowModal() != wx.ID_OK:
             return None
         return dialogo.datos()
-    finally:
-        dialogo.Destroy()
-
-
-def pedir_nombre(padre, nombre) -> str | None:
-    """Abre el cuadro del nombre y devuelve el texto, o None."""
-    dialogo = DialogoNombre(padre, nombre)
-    try:
-        if dialogo.ShowModal() != wx.ID_OK:
-            return None
-        return dialogo.nombre()
     finally:
         dialogo.Destroy()

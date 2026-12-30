@@ -15,7 +15,7 @@ import wx
 from guyrapu.core import paths
 from guyrapu.interaction import metas_guardadas
 from guyrapu.obs import estilos_aviso
-from guyrapu.ui import meta_cuadro, metas_ventana
+from guyrapu.ui import meta_cuadro, metas_ventana, pedir_texto
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -161,15 +161,54 @@ class TestAcciones(BaseVentana):
         self.assertEqual(panel.lista.GetSelection(), 1)
         decir.assert_called_once_with("Meta guardada")
 
-    def test_renombrar_repite_la_validacion(self):
+    def test_renombrar_conserva_el_cuadro_abierto_si_el_nombre_no_sirve(self):
         panel = self._panel([_datos("A"), _datos("B", objetivo=50)])
+        panel.GetTopLevelParent().Show()
+        wx.Yield()
         panel.lista.SetSelection(0)
-        with mock.patch.object(meta_cuadro, "pedir_nombre",
-                               side_effect=["B", "nuevo"]), \
+        abiertos = []
+
+        def modal(cuadro):
+            self.assertEqual(type(cuadro).__name__, "DialogoPedirTexto")
+            abiertos.append(cuadro)
+            self.assertEqual(cuadro.GetTitle(), "Cambiar nombre")
+            self.assertEqual(cuadro.rotulo.GetLabel(), "Nombre:")
+            self.assertEqual(cuadro.txt_texto.GetName(), "Nombre")
+            self.assertEqual(cuadro.btn_aceptar.GetLabel(), "Cambiar &nombre")
+            self.assertEqual(cuadro.txt_texto.GetValue(), "A")
+            self.assertEqual(cuadro.txt_texto.GetSelection(), (0, 1))
+            cuadro.Show()
+            wx.SafeYield()
+            with mock.patch.object(cuadro, "EndModal") as cerrar, \
+                    mock.patch.object(pedir_texto, "anunciar") as decir:
+                cuadro.txt_texto.SetValue("")
+                cuadro._al_aceptar(None)
+                self.assertEqual(cuadro.txt_error.GetLabel(),
+                                 "La meta necesita un nombre.")
+                cuadro.txt_texto.SetValue("B")
+                cuadro._al_aceptar(None)
+                self.assertEqual(cuadro.txt_error.GetLabel(),
+                                 "La meta B ya existe.")
+                self.assertTrue(cuadro.txt_error.IsShown())
+                self.assertEqual(cuadro.txt_texto.GetValue(), "B")
+                self.assertIs(wx.Window.FindFocus(), cuadro.txt_texto)
+                self.assertEqual(decir.call_args_list, [
+                    mock.call("La meta necesita un nombre."),
+                    mock.call("La meta B ya existe.")])
+                cerrar.assert_not_called()
+                cuadro.txt_texto.SetValue("nuevo")
+                cuadro._al_aceptar(None)
+                cerrar.assert_called_once_with(wx.ID_OK)
+            return wx.ID_OK
+
+        with mock.patch.object(wx.Dialog, "ShowModal", modal), \
                 mock.patch.object(metas_ventana, "anunciar") as decir:
             panel._renombrar()
+        self.assertEqual(len(abiertos), 1)
         self.assertEqual(self._nombres_en_disco(), ["nuevo", "B"])
-        self.assertIn("B", decir.call_args_list[0].args[0])
+        self.assertEqual(panel.lista.GetSelection(), 0)
+        self.assertIs(panel.lista, wx.Window.FindFocus())
+        decir.assert_called_once_with("Nombre cambiado")
 
     def test_duplicar_deja_la_copia_debajo(self):
         panel = self._panel([_datos("A"), _datos("B", objetivo=50)])

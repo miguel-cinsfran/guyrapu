@@ -479,16 +479,31 @@ class TestAcciones(BaseVentana):
                          "!A, en el vídeo, todos, pausado")
         decir.assert_called_once_with("Pausado")
 
-    def test_renombrar_repite_la_validacion(self):
+    def test_renombrar_valida_la_palabra_con_pedir_texto(self):
         panel = self._panel([_datos("A")])
         panel.lista.SetSelection(self._indice(panel, "A"))
-        with mock.patch.object(comando_cuadro, "pedir_palabra",
-                               side_effect=["mi comando", "nuevo"]), \
-                 mock.patch.object(comandos_ventana, "anunciar") as decir:
+        captado = {}
+
+        def pedir(padre, titulo, rotulo, inicial="", *, accion, validar=None,
+                  nota=""):
+            captado.update(titulo=titulo, rotulo=rotulo, inicial=inicial,
+                           accion=accion, validar=validar)
+            return "nuevo"
+
+        with mock.patch.object(comandos_ventana, "pedir_texto", pedir), \
+                mock.patch.object(comandos_ventana, "anunciar") as decir:
             panel._renombrar()
+        validar = captado["validar"]
+        self.assertEqual(validar(""), "El comando necesita un nombre.")
+        self.assertEqual(validar("music"), "El comando music ya existe.")
+        self.assertEqual(validar("nuevo"), "")
+        self.assertEqual(captado["titulo"], "Cambiar palabra")
+        self.assertEqual(captado["rotulo"], "&Palabra:")
+        self.assertEqual(captado["accion"], "Cambiar &palabra")
+        self.assertEqual(captado["inicial"], "A")
         self.assertEqual(self._nombres_en_disco(),
                          ["commands", "music", "nuevo"])
-        self.assertIn("espacios", decir.call_args_list[0].args[0])
+        decir.assert_called_once_with("Palabra cambiada")
 
 
     def test_escuchar_cuenta_el_comando(self):

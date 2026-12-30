@@ -18,7 +18,7 @@ from guyrapu.interaction import medios_guardados
 from guyrapu.ui import (comando_cuadro, disparador_cuadro, encuesta_cuadro,
                         ensayo_ventana, estilo_cuadro, estilo_tipos_cuadro,
                         formulario, medio_cuadro, mensaje_automatico_cuadro,
-                        meta_cuadro, tema)
+                        meta_cuadro, pedir_texto, tema)
 from guyrapu.ui.preferencias_comun import fila_label
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
@@ -618,7 +618,9 @@ class TestCuadros(BaseCuadros):
         self._comprobar(comando_cuadro.DialogoComando(None, {}, ()))
 
     def test_el_cuadro_de_la_palabra_cabe(self):
-        self._comprobar(comando_cuadro.DialogoPalabra(None, "hola"))
+        self._comprobar(pedir_texto.DialogoPedirTexto(
+            None, "Cambiar palabra", "&Palabra:", "hola",
+            accion="Cambiar &palabra"))
 
     def test_el_cuadro_del_mensaje_cabe(self):
         self._comprobar(mensaje_automatico_cuadro.DialogoMensaje(None, {}, ()))
@@ -639,10 +641,27 @@ class TestCuadros(BaseCuadros):
         self._comprobar(meta_cuadro.DialogoMeta(None, {}, ()))
 
     def test_el_cuadro_del_nombre_cabe(self):
-        self._comprobar(meta_cuadro.DialogoNombre(None, "hola"))
+        self._comprobar(pedir_texto.DialogoPedirTexto(
+            None, "Cambiar nombre", "&Nombre:", "hola",
+            accion="Cambiar &nombre"))
 
     def test_el_cuadro_del_disparador_cabe(self):
         self._comprobar(disparador_cuadro.DialogoDisparador(None, {}, ()))
+
+    def test_los_cinco_cuadros_ya_no_tienen_su_dialogo_de_nombre(self):
+        for modulo, nombre in (
+                (comando_cuadro, "DialogoPalabra"),
+                (comando_cuadro, "pedir_palabra"),
+                (meta_cuadro, "DialogoNombre"),
+                (meta_cuadro, "pedir_nombre"),
+                (disparador_cuadro, "DialogoNombre"),
+                (disparador_cuadro, "pedir_nombre"),
+                (estilo_cuadro, "DialogoNombre"),
+                (estilo_cuadro, "pedir_nombre"),
+                (mensaje_automatico_cuadro, "DialogoNombre"),
+                (mensaje_automatico_cuadro, "pedir_nombre")):
+            with self.subTest(nombre=nombre):
+                self.assertFalse(hasattr(modulo, nombre))
 
     def test_el_titulo_de_seccion_del_disparador_conserva_su_nombre(self):
         cuadro = disparador_cuadro.DialogoDisparador(None, {}, ())
