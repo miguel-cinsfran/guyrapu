@@ -207,7 +207,7 @@ class Acomodo:
                         self._d(8))
         fila_enlace.Add(self._campo, 1, wx.ALIGN_CENTER_VERTICAL)
         self._filas = [fila_titulo, fila_enlace]
-        self.bloque.AddSpacer(self._d(4))
+        self.bloque.AddSpacer(self._d(12))
         self.bloque.Add(fila_titulo, 0, wx.EXPAND | wx.BOTTOM, self._d(4))
         self.bloque.Add(fila_enlace, 0, wx.EXPAND)
         self.bloque.Add(self._ayuda, 0, wx.EXPAND | wx.TOP, self._d(4))

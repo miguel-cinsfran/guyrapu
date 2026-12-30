@@ -155,6 +155,8 @@ class TestAcomodoPrincipal(unittest.TestCase):
         gui.wx.Yield()
         self._conectar(frame)
         self.assertTrue(frame._titulo_enlace.IsShown())
+        self.assertGreaterEqual(frame._titulo_enlace.GetPosition().y,
+                                frame.FromDIP(12))
         campo = rect_visible(frame.txt_url)
         rotulo = rect_visible(frame._etiqueta_enlace)
         self.assertAlmostEqual(
