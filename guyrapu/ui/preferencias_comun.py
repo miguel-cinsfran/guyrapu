@@ -38,6 +38,15 @@ def lista_con_nombre(padre, etiqueta, opciones=None):
     return control
 
 
+def llenar_lista(control, textos) -> None:
+    """Pone los textos de una lista sin repintarla en cada cambio."""
+    control.Freeze()
+    try:
+        control.SetItems(list(textos))
+    finally:
+        control.Thaw()
+
+
 class EleccionTexto(wx.Choice):
     """Lista desplegable que guarda un valor de texto en vez del índice.
 
@@ -46,31 +55,39 @@ class EleccionTexto(wx.Choice):
     etiqueta que se lee.
     """
 
-    def __init__(self, parent, opciones, normalizar=None, **kwargs):
+    def __init__(self, parent, opciones=(), normalizar=None, **kwargs):
+        opciones = tuple(opciones or ())
         self._valores = tuple(valor for valor, _etiqueta in opciones)
         self._normalizar = normalizar or (lambda valor: str(valor))
         super().__init__(parent, choices=[etiqueta for _valor, etiqueta
                                           in opciones], **kwargs)
 
     def SetValue(self, valor) -> None:
+        if not self._valores:
+            self.SetSelection(wx.NOT_FOUND)
+            return
         try:
             indice = self._valores.index(self._normalizar(valor))
         except ValueError:
             indice = 0
         self.SetSelection(indice)
 
-    def GetValue(self) -> str:
+    def GetValue(self):
         indice = self.GetSelection()
         if 0 <= indice < len(self._valores):
             return self._valores[indice]
-        return self._valores[0]
+        return self._valores[0] if self._valores else None
 
     def fijar_opciones(self, opciones) -> None:
         """Cambia claves y textos juntos y conserva la elección si sigue."""
         actual = self.GetValue()
+        opciones = tuple(opciones or ())
         self._valores = tuple(valor for valor, _etiqueta in opciones)
-        self.Set([etiqueta for _valor, etiqueta in opciones])
-        self.SetValue(actual)
+        llenar_lista(self, [etiqueta for _valor, etiqueta in opciones])
+        if actual is None:
+            self.SetSelection(0 if self._valores else wx.NOT_FOUND)
+        else:
+            self.SetValue(actual)
 
 
 # Ancho al que se parten las notas de cada página. Con 560 desbordaban el área

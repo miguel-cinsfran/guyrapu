@@ -11,6 +11,7 @@ import os
 import time
 import unittest
 
+from guyrapu.voice import proveedores
 from guyrapu.voice.proveedores import PROVEEDORES
 from guyrapu.voice.proveedores.base import Motor, MotorNoDisponible
 from tests.voces_reales import elegir_voz_que_suena
@@ -24,6 +25,13 @@ class TestRegistro(unittest.TestCase):
         self.assertEqual([proveedor.id for proveedor in PROVEEDORES],
                          ["sapi", "onecore", "elevenlabs", "phonon",
                           "piper"])
+
+    def test_es_de_nube_lee_las_capacidades_y_desconocido_no_es_de_nube(self):
+        for proveedor in PROVEEDORES:
+            with self.subTest(proveedor=proveedor.id):
+                self.assertEqual(proveedores.es_de_nube(proveedor.id),
+                                 proveedor.capacidades.nube)
+        self.assertFalse(proveedores.es_de_nube("no-registrado"))
 
 
 class TestContrato(unittest.TestCase):

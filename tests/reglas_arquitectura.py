@@ -134,6 +134,24 @@ def detectar_literales_de_fabrica(archivo: str,
     return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
 
 
+def detectar_ids_de_proveedor(archivo: str,
+                              arbol: ast.Module) -> list[Hallazgo]:
+    """El id de un proveedor de voz registrado no se escribe como texto."""
+    from guyrapu.voice import proveedores
+    ids = {proveedor.id for proveedor in proveedores.PROVEEDORES}
+    hallazgos = [
+        Hallazgo(archivo, nodo.lineno)
+        for nodo in ast.walk(arbol)
+        if isinstance(nodo, ast.Constant)
+        and isinstance(nodo.value, str) and nodo.value in ids
+    ]
+    return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
+
+
+def _interfaz_o_mcp(archivo: str) -> bool:
+    return archivo.startswith(("guyrapu/ui/", "guyrapu/mcp/"))
+
+
 def _traduccion(archivo: str) -> bool:
     return archivo.startswith("guyrapu/translation/")
 
@@ -538,5 +556,12 @@ REGLAS = (
         pendientes={},
         duenos=_DUENOS_DE_LISTAS,
         ambito=_paquete,
+    ),
+    Regla(
+        id="R32",
+        prohibido="el id de un proveedor de voz registrado no se escribe como texto en guyrapu/ui/ ni guyrapu/mcp/",
+        detectar=detectar_ids_de_proveedor,
+        pendientes={},
+        ambito=_interfaz_o_mcp,
     ),
 )

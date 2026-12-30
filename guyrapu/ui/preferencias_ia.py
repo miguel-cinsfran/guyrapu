@@ -23,7 +23,7 @@ from guyrapu.ai import sondeo_gratis
 from guyrapu.core import diagnostico
 from guyrapu.core import paths
 from guyrapu.core.idioma import _
-from guyrapu.ui import boton_motivo, formulario
+from guyrapu.ui import boton_motivo, formulario, preferencias_comun
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.tema import _tc
@@ -218,11 +218,12 @@ class PaginaIA:
     def _ia_mostrar_filas(self, filas, elegir):
         self._ia_modelos_ids = [ident for ident, _et in filas]
         if filas:
-            self.cho_ia_modelo.Set([et for _ident, et in filas])
+            textos = [et for _ident, et in filas]
         else:
             # Habilitado a propósito: uno deshabilitado sale del Tab y el
             # lector no lo dice. No es un modelo: `modelo_elegido` lo ignora.
-            self.cho_ia_modelo.Set([_(opciones_ia.TEXTO_SIN_MODELOS)])
+            textos = [_(opciones_ia.TEXTO_SIN_MODELOS)]
+        preferencias_comun.llenar_lista(self.cho_ia_modelo, textos)
         if elegir in self._ia_modelos_ids:
             self.cho_ia_modelo.SetSelection(
                 self._ia_modelos_ids.index(elegir))

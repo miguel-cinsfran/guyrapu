@@ -21,37 +21,11 @@ from guyrapu.ui.accesibilidad import (
     ContadorAccesible,
     nombre_accesible,
 )
-from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
+from guyrapu.ui.preferencias_comun import EleccionTexto, nombre_de_etiqueta
 
 TEXTO_AVANZADO = N_(
     "Este perfil está en modo Avanzado. El codificador, la tasa de bits de vídeo "
     "y el preset se cambian pasándolo a modo Sencillo.")
-
-
-class _Eleccion(wx.Choice):
-    """Lista desplegable que guarda el valor y no el índice."""
-
-    def __init__(self, padre, etiqueta, normalizar=None):
-        super().__init__(padre, name=nombre_de_etiqueta(etiqueta))
-        nombre_accesible(self, self.GetName())
-        self._normalizar = normalizar or (lambda valor: valor)
-        self._valores = ()
-
-    def fijar_opciones(self, opciones):
-        self._valores = tuple(valor for valor, _etiqueta in opciones)
-        self.Set([etiqueta for _valor, etiqueta in opciones])
-
-    def SetValue(self, valor):
-        try:
-            self.SetSelection(self._valores.index(self._normalizar(valor)))
-        except ValueError:
-            self.SetSelection(0 if self._valores else wx.NOT_FOUND)
-
-    def GetValue(self):
-        indice = self.GetSelection()
-        if 0 <= indice < len(self._valores):
-            return self._valores[indice]
-        return self._valores[0] if self._valores else None
 
 
 class DialogoAjustesPerfil(wx.Dialog):
@@ -96,8 +70,10 @@ class DialogoAjustesPerfil(wx.Dialog):
 
     def _eleccion(self, caja, zona, texto, normalizar=None):
         rotulo = wx.StaticText(zona, label=_(texto))
-        control = (_Eleccion(zona, texto, normalizar) if normalizar
-                   else _Eleccion(zona, texto))
+        control = EleccionTexto(
+            zona, (), normalizar=normalizar or (lambda valor: valor),
+            name=nombre_de_etiqueta(texto))
+        nombre_accesible(control, control.GetName())
         formulario.agregar_fila(caja, rotulo, control)
         return control
 

@@ -1,18 +1,30 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Pruebas de la fila compartida de botones de Preferencias.
+"""Pruebas de las piezas compartidas de Preferencias.
 
 Abren ventanas. `fila_botones` junta en una fila partible los botones de
-una misma sección, en el orden dado.
+una misma sección, en el orden dado. `EleccionTexto` guarda el valor y no el
+índice. `llenar_lista` llena una lista sin repintarla en cada cambio.
 """
 
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import wx
 
+from guyrapu.ai import catalogo
+from guyrapu.ui import preferencias_comun
+from guyrapu.ui import preferencias_ia
+from guyrapu.ui import preferencias_ia_clave
+from guyrapu.ui import preferencias_voz
 from guyrapu.ui.preferencias_comun import (
-    fila_botones, opciones_con_elegida)
-from tests.ventanas_prueba import app_de_prueba, destruir
+    EleccionTexto, fila_botones, llenar_lista, opciones_con_elegida)
+from guyrapu.voice import motores
+from tests.rutas_temporales import redirigir_rutas
+from tests.ventanas_prueba import (
+    app_de_prueba, armar_preferencias, destruir)
 
 
 class TestFilaBotones(unittest.TestCase):
@@ -66,6 +78,125 @@ class TestOpcionesConElegida(unittest.TestCase):
         self.assertEqual(
             opciones_con_elegida("Elegir", "", ["Una"]),
             ["Elegir", "Una"])
+
+
+class TestLlenarLista(unittest.TestCase):
+
+    def test_detiene_y_reanuda_el_dibujo_al_poner_los_textos(self):
+        control = mock.Mock()
+        llenar_lista(control, ["Uno", "Dos"])
+        control.Freeze.assert_called_once_with()
+        control.SetItems.assert_called_once_with(["Uno", "Dos"])
+        control.Thaw.assert_called_once_with()
+
+    def test_reanuda_aunque_falle(self):
+        control = mock.Mock()
+        control.SetItems.side_effect = RuntimeError("fallo")
+        with self.assertRaises(RuntimeError):
+            llenar_lista(control, ["Uno"])
+        control.Thaw.assert_called_once_with()
+
+
+class TestEleccionTexto(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _control(self, opciones=(), normalizar=None):
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        return EleccionTexto(marco, opciones, normalizar=normalizar,
+                             name="Prueba")
+
+    def test_nace_sin_opciones_y_no_elige_nada(self):
+        control = self._control()
+        self.assertIsNone(control.GetValue())
+        control.SetValue("cualquiera")
+        self.assertEqual(control.GetCount(), 0)
+        self.assertIsNone(control.GetValue())
+
+    def test_al_fijar_opciones_por_primera_vez_queda_la_primera(self):
+        control = self._control()
+        control.fijar_opciones([("a", "A"), ("b", "B")])
+        self.assertEqual(control.GetValue(), "a")
+        self.assertEqual(control.GetStringSelection(), "A")
+
+    def test_normaliza_a_texto_de_fabrica(self):
+        control = self._control((("1", "Uno"), ("2", "Dos")))
+        control.SetValue(2)
+        self.assertEqual(control.GetValue(), "2")
+
+    def test_normalizador_propio_guarda_valores_que_no_son_texto(self):
+        control = self._control(normalizar=lambda valor: valor)
+        control.fijar_opciones([((1280, 720), "720p"),
+                                ((1920, 1080), "1080p")])
+        control.SetValue((1920, 1080))
+        self.assertEqual(control.GetValue(), (1920, 1080))
+
+
+class TestListasSeLlenanUnaVez(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        parche = redirigir_rutas(Path(self.tmp.name))
+        parche.__enter__()
+        self.addCleanup(parche.__exit__, None, None, None)
+
+    def _contar(self):
+        llamadas = []
+        original = preferencias_comun.llenar_lista
+
+        def contar(control, textos):
+            llamadas.append(control)
+            original(control, textos)
+
+        return llamadas, mock.patch.object(
+            preferencias_comun, "llenar_lista", side_effect=contar)
+
+    def test_voces_llena_cada_lista_una_vez(self):
+        for motor in ("sapi", "elevenlabs"):
+            with self.subTest(motor=motor):
+                llamadas, contar = self._contar()
+                with contar, \
+                        mock.patch.object(motores, "listar_voces",
+                                          return_value=["Voz A"]), \
+                        mock.patch.object(preferencias_voz.credenciales,
+                                          "cargar", return_value={}), \
+                        mock.patch.object(
+                            preferencias_voz.diagnostico, "crear_hilo",
+                            return_value=mock.Mock()):
+                    dialogo = armar_preferencias(
+                        {"motor": motor}, "Voces")
+                self.addCleanup(destruir, dialogo)
+                pagina = dialogo.pagina_voz
+                for control in (pagina.cho_voz,
+                                pagina._voz_secundaria.cho_voz,
+                                pagina._voz_secundaria.cho_respaldo):
+                    with self.subTest(motor=motor,
+                                      control=control.GetName()):
+                        self.assertEqual(
+                            llamadas.count(control), 1,
+                            f"{motor}: {control.GetName()} se llenó "
+                            f"{llamadas.count(control)} veces")
+
+    def test_ia_llena_la_lista_de_modelos_una_vez(self):
+        llamadas, contar = self._contar()
+        with contar, \
+                mock.patch.object(motores, "listar_voces",
+                                  return_value=["Voz A"]), \
+                mock.patch.object(preferencias_ia_clave.claves, "leer",
+                                  return_value=""), \
+                mock.patch.object(
+                    preferencias_ia.catalogo, "cargar",
+                    return_value={"version": catalogo.VERSION,
+                                  "fecha": None, "proveedores": {}}):
+            dialogo = armar_preferencias(
+                {}, "Inteligencia artificial")
+        self.addCleanup(destruir, dialogo)
+        self.assertEqual(
+            llamadas.count(dialogo.pagina_ia.cho_ia_modelo), 1)
 
 
 if __name__ == "__main__":

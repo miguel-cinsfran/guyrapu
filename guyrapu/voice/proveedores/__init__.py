@@ -37,3 +37,9 @@ def es_local(id) -> bool:
     """Verdadero si el motor registrado con ese id corre en la PC."""
     return any(proveedor.id == id and proveedor.capacidades.local
                for proveedor in PROVEEDORES)
+
+
+def es_de_nube(id) -> bool:
+    """Verdadero si el motor registrado con ese id corre en la nube."""
+    return any(proveedor.id == id and proveedor.capacidades.nube
+               for proveedor in PROVEEDORES)

@@ -69,7 +69,7 @@ class EleccionMotor:
         self._gestor.fijar_velocidad(ajuste[1] if ajuste else rate)
         self._gestor.fijar_volumen(ajuste[2] if ajuste else volumen)
         self.voz_secundaria.sonando = ajuste is not None
-        if self._gestor.motor.motor == "elevenlabs":
+        if proveedores.es_de_nube(self._gestor.motor.motor):
             self._hablar_elevenlabs(texto, importante, ajuste is not None)
         else:
             self._leer_local(self._gestor.motor, texto,

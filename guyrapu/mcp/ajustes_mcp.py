@@ -298,8 +298,10 @@ def cambiar(argumentos, contexto):
     if not _cambiable(entrada, contexto):
         raise ValueError(_(TEXTO_LIBRE).format(clave=clave))
     valor_crudo = str(argumentos.get("value")).strip()
-    if _es_motor(entrada) and valor_crudo == "elevenlabs":
-        raise ValueError(_(ELEVENLABS))
+    if _es_motor(entrada):
+        from guyrapu.voice import proveedores
+        if proveedores.es_de_nube(valor_crudo):
+            raise ValueError(_(ELEVENLABS))
     permitidos = _permitidos(entrada, contexto)
     valor = _valor(clave, entrada, permitidos, argumentos.get("value"))
     if _es_motor(entrada) and valor:

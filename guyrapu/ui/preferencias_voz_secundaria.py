@@ -13,7 +13,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import aviso_motor, formulario
+from guyrapu.ui import aviso_motor, formulario, preferencias_comun
 from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.preferencias_comun import fila_label
 from guyrapu.ui.tema import _T, _tc
@@ -70,7 +70,7 @@ class BloqueVozSecundaria:
     def _opciones_motor(self) -> list[tuple[str, str]]:
         opciones = [("", _(_IGUAL_PRINCIPAL))]
         for motor in motores.MOTORES:
-            if motor != "elevenlabs":
+            if not proveedores.es_de_nube(motor):
                 opciones.append((motor, _(motores.NOMBRES[motor])))
         return opciones
 
@@ -159,7 +159,7 @@ class BloqueVozSecundaria:
     def _cargar_respaldo(self):
         guardada = self._config.get("voz_respaldo_secundaria") or ""
         items = [_(_IGUAL_RESPALDO)] + self._voces_respaldo
-        self.cho_respaldo.SetItems(items)
+        preferencias_comun.llenar_lista(self.cho_respaldo, items)
         indice = escala_voz.resolver_voz(guardada, self._voces_respaldo)
         self.cho_respaldo.SetSelection(
             0 if indice is None else indice + 1)
@@ -172,18 +172,17 @@ class BloqueVozSecundaria:
     def _cargar_voces(self) -> None:
         guardada = self._config.get("voz_secundaria") or ""
         if self._aviso.texto:
-            self.cho_voz.SetItems([_(aviso_motor.NO_DISPONIBLE)])
-            self.cho_voz.SetSelection(0)
+            textos, indice = [_(aviso_motor.NO_DISPONIBLE)], 0
         elif self._voces:
-            self.cho_voz.SetItems([_(_IGUAL_PRINCIPAL)] + self._voces)
-            indice = escala_voz.resolver_voz(guardada, self._voces)
-            self.cho_voz.SetSelection(0 if indice is None else indice + 1)
-        elif self.motor_efectivo() == "elevenlabs":
-            self.cho_voz.SetItems([_(_IGUAL_PRINCIPAL)])
-            self.cho_voz.SetSelection(0)
+            textos = [_(_IGUAL_PRINCIPAL)] + self._voces
+            resuelta = escala_voz.resolver_voz(guardada, self._voces)
+            indice = 0 if resuelta is None else resuelta + 1
+        elif proveedores.es_de_nube(self.motor_efectivo()):
+            textos, indice = [_(_IGUAL_PRINCIPAL)], 0
         else:
-            self.cho_voz.SetItems([_(_NO_HAY_VOCES)])
-            self.cho_voz.SetSelection(0)
+            textos, indice = [_(_NO_HAY_VOCES)], 0
+        preferencias_comun.llenar_lista(self.cho_voz, textos)
+        self.cho_voz.SetSelection(indice)
 
     def motor_efectivo(self) -> str:
         """El motor propio o, con «Igual», el de la voz principal."""
@@ -191,11 +190,15 @@ class BloqueVozSecundaria:
 
     def actualizar_principal(self, motor, voces) -> None:
         """El motor o las voces de la página principal cambiaron."""
+        nuevas = list(voces or ())
+        cambio = (motor != self._motor_principal
+                  or nuevas != self._voces_principales)
         self._motor_principal = motor
-        self._voces_principales = list(voces or ())
+        self._voces_principales = nuevas
         if not self._motor:
             self._aviso.actualizar(self.motor_efectivo())
-            self.recargar_voces(self._voces_principales)
+            if cambio or self.cho_voz.GetCount() == 0:
+                self.recargar_voces(self._voces_principales)
         self._actualizar_respaldo()
 
     def _actualizar_respaldo(self) -> None:

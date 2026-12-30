@@ -1,12 +1,15 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Pseudotraducción de la página Voces de Preferencias.
+"""Página Voces de Preferencias: textos, salidas de audio y listas de voces.
 
 Abre ventanas.
 Construye el diálogo de Preferencias con la pseudotraducción y exige que
-la página no deje ningún texto visible sin envolver.
+la página no deje ningún texto visible sin envolver. También cubre la lista
+de salidas, que se arma en segundo plano, y que cada lista se llene una vez.
 """
 
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,7 +17,9 @@ from unittest import mock
 
 import wx
 
-from guyrapu.ui import gui_preferencias, preferencias_transmision
+from guyrapu.core import config
+from guyrapu.ui import (gui_preferencias, preferencias_transmision,
+                        preferencias_voz)
 from guyrapu.voice import motores
 from guyrapu.voice import reproductor_pcm
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
@@ -30,6 +35,46 @@ from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
 # envuelto.
 PENDIENTES_OTROS_MODULOS = ()
 
+GUION_SIN_SOUNDDEVICE = """
+import os
+import sys
+
+sys.path.insert(0, os.getcwd())
+
+from unittest import mock
+import wx
+
+from guyrapu.core import diagnostico
+from guyrapu.ui import preferencias_voz
+from guyrapu.voice import motores
+
+app = wx.App(False)
+marco = wx.Frame(None)
+creado = {}
+
+
+class Hilo:
+    def start(self):
+        creado["arrancado"] = True
+
+
+def crear_hilo(target, nombre):
+    creado["target"] = target
+    return Hilo()
+
+
+with mock.patch.object(motores, "listar_voces", return_value=["Voz A"]), \\
+        mock.patch.object(preferencias_voz.credenciales, "cargar",
+                          return_value={}), \\
+        mock.patch.object(diagnostico, "crear_hilo", side_effect=crear_hilo):
+    pagina = preferencias_voz.PaginaVoz(marco, {"motor": "sapi"})
+    pagina.construir(marco)
+
+assert "sounddevice" not in sys.modules, "sounddevice se importó al construir"
+assert "guyrapu.voice.reproductor_pcm" not in sys.modules, "reproductor_pcm"
+assert creado.get("arrancado"), "no se creó el hilo de las salidas"
+"""
+
 
 class TestPseudoVoz(unittest.TestCase):
     def setUp(self):
@@ -42,10 +87,11 @@ class TestPseudoVoz(unittest.TestCase):
 
     def _dialogo(self):
         # Los nombres de las salidas de audio los pone Windows y no se
-        # traducen: se finge la lista vacía para mirar solo los textos propios.
+        # traducen: la lista no se completa para mirar solo los textos propios.
         with mock.patch.object(motores, "listar_voces", return_value=[]), \
-                mock.patch.object(reproductor_pcm, "listar_salidas",
-                                  return_value=[]):
+                mock.patch.object(
+                    preferencias_voz.diagnostico, "crear_hilo",
+                    return_value=mock.Mock()):
             dialogo = armar_preferencias({}, "Voces")
         self.addCleanup(destruir, dialogo)
         return dialogo
@@ -60,6 +106,18 @@ class TestPseudoVoz(unittest.TestCase):
                          sorted(PENDIENTES_OTROS_MODULOS))
 
 
+class TestConstruccionSinSounddevice(unittest.TestCase):
+
+    def test_construir_voces_no_importa_sounddevice_ni_arranca_sounddevice(self):
+        raiz = Path(__file__).resolve().parents[1]
+        resultado = subprocess.run(
+            [sys.executable, "-I", "-B", "-c", GUION_SIN_SOUNDDEVICE],
+            cwd=str(raiz), capture_output=True, timeout=180)
+        self.assertEqual(
+            resultado.returncode, 0,
+            resultado.stderr.decode("utf-8", "replace"))
+
+
 class TestSalidaDeVoz(unittest.TestCase):
     def setUp(self):
         self.app = app_de_prueba()
@@ -68,15 +126,37 @@ class TestSalidaDeVoz(unittest.TestCase):
         parche = redirigir_rutas(Path(self.tmp.name))
         parche.__enter__()
         self.addCleanup(parche.__exit__, None, None, None)
+        (Path(self.tmp.name) / "config.ini").write_text(
+            config._CONFIG_FALLBACK, encoding="utf-8")
 
-    def _dialogo(self, configuracion, salidas):
+    def _dialogo(self, configuracion, salidas=None):
+        destino = {}
+        hilo = mock.Mock()
+
+        def crear_hilo(target, nombre):
+            destino["target"] = target
+            return hilo
+
         with mock.patch.object(motores, "listar_voces",
                                return_value=["Voz A"]), \
-                mock.patch.object(reproductor_pcm, "listar_salidas",
-                                  return_value=salidas):
+                mock.patch.object(
+                    preferencias_voz.diagnostico, "crear_hilo",
+                    side_effect=crear_hilo):
             dialogo = armar_preferencias(configuracion, "Voces")
         self.addCleanup(destruir, dialogo)
+        self.hilo = hilo
+        self.destino = destino
+        if salidas is not None:
+            self._completar(salidas)
         return dialogo
+
+    def _completar(self, salidas):
+        with mock.patch.object(reproductor_pcm, "listar_salidas",
+                               return_value=list(salidas)), \
+                mock.patch.object(
+                    preferencias_voz.wx, "CallAfter",
+                    side_effect=lambda funcion, *args: funcion(*args)):
+            self.destino["target"]()
 
     def test_la_salida_predeterminada_va_primero_y_el_rotulo_dice_el_alcance(self):
         dialogo = self._dialogo({}, ["Altavoces"])
@@ -99,6 +179,105 @@ class TestSalidaDeVoz(unittest.TestCase):
                          ["Salida predeterminada", "Altavoces",
                           "Salida vieja"])
         self.assertEqual(cho.GetStringSelection(), "Salida vieja")
+
+    def test_la_lista_nace_con_la_predeterminada_y_la_guardada(self):
+        dialogo = self._dialogo({"salida_voz": "Salida vieja"})
+        cho = dialogo.pagina_voz.cho_salida_voz
+        self.assertEqual([cho.GetString(i) for i in range(cho.GetCount())],
+                         ["Salida predeterminada", "Salida vieja"])
+        self.assertEqual(cho.GetStringSelection(), "Salida vieja")
+        self.hilo.start.assert_called_once_with()
+        self.assertIn("target", self.destino)
+
+    def test_completar_conserva_lo_elegido_en_cada_caso(self):
+        casos = (
+            ({"salida_voz": "Salida vieja"}, ["Altavoces"],
+             ["Salida predeterminada", "Altavoces", "Salida vieja"],
+             "Salida vieja"),
+            ({"salida_voz": "Salida vieja"}, ["Salida vieja", "Altavoces"],
+             ["Salida predeterminada", "Salida vieja", "Altavoces"],
+             "Salida vieja"),
+            ({"salida_voz": "Altavoces"}, ["Altavoces", "Auriculares"],
+             ["Salida predeterminada", "Altavoces", "Auriculares"],
+             "Altavoces"),
+            ({}, ["Altavoces"],
+             ["Salida predeterminada", "Altavoces"],
+             "Salida predeterminada"),
+        )
+        for configuracion, salidas, esperadas, elegida in casos:
+            with self.subTest(configuracion=configuracion, salidas=salidas):
+                dialogo = self._dialogo(configuracion)
+                self._completar(salidas)
+                cho = dialogo.pagina_voz.cho_salida_voz
+                self.assertEqual(
+                    [cho.GetString(i) for i in range(cho.GetCount())],
+                    esperadas)
+                self.assertEqual(cho.GetStringSelection(), elegida)
+
+    def test_elegir_otra_entre_medio_se_conserva(self):
+        dialogo = self._dialogo({"salida_voz": "Salida vieja"})
+        cho = dialogo.pagina_voz.cho_salida_voz
+        cho.SetSelection(0)
+        self._completar(["Altavoces"])
+        self.assertEqual(cho.GetValue(), "")
+        self.assertEqual(cho.GetStringSelection(), "Salida predeterminada")
+
+    def test_guardar_antes_de_completar_guarda_lo_que_se_ve(self):
+        for configuracion, esperado in (
+                ({"salida_voz": "Salida vieja"}, "Salida vieja"),
+                ({}, "")):
+            with self.subTest(configuracion=configuracion):
+                dialogo = self._dialogo(configuracion)
+                with mock.patch.object(gui_preferencias._snd, "reproducir"), \
+                        mock.patch.object(
+                            preferencias_transmision, "anunciar"), \
+                        mock.patch.object(dialogo, "EndModal"):
+                    dialogo._on_guardar(None)
+                self.assertEqual(dialogo._config["salida_voz"], esperado)
+                parser = config._mk_parser()
+                parser.read(Path(self.tmp.name) / "config.ini",
+                            encoding="utf-8")
+                self.assertEqual(parser.get("voz", "salida"), esperado)
+
+    def test_pagina_destruida_ignora_las_salidas(self):
+        dialogo = self._dialogo({})
+        destruir(dialogo)
+        with mock.patch.object(preferencias_voz, "anunciar") as anunciar:
+            self._completar(["Altavoces"])
+        anunciar.assert_not_called()
+
+    def test_fallo_al_listar_se_registra_y_la_lista_queda_igual(self):
+        dialogo = self._dialogo({"salida_voz": "Salida vieja"})
+        with mock.patch.object(reproductor_pcm, "listar_salidas",
+                               side_effect=RuntimeError("sin audio")), \
+                mock.patch.object(preferencias_voz.logger,
+                                  "warning") as registro, \
+                mock.patch.object(preferencias_voz.wx,
+                                  "CallAfter") as despues:
+            self.destino["target"]()
+        registro.assert_called_once()
+        despues.assert_not_called()
+        cho = dialogo.pagina_voz.cho_salida_voz
+        self.assertEqual([cho.GetString(i) for i in range(cho.GetCount())],
+                         ["Salida predeterminada", "Salida vieja"])
+
+    def test_completar_no_mueve_el_foco_ni_anuncia_ni_suena(self):
+        dialogo = self._dialogo({})
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        cho = dialogo.pagina_voz.cho_salida_voz
+        cho.SetFocus()
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), cho)
+        with mock.patch.object(preferencias_voz, "anunciar") as anunciar, \
+                mock.patch.object(
+                    preferencias_voz, "anunciar_con_sonido") as sonido, \
+                mock.patch("guyrapu.voice.sound_player.reproducir") as sonar:
+            self._completar(["Altavoces"])
+        self.assertIs(wx.Window.FindFocus(), cho)
+        anunciar.assert_not_called()
+        sonido.assert_not_called()
+        sonar.assert_not_called()
 
     def test_los_ajustes_son_deslizadores_y_guardan_lo_movido(self):
         dialogo = self._dialogo({}, ["Altavoces"])
@@ -130,7 +309,6 @@ class TestSalidaDeVoz(unittest.TestCase):
             control.x - (etiqueta.GetPosition().x
                          + etiqueta.GetSize().width),
             dialogo.pagina_voz.cho_motor.FromDIP(16))
-
 
 
 if __name__ == "__main__":

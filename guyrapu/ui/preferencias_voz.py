@@ -11,16 +11,21 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core import config as cfg
+from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.youtube import credenciales
-from guyrapu.ui import aviso_motor, formulario, opciones_musica, voces_ventana
+from guyrapu.ui import (aviso_motor, formulario, opciones_musica,
+                        preferencias_comun, voces_ventana)
 from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.gui import _T, _tc, anunciar, anunciar_con_sonido
-from guyrapu.ui.preferencias_comun import crear_panel, fila_label
+from guyrapu.ui.preferencias_comun import (EleccionTexto, crear_panel,
+                                           fila_label)
 from guyrapu.ui.preferencias_voz_eleven import BloqueElevenLabs
 from guyrapu.ui.preferencias_voz_secundaria import (
     BloqueVozSecundaria, _porcentaje_de_volumen)
 from guyrapu.ui.prueba_voz import PruebaVoz
+
+logger = diagnostico.obtener_logger(__name__)
 
 _SIN_CLAVE_ELEVEN = N_("(comprueba la clave)")
 _NO_HAY_VOCES = N_("(no hay voces instaladas: usa Administrar voces)")
@@ -44,7 +49,7 @@ class PaginaVoz:
         motor_guardado = self._config.get("motor", proveedores.PREDETERMINADO)
         self._motor_idx = (motores.MOTORES.index(motor_guardado)
                            if motor_guardado in motores.MOTORES else 0)
-        es_eleven = motores.MOTORES[self._motor_idx] == "elevenlabs"
+        es_eleven = proveedores.es_de_nube(motores.MOTORES[self._motor_idx])
 
         self._crear_motor(p, vs)
         self._eleven = BloqueElevenLabs(
@@ -103,17 +108,17 @@ class PaginaVoz:
             # Nunca se va a la red en el hilo de la interfaz: la lista queda
             # vacía hasta que se compruebe la clave.
             self._voces = []
-            vacio_voz = _SIN_CLAVE_ELEVEN
         elif self._aviso.texto:
             self._voces = []
             vacio_voz = aviso_motor.NO_DISPONIBLE
         else:
             self._voces = motores.listar_voces(motores.MOTORES[self._motor_idx])
             vacio_voz = _NO_HAY_VOCES
-        self.cho_voz = wx.Choice(p, choices=self._voces or [vacio_voz],
-                                  name=_("Voz principal"))
+        self.cho_voz = wx.Choice(p, name=_("Voz principal"))
         _tc(self.cho_voz)
-        self._cargar_voces(self.cho_voz, self._config.get("voz"), vacio=vacio_voz)
+        if not es_eleven:
+            self._cargar_voces(self.cho_voz, self._config.get("voz"),
+                               vacio=vacio_voz)
         formulario.agregar_fila(vs, rotulo, self.cho_voz)
         self.btn_voces = wx.Button(p, label=_("Admi&nistrar voces…"), name=_("Administrar voces…"))
         self.btn_voces.Bind(wx.EVT_BUTTON, lambda _e: voces_ventana.abrir(
@@ -123,22 +128,45 @@ class PaginaVoz:
         self._crear_salida(p, vs)
 
     def _crear_salida(self, p, vs):
-        from guyrapu.voice import reproductor_pcm
-
         guardada = str(self._config.get("salida_voz", "") or "")
-        encontradas = [(nombre, nombre)
-                       for nombre in reproductor_pcm.listar_salidas()]
-        etiquetas, identificadores, seleccion = opciones_musica.opciones_salida(
-            guardada, guardada, encontradas)
-        self._salidas_voz = identificadores
+        etiquetas, identificadores, _seleccion = (
+            opciones_musica.opciones_salida(guardada, guardada, ()))
         rotulo = fila_label(
             p, _("Salida de audio de la voz (P&honon y Piper):"))
-        self.cho_salida_voz = wx.Choice(
-            p, choices=etiquetas,
+        self.cho_salida_voz = EleccionTexto(
+            p, list(zip(identificadores, etiquetas)),
             name=_("Salida de audio de la voz (Phonon y Piper)"))
-        self.cho_salida_voz.SetSelection(seleccion)
+        self.cho_salida_voz.SetValue(guardada)
         _tc(self.cho_salida_voz)
         formulario.agregar_fila(vs, rotulo, self.cho_salida_voz)
+        self._buscar_salidas()
+
+    def _buscar_salidas(self):
+        # Importar sounddevice tarda y listar consulta el sistema: va aparte.
+        def consultar():
+            try:
+                from guyrapu.voice import reproductor_pcm
+                salidas = reproductor_pcm.listar_salidas()
+            except Exception as exc:
+                logger.warning(
+                    "Voz: no se pudieron listar las salidas de audio: %s",
+                    exc)
+                return
+            wx.CallAfter(self._salidas_encontradas, salidas)
+
+        diagnostico.crear_hilo(consultar, "SalidasVozPrefs").start()
+
+    def _salidas_encontradas(self, salidas):
+        if not self._ventana:   # el diálogo pudo cerrarse mientras se listaba
+            return
+        elegida_id = self.cho_salida_voz.GetValue() or ""
+        elegida_nombre = self.cho_salida_voz.GetStringSelection()
+        encontradas = [(nombre, nombre) for nombre in salidas or ()]
+        etiquetas, identificadores, _seleccion = (
+            opciones_musica.opciones_salida(
+                elegida_id, elegida_nombre, encontradas))
+        self.cho_salida_voz.fijar_opciones(
+            list(zip(identificadores, etiquetas)))
 
     def _crear_ajustes(self, p, vs):
         from guyrapu.voice import escala_voz
@@ -199,11 +227,11 @@ class PaginaVoz:
         from guyrapu.voice import escala_voz
 
         if self._voces:
-            choice.SetItems(self._voces)
+            preferencias_comun.llenar_lista(choice, self._voces)
             idx = escala_voz.resolver_voz(guardada, self._voces)
             choice.SetSelection(0 if idx is None else idx)
         else:
-            choice.SetItems([_(vacio)])
+            preferencias_comun.llenar_lista(choice, [_(vacio)])
             choice.SetSelection(0)
 
     def _motor_elegido(self) -> str:
@@ -219,10 +247,11 @@ class PaginaVoz:
         # valor del combinado al recorrerlo. Con ElevenLabs, además, se ocultan
         # o muestran sus controles y se comprueba la clave en segundo plano.
         from guyrapu.voice import motores
+        from guyrapu.voice import proveedores
 
         motor = self._motor_elegido()
         self._aviso.actualizar(motor, anunciar=True)
-        if motor == "elevenlabs":
+        if proveedores.es_de_nube(motor):
             self._mostrar_controles_eleven(True)
             self._eleven.preparar_voces()
             return
@@ -238,13 +267,14 @@ class PaginaVoz:
 
     def _on_probar_voz(self, event) -> None:
         from guyrapu.voice import motores
+        from guyrapu.voice import proveedores
 
         motor = self._motor_elegido()
         motivo = motores.motivo_no_disponible(motor)
         if motivo:
             anunciar_con_sonido(motivo, "aviso")
             return
-        if motor == "elevenlabs":
+        if proveedores.es_de_nube(motor):
             self._probar_voz_elevenlabs()
             return
         self._prueba.probar_motor(
@@ -261,7 +291,7 @@ class PaginaVoz:
             self.sp_velocidad.GetValue(), self.sp_volumen.GetValue())
 
     def _probar_voz_secundaria(self) -> None:
-        from guyrapu.voice import escala_voz, motores
+        from guyrapu.voice import escala_voz, motores, proveedores
 
         motor = self._voz_secundaria.motor_efectivo()
         motivo = motores.motivo_no_disponible(motor)
@@ -269,7 +299,7 @@ class PaginaVoz:
             anunciar_con_sonido(motivo, "aviso")
             return
         voz, velocidad, volumen = self._voz_secundaria.datos_de_prueba()
-        if motor == "elevenlabs":
+        if proveedores.es_de_nube(motor):
             if not self._voces:
                 anunciar(_("Primero comprueba la clave."))
                 return
@@ -321,9 +351,7 @@ class PaginaVoz:
     def _guardar_ajustes_voz(self, fijar, en_memoria):
         self._cerrar_motor_prueba()
         from guyrapu.voice import escala_voz
-        elegida = self.cho_salida_voz.GetSelection()
-        nombre_salida = (self._salidas_voz[elegida]
-                         if 0 <= elegida < len(self._salidas_voz) else "")
+        nombre_salida = self.cho_salida_voz.GetValue() or ""
         fijar("voz", "salida", cfg.codificar_texto_ini(nombre_salida))
         en_memoria["salida_voz"] = nombre_salida
         velocidad = escala_voz.ajustar_velocidad(self.sp_velocidad.GetValue(), 0)

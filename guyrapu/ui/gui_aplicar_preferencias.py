@@ -96,11 +96,13 @@ def fuentes_del_momento(frame, entrada):
     if entrada.fuente == ajuste.FUENTE_MODELOS_IA:
         actuales = ajustes_ia.leer(paths.config_ini())
         return fuentes_ia.modelos(actuales.proveedor, actuales.solo_gratis)
-    from guyrapu.voice import motores
+    from guyrapu.voice import motores, proveedores
     if entrada.fuente == catalogo_ajustes.FUENTE_MOTORES_PRINCIPAL:
-        return [m for m in motores.MOTORES if m != "elevenlabs"]
+        return [m for m in motores.MOTORES
+                if not proveedores.es_de_nube(m)]
     if entrada.fuente == catalogo_ajustes.FUENTE_MOTORES_SECUNDARIA:
-        return [""] + [m for m in motores.MOTORES if m != "elevenlabs"]
+        return [""] + [m for m in motores.MOTORES
+                       if not proveedores.es_de_nube(m)]
     voces = list(getattr(frame, "_voces_menu", []))
     if entrada.fuente == catalogo_ajustes.FUENTE_VOCES_PRINCIPAL:
         return voces

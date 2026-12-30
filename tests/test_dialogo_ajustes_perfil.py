@@ -13,7 +13,9 @@ from guyrapu.core.idioma import _
 from guyrapu.obs import ajustes_perfil
 from guyrapu.obs import textos_perfil
 from guyrapu.ui import formulario, paleta, tema
+from guyrapu.ui import dialogo_ajustes_perfil
 from guyrapu.ui.dialogo_ajustes_perfil import DialogoAjustesPerfil
+from guyrapu.ui.preferencias_comun import EleccionTexto
 
 
 def de_prueba(**cambios):
@@ -34,6 +36,19 @@ class BaseDialogo(unittest.TestCase):
 
 
 class TestIdaYVuelta(BaseDialogo):
+
+    def test_las_listas_usan_eleccion_texto_y_no_queda_la_copia(self):
+        dialogo = self._dialogo()
+        self.assertFalse(hasattr(dialogo_ajustes_perfil, "_Eleccion"))
+        for nombre in ("cho_lienzo", "cho_salida", "cho_fps",
+                       "cho_codificador", "cho_preset", "cho_formato",
+                       "cho_calidad", "cho_bitrate_audio", "cho_muestreo",
+                       "cho_canales", "cho_monitoreo"):
+            with self.subTest(nombre=nombre):
+                self.assertIsInstance(getattr(dialogo, nombre),
+                                      EleccionTexto)
+        self.assertIsInstance(dialogo.cho_fps.GetValue(), int)
+        self.assertIsInstance(dialogo.cho_lienzo.GetValue(), tuple)
 
     def test_devuelve_los_diez_y_siete_ajustes_sin_perder_ninguno(self):
         ajustes = de_prueba(
