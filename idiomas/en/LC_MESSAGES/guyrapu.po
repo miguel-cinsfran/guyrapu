@@ -22656,3 +22656,182 @@ msgid_plural "Lo usan {n} elementos de Interacción, que dejan de mostrarlo."
 msgstr[0] "Used by one Interaction element, which will stop showing it."
 msgstr[1] "Used by {n} Interaction elements, which will stop showing them."
 
+#: guyrapu/mcp/interaccion_mcp.py
+msgid ""
+"List the Interaction of Guyrapu: commands, alerts, automatic messages, "
+"polls and goals. Without type, the count of each and the media and styles "
+"that can be used. With type, every item with all its fields and the values "
+"each field accepts."
+msgstr ""
+"List the Interaction of Guyrapu: commands, alerts, automatic messages, "
+"polls and goals. Without type, the count of each and the media and styles "
+"that can be used. With type, every item with all its fields and the values "
+"each field accepts."
+
+#: guyrapu/mcp/interaccion_mcp.py
+msgid ""
+"Create or change a command, alert, automatic message, poll or goal, with "
+"the same checks as the Interaction window. Without an item with that name "
+"it is created; with it, only the fields given change. A command or alert "
+"whose destination is chat or both writes in public to the live chat. A new "
+"automatic message starts paused unless active is true. The user hears the "
+"change. Read interaction_list first for the fields and their values."
+msgstr ""
+"Create or change a command, alert, automatic message, poll or goal, with "
+"the same checks as the Interaction window. Without an item with that name "
+"it is created; with it, only the fields given change. A command or alert "
+"whose destination is chat or both writes in public to the live chat. A new "
+"automatic message starts paused unless active is true. The user hears the "
+"change. Read interaction_list first for the fields and their values."
+
+#: guyrapu/mcp/interaccion_mcp.py
+msgid ""
+"Remove a command, alert, automatic message, poll or goal by its name, with "
+"the same checks as the Interaction window. Special commands cannot be "
+"removed. The user hears it. Read interaction_list first."
+msgstr ""
+"Remove a command, alert, automatic message, poll or goal by its name, with "
+"the same checks as the Interaction window. Special commands cannot be "
+"removed. The user hears it. Read interaction_list first."
+
+#: guyrapu/mcp/interaccion_mcp.py
+msgid "The Interaction window is open. Close it before changing anything."
+msgstr "The Interaction window is open. Close it before changing anything."
+
+#: guyrapu/mcp/interaccion_mcp.py
+#, python-brace-format
+msgid "There is no type named {tipo}. The types are: {tipos}."
+msgstr "There is no type named {tipo}. The types are: {tipos}."
+
+#: guyrapu/mcp/interaccion_mcp.py
+#, python-brace-format
+msgid "There is no {tipo} named {nombre}."
+msgstr "There is no {tipo} named {nombre}."
+
+#: guyrapu/mcp/interaccion_mcp.py
+msgid "The fields argument must be an object."
+msgstr "The fields argument must be an object."
+
+#: guyrapu/mcp/interaccion_mcp.py
+#, python-brace-format
+msgid "Unknown field {campo} for {tipo}. The fields are: {campos}."
+msgstr "Unknown field {campo} for {tipo}. The fields are: {campos}."
+
+#: guyrapu/mcp/interaccion_mcp.py
+#, python-brace-format
+msgid "The field {campo} must be at least {minimo}."
+msgstr "The field {campo} must be at least {minimo}."
+
+#: guyrapu/mcp/interaccion_mcp.py
+#, python-brace-format
+msgid "The field {campo} must be at most {maximo}."
+msgstr "The field {campo} must be at most {maximo}."
+
+#: guyrapu/mcp/interaccion_mcp.py
+msgid "The new automatic message is paused. Set active to true to turn it on."
+msgstr "The new automatic message is paused. Set active to true to turn it on."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid ""
+"The special command {nombre} cannot change listed: its window hides that "
+"option."
+msgstr ""
+"The special command {nombre} cannot change listed: its window hides that "
+"option."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "The field {campo} must be {esperado}."
+msgstr "The field {campo} must be {esperado}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "The field {campo} must be one of: {valores}."
+msgstr "The field {campo} must be one of: {valores}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "There is no media named {valor}. The media are: {valores}."
+msgstr "There is no media named {valor}. The media are: {valores}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "There is no style named {valor}. The styles are: {valores}."
+msgstr "There is no style named {valor}. The styles are: {valores}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} agregó el comando {nombre}."
+msgstr "{aplicacion} added the command {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} cambió el comando {nombre}."
+msgstr "{aplicacion} changed the command {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} eliminó el comando {nombre}."
+msgstr "{aplicacion} removed the command {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} agregó la alerta {nombre}."
+msgstr "{aplicacion} added the alert {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} cambió la alerta {nombre}."
+msgstr "{aplicacion} changed the alert {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} eliminó la alerta {nombre}."
+msgstr "{aplicacion} removed the alert {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} agregó el mensaje automático {nombre}."
+msgstr "{aplicacion} added the automatic message {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} cambió el mensaje automático {nombre}."
+msgstr "{aplicacion} changed the automatic message {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} eliminó el mensaje automático {nombre}."
+msgstr "{aplicacion} removed the automatic message {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} agregó la encuesta {nombre}."
+msgstr "{aplicacion} added the poll {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} cambió la encuesta {nombre}."
+msgstr "{aplicacion} changed the poll {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} eliminó la encuesta {nombre}."
+msgstr "{aplicacion} removed the poll {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} agregó la meta {nombre}."
+msgstr "{aplicacion} added the goal {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} cambió la meta {nombre}."
+msgstr "{aplicacion} changed the goal {nombre}."
+
+#: guyrapu/mcp/interaccion_tipos.py
+#, python-brace-format
+msgid "{aplicacion} eliminó la meta {nombre}."
+msgstr "{aplicacion} removed the goal {nombre}."
+

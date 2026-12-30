@@ -22,6 +22,7 @@ from guyrapu.mcp import atender
 from guyrapu.mcp import herramientas
 from guyrapu.mcp import puerta
 from guyrapu.mcp.canal import Canal
+from guyrapu.ui import comando_interaccion
 from guyrapu.ui.accesibilidad import anunciar_con_sonido
 from guyrapu.voice import sound_player as _snd
 
@@ -132,6 +133,10 @@ def _leer_musica(frame):
     return frame._musica
 
 
+def _recargar_programador(frame):
+    comando_interaccion.recargar_programador(frame)
+
+
 def _respuesta_de_espera(texto):
     return {"ok": False, "parts": [{"text": texto}]}
 
@@ -152,6 +157,8 @@ def _atender(pedido, plazo, frame=None):
             "hay_clave_ia": _hay_clave_ia,
             "estado_sesion": partial(_estado_sesion, frame),
             "musica": partial(_leer_musica, frame),
+            "interaccion_abierta": comando_interaccion.abierta,
+            "recargar_programador": partial(_recargar_programador, frame),
         },
         solo_mirar=config_mcp.solo_mirar,
         plazo=plazo,

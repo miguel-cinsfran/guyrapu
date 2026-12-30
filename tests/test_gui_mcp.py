@@ -18,6 +18,7 @@ import wx
 from guyrapu.core import paths
 from guyrapu.mcp import puerta
 from guyrapu.player import reproductor
+from guyrapu.ui import comando_interaccion
 from guyrapu.ui import encuadre_camara
 from guyrapu.ui import gui
 from guyrapu.ui import gui_aplicar_preferencias
@@ -396,6 +397,30 @@ class TestGuiMcp(unittest.TestCase):
         self.assertTrue(callable(capturado["aplicar_ajuste"]))
         self.assertTrue(callable(capturado["leer_ajuste"]))
         self.assertIs(capturado["preferencias_abiertas"](), False)
+
+    def test_el_contexto_lleva_la_ventana_de_interaccion_y_su_recarga(self):
+        frame = SimpleNamespace(programador=mock.Mock())
+        capturado = {}
+
+        def falso(_pedido, contexto, **_opciones):
+            capturado.update(contexto)
+            return {"ok": True, "parts": [{"text": "listo"}]}
+
+        with mock.patch.object(gui_mcp.atender, "atender", falso), \
+                mock.patch.object(comando_interaccion, "abierta",
+                                  return_value=True):
+            gui_mcp._atender(
+                {"tool": "interaction_list", "arguments": {}},
+                time.monotonic() + 5, frame)
+        self.assertIs(capturado["interaccion_abierta"](), True)
+        with mock.patch.object(comando_interaccion.programados, "cargar",
+                               return_value=[{"nombre": "a"}]) as cargar, \
+                mock.patch.object(comando_interaccion.paths,
+                                  "mensajes_programados",
+                                  return_value="ruta"):
+            capturado["recargar_programador"]()
+        cargar.assert_called_once_with("ruta")
+        frame.programador.recargar.assert_called_once_with([{"nombre": "a"}])
 
     def test_p3_settings_set_cambia_la_fuente_como_guardar(self):
         frame = self._ventana()

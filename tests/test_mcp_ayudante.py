@@ -109,6 +109,7 @@ class TestAyudante(unittest.TestCase):
             "audio_filters_set",
             "camera_background_get", "camera_background_set",
             "music_get", "music_set",
+            "interaction_list", "interaction_set", "interaction_remove",
             "chat_design_preview", "chat_design_list", "chat_design_create",
             "chat_design_set", "chat_design_rename", "chat_design_remove"])
         for herramienta in lista.tools:
@@ -122,6 +123,7 @@ class TestAyudante(unittest.TestCase):
                                     "settings_set", "audio_set",
                                     "audio_filters_set",
                                      "camera_background_set", "music_set",
+                                     "interaction_set",
                                      "chat_design_preview",
                                      "chat_design_create",
                                      "chat_design_set",
@@ -131,6 +133,7 @@ class TestAyudante(unittest.TestCase):
                 continue
             if herramienta.name in ("scene_arrangement_remove",
                                     "scene_remove", "source_remove",
+                                    "interaction_remove",
                                     "chat_design_remove"):
                 self.assertIs(herramienta.annotations.read_only_hint, False)
                 self.assertIs(herramienta.annotations.destructive_hint, True)
