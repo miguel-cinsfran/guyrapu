@@ -85,7 +85,7 @@ _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
         ("mostrar_botones_reproductor", "true"),
         ("cache_video_mb", "1024"),
         ("mostrar_metadatos", "true"),
-        ("barra_de_menus_fija", "true"),
+        ("barra_de_menus_fija", "false"),
         ("confirmar_salida", "true"),
         ("sonido_inicio", "true"),
         ("idioma", "windows"),
