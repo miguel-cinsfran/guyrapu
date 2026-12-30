@@ -1814,6 +1814,25 @@ class TestReutilizacionDeVentana(unittest.TestCase):
         self.assertIn("cerrar_ventana", operaciones[:segundo_menu])
         self.assertIn("ventanas reutilizadas: 1", lineas)
 
+    def test_sin_primer_plano_se_cierra_la_reutilizada_y_se_abre_otra(self):
+        entradas = [self._entrada(nombre) for nombre in (
+            "preferencias_interfaz", "preferencias_guy")]
+        banco = BancoRecorrido()
+        with (
+            mock.patch.object(banco, "al_frente", side_effect=[
+                True, True, False, True, True]),
+            mock.patch.object(
+                ventana_abierta.foco_ventanas, "describir_primer_plano",
+                return_value={"proceso": "otro.exe", "titulo": "Otra"}),
+        ):
+            _banco, lineas, vistas = self._recorrer(entradas, banco=banco)
+        self.assertEqual(vistas, ["Interfaz", "Guy"])
+        self.assertEqual(
+            [op for op, _extra in banco.pedidos
+             if op in ("menu_click", "cerrar_ventana")],
+            ["menu_click", "cerrar_ventana"] * 2)
+        self.assertIn("ventanas reutilizadas: 0", lineas)
+
     def test_la_segunda_lectura_abre_la_ventana_de_nuevo(self):
         entradas = [self._entrada(nombre) for nombre in (
             "preferencias_interfaz", "preferencias_guy")]
