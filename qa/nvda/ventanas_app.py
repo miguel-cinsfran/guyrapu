@@ -11,18 +11,15 @@ ventana es agregar una entrada.
 from __future__ import annotations
 
 from guyrapu.ai import ventana_ia
-from guyrapu.core import categorias_preferencias
 from guyrapu.core.eventos_sonido import CATALOGO, FAMILIAS, NOMBRES
 from guyrapu.core.idioma import _
 from guyrapu.downloads.opciones_formato import (
     FORMATOS, etiquetas_de_calidad)
 from qa.nvda import dobles_aplicaciones_ia, ventanas_principal
+from qa.nvda.ventanas_esperas import (PAGINAS as PAGINAS_PREFERENCIAS,
+                                      VENTANAS as VENTANAS_ESPERA)
 from qa.nvda.ventanas_principal import VENTANAS as VENTANAS_PRINCIPAL
 from guyrapu.ui.busqueda_lista import buscar_prefijo
-
-# Los nombres de las categorías de Preferencias, en el orden de la app.
-PAGINAS_PREFERENCIAS = tuple(
-    _(nombre) for nombre in categorias_preferencias.CATEGORIAS)
 
 ventanas_principal.ESTADOS.update(dobles_aplicaciones_ia.ESTADOS)
 
@@ -385,5 +382,6 @@ VENTANAS = (
         # El informe trae la hora del momento y el entorno de la PC.
         "valor_variable": ["Informe de Guyrapu:"],
     },
+    *VENTANAS_ESPERA,
     *VENTANAS_PRINCIPAL,
 )

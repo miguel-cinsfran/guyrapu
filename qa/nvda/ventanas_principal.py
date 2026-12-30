@@ -15,6 +15,7 @@ from contextlib import ExitStack
 
 from unittest import mock
 
+from qa.nvda import dobles_esperas
 from qa.nvda.cuentas_falsas import (
     CHAT_ID, CUENTA_TIKTOK, ESCRITOR_FALSO, ClienteFalso, EdgeFalso)
 from qa.nvda.estados_paneles import (
@@ -204,6 +205,7 @@ ESTADOS = {
     **ESTADOS_PANELES,
     **ESTADOS_AYUDA,
     **ESTADOS_CHAT,
+    **dobles_esperas.ESTADOS,
 }
 
 

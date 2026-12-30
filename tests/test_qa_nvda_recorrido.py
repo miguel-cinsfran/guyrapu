@@ -756,6 +756,66 @@ class TestPadreEnTranscripcion(unittest.TestCase):
         self.assertNotIn("Paquetes de voces", con_padre)
 
 
+class TestSonidosVariables(unittest.TestCase):
+    """Los eventos que la entrada declara variables no llegan a la transcripción."""
+
+    def _conducir(self, nombre, sonidos_por_paso, variables=None):
+        with tempfile.TemporaryDirectory() as base:
+            ruta = Path(base) / "sonidos.txt"
+            cliente = ClienteFalso(["Uno", "Dos"])
+            paso_original = cliente.paso
+            veces = [0]
+
+            def con_sonidos(tecla, silencio_ms=400, tope_ms=10000):
+                indice = min(veces[0], len(sonidos_por_paso) - 1)
+                with open(ruta, "a", encoding="utf-8") as archivo:
+                    for sonido in sonidos_por_paso[indice]:
+                        archivo.write(sonido + "\n")
+                veces[0] += 1
+                return paso_original(tecla, silencio_ms, tope_ms)
+
+            cliente.paso = con_sonidos
+            datos_ventana = {
+                "nombre": nombre, "titulo": "Prueba", "pid": 7,
+                "primero": "Uno", "acciones": [],
+            }
+            if variables is not None:
+                datos_ventana["sonidos_variables"] = list(variables)
+            with mock.patch.dict(os.environ,
+                                 {recorrido.VAR_SONIDOS: str(ruta)}):
+                return recorrido.conducir(cliente, datos_ventana,
+                                          dormir=_sin_dormir)
+
+    def test_un_sonido_declarado_variable_no_llega_y_uno_comun_si(self):
+        pasos = self._conducir(
+            "prueba", [["espera", "listo"], ["ia_analizando", "listo"]],
+            variables=["espera", "ia_analizando"])
+        self.assertTrue(all(paso["sonidos"] == ["listo"]
+                            for paso in pasos["pasos"]))
+        pasos = self._conducir(
+            "prueba", [["espera", "listo"], ["ia_analizando", "listo"]])
+        self.assertTrue(all("espera" in paso["sonidos"]
+                            or "ia_analizando" in paso["sonidos"]
+                            for paso in pasos["pasos"]))
+
+    def test_la_entrada_de_espera_filtra_aunque_conducir_no_reciba_la_lista(
+            self):
+        pasos = self._conducir(
+            "espera_ia", [["espera", "ia_analizando", "listo"]])
+        self.assertTrue(all(paso["sonidos"] == ["listo"]
+                            for paso in pasos["pasos"]))
+
+    def test_dos_lecturas_con_espera_de_distinta_cantidad_quedan_iguales(self):
+        primera = self._conducir(
+            "prueba", [["espera"], ["espera", "listo"]],
+            variables=["espera"])
+        segunda = self._conducir(
+            "prueba", [["espera", "espera"], ["espera", "listo"]],
+            variables=["espera"])
+        self.assertEqual([paso["sonidos"] for paso in primera["pasos"]],
+                         [paso["sonidos"] for paso in segunda["pasos"]])
+
+
 class TestPidDeLaVentana(unittest.TestCase):
 
     GUION = """import os

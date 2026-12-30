@@ -40,9 +40,10 @@ class InstrumentoRoto(RuntimeError):
 class Sonidos:
     """Los sonidos nuevos del archivo que escribe la sonda del carril."""
 
-    def __init__(self, ruta):
+    def __init__(self, ruta, variables=()):
         self._ruta = Path(ruta) if ruta else None
         self._pos = 0
+        self._variables = frozenset(variables or ())
 
     def nuevos(self):
         if not self._ruta:
@@ -54,7 +55,8 @@ class Sonidos:
                 self._pos = archivo.tell()
         except OSError:
             return []
-        return [linea.strip() for linea in lineas if linea.strip()]
+        return [linea.strip() for linea in lineas
+                if linea.strip() and linea.strip() not in self._variables]
 
 
 def _comprobar_primer_plano(cliente, pid) -> None:
@@ -246,12 +248,28 @@ def _esperar_silencio(cliente, dormir, intervalo_s=INTERVALO_SILENCIO_S,
                 return
 
 
+def _sonidos_variables(ventana) -> tuple:
+    """Los eventos que la entrada pide no anotar en la transcripción."""
+    if "sonidos_variables" in ventana:
+        return tuple(ventana.get("sonidos_variables") or ())
+    nombre = ventana.get("nombre")
+    if not nombre:
+        return ()
+    from qa.nvda import ventanas_app
+
+    for entrada in ventanas_app.VENTANAS:
+        if entrada.get("nombre") == nombre:
+            return tuple(entrada.get("sonidos_variables") or ())
+    return ()
+
+
 def conducir(cliente, ventana, tope=TOPE_PASOS, tope_foco_s=20.0,
              dormir=time.sleep) -> dict:
     """La ida, la vuelta y las acciones de una ventana ya abierta."""
     _validar_acciones(ventana)
     pid = int(ventana["pid"])
-    lector = Sonidos(os.environ.get(VAR_SONIDOS))
+    lector = Sonidos(os.environ.get(VAR_SONIDOS),
+                     _sonidos_variables(ventana))
     lector.nuevos()
     _esperar_silencio(cliente, dormir)
     pasos = _pasos_de_pagina(cliente, ventana, pid, tope, lector)
