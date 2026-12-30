@@ -8,10 +8,7 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios, vista
-from guyrapu.ui import banda, tema, temporizador
-from guyrapu.ui.accesibilidad import nombre_accesible
-from guyrapu.ui.skin import iconos_fila, lienzo
-from guyrapu.ui.tema import _T
+from guyrapu.ui import banda, boton_mando, tema, temporizador
 
 ANTERIOR = N_("Canción anterior")
 REPRODUCIR = N_("Reproducir o pausar")
@@ -47,82 +44,6 @@ def textos(estado, tiempo_ms):
     return titulo, detalle, avance
 
 
-def _dibujar_simbolo(dc, gc, simbolo, x, y, lado, color):
-    if simbolo in ("play", "pause"):
-        dc.DrawBitmap(iconos_fila.icono(simbolo, color, lado), x, y, True)
-        return
-    gc.SetPen(wx.TRANSPARENT_PEN)
-    gc.SetBrush(wx.Brush(color))
-    ancho = lado * 0.9
-    margen = (lado - ancho) / 2
-    for indice in range(2):
-        x0 = x + margen + indice * ancho * 0.5
-        if simbolo == "anterior":
-            puntos = ((x0 + ancho * 0.5, y + lado * 0.2),
-                      (x0, y + lado * 0.5),
-                      (x0 + ancho * 0.5, y + lado * 0.8))
-        else:
-            puntos = ((x0, y + lado * 0.2),
-                      (x0 + ancho * 0.5, y + lado * 0.5),
-                      (x0, y + lado * 0.8))
-        ruta = gc.CreatePath()
-        ruta.MoveToPoint(*puntos[0])
-        ruta.AddLineToPoint(*puntos[1])
-        ruta.AddLineToPoint(*puntos[2])
-        ruta.CloseSubpath()
-        gc.FillPath(ruta)
-
-
-class _BotonMando(wx.Button):
-    """Mando redondo con símbolo; en alto contraste queda el botón nativo."""
-
-    def __init__(self, padre, nombre, simbolo, centro=False):
-        super().__init__(padre, label=nombre, name=nombre)
-        self.simbolo = simbolo
-        self._simbolo = simbolo
-        self._centro = centro
-        self._medido = True
-        self._vestido = True
-        nombre_accesible(self, nombre)
-        if tema.ALTO_CONTRASTE:
-            return
-        self.SetBackgroundStyle(wx.BG_STYLE_PAINT)
-        lienzo.lienzo(self, self._pintar)
-        lienzo.al_cambiar(self, *lienzo.RATON, *lienzo.FOCO)
-
-    def poner_simbolo(self, simbolo):
-        if simbolo == self._simbolo:
-            return
-        self.simbolo = self._simbolo = simbolo
-        if not tema.ALTO_CONTRASTE:
-            self.Refresh(False)
-
-    def _pintar(self, dc, gc, tamano):
-        diametro = min(tamano.x, tamano.y)
-        relleno = None
-        if self._centro:
-            relleno = _T.rail_t
-        elif self.GetScreenRect().Contains(wx.GetMousePosition()):
-            relleno = _T.rail_on
-        if relleno is not None:
-            gc.SetPen(wx.TRANSPARENT_PEN)
-            gc.SetBrush(wx.Brush(relleno))
-            gc.DrawEllipse(0, 0, diametro, diametro)
-        color = _T.rail if self._centro else _T.rail_t
-        lado = self.FromDIP(20)
-        _dibujar_simbolo(
-            dc, gc, self._simbolo, (tamano.x - lado) // 2,
-            (tamano.y - lado) // 2, lado, color)
-        if self.HasFocus():
-            grosor = self.FromDIP(2)
-            anillo = _T.accent if self._centro else _T.rail_t
-            gc.SetBrush(wx.TRANSPARENT_BRUSH)
-            gc.SetPen(gc.CreatePen(
-                wx.GraphicsPenInfo(anillo).Width(grosor)))
-            gc.DrawEllipse(grosor / 2, grosor / 2,
-                           tamano.x - grosor, tamano.y - grosor)
-
-
 class BandaMusica(banda.Banda):
     """Banda de música: qué suena, por dónde va y los tres mandos."""
 
@@ -133,11 +54,11 @@ class BandaMusica(banda.Banda):
         self.SetName("BandaMusica")
         self._control = control
         self._cerrada = False
-        self.btn_anterior = _BotonMando(
+        self.btn_anterior = boton_mando.BotonMando(
             self, _(ANTERIOR), "anterior")
-        self.btn_reproducir = _BotonMando(
-            self, _(REPRODUCIR), "play", centro=True)
-        self.btn_siguiente = _BotonMando(
+        self.btn_reproducir = boton_mando.BotonMando(
+            self, _(REPRODUCIR), "play", encendido=True)
+        self.btn_siguiente = boton_mando.BotonMando(
             self, _(SIGUIENTE), "siguiente")
         self.btn_anterior.Bind(
             wx.EVT_BUTTON, lambda _evento: self._control.anterior())

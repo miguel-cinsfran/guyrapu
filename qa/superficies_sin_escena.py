@@ -10,6 +10,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "acomodo_principal.py": (
         "pieza de acomodo de la ventana principal; la recorren los escenarios "
         "que abren la ventana."),
+    "boton_mando.py": (
+        "botón redondo común de la banda de música y de la fila de voz de la "
+        "columna; no abre ventana propia y lo recorren esas ventanas."),
     "boton_motivo.py": (
         "rotula un botón con su motivo; lo recorren las pruebas de los "
         "paneles que lo usan."),
