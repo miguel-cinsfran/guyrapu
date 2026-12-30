@@ -16,7 +16,7 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import ajustes_perfil
 from guyrapu.obs import textos_perfil
-from guyrapu.ui import formulario, paleta, tema
+from guyrapu.ui import filas_ajuste, formulario, paleta, tema
 from guyrapu.ui.accesibilidad import (
     ContadorAccesible,
     nombre_accesible,
@@ -55,12 +55,13 @@ class DialogoAjustesPerfil(wx.Dialog):
         contenido = wx.BoxSizer(wx.VERTICAL)
         zona = wx.ScrolledWindow(panel, style=wx.TAB_TRAVERSAL | wx.VSCROLL)
         zona.SetScrollRate(0, 20)
+        filas_ajuste.declarar(zona, margen=0)
         secciones = wx.BoxSizer(wx.VERTICAL)
         self._crear_video(zona, secciones, ajustes)
         self._crear_transmision(zona, secciones, ajustes)
         self._crear_grabacion(zona, secciones, ajustes)
         self._crear_audio(zona, secciones, ajustes)
-        zona.SetSizer(secciones)
+        formulario.armar_pagina(zona, secciones)
         zona.SetMinSize((-1, secciones.GetMinSize().height))
         contenido.Add(zona, 1, wx.EXPAND)
         self._crear_botones(panel, contenido)
@@ -103,7 +104,7 @@ class DialogoAjustesPerfil(wx.Dialog):
             style=wx.RA_SPECIFY_ROWS, name=_("Orientación"))
         nombre_accesible(self.rad_orientacion, _("Orientación"))
         self.rad_orientacion.SetSelection(1 if vertical else 0)
-        formulario.agregar_fila(caja, None, self.rad_orientacion)
+        formulario.agregar_bloque(caja, self.rad_orientacion)
         self.cho_lienzo = self._eleccion(caja, zona, _("&Lienzo:"))
         self.cho_salida = self._eleccion(caja, zona, _("&Salida:"))
         self._poner_resoluciones(vertical, (ajustes.ancho_lienzo,

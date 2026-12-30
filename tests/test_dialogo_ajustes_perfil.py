@@ -201,14 +201,15 @@ class TestGeometria(BaseDialogo):
         titulos = [hijo.GetLabel() for hijo in zona.GetChildren()
                    if isinstance(hijo, wx.StaticText)
                    and hijo.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD]
-        self.assertEqual(titulos, [_("Vídeo"), _("Transmisión"),
-                                   _("Grabación"), _("Audio")])
+        self.assertEqual(titulos, [_("Vídeo"), _("Orientación"),
+                                   _("Transmisión"), _("Grabación"),
+                                   _("Audio")])
         hermanos = zona.GetChildren()
         rotulo = hermanos[hermanos.index(dialogo.cho_lienzo) - 1]
         self.assertIsInstance(rotulo, wx.StaticText,
                               f"tamaño {ancho} x {alto}")
-        self.assertLess(rotulo.GetPosition().y + rotulo.GetSize().height,
-                        rect_visible(dialogo.cho_lienzo).y)
+        self.assertLess(rotulo.GetRect().GetRight(),
+                        rect_visible(dialogo.cho_lienzo).x)
         self.assertEqual(dialogo.btn_guardar.GetSize().width,
                          dialogo.btn_cancelar.GetSize().width)
         self.assertEqual(dialogo.btn_cancelar.GetPosition().x - (

@@ -8,7 +8,7 @@ import wx
 
 from guyrapu.core.idioma import _
 from guyrapu.obs import perfiles_obs
-from guyrapu.ui import formulario
+from guyrapu.ui import filas_ajuste, formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.pedir_texto import DialogoPedirTexto
 
@@ -35,13 +35,14 @@ class DialogoNombrePerfil(DialogoPedirTexto):
     def _crear_extra(self, panel, caja):
         if not self._con_orientacion:
             return
+        filas_ajuste.declarar(panel)
         self.rad_orientacion = wx.RadioBox(
             panel, label=_("Orientación"),
             choices=[_("Horizontal"), _("Vertical")], majorDimension=2,
             style=wx.RA_SPECIFY_ROWS, name=_("Orientación"))
         nombre_accesible(self.rad_orientacion, _("Orientación"))
         self.rad_orientacion.SetSelection(0)
-        formulario.agregar_fila(caja, None, self.rad_orientacion)
+        formulario.agregar_bloque(caja, self.rad_orientacion)
 
     def nombre(self) -> str:
         return self.txt_texto.GetValue().strip()
