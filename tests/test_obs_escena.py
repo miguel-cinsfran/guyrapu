@@ -288,6 +288,13 @@ class CapturaFueraDelAireTest(unittest.TestCase):
             filas[0].texto,
             "Captura, captura de pantalla, oculta")
 
+    def test_los_tipos_sin_dibujo_salen_de_tipos_obs(self):
+        from guyrapu.obs import tipos_obs
+        self.assertEqual(
+            obs_escena._TIPOS_SIN_DIBUJO,
+            tuple(tipos_obs.de_nombre(tipo).etiqueta
+                  for tipo in tipos_obs.CAPTURAS))
+
 
 class FilasDeEscenaTest(unittest.TestCase):
     def test_el_ejemplo_de_e3_sin_numero_ni_punto(self):

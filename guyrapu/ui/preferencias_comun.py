@@ -22,6 +22,19 @@ def nombre_de_etiqueta(etiqueta) -> str:
     return wx.Control.RemoveMnemonics(etiqueta).rstrip(":")
 
 
+def letra_de_acceso(etiqueta):
+    """La letra tras el primer `&` simple, tal como está escrita, o None."""
+    indice = 0
+    while indice < len(etiqueta):
+        if etiqueta[indice] == "&":
+            if indice + 1 < len(etiqueta) and etiqueta[indice + 1] == "&":
+                indice += 2
+                continue
+            return etiqueta[indice + 1] if indice + 1 < len(etiqueta) else None
+        indice += 1
+    return None
+
+
 def nombrar_selector_carpeta(selector) -> None:
     if hasattr(selector, "GetTextCtrl"):
         nombre_accesible(selector.GetTextCtrl(), _("Carpeta de destino de las descargas"))

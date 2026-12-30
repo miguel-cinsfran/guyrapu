@@ -118,6 +118,24 @@ class TestVentanaTrabadaReal(unittest.TestCase):
         self.assertFalse(obs_ventana._ventana_trabada(escritorio))
 
 
+class TestProcesoObs(unittest.TestCase):
+
+    def test_el_proceso_de_obs_se_compara_con_la_constante(self):
+        from guyrapu.obs import obs_activacion
+
+        def _pid(_ventana, destino):
+            destino._obj.value = 123
+
+        user32 = mock.MagicMock()
+        user32.GetWindowThreadProcessId.side_effect = _pid
+        kernel32 = mock.MagicMock()
+        kernel32.OpenProcess.return_value = 7
+        with mock.patch.object(obs_activacion, "EJECUTABLE_OBS", "otro.exe"), \
+                mock.patch.object(obs_ventana, "_nombre_ejecutable",
+                                  return_value="OTRO.EXE"):
+            self.assertTrue(obs_ventana._es_proceso_obs(user32, kernel32, 1))
+
+
 class TestTraerAsync(unittest.TestCase):
 
     def test_trae_con_showwindowasync(self):

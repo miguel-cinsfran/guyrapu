@@ -2,10 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Encuentra la ventana principal de OBS y la trae al frente.
 
-Una sola responsabilidad: localizar entre las ventanas de nivel superior la
-principal de OBS (título que empieza con «OBS » y proceso `obs64.exe`) y
-restaurarla al frente con la API de Windows. No abre OBS ni toca su
-websocket: si no hay ventana, OBS no está abierto.
+Localiza la principal de OBS (título que empieza con «OBS » y proceso
+`EJECUTABLE_OBS`) y la restaura al frente con la API de Windows. No abre OBS
+ni toca su websocket: si no hay ventana, no está abierto.
 """
 
 from __future__ import annotations
@@ -15,6 +14,7 @@ from ctypes import wintypes
 
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
+from guyrapu.obs import obs_activacion
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -31,9 +31,9 @@ def buscar_ventana():
     """Ventana principal de OBS o None si no se encuentra.
 
     Recorre las ventanas de nivel superior y devuelve la primera cuyo
-    título empieza con «OBS » y cuyo proceso es `obs64.exe`. El título se
-    mira antes que el proceso, que es lo caro. Nunca lanza: un fallo de
-    ctypes se anota y cuenta como no encontrado.
+    título empieza con «OBS » y cuyo proceso es el ejecutable de OBS. El
+    título se mira antes que el proceso, que es lo caro. Nunca lanza: un
+    fallo de ctypes se anota y cuenta como no encontrado.
     """
     try:
         return _buscar_ventana()
@@ -94,7 +94,7 @@ def _titulo_empieza_con_obs(user32, ventana) -> bool:
 
 
 def _es_proceso_obs(user32, kernel32, ventana) -> bool:
-    """True si la ventana pertenece a un proceso `obs64.exe`."""
+    """True si la ventana pertenece al proceso de OBS."""
     identificador = wintypes.DWORD()
     user32.GetWindowThreadProcessId(ventana, ctypes.byref(identificador))
     if not identificador.value:
@@ -104,7 +104,7 @@ def _es_proceso_obs(user32, kernel32, ventana) -> bool:
     if not proceso:
         return False
     try:
-        return _nombre_ejecutable(kernel32, proceso).lower() == "obs64.exe"
+        return _nombre_ejecutable(kernel32, proceso).lower() == obs_activacion.EJECUTABLE_OBS
     finally:
         kernel32.CloseHandle(proceso)
 

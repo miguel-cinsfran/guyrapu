@@ -21,7 +21,7 @@ from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
 from guyrapu.ui import preferencias_voz
 from guyrapu.ui.preferencias_comun import (
-    EleccionTexto, fila_botones, opciones_con_elegida)
+    EleccionTexto, fila_botones, letra_de_acceso, opciones_con_elegida)
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (
@@ -79,6 +79,28 @@ class TestOpcionesConElegida(unittest.TestCase):
         self.assertEqual(
             opciones_con_elegida("Elegir", "", ["Una"]),
             ["Elegir", "Una"])
+
+
+class TestLetraDeAcceso(unittest.TestCase):
+    # Sin ventana: lectura pura de una etiqueta.
+
+    def test_sin_marca_no_da_letra(self):
+        self.assertIsNone(letra_de_acceso("Guardar"))
+
+    def test_marca_al_final_no_da_letra(self):
+        self.assertIsNone(letra_de_acceso("Guardar &"))
+
+    def test_doble_marca_no_da_letra(self):
+        self.assertIsNone(letra_de_acceso("&&Guardar"))
+        self.assertIsNone(letra_de_acceso("Tom && Ana"))
+
+    def test_doble_marca_antes_de_la_letra_se_salta(self):
+        self.assertEqual(letra_de_acceso("A&&&B"), "B")
+        self.assertEqual(letra_de_acceso("&&&Mayúscula"), "M")
+
+    def test_devuelve_la_letra_tal_como_esta_escrita(self):
+        self.assertEqual(letra_de_acceso("&Mayúscula"), "M")
+        self.assertEqual(letra_de_acceso("e&Liminar"), "L")
 
 
 class TestEleccionTexto(unittest.TestCase):

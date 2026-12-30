@@ -10,28 +10,22 @@ from guyrapu.core.idioma import _
 from guyrapu.ui import formulario, paleta, tecla_escape, tema
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import (
-    fila_label, nombre_de_etiqueta)
+    fila_label, letra_de_acceso, nombre_de_etiqueta)
 
 
-def _letra_acceso(etiqueta):
-    indice = 0
-    while indice < len(etiqueta):
-        if etiqueta[indice] == "&":
-            if indice + 1 < len(etiqueta) and etiqueta[indice + 1] == "&":
-                indice += 2
-                continue
-            return (etiqueta[indice + 1].casefold()
-                    if indice + 1 < len(etiqueta) else None)
-        indice += 1
-    return None
+def _letra_minuscula(etiqueta):
+    letra = letra_de_acceso(etiqueta)
+    return letra.casefold() if letra is not None else None
 
 
 def rotulo_sin_choque(rotulo, accion):
     """Quita la letra de acceso del rótulo si choca con la acción o Cancelar."""
-    letra = _letra_acceso(rotulo)
+    letra = letra_de_acceso(rotulo)
     if letra is None:
         return rotulo
-    ocupadas = {_letra_acceso(accion), _letra_acceso(_("&Cancelar"))}
+    letra = letra.casefold()
+    ocupadas = {_letra_minuscula(accion),
+                _letra_minuscula(_("&Cancelar"))}
     if letra in ocupadas:
         return rotulo.replace("&", "")
     return rotulo

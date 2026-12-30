@@ -12,16 +12,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from guyrapu.core.idioma import N_, _, ngettext
-from guyrapu.obs import geometria_fuente, obs_disposicion, transformar_fuente
+from guyrapu.core.idioma import _, ngettext
+from guyrapu.obs import geometria_fuente, obs_disposicion, tipos_obs, transformar_fuente
 
 
 # Cubre este porcentaje del lienzo o más y se considera imagen completa.
 _UMBRAL_TODO = 95.0
 # Los tipos que OBS solo dibuja cuando la escena está al aire; fuera de él
 # no informan tamaño.
-_TIPOS_SIN_DIBUJO = (N_("captura de pantalla"), N_("captura de ventana"),
-                     N_("captura de juego"))
+_TIPOS_SIN_DIBUJO = tuple(
+    tipos_obs.de_nombre(tipo).etiqueta for tipo in tipos_obs.CAPTURAS)
 # Tapada en este porcentaje o más por una fuente visible de más adelante,
 # se considera que no aparece en la imagen.
 _UMBRAL_TAPA_ENTERA = 95.0

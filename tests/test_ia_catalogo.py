@@ -14,6 +14,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from scripts import actualizar_catalogo_ia
@@ -104,6 +105,21 @@ def _muestra():
     }
 
 
+class TestRegistroProveedores(unittest.TestCase):
+
+    def test_los_proveedores_y_su_direccion_salen_del_registro(self):
+        from guyrapu.ai import proveedores
+        registro = (
+            SimpleNamespace(id_catalogo="nuevo",
+                            base_por_defecto="https://nuevo.example/v1/"),
+            SimpleNamespace(id_catalogo=None, base_por_defecto=None))
+        with mock.patch.object(proveedores, "PROVEEDORES", registro):
+            self.assertEqual(catalogo.ids_proveedores(), ("nuevo",))
+            self.assertEqual(catalogo._base_de({}, None, "nuevo"),
+                             "https://nuevo.example/v1")
+            self.assertIsNone(catalogo._base_de({}, None, "otro"))
+
+
 class TestReducir(unittest.TestCase):
 
     def setUp(self):
@@ -178,7 +194,7 @@ class TestReducir(unittest.TestCase):
     def test_propiedad_general_sobre_la_muestra(self):
         muestra = _muestra()
         original = {}
-        for proveedor in catalogo.PROVEEDORES:
+        for proveedor in catalogo.ids_proveedores():
             entrada = muestra.get(proveedor)
             if isinstance(entrada, dict):
                 for ident, datos in entrada["models"].items():

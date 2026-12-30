@@ -13,7 +13,8 @@ from guyrapu.core import nombre_msaa
 from guyrapu.core.idioma import _
 from guyrapu.ui import tema
 from guyrapu.ui.accesibilidad import nombre_accesible
-from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
+from guyrapu.ui.preferencias_comun import (
+    letra_de_acceso, nombre_de_etiqueta)
 
 ANCHO_MINIMO = 96
 HUECO = 8
@@ -45,15 +46,6 @@ def armar(panel, acciones=(), lista=None, *, botones=None):
     return fila
 
 
-def _letra_acceso(etiqueta):
-    texto = etiqueta.replace("&&", "\0")
-    indice = texto.find("&")
-    if indice < 0 or indice + 1 >= len(texto):
-        return None
-    letra = texto[indice + 1]
-    return None if letra == "\0" else letra
-
-
 def boton_de_accion(panel, lista, etiqueta, nombre, clave):
     """Crea el botón de una acción; eliminar lleva el papel destructivo."""
     boton = wx.Button(panel, label=etiqueta,
@@ -79,7 +71,7 @@ def _poner_aceleradores(panel, lista, acciones):
     codigos = {}
     reservados = []
     for accion in acciones:
-        letra = _letra_acceso(accion.etiqueta)
+        letra = letra_de_acceso(accion.etiqueta)
         if letra is None:
             continue
         # Sin guardar la referencia, wx da el número por libre y lo reutiliza.

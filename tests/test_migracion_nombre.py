@@ -259,6 +259,13 @@ class PruebaCredenciales(unittest.TestCase):
         self.assertEqual(claves.leer(self.PROVEEDOR, prefijo=self.VIEJO),
                          "vieja")
 
+    def test_sin_lista_recorre_los_proveedores_del_registro(self):
+        with mock.patch.object(self.migracion.claves, "leer",
+                               return_value=None) as leer:
+            self.assertEqual(self.migracion.migrar_credenciales(), [])
+        vistos = {llamada.args[0] for llamada in leer.call_args_list}
+        self.assertLessEqual({"google", "openai", "anthropic"}, vistos)
+
     def test_un_fallo_queda_en_el_registro_y_no_corta(self):
         claves.guardar(self.PROVEEDOR, "secreta", prefijo=self.VIEJO)
         with mock.patch.object(self.migracion.claves, "guardar",

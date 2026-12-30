@@ -23,16 +23,7 @@ from guyrapu.core import red_httpx
 
 URL = "https://models.dev/api.json"
 
-PROVEEDORES = ("google", "openai", "anthropic", "openrouter",
-               "opencode-go", "commandcode")
-
 VERSION = 1
-
-_BASES_POR_DEFECTO = {
-    "google": "https://generativelanguage.googleapis.com/v1beta",
-    "openai": "https://api.openai.com/v1",
-    "anthropic": "https://api.anthropic.com/v1",
-}
 
 _PROTOCOLOS_POR_NPM = {
     "@ai-sdk/google": protocolos.GEMINI,
@@ -72,6 +63,22 @@ def _protocolo_de(modelo, npm_proveedor):
     return _PROTOCOLOS_POR_NPM.get(npm)
 
 
+def ids_proveedores():
+    """Los proveedores del registro que están en el catálogo público."""
+    # El registro importa este módulo: arriba sería una importación circular.
+    from guyrapu.ai import proveedores
+    return tuple(p.id_catalogo for p in proveedores.PROVEEDORES
+                 if p.id_catalogo)
+
+
+def _base_por_defecto(id_catalogo):
+    from guyrapu.ai import proveedores
+    for proveedor in proveedores.PROVEEDORES:
+        if proveedor.id_catalogo == id_catalogo:
+            return proveedor.base_por_defecto
+    return None
+
+
 def _base_de(modelo, api_proveedor, proveedor):
     base = None
     proveedor_modelo = modelo.get("provider")
@@ -83,7 +90,7 @@ def _base_de(modelo, api_proveedor, proveedor):
         if isinstance(api_proveedor, str) and api_proveedor:
             base = api_proveedor
         else:
-            base = _BASES_POR_DEFECTO.get(proveedor)
+            base = _base_por_defecto(proveedor)
     if not isinstance(base, str) or not base:
         return None
     return base.rstrip("/")
@@ -185,7 +192,7 @@ def reducir(completo, fecha):
     proveedores = {}
     if not isinstance(completo, dict):
         return {"version": VERSION, "fecha": fecha, "proveedores": {}}
-    for proveedor in PROVEEDORES:
+    for proveedor in ids_proveedores():
         entrada = completo.get(proveedor)
         if not isinstance(entrada, dict):
             continue

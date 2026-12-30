@@ -345,10 +345,10 @@ def migrar_accesos(carpetas=None, carpeta_app=None, nombre_nuevo=None,
 
 def migrar_credenciales(prefijo_anterior=PREFIJO_ANTERIOR,
                         prefijo_nuevo=claves.PREFIJO,
-                        proveedores=catalogo.PROVEEDORES):
+                        proveedores=None):
     """Pasa cada clave del prefijo viejo al nuevo, sin tocar la que ya existe."""
     migradas = []
-    for proveedor in proveedores:
+    for proveedor in proveedores or catalogo.ids_proveedores():
         try:
             if claves.leer(proveedor, prefijo=prefijo_nuevo) is not None:
                 continue
