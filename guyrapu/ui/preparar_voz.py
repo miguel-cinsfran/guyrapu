@@ -9,9 +9,9 @@ import unicodedata
 import wx
 
 from guyrapu.core.idioma import N_, _, idioma_actual
-from guyrapu.ui import aviso_motor, formulario
+from guyrapu.ui import aviso_motor, formulario, preparar_voz_natural
 from guyrapu.ui.deslizador import deslizador_accesible
-from guyrapu.ui.desplegable import crear
+from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.preparar_paso import Paso
 from guyrapu.ui.prueba_voz import PruebaVoz
 
@@ -69,6 +69,8 @@ class PasoVoz(Paso):
         self._voces = []
         self._motor = ""
         self._prueba = None
+        self._oferta = None
+        self._destruir_atado = False
 
     def _motor_en_uso(self) -> str:
         from guyrapu.voice import proveedores
@@ -98,7 +100,10 @@ class PasoVoz(Paso):
     def _armar(self, vs):
         from guyrapu.voice import motores
 
-        self._motor = self._motor_en_uso()
+        if not self._motor:
+            self._motor = self._motor_en_uso()
+        self._oferta = preparar_voz_natural.Oferta(
+            self.panel, self._motor, self._aplicar_voz_natural)
         if motores.motivo_no_disponible(self._motor):
             self._voces = []
         else:
@@ -107,13 +112,16 @@ class PasoVoz(Paso):
             self._construir_sin_voces(vs)
         else:
             self._construir_con_voces(vs)
-        self.panel.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
+        if not self._destruir_atado:
+            self.panel.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
+            self._destruir_atado = True
 
     def _construir_sin_voces(self, vs):
         texto = aviso_motor.texto(self._motor) or _(SIN_VOCES)
         aviso = wx.StaticText(self.panel, label=texto, name=texto)
         aviso.Wrap(self.panel.FromDIP(formulario.ANCHO_MINIMO))
         formulario.agregar_fila(vs, None, aviso)
+        self._oferta.colocar(vs)
         self.btn_admin = self.boton(
             _(ADMINISTRAR), self._al_administrar)
         formulario.agregar_fila(vs, None, self.btn_admin, expandir=False)
@@ -135,7 +143,68 @@ class PasoVoz(Paso):
         self.btn_escuchar = self.boton(
             _("&Escuchar"), self._al_escuchar)
         formulario.agregar_fila(vs, None, self.btn_escuchar, expandir=False)
+        self._oferta.colocar(vs)
         self._prueba = PruebaVoz()
+
+    def _aplicar_voz_natural(self, motor, voz):
+        from guyrapu.voice import motores
+
+        self._motor = motor
+        if motores.motivo_no_disponible(motor):
+            self._voces = []
+        else:
+            self._voces = list(motores.listar_voces(motor))
+        if self.cho_voz is None:
+            self._rearmar_panel(voz)
+            return
+        if self._voces:
+            llenar(self.cho_voz, self._voces)
+            self._elegir_voz(voz)
+        self.panel.Layout()
+        self._enfocar_voz()
+
+    def _rearmar_panel(self, voz):
+        self.panel.Freeze()
+        try:
+            estado = getattr(self.panel, "_filas_ajuste", None)
+            if estado is not None:
+                # No se vuelve a declarar: sumaría otro EVT_SIZE al panel.
+                estado.filas.clear()
+                estado.grupos.clear()
+                estado.abiertos.clear()
+                estado.ultimo.clear()
+                estado.reserva = None
+                estado.extra = None
+            for hijo in list(self.panel.GetChildren()):
+                hijo.Destroy()
+            self.panel.SetSizer(None)
+            self.cho_voz = None
+            self.sp_velocidad = None
+            self.btn_escuchar = None
+            self.btn_admin = None
+            self._prueba = None
+            vs = wx.BoxSizer(wx.VERTICAL)
+            self._armar(vs)
+            formulario.armar_pagina(self.panel, vs)
+        finally:
+            self.panel.Thaw()
+        self.panel.Layout()
+        self._elegir_voz(voz)
+        self._enfocar_voz()
+
+    def _elegir_voz(self, voz):
+        from guyrapu.voice import escala_voz
+
+        if self.cho_voz is None or not self._voces:
+            return
+        indice = escala_voz.resolver_voz(voz, self._voces)
+        if indice is None:
+            indice = self._indice_inicial(self._voces)
+        self.cho_voz.SetSelection(indice)
+
+    def _enfocar_voz(self):
+        if self.cho_voz is not None:
+            self.cho_voz.SetFocus()
 
     def _al_administrar(self, evento=None):
         from guyrapu.ui import voces_ventana
@@ -162,6 +231,9 @@ class PasoVoz(Paso):
         from guyrapu.ui import preparar_pasos
         from guyrapu.voice import escala_voz
 
+        if not preparar_pasos.guardar_cambio(
+                self.frame, "voz", "motor", self._motor):
+            return False
         voz = self.cho_voz.GetStringSelection()
         if not preparar_pasos.guardar_cambio(
                 self.frame, "voz", "voz", voz):

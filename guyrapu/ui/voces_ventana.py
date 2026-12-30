@@ -55,6 +55,7 @@ class VentanaVoces(wx.Dialog):
         self._espera = None
         self._motores_pieza = None
         self._idioma_tocado = False
+        self._eleccion_tomada = False
         self._cargando, self._fallo = True, False
         self._leyendo = False
         self._valores_idioma = [""]
@@ -81,6 +82,7 @@ class VentanaVoces(wx.Dialog):
             voces_disponibles.texto_vacio(True, False, False))
         filas.poner(self.lista_motores, self._fila_motor, negrita=True)
         filas.poner(self.lista_voces, self._fila_voz, negrita=True)
+        self.lista_voces.Bind(wx.EVT_LISTBOX, self._al_elegir_voz)
 
     def _acciones_voces(self):
         return (
@@ -174,7 +176,8 @@ class VentanaVoces(wx.Dialog):
         self._por_idioma = voces_disponibles.filtrar(self._entradas, self._idioma())
         self._motores = voces_filas.filas_motores(
             lista_voces.filas_motores(self._por_idioma))
-        if not any(fila.motor == self._motor for fila in self._motores):
+        if (not self._eleccion_tomada
+                or not any(fila.motor == self._motor for fila in self._motores)):
             self._motor = self._motores[0].motor if self._motores else ""
         seleccion = next((indice for indice, fila in enumerate(self._motores)
                           if fila.motor == self._motor), None)
@@ -244,7 +247,12 @@ class VentanaVoces(wx.Dialog):
         self._motor = ""
         self._rehacer()
 
+    def _al_elegir_voz(self, evento):
+        self._eleccion_tomada = True
+        evento.Skip()
+
     def _al_elegir_motor(self, evento):
+        self._eleccion_tomada = True
         evento.Skip()
         indice = self._motores_pieza.indice()
         self._motor = self._motores[indice].motor if (
@@ -330,17 +338,12 @@ class VentanaVoces(wx.Dialog):
     def _empezar(self, paquetes, accion):
         if self._espera is not None:
             return
+        self._eleccion_tomada = True
         self._ultimo_porcentaje = None
-        if voces_naturales_fichas.es_natural(paquetes[0]):
-            voces_naturales.instalar(
-                self, paquetes, self._crear_espera, self._poner_espera,
-                self._aviso_porcentaje, self._preparar_paquete,
-                self._terminar_instalacion)
-        else:
-            voces_instalacion.empezar(
-                paquetes, accion, self._crear_espera, self._poner_espera,
-                self._aviso_porcentaje, self._preparar_paquete,
-                self._terminar_instalacion)
+        voces_instalacion.instalar(
+            paquetes, accion, self._crear_espera, self._poner_espera,
+            self._aviso_porcentaje, self._preparar_paquete,
+            self._terminar_instalacion, padre=self)
         if self._vivo:
             self._recargar_instalados()
             self._rehacer_filtros()

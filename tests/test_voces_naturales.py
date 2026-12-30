@@ -17,7 +17,8 @@ from guyrapu.ui.ventana_espera import VentanaEspera
 from guyrapu.voice import motores
 from tests.test_ventana_espera import TEXTO_FALLO, VigilanteEspera
 from tests.test_voces_ventana import (
-    EsperaFalsa, HiloInmediato, _Instalados, _catalogo)
+    EsperaFalsa, HiloInmediato, HiloPendiente, _Instalados, _catalogo,
+    _paquete, _voz)
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 MEGA = 1024 * 1024
@@ -600,6 +601,53 @@ class TestCambioDeVocesEnLaVentana(BaseNaturales):
         worker.cambiar_motor.assert_called_once_with("sapi", "Dalia")
         worker.cambiar_voz.assert_called_once_with(0)
         self.anuncios_gui.assert_any_call("Voz: Otra voz")
+
+
+class TestCatalogoTardio(BaseNaturales):
+
+    def test_p8_sin_tocar_queda_phonon_y_si_eligio_naturales_queda_naturales(
+            self):
+        fon = _paquete("phonon-es", "phonon", "Phonon español", "es-ES",
+                       [_voz("Noa", "es-ES")])
+        for toca in (False, True):
+            with self.subTest(toca=toca):
+                fabrica = HiloPendiente()
+                dialogo = self._dialogo(paquetes=(fon,), hilo=fabrica)
+                self.assertEqual(dialogo._motor, "naturales")
+                if toca:
+                    dialogo._al_elegir_motor(mock.Mock())
+                dialogo.Show()
+                try:
+                    dialogo.lista_voces.SetFocus()
+                    wx.Yield()
+                    self.assertIs(wx.Window.FindFocus(), dialogo.lista_voces)
+                    fabrica.llamadas[0]()
+                    wx.Yield()
+                    esperado = "naturales" if toca else "phonon"
+                    self.assertEqual(dialogo._motor, esperado)
+                    indice = dialogo.lista_motores.GetSelection()
+                    nombre = dialogo.lista_motores.GetString(indice)
+                    self.assertTrue(nombre.startswith(
+                        "Naturales de Windows" if toca else "Phonon"), nombre)
+                    self.assertIs(wx.Window.FindFocus(), dialogo.lista_voces)
+                finally:
+                    dialogo.Hide()
+
+    def test_p8_instalar_antes_de_que_llegue_el_catalogo_conserva_naturales(
+            self):
+        fon = _paquete("phonon-es", "phonon", "Phonon español", "es-ES",
+                       [_voz("Noa", "es-ES")])
+        fabrica = HiloPendiente()
+        dialogo = self._dialogo(paquetes=(fon,), hilo=fabrica)
+        self._parchear(
+            naturales_windows, "instalar",
+            mock.Mock(return_value=_resultado(
+                True, "Las voces naturales se instalaron y su configuración "
+                "quedó lista.", naturales_windows.INSTALADO)))
+        dialogo._voces.ejecutar("instalar")
+        self.assertEqual(dialogo._motor, "naturales")
+        fabrica.llamadas[0]()
+        self.assertEqual(dialogo._motor, "naturales")
 
 
 if __name__ == "__main__":

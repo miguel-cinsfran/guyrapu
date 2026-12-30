@@ -23,7 +23,7 @@ from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
                                    pagina_por_titulo)
 
 MOTIVO = "El procesador de este equipo no admite las voces de Phonon."
-SUGERENCIA = "Puedes instalar una voz natural de Windows o una de Piper."
+SUGERENCIA = "Te conviene una voz natural de Windows. También hay voces de Piper."
 AVISO = f"{MOTIVO} {SUGERENCIA}"
 NO_DISPONIBLE = "(no disponible en este equipo)"
 

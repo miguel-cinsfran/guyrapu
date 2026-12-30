@@ -10,6 +10,7 @@ from unittest import mock
 import wx
 
 from guyrapu.capture import tiktok_sesion
+from guyrapu.core import paquetes_instalacion, voces_naturales_fichas
 from guyrapu.mcp import clientes_equipo
 from guyrapu.ui import (gui_comentarios, gui_redactar, preparar_cuentas,
                         preparar_final, preparar_ia, preparar_lectura, preparar_pasos,
@@ -90,6 +91,15 @@ class TestLetras(unittest.TestCase):
                             return_value=""), mock.patch.object(
                             motores, "listar_voces",
                             return_value=["Voz de prueba", "Otra voz"]), \
+                        mock.patch.object(
+                            motores, "motivo_no_disponible",
+                            return_value=""), \
+                        mock.patch.object(
+                            paquetes_instalacion, "instalados",
+                            return_value=[]), \
+                        mock.patch.object(
+                            voces_naturales_fichas, "instaladas",
+                            return_value=[]), \
                         mock.patch.object(
                             clientes_equipo, "presentes",
                             return_value=["claude_code"]), mock.patch.object(

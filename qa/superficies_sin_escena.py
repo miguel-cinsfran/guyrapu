@@ -46,6 +46,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "preparar_voz.py": (
         "paso del Asistente de configuración inicial; lo cubren las pruebas "
         "con wx y la galería."),
+    "preparar_voz_natural.py": (
+        "oferta de la voz natural del paso Voz; no abre ventana propia y la "
+        "cubren las pruebas con wx y la galería."),
     "preparar_lectura.py": (
         "paso del Asistente de configuración inicial; lo cubren las pruebas "
         "con wx y la galería."),

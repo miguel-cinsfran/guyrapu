@@ -125,7 +125,7 @@ def _texto_final(resultado, con_uso):
 
 
 def _instalar_en_hilo(voces, parada, espera, al_preparar, al_progreso,
-                      al_terminar, resultado):
+                      al_terminar, resultado, con_uso):
     wx.CallAfter(al_preparar)
 
     def aviso(porcentaje):
@@ -139,12 +139,12 @@ def _instalar_en_hilo(voces, parada, espera, al_preparar, al_progreso,
         salida = naturales_windows.Resultado(
             False, _("Instalación cancelada."), naturales_windows.CANCELADO)
     resultado.append(salida)
-    texto, sonido = _texto_final(salida, con_uso=True)
+    texto, sonido = _texto_final(salida, con_uso=con_uso)
     wx.CallAfter(al_terminar, texto, sonido)
 
 
 def instalar(padre, entradas, crear_espera, poner_espera, al_progreso,
-             al_preparar, al_terminar):
+             al_preparar, al_terminar, con_uso=True):
     """Avisa, instala las naturales elegidas en un hilo y recarga la voz."""
     if not _confirmar_instalar(padre, entradas):
         return None
@@ -159,7 +159,7 @@ def instalar(padre, entradas, crear_espera, poner_espera, al_progreso,
     def trabajar():
         _instalar_en_hilo(
             voces, parada, espera, al_preparar, al_progreso, al_terminar,
-            resultado)
+            resultado, con_uso)
 
     try:
         espera.correr(trabajar, titulo)

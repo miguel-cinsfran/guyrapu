@@ -182,7 +182,7 @@ def _instalar_obs(datos):
     return marco._ventana_instalar_obs
 
 
-def _dobles_equipo(datos):
+def _dobles_equipo(datos, paso_id=None):
     from unittest import mock
 
     datos.pila.enter_context(mock.patch(
@@ -190,6 +190,8 @@ def _dobles_equipo(datos):
         return_value="Micrófono (Realtek High Definition Audio)"))
     datos.pila.enter_context(mock.patch(
         "guyrapu.obs.permiso_windows.frase", return_value=""))
+    if paso_id == "voz":
+        _dobles_voz(datos)
 
 
 def _preparar_paso(datos, paso_id):
@@ -230,7 +232,7 @@ def _preparar_paso(datos, paso_id):
         tiktok_sesion, "usuario", return_value=""))
     datos.pila.enter_context(mock.patch(
         "guyrapu.obs.obs_lanzador.ruta_obs", return_value=""))
-    _dobles_equipo(datos)
+    _dobles_equipo(datos, paso_id)
     datos.pila.enter_context(mock.patch(
         "guyrapu.ui.gui_aplicar_preferencias.leer_ajuste",
         side_effect=lambda _frame, entrada: configuracion.get(
@@ -241,6 +243,20 @@ def _preparar_paso(datos, paso_id):
     if indice:
         ventana._mostrar_paso(indice)
     return ventana
+
+
+def _dobles_voz(datos):
+    from unittest import mock
+
+    from guyrapu.core import naturales_windows, paquetes_instalacion
+    from guyrapu.voice.proveedores import phonon
+
+    datos.pila.enter_context(mock.patch.object(
+        paquetes_instalacion, "instalados", return_value=[]))
+    datos.pila.enter_context(mock.patch.object(
+        naturales_windows, "listar", return_value=[]))
+    datos.pila.enter_context(mock.patch.object(
+        phonon, "_admite_avx2", lambda: True))
 
 
 def _preparar_ia(datos):

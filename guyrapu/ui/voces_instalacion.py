@@ -64,6 +64,20 @@ def texto_final(cantidad, correctas, fallidos, cancelada, accion, nombre):
     return frase.format(ok=correctas, n=cantidad, nombres=nombres), "error"
 
 
+def instalar(paquetes, accion, crear_espera, poner_espera, al_progreso,
+             al_preparar, al_terminar, *, padre=None, con_uso=True):
+    """Instala paquetes del catálogo o naturales de Windows, según la ficha."""
+    from guyrapu.core import voces_naturales_fichas
+    if voces_naturales_fichas.es_natural(paquetes[0]):
+        from guyrapu.ui import voces_naturales
+        return voces_naturales.instalar(
+            padre, paquetes, crear_espera, poner_espera, al_progreso,
+            al_preparar, al_terminar, con_uso=con_uso)
+    empezar(paquetes, accion, crear_espera, poner_espera, al_progreso,
+            al_preparar, al_terminar)
+    return None
+
+
 def empezar(paquetes, accion, crear_espera, poner_espera, al_progreso,
             al_preparar, al_terminar):
     """Instala los paquetes en orden en un hilo, con una sola espera."""

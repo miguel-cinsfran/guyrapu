@@ -21,7 +21,7 @@ from tests.ventanas_prueba import app_de_prueba, destruir
 MEGA = 1024 * 1024
 SHA = "a" * 64
 MENSAJE = "El procesador de este equipo no admite las voces de Phonon."
-SUGERENCIA = "Puedes instalar una voz natural de Windows o una de Piper."
+SUGERENCIA = "Te conviene una voz natural de Windows. También hay voces de Piper."
 
 
 def _voz(nombre, idioma_voz="es-ES", genero=None):

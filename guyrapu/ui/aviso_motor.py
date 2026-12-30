@@ -16,7 +16,7 @@ from guyrapu.voice import motores
 NO_DISPONIBLE = N_("(no disponible en este equipo)")
 # Traductores: alternativa cuando un motor de voz no sirve en este equipo.
 SUGERENCIA = N_(
-    "Puedes instalar una voz natural de Windows o una de Piper.")
+    "Te conviene una voz natural de Windows. También hay voces de Piper.")
 
 
 def texto(motor) -> str:
