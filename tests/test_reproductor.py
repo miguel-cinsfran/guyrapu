@@ -6,6 +6,7 @@ Las clases con ventana abren ventanas de verdad y aquí no se corren:
 aquí solo se corren las que usan paneles con dobles.
 """
 
+import copy
 import unittest
 from unittest import mock
 import threading
@@ -19,6 +20,7 @@ try:
 except Exception:
     _HAY_WX = False
 
+from guyrapu.core import info_youtube
 from guyrapu.player import motor_vlc
 from guyrapu.player import reproductor
 from guyrapu.player.imagen_visible import salidas_de_video
@@ -429,6 +431,37 @@ class _YoutubeDL:
 
 class TestInfoVideo(unittest.TestCase):
 
+    def setUp(self):
+        info_youtube._lectura = None
+        self.addCleanup(setattr, info_youtube, "_lectura", None)
+
+    def _modulo_falso(self, extraer, procesar=None):
+        llamadas = {"extraer": [], "procesar": []}
+
+        class YoutubeDL:
+            def __init__(self, opciones):
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def extract_info(self, url, download=False, process=True):
+                llamadas["extraer"].append((url, process))
+                return copy.deepcopy(extraer)
+
+            def process_ie_result(self, info, download=False):
+                llamadas["procesar"].append(info)
+                if isinstance(procesar, Exception):
+                    raise procesar
+                if procesar is not None:
+                    return procesar
+                return {**info, "procesada": True}
+
+        return types.SimpleNamespace(YoutubeDL=YoutubeDL), llamadas
+
     def test_info_video_con_programa_no_importa_el_modulo(self):
         info = {"formats": [{"vcodec": "avc1", "height": 1080}]}
         with mock.patch.object(reproductor.ytdlp_bin, "ruta_ytdlp", return_value="yt-dlp.exe"), \
@@ -457,6 +490,123 @@ class TestInfoVideo(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 reproductor._info_video("A" * 11)
         modulo.YoutubeDL.assert_not_called()
+
+    def test_usa_la_lectura_guardada_una_sola_vez(self):
+        cruda = {"id": "A" * 11, "title": "Guardado",
+                 "formats": [{"url": "guardado"}]}
+        fresco = {"formats": [{"url": "fresco"}]}
+        modulo, llamadas = self._modulo_falso(fresco)
+        with mock.patch.object(info_youtube.time, "monotonic", return_value=100.0), \
+                mock.patch.object(reproductor.ytdlp_bin, "ruta_ytdlp", return_value=None), \
+                mock.patch.dict(sys.modules, {"yt_dlp": modulo}):
+            info_youtube.guardar("A" * 11, cruda)
+            primera = reproductor._info_video("A" * 11)
+            segunda = reproductor._info_video("A" * 11)
+
+        self.assertTrue(primera["procesada"])
+        self.assertEqual(primera["title"], "Guardado")
+        self.assertEqual(segunda, fresco)
+        self.assertEqual(llamadas["procesar"], [cruda])
+        self.assertEqual(len(llamadas["extraer"]), 1)
+
+    def test_lectura_guardada_se_usa_aunque_haya_programa(self):
+        cruda = {"id": "A" * 11, "title": "Guardado",
+                 "formats": [{"url": "guardado"}]}
+        modulo, llamadas = self._modulo_falso(None)
+        with mock.patch.object(info_youtube.time, "monotonic", return_value=100.0), \
+                mock.patch.object(reproductor.ytdlp_bin, "ruta_ytdlp",
+                                  return_value="yt-dlp.exe"), \
+                mock.patch.object(reproductor.ytdlp_bin, "info_video") as programa, \
+                mock.patch.dict(sys.modules, {"yt_dlp": modulo}):
+            info_youtube.guardar("A" * 11, cruda)
+            info = reproductor._info_video("A" * 11)
+
+        self.assertEqual(info["title"], "Guardado")
+        programa.assert_not_called()
+        self.assertEqual(llamadas["extraer"], [])
+
+    def test_cambiar_de_video_y_volver_pide_datos_frescos(self):
+        fresco = {"formats": [{"url": "fresco-a"}]}
+        modulo, llamadas = self._modulo_falso(fresco)
+        with mock.patch.object(info_youtube.time, "monotonic", return_value=100.0), \
+                mock.patch.object(reproductor.ytdlp_bin, "ruta_ytdlp", return_value=None), \
+                mock.patch.dict(sys.modules, {"yt_dlp": modulo}):
+            info_youtube.guardar("A" * 11, {"title": "Viejo A",
+                                            "formats": [{"url": "viejo"}]})
+            info_youtube.guardar("B" * 11, {"title": "B",
+                                            "formats": [{"url": "b"}]})
+            info = reproductor._info_video("A" * 11)
+
+        self.assertEqual(info, fresco)
+        self.assertEqual(len(llamadas["extraer"]), 1)
+
+    def test_sin_lectura_guardada_pide_la_suya(self):
+        fresco = {"formats": [{"url": "fresco"}]}
+        modulo, llamadas = self._modulo_falso(fresco)
+        with mock.patch.object(info_youtube.time, "monotonic", return_value=100.0), \
+                mock.patch.object(reproductor.ytdlp_bin, "ruta_ytdlp", return_value=None), \
+                mock.patch.dict(sys.modules, {"yt_dlp": modulo}):
+            info = reproductor._info_video("A" * 11)
+
+        self.assertEqual(info, fresco)
+        self.assertEqual(len(llamadas["extraer"]), 1)
+
+    def test_lectura_de_otro_video_pide_datos_frescos(self):
+        fresco = {"formats": [{"url": "fresco-b"}]}
+        modulo, llamadas = self._modulo_falso(fresco)
+        with mock.patch.object(info_youtube.time, "monotonic", return_value=100.0), \
+                mock.patch.object(reproductor.ytdlp_bin, "ruta_ytdlp", return_value=None), \
+                mock.patch.dict(sys.modules, {"yt_dlp": modulo}):
+            info_youtube.guardar("A" * 11, {"title": "A",
+                                            "formats": [{"url": "a"}]})
+            info = reproductor._info_video("B" * 11)
+
+        self.assertEqual(info, fresco)
+        self.assertEqual(len(llamadas["extraer"]), 1)
+
+    def test_lectura_pasada_de_cinco_minutos_pide_datos_frescos(self):
+        reloj = {"t": 100.0}
+        fresco = {"formats": [{"url": "fresco-c"}]}
+        modulo, llamadas = self._modulo_falso(fresco)
+        with mock.patch.object(info_youtube.time, "monotonic",
+                               side_effect=lambda: reloj["t"]), \
+                mock.patch.object(reproductor.ytdlp_bin, "ruta_ytdlp", return_value=None), \
+                mock.patch.dict(sys.modules, {"yt_dlp": modulo}):
+            info_youtube.guardar("A" * 11, {"title": "A",
+                                            "formats": [{"url": "a"}]})
+            reloj["t"] = 1300.5
+            info = reproductor._info_video("A" * 11)
+
+        self.assertEqual(info, fresco)
+        self.assertEqual(len(llamadas["extraer"]), 1)
+
+    def test_lectura_que_no_se_puede_procesar_pide_datos_frescos(self):
+        fresco = {"formats": [{"url": "fresco-d"}]}
+        modulo, llamadas = self._modulo_falso(
+            fresco, procesar=RuntimeError("fallo al procesar"))
+        with mock.patch.object(info_youtube.time, "monotonic", return_value=100.0), \
+                mock.patch.object(reproductor.ytdlp_bin, "ruta_ytdlp", return_value=None), \
+                mock.patch.dict(sys.modules, {"yt_dlp": modulo}):
+            info_youtube.guardar("A" * 11, {"title": "A",
+                                            "formats": [{"url": "a"}]})
+            info = reproductor._info_video("A" * 11)
+
+        self.assertEqual(info, fresco)
+        self.assertEqual(len(llamadas["extraer"]), 1)
+
+    def test_lectura_sin_formatos_pide_datos_frescos(self):
+        fresco = {"formats": [{"url": "fresco-e"}]}
+        modulo, llamadas = self._modulo_falso(
+            fresco, procesar={"formats": []})
+        with mock.patch.object(info_youtube.time, "monotonic", return_value=100.0), \
+                mock.patch.object(reproductor.ytdlp_bin, "ruta_ytdlp", return_value=None), \
+                mock.patch.dict(sys.modules, {"yt_dlp": modulo}):
+            info_youtube.guardar("A" * 11, {"title": "A",
+                                            "formats": [{"url": "a"}]})
+            info = reproductor._info_video("A" * 11)
+
+        self.assertEqual(info, fresco)
+        self.assertEqual(len(llamadas["extraer"]), 1)
 
 
 class TestAvisoReproductor(unittest.TestCase):

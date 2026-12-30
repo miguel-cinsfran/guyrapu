@@ -30,7 +30,7 @@ from guyrapu.core.config import (
     TIPO_SEGUIR, TIPO_COMPARTIR, TIPO_COFRE, TIPO_ME_GUSTA,  # noqa: F401
     configurar_logging, cargar_configuracion, cargar_sonidos,
 )
-from guyrapu.core import avisos_tiktok, plataformas
+from guyrapu.core import avisos_tiktok, info_youtube, plataformas
 from guyrapu.core import paths
 from guyrapu.core import modos_de_arranque
 from guyrapu.core import migracion_datos
@@ -185,10 +185,7 @@ def _metadatos_desde_ytdlp(info: dict) -> dict:
 
 def _info_video_con_modulo(video_id: str) -> dict:
     import yt_dlp
-    opts = {"quiet": True, "no_warnings": True, "skip_download": True, "noplaylist": True,
-            # Evita que una red lenta cuelgue indefinidamente la detección live/VOD.
-            "socket_timeout": 20}
-    with yt_dlp.YoutubeDL(opts) as ydl:
+    with yt_dlp.YoutubeDL(info_youtube.opciones_ytdlp()) as ydl:
         return ydl.extract_info(
             f"https://www.youtube.com/watch?v={video_id}",
             download=False, process=False)
@@ -220,6 +217,7 @@ def obtener_info_video(video_id: str, sesion_activa=None) -> tuple[str, str, dic
             titulo = (info.get("title") or "").strip()
             tipo = _tipo_desde_ytdlp(info)
             if titulo or tipo != deteccion.DESCONOCIDO:
+                info_youtube.guardar(video_id, info)
                 return titulo, tipo, _metadatos_desde_ytdlp(info)
     except Exception as exc:
         logger.debug("obtener_info_video (yt-dlp módulo): %s", exc)

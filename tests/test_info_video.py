@@ -8,6 +8,8 @@ import unittest
 from unittest import mock
 
 import main
+from guyrapu.core import info_youtube
+from guyrapu.player import reproductor
 
 
 class _YoutubeDL:
@@ -24,7 +26,45 @@ class _YoutubeDL:
         return {"title": "Vídeo de prueba", "live_status": "not_live"}
 
 
+class _YoutubeDLCompartido:
+    extracciones = []
+    procesadas = []
+
+    def __init__(self, opciones):
+        self.opciones = opciones
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def extract_info(self, url, download=False, process=True):
+        type(self).extracciones.append((url, process))
+        return {
+            "id": "A" * 11,
+            "title": "Vídeo compartido",
+            "live_status": "not_live",
+            "formats": [
+                {"format_id": "18", "url": "https://example.com/18",
+                 "ext": "mp4", "vcodec": "avc1", "acodec": "mp4a",
+                 "height": 360},
+                {"format_id": "22", "url": "https://example.com/22",
+                 "ext": "mp4", "vcodec": "avc1", "acodec": "mp4a",
+                 "height": 720},
+            ],
+        }
+
+    def process_ie_result(self, info, download=False):
+        type(self).procesadas.append(info)
+        return {**info, "formats": list(info.get("formats", []))}
+
+
 class TestObtenerInfoVideo(unittest.TestCase):
+
+    def setUp(self):
+        info_youtube._lectura = None
+        self.addCleanup(setattr, info_youtube, "_lectura", None)
 
     def test_metadatos_directo_prefiere_espectadores_actuales(self):
         meta = main._metadatos_desde_ytdlp({
@@ -190,6 +230,86 @@ class TestObtenerInfoVideo(unittest.TestCase):
         self.assertEqual(tipo, main.deteccion.VOD)
         self.assertNotIn("fallo", metadatos)
         respaldo.assert_not_called()
+
+
+class TestInfoYoutubeCompartida(unittest.TestCase):
+
+    def setUp(self):
+        info_youtube._lectura = None
+        self.addCleanup(setattr, info_youtube, "_lectura", None)
+        _YoutubeDLCompartido.extracciones = []
+        _YoutubeDLCompartido.procesadas = []
+
+    def test_obtener_info_video_guarda_lo_que_dio_el_modulo(self):
+        modulo = types.SimpleNamespace(YoutubeDL=_YoutubeDL)
+
+        with mock.patch.dict(sys.modules, {"yt_dlp": modulo}), \
+                mock.patch.object(main.ytdlp_bin, "info_video") as ejecutable, \
+                mock.patch.object(main, "_descargar_watch") as respaldo:
+            main.obtener_info_video("A" * 11)
+
+        guardada = info_youtube.tomar("A" * 11)
+        self.assertEqual(guardada,
+                         {"title": "Vídeo de prueba", "live_status": "not_live"})
+        ejecutable.assert_not_called()
+        respaldo.assert_not_called()
+
+    def test_modulo_que_no_sirve_no_se_guarda(self):
+        class Vacio(_YoutubeDL):
+            def extract_info(self, *args, **kwargs):
+                return {"title": "", "live_status": ""}
+
+        modulo = types.SimpleNamespace(YoutubeDL=Vacio)
+        with mock.patch.dict(sys.modules, {"yt_dlp": modulo}), \
+                mock.patch.object(main.ytdlp_bin, "info_video", return_value=None), \
+                mock.patch.object(main, "_descargar_watch", return_value=""), \
+                mock.patch.object(main, "_clasificar_por_api",
+                                  return_value=main.deteccion.DESCONOCIDO):
+            main.obtener_info_video("A" * 11)
+
+        self.assertIsNone(info_youtube.tomar("A" * 11))
+
+    def test_el_programa_no_guarda_nada(self):
+        info = {"title": "Vídeo del programa", "live_status": "is_live"}
+        with mock.patch.object(main, "_info_video_con_modulo",
+                               side_effect=RuntimeError("fallo del módulo")), \
+                mock.patch.object(main.ytdlp_bin, "info_video",
+                                  return_value=info), \
+                mock.patch.object(main, "_descargar_watch") as respaldo:
+            main.obtener_info_video("A" * 11)
+
+        self.assertIsNone(info_youtube.tomar("A" * 11))
+        respaldo.assert_not_called()
+
+    def test_la_pagina_no_guarda_nada(self):
+        with mock.patch.object(main, "_info_video_con_modulo",
+                               side_effect=RuntimeError("fallo del módulo")), \
+                mock.patch.object(main.ytdlp_bin, "info_video", return_value=None), \
+                mock.patch.object(main, "_descargar_watch",
+                                  return_value="<title>Respaldo - YouTube</title>"), \
+                mock.patch.object(main, "_clasificar_por_api",
+                                  return_value=main.deteccion.VOD):
+            main.obtener_info_video("A" * 11)
+
+        self.assertIsNone(info_youtube.tomar("A" * 11))
+
+    def test_obtener_y_reproductor_hacen_una_sola_extraccion(self):
+        modulo = types.SimpleNamespace(YoutubeDL=_YoutubeDLCompartido)
+        with mock.patch.dict(sys.modules, {"yt_dlp": modulo}), \
+                mock.patch.object(main.ytdlp_bin, "info_video") as programa, \
+                mock.patch.object(reproductor.ytdlp_bin, "ruta_ytdlp",
+                                  return_value="yt-dlp.exe"), \
+                mock.patch.object(info_youtube.time, "monotonic",
+                                  return_value=100.0):
+            titulo, _tipo, _metadatos = main.obtener_info_video("A" * 11)
+            procesada = reproductor._info_video("A" * 11)
+
+        self.assertEqual(titulo, "Vídeo compartido")
+        self.assertEqual(len(procesada["formats"]), 2)
+        self.assertEqual(len(_YoutubeDLCompartido.extracciones), 1)
+        self.assertFalse(_YoutubeDLCompartido.extracciones[0][1])
+        self.assertEqual(len(_YoutubeDLCompartido.procesadas), 1)
+        programa.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -29,7 +29,7 @@ from guyrapu.player.busqueda_video import (
     evaluar_transporte, frase_desfase_directo, posicion_efectiva,
 )
 from guyrapu.ui import acomodo_principal, formulario, iconos
-from guyrapu.core import diagnostico
+from guyrapu.core import diagnostico, info_youtube
 from guyrapu.core import paths
 from guyrapu.player import progreso
 from guyrapu.player.traza_transporte import (
@@ -121,6 +121,9 @@ _CONTROL_VOLUMEN = "volumen_reproductor"
 
 def _info_video(video_id: str) -> dict:
     """Datos de yt-dlp del vídeo (bloquea; usar en hilo)."""
+    if (guardada := info_youtube.tomar(video_id)) is not None:
+        if (procesada := info_youtube.procesar(guardada)) is not None:
+            return procesada
     if ytdlp_bin.ruta_ytdlp() is not None:
         # Con programa disponible se confía en él: si falla o agota sus 30 s,
         # repetir con el módulo sumaba otros 20-30 s de «Cargando vídeo…»
@@ -130,10 +133,7 @@ def _info_video(video_id: str) -> dict:
             raise RuntimeError("el programa yt-dlp no devolvió datos del vídeo")
         return info
     import yt_dlp
-    # socket_timeout: sin él, una red lenta deja la app colgada en «Cargando
-    # vídeo…» sin feedback. 20 s es de sobra para la extracción normal (~3-5 s).
-    opts = {"quiet": True, "no_warnings": True, "skip_download": True,
-            "noplaylist": True, "socket_timeout": 20}
+    opts = info_youtube.opciones_ytdlp()
     url = f"https://www.youtube.com/watch?v={video_id}"
     with yt_dlp.YoutubeDL(opts) as ydl:
         return ydl.extract_info(url, download=False)
