@@ -314,7 +314,7 @@ VENTANAS = (
         "nombre": "preferencias_sonidos",
         "menu": "Herramientas > Preferencias",
         "titulo": "Preferencias",
-        "primero": "Tema de sonido:",
+        "primero": "Tema de sonido",
         "pagina": "Sonidos",
         "paginas": PAGINAS_PREFERENCIAS,
         "acciones": _acciones_sonidos(),
