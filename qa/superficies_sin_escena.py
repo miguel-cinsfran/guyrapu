@@ -258,6 +258,9 @@ SIN_ESCENARIO: dict[str, str] = {
         "pieza de temporizadores de ventana que se frenan al destruirse; no "
         "abre ventana y la recorren sus pruebas con wx y las ventanas que la "
         "usan."),
+    "rotulos_accesibles.py": (
+        "anota el nombre accesible de los rótulos de campo; no abre ventana "
+        "y la recorren las pruebas con wx y las ventanas que la usan."),
     "estado_relevo.py": "Guarda el estado del relevo en curso; no abre una ventana propia.",
     "fotograma_video.py": (
         "Captura el fotograma del reproductor para la IA; no abre ventana propia."),

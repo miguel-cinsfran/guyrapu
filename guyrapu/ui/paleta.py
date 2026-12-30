@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.ui import tema
+from guyrapu.ui import rotulos_accesibles, tema
 from guyrapu.ui.skin import vestir
 from guyrapu.ui.tema import _T
 
@@ -225,6 +225,7 @@ def pintar_ventana(ventana) -> None:
     de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
     puntos_sistema = de_sistema.GetFractionalPointSize()
     selecciones = _selecciones(ventana)
+    rotulos_accesibles.enlazar(ventana)
     if not tema.ALTO_CONTRASTE:
         vestir.medir(ventana)
     pendientes = [ventana]
