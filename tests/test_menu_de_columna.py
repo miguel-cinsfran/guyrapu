@@ -19,7 +19,8 @@ import wx
 
 from guyrapu.player import reproductor
 from guyrapu.ui import (
-    barra_escondida, gui, menu_de_columna, recientes_inicio)
+    barra_escondida, gui, gui_aplicar_preferencias, menu_de_columna,
+    recientes_inicio)
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -309,6 +310,50 @@ class TestMenuDeColumnaEnVentana(unittest.TestCase):
         frame.ShowWithoutActivating()
         wx.Yield()
         return frame
+
+    @staticmethod
+    def _tecla(frame, codigo):
+        evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+        evento.SetKeyCode(codigo)
+        foco = wx.Window.FindFocus()
+        destino = foco if foco is not None else frame._riel.contenedor
+        destino.GetEventHandler().ProcessEvent(evento)
+        wx.Yield()
+
+    def test_p6_boton_menu_sigue_la_barra_y_el_foco_no_se_pierde(self):
+        frame = self._ventana()
+        instancia = barra_escondida.para(frame)
+        r = frame._riel
+        boton = r.boton_menu
+        self.assertTrue(instancia.escondida)
+        self.assertTrue(boton.IsShown())
+        boton.SetFocus()
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), boton)
+        frame._config["barra_de_menus_fija"] = True
+        with mock.patch.object(gui, "anunciar"):
+            gui_aplicar_preferencias.aplicar_en_caliente(frame)
+        wx.Yield()
+        self.assertFalse(instancia.escondida)
+        self.assertFalse(boton.IsShown())
+        self.assertIs(wx.Window.FindFocus(), r.botones[-2])
+        self.assertEqual(r.botones[-2].GetName(), "Preferencias")
+        r.guy.SetFocus()
+        wx.Yield()
+        self._tecla(frame, wx.WXK_END)
+        self.assertIs(wx.Window.FindFocus(), r.botones[-2])
+        self.assertFalse(boton.AcceptsFocusFromKeyboard())
+        frame._config["barra_de_menus_fija"] = False
+        with mock.patch.object(gui, "anunciar"):
+            gui_aplicar_preferencias.aplicar_en_caliente(frame)
+        wx.Yield()
+        self.assertTrue(instancia.escondida)
+        self.assertTrue(boton.IsShown())
+        self.assertIs(wx.Window.FindFocus(), r.botones[-2])
+        r.guy.SetFocus()
+        wx.Yield()
+        self._tecla(frame, wx.WXK_END)
+        self.assertIs(wx.Window.FindFocus(), boton)
 
     def test_p3_p4_boton_menu_abre_los_once_menus_con_estado_y_barra_intacta(self):
         frame = self._ventana()

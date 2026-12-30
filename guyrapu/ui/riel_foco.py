@@ -38,6 +38,25 @@ def _disponible(boton):
     return True
 
 
+class PanelSinFoco(wx.Panel):
+    """Panel de la columna: sin foco propio y con sus hijos en el Tab."""
+
+    def _hay_foco_debajo(self):
+        return any(
+            hijo.IsShown() and hijo.IsEnabled()
+            and hijo.AcceptsFocusFromKeyboard()
+            for hijo in self.GetChildren())
+
+    def AcceptsFocus(self):
+        return False
+
+    def AcceptsFocusFromKeyboard(self):
+        return self._hay_foco_debajo()
+
+    def AcceptsFocusRecursively(self):
+        return self._hay_foco_debajo()
+
+
 class Enfocable:
     """Mixin de un botón que comparte una sola parada de Tab con su grupo."""
 
@@ -60,13 +79,28 @@ class GrupoFoco:
     """Cuál botón de la lista es la parada de Tab y a cuál llevan las flechas."""
 
     def __init__(self, botones):
-        self._botones = list(botones)
+        self._elementos = []
+        self._filas = []
+        for elemento in botones:
+            fila = not isinstance(elemento, wx.Window)
+            grupo = (tuple(elemento.botones) if hasattr(elemento, "botones")
+                     else tuple(elemento) if fila else (elemento,))
+            self._elementos.append(grupo)
+            self._filas.append(fila)
+            for boton in grupo:
+                boton.unir_a(self)
+        self._botones = [boton for grupo in self._elementos
+                         for boton in grupo]
         self._vigente = None
-        for boton in self._botones:
-            boton.unir_a(self)
+
+    @staticmethod
+    def _representante(grupo):
+        return next((boton for boton in grupo if _disponible(boton)), None)
 
     def disponibles(self):
-        return [boton for boton in self._botones if _disponible(boton)]
+        return [representante for representante in (
+                    self._representante(grupo) for grupo in self._elementos)
+                if representante is not None]
 
     def vigente(self):
         if (self._vigente is not None and self._vigente in self._botones
@@ -83,16 +117,42 @@ class GrupoFoco:
         if boton in self._botones and _disponible(boton):
             self._vigente = boton
 
+    def _elemento_de(self, boton):
+        for indice, grupo in enumerate(self._elementos):
+            if boton in grupo:
+                return indice
+        return None
+
+    def _mover_en_fila(self, grupo, actual, tecla):
+        visibles = [boton for boton in grupo if _disponible(boton)]
+        indice = visibles.index(actual) if actual in visibles else 0
+        if tecla == wx.WXK_RIGHT:
+            nuevo = min(len(visibles) - 1, indice + 1)
+        else:
+            nuevo = max(0, indice - 1)
+        boton = visibles[nuevo]
+        if boton is not actual:
+            boton.SetFocus()
+        return True
+
     def mover(self, tecla):
-        disponibles = self.disponibles()
-        if not disponibles:
-            return False
         actual = self.vigente()
-        indice = disponibles.index(actual) if actual in disponibles else 0
-        nuevo = destino(len(disponibles), indice, tecla)
+        if actual is None:
+            return False
+        disponibles = [indice for indice, grupo in enumerate(self._elementos)
+                       if self._representante(grupo) is not None]
+        indice = self._elemento_de(actual)
+        if indice is None or indice not in disponibles:
+            return False
+        posicion = disponibles.index(indice)
+        if (self._filas[indice]
+                and tecla in (wx.WXK_LEFT, wx.WXK_RIGHT)):
+            return self._mover_en_fila(
+                self._elementos[indice], actual, tecla)
+        nuevo = destino(len(disponibles), posicion, tecla)
         if nuevo is None:
             return False
-        boton = disponibles[nuevo]
+        boton = self._representante(self._elementos[disponibles[nuevo]])
         if boton is not actual:
             boton.SetFocus()
         return True

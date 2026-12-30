@@ -87,7 +87,9 @@ class RielBase(unittest.TestCase):
 
     @staticmethod
     def _nombres_riel(r):
-        return {r.guy.GetName(), *(b.GetName() for b in r.botones)}
+        return {r.guy.GetName(),
+                *(b.GetName() for b in r.fila_voz.botones),
+                *(b.GetName() for b in r.botones)}
 
     @staticmethod
     def _recorrido(frame):
@@ -136,10 +138,13 @@ class TestRielMedidas(RielBase):
             frame.SetSize((gui.ANCHO_DEFECTO, gui.ALTO_DEFECTO))
             wx.Yield()
             g = guy_panel.GetRect()
+            fila = riel_obj.fila_voz.panel.GetRect()
             s = secciones.GetRect()
             self.assertEqual((g.x, g.y, g.width), (0, 0, d(236)))
+            self.assertEqual((fila.x, fila.y, fila.width),
+                             (0, g.height, d(236)))
             self.assertEqual((s.x, s.width), (0, d(236)))
-            self.assertEqual(s.y, g.height)
+            self.assertEqual(s.y, fila.y + fila.height + d(12))
             self.assertEqual(s.y + s.height,
                              contenedor.GetClientSize().height)
             self.assertGreaterEqual(guy_panel.GetSize().height, d(160))
@@ -163,7 +168,7 @@ class TestRielMedidas(RielBase):
         self.assertEqual(voz.GetPosition().y,
                          estado.GetPosition().y + estado.GetSize().height + d(4))
         self.assertEqual(
-            voz.GetPosition().y + voz.GetSize().height + d(16),
+            voz.GetPosition().y + voz.GetSize().height + d(8),
             guy_panel.GetSize().height)
         self.assertEqual(estado.GetForegroundColour(), _T.rail_t)
         self.assertEqual(voz.GetForegroundColour(), _T.rail_dim)
@@ -385,9 +390,12 @@ class TestRielTabYAncho(RielBase):
         frame = self._ventana()
         r = frame._riel
         guy, botones = r.guy, r.botones
+        fila = r.fila_voz.botones
         self.assertEqual(botones[-1].GetName(), "Menú")
         guy.SetFocus()
         wx.Yield()
+        self._tecla(frame, wx.WXK_DOWN)
+        self.assertIs(wx.Window.FindFocus(), fila[0])
         self._tecla(frame, wx.WXK_DOWN)
         self.assertIs(wx.Window.FindFocus(), botones[0])
         self._tecla(frame, wx.WXK_RIGHT)
@@ -395,6 +403,8 @@ class TestRielTabYAncho(RielBase):
         self._tecla(frame, wx.WXK_UP)
         self.assertIs(wx.Window.FindFocus(), botones[0])
         self._tecla(frame, wx.WXK_LEFT)
+        self.assertIs(wx.Window.FindFocus(), fila[0])
+        self._tecla(frame, wx.WXK_UP)
         self.assertIs(wx.Window.FindFocus(), guy)
         self._tecla(frame, wx.WXK_UP)
         self.assertIs(wx.Window.FindFocus(), guy)
@@ -422,7 +432,40 @@ class TestRielTabYAncho(RielBase):
         wx.Yield()
         self.assertIs(wx.Window.FindFocus(), r.guy)
         self._tecla(frame, wx.WXK_DOWN)
+        self.assertIs(wx.Window.FindFocus(), r.fila_voz.botones[0])
+
+    def test_p4_recorrido_de_la_columna_con_la_fila_de_voz_en_medio(self):
+        frame = self._ventana()
+        r = frame._riel
+        fila = r.fila_voz.botones
+        r.guy.SetFocus()
+        wx.Yield()
+        self._tecla(frame, wx.WXK_DOWN)
+        self.assertIs(wx.Window.FindFocus(), fila[0])
+        self.assertEqual(fila[0].GetName(), "Silenciar lectura")
+        self._tecla(frame, wx.WXK_DOWN)
         self.assertIs(wx.Window.FindFocus(), r.botones[0])
+        self._tecla(frame, wx.WXK_UP)
+        self.assertIs(wx.Window.FindFocus(), fila[0])
+        for boton in fila[1:]:
+            self._tecla(frame, wx.WXK_RIGHT)
+            self.assertIs(wx.Window.FindFocus(), boton)
+        self._tecla(frame, wx.WXK_RIGHT)
+        self.assertIs(wx.Window.FindFocus(), fila[-1])
+        self._tecla(frame, wx.WXK_LEFT)
+        self.assertIs(wx.Window.FindFocus(), fila[-2])
+        self._tecla(frame, wx.WXK_UP)
+        self.assertIs(wx.Window.FindFocus(), r.guy)
+        self._tecla(frame, wx.WXK_DOWN)
+        self.assertIs(wx.Window.FindFocus(), fila[0])
+        self._tecla(frame, wx.WXK_DOWN)
+        self.assertIs(wx.Window.FindFocus(), r.botones[0])
+        self._tecla(frame, wx.WXK_UP)
+        self.assertIs(wx.Window.FindFocus(), fila[0])
+        self._tecla(frame, wx.WXK_END)
+        self.assertIs(wx.Window.FindFocus(), r.botones[-1])
+        self._tecla(frame, wx.WXK_HOME)
+        self.assertIs(wx.Window.FindFocus(), r.guy)
 
     def test_p2_enter_y_espacio_siguen_abriendo_como_hoy(self):
         frame = self._ventana()
@@ -444,6 +487,17 @@ class TestRielTabYAncho(RielBase):
         self.assertFalse(r.guy.IsShown())
         self.assertFalse(r.estado.IsShown())
         self.assertFalse(r.voz.IsShown())
+        self.assertTrue(r.fila_voz.panel.IsShown())
+        self.assertEqual(r.fila_voz.panel.GetPosition().y, 0)
+        self.assertEqual(r.fila_voz.panel.GetSize().width, d(56))
+        self.assertEqual(r.fila_voz.panel.GetSize().height, d(80))
+        self.assertEqual(r.fila_voz.panel.GetPosition().y
+                         + r.fila_voz.panel.GetSize().height + d(12),
+                         r.panel_secciones.GetPosition().y)
+        self.assertTrue(r.fila_voz.botones[0].IsShown())
+        self.assertTrue(r.fila_voz.botones[1].IsShown())
+        self.assertFalse(r.fila_voz.botones[2].IsShown())
+        self.assertFalse(r.fila_voz.botones[3].IsShown())
         self.assertEqual(r.ancho_visible(), d(56))
         self.assertEqual(r.panel_secciones.GetSize().width, d(56))
         self.assertEqual(r.contenedor.GetSize().width, d(56))
@@ -455,7 +509,7 @@ class TestRielTabYAncho(RielBase):
         de_riel = self._nombres_riel(r)
         nombres = self._recorrido(frame)
         self.assertEqual([n for n in nombres if n in de_riel],
-                         [r.botones[0].GetName()])
+                         [r.fila_voz.botones[0].GetName()])
         self.assertNotIn(r.guy.GetName(), nombres)
         frame.SetSize((880, 700))
         wx.Yield()
@@ -464,6 +518,8 @@ class TestRielTabYAncho(RielBase):
         self.assertTrue(r.guy.IsShown())
         self.assertTrue(r.estado.IsShown())
         self.assertTrue(r.voz.IsShown())
+        for boton in r.fila_voz.botones:
+            self.assertTrue(boton.IsShown())
         self.assertEqual(r.ancho_visible(), d(236))
         self.assertEqual(r.panel_secciones.GetSize().width, d(236))
         for boton in r.botones:
@@ -473,7 +529,7 @@ class TestRielTabYAncho(RielBase):
         wx.Yield()
         frame.SetSize((879, 700))
         wx.Yield()
-        self.assertIs(wx.Window.FindFocus(), r.botones[0])
+        self.assertIs(wx.Window.FindFocus(), r.fila_voz.botones[0])
         r.botones[2].SetFocus()
         wx.Yield()
         frame.SetSize((880, 700))
@@ -509,6 +565,15 @@ class TestRielTabYAncho(RielBase):
                  "Inteligencia artificial", "Preferencias", "Menú"])
             self.assertGreater(r.ancho_visible(), frame.FromDIP(56))
             for boton in r.botones:
+                self.assertFalse(hasattr(boton, "_pintar_skin"))
+                if boton.GetName() == "Menú":
+                    self.assertFalse(boton.IsShown())
+                    continue
+                self.assertTrue(boton.IsShown())
+                self.assertGreaterEqual(
+                    boton.GetSize().width,
+                    boton.GetTextExtent(boton.GetLabel())[0])
+            for boton in r.fila_voz.botones[:2]:
                 self.assertFalse(hasattr(boton, "_pintar_skin"))
                 self.assertTrue(boton.IsShown())
                 self.assertGreaterEqual(
@@ -592,25 +657,26 @@ class TestRielGuy(RielBase):
         wx.Yield()
         self.assertIs(wx.Window.FindFocus(), frame.txt_url)
 
-    def test_p7_con_guy_oculto_la_columna_empieza_en_musica(self):
+    def test_p7_con_guy_oculto_la_columna_empieza_en_la_fila_de_voz(self):
         frame = self._ventana()
         r = frame._riel
+        fila = r.fila_voz.botones
         self._aplicar(frame, guy_mostrar=False)
         wx.Yield()
         self.assertFalse(r.guy.AcceptsFocusFromKeyboard())
-        self.assertEqual(r.foco.vigente(), r.botones[0])
+        self.assertEqual(r.foco.vigente(), fila[0])
         de_riel = self._nombres_riel(r)
         nombres = self._recorrido(frame)
         self.assertEqual([n for n in nombres if n in de_riel],
-                         [r.botones[0].GetName()])
-        r.botones[0].SetFocus()
+                         [fila[0].GetName()])
+        fila[0].SetFocus()
         wx.Yield()
         self._tecla(frame, wx.WXK_HOME)
-        self.assertIs(wx.Window.FindFocus(), r.botones[0])
+        self.assertIs(wx.Window.FindFocus(), fila[0])
         self._tecla(frame, wx.WXK_UP)
-        self.assertIs(wx.Window.FindFocus(), r.botones[0])
+        self.assertIs(wx.Window.FindFocus(), fila[0])
         self._tecla(frame, wx.WXK_DOWN)
-        self.assertIs(wx.Window.FindFocus(), r.botones[1])
+        self.assertIs(wx.Window.FindFocus(), r.botones[0])
 
     def test_p2_sin_guy_no_suena_no_se_mueve_ni_anuncia(self):
         anuncios, sonidos = [], []

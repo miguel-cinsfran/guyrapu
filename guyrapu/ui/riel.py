@@ -10,7 +10,7 @@ from guyrapu.capture import deteccion
 from guyrapu.core.idioma import _
 from guyrapu.ui import (
     barra_escondida, comando_interaccion, gui_menu, guy_en_la_app,
-    menu_de_columna, menu_obs, riel_estado, riel_foco, tema)
+    menu_de_columna, menu_obs, riel_estado, riel_foco, riel_voz, tema)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.guy.boton import BotonGuy
 from guyrapu.ui.skin import iconos_vivos, letra
@@ -23,25 +23,6 @@ ANCHO_TIRA = 56
 CORTE_OCULTO = 880
 ALTO_GUY_MIN = 160
 ALTO_GUY_MAX = 330
-
-
-class _PanelSinFoco(wx.Panel):
-    """Panel de la columna: sin foco propio y con sus hijos en el Tab."""
-
-    def _hay_foco_debajo(self):
-        return any(
-            hijo.IsShown() and hijo.IsEnabled()
-            and hijo.AcceptsFocusFromKeyboard()
-            for hijo in self.GetChildren())
-
-    def AcceptsFocus(self):
-        return False
-
-    def AcceptsFocusFromKeyboard(self):
-        return self._hay_foco_debajo()
-
-    def AcceptsFocusRecursively(self):
-        return self._hay_foco_debajo()
 
 
 class _AccesibleSecciones(wx.Accessible):
@@ -105,22 +86,27 @@ class Riel:
         self._voz_mostrado = None
         self._guy_app = None
         self._crear_contenedor()
+        self.fila_voz = riel_voz.armar(
+            frame, self.contenedor, self.poner_al_dia)
         self._crear_guy()
         self._crear_secciones()
         riel_sizer = wx.BoxSizer(wx.VERTICAL)
         riel_sizer.Add(self.panel_guy, 0, wx.EXPAND)
+        riel_sizer.Add(self.fila_voz.panel, 0, wx.EXPAND | wx.BOTTOM,
+                       self._d(12))
         riel_sizer.Add(self.panel_secciones, 1, wx.EXPAND)
         self.contenedor.SetSizer(riel_sizer)
         hs.Add(self.contenedor, 0, wx.EXPAND)
         hs.Add(vs, 1, wx.EXPAND)
         self._vivos = iconos_vivos.Columna(
             frame, self.panel_secciones, self.botones)
-        self.foco = riel_foco.GrupoFoco([self.guy] + self.botones)
+        self.foco = riel_foco.GrupoFoco(
+            [self.guy, self.fila_voz.botones, *self.botones])
         self.foco.vincular(self.contenedor)
         panel.Bind(wx.EVT_SIZE, self._al_redimensionar)
 
     def _crear_contenedor(self):
-        panel = _PanelSinFoco(self._panel, name="PanelRiel")
+        panel = riel_foco.PanelSinFoco(self._panel, name="PanelRiel")
         setattr(panel, piel_riel.MARCA, True)
         _pintar(panel, bg=_T.rail)
         panel.SetMinSize((self._d(ANCHO), -1))
@@ -129,7 +115,7 @@ class Riel:
         panel.SetAccessible(self._accesible)
 
     def _crear_guy(self):
-        panel = _PanelSinFoco(self.contenedor, name="PanelGuy")
+        panel = riel_foco.PanelSinFoco(self.contenedor, name="PanelGuy")
         setattr(panel, piel_riel.MARCA, True)
         _pintar(panel, bg=_T.rail)
         panel.SetMinSize((self._d(ANCHO), -1))
@@ -164,7 +150,7 @@ class Riel:
         self._textos.Add(self.voz, 0, wx.EXPAND | wx.LEFT | wx.RIGHT,
                          self._d(20))
         sizer.Add(self._textos, 0, wx.EXPAND)
-        sizer.AddSpacer(self._d(16))
+        sizer.AddSpacer(self._d(8))
         panel.SetSizer(sizer)
         panel.SetMinSize(
             (self._d(ANCHO), self._d(ALTO_GUY_MIN) + self._alto_textos()))
@@ -197,6 +183,22 @@ class Riel:
         self.guy.poner_movimiento(opciones.movimiento, opciones.mostrar)
         if not opciones.mostrar and tenia_foco:
             self._frame.txt_url.SetFocus()
+        self._sincronizar_menu()
+
+    def _sincronizar_menu(self):
+        menu = getattr(self, "boton_menu", None)
+        if menu is None:
+            return
+        barra = barra_escondida.para(self._frame)
+        visible = bool(barra is not None and barra.escondida)
+        if menu.IsShown() == visible:
+            return
+        if not visible and menu.HasFocus():
+            self.botones[-2].SetFocus()
+        menu.Show(visible)
+        self.panel_secciones.Layout()
+        self._panel.Layout()
+        self.ajustar_alto()
 
     def _datos_guy(self):
         return self._guy_app.datos() if self._guy_app is not None else None
@@ -205,7 +207,7 @@ class Riel:
         return self._guy_app.hablando() if self._guy_app is not None else False
 
     def _crear_secciones(self):
-        panel = _PanelSinFoco(self.contenedor, name="PanelSecciones")
+        panel = riel_foco.PanelSinFoco(self.contenedor, name="PanelSecciones")
         setattr(panel, piel_riel.MARCA, True)
         _pintar(panel, bg=_T.rail)
         panel.SetMinSize((self._d(ANCHO), -1))
@@ -239,6 +241,7 @@ class Riel:
             lambda: menu_de_columna.abrir(
                 self._frame, barra_escondida.para(self._frame).manija,
                 self.boton_menu))
+        menu.Show(barra_escondida.para(self._frame).escondida)
         sizer.Add(menu, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, self._d(8))
         sizer.AddSpacer(self._d(12))
         self.boton_menu = menu
@@ -256,7 +259,7 @@ class Riel:
 
     def _alto_textos(self):
         return (self._d(12) + self._textos.GetMinSize().height
-                + self._d(16))
+                + self._d(8))
 
     def anclar_foco(self):
         boton = self.foco.vigente()
@@ -270,11 +273,12 @@ class Riel:
         if alto_panel <= 0:
             return
         secciones = self.panel_secciones.GetSizer().GetMinSize().height
-        textos = self._alto_textos()
+        textos = (self._alto_textos() + self.fila_voz.alto
+                  + self._d(12))
         restante = alto_panel - secciones - textos
         alto_guy = max(self._d(ALTO_GUY_MIN),
                        min(self._d(ALTO_GUY_MAX), restante))
-        nuevo = wx.Size(self._d(ANCHO), alto_guy + textos)
+        nuevo = wx.Size(self._d(ANCHO), alto_guy + self._alto_textos())
         if self.panel_guy.GetMinSize() != nuevo:
             self.panel_guy.SetMinSize(nuevo)
             self._panel.Layout()
@@ -295,6 +299,7 @@ class Riel:
         self.guy.Show(visible)
         self.estado.Show(visible)
         self.voz.Show(visible)
+        self.fila_voz.mostrar_tira(tira)
         self.panel_secciones.Show(True)
 
     def _aplicar_medidas(self, tira):
@@ -311,6 +316,7 @@ class Riel:
             boton.Refresh(False)
         alto = self.panel_secciones.GetSizer().GetMinSize().height
         self.panel_secciones.SetMinSize((ancho, alto))
+        self.fila_voz.aplicar_medidas(tira, ancho)
         if not tira:
             self.panel_guy.SetMinSize((ancho,
                                        self.panel_guy.GetMinSize().height))
@@ -321,18 +327,20 @@ class Riel:
         if tira == self._en_tira:
             return
         foco = wx.Window.FindFocus()
-        a_musica = tira and foco is self.guy
+        a_riel = tira and (foco is self.guy or (
+            foco in self.fila_voz.botones[2:]))
         self._en_tira = tira
         self._mostrar_tira(tira)
         self._aplicar_medidas(tira)
         self._panel.Layout()
         if not tira:
             self.ajustar_alto()
-        elif a_musica:
-            self.botones[0].SetFocus()
+        elif a_riel:
+            self.foco.vigente().SetFocus()
 
     def _al_redimensionar(self, evento):
         evento.Skip()
+        self._sincronizar_menu()
         self.ajustar_alto()
 
     def poner_al_dia(self):
@@ -345,15 +353,16 @@ class Riel:
             velocidad = frame._worker.get_rate()
         except Exception:
             velocidad = None
+        silenciada = bool((getattr(frame, "_config", None) or {}).get(
+            "silenciar_lectura", False))
         situacion, texto = riel_estado.estado(
             bool(getattr(frame, "_conectado", False)),
-            _hay_chat(frame), pausada,
-            bool((getattr(frame, "_config", None) or {}).get(
-                "silenciar_lectura", False)),
+            _hay_chat(frame), pausada, silenciada,
             _transmitiendo(frame))
         self._poner_estado(situacion, texto)
         self._poner_voz(riel_estado.texto_voz(
             getattr(frame, "_voz_nombre", "") or "—", velocidad))
+        self.fila_voz.poner_al_dia(silenciada, pausada)
         self._vivos.actualizar(
             riel_estado.activos(frame, _transmitiendo(frame)))
         if self._guy_app is not None:

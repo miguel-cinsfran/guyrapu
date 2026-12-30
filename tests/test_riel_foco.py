@@ -117,6 +117,76 @@ class TestGrupoFoco(unittest.TestCase):
         panel.GetEventHandler().ProcessEvent(evento)
         wx.Yield()
 
+    def _grupo_con_fila(self):
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoRielFila")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, style=wx.TAB_TRAVERSAL, name="PanelFila")
+        antes = _Boton(panel, label="Antes", name="Antes")
+        fila = [_Boton(panel, label=f"F{i}", name=f"F{i}")
+                for i in range(3)]
+        despues = _Boton(panel, label="Despues", name="Despues")
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        for boton in (antes, *fila, despues):
+            sizer.Add(boton, 0)
+        panel.SetSizer(sizer)
+        grupo = riel_foco.GrupoFoco([antes, fila, despues])
+        grupo.vincular(panel)
+        dialogo.ShowWithoutActivating()
+        dialogo.Layout()
+        wx.Yield()
+        return dialogo, panel, grupo, antes, fila, despues
+
+    def test_fila_es_un_elemento_y_arriba_abajo_salen_de_ella(self):
+        _dialogo, panel, grupo, antes, fila, despues = self._grupo_con_fila()
+        antes.SetFocus()
+        wx.Yield()
+        self._tecla(panel, wx.WXK_DOWN)
+        self.assertIs(wx.Window.FindFocus(), fila[0])
+        self.assertTrue(fila[0].AcceptsFocusFromKeyboard())
+        self.assertFalse(fila[1].AcceptsFocusFromKeyboard())
+        self._tecla(panel, wx.WXK_RIGHT)
+        self.assertIs(wx.Window.FindFocus(), fila[1])
+        self.assertIs(grupo.vigente(), fila[1])
+        for boton in fila:
+            self.assertEqual(boton.AcceptsFocusFromKeyboard(),
+                             boton is fila[1])
+        self._tecla(panel, wx.WXK_RIGHT)
+        self.assertIs(wx.Window.FindFocus(), fila[2])
+        self._tecla(panel, wx.WXK_RIGHT)
+        self.assertIs(wx.Window.FindFocus(), fila[2])
+        self._tecla(panel, wx.WXK_LEFT)
+        self.assertIs(wx.Window.FindFocus(), fila[1])
+        self._tecla(panel, wx.WXK_DOWN)
+        self.assertIs(wx.Window.FindFocus(), despues)
+        self._tecla(panel, wx.WXK_UP)
+        self.assertIs(wx.Window.FindFocus(), fila[0])
+        self._tecla(panel, wx.WXK_UP)
+        self.assertIs(wx.Window.FindFocus(), antes)
+        despues.SetFocus()
+        wx.Yield()
+        self._tecla(panel, wx.WXK_UP)
+        self.assertIs(wx.Window.FindFocus(), fila[0])
+        self._tecla(panel, wx.WXK_LEFT)
+        self.assertIs(wx.Window.FindFocus(), fila[0])
+        self._tecla(panel, wx.WXK_END)
+        self.assertIs(wx.Window.FindFocus(), despues)
+        self._tecla(panel, wx.WXK_HOME)
+        self.assertIs(wx.Window.FindFocus(), antes)
+
+    def test_en_la_fila_un_boton_oculto_no_se_alcance(self):
+        _dialogo, panel, _grupo, _antes, fila, _despues = (
+            self._grupo_con_fila())
+        fila[1].Hide()
+        fila[0].SetFocus()
+        wx.Yield()
+        self._tecla(panel, wx.WXK_RIGHT)
+        self.assertIs(wx.Window.FindFocus(), fila[2])
+        self._tecla(panel, wx.WXK_RIGHT)
+        self.assertIs(wx.Window.FindFocus(), fila[2])
+        self._tecla(panel, wx.WXK_LEFT)
+        self.assertIs(wx.Window.FindFocus(), fila[0])
+        self.assertFalse(fila[1].AcceptsFocusFromKeyboard())
+
     def test_solo_el_vigente_acepta_tab_y_setfocus_cambia_el_vigente(self):
         _dialogo, _panel, grupo, _antes, botones, _despues = self._grupo()
         primero, segundo = botones[0], botones[1]

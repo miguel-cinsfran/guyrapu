@@ -112,6 +112,8 @@ SUPERFICIES = {
     "restream_menus.py": "restream",
     "recientes_inicio.py": "principal",
     "riel.py": "principal",
+    "riel_foco.py": "principal",
+    "riel_voz.py": "principal",
     "guy_en_la_app.py": "principal",
     "gui_menu.py": "menus",
     "menu_obs.py": "menus",
