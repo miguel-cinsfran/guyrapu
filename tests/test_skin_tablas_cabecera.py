@@ -34,6 +34,9 @@ _USER32.SendMessageW.argtypes = [
     wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p]
 _USER32.SendMessageW.restype = ctypes.c_ssize_t
 
+_USER32.PostMessageW.argtypes = [
+    wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+
 _LVM_GETHEADER = 0x101F
 _HDM_GETITEMRECT = 0x1207
 
@@ -81,7 +84,45 @@ class TestCabeceraTablaOscura(unittest.TestCase):
             raise AssertionError("no se pudo activar el modo oscuro de la app")
         self.addCleanup(self.app.MSWEnableDarkMode, wx.App.DarkMode_Auto)
 
-    def _tabla(self):
+    def test_la_casilla_de_cada_fila_se_ve_marcada_o_vacia(self):
+        dialogo, tabla = self._tabla(casillas=True)
+        tabla.CheckItem(1, True)
+        self.assertEqual(self._filas_con_acento(dialogo, tabla), [1])
+        tabla.CheckItem(1, False)
+        tabla.CheckItem(2, True)
+        self.assertEqual(self._filas_con_acento(dialogo, tabla), [2])
+
+    def test_el_raton_cambia_la_casilla_en_todo_su_dibujo(self):
+        _dialogo, tabla = self._tabla(casillas=True)
+        fila = tabla.GetItemRect(1)
+        medio = fila.y + fila.height // 2
+        for x, cambia in ((11, True), (19, True), (27, True), (40, False)):
+            with self.subTest(x=x):
+                antes = tabla.IsItemChecked(1)
+                punto = (medio << 16) | (fila.x + tabla.FromDIP(x))
+                # El botón se suelta antes: Windows espera el arrastre.
+                _USER32.PostMessageW(tabla.GetHandle(), 0x0202, 0, punto)
+                _USER32.SendMessageW(tabla.GetHandle(), 0x0201, 1, punto)
+                wx.Yield()
+                self.assertEqual(tabla.IsItemChecked(1) != antes, cambia)
+
+    def _filas_con_acento(self, dialogo, tabla):
+        wx.Yield()
+        captura_ventana.pintar_completo(dialogo, (dialogo, tabla))
+        imagen = captura_ventana._dibujar_ventana_a_rgb(dialogo)
+        rect_dialogo = _ventana_rect(dialogo.GetHandle())
+        acento = _rgb(_T.accent)
+        filas = []
+        for indice in range(tabla.GetItemCount()):
+            fila = tabla.GetItemRect(indice)
+            x, y = _cliente_en_imagen(
+                tabla.GetHandle(), fila.x + tabla.FromDIP(12),
+                fila.y + fila.height // 2 - tabla.FromDIP(6), rect_dialogo)
+            if _pixel(imagen, x, y) == acento:
+                filas.append(indice)
+        return filas
+
+    def _tabla(self, casillas=False):
         dialogo = wx.Dialog(None, title="Tabla", size=(560, 280),
                             name="DialogoTablaCabecera")
         self.addCleanup(destruir, dialogo)
@@ -90,6 +131,7 @@ class TestCabeceraTablaOscura(unittest.TestCase):
         tabla = wx.ListCtrl(
             panel, style=wx.LC_REPORT | wx.LC_SINGLE_SEL,
             name="Sonidos")
+        tabla.EnableCheckBoxes(casillas)
         tabla.InsertColumn(0, "Sonido", width=240)
         tabla.InsertColumn(1, "Familia", width=160)
         for indice in range(4):

@@ -16,6 +16,10 @@ from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
 
+_CASILLA_IZQUIERDA = 10
+_CASILLA_LADO = 18
+_CASILLA_OCUPA = 28
+
 
 def poner_tono(w, funcion) -> None:
     """Guarda en la tabla la función que da el tono de una celda."""
@@ -50,6 +54,7 @@ def medir_tabla(w) -> None:
         w.SetImageList(w._filas, wx.IMAGE_LIST_SMALL)
     campos.enmarcar(w, 4, 4)
     cabeceras.vestir(w)
+    _atender_casillas(w)
 
 
 def _cabecera_tabla(w) -> int:
@@ -68,6 +73,40 @@ def _cabecera_tabla(w) -> int:
     if not user32.GetWindowRect(wintypes.HWND(handle), ctypes.byref(rect)):
         raise OSError("GetWindowRect devolvió falso")
     return rect.bottom - rect.top
+
+
+def _pintar_casilla(w, gc, rect, indice) -> int:
+    """Dibuja la casilla de la fila, si la tabla las tiene, y da su ancho."""
+    if not w.HasCheckBoxes():
+        return 0
+    listas._marca_casilla(
+        w, gc, rect.x + w.FromDIP(_CASILLA_IZQUIERDA),
+        rect.y + (rect.height - w.FromDIP(_CASILLA_LADO)) / 2,
+        w.IsItemChecked(indice))
+    return w.FromDIP(_CASILLA_OCUPA)
+
+
+def _al_clic_en_casilla(evento) -> None:
+    """Windows solo atiende su casilla, más angosta que la dibujada."""
+    evento.Skip()
+    w = evento.GetEventObject()
+    if not w.HasCheckBoxes():
+        return
+    indice, donde = w.HitTest(evento.GetPosition())
+    if indice < 0 or donde & wx.LIST_HITTEST_ONITEMSTATEICON:
+        return
+    x = evento.GetX() - w.GetItemRect(indice).x - w.FromDIP(_CASILLA_IZQUIERDA)
+    if 0 <= x < w.FromDIP(_CASILLA_LADO):
+        w.CheckItem(indice, not w.IsItemChecked(indice))
+
+
+def _atender_casillas(w) -> None:
+    """Enlaza una sola vez el clic sobre la casilla dibujada."""
+    if getattr(w, "_casillas_atendidas", False):
+        return
+    w._casillas_atendidas = True
+    for clic in (wx.EVT_LEFT_DOWN, wx.EVT_LEFT_DCLICK):
+        w.Bind(clic, _al_clic_en_casilla)
 
 
 def _imagen_de_fila(w, dc, rect, indice) -> int:
@@ -142,7 +181,8 @@ def _pintar_fila_tabla(w, dc, gc, tamano, indice, rect) -> None:
         lineas = listas._envolver(dc, texto, ancho_partido)
     if elegido and not vacio:
         listas._fondo_elegido(w, gc, rect.y, ancho, rect.height)
-    corre = _imagen_de_fila(w, dc, rect, indice)
+    corre = (_pintar_casilla(w, gc, rect, indice)
+             + _imagen_de_fila(w, dc, rect, indice))
     if lineas is not None:
         _pintar_renglones_tabla(w, dc, rect, lineas, corre, ancho_partido)
         return
@@ -183,4 +223,5 @@ def dibujar_tabla(w) -> None:
     lienzo.al_cambiar(
         w, *lienzo.RATON, *lienzo.FOCO, wx.EVT_KEY_DOWN,
         wx.EVT_LIST_ITEM_SELECTED, wx.EVT_LIST_ITEM_FOCUSED,
+        wx.EVT_LIST_ITEM_CHECKED, wx.EVT_LIST_ITEM_UNCHECKED,
         wx.EVT_MOUSEWHEEL, wx.EVT_SCROLLWIN)
