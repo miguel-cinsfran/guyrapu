@@ -22,6 +22,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "cuadro_edicion.py": (
         "pieza común de los cuadros que editan algo; no abre ventana y la "
         "recorren las pruebas y los escenarios de los cuadros que la usan."),
+    "texto_partido.py": (
+        "parte el texto de un rótulo al ancho; no abre ventana y lo recorren "
+        "las ventanas que lo usan."),
     "pedir_texto.py": (
         "cuadro común para pedir un texto; lo cubren sus pruebas con wx y la "
         "galería."),

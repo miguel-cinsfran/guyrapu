@@ -1744,6 +1744,7 @@ class TestAnchoEstado(unittest.TestCase):
         panel._ajustar_ancho_estado()
         self.assertEqual(panel.lbl_estado.method_calls, [
             mock.call.SetLabel("Aviso largo de espera"),
+            mock.call.Wrap(-1),
             mock.call.Wrap(460),
         ])
 
@@ -1763,6 +1764,31 @@ class TestAnchoEstado(unittest.TestCase):
         panel.lbl_estado.GetLabel.return_value = "Sin reproducir."
         panel._ajustar_ancho_estado()
         panel.lbl_estado.SetLabel.assert_called_once_with("Sin reproducir.")
+
+    def test_dos_avisos_largos_seguidos_sin_redimensionar_parten_el_segundo(
+            self):
+        if not _HAY_WX:
+            self.skipTest("wx no disponible")
+        app_de_prueba()
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        marco.SetClientSize((400, 300))
+        etiqueta = wx.StaticText(marco, label="")
+        etiqueta.SetFont(wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT))
+        marco.Show()
+        wx.Yield()
+        panel = reproductor.ReproductorPanel.__new__(
+            reproductor.ReproductorPanel)
+        panel.lbl_estado = etiqueta
+        panel.GetClientSize = mock.Mock(return_value=mock.Mock(Width=360))
+        aviso_uno = ("Esperando a que cargue el reproductor y el aviso sea "
+                     "largo suficiente para partirse en dos renglones")
+        aviso_dos = ("Se perdió la conexión con el directo y conviene "
+                     "intentarlo de nuevo antes de seguir con la lectura")
+        panel._fijar_estado(aviso_uno)
+        self.assertIn("\n", etiqueta.GetLabel())
+        panel._fijar_estado(aviso_dos)
+        self.assertIn("\n", etiqueta.GetLabel())
 
 
 class TestFmtHablado(unittest.TestCase):

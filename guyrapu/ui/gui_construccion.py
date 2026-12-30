@@ -9,7 +9,6 @@ acomodan. Las funciones reciben el marco, como `gui_menu.construir_menu(frame)`.
 from __future__ import annotations
 
 import wx
-from wx.lib.wordwrap import wordwrap
 
 from guyrapu.capture import chat_adicional
 from guyrapu.capture import redaccion
@@ -23,6 +22,7 @@ from guyrapu.ui import paleta
 from guyrapu.ui import recientes_inicio as recientes
 from guyrapu.ui import riel
 from guyrapu.ui import tema
+from guyrapu.ui import texto_partido
 from guyrapu.ui.accesibilidad import (
     enlazar_anuncio_de_pestana, nombre_accesible)
 from guyrapu.ui.barra_estado import anchos_barra_estado
@@ -338,7 +338,7 @@ def _alto_fila_lista(lista) -> int:
 
 
 def ajustar_ancho_tipo(frame) -> None:
-    """Parte lbl_tipo al ancho actual sin StaticText.Wrap, que a veces no parte."""
+    """Parte lbl_tipo al ancho actual."""
     if not hasattr(frame, "lbl_tipo"):
         return
     try:
@@ -347,10 +347,7 @@ def ajustar_ancho_tipo(frame) -> None:
             ancho = acomodo.ancho_texto()
         else:
             ancho = max(200, frame.lbl_tipo.GetParent().GetClientSize().Width - 20)
-        dc = wx.ClientDC(frame.lbl_tipo)
-        dc.SetFont(frame.lbl_tipo.GetFont())
-        frame.lbl_tipo.SetLabel(
-            wordwrap(frame._texto_tipo, ancho, dc).rstrip("\n"))
+        texto_partido.partir(frame.lbl_tipo, frame._texto_tipo, ancho)
     except Exception as error:
         logger.debug("no se pudo ajustar el ancho del tipo de directo: %s", error)
 

@@ -13,6 +13,7 @@ import wx
 
 from guyrapu.core import diagnostico, nombre_msaa
 from guyrapu.core.idioma import _
+from guyrapu.ui import texto_partido
 from guyrapu.ui import titulo_directo
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.tema import _T, _pintar
@@ -352,8 +353,7 @@ def ajustar_ancho_estado(rep):
         texto = getattr(rep, "_texto_estado", None)
         if texto is None:
             texto = rep.lbl_estado.GetLabel()
-        rep.lbl_estado.SetLabel(texto)
-        rep.lbl_estado.Wrap(ancho)
+        texto_partido.partir(rep.lbl_estado, texto, ancho)
     except Exception as error:
         logger.debug("no se pudo ajustar el texto de estado: %s", error)
 
