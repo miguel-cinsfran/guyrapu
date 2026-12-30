@@ -15,13 +15,40 @@ import wx
 
 from guyrapu.core import paths
 from guyrapu.interaction import medios_guardados
-from guyrapu.ui import (comando_cuadro, disparador_cuadro, encuesta_cuadro,
-                        ensayo_ventana, estilo_cuadro, estilo_tipos_cuadro,
-                        formulario, medio_cuadro, mensaje_automatico_cuadro,
-                        meta_cuadro, pedir_texto, tema)
+from guyrapu.ui import (comando_cuadro, cuadro_edicion, disparador_cuadro,
+                        encuesta_cuadro, ensayo_ventana, estilo_cuadro,
+                        estilo_tipos_cuadro, formulario, medio_cuadro,
+                        mensaje_automatico_cuadro, meta_cuadro, pedir_texto,
+                        tema)
 from guyrapu.ui.preferencias_comun import fila_label
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
+
+
+@contextlib.contextmanager
+def _contar_acomodos():
+    """Cuenta las llamadas explícitas a Layout de las ventanas que se creen."""
+    clases = []
+    for clase in (wx.Window, wx.TopLevelWindow, wx.Panel, wx.NotebookPage):
+        if not any(clase is otra for otra in clases):
+            clases.append(clase)
+    descriptores = {clase: clase.__dict__["Layout"] for clase in clases}
+    originales = {clase: clase.Layout for clase in clases}
+    llamadas = []
+
+    def envolver(original):
+        def contar(ventana):
+            llamadas.append((type(ventana).__name__, ventana.GetName()))
+            return original(ventana)
+        return contar
+
+    for clase in clases:
+        clase.Layout = envolver(originales[clase])
+    try:
+        yield llamadas
+    finally:
+        for clase in clases:
+            clase.Layout = descriptores[clase]
 
 
 class BaseMedidas(unittest.TestCase):
@@ -351,6 +378,19 @@ class TestMedidas(BaseMedidas):
         self.assertLessEqual(self.cuadro.GetSize().height,
                              formulario.ALTO_MAXIMO)
 
+    def test_p1_ajustar_tamano_no_repite_acomodos_en_ventana_oculta(self):
+        rotulo, campo = self._fila("&Uno:", wx.TextCtrl(self.panel))
+        self.assertFalse(self.cuadro.IsShown())
+        with _contar_acomodos() as acomodos:
+            formulario.ajustar_tamano(
+                self.cuadro, self.panel, self.contenido)
+        self.assertEqual(acomodos, [])
+        self.assertEqual(rotulo.GetPosition().x, formulario.MARGEN)
+        self.assertEqual(campo.GetPosition().x, formulario.MARGEN)
+        self.assertEqual(
+            campo.GetSize().width,
+            self.panel.GetClientSize().width - 2 * formulario.MARGEN)
+
 
 class TestSinStaticBox(unittest.TestCase):
 
@@ -390,6 +430,25 @@ def _pantalla(ancho=1920, alto=1032):
     display.GetClientArea.return_value = wx.Rect(0, 0, ancho, alto)
     with mock.patch.object(wx, "Display", return_value=display):
         yield
+
+
+class _CuadroComun(cuadro_edicion.CuadroEdicion):
+    def _crear_controles(self):
+        rotulo = fila_label(self.panel, "&Nombre:")
+        self.campo = wx.TextCtrl(self.panel, name="Nombre")
+        formulario.agregar_fila(self.vertical, rotulo, self.campo)
+
+
+class TestAcomodosAlAbrir(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def test_p3_abrir_cuadro_comun_cuenta_los_acomodos(self):
+        with _pantalla(), _contar_acomodos() as acomodos:
+            cuadro = _CuadroComun(None, "Cuadro común", "CuadroComun")
+        self.addCleanup(destruir, cuadro)
+        self.assertLessEqual(len(acomodos), 2, acomodos)
 
 
 def _controles_enfocables(ventana):

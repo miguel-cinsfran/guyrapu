@@ -5,6 +5,7 @@
 Crean diálogos de verdad: abren ventanas.
 """
 
+import contextlib
 import pathlib
 import re
 import unittest
@@ -38,6 +39,32 @@ def _relacion(color_a, color_b) -> float:
 def _puntos_base() -> float:
     de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
     return tema.puntos_base(de_sistema.GetFractionalPointSize())
+
+
+@contextlib.contextmanager
+def _contar_acomodos():
+    """Cuenta las llamadas explícitas a Layout de las ventanas que se creen."""
+    clases = []
+    for clase in (wx.Window, wx.TopLevelWindow, wx.Panel, wx.NotebookPage):
+        if not any(clase is otra for otra in clases):
+            clases.append(clase)
+    descriptores = {clase: clase.__dict__["Layout"] for clase in clases}
+    originales = {clase: clase.Layout for clase in clases}
+    llamadas = []
+
+    def envolver(original):
+        def contar(ventana):
+            llamadas.append((type(ventana).__name__, ventana.GetName()))
+            return original(ventana)
+        return contar
+
+    for clase in clases:
+        clase.Layout = envolver(originales[clase])
+    try:
+        yield llamadas
+    finally:
+        for clase in clases:
+            clase.Layout = descriptores[clase]
 
 
 class TestColores(unittest.TestCase):
@@ -463,7 +490,9 @@ class TestPintarVentana(unittest.TestCase):
             return dialogo, etiqueta, vs
 
         dialogo, etiqueta, vs = armar(120, 40)
-        paleta.pintar_ventana(dialogo)
+        with _contar_acomodos() as acomodos:
+            paleta.pintar_ventana(dialogo)
+        self.assertEqual(len(acomodos), 1)
         minimo = vs.GetMinSize()
         cliente = dialogo.GetClientSize()
         self.assertGreaterEqual(cliente.width, minimo.width)
@@ -534,6 +563,56 @@ class TestPintarVentana(unittest.TestCase):
         with mock.patch.object(paleta.wx, "Display", return_value=display):
             paleta.pintar_ventana(dialogo)
         self.assertLessEqual(dialogo.GetSize().height, 400)
+
+    def test_reacomoda_la_ventana_que_ya_entra(self):
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoYaEntra")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="Panel")
+        vs = wx.BoxSizer(wx.VERTICAL)
+        panel.SetSizer(vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        dialogo.SetClientSize((600, 400))
+        dialogo.Layout()
+        etiqueta = wx.StaticText(panel, label="Texto", name="Texto")
+        vs.Add(etiqueta, 0, wx.EXPAND | wx.ALL, 12)
+        self.assertEqual(etiqueta.GetPosition(), wx.Point(0, 0))
+        tamano = dialogo.GetSize()
+        paleta.pintar_ventana(dialogo)
+        self.assertEqual(dialogo.GetSize(), tamano)
+        self.assertEqual(etiqueta.GetPosition(), wx.Point(12, 12))
+        self.assertEqual(etiqueta.GetSize().width,
+                         panel.GetClientSize().width - 24)
+
+    def test_reacomoda_paginas_no_elegidas_de_los_libros(self):
+        for clase in (wx.Listbook, wx.Notebook):
+            with self.subTest(libro=clase.__name__):
+                dialogo = wx.Dialog(None, title="Prueba", name="DialogoLibro")
+                self.addCleanup(destruir, dialogo)
+                libro = clase(dialogo, name="Libro")
+                paginas = []
+                for indice in range(2):
+                    pagina = wx.Panel(libro, name=f"Pagina{indice}")
+                    caja = wx.BoxSizer(wx.VERTICAL)
+                    campo = wx.StaticText(pagina, label="Campo",
+                                          name=f"Campo{indice}")
+                    caja.Add(campo, 0, wx.EXPAND | wx.ALL, 8)
+                    pagina.SetSizer(caja)
+                    libro.AddPage(pagina, f"Página {indice}")
+                    paginas.append((pagina, campo))
+                libro.SetSelection(0)
+                vs = wx.BoxSizer(wx.VERTICAL)
+                vs.Add(libro, 1, wx.EXPAND)
+                dialogo.SetSizer(vs)
+                dialogo.SetClientSize((80, 50))
+                paleta.pintar_ventana(dialogo)
+                for indice, (pagina, campo) in enumerate(paginas):
+                    with self.subTest(libro=clase.__name__, pagina=indice):
+                        self.assertEqual(campo.GetPosition(), wx.Point(8, 8))
+                        self.assertEqual(
+                            campo.GetSize().width,
+                            pagina.GetClientSize().width - 16)
 
     def test_nombres_papeles_orden_y_foco_quedan_igual(self):
         dialogo = wx.Dialog(None, title="Prueba", name="DialogoAccesible")

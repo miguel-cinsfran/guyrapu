@@ -204,7 +204,6 @@ def _agrandar_si_no_entra(ventana) -> None:
     x = min(x - (ancho - actual.width) // 2, area.x + area.width - ancho)
     y = min(y - (alto - actual.height) // 2, area.y + area.height - alto)
     ventana.SetSize(max(area.x, x), max(area.y, y), ancho, alto)
-    _reacomodar(ventana)
 
 
 def _selecciones(ventana):
@@ -236,6 +235,7 @@ def pintar_ventana(ventana) -> None:
         tema.agrandar_letra(control, puntos_sistema)
         pendientes.extend(reversed(control.GetChildren()))
     _igualar_anchos(ventana)
+    # Deja al día los anchos y mínimos que lee `_agrandar_si_no_entra`.
     _reacomodar(ventana)
     _agrandar_si_no_entra(ventana)
     for control, inicio, fin in selecciones:

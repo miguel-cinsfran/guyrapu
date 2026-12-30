@@ -229,11 +229,9 @@ def ajustar_tamano(cuadro, panel, contenido):
     marco = wx.BoxSizer(wx.VERTICAL)
     marco.Add(panel, 1, wx.EXPAND)
     cuadro.SetSizer(marco)
-    cuadro.Layout()
     ancho, alto = marco.GetMinSize()
     ancho = max(ANCHO_MINIMO, ancho)
     cuadro.SetMinSize((ancho, -1))
     cuadro.SetMaxSize((-1, ALTO_MAXIMO))
     borde = cuadro.GetSize().height - cuadro.GetClientSize().height
     cuadro.SetClientSize((ancho, min(alto, ALTO_MAXIMO - borde)))
-    cuadro.Layout()
