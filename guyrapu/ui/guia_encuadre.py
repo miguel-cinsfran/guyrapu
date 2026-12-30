@@ -44,6 +44,16 @@ INTERVALO_GUIA = 0.05
 DURACION_MAXIMA_GUIA = 60.0
 
 
+def _cerrar_cliente(cliente) -> None:
+    """Cierra la conexión con OBS, si llegó a abrirse."""
+    if cliente is None:
+        return
+    try:
+        cliente.cerrar()
+    except Exception as fallo:
+        logger.warning("GuiaEncuadre: no se pudo cerrar OBS: %s", fallo)
+
+
 class Guia:
     """Una guía de encuadre en marcha: hilo, pitidos, fin y pausa."""
 
@@ -136,11 +146,13 @@ class Guia:
         if self._marco() is None:
             wx.CallAfter(self.detener, None)
             return
+        cliente = None
         try:
             cliente = obs_cliente.ClienteObs(obs_cliente.leer_ajustes())
             cliente.conectar()
             camara = obs_camara.buscar_camara(cliente, fuente)
         except Exception as fallo:
+            _cerrar_cliente(cliente)
             wx.CallAfter(self.detener, _texto_fallo(fallo))
             return
         self._centro_sonando = False
@@ -177,10 +189,7 @@ class Guia:
             self._dueno_centro = None
         if self._marcha is marcha:
             self._marcha = None
-        try:
-            marcha.cliente.cerrar()
-        except Exception as fallo:
-            logger.warning("GuiaEncuadre: no se pudo cerrar OBS: %s", fallo)
+        _cerrar_cliente(marcha.cliente)
 
     def _paso(self, ahora: float, parada=None) -> bool:
         """Un cuadro de la guía: pitido o final. False si ya terminó."""

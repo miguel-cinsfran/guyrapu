@@ -357,7 +357,7 @@ class TestBucle(_Testigo):
 
     def test_sin_camara_cierra_con_su_texto(self):
         marco = MarcoFalso()
-        self.obs_abierto()
+        cliente = self.obs_abierto()
         self.parchear("obs_camara").buscar_camara.side_effect = \
             CamaraNoEncontrada("No hay ninguna cámara en OBS.")
         llamadas = self.parchear_wx()
@@ -366,6 +366,7 @@ class TestBucle(_Testigo):
         guiada._parada = threading.Event()
         guiada._bucle("", False)
         self.assertEqual(llamadas[0][1], ("No hay ninguna cámara en OBS.",))
+        cliente.cerrar.assert_called_once_with()
 
 
 class TestDetenerEnCuadro(_Testigo):
