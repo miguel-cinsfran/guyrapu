@@ -11,7 +11,7 @@ tecla=rightArrow fase=accion dijo='Ver submenú Alt+ v' foco={nombre='Ver', rol=
 tecla=downArrow fase=accion dijo='Región siguiente\tF6 no disponible s' foco={nombre='Región siguiente\tF6', rol='MENUITEM', estados=['UNAVAILABLE'], valor='', atajo='s'}
 tecla=escape fase=accion dijo='Ver submenú Alt+ v' foco={nombre='Ver', rol='MENUITEM', estados=['FOCUSABLE', 'HASPOPUP'], valor='', atajo='Alt+v'}
 tecla=escape fase=accion dijo='Guyrapu 3.0.0 beta 11 Enlace del directo o vídeo edición Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+e'}
-tecla=alt+v fase=accion dijo='Región siguiente\tF6 no disponible s' foco={nombre='Región siguiente\tF6', rol='MENUITEM', estados=['UNAVAILABLE'], valor='', atajo='s'}
+tecla=alt+v fase=accion dijo='Ver submenú Alt+ v Región siguiente\tF6 no disponible s' foco={nombre='Región siguiente\tF6', rol='MENUITEM', estados=['UNAVAILABLE'], valor='', atajo='s'}
 tecla=escape fase=accion dijo='Ver submenú Alt+ v' foco={nombre='Ver', rol='MENUITEM', estados=['FOCUSABLE', 'HASPOPUP'], valor='', atajo='Alt+v'}
 tecla=escape fase=accion dijo='Guyrapu 3.0.0 beta 11 Enlace del directo o vídeo edición Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+e'}
 tecla=shift+tab fase=accion dijo='Secciones barra de herramientas Guy: desconectado botón' foco={nombre='Guy: desconectado', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
