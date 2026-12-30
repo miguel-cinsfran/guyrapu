@@ -18,11 +18,9 @@ from guyrapu.restream import perfiles, resumen_cuenta
 from guyrapu.ui import botonera, confirmar, fila_restream
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
+from guyrapu.ui.pedir_texto import pedir_texto
 from guyrapu.ui.preferencias_comun import fila_horizontal
-from guyrapu.ui.restream_perfil import (
-    DialogoNombrePerfil,
-    DialogoPerfilRestream,
-)
+from guyrapu.ui.restream_perfil import DialogoPerfilRestream
 from guyrapu.ui.skin import filas
 
 # Traductores: fila sin perfiles de Restream; «Nuevo perfil…» es el botón.
@@ -249,17 +247,12 @@ class PaginaPerfiles(wx.Panel):
             dialogo.Destroy()
 
     def _pedir_nombre(self, actual, existentes):
-        nombre = actual.nombre
-        while True:
-            dialogo = DialogoNombrePerfil(self, nombre)
-            try:
-                if dialogo.ShowModal() != wx.ID_OK:
-                    return None
-                nombre = dialogo.nombre()
-            finally:
-                dialogo.Destroy()
+        def validar(texto):
             mensajes = perfiles.validar(
-                replace(actual, nombre=nombre), existentes)
-            if not mensajes:
-                return nombre
-            anunciar(" ".join(mensajes))
+                replace(actual, nombre=texto.strip()), existentes)
+            return " ".join(mensajes)
+
+        nombre = pedir_texto(
+            self, _("Cambiar nombre"), _("&Nombre:"), actual.nombre,
+            accion=_("&Guardar"), validar=validar)
+        return None if nombre is None else nombre.strip()

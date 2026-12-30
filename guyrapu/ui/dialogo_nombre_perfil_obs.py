@@ -8,70 +8,43 @@ import wx
 
 from guyrapu.core.idioma import _
 from guyrapu.obs import perfiles_obs
-from guyrapu.ui import formulario, paleta, tema
+from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
-from guyrapu.ui.preferencias_comun import fila_label, nombre_de_etiqueta
+from guyrapu.ui.pedir_texto import DialogoPedirTexto
 
 
-class DialogoNombrePerfil(wx.Dialog):
+class DialogoNombrePerfil(DialogoPedirTexto):
     """Pide el nombre y, para uno nuevo, la orientación."""
 
     def __init__(self, padre, existentes=(), con_orientacion=False,
                  titulo="", accion=""):
-        super().__init__(padre, title=titulo or _("Nombre del perfil"),
-                         name="DialogoNombrePerfil")
         self._existentes = {str(nombre) for nombre in existentes}
         self._con_orientacion = con_orientacion
-        panel = wx.Panel(self, name="PanelNombrePerfil")
-        caja = wx.BoxSizer(wx.VERTICAL)
-        rotulo = fila_label(panel, _("&Nombre:"))
-        self.txt_nombre = wx.TextCtrl(
-            panel, name=nombre_de_etiqueta(_("&Nombre:")))
-        nombre_accesible(self.txt_nombre, self.txt_nombre.GetName())
-        formulario.agregar_fila(caja, rotulo, self.txt_nombre)
-        if con_orientacion:
-            self.rad_orientacion = wx.RadioBox(
-                panel, label=_("Orientación"),
-                choices=[_("Horizontal"), _("Vertical")], majorDimension=2,
-                style=wx.RA_SPECIFY_ROWS, name=_("Orientación"))
-            nombre_accesible(self.rad_orientacion, _("Orientación"))
-            self.rad_orientacion.SetSelection(0)
-            formulario.agregar_fila(caja, None, self.rad_orientacion)
-        self.txt_error = wx.StaticText(panel, label="")
-        formulario.agregar_fila(caja, None, self.txt_error)
-        self.btn_aceptar = wx.Button(
-            panel, wx.ID_OK, accion or _("C&rear"),
-            name=nombre_de_etiqueta(accion or _("C&rear")))
-        self.btn_cancelar = wx.Button(
-            panel, wx.ID_CANCEL, _("&Cancelar"),
-            name=nombre_de_etiqueta(_("&Cancelar")))
-        self.btn_aceptar.SetDefault()
-        tema.boton_principal(self.btn_aceptar)
-        formulario.agregar_pie(caja, [self.btn_aceptar, self.btn_cancelar])
-        formulario.ajustar_tamano(self, panel, caja)
-        paleta.pintar_ventana(self)
-        self.Centre()
-        self.btn_aceptar.Bind(wx.EVT_BUTTON, self._al_aceptar)
-        self.txt_nombre.SetFocus()
+        super().__init__(
+            padre, titulo or _("Nombre del perfil"), _("&Nombre:"),
+            accion=accion or _("C&rear"), validar=self._validar)
 
-    def _al_aceptar(self, _evento):
-        nombre = self.nombre()
+    def _validar(self, texto):
+        nombre = texto.strip()
         if not nombre:
-            self.txt_error.SetLabel(_("Escribe un nombre para el perfil."))
-            self.txt_nombre.SetFocus()
-            self.Layout()
-            self.Fit()
-            return
+            return _("Escribe un nombre para el perfil.")
         if nombre in self._existentes:
-            self.txt_error.SetLabel(_(perfiles_obs.MENSAJE_EXISTE))
-            self.txt_nombre.SetFocus()
-            self.Layout()
-            self.Fit()
+            return _(perfiles_obs.MENSAJE_EXISTE)
+        return ""
+
+    def _crear_extra(self, panel, caja):
+        if not self._con_orientacion:
             return
-        self.EndModal(wx.ID_OK)
+        self.rad_orientacion = wx.RadioBox(
+            panel, label=_("Orientación"),
+            choices=[_("Horizontal"), _("Vertical")], majorDimension=2,
+            style=wx.RA_SPECIFY_ROWS, name=_("Orientación"))
+        nombre_accesible(self.rad_orientacion, _("Orientación"))
+        self.rad_orientacion.SetSelection(0)
+        formulario.agregar_fila(caja, None, self.rad_orientacion)
 
     def nombre(self) -> str:
-        return self.txt_nombre.GetValue().strip()
+        return self.txt_texto.GetValue().strip()
 
     def vertical(self) -> bool:
         if not self._con_orientacion:

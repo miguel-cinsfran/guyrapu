@@ -12,7 +12,7 @@ from unittest import mock
 
 import wx
 
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from guyrapu.core.idioma import _
 from guyrapu.obs import ajustes_perfil, codificadores_obs, obs_cliente
 from guyrapu.obs import asistente_perfiles
@@ -20,7 +20,7 @@ from guyrapu.obs import perfiles_obs, salidas_audio
 from guyrapu.ui import gui
 from guyrapu.ui import lista_acciones
 from guyrapu.ui import obs_pagina_perfiles as pagina_mod
-from guyrapu.ui import paleta, tema
+from guyrapu.ui import paleta, pedir_texto, tema
 from guyrapu.ui.obs_pagina_perfiles import PaginaPerfiles
 
 
@@ -460,6 +460,68 @@ class TestDuplicar(BasePagina):
         duplicar.assert_called_once_with(self.pagina._cliente(), "Dos",
                                          "Copia")
         self.assertIn("Perfil duplicado: Copia.", self.anuncios)
+
+
+class TestNombrePerfil(BasePagina):
+
+    def test_p2_nombre_vacio_o_repetido_se_anuncia_una_vez_y_queda_en_el_campo(
+            self):
+        casos = (
+            ("nuevo", "", "Escribe un nombre para el perfil."),
+            ("nuevo", "Uno", _(perfiles_obs.MENSAJE_EXISTE)),
+            ("duplicar", "", "Escribe un nombre para el perfil."),
+            ("duplicar", "Uno", _(perfiles_obs.MENSAJE_EXISTE)),
+        )
+        for accion, valor, esperado in casos:
+            with self.subTest(accion=accion, valor=valor):
+                self._fijar(("Uno", "Dos"), "Uno")
+                self._elegir("Uno")
+                registro = {}
+                vistos = []
+
+                def mostrar(cuadro, valor=valor):
+                    vistos.append(cuadro)
+                    cuadro.Show()
+                    wx.Yield()
+                    campo = cuadro.FindWindowByName("Nombre")
+                    campo.SetValue(valor)
+                    with mock.patch.object(cuadro, "EndModal") as cerrar:
+                        cuadro._al_aceptar(None)
+                    error = cuadro.txt_error
+                    rect_campo = rect_visible(campo)
+                    rect_error = rect_visible(error)
+                    registro.update(
+                        cerro=cerrar.called,
+                        valor=campo.GetValue(),
+                        seleccion=campo.GetSelection(),
+                        foco=wx.Window.FindFocus() is campo,
+                        error=error.GetLabel(),
+                        visible=error.IsShown(),
+                        debajo=rect_error.y > rect_campo.y + rect_campo.height)
+                    cuadro.Hide()
+                    return wx.ID_CANCEL
+
+                with mock.patch.object(
+                        pagina_mod.DialogoNombrePerfil, "ShowModal",
+                        mostrar), \
+                        mock.patch.object(
+                            pedir_texto, "anunciar",
+                            self.anuncios.append):
+                    self.anuncios.clear()
+                    if accion == "nuevo":
+                        self.pagina.nuevo()
+                    else:
+                        self.pagina.duplicar()
+
+                self.assertEqual(len(vistos), 1)
+                self.assertFalse(registro["cerro"])
+                self.assertEqual(registro["valor"], valor)
+                self.assertEqual(registro["seleccion"], (0, len(valor)))
+                self.assertTrue(registro["foco"])
+                self.assertEqual(registro["error"], esperado)
+                self.assertTrue(registro["visible"])
+                self.assertTrue(registro["debajo"])
+                self.assertEqual(self.anuncios, [esperado])
 
 
 class TestEliminar(BasePagina):

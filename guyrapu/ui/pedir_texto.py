@@ -53,6 +53,7 @@ class DialogoPedirTexto(wx.Dialog):
         nombre_accesible(self.txt_texto, self.txt_texto.GetName())
         self.txt_texto.SetMinSize((self.txt_texto.FromDIP(380), -1))
         formulario.agregar_fila(self._caja, self.rotulo, self.txt_texto)
+        self._crear_extra(self._panel, self._caja)
         self.nota = None
         if nota:
             self.nota = wx.StaticText(
@@ -82,6 +83,9 @@ class DialogoPedirTexto(wx.Dialog):
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
         self.txt_texto.SetFocus()
         self.txt_texto.SelectAll()
+
+    def _crear_extra(self, panel, caja):
+        pass
 
     def texto(self):
         return self.txt_texto.GetValue()

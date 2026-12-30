@@ -25,6 +25,7 @@ from guyrapu.restream.perfiles import Perfil
 from guyrapu.ui import restream_acciones_destino
 from guyrapu.ui import lista_acciones
 from guyrapu.ui import restream_pagina_destinos
+from guyrapu.ui import pedir_texto
 from guyrapu.ui import restream_pagina_eventos
 from guyrapu.ui import restream_pagina_perfiles
 from guyrapu.ui import restream_perfil
@@ -678,42 +679,97 @@ class PruebaVentanaRestream(unittest.TestCase):
             "&Eliminar", "&Cancelar", predeterminado_si=False,
             peligro=True)
 
-    def test_p7_renombrar_rechaza_vacio_y_repetido(self):
+    def test_p3_renombrar_con_nombre_que_no_sirve_deja_el_mismo_cuadro_abierto(
+            self):
+        original = _perfil(nombre="Canal")
+        otro = _perfil(nombre="Otro")
+        casos = (
+            ("", "Escribe un nombre para el perfil de Restream."),
+            ("Otro", "Ya existe un perfil de Restream con ese nombre."),
+        )
+        for valor, esperado in casos:
+            with self.subTest(valor=valor):
+                dialogo = self._ventana(guardados=[original, otro])
+                pagina = dialogo._pagina_perfiles
+                pagina.lista_perfiles.SetSelection(0)
+                registro = {}
+                vistos = []
+                anuncios = []
+
+                def mostrar(cuadro, valor=valor):
+                    vistos.append(cuadro)
+                    cuadro.Show()
+                    wx.Yield()
+                    campo = cuadro.FindWindowByName("Nombre")
+                    campo.SetValue(valor)
+                    with mock.patch.object(cuadro, "EndModal") as cerrar:
+                        cuadro._al_aceptar(None)
+                    error = getattr(cuadro, "txt_error", None)
+                    registro.update(
+                        cerro=cerrar.called,
+                        valor=campo.GetValue(),
+                        seleccion=campo.GetSelection(),
+                        foco=wx.Window.FindFocus() is campo,
+                        error=(error.GetLabel() if error is not None else None),
+                        visible=bool(error is not None and error.IsShown()))
+                    cuadro.Hide()
+                    return wx.ID_CANCEL
+
+                with mock.patch.object(wx.Dialog, "ShowModal", mostrar), \
+                        mock.patch.object(
+                            restream_pagina_perfiles, "anunciar") as anunciar, \
+                        mock.patch.object(
+                            pedir_texto, "anunciar", anuncios.append):
+                    pagina.renombrar()
+
+                self.assertEqual(len(vistos), 1)
+                self.assertFalse(registro["cerro"])
+                self.assertEqual(registro["valor"], valor)
+                self.assertEqual(registro["seleccion"], (0, len(valor)))
+                self.assertTrue(registro["foco"])
+                self.assertEqual(registro["error"], esperado)
+                self.assertTrue(registro["visible"])
+                self.assertEqual(anuncios, [esperado])
+                anunciar.assert_not_called()
+
+    def test_p6_renombrar_usa_pedir_texto_y_perfiles_validar(self):
         original = _perfil(nombre="Canal")
         otro = _perfil(nombre="Otro")
         dialogo = self._ventana(guardados=[original, otro])
         pagina = dialogo._pagina_perfiles
         pagina.lista_perfiles.SetSelection(0)
+        captado = {}
 
-        nombres = ["", "Otro", "Nuevo"]
-
-        class _DialogoNombre:
-            def __init__(self, _padre, nombre):
-                self._nombre = nombres.pop(0)
-
-            def ShowModal(self):
-                return wx.ID_OK
-
-            def nombre(self):
-                return self._nombre
-
-            def Destroy(self):
-                pass
+        def falso(padre, titulo, rotulo, inicial="", *, accion,
+                  validar=None, nota=""):
+            captado.update(
+                titulo=titulo, rotulo=rotulo, inicial=inicial,
+                accion=accion, validar=validar, nota=nota)
+            return "  Nuevo  "
 
         with mock.patch.object(restream_pagina_perfiles,
-                               "DialogoNombrePerfil", _DialogoNombre), \
+                               "pedir_texto", falso), \
                 mock.patch.object(restream_pagina_perfiles,
                                   "anunciar") as anunciar:
             pagina.renombrar()
 
+        self.assertEqual(captado["titulo"], "Cambiar nombre")
+        self.assertEqual(captado["rotulo"], "&Nombre:")
+        self.assertEqual(captado["inicial"], "Canal")
+        self.assertEqual(captado["accion"], "&Guardar")
+        self.assertEqual(captado["nota"], "")
         self.assertEqual(
-            ["Escribe un nombre para el perfil de Restream.",
-             "Ya existe un perfil de Restream con ese nombre.",
-             "Nombre cambiado."],
-            [llamada.args[0] for llamada in anunciar.call_args_list])
+            captado["validar"](""),
+            "Escribe un nombre para el perfil de Restream.")
+        self.assertEqual(
+            captado["validar"]("Otro"),
+            "Ya existe un perfil de Restream con ese nombre.")
+        self.assertEqual(captado["validar"]("  Nuevo  "), "")
         self.assertEqual(
             ["Nuevo", "Otro"],
             [perfil.nombre for perfil in perfiles.cargar(self.ruta)])
+        anunciar.assert_called_once_with("Nombre cambiado.")
+        self.assertFalse(hasattr(restream_perfil, "DialogoNombrePerfil"))
 
     def test_p6_destinos_muestra_plataforma_nombre_y_desactivado(self):
         destinos = [Canal(1, 67, "TikTok", "uno", "", True),

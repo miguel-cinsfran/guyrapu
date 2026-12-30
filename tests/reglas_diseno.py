@@ -219,7 +219,6 @@ PENDIENTES_BORDES: dict[str, tuple[int, str]] = {
     "guyrapu/ui/obs_pagina_perfiles.py": (1, MOTIVO),
     "guyrapu/ui/restream_pagina_cuenta.py": (2, MOTIVO),
     "guyrapu/ui/restream_pagina_destinos.py": (2, MOTIVO),
-    "guyrapu/ui/restream_perfil.py": (2, MOTIVO),
     "guyrapu/ui/restream_ventana.py": (2, MOTIVO),
     "guyrapu/ui/gui_grabaciones.py": (1, MOTIVO),
 }
@@ -249,7 +248,6 @@ PENDIENTES_TAMANOS: dict[str, tuple[int, str]] = {
     "guyrapu/ui/gui_actualizacion.py": (1, MOTIVO),
     "guyrapu/ui/gui_historial.py": (1, MOTIVO),
     "guyrapu/ui/interaccion_ventana.py": (1, MOTIVO),
-    "guyrapu/ui/restream_perfil.py": (1, MOTIVO),
     "guyrapu/ui/restream_ventana.py": (1, MOTIVO),
     "guyrapu/ui/ventana_espera.py": (1, MOTIVO),
 }
