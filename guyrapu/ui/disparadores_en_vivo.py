@@ -17,7 +17,7 @@ from guyrapu.core.archivo_vigilado import ArchivoVigilado
 from guyrapu.core.config import TIPO_TEXTO
 from guyrapu.core.idioma import _
 from guyrapu.interaction import (
-    atencion, comandos, conversion_disparadores, disparadores,
+    atencion, comandos, conversion_disparadores, destinos, disparadores,
     disparadores_guardados, ensayo, filtro_publico, medio_en_video,
     rastro_en_vivo)
 from guyrapu.interaction.cola_pantalla import Pieza
@@ -116,11 +116,11 @@ class DisparadoresEnVivo:
         gui_envio_chat.capa_de_video(self._frame).agregar_pieza(pieza)
 
     def _destinos(self, disparador, evento, ahora):
-        if disparador.destino == "video":
+        if disparador.destino == destinos.VIDEO:
             return True, False
         disponibles = gui_envio_chat.destinos_disponibles(self._frame)
         al_video, al_chat, _freno, self._ultimo_chat = atencion.repartir(
-            disparador.destino, evento, ahora, "chat" in disponibles,
+            disparador.destino, evento, ahora, destinos.CHAT in disponibles,
             comandos_en_vivo._cuota_baja(), self._ultimo_chat)
         return al_video, al_chat
 

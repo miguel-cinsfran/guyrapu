@@ -98,8 +98,9 @@ class PanelPreguntas(PanelDeLista):
         evento.Skip()
 
     def _motivo_video(self):
+        from guyrapu.interaction import destinos
         from guyrapu.ui import gui_envio_chat
-        if "video" in gui_envio_chat.destinos_disponibles(self._frame):
+        if destinos.VIDEO in gui_envio_chat.destinos_disponibles(self._frame):
             return ""
         return _("Sin conexión con OBS")
 

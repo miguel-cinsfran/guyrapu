@@ -26,8 +26,8 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.core.sonidos_eventos import ROL_PROPIETARIO
 from guyrapu.downloads import busqueda_youtube
 from guyrapu.interaction import (
-    atencion, comandos, comandos_guardados, conversion_disparadores, ensayo,
-    filtro_publico, informe_ensayo, medio_en_video, pedido_musica,
+    atencion, comandos, comandos_guardados, conversion_disparadores, destinos,
+    ensayo, filtro_publico, informe_ensayo, medio_en_video, pedido_musica,
     rastro_en_vivo)
 from guyrapu.music.modelo import Tema
 from guyrapu.interaction.evento import desde_entrante, persona as persona_de_evento
@@ -313,7 +313,7 @@ class ComandosEnVivo:
             filtro_publico.cargar(ruta))
 
     def _chat_disponible(self) -> bool:
-        return "chat" in gui_envio_chat.destinos_disponibles(self._frame)
+        return destinos.CHAT in gui_envio_chat.destinos_disponibles(self._frame)
 
     def _avisar_cuota(self) -> None:
         if self._avisado_cuota:
