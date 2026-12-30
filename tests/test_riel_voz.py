@@ -141,7 +141,7 @@ class TestFilaVozMedidas(FilaVozBase):
         self.assertEqual(r.voz.GetPosition().y + r.voz.GetSize().height
                          + d(8), r.panel_guy.GetSize().height)
         self.assertEqual(panel.GetSize().height, d(36))
-        self.assertEqual(botones[0].GetPosition().x, d(20))
+        self.assertEqual(botones[0].GetPosition().x, d(12))
         for boton in botones:
             self.assertEqual(boton.GetSize(), wx.Size(d(36), d(36)))
         for antes, despues in zip(botones, botones[1:]):
@@ -334,8 +334,8 @@ class TestFilaVozComandos(FilaVozBase):
         frame.SetSize((879, 700))
         wx.Yield()
         self.assertEqual(r.fila_voz.panel.GetSize().width, d(56))
-        self.assertEqual(botones[0].GetPosition().x, d(20))
-        self.assertEqual(botones[1].GetPosition().x, d(20))
+        self.assertEqual(botones[0].GetPosition().x, d(10))
+        self.assertEqual(botones[1].GetPosition().x, d(10))
         self.assertEqual(botones[1].GetPosition().y,
                          botones[0].GetPosition().y
                          + botones[0].GetSize().height + d(8))

@@ -98,13 +98,15 @@ class FilaVoz:
     def _sizer_normal(self, tira):
         if tira:
             fila = wx.BoxSizer(wx.VERTICAL)
-            fila.Add(self.botones[0], 0, wx.LEFT, self._d(20))
+            fila.Add(self.botones[0], 0, wx.LEFT, self._d(10))
             fila.AddSpacer(self._d(8))
-            fila.Add(self.botones[1], 0, wx.LEFT, self._d(20))
+            fila.Add(self.botones[1], 0, wx.LEFT, self._d(10))
             return fila
         fila = wx.BoxSizer(wx.HORIZONTAL)
         for indice, boton in enumerate(self.botones):
-            margen = self._d(20) if indice == 0 else self._d(8)
+            # 12 más los 8 que rodean al símbolo dejan el dibujo alineado con
+            # el texto de arriba, que empieza en 20.
+            margen = self._d(12) if indice == 0 else self._d(8)
             fila.Add(boton, 0, wx.LEFT, margen)
         return fila
 
