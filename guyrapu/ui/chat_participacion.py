@@ -18,6 +18,7 @@ from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import ayuda_manual, confirmar, paleta, tecla_escape
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.lista_acciones import ListaConVacio
 from guyrapu.ui.participacion_chat import ORDEN_MENSAJES, ORDENES
 from guyrapu.voice import sound_player as _snd
@@ -79,10 +80,9 @@ class VentanaParticipacion(wx.Dialog):
     def _crear_orden(self, panel, vs):
         fila = wx.BoxSizer(wx.HORIZONTAL)
         self.lb_orden = wx.StaticText(panel, label=_("Or&denar por:"))
-        self.cb_orden = wx.Choice(panel, name=_("Ordenar por"))
-        nombre_accesible(self.cb_orden, _("Ordenar por"))
-        self.cb_orden.Set([_(etiqueta) for _clave, etiqueta in ORDENES])
-        self.cb_orden.SetSelection(0)
+        self.cb_orden = crear(
+            panel, _("Ordenar por"),
+            [_(etiqueta) for _clave, etiqueta in ORDENES], 0)
         fila.Add(self.lb_orden, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         fila.Add(self.cb_orden, 0, wx.ALIGN_CENTER_VERTICAL)
         vs.Add(fila, 0, wx.LEFT | wx.RIGHT, 8)

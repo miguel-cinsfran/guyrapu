@@ -16,6 +16,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.ui import boton_motivo, clave_elevenlabs, formulario
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.gui import ContadorAccesible, _T, _tc
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import fila_label
 from guyrapu.voice import escala_voz
 from guyrapu.voice import motores
@@ -82,9 +83,9 @@ class BloqueElevenLabs:
         # SAPI, así que no va en la lista de controles de ElevenLabs.
         self.lbl_respaldo = fila_label(p, _("Voz de &Windows de respaldo:"))
         self.voces_respaldo = motores.listar_voces(proveedores.RESPALDO)
-        self.cho_voz_respaldo = wx.Choice(
-            p, choices=self.voces_respaldo or [_(_NO_HAY_VOCES)],
-            name=_("Voz de Windows de respaldo"))
+        self.cho_voz_respaldo = crear(
+            p, _("Voz de Windows de respaldo"),
+            self.voces_respaldo or [_(_NO_HAY_VOCES)])
         _tc(self.cho_voz_respaldo)
         if self.voces_respaldo:
             idx_respaldo = escala_voz.resolver_voz(

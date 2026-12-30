@@ -38,6 +38,7 @@ from guyrapu.downloads.opciones_formato import (
 from guyrapu.ui.banda_descargas import BandaDescargas
 from guyrapu.ui.descargas_buscador import PaginaBuscador
 from guyrapu.ui.descargas_listas import PaginaDescargas
+from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.buscador_acciones import anunciar_agregados
 from guyrapu.ui.descargas_acciones import ofrecer_carpeta
 from guyrapu.ui.gui import anunciar
@@ -220,8 +221,7 @@ class GestorDescargasDialog(wx.Dialog):
         fila.Add(lbl_fmt, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         etiquetas = [_(et) for et, _sin_uso in FORMATOS]
         valores = [v for _sin_uso, v in FORMATOS]
-        self.cho_formato = wx.Choice(parent, choices=etiquetas,
-                                     name=_("Formato"))
+        self.cho_formato = crear(parent, _("Formato"), etiquetas)
         actual = self._opciones.get("formato", "mp4")
         try:    self.cho_formato.SetSelection(valores.index(actual))
         except ValueError: self.cho_formato.SetSelection(0)
@@ -230,7 +230,7 @@ class GestorDescargasDialog(wx.Dialog):
         lbl_cal = wx.StaticText(parent, label=_("Cali&dad:"),
                                 name="EtiquetaCalidad")
         fila.Add(lbl_cal, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
-        self.cho_calidad = wx.Choice(parent, choices=[], name=_("Calidad"))
+        self.cho_calidad = crear(parent, _("Calidad"))
         fila.Add(self.cho_calidad, 1, wx.EXPAND)
         self._on_formato()   # llena la calidad
         return fila
@@ -276,8 +276,7 @@ class GestorDescargasDialog(wx.Dialog):
         valor = FORMATOS[idx][1]
         self._formato_visto = valor
         self.cho_calidad.Clear()
-        for etiqueta in etiquetas_de_calidad(valor):
-            self.cho_calidad.Append(etiqueta)
+        llenar(self.cho_calidad, etiquetas_de_calidad(valor))
         clase = clase_de_calidad(valor)
         if clase == "resolucion":
             try:    sel = RESOLUCIONES.index(self._mem_resolucion)

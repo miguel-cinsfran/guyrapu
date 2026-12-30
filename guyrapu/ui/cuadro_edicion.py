@@ -10,6 +10,7 @@ from guyrapu.core.idioma import _
 from guyrapu.ui import formulario, paleta, tecla_escape
 from guyrapu.ui.accesibilidad import (ContadorAccesible, anunciar,
                                       nombre_accesible)
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
 
 
@@ -24,9 +25,7 @@ def campo(panel, etiqueta, *, nombre=None, ayuda="", estilo=0):
 def eleccion(panel, etiqueta, opciones, *, nombre=None):
     """Un desplegable con su nombre accesible."""
     nombre = nombre or nombre_de_etiqueta(etiqueta)
-    control = wx.Choice(panel, choices=opciones, name=nombre)
-    nombre_accesible(control, nombre)
-    return control
+    return crear(panel, nombre, opciones)
 
 
 def contador(panel, etiqueta, minimo, maximo, inicial, *, nombre=None):

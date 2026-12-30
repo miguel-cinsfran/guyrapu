@@ -13,6 +13,7 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import ContadorAccesible, nombre_accesible
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import fila_label, nombre_de_etiqueta
 
 TITULO = N_("Contenido")
@@ -101,8 +102,7 @@ class SeccionContenido:
             return self._crear_segundos(panel)
         rotulo = fila_label(panel, _(ROTULOS[campo]))
         nombre = nombre_de_etiqueta(_(ROTULOS[campo]))
-        control = wx.Choice(panel, choices=opciones[campo], name=nombre)
-        nombre_accesible(control, nombre)
+        control = crear(panel, nombre, opciones[campo])
         setattr(self, ELECCIONES[campo], control)
         return rotulo, control, False
 

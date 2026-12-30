@@ -24,6 +24,7 @@ from guyrapu.obs import obs_entradas_audio
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui import (
     ayuda_manual, boton_motivo, formulario, paleta, tecla_escape)
+from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.preferencias_comun import fila_label
 from guyrapu.voice import sound_player as _snd
@@ -165,15 +166,13 @@ class MicrofonoObsDialog(wx.Dialog):
         panel = wx.Panel(self)
         vs = wx.BoxSizer(wx.VERTICAL)
         self.rotulo_fuente = fila_label(panel, _("&Fuente de OBS:"))
-        self.cho_fuente = wx.Choice(
-            panel, choices=list(fuentes), name=_("Fuente de OBS"))
+        self.cho_fuente = crear(panel, _("Fuente de OBS"), list(fuentes))
         self.cho_fuente.SetMinSize((320, -1))
         if fuente:
             self.cho_fuente.SetStringSelection(fuente)
         formulario.agregar_fila(vs, self.rotulo_fuente, self.cho_fuente)
         self.rotulo_dispositivo = fila_label(panel, _("&Dispositivo:"))
-        self.cho_dispositivo = wx.Choice(
-            panel, choices=[], name=_("Dispositivo"))
+        self.cho_dispositivo = crear(panel, _("Dispositivo"))
         self.cho_dispositivo.SetMinSize((320, -1))
         formulario.agregar_fila(
             vs, self.rotulo_dispositivo, self.cho_dispositivo)
@@ -194,7 +193,7 @@ class MicrofonoObsDialog(wx.Dialog):
 
     def _cargar_dispositivos(self, pares, actual) -> None:
         self._valores = [valor for _nombre, valor in pares]
-        self.cho_dispositivo.Set([nombre for nombre, _valor in pares])
+        llenar(self.cho_dispositivo, [nombre for nombre, _valor in pares])
         buscado = actual or "default"
         if buscado in self._valores:
             self.cho_dispositivo.SetSelection(self._valores.index(buscado))

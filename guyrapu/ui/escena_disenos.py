@@ -15,7 +15,8 @@ from guyrapu.obs import (catalogo_disenos, disenos_fabrica, disenos_guardados,
                          disposiciones_propias)
 from guyrapu.obs.disenos_escena import Diseno
 from guyrapu.ui import formulario, paleta, tecla_escape, tema
-from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.disenos_nombres import buscar_guardado as _buscar_guardado
 from guyrapu.ui.disenos_nombres import pedir_nombre as _pedir_nombre
 from guyrapu.ui.escena_disenos_listas import (
@@ -94,11 +95,9 @@ class DisenoEscenaDialog(wx.Dialog):
             self._nombres_fuente if nombres is None else nombres)
         formulario.agregar_fila(caja, rotulo, control)
         rotulo_ajuste = fila_label(self._panel, _("Ajuste:"))
-        ajuste = wx.Choice(
-            self._panel,
-            choices=[_(texto) for _valor, texto in _OPCIONES_AJUSTE],
-            name=nombre_ajuste)
-        nombre_accesible(ajuste, nombre_ajuste)
+        ajuste = crear(
+            self._panel, nombre_ajuste,
+            [_(texto) for _valor, texto in _OPCIONES_AJUSTE])
         formulario.agregar_fila(caja, rotulo_ajuste, ajuste)
         setattr(self, "cho_" + lugar, control)
         setattr(self, "cho_ajuste_" + lugar, ajuste)
@@ -148,7 +147,7 @@ class DisenoEscenaDialog(wx.Dialog):
         self._entradas = catalogo_disenos.entradas(
             guardados=self._guardados, disposiciones=self._disposiciones)
         nombres = [entrada.etiqueta for entrada in self._entradas]
-        self.cho_diseno.Set(nombres)
+        llenar(self.cho_diseno, nombres)
         if nombres:
             self.cho_diseno.SetSelection(0)
 

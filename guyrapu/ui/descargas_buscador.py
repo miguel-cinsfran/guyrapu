@@ -25,6 +25,7 @@ from guyrapu.ui.buscador_acciones import AccionesResultado
 from guyrapu.ui import buscador_contenido
 from guyrapu.ui import buscador_tandas
 from guyrapu.ui.buscador_filtros import FiltrosBusqueda
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.lista_acciones import ListaConAcciones
 from guyrapu.ui.tema import boton_principal
 
@@ -110,8 +111,7 @@ class PaginaBuscador(wx.Panel):
         fila.Add(self.filtros.chk_filtros, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 16)
         lbl_cantidad = wx.StaticText(self, label=_("Ca&ntidad:"))
         fila.Add(lbl_cantidad, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT | wx.RIGHT, 8)
-        self.cho_cantidad = wx.Choice(self, choices=list(_CANTIDADES),
-                                     name=_("Cantidad"))
+        self.cho_cantidad = crear(self, _("Cantidad"), _CANTIDADES)
         fila.Add(self.cho_cantidad, 0)
         self.cho_cantidad.MoveAfterInTabOrder(self.filtros.chk_filtros)
         vs.Add(self.filtros.sizer, 0, wx.EXPAND | wx.ALL, 8)

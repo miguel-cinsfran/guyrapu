@@ -14,8 +14,8 @@ from guyrapu.core import config as cfg
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.youtube import credenciales
-from guyrapu.ui import (aviso_motor, formulario, opciones_musica,
-                        preferencias_comun, voces_ventana)
+from guyrapu.ui import (aviso_motor, desplegable, formulario, opciones_musica,
+                        voces_ventana)
 from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.gui import _T, _tc, anunciar, anunciar_con_sonido
 from guyrapu.ui.preferencias_comun import (EleccionTexto, crear_panel,
@@ -88,11 +88,11 @@ class PaginaVoz:
         from guyrapu.voice import motores
 
         rotulo = fila_label(p, _("&Motor de voz:"))
-        self.cho_motor = wx.Choice(
-            p, choices=[_(motores.NOMBRES[m]) for m in motores.MOTORES],
-            name=_("Motor de voz"))
+        self.cho_motor = desplegable.crear(
+            p, _("Motor de voz"),
+            [_(motores.NOMBRES[m]) for m in motores.MOTORES],
+            self._motor_idx)
         _tc(self.cho_motor)
-        self.cho_motor.SetSelection(self._motor_idx)
         self.cho_motor.Bind(wx.EVT_CHOICE, self._on_motor_cambiado)
         formulario.agregar_fila(vs, rotulo, self.cho_motor)
         self._aviso = aviso_motor.AvisoMotor(
@@ -114,7 +114,7 @@ class PaginaVoz:
         else:
             self._voces = motores.listar_voces(motores.MOTORES[self._motor_idx])
             vacio_voz = _NO_HAY_VOCES
-        self.cho_voz = wx.Choice(p, name=_("Voz principal"))
+        self.cho_voz = desplegable.crear(p, _("Voz principal"))
         _tc(self.cho_voz)
         if not es_eleven:
             self._cargar_voces(self.cho_voz, self._config.get("voz"),
@@ -227,11 +227,11 @@ class PaginaVoz:
         from guyrapu.voice import escala_voz
 
         if self._voces:
-            preferencias_comun.llenar_lista(choice, self._voces)
+            desplegable.llenar(choice, self._voces)
             idx = escala_voz.resolver_voz(guardada, self._voces)
             choice.SetSelection(0 if idx is None else idx)
         else:
-            preferencias_comun.llenar_lista(choice, [_(vacio)])
+            desplegable.llenar(choice, [_(vacio)])
             choice.SetSelection(0)
 
     def _motor_elegido(self) -> str:

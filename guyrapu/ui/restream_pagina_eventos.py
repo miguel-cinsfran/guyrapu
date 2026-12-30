@@ -20,6 +20,7 @@ from guyrapu.restream import eventos as eventos_restream
 from guyrapu.restream.api import ErrorApi
 from guyrapu.ui import fila_restream, restream_menus
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.gui import copiar_al_portapapeles
 from guyrapu.ui.lista_acciones import ListaConVacio
 from guyrapu.ui.preferencias_comun import CampoEstado, fila_horizontal
@@ -73,11 +74,9 @@ class PaginaEventos(wx.Panel):
 
     def _crear_mostrar(self, vs):
         self.lbl_mostrar = wx.StaticText(self, label=_("&Mostrar:"))
-        self.cho_mostrar = wx.Choice(
-            self, choices=[_("Próximos"), _("En directo"), _("Historial")],
-            name=_("Mostrar"))
-        nombre_accesible(self.cho_mostrar, self.cho_mostrar.GetName())
-        self.cho_mostrar.SetSelection(0)
+        self.cho_mostrar = crear(
+            self, _("Mostrar"),
+            [_("Próximos"), _("En directo"), _("Historial")], 0)
         self.cho_mostrar.Bind(wx.EVT_CHOICE, self._al_cambiar_mostrar)
         fila_mostrar = wx.BoxSizer(wx.HORIZONTAL)
         fila_mostrar.Add(self.lbl_mostrar, 0,

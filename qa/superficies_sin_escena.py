@@ -88,6 +88,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "deslizador.py": (
         "pieza de armado de los deslizadores; no abre ventana y la recorren "
         "los escenarios de las ventanas que la usan."),
+    "desplegable.py": (
+        "pieza de armado de los desplegables; no abre ventana y la recorren "
+        "las pruebas y los escenarios de las ventanas que los usan."),
     "seccion_contenido.py": (
         "pieza de armado de la sección Contenido; no abre ventana y la "
         "recorren los escenarios de los cuadros que la usan."),

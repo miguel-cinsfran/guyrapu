@@ -14,6 +14,7 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.downloads.busqueda_youtube import Filtros
+from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.tema import _T, _tc
 
 _TIPOS = ((N_("Vídeos"), "videos"), (N_("Listas"), "listas"),
@@ -49,7 +50,7 @@ class FiltrosBusqueda:
             lbl = wx.StaticText(panel, label=texto)
             lbl.SetForegroundColour(_T.text)
             fila.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
-            cho = wx.Choice(panel, name=nombre)
+            cho = crear(panel, nombre)
             _tc(cho)
             fila.Add(cho, 1, wx.EXPAND | wx.RIGHT, 6)
             self._controles_filtros.extend((lbl, cho))
@@ -68,7 +69,7 @@ class FiltrosBusqueda:
                               (self.cho_duracion, _DURACIONES),
                               (self.cho_fecha, _FECHAS),
                               (self.cho_orden, _ORDENES)):
-            cho.Set([_(etiqueta) for etiqueta, _valor in opciones])
+            llenar(cho, [_(etiqueta) for etiqueta, _valor in opciones])
             cho.SetSelection(0)
 
     def actuales(self) -> Filtros:

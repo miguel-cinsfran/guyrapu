@@ -16,6 +16,7 @@ from guyrapu.downloads.opciones_formato import (
     LIMITE_MAX, PLANTILLAS, SIMULTANEAS_MAX, SIMULTANEAS_MIN)
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import ContadorAccesible, nombre_accesible
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import (crear_panel, fila_label,
                                            nombrar_selector_carpeta)
 from guyrapu.ui.tema import _T, _tc
@@ -65,8 +66,8 @@ class PaginaDescargasPreferencias:
     def _descargas_nombre(self, p, vs):
         rotulo = fila_label(p, _("Nombre de los &archivos:"))
         etiquetas = [_(etiqueta) for etiqueta, _clave, _plantilla in PLANTILLAS]
-        self.cho_descargas_plantilla = wx.Choice(
-            p, choices=etiquetas, name=_("Nombre de los archivos"))
+        self.cho_descargas_plantilla = crear(
+            p, _("Nombre de los archivos"), etiquetas)
         _tc(self.cho_descargas_plantilla)
         formulario.agregar_fila(vs, rotulo, self.cho_descargas_plantilla)
 
@@ -111,9 +112,9 @@ class PaginaDescargasPreferencias:
 
     def _descargas_canal(self, p, vs):
         rotulo = fila_label(p, _("Canal de actualización de &yt-dlp:"))
-        self.cho_descargas_canal = wx.Choice(
-            p, choices=[_("Estable"), _("Diario")],
-            name=_("Canal de actualización de yt-dlp"))
+        self.cho_descargas_canal = crear(
+            p, _("Canal de actualización de yt-dlp"),
+            [_("Estable"), _("Diario")])
         _tc(self.cho_descargas_canal)
         formulario.agregar_fila(vs, rotulo, self.cho_descargas_canal)
 

@@ -29,13 +29,13 @@ def _lineas(hallazgos):
 
 class TestTabla(unittest.TestCase):
 
-    def test_las_treinta_y_dos_reglas_estan_en_la_tabla(self):
+    def test_las_treinta_y_tres_reglas_estan_en_la_tabla(self):
         self.assertEqual([regla.id for regla in reglas.REGLAS],
                          ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8",
                           "R9", "R10", "R11", "R12", "R13", "R14", "R15",
                           "R16", "R17", "R18", "R19", "R20", "R21",
                           "R22", "R23", "R24", "R25", "R26", "R27", "R28",
-                          "R29", "R30", "R31", "R32"])
+                          "R29", "R30", "R31", "R32", "R33"])
         for regla in reglas.REGLAS:
             with self.subTest(regla=regla.id):
                 self.assertTrue(regla.prohibido)
@@ -181,6 +181,21 @@ class TestDetectores(unittest.TestCase):
         self.assertTrue(regla.ambito("guyrapu/mcp/ajustes_mcp.py"))
         self.assertFalse(regla.ambito("guyrapu/voice/eleccion_motor.py"))
         self.assertFalse(regla.ambito("main.py"))
+
+    def test_choice(self):
+        codigo = """\
+            class Propia(__WX__.Choice):
+                pass
+
+            otro = __WX__.Choice(self, name="X")
+            _gui.__WX__.Choice(self, name="Y")
+            # __WX__.Choice(self)
+            texto = "__WX__.Choice"
+            otro.Choice(self)
+            __WX__.ComboBox(self)
+            """.replace("__WX__", WX)
+        hallazgos = _hallazgos(reglas.detectar_choice, codigo)
+        self.assertEqual([1, 4, 5], _lineas(hallazgos))
 
     def test_literales_de_tipos_de_obs(self):
         hallazgos = _hallazgos(reglas.detectar_tipos_de_obs, """\

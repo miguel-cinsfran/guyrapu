@@ -17,6 +17,7 @@ from guyrapu.restream import perfiles
 from guyrapu.restream.perfiles import ORIENTACIONES, Perfil
 from guyrapu.ui import formulario, paleta, tecla_escape
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import mostrar_control, nombre_de_etiqueta
 
 
@@ -88,7 +89,7 @@ class DialogoPerfilRestream(wx.Dialog):
     def _agregar_orientacion(self, zona, contenido):
         _rotulo_orientacion, self.cho_orientacion = _rotulo(
             zona, contenido, _("&Orientación:"),
-            lambda: wx.Choice(zona, choices=[
+            lambda: crear(zona, nombre_de_etiqueta(_("&Orientación:")), [
                 _("Horizontal"), _("Vertical"),
                 _("Horizontal y vertical a la vez")]))
         orientacion = (self._perfil.orientacion if self._perfil is not None
@@ -152,11 +153,9 @@ class DialogoPerfilRestream(wx.Dialog):
 
         self._rotulo_chat = wx.StaticText(
             panel, label=_("&Chat que lee Guyrapu:"))
-        self.cho_chat = wx.Choice(
-            panel, choices=[_("YouTube y TikTok"), _("Solo YouTube"),
-                            _("Solo TikTok")],
-            name=_("Chat que lee Guyrapu"))
-        nombre_accesible(self.cho_chat, _("Chat que lee Guyrapu"))
+        self.cho_chat = crear(
+            panel, _("Chat que lee Guyrapu"),
+            [_("YouTube y TikTok"), _("Solo YouTube"), _("Solo TikTok")])
         chat = perfil.chat if perfil is not None else "ambos"
         self.cho_chat.SetSelection({"ambos": 0, "tiktok": 2}.get(chat, 1))
         formulario.agregar_fila(contenido, self._rotulo_chat, self.cho_chat)

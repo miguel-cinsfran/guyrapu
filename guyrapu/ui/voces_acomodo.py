@@ -10,6 +10,7 @@ from guyrapu.core import voces_disponibles
 from guyrapu.core.idioma import _, pgettext
 from guyrapu.ui import formulario, tema, voces_filas
 from guyrapu.ui.accesibilidad import nombre_accesible
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.lista_acciones import ListaConAcciones
 from guyrapu.ui.preferencias_comun import (
     fila_label, mostrar_control, nombre_de_etiqueta)
@@ -51,7 +52,7 @@ def crear_controles(ventana):
 
 def _columna_izquierda(ventana):
     fila_idioma, ventana.cho_idioma = voces_filas.fila_campo(
-        ventana, _("&Idioma:"), lambda: wx.Choice(ventana, name=_("Idioma")))
+        ventana, _("&Idioma:"), lambda: crear(ventana, _("Idioma")))
     ventana.cho_idioma.Bind(wx.EVT_CHOICE, ventana._al_cambiar_idioma)
     ventana.rotulo_motores = fila_label(ventana, _("&Motor de voz:"))
     ventana.lista_motores = wx.ListBox(

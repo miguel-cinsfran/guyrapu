@@ -13,7 +13,8 @@ import wx
 
 from guyrapu.core.idioma import _
 from guyrapu.music import anuncios, filtros
-from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.tema import _T, _pintar
 
 ANCHO_MOSTRAR = 210
@@ -43,17 +44,15 @@ class FiltrosMusica:
                                name=_("Mostrar filtros"))
         self.btn.SetForegroundColour(_T.text)
         self.lb_mostrar = wx.StaticText(parent, label=_("&Mostrar:"))
-        self.cb_mostrar = wx.Choice(parent, name=_("Mostrar"))
+        self.cb_mostrar = crear(parent, _("Mostrar"))
         _pintar(self.cb_mostrar, _T.field, _T.text)
-        nombre_accesible(self.cb_mostrar, _("Mostrar"))
         self.cb_mostrar.SetMinSize((ANCHO_MOSTRAR, -1))
         self.lb_ordenar = wx.StaticText(parent, label=_("Or&denar por:"))
-        self.cb_ordenar = wx.Choice(parent, name=_("Ordenar por"))
+        self.cb_ordenar = crear(parent, _("Ordenar por"))
         _pintar(self.cb_ordenar, _T.field, _T.text)
-        nombre_accesible(self.cb_ordenar, _("Ordenar por"))
         self.cb_ordenar.SetMinSize((ANCHO_ORDENAR, -1))
-        self.cb_ordenar.Set([_(etiqueta) for _clave, etiqueta
-                             in filtros.CRITERIOS])
+        llenar(self.cb_ordenar, [_(etiqueta) for _clave, etiqueta
+                                 in filtros.CRITERIOS])
         self.cb_ordenar.SetSelection(self._indice_orden())
         self.sizer = self._armar_sizer()
         self.btn.Bind(wx.EVT_CHECKBOX, self._al_marcar)
@@ -109,8 +108,8 @@ class FiltrosMusica:
         evento.Skip()
 
     def _poner_artistas(self):
-        self.cb_mostrar.Set([etiqueta for _clave, etiqueta
-                             in self._opciones])
+        llenar(self.cb_mostrar, [etiqueta for _clave, etiqueta
+                                 in self._opciones])
         self.cb_mostrar.SetSelection(self._indice_artista())
 
     def _indice_artista(self):

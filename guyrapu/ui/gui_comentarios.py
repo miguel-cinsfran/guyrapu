@@ -22,6 +22,7 @@ from guyrapu.capture import redaccion
 from guyrapu.ui import boton_motivo
 from guyrapu.ui import botonera
 from guyrapu.ui import confirmar
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.gui_redactar import DialogoRedactar
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.aviso_importante import avisar
@@ -72,10 +73,9 @@ class ComentariosPanel(wx.Panel):
         # Fila de control: orden + recargar. Sin campo URL: usa el de la barra.
         lbl = wx.StaticText(self, label=_("&Orden:"), name="EtiquetaOrden")
         _pintar(lbl, fg=_T.dim)
-        self.cho_orden = wx.Choice(self, choices=[_(o[0]) for o in _ORDENES],
-                                   name=_("Orden de comentarios"))
+        self.cho_orden = crear(self, _("Orden de comentarios"),
+                               [_(o[0]) for o in _ORDENES], 0)
         _tc(self.cho_orden)
-        self.cho_orden.SetSelection(0)
         # Recorrer las opciones no debe gastar cuota de la API; se aplica aparte.
         self.btn_aplicar_orden = wx.Button(self, label=_("A&plicar orden"),
                                             name=_("Aplicar orden"))

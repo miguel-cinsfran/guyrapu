@@ -9,6 +9,7 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
 from guyrapu.ui.accesibilidad import nombre_accesible
+from guyrapu.ui.desplegable import crear, llenar as llenar_lista
 from guyrapu.ui import formulario, tema
 from guyrapu.ui.skin import letra
 from guyrapu.ui.tema import _T
@@ -32,19 +33,7 @@ def nombrar_selector_carpeta(selector) -> None:
 
 def lista_con_nombre(padre, etiqueta, opciones=None):
     """Un wx.Choice con su nombre accesible igual al rótulo."""
-    control = wx.Choice(padre, choices=opciones or [],
-                        name=nombre_de_etiqueta(etiqueta))
-    nombre_accesible(control, control.GetName())
-    return control
-
-
-def llenar_lista(control, textos) -> None:
-    """Pone los textos de una lista sin repintarla en cada cambio."""
-    control.Freeze()
-    try:
-        control.SetItems(list(textos))
-    finally:
-        control.Thaw()
+    return crear(padre, nombre_de_etiqueta(etiqueta), opciones or [])
 
 
 class EleccionTexto(wx.Choice):
@@ -59,8 +48,11 @@ class EleccionTexto(wx.Choice):
         opciones = tuple(opciones or ())
         self._valores = tuple(valor for valor, _etiqueta in opciones)
         self._normalizar = normalizar or (lambda valor: str(valor))
-        super().__init__(parent, choices=[etiqueta for _valor, etiqueta
-                                          in opciones], **kwargs)
+        super().__init__(parent, choices=[], **kwargs)
+        llenar_lista(self, [etiqueta for _valor, etiqueta in opciones])
+        if opciones:
+            self.InvalidateBestSize()
+            self.SetInitialSize()
 
     def SetValue(self, valor) -> None:
         if not self._valores:

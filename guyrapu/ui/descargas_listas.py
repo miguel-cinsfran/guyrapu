@@ -18,6 +18,7 @@ from guyrapu.ui import aviso_progreso
 from guyrapu.ui import barra_progreso
 from guyrapu.ui import columnas
 from guyrapu.ui.descargas_acciones import AccionesDescarga
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.gui import nombre_accesible, _T, _tc
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.skin import tablas
@@ -168,11 +169,10 @@ class PaginaDescargas(wx.Panel):
         lbl = wx.StaticText(self, label=_("&Mostrar:"), name="EtiquetaMostrar")
         lbl.SetForegroundColour(_T.text)
         fila.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        self.cho_mostrar = wx.Choice(
-            self, choices=[_texto_filtro(f, 0) for f in _FILTROS_ORDEN],
-            name=_("Mostrar"))
+        self.cho_mostrar = crear(
+            self, _("Mostrar"),
+            [_texto_filtro(f, 0) for f in _FILTROS_ORDEN], 0)
         _tc(self.cho_mostrar)
-        self.cho_mostrar.SetSelection(0)
         self.cho_mostrar.Bind(wx.EVT_CHOICE, self._on_filtro)
         fila.Add(self.cho_mostrar, 1, wx.EXPAND)
         return fila

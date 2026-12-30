@@ -11,6 +11,7 @@ from guyrapu.core import diagnostico
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import formulario
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import fila_label
 from guyrapu.ui.tema import _tc
 from guyrapu.voice import sound_player as _snd
@@ -46,11 +47,11 @@ class TemaDeSonido:
         temas = cfg.listar_temas_sonido()
         self._temas = temas
         visibles = [nombre_visible_tema(t) for t in temas]
-        self.cho_tema = wx.Choice(panel, choices=visibles, name=_(NOMBRE))
-        _tc(self.cho_tema)
         actual = cfg.tema_sonido_actual()
         self._tema_inicial = actual
-        self.cho_tema.SetSelection(temas.index(actual) if actual in temas else 0)
+        self.cho_tema = crear(panel, _(NOMBRE), visibles,
+                              temas.index(actual) if actual in temas else 0)
+        _tc(self.cho_tema)
         self.cho_tema.Bind(wx.EVT_CHOICE, self._al_elegir)
         formulario.agregar_fila(vs, rotulo, self.cho_tema)
 

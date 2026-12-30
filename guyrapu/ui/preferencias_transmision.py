@@ -27,6 +27,7 @@ from guyrapu.ui import disenos_nombres
 from guyrapu.ui import formulario
 from guyrapu.ui import tema
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import EleccionTexto, crear_panel, fila_label
 
 
@@ -66,8 +67,7 @@ class PaginaTransmision:
         opciones = [_(PERFIL_ACTUAL)]
         if guardado:
             opciones.append(guardado)
-        lista = wx.Choice(p, choices=opciones, name=nombre)
-        lista.SetSelection(1 if guardado else 0)
+        lista = crear(p, nombre, opciones, 1 if guardado else 0)
         formulario.agregar_fila(vs, rotulo, lista)
         return lista
 
@@ -130,9 +130,8 @@ class PaginaTransmision:
     def _agregar_clips(self, p, vs):
         """Lista la duración del búfer que OBS prepara al iniciar el directo."""
         rotulo = fila_label(p, _("C&lips:"))
-        self.cho_clips = wx.Choice(
-            p, choices=[_(texto) for _segundos, texto in OPCIONES_CLIPS],
-            name=_("Clips"))
+        self.cho_clips = crear(
+            p, _("Clips"), [_(texto) for _segundos, texto in OPCIONES_CLIPS])
         valores = [segundos for segundos, _texto in OPCIONES_CLIPS]
         try:
             guardado = int(self._config.get("clips", 30))

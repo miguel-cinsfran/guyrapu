@@ -16,6 +16,7 @@ from guyrapu.core.idioma import _
 from guyrapu.restream import ganchos, transmitir
 from guyrapu.ui import ayuda_manual, formulario, paleta, tecla_escape
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui.desplegable import crear
 
 
 def destino_inicial(destino_guardado, opciones=None) -> str:
@@ -78,12 +79,10 @@ class DialogoElegirDestino(wx.Dialog):
 
     def _crear_destino(self, panel, vs, destino):
         self.rotulo_destino = wx.StaticText(panel, label=_("Transmitir a:"))
-        self.cho_destino = wx.Choice(
-            panel, choices=[transmitir.texto(opcion)
-                            for opcion in self._opciones],
-            name=_("Transmitir a"))
-        self.cho_destino.SetSelection(self._opciones.index(destino))
-        nombre_accesible(self.cho_destino, _("Transmitir a"))
+        self.cho_destino = crear(
+            panel, _("Transmitir a"),
+            [transmitir.texto(opcion) for opcion in self._opciones],
+            self._opciones.index(destino))
         formulario.agregar_fila(vs, self.rotulo_destino, self.cho_destino)
 
     def _crear_usuario(self, panel, vs, usuario):

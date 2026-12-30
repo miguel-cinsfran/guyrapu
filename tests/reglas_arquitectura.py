@@ -181,6 +181,25 @@ def detectar_deslizador(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
     return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
 
 
+def _es_wx_choice(nodo: ast.expr) -> bool:
+    if not isinstance(nodo, ast.Attribute) or nodo.attr != "Choice":
+        return False
+    if isinstance(nodo.value, ast.Name):
+        return nodo.value.id == "wx"
+    return isinstance(nodo.value, ast.Attribute) and nodo.value.attr == "wx"
+
+
+def detectar_choice(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
+    hallazgos = []
+    for nodo in ast.walk(arbol):
+        if isinstance(nodo, ast.Call) and _es_wx_choice(nodo.func):
+            hallazgos.append(Hallazgo(archivo, nodo.lineno))
+        elif (isinstance(nodo, ast.ClassDef)
+              and any(_es_wx_choice(base) for base in nodo.bases)):
+            hallazgos.append(Hallazgo(archivo, nodo.lineno))
+    return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
+
+
 def _musica(archivo: str) -> bool:
     return archivo.startswith("guyrapu/music/")
 
@@ -563,5 +582,22 @@ REGLAS = (
         detectar=detectar_ids_de_proveedor,
         pendientes={},
         ambito=_interfaz_o_mcp,
+    ),
+    Regla(
+        id="R33",
+        prohibido="wx.Choice se crea solo en guyrapu/ui/desplegable.py y "
+                  "hereda en guyrapu/ui/preferencias_comun.py",
+        detectar=detectar_choice,
+        pendientes=_pendientes(
+            "usar desplegable.crear", {
+                "guyrapu/ui/gui_redactar.py": 1,
+                "guyrapu/ui/preferencias_general.py": 1,
+                "guyrapu/ui/preferencias_ia.py": 2,
+                "guyrapu/ui/preferencias_musica.py": 1,
+                "guyrapu/ui/preparar_voz.py": 1,
+            }),
+        duenos=("guyrapu/ui/desplegable.py",
+                "guyrapu/ui/preferencias_comun.py"),
+        ambito=_paquete,
     ),
 )

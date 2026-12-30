@@ -16,6 +16,7 @@ from guyrapu.obs import obs_camara
 from guyrapu.obs import obs_cliente
 from guyrapu.ui import formulario
 from guyrapu.ui.agregar_camara import cerrar_cliente
+from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.preferencias_comun import (
     crear_panel, fila_label, opciones_con_elegida)
 from guyrapu.voice import sonido_memoria
@@ -86,9 +87,8 @@ class PaginaCamara:
         guardada = str(self._config.get("camara_fuente", "") or "")
         opciones = opciones_con_elegida(
             _("Elegir automáticamente"), guardada, [])
-        self.cho_camara_obs = wx.Choice(
-            p, choices=opciones, name=_("Cámara de OBS"))
-        self.cho_camara_obs.SetSelection(1 if guardada else 0)
+        self.cho_camara_obs = crear(p, _("Cámara de OBS"), opciones,
+                                    1 if guardada else 0)
         formulario.agregar_fila(vs, rotulo, self.cho_camara_obs)
 
     def _invertir(self, p, vs):
@@ -103,10 +103,9 @@ class PaginaCamara:
         rotulo = fila_label(p, _("&Sonido de la guía:"))
         timbre = tono_guia.normalizar_timbre(
             self._config.get("guia_timbre", "normal"))
-        self.cho_sonido_guia = wx.Choice(
-            p, choices=[_("Normal"), _("Cálido"), _("8 bits")],
-            name=_("Sonido de la guía"))
-        self.cho_sonido_guia.SetSelection(tono_guia.TIMBRES.index(timbre))
+        self.cho_sonido_guia = crear(
+            p, _("Sonido de la guía"), [_("Normal"), _("Cálido"), _("8 bits")],
+            tono_guia.TIMBRES.index(timbre))
         formulario.agregar_fila(vs, rotulo, self.cho_sonido_guia)
         self.cho_sonido_guia.Bind(wx.EVT_CHOICE, self._elegir_sonido)
 
@@ -161,7 +160,7 @@ class PaginaCamara:
         opciones = opciones_con_elegida(
             _("Elegir automáticamente"), elegida, fuentes)
         # La fuente guardada se conserva aunque OBS no responda o ya no la vea.
-        self.cho_camara_obs.Set(opciones)
+        llenar(self.cho_camara_obs, opciones)
         self.cho_camara_obs.SetStringSelection(elegida or opciones[0])
 
     def guardar(self, fijar, en_memoria):

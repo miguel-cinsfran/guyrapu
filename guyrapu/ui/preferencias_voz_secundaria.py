@@ -13,7 +13,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import aviso_motor, formulario, preferencias_comun
+from guyrapu.ui import aviso_motor, desplegable, formulario
 from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.preferencias_comun import fila_label
 from guyrapu.ui.tema import _T, _tc
@@ -82,9 +82,9 @@ class BloqueVozSecundaria:
     def _crear_motor(self, padre, sizer):
         rotulo = fila_label(padre, _("Motor de vo&z:"))
         opciones = self._opciones_motor()
-        self.cho_motor = wx.Choice(
-            padre, choices=[texto for _motor, texto in opciones],
-            name=_("Motor de la voz secundaria"))
+        self.cho_motor = desplegable.crear(
+            padre, _("Motor de la voz secundaria"),
+            [texto for _motor, texto in opciones])
         _tc(self.cho_motor)
         self.cho_motor.SetSelection(
             next((indice for indice, (motor, _texto) in enumerate(opciones)
@@ -115,7 +115,7 @@ class BloqueVozSecundaria:
 
     def _crear_voz(self, padre, sizer):
         rotulo = fila_label(padre, _("Voz:"))
-        self.cho_voz = wx.Choice(padre, name=_("Voz secundaria"))
+        self.cho_voz = desplegable.crear(padre, _("Voz secundaria"))
         _tc(self.cho_voz)
         self._cargar_voces()
         formulario.agregar_fila(sizer, rotulo, self.cho_voz)
@@ -150,8 +150,8 @@ class BloqueVozSecundaria:
     def _crear_respaldo(self, padre, sizer):
         self.lbl_respaldo = fila_label(
             padre, _("Voz de W&indows de respaldo:"))
-        self.cho_respaldo = wx.Choice(
-            padre, name=_("Voz de Windows de respaldo de la voz secundaria"))
+        self.cho_respaldo = desplegable.crear(
+            padre, _("Voz de Windows de respaldo de la voz secundaria"))
         _tc(self.cho_respaldo)
         self._cargar_respaldo()
         formulario.agregar_fila(sizer, self.lbl_respaldo, self.cho_respaldo)
@@ -159,7 +159,7 @@ class BloqueVozSecundaria:
     def _cargar_respaldo(self):
         guardada = self._config.get("voz_respaldo_secundaria") or ""
         items = [_(_IGUAL_RESPALDO)] + self._voces_respaldo
-        preferencias_comun.llenar_lista(self.cho_respaldo, items)
+        desplegable.llenar(self.cho_respaldo, items)
         indice = escala_voz.resolver_voz(guardada, self._voces_respaldo)
         self.cho_respaldo.SetSelection(
             0 if indice is None else indice + 1)
@@ -181,7 +181,7 @@ class BloqueVozSecundaria:
             textos, indice = [_(_IGUAL_PRINCIPAL)], 0
         else:
             textos, indice = [_(_NO_HAY_VOCES)], 0
-        preferencias_comun.llenar_lista(self.cho_voz, textos)
+        desplegable.llenar(self.cho_voz, textos)
         self.cho_voz.SetSelection(indice)
 
     def motor_efectivo(self) -> str:

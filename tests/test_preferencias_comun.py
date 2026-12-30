@@ -4,9 +4,10 @@
 
 Abren ventanas. `fila_botones` junta en una fila partible los botones de
 una misma sección, en el orden dado. `EleccionTexto` guarda el valor y no el
-índice. `llenar_lista` llena una lista sin repintarla en cada cambio.
+índice.
 """
 
+import contextlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,7 +21,7 @@ from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
 from guyrapu.ui import preferencias_voz
 from guyrapu.ui.preferencias_comun import (
-    EleccionTexto, fila_botones, llenar_lista, opciones_con_elegida)
+    EleccionTexto, fila_botones, opciones_con_elegida)
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (
@@ -80,23 +81,6 @@ class TestOpcionesConElegida(unittest.TestCase):
             ["Elegir", "Una"])
 
 
-class TestLlenarLista(unittest.TestCase):
-
-    def test_detiene_y_reanuda_el_dibujo_al_poner_los_textos(self):
-        control = mock.Mock()
-        llenar_lista(control, ["Uno", "Dos"])
-        control.Freeze.assert_called_once_with()
-        control.SetItems.assert_called_once_with(["Uno", "Dos"])
-        control.Thaw.assert_called_once_with()
-
-    def test_reanuda_aunque_falle(self):
-        control = mock.Mock()
-        control.SetItems.side_effect = RuntimeError("fallo")
-        with self.assertRaises(RuntimeError):
-            llenar_lista(control, ["Uno"])
-        control.Thaw.assert_called_once_with()
-
-
 class TestEleccionTexto(unittest.TestCase):
 
     def setUp(self):
@@ -133,6 +117,16 @@ class TestEleccionTexto(unittest.TestCase):
         control.SetValue((1920, 1080))
         self.assertEqual(control.GetValue(), (1920, 1080))
 
+    def test_el_ancho_inicial_es_el_de_sus_etiquetas(self):
+        etiquetas = ["Uno", "Dos", "Una etiqueta bastante más larga"]
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        esperado = wx.Choice(marco, choices=etiquetas, name="Esperado")
+        control = EleccionTexto(
+            marco, [(etiqueta.lower(), etiqueta) for etiqueta in etiquetas],
+            name="Prueba")
+        self.assertEqual(control.GetSize(), esperado.GetSize())
+
 
 class TestListasSeLlenanUnaVez(unittest.TestCase):
 
@@ -144,22 +138,26 @@ class TestListasSeLlenanUnaVez(unittest.TestCase):
         parche.__enter__()
         self.addCleanup(parche.__exit__, None, None, None)
 
+    @contextlib.contextmanager
     def _contar(self):
+        from guyrapu.ui import desplegable
         llamadas = []
-        original = preferencias_comun.llenar_lista
+        original = desplegable.llenar
 
         def contar(control, textos):
             llamadas.append(control)
             original(control, textos)
 
-        return llamadas, mock.patch.object(
-            preferencias_comun, "llenar_lista", side_effect=contar)
+        with mock.patch.object(desplegable, "llenar",
+                               side_effect=contar), \
+                mock.patch.object(preferencias_comun, "llenar_lista",
+                                  side_effect=contar):
+            yield llamadas
 
     def test_voces_llena_cada_lista_una_vez(self):
         for motor in ("sapi", "elevenlabs"):
             with self.subTest(motor=motor):
-                llamadas, contar = self._contar()
-                with contar, \
+                with self._contar() as llamadas, \
                         mock.patch.object(motores, "listar_voces",
                                           return_value=["Voz A"]), \
                         mock.patch.object(preferencias_voz.credenciales,
@@ -182,8 +180,7 @@ class TestListasSeLlenanUnaVez(unittest.TestCase):
                             f"{llamadas.count(control)} veces")
 
     def test_ia_llena_la_lista_de_modelos_una_vez(self):
-        llamadas, contar = self._contar()
-        with contar, \
+        with self._contar() as llamadas, \
                 mock.patch.object(motores, "listar_voces",
                                   return_value=["Voz A"]), \
                 mock.patch.object(preferencias_ia_clave.claves, "leer",

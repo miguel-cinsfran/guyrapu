@@ -22,6 +22,7 @@ from guyrapu.player import fotograma_video
 from guyrapu.ui import ia_captura_video
 from guyrapu.ui import boton_motivo, formulario, paleta, tecla_escape
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.voice.sound_player import reproducir
 
@@ -79,10 +80,8 @@ class DialogoAgregarCaptura(wx.Dialog):
         self.panel = panel
         vs = wx.BoxSizer(wx.VERTICAL)
         self.rotulo_fuente = wx.StaticText(panel, label=_("&Capturar de:"))
-        self.cho_fuente = wx.Choice(
-            panel, choices=[_(TEXTO_CARGANDO)], name=_("Capturar de"))
-        self.cho_fuente.SetSelection(0)
-        nombre_accesible(self.cho_fuente, _("Capturar de"))
+        self.cho_fuente = crear(
+            panel, _("Capturar de"), [_(TEXTO_CARGANDO)], 0)
         formulario.agregar_fila(vs, self.rotulo_fuente, self.cho_fuente)
 
         self.bmp_vista = wx.StaticBitmap(
@@ -176,9 +175,7 @@ class DialogoAgregarCaptura(wx.Dialog):
         if self._cerrado:
             return
         self._opciones = tuple(opciones)
-        self.cho_fuente.Clear()
-        for opcion in self._opciones:
-            self.cho_fuente.Append(opcion.etiqueta)
+        llenar(self.cho_fuente, [opcion.etiqueta for opcion in self._opciones])
         if self._opciones:
             self.cho_fuente.SetSelection(0)
         self._fijar_motivo("" if self._opciones else TEXTO_SIN_FUENTES)

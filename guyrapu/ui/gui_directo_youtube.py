@@ -20,6 +20,7 @@ from guyrapu.ui import (
     ayuda_manual, boton_motivo, formulario, miniatura_directo, paleta,
     tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.youtube import youtube_api
 from guyrapu.youtube.emision import (
@@ -167,22 +168,18 @@ class DialogoDirectoYoutube(wx.Dialog):
             return
 
         rotulo_privacidad = wx.StaticText(zona, label=_("Privacidad:"))
-        self.cho_privacidad = wx.Choice(
-            zona, choices=[_(ETIQUETAS_PRIVACIDAD[p])
-                           for p in PRIVACIDADES],
-            name=_("Privacidad"))
-        self.cho_privacidad.SetSelection(PRIVACIDADES.index(privacidad))
-        nombre_accesible(self.cho_privacidad, _("Privacidad"))
+        self.cho_privacidad = crear(
+            zona, _("Privacidad"),
+            [_(ETIQUETAS_PRIVACIDAD[p]) for p in PRIVACIDADES],
+            PRIVACIDADES.index(privacidad))
         formulario.agregar_fila(contenido, rotulo_privacidad,
                                 self.cho_privacidad)
 
         rotulo_latencia = wx.StaticText(zona, label=_("&Latencia:"))
-        self.cho_latencia = wx.Choice(
-            zona, choices=[_(ETIQUETAS_LATENCIA[latencia])
-                           for latencia in LATENCIAS],
-            name=_("Latencia"))
-        self.cho_latencia.SetSelection(LATENCIAS.index(latencia))
-        nombre_accesible(self.cho_latencia, _("Latencia"))
+        self.cho_latencia = crear(
+            zona, _("Latencia"),
+            [_(ETIQUETAS_LATENCIA[latencia]) for latencia in LATENCIAS],
+            LATENCIAS.index(latencia))
         formulario.agregar_fila(contenido, rotulo_latencia, self.cho_latencia)
 
     def _contenido_opciones(self, zona, contenido, ninos, dvr, categoria,
@@ -201,13 +198,11 @@ class DialogoDirectoYoutube(wx.Dialog):
         formulario.agregar_casillas(contenido, [self.chk_ninos, self.chk_dvr])
 
         rotulo_categoria = wx.StaticText(zona, label=_("Cate&goría:"))
-        self.cho_categoria = wx.Choice(
-            zona, choices=[_(texto) for _id, texto in CATEGORIAS],
-            name=_("Categoría"))
         ids = [identificador for identificador, _texto in CATEGORIAS]
-        self.cho_categoria.SetSelection(
+        self.cho_categoria = crear(
+            zona, _("Categoría"),
+            [_(texto) for _id, texto in CATEGORIAS],
             ids.index(categoria) if categoria in ids else 0)
-        nombre_accesible(self.cho_categoria, _("Categoría"))
         formulario.agregar_fila(contenido, rotulo_categoria, self.cho_categoria)
 
         rotulo_etiquetas = wx.StaticText(
@@ -241,11 +236,10 @@ class DialogoDirectoYoutube(wx.Dialog):
         self._opciones_lista, seleccion_lista = opciones_lista(
             None, lista, lista_titulo)
         rotulo_lista = wx.StaticText(zona, label=_("Lista de re&producción:"))
-        self.cho_lista = wx.Choice(
-            zona, choices=[texto for _id, texto in self._opciones_lista],
-            name=_("Lista de reproducción"))
-        self.cho_lista.SetSelection(seleccion_lista)
-        nombre_accesible(self.cho_lista, _("Lista de reproducción"))
+        self.cho_lista = crear(
+            zona, _("Lista de reproducción"),
+            [texto for _id, texto in self._opciones_lista],
+            seleccion_lista)
         formulario.agregar_fila(contenido, rotulo_lista, self.cho_lista)
         self.btn_cargar_listas = wx.Button(
             zona, label=_("Ca&rgar listas"), name=_("Cargar listas"))
@@ -328,7 +322,7 @@ class DialogoDirectoYoutube(wx.Dialog):
         id_elegido, titulo_elegido = self._opcion_lista_elegida()
         self._opciones_lista, seleccion = opciones_lista(
             listas, id_elegido, titulo_elegido)
-        self.cho_lista.SetItems([texto for _id, texto in self._opciones_lista])
+        llenar(self.cho_lista, [texto for _id, texto in self._opciones_lista])
         self.cho_lista.SetSelection(seleccion)
         self._espera_listas().terminar("listo")
         anunciar(anuncio_listas(len(listas)))

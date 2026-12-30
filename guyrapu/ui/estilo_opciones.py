@@ -9,12 +9,10 @@ guarda en el estilo.
 
 from __future__ import annotations
 
-import wx
-
 from guyrapu.core.idioma import N_, _
 from guyrapu.interaction import animacion
 from guyrapu.obs import estilos_aviso, fuentes_windows
-from guyrapu.ui.accesibilidad import nombre_accesible
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 
 _ALINEACIONES = (
@@ -51,17 +49,11 @@ class Fuente:
             for nombre in instaladas)
         if self.faltante:
             instaladas = [f"{self.original} (no instalada)"] + instaladas
-        self.control = wx.Choice(panel, name=nombre_de_etiqueta(rotulo))
-        # Son unas 300 familias: sin congelar el dibujo, llenar la lista tarda
-        # el triple (34 ms contra 10, medido el 29/12/2026).
-        self.control.Freeze()
-        self.control.Set(instaladas)
-        self.control.Thaw()
-        nombre_accesible(self.control, self.control.GetName())
         indice = 0 if self.faltante else next(
             posicion for posicion, nombre in enumerate(instaladas)
             if nombre.casefold() == self.original.casefold())
-        self.control.SetSelection(indice)
+        self.control = crear(panel, nombre_de_etiqueta(rotulo), instaladas,
+                             indice)
 
     def valor(self) -> str:
         indice = self.control.GetSelection()
@@ -83,10 +75,9 @@ class Color:
         if self.especial:
             opciones.insert(0, _("Personalizado ({codigo})").format(
                 codigo=self.codigo))
-        self.control = wx.Choice(
-            panel, choices=opciones, name=nombre_de_etiqueta(rotulo))
-        nombre_accesible(self.control, self.control.GetName())
-        self.control.SetSelection(0 if self.especial else self._indice())
+        self.control = crear(
+            panel, nombre_de_etiqueta(rotulo), opciones,
+            0 if self.especial else self._indice())
 
     def _indice(self) -> int:
         for posicion, (_nombre, valor) in enumerate(estilos_aviso.COLORES):
