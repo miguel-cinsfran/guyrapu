@@ -15,13 +15,16 @@ from guyrapu.core.eventos_sonido import CATALOGO, FAMILIAS, NOMBRES
 from guyrapu.core.idioma import _
 from guyrapu.downloads.opciones_formato import (
     FORMATOS, etiquetas_de_calidad)
-from qa.nvda import dobles_aplicaciones_ia, ventanas_principal
+from qa.nvda import (
+    dobles_aplicaciones_ia, dobles_cierre, ventanas_principal)
+from qa.nvda.ventanas_cierre import VENTANAS as VENTANAS_CIERRE
 from qa.nvda.ventanas_esperas import (PAGINAS as PAGINAS_PREFERENCIAS,
                                       VENTANAS as VENTANAS_ESPERA)
 from qa.nvda.ventanas_principal import VENTANAS as VENTANAS_PRINCIPAL
 from guyrapu.ui.busqueda_lista import buscar_prefijo
 
 ventanas_principal.ESTADOS.update(dobles_aplicaciones_ia.ESTADOS)
+ventanas_principal.ESTADOS.update(dobles_cierre.ESTADOS)
 
 # Atajos que la app no deja cambiar, en el orden de Tab de su página. El
 # botón lleva el sufijo «(fija)» de preferencias_atajos.
@@ -92,7 +95,7 @@ def _acciones_sonidos():
 _PAGINAS_SIMPLES = {
     "preferencias_interfaz": ("Tamaño de letra del chat (8 a 24):", "Interfaz"),
     "preferencias_guy": ("Mostrar a Guy", "Guy"),
-    "preferencias_voces": ("Motor de voz:", "Voces"),
+    "preferencias_voces": ("Motor de voz", "Voces"),
     "preferencias_lectura": ("Nombre y mensaje", "Lectura"),
     "preferencias_cola_de_lectura": (
         "Descartar los más antiguos si se acumulan", "Cola de lectura"),
@@ -384,4 +387,5 @@ VENTANAS = (
     },
     *VENTANAS_ESPERA,
     *VENTANAS_PRINCIPAL,
+    *VENTANAS_CIERRE,
 )

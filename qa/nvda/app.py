@@ -22,7 +22,7 @@ from pathlib import Path
 from qa import banco_app, foco_ventanas, sonda
 from qa.nvda import (
     preparaciones, recorrido, reglas, teclado_estado, transcripcion,
-    ventanas_app, ventanas_principal)
+    ventanas_app, ventanas_principal, ventanas_cierre)
 from qa.nvda.seleccion import (
     agregar_argumentos as agregar_argumentos_seleccion, lista, seleccion)
 from qa.nvda.recorrido import InstrumentoRoto
@@ -291,7 +291,7 @@ def _intentar_ventana(banco, cliente, entrada, pid, catalogo, aprobar,
     from qa.nvda.correr import _lineas_de_ventana
 
     nombre = entrada["nombre"]
-    _abrir_entrada(banco, entrada)
+    apertura = ventanas_cierre.abrir(banco, entrada, cliente)
     datos_ventana = {
         "nombre": nombre,
         "pid": pid,
@@ -305,7 +305,7 @@ def _intentar_ventana(banco, cliente, entrada, pid, catalogo, aprobar,
                     entrada["paginas"] if "paginas" in entrada
                     else _paginas_de_interaccion())
     opciones = {"tope": entrada["tope"]} if "tope" in entrada else {}
-    datos = recorrido.conducir(cliente, datos_ventana, **opciones)
+    datos = ventanas_cierre.conducir(cliente, datos_ventana, apertura, **opciones)
     cierre = (recorrido.ventana_a_cerrar(entrada)
               if entrada.get("menu") else None)
     if cierre:

@@ -169,7 +169,7 @@ class TestLista(unittest.TestCase):
         self.assertEqual(codigo, 0)
         lineas = salida.getvalue().splitlines()
         self.assertEqual(len(lineas), len(ventanas_app.VENTANAS))
-        self.assertEqual(lineas[-9:], [
+        self.assertEqual(lineas[-10:], [
             "principal: principal",
             "principal_youtube: principal",
             "principal_dos_redes: principal",
@@ -178,7 +178,8 @@ class TestLista(unittest.TestCase):
             "principal_comentarios_cerrados: principal",
             "principal_informacion: principal",
             "chat_buscar: ventanas",
-            "chat_participacion: ventanas"])
+            "chat_participacion: ventanas",
+            "directo_sin_finalizar: ventanas"])
         self.assertNotIn("\t", salida.getvalue())
         ejecutar.assert_not_called()
 
