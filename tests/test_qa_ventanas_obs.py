@@ -10,6 +10,7 @@ auditoría real de las ventanas la corre el banco.
 import importlib.util
 import unittest
 from pathlib import Path
+from unittest import mock
 
 _QA = Path(__file__).resolve().parent.parent / "qa"
 _RUTA = _QA / "ventanas_obs.py"
@@ -22,6 +23,10 @@ class _Resultado:
     def __init__(self):
         self.fallos = []
         self.notas = []
+        self.sin_probar = []
+
+    def no_probado(self, texto):
+        self.sin_probar.append(texto)
 
     def fallo(self, texto):
         self.fallos.append(texto)
@@ -54,9 +59,23 @@ class _AplicacionDePestanas:
             self.actual += 1
 
 
+def _con_obs_en(ruta):
+    return mock.patch("guyrapu.obs.obs_lanzador.ruta_obs", return_value=ruta)
+
+
 class TestAbrirPanel(unittest.TestCase):
 
-    def test_abre_con_ctrl_mayus_o_y_llega_con_ctrl_tab(self):
+    def test_sin_obs_queda_sin_probar_y_no_manda_teclas(self):
+        app = _AplicacionDePestanas()
+        res = _Resultado()
+        with _con_obs_en(""):
+            self.assertFalse(ventanas_obs._abrir_panel(app, res))
+        self.assertEqual(app.teclas_llamadas, [])
+        self.assertEqual(res.fallos, [])
+        self.assertIn("no hay OBS instalado", res.sin_probar[0])
+
+    @_con_obs_en("obs64.exe")
+    def test_abre_con_ctrl_mayus_o_y_llega_con_ctrl_tab(self, _ruta):
         app = _AplicacionDePestanas()
         res = _Resultado()
         self.assertTrue(ventanas_obs._abrir_panel(app, res))

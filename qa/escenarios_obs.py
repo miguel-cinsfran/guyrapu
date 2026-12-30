@@ -145,6 +145,8 @@ def escenario_microfono(app: Aplicacion, args, res: Resultado):
     el micrófono de OBS de la PC donde corre. Se abre desde el botón de la
     pestaña Audio del Panel de OBS, que es el único camino que queda.
     """
+    if not ventanas_obs.hay_obs(res, "Micrófono de OBS"):
+        return
     if not obs_abierto():
         res.nota("Micrófono de OBS: OBS está cerrado, el cuadro no se abre "
                  "y no se audita")
@@ -311,6 +313,8 @@ def escenario_encuadre(app: Aplicacion, args, res: Resultado):
     """
     from guyrapu.core import paths as _rutas
     from guyrapu.core.config import guardar_opcion
+    if not ventanas_obs.hay_obs(res, "Encuadre"):
+        return
     if not obs_abierto():
         res.nota("Encuadre: OBS está cerrado, no hay cámara que mirar")
         return
@@ -706,7 +710,7 @@ def escenario_overlay(app: Aplicacion, args, res: Resultado):
         app.pedir("cerrar_ventana", ventana="Panel de OBS")
         return True
 
-    if not leer_estado():
+    if not ventanas_obs.hay_obs(res, "Chat en el vídeo") or not leer_estado():
         return
     gestor = GestorPanelObs()
     try:

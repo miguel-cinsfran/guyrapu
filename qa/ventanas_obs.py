@@ -147,15 +147,30 @@ def obs_abierto() -> bool:
     try:
         r = subprocess.run(
             ["tasklist", "/FI", "IMAGENAME eq obs64.exe", "/NH"],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True, text=True, errors="replace", timeout=10,
             creationflags=subprocess.CREATE_NO_WINDOW)
         return "obs64.exe" in (r.stdout or "").lower()
     except Exception:
         return False
 
 
+def hay_obs(res, escena: str) -> bool:
+    """Si la PC tiene OBS. Sin él, la escena queda sin probar y no en rojo.
+
+    La app abre OBS al abrir el panel y, si no está instalado, muestra un
+    cuadro de error que se lleva las teclas del banco.
+    """
+    from guyrapu.obs.obs_lanzador import ruta_obs
+    if ruta_obs():
+        return True
+    res.no_probado(f"{escena}: no hay OBS instalado en esta PC")
+    return False
+
+
 def _abrir_panel(app, res) -> bool:
     """Abre el panel con Ctrl+Mayús+O en la pestaña General."""
+    if not hay_obs(res, TITULO_VENTANA):
+        return False
     app.pedir("frente")
     try:
         app.teclas(("o", ["ctrl", "shift"]))
