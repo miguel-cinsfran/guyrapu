@@ -16,7 +16,7 @@ from unittest import mock
 import wx
 
 from guyrapu.capture import redaccion
-from guyrapu.ui import espera_sonora, preferencias_api
+from guyrapu.ui import espera_sonora, preferencias_api, sesion_youtube
 from guyrapu.youtube import credenciales
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -76,17 +76,17 @@ class _PaginaApi(unittest.TestCase):
             return hilo
 
         with mock.patch.object(
-                preferencias_api.diagnostico, "crear_hilo",
+                sesion_youtube.diagnostico, "crear_hilo",
                 side_effect=crear_hilo) as crear, \
                 mock.patch.object(
-                    preferencias_api.youtube_api, "iniciar_sesion",
+                    sesion_youtube.youtube_api, "iniciar_sesion",
                     side_effect=iniciar) as login, \
                 mock.patch.object(
-                    preferencias_api.wx, "CallAfter",
+                    sesion_youtube.wx, "CallAfter",
                     side_effect=lambda f, *a: f(*a)), \
-                mock.patch.object(preferencias_api, "anunciar") as anunciar, \
-                mock.patch.object(preferencias_api._snd, "reproducir"), \
-                mock.patch.object(preferencias_api.confirmar, "avisar"):
+                mock.patch.object(sesion_youtube, "anunciar") as anunciar, \
+                mock.patch.object(sesion_youtube._snd, "reproducir"), \
+                mock.patch.object(sesion_youtube.confirmar, "avisar"):
             yield crear, login, anunciar
 
 
@@ -182,12 +182,13 @@ class TestAlTerminarElLogin(_PaginaApi):
         pagina = self._pagina()
         self._con_cliente(pagina)
         with self._red() as (_crear, _login, _anunciar), \
-                mock.patch.object(preferencias_api, "avisar"):
+                mock.patch.object(preferencias_api, "avisar"), \
+                mock.patch.object(sesion_youtube, "avisar"):
             self._disparar(pagina.btn_api_login)
-            self.assertTrue(pagina._espera._timer.IsRunning())
-            pagina._espera._al_tiempo(None)
-            pagina._api_login_ok()
-            self.assertFalse(pagina._espera._timer.IsRunning())
+            self.assertTrue(pagina._sesion._espera._timer.IsRunning())
+            pagina._sesion._espera._al_tiempo(None)
+            pagina._sesion._login_ok()
+            self.assertFalse(pagina._sesion._espera._timer.IsRunning())
             sonar = espera_sonora.sound_player.reproducir
         sonar.assert_called_once_with("espera")
 
@@ -195,11 +196,12 @@ class TestAlTerminarElLogin(_PaginaApi):
         pagina = self._pagina()
         self._con_cliente(pagina)
         with self._red() as (_crear, _login, _anunciar), \
-                mock.patch.object(preferencias_api, "avisar"):
+                mock.patch.object(preferencias_api, "avisar"), \
+                mock.patch.object(sesion_youtube, "avisar"):
             self._disparar(pagina.btn_api_login)
-            pagina._espera._al_tiempo(None)
-            pagina._api_login_err(OSError("sin red"))
-            self.assertFalse(pagina._espera._timer.IsRunning())
+            pagina._sesion._espera._al_tiempo(None)
+            pagina._sesion._login_err(OSError("sin red"))
+            self.assertFalse(pagina._sesion._espera._timer.IsRunning())
             sonar = espera_sonora.sound_player.reproducir
         self.assertEqual([llamada.args[0] for llamada in sonar.call_args_list],
                          ["espera", "error"])

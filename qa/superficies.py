@@ -190,6 +190,8 @@ SUPERFICIES = {
     "pagina_declarada.py": "preferencias",
     "preferencias_api.py": "preferencias",
     "preferencias_tiktok.py": "preferencias",
+    "sesion_youtube.py": "preferencias",
+    "sesion_tiktok.py": "preferencias",
     "preferencias_atajos.py": "preferencias",
     "preferencias_general.py": "preferencias",
     "preferencias_musica.py": "preferencias",

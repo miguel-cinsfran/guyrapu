@@ -318,6 +318,7 @@ def _importar_gui():
         from guyrapu.ui import gui_comentarios  # noqa: F401
         from guyrapu.ui import gui_preferencias  # noqa: F401
         from guyrapu.ui import preferencias_api  # noqa: F401
+        from guyrapu.ui import sesion_youtube  # noqa: F401
         from guyrapu.youtube import youtube_api  # noqa: F401
     except Exception:
         return None
@@ -326,8 +327,10 @@ def _importar_gui():
     from guyrapu.ui import gui_comentarios
     from guyrapu.ui import gui_preferencias
     from guyrapu.ui import preferencias_api
+    from guyrapu.ui import sesion_youtube
     from guyrapu.youtube import youtube_api
-    return wx, gui, gui_comentarios, gui_preferencias, preferencias_api, youtube_api
+    return (wx, gui, gui_comentarios, gui_preferencias, preferencias_api,
+            sesion_youtube, youtube_api)
 
 
 class TestCableadoClienteApp(unittest.TestCase):
@@ -346,7 +349,8 @@ class TestCableadoClienteApp(unittest.TestCase):
         if modulos is None:
             self.skipTest("wx no disponible")
         self.wx, self.gui, self.gui_comentarios, self.gui_preferencias, \
-            self.preferencias_api, self.youtube_api = modulos
+            self.preferencias_api, self.sesion_youtube, self.youtube_api = \
+            modulos
 
     def test_comentarios_construye_con_las_efectivas(self):
         panel = self.gui_comentarios.ComentariosPanel.__new__(
@@ -398,14 +402,17 @@ class TestApiLoginClienteApp(unittest.TestCase):
         if modulos is None:
             self.skipTest("wx no disponible")
         self.wx, self.gui, self.gui_comentarios, self.gui_preferencias, \
-            self.preferencias_api, self.youtube_api = modulos
+            self.preferencias_api, self.sesion_youtube, self.youtube_api = \
+            modulos
 
     def _dialogo(self, cid="", secret=""):
         api = self.preferencias_api
+        modulo = self.sesion_youtube
+        with mock.patch.object(modulo, "EsperaSonora", mock.Mock()):
+            sesion = modulo.SesionYouTube(mock.Mock(), lambda: None)
         pagina = api.PaginaApi.__new__(api.PaginaApi)
         pagina._ventana = mock.Mock()
-        pagina._login_en_curso = False
-        pagina._espera = mock.Mock()
+        pagina._sesion = sesion
         pagina.txt_cid = mock.Mock()
         pagina.txt_cid.GetValue.return_value = cid
         pagina.txt_secret = mock.Mock()
@@ -423,16 +430,18 @@ class TestApiLoginClienteApp(unittest.TestCase):
 
     def _correr_login(self, pagina):
         """Ejecuta _api_login capturando el hilo, sin navegador ni ventanas."""
-        api = self.preferencias_api
+        modulo = self.sesion_youtube
         hilos = []
-        with mock.patch.object(api.youtube_api, "iniciar_sesion",
+        with mock.patch.object(modulo.youtube_api, "iniciar_sesion",
                                return_value='{"refresh_token": "x"}') as login, \
-                mock.patch.object(api.diagnostico, "crear_hilo",
+                mock.patch.object(modulo.youtube_api, "google_disponible",
+                                  return_value=True), \
+                mock.patch.object(modulo.diagnostico, "crear_hilo",
                                   side_effect=lambda t, n: mock.Mock(
                                       start=lambda: hilos.append(t))), \
-                mock.patch.object(api, "anunciar"), \
-                mock.patch.object(api.wx, "CallAfter"), \
-                mock.patch.object(api.confirmar, "avisar") as aviso:
+                mock.patch.object(modulo, "anunciar"), \
+                mock.patch.object(modulo.wx, "CallAfter"), \
+                mock.patch.object(modulo.confirmar, "avisar") as aviso:
             pagina._api_login(None)
             for objetivo in hilos:
                 objetivo()

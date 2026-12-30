@@ -17,7 +17,7 @@ import wx
 
 from guyrapu.capture import redaccion, tiktok_sesion, tiktok_textos
 from guyrapu.capture.tiktok_escritura import ErrorEscritura, Motivo
-from guyrapu.ui import preferencias_tiktok
+from guyrapu.ui import preferencias_tiktok, sesion_tiktok
 from guyrapu.ui.tema import _T
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -126,16 +126,16 @@ class _PaginaTikTok(unittest.TestCase):
     @contextmanager
     def _iniciar(self, pagina, iniciar):
         with mock.patch.object(
-                preferencias_tiktok, "VentanaEspera", EsperaFalsa), \
+                sesion_tiktok, "VentanaEspera", EsperaFalsa), \
                 mock.patch.object(
-                    preferencias_tiktok.diagnostico, "crear_hilo",
+                    sesion_tiktok.diagnostico, "crear_hilo",
                     HiloInmediato), \
                 mock.patch.object(
-                    preferencias_tiktok.wx, "CallAfter",
+                    sesion_tiktok.wx, "CallAfter",
                     side_effect=lambda f, *a: f(*a)), \
                 mock.patch.object(
                     tiktok_sesion, "iniciar", side_effect=iniciar) as llamar, \
-                mock.patch.object(preferencias_tiktok, "anunciar") as anunciar:
+                mock.patch.object(sesion_tiktok, "anunciar") as anunciar:
             self._disparar(pagina.btn_login)
             yield llamar, anunciar
 
@@ -210,10 +210,10 @@ class TestBotones(_PaginaTikTok):
     def test_con_sesion_iniciar_anuncia_el_motivo_y_no_hace_nada(self):
         pagina, _ = self._pagina(hay=True, usuario="cuenta_uno")
         with mock.patch.object(
-                preferencias_tiktok, "VentanaEspera") as espera, \
+                sesion_tiktok, "VentanaEspera") as espera, \
                 mock.patch.object(
-                    preferencias_tiktok.diagnostico, "crear_hilo") as crear, \
-                mock.patch.object(preferencias_tiktok, "anunciar") as anunciar:
+                    sesion_tiktok.diagnostico, "crear_hilo") as crear, \
+                mock.patch.object(sesion_tiktok, "anunciar") as anunciar:
             self._disparar(pagina.btn_login)
         anunciar.assert_called_once_with("Ya hay una sesión iniciada.")
         espera.assert_not_called()
@@ -453,16 +453,16 @@ class TestCierreDuranteLaEspera(_PaginaTikTok):
             self):
         pagina, marco = self._pagina()
         with mock.patch.object(
-                preferencias_tiktok, "VentanaEspera", EsperaFalsa), \
+                sesion_tiktok, "VentanaEspera", EsperaFalsa), \
                 mock.patch.object(
-                    preferencias_tiktok.diagnostico, "crear_hilo",
+                    sesion_tiktok.diagnostico, "crear_hilo",
                     HiloGuardado), \
                 mock.patch.object(
-                    preferencias_tiktok.wx, "CallAfter",
+                    sesion_tiktok.wx, "CallAfter",
                     side_effect=lambda f, *a: f(*a)), \
                 mock.patch.object(
                     tiktok_sesion, "iniciar", return_value=True), \
-                mock.patch.object(preferencias_tiktok, "anunciar") as anunciar, \
+                mock.patch.object(sesion_tiktok, "anunciar") as anunciar, \
                 mock.patch.object(preferencias_tiktok, "avisar") as avisar:
             self._disparar(pagina.btn_login)
             espera = EsperaFalsa.instancias[0]

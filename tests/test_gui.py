@@ -25,7 +25,7 @@ from guyrapu.ui import registro_wx
 from guyrapu.ui import gui_comentarios
 from guyrapu.ui import gui_menu
 from guyrapu.ui import gui_preferencias
-from guyrapu.ui import preferencias_api
+from guyrapu.ui import sesion_youtube
 from guyrapu.ui import preferencias_estado
 from guyrapu.ui import preferencias_general
 from guyrapu.ui import preferencias_ia
@@ -53,7 +53,7 @@ from guyrapu.capture import alias
 from guyrapu.capture import programados
 from guyrapu.downloads import ytdlp_actualizar
 from guyrapu.translation.proveedores.base import Traduccion
-from guyrapu.ui.lista_chat import MensajeChat, ListaChat
+from guyrapu.ui.lista_chat import MensajeChat
 from guyrapu.ui.sesion_conectada import SesionConectada
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
@@ -1991,14 +1991,14 @@ class TestCategoriasDePreferencias(unittest.TestCase):
         dialogo = self._parcial({}, "YouTube", "Inteligencia artificial")
         with mock.patch.object(gui_preferencias.PreferenciasDialog, "__bool__",
                                lambda self: False, create=True), \
-                mock.patch.object(preferencias_api, "anunciar") as anunciar_api, \
+                mock.patch.object(sesion_youtube, "anunciar") as anunciar_api, \
                 mock.patch.object(preferencias_ia, "anunciar") as anunciar_ia, \
                 mock.patch.object(gui_preferencias._snd, "reproducir") as sonar, \
-                mock.patch.object(preferencias_api._snd, "reproducir") as sonar_api, \
+                mock.patch.object(sesion_youtube._snd, "reproducir") as sonar_api, \
                 mock.patch.object(gui_preferencias.confirmar, "avisar") as aviso, \
-                mock.patch.object(preferencias_api.confirmar, "avisar") as aviso_api:
-            dialogo.pagina_api._api_login_ok()
-            dialogo.pagina_api._api_login_err(RuntimeError("x"))
+                mock.patch.object(sesion_youtube.confirmar, "avisar") as aviso_api:
+            dialogo.pagina_api._sesion._login_ok()
+            dialogo.pagina_api._sesion._login_err(RuntimeError("x"))
             dialogo.pagina_ia._ia_prueba_lista(True, "x")
             self.assertIsNone(
                 dialogo.pagina_ia._ia_lista_recibida(

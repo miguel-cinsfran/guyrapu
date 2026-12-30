@@ -52,6 +52,35 @@ class TestApiSinTextosSinEnvolver(unittest.TestCase):
 
         self.assertEqual([], sin_marcar)
 
+    def test_p5_conserva_los_mismos_controles_nombres_orden_y_textos(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_api
+        self.assertEqual(
+            [pagina.btn_api_guardar.GetLabel(),
+             pagina.btn_api_login.GetLabel(),
+             pagina.btn_api_logout.GetLabel(),
+             pagina.btn_api_guia.GetLabel()],
+            ["Gu&ardar claves", "&Iniciar sesión",
+             "Cerrar s&esión (no hay sesión iniciada)", "Abrir g&uía"])
+        self.assertEqual(
+            [pagina.btn_api_guardar.GetName(),
+             pagina.btn_api_login.GetName(),
+             pagina.btn_api_logout.GetName(),
+             pagina.btn_api_guia.GetName()],
+            ["GuardarClaves", "IniciarSesion", "CerrarSesion",
+             "AbrirGuia"])
+        self.assertEqual(
+            pagina.lbl_estado_api.GetLabel(),
+            "Estado: sin sesión. Solo lectura de comentarios (si hay clave "
+            "de API).")
+        hijos = list(self._pagina(dialogo).GetChildren())
+        self.assertLess(hijos.index(pagina.btn_api_guardar),
+                        hijos.index(pagina.btn_api_login))
+        self.assertLess(hijos.index(pagina.btn_api_login),
+                        hijos.index(pagina.btn_api_logout))
+        self.assertLess(hijos.index(pagina.btn_api_logout),
+                        hijos.index(pagina.btn_api_guia))
+
 
 class TestDisenoDeLosCampos(unittest.TestCase):
     """Los tres campos con el rótulo encima y a lo ancho de la página.
