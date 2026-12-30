@@ -15,6 +15,7 @@ import wx
 
 from guyrapu.core import config as cfg
 from guyrapu.downloads.descargas import gestor
+from guyrapu.downloads.estados_descarga import DESCARGANDO
 from guyrapu.downloads.progreso_anuncio import (
     TIPO_AVANCE, AnunciadorProgreso)
 from guyrapu.ui.gui import anunciar
@@ -45,7 +46,7 @@ def vigilar() -> None:
 def _latido() -> None:
     global _anunciador
     lista = gestor().lista()
-    if not any(descarga.estado == "descargando" for descarga in lista):
+    if not any(descarga.estado == DESCARGANDO for descarga in lista):
         return
     if not cfg.obtener_opciones_descarga().get("anunciar_progreso", False):
         _anunciador = None

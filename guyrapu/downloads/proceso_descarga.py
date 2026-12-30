@@ -14,6 +14,7 @@ from typing import Callable
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
 from guyrapu.downloads.analisis_enlace import _sin_ventana
+from guyrapu.downloads.estados_descarga import CANCELADO
 from guyrapu.downloads.proceso_ytdlp import (
     _matar_arbol, _vigilar_cancelacion)
 from guyrapu.downloads.progreso_ytdlp import resultado_final, tratar_linea
@@ -46,7 +47,7 @@ def cancelar(proceso, carpeta: str, estado: dict,
     borrados = limpiar_restos_descarga(carpeta, estado["ultimo_archivo"])
     if borrados:
         logger.info("descarga cancelada: borrados %d restos", len(borrados))
-    estado_cb("cancelado", _("Descarga cancelada"))
+    estado_cb(CANCELADO, _("Descarga cancelada"))
 
 
 def leer_salida(proceso, cancel_event: threading.Event, carpeta: str,

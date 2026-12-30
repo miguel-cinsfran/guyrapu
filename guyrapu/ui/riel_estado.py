@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from guyrapu.core.idioma import _
+from guyrapu.downloads.estados_descarga import DESCARGANDO
 from guyrapu.ui.guy import vida
 
 RAYA = "—"
@@ -79,7 +80,7 @@ def obs_trabajando(transmitiendo, estado_obs):
 
 def descarga_en_curso(items):
     """Si hay una descarga descargando en la cola."""
-    return any(getattr(item, "estado", "") == "descargando"
+    return any(getattr(item, "estado", "") == DESCARGANDO
                for item in (items or ()))
 
 

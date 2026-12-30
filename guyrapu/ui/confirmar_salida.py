@@ -7,6 +7,7 @@ módulo existe.
 """
 
 from guyrapu.core.idioma import _
+from guyrapu.downloads.estados_descarga import ACTIVAS
 
 
 def mensaje_confirmar_salida(confirmar_salida: bool, chat_conectado: bool,
@@ -36,7 +37,7 @@ def descargas_sin_terminar(items) -> int:
     terminaron.
     """
     return sum(1 for item in items
-               if getattr(item, "estado", None) in ("en_cola", "descargando"))
+               if getattr(item, "estado", None) in ACTIVAS)
 
 
 def mensaje_con_descargas(mensaje: str | None, sin_terminar: int) -> str | None:

@@ -10,6 +10,7 @@ from unittest import mock
 
 from guyrapu.downloads import descargas
 from guyrapu.downloads import busqueda_youtube
+from guyrapu.downloads import estados_descarga
 from guyrapu.downloads import filas_descargas
 from guyrapu.music.modelo import Tema
 from guyrapu.ui import barra_progreso, descargas_acciones, descargas_buscador, descargas_listas, gui_descargas
@@ -108,13 +109,13 @@ class TestTablaEstadosSinVentana(unittest.TestCase):
     # Sin ventana: la tabla vive en el módulo, así no se crea ningún control.
 
     def test_tabla_cubre_los_estados_con_el_texto_de_hoy(self):
-        self.assertEqual(set(descargas_listas._ETIQUETAS_ESTADO),
+        self.assertEqual({estado.clave for estado in estados_descarga.ESTADOS},
                          {"en_cola", "descargando", "completado", "parcial",
                           "cancelado", "error"})
         for nombre in ("descargando", "completado", "cancelado", "error"):
-            self.assertEqual(descargas_listas._ETIQUETAS_ESTADO[nombre], nombre)
-        self.assertEqual(descargas_listas._ETIQUETAS_ESTADO["en_cola"], "en cola")
-        self.assertEqual(descargas_listas._ETIQUETAS_ESTADO["parcial"], "con errores")
+            self.assertEqual(estados_descarga.texto_de(nombre), nombre)
+        self.assertEqual(estados_descarga.texto_de("en_cola"), "en cola")
+        self.assertEqual(estados_descarga.texto_de("parcial"), "con errores")
         self.assertEqual(descargas_listas._texto_estado("error", "sin espacio"),
                          "error: sin espacio")
         self.assertEqual(descargas_listas._texto_estado("parcial", "1 de 2 vídeos"),
@@ -729,7 +730,7 @@ class TestPaginaUnica(unittest.TestCase):
             dialogo._gestor._orden.append(item.id)
             pagina.refrescar()
             pagina.lista.Select(0)
-            for final in descargas_listas._ESTADOS_FINALES:
+            for final in estados_descarga.FINALES:
                 with self.subTest(estado=final):
                     item.estado = final
                     pagina.refrescar()

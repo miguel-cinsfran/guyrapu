@@ -391,3 +391,8 @@ NOMBRES = {evento.clave: evento.nombre for evento in CATALOGO}
 # evento fuera de la tabla suena con `<evento>.wav`.
 SONIDOS = {evento.clave: evento.sonido for evento in CATALOGO
            if evento.sonido is not None}
+
+
+def es_problema(sonido) -> bool:
+    """Si ese sonido anuncia un problema: error o transmisión con problema."""
+    return sonido in ("error", "transmision_problema")

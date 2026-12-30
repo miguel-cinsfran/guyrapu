@@ -24,6 +24,7 @@ from guyrapu.core import diagnostico
 from guyrapu.core.config import obtener_opciones_descarga
 from guyrapu.core.idioma import _
 from guyrapu.downloads.avisos_item import AvisosItem
+from guyrapu.downloads import estados_descarga
 from guyrapu.downloads import ffmpeg_bin
 from guyrapu.downloads import fila_descargas
 from guyrapu.downloads import proceso_descarga
@@ -43,7 +44,7 @@ class ItemDescarga:
     id: str
     url: str
     tipo: str                # "video" | "playlist" | "error"
-    estado: str = "en_cola"  # en_cola | descargando | completado | error | cancelado
+    estado: str = estados_descarga.EN_COLA
     progreso: float = 0.0    # 0..100
     mensaje: str = ""
     nombre: str = ""
@@ -62,13 +63,13 @@ class ItemDescarga:
 def _comprobar_herramientas(estado_cb: Callable) -> Optional[str]:
     ruta = ytdlp_bin.ruta_ytdlp()
     if ruta is None:
-        estado_cb("error", _("yt-dlp no está instalado"))
+        estado_cb(estados_descarga.ERROR, _("yt-dlp no está instalado"))
         return None
 
     if not tiene_ffmpeg():
         # Error CLARO (no el genérico de yt-dlp) para que el usuario ciego
         # sepa exactamente qué falta. La GUI ya hace 3-vías con este mensaje.
-        estado_cb("error",
+        estado_cb(estados_descarga.ERROR,
                    _("ffmpeg no encontrado. La descarga necesita ffmpeg para "
                      "unir audio y vídeo o extraer audio. Usa la versión "
                      "empaquetada o instala ffmpeg. En desarrollo, basta "
@@ -112,7 +113,7 @@ def descargar(url: str, opciones: dict,
     al_detalle = al_detalle or (lambda _cambios: None)
     estado = _estado_inicial()
 
-    estado_cb("descargando", "")
+    estado_cb(estados_descarga.DESCARGANDO, "")
     try:
         proceso = proceso_descarga.lanzar_proceso(
             ruta, argumentos_descarga(url, opciones, enumerar))
@@ -120,10 +121,10 @@ def descargar(url: str, opciones: dict,
                                      progreso_cb, estado_cb, al_detalle)
     except OSError as exc:
         logger.warning("descargar falló: %s", exc)
-        estado_cb("error", str(exc) or exc.__class__.__name__)
+        estado_cb(estados_descarga.ERROR, str(exc) or exc.__class__.__name__)
     except Exception as exc:
         logger.warning("descargar falló: %s", exc)
-        estado_cb("error", str(exc) or exc.__class__.__name__)
+        estado_cb(estados_descarga.ERROR, str(exc) or exc.__class__.__name__)
 
 
 def tiene_ffmpeg() -> bool:
@@ -213,7 +214,7 @@ class GestorDescargas:
         except Exception as exc:
             logger.debug("estado_cb lanzó: %s", exc)
         self._avisar_suscriptores(estado, mensaje, it)
-        if estado in ("completado", "parcial", "cancelado", "error"):
+        if estado in estados_descarga.FINALES:
             logger.info("descarga %s terminó: %s", it.id, estado)
 
     def _correr(self, item_id, it, ev, url, opciones, avisos) -> None:
@@ -222,7 +223,8 @@ class GestorDescargas:
         try:
             tomado = self._esperar_turno(item_id, ev)
             if not tomado:
-                avisos.estado("cancelado", _("Descarga cancelada"))
+                avisos.estado(estados_descarga.CANCELADO,
+                              _("Descarga cancelada"))
                 return
             try:
                 info = analizar_url(url)
@@ -233,10 +235,12 @@ class GestorDescargas:
                     avisos.progreso(it.progreso, "", "", titulo)
                 if ev.is_set():
                     # Cancelada durante el análisis: no lanzar yt-dlp para nada.
-                    avisos.estado("cancelado", _("Descarga cancelada"))
+                    avisos.estado(estados_descarga.CANCELADO,
+                                  _("Descarga cancelada"))
                     return
                 if info.get("en_directo"):
-                    avisos.estado("error", _("Un directo en curso no se puede descargar."))
+                    avisos.estado(estados_descarga.ERROR,
+                                  _("Un directo en curso no se puede descargar."))
                     return
                 logger.info("descarga %s: inicio", item_id)
                 opciones_descarga = dict(opciones)
@@ -249,7 +253,8 @@ class GestorDescargas:
                         self._corriendo -= 1
         except Exception as exc:
             logger.warning("hilo descarga: %s", exc)
-            avisos.estado("error", str(exc) or exc.__class__.__name__)
+            avisos.estado(estados_descarga.ERROR,
+                          str(exc) or exc.__class__.__name__)
 
     def encolar(self, url: str, progreso_cb: Callable, estado_cb: Callable,
                 creado_cb: Optional[Callable] = None) -> str:
@@ -294,8 +299,7 @@ class GestorDescargas:
         """Saca un ítem terminado de la cola. Si sigue activo no hace nada."""
         with self._lock:
             item = self._items.get(item_id)
-            if item is None or item.estado not in ("completado", "parcial",
-                                                   "cancelado", "error"):
+            if item is None or item.estado not in estados_descarga.FINALES:
                 return
             self._items.pop(item_id, None)
             if item_id in self._orden:

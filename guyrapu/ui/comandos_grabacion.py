@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Comandos de grabación del menú OBS, sin abrir el panel."""
 
+from guyrapu.core import eventos_sonido
 from guyrapu.core.idioma import _
 from guyrapu.obs import grabaciones, obs_estado, obs_grabacion
 from guyrapu.obs import perfil_grabacion
@@ -24,7 +25,7 @@ def alternar_grabacion(frame):
     def _operacion(gestor):
         frase, sonido, _activa = alternar_grabacion_obs(
             gestor, frame._config.get("perfil_grabar", ""))
-        return frase, sonido, sonido in ("error", "transmision_problema")
+        return frase, sonido, eventos_sonido.es_problema(sonido)
     orden_de_obs.correr(_operacion, "GrabacionObs")
 
 
@@ -45,5 +46,5 @@ def alternar_pausa_grabacion(frame):
     """Pausa o reanuda la grabación; sin ninguna en curso, lo dice."""
     def _operacion(gestor):
         frase, sonido, _cambio = alternar_pausa_obs(gestor)
-        return frase, sonido, sonido in ("error", "transmision_problema")
+        return frase, sonido, eventos_sonido.es_problema(sonido)
     orden_de_obs.correr(_operacion, "GrabacionObs")

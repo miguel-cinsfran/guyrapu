@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from guyrapu.core.idioma import _
+from guyrapu.downloads.estados_descarga import DESCARGANDO
 
 TIPO_AVANCE = "avance"
 TIPO_QUIETA = "quieta"
@@ -36,7 +37,7 @@ class _Seguimiento:
 
 
 def _en_curso(descarga) -> bool:
-    return descarga.estado == "descargando" and not descarga.procesando
+    return descarga.estado == DESCARGANDO and not descarga.procesando
 
 
 def _multiplo_actual(progreso: float) -> int:

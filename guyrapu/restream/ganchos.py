@@ -14,7 +14,7 @@ from __future__ import annotations
 import threading
 from dataclasses import dataclass
 
-from guyrapu.core import diagnostico
+from guyrapu.core import diagnostico, eventos_sonido
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import obs_destinos, perfil_previo
 from guyrapu.restream import preparar_doble, transmitir, youtube_por_restream
@@ -233,7 +233,7 @@ def _anunciar_de_frame(frame):
                 return
             if importante:
                 avisar(frase, sonido,
-                       error=sonido in ("error", "transmision_problema"))
+                       error=eventos_sonido.es_problema(sonido))
                 return
             if sonido:
                 _gui._snd.reproducir(sonido)

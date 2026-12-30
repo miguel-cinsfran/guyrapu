@@ -17,8 +17,8 @@ from guyrapu.core import diagnostico
 from guyrapu.core import config as cfg
 from guyrapu.core.idioma import _
 from guyrapu.downloads import filas_descargas
-from guyrapu.downloads.filas_descargas import (
-    ACTIVAS, FINALES, clave_de_entrada)
+from guyrapu.downloads.estados_descarga import ACTIVAS, COMPLETADO, FINALES
+from guyrapu.downloads.filas_descargas import clave_de_entrada
 from guyrapu.downloads import historial_descargas
 from guyrapu.ui import confirmar
 from guyrapu.ui.gui import anunciar, copiar_al_portapapeles
@@ -176,7 +176,7 @@ class AccionesDescarga:
 
     def eliminar_completadas(self) -> None:
         historial = historial_descargas.cargar(self._ruta)
-        hechas = [e for e in historial if e.get("estado") == "completado"]
+        hechas = [e for e in historial if e.get("estado") == COMPLETADO]
         if not hechas:
             self._falta(_("No hay descargas completadas"))
             return

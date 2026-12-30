@@ -28,6 +28,7 @@ from guyrapu.core import config as cfg
 from guyrapu.core import paths
 from guyrapu.core.idioma import _
 from guyrapu.downloads.descargas import gestor
+from guyrapu.downloads import estados_descarga
 from guyrapu.downloads import filas_descargas
 from guyrapu.downloads.motivo_error import frase_aviso_descarga
 from guyrapu.downloads import historial_descargas
@@ -36,7 +37,7 @@ from guyrapu.downloads.opciones_formato import (
     etiquetas_de_calidad, transitorias_de)
 from guyrapu.ui.banda_descargas import BandaDescargas
 from guyrapu.ui.descargas_buscador import PaginaBuscador
-from guyrapu.ui.descargas_listas import _ESTADOS_FINALES, PaginaDescargas
+from guyrapu.ui.descargas_listas import PaginaDescargas
 from guyrapu.ui.buscador_acciones import anunciar_agregados
 from guyrapu.ui.descargas_acciones import ofrecer_carpeta
 from guyrapu.ui.gui import anunciar
@@ -47,18 +48,6 @@ from guyrapu.voice import sound_player as _snd
 logger = diagnostico.obtener_logger(__name__)
 
 
-# Cada fin de descarga avisa con su sonido propio.
-_SONIDO_POR_FIN = {
-    "completado": "descarga_completada",
-    "parcial": "descarga_parcial",
-    "error": "descarga_fallida",
-    "cancelado": "descarga_cancelada",
-}
-# Lo que suena mientras la descarga sigue en curso.
-_SONIDO_EN_CURSO = {
-    "descargando": "descarga_iniciada",
-    "procesando": "descarga_procesando",
-}
 # Fines seguidos sin que la cola termine: con dos o más y la cola
 # terminada, el aviso nombra la cola y el contador vuelve a 0.
 _finales_seguidos = 0
@@ -124,21 +113,26 @@ def registrar_historial(item, estado: str, ruta=None) -> dict | None:
 def _fin_descarga_en_gui(estado: str, mensaje: str, nombre: str, item) -> None:
     """Parte del aviso de fin que toca wx: corre en el hilo de la GUI."""
     global _finales_seguidos, _carpeta_a_ofrecer
-    if estado in ("descargando", "procesando"):
+    ficha = estados_descarga.estado_de(estado)
+    procesando = estado == estados_descarga.PROCESANDO
+    if procesando or (ficha is not None and ficha.activa):
+        en_curso = (estados_descarga.SONIDO_PROCESANDO if procesando
+                    else ficha.sonido)
         try:
-            _snd.reproducir(_SONIDO_EN_CURSO[estado])
+            if en_curso:
+                _snd.reproducir(en_curso)
         except Exception as error:
             logger.debug("no se pudo reproducir el aviso en curso: %s", error)
         return
     frase = frase_aviso_descarga(estado, mensaje, nombre)
     if not frase:
         return
-    sonido = _SONIDO_POR_FIN.get(estado, "descarga_cancelada")
-    if estado in _ESTADOS_FINALES:
+    sonido = getattr(ficha, "sonido", None) or "descarga_cancelada"
+    if estado in estados_descarga.FINALES:
         _finales_seguidos += 1
         if filas_descargas.cola_terminada(gestor().lista()):
             if _finales_seguidos >= 2:
-                if estado == "completado":
+                if estado == estados_descarga.COMPLETADO:
                     sonido = "cola_descargas_terminada"
                 frase = _("{frase}. Cola de descargas terminada").format(frase=frase)
             _finales_seguidos = 0
@@ -147,7 +141,7 @@ def _fin_descarga_en_gui(estado: str, mensaje: str, nombre: str, item) -> None:
     except Exception as error:
         logger.debug("no se pudo reproducir el aviso de descarga: %s", error)
     anunciar(frase)
-    if estado not in _ESTADOS_FINALES:
+    if estado not in estados_descarga.FINALES:
         return
     if _cerrar_tanda(estado, item):
         ofrecer_carpeta(_carpeta_a_ofrecer, _dialogo_activo)
@@ -159,7 +153,7 @@ def _cerrar_tanda(estado: str, item) -> bool:
     entrada = registrar_historial(item, estado)
     if entrada is not None and _dialogo_activo is not None and _dialogo_activo._alive:
         _dialogo_activo.pagina_descargas.agregar_entrada(entrada)
-    if estado == "completado" and item is not None:
+    if estado == estados_descarga.COMPLETADO and item is not None:
         _carpeta_a_ofrecer = item.carpeta or cfg.obtener_opciones_descarga().get("carpeta", "")
     return filas_descargas.cola_terminada(gestor().lista())
 

@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import Any
 
 from guyrapu.core.idioma import _
+from guyrapu.downloads import estados_descarga
 from guyrapu.downloads.argumentos_ytdlp import recortar_url_registro
 
 TODAS = "todas"
@@ -24,15 +25,13 @@ CON_ERRORES = "con_errores"
 
 FILTROS = (TODAS, EN_CURSO, EN_ESPERA, COMPLETADAS, CON_ERRORES)
 
-FINALES = ("completado", "parcial", "cancelado", "error")
-ACTIVAS = ("descargando", "en_cola")
-
 
 def cola_terminada(items) -> bool:
     """Si la cola terminó: hay elementos y ninguno sigue activo."""
     elementos = list(items or [])
     return bool(elementos) and all(
-        getattr(i, "estado", "") not in ACTIVAS for i in elementos)
+        getattr(i, "estado", "") not in estados_descarga.ACTIVAS
+        for i in elementos)
 
 _ID_VIEJO = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
@@ -82,7 +81,7 @@ def _fila_de_item(item) -> Fila:
 
 def _fila_de_entrada(entrada: dict, mensaje: str = "") -> Fila:
     estado = str(entrada.get("estado") or "")
-    progreso = 100.0 if estado == "completado" else 0.0
+    progreso = 100.0 if estado == estados_descarga.COMPLETADO else 0.0
     return Fila(
         clave=clave_de_entrada(entrada),
         estado=estado,
@@ -110,17 +109,17 @@ def construir(items, historial) -> list[Fila]:
     por_id = {getattr(i, "id", ""): i for i in items}
     filas: list[Fila] = []
     for item in items:
-        if getattr(item, "estado", "") == "descargando":
+        if getattr(item, "estado", "") == estados_descarga.DESCARGANDO:
             filas.append(_fila_de_item(item))
     for item in items:
-        if getattr(item, "estado", "") == "en_cola":
+        if getattr(item, "estado", "") == estados_descarga.EN_COLA:
             filas.append(_fila_de_item(item))
     vistas: set[str] = set()
     terminadas: list[Fila] = []
     for entrada in historial:
         ident = entrada.get("id") or ""
         item = por_id.get(ident) if ident else None
-        if item is not None and getattr(item, "estado", "") in FINALES:
+        if item is not None and getattr(item, "estado", "") in estados_descarga.FINALES:
             clave = clave_de_entrada(entrada)
             if clave in vistas:
                 continue
@@ -134,7 +133,8 @@ def construir(items, historial) -> list[Fila]:
             terminadas.append(_fila_de_entrada(entrada))
             vistas.add(clave)
     for item in items:
-        if getattr(item, "estado", "") in FINALES and getattr(item, "id", "") not in vistas:
+        if getattr(item, "estado", "") in estados_descarga.FINALES \
+                and getattr(item, "id", "") not in vistas:
             terminadas.append(_fila_de_item(item))
     terminadas.sort(key=lambda f: f.fecha or "", reverse=True)
     filas.extend(terminadas)
@@ -144,13 +144,13 @@ def construir(items, historial) -> list[Fila]:
 def filtrar(filas: list[Fila], filtro: str) -> list[Fila]:
     """Devuelve solo las filas del filtro pedido."""
     if filtro == EN_CURSO:
-        return [f for f in filas if f.estado == "descargando"]
+        return [f for f in filas if f.estado == estados_descarga.DESCARGANDO]
     if filtro == EN_ESPERA:
-        return [f for f in filas if f.estado == "en_cola"]
+        return [f for f in filas if f.estado == estados_descarga.EN_COLA]
     if filtro == COMPLETADAS:
-        return [f for f in filas if f.estado == "completado"]
+        return [f for f in filas if f.estado == estados_descarga.COMPLETADO]
     if filtro == CON_ERRORES:
-        return [f for f in filas if f.estado in ("error", "parcial")]
+        return [f for f in filas if f.estado in estados_descarga.CON_ERRORES]
     return list(filas)
 
 
@@ -158,10 +158,14 @@ def cantidades(filas: list[Fila]) -> dict:
     """Una cantidad por filtro."""
     return {
         TODAS: len(filas),
-        EN_CURSO: sum(1 for f in filas if f.estado == "descargando"),
-        EN_ESPERA: sum(1 for f in filas if f.estado == "en_cola"),
-        COMPLETADAS: sum(1 for f in filas if f.estado == "completado"),
-        CON_ERRORES: sum(1 for f in filas if f.estado in ("error", "parcial")),
+        EN_CURSO: sum(1 for f in filas
+                      if f.estado == estados_descarga.DESCARGANDO),
+        EN_ESPERA: sum(1 for f in filas
+                       if f.estado == estados_descarga.EN_COLA),
+        COMPLETADAS: sum(1 for f in filas
+                         if f.estado == estados_descarga.COMPLETADO),
+        CON_ERRORES: sum(1 for f in filas
+                         if f.estado in estados_descarga.CON_ERRORES),
     }
 
 
@@ -178,12 +182,12 @@ def url_utilizable(url) -> str:
 
 def acciones(fila: Fila) -> tuple[str, ...]:
     """Claves de lo que se puede hacer con la fila elegida."""
-    if fila.estado in ACTIVAS:
+    if fila.estado in estados_descarga.ACTIVAS:
         base = ["cancelar", "copiar"]
-    elif fila.estado == "completado":
+    elif fila.estado == estados_descarga.COMPLETADO:
         base = ["abrir_archivo", "abrir_carpeta", "volver_a_descargar",
                 "copiar", "eliminar"]
-    elif fila.estado == "parcial":
+    elif fila.estado == estados_descarga.PARCIAL:
         base = ["abrir_carpeta", "reintentar", "copiar", "eliminar"]
     else:
         base = ["reintentar", "copiar", "eliminar"]
@@ -200,17 +204,17 @@ def motivo(fila: Fila, clave: str) -> str:
     """Por qué no se puede usar `clave` con esa fila, o "" si se puede."""
     if clave in acciones(fila):
         return ""
-    if fila.estado in ACTIVAS:
+    if fila.estado in estados_descarga.ACTIVAS:
         if clave in ("abrir_archivo", "abrir_carpeta", "reintentar",
                      "volver_a_descargar", "eliminar"):
             return _("La descarga está en curso")
     if clave == "cancelar":
         return _("La descarga no está en curso")
-    if clave == "volver_a_descargar" and fila.estado != "completado":
+    if clave == "volver_a_descargar" and fila.estado != estados_descarga.COMPLETADO:
         return _("Solo para descargas completadas")
-    if clave == "reintentar" and fila.estado == "completado":
+    if clave == "reintentar" and fila.estado == estados_descarga.COMPLETADO:
         return _("La descarga ya está completada")
-    if clave == "abrir_archivo" and fila.estado != "completado":
+    if clave == "abrir_archivo" and fila.estado != estados_descarga.COMPLETADO:
         return _("La descarga no se completó")
     if clave in ("reintentar", "volver_a_descargar", "copiar") \
             and not url_utilizable(fila.url):
@@ -252,7 +256,8 @@ def ya_descargado(url, historial) -> bool:
     if recorte in ("", "sin identificador"):
         recorte = ""
     for entrada in historial or []:
-        if not isinstance(entrada, dict) or entrada.get("estado") != "completado":
+        if not isinstance(entrada, dict) or \
+                entrada.get("estado") != estados_descarga.COMPLETADO:
             continue
         otro = str(entrada.get("url") or "")
         if otro and otro == texto:

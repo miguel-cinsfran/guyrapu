@@ -8,6 +8,8 @@ import time
 from pathlib import Path
 
 from guyrapu.core.idioma import _
+from guyrapu.downloads.estados_descarga import (
+    CANCELADO, COMPLETADO, ERROR, PARCIAL)
 from guyrapu.downloads.motivo_error import motivo_de_error
 
 PREFIJO = "PROG"
@@ -213,20 +215,20 @@ def resultado_final(codigo, cancelado, estado) -> tuple[str, str]:
     pidió cancelar y `estado`, el diccionario que llenó `tratar_linea`.
     """
     if cancelado:
-        return "cancelado", _("Descarga cancelada")
+        return CANCELADO, _("Descarga cancelada")
     if estado.get("estancado"):
         motivo = _("La descarga dejó de avanzar.")
     elif codigo == 0:
         hechos = len(estado["rutas"])
         if estado["total"] > 1:
-            return "completado", _("{hechos} vídeos").format(hechos=hechos)
-        return "completado", ""
+            return COMPLETADO, _("{hechos} vídeos").format(hechos=hechos)
+        return COMPLETADO, ""
     else:
         motivo = (motivo_de_error(estado["ultimo_error"])
                   or _("yt-dlp terminó con código {codigo}").format(
                       codigo=codigo))
     hechos = len(estado["rutas"])
     if hechos >= 1 and estado["total"] > 1:
-        return "parcial", _("{hechos} de {total} vídeos").format(
+        return PARCIAL, _("{hechos} de {total} vídeos").format(
             hechos=hechos, total=estado["total"])
-    return "error", motivo
+    return ERROR, motivo

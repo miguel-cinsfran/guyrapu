@@ -12497,27 +12497,27 @@ msgstr ""
 "There are no downloads. Downloads in progress and completed downloads "
 "appear here. Use Search to download videos or change the Show filter."
 
-#: guyrapu/ui/descargas_listas.py
+#: guyrapu/downloads/estados_descarga.py
 msgid "en cola"
 msgstr "queued"
 
-#: guyrapu/ui/descargas_listas.py
+#: guyrapu/downloads/estados_descarga.py
 msgid "descargando"
 msgstr "downloading"
 
-#: guyrapu/ui/descargas_listas.py
+#: guyrapu/downloads/estados_descarga.py
 msgid "completado"
 msgstr "completed"
 
-#: guyrapu/ui/descargas_listas.py
+#: guyrapu/downloads/estados_descarga.py
 msgid "con errores"
 msgstr "with errors"
 
-#: guyrapu/ui/descargas_listas.py
+#: guyrapu/downloads/estados_descarga.py
 msgid "cancelado"
 msgstr "canceled"
 
-#: guyrapu/ui/descargas_listas.py
+#: guyrapu/downloads/estados_descarga.py
 msgid "error"
 msgstr "error"
 
@@ -12540,7 +12540,7 @@ msgstr "{n} minutes left"
 msgid "quedan {n} segundos"
 msgstr "{n} seconds left"
 
-#: guyrapu/ui/descargas_listas.py
+#: guyrapu/downloads/estados_descarga.py
 msgid "procesando"
 msgstr "processing"
 

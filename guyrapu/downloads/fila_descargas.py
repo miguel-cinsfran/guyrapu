@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Regla de la fila de descargas (lógica pura, sin wx ni hilos)."""
 
+from guyrapu.downloads.estados_descarga import EN_COLA
+
 
 def bloqueado_por_anterior(item_id, orden, empezados, items, eventos) -> bool:
     """Dice si un ítem anterior en la fila, que sigue en cola sin empezar
@@ -12,7 +14,7 @@ def bloqueado_por_anterior(item_id, orden, empezados, items, eventos) -> bool:
         anterior = items.get(previo)
         evento = eventos.get(previo)
         if (previo not in empezados and anterior is not None
-                and anterior.estado == "en_cola"
+                and anterior.estado == EN_COLA
                 and not (evento is not None and evento.is_set())):
             return True
     return False

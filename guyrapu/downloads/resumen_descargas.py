@@ -7,6 +7,8 @@ from __future__ import annotations
 import math
 
 from guyrapu.core.idioma import _, ngettext
+from guyrapu.downloads.estados_descarga import (
+    COMPLETADO, DESCARGANDO, EN_COLA)
 
 
 def _progreso(fila) -> float:
@@ -47,7 +49,7 @@ def _detalle_en_curso(fila) -> str:
 
 def _ultima_completada(filas) -> str:
     for fila in filas:
-        if fila.estado == "completado" and getattr(fila, "nombre", ""):
+        if fila.estado == COMPLETADO and getattr(fila, "nombre", ""):
             return _("Última: {nombre}").format(nombre=fila.nombre)
     return ""
 
@@ -55,7 +57,7 @@ def _ultima_completada(filas) -> str:
 def resumir(filas) -> tuple[str, str, float | None]:
     """Devuelve el título, el detalle y el avance de la banda de Descargas."""
     filas = list(filas or [])
-    en_curso = [fila for fila in filas if fila.estado == "descargando"]
+    en_curso = [fila for fila in filas if fila.estado == DESCARGANDO]
     if len(en_curso) == 1:
         fila = en_curso[0]
         titulo = ngettext(
@@ -70,7 +72,7 @@ def resumir(filas) -> tuple[str, str, float | None]:
         detalle = _("Avance total: {porcentaje} %").format(
             porcentaje=round(promedio))
         return titulo, detalle, promedio / 100.0
-    en_espera = sum(1 for fila in filas if fila.estado == "en_cola")
+    en_espera = sum(1 for fila in filas if fila.estado == EN_COLA)
     if en_espera:
         titulo = ngettext(
             "1 descarga en espera", "{n} descargas en espera", en_espera

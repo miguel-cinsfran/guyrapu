@@ -18,6 +18,7 @@ por el módulo en el momento de la llamada, nunca con un `from` directo.
 
 from __future__ import annotations
 
+from guyrapu.core import eventos_sonido
 from guyrapu.core.config import guardar_opciones
 from guyrapu.core.idioma import _
 from guyrapu.obs import perfil_previo
@@ -219,7 +220,7 @@ def _decir_anuncio(frame, frase, sonido, importante):
         return
     if importante:
         return avisar(frase, sonido,
-                      error=sonido in ("error", "transmision_problema"))
+                      error=eventos_sonido.es_problema(sonido))
     _gui._snd.reproducir(sonido)
     _gui.anunciar(frase)
 

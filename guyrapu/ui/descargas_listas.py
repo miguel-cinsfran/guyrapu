@@ -11,6 +11,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import N_, _
+from guyrapu.downloads import estados_descarga
 from guyrapu.downloads import filas_descargas
 from guyrapu.downloads import historial_descargas
 from guyrapu.ui import aviso_progreso
@@ -26,16 +27,11 @@ VACIO = N_(
     "No hay descargas. Aquí aparecen las descargas en curso y las terminadas. "
     "Usa Buscar para descargar vídeos o cambia el filtro Mostrar.")
 
-_ESTADOS_FINALES = ("completado", "parcial", "cancelado", "error")
-_ETIQUETAS_ESTADO = {"en_cola": N_("en cola"), "descargando": N_("descargando"),
-                     "completado": N_("completado"), "parcial": N_("con errores"),
-                     "cancelado": N_("cancelado"), "error": N_("error")}
-
 
 def _texto_estado(estado: str, mensaje: str) -> str:
     """Celda «Estado» de lo terminado: el motivo acompaña al estado."""
-    texto = _(_ETIQUETAS_ESTADO.get(estado, estado)) if estado else ""
-    if mensaje and estado in _ESTADOS_FINALES:
+    texto = _(estados_descarga.texto_de(estado)) if estado else ""
+    if mensaje and estado in estados_descarga.FINALES:
         texto = _("{estado}: {mensaje}").format(estado=texto, mensaje=mensaje[:80])
     return texto[:200]
 
@@ -67,10 +63,10 @@ def _formatear_tiempo(eta) -> str:
 
 def texto_de_item(item) -> str:
     """Celda «Estado» de un ítem activo: estado, vídeo, velocidad y tiempo."""
-    if item.estado != "descargando":
+    if item.estado != estados_descarga.DESCARGANDO:
         return _texto_estado(item.estado, item.mensaje)
-    partes = [_("procesando") if item.procesando
-              else _(_ETIQUETAS_ESTADO.get(item.estado, item.estado))]
+    partes = [_(estados_descarga.TEXTO_PROCESANDO) if item.procesando
+              else _(estados_descarga.texto_de(item.estado))]
     if item.total > 1:
         partes.append(_("vídeo {indice} de {total}").format(
             indice=item.indice, total=item.total))
@@ -102,15 +98,15 @@ def _texto_filtro(filtro: str, cantidad: int) -> str:
 
 
 def _texto_progreso(fila) -> str:
-    if fila.estado in ("descargando", "en_cola"):
+    if fila.estado in estados_descarga.ACTIVAS:
         return f"{fila.progreso:.0f} %"
-    if fila.estado == "completado":
+    if fila.estado == estados_descarga.COMPLETADO:
         return "100 %"
     return ""
 
 
 def _texto_estado_fila(fila) -> str:
-    if fila.estado in ("descargando", "en_cola") and fila.item is not None:
+    if fila.estado in estados_descarga.ACTIVAS and fila.item is not None:
         return texto_de_item(fila.item)
     return _texto_estado(fila.estado, fila.mensaje)
 
@@ -200,7 +196,8 @@ class PaginaDescargas(wx.Panel):
         """Rojo solo en la celda Estado de una descarga con error."""
         if columna != 1 or not 0 <= indice < len(self._filas):
             return ""
-        return "error" if self._filas[indice].estado == "error" else ""
+        return ("error" if self._filas[indice].estado == estados_descarga.ERROR
+                else "")
 
     def _seccion_botones(self):
         fila = wx.BoxSizer(wx.HORIZONTAL)

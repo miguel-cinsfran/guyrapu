@@ -10,6 +10,7 @@ Sin wx: recibe los invocables que usa y no lee atributos del supervisor.
 from __future__ import annotations
 
 from guyrapu.core import diagnostico
+from guyrapu.core import eventos_sonido
 from guyrapu.core.idioma import _
 from guyrapu.obs import obs_salida
 from guyrapu.obs import obs_vigilante
@@ -83,7 +84,7 @@ def esperar_la_salida(esperar_salida, cliente, parada, anunciar, destino,
 def marcar_importante(salida_confirmada, sonido, texto,
                       importante=False) -> bool:
     """Decide si el aviso abre cuadro, según lo que OBS ya confirmó."""
-    if (salida_confirmada and sonido in ("error", "transmision_problema")
+    if (salida_confirmada and eventos_sonido.es_problema(sonido)
             and "YouTube no confirmó el fin" not in texto):
         return False
     return importante or "YouTube no confirmó el fin" in texto

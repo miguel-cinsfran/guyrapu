@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import math
 
+from guyrapu.downloads.estados_descarga import ACTIVAS, COMPLETADO
+
 ANCHO = 72
 ALTO = 14
 TRAMOS = 20
@@ -18,9 +20,9 @@ TRAMOS = 20
 
 def tramo(estado, progreso) -> int:
     """Índice de imagen para la fila: -1 sin imagen, 0 a 20 con avance."""
-    if estado == "completado":
+    if estado == COMPLETADO:
         return TRAMOS
-    if estado not in ("descargando", "en_cola"):
+    if estado not in ACTIVAS:
         return -1
     try:
         valor = float(progreso)

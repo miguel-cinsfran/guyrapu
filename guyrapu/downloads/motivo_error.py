@@ -10,6 +10,8 @@ que quien llama conserve su mensaje de hoy. Función pura.
 from __future__ import annotations
 
 from guyrapu.core.idioma import _
+from guyrapu.downloads.estados_descarga import (
+    CANCELADO, COMPLETADO, ERROR, PARCIAL)
 
 
 def motivo_de_error(linea) -> str | None:
@@ -64,17 +66,17 @@ def _motivo_red(texto: str) -> str | None:
 
 def frase_aviso_descarga(estado: str, mensaje: str, nombre: str) -> str:
     """Devuelve el aviso accesible de un fin de descarga."""
-    if estado == "completado":
+    if estado == COMPLETADO:
         if mensaje:
             return _("Descarga completada: {nombre}, {mensaje}").format(
                 nombre=nombre, mensaje=mensaje)
         return (_("Descarga completada: {nombre}").format(nombre=nombre)
                 if nombre else _("Descarga completada"))
-    if estado == "parcial":
+    if estado == PARCIAL:
         return _("Descarga con errores: {nombre}, {mensaje}").format(
             nombre=nombre, mensaje=mensaje)
-    if estado == "error":
+    if estado == ERROR:
         return (_("Error en la descarga: {mensaje}").format(mensaje=mensaje) if mensaje else _("Error en la descarga"))
-    if estado == "cancelado":
+    if estado == CANCELADO:
         return _("Descarga cancelada")
     return ""

@@ -7,6 +7,7 @@ from pathlib import Path
 import wx
 
 from guyrapu.core import diagnostico
+from guyrapu.core import eventos_sonido
 from guyrapu.core.config_transmision import leer_ajustes_clips_chat
 from guyrapu.core.idioma import _
 from guyrapu.obs import grabaciones, obs_clips
@@ -19,7 +20,7 @@ logger = diagnostico.obtener_logger(__name__)
 
 def _avisar(frase, sonido):
     """Anuncia y suena, desde el hilo que sea."""
-    if sonido in ("error", "transmision_problema"):
+    if eventos_sonido.es_problema(sonido):
         avisar(frase, sonido, error=True)
     else:
         avisar(frase, sonido)
