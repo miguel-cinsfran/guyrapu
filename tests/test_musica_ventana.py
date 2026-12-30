@@ -80,7 +80,8 @@ class ControlFalso:
         self.tiempo = tiempo
         self._midiendo = bool(midiendo)
         self.datos_pregunta = datos_pregunta
-        self.resultado_igualacion = resultado_igualacion
+        self.resultado_igualacion = resultado_igualacion or ResultadoIgualacion(
+            sonoridad.NADA_PENDIENTE)
         self.pendientes_calculadas = pendientes_calculadas
         self.total_calculado = total_calculado
         self.responder_pedidos = responder_pedidos
