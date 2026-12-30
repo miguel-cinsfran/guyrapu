@@ -222,6 +222,9 @@ SIN_ESCENARIO: dict[str, str] = {
         "Atiende F1 y arma la página de redirección; no abre ventana propia."),
     "icono_app.py": (
         "pone el icono de la ventana principal; no abre una ventana propia."),
+    "ia_avisos_espera.py": (
+        "anuncia y suena la espera de la IA en la ventana que lo usa; no abre "
+        "ventana propia."),
     "ia_guardar_conversacion.py": (
         "Guarda la conversación con el cuadro de guardar de Windows; no abre "
         "ventana propia."),

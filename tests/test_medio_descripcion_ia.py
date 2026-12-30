@@ -142,13 +142,13 @@ class BaseVentana(unittest.TestCase):
         self._parchear(modulo.wx, "CallAfter",
                        lambda funcion, *args: funcion(*args))
         self._parchear(modulo.diagnostico, "crear_hilo", _hilo_directo)
-        self._parchear(modulo.ajustes_ia, "leer", mock.Mock(
+        self._parchear(modulo.consulta_lista.ajustes_ia, "leer", mock.Mock(
             return_value=_ajustes()))
-        self._parchear(modulo.claves, "leer", mock.Mock(return_value="clave"))
-        self._parchear(modulo.catalogo, "cargar", mock.Mock(return_value={}))
+        self._parchear(modulo.consulta_lista.claves, "leer", mock.Mock(return_value="clave"))
+        self._parchear(modulo.consulta_lista.catalogo, "cargar", mock.Mock(return_value={}))
         self._parchear(modulo.consulta, "preparar", mock.Mock(
             return_value=consulta.Preparada(object(), "pregunta", 60)))
-        self._parchear(modulo.proveedores, "por_id", mock.Mock(
+        self._parchear(modulo.consulta_lista.proveedores, "por_id", mock.Mock(
             return_value=SimpleNamespace(nombre="Google Gemini")))
         self._parchear(modulo.ia_privacidad, "confirmar",
                        mock.Mock(return_value=True))
@@ -210,7 +210,7 @@ class TestCuadro(BaseVentana):
 
     def test_sin_ia_configurada_sale_el_error_y_el_campo_no_cambia(self):
         ruta = self._archivo("logo.png", PNG)
-        self._parchear(modulo.claves, "leer", mock.Mock(return_value=None))
+        self._parchear(modulo.consulta_lista.claves, "leer", mock.Mock(return_value=None))
         envio = self._parchear(modulo.envio_ia, "enviar", mock.Mock())
         self._parchear(modulo, "reproducir", mock.Mock())
         cuadro = self._cuadro(ruta=ruta)
@@ -238,7 +238,7 @@ class TestCuadro(BaseVentana):
     def test_si_se_rechaza_la_privacidad_no_envia(self):
         ruta = self._archivo("logo.png", PNG)
         self._config()
-        self._parchear(modulo.claves, "leer", mock.Mock(return_value="clave"))
+        self._parchear(modulo.consulta_lista.claves, "leer", mock.Mock(return_value="clave"))
         confirmacion = self._parchear(
             modulo.ia_privacidad, "confirmar", mock.Mock(return_value=False))
         envio = self._parchear(modulo.envio_ia, "enviar", mock.Mock())

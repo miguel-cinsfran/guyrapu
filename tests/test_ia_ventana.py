@@ -20,6 +20,7 @@ from guyrapu.ai import conversacion
 from guyrapu.ai import protocolos
 from guyrapu.ai import ventana_ia
 from guyrapu.ui import formulario
+from guyrapu.ui import ia_avisos_espera
 from guyrapu.ui import ia_guardar_conversacion as guardar_conv
 from guyrapu.ui import ia_ventana as ventana
 from guyrapu.ui import lista_acciones
@@ -97,11 +98,11 @@ class TestVentanaIAVentana(unittest.TestCase):
         enviar = (mock.Mock(side_effect=fallo) if fallo is not None
                   else mock.Mock(return_value=protocolos.Respuesta(
                       "Se ve bien.", False)))
-        with mock.patch.object(ventana.ajustes_ia, "leer",
+        with mock.patch.object(ventana.consulta_lista.ajustes_ia, "leer",
                                return_value=_ajustes_falsos()), \
-                mock.patch.object(ventana.catalogo, "cargar",
+                mock.patch.object(ventana.consulta_lista.catalogo, "cargar",
                                    return_value={}), \
-                mock.patch.object(ventana.claves, "leer",
+                mock.patch.object(ventana.consulta_lista.claves, "leer",
                                    return_value="clave"), \
                 mock.patch.object(ventana.consulta, "preparar",
                                    return_value=preparada), \
@@ -353,11 +354,11 @@ class TestVentanaIAVentana(unittest.TestCase):
         dialogo = self._ventana()
         dialogo.txt_mensaje.ChangeValue("¿qué se ve?")
         envio = mock.Mock()
-        with mock.patch.object(ventana.ajustes_ia, "leer",
+        with mock.patch.object(ventana.consulta_lista.ajustes_ia, "leer",
                                return_value=_ajustes_falsos()), \
-                mock.patch.object(ventana.catalogo, "cargar",
+                mock.patch.object(ventana.consulta_lista.catalogo, "cargar",
                                    return_value={}), \
-                mock.patch.object(ventana.claves, "leer",
+                mock.patch.object(ventana.consulta_lista.claves, "leer",
                                    return_value="clave"), \
                 mock.patch.object(ventana.consulta, "preparar",
                                    side_effect=conversacion.SinCaptura("x")), \
@@ -371,17 +372,40 @@ class TestVentanaIAVentana(unittest.TestCase):
         envio.assert_not_called()
         self.assertIs(dialogo.FindFocus(), dialogo.txt_mensaje)
 
+    def test_clave_ilegible_anuncia_que_falta_como_hoy(self):
+        dialogo = self._ventana()
+        dialogo._charla.agregar_captura(b"j", "Fuente", "10:00")
+        dialogo.txt_mensaje.ChangeValue("¿qué se ve?")
+        with mock.patch.object(ventana.consulta_lista.ajustes_ia, "leer",
+                               return_value=_ajustes_falsos()), \
+                mock.patch.object(ventana.consulta_lista.catalogo, "cargar",
+                                   return_value={}), \
+                mock.patch.object(
+                    ventana.consulta_lista.claves, "leer",
+                    side_effect=OSError("sin acceso")) as leer, \
+                mock.patch.object(ventana.envio_ia, "enviar") as envio, \
+                mock.patch.object(ventana, "anunciar") as anunciar, \
+                mock.patch.object(ventana, "reproducir") as sonar:
+            dialogo._al_enviar(None)
+        leer.assert_called_once_with("gemini")
+        anunciar.assert_called_once_with(
+            "Falta la clave de Google Gemini. Guárdala en Preferencias, "
+            "Inteligencia artificial.")
+        sonar.assert_called_once_with("ia_error")
+        envio.assert_not_called()
+        self.assertIs(dialogo.FindFocus(), dialogo.txt_mensaje)
+
     def test_sin_aceptar_privacidad_no_envia_ni_suena(self):
         dialogo = self._ventana()
         dialogo._charla.agregar_captura(b"j", "Fuente", "10:00")
         dialogo.txt_mensaje.ChangeValue("¿qué se ve?")
         preparada = consulta.Preparada(object(), "¿qué se ve?", 60)
-        with mock.patch.object(ventana.ajustes_ia, "leer",
+        with mock.patch.object(ventana.consulta_lista.ajustes_ia, "leer",
                                return_value=_ajustes_falsos(
                                    privacidad_aceptada=False)), \
-                mock.patch.object(ventana.catalogo, "cargar",
+                mock.patch.object(ventana.consulta_lista.catalogo, "cargar",
                                    return_value={}), \
-                mock.patch.object(ventana.claves, "leer",
+                mock.patch.object(ventana.consulta_lista.claves, "leer",
                                    return_value="clave"), \
                 mock.patch.object(ventana.consulta, "preparar",
                                    return_value=preparada), \
@@ -407,12 +431,12 @@ class TestVentanaIAVentana(unittest.TestCase):
         dialogo.txt_mensaje.ChangeValue("¿qué se ve?")
         preparada = consulta.Preparada(object(), "¿qué se ve?", 60)
         respuesta = protocolos.Respuesta("Se ve bien.", False)
-        with mock.patch.object(ventana.ajustes_ia, "leer",
+        with mock.patch.object(ventana.consulta_lista.ajustes_ia, "leer",
                                return_value=_ajustes_falsos(
                                    privacidad_aceptada=False)), \
-                mock.patch.object(ventana.catalogo, "cargar",
+                mock.patch.object(ventana.consulta_lista.catalogo, "cargar",
                                    return_value={}), \
-                mock.patch.object(ventana.claves, "leer",
+                mock.patch.object(ventana.consulta_lista.claves, "leer",
                                    return_value="clave"), \
                 mock.patch.object(ventana.consulta, "preparar",
                                    return_value=preparada), \
@@ -426,7 +450,8 @@ class TestVentanaIAVentana(unittest.TestCase):
                 mock.patch.object(ventana, "anunciar"), \
                 mock.patch.object(ventana, "reproducir") as sonar:
             dialogo._al_enviar(None)
-        guardar.assert_called_once_with(ventana.paths.config_ini(), True)
+        guardar.assert_called_once_with(
+            ventana.consulta_lista.paths.config_ini(), True)
         sonar.assert_any_call("ia_enviada")
         self.assertEqual(dialogo.lst_conversacion.GetCount(), 3)
 
@@ -436,11 +461,11 @@ class TestVentanaIAVentana(unittest.TestCase):
         dialogo.txt_mensaje.ChangeValue("¿qué se ve?")
         preparada = consulta.Preparada(object(), "¿qué se ve?", 60)
         respuesta = protocolos.Respuesta("Se ve bien.", False)
-        with mock.patch.object(ventana.ajustes_ia, "leer",
+        with mock.patch.object(ventana.consulta_lista.ajustes_ia, "leer",
                                return_value=_ajustes_falsos()), \
-                mock.patch.object(ventana.catalogo, "cargar",
+                mock.patch.object(ventana.consulta_lista.catalogo, "cargar",
                                    return_value={}), \
-                mock.patch.object(ventana.claves, "leer",
+                mock.patch.object(ventana.consulta_lista.claves, "leer",
                                    return_value="clave"), \
                 mock.patch.object(ventana.consulta, "preparar",
                                    return_value=preparada), \
@@ -495,11 +520,11 @@ class TestVentanaIAVentana(unittest.TestCase):
         dialogo.txt_mensaje.ChangeValue("¿qué se ve?")
         preparada = consulta.Preparada(object(), "¿qué se ve?", 60)
         respuesta = protocolos.Respuesta("Se ve bien.", False)
-        with mock.patch.object(ventana.ajustes_ia, "leer",
+        with mock.patch.object(ventana.consulta_lista.ajustes_ia, "leer",
                                return_value=_ajustes_falsos()), \
-                mock.patch.object(ventana.catalogo, "cargar",
+                mock.patch.object(ventana.consulta_lista.catalogo, "cargar",
                                    return_value={}), \
-                mock.patch.object(ventana.claves, "leer",
+                mock.patch.object(ventana.consulta_lista.claves, "leer",
                                    return_value="clave"), \
                 mock.patch.object(ventana.consulta, "preparar",
                                    return_value=preparada), \
@@ -523,11 +548,11 @@ class TestVentanaIAVentana(unittest.TestCase):
         dialogo.txt_mensaje.ChangeValue("¿qué se ve?")
         preparada = consulta.Preparada(object(), "¿qué se ve?", 60)
         fallo = protocolos.ErrorIA(protocolos.CUOTA, "sin saldo")
-        with mock.patch.object(ventana.ajustes_ia, "leer",
+        with mock.patch.object(ventana.consulta_lista.ajustes_ia, "leer",
                                return_value=_ajustes_falsos()), \
-                mock.patch.object(ventana.catalogo, "cargar",
+                mock.patch.object(ventana.consulta_lista.catalogo, "cargar",
                                    return_value={}), \
-                mock.patch.object(ventana.claves, "leer",
+                mock.patch.object(ventana.consulta_lista.claves, "leer",
                                    return_value="clave"), \
                 mock.patch.object(ventana.consulta, "preparar",
                                    return_value=preparada), \
@@ -560,11 +585,11 @@ class TestVentanaIAVentana(unittest.TestCase):
 
         evento = mock.Mock()
         evento.GetKeyCode.return_value = wx.WXK_ESCAPE
-        with mock.patch.object(ventana.ajustes_ia, "leer",
+        with mock.patch.object(ventana.consulta_lista.ajustes_ia, "leer",
                                return_value=_ajustes_falsos()), \
-                mock.patch.object(ventana.catalogo, "cargar",
+                mock.patch.object(ventana.consulta_lista.catalogo, "cargar",
                                    return_value={}), \
-                mock.patch.object(ventana.claves, "leer",
+                mock.patch.object(ventana.consulta_lista.claves, "leer",
                                    return_value="clave"), \
                 mock.patch.object(ventana.consulta, "preparar",
                                    return_value=preparada), \
@@ -752,8 +777,8 @@ class TestVentanaIAVentana(unittest.TestCase):
     def test_pseudo_temporizador_anuncia_marcado(self):
         dialogo = self._ventana()
         with con_pseudo(), \
-                mock.patch.object(ventana, "anunciar") as anunciar:
-            dialogo._al_temporizador(mock.Mock())
+                mock.patch.object(ia_avisos_espera, "anunciar") as anunciar:
+            dialogo._avisos._al_temporizador(mock.Mock())
         args, kwargs = anunciar.call_args
         self.assertTrue(args[0].startswith("[¡"), args[0])
         self.assertEqual(kwargs, {"urgente": False})
@@ -835,12 +860,12 @@ class TestVentanaIAVentana(unittest.TestCase):
         dialogo.txt_mensaje.ChangeValue("¿qué se ve?")
         preparada = consulta.Preparada(object(), "¿qué se ve?", 60)
         respuesta = protocolos.Respuesta("Se ve bien.", False)
-        with mock.patch.object(ventana.ajustes_ia, "leer",
+        with mock.patch.object(ventana.consulta_lista.ajustes_ia, "leer",
                                return_value=_ajustes_falsos(
                                    decir_analizando=decir_analizando)), \
-                mock.patch.object(ventana.catalogo, "cargar",
+                mock.patch.object(ventana.consulta_lista.catalogo, "cargar",
                                    return_value={}), \
-                mock.patch.object(ventana.claves, "leer",
+                mock.patch.object(ventana.consulta_lista.claves, "leer",
                                    return_value="clave"), \
                 mock.patch.object(ventana.consulta, "preparar",
                                    return_value=preparada), \
@@ -853,17 +878,18 @@ class TestVentanaIAVentana(unittest.TestCase):
 
     def test_melodia_suena_ia_analizando(self):
         dialogo = self._ventana()
-        with mock.patch.object(ventana, "reproducir") as sonar:
-            dialogo._al_temporizador_melodia(mock.Mock())
+        with mock.patch.object(ia_avisos_espera, "reproducir") as sonar:
+            dialogo._avisos._al_temporizador_melodia(mock.Mock())
         sonar.assert_called_once_with("ia_analizando")
 
     def test_el_aviso_analizando_lee_el_ajuste_del_envio(self):
         for valor in (False, True):
             with self.subTest(decir_analizando=valor):
                 dialogo = self._enviar_con_ajuste(valor)
-                self.assertIs(dialogo._decir_analizando, valor)
-                with mock.patch.object(ventana, "anunciar") as anunciar:
-                    dialogo._al_temporizador(mock.Mock())
+                self.assertIs(dialogo._avisos._decir, valor)
+                with mock.patch.object(
+                        ia_avisos_espera, "anunciar") as anunciar:
+                    dialogo._avisos._al_temporizador(mock.Mock())
                 if valor:
                     anunciar.assert_called_once_with(
                         ventana_ia.TEXTO_ANALIZANDO, urgente=False)
@@ -884,11 +910,11 @@ class TestVentanaIAVentana(unittest.TestCase):
             hilo.start.return_value = None
             return hilo
 
-        with mock.patch.object(ventana.ajustes_ia, "leer",
+        with mock.patch.object(ventana.consulta_lista.ajustes_ia, "leer",
                                return_value=_ajustes_falsos()), \
-                mock.patch.object(ventana.catalogo, "cargar",
+                mock.patch.object(ventana.consulta_lista.catalogo, "cargar",
                                    return_value={}), \
-                mock.patch.object(ventana.claves, "leer",
+                mock.patch.object(ventana.consulta_lista.claves, "leer",
                                    return_value="clave"), \
                 mock.patch.object(ventana.consulta, "preparar",
                                    return_value=preparada), \
@@ -899,12 +925,12 @@ class TestVentanaIAVentana(unittest.TestCase):
                 mock.patch.object(ventana, "anunciar"), \
                 mock.patch.object(ventana, "reproducir"):
             dialogo._al_enviar(None)
-            self.assertTrue(dialogo._temporizador.IsRunning())
-            self.assertTrue(dialogo._temporizador_melodia.IsRunning())
+            self.assertTrue(dialogo._avisos._temporizador.IsRunning())
+            self.assertTrue(dialogo._avisos._melodia.IsRunning())
             destino, args = guardadas[0]
             destino(*args)
-        self.assertFalse(dialogo._temporizador.IsRunning())
-        self.assertFalse(dialogo._temporizador_melodia.IsRunning())
+        self.assertFalse(dialogo._avisos._temporizador.IsRunning())
+        self.assertFalse(dialogo._avisos._melodia.IsRunning())
 
     def test_abre_con_area_cliente_de_860_por_560_y_no_baja_de_720_por_480(
             self):

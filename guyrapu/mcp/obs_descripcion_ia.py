@@ -14,9 +14,8 @@ from dataclasses import replace
 from datetime import datetime
 
 from guyrapu.ai import ajustes_ia
-from guyrapu.ai import catalogo
-from guyrapu.ai import claves
 from guyrapu.ai import consulta
+from guyrapu.ai import consulta_lista
 from guyrapu.ai import conversacion
 from guyrapu.ai import envio_ia
 from guyrapu.core import paths
@@ -48,13 +47,6 @@ def _gestor(fabricante):
         gestor.cerrar()
 
 
-def _clave(ajustes):
-    try:
-        return claves.leer(ajustes.proveedor)
-    except OSError:
-        return None
-
-
 def _tiempo(ajustes):
     return min(ajustes.tiempo_espera,
                int(canal.TIMEOUT_RESPUESTA - MARGEN_CAPTURA))
@@ -66,9 +58,6 @@ def describir(argumentos, _contexto=None):
     if not ajustes.privacidad_aceptada:
         raise ErrorDescripcion(_(SIN_PRIVACIDAD))
     pedida = argumentos.get("scene")
-    muestra = catalogo.cargar(paths.catalogo_ia(),
-                              paths.catalogo_ia_empaquetado())
-    clave = _clave(ajustes)
     charla = conversacion.Conversacion()
     with _gestor(None) as gestor:
         descripcion = gestor.descripcion_escena(pedida)
@@ -80,16 +69,17 @@ def describir(argumentos, _contexto=None):
     charla.agregar_captura(captura.jpeg, opcion.fuente,
                            datetime.now().strftime("%H:%M"))
     try:
-        preparada = consulta.preparar(
-            charla, argumentos.get("question", ""), ajustes, muestra, clave,
-            descripcion)
+        lista = consulta_lista.armar(
+            charla, argumentos.get("question", ""), descripcion,
+            ajustes=ajustes)
     except (conversacion.SinCaptura, conversacion.SinTexto,
             consulta.FaltaConfiguracion) as fallo:
         raise ErrorDescripcion(consulta.texto_de_error(fallo)) from fallo
-    preparada = replace(preparada, tiempo_espera=_tiempo(ajustes))
+    preparada = replace(lista.preparada,
+                        tiempo_espera=_tiempo(lista.ajustes))
     try:
         respuesta = consulta.consultar(
-            charla, preparada, clave, enviar=envio_ia.enviar)
+            charla, preparada, lista.clave, enviar=envio_ia.enviar)
     except Exception as fallo:
         raise ErrorDescripcion(consulta.texto_de_error(fallo)) from fallo
     return [{"text": descripcion + "\n\n" + respuesta}]

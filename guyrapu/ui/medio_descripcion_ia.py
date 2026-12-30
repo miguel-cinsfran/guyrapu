@@ -14,17 +14,13 @@ from datetime import datetime
 
 import wx
 
-from guyrapu.ai import ajustes_ia
-from guyrapu.ai import catalogo
-from guyrapu.ai import claves
 from guyrapu.ai import consulta
+from guyrapu.ai import consulta_lista
 from guyrapu.ai import conversacion
 from guyrapu.ai import descripcion_medio
 from guyrapu.ai import envio_ia
-from guyrapu.ai import proveedores
 from guyrapu.ai import ventana_ia
 from guyrapu.core import diagnostico
-from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import confirmar as confirmaciones
 from guyrapu.ui import ia_privacidad
@@ -53,27 +49,17 @@ def pedir(padre, ruta, al_listo) -> None:
     charla = conversacion.Conversacion()
     charla.agregar_captura(jpeg_de(ruta), _("Imagen"),
                            ventana_ia.hora_de(datetime.now()))
-    ajustes = ajustes_ia.leer(paths.config_ini())
-    muestra = catalogo.cargar(paths.catalogo_ia(),
-                              paths.catalogo_ia_empaquetado())
     try:
-        clave = claves.leer(ajustes.proveedor)
-    except OSError as fallo:
-        logger.warning("Descripción de medio: sin clave: %s", fallo)
-        clave = None
-    try:
-        preparada = consulta.preparar(
-            charla, _(descripcion_medio.PREGUNTA), ajustes, muestra, clave, "")
+        lista = consulta_lista.armar(
+            charla, _(descripcion_medio.PREGUNTA), "")
     except consulta.FaltaConfiguracion as fallo:
         _avisar_error(padre, fallo)
         return
-    proveedor = proveedores.por_id(ajustes.proveedor)
-    if proveedor is None:
-        proveedor = proveedores.PROVEEDORES[0]
-    if not ia_privacidad.confirmar(padre, ajustes, proveedor.nombre):
+    if not ia_privacidad.confirmar(
+            padre, lista.ajustes, lista.nombre_proveedor):
         return
     reproducir("ia_enviada")
-    _esperar(padre, preparada, clave, al_listo)
+    _esperar(padre, lista.preparada, lista.clave, al_listo)
 
 
 def _esperar(padre, preparada, clave, al_listo) -> None:

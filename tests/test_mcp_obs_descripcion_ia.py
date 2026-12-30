@@ -79,7 +79,7 @@ class TestDescripcion(unittest.TestCase):
             return_value=obs_captura_ia.Captura(b"JPEG", 1280, 720, False))
         self._capturar = capturar.start()
         self.addCleanup(capturar.stop)
-        clave = mock.patch.object(obs_descripcion_ia.claves, "leer",
+        clave = mock.patch.object(obs_descripcion_ia.consulta_lista.claves, "leer",
                                   return_value="clave-de-prueba")
         clave.start()
         self.addCleanup(clave.stop)
@@ -137,7 +137,7 @@ class TestDescripcion(unittest.TestCase):
 
     def test_p3_sin_clave_da_el_texto_de_consulta_y_no_envia(self):
         self._configurar(modelo="")
-        with mock.patch.object(obs_descripcion_ia.claves, "leer",
+        with mock.patch.object(obs_descripcion_ia.consulta_lista.claves, "leer",
                                return_value=None):
             respuesta = self._pedir()
         esperado = consulta.texto_de_error(consulta.FaltaConfiguracion(
@@ -175,7 +175,7 @@ class TestDescripcion(unittest.TestCase):
 
     def test_la_respuesta_no_lleva_la_clave(self):
         self._configurar()
-        with mock.patch.object(obs_descripcion_ia.claves, "leer",
+        with mock.patch.object(obs_descripcion_ia.consulta_lista.claves, "leer",
                                return_value=CLAVE_SECRETA):
             respuesta = self._pedir()
         self.assertIs(respuesta["ok"], True)
@@ -186,7 +186,7 @@ class TestDescripcion(unittest.TestCase):
             with self.subTest(caso=caso):
                 self._configurar(
                     modelo="" if caso == "falta_modelo" else "modelo-x")
-                with mock.patch.object(obs_descripcion_ia.claves, "leer",
+                with mock.patch.object(obs_descripcion_ia.consulta_lista.claves, "leer",
                                        return_value=CLAVE_SECRETA):
                     if caso == "fallo_envio":
                         self._envio.fallo = RuntimeError(

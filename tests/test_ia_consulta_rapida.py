@@ -22,7 +22,7 @@ from guyrapu.ai import consulta
 from guyrapu.ai import protocolos
 from guyrapu.interaction.cola_pantalla import ColaPantalla, Pieza
 from guyrapu.player import fotograma_video
-from guyrapu.ui import ia_agregar_captura, ia_ventana
+from guyrapu.ui import ia_agregar_captura, ia_avisos_espera
 from guyrapu.ui import ia_consulta_rapida as rapida
 from tests.pseudo_prueba import con_pseudo
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -121,13 +121,13 @@ class TestConsultaRapida(unittest.TestCase):
                               return_value=self.captura),
             mock.patch.object(rapida, "GestorPanelObs",
                               return_value=self.m_gestor),
-            mock.patch.object(rapida.ajustes_ia, "leer",
+            mock.patch.object(rapida.consulta_lista.ajustes_ia, "leer",
                               return_value=self.ajustes),
-            mock.patch.object(rapida.catalogo, "cargar", return_value={}),
-            mock.patch.object(rapida.claves, "leer", return_value="clave"),
+            mock.patch.object(rapida.consulta_lista.catalogo, "cargar", return_value={}),
+            mock.patch.object(rapida.consulta_lista.claves, "leer", return_value="clave"),
             mock.patch.object(rapida.consulta, "preparar",
                               return_value=self.preparada),
-            mock.patch.object(rapida.proveedores, "por_id",
+            mock.patch.object(rapida.consulta_lista.proveedores, "por_id",
                               return_value=SimpleNamespace(
                                   nombre="Google Gemini")),
             mock.patch.object(rapida.ia_privacidad, "confirmar",
@@ -166,13 +166,13 @@ class TestConsultaRapida(unittest.TestCase):
         self.m_anunciar.assert_called_once_with("Se ve bien.")
         instancia = self._instancia()
         self.assertEqual(
-            instancia._temporizador.inicios,
-            [ia_ventana.INTERVALO_AVISO_MS])
+            instancia._avisos._temporizador.inicios,
+            [ia_avisos_espera.INTERVALO_AVISO_MS])
         self.assertEqual(
-            instancia._melodia.inicios,
-            [ia_ventana.INTERVALO_MELODIA_MS])
-        self.assertEqual(instancia._temporizador.frenos, 1)
-        self.assertEqual(instancia._melodia.frenos, 1)
+            instancia._avisos._melodia.inicios,
+            [ia_avisos_espera.INTERVALO_MELODIA_MS])
+        self.assertEqual(instancia._avisos._temporizador.frenos, 1)
+        self.assertEqual(instancia._avisos._melodia.frenos, 1)
         self.assertFalse(instancia._en_curso)
         tomada = rapida.tomar_conversacion(self.marco)
         self.assertIsNotNone(tomada)
@@ -182,6 +182,11 @@ class TestConsultaRapida(unittest.TestCase):
         self.assertEqual(charla.filas[1:], ["Pregunta: ¿qué se ve?",
                                             "Respuesta: Se ve bien."])
         self.assertIsNone(rapida.tomar_conversacion(self.marco))
+
+    def test_fija_decir_con_los_ajustes_que_devuelve_armar(self):
+        self.ajustes.decir_analizando = False
+        rapida.consultar(self.marco)
+        self.assertIs(self._instancia()._avisos._decir, False)
 
     def test_obs_abierto_no_toca_el_reproductor(self):
         with mock.patch.object(rapida.fotograma_video,
@@ -355,7 +360,7 @@ class TestConsultaRapida(unittest.TestCase):
         self.m_cliente.cerrar.assert_called_once_with()
 
     def test_falta_de_clave_no_pide_confirmar(self):
-        with mock.patch.object(rapida.claves, "leer", return_value=None), \
+        with mock.patch.object(rapida.consulta_lista.claves, "leer", return_value=None), \
                 mock.patch.object(rapida.consulta, "preparar",
                                   side_effect=self.preparar_real) as preparar, \
                 mock.patch.object(rapida.ia_privacidad,
@@ -408,8 +413,8 @@ class TestConsultaRapida(unittest.TestCase):
             self.m_sonar.mock_calls,
             [mock.call("ia_enviada"), mock.call("ia_error")])
         instancia = self._instancia()
-        self.assertEqual(instancia._temporizador.frenos, 1)
-        self.assertEqual(instancia._melodia.frenos, 1)
+        self.assertEqual(instancia._avisos._temporizador.frenos, 1)
+        self.assertEqual(instancia._avisos._melodia.frenos, 1)
         self.assertIsNone(rapida.tomar_conversacion(self.marco))
 
     def test_segunda_llamada_en_curso_solo_avisa(self):
@@ -531,14 +536,14 @@ class TestConsultaRapidaVentana(unittest.TestCase):
                                   jpeg=b"jpg-falso", negra=False)),
             mock.patch.object(rapida, "GestorPanelObs",
                               return_value=gestor),
-            mock.patch.object(rapida.ajustes_ia, "leer",
+            mock.patch.object(rapida.consulta_lista.ajustes_ia, "leer",
                               return_value=ajustes),
-            mock.patch.object(rapida.catalogo, "cargar", return_value={}),
-            mock.patch.object(rapida.claves, "leer", return_value="clave"),
+            mock.patch.object(rapida.consulta_lista.catalogo, "cargar", return_value={}),
+            mock.patch.object(rapida.consulta_lista.claves, "leer", return_value="clave"),
             mock.patch.object(rapida.consulta, "preparar",
                               return_value=consulta.Preparada(
                                   object(), "¿qué se ve?", 60)),
-            mock.patch.object(rapida.proveedores, "por_id",
+            mock.patch.object(rapida.consulta_lista.proveedores, "por_id",
                               return_value=SimpleNamespace(
                                   nombre="Google Gemini")),
             mock.patch.object(rapida.ia_privacidad, "confirmar",
@@ -557,8 +562,8 @@ class TestConsultaRapidaVentana(unittest.TestCase):
             rapida.consultar(self.marco)
         instancia = rapida._INSTANCIAS[id(self.marco)]
         try:
-            self.assertFalse(instancia._temporizador.IsRunning())
-            self.assertFalse(instancia._melodia.IsRunning())
+            self.assertFalse(instancia._avisos._temporizador.IsRunning())
+            self.assertFalse(instancia._avisos._melodia.IsRunning())
             self.assertEqual(
                 sonar.mock_calls,
                 [mock.call("ia_enviada"), mock.call("ia_respuesta")])

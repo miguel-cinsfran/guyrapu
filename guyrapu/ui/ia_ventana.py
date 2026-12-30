@@ -11,30 +11,25 @@ from datetime import datetime
 
 import wx
 
-from guyrapu.ai import ajustes_ia
-from guyrapu.ai import catalogo
-from guyrapu.ai import claves
 from guyrapu.ai import consulta
+from guyrapu.ai import consulta_lista
 from guyrapu.ai import conversacion
 from guyrapu.ai import envio_ia
-from guyrapu.ai import proveedores
 from guyrapu.ai import ventana_ia
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
-from guyrapu.core import paths
 from guyrapu.obs.obs_panel import GestorPanelObs
 from guyrapu.ui import ia_lectura, ia_privacidad
 from guyrapu.ui import (
     ayuda_manual, boton_motivo, formulario, paleta, tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.ia_agregar_captura import pedir_captura
+from guyrapu.ui.ia_avisos_espera import AvisosDeEspera
 from guyrapu.voice.sound_player import reproducir
 
 logger = diagnostico.obtener_logger(__name__)
 
 TITULO = N_("Preguntar a la IA")
-INTERVALO_AVISO_MS = 5000
-INTERVALO_MELODIA_MS = 2000
 
 
 class DialogoMensaje(wx.Dialog):
@@ -69,11 +64,8 @@ class VentanaIA(wx.Dialog):
         self._n_consulta = 0
         self._en_curso = False
         self._cerrada = False
-        self._decir_analizando = True
         self._crear_controles()
-        self._temporizador_melodia = wx.Timer(self)
-        self.Bind(wx.EVT_TIMER, self._al_temporizador_melodia,
-                  self._temporizador_melodia)
+        self._avisos = AvisosDeEspera(self)
         self._rehacer_lista()
         self.txt_mensaje.SetFocus()
         paleta.pintar_ventana(self)
@@ -128,14 +120,12 @@ class VentanaIA(wx.Dialog):
         self.SetClientSize((860, 560))
         self.SetMinClientSize((self.FromDIP(720), self.FromDIP(480)))
         self.btn_enviar.SetDefault()
-        self._temporizador = wx.Timer(self)
         self.txt_mensaje.Bind(wx.EVT_TEXT_ENTER, self._al_enviar)
         self.btn_enviar.Bind(wx.EVT_BUTTON, self._al_enviar)
         self.btn_captura.Bind(wx.EVT_BUTTON, self._al_captura)
         self.btn_copiar.Bind(wx.EVT_BUTTON, self._al_copiar)
         self.btn_nueva.Bind(wx.EVT_BUTTON, self._al_nueva)
         self.btn_cerrar.Bind(wx.EVT_BUTTON, self._al_cerrar)
-        self.Bind(wx.EVT_TIMER, self._al_temporizador, self._temporizador)
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
         self.Bind(wx.EVT_CLOSE, self._al_cerrar)
 
@@ -168,39 +158,26 @@ class VentanaIA(wx.Dialog):
                 anunciar(f"{_(ventana_ia.MOTIVO_ESPERANDO)}.")
             return
         texto = self.txt_mensaje.GetValue()
-        ajustes = ajustes_ia.leer(paths.config_ini())
-        self._decir_analizando = ajustes.decir_analizando
-        muestra = catalogo.cargar(
-            paths.catalogo_ia(), paths.catalogo_ia_empaquetado())
         try:
-            clave = claves.leer(ajustes.proveedor)
-        except OSError as fallo:
-            logger.warning("VentanaIA: sin clave: %s", fallo)
-            clave = None
-        try:
-            preparada = consulta.preparar(
-                self._charla, texto, ajustes, muestra, clave,
-                self._descripcion)
+            lista = consulta_lista.armar(
+                self._charla, texto, self._descripcion)
         except (conversacion.SinCaptura, conversacion.SinTexto,
                 consulta.FaltaConfiguracion) as fallo:
             anunciar(consulta.texto_de_error(fallo))
             reproducir("ia_error")
             self.txt_mensaje.SetFocus()
             return
-        proveedor = proveedores.por_id(ajustes.proveedor)
-        if proveedor is None:
-            proveedor = proveedores.PROVEEDORES[0]
-        if not ia_privacidad.confirmar(self, ajustes, proveedor.nombre):
+        if not ia_privacidad.confirmar(
+                self, lista.ajustes, lista.nombre_proveedor):
             self.txt_mensaje.SetFocus()
             return
         reproducir("ia_enviada")
         self._fijar_en_curso(True)
-        self._temporizador.Start(INTERVALO_AVISO_MS)
-        self._temporizador_melodia.Start(INTERVALO_MELODIA_MS)
+        self._avisos.empezar(lista.ajustes.decir_analizando)
         numero = self._n_consulta
         diagnostico.crear_hilo(
             self._consultar_en_hilo, "VentanaIAConsultar",
-            args=(numero, preparada, clave)).start()
+            args=(numero, lista.preparada, lista.clave)).start()
 
     def _consultar_en_hilo(self, numero, preparada, clave) -> None:
         try:
@@ -215,7 +192,7 @@ class VentanaIA(wx.Dialog):
     def _consulta_lista(self, numero, preparada, clave, respuesta) -> None:
         if self._cerrada or numero != self._n_consulta:
             return
-        self._frenar_avisos()
+        self._avisos.frenar()
         self._fijar_en_curso(False)
         try:
             texto = consulta.consultar(
@@ -233,7 +210,7 @@ class VentanaIA(wx.Dialog):
     def _consulta_fallida(self, numero, error) -> None:
         if self._cerrada or numero != self._n_consulta:
             return
-        self._frenar_avisos()
+        self._avisos.frenar()
         self._fijar_en_curso(False)
         self._avisar_fallo(error)
 
@@ -246,29 +223,10 @@ class VentanaIA(wx.Dialog):
         reproducir("ia_error")
         anunciar(consulta.texto_de_error(error))
 
-    def _al_temporizador(self, _event) -> None:
-        if self._decir_analizando:
-            anunciar(_(ventana_ia.TEXTO_ANALIZANDO), urgente=False)
-
-    def _al_temporizador_melodia(self, _event) -> None:
-        reproducir("ia_analizando")
-
-    def _frenar_avisos(self) -> None:
-        try:
-            self._temporizador.Stop()
-        except Exception as fallo:
-            logger.warning("VentanaIA: no se pudo frenar el aviso: %s",
-                           fallo)
-        try:
-            self._temporizador_melodia.Stop()
-        except Exception as fallo:
-            logger.warning("VentanaIA: no se pudo frenar la melodía: %s",
-                           fallo)
-
     def _cancelar(self) -> None:
         self._n_consulta += 1
         self._fijar_en_curso(False)
-        self._frenar_avisos()
+        self._avisos.frenar()
 
     def _cerrar(self) -> None:
         self._cancelar()
@@ -393,7 +351,7 @@ def abrir_ventana(padre):
     finally:
         ventana._cancelar()
         try:
-            ventana._frenar_avisos()
+            ventana._avisos.frenar()
         except Exception as fallo:
             logger.warning("VentanaIA: no se pudo frenar el aviso: %s",
                            fallo)

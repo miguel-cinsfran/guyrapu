@@ -16,16 +16,12 @@ from datetime import datetime
 
 import wx
 
-from guyrapu.ai import ajustes_ia
-from guyrapu.ai import catalogo
-from guyrapu.ai import claves
 from guyrapu.ai import consulta
+from guyrapu.ai import consulta_lista
 from guyrapu.ai import conversacion
 from guyrapu.ai import envio_ia
-from guyrapu.ai import proveedores
 from guyrapu.ai import ventana_ia
 from guyrapu.core import diagnostico
-from guyrapu.core import paths
 from guyrapu.core.idioma import _, N_
 from guyrapu.obs import obs_activacion
 from guyrapu.obs import obs_captura_ia
@@ -37,6 +33,7 @@ from guyrapu.ui import gui_envio_chat
 from guyrapu.ui import ia_privacidad
 from guyrapu.ui.ia_captura_video import (
     ETIQUETA_FOTOGRAMA, TEXTO_FOTOGRAMA_FALLIDO, TEXTO_SIN_VIDEO)
+from guyrapu.ui.ia_avisos_espera import AvisosDeEspera
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.voice.sound_player import reproducir
 
@@ -63,13 +60,9 @@ class ConsultaRapida:
         except TypeError:
             self._marco = lambda: frame
         self._en_curso = False
-        self._decir_analizando = True
         self._prefijo = ""
         self._guardada = None
-        self._temporizador = wx.Timer(frame)
-        frame.Bind(wx.EVT_TIMER, self._al_temporizador, self._temporizador)
-        self._melodia = wx.Timer(frame)
-        frame.Bind(wx.EVT_TIMER, self._al_temporizador_melodia, self._melodia)
+        self._avisos = AvisosDeEspera(frame)
 
     @property
     def _frame(self):
@@ -208,7 +201,6 @@ class ConsultaRapida:
         reproducir("ia_error")
 
     def _vuelta_captura(self, opcion, captura, descripcion) -> None:
-        from guyrapu.ui import ia_ventana
         marco = self._frame
         if not marco:
             return
@@ -218,35 +210,22 @@ class ConsultaRapida:
         charla = conversacion.Conversacion()
         charla.agregar_captura(captura.jpeg, opcion.fuente,
                                ventana_ia.hora_de(datetime.now()))
-        ajustes = ajustes_ia.leer(paths.config_ini())
-        self._decir_analizando = ajustes.decir_analizando
-        muestra = catalogo.cargar(paths.catalogo_ia(),
-                                  paths.catalogo_ia_empaquetado())
         try:
-            clave = claves.leer(ajustes.proveedor)
-        except OSError as fallo:
-            logger.warning("ConsultaRapida: sin clave: %s", fallo)
-            clave = None
-        try:
-            preparada = consulta.preparar(charla, "", ajustes, muestra,
-                                          clave, descripcion)
+            lista = consulta_lista.armar(charla, "", descripcion)
         except (conversacion.SinCaptura, conversacion.SinTexto,
                 consulta.FaltaConfiguracion) as fallo:
             self._en_curso = False
             anunciar(consulta.texto_de_error(fallo))
             reproducir("ia_error")
             return
-        proveedor = proveedores.por_id(ajustes.proveedor)
-        if proveedor is None:
-            proveedor = proveedores.PROVEEDORES[0]
-        if not ia_privacidad.confirmar(marco, ajustes, proveedor.nombre):
+        if not ia_privacidad.confirmar(
+                marco, lista.ajustes, lista.nombre_proveedor):
             self._avisar_cancelada()
             return
         reproducir("ia_enviada")
-        self._temporizador.Start(ia_ventana.INTERVALO_AVISO_MS)
-        self._melodia.Start(ia_ventana.INTERVALO_MELODIA_MS)
+        self._avisos.empezar(lista.ajustes.decir_analizando)
         diagnostico.crear_hilo(self._enviar_en_hilo, "ConsultaRapidaEnviar",
-                               args=(charla, preparada, clave,
+                               args=(charla, lista.preparada, lista.clave,
                                      descripcion)).start()
 
     def _enviar_en_hilo(self, charla, preparada, clave,
@@ -265,7 +244,7 @@ class ConsultaRapida:
         if not self._frame:
             logger.warning("ConsultaRapida: sin ventana para la respuesta")
             return
-        self._frenar_avisos()
+        self._avisos.frenar()
         self._en_curso = False
         if self._prefijo:
             respuesta.texto = self._prefijo + respuesta.texto
@@ -283,7 +262,7 @@ class ConsultaRapida:
     def _vuelta_fallo_envio(self, fallo) -> None:
         if not self._frame:
             return
-        self._frenar_avisos()
+        self._avisos.frenar()
         self._en_curso = False
         self._avisar_fallo(fallo)
 
@@ -295,25 +274,6 @@ class ConsultaRapida:
         logger.warning("ConsultaRapida: falló la consulta: %s", detalle)
         reproducir("ia_error")
         anunciar(consulta.texto_de_error(fallo))
-
-    def _al_temporizador(self, _event) -> None:
-        if self._decir_analizando:
-            anunciar(ventana_ia.TEXTO_ANALIZANDO, urgente=False)
-
-    def _al_temporizador_melodia(self, _event) -> None:
-        reproducir("ia_analizando")
-
-    def _frenar_avisos(self) -> None:
-        try:
-            self._temporizador.Stop()
-        except Exception as fallo:
-            logger.warning("ConsultaRapida: no se pudo frenar el aviso: %s",
-                           fallo)
-        try:
-            self._melodia.Stop()
-        except Exception as fallo:
-            logger.warning("ConsultaRapida: no se pudo frenar la melodía: %s",
-                           fallo)
 
 
 _INSTANCIAS: dict = {}
