@@ -50,6 +50,7 @@ def foto(etapa):
     estados[etapa] = {
         "numpy": "numpy" in sys.modules,
         "googleapiclient": "googleapiclient.discovery" in sys.modules,
+        "voces": "guyrapu.core.voces_disponibles" in sys.modules,
     }
     for nombre in OBJETIVOS:
         estados[etapa][nombre] = nombre in sys.modules
@@ -106,6 +107,9 @@ class TestArranqueLiviano(unittest.TestCase):
             with self.subTest(etapa=etapa):
                 self.assertFalse(self.estados[etapa]["numpy"])
                 self.assertFalse(self.estados[etapa]["googleapiclient"])
+
+    def test_la_presentacion_de_voces_no_se_carga_al_arrancar(self):
+        self.assertFalse(self.estados["arranque"]["voces"])
 
     def test_google_disponible_da_bien_sin_importar_discovery(self):
         self.assertTrue(self.estados["google"]["disponible"])

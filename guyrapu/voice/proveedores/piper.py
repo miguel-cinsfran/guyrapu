@@ -14,7 +14,6 @@ import inspect
 from guyrapu.core import diagnostico
 from guyrapu.core import paquetes_instalacion
 from guyrapu.core import paths
-from guyrapu.core import voces_disponibles
 from guyrapu.core.idioma import N_, _
 from guyrapu.voice.proveedores.base import (
     Capacidades,
@@ -74,6 +73,10 @@ def _nombres(entradas):
         nombre = str(voz.get("nombre", "")).strip()
         idioma = voz.get("idioma") or ficha.get("idioma")
         bases.append((nombre, idioma, voz))
+    if not bases:
+        return []
+    from guyrapu.core import voces_disponibles
+
     cuentas = {}
     for nombre, idioma, _voz in bases:
         clave = (nombre, str(idioma))

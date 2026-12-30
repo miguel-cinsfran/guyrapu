@@ -17,7 +17,6 @@ from pathlib import Path
 from guyrapu.core import diagnostico
 from guyrapu.core import paquetes_instalacion
 from guyrapu.core import paths
-from guyrapu.core import voces_disponibles
 from guyrapu.core.idioma import N_, _
 from guyrapu.voice.proveedores.base import (
     Capacidades,
@@ -64,6 +63,8 @@ def _paquetes() -> list[dict]:
 
 def _texto_listado(nombre, idioma, vistos) -> str:
     """El nombre con su idioma y, si se repite, su número."""
+    from guyrapu.core import voces_disponibles
+
     texto = f"{nombre}, {voces_disponibles.nombre_idioma(idioma)}"
     cuenta = vistos.get(texto, 0) + 1
     vistos[texto] = cuenta
