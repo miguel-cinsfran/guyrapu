@@ -135,6 +135,13 @@ class TestDescripcion(unittest.TestCase):
         self.assertEqual(self._capturar.call_count, 0)
         self.assertEqual(self._envio.llamadas, [])
 
+    def test_envia_con_los_mismos_ajustes_que_dieron_el_permiso(self):
+        self._configurar()
+        with mock.patch.object(ajustes_ia, "leer",
+                               wraps=ajustes_ia.leer) as leer:
+            self.assertIs(self._pedir()["ok"], True)
+        self.assertEqual(leer.call_count, 1)
+
     def test_p3_sin_clave_da_el_texto_de_consulta_y_no_envia(self):
         self._configurar(modelo="")
         with mock.patch.object(obs_descripcion_ia.consulta_lista.claves, "leer",
