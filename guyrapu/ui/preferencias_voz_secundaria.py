@@ -13,7 +13,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import formulario
+from guyrapu.ui import aviso_motor, formulario
 from guyrapu.ui.deslizador import deslizador_accesible
 from guyrapu.ui.preferencias_comun import fila_label
 from guyrapu.ui.tema import _T, _tc
@@ -55,10 +55,11 @@ class BloqueVozSecundaria:
         self._voces_respaldo = list(voces_respaldo or ())
         self._motor_principal = motor_principal
         self._motor = self._motor_guardado()
-        self._voces = (self._voces_principales if not self._motor
-                       else motores.listar_voces(self._motor))
 
         self._crear_motor(padre, interior)
+        self._voces = (self._voces_principales if not self._motor
+                       else [] if self._aviso.texto
+                       else motores.listar_voces(self._motor))
         self._crear_voz(padre, interior)
         self._crear_ajustes(padre, interior)
         self._crear_probar(padre, interior)
@@ -90,13 +91,17 @@ class BloqueVozSecundaria:
                   if motor == self._motor), 0))
         self.cho_motor.Bind(wx.EVT_CHOICE, self._on_motor_cambiado)
         formulario.agregar_fila(sizer, rotulo, self.cho_motor)
+        self._aviso = aviso_motor.AvisoMotor(
+            padre, sizer, self.cho_motor, self.motor_efectivo())
 
     def _on_motor_cambiado(self, event) -> None:
-        # Cambiar de motor no anuncia nada: el lector ya lee el valor del
-        # combinado al recorrerlo.
+        # Si el motor nuevo no sirve en este equipo, lo anuncia el aviso.
         self._motor = self._motor_elegido()
+        self._aviso.actualizar(self.motor_efectivo(), anunciar=True)
         if self._motor:
-            self.recargar_voces(motores.listar_voces(self._motor))
+            voces = ([] if self._aviso.texto
+                     else motores.listar_voces(self._motor))
+            self.recargar_voces(voces)
         else:
             self.recargar_voces(self._voces_principales)
         self._actualizar_respaldo()
@@ -166,7 +171,10 @@ class BloqueVozSecundaria:
 
     def _cargar_voces(self) -> None:
         guardada = self._config.get("voz_secundaria") or ""
-        if self._voces:
+        if self._aviso.texto:
+            self.cho_voz.SetItems([_(aviso_motor.NO_DISPONIBLE)])
+            self.cho_voz.SetSelection(0)
+        elif self._voces:
             self.cho_voz.SetItems([_(_IGUAL_PRINCIPAL)] + self._voces)
             indice = escala_voz.resolver_voz(guardada, self._voces)
             self.cho_voz.SetSelection(0 if indice is None else indice + 1)
@@ -186,6 +194,7 @@ class BloqueVozSecundaria:
         self._motor_principal = motor
         self._voces_principales = list(voces or ())
         if not self._motor:
+            self._aviso.actualizar(self.motor_efectivo())
             self.recargar_voces(self._voces_principales)
         self._actualizar_respaldo()
 

@@ -2233,7 +2233,8 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
         pendientes = list(reversed(pagina.GetChildren()))
         while pendientes:
             actual = pendientes.pop()
-            if actual.GetName() in esperados:
+            if (not isinstance(actual, gui.wx.StaticText)
+                    and actual.GetName() in esperados):
                 orden.append(actual.GetName())
             pendientes.extend(reversed(actual.GetChildren()))
         self.assertEqual(orden, esperados)

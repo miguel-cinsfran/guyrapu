@@ -207,6 +207,7 @@ SUPERFICIES = {
     "preferencias_voz.py": "preferencias",
     "preferencias_voz_eleven.py": "preferencias",
     "preferencias_voz_secundaria.py": "preferencias",
+    "aviso_motor.py": "preferencias",
     "preferencias_interfaz.py": "preferencias",
     "preferencias_cola.py": "preferencias",
     "preferencias_conexion.py": "preferencias",

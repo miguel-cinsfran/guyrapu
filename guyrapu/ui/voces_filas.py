@@ -8,15 +8,12 @@ import wx
 
 from guyrapu.core import voces_disponibles
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import formulario
+from guyrapu.ui import aviso_motor, formulario
 from guyrapu.ui.preferencias_comun import fila_label
 from guyrapu.voice import motores
 
 # Traductores: aviso de la fila de un motor que no sirve en este equipo.
 NO_DISPONIBLE = N_("{nombre} (no disponible en este equipo)")
-# Traductores: alternativa cuando Phonon no sirve en este equipo.
-SUGERENCIA = N_(
-    "Puedes instalar una voz natural de Windows o una de Piper.")
 
 
 def filas_motores(filas):
@@ -35,9 +32,9 @@ def aviso_no_disponible(paquetes) -> str:
     """El texto que explica por qué no se descargan estos paquetes, o vacío."""
     for entrada in paquetes:
         motor = voces_disponibles.motor_de(entrada)
-        motivo = motores.motivo_no_disponible(motor)
-        if motivo:
-            return f"{motivo} {_(SUGERENCIA)}"
+        aviso = aviso_motor.texto(motor)
+        if aviso:
+            return aviso
     return ""
 
 

@@ -211,6 +211,46 @@ class TestPaginaObsClips(unittest.TestCase):
         panel.Layout()
         return pagina
 
+    def test_los_grupos_tienen_titulo_en_orden(self):
+        panel = self.transmision.cho_clips.GetParent()
+        titulos = [h.GetLabel() for h in panel.GetChildren()
+                   if isinstance(h, wx.StaticText)
+                   and formulario.es_titulo_de_seccion(h)]
+        self.assertEqual(
+            titulos,
+            ["Transmisión", "Clips", "Escenas", "Chat en el vídeo",
+             "Conexión con OBS"])
+
+    def test_el_orden_de_tab_sigue_el_de_los_grupos(self):
+        pagina = self.transmision
+        controles = (
+            pagina.chk_avisar_sobrecarga, pagina.chk_titulo_estado_obs,
+            pagina.cho_perfil_horizontal, pagina.cho_perfil_vertical,
+            pagina.cho_perfil_grabar, pagina.cho_clips,
+            pagina.chk_clips_chat, pagina.sp_clips_chat_espera,
+            pagina.chk_seguir_ventana, pagina.chk_mantener_diseno,
+            pagina.sp_puerto_overlay, pagina.cho_diseno_chat,
+            pagina.txt_aspecto_chat, pagina.btn_renombrar_propio,
+            pagina.btn_eliminar_propio,
+            pagina.btn_activar_servidor_websocket_obs)
+        self.assertEqual(
+            [control.GetName() for control in controles],
+            ["AvisarSobrecargaObs", "TituloEstadoObs",
+             "Perfil para transmitir en horizontal",
+             "Perfil para transmitir en vertical", "Perfil para grabar",
+             "Clips", "Permitir !clip en el chat",
+             "Espera entre clips del chat",
+             "Captura de ventana que sigue la ventana activa",
+             "Mantener diseño de la escena al aire",
+             "Puerto del chat en el vídeo", "Diseño del chat en el vídeo",
+             "Aspecto para el público",
+             "Cambiar nombre del diseño propio", "Eliminar diseño propio",
+             "Activar servidor WebSocket de OBS"])
+        panel = pagina.cho_clips.GetParent()
+        hijos = list(panel.GetChildren())
+        posiciones = [hijos.index(control) for control in controles]
+        self.assertEqual(posiciones, sorted(posiciones))
+
     def test_lista_de_clips_con_treinta_segundos_de_fabrica(self):
         pagina = self.transmision
         self.assertEqual(

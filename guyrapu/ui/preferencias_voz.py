@@ -13,9 +13,9 @@ import wx
 from guyrapu.core import config as cfg
 from guyrapu.core.idioma import N_, _
 from guyrapu.youtube import credenciales
-from guyrapu.ui import formulario, opciones_musica, voces_ventana
+from guyrapu.ui import aviso_motor, formulario, opciones_musica, voces_ventana
 from guyrapu.ui.deslizador import deslizador_accesible
-from guyrapu.ui.gui import _T, _tc, anunciar
+from guyrapu.ui.gui import _T, _tc, anunciar, anunciar_con_sonido
 from guyrapu.ui.preferencias_comun import crear_panel, fila_label
 from guyrapu.ui.preferencias_voz_eleven import BloqueElevenLabs
 from guyrapu.ui.preferencias_voz_secundaria import (
@@ -90,6 +90,8 @@ class PaginaVoz:
         self.cho_motor.SetSelection(self._motor_idx)
         self.cho_motor.Bind(wx.EVT_CHOICE, self._on_motor_cambiado)
         formulario.agregar_fila(vs, rotulo, self.cho_motor)
+        self._aviso = aviso_motor.AvisoMotor(
+            p, vs, self.cho_motor, motores.MOTORES[self._motor_idx])
 
     def _crear_voz_lectura(self, p, vs, es_eleven):
         from guyrapu.voice import motores
@@ -102,6 +104,9 @@ class PaginaVoz:
             # vacía hasta que se compruebe la clave.
             self._voces = []
             vacio_voz = _SIN_CLAVE_ELEVEN
+        elif self._aviso.texto:
+            self._voces = []
+            vacio_voz = aviso_motor.NO_DISPONIBLE
         else:
             self._voces = motores.listar_voces(motores.MOTORES[self._motor_idx])
             vacio_voz = _NO_HAY_VOCES
@@ -216,17 +221,29 @@ class PaginaVoz:
         from guyrapu.voice import motores
 
         motor = self._motor_elegido()
+        self._aviso.actualizar(motor, anunciar=True)
         if motor == "elevenlabs":
             self._mostrar_controles_eleven(True)
             self._eleven.preparar_voces()
             return
         self._mostrar_controles_eleven(False)
-        self._voces = motores.listar_voces(motor)
-        self._cargar_voces(self.cho_voz, self._config.get("voz"))
+        if self._aviso.texto:
+            self._voces = []
+            self._cargar_voces(self.cho_voz, self._config.get("voz"),
+                               vacio=aviso_motor.NO_DISPONIBLE)
+        else:
+            self._voces = motores.listar_voces(motor)
+            self._cargar_voces(self.cho_voz, self._config.get("voz"))
         self._voz_secundaria.actualizar_principal(motor, self._voces)
 
     def _on_probar_voz(self, event) -> None:
+        from guyrapu.voice import motores
+
         motor = self._motor_elegido()
+        motivo = motores.motivo_no_disponible(motor)
+        if motivo:
+            anunciar_con_sonido(motivo, "aviso")
+            return
         if motor == "elevenlabs":
             self._probar_voz_elevenlabs()
             return
@@ -244,9 +261,13 @@ class PaginaVoz:
             self.sp_velocidad.GetValue(), self.sp_volumen.GetValue())
 
     def _probar_voz_secundaria(self) -> None:
-        from guyrapu.voice import escala_voz
+        from guyrapu.voice import escala_voz, motores
 
         motor = self._voz_secundaria.motor_efectivo()
+        motivo = motores.motivo_no_disponible(motor)
+        if motivo:
+            anunciar_con_sonido(motivo, "aviso")
+            return
         voz, velocidad, volumen = self._voz_secundaria.datos_de_prueba()
         if motor == "elevenlabs":
             if not self._voces:
