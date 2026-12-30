@@ -17,6 +17,7 @@ import wx
 
 from guyrapu.core import config, config_predeterminada, primera_vez
 from guyrapu.core.idioma import N_
+from guyrapu.mcp import clientes_equipo
 from guyrapu.ui import (aviso_importante, gui_aplicar_preferencias,
                         gui_al_abrir, gui_menu, obs_ventana,
                         preparar_final, preparar_lectura, preparar_uso,
@@ -161,6 +162,10 @@ class TestPrepararVentana(unittest.TestCase):
         self._preparar_config()
         self.frame = SimpleNamespace(_config=None, txt_url=mock.Mock())
         self._cargar()
+        presentes = mock.patch.object(
+            clientes_equipo, "presentes", return_value=[])
+        presentes.start()
+        self.addCleanup(presentes.stop)
         self._parches = [
             mock.patch.object(preparar_ventana, "anunciar"),
             mock.patch.object(gui_aplicar_preferencias, "aplicar_cambios"),

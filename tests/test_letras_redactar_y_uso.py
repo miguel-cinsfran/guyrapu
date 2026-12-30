@@ -9,9 +9,10 @@ from unittest import mock
 
 import wx
 
+from guyrapu.mcp import clientes_equipo
 from guyrapu.ui import (gui_comentarios, gui_redactar, preparar_final,
-                        preparar_lectura, preparar_pasos, preparar_uso,
-                        preparar_ventana, preparar_voz)
+                        preparar_ia, preparar_lectura, preparar_pasos,
+                        preparar_uso, preparar_ventana, preparar_voz)
 from guyrapu.voice import motores
 from tests.letras_acceso import ingles, letras_repetidas
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -73,6 +74,8 @@ class TestLetras(unittest.TestCase):
              (preparar_voz.PasoVoz, preparar_final.PasoFinal)),
             (preparar_lectura.PasoLectura,
              (preparar_lectura.PasoLectura, preparar_final.PasoFinal)),
+            (preparar_ia.PasoIA,
+             (preparar_ia.PasoIA, preparar_final.PasoFinal)),
             (preparar_final.PasoFinal, (preparar_final.PasoFinal,)),
         )
         for idioma, contexto in IDIOMAS:
@@ -82,7 +85,14 @@ class TestLetras(unittest.TestCase):
                             preparar_uso.obs_lanzador, "ruta_obs",
                             return_value=""), mock.patch.object(
                             motores, "listar_voces",
-                            return_value=["Voz de prueba", "Otra voz"]):
+                            return_value=["Voz de prueba", "Otra voz"]), \
+                        mock.patch.object(
+                            clientes_equipo, "presentes",
+                            return_value=["claude_code"]), mock.patch.object(
+                            clientes_equipo, "estado",
+                            return_value=clientes_equipo.Resultado(
+                                True, "",
+                                clientes_equipo.SIN_AGREGAR)):
                     with mock.patch.object(preparar_pasos, "PASOS",
                                            combinacion):
                         ventana = preparar_ventana.VentanaPreparar(

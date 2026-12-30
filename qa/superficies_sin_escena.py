@@ -37,6 +37,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "preparar_lectura.py": (
         "paso del Asistente de configuración inicial; lo cubren las pruebas "
         "con wx y la galería."),
+    "preparar_ia.py": (
+        "paso del Asistente de configuración inicial; lo cubren las pruebas "
+        "con wx y la galería."),
     "preparar_uso.py": (
         "paso del Asistente de configuración inicial; lo cubren las pruebas "
         "con wx y la galería."),

@@ -18,7 +18,7 @@ CLAVE_USO = "asistente_uso"
 LEER = "leer"
 TRANSMITIR = "transmitir"
 USOS = (LEER, TRANSMITIR)
-IDS_PASOS = ("uso", "voz", "lectura", "final")
+IDS_PASOS = ("uso", "voz", "lectura", "ia", "final")
 
 
 @dataclass(frozen=True)

@@ -68,7 +68,9 @@ def _aplicar_preparar(_ventana):
     from guyrapu.obs import obs_lanzador
     from guyrapu.ui import gui_aplicar_preferencias
     from guyrapu.voice import motores
+    from qa.nvda import dobles_aplicaciones_ia
 
+    dobles_aplicaciones_ia.poner()
     _reemplazar(ESTADO_PREPARAR, motores, "listar_voces",
                 lambda *args, **kwargs: list(VOCES))
     _reemplazar(ESTADO_PREPARAR, obs_lanzador, "ruta_obs", lambda: "")
@@ -78,7 +80,10 @@ def _aplicar_preparar(_ventana):
 
 
 def _soltar_preparar(_ventana):
+    from qa.nvda import dobles_aplicaciones_ia
+
     _restaurar(ESTADO_PREPARAR)
+    dobles_aplicaciones_ia.devolver()
 
 
 def _descarga_bloqueada(*args, **kwargs):
@@ -138,9 +143,10 @@ VENTANAS = (
         "preparar", "Ayuda > Asistente de configuración inicial…",
         "Asistente de configuración inicial", "Para qué lo usas",
         ESTADO_PREPARAR, SOLTAR_PREPARAR, (
-            {"control": "Siguiente", "espera": "Paso 2 de 4"},
-            {"control": "Siguiente", "espera": "Paso 3 de 4"},
-            {"control": "Omitir", "espera": "Paso 4 de 4"},
+            {"control": "Siguiente", "espera": "Paso 2 de 5"},
+            {"control": "Siguiente", "espera": "Paso 3 de 5"},
+            {"control": "Siguiente", "espera": "Paso 4 de 5"},
+            {"control": "Omitir", "espera": "Paso 5 de 5"},
             {"gesto": "escape", "espera": ESPERA_PRINCIPAL,
              "cierra": True},
         )),

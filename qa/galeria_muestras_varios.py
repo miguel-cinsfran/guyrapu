@@ -219,12 +219,20 @@ def _preparar_paso(datos, paso_id):
     return ventana
 
 
+def _preparar_ia(datos):
+    import galeria_muestras_mcp
+
+    galeria_muestras_mcp.dobles_mcp(datos)
+    return _preparar_paso(datos, "ia")
+
+
 _registrar("instalar_obs", "DialogoActualizacion", "pregunta_inicial",
            _instalar_obs)
 _registrar("preparar_voz", "VentanaPreparar", "paso_voz",
            lambda datos: _preparar_paso(datos, "voz"))
 _registrar("preparar_lectura", "VentanaPreparar", "paso_lectura",
            lambda datos: _preparar_paso(datos, "lectura"))
+_registrar("preparar_ia", "VentanaPreparar", "paso_ia", _preparar_ia)
 _registrar("preparar_uso", "VentanaPreparar", "paso_uso",
            lambda datos: _preparar_paso(datos, "uso"))
 _registrar("preparar_final", "VentanaPreparar", "paso_final",

@@ -16,6 +16,9 @@ TITULO = N_("Todo listo")
 FRASE = N_("Para empezar, pega el enlace de un directo en la ventana principal.")
 SIN_VOZ = N_("sin voz")
 CAMBIO = N_("Se cambia en Preferencias, Voces, Lectura y Guy.")
+CAMBIO_IA = N_(
+    "Se cambia en Preferencias, Voces, Lectura, Guy y Aplicaciones de IA.")
+PERMISO_IA = N_("Permitir que una aplicación de IA use Guyrapu: {valor}")
 SIN_CONFIGURAR = N_("Sin configurar: {pasos}.")
 
 
@@ -99,6 +102,8 @@ class PasoFinal:
             self._ajustando_alto = False
 
     def refrescar(self) -> None:
+        from guyrapu.ui import preparar_ia
+
         if self.txt_resumen is None:
             return
         voz = str(self._leer("voz", "voz") or "") or _(SIN_VOZ)
@@ -106,6 +111,7 @@ class PasoFinal:
         formato = str(self._leer("lectura", "formato_prefijo") or "")
         dice_nombre = formato in (
             "nombre_mensaje", "mensaje_nombre", "solo_nombre")
+        con_ia = preparar_ia.PasoIA.corresponde(self._contexto)
         omitidos = tuple(getattr(self._contexto, "omitidos", ()))
         lineas = []
         if omitidos:
@@ -122,10 +128,13 @@ class PasoFinal:
                 valor=self._si_no(bool(self._leer("texto", "eliminar_urls")))),
             _("Guy suena por su cuenta de vez en cuando: {valor}").format(
                 valor=self._si_no(str(self._leer("guy", "sonidos")) == "todo")),
-            _("Transmitir desde este equipo: {valor}").format(
-                valor=self._si_no(self._contexto.transmitir)),
-            _(CAMBIO),
         ])
+        if con_ia:
+            lineas.append(_(PERMISO_IA).format(
+                valor=self._si_no(bool(self._leer("mcp", "activo")))))
+        lineas.append(_("Transmitir desde este equipo: {valor}").format(
+            valor=self._si_no(self._contexto.transmitir)))
+        lineas.append(_(CAMBIO_IA if con_ia else CAMBIO))
         self._lineas = len(lineas)
         self.txt_resumen.SetValue("\n".join(lineas))
         self._ajustar_alto()

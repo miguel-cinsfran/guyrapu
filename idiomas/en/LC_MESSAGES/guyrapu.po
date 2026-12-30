@@ -2757,7 +2757,7 @@ msgstr "Shortcuts"
 msgid "Voces"
 msgstr "Voices"
 
-#: guyrapu/core/categorias_preferencias.py
+#: guyrapu/core/categorias_preferencias.py guyrapu/ui/preparar_lectura.py
 msgid "Lectura"
 msgstr "Reading"
 
@@ -11952,12 +11952,12 @@ msgstr "&Accept"
 #: guyrapu/ui/metas_ventana.py guyrapu/ui/musica_ventana_acciones.py
 #: guyrapu/ui/obs_pagina_perfiles.py guyrapu/ui/palabras_bloqueadas_ventana.py
 #: guyrapu/ui/pedir_texto.py guyrapu/ui/preferencias_general.py
-#: guyrapu/ui/preferencias_ia_clave.py guyrapu/ui/preferencias_tiktok.py
-#: guyrapu/ui/preferencias_transmision.py guyrapu/ui/preguntas_ventana.py
-#: guyrapu/ui/restream_pagina_cuenta.py guyrapu/ui/restream_pagina_destinos.py
-#: guyrapu/ui/restream_pagina_perfiles.py guyrapu/ui/restream_perfil.py
-#: guyrapu/ui/ventana_espera.py guyrapu/ui/voces_instalacion.py
-#: guyrapu/ui/voces_naturales.py
+#: guyrapu/ui/preferencias_ia_clave.py guyrapu/ui/preferencias_mcp_conexion.py
+#: guyrapu/ui/preferencias_tiktok.py guyrapu/ui/preferencias_transmision.py
+#: guyrapu/ui/preguntas_ventana.py guyrapu/ui/restream_pagina_cuenta.py
+#: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_perfiles.py
+#: guyrapu/ui/restream_perfil.py guyrapu/ui/ventana_espera.py
+#: guyrapu/ui/voces_instalacion.py guyrapu/ui/voces_naturales.py
 msgid "&Cancelar"
 msgstr "&Cancel"
 
@@ -12172,8 +12172,9 @@ msgstr "Delete command"
 #: guyrapu/ui/metas_ventana.py guyrapu/ui/musica_menus.py
 #: guyrapu/ui/musica_ventana_acciones.py guyrapu/ui/obs_pagina_perfiles.py
 #: guyrapu/ui/palabras_bloqueadas_ventana.py
-#: guyrapu/ui/preferencias_transmision.py guyrapu/ui/restream_menus.py
-#: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_perfiles.py
+#: guyrapu/ui/preferencias_mcp_conexion.py guyrapu/ui/preferencias_transmision.py
+#: guyrapu/ui/restream_menus.py guyrapu/ui/restream_pagina_destinos.py
+#: guyrapu/ui/restream_pagina_perfiles.py
 msgid "&Eliminar"
 msgstr "&Delete"
 
@@ -12996,7 +12997,6 @@ msgstr ""
 "kbps. The test takes at most {segundos} seconds."
 
 #: guyrapu/ui/dialogo_prueba_conexion.py guyrapu/ui/dialogo_prueba_equipo.py
-#: guyrapu/ui/preparar_ventana.py
 msgid "&Iniciar"
 msgstr "&Start"
 
@@ -19596,7 +19596,7 @@ msgstr "Do not say it"
 msgid "Traducir &al:"
 msgstr "Translate &into:"
 
-#: guyrapu/ui/preferencias_mcp.py
+#: guyrapu/ui/preferencias_mcp.py guyrapu/ui/preparar_ia.py
 msgid "&Permitir que una aplicación de IA de este equipo use Guyrapu"
 msgstr "A&llow an AI application on this computer to use Guyrapu"
 
@@ -19604,11 +19604,11 @@ msgstr "A&llow an AI application on this computer to use Guyrapu"
 msgid "&Solo mirar: la aplicación de IA no puede cambiar nada"
 msgstr "&View only: the AI application cannot change anything"
 
-#: guyrapu/ui/preferencias_mcp.py
+#: guyrapu/ui/preferencias_mcp_conexion.py
 msgid "&Aplicación de IA:"
 msgstr "&AI application:"
 
-#: guyrapu/ui/preferencias_mcp.py
+#: guyrapu/ui/preferencias_mcp_conexion.py
 msgid "Copiar con&figuración"
 msgstr "Copy con&figuration"
 
@@ -21819,6 +21819,17 @@ msgid "Se cambia en Preferencias, Voces, Lectura y Guy."
 msgstr "You can change this in Preferences, Voices, Reading, and Guy."
 
 #: guyrapu/ui/preparar_final.py
+msgid "Se cambia en Preferencias, Voces, Lectura, Guy y Aplicaciones de IA."
+msgstr ""
+"You can change this in Preferences, Voices, Reading, Guy, and AI "
+"applications."
+
+#: guyrapu/ui/preparar_final.py
+#, python-brace-format
+msgid "Permitir que una aplicación de IA use Guyrapu: {valor}"
+msgstr "Allow an AI application to use Guyrapu: {valor}"
+
+#: guyrapu/ui/preparar_final.py
 msgid "Resumen"
 msgstr "Summary"
 
@@ -21894,7 +21905,7 @@ msgstr "&Back"
 msgid "&Siguiente"
 msgstr "&Next"
 
-#: guyrapu/ui/instalar_obs.py guyrapu/ui/preparar_ventana.py
+#: guyrapu/ui/instalar_obs.py
 msgid "&Ahora no"
 msgstr "No&t now"
 
@@ -22099,6 +22110,22 @@ msgstr "Insta&ll OBS…"
 #, python-brace-format
 msgid "Transmitir desde este equipo: {valor}"
 msgstr "Broadcast from this computer: {valor}"
+
+#: guyrapu/ui/preparar_ia.py
+msgid "Aplicación de IA"
+msgstr "AI application"
+
+#: guyrapu/ui/preparar_ia.py
+msgid "Conecta una aplicación de IA"
+msgstr "Connect an AI application"
+
+#: guyrapu/ui/preparar_ia.py
+msgid "Si le das permiso, puede manejar Guyrapu cuando se lo pidas."
+msgstr "If you give it permission, it can control Guyrapu when you ask it to."
+
+#: guyrapu/ui/preparar_ia.py
+msgid "Se marcó el permiso para usar Guyrapu. Elige Siguiente para aplicarlo."
+msgstr "The permission to use Guyrapu was checked. Choose Next to apply it."
 
 #: guyrapu/ui/preparar_uso.py
 msgid "Elige para qué lo usas"
@@ -22503,7 +22530,7 @@ msgstr "Remove Guyrapu from {nombre}? {nombre} will no longer be able to use it.
 msgid "Eliminar Guyrapu"
 msgstr "Remove Guyrapu"
 
-#: guyrapu/ui/preferencias_mcp_conexion.py
+#: guyrapu/ui/preferencias_mcp.py
 msgid "Se marcó el permiso para usar Guyrapu. Elige Guardar para aplicarlo."
 msgstr "The permission to use Guyrapu was checked. Choose Save to apply it."
 

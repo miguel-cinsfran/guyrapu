@@ -35,6 +35,8 @@ class TestAsistenteAvance(unittest.TestCase):
         self.assertIn("# comentario propio", texto)
         self.assertIn("idioma = es", texto)
         self.assertIn("voz = Ana", texto)
+        self.assertTrue(asistente_avance.guardar_paso(self.ruta, "ia"))
+        self.assertEqual(asistente_avance.leer(self.ruta).paso, "ia")
         self.assertTrue(asistente_avance.guardar_paso(self.ruta, ""))
         self.assertEqual(asistente_avance.leer(self.ruta).paso, "")
 

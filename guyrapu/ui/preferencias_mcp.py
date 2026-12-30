@@ -54,7 +54,10 @@ class PaginaMCP:
         self._crear_avisos(p, vs)
         self._crear_fuentes(p, vs)
 
-        self._conexion = ConexionMCP(self._marcar_permiso_para_guardar)
+        self._conexion = ConexionMCP(
+            self._marcar_permiso_para_guardar,
+            _("Se marcó el permiso para usar Guyrapu. Elige Guardar para "
+              "aplicarlo."))
         self._conexion.crear(p, vs)
         self.cho_mcp_cliente = self._conexion.cho_mcp_cliente
         self.btn_mcp_copiar = self._conexion.btn_mcp_copiar

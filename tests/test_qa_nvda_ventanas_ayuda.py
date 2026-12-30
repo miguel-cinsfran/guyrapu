@@ -72,9 +72,10 @@ class TestEntradasDeAyuda(unittest.TestCase):
 
         entrada = _entrada("preparar")
         self.assertEqual(entrada["acciones"], [
-            {"control": "Siguiente", "espera": "Paso 2 de 4"},
-            {"control": "Siguiente", "espera": "Paso 3 de 4"},
-            {"control": "Omitir", "espera": "Paso 4 de 4"},
+            {"control": "Siguiente", "espera": "Paso 2 de 5"},
+            {"control": "Siguiente", "espera": "Paso 3 de 5"},
+            {"control": "Siguiente", "espera": "Paso 4 de 5"},
+            {"control": "Omitir", "espera": "Paso 5 de 5"},
             {"gesto": "escape",
              "espera": ventanas_ayuda.ESPERA_PRINCIPAL, "cierra": True},
         ])
@@ -100,6 +101,7 @@ class TestEntradasDeAyuda(unittest.TestCase):
         self.assertIsNone(recorrido.ventana_a_cerrar(entrada))
 
     def test_dos_corridas_de_preparar_dan_las_mismas_voces_sin_obs(self):
+        from guyrapu.mcp import clientes_equipo
         from guyrapu.obs import obs_lanzador
         from guyrapu.ui import gui_aplicar_preferencias
         from guyrapu.voice import motores
@@ -127,7 +129,8 @@ class TestEntradasDeAyuda(unittest.TestCase):
                         tuple(gui_aplicar_preferencias.leer_ajuste(
                             marco, SimpleNamespace(en_memoria=clave))
                             for clave in sorted(
-                                ventanas_ayuda.CONFIGURACION))))
+                                ventanas_ayuda.CONFIGURACION)),
+                        tuple(clientes_equipo.presentes())))
                 finally:
                     ventanas_principal.ESTADOS[soltar](None)
                 self.assertIs(motores.listar_voces, originales[0])
@@ -142,6 +145,7 @@ class TestEntradasDeAyuda(unittest.TestCase):
             ventanas_ayuda.CONFIGURACION[clave]
             for clave in sorted(ventanas_ayuda.CONFIGURACION))
         self.assertEqual(vistos[0][2], esperados)
+        self.assertEqual(vistos[0][3], ("claude_code",))
 
     def test_el_menu_de_actualizacion_recibe_el_paquete_inventado_sin_red(self):
         from guyrapu.core import novedades
@@ -211,6 +215,7 @@ class TestEntradasDeAyuda(unittest.TestCase):
 
     def test_la_vuelta_repone_los_reemplazos_aunque_el_recorrido_falle(self):
         from guyrapu.core import actualizacion
+        from guyrapu.mcp import clientes_equipo
         from guyrapu.obs import obs_lanzador
         from guyrapu.ui import gui_aplicar_preferencias, gui_actualizar_app
         from guyrapu.voice import motores
@@ -222,7 +227,9 @@ class TestEntradasDeAyuda(unittest.TestCase):
                     motores.listar_voces, obs_lanzador.ruta_obs,
                     gui_aplicar_preferencias.leer_ajuste,
                     gui_actualizar_app.abrir_ventana_actualizacion,
-                    actualizacion.descargar_paquete)
+                    actualizacion.descargar_paquete,
+                    clientes_equipo.presentes, clientes_equipo.estado,
+                    clientes_equipo.agregar, clientes_equipo.quitar)
                 with self.assertRaises(InstrumentoRoto):
                     with preparaciones.preparada(_Banco(), entrada):
                         raise InstrumentoRoto("falló el recorrido")
@@ -230,7 +237,9 @@ class TestEntradasDeAyuda(unittest.TestCase):
                     motores.listar_voces, obs_lanzador.ruta_obs,
                     gui_aplicar_preferencias.leer_ajuste,
                     gui_actualizar_app.abrir_ventana_actualizacion,
-                    actualizacion.descargar_paquete)
+                    actualizacion.descargar_paquete,
+                    clientes_equipo.presentes, clientes_equipo.estado,
+                    clientes_equipo.agregar, clientes_equipo.quitar)
                 for actual, esperado in zip(despues, antes):
                     self.assertIs(actual, esperado)
 

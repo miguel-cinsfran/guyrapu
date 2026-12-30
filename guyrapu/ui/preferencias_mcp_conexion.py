@@ -29,8 +29,9 @@ from guyrapu.voice import sound_player as _snd
 class ConexionMCP:
     """Lista de aplicaciones, su estado, agregar o eliminar y copiar."""
 
-    def __init__(self, marcar_permiso):
+    def __init__(self, marcar_permiso, frase_permiso):
         self._marcar_permiso = marcar_permiso
+        self._frase_permiso = frase_permiso
         self._vivo = True
         self._en_curso = False
         self._presentes = set()
@@ -170,10 +171,7 @@ class ConexionMCP:
             return
         texto = resultado.texto
         if accion == "agregar" and resultado.ok and self._marcar_permiso():
-            texto = " ".join((
-                texto,
-                _("Se marcó el permiso para usar Guyrapu. Elige Guardar para "
-                  "aplicarlo.")))
+            texto = " ".join((texto, self._frase_permiso))
         anunciar_con_sonido(texto, sonido)
         self._refrescar()
 
