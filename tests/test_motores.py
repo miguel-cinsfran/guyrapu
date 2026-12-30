@@ -266,5 +266,58 @@ class TestListarVocesElevenlabs(unittest.TestCase):
         motor.cerrar.assert_called_once()
 
 
+class TestListarVocesRecordadas(unittest.TestCase):
+
+    class _RegistroSinCambios:
+        def subclaves(self, hive, ruta):
+            if ruta.endswith("\\Tokens"):
+                return ["Voz B", "Voz A"]
+            raise FileNotFoundError(ruta)
+
+        def tiempo(self, hive, ruta):
+            if "\\Tokens" in ruta:
+                return 1
+            raise FileNotFoundError(ruta)
+
+        def valores(self, hive, ruta):
+            raise FileNotFoundError(ruta)
+
+    def setUp(self):
+        from guyrapu.voice import voces_recordadas
+        self.voces_recordadas = voces_recordadas
+        with voces_recordadas._candado:
+            voces_recordadas._memoria.clear()
+
+    def test_dos_llamadas_usan_un_solo_motor(self):
+        from guyrapu.voice import motores
+        from guyrapu.voice.proveedores import prism
+        with mock.patch.object(self.voces_recordadas, "_RegistroWindows",
+                               return_value=self._RegistroSinCambios()), \
+             mock.patch.object(prism, "MotorPrism") as MotorPrism:
+            MotorPrism.return_value.voces.return_value = ["Voz B", "Voz A"]
+            for id_motor in ("sapi", "onecore"):
+                with self.subTest(id_motor=id_motor):
+                    with self.voces_recordadas._candado:
+                        self.voces_recordadas._memoria.clear()
+                    MotorPrism.reset_mock()
+                    primera = motores.listar_voces(id_motor)
+                    segunda = motores.listar_voces(id_motor)
+                    self.assertEqual(primera, ["Voz B", "Voz A"])
+                    self.assertEqual(segunda, ["Voz B", "Voz A"])
+                    self.assertEqual(MotorPrism.call_count, 1)
+                    self.assertEqual(MotorPrism.call_args.args[0], id_motor)
+
+    def test_fabrica_contexto_no_recuerda(self):
+        from guyrapu.voice.proveedores import prism
+        with mock.patch.object(prism, "MotorPrism") as MotorPrism:
+            MotorPrism.return_value.voces.return_value = ["Voz B", "Voz A"]
+            fabrica = lambda: None
+            self.assertEqual(
+                prism.listar_voces_sapi(fabrica), ["Voz B", "Voz A"])
+            self.assertEqual(
+                prism.listar_voces_sapi(fabrica), ["Voz B", "Voz A"])
+            self.assertEqual(MotorPrism.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

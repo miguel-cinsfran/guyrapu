@@ -30,6 +30,12 @@ logger = diagnostico.obtener_logger(__name__)
 # MotorNoDisponible.
 _IDS = {"sapi": "SAPI", "onecore": "ONE_CORE"}
 
+# Las voces fijas de cada motor viven en esta rama del registro de Windows.
+RAICES_REGISTRO = {
+    "sapi": r"Microsoft\Speech",
+    "onecore": r"Microsoft\Speech_OneCore",
+}
+
 _NOMBRES = {
     "sapi": N_("Windows SAPI 5"),
     "onecore": N_("Windows OneCore"),
@@ -208,7 +214,7 @@ def crear_onecore(clave_elevenlabs=None):
     return MotorPrism("onecore")
 
 
-def _listar_voces(motor, fabrica_contexto) -> list[str]:
+def _preguntar_voces(motor, fabrica_contexto) -> list[str]:
     try:
         instancia = MotorPrism(motor, fabrica_contexto)
     except MotorNoDisponible:
@@ -217,6 +223,15 @@ def _listar_voces(motor, fabrica_contexto) -> list[str]:
         return instancia.voces()
     finally:
         instancia.cerrar()
+
+
+def _listar_voces(motor, fabrica_contexto) -> list[str]:
+    # Con `fabrica_contexto`, que solo pasan las pruebas, no se recuerda nada:
+    # cada llamada crea su propio motor.
+    if fabrica_contexto is not None:
+        return _preguntar_voces(motor, fabrica_contexto)
+    from guyrapu.voice import voces_recordadas
+    return voces_recordadas.listar(motor, lambda: _preguntar_voces(motor, None))
 
 
 def listar_voces_sapi(fabrica_contexto=None) -> list[str]:
