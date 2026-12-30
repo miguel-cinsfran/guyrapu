@@ -19,6 +19,7 @@ from guyrapu.ui import chat_acciones
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui import gui_estado
 from guyrapu.ui import accesibilidad
+from guyrapu.ui import gui_actualizacion
 from guyrapu.ui import tema
 from guyrapu.ui import registro_wx
 from guyrapu.ui import gui_comentarios
@@ -4509,6 +4510,7 @@ class TestActualizarYtdlp(unittest.TestCase):
             self.anuncios = []
             self.progresos = []
             self.textos_sin_anunciar = []
+            self._ultimo_texto = None
             self.txt_estado = mock.Mock()
             self.txt_estado.SetValue.side_effect = self.textos_sin_anunciar.append
             self.btn_cerrar = mock.Mock()
@@ -4539,6 +4541,8 @@ class TestActualizarYtdlp(unittest.TestCase):
 
         def progreso(self, porcentaje):
             self.progresos.append(porcentaje)
+
+        avanzar = gui_actualizacion.DialogoActualizacion.avanzar
 
         def en_hilo_principal(self, funcion, *args):
             if self._cerrado:
