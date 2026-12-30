@@ -193,7 +193,11 @@ def _preparar_paso(datos, paso_id):
     from guyrapu.voice import motores, proveedores
     from guyrapu.youtube import credenciales
 
-    (datos.carpeta / "config.ini").write_text(config._CONFIG_FALLBACK,
+    texto_config = config._CONFIG_FALLBACK
+    if paso_id == "chat_video":
+        texto_config = texto_config.replace(
+            "asistente_uso =", "asistente_uso = transmitir", 1)
+    (datos.carpeta / "config.ini").write_text(texto_config,
                                               encoding="utf-8")
     configuracion = {
         "motor": proveedores.PREDETERMINADO, "voz": "Voz de prueba",
@@ -243,6 +247,8 @@ _registrar("preparar_lectura", "VentanaPreparar", "paso_lectura",
            lambda datos: _preparar_paso(datos, "lectura"))
 _registrar("preparar_aspecto", "VentanaPreparar", "paso_aspecto",
            lambda datos: _preparar_paso(datos, "aspecto"))
+_registrar("preparar_chat_video", "VentanaPreparar", "paso_chat_video",
+           lambda datos: _preparar_paso(datos, "chat_video"))
 _registrar("preparar_ia", "VentanaPreparar", "paso_ia", _preparar_ia)
 _registrar("preparar_uso", "VentanaPreparar", "paso_uso",
            lambda datos: _preparar_paso(datos, "uso"))

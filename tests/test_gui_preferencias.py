@@ -41,6 +41,7 @@ from guyrapu.ui import preferencias_reproductor
 from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
 from guyrapu.ui import preferencias_sonidos
+from guyrapu.ui import diseno_de_chat
 from guyrapu.ui import preferencias_transmision
 from guyrapu.ui import preferencias_voz
 from guyrapu.voice import motores
@@ -401,7 +402,7 @@ class TestPaginaObsClips(unittest.TestCase):
         pagina.cho_diseno_chat.SetValue("burbujas")
         evento = wx.CommandEvent(wx.wxEVT_CHOICE,
                                  pagina.cho_diseno_chat.GetId())
-        with mock.patch.object(preferencias_transmision, "anunciar") as anunciar:
+        with mock.patch.object(diseno_de_chat, "anunciar") as anunciar:
             pagina.cho_diseno_chat.GetEventHandler().ProcessEvent(evento)
         descripcion = disenos_chat.por_clave("burbujas").descripcion
         self.assertEqual(pagina.txt_aspecto_chat.GetValue(), descripcion)

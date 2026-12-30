@@ -84,6 +84,17 @@ class PasoFinal(Paso):
         finally:
             self._ajustando_alto = False
 
+    def _linea_diseno_chat(self) -> str:
+        from guyrapu.core import rutas_escena
+        from guyrapu.obs import disenos_chat, disenos_chat_propios
+
+        propios = disenos_chat_propios.cargar(
+            rutas_escena.disenos_chat_propios())
+        diseno = disenos_chat.por_clave(
+            self.leer("overlay", "diseno_chat"), propios)
+        return _("Diseño del chat en el vídeo: {diseno}.").format(
+            diseno=_(diseno.nombre))
+
     def _linea_sesion(self) -> str:
         hay_youtube = credenciales.hay_sesion()
         hay_tiktok = tiktok_sesion.hay_sesion()
@@ -134,6 +145,8 @@ class PasoFinal(Paso):
                 valor=self._si_no(bool(self.leer("mcp", "activo")))))
         lineas.append(_("Transmitir desde este equipo: {valor}").format(
             valor=self._si_no(self.contexto.transmitir)))
+        if self.contexto.transmitir:
+            lineas.append(self._linea_diseno_chat())
         lineas.append(self._linea_sesion())
         lineas.append(_(CAMBIO_IA if con_ia else CAMBIO))
         self._lineas = len(lineas)

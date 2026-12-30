@@ -23,12 +23,13 @@ from guyrapu.obs import obs_activacion
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import overlay_servidor
 from guyrapu.ui import confirmar
+from guyrapu.ui import diseno_de_chat
 from guyrapu.ui import disenos_nombres
 from guyrapu.ui import formulario
 from guyrapu.ui import tema
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar
 from guyrapu.ui.desplegable import crear
-from guyrapu.ui.preferencias_comun import EleccionTexto, crear_panel, fila_label
+from guyrapu.ui.preferencias_comun import crear_panel, fila_label
 
 
 logger = diagnostico.obtener_logger(__name__)
@@ -187,24 +188,11 @@ class PaginaTransmision:
                                 numerico=True)
 
     def _agregar_diseno_chat(self, p, vs):
-        self._propios = self._cargar_propios()
-        rotulo = fila_label(p, _("&Diseño del chat en el vídeo:"))
-        self.cho_diseno_chat = EleccionTexto(
-            p, [(diseno.clave, _(diseno.nombre))
-                for diseno in disenos_chat.todos(self._propios)],
-            name=_("Diseño del chat en el vídeo"))
-        self.cho_diseno_chat.SetValue(
-            self._config.get("overlay_diseno_chat"))
-        formulario.agregar_fila(vs, rotulo, self.cho_diseno_chat)
-        rotulo_aspecto = fila_label(p, _("Aspecto para el público:"))
-        self.txt_aspecto_chat = wx.TextCtrl(
-            p, style=wx.TE_MULTILINE | wx.TE_READONLY,
-            name=_("Aspecto para el público"))
-        self.txt_aspecto_chat.SetMinSize(
-            (-1, 4 * self.txt_aspecto_chat.GetCharHeight() + 8))
-        formulario.agregar_fila(vs, rotulo_aspecto, self.txt_aspecto_chat)
-        self.cho_diseno_chat.Bind(wx.EVT_CHOICE, self._al_cambiar_diseno)
-        self._actualizar_aspecto()
+        self._diseno = diseno_de_chat.DisenoDeChat()
+        self._diseno.crear(p, vs)
+        self.cho_diseno_chat = self._diseno.cho_diseno_chat
+        self.txt_aspecto_chat = self._diseno.txt_aspecto_chat
+        self._diseno.poner(self._config.get("overlay_diseno_chat"))
         self.btn_renombrar_propio = wx.Button(
             p, label=_("Cambiar &nombre del diseño propio"),
             name=_("Cambiar nombre del diseño propio"))
@@ -220,29 +208,11 @@ class PaginaTransmision:
         formulario.agregar_fila(
             vs, None, self.btn_eliminar_propio, expandir=False)
 
-    def _cargar_propios(self):
-        return disenos_chat_propios.cargar(rutas_escena.disenos_chat_propios())
-
-    def _poner_lista(self, seleccion):
-        self._propios = self._cargar_propios()
-        disenos = disenos_chat.todos(self._propios)
-        self.cho_diseno_chat.fijar_opciones(
-            [(d.clave, _(d.nombre)) for d in disenos])
-        self.cho_diseno_chat.SetValue(seleccion)
-
-    def _actualizar_aspecto(self):
-        diseno = disenos_chat.por_clave(
-            self.cho_diseno_chat.GetValue(), self._propios)
-        self.txt_aspecto_chat.SetValue(_(diseno.descripcion))
-
-    def _al_cambiar_diseno(self, event):
-        self._actualizar_aspecto()
-        anunciar(self.txt_aspecto_chat.GetValue())
-
     def _propio_elegido(self):
         """El diseño propio elegido, o None avisando si es de fábrica."""
         clave = self.cho_diseno_chat.GetValue()
-        propio = next((p for p in self._propios if p["clave"] == clave), None)
+        propio = next((p for p in self._diseno.propios
+                       if p["clave"] == clave), None)
         if propio is None:
             anunciar(_("Los diseños de fábrica no se pueden cambiar de nombre "
                        "ni eliminar"))
@@ -262,7 +232,7 @@ class PaginaTransmision:
         if motivo:
             anunciar(motivo)
             return
-        self._poner_lista(propio["clave"])
+        self._diseno.recargar(propio["clave"])
         anunciar(_("Nombre cambiado a {nombre}").format(
             nombre=str(nombre).strip()))
         self.btn_renombrar_propio.SetFocus()
@@ -285,8 +255,7 @@ class PaginaTransmision:
         if motivo:
             anunciar(motivo)
             return
-        self._poner_lista(disenos_chat.POR_DEFECTO)
-        self._actualizar_aspecto()
+        self._diseno.recargar(disenos_chat.POR_DEFECTO)
         overlay_servidor.cambiar_diseno(
             self._config.get("overlay_diseno_chat"))
         anunciar(_("Diseño {nombre} eliminado").format(nombre=nombre))

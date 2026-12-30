@@ -21,9 +21,10 @@ from guyrapu.core.idioma import N_
 from guyrapu.mcp import clientes_equipo
 from guyrapu.ui import (formulario, gui_aplicar_preferencias,
                         pagina_declarada, preparar_aspecto,
-                        preparar_cuentas, preparar_final, preparar_ia,
-                        preparar_lectura, preparar_pasos, preparar_uso,
-                        preparar_ventana, preparar_voz)
+                        preparar_chat_video, preparar_cuentas,
+                        preparar_final, preparar_ia, preparar_lectura,
+                        preparar_pasos, preparar_uso, preparar_ventana,
+                        preparar_voz)
 from guyrapu.voice import motores
 from guyrapu.youtube import credenciales
 from tests.letras_acceso import ingles
@@ -64,6 +65,10 @@ TAB_ESPERADO = {
         ["CheckBox", "G&uy suena por su cuenta de vez en cuando",
          "Guy suena por su cuenta de vez en cuando"],
         ["ContadorAccesible", "", "Tamaño de letra del chat"],
+    ],
+    "chat_video": [
+        ["EleccionTexto", "", "Diseño del chat en el vídeo"],
+        ["TextCtrl", "", "Aspecto para el público"],
     ],
     "ia": [
         ["CheckBox",
@@ -194,13 +199,15 @@ class TestPasoBase(BasePreparar):
             self.assertNotIn("corresponde", vars(clase))
         for clase in (preparar_uso.PasoUso, preparar_voz.PasoVoz,
                       preparar_lectura.PasoLectura, preparar_aspecto.PasoAspecto,
-                      preparar_ia.PasoIA, preparar_final.PasoFinal):
+                      preparar_chat_video.PasoChatVideo, preparar_ia.PasoIA,
+                      preparar_final.PasoFinal):
             self.assertNotIn("omitido_cuenta", vars(clase))
-        self.assertIn("corresponde", vars(preparar_ia.PasoIA))
+        for clase in (preparar_ia.PasoIA, preparar_chat_video.PasoChatVideo):
+            self.assertIn("corresponde", vars(clase))
         self.assertIn("omitido_cuenta", vars(preparar_cuentas.PasoCuentas))
         for clase in (preparar_uso.PasoUso, preparar_voz.PasoVoz,
                       preparar_lectura.PasoLectura, preparar_aspecto.PasoAspecto,
-                      preparar_ia.PasoIA):
+                      preparar_chat_video.PasoChatVideo, preparar_ia.PasoIA):
             self.assertIn("guardar", vars(clase))
         for clase in (preparar_uso.PasoUso, preparar_cuentas.PasoCuentas,
                       preparar_final.PasoFinal):

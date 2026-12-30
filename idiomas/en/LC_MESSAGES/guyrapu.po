@@ -22852,3 +22852,20 @@ msgstr ""
 "Windows has blocked the microphone for applications. Allow access in "
 "Settings, Privacy, Microphone, and try again."
 
+#: guyrapu/ui/preparar_chat_video.py
+msgid "Elige cómo se ve el chat en el vídeo"
+msgstr "Choose how the chat looks on video"
+
+#: guyrapu/ui/preparar_chat_video.py
+msgid ""
+"Es lo que ve el público de tu directo. Se puede cambiar cuando quieras en "
+"Preferencias."
+msgstr ""
+"It is what the audience sees in your live stream. You can change it anytime"
+" in Preferences."
+
+#: guyrapu/ui/preparar_final.py
+#, python-brace-format
+msgid "Diseño del chat en el vídeo: {diseno}."
+msgstr "Chat on video design: {diseno}."
+

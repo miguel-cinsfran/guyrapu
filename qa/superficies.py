@@ -199,6 +199,7 @@ SUPERFICIES = {
     "preferencias_descargas.py": "preferencias",
     "preferencias_sonidos.py": "preferencias",
     "tema_de_sonido.py": "preferencias",
+    "diseno_de_chat.py": "preferencias",
     "preferencias_ia.py": "preferencias",
     "preferencias_ia_clave.py": "preferencias",
     "preferencias_ia_lista.py": "preferencias",
