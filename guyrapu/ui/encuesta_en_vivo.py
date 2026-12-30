@@ -63,6 +63,15 @@ def abierta(frame) -> bool:
                 and sesion.encuesta.abierta(sesion.ahora()))
 
 
+def motivo_para_no_iniciar(frame) -> str:
+    """El motivo por el que no se puede iniciar una encuesta, o ""."""
+    if ensayo.en_vivo_o_ensayo(frame):
+        return ""
+    return _(
+        # Traductores: aviso al intentar iniciar una encuesta sin directo ni ensayo.
+        "Conecta un directo o empieza un ensayo para iniciar una encuesta.")
+
+
 def iniciar(frame, datos, ahora=None, reloj=None) -> None:
     """Abre la encuesta guardada con su duración, su destino y su estilo."""
     _sesion(frame, reloj).iniciar(datos, ahora)
@@ -76,11 +85,11 @@ def votar(frame, evento, ahora=None) -> bool:
     return sesion.votar(evento, ahora)
 
 
-def cerrar(frame, por_tiempo=False, ahora=None) -> bool:
-    """Cierra la encuesta, reparte el resultado y dice si había alguna."""
+def cerrar(frame, por_tiempo=False, ahora=None) -> str:
+    """Cierra la encuesta, reparte el resultado y devuelve su resumen, o ""."""
     sesion = getattr(frame, "_encuesta_en_vivo", None)
     if sesion is None:
-        return False
+        return ""
     return sesion.cerrar(por_tiempo, ahora)
 
 
@@ -157,9 +166,9 @@ class SesionEncuesta:
             self._poner_al_dia(momento)
         return True
 
-    def cerrar(self, por_tiempo=False, ahora=None) -> bool:
+    def cerrar(self, por_tiempo=False, ahora=None) -> str:
         if self.encuesta is None:
-            return False
+            return ""
         momento = self.ahora() if ahora is None else ahora
         encuesta = self.encuesta
         encuesta.cerrar()
@@ -174,7 +183,7 @@ class SesionEncuesta:
                 capa.agregar_pieza(self._pieza_resultado(texto))
         if destinos.va_al_chat(self._destino):
             _enviar_chat(self._frame, texto)
-        return True
+        return texto
 
     def frase_estado(self) -> str:
         if self.encuesta is None or not self._sigue_la_sesion():

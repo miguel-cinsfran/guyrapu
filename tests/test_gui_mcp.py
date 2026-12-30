@@ -328,6 +328,36 @@ class TestGuiMcp(unittest.TestCase):
                 time.monotonic() + 5, frame)
         self.assertIs(capturado["musica"](), control)
 
+    def test_el_contexto_llega_a_las_funciones_de_la_encuesta_en_vivo(self):
+        from guyrapu.ui import encuesta_en_vivo
+        frame = SimpleNamespace(_conectado=False, _ensayo=False)
+        capturado = {}
+
+        def falso(_pedido, contexto, **_opciones):
+            capturado.update(contexto)
+            return {"ok": True, "parts": [{"text": "listo"}]}
+
+        with mock.patch.object(gui_mcp.atender, "atender", falso):
+            gui_mcp._atender(
+                {"tool": "poll_live_get", "arguments": {}},
+                time.monotonic() + 5, frame)
+        acceso = capturado["encuesta"]()
+        self.assertFalse(acceso.abierta())
+        self.assertEqual(acceso.estado(), "")
+        self.assertEqual(
+            acceso.motivo(),
+            "Conecta un directo o empieza un ensayo para iniciar una "
+            "encuesta.")
+        with mock.patch.object(
+                encuesta_en_vivo, "iniciar") as iniciar, \
+                mock.patch.object(
+                    encuesta_en_vivo, "cerrar",
+                    return_value="Cerrada.") as cerrar:
+            acceso.iniciar({"pregunta": "¿Qué?"})
+            self.assertEqual(acceso.cerrar(), "Cerrada.")
+        iniciar.assert_called_once_with(frame, {"pregunta": "¿Qué?"})
+        cerrar.assert_called_once_with(frame)
+
     def test_p5_pedido_que_empezo_y_no_termina_dice_que_sigue(self):
         entro = threading.Event()
         liberar = threading.Event()

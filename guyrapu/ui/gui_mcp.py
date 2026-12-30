@@ -11,6 +11,7 @@ from __future__ import annotations
 import threading
 import time
 from functools import partial
+from types import SimpleNamespace
 
 import wx
 
@@ -23,6 +24,7 @@ from guyrapu.mcp import herramientas
 from guyrapu.mcp import puerta
 from guyrapu.mcp.canal import Canal
 from guyrapu.ui import comando_interaccion
+from guyrapu.ui import encuesta_en_vivo
 from guyrapu.ui.accesibilidad import anunciar_con_sonido
 from guyrapu.voice import sound_player as _snd
 
@@ -133,6 +135,16 @@ def _leer_musica(frame):
     return frame._musica
 
 
+def _leer_encuesta(frame):
+    return SimpleNamespace(
+        abierta=lambda: encuesta_en_vivo.abierta(frame),
+        estado=lambda: encuesta_en_vivo.frase_estado(frame),
+        motivo=lambda: encuesta_en_vivo.motivo_para_no_iniciar(frame),
+        iniciar=lambda datos: encuesta_en_vivo.iniciar(frame, datos),
+        cerrar=lambda: encuesta_en_vivo.cerrar(frame),
+    )
+
+
 def _recargar_programador(frame):
     comando_interaccion.recargar_programador(frame)
 
@@ -157,6 +169,7 @@ def _atender(pedido, plazo, frame=None):
             "hay_clave_ia": _hay_clave_ia,
             "estado_sesion": partial(_estado_sesion, frame),
             "musica": partial(_leer_musica, frame),
+            "encuesta": partial(_leer_encuesta, frame),
             "interaccion_abierta": comando_interaccion.abierta,
             "recargar_programador": partial(_recargar_programador, frame),
         },

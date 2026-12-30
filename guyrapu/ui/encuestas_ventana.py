@@ -13,7 +13,7 @@ from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import coleccion, encuestas_guardadas
 from guyrapu.ui import confirmar, encuesta_cuadro, encuesta_en_vivo
 from guyrapu.ui import fila_interaccion
-from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.accesibilidad import anunciar, anunciar_con_sonido
 from guyrapu.ui.lista_acciones import Accion
 from guyrapu.ui.panel_de_coleccion import PanelDeColeccion
 
@@ -118,6 +118,10 @@ class PanelEncuestas(PanelDeColeccion):
         if indice is None:
             return
         ventana = _ventana(self)
+        motivo = encuesta_en_vivo.motivo_para_no_iniciar(ventana)
+        if motivo:
+            anunciar_con_sonido(motivo, "aviso")
+            return
         if encuesta_en_vivo.abierta(ventana):
             if not confirmar.preguntar(
                     self,

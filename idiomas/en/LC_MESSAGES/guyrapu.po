@@ -22869,3 +22869,65 @@ msgstr ""
 msgid "Diseño del chat en el vídeo: {diseno}."
 msgstr "Chat on video design: {diseno}."
 
+#: guyrapu/mcp/encuesta_mcp.py
+msgid ""
+"Read the poll that is open in the live stream: its question, the votes for "
+"each option and how many seconds are left. If no poll is open, it says so."
+msgstr ""
+"Read the poll that is open in the live stream: its question, the votes for "
+"each option and how many seconds are left. If no poll is open, it says so."
+
+#: guyrapu/mcp/encuesta_mcp.py
+msgid ""
+"Start a saved poll by its exact question or close the poll that is open. "
+"Closing returns the result with the votes; depending on the poll's "
+"destination, the result is published in the chat. Starting needs a live "
+"stream or a rehearsal. If a poll is already open, close it before starting "
+"another. Read poll_live_get first."
+msgstr ""
+"Start a saved poll by its exact question or close the poll that is open. "
+"Closing returns the result with the votes; depending on the poll's "
+"destination, the result is published in the chat. Starting needs a live "
+"stream or a rehearsal. If a poll is already open, close it before starting "
+"another. Read poll_live_get first."
+
+#: guyrapu/mcp/encuesta_mcp.py
+msgid "No poll is open."
+msgstr "No poll is open."
+
+#: guyrapu/mcp/encuesta_mcp.py
+#, python-brace-format
+msgid "Give action ({acciones}). To start, also give the question of a saved poll."
+msgstr "Give action ({acciones}). To start, also give the question of a saved poll."
+
+#: guyrapu/mcp/encuesta_mcp.py
+msgid "A start needs the exact question of a saved poll."
+msgstr "A start needs the exact question of a saved poll."
+
+#: guyrapu/mcp/encuesta_mcp.py
+msgid "There are no saved polls."
+msgstr "There are no saved polls."
+
+#: guyrapu/mcp/encuesta_mcp.py
+#, python-brace-format
+msgid ""
+"There is no saved poll with the question {nombre}. The saved polls are: "
+"{guardadas}."
+msgstr ""
+"There is no saved poll with the question {nombre}. The saved polls are: "
+"{guardadas}."
+
+#: guyrapu/mcp/encuesta_mcp.py
+#, python-brace-format
+msgid "A poll is already open: {estado} Close it before starting another."
+msgstr "A poll is already open: {estado} Close it before starting another."
+
+#: guyrapu/mcp/encuesta_mcp.py
+#, python-brace-format
+msgid "Poll started: {pregunta}."
+msgstr "Poll started: {pregunta}."
+
+#: guyrapu/ui/encuesta_en_vivo.py
+msgid "Conecta un directo o empieza un ensayo para iniciar una encuesta."
+msgstr "Connect a live stream or start a rehearsal to start a poll."
+

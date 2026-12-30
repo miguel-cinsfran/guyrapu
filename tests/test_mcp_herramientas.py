@@ -14,7 +14,7 @@ ESCRITURA = ("scene_source_set", "scene_undo", "scene_layout_set",
              "source_rename", "source_capture_set", "obs_profile_set",
              "settings_set", "audio_set", "audio_filters_set",
               "camera_background_set", "music_set", "interaction_set",
-              "interaction_remove", "chat_design_preview",
+              "interaction_remove", "poll_live_set", "chat_design_preview",
               "chat_design_create", "chat_design_set",
               "chat_design_rename", "chat_design_remove")
 DESTRUCTIVAS = ("scene_arrangement_remove", "scene_remove",
@@ -56,6 +56,7 @@ class TestRegistro(unittest.TestCase):
             "audio_filters_set", "camera_background_get",
             "camera_background_set", "music_get", "music_set",
             "interaction_list", "interaction_set", "interaction_remove",
+            "poll_live_get", "poll_live_set",
             "chat_design_preview",
             "chat_design_list", "chat_design_create", "chat_design_set",
             "chat_design_rename", "chat_design_remove"])
@@ -124,7 +125,8 @@ class TestRegistro(unittest.TestCase):
         for nombre in ("status_get", "guide_get", "settings_list",
                        "settings_set", "music_get", "music_set",
                        "interaction_list", "interaction_set",
-                       "interaction_remove"):
+                       "interaction_remove", "poll_live_get",
+                       "poll_live_set"):
             self.assertEqual(
                 herramientas.buscar(nombre)["hilo"],
                 herramientas.HILO_INTERFAZ)

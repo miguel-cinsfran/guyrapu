@@ -110,6 +110,7 @@ class TestAyudante(unittest.TestCase):
             "camera_background_get", "camera_background_set",
             "music_get", "music_set",
             "interaction_list", "interaction_set", "interaction_remove",
+            "poll_live_get", "poll_live_set",
             "chat_design_preview", "chat_design_list", "chat_design_create",
             "chat_design_set", "chat_design_rename", "chat_design_remove"])
         for herramienta in lista.tools:
@@ -123,7 +124,7 @@ class TestAyudante(unittest.TestCase):
                                     "settings_set", "audio_set",
                                     "audio_filters_set",
                                      "camera_background_set", "music_set",
-                                     "interaction_set",
+                                     "interaction_set", "poll_live_set",
                                      "chat_design_preview",
                                      "chat_design_create",
                                      "chat_design_set",

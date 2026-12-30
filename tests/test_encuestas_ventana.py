@@ -44,10 +44,12 @@ class BaseVentana(unittest.TestCase):
         parche.__enter__()
         self.addCleanup(parche.__exit__, None, None, None)
 
-    def _panel(self, lista=None):
+    def _panel(self, lista=None, conectado=True, ensayo=False):
         if lista is not None:
             encuestas_guardadas.guardar(paths.encuestas(), lista)
         marco = wx.Frame(None)
+        marco._conectado = conectado
+        marco._ensayo = ensayo
         self.addCleanup(destruir, marco)
         panel = encuestas_ventana.PanelEncuestas(marco)
         self.addCleanup(destruir, panel)
@@ -141,6 +143,37 @@ class TestPagina(BaseVentana):
             panel._iniciar()
         iniciar.assert_called_once_with(panel.GetTopLevelParent(),
                                         panel._elementos[1])
+
+    def test_iniciar_sin_directo_ni_ensayo_dice_el_motivo_y_no_abre(self):
+        panel = self._panel([_datos("A")], conectado=False)
+        self._mostrada(panel.GetParent())
+        foco = wx.Window.FindFocus()
+        self.assertIsNotNone(foco)
+        with mock.patch.object(
+                encuestas_ventana.encuesta_en_vivo, "abierta") as abierta, \
+                mock.patch.object(
+                    encuestas_ventana.encuesta_en_vivo, "iniciar") as iniciar, \
+                mock.patch.object(
+                    encuestas_ventana, "anunciar_con_sonido") as avisar:
+            panel._iniciar()
+        avisar.assert_called_once_with(
+            "Conecta un directo o empieza un ensayo para iniciar una "
+            "encuesta.", "aviso")
+        iniciar.assert_not_called()
+        abierta.assert_not_called()
+        self.assertIs(wx.Window.FindFocus(), foco)
+
+    def test_iniciar_en_ensayo_abre_la_encuesta_elegida(self):
+        panel = self._panel([_datos("A")], conectado=False, ensayo=True)
+        panel.lista.SetSelection(0)
+        with mock.patch.object(
+                encuestas_ventana.encuesta_en_vivo, "abierta",
+                return_value=False), \
+                mock.patch.object(
+                    encuestas_ventana.encuesta_en_vivo, "iniciar") as iniciar:
+            panel._iniciar()
+        iniciar.assert_called_once_with(panel.GetTopLevelParent(),
+                                        panel._elementos[0])
 
     def test_iniciar_con_otra_abierta_pregunta_con_no_y_no_cambia_nada(self):
         panel = self._panel([_datos("A"), _datos("B")])

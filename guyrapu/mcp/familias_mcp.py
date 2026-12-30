@@ -12,6 +12,7 @@ from __future__ import annotations
 from guyrapu.mcp import audio_obs
 from guyrapu.mcp import disenos_chat_mcp
 from guyrapu.mcp import disenos_chat_propios_mcp
+from guyrapu.mcp import encuesta_mcp
 from guyrapu.mcp import fondo_mcp
 from guyrapu.mcp import fuentes_edicion
 from guyrapu.mcp import fuentes_mcp
@@ -20,5 +21,5 @@ from guyrapu.mcp import musica_mcp
 from guyrapu.mcp import obs_escenas
 
 FAMILIAS = (obs_escenas, fuentes_mcp, fuentes_edicion, audio_obs, fondo_mcp,
-            musica_mcp, interaccion_mcp, disenos_chat_mcp,
+            musica_mcp, interaccion_mcp, encuesta_mcp, disenos_chat_mcp,
             disenos_chat_propios_mcp)
