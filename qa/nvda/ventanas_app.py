@@ -105,7 +105,7 @@ _PAGINAS_SIMPLES = {
     "preferencias_conexion": ("Reconectar automáticamente", "Conexión"),
     "preferencias_tiktok": ("Iniciar sesión", "TikTok"),
     "preferencias_inteligencia_artificial": (
-        "Proveedor:", "Inteligencia artificial"),
+        "Proveedor", "Inteligencia artificial"),
     "preferencias_aplicaciones_ia": (
         "Permitir que una aplicación de IA de este equipo use Guyrapu",
         "Aplicaciones de IA"),

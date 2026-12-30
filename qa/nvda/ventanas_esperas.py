@@ -34,7 +34,7 @@ def _entrada(nombre, pagina, primero, acciones, sonidos_variables):
 
 VENTANAS = (
     _entrada(
-        "espera_ia", "Inteligencia artificial", "Proveedor:",
+        "espera_ia", "Inteligencia artificial", "Proveedor",
         (
             {"control": "Comprobar clave", "gesto": "space",
              "espera": "Probando la clave…", "plazo_s": PLAZO_S},
