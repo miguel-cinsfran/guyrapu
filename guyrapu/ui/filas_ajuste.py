@@ -29,8 +29,10 @@ _NO_FILAS = (wx.StaticText, wx.RadioBox, wx.CheckListBox, wx.ListBox,
 
 
 class _Estado:
-    def __init__(self, panel):
+    def __init__(self, panel, margen, ancho_rotulo):
         self.panel = panel
+        self.margen = margen
+        self.ancho_rotulo = ancho_rotulo
         self.filas = []
         self.grupos = []
         self.abiertos = {}
@@ -40,8 +42,8 @@ class _Estado:
         self.ajustando = False
 
 
-def declarar(panel):
-    panel._filas_ajuste = estado = _Estado(panel)
+def declarar(panel, margen=MARGEN, ancho_rotulo=ANCHO_ROTULO):
+    panel._filas_ajuste = estado = _Estado(panel, margen, ancho_rotulo)
     if not tema.ALTO_CONTRASTE:
         from guyrapu.ui.skin import campos
         campos._registrar_marco(panel)
@@ -194,7 +196,7 @@ def _nueva(estado, sizer, rotulo, control, *, numerico=False, casilla=False,
            dentro=True):
     fila = crear_fila(
         estado.panel, rotulo, control, numerico=numerico, casilla=casilla,
-        dentro=dentro,
+        dentro=dentro, ancho_rotulo=estado.ancho_rotulo,
         al_mostrar=lambda f, evento: _al_mostrar(estado, f, evento))
     if fila is None:
         return None
@@ -384,14 +386,16 @@ def actualizar(panel) -> None:
     panel.Layout()
 
 
-def armar_pagina(panel, contenido, *, margen=MARGEN):
+def armar_pagina(panel, contenido):
     estado = _estado_de(panel)
+    margen = estado.margen if estado is not None else MARGEN
     exterior = wx.BoxSizer(wx.VERTICAL)
     marco = wx.BoxSizer(wx.HORIZONTAL)
     marco.Add(contenido, 1, wx.EXPAND)
     reserva = marco.AddSpacer(0)
     exterior.Add(marco, 1, wx.EXPAND | wx.ALL, panel.FromDIP(margen))
     panel.SetSizer(exterior)
-    estado.reserva = reserva
-    _actualizar_reserva(panel)
+    if estado is not None:
+        estado.reserva = reserva
+        _actualizar_reserva(panel)
     return exterior

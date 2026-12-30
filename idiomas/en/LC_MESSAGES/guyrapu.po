@@ -22688,3 +22688,7 @@ msgstr "Signed in: TikTok."
 msgid "Sin sesión iniciada en YouTube ni en TikTok."
 msgstr "Not signed in to YouTube or TikTok."
 
+#: guyrapu/ui/preparar_ia.py
+msgid "&Permitir que una aplicación de IA use Guyrapu"
+msgstr "A&llow an AI application to use Guyrapu"
+

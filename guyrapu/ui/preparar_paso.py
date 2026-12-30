@@ -56,10 +56,10 @@ class Paso:
 
     def construir(self, padre):
         self.panel = wx.Panel(padre, name=self.nombre_panel)
-        filas_ajuste.declarar(self.panel)
+        filas_ajuste.declarar(self.panel, margen=0, ancho_rotulo=150)
         vs = wx.BoxSizer(wx.VERTICAL)
         self._armar(vs)
-        formulario.armar_pagina(self.panel, vs, margen=0)
+        formulario.armar_pagina(self.panel, vs)
         return self.panel
 
     def _armar(self, vs):

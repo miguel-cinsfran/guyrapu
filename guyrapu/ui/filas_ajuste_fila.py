@@ -51,8 +51,8 @@ def _es_boton(control, ventanas, rotulo) -> bool:
             and all(isinstance(v, wx.Button) for v in ventanas))
 
 
-def _agregar_rotulo(linea, rotulo, d, en_superficie):
-    setattr(rotulo, "_ancho_fila", ANCHO_ROTULO)
+def _agregar_rotulo(linea, rotulo, d, en_superficie, ancho_rotulo):
+    setattr(rotulo, "_ancho_fila", ancho_rotulo)
     if en_superficie:
         _fondo_fila(rotulo)
     linea.Add(rotulo, 0, wx.ALIGN_CENTER_VERTICAL)
@@ -71,7 +71,7 @@ def _agregar_control(linea, control, rotulo, fijo, d):
 
 
 def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
-               dentro=True, al_mostrar=None):
+               dentro=True, ancho_rotulo=ANCHO_ROTULO, al_mostrar=None):
     d = panel.FromDIP
     if isinstance(control, wx.Sizer):
         controles = ventanas_de_sizer(control)
@@ -93,10 +93,10 @@ def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
     else:
         tipo = "boton" if es_boton else "campo"
         if rotulo is not None:
-            _agregar_rotulo(linea, rotulo, d, en_superficie)
+            _agregar_rotulo(linea, rotulo, d, en_superficie, ancho_rotulo)
             ventanas.insert(0, rotulo)
         elif en_superficie:
-            linea.AddSpacer(d(ANCHO_ROTULO + MARGEN))
+            linea.AddSpacer(d(ancho_rotulo + MARGEN))
         fijo = (isinstance(
             control, (wx.Button, wx.SpinCtrl, wx.SpinCtrlDouble))
                 or numerico) and not isinstance(control, wx.Slider)

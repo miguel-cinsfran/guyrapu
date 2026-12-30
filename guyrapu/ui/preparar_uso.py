@@ -46,7 +46,7 @@ class PasoUso(Paso):
         self.rad_uso.Bind(wx.EVT_RADIOBOX, self._al_cambiar_uso)
         formulario.agregar_bloque(vs, self.rad_uso)
         self.txt_uso = wx.StaticText(self.panel, label="", name="")
-        formulario.agregar_nota(vs, self.txt_uso)
+        formulario.agregar_fila(vs, None, self.txt_uso)
         self._refrescar(False)
 
     def _al_cambiar_uso(self, evento=None):

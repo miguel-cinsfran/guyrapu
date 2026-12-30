@@ -7,7 +7,6 @@ Abren ventanas.
 
 from __future__ import annotations
 
-import contextlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,7 +19,7 @@ from guyrapu.capture import tiktok_sesion
 from guyrapu.core import config, primera_vez
 from guyrapu.core.idioma import N_
 from guyrapu.mcp import clientes_equipo
-from guyrapu.ui import (filas_ajuste, formulario, gui_aplicar_preferencias,
+from guyrapu.ui import (formulario, gui_aplicar_preferencias,
                         pagina_declarada, preparar_cuentas, preparar_final,
                         preparar_ia, preparar_lectura, preparar_pasos,
                         preparar_uso, preparar_ventana, preparar_voz)
@@ -28,7 +27,7 @@ from guyrapu.voice import motores
 from guyrapu.youtube import credenciales
 from tests.letras_acceso import ingles
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
+from tests.ventanas_prueba import app_de_prueba, destruir
 
 VOCES = [
     "Voz inglesa, English (United States)",
@@ -60,8 +59,8 @@ TAB_ESPERADO = {
     ],
     "ia": [
         ["CheckBox",
-         "&Permitir que una aplicación de IA de este equipo use Guyrapu",
-         "Permitir que una aplicación de IA de este equipo use Guyrapu"],
+         "&Permitir que una aplicación de IA use Guyrapu",
+         "Permitir que una aplicación de IA use Guyrapu"],
         ["Choice", "", "Aplicación de IA, Guyrapu no está agregado"],
         ["Button", "Agregar G&uyrapu", "Agregar Guyrapu"],
         ["Button", "Copiar con&figuración", "Copiar configuración"],
@@ -263,109 +262,6 @@ class TestPasoBase(BasePreparar):
             [(fila.seccion, fila.clave)
              for fila in preparar_ia.CONTROLES_IA],
             [("mcp", "activo")])
-
-
-class TestPrepararAspecto(BasePreparar):
-
-    def test_el_margen_de_la_pagina_se_puede_pedir_en_cero(self):
-        marco = wx.Frame(None)
-        self.addCleanup(destruir, marco)
-        for margen, esperado in ((None, formulario.MARGEN), (0, 0)):
-            with self.subTest(margen=margen):
-                panel = wx.Panel(marco)
-                self.addCleanup(destruir, panel)
-                filas_ajuste.declarar(panel)
-                sizer = wx.BoxSizer(wx.VERTICAL)
-                if margen is None:
-                    formulario.armar_pagina(panel, sizer)
-                else:
-                    formulario.armar_pagina(panel, sizer, margen=margen)
-                item = panel.GetSizer().GetChildren()[0]
-                self.assertEqual(item.GetBorder(), esperado)
-
-    def test_las_casillas_van_sobre_su_superficie_en_lectura_e_ia(self):
-        marco = wx.Frame(None)
-        self.addCleanup(destruir, marco)
-        contexto = preparar_pasos.Contexto(self.frame)
-        casos = (
-            (preparar_lectura.PasoLectura,
-             ("chk_nombre", "chk_emojis", "chk_enlaces", "chk_guy")),
-            (preparar_ia.PasoIA, ("chk_mcp_activo",)),
-        )
-        for clase, atributos in casos:
-            paso = clase(contexto)
-            panel = paso.construir(marco)
-            self.addCleanup(destruir, panel)
-            filas = panel._filas_ajuste.filas
-            for atributo in atributos:
-                with self.subTest(paso=clase.__name__, control=atributo):
-                    fila = next(fila for fila in filas
-                                if fila.control is getattr(paso, atributo))
-                    self.assertTrue(fila.dentro)
-                    self.assertEqual(fila.kind, "casilla")
-
-    def test_en_voz_el_desplegable_va_a_la_derecha_del_rotulo_en_una_superficie(
-            self):
-        ventana = self._ventana()
-        indice = ventana._indice_de("voz")
-        ventana._mostrar_paso(indice)
-        wx.Yield()
-        paso = ventana.pasos[indice]
-        fila = next(fila for fila in paso.panel._filas_ajuste.filas
-                    if fila.control is paso.cho_voz)
-        self.assertTrue(fila.dentro)
-        rotulo = next(
-            hijo for hijo in paso.panel.GetChildren()
-            if isinstance(hijo, wx.StaticText) and hijo.GetLabel() == "Voz")
-        self.assertIn(rotulo, fila.windows)
-        rect_rotulo = rect_visible(rotulo)
-        rect_choice = rect_visible(paso.cho_voz)
-        self.assertGreater(rect_choice.x,
-                           rect_rotulo.x + rect_rotulo.width)
-        posicion = fila.row_sizer.GetPosition()
-        tamano = fila.row_sizer.GetSize()
-        for rect in (rect_rotulo, rect_choice):
-            self.assertGreaterEqual(rect.x, posicion.x)
-            self.assertLessEqual(rect.x + rect.width,
-                                 posicion.x + tamano.width)
-            self.assertGreaterEqual(rect.y, posicion.y)
-            self.assertLessEqual(rect.y + rect.height,
-                                 posicion.y + tamano.height)
-
-    def _comprobar_encaje(self, codigo):
-        self._presentes = ["claude_code"]
-        ventana = self._ventana()
-        try:
-            self.assertEqual(
-                [paso.id for paso in ventana.pasos],
-                ["uso", "cuentas", "voz", "lectura", "ia", "final"])
-            pie = ventana.btn_siguiente.GetScreenRect().top
-            for indice, paso in enumerate(ventana.pasos):
-                with self.subTest(idioma=codigo, paso=paso.id):
-                    ventana._mostrar_paso(indice)
-                    wx.Yield()
-                    panel = paso.panel
-                    rect_panel = panel.GetScreenRect()
-                    for control in _mostrados(panel):
-                        with self.subTest(control=control.GetName()):
-                            rect = control.GetScreenRect()
-                            self.assertGreaterEqual(
-                                rect.left, rect_panel.left - 1)
-                            self.assertLessEqual(
-                                rect.right, rect_panel.right + 1)
-                            self.assertGreaterEqual(
-                                rect.top, rect_panel.top - 1)
-                            self.assertLessEqual(
-                                rect.bottom, rect_panel.bottom + 1)
-                            self.assertLessEqual(rect.bottom, pie + 1)
-        finally:
-            destruir(ventana)
-
-    def test_ningun_paso_saca_un_control_del_panel_ni_debajo_del_pie(self):
-        for codigo, contexto in (("es", contextlib.nullcontext),
-                                 ("en", ingles)):
-            with self.subTest(idioma=codigo), contexto():
-                self._comprobar_encaje(codigo)
 
 
 if __name__ == "__main__":

@@ -32,8 +32,7 @@ VOCES = [
     "Voz española, español (España)",
 ]
 
-NOMBRE_CASILLA = (
-    "Permitir que una aplicación de IA de este equipo use Guyrapu")
+NOMBRE_CASILLA = "Permitir que una aplicación de IA use Guyrapu"
 ANUNCIO_IA = (
     "Paso 5 de 6. Conecta una aplicación de IA. Si le das permiso, puede "
     "manejar Guyrapu cuando se lo pidas.")
@@ -252,8 +251,7 @@ class TestPrepararIA(unittest.TestCase):
         casilla = self._casilla(paso)
         self.assertEqual(casilla.GetName(), NOMBRE_CASILLA)
         self.assertEqual(casilla.GetLabel(),
-                         "&Permitir que una aplicación de IA de este equipo "
-                         "use Guyrapu")
+                         "&Permitir que una aplicación de IA use Guyrapu")
         self.assertFalse(casilla.GetValue())
         self.assertIs(paso.primer_control(), casilla)
         self.assertEqual(wx.Window.FindFocus(), casilla)

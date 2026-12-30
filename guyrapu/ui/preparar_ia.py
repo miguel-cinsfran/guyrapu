@@ -15,7 +15,7 @@ FRASE = N_("Si le das permiso, puede manejar Guyrapu cuando se lo pidas.")
 AVISO_PERMISO = N_(
     "Se marcó el permiso para usar Guyrapu. Elige Siguiente para aplicarlo.")
 ETIQUETA_PERMISO = N_(
-    "&Permitir que una aplicación de IA de este equipo use Guyrapu")
+    "&Permitir que una aplicación de IA use Guyrapu")
 
 CONTROLES_IA = (
     ControlDeclarado("chk_mcp_activo", "mcp", "activo",

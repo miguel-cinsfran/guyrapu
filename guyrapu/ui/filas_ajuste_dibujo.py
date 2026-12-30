@@ -23,16 +23,45 @@ def _rect_fila(fila):
         max(r.y + r.height for r in rects) - min(r.y for r in rects))
 
 
-def _pintar_grupo(panel, gc, visibles, izquierda, derecha) -> None:
+def _filas_visibles(grupo):
+    return [fila for fila in grupo.filas if _rect_fila(fila) is not None]
+
+
+def rect_superficie(panel, estado, grupo):
+    """El rectángulo de la superficie de un grupo, en coordenadas del panel."""
+    d = panel.FromDIP
+    izquierda = d(estado.margen)
+    derecha = (panel.GetClientSize().width - d(estado.margen)
+               - reserva_actual(panel))
+    if derecha <= izquierda:
+        return None
+    cajas = []
+    for fila in _filas_visibles(grupo):
+        posicion = fila.row_sizer.GetPosition()
+        tamano = fila.row_sizer.GetSize()
+        cajas.append((posicion.y, posicion.y + tamano.height))
+    if not cajas:
+        return None
+    arriba = min(caja[0] for caja in cajas)
+    abajo = max(caja[1] for caja in cajas)
+    return wx.Rect(izquierda, arriba, derecha - izquierda, abajo - arriba)
+
+
+def _pintar_grupo(panel, gc, visibles, superficie) -> None:
+    if superficie is None:
+        return
     d = panel.FromDIP
     cajas = []
-    for fila, _rect in visibles:
+    for fila in visibles:
         posicion = fila.row_sizer.GetPosition()
         tamano = fila.row_sizer.GetSize()
         cajas.append((fila, posicion.y, posicion.y + tamano.height))
     if not cajas:
         return
-    arriba, abajo = cajas[0][1], cajas[-1][2]
+    izquierda = superficie.x
+    derecha = superficie.x + superficie.width
+    arriba = superficie.y
+    abajo = superficie.y + superficie.height
     lienzo.redondo(gc, izquierda, arriba, derecha - izquierda,
                    abajo - arriba, d(8), _T.field, _T.edge, d(1))
     gc.SetPen(wx.Pen(_T.edge, d(1)))
@@ -48,21 +77,17 @@ def _pintar_grupo(panel, gc, visibles, izquierda, derecha) -> None:
 
 
 def reserva_actual(panel) -> int:
+    if not isinstance(panel, wx.ScrolledWindow):
+        return 0
     nativa = panel.GetSize().width - panel.GetClientSize().width
     return max(0, wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X) - nativa)
 
 
 def pintar(panel, gc, estado) -> None:
-    d = panel.FromDIP
-    izquierda = d(MARGEN)
-    derecha = panel.GetClientSize().width - d(MARGEN) - reserva_actual(panel)
-    if derecha <= izquierda:
-        return
     for grupo in estado.grupos:
-        visibles = []
-        for fila in grupo.filas:
-            rect = _rect_fila(fila)
-            if rect is not None:
-                visibles.append((fila, rect))
+        superficie = rect_superficie(panel, estado, grupo)
+        if superficie is None:
+            continue
+        visibles = _filas_visibles(grupo)
         if visibles:
-            _pintar_grupo(panel, gc, visibles, izquierda, derecha)
+            _pintar_grupo(panel, gc, visibles, superficie)

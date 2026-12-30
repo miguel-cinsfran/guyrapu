@@ -38,14 +38,14 @@ ALTO_LISTA_VOCES = 150
 ALTO_MAXIMO = 728
 
 
-def armar_pagina(panel, contenido, *, margen=MARGEN):
-    """Pone el contenido con el margen pedido y se lo da a la página."""
+def armar_pagina(panel, contenido):
+    """Pone el contenido con el margen común y se lo da a la página."""
     from guyrapu.ui import filas_ajuste
     if filas_ajuste.activa(panel):
-        filas_ajuste.armar_pagina(panel, contenido, margen=margen)
+        filas_ajuste.armar_pagina(panel, contenido)
         return
     exterior = wx.BoxSizer(wx.VERTICAL)
-    exterior.Add(contenido, 1, wx.EXPAND | wx.ALL, margen)
+    exterior.Add(contenido, 1, wx.EXPAND | wx.ALL, MARGEN)
     panel.SetSizer(exterior)
 
 
@@ -155,11 +155,16 @@ def es_titulo_de_seccion(control) -> bool:
 
 def agregar_seccion(columna, panel, titulo):
     """Agrega el título de la sección y devuelve el sizer de sus controles."""
+    from guyrapu.ui import filas_ajuste
+    if not titulo and filas_ajuste.activa(panel):
+        filas_ajuste.marcar_ajena(panel, columna)
+        interior = wx.BoxSizer(wx.VERTICAL)
+        columna.Add(interior, 0, wx.EXPAND)
+        return interior
     rotulo = wx.StaticText(panel, label=titulo, name=titulo)
     setattr(rotulo, _MARCA_TITULO, True)
     tema._titulo(rotulo)
     interior = wx.BoxSizer(wx.VERTICAL)
-    from guyrapu.ui import filas_ajuste
     if filas_ajuste.activa(panel):
         return filas_ajuste.agregar_seccion(
             columna, panel, titulo, rotulo, interior)
