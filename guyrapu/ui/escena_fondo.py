@@ -130,11 +130,7 @@ def _instalar(dialogo):
     def lanzar():
         wx.CallAfter(terminado, trabajo())
 
-    try:
-        diagnostico.crear_hilo(lanzar, "InstalarComplemento").start()
-        progreso.ShowModal()
-    finally:
-        progreso.Destroy()
+    progreso.correr(lanzar, "InstalarComplemento")
     valor = resultado.get("valor")
     return bool(not isinstance(valor, Exception) and valor is not None
                 and valor.correcta and not valor.cancelada)

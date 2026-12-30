@@ -3,6 +3,7 @@
 """Pruebas de la ventana de espera común. Abren ventanas con wx."""
 
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -15,6 +16,48 @@ from guyrapu.ui.ventana_espera import VentanaEspera
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 TITULO = "Probando la conexión"
+TEXTO_FALLO = ("Ocurrió un error inesperado y no se pudo terminar. "
+               "Vuelve a intentarlo.")
+
+
+class VigilanteEspera:
+    """Cierra la espera cuando queda terminada con el foco en Cerrar o vence el plazo."""
+
+    def __init__(self, cuadro, plazo=5.0):
+        self.cuadro = cuadro
+        self.datos = {}
+        self._limite = time.monotonic() + plazo
+        self._timer = wx.Timer(cuadro)
+        cuadro.Bind(wx.EVT_TIMER, self._al_tiempo, self._timer)
+        self._timer.Start(50)
+
+    def _al_tiempo(self, _evento):
+        cuadro = self.cuadro
+        boton = cuadro._btn
+        foco = wx.Window.FindFocus()
+        listo = cuadro._terminada and (boton is None or foco is boton)
+        if not listo and time.monotonic() < self._limite:
+            return
+        self.datos.update({
+            "texto": cuadro.txt_estado.GetValue(),
+            "etiqueta": boton.GetLabel() if boton is not None else None,
+            "id_boton": boton.GetId() if boton is not None else None,
+            "foco_en_cerrar": boton is not None and foco is boton,
+        })
+        self._timer.Stop()
+        try:
+            if cuadro._terminada and boton is not None:
+                cuadro._al_boton(None)
+            else:
+                cuadro.EndModal(wx.ID_CANCEL)
+        except RuntimeError:
+            pass
+
+    def detener(self):
+        try:
+            self._timer.Stop()
+        except RuntimeError:
+            pass
 
 
 class _Evento:
@@ -113,6 +156,113 @@ class TestVentanaEspera(unittest.TestCase):
         cuadro._al_cerrar(evento)
         self.assertFalse(cuadro._espera._timer.IsRunning())
         self.assertTrue(evento.saltado)
+
+    def test_correr_ejecuta_el_trabajo_en_un_hilo_y_destruye_al_cerrar(self):
+        cuadro = VentanaEspera(None, _(TITULO), "Empezando.",
+                               threading.Event())
+        self.addCleanup(destruir, cuadro)
+        hilo = {}
+
+        def trabajo():
+            hilo["actual"] = threading.current_thread()
+            hilo["nombre"] = threading.current_thread().name
+            wx.CallAfter(cuadro.terminar, "La prueba terminó.")
+
+        vigilante = VigilanteEspera(cuadro)
+        try:
+            cuadro.correr(trabajo, "PruebaEspera")
+        finally:
+            vigilante.detener()
+        self.assertIsNot(hilo["actual"], threading.current_thread())
+        self.assertEqual(hilo["nombre"], "PruebaEspera")
+        self.assertEqual(vigilante.datos["texto"], "La prueba terminó.")
+        self.assertTrue(cuadro._destruida)
+
+    def test_un_trabajo_que_lanza_sin_cancelar_termina_como_error(self):
+        cuadro = VentanaEspera(None, _(TITULO), "Empezando.", None)
+        self.addCleanup(destruir, cuadro)
+        self.assertIsNone(cuadro._btn)
+
+        def trabajo():
+            raise RuntimeError("falla inesperada")
+
+        with mock.patch.object(ventana_espera, "anunciar") as anunciar, \
+                mock.patch.object(
+                    espera_sonora.sound_player, "reproducir") as sonar, \
+                mock.patch.object(threading, "excepthook"):
+            vigilante = VigilanteEspera(cuadro)
+            try:
+                cuadro.correr(trabajo, "PruebaFallaSinCancelar")
+            finally:
+                vigilante.detener()
+        self.assertEqual(vigilante.datos["texto"], TEXTO_FALLO)
+        self.assertEqual(vigilante.datos["etiqueta"], _("&Cerrar"))
+        self.assertEqual(vigilante.datos["id_boton"], wx.ID_CANCEL)
+        self.assertTrue(vigilante.datos["foco_en_cerrar"])
+        self.assertTrue(cuadro._destruida)
+        anunciar.assert_called_once_with(TEXTO_FALLO)
+        self.assertIn(mock.call("error"), sonar.call_args_list)
+
+    def test_un_trabajo_que_lanza_deja_el_fallo_en_el_registro_con_traza(self):
+        cuadro = VentanaEspera(None, _(TITULO), "Empezando.",
+                               threading.Event())
+        self.addCleanup(destruir, cuadro)
+        registrado = threading.Event()
+        capturas = []
+
+        def anotar(args):
+            capturas.append(args)
+            registrado.set()
+
+        def trabajo():
+            raise ValueError("falla con traza")
+
+        with mock.patch.object(threading, "excepthook", anotar), \
+                mock.patch.object(ventana_espera, "anunciar"), \
+                mock.patch.object(espera_sonora.sound_player, "reproducir"):
+            vigilante = VigilanteEspera(cuadro)
+            try:
+                cuadro.correr(trabajo, "PruebaFallaConRegistro")
+                self.assertTrue(registrado.wait(5))
+            finally:
+                vigilante.detener()
+        self.assertEqual(len(capturas), 1)
+        self.assertIs(capturas[0].exc_type, ValueError)
+        self.assertEqual(str(capturas[0].exc_value), "falla con traza")
+        self.assertIsNotNone(capturas[0].exc_traceback)
+
+    def test_un_fallo_despues_de_terminar_no_cambia_lo_dicho(self):
+        cuadro = VentanaEspera(None, _(TITULO), "Empezando.",
+                               threading.Event())
+        self.addCleanup(destruir, cuadro)
+
+        def trabajo():
+            wx.CallAfter(cuadro.terminar, "La prueba terminó.")
+            raise RuntimeError("tarde")
+
+        with mock.patch.object(ventana_espera, "anunciar") as anunciar, \
+                mock.patch.object(
+                    espera_sonora.sound_player, "reproducir") as sonar, \
+                mock.patch.object(threading, "excepthook"):
+            vigilante = VigilanteEspera(cuadro)
+            try:
+                cuadro.correr(trabajo, "PruebaFallaTardia")
+            finally:
+                vigilante.detener()
+        self.assertEqual(vigilante.datos["texto"], "La prueba terminó.")
+        self.assertNotIn(mock.call(TEXTO_FALLO), anunciar.call_args_list)
+        self.assertNotIn(mock.call("error"), sonar.call_args_list)
+
+    def test_un_fallo_cuando_la_ventana_ya_no_existe_no_hace_nada(self):
+        cuadro = VentanaEspera(None, _(TITULO), "", threading.Event())
+        cuadro.Destroy()
+        wx.Yield()
+        with mock.patch.object(ventana_espera, "anunciar") as anunciar, \
+                mock.patch.object(
+                    espera_sonora.sound_player, "reproducir") as sonar:
+            cuadro._fallo_inesperado()
+        anunciar.assert_not_called()
+        sonar.assert_not_called()
 
 
 class TestGeometria(unittest.TestCase):

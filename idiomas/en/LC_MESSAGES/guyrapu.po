@@ -22931,3 +22931,9 @@ msgstr "Poll started: {pregunta}."
 msgid "Conecta un directo o empieza un ensayo para iniciar una encuesta."
 msgstr "Connect a live stream or start a rehearsal to start a poll."
 
+#: guyrapu/ui/ventana_espera.py
+msgid "Ocurrió un error inesperado y no se pudo terminar. Vuelve a intentarlo."
+msgstr ""
+"An unexpected error occurred and the operation could not be completed. Try "
+"again."
+

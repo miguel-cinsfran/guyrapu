@@ -101,11 +101,9 @@ def empezar(paquetes, accion, crear_espera, poner_espera, al_progreso,
         texto, sonido = texto_final(
             cantidad, correctas, fallidos, cancelada, accion, nombre)
         wx.CallAfter(al_terminar, texto, sonido)
-    diagnostico.crear_hilo(trabajar, titulo_).start()
     try:
-        espera.ShowModal()
+        espera.correr(trabajar, titulo_)
     finally:
-        espera.Destroy()
         poner_espera(None)
 
 def aviso_porcentaje(espera, ultimo, porcentaje, nombre):

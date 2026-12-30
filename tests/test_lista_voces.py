@@ -179,6 +179,13 @@ class EsperaLenta:
         self.fin = fin
         self.estados = []
 
+    def correr(self, trabajo, nombre):
+        try:
+            diagnostico.crear_hilo(trabajo, nombre).start()
+            self.ShowModal()
+        finally:
+            self.Destroy()
+
     def ShowModal(self):
         self.fin.wait(5)
         return "fin"

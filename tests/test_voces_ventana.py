@@ -142,6 +142,13 @@ class EsperaFalsa:
         self.destruida = False
         EsperaFalsa.instancias.append(self)
 
+    def correr(self, trabajo, nombre):
+        try:
+            voces_ventana.diagnostico.crear_hilo(trabajo, nombre).start()
+            self.ShowModal()
+        finally:
+            self.Destroy()
+
     def ShowModal(self):
         return wx.ID_CANCEL
 

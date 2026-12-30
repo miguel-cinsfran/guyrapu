@@ -92,12 +92,10 @@ def _esperar(padre, preparada, clave, al_listo) -> None:
             return
         wx.CallAfter(terminar, respuesta)
 
-    diagnostico.crear_hilo(enviar, "DescripcionMedioIA").start()
     try:
-        espera.ShowModal()
+        espera.correr(enviar, "DescripcionMedioIA")
     finally:
         temporizador.Stop()
-        espera.Destroy()
     valor = resultado.get("valor")
     if parada.is_set() or valor is None:
         return

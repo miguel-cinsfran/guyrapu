@@ -12,7 +12,7 @@ import threading
 
 import wx
 
-from guyrapu.core import (diagnostico, esperas, naturales_catalogo,
+from guyrapu.core import (esperas, naturales_catalogo,
                           naturales_registro, naturales_windows,
                           ventana_al_frente, voces_disponibles)
 from guyrapu.core.idioma import N_, _
@@ -161,11 +161,9 @@ def instalar(padre, entradas, crear_espera, poner_espera, al_progreso,
             voces, parada, espera, al_preparar, al_progreso, al_terminar,
             resultado)
 
-    diagnostico.crear_hilo(trabajar, titulo).start()
     try:
-        espera.ShowModal()
+        espera.correr(trabajar, titulo)
     finally:
-        espera.Destroy()
         poner_espera(None)
     salida = resultado[0] if resultado else None
     if salida is not None and salida.correcta:
@@ -198,11 +196,9 @@ def eliminar(padre, entradas, indice, anunciar, error, al_cambiar):
     def trabajar():
         _quitar_en_hilo(voces, padre._terminar_instalacion, resultado)
 
-    diagnostico.crear_hilo(trabajar, titulo).start()
     try:
-        espera.ShowModal()
+        espera.correr(trabajar, titulo)
     finally:
-        espera.Destroy()
         padre._poner_espera(None)
     salida = resultado[0] if resultado else None
     if salida is None or not salida.correcta:

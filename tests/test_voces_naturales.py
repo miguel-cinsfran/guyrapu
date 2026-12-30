@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Voces naturales de Windows en Administrar voces, con ventanas reales."""
 
+import threading
 import unittest
 from unittest import mock
 
@@ -9,8 +10,12 @@ import wx
 
 from guyrapu.core import idioma, naturales_catalogo, naturales_registro
 from guyrapu.core import naturales_windows, ventana_al_frente
-from guyrapu.ui import gui, voces_ventana
+from guyrapu.core import voces_disponibles, voces_naturales_fichas
+from guyrapu.ui import confirmar, espera_sonora, gui, ventana_espera
+from guyrapu.ui import voces_naturales, voces_ventana
+from guyrapu.ui.ventana_espera import VentanaEspera
 from guyrapu.voice import motores
+from tests.test_ventana_espera import TEXTO_FALLO, VigilanteEspera
 from tests.test_voces_ventana import (
     EsperaFalsa, HiloInmediato, _Instalados, _catalogo)
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -36,6 +41,36 @@ TEXTO_USO = (
 
 def _resultado(correcta, frase, motivo):
     return naturales_windows.Resultado(correcta, frase, motivo)
+
+
+def _entrada_natural(instalada):
+    fichas = voces_naturales_fichas.fichas()
+    dalia = next(ficha for ficha in fichas
+                 if ficha["nombre"] == DALIA.nombre)
+    return voces_disponibles.reunir(
+        [dalia], [dalia] if instalada else [])[0]
+
+
+class _PadreEliminar:
+
+    def __init__(self, prueba):
+        self._prueba = prueba
+        self.esperas = []
+        self.puestas = []
+
+    def _crear_espera(self, titulo, texto, parada):
+        espera = VentanaEspera(None, titulo, texto, parada=parada)
+        self._prueba.addCleanup(destruir, espera)
+        vigilante = VigilanteEspera(espera)
+        self._prueba.addCleanup(vigilante.detener)
+        self.esperas.append((espera, vigilante))
+        return espera
+
+    def _poner_espera(self, espera):
+        self.puestas.append(espera)
+
+    def _terminar_instalacion(self, texto, sonido):
+        pass
 
 
 class MarcoFalso(wx.Frame):
@@ -409,6 +444,102 @@ class TestEliminar(BaseNaturales):
         self.quitar.assert_called_once_with([DALIA, ELVIRA])
         self.assertEqual(EsperaFalsa.instancias[-1].final,
                          "Las voces naturales se eliminaron.")
+
+
+class TestFalloInesperado(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        idioma.instalar("es")
+        self.addCleanup(idioma._reiniciar)
+
+    def _parchear(self, objeto, atributo, valor):
+        parche = mock.patch.object(objeto, atributo, valor)
+        parche.start()
+        self.addCleanup(parche.stop)
+        return valor
+
+    def _espiar_correr(self, nombres):
+        original = VentanaEspera.correr
+
+        def correr(ventana, trabajo, nombre):
+            nombres.append(nombre)
+            return original(ventana, trabajo, nombre)
+
+        self._parchear(VentanaEspera, "correr", correr)
+
+    def _preparar_espera(self):
+        self._parchear(
+            ventana_espera, "anunciar", mock.Mock())
+        self.sonar = self._parchear(
+            espera_sonora.sound_player, "reproducir", mock.Mock())
+        self._parchear(threading, "excepthook", mock.Mock())
+
+    def test_p4_instalar_con_fallo_inesperado_avisa_y_cierra(self):
+        self._preparar_espera()
+        self._parchear(confirmar, "preguntar", mock.Mock(return_value=True))
+        self._parchear(
+            naturales_registro, "adaptador_registrado",
+            mock.Mock(return_value=None))
+        self._parchear(
+            naturales_windows, "instalar",
+            mock.Mock(side_effect=RuntimeError("falla inesperada")))
+        nombres = []
+        self._espiar_correr(nombres)
+        esperas = []
+        puestas = []
+        finales = []
+
+        def crear_espera(titulo, texto, parada):
+            espera = VentanaEspera(None, titulo, texto, parada=parada)
+            self.addCleanup(destruir, espera)
+            vigilante = VigilanteEspera(espera)
+            self.addCleanup(vigilante.detener)
+            esperas.append((espera, vigilante))
+            return espera
+
+        resultado = voces_naturales.instalar(
+            None, [_entrada_natural(instalada=False)], crear_espera,
+            puestas.append, lambda *_args: None, lambda: None,
+            lambda texto, sonido: finales.append((texto, sonido)))
+        espera, vigilante = esperas[0]
+        self.assertIsNone(resultado)
+        self.assertEqual(nombres, ["Instalar voces naturales"])
+        self.assertEqual(finales, [])
+        self.assertIsNone(puestas[-1])
+        self.assertTrue(espera._destruida)
+        self.assertEqual(vigilante.datos["texto"], TEXTO_FALLO)
+        self.assertEqual(vigilante.datos["etiqueta"], "&Cerrar")
+        self.assertTrue(vigilante.datos["foco_en_cerrar"])
+        ventana_espera.anunciar.assert_called_once_with(TEXTO_FALLO)
+        self.assertIn(mock.call("error"), self.sonar.call_args_list)
+
+    def test_p4_eliminar_sin_cancelar_con_fallo_inesperado_avisa_y_cierra(
+            self):
+        self._preparar_espera()
+        self._parchear(confirmar, "preguntar", mock.Mock(return_value=True))
+        self._parchear(
+            naturales_windows, "quitar",
+            mock.Mock(side_effect=RuntimeError("falla inesperada")))
+        nombres = []
+        self._espiar_correr(nombres)
+        padre = _PadreEliminar(self)
+        cambios = mock.Mock()
+        resultado = voces_naturales.eliminar(
+            padre, [_entrada_natural(instalada=True)], 0, mock.Mock(),
+            mock.Mock(), cambios)
+        espera, vigilante = padre.esperas[0]
+        self.assertFalse(resultado)
+        self.assertEqual(nombres, ["Eliminar voces naturales"])
+        self.assertIsNone(espera._parada)
+        cambios.assert_not_called()
+        self.assertIsNone(padre.puestas[-1])
+        self.assertTrue(espera._destruida)
+        self.assertEqual(vigilante.datos["texto"], TEXTO_FALLO)
+        self.assertEqual(vigilante.datos["etiqueta"], "&Cerrar")
+        self.assertTrue(vigilante.datos["foco_en_cerrar"])
+        ventana_espera.anunciar.assert_called_once_with(TEXTO_FALLO)
+        self.assertIn(mock.call("error"), self.sonar.call_args_list)
 
 
 class TestCambioDeVocesEnLaVentana(BaseNaturales):

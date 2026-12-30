@@ -68,6 +68,13 @@ class _EsperaFalsa:
         self.texto = texto
         self.parada = parada
 
+    def correr(self, trabajo, nombre):
+        try:
+            voces_ventana.diagnostico.crear_hilo(trabajo, nombre).start()
+            self.ShowModal()
+        finally:
+            self.Destroy()
+
     def ShowModal(self):
         return wx.ID_CANCEL
 

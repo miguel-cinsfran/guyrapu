@@ -8,6 +8,7 @@ se ejecuta de verdad. Con ventana.
 
 import base64
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,6 +19,7 @@ import wx
 from guyrapu.ai import consulta, protocolos
 from guyrapu.ui import confirmar, medio_cuadro
 from guyrapu.ui import medio_descripcion_ia as modulo
+from guyrapu.ui.ventana_espera import VentanaEspera
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -53,6 +55,13 @@ class EsperaFalsa:
 
     def Bind(self, _tipo, _manejador, id=None):
         self.cancelar = _manejador
+
+    def correr(self, trabajo, nombre):
+        try:
+            modulo.diagnostico.crear_hilo(trabajo, nombre).start()
+            self.ShowModal()
+        finally:
+            self.Destroy()
 
     def ShowModal(self):
         return self.resultado
@@ -249,6 +258,48 @@ class TestCuadro(BaseVentana):
         self.assertEqual(cuadro.txt_descripcion.GetValue(), "Vieja")
         self.assertIs(confirmacion.call_args.args[0], cuadro)
         self.assertEqual(confirmacion.call_args.args[2], "Google Gemini")
+
+
+class TestFalloInesperado(BaseVentana):
+
+    def test_p4_describir_con_fallo_inesperado_conserva_su_mensaje_y_cierra(
+            self):
+        ruta = self._archivo("logo.png", PNG)
+        self._parchear(modulo.consulta_lista.ajustes_ia, "leer", mock.Mock(
+            return_value=_ajustes()))
+        self._parchear(modulo.consulta_lista.claves, "leer",
+                       mock.Mock(return_value="clave"))
+        self._parchear(modulo.consulta_lista.catalogo, "cargar",
+                       mock.Mock(return_value={}))
+        self._parchear(modulo.consulta, "preparar", mock.Mock(
+            return_value=consulta.Preparada(object(), "pregunta", 60)))
+        self._parchear(modulo.consulta_lista.proveedores, "por_id", mock.Mock(
+            return_value=SimpleNamespace(nombre="Google Gemini")))
+        self._parchear(modulo.ia_privacidad, "confirmar",
+                       mock.Mock(return_value=True))
+        self._parchear(
+            modulo.envio_ia, "enviar",
+            mock.Mock(side_effect=protocolos.ErrorIA(protocolos.SIN_RED)))
+        reproduccion = self._parchear(modulo, "reproducir", mock.Mock())
+        self._parchear(medio_cuadro, "anunciar", mock.Mock())
+        self._parchear(threading, "excepthook", mock.Mock())
+        nombres = []
+        original = VentanaEspera.correr
+
+        def correr(ventana, trabajo, nombre):
+            nombres.append(nombre)
+            return original(ventana, trabajo, nombre)
+
+        self._parchear(VentanaEspera, "correr", correr)
+        cuadro = self._cuadro(ruta=ruta)
+        with mock.patch.object(confirmar, "avisar") as avisar:
+            cuadro._describir(None)
+        self.assertEqual(nombres, ["DescripcionMedioIA"])
+        self.assertEqual(avisar.call_args.args[1], TEXTO_SIN_RED)
+        self.assertEqual(avisar.call_args.kwargs["icono"],
+                         confirmar.ICON_ERROR)
+        self.assertEqual(cuadro.txt_descripcion.GetValue(), "Vieja")
+        self.assertIn(mock.call("ia_error"), reproduccion.call_args_list)
 
 
 if __name__ == "__main__":

@@ -4,14 +4,15 @@
 
 Su única razón para cambiar es cómo se ve y se oye una espera: el estado en
 un campo de texto que se puede leer, Cancelar mientras trabaja y el sonido
-«espera» cada dos segundos. Desde el hilo de trabajo se llama solo a través
-de `wx.CallAfter`, como los cuadros que reemplaza.
+«espera» cada dos segundos. Corre el trabajo en su hilo y, desde ahí, se
+llama a la ventana solo a través de `wx.CallAfter`.
 """
 
 from __future__ import annotations
 
 import wx
 
+from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
 from guyrapu.ui import formulario, paleta
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
@@ -28,6 +29,7 @@ class VentanaEspera(wx.Dialog):
         super().__init__(padre, title=titulo, name="VentanaEspera")
         self._parada = parada
         self._terminada = False
+        self._destruida = False
         self._btn = None
         self._crear_controles(titulo, texto_inicial)
         paleta.pintar_ventana(self)
@@ -50,6 +52,9 @@ class VentanaEspera(wx.Dialog):
         self.txt_estado.SetFocus()
 
     def _armar(self):
+        for sizer in (self._panel.GetSizer(), self.GetSizer()):
+            if sizer is not None:
+                sizer.Clear(delete_windows=False)
         caja = wx.BoxSizer(wx.VERTICAL)
         formulario.agregar_fila(caja, None, self.txt_estado)
         if self._btn is not None:
@@ -62,6 +67,33 @@ class VentanaEspera(wx.Dialog):
         nombre_accesible(control, control.GetName())
         control.Bind(wx.EVT_BUTTON, self._al_boton)
         return control
+
+    def correr(self, trabajo, nombre):
+        def ejecutar():
+            try:
+                trabajo()
+            except Exception:
+                try:
+                    wx.CallAfter(self._fallo_inesperado)
+                except RuntimeError:
+                    pass
+                raise
+        try:
+            diagnostico.crear_hilo(ejecutar, nombre).start()
+            self.ShowModal()
+        finally:
+            self._destruida = True
+            self.Destroy()
+
+    def _fallo_inesperado(self):
+        if self._terminada or self._destruida or not self:
+            return
+        try:
+            self.terminar(_(
+                "Ocurrió un error inesperado y no se pudo terminar. Vuelve "
+                "a intentarlo."), error=True)
+        except RuntimeError:
+            pass
 
     def estado(self, texto):
         self.txt_estado.SetValue(texto)
@@ -92,7 +124,10 @@ class VentanaEspera(wx.Dialog):
     def _poner_cerrar(self):
         if self._btn is None:
             self._btn = self._crear_boton(_("&Cerrar"))
+            self._btn.Show()
             self._armar()
+            self._panel.Layout()
+            self.Layout()
         else:
             self._btn.SetLabel(_("&Cerrar"))
             nombre_accesible(self._btn, nombre_de_etiqueta(_("&Cerrar")))
@@ -100,9 +135,11 @@ class VentanaEspera(wx.Dialog):
         self._btn.SetFocus()
 
     def _al_cerrar(self, evento):
+        self._destruida = True
         self._espera.detener()
         evento.Skip()
 
     def _al_destruir(self, evento):
+        self._destruida = True
         self._espera.detener()
         evento.Skip()

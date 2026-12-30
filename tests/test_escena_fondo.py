@@ -10,9 +10,12 @@ from unittest import mock
 
 import wx
 
+from guyrapu.core import idioma
 from guyrapu.obs import fondo_opciones
 from guyrapu.obs.fondo_camara import Estado
 from guyrapu.ui import escena_fondo, escena_fondo_dialogo
+from guyrapu.ui import espera_sonora, ventana_espera
+from guyrapu.ui.ventana_espera import VentanaEspera
 from tests.letras_acceso import letras_repetidas
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -302,6 +305,37 @@ class TestEscenaFondo(unittest.TestCase):
             escena_fondo.abrir(pagina, _Fila())
         aplicar.assert_not_called()
         self.assertGreaterEqual(pagina.lst_fuentes.foco, 1)
+
+
+class TestInstalarComplemento(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        idioma.instalar("es")
+        self.addCleanup(idioma._reiniciar)
+
+    def test_p4_instalar_con_fallo_inesperado_conserva_su_mensaje_y_cierra(
+            self):
+        nombres = []
+        original = VentanaEspera.correr
+
+        def correr(ventana, trabajo, nombre):
+            nombres.append(nombre)
+            return original(ventana, trabajo, nombre)
+
+        with mock.patch.object(
+                escena_fondo.complemento_fondo, "instalar",
+                mock.Mock(side_effect=RuntimeError("falla inesperada"))), \
+                mock.patch.object(VentanaEspera, "correr", correr), \
+                mock.patch.object(ventana_espera, "anunciar") as anunciar, \
+                mock.patch.object(
+                    espera_sonora.sound_player, "reproducir") as sonar:
+            resultado = escena_fondo._instalar(None)
+        self.assertFalse(resultado)
+        self.assertEqual(nombres, ["InstalarComplemento"])
+        self.assertEqual(anunciar.call_args_list,
+                         [mock.call("No se pudo instalar el complemento.")])
+        self.assertIn(mock.call("error"), sonar.call_args_list)
 
 
 if __name__ == "__main__":
