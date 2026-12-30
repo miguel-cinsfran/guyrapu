@@ -12,7 +12,7 @@ import time
 
 import wx
 
-from guyrapu.ui import tema
+from guyrapu.ui import tema, temporizador
 from guyrapu.ui.skin import movimiento
 
 DURACION_MS = 600
@@ -22,9 +22,7 @@ MAXIMO_ENCENDIDAS = 4
 
 
 def _temporizador(lista, manejador):
-    timer = wx.Timer(lista)
-    lista.Bind(wx.EVT_TIMER, manejador, timer)
-    return timer
+    return temporizador.repetido(lista, manejador)
 
 
 def _rect_de_fila(lista, indice):

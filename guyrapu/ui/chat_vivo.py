@@ -29,7 +29,7 @@ from guyrapu.core.config import (
 from guyrapu.translation import idiomas
 from guyrapu.ui import (
     comandos_clips, comandos_en_vivo, disparadores_en_vivo, fila_chat,
-    metas_en_vivo,
+    metas_en_vivo, temporizador,
 )
 from guyrapu.ui.accesibilidad import anunciar_con_sonido
 from guyrapu.ui.chat_vacio import poner_linea_vacia, sacar_linea_vacia
@@ -110,7 +110,8 @@ class ControladorChat:
         # (mensajes cada menos de MS_VOLCADO_CHAT) reiniciar pospondría el
         # volcado indefinidamente y no aparecería nada hasta una pausa.
         if self._timer is None:
-            self._timer = wx.CallLater(MS_VOLCADO_CHAT, self.volcar)
+            self._timer = temporizador.una_vez(
+                self.lista, MS_VOLCADO_CHAT, self.volcar)
 
     def _terminar_informe(self, frame, registro, informe) -> None:
         general = (informe_ensayo.MOTIVO_EVENTO if registro.tipo != TIPO_TEXTO

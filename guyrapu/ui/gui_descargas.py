@@ -42,7 +42,7 @@ from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.buscador_acciones import anunciar_agregados
 from guyrapu.ui.descargas_acciones import ofrecer_carpeta
 from guyrapu.ui.gui import anunciar
-from guyrapu.ui import ayuda_manual, confirmar, formulario, paleta
+from guyrapu.ui import ayuda_manual, confirmar, formulario, paleta, temporizador
 from guyrapu.ui.accesibilidad import enlazar_anuncio_de_pestana
 from guyrapu.voice import sound_player as _snd
 
@@ -188,10 +188,9 @@ class GestorDescargasDialog(wx.Dialog):
         self.Bind(wx.EVT_CLOSE, self._on_cerrar)
         # Las filas repobladas al reabrir no tienen callbacks (eran cierres del
         # diálogo anterior): un temporizador vuelca el estado del gestor.
-        self._temporizador = wx.Timer(self)
-        self.Bind(wx.EVT_TIMER, self._on_refresco, self._temporizador)
-        self.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
+        self._temporizador = temporizador.repetido(self, self._on_refresco)
         self._temporizador.Start(INTERVALO_REFRESCO_MS)
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
         _dialogo_activo = self
         if url_inicial:
             self.pagina_buscador.fijar_texto(url_inicial)
@@ -343,7 +342,7 @@ class GestorDescargasDialog(wx.Dialog):
         if callback is not None:
             wx.CallAfter(callback, url)
 
-    def _on_refresco(self, _event) -> None:
+    def _on_refresco(self, _event=None) -> None:
         if not self or not self._alive or not self.pagina_descargas.lista:
             return
         self.pagina_descargas.refrescar()
@@ -361,17 +360,20 @@ class GestorDescargasDialog(wx.Dialog):
         # Al destruirse el cuadro, wx ya no lo reconoce como el mismo objeto.
         if not self or event.GetEventObject() is self:
             self._alive = False
-            self._soltar()
+            self._olvidar_dialogo()
         event.Skip()
 
-    def _soltar(self) -> None:
+    def _olvidar_dialogo(self) -> None:
         global _dialogo_activo
+        if _dialogo_activo is self:
+            _dialogo_activo = None
+
+    def _soltar(self) -> None:
         try:
             self._temporizador.Stop()
         except Exception as error:
             logger.debug("no se pudo detener el temporizador: %s", error)
-        if _dialogo_activo is self:
-            _dialogo_activo = None
+        self._olvidar_dialogo()
 
 
 def abrir(parent, url_inicial=None, abrir_en_app=None, musica=None) -> bool:

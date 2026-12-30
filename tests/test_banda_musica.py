@@ -277,9 +277,6 @@ class TestBandaMusicaReal(unittest.TestCase):
     def test_p4_el_reloj_corre_solo_si_suena_y_la_ventana_esta_a_la_vista(
             self):
         marco, banda, control = self._crear(_estado(), mostrar=False)
-        timers = [valor for valor in vars(banda).values()
-                  if isinstance(valor, wx.Timer)]
-        self.assertEqual(len(timers), 1)
         self.assertFalse(banda._timer.IsRunning())
         marco.Show()
         wx.Yield()
@@ -305,8 +302,8 @@ class TestBandaMusicaReal(unittest.TestCase):
     def test_p4_el_reloj_se_detiene_al_cerrar(self):
         marco, banda, _control = self._crear(_estado(), mostrar=True)
         self.assertTrue(banda._timer.IsRunning())
-        evento = mock.Mock()
-        banda._al_destruir(evento)
+        banda.Destroy()
+        wx.SafeYield()
         self.assertFalse(banda._timer.IsRunning())
 
     def test_p2_el_foco_se_queda_en_el_mando_al_cambiar_la_cancion(self):

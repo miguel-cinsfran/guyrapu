@@ -185,8 +185,8 @@ class TestFranjaEstado(unittest.TestCase):
         transmision = {"outputActive": True, "outputDuration": 30}
         franja.mostrar(_estado(transmision=transmision), transmision, True)
         self.assertTrue(franja._timer.IsRunning())
-        evento = mock.Mock()
-        franja._al_destruir(evento)
+        franja.Destroy()
+        wx.SafeYield()
         self.assertFalse(franja._timer.IsRunning())
 
 

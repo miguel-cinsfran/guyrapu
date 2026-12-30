@@ -62,7 +62,7 @@ class _Boton:
 
 
 class _Temporizador:
-    def __init__(self, _duenio):
+    def __init__(self, _duenio=None):
         self.corriendo = False
         self.intervalo = 0
 

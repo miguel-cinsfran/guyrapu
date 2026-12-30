@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Pruebas del encendido temporal de las filas del chat, sin ventanas."""
+"""Pruebas del encendido temporal de las filas del chat, salvo la lista real de wx."""
 
 import unittest
 from types import SimpleNamespace
@@ -10,6 +10,14 @@ from guyrapu.core.config import TIPO_TEXTO
 from guyrapu.ui import tema
 from guyrapu.ui.lista_chat import MensajeChat
 from guyrapu.ui.skin import encendido, movimiento
+
+try:
+    import wx
+    from tests.ventanas_prueba import app_de_prueba, destruir
+    _HAY_WX = True
+except Exception:
+    wx = None
+    _HAY_WX = False
 
 
 class _Tamano:
@@ -264,6 +272,27 @@ class TestEncendido(unittest.TestCase):
         evento.Skip.assert_called_once_with()
         self.assertFalse(timer.IsRunning())
         self.assertFalse(enc.encender(clave))
+
+
+@unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
+class TestEncendidoConListaReal(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def test_destruir_la_lista_cierra_y_encender_no_arranca_nada(self):
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        lista = wx.ListBox(marco)
+        clave = _mensaje()
+        enc = encendido.Encendido(lista, lambda indice: clave)
+        lista.Destroy()
+        wx.SafeYield()
+        with mock.patch.object(movimiento, "activo", return_value=True), \
+                mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            self.assertFalse(enc.encender(clave))
+        self.assertTrue(enc._cerrado)
+        self.assertIsNone(enc._timer)
 
 
 if __name__ == "__main__":

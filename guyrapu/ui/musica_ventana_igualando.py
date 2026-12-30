@@ -23,7 +23,7 @@ from guyrapu.core.idioma import _
 from guyrapu.music import anuncios
 from guyrapu.music import pregunta_igualar
 from guyrapu.music import sonoridad
-from guyrapu.ui import confirmar
+from guyrapu.ui import confirmar, temporizador
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.tema import _T, _pintar
 from guyrapu.voice import sound_player as _snd
@@ -55,11 +55,9 @@ class IgualandoVentanaMusica:
         self.gauge_igualando.Hide()
         self._igualando_midiendo = False
         self._preguntado_igualar = False
-        self._temporizador_igualando = wx.Timer(self)
-        self.Bind(wx.EVT_TIMER, self._tic_igualando,
-                  self._temporizador_igualando)
+        self._temporizador_igualando = temporizador.repetido(
+            self, self._tic_igualando)
         self._temporizador_igualando.Start(1000)
-        self.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir_igualando)
 
     def _fila_igualando(self, panel):
         """La fila horizontal con el campo y la barra, para el sizer.
@@ -239,19 +237,13 @@ class IgualandoVentanaMusica:
         self.gauge_igualando.Hide()
         self._panel.Layout()
 
-    def _al_destruir_igualando(self, evento) -> None:
-        # Al destruirse el cuadro, wx ya no lo reconoce como el mismo objeto.
-        if not self or evento.GetEventObject() is self:
-            self._parar_igualando()
-        evento.Skip()
-
     def _parar_igualando(self) -> None:
         """Para el temporizador del progreso. Nunca lanza."""
-        temporizador = getattr(self, "_temporizador_igualando", None)
-        if temporizador is None:
+        reloj = getattr(self, "_temporizador_igualando", None)
+        if reloj is None:
             return
         try:
-            temporizador.Stop()
+            reloj.Stop()
         except Exception as exc:
             logger.debug("No se pudo parar el progreso de la igualación: %s",
                          exc)

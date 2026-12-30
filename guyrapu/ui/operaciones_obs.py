@@ -9,6 +9,7 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
 from guyrapu.obs import obs_cliente
+from guyrapu.ui import temporizador
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
 
@@ -29,9 +30,8 @@ class OperacionesObs:
         self._conectado = conectado or (lambda: True)
         self.cerrando = False
         self.en_vuelo = False
-        self._temporizador_consulta = wx.Timer(ventana)
-        ventana.Bind(wx.EVT_TIMER, self._anunciar_consulta,
-                     self._temporizador_consulta)
+        self._ventana = ventana
+        self._temporizador_consulta = None
         ventana.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
 
     def motivo_para_no_correr(self, necesita_conexion=True):
@@ -56,7 +56,9 @@ class OperacionesObs:
 
     def en_hilo(self, funcion, al_terminar=None):
         self.en_vuelo = True
-        self._temporizador_consulta.StartOnce(400)
+        self._detener_aviso()
+        self._temporizador_consulta = temporizador.una_vez(
+            self._ventana, 400, self._anunciar_consulta)
         def ejecutar():
             try:
                 resultado = funcion()
@@ -73,7 +75,7 @@ class OperacionesObs:
         diagnostico.crear_hilo(ejecutar, "TransmisionOBS").start()
 
     def _terminar(self, resultado, al_terminar):
-        self._temporizador_consulta.Stop()
+        self._detener_aviso()
         self.en_vuelo = False
         if self.cerrando:
             return
@@ -83,7 +85,7 @@ class OperacionesObs:
             al_terminar(resultado)
 
     def fallo(self, mensaje):
-        self._temporizador_consulta.Stop()
+        self._detener_aviso()
         self.en_vuelo = False
         if self.cerrando:
             return
@@ -94,9 +96,13 @@ class OperacionesObs:
 
     def cerrar(self):
         self.cerrando = True
-        self._temporizador_consulta.Stop()
+        self._detener_aviso()
 
-    def _anunciar_consulta(self, event):
+    def _detener_aviso(self) -> None:
+        if self._temporizador_consulta is not None:
+            self._temporizador_consulta.Stop()
+
+    def _anunciar_consulta(self, event=None):
         if self.en_vuelo and not self.cerrando:
             # Puede repetirse mientras espera la operación y no debe interrumpir.
             anunciar(_("Consultando OBS"), False)
@@ -105,5 +111,4 @@ class OperacionesObs:
         # Un hilo puede aterrizar después del Destroy; sin esta marca tocaba
         # controles ya muertos y wx levantaba RuntimeError.
         self.cerrando = True
-        self._temporizador_consulta.Stop()
         event.Skip()

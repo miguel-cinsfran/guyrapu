@@ -23,7 +23,7 @@ from guyrapu.ai import ventana_ia
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import confirmar as confirmaciones
-from guyrapu.ui import ia_privacidad
+from guyrapu.ui import ia_privacidad, temporizador
 from guyrapu.ui.ventana_espera import VentanaEspera
 from guyrapu.voice.sound_player import reproducir
 
@@ -68,13 +68,12 @@ def _esperar(padre, preparada, clave, al_listo) -> None:
                            parada=parada)
     resultado = {}
 
-    def revisar(_evento):
+    def revisar():
         if parada.is_set():
             espera.EndModal(wx.ID_CANCEL)
 
-    temporizador = wx.Timer(espera)
-    espera.Bind(wx.EVT_TIMER, revisar, temporizador)
-    temporizador.Start(INTERVALO_CANCELACION_MS)
+    reloj = temporizador.repetido(espera, revisar)
+    reloj.Start(INTERVALO_CANCELACION_MS)
 
     def terminar(valor):
         resultado["valor"] = valor
@@ -95,7 +94,7 @@ def _esperar(padre, preparada, clave, al_listo) -> None:
     try:
         espera.correr(enviar, "DescripcionMedioIA")
     finally:
-        temporizador.Stop()
+        reloj.Stop()
     valor = resultado.get("valor")
     if parada.is_set() or valor is None:
         return

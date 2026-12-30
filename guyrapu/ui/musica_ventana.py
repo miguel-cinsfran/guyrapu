@@ -21,7 +21,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios, vista
 from guyrapu.ui import (ayuda_manual, botonera, formulario, menu_lista,
                         musica_filtros, musica_regiones, musica_teclas,
-                        tecla_escape)
+                        tecla_escape, temporizador)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.banda_musica import BandaMusica
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
@@ -313,7 +313,7 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
     def _al_filtrar(self, evento):
         self._aplicar_filtro()
         self._cancelar_temporizador()
-        self._temporizador = wx.CallLater(700, self._avisar_coincidencias)
+        self._temporizador = temporizador.una_vez(self, 700, self._avisar_coincidencias)
         evento.Skip()
 
     def _avisar_coincidencias(self, siempre=False):
@@ -322,7 +322,7 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
 
     def _programar_aviso_coincidencias(self):
         self._cancelar_temporizador()
-        self._temporizador = wx.CallLater(700, self._avisar_coincidencias, True)
+        self._temporizador = temporizador.una_vez(self, 700, self._avisar_coincidencias, True)
 
     def _recordar_filtros(self, visibles, artista, orden):
         self._control.recordar_filtros(visibles, artista, orden)

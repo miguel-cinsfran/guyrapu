@@ -166,13 +166,13 @@ class TestConsultaRapida(unittest.TestCase):
         self.m_anunciar.assert_called_once_with("Se ve bien.")
         instancia = self._instancia()
         self.assertEqual(
-            instancia._avisos._temporizador.inicios,
+            instancia._avisos._temporizador._timer.inicios,
             [ia_avisos_espera.INTERVALO_AVISO_MS])
         self.assertEqual(
-            instancia._avisos._melodia.inicios,
+            instancia._avisos._melodia._timer.inicios,
             [ia_avisos_espera.INTERVALO_MELODIA_MS])
-        self.assertEqual(instancia._avisos._temporizador.frenos, 1)
-        self.assertEqual(instancia._avisos._melodia.frenos, 1)
+        self.assertEqual(instancia._avisos._temporizador._timer.frenos, 1)
+        self.assertEqual(instancia._avisos._melodia._timer.frenos, 1)
         self.assertFalse(instancia._en_curso)
         tomada = rapida.tomar_conversacion(self.marco)
         self.assertIsNotNone(tomada)
@@ -413,8 +413,8 @@ class TestConsultaRapida(unittest.TestCase):
             self.m_sonar.mock_calls,
             [mock.call("ia_enviada"), mock.call("ia_error")])
         instancia = self._instancia()
-        self.assertEqual(instancia._avisos._temporizador.frenos, 1)
-        self.assertEqual(instancia._avisos._melodia.frenos, 1)
+        self.assertEqual(instancia._avisos._temporizador._timer.frenos, 1)
+        self.assertEqual(instancia._avisos._melodia._timer.frenos, 1)
         self.assertIsNone(rapida.tomar_conversacion(self.marco))
 
     def test_segunda_llamada_en_curso_solo_avisa(self):

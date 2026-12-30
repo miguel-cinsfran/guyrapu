@@ -254,6 +254,10 @@ SIN_ESCENARIO: dict[str, str] = {
         "ventana propia."),
     "aviso_importante.py": "Envuelve los cuadros de aviso de Windows; no abre una ventana propia.",
     "espera_sonora.py": "Suena la espera de otra ventana y no abre ventana propia.",
+    "temporizador.py": (
+        "pieza de temporizadores de ventana que se frenan al destruirse; no "
+        "abre ventana y la recorren sus pruebas con wx y las ventanas que la "
+        "usan."),
     "estado_relevo.py": "Guarda el estado del relevo en curso; no abre una ventana propia.",
     "fotograma_video.py": (
         "Captura el fotograma del reproductor para la IA; no abre ventana propia."),

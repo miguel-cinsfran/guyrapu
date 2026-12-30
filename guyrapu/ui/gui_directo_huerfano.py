@@ -22,7 +22,7 @@ from guyrapu.core import paths
 from guyrapu.core.idioma import _
 from guyrapu.obs import obs_activacion
 from guyrapu.obs.obs_panel import GestorPanelObs
-from guyrapu.ui import confirmar
+from guyrapu.ui import confirmar, temporizador
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.voice import sound_player as _snd
@@ -50,7 +50,7 @@ def directos_sin_imagen(activas, id_flujo, obs_transmite,
 def programar_revision(frame) -> None:
     """A los 15000 ms revisa en un hilo si quedó un directo al aire."""
     try:
-        wx.CallLater(15000, _revisar_en_hilo, frame)
+        temporizador.una_vez(frame, 15000, _revisar_en_hilo, frame)
     except Exception as exc:
         logger.warning("revisión de directo huérfano: %s", exc)
 

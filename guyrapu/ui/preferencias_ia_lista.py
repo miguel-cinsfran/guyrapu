@@ -24,7 +24,7 @@ from guyrapu.ai import sondeo_gratis
 from guyrapu.core import diagnostico
 from guyrapu.core import paths
 from guyrapu.core.idioma import _
-from guyrapu.ui import boton_motivo
+from guyrapu.ui import boton_motivo, temporizador
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.voice import sound_player as _snd
 
@@ -43,10 +43,9 @@ class ActualizacionModelosIA:
         self._modelo_elegido = modelo_elegido
         self._en_curso = False
         self._panel = boton.GetParent()
-        self._temporizador = wx.Timer(self._panel)
+        self._temporizador = temporizador.repetido(
+            self._panel, self._al_temporizador)
         boton.Bind(wx.EVT_BUTTON, self._al_pulsar)
-        self._panel.Bind(wx.EVT_TIMER, self._al_temporizador,
-                         self._temporizador)
         self._panel.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
 
     def _al_pulsar(self, _event):
@@ -66,12 +65,11 @@ class ActualizacionModelosIA:
         boton_motivo.poner(
             self._boton, _("&Actualizar lista de modelos"), motivo)
 
-    def _al_temporizador(self, _event):
+    def _al_temporizador(self, _event=None):
         _snd.reproducir("ia_analizando")
 
     def _al_destruir(self, event):
         if event.GetEventObject() is self._panel:
-            self._frenar()
             self._boton = None
         event.Skip()
 

@@ -15,6 +15,7 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
+from guyrapu.ui import temporizador
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.busqueda_lista import buscar_prefijo, coincide
 
@@ -87,7 +88,8 @@ class _BusquedaAlTeclear:
 
         self._buffer += ch
         self._parar_temporizador()
-        self._timer = wx.CallLater(_MS_RESET_BUSQUEDA, self._resetear_buffer)
+        self._timer = temporizador.una_vez(
+            self._listbox, _MS_RESET_BUSQUEDA, self._resetear_buffer)
 
         textos = self._obtener_textos()
         if not textos:

@@ -8,7 +8,7 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios, vista
-from guyrapu.ui import banda, tema
+from guyrapu.ui import banda, tema, temporizador
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.skin import iconos_fila, lienzo
 from guyrapu.ui.tema import _T
@@ -145,8 +145,7 @@ class BandaMusica(banda.Banda):
             wx.EVT_BUTTON, lambda _evento: self._control.reproducir_o_pausar())
         self.btn_siguiente.Bind(
             wx.EVT_BUTTON, lambda _evento: self._control.siguiente())
-        self._timer = wx.Timer(self)
-        self.Bind(wx.EVT_TIMER, self._al_tiempo, self._timer)
+        self._timer = temporizador.repetido(self, self._al_tiempo)
         self.Bind(wx.EVT_SHOW, self._al_mostrar_ocultar)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
         arriba = self.GetTopLevelParent()
@@ -236,7 +235,7 @@ class BandaMusica(banda.Banda):
         self._ajustar_timer()
 
     def _al_destruir(self, evento):
-        self.detener()
+        self._cerrada = True
         evento.Skip()
 
     def detener(self):

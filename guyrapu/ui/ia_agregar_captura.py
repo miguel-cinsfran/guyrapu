@@ -19,7 +19,7 @@ from guyrapu.obs import obs_activacion
 from guyrapu.obs import obs_captura_ia
 from guyrapu.obs import obs_cliente
 from guyrapu.player import fotograma_video
-from guyrapu.ui import ia_captura_video
+from guyrapu.ui import ia_captura_video, temporizador
 from guyrapu.ui import boton_motivo, formulario, paleta, tecla_escape
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.desplegable import crear, llenar
@@ -97,11 +97,10 @@ class DialogoAgregarCaptura(wx.Dialog):
         formulario.agregar_pie(vs, [self.btn_capturar, self.btn_cancelar])
         self._fijar_motivo(TEXTO_CARGANDO_MOTIVO)
         formulario.ajustar_tamano(self, panel, vs)
-        self._temporizador = wx.Timer(self)
+        self._temporizador = None
         self.cho_fuente.Bind(wx.EVT_CHOICE, self._al_elegir)
         self.btn_capturar.Bind(wx.EVT_BUTTON, self._al_capturar)
         self.btn_cancelar.Bind(wx.EVT_BUTTON, self._al_cancelar)
-        self.Bind(wx.EVT_TIMER, self._al_temporizador, self._temporizador)
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
         self.Bind(wx.EVT_CLOSE, self._al_cerrar)
         self.cho_fuente.SetFocus()
@@ -115,7 +114,8 @@ class DialogoAgregarCaptura(wx.Dialog):
         self._cerrado = True
         self._espera_del_cuadro().detener()
         try:
-            self._temporizador.Stop()
+            if self._temporizador is not None:
+                self._temporizador.Stop()
         except Exception as error:
             logger.warning("AgregarCaptura: no se pudo frenar el aviso: %s",
                            error)
@@ -197,10 +197,12 @@ class DialogoAgregarCaptura(wx.Dialog):
         if self._cerrado or not self._opciones:
             return
         self._generacion_vista += 1
-        self._temporizador.Stop()
-        self._temporizador.Start(400, True)
+        if self._temporizador is not None:
+            self._temporizador.Stop()
+        self._temporizador = temporizador.una_vez(
+            self, 400, self._al_temporizador)
 
-    def _al_temporizador(self, _event) -> None:
+    def _al_temporizador(self, _event=None) -> None:
         opcion = self._opcion_elegida()
         if opcion is None or self._cerrado:
             return

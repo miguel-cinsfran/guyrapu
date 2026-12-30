@@ -22,6 +22,7 @@ from guyrapu.music import atenuacion
 from guyrapu.obs import animador as animador_obs
 from guyrapu.obs import escena_guyrapu, medio_obs, obs_cliente
 from guyrapu.obs import estilo_segun_chat, ordenes_animador, revision_tarjeta
+from guyrapu.ui import temporizador
 from guyrapu.ui.accesibilidad import anunciar, anunciar_con_sonido
 
 
@@ -62,8 +63,7 @@ class CapaVideo:
         self._aviso = None
         self._encuesta = None
         self._metas = None
-        self._timer = wx.Timer(frame)
-        frame.Bind(wx.EVT_TIMER, self._atender, self._timer)
+        self._timer = temporizador.repetido(frame, self._atender)
         self._timer.Start(self.INTERVALO)
 
     def agregar(self, mensaje):
@@ -233,7 +233,7 @@ class CapaVideo:
         self._ocupado = False
         al_terminar(frase, error)
 
-    def _atender(self, event):
+    def _atender(self, event=None):
         if self._ocupado:
             return
         ordenes = self.cola.ordenes(self._reloj())

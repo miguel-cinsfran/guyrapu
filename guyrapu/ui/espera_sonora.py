@@ -11,8 +11,9 @@ ventana.
 
 from __future__ import annotations
 
-import wx
+import weakref
 
+from guyrapu.ui import temporizador
 from guyrapu.voice import sound_player
 
 _INTERVALO_ESPERA_MS = 2000
@@ -24,9 +25,14 @@ class EsperaSonora:
     def __init__(self, ventana):
         self._sono = False
         self._mudo = False
-        self._timer = wx.Timer(ventana)
-        ventana.Bind(wx.EVT_TIMER, self._al_tiempo, self._timer)
-        ventana.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
+        self._timer = temporizador.repetido(ventana, self._al_tiempo)
+        try:
+            self._ventana = weakref.ref(ventana)
+        except TypeError:
+            self._ventana = None
+
+    def _sigue_viva(self) -> bool:
+        return self._ventana is None or bool(self._ventana())
 
     def empezar(self) -> None:
         self._sono = False
@@ -34,7 +40,7 @@ class EsperaSonora:
         self._timer.Start(_INTERVALO_ESPERA_MS)
 
     def terminar(self, sonido) -> None:
-        if self._mudo:
+        if self._mudo or not self._sigue_viva():
             return
         self._timer.Stop()
         if sonido == "error":
@@ -47,10 +53,6 @@ class EsperaSonora:
         self._sono = False
         self._mudo = True
 
-    def _al_tiempo(self, _evento) -> None:
+    def _al_tiempo(self, _evento=None) -> None:
         self._sono = True
         sound_player.reproducir("espera")
-
-    def _al_destruir(self, evento) -> None:
-        self.detener()
-        evento.Skip()

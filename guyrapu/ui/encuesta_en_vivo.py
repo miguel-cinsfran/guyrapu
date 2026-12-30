@@ -42,10 +42,8 @@ def _enviar_chat(frame, texto):
 
 
 def _temporizador(frame, manejador):
-    import wx
-    timer = wx.Timer(frame)
-    frame.Bind(wx.EVT_TIMER, manejador, timer)
-    return timer
+    from guyrapu.ui import temporizador
+    return temporizador.repetido(frame, manejador)
 
 
 def _sesion(frame, reloj=None):
@@ -264,5 +262,5 @@ class SesionEncuesta:
         if self._timer is not None:
             self._timer.Stop()
 
-    def _al_tiempo(self, _evento) -> None:
+    def _al_tiempo(self, _evento=None) -> None:
         self._latido()

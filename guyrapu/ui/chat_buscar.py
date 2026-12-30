@@ -13,7 +13,7 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import (ayuda_manual, busqueda_chat, formulario, paleta,
-                        tecla_escape)
+                        tecla_escape, temporizador)
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
 from guyrapu.ui.lista_acciones import ListaConVacio
 
@@ -111,7 +111,8 @@ class CuadroBuscarChat(wx.Dialog):
     def _al_escribir(self, evento):
         self._filtrar()
         self._cancelar_temporizador()
-        self._temporizador = wx.CallLater(700, self._avisar_coincidencias)
+        self._temporizador = temporizador.una_vez(
+            self, 700, self._avisar_coincidencias)
         evento.Skip()
 
     def _avisar_coincidencias(self):
@@ -149,10 +150,6 @@ class CuadroBuscarChat(wx.Dialog):
         if self._temporizador is not None:
             self._temporizador.Stop()
             self._temporizador = None
-
-    def Destroy(self):
-        self._cancelar_temporizador()
-        return super().Destroy()
 
 
 def abrir(parent, acciones) -> None:

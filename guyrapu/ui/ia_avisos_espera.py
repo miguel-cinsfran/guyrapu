@@ -9,11 +9,10 @@ dos. Se detienen solos al destruirse la ventana.
 
 from __future__ import annotations
 
-import wx
-
 from guyrapu.ai import ventana_ia
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
+from guyrapu.ui import temporizador
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.voice.sound_player import reproducir
 
@@ -27,14 +26,11 @@ class AvisosDeEspera:
     """La frase y la melodía de la espera, con temporizadores en la ventana."""
 
     def __init__(self, ventana):
-        self._ventana = ventana
         self._decir = True
-        self._temporizador = wx.Timer(ventana)
-        ventana.Bind(wx.EVT_TIMER, self._al_temporizador, self._temporizador)
-        self._melodia = wx.Timer(ventana)
-        ventana.Bind(wx.EVT_TIMER, self._al_temporizador_melodia,
-                     self._melodia)
-        ventana.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
+        self._temporizador = temporizador.repetido(
+            ventana, self._al_temporizador)
+        self._melodia = temporizador.repetido(
+            ventana, self._al_temporizador_melodia)
 
     def empezar(self, decir) -> None:
         self._decir = decir
@@ -51,15 +47,9 @@ class AvisosDeEspera:
         except Exception as fallo:
             logger.warning("IA: no se pudo frenar la melodía: %s", fallo)
 
-    def _al_temporizador(self, _event) -> None:
+    def _al_temporizador(self, _event=None) -> None:
         if self._decir:
             anunciar(_(ventana_ia.TEXTO_ANALIZANDO), urgente=False)
 
-    def _al_temporizador_melodia(self, _event) -> None:
+    def _al_temporizador_melodia(self, _event=None) -> None:
         reproducir("ia_analizando")
-
-    def _al_destruir(self, evento) -> None:
-        # Al destruirse el cuadro, wx ya no lo reconoce como el mismo objeto.
-        if not self._ventana or evento.GetEventObject() is self._ventana:
-            self.frenar()
-        evento.Skip()

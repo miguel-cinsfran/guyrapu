@@ -9,7 +9,7 @@ import time
 import wx
 
 from guyrapu.obs import estado_panel
-from guyrapu.ui import banda
+from guyrapu.ui import banda, temporizador
 
 _INTERVALO = 1000
 
@@ -34,8 +34,7 @@ class FranjaEstado(banda.Banda):
         self._base = 0
         self._leido = 0.0
         self._cerrada = False
-        self._timer = wx.Timer(self)
-        self.Bind(wx.EVT_TIMER, self._al_tiempo, self._timer)
+        self._timer = temporizador.repetido(self, self._al_tiempo)
         self.Bind(wx.EVT_SHOW, self._al_mostrar_ocultar)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
         arriba = self.GetTopLevelParent()
@@ -93,5 +92,5 @@ class FranjaEstado(banda.Banda):
         self._ajustar_timer()
 
     def _al_destruir(self, evento):
-        self.detener()
+        self._cerrada = True
         evento.Skip()

@@ -815,11 +815,9 @@ class TestPanelTransmision(unittest.TestCase):
                       self.ventana._pagina_general.texto())
 
     def test_consulta_rapida_no_anuncia_la_espera(self):
-        temporizador = mock.Mock()
-        self.ventana._operaciones._temporizador_consulta = temporizador
         self._pulsar(self.ventana._pagina_general.btn_actualizar)
-        temporizador.StartOnce.assert_called_once_with(400)
-        temporizador.Stop.assert_called_once_with()
+        self.assertFalse(
+            self.ventana._operaciones._temporizador_consulta.IsRunning())
         self.assertNotIn("Consultando OBS", self.anuncios)
 
     def test_la_pestana_no_tiene_los_botones_que_salieron(self):
@@ -1236,6 +1234,45 @@ class TestElegirFuente(unittest.TestCase):
     def test_lista_vacia_devuelve_vacio(self):
         self.assertEqual(
             consultas_transmision.elegir_fuente((), frozenset()), "")
+
+
+@unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
+class TestOperacionesObsEnHilo(unittest.TestCase):
+
+    def test_dos_operaciones_seguidas_dejan_un_solo_aviso(self):
+        activos = []
+
+        class CallLaterFalso:
+            def __init__(self, ms, funcion, *args):
+                self.funcion = funcion
+                self.args = args
+                self.activo = True
+                activos.append(self)
+
+            def Stop(self):
+                self.activo = False
+
+            def IsRunning(self):
+                return self.activo
+
+        ventana = SimpleNamespace(Bind=mock.Mock())
+        with mock.patch.object(
+                operaciones_obs.temporizador.wx, "CallLater",
+                CallLaterFalso), \
+                mock.patch.object(
+                    operaciones_obs.diagnostico, "crear_hilo",
+                    return_value=mock.Mock()), \
+                mock.patch.object(operaciones_obs, "anunciar") as anunciar:
+            operaciones = operaciones_obs.OperacionesObs(
+                ventana, lambda: None, lambda _mensaje: None, lambda: None)
+            operaciones.en_hilo(lambda: None)
+            operaciones.en_hilo(lambda: None)
+            for reloj in activos:
+                if reloj.IsRunning():
+                    reloj.funcion(*reloj.args)
+            operaciones.cerrar()
+        anunciar.assert_called_once()
+        self.assertEqual(anunciar.call_args.args[0], "Consultando OBS")
 
 
 if __name__ == "__main__":

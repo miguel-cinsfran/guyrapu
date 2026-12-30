@@ -312,7 +312,7 @@ class TestCableado(unittest.TestCase):
     def test_i_fallo_de_una_operacion_de_obs(self):
         instancia = SimpleNamespace(
             cerrando=False, en_vuelo=False,
-            _temporizador_consulta=mock.Mock(),
+            _detener_aviso=lambda: None,
             _al_cambiar_conexion=lambda: None,
             _escribir_fallo=lambda mensaje: None,
             _enfocar_tras_fallo=lambda: None)
@@ -329,7 +329,7 @@ class TestCableado(unittest.TestCase):
         enfocar = mock.Mock()
         instancia = SimpleNamespace(
             cerrando=False, en_vuelo=False,
-            _temporizador_consulta=mock.Mock(),
+            _detener_aviso=lambda: None,
             _al_cambiar_conexion=etiquetas,
             _escribir_fallo=escribir,
             _enfocar_tras_fallo=enfocar)

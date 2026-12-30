@@ -224,6 +224,20 @@ def detectar_cliente_obs(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
     return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
 
 
+def detectar_temporizadores_wx(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
+    """Los temporizadores de wx solo se crean en su pieza."""
+    hallazgos = []
+    for nodo in ast.walk(arbol):
+        if not (isinstance(nodo, ast.Attribute)
+                and nodo.attr in ("Timer", "CallLater")):
+            continue
+        valor = nodo.value
+        if ((isinstance(valor, ast.Name) and valor.id == "wx")
+                or (isinstance(valor, ast.Attribute) and valor.attr == "wx")):
+            hallazgos.append(Hallazgo(archivo, nodo.lineno))
+    return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
+
+
 def _musica(archivo: str) -> bool:
     return archivo.startswith("guyrapu/music/")
 
@@ -640,5 +654,29 @@ REGLAS = (
                 "guyrapu/ui/encuadre_camara.py",
                 "guyrapu/ui/ia_agregar_captura.py"),
         ambito=_ui,
+    ),
+    Regla(
+        id="R36",
+        prohibido="wx.Timer y wx.CallLater se usan solo en guyrapu/ui/temporizador.py",
+        detectar=detectar_temporizadores_wx,
+        pendientes=_pendientes(
+            "temporizador de ventana manual: migrar a temporizador.repetido "
+            "o temporizador.una_vez", {
+                "guyrapu/player/reproductor.py": 5,
+                "guyrapu/ui/aviso_diferido.py": 1,
+                "guyrapu/ui/aviso_progreso.py": 1,
+                "guyrapu/ui/comando_directo.py": 2,
+                "guyrapu/ui/descargas_acciones.py": 1,
+                "guyrapu/ui/gui.py": 3,
+                "guyrapu/ui/gui_actualizar_app.py": 3,
+                "guyrapu/ui/gui_cierre.py": 1,
+                "guyrapu/ui/gui_construccion.py": 2,
+                "guyrapu/ui/gui_musica.py": 3,
+                "guyrapu/ui/guy/boton.py": 2,
+                "guyrapu/ui/metas_en_vivo.py": 1,
+                "guyrapu/ui/obs_preparar.py": 1,
+                "guyrapu/ui/skin/iconos_vivos.py": 1,
+            }),
+        duenos=("guyrapu/ui/temporizador.py",),
     ),
 )

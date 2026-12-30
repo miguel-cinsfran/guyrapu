@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Pruebas de las barritas de la fila que suena, sin ventanas."""
+"""Pruebas de las barritas de la fila que suena, salvo la lista real de wx."""
 
 import unittest
 from types import SimpleNamespace
@@ -8,6 +8,14 @@ from unittest import mock
 
 from guyrapu.ui import tema
 from guyrapu.ui.skin import barritas, movimiento
+
+try:
+    import wx
+    from tests.ventanas_prueba import app_de_prueba, destruir
+    _HAY_WX = True
+except Exception:
+    wx = None
+    _HAY_WX = False
 
 
 class _Tamano:
@@ -246,6 +254,26 @@ class TestReloj(unittest.TestCase):
         evento.Skip.assert_called_once_with()
         self.assertFalse(timer.IsRunning())
         self.assertTrue(barras._cerrado)
+
+
+@unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
+class TestBarritasConListaReal(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def test_destruir_la_lista_cierra_y_mostrar_no_arranca_nada(self):
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        lista = wx.ListBox(marco)
+        barras = barritas.Barritas(lista)
+        lista.Destroy()
+        wx.SafeYield()
+        with mock.patch.object(movimiento, "activo", return_value=True), \
+                mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            barras.mostrar(0, wx.Rect(0, 0, 16, 16))
+        self.assertTrue(barras._cerrado)
+        self.assertIsNone(barras._timer)
 
 
 if __name__ == "__main__":
