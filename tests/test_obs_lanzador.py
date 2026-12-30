@@ -231,20 +231,19 @@ class RelojFalso:
 
 
 class EjecutarFalso:
-    def __init__(self, pids=("1234",)):
+    def __init__(self):
         self.orden = []
-        self._pids = pids
 
     def __call__(self, args, **kwargs):
         self.orden.append(list(args))
-        if args and args[0] == "tasklist":
-            filas = "".join(
-                f'"obs64.exe","{pid}",\n' for pid in self._pids)
-            return mock.Mock(stdout=filas, returncode=0)
         return mock.Mock(stdout="", returncode=0)
 
     def comandos(self, nombre):
         return [args for args in self.orden if args and args[0] == nombre]
+
+
+def pids_fijos(*pids):
+    return lambda nombre: pids
 
 
 class CerrarObsTest(unittest.TestCase):
@@ -252,7 +251,8 @@ class CerrarObsTest(unittest.TestCase):
         ejecutar = EjecutarFalso()
         estados = iter([True, False])
         self.assertTrue(cerrar_obs(
-            en_ejecucion=lambda: next(estados), ejecutar=ejecutar))
+            en_ejecucion=lambda: next(estados), ejecutar=ejecutar,
+            pids_de=pids_fijos(1234)))
         self.assertEqual(ejecutar.comandos("taskkill"),
                          [["taskkill", "/PID", "1234"]])
         for args in ejecutar.orden:
@@ -260,10 +260,16 @@ class CerrarObsTest(unittest.TestCase):
 
     def test_busca_el_proceso_de_obs(self):
         ejecutar = EjecutarFalso()
+        nombres = []
+
+        def pids(nombre):
+            nombres.append(nombre)
+            return (1234,)
+
         estados = iter([True, False])
-        cerrar_obs(en_ejecucion=lambda: next(estados), ejecutar=ejecutar)
-        tarea = ejecutar.comandos("tasklist")[0]
-        self.assertIn("IMAGENAME eq obs64.exe", " ".join(tarea))
+        cerrar_obs(en_ejecucion=lambda: next(estados), ejecutar=ejecutar,
+                   pids_de=pids)
+        self.assertEqual(nombres, ["obs64.exe"])
 
     def test_espera_a_que_obs_salga(self):
         ejecutar = EjecutarFalso()
@@ -271,7 +277,8 @@ class CerrarObsTest(unittest.TestCase):
         estados = iter([True, True, True, False])
         self.assertTrue(cerrar_obs(
             en_ejecucion=lambda: next(estados), ejecutar=ejecutar,
-            dormir=reloj.dormir, reloj=reloj.reloj))
+            dormir=reloj.dormir, reloj=reloj.reloj,
+            pids_de=pids_fijos(1234)))
         self.assertGreaterEqual(reloj.ahora, 1.0)
 
     def test_devuelve_falso_si_no_sale(self):
@@ -280,14 +287,16 @@ class CerrarObsTest(unittest.TestCase):
         self.assertFalse(cerrar_obs(
             en_ejecucion=lambda: True, ejecutar=ejecutar,
             dormir=reloj.dormir, reloj=reloj.reloj, limite=10.0,
-            intervalo=2.0))
+            intervalo=2.0, pids_de=pids_fijos(1234)))
         self.assertGreaterEqual(reloj.ahora, 10.0)
 
     def test_sin_obs_no_consulta_pids(self):
         ejecutar = EjecutarFalso()
+        pids = mock.Mock()
         self.assertTrue(cerrar_obs(
-            en_ejecucion=lambda: False, ejecutar=ejecutar))
+            en_ejecucion=lambda: False, ejecutar=ejecutar, pids_de=pids))
         self.assertEqual(ejecutar.orden, [])
+        pids.assert_not_called()
 
     def test_reintenta_el_pedido_si_obs_no_sale(self):
         ejecutar = EjecutarFalso()
@@ -298,7 +307,8 @@ class CerrarObsTest(unittest.TestCase):
 
         self.assertTrue(cerrar_obs(
             en_ejecucion=en_ejecucion, ejecutar=ejecutar,
-            dormir=reloj.dormir, reloj=reloj.reloj))
+            dormir=reloj.dormir, reloj=reloj.reloj,
+            pids_de=pids_fijos(1234)))
         self.assertEqual(len(ejecutar.comandos("taskkill")), 2)
         for args in ejecutar.orden:
             self.assertNotIn("/F", args)

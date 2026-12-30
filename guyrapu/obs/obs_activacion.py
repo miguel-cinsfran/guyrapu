@@ -3,14 +3,14 @@
 """Activación segura del servidor websocket de OBS."""
 
 import json
-import subprocess
 
-from guyrapu.core import archivos
+from guyrapu.core import archivos, procesos_windows
 from guyrapu.core.idioma import _
 
 
 NO_TOCAR = "no_tocar"
 ACTIVAR = "activar"
+EJECUTABLE_OBS = "obs64.exe"
 
 
 def decidir_activacion(obs_en_ejecucion, ajustes):
@@ -32,19 +32,11 @@ def ajustes_con_servidor_activado(ajustes):
 
 
 def obs_esta_en_ejecucion():
-    """Comprueba OBS sin abrir una consola que robe el foco."""
+    """Comprueba si OBS está abierto preguntándole a Windows."""
     try:
-        resultado = subprocess.run(
-            ["tasklist", "/FI", "IMAGENAME eq obs64.exe"],
-            capture_output=True,
-            # Windows contesta en la página de la consola, no en la de Python.
-            text=True, errors="replace",
-            check=False,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-    except (OSError, subprocess.SubprocessError):
+        return bool(procesos_windows.pids_de(EJECUTABLE_OBS))
+    except OSError:
         return False
-    return "obs64.exe" in resultado.stdout.lower()
 
 
 def activar_servidor(ruta):

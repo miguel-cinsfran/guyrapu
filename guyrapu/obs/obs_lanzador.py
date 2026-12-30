@@ -2,13 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Localiza y abre OBS solo cuando hace falta, sin robar el foco."""
 
-import csv
 import os
 import subprocess
 import time
 
 from guyrapu.core import diagnostico, esperas
-from guyrapu.core import paths
+from guyrapu.core import paths, procesos_windows
 from guyrapu.core import subprocesos
 from guyrapu.core.idioma import N_, _
 from guyrapu.core.tiempo import resolver_tiempo
@@ -33,7 +32,7 @@ logger = diagnostico.obtener_logger(__name__)
 
 _CLAVE_OBS = r"SOFTWARE\OBS Studio"
 _CLAVE_OBS_32 = r"SOFTWARE\WOW6432Node\OBS Studio"
-_EJECUTABLE = os.path.join("bin", "64bit", "obs64.exe")
+_EJECUTABLE = os.path.join("bin", "64bit", obs_activacion.EJECUTABLE_OBS)
 
 
 class ObsNoInstalado(obs_cliente.ObsError):
@@ -142,25 +141,12 @@ def abrir_obs(ruta, popen=subprocess.Popen):
         raise obs_cliente.ObsError(_("No se pudo abrir OBS.")) from error
 
 
-def _pids_obs(ejecutar=subprocess.run):
-    """Los PID de obs64.exe, leídos con tasklist sin abrir una consola."""
+def _pids_obs(pids_de=procesos_windows.pids_de):
+    """Los PID de OBS, preguntados a Windows sin lanzar otro programa."""
     try:
-        resultado = ejecutar(
-            ["tasklist", "/FI", "IMAGENAME eq obs64.exe",
-             "/FO", "CSV", "/NH"],
-            capture_output=True, text=True, errors="replace", check=False,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except (OSError, subprocess.SubprocessError):
+        return list(pids_de(obs_activacion.EJECUTABLE_OBS))
+    except OSError:
         return []
-    pids = []
-    for fila in csv.reader((resultado.stdout or "").splitlines()):
-        if len(fila) < 2 or fila[0].casefold() != "obs64.exe":
-            continue
-        try:
-            pids.append(int(fila[1]))
-        except ValueError:
-            continue
-    return pids
 
 
 def _terminar_obs(pid, ejecutar=subprocess.run):
@@ -197,7 +183,8 @@ def _tiempo_de_espera(reloj, dormir, parada):
 def cerrar_obs(en_ejecucion=obs_activacion.obs_esta_en_ejecucion,
                ejecutar=subprocess.run, dormir=time.sleep,
                reloj=time.monotonic, limite=30.0, intervalo=0.5,
-               intervalo_pedido=5.0):
+               intervalo_pedido=5.0,
+               pids_de=procesos_windows.pids_de):
     """Cierra OBS sin forzarlo y devuelve si se cerró.
 
     En el área de notificación el primer pedido no alcanza: se repite sin
@@ -205,7 +192,7 @@ def cerrar_obs(en_ejecucion=obs_activacion.obs_esta_en_ejecucion,
     """
     if not en_ejecucion():
         return True
-    pids = _pids_obs(ejecutar)
+    pids = _pids_obs(pids_de)
     _pedir_cierre(pids, ejecutar)
     inicio = reloj()
     siguiente = intervalo_pedido

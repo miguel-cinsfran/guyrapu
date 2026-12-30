@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de la activación del servidor websocket de OBS."""
 
-import subprocess
-import sys
 import json
 import tempfile
 import unittest
@@ -12,6 +10,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from tests.pseudo_prueba import con_pseudo
+from guyrapu.core import procesos_windows
 from guyrapu.obs import obs_activacion, obs_lanzador
 
 
@@ -55,15 +54,12 @@ class TestActivacionObs(unittest.TestCase):
                       "server_password", "server_port"):
             self.assertEqual(resultado[clave], ajustes[clave])
 
-    def test_deteccion_de_obs_oculta_la_consola(self):
-        resultado = SimpleNamespace(stdout="obs64.exe                 1234")
-        with mock.patch.object(obs_activacion.subprocess, "run",
-                               return_value=resultado) as ejecutar:
+    def test_deteccion_de_obs_pregunta_por_su_ejecutable(self):
+        with mock.patch.object(procesos_windows, "pids_de",
+                               return_value=(1234,)) as pids:
             self.assertTrue(obs_activacion.obs_esta_en_ejecucion())
 
-        self.assertEqual(
-            ejecutar.call_args.kwargs["creationflags"],
-            getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        pids.assert_called_once_with("obs64.exe")
 
     def test_activar_servidor_lo_deja_activo_en_el_archivo(self):
         ajustes = self._ajustes_de_prueba()
@@ -159,27 +155,16 @@ class TestPseudoActivacion(unittest.TestCase):
         self.assertTrue(error.startswith("[¡"), error)
 
 
-class TestRespuestaEnOtraPagina(unittest.TestCase):
-    """Un byte que Python no entiende no puede hacer fallar la pregunta."""
-
-    def _con_salida(self, salida):
-        real = subprocess.run
-
-        def ejecutar(_orden, **opciones):
-            return real([sys.executable, "-c",
-                         "import sys; sys.stdout.buffer.write(%r)" % salida],
-                        **opciones)
-        return mock.patch.object(subprocess, "run", ejecutar), ejecutar
+class TestDeteccionObs(unittest.TestCase):
 
     def test_obs_abierto_y_cerrado(self):
-        for salida, abierto in ((b"\x81 obs64.exe 12", True),
-                                (b"INFORMACI\x81N: no hay", False)):
-            with self.subTest(salida=salida), self._con_salida(salida)[0]:
+        for pids, abierto in (((12,), True), ((), False)):
+            with self.subTest(pids=pids), mock.patch.object(
+                    procesos_windows, "pids_de", return_value=pids):
                 self.assertIs(obs_activacion.obs_esta_en_ejecucion(), abierto)
 
     def test_los_procesos_de_obs(self):
-        ejecutar = self._con_salida(b'"obs64.exe","12","\x81"')[1]
-        self.assertEqual(obs_lanzador._pids_obs(ejecutar), [12])
+        self.assertEqual(obs_lanzador._pids_obs(lambda nombre: (12,)), [12])
 
 
 if __name__ == "__main__":
