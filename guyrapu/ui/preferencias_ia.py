@@ -138,16 +138,14 @@ class PaginaIA:
         rotulo = fila_label(p, _("&Modelo:"))
         self.cho_ia_modelo = wx.Choice(p, choices=[], name="ModeloIA")
         self.cho_ia_modelo.Bind(wx.EVT_CHOICE, self._on_ia_modelo)
+        self.btn_ia_actualizar = wx.Button(p, label=_("&Actualizar lista de modelos"),
+                                           name="ActualizarModelosIA")
+        formulario.agregar_fila(vs, rotulo, self.cho_ia_modelo)
+        formulario.agregar_fila(vs, None, self.btn_ia_actualizar,
+                                expandir=False, dentro=True)
         self.chk_ia_gratis = wx.CheckBox(p, label=_("Solo gra&tuitos"), name="SoloGratuitosIA")
         self.chk_ia_gratis.SetValue(bool(self._ia_ajustes.solo_gratis))
         self.chk_ia_gratis.Bind(wx.EVT_CHECKBOX, self._on_ia_gratis)
-        self.btn_ia_actualizar = wx.Button(p, label=_("&Actualizar lista de modelos"),
-                                           name="ActualizarModelosIA")
-        fila = wx.BoxSizer(wx.HORIZONTAL)
-        fila.Add(self.cho_ia_modelo, 1, wx.EXPAND)
-        fila.Add(self.btn_ia_actualizar, 0,
-                 wx.LEFT, formulario.ETIQUETA_A_CONTROL)
-        formulario.agregar_fila(vs, rotulo, fila)
         formulario.agregar_casillas(vs, (self.chk_ia_gratis,))
         rotulo = fila_label(p, _("&Otro modelo:"))
         self.txt_ia_otro = wx.TextCtrl(p, value="", name="OtroModeloIA")

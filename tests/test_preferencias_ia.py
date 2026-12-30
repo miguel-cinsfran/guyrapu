@@ -133,17 +133,24 @@ class TestDisenoIA(unittest.TestCase):
                           for elemento in fila.GetChildren()],
                          [guardar, probar])
 
-    def test_actualizar_comparte_la_fila_con_el_modelo(self):
+    def test_actualizar_va_en_su_renglon_debajo_del_modelo(self):
         dialogo = self._dialogo()
-        modelo = dialogo.pagina_ia.cho_ia_modelo
-        actualizar = dialogo.pagina_ia.btn_ia_actualizar
-        fila = modelo.GetContainingSizer()
-        self.assertIsNotNone(fila)
-        self.assertIs(actualizar.GetContainingSizer(), fila)
-        ventanas = [elemento.GetWindow()
-                    for elemento in fila.GetChildren()]
-        self.assertLess(ventanas.index(modelo),
-                        ventanas.index(actualizar))
+        pagina = dialogo.pagina_ia
+        panel = pagina_por_titulo(dialogo, "Inteligencia artificial")
+        panel.SetSize((760, 900))
+        panel.Layout()
+        modelo = pagina.cho_ia_modelo
+        actualizar = pagina.btn_ia_actualizar
+        fila_modelo = next(f for f in panel._filas_ajuste.filas
+                           if f.control is modelo)
+        fila_actualizar = next(f for f in panel._filas_ajuste.filas
+                               if f.control is actualizar)
+        self.assertIsNot(fila_modelo, fila_actualizar)
+        rect_modelo = rect_visible(modelo)
+        rect_actualizar = rect_visible(actualizar)
+        self.assertEqual(rect_actualizar.x, rect_modelo.x)
+        self.assertGreaterEqual(rect_actualizar.y,
+                                rect_modelo.y + rect_modelo.height)
 
     def test_clave_modelo_y_botones_quedan_en_la_superficie(self):
         dialogo = self._dialogo()
@@ -154,6 +161,7 @@ class TestDisenoIA(unittest.TestCase):
         columna = rect_visible(pagina.cho_ia_proveedor).x
         al_principio = (pagina.ia_clave.txt_clave,
                         pagina.ia_clave.txt_estado, pagina.cho_ia_modelo,
+                        pagina.btn_ia_actualizar,
                         pagina.ia_clave.btn_guardar,
                         pagina.ia_clave.btn_nueva, pagina.ia_clave.btn_borrar,
                         pagina.txt_ia_otro)
@@ -171,11 +179,6 @@ class TestDisenoIA(unittest.TestCase):
                     self.assertEqual(rect_visible(control).x, columna)
                 elif control is not pagina.chk_ia_gratis and control.IsShown():
                     self.assertGreater(rect_visible(control).x, columna)
-        derecha = (rect_visible(pagina.txt_ia_otro).x
-                   + rect_visible(pagina.txt_ia_otro).width)
-        self.assertEqual(
-            rect_visible(pagina.btn_ia_actualizar).x
-            + rect_visible(pagina.btn_ia_actualizar).width, derecha)
         self.assertIsNone(
             getattr(pagina.btn_ia_restaurar, "_fondo_grupo", None))
         self.assertIsNone(

@@ -79,7 +79,7 @@ class PreferenciasDialog(wx.Dialog):
     def __init__(self, parent, config: dict, perezosa: bool = False):
         # Redimensionable: quien ve poco puede agrandarlo; las páginas se
         # desplazan solas si no caben.
-        super().__init__(parent, title=_("Preferencias"), size=(900, 680),
+        super().__init__(parent, title=_("Preferencias"), size=(960, 680),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
                          name="DialogoPreferencias")
         self._config = config

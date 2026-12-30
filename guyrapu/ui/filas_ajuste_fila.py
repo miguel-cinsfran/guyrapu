@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import ctypes
+from ctypes import wintypes
 from types import SimpleNamespace
 
 import wx
@@ -19,6 +21,52 @@ ANCHO_ROTULO = 300
 ANCHO_CONTADOR = 96
 HUECO_OPCIONES = 8
 ALTO_OPCION = 30
+ANCHO_MAXIMO_DESPLEGABLE = 240
+_CB_SETDROPPEDWIDTH = 0x0160
+_USER32 = None
+
+
+def _enviar(w, mensaje, wparam):
+    global _USER32
+    if _USER32 is None:
+        _USER32 = ctypes.WinDLL("user32", use_last_error=True)
+        _USER32.SendMessageW.argtypes = [
+            wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p]
+        _USER32.SendMessageW.restype = ctypes.c_ssize_t
+    return int(_USER32.SendMessageW(w.GetHandle(), mensaje, wparam, 0))
+
+
+def _ancho_lista(w):
+    dc = wx.ClientDC(w)
+    dc.SetFont(w.GetFont())
+    largo = max([dc.GetTextExtent(texto).x
+                 for texto in w.GetStrings()] or [0])
+    barra = wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X)
+    actual = max(0, w.GetSize().width)
+    ancho = max(actual, largo + barra)
+    pantalla = wx.Display(w).GetClientArea()
+    posicion = w.ClientToScreen(wx.Point(0, w.GetSize().height))
+    disponible = pantalla.x + pantalla.width - posicion.x
+    return max(actual, min(ancho, disponible))
+
+
+def _fijar_ancho_lista(evento):
+    control = evento.GetEventObject()
+    _enviar(control, _CB_SETDROPPEDWIDTH, _ancho_lista(control))
+    evento.Skip()
+
+
+def _limitar_desplegable(control):
+    tope = control.FromDIP(ANCHO_MAXIMO_DESPLEGABLE)
+    # Lo respeta `campos`, que vuelve a medir el control al vestirlo.
+    control._ancho_minimo_tope = tope
+    minimo = control.GetMinSize()
+    if minimo.width > tope:
+        control.SetMinSize((tope, minimo.height))
+    # wx no avisa cuando un wx.Choice se abre: se mide con lo que siempre pasa
+    # antes, que es recibir el foco, un clic o una tecla.
+    for evento in (wx.EVT_SET_FOCUS, wx.EVT_LEFT_DOWN, wx.EVT_KEY_DOWN):
+        control.Bind(evento, _fijar_ancho_lista)
 
 
 def _fondo_fila(ventana) -> None:
@@ -58,7 +106,16 @@ def _agregar_rotulo(linea, rotulo, d, en_superficie, ancho_rotulo):
     linea.Add(rotulo, 0, wx.ALIGN_CENTER_VERTICAL)
 
 
+def _preparar_desplegables(control):
+    ventanas = (ventanas_de_sizer(control)
+                if isinstance(control, wx.Sizer) else (control,))
+    for ventana in ventanas:
+        if isinstance(ventana, wx.Choice):
+            _limitar_desplegable(ventana)
+
+
 def _agregar_control(linea, control, rotulo, fijo, d):
+    _preparar_desplegables(control)
     if isinstance(control, wx.Sizer):
         banderas = wx.LEFT if rotulo is not None else 0
         linea.Add(control, 1, wx.EXPAND | banderas,

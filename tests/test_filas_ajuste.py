@@ -48,6 +48,11 @@ _USER32.GetWindowRect.restype = wintypes.BOOL
 _USER32.ClientToScreen.argtypes = [
     wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
 _USER32.ClientToScreen.restype = wintypes.BOOL
+_USER32.SendMessageW.argtypes = [
+    wintypes.HWND, wintypes.UINT, wintypes.WPARAM, ctypes.c_void_p]
+_USER32.SendMessageW.restype = ctypes.c_ssize_t
+_CB_GETDROPPEDWIDTH = 0x015F
+_CB_SHOWDROPDOWN = 0x014F
 
 
 def _rgb(color):
@@ -888,6 +893,107 @@ class TestRadioBoxEnSuperficie(BasePreferencias):
                                 if isinstance(h, wx.RadioButton)]
                     self.assertGreater(opciones[0].GetPosition().x, 0)
                     self.assertGreater(opciones[0].GetPosition().y, 0)
+
+
+class TestP2Desplegable(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _dialogo(self, opciones, ancho=760):
+        dialogo = wx.Dialog(None, size=(ancho, 480),
+                            name="DialogoDesplegable")
+        self.addCleanup(destruir, dialogo)
+        panel = crear_panel(dialogo, "PagDesplegable")
+        vs = wx.BoxSizer(wx.VERTICAL)
+        lista = wx.Choice(panel, choices=opciones, name="Lista")
+        lista.SetSelection(0)
+        formulario.agregar_fila(vs, fila_label(panel, "&Lista:"), lista)
+        formulario.armar_pagina(panel, vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        paleta.pintar_ventana(dialogo)
+        dialogo.ShowWithoutActivating()
+        dialogo.Layout()
+        _mostrar(dialogo)
+        return dialogo, panel, lista
+
+    def _abrir(self, lista):
+        foco = wx.FocusEvent(wx.wxEVT_SET_FOCUS, lista.GetId())
+        foco.SetEventObject(lista)
+        lista.GetEventHandler().ProcessEvent(foco)
+        _USER32.SendMessageW(
+            lista.GetHandle(), _CB_SHOWDROPDOWN, 1, ctypes.c_void_p(0))
+        ancho = int(_USER32.SendMessageW(
+            lista.GetHandle(), _CB_GETDROPPEDWIDTH, 0, ctypes.c_void_p(0)))
+        _USER32.SendMessageW(
+            lista.GetHandle(), _CB_SHOWDROPDOWN, 0, ctypes.c_void_p(0))
+        return ancho
+
+    def test_el_desplegable_pide_hasta_240_y_ocupa_la_fila(self):
+        largo = "V" + "o" * 79
+        _dialogo, panel, lista = self._dialogo([largo, "Corta"])
+        self.assertEqual(lista.GetMinSize().width, lista.FromDIP(240))
+        self.assertGreater(lista.GetSize().width, lista.FromDIP(240))
+        fila = next(f for f in panel._filas_ajuste.filas
+                    if f.control is lista)
+        rect = rect_visible(lista)
+        self.assertEqual(
+            rect.x + rect.width,
+            fila.row_sizer.GetPosition().x
+            + fila.row_sizer.GetSize().width
+            - panel.FromDIP(filas_ajuste_fila.MARGEN))
+        _otro, _panel, corta = self._dialogo(["Corta"])
+        self.assertLess(corta.GetMinSize().width, corta.FromDIP(240))
+
+    def test_cerrado_corta_el_texto_con_puntos_suspensivos(self):
+        largo = "V" + "o" * 79
+        _dialogo, _panel, lista = self._dialogo([largo, "Corta"], ancho=620)
+        self.assertEqual(lista.GetStringSelection(), largo)
+        original = wx.Control.Ellipsize
+        resultado = {}
+
+        def cortar(texto, dc, modo, ancho):
+            resultado["texto"] = original(texto, dc, modo, ancho)
+            return resultado["texto"]
+
+        with mock.patch.object(
+                wx.Control, "Ellipsize", side_effect=cortar) as espia:
+            _imagen_control(lista)
+        espia.assert_called_once()
+        texto, _dc, modo, _limite = espia.call_args.args
+        self.assertEqual(texto, largo)
+        self.assertEqual(modo, wx.ELLIPSIZE_END)
+        self.assertNotEqual(resultado["texto"], largo)
+        self.assertTrue(resultado["texto"].endswith(("...", "…")))
+
+    def test_abierto_muestra_cada_opcion_entera_y_no_sale_de_la_pantalla(
+            self):
+        largo = "V" + "o" * 79
+        dialogo, _panel, lista = self._dialogo(["Corta", "Otra"])
+        lista.SetItems(["Corta", largo])
+        ancho = self._abrir(lista)
+        dc = wx.ClientDC(lista)
+        dc.SetFont(lista.GetFont())
+        esperado = (dc.GetTextExtent(largo).width
+                    + wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X))
+        self.assertGreaterEqual(ancho, max(esperado, lista.GetSize().width))
+        area = wx.Display(dialogo).GetClientArea()
+        posicion_lista = lista.GetScreenPosition()
+        posicion_dialogo = dialogo.GetPosition()
+        dialogo.SetPosition((
+            area.x + area.width
+            - (posicion_lista.x - posicion_dialogo.x)
+            - lista.GetSize().width,
+            posicion_dialogo.y))
+        dialogo.Layout()
+        wx.Yield()
+        ancho_borde = self._abrir(lista)
+        remaining = (area.x + area.width
+                     - lista.GetScreenPosition().x)
+        self.assertLessEqual(ancho_borde, remaining)
+        self.assertGreaterEqual(ancho_borde, lista.GetSize().width)
 
 
 if __name__ == "__main__":

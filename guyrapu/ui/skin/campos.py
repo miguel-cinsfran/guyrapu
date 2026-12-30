@@ -280,6 +280,7 @@ def medir_desplegable(w) -> None:
                      for texto in w.GetStrings()] or [0])
         minimo = w.GetMinSize()
         ancho = max(minimo.x, min(largo, w.FromDIP(320)) + w.FromDIP(52))
+        ancho = min(ancho, getattr(w, "_ancho_minimo_tope", ancho))
         w.SetMinSize((ancho, w.FromDIP(36)))
     except Exception as exc:
         _fallo(w, "el desplegable", exc)
