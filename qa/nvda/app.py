@@ -19,10 +19,10 @@ import tempfile
 import time
 from pathlib import Path
 
-from qa import banco_app, foco_ventanas, sonda
+from qa import banco_app, sonda
 from qa.nvda import (
-    preparaciones, recorrido, reglas, teclado_estado, transcripcion,
-    ventanas_app, ventanas_principal, ventanas_cierre)
+    recorrido, reglas, teclado_estado, ventana_abierta,
+    ventanas_app, ventanas_principal)
 from qa.nvda.seleccion import (
     agregar_argumentos as agregar_argumentos_seleccion, lista, seleccion)
 from qa.nvda.recorrido import InstrumentoRoto
@@ -30,8 +30,6 @@ from qa.nvda.recorrido import InstrumentoRoto
 RAIZ = Path(__file__).resolve().parent.parent.parent
 
 COD_TRANSCRIPCION = 7
-INTENTOS = 3
-ESPERA_REINTENTO = 3
 VAR_DATOS = "GUYRAPU_QA_DATOS"
 VAR_FICHAS = "GUYRAPU_QA_FICHAS"
 ESPACIO_CREDENCIALES = "GuyrapuCarril/"
@@ -43,18 +41,6 @@ class TranscripcionCambiada(RuntimeError):
     def __init__(self, lineas):
         super().__init__("cambió una transcripción aprobada")
         self.lineas = lineas
-
-
-class _SinFrente(RuntimeError):
-    """El frente no se pudo tomar; lleva quién lo tenía y si se abrió."""
-
-    def __init__(self, mensaje, abierta):
-        self.plano = foco_ventanas.describir_primer_plano()
-        if not abierta:
-            mensaje += (f": primer plano {self.plano['proceso']!r} "
-                        f"«{self.plano['titulo']}»")
-        super().__init__(mensaje)
-        self.abierta = abierta
 
 
 class _GrabadorSonidos(logging.Handler):
@@ -249,100 +235,40 @@ def _pid(banco) -> int:
 
 
 _paginas_de_interaccion = ventanas_principal.paginas_de_interaccion
+_contestar_cuadro_previo = ventana_abierta.contestar_cuadro_previo
+_abrir_entrada = ventana_abierta.abrir_entrada
+_ventana = ventana_abierta.ventana
 
 
-def _contestar_cuadro_previo(entrada):
-    """Contesta el cuadro que algunas ventanas abren antes que la ventana."""
-    if "contestar_cuadro" not in entrada:
+def _recorrer_entrada(banco, cliente, entrada, pid, catalogo, aprobar,
+                      resultado, estado, mantener, lineas, perdonar):
+    """Recorre una entrada y anota su duración y, si se permite, su fallo."""
+    inicio = time.monotonic()
+    try:
+        if resultado is None:
+            nuevas, distinta = _ventana(
+                banco, cliente, entrada, pid, catalogo, aprobar,
+                estado=estado, mantener=mantener)
+        else:
+            nuevas, distinta = _ventana(
+                banco, cliente, entrada, pid, catalogo, aprobar,
+                resultado, estado, mantener)
+    except InstrumentoRoto as exc:
+        if not perdonar:
+            raise
+        motivo = f"sin recorrer {entrada['nombre']}: {exc}"
+        print(motivo, flush=True)
+        lineas.append(motivo)
         return
-    cuadro = banco_app.dialogo_nativo(entrada["titulo"], segundos=8)
-    if cuadro is None:
-        return
-    if not banco_app.pulsar_boton_nativo(cuadro, entrada["contestar_cuadro"]):
-        raise InstrumentoRoto(
-            f"no se encontró el botón «{entrada['contestar_cuadro']}» "
-            f"en el cuadro «{entrada['titulo']}»")
-
-
-def _abrir_entrada(banco, entrada):
-    """Trae la app al frente y abre la ventana o enfoca su primer control."""
-    titulo = entrada["titulo"]
-    # Si otra ventana tiene el primer plano, el diálogo se construye sin él y
-    # el SetFocus de su __init__ no llega al lector. Medido el 19/11/2026 con
-    # Música y un terminal en primer plano.
-    if not banco.al_frente():
-        raise _SinFrente(
-            f"no se pudo traer al frente la app para «{titulo}»", False)
-    if not entrada.get("menu"):
-        ventanas_principal.enfocar(banco, entrada)
-        return
-    banco.pedir("menu_click", etiqueta=entrada["menu"], tiempo=10.0)
-    _contestar_cuadro_previo(entrada)
-    titulo_menu = entrada.get("titulo_menu") or titulo
-    if banco.esperar_ventana(titulo_menu, segundos=15.0) is None:
-        raise InstrumentoRoto(f"no se abrió la ventana «{titulo_menu}»")
-    if not banco.al_frente():
-        raise _SinFrente(
-            f"no se pudo traer al frente la ventana «{titulo}»", True)
-
-
-def _intentar_ventana(banco, cliente, entrada, pid, catalogo, aprobar,
-                      resultado=None):
-    from qa.nvda.correr import _lineas_de_ventana
-
-    nombre = entrada["nombre"]
-    apertura = ventanas_cierre.abrir(banco, entrada, cliente)
-    datos_ventana = {
-        "nombre": nombre,
-        "pid": pid,
-        "primero": entrada["primero"],
-    }
-    for clave in ("primero_lista", "pulsar", "pagina", "acciones"):
-        if entrada.get(clave):
-            datos_ventana[clave] = entrada[clave]
-            if clave == "pagina":
-                datos_ventana["paginas"] = (
-                    entrada["paginas"] if "paginas" in entrada
-                    else _paginas_de_interaccion())
-    opciones = {"tope": entrada["tope"]} if "tope" in entrada else {}
-    datos = ventanas_cierre.conducir(cliente, datos_ventana, apertura, **opciones)
-    cierre = (recorrido.ventana_a_cerrar(entrada)
-              if entrada.get("menu") else None)
-    if cierre:
-        banco.pedir("cerrar_ventana", ventana=cierre, tiempo=10.0)
-    hallazgos = reglas.analizar(datos, catalogo)
-    lineas = _lineas_de_ventana(nombre, datos, hallazgos)
-    texto_nuevo = transcripcion.texto(
-        datos, entrada.get("valor_variable") or ())
+    finally:
+        lineas.append(
+            f"duración de {entrada['nombre']}: "
+            f"{time.monotonic() - inicio:.3f} s")
     if resultado is not None:
-        resultado.setdefault("lecturas", {})[nombre] = texto_nuevo
-    diferencia = transcripcion.comparar(nombre, texto_nuevo, aprobar)
-    if diferencia:
-        lineas.append(f"transcripción distinta en «{nombre}»:")
-        lineas.extend(diferencia.splitlines())
-        return lineas, True
-    return lineas, False
-
-
-def _ventana(banco, cliente, entrada, pid, catalogo, aprobar,
-             resultado=None):
-    """Recorre la ventana y reintenta si el primer plano se pierde."""
-    with preparaciones.preparada(banco, entrada):
-        for intento in range(INTENTOS):
-            try:
-                return _intentar_ventana(
-                    banco, cliente, entrada, pid, catalogo, aprobar,
-                    resultado)
-            except _SinFrente as falla:
-                if intento == INTENTOS - 1:
-                    raise InstrumentoRoto(str(falla)) from None
-                plano = falla.plano
-                print(f"reintento de {entrada['nombre']}: primer plano "
-                      f"{plano['proceso']} «{plano['titulo']}»", flush=True)
-                if falla.abierta:
-                    banco.pedir("cerrar_ventana", ventana=entrada["titulo"],
-                                tiempo=10.0)
-                time.sleep(ESPERA_REINTENTO)
+        resultado["recorridas"].add(entrada["nombre"])
+        if distinta:
+            resultado["diferentes"].add(entrada["nombre"])
+    lineas.extend(nuevas)
 
 
 def recorrer_pasada(cliente, args, lineas, revisar=None, resultado=None,
@@ -356,6 +282,7 @@ def recorrer_pasada(cliente, args, lineas, revisar=None, resultado=None,
         resultado.setdefault("lecturas", {})
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as base:
         banco = Aplicacion(Path(base))
+        estado = ventana_abierta.VentanaAbierta()
         try:
             with teclado_estado.con_bloq_mayus_apagado():
                 banco.arrancar()
@@ -363,31 +290,23 @@ def recorrer_pasada(cliente, args, lineas, revisar=None, resultado=None,
                     raise InstrumentoRoto(
                         "la aplicación no abrió su ventana principal")
                 pid = _pid(banco)
-                for entrada in seleccion(args):
-                    print(f"ventana {entrada['nombre']}", flush=True)
-                    if revisar is not None:
-                        revisar()
-                    try:
-                        if resultado is None:
-                            nuevas, distinta = _ventana(
-                                banco, cliente, entrada, pid, catalogo,
-                                aprobar)
-                        else:
-                            nuevas, distinta = _ventana(
-                                banco, cliente, entrada, pid, catalogo,
-                                aprobar, resultado)
-                    except InstrumentoRoto as exc:
-                        if not perdonar:
-                            raise
-                        motivo = f"sin recorrer {entrada['nombre']}: {exc}"
-                        print(motivo, flush=True)
-                        lineas.append(motivo)
-                        continue
-                    if resultado is not None:
-                        resultado["recorridas"].add(entrada["nombre"])
-                        if distinta:
-                            resultado["diferentes"].add(entrada["nombre"])
-                    lineas.extend(nuevas)
+                entradas = seleccion(args)
+                try:
+                    for indice, entrada in enumerate(entradas):
+                        print(f"ventana {entrada['nombre']}", flush=True)
+                        if revisar is not None:
+                            revisar()
+                        siguiente = (entradas[indice + 1]
+                                     if indice + 1 < len(entradas) else None)
+                        mantener = ventana_abierta.puede_reutilizar(
+                            entrada, siguiente)
+                        _recorrer_entrada(
+                            banco, cliente, entrada, pid, catalogo, aprobar,
+                            resultado, estado, mantener, lineas, perdonar)
+                finally:
+                    ventana_abierta.cerrar_abierta(banco, estado)
+                    lineas.append(
+                        f"ventanas reutilizadas: {estado.reutilizadas}")
         finally:
             banco.cerrar()
     return lineas

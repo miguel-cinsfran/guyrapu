@@ -29,7 +29,8 @@ from guyrapu.interaction import comandos
 from guyrapu.obs import obs_lanzador
 from guyrapu.ui import accesibilidad, comando_cuadro, gui
 from guyrapu.voice import sound_player
-from qa.nvda import app, cliente, preparaciones, recorrido, ventanas_app
+from qa.nvda import (
+    app, cliente, preparaciones, recorrido, ventana_abierta, ventanas_app)
 
 _DESTINO_ORIGINAL = claves._destino
 
@@ -489,7 +490,7 @@ class TestVentanas(unittest.TestCase):
                 conducidas = []
 
                 def ventana(_banco, _cliente, entrada, _pid, _catalogo,
-                            _aprobar):
+                            _aprobar, *_args, **_opciones):
                     conducidas.append(entrada["nombre"])
                     return [], False
 
@@ -509,7 +510,8 @@ class TestVentanas(unittest.TestCase):
         banco.esperar_lista.return_value = True
         conducidas = []
 
-        def ventana(_banco, _cliente, entrada, _pid, _catalogo, _aprobar):
+        def ventana(_banco, _cliente, entrada, _pid, _catalogo, _aprobar,
+                    *_args, **_opciones):
             conducidas.append(entrada["nombre"])
             return [], False
 
@@ -529,7 +531,8 @@ class TestVentanas(unittest.TestCase):
         banco.esperar_lista.return_value = True
         conducidas = []
 
-        def ventana(_banco, _cliente, entrada, _pid, _catalogo, _aprobar):
+        def ventana(_banco, _cliente, entrada, _pid, _catalogo, _aprobar,
+                    *_args, **_opciones):
             conducidas.append(entrada["nombre"])
             return [], False
 
@@ -550,9 +553,11 @@ class BancoFalso:
     def __init__(self, al_frente=True):
         self.resultado_frente = al_frente
         self.llamadas = []
+        self.pedidos = []
 
     def pedir(self, op, **extra):
         self.llamadas.append(op)
+        self.pedidos.append((op, extra))
         return {"datos": {}}
 
     def esperar_ventana(self, titulo, segundos=15.0):
@@ -591,7 +596,7 @@ class TestVentana(unittest.TestCase):
             mock.patch.object(app.recorrido, "conducir",
                               return_value={"pasos": []}),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
         ):
             app._ventana(banco, mock.Mock(), ventanas_app.VENTANAS[0],
@@ -610,7 +615,7 @@ class TestVentana(unittest.TestCase):
             mock.patch.object(app.recorrido, "conducir",
                               side_effect=conducir),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
         ):
             app._ventana(banco, mock.Mock(), ventanas_app.VENTANAS[0],
@@ -634,7 +639,7 @@ class TestVentana(unittest.TestCase):
             mock.patch.object(app.recorrido, "conducir",
                               side_effect=conducir),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
         ):
             app._ventana(BancoFalso(True), mock.Mock(), entrada,
@@ -697,7 +702,7 @@ class TestVentana(unittest.TestCase):
                     mock.patch.object(app.recorrido, "conducir",
                                       return_value={"pasos": []}),
                     mock.patch.object(app.reglas, "analizar", return_value=[]),
-                    mock.patch.object(app.transcripcion, "comparar",
+                    mock.patch.object(ventana_abierta.transcripcion, "comparar",
                                       return_value=""),
                 ):
                     app._ventana(banco, mock.Mock(), entrada, 7, set(), False)
@@ -723,7 +728,7 @@ class TestVentana(unittest.TestCase):
             mock.patch.object(app.recorrido, "conducir",
                               return_value={"pasos": []}),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
         ):
             app._ventana(BancoFalso(True), mock.Mock(), entrada,
@@ -742,7 +747,7 @@ class TestVentana(unittest.TestCase):
             mock.patch.object(app.recorrido, "conducir",
                               return_value={"pasos": []}),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
         ):
             app._ventana(banco, mock.Mock(), entrada, 7, set(), False)
@@ -755,7 +760,7 @@ class TestVentana(unittest.TestCase):
             mock.patch.object(app.recorrido, "conducir",
                               return_value={"pasos": []}),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
         ):
             app._ventana(BancoFalso(True), mock.Mock(),
@@ -787,7 +792,7 @@ class TestVentana(unittest.TestCase):
             mock.patch.object(app.recorrido, "conducir",
                               return_value={"pasos": []}),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
         ):
             app._ventana(banco, mock.Mock(), entrada, 7, set(), False)
@@ -807,7 +812,7 @@ class TestVentana(unittest.TestCase):
             mock.patch.object(app.recorrido, "conducir",
                               side_effect=conducir),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
         ):
             app._ventana(BancoFalso(True), mock.Mock(), entrada, 7, set(), False)
@@ -826,7 +831,7 @@ class TestVentana(unittest.TestCase):
             mock.patch.object(app.recorrido, "conducir",
                               side_effect=conducir),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
         ):
             app._ventana(BancoFalso(True), mock.Mock(), entrada,
@@ -852,7 +857,7 @@ class TestVentana(unittest.TestCase):
         with (
             mock.patch.object(app.recorrido, "conducir", return_value=datos),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               side_effect=comparar),
         ):
             app._ventana(BancoFalso(True), mock.Mock(), entrada, 7, set(), False)
@@ -870,7 +875,7 @@ class TestVentana(unittest.TestCase):
                               return_value={"pasos": []}),
             mock.patch.object(app.reglas, "analizar",
                               return_value=[hallazgo]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
         ):
             lineas, _ = app._ventana(BancoFalso(True), mock.Mock(), entrada,
@@ -904,7 +909,8 @@ class TestVentana(unittest.TestCase):
         banco.esperar_lista.return_value = True
         vistos = []
 
-        def ventana(_banco, _cliente, entrada, _pid, _catalogo, _aprobar):
+        def ventana(_banco, _cliente, entrada, _pid, _catalogo, _aprobar,
+                    *_args, **_opciones):
             vistos.append(self.teclado.activo)
             return [], False
 
@@ -933,7 +939,7 @@ class TestVentana(unittest.TestCase):
             mock.patch.object(app.recorrido, "conducir",
                               side_effect=conducir),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
         ):
             atajos = next(item for item in ventanas_app.VENTANAS
@@ -960,7 +966,7 @@ class TestVentana(unittest.TestCase):
             mock.patch.object(app.recorrido, "conducir",
                               side_effect=conducir),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
         ):
             atajos = next(item for item in ventanas_app.VENTANAS
@@ -979,10 +985,10 @@ class TestVentana(unittest.TestCase):
         with (
             mock.patch.object(app.recorrido, "conducir") as conducir,
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
             mock.patch.object(
-                app.foco_ventanas, "describir_primer_plano",
+                ventana_abierta.foco_ventanas, "describir_primer_plano",
                 return_value={"proceso": "ShellExperienceHost",
                               "titulo": "Notificación"}),
         ):
@@ -1007,8 +1013,8 @@ class TestVentana(unittest.TestCase):
             mock.patch("time.sleep") as dormir,
             mock.patch.object(app.recorrido, "conducir", side_effect=conducir),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar", return_value=""),
-            mock.patch.object(app.foco_ventanas, "describir_primer_plano",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar", return_value=""),
+            mock.patch.object(ventana_abierta.foco_ventanas, "describir_primer_plano",
                               return_value={"proceso": "node.exe",
                                             "titulo": "Terminal"}),
             mock.patch("builtins.print") as imprimir,
@@ -1030,8 +1036,8 @@ class TestVentana(unittest.TestCase):
             mock.patch("time.sleep") as dormir,
             mock.patch.object(app.recorrido, "conducir") as conducir,
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar", return_value=""),
-            mock.patch.object(app.foco_ventanas, "describir_primer_plano",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar", return_value=""),
+            mock.patch.object(ventana_abierta.foco_ventanas, "describir_primer_plano",
                               return_value={"proceso": "node.exe",
                                             "titulo": "Terminal"}),
             mock.patch("builtins.print"),
@@ -1197,9 +1203,9 @@ class TestPreparacionDeEntrada(unittest.TestCase):
             mock.patch.object(app.reglas, "leer_catalogo_ingles",
                               return_value=set()),
             mock.patch.object(app.reglas, "analizar", return_value=[]),
-            mock.patch.object(app.transcripcion, "comparar",
+            mock.patch.object(ventana_abierta.transcripcion, "comparar",
                               return_value=""),
-            mock.patch.object(app.transcripcion, "texto", return_value=""),
+            mock.patch.object(ventana_abierta.transcripcion, "texto", return_value=""),
             mock.patch("builtins.print"),
         ):
             app.recorrer_pasada(
@@ -1677,6 +1683,182 @@ class TestGrabadorSonidos(unittest.TestCase):
             ):
                 sound_player.reproducir("listo")
             self.assertFalse(ruta.exists())
+
+
+class BancoRecorrido(BancoFalso):
+    """Un banco que arranca la app, da su pid y se deja cerrar."""
+
+    def __init__(self):
+        super().__init__(True)
+        self.cerrada = False
+
+    def arrancar(self):
+        pass
+
+    def esperar_lista(self, segundos=60.0):
+        return True
+
+    def pedir(self, op, **extra):
+        self.llamadas.append(op)
+        self.pedidos.append((op, extra))
+        if op == "pid":
+            return {"datos": {"pid": 7}}
+        return {"datos": {}}
+
+    def cerrar(self):
+        self.cerrada = True
+
+
+class TestReutilizacionDeVentana(unittest.TestCase):
+
+    def setUp(self):
+        self.teclado = _TecladoFalso()
+        parche = mock.patch.object(
+            app.teclado_estado, "con_bloq_mayus_apagado", self.teclado.abrir)
+        parche.start()
+        self.addCleanup(parche.stop)
+
+    def _entrada(self, nombre):
+        return next(entrada for entrada in ventanas_app.VENTANAS
+                    if entrada["nombre"] == nombre)
+
+    def _recorrer(self, entradas, conducta=None, revisar=None, banco=None):
+        banco = banco or BancoRecorrido()
+        lineas = []
+        vistas = []
+
+        def conducir(_cliente, datos, **_opciones):
+            vistas.append(datos.get("pagina") or datos["nombre"])
+            if conducta is not None:
+                return conducta(datos)
+            return {"ventana": datos["nombre"], "pid": datos["pid"],
+                    "primero": {}, "pasos": []}
+
+        with (
+            mock.patch.object(app, "Aplicacion", return_value=banco),
+            mock.patch.object(app, "seleccion", return_value=list(entradas)),
+            mock.patch.object(app.reglas, "leer_catalogo_ingles",
+                              return_value=set()),
+            mock.patch.object(app.recorrido, "conducir",
+                              side_effect=conducir),
+            mock.patch.object(app.reglas, "analizar", return_value=[]),
+            mock.patch.object(ventana_abierta.transcripcion, "texto", return_value=""),
+            mock.patch.object(ventana_abierta.transcripcion, "comparar", return_value=""),
+            mock.patch("builtins.print"),
+        ):
+            app.recorrer_pasada(
+                mock.Mock(), SimpleNamespace(aprobar=False), lineas,
+                revisar=revisar)
+        return banco, lineas, vistas
+
+    def _menu_clicks(self, banco):
+        return [extra for op, extra in banco.pedidos if op == "menu_click"]
+
+    def _cierres(self, banco):
+        return [extra for op, extra in banco.pedidos
+                if op == "cerrar_ventana"]
+
+    def test_tres_paginas_seguidas_se_abren_una_sola_vez(self):
+        entradas = [self._entrada(nombre) for nombre in (
+            "preferencias_interfaz", "preferencias_guy", "preferencias_voces")]
+        banco, lineas, vistas = self._recorrer(entradas)
+        self.assertEqual(vistas, ["Interfaz", "Guy", "Voces"])
+        self.assertEqual(self._menu_clicks(banco), [{
+            "etiqueta": "Herramientas > Preferencias", "tiempo": 10.0}])
+        self.assertEqual(self._cierres(banco), [{
+            "ventana": "Preferencias", "tiempo": 10.0}])
+        self.assertEqual(banco.llamadas.count("al_frente"), 4)
+        self.assertIn("ventanas reutilizadas: 2", lineas)
+
+    def test_una_entrada_distinta_corta_la_reutilizacion(self):
+        for nombres, aperturas, vistas in (
+                (("preferencias_interfaz", "preferencias_guy", "obs"),
+                 2, ["Interfaz", "Guy", "obs"]),
+                (("preferencias_interfaz", "obs", "preferencias_guy"),
+                 3, ["Interfaz", "obs", "Guy"])):
+            with self.subTest(nombres=nombres):
+                entradas = [self._entrada(nombre) for nombre in nombres]
+                banco, _lineas, recorridas = self._recorrer(entradas)
+                self.assertEqual(recorridas, vistas)
+                self.assertEqual(len(self._menu_clicks(banco)), aperturas)
+
+    def test_una_pagina_con_accion_que_cierra_no_comparte_ventana(self):
+        segunda = {**self._entrada("preferencias_guy"),
+                   "acciones": [{"gesto": "alt+c", "cierra": True,
+                                 "espera": "Preferencias"}]}
+        entradas = [self._entrada("preferencias_interfaz"), segunda]
+        banco, _lineas, vistas = self._recorrer(entradas)
+        self.assertEqual(vistas, ["Interfaz", "Guy"])
+        self.assertEqual(len(self._menu_clicks(banco)), 2)
+
+    def test_un_fallo_en_pagina_reutilizada_la_repite_con_ventana_nueva(
+            self):
+        entradas = [self._entrada(nombre) for nombre in (
+            "preferencias_interfaz", "preferencias_guy", "preferencias_voces")]
+        fallo = {"hecho": False}
+
+        def conducta(datos):
+            if datos["pagina"] == "Guy" and not fallo["hecho"]:
+                fallo["hecho"] = True
+                raise recorrido.InstrumentoRoto("falló la página reutilizada")
+            return {"ventana": "preferencias", "pid": datos["pid"],
+                    "primero": {}, "pasos": []}
+
+        banco, lineas, vistas = self._recorrer(entradas, conducta)
+        self.assertEqual(vistas, ["Interfaz", "Guy", "Guy", "Voces"])
+        self.assertEqual(len(self._menu_clicks(banco)), 2)
+        operaciones = [op for op, _extra in banco.pedidos]
+        segundo_menu = [indice for indice, op in enumerate(operaciones)
+                        if op == "menu_click"][1]
+        self.assertIn("cerrar_ventana", operaciones[:segundo_menu])
+        self.assertIn("ventanas reutilizadas: 1", lineas)
+
+    def test_la_segunda_lectura_abre_la_ventana_de_nuevo(self):
+        entrada = self._entrada("preferencias_interfaz")
+        banco = BancoRecorrido()
+        self._recorrer([entrada], banco=banco)
+        self._recorrer([entrada], banco=banco)
+        self.assertEqual(len(self._menu_clicks(banco)), 2)
+        self.assertEqual(len(self._cierres(banco)), 2)
+
+    def test_una_excepcion_deja_todo_cerrado(self):
+        entrada = self._entrada("preferencias_interfaz")
+
+        def conducta(_datos):
+            raise recorrido.InstrumentoRoto("se cayó la ventana")
+
+        banco = BancoRecorrido()
+        with self.assertRaises(recorrido.InstrumentoRoto):
+            self._recorrer([entrada], conducta, banco=banco)
+        self.assertEqual(self._cierres(banco), [{
+            "ventana": "Preferencias", "tiempo": 10.0}])
+
+        banco = BancoRecorrido()
+        revisadas = []
+
+        def revisar():
+            revisadas.append(1)
+            if len(revisadas) == 2:
+                raise RuntimeError("cortado")
+
+        entradas = [self._entrada(nombre) for nombre in (
+            "preferencias_interfaz", "preferencias_guy")]
+        with self.assertRaises(RuntimeError):
+            self._recorrer(entradas, revisar=revisar, banco=banco)
+        self.assertEqual(self._cierres(banco), [{
+            "ventana": "Preferencias", "tiempo": 10.0}])
+
+    def test_el_informe_dice_las_reutilizadas_y_la_duracion(self):
+        entradas = [self._entrada(nombre) for nombre in (
+            "preferencias_interfaz", "preferencias_guy", "preferencias_voces")]
+        with mock.patch.object(
+                app.time, "monotonic",
+                side_effect=[0.0, 0.25, 10.0, 10.5, 20.0, 20.75]):
+            _banco, lineas, _vistas = self._recorrer(entradas)
+        self.assertIn("ventanas reutilizadas: 2", lineas)
+        self.assertIn("duración de preferencias_interfaz: 0.250 s", lineas)
+        self.assertIn("duración de preferencias_guy: 0.500 s", lineas)
+        self.assertIn("duración de preferencias_voces: 0.750 s", lineas)
 
 
 if __name__ == "__main__":

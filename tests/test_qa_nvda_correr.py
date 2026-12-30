@@ -20,7 +20,7 @@ from unittest import mock
 
 from qa import foco_ventanas
 from qa.nvda import (canario, correr, devolver, nvda_local, pasadas,
-                     seguridad, trampas, ventanas_app)
+                     seguridad, trampas, ventana_abierta, ventanas_app)
 
 INSTALADO = r"C:\Program Files\NVDA\nvda.exe"
 PORTATIL = r"C:\Local\guyrapu-qa\nvda-2026.3.1"
@@ -712,7 +712,7 @@ class TestApp(unittest.TestCase):
                      "tecla": "tab", "detalle": "x"}]
 
         for nombre, texto in (previo or {}).items():
-            correr.app.transcripcion.escribir(nombre, texto, Path(base.name))
+            correr.app.ventana_abierta.transcripcion.escribir(nombre, texto, Path(base.name))
 
         args = SimpleNamespace(app=True, reglas=False, canario=False,
                                aprobar=aprobar, ventana=ventana,
@@ -732,9 +732,9 @@ class TestApp(unittest.TestCase):
                               return_value=set()),
             mock.patch.object(correr.app.reglas, "analizar",
                               side_effect=analizar),
-            mock.patch.object(correr.app.transcripcion, "CARPETA",
+            mock.patch.object(correr.app.ventana_abierta.transcripcion, "CARPETA",
                               Path(base.name)),
-            mock.patch.object(correr.app.transcripcion, "CANDIDATAS",
+            mock.patch.object(correr.app.ventana_abierta.transcripcion, "CANDIDATAS",
                               Path(base.name) / "candidatas"),
             mock.patch.object(correr, "_escribir_informe", informe),
             mock.patch.object(correr, "_copiar_registro"),
@@ -755,9 +755,18 @@ class TestApp(unittest.TestCase):
         self.assertTrue(resultado.canario.called)
         self.assertTrue(resultado.app.arrancada)
         self.assertTrue(resultado.app.cerrada)
-        for entrada in ventanas_app.VENTANAS:
-            if "menu" not in entrada:
-                continue
+        abren = [
+            entrada for indice, entrada in enumerate(ventanas_app.VENTANAS)
+            if "menu" in entrada and not (
+                indice > 0 and ventana_abierta.puede_reutilizar(
+                    ventanas_app.VENTANAS[indice - 1], entrada))]
+        cierran = [
+            entrada for indice, entrada in enumerate(ventanas_app.VENTANAS)
+            if "menu" in entrada and not (
+                indice + 1 < len(ventanas_app.VENTANAS)
+                and ventana_abierta.puede_reutilizar(
+                    entrada, ventanas_app.VENTANAS[indice + 1]))]
+        for entrada in abren:
             self.assertIn(("menu_click", {"etiqueta": entrada["menu"],
                                           "tiempo": 10.0}),
                           resultado.app.ordenes)
@@ -773,18 +782,16 @@ class TestApp(unittest.TestCase):
                         for accion in entrada.get("acciones", ()))}
         self.assertEqual(solos["enlace"], "Música")
         self.assertEqual(solos["comando"], "Interacción")
-        con_menu = [entrada for entrada in ventanas_app.VENTANAS
-                    if "menu" in entrada]
         self.assertEqual(
             [datos["ventana"] for orden, datos in resultado.app.ordenes
              if orden == "cerrar_ventana"],
             [titulo for titulo in (
                 solos.get(entrada["nombre"], entrada["titulo"])
-                for entrada in con_menu) if titulo])
+                for entrada in cierran) if titulo])
         self.assertEqual(
             [extra["etiqueta"] for orden, extra in resultado.app.ordenes
              if orden == "menu_click"],
-            [entrada["menu"] for entrada in con_menu])
+            [entrada["menu"] for entrada in abren])
         self.assertEqual(
             [datos["nombre"] for datos in resultado.conducidos],
             [entrada["nombre"] for entrada in ventanas_app.VENTANAS])
@@ -812,7 +819,7 @@ class TestApp(unittest.TestCase):
                                  previo={"preferencias": "vieja\n"})
         self.assertEqual(resultado.codigo, correr.COD_OK)
         self.assertNotEqual(
-            correr.app.transcripcion.leer("preferencias", resultado.carpeta),
+            correr.app.ventana_abierta.transcripcion.leer("preferencias", resultado.carpeta),
             "vieja\n")
 
     def test_ventana_recorre_solo_la_elegida(self):

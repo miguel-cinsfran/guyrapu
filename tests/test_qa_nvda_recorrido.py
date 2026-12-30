@@ -532,6 +532,31 @@ class TestPagina(unittest.TestCase):
         self.assertIn("Palabras bloqueadas", str(capturado.exception))
         self.assertEqual(cliente.pasos, [])
 
+    def test_la_transcripcion_de_la_pagina_es_igual_venga_de_donde_venga(
+            self):
+        destino = "Palabras bloqueadas"
+        ventana = {
+            "nombre": "palabras",
+            "pid": 7,
+            "primero": f"primero de {destino}",
+            "pagina": destino,
+            "paginas": self.PAGINAS,
+        }
+        recien_abierta = recorrido.conducir(
+            self._cliente("Mensajes automáticos"), ventana, tope=10,
+            dormir=_sin_dormir)
+        desde_otra_pagina = recorrido.conducir(
+            self._cliente("Comandos"), ventana, tope=10,
+            dormir=_sin_dormir)
+        self.assertNotEqual(
+            [paso for paso in recien_abierta["pasos"]
+             if paso["fase"] == "pagina"],
+            [paso for paso in desde_otra_pagina["pasos"]
+             if paso["fase"] == "pagina"])
+        self.assertEqual(
+            transcripcion.texto(desde_otra_pagina),
+            transcripcion.texto(recien_abierta))
+
 
 class TestPrimerPlano(unittest.TestCase):
 
