@@ -7334,10 +7334,10 @@ msgstr "Folder refreshed: {partes}."
 
 #. Traductores: conjunción entre partes de una frase, con sus espacios.
 #. Traductores: conjunción entre los lados por los que queda fuera del vídeo.
-#: guyrapu/music/vista.py guyrapu/obs/duraciones.py
-#: guyrapu/obs/obs_disposicion.py guyrapu/obs/revision_escena.py
-#: guyrapu/obs/usos_perfil.py guyrapu/ui/gui_comentarios.py
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py guyrapu/music/vista.py
+#: guyrapu/obs/duraciones.py guyrapu/obs/obs_disposicion.py
+#: guyrapu/obs/revision_escena.py guyrapu/obs/usos_perfil.py
+#: guyrapu/ui/gui_comentarios.py
 msgid " y "
 msgstr " and "
 
@@ -8310,8 +8310,8 @@ msgstr "Guyrapu, properties probe"
 msgid "Solo puede haber un chat en el vídeo."
 msgstr "There can only be one chat on the video."
 
-#: guyrapu/obs/fuentes_obs.py guyrapu/obs/tipos_obs.py
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py guyrapu/obs/fuentes_obs.py
+#: guyrapu/obs/tipos_obs.py
 msgid "cámara"
 msgstr "camera"
 
@@ -19508,7 +19508,7 @@ msgstr "The screen reader"
 msgid "La voz de la app"
 msgstr "The app voice"
 
-#: guyrapu/ui/preferencias_lectura.py
+#: guyrapu/ui/preferencias_lectura.py guyrapu/ui/preparar_lectura.py
 msgid "Usar atajos del chat en cual&quier aplicación"
 msgstr "Use chat shortcuts in any a&pplication"
 
@@ -19640,7 +19640,7 @@ msgstr "Play in &random order"
 msgid "&Repetir:"
 msgstr "Repea&t:"
 
-#: guyrapu/ui/preferencias_musica.py guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py guyrapu/ui/preferencias_musica.py
 msgid "No"
 msgstr "No"
 
@@ -21780,21 +21780,21 @@ msgstr "The OBS configuration already has the WebSocket server enabled."
 msgid "Para empezar, pega el enlace de un directo en la ventana principal."
 msgstr "To get started, paste the link to a live stream in the main window."
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 msgid "sin voz"
 msgstr "no voice"
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 msgid "Se cambia en Preferencias, Voces, Lectura y Guy."
 msgstr "You can change this in Preferences, Voices, Reading, and Guy."
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 msgid "Se cambia en Preferencias, Voces, Lectura, Guy y Aplicaciones de IA."
 msgstr ""
 "You can change this in Preferences, Voices, Reading, Guy, and AI "
 "applications."
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 #, python-brace-format
 msgid "Permitir que una aplicación de IA use Guyrapu: {valor}"
 msgstr "Allow an AI application to use Guyrapu: {valor}"
@@ -21803,41 +21803,41 @@ msgstr "Allow an AI application to use Guyrapu: {valor}"
 msgid "Resumen"
 msgstr "Summary"
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 msgid "Sí"
 msgstr "Yes"
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 #, python-brace-format
 msgid "Voz: {voz}"
 msgstr "Voice: {voz}"
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 #, python-brace-format
 msgid "Velocidad: {velocidad}"
 msgstr "Speed: {velocidad}"
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 #, python-brace-format
 msgid "Anunciar nombre de quien escribe: {valor}"
 msgstr "Announce author name: {valor}"
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 #, python-brace-format
 msgid "Omitir emojis en la lista y al leer: {valor}"
 msgstr "Skip emojis in the list and when reading: {valor}"
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 #, python-brace-format
 msgid "Omitir enlaces al leer: {valor}"
 msgstr "Skip links when reading: {valor}"
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 #, python-brace-format
 msgid "Tema de sonido: {tema}"
 msgstr "Sound theme: {tema}"
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 #, python-brace-format
 msgid "Guy suena por su cuenta de vez en cuando: {valor}"
 msgstr "Guy makes sounds on his own from time to time: {valor}"
@@ -22116,7 +22116,7 @@ msgstr "Could not install OBS. Try again."
 msgid "Insta&lar OBS…"
 msgstr "Insta&ll OBS…"
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 #, python-brace-format
 msgid "Transmitir desde este equipo: {valor}"
 msgstr "Broadcast from this computer: {valor}"
@@ -22130,8 +22130,12 @@ msgid "Conecta una aplicación de IA"
 msgstr "Connect an AI application"
 
 #: guyrapu/ui/preparar_ia.py
-msgid "Si le das permiso, puede manejar Guyrapu cuando se lo pidas."
-msgstr "If you give it permission, it can control Guyrapu when you ask it to."
+msgid ""
+"Si le das permiso, puede manejar Guyrapu cuando se lo pidas. No hace falta "
+"para describir imágenes."
+msgstr ""
+"If you give it permission, it can control Guyrapu when you ask it to. It is"
+" not needed to describe images."
 
 #: guyrapu/ui/preparar_ia.py
 msgid "Se marcó el permiso para usar Guyrapu. Elige Siguiente para aplicarlo."
@@ -22565,14 +22569,81 @@ msgstr "The permission to use Guyrapu was checked. Choose Save to apply it."
 msgid "Asistente de &configuración inicial…"
 msgstr "&Initial setup wizard…"
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 #, python-brace-format
 msgid "Sin configurar: {pasos}."
 msgstr "Not configured: {pasos}."
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
+msgid "Se resuelve en Ayuda, Asistente de configuración inicial."
+msgstr "You can complete it in Help, Initial setup wizard."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "No hay ninguna voz. Se resuelve en Preferencias, Voces."
+msgstr "There is no voice. Set one in Preferences, Voices."
+
+#: guyrapu/core/resumen_asistente.py
+msgid ""
+"Sin sesión iniciada en YouTube ni en TikTok. Se resuelve en Preferencias, "
+"YouTube y TikTok."
+msgstr ""
+"Not signed in to YouTube or TikTok. Sign in from Preferences, YouTube and "
+"TikTok."
+
+#: guyrapu/core/resumen_asistente.py
+msgid ""
+"En la ventana principal están también Música, Descargas y los comentarios "
+"de los vídeos."
+msgstr "Music, Downloads, and video comments are also in the main window."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "pausar o reanudar la lectura"
+msgstr "pause or resume reading"
+
+#: guyrapu/core/resumen_asistente.py
+msgid "silenciar la lectura"
+msgstr "mute reading"
+
+#: guyrapu/core/resumen_asistente.py
+msgid "anunciar el estado"
+msgstr "announce the status"
+
+#: guyrapu/core/resumen_asistente.py
+msgid "pasar entre las partes de la ventana"
+msgstr "move between the parts of the window"
+
+#: guyrapu/core/resumen_asistente.py
+msgid "abrir el manual"
+msgstr "open the manual"
+
+#: guyrapu/core/resumen_asistente.py
+#, python-brace-format
+msgid "{tecla}: {accion}"
+msgstr "{tecla}: {accion}"
+
+#: guyrapu/core/resumen_asistente.py
 msgid "Todo listo"
 msgstr "All set"
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Falta poco"
+msgstr "Almost ready"
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Falta:"
+msgstr "Missing:"
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Para empezar:"
+msgstr "To get started:"
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Al terminar:"
+msgstr "When you finish:"
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Elegido:"
+msgstr "Chosen:"
 
 #: guyrapu/ui/preparar_lectura.py
 msgid "Omitir &emojis en la lista y al leer"
@@ -22704,21 +22775,42 @@ msgstr "Sign in to &YouTube"
 msgid "Iniciar sesión en Ti&kTok"
 msgstr "Sign in to Ti&kTok"
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 msgid "Sesión iniciada: YouTube y TikTok."
 msgstr "Signed in: YouTube and TikTok."
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 msgid "Sesión iniciada: YouTube."
 msgstr "Signed in: YouTube."
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 msgid "Sesión iniciada: TikTok."
 msgstr "Signed in: TikTok."
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 msgid "Sin sesión iniciada en YouTube ni en TikTok."
 msgstr "Not signed in to YouTube or TikTok."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Se instala OBS."
+msgstr "OBS will be installed."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Se preparan los perfiles."
+msgstr "The profiles will be prepared."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Se instala OBS y se preparan los perfiles."
+msgstr "OBS will be installed and the profiles will be prepared."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "No se prepara ningún perfil."
+msgstr "No profile will be prepared."
+
+#: guyrapu/core/resumen_asistente.py
+#, python-brace-format
+msgid "Se agrega a OBS: {equipo}."
+msgstr "Guyrapu adds to OBS: {equipo}."
 
 #: guyrapu/ui/preparar_ia.py
 msgid "&Permitir que una aplicación de IA use Guyrapu"
@@ -22939,7 +23031,7 @@ msgstr ""
 "It is what the audience sees in your live stream. You can change it anytime"
 " in Preferences."
 
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 #, python-brace-format
 msgid "Diseño del chat en el vídeo: {diseno}."
 msgstr "Chat on video design: {diseno}."
@@ -23041,10 +23133,12 @@ msgid "Prepara OBS para transmitir"
 msgstr "Prepare OBS to broadcast"
 
 #: guyrapu/ui/preparar_obs.py
-msgid "OBS es la aplicación gratuita que envía el vídeo. Guyrapu lo maneja por ti."
+msgid ""
+"OBS es la aplicación gratuita que envía el vídeo. Guyrapu lo maneja por ti."
+" Un perfil guarda la forma y la calidad del vídeo."
 msgstr ""
 "OBS is the free application that sends the video. Guyrapu handles it for "
-"you."
+"you. A profile stores the shape and quality of the video."
 
 #: guyrapu/ui/preparar_obs.py
 msgid "OBS está instalado. Al terminar, Guyrapu crea los perfiles."
@@ -23062,22 +23156,6 @@ msgstr ""
 #: guyrapu/ui/preparar_obs.py
 msgid "Transmitir &en horizontal (YouTube)"
 msgstr "Broadcast &horizontally (YouTube)"
-
-#: guyrapu/ui/preparar_final.py
-msgid "Al terminar: se instala OBS."
-msgstr "When you finish: OBS will be installed."
-
-#: guyrapu/ui/preparar_final.py
-msgid "Al terminar: se preparan los perfiles."
-msgstr "When you finish: the profiles will be prepared."
-
-#: guyrapu/ui/preparar_final.py
-msgid "Al terminar: se instala OBS y se preparan los perfiles."
-msgstr "When you finish: OBS will be installed and the profiles will be prepared."
-
-#: guyrapu/ui/preparar_final.py
-msgid "Al terminar: no se prepara ningún perfil."
-msgstr "When you finish: no profile will be prepared."
 
 #: guyrapu/ui/atajos_captura.py
 msgid ""
@@ -23207,12 +23285,7 @@ msgstr "Use the &microphone: {nombre}"
 msgid "Agregar la &cámara"
 msgstr "Add the &camera"
 
-#: guyrapu/ui/preparar_final.py
-#, python-brace-format
-msgid "Al terminar se agrega a OBS: {equipo}."
-msgstr "When you finish, Guyrapu adds to OBS: {equipo}."
-
-#: guyrapu/ui/preparar_final.py
+#: guyrapu/core/resumen_asistente.py
 msgid "micrófono"
 msgstr "microphone"
 
