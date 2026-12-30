@@ -12,13 +12,10 @@ import wx
 
 from guyrapu.core import plataformas
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import botonera, fila_interaccion
-from guyrapu.ui import confirmar, preguntas_en_vivo
-from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
-from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
-from guyrapu.ui.skin import filas
-from guyrapu.ui.preferencias_comun import fila_label
+from guyrapu.ui import confirmar, fila_interaccion, preguntas_en_vivo
+from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.lista_acciones import Accion
+from guyrapu.ui.panel_de_lista import PanelDeLista
 
 VACIO = N_(
     "No hay preguntas. El público las hace con el comando pregunta y el texto.")
@@ -33,49 +30,35 @@ def fila(pregunta):
         texto=pregunta.texto)
 
 
-def _acciones(panel):
-    return (
-        Accion("mostrar", _("&Mostrar en el vídeo"), panel._mostrar,
-               tecla="intro", motivo=panel._motivo_video),
-        Accion("responder", _("Marcar como &respondida"), panel._responder),
-        Accion("eliminar", _("E&liminar"), panel._eliminar,
-               tecla="suprimir"),
-        Accion("vaciar", _("&Vaciar cola"), panel._vaciar,
-               necesita_elemento=False),
-    )
-
-
-class PanelPreguntas(wx.Panel):
+class PanelPreguntas(PanelDeLista):
     """La cola de preguntas con sus botones y sus acciones."""
 
+    NOMBRE_PANEL = "PanelPreguntas"
+    ROTULO = N_("&Preguntas:")
+    NOMBRE_LISTA = "ListaPreguntas"
+    NOMBRE_ACCESIBLE = N_("Preguntas del público")
+    VACIO = VACIO
+    BOTONES = ("mostrar", "responder", "vaciar")
+
     def __init__(self, padre, frame):
-        super().__init__(padre, name="PanelPreguntas")
+        super().__init__(padre)
         self._frame = frame
         self._preguntas = preguntas_en_vivo.pendientes(frame)
         self._vivo = True
-        self._crear_controles()
+        self.crear_controles()
         preguntas_en_vivo.suscribir(frame, self._al_cambiar)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
 
-    def _crear_controles(self):
-        vs = wx.BoxSizer(wx.VERTICAL)
-        rotulo = fila_label(self, _("&Preguntas:"))
-        self.lista = wx.ListBox(
-            self, style=filas.estilo(), name="ListaPreguntas")
-        nombre_accesible(self.lista, _("Preguntas del público"))
-        self._acciones = _acciones(self)
-        self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
-        filas.poner(self.lista, self._fila_dibujada, negrita=True)
-        self._lista.fijar(self._textos())
-        agregar_lista(vs, rotulo, self.lista)
-        agregar_botones(vs, self._fila_de_botones())
-        self.SetSizer(vs)
-        self.lista.SetFocus()
-
-    def _fila_de_botones(self):
-        return botonera.armar_pagina(
-            self, self._acciones, self._lista,
-            ("mostrar", "responder", "vaciar"))
+    def _armar_acciones(self):
+        return (
+            Accion("mostrar", _("&Mostrar en el vídeo"), self._mostrar,
+                   tecla="intro", motivo=self._motivo_video),
+            Accion("responder", _("Marcar como &respondida"), self._responder),
+            Accion("eliminar", _("E&liminar"), self._eliminar,
+                   tecla="suprimir"),
+            Accion("vaciar", _("&Vaciar cola"), self._vaciar,
+                   necesita_elemento=False),
+        )
 
     def _textos(self):
         return [fila(pregunta) for pregunta in self._preguntas]
@@ -86,7 +69,7 @@ class PanelPreguntas(wx.Panel):
         return fila_interaccion.pregunta(self._preguntas[indice])
 
     def _elegida(self):
-        indice = self._lista.indice()
+        indice = self.lista_acciones.indice()
         if indice is None:
             return None
         return self._preguntas[indice]
@@ -104,7 +87,7 @@ class PanelPreguntas(wx.Panel):
             return
         elegida = self._elegida()
         self._preguntas = preguntas_en_vivo.pendientes(self._frame)
-        self._lista.poner_al_dia(
+        self.lista_acciones.poner_al_dia(
             [pregunta.id for pregunta in self._preguntas],
             self._textos(),
             None if elegida is None else elegida.id)

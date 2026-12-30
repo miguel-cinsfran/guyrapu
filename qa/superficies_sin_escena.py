@@ -67,6 +67,12 @@ SIN_ESCENARIO: dict[str, str] = {
     "pagina_de_lista.py": (
         "pieza de armado del rótulo, la lista y los botones; no abre ventana "
         "y la recorren los escenarios de las páginas que la usan."),
+    "panel_de_lista.py": (
+        "pieza de armado de una página con lista, botones y foco; no abre "
+        "ventana y la recorren los escenarios de las páginas que la usan."),
+    "panel_de_coleccion.py": (
+        "pieza de las acciones comunes de una colección guardada; no abre "
+        "ventana y la recorren los escenarios de las páginas que la usan."),
     "deslizador.py": (
         "pieza de armado de los deslizadores; no abre ventana y la recorren "
         "los escenarios de las ventanas que la usan."),

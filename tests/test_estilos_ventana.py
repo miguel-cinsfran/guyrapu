@@ -174,7 +174,7 @@ class TestAcciones(BaseVentana):
         self.assertEqual(etiquetas, [
             "A&gregar", "&Editar", "Pro&bar", "Más accio&nes",
             "E&liminar"])
-        menu = panel._lista._construir_menu()
+        menu = panel.lista_acciones._construir_menu()
         try:
             self.assertEqual(
                 [item.GetItemLabel() for item in menu.GetMenuItems()],

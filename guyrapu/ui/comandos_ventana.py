@@ -8,193 +8,129 @@ al momento.
 
 from __future__ import annotations
 
-import wx
-
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
-from guyrapu.interaction import coleccion, comandos, comandos_guardados
-from guyrapu.interaction import descripcion_comando, paquetes
+from guyrapu.interaction import comandos, comandos_guardados
+from guyrapu.interaction import descripcion_comando
 from guyrapu.obs import estilo_segun_chat, estilos_aviso
-from guyrapu.ui import botonera, fila_interaccion
-from guyrapu.ui import comando_cuadro, confirmar
-from guyrapu.ui import paquetes_ventana
-from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
-from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
-from guyrapu.ui.pedir_texto import pedir_texto
-from guyrapu.ui.skin import filas
-from guyrapu.ui.preferencias_comun import fila_label
+from guyrapu.ui import comando_cuadro, fila_interaccion
+from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.lista_acciones import Accion
+from guyrapu.ui.panel_de_coleccion import PanelDeColeccion
 
 VACIO = N_(
     "No hay comandos. Aquí aparecen las palabras que el público escribe en "
     "el chat con un signo de exclamación delante, como hola. "
     "También aparece lo que responde cada una. Usa Agregar para crear uno.")
-MOTIVO_LISTA = N_("La lista de comandos no se puede eliminar ni duplicar")
 
 
-def _acciones(panel):
-    return (
-        Accion("agregar", _("A&gregar"), panel._agregar,
-               necesita_elemento=False),
-        Accion("editar", _("&Editar"), panel._editar, tecla="intro"),
-        Accion("renombrar", _("Cambiar p&alabra"), panel._renombrar,
-               tecla="f2"),
-        Accion("duplicar", _("&Duplicar"), panel._duplicar, tecla="ctrl+d",
-               motivo_indices=panel._motivo_lista),
-        Accion("pausar", _("&Pausar o reanudar"), panel._pausar),
-        Accion("escuchar", _("Escuc&har"), panel._escuchar),
-        Accion("eliminar", _("E&liminar"), panel._eliminar,
-               tecla="suprimir", motivo_indices=panel._motivo_lista),
-        Accion("exportar", _("Expo&rtar"), panel._exportar,
-               necesita_elemento=False),
-        Accion("importar", _("&Importar"), panel._importar,
-               necesita_elemento=False),
-    )
-
-
-class PanelComandos(wx.Panel):
+class PanelComandos(PanelDeColeccion):
     """La lista de comandos, sus botones y sus acciones."""
 
+    NOMBRE_PANEL = "PanelComandos"
+    ROTULO = N_("Lista de c&omandos:")
+    NOMBRE_LISTA = "ListaComandos"
+    NOMBRE_ACCESIBLE = N_("Comandos del chat guardados")
+    VACIO = VACIO
+    BOTONES = ("agregar", "editar", "pausar")
+    ALMACEN = comandos_guardados
+    TIPO_PAQUETE = "comandos"
+    TEXTO_AGREGADO = N_("Comando agregado")
+    TEXTO_GUARDADO = N_("Comando guardado")
+    TEXTO_RENOMBRADO = N_("Palabra cambiada")
+    TEXTO_DUPLICADO = N_("Comando duplicado")
+    TEXTO_ELIMINADO = N_("Comando eliminado")
+    TEXTO_ACTIVO = N_("Activo")
+    TEXTO_PAUSADO = N_("Pausado")
+    TEXTO_SIN_EXPORTAR = N_("No hay comandos para exportar.")
+    TITULO_EXPORTAR = N_("Exportar comandos")
+    TITULO_IMPORTAR = N_("Importar comandos")
+    PREGUNTA_ELIMINAR = N_("¿Quieres eliminar el comando «{nombre}»?")
+    TITULO_ELIMINAR = N_("Eliminar comando")
+    TITULO_NOMBRE = N_("Cambiar palabra")
+    ROTULO_NOMBRE = N_("&Palabra:")
+    ACCION_NOMBRE = N_("Cambiar &palabra")
+    PREGUNTA_REEMPLAZO = N_(
+        "Ya hay comandos llamados {nombres}. ¿Quieres reemplazarlos?")
+    MOTIVO_LISTA = N_(
+        "La lista de comandos no se puede eliminar ni duplicar")
+
     def __init__(self, padre):
-        super().__init__(padre, name="PanelComandos")
+        super().__init__(padre)
         self._ruta = paths.comandos()
-        self._comandos = comandos_guardados.cargar(self._ruta)
-        self._crear_controles()
+        self._elementos = comandos_guardados.cargar(self._ruta)
+        self.crear_controles()
 
-    def _crear_controles(self):
-        vs = wx.BoxSizer(wx.VERTICAL)
-        rotulo = fila_label(self, _("Lista de c&omandos:"))
-        self.lista = wx.ListBox(
-            self, style=filas.estilo(), name="ListaComandos")
-        nombre_accesible(self.lista, _("Comandos del chat guardados"))
-        self._acciones = _acciones(self)
-        self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
-        filas.poner(self.lista, self._fila_dibujada, negrita=True)
-        self._lista.fijar(self._textos())
-        agregar_lista(vs, rotulo, self.lista)
-        agregar_botones(vs, self._fila_de_botones())
-        self.SetSizer(vs)
-        self.lista.SetFocus()
-
-    def _fila_de_botones(self):
-        return botonera.armar_pagina(
-            self, self._acciones, self._lista,
-            ("agregar", "editar", "pausar"))
+    def _armar_acciones(self):
+        return (
+            Accion("agregar", _("A&gregar"), self.agregar,
+                   necesita_elemento=False),
+            Accion("editar", _("&Editar"), self.editar, tecla="intro"),
+            Accion("renombrar", _("Cambiar p&alabra"), self.renombrar,
+                   tecla="f2"),
+            Accion("duplicar", _("&Duplicar"), self.duplicar, tecla="ctrl+d",
+                   motivo_indices=self._motivo_lista),
+            Accion("pausar", _("&Pausar o reanudar"), self.pausar),
+            Accion("escuchar", _("Escuc&har"), self._escuchar),
+            Accion("eliminar", _("E&liminar"), self.eliminar,
+                   tecla="suprimir", motivo_indices=self._motivo_lista),
+            Accion("exportar", _("Expo&rtar"), self.exportar,
+                   necesita_elemento=False),
+            Accion("importar", _("&Importar"), self.importar,
+                   necesita_elemento=False),
+        )
 
     def _textos(self):
         return [descripcion_comando.fila(comandos_guardados.a_comando(comando))
-                for comando in self._comandos]
+                for comando in self._elementos]
 
     def _fila_dibujada(self, indice):
-        if not 0 <= indice < len(self._comandos):
+        if not 0 <= indice < len(self._elementos):
             return None
         return fila_interaccion.comando(
-            comandos_guardados.a_comando(self._comandos[indice]))
+            comandos_guardados.a_comando(self._elementos[indice]))
 
-    def _fijar(self, indice=-1):
-        self._lista.fijar(self._textos(), indice)
-        self.lista.SetFocus()
-
-    def recargar(self):
-        elegido = self._elegido()
-        self._comandos = comandos_guardados.cargar(self._ruta)
-        self._fijar(elegido)
-
-    def _guardar(self):
-        comandos_guardados.guardar(self._ruta, self._comandos)
-
-    def _elegido(self):
-        return self._lista.indice()
+    def _abrir_cuadro(self, actual, otros):
+        return comando_cuadro.abrir(self, actual, otros)
 
     def _motivo_lista(self, indices):
-        if any(0 <= indice < len(self._comandos)
-               and self._comandos[indice].get("especial") == comandos.ESPECIAL_LISTA
+        if any(0 <= indice < len(self._elementos)
+               and self._elementos[indice].get("especial")
+               == comandos.ESPECIAL_LISTA
                for indice in indices):
-            return _(MOTIVO_LISTA)
+            return _(self.MOTIVO_LISTA)
         return ""
 
-    def _agregar(self):
-        datos = comando_cuadro.abrir(self, otros=self._comandos)
-        if datos is None:
-            return
-        self._comandos.append(datos)
-        self._guardar()
-        self._fijar(len(self._comandos) - 1)
-        anunciar(_("Comando agregado"))
+    def _validar_nombre(self, actual, texto, otros):
+        prueba = comandos_guardados.a_comando(
+            {**actual, "nombre": texto.strip()})
+        return comandos.validar(
+            prueba, [comandos_guardados.a_comando(otro)
+                     for otro in otros])
 
-    def _editar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        actual = self._comandos[indice]
-        otros = [comando for posicion, comando in enumerate(self._comandos)
-                 if posicion != indice]
-        datos = comando_cuadro.abrir(self, actual, otros)
-        if datos is None:
-            return
-        self._comandos[indice] = datos
-        self._guardar()
-        self._fijar(indice)
-        anunciar(_("Comando guardado"))
-
-    def _renombrar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        actual = self._comandos[indice]
-        otros = [comando for posicion, comando in enumerate(self._comandos)
-                 if posicion != indice]
-        palabra = self._pedir_palabra(actual, otros)
-        if palabra is None:
-            return
-        self._comandos[indice]["nombre"] = palabra
-        self._guardar()
-        self._fijar(indice)
-        anunciar(_("Palabra cambiada"))
-
-    def _pedir_palabra(self, actual, otros):
-        def validar(texto):
-            prueba = comandos_guardados.a_comando(
-                {**actual, "nombre": texto.strip()})
-            return comandos.validar(
-                prueba, [comandos_guardados.a_comando(otro)
-                         for otro in otros])
-
-        palabra = pedir_texto(
-            self, _("Cambiar palabra"), _("&Palabra:"), actual["nombre"],
-            accion=_("Cambiar &palabra"), validar=validar)
-        if palabra is None:
-            return None
+    def _nombre_renombrado(self, actual, nombre):
         return comandos_guardados.a_comando(
-            {**actual, "nombre": palabra.strip()}).nombre
+            {**actual, "nombre": nombre.strip()}).nombre
 
-    def _duplicar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        copia = dict(self._comandos[indice])
-        copia["nombre"] = coleccion.nombre_de_copia(
-            copia.get("nombre", ""), self._comandos)
-        self._comandos.insert(indice + 1, copia)
-        self._guardar()
-        self._fijar(indice + 1)
-        anunciar(_("Comando duplicado"))
+    def _elemento_importado(self, elemento, _extra):
+        comando = comandos_guardados.normalizar(elemento)
+        comando["activo"] = False
+        comando["especial"] = ""
+        return comando
 
-    def _pausar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        comando = self._comandos[indice]
-        comando["activo"] = not comando.get("activo", False)
-        self._guardar()
-        self._fijar(indice)
-        anunciar(_("Activo") if comando["activo"] else _("Pausado"))
+    def _nombre_para_eliminar(self, elemento):
+        return "!" + str(elemento.get("nombre", ""))
+
+    def _texto_importado(self, cantidad):
+        return ngettext("Se importó un comando.",
+                        "Se importaron {n} comandos.",
+                        cantidad).format(n=cantidad)
 
     def _escuchar(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
-        comando = comandos_guardados.a_comando(self._comandos[indice])
+        comando = comandos_guardados.a_comando(self._elementos[indice])
         estilo = ""
         if comando.destino in ("video", "ambos"):
             estilos = estilos_aviso.cargar_estilos(paths.estilos_avisos())
@@ -203,72 +139,3 @@ class PanelComandos(wx.Panel):
                 comando.estilo, "comando", estilos, por_tipo)
             estilo = _(elegido.get("nombre", ""))
         anunciar(descripcion_comando.escuchar(comando, estilo))
-
-    def _eliminar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        comando = self._comandos[indice]
-        nombre = "!" + str(comando.get("nombre", ""))
-        if not confirmar.preguntar(
-                self,
-                _("¿Quieres eliminar el comando «{nombre}»?").format(
-                    nombre=nombre),
-                _("Eliminar comando"), _("&Eliminar"), _("&Cancelar"),
-                predeterminado_si=False, peligro=True):
-            return
-        self._comandos.pop(indice)
-        self._guardar()
-        self._fijar(min(indice, len(self._comandos) - 1))
-        anunciar(_("Comando eliminado"))
-
-    def _exportar(self):
-        if not self._comandos:
-            anunciar(_("No hay comandos para exportar."))
-            return
-        ruta = self._pedir_ruta(guardar=True)
-        if not ruta:
-            return
-        paquetes_ventana.escribir(
-            self, ruta, "comandos", self._comandos, _("Exportar comandos"))
-
-    def _importar(self):
-        ruta = self._pedir_ruta(guardar=False)
-        if not ruta:
-            return
-        paquete = paquetes_ventana.leer(
-            self, ruta, "comandos", _("Importar comandos"))
-        if paquete is None:
-            return
-        self._incorporar(paquete.elementos)
-
-    def _incorporar(self, elementos):
-        nuevos = [comandos_guardados.normalizar(elemento)
-                  for elemento in elementos]
-        for comando in nuevos:
-            comando["activo"] = False
-            comando["especial"] = ""
-        repetidos = paquetes.repetidos(nuevos, self._comandos)
-        reemplazar = bool(repetidos) and self._preguntar_reemplazo(repetidos)
-        anteriores = {id(comando) for comando in self._comandos}
-        self._comandos = coleccion.combinar(
-            self._comandos, nuevos, reemplazar)
-        self._guardar()
-        indice = coleccion.primero_nuevo(self._comandos, anteriores)
-        self._fijar(indice)
-        anunciar(ngettext("Se importó un comando.",
-                          "Se importaron {n} comandos.",
-                          len(nuevos)).format(n=len(nuevos)))
-
-    def _preguntar_reemplazo(self, repetidos):
-        return confirmar.preguntar(
-            self,
-            _("Ya hay comandos llamados {nombres}. "
-              "¿Quieres reemplazarlos?").format(nombres=", ".join(repetidos)),
-            _("Importar comandos"), _("&Sí"), _("&No"),
-            predeterminado_si=False)
-
-    def _pedir_ruta(self, guardar):
-        return paquetes_ventana.pedir_ruta(
-            self, _("Exportar comandos") if guardar
-            else _("Importar comandos"), guardar)

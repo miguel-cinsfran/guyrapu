@@ -158,21 +158,21 @@ class TestAcciones(BasePanel):
         self._elegir()
         with mock.patch.object(preguntas_en_vivo, "mostrar",
                                return_value=True) as mostrar:
-            self.panel._lista.ejecutar("mostrar")
+            self.panel.lista_acciones.ejecutar("mostrar")
         mostrar.assert_called_once_with(self.frame, 1)
         self.assertEqual(self.anuncios, ["Pregunta en el vídeo"])
 
     def test_p5_responder_anuncia_y_saca_de_la_cola(self):
         self._recibir("!pregunta Primera")
         self._elegir()
-        self.panel._lista.ejecutar("responder")
+        self.panel.lista_acciones.ejecutar("responder")
         self.assertEqual(self.anuncios, ["Pregunta respondida"])
         self.assertEqual(self.frame._preguntas_en_vivo.cola.pendientes(), [])
 
     def test_p5_eliminar_anuncia_y_saca_de_la_cola(self):
         self._recibir("!pregunta Primera")
         self._elegir()
-        self.panel._lista.ejecutar("eliminar")
+        self.panel.lista_acciones.ejecutar("eliminar")
         self.assertEqual(self.anuncios, ["Pregunta eliminada"])
         self.assertEqual(self.frame._preguntas_en_vivo.cola.pendientes(), [])
 
@@ -181,7 +181,7 @@ class TestAcciones(BasePanel):
         self._recibir("!pregunta Segunda", "Beto", "B")
         with mock.patch.object(preguntas_ventana.confirmar, "preguntar",
                                return_value=True) as preguntar:
-            self.panel._lista.ejecutar("vaciar")
+            self.panel.lista_acciones.ejecutar("vaciar")
         preguntar.assert_called_once()
         self.assertFalse(preguntar.call_args.kwargs["predeterminado_si"])
         self.assertEqual(self.anuncios, ["Cola de preguntas vaciada"])
@@ -191,7 +191,7 @@ class TestAcciones(BasePanel):
         self._recibir("!pregunta Primera")
         with mock.patch.object(preguntas_ventana.confirmar, "preguntar",
                                return_value=False):
-            self.panel._lista.ejecutar("vaciar")
+            self.panel.lista_acciones.ejecutar("vaciar")
         self.assertEqual(self.anuncios, [])
         self.assertEqual(len(self.frame._preguntas_en_vivo.cola.pendientes()), 1)
 
@@ -202,21 +202,21 @@ class TestMotivoDelVideo(BasePanel):
         self.panel = self._panel(conectado=True)
         self._recibir("!pregunta Primera")
         self._elegir()
-        accion = self.panel._lista._accion("mostrar")
+        accion = self.panel.lista_acciones._accion("mostrar")
         self.assertEqual(accion.motivo(), "")
         with mock.patch.object(preguntas_en_vivo, "mostrar",
                                return_value=True):
-            self.panel._lista.ejecutar("mostrar")
+            self.panel.lista_acciones.ejecutar("mostrar")
         self.assertEqual(self.anuncios, ["Pregunta en el vídeo"])
 
     def test_p6_sin_video_avisa_el_motivo_y_no_muestra(self):
         self.panel = self._panel(conectado=False)
         self._recibir("!pregunta Primera")
         self._elegir()
-        accion = self.panel._lista._accion("mostrar")
+        accion = self.panel.lista_acciones._accion("mostrar")
         self.assertEqual(accion.motivo(), "Sin conexión con OBS")
         with mock.patch.object(preguntas_en_vivo, "mostrar") as mostrar:
-            self.panel._lista.ejecutar("mostrar")
+            self.panel.lista_acciones.ejecutar("mostrar")
         mostrar.assert_not_called()
         self.assertEqual(self.anuncios, ["Sin conexión con OBS."])
 

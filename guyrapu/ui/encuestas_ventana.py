@@ -8,19 +8,14 @@ al momento.
 
 from __future__ import annotations
 
-import wx
-
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
-from guyrapu.interaction import coleccion, encuestas_guardadas, paquetes
-from guyrapu.ui import botonera, fila_interaccion
+from guyrapu.interaction import coleccion, encuestas_guardadas
 from guyrapu.ui import confirmar, encuesta_cuadro, encuesta_en_vivo
-from guyrapu.ui import paquetes_ventana
-from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
-from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
-from guyrapu.ui.skin import filas
-from guyrapu.ui.preferencias_comun import fila_label
+from guyrapu.ui import fila_interaccion
+from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.lista_acciones import Accion
+from guyrapu.ui.panel_de_coleccion import PanelDeColeccion
 
 VACIO = N_(
     "No hay encuestas. Aquí aparecen las encuestas listas para iniciar en el "
@@ -35,94 +30,91 @@ def _ventana(panel):
     return padre if padre is not None else ventana
 
 
-def _acciones(panel):
-    return (
-        Accion("agregar", _("A&gregar"), panel._agregar,
-               necesita_elemento=False),
-        Accion("editar", _("&Editar"), panel._editar, tecla="intro"),
-        Accion("iniciar", _("Inici&ar"), panel._iniciar),
-        Accion("duplicar", _("&Duplicar"), panel._duplicar, tecla="ctrl+d"),
-        Accion("escuchar", _("Escuc&har"), panel._escuchar),
-        Accion("eliminar", _("E&liminar"), panel._eliminar,
-               tecla="suprimir"),
-        Accion("exportar", _("Expo&rtar"), panel._exportar,
-               necesita_elemento=False),
-        Accion("importar", _("&Importar"), panel._importar,
-               necesita_elemento=False),
-    )
-
-
-class PanelEncuestas(wx.Panel):
+class PanelEncuestas(PanelDeColeccion):
     """La lista de encuestas, sus botones y sus acciones."""
 
+    NOMBRE_PANEL = "PanelEncuestas"
+    ROTULO = N_("Lista de enc&uestas:")
+    NOMBRE_LISTA = "ListaEncuestas"
+    NOMBRE_ACCESIBLE = N_("Encuestas guardadas")
+    VACIO = VACIO
+    BOTONES = ("agregar", "editar", "iniciar")
+    ALMACEN = encuestas_guardadas
+    TIPO_PAQUETE = "encuestas"
+    TEXTO_AGREGADO = N_("Encuesta agregada")
+    TEXTO_GUARDADO = N_("Encuesta guardada")
+    TEXTO_DUPLICADO = N_("Encuesta duplicada")
+    TEXTO_ELIMINADO = N_("Encuesta eliminada")
+    TEXTO_SIN_EXPORTAR = N_("No hay encuestas para exportar.")
+    TITULO_EXPORTAR = N_("Exportar encuestas")
+    TITULO_IMPORTAR = N_("Importar encuestas")
+    PREGUNTA_ELIMINAR = N_("¿Quieres eliminar la encuesta «{pregunta}»?")
+    TITULO_ELIMINAR = N_("Eliminar encuesta")
+    PREGUNTA_REEMPLAZO = N_(
+        "Ya hay encuestas llamadas {nombres}. ¿Quieres reemplazarlas?")
+
     def __init__(self, padre):
-        super().__init__(padre, name="PanelEncuestas")
+        super().__init__(padre)
         self._ruta = paths.encuestas()
-        self._encuestas = encuestas_guardadas.cargar(self._ruta)
-        self._crear_controles()
+        self._elementos = encuestas_guardadas.cargar(self._ruta)
+        self.crear_controles()
 
-    def _crear_controles(self):
-        vs = wx.BoxSizer(wx.VERTICAL)
-        rotulo = fila_label(self, _("Lista de enc&uestas:"))
-        self.lista = wx.ListBox(
-            self, style=filas.estilo(), name="ListaEncuestas")
-        nombre_accesible(self.lista, _("Encuestas guardadas"))
-        self._acciones = _acciones(self)
-        self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
-        filas.poner(self.lista, self._fila_dibujada, negrita=True)
-        self._lista.fijar(self._textos())
-        agregar_lista(vs, rotulo, self.lista)
-        agregar_botones(vs, self._fila_de_botones())
-        self.SetSizer(vs)
-        self.lista.SetFocus()
-
-    def _fila_de_botones(self):
-        return botonera.armar_pagina(
-            self, self._acciones, self._lista,
-            ("agregar", "editar", "iniciar"))
+    def _armar_acciones(self):
+        return (
+            Accion("agregar", _("A&gregar"), self.agregar,
+                   necesita_elemento=False),
+            Accion("editar", _("&Editar"), self.editar, tecla="intro"),
+            Accion("iniciar", _("Inici&ar"), self._iniciar),
+            Accion("duplicar", _("&Duplicar"), self.duplicar, tecla="ctrl+d"),
+            Accion("escuchar", _("Escuc&har"), self._escuchar),
+            Accion("eliminar", _("E&liminar"), self.eliminar,
+                   tecla="suprimir"),
+            Accion("exportar", _("Expo&rtar"), self.exportar,
+                   necesita_elemento=False),
+            Accion("importar", _("&Importar"), self.importar,
+                   necesita_elemento=False),
+        )
 
     def _textos(self):
         return [encuestas_guardadas.fila(encuesta)
-                for encuesta in self._encuestas]
+                for encuesta in self._elementos]
 
     def _fila_dibujada(self, indice):
-        if not 0 <= indice < len(self._encuestas):
+        if not 0 <= indice < len(self._elementos):
             return None
-        return fila_interaccion.encuesta(self._encuestas[indice])
+        return fila_interaccion.encuesta(self._elementos[indice])
 
-    def _fijar(self, indice=-1):
-        self._lista.fijar(self._textos(), indice)
-        self.lista.SetFocus()
+    def _abrir_cuadro(self, actual, _otros):
+        return encuesta_cuadro.abrir(self, actual)
 
-    def _guardar(self):
-        encuestas_guardadas.guardar(self._ruta, self._encuestas)
+    def _elemento_nuevo(self, datos):
+        return encuestas_guardadas.normalizar(datos)
 
-    def _elegido(self):
-        return self._lista.indice()
+    def _preparar_copia(self, elemento):
+        copia = dict(elemento)
+        nombre = coleccion.nombre_de_copia(
+            copia.get("pregunta", ""), self._elementos)
+        copia["pregunta"] = nombre
+        copia["nombre"] = nombre
+        return copia
 
-    def _agregar(self):
-        datos = encuesta_cuadro.abrir(self)
-        if datos is None:
-            return
-        self._encuestas.append(encuestas_guardadas.normalizar(datos))
-        self._guardar()
-        self._fijar(len(self._encuestas) - 1)
-        anunciar(_("Encuesta agregada"))
+    def _elemento_importado(self, elemento, _extra):
+        return encuestas_guardadas.normalizar(elemento)
 
-    def _editar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        datos = encuesta_cuadro.abrir(self, self._encuestas[indice])
-        if datos is None:
-            return
-        self._encuestas[indice] = encuestas_guardadas.normalizar(datos)
-        self._guardar()
-        self._fijar(indice)
-        anunciar(_("Encuesta guardada"))
+    def _al_incorporar(self):
+        for encuesta in self._elementos:
+            encuesta["pregunta"] = encuesta["nombre"]
+
+    def _nombre_para_eliminar(self, elemento):
+        return elemento.get("pregunta", "")
+
+    def _texto_importado(self, cantidad):
+        return ngettext("Se importó una encuesta.",
+                        "Se importaron {n} encuestas.",
+                        cantidad).format(n=cantidad)
 
     def _iniciar(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
         ventana = _ventana(self)
@@ -135,91 +127,10 @@ class PanelEncuestas(wx.Panel):
                     predeterminado_si=False):
                 return
             encuesta_en_vivo.cerrar(ventana)
-        encuesta_en_vivo.iniciar(ventana, self._encuestas[indice])
-
-    def _duplicar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        copia = dict(self._encuestas[indice])
-        nombre = coleccion.nombre_de_copia(
-            copia.get("pregunta", ""), self._encuestas)
-        copia["pregunta"] = nombre
-        copia["nombre"] = nombre
-        self._encuestas.insert(indice + 1, copia)
-        self._guardar()
-        self._fijar(indice + 1)
-        anunciar(_("Encuesta duplicada"))
+        encuesta_en_vivo.iniciar(ventana, self._elementos[indice])
 
     def _escuchar(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
-        anunciar(encuestas_guardadas.escuchar(self._encuestas[indice]))
-
-    def _eliminar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        encuesta = self._encuestas[indice]
-        if not confirmar.preguntar(
-                self,
-                _("¿Quieres eliminar la encuesta «{pregunta}»?").format(
-                    pregunta=encuesta.get("pregunta", "")),
-                _("Eliminar encuesta"), _("&Eliminar"), _("&Cancelar"),
-                predeterminado_si=False, peligro=True):
-            return
-        self._encuestas.pop(indice)
-        self._guardar()
-        self._fijar(min(indice, len(self._encuestas) - 1))
-        anunciar(_("Encuesta eliminada"))
-
-    def _exportar(self):
-        if not self._encuestas:
-            anunciar(_("No hay encuestas para exportar."))
-            return
-        ruta = self._pedir_ruta(guardar=True)
-        if not ruta:
-            return
-        paquetes_ventana.escribir(
-            self, ruta, "encuestas", self._encuestas, _("Exportar encuestas"))
-
-    def _importar(self):
-        ruta = self._pedir_ruta(guardar=False)
-        if not ruta:
-            return
-        paquete = paquetes_ventana.leer(
-            self, ruta, "encuestas", _("Importar encuestas"))
-        if paquete is None:
-            return
-        self._incorporar(paquete.elementos)
-
-    def _incorporar(self, elementos):
-        nuevos = [encuestas_guardadas.normalizar(elemento)
-                  for elemento in elementos]
-        repetidos = paquetes.repetidos(nuevos, self._encuestas)
-        reemplazar = bool(repetidos) and self._preguntar_reemplazo(repetidos)
-        anteriores = {id(encuesta) for encuesta in self._encuestas}
-        self._encuestas = coleccion.combinar(
-            self._encuestas, nuevos, reemplazar)
-        for encuesta in self._encuestas:
-            encuesta["pregunta"] = encuesta["nombre"]
-        self._guardar()
-        indice = coleccion.primero_nuevo(self._encuestas, anteriores)
-        self._fijar(indice)
-        anunciar(ngettext("Se importó una encuesta.",
-                          "Se importaron {n} encuestas.",
-                          len(nuevos)).format(n=len(nuevos)))
-
-    def _preguntar_reemplazo(self, repetidos):
-        return confirmar.preguntar(
-            self,
-            _("Ya hay encuestas llamadas {nombres}. "
-              "¿Quieres reemplazarlas?").format(nombres=", ".join(repetidos)),
-            _("Importar encuestas"), _("&Sí"), _("&No"),
-            predeterminado_si=False)
-
-    def _pedir_ruta(self, guardar):
-        return paquetes_ventana.pedir_ruta(
-            self, _("Exportar encuestas") if guardar
-            else _("Importar encuestas"), guardar)
+        anunciar(encuestas_guardadas.escuchar(self._elementos[indice]))

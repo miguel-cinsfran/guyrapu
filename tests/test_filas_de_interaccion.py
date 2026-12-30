@@ -24,8 +24,8 @@ from guyrapu.obs import estilos_aviso
 from guyrapu.ui import (
     comandos_ventana, disparadores_ventana, encuestas_ventana,
     estilos_ventana, fila_interaccion, medios_ventana,
-    mensajes_automaticos_ventana, metas_ventana, paleta, preguntas_en_vivo,
-    preguntas_ventana, tema)
+    mensajes_automaticos_ventana, metas_ventana, paleta,
+    panel_de_coleccion, preguntas_en_vivo, preguntas_ventana, tema)
 from guyrapu.ui.skin import filas
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -204,37 +204,37 @@ class BasePaneles(unittest.TestCase):
 
     def _fila_esperada(self, tipo, panel, indice):
         if tipo == "comandos":
-            if not 0 <= indice < len(panel._comandos):
+            if not 0 <= indice < len(panel._elementos):
                 return None
             return fila_interaccion.comando(
-                comandos_guardados.a_comando(panel._comandos[indice]))
+                comandos_guardados.a_comando(panel._elementos[indice]))
         if tipo == "disparadores":
-            if not 0 <= indice < len(panel._disparadores):
+            if not 0 <= indice < len(panel._elementos):
                 return None
             return fila_interaccion.disparador(
                 disparadores_guardados.a_disparador(
-                    panel._disparadores[indice]))
+                    panel._elementos[indice]))
         if tipo == "mensajes":
-            if not 0 <= indice < len(panel._mensajes):
+            if not 0 <= indice < len(panel._elementos):
                 return None
-            return fila_interaccion.mensaje(panel._mensajes[indice])
+            return fila_interaccion.mensaje(panel._elementos[indice])
         if tipo == "encuestas":
-            if not 0 <= indice < len(panel._encuestas):
+            if not 0 <= indice < len(panel._elementos):
                 return None
-            return fila_interaccion.encuesta(panel._encuestas[indice])
+            return fila_interaccion.encuesta(panel._elementos[indice])
         if tipo == "preguntas":
             if not 0 <= indice < len(panel._preguntas):
                 return None
             return fila_interaccion.pregunta(panel._preguntas[indice])
         if tipo == "metas":
-            if not 0 <= indice < len(panel._metas):
+            if not 0 <= indice < len(panel._elementos):
                 return None
             return fila_interaccion.meta(
-                metas_guardadas.a_meta(panel._metas[indice]))
+                metas_guardadas.a_meta(panel._elementos[indice]))
         if tipo == "medios":
-            if not 0 <= indice < len(panel._medios):
+            if not 0 <= indice < len(panel._elementos):
                 return None
-            return fila_interaccion.medio(panel._medios[indice])
+            return fila_interaccion.medio(panel._elementos[indice])
         estilos = estilos_aviso.todos(panel._usuario)
         if not 0 <= indice < len(estilos):
             return None
@@ -245,22 +245,22 @@ class BasePaneles(unittest.TestCase):
     def _texto_esperado(self, tipo, panel, indice):
         if tipo == "comandos":
             return descripcion_comando.fila(
-                comandos_guardados.a_comando(panel._comandos[indice]))
+                comandos_guardados.a_comando(panel._elementos[indice]))
         if tipo == "disparadores":
             return descripcion_disparador.fila(
                 disparadores_guardados.a_disparador(
-                    panel._disparadores[indice]))
+                    panel._elementos[indice]))
         if tipo == "mensajes":
-            return programados.describir_mensaje(panel._mensajes[indice])
+            return programados.describir_mensaje(panel._elementos[indice])
         if tipo == "encuestas":
-            return encuestas_guardadas.fila(panel._encuestas[indice])
+            return encuestas_guardadas.fila(panel._elementos[indice])
         if tipo == "preguntas":
             return preguntas_ventana.fila(panel._preguntas[indice])
         if tipo == "metas":
             return descripcion_meta.fila(
-                metas_guardadas.a_meta(panel._metas[indice]))
+                metas_guardadas.a_meta(panel._elementos[indice]))
         if tipo == "medios":
-            return medios.fila(panel._medios[indice])
+            return medios.fila(panel._elementos[indice])
         estilos = estilos_aviso.todos(panel._usuario)
         return panel.fila(estilos[indice],
                           indice < len(estilos_aviso.FABRICA))
@@ -293,15 +293,9 @@ class TestFilasDibujadas(BasePaneles):
         for tipo in ("comandos", "disparadores", "mensajes", "metas"):
             with self.subTest(lista=tipo):
                 panel = self._panel(tipo)
-                modulo = {
-                    "comandos": comandos_ventana,
-                    "disparadores": disparadores_ventana,
-                    "mensajes": mensajes_automaticos_ventana,
-                    "metas": metas_ventana,
-                }[tipo]
                 panel.lista.SetSelection(0)
-                with mock.patch.object(modulo, "anunciar"):
-                    panel._pausar()
+                with mock.patch.object(panel_de_coleccion, "anunciar"):
+                    panel.pausar()
                 funcion = filas.funcion(panel.lista)
                 self.assertEqual(funcion(0), self._fila_esperada(
                     tipo, panel, 0))
@@ -310,14 +304,12 @@ class TestFilasDibujadas(BasePaneles):
                                  self._texto_esperado(tipo, panel, 0))
 
     def test_p5_eliminar_el_primero_actualiza_la_fila_dibujada(self):
-        modulos = (comandos_ventana, disparadores_ventana,
-                   mensajes_automaticos_ventana, encuestas_ventana,
-                   preguntas_ventana, metas_ventana, medios_ventana,
-                   estilos_ventana)
         with contextlib.ExitStack() as pila:
             pila.enter_context(mock.patch.object(
-                modulos[0].confirmar, "preguntar", return_value=True))
-            for modulo in modulos:
+                panel_de_coleccion.confirmar, "preguntar", return_value=True))
+            pila.enter_context(mock.patch.object(
+                panel_de_coleccion, "anunciar"))
+            for modulo in (preguntas_ventana, estilos_ventana):
                 pila.enter_context(mock.patch.object(modulo, "anunciar"))
             for tipo in self._tipos():
                 with self.subTest(lista=tipo):
@@ -327,7 +319,9 @@ class TestFilasDibujadas(BasePaneles):
                               if tipo == "estilos" else 0)
                     siguiente = funcion(indice + 1)
                     panel.lista.SetSelection(indice)
-                    panel._eliminar()
+                    eliminar = (getattr(panel, "eliminar", None)
+                                or panel._eliminar)
+                    eliminar()
                     self.assertEqual(funcion(indice), siguiente)
                     self.assertEqual(panel.lista.GetString(indice),
                                      self._texto_esperado(

@@ -20,6 +20,7 @@ from guyrapu.ui import comando_cuadro
 from guyrapu.ui import comandos_ventana
 from guyrapu.ui import cuadro_edicion
 from guyrapu.ui import formulario
+from guyrapu.ui import panel_de_coleccion
 from tests.letras_acceso import letras_repetidas
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
@@ -61,7 +62,7 @@ class BaseVentana(unittest.TestCase):
         return [c["nombre"] for c in comandos_guardados.cargar(paths.comandos())]
 
     def _indice(self, panel, nombre):
-        return next(indice for indice, comando in enumerate(panel._comandos)
+        return next(indice for indice, comando in enumerate(panel._elementos)
                     if comando["nombre"] == nombre)
 
     def _cuadro(self, datos=None, otros=()):
@@ -122,7 +123,7 @@ class TestContratos(BaseVentana):
         with mock.patch.object(comandos_guardados, "cargar", return_value=[]):
             panel = self._panel()
         with mock.patch("guyrapu.ui.lista_acciones.anunciar") as decir:
-            panel._lista.ejecutar("editar")
+            panel.lista_acciones.ejecutar("editar")
         decir.assert_called_once_with(
             "No hay comandos. Aquí aparecen las palabras que el público "
             "escribe en el chat con un signo de exclamación delante, como "
@@ -144,9 +145,9 @@ class TestContratos(BaseVentana):
         guardados = comandos_guardados.cargar(paths.comandos())
         guardados.append(_datos("B"))
         comandos_guardados.guardar(paths.comandos(), guardados)
-        with mock.patch.object(comandos_ventana, "anunciar") as decir:
+        with mock.patch.object(panel_de_coleccion, "anunciar") as decir:
             panel.recargar()
-        self.assertEqual([c["nombre"] for c in panel._comandos],
+        self.assertEqual([c["nombre"] for c in panel._elementos],
                          ["commands", "music", "A", "B"])
         self.assertEqual(panel.lista.GetString(indice + 1),
                          "!B, en el vídeo, todos")
@@ -461,8 +462,8 @@ class TestAcciones(BaseVentana):
         panel = self._panel([_datos("A"), _datos("B")])
         indice = self._indice(panel, "A")
         panel.lista.SetSelection(indice)
-        with mock.patch.object(comandos_ventana, "anunciar") as decir:
-            panel._duplicar()
+        with mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.duplicar()
         self.assertEqual(self._nombres_en_disco(),
                          ["commands", "music", "A", "A (copia)", "B"])
         self.assertEqual(panel.lista.GetSelection(), indice + 1)
@@ -472,8 +473,8 @@ class TestAcciones(BaseVentana):
         panel = self._panel([_datos("A")])
         indice = self._indice(panel, "A")
         panel.lista.SetSelection(indice)
-        with mock.patch.object(comandos_ventana, "anunciar") as decir:
-            panel._pausar()
+        with mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.pausar()
         guardado = comandos_guardados.cargar(paths.comandos())
         self.assertFalse(next(c["activo"] for c in guardado
                               if c["nombre"] == "A"))
@@ -492,9 +493,9 @@ class TestAcciones(BaseVentana):
                            accion=accion, validar=validar)
             return "nuevo"
 
-        with mock.patch.object(comandos_ventana, "pedir_texto", pedir), \
-                mock.patch.object(comandos_ventana, "anunciar") as decir:
-            panel._renombrar()
+        with mock.patch.object(panel_de_coleccion, "pedir_texto", pedir), \
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.renombrar()
         validar = captado["validar"]
         self.assertEqual(validar(""), "El comando necesita un nombre.")
         self.assertEqual(validar("music"), "El comando music ya existe.")
@@ -543,10 +544,10 @@ class TestAcciones(BaseVentana):
     def test_eliminar_pide_confirmacion_con_no_predeterminado(self):
         panel = self._panel([_datos("A"), _datos("B")])
         panel.lista.SetSelection(self._indice(panel, "A"))
-        with mock.patch.object(comandos_ventana.confirmar, "preguntar",
+        with mock.patch.object(panel_de_coleccion.confirmar, "preguntar",
                                return_value=True) as preguntar, \
-                 mock.patch.object(comandos_ventana, "anunciar") as decir:
-            panel._eliminar()
+                 mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.eliminar()
         self.assertFalse(preguntar.call_args.kwargs["predeterminado_si"])
         self.assertEqual(self._nombres_en_disco(), ["commands", "music", "B"])
 
@@ -556,8 +557,8 @@ class TestAcciones(BaseVentana):
         panel = self._panel([_datos("A")])
         panel.lista.SetSelection(self._indice(panel, "commands"))
         with mock.patch("guyrapu.ui.lista_acciones.anunciar") as decir:
-            self.assertTrue(panel._lista.ejecutar("eliminar"))
-            self.assertTrue(panel._lista.ejecutar("duplicar"))
+            self.assertTrue(panel.lista_acciones.ejecutar("eliminar"))
+            self.assertTrue(panel.lista_acciones.ejecutar("duplicar"))
         self.assertEqual(self._nombres_en_disco(), ["commands", "music", "A"])
         self.assertEqual(decir.call_count, 2)
         for llamada in decir.call_args_list:
@@ -571,8 +572,8 @@ class TestAcciones(BaseVentana):
         with mock.patch.object(panel, "_pedir_ruta", return_value=ruta), \
                 mock.patch.object(panel, "_preguntar_reemplazo",
                                   return_value=False), \
-                mock.patch.object(comandos_ventana, "anunciar"):
-            panel._importar()
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.importar()
         guardados = comandos_guardados.cargar(paths.comandos())
         externo = next(c for c in guardados if c["nombre"] == "externo")
         self.assertEqual(externo["especial"], "")
@@ -584,8 +585,8 @@ class TestAcciones(BaseVentana):
         with mock.patch.object(comandos_guardados, "cargar", return_value=[]):
             panel = self._panel()
         with mock.patch.object(panel, "_pedir_ruta") as pedir, \
-                mock.patch.object(comandos_ventana, "anunciar") as decir:
-            panel._exportar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.exportar()
         pedir.assert_not_called()
         decir.assert_called_once_with("No hay comandos para exportar.")
 
@@ -593,13 +594,13 @@ class TestAcciones(BaseVentana):
         panel = self._panel([_datos("A")])
         ruta = Path(self.tmp.name) / "salida.zip"
         with mock.patch.object(panel, "_pedir_ruta", return_value=ruta):
-            panel._exportar()
+            panel.exportar()
         panel = self._panel([_datos("A")])
         with mock.patch.object(panel, "_pedir_ruta", return_value=ruta), \
                 mock.patch.object(panel, "_preguntar_reemplazo",
                                   return_value=False), \
-                mock.patch.object(comandos_ventana, "anunciar"):
-            panel._importar()
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.importar()
         importados = [c for c in comandos_guardados.cargar(paths.comandos())
                       if c["nombre"] == "A (copia)"]
         self.assertEqual([c["activo"] for c in importados], [False])
@@ -614,8 +615,8 @@ class TestPanelSuelto(BaseVentana):
         panel = comandos_ventana.PanelComandos(marco)
         self.assertIs(panel.GetParent(), marco)
         panel.lista.SetSelection(self._indice(panel, "A"))
-        with mock.patch.object(comandos_ventana, "anunciar") as decir:
-            panel._duplicar()
+        with mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.duplicar()
         self.assertEqual(self._nombres_en_disco(),
                          ["commands", "music", "A", "A (copia)"])
         decir.assert_called_once_with("Comando duplicado")

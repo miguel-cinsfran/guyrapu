@@ -15,7 +15,7 @@ import wx
 from guyrapu.core import paths
 from guyrapu.interaction import metas_guardadas
 from guyrapu.obs import estilos_aviso
-from guyrapu.ui import meta_cuadro, metas_ventana, pedir_texto
+from guyrapu.ui import meta_cuadro, metas_ventana, panel_de_coleccion, pedir_texto
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -94,7 +94,7 @@ class TestContratos(BaseVentana):
     def test_sin_metas_las_acciones_dicen_por_que(self):
         panel = self._panel([])
         with mock.patch("guyrapu.ui.lista_acciones.anunciar") as decir:
-            panel._lista.ejecutar("editar")
+            panel.lista_acciones.ejecutar("editar")
         decir.assert_called_once_with(
             "No hay metas. Aquí aparecen las metas del directo, como 50 "
             "seguidores, con su avance en el vídeo. Usa Agregar para crear "
@@ -141,8 +141,8 @@ class TestAcciones(BaseVentana):
         datos = _datos("B", objetivo=50)
         with mock.patch.object(meta_cuadro, "abrir",
                                return_value=datos), \
-                mock.patch.object(metas_ventana, "anunciar") as decir:
-            panel._agregar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.agregar()
         self.assertEqual(self._nombres_en_disco(), ["A", "B"])
         self.assertEqual(panel.lista.GetSelection(), 1)
         self.assertIs(panel.lista, wx.Window.FindFocus())
@@ -154,8 +154,8 @@ class TestAcciones(BaseVentana):
         datos = _datos("B", objetivo=70)
         with mock.patch.object(meta_cuadro, "abrir",
                                return_value=datos), \
-                mock.patch.object(metas_ventana, "anunciar") as decir:
-            panel._editar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.editar()
         self.assertEqual(
             metas_guardadas.cargar(paths.metas())[1]["objetivo"], 70)
         self.assertEqual(panel.lista.GetSelection(), 1)
@@ -202,8 +202,8 @@ class TestAcciones(BaseVentana):
             return wx.ID_OK
 
         with mock.patch.object(wx.Dialog, "ShowModal", modal), \
-                mock.patch.object(metas_ventana, "anunciar") as decir:
-            panel._renombrar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.renombrar()
         self.assertEqual(len(abiertos), 1)
         self.assertEqual(self._nombres_en_disco(), ["nuevo", "B"])
         self.assertEqual(panel.lista.GetSelection(), 0)
@@ -213,8 +213,8 @@ class TestAcciones(BaseVentana):
     def test_duplicar_deja_la_copia_debajo(self):
         panel = self._panel([_datos("A"), _datos("B", objetivo=50)])
         panel.lista.SetSelection(0)
-        with mock.patch.object(metas_ventana, "anunciar") as decir:
-            panel._duplicar()
+        with mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.duplicar()
         self.assertEqual(self._nombres_en_disco(),
                          ["A", "A (copia)", "B"])
         self.assertEqual(panel.lista.GetSelection(), 1)
@@ -223,8 +223,8 @@ class TestAcciones(BaseVentana):
     def test_pausar_cambia_el_estado_y_la_fila(self):
         panel = self._panel([_datos("A")])
         panel.lista.SetSelection(0)
-        with mock.patch.object(metas_ventana, "anunciar") as decir:
-            panel._pausar()
+        with mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.pausar()
         self.assertFalse(
             metas_guardadas.cargar(paths.metas())[0]["activa"])
         self.assertEqual(
@@ -235,8 +235,8 @@ class TestAcciones(BaseVentana):
     def test_reanudar_anuncia_activa(self):
         panel = self._panel([_datos("A", activa=False)])
         panel.lista.SetSelection(0)
-        with mock.patch.object(metas_ventana, "anunciar") as decir:
-            panel._pausar()
+        with mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.pausar()
         self.assertTrue(metas_guardadas.cargar(paths.metas())[0]["activa"])
         decir.assert_called_once_with("Activa")
 
@@ -264,10 +264,10 @@ class TestAcciones(BaseVentana):
     def test_eliminar_pide_confirmacion_con_no_predeterminado(self):
         panel = self._panel([_datos("A"), _datos("B", objetivo=50)])
         panel.lista.SetSelection(0)
-        with mock.patch.object(metas_ventana.confirmar, "preguntar",
+        with mock.patch.object(panel_de_coleccion.confirmar, "preguntar",
                                return_value=True) as preguntar, \
-                mock.patch.object(metas_ventana, "anunciar") as decir:
-            panel._eliminar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.eliminar()
         self.assertFalse(preguntar.call_args.kwargs["predeterminado_si"])
         self.assertIn("A", preguntar.call_args.args[1])
         self.assertEqual(self._nombres_en_disco(), ["B"])
@@ -277,17 +277,17 @@ class TestAcciones(BaseVentana):
     def test_eliminar_el_ultimo_deja_el_foco_en_el_anterior(self):
         panel = self._panel([_datos("A"), _datos("B", objetivo=50)])
         panel.lista.SetSelection(1)
-        with mock.patch.object(metas_ventana.confirmar, "preguntar",
+        with mock.patch.object(panel_de_coleccion.confirmar, "preguntar",
                                return_value=True), \
-                mock.patch.object(metas_ventana, "anunciar"):
-            panel._eliminar()
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.eliminar()
         self.assertEqual(panel.lista.GetSelection(), 0)
 
     def test_exportar_con_la_lista_vacia_no_abre_nada(self):
         panel = self._panel([])
         with mock.patch.object(panel, "_pedir_ruta") as pedir, \
-                mock.patch.object(metas_ventana, "anunciar") as decir:
-            panel._exportar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.exportar()
         pedir.assert_not_called()
         decir.assert_called_once_with("No hay metas para exportar.")
 
@@ -295,13 +295,13 @@ class TestAcciones(BaseVentana):
         panel = self._panel([_datos("A")])
         ruta = Path(self.tmp.name) / "salida.zip"
         with mock.patch.object(panel, "_pedir_ruta", return_value=ruta):
-            panel._exportar()
+            panel.exportar()
         panel = self._panel([_datos("A")])
         with mock.patch.object(panel, "_pedir_ruta", return_value=ruta), \
                 mock.patch.object(panel, "_preguntar_reemplazo",
                                   return_value=False), \
-                mock.patch.object(metas_ventana, "anunciar"):
-            panel._importar()
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.importar()
         importados = [
             meta for meta in metas_guardadas.cargar(paths.metas())
             if meta["nombre"] != "A"]

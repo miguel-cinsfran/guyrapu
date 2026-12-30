@@ -21,6 +21,7 @@ from guyrapu.ui import cuadro_edicion
 from guyrapu.ui import gui
 from guyrapu.ui import mensaje_automatico_cuadro
 from guyrapu.ui import mensajes_automaticos_ventana
+from guyrapu.ui import panel_de_coleccion
 from tests.letras_acceso import letras_repetidas
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -249,11 +250,11 @@ class TestAcciones(BaseVentana):
                            accion=accion, validar=validar)
             return "nuevo"
 
-        with mock.patch.object(mensajes_automaticos_ventana, "pedir_texto",
+        with mock.patch.object(panel_de_coleccion, "pedir_texto",
                                pedir), \
-                mock.patch.object(mensajes_automaticos_ventana,
+                mock.patch.object(panel_de_coleccion,
                                   "anunciar") as decir:
-            panel._renombrar()
+            panel.renombrar()
         validar = captado["validar"]
         self.assertEqual(validar(""), "El mensaje necesita un nombre.")
         self.assertEqual(validar("B"), "Ya hay un mensaje llamado B.")
@@ -268,8 +269,8 @@ class TestAcciones(BaseVentana):
     def test_duplicar_deja_la_copia_debajo_del_original(self):
         panel = self._panel([_mensaje("A"), _mensaje("B")])
         panel.lista.SetSelection(0)
-        with mock.patch.object(mensajes_automaticos_ventana, "anunciar") as decir:
-            panel._duplicar()
+        with mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.duplicar()
         self.assertEqual(self._nombres_en_disco(), ["A", "A (copia)", "B"])
         self.assertEqual(panel.lista.GetSelection(), 1)
         decir.assert_called_once_with("Mensaje duplicado")
@@ -396,7 +397,7 @@ class TestAcciones(BaseVentana):
         accion = next(accion for accion in panel._acciones
                       if accion.clave == "probar")
         self.assertEqual(accion.etiqueta, "Pro&bar")
-        menu = panel._lista._construir_menu()
+        menu = panel.lista_acciones._construir_menu()
         try:
             self.assertIn(
                 "Pro&bar",
@@ -423,7 +424,7 @@ class TestAcciones(BaseVentana):
     def test_sin_seleccion_las_acciones_dicen_por_que(self):
         panel = self._panel([])
         with mock.patch("guyrapu.ui.lista_acciones.anunciar") as decir:
-            panel._lista.ejecutar("editar")
+            panel.lista_acciones.ejecutar("editar")
         decir.assert_called_once_with(
             "No hay mensajes automáticos. Aquí aparecen los mensajes que se "
             "envían solos cada cierto tiempo, como tus redes. Pueden ir al "
@@ -441,11 +442,11 @@ class TestAcciones(BaseVentana):
         panel = self._panel([_mensaje("A"), _mensaje("B")])
         panel.lista.SetSelection(0)
         with mock.patch.object(
-                mensajes_automaticos_ventana.confirmar, "preguntar",
+                panel_de_coleccion.confirmar, "preguntar",
                 return_value=True) as preguntar, \
-                mock.patch.object(mensajes_automaticos_ventana,
+                mock.patch.object(panel_de_coleccion,
                                   "anunciar") as decir:
-            panel._eliminar()
+            panel.eliminar()
         pregunta = preguntar.call_args
         self.assertFalse(pregunta.kwargs["predeterminado_si"])
         self.assertEqual(self._nombres_en_disco(), ["B"])
@@ -459,31 +460,31 @@ class TestImportarExportar(BaseVentana):
         with mock.patch.object(panel, "_pedir_ruta", return_value=ruta), \
                 mock.patch.object(panel, "_preguntar_reemplazo",
                                   return_value=reemplazar), \
-                mock.patch.object(mensajes_automaticos_ventana,
+                mock.patch.object(panel_de_coleccion,
                                   "anunciar") as decir:
-            panel._importar()
+            panel.importar()
         return panel, decir
 
     def test_importar_con_reemplazo_reemplaza_en_el_lugar(self):
         ruta = self._paquete([_mensaje("A", texto="nuevoA"),
                               _mensaje("Nuevo")])
         panel, _ = self._importar(ruta, True)
-        self.assertEqual([m["nombre"] for m in panel._mensajes],
+        self.assertEqual([m["nombre"] for m in panel._elementos],
                          ["A", "B", "Nuevo"])
-        self.assertEqual(panel._mensajes[0]["texto"], "nuevoA")
-        self.assertFalse(panel._mensajes[0]["activo"])
+        self.assertEqual(panel._elementos[0]["texto"], "nuevoA")
+        self.assertFalse(panel._elementos[0]["activo"])
 
     def test_importar_sin_reemplazo_agrega_con_nombre_de_copia(self):
         ruta = self._paquete([_mensaje("A"), _mensaje("Nuevo")])
         panel, decir = self._importar(ruta, False)
-        self.assertEqual([m["nombre"] for m in panel._mensajes],
+        self.assertEqual([m["nombre"] for m in panel._elementos],
                          ["A", "B", "A (copia)", "Nuevo"])
         decir.assert_called_once_with("Se importaron 2 mensajes.")
 
     def test_lo_importado_queda_pausado_y_sin_proximo(self):
         ruta = self._paquete([_mensaje("A"), _mensaje("Nuevo")])
         panel, _ = self._importar(ruta, False)
-        importados = [m for m in panel._mensajes
+        importados = [m for m in panel._elementos
                       if m["nombre"] in ("A (copia)", "Nuevo")]
         self.assertEqual([m["activo"] for m in importados], [False, False])
         self.assertEqual([m["proximo"] for m in importados], [0.0, 0.0])
@@ -495,18 +496,18 @@ class TestImportarExportar(BaseVentana):
             paquetes.leer(ruta, "avisos")
         panel = self._panel([])
         with mock.patch.object(panel, "_pedir_ruta", return_value=ruta), \
-                mock.patch.object(mensajes_automaticos_ventana.confirmar,
+                mock.patch.object(panel_de_coleccion.confirmar,
                                   "avisar") as avisar:
-            panel._importar()
+            panel.importar()
         avisar.assert_called_once_with(
             panel, str(error.exception), "Importar mensajes automáticos",
-            "Aceptar", icono=mensajes_automaticos_ventana.confirmar.ICON_ERROR)
+            "Aceptar", icono=panel_de_coleccion.confirmar.ICON_ERROR)
 
     def test_exportar_con_la_lista_vacia_no_abre_nada(self):
         panel = self._panel([])
         with mock.patch.object(panel, "_pedir_ruta") as pedir, \
-                mock.patch.object(mensajes_automaticos_ventana, "anunciar") as decir:
-            panel._exportar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.exportar()
         pedir.assert_not_called()
         decir.assert_called_once_with(
             "No hay mensajes automáticos para exportar.")
@@ -515,7 +516,7 @@ class TestImportarExportar(BaseVentana):
         panel = self._panel([_mensaje("A"), _mensaje("B")])
         ruta = Path(self.tmp.name) / "salida.zip"
         with mock.patch.object(panel, "_pedir_ruta", return_value=ruta):
-            panel._exportar()
+            panel.exportar()
         self.assertEqual([m["nombre"] for m in
                           paquetes.leer(ruta, "avisos").elementos],
                          ["A", "B"])
@@ -524,11 +525,11 @@ class TestImportarExportar(BaseVentana):
         panel = self._panel([_mensaje("A")])
         with mock.patch.object(panel, "_pedir_ruta",
                                return_value="salida.zip"), \
-                mock.patch.object(mensajes_automaticos_ventana.paquetes,
+                mock.patch.object(panel_de_coleccion.paquetes,
                                   "exportar", side_effect=OSError("disco lleno")), \
-                mock.patch.object(mensajes_automaticos_ventana.confirmar,
+                mock.patch.object(panel_de_coleccion.confirmar,
                                   "avisar") as avisar:
-            panel._exportar()
+            panel.exportar()
         avisar.assert_called_once()
         self.assertIn("disco lleno", avisar.call_args.args[1])
 

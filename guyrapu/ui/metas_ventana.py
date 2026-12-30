@@ -8,177 +8,114 @@ al momento.
 
 from __future__ import annotations
 
-import wx
-
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
-from guyrapu.interaction import coleccion, descripcion_meta, metas
-from guyrapu.interaction import metas_guardadas, paquetes
+from guyrapu.interaction import descripcion_meta, metas, metas_guardadas
 from guyrapu.obs import estilo_segun_chat, estilos_aviso
-from guyrapu.ui import botonera, fila_interaccion
-from guyrapu.ui import confirmar, meta_cuadro
-from guyrapu.ui import paquetes_ventana
-from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
-from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
-from guyrapu.ui.pedir_texto import pedir_texto
-from guyrapu.ui.skin import filas
-from guyrapu.ui.preferencias_comun import fila_label
+from guyrapu.ui import fila_interaccion, meta_cuadro
+from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.lista_acciones import Accion
+from guyrapu.ui.panel_de_coleccion import PanelDeColeccion
 
 VACIO = N_(
     "No hay metas. Aquí aparecen las metas del directo, como 50 seguidores, "
     "con su avance en el vídeo. Usa Agregar para crear una.")
 
 
-def _acciones(panel):
-    return (
-        Accion("agregar", _("A&gregar"), panel._agregar,
-               necesita_elemento=False),
-        Accion("editar", _("&Editar"), panel._editar, tecla="intro"),
-        Accion("renombrar", _("Cambiar n&ombre"), panel._renombrar,
-               tecla="f2"),
-        Accion("duplicar", _("&Duplicar"), panel._duplicar, tecla="ctrl+d"),
-        Accion("pausar", _("&Pausar o reanudar"), panel._pausar),
-        Accion("escuchar", _("Escuc&har"), panel._escuchar),
-        Accion("eliminar", _("E&liminar"), panel._eliminar,
-               tecla="suprimir"),
-        Accion("exportar", _("Expo&rtar"), panel._exportar,
-               necesita_elemento=False),
-        Accion("importar", _("&Importar"), panel._importar,
-               necesita_elemento=False),
-    )
-
-
-class PanelMetas(wx.Panel):
+class PanelMetas(PanelDeColeccion):
     """La lista de metas, sus botones y sus acciones."""
 
+    NOMBRE_PANEL = "PanelMetas"
+    ROTULO = N_("Lista de met&as:")
+    NOMBRE_LISTA = "ListaMetas"
+    NOMBRE_ACCESIBLE = N_("Metas guardadas")
+    VACIO = VACIO
+    BOTONES = ("agregar", "editar", "pausar")
+    ALMACEN = metas_guardadas
+    TIPO_PAQUETE = "metas"
+    CAMPO_ACTIVO = "activa"
+    ACTIVO_POR_DEFECTO = True
+    TEXTO_AGREGADO = N_("Meta agregada")
+    TEXTO_GUARDADO = N_("Meta guardada")
+    TEXTO_RENOMBRADO = N_("Nombre cambiado")
+    TEXTO_DUPLICADO = N_("Meta duplicada")
+    TEXTO_ELIMINADO = N_("Meta eliminada")
+    TEXTO_ACTIVO = N_("Activa")
+    TEXTO_PAUSADO = N_("Pausada")
+    TEXTO_SIN_EXPORTAR = N_("No hay metas para exportar.")
+    TITULO_EXPORTAR = N_("Exportar metas")
+    TITULO_IMPORTAR = N_("Importar metas")
+    PREGUNTA_ELIMINAR = N_("¿Quieres eliminar la meta «{nombre}»?")
+    TITULO_ELIMINAR = N_("Eliminar meta")
+    TITULO_NOMBRE = N_("Cambiar nombre")
+    ROTULO_NOMBRE = N_("&Nombre:")
+    ACCION_NOMBRE = N_("Cambiar &nombre")
+    PREGUNTA_REEMPLAZO = N_(
+        "Ya hay metas llamadas {nombres}. ¿Quieres reemplazarlas?")
+
     def __init__(self, padre):
-        super().__init__(padre, name="PanelMetas")
+        super().__init__(padre)
         self._ruta = paths.metas()
-        self._metas = metas_guardadas.cargar(self._ruta)
-        self._crear_controles()
+        self._elementos = metas_guardadas.cargar(self._ruta)
+        self.crear_controles()
 
-    def _crear_controles(self):
-        vs = wx.BoxSizer(wx.VERTICAL)
-        rotulo = fila_label(self, _("Lista de met&as:"))
-        self.lista = wx.ListBox(
-            self, style=filas.estilo(), name="ListaMetas")
-        nombre_accesible(self.lista, _("Metas guardadas"))
-        self._acciones = _acciones(self)
-        self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
-        filas.poner(self.lista, self._fila_dibujada, negrita=True)
-        self._lista.fijar(self._textos())
-        agregar_lista(vs, rotulo, self.lista)
-        agregar_botones(vs, self._fila_de_botones())
-        self.SetSizer(vs)
-        self.lista.SetFocus()
-
-    def _fila_de_botones(self):
-        return botonera.armar_pagina(
-            self, self._acciones, self._lista,
-            ("agregar", "editar", "pausar"))
+    def _armar_acciones(self):
+        return (
+            Accion("agregar", _("A&gregar"), self.agregar,
+                   necesita_elemento=False),
+            Accion("editar", _("&Editar"), self.editar, tecla="intro"),
+            Accion("renombrar", _("Cambiar n&ombre"), self.renombrar,
+                   tecla="f2"),
+            Accion("duplicar", _("&Duplicar"), self.duplicar, tecla="ctrl+d"),
+            Accion("pausar", _("&Pausar o reanudar"), self.pausar),
+            Accion("escuchar", _("Escuc&har"), self._escuchar),
+            Accion("eliminar", _("E&liminar"), self.eliminar,
+                   tecla="suprimir"),
+            Accion("exportar", _("Expo&rtar"), self.exportar,
+                   necesita_elemento=False),
+            Accion("importar", _("&Importar"), self.importar,
+                   necesita_elemento=False),
+        )
 
     def _textos(self):
         return [descripcion_meta.fila(metas_guardadas.a_meta(meta))
-                for meta in self._metas]
+                for meta in self._elementos]
 
     def _fila_dibujada(self, indice):
-        if not 0 <= indice < len(self._metas):
+        if not 0 <= indice < len(self._elementos):
             return None
         return fila_interaccion.meta(
-            metas_guardadas.a_meta(self._metas[indice]))
+            metas_guardadas.a_meta(self._elementos[indice]))
 
-    def _fijar(self, indice=-1):
-        self._lista.fijar(self._textos(), indice)
-        self.lista.SetFocus()
+    def _abrir_cuadro(self, actual, otros):
+        return meta_cuadro.abrir(self, actual, otros)
 
-    def _guardar(self):
-        metas_guardadas.guardar(self._ruta, self._metas)
+    def _validar_nombre(self, actual, texto, otros):
+        prueba = metas_guardadas.a_meta(
+            {**actual, "nombre": texto.strip()})
+        return metas.validar(
+            prueba, [metas_guardadas.a_meta(otro) for otro in otros])
 
-    def _elegido(self):
-        return self._lista.indice()
-
-    def _agregar(self):
-        datos = meta_cuadro.abrir(self, otros=self._metas)
-        if datos is None:
-            return
-        self._metas.append(datos)
-        self._guardar()
-        self._fijar(len(self._metas) - 1)
-        anunciar(_("Meta agregada"))
-
-    def _editar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        actual = self._metas[indice]
-        otros = [meta for posicion, meta
-                 in enumerate(self._metas) if posicion != indice]
-        datos = meta_cuadro.abrir(self, actual, otros)
-        if datos is None:
-            return
-        self._metas[indice] = datos
-        self._guardar()
-        self._fijar(indice)
-        anunciar(_("Meta guardada"))
-
-    def _renombrar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        actual = self._metas[indice]
-        otros = [meta for posicion, meta
-                 in enumerate(self._metas) if posicion != indice]
-        nombre = self._pedir_nombre(actual, otros)
-        if nombre is None:
-            return
-        self._metas[indice]["nombre"] = nombre
-        self._guardar()
-        self._fijar(indice)
-        anunciar(_("Nombre cambiado"))
-
-    def _pedir_nombre(self, actual, otros):
-        def validar(texto):
-            prueba = metas_guardadas.a_meta(
-                {**actual, "nombre": texto.strip()})
-            return metas.validar(
-                prueba, [metas_guardadas.a_meta(otro) for otro in otros])
-
-        nombre = pedir_texto(
-            self, _("Cambiar nombre"), _("&Nombre:"), actual["nombre"],
-            accion=_("Cambiar &nombre"), validar=validar)
-        if nombre is None:
-            return None
+    def _nombre_renombrado(self, actual, nombre):
         return metas_guardadas.a_meta(
             {**actual, "nombre": nombre.strip()}).nombre
 
-    def _duplicar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        copia = dict(self._metas[indice])
-        copia["nombre"] = coleccion.nombre_de_copia(
-            copia.get("nombre", ""), self._metas)
-        self._metas.insert(indice + 1, copia)
-        self._guardar()
-        self._fijar(indice + 1)
-        anunciar(_("Meta duplicada"))
+    def _elemento_importado(self, elemento, _extra):
+        meta = metas_guardadas.desde_meta(
+            metas_guardadas.a_meta(elemento))
+        meta["activa"] = False
+        return meta
 
-    def _pausar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        meta = self._metas[indice]
-        meta["activa"] = not meta.get("activa", True)
-        self._guardar()
-        self._fijar(indice)
-        anunciar(_("Activa") if meta["activa"] else _("Pausada"))
+    def _texto_importado(self, cantidad):
+        return ngettext("Se importó una meta.",
+                        "Se importaron {n} metas.",
+                        cantidad).format(n=cantidad)
 
     def _escuchar(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
-        meta = metas_guardadas.a_meta(self._metas[indice])
+        meta = metas_guardadas.a_meta(self._elementos[indice])
         anunciar(descripcion_meta.escuchar(
             meta, self._nombre_del_estilo(meta.estilo)))
 
@@ -187,72 +124,3 @@ class PanelMetas(wx.Panel):
         por_tipo = estilo_segun_chat.predeterminados()
         return _(estilos_aviso.buscar_para(
             clave, "meta", usuario, por_tipo)["nombre"])
-
-    def _eliminar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        meta = self._metas[indice]
-        nombre = str(meta.get("nombre", ""))
-        if not confirmar.preguntar(
-                self,
-                _("¿Quieres eliminar la meta «{nombre}»?").format(
-                    nombre=nombre),
-                _("Eliminar meta"), _("&Eliminar"), _("&Cancelar"),
-                predeterminado_si=False, peligro=True):
-            return
-        self._metas.pop(indice)
-        self._guardar()
-        self._fijar(min(indice, len(self._metas) - 1))
-        anunciar(_("Meta eliminada"))
-
-    def _exportar(self):
-        if not self._metas:
-            anunciar(_("No hay metas para exportar."))
-            return
-        ruta = self._pedir_ruta(guardar=True)
-        if not ruta:
-            return
-        paquetes_ventana.escribir(
-            self, ruta, "metas", self._metas, _("Exportar metas"))
-
-    def _importar(self):
-        ruta = self._pedir_ruta(guardar=False)
-        if not ruta:
-            return
-        paquete = paquetes_ventana.leer(
-            self, ruta, "metas", _("Importar metas"))
-        if paquete is None:
-            return
-        self._incorporar(paquete.elementos)
-
-    def _incorporar(self, elementos):
-        nuevos = [metas_guardadas.desde_meta(
-            metas_guardadas.a_meta(elemento))
-            for elemento in elementos]
-        for meta in nuevos:
-            meta["activa"] = False
-        repetidos = paquetes.repetidos(nuevos, self._metas)
-        reemplazar = bool(repetidos) and self._preguntar_reemplazo(repetidos)
-        anteriores = {id(meta) for meta in self._metas}
-        self._metas = coleccion.combinar(self._metas, nuevos, reemplazar)
-        self._guardar()
-        indice = coleccion.primero_nuevo(self._metas, anteriores)
-        self._fijar(indice)
-        anunciar(ngettext("Se importó una meta.",
-                          "Se importaron {n} metas.",
-                          len(nuevos)).format(n=len(nuevos)))
-
-    def _preguntar_reemplazo(self, repetidos):
-        return confirmar.preguntar(
-            self,
-            _("Ya hay metas llamadas {nombres}. "
-              "¿Quieres reemplazarlas?").format(
-                  nombres=", ".join(repetidos)),
-            _("Importar metas"), _("&Sí"), _("&No"),
-            predeterminado_si=False)
-
-    def _pedir_ruta(self, guardar):
-        return paquetes_ventana.pedir_ruta(
-            self, _("Exportar metas") if guardar
-            else _("Importar metas"), guardar)

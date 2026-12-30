@@ -354,7 +354,9 @@ class TestPaginas(BaseVentana):
                     for letra, rotulos in letras_de_contenedor(panel).items()}
                 botones = {hijo.GetLabel() for hijo in panel.GetChildren()
                            if isinstance(hijo, wx.Button)}
-                for accion in panel._lista._acciones:
+                acciones = (getattr(panel, "lista_acciones", None)
+                            or panel._lista)
+                for accion in acciones._acciones:
                     if accion.etiqueta in botones:
                         continue
                     letra = _letra_de(accion.etiqueta)
@@ -373,19 +375,21 @@ class TestPaginas(BaseVentana):
                 panel = ventana._paginas[clave]
                 botones = {hijo.GetLabel() for hijo in panel.GetChildren()
                            if isinstance(hijo, wx.Button)}
+                acciones = (getattr(panel, "lista_acciones", None)
+                            or panel._lista)
                 en_menu = {
-                    accion.clave for accion in panel._lista._acciones
+                    accion.clave for accion in acciones._acciones
                     if accion.etiqueta not in botones}
                 self.assertEqual(
                     set(getattr(panel, "_aceleradores", {})), en_menu)
                 if en_menu:
                     self.assertTrue(panel.GetAcceleratorTable().IsOk())
-                for accion in panel._lista._acciones:
+                for accion in acciones._acciones:
                     if accion.clave not in en_menu:
                         continue
                     codigo = panel._aceleradores[accion.clave]
                     with mock.patch.object(
-                            panel._lista, "ejecutar",
+                            acciones, "ejecutar",
                             return_value=True) as ejecutar:
                         evento = wx.CommandEvent(wx.EVT_MENU.typeId, codigo)
                         panel.GetEventHandler().ProcessEvent(evento)

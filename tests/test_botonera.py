@@ -18,13 +18,10 @@ from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 PAGINAS = (
-    "comandos_ventana.py", "disparadores_ventana.py", "encuestas_ventana.py",
-    "estilos_ventana.py", "medios_ventana.py",
-    "mensajes_automaticos_ventana.py", "metas_ventana.py",
-    "palabras_bloqueadas_ventana.py", "preguntas_ventana.py",
+    "panel_de_lista.py", "palabras_bloqueadas_ventana.py",
     "obs_pagina_perfiles.py",
 )
-PAGINAS_INTERACCION = PAGINAS[:9]
+PAGINAS_INTERACCION = ("panel_de_lista.py", "palabras_bloqueadas_ventana.py")
 
 
 def _usa_botonera(ruta):
@@ -141,14 +138,14 @@ class TestBotonera(unittest.TestCase):
         self.assertEqual("Preparar perfiles",
                          _accesible(boton.GetHandle()).accName(0).rstrip("…"))
 
-    def test_las_diez_paginas_usan_la_botonera(self):
+    def test_las_paginas_usan_la_botonera(self):
         raiz = Path(__file__).resolve().parent.parent
         for nombre in PAGINAS:
             self.assertTrue(
                 _usa_botonera(raiz / "guyrapu" / "ui" / nombre),
                 f"{nombre} no usa la botonera")
 
-    def test_las_nueve_paginas_de_interaccion_usan_armar_pagina(self):
+    def test_las_paginas_de_lista_usan_armar_pagina(self):
         raiz = Path(__file__).resolve().parent.parent
         for nombre in PAGINAS_INTERACCION:
             with self.subTest(pagina=nombre):

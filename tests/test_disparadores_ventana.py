@@ -12,6 +12,7 @@ import wx
 from guyrapu.core import paths
 from guyrapu.interaction import disparadores_guardados
 from guyrapu.ui import disparador_cuadro, disparadores_ventana
+from guyrapu.ui import panel_de_coleccion
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
 
@@ -99,7 +100,7 @@ class TestContratos(BaseVentana):
     def test_sin_disparadores_las_acciones_dicen_por_que(self):
         panel = self._panel([])
         with mock.patch("guyrapu.ui.lista_acciones.anunciar") as decir:
-            panel._lista.ejecutar("editar")
+            panel.lista_acciones.ejecutar("editar")
         decir.assert_called_once_with(
             "No hay alertas. Una alerta muestra una tarjeta o un medio en el vídeo "
             "cuando llega un regalo, Super Chat, miembro o seguidor. "
@@ -146,8 +147,8 @@ class TestAcciones(BaseVentana):
         datos = _datos("B", evento="cofre")
         with mock.patch.object(disparador_cuadro, "abrir",
                                return_value=datos), \
-                mock.patch.object(disparadores_ventana, "anunciar") as decir:
-            panel._agregar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.agregar()
         self.assertEqual(self._nombres_en_disco(), ["A", "B"])
         self.assertEqual(panel.lista.GetSelection(), 1)
         self.assertIs(panel.lista, wx.Window.FindFocus())
@@ -159,8 +160,8 @@ class TestAcciones(BaseVentana):
         datos = _datos("B", evento="cofre", tarjeta="Nueva")
         with mock.patch.object(disparador_cuadro, "abrir",
                                return_value=datos), \
-                mock.patch.object(disparadores_ventana, "anunciar") as decir:
-            panel._editar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.editar()
         self.assertEqual(
             disparadores_guardados.cargar(paths.disparadores())[1]["tarjeta"],
             "Nueva")
@@ -178,9 +179,9 @@ class TestAcciones(BaseVentana):
                            accion=accion, validar=validar)
             return "nuevo"
 
-        with mock.patch.object(disparadores_ventana, "pedir_texto", pedir), \
-                mock.patch.object(disparadores_ventana, "anunciar") as decir:
-            panel._renombrar()
+        with mock.patch.object(panel_de_coleccion, "pedir_texto", pedir), \
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.renombrar()
         validar = captado["validar"]
         self.assertEqual(validar(""), "La alerta necesita un nombre.")
         self.assertEqual(validar("B"), "La alerta B ya existe.")
@@ -195,8 +196,8 @@ class TestAcciones(BaseVentana):
     def test_duplicar_deja_la_copia_debajo(self):
         panel = self._panel([_datos("A"), _datos("B", evento="cofre")])
         panel.lista.SetSelection(0)
-        with mock.patch.object(disparadores_ventana, "anunciar") as decir:
-            panel._duplicar()
+        with mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.duplicar()
         self.assertEqual(self._nombres_en_disco(),
                          ["A", "A (copia)", "B"])
         self.assertEqual(panel.lista.GetSelection(), 1)
@@ -205,8 +206,8 @@ class TestAcciones(BaseVentana):
     def test_pausar_cambia_el_estado_y_la_fila(self):
         panel = self._panel([_datos("A")])
         panel.lista.SetSelection(0)
-        with mock.patch.object(disparadores_ventana, "anunciar") as decir:
-            panel._pausar()
+        with mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.pausar()
         self.assertFalse(
             disparadores_guardados.cargar(paths.disparadores())[0]["activo"])
         self.assertEqual(
@@ -228,10 +229,10 @@ class TestAcciones(BaseVentana):
     def test_eliminar_pide_confirmacion_con_no_predeterminado(self):
         panel = self._panel([_datos("A"), _datos("B", evento="cofre")])
         panel.lista.SetSelection(0)
-        with mock.patch.object(disparadores_ventana.confirmar, "preguntar",
+        with mock.patch.object(panel_de_coleccion.confirmar, "preguntar",
                                return_value=True) as preguntar, \
-                mock.patch.object(disparadores_ventana, "anunciar") as decir:
-            panel._eliminar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.eliminar()
         self.assertFalse(preguntar.call_args.kwargs["predeterminado_si"])
         self.assertEqual(self._nombres_en_disco(), ["B"])
         self.assertEqual(panel.lista.GetSelection(), 0)
@@ -240,17 +241,17 @@ class TestAcciones(BaseVentana):
     def test_eliminar_el_ultimo_deja_el_foco_en_el_anterior(self):
         panel = self._panel([_datos("A"), _datos("B", evento="cofre")])
         panel.lista.SetSelection(1)
-        with mock.patch.object(disparadores_ventana.confirmar, "preguntar",
+        with mock.patch.object(panel_de_coleccion.confirmar, "preguntar",
                                return_value=True), \
-                mock.patch.object(disparadores_ventana, "anunciar"):
-            panel._eliminar()
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.eliminar()
         self.assertEqual(panel.lista.GetSelection(), 0)
 
     def test_exportar_con_la_lista_vacia_no_abre_nada(self):
         panel = self._panel([])
         with mock.patch.object(panel, "_pedir_ruta") as pedir, \
-                mock.patch.object(disparadores_ventana, "anunciar") as decir:
-            panel._exportar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.exportar()
         pedir.assert_not_called()
         decir.assert_called_once_with(
             "No hay alertas para exportar.")
@@ -259,13 +260,13 @@ class TestAcciones(BaseVentana):
         panel = self._panel([_datos("A")])
         ruta = Path(self.tmp.name) / "salida.zip"
         with mock.patch.object(panel, "_pedir_ruta", return_value=ruta):
-            panel._exportar()
+            panel.exportar()
         panel = self._panel([_datos("A")])
         with mock.patch.object(panel, "_pedir_ruta", return_value=ruta), \
                 mock.patch.object(panel, "_preguntar_reemplazo",
                                   return_value=False), \
-                mock.patch.object(disparadores_ventana, "anunciar"):
-            panel._importar()
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.importar()
         importados = [
             disparador for disparador
             in disparadores_guardados.cargar(paths.disparadores())

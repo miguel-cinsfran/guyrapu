@@ -18,6 +18,7 @@ from guyrapu.core import paths
 from guyrapu.interaction import (
     ajustes_interaccion, comandos_guardados, medios, medios_guardados, paquetes)
 from guyrapu.ui import comandos_ventana, interaccion_ventana, medio_cuadro, medios_ventana
+from guyrapu.ui import panel_de_coleccion
 from tests.letras_acceso import letras_repetidas
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -135,8 +136,8 @@ class TestPagina(BaseVentana):
                                   return_value=20), \
                 mock.patch.object(medios_ventana.medio_cuadro, "abrir",
                                   side_effect=abrir_falso), \
-                mock.patch.object(medios_ventana, "anunciar") as decir:
-            panel._agregar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.agregar()
         self.assertEqual(Path(capturado["ruta"]), origen)
         guardados = self._en_disco()
         self.assertEqual(guardados[0]["nombre"], "Risa")
@@ -160,8 +161,8 @@ class TestPagina(BaseVentana):
                                   return_value=3), \
                 mock.patch.object(medios_ventana.medio_cuadro, "abrir",
                                   side_effect=abrir_falso), \
-                mock.patch.object(medios_ventana, "anunciar"):
-            panel._agregar()
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.agregar()
         self.assertEqual(self.medir.call_count, 1)
         ruta, al_terminar = self.medir.call_args.args
         guardados = self._en_disco()
@@ -178,8 +179,8 @@ class TestPagina(BaseVentana):
         panel = self._panel([])
         with mock.patch.object(panel, "_pedir_ruta",
                                return_value=str(paquete)), \
-                mock.patch.object(medios_ventana, "anunciar"):
-            panel._importar()
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.importar()
         self.assertEqual(self.medir.call_count, 1)
         ruta, al_terminar = self.medir.call_args.args
         self.assertEqual(
@@ -196,8 +197,8 @@ class TestPagina(BaseVentana):
         panel = self._panel([])
         with mock.patch.object(panel, "_pedir_ruta",
                                return_value=str(paquete)), \
-                mock.patch.object(medios_ventana, "anunciar"):
-            panel._importar()
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.importar()
         self.medir.assert_not_called()
         self.assertEqual(self._en_disco()[0]["ganancia_db"], -6.5)
 
@@ -212,8 +213,8 @@ class TestPagina(BaseVentana):
 
         with mock.patch.object(medios_ventana.medio_cuadro, "abrir",
                                side_effect=abrir_falso), \
-                mock.patch.object(medios_ventana, "anunciar") as decir:
-            panel._editar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.editar()
         self.assertEqual(capturado["ruta"],
                          paths.carpeta_medios() / "risa.wav")
         guardados = self._en_disco()
@@ -261,8 +262,8 @@ class TestPagina(BaseVentana):
         panel.lista.SetSelection(1)
         with mock.patch.object(medios_ventana.confirmar, "preguntar",
                                return_value=True) as preguntar, \
-                mock.patch.object(medios_ventana, "anunciar") as decir:
-            panel._eliminar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.eliminar()
         self.assertFalse(preguntar.call_args.kwargs["predeterminado_si"])
         self.assertEqual(
             preguntar.call_args.args[1],
@@ -279,7 +280,7 @@ class TestPagina(BaseVentana):
         panel = self._panel([_datos()])
         destino = self.base / "medios.zip"
         with mock.patch.object(panel, "_pedir_ruta", return_value=str(destino)):
-            panel._exportar()
+            panel.exportar()
         leido = paquetes.leer(destino, "medios",
                               extensiones=medios.EXTENSIONES)
         self.assertEqual(("risa.wav",), leido.archivos)
@@ -293,8 +294,8 @@ class TestPagina(BaseVentana):
         panel = self._panel([])
         with mock.patch.object(panel, "_pedir_ruta",
                                return_value=str(paquete)), \
-                mock.patch.object(medios_ventana, "anunciar"):
-            panel._importar()
+                mock.patch.object(panel_de_coleccion, "anunciar"):
+            panel.importar()
         guardados = self._en_disco()
         self.assertEqual(guardados[0]["nombre"], "Risa")
         ruta = paths.carpeta_medios() / guardados[0]["archivo"]
@@ -307,7 +308,7 @@ class TestPagina(BaseVentana):
                    if isinstance(hijo, wx.Button)]
         self.assertNotIn("Crear c&omando",
                          [boton.GetLabel() for boton in botones])
-        menu = panel._lista._construir_menu()
+        menu = panel.lista_acciones._construir_menu()
         try:
             self.assertIn(
                 "Crear c&omando",
@@ -316,7 +317,7 @@ class TestPagina(BaseVentana):
             menu.Destroy()
         with mock.patch.object(medios_ventana.comando_cuadro, "abrir",
                                return_value=None) as abrir:
-            panel._lista.ejecutar("crear_comando")
+            panel.lista_acciones.ejecutar("crear_comando")
         abrir.assert_called_once()
 
     def test_crear_comando_guarda_y_lo_lista_comandos(self):
@@ -341,7 +342,7 @@ class TestPagina(BaseVentana):
         with mock.patch.object(medios_ventana.comando_cuadro, "abrir",
                                side_effect=abrir_falso), \
              mock.patch.object(medios_ventana, "anunciar") as decir:
-            panel._lista.ejecutar("crear_comando")
+            panel.lista_acciones.ejecutar("crear_comando")
         self.assertIs(capturado["padre"], panel)
         self.assertEqual(capturado["datos"], {
             "nombre": "!aplausosfuertes", "medio": "Aplausos Fuertes"})
@@ -368,7 +369,7 @@ class TestPagina(BaseVentana):
         with mock.patch.object(medios_ventana.comando_cuadro, "abrir",
                                return_value=None), \
              mock.patch.object(medios_ventana, "anunciar") as decir:
-            panel._lista.ejecutar("crear_comando")
+            panel.lista_acciones.ejecutar("crear_comando")
         self.assertEqual([c["nombre"] for c in
                           comandos_guardados.cargar(paths.comandos())],
                          ["commands", "music"])
@@ -429,7 +430,7 @@ class TestCarpeta(BaseVentana):
         inmediato = lambda funcion, *args: funcion(*args)
         with mock.patch.object(medios_ventana.medios_medicion, "duracion_de",
                                return_value=7) as duracion, \
-             mock.patch.object(medios_ventana, "anunciar") as decir, \
+             mock.patch.object(panel_de_coleccion, "anunciar") as decir, \
              mock.patch.object(medios_ventana.wx, "CallAfter",
                                side_effect=inmediato):
             self._activar(panel)
@@ -454,7 +455,7 @@ class TestCarpeta(BaseVentana):
         self.assertEqual(
             (accion.clave, accion.etiqueta, accion.necesita_elemento),
             ("abrir_carpeta", "&Abrir carpeta", False))
-        menu = panel._lista._construir_menu()
+        menu = panel.lista_acciones._construir_menu()
         try:
             self.assertEqual(
                 menu.GetMenuItems()[-1].GetItemLabel(), "&Abrir carpeta")
@@ -474,7 +475,7 @@ class TestCarpeta(BaseVentana):
             mas.GetEventHandler().ProcessEvent(evento)
         self.assertIn("&Abrir carpeta", vistos)
         with mock.patch.object(medios_ventana.os, "startfile") as abrir:
-            self.assertTrue(panel._lista.ejecutar("abrir_carpeta"))
+            self.assertTrue(panel.lista_acciones.ejecutar("abrir_carpeta"))
         abrir.assert_called_once_with(str(paths.carpeta_medios()))
         self.assertTrue(paths.carpeta_medios().is_dir())
 

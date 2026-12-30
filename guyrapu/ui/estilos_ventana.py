@@ -8,22 +8,17 @@ Interacción y los mensajes que usan un estilo lo leen del disco al mostrarse.
 
 from __future__ import annotations
 
-import wx
-
 from guyrapu.capture import programados
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import coleccion
 from guyrapu.obs import descripcion_estilo, estilo_segun_chat, estilos_aviso
-from guyrapu.ui import botonera, fila_interaccion
 from guyrapu.ui import confirmar, estilo_cuadro, estilo_tipos_cuadro, probar_aviso
-from guyrapu.ui import paquetes_ventana
-from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
-from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.pagina_de_lista import agregar_botones, agregar_lista
+from guyrapu.ui import fila_interaccion, paquetes_ventana
+from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.lista_acciones import Accion
+from guyrapu.ui.panel_de_lista import PanelDeLista
 from guyrapu.ui.pedir_texto import pedir_texto
-from guyrapu.ui.skin import filas
-from guyrapu.ui.preferencias_comun import fila_label
 
 VACIO = N_(
     "No hay estilos. Aquí aparecen los estilos que dan forma a lo que se "
@@ -32,57 +27,43 @@ MOTIVO_FABRICA = N_("Los estilos de fábrica no se cambian. Usa Duplicar para "
                     "crear uno propio.")
 
 
-def _acciones(panel):
-    return (
-        Accion("agregar", _("A&gregar"), panel._agregar,
-               necesita_elemento=False),
-        Accion("editar", _("&Editar"), panel._editar, tecla="intro"),
-        Accion("renombrar", _("Cambiar n&ombre"), panel._renombrar,
-               tecla="f2"),
-        Accion("duplicar", _("&Duplicar"), panel._duplicar, tecla="ctrl+d"),
-        Accion("escuchar", _("Escuc&har"), panel._escuchar),
-        Accion("probar", _("Pro&bar"), panel._probar),
-        Accion("predeterminado", _("Establecer como &predeterminado…"),
-               panel._predeterminado),
-        Accion("eliminar", _("E&liminar"), panel._eliminar,
-               tecla="suprimir"),
-        Accion("exportar", _("Expo&rtar"), panel._exportar,
-               necesita_elemento=False),
-        Accion("importar", _("&Importar"), panel._importar,
-               necesita_elemento=False),
-    )
-
-
-class PanelEstilos(wx.Panel):
+class PanelEstilos(PanelDeLista):
     """La lista de estilos con sus acciones, fuera de cualquier ventana."""
 
+    NOMBRE_PANEL = "PanelEstilos"
+    ROTULO = N_("Estilos del &vídeo:")
+    NOMBRE_LISTA = "ListaEstilosVideo"
+    NOMBRE_ACCESIBLE = N_("Estilos del vídeo guardados")
+    VACIO = VACIO
+    BOTONES = ("agregar", "editar", "probar")
+
     def __init__(self, padre):
-        super().__init__(padre, name="PanelEstilos")
+        super().__init__(padre)
         self._ruta = paths.estilos_avisos()
         self._usuario = estilos_aviso.cargar_estilos(self._ruta)
         self._por_tipo = estilos_aviso.cargar_por_tipo(self._ruta)
         self._resueltos = estilo_segun_chat.predeterminados()
-        self._crear_controles()
-        self.lista.SetFocus()
+        self.crear_controles()
 
-    def _crear_controles(self):
-        vs = wx.BoxSizer(wx.VERTICAL)
-        rotulo = fila_label(self, _("Estilos del &vídeo:"))
-        self.lista = wx.ListBox(
-            self, style=filas.estilo(), name="ListaEstilosVideo")
-        nombre_accesible(self.lista, _("Estilos del vídeo guardados"))
-        self._acciones = _acciones(self)
-        self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
-        filas.poner(self.lista, self._fila_dibujada, negrita=True)
-        self._lista.fijar(self._textos())
-        agregar_lista(vs, rotulo, self.lista)
-        agregar_botones(vs, self._fila_de_botones())
-        self.SetSizer(vs)
-
-    def _fila_de_botones(self):
-        return botonera.armar_pagina(
-            self, self._acciones, self._lista,
-            ("agregar", "editar", "probar"))
+    def _armar_acciones(self):
+        return (
+            Accion("agregar", _("A&gregar"), self._agregar,
+                   necesita_elemento=False),
+            Accion("editar", _("&Editar"), self._editar, tecla="intro"),
+            Accion("renombrar", _("Cambiar n&ombre"), self._renombrar,
+                   tecla="f2"),
+            Accion("duplicar", _("&Duplicar"), self._duplicar, tecla="ctrl+d"),
+            Accion("escuchar", _("Escuc&har"), self._escuchar),
+            Accion("probar", _("Pro&bar"), self._probar),
+            Accion("predeterminado", _("Establecer como &predeterminado…"),
+                   self._predeterminado),
+            Accion("eliminar", _("E&liminar"), self._eliminar,
+                   tecla="suprimir"),
+            Accion("exportar", _("Expo&rtar"), self._exportar,
+                   necesita_elemento=False),
+            Accion("importar", _("&Importar"), self._importar,
+                   necesita_elemento=False),
+        )
 
     def _textos(self):
         textos = [self.fila(estilo, True)
@@ -107,15 +88,8 @@ class PanelEstilos(wx.Panel):
             estilos[indice], indice < len(estilos_aviso.FABRICA),
             self._resueltos)
 
-    def _fijar(self, indice=-1):
-        self._lista.fijar(self._textos(), indice)
-        self.lista.SetFocus()
-
     def _guardar(self):
         estilos_aviso.guardar_estilos(self._ruta, self._usuario)
-
-    def _elegido(self):
-        return self._lista.indice()
 
     def _es_de_fabrica(self, indice) -> bool:
         return indice < len(estilos_aviso.FABRICA)
@@ -132,11 +106,11 @@ class PanelEstilos(wx.Panel):
             return
         self._usuario.append(estilo)
         self._guardar()
-        self._fijar(len(estilos_aviso.FABRICA) + len(self._usuario) - 1)
+        self.fijar(len(estilos_aviso.FABRICA) + len(self._usuario) - 1)
         anunciar(_("Estilo agregado"))
 
     def _editar(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
         if self._es_de_fabrica(indice):
@@ -151,11 +125,11 @@ class PanelEstilos(wx.Panel):
             return
         self._usuario[posicion] = estilo
         self._guardar()
-        self._fijar(indice)
+        self.fijar(indice)
         anunciar(_("Estilo guardado"))
 
     def _renombrar(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
         if self._es_de_fabrica(indice):
@@ -170,7 +144,7 @@ class PanelEstilos(wx.Panel):
             return
         actual["nombre"] = nombre
         self._guardar()
-        self._fijar(indice)
+        self.fijar(indice)
         anunciar(_("Nombre cambiado"))
 
     def _pedir_nombre(self, actual, otros):
@@ -187,7 +161,7 @@ class PanelEstilos(wx.Panel):
         return nombre.strip()
 
     def _duplicar(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
         actual = estilos_aviso.todos(self._usuario)[indice]
@@ -201,18 +175,18 @@ class PanelEstilos(wx.Panel):
             posicion = self._posicion_usuario(indice) + 1
         self._usuario.insert(posicion, copia)
         self._guardar()
-        self._fijar(len(estilos_aviso.FABRICA) + posicion)
+        self.fijar(len(estilos_aviso.FABRICA) + posicion)
         anunciar(_("Estilo duplicado"))
 
     def _escuchar(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
         estilo = estilos_aviso.todos(self._usuario)[indice]
         anunciar(descripcion_estilo.describir(estilo))
 
     def _probar(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
         estilo = estilos_aviso.todos(self._usuario)[indice]
@@ -220,7 +194,7 @@ class PanelEstilos(wx.Panel):
             _("Así se ve un mensaje con este estilo."), estilo)
 
     def _predeterminado(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
         estilo = estilos_aviso.todos(self._usuario)[indice]
@@ -236,11 +210,11 @@ class PanelEstilos(wx.Panel):
             self._por_tipo[tipo] = estilo["clave"] if tipo in marcados else ""
         estilos_aviso.guardar_por_tipo(self._ruta, self._por_tipo)
         self._resueltos = estilo_segun_chat.predeterminados()
-        self._fijar(indice)
+        self.fijar(indice)
         anunciar(_("Predeterminados guardados"))
 
     def _eliminar(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
         if self._es_de_fabrica(indice):
@@ -275,7 +249,7 @@ class PanelEstilos(wx.Panel):
                 if mensaje.get("estilo") == estilo["clave"]:
                     mensaje["estilo"] = "clasico"
             programados.guardar(ruta, mensajes)
-        self._fijar(min(indice, len(self._textos()) - 1))
+        self.fijar(min(indice, len(self._textos()) - 1))
         anunciar(_("Estilo eliminado"))
 
     def _exportar(self):
@@ -316,7 +290,7 @@ class PanelEstilos(wx.Panel):
         self._guardar()
         indice = (len(estilos_aviso.FABRICA)
                   + coleccion.primero_nuevo(self._usuario, anteriores))
-        self._fijar(indice)
+        self.fijar(indice)
         anunciar(ngettext("Se importó un estilo.",
                           "Se importaron {n} estilos.",
                           len(nuevos)).format(n=len(nuevos)))
@@ -325,6 +299,7 @@ class PanelEstilos(wx.Panel):
         return paquetes_ventana.pedir_ruta(
             self, _("Exportar estilos del vídeo") if guardar
             else _("Importar estilos del vídeo"), guardar)
+
 
 def _mismo_nombre(nombre, estilo) -> bool:
     return (str(estilo.get("nombre", "")).strip().casefold()

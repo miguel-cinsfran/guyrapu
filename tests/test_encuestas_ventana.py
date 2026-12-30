@@ -15,6 +15,7 @@ from guyrapu.core import paths
 from guyrapu.interaction import encuestas_guardadas
 from guyrapu.interaction.encuestas import validar_encuesta
 from guyrapu.ui import cuadro_edicion, encuesta_cuadro, encuestas_ventana
+from guyrapu.ui import panel_de_coleccion
 from tests.letras_acceso import letras_repetidas
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -122,7 +123,7 @@ class TestPagina(BaseVentana):
 
         panel = self._panel([])
         with mock.patch.object(lista_acciones, "anunciar") as decir:
-            panel._lista.ejecutar("iniciar")
+            panel.lista_acciones.ejecutar("iniciar")
         decir.assert_called_once_with(
             "No hay encuestas. Aquí aparecen las encuestas listas para "
             "iniciar en el directo. El público vota con un número precedido "
@@ -139,7 +140,7 @@ class TestPagina(BaseVentana):
                     encuestas_ventana.encuesta_en_vivo, "iniciar") as iniciar:
             panel._iniciar()
         iniciar.assert_called_once_with(panel.GetTopLevelParent(),
-                                        panel._encuestas[1])
+                                        panel._elementos[1])
 
     def test_iniciar_con_otra_abierta_pregunta_con_no_y_no_cambia_nada(self):
         panel = self._panel([_datos("A"), _datos("B")])
@@ -175,15 +176,15 @@ class TestPagina(BaseVentana):
             panel._iniciar()
         cerrar.assert_called_once_with(panel.GetTopLevelParent())
         iniciar.assert_called_once_with(panel.GetTopLevelParent(),
-                                        panel._encuestas[1])
+                                        panel._elementos[1])
 
     def test_agregar_guarda_y_deja_el_foco_en_la_nueva(self):
         panel = self._panel([])
         self._mostrada(panel.GetParent())
         with mock.patch.object(encuestas_ventana.encuesta_cuadro, "abrir",
                                return_value=_datos("¿Nueva?")), \
-                mock.patch.object(encuestas_ventana, "anunciar") as decir:
-            panel._agregar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.agregar()
         self.assertEqual(self._preguntas_en_disco(), ["¿Nueva?"])
         self.assertEqual(panel.lista.GetSelection(), 0)
         self.assertIs(wx.Window.FindFocus(), panel.lista)
@@ -195,8 +196,8 @@ class TestPagina(BaseVentana):
         panel.lista.SetSelection(1)
         with mock.patch.object(encuestas_ventana.encuesta_cuadro, "abrir",
                                return_value=_datos("¿Otra?")), \
-                mock.patch.object(encuestas_ventana, "anunciar") as decir:
-            panel._editar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.editar()
         self.assertEqual(self._preguntas_en_disco(), ["A", "¿Otra?"])
         self.assertEqual(panel.lista.GetSelection(), 1)
         self.assertIs(wx.Window.FindFocus(), panel.lista)
@@ -205,8 +206,8 @@ class TestPagina(BaseVentana):
     def test_duplicar_deja_la_copia_debajo(self):
         panel = self._panel([_datos("A"), _datos("B")])
         panel.lista.SetSelection(0)
-        with mock.patch.object(encuestas_ventana, "anunciar") as decir:
-            panel._duplicar()
+        with mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.duplicar()
         self.assertEqual(self._preguntas_en_disco(),
                          ["A", "A (copia)", "B"])
         self.assertEqual(panel.lista.GetSelection(), 1)
@@ -227,8 +228,8 @@ class TestPagina(BaseVentana):
         panel.lista.SetSelection(1)
         with mock.patch.object(encuestas_ventana.confirmar, "preguntar",
                                return_value=True) as preguntar, \
-                mock.patch.object(encuestas_ventana, "anunciar") as decir:
-            panel._eliminar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.eliminar()
         self.assertFalse(preguntar.call_args.kwargs["predeterminado_si"])
         self.assertEqual(self._preguntas_en_disco(), ["A", "C"])
         self.assertEqual(panel.lista.GetSelection(), 1)
@@ -238,8 +239,8 @@ class TestPagina(BaseVentana):
     def test_exportar_con_la_lista_vacia_no_abre_nada(self):
         panel = self._panel([])
         with mock.patch.object(panel, "_pedir_ruta") as pedir, \
-                mock.patch.object(encuestas_ventana, "anunciar") as decir:
-            panel._exportar()
+                mock.patch.object(panel_de_coleccion, "anunciar") as decir:
+            panel.exportar()
         pedir.assert_not_called()
         decir.assert_called_once_with("No hay encuestas para exportar.")
 

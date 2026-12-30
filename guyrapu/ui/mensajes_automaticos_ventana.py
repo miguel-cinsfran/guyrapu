@@ -10,23 +10,19 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.capture import programados
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
-from guyrapu.capture import programados
-from guyrapu.interaction import coleccion, descripcion_disparador, paquetes
+from guyrapu.interaction import coleccion, descripcion_disparador
 from guyrapu.obs import estilo_segun_chat, estilos_aviso
-from guyrapu.ui import botonera, fila_interaccion
-from guyrapu.ui import confirmar
+from guyrapu.ui import fila_interaccion
 from guyrapu.ui import mensaje_automatico_cuadro, probar_aviso
-from guyrapu.ui import paquetes_ventana
-from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
-from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
+from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.lista_acciones import Accion
 from guyrapu.ui.pagina_de_lista import (
-    BORDE_LISTA, BORDE_ROTULO, ESPACIO_LISTA_BOTONES,
-    agregar_botones, agregar_lista)
-from guyrapu.ui.pedir_texto import pedir_texto
-from guyrapu.ui.preferencias_comun import ANCHO_NOTA, fila_label
-from guyrapu.ui.skin import filas
+    BORDE_LISTA, BORDE_ROTULO, ESPACIO_LISTA_BOTONES)
+from guyrapu.ui.panel_de_coleccion import PanelDeColeccion
+from guyrapu.ui.preferencias_comun import ANCHO_NOTA
 from guyrapu.ui.tema import _T
 
 EXPLICACION = N_(
@@ -42,49 +38,50 @@ VACIO = N_(
     "o a los dos. Usa Agregar para crear uno.")
 
 
-def _acciones(panel):
-    return (
-        Accion("agregar", _("A&gregar"), panel._agregar,
-               necesita_elemento=False),
-        Accion("editar", _("&Editar"), panel._editar, tecla="intro"),
-        Accion("renombrar", _("Cambiar n&ombre"), panel._renombrar,
-               tecla="f2"),
-        Accion("duplicar", _("&Duplicar"), panel._duplicar, tecla="ctrl+d"),
-        Accion("subir", _("&Subir"), lambda: panel._mover(-1),
-               tecla="alt+flecha_arriba"),
-        Accion("bajar", _("Ba&jar"), lambda: panel._mover(1),
-               tecla="alt+flecha_abajo"),
-        Accion("pausar", _("&Pausar o reanudar"), panel._pausar),
-        Accion("escuchar", _("Escuc&har"), panel._escuchar),
-        Accion("probar", _("Pro&bar"), panel._probar),
-        Accion("eliminar", _("E&liminar"), panel._eliminar,
-               tecla="suprimir"),
-        Accion("exportar", _("Expo&rtar"), panel._exportar,
-               necesita_elemento=False),
-        Accion("importar", _("&Importar"), panel._importar,
-               necesita_elemento=False),
-    )
-
-
-class PanelMensajesAutomaticos(wx.Panel):
+class PanelMensajesAutomaticos(PanelDeColeccion):
     """La lista de mensajes automáticos con sus acciones, fuera de cualquier ventana."""
 
+    NOMBRE_PANEL = "PanelMensajesAutomaticos"
+    ROTULO = N_("Lista de &mensajes:")
+    NOMBRE_LISTA = "ListaProgramados"
+    NOMBRE_ACCESIBLE = N_("Mensajes automáticos guardados")
+    VACIO = VACIO
+    BOTONES = ("agregar", "editar", "pausar")
+    BORDE_SUPERIOR_LISTA = False
+    ALMACEN = programados
+    TIPO_PAQUETE = "avisos"
+    TEXTO_AGREGADO = N_("Mensaje agregado")
+    TEXTO_GUARDADO = N_("Mensaje guardado")
+    TEXTO_RENOMBRADO = N_("Nombre cambiado")
+    TEXTO_DUPLICADO = N_("Mensaje duplicado")
+    TEXTO_ELIMINADO = N_("Mensaje eliminado")
+    TEXTO_ACTIVO = N_("Activo")
+    TEXTO_PAUSADO = N_("Pausado")
+    TEXTO_SIN_EXPORTAR = N_("No hay mensajes automáticos para exportar.")
+    TITULO_EXPORTAR = N_("Exportar mensajes automáticos")
+    TITULO_IMPORTAR = N_("Importar mensajes automáticos")
+    PREGUNTA_ELIMINAR = N_("¿Quieres eliminar el mensaje «{nombre}»?")
+    TITULO_ELIMINAR = N_("Eliminar mensaje automático")
+    TITULO_NOMBRE = N_("Cambiar nombre")
+    ROTULO_NOMBRE = N_("&Nombre:")
+    ACCION_NOMBRE = N_("Cambiar &nombre")
+    PREGUNTA_REEMPLAZO = N_(
+        "Ya hay mensajes llamados {nombres}. ¿Quieres reemplazarlos?")
+
     def __init__(self, padre, principal):
-        super().__init__(padre, name="PanelMensajesAutomaticos")
+        super().__init__(padre)
         self._padre = principal
         self._ruta = paths.mensajes_programados()
-        self._mensajes = programados.cargar(self._ruta)
-        self._crear_controles()
-        self.lista.SetFocus()
+        self._elementos = programados.cargar(self._ruta)
+        self.crear_controles()
 
-    def _crear_controles(self):
-        vs = wx.BoxSizer(wx.VERTICAL)
-        nota = wx.StaticText(self, name="ExplicacionMensajes", label=_(EXPLICACION))
+    def _antes_de_lista(self, vs):
+        nota = wx.StaticText(
+            self, name="ExplicacionMensajes", label=_(EXPLICACION))
         nota.SetForegroundColour(_T.dim)
         nota.Wrap(ANCHO_NOTA)
         vs.Add(nota, 0, wx.LEFT | wx.RIGHT | wx.TOP, BORDE_ROTULO)
         vs.AddSpacer(ESPACIO_LISTA_BOTONES)
-
         self.chk_programados = wx.CheckBox(
             self, label=_("Acti&var mensajes automáticos"),
             name="ActivarProgramados")
@@ -94,41 +91,68 @@ class PanelMensajesAutomaticos(wx.Panel):
         vs.Add(self.chk_programados, 0, wx.LEFT | wx.RIGHT, BORDE_LISTA)
         vs.AddSpacer(ESPACIO_LISTA_BOTONES)
 
-        rotulo = fila_label(self, _("Lista de &mensajes:"))
-        self.lista = wx.ListBox(
-            self, style=filas.estilo(), name="ListaProgramados")
-        nombre_accesible(self.lista, _("Mensajes automáticos guardados"))
-        self._acciones = _acciones(self)
-        self._lista = ListaConAcciones(self.lista, self._acciones, _(VACIO))
-        filas.poner(self.lista, self._fila_dibujada, negrita=True)
-        self._lista.fijar(self._textos())
-        agregar_lista(vs, rotulo, self.lista, borde_superior=False)
-        agregar_botones(vs, self._fila_de_botones())
-        self.SetSizer(vs)
-
-    def _fila_de_botones(self):
-        return botonera.armar_pagina(
-            self, self._acciones, self._lista,
-            ("agregar", "editar", "pausar"))
+    def _armar_acciones(self):
+        return (
+            Accion("agregar", _("A&gregar"), self.agregar,
+                   necesita_elemento=False),
+            Accion("editar", _("&Editar"), self.editar, tecla="intro"),
+            Accion("renombrar", _("Cambiar n&ombre"), self.renombrar,
+                   tecla="f2"),
+            Accion("duplicar", _("&Duplicar"), self.duplicar, tecla="ctrl+d"),
+            Accion("subir", _("&Subir"), lambda: self._mover(-1),
+                   tecla="alt+flecha_arriba"),
+            Accion("bajar", _("Ba&jar"), lambda: self._mover(1),
+                   tecla="alt+flecha_abajo"),
+            Accion("pausar", _("&Pausar o reanudar"), self.pausar),
+            Accion("escuchar", _("Escuc&har"), self._escuchar),
+            Accion("probar", _("Pro&bar"), self._probar),
+            Accion("eliminar", _("E&liminar"), self.eliminar,
+                   tecla="suprimir"),
+            Accion("exportar", _("Expo&rtar"), self.exportar,
+                   necesita_elemento=False),
+            Accion("importar", _("&Importar"), self.importar,
+                   necesita_elemento=False),
+        )
 
     def _textos(self):
         return [programados.describir_mensaje(mensaje)
-                for mensaje in self._mensajes]
+                for mensaje in self._elementos]
 
     def _fila_dibujada(self, indice):
-        if not 0 <= indice < len(self._mensajes):
+        if not 0 <= indice < len(self._elementos):
             return None
-        return fila_interaccion.mensaje(self._mensajes[indice])
+        return fila_interaccion.mensaje(self._elementos[indice])
 
-    def _fijar(self, indice=-1):
-        self._lista.fijar(self._textos(), indice)
-        self.lista.SetFocus()
+    def _abrir_cuadro(self, actual, otros):
+        return mensaje_automatico_cuadro.abrir(self, actual, otros)
 
-    def _guardar(self):
-        programados.guardar(self._ruta, self._mensajes)
+    def _elemento_nuevo(self, datos):
+        datos["proximo"] = 0.0
+        return datos
 
-    def _elegido(self):
-        return self._lista.indice()
+    def _elemento_editado(self, actual, datos):
+        datos["proximo"] = actual.get("proximo", 0.0)
+        return datos
+
+    def _preparar_copia(self, elemento):
+        copia = super()._preparar_copia(elemento)
+        copia["proximo"] = 0.0
+        return copia
+
+    def _validar_nombre(self, _actual, texto, otros):
+        return programados.validar_nombre(
+            texto.strip(), [otro["nombre"] for otro in otros])
+
+    def _elemento_importado(self, elemento, _extra):
+        mensaje = programados._normalizar_mensaje(elemento)
+        mensaje["activo"] = False
+        mensaje["proximo"] = 0.0
+        return mensaje
+
+    def _texto_importado(self, cantidad):
+        return ngettext("Se importó un mensaje.",
+                        "Se importaron {n} mensajes.",
+                        cantidad).format(n=cantidad)
 
     def _al_alternar(self, _evento):
         from guyrapu.ui import comando_mensajes_automaticos
@@ -136,101 +160,27 @@ class PanelMensajesAutomaticos(wx.Panel):
         self.chk_programados.SetValue(
             bool(self._padre._config.get("programados_activo", False)))
 
-    def _agregar(self):
-        mensaje = mensaje_automatico_cuadro.abrir(self, otros=self._mensajes)
-        if mensaje is None:
-            return
-        mensaje["proximo"] = 0.0
-        self._mensajes.append(mensaje)
-        self._guardar()
-        self._fijar(len(self._mensajes) - 1)
-        anunciar(_("Mensaje agregado"))
-
-    def _editar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        actual = self._mensajes[indice]
-        otros = [m for posicion, m in enumerate(self._mensajes)
-                 if posicion != indice]
-        mensaje = mensaje_automatico_cuadro.abrir(self, actual, otros)
-        if mensaje is None:
-            return
-        mensaje["proximo"] = actual.get("proximo", 0.0)
-        self._mensajes[indice] = mensaje
-        self._guardar()
-        self._fijar(indice)
-        anunciar(_("Mensaje guardado"))
-
-    def _renombrar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        otros = [m["nombre"] for posicion, m in enumerate(self._mensajes)
-                 if posicion != indice]
-        nombre = self._pedir_nombre(self._mensajes[indice]["nombre"], otros)
-        if nombre is None:
-            return
-        self._mensajes[indice]["nombre"] = nombre
-        self._guardar()
-        self._fijar(indice)
-        anunciar(_("Nombre cambiado"))
-
-    def _pedir_nombre(self, actual, otros):
-        def validar(texto):
-            return programados.validar_nombre(texto.strip(), otros)
-
-        nombre = pedir_texto(
-            self, _("Cambiar nombre"), _("&Nombre:"), actual,
-            accion=_("Cambiar &nombre"), validar=validar)
-        if nombre is None:
-            return None
-        return nombre.strip()
-
-    def _duplicar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        copia = dict(self._mensajes[indice])
-        copia["nombre"] = coleccion.nombre_de_copia(
-            copia.get("nombre", ""), self._mensajes)
-        copia["proximo"] = 0.0
-        self._mensajes.insert(indice + 1, copia)
-        self._guardar()
-        self._fijar(indice + 1)
-        anunciar(_("Mensaje duplicado"))
-
     def _mover(self, paso):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
-        nuevo = coleccion.mover(self._mensajes, indice, paso)
+        nuevo = coleccion.mover(self._elementos, indice, paso)
         if nuevo is None:
             self._anunciar_posicion(indice)
             return
-        self._guardar()
-        self._fijar(nuevo)
+        self.guardar()
+        self.fijar(nuevo)
         self._anunciar_posicion(nuevo)
 
     def _anunciar_posicion(self, indice):
         anunciar(_("Posición {n} de {total}").format(
-            n=indice + 1, total=len(self._mensajes)))
-
-    def _pausar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        mensaje = self._mensajes[indice]
-        mensaje["activo"] = not mensaje.get("activo", False)
-        self._guardar()
-        self._fijar(indice)
-        anunciar(_("Activo") if mensaje["activo"] else _("Pausado"))
+            n=indice + 1, total=len(self._elementos)))
 
     def _escuchar(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
-        mensaje = self._mensajes[indice]
+        mensaje = self._elementos[indice]
         texto = mensaje.get("texto", "")
         medio = descripcion_disparador.medio(mensaje.get("medio", ""))
         if mensaje.get("destino") not in ("video", "ambos"):
@@ -245,10 +195,10 @@ class PanelMensajesAutomaticos(wx.Panel):
             estilo=_(estilo.get("nombre", ""))))
 
     def _probar(self):
-        indice = self._elegido()
+        indice = self.elegido()
         if indice is None:
             return
-        mensaje = self._mensajes[indice]
+        mensaje = self._elementos[indice]
         texto = mensaje.get("texto", "")
         if mensaje.get("destino") not in ("video", "ambos"):
             probar_aviso.probar(None, None, al_chat=texto)
@@ -261,72 +211,3 @@ class PanelMensajesAutomaticos(wx.Panel):
             probar_aviso.probar(texto, estilo, al_chat=texto)
         else:
             probar_aviso.probar(texto, estilo)
-
-    def _eliminar(self):
-        indice = self._elegido()
-        if indice is None:
-            return
-        mensaje = self._mensajes[indice]
-        if not confirmar.preguntar(
-                self,
-                _("¿Quieres eliminar el mensaje «{nombre}»?").format(
-                    nombre=mensaje.get("nombre", "")),
-                _("Eliminar mensaje automático"), _("&Eliminar"),
-                _("&Cancelar"), predeterminado_si=False, peligro=True):
-            return
-        self._mensajes.pop(indice)
-        self._guardar()
-        self._fijar(min(indice, len(self._mensajes) - 1))
-        anunciar(_("Mensaje eliminado"))
-
-    def _exportar(self):
-        if not self._mensajes:
-            anunciar(_("No hay mensajes automáticos para exportar."))
-            return
-        ruta = self._pedir_ruta(guardar=True)
-        if not ruta:
-            return
-        paquetes_ventana.escribir(
-            self, ruta, "avisos", self._mensajes,
-            _("Exportar mensajes automáticos"))
-
-    def _importar(self):
-        ruta = self._pedir_ruta(guardar=False)
-        if not ruta:
-            return
-        paquete = paquetes_ventana.leer(
-            self, ruta, "avisos", _("Importar mensajes automáticos"))
-        if paquete is None:
-            return
-        self._incorporar(paquete.elementos)
-
-    def _incorporar(self, elementos):
-        nuevos = [programados._normalizar_mensaje(elemento)
-                  for elemento in elementos]
-        for mensaje in nuevos:
-            mensaje["activo"] = False
-            mensaje["proximo"] = 0.0
-        repetidos = paquetes.repetidos(nuevos, self._mensajes)
-        reemplazar = bool(repetidos) and self._preguntar_reemplazo(repetidos)
-        anteriores = {id(mensaje) for mensaje in self._mensajes}
-        self._mensajes = coleccion.combinar(
-            self._mensajes, nuevos, reemplazar)
-        self._guardar()
-        indice = coleccion.primero_nuevo(self._mensajes, anteriores)
-        self._fijar(indice)
-        anunciar(ngettext("Se importó un mensaje.",
-                          "Se importaron {n} mensajes.",
-                          len(nuevos)).format(n=len(nuevos)))
-
-    def _preguntar_reemplazo(self, repetidos):
-        return confirmar.preguntar(
-            self,
-            _("Ya hay mensajes llamados {nombres}. "
-              "¿Quieres reemplazarlos?").format(nombres=", ".join(repetidos)),
-            _("Importar mensajes automáticos"), _("&Sí"), _("&No"),
-            predeterminado_si=False)
-
-    def _pedir_ruta(self, guardar):
-        return paquetes_ventana.pedir_ruta(
-            self, _("Exportar mensajes automáticos") if guardar
-            else _("Importar mensajes automáticos"), guardar)
