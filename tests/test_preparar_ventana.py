@@ -298,11 +298,13 @@ class TestPrepararVentana(unittest.TestCase):
                 self._siguiente(ventana)
                 paso = ventana.pasos[1]
                 if abierto:
-                    acciones = [
-                        (120, lambda: _abrir_desplegable(paso.cho_voz)),
-                        (300, lambda ventana=ventana:
-                            _postear_tecla(_foco(ventana), VK_RETURN)),
-                    ]
+                    def abrir_e_intro(ventana=ventana, paso=paso):
+                        # Todo en la misma vuelta: entre dos esperas, la lista
+                        # puede cerrarse sola si otra ventana toma el foco.
+                        _abrir_desplegable(paso.cho_voz)
+                        _postear_tecla(_foco(ventana), VK_RETURN)
+
+                    acciones = [(150, abrir_e_intro)]
                 else:
                     acciones = [
                         (150, lambda ventana=ventana:
