@@ -10,10 +10,10 @@ from __future__ import annotations
 
 from guyrapu.core import archivos, datos_guardados
 from guyrapu.core.idioma import _, ngettext
+from guyrapu.interaction import destinos
 from guyrapu.interaction.encuestas import MAXIMO_OPCIONES
 
 
-DESTINOS = ("video", "chat", "ambos")
 DURACION_POR_DEFECTO = 120
 ESTILO_POR_DEFECTO = "clasico"
 
@@ -35,7 +35,7 @@ def _segundos(valor) -> int:
 
 
 def _destino(valor) -> str:
-    return datos_guardados.elegido(valor, DESTINOS, "video")
+    return datos_guardados.elegido(valor, destinos.TODOS, "video")
 
 
 def _estilo(valor) -> str:

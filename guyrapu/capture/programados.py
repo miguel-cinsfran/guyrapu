@@ -10,7 +10,7 @@ import re
 from guyrapu.core import archivos, datos_guardados
 from guyrapu.capture import redaccion
 from guyrapu.core.idioma import _, ngettext
-from guyrapu.interaction import contenido, descripcion_disparador
+from guyrapu.interaction import contenido, descripcion_disparador, destinos
 
 
 MINUTOS_MINIMOS = 5  # Piso de prudencia contra el antispam.
@@ -81,11 +81,10 @@ def iniciar_reloj(mensajes: list[dict], ahora: float, aleatorio) -> None:
                 ahora, aleatorio)
 
 
-def _va_a(mensaje: dict, destinos) -> bool:
+def _va_a(mensaje: dict, disponibles) -> bool:
     propio = mensaje.get("destino", "chat")
-    if propio == "ambos":
-        return bool(destinos)
-    return propio in destinos
+    return ((destinos.va_al_chat(propio) and destinos.CHAT in disponibles)
+            or (destinos.va_al_video(propio) and destinos.VIDEO in disponibles))
 
 
 def elegir_envio(mensajes: list[dict], ahora: float,
@@ -159,7 +158,8 @@ def describir_mensaje(mensaje: dict) -> str:
         # Traductores: estado en la lista de mensajes programados.
         estado = _("Pausado")
     # Traductores: destino en la lista de mensajes programados.
-    destino = {"video": _("vídeo"), "ambos": _("chat y vídeo")}.get(
+    destino = {destinos.VIDEO: _("vídeo"),
+               destinos.AMBOS: _("chat y vídeo")}.get(
         mensaje.get("destino", "chat"), _("chat"))
     nombre = str(mensaje.get("nombre", "")).strip() or nombre_del_texto(
         str(mensaje.get("texto", "")))
@@ -206,7 +206,7 @@ def _normalizar_mensaje(mensaje: dict) -> dict:
 
 
 def _acotar_mensaje(mensaje: dict) -> dict:
-    if mensaje["destino"] not in ("video", "chat", "ambos"):
+    if mensaje["destino"] not in destinos.TODOS:
         mensaje["destino"] = "chat"
     mensaje["segundos_pantalla"] = max(3, min(60, mensaje["segundos_pantalla"]))
     mensaje["mensajes_entre"] = max(0, min(100, mensaje["mensajes_entre"]))

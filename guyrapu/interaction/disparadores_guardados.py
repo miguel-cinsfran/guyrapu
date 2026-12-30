@@ -9,7 +9,8 @@ disparador y cómo se pasa de y a `Disparador`.
 from __future__ import annotations
 
 from guyrapu.core import archivos, datos_guardados
-from guyrapu.interaction.comandos import DESTINOS, PERMISOS, separar_nombres
+from guyrapu.interaction import destinos
+from guyrapu.interaction.comandos import PERMISOS, separar_nombres
 from guyrapu.interaction.disparadores import (
     CUANDOS, EVENTOS_DEL_DIRECTO, Disparador)
 
@@ -46,7 +47,7 @@ def a_disparador(datos: dict) -> Disparador:
         regalo=datos_guardados.texto(datos.get("regalo")),
         medio=datos_guardados.texto(datos.get("medio")),
         destino=datos_guardados.elegido(
-            datos.get("destino"), DESTINOS, "video"),
+            datos.get("destino"), destinos.TODOS, "video"),
         tarjeta=datos_guardados.texto(datos.get("tarjeta")),
         estilo=_estilo(datos),
         segundos=datos_guardados.numero(datos.get("segundos"), 8, int),

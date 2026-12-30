@@ -14,7 +14,8 @@ import time
 
 from guyrapu.core.idioma import _
 from guyrapu.interaction import (
-    avisos_en_vivo, comandos, encuestas, encuestas_guardadas, ensayo)
+    avisos_en_vivo, comandos, destinos, encuestas, encuestas_guardadas,
+    ensayo)
 from guyrapu.interaction.cola_pantalla import Pieza
 
 # Cada cuánto late el temporizador y cada cuánto, como mucho, se pone al día
@@ -171,7 +172,7 @@ class SesionEncuesta:
             capa.quitar_encuesta()
             if ensayo.en_vivo_o_ensayo(self._frame):
                 capa.agregar_pieza(self._pieza_resultado(texto))
-        if self._destino in ("chat", "ambos"):
+        if destinos.va_al_chat(self._destino):
             _enviar_chat(self._frame, texto)
         return True
 
@@ -227,7 +228,7 @@ class SesionEncuesta:
             _capa(self._frame).quitar_encuesta()
 
     def _va_al_video(self) -> bool:
-        return (self._destino in ("video", "ambos")
+        return (destinos.va_al_video(self._destino)
                 and ensayo.en_vivo_o_ensayo(self._frame))
 
     def _poner_al_dia(self, ahora) -> None:

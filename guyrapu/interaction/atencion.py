@@ -18,7 +18,7 @@ from guyrapu.core import plataformas
 from guyrapu.core.config import TIPO_TEXTO
 from guyrapu.core.idioma import _
 from guyrapu.interaction import (
-    comandos, descripcion_comando, filtro_publico, informe_ensayo)
+    comandos, descripcion_comando, destinos, filtro_publico, informe_ensayo)
 from guyrapu.interaction.texto import normalizar
 
 ESPERA_CHAT = 30
@@ -46,8 +46,8 @@ def repartir(destino, evento, ahora, chat_disponible, cuota_baja, ultimo_chat):
     Lo comparten las respuestas de los comandos y las alertas: cada una lleva
     su propio último envío al chat.
     """
-    pide_chat = destino in ("chat", "ambos")
-    al_video = destino in ("video", "ambos")
+    pide_chat = destinos.va_al_chat(destino)
+    al_video = destinos.va_al_video(destino)
     if not pide_chat:
         return al_video, False, False, ultimo_chat
     al_chat = (evento.plataforma == plataformas.YOUTUBE

@@ -10,7 +10,7 @@ from guyrapu.interaction import medios
 class TestTipos(unittest.TestCase):
 
     def test_cada_extension_da_su_tipo(self):
-        for clave, _nombre, extensiones in medios.TIPOS:
+        for clave, _nombre, extensiones, _suena in medios.TIPOS:
             for extension in extensiones:
                 with self.subTest(extension=extension):
                     self.assertEqual(medios.tipo_de("archivo" + extension),
@@ -29,6 +29,19 @@ class TestTipos(unittest.TestCase):
     def test_el_comodin_lleva_todas_las_extensiones(self):
         for extension in medios.EXTENSIONES:
             self.assertIn("*" + extension, medios.comodin())
+
+    def test_solo_el_sonido_y_el_video_suenan(self):
+        for clave, _nombre, _extensiones, suena in medios.TIPOS:
+            with self.subTest(tipo=clave):
+                self.assertEqual(medios.suena(clave), suena)
+        self.assertTrue(medios.suena("sonido"))
+        self.assertTrue(medios.suena("video"))
+        self.assertFalse(medios.suena("imagen"))
+
+    def test_un_tipo_desconocido_no_suena(self):
+        for tipo in ("otro", "", None):
+            with self.subTest(tipo=tipo):
+                self.assertFalse(medios.suena(tipo))
 
 
 class TestFila(unittest.TestCase):

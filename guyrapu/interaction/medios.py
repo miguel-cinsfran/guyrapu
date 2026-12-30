@@ -1,9 +1,9 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Tipos de medio y cómo se dice uno en la lista.
+"""Tipos de medio, cómo se dice uno en la lista y cuáles suenan.
 
 Puro y sin wx. Única razón para cambiar: qué extensiones forman la
-biblioteca de medios y cómo se nombran en una fila.
+biblioteca de medios, cuáles suenan y cómo se nombran en una fila.
 """
 
 from __future__ import annotations
@@ -13,20 +13,20 @@ from pathlib import Path
 from guyrapu.core.idioma import N_, _, ngettext
 
 TIPOS = (
-    ("imagen", N_("imagen"), (".png", ".jpg", ".jpeg", ".bmp", ".gif")),
-    ("video", N_("vídeo"), (".mp4", ".webm", ".mov", ".mkv")),
-    ("sonido", N_("sonido"), (".wav", ".mp3", ".ogg", ".m4a")),
+    ("imagen", N_("imagen"), (".png", ".jpg", ".jpeg", ".bmp", ".gif"), False),
+    ("video", N_("vídeo"), (".mp4", ".webm", ".mov", ".mkv"), True),
+    ("sonido", N_("sonido"), (".wav", ".mp3", ".ogg", ".m4a"), True),
 )
 
-CLAVES = tuple(clave for clave, _nombre, _extensiones in TIPOS)
-EXTENSIONES = tuple(extension for _clave, _nombre, extensiones in TIPOS
-                    for extension in extensiones)
+CLAVES = tuple(clave for clave, _nombre, _extensiones, _suena in TIPOS)
+EXTENSIONES = tuple(extension for _clave, _nombre, extensiones, _suena
+                    in TIPOS for extension in extensiones)
 
 
 def tipo_de(ruta) -> str | None:
     """El tipo del medio por su extensión, o None si no es un medio."""
     sufijo = Path(str(ruta or "")).suffix.lower()
-    for clave, _nombre, extensiones in TIPOS:
+    for clave, _nombre, extensiones, _suena in TIPOS:
         if sufijo in extensiones:
             return clave
     return None
@@ -37,9 +37,17 @@ def es_medio(ruta) -> bool:
     return tipo_de(ruta) is not None
 
 
+def suena(tipo) -> bool:
+    """Si un tipo de la biblioteca suena."""
+    for clave, _nombre, _extensiones, suena_ in TIPOS:
+        if clave == tipo:
+            return suena_
+    return False
+
+
 def etiqueta_tipo(tipo) -> str:
     """Cómo se dice un tipo en la interfaz."""
-    for clave, nombre, _extensiones in TIPOS:
+    for clave, nombre, _extensiones, _suena in TIPOS:
         if clave == tipo:
             return _(nombre)
     return ""

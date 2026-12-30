@@ -10,8 +10,9 @@ from __future__ import annotations
 
 from guyrapu.core import archivos, datos_guardados
 from guyrapu.core.idioma import idioma_actual
+from guyrapu.interaction import destinos
 from guyrapu.interaction.comandos import (
-    DESTINOS, ESPECIAL_LISTA, ESPECIALES, PERMISOS, UBICACIONES, Comando,
+    ESPECIAL_LISTA, ESPECIALES, PERMISOS, UBICACIONES, Comando,
     asegurar_especiales, separar_alias, separar_nombres)
 
 DEFECTOS = {
@@ -64,7 +65,7 @@ def a_comando(datos: dict) -> Comando:
         respuesta=datos_guardados.texto(datos.get("respuesta")),
         medio=datos_guardados.texto(datos.get("medio")),
         destino=datos_guardados.elegido(
-            datos.get("destino"), DESTINOS, "video"),
+            datos.get("destino"), destinos.TODOS, "video"),
         permiso=datos_guardados.elegido(
             datos.get("permiso"), PERMISOS, "todos"),
         nombres=_lista(datos.get("nombres"), separar_nombres),

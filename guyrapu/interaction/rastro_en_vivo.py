@@ -11,6 +11,7 @@ solo los datos que nombran, nunca un autor ni un texto.
 from __future__ import annotations
 
 from guyrapu.core import diagnostico
+from guyrapu.interaction import destinos
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -22,13 +23,7 @@ def _comillas(valor):
 
 def _destino(al_video, al_chat):
     """El destino compartido por las alertas y los comandos."""
-    if al_video and al_chat:
-        return "ambos"
-    if al_video:
-        return "video"
-    if al_chat:
-        return "chat"
-    return "ninguno"
+    return destinos.de(al_video, al_chat) or "ninguno"
 
 
 def escribir(linea):

@@ -14,7 +14,7 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.interaction import comandos
-from guyrapu.interaction import comandos_guardados
+from guyrapu.interaction import comandos_guardados, destinos
 from guyrapu.interaction.opciones_guardadas import OpcionesGuardadas
 from guyrapu.interaction.texto import normalizar
 from guyrapu.ui import formulario, seccion_contenido
@@ -151,7 +151,7 @@ class DialogoComando(CuadroEdicion):
         self.txt_alias.SetValue(", ".join(comando.alias))
         self._contenido.poner({
             "texto": comando.respuesta,
-            "mostrar_en": comandos.DESTINOS.index(comando.destino),
+            "mostrar_en": destinos.TODOS.index(comando.destino),
             "medio": comando.medio,
             "segundos": comando.segundos,
             "estilo": self._opciones.indice_de_estilo(
@@ -175,7 +175,7 @@ class DialogoComando(CuadroEdicion):
             alias=comandos.separar_alias(self.txt_alias.GetValue()),
             respuesta=self.txt_respuesta.GetValue(),
             medio=self._medio_elegido(),
-            destino=comandos.DESTINOS[self.cho_destino.GetSelection()],
+            destino=destinos.TODOS[self.cho_destino.GetSelection()],
             permiso=comandos.PERMISOS[self.cho_permiso.GetSelection()],
             nombres=comandos.separar_nombres(self.txt_nombres.GetValue()),
             ubicacion=comandos.UBICACIONES[self.cho_ubicacion.GetSelection()],
@@ -218,7 +218,7 @@ class DialogoComando(CuadroEdicion):
         desconocida = any(variable not in permitidas
                           for variable in _VARIABLE_RE.findall(respuesta))
         if (not respuesta.strip() or desconocida
-                or (comando.destino in ("chat", "ambos")
+                or (destinos.va_al_chat(comando.destino)
                     and len(respuesta) > comandos.MAXIMO_CHAT)):
             return self.txt_respuesta
         return self.txt_nombres

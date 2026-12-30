@@ -513,7 +513,7 @@ class TestAcciones(BaseVentana):
         panel = self._panel([_datos("A", alias=[], respuesta="Hola")])
         panel.lista.SetSelection(self._indice(panel, "A"))
         with mock.patch.object(
-                comandos_ventana.estilos_aviso, "buscar",
+                comandos_ventana.estilo_segun_chat, "para",
                 return_value={"nombre": "Clásico"}), \
                 mock.patch.object(comandos_ventana, "anunciar") as decir:
             panel._escuchar()

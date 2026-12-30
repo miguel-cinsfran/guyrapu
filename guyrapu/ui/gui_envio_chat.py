@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from guyrapu.core import plataformas
 from guyrapu.core.idioma import N_, _
-from guyrapu.interaction import ensayo
+from guyrapu.interaction import destinos, ensayo
 from guyrapu.ui import confirmar
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.youtube import errores_envio
@@ -231,7 +231,7 @@ def destinos_disponibles(frame) -> set:
     if ensayo.en_ensayo(frame):
         return ensayo.destinos()
     propio = bool(frame.sesion.chat_propio or frame.sesion.conexion_propia)
-    destinos = set()
+    disponibles = set()
     puede_chat = _gui.programados.puede_enviar(
         True, frame._conectado, frame.sesion.es_tiktok,
         frame.sesion.live_chat_id, propio, True)
@@ -239,22 +239,22 @@ def destinos_disponibles(frame) -> set:
             True, frame._conectado, frame.sesion.es_tiktok,
             frame.sesion.live_chat_id, propio,
             frame._sesion_api_disponible()):
-        destinos.add("chat")
+        disponibles.add(destinos.CHAT)
     if frame._conectado:
-        destinos.add("video")
-    return destinos
+        disponibles.add(destinos.VIDEO)
+    return disponibles
 
 
-def _repartir_programado(frame, mensaje, ahora, destinos) -> None:
+def _repartir_programado(frame, mensaje, ahora, disponibles) -> None:
     """Manda el mensaje elegido a cada destino que le toca y se puede usar."""
     destino = mensaje.get("destino", "chat")
-    va_al_chat = destino in ("chat", "ambos")
-    va_al_video = destino in ("video", "ambos")
-    if va_al_video and "video" in destinos:
+    va_al_chat = destinos.va_al_chat(destino)
+    va_al_video = destinos.va_al_video(destino)
+    if va_al_video and destinos.VIDEO in disponibles:
         capa_de_video(frame).agregar(mensaje)
-    if va_al_chat and "chat" in destinos:
+    if va_al_chat and destinos.CHAT in disponibles:
         frame._enviar_programado(mensaje, ahora)
-    elif va_al_video and "video" in destinos:
+    elif va_al_video and destinos.VIDEO in disponibles:
         frame._programado_enviado(mensaje)
 
 
@@ -270,17 +270,17 @@ def procesar_programado(frame) -> None:
     chat_vivo = getattr(frame, "chat_vivo", None)
     if chat_vivo is not None:
         frame.programador.fijar_mensajes_chat(chat_vivo.recibidos)
-    destinos = destinos_disponibles(frame)
-    if not destinos:
+    disponibles = destinos_disponibles(frame)
+    if not disponibles:
         # Sin las condiciones para mandar, el reloj no corre: al
         # reconectar arranca de nuevo en vez de salir todo de golpe.
         frame.programador.detener_reloj()
         return
     ahora = _gui.time.time()
     frame._iniciar_programados_si_corresponde(ahora)
-    mensaje = frame.programador.siguiente(ahora, destinos)
+    mensaje = frame.programador.siguiente(ahora, disponibles)
     if mensaje is not None:
-        _repartir_programado(frame, mensaje, ahora, destinos)
+        _repartir_programado(frame, mensaje, ahora, disponibles)
 
 
 def moderar(frame, autor: str, canal_id: str, segundos: int | None) -> None:

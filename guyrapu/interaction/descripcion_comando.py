@@ -9,6 +9,7 @@ un comando guardado.
 from __future__ import annotations
 
 from guyrapu.core.idioma import _
+from guyrapu.interaction import destinos
 from guyrapu.interaction.comandos import Comando
 
 _USUARIO_DE_EJEMPLO = "Ana"
@@ -32,8 +33,8 @@ def atajo(comando: Comando) -> str:
 
 def destino(valor: str) -> str:
     """Las palabras con que se dice dónde se muestra algo."""
-    return {"video": _("en el vídeo"), "chat": _("en el chat"),
-            "ambos": _("en el vídeo y en el chat")}.get(
+    return {destinos.VIDEO: _("en el vídeo"), destinos.CHAT: _("en el chat"),
+            destinos.AMBOS: _("en el vídeo y en el chat")}.get(
                 valor, _("en el vídeo"))
 
 
@@ -110,7 +111,7 @@ def escuchar(comando: Comando, estilo: str) -> str:
                         "parte del mensaje."))
     partes.extend(_partes_de_respuesta(comando))
     partes.extend(_parte_del_medio(comando))
-    if comando.destino in ("video", "ambos"):
+    if destinos.va_al_video(comando.destino):
         partes.append(_("Se muestra {destino}, con el estilo {estilo} y "
                        "{segundos} segundos en pantalla.").format(
                            destino=destino(comando.destino), estilo=estilo,

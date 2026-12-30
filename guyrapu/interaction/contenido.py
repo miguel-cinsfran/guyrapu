@@ -9,6 +9,7 @@ el destino que comparten los tres cuadros de contenido.
 from __future__ import annotations
 
 from guyrapu.core.idioma import _
+from guyrapu.interaction import destinos
 
 MAXIMO_CHAT = 200
 
@@ -20,9 +21,9 @@ def validar(texto, medio, destino, *, nombre, error_largo):
     if not texto.strip() and not medio.strip():
         # Traductores: regla de contenido compartida. {nombre} es el comando, la alerta o el mensaje automático.
         return _("{nombre} necesita un texto o un medio.").format(nombre=nombre)
-    if destino == "chat" and not texto.strip():
+    if destino == destinos.CHAT and not texto.strip():
         # Traductores: regla de contenido compartida, cuando solo va al chat.
         return _("Para mostrarlo en el chat, escribe un texto.")
-    if destino in ("chat", "ambos") and len(texto) > MAXIMO_CHAT:
+    if destinos.va_al_chat(destino) and len(texto) > MAXIMO_CHAT:
         return error_largo.format(actual=len(texto), maximo=MAXIMO_CHAT)
     return ""

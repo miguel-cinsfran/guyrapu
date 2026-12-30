@@ -199,6 +199,37 @@ def detectar_tipos_de_obs(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
     return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
 
 
+_TEXTOS_DE_DESTINO = frozenset({"video", "chat", "ambos"})
+_TEXTOS_QUE_SUENAN = frozenset({"sonido", "video"})
+_DUENOS_DE_LISTAS = ("guyrapu/interaction/destinos.py",
+                     "guyrapu/interaction/medios.py")
+
+
+def _textos_de_coleccion(nodo: ast.expr) -> list[str]:
+    textos = []
+    for elemento in nodo.elts:
+        if isinstance(elemento, ast.Constant) and isinstance(elemento.value, str):
+            textos.append(elemento.value)
+        elif isinstance(elemento, (ast.Tuple, ast.List, ast.Set)):
+            textos.extend(_textos_de_coleccion(elemento))
+    return textos
+
+
+def detectar_listas_de_destinos(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
+    """Las listas de destinos y de tipos que suenan solo viven en su módulo."""
+    if archivo in _DUENOS_DE_LISTAS:
+        return []
+    hallazgos = []
+    for nodo in ast.walk(arbol):
+        if not isinstance(nodo, (ast.Tuple, ast.List, ast.Set)):
+            continue
+        textos = set(_textos_de_coleccion(nodo))
+        if (len(textos & _TEXTOS_DE_DESTINO) >= 2
+                or _TEXTOS_QUE_SUENAN <= textos):
+            hallazgos.append(Hallazgo(archivo, nodo.lineno))
+    return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
+
+
 def detectar_volumen_sin_atenuar(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
     """Todo volumen que llega a VLC pasa por `atenuado`, salvo el 0 del fundido."""
     hallazgos = []
@@ -498,6 +529,14 @@ REGLAS = (
         detectar=detectar_tipos_de_obs,
         pendientes={},
         duenos=("guyrapu/obs/tipos_obs.py",),
+        ambito=_paquete,
+    ),
+    Regla(
+        id="R31",
+        prohibido="las listas de destinos y de tipos de medio que suenan solo se escriben en guyrapu/interaction/destinos.py y guyrapu/interaction/medios.py",
+        detectar=detectar_listas_de_destinos,
+        pendientes={},
+        duenos=_DUENOS_DE_LISTAS,
         ambito=_paquete,
     ),
 )

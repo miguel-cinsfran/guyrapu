@@ -11,7 +11,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import N_, _
-from guyrapu.interaction import encuestas, encuestas_guardadas
+from guyrapu.interaction import destinos, encuestas, encuestas_guardadas
 from guyrapu.interaction.opciones_guardadas import OpcionesGuardadas
 from guyrapu.ui import formulario
 from guyrapu.ui.cuadro_edicion import (CuadroEdicion, campo, casilla,
@@ -32,11 +32,11 @@ DURACIONES = (
     (1800, N_("30 minutos")),
 )
 
-DESTINOS = (
-    ("video", N_("Vídeo")),
-    ("chat", N_("Chat de YouTube")),
-    ("ambos", N_("Vídeo y chat de YouTube")),
-)
+_ETIQUETAS_DE_DESTINO = {
+    destinos.VIDEO: N_("Vídeo"),
+    destinos.CHAT: N_("Chat de YouTube"),
+    destinos.AMBOS: N_("Vídeo y chat de YouTube"),
+}
 
 
 class DialogoEncuesta(CuadroEdicion):
@@ -72,7 +72,7 @@ class DialogoEncuesta(CuadroEdicion):
         rotulo = fila_label(panel, _("&Mostrar resultado en:"))
         self.cho_destino = eleccion(
             panel, _("&Mostrar resultado en:"),
-            [_(texto) for _clave, texto in DESTINOS])
+            [_(_ETIQUETAS_DE_DESTINO[clave]) for clave in destinos.TODOS])
         formulario.agregar_fila(vs, rotulo, self.cho_destino)
         rotulo = fila_label(panel, _("&Estilo:"))
         self.cho_estilo = eleccion(
@@ -91,7 +91,7 @@ class DialogoEncuesta(CuadroEdicion):
             next((indice for indice, (segundos, _texto) in enumerate(DURACIONES)
                   if segundos == encuesta["segundos"]), 2))
         self.cho_destino.SetSelection(
-            next((indice for indice, (clave, _texto) in enumerate(DESTINOS)
+            next((indice for indice, clave in enumerate(destinos.TODOS)
                   if clave == encuesta["destino"]), 0))
         self.cho_estilo.SetSelection(self._opciones.indice_de_estilo(
             encuesta["estilo"] if self._datos else ""))
@@ -104,7 +104,7 @@ class DialogoEncuesta(CuadroEdicion):
                          self.txt_respuestas.GetValue().splitlines()
                          if linea.strip()],
             "segundos": DURACIONES[self.cho_duracion.GetSelection()][0],
-            "destino": DESTINOS[self.cho_destino.GetSelection()][0],
+            "destino": destinos.TODOS[self.cho_destino.GetSelection()],
             "estilo": self._opciones.clave_de_estilo(
                 self.cho_estilo.GetSelection()),
             "avisar": self.chk_avisar.GetValue(),

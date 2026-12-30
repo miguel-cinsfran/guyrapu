@@ -64,6 +64,40 @@ class TestResolver(unittest.TestCase):
         })
 
 
+class TestPara(unittest.TestCase):
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        parche = redirigir_rutas(self.tmp.name)
+        parche.__enter__()
+        self.addCleanup(parche.__exit__, None, None, None)
+        paths.config_ini().write_text(
+            "[overlay]\ndiseno_chat = burbujas\n"
+            "[sesion]\navisos_siguen_chat = true\n", encoding="utf-8")
+        paths.estilos_avisos().write_text(
+            '{"estilos": [], "por_tipo": {"comando": "banda"}}',
+            encoding="utf-8")
+
+    def test_lo_marcado_gana_sobre_el_diseno_del_chat(self):
+        self.assertEqual(
+            estilo_segun_chat.para("", "comando")["clave"], "banda")
+
+    def test_sin_marca_sigue_al_diseno_del_chat(self):
+        self.assertEqual(
+            estilo_segun_chat.para("", "mensaje")["clave"], "tarjeta")
+
+    def test_una_clave_elegida_se_respeta(self):
+        self.assertEqual(
+            estilo_segun_chat.para("clasico", "mensaje")["clave"], "clasico")
+
+    def test_carga_los_estilos_del_usuario(self):
+        estilos_aviso.guardar_estilos(paths.estilos_avisos(), [
+            {"clave": "mio", "nombre": "Mío"}])
+        self.assertEqual(
+            estilo_segun_chat.para("mio", "mensaje")["clave"], "mio")
+
+
 class TestPredeterminados(unittest.TestCase):
 
     def setUp(self):

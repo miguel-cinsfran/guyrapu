@@ -16,18 +16,16 @@ import wx
 from guyrapu.core import diagnostico, paths
 from guyrapu.core.idioma import _
 from guyrapu.interaction import ajustes_interaccion, medio_en_video
-from guyrapu.interaction import rastro_en_vivo
+from guyrapu.interaction import medios, rastro_en_vivo
 from guyrapu.interaction.cola_pantalla import ColaPantalla, Pieza
 from guyrapu.music import atenuacion
 from guyrapu.obs import animador as animador_obs
-from guyrapu.obs import escena_guyrapu, estilos_aviso, medio_obs, obs_cliente
+from guyrapu.obs import escena_guyrapu, medio_obs, obs_cliente
 from guyrapu.obs import estilo_segun_chat, ordenes_animador, revision_tarjeta
 from guyrapu.ui.accesibilidad import anunciar, anunciar_con_sonido
 
 
 logger = diagnostico.obtener_logger(__name__)
-
-_TIPOS_ATENUADOS = ("sonido", "video")
 
 
 def _datos(respuesta):
@@ -274,10 +272,8 @@ class CapaVideo:
                 wx.CallAfter(self._oculta, orden.pieza)
 
     def _estilo(self, pieza):
-        usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        por_tipo = estilo_segun_chat.predeterminados()
-        return estilos_aviso.buscar_para(
-            pieza.datos.get("estilo", ""), pieza.tipo, usuario, por_tipo)
+        return estilo_segun_chat.para(
+            pieza.datos.get("estilo", ""), pieza.tipo)
 
     def _mostrar(self, pieza):
         estilo = self._estilo(pieza)
@@ -289,7 +285,7 @@ class CapaVideo:
                 medio.get("ganancia_db"), volumen,
                 medio.get("volumen", 100))
             self._medio.armar(medio["ruta"], medio["tipo"], ganancia)
-            if medio["tipo"] in _TIPOS_ATENUADOS:
+            if medios.suena(medio["tipo"]):
                 atenuacion.pedir("medio", pieza.segundos + 2)
         if medio and not (pieza.texto or "").strip():
             self._escena.mostrar_sin_tarjeta()
@@ -324,7 +320,7 @@ class CapaVideo:
         medio = pieza.datos.get("medio")
         if medio:
             self._medio.soltar()
-            if medio["tipo"] in _TIPOS_ATENUADOS:
+            if medios.suena(medio["tipo"]):
                 atenuacion.soltar("medio")
 
     def _asegurar(self):

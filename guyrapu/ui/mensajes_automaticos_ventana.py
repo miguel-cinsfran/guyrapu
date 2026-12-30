@@ -13,8 +13,8 @@ import wx
 from guyrapu.capture import programados
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
-from guyrapu.interaction import coleccion, descripcion_disparador
-from guyrapu.obs import estilo_segun_chat, estilos_aviso
+from guyrapu.interaction import coleccion, descripcion_disparador, destinos
+from guyrapu.obs import estilo_segun_chat
 from guyrapu.ui import fila_interaccion
 from guyrapu.ui import mensaje_automatico_cuadro, probar_aviso
 from guyrapu.ui.accesibilidad import anunciar
@@ -183,13 +183,10 @@ class PanelMensajesAutomaticos(PanelDeColeccion):
         mensaje = self._elementos[indice]
         texto = mensaje.get("texto", "")
         medio = descripcion_disparador.medio(mensaje.get("medio", ""))
-        if mensaje.get("destino") not in ("video", "ambos"):
+        if not destinos.va_al_video(mensaje.get("destino")):
             anunciar(" ".join(parte for parte in (texto, medio) if parte))
             return
-        usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        por_tipo = estilo_segun_chat.predeterminados()
-        estilo = estilos_aviso.buscar_para(
-            mensaje.get("estilo", ""), "mensaje", usuario, por_tipo)
+        estilo = estilo_segun_chat.para(mensaje.get("estilo", ""), "mensaje")
         anunciar(_("{texto}. Estilo: {estilo}.").format(
             texto=f"{texto}. {medio}" if medio else texto,
             estilo=_(estilo.get("nombre", ""))))
@@ -200,14 +197,11 @@ class PanelMensajesAutomaticos(PanelDeColeccion):
             return
         mensaje = self._elementos[indice]
         texto = mensaje.get("texto", "")
-        if mensaje.get("destino") not in ("video", "ambos"):
+        if not destinos.va_al_video(mensaje.get("destino")):
             probar_aviso.probar(None, None, al_chat=texto)
             return
-        usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        por_tipo = estilo_segun_chat.predeterminados()
-        estilo = estilos_aviso.buscar_para(
-            mensaje.get("estilo", ""), "mensaje", usuario, por_tipo)
-        if mensaje.get("destino") == "ambos":
+        estilo = estilo_segun_chat.para(mensaje.get("estilo", ""), "mensaje")
+        if destinos.va_al_chat(mensaje.get("destino")):
             probar_aviso.probar(texto, estilo, al_chat=texto)
         else:
             probar_aviso.probar(texto, estilo)

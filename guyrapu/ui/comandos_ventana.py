@@ -11,8 +11,8 @@ from __future__ import annotations
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import comandos, comandos_guardados
-from guyrapu.interaction import descripcion_comando
-from guyrapu.obs import estilo_segun_chat, estilos_aviso
+from guyrapu.interaction import descripcion_comando, destinos
+from guyrapu.obs import estilo_segun_chat
 from guyrapu.ui import comando_cuadro, fila_interaccion
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.lista_acciones import Accion
@@ -132,10 +132,7 @@ class PanelComandos(PanelDeColeccion):
             return
         comando = comandos_guardados.a_comando(self._elementos[indice])
         estilo = ""
-        if comando.destino in ("video", "ambos"):
-            estilos = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-            por_tipo = estilo_segun_chat.predeterminados()
-            elegido = estilos_aviso.buscar_para(
-                comando.estilo, "comando", estilos, por_tipo)
+        if destinos.va_al_video(comando.destino):
+            elegido = estilo_segun_chat.para(comando.estilo, "comando")
             estilo = _(elegido.get("nombre", ""))
         anunciar(descripcion_comando.escuchar(comando, estilo))

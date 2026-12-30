@@ -115,7 +115,7 @@ class PanelMedios(PanelDeColeccion):
             return None
         tipo = medios.tipo_de(origen)
         duracion = (medios_medicion.duracion_de(origen)
-                    if tipo in ("sonido", "video") else 0)
+                    if medios.suena(tipo) else 0)
         datos = medio_cuadro.abrir(
             self, medios_guardados.provisional(origen, duracion), ruta=origen)
         if datos is None:
@@ -206,7 +206,7 @@ class PanelMedios(PanelDeColeccion):
 
     def _medir_nuevos(self, nuevos):
         pendientes = [m for m in nuevos
-                      if m["tipo"] in ("sonido", "video")
+                      if medios.suena(m["tipo"])
                       and (not m["duracion"] or m["ganancia_db"] is None)]
         if not pendientes:
             return
@@ -233,7 +233,7 @@ class PanelMedios(PanelDeColeccion):
             paths.interaccion(), self.sp_volumen.GetValue())
 
     def _medir(self, medio, duracion=0):
-        if medio["tipo"] not in ("sonido", "video"):
+        if not medios.suena(medio["tipo"]):
             return
         archivo = medio["archivo"]
 
@@ -266,7 +266,7 @@ class PanelMedios(PanelDeColeccion):
             return
         medio = self._elementos[indice]
         anunciar(medios.escuchar(medio))
-        if medio["tipo"] not in ("sonido", "video"):
+        if not medios.suena(medio["tipo"]):
             return
         volumen = ajustes_interaccion.cargar_volumen(paths.interaccion())
         ganancia = ajustes_interaccion.ganancia_aplicada(

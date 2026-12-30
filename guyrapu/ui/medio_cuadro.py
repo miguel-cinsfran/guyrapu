@@ -66,10 +66,10 @@ class DialogoMedio(CuadroEdicion):
             panel, _("D&uración:"),
             estilo=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL)
         self.txt_duracion.SetMinSize((-1, self.txt_duracion.GetCharHeight() + 8))
-        larga = (self._datos["tipo"] in ("sonido", "video")
+        larga = (medios.suena(self._datos["tipo"])
                  and self._datos["duracion"] > 15)
         formulario.agregar_fila(vs, rotulo, self.txt_duracion)
-        if self._datos["tipo"] in ("sonido", "video"):
+        if medios.suena(self._datos["tipo"]):
             rotulo = fila_label(panel, _(ETIQUETA_VOLUMEN))
             self.sp_volumen = deslizador_accesible(
                 panel, minimo=0, maximo=200, paso=1,

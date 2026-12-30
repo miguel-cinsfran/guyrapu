@@ -11,7 +11,7 @@ from __future__ import annotations
 from guyrapu.core import paths
 from guyrapu.core.idioma import N_, _, ngettext
 from guyrapu.interaction import descripcion_meta, metas, metas_guardadas
-from guyrapu.obs import estilo_segun_chat, estilos_aviso
+from guyrapu.obs import estilo_segun_chat
 from guyrapu.ui import fila_interaccion, meta_cuadro
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.lista_acciones import Accion
@@ -120,7 +120,4 @@ class PanelMetas(PanelDeColeccion):
             meta, self._nombre_del_estilo(meta.estilo)))
 
     def _nombre_del_estilo(self, clave):
-        usuario = estilos_aviso.cargar_estilos(paths.estilos_avisos())
-        por_tipo = estilo_segun_chat.predeterminados()
-        return _(estilos_aviso.buscar_para(
-            clave, "meta", usuario, por_tipo)["nombre"])
+        return _(estilo_segun_chat.para(clave, "meta")["nombre"])

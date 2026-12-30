@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.capture import programados
+from guyrapu.interaction import destinos
 from guyrapu.interaction.opciones_guardadas import OpcionesGuardadas
 from guyrapu.ui import formulario, seccion_contenido
 from guyrapu.ui.accesibilidad import anunciar
@@ -20,7 +21,7 @@ from guyrapu.ui.preferencias_comun import fila_label
 TITULO_AGREGAR = N_("Agregar mensaje automático")
 TITULO_EDITAR = N_("Editar mensaje automático")
 
-_DESTINOS = ("chat", "video", "ambos")
+_DESTINOS = (destinos.CHAT, destinos.VIDEO, destinos.AMBOS)
 
 
 def _destinos():

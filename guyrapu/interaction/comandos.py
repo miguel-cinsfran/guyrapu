@@ -19,7 +19,6 @@ from guyrapu.interaction import contenido
 from guyrapu.interaction.evento import EventoDirecto, persona
 from guyrapu.interaction.texto import normalizar
 
-DESTINOS = ("video", "chat", "ambos")
 PERMISOS = ("todos", "moderadores", "lista", "solo_atajo")
 UBICACIONES = ("principio", "cualquiera")
 VARIABLES = ("usuario", "contador", "texto")

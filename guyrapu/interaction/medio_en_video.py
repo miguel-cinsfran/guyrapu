@@ -9,7 +9,7 @@ sumarlo a los datos de una pieza ajustando el tiempo que se muestra.
 from __future__ import annotations
 
 from guyrapu.core import paths
-from guyrapu.interaction import medios_guardados
+from guyrapu.interaction import medios, medios_guardados
 
 
 def resolver(nombre):
@@ -25,6 +25,6 @@ def con_medio(datos, segundos, medio):
         return datos, segundos
     con = dict(datos)
     con["medio"] = medio
-    if medio["tipo"] in ("sonido", "video") and medio["duracion"]:
+    if medios.suena(medio["tipo"]) and medio["duracion"]:
         segundos = max(1, medio["duracion"])
     return con, segundos

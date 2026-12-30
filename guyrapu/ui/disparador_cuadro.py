@@ -11,7 +11,8 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import N_, _
-from guyrapu.interaction import comandos, disparadores, disparadores_guardados
+from guyrapu.interaction import (
+    comandos, destinos, disparadores, disparadores_guardados)
 from guyrapu.interaction.opciones_guardadas import OpcionesGuardadas
 from guyrapu.ui import formulario, seccion_contenido
 from guyrapu.ui.accesibilidad import ContadorAccesible, nombre_accesible
@@ -157,7 +158,7 @@ class DialogoDisparador(CuadroEdicion):
         self.txt_regalo.SetValue(disparador.regalo)
         self._contenido.poner({
             "texto": disparador.tarjeta,
-            "mostrar_en": comandos.DESTINOS.index(disparador.destino),
+            "mostrar_en": destinos.TODOS.index(disparador.destino),
             "medio": disparador.medio,
             "segundos": disparador.segundos,
             "estilo": self._opciones.indice_de_estilo(
@@ -200,7 +201,7 @@ class DialogoDisparador(CuadroEdicion):
             regalo=(self.txt_regalo.GetValue().strip()
                     if evento == "superchat" else ""),
             medio=self._medio_elegido(),
-            destino=comandos.DESTINOS[self.cho_destino.GetSelection()],
+            destino=destinos.TODOS[self.cho_destino.GetSelection()],
             tarjeta=self.txt_tarjeta.GetValue(),
             estilo=self._opciones.clave_de_estilo(
                 self.cho_estilo.GetSelection()),
