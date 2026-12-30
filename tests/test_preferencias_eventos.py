@@ -155,6 +155,10 @@ class TestTamanioDeFabrica(BaseEventos):
     def test_p2_al_llevar_el_foco_al_ultimo_control_queda_entero(self):
         dialogo = self._a_fabrica()
         pagina = self._pagina(dialogo, "Eventos del directo")
+        # Con el tamaño mínimo, la página entra entera en algunas PC.
+        dialogo.SetMinSize((1, 1))
+        dialogo.SetSize((dialogo.GetSize().width, 400))
+        _acomodar(dialogo)
         self.assertTrue(pagina.HasScrollbar(wx.VERTICAL))
         ultimo = dialogo.pagina_eventos.chk_decir_plataforma
         ultimo.SetFocus()
