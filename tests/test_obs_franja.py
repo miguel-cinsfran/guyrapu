@@ -361,6 +361,13 @@ class TestFranjaEstado(unittest.TestCase):
         self.assertTrue(detalle.endswith(("...", "…")))
         self.assertNotEqual(detalle, franja._detalle.GetName())
 
+    def test_destruir_la_ventana_sin_cerrarla_detiene_el_medidor(self):
+        marco, franja, _tiempo, _cliente = self._abrir_con_guion()
+        medidor = franja._medidor
+        self.assertTrue(medidor.activo)
+        marco.Destroy()
+        self.assertTrue(self._procesar(lambda: not medidor.activo))
+
     def test_p5_minimizar_detiene_el_hilo_y_restaurar_lo_vuelve_a_arrancar(
             self):
         tiempo = TiempoDoble()
