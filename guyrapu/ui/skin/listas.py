@@ -10,7 +10,8 @@ from ctypes import wintypes
 import wx
 
 from guyrapu.core import diagnostico
-from guyrapu.ui.skin import campos, filas, letra, lienzo, vacio
+from guyrapu.ui.skin import (
+    boton_de_fila, campos, filas, letra, lienzo, vacio)
 from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
@@ -219,6 +220,9 @@ def _anotar_zona_pintada(w) -> None:
 
 
 def _pintar_lista(w, dc, gc, tamano, casillas) -> None:
+    boton = boton_de_fila.de(w)
+    if boton is not None:
+        boton.sincronizar()
     zona = getattr(w, "_skin_zona_pintada", None)
     w._skin_zona_pintada = None
     if getattr(w, "_letra_elegida", 0):

@@ -11,7 +11,8 @@ import wx
 
 from guyrapu.ui import acomodo_principal, boton_motivo, paleta, tema
 from guyrapu.ui.deslizador import deslizador_accesible
-from guyrapu.ui.skin import filas, letra, lienzo, paginas, tablas, vestir
+from guyrapu.ui.skin import (
+    filas, iconos_fila, letra, lienzo, paginas, tablas, vestir)
 from guyrapu.ui.skin.filas import Fila
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -681,6 +682,21 @@ def _tiene_color_en(imagen, rect, color, tolerancia=0):
                    zip(_pixel(imagen, x, y), buscado)):
                 return True
     return False
+
+
+class TestIconoDotsThree(unittest.TestCase):
+
+    def test_el_trazo_dots_three_esta_para_dibujar(self):
+        self.assertEqual(
+            iconos_fila._TRAZOS["dots-three"],
+            "M144,128a16,16,0,1,1-16-16A16,16,0,0,1,144,128ZM60,112a16,"
+            "16,0,1,0,16,16A16,16,0,0,0,60,112Zm136,0a16,16,0,1,0,16,16A"
+            "16,16,0,0,0,196,112Z")
+        app_de_prueba()
+        mapa = iconos_fila.icono("dots-three", _T.text, 20)
+        self.assertIsNotNone(mapa)
+        self.assertGreater(mapa.GetWidth(), 0)
+        self.assertGreater(mapa.GetHeight(), 0)
 
 
 if __name__ == "__main__":

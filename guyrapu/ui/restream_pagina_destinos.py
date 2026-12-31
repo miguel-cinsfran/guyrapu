@@ -16,7 +16,8 @@ from types import SimpleNamespace
 import wx
 
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import confirmar, fila_restream, restream_menus
+from guyrapu.ui import (
+    confirmar, fila_del_mouse, fila_restream, restream_menus)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import ListaConVacio
 from guyrapu.ui.preferencias_comun import fila_horizontal
@@ -171,6 +172,7 @@ class PaginaDestinos(wx.Panel):
         menu.Destroy()
 
     def _menu_contextual(self, evento):
+        fila_del_mouse.preparar(self.lista, evento)
         destino = self.seleccionado()
         if destino is None:
             anunciar(_("Sin selección"))

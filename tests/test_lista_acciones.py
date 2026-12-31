@@ -1160,5 +1160,66 @@ class PruebaDibujoVacio(unittest.TestCase):
         self.assertTrue(_tiene_color(imagen, _T.accent))
 
 
+def _evento_contexto_en(lista, indice):
+    if isinstance(lista, wx.ListCtrl):
+        rect = lista.GetItemRect(indice)
+        punto = wx.Point(max(4, rect.x + 20), rect.y + rect.height // 2)
+    else:
+        from guyrapu.ui.skin import listas
+        rect = listas._rect_fila(lista, indice)
+        punto = wx.Point(20, (rect.top + rect.bottom) // 2)
+    evento = wx.ContextMenuEvent(wx.wxEVT_CONTEXT_MENU)
+    evento.SetEventObject(lista)
+    evento.SetPosition(lista.ClientToScreen(punto))
+    return evento
+
+
+class PruebaClicDerechoMultiple(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.marco = wx.Frame(None, size=(480, 360))
+        self.addCleanup(destruir, self.marco)
+        self.panel = wx.Panel(self.marco)
+        self.marco.SetSizer(wx.BoxSizer(wx.VERTICAL))
+        self.marco.GetSizer().Add(self.panel, 1, wx.EXPAND)
+
+    def _accion(self):
+        return (lista_acciones.Accion(
+            "ver", "&Ver", lambda: None, varios=True),)
+
+    def _probar(self, lista, pieza):
+        vs = wx.BoxSizer(wx.VERTICAL)
+        vs.Add(lista, 1, wx.EXPAND)
+        self.panel.SetSizer(vs)
+        self.marco.ShowWithoutActivating()
+        self.marco.Layout()
+        wx.Yield()
+        lista.Select(0)
+        lista.Select(2)
+        self.assertEqual(pieza.indices(), [0, 2])
+        with mock.patch.object(lista, "PopupMenu"):
+            lista.ProcessEvent(_evento_contexto_en(lista, 2))
+        self.assertEqual(pieza.indices(), [0, 2])
+        with mock.patch.object(lista, "PopupMenu"):
+            lista.ProcessEvent(_evento_contexto_en(lista, 1))
+        self.assertEqual(pieza.indices(), [1])
+
+    def test_p2_en_tabla_con_varias_conserva_si_ya_estaba(self):
+        control = wx.ListCtrl(self.panel, style=wx.LC_REPORT, name="Lista")
+        control.InsertColumn(0, "Nombre", width=200)
+        pieza = lista_acciones.ListaConAcciones(
+            control, self._accion(), "Sin elementos.")
+        pieza.fijar(["a", "b", "c", "d"])
+        self._probar(control, pieza)
+
+    def test_p2_en_lista_extendida_conserva_si_ya_estaba(self):
+        lista = wx.ListBox(self.panel, style=wx.LB_EXTENDED, name="Lista")
+        pieza = lista_acciones.ListaConAcciones(
+            lista, self._accion(), "Sin elementos.")
+        pieza.fijar(["a", "b", "c", "d"])
+        self._probar(lista, pieza)
+
+
 if __name__ == "__main__":
     unittest.main()

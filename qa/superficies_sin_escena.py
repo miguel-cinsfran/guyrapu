@@ -144,6 +144,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "fila_restream.py": (
         "arma la fila dibujada de las listas de Restream; no abre ventana "
         "propia y la recorren las pruebas con wx."),
+    "fila_del_mouse.py": (
+        "decide qué fila está debajo del mouse y la elige; no abre ventana y "
+        "lo recorren las listas y las pruebas con wx."),
     "lista_acciones.py": (
         "da teclas y menú a una lista; la recorren los escenarios de las "
         "ventanas que la usen."),

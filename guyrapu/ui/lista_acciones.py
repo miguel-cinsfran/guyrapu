@@ -16,6 +16,7 @@ import wx
 from guyrapu.core import pasos_lista
 from guyrapu.core import sonidos_eventos
 from guyrapu.core.idioma import _, ngettext
+from guyrapu.ui import fila_del_mouse
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
 from guyrapu.ui.lista_ctrl import ListaCtrlEnvuelta
@@ -223,6 +224,9 @@ class ListaConVacio:
             return []
         if isinstance(self._lista, ListaCtrlEnvuelta):
             elegidos = self._lista.GetSelections()
+        elif (isinstance(self._lista, wx.ListBox)
+              and self._lista.HasMultipleSelection()):
+            elegidos = self._lista.GetSelections()
         else:
             elegidos = [self._lista.GetSelection()]
         return [indice for indice in elegidos
@@ -329,7 +333,8 @@ class ListaConAcciones:
         if clave is not None:
             self.ejecutar(clave)
 
-    def _al_contexto(self, _evento):
+    def _al_contexto(self, evento):
+        fila_del_mouse.preparar(self._lista, evento)
         self._abrir_menu()
 
     def _abrir_opciones(self, accion):

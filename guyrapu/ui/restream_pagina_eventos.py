@@ -18,7 +18,8 @@ from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.restream import eventos as eventos_restream
 from guyrapu.restream.api import ErrorApi
-from guyrapu.ui import fila_restream, formulario, restream_menus
+from guyrapu.ui import (
+    fila_del_mouse, fila_restream, formulario, restream_menus)
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.gui import copiar_al_portapapeles
@@ -323,6 +324,7 @@ class PaginaEventos(wx.Panel):
             return {}
 
     def _menu_contextual(self, evento):
+        fila_del_mouse.preparar(self.lista, evento)
         evento_actual = self.seleccionado()
         if evento_actual is None:
             anunciar(_("Sin selección"))

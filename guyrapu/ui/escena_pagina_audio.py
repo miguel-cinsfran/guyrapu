@@ -11,7 +11,7 @@ from guyrapu.obs import (
     filtros_microfono, nivel_microfono, prueba_microfono)
 from guyrapu.ui import (
     boton_motivo, escena_escucha, escena_filtros, fila_audio, fila_obs,
-    gui_microfono, lista_acciones)
+    fila_del_mouse, gui_microfono, lista_acciones)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
 from guyrapu.ui.skin import filas
@@ -212,7 +212,8 @@ class PaginaAudio(wx.Panel):
             return
         evento.Skip()
 
-    def _menu_contextual(self, _evento):
+    def _menu_contextual(self, evento):
+        fila_del_mouse.preparar(self.lst_audio, evento)
         self._mostrar_menu_audio(self.lst_audio)
 
     def _sin_fuente(self):

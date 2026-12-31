@@ -9,7 +9,8 @@ from typing import NamedTuple
 import wx
 
 from guyrapu.ui import tema
-from guyrapu.ui.skin import barritas, iconos_fila, letra, lienzo
+from guyrapu.ui.skin import (
+    barritas, boton_de_fila, iconos_fila, letra, lienzo)
 from guyrapu.ui.tema import _T
 
 
@@ -180,23 +181,33 @@ def _primera(w, dc, gc, fila, x, fin, y, linea, tinta, indice) -> None:
         nombre = _acortar(dc, fila.principal, disponible)
     ancho_nombre = dc.GetTextExtent(nombre).x
     dc.SetTextForeground(_T.text)
-    dc.DrawLabel(nombre, wx.Rect(x, y, ancho_nombre + 2, linea),
+    ancho_caja = min(ancho_nombre + 2, max(1, fin - x))
+    dc.DrawLabel(nombre, wx.Rect(x, y, ancho_caja, linea),
                  wx.ALIGN_CENTER_VERTICAL)
     if not fila.nota:
         return
     x_nota = x + ancho_nombre + d(8)
     dc.SetFont(_fuente(w, 2, fila.tono == "dinero"))
     dc.SetTextForeground(tinta)
-    dc.DrawLabel(fila.nota, wx.Rect(x_nota, y, ancho_nota + 2, linea),
+    libre_nota = max(0, fin - x_nota)
+    nota = fila.nota
+    if dc.GetTextExtent(nota).x > libre_nota:
+        nota = _acortar(dc, nota, libre_nota)
+    if not nota:
+        return
+    ancho_nota = dc.GetTextExtent(nota).x
+    ancho_caja = min(ancho_nota + 2, max(1, fin - x_nota))
+    dc.DrawLabel(nota, wx.Rect(x_nota, y, ancho_caja, linea),
                  wx.ALIGN_CENTER_VERTICAL)
 
 
-def _detalle(w, dc, fila, y, linea, tamano) -> None:
+def _detalle(w, dc, fila, y, linea, tamano, fin=None) -> None:
     if not fila.detalle:
         return
     dc.SetFont(_fuente(w, 0))
     dc.SetTextForeground(_T.text)
-    ancho = max(1, tamano.x - w.FromDIP(26))
+    ancho = max(1, (tamano.x - w.FromDIP(26)) if fin is None
+                else fin - w.FromDIP(14))
     texto = wx.Control.Ellipsize(
         fila.detalle, dc, wx.ELLIPSIZE_END, ancho)
     dc.DrawLabel(texto, wx.Rect(w.FromDIP(14), y, ancho, linea),
@@ -260,15 +271,22 @@ def pintar(w, dc, gc, tamano, rect, elegida, fila, indice=None) -> None:
     dc.SetFont(_fuente(w, 0))
     linea = dc.GetCharHeight()
     zona = getattr(w, "_skin_zona_pintada", None)
+    boton = boton_de_fila.de(w)
+    con_boton = boton is not None and boton.visible_en(indice)
     if compacta(w):
         y = rect.top + (alto_fila - linea) // 2
         if _solo_icono(w, fila, y, linea, zona):
             _marca(w, dc, gc, fila, w.FromDIP(14), y, linea, tinta, indice)
             return
-        color_hora = _T.text if fila.tono else _T.dim
-        fin = _derecha(w, dc, fila, y, linea, tamano, color_hora)
+        if con_boton:
+            fin = boton.limite_texto(w, rect, tamano)
+        else:
+            color_hora = _T.text if fila.tono else _T.dim
+            fin = _derecha(w, dc, fila, y, linea, tamano, color_hora)
         _pintar_compacta(w, dc, gc, fila, w.FromDIP(14), fin, y, linea,
                          tinta, indice)
+        if con_boton:
+            boton.dibujar(w, dc, gc, rect, tamano, indice)
         return
     if fila.detalle:
         y = rect.top + (alto_fila - 2 * linea) // 2
@@ -279,8 +297,14 @@ def pintar(w, dc, gc, tamano, rect, elegida, fila, indice=None) -> None:
     if _solo_icono(w, fila, y, linea, zona):
         _marca(w, dc, gc, fila, w.FromDIP(14), y, linea, tinta, indice)
         return
-    color_hora = _T.text if fila.tono else _T.dim
-    fin = _derecha(w, dc, fila, y, linea, tamano, color_hora)
+    if con_boton:
+        fin = boton.limite_texto(w, rect, tamano)
+    else:
+        color_hora = _T.text if fila.tono else _T.dim
+        fin = _derecha(w, dc, fila, y, linea, tamano, color_hora)
     _primera(w, dc, gc, fila, w.FromDIP(14), fin, y, linea, tinta, indice)
     if y_detalle is not None:
-        _detalle(w, dc, fila, y_detalle, linea, tamano)
+        _detalle(w, dc, fila, y_detalle, linea, tamano,
+                 fin if con_boton else None)
+    if con_boton:
+        boton.dibujar(w, dc, gc, rect, tamano, indice)

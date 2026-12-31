@@ -14,7 +14,7 @@ from guyrapu.obs import (
 from guyrapu.ui import (
     confirmar, disenos_nombres, escena_acciones_fuente, escena_agregar_fuente,
     escena_disenos, escena_menu_fuente, escena_version_vertical, fila_obs,
-    lista_acciones)
+    fila_del_mouse, lista_acciones)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
 from guyrapu.ui.skin import filas
@@ -146,7 +146,8 @@ class PaginaFuentes(wx.Panel):
             return
         event.Skip()
 
-    def _menu_contextual(self, _event):
+    def _menu_contextual(self, event):
+        fila_del_mouse.preparar(self.lst_fuentes, event)
         self._mostrar_menu_fuente(self.lst_fuentes)
 
     def _mostrar_menu_fuente(self, ancla):

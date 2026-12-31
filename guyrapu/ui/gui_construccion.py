@@ -196,6 +196,7 @@ def construir_pagina_chat(frame, parent) -> wx.Panel:
         al_registro=lambda registro: frame._riel.registrar_mensaje(registro))
     frame._chat_acciones.lb_chat = frame.lb_chat
     frame._chat_acciones.chat_vivo = frame.chat_vivo
+    frame._boton_chat = frame._chat_acciones.poner_boton()
     poner_linea_vacia(frame.lb_chat, frame._conectado)
     vs.Add(frame.lb_chat, 1, wx.EXPAND | wx.ALL, 8)
 

@@ -19,7 +19,7 @@ from guyrapu.core import paths, plataformas, sonidos_eventos
 from guyrapu.core.config import guardar_opcion
 from guyrapu.core.idioma import _
 from guyrapu.translation.proveedores.base import Traduccion
-from guyrapu.ui import confirmar, menu_moderacion
+from guyrapu.ui import confirmar, fila_del_mouse, menu_moderacion
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.pedir_texto import pedir_texto
 from guyrapu.ui.chat_vacio import es_linea_vacia, filas_de_chat
@@ -115,7 +115,8 @@ class AccionesChat:
             _snd.reproducir("orilla")
         if k == ord('C') and event.ControlDown():
             self._copiar_mensaje()
-        elif k == wx.WXK_WINDOWS_MENU:
+        elif k == wx.WXK_WINDOWS_MENU or (
+                k == wx.WXK_F10 and event.ShiftDown()):
             self._mostrar_menu_chat()
         else:
             # Enter se atiende en EVT_CHAR_HOOK porque wx no lo entrega aquí.
@@ -136,10 +137,20 @@ class AccionesChat:
             return False
         return es_linea_vacia(self.lb_chat.GetString(seleccion))
 
+    def poner_boton(self):
+        from guyrapu.ui.skin import boton_de_fila
+        self._boton = boton_de_fila.poner(
+            self.lb_chat, self._menu_del_boton)
+        return self._boton
+
+    def _menu_del_boton(self, boton):
+        self._mostrar_menu_chat(boton)
+
     def _on_chat_menu(self, event):
+        fila_del_mouse.preparar(self.lb_chat, event)
         self._mostrar_menu_chat()
 
-    def _mostrar_menu_chat(self):
+    def _mostrar_menu_chat(self, boton=None):
         registro_sel = self._get_selected_data()
         if registro_sel is None:
             return
@@ -182,7 +193,10 @@ class AccionesChat:
         self._bind_menu((menu, id_rehab), self._rehabilitar_autor, autor)
         self._bind_menu((menu, id_alias), self._editar_alias_autor, autor)
 
-        self.lb_chat.PopupMenu(menu)
+        if boton is None:
+            self.lb_chat.PopupMenu(menu)
+        else:
+            self.lb_chat.PopupMenu(menu, boton.posicion_menu(menu))
         menu.Destroy()
 
     def _agregar_entradas_traduccion(self, menu, registro) -> None:

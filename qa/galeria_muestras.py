@@ -131,13 +131,14 @@ def _principal(datos, con_chat=False):
             "suspensivos al final")
         gui_construccion.fijar_tipo(frame, _("Directo de YouTube"))
         _parche(datos, chat_vivo.wx, "CallLater", return_value=mock.Mock())
-        for autor, texto in (("Ana", "¡Hola a todos!"),
-                             ("Beto", "Buen directo"),
-                             ("Cris", "Gracias por venir")):
-            frame.agregar_mensaje_chat(autor, texto, "20:15:00", "text",
-                                       "", plataforma="youtube")
+        for autor, texto, tipo, monto in (("Ana", "¡Hola a todos!", "text", ""),
+            ("Beto", "Buen directo", "text", ""), ("Cris", "Gracias por venir", "text", ""),
+            ("Dani", "Mensaje muy largo que sigue y sigue " * 4, "text", ""),
+            ("Eva", "¡Genial!", "superchat", "$5")):
+            frame.agregar_mensaje_chat(autor, texto, "20:15:00", tipo, monto, plataforma="youtube")
         _parche(datos, chat_vivo.wx.Window, "FindFocus", return_value=None)
         frame.chat_vivo.volcar()
+        _parche(datos, gui.wx, "GetMousePosition", side_effect=lambda: frame._boton_chat.centro(1))
     return frame
 
 

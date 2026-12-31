@@ -20,7 +20,8 @@ from guyrapu.ui import chat_vacio, gui, lista_acciones, paleta, tema
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.lista_chat import MensajeChat, texto_fila
 from guyrapu.ui.lista_ctrl import ListaCtrlComoListBox
-from guyrapu.ui.skin import barritas, encendido, filas, letra, listas
+from guyrapu.ui.skin import (
+    barritas, boton_de_fila, encendido, filas, letra, listas)
 from guyrapu.ui.skin.filas import Fila
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -1057,6 +1058,112 @@ class TestFilasTabla(_Base):
         self.assertGreater(len(llamadas), 0)
         self.assertLessEqual(len(llamadas), 40)
         self.assertLess(max(llamadas), 40)
+
+
+class TestBotonEnLaFila(_Base):
+
+    def _con_boton(self, fila=None):
+        dialogo, _panel, lista = self._dialogo_lista(
+            ["Ana: hola, 12:00"], fila or (lambda indice: Fila(
+                "Ana", "hola", "12:00")))
+        boton = boton_de_fila.poner(lista, lambda _boton: None)
+        self._vestir(dialogo)
+        rect = listas._rect_fila(lista, 0)
+        raton = lista.ClientToScreen(
+            wx.Point(20, (rect.top + rect.bottom) // 2))
+        return dialogo, lista, boton, raton
+
+    def test_p5_la_fila_con_boton_no_dibuja_la_hora_y_acorta_el_texto(self):
+        _dialogo, lista, boton, raton = self._con_boton(
+            lambda indice: Fila("Ana", "hola", "12:00"))
+        with (
+            mock.patch.object(wx, "GetMousePosition", return_value=raton),
+            mock.patch.object(
+                filas, "_derecha", wraps=filas._derecha) as derecha,
+            mock.patch.object(
+                filas, "_primera", wraps=filas._primera) as primera,
+            mock.patch.object(
+                filas, "_detalle", wraps=filas._detalle) as detalle,
+        ):
+            _capturar(lista)
+        self.assertEqual(boton.indice(), 0)
+        derecha.assert_not_called()
+        esperado = boton.rect().x - lista.FromDIP(8)
+        self.assertEqual(primera.call_args.args[5], esperado)
+        self.assertEqual(detalle.call_args.args[-1], esperado)
+
+    def test_p5_colores_del_boton_y_fondo_soft_sobre_el_boton(self):
+        _dialogo, lista, boton, raton = self._con_boton()
+        with mock.patch.object(wx, "GetMousePosition", return_value=raton):
+            imagen = _capturar(lista)
+        caja = boton.rect()
+        zona = (caja.x, caja.y, caja.x + caja.width, caja.y + caja.height)
+        self.assertTrue(_tiene_color(imagen, _T.surface, 0, zona))
+        self.assertTrue(_tiene_color(imagen, _T.edge, 20, zona))
+        self.assertTrue(_tiene_color(imagen, _T.text, 40, zona))
+        centro = wx.Point(caja.x + caja.width // 2,
+                          caja.y + caja.height // 2)
+        raton_boton = lista.ClientToScreen(centro)
+        with mock.patch.object(wx, "GetMousePosition",
+                               return_value=raton_boton):
+            imagen_boton = _capturar(lista)
+        self.assertTrue(_tiene_color(
+            imagen_boton, _T.soft, 0,
+            (caja.x + 2, caja.y + 2, caja.x + caja.width - 2,
+             caja.y + caja.height - 2)))
+
+    def test_p5_el_monto_y_los_puntos_suspensivos_no_pasan_el_limite(self):
+        dibujadas = (
+            Fila("Eva", "gracias", "12:00", "coin", "dinero",
+                 "$123.456.789.012.345.678.901.234.567.890"),
+            Fila("Dani", "Un mensaje muy largo que no entra en la fila y "
+                 "se corta con puntos suspensivos antes del botón " * 3,
+                 "12:00"),
+        )
+        dialogo, _panel, lista = self._dialogo_lista(
+            ["uno", "dos"], lambda indice: dibujadas[indice],
+            tamano=(240, 200))
+        boton = boton_de_fila.poner(lista, lambda _boton: None)
+        self._vestir(dialogo)
+        lista.SetSelection(wx.NOT_FOUND)
+        for indice in range(len(dibujadas)):
+            rect = listas._rect_fila(lista, indice)
+            punto = wx.Point(20, (rect.top + rect.bottom) // 2)
+            pantalla = lista.ClientToScreen(punto)
+            with mock.patch.object(
+                    wx, "GetMousePosition", return_value=pantalla):
+                imagen = _capturar(lista)
+            self.assertEqual(boton.indice(), indice)
+            caja = boton.rect()
+            limite = boton.limite_texto(
+                lista, rect, lista.GetClientSize())
+            color_fondo = (_T.money if dibujadas[indice].tono == "dinero"
+                           else _T.field)
+            fondo = (color_fondo.Red(), color_fondo.Green(),
+                     color_fondo.Blue())
+            for y in range(rect.top + 2, rect.bottom - 2):
+                for x in range(limite, caja.x):
+                    pixel = (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                             imagen.GetBlue(x, y))
+                    self.assertEqual(
+                        pixel, fondo,
+                        f"fila {indice} dibujó fuera del límite en x={x}")
+
+    def test_p5_alto_contraste_no_dibuja_el_boton(self):
+        dialogo, lista, boton, raton = self._con_boton()
+        with (
+            mock.patch.object(tema, "ALTO_CONTRASTE", True),
+            mock.patch.object(
+                wx, "GetMousePosition", return_value=raton),
+        ):
+            lista.RefreshRect(lista.GetClientRect(), False)
+            wx.Yield()
+            imagen = _capturar(lista)
+        self.assertIsNone(boton.indice())
+        caja = listas._rect_fila(lista, 0)
+        self.assertFalse(_tiene_color(
+            imagen, _T.surface, 0,
+            (0, caja.top, imagen.GetWidth(), caja.bottom)))
 
 
 if __name__ == "__main__":
