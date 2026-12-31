@@ -330,7 +330,11 @@ class TestCasillaFiltros(unittest.TestCase):
     def test_p2_mostrar_y_ordenar_por_usan_el_renglon_comun(self):
         self.marco = wx.Frame(None, size=(760, 240))
         cuadros = musica_filtros.FiltrosMusica(self.marco, visibles=True)
-        self.marco.SetSizer(cuadros.sizer)
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(cuadros.btn, 0)
+        caja.Add(cuadros.sizer, 0, wx.EXPAND)
+        self.marco.SetSizer(caja)
+        self.assertEqual(len(cuadros.sizer.GetChildren()), 4)
         self.marco.Show()
         self.marco.Layout()
         wx.SafeYield()

@@ -182,11 +182,12 @@ class BaseVentana(unittest.TestCase):
         return valor
 
     def _dialogo(self, paquetes=(), instalados=(), fallo=None, hilo=HiloInmediato,
-                 idioma="es", al_usar=None):
+                 idioma="es", al_usar=None, fichas_naturales=()):
         self.instalados = _Instalados(instalados)
         self._parchear(voces_ventana.paquetes_instalacion, "instalados",
                        self.instalados)
-        self._parchear(voces_naturales_fichas, "fichas", lambda: [])
+        self._parchear(voces_naturales_fichas, "fichas",
+                       lambda: list(fichas_naturales))
         self._parchear(voces_naturales_fichas, "instaladas", lambda: [])
         if fallo is None:
             pedir = mock.Mock(return_value=_catalogo(*paquetes))
@@ -305,12 +306,13 @@ class TestFilas(unittest.TestCase):
 class TestGeometria(BaseVentana):
 
     def _armar(self, ancho=1920, alto=1032, paquetes=(), instalados=(),
-               fallo=None):
+               fallo=None, fichas_naturales=()):
         display = mock.Mock()
         display.GetClientArea.return_value = wx.Rect(0, 0, ancho, alto)
         with mock.patch.object(wx, "Display", return_value=display):
             dialogo = self._dialogo(paquetes=paquetes, instalados=instalados,
-                                    fallo=fallo)
+                                    fallo=fallo,
+                                    fichas_naturales=fichas_naturales)
         dialogo.Show()
         wx.Yield()
         dialogo.Layout()
@@ -379,6 +381,63 @@ class TestGeometria(BaseVentana):
             formulario.MARGEN)
         self.assertGreaterEqual(dialogo.txt_detalles.GetMinSize().height,
                                 5 * dialogo.txt_detalles.GetCharHeight())
+
+    def test_p4_detalles_mide_cinco_renglones_y_no_cambia_de_voz(self):
+        paquete = _paquete(
+            "phonon-es", "phonon", "Phonon español", "es",
+            [dict(_voz("Noa", "es-ES", "female"),
+                  atributos={"edad": "Young Adult"}),
+             dict(_voz("Marc", "es-MX", "male"), atributos={"edad": "Adult"})])
+        dialogo = self._armar(paquetes=(paquete,))
+        campo = dialogo.txt_detalles
+        alto = rect_visible(campo).height
+        self.assertEqual(
+            alto,
+            5 * campo.GetCharHeight() + campo.FromDIP(4)
+            + 2 * campo.FromDIP(7))
+        boton = dialogo.btn_instalar.GetRect().y
+        dialogo.lista_voces.SetSelection(1)
+        dialogo._mostrar_seleccion()
+        wx.Yield()
+        self.assertEqual(rect_visible(campo).height, alto)
+        self.assertEqual(dialogo.btn_instalar.GetRect().y, boton)
+
+    def test_p4_detalles_mide_cinco_renglones_con_voz_corta_y_larga(self):
+        paquete = _paquete(
+            "phonon-es", "phonon", "Phonon español", "es",
+            [dict(_voz("Noa", "es-ES", "female"),
+                  atributos={"edad": "Young Adult"}),
+             dict(_voz("Marc", "es-MX", "male"), atributos={"edad": "Adult"})])
+        dialogo = self._armar(
+            paquetes=(paquete,),
+            fichas_naturales=voces_naturales_fichas.fichas())
+        campo = dialogo.txt_detalles
+        alto = rect_visible(campo).height
+        botones = (dialogo.btn_usar, dialogo.btn_instalar,
+                   dialogo.btn_actualizar, dialogo.btn_previa,
+                   dialogo.btn_eliminar, dialogo.btn_cerrar)
+        rects = [boton.GetRect() for boton in botones]
+
+        def elegir(motor, indice):
+            textos = [dialogo.lista_motores.GetString(i)
+                      for i in range(dialogo.lista_motores.GetCount())]
+            pos = next(i for i, texto in enumerate(textos) if motor in texto)
+            dialogo.lista_motores.SetSelection(pos)
+            dialogo._al_elegir_motor(_Tecla(0))
+            dialogo.lista_voces.SetSelection(indice)
+            dialogo._mostrar_seleccion()
+            wx.Yield()
+            dialogo.Layout()
+            wx.Yield()
+
+        elegir("Naturales de Windows", 0)
+        self.assertLess(len(campo.GetValue().splitlines()), 5)
+        self.assertEqual(rect_visible(campo).height, alto)
+        self.assertEqual([boton.GetRect() for boton in botones], rects)
+        elegir("Phonon", 0)
+        self.assertGreater(len(campo.GetValue().splitlines()), 5)
+        self.assertEqual(rect_visible(campo).height, alto)
+        self.assertEqual([boton.GetRect() for boton in botones], rects)
 
     def test_a_880_por_600_y_760_por_520_nada_se_corta(self):
         paquete = _paquete("piper-a", "piper", "Piper A", "es-ES",
@@ -585,7 +644,8 @@ class TestListasYFiltros(BaseVentana):
             [_voz("Noa", "es-ES", "female"), _voz("Marc", "es-MX", "male")])
         dialogo = self._dialogo(paquetes=(paquete,))
         detalles = dialogo.txt_detalles.GetValue()
-        self.assertIn("Nombre: Phonon español", detalles)
+        self.assertNotIn("Nombre: Phonon español", detalles)
+        self.assertTrue(detalles.startswith("Tamaño: "))
         self.assertIn("Phonon instala todas las voces del idioma juntas.",
                       detalles)
 

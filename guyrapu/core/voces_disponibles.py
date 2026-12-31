@@ -244,39 +244,19 @@ def nombre_genero(genero) -> str:
     return _(_GENEROS.get(str(genero or "").lower(), ""))
 
 
-def _idiomas_distintos(entrada) -> list[str]:
-    idiomas = []
-    vistos = set()
-    for voz in voces(entrada):
-        codigo = str(voz.get("idioma") or "")
-        if codigo and codigo not in vistos:
-            vistos.add(codigo)
-            idiomas.append(nombre_idioma(codigo))
-    if not idiomas:
-        idiomas.append(nombre_idioma(_idioma_de(entrada)))
-    return idiomas
-
-
 def detalles(entrada, indice=0) -> str:
     ficha = _ficha(entrada)
     listado = voces(entrada)
-    idiomas = _inicial(", ".join(_idiomas_distintos(entrada)))
     motor = nombre_motor(entrada)
     voz = listado[indice] if 0 <= indice < len(listado) else None
     lineas = [
-        "{} {}".format(_("Nombre:"), nombre(entrada)),
-        "{} {}".format(_("Motor de voz:"), motor),
-    ]
-    lineas.extend(atributos_voz.lineas_detalles(
-        voz.get("atributos") if voz is not None else None, motor))
-    lineas.extend((
-        "{} {}".format(_("Idioma:"), idiomas),
-        "{} {}".format(_("Voces:"), len(listado)),
         "{} {}".format(_("Tamaño:"), tamano(entrada)),
-    ))
+        "{} {}".format(_("Estado:"), estado(entrada)),
+    ]
     if len(listado) > 1:
         lineas.append(_("Phonon instala todas las voces del idioma juntas."))
-    lineas.append("{} {}".format(_("Estado:"), estado(entrada)))
+    lineas.extend(atributos_voz.lineas_detalles(
+        voz.get("atributos") if voz is not None else None, motor))
     if voces_naturales_fichas.es_natural(entrada):
         lineas.extend((_(_DETALLE_NATURAL), _(_USO_NATURAL)))
         return "\n".join(lineas)

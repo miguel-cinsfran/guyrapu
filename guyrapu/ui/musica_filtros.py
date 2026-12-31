@@ -61,15 +61,12 @@ class FiltrosMusica:
         self.cb_ordenar.Bind(wx.EVT_CHOICE, self._al_elegir_orden)
 
     def _armar_sizer(self):
-        sizer = wx.BoxSizer(wx.VERTICAL)
-        sizer.Add(self.btn, 0)
         cuadros = wx.BoxSizer(wx.HORIZONTAL)
         formulario.agregar_en_renglon(
             cuadros, self.lb_mostrar, self.cb_mostrar, expandir=False)
         formulario.agregar_en_renglon(
             cuadros, self.lb_ordenar, self.cb_ordenar, expandir=False)
-        sizer.Add(cuadros, 0, wx.TOP, 8)
-        return sizer
+        return cuadros
 
     def aplicar(self, temas):
         """Los temas filtrados si los cuadros se ven; si no, tal cual."""

@@ -424,6 +424,85 @@ class TestVentanaMusica(unittest.TestCase):
             None, control, abrir_listas=abrir_listas)
         return self.ventana
 
+    def _filas_enteras(self, lista):
+        return lista.GetClientSize().height // listas_skin.alto_fila(lista)
+
+    def test_p1_musica_muestra_cuatro_filas_de_canciones_y_dos_de_cola(self):
+        ventana = self._abrir(ControlFalso(
+            biblioteca=_biblioteca_de("Rock"), cola_visible=True))
+        ventana.ShowWithoutActivating()
+        ventana.Layout()
+        wx.Yield()
+        fabrica_temas = self._filas_enteras(ventana.lb_temas)
+        fabrica_cola = self._filas_enteras(ventana.lb_cola)
+        self.assertGreaterEqual(fabrica_temas, 4)
+        self.assertGreaterEqual(fabrica_cola, 2)
+        ventana._alternar_cola()
+        ventana.Layout()
+        wx.Yield()
+        self.assertFalse(ventana.lb_cola.IsShown())
+        self.assertGreater(self._filas_enteras(ventana.lb_temas),
+                           fabrica_temas)
+        ventana._alternar_cola()
+        ventana.SetSize((ventana.GetSize().width, ventana.FromDIP(900)))
+        ventana.Layout()
+        wx.Yield()
+        self.assertGreater(self._filas_enteras(ventana.lb_temas),
+                           fabrica_temas)
+        self.assertGreaterEqual(self._filas_enteras(ventana.lb_cola), 2)
+
+    def test_p1_en_pantalla_baja_canciones_se_achica_y_la_cola_conserva_dos_filas(self):
+        display = mock.Mock()
+        display.GetClientArea.return_value = wx.Rect(0, 0, 1024, 600)
+        with mock.patch.object(wx, "Display", return_value=display):
+            ventana = self._abrir(ControlFalso(
+                biblioteca=_biblioteca_de("Rock"), cola_visible=True))
+        ventana.ShowWithoutActivating()
+        ventana.Layout()
+        panel = self._panel()
+        panel.Layout()
+        wx.Yield()
+        self.assertTrue(ventana.lb_cola.IsShown())
+        self.assertLess(self._filas_enteras(ventana.lb_temas), 4)
+        self.assertGreaterEqual(self._filas_enteras(ventana.lb_cola), 2)
+        self.assertLessEqual(panel.GetSizer().CalcMin().height,
+                             panel.GetClientSize().height)
+        alto_panel = panel.GetClientSize().height
+        for boton in (ventana.btn_enlace, ventana.btn_nueva, ventana.btn_mas,
+                      ventana.btn_cerrar):
+            rect = boton.GetRect()
+            self.assertGreaterEqual(rect.y, 0)
+            self.assertLessEqual(rect.y + rect.height, alto_panel)
+        rect = ventana.banda.GetRect()
+        self.assertGreaterEqual(rect.y, 0)
+        self.assertLessEqual(rect.y + rect.height, alto_panel)
+
+    def test_p2_mostrar_filtros_va_a_la_derecha_de_buscar_y_debajo_los_cuadros(
+            self):
+        ventana = self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
+        ventana.ShowWithoutActivating()
+        panel = self._panel()
+        panel.SetSize(ventana.GetClientSize())
+        panel.Layout()
+        wx.Yield()
+        filtros = ventana.filtros
+        buscar = rect_visible(ventana.txt_buscar)
+        casilla = rect_visible(filtros.btn)
+        self.assertGreaterEqual(casilla.x, buscar.x + buscar.width)
+        self.assertGreaterEqual(casilla.y, buscar.y)
+        self.assertLessEqual(casilla.y + casilla.height,
+                             buscar.y + buscar.height)
+        self.assertFalse(filtros.cb_mostrar.IsShown())
+        filtros.alternar()
+        panel.Layout()
+        wx.Yield()
+        self.assertTrue(filtros.cb_mostrar.IsShown())
+        self.assertTrue(filtros.cb_ordenar.IsShown())
+        self.assertGreaterEqual(filtros.lb_mostrar.GetRect().y,
+                                buscar.y + buscar.height)
+        self.assertGreaterEqual(filtros.cb_mostrar.GetRect().y,
+                                buscar.y + buscar.height)
+
     def _panel(self):
         for hijo in self.ventana.GetChildren():
             if isinstance(hijo, wx.Panel):
@@ -581,10 +660,14 @@ class TestVentanaMusica(unittest.TestCase):
             buscar.x - (etiqueta_buscar.GetPosition().x
                         + etiqueta_buscar.GetSize().width),
             formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
-        self.assertEqual(
-            buscar.x + buscar.width,
-            panel.GetClientSize().width - 12)
         filtros = self.ventana.filtros
+        casilla = rect_visible(filtros.btn)
+        self.assertEqual(
+            casilla.x - (buscar.x + buscar.width),
+            formulario.ENTRE_PARES_EN_RENGLON)
+        self.assertEqual(
+            casilla.x + casilla.width,
+            panel.GetClientSize().width - 12)
         mostrar = rect_visible(filtros.cb_mostrar)
         self.assertEqual(
             mostrar.x - (filtros.lb_mostrar.GetPosition().x
@@ -606,8 +689,12 @@ class TestVentanaMusica(unittest.TestCase):
             (rect_visible(filtros.cb_mostrar).width,
              rect_visible(filtros.cb_ordenar).width), anchos)
         buscar = rect_visible(self.ventana.txt_buscar)
+        casilla = rect_visible(filtros.btn)
         self.assertEqual(
-            buscar.x + buscar.width,
+            casilla.x - (buscar.x + buscar.width),
+            formulario.ENTRE_PARES_EN_RENGLON)
+        self.assertEqual(
+            casilla.x + casilla.width,
             panel.GetClientSize().width - 12)
 
     def test_colecciones_con_el_color_de_los_campos(self):
@@ -969,16 +1056,15 @@ class TestVentanaMusica(unittest.TestCase):
         wx.Yield()
         self.assertTrue(ventana.IsMaximized())
 
-    def test_p7_tres_partes_para_canciones_dos_para_cola_y_sin_separador(self):
+    def test_p1_las_listas_reparten_lo_que_sobra_tres_a_uno_y_sin_separador(
+            self):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock"),
                                  cola_visible=True))
         sizer = self._panel().GetSizer()
-        self.assertEqual(sizer.GetItem(0).GetProportion(), 3)
-        cola = next(
-            sizer.GetItem(indice)
-            for indice in range(sizer.GetItemCount())
-            if sizer.GetItem(indice).GetProportion() == 2)
-        self.assertEqual(cola.GetProportion(), 2)
+        self.assertIsInstance(sizer, wx.FlexGridSizer)
+        self.assertTrue(sizer.IsRowGrowable(0))
+        self.assertTrue(sizer.IsRowGrowable(2))
+        self.assertFalse(sizer.IsRowGrowable(1))
         self.assertFalse(any(
             isinstance(hijo, wx.StaticLine)
             for hijo in self._panel().GetChildren()))

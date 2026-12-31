@@ -81,7 +81,7 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
             panel, *self._control.filtros_guardados(),
             al_cambiar=self._aplicar_filtro,
             programar_aviso=self._programar_aviso_coincidencias,
-            recordar=self._recordar_filtros, avisar=anunciar)
+            recordar=self._control.recordar_filtros, avisar=anunciar)
         # Traductores: nombre accesible de la lista de canciones; una palabra.
         self.lb_temas = self._lista(panel, _("Canciones"), 190)
         self._armar_canciones()
@@ -95,13 +95,13 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self._disponer(panel)
         self._conectar()
         self._reload_colecciones()
-        self._aplicar_cola_guardada()
+        self._poner_cola(self._cola_guardada_visible())
 
     def _fijar_alto_de_listas(self):
-        """Deja dos filas enteras en cada lista; el alto que sobra no lo pide."""
-        for lista in (self.lb_colecciones, self.lb_temas, self.lb_cola):
+        """Deja cuatro filas en Canciones y dos en la cola."""
+        for lista, filas in ((self.lb_colecciones, 2), (self.lb_temas, 4), (self.lb_cola, 2)):
             lista.SetFont(letra.fuente(16))
-            alto = 2 * listas.alto_fila(lista) + 2 * lista.FromDIP(4)
+            alto = filas * listas.alto_fila(lista) + 2 * lista.FromDIP(4)
             ancho = lista.GetMinSize().width
             lista.SetMinSize((ancho, alto))
 
@@ -116,19 +116,23 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         formulario.agregar_en_renglon(
             fila_buscar, wx.StaticText(panel, label=_("&Buscar:")),
             self.txt_buscar)
+        fila_buscar.Add(self.filtros.btn, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT,
+                        formulario.ENTRE_PARES_EN_RENGLON)
         derecha.Add(fila_buscar, 0, wx.EXPAND | wx.BOTTOM, 8)
         derecha.Add(self.filtros.sizer, 0, wx.EXPAND | wx.BOTTOM, 8)
         derecha.Add(wx.StaticText(panel, label=_("C&anciones:")), 0, wx.BOTTOM, 8)
         derecha.Add(self.lb_temas, 1, wx.EXPAND)
         arriba.Add(izquierda, 0, wx.EXPAND | wx.RIGHT, 8)
         arriba.Add(derecha, 1, wx.EXPAND)
-        vs = wx.BoxSizer(wx.VERTICAL)
-        vs.Add(arriba, 3, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
+        vs = wx.FlexGridSizer(cols=1, vgap=0, hgap=0)
+        vs.Add(arriba, 0, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
         vs.Add(self.btn_cola, 0, wx.TOP | wx.LEFT | wx.RIGHT, 12)
-        vs.Add(self.lb_cola, 2, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
+        vs.Add(self.lb_cola, 0, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
         vs.Add(self._fila_igualando(panel), 0, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
         vs.Add(self._fila_pie(panel), 0, wx.EXPAND | wx.ALL, 12)
         vs.Add(self.banda, 0, wx.EXPAND)
+        vs.AddGrowableCol(0, 1)
+        vs.AddGrowableRow(0, 3)
         panel.SetSizer(vs)
         marco = wx.BoxSizer(wx.VERTICAL)
         marco.Add(panel, 1, wx.EXPAND)
@@ -187,8 +191,7 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
                 return
 
     def _abrir_mas(self, boton, claves):
-        self._acciones_del_menu()
-        acciones = tuple(accion for accion in self.acciones_mas
+        acciones = tuple(accion for accion in self._acciones_del_menu()
                          if accion.clave in claves)
         elegida = False
 
@@ -222,34 +225,33 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         area = wx.Display().GetClientArea()
         self.SetMinSize((min(self.FromDIP(860), area.width),
                          min(self.FromDIP(700), area.height)))
+        fila = listas.alto_fila(self.lb_temas)
+        while (self.lb_temas.GetMinSize().height > fila
+               and self._panel.GetSizer().CalcMin().height
+               > self.GetClientSize().height):
+            ancho, alto = self.lb_temas.GetMinSize()
+            self.lb_temas.SetMinSize((ancho, alto - fila))
+        self._panel.Layout()
 
     def _cola_guardada_visible(self):
         lee = getattr(self._control, "cola_visible", None)
         return bool(lee()) if callable(lee) else False
 
-    def _aplicar_cola_guardada(self):
-        visible = self._cola_guardada_visible()
-        self._rotular_boton_cola(visible)
+    def _poner_cola(self, visible):
+        self.btn_cola.SetLabel(
+            _("Ocultar c&ola") if visible else _("Mostrar c&ola"))
+        nombre_accesible(
+            self.btn_cola, _("Ocultar cola") if visible else _("Mostrar cola"))
+        self.lb_cola.Show(visible)
+        sizer = self._panel.GetSizer()
         if visible:
-            self.lb_cola.Show()
-        else:
-            self.lb_cola.Hide()
-
-    def _rotular_boton_cola(self, visible):
-        if visible:
-            self.btn_cola.SetLabel(_("Ocultar c&ola"))
-            nombre_accesible(self.btn_cola, _("Ocultar cola"))
-        else:
-            self.btn_cola.SetLabel(_("Mostrar c&ola"))
-            nombre_accesible(self.btn_cola, _("Mostrar cola"))
+            sizer.AddGrowableRow(2, 1)
+        elif sizer.IsRowGrowable(2):
+            sizer.RemoveGrowableRow(2)
 
     def _alternar_cola(self):
         visible = not self.lb_cola.IsShown()
-        self._rotular_boton_cola(visible)
-        if visible:
-            self.lb_cola.Show()
-        else:
-            self.lb_cola.Hide()
+        self._poner_cola(visible)
         self._panel.Layout()
         try:
             self._control.recordar_cola_visible(visible)
@@ -323,9 +325,6 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
     def _programar_aviso_coincidencias(self):
         self._cancelar_temporizador()
         self._temporizador = temporizador.una_vez(self, 700, self._avisar_coincidencias, True)
-
-    def _recordar_filtros(self, visibles, artista, orden):
-        self._control.recordar_filtros(visibles, artista, orden)
 
     def _cancelar_temporizador(self):
         if self._temporizador is not None:

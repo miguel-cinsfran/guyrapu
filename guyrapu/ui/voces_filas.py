@@ -8,7 +8,7 @@ import wx
 
 from guyrapu.core import voces_disponibles
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import aviso_motor, formulario
+from guyrapu.ui import aviso_motor, formulario, texto_a_medida
 from guyrapu.ui.preferencias_comun import fila_label
 from guyrapu.voice import motores
 
@@ -60,5 +60,5 @@ def detalles(padre, nombre):
     texto = CampoDetalles(
         padre, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_AUTO_URL
         | wx.TE_RICH2, name=nombre)
-    texto.SetMinSize((-1, 5 * texto.GetCharHeight() + 12))
+    texto_a_medida.a_medida(texto, 5, 5)
     return texto

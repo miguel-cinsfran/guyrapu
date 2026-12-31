@@ -220,10 +220,11 @@ class TestFilasYDetalles(unittest.TestCase):
             25, licencia="CC BY-NC 4.0",
             licencia_url="https://ejemplo.test/cc-by-nc")
         detalles = voces_disponibles.detalles(_entrada(paquete))
-        self.assertIn("Nombre: Phonon español", detalles)
-        self.assertIn("Motor de voz: Phonon", detalles)
-        self.assertIn("Idioma: Español (España), español (México)", detalles)
-        self.assertIn("Voces: 2", detalles)
+        self.assertNotIn("Nombre: Phonon español", detalles)
+        self.assertNotIn("Motor de voz: Phonon", detalles)
+        self.assertNotIn("Idioma: Español (España), español (México)",
+                         detalles)
+        self.assertNotIn("Voces: 2", detalles)
         self.assertIn("Tamaño: 25 MB", detalles)
         self.assertIn("Estado: disponible", detalles)
         self.assertIn("Licencia: CC BY-NC 4.0", detalles)
@@ -231,6 +232,38 @@ class TestFilasYDetalles(unittest.TestCase):
                       "uso comercial.", detalles)
         self.assertIn("Enlace de la licencia: https://ejemplo.test/cc-by-nc",
                       detalles)
+
+    def test_p3_detalles_empiezan_por_tamano_y_estado_sin_repetir_listas(self):
+        natural = _entrada(_paquete(
+            "natural-dalia", "naturales", "Dalia", "es-MX",
+            [_voz("Dalia", "es-MX", "female")], 3))
+        piper = _paquete(
+            "piper-davefx", "piper", "Piper Davefx", "es-ES",
+            [dict(_voz("Davefx", "es-ES"), atributos={"calidad": "high"})], 10)
+        phonon = _paquete(
+            "phonon-es", "phonon", "Phonon español", "es",
+            [dict(_voz("Noa", "es-ES"), atributos={"edad": "Young Adult"}),
+             dict(_voz("Marc", "es-MX"), atributos={"edad": "Adult"})], 25)
+        casos = (
+            (natural, ()),
+            (_entrada(piper), ()),
+            (_entrada(phonon), ("Phonon instala todas las voces del idioma "
+                                "juntas.",)),
+        )
+        for entrada, despues_de_estado in casos:
+            with self.subTest(identificador=voces_disponibles.identificador(
+                    entrada)):
+                lineas = voces_disponibles.detalles(entrada).splitlines()
+                self.assertEqual(
+                    lineas[:2],
+                    ["Tamaño: " + voces_disponibles.tamano(entrada),
+                     "Estado: " + voces_disponibles.estado(entrada)])
+                for repetido in ("Nombre:", "Motor de voz:", "Idioma:",
+                                 "Voces:"):
+                    self.assertFalse(any(
+                        linea.startswith(repetido) for linea in lineas))
+                if despues_de_estado:
+                    self.assertEqual(lineas[2], despues_de_estado[0])
 
     def test_los_detalles_dicen_los_atributos_de_la_voz_elegida(self):
         piper = _paquete(
