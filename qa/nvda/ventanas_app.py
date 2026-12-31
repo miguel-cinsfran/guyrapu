@@ -254,6 +254,7 @@ VENTANAS = (
         "menu": "OBS > Panel de OBS…",
         "titulo": "Panel de OBS",
         "primero": "Estado",
+        "primero_lista": "Estado",
         # El texto del estado depende de cómo esté OBS en cada PC.
         "valor_variable": ["Estado"],
     },

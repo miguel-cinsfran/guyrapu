@@ -244,6 +244,26 @@ class TestValorVariable(unittest.TestCase):
                             transcripcion.texto(otro_rol, controles))
 
 
+class TestFilaVariable(unittest.TestCase):
+
+    def _texto(self, fila, padre="Estado"):
+        d = datos(nombre=fila)
+        paso = d["pasos"][0]
+        paso["habla"][0]["texto"] = f"Estado lista {fila} 1 de 9 Alt+ e"
+        paso["foco"].update(rol_nombre="LISTITEM", padre=padre, valor="")
+        return transcripcion.texto(d, ("Estado",))
+
+    def test_dos_estados_de_obs_dan_la_misma_linea(self):
+        una = self._texto("Escena: Principal")
+        self.assertEqual(una, self._texto("Conectando con OBS."))
+        self.assertIn("dijo='Estado lista <fila>'", una)
+        self.assertIn("nombre='<fila>'", una)
+
+    def test_la_fila_de_otra_lista_se_escribe_entera(self):
+        self.assertIn("Escena: Principal",
+                      self._texto("Escena: Principal", padre="Escenas"))
+
+
 class TestComparacion(unittest.TestCase):
 
     def test_un_nombre_distinto_da_un_diff_con_su_linea(self):

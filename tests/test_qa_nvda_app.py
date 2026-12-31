@@ -229,6 +229,7 @@ class TestVentanas(unittest.TestCase):
         self.assertEqual(entrada["menu"], "OBS > Panel de OBS…")
         self.assertEqual(entrada["titulo"], "Panel de OBS")
         self.assertEqual(entrada["primero"], "Estado")
+        self.assertEqual(entrada["primero_lista"], "Estado")
         self.assertEqual(entrada["valor_variable"], ["Estado"])
 
     def test_ensayo_y_disparador_estan_en_la_tabla_con_su_menu_y_primero(self):
@@ -1866,9 +1867,11 @@ class TestReutilizacionDeVentana(unittest.TestCase):
     def test_el_informe_dice_las_reutilizadas_y_la_duracion(self):
         entradas = [self._entrada(nombre) for nombre in (
             "preferencias_interfaz", "preferencias_guy", "preferencias_voces")]
-        with mock.patch.object(
-                app.time, "monotonic",
-                side_effect=[0.0, 0.25, 10.0, 10.5, 20.0, 20.75]):
+        # Solo el reloj de `app`: el de todo el proceso lo leen otros hilos.
+        reloj = mock.Mock(wraps=app.time)
+        reloj.monotonic = mock.Mock(
+            side_effect=[0.0, 0.25, 10.0, 10.5, 20.0, 20.75])
+        with mock.patch.object(app, "time", reloj):
             _banco, lineas, _vistas = self._recorrer(entradas)
         self.assertIn("ventanas reutilizadas: 2", lineas)
         self.assertIn("duración de preferencias_interfaz: 0.250 s", lineas)
