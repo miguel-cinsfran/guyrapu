@@ -109,6 +109,40 @@ class TestTextoVestido(unittest.TestCase):
         self.assertEqual(self.control.GetInsertionPoint(), 0)
         self.assertEqual(self.control.GetSelection(), (0, 0))
 
+    def test_tramos_de_estado_usan_la_misma_particion_y_las_mismas_letras(
+            self):
+        from guyrapu.ui import texto_de_cuadro
+
+        texto = ("Hay una versión nueva, la 3.1.0. La instalada es la 3.0.0. "
+                 "La descarga pesa 12 MB.")
+        principal, resto = texto_de_cuadro.partir(texto)
+        tramos = texto_vestido.tramos_de_estado(texto)
+        self.assertEqual([trozo for trozo, _fuente in tramos],
+                         [principal, resto])
+        with mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            texto_vestido.estado(self.control, texto)
+        self._letra(self._atributo(0), 24, True)
+        self._letra(self._atributo(len(principal) + 1), 16, False)
+        self.assertAlmostEqual(
+            tramos[0][1].GetFractionalPointSize(),
+            self._atributo(0).GetFont().GetFractionalPointSize(), places=1)
+        self.assertEqual(tramos[0][1].GetNumericWeight() > 500, True)
+        self.assertAlmostEqual(
+            tramos[1][1].GetFractionalPointSize(),
+            self._atributo(len(principal) + 1).GetFont()
+            .GetFractionalPointSize(), places=1)
+        self.assertEqual(tramos[1][1].GetNumericWeight() > 500, False)
+        una = texto_vestido.tramos_de_estado("Una sola frase.")
+        self.assertEqual([trozo for trozo, _fuente in una],
+                         ["Una sola frase."])
+        self.assertTrue(una[0][1].GetNumericWeight() > 500)
+        larga = "a" * 145 + "."
+        otro = texto_vestido.tramos_de_estado(larga)
+        self.assertEqual([trozo for trozo, _fuente in otro], [larga])
+        self.assertFalse(otro[0][1].GetNumericWeight() > 500)
+        vacio = texto_vestido.tramos_de_estado("")
+        self.assertEqual([trozo for trozo, _fuente in vacio], [""])
+
     def test_estado_vacio_una_frase_y_varias_lineas(self):
         with mock.patch.object(tema, "ALTO_CONTRASTE", False):
             texto_vestido.estado(self.control, "")

@@ -13,7 +13,8 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import fondo_opciones, formas_fondo
-from guyrapu.ui import deslizador, formulario, paleta, tecla_escape
+from guyrapu.ui import (deslizador, formulario, paleta, tecla_escape,
+                        texto_a_medida)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import ListaConVacio
 from guyrapu.ui.preferencias_comun import (
@@ -46,6 +47,10 @@ class FondoCamaraDialog(wx.Dialog):
         self._formas = []
         self._crear_controles(comprobacion)
         paleta.pintar_ventana(self)
+        texto_a_medida.a_medida(self.txt_archivo, 1, 2)
+        texto_a_medida.a_medida(self.txt_comprobacion, 1, 2)
+        self.Layout()
+        self.Fit()
         self.Centre()
         self.cho_fondo.SetFocus()
 
@@ -103,8 +108,6 @@ class FondoCamaraDialog(wx.Dialog):
         self.txt_archivo = wx.TextCtrl(
             self._panel, style=_PROPIEDADES_TEXTO,
             name=nombre_de_etiqueta(etiqueta))
-        self.txt_archivo.SetMinSize(
-            (-1, 2 * self.txt_archivo.GetCharHeight() + 8))
         nombre_accesible(self.txt_archivo, self.txt_archivo.GetName())
         etiqueta_examinar = _("E&xaminar…")
         self.btn_examinar = boton(
@@ -143,8 +146,6 @@ class FondoCamaraDialog(wx.Dialog):
         self.txt_comprobacion = wx.TextCtrl(
             self._panel, style=_PROPIEDADES_TEXTO,
             name=nombre_de_etiqueta(etiqueta))
-        self.txt_comprobacion.SetMinSize(
-            (-1, 2 * self.txt_comprobacion.GetCharHeight() + 8))
         nombre_accesible(
             self.txt_comprobacion, self.txt_comprobacion.GetName())
         self.txt_comprobacion.SetValue(comprobacion)
@@ -204,6 +205,8 @@ class FondoCamaraDialog(wx.Dialog):
         if 0 <= indice < len(filas):
             ruta = fondo_opciones.ruta_de_fila(self.modo(), filas[indice][0])
             self.txt_archivo.SetValue(str(ruta))
+            self.Layout()
+            self.Fit()
 
     def _al_examinar(self, _event):
         modo = self.modo()
@@ -216,6 +219,8 @@ class FondoCamaraDialog(wx.Dialog):
                 style=estilo) as dialogo:
             if dialogo.ShowModal() == wx.ID_OK:
                 self.txt_archivo.SetValue(dialogo.GetPath())
+                self.Layout()
+                self.Fit()
 
     def _al_instalar(self, _event):
         if self._al_instalar is None:

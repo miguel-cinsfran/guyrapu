@@ -32,6 +32,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "texto_partido.py": (
         "parte el texto de un rótulo al ancho; no abre ventana y lo recorren "
         "las ventanas que lo usan."),
+    "texto_a_medida.py": (
+        "mide los renglones de un cuadro de solo lectura; no abre ventana y "
+        "lo recorren las ventanas y pruebas que lo usan."),
     "pedir_texto.py": (
         "cuadro común para pedir un texto; lo cubren sus pruebas con wx y la "
         "galería."),

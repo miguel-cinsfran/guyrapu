@@ -228,9 +228,6 @@ PENDIENTES_TAMANOS: dict[str, tuple[int, str]] = {
     "guyrapu/ui/gui_descargas.py": (1, MOTIVO),
     "guyrapu/ui/gui_directo_youtube.py": (1, MOTIVO),
     "guyrapu/ui/gui_preferencias.py": (2, MOTIVO),
-    "guyrapu/ui/dialogo_asistente_perfiles.py": (2, MOTIVO),
-    "guyrapu/ui/dialogo_prueba_conexion.py": (2, MOTIVO),
-    "guyrapu/ui/dialogo_prueba_equipo.py": (2, MOTIVO),
     "guyrapu/ui/encuesta_cuadro.py": (1, MOTIVO),
     "guyrapu/ui/escena_pagina_audio.py": (1, MOTIVO),
     "guyrapu/ui/gui_construccion.py": (2, MOTIVO),
@@ -248,7 +245,6 @@ PENDIENTES_TAMANOS: dict[str, tuple[int, str]] = {
     "guyrapu/ui/gui_historial.py": (1, MOTIVO),
     "guyrapu/ui/interaccion_ventana.py": (1, MOTIVO),
     "guyrapu/ui/restream_ventana.py": (1, MOTIVO),
-    "guyrapu/ui/ventana_espera.py": (1, MOTIVO),
 }
 
 PENDIENTES_FUENTES: dict[str, tuple[int, str]] = {}

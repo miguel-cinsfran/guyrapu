@@ -265,6 +265,72 @@ class TestVentanaEspera(unittest.TestCase):
         sonar.assert_not_called()
 
 
+class TestAltoDeLaEspera(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _abrir(self, texto, parada=None):
+        cuadro = VentanaEspera(None, _(TITULO), texto, parada)
+        self.addCleanup(destruir, cuadro)
+        cuadro.Show()
+        self.addCleanup(cuadro.Hide)
+        wx.Yield()
+        return cuadro
+
+    def test_p3_abre_con_el_alto_de_su_texto(self):
+        corto = self._abrir("Corto.")
+        largo = self._abrir("\n".join(
+            f"Renglón {n}" for n in range(8)))
+        campo = corto.txt_estado
+        self.assertEqual(
+            rect_visible(campo).height,
+            2 * campo.GetCharHeight() + campo.FromDIP(4)
+            + 2 * campo.FromDIP(7))
+        self.assertGreater(largo.GetClientSize().height,
+                           corto.GetClientSize().height)
+
+    def test_p3_crece_con_texto_largo_y_no_se_achica_al_volver_a_corto(self):
+        cuadro = self._abrir("Corto.", threading.Event())
+        campo = cuadro.txt_estado
+        boton = cuadro._btn
+        self.assertIs(wx.Window.FindFocus(), campo)
+        alto_corto = rect_visible(campo).height
+        boton_corto = boton.GetPosition().y
+        ventana_corta = cuadro.GetClientSize()
+
+        largo = "\n".join(f"Renglón {n}" for n in range(5))
+        with mock.patch.object(ventana_espera, "anunciar") as anunciar:
+            cuadro.estado(largo)
+            wx.Yield()
+        anunciar.assert_called_once_with(largo)
+        alto_largo = rect_visible(campo).height
+        boton_largo = boton.GetPosition().y
+        ventana_larga = cuadro.GetClientSize()
+        self.assertGreater(alto_largo, alto_corto)
+        self.assertGreater(boton_largo, boton_corto)
+        self.assertGreater(ventana_larga.height, ventana_corta.height)
+        self.assertIs(wx.Window.FindFocus(), campo)
+
+        with mock.patch.object(ventana_espera, "anunciar") as anunciar:
+            cuadro.estado("Corto.")
+            wx.Yield()
+        anunciar.assert_called_once_with("Corto.")
+        self.assertEqual(rect_visible(campo).height, alto_largo)
+        self.assertEqual(boton.GetPosition().y, boton_largo)
+        self.assertEqual(cuadro.GetClientSize(), ventana_larga)
+        self.assertIs(wx.Window.FindFocus(), campo)
+
+        with mock.patch.object(ventana_espera, "anunciar") as anunciar:
+            cuadro._cancelar()
+            wx.Yield()
+        anunciar.assert_called_once_with(_("Cancelando…"))
+        self.assertEqual(rect_visible(campo).height, alto_largo)
+        self.assertEqual(boton.GetPosition().y, boton_largo)
+        self.assertEqual(cuadro.GetClientSize(), ventana_larga)
+        self.assertIs(wx.Window.FindFocus(), campo)
+
+
 class TestUsarVozEnLaEspera(unittest.TestCase):
 
     def setUp(self):

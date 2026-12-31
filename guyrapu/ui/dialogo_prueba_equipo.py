@@ -15,7 +15,8 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (escalones_equipo, lienzo_vertical, perfiles_obs,
                          prueba_equipo, prueba_vertical)
-from guyrapu.ui import formulario, paleta, tecla_escape, tema
+from guyrapu.ui import (formulario, paleta, tecla_escape, tema,
+                        texto_a_medida)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
 from guyrapu.ui.ventana_espera import VentanaEspera
@@ -93,7 +94,6 @@ class DialogoPruebaEquipo(wx.Dialog):
         self.txt_detalle = wx.TextCtrl(
             panel, style=_PROPIEDADES_TEXTO, name=_("Detalle de la prueba"))
         nombre_accesible(self.txt_detalle, _("Detalle de la prueba"))
-        self.txt_detalle.SetMinSize((-1, 120))
         detalle = _texto_detalle(perfil, ajustes, segundos_maximos)
         self.chk_vertical = None
         if vertical:
@@ -115,6 +115,8 @@ class DialogoPruebaEquipo(wx.Dialog):
         formulario.agregar_pie(caja, [self.btn_empezar, self.btn_cancelar])
         formulario.ajustar_tamano(self, panel, caja)
         paleta.pintar_ventana(self)
+        texto_a_medida.a_medida(self.txt_detalle, 2, 8)
+        texto_a_medida.acomodar_ventana(self)
         self.Centre()
         self.btn_empezar.SetFocus()
 
@@ -143,7 +145,6 @@ class DialogoResultadoPrueba(wx.Dialog):
             panel, style=_PROPIEDADES_TEXTO,
             name=_("Resultado de la prueba"))
         nombre_accesible(self.txt_resultado, _("Resultado de la prueba"))
-        self.txt_resultado.SetMinSize((-1, 120))
         self.txt_resultado.SetValue(texto_resultado(resultado))
         formulario.agregar_fila(caja, None, self.txt_resultado)
         if resultado.aguantaron is None or resultado.aguanta_tal_cual:
@@ -160,6 +161,8 @@ class DialogoResultadoPrueba(wx.Dialog):
         formulario.agregar_pie(caja, botones)
         formulario.ajustar_tamano(self, panel, caja)
         paleta.pintar_ventana(self)
+        texto_a_medida.a_medida(self.txt_resultado, 2, 8)
+        texto_a_medida.acomodar_ventana(self)
         self.Centre()
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
         self.txt_resultado.SetFocus()

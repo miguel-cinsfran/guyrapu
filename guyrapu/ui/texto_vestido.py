@@ -80,11 +80,37 @@ def _color(rol):
     return getattr(tema._T, rol)
 
 
-def _atributo(pixeles, negrita, color):
+_PIXELES_PRINCIPAL = 24
+_PIXELES_TEXTO = 16
+
+
+def _atributo(fuente, color):
     atributo = wx.TextAttr()
-    atributo.SetFont(letra.fuente(pixeles, negrita))
+    atributo.SetFont(fuente)
     atributo.SetTextColour(color)
     return atributo
+
+
+def _particion_estado(texto):
+    return texto_de_cuadro.partir(texto or "")
+
+
+def _fuentes_estado():
+    return (letra.fuente(_PIXELES_PRINCIPAL, True),
+            letra.fuente(_PIXELES_TEXTO, False))
+
+
+def tramos_de_estado(texto):
+    """Los tramos del estado con la letra de cada uno."""
+    principal, resto = _particion_estado(texto)
+    fuente_principal, fuente_resto = _fuentes_estado()
+    if principal and resto:
+        return [(principal, fuente_principal), (resto, fuente_resto)]
+    if principal:
+        return [(principal, fuente_principal)]
+    if resto:
+        return [(resto, fuente_resto)]
+    return [("", fuente_resto)]
 
 
 def _al_principio(control):
@@ -111,7 +137,8 @@ def _parrafo_de_novedades(control):
 
 def estado(control, texto) -> None:
     """La primera frase en 24 negrita y el resto debajo en 16 con `dim`."""
-    principal, resto = texto_de_cuadro.partir(texto or "")
+    principal, resto = _particion_estado(texto)
+    fuente_principal, fuente_resto = _fuentes_estado()
     if principal and resto:
         visible = principal + "\n" + resto
     else:
@@ -119,10 +146,11 @@ def estado(control, texto) -> None:
     control.SetValue(visible)
     if visible:
         control.SetStyle(
-            0, len(visible), _atributo(16, False, _color("dim")))
+            0, len(visible), _atributo(fuente_resto, _color("dim")))
         if principal:
             control.SetStyle(
-                0, len(principal), _atributo(24, True, _color("text")))
+                0, len(principal),
+                _atributo(fuente_principal, _color("text")))
     _al_principio(control)
 
 
@@ -132,6 +160,7 @@ def novedades(control, texto) -> None:
     control.SetValue(visible)
     if visible:
         control.SetStyle(
-            0, len(visible), _atributo(16, False, _color("text")))
+            0, len(visible),
+            _atributo(letra.fuente(_PIXELES_TEXTO), _color("text")))
         _parrafo_de_novedades(control)
     _al_principio(control)

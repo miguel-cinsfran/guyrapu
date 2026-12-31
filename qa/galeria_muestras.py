@@ -144,6 +144,14 @@ def _principal(datos, con_chat=False):
     return frame
 
 
+def _medio_imagen(datos):
+    from guyrapu.ui import medio_cuadro
+
+    return medio_cuadro.DialogoMedio(None, {
+        "nombre": "Logo", "descripcion": "El logo del canal",
+        "tipo": "imagen", "archivo": "logo.png", "duracion": 0})
+
+
 def _preferencias(datos):
     from guyrapu.ai import catalogo
     from guyrapu.core import config
@@ -342,6 +350,7 @@ _registrar("principal_desconectada", "VentanaPrincipal", "desconectada",
 _registrar("principal_con_chat", "VentanaPrincipal", "con_chat",
            lambda datos: _principal(datos, con_chat=True))
 _registrar("preferencias", "PreferenciasDialog", "con_datos", _preferencias)
+_registrar("medio_imagen", "DialogoMedio", "con_imagen", _medio_imagen)
 _registrar("interaccion", "VentanaInteraccion", "con_datos", _interaccion)
 MUESTRAS.extend(MUESTRAS_MUSICA)
 _registrar("obs", "VentanaObs", "sin_obs", _obs)

@@ -20,7 +20,7 @@ from guyrapu.ui import (preparar_equipo, preparar_obs, preparar_uso,
                         usos_de_perfiles)
 from tests.letras_acceso import ingles, letras_repetidas
 from tests.test_preparar_paso import BasePreparar, hasta_paso
-from tests.ventanas_prueba import destruir
+from tests.ventanas_prueba import destruir, rect_visible
 
 IDIOMAS = (("es", contextlib.nullcontext), ("en", ingles))
 FRASE_MICROFONO = (
@@ -171,6 +171,27 @@ class TestPasoEquipo(BaseEquipo):
                         posicion = texto.index(esperada)
                 finally:
                     destruir(ventana)
+
+    def test_p1_el_aviso_mide_de_uno_a_seis_renglones(self):
+        with mock.patch.object(
+                preparar_equipo.permiso_windows, "frase",
+                side_effect=lambda clave: "Aviso corto."
+                if clave == "microfono" else ""):
+            ventana = self._ventana()
+            try:
+                paso = self._al_equipo(ventana)
+                campo = paso.aviso
+                self.assertEqual(rect_visible(campo).height,
+                                 campo.FromDIP(36))
+                campo.SetValue(
+                    "\n".join(f"Línea {n}" for n in range(10)))
+                wx.Yield()
+                self.assertEqual(
+                    rect_visible(campo).height,
+                    6 * campo.GetCharHeight() + campo.FromDIP(4)
+                    + 2 * campo.FromDIP(7))
+            finally:
+                destruir(ventana)
 
     def test_ninguna_letra_de_acceso_choca_en_espaniol_y_en_ingles(self):
         for codigo, contexto in IDIOMAS:

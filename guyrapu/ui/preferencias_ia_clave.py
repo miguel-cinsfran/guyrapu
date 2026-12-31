@@ -17,7 +17,7 @@ from guyrapu.ai import claves
 from guyrapu.ai import opciones_ia
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import confirmar, formulario, tema
+from guyrapu.ui import confirmar, formulario, tema, texto_a_medida
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
@@ -57,9 +57,18 @@ class SeccionClaveIA:
         campo.Add(self.txt_clave, 0, wx.EXPAND)
         formulario.agregar_fila(sizer, etiqueta, campo)
         self._crear_botones(panel, sizer, agregar_botones)
+        texto_a_medida.a_medida(self.txt_estado, 1, 2)
+        if not getattr(self, "_mostrar_enlazado", False):
+            self._mostrar_enlazado = True
+            panel.Bind(wx.EVT_SHOW, self._al_mostrar_panel)
         self.actualizar()
         _tc(self.txt_estado)
         _tc(self.txt_clave)
+
+    def _al_mostrar_panel(self, evento):
+        evento.Skip()
+        if evento.IsShown():
+            texto_a_medida.a_medida(self.txt_estado, 1, 2)
 
     def _crear_botones(self, panel, sizer, agregar_botones=True):
         self.btn_guardar = wx.Button(

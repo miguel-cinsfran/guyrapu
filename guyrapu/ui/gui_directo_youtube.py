@@ -18,7 +18,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import obs_prevuelo
 from guyrapu.ui import (
     ayuda_manual, boton_motivo, formulario, miniatura_directo, paleta,
-    tecla_escape)
+    tecla_escape, texto_a_medida)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.espera_sonora import EsperaSonora
@@ -102,7 +102,20 @@ class DialogoDirectoYoutube(wx.Dialog):
         else:
             self.btn_crear.SetDefault()
             self.txt_titulo.SetFocus()
+        self._pintar_y_medir(zona, pie)
+
+    def _pintar_y_medir(self, zona, pie):
+        seleccion = self.txt_titulo.GetSelection()
+        cursor = self.txt_titulo.GetInsertionPoint()
         paleta.pintar_ventana(self)
+        if getattr(self, "txt_revision", None) is not None:
+            texto_a_medida.a_medida(self.txt_revision, 1, 4)
+            zona.Layout()
+            self._reajustar_tamano(zona, pie)
+        if self.txt_titulo.GetSelection() != seleccion:
+            self.txt_titulo.SetSelection(*seleccion)
+        if self.txt_titulo.GetInsertionPoint() != cursor:
+            self.txt_titulo.SetInsertionPoint(cursor)
 
     def _crear_pie(self, vs):
         self.btn_crear = wx.Button(self, wx.ID_OK, _("&Transmitir"),
@@ -118,9 +131,12 @@ class DialogoDirectoYoutube(wx.Dialog):
     def _ajustar_tamano(self, vs, zona, pie):
         self.SetSizer(vs)
         self.Fit()
+        self._reajustar_tamano(zona, pie)
+
+    def _reajustar_tamano(self, zona, pie):
         ancho = max(formulario.ANCHO_MINIMO, self.GetSize().width)
         delta = self.GetSize().height - self.GetClientSize().height
-        alto_contenido = zona.GetSizer().GetMinSize().height
+        alto_contenido = zona.GetSizer().CalcMin().height
         alto_pie = pie.GetMinSize().height + formulario.MARGEN
         try:
             indice = wx.Display.GetFromWindow(self)
@@ -253,8 +269,6 @@ class DialogoDirectoYoutube(wx.Dialog):
             zona, value=texto_revision,
             style=wx.TE_MULTILINE | wx.TE_READONLY,
             name=_("Revisión de OBS"))
-        self.txt_revision.SetMinSize(
-            (-1, 3 * self.txt_revision.GetCharHeight() + 12))
         nombre_accesible(self.txt_revision, _("Revisión de OBS"))
         formulario.agregar_fila(contenido, rotulo_revision, self.txt_revision)
 

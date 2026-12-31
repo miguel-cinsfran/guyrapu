@@ -65,6 +65,26 @@ class TestDialogoPruebaEquipo(BaseCuadro):
         self.assertLess(rect_visible(cuadro.txt_detalle).y,
                         cuadro.btn_empezar.GetPosition().y)
 
+    def test_p1_el_detalle_y_el_resultado_miden_de_dos_a_ocho_renglones(self):
+        cuadro = self._mostrar(dialogo_prueba_equipo.DialogoPruebaEquipo(
+            None, "Casa", _ajustes(), 48))
+        self._comprobar_renglones(cuadro.txt_detalle)
+        resultado = _resultado(_ajustes())
+        terminado = self._mostrar(
+            dialogo_prueba_equipo.DialogoResultadoPrueba(None, resultado))
+        self._comprobar_renglones(terminado.txt_resultado)
+
+    def _comprobar_renglones(self, campo):
+        self.assertTrue(campo.GetWindowStyle() & wx.TE_READONLY)
+        aire = campo.FromDIP(4) + 2 * campo.FromDIP(7)
+        char = campo.GetCharHeight()
+        campo.SetValue("Corto.")
+        wx.Yield()
+        self.assertEqual(rect_visible(campo).height, 2 * char + aire)
+        campo.SetValue("\n".join(f"Línea {n}" for n in range(20)))
+        wx.Yield()
+        self.assertEqual(rect_visible(campo).height, 8 * char + aire)
+
 
 class TestCasillaVertical(BaseCuadro):
 

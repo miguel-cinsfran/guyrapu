@@ -17,7 +17,7 @@ from guyrapu.ui import escena_fondo, escena_fondo_dialogo
 from guyrapu.ui import espera_sonora, ventana_espera
 from guyrapu.ui.ventana_espera import VentanaEspera
 from tests.letras_acceso import letras_repetidas
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 TODO = ("background_removal", "chroma_key_filter",
         "nv_greenscreen_filter", "nv_background_blur_filter")
@@ -130,9 +130,36 @@ class TestFondoCamaraDialog(unittest.TestCase):
         self.assertFalse(estilo & wx.TE_DONTWRAP)
         self.assertTrue(estilo & wx.TE_MULTILINE)
         self.assertTrue(estilo & wx.TE_NO_VSCROLL)
-        self.assertGreaterEqual(
-            dialogo.txt_archivo.GetSize().height,
-            2 * dialogo.txt_archivo.GetCharHeight())
+        self.assertEqual(
+            rect_visible(dialogo.txt_archivo).height,
+            dialogo.txt_archivo.FromDIP(36))
+
+    def test_p1_el_archivo_y_la_comprobacion_miden_de_uno_a_dos_renglones(
+            self):
+        dialogo = self._abrir()
+        self._elegir_modo(dialogo, "Imagen")
+        archivo = dialogo.txt_archivo
+        comprobacion = dialogo.txt_comprobacion
+        self.assertEqual(rect_visible(comprobacion).height,
+                         comprobacion.FromDIP(36))
+        comprobacion.SetValue(
+            "\n".join(f"Línea {n}" for n in range(10)))
+        wx.Yield()
+        self.assertEqual(
+            rect_visible(comprobacion).height,
+            2 * comprobacion.GetCharHeight() + comprobacion.FromDIP(4)
+            + 2 * comprobacion.FromDIP(7))
+        comprobacion.SetValue("Corto.")
+        wx.Yield()
+        self.assertEqual(rect_visible(comprobacion).height,
+                         comprobacion.FromDIP(36))
+        archivo.SetValue(
+            "C:/una/ruta/muy/larga/que/se/parte\nsegunda línea")
+        wx.Yield()
+        self.assertEqual(
+            rect_visible(archivo).height,
+            2 * archivo.GetCharHeight() + archivo.FromDIP(4)
+            + 2 * archivo.FromDIP(7))
 
     def test_aceptar_imagen_sin_archivo_dice_que_falta_y_no_cierra(self):
         dialogo = self._abrir()

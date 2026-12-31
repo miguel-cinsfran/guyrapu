@@ -17552,18 +17552,6 @@ msgstr "&Description:"
 msgid "Describir &imagen"
 msgstr "Describe &image"
 
-#: guyrapu/ui/medio_cuadro.py
-msgid "D&uración:"
-msgstr "D&uration:"
-
-#: guyrapu/ui/medio_cuadro.py
-msgid "No se aplica"
-msgstr "Not applicable"
-
-#: guyrapu/ui/medio_cuadro.py
-msgid "Duración desconocida"
-msgstr "Unknown duration"
-
 #. Traductores: título de la espera mientras la IA propone la descripción.
 #: guyrapu/ui/medio_descripcion_ia.py
 msgid "Describir imagen"
@@ -23688,4 +23676,15 @@ msgstr ""
 #: guyrapu/capture/redaccion.py
 msgid "Cargando comentarios…"
 msgstr "Loading comments…"
+
+#: guyrapu/ui/medio_cuadro.py
+msgid "&Tipo y duración:"
+msgstr "&Type and duration:"
+
+#. Traductores: tipo y duración de un medio; {tipo} y {duracion}
+#. son sus textos en palabras.
+#: guyrapu/ui/medio_cuadro.py
+#, python-brace-format
+msgid "{tipo}, {duracion}"
+msgstr "{tipo}, {duracion}"
 

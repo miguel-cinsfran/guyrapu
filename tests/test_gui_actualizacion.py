@@ -19,6 +19,7 @@ except Exception:
 from guyrapu.ui import espera_sonora
 from guyrapu.ui import gui_actualizacion as actualizacion
 from guyrapu.ui import formulario, tema
+from guyrapu.ui.skin import campos
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
@@ -321,6 +322,8 @@ class TestDisenioComun(unittest.TestCase):
         ancho, alto = cuadro.GetSize()
         self.assertGreaterEqual(ancho, formulario.ANCHO_MINIMO)
         self.assertLessEqual(alto, formulario.ALTO_MAXIMO)
+        cuadro.progreso(42)
+        cuadro.Layout()
         self.assertLess(rect_visible(cuadro.txt_estado).y,
                         cuadro.gauge.GetPosition().y)
         cuadro.ofrecer_accion("&Descargar", lambda: None)
@@ -386,32 +389,48 @@ class TestAcabado(unittest.TestCase):
         wx.Yield()
         self.assertEqual(cuadro.GetClientSize(), wx.Size(860, 560))
 
-    def test_p2_la_barra_se_ve_solo_con_avance_parcial_y_no_corre_nada(self):
+    def test_p5_la_barra_se_ve_solo_con_avance_parcial_y_toma_lugar_de_novedades(
+            self):
         dialogo = self._dialogo()
-        dialogo.notas("Una novedad.")
+        dialogo.notas("Una novedad." * 20)
         dialogo.ofrecer_accion("&Descargar e instalar", lambda: None)
         self._mostrar(dialogo)
         self.assertFalse(dialogo.gauge.IsShown())
         tamano = dialogo.GetSize()
-        quietos = (dialogo.txt_estado, dialogo.txt_notas,
-                   dialogo.btn_accion, dialogo.btn_cerrar)
-        posiciones = [control.GetPosition() for control in quietos]
+        estado = rect_visible(dialogo.txt_estado)
+        notas_y = dialogo.txt_notas.GetPosition().y
+        notas_alto = dialogo.txt_notas.GetSize().height
+        botones = (dialogo.btn_accion, dialogo.btn_cerrar)
+        botones_y = [boton.GetPosition() for boton in botones]
+        self.assertLessEqual(
+            notas_y - (estado.y + estado.height),
+            formulario.ENTRE_CASILLAS + formulario.CONTROL_A_ETIQUETA
+            + dialogo.txt_notas.FromDIP(campos.MARGEN_Y))
 
         dialogo.progreso(42)
         dialogo.Layout()
         wx.Yield()
         self.assertTrue(dialogo.gauge.IsShown())
         self.assertEqual(dialogo.GetSize(), tamano)
-        self.assertEqual(
-            [control.GetPosition() for control in quietos], posiciones)
+        estado = rect_visible(dialogo.txt_estado)
+        self.assertGreaterEqual(
+            dialogo.gauge.GetPosition().y, estado.y + estado.height)
+        self.assertGreaterEqual(
+            dialogo.txt_notas.GetPosition().y,
+            dialogo.gauge.GetPosition().y
+            + dialogo.gauge.GetSize().height)
+        self.assertGreater(dialogo.txt_notas.GetPosition().y, notas_y)
+        self.assertLess(dialogo.txt_notas.GetSize().height, notas_alto)
+        self.assertEqual([boton.GetPosition() for boton in botones],
+                         botones_y)
 
         dialogo.progreso(100)
         dialogo.Layout()
         wx.Yield()
         self.assertFalse(dialogo.gauge.IsShown())
         self.assertEqual(dialogo.GetSize(), tamano)
-        self.assertEqual(
-            [control.GetPosition() for control in quietos], posiciones)
+        self.assertEqual([boton.GetPosition() for boton in botones],
+                         botones_y)
 
         dialogo.progreso(0)
         dialogo.Layout()
@@ -428,8 +447,8 @@ class TestAcabado(unittest.TestCase):
         dialogo.Layout()
         wx.Yield()
         self.assertTrue(dialogo.gauge.IsShown())
-        self.assertEqual(
-            [control.GetPosition() for control in quietos], posiciones)
+        self.assertEqual([boton.GetPosition() for boton in botones],
+                         botones_y)
 
     def test_p3_novedades_sin_borde_ocupan_el_lugar_y_siguen_a_la_vista(self):
         dialogo = self._dialogo()
@@ -452,9 +471,6 @@ class TestAcabado(unittest.TestCase):
         self.assertEqual(esperado.count("\n"), 5)
         self.assertTrue(getattr(dialogo.txt_notas, "_sin_borde", False))
         self.assertTrue(getattr(dialogo.txt_estado, "_sin_borde", False))
-        self.assertEqual(
-            dialogo.txt_estado.GetPosition().x,
-            dialogo.gauge.GetPosition().x)
         alto = dialogo.txt_notas.GetSize().height
         self.assertGreater(alto, 3 * dialogo.txt_notas.GetCharHeight())
         self.assertLess(
@@ -466,10 +482,86 @@ class TestAcabado(unittest.TestCase):
         dialogo.avance("Descargando la versión 1.2.3: 42 por ciento")
         dialogo.Layout()
         wx.Yield()
+        self.assertEqual(
+            dialogo.txt_estado.GetPosition().x,
+            dialogo.gauge.GetPosition().x)
         self.assertTrue(dialogo.txt_notas.IsShown())
         self.assertEqual(dialogo.txt_notas.GetValue(), esperado)
-        self.assertEqual(dialogo.txt_notas.GetSize().height, alto)
+        self.assertLess(dialogo.txt_notas.GetSize().height, alto)
         self.assertEqual(self._fuera_del_panel(dialogo), [])
+
+    def _abajo_del_ultimo_renglon(self, dialogo):
+        campo = dialogo.txt_estado
+        valor = campo.GetValue()
+        self.assertTrue(valor)
+        posicion = campo.PositionToCoords(len(valor) - 1)
+        atributo = wx.TextAttr()
+        self.assertTrue(campo.GetStyle(len(valor) - 1, atributo))
+        dc = wx.ClientDC(campo)
+        dc.SetFont(atributo.GetFont())
+        alto = dc.GetCharHeight()
+        del dc
+        return posicion.y + alto
+
+    def test_r1_el_ultimo_renglon_del_estado_entra_entero(self):
+        version = ("Hay una versión nueva, la 1.2.3. La instalada es la "
+                   "1.1.0. La descarga pesa 12 MB.")
+        descarga = "Descargando la versión 1.2.3: 42 por ciento."
+        dos_lineas = ("Hay una versión nueva con un texto bastante largo que "
+                      "ocupa dos renglones en el estado. La instalada es la "
+                      "1.1.0.")
+        textos = (version, descarga, dos_lineas)
+        dialogo = self._dialogo()
+        dialogo.avance(version)
+        self._mostrar(dialogo)
+        self.assertLessEqual(
+            self._abajo_del_ultimo_renglon(dialogo),
+            dialogo.txt_estado.GetClientSize().height)
+        for angosto in (False, True):
+            if angosto:
+                ancho, alto = dialogo.GetClientSize()
+                dialogo.SetClientSize((max(620, ancho - 100), alto))
+                dialogo.Layout()
+                wx.Yield()
+            for texto in textos:
+                for barra in (False, True):
+                    dialogo.progreso(42 if barra else 100)
+                    dialogo.avance(texto)
+                    dialogo.Layout()
+                    wx.Yield()
+                    self.assertEqual(dialogo.gauge.IsShown(), barra)
+                    self.assertLessEqual(
+                        self._abajo_del_ultimo_renglon(dialogo),
+                        dialogo.txt_estado.GetClientSize().height,
+                        (angosto, barra))
+
+    def test_el_estado_mide_de_uno_a_cuatro_renglones(self):
+        from guyrapu.ui.skin import letra
+
+        dialogo = self._dialogo()
+        self._mostrar(dialogo)
+        campo = dialogo.txt_estado
+        dc = wx.ClientDC(campo)
+        dc.SetFont(letra.fuente(24, True))
+        alto_24 = dc.GetCharHeight()
+        dc.SetFont(letra.fuente(16, False))
+        alto_16 = dc.GetCharHeight()
+        del dc
+        aire = campo.FromDIP(4) + 2 * campo.FromDIP(7)
+        dialogo.avance("Una línea.")
+        dialogo.Layout()
+        wx.Yield()
+        self.assertEqual(rect_visible(campo).height, alto_24 + aire)
+        dialogo.avance("uno\ndos\ntres")
+        dialogo.Layout()
+        wx.Yield()
+        self.assertEqual(rect_visible(campo).height,
+                         alto_24 + 2 * alto_16 + aire)
+        dialogo.avance("\n".join(f"Línea {n}" for n in range(20)))
+        dialogo.Layout()
+        wx.Yield()
+        self.assertEqual(rect_visible(campo).height,
+                         alto_24 + 3 * alto_16 + aire)
 
     def test_traer_al_frente_enfoca_accion_si_se_ve_y_sino_cerrar(self):
         dialogo = self._dialogo()

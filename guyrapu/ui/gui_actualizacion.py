@@ -17,7 +17,8 @@ from guyrapu.core import diagnostico
 from guyrapu.core.actualizacion import notas_legibles
 from guyrapu.core.idioma import _
 from guyrapu.core.version_legible import version_legible as _v
-from guyrapu.ui import formulario, paleta, preparar_pasos, tema, texto_vestido
+from guyrapu.ui import (formulario, paleta, preparar_pasos, tema,
+                        texto_a_medida, texto_vestido)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.guy import estampa
@@ -104,6 +105,11 @@ class DialogoActualizacion(wx.Dialog):
         panel.Layout()
         self.Layout()
         paleta.pintar_ventana(self)
+        texto_a_medida.a_medida(
+            self.txt_estado, 1, 4,
+            tramos=texto_vestido.tramos_de_estado)
+        self.panel.Layout()
+        self.Layout()
         self.Centre()
         self.btn_cerrar.Bind(wx.EVT_BUTTON, self._al_cerrar)
         self.Bind(wx.EVT_CLOSE, self._al_cerrar)
@@ -119,8 +125,7 @@ class DialogoActualizacion(wx.Dialog):
                    | wx.TE_RICH2),
             # Traductores: nombre del cuadro de estado.
             name=_("Estado"))
-        self.txt_estado.SetMinSize(
-            (380, 4 * self.txt_estado.GetCharHeight() + 12))
+        self.txt_estado.SetMinSize((380, -1))
         setattr(self.txt_estado, campos.MARCA_SIN_BORDE, True)
         # Traductores: nombre del cuadro de estado.
         nombre_accesible(self.txt_estado, _("Estado"))
@@ -131,8 +136,7 @@ class DialogoActualizacion(wx.Dialog):
         self.gauge = wx.Gauge(panel, range=100, name=_("Progreso"))
         # Traductores: nombre de la barra de progreso.
         nombre_accesible(self.gauge, _("Progreso"))
-        vs.Add(self.gauge, 0,
-               wx.EXPAND | wx.LEFT | wx.RIGHT | wx.RESERVE_SPACE_EVEN_IF_HIDDEN,
+        vs.Add(self.gauge, 0, wx.EXPAND | wx.LEFT | wx.RIGHT,
                campos.MARGEN_X)
         self.gauge.Hide()
         self._espera = EsperaSonora(self)

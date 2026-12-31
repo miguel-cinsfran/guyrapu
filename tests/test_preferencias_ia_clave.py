@@ -49,6 +49,33 @@ class TestPseudoClaveIA(unittest.TestCase):
 
         self.assertEqual([], sin_marcar)
 
+    def test_el_estado_de_la_clave_mide_de_uno_a_dos_renglones(self):
+        proveedor = SimpleNamespace(id="gemini", nombre="Gemini")
+        clave = "AIza" + "a" * 35
+        with mock.patch.object(preferencias_ia_clave.claves, "leer",
+                               return_value=clave):
+            marco = wx.Frame(None)
+            self.addCleanup(destruir, marco)
+            panel = wx.Panel(marco)
+            sizer = wx.BoxSizer(wx.VERTICAL)
+            seccion = SeccionClaveIA(lambda: proveedor, lambda: None)
+            seccion.construir(panel, sizer)
+            panel.SetSizer(sizer)
+            panel.SetSize((440, 300))
+            panel.Layout()
+            paleta.pintar_ventana(panel)
+            panel.Layout()
+            wx.Yield()
+            campo = seccion.txt_estado
+            self.assertEqual(rect_visible(campo).height,
+                             campo.FromDIP(36))
+            campo.SetValue("\n".join(f"Línea {n}" for n in range(10)))
+            wx.Yield()
+            self.assertEqual(
+                rect_visible(campo).height,
+                2 * campo.GetCharHeight() + campo.FromDIP(4)
+                + 2 * campo.FromDIP(7))
+
     def test_la_clave_esta_a_cuatro_pixeles_de_su_rotulo(self):
         proveedor = SimpleNamespace(id="gemini", nombre="Gemini")
         clave = "AIza" + "a" * 35

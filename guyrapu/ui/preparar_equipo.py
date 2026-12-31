@@ -9,7 +9,8 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import dispositivo_windows, permiso_windows
-from guyrapu.ui import formulario, prueba_microfono_windows, usos_de_perfiles
+from guyrapu.ui import (formulario, prueba_microfono_windows,
+                        texto_a_medida, usos_de_perfiles)
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preparar_paso import Paso
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
@@ -25,7 +26,6 @@ FRASE = N_(
 MICROFONO = N_("Usar el &micrófono")
 MICROFONO_NOMBRE = N_("Usar el &micrófono: {nombre}")
 CAMARA = N_("Agregar la &cámara")
-RENGLONES_POR_AVISO = 3
 
 
 class PasoEquipo(Paso):
@@ -86,6 +86,10 @@ class PasoEquipo(Paso):
         if self._prueba_microfono is not None:
             self._prueba_microfono.empezar()
 
+    def refrescar(self) -> None:
+        if self.aviso is not None:
+            texto_a_medida.a_medida(self.aviso, 1, 6)
+
     def cortar(self) -> None:
         if self._prueba_microfono is not None:
             self._prueba_microfono.cortar()
@@ -106,10 +110,8 @@ class PasoEquipo(Paso):
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL,
             name=self.estado)
         nombre_accesible(self.aviso, self.estado)
-        renglones = RENGLONES_POR_AVISO * len(self._frases_aviso)
-        self.aviso.SetMinSize(
-            (-1, renglones * self.aviso.GetCharHeight() + 8))
         formulario.agregar_bloque(vs, self.aviso)
+        texto_a_medida.a_medida(self.aviso, 1, 6)
 
     def _pedir_nombre_microfono(self):
         diagnostico.crear_hilo(

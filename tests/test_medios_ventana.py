@@ -677,16 +677,14 @@ class TestCuadro(BaseVentana):
         cuadro = self._cuadro(_datos())
         self.assertEqual(cuadro.txt_nombre.GetValue(), "Risa")
         self.assertEqual(cuadro.txt_descripcion.GetValue(), "Una risa")
-        self.assertEqual(cuadro.txt_tipo.GetValue(), "sonido")
-        self.assertEqual(cuadro.txt_duracion.GetValue(), "3 segundos")
+        self.assertEqual(cuadro.txt_tipo.GetValue(), "Sonido, 3 segundos")
         self.assertTrue(cuadro.txt_tipo.GetWindowStyle() & wx.TE_READONLY)
-        self.assertTrue(cuadro.txt_duracion.GetWindowStyle() & wx.TE_READONLY)
+        self.assertFalse(hasattr(cuadro, "txt_duracion"))
 
     def test_una_imagen_no_lleva_duracion(self):
         cuadro = self._cuadro(_datos(tipo="imagen", archivo="logo.png",
                                      duracion=0))
-        self.assertEqual(cuadro.txt_tipo.GetValue(), "imagen")
-        self.assertEqual(cuadro.txt_duracion.GetValue(), "No se aplica")
+        self.assertEqual(cuadro.txt_tipo.GetValue(), "Imagen")
         self.assertIsNone(cuadro.aviso)
 
     def test_las_letras_de_acceso_no_se_repiten_en_el_cuadro(self):

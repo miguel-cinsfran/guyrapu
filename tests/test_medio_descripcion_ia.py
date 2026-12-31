@@ -199,7 +199,7 @@ class TestCuadro(BaseVentana):
         for tipo in ("sonido", "video"):
             with self.subTest(tipo=tipo):
                 cuadro = self._cuadro(tipo=tipo, archivo="risa.wav")
-                self.assertTrue(cuadro.btn_describir.IsEnabled())
+                self.assertIsNone(cuadro.btn_describir)
                 with mock.patch.object(modulo, "pedir") as pedir, \
                         mock.patch.object(medio_cuadro, "anunciar") as decir:
                     cuadro._describir(None)

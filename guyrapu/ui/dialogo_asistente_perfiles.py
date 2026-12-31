@@ -16,7 +16,8 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import asistente_perfiles
 from guyrapu.restream import transmitir
-from guyrapu.ui import agregar_equipo, formulario, paleta, tecla_escape, tema
+from guyrapu.ui import (agregar_equipo, formulario, paleta,
+                        tecla_escape, tema, texto_a_medida)
 from guyrapu.ui import usos_de_perfiles
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
@@ -52,6 +53,8 @@ class DialogoAsistentePerfiles(wx.Dialog):
                          name="DialogoAsistentePerfiles")
         self._crear_controles()
         paleta.pintar_ventana(self)
+        texto_a_medida.a_medida(self.txt_explicacion, 2, 8)
+        texto_a_medida.acomodar_ventana(self)
         self.Centre()
 
     def _crear_controles(self):
@@ -62,7 +65,6 @@ class DialogoAsistentePerfiles(wx.Dialog):
             name=nombre_de_etiqueta(_("Cómo funciona")))
         nombre_accesible(self.txt_explicacion, self.txt_explicacion.GetName())
         self.txt_explicacion.SetValue(_(EXPLICACION))
-        self.txt_explicacion.SetMinSize((-1, 90))
         formulario.agregar_fila(caja, None, self.txt_explicacion)
         self._usos = usos_de_perfiles.UsosDePerfiles(panel)
         self.casillas = self._usos.casillas
@@ -116,7 +118,6 @@ class DialogoResumenAsistente(wx.Dialog):
             panel, style=_PROPIEDADES_TEXTO,
             name=_("Resumen de la preparación"))
         nombre_accesible(self.txt_resumen, _("Resumen de la preparación"))
-        self.txt_resumen.SetMinSize((-1, 160))
         self.txt_resumen.SetValue(texto)
         formulario.agregar_fila(caja, None, self.txt_resumen)
         self.btn_cerrar = _boton(panel, _("&Cerrar"), self._cerrar)
@@ -124,6 +125,8 @@ class DialogoResumenAsistente(wx.Dialog):
         formulario.agregar_pie(caja, [self.btn_cerrar])
         formulario.ajustar_tamano(self, panel, caja)
         paleta.pintar_ventana(self)
+        texto_a_medida.a_medida(self.txt_resumen, 2, 8)
+        texto_a_medida.acomodar_ventana(self)
         self.Centre()
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
         self.txt_resumen.SetFocus()

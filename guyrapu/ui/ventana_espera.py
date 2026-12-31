@@ -14,7 +14,7 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
-from guyrapu.ui import formulario, paleta
+from guyrapu.ui import formulario, paleta, texto_a_medida
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
@@ -37,6 +37,10 @@ class VentanaEspera(wx.Dialog):
         self._btn_usar = None
         self._crear_controles(titulo, texto_inicial)
         paleta.pintar_ventana(self)
+        texto_a_medida.a_medida(self.txt_estado, 2, 8)
+        self.txt_estado._piso_alto = self.txt_estado.GetMinSize().height
+        self.txt_estado._al_cambiar_alto = self._al_cambiar_alto_estado
+        self._acomodar_alto()
         self._espera = EsperaSonora(self)
         self.Bind(wx.EVT_CLOSE, self._al_cerrar)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
@@ -47,7 +51,6 @@ class VentanaEspera(wx.Dialog):
         self.txt_estado = wx.TextCtrl(
             self._panel, style=_PROPIEDADES_TEXTO, name=titulo)
         nombre_accesible(self.txt_estado, titulo)
-        self.txt_estado.SetMinSize((-1, 100))
         self.txt_estado.SetValue(texto_inicial)
         if self._al_usar is not None:
             self._btn_usar = self._crear_boton_usar()
@@ -57,6 +60,28 @@ class VentanaEspera(wx.Dialog):
         self._armar()
         self.Centre()
         self.txt_estado.SetFocus()
+
+    def _al_cambiar_alto_estado(self, _alto):
+        self._acomodar_alto(solo_crecer=True)
+
+    def _acomodar_alto(self, solo_crecer=False):
+        sizer = self.GetSizer()
+        if sizer is None:
+            return
+        ancho_min, alto_min = sizer.CalcMin()
+        borde = self.GetSize().height - self.GetClientSize().height
+        alto = min(alto_min, formulario.ALTO_MAXIMO - max(0, borde))
+        actual = self.GetClientSize()
+        if solo_crecer:
+            if alto <= actual.height:
+                return
+            ancho = actual.width
+        else:
+            ancho = max(formulario.ANCHO_MINIMO, ancho_min)
+        if (ancho, alto) != (actual.width, actual.height):
+            self.SetClientSize((ancho, alto))
+        self._panel.Layout()
+        self.Layout()
 
     def _armar(self):
         for sizer in (self._panel.GetSizer(), self.GetSizer()):
