@@ -276,7 +276,8 @@ class TestEntradasDelCatalogo(unittest.TestCase):
             vistas.add(clave)
 
 
-class TestPreferenciasBuscarDialogo(unittest.TestCase):
+class _ConPreferenciasDePrueba(unittest.TestCase):
+    """Preferencias abiertas sin voces, claves ni hilos reales."""
 
     @classmethod
     def setUpClass(cls):
@@ -304,7 +305,7 @@ class TestPreferenciasBuscarDialogo(unittest.TestCase):
         ]
         for parche in cls.parches:
             parche.start()
-        cls.addClassCleanup(lambda: [p.stop() for p in reversed(cls.parches)])
+            cls.addClassCleanup(parche.stop)
         cls.configuracion = {
             "motor": "elevenlabs", "voz": "Voz", "guy_mostrar": True,
             "guy_ambiente": True, "mcp_activo": True, "mcp_solo_mirar": False,
@@ -313,6 +314,14 @@ class TestPreferenciasBuscarDialogo(unittest.TestCase):
         cls.dialogo = gui_preferencias.PreferenciasDialog(
             None, dict(cls.configuracion), perezosa=True)
         cls.addClassCleanup(destruir, cls.dialogo)
+
+    @classmethod
+    def tearDownClass(cls):
+        del cls.temporal, cls.ruta, cls.parche_rutas, cls.parches
+        del cls.configuracion, cls.dialogo
+
+
+class TestPreferenciasBuscarDialogo(_ConPreferenciasDePrueba):
 
     def test_nombres_y_foco_inicial_del_boton_y_preferencias(self):
         dialogo = gui_preferencias.PreferenciasDialog(
@@ -419,43 +428,7 @@ class TestPreferenciasBuscarDialogo(unittest.TestCase):
         self.assertEqual(foco.GetName(), "Volumen de la voz")
 
 
-class TestRecorridoDelCatalogo(unittest.TestCase):
-
-    @classmethod
-    def setUpClass(cls):
-        app_de_prueba()
-        cls.temporal, cls.ruta = _temp_config()
-        cls.addClassCleanup(cls.temporal.cleanup)
-        cls.parche_rutas = redirigir_rutas(cls.ruta)
-        cls.parche_rutas.__enter__()
-        cls.addClassCleanup(cls.parche_rutas.__exit__, None, None, None)
-        cls.parches = [
-            mock.patch.object(motores, "listar_voces", return_value=[]),
-            mock.patch.object(reproductor_pcm, "listar_salidas", return_value=[]),
-            mock.patch.object(preferencias_ia_clave.claves, "leer",
-                              return_value=""),
-            mock.patch.object(
-                preferencias_ia.catalogo, "cargar",
-                return_value={"version": catalogo.VERSION, "fecha": None,
-                              "proveedores": {}}),
-            mock.patch.object(
-                diagnostico, "crear_hilo",
-                side_effect=lambda *_a, **_k: _HiloQueNoCorre()),
-            mock.patch.object(
-                preferencias_transmision, "_crear_hilo",
-                side_effect=lambda *_a, **_k: _HiloQueNoCorre()),
-        ]
-        for parche in cls.parches:
-            parche.start()
-        cls.addClassCleanup(lambda: [p.stop() for p in reversed(cls.parches)])
-        cls.dialogo = gui_preferencias.PreferenciasDialog(
-            None, {
-                "motor": "elevenlabs", "voz": "Voz", "guy_mostrar": True,
-                "guy_ambiente": True, "mcp_activo": True,
-                "mcp_solo_mirar": False, "mcp_fuentes_en_vivo": True,
-                "mcp_avisos": "sonido",
-            }, perezosa=True)
-        cls.addClassCleanup(destruir, cls.dialogo)
+class TestRecorridoDelCatalogo(_ConPreferenciasDePrueba):
 
     @staticmethod
     def _foco_en(control) -> bool:
