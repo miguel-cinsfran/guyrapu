@@ -10,9 +10,9 @@ from unittest import mock
 import wx
 
 from guyrapu.ui import acomodo_principal, boton_motivo, paleta, tema
-from guyrapu.ui.deslizador import deslizador_accesible
+from guyrapu.ui.deslizador import deslizador_accesible, deslizador_banda
 from guyrapu.ui.skin import (
-    filas, iconos_fila, letra, lienzo, paginas, tablas, vestir)
+    barras, filas, iconos_fila, letra, lienzo, paginas, tablas, vestir)
 from guyrapu.ui.skin.filas import Fila
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -670,6 +670,55 @@ class TestDeslizadorConValor(unittest.TestCase):
                 self.assertIsNotNone(centro)
                 _pulsar(self.control, round(centro))
                 self.assertEqual(self.control.GetValue(), valor)
+
+
+class TestDeslizadorBanda(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.ventana = wx.Dialog(None, name="DialogoBandaDeslizador")
+        self.panel = wx.Panel(self.ventana, name="PanelBandaDeslizador")
+        self.panel.SetBackgroundColour(_T.rail)
+        self.control = deslizador_banda(
+            self.panel, minimo=0, maximo=100, inicial=60, paso=5,
+            nombre="Volumen de la música")
+        self.control.SetSize((self.control.FromDIP(104),
+                              self.control.FromDIP(30)))
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(self.control, 0)
+        self.panel.SetSizer(caja)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(self.panel, 1, wx.EXPAND)
+        self.ventana.SetSizer(marco)
+        self.ventana.SetSize((160, 80))
+        paleta.pintar_ventana(self.ventana)
+        self.ventana.ShowWithoutActivating()
+        self.ventana.Layout()
+        wx.Yield()
+        self.addCleanup(destruir, self.ventana)
+
+    def _imagen(self, foco=False):
+        with mock.patch.object(self.control, "HasFocus", return_value=foco):
+            return _capturar(self.control)
+
+    def test_p5_pinta_riel_avance_perilla_y_foco_sin_numero(self):
+        imagen = self._imagen()
+        self.assertTrue(_tiene_color(imagen, _T.rail_on))
+        avance = wx.Colour(barras.COLOR_BANDA)
+        self.assertTrue(_tiene_color(imagen, avance))
+        self.assertTrue(_tiene_color(imagen, _T.rail_t))
+        self.assertFalse(_tiene_color(imagen, _T.dim))
+        con_foco = self._imagen(foco=True)
+        self.assertNotEqual(imagen.GetData(), con_foco.GetData())
+        self.assertTrue(_tiene_color(con_foco, _T.rail_t))
+
+    def test_p5_no_pinta_el_valor_aunque_se_mueva(self):
+        antes = self._imagen()
+        self.control.SetValue(90)
+        wx.Yield()
+        despues = self._imagen()
+        self.assertNotEqual(antes.GetData(), despues.GetData())
+        self.assertFalse(_tiene_color(despues, _T.dim))
 
 
 def _tiene_color_en(imagen, rect, color, tolerancia=0):

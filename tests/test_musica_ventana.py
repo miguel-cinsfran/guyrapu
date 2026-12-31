@@ -6,6 +6,7 @@ Abren ventanas: quedan escritas para correrlas después. Toda ventana de primer 
 `tests/ventanas_prueba.destruir`.
 """
 
+import contextlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -67,7 +68,8 @@ class ControlFalso:
                  midiendo=False, datos_pregunta=None,
                  resultado_igualacion=None, pendientes_calculadas=(),
                  total_calculado=0, responder_pedidos=True,
-                 filtros_guardados=(False, "", "coleccion"), tiempo=0):
+                 filtros_guardados=(False, "", "coleccion"), tiempo=0,
+                 aleatorio=False, repetir="no", volumen=50):
         self._biblio = biblioteca
         self._carpeta_listas = carpeta_listas
         self._temas_listas = dict(temas_listas or {})
@@ -76,6 +78,16 @@ class ControlFalso:
         self.llamadas = []
         self.artista = False
         self.combos = {}
+        self._config = {
+            "musica_aleatorio": bool(aleatorio),
+            "musica_repetir": repetir,
+            "musica_volumen": volumen,
+        }
+        if estado is not None:
+            self._config["musica_aleatorio"] = bool(estado.aleatorio)
+            self._config["musica_repetir"] = estado.repetir
+            self._config["musica_volumen"] = estado.volumen
+        self._silenciada = False
         self._cola_visible = bool(cola_visible)
         self._filtros_guardados = tuple(filtros_guardados)
         self._progreso_sonoridad = None
@@ -121,6 +133,26 @@ class ControlFalso:
 
     def siguiente(self):
         self.llamadas.append(("siguiente",))
+
+    def alternar_aleatorio(self):
+        self.llamadas.append(("alternar_aleatorio",))
+        self._config["musica_aleatorio"] = not self._config["musica_aleatorio"]
+
+    def ciclar_repetir(self):
+        self.llamadas.append(("ciclar_repetir",))
+        siguiente = {"no": "todo", "todo": "tema", "tema": "no"}
+        self._config["musica_repetir"] = siguiente[
+            self._config["musica_repetir"]]
+
+    def fijar_volumen(self, valor):
+        self.llamadas.append(("fijar_volumen", valor))
+        self._config["musica_volumen"] = valor
+
+    def silenciada(self):
+        return self._silenciada
+
+    def texto_atajo(self, accion):
+        return ""
 
     def cola_actual(self):
         return self.cola
@@ -331,7 +363,7 @@ class TestVentanaMusica(unittest.TestCase):
         "test_mnemonicos_unicos_en_la_ventana",
         "test_colecciones_con_el_color_de_los_campos",
         "test_igualando_sin_flechas_de_desplazamiento",
-        "test_p7_abre_en_860_por_700_y_su_minimo_no_pasa_de_860",
+        "test_p7_abre_en_960_por_700_y_su_minimo_es_860_por_700",
         "test_la_cola_arranca_oculta_de_fabrica",
         "test_los_filtros_arrancan_ocultos_y_fuera_del_orden_de_tab",
         "test_p3_eliminar_de_esta_lista_esta_en_el_menu_con_su_motivo",
@@ -453,8 +485,8 @@ class TestVentanaMusica(unittest.TestCase):
             "Mostrar cola", "Cola de reproducción",
             "Igualación del volumen", "Abrir enlace",
             "Nueva lista", "Más acciones", "Cerrar",
-            "Canción anterior", "Reproducir o pausar",
-            "Siguiente canción"])
+            "Orden aleatorio: desactivado", "Canción anterior",
+            "Reproducir o pausar", "Siguiente canción", "Repetir: no"])
 
     def test_instala_busqueda_por_tecleo_en_las_tres_listas(self):
         control = ControlFalso(biblioteca=_biblioteca_de("Rock"))
@@ -483,8 +515,8 @@ class TestVentanaMusica(unittest.TestCase):
             "Canciones", "Ocultar cola", "Cola de reproducción",
             "Igualación del volumen", "Abrir enlace",
             "Nueva lista", "Más acciones", "Cerrar",
-            "Canción anterior", "Reproducir o pausar",
-            "Siguiente canción"])
+            "Orden aleatorio: desactivado", "Canción anterior",
+            "Reproducir o pausar", "Siguiente canción", "Repetir: no"])
 
     def test_mnemonicos_unicos_en_la_ventana(self):
         etiquetas = [
@@ -806,11 +838,122 @@ class TestVentanaMusica(unittest.TestCase):
                     self.assertNotEqual(
                         boton.GetBackgroundColour(), _T.primary)
 
-    def test_p7_abre_en_860_por_700_y_su_minimo_no_pasa_de_860(self):
+    def test_p7_abre_en_960_por_700_y_su_minimo_es_860_por_700(self):
+        area = wx.Display().GetClientArea()
         self.assertEqual(
             (self.ventana.GetSize().width, self.ventana.GetSize().height),
-            (860, 700))
-        self.assertLessEqual(self.ventana.GetMinSize().width, 860)
+            (min(self.ventana.FromDIP(960), area.width),
+             min(self.ventana.FromDIP(700), area.height)))
+        self.assertEqual(
+            (self.ventana.GetMinSize().width,
+             self.ventana.GetMinSize().height),
+            (min(self.ventana.FromDIP(860), area.width),
+             min(self.ventana.FromDIP(700), area.height)))
+        estilo = self.ventana.GetWindowStyle()
+        self.assertTrue(estilo & wx.RESIZE_BORDER)
+        self.assertTrue(estilo & wx.MAXIMIZE_BOX)
+
+    def _banda_dentro(self, banda, rect, grande):
+        return (rect.x >= grande.x and rect.y >= grande.y
+                and rect.x + rect.width <= grande.x + grande.width
+                and rect.y + rect.height <= grande.y + grande.height)
+
+    def _verificar_banda_sin_solapes(self, ventana):
+        banda = ventana.banda
+        controles = list(banda._botones()) + [banda.volumen]
+        grande = banda.GetClientRect()
+        rects = []
+        for control in controles:
+            rect = control.GetRect()
+            self.assertGreater(rect.width, 0, control.GetName())
+            self.assertGreater(rect.height, 0, control.GetName())
+            self.assertTrue(self._banda_dentro(banda, rect, grande),
+                            (control.GetName(), rect, grande))
+            rects.append(rect)
+        for indice, rect in enumerate(rects):
+            for otro in rects[indice + 1:]:
+                self.assertFalse(rect.Intersects(otro), (rect, otro))
+        panel = banda.volumen
+        slider = panel.deslizador
+        self.assertTrue(self._banda_dentro(
+            panel, slider.GetRect(), panel.GetClientRect()))
+        for texto in (banda._titular, banda._detalle):
+            if not texto.IsShown():
+                continue
+            rect = texto.GetRect()
+            self.assertTrue(self._banda_dentro(banda, rect, grande))
+            self.assertLessEqual(rect.GetRight(),
+                                 banda.btn_aleatorio.GetPosition().x)
+            for control in controles:
+                self.assertFalse(rect.Intersects(control.GetRect()),
+                                 (texto.GetName(), rect, control.GetRect()))
+        self.assertEqual(banda._titular.GetLabel(),
+                         banda._titular.GetName())
+        self.assertEqual(banda._detalle.GetLabel(),
+                         banda._detalle.GetName())
+
+    def test_p5_nada_se_superpone_ni_se_corta_en_el_minimo_960_y_maximizada(
+            self):
+        for codigo in ("es", "en"):
+            gestor = ingles() if codigo == "en" else None
+            if gestor is not None:
+                gestor.__enter__()
+            try:
+                estado = _estado("Rock")
+                control = ControlFalso(
+                    biblioteca=_biblioteca_de("Rock"), estado=estado)
+                ventana = self._abrir(control)
+                ventana.ShowWithoutActivating()
+                area = wx.Display().GetClientArea()
+                minimo = ventana.GetMinSize()
+                ventana.SetSize(minimo)
+                ventana.Layout()
+                wx.Yield()
+                self.assertEqual(ventana.GetSize(), minimo)
+                self._verificar_banda_sin_solapes(ventana)
+                tamano_960 = (
+                    min(ventana.FromDIP(960), area.width),
+                    min(ventana.FromDIP(700), area.height))
+                ventana.SetSize(tamano_960)
+                ventana.Layout()
+                wx.Yield()
+                self._verificar_banda_sin_solapes(ventana)
+                ventana.Maximize()
+                ventana.Layout()
+                wx.Yield()
+                self.assertTrue(ventana.IsMaximized())
+                self._verificar_banda_sin_solapes(ventana)
+            finally:
+                self._cancelar_ventana()
+                if gestor is not None:
+                    gestor.__exit__(None, None, None)
+
+    def test_p6_la_ventana_crece_sus_listas_al_agrandarla_y_maximizar(self):
+        ventana = self._abrir(ControlFalso(
+            biblioteca=_biblioteca_de("Rock", "Jazz"), cola_visible=True))
+        ventana.ShowWithoutActivating()
+        ventana.SetSize(ventana.GetMinSize())
+        ventana.Layout()
+        wx.Yield()
+        listas = (ventana.lb_colecciones, ventana.lb_temas, ventana.lb_cola)
+        antes = [(lista.GetSize().width, lista.GetSize().height)
+                 for lista in listas]
+        area = wx.Display().GetClientArea()
+        ventana.SetSize((
+            min(ventana.FromDIP(1200), area.width),
+            min(ventana.FromDIP(900), area.height)))
+        ventana.Layout()
+        wx.Yield()
+        despues = [(lista.GetSize().width, lista.GetSize().height)
+                   for lista in listas]
+        for antes_lista, despues_lista in zip(antes, despues):
+            self.assertTrue(
+                despues_lista[0] > antes_lista[0]
+                or despues_lista[1] > antes_lista[1],
+                (antes_lista, despues_lista))
+        ventana.Maximize()
+        wx.Yield()
+        self.assertTrue(ventana.IsMaximized())
 
     def test_p7_tres_partes_para_canciones_dos_para_cola_y_sin_separador(self):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock"),
@@ -2962,6 +3105,192 @@ class TestPseudoAnunciosVentana(unittest.TestCase):
         self.assertIn("Rock", capturados["mensaje"])
         self.assertTrue(capturados["titulo"].startswith("[¡"),
                         capturados["titulo"])
+
+
+@unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
+class TestBandaConControlReal(unittest.TestCase):
+    """La banda con la ventana real y `ControlMusica` con el motor doblado."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.datos = Path(self.tmp.name)
+        self.carpeta = self.datos / "musica"
+        self.carpeta.mkdir()
+        (self.carpeta / "a.mp3").write_bytes(b"audio")
+
+    @contextlib.contextmanager
+    def _real(self):
+        from tests.test_gui_musica import _entorno, _frame
+        from guyrapu.ui import musica_indice
+        from guyrapu.ui.gui_musica import ControlMusica
+        with contextlib.ExitStack() as pila:
+            env = pila.enter_context(_entorno())
+            pila.enter_context(mock.patch.object(
+                musica_indice, "VigiaCarpeta", mock.Mock()))
+            frame = _frame(musica_carpeta=str(self.carpeta),
+                           musica_preguntar_igualar=False)
+            control = ControlMusica(frame)
+            frame._musica = control
+            pila.callback(control.cerrar)
+            pila.callback(control.olvidar_ventana)
+            control.reproducir_temas(
+                [Tema(str(self.carpeta / "a.mp3"), "A")], en_orden=True)
+            env.anunciar.reset_mock()
+            ventana = musica_ventana.VentanaMusica(None, control)
+            pila.callback(destruir, ventana)
+            pila.callback(ventana._parar_igualando)
+            pila.callback(ventana._cancelar_temporizador)
+            control.registrar_ventana(ventana)
+            yield env, frame, control, ventana
+
+    def _comprobar_banda(self, ventana, aleatorio, repetir, simbolo, volumen):
+        banda = ventana.banda
+        self.assertEqual(banda.btn_aleatorio.encendido, aleatorio)
+        self.assertEqual(
+            banda.btn_aleatorio.GetName(),
+            "Orden aleatorio: activado" if aleatorio
+            else "Orden aleatorio: desactivado")
+        self.assertEqual(banda.btn_repetir.encendido, repetir != "no")
+        self.assertEqual(banda.btn_repetir.simbolo, simbolo)
+        self.assertEqual(
+            banda.btn_repetir.GetName(),
+            {"no": "Repetir: no", "todo": "Repetir: toda la cola",
+             "tema": "Repetir: esta canción"}[repetir])
+        self.assertEqual(banda.volumen.deslizador.GetValue(), volumen)
+
+    @staticmethod
+    def _pulsar(boton):
+        evento = wx.CommandEvent(wx.EVT_BUTTON.typeId, boton.GetId())
+        evento.SetEventObject(boton)
+        boton.GetEventHandler().ProcessEvent(evento)
+
+    def test_p3_menu_cambia_aleatorio_repetir_y_volumen_en_la_banda(self):
+        with self._real() as (_env, _frame, control, ventana):
+            self._comprobar_banda(ventana, False, "no", "repeat", 50)
+            control.alternar_aleatorio()
+            control.ciclar_repetir()
+            control.subir_volumen()
+            self._comprobar_banda(ventana, True, "todo", "repeat", 60)
+
+    def test_p3_atajo_cambia_aleatorio_repetir_y_volumen_en_la_banda(self):
+        with self._real() as (_env, _frame, control, ventana):
+            control.ejecutar_atajo("musica_aleatorio")
+            control.ejecutar_atajo("musica_repetir")
+            control.ejecutar_atajo("musica_repetir")
+            control.ejecutar_atajo("musica_vol_menos")
+            self._comprobar_banda(ventana, True, "tema", "repeat-once", 40)
+
+    def test_p3_preferencias_cambia_los_tres_en_la_banda(self):
+        with self._real() as (_env, frame, control, ventana):
+            frame._config["musica_aleatorio"] = True
+            frame._config["musica_repetir"] = "todo"
+            frame._config["musica_volumen"] = 35
+            control.aplicar_preferencias()
+            self._comprobar_banda(ventana, True, "todo", "repeat", 35)
+            estado = control.estado()
+            self.assertTrue(estado.aleatorio)
+            self.assertEqual(estado.repetir, "todo")
+            self.assertEqual(estado.volumen, 35)
+
+    def test_p3_aplicacion_de_ia_cambia_los_tres_en_la_banda(self):
+        from guyrapu.core import catalogo_ajustes as cat
+        from guyrapu.core import paths
+        from guyrapu.mcp import ajustes_mcp, musica_mcp
+        from guyrapu.music import atenuacion
+        from guyrapu.ui import gui, gui_aplicar_preferencias
+        ruta = self.datos / "config.ini"
+        ruta.write_text("[musica]\n", encoding="utf-8")
+        with self._real() as (_env, frame, control, ventana):
+            def solo_musica(destino, anunciar=True):
+                gui_aplicar_preferencias._aplicar_musica(destino)
+
+            def leer(entrada):
+                return frame._config.get(
+                    entrada.en_memoria, cat.fabrica(entrada))
+
+            contexto = {
+                "idioma": "es", "leer_ajuste": leer,
+                "aplicar_ajuste": lambda entrada, texto:
+                    gui_aplicar_preferencias.aplicar_ajuste(
+                        frame, entrada, texto),
+                "preferencias_abiertas": lambda: False, "avisar": None,
+                "config": lambda: frame._config,
+            }
+            with mock.patch.object(gui, "RUTA_CONFIG", ruta), \
+                    mock.patch.object(paths, "config_ini",
+                                      return_value=ruta), \
+                    mock.patch.object(
+                        gui_aplicar_preferencias, "aplicar_cambios",
+                        solo_musica), \
+                    mock.patch.object(atenuacion, "aplicar"):
+                ajustes_mcp.cambiar(
+                    {"key": "musica.aleatorio", "value": "true"}, contexto)
+                self._comprobar_banda(ventana, True, "no", "repeat", 50)
+                ajustes_mcp.cambiar(
+                    {"key": "musica.repetir", "value": "tema"}, contexto)
+                self._comprobar_banda(
+                    ventana, True, "tema", "repeat-once", 50)
+                musica_mcp.music_set(
+                    {"volume_percent": 25},
+                    {"musica": lambda: control,
+                     "config": lambda: frame._config})
+                self._comprobar_banda(
+                    ventana, True, "tema", "repeat-once", 25)
+
+    def test_p3_botones_avisan_una_vez_y_cambian_su_nombre(self):
+        with self._real() as (env, _frame, _control, ventana):
+            banda = ventana.banda
+            env.anunciar.reset_mock()
+            self._pulsar(banda.btn_aleatorio)
+            env.anunciar.assert_called_once_with("Orden aleatorio activado")
+            self.assertEqual(
+                banda.btn_aleatorio.GetName(), "Orden aleatorio: activado")
+            env.anunciar.reset_mock()
+            self._pulsar(banda.btn_repetir)
+            env.anunciar.assert_called_once_with("Repetir: toda la cola")
+            self.assertEqual(
+                banda.btn_repetir.GetName(), "Repetir: toda la cola")
+
+    def test_el_altavoz_refleja_el_silencio_del_atajo(self):
+        with self._real() as (_env, _frame, control, ventana):
+            self.assertEqual(ventana.banda.volumen.simbolo, "speaker-high")
+            control.ejecutar_atajo("musica_silenciar")
+            self.assertEqual(ventana.banda.volumen.simbolo, "speaker-slash")
+            control.ejecutar_atajo("musica_silenciar")
+            self.assertEqual(ventana.banda.volumen.simbolo, "speaker-high")
+
+    def test_p4_el_deslizador_cambia_lo_que_suena_y_lo_guarda(self):
+        from guyrapu.core import config as cfg
+        from guyrapu.ui import gui
+        ruta = self.datos / "config.ini"
+        ruta.write_text("[musica]\nvolumen = 50\n", encoding="utf-8")
+        with mock.patch.object(gui, "RUTA_CONFIG", ruta):
+            with self._real() as (env, frame, control, ventana):
+                slider = ventana.banda.volumen.deslizador
+                env.anunciar.reset_mock()
+                slider.SetValue(70)
+                evento = wx.CommandEvent(wx.EVT_SLIDER.typeId, slider.GetId())
+                evento.SetEventObject(slider)
+                slider.GetEventHandler().ProcessEvent(evento)
+                self.assertEqual(frame._config["musica_volumen"], 70)
+                self.assertEqual(control.estado().volumen, 70)
+                self.assertIn(("volumen", 70), env.creados[0].llamadas)
+                env.anunciar.assert_not_called()
+                env.programador.disparar()
+                leido = cfg._mk_parser()
+                leido.read(ruta, encoding="utf-8")
+                self.assertEqual(leido.get("musica", "volumen"), "70")
+
+    def test_p4_cambiar_por_fuera_refleja_el_deslizador(self):
+        with self._real() as (_env, _frame, control, ventana):
+            control.subir_volumen()
+            self.assertEqual(
+                ventana.banda.volumen.deslizador.GetValue(), 60)
+            control.ejecutar_atajo("musica_vol_menos")
+            self.assertEqual(
+                ventana.banda.volumen.deslizador.GetValue(), 50)
 
 
 if __name__ == "__main__":

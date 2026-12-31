@@ -196,6 +196,7 @@ class ControlMusica(ColaMusica, EnlacesMusica, IndiceMusica, SonoridadMusica,
         if self._coordinador is not None:
             self._coordinador.fijar_aleatorio(nuevo)
         self._avisar(anuncios.aviso_aleatorio(nuevo))
+        self._refrescar_ventana_abierta()
 
     def aplicar_preferencias(self) -> None:
         """Aplica en caliente las preferencias de música, si el motor nació.
@@ -207,6 +208,7 @@ class ControlMusica(ColaMusica, EnlacesMusica, IndiceMusica, SonoridadMusica,
         """
         self._desde_fuera.aplicar_preferencias()
         if self._coordinador is None:
+            self._refrescar_ventana_abierta()
             return
         try:
             self._reaplicar_volumen()
@@ -220,6 +222,7 @@ class ControlMusica(ColaMusica, EnlacesMusica, IndiceMusica, SonoridadMusica,
             item = getattr(self._frame, "mi_musica_aleatorio", None)
             if item is not None:
                 item.Check(aleatorio)
+            self._refrescar_ventana_abierta()
         except Exception:
             logger.exception("No se pudieron aplicar las preferencias de música")
 
@@ -354,14 +357,20 @@ class ControlMusica(ColaMusica, EnlacesMusica, IndiceMusica, SonoridadMusica,
     def cambiar_volumen(self, paso) -> None:
         actual = self._config.get("musica_volumen", VOLUMEN_INICIAL)
         nuevo = nuevo_volumen(actual, paso)
+        self.fijar_volumen(nuevo)
+        self._refrescar_ventana_abierta()
+        texto = anuncio_ajuste.COMPARTIDO.frase(
+            "volumen_musica", _(anuncios.TEXTO_VOLUMEN).format(valor=nuevo), str(nuevo))
+        self._avisar(anuncios.Aviso(texto))
+
+    def fijar_volumen(self, valor) -> None:
+        """Fija el volumen de la música, lo guarda y lo aplica sin avisar."""
+        nuevo = nuevo_volumen(valor, 0)
         self._config["musica_volumen"] = nuevo
         self._guardado_volumen.pedir(self._escribir_volumen)
         if self._coordinador is not None:
             self._coordinador.fijar_volumen(nuevo)
         self._sincronizar_silencio()
-        texto = anuncio_ajuste.COMPARTIDO.frase(
-            "volumen_musica", _(anuncios.TEXTO_VOLUMEN).format(valor=nuevo), str(nuevo))
-        self._avisar(anuncios.Aviso(texto))
 
     def _escribir_volumen(self) -> None:
         self._guardar(

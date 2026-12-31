@@ -42,9 +42,13 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
                      IgualandoVentanaMusica, wx.Dialog):
 
     def __init__(self, parent, control, abrir_listas=False):
-        super().__init__(None, title=_(TITULO), size=(860, 700),
-                         style=wx.DEFAULT_DIALOG_STYLE | wx.MINIMIZE_BOX,
+        super().__init__(None, title=_(TITULO), size=(960, 700),
+                         style=wx.DEFAULT_DIALOG_STYLE | wx.MINIMIZE_BOX
+                         | wx.RESIZE_BORDER | wx.MAXIMIZE_BOX,
                          name="VentanaMusica")
+        area = wx.Display().GetClientArea()
+        self.SetSize(min(self.FromDIP(960), area.width),
+                     min(self.FromDIP(700), area.height))
         self._control = control
         self._abrir_listas = bool(abrir_listas)
         self._biblioteca = None
@@ -59,7 +63,6 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self._temporizador = None
         self._combos = control.combos_atajo() or {}
         self._crear_controles()
-        self._panel.SetSize(self.GetClientSize())
         self._fijar_alto_de_listas()
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla_atajo)
         self._inicio()
@@ -127,6 +130,9 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         vs.Add(self._fila_pie(panel), 0, wx.EXPAND | wx.ALL, 12)
         vs.Add(self.banda, 0, wx.EXPAND)
         panel.SetSizer(vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        self.SetSizer(marco)
 
     @staticmethod
     def _campo(panel, nombre):
@@ -211,17 +217,11 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self.btn_cerrar.Bind(wx.EVT_BUTTON, lambda e: self._cerrar())
 
     def _ajustar_minimo(self):
-        try:
-            self._panel.Layout()
-            minimo = self._panel.GetSizer().GetMinSize()
-            actual = self.GetSize()
-            ancho = max(actual.width, minimo.width)
-            alto = max(actual.height, minimo.height)
-            self.SetMinSize((ancho, alto))
-            if actual.width < ancho or actual.height < alto:
-                self.SetSize((ancho, alto))
-        except Exception as exc:
-            logger.debug("mínimo de la ventana de música: %s", exc)
+        self._panel.Layout()
+        self.banda.ajustar_textos()
+        area = wx.Display().GetClientArea()
+        self.SetMinSize((min(self.FromDIP(860), area.width),
+                         min(self.FromDIP(700), area.height)))
 
     def _cola_guardada_visible(self):
         lee = getattr(self._control, "cola_visible", None)

@@ -13,7 +13,7 @@ from unittest import mock
 import wx
 
 from guyrapu.ui import gui_preferencias, paleta
-from guyrapu.ui.deslizador import deslizador_accesible
+from guyrapu.ui.deslizador import deslizador_accesible, deslizador_banda
 from guyrapu.ui.skin import barras
 from guyrapu.ui.tema import _T
 from guyrapu.voice import motores
@@ -118,6 +118,47 @@ class TestDeslizador(unittest.TestCase):
         mover(wx.wxEVT_LEFT_UP, control.GetClientSize().x)
         mover(wx.wxEVT_MOTION, medio)
 
+        self.assertEqual(len(avisados), 2)
+        self.assertAlmostEqual(avisados[0], 50, delta=3)
+        self.assertEqual(avisados[1], 100)
+        self.assertFalse(control.HasCapture())
+
+    def test_deslizador_banda_sin_valor_sobre_el_riel_y_de_104_por_30(self):
+        control = deslizador_banda(
+            self.ventana, minimo=0, maximo=100, inicial=40, paso=5,
+            nombre="Volumen de la música")
+        self.assertIsInstance(control, wx.Slider)
+        self.assertEqual(control.GetName(), "Volumen de la música")
+        self.assertEqual(control.GetLineSize(), 5)
+        self.assertEqual(
+            (control.GetMin(), control.GetMax(), control.GetValue()),
+            (0, 100, 40))
+        self.assertFalse(getattr(control, "_valor_visible", False))
+        self.assertTrue(control._sobre_banda)
+        self.assertEqual(
+            control.GetMinSize(),
+            wx.Size(control.FromDIP(104), control.FromDIP(30)))
+
+    def test_deslizador_banda_arrastra_y_pulsa_con_el_raton(self):
+        control = deslizador_banda(
+            self.ventana, minimo=0, maximo=100, inicial=0, paso=5,
+            nombre="Volumen de la música")
+        control.SetSize((control.FromDIP(104), control.FromDIP(30)))
+        barras.dibujar_deslizador(control)
+        avisados = []
+        control.Bind(wx.EVT_SLIDER,
+                     lambda evento: avisados.append(control.GetValue()))
+
+        def mover(tipo, x):
+            evento = wx.MouseEvent(tipo)
+            evento.SetPosition(wx.Point(x, 15))
+            evento.SetEventObject(control)
+            control.GetEventHandler().ProcessEvent(evento)
+
+        medio = control.GetClientSize().x // 2
+        mover(wx.wxEVT_LEFT_DOWN, medio)
+        mover(wx.wxEVT_MOTION, control.GetClientSize().x)
+        mover(wx.wxEVT_LEFT_UP, control.GetClientSize().x)
         self.assertEqual(len(avisados), 2)
         self.assertAlmostEqual(avisados[0], 50, delta=3)
         self.assertEqual(avisados[1], 100)

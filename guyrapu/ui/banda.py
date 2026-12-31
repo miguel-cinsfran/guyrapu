@@ -151,6 +151,9 @@ class Banda(wx.Panel):
     def _color(self, valor):
         return wx.Colour(valor) if isinstance(valor, str) else valor
 
+    def _debe_dibujar_rama(self, ancho):
+        return True
+
     def _rama(self):
         if not self._rama_cargada:
             self._rama_cargada = True
@@ -170,7 +173,7 @@ class Banda(wx.Panel):
         gc.SetPen(wx.TRANSPARENT_PEN)
         gc.SetBrush(wx.Brush(_T.rail))
         gc.DrawRectangle(0, 0, tamano.x, tamano.y)
-        rama = self._rama()
+        rama = self._rama() if self._debe_dibujar_rama(tamano.x) else None
         if rama is not None:
             dc.DrawBitmap(rama, tamano.x - rama.GetWidth(),
                           -self.FromDIP(34), True)

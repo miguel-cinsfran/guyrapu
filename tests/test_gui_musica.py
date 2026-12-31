@@ -67,6 +67,9 @@ class _AdaptadorFalso:
     def cerrar(self):
         self.llamadas.append(("cerrar",))
 
+    def fijar_dispositivo(self, dispositivo):
+        self.llamadas.append(("fijar_dispositivo", dispositivo))
+
 
 class _SndFalso:
     def __init__(self):
@@ -404,6 +407,37 @@ class TestVolumen(unittest.TestCase):
             control.cerrar()
         guardar.assert_called_once_with("volumen", "50")
 
+    def test_fijar_volumen_fija_guarda_y_aplica_sin_avisar(self):
+        with _entorno() as env, \
+                mock.patch.object(ControlMusica, "_guardar") as guardar:
+            frame = _frame(musica_volumen=40)
+            control = ControlMusica(frame)
+            control._coordinador = mock.Mock()
+            control._coordinador.silenciado = False
+            control.fijar_volumen(75)
+            env.programador.disparar()
+        self.assertEqual(frame._config["musica_volumen"], 75)
+        control._coordinador.fijar_volumen.assert_called_once_with(75)
+        guardar.assert_called_once_with("volumen", "75")
+        env.anunciar.assert_not_called()
+        self.assertEqual(env.snd.sonidos, [])
+
+    def test_cambiar_volumen_usa_fijar_y_agrega_su_aviso(self):
+        with _entorno() as env, \
+                mock.patch.object(ControlMusica, "fijar_volumen") as fijar:
+            control = ControlMusica(_frame(musica_volumen=40))
+            control.cambiar_volumen(10)
+        fijar.assert_called_once_with(50)
+        env.anunciar.assert_called_once_with("Volumen de la música: 50")
+
+    def test_cambiar_volumen_refresca_la_ventana_abierta(self):
+        with _entorno(), mock.patch.object(ControlMusica, "_guardar"):
+            control = ControlMusica(_frame(musica_volumen=40))
+            ventana = mock.Mock()
+            control.registrar_ventana(ventana)
+            control.subir_volumen()
+        ventana.refrescar_cola.assert_called_once_with()
+
 
 class TestAleatorio(unittest.TestCase):
 
@@ -426,6 +460,14 @@ class TestAleatorio(unittest.TestCase):
             ControlMusica(frame).alternar_aleatorio()
         self.assertFalse(frame._config["musica_aleatorio"])
         env.anunciar.assert_called_once_with("Orden aleatorio desactivado")
+
+    def test_alternar_aleatorio_refresca_la_ventana_abierta(self):
+        with _entorno(), mock.patch.object(ControlMusica, "_guardar"):
+            control = ControlMusica(_frame(musica_aleatorio=False))
+            ventana = mock.Mock()
+            control.registrar_ventana(ventana)
+            control.alternar_aleatorio()
+        ventana.refrescar_cola.assert_called_once_with()
 
 
 class TestFiltrosRecordados(unittest.TestCase):
@@ -618,6 +660,27 @@ class TestAplicarPreferencias(unittest.TestCase):
         control._adaptador.fijar_dispositivo.assert_not_called()
         frame.mi_musica_aleatorio.Check.assert_not_called()
         env.anunciar.assert_not_called()
+
+    def test_con_motor_refresca_la_ventana_abierta(self):
+        frame = _frame(musica_aleatorio=True, musica_repetir="todo")
+        with _entorno():
+            control = ControlMusica(frame)
+            control._coordinador = mock.Mock()
+            control._adaptador = mock.Mock()
+            ventana = mock.Mock()
+            control.registrar_ventana(ventana)
+            control.aplicar_preferencias()
+        ventana.refrescar_cola.assert_called_once_with()
+
+    def test_sin_motor_refresca_la_ventana_abierta(self):
+        frame = _frame(musica_aleatorio=True, musica_repetir="todo")
+        frame.mi_musica_aleatorio = mock.Mock()
+        with _entorno():
+            control = ControlMusica(frame)
+            ventana = mock.Mock()
+            control.registrar_ventana(ventana)
+            control.aplicar_preferencias()
+        ventana.refrescar_cola.assert_called_once_with()
 
     def test_no_lanza_aunque_el_coordinador_lance(self):
         with _entorno() as env, \
@@ -1128,6 +1191,14 @@ class TestVentanaYAtajos(unittest.TestCase):
             registro.output,
             ["DEBUG:guyrapu.gui_musica:ATAJO origen=musica accion=no_existe "
              "desconocida=si"])
+
+    def test_texto_atajo_sale_del_mismo_mapa_que_el_menu(self):
+        with _entorno():
+            control = ControlMusica(_frame())
+            self.assertEqual(
+                control.texto_atajo("musica_play"), "Ctrl+Alt+Espacio")
+            self.assertEqual(
+                control.texto_atajo("musica_aleatorio"), "Ctrl+Alt+A")
 
 
 

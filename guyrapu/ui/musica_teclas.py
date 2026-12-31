@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from guyrapu.core import config as cfg
 from guyrapu.music import anuncios
 from guyrapu.music import anuncios_teclas
 
@@ -41,6 +42,19 @@ class TeclasMusica:
             "musica_adelantar": self.adelantar,
             "musica_retroceder": self.retroceder,
         }
+
+    def silenciada(self) -> bool:
+        """Si la música está silenciada por el atajo o el menú."""
+        return bool(self._coordinador is not None and self._coordinador.silenciado)
+
+    def texto_atajo(self, accion: str) -> str:
+        """La tecla legible de una acción, como la muestra el menú."""
+        from guyrapu.ui.atajos_captura import atajo_legible
+        atajos = cfg.parsear_atajos(
+            self._frame._config.get("atajos_raw", {}))
+        atajo = atajos.get(accion)
+        texto = getattr(atajo, "texto", atajo)
+        return atajo_legible(texto) if texto else ""
 
     def alternar_silencio(self) -> None:
         """Silencia o devuelve el sonido, y pone la casilla al día."""

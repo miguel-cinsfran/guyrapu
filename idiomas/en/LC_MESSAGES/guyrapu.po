@@ -23515,3 +23515,11 @@ msgstr "Connecting to OBS. If it was closed, this may take a moment."
 msgid "Conectando con OBS"
 msgstr "Connecting to OBS"
 
+#: guyrapu/ui/banda_musica.py
+msgid "Orden aleatorio: activado"
+msgstr "Shuffle: on"
+
+#: guyrapu/ui/banda_musica.py
+msgid "Orden aleatorio: desactivado"
+msgstr "Shuffle: off"
+

@@ -148,6 +148,11 @@ class TestSilencioTeclas(unittest.TestCase):
         self.assertEqual(host.avisos[0].sonido, "error")
         self.assertIsNone(host._frame.mi_musica_silenciar.estado)
 
+    def test_silenciada_lee_el_estado_del_coordinador(self):
+        self.assertFalse(Host().silenciada())
+        self.assertFalse(Host(CoordinadorFalso()).silenciada())
+        self.assertTrue(Host(CoordinadorFalso(silenciado=True)).silenciada())
+
 
 class TestReaplicarVolumen(unittest.TestCase):
 
