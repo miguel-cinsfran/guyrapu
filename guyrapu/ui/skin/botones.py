@@ -191,13 +191,14 @@ def _dibujar_casilla(w, radio):
         _dibujar_marca(w, dc, gc, tamano, radio)
         activo = w.IsEnabled()
         dc.SetFont(letra.fuente(16))
-        dc.SetTextForeground(_T.text if activo else _T.off)
-        rotulo, acceso = letra_acceso.para_dibujar(w, w.GetLabel())
+        color = _T.dim if getattr(w, "_rotulo_visible", "") else _T.text
+        dc.SetTextForeground(color if activo else _T.off)
+        rotulo, acceso = letra_acceso.para_dibujar(w, _etiqueta_visible(w))
         dc.DrawLabel(rotulo, wx.Rect(w.FromDIP(30), 0,
                                      tamano.x - w.FromDIP(30), tamano.y),
                      wx.ALIGN_CENTER_VERTICAL, acceso)
         if w.HasFocus():
-            ancho = dc.GetTextExtent(w.GetLabelText()).x
+            ancho = dc.GetTextExtent(rotulo).x
             lienzo.redondo(
                 gc, w.FromDIP(26),
                 max(0, tamano.y // 2 - w.FromDIP(13)),

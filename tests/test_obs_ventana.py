@@ -15,18 +15,20 @@ import wx
 from tests.pseudo_prueba import con_pseudo
 from tests.ventanas_prueba import app_de_prueba, destruir
 from guyrapu.core.idioma import _
-from guyrapu.obs import obs_cliente, obs_ventana
+from guyrapu.obs import estado_panel, obs_cliente, obs_ventana
 from guyrapu.ui import escena_pagina_audio
 from guyrapu.ui import escena_pagina_escena
 from guyrapu.ui import escena_pagina_fuentes
 from guyrapu.ui import gui_grabaciones
 from guyrapu.ui import gui_transmision
+from guyrapu.ui import obs_conexion
 from guyrapu.ui import obs_pagina_general
 from guyrapu.ui import obs_pagina_perfiles
 from guyrapu.ui import obs_ventana as panel_obs
 from guyrapu.ui import operaciones_obs
 from guyrapu.ui import banda, tema
 from guyrapu.ui.preferencias_comun import CampoEstado
+from guyrapu.ui.skin import botones
 from tests.test_gui_transmision import GestorFalso
 
 
@@ -258,6 +260,29 @@ class TestVentanaSinDeshabilitar(unittest.TestCase):
         for pagina in self._paginas(dialogo):
             for control in pagina.acciones:
                 self.assertTrue(control.IsEnabled(), control.GetName())
+
+    def test_sin_conexion_la_casilla_dibuja_solo_su_nombre(self):
+        dialogo = self._fallar(self._crear())
+        casilla = dialogo._pagina_audio.chk_silenciar
+        for conectado, texto in ((False, "Silenciar"), (True, "Silenciar")):
+            if conectado:
+                obs_conexion.aplicar_conexion(
+                    dialogo, estado_panel.CONEXION_CONECTADO)
+            with self.subTest(conectado=conectado):
+                self.assertEqual("(sin conexión con OBS)"
+                                 in casilla.GetLabel(), not conectado)
+                self.assertEqual(casilla.GetToolTipText(),
+                                 "" if conectado else "Sin conexión con OBS")
+                bitmap = wx.Bitmap(200, 30)
+                dc = wx.MemoryDC(bitmap)
+                gc = wx.GraphicsContext.Create(dc)
+                with mock.patch.object(
+                        botones.letra_acceso, "para_dibujar",
+                        wraps=botones.letra_acceso.para_dibujar) as dibujar:
+                    casilla._pintar_skin(dc, gc, wx.Size(200, 30))
+                self.assertEqual(
+                    wx.Control.RemoveMnemonics(dibujar.call_args.args[1]),
+                    texto)
 
     def test_sin_conexion_probar_conserva_el_motivo_al_cambiar_su_rotulo(self):
         pagina = self._fallar(self._crear())._pagina_audio

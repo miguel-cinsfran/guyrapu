@@ -39,6 +39,10 @@ def aplicar_conexion(ventana, conexion):
             else:
                 etiqueta = redaccion.etiqueta_con_motivo(base, motivo)
                 control.SetLabel(etiqueta)
+                # La casilla no crece: con el motivo a la vista se cortaría.
+                control._rotulo_visible = base if motivo else ""
+                control.SetToolTip(motivo)
+                control.Refresh(False)
             control.SetName(nombre_de_etiqueta(etiqueta))
     if conexion == estado_panel.CONEXION_CONECTADO:
         ventana._pagina_general.fijar_conexion(True)
