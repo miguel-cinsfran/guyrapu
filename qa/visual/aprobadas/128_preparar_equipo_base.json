@@ -26,7 +26,7 @@
       "padre": null,
       "clase": "wxDialog",
       "nombre": "VentanaPreparar",
-      "etiqueta": "Paso 8 de 10, Cámara y micrófono. Asistente de configuración inicial",
+      "etiqueta": "Paso 8 de 9, Cámara y micrófono. Asistente de configuración inicial",
       "rect": [
         0,
         0,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        416,
+        408,
         19
       ]
     },
@@ -137,8 +137,8 @@
       "id": -31990,
       "padre": -31991,
       "clase": "wxStaticText",
-      "nombre": "Paso 8 de 10",
-      "etiqueta": "Paso 8 de 10",
+      "nombre": "Paso 8 de 9",
+      "etiqueta": "Paso 8 de 9",
       "rect": [
         260,
         24,
@@ -157,7 +157,7 @@
         "peso": 400
       },
       "texto_px": [
-        91,
+        84,
         23
       ]
     },
@@ -226,7 +226,7 @@
       "rect": [
         260,
         144,
-        476,
+        493,
         300
       ],
       "visible": true,
@@ -248,14 +248,14 @@
     {
       "id": -31983,
       "padre": -31987,
-      "clase": "wxPanel",
+      "clase": "wxScrolledWindow",
       "nombre": "PasoUso",
       "etiqueta": "PasoUso",
       "rect": [
         260,
         144,
-        476,
-        323
+        493,
+        162
       ],
       "visible": false,
       "habilitado": true,
@@ -528,13 +528,13 @@
     {
       "id": -31973,
       "padre": -31987,
-      "clase": "wxPanel",
+      "clase": "wxScrolledWindow",
       "nombre": "PasoEquipo",
       "etiqueta": "PasoEquipo",
       "rect": [
         260,
         144,
-        476,
+        493,
         300
       ],
       "visible": true,

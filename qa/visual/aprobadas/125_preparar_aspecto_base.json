@@ -26,7 +26,7 @@
       "padre": null,
       "clase": "wxDialog",
       "nombre": "VentanaPreparar",
-      "etiqueta": "Paso 5 de 7, Sonidos y aspecto. Asistente de configuración inicial",
+      "etiqueta": "Paso 5 de 6, Sonidos y aspecto. Asistente de configuración inicial",
       "rect": [
         0,
         0,
@@ -137,8 +137,8 @@
       "id": -31990,
       "padre": -31991,
       "clase": "wxStaticText",
-      "nombre": "Paso 5 de 7",
-      "etiqueta": "Paso 5 de 7",
+      "nombre": "Paso 5 de 6",
+      "etiqueta": "Paso 5 de 6",
       "rect": [
         260,
         24,
@@ -157,7 +157,7 @@
         "peso": 400
       },
       "texto_px": [
-        81,
+        83,
         23
       ]
     },
@@ -226,7 +226,7 @@
       "rect": [
         260,
         121,
-        476,
+        493,
         323
       ],
       "visible": true,
@@ -248,14 +248,14 @@
     {
       "id": -31983,
       "padre": -31987,
-      "clase": "wxPanel",
+      "clase": "wxScrolledWindow",
       "nombre": "PasoUso",
       "etiqueta": "PasoUso",
       "rect": [
         260,
         121,
-        476,
-        323
+        493,
+        162
       ],
       "visible": false,
       "habilitado": true,
@@ -528,13 +528,13 @@
     {
       "id": -31973,
       "padre": -31987,
-      "clase": "wxPanel",
+      "clase": "wxScrolledWindow",
       "nombre": "PasoAspecto",
       "etiqueta": "PasoAspecto",
       "rect": [
         260,
         121,
-        476,
+        493,
         323
       ],
       "visible": true,
