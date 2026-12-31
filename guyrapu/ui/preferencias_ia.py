@@ -14,16 +14,14 @@ import wx
 
 from guyrapu.ai import ajustes_ia
 from guyrapu.ai import catalogo
-from guyrapu.ai import consulta
 from guyrapu.ai import conversacion
-from guyrapu.ai import envio_ia
 from guyrapu.ai import opciones_ia
 from guyrapu.ai import proveedores
 from guyrapu.ai import sondeo_gratis
 from guyrapu.core import diagnostico
 from guyrapu.core import paths
 from guyrapu.core.idioma import _
-from guyrapu.ui import boton_motivo, formulario, preferencias_comun
+from guyrapu.ui import formulario, preferencias_comun
 from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.tema import _tc
@@ -31,7 +29,7 @@ from guyrapu.ui.preferencias_comun import (
     EleccionTexto, crear_panel, lista_con_nombre, fila_botones, fila_label)
 from guyrapu.ui.preferencias_ia_clave import SeccionClaveIA
 from guyrapu.ui.preferencias_ia_lista import ActualizacionModelosIA
-from guyrapu.voice import sound_player as _snd
+from guyrapu.ui.prueba_clave_ia import PruebaClaveIA
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -125,11 +123,14 @@ class PaginaIA:
         self.ia_clave = SeccionClaveIA(
             self._ia_proveedor_actual, self._ia_clave_cambiada)
         self.ia_clave.construir(p, vs)
-        self._ia_probando = False
         self.btn_ia_probar_clave = wx.Button(
             p, label=_("Compro&bar clave"), name=_("Comprobar clave"))
         self.btn_ia_probar_clave.Bind(
             wx.EVT_BUTTON, self._on_ia_probar_clave)
+        self._prueba_clave = PruebaClaveIA(
+            self._ventana, self.btn_ia_probar_clave, _("Compro&bar clave"),
+            self._espera, self.ia_clave, self._ia_ajustes_de_controles,
+            lambda: self._ia_muestra, anunciar=lambda texto: anunciar(texto))
         botones = fila_botones((self.ia_clave.btn_guardar,
                                 self.btn_ia_probar_clave))
         formulario.agregar_fila(vs, None, botones, expandir=False,
@@ -305,50 +306,10 @@ class PaginaIA:
         anunciar(opciones_ia.TEXTO_INSTRUCCION_RESTAURADA)
 
     def _on_ia_probar_clave(self, event):
-        if self._ia_probando:
-            anunciar(_(opciones_ia.MOTIVO_PROBANDO) + ".")
-            return
-        clave = self.ia_clave.clave_para_probar()
-        if not self.ia_clave.revisar_para_probar(clave):
-            return
-        self._ia_fijar_probando(True)
-        anunciar(opciones_ia.TEXTO_PROBANDO)
-        ajustes = self._ia_ajustes_de_controles()
-        muestra = self._ia_muestra
-        diagnostico.crear_hilo(
-            lambda: self._ia_probar_en_hilo(ajustes, muestra, clave),
-            "ProbarClaveIA").start()
-
-    def _ia_fijar_probando(self, probando):
-        self._ia_probando = probando
-        if probando:
-            self._espera.empezar()
-        motivo = _(opciones_ia.MOTIVO_PROBANDO) if probando else ""
-        boton_motivo.poner(
-            self.btn_ia_probar_clave, _("Compro&bar clave"), motivo)
-
-    def _ia_probar_en_hilo(self, ajustes, muestra, clave):
-        # La red nunca corre en el hilo de la interfaz.
-        try:
-            pedido = opciones_ia.pedido_de_prueba(ajustes, muestra, clave)
-            respuesta = envio_ia.enviar(pedido, clave, ajustes.tiempo_espera)
-        except Exception as exc:
-            logger.warning("IA: falló la prueba con %s: %s",
-                           ajustes.modelo, exc)
-            wx.CallAfter(self._ia_prueba_lista, False,
-                         consulta.texto_de_error(exc))
-            return
-        wx.CallAfter(self._ia_prueba_lista, True,
-                     opciones_ia.TEXTO_PRUEBA_BIEN.format(
-                         modelo=ajustes.modelo))
+        self._prueba_clave.probar()
 
     def _ia_prueba_lista(self, bien, texto):
-        if not self._ventana:   # el diálogo pudo cerrarse mientras se probaba
-            return
-        self._ia_fijar_probando(False)
-        self._espera.terminar(None)
-        _snd.reproducir("listo" if bien else "ia_error")
-        anunciar(texto)
+        self._prueba_clave.prueba_lista(bien, texto)
 
     def _ia_lista_recibida(self, muestra, marcas, proveedor):
         if not self._ventana:   # el diálogo pudo cerrarse mientras se descargaba

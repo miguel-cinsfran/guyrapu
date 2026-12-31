@@ -21,6 +21,7 @@ from guyrapu.capture import redaccion
 from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
 from guyrapu.ui import preferencias_ia_lista
+from guyrapu.ui import prueba_clave_ia
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, armar_preferencias, destruir
@@ -107,13 +108,13 @@ class TestProbarClaveSinDeshabilitar(_PaginaIA):
                 preferencias_ia.diagnostico, "crear_hilo",
                 side_effect=crear_hilo) as crear, \
                 mock.patch.object(
-                    preferencias_ia.envio_ia, "enviar",
+                    prueba_clave_ia.envio_ia, "enviar",
                     side_effect=enviar), \
                 mock.patch.object(
                     preferencias_ia.wx, "CallAfter",
                     side_effect=lambda f, *a: f(*a)), \
                 mock.patch.object(
-                    preferencias_ia._snd, "reproducir") as sonar, \
+                    prueba_clave_ia._snd, "reproducir") as sonar, \
                 mock.patch.object(preferencias_ia, "anunciar") as anunciar:
             yield destino, crear, anunciar, sonar
 

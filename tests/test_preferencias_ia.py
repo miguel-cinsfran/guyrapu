@@ -21,6 +21,7 @@ from guyrapu.ai import protocolos
 from guyrapu.ui import confirmar, formulario, gui
 from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
+from guyrapu.ui import prueba_clave_ia
 from guyrapu.ui.tema import _T
 from guyrapu.voice import motores
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
@@ -218,6 +219,7 @@ class TestDisenoIA(unittest.TestCase):
             choice.FromDIP(16))
 
 
+
 class TestClaveConFormatoAjeno(unittest.TestCase):
     """Guardar y Probar con una clave de comienzo, largo o carácter ajenos.
 
@@ -400,34 +402,31 @@ class TestModeloElegidoDeLaPagina(unittest.TestCase):
 class TestSonidoDeLaPruebaDeClave(unittest.TestCase):
     """Sin ventanas: la vuelta de la prueba toca solo el sonido y el botón."""
 
-    def _pagina(self):
-        pagina = preferencias_ia.PaginaIA.__new__(preferencias_ia.PaginaIA)
-        pagina._ventana = object()
-        pagina.btn_ia_probar_clave = mock.Mock()
-        pagina._espera = mock.Mock()
-        return pagina
+    def _prueba(self):
+        return prueba_clave_ia.PruebaClaveIA(
+            object(), mock.Mock(), "Compro&bar clave", mock.Mock(),
+            mock.Mock(), mock.Mock(), mock.Mock())
 
     def test_probando_arranca_la_espera(self):
-        pagina = self._pagina()
-        pagina._ia_fijar_probando(True)
-        pagina._espera.empezar.assert_called_once_with()
+        prueba = self._prueba()
+        prueba._fijar_probando(True)
+        prueba._espera.empezar.assert_called_once_with()
 
     def test_clave_probada_bien_suena_listo(self):
-        pagina = self._pagina()
-        with mock.patch.object(preferencias_ia._snd, "reproducir") as sonar, \
-                mock.patch.object(preferencias_ia, "anunciar"):
-            pagina._ia_prueba_lista(True, "La clave funciona.")
+        prueba = self._prueba()
+        with mock.patch.object(prueba_clave_ia._snd, "reproducir") as sonar, \
+                mock.patch.object(prueba_clave_ia, "anunciar"):
+            prueba.prueba_lista(True, "La clave funciona.")
         sonar.assert_called_once_with("listo")
-        pagina._espera.terminar.assert_called_once_with(None)
+        prueba._espera.terminar.assert_called_once_with(None)
 
     def test_clave_probada_mal_sigue_sonando_error(self):
-        pagina = self._pagina()
-        with mock.patch.object(preferencias_ia._snd, "reproducir") as sonar, \
-                mock.patch.object(preferencias_ia, "anunciar"):
-            pagina._ia_prueba_lista(False, "La clave no funciona.")
+        prueba = self._prueba()
+        with mock.patch.object(prueba_clave_ia._snd, "reproducir") as sonar, \
+                mock.patch.object(prueba_clave_ia, "anunciar"):
+            prueba.prueba_lista(False, "La clave no funciona.")
         sonar.assert_called_once_with("ia_error")
-        pagina._espera.terminar.assert_called_once_with(None)
-
+        prueba._espera.terminar.assert_called_once_with(None)
 
 if __name__ == "__main__":
     unittest.main()
