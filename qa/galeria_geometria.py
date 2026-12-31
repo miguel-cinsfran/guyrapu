@@ -50,7 +50,8 @@ def fuente_diccionario(fuente, ppi=None) -> dict:
 
 def texto_dibujado(control, etiqueta) -> str:
     """Lo que se ve escrito: un botón que dibuja un símbolo no muestra texto."""
-    if getattr(control, "simbolo", ""):
+    if (getattr(control, "simbolo", "")
+            or getattr(control, "_solo_icono", False) is True):
         return ""
     return getattr(control, "_rotulo_visible", "") or etiqueta
 

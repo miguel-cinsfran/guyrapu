@@ -173,7 +173,9 @@ class TestGeometriaCapturas(unittest.TestCase):
     def test_un_boton_que_dibuja_un_simbolo_no_tiene_texto_que_medir(self):
         con_simbolo = mock.Mock(simbolo="pausa", _rotulo_visible="")
         con_rotulo = mock.Mock(simbolo="", _rotulo_visible="Corto")
+        con_icono = mock.Mock(simbolo="", _solo_icono=True, _rotulo_visible="")
         self.assertEqual(geometria.texto_dibujado(con_simbolo, "Pausar"), "")
+        self.assertEqual(geometria.texto_dibujado(con_icono, "Detener"), "")
         self.assertEqual(geometria.texto_dibujado(con_rotulo, "Largo"), "Corto")
         self.assertEqual(geometria.texto_dibujado(object(), "Largo"), "Largo")
 
