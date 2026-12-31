@@ -192,8 +192,9 @@ def _foco_de(cliente) -> dict:
 def _elegir_pagina(cliente, ventana, pid, tope, lector=None) -> list:
     """Va con Shift+Tab a la lista de páginas y elige la pedida con flechas.
 
-    La lista de un `wx.Listbook` se maneja con las flechas; entrar a la página
-    con Tab es lo que hace un usuario, no elegirla por código.
+    La lista de un `wx.Listbook` va con flecha arriba y abajo, y las pestañas
+    de un `wx.Notebook`, con izquierda y derecha. Entrar a la página con Tab es
+    lo que hace un usuario, no elegirla por código.
     """
     pagina = ventana["pagina"]
     paginas = list(ventana.get("paginas") or ())
@@ -209,7 +210,11 @@ def _elegir_pagina(cliente, ventana, pid, tope, lector=None) -> list:
             f"no se llegó a la lista de páginas para «{pagina}»")
     actual = paginas.index(_foco_de(cliente).get("nombre"))
     destino = paginas.index(pagina)
-    tecla = "downArrow" if destino > actual else "upArrow"
+    siguiente, anterior = (
+        ("rightArrow", "leftArrow")
+        if _foco_de(cliente).get("rol_nombre") == "TAB"
+        else ("downArrow", "upArrow"))
+    tecla = siguiente if destino > actual else anterior
     for _ in range(abs(destino - actual)):
         pasos.append(_paso(cliente, tecla, "pagina", pid, lector))
     if _foco_de(cliente).get("nombre") != pagina:

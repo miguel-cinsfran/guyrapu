@@ -440,7 +440,11 @@ class TestVentanaACerrar(unittest.TestCase):
 class ClienteDePaginas:
     """La ventana Interacción: el contenido, la lista de páginas y sus flechas."""
 
-    def __init__(self, paginas, primeras, actual, pid=7):
+    def __init__(self, paginas, primeras, actual, pid=7, rol="LISTITEM"):
+        self.rol = rol
+        self.siguiente, self.anterior = {
+            "LISTITEM": ("downArrow", "upArrow"),
+            "TAB": ("rightArrow", "leftArrow")}[rol]
         self.paginas = list(paginas)
         self.primeras = dict(primeras)
         self.indice = self.paginas.index(actual)
@@ -460,7 +464,7 @@ class ClienteDePaginas:
             nombre = self.paginas[self.indice]
         else:
             nombre = self.primeras[self.paginas[self.indice]]
-        return {"nombre": nombre, "rol_nombre": "LISTITEM", "pid": self.pid,
+        return {"nombre": nombre, "rol_nombre": self.rol, "pid": self.pid,
                 "estados": [], "atajo": "", "texto": nombre}
 
     def foco_completo(self):
@@ -471,9 +475,9 @@ class ClienteDePaginas:
         self.pasos.append(tecla)
         if tecla == "shift+tab" and not self.entro:
             self.en_lista = True
-        elif tecla == "downArrow" and self.en_lista:
+        elif tecla == self.siguiente and self.en_lista:
             self.indice = min(self.indice + 1, len(self.paginas) - 1)
-        elif tecla == "upArrow" and self.en_lista:
+        elif tecla == self.anterior and self.en_lista:
             self.indice = max(self.indice - 1, 0)
         elif tecla == "tab" and self.en_lista:
             self.en_lista = False
@@ -494,18 +498,21 @@ class TestPagina(unittest.TestCase):
     PAGINAS = ["Mensajes automáticos", "Comandos", "Encuestas", "Medios",
                "Estilos", "Palabras bloqueadas"]
 
-    def _cliente(self, actual):
+    def _cliente(self, actual, rol="LISTITEM"):
         return ClienteDePaginas(
             self.PAGINAS,
             {pagina: f"primero de {pagina}" for pagina in self.PAGINAS},
-            actual)
+            actual, rol=rol)
 
     def test_la_pagina_se_elige_con_flechas_y_se_entra_con_tab(self):
-        for actual, destino, flechas in (
-                ("Comandos", "Palabras bloqueadas", ["downArrow"] * 4),
-                ("Medios", "Encuestas", ["upArrow"])):
-            with self.subTest(destino=destino):
-                cliente = self._cliente(actual)
+        for rol, actual, destino, flechas in (
+                ("LISTITEM", "Comandos", "Palabras bloqueadas",
+                 ["downArrow"] * 4),
+                ("LISTITEM", "Medios", "Encuestas", ["upArrow"]),
+                ("TAB", "Comandos", "Medios", ["rightArrow"] * 2),
+                ("TAB", "Medios", "Encuestas", ["leftArrow"])):
+            with self.subTest(rol=rol, destino=destino):
+                cliente = self._cliente(actual, rol)
                 datos = recorrido.conducir(cliente, {
                     "nombre": "pagina",
                     "pid": 7,
