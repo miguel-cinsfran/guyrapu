@@ -53,6 +53,9 @@ def fijar_salida_audio(reproductor, salida: str = SALIDA_AUDIO) -> bool:
     if resultado != 0:
         _avisar_salida(salida, f"libVLC devolvió {resultado}")
         return False
+    # Un reproductor nace con el silencio que Windows recuerda del programa
+    # en la salida por defecto, aunque use otra: sonaba mudo sin decirlo.
+    reproductor.audio_set_mute(False)
     return True
 
 

@@ -127,6 +127,9 @@ class FakeReproductor:
     def event_manager(self):
         return self.gestor
 
+    def audio_set_mute(self, activo):
+        self.silenciado = activo
+
     def audio_output_set(self, nombre):
         self._revisar()
         self.salida = nombre

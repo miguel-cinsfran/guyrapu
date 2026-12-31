@@ -319,6 +319,21 @@ class TestSalidaReal(unittest.TestCase):
         finally:
             reproductor.release()
 
+    def test_un_reproductor_real_no_nace_en_silencio(self):
+        """Windows recuerda el silencio del programa y libVLC lo hereda."""
+        if not motor_vlc.cargar():
+            self.skipTest("no se pudo cargar libVLC en esta máquina")
+        reproductor = motor_vlc.instancia().media_player_new()
+        self.assertIsNotNone(reproductor)
+        try:
+            reproductor.audio_output_set("directsound")
+            reproductor.audio_set_mute(True)
+            self.assertEqual(reproductor.audio_get_mute(), 1)
+            self.assertTrue(motor_vlc.fijar_salida_audio(reproductor))
+            self.assertEqual(reproductor.audio_get_mute(), 0)
+        finally:
+            reproductor.release()
+
 
 if __name__ == "__main__":
     unittest.main()
