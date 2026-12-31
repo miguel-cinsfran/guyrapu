@@ -68,7 +68,7 @@ class TestDisparador(unittest.TestCase):
         self.assertEqual(
             fila_interaccion.disparador(disparador),
             Fila("regalo",
-                 "Cuando llega el regalo Lion desde 5, en el chat",
+                 "Al recibir el regalo Lion desde 5, en el chat",
                  "", "", "", "Pausado"))
 
     def test_p1_sin_los_datos_optativos(self):
@@ -76,7 +76,7 @@ class TestDisparador(unittest.TestCase):
             "Aplausos", evento="cofre", destino="video")
         self.assertEqual(
             fila_interaccion.disparador(disparador),
-            Fila("Aplausos", "Cuando llega Cofres, en el vídeo",
+            Fila("Aplausos", "Al recibir Cofres, en el vídeo",
                  "", "", "", ""))
 
 
