@@ -9,6 +9,7 @@ tecla=tab fase=ida dijo='Restablecer instrucción botón Alt+ e' foco={nombre='R
 tecla=tab fase=ida dijo='Extensión de la respuesta: cuadro combinado Media contraído Alt+ x' foco={nombre='Extensión de la respuesta:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Media', atajo='Alt+x'}
 tecla=tab fase=ida dijo='Tiempo de espera en segundos: edición Alt+ s seleccionado 60' foco={nombre='Tiempo de espera en segundos:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='60', atajo='Alt+s'}
 tecla=tab fase=ida dijo='Anunciar «Analizando» mientras espera casilla de verificación marcado Alt+ z' foco={nombre='Anunciar «Analizando» mientras espera', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+z'}
+tecla=tab fase=ida dijo='Buscar una opción… botón' foco={nombre='Buscar una opción…', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Guardar botón Alt+ g' foco={nombre='Guardar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
 tecla=tab fase=ida dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=tab fase=ida dijo='Categorías lista Inteligencia artificial 15 de 21' foco={nombre='Inteligencia artificial', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
@@ -16,6 +17,7 @@ tecla=tab fase=ida dijo='Proveedor cuadro combinado Google Gemini contraído Alt
 tecla=shift+tab fase=vuelta dijo='Categorías lista Inteligencia artificial 15 de 21' foco={nombre='Inteligencia artificial', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=shift+tab fase=vuelta dijo='Guardar botón Alt+ g' foco={nombre='Guardar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
+tecla=shift+tab fase=vuelta dijo='Buscar una opción… botón' foco={nombre='Buscar una opción…', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Anunciar «Analizando» mientras espera casilla de verificación marcado Alt+ z' foco={nombre='Anunciar «Analizando» mientras espera', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+z'}
 tecla=shift+tab fase=vuelta dijo='Tiempo de espera en segundos: edición Alt+ s seleccionado 60' foco={nombre='Tiempo de espera en segundos:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='60', atajo='Alt+s'}
 tecla=shift+tab fase=vuelta dijo='Extensión de la respuesta: cuadro combinado Media contraído Alt+ x' foco={nombre='Extensión de la respuesta:', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Media', atajo='Alt+x'}

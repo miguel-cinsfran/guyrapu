@@ -10,6 +10,7 @@ tecla=tab fase=ida dijo='Voz secundaria cuadro combinado Igual que la voz princi
 tecla=tab fase=ida dijo='Velocidad de la voz secundaria deslizador 50 Alt+ d' foco={nombre='Velocidad de la voz secundaria', rol='SLIDER', estados=['FOCUSABLE'], valor='50', atajo='Alt+d'}
 tecla=tab fase=ida dijo='Volumen de la voz secundaria deslizador 100 Alt+ e' foco={nombre='Volumen de la voz secundaria', rol='SLIDER', estados=['FOCUSABLE'], valor='100', atajo='Alt+e'}
 tecla=tab fase=ida dijo='Probar voz secundaria botón Alt+ r' foco={nombre='Probar voz secundaria', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+r'}
+tecla=tab fase=ida dijo='Buscar una opción… botón' foco={nombre='Buscar una opción…', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Guardar botón Alt+ g' foco={nombre='Guardar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
 tecla=tab fase=ida dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=tab fase=ida dijo='Categorías lista Voces 6 de 21' foco={nombre='Voces', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
@@ -17,6 +18,7 @@ tecla=tab fase=ida dijo='Motor de voz cuadro combinado Windows SAPI 5 contraído
 tecla=shift+tab fase=vuelta dijo='Categorías lista Voces 6 de 21' foco={nombre='Voces', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=shift+tab fase=vuelta dijo='Guardar botón Alt+ g' foco={nombre='Guardar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
+tecla=shift+tab fase=vuelta dijo='Buscar una opción… botón' foco={nombre='Buscar una opción…', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Probar voz secundaria botón Alt+ r' foco={nombre='Probar voz secundaria', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+r'}
 tecla=shift+tab fase=vuelta dijo='Volumen de la voz secundaria deslizador 100 Alt+ e' foco={nombre='Volumen de la voz secundaria', rol='SLIDER', estados=['FOCUSABLE'], valor='100', atajo='Alt+e'}
 tecla=shift+tab fase=vuelta dijo='Velocidad de la voz secundaria deslizador 50 Alt+ d' foco={nombre='Velocidad de la voz secundaria', rol='SLIDER', estados=['FOCUSABLE'], valor='50', atajo='Alt+d'}

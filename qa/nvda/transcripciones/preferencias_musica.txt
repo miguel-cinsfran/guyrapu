@@ -21,6 +21,7 @@ tecla=tab fase=ida dijo='Pedidos pendientes por persona: edición seleccionado 2
 tecla=tab fase=ida dijo='Pedidos pendientes en total: edición seleccionado 10' foco={nombre='Pedidos pendientes en total:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo=''}
 tecla=tab fase=ida dijo='Responder en el chat cuando un pedido no se agrega casilla de verificación marcado' foco={nombre='Responder en el chat cuando un pedido no se agrega', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Rechazar temas con palabras bloqueadas casilla de verificación marcado Alt+ q' foco={nombre='Rechazar temas con palabras bloqueadas', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+q'}
+tecla=tab fase=ida dijo='Buscar una opción… botón' foco={nombre='Buscar una opción…', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Guardar botón Alt+ g' foco={nombre='Guardar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
 tecla=tab fase=ida dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=tab fase=ida dijo='Categorías lista Música 20 de 21' foco={nombre='Música', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
@@ -28,6 +29,7 @@ tecla=tab fase=ida dijo='Carpeta de música edición seleccionado <temporal>\\da
 tecla=shift+tab fase=vuelta dijo='Categorías lista Música 20 de 21' foco={nombre='Música', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=shift+tab fase=vuelta dijo='Guardar botón Alt+ g' foco={nombre='Guardar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
+tecla=shift+tab fase=vuelta dijo='Buscar una opción… botón' foco={nombre='Buscar una opción…', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Rechazar temas con palabras bloqueadas casilla de verificación marcado Alt+ q' foco={nombre='Rechazar temas con palabras bloqueadas', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo='Alt+q'}
 tecla=shift+tab fase=vuelta dijo='Responder en el chat cuando un pedido no se agrega casilla de verificación marcado' foco={nombre='Responder en el chat cuando un pedido no se agrega', rol='CHECKBOX', estados=['CHECKED', 'FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Pedidos pendientes en total: edición seleccionado 10' foco={nombre='Pedidos pendientes en total:', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='10', atajo=''}

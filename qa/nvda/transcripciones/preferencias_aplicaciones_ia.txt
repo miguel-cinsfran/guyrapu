@@ -5,6 +5,7 @@ tecla=tab fase=ida dijo='Aplicación de IA, Guyrapu no está agregado cuadro com
 tecla=tab fase=ida dijo='Agregar Guyrapu botón Alt+ u' foco={nombre='Agregar Guyrapu', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+u'}
 tecla=tab fase=ida dijo='Copiar configuración botón Alt+ f' foco={nombre='Copiar configuración', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+f'}
 tecla=tab fase=ida dijo='Abrir registro de pedidos botón Alt+ r' foco={nombre='Abrir registro de pedidos', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+r'}
+tecla=tab fase=ida dijo='Buscar una opción… botón' foco={nombre='Buscar una opción…', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Guardar botón Alt+ g' foco={nombre='Guardar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
 tecla=tab fase=ida dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=tab fase=ida dijo='Categorías lista Aplicaciones de IA 16 de 21' foco={nombre='Aplicaciones de IA', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
@@ -12,6 +13,7 @@ tecla=tab fase=ida dijo='Permitir que una aplicación de IA de este equipo use G
 tecla=shift+tab fase=vuelta dijo='Categorías lista Aplicaciones de IA 16 de 21' foco={nombre='Aplicaciones de IA', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Cancelar botón Alt+ c' foco={nombre='Cancelar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=shift+tab fase=vuelta dijo='Guardar botón Alt+ g' foco={nombre='Guardar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+g'}
+tecla=shift+tab fase=vuelta dijo='Buscar una opción… botón' foco={nombre='Buscar una opción…', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Abrir registro de pedidos botón Alt+ r' foco={nombre='Abrir registro de pedidos', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+r'}
 tecla=shift+tab fase=vuelta dijo='Copiar configuración botón Alt+ f' foco={nombre='Copiar configuración', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+f'}
 tecla=shift+tab fase=vuelta dijo='Agregar Guyrapu botón Alt+ u' foco={nombre='Agregar Guyrapu', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+u'}
