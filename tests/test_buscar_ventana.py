@@ -6,9 +6,12 @@ Abre ventanas. El motor de búsqueda está en `test_busqueda_general` y las
 opciones en `test_busqueda_comandos`.
 """
 
+import ctypes
+import sys
 import tempfile
 import time
 import unittest
+from ctypes import wintypes
 from pathlib import Path
 from unittest import mock
 
@@ -20,10 +23,63 @@ from guyrapu.ui import (
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
 
+_QA = Path(__file__).resolve().parent.parent / "qa"
+if str(_QA) not in sys.path:
+    sys.path.insert(0, str(_QA))
+from qa import captura_ventana  # noqa: E402
+
 
 class _SinSkip:
     def Skip(self):
         pass
+
+
+_USER32 = ctypes.WinDLL("user32", use_last_error=True)
+_USER32.GetWindowRect.argtypes = [
+    wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+_USER32.GetWindowRect.restype = wintypes.BOOL
+_USER32.GetClientRect.argtypes = [
+    wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+_USER32.GetClientRect.restype = wintypes.BOOL
+_USER32.ClientToScreen.argtypes = [
+    wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
+_USER32.ClientToScreen.restype = wintypes.BOOL
+
+
+def _descendientes(ventana):
+    for hijo in ventana.GetChildren():
+        yield hijo
+        yield from _descendientes(hijo)
+
+
+def _rect_cliente_en_ventana(ventana, control):
+    rv = wintypes.RECT()
+    _USER32.GetWindowRect(ventana.GetHandle(), ctypes.byref(rv))
+    punto = wintypes.POINT(0, 0)
+    _USER32.ClientToScreen(control.GetHandle(), ctypes.byref(punto))
+    rect = wintypes.RECT()
+    _USER32.GetClientRect(control.GetHandle(), ctypes.byref(rect))
+    return (punto.x - rv.left, punto.y - rv.top,
+            rect.right - rect.left, rect.bottom - rect.top)
+
+
+def _cuentas_del_campo(imagen, ventana):
+    campo = ventana.txt_buscar
+    x0, y0, ancho_c, alto_c = _rect_cliente_en_ventana(ventana, campo)
+    cuentas = {}
+    for y in range(max(0, y0), min(imagen.GetHeight(), y0 + alto_c)):
+        for x in range(max(0, x0), min(imagen.GetWidth(), x0 + ancho_c)):
+            pixel = (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                     imagen.GetBlue(x, y))
+            cuentas[pixel] = cuentas.get(pixel, 0) + 1
+    return cuentas
+
+
+def _capturar_ventana(ventana):
+    captura_ventana.pintar_completo(
+        ventana, (ventana, *_descendientes(ventana)))
+    ancho, alto, rgb = captura_ventana._dibujar_ventana_a_rgb(ventana)
+    return wx.Image(ancho, alto, bytes(rgb))
 
 
 def _resultado(nombre, lugar="OBS", atajo="", estado="", disponible=True,
@@ -789,6 +845,40 @@ class TestBuscarVentana(BaseBuscar):
             mdc, wx.GraphicsContext.Create(mdc), "hand-waving",
             0, 0, 22, tema._T.dim)
         mdc.SelectObject(wx.NullBitmap)
+
+    def test_revision_pista_del_campo_en_dim_claro_y_oscuro(self):
+        from guyrapu.obs import overlay_datos
+        from guyrapu.ui.tema import _T
+
+        def hexa(color):
+            return "#%02X%02X%02X" % color
+        for oscura in (False, True):
+            with self.subTest(oscura=oscura):
+                tema.usar_paleta(oscura)
+                _frame, ventana = self._ventana(resultados=self._cuatro())
+                ventana.Show()
+                wx.Yield()
+                imagen = _capturar_ventana(ventana)
+                cuentas = _cuentas_del_campo(imagen, ventana)
+                campo = ventana.txt_buscar
+                self.assertEqual(campo.GetName(), "Buscar en Guyrapu")
+                self.assertEqual(campo.GetValue(), "")
+                self.assertEqual(len(ventana._panel.GetChildren()), 4)
+                campo.ChangeValue("G")
+                campo.Refresh(False)
+                wx.Yield()
+                imagen_escrita = _capturar_ventana(ventana)
+                cuentas_escrito = _cuentas_del_campo(
+                    imagen_escrita, ventana)
+                buscar_ventana.cerrar()
+                wx.Yield()
+                fondo = max(cuentas, key=cuentas.get)
+                dim = (_T.dim.Red(), _T.dim.Green(), _T.dim.Blue())
+                self.assertGreaterEqual(cuentas.get(dim, 0), 50)
+                self.assertGreaterEqual(
+                    overlay_datos.relacion_de_contraste(
+                        hexa(dim), hexa(fondo)), 4.5)
+                self.assertLess(cuentas_escrito.get(dim, 0), 20)
 
     def test_al_cerrar_se_destruye_y_la_proxima_vez_se_arma(self):
         frame = self._marco()

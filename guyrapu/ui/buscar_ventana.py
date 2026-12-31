@@ -19,7 +19,7 @@ from guyrapu.ui.buscar_dibujo import (
 from guyrapu.ui.accesibilidad import (
     anunciar, nombre_accesible)
 from guyrapu.ui.lista_acciones import ListaConVacio
-from guyrapu.ui.skin import letra, lienzo
+from guyrapu.ui.skin import letra, lienzo, pista
 from guyrapu.ui.tema import _T
 from guyrapu.voice import sound_player as _snd
 
@@ -90,7 +90,7 @@ class VentanaBuscar(wx.Dialog):
                                       name=_(TITULO))
         nombre_accesible(self.txt_buscar, _(TITULO))
         self.txt_buscar.SetFont(letra.fuente(dibujo.LETRA_CAMPO))
-        self.txt_buscar.SetHint(_(TITULO))
+        pista.vestir(self.txt_buscar, _(TITULO))
         tema._pintar(self.txt_buscar, bg=_T.surface, fg=_T.text)
         self.lb_resultados = wx.ListBox(
             self._panel, style=wx.LB_SINGLE | wx.BORDER_NONE,
