@@ -8,6 +8,8 @@ y sin red. Los dobles y el aislamiento de archivos los pone quien llama.
 
 from __future__ import annotations
 
+import galeria_muestras_mcp
+
 MUESTRAS = []
 
 
@@ -283,6 +285,8 @@ def _preparar_paso(datos, paso_id, transmitir=None, voz=None, idioma=None):
     datos.pila.enter_context(mock.patch(
         "guyrapu.obs.obs_lanzador.ruta_obs", return_value=""))
     _dobles_equipo(datos, paso_id)
+    if paso_id != "ia":
+        galeria_muestras_mcp.sin_aplicaciones(datos)
     datos.pila.enter_context(mock.patch(
         "guyrapu.ui.gui_aplicar_preferencias.leer_ajuste",
         side_effect=lambda _frame, entrada: configuracion.get(
@@ -310,8 +314,6 @@ def _dobles_voz(datos):
 
 
 def _preparar_ia(datos, idioma=None):
-    import galeria_muestras_mcp
-
     galeria_muestras_mcp.dobles_mcp(datos)
     return _preparar_paso(datos, "ia", idioma=idioma)
 

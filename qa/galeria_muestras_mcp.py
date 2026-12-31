@@ -5,6 +5,14 @@
 from __future__ import annotations
 
 
+def sin_aplicaciones(datos):
+    """Con una aplicación de IA en la PC, el asistente suma un paso."""
+    from unittest import mock
+
+    datos.pila.enter_context(mock.patch(
+        "guyrapu.mcp.clientes_equipo.presentes", return_value=[]))
+
+
 def dobles_mcp(datos):
     """Deja una aplicación de IA en el equipo, sin agregar, para la galería."""
     from unittest import mock
