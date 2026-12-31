@@ -91,11 +91,6 @@ def _es_fila(control) -> bool:
             and not (isinstance(control, wx.TextCtrl) and control.IsMultiLine()))
 
 
-def _esta_visible(fila) -> bool:
-    return any(lienzo.sigue(v) and v.IsShown()
-               for v in fila.control_windows)
-
-
 def _sizer_con_visibles(sizer) -> bool:
     for item in sizer.GetChildren():
         ventana = item.GetWindow()
@@ -108,21 +103,9 @@ def _sizer_con_visibles(sizer) -> bool:
     return False
 
 
-def _sincronizar(estado, fila) -> None:
-    if fila.sizer is None:
-        return
-    visible = _esta_visible(fila)
-    if fila.visible == visible:
-        return
-    fila.visible = visible
-    fila.sizer.Show(fila.row_sizer, visible, False)
-    if lienzo.sigue(estado.panel):
-        estado.panel.Refresh(False)
-
-
 def _al_mostrar(estado, fila, evento) -> None:
     evento.Skip()
-    _sincronizar(estado, fila)
+    filas_ajuste_fila.sincronizar(estado, fila)
     if lienzo.sigue(estado.panel):
         estado.panel.Refresh(False)
 
@@ -153,13 +136,13 @@ def _inscribir(estado, sizer, fila) -> None:
     sizer.Add(fila.row_sizer, 0, wx.EXPAND | (wx.TOP if salto else 0), salto)
     _anotar(sizer, fila)
     estado.ultimo[sid] = "fila"
-    _sincronizar(estado, fila)
+    filas_ajuste_fila.sincronizar(estado, fila)
 
 
 def _inscribir_suelta(estado, sizer, fila) -> None:
     sid = id(sizer)
     fila.sizer = sizer
-    visible = _esta_visible(fila)
+    visible = filas_ajuste_fila.esta_visible(fila)
     if visible:
         previo = estado.ultimo.get(sid)
         grupo = estado.abiertos.get(sid)
@@ -178,7 +161,7 @@ def _inscribir_suelta(estado, sizer, fila) -> None:
         alto = 0
     sizer.Add(fila.row_sizer, 0, wx.EXPAND | (wx.TOP if alto else 0), alto)
     _anotar(sizer, fila)
-    _sincronizar(estado, fila)
+    filas_ajuste_fila.sincronizar(estado, fila)
 
 
 def ultimo_es_superficie(panel, sizer) -> bool:
@@ -381,7 +364,7 @@ def actualizar(panel) -> None:
     if estado is None:
         return
     for fila in estado.filas:
-        _sincronizar(estado, fila)
+        filas_ajuste_fila.sincronizar(estado, fila)
     _actualizar_reserva(panel)
     panel.Layout()
 

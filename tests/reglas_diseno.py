@@ -187,7 +187,7 @@ def detectar_colores(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
 
 
 PENDIENTES_BORDES: dict[str, tuple[int, str]] = {
-    "guyrapu/ui/gui_preferencias.py": (2, MOTIVO),
+    "guyrapu/ui/gui_preferencias.py": (1, MOTIVO),
     "guyrapu/ui/descargas_buscador.py": (10, MOTIVO),
     "guyrapu/ui/gui_descargas.py": (3, MOTIVO),
     "guyrapu/ui/gui_construccion.py": (7, MOTIVO),

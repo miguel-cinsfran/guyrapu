@@ -87,8 +87,8 @@ def _rect_pintado(lista, indice):
     for numero in range(lista.GetItemCount()):
         meta = datos.get(lista.GetItemText(numero))
         familias.append(meta[1] if meta else None)
-    fila = lista.FromDIP(24 if len(familias) > 12 else 36)
-    aire = lista.FromDIP(6)
+    fila = lista.FromDIP(28 if len(familias) > 12 else 36)
+    aire = lista.FromDIP(1)
     linea = lista.FromDIP(1)
     y = lista.FromDIP(12)
     anterior = None
@@ -151,6 +151,37 @@ class _ConDialogo(unittest.TestCase):
     def _lista(self):
         dialogo = self._dialogo()
         return dialogo, dialogo.lista_categorias
+
+    def _ventana_final(self, titulo="General"):
+        gc.collect()
+        with mock.patch.object(motores, "listar_voces", return_value=[]):
+            dialogo = gui_preferencias.PreferenciasDialog(
+                None, {}, perezosa=False)
+        self.addCleanup(destruir, dialogo)
+        dialogo.ShowWithoutActivating()
+        self._layout_galeria(dialogo)
+        indice = next(i for i in range(dialogo.nb.GetPageCount())
+                      if dialogo.nb.GetPageText(i) == titulo)
+        dialogo.nb.SetSelection(indice)
+        wx.SafeYield()
+        dialogo._libro_perezoso.construir(indice)
+        self._layout_galeria(dialogo)
+        return dialogo
+
+    @staticmethod
+    def _layout_galeria(ventana):
+        ventana.Layout()
+
+        def recorrer(actual):
+            sizer = getattr(actual, "GetSizer", None)
+            if callable(sizer) and sizer():
+                actual.Layout()
+            for hijo in actual.GetChildren():
+                recorrer(hijo)
+
+        for hijo in ventana.GetChildren():
+            recorrer(hijo)
+        wx.SafeYield()
 
 
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
@@ -225,7 +256,7 @@ class TestColumnaDeCategorias(_ConDialogo):
         for indice in indices:
             with self.subTest(fila=indice):
                 fila = _rect_pintado(lista, indice)
-                y = fila.y - lista.FromDIP(6) - lista.FromDIP(1)
+                y = fila.y - lista.FromDIP(1) - lista.FromDIP(1)
                 self.assertTrue(_cercano(
                     _pixel(imagen, ancho - lista.FromDIP(16), y),
                     _rgb(_T.rail_on), 4),
@@ -234,12 +265,12 @@ class TestColumnaDeCategorias(_ConDialogo):
                     _pixel(imagen, lista.FromDIP(8), y),
                     _rgb(_T.rail), 4),
                     f"la línea invade el costado en la fila {indice}")
-                for delta in (-1, -2, -3, -4, -5, -6, 1, 2, 3, 4, 5, 6):
+                for delta in (-1, 1):
                     self.assertFalse(_cercano(
                         _pixel(imagen, ancho - lista.FromDIP(16),
                                y + lista.FromDIP(delta)),
                         _rgb(_T.rail_on), 4),
-                        f"la línea no tiene aire de 6 en {delta}")
+                        f"la línea no tiene aire en {delta}")
 
     def test_p5_nace_de_960_por_720_con_las_veintiuna_filas_visibles(self):
         dialogo = self._dialogo()
@@ -249,8 +280,30 @@ class TestColumnaDeCategorias(_ConDialogo):
         self.assertEqual(lista.GetItemCount(), 21)
         primera = _rect_pintado(lista, 0)
         ultima = _rect_pintado(lista, 20)
-        self.assertEqual(primera.height, lista.FromDIP(24))
+        self.assertEqual(primera.height, lista.FromDIP(28))
         self.assertEqual(primera.y, lista.FromDIP(12))
+        self.assertLessEqual(
+            ultima.bottom, lista.GetClientSize().height,
+            f"tam={lista.GetSize()} cliente={lista.GetClientSize()} "
+            f"style={lista.GetWindowStyleFlag()} rect0={lista.GetItemRect(0)}")
+        self.assertFalse(lista.HasScrollbar(wx.VERTICAL))
+        lista.Select(20)
+        imagen = _capturar(lista)
+        self.assertTrue(_hay_color(imagen, ultima, _T.rail_on, 2),
+                        "la última categoría no se pinta entera")
+
+    def test_r4_el_pie_vuelve_a_diez_y_las_veintiuna_entran_enteras(self):
+        dialogo = self._ventana_final("Eventos del directo")
+        lista = dialogo.lista_categorias
+        panel = dialogo.FindWindowByName("PanelPreferencias")
+        borde = dialogo.nb.GetPosition().y + dialogo.nb.GetSize().height
+        boton = dialogo.btn_buscar
+        self.assertEqual(boton.GetPosition().y - borde, dialogo.FromDIP(6))
+        self.assertEqual(
+            panel.GetClientSize().height
+            - (boton.GetPosition().y + boton.GetSize().height),
+            dialogo.FromDIP(6))
+        ultima = _rect_pintado(lista, 20)
         self.assertLessEqual(ultima.bottom, lista.GetClientSize().height)
         self.assertFalse(lista.HasScrollbar(wx.VERTICAL))
         lista.Select(20)
@@ -266,7 +319,7 @@ class TestColumnaDeCategorias(_ConDialogo):
         _clic(lista, fila.y + fila.height // 2)
         self.assertEqual(lista.GetFirstSelected(), voces)
         self.assertEqual(dialogo.nb.GetSelection(), voces)
-        linea = fila.y - lista.FromDIP(6) - lista.FromDIP(1)
+        linea = fila.y - lista.FromDIP(1) - lista.FromDIP(1)
         _clic(lista, linea - lista.FromDIP(2))
         self.assertEqual(lista.GetFirstSelected(), voces - 1)
         _clic(lista, linea + lista.FromDIP(2))

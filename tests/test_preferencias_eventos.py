@@ -20,6 +20,7 @@ from guyrapu.core import config_predeterminada as pred
 from guyrapu.ui import formulario
 from guyrapu.ui import columnas, gui, gui_preferencias
 from guyrapu.ui import preferencias_transmision
+from guyrapu.ui.skin import letra
 from guyrapu.voice import motores
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
@@ -94,6 +95,41 @@ class BaseEventos(unittest.TestCase):
                                return_value=["Voz de prueba"]):
             dialogo = gui_preferencias.PreferenciasDialog(None, {})
         self.addCleanup(destruir, dialogo)
+        return dialogo
+
+    @staticmethod
+    def _layout_galeria(ventana):
+        ventana.Layout()
+
+        def recorrer(actual):
+            sizer = getattr(actual, "GetSizer", None)
+            if callable(sizer) and sizer():
+                actual.Layout()
+            for hijo in actual.GetChildren():
+                recorrer(hijo)
+
+        for hijo in ventana.GetChildren():
+            recorrer(hijo)
+        wx.SafeYield()
+
+    def _ventana_final(self, titulo=None, antes=False):
+        with mock.patch.object(motores, "listar_voces",
+                               return_value=["Voz de prueba"]):
+            dialogo = gui_preferencias.PreferenciasDialog(None, {})
+        self.addCleanup(destruir, dialogo)
+        indice = None
+        if titulo is not None:
+            indice = next(i for i in range(dialogo.nb.GetPageCount())
+                          if dialogo.nb.GetPageText(i) == titulo)
+            if antes:
+                dialogo.nb.SetSelection(indice)
+        dialogo.ShowWithoutActivating()
+        self._layout_galeria(dialogo)
+        if indice is not None and not antes:
+            dialogo.nb.SetSelection(indice)
+            wx.SafeYield()
+            dialogo._libro_perezoso.construir(indice)
+            self._layout_galeria(dialogo)
         return dialogo
 
     def _pagina(self, dialogo, titulo):
@@ -214,6 +250,38 @@ class TestTamanioDeFabrica(BaseEventos):
             pagina._refrescar_filas()
         self.assertIn(mock.call(pagina.lista_eventos, (0, 1)),
                       llenar.call_args_list)
+
+    def _comprobar_lista_entera(self, dialogo):
+        lista = dialogo.pagina_eventos.lista_eventos
+        renglon = lista.GetItemRect(0)
+        self.assertEqual(lista.GetItemCount(), 11)
+        self.assertEqual(
+            lista.GetMinSize().height,
+            renglon.y + lista.GetItemCount() * renglon.height)
+        self.assertLessEqual(
+            lista.GetItemRect(10).bottom, lista.GetClientSize().height,
+            f"lista={lista.GetSize()} cliente={lista.GetClientSize()} "
+            f"min={lista.GetMinSize()} padre={lista.GetParent().GetSize()} "
+            f"cliente_padre={lista.GetParent().GetClientSize()}")
+        self.assertFalse(lista.HasScrollbar(wx.VERTICAL))
+
+    def test_r1_la_lista_de_eventos_entra_entera_en_la_ventana_final(self):
+        dialogo = self._ventana_final("Eventos del directo")
+        self._comprobar_lista_entera(dialogo)
+
+    def test_r1_con_la_pagina_abierta_directamente_tambien_entra(self):
+        dialogo = self._ventana_final("Eventos del directo", antes=True)
+        self._comprobar_lista_entera(dialogo)
+
+    def test_p3_con_letra_mas_grande_tampoco_necesita_barra(self):
+        original = letra.fuente
+
+        def fuente_grande(pixeles, negrita=False):
+            return original(pixeles + 8, negrita)
+
+        with mock.patch.object(letra, "fuente", side_effect=fuente_grande):
+            dialogo = self._ventana_final("Eventos del directo")
+        self._comprobar_lista_entera(dialogo)
 
     def test_p4_cada_contador_va_en_la_fila_de_su_etiqueta(self):
         dialogo = self._a_fabrica()

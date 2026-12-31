@@ -344,6 +344,15 @@ class TestMedidas(BaseMedidas):
                                 self.panel.GetClientSize().width
                                 - 2 * formulario.MARGEN)
 
+    def test_la_nota_toma_el_color_secundario_en_claro_y_oscuro(self):
+        self.addCleanup(tema.usar_paleta, False)
+        for oscura in (False, True):
+            with self.subTest(oscura=oscura):
+                tema.usar_paleta(oscura)
+                nota = wx.StaticText(self.panel, label="Ayuda")
+                formulario.agregar_nota(self.contenido, nota)
+                self.assertEqual(nota.GetForegroundColour(), tema._T.dim)
+
     def test_agregar_lista_deja_el_hueco_y_toma_el_alto_libre(self):
         rotulo = fila_label(self.panel, "&Lista:")
         lista = wx.ListBox(self.panel)

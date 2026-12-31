@@ -156,6 +156,7 @@ def agregar_nota(sizer, nota):
             hueco = HUECO_TRAS_SUPERFICIE
         if nota.IsShown():
             filas_ajuste.marcar_ajena(panel, sizer)
+    tema._pintar(nota, fg=tema._T.dim)
     sizer.Add(nota, 0, wx.EXPAND | wx.TOP, hueco)
 
 
@@ -249,3 +250,15 @@ def ajustar_tamano(cuadro, panel, contenido):
     cuadro.SetMaxSize((-1, ALTO_MAXIMO))
     borde = cuadro.GetSize().height - cuadro.GetClientSize().height
     cuadro.SetClientSize((ancho, min(alto, ALTO_MAXIMO - borde)))
+
+
+def mostrar_todas_las_filas(lista) -> None:
+    """Le da a una lista con columnas el alto de su encabezado y sus filas.
+
+    El ancho mínimo queda en 1: con -1, wx toma el de las columnas y la
+    página ensancha la ventana.
+    """
+    if not lista.GetItemCount():
+        return
+    renglon = lista.GetItemRect(0)
+    lista.SetMinSize((1, renglon.y + lista.GetItemCount() * renglon.height))

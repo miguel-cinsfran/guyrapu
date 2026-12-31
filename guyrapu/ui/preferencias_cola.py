@@ -27,7 +27,7 @@ CONTROLES_COLA = (
         "sp_umbral_nombre", "cola", "umbral_solo_nombre",
         N_("Leer solo el &nombre desde esta cantidad de mensajes en cola:"),
         "contador",
-        nota=N_("Con 0, esta opción queda desactivada.")),
+        nota=N_("Con 0 se lee siempre el mensaje entero.")),
 )
 
 OPCIONES_COLA = opciones_de(CONTROLES_COLA)

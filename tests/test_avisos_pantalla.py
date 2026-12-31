@@ -160,13 +160,15 @@ class TestPreferencia(unittest.TestCase):
                     config_lectura.opciones_ui_booleans(parser)[
                         "avisos_pantalla"], esperado)
 
-    def test_en_el_catalogo_justo_despues_de_avisos_cuadro(self):
+    def test_en_el_catalogo_justo_antes_de_avisos_cuadro(self):
         claves = [(entrada.seccion, entrada.clave)
                   for entrada in catalogo_ajustes.AJUSTES]
         indice = claves.index(("ui", "avisos_cuadro"))
-        self.assertEqual(claves[indice + 1], ("ui", "avisos_pantalla"))
-        entrada = catalogo_ajustes.ajuste("ui", "avisos_pantalla")
-        self.assertEqual(entrada.rotulo, "Mostrar los avisos en pantalla")
+        self.assertEqual(claves[indice - 1], ("ui", "avisos_pantalla"))
+        entrada = catalogo_ajustes.ajuste("ui", "avisos_cuadro")
+        self.assertEqual(
+            entrada.rotulo,
+            "Mostrar avisos importantes también en un cuadro de mensaje")
 
 
 if __name__ == "__main__":

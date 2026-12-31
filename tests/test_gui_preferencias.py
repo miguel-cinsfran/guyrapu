@@ -231,7 +231,7 @@ class TestPaginaObsClips(unittest.TestCase):
             ["AvisarSobrecargaObs", "TituloEstadoObs",
              "Perfil para transmitir en horizontal",
              "Perfil para transmitir en vertical", "Perfil para grabar",
-             "Clips", "Permitir !clip en el chat",
+             "Duración de los clips", "Permitir !clip en el chat",
              "Espera entre clips del chat",
              "Captura de ventana que sigue la ventana activa",
              "Mantener diseño de la escena al aire",
@@ -250,7 +250,8 @@ class TestPaginaObsClips(unittest.TestCase):
             [pagina.cho_clips.GetString(i) for i in range(3)],
             ["Desactivados", "30 segundos", "60 segundos"])
         self.assertEqual(pagina.cho_clips.GetStringSelection(), "30 segundos")
-        self.assertEqual(pagina.cho_clips.GetName(), "Clips")
+        self.assertEqual(pagina.cho_clips.GetName(),
+                         "Duración de los clips")
 
     def test_el_boton_administrar_voces_tiene_su_nombre(self):
         pagina = self.voz
@@ -696,7 +697,7 @@ class TestPaginaObsClips(unittest.TestCase):
         panel.Layout()
         etiqueta = [h for h in panel.GetChildren()
                     if isinstance(h, wx.StaticText)
-                    and h.GetLabel() == "C&lips:"][0]
+                    and h.GetLabel() == "Duración de &los clips:"][0]
         rect = rect_visible(control)
         self.assertGreater(rect.x, etiqueta.GetPosition().x)
         self.assertEqual(
@@ -1409,6 +1410,28 @@ class TestTituloDeLasPaginas(unittest.TestCase):
                    and h.GetLabel() == texto]
         self.assertEqual(len(titulos), 1, f"título de {texto!r}")
         return titulos[0]
+
+    def test_p5_todas_las_notas_tienen_el_color_secundario(self):
+        self.addCleanup(tema.usar_paleta, False)
+        for oscura in (False, True):
+            with self.subTest(oscura=oscura):
+                tema.usar_paleta(oscura)
+                notas = []
+                original = formulario.agregar_nota
+
+                def registrar(sizer, nota):
+                    notas.append(nota)
+                    return original(sizer, nota)
+
+                with mock.patch.object(formulario, "agregar_nota",
+                                       side_effect=registrar):
+                    dialogo = gui_preferencias.PreferenciasDialog(
+                        None, {}, perezosa=False)
+                self.addCleanup(destruir, dialogo)
+                self.assertTrue(notas)
+                for nota in notas:
+                    self.assertEqual(nota.GetForegroundColour(),
+                                     tema._T.dim)
 
     def test_cada_pagina_tiene_su_titulo_sin_pereza(self):
         dialogo = self.dialogo

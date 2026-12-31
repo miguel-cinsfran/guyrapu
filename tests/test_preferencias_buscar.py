@@ -19,9 +19,10 @@ from guyrapu.core.avisos_tiktok import EVENTOS
 from guyrapu.core.busqueda_opciones import Entrada
 from guyrapu.core.ajuste import Ajuste
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import (gui_preferencias, paleta, preferencias_buscar,
-                        preferencias_ia, preferencias_ia_clave,
-                        preferencias_ir_a, preferencias_transmision, tema)
+from guyrapu.ui import (formulario, gui_preferencias, paleta,
+                        preferencias_buscar, preferencias_ia,
+                        preferencias_ia_clave, preferencias_ir_a,
+                        preferencias_transmision, tema)
 from guyrapu.voice import motores, reproductor_pcm
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -361,17 +362,18 @@ class TestPreferenciasBuscarDialogo(_ConPreferenciasDePrueba):
             dialogo.btn_buscar.GetEventHandler().ProcessEvent(evento)
         abrir.assert_called_once_with(dialogo)
 
-    def test_el_boton_esta_a_doce_pixeles_de_la_columna(self):
+    def test_el_boton_empieza_en_la_linea_de_las_tarjetas(self):
         dialogo = self.dialogo
         dialogo.ShowWithoutActivating()
         dialogo.Layout()
         wx.Yield()
         self.addCleanup(dialogo.Hide)
-        pie = dialogo.FindWindowByName("PieDeColumna")
+        pagina = dialogo.FindWindowByName("PagGeneral")
+        x_pagina = pagina.GetScreenPosition().x - dialogo.ClientToScreen(
+            (0, 0)).x
         self.assertEqual(
-            dialogo.btn_buscar.GetPosition().x
-            - (pie.GetPosition().x + pie.GetSize().width),
-            dialogo.FromDIP(12))
+            dialogo.btn_buscar.GetPosition().x,
+            x_pagina + dialogo.FromDIP(formulario.MARGEN))
 
     def test_p4_cancelar_devuelve_el_foco_y_conserva_lo_no_guardado(self):
         dialogo = gui_preferencias.PreferenciasDialog(

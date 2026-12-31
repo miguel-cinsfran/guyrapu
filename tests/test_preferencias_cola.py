@@ -92,6 +92,14 @@ class TestUmbralEnSizer(unittest.TestCase):
         self.assertEqual(rect_visible(rb).width,
                          contenido.GetSize().width - 2 * margen)
 
+    def test_p7_la_nota_dice_lo_justo(self):
+        dialogo = self._dialogo()
+        pagina = self._pagina_cola(dialogo)
+        notas = [h for h in pagina.GetChildren()
+                 if isinstance(h, gui.wx.StaticText)
+                 and h.GetLabel() == "Con 0 se lee siempre el mensaje entero."]
+        self.assertEqual(len(notas), 1)
+
     def test_contador_con_los_mismos_margenes_que_tamanio_maximo(self):
         dialogo = self._dialogo()
         pagina = self._pagina_cola(dialogo)

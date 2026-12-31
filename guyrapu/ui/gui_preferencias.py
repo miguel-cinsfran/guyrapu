@@ -146,12 +146,12 @@ class PreferenciasDialog(wx.Dialog):
             row, 0, wx.RIGHT, self.FromDIP(formulario.MARGEN) + barra)
         abajo = wx.BoxSizer(wx.HORIZONTAL)
         abajo.Add(PieDeColumna(panel, self.lista_categorias), 0, wx.EXPAND)
-        abajo.AddSpacer(self.FromDIP(12))
+        self._hueco_pie = abajo.AddSpacer(self.FromDIP(12))
         abajo.Add(self.btn_buscar, 0,
                   wx.TOP | wx.BOTTOM | wx.ALIGN_CENTER_VERTICAL,
-                  self.FromDIP(10))
+                  self.FromDIP(6))
         abajo.AddStretchSpacer()
-        abajo.Add(derecha, 0, wx.TOP | wx.BOTTOM, 10)
+        abajo.Add(derecha, 0, wx.TOP | wx.BOTTOM, self.FromDIP(6))
         vs.Add(abajo, 0, wx.EXPAND)
 
         armar_dialogo(self, panel, vs)
@@ -227,6 +227,13 @@ class PreferenciasDialog(wx.Dialog):
         try:
             actual = self.GetSize()
             alto = acomodar_preferencias(self)
+            real = self._libro_perezoso._paneles[0]
+            x = (real.GetScreenPosition().x - self.ClientToScreen((0, 0)).x
+                 + self.FromDIP(formulario.MARGEN)
+                 - self.lista_categorias.GetSize().width)
+            if x > 0 and self._hueco_pie.GetSpacer().width != x:
+                self._hueco_pie.AssignSpacer((x, 0))
+                acomodar_preferencias(self)
             self.Layout()
             visible = self.nb.GetPage(0).GetClientSize().width
             necesario = max(p.GetSizer().GetMinSize().width

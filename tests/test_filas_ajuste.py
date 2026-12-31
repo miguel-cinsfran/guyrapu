@@ -712,7 +712,7 @@ class TestP6HuecosDeLasSuperficies(BasePreferencias):
         control = dialogo.pagina_cola.sp_umbral_nombre
         nota = [h for h in panel.GetChildren()
                 if isinstance(h, wx.StaticText)
-                and h.GetLabel() == "Con 0, esta opción queda desactivada."][0]
+                and h.GetLabel() == "Con 0 se lee siempre el mensaje entero."][0]
         self.assertEqual(
             nota.GetPosition().y - _fondo_de_superficie(panel, control),
             panel.FromDIP(12))
@@ -734,6 +734,89 @@ class TestP6HuecosDeLasSuperficies(BasePreferencias):
         self.assertEqual(
             rect_visible(dos).y - (rect_uno.y + rect_uno.height),
             panel.FromDIP(8))
+
+
+class TestP2CasillasSeguidas(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _panel(self):
+        dialogo = wx.Dialog(None, size=(760, 620), name="DialogoCasillas")
+        self.addCleanup(destruir, dialogo)
+        panel = crear_panel(dialogo, "PagCasillas")
+        vs = wx.BoxSizer(wx.VERTICAL)
+        casillas = [wx.CheckBox(panel, label=f"&Casilla {indice}")
+                    for indice in range(4)]
+        formulario.agregar_casillas(vs, (casillas[0], casillas[1]))
+        contador = wx.SpinCtrl(panel, min=0, max=100, initial=25,
+                               name="Contador")
+        formulario.agregar_fila(
+            vs, fila_label(panel, "&Cuenta:"), contador, numerico=True)
+        formulario.agregar_casillas(vs, (casillas[2], casillas[3]))
+        lista = wx.Choice(panel, choices=["Uno", "Dos"], name="Lista")
+        formulario.agregar_fila(vs, fila_label(panel, "&Lista:"), lista)
+        formulario.armar_pagina(panel, vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        paleta.pintar_ventana(dialogo)
+        dialogo.ShowWithoutActivating()
+        panel.SetSize((760, 580))
+        panel.Layout()
+        _mostrar(panel)
+        return panel, casillas, contador
+
+    def _fila(self, panel, control):
+        return next(f for f in panel._filas_ajuste.filas
+                    if f.control is control)
+
+    def _centro(self, control):
+        rect = rect_visible(control)
+        return rect.y + rect.height // 2
+
+    def _hay_raya(self, panel, fila_arriba):
+        imagen = _imagen_panel(panel)
+        y = (fila_arriba.row_sizer.GetPosition().y
+             + fila_arriba.row_sizer.GetSize().height)
+        x = panel.FromDIP(formulario.MARGEN + filas_ajuste.MARGEN
+                          + 20)
+        return any(_cerca(imagen, x, fy, _T.edge)
+                   for fy in range(y - 1, y + 2))
+
+    def test_dos_casillas_seguidas_quedan_a_cuarenta_y_sin_raya(self):
+        panel, casillas, contador = self._panel()
+        primera, segunda = (self._fila(panel, casillas[0]),
+                            self._fila(panel, casillas[1]))
+        cuenta = self._fila(panel, contador)
+        self.assertEqual(segunda.row_sizer.GetPosition().y
+                         - primera.row_sizer.GetPosition().y,
+                         panel.FromDIP(48))
+        self.assertEqual(self._centro(casillas[1])
+                         - self._centro(casillas[0]), panel.FromDIP(40))
+        self.assertFalse(self._hay_raya(panel, primera))
+        self.assertTrue(self._hay_raya(panel, segunda))
+        self.assertEqual(
+            (primera.aire, segunda.aire, cuenta.aire),
+            ((10, 2), (2, 10), (10, 10)))
+        self.assertEqual(segunda.row_sizer.GetSize().height,
+                         panel.FromDIP(48))
+
+    def test_al_ocultar_el_contador_el_aire_se_vuelve_a_decidir(self):
+        panel, casillas, contador = self._panel()
+        contador.Show(False)
+        filas_ajuste.actualizar(panel)
+        panel.Layout()
+        _mostrar(panel)
+        segunda, tercera = (self._fila(panel, casillas[1]),
+                            self._fila(panel, casillas[2]))
+        self.assertEqual(self._centro(casillas[2])
+                         - self._centro(casillas[1]), panel.FromDIP(40))
+        self.assertEqual(segunda.row_sizer.GetSize().height,
+                         panel.FromDIP(40))
+        self.assertEqual(tercera.row_sizer.GetSize().height,
+                         panel.FromDIP(40))
+        self.assertFalse(self._hay_raya(panel, segunda))
 
 
 class TestP8BloqueConBotonSuelto(unittest.TestCase):

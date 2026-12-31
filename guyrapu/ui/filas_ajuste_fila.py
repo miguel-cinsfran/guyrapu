@@ -10,12 +10,12 @@ from types import SimpleNamespace
 
 import wx
 
-from guyrapu.ui import tema
+from guyrapu.ui import filas_ajuste_aire, tema
 from guyrapu.ui.skin import lienzo
 from guyrapu.ui.tema import _T
 
 MARGEN = 16
-MARGEN_FILA = 10
+MARGEN_FILA = filas_ajuste_aire.MARGEN_FILA
 ALTO_MINIMO = 36
 ANCHO_ROTULO = 300
 ANCHO_CONTADOR = 96
@@ -127,6 +127,15 @@ def _agregar_control(linea, control, rotulo, fijo, d):
               d(MARGEN) if rotulo is not None else 0)
 
 
+def _envolver_en_superficie(fila_sizer, linea, controles, d):
+    for ventana in controles:
+        _fondo_fila(ventana)
+    linea.AddSpacer(d(MARGEN))
+    arriba = fila_sizer.AddSpacer(d(MARGEN_FILA))
+    fila_sizer.Add(linea, 0, wx.EXPAND)
+    return arriba, fila_sizer.AddSpacer(d(MARGEN_FILA))
+
+
 def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
                dentro=True, ancho_rotulo=ANCHO_ROTULO, al_mostrar=None):
     d = panel.FromDIP
@@ -162,21 +171,61 @@ def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
             control.SetMinSize((d(ANCHO_CONTADOR), minimo.height))
         _agregar_control(linea, control, rotulo, fijo, d)
     if en_superficie:
-        for ventana in controles:
-            _fondo_fila(ventana)
-        linea.AddSpacer(d(MARGEN))
-        fila_sizer.Add(linea, 0, wx.EXPAND | wx.TOP | wx.BOTTOM,
-                       d(MARGEN_FILA))
+        sep_arriba, sep_abajo = _envolver_en_superficie(
+            fila_sizer, linea, controles, d)
     else:
+        sep_arriba = sep_abajo = None
         fila_sizer.Add(linea, 0, wx.EXPAND)
     fila = SimpleNamespace(
         control=control, kind=tipo, windows=tuple(ventanas),
         control_windows=controles, row_sizer=fila_sizer, sizer=None,
-        grupo=None, visible=True, dentro=en_superficie)
+        grupo=None, visible=True, dentro=en_superficie,
+        sep_arriba=sep_arriba, sep_abajo=sep_abajo,
+        aire=(MARGEN_FILA, MARGEN_FILA))
     for ventana in controles:
         ventana.Bind(
             wx.EVT_SHOW, lambda evento, f=fila: al_mostrar(f, evento))
     return fila
+
+
+def esta_visible(fila) -> bool:
+    return any(lienzo.sigue(v) and v.IsShown()
+               for v in fila.control_windows)
+
+
+def aplicar_aire(panel, grupo) -> bool:
+    """Reparte el aire de las casillas del grupo según sus vecinas visibles."""
+    if not lienzo.sigue(panel):
+        return False
+    d = panel.FromDIP
+    pares = [(fila.kind, fila.visible) for fila in grupo.filas]
+    cambio = False
+    for fila, deseado in zip(grupo.filas,
+                             filas_ajuste_aire.repartir(pares)):
+        if fila.kind != "casilla" or fila.sep_arriba is None:
+            continue
+        if fila.aire == deseado:
+            continue
+        fila.aire = deseado
+        fila.sep_arriba.AssignSpacer((0, d(deseado[0])))
+        fila.sep_abajo.AssignSpacer((0, d(deseado[1])))
+        cambio = True
+    return cambio
+
+
+def sincronizar(estado, fila) -> None:
+    """Muestra u oculta la fila y vuelve a repartir el aire de su grupo."""
+    if fila.sizer is None:
+        return
+    visible = esta_visible(fila)
+    cambio = fila.visible != visible
+    if cambio:
+        fila.visible = visible
+        fila.sizer.Show(fila.row_sizer, visible, False)
+    if fila.grupo is not None:
+        cambio = aplicar_aire(estado.panel, fila.grupo) or cambio
+    if cambio and lienzo.sigue(estado.panel):
+        estado.panel.Refresh(False)
 
 
 def reubicar_grupo(control) -> None:

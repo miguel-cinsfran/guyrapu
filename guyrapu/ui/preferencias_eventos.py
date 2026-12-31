@@ -104,7 +104,25 @@ class PaginaEventos:
         self._refrescar_filas()
         armar_controles(self, p, contenido, CONTROLES_EVENTOS)
         formulario.armar_pagina(p, contenido)
+        p.Bind(wx.EVT_SHOW, self._al_mostrar)
+        self._programar_medicion()
         return p
+
+    def _programar_medicion(self):
+        wx.CallAfter(self._recalcular_alto)
+
+    def _recalcular_alto(self):
+        if not self.lista_eventos:
+            return
+        formulario.mostrar_todas_las_filas(self.lista_eventos)
+        pagina = self.lista_eventos.GetParent()
+        pagina.SetVirtualSize(pagina.GetSizer().GetMinSize())
+        pagina.Layout()
+
+    def _al_mostrar(self, evento):
+        evento.Skip()
+        if evento.IsShown():
+            self._programar_medicion()
 
     def _cargar_avisos(self):
         for clave, fabrica in EVENTOS:
@@ -127,7 +145,7 @@ class PaginaEventos:
                                 self._al_elegir_evento)
         self._pieza = ListaConAcciones(
             self.lista_eventos, (), _(VACIO))
-        contenido.Add(self.lista_eventos, 1, wx.EXPAND)
+        contenido.Add(self.lista_eventos, 0, wx.EXPAND)
 
     def _crear_aviso(self, p, contenido):
         rotulo = self._fila_label(p, _("A&viso:"))
@@ -145,16 +163,8 @@ class PaginaEventos:
             for clave, _fabrica in EVENTOS]
         self._pieza.fijar(filas)
         self.cho_aviso.SetValue(self._avisos[EVENTOS[0][0]])
-        self._fijar_alto_minimo()
+        formulario.mostrar_todas_las_filas(self.lista_eventos)
         columnas.llenar(self.lista_eventos, (0, 1))
-
-    def _fijar_alto_minimo(self):
-        """Deja la lista con la cabecera y cuatro filas de alto como mínimo."""
-        if not self.lista_eventos.GetItemCount():
-            return
-        renglon = self.lista_eventos.GetItemRect(0)
-        self.lista_eventos.SetMinSize(
-            (-1, renglon.y + 4 * renglon.height))
 
     def _fila_eleccion(self, sizer, rotulo, control):
         fila = wx.BoxSizer(wx.HORIZONTAL)

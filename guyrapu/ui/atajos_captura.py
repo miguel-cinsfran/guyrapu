@@ -61,14 +61,9 @@ ETIQUETAS = registro_atajos.etiquetas()
 
 
 NOTA_PAGINA = N_(
-    "Pulsa un botón y luego la combinación que quieras. La aplicación "
-    "comprueba que sirva para esa familia y que no coincida con otra.\n\n"
-    "Cada familia tiene su modificador. Ctrl es para el reproductor, Alt "
-    "para el chat y Ctrl+Mayús para abrir ventanas. Alt+Mayús es para el "
-    "directo y OBS, y Ctrl+Alt para la música. Ctrl+Alt+Mayús es para lo "
-    "que se muestra en el vídeo, y las teclas F para la voz.\n\n"
-    "F6, Mayús+F6, F9 a F12 y Alt+F4 son fijas, y se muestran para que "
-    "no se puedan reemplazar.")
+    "Elige una acción y pulsa la combinación nueva. El título de cada grupo "
+    "dice qué teclas usa. F6, Mayús+F6, F9 a F12 y Alt+F4 son fijas y no se "
+    "pueden cambiar.")
 
 TEXTO_ATAJO_OCUPADO = N_(
     "{teclas} ya está asignado a {otra}. Elige otro atajo.")

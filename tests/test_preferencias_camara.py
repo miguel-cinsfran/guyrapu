@@ -167,6 +167,18 @@ class TestPaginaCamara(unittest.TestCase):
         self.assertGreater(rect_escena.y,
                            rect_camara.y + rect_camara.height)
 
+    def test_p7_la_casilla_de_escena_usa_el_texto_nuevo_sin_choques(self):
+        from tests.letras_acceso import letras_repetidas
+
+        dialogo = self._dialogo({})
+        casilla = dialogo.pagina_camara.chk_escena_atajos_globales
+        self.assertEqual(
+            preferencias_camara.wx.Control.RemoveMnemonics(
+                casilla.GetLabel()),
+            "Usar atajos de escena y de IA en cualquier aplicación")
+        pagina = pagina_por_titulo(dialogo, "Cámara")
+        self.assertEqual(letras_repetidas(pagina), {})
+
     def test_la_casilla_muestra_el_valor_guardado(self):
         dialogo = self._dialogo({"camara_atajos_globales": True})
         self.assertTrue(

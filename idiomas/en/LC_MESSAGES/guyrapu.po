@@ -2101,10 +2101,6 @@ msgstr "Guide sound"
 msgid "Usar atajos de cámara en cualquier aplicación"
 msgstr "Use camera shortcuts in any application"
 
-#: guyrapu/core/ajustes_categorias/camara.py
-msgid "Describir la escena y consultar a la IA en cualquier aplicación"
-msgstr "Describe the scene and ask the AI from any application"
-
 #: guyrapu/core/ajustes_categorias/cola_de_lectura.py
 msgid "Tamaño máximo de la cola"
 msgstr "Maximum queue size"
@@ -18958,10 +18954,6 @@ msgstr "8-bit"
 msgid "Usar atajos de cámara en cualquier a&plicación"
 msgstr "Use camera shortcuts in any a&pplication"
 
-#: guyrapu/ui/preferencias_camara.py
-msgid "&Describir la escena y consultar a la IA en cualquier aplicación"
-msgstr "&Describe the scene and ask the AI from any application"
-
 #: guyrapu/ui/preferencias_cola.py
 msgid "&Estrategia de la cola"
 msgstr "&Queue strategy"
@@ -18981,10 +18973,6 @@ msgstr "&Maximum queue size:"
 #: guyrapu/ui/preferencias_cola.py
 msgid "Leer solo el &nombre desde esta cantidad de mensajes en cola:"
 msgstr "Read only the &name from this many queued messages:"
-
-#: guyrapu/ui/preferencias_cola.py
-msgid "Con 0, esta opción queda desactivada."
-msgstr "With 0, this option stays off."
 
 #: guyrapu/ui/preferencias_conexion.py
 msgid "&Reconectar automáticamente"
@@ -19971,10 +19959,6 @@ msgstr "&Record profile:"
 #: guyrapu/ui/preferencias_transmision.py
 msgid "Perfil para grabar"
 msgstr "Profile to record"
-
-#: guyrapu/ui/preferencias_transmision.py
-msgid "C&lips:"
-msgstr "C&lips:"
 
 #: guyrapu/ui/preferencias_transmision.py
 msgid "Clips"
@@ -23208,30 +23192,6 @@ msgstr ""
 msgid "Transmitir &en horizontal (YouTube)"
 msgstr "Broadcast &horizontally (YouTube)"
 
-#: guyrapu/ui/atajos_captura.py
-msgid ""
-"Pulsa un botón y luego la combinación que quieras. La aplicación comprueba "
-"que sirva para esa familia y que no coincida con otra.\n"
-"\n"
-"Cada familia tiene su modificador. Ctrl es para el reproductor, Alt para el"
-" chat y Ctrl+Mayús para abrir ventanas. Alt+Mayús es para el directo y OBS,"
-" y Ctrl+Alt para la música. Ctrl+Alt+Mayús es para lo que se muestra en el "
-"vídeo, y las teclas F para la voz.\n"
-"\n"
-"F6, Mayús+F6, F9 a F12 y Alt+F4 son fijas, y se muestran para que no se "
-"puedan reemplazar."
-msgstr ""
-"Press a button and then the combination you want. The application checks "
-"that it works for that family and does not match another.\n"
-"\n"
-"Each shortcut family has its own modifier. Ctrl is for the player, Alt for "
-"the chat, and Ctrl+Shift for opening windows. Alt+Shift is for the live "
-"stream and OBS, and Ctrl+Alt for music. Ctrl+Alt+Shift is for what is shown"
-" on the video, and the F keys for voice.\n"
-"\n"
-"F6, Shift+F6, F9 through F12, and Alt+F4 are fixed, and they are shown so "
-"they cannot be replaced."
-
 #: guyrapu/ai/opciones_ia.py
 msgid "Sin modelos. Escribe en Otro modelo."
 msgstr "No models. Type in Other model."
@@ -23687,4 +23647,34 @@ msgstr "&Type and duration:"
 #, python-brace-format
 msgid "{tipo}, {duracion}"
 msgstr "{tipo}, {duracion}"
+
+#: guyrapu/core/ajustes_categorias/camara.py
+msgid "Usar atajos de escena y de IA en cualquier aplicación"
+msgstr "Use scene and AI shortcuts in any application"
+
+#: guyrapu/ui/atajos_captura.py
+msgid ""
+"Elige una acción y pulsa la combinación nueva. El título de cada grupo dice"
+" qué teclas usa. F6, Mayús+F6, F9 a F12 y Alt+F4 son fijas y no se pueden "
+"cambiar."
+msgstr ""
+"Choose an action and press the new combination. The title of each group "
+"says which keys it uses. F6, Shift+F6, F9 to F12 and Alt+F4 are fixed and "
+"cannot be changed."
+
+#: guyrapu/ui/preferencias_camara.py
+msgid "Usar atajos de esc&ena y de IA en cualquier aplicación"
+msgstr "Use sc&ene and AI shortcuts in any application"
+
+#: guyrapu/ui/preferencias_cola.py
+msgid "Con 0 se lee siempre el mensaje entero."
+msgstr "With 0, the whole message is always read."
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Duración de &los clips:"
+msgstr "C&lip duration:"
+
+#: guyrapu/ui/preferencias_transmision.py
+msgid "Duración de los clips"
+msgstr "Clip duration"
 

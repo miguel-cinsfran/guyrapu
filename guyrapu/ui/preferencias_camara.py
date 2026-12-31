@@ -116,7 +116,7 @@ class PaginaCamara:
         formulario.agregar_casillas(vs, (self.chk_camara_atajos_globales,))
         self.chk_escena_atajos_globales = _casilla_atajos_globales(
             p, self._config.get("escena_atajos_globales", False),
-            _("&Describir la escena y consultar a la IA en cualquier aplicación"),
+            _("Usar atajos de esc&ena y de IA en cualquier aplicación"),
             "EscenaAtajosGlobales")
         formulario.agregar_casillas(vs, (self.chk_escena_atajos_globales,))
 

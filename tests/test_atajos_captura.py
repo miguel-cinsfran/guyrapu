@@ -291,14 +291,29 @@ class TestAtajosCaptura(unittest.TestCase):
                 "Abrir Preferencias", "ctrl+shift+p"),
             "Abrir Preferencias: Ctrl+Mayús+P")
 
-    def test_nota_pagina_nombra_las_familias_en_espanol(self):
-        nota = atajos_captura.NOTA_PAGINA
-        self.assertNotIn("Shift", nota)
-        self.assertNotIn("Enter", nota)
-        for familia in ("Ctrl+Mayús", "Alt+Mayús", "Ctrl+Alt", "teclas F",
-                        "Ctrl es para el reproductor", "Alt para el chat"):
-            with self.subTest(familia=familia):
-                self.assertIn(familia, nota)
+    def test_nota_pagina_dice_lo_justo(self):
+        self.assertEqual(
+            atajos_captura.NOTA_PAGINA,
+            "Elige una acción y pulsa la combinación nueva. El título de "
+            "cada grupo dice qué teclas usa. F6, Mayús+F6, F9 a F12 y "
+            "Alt+F4 son fijas y no se pueden cambiar.")
+
+    def test_el_titulo_de_cada_grupo_nombra_sus_teclas(self):
+        from guyrapu.core import registro_atajos
+
+        nombres = {
+            "ctrl": "Ctrl", "alt": "Alt", "ctrl+shift": "Ctrl+Mayús",
+            "alt+shift": "Alt+Mayús", "f": "teclas F",
+            "ctrl+alt": "Ctrl+Alt",
+            "ctrl+alt+shift": "Ctrl+Alt+Mayús",
+        }
+        for grupo in registro_atajos.GRUPOS:
+            with self.subTest(grupo=grupo.titulo):
+                if grupo.modificador is None:
+                    self.assertIn("fijos", grupo.titulo)
+                else:
+                    self.assertIn(nombres[grupo.modificador],
+                                  _(grupo.titulo))
 
     @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
     def test_la_pagina_entrega_la_combinacion_al_resolvedor(self):

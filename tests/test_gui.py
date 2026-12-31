@@ -2081,8 +2081,8 @@ class TestCategoriasDePreferencias(unittest.TestCase):
             ("ui", "confirmar_salida"),
             ("ui", "sonido_inicio"),
             ("ui", "idioma"),
-            ("ui", "avisos_cuadro"),
             ("ui", "avisos_pantalla"),
+            ("ui", "avisos_cuadro"),
             ("diagnostico", "registro_detallado"),
             ("overlay", "puerto"),
             ("overlay", "diseno_chat"),
@@ -2181,8 +2181,8 @@ class TestCategoriasDePreferenciasSoloLectura(unittest.TestCase):
                     if isinstance(h, gui.wx.CheckBox)]
         self.assertEqual(
             casillas,
-            ["Mostrar avisos importantes también en un cuadro de mensaje",
-             "Mostrar los avisos en pantalla",
+            ["Mostrar los avisos en pantalla",
+             "Mostrar avisos importantes también en un cuadro de mensaje",
              "Buscar actualizaciones al iniciar",
              "Preguntar antes de salir si hay un chat conectado "
              "o una transmisión en curso",

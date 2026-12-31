@@ -47,10 +47,16 @@ class PaginaAtajos:
         p = crear_panel(parent, "PagAtajos")
         vs = wx.BoxSizer(wx.VERTICAL)
 
+        self._nota_texto = _(atajos_captura.NOTA_PAGINA)
         nota = wx.StaticText(
-            p, label=_(atajos_captura.NOTA_PAGINA), name="NotaAtajos")
-        nota.SetForegroundColour(_T.dim)
-        nota.Wrap(ANCHO_NOTA)
+            p, label=self._nota_texto, name="NotaAtajos")
+        self._nota = nota
+        self._ancho_nota = 0
+        ancho = 0
+        if isinstance(parent, wx.Window):
+            ancho = parent.GetClientSize().width
+        self._ajustar_nota(ancho)
+        p.Bind(wx.EVT_SIZE, self._al_redimensionar)
         formulario.agregar_nota(vs, nota)
 
         # Valores normalizados en memoria (lo que se edita y se guarda).
@@ -76,6 +82,25 @@ class PaginaAtajos:
         p.Bind(wx.EVT_CHAR_HOOK, self._on_tecla_captura)
         formulario.armar_pagina(p, vs)
         return p
+
+    def _al_redimensionar(self, evento):
+        evento.Skip()
+        self._ajustar_nota(self._nota.GetParent().GetClientSize().width)
+
+    def _ajustar_nota(self, ancho):
+        if ancho > 0:
+            barra = wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X)
+            ancho = max(ANCHO_NOTA,
+                        ancho - 2 * formulario.MARGEN - barra)
+        else:
+            ancho = ANCHO_NOTA
+        if ancho == self._ancho_nota:
+            return
+        self._ancho_nota = ancho
+        self._nota.SetLabel(self._nota_texto)
+        self._nota.Wrap(ancho)
+        self._nota.InvalidateBestSize()
+        self._nota.GetParent().Layout()
 
     def _crear_grupos(self, p, vs):
         for titulo, acciones in cfg.ATAJOS_GRUPOS:

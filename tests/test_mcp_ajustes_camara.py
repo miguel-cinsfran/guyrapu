@@ -38,7 +38,7 @@ ROTULOS_CAMARA = (
     "Invertir izquierda y derecha",
     "Sonido de la guía",
     "Usar atajos de cámara en cualquier aplicación",
-    "Describir la escena y consultar a la IA en cualquier aplicación",
+    "Usar atajos de escena y de IA en cualquier aplicación",
 )
 
 

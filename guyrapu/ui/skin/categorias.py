@@ -11,11 +11,11 @@ from guyrapu.core.idioma import _
 from guyrapu.ui.skin import iconos_categorias, letra, lienzo
 from guyrapu.ui.tema import _T
 
-# La fila pintada es más baja que la nativa para que entren las 21 con su aire.
-ALTO_FILA = 24
+# La fila mide 28 para que entren las 21 con su aire en la ventana de 720.
+ALTO_FILA = 28
 ALTO_FILA_POCAS = 36
 AIRE_ARRIBA = 12
-AIRE_FAMILIA = 6
+AIRE_FAMILIA = 1
 
 
 def _datos(w):
@@ -100,8 +100,11 @@ def medir(w) -> None:
             (w.GetWindowStyleFlag() & ~wx.BORDER_MASK) | wx.BORDER_NONE)
         alto = w.FromDIP(28 if w.GetItemCount() > 12 else 36)
         if not hasattr(w, "_filas"):
-            # Windows suma un píxel a la fila del ImageList.
-            w._filas = wx.ImageList(max(1, alto - 1), max(1, alto - 1))
+            # Windows suma un píxel a la fila del ImageList. En las
+            # categorías la fila nativa mide uno más que la pintada para
+            # que el centro que informa Windows caiga dentro de su fila.
+            lado = max(1, alto if w.GetItemCount() > 12 else alto - 1)
+            w._filas = wx.ImageList(lado, lado)
             w.AssignImageList(w._filas, wx.IMAGE_LIST_SMALL)
         dc = wx.ClientDC(w)
         dc.SetFont(letra.fuente(16, True))

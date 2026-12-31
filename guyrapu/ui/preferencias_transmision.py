@@ -130,9 +130,10 @@ class PaginaTransmision:
 
     def _agregar_clips(self, p, vs):
         """Lista la duración del búfer que OBS prepara al iniciar el directo."""
-        rotulo = fila_label(p, _("C&lips:"))
+        rotulo = fila_label(p, _("Duración de &los clips:"))
         self.cho_clips = crear(
-            p, _("Clips"), [_(texto) for _segundos, texto in OPCIONES_CLIPS])
+            p, _("Duración de los clips"),
+            [_(texto) for _segundos, texto in OPCIONES_CLIPS])
         valores = [segundos for segundos, _texto in OPCIONES_CLIPS]
         try:
             guardado = int(self._config.get("clips", 30))

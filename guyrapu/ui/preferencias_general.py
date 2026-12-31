@@ -21,7 +21,7 @@ from guyrapu.core import instancia
 from guyrapu.core import paths
 from guyrapu.core import preferencias_archivo
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import botonera, confirmar, formulario
+from guyrapu.ui import confirmar, formulario, tema
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.pagina_declarada import (
     ControlDeclarado, armar_controles, opciones_de)
@@ -35,12 +35,12 @@ CONTROLES_GENERAL = (
         "cho_idioma", "ui", "idioma", N_("Idi&oma:"), "desplegable",
         opciones=idioma.idiomas_disponibles),
     ControlDeclarado(
+        "chk_avisos_pantalla", "ui", "avisos_pantalla",
+        N_("Mostrar los avisos &en pantalla"), "casilla"),
+    ControlDeclarado(
         "chk_avisos_cuadro", "ui", "avisos_cuadro",
         N_("Mostrar a&visos importantes también en un cuadro de mensaje"),
         "casilla"),
-    ControlDeclarado(
-        "chk_avisos_pantalla", "ui", "avisos_pantalla",
-        N_("Mostrar los avisos &en pantalla"), "casilla"),
     ControlDeclarado(
         "chk_buscar_actualizaciones", "actualizaciones", "buscar_al_iniciar",
         N_("Buscar &actualizaciones al iniciar"), "casilla"),
@@ -129,10 +129,16 @@ class PaginaGeneral:
         self.btn_restablecer_prefs = wx.Button(
             p, label=_("Restablecer todas las &preferencias…"),
             name=_("Restablecer todas las preferencias"))
-        fila = botonera.armar(
-            p, botones=(self.btn_abrir_datos, self.btn_exportar_prefs,
-                        self.btn_importar_prefs, self.btn_restablecer_prefs))
-        formulario.agregar_fila(vs, None, fila, expandir=False)
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        for boton in (self.btn_abrir_datos, self.btn_exportar_prefs):
+            fila.Add(boton, 0, wx.RIGHT,
+                     p.FromDIP(formulario.ENTRE_BOTONES))
+        fila.Add(self.btn_importar_prefs, 0)
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(fila, 0, wx.EXPAND)
+        tema.boton_peligro(self.btn_restablecer_prefs)
+        caja.Add(self.btn_restablecer_prefs, 0, wx.TOP, p.FromDIP(16))
+        formulario.agregar_fila(vs, None, caja, expandir=False)
         self.btn_abrir_datos.Bind(wx.EVT_BUTTON, self._abrir_datos)
         self.btn_exportar_prefs.Bind(wx.EVT_BUTTON, self._exportar_prefs)
         self.btn_importar_prefs.Bind(wx.EVT_BUTTON, self._importar_prefs)

@@ -15,7 +15,7 @@ from unittest import mock
 
 from guyrapu.core import config
 from guyrapu.core import idioma
-from guyrapu.ui import gui, gui_preferencias, preferencias_general
+from guyrapu.ui import gui, gui_preferencias, preferencias_general, tema
 from guyrapu.ui import preferencias_transmision
 from guyrapu.voice import motores
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
@@ -56,6 +56,16 @@ class TestGeneralSinTextosSinEnvolver(unittest.TestCase):
         esperados = [nombre for _valor, nombre in idioma.idiomas_disponibles()
                      if nombre in idioma.NOMBRES_IDIOMA.values()]
         self.assertEqual(sorted(sin_marcar), sorted(esperados))
+
+    def test_los_avisos_en_pantalla_van_antes_que_el_cuadro_de_mensaje(self):
+        dialogo = self._dialogo()
+        pagina = self._pagina(dialogo)
+        casillas = [h for h in pagina.GetChildren()
+                    if isinstance(h, gui.wx.CheckBox)]
+        self.assertEqual(
+            [casilla.GetName() for casilla in casillas[:2]],
+            ["Mostrar los avisos en pantalla",
+             "Mostrar avisos importantes también en un cuadro de mensaje"])
 
 
 class TestCanalDeActualizaciones(unittest.TestCase):
@@ -258,7 +268,8 @@ class TestCuadroSoloSiCambiaElIdioma(unittest.TestCase):
 
 
 class TestDisenoDeLosBotones(unittest.TestCase):
-    """Los cuatro botones de archivo en una fila partible y del mismo ancho.
+    """Los tres botones de archivo en un renglón, a su ancho natural, y
+    Restablecer aparte, debajo y como acción destructiva.
 
     Abre ventanas.
     """
@@ -287,23 +298,109 @@ class TestDisenoDeLosBotones(unittest.TestCase):
         return (pagina.btn_abrir_datos, pagina.btn_exportar_prefs,
                 pagina.btn_importar_prefs, pagina.btn_restablecer_prefs)
 
-    def test_los_cuatro_botones_estan_en_la_misma_fila_partible(self):
+    def test_los_tres_botones_del_archivo_van_en_un_renglon_natural(self):
         dialogo = self._dialogo()
-        botones = self._botones(dialogo)
-        fila = botones[0].GetContainingSizer()
-        self.assertIsInstance(fila, gui.wx.WrapSizer)
-        for boton in botones[1:]:
-            self.assertIs(boton.GetContainingSizer(), fila)
-        self.assertEqual([hijo.GetWindow() for hijo in fila.GetChildren()],
-                         list(botones))
-
-    def test_los_cuatro_botones_miden_lo_mismo(self):
-        dialogo = self._dialogo()
-        botones = self._botones(dialogo)
+        abrir, exportar, importar, _restablecer = self._botones(dialogo)
         pagina = pagina_por_titulo(dialogo, "General")
         pagina.SetSize((760, 900))
         pagina.Layout()
-        self.assertEqual(len({boton.GetSize().width for boton in botones}), 1)
+        fila = abrir.GetContainingSizer()
+        for boton in (exportar, importar):
+            self.assertIs(boton.GetContainingSizer(), fila)
+        self.assertEqual([hijo.GetWindow() for hijo in fila.GetChildren()],
+                         [abrir, exportar, importar])
+        for boton in (abrir, exportar, importar):
+            with self.subTest(boton=boton.GetName()):
+                self.assertEqual(boton.GetSize().width,
+                                 boton.GetBestSize().width)
+                self.assertEqual(boton.GetPosition().y,
+                                 abrir.GetPosition().y)
+
+    def test_restablecer_va_sixteen_abajo_y_como_peligro(self):
+        dialogo = self._dialogo()
+        abrir, exportar, importar, restablecer = self._botones(dialogo)
+        pagina = pagina_por_titulo(dialogo, "General")
+        pagina.SetSize((760, 900))
+        pagina.Layout()
+        self.assertIsNot(restablecer.GetContainingSizer(),
+                         abrir.GetContainingSizer())
+        self.assertEqual(restablecer.GetSize().width,
+                         restablecer.GetBestSize().width)
+        abajo = max(boton.GetPosition().y + boton.GetSize().height
+                    for boton in (abrir, exportar, importar))
+        self.assertEqual(restablecer.GetPosition().y - abajo,
+                         restablecer.FromDIP(16))
+        self.assertEqual(restablecer.GetForegroundColour(), tema._T.red)
+        self.assertEqual(restablecer.GetBackgroundColour(), tema._T.btn)
+
+    def test_el_orden_de_tab_conserva_los_cuatro_botones(self):
+        dialogo = self._dialogo()
+        botones = self._botones(dialogo)
+        pagina = pagina_por_titulo(dialogo, "General")
+        self.assertEqual(
+            [hijo for hijo in pagina.GetChildren()
+             if isinstance(hijo, gui.wx.Button)],
+            list(botones))
+
+
+class TestVentanaFinalDeGeneral(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ruta = Path(self.tmp.name)
+        (self.ruta / "config.ini").write_text(config._CONFIG_FALLBACK,
+                                              encoding="utf-8")
+        parche = redirigir_rutas(self.ruta)
+        parche.__enter__()
+        self.addCleanup(parche.__exit__, None, None, None)
+
+    def _ventana(self):
+        def mostrar(ventana):
+            ventana.ShowWithoutActivating()
+            ventana.Layout()
+
+            def recorrer(actual):
+                sizer = getattr(actual, "GetSizer", None)
+                if callable(sizer) and sizer():
+                    actual.Layout()
+                for hijo in actual.GetChildren():
+                    recorrer(hijo)
+
+            for hijo in ventana.GetChildren():
+                recorrer(hijo)
+            gui.wx.SafeYield()
+
+        with mock.patch.object(motores, "listar_voces",
+                               return_value=["Voz de prueba"]):
+            dialogo = gui_preferencias.PreferenciasDialog(None, {})
+        self.addCleanup(destruir, dialogo)
+        mostrar(dialogo)
+        indice = next(i for i in range(dialogo.nb.GetPageCount())
+                      if dialogo.nb.GetPageText(i) == "General")
+        dialogo.nb.SetSelection(indice)
+        gui.wx.SafeYield()
+        dialogo._libro_perezoso.construir(indice)
+        mostrar(dialogo)
+        return dialogo
+
+    def test_r3_restablecer_queda_en_rojo_en_la_ventana_final(self):
+        self.addCleanup(tema.usar_paleta, False)
+        for oscura in (False, True):
+            with self.subTest(oscura=oscura):
+                tema.usar_paleta(oscura)
+                dialogo = self._ventana()
+                boton = dialogo.pagina_general.btn_restablecer_prefs
+                self.assertEqual(
+                    boton.GetForegroundColour(), tema._T.red,
+                    (boton.GetForegroundColour(),
+                     boton.GetBackgroundColour(),
+                     boton.UseForegroundColour(),
+                     boton.UseBackgroundColour(),
+                     dialogo.GetDefaultItem()))
+                self.assertTrue(boton.UseForegroundColour())
+                self.assertTrue(boton.UseBackgroundColour())
 
 
 class TestRitmoDeLaPagina(unittest.TestCase):

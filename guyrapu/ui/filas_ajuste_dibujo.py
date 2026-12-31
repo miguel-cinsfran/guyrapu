@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.ui import filas_ajuste_aire
 from guyrapu.ui.filas_ajuste_fila import MARGEN
 from guyrapu.ui.skin import lienzo
 from guyrapu.ui.tema import _T
@@ -67,9 +68,10 @@ def _pintar_grupo(panel, gc, visibles, superficie) -> None:
     gc.SetPen(wx.Pen(_T.edge, d(1)))
     for indice in range(1, len(cajas)):
         anterior, fila = cajas[indice - 1][0], cajas[indice][0]
-        if (fila.kind == "boton" or (
-                isinstance(anterior.control, wx.Slider)
-                and isinstance(fila.control, wx.Slider))):
+        if not filas_ajuste_aire.hay_linea(
+                anterior.kind, fila.kind,
+                anterior_deslizador=isinstance(anterior.control, wx.Slider),
+                actual_deslizador=isinstance(fila.control, wx.Slider)):
             continue
         y = (cajas[indice - 1][2] + cajas[indice][1]) / 2
         gc.StrokeLine(izquierda + d(MARGEN), y,

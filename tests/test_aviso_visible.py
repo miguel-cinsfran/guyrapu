@@ -557,12 +557,12 @@ class TestPreferencia(BaseAviso):
         dialogo.ShowWithoutActivating()
         dialogo.Layout()
         wx.Yield()
-        pagina.chk_avisos_cuadro.SetFocus()
+        pagina.chk_avisos_pantalla.SetFocus()
         wx.Yield()
         self.assertTrue(
             wx.Window.FindFocus().Navigate(wx.NavigationKeyEvent.IsForward))
         wx.Yield()
-        self.assertIs(wx.Window.FindFocus(), control)
+        self.assertIs(wx.Window.FindFocus(), pagina.chk_avisos_cuadro)
 
     def test_p7_apagarla_oculta_el_aviso_en_el_momento(self):
         frame = self._ventana()

@@ -26,7 +26,7 @@ AJUSTES: tuple[ajuste.Ajuste, ...] = (
                   categoria=categorias_preferencias.CAMARA),
     ajuste.Ajuste("transmision", "escena_atajos_globales",
                   "escena_atajos_globales", bool,
-                  rotulo=N_("Describir la escena y consultar a la IA en "
+                  rotulo=N_("Usar atajos de escena y de IA en "
                             "cualquier aplicación"),
                   categoria=categorias_preferencias.CAMARA),
 )
