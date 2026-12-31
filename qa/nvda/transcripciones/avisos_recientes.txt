@@ -1,0 +1,10 @@
+tecla=tab fase=ida dijo='Texto completo edición sólo lectura multilínea No se pudo activar el chat en el vídeo' foco={nombre='Texto completo', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE', 'READONLY'], valor='No se pudo activar el chat en el vídeo', atajo=''}
+tecla=tab fase=ida dijo='Copiar botón Alt+ c' foco={nombre='Copiar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
+tecla=tab fase=ida dijo='Cerrar botón Alt+ e' foco={nombre='Cerrar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+e'}
+tecla=tab fase=ida dijo='Avisos recientes lista Error: No se pudo activar el chat en el vídeo, 20:17:12' foco={nombre='Error: No se pudo activar el chat en el vídeo, 20:17:12', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Cerrar botón Alt+ e' foco={nombre='Cerrar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+e'}
+tecla=shift+tab fase=vuelta dijo='Copiar botón Alt+ c' foco={nombre='Copiar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
+tecla=shift+tab fase=vuelta dijo='Texto completo edición sólo lectura multilínea No se pudo activar el chat en el vídeo' foco={nombre='Texto completo', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE', 'READONLY'], valor='No se pudo activar el chat en el vídeo', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Avisos recientes lista Error: No se pudo activar el chat en el vídeo, 20:17:12' foco={nombre='Error: No se pudo activar el chat en el vídeo, 20:17:12', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=downArrow fase=accion dijo='Perfil guardado, 20:16:07' foco={nombre='Perfil guardado, 20:16:07', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=escape fase=accion dijo='Guyrapu 3.0.0 beta 11 Enlace del directo o vídeo edición Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+e'} espera='Enlace del directo o vídeo' oída=True
