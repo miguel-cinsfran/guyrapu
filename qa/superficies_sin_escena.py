@@ -284,4 +284,7 @@ SIN_ESCENARIO: dict[str, str] = {
     "sonda_foco_listas.py": (
         "es una sonda de diagnóstico del foco de las listas; abre su propia "
         "ventana de prueba y no tiene escena en el banco."),
+    "preferencias_buscar.py": (
+        "cuadro de búsqueda de opciones de Preferencias; lo cubren sus "
+        "pruebas con wx y la galería."),
 }

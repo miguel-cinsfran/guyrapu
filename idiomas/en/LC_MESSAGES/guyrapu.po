@@ -23349,3 +23349,67 @@ msgstr "Do&wnload"
 msgid "El Panel de OBS ya está abierto"
 msgstr "The OBS panel is already open"
 
+#. Traductores: nombre de la categoría de Preferencias con la sesión de
+#. YouTube.
+#. Traductores: rótulo del botón que abre la búsqueda de opciones.
+#: guyrapu/ui/gui_preferencias.py
+msgid "Buscar una opción…"
+msgstr "Search for an option…"
+
+#: guyrapu/ui/gui_preferencias.py
+msgid "Buscar una opción (Ctrl+F)"
+msgstr "Search for an option (Ctrl+F)"
+
+#. Traductores: título del cuadro que busca opciones en Preferencias.
+#: guyrapu/ui/preferencias_buscar.py
+msgid "Buscar una opción"
+msgstr "Search for an option"
+
+#. Traductores: fila sin texto escrito; «Buscar una opción» es el campo.
+#: guyrapu/ui/preferencias_buscar.py
+msgid ""
+"No hay opciones. Aquí aparecen las opciones de Preferencias que coinciden "
+"con lo que escribas. Escribe un texto en Buscar una opción para verlas."
+msgstr ""
+"There are no options. The Preferences options matching what you type appear"
+" here. Type text in Search for an option to see them."
+
+#. Traductores: fila sin coincidencias; {texto} es lo escrito en el campo.
+#: guyrapu/ui/preferencias_buscar.py
+#, python-brace-format
+msgid ""
+"No hay opciones con «{texto}». Aquí aparecen las opciones de Preferencias "
+"que coinciden con tu búsqueda. Prueba con otro texto en Buscar una opción."
+msgstr ""
+"There are no options with «{texto}». The Preferences options matching your "
+"search appear here. Try another text in Search for an option."
+
+#: guyrapu/ui/preferencias_buscar.py
+msgid "Ninguna opción coincide"
+msgstr "No options match"
+
+#: guyrapu/ui/preferencias_buscar.py
+msgid "1 opción coincide"
+msgstr "1 option matches"
+
+#: guyrapu/ui/preferencias_buscar.py
+#, python-brace-format
+msgid "{n} opciones coinciden"
+msgstr "{n} options match"
+
+#: guyrapu/ui/preferencias_buscar.py
+msgid "&Buscar una opción:"
+msgstr "&Search for an option:"
+
+#: guyrapu/ui/preferencias_buscar.py
+msgid "&Ir a la opción"
+msgstr "&Go to option"
+
+#. Traductores: opción oculta o deshabilitada; {opcion} es su nombre.
+#: guyrapu/ui/preferencias_ir_a.py
+#, python-brace-format
+msgid "{opcion} no está disponible ahora. Depende de otra opción de esta categoría."
+msgstr ""
+"{opcion} is not available now. It depends on another option in this "
+"category."
+

@@ -149,6 +149,16 @@ def _redactar(datos):
     return cuadro
 
 
+def _buscar_opcion(_datos, texto=None):
+    from guyrapu.ui import preferencias_buscar
+
+    cuadro = preferencias_buscar.CuadroBuscarOpciones(None)
+    if texto:
+        cuadro.txt_buscar.ChangeValue(texto)
+        cuadro._filtrar()
+    return cuadro
+
+
 _registrar("actualizacion", "DialogoActualizacion", "con_datos",
            _actualizacion)
 _registrar("actualizacion_bajando", "DialogoActualizacion", "bajando",
@@ -381,3 +391,8 @@ _registrar("preparar_final_con_faltas_en", "VentanaPreparar",
            "paso_final_con_faltas_en",
            lambda datos: _preparar_paso(
                datos, "final", transmitir=True, voz="", idioma="en"))
+_registrar("buscar_opcion_vacio", "CuadroBuscarOpciones", "vacio",
+           _buscar_opcion)
+_registrar("buscar_opcion_resultados", "CuadroBuscarOpciones",
+           "con_resultados",
+           lambda datos: _buscar_opcion(datos, "volumen de la voz"))

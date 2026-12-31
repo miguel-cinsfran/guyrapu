@@ -18,10 +18,11 @@ from guyrapu.core import config as cfg
 from guyrapu.core import config_mcp
 from guyrapu.core import paths
 from guyrapu.core.ini_tipado import separar_por_comas
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import N_, _
 from guyrapu.ui import atajos_captura, ayuda_manual, confirmar, formulario
 from guyrapu.ui import entradas_preferencias
 from guyrapu.ui import gui_aplicar_preferencias
+from guyrapu.ui import preferencias_buscar
 from guyrapu.voice import sound_player as _snd
 from guyrapu.ui.gui import _T, _tc, nombre_accesible
 from guyrapu.ui.libro_perezoso import LibroPerezoso
@@ -46,6 +47,8 @@ logger = diagnostico.obtener_logger(__name__)
 
 # Traductores: nombre de la categoría de Preferencias con la sesión de YouTube.
 CATEGORIA_YOUTUBE = categorias_preferencias.YOUTUBE
+# Traductores: rótulo del botón que abre la búsqueda de opciones.
+BOTON_BUSCAR = N_("Buscar una opción…")
 
 # Opciones que se guardan y se cargan con el mismo molde (leer el control,
 # escribir el texto en el ini y copiar el valor a la config en memoria; y al
@@ -101,6 +104,7 @@ class PreferenciasDialog(wx.Dialog):
         self.nb.Bind(wx.EVT_LISTBOOK_PAGE_CHANGED,
                      lambda evento: (evento.Skip(), self._ajustar_minimo()))
         ayuda_manual.enlazar(self, "preferencias")
+        self.Bind(wx.EVT_CHAR_HOOK, self._tecla_busqueda)
         # La letra nueva cambia lo que mide cada página: se viste antes de medir.
         paleta.pintar_ventana(self)
         self._ajustar_minimo()
@@ -125,6 +129,10 @@ class PreferenciasDialog(wx.Dialog):
         self.nb.SetMinSize((320, 240))
         vs.Add(self.nb, 1, wx.EXPAND)
 
+        self.btn_buscar = wx.Button(
+            panel, label=_(BOTON_BUSCAR), name=_(BOTON_BUSCAR))
+        self.btn_buscar.SetToolTip(_("Buscar una opción (Ctrl+F)"))
+        paleta.tema.boton_secundario(self.btn_buscar)
         row = wx.BoxSizer(wx.HORIZONTAL)
         btn_guardar = wx.Button(panel, wx.ID_OK, _("&Guardar"), name="GuardarPreferencias")
         btn_cancelar = wx.Button(panel, wx.ID_CANCEL, _("&Cancelar"), name="CancelarPreferencias")
@@ -137,6 +145,10 @@ class PreferenciasDialog(wx.Dialog):
             row, 0, wx.RIGHT, self.FromDIP(formulario.MARGEN) + barra)
         abajo = wx.BoxSizer(wx.HORIZONTAL)
         abajo.Add(PieDeColumna(panel, self.lista_categorias), 0, wx.EXPAND)
+        abajo.AddSpacer(self.FromDIP(12))
+        abajo.Add(self.btn_buscar, 0,
+                  wx.TOP | wx.BOTTOM | wx.ALIGN_CENTER_VERTICAL,
+                  self.FromDIP(10))
         abajo.AddStretchSpacer()
         abajo.Add(derecha, 0, wx.TOP | wx.BOTTOM, 10)
         vs.Add(abajo, 0, wx.EXPAND)
@@ -144,9 +156,21 @@ class PreferenciasDialog(wx.Dialog):
         armar_dialogo(self, panel, vs)
         lienzo.lienzo(panel, self._pintar_separador)
         btn_guardar.Bind(wx.EVT_BUTTON, self._on_guardar)
+        self.btn_buscar.Bind(wx.EVT_BUTTON, self._abrir_busqueda)
         self._cargar_opciones_simples()
         self._perezoso = perezosa
         self.lista_categorias.SetFocus()
+
+    def _abrir_busqueda(self, _evento=None):
+        preferencias_buscar.abrir(self)
+
+    def _tecla_busqueda(self, evento):
+        if (evento.ControlDown() and not evento.AltDown()
+                and not evento.ShiftDown()
+                and evento.GetKeyCode() in (ord("F"), ord("f"))):
+            self._abrir_busqueda()
+            return
+        evento.Skip()
 
     def _pintar_separador(self, _dc, gc, tamano):
         if tema.ALTO_CONTRASTE:
