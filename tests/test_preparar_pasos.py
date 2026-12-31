@@ -150,9 +150,6 @@ class TestVentanaEnPantallaChica(BaseAsistente):
                             wx.Yield()
                             panel = paso.panel
                             self.assertIsInstance(panel, wx.ScrolledWindow)
-                            self.assertFalse(
-                                panel.AcceptsFocusFromKeyboard(),
-                                (paso.id, "el panel es parada de Tab"))
                             controles = self._enfocables(panel)
                             self.assertTrue(controles)
                             for control in controles + controles[::-1]:
@@ -165,6 +162,30 @@ class TestVentanaEnPantallaChica(BaseAsistente):
                                         visible.Contains(rect),
                                         (paso.id, control.GetName(),
                                          visible, rect))
+
+    def test_tab_y_mayus_tab_entran_en_los_controles_del_paso(self):
+        self._con_todos_los_pasos()
+        with galeria_pantalla.simular(910, 472):
+            ventana = self._ventana()
+            for indice, paso in enumerate(ventana.pasos):
+                ventana._mostrar_paso(indice)
+                wx.Yield()
+                for origen, adelante in ((ventana.btn_omitir, True),
+                                         (ventana.btn_siguiente, False)):
+                    with self.subTest(paso=paso.id, adelante=adelante):
+                        while not origen.IsShown():
+                            origen = ventana.btn_siguiente
+                        origen.SetFocus()
+                        for _vez in range(3):
+                            wx.Window.FindFocus().Navigate(
+                                wx.NavigationKeyEvent.IsForward if adelante
+                                else wx.NavigationKeyEvent.IsBackward)
+                            foco = wx.Window.FindFocus()
+                            if paso.panel.IsDescendant(foco):
+                                break
+                        self.assertIsNot(foco, paso.panel)
+                        self.assertTrue(paso.panel.IsDescendant(foco),
+                                        foco.GetName())
 
     def test_p4_en_1360_por_720_mide_760_por_520_y_ningun_paso_se_desplaza(
             self):

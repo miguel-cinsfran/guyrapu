@@ -13,32 +13,16 @@ from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 
 
-class _PanelPaso(wx.ScrolledWindow):
-    """Panel que se desplaza en vertical y no es una parada de Tab."""
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.Bind(wx.EVT_CHILD_FOCUS, self._al_enfocar_hijo)
-
-    def AcceptsFocus(self):
-        return False
-
-    def AcceptsFocusFromKeyboard(self):
-        return False
-
-    def _al_enfocar_hijo(self, evento):
-        evento.Skip()
-        hijo = evento.GetWindow() or evento.GetEventObject()
-        if not isinstance(hijo, wx.Window):
-            return
-        # Hacia arriba ya desplaza wx. Hacia abajo deja el control cortado.
-        abajo = self.ClientToScreen((0, 0)).y + self.GetClientSize().height
-        rect = hijo.GetScreenRect()
-        falta = rect.y + rect.height - abajo
-        if falta <= 0:
-            return
-        unidad = max(1, self.GetScrollPixelsPerUnit()[1])
-        self.Scroll(0, self.GetViewStart()[1] + (falta + unidad - 1) // unidad)
+def _mostrar_entero(panel, evento):
+    """Baja lo que falta para ver entero el control con el foco."""
+    evento.Skip()
+    abajo = panel.ClientToScreen((0, 0)).y + panel.GetClientSize().height
+    rect = evento.GetWindow().GetScreenRect()
+    falta = rect.y + rect.height - abajo
+    if falta > 0:
+        unidad = panel.GetScrollPixelsPerUnit()[1]
+        # wx redondea hacia abajo y deja cortado el último renglón.
+        panel.Scroll(0, panel.GetViewStart()[1] + -(-falta // unidad))
 
 
 class Paso:
@@ -100,12 +84,13 @@ class Paso:
     def construir(self, padre):
         # Solo vertical: el ancho lo fija la ventana y el foco desplaza hasta
         # el control, como en las páginas de Preferencias.
-        self.panel = _PanelPaso(
+        self.panel = wx.ScrolledWindow(
             padre, name=self.nombre_panel,
             style=wx.TAB_TRAVERSAL | wx.VSCROLL)
         self.panel.SetScrollRate(0, 20)
+        self.panel.Bind(wx.EVT_CHILD_FOCUS,
+                        lambda evento: _mostrar_entero(self.panel, evento))
         self.panel.ShowScrollbars(wx.SHOW_SB_NEVER, wx.SHOW_SB_DEFAULT)
-        self.panel.DisableFocusFromKeyboard()
         filas_ajuste.declarar(self.panel, margen=0, ancho_rotulo=150)
         vs = wx.BoxSizer(wx.VERTICAL)
         self._armar(vs)
