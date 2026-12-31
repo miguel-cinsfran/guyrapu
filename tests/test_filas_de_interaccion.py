@@ -173,9 +173,14 @@ class BasePaneles(unittest.TestCase):
             panel = metas_ventana.PanelMetas(self._marco())
         elif tipo == "medios":
             if con_datos:
-                medios_guardados.guardar(paths.medios(), [
-                    _medio("uno"), _medio("dos", tipo="imagen",
-                                         duracion=0)])
+                sembrados = [_medio("uno"),
+                             _medio("dos", tipo="imagen", duracion=0)]
+                medios_guardados.guardar(paths.medios(), sembrados)
+                # El panel quita al activarse los medios sin archivo.
+                carpeta = paths.carpeta_medios()
+                carpeta.mkdir(parents=True, exist_ok=True)
+                for medio in sembrados:
+                    (carpeta / medio["archivo"]).touch()
             else:
                 medios_guardados.guardar(paths.medios(), [])
             panel = medios_ventana.PanelMedios(self._marco())
