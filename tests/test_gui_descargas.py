@@ -835,7 +835,19 @@ class TestPaginaUnica(unittest.TestCase):
                                    return_value=[])
         guardar = mock.patch.object(descargas_listas.historial_descargas, "guardar")
         guardar_acc = mock.patch.object(descargas_acciones.historial_descargas, "guardar")
+        opciones = {
+            "formato": "mp4", "bitrate": 192, "resolucion": 0,
+            "carpeta": "C:/Descargas", "enumerar": False,
+            "simultaneas": 2, "limite": 0, "carpeta_lista": False,
+            "preguntar_al_terminar": True, "anunciar_progreso": False,
+            "plantilla": "titulo_id", "canal_ytdlp": "estable",
+        }
         with cargar, guardar, guardar_acc as guardar_mock, \
+                mock.patch.object(gui_descargas.cfg,
+                                  "obtener_opciones_descarga",
+                                  return_value=dict(opciones)), \
+                mock.patch.object(descargas_acciones.wx,
+                                  "CallLater") as programar, \
                 mock.patch.object(descargas, "analizar_url", return_value={}), \
                 mock.patch.object(descargas, "descargar", descarga_simulada), \
                 mock.patch.object(gui_descargas, "anunciar") as anunciar, \
@@ -850,6 +862,9 @@ class TestPaginaUnica(unittest.TestCase):
             self.assertTrue(completada.wait(1))
             wx.Yield()
 
+        programar.assert_called_once()
+        self.assertEqual(programar.call_args.args[:2],
+                         (2000, descargas_acciones._preguntar_carpeta))
         anunciar.assert_called_once_with("Descarga completada")
         sonido.assert_called_once_with("descarga_completada")
         guardar_mock.assert_called_once()

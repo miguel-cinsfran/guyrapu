@@ -7,8 +7,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.capture import redaccion
-from guyrapu.core import diagnostico
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import N_, _
 from guyrapu.obs import consultas_transmision
 from guyrapu.obs import escenas_obs
 from guyrapu.obs import estado_panel
@@ -20,7 +19,8 @@ from guyrapu.obs.obs_panel import GestorPanelObs
 from guyrapu.obs.restablecimiento import RegistroRestablecimiento
 from guyrapu.ui import (aviso_importante, ayuda_manual, boton_motivo,
                         comando_cerrar_obs, dialogo_prueba_equipo,
-                        gui_microfono, obs_preparar, paleta, tecla_escape)
+                        gui_microfono, obs_preparar, paleta, tecla_escape,
+                        ventana_independiente)
 from guyrapu.ui.accesibilidad import (
     anunciar, anunciar_con_sonido, enlazar_anuncio_de_pestana)
 from guyrapu.ui.escena_pagina_audio import PaginaAudio
@@ -30,10 +30,8 @@ from guyrapu.ui.obs_franja import FranjaEstado
 from guyrapu.ui.obs_pagina_grabacion import PaginaGrabacion
 from guyrapu.ui.obs_pagina_general import PaginaGeneral, TEXTO_SIN_CONEXION
 from guyrapu.ui.obs_pagina_perfiles import PaginaPerfiles
-from guyrapu.ui.operaciones_obs import OperacionesObs
+from guyrapu.ui.operaciones_obs import OperacionesObs, OperacionesPanelObs
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
-
-logger = diagnostico.obtener_logger(__name__)
 
 PESTANA_GENERAL = 0
 PESTANA_ESCENA = 1
@@ -41,20 +39,20 @@ PESTANA_TRANSMISION = 2
 PESTANA_AUDIO = 3
 PESTANA_GRABACION = 4
 PESTANA_PERFILES = 5
-
-_abierta = False
+TEXTO_YA_ABIERTO = N_("El Panel de OBS ya está abierto")
 
 
 def abierta() -> bool:
-    """Dice si el Panel de OBS de Guyrapu está abierto."""
-    return _abierta
+    """Dice si el Panel de OBS está en uso para el guardián del diseño."""
+    return ventana_independiente.en_uso("obs")
 
 
 class VentanaObs(wx.Dialog):
 
     def __init__(self, parent, principal, gestor=None,
                  pestana=PESTANA_ESCENA, preparar=False):
-        super().__init__(parent, title=_("Panel de OBS"), size=(680, 600),
+        super().__init__(None, title=_("Panel de OBS"), size=(680, 600),
+                         style=wx.DEFAULT_DIALOG_STYLE | wx.MINIMIZE_BOX,
                          name="DialogoObs")
         self._principal = principal
         self._preparar = preparar
@@ -62,9 +60,9 @@ class VentanaObs(wx.Dialog):
         self._gestor = gestor or GestorPanelObs()
         self._restablecimiento = RegistroRestablecimiento()
         self._asegurar = obs_lanzador.asegurar_obs
-        self._operaciones = OperacionesObs(
+        self._operaciones: OperacionesObs = OperacionesPanelObs(
             self, self._fijar_motivos, self._escribir_fallo,
-            self._enfocar_tras_fallo, self._tras_operacion,
+            self._anotar_trabajo, self._anotar_trabajo,
             lambda: self._gestor.conectado)
         self._pestana_inicial = (
             pestana if 0 <= pestana < 6 else PESTANA_ESCENA)
@@ -86,7 +84,6 @@ class VentanaObs(wx.Dialog):
         panel.SetSizer(exterior)
         self._enlazar_eventos()
         self.SetMinSize((620, -1))
-        self.Centre()
         paleta.pintar_ventana(self)
         # La franja es el primer hijo: sin esto, el foco cae en ella, que no
         # dice nada, hasta que OBS contesta.
@@ -129,7 +126,6 @@ class VentanaObs(wx.Dialog):
         enlazar_anuncio_de_pestana(self.nb)
         self.nb.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self._al_cambiar_pestana)
         self.btn_cerrar.Bind(wx.EVT_BUTTON, self._cerrar)
-        self.Bind(wx.EVT_CLOSE, self._cerrar)
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
 
     def _al_cambiar_pestana(self, evento):
@@ -149,7 +145,8 @@ class VentanaObs(wx.Dialog):
     def _cargar_inicial(self):
         self._asegurar(
             lambda: self._gestor.conectar(),
-            al_anunciar=lambda frase: wx.CallAfter(anunciar, frase))
+            al_anunciar=lambda frase: ventana_independiente.anunciar_diferido(
+                self, frase, anunciar))
         if not self._gestor.conectado:
             self._gestor.conectar()
         escenas = self._gestor.escenas()
@@ -281,6 +278,12 @@ class VentanaObs(wx.Dialog):
         if texto:
             anunciar(texto)
 
+    def ir_a_pestana(self, pestana, preparar=False):
+        if 0 <= pestana < self.nb.GetPageCount():
+            self.nb.SetSelection(pestana)
+        self._preparar = preparar
+        anunciar(_(TEXTO_YA_ABIERTO))
+
     def _cerrar_obs(self):
         comando_cerrar_obs.cerrar(anunciar)
 
@@ -343,15 +346,12 @@ class VentanaObs(wx.Dialog):
                 control.SetName(nombre_de_etiqueta(etiqueta))
         self._pagina_general.fijar_conexion(conectado)
 
-    def _tras_operacion(self, resultado):
-        """La lista de fuentes se refresca en el callback de cada acción."""
-
     def _escribir_fallo(self, mensaje):
         self._pagina_general.mostrar([mensaje])
 
-    def _enfocar_tras_fallo(self):
-        """El foco se queda donde estaba: el fallo ya se anunció."""
-        return None
+    def _anotar_trabajo(self, _resultado=None):
+        ventana_independiente.anotar_trabajo(
+            self, self._operaciones.en_vuelo)
 
     def _en_hilo(self, funcion, al_terminar=None):
         self._operaciones.en_hilo(funcion, al_terminar)
@@ -370,31 +370,25 @@ class VentanaObs(wx.Dialog):
             return
         evento.Skip()
 
-    def _cerrar(self, event):
+    def _limpiar(self):
         if self._operaciones.cerrando:
             return
         self._pagina_transmision.cerrar_directo()
         self._franja.detener()
         self._operaciones.cerrar()
         if self._propio:
-            diagnostico.crear_hilo(
-                self._cerrar_gestor, "CerrarPanelOBS").start()
-        self.EndModal(wx.ID_CANCEL)
+            ventana_independiente.cerrar_en_hilo(
+                self._gestor.cerrar, "CerrarPanelOBS")
 
-    def _cerrar_gestor(self):
-        try:
-            self._gestor.cerrar()
-        except Exception as error:
-            logger.debug("no se pudo cerrar el gestor de OBS: %s", error)
+    def _cerrar(self, event):
+        ventana_independiente.cerrar(self)
 
 
 def abrir_obs(padre, principal, gestor=None, pestana=PESTANA_ESCENA,
               preparar=False):
-    global _abierta
-    dialogo = VentanaObs(padre, principal, gestor, pestana, preparar=preparar)
-    _abierta = True
-    try:
-        dialogo.ShowModal()
-    finally:
-        _abierta = False
-        dialogo.Destroy()
+    return ventana_independiente.abrir(
+        "obs",
+        lambda: VentanaObs(padre, principal, gestor, pestana,
+                           preparar=preparar),
+        principal=principal,
+        al_traer=lambda ventana: ventana.ir_a_pestana(pestana, preparar))

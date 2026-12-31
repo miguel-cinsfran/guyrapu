@@ -23345,3 +23345,7 @@ msgstr "S&how video"
 msgid "Desc&argar"
 msgstr "Do&wnload"
 
+#: guyrapu/ui/obs_ventana.py
+msgid "El Panel de OBS ya está abierto"
+msgstr "The OBS panel is already open"
+

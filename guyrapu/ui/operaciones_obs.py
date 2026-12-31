@@ -9,7 +9,7 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
 from guyrapu.obs import obs_cliente
-from guyrapu.ui import temporizador
+from guyrapu.ui import temporizador, ventana_independiente
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
 
@@ -112,3 +112,16 @@ class OperacionesObs:
         # controles ya muertos y wx levantaba RuntimeError.
         self.cerrando = True
         event.Skip()
+
+
+class OperacionesPanelObs(OperacionesObs):
+    """Operaciones del Panel que anotan si queda una en vuelo."""
+
+    def __init__(self, ventana, *args, **kwargs):
+        super().__init__(ventana, *args, **kwargs)
+        self._ventana_uso = ventana
+
+    def en_hilo(self, funcion, al_terminar=None):
+        super().en_hilo(funcion, al_terminar)
+        ventana_independiente.anotar_trabajo(
+            self._ventana_uso, self.en_vuelo)

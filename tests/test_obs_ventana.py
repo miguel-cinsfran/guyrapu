@@ -649,31 +649,35 @@ class TestPrepararPerfilesAlAbrir(unittest.TestCase):
         self.assertEqual(ventana._franja._tono, banda.NORMAL)
 
     def test_abrir_obs_pasa_preparar_a_la_ventana(self):
+        from guyrapu.ui import ventana_independiente
+        self.addCleanup(ventana_independiente.olvidar, "obs")
         with mock.patch.object(panel_obs, "VentanaObs") as clase:
             dialogo = clase.return_value
-            dialogo.ShowModal.return_value = wx.ID_CANCEL
             panel_obs.abrir_obs(
                 "padre", "principal",
                 pestana=panel_obs.PESTANA_PERFILES, preparar=True)
         clase.assert_called_once_with(
             "padre", "principal", None, panel_obs.PESTANA_PERFILES,
             preparar=True)
-        dialogo.ShowModal.assert_called_once_with()
-        dialogo.Destroy.assert_called_once_with()
+        dialogo.ShowModal.assert_not_called()
+        dialogo.Show.assert_called_once_with()
+        dialogo.Destroy.assert_not_called()
 
     def test_abrir_obs_pasa_la_eleccion_a_la_ventana(self):
+        from guyrapu.ui import ventana_independiente
+        self.addCleanup(ventana_independiente.olvidar, "obs")
         eleccion = (["perfil_grabar"], True)
         with mock.patch.object(panel_obs, "VentanaObs") as clase:
             dialogo = clase.return_value
-            dialogo.ShowModal.return_value = wx.ID_CANCEL
             panel_obs.abrir_obs(
                 "padre", "principal",
                 pestana=panel_obs.PESTANA_PERFILES, preparar=eleccion)
         clase.assert_called_once_with(
             "padre", "principal", None, panel_obs.PESTANA_PERFILES,
             preparar=eleccion)
-        dialogo.ShowModal.assert_called_once_with()
-        dialogo.Destroy.assert_called_once_with()
+        dialogo.ShowModal.assert_not_called()
+        dialogo.Show.assert_called_once_with()
+        dialogo.Destroy.assert_not_called()
 
 
 if __name__ == "__main__":

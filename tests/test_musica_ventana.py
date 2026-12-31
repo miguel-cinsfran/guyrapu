@@ -1753,9 +1753,9 @@ class TestVentanaMusica(unittest.TestCase):
 
     def test_escape_sin_texto_cierra(self):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
-        with mock.patch.object(self.ventana, "EndModal") as cerrar:
+        with mock.patch.object(self.ventana, "_cerrar") as cerrar:
             self.ventana._tecla_buscar(Evento(wx.WXK_ESCAPE))
-        cerrar.assert_called_once_with(wx.ID_CANCEL)
+        cerrar.assert_called_once_with()
 
     def test_flecha_abajo_va_a_la_biblioteca(self):
         self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))

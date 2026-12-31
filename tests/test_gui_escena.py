@@ -1844,16 +1844,12 @@ class TestVentanaObs(unittest.TestCase):
                                return_value=self.gestor):
             dialogo = obs_ventana.VentanaObs(None, self.principal)
         self.addCleanup(destruir, dialogo)
-        dialogo.EndModal = mock.Mock()
         dialogo._cerrar(Evento())
         self.assertIn(("cerrar",), self.gestor.llamadas)
-        dialogo.EndModal.assert_called_once_with(wx.ID_CANCEL)
 
     def test_cerrar_con_gestor_dado_no_lo_cierra(self):
-        self.dialogo.EndModal = mock.Mock()
         self.dialogo._cerrar(Evento())
         self.assertNotIn(("cerrar",), self.gestor.llamadas)
-        self.dialogo.EndModal.assert_called_once_with(wx.ID_CANCEL)
 
     def test_si_obs_no_responde_lo_dice_en_general(self):
         self.anuncios.clear()
@@ -2270,9 +2266,9 @@ class TestVentanaObs(unittest.TestCase):
             "todas las escenas que la usan.", self.anuncios)
 
     def test_escape_cierra(self):
-        self.dialogo.EndModal = mock.Mock()
-        self.dialogo._al_tecla(EventoTecla(wx.WXK_ESCAPE))
-        self.dialogo.EndModal.assert_called_once_with(wx.ID_CANCEL)
+        with mock.patch.object(self.dialogo, "_cerrar") as cerrar:
+            self.dialogo._al_tecla(EventoTecla(wx.WXK_ESCAPE))
+        cerrar.assert_called_once()
 
     def test_el_pie_solo_tiene_cerrar(self):
         self.assertFalse(hasattr(self.dialogo, "btn_ayuda"))

@@ -25,6 +25,7 @@ from guyrapu.music.modelo import (
 from guyrapu.music.transporte import (
     PASO_VOLUMEN, VOLUMEN_INICIAL, VOLUMEN_MAX, nuevo_volumen, toca_pausar)
 from guyrapu.music.normalizado import Normalizado
+from guyrapu.ui import ventana_independiente
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.musica_cola import ColaMusica
@@ -132,12 +133,10 @@ class ControlMusica(ColaMusica, EnlacesMusica, IndiceMusica, SonoridadMusica,
         return anuncios.texto_estado_musica(self.estado(), True)
 
     def abrir_ventana(self) -> None:
-        """Abre la ventana modal para elegir qué suena.
-
-        Con una ventana de música abierta no abre otra: trae al frente la
-        que ya está.
-        """
-        if self._traer_al_frente_si_hay():
+        """Abre la ventana de música, o trae al frente la que ya está."""
+        if (self._ventanas.get("musica") is not None
+                and ventana_independiente.traer_al_frente("musica")):
+            self._avisar(anuncios.Aviso(_(anuncios.TEXTO_VENTANA_ABIERTA)))
             return
         from guyrapu.ui import musica_ventana
         musica_ventana.abrir_ventana(self)
@@ -151,32 +150,15 @@ class ControlMusica(ColaMusica, EnlacesMusica, IndiceMusica, SonoridadMusica,
     def registrar_ventana(self, ventana) -> None:
         """La ventana de música quedó abierta: hay que refrescarle la cola."""
         self._ventanas["musica"] = ventana
+        ventana_independiente.registrar("musica", ventana)
 
     def olvidar_ventana(self) -> None:
         """La ventana de música se cerró."""
-        self._ventanas.pop("musica", None)
+        ventana = self._ventanas.pop("musica", None)
+        if ventana is not None:
+            ventana_independiente.olvidar("musica", ventana)
 
-    def _traer_al_frente_si_hay(self) -> bool:
-        """Sube la ventana de música abierta, si la hay, y lo anuncia.
-
-        Dice si ya había una abierta, para no crear otra encima. El foco
-        vuelve a su primer control.
-        """
-        ventana = self._ventanas.get("musica")
-        if ventana is None:
-            return False
-        try:
-            ventana.Raise()
-        except Exception:
-            logger.debug("No se pudo traer al frente la ventana de música")
-        try:
-            ventana.enfocar_primer_control()
-        except Exception:
-            logger.debug("No se pudo enfocar el primer control de la ventana")
-        self._avisar(anuncios.Aviso(_(anuncios.TEXTO_VENTANA_ABIERTA)))
-        return True
-
-    # ── Atajos dentro de la ventana modal ────────────────────────────────────
+    # ── Atajos dentro de la ventana de música ────────────────────────────────
 
     def combos_atajo(self) -> dict:
         """(modificadores, tecla) → acción, para los atajos de música guardados.

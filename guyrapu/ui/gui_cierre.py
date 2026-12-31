@@ -148,6 +148,8 @@ def _parar_captura_y_tiktok(frame):
     Edge muere con la aplicación: la espera de dos segundos solo le da tiempo
     a cerrarse limpio cuando responde.
     """
+    from guyrapu.ui import ventana_independiente
+    ventana_independiente.cerrar_todas()
     frame._parada.set()
     hilo = threading.Thread(
         target=tiktok_escritura.cerrar_compartido,

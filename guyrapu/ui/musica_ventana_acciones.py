@@ -393,6 +393,6 @@ class AccionesVentanaMusica:
         self._reload_colecciones()
         self._cargar_fuente()
 
-    def _cerrar(self):
-        self._cancelar_temporizador()
-        self.EndModal(wx.ID_CANCEL)
+    def _cerrar(self, event=None):
+        from guyrapu.ui import ventana_independiente
+        ventana_independiente.cerrar(self)

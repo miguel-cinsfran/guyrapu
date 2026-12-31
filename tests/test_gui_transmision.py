@@ -661,7 +661,7 @@ class TestPanelTransmision(unittest.TestCase):
                 mock.patch.object(
                     self.ventana._pagina_general.txt_estado,
                     "SetFocus") as estado:
-            self.ventana._enfocar_tras_fallo()
+            self.ventana._anotar_trabajo()
         cerrar.assert_not_called()
         estado.assert_not_called()
 
@@ -971,21 +971,17 @@ class TestPanelTransmision(unittest.TestCase):
             ventana = obs_ventana.VentanaObs(None, self.principal)
         self.addCleanup(destruir, ventana)
         self.gestor.cerrar = mock.Mock(side_effect=obs_cliente.ObsError("sin red"))
-        ventana.EndModal = mock.Mock()
         ventana._cerrar(Evento())
         self.gestor.cerrar.assert_called_once_with()
-        ventana.EndModal.assert_called_once_with(wx.ID_CANCEL)
         self.assertNotIn("Consultando OBS", self.anuncios)
 
     def test_cerrar_detiene_el_aviso_pendiente(self):
         temporizador = mock.Mock()
         self.ventana._operaciones._temporizador_consulta = temporizador
-        self.ventana.EndModal = mock.Mock()
         self.ventana._cerrar(Evento())
         temporizador.Stop.assert_called_once_with()
 
     def test_cerrar_el_panel_cierra_el_directo_de_la_pestana(self):
-        self.ventana.EndModal = mock.Mock()
         with mock.patch.object(self.dialogo._directo, "cerrar") as cerrar:
             self.ventana._cerrar(Evento())
         cerrar.assert_called_once_with()

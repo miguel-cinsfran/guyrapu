@@ -218,6 +218,10 @@ SIN_ESCENARIO: dict[str, str] = {
         "pide el archivo de un paquete y avisa si no se pudo escribir o leer; "
         "no abre una ventana propia y la recorren las páginas que lo usan."),
     "tecla_escape.py": "Atiende teclas y no abre ventana propia.",
+    "ventana_independiente.py": (
+        "pieza común de las ventanas que viven aparte de la principal; no "
+        "abre una ventana propia y la recorren sus pruebas y las ventanas que "
+        "la usan."),
     "mensaje_automatico_cuadro.py": (
         "el cuadro lo cubren las pruebas con wx; el banco audita la "
         "ventana que lo abre."),

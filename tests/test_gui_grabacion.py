@@ -407,16 +407,12 @@ class TestPanelObsEnGrabacion(unittest.TestCase):
                                return_value=self.gestor):
             dialogo = obs_ventana.VentanaObs(None, self.principal)
         self.addCleanup(destruir, dialogo)
-        dialogo.EndModal = mock.Mock()
         dialogo._cerrar(Evento())
         self.assertIn(("cerrar",), self.gestor.llamadas)
-        dialogo.EndModal.assert_called_once_with(wx.ID_CANCEL)
 
     def test_cerrar_con_gestor_dado_no_lo_cierra(self):
-        self.dialogo.EndModal = mock.Mock()
         self.dialogo._cerrar(Evento())
         self.assertNotIn(("cerrar",), self.gestor.llamadas)
-        self.dialogo.EndModal.assert_called_once_with(wx.ID_CANCEL)
 
 
 if __name__ == "__main__":

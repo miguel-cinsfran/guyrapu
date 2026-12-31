@@ -42,7 +42,8 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
                      IgualandoVentanaMusica, wx.Dialog):
 
     def __init__(self, parent, control, abrir_listas=False):
-        super().__init__(parent, title=_(TITULO), size=(860, 700),
+        super().__init__(None, title=_(TITULO), size=(860, 700),
+                         style=wx.DEFAULT_DIALOG_STYLE | wx.MINIMIZE_BOX,
                          name="VentanaMusica")
         self._control = control
         self._abrir_listas = bool(abrir_listas)
@@ -61,7 +62,6 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self._panel.SetSize(self.GetClientSize())
         self._fijar_alto_de_listas()
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla_atajo)
-        self.Centre()
         self._inicio()
         paleta.pintar_ventana(self)
         self._ajustar_minimo()
@@ -385,16 +385,16 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         if destino == musica_regiones.ZONA_REPRODUCCION:
             anunciar(_(musica_regiones.NOMBRE_REPRODUCCION))
 
+    def _limpiar(self):
+        self._cancelar_temporizador()
+        super()._parar_igualando()
+        self.banda.detener()
+        getattr(self._control, "olvidar_ventana", lambda: None)()
+
 
 def abrir_ventana(control, abrir_listas=False):
+    from guyrapu.ui import ventana_independiente
     parent = getattr(control, "_frame", None)
     ventana = VentanaMusica(parent, control, abrir_listas=abrir_listas)
     control.registrar_ventana(ventana)
-    try:
-        ventana.ShowModal()
-    finally:
-        ventana._cancelar_temporizador()
-        ventana._parar_igualando()
-        ventana.banda.detener()
-        control.olvidar_ventana()
-        ventana.Destroy()
+    ventana_independiente.mostrar("musica", ventana, principal=parent)
