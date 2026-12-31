@@ -46,6 +46,10 @@ def construir(frame, mb):
     mi_rep_volM  = m.Append(wx.ID_ANY, _("S&ubir volumen del reproductor") + frame._accel("rep_vol_mas"))
     mi_rep_volm  = m.Append(wx.ID_ANY, _("&Bajar volumen del reproductor") + frame._accel("rep_vol_menos"))
     m.AppendSeparator()
+    frame.mi_rep_video = m.AppendCheckItem(wx.ID_ANY, _("M&ostrar vídeo"))
+    frame.mi_rep_video.Check(not bool(
+        frame._config.get("reproductor_solo_audio", True)))
+    frame._bind_menu(frame.mi_rep_video, frame._toggle_video_rep)
     frame.mi_rep_botones = m.AppendCheckItem(wx.ID_ANY, _("Mostrar botones en &pantalla"))
     frame.mi_rep_botones.Check(bool(frame._config.get("mostrar_botones_reproductor", True)))
     frame._bind_menu(frame.mi_rep_botones, frame._toggle_botones_rep)

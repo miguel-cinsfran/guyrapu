@@ -192,6 +192,7 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&Reproductor", "S&ubir volumen del reproductor", ANY, "normal"),
             ("&Reproductor", "&Bajar volumen del reproductor", ANY, "normal"),
             ("&Reproductor", "---", None, "sep"),
+            ("&Reproductor", "M&ostrar vídeo", ANY, "check"),
             ("&Reproductor", "Mostrar botones en &pantalla", ANY, "check"),
             ("&Transmisión", "Transm&itir en directo…", ANY, "normal"),
             ("&Transmisión", "Re&stream…", ANY, "normal"),

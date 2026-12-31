@@ -15,6 +15,8 @@ CLAVE = "preparacion"
 PENDIENTE = "pendiente"
 HECHA = "hecha"
 
+_creado_en_arranque: Path | None = None
+
 
 def debe_abrir(valor, con_enlace: bool = False) -> bool:
     """Dice si la preparación se abre sola, con el valor guardado y si hubo enlace."""
@@ -55,9 +57,24 @@ def _texto_pendiente(texto: str) -> str:
 
 def crear(ruta: Path, texto: str) -> Path:
     """Crea config.ini desde cero con la preparación pendiente."""
+    global _creado_en_arranque
     ruta = Path(ruta)
     ruta.write_text(_texto_pendiente(texto), encoding="utf-8")
+    _creado_en_arranque = ruta
     return ruta
+
+
+def tomar_creado(ruta: Path | None = None) -> bool:
+    """Dice una sola vez si config.ini se creó en este arranque."""
+    global _creado_en_arranque
+    creada = _creado_en_arranque
+    if ruta is not None:
+        _creado_en_arranque = None
+        return creada is not None and Path(ruta) == creada
+    if creada is None:
+        return False
+    _creado_en_arranque = None
+    return True
 
 
 def marcar_hecha(ruta: Path) -> bool:

@@ -6,9 +6,12 @@ import configparser
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 from guyrapu.core import config
 from guyrapu.core import primera_vez
+from guyrapu.ui import gui_al_abrir
 from tests.rutas_temporales import redirigir_rutas
 
 
@@ -111,6 +114,119 @@ class TestPrimeraVez(unittest.TestCase):
         self.assertFalse(primera_vez.debe_abrir("hecha"))
         self.assertFalse(primera_vez.debe_abrir(""))
         self.assertFalse(primera_vez.debe_abrir(None))
+
+
+class TestVideoInicialEnPrimeraVez(unittest.TestCase):
+
+    def setUp(self):
+        primera_vez.tomar_creado()
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.carpeta = Path(self._tmp.name)
+        rutas = redirigir_rutas(self.carpeta)
+        rutas.__enter__()
+        self.addCleanup(rutas.__exit__, None, None, None)
+        self.addCleanup(primera_vez.tomar_creado)
+
+    def _leer(self):
+        p = configparser.ConfigParser(interpolation=None,
+                                      default_section="__none__")
+        p.read(self.carpeta / "config.ini", encoding="utf-8")
+        return p.get("ui", "reproductor_solo_audio")
+
+    def _programar(self, frame, lector=False, nombre=None,
+                   objeto_lector=True):
+        objeto = (SimpleNamespace(nombre=lambda: nombre)
+                  if objeto_lector else None)
+        with mock.patch.object(
+                gui_al_abrir.gui_actualizar_app,
+                "programar_confirmacion_arranque"), \
+                mock.patch.object(
+                    gui_al_abrir.gui_actualizar_app,
+                    "programar_resultado_actualizacion"), \
+                mock.patch.object(
+                    gui_al_abrir.gui_actualizar_app,
+                    "programar_aviso_version"), \
+                mock.patch.object(
+                    gui_al_abrir.gui_directo_huerfano,
+                    "programar_revision"), \
+                mock.patch.object(
+                    gui_al_abrir.aviso_diferido, "cuando_libre"), \
+                mock.patch.object(
+                    gui_al_abrir.primera_vez, "tomar_creado",
+                    wraps=primera_vez.tomar_creado), \
+                mock.patch("guyrapu.ui.accesibilidad._lector", objeto), \
+                mock.patch("guyrapu.voice.lector_presente.hay_lector",
+                           return_value=lector) as hay:
+            gui_al_abrir.programar(frame, "")
+        return hay
+
+    def _frame(self):
+        configuracion = config.cargar_configuracion()
+        return SimpleNamespace(_config=configuracion,
+                               _rep_panel=mock.Mock())
+
+    def test_archivo_nuevo_sin_lector_enciende_y_guarda_el_video(self):
+        primera_vez.crear(self.carpeta / "config.ini",
+                          config._CONFIG_FALLBACK)
+        frame = self._frame()
+        self._programar(frame, lector=False)
+        self.assertFalse(frame._config["reproductor_solo_audio"])
+        self.assertEqual(self._leer(), "false")
+        frame._rep_panel.set_solo_audio.assert_called_once_with(False)
+
+    def test_archivo_nuevo_con_lector_deja_el_video_apagado(self):
+        primera_vez.crear(self.carpeta / "config.ini",
+                          config._CONFIG_FALLBACK)
+        frame = self._frame()
+        self._programar(frame, lector=True, nombre="NVDA")
+        self.assertTrue(frame._config["reproductor_solo_audio"])
+        self.assertEqual(self._leer(), "true")
+        frame._rep_panel.set_solo_audio.assert_not_called()
+
+    def test_archivo_existente_no_cambia_con_o_sin_lector(self):
+        (self.carpeta / "config.ini").write_text(
+            config._CONFIG_FALLBACK, encoding="utf-8")
+        for lector in (True, False):
+            with self.subTest(lector=lector):
+                frame = self._frame()
+                self._programar(frame, lector=lector)
+                self.assertTrue(frame._config["reproductor_solo_audio"])
+                self.assertEqual(self._leer(), "true")
+                frame._rep_panel.set_solo_audio.assert_not_called()
+
+    def test_segundo_arranque_no_repite_la_decision(self):
+        primera_vez.crear(self.carpeta / "config.ini",
+                          config._CONFIG_FALLBACK)
+        frame = self._frame()
+        self._programar(frame, lector=True, nombre="NVDA")
+        self.assertEqual(self._leer(), "true")
+        frame2 = SimpleNamespace(_config=config.cargar_configuracion(),
+                                 _rep_panel=mock.Mock())
+        self._programar(frame2, lector=False)
+        self.assertTrue(frame2._config["reproductor_solo_audio"])
+        self.assertEqual(self._leer(), "true")
+        frame2._rep_panel.set_solo_audio.assert_not_called()
+
+    def test_lector_sin_nombre_pasa_cadena_vacia(self):
+        primera_vez.crear(self.carpeta / "config.ini",
+                          config._CONFIG_FALLBACK)
+        frame = self._frame()
+        hay = self._programar(frame, lector=True, nombre=None)
+        hay.assert_called_once_with("")
+
+    def test_sin_objeto_lector_pasa_none(self):
+        primera_vez.crear(self.carpeta / "config.ini",
+                          config._CONFIG_FALLBACK)
+        frame = self._frame()
+        hay = self._programar(frame, lector=True, objeto_lector=False)
+        hay.assert_called_once_with(None)
+
+    def test_tomar_creado_refleja_solo_la_primera_consulta(self):
+        ruta = self.carpeta / "config.ini"
+        primera_vez.crear(ruta, config._CONFIG_FALLBACK)
+        self.assertTrue(primera_vez.tomar_creado(ruta))
+        self.assertFalse(primera_vez.tomar_creado(ruta))
 
 
 if __name__ == "__main__":

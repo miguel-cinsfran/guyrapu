@@ -12,8 +12,9 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core import diagnostico, nombre_msaa
-from guyrapu.core.idioma import _
+from guyrapu.ui import reproductor_alternadores
 from guyrapu.ui import texto_partido
+from guyrapu.ui.reproductor_alternadores import rotular_alternador
 from guyrapu.ui import titulo_directo
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.tema import _T, _pintar
@@ -311,6 +312,7 @@ def acomodar_columna(rep, estrecho):
     rep._video.SetMinSize((d(ancho), d(alto)))
     rep.SetMinSize((d(ancho), -1))
     _poner_botones(rep, estrecho)
+    reproductor_alternadores.acomodar(rep, estrecho)
     rep._aplicar_visibilidad_botones()
 
 
@@ -358,19 +360,6 @@ def ajustar_ancho_estado(rep):
         logger.debug("no se pudo ajustar el texto de estado: %s", error)
 
 
-def etiqueta_alternador(visibles):
-    """La acción completa: es lo que lee el lector de pantalla."""
-    return (_("Ocultar botones del reproductor") if visibles
-            else _("Mostrar botones del reproductor"))
-
-
-def rotular_alternador(boton, visibles):
-    """Rotula el botón; a la vista va corto, que entero no cabe en la columna."""
-    boton.SetLabel(etiqueta_alternador(visibles))
-    boton._rotulo_visible = (_("Ocultar botones") if visibles
-                             else _("Mostrar botones"))
-
-
 def armar_columna(rep):
     """Arma la columna del reproductor y deja sus controles en su lugar."""
     d = rep.FromDIP
@@ -396,7 +385,7 @@ def armar_columna(rep):
     columna.Add(volumen, 0)
     columna.Add(rep.sld_vol, 0, wx.EXPAND | wx.BOTTOM, d(8))
     columna.Add(rep.lbl_estado, 0, wx.EXPAND | wx.BOTTOM, d(12))
-    columna.Add(rep.btn_toggle_botones, 0)
+    columna.Add(rep._fila_alternadores, 0)
     rep.SetSizer(columna, True)
     acomodar_columna(rep, False)
     mostrar_video(rep, False)

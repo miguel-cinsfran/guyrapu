@@ -37,6 +37,7 @@ from guyrapu.ui import gui_construccion
 from guyrapu.ui import gui_regiones
 from guyrapu.ui import gui_sesion
 from guyrapu.ui import registro_wx
+from guyrapu.ui import reproductor_alternadores
 from guyrapu.voice import escala_voz
 from guyrapu.voice import sound_player as _snd
 from guyrapu.youtube import credenciales
@@ -359,20 +360,13 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
             logger.debug("acción reproductor %s: %s", metodo, exc)
 
     def _toggle_botones_rep(self):
-        """Desde el menú: alterna los botones del reproductor. El panel avisa de
-        vuelta (on_botones_toggle → _on_botones_rep_cambio) para sincronizar."""
-        try:    self._rep_panel.alternar_botones()
-        except Exception as exc:
-            logger.debug("alternar botones reproductor: %s", exc)
+        reproductor_alternadores.alternar_botones_rep(self)
+
+    def _toggle_video_rep(self):
+        reproductor_alternadores.alternar_video_rep(self)
 
     def _on_botones_rep_cambio(self, visibles: bool):
-        """El panel cambió la visibilidad de los botones (por su interruptor o por
-        el menú): sincronizar la casilla del menú y guardar la preferencia."""
-        try:    self.mi_rep_botones.Check(bool(visibles))
-        except Exception as error: logger.debug("no se pudo marcar la casilla: %s", error)
-        self._config["mostrar_botones_reproductor"] = bool(visibles)
-        guardar_opcion(RUTA_CONFIG, "ui", "mostrar_botones_reproductor",
-                       "true" if visibles else "false")
+        reproductor_alternadores.sincronizar_botones(self, visibles)
 
     # ── Historial de directos ────────────────────────────────────────────────
 

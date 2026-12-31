@@ -23321,3 +23321,27 @@ msgstr "Mute"
 msgid "Tu mensaje no apareció en el chat de TikTok. Puede que los demás no lo vean."
 msgstr "Your message did not appear in the TikTok chat. Others may not see it."
 
+#: guyrapu/ui/reproductor_alternadores.py
+msgid "Vídeo oculto"
+msgstr "Video hidden"
+
+#: guyrapu/ui/reproductor_alternadores.py
+msgid "Vídeo visible"
+msgstr "Video shown"
+
+#: guyrapu/ui/reproductor_alternadores.py
+msgid "Mostrar vídeo"
+msgstr "Show video"
+
+#: guyrapu/ui/reproductor_alternadores.py
+msgid "Ocultar vídeo"
+msgstr "Hide video"
+
+#: guyrapu/ui/reproductor_alternadores.py
+msgid "Muestra u oculta el vídeo del reproductor. También en el menú Reproductor."
+msgstr "Shows or hides the player video. Also in the Player menu."
+
+#: guyrapu/ui/menu_reproductor.py
+msgid "M&ostrar vídeo"
+msgstr "S&how video"
+

@@ -6904,5 +6904,84 @@ class TestTraduccionDelChatEnLaGui(unittest.TestCase):
         self.assertNotIn("HOLA", texto_original)
 
 
+class TestAlternarVideoEnVentana(unittest.TestCase):
+    """Botón, menú y Preferencias dicen lo mismo en la ventana principal."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.temporal = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporal.cleanup)
+        self.carpeta = Path(self.temporal.name)
+        rutas = redirigir_rutas(self.carpeta)
+        rutas.__enter__()
+        self.addCleanup(rutas.__exit__, None, None, None)
+
+    def _ventana(self, solo_audio):
+        from types import SimpleNamespace
+        (self.carpeta / "config.ini").write_text(
+            "[ui]\nreproductor_solo_audio = "
+            + ("true" if solo_audio else "false") + "\n",
+            encoding="utf-8")
+        configuracion = {
+            "atajos_raw": {}, "filtro_activo": "todos",
+            "mostrar_botones_reproductor": True,
+            "mostrar_metadatos": True,
+            "mostrar_total_superchats": True, "overlay_activo": False,
+            "programados_activo": False,
+            "reproductor_solo_audio": solo_audio,
+        }
+        stats = SimpleNamespace(leidos=0, superchats=0, descartados=0)
+        worker = SimpleNamespace(get_rate=lambda: 0, get_volume=lambda: 100)
+        with mock.patch.object(gui.diagnostico, "crear_hilo"), \
+                mock.patch.object(gui.VentanaPrincipal, "RegisterHotKey",
+                                  return_value=True), \
+                mock.patch.object(reproductor, "disponible",
+                                  return_value=True), \
+                mock.patch.object(gui, "RUTA_CONFIG", None):
+            frame = gui.VentanaPrincipal(
+                None, configuracion, queue.Queue(), stats, worker,
+                __import__("threading").Event())
+        self.addCleanup(destruir, frame)
+        return frame
+
+    def test_boton_menu_y_preferencias_dicen_lo_mismo(self):
+        from guyrapu.ui import gui_aplicar_preferencias
+        from guyrapu.ui import reproductor_alternadores
+
+        frame = self._ventana(solo_audio=False)
+        panel = frame._rep_panel
+        self.assertEqual(panel.btn_toggle_video.GetLabel(), "Ocultar vídeo")
+        self.assertTrue(frame.mi_rep_video.IsChecked())
+
+        with mock.patch.object(reproductor_alternadores, "anunciar") as anunciar:
+            evento = gui.wx.CommandEvent(gui.wx.EVT_BUTTON.typeId,
+                                         panel.btn_toggle_video.GetId())
+            evento.SetEventObject(panel.btn_toggle_video)
+            panel.btn_toggle_video.GetEventHandler().ProcessEvent(evento)
+            gui.wx.Yield()
+        self.assertTrue(panel._solo_audio)
+        self.assertEqual(panel.btn_toggle_video.GetLabel(), "Mostrar vídeo")
+        self.assertEqual(panel.btn_toggle_video.GetName(), "Mostrar vídeo")
+        self.assertFalse(frame.mi_rep_video.IsChecked())
+        self.assertTrue(frame._config["reproductor_solo_audio"])
+        anunciar.assert_called_once_with("Vídeo oculto")
+
+        with mock.patch.object(reproductor_alternadores, "anunciar") as anunciar:
+            frame._toggle_video_rep()
+            gui.wx.Yield()
+        self.assertFalse(panel._solo_audio)
+        self.assertEqual(panel.btn_toggle_video.GetLabel(), "Ocultar vídeo")
+        self.assertTrue(frame.mi_rep_video.IsChecked())
+        self.assertFalse(frame._config["reproductor_solo_audio"])
+        anunciar.assert_called_once_with("Vídeo visible")
+
+        frame._config["reproductor_solo_audio"] = True
+        with mock.patch.object(gui, "anunciar"):
+            gui_aplicar_preferencias._aplicar_reproductor(frame)
+        self.assertTrue(panel._solo_audio)
+        self.assertEqual(panel.btn_toggle_video.GetLabel(), "Mostrar vídeo")
+        self.assertFalse(frame.mi_rep_video.IsChecked())
+
+
 if __name__ == "__main__":
     unittest.main()

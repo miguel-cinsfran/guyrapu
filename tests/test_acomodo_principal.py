@@ -358,6 +358,49 @@ class TestAcomodoPrincipal(unittest.TestCase):
             self.assertEqual(layout.call_count, 1)
         self.assertGreater(frame._zona.GetSizer().CalcMin().height, alto_oculto)
 
+    def test_boton_de_video_siempre_visible_y_en_su_orden_de_tab(self):
+        frame = self._ventana()
+        self._conectar(frame)
+        panel = frame._rep_panel
+        video = panel.btn_toggle_video
+        botones = panel.btn_toggle_botones
+        self.assertEqual(video.GetLabel(), "Mostrar vídeo")
+        self.assertEqual(video.GetName(), "Mostrar vídeo")
+        hijos = list(panel.GetChildren())
+        self.assertGreater(hijos.index(video), hijos.index(panel.lbl_estado))
+        self.assertLess(hijos.index(video), hijos.index(botones))
+        panel.set_botones_visibles(False)
+        wx.Yield()
+        self.assertTrue(video.IsShown())
+        self.assertFalse(panel.btn_play.IsShown())
+        panel.set_botones_visibles(True)
+        wx.Yield()
+        self.assertEqual(video.GetLabel(), "Mostrar vídeo")
+
+    def test_los_dos_alternadores_van_juntos_y_se_apilan_en_angosto(self):
+        frame = self._ventana()
+        frame.SetMaxSize((2000, 1000))
+        frame.SetSize((1200, 700))
+        gui.wx.Yield()
+        self._conectar(frame)
+        panel = frame._rep_panel
+        video = panel.btn_toggle_video
+        botones = panel.btn_toggle_botones
+        self.assertIs(video.GetContainingSizer(), botones.GetContainingSizer())
+        self.assertEqual(video.GetPosition().y, botones.GetPosition().y)
+        self.assertEqual(
+            botones.GetPosition().x - (video.GetPosition().x +
+                                       video.GetSize().width),
+            frame.FromDIP(8))
+        frame.SetSize((860, 700))
+        gui.wx.Yield()
+        self._conectar(frame)
+        self.assertEqual(video.GetPosition().x, botones.GetPosition().x)
+        self.assertEqual(
+            botones.GetPosition().y - (video.GetPosition().y +
+                                       video.GetSize().height),
+            frame.FromDIP(8))
+
     def test_p8_barra_estado_con_cuatro_campos_y_letra_de_la_app(self):
         frame = self._ventana()
         self.assertEqual(frame.sb.GetFieldsCount(), 4)

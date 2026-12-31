@@ -2065,8 +2065,8 @@ class TestPseudoReproductorVentana(unittest.TestCase):
 
 
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
-class TestFilaVolumenInterruptor(unittest.TestCase):
-    """El interruptor de los botones comparte la fila del volumen.
+class TestFilaAlternadores(unittest.TestCase):
+    """Los dos alternadores comparten su renglón al final de la columna.
 
     Abre ventanas.
     """
@@ -2083,10 +2083,12 @@ class TestFilaVolumenInterruptor(unittest.TestCase):
                                return_value=True):
             return reproductor.ReproductorPanel(marco, config)
 
-    def test_interruptor_y_volumen_en_el_mismo_sizer(self):
+    def test_los_alternadores_comparten_su_renglon(self):
         panel = self._panel()
         self.assertIs(panel.btn_toggle_botones.GetContainingSizer(),
-                      panel.sld_vol.GetContainingSizer())
+                      panel.btn_toggle_video.GetContainingSizer())
+        self.assertIsNot(panel.btn_toggle_botones.GetContainingSizer(),
+                         panel.sld_vol.GetContainingSizer())
 
 
 class TestPseudoAnunciosReproductor(unittest.TestCase):
@@ -2536,12 +2538,15 @@ class TestPseudoAnunciosReproductor(unittest.TestCase):
         self.assertEqual(self.captados, [])
 
     def test_etiquetas_y_frases_salen_marcadas(self):
+        from guyrapu.ui import reproductor_alternadores
         panel = self._panel(_botones_visibles=True)
         with self.subTest(etiqueta="ocultar"):
-            self.assertTrue(panel._etiqueta_toggle().startswith("[¡"))
+            self.assertTrue(reproductor_alternadores.etiqueta_alternador(
+                panel.botones_visibles()).startswith("[¡"))
         panel._botones_visibles = False
         with self.subTest(etiqueta="mostrar"):
-            self.assertTrue(panel._etiqueta_toggle().startswith("[¡"))
+            self.assertTrue(reproductor_alternadores.etiqueta_alternador(
+                panel.botones_visibles()).startswith("[¡"))
         panel = self._panel(relevo={"ffmpeg": mock.Mock(), "desfase": 5,
                                     "ventana": (5.0, 720)})
         panel._es_directo_actual = lambda: True

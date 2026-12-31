@@ -28,7 +28,8 @@ from guyrapu.player.busqueda_video import (
     aviso_sin_pausa, busqueda_permitida, desfase_tras_salto, destino_acumulado,
     evaluar_transporte, frase_desfase_directo, posicion_efectiva,
 )
-from guyrapu.ui import acomodo_principal, formulario, iconos
+from guyrapu.ui import (acomodo_principal, formulario, iconos,
+                        reproductor_alternadores)
 from guyrapu.core import diagnostico, info_youtube
 from guyrapu.core import paths
 from guyrapu.player import progreso
@@ -642,17 +643,7 @@ class ReproductorPanel(wx.Panel):
         self.lbl_estado = wx.StaticText(self, label=_("Sin reproducir."), name="EstadoReproductor")
         self._texto_estado = _("Sin reproducir.")
         self.lbl_estado.SetForegroundColour(_T.accent)
-        # El interruptor va el último para no estorbar el recorrido de Tab de
-        # los controles de uso; queda siempre visible aunque la fila de botones
-        # esté oculta.
-        self.btn_toggle_botones = wx.Button(self, name="AlternarBotonesReproductor",
-                                            label=self._etiqueta_toggle())
-        self.btn_toggle_botones.SetBackgroundColour(_T.btn)
-        self.btn_toggle_botones.SetForegroundColour(_T.btn_t)
-        self.btn_toggle_botones.SetToolTip(
-            _("Muestra u oculta los botones de control del reproductor. También en "
-              "el menú Reproductor. Los atajos funcionan estén o no visibles."))
-
+        reproductor_alternadores.armar(self)
         acomodo_principal.armar_columna(self)
 
         self.btn_play.Bind(wx.EVT_BUTTON, lambda e: self._toggle_play())
@@ -666,7 +657,6 @@ class ReproductorPanel(wx.Panel):
         self.sld_vol.Bind(wx.EVT_SLIDER, self._on_sld_vol)
         self.sld_vol.Bind(wx.EVT_KEY_DOWN, self._on_vol_key)
         self._video.Bind(wx.EVT_LEFT_DCLICK, lambda e: self.alternar_pantalla_completa())
-        self.btn_toggle_botones.Bind(wx.EVT_BUTTON, lambda e: self.alternar_botones())
         self.Bind(wx.EVT_SIZE, self._on_resize)
 
         self._timer = wx.Timer(self)
@@ -741,9 +731,6 @@ class ReproductorPanel(wx.Panel):
 
     # ── Botones ocultables (interruptor / menú) ───────────────────────────────
 
-    def _etiqueta_toggle(self) -> str:
-        return acomodo_principal.etiqueta_alternador(self._botones_visibles)
-
     def botones_visibles(self) -> bool:
         return self._botones_visibles
 
@@ -763,10 +750,13 @@ class ReproductorPanel(wx.Panel):
         anunciar(_("Botones del reproductor visibles") if self._botones_visibles
                  else _("Botones del reproductor ocultos"))
 
+    def alternar_video(self) -> None:
+        reproductor_alternadores.alternar_video(self)
+
     def set_solo_audio(self, solo_audio: bool) -> None:
         """Fija si el próximo medio se arma sin vídeo. No corta ni recarga lo
         que ya está sonando: vale desde la próxima vez que se arma el medio."""
-        self._solo_audio = bool(solo_audio)
+        reproductor_alternadores.fijar_solo_audio(self, solo_audio)
 
     def set_video(self, video_id: str, autoplay: bool = True) -> None:
         self._video_id = video_id or ""
@@ -1089,6 +1079,9 @@ class ReproductorPanel(wx.Panel):
         se lee la ventana HLS.
         """
         relevo_gen = self._estado_relevo.nueva_generacion()
+        # El VOD por relevo rearmado arranca en la posición que traía.
+        if inicio_ms == 0 and self._estado_relevo.vod_por_relevo:
+            inicio_ms = getattr(self, "_inicio_rearme_ms", None) or 0
         gen = self._gen
         video_id_actual = self._video_id
         # Mientras el relevo se prepara la carga sigue en curso: sin esto,
