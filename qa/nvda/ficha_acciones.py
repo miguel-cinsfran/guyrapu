@@ -13,6 +13,8 @@ from __future__ import annotations
 def _filas_de_menu(menu):
     filas = []
     for item in menu.GetMenuItems():
+        if item.IsSeparator():
+            continue
         fila = {
             "etiqueta": item.GetItemLabel(),
             "encendida": bool(item.IsEnabled()),

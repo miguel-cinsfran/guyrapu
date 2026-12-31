@@ -71,9 +71,9 @@ class TestAcciones(_ConDialogo):
         ])
         pieza.fijar([])
         wx.SafeYield()
-        ficha_vacia = self._ficha()
-        self.assertIn("encendida=False", self._lineas_de_accion(ficha_vacia)[0])
-        self.assertIn("encendida=True", self._lineas_de_accion(ficha_vacia)[1])
+        self.assertEqual(self._lineas_de_accion(self._ficha()), [
+            "accion etiqueta='&Nuevo' encendida=True",
+        ])
 
     def test_cambiar_la_etiqueta_de_una_accion_cambia_la_ficha(self):
         pieza = self._armar((
