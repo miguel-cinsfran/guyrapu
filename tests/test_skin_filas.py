@@ -260,6 +260,29 @@ class TestFilasChat(_Base):
         centro = (caja[1] + caja[3]) / 2
         self.assertLess(abs(centro - alto / 2), 6)
 
+    def test_detalle_entra_dice_si_el_mensaje_entra_entero(self):
+        dialogo, _panel, lista = self._dialogo_lista(
+            ["Ana: hola, 12:00"],
+            lambda indice: Fila("Ana", "hola", "12:00"))
+        self._vestir(dialogo)
+        dc = wx.ClientDC(lista)
+        try:
+            tamano = lista.GetClientSize()
+            self.assertTrue(filas.detalle_entra(
+                lista, dc, Fila("Ana", "hola", "12:00"), tamano))
+            self.assertFalse(filas.detalle_entra(
+                lista, dc, Fila("Ana", "hola " * 200, "12:00"), tamano))
+            self.assertFalse(filas.detalle_entra(
+                lista, dc, Fila("Ana", "hola " * 20, "12:00"), tamano,
+                lista.FromDIP(80)))
+        finally:
+            del dc
+        with mock.patch.object(
+                filas, "detalle_entra",
+                wraps=filas.detalle_entra) as entra:
+            _capturar(lista)
+        self.assertTrue(entra.called)
+
     def test_p6_cambiar_la_letra_rehace_el_alto_de_la_fila(self):
         dialogo, panel, lista = self._dialogo_lista(
             ["Ana: hola, 12:00"],

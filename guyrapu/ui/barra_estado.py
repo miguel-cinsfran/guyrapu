@@ -43,9 +43,11 @@ def textos_barra_estado(conectado, titulo, silenciada, voz, velocidad,
     """Los cuatro textos de la barra, sin tocar la ventana ni leer nada."""
     sin_tts = _(" [lectura silenciada]") if silenciada else ""
     if conectado and titulo:
+        if len(titulo) > 35:
+            titulo = titulo[:32] + "..."
         # Traductores: {titulo} es el vídeo; {sin_tts} avisa si la lectura está silenciada.
         estado = _("Conectado: {titulo}{sin_tts}").format(
-            titulo=titulo[:35], sin_tts=sin_tts)
+            titulo=titulo, sin_tts=sin_tts)
     elif conectado:
         # Traductores: {sin_tts} avisa si la lectura está silenciada.
         estado = _("Conectado{sin_tts}").format(sin_tts=sin_tts)

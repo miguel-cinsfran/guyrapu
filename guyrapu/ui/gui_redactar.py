@@ -9,7 +9,7 @@ import wx
 from guyrapu.capture import destino_chat, redaccion
 from guyrapu.core import plataformas
 from guyrapu.core.idioma import _
-from guyrapu.ui import boton_motivo, formulario, paleta
+from guyrapu.ui import boton_motivo, formulario, paleta, texto_a_medida
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.desplegable import crear, llenar
 
@@ -64,8 +64,11 @@ class PanelRedactar(wx.Panel):
             self, label=etiqueta, name="EtiquetaRedaccion")
         self.texto = wx.TextCtrl(
             self, style=wx.TE_MULTILINE, name=_("Mensaje para el chat"))
-        self.texto.SetMinSize((-1, (4 if en_dialogo else 2)
-                               * self.texto.GetCharHeight() + 12))
+        if en_dialogo:
+            self.texto.SetMinSize((-1, 4 * self.texto.GetCharHeight() + 12))
+        else:
+            self.texto._al_cambiar_alto = self._al_cambiar_alto
+            texto_a_medida.a_medida(self.texto, 1, 3)
         nombre_accesible(self.texto, _("Mensaje para el chat"))
         # Traductores: botón para enviar el mensaje.
         self.boton = wx.Button(
@@ -89,7 +92,7 @@ class PanelRedactar(wx.Panel):
         fila = wx.BoxSizer(wx.HORIZONTAL)
         fila.Add(self.etiqueta, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         fila.Add(self.texto, 1, wx.EXPAND | wx.RIGHT, 6)
-        fila.Add(self.boton, 0, wx.ALIGN_CENTER_VERTICAL)
+        fila.Add(self.boton, 0, wx.ALIGN_BOTTOM)
         vs.Add(fila, 1, wx.EXPAND)
         return vs
 
@@ -261,6 +264,41 @@ class PanelRedactar(wx.Panel):
             self._refrescar_envio()
         self._avisar_preparar()
 
+    def _al_cambiar_alto(self, alto):
+        anterior = getattr(self, "_alto_caja", None)
+        self._alto_caja = alto
+        self.InvalidateBestSize()
+        padre = self.GetParent()
+        if padre is not None:
+            padre.Layout()
+        if anterior is None or alto <= anterior:
+            return
+        lista = self._lista_de_arriba()
+        if lista is None:
+            return
+        filas = lista.GetCount()
+        por_pagina = lista.GetCountPerPage()
+        if not filas or por_pagina <= 0:
+            return
+        perdidas = max(1, round((alto - anterior) / self._alto_fila(lista)))
+        if lista.GetTopItem() + por_pagina + perdidas >= filas:
+            lista.EnsureVisible(filas - 1)
+
+    def _lista_de_arriba(self):
+        padre = self.GetParent()
+        if padre is None:
+            return None
+        for hijo in padre.GetChildren():
+            if isinstance(hijo, wx.ListBox):
+                return hijo
+        return None
+
+    @staticmethod
+    def _alto_fila(lista):
+        from guyrapu.ui.skin import listas
+        alto = listas._enviar(lista, 0x1A1, 0, None)
+        return alto if alto > 0 else max(1, lista.GetCharHeight())
+
     def _on_char_hook(self, event) -> None:
         if (event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER)
                 and not event.ShiftDown()):
@@ -283,7 +321,7 @@ class PanelRedactar(wx.Panel):
         self._al_enviar(texto)
         self._destino.terminar_proximo()
         self._refrescar_envio()
-        self.texto.Clear()
+        self.texto.SetValue("")
         self._poner_guardado()
         self.enfocar()
 

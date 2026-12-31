@@ -20,28 +20,33 @@ AIRE = 4
 ALTO_DE_UNO = 36
 
 
-def renglones(texto: str, ancho: int, medir) -> int:
-    """Cuántos renglones ocupa `texto` en un ancho de píxeles.
+def partir_en_renglones(texto: str, ancho: int, medir) -> list[str]:
+    """Parte `texto` en renglones para un ancho de píxeles.
 
     Respeta los saltos de línea y corta por letras una palabra más ancha
     que el cuadro.
     """
     if not texto:
-        return 1
+        return [""]
     normalizado = texto.replace("\r\n", "\n").replace("\r", "\n")
-    total = 0
+    lineas = []
     for parrafo in normalizado.split("\n"):
-        total += _renglones_parrafo(parrafo, ancho, medir)
-    return max(1, total)
+        lineas.extend(_renglones_parrafo(parrafo, ancho, medir))
+    return lineas or [""]
 
 
-def _renglones_parrafo(parrafo: str, ancho: int, medir) -> int:
+def renglones(texto: str, ancho: int, medir) -> int:
+    """Cuántos renglones ocupa `texto` en un ancho de píxeles."""
+    return max(1, len(partir_en_renglones(texto, ancho, medir)))
+
+
+def _renglones_parrafo(parrafo: str, ancho: int, medir) -> list[str]:
     palabras = parrafo.split()
     if not palabras:
-        return 1
+        return [""]
     if ancho <= 0:
-        return len(palabras)
-    lineas = 0
+        return palabras
+    lineas = []
     actual = ""
     for palabra in palabras:
         if not actual:
@@ -49,21 +54,22 @@ def _renglones_parrafo(parrafo: str, ancho: int, medir) -> int:
                 actual = palabra
                 continue
             trozos = _cortar(palabra, ancho, medir)
-            lineas += len(trozos) - 1
+            lineas.extend(trozos[:-1])
             actual = trozos[-1]
             continue
         candidato = actual + " " + palabra
         if medir(candidato) <= ancho:
             actual = candidato
             continue
-        lineas += 1
+        lineas.append(actual)
         if medir(palabra) <= ancho:
             actual = palabra
         else:
             trozos = _cortar(palabra, ancho, medir)
-            lineas += len(trozos) - 1
+            lineas.extend(trozos[:-1])
             actual = trozos[-1]
-    return lineas + 1
+    lineas.append(actual)
+    return lineas
 
 
 def _cortar(palabra: str, ancho: int, medir) -> list[str]:

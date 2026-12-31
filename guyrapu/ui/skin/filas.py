@@ -208,15 +208,30 @@ def _primera(w, dc, gc, fila, x, fin, y, linea, tinta, indice) -> None:
                  wx.ALIGN_CENTER_VERTICAL)
 
 
+def _ancho_detalle(w, tamano, fin=None) -> int:
+    return max(1, (tamano.x - w.FromDIP(26)) if fin is None
+               else fin - w.FromDIP(14))
+
+
+def detalle_entra(w, dc, fila, tamano, fin=None) -> bool:
+    """Si el detalle de la fila entra entero en el ancho del dibujo."""
+    if not fila.detalle:
+        return True
+    dc.SetFont(_fuente(w, 0))
+    return dc.GetTextExtent(fila.detalle).x <= _ancho_detalle(w, tamano, fin)
+
+
 def _detalle(w, dc, fila, y, linea, tamano, fin=None) -> None:
     if not fila.detalle:
         return
     dc.SetFont(_fuente(w, 0))
     dc.SetTextForeground(_T.text)
-    ancho = max(1, (tamano.x - w.FromDIP(26)) if fin is None
-                else fin - w.FromDIP(14))
-    texto = wx.Control.Ellipsize(
-        fila.detalle, dc, wx.ELLIPSIZE_END, ancho)
+    ancho = _ancho_detalle(w, tamano, fin)
+    if detalle_entra(w, dc, fila, tamano, fin):
+        texto = fila.detalle
+    else:
+        texto = wx.Control.Ellipsize(
+            fila.detalle, dc, wx.ELLIPSIZE_END, ancho)
     dc.DrawLabel(texto, wx.Rect(w.FromDIP(14), y, ancho, linea),
                  wx.ALIGN_CENTER_VERTICAL)
 

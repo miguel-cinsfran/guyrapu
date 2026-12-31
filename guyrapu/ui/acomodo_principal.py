@@ -198,20 +198,31 @@ class Acomodo:
                 self._caja.SetMinSize((self._d(ANCHO_RECIENTES), -1))
 
     def _en_fila(self):
+        texto = getattr(self._frame, "_texto_tipo", "") or self._ayuda.GetLabel()
+        texto_partido.partir(self._ayuda, texto, self.ancho_texto())
+        if not self._conectado:
+            return
         self.bloque.SetMinSize((-1, -1))
+        tipo = max(self._ayuda.GetMinSize().width, self._ayuda.GetTextExtent(texto).width)
+        disponible = self.ancho_texto() - self._rotulo.GetBestSize().width - tipo - 2 * self._d(8)
+        derecha = bool(texto) and disponible >= self._d(320)
+        if self._filas:
+            self._soltar()
         fila_titulo = wx.BoxSizer(wx.HORIZONTAL)
-        fila_titulo.Add(self._titulo, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT,
-                        self._d(8))
+        fila_titulo.Add(self._titulo, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, self._d(8))
         fila_titulo.Add(self._botones, 0, wx.ALIGN_CENTER_VERTICAL)
         fila_enlace = wx.BoxSizer(wx.HORIZONTAL)
-        fila_enlace.Add(self._rotulo, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT,
-                        self._d(8))
+        fila_enlace.Add(self._rotulo, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, self._d(8))
         fila_enlace.Add(self._campo, 1, wx.ALIGN_CENTER_VERTICAL)
         self._filas = [fila_titulo, fila_enlace]
         self.bloque.AddSpacer(self._d(12))
         self.bloque.Add(fila_titulo, 0, wx.EXPAND | wx.BOTTOM, self._d(4))
         self.bloque.Add(fila_enlace, 0, wx.EXPAND)
-        self.bloque.Add(self._ayuda, 0, wx.EXPAND | wx.TOP, self._d(4))
+        if derecha:
+            fila_enlace.Add(self._ayuda, 0,
+                            wx.ALIGN_CENTER_VERTICAL | wx.LEFT, self._d(8))
+        else:
+            self.bloque.Add(self._ayuda, 0, wx.EXPAND | wx.TOP, self._d(4))
 
     def _centrado(self):
         self.bloque.SetMinSize((self._d(ANCHO_BLOQUE), -1))

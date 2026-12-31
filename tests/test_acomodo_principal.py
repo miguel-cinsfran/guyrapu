@@ -16,7 +16,8 @@ from unittest import mock
 import wx
 
 from guyrapu.player import reproductor
-from guyrapu.ui import acomodo_principal, gui, recientes_inicio, tema
+from guyrapu.ui import (
+    acomodo_principal, gui, gui_construccion, recientes_inicio, tema)
 from guyrapu.ui.skin import letra
 from guyrapu.ui.tema import _T
 from tests.rutas_temporales import redirigir_rutas
@@ -172,8 +173,11 @@ class TestAcomodoPrincipal(unittest.TestCase):
         self.assertLess(rotulo.x + rotulo.width, campo.x)
         self.assertGreater(campo.y,
                            frame._titulo_enlace.GetPosition().y)
-        self.assertGreater(frame.lbl_tipo.GetPosition().y,
-                           campo.y + campo.height)
+        tipo = frame.lbl_tipo.GetRect()
+        self.assertGreaterEqual(campo.width, frame.FromDIP(320))
+        self.assertGreater(tipo.x, campo.x + campo.width)
+        self.assertAlmostEqual(
+            tipo.y + tipo.height / 2, campo.y + campo.height / 2, delta=2)
         self.assertIs(frame.nb.GetContainingSizer(),
                       frame._rep_panel.GetContainingSizer())
         self.assertLess(frame.nb.GetPosition().x,
@@ -229,8 +233,13 @@ class TestAcomodoPrincipal(unittest.TestCase):
                                      campo.x)
                 self.assertLessEqual(campo.x + campo.width,
                                      panel.GetClientSize().width)
-                self.assertGreater(frame.lbl_tipo.GetPosition().y,
-                                   campo.y + campo.height)
+                tipo = frame.lbl_tipo.GetRect()
+                if abs((tipo.y + tipo.height / 2)
+                       - (campo.y + campo.height / 2)) <= 2:
+                    self.assertGreater(tipo.x, campo.x + campo.width)
+                    self.assertGreaterEqual(campo.width, frame.FromDIP(320))
+                else:
+                    self.assertGreater(tipo.y, campo.y + campo.height)
             with self.subTest(ancho=ancho, estado="desconectado"):
                 self._desconectar(frame)
                 self.assertTrue(titulo.IsShown())
@@ -478,6 +487,91 @@ class TestAcomodoPrincipal(unittest.TestCase):
         self.assertTrue(getattr(frame.txt_url, "_medido", False))
         self.assertTrue(getattr(frame.btn_conectar, "_vestido", False))
         self.assertEqual(frame.GetBackgroundColour(), _T.bg)
+
+    def test_p1_en_tamano_de_fabrica_con_directo_se_ven_seis_mensajes(self):
+        frame = self._ventana()
+        frame.SetMaxSize((2000, 1000))
+        self._conectar(frame)
+        frame.SetSize((gui.ANCHO_DEFECTO, gui.ALTO_DEFECTO))
+        gui.wx.Yield()
+        frame.Layout()
+        gui.wx.Yield()
+        gui_construccion.fijar_tipo(frame, "Directo: leyendo el chat.")
+        gui.wx.Yield()
+        for numero in range(12):
+            frame.lb_chat.Append(f"Autor {numero}: mensaje de prueba")
+        gui.wx.Yield()
+        self.assertGreaterEqual(frame.lb_chat.GetCountPerPage(), 6)
+
+    def test_p2_el_tipo_va_a_la_derecha_o_debajo_segun_el_campo(self):
+        frame = self._ventana()
+        frame.SetMaxSize((2000, 1000))
+        frame.SetSize((1366, 700))
+        gui.wx.Yield()
+        self._conectar(frame)
+        gui_construccion.fijar_tipo(frame, "Directo de YouTube")
+        gui.wx.Yield()
+        campo = rect_visible(frame.txt_url)
+        tipo = frame.lbl_tipo.GetRect()
+        self.assertGreaterEqual(campo.width, frame.FromDIP(320))
+        self.assertGreater(tipo.x, campo.x + campo.width)
+        self.assertAlmostEqual(
+            tipo.y + tipo.height / 2, campo.y + campo.height / 2, delta=2)
+        largo = ("Directo de TikTok de @rolon_100: leyendo el chat con "
+                 "mensajes muy largos que no entran en la fila.")
+        gui_construccion.fijar_tipo(frame, largo)
+        gui.wx.Yield()
+        campo = rect_visible(frame.txt_url)
+        self.assertGreater(frame.lbl_tipo.GetPosition().y,
+                           campo.y + campo.height)
+        medio = "Directo de TikTok de @rolon_100: leyendo el chat"
+        gui_construccion.fijar_tipo(frame, medio)
+        gui.wx.Yield()
+        campo = rect_visible(frame.txt_url)
+        tipo = frame.lbl_tipo.GetRect()
+        self.assertGreaterEqual(campo.width, frame.FromDIP(320))
+        self.assertGreater(tipo.x, campo.x + campo.width)
+        frame.SetSize((860, 700))
+        gui.wx.Yield()
+        campo = rect_visible(frame.txt_url)
+        self.assertGreater(frame.lbl_tipo.GetPosition().y,
+                           campo.y + campo.height)
+        frame.SetSize((1366, 700))
+        gui.wx.Yield()
+        campo = rect_visible(frame.txt_url)
+        tipo = frame.lbl_tipo.GetRect()
+        self.assertGreaterEqual(campo.width, frame.FromDIP(320))
+        self.assertGreater(tipo.x, campo.x + campo.width)
+        self.assertAlmostEqual(
+            tipo.y + tipo.height / 2, campo.y + campo.height / 2, delta=2)
+
+    @staticmethod
+    def _tiene_color(bitmap, color):
+        imagen = bitmap.ConvertToImage()
+        buscado = (color.Red(), color.Green(), color.Blue())
+        for y in range(imagen.GetHeight()):
+            for x in range(imagen.GetWidth()):
+                if (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                        imagen.GetBlue(x, y)) == buscado:
+                    return True
+        return False
+
+    def test_p5_reproducir_principal_estado_dim_y_iconos_claros(self):
+        if tema.ALTO_CONTRASTE:
+            self.skipTest("con alto contraste dibuja Windows")
+        frame = self._ventana()
+        panel = frame._rep_panel
+        self.assertEqual(panel.btn_play.GetBackgroundColour(), _T.primary)
+        self.assertEqual(panel.btn_play.GetForegroundColour(), _T.primary_t)
+        self.assertEqual(panel.lbl_estado.GetForegroundColour(), _T.dim)
+        self.assertTrue(self._tiene_color(panel._ic_play, _T.primary_t))
+        self.assertTrue(self._tiene_color(panel._ic_pause, _T.primary_t))
+        for boton in (panel.btn_retro, panel.btn_avanz, panel.btn_stop,
+                      panel.btn_mute, panel.btn_fs):
+            self.assertEqual(boton.GetBackgroundColour(), _T.btn)
+        panel._mostrar_pausa(True)
+        self.assertTrue(
+            self._tiene_color(panel.btn_play.GetBitmap(), _T.primary_t))
 
 
 if __name__ == "__main__":

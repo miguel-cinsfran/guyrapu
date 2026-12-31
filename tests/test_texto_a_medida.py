@@ -72,6 +72,18 @@ class TestRenglones(unittest.TestCase):
             texto_a_medida.renglones("uno abcdefghijklmnopqrst", 100, medir),
             3)
 
+    def test_partir_en_renglones_devuelve_los_renglones_que_cuenta(self):
+        medir = lambda texto: len(texto) * 10
+        lineas = texto_a_medida.partir_en_renglones(
+            "uno dos tres\nabcdefghijklmnopqrstuvwxyz", 100, medir)
+        self.assertEqual(
+            lineas, ["uno dos", "tres", "abcdefghij", "klmnopqrst",
+                     "uvwxyz"])
+        self.assertEqual(len(lineas),
+                         texto_a_medida.renglones(
+                             "uno dos tres\nabcdefghijklmnopqrstuvwxyz",
+                             100, medir))
+
 
 class BaseCampo(unittest.TestCase):
 

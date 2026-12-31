@@ -71,6 +71,22 @@ class TestTextosBarraEstado(unittest.TestCase):
         self.assertEqual(textos[1], "Voz: —, velocidad —, volumen — %")
         self.assertEqual(textos[2], "Cola: —, leídos: —")
 
+    def test_p6_titulo_cortado_termina_en_puntos_suspensivos(self):
+        de_35 = "a" * 35
+        textos = textos_barra_estado(
+            conectado=True, titulo=de_35, silenciada=False, voz="Sabina",
+            velocidad=4, volumen=100, cola=0, leidos=0,
+            superchats="", mostrar_superchats=True)
+        self.assertEqual(textos[0], f"Conectado: {de_35}")
+        self.assertNotIn("...", textos[0])
+        de_36 = "b" * 36
+        textos = textos_barra_estado(
+            conectado=True, titulo=de_36, silenciada=False, voz="Sabina",
+            velocidad=4, volumen=100, cola=0, leidos=0,
+            superchats="", mostrar_superchats=True)
+        self.assertEqual(textos[0], "Conectado: " + "b" * 32 + "...")
+        self.assertTrue(textos[0].endswith("..."))
+
 
 if __name__ == "__main__":
     unittest.main()

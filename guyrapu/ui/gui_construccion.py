@@ -16,13 +16,12 @@ from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
 from guyrapu.ui import acomodo_principal
 from guyrapu.ui import comando_directo
-from guyrapu.ui import gui_cierre
+from guyrapu.ui import globo_de_fila, gui_cierre
 from guyrapu.ui import icono_app
 from guyrapu.ui import paleta
 from guyrapu.ui import recientes_inicio as recientes
 from guyrapu.ui import riel
 from guyrapu.ui import tema
-from guyrapu.ui import texto_partido
 from guyrapu.ui.accesibilidad import (
     enlazar_anuncio_de_pestana, nombre_accesible)
 from guyrapu.ui.barra_estado import anchos_barra_estado
@@ -197,6 +196,7 @@ def construir_pagina_chat(frame, parent) -> wx.Panel:
     frame._chat_acciones.lb_chat = frame.lb_chat
     frame._chat_acciones.chat_vivo = frame.chat_vivo
     frame._boton_chat = frame._chat_acciones.poner_boton()
+    frame._globo_chat = globo_de_fila.GloboDeFila(frame.lb_chat)
     poner_linea_vacia(frame.lb_chat, frame._conectado)
     vs.Add(frame.lb_chat, 1, wx.EXPAND | wx.ALL, 8)
 
@@ -339,16 +339,13 @@ def _alto_fila_lista(lista) -> int:
 
 
 def ajustar_ancho_tipo(frame) -> None:
-    """Parte lbl_tipo al ancho actual."""
+    """Acomoda lbl_tipo junto al enlace o debajo, partido al ancho actual."""
     if not hasattr(frame, "lbl_tipo"):
         return
     try:
         acomodo = getattr(frame, "_acomodo", None)
         if acomodo is not None:
-            ancho = acomodo.ancho_texto()
-        else:
-            ancho = max(200, frame.lbl_tipo.GetParent().GetClientSize().Width - 20)
-        texto_partido.partir(frame.lbl_tipo, frame._texto_tipo, ancho)
+            acomodo._en_fila()
     except Exception as error:
         logger.debug("no se pudo ajustar el ancho del tipo de directo: %s", error)
 

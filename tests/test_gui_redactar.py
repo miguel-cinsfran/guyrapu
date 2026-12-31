@@ -377,22 +377,105 @@ class TestEnviarAVariasRedes(unittest.TestCase):
         wx.SafeYield()
         self.assertGreater(len(llamadas), antes)
 
-    def test_p4_la_caja_principal_tiene_dos_renglones_y_enviar_va_centrado(self):
+    def test_p3_la_caja_principal_mide_un_renglon_y_enviar_va_al_ultimo(self):
         lista, panel = self._armar((plataformas.YOUTUBE,))
         pag = panel.GetParent()
         pag.SetSize(self.frame.GetClientSize())
         pag.Layout()
         wx.SafeYield()
-        alto = panel.texto.GetCharHeight()
-        self.assertEqual(panel.texto.GetMinSize().height, 2 * alto + 12)
-        self.assertGreaterEqual(panel.texto.GetSize().height, 2 * alto + 12)
-        texto = panel.texto.GetRect()
+        texto = rect_visible(panel.texto)
+        self.assertEqual(texto.height, panel.texto.FromDIP(36))
         boton = panel.boton.GetRect()
         self.assertLessEqual(
-            abs((boton.y + boton.height / 2)
-                - (texto.y + texto.height / 2)), 1)
+            abs((boton.y + boton.height) - (texto.y + texto.height)), 2)
         self.assertEqual(lista.GetSize().height,
                          pag.GetClientSize().height - panel.GetSize().height)
+
+    def test_p3_la_caja_crece_hasta_tres_renglones_y_vuelve_a_uno_al_enviar(
+            self):
+        _lista, panel = self._armar((plataformas.YOUTUBE,))
+        pag = panel.GetParent()
+        pag.SetSize(self.frame.GetClientSize())
+        pag.Layout()
+        wx.SafeYield()
+        uno = panel.texto.FromDIP(36)
+        linea = panel.texto.GetCharHeight()
+        dos = 2 * linea + panel.texto.FromDIP(4)
+        tres = 3 * linea + panel.texto.FromDIP(4)
+        self.assertEqual(panel.texto.GetSize().height, uno)
+        for texto, esperado in (("uno", uno), ("uno\ndos", dos),
+                                ("uno\ndos\ntres", tres),
+                                ("1\n2\n3\n4\n5\n6", tres)):
+            with self.subTest(texto=texto):
+                panel.texto.SetValue(texto)
+                wx.SafeYield()
+                self.assertEqual(panel.texto.GetSize().height, esperado)
+        panel.texto.SetValue("mensaje")
+        wx.SafeYield()
+        panel._on_enviar(None)
+        wx.SafeYield()
+        self.assertEqual(self._enviado, ["mensaje"])
+        self.assertEqual(panel.texto.GetValue(), "")
+        self.assertEqual(panel.texto.GetSize().height, uno)
+
+    def test_p3_al_crecer_la_caja_la_lista_sigue_en_el_ultimo_mensaje(self):
+        from guyrapu.ui.skin import listas
+        lista, panel = self._armar((plataformas.YOUTUBE,))
+        pag = panel.GetParent()
+        pag.SetSize(self.frame.GetClientSize())
+        pag.Layout()
+        wx.SafeYield()
+        for numero in range(100):
+            lista.Append(f"Autor {numero}: mensaje")
+        wx.SafeYield()
+        lista.EnsureVisible(lista.GetCount() - 1)
+        wx.SafeYield()
+        ultimo = lista.GetCount() - 1
+        cliente = lista.GetClientSize()
+        rect = listas._rect_fila(lista, ultimo)
+        self.assertGreaterEqual(rect.top, 0)
+        self.assertLessEqual(rect.bottom, cliente.height)
+        alto_lista = lista.GetSize().height
+        antes = lista.GetTopItem()
+        panel.texto.SetValue("uno\ndos\ntres")
+        wx.SafeYield()
+        cliente = lista.GetClientSize()
+        rect = listas._rect_fila(lista, ultimo)
+        self.assertGreaterEqual(rect.top, 0)
+        self.assertLessEqual(rect.bottom, cliente.height)
+        self.assertLess(lista.GetSize().height, alto_lista)
+        self.assertGreater(lista.GetTopItem(), antes)
+        panel.texto.SetValue("")
+        wx.SafeYield()
+        lista.SetFirstItem(0)
+        wx.SafeYield()
+        self.assertEqual(lista.GetTopItem(), 0)
+        panel.texto.SetValue("uno\ndos\ntres")
+        wx.SafeYield()
+        self.assertEqual(lista.GetTopItem(), 0)
+
+    def test_p3_al_crecer_la_caja_no_mueve_foco_cursor_ni_anuncia(self):
+        _lista, panel = self._armar((plataformas.YOUTUBE,))
+        pag = panel.GetParent()
+        self.frame.SetSize((1200, 400))
+        pag.SetSize(self.frame.GetClientSize())
+        pag.Layout()
+        panel.texto.SetValue("palabra " * 12)
+        wx.SafeYield()
+        panel.texto.SetFocus()
+        panel.texto.SetInsertionPoint(5)
+        panel.texto.SetSelection(2, 8)
+        antes = (wx.Window.FindFocus(), panel.texto.GetInsertionPoint(),
+                 panel.texto.GetSelection())
+        with mock.patch.object(gui_redactar, "_anunciar") as anunciar:
+            self.frame.SetSize((400, 400))
+            pag.SetSize(self.frame.GetClientSize())
+            pag.Layout()
+            wx.SafeYield()
+        self.assertIs(wx.Window.FindFocus(), antes[0])
+        self.assertEqual(panel.texto.GetInsertionPoint(), antes[1])
+        self.assertEqual(panel.texto.GetSelection(), antes[2])
+        anunciar.assert_not_called()
 
     def test_p10_al_enfocar_el_cuadro_se_avisa_solo_una_vez(self):
         enfoques = []

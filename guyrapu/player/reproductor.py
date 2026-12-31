@@ -29,7 +29,7 @@ from guyrapu.player.busqueda_video import (
     evaluar_transporte, frase_desfase_directo, posicion_efectiva,
 )
 from guyrapu.ui import (acomodo_principal, formulario, iconos,
-                        reproductor_alternadores)
+                        reproductor_alternadores, tema)
 from guyrapu.core import diagnostico, info_youtube
 from guyrapu.core import paths
 from guyrapu.player import progreso
@@ -597,8 +597,8 @@ class ReproductorPanel(wx.Panel):
         nombre_accesible(self._video, _("Vídeo. Ctrl+F abre la pantalla completa."))
 
         # Transporte con iconos (nombre accesible + tooltip).
-        self._ic_play  = iconos.icono("play", _T.text)
-        self._ic_pause = iconos.icono("pause", _T.text)
+        self._ic_play  = iconos.icono("play", _T.primary_t)
+        self._ic_pause = iconos.icono("pause", _T.primary_t)
         self._ic_mute  = iconos.icono("mute", _T.text)
         self._ic_sound = iconos.icono("sound", _T.text)
         # Sin mnemónicos «&» en estos botones: chocaban entre sí (dos con la misma
@@ -606,6 +606,7 @@ class ReproductorPanel(wx.Panel):
         # atajos Ctrl+… y por Tab+Espacio.
         # Traductores: botones del reproductor.
         self.btn_play  = self._btn_icono(self._ic_play, _("Reproducir"), _("Reproducir o pausar"))
+        tema.boton_principal(self.btn_play)
         self.btn_retro = self._btn_icono(iconos.icono("retro", _T.text),
                                          _("Retroceder 1 min"), _("Retroceder 1 minuto"))
         self.btn_avanz = self._btn_icono(iconos.icono("avanz", _T.text),
@@ -642,7 +643,7 @@ class ReproductorPanel(wx.Panel):
         # Traductores: estado inicial, sin nada cargado.
         self.lbl_estado = wx.StaticText(self, label=_("Sin reproducir."), name="EstadoReproductor")
         self._texto_estado = _("Sin reproducir.")
-        self.lbl_estado.SetForegroundColour(_T.accent)
+        self.lbl_estado.SetForegroundColour(_T.dim)
         reproductor_alternadores.armar(self)
         acomodo_principal.armar_columna(self)
 
@@ -684,8 +685,7 @@ class ReproductorPanel(wx.Panel):
         # Icono + TEXTO: el texto es el nombre accesible que lee el lector (un
         # botón solo-icono lo leería como «botón»). El icono da el aire moderno.
         b = wx.Button(self, label=etiqueta, name=etiqueta.replace("&", ""))
-        b.SetBackgroundColour(_T.btn)
-        b.SetForegroundColour(_T.btn_t)
+        tema.boton_secundario(b)
         b.SetBitmap(bmp)
         b.SetBitmapMargins((4, 0))
         b.SetToolTip(tooltip)
