@@ -72,6 +72,22 @@ def ventanas_visibles() -> list[tuple[int, str, int]]:
     return encontradas
 
 
+def menus_emergentes() -> list[int]:
+    """Los menús emergentes nativos abiertos. No tienen título, así que
+    `ventanas_visibles` no los da."""
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    user32.FindWindowExW.argtypes = [
+        wintypes.HWND, wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR]
+    user32.FindWindowExW.restype = wintypes.HWND
+    encontrados: list[int] = []
+    handle = user32.FindWindowExW(None, None, "#32768", None)
+    while handle and handle not in encontrados:
+        if user32.IsWindowVisible(handle):
+            encontrados.append(handle)
+        handle = user32.FindWindowExW(None, handle, "#32768", None)
+    return encontrados
+
+
 def contenedor(handle: int):
     """Contenedor de UI Automation armado desde ese identificador de ventana.
 

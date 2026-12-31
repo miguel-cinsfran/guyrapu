@@ -162,5 +162,26 @@ class VentanaBloqueadaTest(unittest.TestCase):
             self.assertGreater(_segundos_del_recorrido_uia(), 2.0)
 
 
+class TestMenusEmergentes(unittest.TestCase):
+
+    def test_ve_un_menu_abierto_y_no_uno_escondido(self):
+        """Un menú de Windows no tiene título: la lista de ventanas no lo da."""
+        import ctypes
+        from ctypes import wintypes
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        user32.CreateWindowExW.restype = wintypes.HWND
+        user32.DestroyWindow.argtypes = [wintypes.HWND]
+        user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+        menu = user32.CreateWindowExW(
+            0, "#32768", None, 0x80000000, 0, 0, 1, 1, None, None, None, None)
+        self.assertTrue(menu)
+        self.addCleanup(user32.DestroyWindow, menu)
+        self.assertNotIn(menu, ventanas_escritorio.menus_emergentes())
+        user32.ShowWindow(menu, 4)
+        self.assertIn(menu, ventanas_escritorio.menus_emergentes())
+        self.assertNotIn(
+            menu, [v[0] for v in ventanas_escritorio.ventanas_visibles()])
+
+
 if __name__ == "__main__":
     unittest.main()

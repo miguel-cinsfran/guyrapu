@@ -7,7 +7,7 @@ from __future__ import annotations
 import time
 
 from banco_app import (
-    Aplicacion, DIRECTO_YOUTUBE, Resultado, _candidatas_uia,
+    Aplicacion, DIRECTO_YOUTUBE, Resultado,
     _cerrar_nativo, _textos_de, conectar_de_verdad, dialogo_nativo, subarbol,
 )
 from banco_auditoria import recorrer_tab, revisar_nombres
@@ -631,10 +631,10 @@ def escenario_menu_chat(app: Aplicacion, args, res: Resultado):
     lista = None
     while time.time() < limite:
         lista = lista_del_chat(app.arbol())
-        if lista and lista.get("items"):
+        if lista and "Ana" in str(lista.get("items")):
             break
         time.sleep(0.3)
-    if not lista or not lista.get("items"):
+    if not lista or "Ana" not in str(lista.get("items")):
         res.fallo("menu del chat: no llego ningun mensaje a la lista")
         return
 
@@ -676,30 +676,18 @@ def escenario_menu_chat(app: Aplicacion, args, res: Resultado):
 
 def _entradas_de_menu(segundos: float = 8.0) -> list:
     """Los textos de un menu emergente nativo, mirando desde fuera."""
-    try:
-        from pywinauto import Desktop
-    except ImportError:
-        return []
+    from ventanas_escritorio import contenedor, menus_emergentes
     limite = time.time() + segundos
     while time.time() < limite:
-        try:
-            for w in _candidatas_uia(Desktop):
-                try:
-                    if w.element_info.control_type != "Menu":
-                        continue
-                    textos = []
-                    for d in w.descendants():
-                        try:
-                            if d.element_info.control_type == "MenuItem":
-                                textos.append((d.element_info.name or "").strip())
-                        except Exception:
-                            continue
-                    if textos:
-                        return textos
-                except Exception:
-                    continue
-        except Exception:
-            pass
+        for handle in menus_emergentes():
+            try:
+                textos = [(d.element_info.name or "").strip()
+                          for d in contenedor(handle).descendants()
+                          if d.element_info.control_type == "MenuItem"]
+            except Exception:
+                continue
+            if textos:
+                return textos
         time.sleep(0.3)
     return []
 
