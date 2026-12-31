@@ -22,7 +22,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.ui import atajos_captura, ayuda_manual, confirmar, formulario
 from guyrapu.ui import entradas_preferencias
 from guyrapu.ui import gui_aplicar_preferencias
-from guyrapu.ui import preferencias_buscar
+from guyrapu.ui import preferencias_buscar, preferencias_ir_a
 from guyrapu.voice import sound_player as _snd
 from guyrapu.ui.gui import _T, _tc, nombre_accesible
 from guyrapu.ui.libro_perezoso import LibroPerezoso
@@ -337,12 +337,14 @@ _mostrar_atajo = atajos_captura.mostrar_atajo
 etiqueta_de_accion = atajos_captura.etiqueta_de_accion
 
 
-def abrir_preferencias(parent, config: dict, pagina=None, avisos=None) -> bool:
+def abrir_preferencias(parent, config: dict, pagina=None, avisos=None,
+                        entrada=None) -> bool:
     """Devuelve True si se guardaron cambios (para aplicarlos en caliente).
 
     Si `pagina` coincide con una pestaña (p. ej. "YouTube"), esa queda elegida;
     sin `pagina`, igual. Una lista en `avisos` suma sus avisos para que la
-    ventana principal los diga al recuperar el foco.
+    ventana principal los diga al recuperar el foco. Con `entrada`, el foco
+    queda en esa opción cuando el cuadro termina de abrirse.
     """
     idioma_previo = config.get("idioma")
     dlg = PreferenciasDialog(parent, config, perezosa=True)
@@ -356,6 +358,10 @@ def abrir_preferencias(parent, config: dict, pagina=None, avisos=None) -> bool:
                         break
             except Exception as exc:
                 logger.debug("abrir_preferencias: no se pudo elegir página: %s", exc)
+        if entrada is not None:
+            # El foco se mueve cuando el cuadro ya está abierto; si no, Windows
+            # lo pisa al mostrarlo.
+            wx.CallAfter(preferencias_ir_a.ir_a, dlg, entrada)
         res = dlg.ShowModal()
         if res == wx.ID_OK and avisos is not None:
             avisos.extend(dlg.avisos)

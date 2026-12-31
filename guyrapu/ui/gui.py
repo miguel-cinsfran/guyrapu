@@ -424,11 +424,11 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
     def url_invalida(self):
         gui_sesion.url_invalida(self)
 
-    def _on_preferencias(self, event):
+    def _on_preferencias(self, event, entrada=None):
         try:
             from guyrapu.ui.gui_preferencias import abrir_preferencias
-            avisos = []
-            acepto = abrir_preferencias(self, self._config, avisos=avisos)
+            avisos, extra = [], ({} if entrada is None else {"entrada": entrada})
+            acepto = abrir_preferencias(self, self._config, avisos=avisos, **extra)
             if acepto:
                 # El anuncio se difiere para que NVDA termine de decir el foco
                 # de la ventana principal antes de hablar, y sin interrumpir lo

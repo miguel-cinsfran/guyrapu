@@ -343,6 +343,7 @@ LEIDAS_FUERA = {
     ("ui", "asistente_paso"): "lo recuerda asistente_avance.leer (asistente_avance.py)",
     ("ui", "asistente_uso"): "lo recuerda asistente_avance.leer (asistente_avance.py)",
     ("ui", "asistente_camino"): "lo recuerda asistente_avance.leer (asistente_avance.py)",
+    ("ui", "buscar_recientes"): "lo lee y escribe busqueda_comandos (busqueda_comandos.py)",
 }
 
 # Pares sin control a propósito que solo migran configuraciones viejas.

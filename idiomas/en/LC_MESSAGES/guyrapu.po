@@ -23422,3 +23422,26 @@ msgstr ""
 "{opcion} is not available now. It depends on another option in this "
 "category."
 
+#. Traductores: sinónimos de búsqueda; cada línea trae un término y sus
+#. sinónimos separados por comas.
+#: guyrapu/core/busqueda_general.py
+msgid ""
+"silenciar: mutear, mute, callar\n"
+"transmitir: stream, streamear, emitir, vivo\n"
+"preferencias: ajustes, configuración, opciones\n"
+"micrófono: mic, micro\n"
+"descargas: bajar\n"
+"grabación: grabar, rec"
+msgstr ""
+"mute: silence, quiet\n"
+"stream: live, broadcast\n"
+"preferences: settings, options\n"
+"microphone: mic\n"
+"downloads: get, save\n"
+"recording: record, rec"
+
+#. Traductores: estado del elemento elegido de un grupo de opciones.
+#: guyrapu/ui/busqueda_comandos.py
+msgid "Elegido"
+msgstr "Selected"
+
