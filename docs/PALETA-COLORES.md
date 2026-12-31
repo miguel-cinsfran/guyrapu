@@ -66,10 +66,11 @@ Una prueba compara esta tabla con el código, así que un color cambiado en
 | `primary` | `#0B6E63` | `#5CCFC0` | Relleno del botón principal. Uno solo por ventana. |
 | `primary_t` | `#FFFFFF` | `#06211D` | Texto del botón principal. |
 | `edge` | `#CBD8D8` | `#2E3C3E` | Línea de adorno entre partes. Nunca es la única señal de algo. |
-| `edge_control` | `#74888B` | `#6F8587` | Borde de un campo o de una casilla. |
+| `edge_control` | `#74888B` | `#6F8587` | Borde de un campo o de una casilla, y barra de la fila elegida sin foco. |
 | `soft` | `#DDEFEC` | `#1F3B39` | La fila bajo el mouse. |
 | `off` | `#8A9896` | `#74888B` | Control apagado. |
-| `chosen` | `#CBE6E1` | `#224743` | Fila elegida, siempre con una barra de `accent` al costado. |
+| `chosen` | `#CBE6E1` | `#224743` | Fila elegida de la lista con foco, con una barra de `accent` al costado. |
+| `chosen_idle` | `#E3EAE9` | `#2A3536` | Fila elegida de una lista sin foco, con una barra de `edge_control` al costado. |
 | `tonal` | `#D6E9E6` | `#233B3A` | Botones que no son el principal. |
 | `tonal_on` | `#C2DFDA` | `#2C4B49` | Los mismos, bajo el mouse. |
 | `red_soft` | `#FBE7E4` | `#3E2524` | Botón de eliminar, con el texto en `red`. |
@@ -92,10 +93,12 @@ es la única señal de un control, 3:
 | `text` sobre `bg` | 15,04 | 15,25 |
 | `text` sobre `field` | 16,52 | 13,55 |
 | `text` sobre `chosen` | 12,54 | 8,85 |
+| `text` sobre `chosen_idle` | 13,54 | 10,92 |
 | `text` sobre `tonal_on` | 11,69 | 8,21 |
 | `dim` sobre `bg` | 5,86 | 8,37 |
 | `dim` sobre `field` | 6,44 | 7,43 |
 | `dim` sobre `chosen` | 4,89 | 4,85 |
+| `dim` sobre `chosen_idle` | 5,28 | 5,99 |
 | `accent` sobre `bg` | 5,58 | 9,37 |
 | `accent` sobre `field` | 6,13 | 8,32 |
 | `red` sobre `bg` | 5,99 | 8,00 |

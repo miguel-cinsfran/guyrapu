@@ -1146,7 +1146,8 @@ class PruebaDibujoVacio(unittest.TestCase):
         vacio.fijar(["Uno"])
         self.assertEqual(lista.GetSelection(), 0)
         self.assertFalse(lista.explica_vacio())
-        imagen = _capturar(lista)
+        with mock.patch.object(lista, "HasFocus", return_value=True):
+            imagen = _capturar(lista)
         self.assertTrue(_tiene_color(imagen, _T.chosen))
         self.assertTrue(_tiene_color(imagen, _T.accent))
 
@@ -1161,7 +1162,8 @@ class PruebaDibujoVacio(unittest.TestCase):
         vacio.fijar(["Uno"])
         self.assertEqual(tabla.GetFirstSelected(), 0)
         self.assertFalse(tabla.explica_vacio())
-        imagen = _capturar(tabla)
+        with mock.patch.object(tabla, "HasFocus", return_value=True):
+            imagen = _capturar(tabla)
         self.assertTrue(_tiene_color(imagen, _T.chosen))
         self.assertTrue(_tiene_color(imagen, _T.accent))
 

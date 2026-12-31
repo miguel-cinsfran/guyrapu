@@ -15,6 +15,12 @@ TEXTO_CHAT_SIN_SESION = N_(
 TEXTO_CHAT_SIN_CREDENCIALES = N_(
     "Falta la clave de API para saber si este directo permite escribir. "
     "Escríbela en Preferencias, categoría YouTube.")
+# Traductores: fila de la lista de comentarios sin vídeo conectado.
+TEXTO_SIN_VIDEO_COMENTARIOS = N_(
+    "No hay comentarios. Aquí aparecen los que el público deja debajo de "
+    "un vídeo de YouTube. Conecta un vídeo o un directo para verlos.")
+# Traductores: fila de la lista de comentarios mientras carga la primera página.
+TEXTO_CARGANDO_COMENTARIOS = N_("Cargando comentarios…")
 
 
 def causa_sin_chat(hay_credenciales, consulta_fallo, hay_video,
@@ -95,6 +101,21 @@ def motivo_lectura_comentarios(hay_librerias, hay_api_key, hay_video) -> str:
         # Traductores: motivo de botón desactivado para leer comentarios.
         return _("Conéctate a un vídeo para poder leer los comentarios")
     return ""
+
+
+def texto_lista_comentarios(hay_video, cargando) -> str:
+    """El texto de la fila vacía de Comentarios según su estado."""
+    if not hay_video:
+        return _(TEXTO_SIN_VIDEO_COMENTARIOS)
+    if cargando:
+        return _(TEXTO_CARGANDO_COMENTARIOS)
+    return _("No hay comentarios para mostrar.")
+
+
+def motivo_responder(hay_sesion, hay_librerias) -> str:
+    if hay_sesion and hay_librerias:
+        return ""
+    return _("Sin sesión de YouTube")
 
 
 def fila_comentario(c) -> str:

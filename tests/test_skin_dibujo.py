@@ -12,7 +12,8 @@ import wx
 from guyrapu.ui import acomodo_principal, boton_motivo, paleta, tema
 from guyrapu.ui.deslizador import deslizador_accesible, deslizador_banda
 from guyrapu.ui.skin import (
-    barras, filas, iconos_fila, letra, lienzo, paginas, tablas, vestir)
+    barras, filas, iconos_fila, letra, lienzo, listas as listas_skin,
+    paginas, tablas, vestir)
 from guyrapu.ui.skin.filas import Fila
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir
@@ -294,29 +295,22 @@ class TestPiezas(unittest.TestCase):
                              control, "_T.off")
             control.Enable(True)
             return
-        if isinstance(control, wx.CheckListBox):
-            self._exigir(_tiene_color(_capturar(control), _T.chosen),
-                         control, "_T.chosen")
-            self._exigir(_tiene_color(_capturar(control), _T.accent),
-                         control, "_T.accent")
+        if isinstance(control, (wx.CheckListBox, wx.ListBox, wx.ListCtrl)):
+            with mock.patch.object(control, "HasFocus", return_value=True):
+                imagen = _capturar(control)
+                self._exigir(_tiene_color(imagen, _T.chosen),
+                             control, "_T.chosen")
+                self._exigir(_tiene_color(imagen, _T.accent),
+                             control, "la barra de la fila elegida")
+            if not isinstance(control, wx.CheckListBox):
+                self._exigir(_tiene_color(imagen, _T.field) or
+                             _tiene_color(imagen, _T.bg),
+                             control, "_T.field o _T.bg")
             control.Enable(False)
             self._exigir(_tiene_color(_capturar(control), _T.off) or
-                         _tiene_color(_capturar(control), _T.edge),
-                         control, "_T.off o _T.edge")
-            control.Enable(True)
-            return
-        if isinstance(control, (wx.ListBox, wx.ListCtrl)):
-            self._exigir(_tiene_color(_capturar(control), _T.chosen),
-                         control, "_T.chosen")
-            self._exigir(_tiene_color(_capturar(control), _T.accent),
-                         control, "la barra de la fila elegida")
-            self._exigir(_tiene_color(_capturar(control), _T.field) or
-                         _tiene_color(_capturar(control), _T.bg),
-                         control, "_T.field o _T.bg")
-            control.Enable(False)
-            self._exigir(_tiene_color(_capturar(control), _T.off) or
-                         _tiene_color(_capturar(control), _T.edge),
-                         control, "_T.off o _T.edge")
+                         _tiene_color(_capturar(control), _T.edge) or
+                         _tiene_color(_capturar(control), _T.edge_control),
+                         control, "_T.off, _T.edge o _T.edge_control")
             control.Enable(True)
             return
         if isinstance(control, (wx.Choice, wx.ComboBox)):
@@ -549,14 +543,162 @@ class TestComportamientos(unittest.TestCase):
         wx.Yield()
         return controles
 
-    def test_la_fila_elegida_lleva_su_barra_sin_el_foco(self):
+    def test_p1_la_fila_elegida_lleva_su_barra_en_gris_sin_el_foco(self):
         lista, _otro = self._con_dos_controles(lambda panel: (
             wx.ListBox(panel, choices=["Una", "Dos"]), wx.Button(panel)))
         lista.SetSelection(1)
         with mock.patch.object(lista, "HasFocus", return_value=False):
-            self.assertTrue(_tiene_color(_capturar(lista), _T.accent))
+            imagen = _capturar(lista)
+            self.assertTrue(_tiene_color(imagen, _T.chosen_idle))
+            self.assertTrue(_tiene_color(imagen, _T.edge_control))
+            self.assertFalse(_tiene_color(imagen, _T.chosen))
+            self.assertFalse(_tiene_color(imagen, _T.accent))
             lista.SetSelection(wx.NOT_FOUND)
-            self.assertFalse(_tiene_color(_capturar(lista), _T.accent))
+            imagen = _capturar(lista)
+            self.assertFalse(_tiene_color(imagen, _T.chosen_idle))
+            self.assertFalse(_tiene_color(imagen, _T.accent))
+        with mock.patch.object(lista, "HasFocus", return_value=True):
+            lista.SetSelection(1)
+            imagen = _capturar(lista)
+            self.assertTrue(_tiene_color(imagen, _T.chosen))
+            self.assertTrue(_tiene_color(imagen, _T.accent))
+            self.assertFalse(_tiene_color(imagen, _T.chosen_idle))
+
+    def _dos_controles_de(self, dialogo, panel, tipo):
+        if tipo == wx.ListBox:
+            controles = [
+                wx.ListBox(panel, choices=["Una", "Dos"])
+                for _ in range(2)]
+            for control in controles:
+                control.SetSelection(1)
+            return controles
+        if tipo == wx.CheckListBox:
+            controles = [
+                wx.CheckListBox(panel, choices=["Una", "Dos"])
+                for _ in range(2)]
+            for control in controles:
+                control.SetSelection(1)
+            return controles
+        controles = [
+            wx.ListCtrl(panel, style=wx.LC_REPORT) for _ in range(2)]
+        for control in controles:
+            control.InsertColumn(0, "Columna")
+            control.InsertItem(0, "Una")
+            control.InsertItem(1, "Dos")
+            control.SetItemState(1, wx.LIST_STATE_SELECTED,
+                                 wx.LIST_STATE_SELECTED)
+        return controles
+
+    def _elegida(self, control, tipo):
+        if tipo is wx.ListCtrl:
+            return control.GetFirstSelected()
+        return control.GetSelection()
+
+    def test_p1_p2_el_foco_cambia_la_elegida_en_listas_tablas_y_casillas(self):
+        self.addCleanup(tema.usar_paleta, False)
+        for oscura in (False, True):
+            tema.usar_paleta(oscura)
+            for tipo in (wx.ListBox, wx.ListCtrl, wx.CheckListBox):
+                with self.subTest(oscura=oscura, control=tipo.__name__):
+                    dialogo = wx.Dialog(None, title="Foco", size=(360, 320),
+                                        name="DialogoFocoListas")
+                    self.addCleanup(destruir, dialogo)
+                    panel = wx.Panel(dialogo, name="PanelFocoListas")
+                    controles = self._dos_controles_de(dialogo, panel, tipo)
+                    caja = wx.BoxSizer(wx.VERTICAL)
+                    for control in controles:
+                        caja.Add(control, 1, wx.EXPAND | wx.ALL, 10)
+                    panel.SetSizer(caja)
+                    marco = wx.BoxSizer(wx.VERTICAL)
+                    marco.Add(panel, 1, wx.EXPAND)
+                    dialogo.SetSizer(marco)
+                    dialogo.Show()
+                    paleta.pintar_ventana(dialogo)
+                    dialogo.Layout()
+                    wx.Yield()
+                    primera, segunda = controles
+                    with mock.patch.object(
+                            lienzo, "_despues",
+                            side_effect=lambda funcion: funcion()):
+                        primera.SetFocus()
+                        wx.Yield()
+                    self.assertTrue(primera.HasFocus())
+                    self.assertFalse(segunda.HasFocus())
+                    imagen_a = _capturar(primera)
+                    imagen_b = _capturar(segunda)
+                    self.assertTrue(_tiene_color(imagen_a, _T.chosen))
+                    self.assertTrue(_tiene_color(imagen_a, _T.accent))
+                    self.assertFalse(_tiene_color(imagen_a, _T.chosen_idle))
+                    self.assertTrue(_tiene_color(imagen_b, _T.chosen_idle))
+                    self.assertFalse(_tiene_color(imagen_b, _T.chosen))
+                    self.assertFalse(_tiene_color(imagen_b, _T.accent))
+                    rect_b = (listas_skin._rect_fila(segunda, 1)
+                              if tipo is not wx.ListCtrl
+                              else segunda.GetItemRect(1))
+                    barra = (0, rect_b.top, segunda.FromDIP(9) + 1,
+                             rect_b.bottom)
+                    self.assertTrue(_tiene_color_en(
+                        imagen_b, wx.Rect(*barra), _T.edge_control))
+                    seleccion_a = self._elegida(primera, tipo)
+                    seleccion_b = self._elegida(segunda, tipo)
+                    with mock.patch.object(
+                            lienzo, "_despues",
+                            side_effect=lambda funcion: funcion()), \
+                            mock.patch.object(
+                                primera, "Refresh",
+                                wraps=primera.Refresh) as refresca_a, \
+                            mock.patch.object(
+                                segunda, "Refresh",
+                                wraps=segunda.Refresh) as refresca_b:
+                        segunda.SetFocus()
+                        wx.Yield()
+                    self.assertTrue(refresca_a.called)
+                    self.assertTrue(refresca_b.called)
+                    self.assertFalse(primera.HasFocus())
+                    self.assertTrue(segunda.HasFocus())
+                    self.assertEqual(self._elegida(primera, tipo),
+                                     seleccion_a)
+                    self.assertEqual(self._elegida(segunda, tipo),
+                                     seleccion_b)
+                    imagen_a = _capturar(primera)
+                    imagen_b = _capturar(segunda)
+                    self.assertTrue(_tiene_color(imagen_a, _T.chosen_idle))
+                    self.assertFalse(_tiene_color(imagen_a, _T.chosen))
+                    self.assertTrue(_tiene_color(imagen_b, _T.chosen))
+                    self.assertTrue(_tiene_color(imagen_b, _T.accent))
+                    self.assertFalse(_tiene_color(imagen_b, _T.chosen_idle))
+                    self.addCleanup(dialogo.Hide)
+                    dialogo.Hide()
+
+    def test_p1_p2_fila_con_fondo_propio_cambia_solo_el_borde_elegido(self):
+        dialogo = wx.Dialog(None, title="Tono", size=(360, 220),
+                            name="DialogoTonoElegida")
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="PanelTonoElegida")
+        lista = wx.ListBox(panel, choices=["Ana, gracias"], name="ListaTono")
+        filas.poner(lista, lambda indice: Fila(
+            "Ana", "gracias", "12:00", "coin", "dinero", "$5"))
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(lista, 1, wx.EXPAND | wx.ALL, 10)
+        panel.SetSizer(caja)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        dialogo.Show()
+        paleta.pintar_ventana(dialogo)
+        dialogo.Layout()
+        wx.Yield()
+        lista.SetSelection(0)
+        with mock.patch.object(lista, "HasFocus", return_value=True):
+            con_foco = _capturar(lista)
+            self.assertTrue(_tiene_color(con_foco, _T.money))
+            self.assertTrue(_tiene_color(con_foco, _T.accent))
+            self.assertFalse(_tiene_color(con_foco, _T.edge_control))
+        with mock.patch.object(lista, "HasFocus", return_value=False):
+            sin_foco = _capturar(lista)
+            self.assertTrue(_tiene_color(sin_foco, _T.money))
+            self.assertTrue(_tiene_color(sin_foco, _T.edge_control))
+            self.assertFalse(_tiene_color(sin_foco, _T.accent))
 
     def test_iconos_fila_toma_el_trazo_de_warning_de_iconos_riel(self):
         from guyrapu.ui.skin import iconos_fila, iconos_riel

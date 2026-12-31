@@ -9,12 +9,23 @@ from unittest import mock
 import wx
 
 from guyrapu.capture import redaccion
-from guyrapu.ui import gui_comentarios
-from guyrapu.ui import lista_acciones
+from guyrapu.ui import comentarios_lista, gui_comentarios
+from guyrapu.ui import lista_acciones, paleta
 from guyrapu.ui.tema import _T, _pintar
 from guyrapu.youtube import youtube_api
+from tests.dobles import capturar
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.ventanas_prueba import app_de_prueba, destruir
+
+
+def _tiene_color(imagen, color):
+    buscado = (color.Red(), color.Green(), color.Blue())
+    for y in range(imagen.GetHeight()):
+        for x in range(imagen.GetWidth()):
+            if (imagen.GetRed(x, y), imagen.GetGreen(x, y),
+                    imagen.GetBlue(x, y)) == buscado:
+                return True
+    return False
 
 
 class DialogoFalso:
@@ -103,7 +114,8 @@ class TestComentariosPanel(unittest.TestCase):
         panel.Layout()
         wx.SafeYield()
         etiqueta = panel.FindWindowByName("EtiquetaListaComentarios")
-        fila_1 = [panel.cho_orden, panel.btn_aplicar_orden,
+        etiqueta_orden = panel.FindWindowByName("EtiquetaOrden")
+        fila_1 = [etiqueta_orden, panel.cho_orden, panel.btn_aplicar_orden,
                   panel.btn_recargar]
         fila_2 = [panel.btn_mas, panel.btn_comentar]
         anchas_1 = self._bandas(fila_1)
@@ -125,6 +137,54 @@ class TestComentariosPanel(unittest.TestCase):
             for (_arriba, abajo), (siguiente, _fin) in zip(
                     bandas, bandas[1:]):
                 self.assertEqual(siguiente - abajo, 8)
+
+    def test_p3_sin_video_dice_en_la_lista_que_aparecera(self):
+        self.assertEqual(self.panel.lb.GetCount(), 1)
+        self.assertEqual(
+            self.panel.lb.GetString(0),
+            "No hay comentarios. Aquí aparecen los que el público deja debajo "
+            "de un vídeo de YouTube. Conecta un vídeo o un directo para "
+            "verlos.")
+        self.assertEqual(self.panel.lb.GetSelection(), 0)
+
+    def test_p3_pasa_por_cargando_sin_comentarios_y_sin_video(self):
+        self.panel.set_video("video", autocargar=False)
+        self.assertEqual(self.panel.lb.GetString(0),
+                         "No hay comentarios para mostrar.")
+        gui_comentarios.anunciar.reset_mock()
+        with mock.patch.object(gui_comentarios.credenciales, "hay_lectura",
+                               return_value=True), \
+                mock.patch.object(
+                    gui_comentarios.diagnostico, "crear_hilo",
+                    side_effect=lambda objetivo, nombre: mock.Mock(
+                        start=objetivo)), \
+                mock.patch.object(gui_comentarios.wx, "CallAfter"):
+            self.panel._cargar_pagina("")
+        self.assertEqual(self.panel.lb.GetCount(), 1)
+        self.assertEqual(self.panel.lb.GetString(0), "Cargando comentarios…")
+        self.assertEqual(self.panel.lb.GetSelection(), 0)
+        gui_comentarios.anunciar.assert_called_once_with(
+            "Cargando comentarios", urgente=False)
+        self.panel._pagina_ok([], "", self.panel._generacion)
+        self.assertEqual(self.panel.lb.GetString(0),
+                         "No hay comentarios para mostrar.")
+        self.assertEqual(self.panel.lb.GetSelection(), 0)
+        self.panel.limpiar()
+        self.assertEqual(self.panel.lb.GetString(0),
+                         "No hay comentarios. Aquí aparecen los que el "
+                         "público deja debajo de un vídeo de YouTube. "
+                         "Conecta un vídeo o un directo para verlos.")
+        self.assertEqual(self.panel.lb.GetSelection(), 0)
+
+    def test_p3_los_avisos_de_error_y_tiktok_siguen_igual(self):
+        self.panel.set_video("video", autocargar=False)
+        with mock.patch.object(gui_comentarios.youtube_api,
+                               "mensaje_error_api", return_value="Falla la red"):
+            self.panel._pagina_err(Exception("x"), self.panel._generacion)
+        self.assertEqual(self.panel.lb.GetString(0), "Falla la red")
+        self.panel.mostrar_no_disponible("No hay comentarios aquí.")
+        self.assertEqual(self.panel.lb.GetString(0),
+                         "No hay comentarios aquí.")
 
     def test_la_lista_usa_la_letra_de_la_interfaz(self):
         de_interfaz = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
@@ -226,7 +286,10 @@ class TestComentariosPanel(unittest.TestCase):
     def test_una_accion_sin_comentario_anuncia_la_fila_vacia(self):
         with mock.patch.object(lista_acciones, "anunciar") as anunciar:
             self.assertTrue(self.panel._lista_acciones.ejecutar("leer"))
-        anunciar.assert_called_once_with("No hay comentarios para mostrar.")
+        anunciar.assert_called_once_with(
+            "No hay comentarios. Aquí aparecen los que el público deja debajo "
+            "de un vídeo de YouTube. Conecta un vídeo o un directo para "
+            "verlos.")
 
     def test_comentar_cerrado_no_abre_dialogo_y_anuncia(self):
         self.panel.set_video("video", autocargar=False)
@@ -468,6 +531,70 @@ class TestBotonesDePagina(unittest.TestCase):
             self._pulsar(self.panel.btn_recargar)
         set_video.assert_called_once_with("video", autocargar=True)
 
+    def test_p5_los_botones_usan_el_relleno_secundario_cuando_se_pueden_usar(
+            self):
+        marco = wx.Frame(None, size=(640, 500))
+        self.addCleanup(destruir, marco)
+        panel = gui_comentarios.ComentariosPanel(
+            marco, queue.Queue(), {"tamanio_fuente_chat": 12})
+        self.addCleanup(destruir, panel)
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(panel, 1, wx.EXPAND)
+        marco.SetSizer(caja)
+        marco.Show()
+        marco.Layout()
+        panel.Layout()
+        wx.Yield()
+        paleta.pintar_ventana(marco)
+        panel.Layout()
+        wx.Yield()
+        panel.set_video("video", autocargar=False)
+        panel._pagina_ok(
+            [youtube_api.Comentario("Ana", "hola", 0, "", 0, "c1", "canal")],
+            "mas", panel._generacion)
+        wx.Yield()
+        botones = (panel.btn_aplicar_orden, panel.btn_recargar,
+                   panel.btn_mas, panel.btn_comentar)
+        with mock.patch.object(wx, "GetMousePosition",
+                               return_value=wx.Point(-10000, -10000)):
+            for boton in botones:
+                self.assertFalse(getattr(boton, "_con_motivo", False))
+                self.assertTrue(_tiene_color(capturar(boton), _T.tonal))
+            panel._cargando = True
+            panel._actualizar_botones()
+            for boton in (panel.btn_recargar, panel.btn_mas):
+                self.assertTrue(boton._con_motivo)
+                imagen = capturar(boton)
+                self.assertTrue(_tiene_color(imagen, _T.bg))
+                self.assertFalse(_tiene_color(imagen, _T.tonal))
+
+
+class TestComentariosLista(unittest.TestCase):
+
+    def test_p3_poner_vacio_y_aviso_usan_los_textos_de_redaccion(self):
+        llamadas = []
+
+        class Lista:
+            def fijar(self, textos, vacio=None, **_kwargs):
+                llamadas.append((textos, vacio))
+
+        lista = Lista()
+        comentarios_lista.poner_vacio_comentarios(lista, False)
+        comentarios_lista.poner_vacio_comentarios(lista, True, True)
+        coms = ["uno"]
+        comentarios_lista.poner_aviso_comentarios(coms, lista, "Aviso")
+        self.assertEqual(llamadas, [
+            ([], redaccion.texto_lista_comentarios(False, False)),
+            ([], redaccion.texto_lista_comentarios(True, True)),
+            ([], "Aviso"),
+        ])
+        self.assertEqual(coms, [])
+
+    def test_p3_sabe_si_la_pagina_es_de_otro_video(self):
+        self.assertFalse(comentarios_lista.es_de_otro_video(None, 2))
+        self.assertFalse(comentarios_lista.es_de_otro_video(2, 2))
+        self.assertTrue(comentarios_lista.es_de_otro_video(1, 2))
+
 
 class TestOrillaComentarios(unittest.TestCase):
 
@@ -584,6 +711,7 @@ class TestPseudoAvisos(unittest.TestCase):
         panel = self._panel()
         panel._coms = [youtube_api.Comentario("Ana", "hola", 0, "", 0, "c1", "canal")]
         panel.lb.Append("Ana: hola")
+        panel.lb.SetSelection(wx.NOT_FOUND)
         captados = []
         with con_pseudo(), mock.patch.object(gui_comentarios, "anunciar", captados.append):
             panel._leer()

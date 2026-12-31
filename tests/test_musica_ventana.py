@@ -765,13 +765,27 @@ class TestVentanaMusica(unittest.TestCase):
         for indice in (0, 2):
             rect = rects[indice]
             self.assertTrue(_tiene_color(
-                imagen, _T.chosen,
+                imagen, _T.chosen_idle,
                 (0, rect.y, imagen.GetWidth(), rect.y + rect.height)),
-                f"fila {indice} sin fondo elegido")
+                f"fila {indice} sin fondo elegido sin foco")
+            self.assertFalse(_tiene_color(
+                imagen, _T.chosen,
+                (0, rect.y, imagen.GetWidth(), rect.y + rect.height)))
         rect = rects[1]
         self.assertFalse(_tiene_color(
-            imagen, _T.chosen,
+            imagen, _T.chosen_idle,
             (0, rect.y, imagen.GetWidth(), rect.y + rect.height)))
+        with mock.patch.object(
+                self.ventana.lb_temas, "HasFocus", return_value=True), \
+                mock.patch.object(
+                    self.ventana, "IsActive", return_value=True):
+            imagen = capturar(self.ventana.lb_temas)
+        for indice in (0, 2):
+            rect = rects[indice]
+            self.assertTrue(_tiene_color(
+                imagen, _T.chosen,
+                (0, rect.y, imagen.GetWidth(), rect.y + rect.height)),
+                f"fila {indice} sin fondo elegido con foco")
 
     def test_con_la_cola_los_botones_entran_en_720_en_1024_y_1366(self):
         for ancho in (1024, 1366):

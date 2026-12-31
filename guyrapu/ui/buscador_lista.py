@@ -1,15 +1,52 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Qué acciones tiene la lista de resultados del buscador de descargas.
+"""Qué acciones y textos tiene la lista de resultados del buscador de descargas.
 
-Una sola razón para cambiar: qué acciones ofrece la lista y cómo se llama
-cada una. Los motivos salen de `buscador_acciones`.
+Una sola razón para cambiar: qué acciones ofrece la lista, cómo se llama cada
+una y qué explica cuando está vacía. Los motivos salen de `buscador_acciones`.
 """
 
 from __future__ import annotations
 
+import wx
+
+from guyrapu.core.idioma import N_
 from guyrapu.ui import buscador_acciones
 from guyrapu.ui.lista_pura import Accion
+
+# Traductores: fila antes de buscar; «Buscar» es el botón de la búsqueda.
+VACIO = N_(
+    "No hay resultados. Aquí aparecen los vídeos de YouTube que coinciden con "
+    "tu búsqueda. Escribe un texto y usa Buscar.")
+# Traductores: fila mientras llegan los resultados de la búsqueda.
+CARGANDO = N_(
+    "Buscando vídeos. Aquí aparecerán los resultados de YouTube. "
+    "Espera a que termine la búsqueda.")
+# Traductores: fila sin resultados; {texto} es lo escrito en el campo.
+SIN_RESULTADOS = N_(
+    "No hay resultados para «{texto}». Aquí aparecen los vídeos de YouTube "
+    "que coinciden con tu búsqueda. Prueba con otro texto y usa Buscar.")
+
+
+def mostrar_detalles(pagina, visible) -> None:
+    """Muestra u oculta Detalles con su rótulo; si lo tenía, el foco va a la lista."""
+    etiqueta = pagina.lbl_detalles
+    detalles = pagina.txt_detalles
+    if visible:
+        etiqueta.Show()
+        detalles.Show()
+    else:
+        if wx.Window.FindFocus() in (etiqueta, detalles):
+            pagina.lista.SetFocus()
+        etiqueta.Hide()
+        detalles.Hide()
+    pagina.Layout()
+
+
+def poner_error(pagina, texto) -> None:
+    """Deja el error en la fila vacía de la lista y oculta Detalles."""
+    pagina._lista_acciones.fijar([], vacio=texto)
+    mostrar_detalles(pagina, False)
 
 
 def _unico(resultados):

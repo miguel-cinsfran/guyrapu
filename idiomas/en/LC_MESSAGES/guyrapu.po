@@ -23674,3 +23674,18 @@ msgstr "Lost frames"
 msgid "Espacio en disco"
 msgstr "Disk space"
 
+#. Traductores: fila de la lista de comentarios sin vídeo conectado.
+#: guyrapu/capture/redaccion.py
+msgid ""
+"No hay comentarios. Aquí aparecen los que el público deja debajo de un "
+"vídeo de YouTube. Conecta un vídeo o un directo para verlos."
+msgstr ""
+"No comments. The comments viewers leave under a YouTube video appear here. "
+"Connect to a video or a live stream to see them."
+
+#. Traductores: fila de la lista de comentarios mientras carga la primera
+#. página.
+#: guyrapu/capture/redaccion.py
+msgid "Cargando comentarios…"
+msgstr "Loading comments…"
+

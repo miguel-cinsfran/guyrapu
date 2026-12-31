@@ -7,7 +7,7 @@ import unittest
 from guyrapu.ai import ventana_ia
 from guyrapu.core import historial, voces_disponibles
 from guyrapu.ui import (
-    chat_buscar, chat_participacion, chat_vacio, descargas_buscador,
+    buscador_lista, chat_buscar, chat_participacion, chat_vacio,
     descargas_listas, dialogo_estado, elegir_formato, escena_pagina_audio,
     escena_pagina_escena, escena_pagina_fuentes, gui_grabaciones,
     gui_historial, musica_colecciones, musica_editor_lista,
@@ -21,9 +21,9 @@ TEXTOS = (
     (chat_participacion, "TEXTO_VACIO"),
     (chat_vacio, "VACIO_CHAT"),
     (chat_vacio, "VACIO_CHAT_CONECTADO"),
-    (descargas_buscador, "VACIO"),
-    (descargas_buscador, "CARGANDO"),
-    (descargas_buscador, "SIN_RESULTADOS"),
+    (buscador_lista, "VACIO"),
+    (buscador_lista, "CARGANDO"),
+    (buscador_lista, "SIN_RESULTADOS"),
     (descargas_listas, "VACIO"),
     (dialogo_estado, "SIN_ESTADO"),
     (elegir_formato, "VACIO"),

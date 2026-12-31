@@ -114,8 +114,9 @@ def _fondo(w, gc, rect, tamano, alto_fila, fondo, franja, elegida,
     if not elegida:
         return
     if fondo is not None:
+        borde = _T.accent if w.HasFocus() else _T.edge_control
         lienzo.redondo(gc, d(2), rect.top + d(1), tamano.x - d(4),
-                       alto_fila - d(2), d(6), None, _T.accent, d(2))
+                       alto_fila - d(2), d(6), None, borde, d(2))
     else:
         from guyrapu.ui.skin import listas
         listas._fondo_elegido(w, gc, rect.top, tamano.x - d(4), alto_fila)

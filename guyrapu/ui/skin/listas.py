@@ -103,11 +103,13 @@ def _fondo_elegido(w, gc, y, ancho, alto) -> None:
     x = w.FromDIP(2)
     y += w.FromDIP(1)
     alto -= w.FromDIP(2)
-    lienzo.redondo(gc, x, y, ancho, alto, w.FromDIP(6), _T.chosen,
+    lienzo.redondo(gc, x, y, ancho, alto, w.FromDIP(6),
+                   _T.chosen if foco else _T.chosen_idle,
                    _T.accent if foco else None, w.FromDIP(2 if foco else 1))
     margen = w.FromDIP(5)
     lienzo.redondo(gc, x + w.FromDIP(3), y + margen, w.FromDIP(3),
-                   alto - 2 * margen, w.FromDIP(3) / 2, _T.accent)
+                   alto - 2 * margen, w.FromDIP(3) / 2,
+                   _T.accent if foco else _T.edge_control)
 
 
 def _marca_casilla(w, gc, x, y, marcado) -> None:

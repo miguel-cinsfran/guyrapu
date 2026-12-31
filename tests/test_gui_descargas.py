@@ -1428,7 +1428,7 @@ class TestBuscador(unittest.TestCase):
         self.assertFalse(pagina.filtros.chk_filtros.GetValue())
         self.assertFalse(pagina.filtros.cho_tipo.IsShown())
         self.assertEqual(pagina.cho_cantidad.GetStringSelection(), "20")
-        self.assertEqual(pagina.lista.GetItemCount(), 0)
+        self.assertEqual(pagina.lista.GetItemCount(), 1)
         self.assertTrue(pagina.btn_mas.IsEnabled())
         self.assertEqual(pagina.btn_mas.GetLabel(),
                          "Mostrar &más (todavía no hay resultados)")
@@ -1643,7 +1643,8 @@ class TestBuscador(unittest.TestCase):
         pagina = dialogo.pagina_buscador
         pagina.campo.SetValue("cumbia")
         pagina._on_buscar(None)
-        self.assertEqual(pagina.txt_detalles.GetValue(), "Falla la red")
+        self.assertEqual(pagina.lista.GetItemText(0, 0), "Falla la red")
+        self.assertEqual(pagina.txt_detalles.GetValue(), "")
         self.assertIn("Falla la red", self._dichos())
         buscador_tandas._snd.reproducir.assert_called_with("busqueda_fallida")
         self.assertTrue(pagina.btn_mas.IsEnabled())

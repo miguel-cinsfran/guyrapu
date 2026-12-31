@@ -17,7 +17,7 @@ from guyrapu.core.idioma import _
 from guyrapu.downloads.busqueda_youtube import contenido
 from guyrapu.downloads.textos_busqueda import (
     texto_duracion, texto_fecha, texto_vistas)
-from guyrapu.ui import buscador_tandas
+from guyrapu.ui import buscador_lista, buscador_tandas
 from guyrapu.ui.buscador_tandas import anunciar_tanda
 from guyrapu.ui.accesibilidad import anunciar
 
@@ -88,6 +88,7 @@ class VistaContenido:
         self._con_retorno = con_retorno
         self._guardados = guardados
         pagina.txt_detalles.SetValue("")
+        buscador_lista.mostrar_detalles(pagina, False)
         pagina.btn_volver.Show(con_retorno)
         pagina.btn_todo.Show(not es_canal)
         pagina.Layout()
@@ -130,10 +131,10 @@ class VistaContenido:
         if not pagina or not self._activa:
             return
         if respuesta.error:
-            pagina.txt_detalles.SetValue(respuesta.error)
             buscador_tandas.sonar("busqueda_fallida")
             anunciar(respuesta.error)
-            self._al_restaurar(self._cerrar_sin_reconstruir())
+            if not mas:
+                self._al_restaurar(self._cerrar_sin_reconstruir())
             if foco_en_mas:
                 pagina.lista.SetFocus()
             return

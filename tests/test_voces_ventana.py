@@ -719,11 +719,11 @@ class TestFilasDibujadas(BaseVentana):
                 zona = (0, rect.top, imagen.GetWidth(), rect.bottom)
                 if indice in (0, 2):
                     self.assertTrue(
-                        _tiene_color(imagen, tema._T.chosen, zona),
+                        _tiene_color(imagen, tema._T.chosen_idle, zona),
                         f"fila {indice} sin fondo elegido")
                 else:
                     self.assertFalse(
-                        _tiene_color(imagen, tema._T.chosen, zona),
+                        _tiene_color(imagen, tema._T.chosen_idle, zona),
                         f"fila {indice} con fondo elegido")
         finally:
             dialogo.Hide()

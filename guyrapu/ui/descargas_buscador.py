@@ -11,7 +11,7 @@ import time
 
 import wx
 
-from guyrapu.core.idioma import N_, _
+from guyrapu.core.idioma import _
 from guyrapu.downloads import busqueda_youtube
 from guyrapu.downloads.busqueda_youtube import (
     CANTIDAD_DEFECTO, Filtros, clasificar_entrada, es_enlace_de_lista, ordenar)
@@ -30,19 +30,6 @@ from guyrapu.ui.lista_acciones import ListaConAcciones
 from guyrapu.ui.tema import boton_principal, boton_secundario
 
 _CANTIDADES = tuple(str(n) for n in busqueda_youtube.CANTIDADES)
-
-# Traductores: fila antes de buscar; «Buscar» es el botón de la búsqueda.
-VACIO = N_(
-    "No hay resultados. Aquí aparecen los vídeos de YouTube que coinciden con "
-    "tu búsqueda. Escribe un texto y usa Buscar.")
-# Traductores: fila mientras llegan los resultados de la búsqueda.
-CARGANDO = N_(
-    "Buscando vídeos. Aquí aparecerán los resultados de YouTube. "
-    "Espera a que termine la búsqueda.")
-# Traductores: fila sin resultados; {texto} es lo escrito en el campo.
-SIN_RESULTADOS = N_(
-    "No hay resultados para «{texto}». Aquí aparecen los vídeos de YouTube "
-    "que coinciden con tu búsqueda. Prueba con otro texto y usa Buscar.")
 
 
 def _celdas(resultados) -> list:
@@ -88,6 +75,7 @@ class PaginaBuscador(wx.Panel):
         self._crear_lista(vs)
         self._crear_pie(vs)
         self.SetSizer(vs)
+        buscador_lista.mostrar_detalles(self, False)
         self._pintar_botones()
 
     def _crear_campo(self, vs):
@@ -132,13 +120,15 @@ class PaginaBuscador(wx.Panel):
                 lambda resultado: self._ver_contenido_de(resultado),
                 lambda: self._on_agregar(None),
                 lambda resultado: self._escucha.alternar(resultado)),
-            _(VACIO))
+            _(buscador_lista.VACIO))
+        self._lista_acciones.fijar([])
         entregar_intro(self.lista, self._on_activar)
         vs.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
     def _crear_pie(self, vs):
         detalles = wx.BoxSizer(wx.HORIZONTAL)
-        detalles.Add(wx.StaticText(self, label=_("D&etalles:")), 0, wx.RIGHT, 8)
+        self.lbl_detalles = wx.StaticText(self, label=_("D&etalles:"))
+        detalles.Add(self.lbl_detalles, 0, wx.RIGHT, 8)
         self.txt_detalles = wx.TextCtrl(
             self, style=wx.TE_MULTILINE | wx.TE_READONLY,
             name=_("Detalles"))
@@ -214,7 +204,8 @@ class PaginaBuscador(wx.Panel):
     def _lanzar(self, mas: bool) -> None:
         if not mas:
             self.txt_detalles.SetValue("")
-            self._lista_acciones.fijar([], vacio=_(CARGANDO))
+            buscador_lista.mostrar_detalles(self, False)
+            self._lista_acciones.fijar([], vacio=_(buscador_lista.CARGANDO))
             self._pintar_botones()
             columnas.llenar(self.lista, (2, 1, 0, 0, 0))
         self._tandas.pedir(
@@ -237,7 +228,8 @@ class PaginaBuscador(wx.Panel):
         if not self:
             return
         if respuesta.error:
-            self.txt_detalles.SetValue(respuesta.error)
+            if self._lista_acciones.vacia():
+                buscador_lista.poner_error(self, respuesta.error)
             buscador_tandas.sonar("busqueda_fallida")
             anunciar(respuesta.error)
             if foco_en_mas:
@@ -253,7 +245,9 @@ class PaginaBuscador(wx.Panel):
         self._resultados = ordenar(self._resultados, self._filtros.orden)
         if not nuevos:
             self._lista_acciones.fijar(
-                [], vacio=_(SIN_RESULTADOS).format(texto=self._texto))
+                [], vacio=_(buscador_lista.SIN_RESULTADOS).format(
+                    texto=self._texto))
+            buscador_lista.mostrar_detalles(self, False)
             self._pintar_botones()
             self.txt_detalles.SetValue(_("Sin resultados"))
             buscador_tandas.sonar("busqueda_sin_resultados")
@@ -391,6 +385,7 @@ class PaginaBuscador(wx.Panel):
         if not self._resultados:
             self.lista.DeleteAllItems()
         columnas.llenar(self.lista, (2, 1, 0, 0, 0))
+        buscador_lista.mostrar_detalles(self, bool(self._resultados))
         self._pintar_botones()
 
     def resultados_elegidos(self, indices=None) -> list:

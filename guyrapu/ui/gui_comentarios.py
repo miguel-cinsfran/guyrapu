@@ -21,6 +21,7 @@ from guyrapu.voice import sound_player as _snd
 from guyrapu.capture import redaccion
 from guyrapu.ui import boton_motivo
 from guyrapu.ui import botonera
+from guyrapu.ui import comentarios_lista
 from guyrapu.ui import confirmar
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.gui_redactar import DialogoRedactar
@@ -28,7 +29,8 @@ from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.gui import copiar_al_portapapeles
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.tema import _T, _tc, _pintar, poner_fuente_de_lista
+from guyrapu.ui.tema import (
+    _T, _tc, _pintar, boton_secundario, poner_fuente_de_lista)
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -57,7 +59,6 @@ class ComentariosPanel(wx.Panel):
 
         _pintar(self, _T.bg, _T.text)
         self._build_ui()
-        self._actualizar_botones()
 
     # ── UI ───────────────────────────────────────────────────────────────────
 
@@ -79,11 +80,11 @@ class ComentariosPanel(wx.Panel):
         # Recorrer las opciones no debe gastar cuota de la API; se aplica aparte.
         self.btn_aplicar_orden = wx.Button(self, label=_("A&plicar orden"),
                                             name=_("Aplicar orden"))
-        _btn(self.btn_aplicar_orden)
+        boton_secundario(self.btn_aplicar_orden)
         self.btn_aplicar_orden.Bind(wx.EVT_BUTTON, lambda e: self._recargar())
         self.btn_recargar = wx.Button(self, label=_("&Recargar comentarios"),
                                       name="RecargarComentarios")
-        _btn(self.btn_recargar)
+        boton_secundario(self.btn_recargar)
         self.btn_recargar.Bind(wx.EVT_BUTTON, lambda e: self._recargar())
         self._fila(vs, (lbl, self.cho_orden, self.btn_aplicar_orden, self.btn_recargar))
 
@@ -109,7 +110,7 @@ class ComentariosPanel(wx.Panel):
         self.btn_mas   = wx.Button(self, label=_("Car&gar más"), name="CargarMas")
         self.btn_comentar  = wx.Button(self, label=_("Comen&tar en el vídeo"), name="ComentarVideo")
         for b in (self.btn_mas, self.btn_comentar):
-            _btn(b)
+            boton_secundario(b)
         self._fila(vs, (self.btn_mas, self.btn_comentar))
 
         self.SetSizer(vs)
@@ -132,6 +133,7 @@ class ComentariosPanel(wx.Panel):
                        motivo=self._motivo_responder),
             ),
             _("No hay comentarios para mostrar."))
+        self._reiniciar("")
 
     def _actualizar_botones(self):
         motivo = redaccion.motivo_comentario(
@@ -167,7 +169,8 @@ class ComentariosPanel(wx.Panel):
         self._cargando = False
         self._video_id = video_id
         self._comentarios_cerrados = False
-        self._lista_acciones.fijar([])
+        comentarios_lista.poner_vacio_comentarios(
+            self._lista_acciones, self._video_id, False)
         self._coms.clear()
         self._ids_vistos.clear()
         self._next_token = ""
@@ -179,11 +182,8 @@ class ComentariosPanel(wx.Panel):
         por qué está vacía en vez de creer que falla. El aviso no es un
         comentario real: leer o copiar sobre él no hacen nada."""
         self.limpiar()
-        self._mostrar_aviso(texto)
-
-    def _mostrar_aviso(self, texto: str) -> None:
-        self._coms.clear()
-        self._lista_acciones.fijar([], vacio=texto)
+        comentarios_lista.poner_aviso_comentarios(
+            self._coms, self._lista_acciones, texto)
 
     def anclar_foco(self) -> None:
         try:    self.lb.SetFocus()
@@ -199,9 +199,8 @@ class ComentariosPanel(wx.Panel):
             youtube_api.google_disponible(), credenciales.hay_lectura(), bool(self._video_id))
 
     def _motivo_responder(self) -> str:
-        if credenciales.hay_sesion() and youtube_api.google_disponible():
-            return ""
-        return _("Sin sesión de YouTube")
+        return redaccion.motivo_responder(
+            credenciales.hay_sesion(), youtube_api.google_disponible())
 
     def _recargar(self):
         motivo = redaccion.motivo_recargar(self._cargando, self._motivo_lectura())
@@ -220,11 +219,15 @@ class ComentariosPanel(wx.Panel):
             anunciar(f"{motivo}.")
             return
         if lectura:
-            self._mostrar_aviso(lectura)
+            comentarios_lista.poner_aviso_comentarios(
+                self._coms, self._lista_acciones, lectura)
             anunciar(lectura)
             return
         self._cargando = True
         self._actualizar_botones()
+        if not page_token:
+            comentarios_lista.poner_vacio_comentarios(
+                self._lista_acciones, self._video_id, True)
         # No urgente: al conectar coincide con el anuncio de «conectado» y no
         # debe pisarlo.
         anunciar(_("Cargando comentarios"), urgente=False)
@@ -243,11 +246,8 @@ class ComentariosPanel(wx.Panel):
 
         diagnostico.crear_hilo(_run, "Comentarios").start()
 
-    def _es_de_otro_video(self, generacion) -> bool:
-        return generacion is not None and generacion != self._generacion
-
     def _pagina_ok(self, coms, nxt, generacion=None):
-        if self._es_de_otro_video(generacion):
+        if comentarios_lista.es_de_otro_video(generacion, self._generacion):
             return
         self._cargando = False
         anteriores = len(self._coms)
@@ -286,10 +286,11 @@ class ComentariosPanel(wx.Panel):
         else:
             anunciar(_("No hay comentarios para mostrar."))
             if not self._coms:
-                self._lista_acciones.fijar([])
+                comentarios_lista.poner_vacio_comentarios(
+                    self._lista_acciones, self._video_id, False)
 
     def _pagina_err(self, exc, generacion=None):
-        if self._es_de_otro_video(generacion):
+        if comentarios_lista.es_de_otro_video(generacion, self._generacion):
             return
         self._cargando = False
         self._comentarios_cerrados = (
@@ -299,7 +300,8 @@ class ComentariosPanel(wx.Panel):
         msg = youtube_api.mensaje_error_api(exc)
         anunciar(msg)
         if not self._coms:
-            self._mostrar_aviso(msg)
+            comentarios_lista.poner_aviso_comentarios(
+                self._coms, self._lista_acciones, msg)
 
     # ── Selección y acciones ─────────────────────────────────────────────────
 
@@ -400,7 +402,3 @@ class ComentariosPanel(wx.Panel):
                 logger.warning("No se pudo ofrecer iniciar sesión: %s", exc_)
             return
         confirmar.avisar(self, msg, _("No se pudo enviar"), _("Aceptar"), icono=confirmar.ICON_ERROR)
-
-
-def _btn(b: wx.Button) -> None:
-    _pintar(b, _T.btn, _T.btn_t)
