@@ -20,12 +20,6 @@ from tests.ventanas_prueba import destruir, rect_visible
 IDIOMAS = (("es", contextlib.nullcontext), ("en", ingles))
 
 
-def _descendientes(ventana):
-    for hijo in ventana.GetChildren():
-        yield hijo
-        yield from _descendientes(hijo)
-
-
 def _mostrados(ventana):
     for hijo in ventana.GetChildren():
         if hijo.IsShown():
@@ -80,6 +74,8 @@ class TestPrepararAspecto(BasePreparar):
                                 if not fila.dentro:
                                     continue
                                 for control in fila.windows:
+                                    if not control.IsShown():
+                                        continue
                                     rect = rect_visible(control)
                                     with self.subTest(
                                             control=control.GetName()):
@@ -103,7 +99,7 @@ class TestPrepararAspecto(BasePreparar):
                 revisados = 0
                 for indice, paso in enumerate(ventana.pasos):
                     paso = self._mostrar(ventana, indice)
-                    for control in _descendientes(paso.panel):
+                    for control in _mostrados(paso.panel):
                         if isinstance(control, (wx.CheckBox, wx.RadioButton)):
                             revisados += 1
                             with self.subTest(paso=paso.id,

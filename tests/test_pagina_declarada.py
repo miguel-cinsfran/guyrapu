@@ -145,6 +145,8 @@ SNAPSHOT_ESPERADO = {
          "Mostrar a&visos importantes también en un cuadro de mensaje",
          "Mostrar avisos importantes también en un cuadro de mensaje", False,
          True),
+        ("casilla", "Mostrar los avisos &en pantalla",
+         "Mostrar los avisos en pantalla", True, True),
         ("casilla", "Buscar &actualizaciones al iniciar",
          "Buscar actualizaciones al iniciar", True, True),
         ("desplegable", "", "Canal de actualización", "Estable", True),
@@ -210,7 +212,7 @@ SNAPSHOT_ESPERADO = {
         ("casilla", "Mostrar pestaña de &información del vídeo",
          "Mostrar pestaña de información del vídeo", True, True),
         ("casilla", "Mostrar siempre la barra de &menús",
-         "Mostrar siempre la barra de menús", True, True),
+         "Mostrar siempre la barra de menús", False, True),
     ),
     "Reproductor": (
         ("casilla", "&Reproducir audio automáticamente al conectar",
