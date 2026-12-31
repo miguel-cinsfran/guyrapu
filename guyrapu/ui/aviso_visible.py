@@ -236,7 +236,7 @@ class _Controlador:
             panel.en_transicion() for panel in self._paneles.values())
 
     def _programar(self, ahora: float) -> None:
-        if self._ventana is None:
+        if not self._ventana:
             return
         self._cancelar_vencimiento()
         if self._hay_animacion():
@@ -253,7 +253,7 @@ class _Controlador:
 
     def _al_vencer(self) -> None:
         self._reloj_vencimiento = None
-        if self._ventana is not None:
+        if self._ventana:
             self._sincronizar(time.monotonic())
 
     def _crear_panel(self, aviso):
@@ -319,7 +319,7 @@ class _Controlador:
         self._saliendo.clear()
 
     def _sincronizar(self, ahora: float, reubicar: bool = False) -> None:
-        if self._ventana is None:
+        if not self._ventana:
             return
         modo = modo_de_ventana(self._ventana)
         self._bandeja.cambiar_modo(modo, ahora)
@@ -362,7 +362,7 @@ class _Controlador:
         return movio
 
     def _latido_animacion(self) -> None:
-        if self._ventana is None:
+        if not self._ventana:
             self._reloj_animacion.Stop()
             return
         ahora = time.monotonic()
@@ -370,7 +370,7 @@ class _Controlador:
         self._sincronizar(ahora, reubicar=movio)
 
     def _reubicar(self, ahora: float, medir: bool = True) -> None:
-        if self._ventana is None:
+        if not self._ventana:
             return
         ventana = self._ventana
         ancho_cliente, _alto = ventana.GetClientSize()

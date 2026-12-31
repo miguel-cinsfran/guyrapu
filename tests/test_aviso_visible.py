@@ -309,6 +309,17 @@ class TestFocoYModal(BaseAviso):
         self.assertFalse(controlador._reloj_animacion.IsRunning())
         self.assertIsNone(controlador._reloj_vencimiento)
 
+    def test_un_evento_tardio_con_la_ventana_destruida_no_falla(self):
+        ventana = wx.Dialog(None)
+        controlador = aviso_visible._Controlador(ventana)
+        ventana.Unbind(wx.EVT_WINDOW_DESTROY)
+        destruir(ventana)
+        self.assertFalse(ventana)
+        controlador._al_cambio(wx.ActivateEvent())
+        controlador._al_tamano(wx.SizeEvent(wx.Size(10, 10)))
+        controlador._al_vencer()
+        self.assertEqual(controlador._paneles, {})
+
     def test_hilo_primero_sin_consultar_ventanas(self):
         with mock.patch.object(aviso_visible.wx, "IsMainThread",
                                return_value=False), \
