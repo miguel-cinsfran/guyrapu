@@ -711,9 +711,11 @@ class PruebasMensajesPropiosTikTok(unittest.TestCase):
     """El mensaje propio que vuelve por TikTok no se entrega dos veces."""
 
     def setUp(self):
-        from guyrapu.capture import mensajes_propios
+        from guyrapu.capture import mensajes_propios, mensajes_vistos
         mensajes_propios.reiniciar()
+        mensajes_vistos.reiniciar()
         self.addCleanup(mensajes_propios.reiniciar)
+        self.addCleanup(mensajes_vistos.reiniciar)
         self.registro = RegistroEspia()
         self.vista = VistaFalsa()
         self.conexiones = Conexiones(
@@ -783,6 +785,24 @@ class PruebasMensajesPropiosTikTok(unittest.TestCase):
                 "Ana", "Hola", main.TIPO_TEXTO, "", "OTRO")
         identificar.assert_not_called()
         procesar.assert_called_once()
+
+    def test_un_comentario_propio_antes_de_la_respuesta_impide_el_aviso(self):
+        import main
+        from guyrapu.capture import conexion as modulo_conexion
+        from guyrapu.capture import mensajes_vistos, tiktok_sesion
+        callbacks = self._callbacks()
+        conexion = object()
+        envio = mensajes_vistos.anotar_envio(10.0, conexion)
+        with mock.patch.object(tiktok_sesion, "identificador",
+                               return_value="UID"), \
+                mock.patch.object(modulo_conexion.time, "monotonic",
+                                  return_value=20.0), \
+                mock.patch.object(main, "procesar_entrante") as procesar:
+            callbacks["on_evento"](
+                "Yo", "texto distinto", main.TIPO_TEXTO, "", "UID")
+        procesar.assert_called_once()
+        self.assertFalse(mensajes_vistos.corresponde_avisar(
+            envio, conexion, 30.0))
 
 
 if __name__ == "__main__":

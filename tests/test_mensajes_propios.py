@@ -5,7 +5,7 @@
 import unittest
 from unittest import mock
 
-from guyrapu.capture import mensajes_propios
+from guyrapu.capture import mensajes_propios, mensajes_vistos
 
 
 def _uid():
@@ -16,7 +16,9 @@ class TestMensajesPropios(unittest.TestCase):
 
     def setUp(self):
         mensajes_propios.reiniciar()
+        mensajes_vistos.reiniciar()
         self.addCleanup(mensajes_propios.reiniciar)
+        self.addCleanup(mensajes_vistos.reiniciar)
 
     def test_una_anotacion_descarta_una_sola_vez(self):
         mensajes_propios.anotar("hola", 100.0)
@@ -106,6 +108,22 @@ class TestMensajesPropios(unittest.TestCase):
         mensajes_propios.olvidar("hola")
         self.assertFalse(mensajes_propios.es_propio(
             "UID", "hola", _uid, 110.0))
+
+    def test_un_comentario_de_la_cuenta_marca_visto_aunque_cambie_el_texto(self):
+        conexion = object()
+        envio = mensajes_vistos.anotar_envio(100.0, conexion)
+        self.assertFalse(mensajes_propios.es_propio(
+            "UID", "otro texto", _uid, 105.0))
+        self.assertFalse(mensajes_vistos.corresponde_avisar(
+            envio, conexion, 115.0))
+
+    def test_un_comentario_de_otra_cuenta_no_marca_el_envio(self):
+        conexion = object()
+        envio = mensajes_vistos.anotar_envio(100.0, conexion)
+        self.assertFalse(mensajes_propios.es_propio(
+            "OTRA", "hola", _uid, 105.0))
+        self.assertTrue(mensajes_vistos.corresponde_avisar(
+            envio, conexion, 115.0))
 
 
 if __name__ == "__main__":

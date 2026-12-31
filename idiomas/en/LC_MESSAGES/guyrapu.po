@@ -23315,3 +23315,9 @@ msgstr "Pause reading"
 msgid "Silenciar"
 msgstr "Mute"
 
+#. Traductores: aviso cuando un mensaje aceptado por TikTok no aparece en el
+#. chat.
+#: guyrapu/ui/envio_redes.py
+msgid "Tu mensaje no apareció en el chat de TikTok. Puede que los demás no lo vean."
+msgstr "Your message did not appear in the TikTok chat. Others may not see it."
+

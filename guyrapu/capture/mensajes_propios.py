@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import threading
 
+from guyrapu.capture import mensajes_vistos
+
 PLAZO = 60.0
 _anotados: list[tuple[str, float]] = []
 _cerrojo = threading.Lock()
@@ -44,6 +46,11 @@ def olvidar(texto):
 def es_propio(canal_id, texto, identificador, ahora):
     if not canal_id:
         return False
+    cuenta = None
+    if mensajes_vistos.hay_pendientes():
+        cuenta = identificador() if callable(identificador) else identificador
+        if cuenta and canal_id == cuenta:
+            mensajes_vistos.marcar_llegada(ahora)
     normalizado = _normalizar(texto)
     with _cerrojo:
         hay = any(
@@ -51,7 +58,8 @@ def es_propio(canal_id, texto, identificador, ahora):
             for anotado, momento in _anotados)
     if not hay:
         return False
-    cuenta = identificador() if callable(identificador) else identificador
+    if cuenta is None:
+        cuenta = identificador() if callable(identificador) else identificador
     if not cuenta or canal_id != cuenta:
         return False
     with _cerrojo:

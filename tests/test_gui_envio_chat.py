@@ -17,7 +17,8 @@ import wx
 
 from tests.pseudo_prueba import con_pseudo
 from tests.ventanas_prueba import app_de_prueba, destruir
-from guyrapu.capture import chat_adicional, deteccion, mensajes_propios
+from guyrapu.capture import (
+    chat_adicional, deteccion, mensajes_propios, mensajes_vistos)
 from guyrapu.capture import programados
 from guyrapu.capture.tiktok_escritura import ErrorEscritura, Motivo
 from guyrapu.core import plataformas
@@ -461,6 +462,7 @@ class TestEnvioATodasLasRedes(unittest.TestCase):
 
     def tearDown(self):
         mensajes_propios.reiniciar()
+        mensajes_vistos.reiniciar()
 
     def _preparar(self, redes, *, es_tiktok=False, usuario="", propio=True,
                   motivos=None):
@@ -492,9 +494,14 @@ class TestEnvioATodasLasRedes(unittest.TestCase):
         avisos_ok = []
         avisos_old = []
         cajas = []
+        temporizadores = []
 
         def caja_por_defecto(*args, **_kwargs):
             cajas.append(args)
+
+        def una_vez(ventana, ms, funcion, *args):
+            temporizadores.append((ventana, ms, funcion, args))
+            return mock.Mock()
 
         with mock.patch.object(gui, "diagnostico") as diagnostico, \
                 mock.patch.object(gui, "credenciales") as credenciales, \
@@ -533,6 +540,8 @@ class TestEnvioATodasLasRedes(unittest.TestCase):
                            return_value=""), \
                 mock.patch("guyrapu.capture.tiktok_escritura.compartido",
                            return_value=escritor), \
+                mock.patch("guyrapu.ui.temporizador.una_vez",
+                           side_effect=una_vez), \
                 mock.patch(
                     "guyrapu.ui.gui_preferencias.ofrecer_iniciar_sesion",
                     side_effect=ofrecer or (lambda *a: False)) as ofrecer_mock:
@@ -541,7 +550,7 @@ class TestEnvioATodasLasRedes(unittest.TestCase):
             yield types.SimpleNamespace(
                 snd=snd, cajas=cajas, avisos_ok=avisos_ok,
                 avisos_old=avisos_old, cred=credenciales,
-                ofrecer=ofrecer_mock)
+                ofrecer=ofrecer_mock, temporizadores=temporizadores)
 
     def _enter(self, panel, pendientes, texto="hola"):
         panel.texto.SetValue(texto)
@@ -552,6 +561,11 @@ class TestEnvioATodasLasRedes(unittest.TestCase):
         while pendientes:
             fn, args = pendientes.pop(0)
             fn(*args)
+
+    def _vencer(self, temporizadores, indice=0):
+        _ventana, ms, funcion, args = temporizadores[indice]
+        self.assertEqual(ms, 15000)
+        funcion(*args)
 
     def test_p1_en_un_directo_de_tiktok_escribe_en_ese_directo(self):
         frame, panel = self._preparar(
@@ -820,6 +834,174 @@ class TestEnvioATodasLasRedes(unittest.TestCase):
             self.assertEqual(cliente.enviado, [("LCID", "hola")])
             self.assertEqual(escritor.llamadas, [])
             self.assertEqual(panel.envio.GetSelection(), 0)
+
+    def test_p1_si_tiktok_no_muestra_el_mensaje_avisa_al_vencer(self):
+        frame, panel = self._preparar(
+            (plataformas.TIKTOK,), es_tiktok=True, usuario="pepe")
+        escritor, cliente = EscritorFalso(), ClienteFalso()
+        pendientes, anuncios = [], []
+        reloj = [100.0]
+        with self._entorno(escritor, cliente, pendientes, anuncios) as rec, \
+                mock.patch.object(envio_redes.time, "monotonic",
+                                  side_effect=lambda: reloj[0]), \
+                mock.patch("guyrapu.capture.tiktok_sesion.identificador",
+                           return_value="UID"):
+            self._enter(panel, pendientes)
+            self.assertEqual(rec.avisos_ok, [
+                ("Mensaje enviado a TikTok.", "enviado")])
+            self.assertEqual(len(rec.temporizadores), 1)
+            reloj[0] += 15.0
+            self._vencer(rec.temporizadores)
+        self.assertEqual(rec.avisos_ok, [
+            ("Mensaje enviado a TikTok.", "enviado"),
+            ("Tu mensaje no apareció en el chat de TikTok. "
+             "Puede que los demás no lo vean.", "aviso")])
+        self.assertEqual(anuncios, ["Enviando"])
+
+    def test_p3_avisa_una_vez_por_conexion_y_se_reinicia_al_aparecer(self):
+        frame, panel = self._preparar(
+            (plataformas.TIKTOK,), es_tiktok=True, usuario="pepe")
+        escritor, cliente = EscritorFalso(), ClienteFalso()
+        pendientes, anuncios = [], []
+        reloj = [100.0]
+        with self._entorno(escritor, cliente, pendientes, anuncios) as rec, \
+                mock.patch.object(envio_redes.time, "monotonic",
+                                  side_effect=lambda: reloj[0]), \
+                mock.patch("guyrapu.capture.tiktok_sesion.identificador",
+                           return_value="UID"):
+            self._enter(panel, pendientes, texto="uno")
+            reloj[0] += 15.0
+            self._vencer(rec.temporizadores, 0)
+            self._enter(panel, pendientes, texto="dos")
+            reloj[0] += 15.0
+            self._vencer(rec.temporizadores, 1)
+            self.assertEqual(len([a for a in rec.avisos_ok
+                                  if a[1] == "aviso"]), 1)
+            self.assertFalse(mensajes_propios.es_propio(
+                "UID", "uno", lambda: "UID", reloj[0]))
+            self._enter(panel, pendientes, texto="tres")
+            reloj[0] += 15.0
+            self._vencer(rec.temporizadores, 2)
+        self.assertEqual(len([a for a in rec.avisos_ok
+                              if a[1] == "aviso"]), 2)
+
+    def test_p4_no_avisa_si_no_se_sabe_el_identificador(self):
+        frame, panel = self._preparar(
+            (plataformas.TIKTOK,), es_tiktok=True, usuario="pepe")
+        escritor, cliente = EscritorFalso(), ClienteFalso()
+        pendientes, anuncios = [], []
+        reloj = [100.0]
+        with self._entorno(escritor, cliente, pendientes, anuncios) as rec, \
+                mock.patch.object(envio_redes.time, "monotonic",
+                                  side_effect=lambda: reloj[0]), \
+                mock.patch("guyrapu.capture.tiktok_sesion.identificador",
+                           return_value=""):
+            self._enter(panel, pendientes)
+            reloj[0] += 15.0
+            self._vencer(rec.temporizadores, 0)
+        self.assertEqual(rec.avisos_ok, [
+            ("Mensaje enviado a TikTok.", "enviado")])
+
+    def test_p4_no_avisa_si_el_envio_fallo(self):
+        frame, panel = self._preparar(
+            (plataformas.TIKTOK,), es_tiktok=True, usuario="pepe")
+        escritor = EscritorFalso()
+        escritor.error = ErrorEscritura(Motivo.RECHAZADO, "texto")
+        cliente = ClienteFalso()
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios) as rec:
+            self._enter(panel, pendientes)
+        self.assertEqual(rec.temporizadores, [])
+        self.assertEqual([a for a in rec.avisos_ok if a[1] == "aviso"], [])
+
+    def test_p4_olvida_el_envio_anotado_si_tiktok_falla(self):
+        frame, panel = self._preparar(
+            (plataformas.TIKTOK,), es_tiktok=True, usuario="pepe")
+        escritor = EscritorFalso()
+        escritor.error = ErrorEscritura(Motivo.RECHAZADO, "texto")
+        cliente = ClienteFalso()
+        pendientes, anuncios = [], []
+        with self._entorno(escritor, cliente, pendientes, anuncios):
+            self._enter(panel, pendientes)
+        self.assertFalse(mensajes_vistos.hay_pendientes())
+
+    def test_p4_no_avisa_si_se_desconecta_antes_del_plazo(self):
+        frame, panel = self._preparar(
+            (plataformas.TIKTOK,), es_tiktok=True, usuario="pepe")
+        escritor, cliente = EscritorFalso(), ClienteFalso()
+        pendientes, anuncios = [], []
+        reloj = [100.0]
+        with self._entorno(escritor, cliente, pendientes, anuncios) as rec, \
+                mock.patch.object(envio_redes.time, "monotonic",
+                                  side_effect=lambda: reloj[0]), \
+                mock.patch("guyrapu.capture.tiktok_sesion.identificador",
+                           return_value="UID"):
+            self._enter(panel, pendientes)
+            frame._conectado = False
+            reloj[0] += 15.0
+            self._vencer(rec.temporizadores, 0)
+        self.assertEqual(rec.avisos_ok, [
+            ("Mensaje enviado a TikTok.", "enviado")])
+
+    def test_p4_no_avisa_si_cambia_de_directo_y_vuelve_a_poder_avisar(self):
+        for cambio in ("sesion", "usuario"):
+            with self.subTest(cambio=cambio):
+                mensajes_propios.reiniciar()
+                mensajes_vistos.reiniciar()
+                frame, panel = self._preparar(
+                    (plataformas.TIKTOK,), es_tiktok=True, usuario="pepe")
+                escritor, cliente = EscritorFalso(), ClienteFalso()
+                pendientes, anuncios = [], []
+                reloj = [100.0]
+                with self._entorno(
+                        escritor, cliente, pendientes, anuncios) as rec, \
+                        mock.patch.object(
+                            envio_redes.time, "monotonic",
+                            side_effect=lambda: reloj[0]), \
+                        mock.patch(
+                            "guyrapu.capture.tiktok_sesion.identificador",
+                            return_value="UID"):
+                    self._enter(panel, pendientes, texto="uno")
+                    if cambio == "sesion":
+                        frame.sesion = SesionConectada(
+                            live_chat_id="LCID", tipo_video=deteccion.LIVE,
+                            es_tiktok=True, usuario_tiktok="pepe",
+                            conexion_propia=True)
+                    else:
+                        frame.sesion.usuario_tiktok = "otro"
+                    reloj[0] += 15.0
+                    self._vencer(rec.temporizadores, 0)
+                    self.assertEqual(rec.avisos_ok, [
+                        ("Mensaje enviado a TikTok.", "enviado")])
+                    self._enter(panel, pendientes, texto="dos")
+                    reloj[0] += 15.0
+                    self._vencer(rec.temporizadores, 1)
+                self.assertEqual(rec.avisos_ok, [
+                    ("Mensaje enviado a TikTok.", "enviado"),
+                    ("Mensaje enviado a TikTok.", "enviado"),
+                    ("Tu mensaje no apareció en el chat de TikTok. "
+                     "Puede que los demás no lo vean.", "aviso")])
+
+    def test_p2_un_comentario_propio_antes_de_la_respuesta_no_avisa(self):
+        frame, panel = self._preparar(
+            (plataformas.TIKTOK,), es_tiktok=True, usuario="pepe")
+        escritor, cliente = EscritorFalso(), ClienteFalso()
+        pendientes, anuncios = [], []
+        reloj = [100.0]
+        with self._entorno(escritor, cliente, pendientes, anuncios) as rec, \
+                mock.patch.object(envio_redes.time, "monotonic",
+                                  side_effect=lambda: reloj[0]), \
+                mock.patch("guyrapu.capture.tiktok_sesion.identificador",
+                           return_value="UID"):
+            panel.texto.SetValue("hola")
+            panel._on_char_hook(_EventoEnter())
+            self.assertFalse(mensajes_propios.es_propio(
+                "UID", "otro texto", lambda: "UID", reloj[0]))
+            self._bombear(pendientes)
+            reloj[0] += 15.0
+            self._vencer(rec.temporizadores, 0)
+        self.assertEqual(rec.avisos_ok, [
+            ("Mensaje enviado a TikTok.", "enviado")])
 
 
 class TestProgramadoFalloPasajero(unittest.TestCase):

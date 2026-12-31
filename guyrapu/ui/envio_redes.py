@@ -14,11 +14,11 @@ from dataclasses import dataclass
 from typing import Callable
 
 from guyrapu.capture import (
-    chat_adicional, destino_chat, mensajes_propios, redaccion,
-    tiktok_escritura, tiktok_textos)
+    chat_adicional, destino_chat, mensajes_propios, mensajes_vistos,
+    redaccion, tiktok_escritura, tiktok_textos)
 from guyrapu.core import plataformas
 from guyrapu.core.idioma import _
-from guyrapu.ui import confirmar
+from guyrapu.ui import confirmar, temporizador
 from guyrapu.ui.aviso_importante import avisar
 
 
@@ -84,6 +84,17 @@ def _usuario_tiktok(frame):
     if frame.sesion.es_tiktok:
         return frame.sesion.usuario_tiktok
     return chat_adicional.usuario()
+
+
+def _conexion_vistos(frame):
+    sesion = frame.sesion
+    usuario = _usuario_tiktok(frame)
+    marca = getattr(frame, "_conexion_vistos", None)
+    if (not isinstance(marca, tuple) or len(marca) != 2
+            or marca[0] is not sesion or marca[1] != usuario):
+        marca = (sesion, usuario)
+        frame._conexion_vistos = marca
+    return marca
 
 
 def _enviar_tiktok(frame, texto):
@@ -217,6 +228,12 @@ def _enviar_varias(frame, texto, redes):
     _gui.anunciar(_("Enviando"))
     if len(redes) > 1:
         mensajes_propios.anotar(texto, time.monotonic())
+    anotados = {}
+    if plataformas.TIKTOK in redes:
+        conexion = _conexion_vistos(frame)
+        anotados[plataformas.TIKTOK] = (
+            mensajes_vistos.anotar_envio(time.monotonic(), conexion),
+            conexion, conexion[0], conexion[1])
     resultados = {}
     cerrojo = threading.Lock()
 
@@ -227,7 +244,8 @@ def _enviar_varias(frame, texto, redes):
             completo = len(resultados) == len(redes)
         if completo:
             _gui.wx.CallAfter(
-                _terminar_envio, frame, texto, redes, dict(resultados))
+                _terminar_envio, frame, texto, redes, dict(resultados),
+                anotados)
 
     for red in redes:
         _gui.diagnostico.crear_hilo(
@@ -271,13 +289,41 @@ def _ofrecer_sesion(frame):
             "No se pudo ofrecer iniciar sesión: %s", exc)
 
 
-def _terminar_envio(frame, texto, redes, resultados):
+def _avisar_si_no_aparece(frame, envio, conexion, sesion, usuario):
+    from guyrapu.capture import tiktok_sesion
+    if not getattr(frame, "_conectado", False):
+        return
+    if getattr(frame, "sesion", None) is not sesion:
+        return
+    if _usuario_tiktok(frame) != usuario:
+        return
+    if not tiktok_sesion.identificador():
+        mensajes_vistos.olvidar_envio(envio)
+        return
+    if not mensajes_vistos.corresponde_avisar(
+            envio, conexion, time.monotonic()):
+        return
+    # Traductores: aviso cuando un mensaje aceptado por TikTok no aparece en el chat.
+    avisar(_("Tu mensaje no apareció en el chat de TikTok. "
+             "Puede que los demás no lo vean."), "aviso")
+
+
+def _terminar_envio(frame, texto, redes, resultados, anotados=None):
     from guyrapu.ui import gui_envio_chat
     if not frame:
         return
     fallos = [(red, resultados.get(red)) for red in redes
               if resultados.get(red) is not None]
     bien = [red for red in redes if resultados.get(red) is None]
+    anotado = (anotados or {}).get(plataformas.TIKTOK)
+    if anotado is not None:
+        envio, conexion, sesion, usuario = anotado
+        if plataformas.TIKTOK in bien:
+            temporizador.una_vez(
+                frame, 15000, _avisar_si_no_aparece, frame, envio,
+                conexion, sesion, usuario)
+        else:
+            mensajes_vistos.olvidar_envio(envio)
     if not fallos:
         avisar(_("Mensaje enviado a {redes}.").format(
             redes=_unir(bien)), "enviado")
