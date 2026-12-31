@@ -312,6 +312,27 @@ class TestLetrasAccesoTransmision(unittest.TestCase):
         self.dialogo._aplicar_visibilidad()
         self.assertEqual(letras_repetidas(self.dialogo), {})
 
+    def test_en_ingles_sin_letras_repetidas_con_cada_texto_del_directo(self):
+        with ingles():
+            pagina = gui_transmision.PaginaTransmision(
+                self.marco, PrincipalFalsa(), GestorFalso(), OperacionesFalsas(),
+                al_probar_equipo=lambda: None,
+                al_probar_conexion=lambda: None)
+            self.addCleanup(destruir, pagina)
+            self.assertEqual(pagina.btn_probar_equipo.GetName(),
+                             _("Probar equipo…"))
+            self.assertEqual(pagina.btn_probar_conexion.GetName(),
+                             _("Probar conexión…"))
+            for transmitiendo, deteniendo in ((False, False), (True, False),
+                                              (True, True)):
+                with self.subTest(transmitiendo=transmitiendo,
+                                  deteniendo=deteniendo):
+                    if transmitiendo:
+                        pagina._directo.sincronizar(
+                            True, deteniendo=deteniendo)
+                        pagina._aplicar_visibilidad()
+                    self.assertEqual(letras_repetidas(pagina), {})
+
 
 class TestLetrasAccesoPanelObs(unittest.TestCase):
     @staticmethod
@@ -370,13 +391,13 @@ class TestLetrasAccesoPanelObs(unittest.TestCase):
             with self.subTest(pagina=pagina):
                 self.assertEqual(repetidas, {})
 
-    def test_general_tiene_el_boton_de_probar_el_equipo(self):
-        boton_equipo = self.dialogo._pagina_general.btn_probar_equipo
+    def test_transmision_tiene_el_boton_de_probar_el_equipo(self):
+        boton_equipo = self.dialogo._pagina_transmision.btn_probar_equipo
         self.assertEqual(boton_equipo.GetLabel(), _("Probar e&quipo…"))
         self.assertEqual(boton_equipo.GetName(), _("Probar equipo…"))
 
-    def test_general_tiene_el_boton_de_probar_la_conexion(self):
-        boton_conexion = self.dialogo._pagina_general.btn_probar_conexion
+    def test_transmision_tiene_el_boton_de_probar_la_conexion(self):
+        boton_conexion = self.dialogo._pagina_transmision.btn_probar_conexion
         self.assertEqual(boton_conexion.GetLabel(),
                          _("Probar co&nexión…"))
         self.assertEqual(boton_conexion.GetName(),

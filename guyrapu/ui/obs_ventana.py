@@ -51,7 +51,8 @@ class VentanaObs(wx.Dialog):
 
     def __init__(self, parent, principal, gestor=None,
                  pestana=PESTANA_ESCENA, preparar=False):
-        super().__init__(None, title=_("Panel de OBS"), size=(680, 600),
+        # El renglón de botones de Perfiles necesita este ancho en inglés.
+        super().__init__(None, title=_("Panel de OBS"), size=(760, 600),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.MINIMIZE_BOX
                          | wx.RESIZE_BORDER | wx.MAXIMIZE_BOX,
                          name="DialogoObs")
@@ -95,7 +96,8 @@ class VentanaObs(wx.Dialog):
     def _crear_paginas(self):
         self._pagina_transmision = PaginaTransmision(
             self.nb, self._principal, self._gestor, self._operaciones,
-            self._refrescar_general)
+            self._refrescar_general, al_probar_equipo=self._probar_equipo,
+            al_probar_conexion=self._probar_conexion)
         self._pagina_escena = PaginaEscena(
             self.nb, self, self._gestor, self._operaciones,
             self._restablecimiento, self._escena_elegida, self._elegir_escena)
@@ -110,7 +112,7 @@ class VentanaObs(wx.Dialog):
             self.nb, self._principal, self._gestor, self._operaciones)
         self._pagina_general = PaginaGeneral(
             self.nb, self._actualizar_general, self._mostrar_obs,
-            self._cerrar_obs, self._probar_equipo, self._probar_conexion)
+            self._cerrar_obs)
         self.nb.AddPage(self._pagina_general, _("General"))
         self.nb.AddPage(self._pagina_escena, _("Escena"))
         self.nb.AddPage(self._pagina_transmision, _("Transmisión"))

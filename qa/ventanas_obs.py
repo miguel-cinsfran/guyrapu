@@ -30,12 +30,13 @@ PESTANA_PERFILES = 5
 
 ESPERADOS_EN_TODAS = ("Cerrar",)
 
-ORDEN_TRANSMISION = ("Transmitir en directo", "Restream…")
+ORDEN_TRANSMISION = ("Transmitir en directo", "Probar equipo…",
+                     "Probar conexión…", "Restream…")
 
 ESPERADOS_POR_PESTANA = {
-    "General": ("Estado", "Actualizar estado", "Mostrar OBS",
-                "Probar equipo…", "Probar conexión…"),
-    "Transmisión": ("Transmitir en directo", "Restream…"),
+    "General": ("Estado", "Actualizar estado", "Mostrar OBS", "Cerrar OBS"),
+    "Transmisión": ("Transmitir en directo", "Probar equipo…",
+                    "Probar conexión…", "Restream…"),
     "Escena": ("Escenas", "Cambiar escena", "Agregar escena", "Fuentes",
                "Aplicar diseño", "Agregar fuente",
                "Deshacer todos los cambios"),

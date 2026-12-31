@@ -170,7 +170,7 @@ class TestBotonCerrarObs(unittest.TestCase):
         self.addCleanup(destruir, marco)
         pagina = obs_pagina_general.PaginaGeneral(
             marco, lambda: None, lambda: None,
-            al_cerrar or (lambda: None), lambda: None, lambda: None)
+            al_cerrar or (lambda: None))
         self.addCleanup(destruir, pagina)
         return pagina
 
@@ -207,8 +207,7 @@ class TestPaginaGeneral(unittest.TestCase):
         marco = wx.Frame(None)
         self.addCleanup(destruir, marco)
         pagina = obs_pagina_general.PaginaGeneral(
-            marco, lambda: None, lambda: None, lambda: None,
-            lambda: None, lambda: None)
+            marco, lambda: None, lambda: None, lambda: None)
         self.addCleanup(destruir, pagina)
         return pagina
 
@@ -237,6 +236,24 @@ class TestPaginaGeneral(unittest.TestCase):
 
     def _fila(self, pagina, indice):
         return skin_filas.funcion(pagina.lista)(indice)
+
+    def test_solo_tiene_la_lista_y_los_tres_botones_con_ocho_entre_ellos(
+            self):
+        pagina = self._pagina()
+        self.assertEqual(
+            pagina.acciones,
+            (pagina.lista, pagina.btn_actualizar,
+             pagina.btn_mostrar, pagina.btn_cerrar))
+        for nombre in ("btn_probar_equipo", "btn_probar_conexion"):
+            with self.subTest(nombre=nombre):
+                self.assertFalse(hasattr(pagina, nombre))
+        caja = pagina.GetSizer().GetItem(0).GetSizer()
+        fila = caja.GetItem(4).GetSizer()
+        self.assertEqual(
+            [fila.GetItem(indice).GetWindow() for indice in (0, 2, 4)],
+            [pagina.btn_actualizar, pagina.btn_mostrar, pagina.btn_cerrar])
+        self.assertEqual(fila.GetItem(1).GetSpacer().GetWidth(), 8)
+        self.assertEqual(fila.GetItem(3).GetSpacer().GetWidth(), 8)
 
     def test_p1_lista_nombre_y_valor_con_el_texto_entero_de_hoy(self):
         pagina = self._pagina()
@@ -562,7 +579,18 @@ class TestVentanaSinDeshabilitar(unittest.TestCase):
                 mock.patch.object(
                     panel_obs.dialogo_prueba_equipo,
                     "PruebaEquipoPanel") as panel:
-            self._pulsar(dialogo._pagina_general.btn_probar_equipo)
+            self._pulsar(dialogo._pagina_transmision.btn_probar_equipo)
+        anunciar.assert_called_once_with("Consultando OBS.")
+        panel.assert_not_called()
+
+    def test_en_vuelo_probar_la_conexion_avisa_y_no_abre_el_cuadro(self):
+        dialogo = self._crear()
+        self._en_vuelo(dialogo)
+        with mock.patch.object(operaciones_obs, "anunciar") as anunciar, \
+                mock.patch(
+                    "guyrapu.ui.dialogo_prueba_conexion."
+                    "PruebaConexionPanel") as panel:
+            self._pulsar(dialogo._pagina_transmision.btn_probar_conexion)
         anunciar.assert_called_once_with("Consultando OBS.")
         panel.assert_not_called()
 
@@ -602,7 +630,26 @@ class TestVentanaSinDeshabilitar(unittest.TestCase):
                 mock.patch.object(
                     panel_obs.dialogo_prueba_equipo,
                     "PruebaEquipoPanel") as panel:
-            self._pulsar(dialogo._pagina_general.btn_probar_equipo)
+            self._pulsar(dialogo._pagina_transmision.btn_probar_equipo)
+        panel.assert_called_once()
+
+    def test_sin_conexion_probar_la_conexion_sigue_abriendo_el_cuadro(self):
+        dialogo = self._fallar(self._crear())
+        with mock.patch.object(
+                dialogo, "_cliente_obs", return_value=object()), \
+                mock.patch(
+                    "guyrapu.youtube.credenciales.efectivas",
+                    return_value={}), \
+                mock.patch(
+                    "guyrapu.youtube.credenciales.hay_sesion",
+                    return_value=False), \
+                mock.patch(
+                    "guyrapu.youtube.youtube_api.ClienteYouTube",
+                    return_value=object()), \
+                mock.patch(
+                    "guyrapu.ui.dialogo_prueba_conexion."
+                    "PruebaConexionPanel") as panel:
+            self._pulsar(dialogo._pagina_transmision.btn_probar_conexion)
         panel.assert_called_once()
 
 
@@ -718,10 +765,10 @@ class TestFranjaEnVentana(unittest.TestCase):
             pagina = ventana.nb.GetPage(indice)
             nombres[ventana.nb.GetPageText(indice)] = self._en_orden(pagina)
         self.assertEqual(nombres["General"], [
-            "Estado", "Actualizar estado", "Mostrar OBS", "Cerrar OBS",
-            "Probar equipo…", "Probar conexión…"])
+            "Estado", "Actualizar estado", "Mostrar OBS", "Cerrar OBS"])
         self.assertEqual(nombres["Transmisión"], [
-            "Transmitir en directo", "Restream…"])
+            "Transmitir en directo", "Probar equipo…", "Probar conexión…",
+            "Restream…"])
         self.assertEqual(nombres["Audio"], [
             "Fuentes de audio", "Silenciar", "Escuchar",
             "Elegir micrófono…", "Probar nivel", "Filtros…"])

@@ -23,12 +23,15 @@ from guyrapu.voice import sound_player
 class PaginaTransmision(wx.Panel):
     """Lo que hace la pestaña Transmisión: el directo y sus acciones."""
 
-    def __init__(self, parent, principal, gestor, operaciones, al_terminar=None):
+    def __init__(self, parent, principal, gestor, operaciones, al_terminar=None,
+                 *, al_probar_equipo=None, al_probar_conexion=None):
         super().__init__(parent, name="PaginaTransmision")
         self._principal = principal
         self._gestor = gestor
         self._operaciones = operaciones
         self._al_terminar = al_terminar
+        self._al_probar_equipo = al_probar_equipo
+        self._al_probar_conexion = al_probar_conexion
         self._puerto_ocupado_avisado = False
         self._leer_config()
         self._escena_al_aire = ""
@@ -51,13 +54,16 @@ class PaginaTransmision(wx.Panel):
         caja = wx.BoxSizer(wx.VERTICAL)
         self._crear_grupo_directo(caja)
         caja.AddSpacer(20)
+        self._crear_grupo_antes_de_transmitir(caja)
+        caja.AddSpacer(20)
         self.btn_restream = boton(
             self, pgettext("pestaña Transmisión", "Re&stream…"),
             _("Restream…"))
         caja.Add(self.btn_restream, 0)
         exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
         self.SetSizer(exterior)
-        self.acciones = (self.btn_directo, self.btn_restream)
+        self.acciones = (self.btn_directo, self.btn_probar_equipo,
+                         self.btn_probar_conexion, self.btn_restream)
 
     def _crear_grupo_directo(self, contenido):
         grupo = wx.BoxSizer(wx.VERTICAL)
@@ -68,7 +74,24 @@ class PaginaTransmision(wx.Panel):
         interior.Add(self.btn_directo, 0)
         contenido.Add(grupo, 0, wx.EXPAND)
 
+    def _crear_grupo_antes_de_transmitir(self, contenido):
+        grupo = wx.BoxSizer(wx.VERTICAL)
+        interior = formulario.agregar_seccion(
+            grupo, self, _("Antes de transmitir"))
+        self.btn_probar_equipo = boton(
+            self, _("Probar e&quipo…"), _("Probar equipo…"))
+        self.btn_probar_conexion = boton(
+            self, _("Probar co&nexión…"), _("Probar conexión…"))
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        fila.Add(self.btn_probar_equipo, 0)
+        fila.AddSpacer(8)
+        fila.Add(self.btn_probar_conexion, 0)
+        interior.Add(fila, 0)
+        contenido.Add(grupo, 0, wx.EXPAND)
+
     def _enlazar_eventos(self):
+        self.btn_probar_equipo.Bind(wx.EVT_BUTTON, self._probar_equipo)
+        self.btn_probar_conexion.Bind(wx.EVT_BUTTON, self._probar_conexion)
         self.btn_restream.Bind(wx.EVT_BUTTON, self._abrir_restream)
 
     def destino_actual(self):
@@ -180,6 +203,12 @@ class PaginaTransmision(wx.Panel):
         anunciar(_("No se pudo activar el chat en el vídeo: el puerto {puerto} "
                    "está en uso. Cámbialo en Preferencias, categoría "
                    "OBS.").format(puerto=puerto))
+
+    def _probar_equipo(self, event):
+        self._al_probar_equipo()
+
+    def _probar_conexion(self, event):
+        self._al_probar_conexion()
 
     def _abrir_restream(self, event):
         menu_transmision.abrir_restream(self._principal)

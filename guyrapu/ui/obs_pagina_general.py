@@ -19,21 +19,17 @@ TEXTO_SIN_CONEXION = estado_panel.TEXTO_SIN_CONEXION
 
 class PaginaGeneral(wx.Panel):
 
-    def __init__(self, parent, al_actualizar, al_mostrar, al_cerrar,
-                 al_probar_equipo, al_probar_conexion):
+    def __init__(self, parent, al_actualizar, al_mostrar, al_cerrar):
         super().__init__(parent, name="PaginaGeneral")
         self._al_actualizar = al_actualizar
         self._al_mostrar = al_mostrar
         self._al_cerrar = al_cerrar
-        self._al_probar_equipo = al_probar_equipo
-        self._al_probar_conexion = al_probar_conexion
         self._filas = ()
         self._texto_vacio = _(estado_panel.TEXTO_SIN_CONEXION)
         self._crear_controles()
         self._enlazar_eventos()
         self.acciones = (self.lista, self.btn_actualizar,
-                         self.btn_mostrar, self.btn_cerrar,
-                         self.btn_probar_equipo, self.btn_probar_conexion)
+                         self.btn_mostrar, self.btn_cerrar)
 
     def _crear_controles(self):
         exterior = wx.BoxSizer(wx.VERTICAL)
@@ -69,18 +65,13 @@ class PaginaGeneral(wx.Panel):
             self, _("Mostrar &OBS"), nombre_de_etiqueta(_("Mostrar &OBS")))
         self.btn_cerrar = boton(
             self, _("&Cerrar OBS"), nombre_de_etiqueta(_("&Cerrar OBS")))
-        self.btn_probar_equipo = boton(
-            self, _("Probar e&quipo…"), _("Probar equipo…"))
-        self.btn_probar_conexion = boton(self, _("Probar co&nexión…"), _("Probar conexión…"))
 
     def _fila_botones(self):
         fila = wx.BoxSizer(wx.HORIZONTAL)
-        controles = (self.btn_actualizar, self.btn_mostrar,
-                     self.btn_cerrar, self.btn_probar_equipo,
-                     self.btn_probar_conexion)
+        controles = (self.btn_actualizar, self.btn_mostrar, self.btn_cerrar)
         for indice, control in enumerate(controles):
             if indice:
-                fila.AddSpacer(24 if indice == 3 else 8)
+                fila.AddSpacer(8)
             fila.Add(control, 0)
         return fila
 
@@ -88,12 +79,6 @@ class PaginaGeneral(wx.Panel):
         self.btn_actualizar.Bind(wx.EVT_BUTTON, self._actualizar)
         self.btn_mostrar.Bind(wx.EVT_BUTTON, self._mostrar)
         self.btn_cerrar.Bind(wx.EVT_BUTTON, self._cerrar_obs)
-        self.btn_probar_equipo.Bind(wx.EVT_BUTTON, self._probar_equipo)
-        self.btn_probar_conexion.Bind(wx.EVT_BUTTON,
-                                      self._probar_conexion)
-
-    def _probar_conexion(self, event):
-        self._al_probar_conexion()
 
     def _actualizar(self, event):
         self._al_actualizar()
@@ -103,9 +88,6 @@ class PaginaGeneral(wx.Panel):
 
     def _cerrar_obs(self, event):
         self._al_cerrar()
-
-    def _probar_equipo(self, event):
-        self._al_probar_equipo()
 
     def _fila_dibujada(self, indice):
         if not 0 <= indice < len(self._filas):

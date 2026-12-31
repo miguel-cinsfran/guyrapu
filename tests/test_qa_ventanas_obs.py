@@ -148,20 +148,34 @@ class TestFaltanEnTab(unittest.TestCase):
 
 class TestOrdenDeTransmision(unittest.TestCase):
 
-    def test_los_dos_botones_estan_en_orden(self):
+    def test_los_cuatro_botones_estan_en_orden(self):
         self.assertIsNone(ventanas_obs.orden_de_transmision([
             "Button: Transmitir en directo",
+            "Button: Probar equipo…",
+            "Button: Probar conexión…",
             "Button: Restream…"]))
 
     def test_el_recorrido_circular_sigue_en_orden(self):
         self.assertIsNone(ventanas_obs.orden_de_transmision([
+            "Button: Probar equipo…",
+            "Button: Probar conexión…",
             "Button: Restream…",
             "Button: Transmitir en directo"]))
 
+    def test_el_orden_cambiado_es_fallo_y_lo_muestra(self):
+        texto = ventanas_obs.orden_de_transmision([
+            "Button: Transmitir en directo",
+            "Button: Probar conexión…",
+            "Button: Probar equipo…",
+            "Button: Restream…"])
+        self.assertIsNotNone(texto)
+        self.assertIn("probar conexión…", texto)
 
     def test_la_marca_de_mnemonico_no_cambia_el_orden(self):
         self.assertIsNone(ventanas_obs.orden_de_transmision([
-            "Button: Transm&itir en directo", "Button: Re&stream…"]))
+            "Button: Transm&itir en directo",
+            "Button: Probar e&quipo…", "Button: Probar co&nexión…",
+            "Button: Re&stream…"]))
 
 
 class TestEsperadosDePestana(unittest.TestCase):
@@ -177,6 +191,8 @@ class TestEsperadosDePestana(unittest.TestCase):
         self.assertNotIn("Transmitir a", esperados)
         self.assertNotIn("Usuario de TikTok", esperados)
         self.assertIn("Transmitir en directo", esperados)
+        self.assertIn("Probar equipo…", esperados)
+        self.assertIn("Probar conexión…", esperados)
         self.assertIn("Restream…", esperados)
         self.assertNotIn("Estado", esperados)
         self.assertNotIn("Actualizar estado", esperados)
@@ -211,16 +227,21 @@ class TestEsperadosDePestana(unittest.TestCase):
             with self.subTest(nombre=nombre):
                 self.assertIn(nombre, esperados)
 
-    def test_general_pide_estado_actualizar_mostrar_y_probar_el_equipo(self):
+    def test_general_pide_estado_actualizar_mostrar_y_cerrar_obs(self):
         esperados = ventanas_obs.esperados_de_pestana("General")
-        self.assertIn("Estado", esperados)
-        self.assertIn("Actualizar estado", esperados)
-        self.assertIn("Mostrar OBS", esperados)
-        self.assertIn("Probar equipo…", esperados)
+        for nombre in ("Estado", "Actualizar estado", "Mostrar OBS",
+                       "Cerrar OBS"):
+            with self.subTest(nombre=nombre):
+                self.assertIn(nombre, esperados)
+        for nombre in ("Probar equipo…", "Probar conexión…"):
+            with self.subTest(nombre=nombre):
+                self.assertNotIn(nombre, esperados)
 
-    def test_general_pide_probar_la_conexion(self):
+    def test_transmision_pide_probar_la_conexion(self):
         self.assertIn("Probar conexión…",
-                      ventanas_obs.esperados_de_pestana("General"))
+                      ventanas_obs.esperados_de_pestana("Transmisión"))
+        self.assertNotIn("Probar conexión…",
+                         ventanas_obs.esperados_de_pestana("General"))
 
 
 class TestEsperarHabilitado(unittest.TestCase):

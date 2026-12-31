@@ -307,6 +307,8 @@ class TestPanelTransmision(unittest.TestCase):
         "test_el_panel_ya_no_tiene_los_controles_que_salieron",
         "test_letras_de_atajo_unicas_y_ascii",
         "test_los_botones_tienen_sus_nombres_accesibles",
+        "test_grupo_antes_de_transmitir_con_los_dos_botones_en_un_renglon",
+        "test_botones_de_prueba_llaman_a_su_callback",
     })
 
     @classmethod
@@ -548,7 +550,7 @@ class TestPanelTransmision(unittest.TestCase):
     def test_titulo_y_grupos(self):
         self.assertEqual(self.ventana.GetTitle(), "Panel de OBS")
         titulos = [caja.GetLabel() for caja in self._titulos(self.dialogo)]
-        self.assertEqual(titulos, ["Directo"])
+        self.assertEqual(titulos, ["Directo", "Antes de transmitir"])
 
     def test_el_panel_abre_en_general_y_general_es_la_pagina_cero(self):
         ventana = self._crear(pestana=obs_ventana.PESTANA_GENERAL)
@@ -587,7 +589,8 @@ class TestPanelTransmision(unittest.TestCase):
 
     def test_orden_de_tab_de_la_pestana(self):
         self.assertEqual(self._nombres_en_orden(self.dialogo), [
-            "Transmitir en directo", "Restream…"])
+            "Transmitir en directo", "Probar equipo…", "Probar conexión…",
+            "Restream…"])
 
     def test_la_pestana_no_tiene_lista_ni_campo_de_destino(self):
         for nombre in ("Transmitir a", "Usuario de TikTok"):
@@ -875,7 +878,48 @@ class TestPanelTransmision(unittest.TestCase):
     def test_los_botones_tienen_sus_nombres_accesibles(self):
         self.assertEqual(self.dialogo.btn_directo.GetName(),
                          "Transmitir en directo")
+        self.assertEqual(self.dialogo.btn_probar_equipo.GetName(),
+                         "Probar equipo…")
+        self.assertEqual(self.dialogo.btn_probar_conexion.GetName(),
+                         "Probar conexión…")
         self.assertEqual(self.dialogo.btn_restream.GetName(), "Restream…")
+
+    def test_grupo_antes_de_transmitir_con_los_dos_botones_en_un_renglon(self):
+        pagina = self.dialogo
+        self.assertEqual(
+            pagina.acciones,
+            (pagina.btn_directo, pagina.btn_probar_equipo,
+             pagina.btn_probar_conexion, pagina.btn_restream))
+        caja = pagina.GetSizer().GetItem(0).GetSizer()
+        hijos = caja.GetChildren()
+        self.assertEqual(hijos[1].GetSpacer().GetHeight(), 20)
+        self.assertEqual(hijos[3].GetSpacer().GetHeight(), 20)
+        self.assertIs(hijos[2].GetSizer().GetItem(0).GetWindow(),
+                      self._titulo_por_texto(pagina, "Antes de transmitir"))
+        interior = hijos[2].GetSizer().GetItem(1).GetSizer()
+        fila = interior.GetItem(0).GetSizer()
+        self.assertIs(fila.GetItem(0).GetWindow(), pagina.btn_probar_equipo)
+        self.assertEqual(fila.GetItem(1).GetSpacer().GetWidth(), 8)
+        self.assertIs(fila.GetItem(2).GetWindow(), pagina.btn_probar_conexion)
+        self.assertIs(hijos[4].GetWindow(), pagina.btn_restream)
+
+    def _titulo_por_texto(self, pagina, texto):
+        for titulo in self._titulos(pagina):
+            if titulo.GetLabel() == texto:
+                return titulo
+        return None
+
+    def test_botones_de_prueba_llaman_a_su_callback(self):
+        pagina = self.dialogo
+        with mock.patch.object(pagina, "_al_probar_equipo") as equipo, \
+                mock.patch.object(pagina, "_al_probar_conexion") as conexion:
+            self._pulsar(pagina.btn_probar_equipo)
+            equipo.assert_called_once_with()
+            conexion.assert_not_called()
+            equipo.reset_mock()
+            self._pulsar(pagina.btn_probar_conexion)
+            conexion.assert_called_once_with()
+            equipo.assert_not_called()
 
     def _pedir(self, resultado):
         return mock.patch(
