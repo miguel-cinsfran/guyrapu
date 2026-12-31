@@ -43,9 +43,8 @@ ESPERADOS_POR_PESTANA = {
               "Probar nivel", "Filtros", "Escuchar"),
     "Grabación": ("Iniciar grabación", "Grabar también al transmitir",
                   "Grabaciones y clips"),
-    "Perfiles": ("Perfiles de OBS", "Usar este perfil", "Nuevo…",
-                 "Duplicar…", "Eliminar", "Editar ajustes…",
-                 "Preparar perfiles…"),
+    "Perfiles": ("Perfiles de OBS", "Usar este perfil", "Editar ajustes…",
+                 "Nuevo…", "Más acciones", "Eliminar"),
 }
 
 
