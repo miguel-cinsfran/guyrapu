@@ -595,6 +595,29 @@ class TestBarraDeMenusFija(unittest.TestCase):
         self.assertIs(cfg["barra_de_menus_fija"], True)
 
 
+class TestVentanasFabrica(unittest.TestCase):
+
+    def test_seccion_ventanas_vacia_con_una_clave_por_ventana(self):
+        self.assertEqual(pred.seccion("ventanas"), {
+            "principal": "", "musica": "", "obs": "", "interaccion": "",
+            "preferencias": "", "descargas": "", "ia": "", "historial": "",
+        })
+
+    def test_borrar_la_clave_la_deja_vacia_en_el_ini(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / "config.ini"
+            pred.escribir(ruta)
+            texto = ruta.read_text(encoding="utf-8")
+            self.assertIn("[ventanas]\nprincipal =\nmusica =\n", texto)
+            self.assertIn("ia =\nhistorial =\n", texto)
+            texto = texto.replace("principal =\n", "")
+            ruta.write_text(texto, encoding="utf-8")
+            p = config._mk_parser()
+            p.read(ruta, encoding="utf-8")
+            self.assertFalse(p.has_option("ventanas", "principal"))
+            self.assertEqual(p.get("ventanas", "musica").strip(), "")
+
+
 class TestEventosDelRegistro(unittest.TestCase):
     def test_seccion_eventos_viene_de_avisos_tiktok(self):
         from guyrapu.core import avisos_tiktok

@@ -307,7 +307,7 @@ class PruebaNombresSonido(unittest.TestCase):
 
 # Secciones que Preferencias arma recorriendo una lista: [estado] sale de
 # COMPONENTES (regla 1) y [atajos] se edita en su página propia (regla 4).
-_SECCIONES_CON_REGLA_PROPIA = {"estado", "atajos"}
+_SECCIONES_CON_REGLA_PROPIA = {"estado", "atajos", "ventanas"}
 
 # Pares que se leen fuera de `config.py`: dónde se lee cada uno.
 LEIDAS_FUERA = {

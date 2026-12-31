@@ -131,6 +131,33 @@ class TestCierreConFinPendiente(unittest.TestCase):
             contenido = archivos[0].read_text(encoding="utf-8")
         self.assertEqual(contenido, "Ana: 1 mensaje\n")
 
+    def test_apagar_guarda_el_lugar_antes_de_ocultar(self):
+        frame = self._frame()
+        orden = []
+        frame.Hide = mock.Mock(side_effect=lambda: orden.append("ocultar"))
+
+        def anotar(*_args):
+            orden.append("guardar")
+
+        with mock.patch.object(gui_cierre.recordar_lugar, "guardar",
+                               side_effect=anotar) as guardar, \
+                mock.patch.object(gui_cierre, "comprobar_cierre"), \
+                mock.patch.object(gui_cierre.overlay_servidor, "apagar"), \
+                mock.patch.object(gui_cierre._snd, "cerrar"), \
+                mock.patch.object(gui_cierre.atenuacion, "detener"), \
+                mock.patch.object(
+                    gui_cierre.diagnostico, "hilos_vivos_de_la_aplicacion",
+                    return_value=()), \
+                mock.patch.object(
+                    gui_cierre.diagnostico, "registrar_cierre_pedido"), \
+                mock.patch.object(gui_cierre.fin_pendiente, "leer",
+                                  return_value=[]), \
+                mock.patch("guyrapu.ui.gui_mcp.apagar"), \
+                mock.patch("guyrapu.ui.gui_sesion.guardar_resumen_sesion"):
+            gui_cierre.apagar(frame)
+        guardar.assert_called_once_with(frame, "principal")
+        self.assertEqual(orden[:2], ["guardar", "ocultar"])
+
     def test_p7_al_cerrar_la_ventana_cierra_el_escritor_compartido(self):
         frame = self._frame()
 

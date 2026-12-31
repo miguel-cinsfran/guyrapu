@@ -948,6 +948,22 @@ class TestVentanaIAVentana(unittest.TestCase):
         dialogo.SetClientSize((cliente.width + 120, cliente.height + 120))
         self.assertGreater(dialogo.lst_conversacion.GetSize().height, alto)
 
+    def test_p4_se_puede_agrandar_y_no_bajar_del_tamano_de_apertura(self):
+        dialogo = self._ventana()
+        estilo = dialogo.GetWindowStyleFlag()
+        self.assertTrue(estilo & wx.RESIZE_BORDER)
+        self.assertTrue(estilo & wx.MAXIMIZE_BOX)
+        cliente = dialogo.GetClientSize()
+        minimo = dialogo.GetMinClientSize()
+        self.assertGreaterEqual(minimo.width, cliente.width)
+        self.assertGreaterEqual(minimo.height, cliente.height)
+        dialogo.SetClientSize((700, 400))
+        wx.Yield()
+        self.assertGreaterEqual(dialogo.GetClientSize().width,
+                                cliente.width)
+        self.assertGreaterEqual(dialogo.GetClientSize().height,
+                                cliente.height)
+
     def test_enviar_es_el_boton_por_defecto_y_principal(self):
         dialogo = self._ventana()
         self.assertIs(dialogo.GetDefaultItem(), dialogo.btn_enviar)

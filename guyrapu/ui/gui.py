@@ -31,7 +31,7 @@ from guyrapu.capture import estado_sesion
 from guyrapu.core import historial
 from guyrapu.ui.lista_chat import MensajeChat
 from guyrapu.ui.menu_habilitado import habilitar, habilitar_varios
-from guyrapu.ui import atajos_captura, confirmar
+from guyrapu.ui import atajos_captura, confirmar, recordar_lugar
 from guyrapu.ui import gui_cierre
 from guyrapu.ui import gui_construccion
 from guyrapu.ui import gui_regiones
@@ -207,7 +207,7 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
             lambda: vigia_interfaz.vigilar_hilo_interfaz(
                 lambda: self._diagnostico_marca, self._diagnostico_parada),
             "VigilanteInterfaz").start()
-        self.Centre()
+        recordar_lugar.poner(self, "principal", self.Centre)
 
     # ── Barra de menú ────────────────────────────────────────────────────────
 

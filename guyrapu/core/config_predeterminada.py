@@ -253,6 +253,16 @@ _ORDEN: list[tuple[str, list[tuple[str, str]]]] = [
         ("fuentes_en_vivo", "true"),
         ("avisos", "sonido_y_texto"),
     ]),
+    ("ventanas", [
+        ("principal", ""),
+        ("musica", ""),
+        ("obs", ""),
+        ("interaccion", ""),
+        ("preferencias", ""),
+        ("descargas", ""),
+        ("ia", ""),
+        ("historial", ""),
+    ]),
 ]
 
 # Mapa para consultas rápidas por sección y clave (con orden preservado)

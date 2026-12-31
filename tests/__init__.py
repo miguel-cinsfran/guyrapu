@@ -8,6 +8,7 @@ import socket
 from contextlib import contextmanager
 
 os.environ.setdefault("GUYRAPU_IDIOMA", "es")
+os.environ.setdefault("GUYRAPU_SIN_LUGARES", "1")
 
 
 def _es_destino_local(destino):

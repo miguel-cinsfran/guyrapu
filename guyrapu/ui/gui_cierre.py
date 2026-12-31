@@ -21,7 +21,7 @@ from guyrapu.core.idioma import _
 from guyrapu.downloads.descargas import gestor
 from guyrapu.music import atenuacion
 from guyrapu.obs import overlay_servidor
-from guyrapu.ui import confirmar
+from guyrapu.ui import confirmar, recordar_lugar
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.confirmar_salida import (
     descargas_sin_terminar, mensaje_confirmar_salida, mensaje_con_descargas)
@@ -99,10 +99,7 @@ def apagar(frame):
     diagnostico.registrar_cierre_pedido(frame._diagnostico_parada)
     actualizar_vigilante_obs_cierre(frame)
     _abandonar_supervisor(frame)
-    try:    frame._timer.Stop()
-    except Exception as error: logger.debug("no se pudo detener el temporizador: %s", error)
-    try:    frame._diagnostico_timer.Stop()
-    except Exception as error: logger.debug("no se pudo detener el diagnóstico: %s", error)
+    _detener_temporizadores(frame)
     from guyrapu.ui import gui_sesion
     gui_sesion.guardar_resumen_sesion(frame)
     frame.chat_vivo.descartar()
@@ -110,6 +107,7 @@ def apagar(frame):
     if apagado.hilos_captura_vivos(hilos_previos):
         # Traductores: aviso mientras se cierra la app.
         anunciar(_("Cerrando"))
+    recordar_lugar.guardar(frame, "principal")
     try:    frame.Hide()
     except Exception as error: logger.debug("no se pudo ocultar la ventana: %s", error)
     if frame.on_desconectar_cb:
@@ -140,6 +138,13 @@ def apagar(frame):
     frame._cierre_inicio = time.monotonic()
     frame._cierre_tope = apagado.TOPE_ESPERA_CIERRE
     comprobar_cierre(frame)
+
+
+def _detener_temporizadores(frame):
+    try:    frame._timer.Stop()
+    except Exception as error: logger.debug("no se pudo detener el temporizador: %s", error)
+    try:    frame._diagnostico_timer.Stop()
+    except Exception as error: logger.debug("no se pudo detener el diagnóstico: %s", error)
 
 
 def _parar_captura_y_tiktok(frame):

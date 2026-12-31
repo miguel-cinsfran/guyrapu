@@ -16,7 +16,7 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.interaction import conversion_disparadores
 from guyrapu.ui import (ayuda_manual, ensayo_ventana, formulario, paleta,
-                        tecla_escape)
+                        recordar_lugar, tecla_escape)
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.comandos_ventana import PanelComandos
 from guyrapu.ui.disparadores_ventana import PanelDisparadores
@@ -103,7 +103,7 @@ class VentanaInteraccion(wx.Dialog):
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
         self.Bind(wx.EVT_CLOSE, self._al_cerrar)
         paleta.pintar_ventana(self)
-        self.Centre()
+        recordar_lugar.poner(self, "interaccion", self.Centre)
         self._paginas[self.pagina_actual()].lista.SetFocus()
 
     def _entradas(self, padre):

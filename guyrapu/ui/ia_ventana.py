@@ -21,7 +21,8 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs.obs_panel import GestorPanelObs
 from guyrapu.ui import ia_lectura, ia_privacidad
 from guyrapu.ui import (
-    ayuda_manual, boton_motivo, formulario, paleta, tecla_escape)
+    ayuda_manual, boton_motivo, formulario, paleta, recordar_lugar,
+    tecla_escape)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.ia_agregar_captura import pedir_captura
 from guyrapu.ui.ia_avisos_espera import AvisosDeEspera
@@ -58,7 +59,11 @@ class DialogoMensaje(wx.Dialog):
 
 class VentanaIA(wx.Dialog):
     def __init__(self, padre, charla=None, descripcion=""):
-        super().__init__(padre, title=_(TITULO), name="VentanaIA")
+        super().__init__(
+            padre, title=_(TITULO),
+            style=(wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
+                   | wx.MAXIMIZE_BOX),
+            name="VentanaIA")
         self._charla = charla if charla is not None else conversacion.Conversacion()
         self._descripcion = descripcion or ""
         self._n_consulta = 0
@@ -69,6 +74,7 @@ class VentanaIA(wx.Dialog):
         self._rehacer_lista()
         self.txt_mensaje.SetFocus()
         paleta.pintar_ventana(self)
+        recordar_lugar.poner(self, "ia", self.Centre)
 
     def _crear_conversacion(self, vs) -> None:
         """El rótulo, la lista y el recuadro de la conversación."""
@@ -118,7 +124,12 @@ class VentanaIA(wx.Dialog):
         formulario.agregar_fila(vs, None, self._fila_botones())
         self.SetSizer(exterior)
         self.SetClientSize((860, 560))
-        self.SetMinClientSize((self.FromDIP(720), self.FromDIP(480)))
+        area = wx.Display().GetClientArea()
+        marco_x = self.GetSize().width - self.GetClientSize().width
+        marco_y = self.GetSize().height - self.GetClientSize().height
+        self.SetMinClientSize((
+            min(860, max(1, area.width - marco_x)),
+            min(560, max(1, area.height - marco_y))))
         self.btn_enviar.SetDefault()
         self.txt_mensaje.Bind(wx.EVT_TEXT_ENTER, self._al_enviar)
         self.btn_enviar.Bind(wx.EVT_BUTTON, self._al_enviar)

@@ -19,7 +19,8 @@ from guyrapu.core import config_mcp
 from guyrapu.core import paths
 from guyrapu.core.ini_tipado import separar_por_comas
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import atajos_captura, ayuda_manual, confirmar, formulario
+from guyrapu.ui import (atajos_captura, ayuda_manual, confirmar, formulario,
+                        recordar_lugar)
 from guyrapu.ui import entradas_preferencias
 from guyrapu.ui import gui_aplicar_preferencias
 from guyrapu.ui import preferencias_buscar, preferencias_ir_a
@@ -108,7 +109,7 @@ class PreferenciasDialog(wx.Dialog):
         # La letra nueva cambia lo que mide cada página: se viste antes de medir.
         paleta.pintar_ventana(self)
         self._ajustar_minimo()
-        self.Centre()
+        recordar_lugar.poner(self, "preferencias", self.Centre)
 
     def _build_ui(self, perezosa):
         panel = wx.Panel(self, name="PanelPreferencias")

@@ -346,6 +346,26 @@ class TestPaginaUnica(unittest.TestCase):
             (lista.GetBackgroundColour(), lista.GetForegroundColour()), antes)
         self.assertFalse(hasattr(lista, "_pintar_skin"))
 
+    def test_p4_se_puede_agrandar_y_no_bajar_del_tamano_de_apertura(self):
+        dialogo = self._dialogo()
+        estilo = dialogo.GetWindowStyleFlag()
+        self.assertTrue(estilo & wx.RESIZE_BORDER)
+        self.assertTrue(estilo & wx.MAXIMIZE_BOX)
+        area = wx.Display().GetClientArea()
+        minimo = dialogo.GetMinSize()
+        self.assertGreaterEqual(minimo.width, min(940, area.width))
+        self.assertGreaterEqual(minimo.height, min(700, area.height))
+        dialogo.Show()
+        wx.Yield()
+        lista = dialogo.pagina_descargas.lista
+        alto = lista.GetSize().height
+        ancho = min(area.width, dialogo.GetSize().width + 120)
+        alto_nuevo = min(area.height, dialogo.GetSize().height + 120)
+        dialogo.SetSize((ancho, alto_nuevo))
+        wx.Yield()
+        self.assertGreater(lista.GetSize().height, alto)
+        dialogo.Hide()
+
     def test_dos_pestanas_buscador_y_descargas_con_columnas(self):
         dialogo = self._dialogo()
         self.assertEqual(dialogo.pestanas.GetPageCount(), 2)

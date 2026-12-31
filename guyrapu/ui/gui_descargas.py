@@ -39,7 +39,8 @@ from guyrapu.ui.descargas_listas import PaginaDescargas
 from guyrapu.ui.buscador_acciones import anunciar_agregados
 from guyrapu.ui.descargas_acciones import ofrecer_carpeta
 from guyrapu.ui.gui import anunciar
-from guyrapu.ui import ayuda_manual, confirmar, paleta, temporizador
+from guyrapu.ui import (ayuda_manual, confirmar, paleta, recordar_lugar,
+                        temporizador)
 from guyrapu.ui.accesibilidad import enlazar_anuncio_de_pestana
 from guyrapu.voice import sound_player as _snd
 
@@ -162,9 +163,14 @@ class GestorDescargasDialog(wx.Dialog):
 
     def __init__(self, parent, url_inicial=None, abrir_en_app=None, musica=None):
         global _dialogo_activo
-        super().__init__(parent, title=_("Administrador de descargas"),
-                         size=(940, 700),
-                          name="DialogoGestorDescargas")
+        super().__init__(
+            parent, title=_("Administrador de descargas"),
+            size=(940, 700),
+            style=(wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
+                   | wx.MAXIMIZE_BOX),
+            name="DialogoGestorDescargas")
+        area = wx.Display().GetClientArea()
+        self.SetMinSize((min(940, area.width), min(700, area.height)))
         self._alive = True
         self._abrir_en_app, self._musica = abrir_en_app, musica
         self._opciones = cfg.obtener_opciones_descarga()
@@ -183,7 +189,7 @@ class GestorDescargasDialog(wx.Dialog):
             self.pagina_buscador.fijar_texto(url_inicial)
         wx.CallAfter(self.pagina_buscador.campo.SetFocus)
         paleta.pintar_ventana(self)
-        self.Centre()
+        recordar_lugar.poner(self, "descargas", self.Centre)
 
     # ── UI ───────────────────────────────────────────────────────────────────
 

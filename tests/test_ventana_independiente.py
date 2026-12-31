@@ -5,13 +5,17 @@
 Abren ventanas reales.
 """
 
+import os
+import tempfile
 import threading
 import time
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import wx
 
+from guyrapu.core import config
 from guyrapu.core.idioma import _
 from guyrapu.music import anuncios
 from guyrapu.obs import guardian_diseno, ultimo_diseno
@@ -21,6 +25,7 @@ from guyrapu.ui import (gui_cierre, gui_grabaciones, gui_musica,
 from tests import test_guardian_diseno as base_guardian
 from tests.test_gui_transmision import GestorFalso as GestorPanelFalso
 from tests.test_guardian_diseno import GestorFalso, _elemento
+from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 
@@ -223,6 +228,40 @@ class TestVentanasIndependientes(BaseVentanas):
         abrir.assert_not_called()
         self.assertIs(_ventana_de("musica"), ventana)
         self.assertIn(anuncios.TEXTO_VENTANA_ABIERTA, self.anuncios)
+
+    def test_recuerdan_su_lugar_en_la_seccion_ventanas(self):
+        from guyrapu.ui import ventana_independiente
+        with tempfile.TemporaryDirectory() as tmp, redirigir_rutas(tmp), \
+                mock.patch.dict(os.environ):
+            os.environ.pop("GUYRAPU_SIN_LUGARES", None)
+            ruta = Path(tmp) / "config.ini"
+            ruta.write_text(config._CONFIG_FALLBACK, encoding="utf-8")
+            panel = self._abrir_panel()
+            panel.Show()
+            wx.Yield()
+            panel.SetPosition((180, 10))
+            wx.Yield()
+            pos_panel = tuple(panel.GetPosition())
+            ventana, control = self._abrir_musica()
+            ventana.Show()
+            wx.Yield()
+            ventana.SetPosition((70, 10))
+            wx.Yield()
+            pos_musica = tuple(ventana.GetPosition())
+            ventana_independiente.cerrar(panel)
+            ventana_independiente.cerrar(ventana)
+            wx.SafeYield()
+            control.cerrar()
+            parser = config._mk_parser()
+            parser.read(ruta, encoding="utf-8")
+            self.assertTrue(parser.get(
+                "ventanas", "obs", fallback="").strip())
+            self.assertTrue(parser.get(
+                "ventanas", "musica", fallback="").strip())
+            panel2 = self._abrir_panel()
+            self.assertEqual(tuple(panel2.GetPosition()), pos_panel)
+            ventana2, _control2 = self._abrir_musica()
+            self.assertEqual(tuple(ventana2.GetPosition()), pos_musica)
 
 
 class TestCierreVentanas(BaseVentanas):

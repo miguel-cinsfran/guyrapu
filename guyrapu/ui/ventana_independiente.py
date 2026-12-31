@@ -11,7 +11,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core import diagnostico
-from guyrapu.ui import icono_app
+from guyrapu.ui import icono_app, recordar_lugar
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -151,6 +151,7 @@ def cerrar(ventana, *, al_salir=False, al_limpiar=None, principal=None):
     if registro is not None:
         if registro.cerrada:
             return
+        recordar_lugar.guardar(ventana, registro.clave)
         registro.cerrada = True
         _ABIERTAS.pop(registro.clave, None)
         if al_limpiar is None:
@@ -253,7 +254,9 @@ def _preparar(registro):
         ventana.EnableMinimizeButton(True)
     except Exception as error:
         logger.debug("no se pudo habilitar minimizar: %s", error)
-    _centrar_sobre(ventana, registro.principal)
+    recordar_lugar.poner(
+        ventana, registro.clave,
+        lambda: _centrar_sobre(ventana, registro.principal))
     registro.foco_principal = _foco_en(registro.principal)
     ventana.Bind(wx.EVT_ACTIVATE,
                  lambda evento: _al_activar(registro, evento))

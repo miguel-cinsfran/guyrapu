@@ -17,7 +17,8 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.ui.accesibilidad import (
     anunciar, enlazar_anuncio_de_pestana, nombre_accesible)
 from guyrapu.ui import (
-    ayuda_manual, boton_motivo, fila_historial, formulario, paleta, tema)
+    ayuda_manual, boton_motivo, fila_historial, formulario, paleta,
+    recordar_lugar, tema)
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.skin import filas, letra, vacio
 from guyrapu.ui.tema import _T, _pintar
@@ -36,8 +37,13 @@ VACIO = N_(
 class HistorialDialog(wx.Dialog):
 
     def __init__(self, parent, ruta, on_conectar):
-        super().__init__(parent, title=_("Historial de directos"), size=(760, 540),
-                         name="DialogoHistorial")
+        super().__init__(
+            parent, title=_("Historial de directos"), size=(760, 540),
+            style=(wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
+                   | wx.MAXIMIZE_BOX),
+            name="DialogoHistorial")
+        area = wx.Display().GetClientArea()
+        self.SetMinSize((min(760, area.width), min(540, area.height)))
         self._ruta = ruta
         self._on_conectar = on_conectar
         self._lista = historial.cargar(ruta)
@@ -49,7 +55,7 @@ class HistorialDialog(wx.Dialog):
         paleta.pintar_ventana(self)
         self._ancho_nota = None
         self._ajustar_nota()
-        self.Centre()
+        recordar_lugar.poner(self, "historial", self.Centre)
         wx.CallAfter(self._listas["youtube"].SetFocus)
 
     def _build_ui(self):

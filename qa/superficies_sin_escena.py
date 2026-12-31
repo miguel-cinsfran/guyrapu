@@ -222,6 +222,10 @@ SIN_ESCENARIO: dict[str, str] = {
         "pieza común de las ventanas que viven aparte de la principal; no "
         "abre una ventana propia y la recorren sus pruebas y las ventanas que "
         "la usan."),
+    "recordar_lugar.py": (
+        "pieza común que devuelve cada ventana a su lugar y tamaño; no abre "
+        "una ventana propia y la recorren sus pruebas y las ventanas que la "
+        "usan."),
     "mensaje_automatico_cuadro.py": (
         "el cuadro lo cubren las pruebas con wx; el banco audita la "
         "ventana que lo abre."),

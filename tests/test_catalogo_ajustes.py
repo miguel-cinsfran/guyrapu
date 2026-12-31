@@ -61,6 +61,13 @@ class TestCatalogo(unittest.TestCase):
             ajustes_mcp.cambiar(
                 {"key": "mcp.avisos", "value": "sonido"}, contexto)
 
+    def test_ventanas_no_es_una_opcion_ni_tiene_fila_en_preferencias(self):
+        self.assertNotIn("ventanas",
+                         {entrada.seccion for entrada in cat.AJUSTES})
+        self.assertNotIn("ventanas", {
+            seccion for _at, seccion, _clave, _mem, _tipo, _pf
+            in gui_preferencias._OPCIONES_SIMPLES})
+
     def test_fuentes_en_vivo_esta_en_aplicaciones_de_ia_y_la_ia_no_lo_cambia(self):
         entrada = cat.ajuste("mcp", "fuentes_en_vivo")
         self.assertEqual(entrada.categoria,
