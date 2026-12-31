@@ -114,7 +114,7 @@
       "rect": [
         336,
         59,
-        634,
+        426,
         22
       ],
       "visible": true,
@@ -196,9 +196,9 @@
       "nombre": "TipoVideo",
       "etiqueta": "Directo de YouTube",
       "rect": [
-        256,
-        92,
-        724,
+        780,
+        58,
+        200,
         24
       ],
       "visible": true,
@@ -253,9 +253,9 @@
       "etiqueta": "ZonaContenido",
       "rect": [
         256,
-        136,
+        108,
         724,
-        476
+        504
       ],
       "visible": true,
       "habilitado": true,
@@ -281,9 +281,9 @@
       "etiqueta": "",
       "rect": [
         256,
-        136,
+        108,
         484,
-        476
+        504
       ],
       "visible": true,
       "habilitado": true,
@@ -309,9 +309,9 @@
       "etiqueta": "PaginaChat",
       "rect": [
         260,
-        182,
+        154,
         476,
-        426
+        454
       ],
       "visible": false,
       "habilitado": true,
@@ -337,7 +337,7 @@
       "etiqueta": "Mensajes del chat:",
       "rect": [
         268,
-        190,
+        162,
         132,
         24
       ],
@@ -365,9 +365,9 @@
       "etiqueta": "",
       "rect": [
         272,
-        226,
+        198,
         452,
-        294
+        354
       ],
       "visible": false,
       "habilitado": true,
@@ -393,9 +393,9 @@
       "etiqueta": "PanelRedactar",
       "rect": [
         268,
-        532,
+        564,
         460,
-        68
+        36
       ],
       "visible": false,
       "habilitado": true,
@@ -421,7 +421,7 @@
       "etiqueta": "Enviar a:",
       "rect": [
         268,
-        532,
+        564,
         59,
         24
       ],
@@ -449,7 +449,7 @@
       "etiqueta": "",
       "rect": [
         268,
-        532,
+        564,
         108,
         36
       ],
@@ -477,7 +477,7 @@
       "etiqueta": "Mensaje:",
       "rect": [
         268,
-        554,
+        570,
         64,
         24
       ],
@@ -505,9 +505,9 @@
       "etiqueta": "",
       "rect": [
         348,
-        539,
+        571,
         291,
-        54
+        22
       ],
       "visible": false,
       "habilitado": true,
@@ -533,7 +533,7 @@
       "etiqueta": "Enviar (conéctate a un directo para escribir en el chat)",
       "rect": [
         655,
-        548,
+        564,
         73,
         36
       ],
@@ -561,9 +561,9 @@
       "etiqueta": "PanelComentarios",
       "rect": [
         260,
-        182,
+        154,
         476,
-        426
+        454
       ],
       "visible": true,
       "habilitado": true,
@@ -589,7 +589,7 @@
       "etiqueta": "Orden:",
       "rect": [
         268,
-        196,
+        168,
         48,
         24
       ],
@@ -617,7 +617,7 @@
       "etiqueta": "",
       "rect": [
         324,
-        190,
+        162,
         159,
         36
       ],
@@ -645,7 +645,7 @@
       "etiqueta": "Aplicar orden",
       "rect": [
         491,
-        190,
+        162,
         124,
         36
       ],
@@ -673,7 +673,7 @@
       "etiqueta": "Recargar comentarios (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)",
       "rect": [
         268,
-        234,
+        206,
         185,
         36
       ],
@@ -701,7 +701,7 @@
       "etiqueta": "Comentarios:",
       "rect": [
         268,
-        278,
+        250,
         95,
         24
       ],
@@ -729,9 +729,9 @@
       "etiqueta": "",
       "rect": [
         272,
-        314,
+        286,
         452,
-        230
+        258
       ],
       "visible": true,
       "habilitado": true,
@@ -813,9 +813,9 @@
       "etiqueta": "PaginaInfo",
       "rect": [
         260,
-        182,
+        154,
         476,
-        426
+        454
       ],
       "visible": false,
       "habilitado": true,
@@ -841,7 +841,7 @@
       "etiqueta": "Información del vídeo:",
       "rect": [
         268,
-        190,
+        162,
         171,
         24
       ],
@@ -869,9 +869,9 @@
       "etiqueta": "",
       "rect": [
         278,
-        229,
+        201,
         440,
-        364
+        392
       ],
       "visible": false,
       "habilitado": true,
@@ -897,7 +897,7 @@
       "etiqueta": "PanelReproductor",
       "rect": [
         760,
-        136,
+        108,
         220,
         372
       ],
@@ -925,7 +925,7 @@
       "etiqueta": "Reproductor",
       "rect": [
         760,
-        136,
+        108,
         93,
         24
       ],
@@ -953,7 +953,7 @@
       "etiqueta": "Vídeo",
       "rect": [
         760,
-        156,
+        128,
         20,
         0
       ],
@@ -981,15 +981,15 @@
       "etiqueta": "Reproducir",
       "rect": [
         760,
-        168,
+        140,
         40,
         40
       ],
       "visible": true,
       "habilitado": true,
       "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
         "puntos": 11,
@@ -1009,7 +1009,7 @@
       "etiqueta": "Retroceder 1 min",
       "rect": [
         808,
-        168,
+        140,
         40,
         40
       ],
@@ -1037,7 +1037,7 @@
       "etiqueta": "Avanzar 1 min",
       "rect": [
         856,
-        168,
+        140,
         40,
         40
       ],
@@ -1065,7 +1065,7 @@
       "etiqueta": "Detener",
       "rect": [
         760,
-        216,
+        188,
         40,
         40
       ],
@@ -1093,7 +1093,7 @@
       "etiqueta": "Silenciar audio",
       "rect": [
         808,
-        216,
+        188,
         40,
         40
       ],
@@ -1121,7 +1121,7 @@
       "etiqueta": "Pantalla completa",
       "rect": [
         856,
-        216,
+        188,
         40,
         40
       ],
@@ -1149,7 +1149,7 @@
       "etiqueta": "Posición:",
       "rect": [
         760,
-        268,
+        240,
         139,
         24
       ],
@@ -1177,7 +1177,7 @@
       "etiqueta": "",
       "rect": [
         760,
-        292,
+        264,
         220,
         30
       ],
@@ -1205,7 +1205,7 @@
       "etiqueta": "0:00 / 0:00",
       "rect": [
         899,
-        268,
+        240,
         81,
         24
       ],
@@ -1233,7 +1233,7 @@
       "etiqueta": "Volumen:",
       "rect": [
         760,
-        330,
+        302,
         67,
         24
       ],
@@ -1261,7 +1261,7 @@
       "etiqueta": "",
       "rect": [
         760,
-        354,
+        326,
         220,
         30
       ],
@@ -1289,14 +1289,14 @@
       "etiqueta": "Sin reproducir.",
       "rect": [
         760,
-        392,
+        364,
         220,
         24
       ],
       "visible": true,
       "habilitado": true,
       "enfocable": false,
-      "fg": "#0B6E63",
+      "fg": "#51625F",
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
@@ -1317,7 +1317,7 @@
       "etiqueta": "Mostrar vídeo",
       "rect": [
         760,
-        428,
+        400,
         128,
         36
       ],
@@ -1345,7 +1345,7 @@
       "etiqueta": "Ocultar botones del reproductor",
       "rect": [
         760,
-        472,
+        444,
         144,
         36
       ],

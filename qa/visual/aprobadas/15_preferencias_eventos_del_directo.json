@@ -87,7 +87,7 @@
         0,
         0,
         944,
-        625
+        633
       ],
       "visible": true,
       "habilitado": true,
@@ -115,7 +115,7 @@
         0,
         0,
         221,
-        625
+        633
       ],
       "visible": true,
       "habilitado": true,
@@ -143,7 +143,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -221,39 +221,11 @@
       "id": -31987,
       "padre": -31990,
       "clase": "wxCheckBox",
-      "nombre": "Mostrar avisos importantes también en un cuadro de mensaje",
-      "etiqueta": "Mostrar avisos importantes también en un cuadro de mensaje",
-      "rect": [
-        258,
-        128,
-        637,
-        30
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 12,
-        "px": 16,
-        "peso": 400
-      },
-      "texto_px": [
-        439,
-        23
-      ]
-    },
-    {
-      "id": -31986,
-      "padre": -31990,
-      "clase": "wxCheckBox",
       "nombre": "Mostrar los avisos en pantalla",
       "etiqueta": "Mostrar los avisos en pantalla",
       "rect": [
         258,
-        184,
+        128,
         637,
         30
       ],
@@ -274,6 +246,34 @@
       ]
     },
     {
+      "id": -31986,
+      "padre": -31990,
+      "clase": "wxCheckBox",
+      "nombre": "Mostrar avisos importantes también en un cuadro de mensaje",
+      "etiqueta": "Mostrar avisos importantes también en un cuadro de mensaje",
+      "rect": [
+        258,
+        168,
+        637,
+        30
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        439,
+        23
+      ]
+    },
+    {
       "id": -31985,
       "padre": -31990,
       "clase": "wxCheckBox",
@@ -281,7 +281,7 @@
       "etiqueta": "Buscar actualizaciones al iniciar",
       "rect": [
         258,
-        240,
+        208,
         637,
         30
       ],
@@ -309,7 +309,7 @@
       "etiqueta": "Canal de actualización:",
       "rect": [
         258,
-        299,
+        267,
         300,
         23
       ],
@@ -337,7 +337,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        293,
+        261,
         321,
         36
       ],
@@ -365,7 +365,7 @@
       "etiqueta": "Preguntar antes de salir si hay un chat conectado o una transmisión en curso",
       "rect": [
         258,
-        352,
+        320,
         637,
         30
       ],
@@ -393,7 +393,7 @@
       "etiqueta": "Reproducir sonido de inicio",
       "rect": [
         258,
-        408,
+        360,
         637,
         30
       ],
@@ -421,7 +421,7 @@
       "etiqueta": "Guardar un registro detallado para diagnosticar errores",
       "rect": [
         258,
-        464,
+        400,
         637,
         30
       ],
@@ -449,8 +449,8 @@
       "etiqueta": "Abrir carpeta de datos",
       "rect": [
         242,
-        519,
-        287,
+        455,
+        188,
         36
       ],
       "visible": false,
@@ -476,9 +476,9 @@
       "nombre": "Exportar preferencias",
       "etiqueta": "Exportar preferencias…",
       "rect": [
-        537,
-        519,
-        287,
+        438,
+        455,
+        193,
         36
       ],
       "visible": false,
@@ -504,9 +504,9 @@
       "nombre": "Importar preferencias",
       "etiqueta": "Importar preferencias…",
       "rect": [
-        242,
-        563,
-        287,
+        639,
+        455,
+        195,
         36
       ],
       "visible": false,
@@ -532,15 +532,15 @@
       "nombre": "Restablecer todas las preferencias",
       "etiqueta": "Restablecer todas las preferencias…",
       "rect": [
-        537,
-        563,
+        242,
+        507,
         287,
         36
       ],
       "visible": false,
       "habilitado": true,
       "enfocable": true,
-      "fg": "#16211F",
+      "fg": "#B42318",
       "bg": "#FFFFFF",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
@@ -591,7 +591,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -701,7 +701,7 @@
       "etiqueta": "Mostrar pestaña de información del vídeo",
       "rect": [
         258,
-        425,
+        409,
         637,
         30
       ],
@@ -729,7 +729,7 @@
       "etiqueta": "Mostrar siempre la barra de menús",
       "rect": [
         258,
-        481,
+        449,
         637,
         30
       ],
@@ -815,7 +815,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -1009,7 +1009,7 @@
       "etiqueta": "Sonido ambiente del monte",
       "rect": [
         258,
-        296,
+        280,
         637,
         30
       ],
@@ -1123,7 +1123,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -1235,7 +1235,7 @@
         246,
         159,
         661,
-        398
+        406
       ],
       "visible": false,
       "habilitado": true,
@@ -1261,7 +1261,7 @@
       "etiqueta": "Reproducir sonido elegido",
       "rect": [
         242,
-        573,
+        581,
         218,
         36
       ],
@@ -1319,7 +1319,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -1342,12 +1342,12 @@
       "padre": -31948,
       "clase": "wxStaticText",
       "nombre": "NotaAtajos",
-      "etiqueta": "Pulsa un botón y luego la combinación que quieras. La aplicación comprueba que\nsirva para esa familia y que no coincida con otra.\n\nCada familia tiene su modificador. Ctrl es para el reproductor, Alt para el chat y\nCtrl+Mayús para abrir ventanas. Alt+Mayús es para el directo y OBS, y Ctrl+Alt para la\nmúsica. Ctrl+Alt+Mayús es para lo que se muestra en el vídeo, y las teclas F para la\nvoz.\n\nF6, Mayús+F6, F9 a F12 y Alt+F4 son fijas, y se muestran para que no se puedan\nreemplazar.",
+      "etiqueta": "Elige una acción y pulsa la combinación nueva. El título de cada grupo dice qué teclas usa.\nF6, Mayús+F6, F9 a F12 y Alt+F4 son fijas y no se pueden cambiar.",
       "rect": [
         242,
         63,
         669,
-        231
+        47
       ],
       "visible": false,
       "habilitado": true,
@@ -1361,8 +1361,8 @@
         "peso": 400
       },
       "texto_px": [
-        595,
-        184
+        633,
+        46
       ]
     },
     {
@@ -1373,7 +1373,7 @@
       "etiqueta": "Reproductor (Ctrl)",
       "rect": [
         242,
-        318,
+        134,
         669,
         24
       ],
@@ -1401,7 +1401,7 @@
       "etiqueta": "Reproducir o pausar: Ctrl+P",
       "rect": [
         242,
-        350,
+        166,
         669,
         36
       ],
@@ -1429,7 +1429,7 @@
       "etiqueta": "Retroceder 1 minuto: Ctrl+Flecha izquierda",
       "rect": [
         242,
-        388,
+        204,
         669,
         36
       ],
@@ -1457,7 +1457,7 @@
       "etiqueta": "Avanzar 1 minuto: Ctrl+Flecha derecha",
       "rect": [
         242,
-        426,
+        242,
         669,
         36
       ],
@@ -1485,7 +1485,7 @@
       "etiqueta": "Ir al directo: Ctrl+Fin",
       "rect": [
         242,
-        464,
+        280,
         669,
         36
       ],
@@ -1513,7 +1513,7 @@
       "etiqueta": "Detener vídeo: Ctrl+D",
       "rect": [
         242,
-        502,
+        318,
         669,
         36
       ],
@@ -1541,7 +1541,7 @@
       "etiqueta": "Silenciar o activar audio: Ctrl+M",
       "rect": [
         242,
-        540,
+        356,
         669,
         36
       ],
@@ -1569,7 +1569,7 @@
       "etiqueta": "Bajar volumen del reproductor: Ctrl+Flecha abajo",
       "rect": [
         242,
-        578,
+        394,
         669,
         36
       ],
@@ -1597,7 +1597,7 @@
       "etiqueta": "Subir volumen del reproductor: Ctrl+Flecha arriba",
       "rect": [
         242,
-        616,
+        432,
         669,
         36
       ],
@@ -1625,7 +1625,7 @@
       "etiqueta": "Pantalla completa: Ctrl+F",
       "rect": [
         242,
-        654,
+        470,
         669,
         36
       ],
@@ -1653,7 +1653,7 @@
       "etiqueta": "Chat (Alt)",
       "rect": [
         242,
-        714,
+        530,
         669,
         24
       ],
@@ -1681,7 +1681,7 @@
       "etiqueta": "Enviar mensaje al chat: Alt+Intro",
       "rect": [
         242,
-        746,
+        562,
         669,
         36
       ],
@@ -1709,7 +1709,7 @@
       "etiqueta": "Buscar en el chat: Alt+B",
       "rect": [
         242,
-        784,
+        600,
         669,
         36
       ],
@@ -1737,7 +1737,7 @@
       "etiqueta": "Participación en el chat: Alt+P",
       "rect": [
         242,
-        822,
+        638,
         669,
         36
       ],
@@ -1765,7 +1765,7 @@
       "etiqueta": "Ventanas (Ctrl+Mayús)",
       "rect": [
         242,
-        882,
+        698,
         669,
         24
       ],
@@ -1793,7 +1793,7 @@
       "etiqueta": "Buscar en Guyrapu: Ctrl+Mayús+B",
       "rect": [
         242,
-        914,
+        730,
         669,
         36
       ],
@@ -1821,7 +1821,7 @@
       "etiqueta": "Abrir Avisos recientes: Ctrl+Mayús+N",
       "rect": [
         242,
-        952,
+        768,
         669,
         36
       ],
@@ -1849,7 +1849,7 @@
       "etiqueta": "Abrir Preferencias: Ctrl+Mayús+P",
       "rect": [
         242,
-        990,
+        806,
         669,
         36
       ],
@@ -1877,7 +1877,7 @@
       "etiqueta": "Abrir el historial de directos: Ctrl+Mayús+H",
       "rect": [
         242,
-        1028,
+        844,
         669,
         36
       ],
@@ -1905,7 +1905,7 @@
       "etiqueta": "Abrir Restream: Ctrl+Mayús+R",
       "rect": [
         242,
-        1066,
+        882,
         669,
         36
       ],
@@ -1933,7 +1933,7 @@
       "etiqueta": "Abrir panel de OBS: Ctrl+Mayús+O",
       "rect": [
         242,
-        1104,
+        920,
         669,
         36
       ],
@@ -1961,7 +1961,7 @@
       "etiqueta": "Abrir la ventana Interacción: Ctrl+Mayús+A",
       "rect": [
         242,
-        1142,
+        958,
         669,
         36
       ],
@@ -1989,7 +1989,7 @@
       "etiqueta": "Abrir Administrador de descargas: Ctrl+Mayús+D",
       "rect": [
         242,
-        1180,
+        996,
         669,
         36
       ],
@@ -2017,7 +2017,7 @@
       "etiqueta": "Abrir la ventana de música: Ctrl+Mayús+M",
       "rect": [
         242,
-        1218,
+        1034,
         669,
         36
       ],
@@ -2045,7 +2045,7 @@
       "etiqueta": "Preguntar a la IA sobre la imagen: Ctrl+Mayús+I",
       "rect": [
         242,
-        1256,
+        1072,
         669,
         36
       ],
@@ -2073,7 +2073,7 @@
       "etiqueta": "Directo y OBS (Alt+Mayús)",
       "rect": [
         242,
-        1316,
+        1132,
         669,
         24
       ],
@@ -2101,7 +2101,7 @@
       "etiqueta": "Conectar: Alt+Mayús+C",
       "rect": [
         242,
-        1348,
+        1164,
         669,
         36
       ],
@@ -2129,7 +2129,7 @@
       "etiqueta": "Desconectar: Alt+Mayús+D",
       "rect": [
         242,
-        1386,
+        1202,
         669,
         36
       ],
@@ -2157,7 +2157,7 @@
       "etiqueta": "Ir a la lista del panel actual: Alt+Mayús+L",
       "rect": [
         242,
-        1424,
+        1240,
         669,
         36
       ],
@@ -2185,7 +2185,7 @@
       "etiqueta": "Copiar enlace del directo: Alt+Mayús+E",
       "rect": [
         242,
-        1462,
+        1278,
         669,
         36
       ],
@@ -2213,7 +2213,7 @@
       "etiqueta": "Marcar incidencia: Alt+Mayús+I",
       "rect": [
         242,
-        1500,
+        1316,
         669,
         36
       ],
@@ -2241,7 +2241,7 @@
       "etiqueta": "Silenciar el micrófono de OBS: Alt+Mayús+M",
       "rect": [
         242,
-        1538,
+        1354,
         669,
         36
       ],
@@ -2269,7 +2269,7 @@
       "etiqueta": "Iniciar o detener la grabación: Alt+Mayús+G",
       "rect": [
         242,
-        1576,
+        1392,
         669,
         36
       ],
@@ -2297,7 +2297,7 @@
       "etiqueta": "Pausar o reanudar la grabación: Alt+Mayús+P",
       "rect": [
         242,
-        1614,
+        1430,
         669,
         36
       ],
@@ -2325,7 +2325,7 @@
       "etiqueta": "Guardar clip: Alt+Mayús+R",
       "rect": [
         242,
-        1652,
+        1468,
         669,
         36
       ],
@@ -2353,7 +2353,7 @@
       "etiqueta": "Activar o desactivar los avisos de sobrecarga: Alt+Mayús+A",
       "rect": [
         242,
-        1690,
+        1506,
         669,
         36
       ],
@@ -2381,7 +2381,7 @@
       "etiqueta": "Mostrar OBS: Alt+Mayús+O",
       "rect": [
         242,
-        1728,
+        1544,
         669,
         36
       ],
@@ -2409,7 +2409,7 @@
       "etiqueta": "Voz y lectura (teclas F)",
       "rect": [
         242,
-        1788,
+        1604,
         669,
         24
       ],
@@ -2437,7 +2437,7 @@
       "etiqueta": "Pausar o reanudar lectura: F5",
       "rect": [
         242,
-        1820,
+        1636,
         669,
         36
       ],
@@ -2465,7 +2465,7 @@
       "etiqueta": "Detener voz actual: F8",
       "rect": [
         242,
-        1858,
+        1674,
         669,
         36
       ],
@@ -2493,7 +2493,7 @@
       "etiqueta": "Bajar velocidad de la voz: F9 (fija)",
       "rect": [
         242,
-        1896,
+        1712,
         669,
         36
       ],
@@ -2521,7 +2521,7 @@
       "etiqueta": "Subir velocidad de la voz: F10 (fija)",
       "rect": [
         242,
-        1934,
+        1750,
         669,
         36
       ],
@@ -2549,7 +2549,7 @@
       "etiqueta": "Bajar volumen de la voz: F11 (fija)",
       "rect": [
         242,
-        1972,
+        1788,
         669,
         36
       ],
@@ -2577,7 +2577,7 @@
       "etiqueta": "Subir volumen de la voz: F12 (fija)",
       "rect": [
         242,
-        2010,
+        1826,
         669,
         36
       ],
@@ -2605,7 +2605,7 @@
       "etiqueta": "Bajar tono de la voz: Ctrl+F9",
       "rect": [
         242,
-        2048,
+        1864,
         669,
         36
       ],
@@ -2633,7 +2633,7 @@
       "etiqueta": "Subir tono de la voz: Ctrl+F10",
       "rect": [
         242,
-        2086,
+        1902,
         669,
         36
       ],
@@ -2661,7 +2661,7 @@
       "etiqueta": "Silenciar lectura: F4",
       "rect": [
         242,
-        2124,
+        1940,
         669,
         36
       ],
@@ -2689,7 +2689,7 @@
       "etiqueta": "Silenciar sonidos: F7",
       "rect": [
         242,
-        2162,
+        1978,
         669,
         36
       ],
@@ -2717,7 +2717,7 @@
       "etiqueta": "Anunciar estado: F2",
       "rect": [
         242,
-        2200,
+        2016,
         669,
         36
       ],
@@ -2745,7 +2745,7 @@
       "etiqueta": "Anunciar autor del último mensaje: F3",
       "rect": [
         242,
-        2238,
+        2054,
         669,
         36
       ],
@@ -2773,7 +2773,7 @@
       "etiqueta": "Describir escena de OBS: Ctrl+F2",
       "rect": [
         242,
-        2276,
+        2092,
         669,
         36
       ],
@@ -2801,7 +2801,7 @@
       "etiqueta": "Preguntar a la IA sobre la escena: Ctrl+Mayús+F2",
       "rect": [
         242,
-        2314,
+        2130,
         669,
         36
       ],
@@ -2829,7 +2829,7 @@
       "etiqueta": "Anunciar encuadre de cámara: Ctrl+F3",
       "rect": [
         242,
-        2352,
+        2168,
         669,
         36
       ],
@@ -2857,7 +2857,7 @@
       "etiqueta": "Avisar si el rostro queda fuera del encuadre: Ctrl+Mayús+F3",
       "rect": [
         242,
-        2390,
+        2206,
         669,
         36
       ],
@@ -2885,7 +2885,7 @@
       "etiqueta": "Mostrar u ocultar la cámara: Alt+F3",
       "rect": [
         242,
-        2428,
+        2244,
         669,
         36
       ],
@@ -2913,7 +2913,7 @@
       "etiqueta": "Música (Ctrl+Alt)",
       "rect": [
         242,
-        2488,
+        2304,
         669,
         24
       ],
@@ -2941,7 +2941,7 @@
       "etiqueta": "Reproducir o pausar la música: Ctrl+Alt+Espacio",
       "rect": [
         242,
-        2520,
+        2336,
         669,
         36
       ],
@@ -2969,7 +2969,7 @@
       "etiqueta": "Siguiente canción: Ctrl+Alt+Flecha derecha",
       "rect": [
         242,
-        2558,
+        2374,
         669,
         36
       ],
@@ -2997,7 +2997,7 @@
       "etiqueta": "Canción anterior: Ctrl+Alt+Flecha izquierda",
       "rect": [
         242,
-        2596,
+        2412,
         669,
         36
       ],
@@ -3025,7 +3025,7 @@
       "etiqueta": "Subir el volumen de la música: Ctrl+Alt+Flecha arriba",
       "rect": [
         242,
-        2634,
+        2450,
         669,
         36
       ],
@@ -3053,7 +3053,7 @@
       "etiqueta": "Bajar el volumen de la música: Ctrl+Alt+Flecha abajo",
       "rect": [
         242,
-        2672,
+        2488,
         669,
         36
       ],
@@ -3081,7 +3081,7 @@
       "etiqueta": "Anunciar canción actual: Ctrl+Alt+T",
       "rect": [
         242,
-        2710,
+        2526,
         669,
         36
       ],
@@ -3109,7 +3109,7 @@
       "etiqueta": "Silenciar o activar el audio de la música: Ctrl+Alt+M",
       "rect": [
         242,
-        2748,
+        2564,
         669,
         36
       ],
@@ -3137,7 +3137,7 @@
       "etiqueta": "Orden aleatorio de la música: Ctrl+Alt+A",
       "rect": [
         242,
-        2786,
+        2602,
         669,
         36
       ],
@@ -3165,7 +3165,7 @@
       "etiqueta": "Cambiar la repetición de la música: Ctrl+Alt+R",
       "rect": [
         242,
-        2824,
+        2640,
         669,
         36
       ],
@@ -3193,7 +3193,7 @@
       "etiqueta": "Detener música: Ctrl+Alt+D",
       "rect": [
         242,
-        2862,
+        2678,
         669,
         36
       ],
@@ -3221,7 +3221,7 @@
       "etiqueta": "Avanzar la música 10 segundos: Ctrl+Alt+Mayús+Flecha derecha",
       "rect": [
         242,
-        2900,
+        2716,
         669,
         36
       ],
@@ -3249,7 +3249,7 @@
       "etiqueta": "Retroceder la música 10 segundos: Ctrl+Alt+Mayús+Flecha izquierda",
       "rect": [
         242,
-        2938,
+        2754,
         669,
         36
       ],
@@ -3277,7 +3277,7 @@
       "etiqueta": "Interacción en directo (Ctrl+Alt+Mayús)",
       "rect": [
         242,
-        2998,
+        2814,
         669,
         24
       ],
@@ -3305,7 +3305,7 @@
       "etiqueta": "Pausar la cola del vídeo: Ctrl+Alt+Mayús+P",
       "rect": [
         242,
-        3030,
+        2846,
         669,
         36
       ],
@@ -3333,7 +3333,7 @@
       "etiqueta": "Omitir el mensaje del vídeo: Ctrl+Alt+Mayús+S",
       "rect": [
         242,
-        3068,
+        2884,
         669,
         36
       ],
@@ -3361,7 +3361,7 @@
       "etiqueta": "Vaciar la cola del vídeo: Ctrl+Alt+Mayús+V",
       "rect": [
         242,
-        3106,
+        2922,
         669,
         36
       ],
@@ -3389,7 +3389,7 @@
       "etiqueta": "Silenciar los medios: Ctrl+Alt+Mayús+M",
       "rect": [
         242,
-        3144,
+        2960,
         669,
         36
       ],
@@ -3417,7 +3417,7 @@
       "etiqueta": "Modo pánico: Ctrl+Alt+Mayús+Q",
       "rect": [
         242,
-        3182,
+        2998,
         669,
         36
       ],
@@ -3445,7 +3445,7 @@
       "etiqueta": "Activar o desactivar los mensajes automáticos: Ctrl+Alt+Mayús+A",
       "rect": [
         242,
-        3220,
+        3036,
         669,
         36
       ],
@@ -3473,7 +3473,7 @@
       "etiqueta": "Pausar los comandos del chat: Ctrl+Alt+Mayús+C",
       "rect": [
         242,
-        3258,
+        3074,
         669,
         36
       ],
@@ -3501,7 +3501,7 @@
       "etiqueta": "Cerrar la encuesta: Ctrl+Alt+Mayús+E",
       "rect": [
         242,
-        3296,
+        3112,
         669,
         36
       ],
@@ -3529,7 +3529,7 @@
       "etiqueta": "Leer la siguiente pregunta: Ctrl+Alt+Mayús+R",
       "rect": [
         242,
-        3334,
+        3150,
         669,
         36
       ],
@@ -3557,7 +3557,7 @@
       "etiqueta": "Estado de la interacción: Ctrl+Alt+Mayús+I",
       "rect": [
         242,
-        3372,
+        3188,
         669,
         36
       ],
@@ -3585,7 +3585,7 @@
       "etiqueta": "Volver a aplicar el diseño: Ctrl+Alt+Mayús+D",
       "rect": [
         242,
-        3410,
+        3226,
         669,
         36
       ],
@@ -3613,7 +3613,7 @@
       "etiqueta": "Ventana y navegación (fijos)",
       "rect": [
         242,
-        3470,
+        3286,
         669,
         24
       ],
@@ -3641,7 +3641,7 @@
       "etiqueta": "Salir de la aplicación: Alt+F4 (fija)",
       "rect": [
         242,
-        3502,
+        3318,
         669,
         36
       ],
@@ -3669,7 +3669,7 @@
       "etiqueta": "Región siguiente: F6 (fija)",
       "rect": [
         242,
-        3540,
+        3356,
         669,
         36
       ],
@@ -3697,7 +3697,7 @@
       "etiqueta": "Región anterior: Mayús+F6 (fija)",
       "rect": [
         242,
-        3578,
+        3394,
         669,
         36
       ],
@@ -3725,7 +3725,7 @@
       "etiqueta": "Recientes y filtro del chat (fijos)",
       "rect": [
         242,
-        3638,
+        3454,
         669,
         24
       ],
@@ -3753,7 +3753,7 @@
       "etiqueta": "Leer el último mensaje del chat: Ctrl+Mayús+1 (fija)",
       "rect": [
         242,
-        3670,
+        3486,
         669,
         36
       ],
@@ -3781,7 +3781,7 @@
       "etiqueta": "Leer el mensaje 2 desde el final del chat: Ctrl+Mayús+2 (fija)",
       "rect": [
         242,
-        3708,
+        3524,
         669,
         36
       ],
@@ -3809,7 +3809,7 @@
       "etiqueta": "Leer el mensaje 3 desde el final del chat: Ctrl+Mayús+3 (fija)",
       "rect": [
         242,
-        3746,
+        3562,
         669,
         36
       ],
@@ -3837,7 +3837,7 @@
       "etiqueta": "Leer el mensaje 4 desde el final del chat: Ctrl+Mayús+4 (fija)",
       "rect": [
         242,
-        3784,
+        3600,
         669,
         36
       ],
@@ -3865,7 +3865,7 @@
       "etiqueta": "Leer el mensaje 5 desde el final del chat: Ctrl+Mayús+5 (fija)",
       "rect": [
         242,
-        3822,
+        3638,
         669,
         36
       ],
@@ -3893,7 +3893,7 @@
       "etiqueta": "Leer el mensaje 6 desde el final del chat: Ctrl+Mayús+6 (fija)",
       "rect": [
         242,
-        3860,
+        3676,
         669,
         36
       ],
@@ -3921,7 +3921,7 @@
       "etiqueta": "Leer el mensaje 7 desde el final del chat: Ctrl+Mayús+7 (fija)",
       "rect": [
         242,
-        3898,
+        3714,
         669,
         36
       ],
@@ -3949,7 +3949,7 @@
       "etiqueta": "Leer el mensaje 8 desde el final del chat: Ctrl+Mayús+8 (fija)",
       "rect": [
         242,
-        3936,
+        3752,
         669,
         36
       ],
@@ -3977,7 +3977,7 @@
       "etiqueta": "Leer el mensaje 9 desde el final del chat: Ctrl+Mayús+9 (fija)",
       "rect": [
         242,
-        3974,
+        3790,
         669,
         36
       ],
@@ -4005,7 +4005,7 @@
       "etiqueta": "Leer el mensaje 10 desde el final del chat: Ctrl+Mayús+0 (fija)",
       "rect": [
         242,
-        4012,
+        3828,
         669,
         36
       ],
@@ -4033,7 +4033,7 @@
       "etiqueta": "Filtro anterior del chat: Ctrl+Mayús+<tecla sc0c> (fija)",
       "rect": [
         242,
-        4050,
+        3866,
         669,
         36
       ],
@@ -4061,7 +4061,7 @@
       "etiqueta": "Filtro siguiente del chat: Ctrl+Mayús+<tecla sc0d> (fija)",
       "rect": [
         242,
-        4088,
+        3904,
         669,
         36
       ],
@@ -4077,7 +4077,7 @@
         "peso": 700
       },
       "texto_px": [
-        316,
+        319,
         21
       ]
     },
@@ -4089,7 +4089,7 @@
       "etiqueta": "Restablecer atajos de fábrica",
       "rect": [
         242,
-        4136,
+        3952,
         235,
         36
       ],
@@ -4147,7 +4147,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -4264,7 +4264,7 @@
       "visible": false,
       "habilitado": true,
       "enfocable": false,
-      "fg": "#16211F",
+      "fg": "#51625F",
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
@@ -4936,7 +4936,7 @@
       "visible": false,
       "habilitado": true,
       "enfocable": false,
-      "fg": "#16211F",
+      "fg": "#51625F",
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
@@ -5239,7 +5239,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -5461,7 +5461,7 @@
       "etiqueta": "Omitir enlaces al leer",
       "rect": [
         258,
-        336,
+        320,
         637,
         30
       ],
@@ -5489,7 +5489,7 @@
       "etiqueta": "Longitud máxima del mensaje (caracteres):",
       "rect": [
         258,
-        389,
+        373,
         300,
         46
       ],
@@ -5517,7 +5517,7 @@
       "etiqueta": "",
       "rect": [
         584,
-        396,
+        380,
         76,
         31
       ],
@@ -5545,7 +5545,7 @@
       "etiqueta": "Leer los mensajes recientes con:",
       "rect": [
         258,
-        461,
+        445,
         300,
         23
       ],
@@ -5573,7 +5573,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        455,
+        439,
         321,
         36
       ],
@@ -5601,7 +5601,7 @@
       "etiqueta": "Usar atajos del chat en cualquier aplicación",
       "rect": [
         258,
-        514,
+        498,
         637,
         30
       ],
@@ -5629,7 +5629,7 @@
       "etiqueta": "Traducir chat",
       "rect": [
         258,
-        570,
+        538,
         637,
         30
       ],
@@ -5657,7 +5657,7 @@
       "etiqueta": "Traducir:",
       "rect": [
         258,
-        629,
+        597,
         300,
         23
       ],
@@ -5685,7 +5685,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        623,
+        591,
         321,
         36
       ],
@@ -5713,7 +5713,7 @@
       "etiqueta": "Idioma original:",
       "rect": [
         258,
-        685,
+        653,
         300,
         23
       ],
@@ -5741,7 +5741,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        679,
+        647,
         321,
         36
       ],
@@ -5769,7 +5769,7 @@
       "etiqueta": "Traducir al:",
       "rect": [
         258,
-        741,
+        709,
         300,
         23
       ],
@@ -5797,7 +5797,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        735,
+        703,
         321,
         36
       ],
@@ -5855,7 +5855,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -6102,7 +6102,7 @@
       "padre": -31786,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Con 0, esta opción queda desactivada.",
+      "etiqueta": "Con 0 se lee siempre el mensaje entero.",
       "rect": [
         242,
         326,
@@ -6112,7 +6112,7 @@
       "visible": false,
       "habilitado": true,
       "enfocable": false,
-      "fg": "#16211F",
+      "fg": "#51625F",
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
@@ -6121,7 +6121,7 @@
         "peso": 400
       },
       "texto_px": [
-        269,
+        288,
         23
       ]
     },
@@ -6163,7 +6163,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": true,
       "habilitado": true,
@@ -6191,7 +6191,7 @@
         246,
         63,
         661,
-        92
+        390
       ],
       "visible": true,
       "habilitado": true,
@@ -6217,7 +6217,7 @@
       "etiqueta": "Aviso:",
       "rect": [
         258,
-        187,
+        485,
         300,
         23
       ],
@@ -6245,7 +6245,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        181,
+        479,
         321,
         36
       ],
@@ -6273,7 +6273,7 @@
       "etiqueta": "Agrupación",
       "rect": [
         242,
-        251,
+        549,
         669,
         24
       ],
@@ -6301,7 +6301,7 @@
       "etiqueta": "Agrupar entradas",
       "rect": [
         258,
-        296,
+        594,
         637,
         30
       ],
@@ -6329,7 +6329,7 @@
       "etiqueta": "Agrupar entradas durante (segundos):",
       "rect": [
         258,
-        356,
+        654,
         300,
         23
       ],
@@ -6357,7 +6357,7 @@
       "etiqueta": "",
       "rect": [
         584,
-        352,
+        650,
         76,
         31
       ],
@@ -6385,7 +6385,7 @@
       "etiqueta": "Avisar al momento la primera entrada",
       "rect": [
         258,
-        409,
+        707,
         637,
         30
       ],
@@ -6413,7 +6413,7 @@
       "etiqueta": "Agrupar me gusta",
       "rect": [
         258,
-        465,
+        747,
         637,
         30
       ],
@@ -6441,7 +6441,7 @@
       "etiqueta": "Agrupar me gusta durante (segundos):",
       "rect": [
         258,
-        525,
+        807,
         300,
         23
       ],
@@ -6469,7 +6469,7 @@
       "etiqueta": "",
       "rect": [
         584,
-        521,
+        803,
         76,
         31
       ],
@@ -6497,7 +6497,7 @@
       "etiqueta": "Varias plataformas",
       "rect": [
         242,
-        589,
+        871,
         669,
         24
       ],
@@ -6525,7 +6525,7 @@
       "etiqueta": "Sonido propio de cada plataforma:",
       "rect": [
         258,
-        637,
+        919,
         300,
         23
       ],
@@ -6553,7 +6553,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        631,
+        913,
         321,
         36
       ],
@@ -6581,7 +6581,7 @@
       "etiqueta": "Anunciar qué plataforma tiene cada mensaje cuando hay varios chats",
       "rect": [
         258,
-        690,
+        972,
         637,
         30
       ],
@@ -6639,7 +6639,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -6835,7 +6835,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -6919,7 +6919,7 @@
         246,
         150,
         661,
-        455
+        463
       ],
       "visible": false,
       "habilitado": true,
@@ -6975,7 +6975,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -7171,7 +7171,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -7400,7 +7400,7 @@
       "visible": false,
       "habilitado": true,
       "enfocable": false,
-      "fg": "#0B6E63",
+      "fg": "#51625F",
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
@@ -7563,7 +7563,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -7624,7 +7624,7 @@
       "visible": false,
       "habilitado": true,
       "enfocable": false,
-      "fg": "#0B6E63",
+      "fg": "#51625F",
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
@@ -7731,7 +7731,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -8296,7 +8296,7 @@
       "visible": false,
       "habilitado": true,
       "enfocable": false,
-      "fg": "#16211F",
+      "fg": "#51625F",
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
@@ -8599,7 +8599,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -8710,7 +8710,7 @@
       "rect": [
         226,
         0,
-        127,
+        128,
         36
       ],
       "visible": false,
@@ -8765,7 +8765,7 @@
       "etiqueta": "Aplicación de IA:",
       "rect": [
         258,
-        131,
+        171,
         300,
         23
       ],
@@ -8793,7 +8793,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        125,
+        165,
         321,
         36
       ],
@@ -8821,14 +8821,14 @@
       "etiqueta": "Guyrapu no está agregado.",
       "rect": [
         242,
-        183,
+        223,
         669,
         24
       ],
       "visible": false,
       "habilitado": true,
       "enfocable": false,
-      "fg": "#16211F",
+      "fg": "#51625F",
       "bg": "#F0F0F0",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
@@ -8849,7 +8849,7 @@
       "etiqueta": "Agregar Guyrapu",
       "rect": [
         242,
-        219,
+        259,
         148,
         36
       ],
@@ -8877,7 +8877,7 @@
       "etiqueta": "Copiar configuración",
       "rect": [
         396,
-        219,
+        259,
         178,
         36
       ],
@@ -8905,7 +8905,7 @@
       "etiqueta": "Abrir registro de pedidos",
       "rect": [
         242,
-        263,
+        303,
         209,
         36
       ],
@@ -8963,7 +8963,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -9045,7 +9045,7 @@
       "etiqueta": "Mostrar en el título de la ventana si se transmite o se graba",
       "rect": [
         258,
-        160,
+        144,
         637,
         30
       ],
@@ -9073,7 +9073,7 @@
       "etiqueta": "Perfil para transmitir en horizontal:",
       "rect": [
         258,
-        219,
+        203,
         300,
         23
       ],
@@ -9101,7 +9101,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        213,
+        197,
         321,
         36
       ],
@@ -9129,7 +9129,7 @@
       "etiqueta": "Perfil para transmitir en vertical:",
       "rect": [
         258,
-        275,
+        259,
         300,
         23
       ],
@@ -9157,7 +9157,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        269,
+        253,
         321,
         36
       ],
@@ -9185,7 +9185,7 @@
       "etiqueta": "Perfil para grabar:",
       "rect": [
         258,
-        331,
+        315,
         300,
         23
       ],
@@ -9213,7 +9213,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        325,
+        309,
         321,
         36
       ],
@@ -9241,7 +9241,7 @@
       "etiqueta": "Clips",
       "rect": [
         242,
-        395,
+        379,
         669,
         24
       ],
@@ -9266,10 +9266,10 @@
       "padre": -31675,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Clips:",
+      "etiqueta": "Duración de los clips:",
       "rect": [
         258,
-        443,
+        427,
         300,
         23
       ],
@@ -9285,7 +9285,7 @@
         "peso": 400
       },
       "texto_px": [
-        38,
+        151,
         23
       ]
     },
@@ -9293,11 +9293,11 @@
       "id": -31663,
       "padre": -31675,
       "clase": "wxChoice",
-      "nombre": "Clips",
+      "nombre": "Duración de los clips",
       "etiqueta": "",
       "rect": [
         574,
-        437,
+        421,
         321,
         36
       ],
@@ -9325,7 +9325,7 @@
       "etiqueta": "Permitir !clip en el chat",
       "rect": [
         258,
-        496,
+        480,
         637,
         30
       ],
@@ -9353,7 +9353,7 @@
       "etiqueta": "Espera entre clips del chat (minutos):",
       "rect": [
         258,
-        556,
+        540,
         300,
         23
       ],
@@ -9381,7 +9381,7 @@
       "etiqueta": "",
       "rect": [
         584,
-        552,
+        536,
         76,
         31
       ],
@@ -9409,7 +9409,7 @@
       "etiqueta": "Escenas",
       "rect": [
         242,
-        620,
+        604,
         669,
         24
       ],
@@ -9437,7 +9437,7 @@
       "etiqueta": "Captura de ventana que sigue la ventana activa",
       "rect": [
         258,
-        665,
+        649,
         637,
         30
       ],
@@ -9465,7 +9465,7 @@
       "etiqueta": "Mantener diseño de la escena al aire",
       "rect": [
         258,
-        721,
+        689,
         637,
         30
       ],
@@ -9493,7 +9493,7 @@
       "etiqueta": "Chat en el vídeo",
       "rect": [
         242,
-        788,
+        756,
         669,
         24
       ],
@@ -9521,7 +9521,7 @@
       "etiqueta": "Puerto del chat en el vídeo:",
       "rect": [
         258,
-        837,
+        805,
         300,
         23
       ],
@@ -9549,7 +9549,7 @@
       "etiqueta": "",
       "rect": [
         584,
-        833,
+        801,
         76,
         31
       ],
@@ -9577,7 +9577,7 @@
       "etiqueta": "Diseño del chat en el vídeo:",
       "rect": [
         258,
-        893,
+        861,
         300,
         23
       ],
@@ -9605,7 +9605,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        887,
+        855,
         321,
         36
       ],
@@ -9633,7 +9633,7 @@
       "etiqueta": "Aspecto para el público:",
       "rect": [
         242,
-        945,
+        913,
         170,
         24
       ],
@@ -9661,7 +9661,7 @@
       "etiqueta": "",
       "rect": [
         252,
-        980,
+        948,
         649,
         192
       ],
@@ -9689,7 +9689,7 @@
       "etiqueta": "Cambiar nombre del diseño propio",
       "rect": [
         242,
-        1191,
+        1159,
         277,
         36
       ],
@@ -9717,7 +9717,7 @@
       "etiqueta": "Eliminar diseño propio",
       "rect": [
         242,
-        1235,
+        1203,
         192,
         36
       ],
@@ -9745,7 +9745,7 @@
       "etiqueta": "Conexión con OBS",
       "rect": [
         242,
-        1295,
+        1263,
         669,
         24
       ],
@@ -9773,7 +9773,7 @@
       "etiqueta": "Activar servidor WebSocket de OBS",
       "rect": [
         242,
-        1327,
+        1295,
         282,
         36
       ],
@@ -9831,7 +9831,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -10050,10 +10050,10 @@
       "padre": -31644,
       "clase": "wxCheckBox",
       "nombre": "EscenaAtajosGlobales",
-      "etiqueta": "Describir la escena y consultar a la IA en cualquier aplicación",
+      "etiqueta": "Usar atajos de escena y de IA en cualquier aplicación",
       "rect": [
         258,
-        352,
+        336,
         637,
         30
       ],
@@ -10069,7 +10069,7 @@
         "peso": 400
       },
       "texto_px": [
-        432,
+        376,
         23
       ]
     },
@@ -10111,7 +10111,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -10165,7 +10165,7 @@
       "etiqueta": "Reproducir solo el audio, sin imagen",
       "rect": [
         258,
-        128,
+        112,
         637,
         30
       ],
@@ -10193,7 +10193,7 @@
       "etiqueta": "Mostrar botones del reproductor",
       "rect": [
         258,
-        184,
+        152,
         637,
         30
       ],
@@ -10221,7 +10221,7 @@
       "etiqueta": "Tamaño máximo de la caché de vídeo, en megabytes:",
       "rect": [
         258,
-        237,
+        205,
         300,
         46
       ],
@@ -10249,7 +10249,7 @@
       "etiqueta": "",
       "rect": [
         584,
-        244,
+        212,
         76,
         31
       ],
@@ -10307,7 +10307,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -10865,7 +10865,7 @@
       "etiqueta": "Preguntar al abrir Música si igualar el volumen",
       "rect": [
         258,
-        721,
+        705,
         637,
         30
       ],
@@ -10893,7 +10893,7 @@
       "etiqueta": "Volumen de la música al bajarla:",
       "rect": [
         258,
-        780,
+        764,
         300,
         23
       ],
@@ -10921,7 +10921,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        777,
+        761,
         321,
         30
       ],
@@ -10949,7 +10949,7 @@
       "etiqueta": "Bajar música mientras habla la voz",
       "rect": [
         258,
-        833,
+        817,
         637,
         30
       ],
@@ -10977,7 +10977,7 @@
       "etiqueta": "Bajar música mientras suena un medio",
       "rect": [
         258,
-        889,
+        857,
         637,
         30
       ],
@@ -11005,7 +11005,7 @@
       "etiqueta": "Salida y atajos",
       "rect": [
         242,
-        956,
+        924,
         669,
         24
       ],
@@ -11033,7 +11033,7 @@
       "etiqueta": "Salida de audio de la música:",
       "rect": [
         258,
-        1004,
+        972,
         300,
         23
       ],
@@ -11061,7 +11061,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        998,
+        966,
         321,
         36
       ],
@@ -11089,7 +11089,7 @@
       "etiqueta": "Buscar salidas de audio",
       "rect": [
         242,
-        1056,
+        1024,
         199,
         36
       ],
@@ -11117,7 +11117,7 @@
       "etiqueta": "Usar atajos de música en cualquier aplicación",
       "rect": [
         258,
-        1117,
+        1085,
         637,
         30
       ],
@@ -11145,7 +11145,7 @@
       "etiqueta": "Usar teclas multimedia del teclado",
       "rect": [
         258,
-        1173,
+        1125,
         637,
         30
       ],
@@ -11173,7 +11173,7 @@
       "etiqueta": "Pedidos del público",
       "rect": [
         242,
-        1240,
+        1192,
         669,
         24
       ],
@@ -11201,7 +11201,7 @@
       "etiqueta": "Reproducir pedidos:",
       "rect": [
         258,
-        1288,
+        1240,
         300,
         23
       ],
@@ -11229,7 +11229,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        1282,
+        1234,
         321,
         36
       ],
@@ -11257,7 +11257,7 @@
       "etiqueta": "Duración máxima de un pedido (minutos):",
       "rect": [
         258,
-        1345,
+        1297,
         300,
         23
       ],
@@ -11285,7 +11285,7 @@
       "etiqueta": "",
       "rect": [
         584,
-        1341,
+        1293,
         76,
         31
       ],
@@ -11313,7 +11313,7 @@
       "etiqueta": "Pedidos pendientes por persona:",
       "rect": [
         258,
-        1402,
+        1354,
         300,
         23
       ],
@@ -11341,7 +11341,7 @@
       "etiqueta": "",
       "rect": [
         584,
-        1398,
+        1350,
         76,
         31
       ],
@@ -11369,7 +11369,7 @@
       "etiqueta": "Pedidos pendientes en total:",
       "rect": [
         258,
-        1459,
+        1411,
         300,
         23
       ],
@@ -11397,7 +11397,7 @@
       "etiqueta": "",
       "rect": [
         584,
-        1455,
+        1407,
         76,
         31
       ],
@@ -11425,7 +11425,7 @@
       "etiqueta": "Responder en el chat cuando un pedido no se agrega",
       "rect": [
         258,
-        1512,
+        1464,
         637,
         30
       ],
@@ -11453,7 +11453,7 @@
       "etiqueta": "Rechazar temas con palabras bloqueadas",
       "rect": [
         258,
-        1568,
+        1504,
         637,
         30
       ],
@@ -11511,7 +11511,7 @@
         226,
         0,
         718,
-        625
+        633
       ],
       "visible": false,
       "habilitado": true,
@@ -11677,7 +11677,7 @@
       "etiqueta": "Carpeta propia para cada lista",
       "rect": [
         258,
-        184,
+        168,
         637,
         30
       ],
@@ -11705,7 +11705,7 @@
       "etiqueta": "Preguntar si se abre la carpeta al terminar la cola",
       "rect": [
         258,
-        240,
+        208,
         637,
         30
       ],
@@ -11733,7 +11733,7 @@
       "etiqueta": "Anunciar progreso de las descargas",
       "rect": [
         258,
-        296,
+        248,
         637,
         30
       ],
@@ -11761,7 +11761,7 @@
       "etiqueta": "Nombre de los archivos:",
       "rect": [
         258,
-        355,
+        307,
         300,
         23
       ],
@@ -11789,7 +11789,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        349,
+        301,
         321,
         36
       ],
@@ -11817,7 +11817,7 @@
       "etiqueta": "Descargas simultáneas:",
       "rect": [
         258,
-        412,
+        364,
         300,
         23
       ],
@@ -11845,7 +11845,7 @@
       "etiqueta": "",
       "rect": [
         584,
-        408,
+        360,
         76,
         31
       ],
@@ -11873,7 +11873,7 @@
       "etiqueta": "Límite de velocidad en MB/s, 0 sin límite:",
       "rect": [
         258,
-        469,
+        421,
         300,
         23
       ],
@@ -11901,7 +11901,7 @@
       "etiqueta": "",
       "rect": [
         584,
-        465,
+        417,
         76,
         31
       ],
@@ -11929,7 +11929,7 @@
       "etiqueta": "Canal de actualización de yt-dlp:",
       "rect": [
         258,
-        525,
+        477,
         300,
         23
       ],
@@ -11957,7 +11957,7 @@
       "etiqueta": "",
       "rect": [
         574,
-        519,
+        471,
         321,
         36
       ],
@@ -12012,8 +12012,8 @@
       "nombre": "Buscar una opción…",
       "etiqueta": "Buscar una opción…",
       "rect": [
-        233,
-        635,
+        242,
+        639,
         173,
         36
       ],
@@ -12041,7 +12041,7 @@
       "etiqueta": "Guardar",
       "rect": [
         730,
-        635,
+        639,
         84,
         36
       ],
@@ -12069,7 +12069,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         822,
-        635,
+        639,
         89,
         36
       ],
@@ -12097,9 +12097,9 @@
       "etiqueta": "PieDeColumna",
       "rect": [
         0,
-        625,
+        633,
         221,
-        56
+        48
       ],
       "visible": true,
       "habilitado": true,

@@ -617,7 +617,7 @@
       "etiqueta": "Transmitir en vertical (TikTok)",
       "rect": [
         276,
-        272,
+        256,
         444,
         30
       ],
@@ -645,7 +645,7 @@
       "etiqueta": "Grabar",
       "rect": [
         276,
-        328,
+        296,
         444,
         30
       ],
@@ -673,7 +673,7 @@
       "etiqueta": "Probar cada perfil con el equipo",
       "rect": [
         276,
-        384,
+        336,
         444,
         30
       ],

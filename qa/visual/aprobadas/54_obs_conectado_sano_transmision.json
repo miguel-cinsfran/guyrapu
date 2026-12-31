@@ -332,12 +332,96 @@
     {
       "id": -31983,
       "padre": -31986,
+      "clase": "wxStaticText",
+      "nombre": "Antes de transmitir",
+      "etiqueta": "Antes de transmitir",
+      "rect": [
+        28,
+        231,
+        727,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#0B6E63",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 700
+      },
+      "texto_px": [
+        146,
+        23
+      ]
+    },
+    {
+      "id": -31982,
+      "padre": -31986,
+      "clase": "wxButton",
+      "nombre": "Probar equipo…",
+      "etiqueta": "Probar equipo…",
+      "rect": [
+        28,
+        259,
+        140,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        113,
+        21
+      ]
+    },
+    {
+      "id": -31981,
+      "padre": -31986,
+      "clase": "wxButton",
+      "nombre": "Probar conexión…",
+      "etiqueta": "Probar conexión…",
+      "rect": [
+        176,
+        259,
+        156,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        129,
+        21
+      ]
+    },
+    {
+      "id": -31980,
+      "padre": -31986,
       "clase": "wxButton",
       "nombre": "Restream…",
       "etiqueta": "Restream…",
       "rect": [
         28,
-        231,
+        315,
         106,
         36
       ],
@@ -358,7 +442,7 @@
       ]
     },
     {
-      "id": -31982,
+      "id": -31979,
       "padre": -31987,
       "clase": "wxPanel",
       "nombre": "PaginaEscena",
@@ -386,8 +470,8 @@
       ]
     },
     {
-      "id": -31981,
-      "padre": -31982,
+      "id": -31978,
+      "padre": -31979,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Escenas:",
@@ -414,8 +498,8 @@
       ]
     },
     {
-      "id": -31980,
-      "padre": -31982,
+      "id": -31977,
+      "padre": -31979,
       "clase": "wxListBox",
       "nombre": "Escenas",
       "etiqueta": "",
@@ -442,8 +526,8 @@
       ]
     },
     {
-      "id": -31979,
-      "padre": -31982,
+      "id": -31976,
+      "padre": -31979,
       "clase": "wxButton",
       "nombre": "Cambiar escena",
       "etiqueta": "Cambiar escena",
@@ -470,8 +554,8 @@
       ]
     },
     {
-      "id": -31978,
-      "padre": -31982,
+      "id": -31975,
+      "padre": -31979,
       "clase": "wxButton",
       "nombre": "Agregar escena…",
       "etiqueta": "Agregar escena…",
@@ -498,8 +582,8 @@
       ]
     },
     {
-      "id": -31977,
-      "padre": -31982,
+      "id": -31974,
+      "padre": -31979,
       "clase": "wxPanel",
       "nombre": "PaginaFuentes",
       "etiqueta": "PaginaFuentes",
@@ -526,8 +610,8 @@
       ]
     },
     {
-      "id": -31976,
-      "padre": -31977,
+      "id": -31973,
+      "padre": -31974,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Fuentes:",
@@ -554,8 +638,8 @@
       ]
     },
     {
-      "id": -31975,
-      "padre": -31977,
+      "id": -31972,
+      "padre": -31974,
       "clase": "wxListBox",
       "nombre": "Fuentes",
       "etiqueta": "",
@@ -582,8 +666,8 @@
       ]
     },
     {
-      "id": -31974,
-      "padre": -31977,
+      "id": -31971,
+      "padre": -31974,
       "clase": "wxButton",
       "nombre": "Aplicar diseño…",
       "etiqueta": "Aplicar diseño…",
@@ -610,8 +694,8 @@
       ]
     },
     {
-      "id": -31973,
-      "padre": -31977,
+      "id": -31970,
+      "padre": -31974,
       "clase": "wxButton",
       "nombre": "Guardar disposición…",
       "etiqueta": "Guardar disposición…",
@@ -638,8 +722,8 @@
       ]
     },
     {
-      "id": -31972,
-      "padre": -31977,
+      "id": -31969,
+      "padre": -31974,
       "clase": "wxButton",
       "nombre": "Agregar fuente…",
       "etiqueta": "Agregar fuente…",
@@ -666,8 +750,8 @@
       ]
     },
     {
-      "id": -31971,
-      "padre": -31977,
+      "id": -31968,
+      "padre": -31974,
       "clase": "wxButton",
       "nombre": "Deshacer todos los cambios",
       "etiqueta": "Deshacer todos los cambios",
@@ -694,7 +778,7 @@
       ]
     },
     {
-      "id": -31970,
+      "id": -31967,
       "padre": -31987,
       "clase": "wxPanel",
       "nombre": "PaginaAudio",
@@ -722,8 +806,8 @@
       ]
     },
     {
-      "id": -31969,
-      "padre": -31970,
+      "id": -31966,
+      "padre": -31967,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Fuentes de audio:",
@@ -750,8 +834,8 @@
       ]
     },
     {
-      "id": -31968,
-      "padre": -31970,
+      "id": -31965,
+      "padre": -31967,
       "clase": "wxListBox",
       "nombre": "Fuentes de audio",
       "etiqueta": "",
@@ -778,8 +862,8 @@
       ]
     },
     {
-      "id": -31967,
-      "padre": -31970,
+      "id": -31964,
+      "padre": -31967,
       "clase": "wxCheckBox",
       "nombre": "Silenciar",
       "etiqueta": "Silenciar",
@@ -806,8 +890,8 @@
       ]
     },
     {
-      "id": -31966,
-      "padre": -31970,
+      "id": -31963,
+      "padre": -31967,
       "clase": "wxCheckBox",
       "nombre": "Escuchar",
       "etiqueta": "Escuchar",
@@ -834,8 +918,8 @@
       ]
     },
     {
-      "id": -31965,
-      "padre": -31970,
+      "id": -31962,
+      "padre": -31967,
       "clase": "wxButton",
       "nombre": "Elegir micrófono…",
       "etiqueta": "Elegir micrófono…",
@@ -862,8 +946,8 @@
       ]
     },
     {
-      "id": -31964,
-      "padre": -31970,
+      "id": -31961,
+      "padre": -31967,
       "clase": "wxButton",
       "nombre": "Probar nivel",
       "etiqueta": "Probar nivel",
@@ -890,8 +974,8 @@
       ]
     },
     {
-      "id": -31963,
-      "padre": -31970,
+      "id": -31960,
+      "padre": -31967,
       "clase": "wxButton",
       "nombre": "Filtros…",
       "etiqueta": "Filtros…",
@@ -918,7 +1002,7 @@
       ]
     },
     {
-      "id": -31962,
+      "id": -31959,
       "padre": -31987,
       "clase": "wxPanel",
       "nombre": "PaginaGrabacion",
@@ -946,8 +1030,8 @@
       ]
     },
     {
-      "id": -31961,
-      "padre": -31962,
+      "id": -31958,
+      "padre": -31959,
       "clase": "wxButton",
       "nombre": "Iniciar grabación",
       "etiqueta": "Iniciar grabación",
@@ -974,8 +1058,8 @@
       ]
     },
     {
-      "id": -31960,
-      "padre": -31962,
+      "id": -31957,
+      "padre": -31959,
       "clase": "wxButton",
       "nombre": "Pausar grabación",
       "etiqueta": "Pausar grabación",
@@ -1002,8 +1086,8 @@
       ]
     },
     {
-      "id": -31959,
-      "padre": -31962,
+      "id": -31956,
+      "padre": -31959,
       "clase": "wxCheckBox",
       "nombre": "Grabar también al transmitir",
       "etiqueta": "Grabar también al transmitir",
@@ -1030,8 +1114,8 @@
       ]
     },
     {
-      "id": -31958,
-      "padre": -31962,
+      "id": -31955,
+      "padre": -31959,
       "clase": "wxPanel",
       "nombre": "PanelGrabaciones",
       "etiqueta": "PanelGrabaciones",
@@ -1058,8 +1142,8 @@
       ]
     },
     {
-      "id": -31957,
-      "padre": -31958,
+      "id": -31954,
+      "padre": -31955,
       "clase": "wxListBox",
       "nombre": "Grabaciones y clips",
       "etiqueta": "",
@@ -1086,7 +1170,7 @@
       ]
     },
     {
-      "id": -31956,
+      "id": -31953,
       "padre": -31987,
       "clase": "wxPanel",
       "nombre": "PaginaPerfilesObs",
@@ -1114,8 +1198,8 @@
       ]
     },
     {
-      "id": -31955,
-      "padre": -31956,
+      "id": -31952,
+      "padre": -31953,
       "clase": "wxListBox",
       "nombre": "Perfiles de OBS",
       "etiqueta": "",
@@ -1142,8 +1226,8 @@
       ]
     },
     {
-      "id": -31954,
-      "padre": -31956,
+      "id": -31951,
+      "padre": -31953,
       "clase": "wxButton",
       "nombre": "Usar este perfil",
       "etiqueta": "Usar este perfil",
@@ -1170,8 +1254,8 @@
       ]
     },
     {
-      "id": -31953,
-      "padre": -31956,
+      "id": -31950,
+      "padre": -31953,
       "clase": "wxButton",
       "nombre": "Editar ajustes…",
       "etiqueta": "Editar ajustes…",
@@ -1198,8 +1282,8 @@
       ]
     },
     {
-      "id": -31952,
-      "padre": -31956,
+      "id": -31949,
+      "padre": -31953,
       "clase": "wxButton",
       "nombre": "Nuevo…",
       "etiqueta": "Nuevo…",
@@ -1226,8 +1310,8 @@
       ]
     },
     {
-      "id": -31951,
-      "padre": -31956,
+      "id": -31948,
+      "padre": -31953,
       "clase": "wxButton",
       "nombre": "Más acciones",
       "etiqueta": "Más acciones",
@@ -1254,8 +1338,8 @@
       ]
     },
     {
-      "id": -31947,
-      "padre": -31956,
+      "id": -31944,
+      "padre": -31953,
       "clase": "wxButton",
       "nombre": "Eliminar perfil",
       "etiqueta": "Eliminar perfil",
@@ -1282,7 +1366,7 @@
       ]
     },
     {
-      "id": -31946,
+      "id": -31943,
       "padre": -31987,
       "clase": "wxPanel",
       "nombre": "PaginaGeneral",
@@ -1310,8 +1394,8 @@
       ]
     },
     {
-      "id": -31945,
-      "padre": -31946,
+      "id": -31942,
+      "padre": -31943,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Estado:",
@@ -1338,8 +1422,8 @@
       ]
     },
     {
-      "id": -31944,
-      "padre": -31946,
+      "id": -31941,
+      "padre": -31943,
       "clase": "wxListBox",
       "nombre": "Estado",
       "etiqueta": "",
@@ -1366,8 +1450,8 @@
       ]
     },
     {
-      "id": -31943,
-      "padre": -31946,
+      "id": -31940,
+      "padre": -31943,
       "clase": "wxButton",
       "nombre": "Actualizar estado",
       "etiqueta": "Actualizar estado",
@@ -1394,8 +1478,8 @@
       ]
     },
     {
-      "id": -31942,
-      "padre": -31946,
+      "id": -31939,
+      "padre": -31943,
       "clase": "wxButton",
       "nombre": "Mostrar OBS",
       "etiqueta": "Mostrar OBS",
@@ -1422,8 +1506,8 @@
       ]
     },
     {
-      "id": -31941,
-      "padre": -31946,
+      "id": -31938,
+      "padre": -31943,
       "clase": "wxButton",
       "nombre": "Cerrar OBS",
       "etiqueta": "Cerrar OBS",
@@ -1446,62 +1530,6 @@
       },
       "texto_px": [
         79,
-        21
-      ]
-    },
-    {
-      "id": -31940,
-      "padre": -31946,
-      "clase": "wxButton",
-      "nombre": "Probar equipo…",
-      "etiqueta": "Probar equipo…",
-      "rect": [
-        446,
-        527,
-        140,
-        36
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 11,
-        "px": 15,
-        "peso": 700
-      },
-      "texto_px": [
-        113,
-        21
-      ]
-    },
-    {
-      "id": -31939,
-      "padre": -31946,
-      "clase": "wxButton",
-      "nombre": "Probar conexión…",
-      "etiqueta": "Probar conexión…",
-      "rect": [
-        594,
-        527,
-        156,
-        36
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 11,
-        "px": 15,
-        "peso": 700
-      },
-      "texto_px": [
-        129,
         21
       ]
     },

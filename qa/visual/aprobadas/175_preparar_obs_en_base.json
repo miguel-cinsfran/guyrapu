@@ -617,7 +617,7 @@
       "etiqueta": "Broadcast vertically (TikTok)",
       "rect": [
         276,
-        272,
+        256,
         444,
         30
       ],
@@ -645,7 +645,7 @@
       "etiqueta": "Record",
       "rect": [
         276,
-        328,
+        296,
         444,
         30
       ],
@@ -673,7 +673,7 @@
       "etiqueta": "Test each profile with the computer",
       "rect": [
         276,
-        384,
+        336,
         444,
         30
       ],

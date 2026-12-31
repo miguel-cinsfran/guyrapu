@@ -589,7 +589,7 @@
       "etiqueta": "Omitir emojis en la lista y al leer",
       "rect": [
         276,
-        190,
+        174,
         444,
         30
       ],
@@ -617,7 +617,7 @@
       "etiqueta": "Omitir enlaces al leer",
       "rect": [
         276,
-        246,
+        214,
         444,
         30
       ],
@@ -645,7 +645,7 @@
       "etiqueta": "Usar atajos del chat en cualquier aplicación",
       "rect": [
         276,
-        302,
+        254,
         444,
         30
       ],
@@ -673,7 +673,7 @@
       "etiqueta": "Escuchar un ejemplo",
       "rect": [
         260,
-        357,
+        309,
         176,
         36
       ],

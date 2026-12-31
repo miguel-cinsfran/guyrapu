@@ -589,7 +589,7 @@
       "etiqueta": "Skip emojis in the list and when reading",
       "rect": [
         276,
-        190,
+        174,
         444,
         30
       ],
@@ -617,7 +617,7 @@
       "etiqueta": "Skip links when reading",
       "rect": [
         276,
-        246,
+        214,
         444,
         30
       ],
@@ -645,7 +645,7 @@
       "etiqueta": "Use chat shortcuts in any application",
       "rect": [
         276,
-        302,
+        254,
         444,
         30
       ],
@@ -673,7 +673,7 @@
       "etiqueta": "Hear an example",
       "rect": [
         260,
-        357,
+        309,
         146,
         36
       ],

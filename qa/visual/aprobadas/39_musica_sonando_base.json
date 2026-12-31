@@ -87,7 +87,7 @@
         16,
         48,
         212,
-        227
+        278
       ],
       "visible": true,
       "habilitado": true,
@@ -114,7 +114,7 @@
       "rect": [
         311,
         19,
-        611,
+        455,
         22
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "Mostrar filtros",
       "etiqueta": "Mostrar filtros",
       "rect": [
-        240,
-        56,
+        792,
+        15,
         140,
         30
       ],
@@ -281,9 +281,9 @@
       "etiqueta": "",
       "rect": [
         244,
-        130,
+        92,
         684,
-        145
+        234
       ],
       "visible": true,
       "habilitado": true,
@@ -309,7 +309,7 @@
       "etiqueta": "Ocultar cola",
       "rect": [
         12,
-        291,
+        342,
         115,
         36
       ],
@@ -337,9 +337,9 @@
       "etiqueta": "",
       "rect": [
         16,
-        343,
+        394,
         912,
-        166
+        115
       ],
       "visible": true,
       "habilitado": true,
@@ -869,7 +869,7 @@
       "etiqueta": "Canciones:",
       "rect": [
         240,
-        94,
+        56,
         78,
         24
       ],

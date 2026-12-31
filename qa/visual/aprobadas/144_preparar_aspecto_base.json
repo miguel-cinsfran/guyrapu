@@ -645,7 +645,7 @@
       "etiqueta": "Mostrar a Guy",
       "rect": [
         276,
-        246,
+        230,
         444,
         30
       ],
@@ -673,7 +673,7 @@
       "etiqueta": "Guy suena por su cuenta de vez en cuando",
       "rect": [
         276,
-        302,
+        270,
         444,
         30
       ],
@@ -701,7 +701,7 @@
       "etiqueta": "Tamaño de letra del chat (8 a 24):",
       "rect": [
         276,
-        355,
+        323,
         150,
         46
       ],
@@ -729,7 +729,7 @@
       "etiqueta": "",
       "rect": [
         452,
-        362,
+        330,
         76,
         31
       ],

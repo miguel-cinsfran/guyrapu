@@ -589,7 +589,7 @@
       "etiqueta": "Agregar la cámara",
       "rect": [
         276,
-        213,
+        197,
         444,
         30
       ],
@@ -617,7 +617,7 @@
       "etiqueta": "Probar micrófono (midiendo el micrófono)",
       "rect": [
         260,
-        268,
+        252,
         153,
         36
       ],
@@ -645,7 +645,7 @@
       "etiqueta": "panel",
       "rect": [
         260,
-        312,
+        296,
         476,
         8
       ],
@@ -673,7 +673,7 @@
       "etiqueta": "Habla como en un directo.",
       "rect": [
         260,
-        328,
+        312,
         476,
         24
       ],
