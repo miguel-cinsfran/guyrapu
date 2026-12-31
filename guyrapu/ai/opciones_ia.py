@@ -49,6 +49,8 @@ TEXTO_CONFIRMAR_BORRADO = N_("Se eliminará la clave guardada de {proveedor} "
                              "del Administrador de credenciales. ¿Deseas "
                              "continuar?")
 TEXTO_PROBANDO = N_("Probando la clave…")
+TEXTO_ABRE_NAVEGADOR = N_(
+    "Se abre el navegador con la página para obtener la clave.")
 # Traductores: motivo en la etiqueta de Probar clave mientras prueba.
 MOTIVO_PROBANDO = N_("Probando la clave")
 # Traductores: anuncio de prueba bien; {modelo} es su identificador.

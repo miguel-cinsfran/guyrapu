@@ -68,6 +68,12 @@ def actualizar_pasos(clases, objetos, omitidos, contexto):
     return visibles
 
 
+def _avisar_error_guardar() -> None:
+    from guyrapu.ui import aviso_importante
+
+    aviso_importante.avisar(_(TEXTO_ERROR_GUARDAR), "error", error=True)
+
+
 def guardar_cambio(frame, seccion: str, clave: str, texto: str) -> bool:
     """Guarda un ajuste de catálogo solo si cambió y lo aplica en caliente."""
     from guyrapu.ui import gui_aplicar_preferencias
@@ -80,19 +86,57 @@ def guardar_cambio(frame, seccion: str, clave: str, texto: str) -> bool:
     try:
         gui_aplicar_preferencias.aplicar_ajuste(frame, entrada, texto)
     except ValueError:
-        from guyrapu.ui import aviso_importante
-        aviso_importante.avisar(_(TEXTO_ERROR_GUARDAR), "error", error=True)
+        _avisar_error_guardar()
         return False
     return True
 
 
+def guardar_cambios(frame, cambios) -> bool:
+    """Guarda varios ajustes de catálogo juntos en una sola escritura."""
+    from guyrapu.core import config, paths
+    from guyrapu.ui import gui_aplicar_preferencias
+
+    entradas = []
+    hay_cambio = False
+    for seccion, clave, texto in cambios:
+        entrada = catalogo_ajustes.ajuste(seccion, clave)
+        actual = gui_aplicar_preferencias.leer_ajuste(frame, entrada)
+        if actual != catalogo_ajustes.convertir(entrada, texto):
+            hay_cambio = True
+        entradas.append((entrada, texto))
+    if not hay_cambio:
+        return True
+    if not config.guardar_opciones(
+            paths.config_ini(),
+            [(entrada.seccion, entrada.clave, texto)
+             for entrada, texto in entradas]):
+        _avisar_error_guardar()
+        return False
+    for entrada, texto in entradas:
+        frame._config[entrada.en_memoria] = (
+            catalogo_ajustes.memoria_desde_ini(entrada, texto))
+    gui_aplicar_preferencias.aplicar_cambios(frame, anunciar=False)
+    return True
+
+
 from guyrapu.ui import (preparar_aspecto, preparar_chat_video,  # noqa: E402
-                        preparar_cuentas, preparar_equipo, preparar_final,
-                        preparar_ia, preparar_lectura, preparar_obs,
-                        preparar_uso, preparar_voz)
+                        preparar_cuentas, preparar_descripciones,
+                        preparar_equipo, preparar_final, preparar_ia,
+                        preparar_lectura, preparar_obs, preparar_uso,
+                        preparar_voz)
 
 PASOS = (preparar_uso.PasoUso, preparar_cuentas.PasoCuentas,
          preparar_voz.PasoVoz, preparar_lectura.PasoLectura,
+         preparar_descripciones.PasoDescripciones,
          preparar_aspecto.PasoAspecto, preparar_chat_video.PasoChatVideo,
          preparar_obs.PasoObs, preparar_equipo.PasoEquipo,
          preparar_ia.PasoIA, preparar_final.PasoFinal)
+
+
+def cortar_pruebas(objetos, excepto: str = "") -> None:
+    """Corta el ejemplo y la medición de los pasos que no siguen."""
+    for paso_id, paso in tuple(objetos.items()):
+        if paso_id != excepto:
+            cortar = getattr(paso, "cortar", None)
+            if callable(cortar):
+                cortar()

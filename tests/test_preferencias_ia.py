@@ -18,12 +18,14 @@ import wx
 from guyrapu.ai import catalogo
 from guyrapu.ai import opciones_ia
 from guyrapu.ai import protocolos
+from guyrapu.core.idioma import _
 from guyrapu.ui import confirmar, formulario, gui
 from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
 from guyrapu.ui import prueba_clave_ia
 from guyrapu.ui.tema import _T
 from guyrapu.voice import motores
+from tests.letras_acceso import ingles
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
@@ -122,17 +124,41 @@ class TestDisenoIA(unittest.TestCase):
         self.addCleanup(destruir, dialogo)
         return dialogo
 
-    def test_guardar_y_probar_comparten_una_fila_partible(self):
+    def test_guardar_probar_y_obtener_comparten_una_fila_partible(self):
         dialogo = self._dialogo()
         guardar = dialogo.pagina_ia.ia_clave.btn_guardar
         probar = dialogo.pagina_ia.btn_ia_probar_clave
+        obtener = dialogo.pagina_ia.ia_obtener
         fila = guardar.GetContainingSizer()
         self.assertIsNotNone(fila)
         self.assertIs(probar.GetContainingSizer(), fila)
+        self.assertIs(obtener.GetContainingSizer(), fila)
         self.assertIsInstance(fila, gui.wx.WrapSizer)
         self.assertEqual([elemento.GetWindow()
                           for elemento in fila.GetChildren()],
-                         [guardar, probar])
+                         [guardar, probar, obtener])
+
+    def test_los_mnemonicos_en_ingles_no_se_repiten_ni_chocan_con_guardar(
+            self):
+        with ingles():
+            with mock.patch.object(motores, "listar_voces",
+                                   return_value=["Voz de prueba"]):
+                dialogo = armar_preferencias(
+                    {}, _("Inteligencia artificial"))
+            self.addCleanup(destruir, dialogo)
+            panel = dialogo.pagina_ia._pag_ia_panel
+            letras = []
+            for control in panel.GetChildren():
+                if not isinstance(control, (wx.StaticText, wx.Button,
+                                            wx.CheckBox)):
+                    continue
+                etiqueta = control.GetLabel()
+                if "&" in etiqueta:
+                    letras.append(etiqueta.split("&", 1)[1][:1].lower())
+        self.assertEqual(len(letras), 17, letras)
+        self.assertEqual(len(letras), len(set(letras)), letras)
+        self.assertNotIn("s", letras)
+        self.assertNotIn("c", letras)
 
     def test_actualizar_va_en_su_renglon_debajo_del_modelo(self):
         dialogo = self._dialogo()
@@ -218,6 +244,32 @@ class TestDisenoIA(unittest.TestCase):
                       + etiqueta.GetSize().width),
             choice.FromDIP(16))
 
+
+
+    def test_boton_obtener_clave_abre_la_pagina_y_se_oculta_con_otro(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_ia
+        boton = pagina.ia_obtener
+        self.assertTrue(boton.IsShown())
+        with mock.patch.object(
+                preferencias_ia_clave.webbrowser, "open") as abrir, \
+                mock.patch.object(
+                    preferencias_ia_clave, "anunciar") as anunciar:
+            pagina.cho_ia_proveedor.SetSelection(
+                [p.id for p in preferencias_ia.proveedores.PROVEEDORES]
+                .index("openai"))
+            pagina._on_ia_proveedor(None)
+            self.assertTrue(boton.IsShown())
+            boton.GetEventHandler().ProcessEvent(
+                wx.CommandEvent(wx.EVT_BUTTON.typeId, boton.GetId()))
+            abrir.assert_called_once_with(
+                "https://platform.openai.com/api-keys")
+            self.assertIn("navegador", anunciar.call_args.args[0])
+            pagina.cho_ia_proveedor.SetSelection(
+                [p.id for p in preferencias_ia.proveedores.PROVEEDORES]
+                .index("otro"))
+            pagina._on_ia_proveedor(None)
+            self.assertFalse(boton.IsShown())
 
 
 class TestClaveConFormatoAjeno(unittest.TestCase):

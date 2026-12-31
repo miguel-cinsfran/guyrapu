@@ -67,30 +67,31 @@ class TestPrepararChatVideo(BasePreparar):
     def test_p1_aparece_solo_si_se_transmite_y_cuenta_en_el_total(self):
         ventana = self._ventana()
         self.assertEqual([paso.id for paso in ventana.pasos],
-                         ["uso", "cuentas", "voz", "lectura", "aspecto",
-                          "final"])
+                         ["uso", "cuentas", "voz", "lectura",
+                          "descripciones", "aspecto", "final"])
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 1 de 6, Uso. Asistente de configuración inicial")
+            "Paso 1 de 7, Uso. Asistente de configuración inicial")
         self._elegir_uso(ventana, True)
         self._click(ventana.btn_siguiente)
         self.assertEqual([paso.id for paso in ventana.pasos],
-                         ["uso", "cuentas", "voz", "lectura", "aspecto",
-                          "chat_video", "obs", "equipo", "final"])
+                         ["uso", "cuentas", "voz", "lectura",
+                          "descripciones", "aspecto", "chat_video", "obs",
+                          "equipo", "final"])
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 2 de 9, Cuentas. Asistente de configuración inicial")
-        self.assertIn("Paso 2 de 9", self.anunciar.call_args.args[0])
+            "Paso 2 de 10, Cuentas. Asistente de configuración inicial")
+        self.assertIn("Paso 2 de 10", self.anunciar.call_args.args[0])
         self._click(ventana.btn_atras)
         self._elegir_uso(ventana, False)
         self._click(ventana.btn_siguiente)
         self.assertEqual([paso.id for paso in ventana.pasos],
-                         ["uso", "cuentas", "voz", "lectura", "aspecto",
-                          "final"])
+                         ["uso", "cuentas", "voz", "lectura",
+                          "descripciones", "aspecto", "final"])
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 2 de 6, Cuentas. Asistente de configuración inicial")
-        self.assertIn("Paso 2 de 6", self.anunciar.call_args.args[0])
+            "Paso 2 de 7, Cuentas. Asistente de configuración inicial")
+        self.assertIn("Paso 2 de 7", self.anunciar.call_args.args[0])
 
     def test_p1_con_aplicacion_de_ia_el_paso_va_antes_de_ia(self):
         self._presentes = ["claude_code"]
@@ -98,8 +99,9 @@ class TestPrepararChatVideo(BasePreparar):
         self._elegir_uso(ventana, True)
         self._click(ventana.btn_siguiente)
         self.assertEqual([paso.id for paso in ventana.pasos],
-                         ["uso", "cuentas", "voz", "lectura", "aspecto",
-                          "chat_video", "obs", "equipo", "ia", "final"])
+                         ["uso", "cuentas", "voz", "lectura",
+                          "descripciones", "aspecto", "chat_video", "obs",
+                          "equipo", "ia", "final"])
 
     def test_p2_ofrece_fabrica_y_propios_con_descripcion_y_orden_de_tab(self):
         self._crear_propio()

@@ -144,6 +144,17 @@ class TestBotonesDeLaClave(unittest.TestCase):
         self.assertFalse(boton.UseForegroundColour())
         self.assertFalse(boton.UseBackgroundColour())
 
+    def test_cambiar_clave_es_el_rotulo_y_su_nombre(self):
+        clave = "AIza" + "a" * 35
+        with mock.patch.object(preferencias_ia_clave.claves, "leer",
+                               return_value=clave),                 mock.patch.object(motores, "listar_voces",
+                                 return_value=["Voz de prueba"]):
+            dialogo = armar_preferencias({}, "Inteligencia artificial")
+        self.addCleanup(destruir, dialogo)
+        boton = dialogo.pagina_ia.ia_clave.btn_nueva
+        self.assertEqual(boton.GetLabel(), "Cambiar clav&e")
+        self.assertEqual(boton.GetName(), "Cambiar clave")
+
     def test_comprobar_clave_va_a_su_ancho_natural(self):
         with mock.patch.object(motores, "listar_voces",
                                return_value=["Voz de prueba"]):

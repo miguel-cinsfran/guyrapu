@@ -34,7 +34,7 @@ VOCES = [
 
 NOMBRE_CASILLA = "Permitir que una aplicación de IA use Guyrapu"
 ANUNCIO_IA = (
-    "Paso 6 de 7. Conecta una aplicación de IA. Si le das permiso, puede "
+    "Paso 7 de 8. Conecta una aplicación de IA. Si le das permiso, puede "
     "manejar Guyrapu cuando se lo pidas. No hace falta para describir "
     "imágenes.")
 AVISO_SIGUIENTE = (
@@ -218,8 +218,8 @@ class TestPrepararIA(unittest.TestCase):
         self._presentes = ["claude_code"]
         ventana = self._ventana()
         self.assertEqual([paso.id for paso in ventana.pasos],
-                         ["uso", "cuentas", "voz", "lectura", "aspecto",
-                          "ia", "final"])
+                         ["uso", "cuentas", "voz", "lectura",
+                          "descripciones", "aspecto", "ia", "final"])
         self.assertEqual(self._presentes_llamadas, 1)
         ventana._recalcular()
         ventana._recalcular()
@@ -229,11 +229,11 @@ class TestPrepararIA(unittest.TestCase):
         self._presentes = []
         ventana = self._ventana()
         self.assertEqual([paso.id for paso in ventana.pasos],
-                         ["uso", "cuentas", "voz", "lectura", "aspecto",
-                          "final"])
+                         ["uso", "cuentas", "voz", "lectura",
+                          "descripciones", "aspecto", "final"])
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 1 de 6, Uso. Asistente de configuración inicial")
+            "Paso 1 de 7, Uso. Asistente de configuración inicial")
         self._mostrar(ventana, "final")
         self.assertNotIn("Permitir que una aplicación de IA",
                          ventana.pasos[-1].txt_resumen.GetValue())
@@ -241,7 +241,7 @@ class TestPrepararIA(unittest.TestCase):
     def test_p2_pieza_conexion_controles_letras_y_orden_de_tab(self):
         self._presentes = ["claude_code"]
         ventana = self._ventana()
-        for _ in range(5):
+        for _ in range(6):
             self._click(ventana.btn_siguiente)
         paso = ventana.pasos[ventana._indice]
         self.assertEqual(paso.id, "ia")
@@ -261,7 +261,7 @@ class TestPrepararIA(unittest.TestCase):
         self.assertEqual(self.anunciar.call_args.args[0], ANUNCIO_IA)
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 6 de 7, Aplicación de IA. Asistente de configuración "
+            "Paso 7 de 8, Aplicación de IA. Asistente de configuración "
             "inicial")
         self.assertEqual(
             casilla.GetFont().GetFaceName(),

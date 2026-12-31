@@ -63,7 +63,6 @@ class TestFilaBotones(unittest.TestCase):
                   for elemento in fila.GetChildren()]
         self.assertEqual(bordes, [10] * len(botones))
 
-
 class TestOpcionesConElegida(unittest.TestCase):
     # Sin ventana: mezcla pura de nombres.
 

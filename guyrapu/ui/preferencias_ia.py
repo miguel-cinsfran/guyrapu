@@ -131,8 +131,10 @@ class PaginaIA:
             self._ventana, self.btn_ia_probar_clave, _("Compro&bar clave"),
             self._espera, self.ia_clave, self._ia_ajustes_de_controles,
             lambda: self._ia_muestra, anunciar=lambda texto: anunciar(texto))
+        self.ia_obtener = self.ia_clave.crear_boton_obtener(p)
         botones = fila_botones((self.ia_clave.btn_guardar,
-                                self.btn_ia_probar_clave))
+                                self.btn_ia_probar_clave,
+                                self.ia_obtener))
         formulario.agregar_fila(vs, None, botones, expandir=False,
                                 dentro=True)
 
@@ -171,7 +173,7 @@ class PaginaIA:
             (-1, 4 * self.txt_ia_pregunta.GetCharHeight() + 12))
         formulario.agregar_fila(vs, rotulo, self.txt_ia_pregunta)
         self.btn_ia_restaurar = wx.Button(
-            p, label=_("R&establecer instrucción"), name="RestablecerPreguntaIA")
+            p, label=_("Restablecer instrucció&n"), name="RestablecerPreguntaIA")
         formulario.agregar_fila(vs, None, self.btn_ia_restaurar,
                                 expandir=False)
         self.btn_ia_restaurar.Bind(wx.EVT_BUTTON, self._on_ia_restaurar)

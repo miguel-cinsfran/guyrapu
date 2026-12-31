@@ -19466,10 +19466,6 @@ msgid "&Instrucción para las capturas:"
 msgstr "&Instructions for screenshots:"
 
 #: guyrapu/ui/preferencias_ia.py
-msgid "R&establecer instrucción"
-msgstr "R&eset the instructions"
-
-#: guyrapu/ui/preferencias_ia.py
 msgid "E&xtensión de la respuesta:"
 msgstr "Response &length:"
 
@@ -19501,10 +19497,6 @@ msgstr "&Key:"
 #: guyrapu/ui/preferencias_ia_clave.py
 msgid "G&uardar clave"
 msgstr "Save ke&y"
-
-#: guyrapu/ui/preferencias_ia_clave.py
-msgid "Escribir una clave &nueva"
-msgstr "Type a &new key"
 
 #: guyrapu/ui/preferencias_ia_clave.py
 msgid "E&liminar clave guardada"
@@ -23594,4 +23586,58 @@ msgstr "{nombre} was not found among the engine's voices."
 #, python-brace-format
 msgid "Voz elegida: {nombre}"
 msgstr "Voice selected: {nombre}"
+
+#: guyrapu/ai/opciones_ia.py
+msgid "Se abre el navegador con la página para obtener la clave."
+msgstr "The browser opens the page to get the key."
+
+#: guyrapu/obs/nivel_microfono.py
+msgid "No se pudo abrir el micrófono. Comprueba que esté conectado."
+msgstr "Could not open the microphone. Check that it is connected."
+
+#: guyrapu/ui/preferencias_ia.py
+msgid "Restablecer instrucció&n"
+msgstr "Reset the instructio&n"
+
+#: guyrapu/ui/preferencias_ia_clave.py
+msgid "Obtene&r clave"
+msgstr "&Get key"
+
+#: guyrapu/ui/preferencias_ia_clave.py
+msgid "Cambiar clav&e"
+msgstr "Chang&e key"
+
+#: guyrapu/ui/preparar_descripciones.py
+msgid "Descripciones con IA"
+msgstr "AI descriptions"
+
+#: guyrapu/ui/preparar_descripciones.py
+msgid "Elige quién describe las imágenes"
+msgstr "Choose who describes images"
+
+#: guyrapu/ui/preparar_descripciones.py
+msgid ""
+"Sirve para describir la escena, un vídeo o una imagen. Se puede dejar para "
+"después."
+msgstr "Used to describe the scene, a video or an image. You can leave it for later."
+
+#: guyrapu/ui/prueba_microfono_windows.py
+msgid "Probar micróf&ono"
+msgstr "&Test microphone"
+
+#: guyrapu/ui/prueba_microfono_windows.py
+msgid "Midiendo el micrófono"
+msgstr "Measuring the microphone"
+
+#: guyrapu/ui/prueba_microfono_windows.py
+msgid "Habla como en un directo."
+msgstr "Talk as you would on a live stream."
+
+#: guyrapu/core/ejemplo_lectura.py
+msgid "Hola 😀 Mira www.youtube.com"
+msgstr "Hi 😀 Look at www.youtube.com"
+
+#: guyrapu/ui/preparar_lectura.py
+msgid "Escuchar un eje&mplo"
+msgstr "&Hear an example"
 

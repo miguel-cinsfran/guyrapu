@@ -7,7 +7,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import N_, _
 from guyrapu.obs import permiso_windows
 
 SILENCIO = "silencio"
@@ -16,6 +16,8 @@ BIEN = "bien"
 ALTO = "alto"
 SATURADO = "saturado"
 SIN_MUESTRAS = "sin_muestras"
+TEXTO_SIN_APERTURA = N_(
+    "No se pudo abrir el micrófono. Comprueba que esté conectado.")
 
 # Cortes del medidor de OBS: verde hasta -20 dB, amarillo hasta -9 y rojo
 # arriba. Por debajo de -60 no se distingue del silencio.
@@ -71,6 +73,13 @@ def nivel_de(eventos, fuente: str) -> Nivel:
     if not picos:
         return Nivel(SIN_MUESTRAS, None)
     pico_dbfs = _a_dbfs(max(picos))
+    return Nivel(_estado(pico_dbfs), round(pico_dbfs, 1))
+
+
+def nivel_de_pico(pico_dbfs: float | None) -> Nivel:
+    """Estado del nivel a partir del mayor pico medido, en dBFS."""
+    if pico_dbfs is None:
+        return Nivel(SILENCIO, None)
     return Nivel(_estado(pico_dbfs), round(pico_dbfs, 1))
 
 
@@ -131,4 +140,17 @@ def sonido_de_tramo(nivel: Nivel) -> str:
         return SONIDO_BIEN
     if nivel.estado in (BAJO, ALTO, SATURADO):
         return SONIDO_REVISAR
+    return "microfono_sin_senal"
+
+
+def frase_sin_apertura() -> str:
+    """Aviso cuando el micrófono no se pudo abrir, sin nombrar OBS."""
+    aviso = permiso_windows.frase("microfono")
+    if aviso:
+        return aviso
+    return _(TEXTO_SIN_APERTURA)
+
+
+def sonido_sin_apertura() -> str:
+    """Evento de sonido cuando el micrófono no se pudo abrir."""
     return "microfono_sin_senal"

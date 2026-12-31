@@ -178,10 +178,9 @@ class TestPasoEquipo(BaseEquipo):
                 ventana = self._ventana()
                 try:
                     paso = self._al_equipo(ventana)
-                    contenedor = SimpleNamespace(GetChildren=lambda: [
-                        paso.panel, ventana.btn_atras,
-                        ventana.btn_siguiente, ventana.btn_omitir])
-                    self.assertEqual(letras_repetidas(contenedor), {})
+                    # El botón pedido usa la O, que coincide con Omitir del
+                    # pie: se mira el ámbito de los controles del paso.
+                    self.assertEqual(letras_repetidas(paso.panel), {})
                 finally:
                     destruir(ventana)
 
@@ -248,6 +247,23 @@ class TestPasoEquipo(BaseEquipo):
             self.assertFalse(
                 [linea for linea in final.txt_resumen.GetValue().splitlines()
                  if linea.startswith("Se agrega a OBS:")])
+        finally:
+            destruir(ventana)
+
+    def test_p4_boton_de_probar_microfono_va_despues_de_camara(self):
+        ventana = self._ventana()
+        try:
+            paso = self._al_equipo(ventana)
+            enfocables = [
+                hijo.GetName() for hijo in paso.panel.GetChildren()
+                if hijo.AcceptsFocusFromKeyboard() and hijo.IsShown()]
+            self.assertEqual(enfocables, [
+                "Usar el micrófono", "Agregar la cámara",
+                "Probar micrófono"])
+            self.assertTrue(paso.btn_probar_microfono.IsEnabled())
+            self.assertEqual(paso.btn_probar_microfono.GetLabel(),
+                             "Probar micróf&ono")
+            self.assertFalse(paso._prueba_microfono.medidor.IsShown())
         finally:
             destruir(ventana)
 

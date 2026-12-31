@@ -16,6 +16,7 @@ from guyrapu.mcp import clientes_equipo
 from guyrapu.ui import (gui_comentarios, gui_redactar, preparar_cuentas,
                         preparar_final, preparar_ia, preparar_lectura, preparar_pasos,
                         preparar_uso, preparar_ventana, preparar_voz)
+from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from guyrapu.voice import motores
 from guyrapu.youtube import credenciales
 from tests.letras_acceso import ingles, letras_repetidas
@@ -83,8 +84,13 @@ class TestLetras(unittest.TestCase):
                 self.assertTrue(paso.chk_atajos.IsShown())
                 enfocables = [hijo.GetName() for hijo in panel.GetChildren()
                               if hijo.AcceptsFocusFromKeyboard()]
-                self.assertEqual(enfocables[-1],
-                                 _("Usar atajos del chat en cualquier aplicación"))
+                self.assertEqual(
+                    enfocables[-2],
+                    _("Usar atajos del chat en cualquier aplicación"))
+                self.assertEqual(
+                    enfocables[-1],
+                    nombre_de_etiqueta(
+                        _(preparar_lectura.ETIQUETA_EJEMPLO)))
                 for texto in ("A&trás", "&Siguiente", "&Omitir"):
                     wx.Button(marco, label=_(texto))
                 self.assertEqual(letras_repetidas(marco), {})

@@ -6,12 +6,15 @@ from __future__ import annotations
 
 import wx
 
+from guyrapu.core import ejemplo_lectura
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.pagina_declarada import ControlDeclarado, armar_controles
 from guyrapu.ui.preparar_paso import Paso
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
+from guyrapu.ui.prueba_voz import PruebaVoz
+from guyrapu.voice import escala_voz, proveedores
 
 ID = "lectura"
 NOMBRE = N_("Lectura")
@@ -21,6 +24,7 @@ ETIQUETA_NOMBRE = N_("A&nunciar nombre de quien escribe")
 ETIQUETA_EMOJIS = N_("Omitir &emojis en la lista y al leer")
 ETIQUETA_ENLACES = N_("Omitir en&laces al leer")
 ETIQUETA_ATAJOS = N_("Usar atajos del chat en cual&quier aplicación")
+ETIQUETA_EJEMPLO = N_("Escuchar un eje&mplo")
 
 CONTROLES_LECTURA = (
     ControlDeclarado("chk_emojis", "texto", "limpiar_emojis",
@@ -46,6 +50,8 @@ class PasoLectura(Paso):
         self.chk_emojis = None
         self.chk_enlaces = None
         self.chk_atajos = None
+        self.btn_ejemplo = None
+        self._prueba = None
         self._formato_actual = ""
         self._formato_inicial = False
         self._formato_tocado = False
@@ -73,6 +79,11 @@ class PasoLectura(Paso):
         for fila in CONTROLES_LECTURA:
             getattr(self, fila.atributo).SetValue(
                 bool(self.leer(fila.seccion, fila.clave)))
+        self.btn_ejemplo = self.boton(
+            _(ETIQUETA_EJEMPLO), self._al_escuchar_ejemplo)
+        formulario.agregar_fila(vs, None, self.btn_ejemplo, expandir=False)
+        self._prueba = PruebaVoz()
+        self.panel.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
         self.refrescar()
 
     def _al_tocar_formato(self, evento=None):
@@ -80,6 +91,32 @@ class PasoLectura(Paso):
 
     def refrescar(self) -> None:
         self.chk_atajos.Show(bool(self.contexto.transmitir))
+
+    def _al_escuchar_ejemplo(self, evento=None):
+        if self._prueba is None:
+            return
+        texto = ejemplo_lectura.texto(
+            bool(self.chk_nombre.GetValue()),
+            bool(self.chk_emojis.GetValue()),
+            bool(self.chk_enlaces.GetValue()),
+            int(self.leer("texto", "max_longitud_mensaje") or 200))
+        motor = str(self.leer("voz", "motor") or "") or proveedores.PREDETERMINADO
+        voz = str(self.leer("voz", "voz") or "")
+        velocidad = escala_voz.ajustar_velocidad(
+            int(self.leer("voz", "velocidad_voz") or 50), 0)
+        volumen = int(self.leer("voz", "volumen") or 100)
+        tono = int(self.leer("voz", "tono") or 50)
+        self._prueba.probar_ejemplo(
+            motor, voz, velocidad, volumen, tono, texto)
+
+    def cortar(self) -> None:
+        if self._prueba is not None:
+            self._prueba.cerrar()
+
+    def _al_destruir(self, evento):
+        if evento.GetEventObject() is self.panel:
+            self.cortar()
+        evento.Skip()
 
     def guardar(self) -> bool:
         from guyrapu.ui import preparar_pasos

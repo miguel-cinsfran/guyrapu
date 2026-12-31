@@ -10,7 +10,8 @@ from unittest import mock
 from guyrapu.obs import obs_entradas_audio, permiso_windows
 from guyrapu.obs.nivel_microfono import (
     ALTO, BAJO, BIEN, SATURADO, SILENCIO, SIN_MUESTRAS, Nivel,
-    frase_de_tramo, nivel_de, sonido_de_tramo)
+    frase_de_tramo, frase_sin_apertura, nivel_de, nivel_de_pico,
+    sonido_de_tramo, sonido_sin_apertura)
 
 FRASE_MICROFONO = (
     "Windows tiene bloqueado el micrófono para las aplicaciones. Permite el "
@@ -251,6 +252,40 @@ class ResultadoTest(unittest.TestCase):
         nivel = nivel_de([_evento([_canal(0.5)])], "Mic/Aux")
         with self.assertRaises(FrozenInstanceError):
             nivel.estado = SILENCIO
+
+
+class NivelDePicoTest(unittest.TestCase):
+
+    def test_clasifica_los_mismos_cortes_que_los_eventos_de_obs(self):
+        casos = (
+            (-70.0, SILENCIO), (-30.0, BAJO), (-15.0, BIEN),
+            (-5.0, ALTO), (-0.2, SATURADO))
+        for pico, esperado in casos:
+            with self.subTest(pico=pico):
+                nivel = nivel_de_pico(pico)
+                self.assertEqual(nivel.estado, esperado)
+                self.assertEqual(nivel.pico_dbfs, pico)
+
+    def test_sin_pico_es_silencio_y_no_sin_muestras(self):
+        self.assertEqual(nivel_de_pico(None), Nivel(SILENCIO, None))
+
+
+class SinAperturaTest(unittest.TestCase):
+
+    def test_dice_que_no_se_pudo_abrir_sin_nombrar_obs(self):
+        with mock.patch.object(permiso_windows, "_leer_valor",
+                               return_value="Allow"):
+            frase = frase_sin_apertura()
+        self.assertEqual(
+            frase,
+            "No se pudo abrir el micrófono. Comprueba que esté conectado.")
+        self.assertNotIn("OBS", frase)
+        self.assertEqual(sonido_sin_apertura(), "microfono_sin_senal")
+
+    def test_con_windows_bloqueado_dice_la_frase_del_permiso(self):
+        with mock.patch.object(permiso_windows, "_leer_valor",
+                               side_effect=_bloqueado):
+            self.assertEqual(frase_sin_apertura(), FRASE_MICROFONO)
 
 
 if __name__ == "__main__":

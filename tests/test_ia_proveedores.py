@@ -82,6 +82,34 @@ class TestTabla(unittest.TestCase):
     def test_por_id_desconocido_da_none(self):
         self.assertIsNone(proveedores.por_id("inexistente"))
 
+    def test_modelo_sugerido_de_cada_proveedor(self):
+        esperados = {
+            "gemini": "gemini-flash-latest",
+            "openai": "gpt-5.4-mini",
+            "anthropic": "claude-haiku-5-5",
+            "openrouter": "anthropic/claude-haiku-5.5",
+            "opencode-go": "claude-haiku-5-5",
+            "commandcode": "claude-haiku-5-5",
+        }
+        for ident, modelo in esperados.items():
+            with self.subTest(proveedor=ident):
+                self.assertEqual(
+                    proveedores.por_id(ident).modelo_sugerido, modelo)
+        self.assertEqual(proveedores.por_id("otro").modelo_sugerido, "")
+
+    def test_cada_modelo_sugerido_esta_en_el_catalogo_empaquetado(self):
+        from guyrapu.core import paths
+
+        muestra = catalogo.cargar(
+            paths.catalogo_ia(), paths.catalogo_ia_empaquetado())
+        for proveedor in proveedores.PROVEEDORES:
+            if proveedor.id_catalogo is None:
+                continue
+            with self.subTest(proveedor=proveedor.id):
+                ids = {modelo.id for modelo in catalogo.modelos(
+                    muestra, proveedor.id_catalogo)}
+                self.assertIn(proveedor.modelo_sugerido, ids)
+
 
 class TestResolver(unittest.TestCase):
 

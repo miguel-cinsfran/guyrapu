@@ -31,16 +31,28 @@ class PruebaVoz:
         self._corte_motor = None
 
     def probar_motor(self, motor, indice_voz, velocidad, volumen, tono):
+        self._lanzar_prueba(
+            motor, indice_voz, velocidad, volumen, tono,
+            _("Así suena esta voz."), False)
+
+    def probar_ejemplo(self, motor, voz, velocidad, volumen, tono, texto):
+        """Dice el texto con la voz guardada, resolviéndola en su hilo."""
+        self._lanzar_prueba(
+            motor, voz, velocidad, volumen, tono, texto, True)
+
+    def _lanzar_prueba(self, motor, voz, velocidad, volumen, tono, texto,
+                       resolver):
         self._cortar_prueba_motor()
         corte = threading.Event()
         self._corte_motor = corte
         diagnostico.crear_hilo(
             lambda: self._sonar_prueba_motor(
-                motor, indice_voz, velocidad, volumen, tono, corte),
+                motor, voz, velocidad, volumen, tono, texto, resolver,
+                corte),
             "ProbarVoz").start()
 
-    def _sonar_prueba_motor(self, motor, indice_voz, velocidad, volumen, tono,
-                            corte) -> None:
+    def _sonar_prueba_motor(self, motor, voz, velocidad, volumen, tono,
+                            texto, resolver, corte) -> None:
         # El motor de la prueba se crea, usa y cierra dentro de su hilo.
         from guyrapu.voice import motores
 
@@ -53,11 +65,17 @@ class PruebaVoz:
             wx.CallAfter(anunciar, mensaje)
             return
         try:
-            prueba.elegir_voz(indice_voz)
+            if resolver:
+                from guyrapu.voice import escala_voz
+
+                indice = escala_voz.resolver_voz(voz, prueba.voces())
+                prueba.elegir_voz(0 if indice is None else indice)
+            else:
+                prueba.elegir_voz(voz)
             prueba.fijar_velocidad(velocidad)
             prueba.fijar_volumen(volumen)
             prueba.fijar_tono(tono)
-            prueba.hablar(_("Así suena esta voz."))
+            prueba.hablar(texto)
             corte.wait(VIDA_PRUEBA_VOZ)
         except Exception as exc:
             logger.warning("Prueba de voz: %s", exc)

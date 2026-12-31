@@ -412,6 +412,7 @@ REGLAS = (
         duenos=("guyrapu/voice/proveedores/",
                 "guyrapu/voice/reproductor_pcm.py",
                 "guyrapu/voice/lector.py",
+                "guyrapu/voice/nivel_entrada.py",
                 "guyrapu/core/autocomprobacion.py"),
         ambito=_paquete,
     ),

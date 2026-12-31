@@ -143,6 +143,32 @@ class TestProbarMotor(unittest.TestCase):
         self.assertIsNone(prueba._corte_motor)
         anunciar.assert_not_called()
 
+    def test_probar_ejemplo_con_elevenlabs_habla_y_cierra_el_motor(self):
+        class MotorConVoces(_MotorWindowsFalso):
+            def voces(self):
+                return ["Ana", "Beto"]
+
+            def elegir_voz(self, idx):
+                self.llamadas.append(("elegir_voz", idx))
+
+        motor = MotorConVoces(hablando=False)
+        with mock.patch.object(
+                motores, "crear_motor", return_value=motor) as crear,                 mock.patch.object(
+                    prueba_voz.diagnostico, "crear_hilo",
+                    side_effect=lambda target, nombre="", **kw:
+                    _HiloInmediato(target)),                 mock.patch.object(prueba_voz, "VIDA_PRUEBA_VOZ", 0.01),                 mock.patch.object(prueba_voz, "anunciar") as anunciar:
+            prueba = prueba_voz.PruebaVoz()
+            prueba.probar_ejemplo(
+                "elevenlabs", "Beto", 65, 70, 40, "Ana: Hola Mira")
+
+        crear.assert_called_once_with("elevenlabs")
+        self.assertEqual(motor.llamadas, [
+            ("elegir_voz", 1), "fijar_velocidad", "fijar_volumen",
+            "fijar_tono", "hablar"])
+        self.assertEqual(motor.dicho, "Ana: Hola Mira")
+        self.assertEqual(motor.cerrado, 1)
+        anunciar.assert_not_called()
+
     def test_crea_usa_y_cierra_el_motor_en_su_hilo(self):
         idents = {}
         motor = _MotorWindowsFalso(hablando=False)

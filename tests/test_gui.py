@@ -31,6 +31,7 @@ from guyrapu.ui import preferencias_general
 from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
 from guyrapu.ui import preferencias_ia_lista
+from guyrapu.ui import prueba_clave_ia
 from guyrapu.ui import preferencias_musica
 from guyrapu.ui import preferencias_transmision
 from guyrapu.ui import preferencias_voz
@@ -2443,9 +2444,9 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         self.clave_guardada = "clave"
         dialogo = self._dialogo()
         self.assertEqual(self._orden_de_tab(dialogo), [
-            "Proveedor", "EstadoClaveIA", "NuevaClaveIA",
-            "BorrarClaveIA", "Comprobar clave", "Modelo",
-            "ActualizarModelosIA", "OtroModeloIA", "PreguntaIA",
+            "Proveedor", "EstadoClaveIA", "Cambiar clave",
+            "BorrarClaveIA", "Comprobar clave", "Obtener clave",
+            "Modelo", "ActualizarModelosIA", "OtroModeloIA", "PreguntaIA",
             "RestablecerPreguntaIA", "LargoIA", "TiempoIA", "DecirAnalizandoIA",
         ])
 
@@ -2456,8 +2457,8 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         boton.GetEventHandler().ProcessEvent(self._evento_boton(boton))
         self.assertEqual(self._orden_de_tab(dialogo), [
             "Proveedor", "ClaveIA", "GuardarClaveIA",
-            "BorrarClaveIA", "Comprobar clave", "Modelo",
-            "ActualizarModelosIA", "OtroModeloIA", "PreguntaIA",
+            "BorrarClaveIA", "Comprobar clave", "Obtener clave",
+            "Modelo", "ActualizarModelosIA", "OtroModeloIA", "PreguntaIA",
             "RestablecerPreguntaIA", "LargoIA", "TiempoIA", "DecirAnalizandoIA",
         ])
 
@@ -2821,11 +2822,11 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
 
         with mock.patch.object(preferencias_ia.diagnostico, "crear_hilo",
                                side_effect=crear_hilo), \
-                mock.patch.object(preferencias_ia.envio_ia, "enviar",
+                mock.patch.object(prueba_clave_ia.envio_ia, "enviar",
                                   return_value=mock.Mock()) as enviar, \
                 mock.patch.object(preferencias_ia.wx, "CallAfter",
                                   side_effect=lambda f, *a: f(*a)), \
-                mock.patch.object(preferencias_ia._snd,
+                mock.patch.object(prueba_clave_ia._snd,
                                   "reproducir") as sonar, \
                 mock.patch.object(preferencias_ia, "anunciar") as anunciar:
             dialogo = self._dialogo()
@@ -2852,11 +2853,11 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         self.clave_guardada = "clave-guardada"
         with mock.patch.object(preferencias_ia.diagnostico, "crear_hilo",
                                side_effect=crear_hilo), \
-                mock.patch.object(preferencias_ia.envio_ia, "enviar",
+                mock.patch.object(prueba_clave_ia.envio_ia, "enviar",
                                   return_value=mock.Mock()) as enviar, \
                 mock.patch.object(preferencias_ia.wx, "CallAfter",
                                   side_effect=lambda f, *a: f(*a)), \
-                mock.patch.object(preferencias_ia._snd, "reproducir"), \
+                mock.patch.object(prueba_clave_ia._snd, "reproducir"), \
                 mock.patch.object(preferencias_ia, "anunciar"):
             dialogo = self._dialogo()
             dialogo.pagina_ia.cho_ia_modelo.SetSelection(0)
@@ -2872,7 +2873,7 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
             "AIzaSyAbc def1234567890")
         boton = dialogo.pagina_ia.btn_ia_probar_clave
         with mock.patch.object(
-                preferencias_ia.envio_ia, "enviar") as enviar, \
+                prueba_clave_ia.envio_ia, "enviar") as enviar, \
                 mock.patch.object(
                     preferencias_ia_clave._snd, "reproducir") as sonar, \
                 mock.patch.object(
@@ -3193,9 +3194,10 @@ class TestPaginaInteligenciaArtificialSoloLectura(unittest.TestCase):
         dialogo = self.dialogo
         self.assertEqual(self._orden_de_tab(dialogo), [
             "Proveedor", "ClaveIA", "GuardarClaveIA",
-            "Comprobar clave", "Modelo", "ActualizarModelosIA",
-            "OtroModeloIA", "PreguntaIA", "RestablecerPreguntaIA",
-            "LargoIA", "TiempoIA", "DecirAnalizandoIA",
+            "Comprobar clave", "Obtener clave", "Modelo",
+            "ActualizarModelosIA", "OtroModeloIA", "PreguntaIA",
+            "RestablecerPreguntaIA", "LargoIA", "TiempoIA",
+            "DecirAnalizandoIA",
         ])
 
     def test_los_mnemonicos_de_ia_no_se_repiten_ni_chocan_con_guardar(self):
@@ -3209,7 +3211,7 @@ class TestPaginaInteligenciaArtificialSoloLectura(unittest.TestCase):
             etiqueta = control.GetLabel()
             if "&" in etiqueta:
                 letras.append(etiqueta.split("&", 1)[1][:1].lower())
-        self.assertEqual(len(letras), 16)
+        self.assertEqual(len(letras), 17)
         self.assertEqual(len(letras), len(set(letras)), letras)
         self.assertNotIn("g", letras)
         self.assertNotIn("c", letras)

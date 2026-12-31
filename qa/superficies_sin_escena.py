@@ -59,6 +59,15 @@ SIN_ESCENARIO: dict[str, str] = {
     "preparar_lectura.py": (
         "paso del Asistente de configuración inicial; lo cubren las pruebas "
         "con wx y la galería."),
+    "preparar_descripciones.py": (
+        "paso del Asistente de configuración inicial; lo cubren las pruebas "
+        "con wx y la galería."),
+    "prueba_clave_ia.py": (
+        "comprobación de la clave de IA compartida por Preferencias y el "
+        "asistente; no abre ventana propia y la recorren sus pruebas."),
+    "prueba_microfono_windows.py": (
+        "prueba del micrófono del paso Cámara y micrófono; no abre ventana "
+        "propia y la recorren las pruebas del asistente y la galería."),
     "preparar_aspecto.py": (
         "paso del Asistente de configuración inicial; lo cubren las pruebas "
         "con wx y la galería."),

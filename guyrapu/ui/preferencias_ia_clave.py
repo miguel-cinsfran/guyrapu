@@ -9,13 +9,16 @@ en el Administrador de credenciales y nunca se muestra entera.
 
 from __future__ import annotations
 
+import webbrowser
+
 import wx
 
 from guyrapu.ai import claves
 from guyrapu.ai import opciones_ia
 from guyrapu.core import diagnostico
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import N_, _
 from guyrapu.ui import confirmar, formulario, tema
+from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.tema import _T, _tc
@@ -23,17 +26,23 @@ from guyrapu.voice import sound_player as _snd
 
 logger = diagnostico.obtener_logger(__name__)
 
+TEXTO_OBTENER_CLAVE = N_("Obtene&r clave")
+TEXTO_CAMBIAR_CLAVE = N_("Cambiar clav&e")
+
 
 class SeccionClaveIA:
     """Clave del proveedor elegido: guardada, nueva o por escribir."""
 
-    def __init__(self, proveedor_actual, al_cambiar_clave):
+    def __init__(self, proveedor_actual, al_cambiar_clave,
+                 permite_borrar=True):
         self._proveedor_actual = proveedor_actual
         self._al_cambiar_clave = al_cambiar_clave
+        self._permite_borrar = permite_borrar
         self._panel = None
         self._escribiendo = False
+        self.btn_obtener = None
 
-    def construir(self, panel, sizer):
+    def construir(self, panel, sizer, agregar_botones=True):
         self._panel = panel
         # Traductores: rótulo de la clave de IA del proveedor elegido.
         etiqueta = wx.StaticText(panel, label=_("Cla&ve:"))
@@ -47,28 +56,33 @@ class SeccionClaveIA:
         campo.Add(self.txt_estado, 0, wx.EXPAND)
         campo.Add(self.txt_clave, 0, wx.EXPAND)
         formulario.agregar_fila(sizer, etiqueta, campo)
-        self._crear_botones(panel, sizer)
+        self._crear_botones(panel, sizer, agregar_botones)
         self.actualizar()
         _tc(self.txt_estado)
         _tc(self.txt_clave)
 
-    def _crear_botones(self, panel, sizer):
-        # Sin agregar a la página: la página lo junta con «Comprobar clave»
-        # en una fila compartida.
+    def _crear_botones(self, panel, sizer, agregar_botones=True):
         self.btn_guardar = wx.Button(
             panel, label=_("G&uardar clave"), name="GuardarClaveIA")
         self.btn_guardar.Bind(wx.EVT_BUTTON, self._on_guardar)
+        etiqueta = _(TEXTO_CAMBIAR_CLAVE)
         self.btn_nueva = wx.Button(
-            panel, label=_("Escribir una clave &nueva"), name="NuevaClaveIA")
+            panel, label=etiqueta,
+            name=nombre_de_etiqueta(etiqueta))
         self.btn_nueva.Bind(wx.EVT_BUTTON, self._on_nueva)
-        self.btn_borrar = wx.Button(
-            panel, label=_("E&liminar clave guardada"), name="BorrarClaveIA")
-        self.btn_borrar.Bind(wx.EVT_BUTTON, self._on_borrar)
-        tema.boton_peligro(self.btn_borrar)
-        formulario.agregar_fila(sizer, None, self.btn_nueva, expandir=False,
-                                dentro=True)
-        formulario.agregar_fila(sizer, None, self.btn_borrar, expandir=False,
-                                dentro=True)
+        if agregar_botones:
+            formulario.agregar_fila(sizer, None, self.btn_nueva,
+                                    expandir=False, dentro=True)
+        self.btn_borrar = None
+        if self._permite_borrar:
+            self.btn_borrar = wx.Button(
+                panel, label=_("E&liminar clave guardada"),
+                name="BorrarClaveIA")
+            self.btn_borrar.Bind(wx.EVT_BUTTON, self._on_borrar)
+            tema.boton_peligro(self.btn_borrar)
+            if agregar_botones:
+                formulario.agregar_fila(sizer, None, self.btn_borrar,
+                                        expandir=False, dentro=True)
 
     def actualizar(self):
         """Vuelve al estado que corresponde al proveedor elegido."""
@@ -85,6 +99,10 @@ class SeccionClaveIA:
         if self.txt_clave.IsShown():
             return self.txt_clave.GetValue().strip()
         return ""
+
+    def hay_guardada(self):
+        """Si el proveedor elegido ya tiene una clave guardada."""
+        return bool(self._guardada())
 
     def revisar_para_probar(self, clave):
         """Valida la escrita y anuncia el problema, si lo hay.
@@ -143,9 +161,38 @@ class SeccionClaveIA:
             self.txt_estado.Show(False)
         self.btn_guardar.Show(not hay or escribiendo)
         self.btn_nueva.Show(hay and not escribiendo)
-        self.btn_borrar.Show(hay)
+        if self.btn_borrar is not None:
+            self.btn_borrar.Show(hay)
+        self._actualizar_obtener()
         if self._panel is not None:
             self._panel.Layout()
+
+    def crear_boton_obtener(self, panel):
+        """Crea el botón que abre la página del proveedor para obtener la clave."""
+        etiqueta = _(TEXTO_OBTENER_CLAVE)
+        self.btn_obtener = wx.Button(
+            panel, label=etiqueta,
+            name=nombre_de_etiqueta(etiqueta))
+        self.btn_obtener.Bind(wx.EVT_BUTTON, self._on_obtener)
+        self._actualizar_obtener()
+        return self.btn_obtener
+
+    def _url_clave(self):
+        return getattr(self._proveedor_actual(), "url_clave", None) or ""
+
+    def _actualizar_obtener(self):
+        if self.btn_obtener is None:
+            return
+        self.btn_obtener.Show(bool(self._url_clave()))
+        if self._panel is not None:
+            self._panel.Layout()
+
+    def _on_obtener(self, event=None):
+        url = self._url_clave()
+        if not url:
+            return
+        anunciar(_(opciones_ia.TEXTO_ABRE_NAVEGADOR))
+        webbrowser.open(url)
 
     def _on_nueva(self, event):
         self._escribiendo = True
@@ -163,11 +210,12 @@ class SeccionClaveIA:
         avisar(problema, "ia_error", error=True)
         return False
 
-    def _on_guardar(self, event):
+    def guardar(self, anunciar_ok=True):
+        """Valida y guarda la clave escrita; dice si quedó guardada."""
         clave = self.txt_clave.GetValue().strip()
         if not self._revisar_guardado(clave):
             self.txt_clave.SetFocus()
-            return
+            return False
         proveedor = self._proveedor_actual()
         try:
             claves.guardar(proveedor.id, clave)
@@ -175,13 +223,18 @@ class SeccionClaveIA:
             logger.warning("IA: no se pudo guardar la clave: %s", exc)
             avisar(opciones_ia.TEXTO_CLAVE_NO_GUARDADA, "ia_error",
                    error=True)
-            return
+            return False
         self.txt_clave.SetValue("")
         self._escribiendo = False
         self._mostrar()
-        self.txt_estado.SetFocus()
-        anunciar(opciones_ia.TEXTO_CLAVE_GUARDADA)
+        if anunciar_ok:
+            self.txt_estado.SetFocus()
+            anunciar(opciones_ia.TEXTO_CLAVE_GUARDADA)
         self._al_cambiar_clave()
+        return True
+
+    def _on_guardar(self, event):
+        self.guardar()
 
     def _on_borrar(self, event):
         proveedor = self._proveedor_actual()

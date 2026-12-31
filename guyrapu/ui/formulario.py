@@ -132,7 +132,7 @@ def agregar_lista(sizer, rotulo, lista):
     sizer.Add(lista, 1, wx.EXPAND | wx.TOP, ETIQUETA_A_CONTROL)
 
 
-def agregar_bloque(sizer, bloque, *, junto=False):
+def agregar_bloque(sizer, bloque, *, junto=False, hueco=None):
     """Agrega un sizer o una ventana a lo ancho, con el hueco común arriba."""
     from guyrapu.ui import filas_ajuste
     panel = filas_ajuste.panel_de(bloque)
@@ -140,7 +140,8 @@ def agregar_bloque(sizer, bloque, *, junto=False):
         if filas_ajuste.agregar_bloque(sizer, bloque):
             return
         filas_ajuste.marcar_ajena(panel, sizer)
-    hueco = ETIQUETA_A_CONTROL if junto else CONTROL_A_ETIQUETA
+    if hueco is None:
+        hueco = ETIQUETA_A_CONTROL if junto else CONTROL_A_ETIQUETA
     alto = hueco if sizer.GetChildren() else 0
     sizer.Add(bloque, 0, wx.EXPAND | wx.TOP, alto)
 

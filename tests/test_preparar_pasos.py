@@ -142,8 +142,9 @@ class TestVentanaEnPantallaChica(BaseAsistente):
                     ventana = self._ventana()
                     self.assertEqual(
                         [paso.id for paso in ventana.pasos],
-                        ["uso", "cuentas", "voz", "lectura", "aspecto",
-                         "chat_video", "obs", "equipo", "ia", "final"])
+                        ["uso", "cuentas", "voz", "lectura",
+                         "descripciones", "aspecto", "chat_video", "obs",
+                         "equipo", "ia", "final"])
                     for indice, paso in enumerate(ventana.pasos):
                         with self.subTest(paso=paso.id):
                             ventana._mostrar_paso(indice)

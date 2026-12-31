@@ -9,7 +9,7 @@ import wx
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import dispositivo_windows, permiso_windows
-from guyrapu.ui import formulario, usos_de_perfiles
+from guyrapu.ui import formulario, prueba_microfono_windows, usos_de_perfiles
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preparar_paso import Paso
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
@@ -57,6 +57,8 @@ class PasoEquipo(Paso):
         super().__init__(contexto)
         self.chk_microfono = None
         self.chk_camara = None
+        self.btn_probar_microfono = None
+        self._prueba_microfono = None
         self.aviso = None
         self._frases_aviso = tuple(
             frase for frase in (
@@ -70,8 +72,23 @@ class PasoEquipo(Paso):
         formulario.agregar_casillas(
             vs, (self.chk_microfono, self.chk_camara))
         self._armar_aviso(vs)
+        self.btn_probar_microfono = self.boton(
+            _(prueba_microfono_windows.BASE_BOTON),
+            self._al_probar_microfono)
+        formulario.agregar_fila(
+            vs, None, self.btn_probar_microfono, expandir=False)
+        self._prueba_microfono = prueba_microfono_windows.PruebaMicrofono(
+            self.panel, vs, self.btn_probar_microfono)
         self.panel.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
         self._pedir_nombre_microfono()
+
+    def _al_probar_microfono(self, evento=None):
+        if self._prueba_microfono is not None:
+            self._prueba_microfono.empezar()
+
+    def cortar(self) -> None:
+        if self._prueba_microfono is not None:
+            self._prueba_microfono.cortar()
 
     def _casilla(self, rotulo, marcada):
         texto = _(rotulo)
@@ -125,9 +142,12 @@ class PasoEquipo(Paso):
 
     def _al_destruir(self, evento):
         if evento.GetEventObject() is self.panel:
+            self.cortar()
             self.panel = None
             self.chk_microfono = None
             self.chk_camara = None
+            self.btn_probar_microfono = None
+            self._prueba_microfono = None
             self.aviso = None
         evento.Skip()
 

@@ -6,8 +6,10 @@ from __future__ import annotations
 
 import configparser
 import ctypes
+import itertools
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,15 +22,17 @@ from guyrapu.core import atajos as _atajos
 from guyrapu.core import config, config_predeterminada, primera_vez
 from guyrapu.core.idioma import N_, _
 from guyrapu.mcp import clientes_equipo
+from guyrapu.core import ejemplo_lectura
 from guyrapu.ui import (aviso_importante, confirmar, gui,
                         gui_aplicar_preferencias, gui_al_abrir, gui_menu,
                         obs_ventana, preparar_equipo, preparar_final,
                         preparar_lectura, preparar_obs, preparar_uso,
-                        preparar_ventana, preparar_voz, tema, usos_de_perfiles,
-                        voces_ventana)
-from guyrapu.voice import motores
+                        preparar_ventana, preparar_voz, prueba_microfono_windows,
+                        prueba_voz, tema, usos_de_perfiles, voces_ventana)
+from guyrapu.voice import motor_elevenlabs, motores
 from guyrapu.youtube import credenciales
 from qa.nvda import ficha_lectura
+from tests.dobles import HiloInmediato
 from tests.letras_acceso import letras_de_contenedor
 from tests.rutas_temporales import redirigir_rutas
 from tests.test_preparar_paso import hasta_paso
@@ -153,6 +157,83 @@ def _modal_teclas(ventana, acciones, cierre=700):
                 temporizador.Stop()
     if "error" in fallo:
         raise fallo["error"]
+
+
+class _VozEjemplo:
+    """Doble de PruebaVoz para ver si el ejemplo se corta."""
+
+    def __init__(self):
+        self.en_marcha = False
+        self.cerradas = 0
+
+    def probar_ejemplo(self, *args):
+        self.en_marcha = True
+
+    def cerrar(self):
+        self.en_marcha = False
+        self.cerradas += 1
+
+
+class _MotorElevenEjemplo:
+    """Doble del motor de ElevenLabs para el ejemplo de Lectura."""
+
+    def __init__(self, clave):
+        self.clave = clave
+        if not clave:
+            raise motores.MotorNoDisponible("Falta la clave de ElevenLabs.")
+        self.eleccion = None
+        self.velocidad = None
+        self.volumen = None
+        self.tono = None
+        self.dicho = None
+        self.cerrado = 0
+
+    def voces(self):
+        return ["Voz de prueba", "Otra voz"]
+
+    def elegir_voz(self, indice):
+        self.eleccion = indice
+
+    def fijar_velocidad(self, valor):
+        self.velocidad = valor
+
+    def fijar_volumen(self, valor):
+        self.volumen = valor
+
+    def fijar_tono(self, valor):
+        self.tono = valor
+
+    def hablar(self, texto):
+        self.dicho = texto
+
+    def cerrar(self):
+        self.cerrado += 1
+
+
+class _MedidaLarga:
+    """Doble de NivelEntrada que deja la medición en marcha hasta parar."""
+
+    instancias = []
+
+    def __init__(self, duracion=5.0, al_pico=None):
+        self._parar = threading.Event()
+        self.abierta = False
+        self.abrio = threading.Event()
+        self.cerrada = threading.Event()
+        _MedidaLarga.instancias.append(self)
+
+    def parar(self):
+        self._parar.set()
+
+    def medir(self):
+        self.abierta = True
+        self.abrio.set()
+        try:
+            self._parar.wait(10.0)
+            return None
+        finally:
+            self.abierta = False
+            self.cerrada.set()
 
 
 class TestPrepararVentana(unittest.TestCase):
@@ -294,7 +375,7 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(uso.id, "uso")
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 1 de 6, Uso. Asistente de configuración inicial")
+            "Paso 1 de 7, Uso. Asistente de configuración inicial")
         self.assertFalse(ventana.btn_atras.IsShown())
         self.assertTrue(ventana.btn_siguiente.IsShown())
         self.assertTrue(ventana.btn_omitir.IsShown())
@@ -302,7 +383,7 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(ventana.btn_omitir.GetName(), "Omitir")
         self.assertTrue(self.anunciar.called)
         texto = self.anunciar.call_args.args[0]
-        self.assertIn("Paso 1 de 6", texto)
+        self.assertIn("Paso 1 de 7", texto)
         self.assertIn("Elige para qué lo usas", texto)
         self.assertIn("Se puede cambiar cuando quieras.", texto)
 
@@ -310,12 +391,12 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(ventana.pasos[1].id, "cuentas")
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 2 de 6, Cuentas. Asistente de configuración inicial")
+            "Paso 2 de 7, Cuentas. Asistente de configuración inicial")
         self._siguiente(ventana)
         paso = ventana.pasos[2]
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 3 de 6, Voz. Asistente de configuración inicial")
+            "Paso 3 de 7, Voz. Asistente de configuración inicial")
         self.assertEqual(paso.titulo, "Elige la voz que lee el chat")
         self.assertEqual(
             paso.frase,
@@ -348,13 +429,15 @@ class TestPrepararVentana(unittest.TestCase):
             fuente_voz.GetFractionalPointSize(), places=1)
         self._siguiente(ventana)
         self._siguiente(ventana)
-        final = ventana.pasos[5]
+        self._siguiente(ventana)
+        final = ventana.pasos[6]
         fuente_resumen = final.txt_resumen.GetFont()
         self.assertEqual(fuente_resumen.GetFaceName(),
                          fuente_voz.GetFaceName())
         self.assertAlmostEqual(
             fuente_resumen.GetFractionalPointSize(),
             fuente_voz.GetFractionalPointSize(), places=1)
+        self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
         self.assertEqual(lectura.chk_nombre.GetFont().GetFaceName(),
@@ -424,7 +507,8 @@ class TestPrepararVentana(unittest.TestCase):
         self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
-        final = ventana.pasos[5]
+        self._siguiente(ventana)
+        final = ventana.pasos[6]
         resumen = final.txt_resumen
         wx.Yield()
         lineas = resumen.GetValue().splitlines()
@@ -446,6 +530,7 @@ class TestPrepararVentana(unittest.TestCase):
 
     def test_p3_el_boton_iniciar_termina_en_el_borde_derecho(self):
         ventana = self._ventana()
+        self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
@@ -473,7 +558,8 @@ class TestPrepararVentana(unittest.TestCase):
                 self._siguiente(ventana)
                 self._siguiente(ventana)
                 self._siguiente(ventana)
-                aspecto = ventana.pasos[4]
+                self._siguiente(ventana)
+                aspecto = ventana.pasos[5]
                 self.assertEqual(aspecto.chk_guy.GetValue(),
                                  guardado == "todo")
                 aspecto.chk_guy.SetValue(marca)
@@ -549,7 +635,7 @@ class TestPrepararVentana(unittest.TestCase):
         paso = ventana.pasos[3]
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 4 de 6, Lectura. Asistente de configuración inicial")
+            "Paso 4 de 7, Lectura. Asistente de configuración inicial")
         self.assertEqual(paso.titulo, "Elige qué se lee")
         self.assertEqual(
             paso.frase,
@@ -563,10 +649,11 @@ class TestPrepararVentana(unittest.TestCase):
                          "Omitir emojis en la lista y al leer")
         self.assertEqual(paso.chk_enlaces.GetName(),
                          "Omitir enlaces al leer")
-        self.assertIn("Paso 4 de 6", self.anunciar.call_args.args[0])
+        self.assertIn("Paso 4 de 7", self.anunciar.call_args.args[0])
 
         self._siguiente(ventana)
-        aspecto = ventana.pasos[4]
+        self._siguiente(ventana)
+        aspecto = ventana.pasos[5]
         self.assertEqual(aspecto.id, "aspecto")
         self.assertEqual(aspecto.chk_guy.GetName(),
                          "Guy suena por su cuenta de vez en cuando")
@@ -579,10 +666,10 @@ class TestPrepararVentana(unittest.TestCase):
             poner(boton, etiqueta))
         ventana.btn_siguiente.SetFocus()
         self._siguiente(ventana)
-        final = ventana.pasos[5]
+        final = ventana.pasos[6]
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 6 de 6, Todo listo. Asistente de configuración inicial")
+            "Paso 7 de 7, Todo listo. Asistente de configuración inicial")
         self.assertEqual(final.titulo, "Todo listo")
         self.assertEqual(final.nombre, "Todo listo")
         self.assertEqual(
@@ -608,7 +695,7 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(
             ficha_lectura.leer_msaa(final.txt_resumen.GetHandle())["nombre"],
             "Resumen")
-        self.assertIn("Paso 6 de 6", self.anunciar.call_args.args[0])
+        self.assertIn("Paso 7 de 7", self.anunciar.call_args.args[0])
 
     def test_p5_atras_conserva_lo_elegido_y_guarda_al_pasar(self):
         ventana = self._ventana()
@@ -631,7 +718,8 @@ class TestPrepararVentana(unittest.TestCase):
         lectura.chk_emojis.SetValue(False)
         lectura.chk_enlaces.SetValue(False)
         self._siguiente(ventana)
-        aspecto = ventana.pasos[4]
+        self._siguiente(ventana)
+        aspecto = ventana.pasos[5]
         self.assertEqual(aspecto.id, "aspecto")
         aspecto.chk_guy.SetValue(False)
         self._siguiente(ventana)
@@ -641,22 +729,24 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(ini.get("texto", "eliminar_urls"), "false")
         self.assertEqual(ini.get("guy", "sonidos"), "al_tocar")
         self._click(ventana.btn_atras)
-        self.assertEqual(ventana._indice, 4)
-        self.assertIn("Paso 5 de 6", self.anunciar.call_args.args[0])
+        self.assertEqual(ventana._indice, 5)
+        self.assertIn("Paso 6 de 7", self.anunciar.call_args.args[0])
         self.assertEqual(wx.Window.FindFocus(), aspecto.cho_tema)
         self._click(ventana.btn_atras)
+        self._click(ventana.btn_atras)
         self.assertEqual(ventana._indice, 3)
-        self.assertIn("Paso 4 de 6", self.anunciar.call_args.args[0])
+        self.assertIn("Paso 4 de 7", self.anunciar.call_args.args[0])
         self.assertEqual(wx.Window.FindFocus(), lectura.chk_nombre)
         self.assertFalse(lectura.chk_nombre.GetValue())
         self.assertFalse(lectura.chk_emojis.GetValue())
         self._click(ventana.btn_atras)
         self.assertEqual(ventana._indice, 2)
-        self.assertIn("Paso 3 de 6", self.anunciar.call_args.args[0])
+        self.assertIn("Paso 3 de 7", self.anunciar.call_args.args[0])
         self.assertEqual(paso.cho_voz.GetSelection(), 0)
         self.assertEqual(paso.sp_velocidad.GetValue(), 75)
         self.assertEqual(wx.Window.FindFocus(), paso.cho_voz)
 
+        self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
@@ -727,7 +817,8 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertFalse(lectura.chk_emojis.GetValue())
         self.assertFalse(lectura.chk_enlaces.GetValue())
         self._siguiente(ventana)
-        aspecto = ventana.pasos[4]
+        self._siguiente(ventana)
+        aspecto = ventana.pasos[5]
         self.assertFalse(aspecto.chk_guy.GetValue())
 
         frame = mock.Mock()
@@ -879,7 +970,7 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertIsInstance(uso, preparar_uso.PasoUso)
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 1 de 6, Uso. Asistente de configuración inicial")
+            "Paso 1 de 7, Uso. Asistente de configuración inicial")
         self.assertEqual(uso.titulo, "Elige para qué lo usas")
         self.assertEqual(uso.frase, "Se puede cambiar cuando quieras.")
         self.assertEqual(uso.rad_uso.GetSelection(), 0)
@@ -898,9 +989,11 @@ class TestPrepararVentana(unittest.TestCase):
         self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
-        final = ventana.pasos[8]
+        self._siguiente(ventana)
+        final = ventana.pasos[9]
         self.assertIn("Transmitir desde este equipo: Sí",
                       final.txt_resumen.GetValue())
+        self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
@@ -918,10 +1011,11 @@ class TestPrepararVentana(unittest.TestCase):
             ("", False, ["uso", "cuentas", "voz", "final"]),
             ("", True, ["uso", "cuentas", "voz", "final"]),
             ("paso", False,
-             ["uso", "cuentas", "voz", "lectura", "aspecto", "final"]),
+             ["uso", "cuentas", "voz", "lectura", "descripciones",
+              "aspecto", "final"]),
             ("paso", True,
-             ["uso", "cuentas", "voz", "lectura", "aspecto",
-              "chat_video", "obs", "equipo", "final"]),
+             ["uso", "cuentas", "voz", "lectura", "descripciones",
+              "aspecto", "chat_video", "obs", "equipo", "final"]),
         )
         for camino, transmitir, esperados in casos:
             with self.subTest(camino=camino, transmitir=transmitir):
@@ -978,11 +1072,11 @@ class TestPrepararVentana(unittest.TestCase):
         self._elegir_radio(uso.rad_camino, 1)
         self._siguiente(ventana)
         self.assertEqual([paso.id for paso in ventana.pasos],
-                         ["uso", "cuentas", "voz", "lectura", "aspecto",
-                          "final"])
+                         ["uso", "cuentas", "voz", "lectura",
+                          "descripciones", "aspecto", "final"])
         self.assertEqual(
             ventana.GetTitle(),
-            "Paso 2 de 6, Cuentas. Asistente de configuración inicial")
+            "Paso 2 de 7, Cuentas. Asistente de configuración inicial")
         self.assertEqual(self._ini().get("ui", "asistente_camino"), "paso")
         self._click(ventana.btn_atras)
         self._elegir_radio(ventana.pasos[0].rad_camino, 0)
@@ -1148,8 +1242,8 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(self._ini().get("ui", "asistente_camino"), "paso")
         otra = self._ventana()
         self.assertEqual([paso.id for paso in otra.pasos],
-                         ["uso", "cuentas", "voz", "lectura", "aspecto",
-                          "final"])
+                         ["uso", "cuentas", "voz", "lectura",
+                          "descripciones", "aspecto", "final"])
         self.assertEqual(otra.pasos[otra._indice].id, "cuentas")
         self._click(otra.btn_atras)
         self.assertEqual(otra.pasos[0].rad_camino.GetSelection(), 1)
@@ -1385,6 +1479,7 @@ class TestPrepararVentana(unittest.TestCase):
         self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
+        self._siguiente(ventana)
         self.assertEqual(ventana.pasos[ventana._indice].id, "final")
         self._tecla(ventana, wx.WXK_ESCAPE)
         self.assertEqual(self._ini().get("ui", "asistente_paso"), "")
@@ -1420,9 +1515,9 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(otra.pasos[otra._indice].id, "lectura")
         self.assertEqual(
             otra.GetTitle(),
-            "Paso 4 de 9, Lectura. Asistente de configuración inicial")
+            "Paso 4 de 10, Lectura. Asistente de configuración inicial")
         self.assertTrue(otra._contexto.transmitir)
-        self.assertIn("Paso 4 de 9", self.anunciar.call_args.args[0])
+        self.assertIn("Paso 4 de 10", self.anunciar.call_args.args[0])
         self.assertIn("Elige qué se lee", self.anunciar.call_args.args[0])
         self._click(otra.btn_atras)
         self._click(otra.btn_atras)
@@ -1435,6 +1530,7 @@ class TestPrepararVentana(unittest.TestCase):
         self._siguiente(ventana)
         self._siguiente(ventana)
         self._click(ventana.btn_omitir)
+        self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
         final = ventana.pasos[ventana._indice]
@@ -1455,6 +1551,7 @@ class TestPrepararVentana(unittest.TestCase):
         self._siguiente(ventana)
         self._click(ventana.btn_omitir)
         self._click(ventana.btn_atras)
+        self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
         self._siguiente(ventana)
@@ -1552,7 +1649,8 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertFalse(paso.chk_atajos.GetValue())
         enfocables = [hijo for hijo in paso.panel.GetChildren()
                       if hijo.AcceptsFocusFromKeyboard()]
-        self.assertEqual(enfocables[-1], paso.chk_atajos)
+        self.assertEqual(enfocables[-2], paso.chk_atajos)
+        self.assertEqual(enfocables[-1], paso.btn_ejemplo)
         self.assertIs(wx.Window.FindFocus(), paso.chk_nombre)
         paso.chk_atajos.SetValue(True)
         self._siguiente(ventana)
@@ -1613,6 +1711,190 @@ class TestPrepararVentana(unittest.TestCase):
         ventana = self._ventana()
         paso = self._al_lectura(ventana, True)
         self.assertTrue(paso.chk_atajos.GetValue())
+
+    def test_p3_el_ejemplo_usa_las_casillas_sin_guardar(self):
+        self.frame._config.update({
+            "motor": "sapi", "voz": VOCES[0], "velocidad_voz": 65,
+            "volumen": 0.7, "tono": 40, "max_longitud_mensaje": 200,
+        })
+        prueba = mock.Mock()
+        with mock.patch.object(
+                preparar_lectura, "PruebaVoz", return_value=prueba):
+            ventana = self._ventana()
+            paso = self._hasta(ventana, "lectura")
+            self.assertEqual(paso.id, "lectura")
+            for dice, emojis, urls in itertools.product(
+                    (False, True), repeat=3):
+                with self.subTest(dice=dice, emojis=emojis, urls=urls):
+                    prueba.reset_mock()
+                    paso.chk_nombre.SetValue(dice)
+                    paso.chk_emojis.SetValue(emojis)
+                    paso.chk_enlaces.SetValue(urls)
+                    antes = (self.carpeta / "config.ini").read_text(
+                        encoding="utf-8")
+                    self._click(paso.btn_ejemplo)
+                    prueba.probar_ejemplo.assert_called_once_with(
+                        "sapi", VOCES[0], 65, 70, 40,
+                        ejemplo_lectura.texto(dice, emojis, urls, 200))
+                    self.assertEqual(
+                        (self.carpeta / "config.ini").read_text(
+                            encoding="utf-8"), antes)
+            destruir(ventana)
+
+    def test_p3_prueba_voz_habla_el_texto_del_ejemplo(self):
+        motor = mock.Mock()
+        motor.voces.return_value = [VOCES[1]]
+        with (
+                mock.patch.object(
+                    motores, "crear_motor", return_value=motor) as crear,
+                mock.patch.object(
+                    prueba_voz.diagnostico, "crear_hilo",
+                    side_effect=lambda target, nombre="", **kw:
+                    HiloInmediato(target, nombre)),
+                mock.patch.object(prueba_voz, "VIDA_PRUEBA_VOZ", 0.0)):
+            prueba_voz.PruebaVoz().probar_ejemplo(
+                "sapi", VOCES[1], 65, 70, 40, "Ana: Hola Mira")
+        crear.assert_called_once_with("sapi")
+        motor.elegir_voz.assert_called_once_with(0)
+        motor.fijar_velocidad.assert_called_once_with(65)
+        motor.fijar_volumen.assert_called_once_with(70)
+        motor.fijar_tono.assert_called_once_with(40)
+        motor.hablar.assert_called_once_with("Ana: Hola Mira")
+        motor.cerrar.assert_called_once_with()
+
+    def _escuchar_ejemplo_con_elevenlabs(self, clave):
+        ruta = self.carpeta / "config.ini"
+        ruta.write_text(ruta.read_text(encoding="utf-8").replace(
+            "asistente_paso =", "asistente_paso = lectura", 1),
+            encoding="utf-8")
+        self._cargar()
+        self.frame._config.update({
+            "motor": "elevenlabs", "voz": "Otra voz",
+            "velocidad_voz": 65, "volumen": 0.7, "tono": 40,
+            "max_longitud_mensaje": 200,
+        })
+        creados = []
+
+        class Motor(_MotorElevenEjemplo):
+            def __init__(self, clave_motor):
+                super().__init__(clave_motor)
+                creados.append(self)
+
+        anuncios = []
+        with mock.patch.object(
+                motor_elevenlabs, "MotorElevenLabs", Motor),                 mock.patch.object(
+                    credenciales, "cargar",
+                    return_value={"elevenlabs_clave": clave}),                 mock.patch.object(
+                    prueba_voz.diagnostico, "crear_hilo",
+                    side_effect=lambda target, nombre="", **kw:
+                    HiloInmediato(target, nombre)),                 mock.patch.object(prueba_voz, "VIDA_PRUEBA_VOZ", 0.0),                 mock.patch.object(
+                    prueba_voz, "anunciar",
+                    side_effect=anuncios.append),                 mock.patch.object(
+                    prueba_voz.wx, "CallAfter",
+                    side_effect=lambda f, *a: f(*a)):
+            ventana = self._ventana()
+            try:
+                paso = ventana.pasos[ventana._indice]
+                self.assertEqual(paso.id, "lectura")
+                texto = ejemplo_lectura.texto(
+                    bool(paso.chk_nombre.GetValue()),
+                    bool(paso.chk_emojis.GetValue()),
+                    bool(paso.chk_enlaces.GetValue()), 200)
+                self._click(paso.btn_ejemplo)
+            finally:
+                destruir(ventana)
+        return creados, anuncios, texto
+
+    def test_p3_ejemplo_con_elevenlabs_guardado_y_clave_usa_su_voz(self):
+        creados, anuncios, texto = self._escuchar_ejemplo_con_elevenlabs(
+            "clave-de-eleven")
+        self.assertEqual(len(creados), 1)
+        motor = creados[0]
+        self.assertEqual(motor.clave, "clave-de-eleven")
+        self.assertEqual(motor.eleccion, 1)
+        self.assertEqual(motor.velocidad, 65)
+        self.assertEqual(motor.volumen, 70)
+        self.assertEqual(motor.tono, 40)
+        self.assertEqual(motor.dicho, texto)
+        self.assertEqual(motor.cerrado, 1)
+        self.assertEqual(anuncios, [])
+
+    def test_p3_ejemplo_con_elevenlabs_sin_clave_avisa_que_falta(self):
+        creados, anuncios, _texto = self._escuchar_ejemplo_con_elevenlabs("")
+        self.assertEqual(creados, [])
+        self.assertEqual(anuncios, ["Falta la clave de ElevenLabs."])
+
+    def _salida_del_ejemplo(self, salida):
+        self._preparar_config()
+        self._cargar()
+        voz = _VozEjemplo()
+        with mock.patch.object(
+                preparar_lectura, "PruebaVoz", return_value=voz):
+            ventana = self._ventana()
+            paso = self._hasta(ventana, "lectura")
+            self._click(paso.btn_ejemplo)
+            self.assertTrue(voz.en_marcha)
+            if salida == "cambiar":
+                self._siguiente(ventana)
+            elif salida == "omitir":
+                self._click(ventana.btn_omitir)
+            elif salida == "terminar":
+                ventana._empezar()
+            else:
+                ventana.Close()
+                wx.Yield()
+            self.assertGreaterEqual(voz.cerradas, 1)
+            self.assertFalse(voz.en_marcha)
+            destruir(ventana)
+
+    def test_p5_el_ejemplo_se_corta_en_las_cuatro_salidas(self):
+        for salida in ("cambiar", "omitir", "terminar", "cerrar"):
+            with self.subTest(salida=salida):
+                self._salida_del_ejemplo(salida)
+
+    def _salida_de_la_medicion(self, salida):
+        self._preparar_config()
+        self._cargar()
+        _MedidaLarga.instancias = []
+        with (
+                mock.patch.object(
+                    prueba_microfono_windows.nivel_entrada, "NivelEntrada",
+                    _MedidaLarga),
+                mock.patch.object(
+                    prueba_microfono_windows.diagnostico, "crear_hilo",
+                    side_effect=lambda target, nombre="", **kw:
+                    threading.Thread(target=target, daemon=True)),
+                mock.patch.object(
+                    preparar_equipo.dispositivo_windows,
+                    "microfono_predeterminado", return_value=""),
+                mock.patch.object(
+                    preparar_equipo.permiso_windows, "frase",
+                    return_value="")):
+            ventana = self._ventana()
+            self._elegir_radio(ventana.pasos[0].rad_uso, 1)
+            paso = self._hasta(ventana, "equipo")
+            self.assertEqual(paso.id, "equipo")
+            self._click(paso.btn_probar_microfono)
+            self.assertTrue(_MedidaLarga.instancias)
+            medida = _MedidaLarga.instancias[0]
+            self.assertTrue(medida.abrio.wait(2.0))
+            if salida == "cambiar":
+                self._siguiente(ventana)
+            elif salida == "omitir":
+                self._click(ventana.btn_omitir)
+            elif salida == "terminar":
+                ventana._empezar()
+            else:
+                ventana.Close()
+                wx.Yield()
+            self.assertTrue(medida.cerrada.wait(2.0))
+            self.assertFalse(medida.abierta)
+            destruir(ventana)
+
+    def test_p5_la_medicion_se_corta_en_las_cuatro_salidas(self):
+        for salida in ("cambiar", "omitir", "terminar", "cerrar"):
+            with self.subTest(salida=salida):
+                self._salida_de_la_medicion(salida)
 
     def test_botones_del_pie_nombres_foco_al_omitir_y_letras_por_paso(self):
         ventana = self._ventana()

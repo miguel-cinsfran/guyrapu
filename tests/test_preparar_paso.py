@@ -22,9 +22,9 @@ from guyrapu.mcp import clientes_equipo
 from guyrapu.ui import (formulario, gui_aplicar_preferencias,
                         pagina_declarada, preparar_aspecto,
                         preparar_chat_video, preparar_cuentas,
-                        preparar_final, preparar_ia, preparar_lectura,
-                        preparar_pasos, preparar_uso, preparar_ventana,
-                        preparar_voz)
+                        preferencias_ia_clave, preparar_final,
+                        preparar_ia, preparar_lectura, preparar_pasos,
+                        preparar_uso, preparar_ventana, preparar_voz)
 from guyrapu.voice import motores
 from guyrapu.youtube import credenciales
 from tests.letras_acceso import ingles
@@ -59,6 +59,15 @@ TAB_ESPERADO = {
          "Omitir emojis en la lista y al leer"],
         ["CheckBox", "Omitir en&laces al leer",
          "Omitir enlaces al leer"],
+        ["Button", "Escuchar un eje&mplo", "Escuchar un ejemplo"],
+    ],
+    "descripciones": [
+        ["Choice", "", "Proveedor"],
+        ["Choice", "", "Modelo"],
+        ["TextCtrl", "", "ClaveIA"],
+        ["Button", "G&uardar clave", "GuardarClaveIA"],
+        ["Button", "Compro&bar clave", "Comprobar clave"],
+        ["Button", "Obtene&r clave", "Obtener clave"],
     ],
     "aspecto": [
         ["Choice", "", "Tema de sonido"],
@@ -85,6 +94,7 @@ TAB_ESPERADO = {
     "equipo": [
         ["CheckBox", "Usar el &micrófono", "Usar el micrófono"],
         ["CheckBox", "Agregar la &cámara", "Agregar la cámara"],
+        ["Button", "Probar micróf&ono", "Probar micrófono"],
     ],
     "ia": [
         ["CheckBox",
@@ -163,6 +173,8 @@ class BasePreparar(unittest.TestCase):
                 return_value=clientes_equipo.Resultado(
                     True, "", clientes_equipo.SIN_AGREGAR)),
             mock.patch.object(preparar_voz, "PruebaVoz", return_value=mock.Mock()),
+            mock.patch.object(preferencias_ia_clave.claves, "leer",
+                              return_value=""),
         ]
         self.anunciar = self._parches[0].start()
         for parche_activo in self._parches[1:]:
@@ -214,7 +226,7 @@ class TestPasoBase(BasePreparar):
         base = preparar_paso.Paso
         for nombre in ("corresponde", "construir", "refrescar",
                        "primer_control", "guardar", "omitido_cuenta",
-                       "leer", "frame", "boton"):
+                       "cortar", "leer", "frame", "boton"):
             self.assertTrue(hasattr(base, nombre), nombre)
         for clase in preparar_pasos.PASOS:
             with self.subTest(paso=clase.__name__):
@@ -236,10 +248,14 @@ class TestPasoBase(BasePreparar):
             self.assertNotIn("omitido_cuenta", vars(clase))
         for clase in (preparar_ia.PasoIA, preparar_chat_video.PasoChatVideo):
             self.assertIn("corresponde", vars(clase))
+        self.assertIn("corresponde", vars(preparar_pasos.preparar_descripciones
+                                          .PasoDescripciones))
         self.assertIn("omitido_cuenta", vars(preparar_cuentas.PasoCuentas))
         for clase in (preparar_uso.PasoUso, preparar_voz.PasoVoz,
                       preparar_lectura.PasoLectura, preparar_aspecto.PasoAspecto,
-                      preparar_chat_video.PasoChatVideo, preparar_ia.PasoIA):
+                      preparar_chat_video.PasoChatVideo, preparar_ia.PasoIA,
+                      preparar_pasos.preparar_descripciones
+                      .PasoDescripciones):
             self.assertIn("guardar", vars(clase))
         for clase in (preparar_uso.PasoUso, preparar_cuentas.PasoCuentas,
                       preparar_final.PasoFinal):
@@ -291,12 +307,12 @@ class TestPasoBase(BasePreparar):
         self.assertNotIn("Sin configurar",
                          final.txt_resumen.GetValue())
 
-    def test_los_pasos_a_medida_son_los_cinco_del_camino_largo(self):
+    def test_los_pasos_a_medida_son_los_seis_del_camino_largo(self):
         a_medida = {clase.id for clase in preparar_pasos.PASOS
                     if clase.a_medida}
         self.assertEqual(a_medida,
-                         {"lectura", "aspecto", "chat_video", "obs",
-                          "equipo"})
+                         {"lectura", "descripciones", "aspecto",
+                          "chat_video", "obs", "equipo"})
 
     def test_las_casillas_de_ajuste_salen_de_la_tabla_de_controles(self):
         self.assertEqual(

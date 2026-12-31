@@ -161,6 +161,7 @@ class VentanaPreparar(wx.Dialog):
         if not self.pasos:
             return
         paso = self.pasos[indice]
+        preparar_pasos.cortar_pruebas(self._objetos, paso.id)
         panel = self._paneles.get(paso.id)
         if panel is None:
             panel = paso.construir(self._cuerpo)
@@ -343,6 +344,7 @@ class VentanaPreparar(wx.Dialog):
     def _marcar_hecha(self):
         if self._terminada:
             return
+        preparar_pasos.cortar_pruebas(self._objetos)
         self._terminada = True
         try:
             if not primera_vez.marcar_hecha(paths.config_ini()):

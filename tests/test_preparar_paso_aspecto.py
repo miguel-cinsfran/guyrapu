@@ -72,10 +72,10 @@ class TestPasoAspecto(BasePreparar):
     def test_p1_aparece_despues_de_lectura_antes_de_ia_y_sin_ia(self):
         for presentes, esperados in (
                 (["claude_code"],
-                 ["uso", "cuentas", "voz", "lectura", "aspecto", "ia",
-                  "final"]),
-                ([], ["uso", "cuentas", "voz", "lectura", "aspecto",
-                      "final"])):
+                 ["uso", "cuentas", "voz", "lectura", "descripciones",
+                  "aspecto", "ia", "final"]),
+                ([], ["uso", "cuentas", "voz", "lectura", "descripciones",
+                      "aspecto", "final"])):
             with self.subTest(presentes=presentes):
                 self._presentes = presentes
                 ventana = self._ventana()
@@ -126,7 +126,7 @@ class TestPasoAspecto(BasePreparar):
             self.assertEqual(wx.Window.FindFocus(), paso.cho_tema)
             self.assertEqual(
                 self.anunciar.call_args.args[0],
-                "Paso 5 de 6. Elige cómo suena y cómo se ve. Se puede "
+                "Paso 6 de 7. Elige cómo suena y cómo se ve. Se puede "
                 "cambiar cuando quieras en Preferencias.")
             self.assertEqual(ventana.pasos[ventana._indice].id, "aspecto")
         finally:

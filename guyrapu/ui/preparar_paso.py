@@ -120,6 +120,9 @@ class Paso:
     def refrescar(self) -> None:
         pass
 
+    def cortar(self) -> None:
+        """Detiene lo que el paso tenga sonando o midiendo."""
+
     def primer_control(self):
         if self.panel is None:
             return None
