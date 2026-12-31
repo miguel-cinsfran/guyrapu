@@ -308,7 +308,8 @@ class DialogoActualizacion(wx.Dialog):
 
     def en_hilo_principal(self, funcion, *args) -> None:
         def _envoltura():
-            if self._cerrado:
+            # Destruida sin cerrarse, sus controles ya no existen.
+            if not self or self._cerrado:
                 return
             funcion(*args)
 

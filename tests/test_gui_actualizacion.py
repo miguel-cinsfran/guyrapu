@@ -211,6 +211,15 @@ class TestDialogoActualizacion(unittest.TestCase):
         self.assertTrue(dialogo.cerrado)
         self.assertTrue(dialogo.cancelado.is_set())
 
+    def test_en_hilo_principal_no_ejecuta_si_la_ventana_se_destruyo(self):
+        dialogo = self._dialogo()
+        llamada = mock.Mock()
+        with mock.patch.object(actualizacion.wx, "CallAfter") as despues:
+            dialogo.en_hilo_principal(llamada)
+        destruir(dialogo)
+        despues.call_args.args[0]()
+        llamada.assert_not_called()
+
     def test_en_hilo_principal_no_ejecuta_despues_del_cierre(self):
         dialogo = self._dialogo()
         with mock.patch.object(actualizacion.wx, "CallAfter",
