@@ -14,6 +14,11 @@ ANCHO_VENTANA = 760
 ALTO_VENTANA = 520
 ANCHO_FRANJA = 236
 
+
+def alto_interior(alto_util: int, marco: int) -> int:
+    """Alto interior de la ventana: el de fábrica o el que entra en la pantalla."""
+    return max(1, min(ALTO_VENTANA, alto_util - marco))
+
 TEXTO_ERROR_GUARDAR = N_(
     "No se pudo guardar la configuración. Comprueba que el archivo se pueda escribir.")
 TITULO_VENTANA = N_("Asistente de configuración inicial")

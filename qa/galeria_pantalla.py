@@ -16,14 +16,14 @@ ALTO = 720
 
 
 @contextlib.contextmanager
-def simular():
+def simular(ancho=ANCHO, alto=ALTO):
     """Reemplaza el área cliente de la pantalla mientras dura el bloque."""
     import wx
 
     original = wx.Display.__dict__["GetClientArea"]
 
     def area(_self, *_args, **_kwargs):
-        return wx.Rect(0, 0, ANCHO, ALTO)
+        return wx.Rect(0, 0, ancho, alto)
 
     wx.Display.GetClientArea = area
     try:

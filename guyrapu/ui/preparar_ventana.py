@@ -43,11 +43,11 @@ class VentanaPreparar(wx.Dialog):
         self.estampa = None
         self._crear_controles()
         self._abrir_en(avance.paso)
-        self.SetClientSize((preparar_pasos.ANCHO_VENTANA,
-                            preparar_pasos.ALTO_VENTANA))
         paleta.pintar_ventana(self)
+        area = wx.Display(self).GetClientArea()
+        marco = self.GetSize().height - self.GetClientSize().height
         self.SetClientSize((preparar_pasos.ANCHO_VENTANA,
-                            preparar_pasos.ALTO_VENTANA))
+                            preparar_pasos.alto_interior(area.height, marco)))
         self.Layout()
         self.Centre()
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
@@ -166,9 +166,11 @@ class VentanaPreparar(wx.Dialog):
         panel = self._paneles.get(paso.id)
         if panel is None:
             panel = paso.construir(self._cuerpo)
-            paleta.pintar_ventana(panel)
             self._paneles[paso.id] = panel
             self._cuerpo_sizer.Add(panel, 1, wx.EXPAND)
+            self._cuerpo.Layout()
+            panel.Layout()
+            paleta.pintar_ventana(panel)
         for otro_id, otro in self._paneles.items():
             otro.Show(otro_id == paso.id)
         self._indice = indice
@@ -199,6 +201,9 @@ class VentanaPreparar(wx.Dialog):
             self._etiqueta_siguiente = etiqueta
         self._cuerpo.Layout()
         self._derecha.Layout()
+        panel.Layout()
+        if isinstance(panel, wx.ScrolledWindow):
+            panel.Scroll(0, 0)
         if anunciar_ahora:
             anunciar(self._texto_anuncio(paso, indice))
 

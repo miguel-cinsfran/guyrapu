@@ -396,3 +396,5 @@ _registrar("buscar_opcion_vacio", "CuadroBuscarOpciones", "vacio",
 _registrar("buscar_opcion_resultados", "CuadroBuscarOpciones",
            "con_resultados",
            lambda datos: _buscar_opcion(datos, "volumen de la voz"))
+from galeria_muestras_asistente import MUESTRAS as MUESTRAS_ASISTENTE  # noqa: E402
+MUESTRAS.extend(MUESTRAS_ASISTENTE)
