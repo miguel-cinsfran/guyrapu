@@ -8,8 +8,9 @@ import unicodedata
 
 import wx
 
-from guyrapu.core.idioma import N_, _
+from guyrapu.core.idioma import _
 from guyrapu.ui import tema
+from guyrapu.ui.buscar_textos import NO_DISPONIBLE
 from guyrapu.ui.guy import laminas
 from guyrapu.ui.skin import iconos_categorias, iconos_riel, letra, lienzo, listas
 from guyrapu.ui.tema import _T
@@ -25,28 +26,6 @@ TITULO_ARRIBA, TITULO_ABAJO, TITULO_FUENTE = 12, 8, 15
 FLOR, FLOR_HUECO, VACIO_ARRIBA, VACIO_ABAJO = 36, 8, 28, 24
 LETRA_FRASE, LETRA_AYUDA, HUECO_AYUDA, SALTO = 17, 15, 4, 7
 RADIO_FILA, RADIO_TECLA, GROSOR_BARRA, GROSOR_LINEA = 8, 4, 3, 1
-
-# Traductores: estado de un comando que no se puede usar ahora.
-NO_DISPONIBLE = N_("No disponible ahora")
-
-
-def texto_resultado(resultado) -> str:
-    partes = [resultado.nombre, resultado.lugar]
-    estado = resultado.estado if resultado.disponible else _(NO_DISPONIBLE)
-    if estado:
-        partes.append(estado)
-    if resultado.atajo:
-        partes.append(resultado.atajo)
-    return ", ".join(partes)
-
-
-# Traductores: posición en la lista; {fila} es el resultado y {n} de {total}.
-POSICION = N_("{fila}, {n} de {total}")
-
-
-def texto_con_posicion(resultado, indice, total) -> str:
-    return _(POSICION).format(
-        fila=texto_resultado(resultado), n=indice + 1, total=total)
 
 
 def color_borde():

@@ -14,8 +14,9 @@ from guyrapu.ui import (
     buscar_dibujo as dibujo, buscar_medidas as medidas, busqueda_comandos,
     paleta, tecla_escape, temporizador, tema)
 from guyrapu.ui.atajos_captura import atajo_legible
-from guyrapu.ui.buscar_dibujo import (
-    NO_DISPONIBLE, texto_con_posicion, texto_resultado)
+from guyrapu.ui.buscar_textos import (
+    NO_DISPONIBLE, texto_con_posicion, texto_resultado, texto_resultados,
+    texto_sin_nada)
 from guyrapu.ui.accesibilidad import (
     anunciar, nombre_accesible)
 from guyrapu.ui.lista_acciones import ListaConVacio
@@ -38,20 +39,13 @@ _ABIERTA = None
 _ESPERA_MS = 300
 
 
-def texto_resultados(cantidad: int) -> str:
-    cantidad = max(0, int(cantidad))
-    return (_("1 resultado") if cantidad == 1
-            else _("{n} resultados").format(n=cantidad))
-
-
-def texto_sin_nada(texto: str) -> str:
-    return _("No hay nada con «{texto}»").format(
-        texto=str(texto or "").strip())
-
-
 def resultados_legibles(resultados):
     """Copia los resultados con el atajo listo para leer y dibujar."""
     return [replace(r, atajo=atajo_legible(r.atajo)) for r in resultados]
+
+
+_PASOS = {wx.WXK_UP: -1, wx.WXK_DOWN: 1,
+          wx.WXK_PAGEUP: -dibujo.SALTO, wx.WXK_PAGEDOWN: dibujo.SALTO}
 
 
 class VentanaBuscar(wx.Dialog):
@@ -115,6 +109,7 @@ class VentanaBuscar(wx.Dialog):
         self.txt_buscar.Bind(wx.EVT_TEXT, self._al_escribir)
         self.txt_buscar.Bind(wx.EVT_KEY_DOWN, self._al_tecla)
         self.lb_resultados.Bind(wx.EVT_KEY_DOWN, self._al_tecla)
+        self.lb_resultados.Bind(wx.EVT_CHAR, self._al_escribir_en_lista)
         self.lb_resultados.Bind(wx.EVT_LISTBOX, self._al_cambiar_lista)
         self.lb_resultados.Bind(wx.EVT_MOTION, self._al_mover_mouse)
         self.lb_resultados.Bind(wx.EVT_LEFT_DOWN, self._al_clic)
@@ -194,9 +189,7 @@ class VentanaBuscar(wx.Dialog):
         if self._cerrando:
             return
         self._cerrando = True
-        if self._temporizador is not None:
-            self._temporizador.Stop()
-            self._temporizador = None
+        self._frenar_resumen()
         self.Unbind(wx.EVT_ACTIVATE)
         self.Unbind(wx.EVT_CLOSE)
         self.Hide()
@@ -215,37 +208,49 @@ class VentanaBuscar(wx.Dialog):
             return
         if codigo == wx.WXK_TAB and not (evento.ControlDown()
                                          or evento.AltDown()):
-            destino = (self.txt_buscar
-                       if wx.Window.FindFocus() is self.lb_resultados
-                       else self.lb_resultados)
-            destino.SetFocus()
+            if wx.Window.FindFocus() is self.lb_resultados:
+                self.txt_buscar.SetFocus()
+            else:
+                self._pasar_a_la_lista(0)
             return
         if codigo in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
             self._ejecutar_elegido()
-            return
-        if codigo in (wx.WXK_PAGEUP, wx.WXK_PAGEDOWN):
-            salto = -1 if codigo == wx.WXK_PAGEUP else 1
-            self._mover(salto * dibujo.SALTO)
             return
         if (codigo in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE)
                 and not self.txt_buscar.GetValue()
                 and self._quitar_reciente()):
             return
-        en_campo = (evento.GetEventObject() is self.txt_buscar
-                    or wx.Window.FindFocus() is self.txt_buscar)
-        if en_campo and codigo in (wx.WXK_UP, wx.WXK_DOWN):
-            self._mover(-1 if codigo == wx.WXK_UP else 1)
+        if codigo in _PASOS:
+            self._pasar_a_la_lista(_PASOS[codigo])
             return
         evento.Skip()
 
-    def _mover(self, delta):
-        total = len(self._resultados)
-        if not total:
-            return
-        actual = self.lista_vacia.indice()
-        nuevo = max(0, min(total - 1, (actual or 0) + delta))
-        if nuevo != actual:
-            self._seleccionar(nuevo)
+    def _pasar_a_la_lista(self, delta):
+        # Con el foco en el campo, NVDA repite lo escrito en cada flecha.
+        self._frenar_resumen()
+        if self._resultados:
+            actual = self.lista_vacia.indice() or 0
+            self._seleccionar(
+                max(0, min(len(self._resultados) - 1, actual + delta)),
+                anunciar_cambio=False)
+        self.lb_resultados.SetFocus()
+
+    def _al_escribir_en_lista(self, evento):
+        codigo = evento.GetUnicodeKey()
+        if codigo == wx.WXK_BACK:
+            final = self.txt_buscar.GetLastPosition()
+            self.txt_buscar.SetFocus()
+            self.txt_buscar.Remove(max(0, final - 1), final)
+        elif codigo >= wx.WXK_SPACE and codigo != wx.WXK_DELETE:
+            self.txt_buscar.SetFocus()
+            self.txt_buscar.AppendText(chr(codigo))
+        else:
+            evento.Skip()
+
+    def _frenar_resumen(self):
+        if self._temporizador is not None:
+            self._temporizador.Stop()
+            self._temporizador = None
 
     def _seleccionar(self, indice, anunciar_cambio=True):
         if not (0 <= indice < len(self._resultados)):
@@ -281,8 +286,7 @@ class VentanaBuscar(wx.Dialog):
 
     def _al_escribir(self, evento):
         self._filtrar()
-        if self._temporizador is not None:
-            self._temporizador.Stop()
+        self._frenar_resumen()
         self._temporizador = temporizador.una_vez(
             self, _ESPERA_MS, self._avisar_resumen)
         evento.Skip()

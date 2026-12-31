@@ -189,7 +189,7 @@ class TestBuscarVentana(BaseBuscar):
             _resultado("Grabar audio", "Preferencias, Música"),
         ]
 
-    def test_p2_flechas_cambian_el_elegido_sin_salir_del_campo(self):
+    def test_p2_flechas_pasan_a_la_lista_y_cambian_el_elegido(self):
         _frame, ventana = self._ventana(resultados=self._cuatro())
         self._filtrar(ventana, "grab")
         ventana.txt_buscar.SetFocus()
@@ -207,7 +207,39 @@ class TestBuscarVentana(BaseBuscar):
         for _ in range(6):
             self._tecla(ventana, wx.WXK_UP)
         self.assertEqual(ventana.lista_vacia.indice(), 0)
-        self.assertIs(wx.Window.FindFocus(), ventana.txt_buscar)
+        self.assertIs(wx.Window.FindFocus(), ventana.lb_resultados)
+
+    def test_p2_escribir_en_la_lista_sigue_en_el_campo(self):
+        _frame, ventana = self._ventana(resultados=self._cuatro())
+        self._filtrar(ventana, "grab")
+        for codigo, texto in ((ord("ñ"), "grabñ"), (wx.WXK_BACK, "grab"),
+                              (wx.WXK_SPACE, "grab ")):
+            self._tecla(ventana, wx.WXK_DOWN)
+            evento = wx.KeyEvent(wx.wxEVT_CHAR)
+            evento.SetUnicodeKey(codigo)
+            evento.SetEventObject(ventana.lb_resultados)
+            ventana.lb_resultados.GetEventHandler().ProcessEvent(evento)
+            wx.Yield()
+            with self.subTest(texto=texto):
+                self.assertEqual(ventana.txt_buscar.GetValue(), texto)
+                self.assertIs(wx.Window.FindFocus(), ventana.txt_buscar)
+                self.assertEqual(
+                    ventana.txt_buscar.GetInsertionPoint(), len(texto))
+
+    def test_p3_al_pasar_a_la_lista_se_cancela_el_resumen_pendiente(self):
+        for codigo in (wx.WXK_DOWN, wx.WXK_TAB):
+            _frame, ventana = self._ventana(resultados=self._cuatro())
+            with self.subTest(codigo=codigo), mock.patch.object(
+                    buscar_ventana.temporizador, "una_vez") as una:
+                ventana.txt_buscar.SetFocus()
+                ventana.txt_buscar.SetValue("grab")
+                una.return_value.Stop.assert_not_called()
+                self._tecla(ventana, codigo)
+                self.assertFalse(ventana._cerrando)
+                una.return_value.Stop.assert_called_once()
+                self.assertIsNone(ventana._temporizador)
+            buscar_ventana.cerrar()
+            wx.Yield()
 
     def test_p2_re_pag_y_av_pag_saltan_de_a_siete_sin_dar_la_vuelta(self):
         resultados = [_resultado(f"Grabar {i:02d}", "OBS",
@@ -239,11 +271,12 @@ class TestBuscarVentana(BaseBuscar):
         self._tecla(ventana, wx.WXK_TAB)
         self.assertIs(wx.Window.FindFocus(), ventana.txt_buscar)
 
-    def test_p3_cada_cambio_anuncia_nombre_lugar_estado_atajo_y_posicion(self):
+    def test_p3_el_mouse_con_el_foco_en_el_campo_anuncia_nombre_lugar_estado_atajo_y_posicion(self):
         _frame, ventana = self._ventana(resultados=self._cuatro())
         self._filtrar(ventana, "grab")
+        ventana.txt_buscar.SetFocus()
         with mock.patch.object(buscar_ventana, "anunciar") as anunciar:
-            self._tecla(ventana, wx.WXK_DOWN)
+            ventana._seleccionar(1)
         anunciar.assert_called_once()
         texto = anunciar.call_args.args[0]
         self.assertEqual(
@@ -642,8 +675,9 @@ class TestBuscarVentana(BaseBuscar):
         self.assertEqual(ventana.lb_resultados.GetString(0),
                          "Grabar, OBS, Alt+Mayús+G")
         self.assertEqual(ventana._todos[0].atajo, "Alt+Shift+G")
+        ventana.txt_buscar.SetFocus()
         with mock.patch.object(buscar_ventana, "anunciar") as anunciar:
-            self._tecla(ventana, wx.WXK_DOWN)
+            ventana._seleccionar(1)
         self.assertEqual(
             anunciar.call_args.args[0],
             "Grabar clip, OBS, Activado, Alt+Mayús+R, 2 de 4")
