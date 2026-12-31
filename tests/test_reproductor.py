@@ -2106,6 +2106,8 @@ class TestPseudoAnunciosReproductor(unittest.TestCase):
             mock.patch.object(reproductor, "anunciar_con_sonido",
                               self._guardar),
             mock.patch("guyrapu.voice.sound_player.reproducir"),
+            # Un plazo real vencería durante la prueba de otro módulo.
+            mock.patch.object(reproductor.wx, "CallLater"),
         ]
         for parche in parches:
             parche.start()
