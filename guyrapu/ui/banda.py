@@ -24,12 +24,14 @@ _COLOR_VIVO = "#5CCFC0"
 _COLOR_AVISO = "#FF8F85"
 # El texto termina donde empieza la rama: su fondo la cortaría.
 ANCHO_RAMA = 190
+MARGEN = 20
 
 
 class Banda(wx.Panel):
     """Banda de estado que no recibe el foco ni tiene reloj propio."""
 
     ALTO_MINIMO = 76
+    CON_RAMA = False
 
     def __init__(self, padre, icono):
         super().__init__(padre, name="")
@@ -97,7 +99,7 @@ class Banda(wx.Panel):
         self.Refresh(False)
 
     def _reserva_derecha(self):
-        return self.FromDIP(ANCHO_RAMA)
+        return self.FromDIP(ANCHO_RAMA if self.CON_RAMA else MARGEN)
 
     def ancho_de_textos(self):
         """Lo que queda para el titular y el detalle entre el icono y la derecha."""
@@ -155,7 +157,7 @@ class Banda(wx.Panel):
         return wx.Colour(valor) if isinstance(valor, str) else valor
 
     def _debe_dibujar_rama(self, ancho):
-        return True
+        return self.CON_RAMA
 
     def _rama(self):
         if not self._rama_cargada:
@@ -185,7 +187,7 @@ class Banda(wx.Panel):
 
     def _pintar_circulo(self, dc, gc, tamano):
         diametro = self.FromDIP(44)
-        x = self.FromDIP(20)
+        x = self.FromDIP(MARGEN)
         y = (tamano.y - diametro) // 2
         lado = self.FromDIP(24)
         ix = x + (diametro - lado) // 2

@@ -10,15 +10,15 @@ Los rasgos de la cara van sobre la esfera de la cabeza, por longitud y latitud.
 from guyrapu.ui.guy.trazos import Lamina, Union, coseno, radial, seno
 
 # La luz llega de arriba a la izquierda, del lado del sol y de la luna.
-PLUMA, MEDIA, SOMBRA, HONDA = "#FFFFFF", "#EBF1F6", "#C9D6E4", "#9DB2C8"
+PLUMA, MEDIA, SOMBRA, HONDA = "#FCFAF4", "#E7E9E6", "#BCC5C8", "#93A0A9"
 # Los tonos de entre medio, para que el plumón pase de la luz a la sombra sin escalones.
-CLARA, MEDIA_SOMBRA, SOMBRA_HONDA = "#F6F9FC", "#DAE4ED", "#B4C5D7"
+CLARA, MEDIA_SOMBRA, SOMBRA_HONDA = "#F3F3EE", "#D3D9D9", "#A6B2B8"
 LINEA, TENUE = "#55727E", "#A3B9C3"
-PIEL, PIEL_LUZ, PIEL_OSCURA, PARPADO = "#28AFA1", "#7FE3D0", "#0F6A66", "#17857A"
+PIEL, PIEL_LUZ, PIEL_OSCURA, PARPADO = "#3FA092", "#92CFBE", "#1F5C56", "#2C7A6F"
 PICO, PICO_LUZ, BOCA, LENGUA, NARINA = (
-    "#28343A", "#77898E", "#120C0E", "#C4606E", "#8A9C9D")
+    "#2B3236", "#6A7679", "#120C0E", "#C4606E", "#8A9C9D")
 OJO, IRIS, OJO_CERRADO, PATA, PATA_LUZ, PATA_OSCURA, ORO = (
-    "#160C0A", "#8A4B25", "#0E2B28", "#6B7C84", "#A9B8BE", "#38474F", "#F2B93B")
+    "#160C0A", "#74452A", "#0E2B28", "#6B7C84", "#A9B8BE", "#38474F", "#F2B93B")
 
 REPOSO = dict(rumbo=58, cara=0, cabeceo=0, ladeo=0, inclina=0, agacha=0,
               y=0, x=0, vuelco=0, pico=0, ojo=1, ojo2=1, feliz=0, ala_i=0,

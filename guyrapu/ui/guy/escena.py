@@ -12,14 +12,14 @@ from guyrapu.ui.guy.trazos import Imagen, lineal, radial
 
 # arriba, medio, horizonte, altura del astro, tamaño, brillo, estrellas
 CIELOS = {
-    (DIA, "sin_conexion"): ("#5B95BC", "#B4CDD6", "#F8C39A", 100, .60, .15, 0),
-    (DIA, "en_pausa"): ("#4A97C4", "#93CBDD", "#F3E3C4", 26, .56, .3, 0),
-    (DIA, "leyendo"): ("#3189C4", "#7DC4E2", "#DDF1EC", -40, .54, .4, 0),
-    (DIA, "al_aire"): ("#2A82C4", "#8CCBE4", "#FFDDB0", -84, .74, 1, 0),
-    (NOCHE, "sin_conexion"): ("#071B34", "#12395A", "#2F6478", 100, .74, 0, 1),
-    (NOCHE, "en_pausa"): ("#081F3A", "#143F62", "#347083", 26, .72, 0, 1),
-    (NOCHE, "leyendo"): ("#0A2340", "#17466B", "#3B7B8D", -40, .70, 0, 1),
-    (NOCHE, "al_aire"): ("#0C2542", "#214A69", "#7D7F78", -84, .80, 1, 1),
+    (DIA, "sin_conexion"): ("#86A5B2", "#C6CEC4", "#F0CDA2", 82, .60, .15, 0),
+    (DIA, "en_pausa"): ("#7BA2B4", "#B0C8CB", "#EBDFC6", 26, .56, .3, 0),
+    (DIA, "leyendo"): ("#6E9DB5", "#A5C6CE", "#E6E8DA", -40, .54, .4, 0),
+    (DIA, "al_aire"): ("#6899B5", "#AACBD0", "#F2DDB2", -84, .74, 1, 0),
+    (NOCHE, "sin_conexion"): ("#16222E", "#24394A", "#465F69", 74, .74, 0, 1),
+    (NOCHE, "en_pausa"): ("#182632", "#283F50", "#4B6770", 26, .72, 0, 1),
+    (NOCHE, "leyendo"): ("#1A2A38", "#2C4658", "#527078", -40, .70, 0, 1),
+    (NOCHE, "al_aire"): ("#1C2B39", "#354B5A", "#85806F", -84, .80, 1, 1),
 }
 HOJA, HOJA_OSCURA = "#4FA36B", "#2A6440"
 SOL_X, PASO = 40, 520

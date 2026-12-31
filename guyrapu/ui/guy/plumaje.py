@@ -13,20 +13,20 @@ from guyrapu.ui.guy.trazos import (
 
 
 # De dónde llega la luz en el dibujo: de arriba a la izquierda y de frente.
-_LUZ = unitario((-.62, -.55, .46))
+_LUZ = unitario((-.74, -.52, .42))
 _TONOS = (HONDA, SOMBRA_HONDA, SOMBRA, MEDIA_SOMBRA, MEDIA, CLARA, PLUMA)
 
 
-def _tono(normal, grano=0):
+def _tono(normal, grano=0, piso=0):
     """El tono de una pluma según cuánto mira a la luz."""
     luz = normal[0] * _LUZ[0] + normal[1] * _LUZ[1] + normal[2] * _LUZ[2] + .05 * grano
-    return _TONOS[max(0, min(6, round((luz + .34) * 5.2)))]
+    return _TONOS[max(piso, min(6, round((luz + .34) * 5.2)))]
 
 
 def _bulto(x, z, y, r):
     """El plumaje se junta en unas pocas masas, con su luz arriba y su sombra abajo."""
     vuelta = math.atan2(y, x + .01)
-    return 1.3 * math.sin(5.2 * z / r + 2.6 * math.sin(2 * vuelta + 2 * z / r) + 3 * vuelta)
+    return .8 * math.sin(5.2 * z / r + 2.6 * math.sin(2 * vuelta + 2 * z / r) + 3 * vuelta)
 
 
 def _giro(dx, dy):
@@ -71,8 +71,8 @@ def _vestir(a, esferas, talla):
                    for m, (q, radio) in enumerate(esferas)
                    if abs(m - n) == 1]
         for fila in _malla(
-                max(4, round(math.pi * r / (alto * .42))),
-                round(2 * math.pi * r / (alto * .46))):
+                max(4, round(math.pi * r / (alto * .46))),
+                round(2 * math.pi * r / (alto * .48))):
             grupos = {}
             for x, y, z, grano, pieza in fila:
                 x, y, z = f + r * x, l + r * y, u + r * z
@@ -129,7 +129,7 @@ def _cuerpo(a):
 def cabeza(a):
     """El plumón de la cabeza, corto y fino, que gira con ella."""
     trazos = []
-    alto = 12.5 * (1 + .2 * a.p["plumas"])
+    alto = 10.5 * (1 + .2 * a.p["plumas"])
     filas = 11
     for fila in range(filas + 1):
         lat = -78 + 166 * fila / filas
@@ -152,7 +152,7 @@ def cabeza(a):
             largo = alto * (.74 + .26 * max(0, frente))
             mete = alto * .36 * (1 - frente)
             px, py = px - x / a.r * mete, py + y / a.r * mete
-            clave = (_tono((x / a.r, -y / a.r, frente), grano),
+            clave = (_tono((x / a.r, -y / a.r, frente), grano, 3 if a.desnuda else 1),
                      (i + fila) % 3)
             grupos.setdefault(clave, []).append(
                 (px - dx / paso * largo * .46,
@@ -178,7 +178,7 @@ def _orilla(a):
         px, py = a.en((x, y))
         paso = 3.4 / (math.hypot(dx, dy) or 1)
         frente = z / a.r
-        grupos.setdefault((_tono((x / a.r, -y / a.r, frente), i % 3 - 1), i % 3), []).append(
+        grupos.setdefault((_tono((x / a.r, -y / a.r, frente), i % 3 - 1, 3), i % 3), []).append(
             (px - dx * paso, py - dy * paso, _giro(dx, dy) + 18 * (i % 3 - 1), 6.4 + i % 2, 4.6))
     for (tono, k), q in grupos.items():
         a.lamina.forma(10.6, Plumas(f"plumon_{k}", q), tono)
@@ -280,17 +280,16 @@ def _ala(a, lado, abre, alza):
 def plumaje(a):
     capas = {-30: ([], []), 0: ([], [])}
     delante, formas, detalle = _cola(a)
-    partes = [(delante, formas, detalle)]
-    partes += [
-        _ala(a, 1, a.p["ala_i"], a.p["alza_i"]),
-        _ala(a, -1, a.p["ala_d"], a.p["alza_d"])]
+    capas[-19] = ([], [])
+    partes = [(0 if delante else -19, formas, detalle)]
+    for ala in (_ala(a, 1, a.p["ala_i"], a.p["alza_i"]), _ala(a, -1, a.p["ala_d"], a.p["alza_d"])):
+        partes.append((0 if ala[0] else -30, *ala[1:]))
     formas, detalle = _cuerpo(a)
     capas[0][0].extend(formas)
     capas[0][1].extend(detalle)
-    for delante, formas, detalle in partes:
-        capa = capas[0 if delante else -30]
-        capa[0].extend(formas)
-        capa[1].extend(detalle)
+    for capa, formas, detalle in partes:
+        capas[capa][0].extend(formas)
+        capas[capa][1].extend(detalle)
     for capa, (formas, detalle) in capas.items():
         a.blancas(capa, formas, detalle)
     cabeza(a)
@@ -332,7 +331,7 @@ def patas(a):
 def sombra_en_la_rama(a):
     """La sombra de Guy sobre la madera: se achica y se aclara cuando salta."""
     aire = min(1, max(0, a.p["y"] / 26))
-    x, ancho = 100 + a.p["x"], 20 - 8 * aire
-    a.lamina.elipse(-2.6, x, 166, ancho, 3.2 - 1.2 * aire,
+    x, ancho = 104 + a.p["x"], 27 - 12 * aire
+    a.lamina.elipse(-2.6, x, 166, ancho, 4.2 - 1.8 * aire,
                     radial(x, 166, ancho, "#24140EC0", "#24140E80", "#24140E00"),
                     opacidad=1 - .8 * aire)

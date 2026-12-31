@@ -4,13 +4,9 @@
 from guyrapu.ui.guy.momento import NOCHE
 from guyrapu.ui.guy.trazos import Imagen
 
-# (tubo, labio, sombra, garganta) de cada lapacho.
-FLORES = {
-    "rosa": ("#D9649F", "#FFC4E0", "#8E2F6B", "#FFC93C"),
-    "amarillo": ("#EDB410", "#FFEA7A", "#A86A06", "#E88A12"),
-    "blanco": ("#D5DEEA", "#FFFFFF", "#8C9DB4", "#FFD34A"),
-}
+FLORES = ("rosa", "amarillo", "blanco")
 PERIODO = 236
+CORRIMIENTO_RAMA_ALTA = 14
 
 
 def petalo(L, capa, x, y, ang, largo, color, op=1.0):
@@ -28,7 +24,7 @@ def rama(L, momento, tiembla=0.0, viento=0.0, color="rosa", dx=0.0, tormenta=0.0
 
 def rama_alta(L, momento, op=1.0, color="rosa", dx=0.0):
     """La del canto: sale de la derecha, más arriba y más fina, por detrás de Guy."""
-    L.imagen(-52, Imagen(f"alta_{color}_{momento}", dx, 0), op)
+    L.imagen(-52, Imagen(f"alta_{color}_{momento}", dx + CORRIMIENTO_RAMA_ALTA, 0), op)
 
 
 def otro_color(color, azar):

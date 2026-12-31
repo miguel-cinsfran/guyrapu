@@ -77,6 +77,7 @@ class BandaMusica(banda.Banda):
     """Banda de música: qué suena, por dónde va y sus mandos."""
 
     ALTO_MINIMO = 88
+    CON_RAMA = True
 
     def __init__(self, padre, control):
         super().__init__(padre, "music-notes")
@@ -171,7 +172,7 @@ class BandaMusica(banda.Banda):
         return self.FromDIP(_ANCHO_BLOQUE)
 
     def _debe_dibujar_rama(self, ancho):
-        if tema.ALTO_CONTRASTE or not hasattr(self, "btn_aleatorio"):
+        if not self.CON_RAMA or tema.ALTO_CONTRASTE or not hasattr(self, "btn_aleatorio"):
             return False
         espacio = (ancho - self.FromDIP(80) - self._ancho_bloque_normal()
                    - self.FromDIP(banda.ANCHO_RAMA))

@@ -26,24 +26,38 @@ def _trazo(c, x0, y0, x1, y1, ancho, tono, op, curva=0.0):
 
 
 def plumon(semilla):
-    """Una pincelada de plumón de 12 por 14: se funde por todos lados y deja barbas finas."""
+    """Una pluma de contorno de 12 por 14: nace fundida y termina en un
+    borde redondo que hace sombra."""
     r = np.random.default_rng(semilla)
     c = Capa(-8, -2, 16, 19)
     yy, xx = np.mgrid[0:c.H, 0:c.W].astype(np.float32)
     xx, yy = xx / c.W * c.ancho + c.x, yy / c.H * c.alto + c.y
-    d = np.hypot(xx / 6.6, (yy - 6.6) / 8.0)
-    c.c[:] = 1
-    c.a = ((1 - suave(.25, 1.0, d)) * .92).astype(np.float32)
-    for i in range(9):
-        u = r.uniform(-1, 1)
-        y0 = r.uniform(1.0, 6.0)
-        largo = r.uniform(4.5, 8.5) * (1 - .3 * abs(u))
-        claro = r.random() < .5
-        _trazo(
-            c, u * 3.0, y0, u * 4.4 + r.normal(0, .3),
-            min(14.5, y0 + largo), r.uniform(.7, 1.5),
-            1.0 if claro else r.uniform(.86, .92), .5 if claro else .36,
-            r.normal(0, .3))
+    ladea = r.uniform(-.5, .5)
+    ancho = 5.7 * np.sqrt(np.clip(1 - ((yy - 7.2) / 6.9) ** 2, 0, 1)) + .01
+    d = np.abs(xx - ladea * yy / 14) / ancho
+    fleco = .16 * np.sin(xx * 6.5 + semilla * 2 + .5 * np.sin(xx * 15)) * suave(6, 13, yy)
+    d = np.maximum(d, (yy - 7.2) / 6.9 + fleco)
+    dentro = (1 - suave(.62, 1.0, d)) * (yy > .3)
+    nace = suave(1.0, 8.5, yy)
+    # la sombra que la punta deja en la pluma de abajo
+    lejos = np.hypot(xx / 6.1, (yy - 7.9) / 7.6)
+    sombra = (1 - suave(.86, 1.08, lejos)) * suave(8, 13, yy) * .13
+    a = np.maximum(dentro * nace * .96, sombra)
+    # de la base a la punta se aclara, y el borde agarra luz
+    tono = .93 + .07 * suave(4, 13, yy) - .03 * suave(.0, .9, xx / 6)
+    borde = suave(.70, .95, np.maximum(d, (yy - 7.2) / 6.9)) * suave(8, 12, yy)
+    tono = np.where(dentro * nace > .04, np.clip(tono + .03 * borde, 0, 1), .62)
+    c.c[:] = tono[..., None]
+    c.a = a.astype(np.float32)
+    c.forma([(ladea * .2 - .12, 3), (ladea * .9 - .05, 12.6),
+             (ladea * .9 + .05, 12.6), (ladea * .2 + .12, 3)],
+            np.full(3, .80, np.float32), .40, .10)
+    for i in range(12):
+        lado = -1 if i % 2 else 1
+        y0 = r.uniform(4, 10)
+        _trazo(c, ladea * y0 / 14, y0, lado * r.uniform(1.2, 4.2),
+               min(14.6, y0 + r.uniform(2.8, 5.0)),
+               r.uniform(.3, .7), r.choice([1.0, .86, .82]), .42)
     return c
 
 

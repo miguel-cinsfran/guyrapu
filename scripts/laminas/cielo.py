@@ -4,20 +4,12 @@
 import cv2
 import numpy as np
 
+from guyrapu.ui.guy import escena
 from scripts.laminas.pincel import (
     ARR, H, K, W, Capa, mez, rgb, ruido, suave)
 
-# arriba, medio, horizonte
-CIELOS = {
-    ("dia", "sin_conexion"): ("#5E9DBE", "#A9CFD3", "#FBD9B0"),
-    ("dia", "en_pausa"): ("#4A97C4", "#93CBDD", "#F3E3C4"),
-    ("dia", "leyendo"): ("#3189C4", "#7DC4E2", "#DDF1EC"),
-    ("dia", "al_aire"): ("#2A82C4", "#86C6DE", "#FFE6A8"),
-    ("noche", "sin_conexion"): ("#071B34", "#12395A", "#2F6478"),
-    ("noche", "en_pausa"): ("#081F3A", "#143F62", "#347083"),
-    ("noche", "leyendo"): ("#0A2340", "#17466B", "#3B7B8D"),
-    ("noche", "al_aire"): ("#0C2542", "#214A69", "#7D7F78"),
-}
+# arriba, medio, horizonte, sacados de escena.CIELOS.
+CIELOS = {par: valores[:3] for par, valores in escena.CIELOS.items()}
 ASTRO_X, HORIZONTE = 78, 128
 
 
@@ -49,21 +41,12 @@ def cielo(par):
             0, 0, (via * .22 * (1 - t[..., 0])).astype(np.float32),
             rgb("#9FD0E6"))
         az = np.random.default_rng(5)
-        for i in range(90):
-            x = az.uniform(-18, 218)
-            yy, q = az.uniform(-146, 90), az.random() ** 5
-            op = (.45 + .5 * q) * (1 - suave(20, 110, yy)) * (
-                abs(x - ASTRO_X) > 34)
-            c.bola(
-                x, yy, .45 + .75 * q, "#DDF1FF", "#F2FAFF", "#FFFFFF",
-                op=op, borde=.5)
-            if q > .55:
-                c.halo(x, yy, 6, "#BFE4FF", .35 * op)
-                for e in ((4.2, .16), (.16, 4.2)):
-                    c.forma(
-                        [(x - e[0], yy), (x, yy - e[1]),
-                         (x + e[0], yy), (x, yy + e[1])],
-                        "#FFFFFF", .8 * op)
+        for _i in range(170):
+            x, yy = az.uniform(-18, 218), az.uniform(-146, 96)
+            q = az.random() ** 6
+            op = (.30 + .65 * q) * (1 - suave(20, 116, yy)) * (abs(x - ASTRO_X) > 34)
+            tono = ("#F4EBDA", "#E8EEF2", "#D6E4EE")[int(az.integers(3))]
+            c.bola(x, yy, .30 + .72 * q, tono, tono, "#FFFDF6", op=op, borde=.35)
     return c
 
 
@@ -113,11 +96,11 @@ def nube(c, x, y, ancho, semilla, noche=False, op=1.0, tormenta=False,
         (.45 * gx + .75 * gy) * .55 + .60
         - .30 * suave(by - ancho * K * .34, by, yy), 0, 1)[..., None]
     if tormenta:
-        A, B, C = map(rgb, ("#2B3947", "#56687A", "#9FB0BE"))
+        A, B, C = map(rgb, ("#343C43", "#5C6870", "#98A2A5"))
     elif noche:
-        A, B, C = map(rgb, ("#17395A", "#254F70", "#5C87A4"))
+        A, B, C = map(rgb, ("#22384A", "#345061", "#5D7888"))
     else:
-        A, B, C = map(rgb, ("#B4CEDD", "#E6F0F5", "#FFFFFF"))
+        A, B, C = map(rgb, ("#BCC9CC", "#DFE3DE", "#F6F3EA"))
     col = np.where(lam < .5, A + (B - A) * lam * 2, B + (C - B) * (lam * 2 - 1))
     # El borde se deshilacha y la base se funde: es vapor, no una pieza maciza.
     hebra = cv2.GaussianBlur(
@@ -134,30 +117,24 @@ def nube(c, x, y, ancho, semilla, noche=False, op=1.0, tormenta=False,
 
 
 def sol(c, x, y, r, brillo=1.0):
-    """El sol como se lo ve: un disco casi blanco que se deshace en su propio resplandor."""
+    """El sol de mañana: el centro casi blanco, el borde cálido y el aire encendido alrededor."""
     X, Y = c.px(x, y)
     yy, xx = np.mgrid[0:c.H, 0:c.W].astype(np.float32)
     xx, yy = (xx - X) / (r * K), (yy - Y) / (r * K)
     d = np.hypot(xx, yy)
-    aire = np.clip(1 - d / 3.75, 0, 1)
-    resplandor = aire ** 3.2 * .95 + aire ** 1.5 * .16
-    calor = suave(1.0, 2.6, d)[..., None]
-    col = rgb("#FFEBA6") + (rgb("#FFFBEA") - rgb("#FFEBA6")) * calor
-    c.poner(
-        0, 0, np.clip(resplandor * brillo, 0, 1).astype(np.float32),
-        col.astype(np.float32))
-    cuerpo = rgb("#FFFEF6") + (
-        rgb("#FFEFAE") - rgb("#FFFEF6")) * suave(.35, 1.0, d)[..., None]
-    c.poner(
-        0, 0, (1 - suave(.86, 1.08, d)).astype(np.float32),
-        cuerpo.astype(np.float32))
+    n = cv2.GaussianBlur(ruido(c.H, c.W, 60, 12, octavas=4), (0, 0), 2) - .5
+    aire = np.clip(1 - d / 3.3, 0, 1) ** 2 * .62 * (1 + .45 * n)
+    c.poner(0, 0, np.clip(aire * brillo, 0, 1).astype(np.float32), rgb("#FFE9B0"))
+    cuerpo = rgb("#FFFCEE") + (
+        rgb("#FBD987") - rgb("#FFFCEE")) * suave(.35, 1.05, d + n * .25)[..., None]
+    c.poner(0, 0, (1 - suave(.90, 1.06, d + n * .06)).astype(np.float32), cuerpo.astype(np.float32))
 
 
 def luna(c, x, y, r, dorada=0.0):
     """Luna creciente con mares suaves, resplandor y la parte en sombra apenas visible."""
     luz = mez("#A9D6EE", "#FFDF9A", dorada)
-    c.halo(x, y, r * 3.6, luz, .50 + .12 * dorada, 2.4)
-    c.halo(x, y, r * 1.9, luz, .34, 1.4)
+    c.halo(x, y, r * 3.6, luz, .30 + .10 * dorada, 2.4)
+    c.halo(x, y, r * 1.9, luz, .22, 1.4)
     R = r * K
     k = int(R) + 3
     yy, xx = np.mgrid[-k:k + 1, -k:k + 1].astype(np.float32) / R
@@ -169,8 +146,8 @@ def luna(c, x, y, r, dorada=0.0):
         (0, 0), k * .02)
     c.poner(
         int(round(X)) - k, int(round(Y)) - k,
-        (disco * .30).astype(np.float32),
-        (mez("#5F86A2", "#8C8470", dorada)
+        (disco * .80).astype(np.float32),
+        (mez("#33485A", "#55584F", dorada)
          * (.86 + .28 * n1[..., None])).astype(np.float32))
     corte = np.hypot(xx - .50, yy + .16)
     ilum = suave(.84, 1.02, corte)

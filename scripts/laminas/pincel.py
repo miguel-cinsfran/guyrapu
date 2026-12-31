@@ -11,7 +11,7 @@ ANCHO, ALTO, IZQ, ARR = 236, 330, -18, -148
 W, H = ANCHO * K, ALTO * K
 LUZ = np.array([-.45, -.70, .55])
 LUZ = LUZ / np.linalg.norm(LUZ)
-CORTEZA = ("#2B1D19", "#6A4E40", "#A98A74", "#D8BFA6")
+CORTEZA = ("#2E2925", "#5E544A", "#8B7F70", "#B4A996")
 
 
 def rgb(c):
@@ -83,8 +83,9 @@ class Capa:
             self.c[z])
         self.a[z] = a1[..., 0]
 
-    def forma(self, pts, color, op=1.0, blando=0.0):
-        """Polígono. `color` puede ser función de (x, y) en unidades."""
+    def forma(self, pts, color, op=1.0, blando=0.0, dentro=False):
+        """Polígono. `color` puede ser función de (x, y) en unidades.
+        Con `dentro`, solo mancha lo que ya está pintado."""
         p = np.array([self.px(*q) for q in pts], np.float32)
         b = int(math.ceil(blando * K * 3)) + 2
         x0, y0 = np.floor(p.min(0)).astype(int) - b
@@ -103,6 +104,12 @@ class Capa:
             color = color(xx / K + self.x, yy / K + self.y).astype(np.float32)
         elif isinstance(color, str):
             color = rgb(color)
+        if dentro:
+            v = np.zeros_like(m)
+            X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(self.W, x1), min(self.H, y1)
+            if X0 < X1 and Y0 < Y1:
+                v[Y0 - y0:Y1 - y0, X0 - x0:X1 - x0] = self.a[Y0:Y1, X0:X1]
+            m = m * v
         self.poner(x0, y0, m * op, color)
 
     def bola(self, x, y, r, oscuro, medio, claro, op=1.0, chato=1.0,
@@ -202,7 +209,7 @@ def madera(capa, eje, radios, semilla=1, tonos=CORTEZA, tiras=22,
             f = grieta * max(0, 1 - raja[j, i] / .16)
             col = col + (A * .8 - col) * f * .75
             rebote = max(0, m - .75) * .5
-            col = col + (rgb("#3E6B62") - col) * rebote * .5
+            col = col + (rgb("#5A6660") - col) * rebote * .5
             p = [
                 (x[a] + nx[a] * r[a] * b, y[a] + ny[a] * r[a] * b)
                 for a, b in (
@@ -213,3 +220,48 @@ def madera(capa, eje, radios, semilla=1, tonos=CORTEZA, tiras=22,
                 )
             ]
             capa.forma(p, np.clip(col, 0, 1).astype(np.float32))
+
+
+def toque(c, x, y, largo, ancho, ang, color, az, op=.95):
+    """Un toque de pincel plano: una mancha de un solo color con el borde desparejo."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    pts = []
+    for k in range(9):
+        t = k * 6.2832 / 9
+        q = az.uniform(.78, 1.16)
+        u, v = largo * .5 * q * math.cos(t), ancho * .5 * q * math.sin(t)
+        pts.append((x + u * ca - v * sa, y + u * sa + v * ca))
+    c.forma(pts, color, op)
+
+
+def _sectores(r, n=8):
+    g = np.arange(-r, r + 1, dtype=np.float32)
+    xx, yy = np.meshgrid(g, g)
+    d = np.hypot(xx, yy)
+    ang = np.arctan2(yy, xx)
+    peso = np.exp(-(d / (r * .62)) ** 2) * (d <= r + .2)
+    ks = []
+    for i in range(n):
+        dif = np.abs((ang - i * 2 * np.pi / n + np.pi) % (2 * np.pi) - np.pi)
+        k = peso * np.clip(1.25 - dif / (np.pi / n) * .62, 0, 1)
+        k[r, r] = peso[r, r] * .5
+        ks.append((k / k.sum()).astype(np.float32))
+    return ks
+
+
+def a_pinceladas(c, r=5, dureza=9.0):
+    """Junta los degradados en pinceladas: cada punto toma el color del lado más parejo."""
+    q = np.dstack([c.c * c.a[..., None], c.a]).astype(np.float32)
+    num = np.zeros_like(q)
+    den = np.zeros(q.shape[:2], np.float32)
+    for k in _sectores(r):
+        m = cv2.filter2D(q, -1, k, borderType=cv2.BORDER_REPLICATE)
+        m2 = cv2.filter2D(q * q, -1, k, borderType=cv2.BORDER_REPLICATE)
+        s = np.sqrt(np.clip(m2 - m * m, 0, None)).sum(2)
+        w = (1 + 40 * s) ** -dureza + 1e-12
+        num += m * w[..., None]
+        den += w
+    q = num / den[..., None]
+    c.a = np.clip(q[..., 3], 0, 1)
+    c.c = np.where(c.a[..., None] > 1e-4, q[..., :3] / np.maximum(c.a[..., None], 1e-4), 0)
+    return c

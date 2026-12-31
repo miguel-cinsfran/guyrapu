@@ -10,10 +10,11 @@ from guyrapu.ui.guy.ave import CLARA, MEDIA
 from guyrapu.ui.guy.trazos import (
     Plumas, Union, arco, capsula, coseno, curva, envolvente, lineal, mezcla, radial, seno)
 
-PIEL_MEDIA = "#4CC4B4"
+PIEL_MEDIA = "#5FB5A5"
 FRUTA = "#7A3B8F"
 FRUTA_OSCURA = "#4E1F60"
 CEJA_REPOSO = .35
+SUAVIZADO_CEJA_FRENTE = .24
 
 
 def garganta(a):
@@ -110,8 +111,17 @@ def mancha(a):
                    radial(x, y, a.r * 1.5, PIEL_MEDIA, PIEL, PARPADO))
 
 
+def _de_frente(a):
+    return max(0, a.cara(0, 0)[2] / a.r) ** 3
+
+
+def _lon_ojo(a):
+    # De frente los ojos se juntan apenas: muy a los costados parecen de reptil.
+    return 48 - 7 * _de_frente(a)
+
+
 def ojo(a, lado, abre):
-    x, y, z = a.cara(lado * 48, 8)
+    x, y, z = a.cara(lado * _lon_ojo(a), 8)
     ve = z / a.r
     if ve < .26:
         return
@@ -137,9 +147,9 @@ def ojo(a, lado, abre):
                  PIEL if a.desnuda else PARPADO)
     if abre > .5:
         g = min(1, ve * 1.4)
-        L.elipse(12.2, ex + rx * .32, ey - ry * .36, 2.3 * g, 2.3 * g, PLUMA)
+        L.elipse(12.2, ex + rx * .32, ey - ry * .36, 1.7 * g, 1.7 * g, PLUMA)
         L.elipse(12.2, ex - rx * .36, ey + ry * .36, .9, .9, PLUMA,
-                 opacidad=.45)
+                 opacidad=.22)
 
 
 def _parpado(L, ex, ey, rx, ry, abre, tono):
@@ -161,7 +171,7 @@ def ceja(a, lado, abre):
     c = min(1, a.p["ceja"])
     if c < .08 or a.p["feliz"] > .5 or abre < .3:
         return
-    x, y, z = a.cara(lado * 48, 8)
+    x, y, z = a.cara(lado * _lon_ojo(a), 8)
     ve = z / a.r
     if ve < .26:
         return
@@ -171,7 +181,8 @@ def ceja(a, lado, abre):
     rx, ry = 6.0 * min(1, ve * 1.2), 6.5
     d = max(0, (c - CEJA_REPOSO) / (1 - CEJA_REPOSO))
     # En reposo el párpado sigue la curva del ojo; al bajar el ceño se endereza.
-    dentro = (ex + s * rx * 1.05, ey - ry * (1.12 - .54 * d))
+    dentro = (ex + s * rx * 1.05,
+              ey - ry * (1.12 - (.42 - SUAVIZADO_CEJA_FRENTE * _de_frente(a)) * d))
     fuera = (ex - s * rx * 1.12, ey - ry * (.98 + .18 * d))
     medio = mezcla(dentro, fuera, .5)
     medio = (medio[0], medio[1] - ry * .30 * (1 - d))
@@ -185,7 +196,7 @@ def ceja(a, lado, abre):
     a.lamina.forma(
         12.4, curva(dentro, mezcla(dentro, alto, .67),
                     mezcla(fuera, alto, .67), fuera, 8),
-        None, "#123F3D", 1.0 + .35 * d, .55 + .45 * d)
+        None, "#1C4541", 1.0 + .35 * d, .55 + .45 * d)
 
 
 def pico(a):
@@ -229,7 +240,7 @@ def pico(a):
             lineal(frente[0], frente[1] - 1, frente[0],
                    max(baja, frente[1] + 4), PICO_LUZ, "#4A5A60", PICO, "#1A2428"))
     L.forma(capa + .34, [mezcla(p, medio, .10) for p in de_arriba[4:8]],
-            None, "#DCE8EA60", 1.0)
+            None, "#C9D2D240", .8)
     if a.p["fruta"] > 0:
         _fruta(L, capa, A, B, medio, a.p["fruta"])
     n = a.cara(14, 2, 1.2)

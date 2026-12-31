@@ -1,191 +1,30 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""La flor del lapacho y el pompón, dibujados mirando fotos."""
+"""Las flores del lapacho: corolas, trompas, ramos y hojas, dibujados mirando fotos."""
 import math
 
 import numpy as np
 
-from scripts.laminas.pincel import mez, rgb
+from scripts.laminas.pincel import mez, rgb, toque
 
 # sombra, base, claro, borde de luz, garganta honda, garganta, cáliz
 TONOS = {
     "rosa": (
-        "#8E2F6B", "#D9649F", "#F29BC6", "#FFD3E8",
-        "#C4680F", "#FFC93C", "#4B2A20",
+        "#7C4560", "#B8708F", "#D79DB2", "#EBCBD3",
+        "#8A5A2A", "#D9B45E", "#4A352F",
     ),
     "amarillo": (
-        "#A86A06", "#EDB410", "#FFDA3A", "#FFF3A6",
-        "#A8480A", "#E88A12", "#4A3A16",
+        "#8A6418", "#C99A2C", "#E0BC52", "#F0DB98",
+        "#84501A", "#B97A28", "#4C3E22",
     ),
     "blanco": (
-        "#8C9DB4", "#D5DEEA", "#F6F9FD", "#FFFFFF",
-        "#C98A12", "#FFD34A", "#4A4030",
+        "#8D9390", "#C6C9C2", "#E4E3DA", "#F6F3EA",
+        "#A2803A", "#DCC078", "#544A3A",
     ),
 }
 
 
-def _quieto(c, cuanto=.14):
-    """El color con menos saturación: las flores acompañan al ave y no le compiten."""
-    gris = float(c @ np.array([.30, .59, .11], np.float32))
-    return (c + (gris - c) * cuanto).astype(np.float32)
-
-
-def _petalo(ang, abre, largo, az, n=16):
-    """Contorno de un pétalo que sale del centro, con el borde rizado."""
-    f1, f2 = az.uniform(0, 6.3, 2)
-    p = []
-    for i in range(n + 1):
-        u = i / n * 2 - 1
-        q = (1 - abs(u) ** 2.6) ** .5 if abs(u) < 1 else 0
-        riz = (
-            1 + .07 * math.sin(6 * u + f1)
-            + .05 * math.sin(11 * u + f2)
-            - .10 * math.exp(-(u / .16) ** 2))
-        rr = largo * (.34 + .66 * q * riz)
-        a = ang + abre * u
-        p.append((rr * math.cos(a), rr * math.sin(a)))
-    return [(largo * .10 * math.cos(ang), largo * .10 * math.sin(ang))] + p
-
-
-def _tubo(capa, x, y, r, mz, ce, se, osc_s, base_s, caliz):
-    # tubo por detrás, hacia el nudo
-    if mz < .75:
-        L = r * 1.25 * (1 - mz * .6)
-        px, py = -se, ce
-        capa.forma(
-            [(x + px * r * .34, y + py * r * .34),
-             (x - ce * L + px * r * .13, y - se * L + py * r * .13),
-             (x - ce * L - px * r * .13, y - se * L - py * r * .13),
-             (x - px * r * .34, y - py * r * .34)],
-            mez(osc_s, base_s, .45))
-        capa.forma(
-            [(x - ce * L * .82 + px * r * .17, y - se * L * .82 + py * r * .17),
-             (x - ce * L * 1.12, y - se * L * 1.12),
-             (x - ce * L * .82 - px * r * .17, y - se * L * .82 - py * r * .17)],
-            caliz)
-
-
-def _garganta(capa, gx, gy, r, chato, osc, claro, garganta, hondo, sombra):
-    # garganta: la luz amarilla se derrama por los pétalos de abajo y el fondo es chico
-    for q, col, op, bl in (
-            (.46, mez(garganta, claro, .45), .50, .9),
-            (.30, garganta, .85, .5),
-            (.15, mez(hondo, garganta, .25), .9, .3),
-            (.07, hondo * .85, .7, .25)):
-        capa.forma(
-            [(gx + r * q * math.cos(t) * (chato * .9 + .1),
-              gy + r * q * (.10 + math.sin(t))
-              * (1.0 if math.sin(t) < 0 else 1.25))
-             for t in np.linspace(0, 6.28, 18)],
-            mez(col, osc * .7, sombra * .7), op, bl * r / 9)
-
-
-def flor(capa, x, y, r, mira, tono, az, sombra=0.0):
-    """Una flor abierta. `mira` es hacia dónde apunta (x, y, z); de costado se achata."""
-    osc, base, claro, brillo, hondo, garganta, caliz = (
-        _quieto(rgb(q)) for q in TONOS[tono])
-    mx, my, mz = mira
-    eje, chato = math.atan2(my, mx), .42 + .58 * mz
-    ce, se = math.cos(eje), math.sin(eje)
-    corre = r * .30 * (1 - mz)
-
-    def pan(p):
-        a = p[0] * ce + p[1] * se
-        b = -p[0] * se + p[1] * ce
-        a = a * chato
-        return x + a * ce - b * se, y + a * se + b * ce
-
-    osc_s, base_s, claro_s = (
-        mez(q, osc * .72, sombra) for q in (osc, base, claro))
-    _tubo(capa, x, y, r, mz, ce, se, osc_s, base_s, caliz)
-    gira = az.uniform(0, 6.3)
-    orden = sorted(range(5), key=lambda k: math.sin(gira + k * 2 * math.pi / 5))
-    for k in orden:
-        a = gira + k * 2 * math.pi / 5 + az.uniform(-.09, .09)
-        largo = r * az.uniform(.92, 1.10)
-        borde = [pan(p) for p in _petalo(a, .72, largo, az)]
-        luz = .5 - .5 * math.sin(a) * .9 - .25 * math.cos(a)
-
-        def color(xx, yy, luz=luz):
-            d = np.hypot(xx - x, yy - y) / r
-            c = osc_s + (base_s - osc_s) * np.clip(d / .42, 0, 1)[..., None]
-            c = c + (claro_s - c) * (
-                np.clip((d - .35) / .5, 0, 1) * (.35 + .65 * luz))[..., None]
-            return c + (brillo - c) * (
-                np.clip((d - .82) / .25, 0, 1) * .75 * luz
-                * (1 - sombra))[..., None]
-
-        capa.forma([(px + .16, py + .22) for px, py in borde], osc_s * .82, .55)
-        capa.forma(borde, color)
-        for h in (-.20, 0, .20):
-            capa.forma(
-                [pan((largo * .28 * math.cos(a + h * .4),
-                      largo * .28 * math.sin(a + h * .4))),
-                 pan((largo * .78 * math.cos(a + h) - .10,
-                      largo * .78 * math.sin(a + h))),
-                 pan((largo * .78 * math.cos(a + h) + .10,
-                      largo * .78 * math.sin(a + h)))],
-                mez(osc_s, base_s, .35), .45)
-    gx, gy = x - mx * corre * .4, y - my * corre * .4
-    _garganta(capa, gx, gy, r, chato, osc, claro, garganta, hondo, sombra)
-
-
-def capullo(capa, x, y, ang, largo, tono):
-    """Una flor sin abrir: tubo con la punta redonda y el cáliz oscuro."""
-    osc, base, claro, _b, _h, _g, caliz = (rgb(q) for q in TONOS[tono])
-    c, s = math.cos(ang), math.sin(ang)
-
-    def en(d, h):
-        return (x + largo * (d * c - h * s), y + largo * (d * s + h * c))
-
-    capa.forma(
-        [en(0, -.05), en(.5, -.13), en(.85, -.17), en(1, -.06),
-         en(1, .06), en(.85, .17), en(.5, .13), en(0, .05)],
-        mez(osc, base, .7))
-    capa.forma(
-        [en(.2, -.06), en(.6, -.12), en(.9, -.13), en(.9, -.02), en(.3, 0)],
-        claro, .8, .3)
-    capa.forma(
-        [en(-.05, -.07), en(.26, -.09), en(.30, 0), en(.26, .09),
-         en(-.05, .07)],
-        caliz)
-
-
-def pompon(capa, x, y, R, tono, semilla, cuelga=(0, 1)):
-    """Un ramo de flores que salen todas de un mismo nudo, desparejo como los de verdad."""
-    az = np.random.default_rng(semilla)
-    osc = rgb(TONOS[tono][0])
-    capa.bola(x, y, R * .74, osc * .5, osc * .72, osc * .95,
-              rizo=.22, semilla=semilla)
-    fase = az.uniform(0, 6.3)
-    for i in range(5):
-        t = fase + i * 1.2566 + az.uniform(-.3, .3)
-        capullo(
-            capa, x + R * .55 * math.cos(t), y + R * .55 * math.sin(t),
-            t + az.uniform(-.2, .2), R * az.uniform(.52, .74), tono)
-    n, dirs = 23, []
-    for i in range(n):
-        z = 1 - 1.06 * (i + .5) / n
-        t = i * 2.39996 + semilla
-        q = math.sqrt(max(0, 1 - z * z))
-        dirs.append((q * math.cos(t), q * math.sin(t), max(z, .0)))
-    for mx, my, mz in sorted(dirs, key=lambda d: d[2]):
-        r = R * az.uniform(.36, .50)
-        t = math.atan2(my, mx)
-        lej = R * az.uniform(.66, 1.04) * (
-            1 + .13 * math.sin(2 * t + fase)
-            + .07 * math.sin(5 * t + semilla))
-        s = max(
-            0, .60 * (1 - mz) * (.45 + .75 * my + .55 * mx)
-            + .16 * (my > .4) + .10 * max(0, mx))
-        giro = az.normal(0, .16, 2)
-        flor(
-            capa, x + mx * lej + az.uniform(-.6, .6),
-            y + my * lej * .92 + az.uniform(-.6, .6), r,
-            (mx + giro[0], my + giro[1], mz), tono, az, min(.72, s))
-
-
-VERDE = ("#3E6B33", "#6A9A48", "#A4C66C", "#D6E6A4")
+VERDE = ("#3B4F36", "#5F7350", "#879770", "#B4BC94")
 
 
 def hoja(capa, x, y, ang, largo, ancho=.50):
@@ -224,3 +63,99 @@ def ramillete(capa, x, y, ang, largo, cuantas=5):
             range(cuantas), key=lambda k: -abs(k - (cuantas - 1) / 2)):
         h = (i - (cuantas - 1) / 2) * .74
         hoja(capa, x, y, ang + h, largo * (1.12 - .27 * abs(h)))
+
+
+def _tinte(tono, q):
+    """Del hueco a la luz, sin llegar nunca al blanco."""
+    osc, base, claro, brillo = map(rgb, TONOS[tono][:4])
+    q = min(1, max(0, q))
+    if q < .45:
+        return mez(osc, base, q / .45)
+    return mez(base, claro, (q - .45) / .35) if q < .8 else mez(claro, brillo, (q - .8) / .2)
+
+
+def corola(c, x, y, r, dx, dy, z, tono, az, luz):
+    """La boca de una trompeta: cinco lóbulos rizados, vistos según adónde mira la flor."""
+    garganta, hondo = rgb(TONOS[tono][5]), rgb(TONOS[tono][4])
+    n = math.hypot(dx, dy) or 1
+    ux, uy = dx / n, dy / n
+    chato = .42 + .58 * z
+
+    def en(p, s):
+        """`p` hacia afuera del ramo y `s` de costado."""
+        return x + r * (p * chato * ux - s * uy), y + r * (p * chato * uy + s * ux)
+
+    c.forma([(px + r * .10, py + r * .16) for px, py in
+             (en(1.02 * math.cos(q), 1.02 * math.sin(q)) for q in np.linspace(0, 6.28, 20))],
+            _tinte(tono, 0) * .82, .55, r * .05, dentro=True)
+    f = az.uniform(0, 6.28)
+    lobulos = [f + k * 1.2566 + az.normal(0, .10) for k in range(5)]
+    for t in sorted(lobulos, key=lambda t: -math.sin(t + math.atan2(uy, ux))):
+        g1, g2, largo = az.uniform(0, 6.28), az.uniform(0, 6.28), az.uniform(.90, 1.12)
+        borde = []
+        for u in np.linspace(-1, 1, 17):
+            rr = largo * (.50 + .50 * (1 - abs(u) ** 3.2) ** .6)
+            rr *= 1 + .055 * math.sin(9 * u + g1) + .035 * math.sin(17 * u + g2)
+            borde.append((rr * math.cos(t + .70 * u), rr * math.sin(t + .70 * u)))
+        # La luz viene de arriba a la izquierda: el lóbulo que mira hacia allá
+        # es el que más recibe.
+        vx = math.cos(t) * ux - math.sin(t) * uy
+        vy = math.cos(t) * uy + math.sin(t) * ux
+        q = luz - .13 * vx - .20 * vy + az.normal(0, .05)
+        c.forma([en(0, 0)] + [en(*b) for b in borde], _tinte(tono, q - .16))
+        c.forma([en(0, 0)] + [en(p * .93 - .02, s * .93) for p, s in borde[1:-1]], _tinte(tono, q))
+        c.forma([en(.12 * math.cos(t), .12 * math.sin(t)),
+                 en(.80 * math.cos(t - .05), .80 * math.sin(t - .05)),
+                 en(.80 * math.cos(t + .05), .80 * math.sin(t + .05))], _tinte(tono, q - .24), .55)
+        if vy < .25:
+            c.forma([en(b[0] * k, b[1] * k)
+                     for k, tira in ((.95, borde[4:13]), (.80, borde[4:13][::-1]))
+                     for b in tira], _tinte(tono, q + .20), .60, r * .02)
+    if z > .30:
+        c.forma([en(-.10 + .23 * math.cos(q), .21 * math.sin(q)) for q in np.linspace(0, 6.28, 14)],
+                _tinte(tono, luz - .42), .85, r * .03)
+        c.forma([en(-.15 + .13 * math.cos(q), .12 * math.sin(q)) for q in np.linspace(0, 6.28, 12)],
+                hondo * .75, .75, r * .02)
+        for s in (-.07, .07):
+            c.forma([en(-.02, s * .8), en(.25, s * 1.9), en(.24, s * .7)], garganta, .85)
+
+
+def trompa(c, x, y, x1, y1, r, tono, luz):
+    """El tubo de una trompeta, de la corola al nudo."""
+    n = math.hypot(x1 - x, y1 - y) or 1
+    px, py = -(y1 - y) / n, (x1 - x) / n
+
+    def en(q, h):
+        return x + (x1 - x) * q + px * r * h, y + (y1 - y) * q + py * r * h
+
+    c.forma([en(.10, -.13), en(.6, -.22), en(1, -.46), en(1, .46), en(.6, .22), en(.10, .13)],
+            _tinte(tono, luz - .10))
+    c.forma([en(.10, .02), en(.6, .05), en(1, .10), en(1, .46), en(.6, .22), en(.10, .13)],
+            _tinte(tono, luz - .34), .8)
+    c.forma([en(0, -.10), en(.26, -.19), en(.32, 0), en(.26, .19), en(0, .10)], rgb(TONOS[tono][6]))
+
+
+def racimo(c, x, y, R, tono, semilla):
+    """El ramo del lapacho: trompetas que salen de un mismo nudo y caen por su peso."""
+    az = np.random.default_rng(semilla)
+    caliz = rgb(TONOS[tono][6])
+    for _i in range(8):
+        t = az.uniform(0, 6.28)
+        toque(c, x + R * .22 * math.cos(t), y + R * .22 * math.sin(t),
+              R * .7, R * .5, t, caliz * .8, az)
+    cuantas = int(9 + R * .42)
+    flores = []
+    for i in range(cuantas):
+        z = 1 - .98 * (i + .5) / cuantas
+        t = i * 2.39996 + semilla * 1.3 + az.normal(0, .25)
+        q = math.sqrt(1 - z * z)
+        flores.append((z + az.normal(0, .05), q * math.cos(t), q * math.sin(t)))
+    for z, dx, dy in sorted(flores):
+        # las del borde se abren y cuelgan: el ramo no es una pelota
+        sale = R * az.uniform(.56, .74) * (1 + (1 - z) * az.uniform(-.06, .34))
+        px, py = x + dx * sale * 1.08, y + dy * sale * .88 + R * .08 + R * .10 * (1 - z)
+        luz = .53 - .24 * dx - .36 * dy + .10 * z + az.normal(0, .05)
+        r = R * az.uniform(.38, .47)
+        if z < .55:
+            trompa(c, x + dx * R * .12, y + dy * R * .12, px, py, r, tono, luz)
+        corola(c, px, py, r, dx, dy + .10, max(.05, min(1, z)), tono, az, luz)

@@ -7,8 +7,8 @@ import unittest
 from unittest import mock
 
 from guyrapu.ui.guy import (
-    cara, escena, estados, figura, luciernaga, momento, movimiento, plumaje,
-    utileria)
+    cara, escena, estados, figura, lapacho, luciernaga, momento, movimiento,
+    plumaje, terere, utileria)
 from guyrapu.ui.guy.ave import (
     Ave, BOCA, IRIS, LENGUA, NARINA, OJO, OJO_CERRADO, PICO, PICO_LUZ,
     PIEL, PIEL_LUZ, PLUMA, REPOSO)
@@ -107,6 +107,12 @@ class TestPosturas(unittest.TestCase):
                 self.assertGreater(pose["ojo2"], .9)
                 self.assertLess(pose["ceja"], .6)
 
+    def test_al_desplegar_las_alas_no_frunce_del_todo_el_ceno(self):
+        for ms in range(0, 4001, 250):
+            with self.subTest(ms=ms):
+                pose = movimiento.pose("desplegar", ms, estados.BASES["leyendo"])
+                self.assertLess(pose["ceja"], .6)
+
     def test_en_reposo_guy_se_ve_mas_grande_que_con_las_alas_abiertas(self):
         reposo = figura._acercado(REPOSO)[0]
         alas = figura._acercado(dict(REPOSO, ala_i=1, ala_d=1))[0]
@@ -119,7 +125,7 @@ class TestCara(unittest.TestCase):
 
     def _cejas(self, pose):
         return [trazo for trazo in figura.dibujar(pose, rama=False)
-                if trazo[2] is None and trazo[3] == "#123F3D"]
+                if trazo[2] is None and trazo[3] == "#1C4541"]
 
     def test_en_reposo_la_ceja_es_mas_fina_y_sigue_la_curva_del_ojo(self):
         def curvatura(puntos):
@@ -137,6 +143,43 @@ class TestCara(unittest.TestCase):
             self.assertGreater(curvatura(fino[1]), curvatura(grueso[1]))
             self.assertLess(sum(p[1] for p in fino[1]) / len(fino[1]),
                             sum(p[1] for p in grueso[1]) / len(grueso[1]))
+
+    def test_p3_con_las_alas_abiertas_y_de_frente_los_ojos_se_juntan(self):
+        pose = dict(movimiento.pose(
+            "desplegar", 2500, estados.BASES["leyendo"]), rumbo=0, cara=0)
+        self.assertEqual(1, pose["ala_i"])
+        self.assertEqual(1, pose["ala_d"])
+        iris = [trazo[1][0] for trazo in figura.dibujar(pose, rama=False)
+                if isinstance(trazo[2], tuple)
+                and trazo[2][0] == "radial" and trazo[2][4] == IRIS]
+        self.assertEqual(2, len(iris))
+        a = Ave(pose)
+        tope = 2 * a.r * math.cos(math.radians(8)) * math.sin(
+            math.radians(45))
+        self.assertLess(max(iris) - min(iris), tope)
+
+    def test_p3_con_las_alas_abiertas_y_de_frente_la_ceja_baja_menos(self):
+        pose = dict(movimiento.pose(
+            "desplegar", 2500, estados.BASES["leyendo"]), rumbo=0, cara=0)
+
+        def cejas(base, c):
+            return [trazo[1][0][1] for trazo in figura.dibujar(
+                dict(base, ceja=c), rama=False)
+                if trazo[2] is None and trazo[3] == "#1C4541"]
+
+        reposo = cejas(pose, REPOSO["ceja"])
+        epica = cejas(pose, 1)
+        self.assertTrue(reposo)
+        self.assertEqual(len(reposo), len(epica))
+        baja = sum(b - a for a, b in zip(reposo, epica)) / len(reposo)
+        self.assertGreater(baja, 0)
+        self.assertLess(baja, 2.0)
+        de_lado = cejas(dict(pose, rumbo=90), 1)
+        ancho = cejas(dict(pose, rumbo=90), REPOSO["ceja"])
+        self.assertTrue(de_lado)
+        self.assertLess(
+            baja,
+            sum(b - a for a, b in zip(ancho, de_lado)) / len(de_lado))
 
     def _iris(self, pose):
         return [trazo[1] for trazo in figura.dibujar(pose, rama=False)
@@ -364,6 +407,77 @@ class TestCuerpoGuardado(unittest.TestCase):
                 pose[clave] = valor + 1
                 if _cuerpo_armado(pose) != base:
                     self.assertIn(clave, figura.DEL_CUERPO)
+
+
+class TestPlumajeCapas(unittest.TestCase):
+
+    def test_la_cola_va_por_delante_de_la_rama_y_las_alas_plegadas_detras(self):
+        a = Ave(dict(REPOSO, agacha=1, rumbo=0))
+        colas, alas = [], []
+        cola_real, ala_real = plumaje._cola, plumaje._ala
+
+        def guardar_cola(ave):
+            resultado = cola_real(ave)
+            colas.append(resultado[2])
+            return resultado
+
+        def guardar_ala(*args):
+            resultado = ala_real(*args)
+            alas.append(resultado)
+            return resultado
+
+        with mock.patch.object(plumaje, "_cola", side_effect=guardar_cola), \
+                mock.patch.object(plumaje, "_ala", side_effect=guardar_ala):
+            plumaje.plumaje(a)
+        lapacho.rama(a.lamina, momento.DIA, 0, 0, "rosa")
+        trazos = a.lamina.ordenados()
+        cola = [q for q, *_ in colas[0]]
+        pliegues = [q for ala in alas for q, *_ in ala[2]]
+        self.assertEqual(2, len(alas))
+        self.assertFalse(alas[0][0])
+        self.assertFalse(alas[1][0])
+        capas_cola = [capa for capa, q, *_ in trazos
+                      if any(q is una for una in cola)]
+        capas_alas = [capa for capa, q, *_ in trazos
+                      if any(q is una for una in pliegues)]
+        rama = next(capa for capa, q, *_ in trazos
+                    if isinstance(q, Imagen)
+                    and q.nombre.startswith("baja_rosa"))
+        self.assertTrue(capas_cola)
+        self.assertGreater(min(capas_cola), rama)
+        self.assertTrue(capas_alas)
+        self.assertLess(max(capas_alas), 0)
+
+
+class TestTerere(unittest.TestCase):
+
+    def test_mientras_bebe_la_punta_de_la_bombilla_queda_en_la_punta_del_pico(self):
+        pose = movimiento.pose("terere", 2400)
+        a = Ave(pose)
+        cara.pico(a)
+        utileria.dibujar(a)
+        trazos = a.lamina.ordenados()
+        pico = next(q for _c, q, relleno, linea, *_r in trazos
+                    if relleno == PICO and linea == PICO)
+        punta_pico = max(pico, key=lambda punto: punto[0])
+        bombilla = next(q for _c, q, _r, linea, *_r2 in trazos
+                        if linea == "#7F9297")
+        punta_bombilla = bombilla[-1]
+        self.assertLess(
+            math.hypot(punta_bombilla[0] - punta_pico[0],
+                       punta_bombilla[1] - punta_pico[1]), 5)
+
+    def test_el_terere_se_dibuja_igual_en_dos_cuadros_con_la_misma_pose(self):
+        pose = movimiento.pose("terere", 2400)
+
+        def cuadro():
+            a = Ave(pose)
+            terere._terere(a)
+            return a.lamina.ordenados()
+
+        primero = cuadro()
+        self.assertTrue(primero)
+        self.assertEqual(primero, cuadro())
 
 
 class TestLuciernaga(unittest.TestCase):

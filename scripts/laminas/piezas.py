@@ -5,7 +5,7 @@ import numpy as np
 
 from guyrapu.ui.guy import laminas
 from scripts.laminas import cielo, flores, monte, plumas
-from scripts.laminas.pincel import Capa
+from scripts.laminas.pincel import Capa, a_pinceladas
 
 NOMBRES = laminas.NOMBRES
 ZONAS = laminas.ZONAS
@@ -33,8 +33,7 @@ RAMAS = {
 
 def _flor(tono):
     c = Capa(*ZONAS["flor"])
-    flores.flor(
-        c, 0, 0, 7.4, (.12, -.10, .97), tono, np.random.default_rng(4))
+    flores.corola(c, 0, 0, 7.6, 0, 1, .92, tono, np.random.default_rng(4), .62)
     return c
 
 
@@ -61,8 +60,8 @@ def _nube(i, noche):
     c = Capa(-ancho * .75, -ancho * .66, ancho * 1.5, ancho * .90)
     cielo.nube(
         c, 0, 0, ancho, semilla, noche, .95 if noche else 1,
-        cimas=CIMAS_NUBE[i], chata=CHATAS[i])
-    return c
+        cimas=CIMAS_NUBE[i], chata=CHATAS[i] * .72)
+    return a_pinceladas(c, 9, 5)
 
 
 def _tormenta(i):

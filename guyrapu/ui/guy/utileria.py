@@ -10,14 +10,15 @@ hacia la derecha, fuera del cuadro, y él lo va a buscar y lo devuelve.
 import math
 
 from guyrapu.ui.guy import escena, luciernaga
+from guyrapu.ui.guy.terere import _Corrida, _apoyo, _terere
 from guyrapu.ui.guy.trazos import (
-    Imagen, Union, coseno, curva, lineal, llevado, mezcla, radial, seno)
+    Imagen, Union, coseno, curva, lineal, mezcla, radial, seno)
 
 MADERA, MADERA_OSCURA, MADERA_LUZ, CUERDA = (
     "#B4713A", "#5E3517", "#DDA468", "#FFF1CF")
-CUERNO, CUERNO_OSCURO, PLATA, PLATA_OSCURA = (
-    "#6B4A35", "#33211A", "#DDE6E6", "#6F8587")
-CUERO, CUERO_OSCURO = "#8A4B2B", "#47220F"
+CUERNO, CUERNO_OSCURO, PLATA = (
+    "#6B4A35", "#33211A", "#DDE6E6")
+CUERO = "#8A4B2B"
 AGUA, SEMILLA, SEMILLA_OSCURA = "#9FE0F0", "#A5432F", "#5C2015"
 AZUL, AZUL_OSCURO, RAYO = "#5AA6EA", "#17406B", "#FFF8DC"
 CLAVES = ("arpa", "terere", "gota", "semilla", "luz", "mariposa", "pluma",
@@ -46,38 +47,6 @@ def _ventarron(a):
             a.lamina.forma(capa, rulo[::-1] + linea, None, "#E4F6F2", 2.6, op)
 
 
-class _Corrida:
-    """Una lámina que dibuja todo corrido `dx` hacia la derecha."""
-
-    def __init__(self, lamina, dx):
-        self._lamina, self._dx = lamina, dx
-
-    @property
-    def corrida(self):
-        return self._dx
-
-    def forma(self, capa, puntos, relleno=None, *resto, **extra):
-        self._lamina.forma(capa, [(x + self._dx, y) for x, y in puntos],
-                           self._corrido(relleno), *resto, **extra)
-
-    def _corrido(self, relleno):
-        """Un degradado se corre con lo que pinta."""
-        if not isinstance(relleno, tuple):
-            return relleno
-        return llevado(relleno, lambda x, y: (x + self._dx, y), 1, str)
-
-    def elipse(self, capa, x, *resto, **extra):
-        self._lamina.elipse(capa, x + self._dx, *resto, **extra)
-
-
-def _apoyo(L, x, ancho, op):
-    """La sombra de una cosa sobre la rama."""
-    L.elipse(
-        -2.7, x, 162, ancho, 4.6,
-        radial(x + L.corrida, 162, ancho,
-               "#120C0AB0", "#120C0A60", "#120C0A00"), opacidad=op)
-
-
 def _arpa(a):
     """El arpa paraguaya: caja ancha abajo, cuello en onda y columna recta."""
     L, op = _Corrida(a.lamina, a.p["trae"] - 4), a.p["arpa"]
@@ -103,38 +72,6 @@ def _arpa(a):
                  opacidad=op)
     L.forma(33.3, cuello, None, MADERA_OSCURA, 7.4, op)
     L.forma(33.4, cuello, None, MADERA, 4.8, op)
-
-
-def _terere(a):
-    """La guampa con su aro de plata y la bombilla, y el termo atado con una correa."""
-    L, op = _Corrida(a.lamina, a.p["trae"] - 8), a.p["terere"]
-    _apoyo(L, 188, 27, op)
-    L.forma(32.5, curva((187, 150), (192, 162), (196, 161), (199, 152), 6),
-            None, CUERO_OSCURO, 2.4, op)
-    L.forma(
-        32.6,
-        [(199, 102), (215, 102), (217.4, 104), (218, 108), (218, 156), (216.5, 159), (213, 160.4),
-         (201, 160.4), (197.5, 159), (196, 156), (196, 108), (196.6, 104)],
-        lineal(196, 0, 218, 0, "#6B361D", "#B9744A", "#9A5834", "#7A3F22", "#3E1D0E"), opacidad=op)
-    L.forma(
-        32.7, [(201.5, 92), (212.5, 92), (214, 93.4), (216, 103), (198, 103), (200, 93.4)],
-        lineal(198, 0, 216, 0, "#8FA3A8", "#F4F8F8", "#C3D0D2", "#8A9DA1", "#5F7376"),
-        opacidad=op)
-    for y in (113, 152):
-        L.forma(32.7, [(197, y), (217, y)], None, "#E3C48F", 1.3, op)
-    L.elipse(32.7, 207, 132, 6, 6, None, "#E3C48F", 1.3, op)
-    bombilla = [(176, 130), (171, 103), (166, 95)]
-    L.forma(32.8, bombilla, None, "#7F9297", 3.4, op)
-    L.forma(32.9, [(x - .7, y) for x, y in bombilla], None, "#EEF4F4", 1.3, op)
-    L.forma(
-        33, [(161, 126), (189, 126), (184, 157), (182, 160.4), (178, 161.8), (172, 161.8),
-             (168, 160.4), (166, 157)],
-        lineal(161, 0, 189, 0, "#4E3122", "#9C7152", "#805A41", "#5A3B2A", "#2B1A13"), opacidad=op)
-    L.forma(
-        33.2, [(160, 123), (190, 123), (189, 131), (161, 131)],
-        lineal(160, 0, 190, 0, "#8FA3A8", "#F4F8F8", "#C3D0D2", "#8A9DA1", "#5F7376"),
-        opacidad=op)
-    L.elipse(33.3, 175, 123.5, 14.5, 2.8, "#3E6B45", PLATA_OSCURA, 1, op)
 
 
 def _gota(a):

@@ -8,8 +8,23 @@ from unittest import mock
 import wx
 
 from guyrapu.ui import banda, tema
+from guyrapu.ui.banda_musica import BandaMusica
 from guyrapu.ui.skin import iconos_riel
 from tests.ventanas_prueba import app_de_prueba, destruir
+
+
+class _ControlMusica:
+
+    _config = {}
+
+    def estado(self):
+        return None
+
+    def tiempo_ms(self):
+        return None
+
+    def silenciada(self):
+        return False
 
 
 class TestBanda(unittest.TestCase):
@@ -170,12 +185,37 @@ class TestBanda(unittest.TestCase):
             imagen = self._capturar(panel)
         self.assertEqual(self._pixel(imagen, 390, 10), (0x0A, 0x36, 0x34))
 
-    def test_el_texto_no_pasa_por_debajo_de_la_rama(self):
+    def test_sin_rama_el_texto_llega_al_margen_derecho(self):
         _marco, panel = self._crear(ancho=700)
         panel.poner("Título muy largo " * 12, "Detalle muy largo " * 12)
-        empieza = panel.GetClientSize().width - panel._rama().GetWidth()
+        ancho = panel.GetClientSize().width
         for texto in (panel._titular, panel._detalle):
-            self.assertLessEqual(texto.GetRect().GetRight(), empieza)
+            self.assertEqual(ancho - panel.FromDIP(20) - 1,
+                             texto.GetRect().GetRight())
+
+    def test_solo_la_banda_de_musica_dibuja_la_rama(self):
+        self.assertFalse(banda.Banda.CON_RAMA)
+        self.assertTrue(BandaMusica.CON_RAMA)
+        _marco, panel = self._crear(ancho=960)
+        panel.poner("Título", "")
+        with mock.patch.object(banda.laminas, "mapa") as mapa:
+            self._capturar(panel, 960, 76)
+        mapa.assert_not_called()
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        musica = BandaMusica(marco, _ControlMusica())
+        self.addCleanup(destruir, musica)
+        caja = wx.BoxSizer(wx.VERTICAL)
+        caja.Add(musica, 0, wx.EXPAND)
+        marco.SetSizer(caja)
+        marco.SetClientSize((musica.FromDIP(960), musica.FromDIP(88)))
+        marco.Layout()
+        ancho = musica.FromDIP(960)
+        self.assertTrue(musica._debe_dibujar_rama(ancho))
+        with mock.patch.object(
+                banda.laminas, "mapa", wraps=banda.laminas.mapa) as mapa:
+            self._capturar(musica, ancho, musica.FromDIP(88))
+        mapa.assert_called()
 
     def test_con_alto_contraste_mandan_los_colores_del_sistema_sin_circulo(self):
         with mock.patch.object(tema, "ALTO_CONTRASTE", True):

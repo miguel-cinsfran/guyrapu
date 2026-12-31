@@ -40,7 +40,7 @@ class TestPasoDelCielo(unittest.TestCase):
         self.assertTrue(c.sigue(2000.8))
         self.assertEqual(
             escena._tono(escena.CIELOS[origen][0],
-                         escena.CIELOS[destino][0], .5),
+                         escena.CIELOS[destino][0], t),
             escena.entre(origen, destino, t)[0])
         self.assertFalse(c.sigue(2002.4))
         self.assertIsNone(c.desde)

@@ -8,9 +8,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from guyrapu.ui.guy import laminas
+import cv2
+import numpy as np
+
+from guyrapu.ui.guy import escena, laminas
 from scripts import generar_laminas
-from scripts.laminas import piezas
+from scripts.laminas import cielo, flores, piezas
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -50,6 +53,32 @@ class TestGenerarLaminas(unittest.TestCase):
         self.assertIs(laminas.NOMBRES, piezas.NOMBRES)
         self.assertIs(laminas.ZONAS, piezas.ZONAS)
         self.assertIs(laminas.NOMBRES, generar_laminas.NOMBRES)
+
+    def test_las_estrellas_se_recortan_contra_el_cielo_de_escena(self):
+        self.assertEqual(
+            {par: valores[:3] for par, valores in escena.CIELOS.items()},
+            cielo.CIELOS)
+        ancho, alto = laminas.ZONAS["estrellas"][2:4]
+        ancho, alto = ancho * 2, alto * 2
+        noche = cv2.resize(
+            cielo.fondo_liso(("noche", "leyendo")), (ancho, alto),
+            interpolation=cv2.INTER_AREA)
+        imagen = cv2.imread(
+            str(laminas.CARPETA / "estrellas.webp"),
+            cv2.IMREAD_UNCHANGED).astype(np.float32) / 255
+        alfa = imagen[..., 3:4]
+        puesta = imagen[..., :3] * alfa + noche * (1 - alfa)
+        diferencia = np.abs(puesta - noche) * 255
+        sin_estrella = imagen[..., 3] <= .01
+        self.assertTrue(sin_estrella.any())
+        self.assertLessEqual(
+            float(diferencia[sin_estrella].max()), 2.0)
+
+    def test_p4_no_quedan_las_flores_viejas(self):
+        for nombre in ("flor", "pompon", "_tubo", "_quieto",
+                       "capullo", "_petalo", "_garganta"):
+            with self.subTest(nombre=nombre):
+                self.assertFalse(hasattr(flores, nombre))
 
     def test_p4_nombre_desconocido_avisa_y_no_escribe_nada(self):
         with tempfile.TemporaryDirectory() as temporal:
