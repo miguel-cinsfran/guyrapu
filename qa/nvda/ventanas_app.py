@@ -16,7 +16,7 @@ from guyrapu.downloads.opciones_formato import (
     FORMATOS, etiquetas_de_calidad)
 from qa.nvda import (
     dobles_aplicaciones_ia, dobles_cierre, dobles_voces, ventanas_avisos,
-    ventanas_ia, ventanas_principal)
+    ventanas_ia, ventanas_panel_obs, ventanas_principal)
 from qa.nvda.ventanas_cierre import VENTANAS as VENTANAS_CIERRE
 from qa.nvda.ventanas_esperas import (PAGINAS as PAGINAS_PREFERENCIAS,
                                       VENTANAS as VENTANAS_ESPERA)
@@ -240,15 +240,7 @@ VENTANAS = (
         "preparar": [{"clase": "estado", "nombre": dobles_voces.ESTADO}],
         "deshacer": [{"clase": "estado", "nombre": dobles_voces.SOLTAR}],
     },
-    {
-        "nombre": "obs",
-        "menu": "OBS > Panel de OBS…",
-        "titulo": "Panel de OBS",
-        "primero": "Estado",
-        "primero_lista": "Estado",
-        # El texto del estado depende de cómo esté OBS en cada PC.
-        "valor_variable": ["Estado"],
-    },
+    ventanas_panel_obs.ESTADO,
     {
         "nombre": "ensayo",
         "menu": "Interacción > Probar sin directo…",
@@ -376,6 +368,7 @@ VENTANAS = (
         "valor_variable": ["Informe de Guyrapu:"],
     },
     ventanas_avisos.VENTANA,
+    ventanas_panel_obs.TRANSMISION,
     {
         "nombre": "buscar", "menu": "Herramientas > Buscar en Guyrapu…",
         "titulo": "Buscar en Guyrapu", "primero": "Buscar en Guyrapu",
