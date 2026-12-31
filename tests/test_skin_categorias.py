@@ -345,15 +345,17 @@ class TestColumnaDeCategorias(_ConDialogo):
         self.assertTrue(_hay_color(imagen, primera, _T.rail_on, 2))
 
     def test_p6_con_alto_contraste_no_pinta_nada_propio(self):
-        from guyrapu.ui.skin import vestir
-        with mock.patch.object(tema, "ALTO_CONTRASTE", True),                 mock.patch.object(vestir, "medir") as medir,                 mock.patch.object(vestir, "dibujar") as dibujar:
-            dialogo = self._dialogo()
-            lista = dialogo.lista_categorias
-            medir.assert_not_called()
-            dibujar.assert_not_called()
-            self.assertFalse(getattr(lista, "_pintar_skin", None))
-            self.assertFalse(getattr(lista, "_medido", False))
-            self.assertFalse(hasattr(lista, "_filas"))
+        from guyrapu.ui.skin import lienzo, vestir
+        # No se miran los atributos de la lista: la crea wx, y su objeto de
+        # Python puede ser el de otra ventana ya cerrada en la misma dirección.
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True), \
+                mock.patch.object(vestir, "medir") as medir, \
+                mock.patch.object(vestir, "dibujar") as dibujar, \
+                mock.patch.object(lienzo, "lienzo") as pintar:
+            lista = self._dialogo().lista_categorias
+        medir.assert_not_called()
+        dibujar.assert_not_called()
+        self.assertNotIn(lista, [c.args[0] for c in pintar.call_args_list])
 
 
 class TestRepartoDeCategorias(unittest.TestCase):

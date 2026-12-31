@@ -179,6 +179,18 @@ class TestCapturaReal(unittest.TestCase):
         reproductor.play()
         return reproductor
 
+    def _primer_cuadro(self, reproductor):
+        """libVLC anuncia la salida de vídeo antes de tener el primer cuadro."""
+        tope = time.monotonic() + 10
+        while True:
+            try:
+                self.assertTrue(fotograma.muestra_video(reproductor))
+                return fotograma.capturar(reproductor)[:2]
+            except (AssertionError, fotograma.FotogramaFallido):
+                if time.monotonic() > tope:
+                    raise
+                time.sleep(0.1)
+
     def test_captura_un_jpeg_del_video_que_se_ve(self):
         ffmpeg = ffmpeg_bin.ruta_ffmpeg()
         if not ffmpeg:
@@ -190,13 +202,7 @@ class TestCapturaReal(unittest.TestCase):
         marco = wx.Frame(None)
         self.addCleanup(destruir, marco)
         reproductor = self._reproductor(marco, ruta)
-        tope = time.monotonic() + 10
-        while time.monotonic() < tope:
-            if fotograma.muestra_video(reproductor):
-                break
-            time.sleep(0.1)
-        self.assertTrue(fotograma.muestra_video(reproductor))
-        jpeg, ancho, _alto = fotograma.capturar(reproductor)
+        jpeg, ancho = self._primer_cuadro(reproductor)
         self.assertTrue(jpeg.startswith(b"\xff\xd8"))
         self.assertLessEqual(ancho, 1280)
 
