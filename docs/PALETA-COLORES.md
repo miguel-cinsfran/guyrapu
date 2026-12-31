@@ -139,6 +139,7 @@ parte de la interfaz accesible (no recibe foco), pero el texto cumple igual
 | `--tk` | `#2D9D8F` | Marca TikTok. Solo barras y bordes (4,04). |
 | `--tk-txt` / `COLOR_TIKTOK` | `#3FB8A8` | Variante de texto de TikTok (5,51). |
 | `--oro` / `COLOR_DORADO` | `#E0AE4E` | Super Chat y miembros nuevos (6,60). |
+| `--dona-fondo` / `FONDO_SUPERCHAT_TARJETA` | `#3A2E12` | Caja opaca del Super Chat en Tarjetas: el nombre y el importe se leen igual sobre un vídeo claro (6,54 el dorado, 11,87 el texto). |
 
 Los colores de plataforma no cambian: el turquesa como acento se confundiría
 con el de TikTok. `--borde` conserva su blanco translúcido.

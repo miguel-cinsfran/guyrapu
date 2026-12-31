@@ -88,16 +88,19 @@ COLOR_TEXTO_BURBUJA = "#1A1A1A"
 COLOR_NOMBRE_BURBUJA = "#6B3F1D"
 FONDO_BURBUJA = "#FFFFFF"
 FONDO_SUPERCHAT_BURBUJA = "#FFE7A8"
+FONDO_SUPERCHAT_TARJETA = "#3A2E12"
 _TINTA_AVATAR = "#14100E"
 
 # Pares (texto, fondo) fijos de cada diseño que tiene caja propia. Se leen
 # de acá en la prueba de contraste; Subtítulos no tiene caja y se sostiene
 # con el contorno del texto.
 PARES_CONTRASTE = {
-    TARJETAS: tuple(
-        (color, FONDO_PEOR)
-        for color in (*PALETA_NOMBRES, COLOR_YOUTUBE, COLOR_TIKTOK,
-                      COLOR_DORADO, COLOR_CUERPO)
+    TARJETAS: (
+        *((color, FONDO_PEOR)
+          for color in (*PALETA_NOMBRES, COLOR_YOUTUBE, COLOR_TIKTOK,
+                        COLOR_DORADO, COLOR_CUERPO)),
+        (COLOR_DORADO, FONDO_SUPERCHAT_TARJETA),
+        (COLOR_CUERPO, FONDO_SUPERCHAT_TARJETA),
     ),
     BURBUJAS: (
         (COLOR_TEXTO_BURBUJA, FONDO_BURBUJA),

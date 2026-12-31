@@ -204,6 +204,21 @@ class TestContrasteDeLosDisenos(unittest.TestCase):
                         overlay_datos.relacion_de_contraste(texto, fondo),
                         4.5)
 
+    def test_la_caja_de_un_super_chat_es_opaca_y_es_la_que_se_mide(self):
+        from guyrapu.obs import disenos_chat
+
+        html = (RAIZ / "web" / "chat.html").read_text(encoding="utf-8")
+        for clave, fondo in (
+                ("tarjetas", disenos_chat.FONDO_SUPERCHAT_TARJETA),
+                ("burbujas", disenos_chat.FONDO_SUPERCHAT_BURBUJA)):
+            with self.subTest(diseno=clave):
+                bloque = re.search(
+                    r'body\[data-diseno="' + clave + r'"\]\{(.*?)\n\}',
+                    html, re.S).group(1)
+                self.assertEqual(
+                    re.search(r"--dona-fondo:([^;]+);", bloque).group(1),
+                    fondo)
+
 
 class TestReglasDeLaPagina(unittest.TestCase):
 
