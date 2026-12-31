@@ -26,7 +26,7 @@
       "padre": null,
       "clase": "wxDialog",
       "nombre": "VentanaPreparar",
-      "etiqueta": "Paso 8 de 9, Cámara y micrófono. Asistente de configuración inicial",
+      "etiqueta": "Paso 9 de 10, Cámara y micrófono. Asistente de configuración inicial",
       "rect": [
         0,
         0,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        408,
+        416,
         19
       ]
     },
@@ -137,8 +137,8 @@
       "id": -31990,
       "padre": -31991,
       "clase": "wxStaticText",
-      "nombre": "Paso 8 de 9",
-      "etiqueta": "Paso 8 de 9",
+      "nombre": "Paso 9 de 10",
+      "etiqueta": "Paso 9 de 10",
       "rect": [
         260,
         24,
@@ -157,7 +157,7 @@
         "peso": 400
       },
       "texto_px": [
-        84,
+        91,
         23
       ]
     },
@@ -607,6 +607,90 @@
       "texto_px": [
         129,
         23
+      ]
+    },
+    {
+      "id": -31970,
+      "padre": -31973,
+      "clase": "wxButton",
+      "nombre": "Probar micrófono",
+      "etiqueta": "Probar micrófono",
+      "rect": [
+        260,
+        268,
+        152,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        125,
+        21
+      ]
+    },
+    {
+      "id": -31969,
+      "padre": -31973,
+      "clase": "wxWindow",
+      "nombre": "",
+      "etiqueta": "panel",
+      "rect": [
+        260,
+        144,
+        140,
+        8
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#000000",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        33,
+        19
+      ]
+    },
+    {
+      "id": -31968,
+      "padre": -31973,
+      "clase": "wxStaticText",
+      "nombre": "ResultadoMicrofono",
+      "etiqueta": "",
+      "rect": [
+        260,
+        144,
+        1,
+        24
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
       ]
     },
     {

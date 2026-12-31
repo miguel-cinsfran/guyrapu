@@ -26,7 +26,7 @@
       "padre": null,
       "clase": "wxDialog",
       "nombre": "VentanaPreparar",
-      "etiqueta": "Paso 5 de 6, Sonidos y aspecto. Asistente de configuración inicial",
+      "etiqueta": "Paso 6 de 7, Sonidos y aspecto. Asistente de configuración inicial",
       "rect": [
         0,
         0,
@@ -137,8 +137,8 @@
       "id": -31990,
       "padre": -31991,
       "clase": "wxStaticText",
-      "nombre": "Paso 5 de 6",
-      "etiqueta": "Paso 5 de 6",
+      "nombre": "Paso 6 de 7",
+      "etiqueta": "Paso 6 de 7",
       "rect": [
         260,
         24,
@@ -157,7 +157,7 @@
         "peso": 400
       },
       "texto_px": [
-        83,
+        82,
         23
       ]
     },

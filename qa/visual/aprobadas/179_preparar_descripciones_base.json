@@ -1,24 +1,24 @@
 {
-  "muestra": "preparar_final_chica",
+  "muestra": "preparar_descripciones",
   "clase": "VentanaPreparar",
-  "variante": "paso_final_chica",
+  "variante": "paso_descripciones",
   "pagina": null,
-  "png": "177_preparar_final_chica_base.png",
+  "png": "179_preparar_descripciones_base.png",
   "tamano": [
     776,
-    472
+    559
   ],
   "cliente": [
     760,
-    433
+    520
   ],
   "tamano_minimo": [
     -1,
     -1
   ],
   "pantalla": [
-    910,
-    472
+    1360,
+    720
   ],
   "controles": [
     {
@@ -26,12 +26,12 @@
       "padre": null,
       "clase": "wxDialog",
       "nombre": "VentanaPreparar",
-      "etiqueta": "Paso 4 de 4, Todo listo. Asistente de configuración inicial",
+      "etiqueta": "Paso 5 de 7, Descripciones con IA. Asistente de configuración inicial",
       "rect": [
         0,
         0,
         776,
-        472
+        559
       ],
       "visible": true,
       "habilitado": true,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        344,
+        410,
         19
       ]
     },
@@ -59,7 +59,7 @@
         0,
         0,
         760,
-        433
+        520
       ],
       "visible": true,
       "habilitado": true,
@@ -87,7 +87,7 @@
         0,
         0,
         236,
-        433
+        520
       ],
       "visible": true,
       "habilitado": true,
@@ -115,7 +115,7 @@
         236,
         0,
         524,
-        433
+        520
       ],
       "visible": true,
       "habilitado": true,
@@ -137,8 +137,8 @@
       "id": -31990,
       "padre": -31991,
       "clase": "wxStaticText",
-      "nombre": "Paso 4 de 4",
-      "etiqueta": "Paso 4 de 4",
+      "nombre": "Paso 5 de 7",
+      "etiqueta": "Paso 5 de 7",
       "rect": [
         260,
         24,
@@ -157,7 +157,7 @@
         "peso": 400
       },
       "texto_px": [
-        84,
+        81,
         23
       ]
     },
@@ -165,8 +165,8 @@
       "id": -31989,
       "padre": -31991,
       "clase": "wxStaticText",
-      "nombre": "Todo listo",
-      "etiqueta": "Todo listo",
+      "nombre": "Elige quién describe las imágenes",
+      "etiqueta": "Elige quién describe las imágenes",
       "rect": [
         260,
         52,
@@ -185,7 +185,7 @@
         "peso": 700
       },
       "texto_px": [
-        96,
+        319,
         28
       ]
     },
@@ -193,13 +193,13 @@
       "id": -31988,
       "padre": -31991,
       "clase": "wxStaticText",
-      "nombre": "Para empezar, pega el enlace de un directo en la ventana principal.",
-      "etiqueta": "Para empezar, pega el enlace de un directo en la ventana principal.",
+      "nombre": "Sirve para describir la escena, un vídeo o una imagen. Se puede dejar para después.",
+      "etiqueta": "Sirve para describir la escena, un vídeo o una imagen. Se puede\ndejar para después.",
       "rect": [
         260,
         85,
         476,
-        24
+        47
       ],
       "visible": true,
       "habilitado": true,
@@ -213,8 +213,8 @@
         "peso": 400
       },
       "texto_px": [
-        470,
-        23
+        449,
+        46
       ]
     },
     {
@@ -225,9 +225,9 @@
       "etiqueta": "CuerpoPreparar",
       "rect": [
         260,
-        121,
+        144,
         493,
-        236
+        300
       ],
       "visible": true,
       "habilitado": true,
@@ -253,9 +253,9 @@
       "etiqueta": "PasoUso",
       "rect": [
         260,
-        121,
+        144,
         493,
-        118
+        162
       ],
       "visible": false,
       "habilitado": true,
@@ -281,7 +281,7 @@
       "etiqueta": "",
       "rect": [
         276,
-        131,
+        154,
         444,
         68
       ],
@@ -309,7 +309,7 @@
       "etiqueta": "Leer chat",
       "rect": [
         276,
-        131,
+        154,
         107,
         30
       ],
@@ -337,7 +337,7 @@
       "etiqueta": "Leer chat y transmitir desde este equipo",
       "rect": [
         276,
-        169,
+        192,
         327,
         30
       ],
@@ -365,7 +365,7 @@
       "etiqueta": "No hace falta nada más.",
       "rect": [
         260,
-        217,
+        240,
         476,
         24
       ],
@@ -393,7 +393,7 @@
       "etiqueta": "",
       "rect": [
         276,
-        303,
+        326,
         444,
         68
       ],
@@ -421,7 +421,7 @@
       "etiqueta": "Recomendada: Guyrapu elige por ti",
       "rect": [
         276,
-        303,
+        326,
         288,
         30
       ],
@@ -449,7 +449,7 @@
       "etiqueta": "Paso a paso",
       "rect": [
         276,
-        341,
+        364,
         124,
         30
       ],
@@ -473,13 +473,13 @@
       "id": -31975,
       "padre": -31983,
       "clase": "wxStaticText",
-      "nombre": "Solo se pregunta por tus cuentas y la voz. El resto lo verás en el resumen.",
-      "etiqueta": "Solo se pregunta por tus cuentas y la voz. El resto lo verás en el\nresumen.",
+      "nombre": "Se pregunta cada cosa.",
+      "etiqueta": "Se pregunta cada cosa.",
       "rect": [
         260,
-        389,
+        412,
         476,
-        47
+        24
       ],
       "visible": false,
       "habilitado": true,
@@ -493,8 +493,8 @@
         "peso": 400
       },
       "texto_px": [
-        447,
-        46
+        163,
+        23
       ]
     },
     {
@@ -505,7 +505,7 @@
       "etiqueta": "Cómo prefieres configurarlo",
       "rect": [
         260,
-        261,
+        284,
         476,
         24
       ],
@@ -529,13 +529,13 @@
       "id": -31973,
       "padre": -31987,
       "clase": "wxScrolledWindow",
-      "nombre": "PasoFinal",
-      "etiqueta": "PasoFinal",
+      "nombre": "PasoDescripciones",
+      "etiqueta": "PasoDescripciones",
       "rect": [
         260,
-        121,
+        144,
         493,
-        236
+        300
       ],
       "visible": true,
       "habilitado": true,
@@ -549,23 +549,163 @@
         "peso": 400
       },
       "texto_px": [
-        57,
+        112,
         19
       ]
     },
     {
       "id": -31972,
       "padre": -31973,
-      "clase": "wxTextCtrl",
-      "nombre": "Resumen",
-      "etiqueta": "",
+      "clase": "wxStaticText",
+      "nombre": "Proveedor",
+      "etiqueta": "Proveedor:",
       "rect": [
-        270,
-        128,
-        456,
-        222
+        276,
+        160,
+        150,
+        23
       ],
       "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        76,
+        23
+      ]
+    },
+    {
+      "id": -31971,
+      "padre": -31973,
+      "clase": "wxChoice",
+      "nombre": "Proveedor",
+      "etiqueta": "",
+      "rect": [
+        442,
+        154,
+        278,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31970,
+      "padre": -31973,
+      "clase": "wxStaticText",
+      "nombre": "Modelo",
+      "etiqueta": "Modelo:",
+      "rect": [
+        276,
+        216,
+        150,
+        23
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        56,
+        23
+      ]
+    },
+    {
+      "id": -31969,
+      "padre": -31973,
+      "clase": "wxChoice",
+      "nombre": "Modelo",
+      "etiqueta": "",
+      "rect": [
+        442,
+        210,
+        278,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31968,
+      "padre": -31973,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Clave:",
+      "rect": [
+        276,
+        272,
+        150,
+        23
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        41,
+        23
+      ]
+    },
+    {
+      "id": -31967,
+      "padre": -31973,
+      "clase": "wxTextCtrl",
+      "nombre": "EstadoClaveIA",
+      "etiqueta": "",
+      "rect": [
+        260,
+        144,
+        127,
+        46
+      ],
+      "visible": false,
       "habilitado": true,
       "enfocable": true,
       "fg": "#16211F",
@@ -582,14 +722,154 @@
       ]
     },
     {
+      "id": -31966,
+      "padre": -31973,
+      "clase": "wxTextCtrl",
+      "nombre": "ClaveIA",
+      "etiqueta": "",
+      "rect": [
+        452,
+        273,
+        258,
+        22
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31965,
+      "padre": -31973,
+      "clase": "wxButton",
+      "nombre": "GuardarClaveIA",
+      "etiqueta": "Guardar clave",
+      "rect": [
+        260,
+        320,
+        126,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        99,
+        21
+      ]
+    },
+    {
+      "id": -31964,
+      "padre": -31973,
+      "clase": "wxButton",
+      "nombre": "Cambiar clave",
+      "etiqueta": "Cambiar clave",
+      "rect": [
+        260,
+        144,
+        112,
+        27
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        101,
+        21
+      ]
+    },
+    {
+      "id": -31963,
+      "padre": -31973,
+      "clase": "wxButton",
+      "nombre": "Comprobar clave",
+      "etiqueta": "Comprobar clave",
+      "rect": [
+        394,
+        320,
+        148,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        121,
+        21
+      ]
+    },
+    {
+      "id": -31962,
+      "padre": -31973,
+      "clase": "wxButton",
+      "nombre": "Obtener clave",
+      "etiqueta": "Obtener clave",
+      "rect": [
+        550,
+        320,
+        126,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        99,
+        21
+      ]
+    },
+    {
       "id": -31986,
       "padre": -31991,
       "clase": "wxButton",
       "nombre": "Atrás",
       "etiqueta": "Atrás",
       "rect": [
-        536,
-        373,
+        432,
+        460,
         96,
         36
       ],
@@ -613,11 +893,11 @@
       "id": -31985,
       "padre": -31991,
       "clase": "wxButton",
-      "nombre": "Finalizar",
-      "etiqueta": "Finalizar",
+      "nombre": "Siguiente",
+      "etiqueta": "Siguiente",
       "rect": [
-        640,
-        373,
+        536,
+        460,
         96,
         36
       ],
@@ -633,7 +913,7 @@
         "peso": 700
       },
       "texto_px": [
-        62,
+        68,
         21
       ]
     },
@@ -645,11 +925,11 @@
       "etiqueta": "Omitir",
       "rect": [
         640,
-        373,
+        460,
         96,
         36
       ],
-      "visible": false,
+      "visible": true,
       "habilitado": true,
       "enfocable": true,
       "fg": "#16211F",

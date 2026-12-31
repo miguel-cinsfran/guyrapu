@@ -26,7 +26,7 @@
       "padre": null,
       "clase": "wxDialog",
       "nombre": "VentanaPreparar",
-      "etiqueta": "Paso 7 de 9, OBS y perfiles. Asistente de configuración inicial",
+      "etiqueta": "Paso 8 de 10, OBS y perfiles. Asistente de configuración inicial",
       "rect": [
         0,
         0,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        368,
+        376,
         19
       ]
     },
@@ -137,8 +137,8 @@
       "id": -31990,
       "padre": -31991,
       "clase": "wxStaticText",
-      "nombre": "Paso 7 de 9",
-      "etiqueta": "Paso 7 de 9",
+      "nombre": "Paso 8 de 10",
+      "etiqueta": "Paso 8 de 10",
       "rect": [
         260,
         24,
@@ -157,7 +157,7 @@
         "peso": 400
       },
       "texto_px": [
-        82,
+        91,
         23
       ]
     },

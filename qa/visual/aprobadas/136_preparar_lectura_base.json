@@ -26,7 +26,7 @@
       "padre": null,
       "clase": "wxDialog",
       "nombre": "VentanaPreparar",
-      "etiqueta": "Paso 4 de 9, Lectura. Asistente de configuración inicial",
+      "etiqueta": "Paso 4 de 10, Lectura. Asistente de configuración inicial",
       "rect": [
         0,
         0,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        329,
+        337,
         19
       ]
     },
@@ -137,8 +137,8 @@
       "id": -31990,
       "padre": -31991,
       "clase": "wxStaticText",
-      "nombre": "Paso 4 de 9",
-      "etiqueta": "Paso 4 de 9",
+      "nombre": "Paso 4 de 10",
+      "etiqueta": "Paso 4 de 10",
       "rect": [
         260,
         24,
@@ -157,7 +157,7 @@
         "peso": 400
       },
       "texto_px": [
-        84,
+        91,
         23
       ]
     },
@@ -663,6 +663,34 @@
       "texto_px": [
         306,
         23
+      ]
+    },
+    {
+      "id": -31968,
+      "padre": -31973,
+      "clase": "wxButton",
+      "nombre": "Escuchar un ejemplo",
+      "etiqueta": "Escuchar un ejemplo",
+      "rect": [
+        260,
+        357,
+        176,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        149,
+        21
       ]
     },
     {

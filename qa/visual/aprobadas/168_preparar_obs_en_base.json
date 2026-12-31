@@ -26,7 +26,7 @@
       "padre": null,
       "clase": "wxDialog",
       "nombre": "VentanaPreparar",
-      "etiqueta": "Step 7 of 9, OBS and profiles. Initial setup wizard",
+      "etiqueta": "Step 8 of 10, OBS and profiles. Initial setup wizard",
       "rect": [
         0,
         0,
@@ -45,7 +45,7 @@
         "peso": 400
       },
       "texto_px": [
-        296,
+        304,
         19
       ]
     },
@@ -137,8 +137,8 @@
       "id": -31990,
       "padre": -31991,
       "clase": "wxStaticText",
-      "nombre": "Step 7 of 9",
-      "etiqueta": "Step 7 of 9",
+      "nombre": "Step 8 of 10",
+      "etiqueta": "Step 8 of 10",
       "rect": [
         260,
         24,
@@ -157,7 +157,7 @@
         "peso": 400
       },
       "texto_px": [
-        76,
+        85,
         23
       ]
     },
