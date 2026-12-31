@@ -287,4 +287,15 @@ SIN_ESCENARIO: dict[str, str] = {
     "preferencias_buscar.py": (
         "cuadro de búsqueda de opciones de Preferencias; lo cubren sus "
         "pruebas con wx y la galería."),
+    "buscar_ventana.py": (
+        "panel de búsqueda general; lo cubren sus pruebas con wx y la "
+        "galería."),
+    "buscar_dibujo.py": (
+        "dibujo del panel de búsqueda general; lo cubren sus pruebas con wx "
+        "y la galería."),
+    "buscar_medidas.py": (
+        "colocación y medidas del panel de búsqueda general; lo cubren sus "
+        "pruebas con wx y la galería."),
+    "riel_secciones.py": (
+        "tabla de secciones de la columna; la cubren las pruebas del riel."),
 }

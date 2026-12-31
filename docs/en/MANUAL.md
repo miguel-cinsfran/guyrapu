@@ -1,4 +1,4 @@
-<!-- original: es/MANUAL.md 84da894835d1806d75165a9991ba4e296a04568b -->
+<!-- original: es/MANUAL.md c4107a81a1cc8a001d661b36c2df628a1ca24b9e -->
 # Guyrapu, user manual
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/MANUAL.md).
@@ -33,6 +33,16 @@ When you open Guyrapu, the focus is in *Link or ID*. The *Recent items* list sho
 The window has three regions: *Connection*, *Content* and *Player*. In *Content* are the *Live chat*, *Comments* and *Information* tabs. Every change of region or tab is announced.
 
 With a chat connected, the *Link or ID* field can be read and stays in the Tab order; to change it you have to disconnect.
+
+### Search in Guyrapu
+
+*Search in Guyrapu…* in the *Tools* menu, the *Search* button in the column or
+`Ctrl+Shift+B` opens the panel to search commands and options. Type a few letters
+and choose with the arrows; `Page Up` and `Page Down` jump by seven. `Enter`
+runs the selected item or opens the option in *Preferences*. `Esc` closes. With
+the field empty it shows recently used items or the ones to get started;
+`Delete` removes the selected one from recently used. An unavailable command
+says so and does not close the panel.
 
 ## Basics
 
@@ -856,6 +866,7 @@ Each family of shortcuts uses its own modifier keys to act without opening menus
 
 | Shortcut | Action |
 |---|---|
+| `Ctrl+Shift+B` | Search in Guyrapu |
 | `Ctrl+Shift+P` | Preferences |
 | `Ctrl+Shift+A` | Scheduled messages |
 | `Ctrl+Shift+H` | Live stream history |

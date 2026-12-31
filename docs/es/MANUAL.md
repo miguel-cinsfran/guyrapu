@@ -42,6 +42,16 @@ La ventana tiene tres regiones: *Conexión*, *Contenido* y *Reproductor*. En
 Con un chat conectado, el campo *Enlace o ID* se puede leer y sigue en el
 recorrido con `Tab`; para cambiarlo hay que desconectar.
 
+### Buscar en Guyrapu
+
+*Buscar en Guyrapu…*, en el menú *Herramientas*, o el botón *Buscar* de la
+columna, o `Ctrl+Mayús+B`, abre un panel para buscar comandos y opciones.
+Escribe unas letras y elige con las flechas; `Re Pág` y `Av Pág` recorren
+siete filas. `Intro` ejecuta el elegido o abre la opción en *Preferencias*.
+`Esc` cierra. Con el campo vacío muestra lo usado hace poco o los comandos
+iniciales; `Supr` elimina de lo usado el elegido. Un comando no disponible lo
+dice y no cierra el panel.
+
 ## Conceptos básicos
 
 Todas las listas, cuadros y avisos de Guyrapu funcionan igual. Lo que sigue
@@ -1073,6 +1083,7 @@ abrir menús.
 
 | Atajo | Acción |
 |---|---|
+| `Ctrl+Mayús+B` | Buscar en Guyrapu |
 | `Ctrl+Mayús+P` | Preferencias |
 | `Ctrl+Mayús+A` | Mensajes automáticos |
 | `Ctrl+Mayús+H` | Historial de directos |

@@ -199,6 +199,7 @@ FALTAS_CONOCIDAS = [
     "«Shift» en la tecla de «Avanzar 10 segundos»",
     "«Shift» en la tecla de «Retroceder 10 segundos»",
     "«Shift» en la tecla de «Administrador de descargas…»",
+    "«Shift» en la tecla de «Buscar en Guyrapu…»",
     "«Shift» en la tecla de «Preferencias…»",
     "«Shift» en la tecla de «Marcar incidencia»",
     "«Shift» en la tecla de «Abrir Interacción…»",

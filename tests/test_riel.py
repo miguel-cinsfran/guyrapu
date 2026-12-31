@@ -181,7 +181,7 @@ class TestRielMedidas(RielBase):
             letra.fuente(15).GetFractionalPointSize(), places=1)
         self.assertFalse(estado.AcceptsFocus())
         self.assertFalse(voz.AcceptsFocus())
-        esperados = ["Música", "OBS", "Interacción", "Descargas",
+        esperados = ["Buscar", "Música", "OBS", "Interacción", "Descargas",
                      "Inteligencia artificial", "Preferencias", "Menú"]
         self.assertEqual([b.GetLabel() for b in riel_obj.botones], esperados)
         self.assertEqual([b.GetName() for b in riel_obj.botones], esperados)
@@ -207,19 +207,36 @@ class TestRielMedidas(RielBase):
                          secciones.GetClientSize().height)
 
     def test_p1_si_el_alto_no_alcanza_se_achica_guy_y_no_los_botones(self):
+        from guyrapu.ui import riel_secciones
         frame = self._ventana()
-        riel_obj = frame._riel
-        frame.SetSize((gui.ANCHO_DEFECTO, 800))
+        r = frame._riel
+        frame.SetSize((gui.ANCHO_DEFECTO, 900))
         wx.Yield()
-        alto_grande = riel_obj.guy.GetSize().height
+        alto_grande = r.guy.GetSize().height
+        for boton in r.botones:
+            self.assertEqual(boton.GetSize().height, frame.FromDIP(42))
         frame.SetSize((gui.ANCHO_DEFECTO, 650))
         wx.Yield()
-        alto_chico = riel_obj.guy.GetSize().height
+        alto_chico = r.guy.GetSize().height
         self.assertLess(alto_chico, alto_grande)
         self.assertLessEqual(alto_grande, frame.FromDIP(330))
         self.assertGreaterEqual(alto_chico, frame.FromDIP(160))
-        for boton in riel_obj.botones:
-            self.assertEqual(boton.GetSize().height, frame.FromDIP(42))
+        for boton in r.botones:
+            self.assertEqual(boton.GetSize().height, frame.FromDIP(36))
+            self.assertLessEqual(
+                boton.GetPosition().y + boton.GetSize().height,
+                r.panel_secciones.GetClientSize().height)
+        frame.SetSize((640, 480))
+        wx.Yield()
+        self.assertGreaterEqual(r.guy.GetSize().height, frame.FromDIP(160))
+        for boton in r.botones:
+            self.assertGreaterEqual(boton.GetSize().height, frame.FromDIP(36))
+            if boton.IsShown():
+                self.assertLessEqual(
+                    boton.GetPosition().y + boton.GetSize().height,
+                    r.panel_secciones.GetClientSize().height)
+        self.assertEqual(riel_secciones.alto_que_toca(800, 8, 72), 42)
+        self.assertEqual(riel_secciones.alto_que_toca(400, 8, 72), 36)
 
     def test_p7_ventana_nace_de_1016_por_700_y_minimo_igual(self):
         frame = self._ventana()
@@ -246,16 +263,19 @@ class TestRielComandos(RielBase):
         riel_obj = frame._riel
         botones = dict(zip(
             [b.GetLabel() for b in riel_obj.botones], riel_obj.botones))
-        from guyrapu.ui import barra_escondida, menu_de_columna
+        from guyrapu.ui import (
+            barra_escondida, buscar_ventana, menu_de_columna)
         with mock.patch.object(frame._musica, "abrir_ventana") as musica, \
                 mock.patch.object(menu_obs, "abrir_obs") as obs, \
                 mock.patch.object(comando_interaccion, "abrir") as interaccion, \
                 mock.patch.object(frame, "_abrir_descargas") as descargas, \
                 mock.patch.object(gui_menu, "_abrir_ia") as ia, \
                 mock.patch.object(frame, "_on_preferencias") as preferencias, \
-                mock.patch.object(menu_de_columna, "abrir") as abrir_menu:
+                mock.patch.object(menu_de_columna, "abrir") as abrir_menu, \
+                mock.patch.object(buscar_ventana, "abrir") as buscar:
             for rotulo in botones:
                 self._pulsar(botones[rotulo])
+        buscar.assert_called_once_with(frame)
         musica.assert_called_once_with()
         obs.assert_called_once_with(frame)
         interaccion.assert_called_once_with(frame)
@@ -471,7 +491,7 @@ class TestRielTabYAncho(RielBase):
     def test_p2_enter_y_espacio_siguen_abriendo_como_hoy(self):
         frame = self._ventana()
         r = frame._riel
-        boton = r.botones[0]
+        boton = r.botones[1]
         with mock.patch.object(frame._musica, "abrir_ventana") as abrir:
             self._pulsar(boton)
         abrir.assert_called_once_with()
@@ -562,7 +582,7 @@ class TestRielTabYAncho(RielBase):
             wx.Yield()
             self.assertEqual(
                 [b.GetLabel() for b in r.botones],
-                ["Música", "OBS", "Interacción", "Descargas",
+                ["Buscar", "Música", "OBS", "Interacción", "Descargas",
                  "Inteligencia artificial", "Preferencias", "Menú"])
             self.assertGreater(r.ancho_visible(), frame.FromDIP(56))
             for boton in r.botones:
@@ -789,7 +809,7 @@ class TestRielIconosVivos(RielBase):
 
     def test_p1_gesto_de_320_y_el_siguiente_foco_corta_el_anterior(self):
         frame, r, vivos = self._vivo()
-        b0, b1 = r.botones[0], r.botones[1]
+        b0, b1 = r.botones[1], r.botones[2]
         b0.SetFocus()
         wx.Yield()
         self.assertTrue(self._corriendo(vivos))
@@ -810,7 +830,7 @@ class TestRielIconosVivos(RielBase):
 
     def test_p1_entrar_con_el_mouse_hace_el_gesto(self):
         frame, r, vivos = self._vivo()
-        boton = r.botones[0]
+        boton = r.botones[1]
         evento = wx.MouseEvent(wx.wxEVT_ENTER_WINDOW)
         evento.SetEventObject(boton)
         boton.GetEventHandler().ProcessEvent(evento)
@@ -827,16 +847,16 @@ class TestRielIconosVivos(RielBase):
                                side_effect=lambda: SimpleNamespace(**estado)):
             frame._actualizar_sb()
             self.assertTrue(self._corriendo(vivos))
-            self.assertIn(r.botones[0], vivos._sostenidos)
+            self.assertIn(r.botones[1], vivos._sostenidos)
             self.reloj[0] += 0.600
             vivos._al_cuadro()
             self.assertEqual((0.0, -2.0, 0.0, 1.0),
-                             r.botones[0]._pose_icono)
+                             r.botones[1]._pose_icono)
             estado["pausado"] = True
             frame._actualizar_sb()
             self.reloj[0] += 0.160
             vivos._al_cuadro()
-            self.assertEqual(iconos_vivos.REPOSO, r.botones[0]._pose_icono)
+            self.assertEqual(iconos_vivos.REPOSO, r.botones[1]._pose_icono)
             self.assertFalse(self._corriendo(vivos))
 
     def test_p2_obs_se_mueve_al_transmitir_o_grabar_y_para_al_terminar(self):
@@ -854,7 +874,7 @@ class TestRielIconosVivos(RielBase):
             with self.subTest(outputs=outputs):
                 estado["outputs"] = outputs
                 frame._actualizar_sb()
-                self.assertEqual(espera, r.botones[1] in vivos._sostenidos)
+                self.assertEqual(espera, r.botones[2] in vivos._sostenidos)
                 if espera:
                     self.assertTrue(self._corriendo(vivos))
                     self.reloj[0] += 0.100
@@ -862,7 +882,7 @@ class TestRielIconosVivos(RielBase):
         frame._actualizar_sb()
         self.reloj[0] += 0.160
         vivos._al_cuadro()
-        self.assertEqual(iconos_vivos.REPOSO, r.botones[1]._pose_icono)
+        self.assertEqual(iconos_vivos.REPOSO, r.botones[2]._pose_icono)
         self.assertFalse(self._corriendo(vivos))
 
     def test_p2_descargas_se_mueve_solo_mientras_descarga(self):
@@ -871,16 +891,16 @@ class TestRielIconosVivos(RielBase):
         manejador = SimpleNamespace(lista=lambda: [item])
         with mock.patch.object(descargas, "_gestor_unico", manejador):
             frame._actualizar_sb()
-            self.assertIn(r.botones[3], vivos._sostenidos)
+            self.assertIn(r.botones[4], vivos._sostenidos)
             self.reloj[0] += 0.500
             vivos._al_cuadro()
             self.assertEqual((0.0, 3.0, 0.0, 1.0),
-                             r.botones[3]._pose_icono)
+                             r.botones[4]._pose_icono)
             item.estado = "completado"
             frame._actualizar_sb()
             self.reloj[0] += 0.160
             vivos._al_cuadro()
-            self.assertEqual(iconos_vivos.REPOSO, r.botones[3]._pose_icono)
+            self.assertEqual(iconos_vivos.REPOSO, r.botones[4]._pose_icono)
             self.assertFalse(self._corriendo(vivos))
 
     def test_p3_sin_nada_en_movimiento_no_hay_reloj(self):
@@ -953,18 +973,19 @@ class TestRielIconosVivos(RielBase):
         refrescos = [mock.patch.object(b, "RefreshRect") for b in botones]
         iniciados = [parche.start() for parche in refrescos]
         try:
-            vivos.gesto(botones[0])
+            vivos.gesto(botones[1])
             self.reloj[0] += 0.040
             vivos._al_cuadro()
-            self.assertEqual(1, iniciados[0].call_count)
-            for otro in iniciados[1:]:
-                otro.assert_not_called()
-            margen = botones[0].FromDIP(iconos_vivos.MARGEN_PX)
-            rect = piel_riel.rect_icono(botones[0])
+            self.assertEqual(1, iniciados[1].call_count)
+            for indice, otro in enumerate(iniciados):
+                if indice != 1:
+                    otro.assert_not_called()
+            margen = botones[1].FromDIP(iconos_vivos.MARGEN_PX)
+            rect = piel_riel.rect_icono(botones[1])
             esperado = wx.Rect(rect.x - margen, rect.y - margen,
                                rect.width + 2 * margen,
                                rect.height + 2 * margen)
-            self.assertEqual(esperado, iniciados[0].call_args.args[0])
+            self.assertEqual(esperado, iniciados[1].call_args.args[0])
         finally:
             for parche in refrescos:
                 parche.stop()
@@ -1036,7 +1057,7 @@ class TestRielIconosVivos(RielBase):
 
     def test_p5_el_icono_se_dibuja_desde_un_mapa_al_doble(self):
         frame, r, vivos = self._vivo()
-        boton = r.botones[0]
+        boton = r.botones[1]
         lado = boton.FromDIP(22)
         mapa = iconos_riel.icono_doble("music-notes", _T.rail_dim, lado)
         self.assertEqual((lado * 2, lado * 2),

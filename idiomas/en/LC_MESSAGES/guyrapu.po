@@ -2720,8 +2720,9 @@ msgid "Solo en la lista"
 msgstr "List only"
 
 #. Traductores: familia de los sonidos de algo que se apaga o se detiene.
+#. Traductores: estado de una casilla de menú apagada.
 #: guyrapu/core/avisos_tiktok.py guyrapu/core/eventos_sonido.py
-#: guyrapu/ui/fila_restream.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/fila_restream.py
 msgid "Desactivado"
 msgstr "Off"
 
@@ -2782,7 +2783,7 @@ msgstr "TikTok"
 
 #. Traductores: familia de los sonidos de la inteligencia artificial.
 #: guyrapu/core/categorias_preferencias.py guyrapu/core/eventos_sonido.py
-#: guyrapu/ui/riel.py
+#: guyrapu/ui/riel_secciones.py
 msgid "Inteligencia artificial"
 msgstr "Artificial intelligence"
 
@@ -2790,7 +2791,7 @@ msgstr "Artificial intelligence"
 msgid "Aplicaciones de IA"
 msgstr "AI applications"
 
-#: guyrapu/core/categorias_preferencias.py guyrapu/ui/riel.py
+#: guyrapu/core/categorias_preferencias.py guyrapu/ui/riel_secciones.py
 msgid "OBS"
 msgstr "OBS"
 
@@ -2809,13 +2810,13 @@ msgstr "Player"
 #. Traductores: título del diálogo que confirma el borrado; una sola palabra.
 #: guyrapu/core/categorias_preferencias.py guyrapu/core/eventos_sonido.py
 #: guyrapu/ui/musica_ventana.py guyrapu/ui/musica_ventana_acciones.py
-#: guyrapu/ui/riel.py guyrapu/youtube/emision_opciones.py
+#: guyrapu/ui/riel_secciones.py guyrapu/youtube/emision_opciones.py
 msgid "Música"
 msgstr "Music"
 
 #. Traductores: familia de los sonidos de las descargas.
 #: guyrapu/core/categorias_preferencias.py guyrapu/core/eventos_sonido.py
-#: guyrapu/ui/gui_descargas.py guyrapu/ui/riel.py
+#: guyrapu/ui/gui_descargas.py guyrapu/ui/riel_secciones.py
 msgid "Descargas"
 msgstr "Downloads"
 
@@ -2845,7 +2846,8 @@ msgid "En curso"
 msgstr "In progress"
 
 #. Traductores: familia de los sonidos de algo que se enciende o vuelve.
-#: guyrapu/core/eventos_sonido.py
+#. Traductores: estado de una casilla de menú encendida.
+#: guyrapu/core/eventos_sonido.py guyrapu/ui/busqueda_comandos.py
 msgid "Activado"
 msgstr "On"
 
@@ -3708,6 +3710,11 @@ msgstr "Send message to the chat"
 #: guyrapu/core/registro_atajos.py guyrapu/ui/chat_buscar.py
 msgid "Buscar en el chat"
 msgstr "Search chat"
+
+#. Traductores: título del panel para buscar en toda la aplicación.
+#: guyrapu/core/registro_atajos.py guyrapu/ui/buscar_ventana.py
+msgid "Buscar en Guyrapu"
+msgstr "Search Guyrapu"
 
 #. Traductores: título de la ventana con la participación del chat.
 #: guyrapu/core/registro_atajos.py guyrapu/ui/chat_participacion.py
@@ -11429,7 +11436,7 @@ msgstr "Sort by"
 msgid "1 resultado más"
 msgstr "1 more result"
 
-#: guyrapu/ui/buscador_tandas.py
+#: guyrapu/ui/buscador_tandas.py guyrapu/ui/buscar_dibujo.py
 msgid "1 resultado"
 msgstr "1 result"
 
@@ -11450,6 +11457,22 @@ msgstr "There are no results yet"
 #: guyrapu/ui/buscador_tandas.py guyrapu/ui/descargas_buscador.py
 msgid "Mostrar &más"
 msgstr "Show &more"
+
+#: guyrapu/ui/buscar_dibujo.py
+#, python-brace-format
+msgid "{n} resultados"
+msgstr "{n} results"
+
+#: guyrapu/ui/buscar_dibujo.py
+#, python-brace-format
+msgid "No hay nada con «{texto}»"
+msgstr "No matches for «{texto}»"
+
+#. Traductores: posición en la lista; {fila} es el resultado y {n} de {total}.
+#: guyrapu/ui/buscar_dibujo.py
+#, python-brace-format
+msgid "{fila}, {n} de {total}"
+msgstr "{fila}, {n} of {total}"
 
 #. Traductores: aviso de la búsqueda al teclear; {texto} es lo escrito sin
 #. coincidencia.
@@ -11664,7 +11687,8 @@ msgstr "&Search chat:"
 msgid "&Resultados:"
 msgstr "&Results:"
 
-#: guyrapu/ui/chat_buscar.py guyrapu/ui/preferencias_buscar.py
+#: guyrapu/ui/buscar_ventana.py guyrapu/ui/chat_buscar.py
+#: guyrapu/ui/preferencias_buscar.py
 msgid "Resultados"
 msgstr "Results"
 
@@ -15049,7 +15073,8 @@ msgid "&Desconectar"
 msgstr "&Disconnect"
 
 #. Traductores: nombre accesible del botón para conectar.
-#: guyrapu/ui/gui.py guyrapu/ui/gui_construccion.py guyrapu/ui/gui_historial.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui.py
+#: guyrapu/ui/gui_construccion.py guyrapu/ui/gui_historial.py
 #: guyrapu/ui/gui_menu.py guyrapu/ui/restream_pagina_cuenta.py
 msgid "&Conectar"
 msgstr "&Connect"
@@ -15876,7 +15901,7 @@ msgstr "Copy live stream lin&k"
 msgid "&Historial de directos…"
 msgstr "&Live stream history…"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui_menu.py
 msgid "&Archivo"
 msgstr "&File"
 
@@ -15925,6 +15950,10 @@ msgid "Silenciar s&onidos"
 msgstr "Mute so&unds"
 
 #: guyrapu/ui/gui_menu.py
+msgid "&Buscar en Guyrapu…"
+msgstr "&Search Guyrapu…"
+
+#: guyrapu/ui/gui_menu.py
 msgid "Administrador de &descargas…"
 msgstr "Download &manager…"
 
@@ -15932,11 +15961,11 @@ msgstr "Download &manager…"
 msgid "&Actualizar yt-dlp…"
 msgstr "&Update yt-dlp…"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui_menu.py
 msgid "&Preferencias…"
 msgstr "&Preferences…"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui_menu.py
 msgid "&Herramientas"
 msgstr "&Tools"
 
@@ -15968,11 +15997,11 @@ msgstr "Raise voice pitc&h"
 msgid "Bajar &tono de la voz"
 msgstr "Lower voice pi&tch"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui_menu.py
 msgid "&Administrar voces…"
 msgstr "Mana&ge voices…"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui_menu.py
 msgid "Vo&z"
 msgstr "V&oice"
 
@@ -16100,7 +16129,7 @@ msgstr "&Quick AI question"
 msgid "&Ver"
 msgstr "&View"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui_menu.py
 msgid "&Elegir música…"
 msgstr "&Choose music…"
 
@@ -16152,7 +16181,7 @@ msgstr "Sh&uffle"
 msgid "Cambiar &repetición"
 msgstr "Change &repeat"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui_menu.py
 msgid "&Música"
 msgstr "&Music"
 
@@ -16224,9 +16253,50 @@ msgstr ""
 msgid "El micrófono recibe sonido."
 msgstr "The microphone is receiving sound."
 
+#. Traductores: lugar de las opciones de Preferencias en la búsqueda.
+#: guyrapu/ui/buscar_dibujo.py guyrapu/ui/busqueda_comandos.py
 #: guyrapu/ui/gui_preferencias.py guyrapu/ui/riel.py
 msgid "Preferencias"
 msgstr "Preferences"
+
+#: guyrapu/ui/buscar_ventana.py guyrapu/ui/riel_secciones.py
+msgid "Buscar"
+msgstr "Search"
+
+#. Traductores: títulos de la lista cuando no hay texto escrito.
+#: guyrapu/ui/buscar_ventana.py
+msgid "Usado hace poco"
+msgstr "Recently used"
+
+#: guyrapu/ui/buscar_ventana.py
+msgid "Para empezar"
+msgstr "To get started"
+
+#. Traductores: ayuda bajo la frase sin resultados.
+#: guyrapu/ui/buscar_ventana.py
+msgid "Prueba con otra palabra, como voz, música o grabar."
+msgstr "Try another word, such as voice, music or record."
+
+#. Traductores: estado de un comando que no se puede usar ahora.
+#: guyrapu/ui/buscar_dibujo.py
+msgid "No disponible ahora"
+msgstr "Not available now"
+
+#: guyrapu/ui/buscar_ventana.py
+msgid "Intro: ejecutar"
+msgstr "Enter: run"
+
+#: guyrapu/ui/buscar_ventana.py
+msgid "Intro: abrir en Preferencias"
+msgstr "Enter: open Preferences"
+
+#: guyrapu/ui/buscar_ventana.py
+msgid "Supr: quitar"
+msgstr "Delete: remove"
+
+#: guyrapu/ui/buscar_ventana.py
+msgid "Esc: cerrar"
+msgstr "Esc: close"
 
 #: guyrapu/ui/gui_preferencias.py
 msgid "Categorías de preferencias"
@@ -17307,7 +17377,7 @@ msgstr "Styles"
 msgid "Palabras bloqueadas"
 msgstr "Blocked words"
 
-#: guyrapu/ui/interaccion_ventana.py guyrapu/ui/riel.py
+#: guyrapu/ui/interaccion_ventana.py guyrapu/ui/riel_secciones.py
 msgid "Interacción"
 msgstr "Interaction"
 
@@ -17945,7 +18015,7 @@ msgstr "Show &buttons on screen"
 msgid "&Reproductor"
 msgstr "&Player"
 
-#: guyrapu/ui/menu_transmision.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/menu_transmision.py
 msgid "Transm&itir en directo…"
 msgstr "Broadcast l&ive…"
 
@@ -17957,7 +18027,7 @@ msgstr "Restr&eam…"
 msgid "&Grabar también al transmitir"
 msgstr "&Record while broadcasting"
 
-#: guyrapu/ui/menu_transmision.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/menu_transmision.py
 msgid "&Transmisión"
 msgstr "&Broadcast"
 
@@ -22214,7 +22284,7 @@ msgstr "&New playlist…"
 msgid "Reproducción"
 msgstr "Playback"
 
-#: guyrapu/ui/gui_regiones.py guyrapu/ui/riel.py
+#: guyrapu/ui/gui_regiones.py guyrapu/ui/riel_secciones.py
 msgid "Secciones"
 msgstr "Sections"
 

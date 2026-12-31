@@ -200,6 +200,8 @@ def _fallo(w, pieza, exc) -> None:
 
 def medir_campo(w) -> None:
     """Prepara un cuadro de texto y le encarga el marco a su padre."""
+    if getattr(w, "_piel_propia", False):
+        return
     try:
         _poner_colores_de_campo(w)
         char_antes = w.GetCharHeight()

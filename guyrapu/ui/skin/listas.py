@@ -68,6 +68,8 @@ def permitir_barra_horizontal(w, permitir) -> None:
 
 def medir_lista(w) -> None:
     """Fija el alto de cada fila de una lista y le encarga el marco al padre."""
+    if getattr(w, "_piel_propia", False):
+        return
     try:
         # La letra va antes: al ponerla, Windows vuelve a calcular la fila.
         if not getattr(w, "_letra_elegida", 0):
@@ -240,6 +242,9 @@ def _pintar_lista(w, dc, gc, tamano, casillas) -> None:
 
 
 def _dibujar_lista(w, casillas) -> None:
+    if getattr(w, "_piel_propia", False):
+        return
+
     def pintar(dc, gc, tamano):
         _pintar_lista(w, dc, gc, tamano, casillas)
     try:

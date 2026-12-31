@@ -58,6 +58,8 @@ def en_riel(control) -> bool:
 
 
 def _pieza(control):
+    if getattr(control, "_piel_propia", False):
+        return None, None
     if en_riel(control):
         if (isinstance(control, wx.Button)
                 and getattr(control, "_icono_riel", None) is not None):

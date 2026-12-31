@@ -20,7 +20,7 @@ from galeria_muestras_interaccion import MUESTRAS as MUESTRAS_CUADROS
 from galeria_muestras_obs import MUESTRAS as MUESTRAS_OBS, sembrar_grabaciones
 from galeria_muestras_pedidos import MUESTRAS as MUESTRAS_PEDIDOS
 from galeria_muestras_restream import MUESTRAS as MUESTRAS_RESTREAM
-import galeria_muestras_mcp, galeria_muestras_varios
+import galeria_muestras_buscar, galeria_muestras_mcp, galeria_muestras_varios
 
 MUESTRAS = []
 SIN_MUESTRA = {}
@@ -387,7 +387,7 @@ MUESTRAS.extend(MUESTRAS_CUADROS)
 MUESTRAS.extend(MUESTRAS_OBS)
 MUESTRAS.extend(MUESTRAS_PEDIDOS)
 MUESTRAS.extend(MUESTRAS_RESTREAM)
-MUESTRAS.extend(galeria_muestras_varios.MUESTRAS)
+MUESTRAS.extend(galeria_muestras_buscar.MUESTRAS + galeria_muestras_varios.MUESTRAS)
 
 # Las bases de las que cuelgan otros cuadros y la ventana que no se puede
 # armar fuera de la app sin tocar guyrapu/. El motivo nunca puede quedar vacío.

@@ -390,6 +390,15 @@ class TestParsearAtajos(unittest.TestCase):
                       dict(ATAJOS_GRUPOS)["Directo y OBS (Alt+Mayús)"])
         self.assertEqual(etiqueta_de_accion("guardar_clip"), "Guardar clip")
 
+    def test_buscar_general_es_atajo_editable_de_ventanas(self):
+        self.assertEqual(ATAJOS_DEFAULTS["buscar_general"], "ctrl+shift+b")
+        self.assertEqual(ATAJOS_AREA["buscar_general"], "ctrl+shift")
+        self.assertIn("buscar_general",
+                      dict(ATAJOS_GRUPOS)["Ventanas (Ctrl+Mayús)"])
+        self.assertNotIn("buscar_general", ATAJOS_FIJOS)
+        self.assertEqual(etiqueta_de_accion("buscar_general"),
+                         "Buscar en Guyrapu")
+
     def test_buscar_chat_es_atajo_editable_del_chat(self):
         self.assertEqual(ATAJOS_DEFAULTS["buscar_chat"], "alt+b")
         self.assertEqual(ATAJOS_AREA["buscar_chat"], "alt")

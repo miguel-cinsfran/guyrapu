@@ -58,6 +58,8 @@ ACCIONES = [
     Accion("pantalla_completa", "ctrl+f", N_("Pantalla completa"), REPRODUCTOR, True, True),
     Accion("enviar_chat", "alt+enter", N_("Enviar mensaje al chat"), CHAT, True, True),
     Accion("buscar_chat", "alt+b", N_("Buscar en el chat"), CHAT, True, True),
+    Accion("buscar_general", "ctrl+shift+b", N_("Buscar en Guyrapu"),
+           VENTANAS, True, True),
     Accion("participacion_chat", "alt+p", N_("Participación en el chat"), CHAT, True, True),
     Accion("abrir_preferencias", "ctrl+shift+p", N_("Abrir Preferencias"), VENTANAS, True, True),
     Accion("abrir_historial", "ctrl+shift+h", N_("Abrir el historial de directos"),

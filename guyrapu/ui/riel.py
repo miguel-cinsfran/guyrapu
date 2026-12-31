@@ -9,8 +9,8 @@ import wx
 from guyrapu.capture import deteccion
 from guyrapu.core.idioma import _
 from guyrapu.ui import (
-    barra_escondida, comando_interaccion, gui_menu, guy_en_la_app,
-    menu_de_columna, menu_obs, riel_estado, riel_foco, riel_voz, tema)
+    barra_escondida, guy_en_la_app, menu_de_columna, riel_estado, riel_foco,
+    riel_secciones, riel_voz, tema)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.guy.boton import BotonGuy
 from guyrapu.ui.skin import iconos_vivos, letra
@@ -25,26 +25,12 @@ ALTO_GUY_MIN = 160
 ALTO_GUY_MAX = 330
 
 
-class _AccesibleSecciones(wx.Accessible):
-    """Anuncia el contenedor de la columna como una barra de herramientas."""
-
-    def GetName(self, childId):
-        return (wx.ACC_OK, _("Secciones"))
-
-    def GetRole(self, childId):
-        return (wx.ACC_OK, wx.ROLE_SYSTEM_TOOLBAR)
-
-
 class _BotonGuy(riel_foco.Enfocable, BotonGuy):
     pass
 
 
 class _BotonRiel(riel_foco.Enfocable, wx.Button):
     pass
-
-
-def _sonar_guy(familia):
-    _snd.reproducir("guy_" + familia)
 
 
 def _transmitiendo(frame):
@@ -85,6 +71,7 @@ class Riel:
         self._voz_texto = None
         self._voz_mostrado = None
         self._guy_app = None
+        self._alto_boton = riel_secciones.ALTO_BOTON
         self._crear_contenedor()
         self.fila_voz = riel_voz.armar(
             frame, self.contenedor, self.poner_al_dia)
@@ -111,7 +98,7 @@ class Riel:
         _pintar(panel, bg=_T.rail)
         panel.SetMinSize((self._d(ANCHO), -1))
         self.contenedor = panel
-        self._accesible = _AccesibleSecciones()
+        self._accesible = riel_secciones.AccesibleSecciones()
         panel.SetAccessible(self._accesible)
 
     def _crear_guy(self):
@@ -163,7 +150,7 @@ class Riel:
     def _sonar_al_tocar(self, familia):
         if self._guy_app is not None and not self._guy_app.opciones.sonidos_al_tocar:
             return
-        _sonar_guy(familia)
+        _snd.reproducir("guy_" + familia)
 
     def _puede_sonar_solo(self):
         return self._guy_app is not None and self._guy_app.puede_sonar_solo()
@@ -197,6 +184,7 @@ class Riel:
         if not visible and menu.HasFocus():
             self.botones[-2].SetFocus()
         menu.Show(visible)
+        self._decidir_alto_botones()
         self.panel_secciones.Layout()
         self._panel.Layout()
         self.ajustar_alto()
@@ -214,20 +202,8 @@ class Riel:
         panel.SetMinSize((self._d(ANCHO), -1))
         self.panel_secciones = panel
         sizer = wx.BoxSizer(wx.VERTICAL)
-        definiciones = (
-            (_("Música"), "music-notes",
-             lambda: self._frame._musica.abrir_ventana()),
-            (_("OBS"), "broadcast",
-             lambda: menu_obs.abrir_obs(self._frame)),
-            (_("Interacción"), "hand-waving",
-             lambda: comando_interaccion.abrir(self._frame)),
-            (_("Descargas"), "download-simple",
-             lambda: self._frame._abrir_descargas()),
-            (_("Inteligencia artificial"), "magic-wand",
-             lambda: gui_menu._abrir_ia(self._frame)),
-        )
         self.botones = []
-        for rotulo, icono, accion in definiciones:
+        for rotulo, icono, accion in riel_secciones.secciones(self._frame):
             boton = self._nuevo_boton(panel, rotulo, icono, accion)
             sizer.Add(boton, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, self._d(8))
             self.botones.append(boton)
@@ -250,6 +226,29 @@ class Riel:
         panel.SetSizer(sizer)
         panel.SetMinSize((self._d(ANCHO), sizer.GetMinSize().height))
 
+    def _decidir_alto_botones(self, alto_panel=None, forzar=False):
+        if alto_panel is None:
+            alto_panel = self._panel.GetClientSize().height
+        if alto_panel <= 0:
+            return
+        cantidad = sum(1 for boton in self.botones if boton.IsShown())
+        d = self._d
+        if self._en_tira:
+            fijos = self.fila_voz.alto + 2 * d(12)
+        else:
+            fijos = (self._alto_textos() + self.fila_voz.alto
+                     + d(ALTO_GUY_MIN) + 2 * d(12))
+        alto = riel_secciones.alto_que_toca(alto_panel, cantidad, fijos)
+        if not forzar and alto == self._alto_boton:
+            return
+        self._alto_boton = alto
+        for boton in self.botones:
+            ancho = max(1, self.ancho_visible() - 2 * d(8)) if self._en_tira else -1
+            boton.SetMinSize((ancho, d(alto)))
+        self.panel_secciones.SetMinSize(
+            (self._d(ANCHO),
+             self.panel_secciones.GetSizer().GetMinSize().height))
+
     def _nuevo_boton(self, panel, rotulo, icono, accion):
         boton = _BotonRiel(panel, label=rotulo, name=rotulo)
         boton._icono_riel = icono
@@ -268,10 +267,11 @@ class Riel:
             boton.SetFocus()
 
     def ajustar_alto(self):
-        if self._en_tira:
-            return
         alto_panel = self._panel.GetClientSize().height
         if alto_panel <= 0:
+            return
+        self._decidir_alto_botones(alto_panel)
+        if self._en_tira:
             return
         secciones = self.panel_secciones.GetSizer().GetMinSize().height
         textos = (self._alto_textos() + self.fila_voz.alto
@@ -309,12 +309,11 @@ class Riel:
         for boton in self.botones:
             boton._riel_estrecho = tira
             if tira:
-                boton.SetMinSize((ancho_boton, self._d(42)))
                 boton.SetToolTip(boton.GetName())
             else:
-                boton.SetMinSize((-1, self._d(42)))
                 boton.UnsetToolTip()
             boton.Refresh(False)
+        self._decidir_alto_botones(forzar=True)
         alto = self.panel_secciones.GetSizer().GetMinSize().height
         self.panel_secciones.SetMinSize((ancho, alto))
         self.fila_voz.aplicar_medidas(tira, ancho)

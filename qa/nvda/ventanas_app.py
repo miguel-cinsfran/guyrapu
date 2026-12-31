@@ -385,6 +385,16 @@ VENTANAS = (
         # El informe trae la hora del momento y el entorno de la PC.
         "valor_variable": ["Informe de Guyrapu:"],
     },
+    {
+        "nombre": "buscar", "menu": "Herramientas > Buscar en Guyrapu…",
+        "titulo": "Buscar en Guyrapu", "primero": "Buscar en Guyrapu",
+        "acciones": [
+            *[{"gesto": letra} for letra in "grab"],
+            {"gesto": "downArrow"}, {"gesto": "downArrow"},
+            {"gesto": "escape", "espera": "Enlace del directo o vídeo",
+             "cierra": True},
+        ],
+    },
     *VENTANAS_ESPERA,
     *VENTANAS_PRINCIPAL,
     *VENTANAS_CIERRE,

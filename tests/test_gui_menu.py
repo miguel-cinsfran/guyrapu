@@ -244,6 +244,8 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&Música", "&Detener música", ANY, "normal"),
             ("&Música", "&Orden aleatorio", ANY, "check"),
             ("&Música", "Cambiar &repetición", ANY, "normal"),
+            ("&Herramientas", "&Buscar en Guyrapu…", ANY, "normal"),
+            ("&Herramientas", "---", None, "sep"),
             ("&Herramientas", "Administrador de &descargas…", ANY, "normal"),
             ("&Herramientas", "&Actualizar yt-dlp…", ANY, "normal"),
             ("&Herramientas", "---", None, "sep"),

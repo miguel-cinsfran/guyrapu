@@ -19,6 +19,7 @@ ABREN_CUADRO = frozenset((
     "Asistente de configuración inicial",
     "Buscar actualizaciones",
     "Buscar en el chat",
+    "Buscar en Guyrapu",
     "Comandos del chat",
     "Descargar este vídeo",
     "Elegir música",
