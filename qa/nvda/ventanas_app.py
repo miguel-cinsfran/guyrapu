@@ -16,7 +16,8 @@ from guyrapu.core.idioma import _
 from guyrapu.downloads.opciones_formato import (
     FORMATOS, etiquetas_de_calidad)
 from qa.nvda import (
-    dobles_aplicaciones_ia, dobles_cierre, ventanas_principal)
+    dobles_aplicaciones_ia, dobles_cierre, ventanas_avisos,
+    ventanas_principal)
 from qa.nvda.ventanas_cierre import VENTANAS as VENTANAS_CIERRE
 from qa.nvda.ventanas_esperas import (PAGINAS as PAGINAS_PREFERENCIAS,
                                       VENTANAS as VENTANAS_ESPERA)
@@ -25,6 +26,7 @@ from guyrapu.ui.busqueda_lista import buscar_prefijo
 
 ventanas_principal.ESTADOS.update(dobles_aplicaciones_ia.ESTADOS)
 ventanas_principal.ESTADOS.update(dobles_cierre.ESTADOS)
+ventanas_principal.ESTADOS.update(ventanas_avisos.ESTADOS)
 
 # Atajos que la app no deja cambiar, en el orden de Tab de su página. El
 # botón lleva el sufijo «(fija)» de preferencias_atajos.
@@ -327,7 +329,7 @@ VENTANAS = (
         "primero": "Reproducir o pausar: Ctrl+P",
         "pagina": "Atajos",
         "paginas": PAGINAS_PREFERENCIAS,
-        "tope": 90,
+        "tope": 110,
         "acciones": [
             {"control": control, "espera": "Este atajo es fijo"}
             for control in ATAJOS_FIJOS
@@ -378,10 +380,7 @@ VENTANAS = (
         # El informe trae la hora del momento y el entorno de la PC.
         "valor_variable": ["Informe de Guyrapu:"],
     },
-    {"nombre": "avisos_recientes", "menu": "Ver > Avisos recientes…",
-     "titulo": "Avisos recientes", "primero": (
-         "No hay avisos. Aquí aparecen los avisos de Guyrapu desde que se "
-         "abrió, para volver a leerlos.")},
+    ventanas_avisos.VENTANA,
     {
         "nombre": "buscar", "menu": "Herramientas > Buscar en Guyrapu…",
         "titulo": "Buscar en Guyrapu", "primero": "Buscar en Guyrapu",

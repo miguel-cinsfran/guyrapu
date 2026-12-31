@@ -944,7 +944,8 @@ class TestVentana(unittest.TestCase):
                          False)
         botones = sum(len(acciones) for _, acciones in cfg.ATAJOS_GRUPOS) + 1
         self.assertEqual(vistos[0]["tope"], atajos["tope"])
-        self.assertGreaterEqual(atajos["tope"], botones)
+        # Además de los atajos, Tab pasa por el pie y la lista de categorías.
+        self.assertGreaterEqual(atajos["tope"], botones + 10)
         self.assertEqual(vistos[1], {})
 
     def test_pasa_la_lista_de_paginas_de_la_entrada_a_conducir(self):
