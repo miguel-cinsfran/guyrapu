@@ -1,0 +1,11 @@
+tecla=tab fase=ida dijo='Resultados lista Conectar, Archivo, Alt+Mayús+C' foco={nombre='Conectar, Archivo, Alt+Mayús+C', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=tab fase=ida dijo='Buscar en Guyrapu edición en blanco' foco={nombre='Buscar en Guyrapu', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Resultados lista Conectar, Archivo, Alt+Mayús+C' foco={nombre='Conectar, Archivo, Alt+Mayús+C', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Buscar en Guyrapu edición en blanco' foco={nombre='Buscar en Guyrapu', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=g fase=accion dijo='g' foco={nombre='Buscar en Guyrapu', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='g', atajo=''}
+tecla=r fase=accion dijo='r' foco={nombre='Buscar en Guyrapu', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='gr', atajo=''}
+tecla=a fase=accion dijo='a' foco={nombre='Buscar en Guyrapu', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='gra', atajo=''}
+tecla=b fase=accion dijo='b' foco={nombre='Buscar en Guyrapu', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='grab', atajo=''}
+tecla=downArrow fase=accion dijo='Resultados lista Iniciar o detener grabación, OBS, Alt+Mayús+G' foco={nombre='Iniciar o detener grabación, OBS, Alt+Mayús+G', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=downArrow fase=accion dijo='Pausar o reanudar grabación, OBS, Alt+Mayús+P' foco={nombre='Pausar o reanudar grabación, OBS, Alt+Mayús+P', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
+tecla=escape fase=accion dijo='Guyrapu 3.0.0 beta 11 Enlace del directo o vídeo edición Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+e'} espera='Enlace del directo o vídeo' oída=True
