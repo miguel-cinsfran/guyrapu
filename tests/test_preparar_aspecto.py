@@ -69,7 +69,7 @@ class TestPrepararAspecto(BasePreparar):
                             self.assertEqual(
                                 (superficie.x,
                                  superficie.x + superficie.width),
-                                (0, panel.GetClientSize().width))
+                                (0, ventana.lbl_frase.GetSize().width))
                             for fila in grupo.filas:
                                 if not fila.dentro:
                                     continue

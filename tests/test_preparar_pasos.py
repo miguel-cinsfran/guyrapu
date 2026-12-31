@@ -207,6 +207,7 @@ class TestVentanaEnPantallaChica(BaseAsistente):
                                      panel.GetWindowStyle())
                             self.assertIsInstance(
                                 panel, wx.ScrolledWindow, datos)
+                            self._comprobar_ancho(ventana, panel)
                             self.assertFalse(
                                 panel.HasScrollbar(wx.VERTICAL),
                                 ("vertical",) + datos)
@@ -216,6 +217,22 @@ class TestVentanaEnPantallaChica(BaseAsistente):
                             self.assertFalse(
                                 panel.GetWindowStyle() & wx.HSCROLL,
                                 ("estilo",) + datos)
+
+    def _comprobar_ancho(self, ventana, panel):
+        """El paso llega hasta el borde de la frase y su texto entra entero."""
+        frase = ventana.lbl_frase.GetSize().width
+        for item in panel.GetSizer().GetChildren()[0].GetSizer().GetChildren():
+            if item.IsSizer():
+                contenido = item.GetSizer()
+                self.assertEqual(contenido.GetSize().width, frase)
+        for hijo in panel.GetChildren():
+            # El rótulo de una fila se dibuja en renglones, a su propio ancho.
+            if (isinstance(hijo, wx.StaticText) and hijo.IsShown()
+                    and hijo.GetSize().width == frase):
+                renglones = hijo.GetLabel().split("\n")
+                largo = max(hijo.GetTextExtent(r).width for r in renglones)
+                self.assertLessEqual(
+                    largo, hijo.GetSize().width, hijo.GetLabel())
 
     def test_el_resumen_desplaza_solo_su_cuadro_de_texto(self):
         self._con_todos_los_pasos()

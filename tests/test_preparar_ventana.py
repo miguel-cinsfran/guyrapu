@@ -451,11 +451,10 @@ class TestPrepararVentana(unittest.TestCase):
         self._siguiente(ventana)
         self._siguiente(ventana)
         wx.Yield()
-        final = ventana.pasos[5]
         self.assertFalse(ventana.btn_omitir.IsShown())
         self.assertEqual(ventana.btn_siguiente.GetLabel(), "&Finalizar")
         self.assertEqual(ventana.btn_siguiente.GetScreenRect().right,
-                         final.panel.GetScreenRect().right)
+                         ventana.lbl_frase.GetScreenRect().right)
 
     def test_p3_guy_guarda_todo_al_marcarla_y_al_tocar_al_desmarcarla(self):
         for guardado, marca, esperado in (

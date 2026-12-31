@@ -8,8 +8,8 @@ import wx
 
 from guyrapu.core import asistente_avance, diagnostico, paths, primera_vez
 from guyrapu.core.idioma import _
-from guyrapu.ui import (formulario, paleta, preparar_pasos, tecla_escape,
-                        tema, texto_partido, usos_de_perfiles)
+from guyrapu.ui import (formulario, paleta, preparar_paso, preparar_pasos,
+                        tecla_escape, tema, texto_partido, usos_de_perfiles)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.guy import estampa
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
@@ -78,20 +78,18 @@ class VentanaPreparar(wx.Dialog):
         self._cuerpo = wx.Panel(self._derecha, name="CuerpoPreparar")
         self._cuerpo_sizer = wx.BoxSizer(wx.VERTICAL)
         self._cuerpo.SetSizer(self._cuerpo_sizer)
-        vs.Add(self._cuerpo, 1, wx.EXPAND | wx.TOP,
-               formulario.CONTROL_A_ETIQUETA)
 
         self.btn_atras = self._boton(_("A&trás"), self._al_atras)
         self.btn_siguiente = self._boton(_("&Siguiente"), self._al_siguiente)
         self.btn_omitir = self._boton(_("&Omitir"), self._al_omitir)
         self.btn_siguiente.SetDefault()
         tema.boton_principal(self.btn_siguiente)
+        pie = wx.BoxSizer(wx.VERTICAL)
         formulario.agregar_pie(
-            vs, [self.btn_atras, self.btn_siguiente, self.btn_omitir])
+            pie, [self.btn_atras, self.btn_siguiente, self.btn_omitir])
 
-        marco = wx.BoxSizer(wx.VERTICAL)
-        marco.Add(vs, 1, wx.EXPAND | wx.ALL, preparar_pasos.MARGEN)
-        self._derecha.SetSizer(marco)
+        self._derecha.SetSizer(preparar_paso.acomodar(
+            vs, self._cuerpo, pie, preparar_pasos.MARGEN))
 
     def _texto(self, texto, fuente, color):
         control = wx.StaticText(self._derecha, label=texto, name=texto)

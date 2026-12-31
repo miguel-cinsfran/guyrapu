@@ -13,6 +13,23 @@ from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 
 
+def acomodar(encabezado, cuerpo, pie, margen):
+    """Las tres partes de la ventana, con la barra del paso en el margen.
+
+    El paso guarda siempre el lugar de su barra: dentro de la columna, sus
+    controles quedarían más angostos que el título y los botones."""
+    barra = min(margen, wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X))
+    centro = wx.BoxSizer(wx.HORIZONTAL)
+    centro.Add(cuerpo, 1, wx.EXPAND)
+    centro.AddSpacer(margen - barra)
+    marco = wx.BoxSizer(wx.VERTICAL)
+    marco.Add(encabezado, 0, wx.EXPAND | wx.LEFT | wx.TOP | wx.RIGHT, margen)
+    marco.AddSpacer(formulario.CONTROL_A_ETIQUETA)
+    marco.Add(centro, 1, wx.EXPAND | wx.LEFT, margen)
+    marco.Add(pie, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, margen)
+    return marco
+
+
 def _mostrar_entero(panel, evento):
     """Baja lo que falta para ver entero el control con el foco."""
     evento.Skip()
