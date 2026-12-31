@@ -10,14 +10,13 @@ ventana es agregar una entrada.
 
 from __future__ import annotations
 
-from guyrapu.ai import ventana_ia
 from guyrapu.core.eventos_sonido import CATALOGO, FAMILIAS, NOMBRES
 from guyrapu.core.idioma import _
 from guyrapu.downloads.opciones_formato import (
     FORMATOS, etiquetas_de_calidad)
 from qa.nvda import (
     dobles_aplicaciones_ia, dobles_cierre, dobles_voces, ventanas_avisos,
-    ventanas_principal)
+    ventanas_ia, ventanas_principal)
 from qa.nvda.ventanas_cierre import VENTANAS as VENTANAS_CIERRE
 from qa.nvda.ventanas_esperas import (PAGINAS as PAGINAS_PREFERENCIAS,
                                       VENTANAS as VENTANAS_ESPERA)
@@ -231,15 +230,7 @@ VENTANAS = (
              "valor": "false"},
         ],
     },
-    {
-        "nombre": "ia",
-        "menu": "Ver > Preguntar a la IA sobre la imagen…",
-        "titulo": _("Preguntar a la IA"),
-        "primero": "Mensaje",
-        "acciones": _menu_de_lista(
-            _(ventana_ia.FILA_GUIA), "Ver mensaje completo…",
-            "Ver mensaje completo…\tIntro"),
-    },
+    ventanas_ia.VENTANA,
     {
         "nombre": "voces",
         "menu": "Voz > Administrar voces…",

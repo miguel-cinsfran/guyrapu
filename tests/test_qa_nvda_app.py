@@ -433,7 +433,6 @@ class TestVentanas(unittest.TestCase):
             + [{"control": "Formato", "gesto": "tab", "espera": calidad}])
 
     def test_historial_abre_su_menu_contextual(self):
-        from guyrapu.ai import ventana_ia
         from guyrapu.core.idioma import _
 
         por_nombre = {entrada["nombre"]: entrada
@@ -458,8 +457,6 @@ class TestVentanas(unittest.TestCase):
                           _("&Conectar").replace("&", ""), f"Conectar\t{intro}"),
             "interaccion": (por_nombre["interaccion"]["primero"],
                             _("A&gregar").replace("&", ""), "Agregar"),
-            "ia": (_(ventana_ia.FILA_GUIA), _("Ver mensaje completo…"),
-                   f"Ver mensaje completo…\t{intro}"),
         }
         for nombre, (vacio, primera, opcion) in casos.items():
             with self.subTest(nombre=nombre):
