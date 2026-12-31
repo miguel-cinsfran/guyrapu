@@ -53,6 +53,7 @@ class PasoUso(Paso):
         nombre_accesible(self.rad_uso, self.rad_uso.GetName())
         self.rad_uso.SetSelection(1 if self.contexto.transmitir else 0)
         self.rad_uso.Bind(wx.EVT_RADIOBOX, self._al_cambiar_uso)
+        self.txt_uso = wx.StaticText(self.panel, label="", name="")
         self.rad_camino = wx.RadioBox(
             self.panel, label="",
             choices=[_(RECOMENDADA), _(PASO)],
@@ -61,7 +62,6 @@ class PasoUso(Paso):
         nombre_accesible(self.rad_camino, self.rad_camino.GetName())
         self.rad_camino.SetSelection(0 if self.contexto.recomendada else 1)
         self.rad_camino.Bind(wx.EVT_RADIOBOX, self._al_cambiar_camino)
-        self.txt_uso = wx.StaticText(self.panel, label="", name="")
         self.txt_camino = wx.StaticText(self.panel, label="", name="")
         self.tarjeta_con_nota(vs, self.rad_uso, self.txt_uso)
         self.tarjeta_con_nota(vs, self.rad_camino, self.txt_camino,

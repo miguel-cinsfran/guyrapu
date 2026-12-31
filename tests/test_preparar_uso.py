@@ -81,6 +81,16 @@ class TestPasoUso(unittest.TestCase):
         self.assertEqual(self.anunciar.call_count, 2)
         self.assertEqual(letras_repetidas(panel), {})
 
+    def test_cada_aclaracion_va_justo_despues_de_su_grupo(self):
+        # NVDA lee como descripción de un grupo el texto que le sigue.
+        self._construir()
+        paso = self.paso
+        hijos = list(paso.rad_uso.GetParent().GetChildren())
+        for grupo, texto in ((paso.rad_uso, paso.txt_uso),
+                             (paso.rad_camino, paso.txt_camino)):
+            with self.subTest(grupo=grupo.GetName()):
+                self.assertIs(hijos[hijos.index(grupo) + 1], texto)
+
     def test_sin_obs_cambia_el_texto_y_anuncia(self):
         panel = self._construir()
         rad = self.paso.rad_uso
