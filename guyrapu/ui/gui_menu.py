@@ -333,6 +333,9 @@ def _construir_menu_ver(frame, mb):
     mi_escena = m.Append(wx.ID_ANY, _("Describir escena de &OBS") + frame._accel("describir_escena"))
     mi_ia = m.Append(wx.ID_ANY, _("Preguntar a la &IA sobre la imagen…") + frame._accel("preguntar_ia"))
     mi_rapida = m.Append(wx.ID_ANY, _("Consul&ta rápida a la IA") + frame._accel("consulta_rapida_ia"))
+    mi_avisos = m.Append(
+        wx.ID_ANY,
+        _("A&visos recientes…") + frame._accel("abrir_avisos_recientes"))
     mb.Append(m, _("&Ver"))
     frame.Bind(wx.EVT_MENU, lambda e: frame._navegar_region(+1), mi_sig)
     frame.Bind(wx.EVT_MENU, lambda e: frame._navegar_region(-1), mi_ant)
@@ -346,6 +349,7 @@ def _construir_menu_ver(frame, mb):
     frame._bind_menu(mi_escena, frame._describir_escena)
     frame._bind_menu(mi_ia, _abrir_ia, frame)
     frame._bind_menu(mi_rapida, _consulta_rapida, frame)
+    frame._bind_menu(mi_avisos, abrir_ventanas.avisos_recientes, frame)
     # De «Ver», solo tiene sentido con conexión la navegación por paneles;
     # «Ir a conexión» y «Anunciar estado» quedan siempre disponibles.
     frame._mi_ver_conexion = [mi_sig, mi_ant, mi_lista, mi_chat, mi_com, mi_rep]

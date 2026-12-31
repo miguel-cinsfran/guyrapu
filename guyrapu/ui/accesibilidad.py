@@ -156,6 +156,16 @@ def recortar_redondeada(ventana, ancho: int, alto: int, radio: int) -> None:
 
 def _mostrar_aviso(texto: str, error: bool = False) -> None:
     try:
+        from guyrapu.core import avisos_recientes
+        avisos_recientes.registrar(texto, error)
+    except Exception as exc:
+        logger.debug("No se pudo guardar el aviso reciente: %s", exc)
+    try:
+        from guyrapu.ui import avisos_ventana
+        avisos_ventana.refrescar()
+    except Exception as exc:
+        logger.debug("No se pudo actualizar Avisos recientes: %s", exc)
+    try:
         from guyrapu.ui import aviso_visible
         aviso_visible.mostrar(texto, error)
     except Exception as exc:

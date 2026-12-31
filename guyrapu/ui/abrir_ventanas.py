@@ -22,3 +22,8 @@ def informe_de_problema(frame):
 def voces(frame):
     from guyrapu.ui import voces_ventana
     voces_ventana.abrir(frame)
+
+
+def avisos_recientes(frame):
+    from guyrapu.ui import avisos_ventana
+    avisos_ventana.abrir(frame)

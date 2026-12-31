@@ -143,6 +143,7 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&Ver", "Describir escena de &OBS", ANY, "normal"),
             ("&Ver", "Preguntar a la &IA sobre la imagen…", ANY, "normal"),
             ("&Ver", "Consul&ta rápida a la IA", ANY, "normal"),
+            ("&Ver", "A&visos recientes…", ANY, "normal"),
             ("&Chat", "&Enviar mensaje al chat del directo",
              ANY, "normal"),
             ("&Chat", "---", None, "sep"),
@@ -1430,6 +1431,23 @@ class TestMenuInformeProblema(unittest.TestCase):
                       if llamada.args[1]
                       is abrir_ventanas.informe_de_problema)
         with mock.patch.object(dialogo_informe_problema, "abrir") as abrir:
+            enlace.args[1](*enlace.args[2:])
+        abrir.assert_called_once_with(frame)
+
+
+class TestMenuAvisosRecientes(unittest.TestCase):
+    """La entrada de Ver abre la ventana y su atajo se muestra."""
+
+    def test_la_entrada_llama_a_abrir_con_el_marco(self):
+        from guyrapu.ui import abrir_ventanas, avisos_ventana
+
+        _, lista, frame = _construir_lista(con_frame=True)
+        self.assertIn(("&Ver", "A&visos recientes…",
+                       gui.wx.ID_ANY, "normal"), lista)
+        enlace = next(
+            llamada for llamada in frame._bind_menu.call_args_list
+            if llamada.args[1] is abrir_ventanas.avisos_recientes)
+        with mock.patch.object(avisos_ventana, "abrir") as abrir:
             enlace.args[1](*enlace.args[2:])
         abrir.assert_called_once_with(frame)
 

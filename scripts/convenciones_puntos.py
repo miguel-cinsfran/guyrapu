@@ -16,6 +16,7 @@ ABREN_CUADRO = frozenset((
     "Actualizar yt-dlp",
     "Administrador de descargas",
     "Administrar voces",
+    "Avisos recientes",
     "Asistente de configuración inicial",
     "Buscar actualizaciones",
     "Buscar en el chat",

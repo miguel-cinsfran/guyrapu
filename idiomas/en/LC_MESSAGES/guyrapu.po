@@ -23523,3 +23523,54 @@ msgstr "Shuffle: on"
 msgid "Orden aleatorio: desactivado"
 msgstr "Shuffle: off"
 
+#: guyrapu/core/registro_atajos.py
+msgid "Abrir Avisos recientes"
+msgstr "Open recent notifications"
+
+#: guyrapu/ui/avisos_ventana.py
+msgid "Aviso copiado"
+msgstr "Notification copied"
+
+#: guyrapu/ui/avisos_ventana.py
+msgid "Error: "
+msgstr "Error: "
+
+#. Traductores: fila de avisos recientes; {texto} es el aviso y {hora} su hora.
+#: guyrapu/ui/avisos_ventana.py
+#, python-brace-format
+msgid "{texto}, {hora}"
+msgstr "{texto}, {hora}"
+
+#: guyrapu/ui/avisos_ventana.py
+msgid "Texto completo"
+msgstr "Full text"
+
+#: guyrapu/ui/avisos_ventana.py
+msgid "Copiar"
+msgstr "Copy"
+
+#: guyrapu/ui/gui_menu.py
+msgid "A&visos recientes…"
+msgstr "Recent noti&fications…"
+
+#: guyrapu/ui/avisos_ventana.py
+msgid "Avisos recientes"
+msgstr "Recent notifications"
+
+#: guyrapu/ui/avisos_ventana.py
+msgid "Texto completo:"
+msgstr "Full text:"
+
+#. Traductores: línea de la lista de avisos recientes cuando está vacía.
+#: guyrapu/ui/avisos_ventana.py
+msgid ""
+"No hay avisos. Aquí aparecen los avisos de Guyrapu desde que se abrió, para"
+" volver a leerlos."
+msgstr ""
+"No notifications. Guyrapu's notifications since it was opened appear here, "
+"so you can read them again."
+
+#: guyrapu/ui/avisos_ventana.py
+msgid "&Copiar"
+msgstr "&Copy"
+

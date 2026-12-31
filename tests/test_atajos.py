@@ -399,6 +399,17 @@ class TestParsearAtajos(unittest.TestCase):
         self.assertEqual(etiqueta_de_accion("buscar_general"),
                          "Buscar en Guyrapu")
 
+    def test_abrir_avisos_recientes_es_atajo_editable_de_ventanas(self):
+        self.assertEqual(ATAJOS_DEFAULTS["abrir_avisos_recientes"],
+                         "ctrl+shift+n")
+        self.assertEqual(ATAJOS_AREA["abrir_avisos_recientes"],
+                         "ctrl+shift")
+        self.assertIn("abrir_avisos_recientes",
+                      dict(ATAJOS_GRUPOS)["Ventanas (Ctrl+Mayús)"])
+        self.assertNotIn("abrir_avisos_recientes", ATAJOS_FIJOS)
+        self.assertEqual(etiqueta_de_accion("abrir_avisos_recientes"),
+                         "Abrir Avisos recientes")
+
     def test_buscar_chat_es_atajo_editable_del_chat(self):
         self.assertEqual(ATAJOS_DEFAULTS["buscar_chat"], "alt+b")
         self.assertEqual(ATAJOS_AREA["buscar_chat"], "alt")
@@ -548,7 +559,9 @@ class TestParsearAtajos(unittest.TestCase):
         from guyrapu.ui import menu_obs
         from guyrapu.ui import menu_reproductor
         from guyrapu.ui import menu_transmision
+        from guyrapu.ui import gui_menu_musica
         fuente = inspect.getsource(gui_menu)
+        fuente += inspect.getsource(gui_menu_musica)
         fuente += inspect.getsource(menu_reproductor)
         fuente += inspect.getsource(menu_transmision)
         fuente += inspect.getsource(menu_obs)
@@ -570,6 +583,7 @@ class TestParsearAtajos(unittest.TestCase):
         self.assertIn("_(ETIQUETAS[accion]) + frame._accel(accion)", fuente)
         self.assertIn('._accel("describir_escena")', fuente)
         self.assertIn('._accel("consulta_rapida_ia")', fuente)
+        self.assertIn('._accel("abrir_avisos_recientes")', fuente)
         self.assertIn('._accel("obs_micro")', fuente)
         self.assertIn('._accel("avisos_sobrecarga")', fuente)
         self.assertIn('._accel("musica_play")', fuente)

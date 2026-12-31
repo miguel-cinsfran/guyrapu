@@ -294,6 +294,9 @@ SIN_ESCENARIO: dict[str, str] = {
     "preferencias_buscar.py": (
         "cuadro de búsqueda de opciones de Preferencias; lo cubren sus "
         "pruebas con wx y la galería."),
+    "avisos_ventana.py": (
+        "ventana de avisos recientes; la cubren sus pruebas con wx y la "
+        "galería."),
     "buscar_ventana.py": (
         "panel de búsqueda general; lo cubren sus pruebas con wx y la "
         "galería."),

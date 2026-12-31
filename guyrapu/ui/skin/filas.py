@@ -83,7 +83,13 @@ def _color_de_tono(tono):
         return _T.member, _T.member_t, _T.member_mark
     if tono == "acento":
         return None, _T.accent, None
+    if tono == "error":
+        return None, _T.red, None
     return None, _T.dim, None
+
+
+def _color_hora(fila):
+    return _T.dim if not fila.tono or fila.tono == "error" else _T.text
 
 
 def _mezclar(a, b, t):
@@ -281,8 +287,7 @@ def pintar(w, dc, gc, tamano, rect, elegida, fila, indice=None) -> None:
         if con_boton:
             fin = boton.limite_texto(w, rect, tamano)
         else:
-            color_hora = _T.text if fila.tono else _T.dim
-            fin = _derecha(w, dc, fila, y, linea, tamano, color_hora)
+            fin = _derecha(w, dc, fila, y, linea, tamano, _color_hora(fila))
         _pintar_compacta(w, dc, gc, fila, w.FromDIP(14), fin, y, linea,
                          tinta, indice)
         if con_boton:
@@ -300,8 +305,7 @@ def pintar(w, dc, gc, tamano, rect, elegida, fila, indice=None) -> None:
     if con_boton:
         fin = boton.limite_texto(w, rect, tamano)
     else:
-        color_hora = _T.text if fila.tono else _T.dim
-        fin = _derecha(w, dc, fila, y, linea, tamano, color_hora)
+        fin = _derecha(w, dc, fila, y, linea, tamano, _color_hora(fila))
     _primera(w, dc, gc, fila, w.FromDIP(14), fin, y, linea, tinta, indice)
     if y_detalle is not None:
         _detalle(w, dc, fila, y_detalle, linea, tamano,

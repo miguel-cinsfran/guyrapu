@@ -188,7 +188,7 @@ class Acomodo:
         else:
             item.SetFlag(wx.ALIGN_CENTER_HORIZONTAL | wx.LEFT |
                          wx.RIGHT | wx.TOP)
-            item.SetBorder(self._d(48))
+            item.SetBorder(self._d(76))
         if self._caja is not None:
             caja = self._vs.GetItem(self._caja)
             if caja is not None:

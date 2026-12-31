@@ -8,6 +8,8 @@ y sin red. Los dobles y el aislamiento de archivos los pone quien llama.
 
 from __future__ import annotations
 
+from unittest import mock
+
 import galeria_muestras_mcp
 
 MUESTRAS = []
@@ -27,33 +29,26 @@ PUNTOS_DE_NOVEDADES = "\n".join((
 ))
 
 
-def _actualizacion(datos):
+def _actualizacion(datos, estado=None, progreso=100, ofrecer=True):
     from guyrapu.ui import gui_actualizacion
 
     cuadro = gui_actualizacion.DialogoActualizacion(
         None, "Hay una versión nueva")
-    cuadro.estado("Hay una versión nueva, la 1.2.3. La instalada es la "
-                  "1.1.0. La descarga pesa 12 MB.")
+    cuadro.estado(estado or "Hay una versión nueva, la 1.2.3. La instalada "
+                  "es la 1.1.0. La descarga pesa 12 MB.")
     cuadro.notas(PUNTOS_DE_NOVEDADES)
-    cuadro.progreso(100)
-    cuadro.ofrecer_accion("&Descargar e instalar", lambda: None)
+    cuadro.progreso(progreso)
+    if ofrecer:
+        cuadro.ofrecer_accion("&Descargar e instalar", lambda: None)
     return cuadro
 
 
 def _actualizacion_bajando(datos):
-    from guyrapu.ui import gui_actualizacion
-
-    cuadro = gui_actualizacion.DialogoActualizacion(
-        None, "Hay una versión nueva")
-    cuadro.estado("Descargando la versión 1.2.3: 42 por ciento.")
-    cuadro.notas(PUNTOS_DE_NOVEDADES)
-    cuadro.progreso(42)
-    return cuadro
+    return _actualizacion(
+        datos, "Descargando la versión 1.2.3: 42 por ciento.", 42, False)
 
 
 def _agregar_captura(datos):
-    from unittest import mock
-
     from guyrapu.ui import ia_agregar_captura as agregar
     from tests.test_ia_agregar_captura import ClienteDoble
 
@@ -70,8 +65,6 @@ def _agregar_captura(datos):
 
 
 def _elegir_destino(datos):
-    from unittest import mock
-
     from guyrapu.restream.perfiles import Perfil
     from guyrapu.ui import gui_elegir_destino as elegir
 
@@ -107,8 +100,6 @@ def _estado(datos):
 
 
 def _informe_problema(datos):
-    from unittest import mock
-
     from guyrapu.ui import dialogo_informe_problema
 
     datos.pila.enter_context(mock.patch.object(
@@ -180,7 +171,6 @@ _registrar("redactar", "DialogoRedactar", "con_datos", _redactar)
 
 def _instalar_obs(datos):
     import wx
-    from unittest import mock
 
     from galeria_muestras_chat import destruir
     from guyrapu.obs import obs_lanzador
@@ -195,8 +185,6 @@ def _instalar_obs(datos):
 
 
 def _dobles_equipo(datos, paso_id=None):
-    from unittest import mock
-
     datos.pila.enter_context(mock.patch(
         "guyrapu.obs.dispositivo_windows.microfono_predeterminado",
         return_value="Micrófono (Realtek High Definition Audio)"))
@@ -241,8 +229,6 @@ def _configuracion_de_muestra(voz):
 def _marco_de_muestra(configuracion):
     from types import SimpleNamespace
 
-    from unittest import mock
-
     from guyrapu.core import atajos
 
     por_defecto = atajos.parsear_atajos({})
@@ -256,8 +242,6 @@ def _marco_de_muestra(configuracion):
 
 
 def _preparar_paso(datos, paso_id, transmitir=None, voz=None, idioma=None):
-    from unittest import mock
-
     from guyrapu.capture import tiktok_sesion
     from guyrapu.ui import preparar_ventana
     from guyrapu.voice import motores
@@ -285,7 +269,9 @@ def _preparar_paso(datos, paso_id, transmitir=None, voz=None, idioma=None):
     datos.pila.enter_context(mock.patch(
         "guyrapu.obs.obs_lanzador.ruta_obs", return_value=""))
     _dobles_equipo(datos, paso_id)
-    if paso_id != "ia":
+    if paso_id == "ia":
+        galeria_muestras_mcp.dobles_mcp(datos)
+    else:
         galeria_muestras_mcp.sin_aplicaciones(datos)
     datos.pila.enter_context(mock.patch(
         "guyrapu.ui.gui_aplicar_preferencias.leer_ajuste",
@@ -300,8 +286,6 @@ def _preparar_paso(datos, paso_id, transmitir=None, voz=None, idioma=None):
 
 
 def _dobles_voz(datos):
-    from unittest import mock
-
     from guyrapu.core import naturales_windows, paquetes_instalacion
     from guyrapu.voice.proveedores import phonon
 
@@ -311,11 +295,6 @@ def _dobles_voz(datos):
         naturales_windows, "listar", return_value=[]))
     datos.pila.enter_context(mock.patch.object(
         phonon, "_admite_avx2", lambda: True))
-
-
-def _preparar_ia(datos, idioma=None):
-    galeria_muestras_mcp.dobles_mcp(datos)
-    return _preparar_paso(datos, "ia", idioma=idioma)
 
 
 _registrar("instalar_obs", "DialogoActualizacion", "pregunta_inicial",
@@ -332,7 +311,8 @@ _registrar("preparar_obs", "VentanaPreparar", "paso_obs",
            lambda datos: _preparar_paso(datos, "obs"))
 _registrar("preparar_equipo", "VentanaPreparar", "paso_equipo",
            lambda datos: _preparar_paso(datos, "equipo"))
-_registrar("preparar_ia", "VentanaPreparar", "paso_ia", _preparar_ia)
+_registrar("preparar_ia", "VentanaPreparar", "paso_ia",
+           lambda datos: _preparar_paso(datos, "ia"))
 _registrar("preparar_uso", "VentanaPreparar", "paso_uso",
            lambda datos: _preparar_paso(datos, "uso"))
 _registrar("preparar_cuentas", "VentanaPreparar", "paso_cuentas",
@@ -341,15 +321,14 @@ _registrar("preparar_final", "VentanaPreparar", "paso_final",
            lambda datos: _preparar_paso(datos, "final"))
 
 
-def _con_aviso(datos, armar, texto, error=False):
+def _con_aviso(datos, nombre, texto, error=False):
     import wx
-    from unittest import mock
 
     import galeria_muestras
     from guyrapu.ui import aviso_visible
     from guyrapu.ui.skin import movimiento
 
-    ventana = armar(datos)
+    ventana = getattr(galeria_muestras, nombre)(datos)
     ventana.ShowWithoutActivating()
     wx.Yield()
     with mock.patch.object(movimiento, "activo", return_value=False):
@@ -358,25 +337,42 @@ def _con_aviso(datos, armar, texto, error=False):
     return ventana
 
 
-def _principal_aviso(datos, texto, error=False):
-    import galeria_muestras
-    return _con_aviso(datos, galeria_muestras._principal, texto, error)
+def _avisos_recientes(datos, registros):
+    from datetime import datetime
+
+    from guyrapu.core import avisos_recientes
+    from guyrapu.ui import avisos_ventana
+
+    avisos_recientes.limpiar()
+    for texto, hora, error in registros:
+        avisos_recientes.registrar(
+            texto, error, ahora=datetime(2026, 12, 31, *hora))
+    return avisos_ventana.VentanaAvisos(None)
 
 
-def _obs_aviso(datos, texto, error=False):
-    import galeria_muestras
-    return _con_aviso(datos, galeria_muestras._obs, texto, error)
-
-
+_registrar("avisos_recientes", "VentanaAvisos", "con_avisos",
+           lambda datos: _avisos_recientes(datos, (
+               ("Transmisión iniciada", (20, 15, 3), False),
+               ("Perfil guardado", (20, 16, 7), False),
+               ("No se pudo activar el chat en el vídeo", (20, 17, 12),
+                False))))
+_registrar("avisos_recientes_error", "VentanaAvisos", "con_error",
+           lambda datos: _avisos_recientes(datos, (
+               ("No se pudo activar el chat en el vídeo", (20, 17, 12), True),
+               ("Transmisión iniciada", (20, 15, 3), False))))
+_registrar("avisos_recientes_vacio", "VentanaAvisos", "vacia",
+           lambda datos: _avisos_recientes(datos, ()))
 _registrar("principal_aviso", "VentanaPrincipal", "con_aviso",
-           lambda datos: _principal_aviso(datos, "Perfil guardado"))
+           lambda datos: _con_aviso(datos, "_principal", "Perfil guardado"))
 _registrar("principal_aviso_error", "VentanaPrincipal", "con_aviso_error",
-           lambda datos: _principal_aviso(
-               datos, "No se pudo activar el chat en el vídeo", True))
+           lambda datos: _con_aviso(
+               datos, "_principal", "No se pudo activar el chat en el vídeo",
+               True))
 _registrar("obs_aviso", "VentanaObs", "con_aviso",
-           lambda datos: _obs_aviso(datos, "OBS volvió a responder."))
+           lambda datos: _con_aviso(
+               datos, "_obs", "OBS volvió a responder."))
 _registrar("obs_aviso_error", "VentanaObs", "con_aviso_error",
-           lambda datos: _obs_aviso(datos, "OBS no responde.", True))
+           lambda datos: _con_aviso(datos, "_obs", "OBS no responde.", True))
 _registrar("preparar_final_con_faltas", "VentanaPreparar",
            "paso_final_con_faltas",
            lambda datos: _preparar_paso(
@@ -386,7 +382,7 @@ _registrar("preparar_lectura_en", "VentanaPreparar", "paso_lectura_en",
 _registrar("preparar_obs_en", "VentanaPreparar", "paso_obs_en",
            lambda datos: _preparar_paso(datos, "obs", idioma="en"))
 _registrar("preparar_ia_en", "VentanaPreparar", "paso_ia_en",
-           lambda datos: _preparar_ia(datos, idioma="en"))
+           lambda datos: _preparar_paso(datos, "ia", idioma="en"))
 _registrar("preparar_final_en", "VentanaPreparar", "paso_final_en",
            lambda datos: _preparar_paso(datos, "final", idioma="en"))
 _registrar("preparar_final_con_faltas_en", "VentanaPreparar",

@@ -8,6 +8,7 @@ Abre ventanas.
 import queue
 import tempfile
 import threading
+import time
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -37,6 +38,12 @@ def _controles(raiz):
         resultado.append(control)
         pendientes.extend(reversed(control.GetChildren()))
     return resultado
+
+
+def _avisos_de(ventana):
+    from guyrapu.ui import aviso_visible
+    return [hijo for hijo in ventana.GetChildren()
+            if isinstance(hijo, aviso_visible.AvisoVisible)]
 
 
 class TestAcomodoPrincipal(unittest.TestCase):
@@ -126,7 +133,7 @@ class TestAcomodoPrincipal(unittest.TestCase):
             centro_bloque, ancho_riel + ancho_contenido / 2, delta=2)
         self.assertEqual(frame._titulo_enlace.GetPosition().x, campo.x)
         self.assertEqual(frame._titulo_enlace.GetPosition().y,
-                         frame.FromDIP(48))
+                         frame.FromDIP(76))
         caja = frame._inicio.caja
         self.assertTrue(caja.IsShown())
         self.assertEqual(caja.GetSize().width, frame.FromDIP(536))
@@ -237,7 +244,7 @@ class TestAcomodoPrincipal(unittest.TestCase):
                 self.assertEqual(frame.btn_conectar.GetLabel(), "&Conectar")
                 campo = rect_visible(frame.txt_url)
                 self.assertEqual(titulo.GetPosition().x, campo.x)
-                self.assertEqual(titulo.GetPosition().y, frame.FromDIP(48))
+                self.assertEqual(titulo.GetPosition().y, frame.FromDIP(76))
                 self.assertEqual(rotulo.GetForegroundColour(), color_rotulo)
                 self.assertEqual(rotulo.GetFont().GetWeight(),
                                  wx.FONTWEIGHT_BOLD)
@@ -376,6 +383,54 @@ class TestAcomodoPrincipal(unittest.TestCase):
         panel.set_botones_visibles(True)
         wx.Yield()
         self.assertEqual(video.GetLabel(), "Mostrar vídeo")
+
+    def test_p6_aviso_en_pantalla_no_tapa_el_titulo_sin_conexion(self):
+        from guyrapu.ui import accesibilidad, aviso_visible
+        from guyrapu.ui.skin import movimiento
+
+        frame = self._ventana()
+        self.addCleanup(setattr, accesibilidad, "_lector",
+                        accesibilidad._lector)
+        self.addCleanup(aviso_visible.ocultar_todo)
+        aviso_visible.ocultar_todo()
+        accesibilidad._lector = None
+        with mock.patch.object(movimiento, "activo", return_value=False):
+            accesibilidad.anunciar("Sin conexión")
+            fin = time.monotonic() + 3.0
+            while not _avisos_de(frame) and time.monotonic() < fin:
+                wx.Yield()
+                time.sleep(0.01)
+            self.assertEqual(len(_avisos_de(frame)), 1)
+            aviso = _avisos_de(frame)[0]
+        self.assertEqual(aviso.GetPosition().y, frame.FromDIP(12))
+        self.assertLessEqual(aviso.GetScreenRect().bottom,
+                             frame._titulo_enlace.GetScreenRect().top)
+
+    def test_p6_el_bloque_sin_conexion_baja_sin_cortarse_al_minimo(self):
+        frame = self._ventana()
+        frame.SetClientSize(frame.GetMinClientSize())
+        wx.Yield()
+        panel = frame._panel_principal
+        caja = panel.GetScreenRect()
+        for control in _controles(panel):
+            if control is panel:
+                continue
+            actual, visible = control, True
+            while actual is not None and actual is not panel:
+                if not actual.IsShown():
+                    visible = False
+                    break
+                actual = actual.GetParent()
+            if not visible:
+                continue
+            rect = control.GetScreenRect()
+            nombre = control.GetName()
+            self.assertGreaterEqual(rect.x, caja.x, nombre)
+            self.assertGreaterEqual(rect.y, caja.y, nombre)
+            self.assertLessEqual(rect.x + rect.width, caja.x + caja.width,
+                                 nombre)
+            self.assertLessEqual(rect.y + rect.height, caja.y + caja.height,
+                                 nombre)
 
     def test_los_dos_alternadores_van_juntos_y_se_apilan_en_angosto(self):
         frame = self._ventana()

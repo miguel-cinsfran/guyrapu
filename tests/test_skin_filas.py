@@ -194,6 +194,44 @@ class TestFilasChat(_Base):
         self.assertFalse(_tiene_color(imagen2, _T.money))
         self.assertFalse(_tiene_color(imagen2, _T.money_mark))
 
+    def test_tono_error_pinta_el_icono_en_rojo_y_conserva_el_contraste(
+            self):
+        def contraste(a, b):
+            def lum(color):
+                return (0.2126 * color.Red() + 0.7152 * color.Green()
+                        + 0.0722 * color.Blue()) / 255.0
+
+            def lineal(valor):
+                return (valor / 12.92 if valor <= 0.03928
+                        else ((valor + 0.055) / 1.055) ** 2.4)
+            return (max(lineal(lum(a)), lineal(lum(b))) + 0.05) / (
+                min(lineal(lum(a)), lineal(lum(b))) + 0.05)
+
+        self.addCleanup(tema.usar_paleta, False)
+        for oscura in (False, True):
+            with self.subTest(oscura=oscura):
+                tema.usar_paleta(oscura)
+                dialogo, _panel, lista = self._dialogo_lista(
+                    ["Error: Falló, 20:15:03"],
+                    lambda indice: Fila(
+                        "Error: Falló", "", "20:15:03", "warning", "error"))
+                self._vestir(dialogo)
+                lista.SetSelection(0)
+                self._vestir(dialogo)
+                imagen = _capturar(lista)
+                alto = _alto_item(lista)
+                self.assertTrue(_tiene_color(
+                    imagen, _T.red, 10,
+                    (0, 0, imagen.GetWidth() // 3, alto)))
+                self.assertTrue(_tiene_color(
+                    imagen, _T.text, 40,
+                    (0, 0, imagen.GetWidth() - 110, alto)))
+                self.assertTrue(_tiene_color(
+                    imagen, _T.dim, 20,
+                    (imagen.GetWidth() - 110, 0,
+                     imagen.GetWidth(), alto)))
+                self.assertGreaterEqual(contraste(_T.red, _T.chosen), 3.0)
+
     def test_p3_miembro_lleva_rosa_y_moderador_acento(self):
         def fila(indice):
             if indice == 0:

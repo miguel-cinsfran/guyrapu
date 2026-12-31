@@ -8,6 +8,8 @@ from __future__ import annotations
 import wx
 import wx.svg  # noqa: F401
 
+from guyrapu.ui.skin import iconos_riel
+
 _TRAZOS = {
     "star": (
         "M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82"
@@ -135,7 +137,8 @@ def icono(nombre, color, lado):
     hexa = color.GetAsString(wx.C2S_HTML_SYNTAX)
     clave = (nombre, hexa, lado)
     if clave not in _HECHOS:
-        svg = _PLANTILLA.format(color=hexa, trazo=_TRAZOS[nombre])
+        trazo = _TRAZOS.get(nombre) or iconos_riel.TRAZOS[nombre]
+        svg = _PLANTILLA.format(color=hexa, trazo=trazo)
         _HECHOS[clave] = wx.BitmapBundle.FromSVG(
             svg.encode("utf-8"), wx.Size(lado, lado)).GetBitmap(
                 wx.Size(lado, lado))

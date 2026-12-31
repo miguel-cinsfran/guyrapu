@@ -116,6 +116,7 @@ _PAGINAS_SIMPLES = {
         "Reproducir audio automáticamente al conectar", "Reproductor"),
     "preferencias_musica": ("Carpeta de música", "Música"),
     "preferencias_descargas": ("Carpeta de descargas", "Descargas"),
+    "preferencias_youtube": ("Clave de API:", "YouTube"),
 }
 
 
@@ -347,18 +348,10 @@ VENTANAS = (
     _pagina("preferencias_filtros"),
     _pagina("preferencias_estado_f2"),
     _pagina("preferencias_conexion"),
-    {
-        "nombre": "preferencias_youtube",
-        "menu": "Herramientas > Preferencias",
-        "titulo": "Preferencias",
-        "primero": "Clave de API:",
-        "pagina": "YouTube",
-        "paginas": PAGINAS_PREFERENCIAS,
-        "acciones": [
-            {"control": "Cerrar sesión (no hay sesión iniciada)",
-             "espera": "No hay sesión iniciada"},
-        ],
-    },
+    _pagina("preferencias_youtube", acciones=[
+        {"control": "Cerrar sesión (no hay sesión iniciada)",
+         "espera": "No hay sesión iniciada"},
+    ]),
     _pagina("preferencias_tiktok", acciones=[
         {"control": "Cerrar sesión (no hay sesión iniciada)",
          "espera": "No hay sesión iniciada"},
@@ -385,6 +378,10 @@ VENTANAS = (
         # El informe trae la hora del momento y el entorno de la PC.
         "valor_variable": ["Informe de Guyrapu:"],
     },
+    {"nombre": "avisos_recientes", "menu": "Ver > Avisos recientes…",
+     "titulo": "Avisos recientes", "primero": (
+         "No hay avisos. Aquí aparecen los avisos de Guyrapu desde que se "
+         "abrió, para volver a leerlos.")},
     {
         "nombre": "buscar", "menu": "Herramientas > Buscar en Guyrapu…",
         "titulo": "Buscar en Guyrapu", "primero": "Buscar en Guyrapu",

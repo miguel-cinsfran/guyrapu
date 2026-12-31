@@ -60,6 +60,8 @@ ACCIONES = [
     Accion("buscar_chat", "alt+b", N_("Buscar en el chat"), CHAT, True, True),
     Accion("buscar_general", "ctrl+shift+b", N_("Buscar en Guyrapu"),
            VENTANAS, True, True),
+    Accion("abrir_avisos_recientes", "ctrl+shift+n",
+           N_("Abrir Avisos recientes"), VENTANAS, True, True),
     Accion("participacion_chat", "alt+p", N_("Participación en el chat"), CHAT, True, True),
     Accion("abrir_preferencias", "ctrl+shift+p", N_("Abrir Preferencias"), VENTANAS, True, True),
     Accion("abrir_historial", "ctrl+shift+h", N_("Abrir el historial de directos"),

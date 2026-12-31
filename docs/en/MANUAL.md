@@ -1,4 +1,4 @@
-<!-- original: es/MANUAL.md c4107a81a1cc8a001d661b36c2df628a1ca24b9e -->
+<!-- original: es/MANUAL.md 2c5e3353af2d6cab0cc23a01f82235fc88c42b27 -->
 # Guyrapu, user manual
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/MANUAL.md).
@@ -43,6 +43,20 @@ runs the selected item or opens the option in *Preferences*. `Esc` closes. With
 the field empty it shows recently used items or the ones to get started;
 `Delete` removes the selected one from recently used. An unavailable command
 says so and does not close the panel.
+
+## Recent notifications
+
+*Recent notifications* shows the latest Guyrapu notifications since the app
+was opened, with their time, newest first. Open it from the *View* menu or
+press `Ctrl+Shift+N`.
+
+1. Select a notification in the list to see its full text.
+2. Press *Copy* or `Ctrl+C` to copy the text.
+
+Copy announces *Notification copied* and does not add that notification to
+the list. Guyrapu remembers up to fifty notifications, even when
+*Show notifications on screen* is not checked. They are not saved to disk and
+are lost when the app closes.
 
 ## Basics
 
@@ -867,6 +881,7 @@ Each family of shortcuts uses its own modifier keys to act without opening menus
 | Shortcut | Action |
 |---|---|
 | `Ctrl+Shift+B` | Search in Guyrapu |
+| `Ctrl+Shift+N` | Recent notifications |
 | `Ctrl+Shift+P` | Preferences |
 | `Ctrl+Shift+A` | Scheduled messages |
 | `Ctrl+Shift+H` | Live stream history |

@@ -52,6 +52,19 @@ siete filas. `Intro` ejecuta el elegido o abre la opción en *Preferencias*.
 iniciales; `Supr` elimina de lo usado el elegido. Un comando no disponible lo
 dice y no cierra el panel.
 
+## Avisos recientes
+
+*Avisos recientes* muestra los últimos avisos de Guyrapu desde que se abrió
+la aplicación, con su hora y el más nuevo primero. Se abre desde el menú
+*Ver* o con `Ctrl+Mayús+N`.
+
+1. Elige un aviso en la lista para ver su texto completo.
+2. Pulsa *Copiar* o `Ctrl+C` para copiar el texto.
+
+Copiar anuncia *Aviso copiado* y no agrega ese aviso a la lista. Guyrapu
+recuerda hasta cincuenta avisos, aunque *Mostrar los avisos en pantalla* esté
+desmarcada. No se guardan en el disco y se pierden al cerrar la aplicación.
+
 ## Conceptos básicos
 
 Todas las listas, cuadros y avisos de Guyrapu funcionan igual. Lo que sigue
@@ -1084,6 +1097,7 @@ abrir menús.
 | Atajo | Acción |
 |---|---|
 | `Ctrl+Mayús+B` | Buscar en Guyrapu |
+| `Ctrl+Mayús+N` | Avisos recientes |
 | `Ctrl+Mayús+P` | Preferencias |
 | `Ctrl+Mayús+A` | Mensajes automáticos |
 | `Ctrl+Mayús+H` | Historial de directos |

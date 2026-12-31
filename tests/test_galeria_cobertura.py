@@ -50,6 +50,7 @@ CLASES_PEDIDAS = {
     "DialogoTexto", "DialogoUsosPerfil", "DisenoEscenaDialog",
     "FiltrosMicrofonoDialog", "FondoCamaraDialog", "MicrofonoObsDialog",
     "TamanoFuenteDialog", "VentanaEspera", "VentanaBuscar",
+    "VentanaAvisos",
 }
 
 

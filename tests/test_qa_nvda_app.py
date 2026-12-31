@@ -93,8 +93,8 @@ class TestVentanas(unittest.TestCase):
              "preferencias_aplicaciones_ia",
              "preferencias_obs", "preferencias_camara",
              "preferencias_reproductor", "preferencias_musica",
-             "preferencias_descargas", "informe_problema",
-             "espera_ia", "espera_elevenlabs", "espera_youtube",
+             "preferencias_descargas", "informe_problema", "avisos_recientes",
+             "buscar", "espera_ia", "espera_elevenlabs", "espera_youtube",
              "preparar", "actualizacion",
              "principal", "principal_youtube", "principal_dos_redes",
              "principal_comentarios_sin_clave", "principal_comentarios",
@@ -115,7 +115,7 @@ class TestVentanas(unittest.TestCase):
             if "menu" in entrada:
                 self.assertTrue(entrada["menu"])
         self.assertEqual(
-            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 59)
+            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 61)
         self.assertEqual(ventanas_app.VENTANAS[0]["titulo"], "Preferencias")
         self.assertEqual(ventanas_app.VENTANAS[0]["primero"], "General")
         self.assertEqual(ventanas_app.VENTANAS[1]["titulo"], "Interacción")

@@ -558,6 +558,14 @@ class TestComportamientos(unittest.TestCase):
             lista.SetSelection(wx.NOT_FOUND)
             self.assertFalse(_tiene_color(_capturar(lista), _T.accent))
 
+    def test_iconos_fila_toma_el_trazo_de_warning_de_iconos_riel(self):
+        from guyrapu.ui.skin import iconos_fila, iconos_riel
+
+        self.assertNotIn("warning", iconos_fila._TRAZOS)
+        self.assertIn("warning", iconos_riel.TRAZOS)
+        mapa = iconos_fila.icono("warning", _T.red, 16)
+        self.assertGreater(mapa.GetWidth(), 0)
+
     def test_p8_alto_contraste_deja_la_tabla_con_filas_como_esta_hoy(self):
         dialogo = wx.Dialog(None, title="Contraste", name="DialogoContraste")
         panel = wx.Panel(dialogo, name="PanelContraste")
