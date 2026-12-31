@@ -18,6 +18,8 @@ from guyrapu.ui import gui
 from guyrapu.ui import gui_construccion
 from guyrapu.ui import gui_menu
 from guyrapu.ui import atajos_captura
+# Guarda los tipos de wx al importarse: tiene que ser antes de reemplazarlos.
+from guyrapu.ui import filas_ajuste  # noqa: F401
 from guyrapu.core import config
 from guyrapu.core import atajos
 from guyrapu.ui.gui_preferencias import _ETIQUETAS_ATAJO, etiqueta_de_accion
