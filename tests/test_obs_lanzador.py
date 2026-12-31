@@ -658,15 +658,16 @@ class CableadoPanelObsTest(unittest.TestCase):
                                       _preferido=lambda: "")
         with mock.patch.object(obs_ventana.wx, "CallAfter",
                                side_effect=lambda f, *a: llamadas_anuncio.append(
-                                   (f, a))) as call_after:
+                                   (f, a))) as call_after, \
+                mock.patch.object(obs_ventana, "anunciar") as anunciar:
             obs_ventana.VentanaObs._cargar_inicial(falso)
         self.assertEqual(orden[:2], ["asegurar", "conectar"])
         self.assertTrue(call_after.called)
         funcion, argumentos = llamadas_anuncio[0]
-        self.assertIs(funcion, obs_ventana.anunciar)
-        self.assertEqual(argumentos,
-                          ("Abriendo OBS en segundo plano, en el área de "
-                           "notificación. Puede tardar hasta un minuto.",))
+        funcion(*argumentos)
+        anunciar.assert_called_once_with(
+            "Abriendo OBS en segundo plano, en el área de "
+            "notificación. Puede tardar hasta un minuto.")
 
 
 class TestPseudoLanzador(unittest.TestCase):
