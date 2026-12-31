@@ -286,7 +286,7 @@ class TestFalloDelPanel(unittest.TestCase):
                 mock.patch.object(obs_ventana, "anunciar") as anunciar:
             obs_ventana.VentanaObs._anunciar_equipo(
                 falso, "sin OBS", error=True)
-        general.mostrar.assert_called_once_with(["sin OBS"])
+        general.mostrar_aviso.assert_called_once_with("sin OBS")
         avisar.assert_called_once_with("sin OBS", "error", error=True)
         anunciar.assert_not_called()
 
@@ -299,7 +299,7 @@ class TestFalloDelPanel(unittest.TestCase):
                 obs_ventana.aviso_importante, "avisar") as avisar, \
                 mock.patch.object(obs_ventana, "anunciar") as anunciar:
             obs_ventana.VentanaObs._anunciar_equipo(falso, "listo")
-        general.mostrar.assert_called_once_with(["listo"])
+        general.mostrar_aviso.assert_called_once_with("listo")
         anunciar.assert_called_once_with("listo")
         avisar.assert_not_called()
 
