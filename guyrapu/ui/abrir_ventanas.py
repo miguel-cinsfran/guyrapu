@@ -32,6 +32,11 @@ def al_usar_voz(frame, motor, voz):
     return _("Voz principal: {nombre}").format(nombre=voz)
 
 
+def buscar(frame):
+    from guyrapu.ui import buscar_ventana
+    buscar_ventana.abrir(frame)
+
+
 def asistente(frame):
     from guyrapu.ui import preparar_ventana
     preparar_ventana.abrir(frame)

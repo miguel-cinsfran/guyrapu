@@ -8,7 +8,7 @@ import wx
 
 from guyrapu.core.idioma import _
 from guyrapu.ui import (
-    buscar_ventana, comando_interaccion, gui_menu, menu_obs)
+    abrir_ventanas, comando_interaccion, gui_menu, menu_obs)
 
 
 class AccesibleSecciones(wx.Accessible):
@@ -35,7 +35,7 @@ def secciones(frame):
     """Rótulo, icono y acción de cada botón de la columna, en su orden."""
     return (
         (_("Buscar"), "magnifying-glass",
-         lambda: buscar_ventana.abrir(frame)),
+         lambda: abrir_ventanas.buscar(frame)),
         (_("Música"), "music-notes",
          lambda: frame._musica.abrir_ventana()),
         (_("OBS"), "broadcast",

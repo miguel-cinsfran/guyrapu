@@ -152,7 +152,6 @@ def _construir_menu_voz(frame, mb):
 
 
 def _construir_menu_herramientas(frame, mb):
-    from guyrapu.ui import buscar_ventana
     m = wx.Menu()
     frame.mi_buscar_general = m.Append(
         wx.ID_ANY, _("&Buscar en Guyrapu…") + frame._accel("buscar_general"))
@@ -165,7 +164,7 @@ def _construir_menu_herramientas(frame, mb):
     m.AppendSeparator()
     mi_pref = m.Append(wx.ID_ANY, _("&Preferencias…") + frame._accel("abrir_preferencias"))
     mb.Append(m, _("&Herramientas"))
-    frame._bind_menu(frame.mi_buscar_general, buscar_ventana.abrir, frame)
+    frame._bind_menu(frame.mi_buscar_general, abrir_ventanas.buscar, frame)
     frame.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(frame._abrir_descargas), frame.mi_descargas)
     frame.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(frame._on_actualizar_ytdlp, None),
               frame.mi_actualizar_ytdlp)
