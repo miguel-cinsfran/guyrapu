@@ -403,7 +403,7 @@ def escenario_musica(app: Aplicacion, args, res: Resultado):
     app.pedir("callar_pregunta_de_igualar")
     esperados = ("Colecciones", "Buscar en la música", "Mostrar filtros", "Canciones",
                  "Mostrar cola", "Abrir enlace", "Nueva lista", "Más acciones",
-                 "Cerrar", "Canción anterior", "Reproducir o pausar", "Siguiente canción")
+                 "Cerrar", "Reproducir o pausar", "Volumen de la música")
     auditar_dialogo(
         app, res, "Elegir música…", "Música", vueltas_tab=16,
         esperados=esperados, esperados_en_tab=esperados)
