@@ -222,11 +222,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Ajuste:",
+      "etiqueta": "Ajuste de la fuente principal:",
       "rect": [
         16,
         168,
-        49,
+        202,
         24
       ],
       "visible": true,
@@ -241,7 +241,7 @@
         "peso": 400
       },
       "texto_px": [
-        48,
+        201,
         23
       ]
     },
@@ -334,11 +334,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Ajuste:",
+      "etiqueta": "Ajuste de la fuente en la esquina:",
       "rect": [
         0,
         0,
-        49,
+        235,
         24
       ],
       "visible": false,
@@ -353,7 +353,7 @@
         "peso": 400
       },
       "texto_px": [
-        48,
+        234,
         23
       ]
     },
@@ -446,11 +446,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Ajuste:",
+      "etiqueta": "Ajuste de la fuente a la izquierda:",
       "rect": [
         0,
         0,
-        49,
+        234,
         24
       ],
       "visible": false,
@@ -465,7 +465,7 @@
         "peso": 400
       },
       "texto_px": [
-        48,
+        233,
         23
       ]
     },
@@ -558,11 +558,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Ajuste:",
+      "etiqueta": "Ajuste de la fuente a la derecha:",
       "rect": [
         0,
         0,
-        49,
+        227,
         24
       ],
       "visible": false,
@@ -577,7 +577,7 @@
         "peso": 400
       },
       "texto_px": [
-        48,
+        226,
         23
       ]
     },
@@ -670,11 +670,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Ajuste:",
+      "etiqueta": "Ajuste del fondo:",
       "rect": [
         16,
         320,
-        49,
+        120,
         24
       ],
       "visible": true,
@@ -689,7 +689,7 @@
         "peso": 400
       },
       "texto_px": [
-        48,
+        119,
         23
       ]
     },

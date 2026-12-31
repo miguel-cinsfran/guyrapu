@@ -166,7 +166,7 @@
       "padre": -31796,
       "clase": "wxStaticText",
       "nombre": "PieBuscar",
-      "etiqueta": "Intro: ejecutar    Supr: quitar    Esc: cerrar",
+      "etiqueta": "Intro: ejecutar    Supr: eliminar de la lista    Esc: cerrar",
       "rect": [
         20,
         230,
@@ -185,7 +185,7 @@
         "peso": 400
       },
       "texto_px": [
-        260,
+        341,
         20
       ]
     }
