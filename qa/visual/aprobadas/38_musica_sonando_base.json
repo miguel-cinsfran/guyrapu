@@ -5,11 +5,11 @@
   "pagina": null,
   "png": "38_musica_sonando_base.png",
   "tamano": [
-    860,
+    960,
     700
   ],
   "cliente": [
-    844,
+    944,
     661
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        860,
+        960,
         700
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        844,
+        944,
         661
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         311,
         19,
-        511,
+        611,
         22
       ],
       "visible": true,
@@ -282,7 +282,7 @@
       "rect": [
         244,
         130,
-        584,
+        684,
         145
       ],
       "visible": true,
@@ -338,7 +338,7 @@
       "rect": [
         16,
         343,
-        812,
+        912,
         166
       ],
       "visible": true,
@@ -504,7 +504,7 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        757,
+        857,
         525,
         75,
         36
@@ -534,7 +534,7 @@
       "rect": [
         0,
         573,
-        844,
+        944,
         88
       ],
       "visible": true,
@@ -562,7 +562,7 @@
       "rect": [
         80,
         590,
-        430,
+        294,
         28
       ],
       "visible": true,
@@ -590,7 +590,7 @@
       "rect": [
         80,
         622,
-        430,
+        294,
         21
       ],
       "visible": true,
@@ -613,13 +613,13 @@
       "id": -31971,
       "padre": -31974,
       "clase": "wxButton",
-      "nombre": "Canción anterior",
-      "etiqueta": "Canción anterior",
+      "nombre": "Orden aleatorio: activado",
+      "etiqueta": "Orden aleatorio: activado",
       "rect": [
-        510,
-        597,
-        40,
-        40
+        374,
+        599,
+        36,
+        36
       ],
       "visible": true,
       "habilitado": true,
@@ -641,38 +641,10 @@
       "id": -31970,
       "padre": -31974,
       "clase": "wxButton",
-      "nombre": "Reproducir o pausar",
-      "etiqueta": "Reproducir o pausar",
+      "nombre": "Canción anterior",
+      "etiqueta": "Canción anterior",
       "rect": [
-        558,
-        593,
-        48,
-        48
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 11,
-        "px": 15,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31969,
-      "padre": -31974,
-      "clase": "wxButton",
-      "nombre": "Siguiente canción",
-      "etiqueta": "Siguiente canción",
-      "rect": [
-        614,
+        418,
         597,
         40,
         40
@@ -694,7 +666,147 @@
       ]
     },
     {
+      "id": -31969,
+      "padre": -31974,
+      "clase": "wxButton",
+      "nombre": "Reproducir o pausar",
+      "etiqueta": "Reproducir o pausar",
+      "rect": [
+        466,
+        593,
+        48,
+        48
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
       "id": -31968,
+      "padre": -31974,
+      "clase": "wxButton",
+      "nombre": "Siguiente canción",
+      "etiqueta": "Siguiente canción",
+      "rect": [
+        522,
+        597,
+        40,
+        40
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31967,
+      "padre": -31974,
+      "clase": "wxButton",
+      "nombre": "Repetir: esta canción",
+      "etiqueta": "Repetir: esta canción",
+      "rect": [
+        570,
+        599,
+        36,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31966,
+      "padre": -31974,
+      "clase": "wxPanel",
+      "nombre": "BandaVolumen",
+      "etiqueta": "BandaVolumen",
+      "rect": [
+        622,
+        602,
+        132,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#0A3634",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31965,
+      "padre": -31966,
+      "clase": "wxSlider",
+      "nombre": "Volumen de la música",
+      "etiqueta": "",
+      "rect": [
+        650,
+        602,
+        104,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#000000",
+      "bg": "#0A3634",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31964,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -722,7 +834,7 @@
       ]
     },
     {
-      "id": -31967,
+      "id": -31963,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
@@ -750,7 +862,7 @@
       ]
     },
     {
-      "id": -31966,
+      "id": -31962,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",

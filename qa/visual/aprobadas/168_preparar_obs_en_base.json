@@ -1,0 +1,782 @@
+{
+  "muestra": "preparar_obs_en",
+  "clase": "VentanaPreparar",
+  "variante": "paso_obs_en",
+  "pagina": null,
+  "png": "168_preparar_obs_en_base.png",
+  "tamano": [
+    776,
+    559
+  ],
+  "cliente": [
+    760,
+    520
+  ],
+  "tamano_minimo": [
+    -1,
+    -1
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31994,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "VentanaPreparar",
+      "etiqueta": "Step 7 of 9, OBS and profiles. Initial setup wizard",
+      "rect": [
+        0,
+        0,
+        776,
+        559
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        296,
+        19
+      ]
+    },
+    {
+      "id": -31993,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "PanelPreparar",
+      "etiqueta": "PanelPreparar",
+      "rect": [
+        0,
+        0,
+        760,
+        520
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        85,
+        19
+      ]
+    },
+    {
+      "id": -31992,
+      "padre": -31993,
+      "clase": "wxPanel",
+      "nombre": "",
+      "etiqueta": "",
+      "rect": [
+        0,
+        0,
+        236,
+        520
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": -31993,
+      "clase": "wxPanel",
+      "nombre": "PanelDerechaPreparar",
+      "etiqueta": "PanelDerechaPreparar",
+      "rect": [
+        236,
+        0,
+        524,
+        520
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        135,
+        19
+      ]
+    },
+    {
+      "id": -31990,
+      "padre": -31991,
+      "clase": "wxStaticText",
+      "nombre": "Step 7 of 9",
+      "etiqueta": "Step 7 of 9",
+      "rect": [
+        260,
+        24,
+        476,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#51625F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        76,
+        23
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31991,
+      "clase": "wxStaticText",
+      "nombre": "Prepare OBS to broadcast",
+      "etiqueta": "Prepare OBS to broadcast",
+      "rect": [
+        260,
+        52,
+        476,
+        29
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 15,
+        "px": 20,
+        "peso": 700
+      },
+      "texto_px": [
+        246,
+        28
+      ]
+    },
+    {
+      "id": -31988,
+      "padre": -31991,
+      "clase": "wxStaticText",
+      "nombre": "OBS is the free application that sends the video. Guyrapu handles it for you. A profile stores the shape and quality of the video.",
+      "etiqueta": "OBS is the free application that sends the video. Guyrapu handles it\nfor you. A profile stores the shape and quality of the video.",
+      "rect": [
+        260,
+        85,
+        476,
+        47
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        473,
+        46
+      ]
+    },
+    {
+      "id": -31987,
+      "padre": -31991,
+      "clase": "wxPanel",
+      "nombre": "CuerpoPreparar",
+      "etiqueta": "CuerpoPreparar",
+      "rect": [
+        260,
+        144,
+        493,
+        300
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        97,
+        19
+      ]
+    },
+    {
+      "id": -31983,
+      "padre": -31987,
+      "clase": "wxScrolledWindow",
+      "nombre": "PasoUso",
+      "etiqueta": "PasoUso",
+      "rect": [
+        260,
+        144,
+        493,
+        162
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        53,
+        19
+      ]
+    },
+    {
+      "id": -31982,
+      "padre": -31983,
+      "clase": "wxRadioBox",
+      "nombre": "What you use it for",
+      "etiqueta": "",
+      "rect": [
+        276,
+        154,
+        444,
+        68
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#000000",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31981,
+      "padre": -31982,
+      "clase": "wxRadioButton",
+      "nombre": "radioButton",
+      "etiqueta": "Read chat",
+      "rect": [
+        276,
+        154,
+        110,
+        30
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        70,
+        23
+      ]
+    },
+    {
+      "id": -31980,
+      "padre": -31982,
+      "clase": "wxRadioButton",
+      "nombre": "radioButton",
+      "etiqueta": "Read chat and broadcast from this computer",
+      "rect": [
+        276,
+        192,
+        355,
+        30
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        315,
+        23
+      ]
+    },
+    {
+      "id": -31979,
+      "padre": -31983,
+      "clase": "wxStaticText",
+      "nombre": "When you finish, Guyrapu installs OBS.",
+      "etiqueta": "When you finish, Guyrapu installs OBS.",
+      "rect": [
+        260,
+        240,
+        476,
+        24
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        270,
+        23
+      ]
+    },
+    {
+      "id": -31978,
+      "padre": -31983,
+      "clase": "wxRadioBox",
+      "nombre": "How you want to set it up",
+      "etiqueta": "",
+      "rect": [
+        276,
+        326,
+        444,
+        68
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#000000",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31977,
+      "padre": -31978,
+      "clase": "wxRadioButton",
+      "nombre": "radioButton",
+      "etiqueta": "Recommended: Guyrapu chooses for you",
+      "rect": [
+        276,
+        326,
+        332,
+        30
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        292,
+        23
+      ]
+    },
+    {
+      "id": -31976,
+      "padre": -31978,
+      "clase": "wxRadioButton",
+      "nombre": "radioButton",
+      "etiqueta": "Step by step",
+      "rect": [
+        276,
+        364,
+        127,
+        30
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        87,
+        23
+      ]
+    },
+    {
+      "id": -31975,
+      "padre": -31983,
+      "clase": "wxStaticText",
+      "nombre": "You are asked about everything.",
+      "etiqueta": "You are asked about everything.",
+      "rect": [
+        260,
+        412,
+        476,
+        24
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        225,
+        23
+      ]
+    },
+    {
+      "id": -31974,
+      "padre": -31983,
+      "clase": "wxStaticText",
+      "nombre": "How you want to set it up",
+      "etiqueta": "How you want to set it up",
+      "rect": [
+        260,
+        284,
+        476,
+        24
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#0B6E63",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 700
+      },
+      "texto_px": [
+        192,
+        23
+      ]
+    },
+    {
+      "id": -31973,
+      "padre": -31987,
+      "clase": "wxScrolledWindow",
+      "nombre": "PasoObs",
+      "etiqueta": "PasoObs",
+      "rect": [
+        260,
+        144,
+        493,
+        300
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        54,
+        19
+      ]
+    },
+    {
+      "id": -31972,
+      "padre": -31973,
+      "clase": "wxStaticText",
+      "nombre": "OBS is not installed. When you finish, Guyrapu downloads and installs it. The download is 185 MB.",
+      "etiqueta": "OBS is not installed. When you finish, Guyrapu downloads and\ninstalls it. The download is 185 MB.",
+      "rect": [
+        260,
+        144,
+        476,
+        47
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        433,
+        46
+      ]
+    },
+    {
+      "id": -31971,
+      "padre": -31973,
+      "clase": "wxCheckBox",
+      "nombre": "Broadcast horizontally (YouTube)",
+      "etiqueta": "Broadcast horizontally (YouTube)",
+      "rect": [
+        276,
+        216,
+        444,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        233,
+        23
+      ]
+    },
+    {
+      "id": -31970,
+      "padre": -31973,
+      "clase": "wxCheckBox",
+      "nombre": "Broadcast vertically (TikTok)",
+      "etiqueta": "Broadcast vertically (TikTok)",
+      "rect": [
+        276,
+        272,
+        444,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        198,
+        23
+      ]
+    },
+    {
+      "id": -31969,
+      "padre": -31973,
+      "clase": "wxCheckBox",
+      "nombre": "Record",
+      "etiqueta": "Record",
+      "rect": [
+        276,
+        328,
+        444,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        51,
+        23
+      ]
+    },
+    {
+      "id": -31968,
+      "padre": -31973,
+      "clase": "wxCheckBox",
+      "nombre": "Test each profile with the computer",
+      "etiqueta": "Test each profile with the computer",
+      "rect": [
+        276,
+        384,
+        444,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        252,
+        23
+      ]
+    },
+    {
+      "id": -31986,
+      "padre": -31991,
+      "clase": "wxButton",
+      "nombre": "Back",
+      "etiqueta": "Back",
+      "rect": [
+        432,
+        460,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        34,
+        21
+      ]
+    },
+    {
+      "id": -31985,
+      "padre": -31991,
+      "clase": "wxButton",
+      "nombre": "Next",
+      "etiqueta": "Next",
+      "rect": [
+        536,
+        460,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        33,
+        21
+      ]
+    },
+    {
+      "id": -31984,
+      "padre": -31991,
+      "clase": "wxButton",
+      "nombre": "Skip",
+      "etiqueta": "Skip",
+      "rect": [
+        640,
+        460,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        31,
+        21
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}

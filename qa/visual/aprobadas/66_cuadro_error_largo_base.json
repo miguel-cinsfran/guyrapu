@@ -1,0 +1,166 @@
+{
+  "muestra": "cuadro_error_largo",
+  "clase": "CuadroMensaje",
+  "variante": "error_largo",
+  "pagina": null,
+  "png": "66_cuadro_error_largo_base.png",
+  "tamano": [
+    724,
+    377
+  ],
+  "cliente": [
+    708,
+    338
+  ],
+  "tamano_minimo": [
+    -1,
+    -1
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31994,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "CuadroMensaje",
+      "etiqueta": "Error de transmisión",
+      "rect": [
+        0,
+        0,
+        724,
+        377
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        124,
+        19
+      ]
+    },
+    {
+      "id": -31993,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "PanelCuadroMensaje",
+      "etiqueta": "PanelCuadroMensaje",
+      "rect": [
+        0,
+        0,
+        708,
+        338
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        129,
+        19
+      ]
+    },
+    {
+      "id": -31992,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "No se pudo iniciar la transmisión porque OBS no respondió.",
+      "rect": [
+        84,
+        24,
+        600,
+        29
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 15,
+        "px": 20,
+        "peso": 700
+      },
+      "texto_px": [
+        562,
+        28
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Comprueba que OBS esté abierto y que el servidor de OBS esté activo.\nComprueba que OBS esté abierto y que el servidor de OBS esté activo.\nComprueba que OBS esté abierto y que el servidor de OBS esté activo.\nComprueba que OBS esté abierto y que el servidor de OBS esté activo.\nComprueba que OBS esté abierto y que el servidor de OBS esté activo.\nComprueba que OBS esté abierto y que el servidor de OBS esté activo.\nComprueba que OBS esté abierto y que el servidor de OBS esté activo.\nComprueba que OBS esté abierto y que el servidor de OBS esté activo.",
+      "rect": [
+        84,
+        61,
+        600,
+        193
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 13,
+        "px": 17,
+        "peso": 400
+      },
+      "texto_px": [
+        532,
+        192
+      ]
+    },
+    {
+      "id": 5100,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Aceptar",
+      "etiqueta": "Aceptar",
+      "rect": [
+        588,
+        278,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        55,
+        21
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}

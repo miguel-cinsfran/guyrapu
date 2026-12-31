@@ -13,8 +13,8 @@
     639
   ],
   "tamano_minimo": [
-    620,
-    -1
+    799,
+    678
   ],
   "pantalla": [
     1360,
@@ -417,12 +417,12 @@
       "id": -31980,
       "padre": -31983,
       "clase": "wxButton",
-      "nombre": "Cambiar escena",
-      "etiqueta": "Cambiar escena",
+      "nombre": "Cambiar escena (sin conexión con OBS)",
+      "etiqueta": "Cambiar escena (sin conexión con OBS)",
       "rect": [
         28,
         315,
-        140,
+        141,
         36
       ],
       "visible": true,
@@ -445,12 +445,12 @@
       "id": -31979,
       "padre": -31983,
       "clase": "wxButton",
-      "nombre": "Agregar escena…",
-      "etiqueta": "Agregar escena…",
+      "nombre": "Agregar escena… (sin conexión con OBS)",
+      "etiqueta": "Agregar escena… (sin conexión con OBS)",
       "rect": [
-        176,
+        177,
         315,
-        149,
+        150,
         36
       ],
       "visible": true,
@@ -557,12 +557,12 @@
       "id": -31975,
       "padre": -31978,
       "clase": "wxButton",
-      "nombre": "Aplicar diseño…",
-      "etiqueta": "Aplicar diseño…",
+      "nombre": "Aplicar diseño… (sin conexión con OBS)",
+      "etiqueta": "Aplicar diseño… (sin conexión con OBS)",
       "rect": [
         28,
         527,
-        143,
+        144,
         36
       ],
       "visible": true,
@@ -585,12 +585,12 @@
       "id": -31974,
       "padre": -31978,
       "clase": "wxButton",
-      "nombre": "Guardar disposición…",
-      "etiqueta": "Guardar disposición…",
+      "nombre": "Guardar disposición… (sin conexión con OBS)",
+      "etiqueta": "Guardar disposición… (sin conexión con OBS)",
       "rect": [
-        179,
+        180,
         527,
-        185,
+        186,
         36
       ],
       "visible": true,
@@ -616,7 +616,7 @@
       "nombre": "Agregar fuente…",
       "etiqueta": "Agregar fuente…",
       "rect": [
-        372,
+        374,
         527,
         145,
         36
@@ -641,12 +641,12 @@
       "id": -31972,
       "padre": -31978,
       "clase": "wxButton",
-      "nombre": "Deshacer todos los cambios",
-      "etiqueta": "Deshacer todos los cambios",
+      "nombre": "Deshacer todos los cambios (sin conexión con OBS)",
+      "etiqueta": "Deshacer todos los cambios (sin conexión con OBS)",
       "rect": [
-        525,
         527,
-        230,
+        527,
+        228,
         36
       ],
       "visible": true,
@@ -753,8 +753,8 @@
       "id": -31968,
       "padre": -31971,
       "clase": "wxCheckBox",
-      "nombre": "Silenciar",
-      "etiqueta": "Silenciar",
+      "nombre": "Silenciar (sin conexión con OBS)",
+      "etiqueta": "Silenciar (sin conexión con OBS)",
       "rect": [
         28,
         530,
@@ -809,12 +809,12 @@
       "id": -31966,
       "padre": -31971,
       "clase": "wxButton",
-      "nombre": "Probar nivel",
-      "etiqueta": "Probar nivel",
+      "nombre": "Probar nivel (sin conexión con OBS)",
+      "etiqueta": "Probar nivel (sin conexión con OBS)",
       "rect": [
         304,
         527,
-        114,
+        115,
         36
       ],
       "visible": false,
@@ -837,12 +837,12 @@
       "id": -31965,
       "padre": -31971,
       "clase": "wxButton",
-      "nombre": "Filtros…",
-      "etiqueta": "Filtros…",
+      "nombre": "Filtros… (sin conexión con OBS)",
+      "etiqueta": "Filtros… (sin conexión con OBS)",
       "rect": [
-        426,
+        427,
         527,
-        86,
+        87,
         36
       ],
       "visible": false,
@@ -865,10 +865,10 @@
       "id": -31964,
       "padre": -31971,
       "clase": "wxCheckBox",
-      "nombre": "Escuchar",
-      "etiqueta": "Escuchar",
+      "nombre": "Escuchar (sin conexión con OBS)",
+      "etiqueta": "Escuchar (sin conexión con OBS)",
       "rect": [
-        520,
+        522,
         530,
         105,
         30
@@ -921,12 +921,12 @@
       "id": -31962,
       "padre": -31963,
       "clase": "wxButton",
-      "nombre": "Iniciar grabación",
-      "etiqueta": "Iniciar grabación",
+      "nombre": "Iniciar grabación (sin conexión con OBS)",
+      "etiqueta": "Iniciar grabación (sin conexión con OBS)",
       "rect": [
         28,
         147,
-        150,
+        151,
         36
       ],
       "visible": false,
@@ -949,12 +949,12 @@
       "id": -31961,
       "padre": -31963,
       "clase": "wxButton",
-      "nombre": "Pausar grabación",
-      "etiqueta": "Pausar grabación",
+      "nombre": "Pausar grabación (sin conexión con OBS)",
+      "etiqueta": "Pausar grabación (sin conexión con OBS)",
       "rect": [
-        186,
+        187,
         147,
-        151,
+        152,
         36
       ],
       "visible": false,
@@ -1095,7 +1095,7 @@
         32,
         151,
         719,
-        312
+        356
       ],
       "visible": false,
       "habilitado": true,
@@ -1117,12 +1117,12 @@
       "id": -31955,
       "padre": -31957,
       "clase": "wxButton",
-      "nombre": "Usar este perfil",
-      "etiqueta": "Usar este perfil",
+      "nombre": "Usar este perfil (sin conexión con OBS)",
+      "etiqueta": "Usar este perfil (sin conexión con OBS)",
       "rect": [
         28,
-        475,
-        158,
+        519,
+        138,
         36
       ],
       "visible": false,
@@ -1145,12 +1145,12 @@
       "id": -31954,
       "padre": -31957,
       "clase": "wxButton",
-      "nombre": "Usar para…",
-      "etiqueta": "Usar para…",
+      "nombre": "Editar ajustes… (sin conexión con OBS)",
+      "etiqueta": "Editar ajustes… (sin conexión con OBS)",
       "rect": [
-        194,
-        475,
-        158,
+        174,
+        519,
+        139,
         36
       ],
       "visible": false,
@@ -1165,7 +1165,7 @@
         "peso": 700
       },
       "texto_px": [
-        80,
+        111,
         21
       ]
     },
@@ -1173,12 +1173,12 @@
       "id": -31953,
       "padre": -31957,
       "clase": "wxButton",
-      "nombre": "Nuevo…",
-      "etiqueta": "Nuevo…",
+      "nombre": "Nuevo… (sin conexión con OBS)",
+      "etiqueta": "Nuevo… (sin conexión con OBS)",
       "rect": [
-        360,
-        475,
-        158,
+        321,
+        519,
+        85,
         36
       ],
       "visible": false,
@@ -1201,12 +1201,12 @@
       "id": -31952,
       "padre": -31957,
       "clase": "wxButton",
-      "nombre": "Duplicar…",
-      "etiqueta": "Duplicar…",
+      "nombre": "Más acciones",
+      "etiqueta": "Más acciones",
       "rect": [
-        526,
-        475,
-        158,
+        414,
+        519,
+        140,
         36
       ],
       "visible": false,
@@ -1221,20 +1221,20 @@
         "peso": 700
       },
       "texto_px": [
-        72,
+        97,
         21
       ]
     },
     {
-      "id": -31951,
+      "id": -31948,
       "padre": -31957,
       "clase": "wxButton",
-      "nombre": "Eliminar perfil",
-      "etiqueta": "Eliminar perfil",
+      "nombre": "Eliminar perfil (sin conexión con OBS)",
+      "etiqueta": "Eliminar perfil (sin conexión con OBS)",
       "rect": [
-        28,
+        578,
         519,
-        158,
+        131,
         36
       ],
       "visible": false,
@@ -1254,63 +1254,7 @@
       ]
     },
     {
-      "id": -31950,
-      "padre": -31957,
-      "clase": "wxButton",
-      "nombre": "Editar ajustes…",
-      "etiqueta": "Editar ajustes…",
-      "rect": [
-        194,
-        519,
-        158,
-        36
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 11,
-        "px": 15,
-        "peso": 700
-      },
-      "texto_px": [
-        111,
-        21
-      ]
-    },
-    {
-      "id": -31949,
-      "padre": -31957,
-      "clase": "wxButton",
-      "nombre": "Preparar perfiles…",
-      "etiqueta": "Preparar perfiles…",
-      "rect": [
-        360,
-        519,
-        158,
-        36
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 11,
-        "px": 15,
-        "peso": 700
-      },
-      "texto_px": [
-        131,
-        21
-      ]
-    },
-    {
-      "id": -31948,
+      "id": -31947,
       "padre": -31988,
       "clase": "wxPanel",
       "nombre": "PaginaGeneral",
@@ -1338,8 +1282,8 @@
       ]
     },
     {
-      "id": -31947,
-      "padre": -31948,
+      "id": -31946,
+      "padre": -31947,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Estado:",
@@ -1366,8 +1310,8 @@
       ]
     },
     {
-      "id": -31946,
-      "padre": -31948,
+      "id": -31945,
+      "padre": -31947,
       "clase": "wxTextCtrl",
       "nombre": "Estado",
       "etiqueta": "",
@@ -1394,15 +1338,15 @@
       ]
     },
     {
-      "id": -31945,
-      "padre": -31948,
+      "id": -31944,
+      "padre": -31947,
       "clase": "wxButton",
-      "nombre": "Actualizar estado",
-      "etiqueta": "Actualizar estado",
+      "nombre": "Conectar",
+      "etiqueta": "Conectar",
       "rect": [
         28,
         527,
-        153,
+        92,
         36
       ],
       "visible": false,
@@ -1417,18 +1361,18 @@
         "peso": 700
       },
       "texto_px": [
-        126,
+        64,
         21
       ]
     },
     {
-      "id": -31944,
-      "padre": -31948,
+      "id": -31943,
+      "padre": -31947,
       "clase": "wxButton",
       "nombre": "Mostrar OBS",
       "etiqueta": "Mostrar OBS",
       "rect": [
-        189,
+        128,
         527,
         118,
         36
@@ -1450,13 +1394,13 @@
       ]
     },
     {
-      "id": -31943,
-      "padre": -31948,
+      "id": -31942,
+      "padre": -31947,
       "clase": "wxButton",
       "nombre": "Cerrar OBS",
       "etiqueta": "Cerrar OBS",
       "rect": [
-        315,
+        254,
         527,
         106,
         36
@@ -1478,13 +1422,13 @@
       ]
     },
     {
-      "id": -31942,
-      "padre": -31948,
+      "id": -31941,
+      "padre": -31947,
       "clase": "wxButton",
       "nombre": "Probar equipo…",
       "etiqueta": "Probar equipo…",
       "rect": [
-        445,
+        384,
         527,
         140,
         36
@@ -1506,13 +1450,13 @@
       ]
     },
     {
-      "id": -31941,
-      "padre": -31948,
+      "id": -31940,
+      "padre": -31947,
       "clase": "wxButton",
       "nombre": "Probar conexión…",
       "etiqueta": "Probar conexión…",
       "rect": [
-        593,
+        532,
         527,
         156,
         36
