@@ -108,12 +108,10 @@ _DIBUJOS = {
 }
 
 
-def icono(nombre, color: wx.Colour, fondo: wx.Colour, lado: int = 18) -> wx.Bitmap:
-    """Devuelve un wx.Bitmap del icono `nombre` dibujado en `color` sobre `fondo`."""
-    bmp = wx.Bitmap(lado, lado, 24)
+def icono(nombre, color: wx.Colour, lado: int = 18) -> wx.Bitmap:
+    """Devuelve el icono `nombre` dibujado en `color` sobre fondo transparente."""
+    bmp = wx.Bitmap.FromRGBA(lado, lado, 0, 0, 0, 0)
     dc = wx.MemoryDC(bmp)
-    dc.SetBackground(wx.Brush(fondo))
-    dc.Clear()
     gc = wx.GraphicsContext.Create(dc)
     gc.SetBrush(wx.Brush(color))
     gc.SetPen(wx.Pen(color, max(2, round(lado * 0.11))))

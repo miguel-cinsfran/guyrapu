@@ -90,7 +90,7 @@ class TestBotonMotivo(unittest.TestCase):
         sin_icono = self._boton()
         con_icono = self._boton()
         con_icono.SetBitmap(iconos.icono(
-            "play", wx.Colour("white"), wx.Colour("black")))
+            "play", wx.Colour("white")))
         boton_motivo.poner(sin_icono, self.base, "")
         boton_motivo.poner(con_icono, self.base, "")
         ancho_sin = sin_icono.GetMinSize().width

@@ -597,25 +597,25 @@ class ReproductorPanel(wx.Panel):
         nombre_accesible(self._video, _("Vídeo. Ctrl+F abre la pantalla completa."))
 
         # Transporte con iconos (nombre accesible + tooltip).
-        self._ic_play  = iconos.icono("play", _T.text, _T.btn)
-        self._ic_pause = iconos.icono("pause", _T.text, _T.btn)
-        self._ic_mute  = iconos.icono("mute", _T.text, _T.btn)
-        self._ic_sound = iconos.icono("sound", _T.text, _T.btn)
+        self._ic_play  = iconos.icono("play", _T.text)
+        self._ic_pause = iconos.icono("pause", _T.text)
+        self._ic_mute  = iconos.icono("mute", _T.text)
+        self._ic_sound = iconos.icono("sound", _T.text)
         # Sin mnemónicos «&» en estos botones: chocaban entre sí (dos con la misma
         # letra) y el lector los leía como «alt+letra». El control va por los
         # atajos Ctrl+… y por Tab+Espacio.
         # Traductores: botones del reproductor.
         self.btn_play  = self._btn_icono(self._ic_play, _("Reproducir"), _("Reproducir o pausar"))
-        self.btn_retro = self._btn_icono(iconos.icono("retro", _T.text, _T.btn),
+        self.btn_retro = self._btn_icono(iconos.icono("retro", _T.text),
                                          _("Retroceder 1 min"), _("Retroceder 1 minuto"))
-        self.btn_avanz = self._btn_icono(iconos.icono("avanz", _T.text, _T.btn),
+        self.btn_avanz = self._btn_icono(iconos.icono("avanz", _T.text),
                                          _("Avanzar 1 min"), _("Avanzar 1 minuto"))
         # Traductores: botón para detener.
-        self.btn_stop  = self._btn_icono(iconos.icono("stop", _T.text, _T.btn),
+        self.btn_stop  = self._btn_icono(iconos.icono("stop", _T.text),
                                          _("Detener"), _("Detener"))
         self.btn_mute  = self._btn_icono(self._ic_sound, _("Silenciar audio"),
                                          _("Silenciar o activar audio"))
-        self.btn_fs    = self._btn_icono(iconos.icono("fullscreen", _T.text, _T.btn),
+        self.btn_fs    = self._btn_icono(iconos.icono("fullscreen", _T.text),
                                          _("Pantalla completa"), _("Pantalla completa"))
 
         # Traductores: etiqueta del deslizador de posición.
