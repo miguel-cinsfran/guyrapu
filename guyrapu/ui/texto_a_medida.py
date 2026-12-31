@@ -116,11 +116,8 @@ def _alto_visible(control, lineas: int, minimo: int, dy: int) -> int:
 
 def _lineas_en(control, texto: str, ancho: int) -> int:
     dc = wx.ClientDC(control)
-    try:
-        dc.SetFont(control.GetFont())
-        return renglones(texto, ancho, lambda t: dc.GetTextExtent(t).width)
-    finally:
-        del dc
+    dc.SetFont(control.GetFont())
+    return renglones(texto, ancho, lambda t: dc.GetTextExtent(t).width)
 
 
 def _medir_tramos(control, texto, ancho, tramos, minimo, maximo):
@@ -129,17 +126,14 @@ def _medir_tramos(control, texto, ancho, tramos, minimo, maximo):
         return None
     medidas = []
     dc = wx.ClientDC(control)
-    try:
-        for trozo, fuente in pares:
-            dc.SetFont(fuente)
-            alto = dc.GetCharHeight()
-            if alto <= 0:
-                continue
-            lineas = renglones(
-                trozo, ancho, lambda t: dc.GetTextExtent(t).width)
-            medidas.append((lineas, alto))
-    finally:
-        del dc
+    for trozo, fuente in pares:
+        dc.SetFont(fuente)
+        alto = dc.GetCharHeight()
+        if alto <= 0:
+            continue
+        lineas = renglones(
+            trozo, ancho, lambda t: dc.GetTextExtent(t).width)
+        medidas.append((lineas, alto))
     if not medidas:
         return None
     restante = maximo
