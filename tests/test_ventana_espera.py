@@ -265,6 +265,80 @@ class TestVentanaEspera(unittest.TestCase):
         sonar.assert_not_called()
 
 
+class TestUsarVozEnLaEspera(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+
+    def _cuadro(self, al_usar=None):
+        cuadro = VentanaEspera(
+            None, _(TITULO), "Empezando.", threading.Event(),
+            al_usar=al_usar)
+        self.addCleanup(destruir, cuadro)
+        cuadro.Show()
+        wx.Yield()
+        return cuadro
+
+    def _pulsar(self, boton):
+        evento = wx.CommandEvent(wx.EVT_BUTTON.typeId, boton.GetId())
+        evento.SetEventObject(boton)
+        boton.GetEventHandler().ProcessEvent(evento)
+        wx.Yield()
+
+    def test_bien_ofrece_usar_enfoca_ese_boton_y_tab_llega_a_cerrar(self):
+        usado = mock.Mock()
+        cuadro = self._cuadro(al_usar=usado)
+        cuadro.terminar("Instalación completada: Piper A.", listo=True)
+        wx.Yield()
+        boton = cuadro._btn_usar
+        self.assertTrue(boton.IsShown())
+        self.assertEqual(boton.GetLabel(), _("&Usar esta voz"))
+        self.assertEqual(boton.GetName(), _("Usar esta voz"))
+        self.assertEqual(cuadro._btn.GetLabel(), _("&Cerrar"))
+        self.assertIs(wx.Window.FindFocus(), boton)
+        hijos = cuadro._panel.GetChildren()
+        self.assertLess(hijos.index(boton), hijos.index(cuadro._btn))
+        self.assertEqual(cuadro._btn.GetId(), wx.ID_CANCEL)
+        with mock.patch.object(cuadro, "EndModal") as cerrar:
+            self._pulsar(boton)
+        usado.assert_not_called()
+        self.assertTrue(cuadro._uso_pedido)
+        cerrar.assert_called_once_with(wx.ID_OK)
+
+    def test_cerrar_sin_usar_no_la_usa(self):
+        usado = mock.Mock()
+        cuadro = self._cuadro(al_usar=usado)
+        cuadro.terminar("Instalación completada: Piper A.", listo=True)
+        with mock.patch.object(cuadro, "EndModal") as cerrar:
+            self._pulsar(cuadro._btn)
+        usado.assert_not_called()
+        cerrar.assert_called_once_with(wx.ID_CANCEL)
+
+    def test_con_error_o_cancelada_no_se_ofrece_y_enfoca_cerrar(self):
+        for listo in (False, None):
+            with self.subTest(listo=listo):
+                cuadro = self._cuadro(al_usar=mock.Mock())
+                if listo is None:
+                    cuadro.terminar("No se pudo instalar.",
+                                    error=True, listo=False)
+                else:
+                    cuadro.terminar("Instalación cancelada.", listo=listo)
+                wx.Yield()
+                self.assertFalse(cuadro._btn_usar.IsShown())
+                self.assertEqual(cuadro._btn.GetLabel(), _("&Cerrar"))
+                self.assertIs(wx.Window.FindFocus(), cuadro._btn)
+
+    def test_otra_espera_sigue_con_un_solo_boton_cerrar(self):
+        cuadro = self._cuadro()
+        cuadro.terminar("La prueba terminó.")
+        wx.Yield()
+        botones = [hijo for hijo in cuadro._panel.GetChildren()
+                   if isinstance(hijo, wx.Button) and hijo.IsShown()]
+        self.assertEqual(botones, [cuadro._btn])
+        self.assertIs(cuadro._btn_usar, None)
+        self.assertIs(wx.Window.FindFocus(), cuadro._btn)
+
+
 class TestGeometria(unittest.TestCase):
 
     def setUp(self):

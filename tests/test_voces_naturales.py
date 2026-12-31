@@ -35,11 +35,6 @@ TEXTO_PERMISO = (
 TEXTO_ESPERA_PERMISO = (
     "Las voces están listas para instalarse. Vuelve a Guyrapu para dar el "
     "permiso.")
-TEXTO_USO = (
-    "Para usarlas, elige el motor de voz Windows SAPI 5 en Preferencias, "
-    "Voces.")
-
-
 def _resultado(correcta, frase, motivo):
     return naturales_windows.Resultado(correcta, frase, motivo)
 
@@ -145,7 +140,8 @@ class BaseNaturales(unittest.TestCase):
                        lambda funcion, *args: funcion(*args))
         self._parchear(voces_ventana.voces_disponibles, "idioma_actual",
                        lambda: idioma)
-        dialogo = voces_ventana.VentanaVoces(padre)
+        dialogo = voces_ventana.VentanaVoces(
+            padre, al_usar=lambda _motor, _voz: "")
         self.addCleanup(destruir, dialogo)
         return dialogo
 
@@ -307,7 +303,8 @@ class TestInstalar(BaseNaturales):
         self.assertIn("Descargando las voces naturales: 42 por ciento",
                       espera.estados)
         self.assertIn(TEXTO_PERMISO, espera.estados)
-        self.assertEqual(espera.final, f"{frase} {TEXTO_USO}")
+        self.assertEqual(espera.final, frase)
+        self.assertNotIn("Preferencias", espera.final)
         self.assertFalse(espera.error)
         self.assertEqual(self.sonidos, ["listo"])
         self.assertIs(wx.Window.FindFocus(), dialogo.lista_voces)
@@ -338,7 +335,7 @@ class TestInstalar(BaseNaturales):
         self.assertIn(TEXTO_ESPERA_PERMISO, espera.estados)
         self.assertNotIn(TEXTO_PERMISO, espera.estados)
         self.assertEqual(self.sonidos, ["aviso", "listo"])
-        self.assertEqual(espera.final, f"{frase} {TEXTO_USO}")
+        self.assertEqual(espera.final, frase)
 
     def test_p3_sin_frente_cancelar_termina_cancelado_sin_pedir_permiso(self):
         self._parchear(voces_ventana, "VentanaEspera", EsperaQueCancela)

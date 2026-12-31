@@ -192,7 +192,7 @@ class Oferta:
         voces_instalacion.instalar(
             [entrada], "instalar", self._crear_espera, self._poner_espera,
             self._aviso_porcentaje, self._preparar_paquete, self._terminar,
-            padre=self._ventana, con_uso=False)
+            padre=self._ventana)
         if self._sonido == "listo":
             self._aplicar(_primera_voz(ficha))
         else:

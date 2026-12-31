@@ -73,7 +73,8 @@ class TestListaQueElige(unittest.TestCase):
             voces_ventana._snd, "reproducir", mock.Mock()))
         self.pila.enter_context(mock.patch.object(
             voces_ventana, "anunciar", mock.Mock()))
-        ventana = voces_ventana.VentanaVoces(None)
+        ventana = voces_ventana.VentanaVoces(
+            None, al_usar=lambda _motor, _voz: "")
         self.addCleanup(destruir, ventana)
         return ventana
 

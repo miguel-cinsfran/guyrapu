@@ -4,9 +4,10 @@
 from __future__ import annotations
 import threading
 import wx
-from guyrapu.core import diagnostico, paquetes_instalacion, voces_disponibles
+from guyrapu.core import (diagnostico, lista_voces, paquetes_instalacion,
+                          voces_disponibles)
 from guyrapu.core.idioma import _, ngettext, pgettext
-from guyrapu.ui import confirmar
+from guyrapu.ui import confirmar, usar_voz
 from guyrapu.voice import sound_player as _snd
 logger = diagnostico.obtener_logger(__name__)
 
@@ -64,18 +65,85 @@ def texto_final(cantidad, correctas, fallidos, cancelada, accion, nombre):
     return frase.format(ok=correctas, n=cantidad, nombres=nombres), "error"
 
 
+def elegir_para_accion(entradas, accion, anunciar):
+    """Devuelve las entradas en las que la acción tiene algo que hacer."""
+    paquetes = []
+    for entrada in entradas:
+        nombre = voces_disponibles.nombre(entrada)
+        if accion == "instalar":
+            if entrada.instalado is not None:
+                anunciar(_("{nombre} ya está instalado.").format(nombre=nombre))
+                continue
+            if entrada.catalogo is None:
+                continue
+        else:
+            if entrada.instalado is None:
+                anunciar(_("{nombre} no está instalado.").format(nombre=nombre))
+                continue
+            if (entrada.catalogo is None
+                    or voces_disponibles.estado_codigo(entrada) != "actualizable"):
+                anunciar(_("No hay actualización disponible para {nombre}.").format(
+                    nombre=nombre))
+                continue
+        paquetes.append(entrada)
+    return paquetes
+
+
 def instalar(paquetes, accion, crear_espera, poner_espera, al_progreso,
-             al_preparar, al_terminar, *, padre=None, con_uso=True):
+             al_preparar, al_terminar, *, padre=None):
     """Instala paquetes del catálogo o naturales de Windows, según la ficha."""
     from guyrapu.core import voces_naturales_fichas
     if voces_naturales_fichas.es_natural(paquetes[0]):
         from guyrapu.ui import voces_naturales
         return voces_naturales.instalar(
             padre, paquetes, crear_espera, poner_espera, al_progreso,
-            al_preparar, al_terminar, con_uso=con_uso)
+            al_preparar, al_terminar)
     empezar(paquetes, accion, crear_espera, poner_espera, al_progreso,
             al_preparar, al_terminar)
     return None
+
+
+def empezar_en_ventana(ventana, paquetes, accion):
+    """Instala desde Administrar voces y rehace sus listas al terminar."""
+    if ventana._espera is not None:
+        return
+    ventana._eleccion_tomada = True
+    ventana._ultimo_porcentaje = None
+    ventana._objetivo_espera = usar_voz.objetivo_espera(
+        paquetes, accion, ventana._voz_elegida())
+    try:
+        instalar(
+            paquetes, accion, ventana._crear_espera, ventana._poner_espera,
+            ventana._aviso_porcentaje, ventana._preparar_paquete,
+            ventana._terminar_instalacion, padre=ventana)
+    finally:
+        ventana._objetivo_espera = None
+    if ventana._vivo:
+        ventana._recargar_instalados()
+        ventana._rehacer_filtros()
+        ventana._rehacer()
+
+
+def preparar_uso_espera(ventana, objetivo):
+    """Devuelve lo que marca la espera al pedir usar la voz instalada."""
+    def usar():
+        ventana._uso_pendiente = objetivo
+
+    return usar
+
+
+def aplicar_uso_pendiente(ventana):
+    """Usa la voz que se pidió en la espera, ya con las listas rehechas."""
+    objetivo = getattr(ventana, "_uso_pendiente", None)
+    if objetivo is None:
+        return
+    ventana._uso_pendiente = None
+    identificador, indice = objetivo
+    entrada = next((
+        entrada for entrada in ventana._entradas
+        if voces_disponibles.identificador(entrada) == identificador), None)
+    if entrada is not None:
+        ventana._usar_filas([lista_voces.FilaVoz("", entrada, indice)])
 
 
 def empezar(paquetes, accion, crear_espera, poner_espera, al_progreso,
@@ -139,7 +207,8 @@ def terminar_instalacion(espera, texto, sonido):
     if espera is None:
         return
     try:
-        espera.terminar(texto, error=sonido == "error")
+        espera.terminar(texto, error=sonido == "error",
+                        listo=sonido == "listo")
         if sonido:
             _snd.reproducir(sonido)
     except RuntimeError as error:

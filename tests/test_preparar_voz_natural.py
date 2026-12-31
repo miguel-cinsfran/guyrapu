@@ -72,11 +72,12 @@ def _ficha_natural(nombre="Dalia"):
 class EsperaFalsa:
     instancias = []
 
-    def __init__(self, padre, titulo, texto, parada=None):
+    def __init__(self, padre, titulo, texto, parada=None, al_usar=None):
         self.padre = padre
         self.titulo = titulo
         self.texto = texto
         self.parada = parada
+        self.al_usar = al_usar
         self.estados = []
         self.final = None
         self.error = None
@@ -89,7 +90,7 @@ class EsperaFalsa:
     def estado(self, texto):
         self.estados.append(texto)
 
-    def terminar(self, texto, error=False):
+    def terminar(self, texto, error=False, listo=None):
         self.final = texto
         self.error = error
 

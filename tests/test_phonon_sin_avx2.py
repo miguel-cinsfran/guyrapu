@@ -63,10 +63,11 @@ class HiloInmediato:
 
 
 class _EsperaFalsa:
-    def __init__(self, padre, titulo, texto, parada=None):
+    def __init__(self, padre, titulo, texto, parada=None, al_usar=None):
         self.titulo = titulo
         self.texto = texto
         self.parada = parada
+        self.al_usar = al_usar
 
     def correr(self, trabajo, nombre):
         try:
@@ -84,7 +85,7 @@ class _EsperaFalsa:
     def estado(self, texto):
         pass
 
-    def terminar(self, texto, error=False):
+    def terminar(self, texto, error=False, listo=None):
         pass
 
 
@@ -159,7 +160,8 @@ class BaseVentana(unittest.TestCase):
             voces_ventana.paquetes_instalacion, "instalar", mock.Mock())
         self._parchear(voces_ventana, "VentanaEspera", _EsperaFalsa)
         self._parchear(phonon, "_admite_avx2", lambda: avx2)
-        dialogo = voces_ventana.VentanaVoces(None)
+        dialogo = voces_ventana.VentanaVoces(
+            None, al_usar=lambda _motor, _voz: "")
         self.addCleanup(destruir, dialogo)
         return dialogo
 
@@ -217,8 +219,8 @@ class TestFilaSinAvx2(BaseVentana):
         self.assertEqual(
             [control.GetName() for control in _enfocables(dialogo)], [
                 "Idioma", "Motor de voz", "Buscar voz", "Voces", "Detalles",
-                "Instalar", "Actualizar", "Eliminar", "Vista previa de voz",
-                "Cerrar"])
+                "Usar esta voz", "Instalar", "Actualizar",
+                "Vista previa de voz", "Eliminar", "Cerrar"])
 
 
 class TestInstalarSinAvx2(BaseVentana):

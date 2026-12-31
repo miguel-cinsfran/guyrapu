@@ -8,6 +8,29 @@ arrancar, se use o no.
 
 from __future__ import annotations
 
+from guyrapu.core.idioma import _
+
+
+def al_usar_voz(frame, motor, voz):
+    """Guarda motor y voz como principal y lo aplica en caliente una vez."""
+    from guyrapu.core import config, paths
+    from guyrapu.ui import gui_aplicar_preferencias
+    from guyrapu.voice import motores
+
+    guardado = config.guardar_opciones(paths.config_ini(), [
+        ("voz", "motor", motor), ("voz", "voz", voz)])
+    frame._config["motor"] = motor
+    frame._config["voz"] = voz
+    voces = list(motores.listar_voces(motor))
+    if voces:
+        frame._voces_menu = voces
+        frame._voz_idx = -1
+    gui_aplicar_preferencias.aplicar_cambios(frame, anunciar=False)
+    if not guardado:
+        return (_("Las preferencias se aplicaron, pero no se pudieron guardar "
+                  "en el disco. Se perderán al cerrar la aplicación."), "error")
+    return _("Voz principal: {nombre}").format(nombre=voz)
+
 
 def asistente(frame):
     from guyrapu.ui import preparar_ventana
@@ -21,7 +44,8 @@ def informe_de_problema(frame):
 
 def voces(frame):
     from guyrapu.ui import voces_ventana
-    voces_ventana.abrir(frame)
+    voces_ventana.abrir(
+        frame, al_usar=lambda motor, voz: al_usar_voz(frame, motor, voz))
 
 
 def avisos_recientes(frame):

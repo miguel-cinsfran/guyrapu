@@ -18,11 +18,11 @@ from guyrapu.ui.skin import filas
 
 ANCHO_CLIENTE = 880
 ALTO_CLIENTE = 600
-ANCHO_MINIMO = 760
+ANCHO_MINIMO = 908
 ALTO_MINIMO = 520
-ANCHO_MOTORES = 240
+ANCHO_MOTORES = 236
 ENTRE_COLUMNAS = 24
-HUECO_ELIMINAR = 24
+HUECO_ELIMINAR = 16
 
 
 class BotonReintentar(wx.Button):
@@ -111,21 +111,27 @@ def _crear_botones(ventana):
     """Crea los botones de la voz en su orden y los devuelve en una fila."""
     fila = wx.BoxSizer(wx.HORIZONTAL)
     for clave, etiqueta in (
+            ("usar", _("&Usar esta voz")),
             ("instalar", _("In&stalar")),
             ("actualizar", _("&Actualizar")),
-            ("eliminar", pgettext("paquete de voces", "&Eliminar")),
-            ("previa", _("Vista p&revia de voz"))):
+            ("previa", _("Vista p&revia de voz")),
+            ("eliminar", pgettext("paquete de voces", "&Eliminar"))):
         boton = wx.Button(ventana, label=etiqueta,
                           name=nombre_de_etiqueta(etiqueta))
-        boton.Bind(wx.EVT_BUTTON,
-                   lambda _evento, clave=clave: ventana._voces.ejecutar(clave))
+        if clave == "usar":
+            boton.Bind(wx.EVT_BUTTON, lambda _evento: ventana._usar_voz())
+        else:
+            boton.Bind(
+                wx.EVT_BUTTON,
+                lambda _evento, clave=clave: ventana._voces.ejecutar(clave))
         setattr(ventana, "btn_" + clave, boton)
     tema.boton_principal(ventana.btn_instalar)
     tema.boton_peligro(ventana.btn_eliminar)
-    fila.Add(ventana.btn_instalar, 0, wx.RIGHT, formulario.ENTRE_BOTONES)
-    fila.Add(ventana.btn_actualizar, 0, wx.RIGHT, HUECO_ELIMINAR)
-    fila.Add(ventana.btn_eliminar, 0, wx.RIGHT, HUECO_ELIMINAR)
-    fila.Add(ventana.btn_previa, 0)
+    for clave in ("usar", "instalar", "actualizar"):
+        fila.Add(getattr(ventana, "btn_" + clave), 0, wx.RIGHT,
+                 formulario.ENTRE_BOTONES)
+    fila.Add(ventana.btn_previa, 0, wx.RIGHT, HUECO_ELIMINAR)
+    fila.Add(ventana.btn_eliminar, 0)
     return fila
 
 

@@ -35,9 +35,6 @@ _TEXTO_PERMISO = N_(
 _TEXTO_ESPERA_PERMISO = N_(
     "Las voces están listas para instalarse. Vuelve a Guyrapu para dar el "
     "permiso.")
-_TEXTO_USO = N_(
-    "Para usarlas, elige el motor de voz Windows SAPI 5 en Preferencias, "
-    "Voces.")
 _NOMBRE_AVANCE = N_("las voces naturales")
 _PASO_PERMISO = 0.05
 
@@ -111,21 +108,18 @@ def _al_pedir_permiso(espera, parada):
         raise _Cancelado()
 
 
-def _texto_final(resultado, con_uso):
-    texto = resultado.frase
-    if con_uso and resultado.correcta:
-        texto = f"{texto} {_(_TEXTO_USO)}"
+def _texto_final(resultado):
     if resultado.motivo == naturales_windows.CANCELADO:
         sonido = None
     elif resultado.correcta:
         sonido = "listo"
     else:
         sonido = "error"
-    return texto, sonido
+    return resultado.frase, sonido
 
 
 def _instalar_en_hilo(voces, parada, espera, al_preparar, al_progreso,
-                      al_terminar, resultado, con_uso):
+                      al_terminar, resultado):
     wx.CallAfter(al_preparar)
 
     def aviso(porcentaje):
@@ -139,12 +133,12 @@ def _instalar_en_hilo(voces, parada, espera, al_preparar, al_progreso,
         salida = naturales_windows.Resultado(
             False, _("Instalación cancelada."), naturales_windows.CANCELADO)
     resultado.append(salida)
-    texto, sonido = _texto_final(salida, con_uso=con_uso)
+    texto, sonido = _texto_final(salida)
     wx.CallAfter(al_terminar, texto, sonido)
 
 
 def instalar(padre, entradas, crear_espera, poner_espera, al_progreso,
-             al_preparar, al_terminar, con_uso=True):
+             al_preparar, al_terminar):
     """Avisa, instala las naturales elegidas en un hilo y recarga la voz."""
     if not _confirmar_instalar(padre, entradas):
         return None
@@ -159,7 +153,7 @@ def instalar(padre, entradas, crear_espera, poner_espera, al_progreso,
     def trabajar():
         _instalar_en_hilo(
             voces, parada, espera, al_preparar, al_progreso, al_terminar,
-            resultado, con_uso)
+            resultado)
 
     try:
         espera.correr(trabajar, titulo)
@@ -174,7 +168,7 @@ def instalar(padre, entradas, crear_espera, poner_espera, al_progreso,
 def _quitar_en_hilo(voces, al_terminar, resultado):
     salida = naturales_windows.quitar(voces)
     resultado.append(salida)
-    texto, sonido = _texto_final(salida, con_uso=False)
+    texto, sonido = _texto_final(salida)
     wx.CallAfter(al_terminar, texto, sonido)
 
 

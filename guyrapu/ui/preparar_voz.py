@@ -210,7 +210,11 @@ class PasoVoz(Paso):
         from guyrapu.ui import voces_ventana
 
         padre = wx.GetTopLevelParent(self.panel)
-        voces_ventana.abrir(padre or self.panel)
+        voces_ventana.abrir(padre or self.panel, al_usar=self._al_usar_voz)
+
+    def _al_usar_voz(self, motor, voz):
+        self._aplicar_voz_natural(motor, voz)
+        return _("Voz elegida: {nombre}").format(nombre=voz)
 
     def _al_escuchar(self, evento=None):
         if self.cho_voz is None or self._prueba is None:

@@ -121,8 +121,7 @@ class PaginaVoz:
                                vacio=vacio_voz)
         formulario.agregar_fila(vs, rotulo, self.cho_voz)
         self.btn_voces = wx.Button(p, label=_("Admi&nistrar voces…"), name=_("Administrar voces…"))
-        self.btn_voces.Bind(wx.EVT_BUTTON, lambda _e: voces_ventana.abrir(
-            self._ventana, al_cerrar=lambda: self._on_motor_cambiado(None)))
+        self.btn_voces.Bind(wx.EVT_BUTTON, self._abrir_voces)
         formulario.agregar_fila(vs, None, self.btn_voces, expandir=False,
                                 dentro=True)
         self._crear_salida(p, vs)
@@ -242,14 +241,33 @@ class PaginaVoz:
         return (motores.MOTORES[i] if 0 <= i < len(motores.MOTORES)
                 else proveedores.PREDETERMINADO)
 
-    def _on_motor_cambiado(self, event) -> None:
+    def _abrir_voces(self, _evento=None):
+        voces_ventana.abrir(
+            self._ventana, al_cerrar=self._al_cerrar_voces,
+            al_usar=self._al_usar_voz)
+
+    def _al_usar_voz(self, motor, voz):
+        self._on_motor_cambiado(None, motor=motor, voz=voz)
+        return _("Voz elegida: {nombre}. Usa Guardar para conservarla.").format(
+            nombre=voz)
+
+    def _al_cerrar_voces(self):
+        motor = self._motor_elegido()
+        voz = self.cho_voz.GetStringSelection() if self._voces else None
+        self._on_motor_cambiado(None, motor=motor, voz=voz)
+
+    def _on_motor_cambiado(self, event, motor=None, voz=None) -> None:
         # Repuebla las voces del motor nuevo sin anunciar: el lector ya lee el
         # valor del combinado al recorrerlo. Con ElevenLabs, además, se ocultan
         # o muestran sus controles y se comprueba la clave en segundo plano.
         from guyrapu.voice import motores
         from guyrapu.voice import proveedores
 
-        motor = self._motor_elegido()
+        if motor is not None and motor in motores.MOTORES:
+            self.cho_motor.SetSelection(motores.MOTORES.index(motor))
+        else:
+            motor = self._motor_elegido()
+        consultada = self._config.get("voz") if voz is None else voz
         self._aviso.actualizar(motor, anunciar=True)
         if proveedores.es_de_nube(motor):
             self._mostrar_controles_eleven(True)
@@ -258,11 +276,11 @@ class PaginaVoz:
         self._mostrar_controles_eleven(False)
         if self._aviso.texto:
             self._voces = []
-            self._cargar_voces(self.cho_voz, self._config.get("voz"),
+            self._cargar_voces(self.cho_voz, consultada,
                                vacio=aviso_motor.NO_DISPONIBLE)
         else:
             self._voces = motores.listar_voces(motor)
-            self._cargar_voces(self.cho_voz, self._config.get("voz"))
+            self._cargar_voces(self.cho_voz, consultada)
         self._voz_secundaria.actualizar_principal(motor, self._voces)
 
     def _on_probar_voz(self, event) -> None:

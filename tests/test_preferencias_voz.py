@@ -311,5 +311,119 @@ class TestSalidaDeVoz(unittest.TestCase):
             dialogo.pagina_voz.cho_motor.FromDIP(16))
 
 
+class TestUsarVozEnPreferencias(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ruta = Path(self.tmp.name)
+        self.ini = self.ruta / "config.ini"
+        self.ini.write_text(config._CONFIG_FALLBACK, encoding="utf-8")
+        parche = redirigir_rutas(self.ruta)
+        parche.__enter__()
+        self.addCleanup(parche.__exit__, None, None, None)
+
+    def _dialogo(self, configuracion):
+        voces = {
+            "sapi": ["Vieja, español (España)"],
+            "piper": ["Vieja, español (España)",
+                      "Ana, español (España)"],
+        }
+        for objetivo, nombre, valor in (
+                (motores, "listar_voces",
+                 mock.Mock(side_effect=lambda motor: list(
+                     voces.get(motor, [])))),
+                (preferencias_voz.credenciales, "cargar",
+                 mock.Mock(return_value={})),
+                (preferencias_voz.diagnostico, "crear_hilo",
+                 mock.Mock(return_value=mock.Mock()))):
+            parche = mock.patch.object(objetivo, nombre, valor)
+            parche.start()
+            self.addCleanup(parche.stop)
+        dialogo = armar_preferencias(configuracion, "Voces")
+        self.addCleanup(destruir, dialogo)
+        return dialogo
+
+    def _ini(self, ruta=None):
+        import configparser
+        parser = configparser.ConfigParser(
+            interpolation=None, default_section="__none__")
+        parser.read(ruta or self.ini, encoding="utf-8")
+        return parser
+
+    def test_p4_abre_con_al_usar_y_lo_selecciona_sin_guardar_todavia(self):
+        dialogo = self._dialogo(
+            {"motor": "sapi", "voz": "Vieja, español (España)",
+             "velocidad_voz": 70, "volumen": 0.8, "tono": 40,
+             "motor_secundaria": "sapi",
+             "voz_secundaria": "Vieja, español (España)"})
+        pagina = dialogo.pagina_voz
+        with mock.patch.object(
+                preferencias_voz.voces_ventana, "abrir") as abrir:
+            def abrir_falso(padre, al_cerrar=None, al_usar=None):
+                self.assertIs(padre, dialogo)
+                self.assertIsNotNone(al_cerrar)
+                texto = al_usar("piper", "Ana, español (España)")
+                al_cerrar()
+                return texto
+            abrir.side_effect = abrir_falso
+            pagina._abrir_voces()
+        self.assertEqual(pagina._motor_elegido(), "piper")
+        self.assertEqual(pagina.cho_voz.GetStringSelection(),
+                         "Ana, español (España)")
+        self.assertEqual(pagina.sp_velocidad.GetValue(), 70)
+        self.assertEqual(pagina.sp_volumen.GetValue(), 80)
+        self.assertEqual(pagina.sp_tono.GetValue(), 40)
+        self.assertEqual(pagina._voz_secundaria._motor_elegido(), "sapi")
+        self.assertEqual(pagina._voz_secundaria._voz_elegida(),
+                         "Vieja, español (España)")
+        self.assertEqual(dialogo._config["voz"],
+                         "Vieja, español (España)")
+
+    def test_p4_se_guarda_con_guardar(self):
+        dialogo = self._dialogo(
+            {"motor": "sapi", "voz": "Vieja, español (España)",
+             "velocidad_voz": 70, "volumen": 0.8, "tono": 40})
+        pagina = dialogo.pagina_voz
+        texto = pagina._al_usar_voz("piper", "Ana, español (España)")
+        self.assertEqual(
+            texto,
+            "Voz elegida: Ana, español (España). Usa Guardar para "
+            "conservarla.")
+        pagina._al_cerrar_voces()
+        self.assertEqual(pagina.cho_voz.GetStringSelection(),
+                         "Ana, español (España)")
+        with mock.patch.object(gui_preferencias._snd, "reproducir"), \
+                mock.patch.object(preferencias_transmision, "anunciar"), \
+                mock.patch.object(dialogo, "EndModal"):
+            dialogo._on_guardar(None)
+        ini = self._ini()
+        self.assertEqual(ini.get("voz", "motor"), "piper")
+        self.assertEqual(ini.get("voz", "voz"), "Ana, español (España)")
+        self.assertEqual(ini.get("voz", "velocidad_voz"), "70")
+        self.assertEqual(ini.get("voz", "volumen"), "0.80")
+        self.assertEqual(ini.get("voz", "tono"), "40")
+        self.assertEqual(dialogo._config["motor"], "piper")
+        self.assertEqual(dialogo._config["voz"], "Ana, español (España)")
+
+    def test_p4_con_cancelar_no_cambia_nada(self):
+        configuracion = {
+            "motor": "sapi", "voz": "Vieja, español (España)",
+            "velocidad_voz": 70, "volumen": 0.8, "tono": 40}
+        antes = self.ini.read_text(encoding="utf-8")
+        dialogo = self._dialogo(configuracion)
+        pagina = dialogo.pagina_voz
+        pagina._al_usar_voz("piper", "Ana, español (España)")
+        self.assertEqual(pagina.cho_voz.GetStringSelection(),
+                         "Ana, español (España)")
+        destruir(dialogo)
+        self.assertEqual(configuracion["motor"], "sapi")
+        self.assertEqual(configuracion["voz"],
+                         "Vieja, español (España)")
+        self.assertEqual(configuracion["velocidad_voz"], 70)
+        self.assertEqual(self.ini.read_text(encoding="utf-8"), antes)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -24,7 +24,8 @@ from guyrapu.ui import (aviso_importante, confirmar, gui,
                         gui_aplicar_preferencias, gui_al_abrir, gui_menu,
                         obs_ventana, preparar_equipo, preparar_final,
                         preparar_lectura, preparar_obs, preparar_uso,
-                        preparar_ventana, preparar_voz, tema, usos_de_perfiles)
+                        preparar_ventana, preparar_voz, tema, usos_de_perfiles,
+                        voces_ventana)
 from guyrapu.voice import motores
 from guyrapu.youtube import credenciales
 from qa.nvda import ficha_lectura
@@ -496,6 +497,31 @@ class TestPrepararVentana(unittest.TestCase):
             "sapi", 0, 70, 100, 50)
         self.assertEqual(self._ini().get("voz", "voz"), "")
         self.assertEqual(self._ini().get("ui", "preparacion"), "pendiente")
+
+    def test_p5_usar_voz_desde_administrar_queda_elegida_en_el_paso(self):
+        voces = []
+        with mock.patch.object(
+                motores, "listar_voces", side_effect=lambda _motor: list(voces)):
+            ventana = self._ventana()
+            self._siguiente(ventana)
+            self._siguiente(ventana)
+            paso = ventana.pasos[2]
+            self.assertIsNone(paso.cho_voz)
+            self.assertIsNotNone(paso.btn_admin)
+            with mock.patch.object(voces_ventana, "abrir") as abrir:
+                self._click(paso.btn_admin)
+            abrir.assert_called_once()
+            self.assertIs(abrir.call_args.args[0], ventana)
+            al_usar = abrir.call_args.kwargs["al_usar"]
+            voces.extend(VOCES)
+            texto = al_usar("sapi", VOCES[0])
+        self.assertEqual(texto, "Voz elegida: " + VOCES[0])
+        self.assertEqual(paso._motor, "sapi")
+        self.assertEqual(paso.cho_voz.GetStringSelection(), VOCES[0])
+        self.assertTrue(paso.guardar())
+        ini = self._ini()
+        self.assertEqual(ini.get("voz", "motor"), "sapi")
+        self.assertEqual(ini.get("voz", "voz"), VOCES[0])
 
     def test_p2_sin_voces_lo_dice_ofrece_administrar_y_deja_seguir(self):
         with mock.patch.object(motores, "listar_voces", return_value=[]):

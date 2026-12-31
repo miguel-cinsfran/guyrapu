@@ -25,12 +25,16 @@ _PROPIEDADES_TEXTO = wx.TE_MULTILINE | wx.TE_READONLY
 class VentanaEspera(wx.Dialog):
     """El avance de una operación larga, con Cancelar si se puede cortar."""
 
-    def __init__(self, padre, titulo, texto_inicial, parada=None):
+    def __init__(self, padre, titulo, texto_inicial, parada=None,
+                 al_usar=None):
         super().__init__(padre, title=titulo, name="VentanaEspera")
         self._parada = parada
+        self._al_usar = al_usar
         self._terminada = False
         self._destruida = False
+        self._uso_pedido = False
         self._btn = None
+        self._btn_usar = None
         self._crear_controles(titulo, texto_inicial)
         paleta.pintar_ventana(self)
         self._espera = EsperaSonora(self)
@@ -45,6 +49,9 @@ class VentanaEspera(wx.Dialog):
         nombre_accesible(self.txt_estado, titulo)
         self.txt_estado.SetMinSize((-1, 100))
         self.txt_estado.SetValue(texto_inicial)
+        if self._al_usar is not None:
+            self._btn_usar = self._crear_boton_usar()
+            self._btn_usar.Hide()
         if self._parada is not None:
             self._btn = self._crear_boton(_("&Cancelar"))
         self._armar()
@@ -57,8 +64,10 @@ class VentanaEspera(wx.Dialog):
                 sizer.Clear(delete_windows=False)
         caja = wx.BoxSizer(wx.VERTICAL)
         formulario.agregar_fila(caja, None, self.txt_estado)
-        if self._btn is not None:
-            formulario.agregar_pie(caja, [self._btn])
+        botones = [boton for boton in (self._btn_usar, self._btn)
+                   if boton is not None and boton.IsShown()]
+        if botones:
+            formulario.agregar_pie(caja, botones)
         formulario.ajustar_tamano(self, self._panel, caja)
 
     def _crear_boton(self, etiqueta):
@@ -66,6 +75,14 @@ class VentanaEspera(wx.Dialog):
                             name=nombre_de_etiqueta(etiqueta))
         nombre_accesible(control, control.GetName())
         control.Bind(wx.EVT_BUTTON, self._al_boton)
+        return control
+
+    def _crear_boton_usar(self):
+        etiqueta = _("&Usar esta voz")
+        control = wx.Button(self._panel, wx.ID_OK, etiqueta,
+                            name=nombre_de_etiqueta(etiqueta))
+        nombre_accesible(control, control.GetName())
+        control.Bind(wx.EVT_BUTTON, self._al_usar_uso)
         return control
 
     def correr(self, trabajo, nombre):
@@ -84,6 +101,8 @@ class VentanaEspera(wx.Dialog):
         finally:
             self._destruida = True
             self.Destroy()
+        if self._uso_pedido and self._al_usar is not None:
+            self._al_usar()
 
     def _fallo_inesperado(self):
         if self._terminada or self._destruida or not self:
@@ -114,25 +133,39 @@ class VentanaEspera(wx.Dialog):
         self.txt_estado.SetValue(frase)
         anunciar(frase)
 
-    def terminar(self, texto, error=False):
+    def terminar(self, texto, error=False, listo=None):
         self._terminada = True
         self._espera.terminar("error" if error else "listo")
         self.txt_estado.SetValue(texto)
         anunciar(texto)
-        self._poner_cerrar()
+        if listo is None:
+            listo = not error
+        self._poner_cerrar(usar=listo and self._al_usar is not None)
 
-    def _poner_cerrar(self):
-        if self._btn is None:
+    def _al_usar_uso(self, _evento):
+        self._uso_pedido = True
+        self.EndModal(wx.ID_OK)
+
+    def _poner_cerrar(self, usar=False):
+        creado = self._btn is None
+        if creado:
             self._btn = self._crear_boton(_("&Cerrar"))
-            self._btn.Show()
-            self._armar()
-            self._panel.Layout()
-            self.Layout()
         else:
             self._btn.SetLabel(_("&Cerrar"))
             nombre_accesible(self._btn, nombre_de_etiqueta(_("&Cerrar")))
             self._btn.Enable()
-        self._btn.SetFocus()
+        mostrar = False
+        if self._btn_usar is not None:
+            if usar != self._btn_usar.IsShown():
+                self._btn_usar.Show(usar)
+                mostrar = True
+            if usar:
+                self._btn_usar.SetDefault()
+        if creado or mostrar:
+            self._armar()
+            self._panel.Layout()
+            self.Layout()
+        (self._btn_usar if usar else self._btn).SetFocus()
 
     def _al_cerrar(self, evento):
         self._destruida = True

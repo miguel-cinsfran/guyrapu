@@ -958,7 +958,7 @@ class TestMenuAdministrarVoces(unittest.TestCase):
             if len(llamada.args) > 2 and llamada.args[2] is item)
         with mock.patch.object(voces_ventana, "abrir") as abrir:
             manejador(None)
-        abrir.assert_called_once_with(frame)
+        abrir.assert_called_once_with(frame, al_usar=mock.ANY)
 
 
 class TestMenuTono(unittest.TestCase):
@@ -1480,7 +1480,7 @@ class TestComandosDeVentanaDelMenu(unittest.TestCase):
                 if len(llamada.args) > 2
                 and llamada.args[2] is frame.mi_administrar_voces)
             manejador(None)
-        abrir.assert_called_once_with(frame)
+        abrir.assert_called_once_with(frame, al_usar=mock.ANY)
 
 
 if __name__ == "__main__":

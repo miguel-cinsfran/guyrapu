@@ -316,7 +316,7 @@ def _voces(datos, paquetes=(), instalados=(), fallo=None):
                            (voces_ventana._snd, "reproducir"),
                            (voces_ventana, "anunciar")):
         datos.pila.enter_context(mock.patch.object(objeto, nombre, mock.Mock()))
-    return voces_ventana.VentanaVoces(None)
+    return voces_ventana.VentanaVoces(None, al_usar=lambda _m, _v: "")
 
 
 def _voces_con_paquetes(datos):

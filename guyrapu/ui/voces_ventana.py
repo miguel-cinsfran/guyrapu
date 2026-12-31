@@ -9,7 +9,7 @@ from guyrapu.core import (config, diagnostico, lista_voces, paquetes_catalogo,
 from guyrapu.core.idioma import _, ngettext, pgettext
 from guyrapu.music import anuncios as anuncios_musica
 from guyrapu.ui import (ayuda_manual, confirmar, fila_voces, paleta,
-                        tecla_escape, voces_acomodo, voces_filas,
+                        tecla_escape, usar_voz, voces_acomodo, voces_filas,
                         voces_instalacion, voces_naturales)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
@@ -34,9 +34,9 @@ class ListaVocesConAcciones(ListaConAcciones):
         return list(self._lista_multiple.GetSelections())
 
 
-def abrir(padre, al_cerrar=None):
-    """Muestra la ventana y, al cerrarla, avisa a quien la abrió."""
-    dialogo = VentanaVoces(padre)
+def abrir(padre, al_usar, al_cerrar=None):
+    """Muestra la ventana y avisa al cerrarla; al_usar es de quien la abre."""
+    dialogo = VentanaVoces(padre, al_usar=al_usar)
     try:
         dialogo.ShowModal()
     finally:
@@ -47,12 +47,14 @@ def abrir(padre, al_cerrar=None):
 
 class VentanaVoces(wx.Dialog):
 
-    def __init__(self, padre):
+    def __init__(self, padre, al_usar):
         super().__init__(padre, title=_("Administrar voces"),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
                          name="VentanaVoces")
         self._vivo = True
         self._espera = None
+        self._objetivo_espera = None
+        self._al_usar = al_usar
         self._motores_pieza = None
         self._idioma_tocado = False
         self._eleccion_tomada = False
@@ -86,14 +88,15 @@ class VentanaVoces(wx.Dialog):
 
     def _acciones_voces(self):
         return (
+            Accion("usar", _("&Usar esta voz"), self._usar_voz),
             Accion("instalar", _("In&stalar"),
                    lambda: self._accion_voces("instalar"), varios=True),
             Accion("actualizar", _("&Actualizar"),
                    lambda: self._accion_voces("actualizar"), varios=True),
-            Accion("eliminar", pgettext("paquete de voces", "&Eliminar"),
-                   self._eliminar_voces, tecla="suprimir", varios=True),
             Accion("previa", _("Vista p&revia de voz"), self._vista_previa,
                    tecla="intro", motivo=self._motivo_previa),
+            Accion("eliminar", pgettext("paquete de voces", "&Eliminar"),
+                   self._eliminar_voces, tecla="suprimir", varios=True),
         )
 
     def _motivo_previa(self):
@@ -289,25 +292,8 @@ class VentanaVoces(wx.Dialog):
         evento.Skip()
 
     def _accion_voces(self, accion):
-        paquetes = []
-        for entrada in self._paquetes_elegidos():
-            nombre = voces_disponibles.nombre(entrada)
-            if accion == "instalar":
-                if entrada.instalado is not None:
-                    anunciar(_("{nombre} ya está instalado.").format(nombre=nombre))
-                    continue
-                if entrada.catalogo is None:
-                    continue
-            else:
-                if entrada.instalado is None:
-                    anunciar(_("{nombre} no está instalado.").format(nombre=nombre))
-                    continue
-                if (entrada.catalogo is None
-                        or voces_disponibles.estado_codigo(entrada) != "actualizable"):
-                    anunciar(_("No hay actualización disponible para {nombre}.").format(
-                        nombre=nombre))
-                    continue
-            paquetes.append(entrada)
+        paquetes = voces_instalacion.elegir_para_accion(
+            self._paquetes_elegidos(), accion, self._anunciar)
         if paquetes:
             aviso = voces_filas.aviso_no_disponible(paquetes)
             if aviso:
@@ -317,6 +303,7 @@ class VentanaVoces(wx.Dialog):
                 self._empezar(paquetes, accion)
         self._rehacer()
         self.lista_voces.SetFocus()
+        voces_instalacion.aplicar_uso_pendiente(self)
 
     def _eliminar_voces(self):
         paquetes = self._paquetes_elegidos()
@@ -336,18 +323,7 @@ class VentanaVoces(wx.Dialog):
         self._rehacer_filtros()
 
     def _empezar(self, paquetes, accion):
-        if self._espera is not None:
-            return
-        self._eleccion_tomada = True
-        self._ultimo_porcentaje = None
-        voces_instalacion.instalar(
-            paquetes, accion, self._crear_espera, self._poner_espera,
-            self._aviso_porcentaje, self._preparar_paquete,
-            self._terminar_instalacion, padre=self)
-        if self._vivo:
-            self._recargar_instalados()
-            self._rehacer_filtros()
-            self._rehacer()
+        voces_instalacion.empezar_en_ventana(self, paquetes, accion)
 
     def _poner_espera(self, espera):
         self._espera = espera
@@ -361,6 +337,17 @@ class VentanaVoces(wx.Dialog):
 
     def _terminar_instalacion(self, texto, sonido):
         voces_instalacion.terminar_instalacion(self._espera, texto, sonido)
+
+    def _usar_voz(self):
+        indices = self._voces.indices()
+        filas = [self._filtradas[i] for i in indices
+                 if 0 <= i < len(self._filtradas)]
+        vacio = self._texto_vacio_voces() if self._voces.vacia() else ""
+        self._usar_filas(filas, vacio)
+
+    def _usar_filas(self, filas, texto_vacio=""):
+        if usar_voz.usar(filas, self._al_usar, texto_vacio=texto_vacio):
+            self.lista_voces.SetFocus()
 
     def _vista_previa(self):
         fila = self._voz_elegida()
@@ -384,7 +371,12 @@ class VentanaVoces(wx.Dialog):
         anunciar(texto)
 
     def _crear_espera(self, titulo, texto, parada):
-        return VentanaEspera(self, titulo, texto, parada=parada)
+        if self._objetivo_espera is None:
+            return VentanaEspera(self, titulo, texto, parada=parada)
+        usar = voces_instalacion.preparar_uso_espera(
+            self, self._objetivo_espera)
+        return VentanaEspera(self, titulo, texto, parada=parada,
+                             al_usar=usar)
 
     def _error(self, texto):
         _snd.reproducir("error")
