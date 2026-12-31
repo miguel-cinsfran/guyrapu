@@ -150,7 +150,7 @@ def _entrada(nombre, menu, titulo, primero, estado, soltar, acciones,
 VENTANAS = (
     _entrada(
         "preparar", "Ayuda > Asistente de configuración inicial…",
-        "Asistente de configuración inicial", "Para qué lo usas",
+        "Asistente de configuración inicial", "Leer chat",
         ESTADO_PREPARAR, SOLTAR_PREPARAR, (
             {"control": "Siguiente", "espera": "Paso 2 de 7"},
             {"control": "Siguiente", "espera": "Paso 3 de 7"},

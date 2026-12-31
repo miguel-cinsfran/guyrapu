@@ -37,7 +37,7 @@ class TestEntradasDeAyuda(unittest.TestCase):
         esperadas = {
             "preparar": (
                 "Ayuda > Asistente de configuración inicial…",
-                "Asistente de configuración inicial", "Para qué lo usas"),
+                "Asistente de configuración inicial", "Leer chat"),
             "actualizacion": (
                 "Ayuda > Buscar actualizaciones…", "Buscar actualizaciones",
                 "Abrir página"),
