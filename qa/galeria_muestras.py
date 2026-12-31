@@ -17,6 +17,7 @@ from unittest import mock
 from galeria_muestras_chat import MUESTRAS as MUESTRAS_CHAT, destruir
 from galeria_muestras_cuadros import MUESTRAS as MUESTRAS_MENSAJES
 from galeria_muestras_interaccion import MUESTRAS as MUESTRAS_CUADROS
+from galeria_muestras_musica import MUESTRAS as MUESTRAS_MUSICA
 from galeria_muestras_obs import MUESTRAS as MUESTRAS_OBS, sembrar_grabaciones
 from galeria_muestras_pedidos import MUESTRAS as MUESTRAS_PEDIDOS
 from galeria_muestras_restream import MUESTRAS as MUESTRAS_RESTREAM
@@ -163,42 +164,6 @@ def _interaccion(datos):
 
     _sembrar_interaccion()
     return interaccion_ventana.VentanaInteraccion(_padre_interaccion())
-
-
-def _temas_musica():
-    from guyrapu.music.modelo import Tema
-
-    return (
-        Tema("C:/Musica/uno.mp3", "Primera canción", artista="Ana",
-             duracion_ms=215000),
-        Tema("C:/Musica/dos.mp3", "Segunda canción", duracion_ms=187000),
-        Tema("C:/Musica/tres.mp3", "Tercera canción", artista="Beto",
-             duracion_ms=252000),
-        Tema("C:/Musica/cuatro.mp3", "Cuarta canción", artista="Carla",
-             duracion_ms=198000),
-        Tema("C:/Musica/cinco.mp3", "Quinta canción", artista="Darío",
-             duracion_ms=241000),
-        Tema("C:/Musica/largo.mp3",
-             "Un título largo que conviene cortar en la lista de canciones",
-             artista="Elena", duracion_ms=305000),
-    )
-
-
-def _musica(datos, tiempo=0, aleatorio=False, repetir="no"):
-    from guyrapu.music.biblioteca import Biblioteca
-    from guyrapu.music.modelo import EstadoMusica
-    from guyrapu.ui import musica_ventana
-    from tests.test_musica_ventana import ControlFalso
-
-    biblioteca = Biblioteca("C:/Musica")
-    biblioteca._temas = _temas_musica()
-    estado = EstadoMusica(biblioteca._temas[:4], 1, False, False, 50, aleatorio, repetir)
-    control = ControlFalso(biblioteca=biblioteca, estado=estado,
-                           cola_visible=True, tiempo=tiempo)
-    control.cola = estado.cola
-    _parche(datos, musica_ventana.wx, "CallAfter", lambda *a, **k: None)
-    _parche(datos, musica_ventana, "anunciar", mock.Mock())
-    return musica_ventana.VentanaMusica(None, control)
 
 
 def _obs(datos, sin_conexion=True):
@@ -367,9 +332,7 @@ _registrar("principal_con_chat", "VentanaPrincipal", "con_chat",
            lambda datos: _principal(datos, con_chat=True))
 _registrar("preferencias", "PreferenciasDialog", "con_datos", _preferencias)
 _registrar("interaccion", "VentanaInteraccion", "con_datos", _interaccion)
-_registrar("musica", "VentanaMusica", "con_datos", _musica)
-_registrar("musica_sonando", "VentanaMusica", "con_cancion",
-           lambda datos: _musica(datos, 72000, True, "tema"))
+MUESTRAS.extend(MUESTRAS_MUSICA)
 _registrar("obs", "VentanaObs", "sin_obs", _obs)
 _registrar("obs_conectando", "VentanaObs", "conectando", lambda datos: _obs(datos, False))
 _registrar("ia", "VentanaIA", "con_datos", _ia)
