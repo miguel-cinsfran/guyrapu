@@ -127,6 +127,15 @@ class TestRecorte(Base):
         etiqueta = control(id=1, texto_px=[64, 15], rect=[20, 20, 65, 24])
         self.assertIsNone(self.uno(muestra([etiqueta]), "recorte"))
 
+    def test_un_rotulo_partido_en_renglones_salta_solo_si_no_entra(self):
+        for ancho_texto, alto, salta in (
+                (443, 46, False), (443, 23, True), (590, 46, True)):
+            with self.subTest(ancho_texto=ancho_texto, alto=alto):
+                rotulo = control(id=1, rect=[20, 20, 300, alto],
+                                 texto_px=[ancho_texto, 23])
+                hallazgo = self.uno(muestra([rotulo]), "recorte")
+                self.assertEqual(hallazgo is not None, salta)
+
 
 class TestSolape(Base):
 

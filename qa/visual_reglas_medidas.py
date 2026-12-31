@@ -237,5 +237,16 @@ def para_ritmo(ventana):
     return columnas(utiles)
 
 
+# Al partir por palabras, cada renglón deja libre hasta una palabra.
+APROVECHADO = 0.85
+
+
 def texto_cabe(control, relleno):
-    return control["texto_px"][0] + relleno <= control["rect"][2]
+    texto, alto_letra = control["texto_px"][:2]
+    ancho, alto = control["rect"][2:]
+    if texto + relleno <= ancho:
+        return True
+    if control["clase"] != "wxStaticText" or alto_letra <= 0:
+        return False
+    renglones = alto // alto_letra
+    return renglones > 1 and texto <= renglones * ancho * APROVECHADO
