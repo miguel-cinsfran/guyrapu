@@ -12,11 +12,13 @@ tecla=tab fase=ida dijo='Silenciar audio botón' foco={nombre='Silenciar audio',
 tecla=tab fase=ida dijo='Pantalla completa botón' foco={nombre='Pantalla completa', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Posición de reproducción deslizador En directo' foco={nombre='Posición de reproducción', rol='SLIDER', estados=['FOCUSABLE'], valor='En directo', atajo=''}
 tecla=tab fase=ida dijo='Volumen del reproductor deslizador 80' foco={nombre='Volumen del reproductor', rol='SLIDER', estados=['FOCUSABLE'], valor='80', atajo=''}
+tecla=tab fase=ida dijo='Mostrar vídeo botón' foco={nombre='Mostrar vídeo', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Ocultar botones del reproductor botón' foco={nombre='Ocultar botones del reproductor', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Secciones barra de herramientas Guy: leyendo el chat botón' foco={nombre='Guy: leyendo el chat', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='Enlace del directo o vídeo (hay una conexión activa) edición sólo lectura Alt+ e en blanco' foco={nombre='Enlace del directo o vídeo (hay una conexión activa)', rol='EDITABLETEXT', estados=['FOCUSABLE', 'READONLY'], valor='', atajo='Alt+e'}
 tecla=shift+tab fase=vuelta dijo='Secciones barra de herramientas Guy: leyendo el chat botón' foco={nombre='Guy: leyendo el chat', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Ocultar botones del reproductor botón' foco={nombre='Ocultar botones del reproductor', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
+tecla=shift+tab fase=vuelta dijo='Mostrar vídeo botón' foco={nombre='Mostrar vídeo', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Volumen del reproductor deslizador 80' foco={nombre='Volumen del reproductor', rol='SLIDER', estados=['FOCUSABLE'], valor='80', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Posición de reproducción deslizador En directo' foco={nombre='Posición de reproducción', rol='SLIDER', estados=['FOCUSABLE'], valor='En directo', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Pantalla completa botón' foco={nombre='Pantalla completa', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
