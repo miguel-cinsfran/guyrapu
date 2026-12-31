@@ -238,7 +238,8 @@ def _l_detener(rec):
 def _l_agregar_video(rec):
     cola_antes = rec._filas("Música", "Cola de reproducción") or []
     try:
-        rec.propia.pedir("pulsar", nombre="Abrir enlace", responder_ya=True)
+        rec.propia.pedir("pulsar", ventana="Música",
+                          nombre="Abrir enlace", responder_ya=True)
     except Exception:
         pass  # el cuadro es modal y se come la respuesta
     if rec.propia.esperar_ventana("Abrir enlace", segundos=10) is None:
@@ -303,7 +304,8 @@ def etapa_m(rec):
 
     rec._aire()
     try:
-        rec.propia.pedir("pulsar", nombre="Abrir enlace", responder_ya=True)
+        rec.propia.pedir("pulsar", ventana="Música",
+                          nombre="Abrir enlace", responder_ya=True)
     except Exception:
         pass  # el cuadro es modal y se come la respuesta
     if rec.propia.esperar_ventana("Abrir enlace", segundos=10) is None:
