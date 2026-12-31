@@ -6,11 +6,11 @@
   "png": "48_descargas_descargas.png",
   "tamano": [
     940,
-    715
+    700
   ],
   "cliente": [
     924,
-    676
+    661
   ],
   "tamano_minimo": [
     -1,
@@ -31,7 +31,7 @@
         0,
         0,
         940,
-        715
+        700
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         924,
-        676
+        661
       ],
       "visible": true,
       "habilitado": true,
@@ -171,7 +171,7 @@
         12,
         89,
         900,
-        487
+        508
       ],
       "visible": true,
       "habilitado": true,
@@ -199,7 +199,7 @@
         16,
         135,
         892,
-        437
+        458
       ],
       "visible": false,
       "habilitado": true,
@@ -619,7 +619,7 @@
         28,
         191,
         868,
-        230
+        251
       ],
       "visible": false,
       "habilitado": true,
@@ -645,7 +645,7 @@
       "etiqueta": "Detalles:",
       "rect": [
         24,
-        433,
+        454,
         62,
         24
       ],
@@ -673,7 +673,7 @@
       "etiqueta": "",
       "rect": [
         104,
-        440,
+        461,
         786,
         73
       ],
@@ -752,13 +752,125 @@
     {
       "id": -31968,
       "padre": -31988,
-      "clase": "wxButton",
-      "nombre": "AgregarACola",
-      "etiqueta": "Agregar a la cola",
+      "clase": "wxStaticText",
+      "nombre": "EtiquetaFormato",
+      "etiqueta": "Formato:",
       "rect": [
         24,
-        528,
-        149,
+        555,
+        64,
+        24
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        63,
+        23
+      ]
+    },
+    {
+      "id": -31967,
+      "padre": -31988,
+      "clase": "wxChoice",
+      "nombre": "Formato",
+      "etiqueta": "",
+      "rect": [
+        96,
+        549,
+        246,
+        36
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31966,
+      "padre": -31988,
+      "clase": "wxStaticText",
+      "nombre": "EtiquetaCalidad",
+      "etiqueta": "Calidad:",
+      "rect": [
+        358,
+        555,
+        56,
+        24
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        55,
+        23
+      ]
+    },
+    {
+      "id": -31965,
+      "padre": -31988,
+      "clase": "wxChoice",
+      "nombre": "Calidad",
+      "etiqueta": "",
+      "rect": [
+        422,
+        549,
+        246,
+        36
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31964,
+      "padre": -31988,
+      "clase": "wxButton",
+      "nombre": "DescargarElegidos",
+      "etiqueta": "Descargar",
+      "rect": [
+        676,
+        549,
+        98,
         36
       ],
       "visible": false,
@@ -773,19 +885,19 @@
         "peso": 700
       },
       "texto_px": [
-        122,
+        71,
         21
       ]
     },
     {
-      "id": -31967,
+      "id": -31963,
       "padre": -31988,
       "clase": "wxButton",
       "nombre": "MostrarMas",
       "etiqueta": "Mostrar más (todavía no hay resultados)",
       "rect": [
-        181,
-        528,
+        782,
+        549,
         118,
         36
       ],
@@ -806,7 +918,7 @@
       ]
     },
     {
-      "id": -31966,
+      "id": -31962,
       "padre": -31989,
       "clase": "wxPanel",
       "nombre": "panel",
@@ -815,7 +927,7 @@
         16,
         135,
         892,
-        437
+        458
       ],
       "visible": true,
       "habilitado": true,
@@ -834,8 +946,8 @@
       ]
     },
     {
-      "id": -31965,
-      "padre": -31966,
+      "id": -31961,
+      "padre": -31962,
       "clase": "wxStaticText",
       "nombre": "EtiquetaMostrar",
       "etiqueta": "Mostrar:",
@@ -862,8 +974,8 @@
       ]
     },
     {
-      "id": -31964,
-      "padre": -31966,
+      "id": -31960,
+      "padre": -31962,
       "clase": "wxChoice",
       "nombre": "Mostrar",
       "etiqueta": "",
@@ -890,8 +1002,8 @@
       ]
     },
     {
-      "id": -31963,
-      "padre": -31966,
+      "id": -31959,
+      "padre": -31962,
       "clase": "wxListCtrl",
       "nombre": "Lista de descargas",
       "etiqueta": "",
@@ -899,7 +1011,7 @@
         28,
         199,
         868,
-        309
+        330
       ],
       "visible": true,
       "habilitado": true,
@@ -918,14 +1030,14 @@
       ]
     },
     {
-      "id": -31962,
-      "padre": -31966,
+      "id": -31958,
+      "padre": -31962,
       "clase": "wxButton",
       "nombre": "CancelarDescarga",
       "etiqueta": "Cancelar descarga",
       "rect": [
         24,
-        528,
+        549,
         158,
         36
       ],
@@ -946,14 +1058,14 @@
       ]
     },
     {
-      "id": -31961,
-      "padre": -31966,
+      "id": -31957,
+      "padre": -31962,
       "clase": "wxButton",
       "nombre": "VaciarLista",
       "etiqueta": "Vaciar lista",
       "rect": [
         190,
-        528,
+        549,
         109,
         36
       ],
@@ -974,118 +1086,6 @@
       ]
     },
     {
-      "id": -31960,
-      "padre": -31993,
-      "clase": "wxStaticText",
-      "nombre": "EtiquetaFormato",
-      "etiqueta": "Formato:",
-      "rect": [
-        24,
-        582,
-        64,
-        24
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#16211F",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 12,
-        "px": 16,
-        "peso": 400
-      },
-      "texto_px": [
-        63,
-        23
-      ]
-    },
-    {
-      "id": -31959,
-      "padre": -31993,
-      "clase": "wxChoice",
-      "nombre": "Formato",
-      "etiqueta": "",
-      "rect": [
-        96,
-        576,
-        362,
-        36
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 12,
-        "px": 16,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31958,
-      "padre": -31993,
-      "clase": "wxStaticText",
-      "nombre": "EtiquetaCalidad",
-      "etiqueta": "Calidad:",
-      "rect": [
-        474,
-        582,
-        56,
-        24
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#16211F",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 12,
-        "px": 16,
-        "peso": 400
-      },
-      "texto_px": [
-        55,
-        23
-      ]
-    },
-    {
-      "id": -31957,
-      "padre": -31993,
-      "clase": "wxChoice",
-      "nombre": "Calidad",
-      "etiqueta": "",
-      "rect": [
-        538,
-        576,
-        362,
-        36
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 12,
-        "px": 16,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
       "id": 5101,
       "padre": -31993,
       "clase": "wxButton",
@@ -1093,7 +1093,7 @@
       "etiqueta": "Cerrar",
       "rect": [
         825,
-        624,
+        609,
         75,
         36
       ],
