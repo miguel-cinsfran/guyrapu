@@ -16,7 +16,7 @@ from guyrapu.core.idioma import _
 from guyrapu.downloads.opciones_formato import (
     FORMATOS, etiquetas_de_calidad)
 from qa.nvda import (
-    dobles_aplicaciones_ia, dobles_cierre, ventanas_avisos,
+    dobles_aplicaciones_ia, dobles_cierre, dobles_voces, ventanas_avisos,
     ventanas_principal)
 from qa.nvda.ventanas_cierre import VENTANAS as VENTANAS_CIERRE
 from qa.nvda.ventanas_esperas import (PAGINAS as PAGINAS_PREFERENCIAS,
@@ -26,6 +26,7 @@ from guyrapu.ui.busqueda_lista import buscar_prefijo
 
 ventanas_principal.ESTADOS.update(dobles_aplicaciones_ia.ESTADOS)
 ventanas_principal.ESTADOS.update(dobles_cierre.ESTADOS)
+ventanas_principal.ESTADOS.update(dobles_voces.ESTADOS)
 ventanas_principal.ESTADOS.update(ventanas_avisos.ESTADOS)
 
 # Atajos que la app no deja cambiar, en el orden de Tab de su página. El
@@ -245,6 +246,8 @@ VENTANAS = (
         "titulo": "Administrar voces",
         "primero": "Motor de voz",
         "primero_lista": "Motor de voz",
+        "preparar": [{"clase": "estado", "nombre": dobles_voces.ESTADO}],
+        "deshacer": [{"clase": "estado", "nombre": dobles_voces.SOLTAR}],
     },
     {
         "nombre": "obs",
