@@ -15,7 +15,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import codificadores_obs, obs_cliente, perfiles_obs
 from guyrapu.obs import salidas_audio
 from guyrapu.obs import usos_perfil
-from guyrapu.ui import botonera, fila_obs, tema
+from guyrapu.ui import botonera, fila_obs
 from guyrapu.ui import confirmar
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.dialogo_ajustes_perfil import DialogoAjustesPerfil
@@ -43,9 +43,8 @@ class PaginaPerfiles(wx.Panel):
         self._actual = ""
         self._foco_pendiente = None
         self._crear_controles()
-        self.acciones = (self.lista, self.btn_usar, self.btn_usar_para,
-                         self.btn_nuevo, self.btn_duplicar, self.btn_eliminar,
-                         self.btn_editar, self.btn_preparar)
+        self.acciones = (self.lista, self.btn_usar, self.btn_editar,
+                         self.btn_nuevo, self.btn_mas, self.btn_eliminar)
 
     def _crear_controles(self):
         exterior = wx.BoxSizer(wx.VERTICAL)
@@ -58,12 +57,10 @@ class PaginaPerfiles(wx.Panel):
         caja.Add(self.lista, 1, wx.EXPAND)
         etiquetas = self._etiquetas()
         self._crear_lista_acciones(etiquetas)
-        self._crear_botones(etiquetas)
-        tema.boton_principal(self.btn_usar)
-        fila = botonera.armar(self, botones=(
-            self.btn_usar, self.btn_usar_para, self.btn_nuevo,
-            self.btn_duplicar, self.btn_eliminar, self.btn_editar,
-            self.btn_preparar))
+        fila = botonera.armar_pagina(
+            self, self._acciones, self._lista_acciones,
+            ("usar", "editar", "nuevo"))
+        self._crear_botones(fila)
         caja.AddSpacer(8)
         caja.Add(fila, 0, wx.EXPAND)
         exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
@@ -81,47 +78,41 @@ class PaginaPerfiles(wx.Panel):
         }
 
     def _crear_lista_acciones(self, etiquetas):
+        self._acciones = (
+            Accion("usar", etiquetas["usar"], lambda: self.usar(),
+                   motivo=self._motivo),
+            Accion("usar_para", etiquetas["usar_para"],
+                   lambda: self.usar_para(), motivo=self._motivo),
+            Accion("nuevo", etiquetas["nuevo"], lambda: self.nuevo(),
+                   necesita_elemento=False, motivo=self._motivo),
+            Accion("duplicar", etiquetas["duplicar"],
+                   lambda: self.duplicar(), tecla="ctrl+d",
+                   motivo=self._motivo),
+            Accion("eliminar", etiquetas["eliminar"],
+                   lambda: self.eliminar(), tecla="suprimir",
+                   motivo=self._motivo),
+            Accion("editar", etiquetas["editar"],
+                   lambda: self.editar(), tecla="intro",
+                   motivo=self._motivo),
+            Accion("preparar", etiquetas["preparar"],
+                   lambda: self.preparar_perfiles(),
+                   necesita_elemento=False, motivo=self._motivo),
+        )
         self._lista_acciones = ListaConAcciones(
-            self.lista,
-            (
-                Accion("usar", etiquetas["usar"], lambda: self.usar()),
-                Accion("usar_para", etiquetas["usar_para"],
-                       lambda: self.usar_para()),
-                Accion("nuevo", etiquetas["nuevo"], lambda: self.nuevo(),
-                       necesita_elemento=False),
-                Accion("duplicar", etiquetas["duplicar"],
-                       lambda: self.duplicar(), tecla="ctrl+d"),
-                Accion("eliminar", etiquetas["eliminar"],
-                       lambda: self.eliminar(), tecla="suprimir"),
-                Accion("editar", etiquetas["editar"],
-                       lambda: self.editar(), tecla="intro"),
-                Accion("preparar", etiquetas["preparar"],
-                       lambda: self.preparar_perfiles(),
-                       necesita_elemento=False),
-            ),
-            _(VACIO))
+            self.lista, self._acciones, _(VACIO))
 
-    def _crear_botones(self, etiquetas):
-        self.btn_usar = self._boton(
-            etiquetas["usar"], etiquetas["usar"], "usar")
-        self.btn_usar_para = self._boton(
-            etiquetas["usar_para"], _("Usar para…"), "usar_para")
-        self.btn_nuevo = self._boton(
-            etiquetas["nuevo"], etiquetas["nuevo"], "nuevo")
-        self.btn_duplicar = self._boton(
-            etiquetas["duplicar"], etiquetas["duplicar"], "duplicar")
-        self.btn_eliminar = self._boton(
-            etiquetas["eliminar"], etiquetas["eliminar"], "eliminar")
-        self.btn_editar = self._boton(
-            etiquetas["editar"], etiquetas["editar"], "editar")
-        self.btn_preparar = self._boton(
-            etiquetas["preparar"], _("Preparar perfiles…"), "preparar")
+    def _motivo(self):
+        if (self._operaciones.sin_conexion()
+                and not self._operaciones.en_vuelo):
+            return _("Sin conexión con OBS")
+        return ""
 
-    def _boton(self, etiqueta, nombre, clave):
-        control = botonera.boton_de_accion(
-            self, self._lista_acciones, etiqueta, nombre, clave)
-        control._etiqueta_base = etiqueta
-        return control
+    def _crear_botones(self, fila):
+        self.btn_usar = fila.botones["usar"]
+        self.btn_editar = fila.botones["editar"]
+        self.btn_nuevo = fila.botones["nuevo"]
+        self.btn_mas = fila.botones["mas"]
+        self.btn_eliminar = fila.botones["eliminar"]
 
     def _cliente(self):
         cliente = getattr(self._gestor, "_cliente", None)

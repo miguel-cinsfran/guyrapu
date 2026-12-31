@@ -6,14 +6,14 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.core.idioma import N_, _
+from guyrapu.core.idioma import _
+from guyrapu.obs import estado_panel
 from guyrapu.ui import boton_motivo
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preferencias_comun import (
     CampoEstado, boton, nombre_de_etiqueta)
 
-TEXTO_SIN_CONEXION = N_(
-    "Sin conexión con OBS. Ábrelo y usa Conectar, en General.")
+TEXTO_SIN_CONEXION = estado_panel.TEXTO_SIN_CONEXION
 
 
 class PaginaGeneral(wx.Panel):

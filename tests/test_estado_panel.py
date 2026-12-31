@@ -150,6 +150,23 @@ class TestFranja(unittest.TestCase):
             (estado_panel.SIMBOLO_SIN_CONEXION,
              "Sin conexión con OBS", ""))
 
+    def test_conectando_usa_el_mismo_simbolo_y_su_titular(self):
+        self.assertEqual(
+            estado_panel.franja(
+                None, None, estado_panel.CONEXION_CONECTANDO),
+            (estado_panel.SIMBOLO_SIN_CONEXION,
+             "Conectando con OBS", ""))
+
+    def test_texto_de_listas_sale_del_estado_de_conexion(self):
+        self.assertEqual(
+            estado_panel.texto_lista(estado_panel.CONEXION_CONECTANDO),
+            "Conectando con OBS. Si estaba cerrado, puede tardar un poco.")
+        self.assertEqual(
+            estado_panel.texto_lista(estado_panel.CONEXION_SIN_CONEXION),
+            "Sin conexión con OBS. Ábrelo y usa Conectar, en General.")
+        self.assertIsNone(
+            estado_panel.texto_lista(estado_panel.CONEXION_CONECTADO))
+
     def test_sin_microfono_el_detalle_lo_omite(self):
         estado = _resumir(microfono="", grabacion={
             "outputActive": True, "outputPaused": False,

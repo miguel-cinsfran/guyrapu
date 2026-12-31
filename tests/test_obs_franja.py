@@ -146,6 +146,14 @@ class TestFranjaEstado(unittest.TestCase):
                 self.assertEqual(franja._detalle.GetName(), detalle)
                 self.assertEqual(franja._detalle.IsShown(), bool(detalle))
 
+    def test_conectando_muestra_su_titular_apagado_sin_detalle(self):
+        _marco, franja = self._crear()
+        franja.mostrar(None, None, estado_panel.CONEXION_CONECTANDO)
+        self.assertEqual(franja._titular.GetName(), "Conectando con OBS")
+        self.assertEqual(franja._detalle.GetName(), "")
+        self.assertFalse(franja._detalle.IsShown())
+        self.assertEqual(franja._tono, banda.APAGADO)
+
     def test_cada_estado_usa_su_tono(self):
         _marco, franja = self._crear()
         casos = (

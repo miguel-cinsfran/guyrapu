@@ -223,36 +223,108 @@ class TestPestana(BasePagina):
         self.assertFalse(pagina.btn_eliminar.UseForegroundColour())
         self.assertFalse(pagina.btn_eliminar.UseBackgroundColour())
 
-    def test_estan_los_siete_botones_de_la_pestana(self):
-        etiquetas = [boton.GetLabel() for boton in (
-            self.pagina.btn_usar, self.pagina.btn_usar_para,
-            self.pagina.btn_nuevo, self.pagina.btn_duplicar,
-            self.pagina.btn_eliminar, self.pagina.btn_editar,
-            self.pagina.btn_preparar)]
-        self.assertEqual(etiquetas, [
-            "&Usar este perfil", "Usar p&ara…", "&Nuevo…", "&Duplicar…",
-            "&Eliminar perfil", "Editar a&justes…", "&Preparar perfiles…"])
+    def _botones(self):
+        return [hijo for hijo in self.pagina.GetChildren()
+                if isinstance(hijo, wx.Button)]
 
-    def test_los_siete_botones_caben_con_su_texto_al_ancho_minimo(self):
+    def _menu_de_mas(self):
+        vistos = []
+
+        def popup(menu, _posicion=None):
+            vistos.extend(item.GetItemLabel()
+                          for item in menu.GetMenuItems())
+
+        evento = wx.CommandEvent(wx.wxEVT_BUTTON, self.pagina.btn_mas.GetId())
+        evento.SetEventObject(self.pagina.btn_mas)
+        with mock.patch.object(self.pagina.btn_mas, "PopupMenu", popup):
+            self.pagina.btn_mas.GetEventHandler().ProcessEvent(evento)
+        return vistos
+
+    def test_perfiles_tiene_cinco_botones_en_orden(self):
+        botones = self._botones()
+        self.assertEqual(
+            [wx.Control.RemoveMnemonics(boton.GetLabel())
+             for boton in botones],
+            ["Usar este perfil", "Editar ajustes…", "Nuevo…",
+             "Más acciones", "Eliminar perfil"])
+        self.assertEqual(
+            [boton.GetName() for boton in botones],
+            ["Usar este perfil", "Editar ajustes…", "Nuevo…",
+             "Más acciones", "Eliminar perfil"])
+        self.assertIs(botones[0], self.pagina.btn_usar)
+        self.assertIs(botones[3], self.pagina.btn_mas)
+        self.assertIs(botones[4], self.pagina.btn_eliminar)
+
+    def test_mas_acciones_tiene_las_tres_acciones_del_menu(self):
+        self.assertEqual([
+            wx.Control.RemoveMnemonics(etiqueta).split("\t")[0]
+            for etiqueta in self._menu_de_mas()],
+            ["Usar para…", "Duplicar…", "Preparar perfiles…"])
+
+    def test_letra_alt_de_mas_acciones_ejecuta_su_accion(self):
+        codigos = self.pagina._aceleradores
+        self.assertEqual(set(codigos), {"usar_para", "duplicar", "preparar"})
+        with mock.patch.object(self.pagina, "preparar_perfiles") as preparar:
+            evento = wx.CommandEvent(wx.EVT_MENU.typeId, codigos["preparar"])
+            self.pagina.GetEventHandler().ProcessEvent(evento)
+        preparar.assert_called_once_with()
+
+    def test_los_cinco_botones_caben_con_su_texto_al_ancho_minimo(self):
         self.marco.SetClientSize(680, 400)
         self.pagina.SetSize(680, 400)
         self.pagina.Layout()
-        for boton in (self.pagina.btn_usar, self.pagina.btn_usar_para,
-                      self.pagina.btn_nuevo, self.pagina.btn_duplicar,
-                      self.pagina.btn_eliminar, self.pagina.btn_editar,
-                      self.pagina.btn_preparar):
+        for boton in self._botones():
             with self.subTest(boton=boton.GetLabel()):
                 ancho_texto = boton.GetTextExtent(
                     boton.GetLabel().replace("&", "")).GetWidth()
                 self.assertGreaterEqual(
                     boton.GetSize().GetWidth(), ancho_texto + 16)
 
-    def test_el_boton_usar_para_tiene_su_nombre_accesible(self):
-        self.assertEqual(self.pagina.btn_usar_para.GetName(), "Usar para…")
+    def test_las_letras_de_las_siete_acciones_no_chocan(self):
+        from guyrapu.ui.preferencias_comun import letra_de_acceso
+        from tests.letras_acceso import ingles
 
-    def test_el_boton_preparar_tiene_su_nombre_accesible(self):
-        self.assertEqual(self.pagina.btn_preparar.GetName(),
-                         "Preparar perfiles…")
+        def revisar(pagina):
+            acciones = [letra_de_acceso(accion.etiqueta).lower()
+                        for accion in pagina._lista_acciones._acciones]
+            self.assertEqual(len(acciones), len(set(acciones)))
+            letras = [letra_de_acceso(boton.GetLabel()).lower()
+                      for boton in pagina.GetChildren()
+                      if isinstance(boton, wx.Button)]
+            self.assertEqual(len(letras), len(set(letras)))
+            self.assertNotIn(letra_de_acceso(pagina.btn_mas.GetLabel()).lower(),
+                             acciones)
+
+        revisar(self.pagina)
+        with ingles():
+            pagina = PaginaPerfiles(
+                self.marco, self.principal, GestorFalso(), self.operaciones)
+            self.addCleanup(destruir, pagina)
+            self.assertEqual(pagina.lista.GetName(), "OBS profiles")
+            revisar(pagina)
+
+    def test_motivo_sin_conexion_llega_al_menu_de_mas_acciones(self):
+        operaciones = OperacionesFalsas(
+            lambda texto: self.anuncios.append(texto))
+        operaciones.sin_conexion = lambda: True
+        pagina = PaginaPerfiles(self.marco, self.principal, GestorFalso(),
+                                operaciones)
+        self.addCleanup(destruir, pagina)
+        vista = []
+
+        def popup(menu, _posicion=None):
+            vista.extend(item.GetItemLabel()
+                         for item in menu.GetMenuItems())
+
+        evento = wx.CommandEvent(wx.wxEVT_BUTTON, pagina.btn_mas.GetId())
+        evento.SetEventObject(pagina.btn_mas)
+        with mock.patch.object(pagina.btn_mas, "PopupMenu", popup):
+            pagina.btn_mas.GetEventHandler().ProcessEvent(evento)
+        self.assertEqual(
+            vista,
+            ["Usar p&ara… (sin conexión con OBS)",
+             "&Duplicar… (sin conexión con OBS)\tCtrl+D",
+             "&Preparar perfiles… (sin conexión con OBS)"])
 
     def test_fijar_vacio_deja_la_linea_de_vacio_elegida(self):
         self.pagina.fijar([], "")

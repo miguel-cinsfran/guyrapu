@@ -18,6 +18,7 @@ from types import SimpleNamespace
 
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import app_de_prueba, destruir
+from guyrapu.core.idioma import _
 
 _RAIZ = Path(__file__).resolve().parent.parent
 _QA = _RAIZ / "qa"
@@ -145,10 +146,25 @@ class TestMuestraConChatDeLaGaleria(unittest.TestCase):
 
     def _armar(self, nombre):
         entrada = next(e for e in registro.MUESTRAS if e[0] == nombre)
-        ventana = entrada[3](SimpleNamespace(pila=self.pila))
+        ventana = entrada[3](SimpleNamespace(
+            pila=self.pila, carpeta=Path(self.temporal.name)))
         ventana.ShowWithoutActivating()
         self.addCleanup(destruir, ventana)
         return ventana
+
+    def test_muestra_obs_conectando(self):
+        conectando = self._armar("obs_conectando")
+        self.assertEqual(conectando._franja._titular.GetName(),
+                         "Conectando con OBS")
+
+    def test_muestra_obs_sin_conexion_tras_intento_fallido(self):
+        sin_conexion = self._armar("obs")
+        self.assertEqual(
+            sin_conexion._franja._titular.GetName(),
+            "Sin conexión con OBS")
+        self.assertEqual(
+            sin_conexion._pagina_escena.lst_escenas.GetStrings(),
+            [_("Sin conexión con OBS. Ábrelo y usa Conectar, en General.")])
 
     def test_p1_la_muestra_con_chat_deja_la_zona_visible_en_las_tres_paginas(self):
         con_chat = self._armar("principal_con_chat")

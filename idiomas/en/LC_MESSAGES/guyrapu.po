@@ -18606,14 +18606,6 @@ msgstr "Edit &settings…"
 msgid "&Preparar perfiles…"
 msgstr "&Prepare profiles…"
 
-#: guyrapu/ui/obs_pagina_perfiles.py
-msgid "Usar para…"
-msgstr "Use for…"
-
-#: guyrapu/ui/obs_pagina_perfiles.py
-msgid "Preparar perfiles…"
-msgstr "Prepare profiles…"
-
 #: guyrapu/ui/obs_pagina_perfiles.py guyrapu/ui/obs_ventana.py
 msgid "OBS no está disponible."
 msgstr "OBS is not available."
@@ -23514,4 +23506,12 @@ msgstr ""
 #: guyrapu/ui/busqueda_comandos.py
 msgid "Elegido"
 msgstr "Selected"
+
+#: guyrapu/obs/estado_panel.py
+msgid "Conectando con OBS. Si estaba cerrado, puede tardar un poco."
+msgstr "Connecting to OBS. If it was closed, this may take a moment."
+
+#: guyrapu/obs/estado_panel.py
+msgid "Conectando con OBS"
+msgstr "Connecting to OBS"
 

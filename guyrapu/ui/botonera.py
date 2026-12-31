@@ -59,10 +59,10 @@ def boton_de_accion(panel, lista, etiqueta, nombre, clave):
 
 
 def _crear_boton(panel, accion, lista):
-    boton = wx.Button(panel, label=accion.etiqueta,
-                      name=nombre_de_etiqueta(accion.etiqueta))
-    boton.Bind(wx.EVT_BUTTON,
-               lambda _evento, clave=accion.clave: lista.ejecutar(clave))
+    boton = boton_de_accion(
+        panel, lista, accion.etiqueta,
+        nombre_de_etiqueta(accion.etiqueta), accion.clave)
+    boton._etiqueta_base = accion.etiqueta
     return boton
 
 
@@ -93,8 +93,28 @@ def _poner_aceleradores(panel, lista, acciones):
     panel._ids_aceleradores = reservados
 
 
-def _crear_boton_mas(panel, lista, acciones):
+def _etiqueta_mas(acciones):
+    usadas = set()
+    for accion in acciones:
+        letra = letra_de_acceso(accion.etiqueta)
+        if letra is not None:
+            usadas.add(letra.lower())
     etiqueta = _("Más accio&nes")
+    letra = letra_de_acceso(etiqueta)
+    if letra is None or letra.lower() not in usadas:
+        return etiqueta
+    texto = etiqueta.replace("&", "")
+    for indice in range(len(texto) - 1, -1, -1):
+        caracter = texto[indice]
+        if (caracter.isascii() and caracter.isalpha()
+                and caracter.lower() not in usadas):
+            return f"{texto[:indice]}&{texto[indice:]}"
+    return etiqueta
+
+
+def _crear_boton_mas(panel, lista, acciones, etiqueta=None):
+    if etiqueta is None:
+        etiqueta = _("Más accio&nes")
     boton = wx.Button(panel, label=etiqueta,
                       name=nombre_de_etiqueta(etiqueta))
     boton._abre_menu = True
@@ -126,6 +146,7 @@ def _armar_fila(botones):
             fila.AddSpacer(HUECO_ELIMINAR - HUECO)
         banderas = wx.BOTTOM if ultimo else wx.RIGHT | wx.BOTTOM
         fila.Add(boton, 0, banderas, HUECO)
+    fila.botones = {clave or "mas": boton for clave, boton in botones}
     return fila
 
 
@@ -140,7 +161,11 @@ def armar_pagina(panel, acciones, lista, visibles):
                if accion.clave not in claves
                and accion.clave != "eliminar"]
     if en_menu:
-        botones.append((None, _crear_boton_mas(panel, lista, en_menu)))
+        visibles = [por_clave[clave] for clave in claves]
+        if "eliminar" in por_clave:
+            visibles.append(por_clave["eliminar"])
+        etiqueta = _etiqueta_mas(visibles)
+        botones.append((None, _crear_boton_mas(panel, lista, en_menu, etiqueta)))
     if "eliminar" in por_clave:
         botones.append(("eliminar", _crear_boton(
             panel, por_clave["eliminar"], lista)))

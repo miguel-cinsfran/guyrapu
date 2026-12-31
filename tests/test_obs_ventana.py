@@ -3,6 +3,8 @@
 """Pruebas de la búsqueda y el primer plano de la ventana de OBS."""
 
 import ctypes
+import threading
+import time
 import unittest
 from ctypes import wintypes
 from types import SimpleNamespace
@@ -13,14 +15,19 @@ import wx
 from tests.pseudo_prueba import con_pseudo
 from tests.ventanas_prueba import app_de_prueba, destruir
 from guyrapu.core.idioma import _
-from guyrapu.obs import obs_ventana
+from guyrapu.obs import obs_cliente, obs_ventana
+from guyrapu.ui import escena_pagina_audio
+from guyrapu.ui import escena_pagina_escena
+from guyrapu.ui import escena_pagina_fuentes
 from guyrapu.ui import gui_grabaciones
 from guyrapu.ui import gui_transmision
 from guyrapu.ui import obs_pagina_general
+from guyrapu.ui import obs_pagina_perfiles
 from guyrapu.ui import obs_ventana as panel_obs
 from guyrapu.ui import operaciones_obs
 from guyrapu.ui import banda, tema
 from guyrapu.ui.preferencias_comun import CampoEstado
+from tests.test_gui_transmision import GestorFalso
 
 
 class TestMostrar(unittest.TestCase):
@@ -252,6 +259,12 @@ class TestVentanaSinDeshabilitar(unittest.TestCase):
             for control in pagina.acciones:
                 self.assertTrue(control.IsEnabled(), control.GetName())
 
+    def test_sin_conexion_probar_conserva_el_motivo_al_cambiar_su_rotulo(self):
+        pagina = self._fallar(self._crear())._pagina_audio
+        pagina._cambiar_rotulo("&Detener prueba")
+        self.assertEqual(pagina.btn_probar.GetLabel(),
+                         "&Detener prueba (sin conexión con OBS)")
+
     def test_sin_conexion_btn_cambiar_dice_el_motivo_y_avisa_al_pulsar(self):
         dialogo = self._fallar(self._crear())
         boton = dialogo._pagina_escena.btn_cambiar
@@ -376,7 +389,7 @@ class TestFranjaEnVentana(unittest.TestCase):
     def tearDownClass(cls):
         del cls.app
 
-    def _crear(self):
+    def _crear(self, pestana=panel_obs.PESTANA_ESCENA):
         principal = SimpleNamespace(_config={})
         with mock.patch.object(panel_obs.VentanaObs, "_en_hilo"), \
                 mock.patch.object(gui_grabaciones.grabaciones, "existentes",
@@ -384,7 +397,7 @@ class TestFranjaEnVentana(unittest.TestCase):
                 mock.patch.object(gui_transmision.ganchos,
                                   "cargar_perfiles", return_value=[]):
             dialogo = panel_obs.VentanaObs(
-                None, principal, gestor=GestorConectado())
+                None, principal, gestor=GestorConectado(), pestana=pestana)
         self.addCleanup(destruir, dialogo)
         return dialogo
 
@@ -476,9 +489,8 @@ class TestFranjaEnVentana(unittest.TestCase):
             "Iniciar grabación", "Grabar también al transmitir",
             "Grabaciones y clips"])
         self.assertEqual(nombres["Perfiles"], [
-            "Perfiles de OBS", "Usar este perfil", "Usar para…", "Nuevo…",
-            "Duplicar…", "Eliminar perfil", "Editar ajustes…",
-            "Preparar perfiles…"])
+            "Perfiles de OBS", "Usar este perfil", "Editar ajustes…",
+            "Nuevo…", "Más acciones", "Eliminar perfil"])
         self.assertEqual(nombres["Escena"], [
             "Escenas", "Cambiar escena", "Agregar escena…", "Fuentes",
             "Aplicar diseño…", "Guardar disposición…", "Agregar fuente…",
@@ -557,6 +569,416 @@ class TestFranjaEnVentana(unittest.TestCase):
                 nombres.append(hijo.GetName())
             nombres.extend(self._en_orden(hijo))
         return nombres
+
+    def test_p5_los_cinco_botones_de_perfiles_entran_en_un_renglon_al_minimo(
+            self):
+        from tests.letras_acceso import ingles
+
+        import contextlib
+
+        for en_ingles in (False, True):
+            contexto = ingles() if en_ingles else contextlib.nullcontext()
+            with contexto:
+                ventana = self._crear(pestana=panel_obs.PESTANA_PERFILES)
+                ventana._en_hilo = lambda *a, **k: None
+                ventana._pagina_perfiles.releer = lambda: None
+                ventana.ShowWithoutActivating()
+                wx.Yield()
+                pagina = ventana._pagina_perfiles
+                pagina.Layout()
+                botones = [hijo for hijo in pagina.GetChildren()
+                           if isinstance(hijo, wx.Button)]
+                with self.subTest(ingles=en_ingles):
+                    self.assertEqual(len(botones), 5)
+                    self.assertEqual(
+                        len({boton.GetPosition().y for boton in botones}), 1)
+                    derecho = pagina.GetClientSize().width
+                    for boton in botones:
+                        self.assertGreaterEqual(derecho, boton.GetPosition().x
+                                                + boton.GetSize().width,
+                                                boton.GetLabel())
+                ventana.Hide()
+
+    def test_p6_la_ventana_se_agranda_y_las_listas_y_el_estado_crecen(self):
+        ventana = self._crear()
+        estilo = ventana.GetWindowStyleFlag()
+        self.assertTrue(estilo & wx.RESIZE_BORDER)
+        self.assertTrue(estilo & wx.MAXIMIZE_BOX)
+        self.assertEqual(ventana.GetMinSize(), ventana.GetSize())
+        ventana._en_hilo = lambda *a, **k: None
+        ventana.ShowWithoutActivating()
+        wx.Yield()
+        ventana._pagina_perfiles.releer = lambda: None
+        ventana._pagina_grabacion.releer_lista = lambda: None
+
+        def medir():
+            datos = {}
+            for indice, nombre, obtener in (
+                    (panel_obs.PESTANA_GENERAL, "general",
+                     lambda p: p.txt_estado.GetSize().height),
+                    (panel_obs.PESTANA_ESCENA, "escena",
+                     lambda p: p.lst_escenas.GetSize().height),
+                    (panel_obs.PESTANA_ESCENA, "fuentes",
+                     lambda p: p.pagina_fuentes.lst_fuentes.GetSize().height),
+                    (panel_obs.PESTANA_AUDIO, "audio",
+                     lambda p: p.lst_audio.GetSize().height),
+                    (panel_obs.PESTANA_PERFILES, "perfiles",
+                     lambda p: p.lista.GetSize().height)):
+                ventana.nb.SetSelection(indice)
+                pagina = ventana.nb.GetPage(indice)
+                pagina.Layout()
+                wx.Yield()
+                datos[nombre] = obtener(pagina)
+            return datos
+
+        antes = medir()
+        tamano = ventana.GetSize()
+        indice = wx.Display.GetFromWindow(ventana)
+        area = wx.Display(max(0, indice)).GetClientArea()
+        ventana.SetSize((
+            min(area.width, tamano.width + 200),
+            min(area.height, tamano.height + 100)))
+        wx.Yield()
+        self.assertGreater(ventana.GetSize().width, tamano.width)
+        despues = medir()
+        for nombre in antes:
+            with self.subTest(control=nombre):
+                self.assertGreater(despues[nombre], antes[nombre])
+        ventana.Hide()
+
+
+class ClientePerfilesEspera:
+
+    def __init__(self, perfiles=("Casa",)):
+        self._perfiles = tuple(perfiles)
+
+    def pedir(self, tipo, datos=None, parada=None):
+        if tipo == "GetProfileList":
+            return {"responseData": {
+                "profiles": list(self._perfiles),
+                "currentProfileName": self._perfiles[0]
+                if self._perfiles else ""}}
+        return {"responseData": {}}
+
+
+class GestorEspera(GestorFalso):
+
+    def __init__(self, falla=False, vacio=False):
+        super().__init__()
+        self.falla = falla
+        self.vacio = vacio
+        self.evento = threading.Event()
+        self._conectado = False
+        self.intentos = 0
+        self._cliente = ClientePerfilesEspera(
+            () if vacio else ("Casa",))
+
+    @property
+    def conectado(self):
+        return self._conectado
+
+    def bloquear(self, falla=None):
+        self.evento = threading.Event()
+        self._conectado = False
+        if falla is not None:
+            self.falla = falla
+
+    def soltar(self):
+        self.evento.set()
+
+    def conectar(self):
+        self.intentos += 1
+        if not self.evento.wait(10):
+            raise obs_cliente.ObsError("OBS no respondió")
+        if self.falla:
+            raise obs_cliente.ObsError("OBS no está disponible")
+        self._conectado = True
+
+    def escenas(self):
+        return () if self.vacio else super().escenas()
+
+    def escena_al_aire(self):
+        return "" if self.vacio else super().escena_al_aire()
+
+    def fuentes(self, escena):
+        return () if self.vacio else super().fuentes(escena)
+
+    def filas_escena(self, escena, parada=None):
+        if self.vacio:
+            return ()
+        return super().filas_escena(escena, parada)
+
+    def entradas_audio(self):
+        return () if self.vacio else super().entradas_audio()
+
+    def fuentes_audio(self, parada=None):
+        return () if self.vacio else ("Mic/Aux",)
+
+    def descripcion_escena(self, escena=None, parada=None):
+        if self.vacio:
+            return ""
+        return super().descripcion_escena(escena, parada)
+
+
+class TestConexionPanel(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+
+    @classmethod
+    def tearDownClass(cls):
+        del cls.app
+
+    def setUp(self):
+        self.anuncios = []
+        parches = (
+            mock.patch.object(
+                panel_obs.obs_lanzador, "asegurar_obs",
+                lambda probar, al_anunciar=None, parada=None: probar()),
+            mock.patch.object(
+                panel_obs, "anunciar",
+                lambda texto, *a, **k: self.anuncios.append(texto)),
+            mock.patch.object(
+                panel_obs, "anunciar_con_sonido",
+                lambda texto, *a, **k: self.anuncios.append(texto)),
+            mock.patch.object(operaciones_obs, "avisar"),
+            mock.patch.object(
+                gui_grabaciones.grabaciones, "existentes", return_value=[]),
+            mock.patch.object(
+                gui_transmision.ganchos, "cargar_perfiles", return_value=[]),
+            mock.patch.object(
+                escena_pagina_fuentes.chat_en_video.overlay_servidor,
+                "esta_encendido", lambda: False),
+            mock.patch.object(
+                escena_pagina_audio.filtros_microfono, "leer_filtros_de",
+                side_effect=lambda nombres: {n: () for n in nombres}),
+            mock.patch.object(
+                escena_pagina_audio.filtros_microfono, "leer_filtros",
+                return_value=()),
+        )
+        for parche in parches:
+            parche.start()
+            self.addCleanup(parche.stop)
+
+    def _abrir(self, gestor):
+        ventana = panel_obs.VentanaObs(
+            None, SimpleNamespace(_config={"obs_microfono": "Mic/Aux"}),
+            gestor=gestor)
+        self.addCleanup(self._cerrar, ventana, gestor)
+        return ventana
+
+    def _cerrar(self, ventana, gestor):
+        gestor.soltar()
+        limite = time.monotonic() + 5
+        while time.monotonic() < limite:
+            if not ventana._operaciones.en_vuelo:
+                break
+            wx.SafeYield()
+            time.sleep(0.005)
+        destruir(ventana)
+
+    def _esperar(self, condicion, segundos=5.0):
+        limite = time.monotonic() + segundos
+        while time.monotonic() < limite:
+            wx.SafeYield()
+            if condicion():
+                return True
+            time.sleep(0.005)
+        wx.SafeYield()
+        return condicion()
+
+    def _cuatro_listas(self, ventana):
+        return (
+            ventana._pagina_escena.lst_escenas,
+            ventana._pagina_fuentes.lst_fuentes,
+            ventana._pagina_audio.lst_audio,
+            ventana._pagina_perfiles.lista,
+        )
+
+    def _pulsar(self, boton):
+        boton.GetEventHandler().ProcessEvent(
+            wx.CommandEvent(wx.EVT_BUTTON.typeId, boton.GetId()))
+
+    def _cambiar_pagina(self, ventana, indice):
+        ventana.nb.SetSelection(indice)
+        evento = wx.BookCtrlEvent(
+            wx.EVT_NOTEBOOK_PAGE_CHANGED.typeId, ventana.nb.GetId())
+        evento.SetSelection(indice)
+        ventana.nb.GetEventHandler().ProcessEvent(evento)
+        wx.SafeYield()
+
+    def test_p1_al_abrir_las_listas_y_el_estado_dicen_conectando(self):
+        conectando = _(
+            "Conectando con OBS. Si estaba cerrado, puede tardar un poco.")
+        gestor = GestorEspera()
+        ventana = self._abrir(gestor)
+        self.assertEqual(ventana._franja._titular.GetName(),
+                         "Conectando con OBS")
+        self.assertEqual(ventana._pagina_general.texto(), conectando)
+        for lista in self._cuatro_listas(ventana):
+            with self.subTest(lista=lista.GetName()):
+                self.assertEqual(lista.GetStrings(), [conectando])
+                self.assertEqual(lista.GetSelection(), 0)
+        ventana.ShowWithoutActivating()
+        wx.Yield()
+        lista = ventana._pagina_escena.lst_escenas
+        lista.SetFocus()
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), lista)
+        gestor.soltar()
+        self.assertTrue(self._esperar(
+            lambda: not ventana._operaciones.en_vuelo
+            and ventana._pagina_escena.lst_escenas.GetStrings()
+            != [conectando]))
+        self.assertIs(wx.Window.FindFocus(), lista)
+        self.assertEqual(
+            ventana._pagina_escena.lst_escenas.GetStrings(),
+            ["Principal, escena actual, 3 fuentes", "Juego, 1 fuente"])
+        self.assertEqual(
+            ventana._pagina_fuentes.lst_fuentes.GetStrings(),
+            ["Cámara", "Chat en el vídeo", "Juego"])
+        self.assertNotEqual(ventana._franja._titular.GetName(),
+                            "Conectando con OBS")
+        self.assertNotEqual(ventana._pagina_general.texto(), conectando)
+        self._cambiar_pagina(ventana, panel_obs.PESTANA_AUDIO)
+        self.assertTrue(self._esperar(
+            lambda: not ventana._operaciones.en_vuelo
+            and ventana._pagina_audio.lst_audio.GetStrings()
+            and ventana._pagina_audio.lst_audio.GetStrings()[0]
+            .startswith("Mic/Aux")))
+        self._cambiar_pagina(ventana, panel_obs.PESTANA_PERFILES)
+        self.assertTrue(self._esperar(
+            lambda: not ventana._operaciones.en_vuelo
+            and ventana._pagina_perfiles.lista.GetStrings()
+            == ["Casa (en uso)"]))
+        self.assertEqual(
+            self.anuncios.count(gestor.descripcion_escena("Principal")), 1)
+        ventana.Hide()
+
+    def test_p2_conectar_despues_de_fallo_vuelve_a_decir_conectando(self):
+        conectando = _(
+            "Conectando con OBS. Si estaba cerrado, puede tardar un poco.")
+        gestor = GestorEspera(falla=True)
+        ventana = self._abrir(gestor)
+        gestor.soltar()
+        self.assertTrue(self._esperar(
+            lambda: not ventana._operaciones.en_vuelo
+            and ventana._pagina_general.texto() == "OBS no está disponible"))
+        gestor.bloquear(falla=False)
+        boton = ventana._pagina_general.btn_actualizar
+        self.assertEqual(
+            wx.Control.RemoveMnemonics(boton.GetLabel()), "Conectar")
+        self._pulsar(boton)
+        self.assertEqual(ventana._franja._titular.GetName(),
+                         "Conectando con OBS")
+        self.assertEqual(ventana._pagina_general.texto(), conectando)
+        for lista in self._cuatro_listas(ventana):
+            with self.subTest(lista=lista.GetName()):
+                self.assertEqual(lista.GetStrings(), [conectando])
+        with mock.patch.object(operaciones_obs, "anunciar") as anunciar:
+            self._pulsar(boton)
+        anunciar.assert_called_once_with("Consultando OBS.")
+        gestor.soltar()
+        self.assertTrue(self._esperar(
+            lambda: not ventana._operaciones.en_vuelo
+            and ventana._pagina_general.btn_actualizar.GetName()
+            == "Actualizar estado"))
+        self.assertEqual(
+            ventana._pagina_escena.lst_escenas.GetStrings()[0],
+            "Principal, escena actual, 3 fuentes")
+
+    def test_p3_al_fallar_las_listas_la_franja_y_general_dan_el_motivo(self):
+        sin_conexion = _(
+            "Sin conexión con OBS. Ábrelo y usa Conectar, en General.")
+        gestor = GestorEspera(falla=True)
+        ventana = self._abrir(gestor)
+        ventana.ShowWithoutActivating()
+        wx.Yield()
+        lista = ventana._pagina_perfiles.lista
+        lista.SetFocus()
+        wx.Yield()
+        gestor.soltar()
+        self.assertTrue(self._esperar(
+            lambda: not ventana._operaciones.en_vuelo
+            and ventana._pagina_general.texto() != ""))
+        self.assertIs(wx.Window.FindFocus(), lista)
+        self.assertEqual(ventana._franja._titular.GetName(),
+                         "Sin conexión con OBS")
+        for control in self._cuatro_listas(ventana):
+            with self.subTest(lista=control.GetName()):
+                self.assertEqual(control.GetStrings(), [sin_conexion])
+        self.assertEqual(ventana._pagina_general.texto(),
+                         "OBS no está disponible")
+        self.assertEqual(
+            wx.Control.RemoveMnemonics(
+                ventana._pagina_general.btn_actualizar.GetLabel()),
+            "Conectar")
+        ventana.Hide()
+
+    def test_p4_lista_vacia_de_verdad_dice_su_texto_de_siempre(self):
+        gestor = GestorEspera(vacio=True)
+        ventana = self._abrir(gestor)
+        gestor.soltar()
+        self.assertTrue(self._esperar(
+            lambda: not ventana._operaciones.en_vuelo
+            and ventana._pagina_escena.lst_escenas.GetStrings()
+            == [_(escena_pagina_escena.VACIO)]))
+        self._cambiar_pagina(ventana, panel_obs.PESTANA_AUDIO)
+        self.assertTrue(self._esperar(
+            lambda: not ventana._operaciones.en_vuelo
+            and ventana._pagina_audio.lst_audio.GetStrings()
+            == [_(escena_pagina_audio.VACIO)]))
+        self._cambiar_pagina(ventana, panel_obs.PESTANA_PERFILES)
+        self.assertTrue(self._esperar(
+            lambda: not ventana._operaciones.en_vuelo
+            and ventana._pagina_perfiles.lista.GetStrings()
+            == [_(obs_pagina_perfiles.VACIO)]))
+        self.assertEqual(
+            ventana._pagina_fuentes.lst_fuentes.GetStrings(),
+            [_(escena_pagina_fuentes.VACIO)])
+
+    def test_p7_silenciar_mic_actualiza_la_franja_y_general(self):
+        gestor = GestorEspera()
+        ventana = self._abrir(gestor)
+        ventana.ShowWithoutActivating()
+        wx.Yield()
+        gestor.soltar()
+        self.assertTrue(self._esperar(
+            lambda: not ventana._operaciones.en_vuelo))
+        self._cambiar_pagina(ventana, panel_obs.PESTANA_AUDIO)
+        self.assertTrue(self._esperar(
+            lambda: not ventana._operaciones.en_vuelo
+            and ventana._pagina_audio.lst_audio.GetStrings()
+            and ventana._pagina_audio.lst_audio.GetStrings()[0]
+            .startswith("Mic/Aux")))
+        self.assertIn("Micrófono Mic/Aux: activado",
+                      ventana._pagina_general.texto())
+        self.assertIn("Micrófono activado",
+                      ventana._franja._detalle.GetName())
+        casilla = ventana._pagina_audio.chk_silenciar
+        casilla.SetFocus()
+        wx.Yield()
+        self.anuncios.clear()
+        vistos = []
+        with mock.patch.object(
+                escena_pagina_audio.gui_microfono, "anunciar",
+                vistos.append), \
+                mock.patch.object(operaciones_obs, "anunciar") as consulta:
+            casilla.SetValue(True)
+            casilla.GetEventHandler().ProcessEvent(
+                wx.CommandEvent(wx.EVT_CHECKBOX.typeId, casilla.GetId()))
+            self.assertTrue(self._esperar(
+                lambda: not ventana._operaciones.en_vuelo
+                and "Micrófono Mic/Aux: silenciado"
+                in ventana._pagina_general.texto()
+                and ventana._franja._detalle.GetName().startswith(
+                    "Micrófono silenciado")))
+        consulta.assert_not_called()
+        self.assertEqual(vistos, ["Mic/Aux: silenciada."])
+        self.assertEqual(self.anuncios, [])
+        self.assertIs(wx.Window.FindFocus(), casilla)
+        ventana.Hide()
 
 
 class TestPrepararPerfilesAlAbrir(unittest.TestCase):

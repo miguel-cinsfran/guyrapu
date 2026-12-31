@@ -30,6 +30,7 @@ class FranjaEstado(banda.Banda):
         self.SetName("FranjaEstado")
         self._estado = None
         self._transmision = {}
+        self._conexion = estado_panel.CONEXION_SIN_CONEXION
         self._conectado = False
         self._tono = banda.APAGADO
         self._base = 0
@@ -58,7 +59,8 @@ class FranjaEstado(banda.Banda):
         """Muestra la lectura de OBS y decide si el reloj corre."""
         self._estado = estado
         self._transmision = dict(transmision or {})
-        self._conectado = bool(conectado)
+        self._conexion = estado_panel.normalizar_conexion(conectado)
+        self._conectado = self._conexion == estado_panel.CONEXION_CONECTADO
         self._leido = time.monotonic()
         self._base = int(float(
             self._transmision.get("outputDuration", 0) or 0))
@@ -75,7 +77,7 @@ class FranjaEstado(banda.Banda):
 
     def _pintar_estado(self, estado):
         simbolo, titular, detalle = estado_panel.franja(
-            estado, self._transmision, self._conectado,
+            estado, self._transmision, self._conexion,
             sin_sonido=self._sin_sonido)
         self._tono = _TONOS.get(simbolo, banda.NORMAL)
         self.poner(titular, detalle, tono=self._tono)

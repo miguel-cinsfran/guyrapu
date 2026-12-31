@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.capture import redaccion
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import consultas_transmision
 from guyrapu.obs import escenas_obs
@@ -17,7 +16,7 @@ from guyrapu.obs import obs_lanzador
 from guyrapu.obs.obs_destinos import DESTINOS
 from guyrapu.obs.obs_panel import GestorPanelObs
 from guyrapu.obs.restablecimiento import RegistroRestablecimiento
-from guyrapu.ui import (aviso_importante, ayuda_manual, boton_motivo,
+from guyrapu.ui import (aviso_importante, ayuda_manual,
                         comando_cerrar_obs, dialogo_prueba_equipo,
                         gui_microfono, obs_preparar, paleta, tecla_escape,
                         ventana_independiente)
@@ -26,12 +25,13 @@ from guyrapu.ui.accesibilidad import (
 from guyrapu.ui.escena_pagina_audio import PaginaAudio
 from guyrapu.ui.escena_pagina_escena import PaginaEscena
 from guyrapu.ui.gui_transmision import PaginaTransmision
+from guyrapu.ui.obs_conexion import aplicar_conexion
 from guyrapu.ui.obs_franja import FranjaEstado
 from guyrapu.ui.obs_pagina_grabacion import PaginaGrabacion
-from guyrapu.ui.obs_pagina_general import PaginaGeneral, TEXTO_SIN_CONEXION
+from guyrapu.ui.obs_pagina_general import PaginaGeneral
 from guyrapu.ui.obs_pagina_perfiles import PaginaPerfiles
 from guyrapu.ui.operaciones_obs import OperacionesObs, OperacionesPanelObs
-from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
+from guyrapu.ui.preferencias_comun import boton
 
 PESTANA_GENERAL = 0
 PESTANA_ESCENA = 1
@@ -52,7 +52,8 @@ class VentanaObs(wx.Dialog):
     def __init__(self, parent, principal, gestor=None,
                  pestana=PESTANA_ESCENA, preparar=False):
         super().__init__(None, title=_("Panel de OBS"), size=(680, 600),
-                         style=wx.DEFAULT_DIALOG_STYLE | wx.MINIMIZE_BOX,
+                         style=wx.DEFAULT_DIALOG_STYLE | wx.MINIMIZE_BOX
+                         | wx.RESIZE_BORDER | wx.MAXIMIZE_BOX,
                          name="DialogoObs")
         self._principal = principal
         self._preparar = preparar
@@ -85,6 +86,8 @@ class VentanaObs(wx.Dialog):
         self._enlazar_eventos()
         self.SetMinSize((620, -1))
         paleta.pintar_ventana(self)
+        self.SetMinSize(self.GetSize())
+        self._fijar_motivos(True)
         # La franja es el primer hijo: sin esto, el foco cae en ella, que no
         # dice nada, hasta que OBS contesta.
         self.nb.GetCurrentPage().SetFocus()
@@ -98,7 +101,8 @@ class VentanaObs(wx.Dialog):
             self._restablecimiento, self._escena_elegida, self._elegir_escena)
         self._pagina_fuentes = self._pagina_escena.pagina_fuentes
         self._pagina_audio = PaginaAudio(
-            self.nb, self._principal, self._gestor, self._operaciones)
+            self.nb, self._principal, self._gestor, self._operaciones,
+            self._refrescar_general)
         self._pagina_grabacion = PaginaGrabacion(
             self.nb, self._principal, self._gestor, self._operaciones,
             self._refrescar_grabacion)
@@ -252,6 +256,7 @@ class VentanaObs(wx.Dialog):
         if not self._operaciones.puede_correr(necesita_conexion=False):
             return
         if not bool(self._gestor.conectado):
+            self._fijar_motivos(True)
             self._en_hilo(self._cargar_inicial, self._conectada_cargada)
             return
         destino = self._pagina_transmision.destino_actual()
@@ -318,33 +323,14 @@ class VentanaObs(wx.Dialog):
             credenciales.hay_sesion(), self._refrescar_general,
             self._anunciar_equipo, self._escribir_fallo).empezar()
 
-    def _fijar_motivos(self):
-        conectado = bool(self._gestor.conectado)
-        motivo = "" if conectado else _("Sin conexión con OBS")
-        vacio = None if conectado else _(TEXTO_SIN_CONEXION)
-        paginas = (self._pagina_transmision, self._pagina_escena,
-                   self._pagina_audio, self._pagina_grabacion,
-                   self._pagina_perfiles, self._pagina_fuentes,
-                   self._pagina_general)
-        for pagina in paginas:
-            fijar_vacio = getattr(pagina, "fijar_vacio", None)
-            if fijar_vacio is not None:
-                fijar_vacio(vacio)
-            for control in pagina.acciones:
-                if control is self._pagina_general.btn_actualizar:
-                    continue
-                base = getattr(control, "_etiqueta_base", None)
-                if base is None:
-                    continue
-                control._motivo = motivo
-                if isinstance(control, wx.Button):
-                    boton_motivo.poner(control, base, motivo)
-                    etiqueta = control.GetLabel()
-                else:
-                    etiqueta = redaccion.etiqueta_con_motivo(base, motivo)
-                    control.SetLabel(etiqueta)
-                control.SetName(nombre_de_etiqueta(etiqueta))
-        self._pagina_general.fijar_conexion(conectado)
+    def _fijar_motivos(self, conectando=False):
+        if conectando:
+            conexion = estado_panel.CONEXION_CONECTANDO
+        elif bool(self._gestor.conectado):
+            conexion = estado_panel.CONEXION_CONECTADO
+        else:
+            conexion = estado_panel.CONEXION_SIN_CONEXION
+        aplicar_conexion(self, conexion)
 
     def _escribir_fallo(self, mensaje):
         self._pagina_general.mostrar([mensaje])

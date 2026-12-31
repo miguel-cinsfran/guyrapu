@@ -200,16 +200,16 @@ def _musica(datos, tiempo=0):
     return musica_ventana.VentanaMusica(None, control)
 
 
-def _obs(datos):
-    from guyrapu.ui import obs_ventana
+def _obs(datos, sin_conexion=True):
+    from guyrapu.ui import obs_ventana, operaciones_obs
     from tests.test_gui_transmision import GestorFalso, PrincipalFalsa
 
     sembrar_grabaciones(datos)
-    _parche(datos, obs_ventana.OperacionesObs, "en_hilo", lambda *a, **k: None)
-    _parche(datos, obs_ventana.obs_lanzador, "asegurar_obs", lambda *a, **k: False)
+    _parche(datos, operaciones_obs, "avisar", mock.Mock())
+    _parche(datos, obs_ventana.OperacionesObs, "en_hilo",
+            lambda self, *a, **k: sin_conexion and self.fallo("OBS no está disponible."))
     _parche(datos, obs_ventana.wx, "CallAfter", lambda *a, **k: None)
-    _parche(datos, obs_ventana, "anunciar", mock.Mock())
-    return obs_ventana.VentanaObs(None, PrincipalFalsa(), gestor=GestorFalso())
+    return obs_ventana.VentanaObs(None, PrincipalFalsa(), gestor=GestorFalso(fallo=sin_conexion))
 
 
 def _ia(datos, con_datos=True):
@@ -369,6 +369,7 @@ _registrar("interaccion", "VentanaInteraccion", "con_datos", _interaccion)
 _registrar("musica", "VentanaMusica", "con_datos", _musica)
 _registrar("musica_sonando", "VentanaMusica", "con_cancion", lambda datos: _musica(datos, 72000))
 _registrar("obs", "VentanaObs", "sin_obs", _obs)
+_registrar("obs_conectando", "VentanaObs", "conectando", lambda datos: _obs(datos, False))
 _registrar("ia", "VentanaIA", "con_datos", _ia)
 _registrar("ia_vacia", "VentanaIA", "vacia",
            lambda datos: _ia(datos, con_datos=False))

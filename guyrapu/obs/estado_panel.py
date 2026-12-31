@@ -9,13 +9,50 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import N_, _
 from guyrapu.obs.obs_estado import _duracion
 
 SIMBOLO_TRANSMITIENDO = "transmitiendo"
 SIMBOLO_SIN_TRANSMITIR = "sin_transmitir"
 SIMBOLO_AVISO = "aviso"
 SIMBOLO_SIN_CONEXION = "sin_conexion"
+
+CONEXION_CONECTANDO = "conectando"
+CONEXION_CONECTADO = "conectado"
+CONEXION_SIN_CONEXION = "sin_conexion"
+
+TEXTO_SIN_CONEXION = N_(
+    "Sin conexión con OBS. Ábrelo y usa Conectar, en General.")
+TEXTO_CONECTANDO = N_(
+    "Conectando con OBS. Si estaba cerrado, puede tardar un poco.")
+
+_TEXTO_FRANJA = {
+    CONEXION_CONECTANDO: N_("Conectando con OBS"),
+    CONEXION_SIN_CONEXION: N_("Sin conexión con OBS"),
+}
+_TEXTO_LISTA = {
+    CONEXION_CONECTANDO: TEXTO_CONECTANDO,
+    CONEXION_SIN_CONEXION: TEXTO_SIN_CONEXION,
+}
+
+
+def normalizar_conexion(conectado) -> str:
+    """Devuelve el estado de conexión, también desde un booleano."""
+    if isinstance(conectado, str):
+        return conectado
+    return CONEXION_CONECTADO if conectado else CONEXION_SIN_CONEXION
+
+
+def texto_lista(conexion):
+    """El texto de las listas vacías, o None si hay conexión."""
+    clave = _TEXTO_LISTA.get(normalizar_conexion(conexion))
+    return _(clave) if clave else None
+
+
+def titular_conexion(conexion) -> str:
+    """El titular de la franja para el estado de conexión, o vacío."""
+    clave = _TEXTO_FRANJA.get(normalizar_conexion(conexion))
+    return _(clave) if clave else ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,16 +150,19 @@ def _detalle(estado, sin_sonido=False) -> str:
 
 def franja(estado, transmision, conectado, sin_sonido=False) -> tuple:
     """Devuelve el símbolo, el titular y el detalle de la franja superior."""
-    if not conectado:
-        return (SIMBOLO_SIN_CONEXION, _("Sin conexión con OBS"), "")
+    conexion = normalizar_conexion(conectado)
+    if conexion != CONEXION_CONECTADO:
+        if conexion not in _TEXTO_FRANJA:
+            conexion = CONEXION_SIN_CONEXION
+        return (SIMBOLO_SIN_CONEXION, titular_conexion(conexion), "")
     transmision = transmision or {}
     activa = bool(transmision.get("outputActive", False))
     if estado is not None and estado.tono == "aviso" and not activa:
         return (SIMBOLO_AVISO, estado.titular,
                 _detalle(estado, sin_sonido))
     if activa or (estado is not None and estado.tono == "activo"):
-        titular = estado.titular if estado is not None else _(
-            "Sin conexión con OBS")
+        titular = estado.titular if estado is not None else titular_conexion(
+            CONEXION_SIN_CONEXION)
         return SIMBOLO_TRANSMITIENDO, titular, _detalle(estado, sin_sonido)
     return (SIMBOLO_SIN_TRANSMITIR, _("Sin transmitir"),
             _detalle(estado, sin_sonido))

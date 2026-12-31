@@ -25,28 +25,29 @@ VACIO = N_(
 
 class PaginaAudio(wx.Panel):
 
-    def __init__(self, parent, principal, gestor, operaciones):
+    def __init__(self, parent, principal, gestor, operaciones, al_cambiar=None):
         super().__init__(parent, name="PaginaAudio")
         self._principal = principal
         self._gestor = gestor
         self._operaciones = operaciones
-        self._preparar_estado()
+        self._preparar_estado(al_cambiar)
         self._crear_controles()
         self._silencio = self._crear_silencio()
         self._enlazar_eventos()
         self._observar_pestana()
 
-    def _preparar_estado(self):
+    def _preparar_estado(self, al_cambiar=None):
         self._filas = ()
         self._prueba = None
         self._prueba_fuente = ""
         self._viva = True
         self._listo = False
+        self._al_cambiar = al_cambiar
 
     def _crear_silencio(self):
         return gui_microfono.ControlSilencio(
-            self._gestor, self.chk_silenciar, self._operaciones,
-            self.fuente, lambda: self._refrescar_fila(self.fuente()))
+            self._gestor, self.chk_silenciar, self._operaciones, self.fuente,
+            lambda: self._refrescar_fila(self.fuente(), True))
 
     def _crear_controles(self):
         exterior = wx.BoxSizer(wx.VERTICAL)
@@ -367,17 +368,18 @@ class PaginaAudio(wx.Panel):
         self.chk_escuchar.SetValue(not self._escucha.activa)
         self._escucha.alternar()
 
-    def _refrescar_fila(self, fuente):
+    def _refrescar_fila(self, fuente, avisar=False):
         if not fuente:
             return
         self._operaciones.en_hilo(
-            lambda: self._leer_fila(fuente), self._fila_leida)
+            lambda: self._leer_fila(fuente),
+            lambda datos: self._fila_leida(datos, avisar))
 
     def _leer_fila(self, fuente):
         return (fuente, bool(self._gestor.silenciada(fuente)),
                 filtros_microfono.leer_filtros(fuente))
 
-    def _fila_leida(self, datos):
+    def _fila_leida(self, datos, avisar=False):
         fuente, silenciada, filtros = datos
         indice = self._indice_de(fuente)
         if indice is None:
@@ -390,6 +392,8 @@ class PaginaAudio(wx.Panel):
             indice, fila_audio.texto(fuente, silenciada, filtros))
         self.lst_audio.SetSelection(seleccion)
         self._fijar_casilla()
+        if avisar and self._al_cambiar is not None:
+            self._al_cambiar()
 
     def _al_destruir(self, evento):
         self._viva = False
