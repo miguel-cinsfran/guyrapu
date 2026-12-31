@@ -28,8 +28,8 @@ def cuando(disparador: Disparador) -> str:
     else:
         nombre = _(NOMBRES_EVENTOS.get(disparador.evento, ""))
     if disparador.minimo is None:
-        return _("cuando llega {evento}").format(evento=nombre)
-    return _("cuando llega {evento} desde {minimo}").format(
+        return _("al recibir {evento}").format(evento=nombre)
+    return _("al recibir {evento} desde {minimo}").format(
         evento=nombre, minimo=_numero(disparador.minimo))
 
 

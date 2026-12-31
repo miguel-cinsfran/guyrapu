@@ -547,7 +547,7 @@ evita bandas negras en vertical. *Dividida en dos* deja las dos partes juntas y
 lo sobrante va al borde, donde se ve el fondo; en *Imagen en imagen*, la cámara va
 en la esquina del juego.
 
-*Ajuste* decide si la proporción no coincide: *Ajustar* muestra la fuente entera,
+Si la proporción no coincide, elige ajuste: *Ajustar* muestra la fuente entera,
 *Cubrir* recorta y *Automático* cubre con la cámara. *Guardar como…* guarda un
 diseño propio. *Ajustar al vídeo* agranda la fuente para cubrir el vídeo, como en
 OBS. En vertical, *Dividida en dos* apila las fuentes y el chat en franja queda

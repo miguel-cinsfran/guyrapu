@@ -407,7 +407,7 @@ class TestBuscarVentana(BaseBuscar):
         ventana._filtrar()
         self.assertEqual(ventana.lbl_titulo.GetLabel(), "Usado hace poco")
         self.assertEqual(ventana._resultados[0].clave, primero.clave)
-        self.assertIn("Supr: quitar", ventana.lbl_pie.GetLabel())
+        self.assertIn("Supr: eliminar de la lista", ventana.lbl_pie.GetLabel())
         with mock.patch.object(busqueda_comandos, "quitar",
                                wraps=busqueda_comandos.quitar):
             self._tecla(ventana, wx.WXK_DELETE)
@@ -430,7 +430,7 @@ class TestBuscarVentana(BaseBuscar):
         frame, ventana = self._ventana()
         self.assertEqual(ventana.lbl_titulo.GetLabel(), "Para empezar")
         self.assertEqual(len(ventana._resultados), 5)
-        self.assertNotIn("Supr: quitar", ventana.lbl_pie.GetLabel())
+        self.assertNotIn("Supr: eliminar de la lista", ventana.lbl_pie.GetLabel())
 
     def test_p7_mouse_enciende_la_fila_y_un_clic_la_ejecuta(self):
         frame, ventana = self._ventana(resultados=self._cuatro())
@@ -744,7 +744,7 @@ class TestBuscarVentana(BaseBuscar):
                       if not r.disponible)
         ventana._seleccionar(indice)
         self.assertEqual(ventana.lbl_pie.GetLabel(),
-                         "Supr: quitar    Esc: cerrar")
+                         "Supr: eliminar de la lista    Esc: cerrar")
 
     def test_revision_linea_bajo_campo_visible_en_todos_los_estados(self):
         _frame, ventana = self._ventana(resultados=self._cuatro())

@@ -1,4 +1,4 @@
-<!-- original: es/MANUAL.md 2c5e3353af2d6cab0cc23a01f82235fc88c42b27 -->
+<!-- original: es/MANUAL.md ea1065738b91b04d042cfd70225b70c18fc0c4ab -->
 # Guyrapu, user manual
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/MANUAL.md).
@@ -447,7 +447,7 @@ The *Scenes* list says which one is on air and how many sources it has. *Change 
 
 *Apply layout…* distributes the scene into *Full screen*, *Picture-in-picture* or *Split in two*, and chooses source, corner, split and chat. Each layout supports a background, image, video or any source, which covers the video behind everything else and avoids black bars in vertical. *Split in two* leaves the two parts together and what is left over goes to the edge, where the background is seen; in *Picture-in-picture*, the camera goes in the corner of the game.
 
-*Fit* decides if the aspect ratio does not match: *Fit* shows the whole source, *Cover* crops and *Automatic* covers with the camera. *Save as…* saves a custom layout. *Fit to the video* enlarges the source to cover the video, as in OBS. In vertical, *Split in two* stacks the sources and the chat in a strip goes below.
+If the aspect ratio does not match, choose a fit: *Fit* shows the whole source, *Cover* crops and *Automatic* covers with the camera. *Save as…* saves a custom layout. *Fit to the video* enlarges the source to cover the video, as in OBS. In vertical, *Split in two* stacks the sources and the chat in a strip goes below.
 
 *Save arrangement…* saves the position, size, crop, order and visibility of each source; *Apply layout…* recovers it. Guyrapu remembers the last layout of each scene and applies it on air with `Ctrl+Alt+Shift+D` or *Reapply layout* in *OBS*. *Undo all changes* returns the scene to when the panel was opened.
 

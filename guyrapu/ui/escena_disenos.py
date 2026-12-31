@@ -94,7 +94,7 @@ class DisenoEscenaDialog(wx.Dialog):
             self._panel, etiqueta,
             self._nombres_fuente if nombres is None else nombres)
         formulario.agregar_fila(caja, rotulo, control)
-        rotulo_ajuste = fila_label(self._panel, _("Ajuste:"))
+        rotulo_ajuste = fila_label(self._panel, f"{nombre_ajuste}:")
         ajuste = crear(
             self._panel, nombre_ajuste,
             [_(texto) for _valor, texto in _OPCIONES_AJUSTE])

@@ -125,7 +125,7 @@ class TestMenuOrden(unittest.TestCase):
         self.assertEqual([
             "Pausar lectura",
             "Detener voz",
-            "Vaciar cola",
+            "Vaciar cola de lectura",
             "---",
             "Silenciar lectura",
             "Silenciar sonidos",

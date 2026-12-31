@@ -112,6 +112,7 @@ ACTUAN_DIRECTO = frozenset((
     "Subir volumen de la voz",
     "Subir volumen del reproductor",
     "Vaciar cola",
+    "Vaciar cola de lectura",
     "Vaciar cola del vídeo",
     "Volver a aplicar el diseño",
 ))

@@ -159,7 +159,7 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&Chat", "&Traducir chat", ANY, "check"),
             ("Vo&z", "&Pausar lectura", ANY, "normal"),
             ("Vo&z", "&Detener voz", ANY, "normal"),
-            ("Vo&z", "&Vaciar cola", ANY, "normal"),
+            ("Vo&z", "&Vaciar cola de lectura", ANY, "normal"),
             ("Vo&z", "---", None, "sep"),
             ("Vo&z", "S&ilenciar lectura", ANY, "check"),
             ("Vo&z", "Silenciar s&onidos", ANY, "check"),

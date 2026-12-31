@@ -131,7 +131,7 @@ def _construir_menu_voz(frame, mb):
     m = wx.Menu()
     frame.mi_pausa = m.Append(wx.ID_ANY, _("&Pausar lectura") + frame._accel("pausa"))
     mi_det = m.Append(wx.ID_ANY, _("&Detener voz") + frame._accel("detener_tts"))
-    mi_vac = m.Append(wx.ID_ANY, _("&Vaciar cola"))
+    mi_vac = m.Append(wx.ID_ANY, _("&Vaciar cola de lectura"))
     # Estas tres actúan sobre una lectura en curso: sin conexión no hay nada
     # que pausar/detener/vaciar. Los ajustes de voz de abajo sí quedan libres.
     frame._mi_voz_conexion = [frame.mi_pausa, mi_det, mi_vac]

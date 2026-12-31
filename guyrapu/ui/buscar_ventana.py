@@ -33,7 +33,7 @@ AYUDA_VACIO = N_("Prueba con otra palabra, como voz, música o grabar.")
 # Traductores: indicaciones del pie.
 PIE_EJECUTAR, PIE_PREFERENCIAS, PIE_QUITAR, PIE_CERRAR = (
     N_("Intro: ejecutar"), N_("Intro: abrir en Preferencias"),
-    N_("Supr: quitar"), N_("Esc: cerrar"))
+    N_("Supr: eliminar de la lista"), N_("Esc: cerrar"))
 
 _ABIERTA = None
 _ESPERA_MS = 300

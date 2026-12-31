@@ -2261,10 +2261,12 @@ msgid "Volumen del ambiente"
 msgstr "Ambient volume"
 
 #: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+#: guyrapu/ui/preparar_descripciones.py
 msgid "Proveedor"
 msgstr "Provider"
 
 #: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
+#: guyrapu/ui/preparar_descripciones.py
 msgid "Modelo"
 msgstr "Model"
 
@@ -2336,11 +2338,11 @@ msgstr "Translate to"
 msgid "Formato de lectura"
 msgstr "Reading format"
 
-#: guyrapu/core/ajustes_categorias/musica.py
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/banda_musica.py
 msgid "Orden aleatorio"
 msgstr "Shuffle"
 
-#: guyrapu/core/ajustes_categorias/musica.py
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/banda_musica.py
 msgid "Repetir"
 msgstr "Repeat"
 
@@ -2360,7 +2362,9 @@ msgstr "Announce when the song changes"
 msgid "Anunciar pausa, reanudación y vuelta al comienzo"
 msgstr "Announce pause, resume, and restart"
 
-#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/preferencias_musica.py
+#. Traductores: nombre accesible del deslizador de volumen de la banda.
+#: guyrapu/core/ajustes_categorias/musica.py guyrapu/ui/banda_volumen.py
+#: guyrapu/ui/preferencias_musica.py
 msgid "Volumen de la música"
 msgstr "Music volume"
 
@@ -2627,7 +2631,7 @@ msgstr ""
 msgid "Preferencias guardadas."
 msgstr "Preferences saved."
 
-#: guyrapu/core/avisos_preferencias.py
+#: guyrapu/core/avisos_preferencias.py guyrapu/ui/abrir_ventanas.py
 msgid ""
 "Las preferencias se aplicaron, pero no se pudieron guardar en el disco. Se "
 "perderán al cerrar la aplicación."
@@ -4945,13 +4949,13 @@ msgstr "the gift {regalo}"
 
 #: guyrapu/interaction/descripcion_disparador.py
 #, python-brace-format
-msgid "cuando llega {evento}"
-msgstr "when {evento} arrives"
+msgid "al recibir {evento}"
+msgstr "when receiving {evento}"
 
 #: guyrapu/interaction/descripcion_disparador.py
 #, python-brace-format
-msgid "cuando llega {evento} desde {minimo}"
-msgstr "when {evento} arrives with at least {minimo}"
+msgid "al recibir {evento} desde {minimo}"
+msgstr "when receiving {evento} with at least {minimo}"
 
 #. Traductores: descripción de lo que sale. {medio} es el nombre del medio.
 #: guyrapu/interaction/descripcion_disparador.py
@@ -7862,7 +7866,7 @@ msgstr "Recording: stopped"
 
 #: guyrapu/obs/estado_panel.py guyrapu/obs/obs_disposicion.py
 #: guyrapu/ui/escena_agregar_fuente.py guyrapu/ui/escena_pagina_escena.py
-#: guyrapu/ui/obs_ventana.py guyrapu/ui/preguntas_ventana.py
+#: guyrapu/ui/obs_pagina_perfiles.py guyrapu/ui/preguntas_ventana.py
 msgid "Sin conexión con OBS"
 msgstr "No connection to OBS"
 
@@ -11436,7 +11440,7 @@ msgstr "Sort by"
 msgid "1 resultado más"
 msgstr "1 more result"
 
-#: guyrapu/ui/buscador_tandas.py guyrapu/ui/buscar_dibujo.py
+#: guyrapu/ui/buscador_tandas.py guyrapu/ui/buscar_textos.py
 msgid "1 resultado"
 msgstr "1 result"
 
@@ -11458,18 +11462,18 @@ msgstr "There are no results yet"
 msgid "Mostrar &más"
 msgstr "Show &more"
 
-#: guyrapu/ui/buscar_dibujo.py
+#: guyrapu/ui/buscar_textos.py
 #, python-brace-format
 msgid "{n} resultados"
 msgstr "{n} results"
 
-#: guyrapu/ui/buscar_dibujo.py
+#: guyrapu/ui/buscar_textos.py
 #, python-brace-format
 msgid "No hay nada con «{texto}»"
 msgstr "No matches for «{texto}»"
 
 #. Traductores: posición en la lista; {fila} es el resultado y {n} de {total}.
-#: guyrapu/ui/buscar_dibujo.py
+#: guyrapu/ui/buscar_textos.py
 #, python-brace-format
 msgid "{fila}, {n} de {total}"
 msgstr "{fila}, {n} of {total}"
@@ -11705,12 +11709,13 @@ msgstr "Results"
 msgid "&Cerrar"
 msgstr "&Close"
 
-#: guyrapu/ui/chat_buscar.py guyrapu/ui/chat_participacion.py
-#: guyrapu/ui/dialogo_estado.py guyrapu/ui/dialogo_informe_problema.py
-#: guyrapu/ui/gui_actualizacion.py guyrapu/ui/gui_microfono.py
-#: guyrapu/ui/ia_ventana.py guyrapu/ui/interaccion_ventana.py
-#: guyrapu/ui/musica_ventana.py guyrapu/ui/obs_ventana.py
-#: guyrapu/ui/restream_ventana.py guyrapu/ui/voces_acomodo.py
+#: guyrapu/ui/avisos_ventana.py guyrapu/ui/chat_buscar.py
+#: guyrapu/ui/chat_participacion.py guyrapu/ui/dialogo_estado.py
+#: guyrapu/ui/dialogo_informe_problema.py guyrapu/ui/gui_actualizacion.py
+#: guyrapu/ui/gui_microfono.py guyrapu/ui/ia_ventana.py
+#: guyrapu/ui/interaccion_ventana.py guyrapu/ui/musica_ventana.py
+#: guyrapu/ui/obs_ventana.py guyrapu/ui/restream_ventana.py
+#: guyrapu/ui/voces_acomodo.py
 msgid "Cerrar"
 msgstr "Close"
 
@@ -12336,7 +12341,8 @@ msgstr "C&lear list"
 msgid "Descargas terminadas. ¿Abrir la carpeta?"
 msgstr "Downloads finished. Open the folder?"
 
-#: guyrapu/ui/descargas_acciones.py guyrapu/ui/gui_descargas.py
+#: guyrapu/ui/buscar_dibujo.py guyrapu/ui/descargas_acciones.py
+#: guyrapu/ui/gui_descargas.py
 msgid "Administrador de descargas"
 msgstr "Download manager"
 
@@ -13337,7 +13343,7 @@ msgstr "Formats"
 msgid "&Descargar"
 msgstr "&Download"
 
-#: guyrapu/ui/elegir_formato.py
+#: guyrapu/ui/buscar_dibujo.py guyrapu/ui/elegir_formato.py
 msgid "Descargar"
 msgstr "Download"
 
@@ -13700,6 +13706,7 @@ msgstr "Undone: {accion} of {fuente}."
 #: guyrapu/ui/mover_con_flechas.py guyrapu/ui/obs_pagina_perfiles.py
 #: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_eventos.py
 #: guyrapu/ui/restream_pagina_perfiles.py guyrapu/ui/restream_ventana.py
+#: guyrapu/ui/usar_voz.py
 msgid "Sin selección"
 msgstr "Nothing selected"
 
@@ -13792,10 +13799,6 @@ msgstr "&Layout:"
 #: guyrapu/ui/escena_disenos.py
 msgid "Pone cada fuente como estaba al guardar la disposición."
 msgstr "Sets each source as it was when the arrangement was saved."
-
-#: guyrapu/ui/escena_disenos.py
-msgid "Ajuste:"
-msgstr "Fit:"
 
 #: guyrapu/ui/escena_disenos.py
 msgid "Es&quina:"
@@ -15855,7 +15858,7 @@ msgstr ""
 "An ended YouTube live stream does not open again. A TikTok one only if the "
 "account is live."
 
-#: guyrapu/ui/gui_historial.py
+#: guyrapu/ui/avisos_ventana.py guyrapu/ui/gui_historial.py
 msgid "C&errar"
 msgstr "Cl&ose"
 
@@ -15937,9 +15940,13 @@ msgstr "Chat translation off"
 msgid "&Detener voz"
 msgstr "&Stop voice"
 
-#: guyrapu/ui/gui_menu.py guyrapu/ui/preguntas_ventana.py
+#: guyrapu/ui/preguntas_ventana.py
 msgid "&Vaciar cola"
 msgstr "Cl&ear queue"
+
+#: guyrapu/ui/gui_menu.py
+msgid "&Vaciar cola de lectura"
+msgstr "Cl&ear reading queue"
 
 #: guyrapu/ui/gui_menu.py
 msgid "S&ilenciar lectura"
@@ -16129,59 +16136,59 @@ msgstr "&Quick AI question"
 msgid "&Ver"
 msgstr "&View"
 
-#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui_menu.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui_menu_musica.py
 msgid "&Elegir música…"
 msgstr "&Choose music…"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/gui_menu_musica.py
 msgid "Reproducir o &pausar"
 msgstr "Play or &pause"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/gui_menu_musica.py
 msgid "&Siguiente canción"
 msgstr "&Next song"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/gui_menu_musica.py
 msgid "Canción &anterior"
 msgstr "Previous &song"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/gui_menu_musica.py
 msgid "Subir &volumen"
 msgstr "Raise the &volume"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/gui_menu_musica.py
 msgid "&Bajar volumen"
 msgstr "&Lower the volume"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/gui_menu_musica.py
 msgid "Anunciar &canción actual"
 msgstr "&Announce current song"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/gui_menu_musica.py
 msgid "Avanzar 10 segu&ndos"
 msgstr "&Forward 10 seconds"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/gui_menu_musica.py
 msgid "Re&troceder 10 segundos"
 msgstr "Rew&ind 10 seconds"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/gui_menu_musica.py
 msgid "Silenciar &música"
 msgstr "Mute the &music"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/gui_menu_musica.py
 msgid "&Detener música"
 msgstr "S&top the music"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/gui_menu_musica.py
 msgid "&Orden aleatorio"
 msgstr "Sh&uffle"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/gui_menu_musica.py
 msgid "Cambiar &repetición"
 msgstr "Change &repeat"
 
-#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui_menu.py
+#: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui_menu_musica.py
 msgid "&Música"
 msgstr "&Music"
 
@@ -16278,7 +16285,7 @@ msgid "Prueba con otra palabra, como voz, música o grabar."
 msgstr "Try another word, such as voice, music or record."
 
 #. Traductores: estado de un comando que no se puede usar ahora.
-#: guyrapu/ui/buscar_dibujo.py
+#: guyrapu/ui/buscar_textos.py
 msgid "No disponible ahora"
 msgstr "Not available now"
 
@@ -16291,8 +16298,8 @@ msgid "Intro: abrir en Preferencias"
 msgstr "Enter: open Preferences"
 
 #: guyrapu/ui/buscar_ventana.py
-msgid "Supr: quitar"
-msgstr "Delete: remove"
+msgid "Supr: eliminar de la lista"
+msgstr "Delete: remove from list"
 
 #: guyrapu/ui/buscar_ventana.py
 msgid "Esc: cerrar"
@@ -17506,7 +17513,7 @@ msgid_plural "El chat tiene {n} mensajes."
 msgstr[0] "The chat has {n} message."
 msgstr[1] "The chat has {n} messages."
 
-#: guyrapu/ui/lista_pura.py guyrapu/ui/voces_ventana.py
+#: guyrapu/ui/lista_pura.py guyrapu/ui/usar_voz.py guyrapu/ui/voces_ventana.py
 msgid "Elige un solo elemento para esta acción"
 msgstr "Choose only one item for this action"
 
@@ -19429,7 +19436,7 @@ msgstr "Ambient sound of the &hills"
 msgid "V&olumen del ambiente:"
 msgstr "Ambient v&olume:"
 
-#: guyrapu/ui/preferencias_ia.py
+#: guyrapu/ui/preferencias_ia.py guyrapu/ui/preparar_descripciones.py
 msgid "&Proveedor:"
 msgstr "&Provider:"
 
@@ -19438,6 +19445,7 @@ msgid "&Dirección del servicio:"
 msgstr "Ser&vice address:"
 
 #: guyrapu/ui/preferencias_ia.py guyrapu/ui/preferencias_voz_eleven.py
+#: guyrapu/ui/preparar_descripciones.py
 msgid "Compro&bar clave"
 msgstr "C&heck key"
 
@@ -19445,7 +19453,7 @@ msgstr "C&heck key"
 msgid "Comprobar clave"
 msgstr "Check key"
 
-#: guyrapu/ui/preferencias_ia.py
+#: guyrapu/ui/preferencias_ia.py guyrapu/ui/preparar_descripciones.py
 msgid "&Modelo:"
 msgstr "&Model:"
 
@@ -20890,8 +20898,8 @@ msgstr "{ok} of {n} voice packs installed. Could not install: {nombres}."
 msgid "Descargando {nombre}: {porcentaje} por ciento"
 msgstr "Downloading {nombre}: {porcentaje} percent"
 
-#: guyrapu/ui/voces_instalacion.py guyrapu/ui/voces_naturales.py
-#: guyrapu/ui/voces_ventana.py
+#: guyrapu/ui/usar_voz.py guyrapu/ui/voces_instalacion.py
+#: guyrapu/ui/voces_naturales.py
 #, python-brace-format
 msgid "{nombre} no está instalado."
 msgstr "{nombre} is not installed."
@@ -21044,12 +21052,12 @@ msgstr ""
 "Could not load the list of voice packs: {motivo}. Only installed packs are "
 "shown."
 
-#: guyrapu/ui/voces_ventana.py
+#: guyrapu/ui/voces_instalacion.py
 #, python-brace-format
 msgid "{nombre} ya está instalado."
 msgstr "{nombre} is already installed."
 
-#: guyrapu/ui/voces_ventana.py
+#: guyrapu/ui/voces_instalacion.py
 #, python-brace-format
 msgid "No hay actualización disponible para {nombre}."
 msgstr "No update is available for {nombre}."
@@ -22037,7 +22045,7 @@ msgstr "Retr&y"
 msgid "solo emojis"
 msgstr "emojis only"
 
-#: guyrapu/ui/obs_pagina_general.py
+#: guyrapu/obs/estado_panel.py
 msgid "Sin conexión con OBS. Ábrelo y usa Conectar, en General."
 msgstr "Not connected to OBS. Open it and use Connect, under General."
 

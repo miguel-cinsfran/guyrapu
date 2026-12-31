@@ -474,6 +474,17 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         self.assertEqual(dialogo.btn_eliminar.GetName(), "Eliminar")
         self.assertEqual(dialogo.btn_cancelar.GetName(), "Cancelar")
 
+    def test_a_la_vista_cada_ajuste_dice_de_que_fuente_es(self):
+        dialogo = self._dialogo()
+        self.assertEqual(
+            {lugar: grupo[4].GetLabel()
+             for lugar, grupo in dialogo._lugares.items()},
+            {"principal": "Ajuste de la fuente principal:",
+             "secundaria": "Ajuste de la fuente en la esquina:",
+             "izquierda": "Ajuste de la fuente a la izquierda:",
+             "derecha": "Ajuste de la fuente a la derecha:",
+             "fondo": "Ajuste del fondo:"})
+
     def test_en_vertical_los_rotulos_dicen_superior_e_inferior(self):
         dialogo = self._dialogo(vertical=True)
         self.assertEqual(dialogo.cho_izquierda.GetName(), "Fuente superior")
