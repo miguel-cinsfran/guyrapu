@@ -5,11 +5,12 @@
 Sin ventanas: una página falsa y los hilos del Panel ejecutados en el acto.
 """
 
+import threading
 import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from guyrapu.obs import disenos_escena, obs_cliente
+from guyrapu.obs import disenos_escena, obs_cliente, orden_unica
 from guyrapu.obs.disenos_escena import Diseno
 from guyrapu.ui import escena_version_vertical
 
@@ -217,6 +218,39 @@ class CrearTest(unittest.TestCase):
                       pagina._operaciones.fallos[0])
         escena_version_vertical.escenas_obs.eliminar.assert_not_called()
         self.assertEqual(self.perfiles.actual, "Horizontal")
+
+    def test_p2_segundo_paso_rechazado_vuelve_al_perfil(self):
+        pagina = self._pagina()
+        diseno = Diseno(clase="pantalla_completa", principal="Juego")
+        datos = {"fuentes": [_fuente()], "vertical": True,
+                 "anterior": "Horizontal", "gemela": "Escena vertical"}
+        self.perfiles.actual = "Vertical"
+        ocupado = threading.Event()
+        soltar = threading.Event()
+
+        def _retener():
+            with orden_unica.tomar(orden_unica.DISENO):
+                ocupado.set()
+                soltar.wait(5)
+
+        hilo = threading.Thread(target=_retener)
+        hilo.start()
+        self.assertTrue(ocupado.wait(5))
+        try:
+            with self.assertRaises(obs_cliente.ObsError) as contexto:
+                escena_version_vertical._segundo_paso(
+                    pagina, "Escena", "Escena vertical", datos,
+                    ("Diseño", diseno))
+        finally:
+            soltar.set()
+            hilo.join(5)
+        self.assertIn("Todavía se está aplicando otro diseño.",
+                      str(contexto.exception))
+        self.assertIn("OBS volvió al perfil Horizontal.",
+                      str(contexto.exception))
+        self.assertEqual(self.perfiles.actual, "Horizontal")
+        escena_version_vertical.aplicar_diseno.aplicar_diseno.assert_not_called()
+        escena_version_vertical.escenas_obs.eliminar.assert_not_called()
 
 
 class AplicarAGemelaTest(unittest.TestCase):

@@ -18,7 +18,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.core.tiempo import TiempoDeFunciones
 from guyrapu.obs import (
     aplicar_diseno, disenos_escena, disenos_fabrica, guardia_diseno,
-    tipos_obs, ultimo_diseno)
+    orden_unica, tipos_obs, ultimo_diseno)
 from guyrapu.obs.obs_panel import GestorPanelObs
 
 INTERVALO_GUARDIA = 1.0
@@ -77,11 +77,14 @@ class GuardianDiseno:
 
     def _ronda(self, logger, gestor):
         try:
-            if self._ventana_obs_abierta():
-                return
-            if not gestor.conectado:
-                gestor.conectar(self._parada)
-            self._mantener(logger, gestor)
+            with orden_unica.tomar(orden_unica.DISENO):
+                if self._ventana_obs_abierta():
+                    return
+                if not gestor.conectado:
+                    gestor.conectar(self._parada)
+                self._mantener(logger, gestor)
+        except orden_unica.OrdenEnMarcha:
+            return
         except Exception as error:
             logger.debug("no se pudo mantener el diseño: %s", error)
             self._cerrar_gestor(logger, gestor)

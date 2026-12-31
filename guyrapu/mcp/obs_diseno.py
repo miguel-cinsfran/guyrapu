@@ -17,7 +17,8 @@ from guyrapu.mcp import clientes
 from guyrapu.mcp import obs_escena
 from guyrapu.obs import (aplicar_diseno, catalogo_disenos, chat_en_video,
                          deshacer, disposiciones_propias, disenos_escena,
-                         disenos_fabrica, obs_cliente, ultimo_diseno)
+                         disenos_fabrica, obs_cliente, orden_unica,
+                         ultimo_diseno)
 
 SIN_DISENO = N_(
     "There is no layout named {diseno}. The layouts are: {disenos}")
@@ -224,6 +225,11 @@ def _aplicar_disposicion(gestor, escena, nombre, disposicion, argumentos,
 
 def aplicar(argumentos, contexto, fabricante=None):
     """Aplica un diseño o una disposición propia y lo deja para deshacer."""
+    with orden_unica.tomar(orden_unica.DISENO):
+        return _aplicar(argumentos, contexto, fabricante)
+
+
+def _aplicar(argumentos, contexto, fabricante=None):
     avisar = contexto["avisar"]
     with obs_escena.abrir_gestor(fabricante) as gestor:
         escena = obs_escena.resolver_escena(gestor, argumentos.get("scene"))

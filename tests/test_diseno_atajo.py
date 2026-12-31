@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas del comando que vuelve a aplicar el último diseño de la escena."""
 
+import threading
 import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from guyrapu.obs import disenos_escena
+from guyrapu.obs import disenos_escena, orden_unica
 from guyrapu.ui import diseno_atajo, orden_de_obs
 from tests.dobles import HiloInmediato
 
@@ -16,16 +17,20 @@ class GestorFalso:
         self.falla = falla
         self.conectado = False
         self.cerrado = False
+        self.llamadas = []
 
     def conectar(self, parada=None):
+        self.llamadas.append("conectar")
         if self.falla:
             raise RuntimeError("OBS no contesta")
         self.conectado = True
 
     def cerrar(self):
+        self.llamadas.append("cerrar")
         self.cerrado = True
 
     def escena_al_aire(self, parada=None):
+        self.llamadas.append("escena_al_aire")
         return "Escena"
 
 
@@ -84,6 +89,38 @@ class TestVolverAAplicar(unittest.TestCase):
         aplicar.assert_not_called()
         frase, sonido = avisar.call_args.args
         self.assertEqual(frase, diseno_atajo.SIN_DISENO)
+        self.assertEqual(sonido, "error")
+        self.assertTrue(avisar.call_args.kwargs.get("error"))
+
+    def test_p2_rechaza_sin_leer_obs_si_se_esta_aplicando_un_diseno(self):
+        gestor = GestorFalso()
+        ocupado = threading.Event()
+        soltar = threading.Event()
+
+        def _retener():
+            with orden_unica.tomar(orden_unica.DISENO):
+                ocupado.set()
+                soltar.wait(5)
+
+        hilo = threading.Thread(target=_retener)
+        hilo.start()
+        self.assertTrue(ocupado.wait(5))
+        try:
+            with mock.patch.object(orden_de_obs, "GestorPanelObs",
+                                   return_value=gestor), \
+                    mock.patch.object(orden_de_obs.diagnostico,
+                                      "crear_hilo", HiloInmediato), \
+                    mock.patch.object(orden_de_obs, "avisar") as avisar:
+                diseno_atajo.volver_a_aplicar(
+                    SimpleNamespace(_config={}))
+        finally:
+            soltar.set()
+            hilo.join(5)
+        self.assertNotIn("escena_al_aire", gestor.llamadas)
+        avisar.assert_called_once()
+        frase, sonido = avisar.call_args.args
+        self.assertEqual(
+            frase, "Todavía se está aplicando otro diseño.")
         self.assertEqual(sonido, "error")
         self.assertTrue(avisar.call_args.kwargs.get("error"))
 

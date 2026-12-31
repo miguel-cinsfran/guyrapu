@@ -7,7 +7,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core.idioma import _
-from guyrapu.ui import gui_transmitir, tema
+from guyrapu.ui import comandos_grabacion, gui_transmitir, tema
 from guyrapu.ui.control_grabacion import ControlGrabacion
 from guyrapu.ui.gui_grabaciones import PanelGrabaciones
 
@@ -18,8 +18,12 @@ class PaginaGrabacion(wx.Panel):
         super().__init__(parent, name="PaginaGrabacion")
         self._principal = principal
         self._al_cambiar = al_cambiar
+        self._viva = True
         self._crear_controles(gestor, operaciones)
         self._enlazar_eventos()
+        self._suscriptor = self._al_cambiar_grabacion
+        comandos_grabacion.suscribir(self._suscriptor)
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
         self.acciones = (
             self._grabacion.boton, self._grabacion.pausar, self.chk_grabar,
             self.lista)
@@ -57,6 +61,15 @@ class PaginaGrabacion(wx.Panel):
 
     def _enlazar_eventos(self):
         self.chk_grabar.Bind(wx.EVT_CHECKBOX, self._alternar_casilla)
+
+    def _al_cambiar_grabacion(self, grabando, en_pausa):
+        if self._viva:
+            self._grabacion.fijar(grabando, en_pausa)
+
+    def _al_destruir(self, event):
+        self._viva = False
+        comandos_grabacion.desuscribir(self._suscriptor)
+        event.Skip()
 
     def _grabacion_cambiada(self):
         self.lista.poblar()

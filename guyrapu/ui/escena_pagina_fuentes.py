@@ -10,7 +10,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (
     aplicar_diseno, catalogo_disenos, chat_en_video, consultas_transmision,
     disenos_fabrica, disenos_guardados, disposiciones_propias,
-    obs_disposicion, ultimo_diseno)
+    obs_disposicion, orden_unica, ultimo_diseno)
 from guyrapu.ui import (
     confirmar, disenos_nombres, escena_acciones_fuente, escena_agregar_fuente,
     escena_disenos, escena_menu_fuente, escena_version_vertical, fila_obs,
@@ -189,8 +189,12 @@ class PaginaFuentes(wx.Panel):
             escena_version_vertical.aplicar_a_gemela(self, escena)
             return
         self._operaciones.en_hilo(
-            lambda: aplicar_diseno.fuentes_y_lienzo(self._gestor, escena),
+            lambda: self._leer_para_diseno(escena),
             lambda datos: self._abrir_disenos(escena, *datos))
+
+    def _leer_para_diseno(self, escena):
+        with orden_unica.tomar(orden_unica.DISENO):
+            return aplicar_diseno.fuentes_y_lienzo(self._gestor, escena)
 
     def _abrir_disenos(self, escena, fuentes, vertical):
         if not any(fuente.tipo != "chat" for fuente in fuentes):
@@ -232,16 +236,17 @@ class PaginaFuentes(wx.Panel):
             nombre, resultado[0], sin_mover=resultado[1]))
 
     def _aplicar_disposicion_elegida(self, escena, entrada):
-        actuales = set(self._gestor.fuentes(escena))
-        for fuente in entrada.disposicion["fuentes"]:
-            if fuente["nombre"] in actuales:
-                self._registro.guardar(
-                    self._gestor, escena, fuente["nombre"])
-        saltadas, sin_foto = disposiciones_propias.aplicar(
-            self._gestor, entrada.disposicion, escena)
-        ultimo_diseno.olvidar(escena)
-        return saltadas, sin_foto, consultas_transmision.leer_filas(
-            self._gestor, escena)
+        with orden_unica.tomar(orden_unica.DISENO):
+            actuales = set(self._gestor.fuentes(escena))
+            for fuente in entrada.disposicion["fuentes"]:
+                if fuente["nombre"] in actuales:
+                    self._registro.guardar(
+                        self._gestor, escena, fuente["nombre"])
+            saltadas, sin_foto = disposiciones_propias.aplicar(
+                self._gestor, entrada.disposicion, escena)
+            ultimo_diseno.olvidar(escena)
+            return saltadas, sin_foto, consultas_transmision.leer_filas(
+                self._gestor, escena)
 
     def _disposicion_aplicada(self, nombre, datos):
         saltadas, sin_foto, filas = datos

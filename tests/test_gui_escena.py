@@ -7,6 +7,7 @@ import threading
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from threading import Thread as HiloReal
 from unittest import mock
 
 import wx
@@ -15,7 +16,7 @@ from guyrapu.core.idioma import _
 from guyrapu.obs import (
     catalogo_disenos, disenos_escena, disenos_fabrica, disenos_guardados,
     disposiciones_propias, fuentes_obs, obs_capas, obs_cliente,
-    obs_disposicion, tipos_fuente)
+    obs_disposicion, orden_unica, tipos_fuente)
 from guyrapu.obs.obs_escena import FilaFuente
 from guyrapu.ui import cuadro_edicion
 from guyrapu.ui import escena_acciones_fuente
@@ -1445,6 +1446,57 @@ class TestVentanaObs(unittest.TestCase):
                     "puerto_actual", return_value=None):
             pagina._aplicar_diseno_elegido("Principal", "Diseño", diseno)
         self.assertEqual(aplicar.call_args.args[-1], 9000)
+
+    def test_p2_rechaza_aplicar_diseno_si_hay_otro_en_marcha(self):
+        pagina = self.dialogo._pagina_fuentes
+        ocupado = threading.Event()
+        soltar = threading.Event()
+
+        def _retener():
+            with orden_unica.tomar(orden_unica.DISENO):
+                ocupado.set()
+                soltar.wait(5)
+
+        hilo = HiloReal(target=_retener)
+        hilo.start()
+        self.assertTrue(ocupado.wait(5))
+        self.gestor.fuentes_enviadas.clear()
+        self.gestor.peticiones.clear()
+        try:
+            self._pulsar(pagina.btn_diseno)
+        finally:
+            soltar.set()
+            hilo.join(5)
+        self.assertIn("Todavía se está aplicando otro diseño.", self.anuncios)
+        self.assertEqual(self.gestor.fuentes_enviadas, [])
+        self.assertEqual(self.gestor.peticiones, [])
+
+    def test_p2_rechaza_aplicar_disposicion_si_hay_un_diseno_en_marcha(self):
+        pagina = self.dialogo._pagina_fuentes
+        entrada = catalogo_disenos.EntradaDiseno(
+            nombre="Foto", tipo=catalogo_disenos.DISPOSICION,
+            disposicion=self._disposicion_de_foto())
+        ocupado = threading.Event()
+        soltar = threading.Event()
+
+        def _retener():
+            with orden_unica.tomar(orden_unica.DISENO):
+                ocupado.set()
+                soltar.wait(5)
+
+        hilo = HiloReal(target=_retener)
+        hilo.start()
+        self.assertTrue(ocupado.wait(5))
+        self.gestor.fuentes_enviadas.clear()
+        self.gestor.peticiones.clear()
+        try:
+            with self.assertRaises(orden_unica.OrdenEnMarcha):
+                pagina._aplicar_disposicion_elegida("Principal", entrada)
+        finally:
+            soltar.set()
+            hilo.join(5)
+        self.assertEqual(self.gestor.fuentes_enviadas, [])
+        self.assertEqual(self.gestor.peticiones, [])
 
     def test_sin_fuentes_para_un_diseno_anuncia_y_no_abre_el_cuadro(self):
         pagina = self.dialogo._pagina_fuentes

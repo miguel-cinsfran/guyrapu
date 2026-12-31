@@ -4,6 +4,7 @@
 
 import copy
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -12,7 +13,8 @@ from guyrapu.core.idioma import _
 from guyrapu.mcp import atender
 from guyrapu.mcp import obs_diseno
 from guyrapu.mcp import obs_escena
-from guyrapu.obs import disenos_guardados, obs_cliente, ultimo_diseno
+from guyrapu.obs import (
+    disenos_guardados, obs_cliente, orden_unica, ultimo_diseno)
 from guyrapu.obs.disenos_escena import Diseno
 from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
 from tests.rutas_temporales import redirigir_rutas
@@ -83,6 +85,23 @@ class DobleFallaMitad(DobleFusion):
                 self._fallo = True
                 self.llamadas.append((tipo, dict(datos or {}), parada))
                 raise RuntimeError("falla a mitad de la aplicación")
+        return super().pedir(tipo, datos, parada)
+
+
+class DobleDisenoBloqueado(DobleFusion):
+    """Se detiene a mitad de aplicar una orden de diseño."""
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.entrado = threading.Event()
+        self.seguir = threading.Event()
+        self.bloquear = True
+
+    def pedir(self, tipo, datos=None, parada=None):
+        if tipo == "SetSceneItemTransform" and self.bloquear:
+            self.bloquear = False
+            self.entrado.set()
+            self.seguir.wait(5)
         return super().pedir(tipo, datos, parada)
 
 
@@ -250,6 +269,36 @@ class TestDisenos(unittest.TestCase):
         obs_escena.deshacer(
             {}, {"avisar": avisos.append}, fabricante=_fabricante(dobles))
         self.assertTrue(_por_nombre(dobles, "Juego")["sceneItemEnabled"])
+
+    def test_p4_la_aplicacion_de_ia_rechazada_no_deshace_la_orden_en_marcha(self):
+        dobles = DobleDisenoBloqueado(elementos=_elementos(), escena=ESCENA)
+        argumentos = {
+            "layout": _("Imagen en imagen"),
+            "main_source": "Juego",
+            "secondary_source": "Camara",
+        }
+        errores = []
+
+        def _primera():
+            try:
+                self._aplicar(dobles, argumentos, [])
+            except Exception as error:
+                errores.append(error)
+
+        primero = threading.Thread(target=_primera)
+        primero.start()
+        self.assertTrue(dobles.entrado.wait(5))
+        llamadas = list(dobles.llamadas)
+        try:
+            with self.assertRaises(orden_unica.OrdenEnMarcha):
+                self._aplicar(dobles, argumentos, [])
+            self.assertEqual(dobles.llamadas, llamadas)
+            self.assertTrue(obs_escena._PASOS.vacia)
+        finally:
+            dobles.seguir.set()
+            primero.join(5)
+        self.assertFalse(primero.is_alive())
+        self.assertEqual(errores, [])
 
     def test_p8_un_fallo_a_mitad_restaura_y_no_deja_paso(self):
         elementos = _elementos()

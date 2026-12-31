@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from guyrapu.obs import chat_en_video
 from guyrapu.obs import disenos_escena
-from guyrapu.obs import fuente_chat, tipos_obs
+from guyrapu.obs import fuente_chat, orden_unica, tipos_obs
 
 _ORDEN_TIPOS = {"captura": 0, "otra": 1, "camara": 2, "chat": 3}
 
@@ -79,16 +79,19 @@ def aplicar_diseno(gestor, registro, escena, diseno, puerto):
     Devuelve los estados de las fuentes colocadas y los nombres de las que
     quedaron como estaban, en el orden de OBS.
     """
-    fuentes, orden_obs, nombres_chat = _leer_con_chat(
-        gestor, escena, diseno, puerto, _nombres_chat(gestor))
-    if not fuentes:
-        raise ValueError("La escena no tiene fuentes")
-    lienzo = gestor.instantanea(escena, fuente=fuentes[0].nombre)
-    colocaciones = disenos_escena.calcular(
-        lienzo.lienzo_ancho, lienzo.lienzo_alto, fuentes, diseno)
-    estados = aplicar(gestor, registro, escena, colocaciones, nombres_chat)
-    colocadas = {colocacion["nombre"] for colocacion in colocaciones}
-    return estados, [nombre for nombre in orden_obs if nombre not in colocadas]
+    with orden_unica.tomar(orden_unica.DISENO):
+        fuentes, orden_obs, nombres_chat = _leer_con_chat(
+            gestor, escena, diseno, puerto, _nombres_chat(gestor))
+        if not fuentes:
+            raise ValueError("La escena no tiene fuentes")
+        lienzo = gestor.instantanea(escena, fuente=fuentes[0].nombre)
+        colocaciones = disenos_escena.calcular(
+            lienzo.lienzo_ancho, lienzo.lienzo_alto, fuentes, diseno)
+        estados = aplicar(
+            gestor, registro, escena, colocaciones, nombres_chat)
+        colocadas = {colocacion["nombre"] for colocacion in colocaciones}
+        return (estados,
+                [nombre for nombre in orden_obs if nombre not in colocadas])
 
 
 def _leer_con_chat(gestor, escena, diseno, puerto, nombres_chat):

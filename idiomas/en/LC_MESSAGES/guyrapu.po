@@ -2456,7 +2456,8 @@ msgstr "Play audio automatically on connect"
 msgid "Reproducir solo el audio, sin imagen"
 msgstr "Play sound only, without the picture"
 
-#: guyrapu/core/ajustes_categorias/reproductor.py guyrapu/ui/acomodo_principal.py
+#: guyrapu/core/ajustes_categorias/reproductor.py
+#: guyrapu/ui/reproductor_alternadores.py
 msgid "Mostrar botones del reproductor"
 msgstr "Show player buttons"
 
@@ -2561,7 +2562,7 @@ msgid "Tono de la voz: {valor}"
 msgstr "Voice pitch: {valor}"
 
 #: guyrapu/core/atributos_voz.py guyrapu/obs/textos_perfil.py
-#: guyrapu/ui/gui_descargas.py
+#: guyrapu/ui/descargas_formato.py
 msgid "Calidad"
 msgstr "Quality"
 
@@ -9513,6 +9514,14 @@ msgstr "OBS is not responding. Still trying."
 msgid "OBS volvió a responder."
 msgstr "OBS is responding again."
 
+#: guyrapu/obs/orden_unica.py
+msgid "OBS todavía está cumpliendo el pedido anterior de grabación."
+msgstr "OBS is still carrying out the previous recording request."
+
+#: guyrapu/obs/orden_unica.py
+msgid "Todavía se está aplicando otro diseño."
+msgstr "Another layout is still being applied."
+
 #. Traductores: {perfil} es el nombre de un perfil de OBS.
 #: guyrapu/obs/perfil_en_disco.py
 #, python-brace-format
@@ -10222,7 +10231,7 @@ msgid "Cerrando la reproducción anterior"
 msgstr "Closing the previous playback"
 
 #. Traductores: aviso al pausar.
-#: guyrapu/player/reproductor.py
+#: guyrapu/player/reproductor.py guyrapu/ui/reproductor_alternadores.py
 msgid "Pausa"
 msgstr "Pause"
 
@@ -10309,7 +10318,7 @@ msgstr "Up arrow raises, down arrow lowers the volume by 1."
 msgid "Sin reproducir."
 msgstr "Not playing."
 
-#: guyrapu/player/reproductor.py
+#: guyrapu/ui/reproductor_alternadores.py
 msgid ""
 "Muestra u oculta los botones de control del reproductor. También en el menú"
 " Reproductor. Los atajos funcionan estén o no visibles."
@@ -10947,15 +10956,15 @@ msgstr "Could not translate. The original message will be read."
 msgid "Google, sin clave"
 msgstr "Google, without a key"
 
-#: guyrapu/ui/acomodo_principal.py
+#: guyrapu/ui/reproductor_alternadores.py
 msgid "Ocultar botones del reproductor"
 msgstr "Hide player buttons"
 
-#: guyrapu/ui/acomodo_principal.py
+#: guyrapu/ui/reproductor_alternadores.py
 msgid "Ocultar botones"
 msgstr "Hide buttons"
 
-#: guyrapu/ui/acomodo_principal.py
+#: guyrapu/ui/reproductor_alternadores.py
 msgid "Mostrar botones"
 msgstr "Show buttons"
 
@@ -11651,11 +11660,11 @@ msgstr "{n} messages match"
 msgid "&Buscar en el chat:"
 msgstr "&Search chat:"
 
-#: guyrapu/ui/chat_buscar.py
+#: guyrapu/ui/chat_buscar.py guyrapu/ui/preferencias_buscar.py
 msgid "&Resultados:"
 msgstr "&Results:"
 
-#: guyrapu/ui/chat_buscar.py
+#: guyrapu/ui/chat_buscar.py guyrapu/ui/preferencias_buscar.py
 msgid "Resultados"
 msgstr "Results"
 
@@ -11929,13 +11938,13 @@ msgstr "&Accept"
 #: guyrapu/ui/ia_privacidad.py guyrapu/ui/musica_ventana_acciones.py
 #: guyrapu/ui/obs_pagina_perfiles.py guyrapu/ui/palabras_bloqueadas_ventana.py
 #: guyrapu/ui/panel_de_coleccion.py guyrapu/ui/pedir_texto.py
-#: guyrapu/ui/preferencias_general.py guyrapu/ui/preferencias_ia_clave.py
-#: guyrapu/ui/preferencias_mcp_conexion.py guyrapu/ui/preferencias_tiktok.py
-#: guyrapu/ui/preferencias_transmision.py guyrapu/ui/preguntas_ventana.py
-#: guyrapu/ui/preparar_voz_natural.py guyrapu/ui/restream_pagina_cuenta.py
-#: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_perfiles.py
-#: guyrapu/ui/ventana_espera.py guyrapu/ui/voces_instalacion.py
-#: guyrapu/ui/voces_naturales.py
+#: guyrapu/ui/preferencias_buscar.py guyrapu/ui/preferencias_general.py
+#: guyrapu/ui/preferencias_ia_clave.py guyrapu/ui/preferencias_mcp_conexion.py
+#: guyrapu/ui/preferencias_tiktok.py guyrapu/ui/preferencias_transmision.py
+#: guyrapu/ui/preguntas_ventana.py guyrapu/ui/preparar_voz_natural.py
+#: guyrapu/ui/restream_pagina_cuenta.py guyrapu/ui/restream_pagina_destinos.py
+#: guyrapu/ui/restream_pagina_perfiles.py guyrapu/ui/ventana_espera.py
+#: guyrapu/ui/voces_instalacion.py guyrapu/ui/voces_naturales.py
 msgid "&Cancelar"
 msgstr "&Cancel"
 
@@ -15467,15 +15476,15 @@ msgstr "Only &new ones"
 msgid "{frase}. Cola de descargas terminada"
 msgstr "{frase}. Download queue finished"
 
-#: guyrapu/ui/gui_descargas.py
+#: guyrapu/ui/descargas_formato.py
 msgid "&Formato:"
 msgstr "&Format:"
 
-#: guyrapu/ui/gui_descargas.py
+#: guyrapu/ui/descargas_formato.py
 msgid "Formato"
 msgstr "Format"
 
-#: guyrapu/ui/gui_descargas.py
+#: guyrapu/ui/descargas_formato.py
 msgid "Cali&dad:"
 msgstr "&Quality:"
 
@@ -19926,7 +19935,7 @@ msgstr "Clips"
 msgid "Permitir {comando} en el c&hat"
 msgstr "Allow {comando} in c&hat"
 
-#: guyrapu/ui/preferencias_transmision.py
+#: guyrapu/ui/preferencias_ir_a.py guyrapu/ui/preferencias_transmision.py
 #, python-brace-format
 msgid "Permitir {comando} en el chat"
 msgstr "Allow {comando} in chat"

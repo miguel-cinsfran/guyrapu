@@ -16,6 +16,7 @@ from guyrapu.ui import control_grabacion
 from guyrapu.ui import gui_grabaciones
 from guyrapu.ui import gui_transmitir
 from guyrapu.ui import obs_ventana
+from guyrapu.ui import orden_de_obs
 from tests.test_gui_transmision import GestorFalso
 from tests.ventanas_prueba import app_de_prueba, destruir
 from tests.dobles import HiloInmediato, avisar_de
@@ -349,6 +350,48 @@ class TestPanelObsEnGrabacion(unittest.TestCase):
     def test_la_casilla_arranca_con_la_preferencia(self):
         dialogo = self._crear(principal=PrincipalFalsa(grabar=True))
         self.assertTrue(dialogo._pagina_grabacion.chk_grabar.GetValue())
+
+    def _correr_comando_de_menu(self, funcion):
+        with mock.patch.object(orden_de_obs, "GestorPanelObs",
+                               return_value=self.gestor), \
+                mock.patch.object(orden_de_obs, "avisar") as avisar, \
+                mock.patch.object(obs_grabacion.time, "sleep"):
+            funcion(SimpleNamespace(_config={}))
+        return avisar
+
+    def test_p6_grabar_y_pausar_desde_el_menu_actualizan_los_botones(self):
+        pagina = self.dialogo._pagina_grabacion
+        foco = pagina.chk_grabar
+        foco.SetFocus()
+        self.anuncios.clear()
+        self._correr_comando_de_menu(comandos_grabacion.alternar_grabacion)
+        self.assertTrue(pagina._grabacion.grabando)
+        self.assertEqual(pagina._grabacion.boton.GetName(),
+                         "Detener grabación")
+        self.assertTrue(pagina._grabacion.pausar.IsShown())
+        self.assertEqual(self.anuncios, [])
+        self.assertIs(self.dialogo.FindFocus(), foco)
+        self._correr_comando_de_menu(
+            comandos_grabacion.alternar_pausa_grabacion)
+        self.assertTrue(pagina._grabacion.en_pausa)
+        self.assertEqual(pagina._grabacion.pausar.GetName(),
+                         "Reanudar grabación")
+        self._correr_comando_de_menu(comandos_grabacion.alternar_grabacion)
+        self.assertFalse(pagina._grabacion.grabando)
+        self.assertEqual(pagina._grabacion.boton.GetName(),
+                         "Iniciar grabación")
+        self.assertFalse(pagina._grabacion.pausar.IsShown())
+
+    def test_p6_destruir_la_pagina_la_da_de_baja_y_la_orden_sigue(self):
+        antes = len(comandos_grabacion._SUSCRIPTORES)
+        dialogo = self._crear()
+        self.assertGreaterEqual(
+            len(comandos_grabacion._SUSCRIPTORES), antes + 1)
+        dialogo._pagina_grabacion.Destroy()
+        wx.SafeYield()
+        self.assertEqual(len(comandos_grabacion._SUSCRIPTORES), antes)
+        self._correr_comando_de_menu(comandos_grabacion.alternar_grabacion)
+        self.assertTrue(self.gestor.grabando)
 
     def test_si_no_estaba_conectado_conecta_una_vez(self):
         gestor = GestorConexion(conectado=False)

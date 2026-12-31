@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas del guardián que mantiene el diseño de la escena al aire."""
 
+import threading
 import time
 import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from guyrapu.obs import disenos_escena, guardian_diseno, ultimo_diseno
+from guyrapu.obs import (
+    disenos_escena, guardian_diseno, orden_unica, ultimo_diseno)
 from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
 
 DISENO = disenos_escena.Diseno(clase="pantalla_completa", principal="Juego")
@@ -186,6 +188,32 @@ class TestMantenerDiseno(unittest.TestCase):
 
 
 class TestNoHaceNada(unittest.TestCase):
+
+    def test_p5_con_una_orden_en_marcha_se_saltea_sin_cerrar_ni_contar(self):
+        gestor = GestorFalso([_elemento(positionX=9)])
+        avisos = []
+        guardian = _guardian(gestor, al_avisar=avisos.append)
+        logger = mock.Mock()
+        salida = []
+
+        def _trabajar():
+            try:
+                _ronda(guardian, gestor, logger=logger)
+                salida.append("ok")
+            except Exception as error:
+                salida.append(error)
+
+        with orden_unica.tomar(orden_unica.DISENO):
+            hilo = threading.Thread(target=_trabajar)
+            hilo.start()
+            hilo.join(5)
+        self.assertEqual(salida, ["ok"])
+        self.assertEqual(gestor.aplicaciones, 0)
+        self.assertFalse(gestor.cerrado)
+        self.assertEqual(guardian._intentos, {})
+        self.assertEqual(avisos, [])
+        logger.debug.assert_not_called()
+
 
     def test_sin_diseno_recordado(self):
         gestor = GestorFalso([_elemento()])

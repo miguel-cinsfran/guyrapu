@@ -250,6 +250,54 @@ class TestComandosGrabacion(unittest.TestCase):
                 SimpleNamespace(_config={}))
         operacion.assert_called_once_with(gestor)
 
+    def test_avisa_a_quien_se_suscribio_el_estado_confirmado(self):
+        estados = []
+
+        def al_cambiar(grabando, en_pausa):
+            estados.append((grabando, en_pausa))
+
+        comandos_grabacion.suscribir(al_cambiar)
+        self.addCleanup(comandos_grabacion.desuscribir, al_cambiar)
+        casos = (
+            (comandos_grabacion.alternar_grabacion, False, False),
+            (comandos_grabacion.alternar_grabacion, True, False),
+            (comandos_grabacion.alternar_pausa_grabacion, True, False),
+            (comandos_grabacion.alternar_pausa_grabacion, True, True),
+        )
+        with mock.patch.object(
+                comandos_grabacion.wx, "CallAfter",
+                side_effect=lambda funcion, *args: funcion(*args)):
+            for funcion, grabando, en_pausa in casos:
+                with self.subTest(funcion=funcion.__name__,
+                                  grabando=grabando, en_pausa=en_pausa):
+                    self._correr(
+                        funcion, GestorGrabacionFalso(
+                            grabando=grabando, en_pausa=en_pausa))
+        self.assertEqual(estados, [
+            (True, False), (False, False), (True, True), (True, False)])
+
+    def test_no_avisa_si_falla_o_no_hay_grabacion(self):
+        estados = []
+
+        def al_cambiar(grabando, en_pausa):
+            estados.append((grabando, en_pausa))
+
+        comandos_grabacion.suscribir(al_cambiar)
+        self.addCleanup(comandos_grabacion.desuscribir, al_cambiar)
+        with mock.patch.object(
+                comandos_grabacion.wx, "CallAfter",
+                side_effect=lambda funcion, *args: funcion(*args)):
+            self._correr(
+                comandos_grabacion.alternar_pausa_grabacion,
+                GestorGrabacionFalso(grabando=False))
+            gestor = GestorGrabacionFalso(grabando=False)
+            gestor.alternar_grabacion_con_ruta = mock.Mock(
+                side_effect=obs_cliente.ObsError("rechazado"))
+            gestor, avisar = self._correr(
+                comandos_grabacion.alternar_grabacion, gestor)
+        self.assertEqual(estados, [])
+        avisar.assert_called_once_with("rechazado", "error", error=True)
+
     def test_la_interfaz_no_espera_a_obs(self):
         gestor = GestorGrabacionFalso()
         hilos = []

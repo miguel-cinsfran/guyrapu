@@ -14,7 +14,8 @@ from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (
     aplicar_diseno, chat_en_video, consultas_transmision, disenos_fabrica,
-    disenos_guardados, escena_gemela, escenas_obs, obs_cliente, perfiles_obs)
+    disenos_guardados, escena_gemela, escenas_obs, obs_cliente, orden_unica,
+    perfiles_obs)
 from guyrapu.ui import escena_disenos
 from guyrapu.ui.accesibilidad import anunciar
 
@@ -107,27 +108,39 @@ def _con_vuelta(cliente, anterior, accion):
     return resultado
 
 
-def _primer_paso(pagina, escena, perfil, gemela):
-    cliente = pagina._gestor._cliente
-    perfiles_obs.comprobar_salidas(cliente)
-    anterior = perfiles_obs.listar_perfiles(cliente)[1]
-    escenas_obs.duplicar(pagina._gestor._pedir, escena, gemela)
-    cambiado = False
+def _con_turno(cliente, anterior, accion):
     try:
-        if anterior and anterior != perfil:
-            perfiles_obs.cambiar(cliente, perfil)
-            cambiado = True
-        fuentes, vertical = aplicar_diseno.fuentes_y_lienzo(
-            pagina._gestor, gemela)
-    except Exception as error:
-        _quitar(pagina, gemela)
-        if cambiado:
-            _volver(cliente, anterior)
+        with orden_unica.tomar(orden_unica.DISENO):
+            return accion()
+    except orden_unica.OrdenEnMarcha as error:
+        if _volver(cliente, anterior):
             raise obs_cliente.ObsError(
                 f"{error} OBS volvió al perfil {anterior}.") from error
         raise
-    return {"fuentes": fuentes, "vertical": vertical, "anterior": anterior,
-            "gemela": gemela}
+
+
+def _primer_paso(pagina, escena, perfil, gemela):
+    with orden_unica.tomar(orden_unica.DISENO):
+        cliente = pagina._gestor._cliente
+        perfiles_obs.comprobar_salidas(cliente)
+        anterior = perfiles_obs.listar_perfiles(cliente)[1]
+        escenas_obs.duplicar(pagina._gestor._pedir, escena, gemela)
+        cambiado = False
+        try:
+            if anterior and anterior != perfil:
+                perfiles_obs.cambiar(cliente, perfil)
+                cambiado = True
+            fuentes, vertical = aplicar_diseno.fuentes_y_lienzo(
+                pagina._gestor, gemela)
+        except Exception as error:
+            _quitar(pagina, gemela)
+            if cambiado:
+                _volver(cliente, anterior)
+                raise obs_cliente.ObsError(
+                    f"{error} OBS volvió al perfil {anterior}.") from error
+            raise
+        return {"fuentes": fuentes, "vertical": vertical,
+                "anterior": anterior, "gemela": gemela}
 
 
 def _segundo_paso(pagina, escena, gemela, datos, elegido):
@@ -143,9 +156,12 @@ def _segundo_paso(pagina, escena, gemela, datos, elegido):
             _puerto(pagina))
         return nombre, aplicado
 
-    resultado = _con_vuelta(cliente, datos["anterior"], aplicar)
-    creada = gemela if resultado is not None else escena
-    return resultado, pagina._leer_escenas(creada)
+    def paso():
+        resultado = _con_vuelta(cliente, datos["anterior"], aplicar)
+        creada = gemela if resultado is not None else escena
+        return resultado, pagina._leer_escenas(creada)
+
+    return _con_turno(cliente, datos["anterior"], paso)
 
 
 def _terminado(pagina, escena, resultado):
@@ -195,22 +211,23 @@ def crear(pagina):
 
 
 def _leer_con_perfil(pagina, escena, perfil):
-    cliente = pagina._gestor._cliente
-    anterior = perfiles_obs.listar_perfiles(cliente)[1]
-    cambiado = False
-    try:
-        if anterior and anterior != perfil:
-            perfiles_obs.cambiar(cliente, perfil)
-            cambiado = True
-        fuentes, vertical = aplicar_diseno.fuentes_y_lienzo(
-            pagina._gestor, escena)
-    except Exception as error:
-        if cambiado:
-            _volver(cliente, anterior)
-            raise obs_cliente.ObsError(
-                f"{error} OBS volvió al perfil {anterior}.") from error
-        raise
-    return {"fuentes": fuentes, "vertical": vertical, "anterior": anterior}
+    with orden_unica.tomar(orden_unica.DISENO):
+        cliente = pagina._gestor._cliente
+        anterior = perfiles_obs.listar_perfiles(cliente)[1]
+        cambiado = False
+        try:
+            if anterior and anterior != perfil:
+                perfiles_obs.cambiar(cliente, perfil)
+                cambiado = True
+            fuentes, vertical = aplicar_diseno.fuentes_y_lienzo(
+                pagina._gestor, escena)
+        except Exception as error:
+            if cambiado:
+                _volver(cliente, anterior)
+                raise obs_cliente.ObsError(
+                    f"{error} OBS volvió al perfil {anterior}.") from error
+            raise
+        return {"fuentes": fuentes, "vertical": vertical, "anterior": anterior}
 
 
 def _aplicar_en_perfil(pagina, escena, datos, elegido):
@@ -225,9 +242,12 @@ def _aplicar_en_perfil(pagina, escena, datos, elegido):
             _puerto(pagina))
         return nombre, aplicado
 
-    resultado = _con_vuelta(cliente, datos["anterior"], aplicar)
-    filas = consultas_transmision.leer_filas(pagina._gestor, escena)
-    return resultado, filas
+    def paso():
+        resultado = _con_vuelta(cliente, datos["anterior"], aplicar)
+        filas = consultas_transmision.leer_filas(pagina._gestor, escena)
+        return resultado, filas
+
+    return _con_turno(cliente, datos["anterior"], paso)
 
 
 def _gemela_aplicada(pagina, datos):

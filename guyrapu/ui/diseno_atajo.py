@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import aplicar_diseno, chat_en_video, disenos_fabrica
-from guyrapu.obs import ultimo_diseno
+from guyrapu.obs import orden_unica, ultimo_diseno
 from guyrapu.ui import orden_de_obs
 
 # Traductores: aviso cuando la escena al aire no tiene un diseño recordado.
@@ -28,14 +28,15 @@ def volver_a_aplicar(frame=None):
 
 
 def _operacion(gestor, config):
-    escena = gestor.escena_al_aire()
-    recordado = ultimo_diseno.ultimo(escena)
-    if recordado is None:
-        return _(SIN_DISENO), "error", True
-    nombre, diseno = recordado
-    puerto = chat_en_video.puerto_del_panel(config)
-    estados, sin_mover = aplicar_diseno.aplicar_diseno(
-        gestor, None, escena, diseno, puerto)
-    ultimo_diseno.recordar(escena, nombre, diseno)
-    return (disenos_fabrica.resumen(nombre, estados, sin_mover=sin_mover),
-            "listo", False)
+    with orden_unica.tomar(orden_unica.DISENO):
+        escena = gestor.escena_al_aire()
+        recordado = ultimo_diseno.ultimo(escena)
+        if recordado is None:
+            return _(SIN_DISENO), "error", True
+        nombre, diseno = recordado
+        puerto = chat_en_video.puerto_del_panel(config)
+        estados, sin_mover = aplicar_diseno.aplicar_diseno(
+            gestor, None, escena, diseno, puerto)
+        ultimo_diseno.recordar(escena, nombre, diseno)
+        return (disenos_fabrica.resumen(
+            nombre, estados, sin_mover=sin_mover), "listo", False)
