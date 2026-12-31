@@ -23654,3 +23654,23 @@ msgstr "&Hear an example"
 msgid "Elige uno"
 msgstr "Choose one"
 
+#: guyrapu/obs/obs_general.py
+msgid "Perfil"
+msgstr "Profile"
+
+#: guyrapu/obs/obs_general.py
+msgid "Uso de CPU"
+msgstr "CPU usage"
+
+#: guyrapu/obs/obs_general.py
+msgid "Fotogramas omitidos"
+msgstr "Skipped frames"
+
+#: guyrapu/obs/obs_general.py
+msgid "Fotogramas perdidos"
+msgstr "Lost frames"
+
+#: guyrapu/obs/obs_general.py
+msgid "Espacio en disco"
+msgstr "Disk space"
+

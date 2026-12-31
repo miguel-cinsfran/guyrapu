@@ -99,6 +99,11 @@ class Banda(wx.Panel):
     def _reserva_derecha(self):
         return self.FromDIP(ANCHO_RAMA)
 
+    def ancho_de_textos(self):
+        """Lo que queda para el titular y el detalle entre el icono y la derecha."""
+        return max(1, self.GetClientSize().width - self.FromDIP(80)
+                   - self._reserva_derecha())
+
     def _hueco_derecha_titular(self):
         return 0
 
@@ -107,8 +112,7 @@ class Banda(wx.Panel):
 
     def ajustar_textos(self):
         ancho = self.GetClientSize().width
-        ancho_texto = max(
-            1, ancho - self.FromDIP(80) - self._reserva_derecha())
+        ancho_texto = self.ancho_de_textos()
         ancho_titular = max(
             1, ancho_texto - self._hueco_derecha_titular())
         dc = wx.ClientDC(self)
@@ -124,8 +128,7 @@ class Banda(wx.Panel):
 
     def _colocar_textos(self, ancho, alto):
         x = self.FromDIP(80)
-        ancho_texto = max(
-            1, ancho - x - self._reserva_derecha())
+        ancho_texto = self.ancho_de_textos()
         ancho_titular = max(
             1, ancho_texto - self._hueco_derecha_titular())
         alto_titular, alto_detalle = self._alto_lineas

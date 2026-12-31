@@ -5,14 +5,17 @@
 import queue
 import time
 import unittest
+from contextlib import nullcontext
 from unittest import mock
 
 import wx
 
 from guyrapu.core.tiempo import TiempoDoble
 from guyrapu.obs import estado_panel
-from guyrapu.ui import banda, obs_franja
+from guyrapu.ui import banda, obs_franja, tema
 from guyrapu.ui.obs_franja import FranjaEstado
+from guyrapu.ui.skin import letra
+from tests.letras_acceso import ingles
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 
@@ -337,7 +340,94 @@ class TestFranjaEstado(unittest.TestCase):
         _marco, franja = self._crear()
         franja.mostrar(_estado(microfono=""), {"outputActive": False}, True)
         self.assertFalse(franja._medidor_nivel.IsShown())
+        self.assertFalse(franja._rotulo_medidor.IsShown())
         self.assertIsNone(franja._medidor)
+
+    def test_p5_el_rotulo_microfono_se_ve_a_la_izquierda_de_la_barra(self):
+        marco, franja = self._crear(ancho=1200)
+        marco.Show()
+        wx.Yield()
+        franja.mostrar(_estado(), {"outputActive": False}, True)
+        franja.SetSize((1200, 76))
+        franja.ajustar_textos()
+        rotulo = franja._rotulo_medidor
+        medidor = franja._medidor_nivel
+        self.assertTrue(medidor.IsShown())
+        self.assertTrue(rotulo.IsShown())
+        self.assertEqual(rotulo.GetLabel(), "Micrófono")
+        if not tema.ALTO_CONTRASTE:
+            self.assertEqual(rotulo.GetForegroundColour(), tema._T.rail_dim)
+        self.assertAlmostEqual(
+            rotulo.GetFont().GetFractionalPointSize(),
+            letra.fuente(13).GetFractionalPointSize(), places=1)
+        titulo = franja._titular.GetRect()
+        caja_rotulo = rotulo.GetRect()
+        caja_medidor = medidor.GetRect()
+        self.assertLessEqual(titulo.x + titulo.width, caja_rotulo.x)
+        self.assertLessEqual(caja_rotulo.x + caja_rotulo.width,
+                             caja_medidor.x)
+        self.assertEqual(
+            caja_medidor.x - (caja_rotulo.x + caja_rotulo.width),
+            franja.FromDIP(8))
+        self.assertAlmostEqual(
+            caja_rotulo.y + caja_rotulo.height / 2,
+            caja_medidor.y + caja_medidor.height / 2, delta=1)
+
+    def test_p5_el_rotulo_entra_o_no_segun_la_reserva_derecha(self):
+        marco, franja = self._crear(ancho=1200)
+        marco.Show()
+        wx.Yield()
+        franja.mostrar(_estado(), {"outputActive": False}, True)
+        franja.SetSize((1200, 76))
+        franja.ajustar_textos()
+        rotulo = franja._rotulo_medidor
+        with mock.patch.object(
+                franja, "_reserva_derecha",
+                return_value=franja.FromDIP(2000)):
+            franja.ajustar_textos()
+            self.assertFalse(rotulo.IsShown())
+            self.assertTrue(franja._medidor_nivel.IsShown())
+        with mock.patch.object(franja, "_reserva_derecha", return_value=0):
+            franja.ajustar_textos()
+            self.assertTrue(rotulo.IsShown())
+
+    def test_p5_el_rotulo_no_toca_el_titular_ni_la_barra_en_los_dos_idiomas(
+            self):
+        for en_ingles in (False, True):
+            contexto = ingles() if en_ingles else nullcontext()
+            with contexto, self.subTest(ingles=en_ingles):
+                marco, franja = self._crear(ancho=2400)
+                marco.Show()
+                wx.Yield()
+                estado = _estado(
+                    problemas=("El micrófono Mic/Aux está silenciado.",))
+                franja.mostrar(estado, {"outputActive": False}, True)
+                franja.SetSize((2400, 76))
+                franja.ajustar_textos()
+                titulo = franja._titular.GetRect()
+                rotulo = franja._rotulo_medidor.GetRect()
+                medidor = franja._medidor_nivel.GetRect()
+                self.assertTrue(franja._rotulo_medidor.IsShown())
+                self.assertLess(titulo.x + titulo.width, rotulo.x)
+                self.assertLess(rotulo.x + rotulo.width, medidor.x)
+                self.assertGreaterEqual(
+                    medidor.x - (rotulo.x + rotulo.width),
+                    franja.FromDIP(8))
+                marco.Hide()
+
+    def test_p5_en_alto_contraste_el_rotulo_usa_colores_del_sistema(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            marco, franja = self._crear(ancho=1200)
+            marco.Show()
+            wx.Yield()
+            franja.mostrar(_estado(), {"outputActive": False}, True)
+            franja.SetSize((1200, 76))
+            franja.ajustar_textos()
+            self.assertTrue(franja._rotulo_medidor.IsShown())
+            self.assertFalse(
+                franja._rotulo_medidor.UseForegroundColour())
+            self.assertFalse(
+                franja._rotulo_medidor.UseBackgroundColour())
 
     def test_el_medidor_queda_entero_y_solo_se_corta_la_escena(self):
         marco, franja = self._crear(ancho=900)
@@ -353,6 +443,7 @@ class TestFranjaEstado(unittest.TestCase):
         franja.ajustar_textos()
         medidor = franja._medidor_nivel
         self.assertTrue(medidor.IsShown())
+        self.assertFalse(franja._rotulo_medidor.IsShown())
         self.assertEqual(medidor.GetSize().width, medidor.FromDIP(140))
         self.assertEqual(medidor.GetSize().height, medidor.FromDIP(8))
         titulo = franja._titular.GetRect()
@@ -435,6 +526,7 @@ class TestFranjaEstado(unittest.TestCase):
         self.assertTrue(self._procesar(lambda: not medidor.activo))
         self.assertIsNone(franja._medidor)
         self.assertFalse(franja._medidor_nivel.IsShown())
+        self.assertFalse(franja._rotulo_medidor.IsShown())
         self.assertEqual(franja._detalle.GetName(), "")
         franja.mostrar(_estado(), {"outputActive": False}, True)
         self.assertTrue(self._procesar(
@@ -454,6 +546,11 @@ class TestFranjaEstado(unittest.TestCase):
             self.assertFalse(medidor.AcceptsFocusFromKeyboard())
             self.assertFalse(medidor.AcceptsFocusRecursively())
             self.assertEqual(medidor.GetName(), "")
+            rotulo = franja._rotulo_medidor
+            self.assertFalse(rotulo.AcceptsFocus())
+            self.assertFalse(rotulo.AcceptsFocusFromKeyboard())
+            self.assertFalse(rotulo.AcceptsFocusRecursively())
+            self.assertEqual(rotulo.GetName(), "")
             anunciar.assert_not_called()
 
 

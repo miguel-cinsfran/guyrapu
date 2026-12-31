@@ -54,14 +54,14 @@ class PaginaAudio(wx.Panel):
         caja = wx.BoxSizer(wx.VERTICAL)
         self._crear_lista(caja)
         self.chk_silenciar = self._crear_casilla(_("Si&lenciar"))
-        self._crear_botones()
         self.chk_escuchar = self._crear_casilla(_("&Escuchar"))
+        self._crear_botones()
         caja.Add(self._crear_fila(), 0, wx.EXPAND | wx.TOP, 8)
         exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
         self.SetSizer(exterior)
         self.acciones = (
-            self.lst_audio, self.chk_silenciar, self.btn_microfono,
-            self.btn_probar, self.btn_filtros, self.chk_escuchar)
+            self.lst_audio, self.chk_silenciar, self.chk_escuchar,
+            self.btn_microfono, self.btn_probar, self.btn_filtros)
         self._escucha = self._crear_escucha()
 
     def _crear_escucha(self):
@@ -101,10 +101,10 @@ class PaginaAudio(wx.Panel):
     def _crear_fila(self):
         fila = wx.BoxSizer(wx.HORIZONTAL)
         fila.Add(self.chk_silenciar, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+        fila.Add(self.chk_escuchar, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         fila.Add(self.btn_microfono, 0, wx.RIGHT, 8)
         fila.Add(self.btn_probar, 0, wx.RIGHT, 8)
         fila.Add(self.btn_filtros, 0, wx.RIGHT, 8)
-        fila.Add(self.chk_escuchar, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         return fila
 
     def _enlazar_eventos(self):

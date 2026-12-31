@@ -15,7 +15,7 @@ import wx
 from tests.pseudo_prueba import con_pseudo
 from tests.ventanas_prueba import app_de_prueba, destruir
 from guyrapu.core.idioma import _
-from guyrapu.obs import estado_panel, obs_cliente, obs_ventana
+from guyrapu.obs import estado_panel, obs_cliente, obs_general, obs_ventana
 from guyrapu.ui import escena_pagina_audio
 from guyrapu.ui import escena_pagina_escena
 from guyrapu.ui import escena_pagina_fuentes
@@ -27,8 +27,7 @@ from guyrapu.ui import obs_pagina_perfiles
 from guyrapu.ui import obs_ventana as panel_obs
 from guyrapu.ui import operaciones_obs
 from guyrapu.ui import banda, tema
-from guyrapu.ui.preferencias_comun import CampoEstado
-from guyrapu.ui.skin import botones
+from guyrapu.ui.skin import botones, filas as skin_filas
 from tests.test_gui_transmision import GestorFalso
 
 
@@ -191,6 +190,222 @@ class TestBotonCerrarObs(unittest.TestCase):
             wx.EVT_BUTTON.typeId, pagina.btn_cerrar.GetId())
         pagina.btn_cerrar.GetEventHandler().ProcessEvent(evento)
         self.assertEqual(llamadas, ["cerrar"])
+
+
+class TestPaginaGeneral(unittest.TestCase):
+    """La lista de General, sus estados, su botón y su acción de copiar."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+
+    @classmethod
+    def tearDownClass(cls):
+        del cls.app
+
+    def _pagina(self):
+        marco = wx.Frame(None)
+        self.addCleanup(destruir, marco)
+        pagina = obs_pagina_general.PaginaGeneral(
+            marco, lambda: None, lambda: None, lambda: None,
+            lambda: None, lambda: None)
+        self.addCleanup(destruir, pagina)
+        return pagina
+
+    def _estado(self, destino="YouTube", problemas=(), microfono="Mic/Aux",
+                silenciado=False, escena="Principal"):
+        return estado_panel.resumir(
+            destino, {"outputActive": False, "outputDuration": 0},
+            {"outputActive": False, "outputPaused": False,
+             "outputTimecode": "00:00:00.000"},
+            escena, microfono, silenciado, problemas)
+
+    def _estadisticas(self, disco_mb=80 * 1024, cpu=12.6):
+        return {
+            "cpuUsage": cpu,
+            "outputSkippedFrames": 3,
+            "outputTotalFrames": 100,
+            "renderSkippedFrames": 5,
+            "renderTotalFrames": 200,
+            "availableDiskSpace": disco_mb,
+        }
+
+    def _mostrar(self, pagina, estado, perfil="Perfil",
+                 disco_mb=80 * 1024, cpu=12.6):
+        pagina.mostrar(obs_general.resumen(
+            estado, perfil, self._estadisticas(disco_mb, cpu)))
+
+    def _fila(self, pagina, indice):
+        return skin_filas.funcion(pagina.lista)(indice)
+
+    def test_p1_lista_nombre_y_valor_con_el_texto_entero_de_hoy(self):
+        pagina = self._pagina()
+        self._mostrar(pagina, self._estado())
+        lista = pagina.lista
+        self.assertEqual(lista.GetName(), "Estado")
+        self.assertTrue(skin_filas.compacta(lista))
+        self.assertTrue(skin_filas.titulo_negrita(lista))
+        lineas = [
+            "Preparado para transmitir a YouTube",
+            "Escena actual: Principal",
+            "Micrófono Mic/Aux: activado",
+            "Grabación: detenida",
+            "Conectado con OBS. Perfil: Perfil.",
+            "Uso de CPU: 13 %.",
+            "Fotogramas omitidos por retraso en la codificación: 3 de 100.",
+            "Fotogramas perdidos por retraso de procesamiento: 5 de 200.",
+            "Espacio en disco disponible: 80,0 GB.",
+        ]
+        self.assertEqual(lista.GetStrings(), lineas)
+        self.assertEqual(pagina.texto(), "\n".join(lineas))
+        nombres = ["Transmisión", "Escena", "Micrófono", "Grabación",
+                   "Perfil", "Uso de CPU", "Fotogramas omitidos",
+                   "Fotogramas perdidos", "Espacio en disco"]
+        valores = ["Preparado para transmitir a YouTube", "Principal",
+                   "Mic/Aux: activado", "detenida", "Perfil", "13 %",
+                   "3 de 100", "5 de 200", "80,0 GB"]
+        for indice, (nombre, valor) in enumerate(zip(nombres, valores)):
+            with self.subTest(indice=indice):
+                self.assertEqual(
+                    self._fila(pagina, indice),
+                    skin_filas.Fila(nombre, valor))
+
+    def test_p2_lo_que_pide_atencion_va_primero_y_lleva_warning(self):
+        casos = (
+            ("sin destino", self._estado(destino=""), 80 * 1024,
+             "Elige a dónde transmitir", "Transmisión",
+             "Elige a dónde transmitir"),
+            ("revisar", self._estado(
+                problemas=("El micrófono está silenciado.",)), 80 * 1024,
+             "Revisa antes de transmitir: El micrófono está silenciado.",
+             "Transmisión",
+             "Revisa antes de transmitir: El micrófono está silenciado."),
+            ("poco disco", self._estado(), 2048,
+             "Espacio en disco disponible: 2,0 GB.", "Espacio en disco",
+             "2,0 GB"),
+        )
+        for nombre, estado, disco, texto, rotulo, valor in casos:
+            with self.subTest(caso=nombre):
+                pagina = self._pagina()
+                self._mostrar(pagina, estado, disco_mb=disco)
+                self.assertEqual(pagina.lista.GetStrings()[0], texto)
+                self.assertEqual(
+                    self._fila(pagina, 0),
+                    skin_filas.Fila(rotulo, valor, "", "warning"))
+                atencion = [skin_filas.funcion(pagina.lista)(indice).marca
+                            for indice in range(pagina.lista.GetCount())]
+                self.assertEqual(atencion, ["warning"] + [""] * 8)
+
+    def test_p2_con_disco_sano_y_destino_ninguna_fila_pide_atencion(self):
+        pagina = self._pagina()
+        self._mostrar(pagina, self._estado(), disco_mb=80 * 1024)
+        marcas = [skin_filas.funcion(pagina.lista)(indice).marca
+                  for indice in range(pagina.lista.GetCount())]
+        self.assertEqual(marcas, [""] * 9)
+
+    def test_p3_sin_conexion_o_conectando_es_una_fila_vacia_con_su_texto(
+            self):
+        pagina = self._pagina()
+        for conexion in (estado_panel.CONEXION_CONECTANDO,
+                         estado_panel.CONEXION_SIN_CONEXION):
+            with self.subTest(conexion=conexion):
+                vacio = estado_panel.texto_lista(conexion)
+                pagina.mostrar_aviso(vacio)
+                self.assertEqual(pagina.lista.GetStrings(), [vacio])
+                self.assertEqual(pagina.lista.GetSelection(), 0)
+                self.assertTrue(pagina.lista.lista_acciones.vacia())
+                self.assertIsNone(self._fila(pagina, 0))
+                self.assertEqual(pagina.texto(), vacio)
+
+    def test_p4_conectar_es_principal_sin_conexion_y_actualizar_comun(self):
+        if tema.ALTO_CONTRASTE:
+            self.skipTest("Windows está en alto contraste")
+        pagina = self._pagina()
+        boton = pagina.btn_actualizar
+        pagina.fijar_conexion(False)
+        self.assertEqual(
+            wx.Control.RemoveMnemonics(boton.GetLabel()), "Conectar")
+        self.assertEqual(boton.GetName(), "Conectar")
+        self.assertEqual(boton.GetBackgroundColour(), tema._T.primary)
+        pagina.fijar_conexion(True)
+        self.assertEqual(
+            wx.Control.RemoveMnemonics(boton.GetLabel()),
+            "Actualizar estado")
+        self.assertEqual(boton.GetName(), "Actualizar estado")
+        self.assertEqual(boton.GetBackgroundColour(), tema._T.btn)
+        self.assertNotEqual(boton.GetBackgroundColour(), tema._T.primary)
+
+    def test_copiar_copia_el_texto_entero_de_la_fila_y_anuncia_lo_mismo(
+            self):
+        pagina = self._pagina()
+        self._mostrar(pagina, self._estado())
+        lista = pagina.lista
+        lista.SetSelection(3)
+        evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        evento.SetKeyCode(ord("C"))
+        evento.SetControlDown(True)
+        with mock.patch("guyrapu.ui.gui.copiar_al_portapapeles") as copiar, \
+                mock.patch.object(
+                    obs_pagina_general, "anunciar") as anunciar, \
+                mock.patch("guyrapu.voice.sound_player.reproducir") as sonar:
+            lista.GetEventHandler().ProcessEvent(evento)
+        copiar.assert_called_once_with("Grabación: detenida")
+        anunciar.assert_called_once_with("Línea copiada")
+        sonar.assert_called_once_with("copiar")
+        self.assertEqual(lista.GetSelection(), 3)
+
+    def test_el_menu_se_abre_con_aplicaciones_y_tiene_copiar(self):
+        pagina = self._pagina()
+        self._mostrar(pagina, self._estado())
+        etiquetas = []
+
+        def popup(menu):
+            etiquetas.extend(
+                item.GetItemLabel() for item in menu.GetMenuItems())
+            return 0
+
+        evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        evento.SetKeyCode(wx.WXK_WINDOWS_MENU)
+        with mock.patch.object(pagina.lista, "PopupMenu",
+                               side_effect=popup) as abrir:
+            pagina.lista.GetEventHandler().ProcessEvent(evento)
+        abrir.assert_called_once()
+        self.assertTrue(any("Copiar" in etiqueta for etiqueta in etiquetas),
+                        etiquetas)
+
+    def test_lectura_nueva_conserva_la_fila_elegida_tambien_si_se_mueve(
+            self):
+        pagina = self._pagina()
+        marco = pagina.GetParent()
+        marco.ShowWithoutActivating()
+        wx.Yield()
+        estado = self._estado()
+        self._mostrar(pagina, estado)
+        lista = pagina.lista
+        lista.SetSelection(1)
+        lista.SetFocus()
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), lista)
+        self._mostrar(pagina, estado, disco_mb=2048, cpu=50)
+        self.assertEqual(lista.GetSelection(), 2)
+        self.assertEqual(lista.GetStringSelection(),
+                         "Escena actual: Principal")
+        self.assertIn("Uso de CPU: 50 %.", lista.GetStrings())
+        self.assertIs(wx.Window.FindFocus(), lista)
+        lista.SetSelection(0)
+        self.assertEqual(lista.GetStringSelection(),
+                         "Espacio en disco disponible: 2,0 GB.")
+        self._mostrar(pagina, estado, disco_mb=80 * 1024, cpu=50)
+        self.assertEqual(lista.GetSelection(), 8)
+        self.assertEqual(lista.GetStringSelection(),
+                         "Espacio en disco disponible: 80,0 GB.")
+        self.assertIs(wx.Window.FindFocus(), lista)
+        marco.Hide()
+
+    def test_alto_contraste_la_lista_usa_el_estilo_de_las_demas(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            pagina = self._pagina()
+        self.assertTrue(pagina.lista.GetWindowStyleFlag() & wx.LB_HSCROLL)
 
 
 class GestorSinConexion:
@@ -508,8 +723,8 @@ class TestFranjaEnVentana(unittest.TestCase):
         self.assertEqual(nombres["Transmisión"], [
             "Transmitir en directo", "Restream…"])
         self.assertEqual(nombres["Audio"], [
-            "Fuentes de audio", "Silenciar", "Elegir micrófono…",
-            "Probar nivel", "Filtros…", "Escuchar"])
+            "Fuentes de audio", "Silenciar", "Escuchar",
+            "Elegir micrófono…", "Probar nivel", "Filtros…"])
         self.assertEqual(nombres["Grabación"], [
             "Iniciar grabación", "Grabar también al transmitir",
             "Grabaciones y clips"])
@@ -521,15 +736,16 @@ class TestFranjaEnVentana(unittest.TestCase):
             "Aplicar diseño…", "Guardar disposición…", "Agregar fuente…",
             "Deshacer todos los cambios"])
 
-    def test_general_usa_campo_estado_con_el_resumen_ordenado(self):
+    def test_general_usa_lista_con_el_resumen_ordenado(self):
         ventana = self._crear()
         ventana._pagina_transmision._destino_guardado = "YouTube"
         ventana._general_leida((self._estado(
             problemas=("El micrófono está silenciado.",), perfil="Perfil"),
             {"cpuUsage": 12.6}))
-        campo = ventana._pagina_general.txt_estado
-        self.assertIsInstance(campo, CampoEstado)
-        self.assertEqual(campo.GetValue().splitlines(), [
+        lista = ventana._pagina_general.lista
+        self.assertIsInstance(lista, wx.ListBox)
+        self.assertEqual(lista.GetName(), "Estado")
+        self.assertEqual(lista.GetStrings(), [
             "Revisa antes de transmitir: El micrófono está silenciado.",
             "Escena actual: Principal",
             "Micrófono Mic/Aux: activado",
@@ -537,6 +753,14 @@ class TestFranjaEnVentana(unittest.TestCase):
             "Conectado con OBS. Perfil: Perfil.",
             "Uso de CPU: 13 %.",
         ])
+        self.assertEqual(ventana._pagina_general.texto(),
+                         "\n".join(lista.GetStrings()))
+        self.assertEqual(
+            skin_filas.funcion(lista)(0),
+            skin_filas.Fila(
+                "Transmisión",
+                "Revisa antes de transmitir: El micrófono está silenciado.",
+                "", "warning"))
         self.assertEqual(ventana._franja._tono, banda.AVISO)
 
     def test_las_listas_que_crecen_lo_hacen_por_igual(self):
@@ -576,6 +800,33 @@ class TestFranjaEnVentana(unittest.TestCase):
                     self.assertEqual(primarios, [principal])
                 else:
                     self.assertEqual(primarios, [])
+
+    def test_p7_cerrar_termina_a_la_misma_altura_derecha_que_el_contenido(
+            self):
+        ventana = self._crear(pestana=panel_obs.PESTANA_GENERAL)
+        ventana.ShowWithoutActivating()
+        wx.Yield()
+
+        def derecha_en_ventana(control):
+            tamano = control.GetClientSize()
+            punto = control.ClientToScreen(wx.Point(tamano.width, 0))
+            return ventana.ScreenToClient(punto).x
+
+        def comprobar():
+            boton = derecha_en_ventana(ventana.btn_cerrar)
+            for indice in range(ventana.nb.GetPageCount()):
+                pagina = ventana.nb.GetPage(indice)
+                with self.subTest(pagina=pagina.GetName()):
+                    borde = pagina.ClientToScreen(
+                        wx.Point(pagina.GetClientSize().width - 12, 0))
+                    self.assertEqual(
+                        boton, ventana.ScreenToClient(borde).x)
+
+        comprobar()
+        ventana.Maximize()
+        wx.Yield()
+        comprobar()
+        ventana.Hide()
 
     def _botones(self, raiz):
         botones = []
@@ -640,7 +891,7 @@ class TestFranjaEnVentana(unittest.TestCase):
             datos = {}
             for indice, nombre, obtener in (
                     (panel_obs.PESTANA_GENERAL, "general",
-                     lambda p: p.txt_estado.GetSize().height),
+                     lambda p: p.lista.GetSize().height),
                     (panel_obs.PESTANA_ESCENA, "escena",
                      lambda p: p.lst_escenas.GetSize().height),
                     (panel_obs.PESTANA_ESCENA, "fuentes",
@@ -841,6 +1092,11 @@ class TestConexionPanel(unittest.TestCase):
         self.assertEqual(ventana._franja._titular.GetName(),
                          "Conectando con OBS")
         self.assertEqual(ventana._pagina_general.texto(), conectando)
+        self.assertEqual(ventana._pagina_general.lista.GetStrings(),
+                         [conectando])
+        self.assertEqual(ventana._pagina_general.lista.GetSelection(), 0)
+        self.assertTrue(
+            ventana._pagina_general.lista.lista_acciones.vacia())
         for lista in self._cuatro_listas(ventana):
             with self.subTest(lista=lista.GetName()):
                 self.assertEqual(lista.GetStrings(), [conectando])
@@ -898,6 +1154,8 @@ class TestConexionPanel(unittest.TestCase):
         self.assertEqual(ventana._franja._titular.GetName(),
                          "Conectando con OBS")
         self.assertEqual(ventana._pagina_general.texto(), conectando)
+        self.assertEqual(ventana._pagina_general.lista.GetStrings(),
+                         [conectando])
         for lista in self._cuatro_listas(ventana):
             with self.subTest(lista=lista.GetName()):
                 self.assertEqual(lista.GetStrings(), [conectando])
@@ -935,6 +1193,10 @@ class TestConexionPanel(unittest.TestCase):
                 self.assertEqual(control.GetStrings(), [sin_conexion])
         self.assertEqual(ventana._pagina_general.texto(),
                          "OBS no está disponible")
+        self.assertEqual(ventana._pagina_general.lista.GetStrings(),
+                         ["OBS no está disponible"])
+        self.assertTrue(
+            ventana._pagina_general.lista.lista_acciones.vacia())
         self.assertEqual(
             wx.Control.RemoveMnemonics(
                 ventana._pagina_general.btn_actualizar.GetLabel()),

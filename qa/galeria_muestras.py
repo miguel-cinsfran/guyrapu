@@ -18,7 +18,8 @@ from galeria_muestras_chat import MUESTRAS as MUESTRAS_CHAT, destruir
 from galeria_muestras_cuadros import MUESTRAS as MUESTRAS_MENSAJES
 from galeria_muestras_interaccion import MUESTRAS as MUESTRAS_CUADROS
 from galeria_muestras_musica import MUESTRAS as MUESTRAS_MUSICA
-from galeria_muestras_obs import MUESTRAS as MUESTRAS_OBS, sembrar_grabaciones
+from galeria_muestras_obs import (
+    MUESTRAS as MUESTRAS_OBS, _obs_conectada, sembrar_grabaciones)
 from galeria_muestras_pedidos import MUESTRAS as MUESTRAS_PEDIDOS
 from galeria_muestras_restream import MUESTRAS as MUESTRAS_RESTREAM
 import galeria_muestras_buscar, galeria_muestras_mcp, galeria_muestras_varios
@@ -178,6 +179,16 @@ def _obs(datos, sin_conexion=True):
     return obs_ventana.VentanaObs(None, PrincipalFalsa(), gestor=GestorFalso(fallo=sin_conexion))
 
 
+def _obs_sana(datos):
+    from tests.test_gui_transmision import GestorFalso
+
+    _parche(datos, GestorFalso, "estadisticas", return_value={
+        "cpuUsage": 12.6, "outputSkippedFrames": 3,
+        "outputTotalFrames": 100, "renderSkippedFrames": 5,
+        "renderTotalFrames": 200, "availableDiskSpace": 80 * 1024})
+    return _obs_conectada(datos)
+
+
 def _ia(datos, con_datos=True):
     from guyrapu.ui import ia_ventana
 
@@ -335,6 +346,7 @@ _registrar("interaccion", "VentanaInteraccion", "con_datos", _interaccion)
 MUESTRAS.extend(MUESTRAS_MUSICA)
 _registrar("obs", "VentanaObs", "sin_obs", _obs)
 _registrar("obs_conectando", "VentanaObs", "conectando", lambda datos: _obs(datos, False))
+_registrar("obs_conectado_sano", "VentanaObs", "conectada_sana", _obs_sana)
 _registrar("ia", "VentanaIA", "con_datos", _ia)
 _registrar("ia_vacia", "VentanaIA", "vacia",
            lambda datos: _ia(datos, con_datos=False))

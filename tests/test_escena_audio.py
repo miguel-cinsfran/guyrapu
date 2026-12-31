@@ -678,8 +678,8 @@ class TestDisenoAudio(BaseAudio):
     def test_la_fila_de_audio_conserva_el_orden_y_el_espacio(self):
         pagina = self.pagina
         controles = (
-            pagina.chk_silenciar, pagina.btn_microfono, pagina.btn_probar,
-            pagina.btn_filtros, pagina.chk_escuchar)
+            pagina.chk_silenciar, pagina.chk_escuchar, pagina.btn_microfono,
+            pagina.btn_probar, pagina.btn_filtros)
         self.assertEqual(
             [control.GetPosition().x for control in controles],
             sorted(control.GetPosition().x for control in controles))
@@ -695,8 +695,8 @@ class TestDisenoAudio(BaseAudio):
     def test_orden_de_tab_de_la_pagina_de_audio(self):
         pagina = self.pagina
         controles = (
-            pagina.lst_audio, pagina.chk_silenciar, pagina.btn_microfono,
-            pagina.btn_probar, pagina.btn_filtros, pagina.chk_escuchar)
+            pagina.lst_audio, pagina.chk_silenciar, pagina.chk_escuchar,
+            pagina.btn_microfono, pagina.btn_probar, pagina.btn_filtros)
         for actual, esperado in zip(controles, controles[1:]):
             with self.subTest(desde=actual.GetName()):
                 actual.SetFocus()

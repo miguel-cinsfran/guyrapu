@@ -49,6 +49,6 @@ def aplicar_conexion(ventana, conexion):
         return
     ventana._franja.mostrar(None, None, conexion)
     if conexion == estado_panel.CONEXION_CONECTANDO:
-        ventana._pagina_general.mostrar([vacio])
+        ventana._pagina_general.mostrar_aviso(vacio)
     else:
         ventana._pagina_general.fijar_conexion(False)

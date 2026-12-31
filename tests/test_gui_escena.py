@@ -1938,8 +1938,8 @@ class TestVentanaObs(unittest.TestCase):
             "Aplicar diseño…", "Guardar disposición…", "Agregar fuente…",
             "Deshacer todos los cambios"])
         self.assertEqual(self._nombres(self.dialogo._pagina_audio), [
-            "Fuentes de audio", "Silenciar", "Elegir micrófono…",
-            "Probar nivel", "Filtros…", "Escuchar"])
+            "Fuentes de audio", "Silenciar", "Escuchar",
+            "Elegir micrófono…", "Probar nivel", "Filtros…"])
         self.assertEqual(self._nombres(self.dialogo)[-1:], ["Cerrar"])
 
     def test_cuadro_tamano_abre_con_el_comun_actual(self):

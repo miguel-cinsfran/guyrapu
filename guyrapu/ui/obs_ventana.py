@@ -124,7 +124,7 @@ class VentanaObs(wx.Dialog):
         fila.AddStretchSpacer(1)
         fila.Add(self.btn_cerrar, 0)
         caja.AddSpacer(12)
-        caja.Add(fila, 0, wx.EXPAND)
+        caja.Add(fila, 0, wx.EXPAND | wx.RIGHT, panel.FromDIP(16))
 
     def _enlazar_eventos(self):
         enlazar_anuncio_de_pestana(self.nb)
@@ -140,7 +140,7 @@ class VentanaObs(wx.Dialog):
             self._pagina_perfiles.releer()
         if seleccion == PESTANA_GENERAL:
             self._refrescar_general()
-            self._pagina_general.txt_estado.SetFocus()
+            self._pagina_general.lista.SetFocus()
         evento.Skip()
 
     def _preferido(self):
@@ -199,7 +199,7 @@ class VentanaObs(wx.Dialog):
                 anunciar(leida.descripcion)
             self._pagina_escena.lst_escenas.SetFocus()
         elif self._pestana_inicial == PESTANA_GENERAL:
-            self._pagina_general.txt_estado.SetFocus()
+            self._pagina_general.lista.SetFocus()
         elif self._pestana_inicial == PESTANA_AUDIO:
             self._pagina_audio.chk_silenciar.SetFocus()
 
@@ -242,9 +242,8 @@ class VentanaObs(wx.Dialog):
             estado.silenciado, estado.problemas)
         conectado = getattr(self._gestor, "conectado", True)
         self._franja.mostrar(resumen, estado.transmision, conectado)
-        lineas = obs_general.resumen(resumen, estado.perfil, estadisticas)
-        self._pagina_general.mostrar(estado_panel.EstadoPanel(
-            resumen.titular, resumen.tono, tuple(lineas[1:])))
+        self._pagina_general.mostrar(
+            obs_general.resumen(resumen, estado.perfil, estadisticas))
 
     def _refrescar_general(self):
         if self._operaciones.en_vuelo or self._operaciones.cerrando:
@@ -306,7 +305,7 @@ class VentanaObs(wx.Dialog):
             self._anunciar_equipo, self._escribir_fallo).empezar()
 
     def _anunciar_equipo(self, texto, error=False):
-        self._pagina_general.mostrar([texto])
+        self._pagina_general.mostrar_aviso(texto)
         if error:
             aviso_importante.avisar(texto, "error", error=True)
         else:
@@ -333,7 +332,7 @@ class VentanaObs(wx.Dialog):
         aplicar_conexion(self, conexion)
 
     def _escribir_fallo(self, mensaje):
-        self._pagina_general.mostrar([mensaje])
+        self._pagina_general.mostrar_aviso(mensaje)
 
     def _anotar_trabajo(self, _resultado=None):
         ventana_independiente.anotar_trabajo(

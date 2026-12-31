@@ -297,7 +297,7 @@ class TestPanelTransmision(unittest.TestCase):
         "test_orden_de_tab_de_la_pestana",
         "test_la_pestana_no_tiene_lista_ni_campo_de_destino",
         "test_al_abrir_en_transmision_enfoca_el_boton_del_directo",
-        "test_general_tiene_un_campo_multilinea_de_solo_lectura",
+        "test_general_tiene_una_lista_de_estado",
         "test_ventana_mide_al_menos_600_de_ancho",
         "test_tras_un_fallo_el_foco_queda_donde_estaba",
         "test_la_casilla_del_chat_no_existe",
@@ -629,14 +629,12 @@ class TestPanelTransmision(unittest.TestCase):
             pagina.enfocar_inicial()
         foco.assert_called_once_with()
 
-    def test_general_tiene_un_campo_multilinea_de_solo_lectura(self):
-        campo = self.ventana._pagina_general.txt_estado
-        estilo = campo.GetWindowStyleFlag()
-        self.assertTrue(estilo & wx.TE_READONLY)
-        self.assertTrue(estilo & wx.TE_MULTILINE)
-        self.assertEqual(campo.GetName(), "Estado")
-        hijos = list(campo.GetParent().GetChildren())
-        indice = hijos.index(campo)
+    def test_general_tiene_una_lista_de_estado(self):
+        lista = self.ventana._pagina_general.lista
+        self.assertIsInstance(lista, wx.ListBox)
+        self.assertEqual(lista.GetName(), "Estado")
+        hijos = list(lista.GetParent().GetChildren())
+        indice = hijos.index(lista)
         self.assertEqual(hijos[indice - 1].GetLabel(), "&Estado:")
 
     def test_ventana_mide_al_menos_600_de_ancho(self):
@@ -659,7 +657,7 @@ class TestPanelTransmision(unittest.TestCase):
     def test_tras_un_fallo_el_foco_queda_donde_estaba(self):
         with mock.patch.object(self.ventana.btn_cerrar, "SetFocus") as cerrar, \
                 mock.patch.object(
-                    self.ventana._pagina_general.txt_estado,
+                    self.ventana._pagina_general.lista,
                     "SetFocus") as estado:
             self.ventana._anotar_trabajo()
         cerrar.assert_not_called()

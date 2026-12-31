@@ -8,11 +8,15 @@ import time
 
 import wx
 
+from guyrapu.core.idioma import _
 from guyrapu.core.tiempo import TIEMPO_REAL
 from guyrapu.obs import estado_panel, medidor_microfono
-from guyrapu.ui import banda, medidor_nivel, temporizador
+from guyrapu.ui import banda, medidor_nivel, tema, temporizador
+from guyrapu.ui.skin import letra
+from guyrapu.ui.tema import _T
 
 _INTERVALO = 1000
+_ROTULO_SEPARACION = 8
 
 _TONOS = {
     estado_panel.SIMBOLO_TRANSMITIENDO: banda.VIVO,
@@ -46,6 +50,14 @@ class FranjaEstado(banda.Banda):
         self._medidor_nivel = medidor_nivel.MedidorNivel(
             self, reloj=self._tiempo.ahora)
         self._medidor_nivel.Hide()
+        self._rotulo_medidor = wx.StaticText(
+            self, label=_("Micrófono"), style=wx.ST_NO_AUTORESIZE, name="")
+        self._rotulo_medidor.SetFont(letra.fuente(13))
+        self._rotulo_medidor.SetCanFocus(False)
+        if not tema.ALTO_CONTRASTE:
+            self._rotulo_medidor.SetBackgroundColour(_T.rail)
+            self._rotulo_medidor.SetForegroundColour(_T.rail_dim)
+        self._rotulo_medidor.Hide()
         self._timer = temporizador.repetido(self, self._al_tiempo)
         self.Bind(wx.EVT_SHOW, self._al_mostrar_ocultar)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
@@ -54,6 +66,10 @@ class FranjaEstado(banda.Banda):
             arriba.Bind(wx.EVT_SHOW, self._al_mostrar_ocultar)
             arriba.Bind(wx.EVT_ICONIZE, self._al_mostrar_ocultar)
         self.mostrar(None, None, False)
+
+    def poner(self, titulo, detalle="", avance=None, tono=banda.NORMAL):
+        self._texto_titular = titulo or ""
+        super().poner(titulo, detalle, avance, tono)
 
     def mostrar(self, estado, transmision, conectado):
         """Muestra la lectura de OBS y decide si el reloj corre."""
@@ -138,8 +154,10 @@ class FranjaEstado(banda.Banda):
 
     def _ocultar_medidor(self):
         if not self._medidor_nivel.IsShown():
+            self._rotulo_medidor.Hide()
             return
         self._medidor_nivel.Hide()
+        self._rotulo_medidor.Hide()
         self._medidor_nivel.vaciar()
         self.ajustar_textos()
         self.Refresh(False)
@@ -151,12 +169,34 @@ class FranjaEstado(banda.Banda):
         if medidor is not None:
             medidor.detener()
 
+    def _ancho_rotulo(self):
+        dc = wx.ClientDC(self)
+        dc.SetFont(self._rotulo_medidor.GetFont())
+        return dc.GetTextExtent(self._rotulo_medidor.GetLabel()).width
+
+    def _hueco_rotulo(self, medidor):
+        """Ancho que suma el rótulo con su separación si entra junto al titular."""
+        if getattr(self, "_rotulo_medidor", None) is None:
+            return 0
+        ancho_rotulo = self._ancho_rotulo()
+        separacion = self.FromDIP(_ROTULO_SEPARACION)
+        sobrante = (medidor.GetMinSize().width
+                    + self.FromDIP(medidor_nivel.SEPARACION))
+        dc = wx.ClientDC(self)
+        dc.SetFont(letra.fuente(20, True))
+        ancho_titulo = dc.GetTextExtent(self._texto_titular).x
+        if (ancho_titulo + sobrante + ancho_rotulo + separacion
+                <= self.ancho_de_textos()):
+            return ancho_rotulo + separacion
+        return 0
+
     def _hueco_derecha_titular(self):
         medidor = getattr(self, "_medidor_nivel", None)
         if medidor is None or not medidor.IsShown():
             return 0
         return (medidor.GetMinSize().width
-                + self.FromDIP(medidor_nivel.SEPARACION))
+                + self.FromDIP(medidor_nivel.SEPARACION)
+                + self._hueco_rotulo(medidor))
 
     def _colocar_extra_titular(self, x, y, alto_titular, ancho_titular):
         medidor = getattr(self, "_medidor_nivel", None)
@@ -165,6 +205,18 @@ class FranjaEstado(banda.Banda):
         separacion = self.FromDIP(medidor_nivel.SEPARACION)
         tamano = medidor.GetMinSize()
         x_medidor = x + ancho_titular + separacion
+        hueco_rotulo = self._hueco_rotulo(medidor)
+        if hueco_rotulo:
+            rotulo = self._rotulo_medidor
+            ancho_rotulo = hueco_rotulo - self.FromDIP(_ROTULO_SEPARACION)
+            alto_rotulo = rotulo.GetBestSize().height
+            rotulo.SetSize(
+                x_medidor, y + (alto_titular - alto_rotulo) // 2,
+                ancho_rotulo, alto_rotulo)
+            rotulo.Show(True)
+            x_medidor += hueco_rotulo
+        else:
+            self._rotulo_medidor.Hide()
         y_medidor = y + (alto_titular - tamano.height) // 2
         medidor.SetSize(x_medidor, y_medidor, tamano.width, tamano.height)
 
