@@ -5,7 +5,7 @@ tecla=tab fase=ida dijo='Probar equipo… botón Alt+ q' foco={nombre='Probar eq
 tecla=tab fase=ida dijo='Probar conexión… botón Alt+ n' foco={nombre='Probar conexión…', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
 tecla=tab fase=ida dijo='Cerrar botón' foco={nombre='Cerrar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=tab fase=ida dijo='lista de pestañas General pestaña seleccionado' foco={nombre='General', rol='TAB', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
-tecla=tab fase=ida dijo='Estado edición sólo lectura multilínea Alt+ e' foco={nombre='Estado', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE', 'READONLY'], valor='', atajo='Alt+e'}
+tecla=tab fase=ida dijo='Estado lista Alt+ e <fila>' foco={nombre='<fila>', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='General pestaña seleccionado' foco={nombre='General', rol='TAB', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='Cerrar botón' foco={nombre='Cerrar', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo=''}
 tecla=shift+tab fase=vuelta dijo='lista de pestañas Probar conexión… botón Alt+ n' foco={nombre='Probar conexión…', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
@@ -13,4 +13,4 @@ tecla=shift+tab fase=vuelta dijo='Probar equipo… botón Alt+ q' foco={nombre='
 tecla=shift+tab fase=vuelta dijo='Cerrar OBS botón Alt+ c' foco={nombre='Cerrar OBS', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+c'}
 tecla=shift+tab fase=vuelta dijo='Mostrar OBS botón Alt+ o' foco={nombre='Mostrar OBS', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+o'}
 tecla=shift+tab fase=vuelta dijo='Actualizar estado botón Alt+ t' foco={nombre='Actualizar estado', rol='BUTTON', estados=['FOCUSABLE'], valor='', atajo='Alt+t'}
-tecla=shift+tab fase=vuelta dijo='Estado edición sólo lectura multilínea Alt+ e' foco={nombre='Estado', rol='EDITABLETEXT', estados=['FOCUSABLE', 'MULTILINE', 'READONLY'], valor='', atajo='Alt+e'}
+tecla=shift+tab fase=vuelta dijo='Estado lista Alt+ e <fila>' foco={nombre='<fila>', rol='LISTITEM', estados=['FOCUSABLE', 'SELECTABLE', 'SELECTED'], valor='', atajo=''}
