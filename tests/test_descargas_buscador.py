@@ -9,6 +9,7 @@ from guyrapu.downloads import busqueda_youtube, descargas
 from guyrapu.ui import (descargas_acciones, descargas_buscador,
                         descargas_listas, formulario, gui_descargas)
 from guyrapu.ui import buscador_tandas
+from guyrapu.ui import tema as _tema
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 try:
@@ -39,6 +40,12 @@ class _CorreYa:
 
     def start(self):
         self._destino(*self._argumentos)
+
+
+class _NoCorre:
+
+    def start(self):
+        pass
 
 
 @unittest.skipUnless(_HAY_WX, "wxPython no está instalado")
@@ -117,7 +124,9 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
         visibles = [pagina.campo, pagina.btn_buscar,
                     pagina.filtros.chk_filtros, pagina.cho_cantidad,
                     pagina.lista, pagina.txt_detalles,
-                    pagina.btn_agregar, pagina.btn_mas]
+                    pagina.selector_formato.cho_formato,
+                    pagina.selector_formato.cho_calidad,
+                    pagina.btn_descargar, pagina.btn_mas]
         for actual, esperado in zip(visibles, visibles[1:]):
             with self.subTest(desde=actual.GetName()):
                 actual.SetFocus()
@@ -191,8 +200,82 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
              ("TextCtrl", "Detalles"),
              ("Button", "VolverResultados"),
              ("Button", "AgregarListaEntera"),
-             ("Button", "AgregarACola"),
+             ("StaticText", "&Formato:"),
+             ("Choice", "Formato"),
+             ("StaticText", "Cali&dad:"),
+             ("Choice", "Calidad"),
+             ("Button", "DescargarElegidos"),
              ("Button", "MostrarMas")])
+
+    def test_p1_orden_de_tab_en_la_ventana_de_fabrica(self):
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        panel = dialogo.btn_cerrar.GetParent()
+        panel.SetSize(dialogo.GetClientSize())
+        panel.Layout()
+        pagina = dialogo.pagina_buscador
+        pagina.Layout()
+        wx.SafeYield()
+        orden = [pagina.campo, pagina.btn_buscar,
+                 pagina.filtros.chk_filtros, pagina.cho_cantidad,
+                 pagina.lista, pagina.txt_detalles,
+                 pagina.selector_formato.cho_formato,
+                 pagina.selector_formato.cho_calidad,
+                 pagina.btn_descargar, pagina.btn_mas, dialogo.btn_cerrar]
+        self.assertEqual(
+            [pagina.btn_volver.IsShown(), pagina.btn_todo.IsShown()],
+            [False, False])
+        for actual, esperado in zip(orden, orden[1:]):
+            with self.subTest(ida=actual.GetName()):
+                actual.SetFocus()
+                self.assertTrue(
+                    actual.Navigate(wx.NavigationKeyEvent.IsForward))
+                self.assertIs(wx.Window.FindFocus(), esperado)
+        for actual, esperado in zip(reversed(orden), reversed(orden[:-1])):
+            with self.subTest(vuelta=actual.GetName()):
+                actual.SetFocus()
+                self.assertTrue(
+                    actual.Navigate(wx.NavigationKeyEvent.IsBackward))
+                self.assertIs(wx.Window.FindFocus(), esperado)
+        self.assertEqual(
+            [(pagina.btn_descargar.GetLabel(), pagina.btn_descargar.GetName()),
+             (pagina.btn_buscar.GetLabel(), pagina.btn_buscar.GetName())],
+            [("Desc&argar", "DescargarElegidos"), ("&Buscar", "BuscarYoutube")])
+
+    def test_p1_el_renglon_de_formato_entra_en_el_ancho_de_fabrica(self):
+        from tests.letras_acceso import ingles
+        for idioma in (None, ingles()):
+            with self.subTest(idioma="ingles" if idioma else "espanol"):
+                if idioma is not None:
+                    idioma.__enter__()
+                try:
+                    self._revisar_ancho_del_renglon()
+                finally:
+                    if idioma is not None:
+                        idioma.__exit__(None, None, None)
+
+    def _revisar_ancho_del_renglon(self):
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        panel = dialogo.btn_cerrar.GetParent()
+        panel.SetSize(dialogo.GetClientSize())
+        panel.Layout()
+        pagina = dialogo.pagina_buscador
+        pagina.Layout()
+        wx.SafeYield()
+        ancho = pagina.GetClientSize().width
+        controles = [pagina.selector_formato.cho_formato,
+                     pagina.selector_formato.cho_calidad,
+                     pagina.btn_descargar, pagina.btn_mas]
+        for indice, control in enumerate(controles):
+            rect = rect_visible(control)
+            with self.subTest(control=control.GetName()):
+                self.assertLessEqual(rect.x + rect.width, ancho)
+                if indice:
+                    anterior = rect_visible(controles[indice - 1])
+                    self.assertGreaterEqual(rect.x, anterior.x + anterior.width)
 
     def test_la_separacion_comun_va_en_el_campo_la_cantidad_y_los_filtros(self):
         dialogo = self._dialogo()
@@ -234,6 +317,55 @@ class TestBuscadorColumnasYDetalles(unittest.TestCase):
             cantidad.x - (rotulo_cantidad.GetPosition().x
                           + rotulo_cantidad.GetSize().width),
             formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+
+    def _colores(self, pagina):
+        return (pagina.btn_buscar.GetBackgroundColour(),
+                pagina.btn_descargar.GetBackgroundColour())
+
+    def _assert_buscar_principal(self, pagina):
+        buscar, descargar = self._colores(pagina)
+        self.assertEqual(buscar, _tema._T.primary)
+        self.assertEqual(descargar, _tema._T.btn)
+
+    def _assert_descargar_principal(self, pagina):
+        buscar, descargar = self._colores(pagina)
+        self.assertEqual(descargar, _tema._T.primary)
+        self.assertEqual(buscar, _tema._T.btn)
+
+    def test_p3_color_de_buscar_y_descargar_segun_haya_resultados(self):
+        items = [_resultado("a")]
+        buscado = self._con_busqueda(_respuesta(items))
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        with mock.patch.object(_tema, "ALTO_CONTRASTE", False):
+            pagina = dialogo.pagina_buscador
+            self._assert_buscar_principal(pagina)
+            pagina.campo.SetValue("cumbia")
+            pagina._on_buscar(None)
+            self._assert_descargar_principal(pagina)
+            with mock.patch.object(
+                    buscador_tandas.diagnostico, "crear_hilo",
+                    side_effect=lambda *a, **k: _NoCorre()):
+                pagina.campo.SetValue("mientras busca")
+                pagina._on_buscar(None)
+            self._assert_buscar_principal(pagina)
+            buscado.return_value = _respuesta([])
+            pagina.campo.SetValue("sin nada")
+            pagina._on_buscar(None)
+            self._assert_buscar_principal(pagina)
+            buscado.return_value = _respuesta([], error="Falla la red")
+            pagina.campo.SetValue("con error")
+            pagina._on_buscar(None)
+            self._assert_buscar_principal(pagina)
+            buscado.return_value = _respuesta(items)
+            pagina.campo.SetValue("cumbia")
+            pagina._on_buscar(None)
+            self._assert_descargar_principal(pagina)
+            buscado.return_value = _respuesta([])
+            pagina.campo.SetValue("vaciada")
+            pagina._on_buscar(None)
+            self._assert_buscar_principal(pagina)
 
 
 if __name__ == "__main__":

@@ -286,9 +286,9 @@ class TestPaginaUnica(unittest.TestCase):
         panel.SetSize(dialogo.GetClientSize())
         panel.Layout()
         caja = panel.GetSizer()
-        opciones = caja.GetItem(3)
+        arriba = caja.GetItem(2)
         hueco = (dialogo.btn_cerrar.GetPosition().y -
-                 (opciones.GetPosition().y + opciones.GetSize().height))
+                 (arriba.GetPosition().y + arriba.GetSize().height))
         self.assertEqual(hueco, 12)
 
     def _zona_celda(self, lista, indice, columna):
@@ -360,7 +360,7 @@ class TestPaginaUnica(unittest.TestCase):
             ["Progreso", "Estado", "Nombre", "Fecha"])
         self.assertEqual(dialogo.pestanas.GetName(), "PestanasDescargas")
 
-    def test_p2_formato_y_calidad_en_el_renglon_comun_y_con_su_orden(self):
+    def test_p1_p4_formato_y_calidad_van_en_la_busqueda_debajo_de_detalles(self):
         dialogo = self._dialogo()
         dialogo.Show()
         self.addCleanup(dialogo.Hide)
@@ -372,21 +372,20 @@ class TestPaginaUnica(unittest.TestCase):
              for hijo in panel.GetChildren()],
             [("BandaDescargas", "BandaDescargas"),
              ("Notebook", "PestanasDescargas"),
-             ("StaticText", "&Formato:"),
-             ("Choice", "Formato"),
-             ("StaticText", "Cali&dad:"),
-             ("Choice", "Calidad"),
              ("Button", "CerrarGestorDescargas")])
         panel.SetSize(dialogo.GetClientSize())
         panel.Layout()
+        pagina = dialogo.pagina_buscador
+        pagina.Layout()
         wx.SafeYield()
+        selector = pagina.selector_formato
         etiqueta_formato = next(
-            hijo for hijo in panel.GetChildren()
+            hijo for hijo in pagina.GetChildren()
             if hijo.GetName() == "EtiquetaFormato")
         etiqueta_calidad = next(
-            hijo for hijo in panel.GetChildren()
+            hijo for hijo in pagina.GetChildren()
             if hijo.GetName() == "EtiquetaCalidad")
-        formato = rect_visible(dialogo.cho_formato)
+        formato = rect_visible(selector.cho_formato)
         self.assertEqual(
             formato.x - (etiqueta_formato.GetPosition().x
                          + etiqueta_formato.GetSize().width),
@@ -394,11 +393,17 @@ class TestPaginaUnica(unittest.TestCase):
         self.assertEqual(
             etiqueta_calidad.GetPosition().x - (formato.x + formato.width),
             formulario.ENTRE_PARES_EN_RENGLON)
-        calidad = rect_visible(dialogo.cho_calidad)
+        calidad = rect_visible(selector.cho_calidad)
         self.assertEqual(
             calidad.x - (etiqueta_calidad.GetPosition().x
                          + etiqueta_calidad.GetSize().width),
             formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
+        descargar = rect_visible(pagina.btn_descargar)
+        self.assertGreaterEqual(descargar.x, calidad.x + calidad.width)
+        mas = rect_visible(pagina.btn_mas)
+        self.assertGreaterEqual(mas.x, descargar.x + descargar.width)
+        detalles = rect_visible(pagina.txt_detalles)
+        self.assertGreater(formato.y, detalles.y + detalles.height)
 
     def test_p2_mostrar_en_descargas_usa_el_renglon_comun_y_su_orden(self):
         dialogo = self._dialogo()
@@ -901,40 +906,42 @@ class TestPaginaUnica(unittest.TestCase):
 
     def test_cambiar_formato_llena_calidad(self):
         dialogo = self._dialogo()
-        dialogo.cho_formato.SetSelection(7)
-        dialogo._on_formato()
-        self.assertTrue(dialogo.cho_calidad.IsEnabled())
+        selector = dialogo.pagina_buscador.selector_formato
+        selector.cho_formato.SetSelection(7)
+        selector._on_formato()
+        self.assertTrue(selector.cho_calidad.IsEnabled())
         self.assertEqual(
-            [dialogo.cho_calidad.GetString(i)
-             for i in range(dialogo.cho_calidad.GetCount())],
+            [selector.cho_calidad.GetString(i)
+             for i in range(selector.cho_calidad.GetCount())],
             ["Este formato no tiene calidad para elegir"])
-        self.assertEqual(dialogo.cho_calidad.GetSelection(), 0)
-        dialogo.cho_formato.SetSelection(4)
-        dialogo._on_formato()
-        self.assertTrue(dialogo.cho_calidad.IsEnabled())
+        self.assertEqual(selector.cho_calidad.GetSelection(), 0)
+        selector.cho_formato.SetSelection(4)
+        selector._on_formato()
+        self.assertTrue(selector.cho_calidad.IsEnabled())
         self.assertEqual(
-            [dialogo.cho_calidad.GetString(i)
-             for i in range(dialogo.cho_calidad.GetCount())],
+            [selector.cho_calidad.GetString(i)
+             for i in range(selector.cho_calidad.GetCount())],
             ["128 kbps", "192 kbps", "256 kbps", "320 kbps"])
-        dialogo.cho_formato.SetSelection(1)
-        dialogo._on_formato()
-        self.assertTrue(dialogo.cho_calidad.IsEnabled())
+        selector.cho_formato.SetSelection(1)
+        selector._on_formato()
+        self.assertTrue(selector.cho_calidad.IsEnabled())
         self.assertEqual(
-            [dialogo.cho_calidad.GetString(i)
-             for i in range(dialogo.cho_calidad.GetCount())],
+            [selector.cho_calidad.GetString(i)
+             for i in range(selector.cho_calidad.GetCount())],
             ["Máxima", "2160p", "1440p", "1080p", "720p", "480p", "360p"])
 
     def test_volver_a_video_recupera_resolucion(self):
         dialogo = self._dialogo()
-        dialogo.cho_formato.SetSelection(1)
-        dialogo._on_formato()
-        dialogo.cho_calidad.SetSelection(4)
-        dialogo.cho_formato.SetSelection(4)
-        dialogo._on_formato()
-        dialogo.cho_calidad.SetSelection(2)
-        dialogo.cho_formato.SetSelection(1)
-        dialogo._on_formato()
-        self.assertEqual(dialogo.cho_calidad.GetStringSelection(), "720p")
+        selector = dialogo.pagina_buscador.selector_formato
+        selector.cho_formato.SetSelection(1)
+        selector._on_formato()
+        selector.cho_calidad.SetSelection(4)
+        selector.cho_formato.SetSelection(4)
+        selector._on_formato()
+        selector.cho_calidad.SetSelection(2)
+        selector.cho_formato.SetSelection(1)
+        selector._on_formato()
+        self.assertEqual(selector.cho_calidad.GetStringSelection(), "720p")
         op = dialogo._opciones_actuales()
         self.assertEqual(
             (op["formato"], op["resolucion"], op["bitrate"]),
@@ -945,27 +952,28 @@ class TestPaginaUnica(unittest.TestCase):
 
     def test_flac_no_pisa_la_calidad_recordada(self):
         dialogo = self._dialogo()
-        dialogo.cho_formato.SetSelection(1)
-        dialogo._on_formato()
-        dialogo.cho_calidad.SetSelection(4)
-        dialogo.cho_formato.SetSelection(4)
-        dialogo._on_formato()
-        dialogo.cho_calidad.SetSelection(3)
-        dialogo.cho_formato.SetSelection(7)
-        dialogo._on_formato()
+        selector = dialogo.pagina_buscador.selector_formato
+        selector.cho_formato.SetSelection(1)
+        selector._on_formato()
+        selector.cho_calidad.SetSelection(4)
+        selector.cho_formato.SetSelection(4)
+        selector._on_formato()
+        selector.cho_calidad.SetSelection(3)
+        selector.cho_formato.SetSelection(7)
+        selector._on_formato()
         with mock.patch.object(gui_descargas.cfg, "guardar_opciones_descarga"):
             dialogo._preparar_opciones()
         op = dialogo._gestor._opciones
         self.assertEqual((op["formato"], op["resolucion"], op["bitrate"]),
                          ("flac", 720, 320))
-        dialogo.cho_formato.SetSelection(1)
-        dialogo._on_formato()
-        self.assertEqual(dialogo.cho_calidad.GetStringSelection(), "720p")
-        dialogo.cho_formato.SetSelection(7)
-        dialogo._on_formato()
-        dialogo.cho_formato.SetSelection(4)
-        dialogo._on_formato()
-        self.assertEqual(dialogo.cho_calidad.GetStringSelection(), "320 kbps")
+        selector.cho_formato.SetSelection(1)
+        selector._on_formato()
+        self.assertEqual(selector.cho_calidad.GetStringSelection(), "720p")
+        selector.cho_formato.SetSelection(7)
+        selector._on_formato()
+        selector.cho_formato.SetSelection(4)
+        selector._on_formato()
+        self.assertEqual(selector.cho_calidad.GetStringSelection(), "320 kbps")
 
     def test_sin_carpeta_ni_enumerar(self):
         dialogo = self._dialogo()
@@ -980,8 +988,9 @@ class TestPaginaUnica(unittest.TestCase):
                      "plantilla": "titulo"}
         with mock.patch.object(gui_descargas.cfg, "obtener_opciones_descarga",
                                return_value=dict(guardadas)):
-            dialogo.cho_formato.SetSelection(4)
-            dialogo._on_formato()
+            selector = dialogo.pagina_buscador.selector_formato
+            selector.cho_formato.SetSelection(4)
+            selector._on_formato()
             op = dialogo._opciones_actuales()
         self.assertEqual(op["carpeta"], "/guardada")
         self.assertTrue(op["enumerar"])
@@ -1105,31 +1114,34 @@ class TestPaginaUnica(unittest.TestCase):
             with self.subTest(columna=columna):
                 self.assertEqual(lista.GetColumnWidth(columna), esperado)
 
-    def test_p5_formato_y_calidad_empiezan_y_terminan_en_la_linea_de_las_listas(self):
+    def test_p4_el_renglon_de_formato_va_en_la_busqueda_a_la_linea_de_las_listas(self):
         dialogo = self._dialogo()
         dialogo.Show()
         self.addCleanup(dialogo.Hide)
         panel = dialogo.btn_cerrar.GetParent()
+        panel.SetSize(dialogo.GetClientSize())
+        panel.Layout()
+        pagina = dialogo.pagina_buscador
+        pagina.Layout()
+        wx.SafeYield()
         etiqueta_formato = next(
-            hijo for hijo in panel.GetChildren()
+            hijo for hijo in pagina.GetChildren()
             if hijo.GetName() == "EtiquetaFormato")
-        for indice, pagina in ((0, dialogo.pagina_buscador),
-                               (1, dialogo.pagina_descargas)):
-            with self.subTest(pestana=indice):
-                dialogo.pestanas.SetSelection(indice)
-                panel.SetSize(dialogo.GetClientSize())
-                panel.Layout()
-                wx.SafeYield()
-                lista = pagina.lista
-                rect = rect_visible(lista)
-                origen = pagina.ClientToScreen((rect.x, rect.y))
-                x_izq = origen.x
-                x_der = origen.x + rect.width
-                self.assertEqual(
-                    etiqueta_formato.ClientToScreen((0, 0)).x, x_izq)
-                self.assertEqual(
-                    dialogo.cho_calidad.ClientToScreen((0, 0)).x
-                    + dialogo.cho_calidad.GetSize().width, x_der)
+        rect = rect_visible(pagina.lista)
+        origen = pagina.ClientToScreen((rect.x, rect.y))
+        x_izq = origen.x
+        x_der = origen.x + rect.width
+        self.assertEqual(etiqueta_formato.ClientToScreen((0, 0)).x, x_izq)
+        self.assertLessEqual(
+            pagina.btn_mas.ClientToScreen((0, 0)).x
+            + pagina.btn_mas.GetSize().width, x_der)
+        nombres = {hijo.GetName() for hijo in pagina.GetChildren()}
+        self.assertIn("Formato", nombres)
+        self.assertIn("Calidad", nombres)
+        self.assertEqual(
+            {hijo.GetName() for hijo in dialogo.pagina_descargas.GetChildren()}
+            & {"Formato", "Calidad", "EtiquetaFormato", "EtiquetaCalidad"},
+            set())
 
     def test_p6_cambiar_ancho_no_mueve_seleccion_foco_ni_anuncia(self):
         dialogo = self._dialogo([
@@ -1340,7 +1352,7 @@ class TestBuscador(unittest.TestCase):
             if sonido:
                 buscador_tandas._snd.reproducir(sonido)
 
-        avisar = mock.patch.object(descargas_buscador, "avisar",
+        avisar = mock.patch.object(buscador_acciones, "avisar",
                                    side_effect=_avisar)
         avisar.start()
         self.addCleanup(avisar.stop)
@@ -1353,7 +1365,7 @@ class TestBuscador(unittest.TestCase):
         return [llamada.args[0]
                 for llamada in descargas_buscador.anunciar.call_args_list] + \
                [llamada.args[0]
-                for llamada in descargas_buscador.avisar.call_args_list] + \
+                for llamada in buscador_acciones.avisar.call_args_list] + \
                [llamada.args[0]
                 for llamada in buscador_tandas.anunciar.call_args_list]
 
@@ -1998,6 +2010,87 @@ class TestBuscador(unittest.TestCase):
             with self.subTest(columna=columna):
                 self.assertEqual(lista.GetColumnWidth(columna), esperado)
 
+    def test_p4_en_la_pestana_descargas_no_hay_formato_ni_calidad(self):
+        dialogo = self._dialogo_completo()
+        pagina = dialogo.pagina_descargas
+        nombres = {hijo.GetName() for hijo in pagina.GetChildren()}
+        self.assertNotIn("Formato", nombres)
+        self.assertNotIn("Calidad", nombres)
+        self.assertEqual(
+            [hijo for hijo in pagina.GetChildren()
+             if isinstance(hijo, wx.Choice)],
+            [pagina.cho_mostrar])
+        self.assertIsNotNone(dialogo.pagina_buscador.selector_formato)
+
+    def test_p5_al_abrir_el_selector_muestra_lo_guardado(self):
+        guardadas = {"formato": "mp3", "bitrate": 320, "resolucion": 720,
+                     "carpeta": "/tmp", "enumerar": False}
+        with mock.patch.object(gui_descargas.cfg, "obtener_opciones_descarga",
+                               side_effect=lambda: dict(guardadas)):
+            dialogo = self._dialogo_completo()
+        selector = dialogo.pagina_buscador.selector_formato
+        self.assertEqual(
+            selector.cho_formato.GetStringSelection(), "Audio MP3")
+        self.assertEqual(
+            selector.cho_calidad.GetStringSelection(), "320 kbps")
+
+    def test_p2_p4_p5_descargar_con_mp3_320_y_volver_a_descargar(self):
+        guardadas = {"formato": "mp4", "bitrate": 192, "resolucion": 0,
+                     "carpeta": "/tmp", "enumerar": False}
+        self._con_busqueda(_respuesta_busqueda([_resultado_busqueda("a")]))
+        with mock.patch.object(gui_descargas.cfg, "obtener_opciones_descarga",
+                               side_effect=lambda: dict(guardadas)), \
+             mock.patch.object(gui_descargas.cfg,
+                               "guardar_opciones_descarga") as guardar, \
+             mock.patch.object(gui_descargas.historial_descargas, "cargar",
+                               return_value=[]), \
+             mock.patch.object(gui_descargas.historial_descargas, "guardar"), \
+             mock.patch.object(buscador_acciones, "avisar"):
+            dialogo = self._dialogo_completo()
+            dialogo.Show()
+            self.addCleanup(dialogo.Hide)
+            pagina = dialogo.pagina_buscador
+            selector = pagina.selector_formato
+            selector.cho_formato.SetSelection(4)
+            selector._on_formato()
+            selector.cho_calidad.SetSelection(3)
+            pagina.campo.SetValue("cumbia")
+            pagina._on_buscar(None)
+            pagina.lista.Select(0)
+            with mock.patch.object(dialogo._gestor, "encolar") as encolar:
+                evento = wx.CommandEvent(wx.EVT_BUTTON.typeId,
+                                         pagina.btn_descargar.GetId())
+                pagina.btn_descargar.GetEventHandler().ProcessEvent(evento)
+            encolar.assert_called_once()
+            self.assertEqual(encolar.call_args.args[0],
+                             "https://www.youtube.com/watch?v=a")
+            self.assertEqual(
+                (dialogo._gestor._opciones["formato"],
+                 dialogo._gestor._opciones["bitrate"]), ("mp3", 320))
+            guardado = guardar.call_args.args[0]
+            self.assertEqual((guardado["formato"], guardado["bitrate"]),
+                             ("mp3", 320))
+            parche = mock.patch.object(
+                descargas_listas.historial_descargas, "cargar",
+                return_value=[{"id": "hecha", "nombre": "hecha.mp4",
+                               "fecha": "2026-12-20T18:00:00",
+                               "estado": "completado",
+                               "url": "https://youtu.be/hecha",
+                               "carpeta": "", "ruta": ""}])
+            parche.start()
+            self.addCleanup(parche.stop)
+            pagina_descargas = dialogo.pagina_descargas
+            pagina_descargas._tras_cambiar()
+            pagina_descargas.lista.Select(0)
+            with mock.patch.object(dialogo._gestor, "encolar") as encolar:
+                pagina_descargas.volver_a_descargar()
+            encolar.assert_called_once()
+            self.assertEqual(encolar.call_args.args[0],
+                             "https://youtu.be/hecha")
+            self.assertEqual(
+                (dialogo._gestor._opciones["formato"],
+                 dialogo._gestor._opciones["bitrate"]), ("mp3", 320))
+
 
 def _resultado_lista(id="l"):
     return busqueda_youtube.Resultado(
@@ -2070,7 +2163,7 @@ class BaseMenuYVistaBuscador(unittest.TestCase):
             if sonido:
                 buscador_tandas._snd.reproducir(sonido)
 
-        avisar = mock.patch.object(descargas_buscador, "avisar",
+        avisar = mock.patch.object(buscador_acciones, "avisar",
                                    side_effect=_avisar)
         avisar.start()
         self.addCleanup(avisar.stop)
@@ -2171,7 +2264,7 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
             self._seleccionar_solo(pagina, 0)
             etiquetas = self._menu_disparado(pagina)
         juntos = " ".join(etiquetas).replace("&", "")
-        for texto in ("Agregar a la cola", "Escuchar", "Descargar como audio",
+        for texto in ("Descargar", "Escuchar", "Descargar como audio",
                       "Descargar como vídeo", "Elegir formato",
                       "Abrir en Guyrapu", "Agregar a la música",
                       "Copiar enlace", "Abrir en el navegador",
@@ -2232,7 +2325,7 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
         menu_items = self._menu_items(pagina)
         por_texto = {item.GetItemLabel().replace("&", ""): item
                      for item in menu_items}
-        for texto in ("Agregar a la cola", "Descargar como audio",
+        for texto in ("Descargar", "Descargar como audio",
                       "Descargar como vídeo", "Ver sitios compatibles"):
             with self.subTest(texto=texto):
                 self.assertTrue(por_texto[texto].IsEnabled())
@@ -2273,7 +2366,7 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
         pagina = self._pagina_buscada(dialogo, items)
         pagina.lista.Select(0)
         menu_items = self._menu_items(pagina)
-        for texto in ("Agregar a la cola", "Descargar como audio",
+        for texto in ("Descargar", "Descargar como audio",
                       "Descargar como vídeo", "Escuchar"):
             with self.subTest(texto=texto):
                 item = next(
@@ -2300,7 +2393,7 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
         agregar.assert_called_once_with(
             ["https://www.youtube.com/watch?v=v"], titulo=None)
         dichos = [llamada.args[0]
-                  for llamada in descargas_buscador.avisar.call_args_list]
+                  for llamada in buscador_acciones.avisar.call_args_list]
         self.assertIn("Un canal no se puede agregar a la cola.", dichos)
 
     def test_el_boton_agrega_llama_a_la_misma_accion_que_el_menu(self):
@@ -2310,9 +2403,9 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
         pagina = self._pagina_buscada(dialogo, items)
         pagina.lista.Select(0)
         with mock.patch.object(pagina, "_on_agregar") as agregar:
-            pagina.btn_agregar.GetEventHandler().ProcessEvent(
+            pagina.btn_descargar.GetEventHandler().ProcessEvent(
                 wx.CommandEvent(wx.EVT_BUTTON.typeId,
-                                pagina.btn_agregar.GetId()))
+                                pagina.btn_descargar.GetId()))
             agregar.assert_called_once_with(None)
             agregar.reset_mock()
             self.assertTrue(pagina._lista_acciones.ejecutar("agregar"))
@@ -2338,9 +2431,24 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
         self.assertEqual(pagina.lista.GetFirstSelected(), 0)
         self.assertTrue(pagina.btn_volver.IsShown())
         self.assertTrue(pagina.btn_todo.IsShown())
+        pagina.Layout()
+        wx.SafeYield()
+        retorno = rect_visible(pagina.btn_volver)
+        formato = rect_visible(pagina.selector_formato.cho_formato)
+        self.assertLess(retorno.y + retorno.height, formato.y)
+        orden = [pagina.txt_detalles, pagina.btn_volver, pagina.btn_todo,
+                 pagina.selector_formato.cho_formato,
+                 pagina.selector_formato.cho_calidad,
+                 pagina.btn_descargar, pagina.btn_mas]
+        for actual, esperado in zip(orden, orden[1:]):
+            with self.subTest(con_vista=actual.GetName()):
+                actual.SetFocus()
+                self.assertTrue(actual.Navigate())
+                self.assertIs(wx.Window.FindFocus(), esperado)
         dichos = [llamada.args[0]
                   for llamada in anunciar_vista.call_args_list]
         self.assertIn("Una lista: 2 vídeos", dichos)
+        pagina.lista.SetFocus()
         evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
         evento.KeyCode = wx.WXK_BACK
         pagina.lista.GetEventHandler().ProcessEvent(evento)
@@ -2624,7 +2732,8 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
         dialogo = self._dialogo()
         fijas = {"formato": "mp4", "bitrate": 192, "resolucion": 0,
                  "carpeta": "/tmp", "enumerar": False}
-        formato_visto = dialogo.cho_formato.GetSelection()
+        selector = dialogo.pagina_buscador.selector_formato
+        formato_visto = selector.cho_formato.GetSelection()
         with mock.patch.object(gui_descargas.cfg,
                                "guardar_opciones_descarga"), \
                 mock.patch.object(dialogo, "_opciones_actuales",
@@ -2646,12 +2755,13 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
         encolar.assert_called_once()
         self.assertEqual(vistos, ["audio_original", "mp4"])
         self.assertEqual(dialogo._gestor._opciones["formato"], "mp4")
-        self.assertEqual(dialogo.cho_formato.GetSelection(), formato_visto)
+        self.assertEqual(selector.cho_formato.GetSelection(), formato_visto)
 
     def test_agregar_urls_formato_diccionario_encola_exacto_y_restaura(self):
         dialogo = self._dialogo()
-        formato_visto = dialogo.cho_formato.GetSelection()
-        calidad_vista = dialogo.cho_calidad.GetSelection()
+        selector = dialogo.pagina_buscador.selector_formato
+        formato_visto = selector.cho_formato.GetSelection()
+        calidad_vista = selector.cho_calidad.GetSelection()
         exacto = {"formato": "exacto", "selector": "299+140",
                   "contenedor": "mp4"}
         with mock.patch.object(gui_descargas.cfg,
@@ -2675,8 +2785,8 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
         self.assertEqual(vistos[0].get("formato"), "exacto")
         self.assertEqual(vistos[0].get("selector"), "299+140")
         self.assertEqual(dialogo._gestor._opciones["formato"], "mp4")
-        self.assertEqual(dialogo.cho_formato.GetSelection(), formato_visto)
-        self.assertEqual(dialogo.cho_calidad.GetSelection(), calidad_vista)
+        self.assertEqual(selector.cho_formato.GetSelection(), formato_visto)
+        self.assertEqual(selector.cho_calidad.GetSelection(), calidad_vista)
 
     def test_abrir_en_app_cierra_antes_de_llamar(self):
         callback = mock.Mock()
@@ -3464,11 +3574,17 @@ class TestPseudoVentana(unittest.TestCase):
         guardar_rec = mock.patch.object(descargas_buscador.busquedas_recientes, "guardar")
         with cargar, guardar, guardar_acc, cargar_rec, guardar_rec, con_pseudo():
             dialogo = gui_descargas.GestorDescargasDialog(None)
+            dialogo.Show()
+            panel = dialogo.btn_cerrar.GetParent()
+            panel.SetSize(dialogo.GetClientSize())
+            panel.Layout()
+            wx.SafeYield()
             sin_marcar = textos_sin_marcar(
                 dialogo, propios=("2160p", "1440p", "1080p", "720p", "480p",
                                   "360p", "128 kbps", "192 kbps", "256 kbps",
                                   "320 kbps", "10", "20", "30", "50"))
         self.addCleanup(destruir, dialogo)
+        self.addCleanup(dialogo.Hide)
         self.addCleanup(setattr, gui_descargas, "_dialogo_activo", None)
         self.addCleanup(descargas.reiniciar_gestor)
         self.assertEqual([], sin_marcar)

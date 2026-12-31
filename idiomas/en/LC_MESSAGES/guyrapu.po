@@ -11224,10 +11224,6 @@ msgstr "Not available for this type of result"
 msgid "Algún resultado elegido no se puede descargar"
 msgstr "A selected result cannot be downloaded"
 
-#: guyrapu/ui/buscador_acciones.py guyrapu/ui/descargas_buscador.py
-msgid "&Agregar a la cola"
-msgstr "Add to q&ueue"
-
 #: guyrapu/ui/buscador_acciones.py guyrapu/ui/escena_pagina_audio.py
 #: guyrapu/ui/preparar_voz.py
 msgid "&Escuchar"
@@ -23344,4 +23340,8 @@ msgstr "Shows or hides the player video. Also in the Player menu."
 #: guyrapu/ui/menu_reproductor.py
 msgid "M&ostrar vídeo"
 msgstr "S&how video"
+
+#: guyrapu/ui/buscador_acciones.py guyrapu/ui/descargas_buscador.py
+msgid "Desc&argar"
+msgstr "Do&wnload"
 

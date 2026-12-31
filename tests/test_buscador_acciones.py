@@ -103,5 +103,38 @@ class TestMotivoDe(unittest.TestCase):
             buscador_acciones.motivo_de("agregar", [], True, True), "")
 
 
+class TestTextosYAgregar(unittest.TestCase):
+
+    def test_agregar_se_llama_descargar_y_las_dos_formas_siguen_igual(self):
+        textos = buscador_acciones.textos()
+        self.assertEqual(textos["agregar"], "Desc&argar")
+        self.assertEqual(textos["audio"], "Descargar como a&udio")
+        self.assertEqual(textos["video"], "Descargar como &vídeo")
+
+    def test_agregar_elegidos_reparte_avisa_rechazos_y_agrega(self):
+        from unittest import mock
+        video = _res("v")
+        canal = _res("c", tipo="canal")
+        agregar = mock.Mock()
+        with mock.patch.object(buscador_acciones, "avisar") as avisar:
+            buscador_acciones.agregar_elegidos([video], agregar)
+        avisar.assert_not_called()
+        agregar.assert_called_once_with(
+            ["https://www.youtube.com/watch?v=v"], titulo="Título v")
+        agregar.reset_mock()
+        with mock.patch.object(buscador_acciones, "avisar") as avisar:
+            buscador_acciones.agregar_elegidos([video, canal], agregar)
+        avisar.assert_called_once_with(
+            "Un canal no se puede agregar a la cola.", "error", error=True)
+        agregar.assert_called_once_with(
+            ["https://www.youtube.com/watch?v=v"], titulo=None)
+        agregar.reset_mock()
+        with mock.patch.object(buscador_acciones, "avisar") as avisar:
+            buscador_acciones.agregar_elegidos([canal], agregar)
+        avisar.assert_called_once_with(
+            "Un canal no se puede agregar a la cola.", "error", error=True)
+        agregar.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

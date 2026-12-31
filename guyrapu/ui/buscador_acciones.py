@@ -29,7 +29,7 @@ DESCARGAS = ("agregar", "audio", "video")
 def textos() -> dict:
     """Los rótulos del menú, traducidos al pedirlos y no al importar."""
     return {
-        "agregar": _("&Agregar a la cola"),
+        "agregar": _("Desc&argar"),
         "escuchar": _("&Escuchar"),
         "audio": _("Descargar como a&udio"),
         "video": _("Descargar como &vídeo"),
@@ -139,6 +139,16 @@ def reparto_para_agregar(resultados) -> tuple[list, list]:
         else:
             urls.append(resultado.url)
     return urls, list(dict.fromkeys(rechazos))
+
+
+def agregar_elegidos(elegidos, agregar_urls) -> None:
+    """Agrega los resultados elegidos y avisa los rechazos."""
+    urls, rechazos = reparto_para_agregar(elegidos)
+    for mensaje in rechazos:
+        avisar(mensaje, "error", error=True)
+    if urls:
+        agregar_urls(urls, titulo=titulo_para_anunciar(elegidos))
+
 
 class AccionesResultado:
     """Ejecuta cada acción del menú sobre el resultado dado."""

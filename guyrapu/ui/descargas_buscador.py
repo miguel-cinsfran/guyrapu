@@ -19,15 +19,15 @@ from guyrapu.downloads.textos_busqueda import (
     texto_detalles, texto_duracion, texto_fecha, texto_vistas)
 from guyrapu.downloads import busquedas_recientes
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
-from guyrapu.ui.aviso_importante import avisar
-from guyrapu.ui import buscador_acciones, buscador_escucha, buscador_lista, columnas, formulario
+from guyrapu.ui import (buscador_acciones, buscador_escucha, buscador_lista,
+                        columnas, descargas_formato, formulario)
 from guyrapu.ui.buscador_acciones import AccionesResultado
 from guyrapu.ui import buscador_contenido
 from guyrapu.ui import buscador_tandas
 from guyrapu.ui.buscador_filtros import FiltrosBusqueda
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.lista_acciones import ListaConAcciones
-from guyrapu.ui.tema import boton_principal
+from guyrapu.ui.tema import boton_principal, boton_secundario
 
 _CANTIDADES = tuple(str(n) for n in busqueda_youtube.CANTIDADES)
 
@@ -57,7 +57,7 @@ class PaginaBuscador(wx.Panel):
     """La pestaña de búsqueda, con su estado."""
 
     def __init__(self, parent, agregar_urls, ruta_recientes,
-                 abrir_en_app=None, musica=None):
+                 abrir_en_app=None, musica=None, opciones=None):
         super().__init__(parent)
         self._agregar_urls = agregar_urls
         self._abrir_en_app = abrir_en_app
@@ -65,6 +65,7 @@ class PaginaBuscador(wx.Panel):
         self._acciones = AccionesResultado(
             agregar_urls, abrir_en_app, self._escucha.agregar_musica)
         self._ruta = ruta_recientes
+        self._opciones = opciones or {}
         self._recientes = busquedas_recientes.cargar(ruta_recientes)
         self._resultados = []
         self._texto = ""
@@ -87,6 +88,7 @@ class PaginaBuscador(wx.Panel):
         self._crear_lista(vs)
         self._crear_pie(vs)
         self.SetSizer(vs)
+        self._pintar_botones()
 
     def _crear_campo(self, vs):
         fila = wx.BoxSizer(wx.HORIZONTAL)
@@ -97,7 +99,6 @@ class PaginaBuscador(wx.Panel):
         self.campo.Bind(wx.EVT_TEXT_ENTER, self._on_buscar)
         formulario.agregar_en_renglon(fila, lbl, self.campo)
         self.btn_buscar = wx.Button(self, label=_("&Buscar"), name="BuscarYoutube")
-        boton_principal(self.btn_buscar)
         self.btn_buscar.Bind(wx.EVT_BUTTON, self._on_buscar)
         fila.Add(self.btn_buscar, 0, wx.LEFT, 8)
         vs.Add(fila, 0, wx.EXPAND | wx.ALL, 8)
@@ -129,7 +130,7 @@ class PaginaBuscador(wx.Panel):
                 self.resultados_elegidos, self._abrir_en_app is not None,
                 self._escucha.hay_musica, self._acciones,
                 lambda resultado: self._ver_contenido_de(resultado),
-                self.agregar_a_la_cola,
+                lambda: self._on_agregar(None),
                 lambda resultado: self._escucha.alternar(resultado)),
             _(VACIO))
         entregar_intro(self.lista, self._on_activar)
@@ -144,24 +145,28 @@ class PaginaBuscador(wx.Panel):
         self.txt_detalles.SetMinSize((-1, 3 * self.txt_detalles.GetCharHeight() + 8))
         detalles.Add(self.txt_detalles, 1, wx.EXPAND)
         vs.Add(detalles, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        fila = wx.BoxSizer(wx.HORIZONTAL)
-        self.btn_volver = self._crear_boton(
-            fila, _("&Volver a los resultados"), "VolverResultados")
-        self.btn_todo = self._crear_boton(
-            fila, _("Agregar l&ista entera"), "AgregarListaEntera")
-        self.btn_agregar = wx.Button(self, label=_("&Agregar a la cola"), name="AgregarACola")
-        self.btn_agregar.Bind(wx.EVT_BUTTON, lambda _event: self.agregar_a_la_cola())
-        fila.Add(self.btn_agregar, 0, wx.RIGHT, 8)
+        retorno = wx.BoxSizer(wx.HORIZONTAL)
+        self.btn_volver = wx.Button(
+            self, label=_("&Volver a los resultados"), name="VolverResultados")
+        self.btn_todo = wx.Button(
+            self, label=_("Agregar l&ista entera"), name="AgregarListaEntera")
+        for boton in (self.btn_volver, self.btn_todo):
+            boton.Show(False)
+            retorno.Add(boton, 0, wx.RIGHT, 8)
+        vs.Add(retorno, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        self.selector_formato = descargas_formato.SelectorFormato(self, self._opciones)
+        self.btn_descargar = wx.Button(self, label=_("Desc&argar"),
+                                       name="DescargarElegidos")
+        self.btn_descargar.Bind(wx.EVT_BUTTON, lambda _e: self._on_agregar(None))
         self.btn_mas = wx.Button(self, label=_("Mostrar &más"), name="MostrarMas")
         self.btn_mas.Bind(wx.EVT_BUTTON, self._on_mas)
-        fila.Add(self.btn_mas, 0)
-        vs.Add(fila, 0, wx.ALL, 8)
+        vs.Add(self.selector_formato.renglon((self.btn_descargar, self.btn_mas)),
+               0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM, 8)
 
-    def _crear_boton(self, fila, etiqueta, nombre):
-        boton = wx.Button(self, label=etiqueta, name=nombre)
-        boton.Show(False)
-        fila.Add(boton, 0, wx.RIGHT, 8)
-        return boton
+    def _pintar_botones(self):
+        hay = not self._lista_acciones.vacia()
+        boton_principal(self.btn_descargar if hay else self.btn_buscar)
+        boton_secundario(self.btn_buscar if hay else self.btn_descargar)
 
     def _cargar_opciones(self):
         self.campo.Set(self._recientes)
@@ -210,6 +215,7 @@ class PaginaBuscador(wx.Panel):
         if not mas:
             self.txt_detalles.SetValue("")
             self._lista_acciones.fijar([], vacio=_(CARGANDO))
+            self._pintar_botones()
             columnas.llenar(self.lista, (2, 1, 0, 0, 0))
         self._tandas.pedir(
             lambda inicio, cantidad: busqueda_youtube.buscar(
@@ -248,6 +254,7 @@ class PaginaBuscador(wx.Panel):
         if not nuevos:
             self._lista_acciones.fijar(
                 [], vacio=_(SIN_RESULTADOS).format(texto=self._texto))
+            self._pintar_botones()
             self.txt_detalles.SetValue(_("Sin resultados"))
             buscador_tandas.sonar("busqueda_sin_resultados")
             anunciar(_("Sin resultados"))
@@ -317,22 +324,14 @@ class PaginaBuscador(wx.Panel):
             self.txt_detalles.SetValue(
                 texto_detalles(self._resultados[sel], time.time()))
 
-    def agregar_a_la_cola(self) -> None:
-        """La acción de agregar, compartida por el menú y el botón."""
-        self._on_agregar(None)
-
-    def _on_agregar(self, _event):
+    def _on_agregar(self, _event=None):
         indices = self._lista_acciones.indices()
         if not indices:
             buscador_tandas.sonar("error")
             anunciar(_("Selecciona un resultado."))
             return
-        elegidos = self.resultados_elegidos(indices)
-        urls, rechazos = buscador_acciones.reparto_para_agregar(elegidos)
-        for mensaje in rechazos:
-            avisar(mensaje, "error", error=True)
-        if urls:
-            self._agregar_urls(urls, titulo=buscador_acciones.titulo_para_anunciar(elegidos))
+        buscador_acciones.agregar_elegidos(
+            self.resultados_elegidos(indices), self._agregar_urls)
 
     def _on_activar(self, event):
         indices = self._lista_acciones.indices()
@@ -392,6 +391,7 @@ class PaginaBuscador(wx.Panel):
         if not self._resultados:
             self.lista.DeleteAllItems()
         columnas.llenar(self.lista, (2, 1, 0, 0, 0))
+        self._pintar_botones()
 
     def resultados_elegidos(self, indices=None) -> list:
         """Los resultados de esas filas, o de las elegidas si no se dice."""

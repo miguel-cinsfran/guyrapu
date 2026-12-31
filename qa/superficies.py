@@ -67,6 +67,7 @@ SUPERFICIES = {
     "gui_comentarios.py": "comentarios",
     "gui_descargas.py": "descargas",
     "descargas_buscador.py": "descargas",
+    "descargas_formato.py": "descargas",
     "buscador_lista.py": "descargas",
     "buscador_filtros.py": "descargas",
     "buscador_acciones.py": "descargas",

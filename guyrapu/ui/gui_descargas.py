@@ -32,17 +32,14 @@ from guyrapu.downloads import estados_descarga
 from guyrapu.downloads import filas_descargas
 from guyrapu.downloads.motivo_error import frase_aviso_descarga
 from guyrapu.downloads import historial_descargas
-from guyrapu.downloads.opciones_formato import (
-    BITRATES, FORMATOS, RESOLUCIONES, clase_de_calidad,
-    etiquetas_de_calidad, transitorias_de)
+from guyrapu.downloads.opciones_formato import transitorias_de
 from guyrapu.ui.banda_descargas import BandaDescargas
 from guyrapu.ui.descargas_buscador import PaginaBuscador
 from guyrapu.ui.descargas_listas import PaginaDescargas
-from guyrapu.ui.desplegable import crear, llenar
 from guyrapu.ui.buscador_acciones import anunciar_agregados
 from guyrapu.ui.descargas_acciones import ofrecer_carpeta
 from guyrapu.ui.gui import anunciar
-from guyrapu.ui import ayuda_manual, confirmar, formulario, paleta, temporizador
+from guyrapu.ui import ayuda_manual, confirmar, paleta, temporizador
 from guyrapu.ui.accesibilidad import enlazar_anuncio_de_pestana
 from guyrapu.voice import sound_player as _snd
 
@@ -61,11 +58,6 @@ INTERVALO_REFRESCO_MS = 500
 # con el gestor cerrado también tiene que entrar en el historial.
 _dialogo_activo = None
 _registrados: set[str] = set()
-
-
-def _memoria_valida(valor, validos, defecto):
-    """El valor si está entre los válidos, o el defecto."""
-    return valor if valor in validos else defecto
 
 
 def _pedidos_nuevos(pedidos, padre) -> list:
@@ -177,11 +169,6 @@ class GestorDescargasDialog(wx.Dialog):
         self._abrir_en_app, self._musica = abrir_en_app, musica
         self._opciones = cfg.obtener_opciones_descarga()
         self._gestor = gestor()
-        self._mem_resolucion = _memoria_valida(
-            self._opciones.get("resolucion", 0), RESOLUCIONES, 0)
-        self._mem_bitrate = _memoria_valida(
-            self._opciones.get("bitrate", 192), BITRATES, 192)
-        self._formato_visto = (self._opciones.get("formato") or "mp4")
         gestor().suscribir_fin(_avisar_fin_descarga)
         self._build_ui()
         ayuda_manual.enlazar(self, "descargas")
@@ -207,36 +194,16 @@ class GestorDescargasDialog(wx.Dialog):
         vs.Add(self._banda, 0, wx.EXPAND)
         vs.AddSpacer(12)
         vs.Add(self._seccion_listas(panel), 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
-        vs.Add(self._seccion_opciones(panel), 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 24)
         vs.AddSpacer(12)
         vs.Add(self._seccion_botones(panel), 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 24)
         panel.SetSizer(vs)
         self._banda.mostrar(self.pagina_descargas._todas)
 
-    def _seccion_opciones(self, parent):
-        fila = wx.BoxSizer(wx.HORIZONTAL)
-        lbl_fmt = wx.StaticText(parent, label=_("&Formato:"),
-                                name="EtiquetaFormato")
-        etiquetas = [_(et) for et, _sin_uso in FORMATOS]
-        valores = [v for _sin_uso, v in FORMATOS]
-        self.cho_formato = crear(parent, _("Formato"), etiquetas)
-        actual = self._opciones.get("formato", "mp4")
-        try:    self.cho_formato.SetSelection(valores.index(actual))
-        except ValueError: self.cho_formato.SetSelection(0)
-        self.cho_formato.Bind(wx.EVT_CHOICE, self._on_formato)
-        formulario.agregar_en_renglon(fila, lbl_fmt, self.cho_formato)
-        lbl_cal = wx.StaticText(parent, label=_("Cali&dad:"),
-                                name="EtiquetaCalidad")
-        self.cho_calidad = crear(parent, _("Calidad"))
-        formulario.agregar_en_renglon(fila, lbl_cal, self.cho_calidad)
-        self._on_formato()   # llena la calidad
-        return fila
-
     def _seccion_listas(self, parent):
         self.pestanas = wx.Notebook(parent, name="PestanasDescargas")
         self.pagina_buscador = PaginaBuscador(
             self.pestanas, self.agregar_urls, paths.busquedas_recientes(),
-            self._al_abrir_en_app, self._musica)
+            self._al_abrir_en_app, self._musica, opciones=self._opciones)
         self.pestanas.AddPage(self.pagina_buscador, _("Buscar en YouTube"))
         self.pagina_descargas = PaginaDescargas(
             self.pestanas, self._gestor, paths.historial_descargas(), self._preparar_opciones)
@@ -255,45 +222,9 @@ class GestorDescargasDialog(wx.Dialog):
 
     # ── Callbacks de UI ──────────────────────────────────────────────────────
 
-    def _guardar_calidad_previa(self) -> None:
-        if getattr(self, "_formato_visto", None) is None:
-            return
-        clase = clase_de_calidad(self._formato_visto)
-        sel = self.cho_calidad.GetSelection()
-        if clase == "resolucion" and 0 <= sel < len(RESOLUCIONES):
-            self._mem_resolucion = RESOLUCIONES[sel]
-        elif clase == "bitrate" and 0 <= sel < len(BITRATES):
-            self._mem_bitrate = BITRATES[sel]
-
-    def _on_formato(self, _event=None):
-        self._guardar_calidad_previa()
-        idx = self.cho_formato.GetSelection()
-        if idx < 0 or idx >= len(FORMATOS):
-            return
-        valor = FORMATOS[idx][1]
-        self._formato_visto = valor
-        self.cho_calidad.Clear()
-        llenar(self.cho_calidad, etiquetas_de_calidad(valor))
-        clase = clase_de_calidad(valor)
-        if clase == "resolucion":
-            try:    sel = RESOLUCIONES.index(self._mem_resolucion)
-            except ValueError: sel = 0
-        elif clase == "bitrate":
-            try:    sel = BITRATES.index(self._mem_bitrate)
-            except ValueError: sel = 0
-        else:
-            sel = 0
-        self.cho_calidad.SetSelection(sel)
-
     def _opciones_actuales(self) -> dict:
         op = cfg.obtener_opciones_descarga()
-        idx = self.cho_formato.GetSelection()
-        formato = FORMATOS[idx][1] if 0 <= idx < len(FORMATOS) else "mp4"
-        self._formato_visto = formato
-        self._guardar_calidad_previa()
-        op["formato"] = formato
-        op["bitrate"] = self._mem_bitrate
-        op["resolucion"] = self._mem_resolucion
+        op.update(self.pagina_buscador.selector_formato.opciones())
         return op
 
     def _preparar_opciones(self) -> None:
