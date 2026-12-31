@@ -158,7 +158,7 @@ class TestPanelGrabaciones(unittest.TestCase):
         panel = self._panel()
         self.assertEqual(
             self._etiquetas_del_menu(panel),
-            ["&Abrir\tEnter", "Abrir ca&rpeta", "&Copiar ruta",
+            ["&Abrir\tEnter", "Abrir ca&rpeta", "&Copiar ruta", "",
              "E&liminar de la lista\tDel"])
 
     def test_suprimir_saca_la_fila_y_deja_el_archivo_en_el_disco(self):
@@ -219,6 +219,8 @@ class TestPanelGrabaciones(unittest.TestCase):
 
         def popup(menu):
             for item in menu.GetMenuItems():
+                if item.IsSeparator():
+                    continue
                 menu.ProcessEvent(
                     wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
 

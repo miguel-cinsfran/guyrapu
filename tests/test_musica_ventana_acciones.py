@@ -1,14 +1,21 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Pruebas de los diálogos de listas de la ventana de música, sin abrirlos."""
+"""Pruebas de los diálogos de listas de la ventana de música, sin abrirlos
+en el caso de los diálogos y con la ventana real para los menús."""
 
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import wx
 
 from tests.pseudo_prueba import con_pseudo
+from tests.ventanas_prueba import app_de_prueba, destruir
 from guyrapu.core.idioma import _
+from guyrapu.music import listas
+from guyrapu.music.modelo import Tema
+from guyrapu.ui import lista_acciones, musica_ventana
 from guyrapu.ui import musica_ventana_acciones as acciones
 
 
@@ -271,6 +278,98 @@ class TestDialogosAcciones(unittest.TestCase):
         dialogo = DobleCarpeta.dialogo
         self.assertTrue(dialogo.mensaje.startswith("[¡"), dialogo.mensaje)
         self.assertEqual(ventana._control.cambiada, "C:/musica")
+
+
+class TestMenusReales(unittest.TestCase):
+    """Menús de la ventana real de Música: órdenes por fila y Suprimir."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.carpeta = str(Path(self.tmp.name) / "listas")
+        parche = mock.patch.object(
+            musica_ventana, "anunciar",
+            lambda texto, urgente=True: None)
+        parche.start()
+        self.addCleanup(parche.stop)
+        self.ventana = None
+
+    def tearDown(self):
+        if self.ventana is not None:
+            self.ventana._cancelar_temporizador()
+            destruir(self.ventana)
+
+    def _abrir(self, abrir_listas=False, estado=None):
+        from tests.test_musica_ventana import ControlFalso, _biblioteca_de
+        temas = (Tema("C:/Musica/rock.mp3", "Rock"),)
+        listas.guardar(self.carpeta, "Mía", temas)
+        control = ControlFalso(
+            biblioteca=_biblioteca_de("Rock"),
+            carpeta_listas=self.carpeta,
+            temas_listas={"Mía": temas},
+            estado=estado)
+        if estado is not None:
+            control.cola = estado.cola
+        self.ventana = musica_ventana.VentanaMusica(
+            None, control, abrir_listas=abrir_listas)
+
+    def _items(self, pieza):
+        menu = pieza._construir_menu()
+        self.addCleanup(menu.Destroy)
+        return menu.GetMenuItems()
+
+    def test_p1_menu_de_colecciones_en_biblioteca_oculta_las_de_lista_propia(
+            self):
+        self._abrir()
+        self.ventana.lb_colecciones.SetSelection(0)
+        items = self._items(self.ventana._colecciones)
+        self.assertEqual(
+            [item.GetItemLabel() for item in items],
+            ["&Reproducir\tEnter", "A&gregar a la cola\tCtrl+Enter",
+             "&Nueva lista…"])
+        self.assertTrue(all(item.IsEnabled() for item in items))
+
+    def test_p1_menu_de_colecciones_en_lista_propia_muestra_sus_ordenes(self):
+        self._abrir(abrir_listas=True)
+        items = self._items(self.ventana._colecciones)
+        self.assertEqual(
+            [item.GetItemLabel() for item in items if not item.IsSeparator()],
+            ["&Reproducir\tEnter", "A&gregar a la cola\tCtrl+Enter",
+             "&Editar lista…", "Cambiar n&ombre…\tF2",
+             "&Nueva lista…", "E&liminar lista…\tDel"])
+        self.assertTrue(items[-2].IsSeparator())
+        self.assertEqual(items[-1].GetItemLabel(), "E&liminar lista…\tDel")
+
+    def test_p1_f2_en_biblioteca_anuncia_el_motivo(self):
+        self._abrir()
+        self.ventana.lb_colecciones.SetSelection(0)
+        evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        evento.KeyCode = wx.WXK_F2
+        with mock.patch.object(lista_acciones, "anunciar") as anunciar:
+            self.ventana.lb_colecciones.GetEventHandler().ProcessEvent(evento)
+        anunciar.assert_called_once_with("Solo en una lista propia.")
+
+    def test_p2_cola_vacia_apaga_lo_pasajero_con_su_motivo(self):
+        self._abrir()
+        items = {item.GetItemLabel(): item
+                 for item in self._items(self.ventana._cola)
+                 if not item.IsSeparator()}
+        self.assertFalse(
+            items["&Mezclar (la cola está vacía)"].IsEnabled())
+        self.assertFalse(
+            items["&Vaciar (la cola está vacía)"].IsEnabled())
+        self.assertFalse(
+            items["&Ir al que suena (no suena ningún tema)"].IsEnabled())
+        self.assertTrue(items["&Guardar como lista…"].IsEnabled())
+
+    def test_p4_en_la_cola_suprimir_va_ultima_detras_de_un_separador(self):
+        from tests.test_musica_ventana import _estado
+        self._abrir(estado=_estado("Rock", "Jazz"))
+        self.ventana.lb_cola.SetSelection(0)
+        items = self._items(self.ventana._cola)
+        self.assertEqual(items[-1].GetItemLabel(), "&Eliminar\tDel")
+        self.assertTrue(items[-2].IsSeparator())
 
 
 if __name__ == "__main__":

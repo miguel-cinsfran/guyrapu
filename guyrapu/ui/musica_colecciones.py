@@ -90,7 +90,8 @@ class ColeccionesVentanaMusica:
     def _accion_de_lista(self, etiquetas, clave, manejador, tecla=None):
         """Una acción que solo vale en una lista propia."""
         return Accion(clave, etiquetas[clave], manejador, tecla=tecla,
-                      necesita_elemento=False, motivo=self._motivo_solo_lista)
+                      necesita_elemento=False, motivo=self._motivo_solo_lista,
+                      de_la_fila=True)
 
     def _motivo_solo_lista(self):
         if self._coleccion_elegida() is None:

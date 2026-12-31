@@ -107,7 +107,8 @@ class PruebasHistorialDialog(unittest.TestCase):
                         gui_historial.wx.WXK_WINDOWS_MENU,
                         dialogo._listas["youtube"])
 
-        self.assertEqual(["&Conectar\tEnter", "E&liminar\tDel"], etiquetas)
+        self.assertEqual(
+            ["&Conectar\tEnter", "", "E&liminar\tDel"], etiquetas)
 
     def test_mayus_f10_abre_el_menu(self):
         dialogo = self._dialogo([])

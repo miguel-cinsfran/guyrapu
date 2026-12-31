@@ -503,14 +503,10 @@ class TestPaginaUnica(unittest.TestCase):
         items = self._menu_de(pagina)
         self.assertEqual(
             [item.GetItemLabel() for item in items],
-            ["&Abrir archivo\tEnter", "Abrir car&peta", "&Cancelar descarga",
-             "&Reintentar", "&Volver a descargar", "Copiar &enlace",
-             "E&liminar de la lista\tDel", "Cancelar &todas",
-             "Eliminar c&ompletadas"])
-        self.assertEqual([item.IsEnabled() for item in items],
-                         [False] * 7 + [True, True])
+            ["Cancelar &todas", "Eliminar c&ompletadas"])
+        self.assertEqual([item.IsEnabled() for item in items], [True, True])
 
-    def test_menu_de_una_descarga_en_curso_dice_el_motivo(self):
+    def test_menu_de_una_descarga_en_curso_oculta_lo_que_no_aplica(self):
         dialogo = self._dialogo()
         pagina = dialogo.pagina_descargas
         item = descargas.ItemDescarga("activa", "https://youtu.be/activa",
@@ -521,11 +517,14 @@ class TestPaginaUnica(unittest.TestCase):
         pagina.lista.Select(0)
         etiquetas = [item.GetItemLabel().replace("&", "")
                      for item in self._menu_de(pagina)]
-        self.assertIn("Abrir archivo (la descarga está en curso)\tEnter",
-                      etiquetas)
-        self.assertIn("Abrir carpeta (la descarga está en curso)", etiquetas)
+        self.assertNotIn("Abrir archivo (la descarga está en curso)\tEnter",
+                         etiquetas)
+        self.assertNotIn("Abrir carpeta (la descarga está en curso)",
+                         etiquetas)
+        self.assertIn("Cancelar descarga", etiquetas)
+        self.assertIn("Copiar enlace", etiquetas)
 
-    def test_menu_de_una_completada_dice_el_motivo_de_reintentar(self):
+    def test_menu_de_una_completada_oculta_reintentar_con_su_motivo(self):
         dialogo = self._dialogo([
             {"id": "hecha", "nombre": "hecha.mp4", "fecha": "2026-10-30T08:33:00",
              "estado": "completado", "url": "https://youtu.be/hecha",
@@ -535,8 +534,10 @@ class TestPaginaUnica(unittest.TestCase):
         pagina.lista.Select(0)
         etiquetas = [item.GetItemLabel().replace("&", "")
                      for item in self._menu_de(pagina)]
-        self.assertIn("Reintentar (la descarga ya está completada)", etiquetas)
+        self.assertNotIn("Reintentar (la descarga ya está completada)",
+                         etiquetas)
         self.assertIn("Abrir archivo\tEnter", etiquetas)
+        self.assertIn("Volver a descargar", etiquetas)
         self.assertIn("Cancelar todas", etiquetas)
         self.assertIn("Eliminar completadas", etiquetas)
 
@@ -2368,8 +2369,7 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
             item for item in menu_items
             if item.GetItemLabel().replace("&", "").startswith("Copiar enlace"))
         self.assertFalse(copiar.IsEnabled())
-        self.assertIn("elige un solo elemento para esta acción",
-                      copiar.GetItemLabel())
+        self.assertIn("elige uno", copiar.GetItemLabel())
         with mock.patch.object(pagina, "_agregar_urls",
                                return_value=2) as agregar, \
                 mock.patch.object(buscador_acciones.webbrowser, "open"), \

@@ -265,11 +265,8 @@ class TestEditorTeclas(unittest.TestCase):
         items = self._menu_todas().GetMenuItems()
         self.assertEqual(
             [item.GetItemLabel() for item in items],
-            ["&Reproducir\tEnter", "&Agregar a la lista",
-             "&Eliminar de la lista\tDel", "Agregar &todas a la lista"])
-        self.assertEqual(
-            [item.IsEnabled() for item in items],
-            [False, False, False, True])
+            ["Agregar &todas a la lista"])
+        self.assertEqual([item.IsEnabled() for item in items], [True])
 
     def test_agregar_a_la_lista_marca_y_anuncia_como_la_casilla(self):
         dialogo = self._abrir(carpeta=(A, B), lista=())

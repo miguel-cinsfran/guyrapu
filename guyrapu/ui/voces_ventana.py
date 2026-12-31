@@ -13,6 +13,7 @@ from guyrapu.ui import (ayuda_manual, confirmar, fila_voces, paleta,
                         voces_instalacion, voces_naturales)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
+from guyrapu.ui.lista_pura import MOTIVO_UNA_FILA
 from guyrapu.ui.skin import filas
 from guyrapu.ui.ventana_espera import VentanaEspera
 from guyrapu.voice import muestra_voz, sound_player as _snd
@@ -101,7 +102,7 @@ class VentanaVoces(wx.Dialog):
 
     def _motivo_previa(self):
         if len(self.lista_voces.GetSelections()) > 1:
-            return _("Elige un solo elemento para esta acción")
+            return _(MOTIVO_UNA_FILA)
         return ""
 
     def _leer_catalogo(self):

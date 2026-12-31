@@ -23649,3 +23649,8 @@ msgstr "Hi 😀 Look at www.youtube.com"
 msgid "Escuchar un eje&mplo"
 msgstr "&Hear an example"
 
+#. Traductores: forma corta del motivo de una sola fila, para el menú.
+#: guyrapu/ui/lista_pura.py
+msgid "Elige uno"
+msgstr "Choose one"
+

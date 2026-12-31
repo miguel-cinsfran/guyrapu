@@ -13,7 +13,7 @@ from typing import Callable
 
 import wx
 
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import N_, _
 
 _TECLAS = {
     (wx.WXK_RETURN, wx.MOD_NONE): "intro",
@@ -42,6 +42,11 @@ _TECLAS_CON_CONTROL = {
     ord("s"): "ctrl+s",
 }
 
+# Traductores: motivo de una orden que necesita una sola fila.
+MOTIVO_UNA_FILA = N_("Elige un solo elemento para esta acción")
+# Traductores: forma corta del motivo de una sola fila, para el menú.
+MOTIVO_UNA_FILA_CORTO = N_("Elige uno")
+
 
 @dataclasses.dataclass(frozen=True)
 class Accion:
@@ -57,6 +62,7 @@ class Accion:
     motivo_indices: Callable[[list[int]], str] | None = None
     opciones: (Callable[[], list[tuple[str, Callable[[], None]]]]
                | None) = None
+    de_la_fila: bool = False
 
 
 def _tecla_nombrada(codigo, modificadores) -> str | None:
@@ -101,19 +107,60 @@ def acciones_encendidas(acciones, elegidas: int) -> dict[str, bool]:
             for accion in acciones}
 
 
+def _pide_una_fila(accion, indices) -> bool:
+    return (len(indices) > 1 and accion.necesita_elemento
+            and not accion.varios)
+
+
 def motivo_de(accion, indices) -> str:
     """Por qué la acción no aplica a esas filas, o "" si aplica."""
     indices = list(indices)
-    propio = ""
+    if _pide_una_fila(accion, indices):
+        return _(MOTIVO_UNA_FILA)
     if accion.motivo_indices is not None:
-        propio = accion.motivo_indices(indices)
-    elif accion.motivo is not None:
-        propio = accion.motivo()
-    if propio:
-        return propio
-    if len(indices) > 1 and accion.necesita_elemento and not accion.varios:
-        return _("Elige un solo elemento para esta acción")
+        return accion.motivo_indices(indices)
+    if accion.motivo is not None:
+        return accion.motivo()
     return ""
+
+
+def _motivo_en_menu(accion, indices) -> str:
+    if _pide_una_fila(accion, indices):
+        return _(MOTIVO_UNA_FILA_CORTO)
+    return motivo_de(accion, indices)
+
+
+def _menu_de_acciones(acciones, indices, quitar=True):
+    estados = acciones_encendidas(acciones, len(indices))
+    motivos = {}
+    visibles = []
+    for accion in acciones:
+        motivo = _motivo_en_menu(accion, indices)
+        if (quitar and motivo and accion.de_la_fila
+                and not _pide_una_fila(accion, indices)):
+            continue
+        visibles.append(accion)
+        if motivo:
+            motivos[accion.clave] = motivo
+            estados[accion.clave] = False
+    return tuple(visibles), estados, motivos
+
+
+def acciones_del_menu(acciones, indices, respaldo=False):
+    """Qué acciones salen en el menú, con su estado y su motivo."""
+    indices = list(indices)
+    todas = tuple(acciones)
+    if indices:
+        resultado = _menu_de_acciones(todas, indices)
+    else:
+        libres = tuple(a for a in todas if not a.necesita_elemento)
+        resultado = (_menu_de_acciones(libres, indices)
+                     if libres else None)
+        if resultado is None or not resultado[0]:
+            resultado = _menu_de_acciones(todas, indices, quitar=False)
+    if respaldo and not resultado[0]:
+        return _menu_de_acciones(todas, indices, quitar=False)
+    return resultado
 
 
 def _con_apariciones(claves):

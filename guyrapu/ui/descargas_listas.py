@@ -134,7 +134,8 @@ def _acciones(pagina):
              ("eliminar", _("E&liminar de la lista"), "suprimir"))
     acciones = [
         Accion(clave, etiqueta, getattr(pagina, clave), tecla=tecla,
-               motivo=lambda clave=clave: _motivo_de(pagina, clave))
+               motivo=lambda clave=clave: _motivo_de(pagina, clave),
+               de_la_fila=True)
         for clave, etiqueta, tecla in orden]
     acciones.append(Accion("cancelar_todas", _("Cancelar &todas"),
                            pagina.cancelar_todas, necesita_elemento=False))

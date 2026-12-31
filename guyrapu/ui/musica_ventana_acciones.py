@@ -132,7 +132,7 @@ class AccionesVentanaMusica:
                    self._quitar_cancion_de_la_lista,
                    tecla="suprimir",
                    motivo=self._motivo_quitar_lista,
-                   varios=True),
+                   varios=True, de_la_fila=True),
         )
 
     def _con_temas(self):

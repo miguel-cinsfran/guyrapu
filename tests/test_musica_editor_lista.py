@@ -208,6 +208,11 @@ class TestListaConLaPieza(unittest.TestCase):
         self.addCleanup(menu.Destroy)
         return menu
 
+    def _menu_todas(self):
+        menu = self.dialogo._todas_acciones._construir_menu()
+        self.addCleanup(menu.Destroy)
+        return menu
+
     def _pulsar(self, codigo, tipo=None):
         evento = wx.KeyEvent(tipo or wx.wxEVT_KEY_DOWN)
         evento.KeyCode = codigo
@@ -222,17 +227,47 @@ class TestListaConLaPieza(unittest.TestCase):
     def test_el_menu_tiene_las_cuatro_acciones_en_orden_y_encendidas(self):
         self._abrir(lista=(A,))
         items = self._menu().GetMenuItems()
+        self.assertTrue(items[-2].IsSeparator())
         self.assertEqual(
-            [item.GetItemLabel() for item in items],
-            ["&Reproducir\tEnter", "&Eliminar\tDel",
-             "&Subir\tAlt+Up", "&Bajar\tAlt+Down"])
-        self.assertTrue(all(item.IsEnabled() for item in items))
+            [item.GetItemLabel() for item in items if not item.IsSeparator()],
+            ["&Reproducir\tEnter", "&Subir\tAlt+Up",
+             "&Bajar\tAlt+Down", "&Eliminar\tDel"])
+        self.assertEqual(items[-1].GetItemLabel(), "&Eliminar\tDel")
+        self.assertTrue(all(item.IsEnabled() for item in items
+                            if not item.IsSeparator()))
 
     def test_el_menu_sin_fila_se_abre_con_las_acciones_apagadas(self):
         self._abrir(lista=())
         items = self._menu().GetMenuItems()
-        self.assertEqual(len(items), 4)
-        self.assertFalse(any(item.IsEnabled() for item in items))
+        self.assertEqual(len(items), 5)
+        self.assertTrue(items[-2].IsSeparator())
+        self.assertFalse(any(item.IsEnabled() for item in items
+                             if not item.IsSeparator()))
+
+    def test_p1_en_todas_lo_que_ya_esta_oculta_agregar_y_muestra_eliminar(
+            self):
+        dialogo = self._abrir(lista=(A,))
+        dialogo.lb_todas.Focus(0)
+        dialogo.lb_todas.Select(0)
+        items = self._menu_todas().GetMenuItems()
+        self.assertEqual(
+            [item.GetItemLabel() for item in items if not item.IsSeparator()],
+            ["&Reproducir\tEnter", "Agregar &todas a la lista",
+             "&Eliminar de la lista\tDel"])
+        self.assertTrue(items[-2].IsSeparator())
+        self.assertFalse(any("Agregar a la lista" in item.GetItemLabel()
+                             for item in items))
+
+    def test_p1_en_todas_lo_que_no_esta_oculta_eliminar_y_muestra_agregar(
+            self):
+        dialogo = self._abrir(lista=(A,))
+        dialogo.lb_todas.Focus(1)
+        dialogo.lb_todas.Select(1)
+        items = self._menu_todas().GetMenuItems()
+        self.assertEqual(
+            [item.GetItemLabel() for item in items],
+            ["&Reproducir\tEnter", "&Agregar a la lista",
+             "Agregar &todas a la lista"])
 
     def test_intro_con_la_lista_vacia_no_reproduce(self):
         reproducir = mock.Mock()

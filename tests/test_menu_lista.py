@@ -12,7 +12,8 @@ from guyrapu.ui import lista_acciones, menu_lista
 
 
 def _accion(clave, tecla=None, necesita_elemento=True, manejador=None,
-            motivo=None, opciones=None):
+            motivo=None, opciones=None, varios=False, motivo_indices=None,
+            de_la_fila=False):
     return lista_acciones.Accion(
         clave=clave,
         etiqueta="&" + clave.capitalize(),
@@ -20,7 +21,10 @@ def _accion(clave, tecla=None, necesita_elemento=True, manejador=None,
         tecla=tecla,
         necesita_elemento=necesita_elemento,
         motivo=motivo,
-        opciones=opciones)
+        opciones=opciones,
+        varios=varios,
+        motivo_indices=motivo_indices,
+        de_la_fila=de_la_fila)
 
 
 class PruebaEtiquetaDeMenu(unittest.TestCase):
@@ -95,6 +99,29 @@ class PruebaConstruirMenu(unittest.TestCase):
         self.assertEqual(
             item.GetItemLabel(), "&Agregar (sin sesión de YouTube)")
 
+    def test_p4_suprimir_va_ultima_detras_de_un_separador(self):
+        acciones = (
+            _accion("editar", "intro"),
+            _accion("eliminar", "suprimir"),
+            _accion("nuevo"),
+        )
+        items = self._menu(
+            acciones, {"editar": True, "eliminar": True, "nuevo": True}
+        ).GetMenuItems()
+        self.assertEqual(
+            [item.GetItemLabel() for item in items if not item.IsSeparator()],
+            ["&Editar\tEnter", "&Nuevo", "&Eliminar\tDel"])
+        self.assertTrue(items[-2].IsSeparator())
+        self.assertEqual(items[-1].GetItemLabel(), "&Eliminar\tDel")
+
+    def test_p4_si_solo_esta_suprimir_no_pone_separador(self):
+        items = self._menu(
+            (_accion("eliminar", "suprimir"),), {"eliminar": True}
+        ).GetMenuItems()
+        self.assertEqual(len(items), 1)
+        self.assertFalse(items[0].IsSeparator())
+        self.assertEqual(items[0].GetItemLabel(), "&Eliminar\tDel")
+
 
 class PruebaEjecutarConOpciones(unittest.TestCase):
 
@@ -153,6 +180,85 @@ class PruebaEjecutarConOpciones(unittest.TestCase):
             self.assertTrue(pieza.ejecutar("agregar"))
         anunciar.assert_called_once_with("Sin sesión de YouTube.")
         mostrar.assert_not_called()
+
+    def test_p1_la_orden_de_la_fila_con_motivo_no_sale_y_su_tecla_lo_dice(
+            self):
+        acciones = (
+            _accion("editar", tecla="intro", de_la_fila=True,
+                    motivo=lambda: "Solo en una lista propia"),
+            _accion("nuevo", necesita_elemento=False),
+        )
+        pieza = self._pieza(acciones)
+        menu = pieza._construir_menu()
+        self.addCleanup(menu.Destroy)
+        self.assertEqual(
+            [item.GetItemLabel() for item in menu.GetMenuItems()],
+            ["&Nuevo"])
+        with mock.patch.object(lista_acciones, "anunciar") as anunciar:
+            self.assertTrue(pieza.ejecutar("editar"))
+        anunciar.assert_called_once_with("Solo en una lista propia.")
+
+    def test_p2_la_orden_pasajera_sale_apagada_con_su_motivo(self):
+        pieza = self._pieza((_accion(
+            "conectar", necesita_elemento=False,
+            motivo=lambda: "Sin conexión"),))
+        menu = pieza._construir_menu()
+        self.addCleanup(menu.Destroy)
+        item = menu.GetMenuItems()[0]
+        self.assertFalse(item.IsEnabled())
+        self.assertEqual(item.GetItemLabel(), "&Conectar (sin conexión)")
+
+    def test_mas_acciones_sin_orden_valida_sale_apagada_con_su_motivo(self):
+        pieza = self._pieza((_accion(
+            "editar", de_la_fila=True,
+            motivo=lambda: "Solo en una lista propia"),))
+        boton = wx.Button(self.marco, label="Más accio&nes")
+        self.addCleanup(destruir, boton)
+        vistos = []
+
+        def popup(menu, _posicion=None):
+            vistos.extend((item.GetItemLabel(), item.IsEnabled())
+                          for item in menu.GetMenuItems())
+
+        with mock.patch.object(boton, "PopupMenu", side_effect=popup), \
+                mock.patch.object(boton, "SetFocus") as foco:
+            pieza.abrir_mas(boton, ("editar",))
+        self.assertEqual(
+            vistos, [("&Editar (solo en una lista propia)", False)])
+        foco.assert_called_once_with()
+
+
+class PruebaMenuVariasFilas(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.marco = wx.Frame(None)
+        self.addCleanup(destruir, self.marco)
+        self.lista = wx.ListCtrl(self.marco, style=wx.LC_REPORT)
+        self.lista.InsertColumn(0, "Nombre", width=150)
+
+    def test_p5_con_varias_filas_sale_apagada_con_elige_uno(self):
+        llamadas = []
+        accion = _accion(
+            "editar", tecla="intro", de_la_fila=True,
+            motivo=lambda: "Solo en una lista propia",
+            manejador=lambda: llamadas.append("editar"))
+        pieza = lista_acciones.ListaConAcciones(
+            self.lista, (accion,), "Sin elementos.")
+        pieza.fijar(["a", "b"])
+        self.lista.Select(0)
+        self.lista.Select(1)
+        menu = pieza._construir_menu()
+        self.addCleanup(menu.Destroy)
+        item = menu.GetMenuItems()[0]
+        self.assertFalse(item.IsEnabled())
+        self.assertEqual(
+            item.GetItemLabel(), "&Editar (elige uno)\tEnter")
+        with mock.patch.object(lista_acciones, "anunciar") as anunciar:
+            self.assertTrue(pieza.ejecutar("editar"))
+        anunciar.assert_called_once_with(
+            "Elige un solo elemento para esta acción.")
+        self.assertEqual(llamadas, [])
 
 
 if __name__ == "__main__":

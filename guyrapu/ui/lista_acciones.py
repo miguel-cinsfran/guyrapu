@@ -21,7 +21,7 @@ from guyrapu.ui.accesibilidad import anunciar, entregar_intro
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
 from guyrapu.ui.lista_ctrl import ListaCtrlEnvuelta
 from guyrapu.ui.lista_pura import (
-    Accion, _con_apariciones, _indice_restaurado, acciones_encendidas,
+    Accion, _con_apariciones, _indice_restaurado, acciones_del_menu,
     clave_de_tecla, es_ctrl_a, motivo_de)
 from guyrapu.ui.menu_lista import (
     construir_menu, etiqueta_de_menu, mostrar_opciones)
@@ -357,22 +357,14 @@ class ListaConAcciones:
         """El menú contextual armado ahora, sin mostrarlo."""
         return self._construir_menu()
 
-    def _construir_menu(self, claves=None, ejecutar=None):
+    def _construir_menu(self, claves=None, ejecutar=None, respaldo=False):
         acciones = self._acciones
         if claves is not None:
             claves = set(claves)
             acciones = tuple(accion for accion in acciones
                              if accion.clave in claves)
-        elegidas = self.indices()
-        estados = acciones_encendidas(acciones, len(elegidas))
-        motivos = {}
-        for accion in acciones:
-            motivo = motivo_de(accion, elegidas)
-            if not motivo:
-                continue
-            motivos[accion.clave] = motivo
-            if accion.motivo_indices is not None:
-                estados[accion.clave] = False
+        acciones, estados, motivos = acciones_del_menu(
+            acciones, self.indices(), respaldo)
         if ejecutar is None:
             ejecutar = self.ejecutar
         return construir_menu(acciones, estados, ejecutar, motivos)
@@ -386,7 +378,7 @@ class ListaConAcciones:
             elegida = True
             return self.ejecutar(clave)
 
-        menu = self._construir_menu(claves, ejecutar)
+        menu = self._construir_menu(claves, ejecutar, respaldo=True)
         posicion = wx.Point(0, boton.GetSize().height)
         try:
             boton.PopupMenu(menu, posicion)

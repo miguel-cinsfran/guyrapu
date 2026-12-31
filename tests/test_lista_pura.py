@@ -10,7 +10,8 @@ from guyrapu.ui import lista_pura, menu_lista
 
 
 def _accion(clave, tecla=None, necesita_elemento=True, manejador=None,
-            motivo=None, opciones=None, varios=False, motivo_indices=None):
+            motivo=None, opciones=None, varios=False, motivo_indices=None,
+            de_la_fila=False):
     return lista_pura.Accion(
         clave=clave,
         etiqueta="&" + clave.capitalize(),
@@ -20,7 +21,8 @@ def _accion(clave, tecla=None, necesita_elemento=True, manejador=None,
         motivo=motivo,
         opciones=opciones,
         varios=varios,
-        motivo_indices=motivo_indices)
+        motivo_indices=motivo_indices,
+        de_la_fila=de_la_fila)
 
 
 ACCIONES = (
@@ -167,12 +169,92 @@ class PruebaPartePura(unittest.TestCase):
             lista_pura.motivo_de(_accion("varias", varios=True), [0, 2]), "")
         self.assertEqual(lista_pura.motivo_de(_accion("solo"), [0]), "")
 
-    def test_el_motivo_de_siempre_sigue_valiendo(self):
+    def test_el_motivo_de_una_fila_cede_ante_el_de_varias(self):
         accion = _accion("responder", motivo=lambda: "Sin sesión de YouTube")
         self.assertEqual(
             lista_pura.motivo_de(accion, [0]), "Sin sesión de YouTube")
         self.assertEqual(
-            lista_pura.motivo_de(accion, [0, 1]), "Sin sesión de YouTube")
+            lista_pura.motivo_de(accion, [0, 1]),
+            "Elige un solo elemento para esta acción")
+
+    def test_de_la_fila_es_falso_por_defecto(self):
+        self.assertFalse(
+            lista_pura.Accion("x", "&X", lambda: None).de_la_fila)
+
+    def test_p1_y_p2_el_menu_quita_solo_lo_de_la_fila(self):
+        acciones = (
+            _accion("editar", de_la_fila=True,
+                    motivo=lambda: "Solo en una lista propia"),
+            _accion("conectar", motivo=lambda: "Sin conexión"),
+            _accion("nuevo", necesita_elemento=False),
+        )
+        visibles, estados, motivos = lista_pura.acciones_del_menu(
+            acciones, [0])
+        self.assertEqual([a.clave for a in visibles],
+                         ["conectar", "nuevo"])
+        self.assertFalse(estados["conectar"])
+        self.assertEqual(motivos, {"conectar": "Sin conexión"})
+
+    def test_p1_la_tecla_de_la_orden_oculta_dice_su_motivo(self):
+        accion = _accion(
+            "editar", de_la_fila=True,
+            motivo=lambda: "Solo en una lista propia")
+        self.assertEqual(
+            lista_pura.motivo_de(accion, [0]), "Solo en una lista propia")
+
+    def test_p3_sin_fila_salen_solo_las_que_no_necesitan_una(self):
+        acciones = (
+            _accion("editar"),
+            _accion("nuevo", necesita_elemento=False),
+        )
+        visibles, estados, motivos = lista_pura.acciones_del_menu(
+            acciones, [])
+        self.assertEqual([a.clave for a in visibles], ["nuevo"])
+        self.assertTrue(estados["nuevo"])
+        self.assertEqual(motivos, {})
+
+    def test_p3_si_todas_necesitan_fila_sale_como_hoy(self):
+        acciones = (
+            _accion("editar"),
+            _accion("eliminar", tecla="suprimir"),
+        )
+        visibles, estados, motivos = lista_pura.acciones_del_menu(
+            acciones, [])
+        self.assertEqual([a.clave for a in visibles],
+                         ["editar", "eliminar"])
+        self.assertEqual(estados, {"editar": False, "eliminar": False})
+        self.assertEqual(motivos, {})
+
+    def test_p5_varias_filas_manda_elige_uno_en_el_menu_y_la_frase_en_la_tecla(
+            self):
+        accion = _accion(
+            "editar", tecla="intro", de_la_fila=True,
+            motivo=lambda: "Solo en una lista propia")
+        visibles, estados, motivos = lista_pura.acciones_del_menu(
+            (accion,), [0, 1])
+        self.assertEqual([a.clave for a in visibles], ["editar"])
+        self.assertFalse(estados["editar"])
+        self.assertEqual(motivos, {"editar": "Elige uno"})
+        self.assertEqual(
+            lista_pura.motivo_de(accion, [0, 1]),
+            "Elige un solo elemento para esta acción")
+        self.assertEqual(
+            lista_pura.motivo_de(accion, [0]),
+            "Solo en una lista propia")
+
+    def test_respaldo_muestra_todas_apagadas_si_no_queda_ninguna(self):
+        acciones = (
+            _accion("editar", de_la_fila=True,
+                    motivo=lambda: "Solo en una lista propia"),
+        )
+        visibles, _estados, _motivos = lista_pura.acciones_del_menu(
+            acciones, [0])
+        self.assertEqual(visibles, ())
+        visibles, estados, motivos = lista_pura.acciones_del_menu(
+            acciones, [0], respaldo=True)
+        self.assertEqual([a.clave for a in visibles], ["editar"])
+        self.assertFalse(estados["editar"])
+        self.assertEqual(motivos, {"editar": "Solo en una lista propia"})
 
     def test_ctrl_a_se_reconoce_solo_con_control(self):
         for codigo in (ord("A"), ord("a")):

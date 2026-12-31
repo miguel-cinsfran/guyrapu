@@ -259,7 +259,7 @@ class TestPestana(BasePagina):
         self.assertEqual([
             wx.Control.RemoveMnemonics(etiqueta).split("\t")[0]
             for etiqueta in self._menu_de_mas()],
-            ["Usar para…", "Duplicar…", "Preparar perfiles…"])
+            ["Preparar perfiles…"])
 
     def test_letra_alt_de_mas_acciones_ejecuta_su_accion(self):
         codigos = self.pagina._aceleradores
@@ -322,9 +322,7 @@ class TestPestana(BasePagina):
             pagina.btn_mas.GetEventHandler().ProcessEvent(evento)
         self.assertEqual(
             vista,
-            ["Usar p&ara… (sin conexión con OBS)",
-             "&Duplicar… (sin conexión con OBS)\tCtrl+D",
-             "&Preparar perfiles… (sin conexión con OBS)"])
+            ["&Preparar perfiles… (sin conexión con OBS)"])
 
     def test_fijar_vacio_deja_la_linea_de_vacio_elegida(self):
         self.pagina.fijar([], "")
@@ -351,8 +349,8 @@ class TestPestana(BasePagina):
             self.pagina.lista.GetEventHandler().ProcessEvent(evento)
         self.assertEqual(vistos, [
             "&Usar este perfil", "Usar p&ara…", "&Nuevo…",
-            "&Duplicar…\tCtrl+D", "&Eliminar perfil\tDel",
-            "Editar a&justes…\tEnter", "&Preparar perfiles…"])
+            "&Duplicar…\tCtrl+D", "Editar a&justes…\tEnter",
+            "&Preparar perfiles…", "", "&Eliminar perfil\tDel"])
 
     def test_ctrl_d_duplica_el_perfil_elegido(self):
         self._fijar()

@@ -393,7 +393,8 @@ class TestAcciones(BaseVentana):
             "Hola", estilos_aviso.buscar("clasico", []), al_chat="Hola")
 
     def test_p2_probar_esta_en_el_menu_con_su_etiqueta(self):
-        panel = self._panel([])
+        panel = self._panel([_mensaje("A", texto="Hola")])
+        panel.lista.SetSelection(0)
         accion = next(accion for accion in panel._acciones
                       if accion.clave == "probar")
         self.assertEqual(accion.etiqueta, "Pro&bar")

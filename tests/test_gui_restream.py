@@ -1217,7 +1217,7 @@ class PruebaVentanaRestream(unittest.TestCase):
         self.addCleanup(menu.Destroy)
         self.assertEqual(
             ["Nuevo &perfil…", "&Editar…\tEnter", "Cambiar &nombre…\tF2",
-             "&Duplicar\tCtrl+D", "E&liminar\tDel"],
+             "&Duplicar\tCtrl+D", "", "E&liminar\tDel"],
             [elemento.GetItemLabel() for elemento in menu.GetMenuItems()])
 
     def test_p5_desconectar_pide_confirmacion_y_cancelar_no_desconecta(self):

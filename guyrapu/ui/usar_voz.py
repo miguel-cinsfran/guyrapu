@@ -12,6 +12,7 @@ from __future__ import annotations
 from guyrapu.core import voces_disponibles, voces_naturales_fichas
 from guyrapu.core.idioma import _
 from guyrapu.ui.accesibilidad import anunciar
+from guyrapu.ui.lista_pura import MOTIVO_UNA_FILA
 from guyrapu.voice import escala_voz, motores, proveedores
 from guyrapu.voice import sound_player as _snd
 
@@ -82,7 +83,7 @@ def usar(filas, al_usar, texto_vacio=""):
     if not filas:
         return _fallo(texto_vacio or _("Sin selección"))
     if len(filas) > 1:
-        return _fallo(_("Elige un solo elemento para esta acción") + ".")
+        return _fallo(_(MOTIVO_UNA_FILA) + ".")
     fila = filas[0]
     motor, nombre, motivo = resolver(fila.paquete, fila.indice)
     if motivo:

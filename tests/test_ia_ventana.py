@@ -305,7 +305,7 @@ class TestVentanaIAVentana(unittest.TestCase):
                 menu_evento)
         self.assertIn(
             ("Guardar conversación… (la conversación está vacía)\tCtrl+S",
-             True), vistos)
+             False), vistos)
 
     def test_rehacer_lista_elige_la_ultima_fila(self):
         dialogo = self._ventana()

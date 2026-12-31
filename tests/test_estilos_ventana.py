@@ -180,8 +180,8 @@ class TestAcciones(BaseVentana):
                 [item.GetItemLabel() for item in menu.GetMenuItems()],
                 ["A&gregar", "&Editar\tEnter", "Cambiar n&ombre\tF2",
                  "&Duplicar\tCtrl+D", "Escuc&har", "Pro&bar",
-                 "Establecer como &predeterminado…",
-                 "E&liminar\tDel", "Expo&rtar", "&Importar"])
+                 "Establecer como &predeterminado…", "Expo&rtar",
+                 "&Importar", "", "E&liminar\tDel"])
         finally:
             menu.Destroy()
 

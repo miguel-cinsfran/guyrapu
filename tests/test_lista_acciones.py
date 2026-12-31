@@ -215,13 +215,16 @@ class PruebaConLista(unittest.TestCase):
         items = self._menu().GetMenuItems()
         self.assertEqual(
             [item.GetItemLabel() for item in items],
-            ["&Editar\tEnter", "&Renombrar\tF2", "&Eliminar\tDel", "&Nuevo"])
-        self.assertEqual(
-            [item.IsEnabled() for item in items],
-            [False, False, False, True])
+            ["&Nuevo"])
+        self.assertEqual([item.IsEnabled() for item in items], [True])
         self.pieza.fijar(["a"])
         items = self._menu().GetMenuItems()
-        self.assertTrue(all(item.IsEnabled() for item in items))
+        self.assertEqual(
+            [item.GetItemLabel() for item in items if not item.IsSeparator()],
+            ["&Editar\tEnter", "&Renombrar\tF2", "&Nuevo", "&Eliminar\tDel"])
+        self.assertTrue(items[-2].IsSeparator())
+        self.assertTrue(all(item.IsEnabled() for item in items
+                            if not item.IsSeparator()))
 
     def test_suprimir_f2_e_intro_hacen_la_accion_de_su_tecla(self):
         casos = (
@@ -531,13 +534,16 @@ class PruebaConListaCtrl(unittest.TestCase):
         items = self._menu().GetMenuItems()
         self.assertEqual(
             [item.GetItemLabel() for item in items],
-            ["&Editar\tEnter", "&Renombrar\tF2", "&Eliminar\tDel", "&Nuevo"])
-        self.assertEqual(
-            [item.IsEnabled() for item in items],
-            [False, False, False, True])
+            ["&Nuevo"])
+        self.assertEqual([item.IsEnabled() for item in items], [True])
         self.pieza.fijar(["a"])
         items = self._menu().GetMenuItems()
-        self.assertTrue(all(item.IsEnabled() for item in items))
+        self.assertEqual(
+            [item.GetItemLabel() for item in items if not item.IsSeparator()],
+            ["&Editar\tEnter", "&Renombrar\tF2", "&Nuevo", "&Eliminar\tDel"])
+        self.assertTrue(items[-2].IsSeparator())
+        self.assertTrue(all(item.IsEnabled() for item in items
+                            if not item.IsSeparator()))
 
     def test_suprimir_f2_e_intro_hacen_la_accion_de_su_tecla(self):
         casos = (
@@ -756,7 +762,7 @@ class PruebaSeleccionMultiple(unittest.TestCase):
         self.assertFalse(item.IsEnabled())
         self.assertEqual(
             item.GetItemLabel(),
-            "&Editar (elige un solo elemento para esta acción)")
+            "&Editar (elige uno)")
 
     def test_p3_la_tecla_anuncia_el_motivo_propio_y_no_corre(self):
         llamadas = []

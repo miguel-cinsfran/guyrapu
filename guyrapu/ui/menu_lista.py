@@ -75,11 +75,24 @@ def _agregar_accion(menu, accion, activo, ejecutar, motivo_extra="") -> None:
     _agregar_item(menu, accion, activo, ejecutar, etiqueta)
 
 
+def _partir_suprimir(acciones):
+    antes = [accion for accion in acciones if accion.tecla != "suprimir"]
+    despues = [accion for accion in acciones if accion.tecla == "suprimir"]
+    return antes, despues
+
+
 def construir_menu(acciones, estados, ejecutar, motivos=None):
     """El menú contextual de la lista, con sus submenús, estados y motivos."""
     motivos = motivos or {}
     menu = wx.Menu()
-    for accion in acciones:
+    antes, despues = _partir_suprimir(acciones)
+    for accion in antes:
+        _agregar_accion(
+            menu, accion, estados[accion.clave], ejecutar,
+            motivos.get(accion.clave, ""))
+    if antes and despues:
+        menu.AppendSeparator()
+    for accion in despues:
         _agregar_accion(
             menu, accion, estados[accion.clave], ejecutar,
             motivos.get(accion.clave, ""))

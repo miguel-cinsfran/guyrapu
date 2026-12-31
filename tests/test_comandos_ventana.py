@@ -606,6 +606,36 @@ class TestAcciones(BaseVentana):
         self.assertEqual([c["activo"] for c in importados], [False])
 
 
+class TestMenuComandos(BaseVentana):
+
+    def _menu(self, panel):
+        menu = panel.lista_acciones._construir_menu()
+        self.addCleanup(menu.Destroy)
+        return menu.GetMenuItems()
+
+    def test_p1_un_comando_tiene_duplicar_y_eliminar_al_final(self):
+        panel = self._panel([_datos("A")])
+        panel.lista.SetSelection(self._indice(panel, "A"))
+        items = self._menu(panel)
+        etiquetas = [item.GetItemLabel() for item in items
+                     if not item.IsSeparator()]
+        self.assertIn("&Duplicar\tCtrl+D", etiquetas)
+        self.assertEqual(etiquetas[-1], "E&liminar\tDel")
+        self.assertTrue(items[-2].IsSeparator())
+        self.assertEqual(items[-1].GetItemLabel(), "E&liminar\tDel")
+        self.assertTrue(items[-1].IsEnabled())
+
+    def test_p1_el_comando_de_lista_oculta_duplicar_y_eliminar(self):
+        panel = self._panel([_datos("A")])
+        panel.lista.SetSelection(self._indice(panel, "commands"))
+        items = self._menu(panel)
+        etiquetas = [item.GetItemLabel() for item in items]
+        self.assertNotIn("&Duplicar\tCtrl+D", etiquetas)
+        self.assertNotIn("E&liminar\tDel", etiquetas)
+        self.assertFalse(any(item.IsSeparator() for item in items))
+        self.assertIn("&Editar\tEnter", etiquetas)
+
+
 class TestPanelSuelto(BaseVentana):
 
     def test_el_panel_funciona_dentro_de_un_frame_cualquiera(self):

@@ -868,13 +868,13 @@ class TestVentanaObs(unittest.TestCase):
         self.assertEqual(
             etiquetas,
             ["Cambiar escena", "Cambiar nombre…", "Duplicar",
-             "Crear versión vertical", "Eliminar", "Guardar imagen…"])
+             "Crear versión vertical", "Guardar imagen…", "Eliminar"])
         self.assertEqual(
             [texto.split("\t")[-1] for texto in textos[:3]],
             ["Enter", "F2", "Ctrl+D"])
         self.assertEqual(textos[3], "Crear versión &vertical")
-        self.assertEqual(textos[4].split("\t")[-1], "Del")
-        self.assertEqual(textos[5], "&Guardar imagen…")
+        self.assertEqual(textos[4], "&Guardar imagen…")
+        self.assertEqual(textos[5].split("\t")[-1], "Del")
 
     def test_cada_accion_de_la_lista_llama_a_su_metodo(self):
         pagina = self.dialogo._pagina_escena

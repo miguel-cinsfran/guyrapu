@@ -366,7 +366,7 @@ class TestVentanaMusica(unittest.TestCase):
         "test_p7_abre_en_960_por_700_y_su_minimo_es_860_por_700",
         "test_la_cola_arranca_oculta_de_fabrica",
         "test_los_filtros_arrancan_ocultos_y_fuera_del_orden_de_tab",
-        "test_p3_eliminar_de_esta_lista_esta_en_el_menu_con_su_motivo",
+        "test_p1_eliminar_de_esta_lista_no_sale_en_el_menu_de_la_biblioteca",
         "test_la_cola_vacia_muestra_que_hacer_para_agregar",
         "test_el_menu_con_la_cola_vacia_conserva_sus_acciones_y_motivos",
     })
@@ -1404,10 +1404,10 @@ class TestVentanaMusica(unittest.TestCase):
         self.addCleanup(menu.Destroy)
         for base in ("&Editar lista…", "Cambiar n&ombre…",
                      "E&liminar lista…"):
-            item = next(item for item in menu.GetMenuItems()
-                        if item.GetItemLabel().startswith(base))
-            self.assertIn("solo en una lista propia", item.GetItemLabel())
-            self.assertTrue(item.IsEnabled())
+            etiquetas = [item.GetItemLabel()
+                         for item in menu.GetMenuItems()]
+            self.assertFalse(any(etiqueta.startswith(base)
+                                 for etiqueta in etiquetas))
         with mock.patch.object(lista_acciones, "anunciar") as anunciar:
             for clave in (musica_menus.ACCION_EDITAR_LISTA,
                           musica_menus.ACCION_RENOMBRAR_LISTA,
@@ -2013,13 +2013,19 @@ class TestVentanaMusica(unittest.TestCase):
             dict(self.ventana._opciones_agregar_a_lista())["&Nueva lista…"]()
         nueva.assert_called_once_with([tema])
 
-    def test_p3_eliminar_de_esta_lista_esta_en_el_menu_con_su_motivo(self):
+    def test_p1_eliminar_de_esta_lista_no_sale_en_el_menu_de_la_biblioteca(
+            self):
         menu = self.ventana._canciones._construir_menu()
         self.addCleanup(menu.Destroy)
-        item = next(item for item in menu.GetMenuItems()
-                    if item.GetItemLabel().startswith("&Eliminar de esta lista"))
-        self.assertIn("solo en una lista propia", item.GetItemLabel())
-        self.assertTrue(item.IsEnabled())
+        etiquetas = [item.GetItemLabel() for item in menu.GetMenuItems()
+                     if not item.IsSeparator()]
+        self.assertFalse(any(
+            etiqueta.startswith("&Eliminar de esta lista")
+            for etiqueta in etiquetas))
+        with mock.patch.object(lista_acciones, "anunciar") as anunciar:
+            self.ventana._canciones.ejecutar(
+                musica_menus.ACCION_QUITAR_DE_LISTA)
+        anunciar.assert_called_once_with("Solo en una lista propia.")
 
     def test_p4_sin_canciones_muestra_una_sola_linea_y_no_acciona(self):
         control = ControlFalso(biblioteca=_biblioteca_de())
@@ -2235,14 +2241,12 @@ class TestVentanaMusica(unittest.TestCase):
         items = menu.GetMenuItems()
         self.assertEqual(
             [item.GetItemLabel() for item in items],
-            ["&Reproducir\tEnter", "&Eliminar\tDel", "&Subir\tAlt+Up",
-             "&Bajar\tAlt+Down",
-             "&Ir al que suena (no suena ningún tema)",
+            ["&Ir al que suena (no suena ningún tema)",
              "&Mezclar (la cola está vacía)",
              "&Vaciar (la cola está vacía)",
              "&Guardar como lista…"])
         self.assertEqual([item.IsEnabled() for item in items],
-                         [False, False, False, False, True, True, True, True])
+                         [False, False, False, True])
 
     def test_el_menu_con_la_cola_y_sin_sonido_solo_frena_ir_al_que_suena(self):
         control = ControlFalso(biblioteca=_biblioteca_de("Rock"))

@@ -231,8 +231,8 @@ class TestRecientesVentana(unittest.TestCase):
             recientes._lista_acciones._al_tecla(evento)
         self.assertEqual(
             [("&Abrir\tEnter", True),
-             ("&Eliminar del historial\tDel", True),
-             ("Abrir &historial completo", True)], items)
+             ("Abrir &historial completo", True),
+             ("&Eliminar del historial\tDel", True)], items)
         conectar.assert_called_once_with()
         quitar.assert_called_once_with()
         abrir.assert_called_once_with()
@@ -251,9 +251,7 @@ class TestRecientesVentana(unittest.TestCase):
                 recientes.lista, "PopupMenu", falso_popup):
             recientes._lista_acciones._abrir_menu()
         self.assertEqual(
-            [("&Abrir\tEnter", False),
-             ("&Eliminar del historial\tDel", False),
-             ("Abrir &historial completo", True)], items)
+            [("Abrir &historial completo", True)], items)
 
     def test_doble_clic_conecta_con_la_url_de_la_fila(self):
         _m, _p, _s, _z, recientes, al_conectar = self._marco(self._entradas(3))
