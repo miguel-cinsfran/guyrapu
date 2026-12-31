@@ -283,7 +283,7 @@
         284,
         124,
         576,
-        356
+        183
       ],
       "visible": true,
       "habilitado": true,
@@ -313,7 +313,7 @@
         584,
         24
       ],
-      "visible": false,
+      "visible": true,
       "habilitado": true,
       "enfocable": false,
       "fg": "#16211F",
@@ -341,7 +341,7 @@
         564,
         119
       ],
-      "visible": false,
+      "visible": true,
       "habilitado": true,
       "enfocable": true,
       "fg": "#16211F",

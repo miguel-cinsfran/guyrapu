@@ -1,0 +1,278 @@
+{
+  "muestra": "asistente_perfiles",
+  "clase": "DialogoAsistentePerfiles",
+  "variante": "con_datos",
+  "pagina": null,
+  "png": "77_asistente_perfiles_base.png",
+  "tamano": [
+    628,
+    336
+  ],
+  "cliente": [
+    612,
+    297
+  ],
+  "tamano_minimo": [
+    450,
+    -1
+  ],
+  "pantalla": [
+    1360,
+    720
+  ],
+  "controles": [
+    {
+      "id": -31994,
+      "padre": null,
+      "clase": "wxDialog",
+      "nombre": "DialogoAsistentePerfiles",
+      "etiqueta": "Preparar perfiles de OBS",
+      "rect": [
+        0,
+        0,
+        628,
+        336
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        148,
+        19
+      ]
+    },
+    {
+      "id": -31993,
+      "padre": null,
+      "clase": "wxPanel",
+      "nombre": "PanelAsistentePerfiles",
+      "etiqueta": "PanelAsistentePerfiles",
+      "rect": [
+        0,
+        0,
+        612,
+        297
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        132,
+        19
+      ]
+    },
+    {
+      "id": -31992,
+      "padre": -31993,
+      "clase": "wxTextCtrl",
+      "nombre": "Cómo funciona",
+      "etiqueta": "",
+      "rect": [
+        26,
+        23,
+        560,
+        119
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F1F5F5",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Transmitir en horizontal (YouTube)",
+      "etiqueta": "Transmitir en horizontal (YouTube)",
+      "rect": [
+        16,
+        161,
+        286,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        246,
+        23
+      ]
+    },
+    {
+      "id": -31990,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Transmitir en vertical (TikTok)",
+      "etiqueta": "Transmitir en vertical (TikTok)",
+      "rect": [
+        310,
+        161,
+        286,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        211,
+        23
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Grabar",
+      "etiqueta": "Grabar",
+      "rect": [
+        16,
+        199,
+        286,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        48,
+        23
+      ]
+    },
+    {
+      "id": -31988,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Probar cada perfil con el equipo",
+      "etiqueta": "Probar cada perfil con el equipo",
+      "rect": [
+        310,
+        199,
+        286,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        225,
+        23
+      ]
+    },
+    {
+      "id": -31987,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Preparar",
+      "etiqueta": "Preparar",
+      "rect": [
+        396,
+        245,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        60,
+        21
+      ]
+    },
+    {
+      "id": 5101,
+      "padre": -31993,
+      "clase": "wxButton",
+      "nombre": "Cancelar",
+      "etiqueta": "Cancelar",
+      "rect": [
+        500,
+        245,
+        96,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        62,
+        21
+      ]
+    }
+  ],
+  "apariencia": "clara"
+}

@@ -254,8 +254,8 @@
       "rect": [
         194,
         143,
-        313,
-        31
+        305,
+        36
       ],
       "visible": false,
       "habilitado": true,
@@ -280,7 +280,7 @@
       "nombre": "BuscarYoutube",
       "etiqueta": "Buscar",
       "rect": [
-        515,
+        507,
         143,
         76,
         36
@@ -308,7 +308,7 @@
       "nombre": "Mostrar filtros",
       "etiqueta": "Mostrar filtros",
       "rect": [
-        607,
+        599,
         146,
         140,
         30
@@ -1008,9 +1008,9 @@
       "nombre": "Formato",
       "etiqueta": "",
       "rect": [
-        94,
+        96,
         576,
-        360,
+        362,
         36
       ],
       "visible": true,
@@ -1036,7 +1036,7 @@
       "nombre": "EtiquetaCalidad",
       "etiqueta": "Calidad:",
       "rect": [
-        466,
+        474,
         582,
         56,
         24
@@ -1064,9 +1064,9 @@
       "nombre": "Calidad",
       "etiqueta": "",
       "rect": [
-        528,
+        538,
         576,
-        372,
+        362,
         36
       ],
       "visible": true,

@@ -113,9 +113,9 @@
       "etiqueta": "",
       "rect": [
         12,
-        44,
+        40,
         480,
-        237
+        241
       ],
       "visible": true,
       "habilitado": true,
@@ -171,7 +171,7 @@
         106,
         293,
         120,
-        31
+        36
       ],
       "visible": true,
       "habilitado": true,

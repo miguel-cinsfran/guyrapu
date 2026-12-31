@@ -10,7 +10,7 @@
   ],
   "cliente": [
     1000,
-    594
+    632
   ],
   "tamano_minimo": [
     640,
@@ -59,7 +59,7 @@
         0,
         0,
         1000,
-        594
+        632
       ],
       "visible": true,
       "habilitado": true,
@@ -1431,7 +1431,7 @@
         0,
         0,
         236,
-        594
+        632
       ],
       "visible": true,
       "habilitado": true,
@@ -1453,13 +1453,153 @@
       "id": -31819,
       "padre": -31820,
       "clase": "wxPanel",
+      "nombre": "PanelVoz",
+      "etiqueta": "PanelVoz",
+      "rect": [
+        0,
+        278,
+        236,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#000000",
+      "bg": "#0A3634",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        56,
+        19
+      ]
+    },
+    {
+      "id": -31818,
+      "padre": -31819,
+      "clase": "wxButton",
+      "nombre": "Silenciar lectura",
+      "etiqueta": "Silenciar lectura",
+      "rect": [
+        12,
+        278,
+        36,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#000000",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31817,
+      "padre": -31819,
+      "clase": "wxButton",
+      "nombre": "Pausar lectura",
+      "etiqueta": "Pausar lectura",
+      "rect": [
+        56,
+        278,
+        36,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#000000",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31816,
+      "padre": -31819,
+      "clase": "wxButton",
+      "nombre": "Bajar volumen de la voz",
+      "etiqueta": "Bajar volumen de la voz",
+      "rect": [
+        100,
+        278,
+        36,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#000000",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31815,
+      "padre": -31819,
+      "clase": "wxButton",
+      "nombre": "Subir volumen de la voz",
+      "etiqueta": "Subir volumen de la voz",
+      "rect": [
+        144,
+        278,
+        36,
+        36
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#000000",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31814,
+      "padre": -31820,
+      "clase": "wxPanel",
       "nombre": "PanelGuy",
       "etiqueta": "PanelGuy",
       "rect": [
         0,
         0,
         236,
-        288
+        278
       ],
       "visible": true,
       "habilitado": true,
@@ -1478,8 +1618,8 @@
       ]
     },
     {
-      "id": -31818,
-      "padre": -31819,
+      "id": -31813,
+      "padre": -31814,
       "clase": "wxButton",
       "nombre": "Guy: desconectado",
       "etiqueta": "Guy: desconectado",
@@ -1487,7 +1627,7 @@
         0,
         0,
         236,
-        205
+        203
       ],
       "visible": true,
       "habilitado": true,
@@ -1506,14 +1646,14 @@
       ]
     },
     {
-      "id": -31817,
-      "padre": -31819,
+      "id": -31812,
+      "padre": -31814,
       "clase": "wxStaticText",
       "nombre": "EstadoGuy",
       "etiqueta": "Desconectado",
       "rect": [
         20,
-        217,
+        215,
         196,
         29
       ],
@@ -1534,14 +1674,14 @@
       ]
     },
     {
-      "id": -31816,
-      "padre": -31819,
+      "id": -31811,
+      "padre": -31814,
       "clase": "wxStaticText",
       "nombre": "VozGuy",
       "etiqueta": "Voz: —, velocidad 0",
       "rect": [
         20,
-        250,
+        248,
         196,
         22
       ],
@@ -1562,14 +1702,14 @@
       ]
     },
     {
-      "id": -31815,
+      "id": -31810,
       "padre": -31820,
       "clase": "wxPanel",
       "nombre": "PanelSecciones",
       "etiqueta": "PanelSecciones",
       "rect": [
         0,
-        288,
+        326,
         236,
         306
       ],
@@ -1590,14 +1730,14 @@
       ]
     },
     {
-      "id": -31814,
-      "padre": -31815,
+      "id": -31809,
+      "padre": -31810,
       "clase": "wxButton",
       "nombre": "Música",
       "etiqueta": "Música",
       "rect": [
         8,
-        288,
+        326,
         220,
         42
       ],
@@ -1618,14 +1758,14 @@
       ]
     },
     {
-      "id": -31813,
-      "padre": -31815,
+      "id": -31808,
+      "padre": -31810,
       "clase": "wxButton",
       "nombre": "OBS",
       "etiqueta": "OBS",
       "rect": [
         8,
-        330,
+        368,
         220,
         42
       ],
@@ -1646,14 +1786,14 @@
       ]
     },
     {
-      "id": -31812,
-      "padre": -31815,
+      "id": -31807,
+      "padre": -31810,
       "clase": "wxButton",
       "nombre": "Interacción",
       "etiqueta": "Interacción",
       "rect": [
         8,
-        372,
+        410,
         220,
         42
       ],
@@ -1674,14 +1814,14 @@
       ]
     },
     {
-      "id": -31811,
-      "padre": -31815,
+      "id": -31806,
+      "padre": -31810,
       "clase": "wxButton",
       "nombre": "Descargas",
       "etiqueta": "Descargas",
       "rect": [
         8,
-        414,
+        452,
         220,
         42
       ],
@@ -1702,14 +1842,14 @@
       ]
     },
     {
-      "id": -31810,
-      "padre": -31815,
+      "id": -31805,
+      "padre": -31810,
       "clase": "wxButton",
       "nombre": "Inteligencia artificial",
       "etiqueta": "Inteligencia artificial",
       "rect": [
         8,
-        456,
+        494,
         220,
         42
       ],
@@ -1730,14 +1870,14 @@
       ]
     },
     {
-      "id": -31809,
-      "padre": -31815,
+      "id": -31804,
+      "padre": -31810,
       "clase": "wxButton",
       "nombre": "Preferencias",
       "etiqueta": "Preferencias",
       "rect": [
         8,
-        498,
+        536,
         220,
         42
       ],
@@ -1758,14 +1898,14 @@
       ]
     },
     {
-      "id": -31808,
-      "padre": -31815,
+      "id": -31803,
+      "padre": -31810,
       "clase": "wxButton",
       "nombre": "Menú",
       "etiqueta": "Menú",
       "rect": [
         8,
-        540,
+        578,
         220,
         42
       ],
@@ -1793,7 +1933,7 @@
       "etiqueta": "",
       "rect": [
         0,
-        594,
+        632,
         1000,
         29
       ],
