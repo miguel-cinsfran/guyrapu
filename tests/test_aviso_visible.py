@@ -516,6 +516,32 @@ class TestNoMuestraLoVisible(BaseAviso):
         self.assertIn("Posición", avisar.call_args.args[0])
 
 
+class TestNoEstorbaAlContenido(unittest.TestCase):
+    """wx estira solo al hijo único de una ventana, y el aviso es otro hijo."""
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.marco = wx.Frame(None, size=(800, 600))
+        self.addCleanup(destruir, self.marco)
+        self.contenido = wx.Panel(self.marco)
+
+    def _avisar(self):
+        aviso_visible._controlador_de(self.marco).mostrar("Hola", False)
+
+    def test_un_aviso_antes_de_mostrarse_no_deja_la_ventana_vacia(self):
+        self._avisar()
+        self.marco.ShowWithoutActivating()
+        wx.Yield()
+        self.assertEqual(self.contenido.GetSize(), self.marco.GetClientSize())
+
+    def test_con_un_aviso_a_la_vista_el_contenido_sigue_a_la_ventana(self):
+        self.marco.ShowWithoutActivating()
+        self._avisar()
+        self.marco.SetSize((1000, 700))
+        wx.Yield()
+        self.assertEqual(self.contenido.GetSize(), self.marco.GetClientSize())
+
+
 class TestPreferencia(BaseAviso):
 
     def test_p7_la_casilla_esta_en_general_encendida_y_se_alcanza_con_tab(self):

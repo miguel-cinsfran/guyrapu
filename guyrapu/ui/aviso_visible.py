@@ -17,7 +17,7 @@ from guyrapu.core import avisos_pantalla, diagnostico
 from guyrapu.ui import tema, temporizador
 from guyrapu.ui.accesibilidad import (
     area_contenido, avisos_habilitados, modo_de_ventana,
-    recortar_redondeada, ventana_en_uso)
+    recortar_redondeada, sostener_contenido, ventana_en_uso)
 from guyrapu.ui.skin import iconos_riel, letra, lienzo, movimiento
 from guyrapu.ui.tema import _T
 
@@ -373,6 +373,7 @@ class _Controlador:
         if not self._ventana:
             return
         ventana = self._ventana
+        sostener_contenido(ventana)
         ancho_cliente, _alto = ventana.GetClientSize()
         izquierda, ancho_disponible = area_contenido(
             self._ventana, ancho_cliente)

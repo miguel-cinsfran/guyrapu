@@ -97,6 +97,26 @@ def area_contenido(ventana, ancho_cliente: int) -> tuple[int, int]:
     return 0, max(1, ancho_cliente)
 
 
+def sostener_contenido(ventana) -> None:
+    """Deja que el contenido siga llenando la ventana aunque haya un aviso.
+
+    Sin sizer, wx estira solo al hijo único: con el aviso de segundo hijo, el
+    contenido quedaba de 20 por 20 y sus controles, de tamaño cero.
+    """
+    if ventana.GetSizer() is not None:
+        return
+    contenido = [hijo for hijo in ventana.GetChildren()
+                 if not hijo.IsTopLevel()
+                 and not isinstance(hijo, wx.StatusBar)
+                 and not getattr(hijo, "_es_aviso_pantalla", False)]
+    if len(contenido) != 1:
+        return
+    sizer = wx.BoxSizer(wx.VERTICAL)
+    sizer.Add(contenido[0], 1, wx.EXPAND | wx.RESERVE_SPACE_EVEN_IF_HIDDEN)
+    ventana.SetSizer(sizer)
+    ventana.Layout()
+
+
 def avisos_habilitados(ventana) -> bool:
     """Si Preferencias, General, tiene encendidos los avisos en pantalla."""
     config = getattr(ventana, "_config", None)
