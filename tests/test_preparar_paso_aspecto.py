@@ -27,7 +27,7 @@ IDIOMAS = (("es", contextlib.nullcontext), ("en", ingles))
 NOMBRES = [
     "Tema de sonido",
     "Reproducir sonido de inicio",
-    "Mostrar a Guy",
+    "Mostrar a Guy, el pájaro",
     "Guy suena por su cuenta de vez en cuando",
     "Tamaño de letra del chat",
 ]
@@ -107,7 +107,7 @@ class TestPasoAspecto(BasePreparar):
             self.assertEqual(paso.chk_sonido_inicio.GetLabel(),
                              "Reproducir sonido de &inicio")
             self.assertEqual(paso.chk_guy_mostrar.GetLabel(),
-                             "&Mostrar a Guy")
+                             "&Mostrar a Guy, el pájaro")
             self.assertEqual(paso.chk_guy.GetLabel(),
                              "G&uy suena por su cuenta de vez en cuando")
             self.assertEqual(

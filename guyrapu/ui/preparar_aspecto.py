@@ -17,7 +17,7 @@ TITULO = N_("Elige cómo suena y cómo se ve")
 FRASE = N_("Se puede cambiar cuando quieras en Preferencias.")
 ETIQUETA_TEMA = N_("T&ema de sonido:")
 ETIQUETA_INICIO = N_("Reproducir sonido de &inicio")
-ETIQUETA_MOSTRAR = N_("&Mostrar a Guy")
+ETIQUETA_MOSTRAR = N_("&Mostrar a Guy, el pájaro")
 ETIQUETA_GUY = N_("G&uy suena por su cuenta de vez en cuando")
 ETIQUETA_FUENTE = N_("Tamaño de &letra del chat ({minimo} a {maximo}):")
 

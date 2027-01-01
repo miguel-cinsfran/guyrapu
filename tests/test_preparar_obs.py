@@ -209,8 +209,12 @@ class TestPrepararObs(BasePreparar):
         final = ventana.pasos[ventana._indice]
         self.assertEqual(final.id, "final")
         lineas = final.txt_resumen.GetValue().splitlines()
-        self.assertEqual(lineas[0], "Falta:")
-        self.assertIn("Sin configurar: OBS y perfiles.", lineas)
+        self.assertNotIn("Falta:", lineas)
+        self.assertNotIn("Sin configurar: OBS y perfiles", lineas)
+        self.assertIn(
+            "Sin configurar: OBS y perfiles",
+            [hijo.GetLabel() for hijo in final.panel.GetChildren()
+             if isinstance(hijo, wx.StaticText) and hijo.IsShown()])
         self.assertFalse(
             [linea for linea in lineas
              if "se preparan los perfiles" in linea.lower()])

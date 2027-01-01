@@ -7,7 +7,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.capture import tiktok_sesion
-from guyrapu.core import diagnostico
+from guyrapu.core import diagnostico, plataformas
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import boton_motivo, formulario
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
@@ -64,11 +64,17 @@ class PasoCuentas(Paso):
         self.lbl_tiktok = wx.StaticText(self.panel, label="", name="")
         self.btn_tiktok = self.boton(
             self._base_tiktok, self._iniciar_tiktok)
-        for control in (self.lbl_youtube, self.btn_youtube,
-                        self.lbl_tiktok, self.btn_tiktok):
-            formulario.agregar_fila(
-                vs, None, control,
-                expandir=not isinstance(control, wx.Button))
+        for etiqueta, boton in ((self.lbl_youtube, self.btn_youtube),
+                                (self.lbl_tiktok, self.btn_tiktok)):
+            fila = wx.BoxSizer(wx.HORIZONTAL)
+            fila.Add(etiqueta, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT,
+                     formulario.ENTRE_BOTONES)
+            fila.Add(boton, 0, wx.ALIGN_CENTER_VERTICAL)
+            alto = formulario.CONTROL_A_ETIQUETA if vs.GetChildren() else 0
+            vs.Add(fila, 0, wx.EXPAND | wx.TOP, alto)
+        self._estados = {}
+        self._ajustando = False
+        self.panel.Bind(wx.EVT_SIZE, self._al_cambiar_tamano)
         self._crear_sesiones()
         self.refrescar()
 
@@ -145,9 +151,9 @@ class PasoCuentas(Paso):
                          if self._sesion_youtube is not None else "")
         motivo_youtube = motivo_sesion or (
             _(MOTIVO_SESION) if hay_youtube else "")
-        self._poner_estado(self.lbl_youtube, texto_youtube)
         self._poner_boton(self.btn_youtube, self._base_youtube,
                           motivo_youtube, estado_youtube, motivo_sesion)
+        self._estados[plataformas.YOUTUBE] = texto_youtube
 
         hay_tiktok = tiktok_sesion.hay_sesion()
         if hay_tiktok:
@@ -161,15 +167,52 @@ class PasoCuentas(Paso):
         else:
             texto_tiktok = _(SIN_SESION_TIKTOK)
             estado_tiktok = _(ESTADO_SIN_SESION)
-        self._poner_estado(self.lbl_tiktok, texto_tiktok)
         self._poner_boton(self.btn_tiktok, self._base_tiktok,
                           _(MOTIVO_SESION) if hay_tiktok else "",
                           estado_tiktok)
+        self._estados[plataformas.TIKTOK] = texto_tiktok
+        self._partir_estados()
+        self.panel.Layout()
 
-    @staticmethod
-    def _poner_estado(control, texto):
-        control.SetLabel(texto)
-        control.SetName(texto)
+    def _al_cambiar_tamano(self, evento):
+        evento.Skip()
+        if self.panel is None or self._ajustando:
+            return
+        self._ajustando = True
+        try:
+            self._partir_estados()
+        finally:
+            self._ajustando = False
+
+    def _partir_estados(self):
+        if self.panel is None:
+            return
+        from guyrapu.ui import (filas_ajuste_dibujo, preparar_pasos,
+                                texto_a_medida)
+
+        ancho_panel = self.panel.GetClientSize().width
+        if ancho_panel <= 1:
+            ancho_panel = self.panel.FromDIP(
+                preparar_pasos.ANCHO_VENTANA - preparar_pasos.ANCHO_FRANJA
+                - 2 * preparar_pasos.MARGEN)
+        else:
+            ancho_panel -= filas_ajuste_dibujo.reserva_actual(self.panel)
+        for nombre, control, boton in (
+                (plataformas.YOUTUBE, self.lbl_youtube, self.btn_youtube),
+                (plataformas.TIKTOK, self.lbl_tiktok, self.btn_tiktok)):
+            texto = self._estados.get(nombre, "")
+            ancho = max(1, ancho_panel - boton.GetBestSize().width
+                        - formulario.ENTRE_BOTONES)
+            fuente = control.GetFont()
+            dc = wx.ClientDC(control)
+            dc.SetFont(fuente)
+            lineas = texto_a_medida.partir_en_renglones(
+                texto, ancho, lambda t: dc.GetTextExtent(t).width)
+            visible = "\n".join(lineas)
+            if control.GetLabel() != visible:
+                control.SetLabel(visible)
+            if control.GetName() != texto:
+                control.SetName(texto)
 
     @staticmethod
     def _poner_boton(boton, base, motivo, estado, motivo_nombre=""):

@@ -376,6 +376,17 @@ MUESTRAS.extend(MUESTRAS_PEDIDOS)
 MUESTRAS.extend(MUESTRAS_RESTREAM)
 MUESTRAS.extend(galeria_muestras_buscar.MUESTRAS + galeria_muestras_varios.MUESTRAS)
 
+
+def _final_chica_con_faltas(datos):
+    import galeria_muestras_asistente as asistente
+    import galeria_muestras_varios as varios
+    asistente._con_area_chica(datos)
+    return varios._preparar_paso(datos, "final", transmitir=True, voz="")
+
+
+_registrar("preparar_final_chica_con_faltas", "VentanaPreparar",
+           "paso_final_chica_con_faltas", _final_chica_con_faltas)
+
 # Las bases de las que cuelgan otros cuadros y la ventana que no se puede
 # armar fuera de la app sin tocar guyrapu/. El motivo nunca puede quedar vacío.
 _SIN_MUESTRA_TEXTO = {

@@ -312,6 +312,27 @@ class TestMedidas(BaseMedidas):
         self.assertEqual(ancho - cancelar.GetPosition().x
                          - cancelar.GetSize().width, 16)
 
+    def test_el_pie_acepta_un_boton_aparte_a_la_izquierda_del_mismo_ancho(
+            self):
+        aceptar = wx.Button(self.panel, wx.ID_OK, "&Aceptar")
+        cancelar = wx.Button(self.panel, wx.ID_CANCEL, "&Cancelar")
+        omitir = wx.Button(self.panel, wx.ID_ANY, "&Omitir")
+        formulario.agregar_pie(
+            self.contenido, [aceptar, cancelar], aparte=omitir)
+        self._medir()
+        self.assertEqual(
+            {aceptar.GetSize().width, cancelar.GetSize().width,
+             omitir.GetSize().width}, {aceptar.GetSize().width})
+        self.assertGreaterEqual(aceptar.GetSize().width, 96)
+        self.assertEqual(omitir.GetPosition().x, formulario.MARGEN)
+        self.assertEqual(cancelar.GetPosition().x - (
+            aceptar.GetPosition().x + aceptar.GetSize().width), 8)
+        ancho = self.panel.GetClientSize().width
+        self.assertEqual(ancho - cancelar.GetPosition().x
+                         - cancelar.GetSize().width, formulario.MARGEN)
+        self.assertLess(omitir.GetPosition().x,
+                        aceptar.GetPosition().x)
+
     def test_el_ancho_nunca_baja_del_minimo(self):
         self._medir()
         self.assertGreaterEqual(self.cuadro.GetSize().width,

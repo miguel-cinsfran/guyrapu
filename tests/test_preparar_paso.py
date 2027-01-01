@@ -73,7 +73,7 @@ TAB_ESPERADO = {
         ["Choice", "", "Tema de sonido"],
         ["CheckBox", "Reproducir sonido de &inicio",
          "Reproducir sonido de inicio"],
-        ["CheckBox", "&Mostrar a Guy", "Mostrar a Guy"],
+        ["CheckBox", "&Mostrar a Guy, el pájaro", "Mostrar a Guy, el pájaro"],
         ["CheckBox", "G&uy suena por su cuenta de vez en cuando",
          "Guy suena por su cuenta de vez en cuando"],
         ["ContadorAccesible", "", "Tamaño de letra del chat"],
@@ -296,16 +296,23 @@ class TestPasoBase(BasePreparar):
         self._click(ventana.btn_omitir)
         final = ventana.pasos[ventana._indice]
         self.assertEqual(final.id, "final")
-        self.assertIn("Sin configurar: Mínimo.",
-                      final.txt_resumen.GetValue().splitlines())
+        self.assertIn(
+            "Sin configurar: Mínimo",
+            [hijo.GetLabel() for hijo in final.panel.GetChildren()
+             if isinstance(hijo, wx.StaticText) and hijo.IsShown()])
+        self.assertNotIn("Sin configurar: Mínimo",
+                         final.txt_resumen.GetValue().splitlines())
         self._click(ventana.btn_atras)
         self.assertEqual(ventana.pasos[ventana._indice].id, "minimo")
         self.assertTrue(ventana.pasos[ventana._indice].panel.IsShown())
         self._click(ventana.btn_siguiente)
         final = ventana.pasos[ventana._indice]
         self.assertEqual(final.id, "final")
-        self.assertNotIn("Sin configurar",
-                         final.txt_resumen.GetValue())
+        self.assertFalse([
+            hijo for hijo in final.panel.GetChildren()
+            if isinstance(hijo, wx.StaticText) and hijo.IsShown()
+            and hijo.GetLabel().startswith("Sin configurar")])
+        self.assertNotIn("Sin configurar", final.txt_resumen.GetValue())
 
     def test_los_pasos_a_medida_son_los_seis_del_camino_largo(self):
         a_medida = {clase.id for clase in preparar_pasos.PASOS

@@ -36,6 +36,8 @@ class Contexto:
     ia_instalada: tuple[str, ...] | None = None
     eleccion: tuple | None = None
     obs_instalado: bool | None = None
+    visibles: tuple[str, ...] | None = None
+    ir_a: object = None
 
 
 def _oculta(clase, contexto) -> bool:
@@ -65,6 +67,7 @@ def actualizar_pasos(clases, objetos, omitidos, contexto):
     contexto.omitidos_ids = ids
     contexto.omitidos = tuple(objetos[clase_id].nombre
                               for clase_id in ids)
+    contexto.visibles = tuple(paso.id for paso in visibles)
     return visibles
 
 

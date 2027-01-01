@@ -50,8 +50,7 @@ DISENOS: tuple[DisenoChat, ...] = (
             "redondeadas. La tarjeta lleva un círculo de color con la "
             "inicial de quien escribe. Su nombre va en ese mismo color y "
             "el mensaje en blanco. Los Super Chats y los regalos se "
-            "distinguen en dorado. Se ve ordenado y moderno, y deja ver el "
-            "vídeo detrás."
+            "distinguen en dorado. Deja ver el vídeo detrás."
         ),
         "banda",
     ),

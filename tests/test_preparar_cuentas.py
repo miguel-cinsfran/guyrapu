@@ -189,7 +189,7 @@ class TestPrepararCuentas(unittest.TestCase):
         self.assertEqual(paso.lbl_youtube.GetLabel(),
                          "YouTube: sesión iniciada.")
         self.assertEqual(
-            paso.lbl_tiktok.GetLabel(),
+            " ".join(paso.lbl_tiktok.GetLabel().split()),
             "TikTok: sesión iniciada con la cuenta cuenta_uno.")
         self.assertEqual(
             paso.btn_youtube.GetLabel(),
@@ -417,7 +417,7 @@ class TestPrepararCuentas(unittest.TestCase):
             ("Sesión iniciada con la cuenta cuenta_uno.", False))
         self.assertTrue(espera.destruida)
         self.assertEqual(
-            paso.lbl_tiktok.GetLabel(),
+            " ".join(paso.lbl_tiktok.GetLabel().split()),
             "TikTok: sesión iniciada con la cuenta cuenta_uno.")
         self.assertEqual(
             paso.btn_tiktok.GetLabel(),
@@ -473,14 +473,21 @@ class TestPrepararCuentas(unittest.TestCase):
         self.assertEqual(self.sesion,
                          {"youtube": False, "tiktok": False, "usuario": ""})
 
+    @staticmethod
+    def _rotulos_de_falta(final):
+        return [hijo.GetLabel() for hijo in final.panel.GetChildren()
+                if isinstance(hijo, wx.StaticText) and hijo.IsShown()]
+
     def test_p6_omitir_sin_sesion_lo_deja_sin_configurar(self):
         ventana, _paso = self._en_cuentas()
         self._click(ventana.btn_omitir)
         self.assertEqual(ventana.pasos[ventana._indice].id, "voz")
         final = self._al_final(ventana)
         lineas = final.txt_resumen.GetValue().splitlines()
-        self.assertEqual(lineas[0], "Falta:")
-        self.assertIn("Sin configurar: Cuentas.", lineas)
+        self.assertNotIn("Falta:", lineas)
+        self.assertIn("Sin configurar: Cuentas",
+                      self._rotulos_de_falta(final))
+        self.assertNotIn("Sin configurar: Cuentas", lineas)
         self.assertIn("Sin sesión iniciada en YouTube ni en TikTok.", lineas)
 
     def test_p6_omitir_con_sesion_no_lo_deja_sin_configurar(self):
@@ -494,7 +501,9 @@ class TestPrepararCuentas(unittest.TestCase):
                 self.assertNotIn("cuentas", ventana._omitidos)
                 final = self._al_final(ventana)
                 lineas = final.txt_resumen.GetValue().splitlines()
-                self.assertNotIn("Sin configurar: Cuentas.", lineas)
+                self.assertNotIn("Sin configurar: Cuentas", lineas)
+                self.assertNotIn("Sin configurar: Cuentas",
+                                 self._rotulos_de_falta(final))
 
     def test_p6_siguiente_cuenta_el_paso_como_visto(self):
         ventana, _paso = self._en_cuentas()
@@ -503,8 +512,10 @@ class TestPrepararCuentas(unittest.TestCase):
         self.assertEqual(ventana.pasos[ventana._indice].id, "cuentas")
         self._siguiente(ventana)
         final = self._al_final(ventana)
-        self.assertNotIn("Sin configurar: Cuentas.",
+        self.assertNotIn("Sin configurar: Cuentas",
                          final.txt_resumen.GetValue().splitlines())
+        self.assertNotIn("Sin configurar: Cuentas",
+                         self._rotulos_de_falta(final))
 
     def test_cerrar_asistente_mientras_espera_no_toca_controles_destruidos(
             self):
@@ -525,6 +536,51 @@ class TestPrepararCuentas(unittest.TestCase):
             HiloGuardado.creado.target()
         self.assertIsNone(paso.panel)
         anunciar.assert_not_called()
+
+    def test_p6_cada_cuenta_es_una_fila_con_el_estado_a_la_izquierda(self):
+        _ventana, paso = self._en_cuentas()
+        wx.Yield()
+        for etiqueta, boton in ((paso.lbl_youtube, paso.btn_youtube),
+                                (paso.lbl_tiktok, paso.btn_tiktok)):
+            with self.subTest(etiqueta=etiqueta.GetLabel()):
+                rect_etiqueta = etiqueta.GetScreenRect()
+                rect_boton = boton.GetScreenRect()
+                self.assertLess(rect_etiqueta.x, rect_boton.x)
+                self.assertLessEqual(
+                    rect_etiqueta.right, rect_boton.x)
+                self.assertGreaterEqual(
+                    rect_etiqueta.bottom, rect_boton.top + 1)
+                self.assertLessEqual(
+                    rect_etiqueta.top, rect_boton.bottom - 1)
+                self.assertGreaterEqual(rect_boton.width,
+                                        boton.GetBestSize().width)
+
+    def test_p6_nombre_de_cuenta_largo_se_parte_y_no_tapa_el_boton(self):
+        usuario = ("cuenta_con_un_nombre_muy_largo_para_probar_el_corte_del_"
+                   "estado_en_dos_renglones")
+        self.sesion.update(tiktok=True, usuario=usuario)
+        _ventana, paso = self._en_cuentas()
+        paso.refrescar()
+        wx.Yield()
+        texto = paso.lbl_tiktok.GetLabel()
+        self.assertIn("\n", texto)
+        self.assertEqual(
+            "".join(texto.split()),
+            "".join(
+                f"TikTok: sesión iniciada con la cuenta {usuario}.".split()))
+        rect_etiqueta = paso.lbl_tiktok.GetScreenRect()
+        rect_boton = paso.btn_tiktok.GetScreenRect()
+        self.assertLessEqual(rect_etiqueta.right, rect_boton.x)
+        self.assertGreaterEqual(rect_boton.width,
+                                paso.btn_tiktok.GetBestSize().width)
+        self.assertLessEqual(
+            rect_boton.right,
+            paso.panel.ClientToScreen(
+                (paso.panel.GetClientSize().width, 0)).x)
+        for linea in texto.splitlines():
+            self.assertLessEqual(
+                paso.lbl_tiktok.GetTextExtent(linea).width,
+                rect_etiqueta.width)
 
     def test_p7_resumen_dice_que_cuentas_tienen_sesion(self):
         casos = (

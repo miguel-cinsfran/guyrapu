@@ -22,8 +22,8 @@ DESCRIPCIONES = {
         "va en una tarjeta oscura semitransparente con esquinas redondeadas. "
         "La tarjeta lleva un círculo de color con la inicial de quien "
         "escribe. Su nombre va en ese mismo color y el mensaje en blanco. "
-        "Los Super Chats y los regalos se distinguen en dorado. Se ve "
-        "ordenado y moderno, y deja ver el vídeo detrás."),
+        "Los Super Chats y los regalos se distinguen en dorado. Deja ver "
+        "el vídeo detrás."),
     "subtitulos": (
         "Los mensajes van directamente sobre el vídeo, sin cajas. Van en "
         "letra blanca con un contorno oscuro, como los subtítulos de la "

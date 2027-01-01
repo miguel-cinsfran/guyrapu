@@ -405,7 +405,12 @@ class TestPasoDescripciones(BaseDescripciones):
         self._click(ventana.btn_omitir)
         final = hasta_paso(ventana, "final", self._click)
         self.assertIn(
-            "Sin configurar: Descripciones con IA.",
+            "Sin configurar: Descripciones con IA",
+            [" ".join(hijo.GetLabel().split())
+             for hijo in final.panel.GetChildren()
+             if isinstance(hijo, wx.StaticText) and hijo.IsShown()])
+        self.assertNotIn(
+            "Sin configurar: Descripciones con IA",
             final.txt_resumen.GetValue().splitlines())
         destruir(ventana)
 

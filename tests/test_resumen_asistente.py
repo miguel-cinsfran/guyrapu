@@ -22,6 +22,7 @@ TECLAS = {
 def _datos(**cambios):
     base = {
         "omitidos": (),
+        "omitidos_ids": (),
         "voz": "Voz de prueba",
         "velocidad": 50,
         "dice_nombre": True,
@@ -52,57 +53,98 @@ class TestResumenAsistente(unittest.TestCase):
     def test_p1_titulo_y_grupos_en_orden_con_renglon_en_blanco(self):
         sin_faltas = resumen.armar(_datos())
         self.assertEqual(sin_faltas.titulo, "Todo listo")
+        self.assertEqual(sin_faltas.faltas, ())
         self.assertNotIn("Falta:", sin_faltas.lineas)
+        self.assertNotIn("Para empezar:", sin_faltas.lineas)
         posiciones = [sin_faltas.lineas.index(nombre)
-                      for nombre in ("Para empezar:", "Elegido:")]
+                      for nombre in ("Teclas:", "Elegido:")]
         self.assertEqual(posiciones, sorted(posiciones))
         self.assertEqual(posiciones[0], 0)
         self.assertEqual(sin_faltas.lineas[posiciones[1]], "Elegido:")
         self.assertEqual(sin_faltas.lineas[posiciones[1] - 1], "")
-        self.assertEqual(sin_faltas.lineas[-1],
-                         "Se cambia en Preferencias, Voces, Lectura y Guy.")
+        self.assertEqual(
+            sin_faltas.lineas[-2],
+            "Se cambia en Preferencias, Voces, Lectura y Guy.")
 
         con_falta = resumen.armar(_datos(voz=""))
         self.assertEqual(con_falta.titulo, "Falta poco")
-        self.assertEqual(con_falta.lineas[0], "Falta:")
+        self.assertEqual(con_falta.faltas,
+                         (("Sin voz", "voz", "Voz"),))
+        self.assertNotIn("Falta:", con_falta.lineas)
         posiciones = [con_falta.lineas.index(nombre)
-                      for nombre in ("Falta:", "Para empezar:", "Elegido:")]
+                      for nombre in ("Teclas:", "Elegido:")]
         self.assertEqual(posiciones, sorted(posiciones))
         self.assertEqual(con_falta.lineas[posiciones[1] - 1], "")
-        self.assertEqual(con_falta.lineas[posiciones[2] - 1], "")
-        self.assertEqual(con_falta.lineas[-1],
-                         "Se cambia en Preferencias, Voces, Lectura y Guy.")
+        self.assertEqual(
+            con_falta.lineas[-2],
+            "Se cambia en Preferencias, Voces, Lectura y Guy.")
 
     def test_p1_sin_faltas_no_sale_el_grupo_vacio_de_al_terminar(self):
         resultado = resumen.armar(_datos())
         self.assertNotIn("Al terminar:", resultado.lineas)
 
     def test_p2_paso_omitido_y_voz_dicen_donde_se_resuelven(self):
-        omitido = resumen.armar(_datos(omitidos=("Voz", "Lectura")))
+        omitido = resumen.armar(_datos(
+            omitidos=("Voz", "Lectura"),
+            omitidos_ids=("voz", "lectura")))
         self.assertEqual(omitido.titulo, "Falta poco")
-        self.assertEqual(omitido.lineas[0], "Falta:")
-        self.assertIn("Sin configurar: Voz, Lectura.", omitido.lineas)
-        self.assertIn(
+        self.assertEqual(
+            omitido.faltas,
+            (("Sin configurar: Voz, Lectura", "voz", "Voz"),))
+        self.assertNotIn("Sin configurar: Voz, Lectura", omitido.lineas)
+        self.assertNotIn(
             "Se resuelve en Ayuda, Asistente de configuración inicial.",
             omitido.lineas)
         sin_voz = resumen.armar(_datos(voz=""))
-        self.assertIn(
+        self.assertEqual(sin_voz.faltas, (("Sin voz", "voz", "Voz"),))
+        self.assertNotIn(
             "No hay ninguna voz. Se resuelve en Preferencias, Voces.",
             sin_voz.lineas)
 
     def test_p2_sesion_solo_falta_al_transmitir_sin_youtube_ni_tiktok(self):
         transmite = resumen.armar(_datos(transmitir=True))
         self.assertEqual(transmite.titulo, "Falta poco")
-        self.assertIn(
+        self.assertEqual(
+            transmite.faltas,
+            (("Sin sesión iniciada", "cuentas", "Cuentas"),))
+        self.assertNotIn(
             "Sin sesión iniciada en YouTube ni en TikTok. Se resuelve en "
             "Preferencias, YouTube y TikTok.", transmite.lineas)
         no_transmite = resumen.armar(_datos(transmitir=False))
         self.assertEqual(no_transmite.titulo, "Todo listo")
+        self.assertEqual(no_transmite.faltas, ())
         self.assertNotIn("Falta:", no_transmite.lineas)
         una_sesion = resumen.armar(_datos(
             transmitir=True, hay_youtube=True))
         self.assertEqual(una_sesion.titulo, "Todo listo")
+        self.assertEqual(una_sesion.faltas, ())
         self.assertNotIn("Falta:", una_sesion.lineas)
+
+    def test_faltas_en_orden_sin_repetir_pasos_y_sin_fila_vacia(self):
+        resultado = resumen.armar(_datos(
+            voz="", transmitir=True,
+            omitidos=("Voz", "Cuentas", "Lectura"),
+            omitidos_ids=("voz", "cuentas", "lectura")))
+        self.assertEqual(resultado.faltas, (
+            ("Sin voz", "voz", "Voz"),
+            ("Sin sesión iniciada", "cuentas", "Cuentas"),
+            ("Sin configurar: Lectura", "lectura", "Lectura"),
+        ))
+        solo_voz = resumen.armar(_datos(
+            voz="", omitidos=("Voz",), omitidos_ids=("voz",)))
+        self.assertEqual(solo_voz.faltas, (("Sin voz", "voz", "Voz"),))
+        sin_omitir = resumen.armar(_datos(
+            omitidos=("Voz",), omitidos_ids=("voz",), transmitir=True))
+        self.assertEqual(sin_omitir.faltas, (
+            ("Sin sesión iniciada", "cuentas", "Cuentas"),
+            ("Sin configurar: Voz", "voz", "Voz"),
+        ))
+        con_voz = resumen.armar(_datos(
+            omitidos=("Voz", "Lectura"),
+            omitidos_ids=("voz", "lectura")))
+        self.assertEqual(con_voz.faltas, (
+            ("Sin configurar: Voz, Lectura", "voz", "Voz"),
+        ))
 
     def test_p3_una_tecla_por_renglon_con_las_fijas(self):
         resultado = resumen.armar(_datos())
@@ -143,6 +185,25 @@ class TestResumenAsistente(unittest.TestCase):
         self.assertIn(
             "En la ventana principal están también Música, Descargas y los "
             "comentarios de los vídeos.", resultado.lineas)
+        linea = resultado.lineas.index(
+            "En la ventana principal están también Música, Descargas y los "
+            "comentarios de los vídeos.")
+        self.assertEqual(resultado.lineas[linea - 1],
+                         "Se cambia en Preferencias, Voces, Lectura y Guy.")
+        self.assertEqual(linea, len(resultado.lineas) - 1)
+
+    def test_p7_teclas_en_lugar_de_para_empezar_y_sin_repetir_la_principal(
+            self):
+        resultado = resumen.armar(_datos())
+        self.assertIn("Teclas:", resultado.lineas)
+        self.assertNotIn("Para empezar:", resultado.lineas)
+        indice = resultado.lineas.index("Teclas:")
+        self.assertEqual(resultado.lineas[indice + 1],
+                         "F5: pausar o reanudar la lectura")
+        self.assertNotIn(
+            "En la ventana principal están también Música, Descargas y los "
+            "comentarios de los vídeos.",
+            resultado.lineas[:resultado.lineas.index("Elegido:")])
 
     def test_p5_grupo_al_terminar_con_su_nombre_sin_repetirlo_en_las_lineas(self):
         resultado = resumen.armar(_datos(

@@ -27,6 +27,7 @@ class VentanaPreparar(wx.Dialog):
         super().__init__(parent, title=_(preparar_pasos.TITULO_VENTANA),
                          name="VentanaPreparar")
         self._contexto = preparar_pasos.Contexto(self._main)
+        self._contexto.ir_a = self._ir_a
         self._clases = tuple(preparar_pasos.PASOS)
         avance = asistente_avance.leer(
             paths.config_ini(), [clase.id for clase in self._clases])
@@ -86,7 +87,7 @@ class VentanaPreparar(wx.Dialog):
         tema.boton_principal(self.btn_siguiente)
         pie = wx.BoxSizer(wx.VERTICAL)
         formulario.agregar_pie(
-            pie, [self.btn_atras, self.btn_siguiente, self.btn_omitir])
+            pie, [self.btn_atras, self.btn_siguiente], aparte=self.btn_omitir)
 
         self._derecha.SetSizer(preparar_paso.acomodar(
             vs, self._cuerpo, pie, preparar_pasos.MARGEN))
@@ -191,7 +192,6 @@ class VentanaPreparar(wx.Dialog):
         ultimo = indice == len(self.pasos) - 1
         self.btn_atras.Show(indice > 0)
         self.btn_omitir.Show(not ultimo)
-        self._acomodar_separacion_pie(ultimo)
         # Primero el foco: NVDA dice el nombre nuevo del botón que lo tiene.
         self._enfocar_paso()
         etiqueta = _("&Finalizar") if ultimo else _("&Siguiente")
@@ -205,14 +205,6 @@ class VentanaPreparar(wx.Dialog):
             panel.Scroll(0, 0)
         if anunciar_ahora:
             anunciar(self._texto_anuncio(paso, indice))
-
-    def _acomodar_separacion_pie(self, ultimo: bool) -> None:
-        fila = self.btn_siguiente.GetContainingSizer()
-        if fila is None:
-            return
-        elemento = fila.GetItem(self.btn_siguiente)
-        if elemento is not None:
-            elemento.SetBorder(0 if ultimo else formulario.ENTRE_BOTONES)
 
     def _enfocar_paso(self):
         if not self.pasos:
@@ -235,6 +227,12 @@ class VentanaPreparar(wx.Dialog):
             self._cerrar_con_aviso()
             return
         evento.Skip()
+
+    def _ir_a(self, paso_id):
+        indice = self._indice_de(paso_id)
+        if indice < 0:
+            return
+        self._mostrar_paso(indice, anunciar_ahora=True)
 
     def _al_atras(self, evento=None):
         if self._indice > 0:

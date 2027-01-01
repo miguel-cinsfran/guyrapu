@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """El resumen del último paso del Asistente de configuración inicial, sin wx.
 
-Recibe los datos ya leídos y devuelve el título y las líneas en orden: lo
-que falta, las teclas para empezar, lo que se hará al terminar, lo elegido y
-dónde se cambia.
+Recibe los datos ya leídos y devuelve el título, las faltas por filas y las
+líneas en orden: las teclas, lo que se hará al terminar, lo elegido y dónde
+se cambia.
 """
 
 from __future__ import annotations
@@ -15,12 +15,13 @@ from guyrapu.core.idioma import N_, _
 
 TITULO_LISTO = N_("Todo listo")
 TITULO_FALTA = N_("Falta poco")
-FALTA = N_("Falta:")
-PARA_EMPEZAR = N_("Para empezar:")
+GRUPO_TECLAS = N_("Teclas:")
 AL_TERMINAR = N_("Al terminar:")
 ELEGIDO = N_("Elegido:")
 
-SIN_CONFIGURAR = N_("Sin configurar: {pasos}.")
+SIN_VOZ_FILA = N_("Sin voz")
+SIN_SESION_FILA = N_("Sin sesión iniciada")
+SIN_CONFIGURAR = N_("Sin configurar: {pasos}")
 RESUELVE_PASOS = N_(
     "Se resuelve en Ayuda, Asistente de configuración inicial.")
 SIN_VOZ_FALTA = N_(
@@ -76,6 +77,7 @@ class Datos:
     """Lo que el paso final ya leyó de la configuración y del equipo."""
 
     omitidos: tuple[str, ...] = ()
+    omitidos_ids: tuple[str, ...] = ()
     voz: str = ""
     velocidad: object = ""
     dice_nombre: bool = False
@@ -100,27 +102,38 @@ class Datos:
 
 @dataclass(frozen=True)
 class Resumen:
-    """El título del paso y sus líneas, en el orden en que se muestran."""
+    """El título, las líneas y las filas de lo que falta del último paso."""
 
     titulo: str
     lineas: tuple[str, ...]
+    faltas: tuple[tuple[str, str, str], ...] = ()
 
 
 def _si_no(valor) -> str:
     return _("Sí") if valor else _("No")
 
 
-def _falta(datos: Datos) -> tuple[str, ...]:
-    lineas = []
-    if datos.omitidos:
-        lineas.append(_(SIN_CONFIGURAR).format(
-            pasos=", ".join(datos.omitidos)))
-        lineas.append(_(RESUELVE_PASOS))
+def _faltas(datos: Datos) -> tuple[tuple[str, str, str], ...]:
+    faltas = []
+    con_fila = set()
     if not str(datos.voz or "").strip():
-        lineas.append(_(SIN_VOZ_FALTA))
+        faltas.append((_(SIN_VOZ_FILA), "voz", _("Voz")))
+        con_fila.add("voz")
     if datos.transmitir and not (datos.hay_youtube or datos.hay_tiktok):
-        lineas.append(_(SIN_SESION_FALTA))
-    return tuple(lineas)
+        faltas.append((_(SIN_SESION_FILA), "cuentas", _("Cuentas")))
+        con_fila.add("cuentas")
+    ids = datos.omitidos_ids
+    restantes = [
+        (ids[indice] if indice < len(ids) else "", nombre)
+        for indice, nombre in enumerate(datos.omitidos)
+        if (ids[indice] if indice < len(ids) else "") not in con_fila
+    ]
+    if restantes:
+        pasos = ", ".join(nombre for _id, nombre in restantes)
+        primero_id, primero = restantes[0]
+        faltas.append((
+            _(SIN_CONFIGURAR).format(pasos=pasos), primero_id, primero))
+    return tuple(faltas)
 
 
 def _teclas(datos: Datos) -> tuple[str, ...]:
@@ -132,7 +145,6 @@ def _teclas(datos: Datos) -> tuple[str, ...]:
             continue
         lineas.append(_(PLANTILLA_TECLA).format(
             tecla=tecla, accion=_(etiqueta)))
-    lineas.append(_(MISMA_VENTANA))
     return tuple(lineas)
 
 
@@ -205,15 +217,14 @@ def _con_grupos(grupos) -> tuple[str, ...]:
 
 
 def armar(datos: Datos) -> Resumen:
-    """Devuelve el título y las líneas del resumen del último paso."""
-    falta = _falta(datos)
+    """Devuelve el título, las líneas y las faltas del último paso."""
+    faltas = _faltas(datos)
     cambio = _(CAMBIO_IA if datos.con_ia else CAMBIO)
     lineas = _con_grupos((
-        (FALTA, falta),
-        (PARA_EMPEZAR, _teclas(datos)),
+        (GRUPO_TECLAS, _teclas(datos)),
         (AL_TERMINAR, _al_terminar(datos)),
         (ELEGIDO, _elegido(datos)),
-        (None, (cambio,)),
+        (None, (cambio, _(MISMA_VENTANA))),
     ))
-    titulo = _(TITULO_FALTA if falta else TITULO_LISTO)
-    return Resumen(titulo=titulo, lineas=lineas)
+    titulo = _(TITULO_FALTA if faltas else TITULO_LISTO)
+    return Resumen(titulo=titulo, lineas=lineas, faltas=faltas)

@@ -207,15 +207,16 @@ def agregar_casillas(sizer, casillas):
     sizer.Add(grilla, 0, wx.EXPAND | wx.TOP, alto)
 
 
-def agregar_pie(contenido, botones):
-    """Botones abajo a la derecha, del mismo ancho y con el hueco común."""
+def agregar_pie(contenido, botones, aparte=None):
+    """Botones abajo a la derecha, de igual ancho, y uno aparte a la izquierda."""
     from guyrapu.ui import filas_ajuste
-    if botones:
-        panel = botones[0].GetParent()
+    todos = ([aparte] if aparte is not None else []) + list(botones)
+    if todos:
+        panel = todos[0].GetParent()
         if filas_ajuste.activa(panel):
             filas_ajuste.marcar_ajena(panel, contenido)
     ancho = max([ANCHO_MINIMO_BOTON]
-                + [boton.GetBestSize().GetWidth() for boton in botones])
+                + [boton.GetBestSize().GetWidth() for boton in todos])
     grupo = (tuple(botones), tuple(boton.GetLabel() for boton in botones))
     fila = wx.BoxSizer(wx.HORIZONTAL)
     for indice, boton in enumerate(botones):
@@ -223,7 +224,15 @@ def agregar_pie(contenido, botones):
         setattr(boton, "_grupo_ancho", grupo)
         derecha = ENTRE_BOTONES if indice < len(botones) - 1 else 0
         fila.Add(boton, 0, wx.RIGHT, derecha)
-    contenido.Add(fila, 0, wx.ALIGN_RIGHT | wx.TOP, ANTES_DEL_PIE)
+    if aparte is None:
+        contenido.Add(fila, 0, wx.ALIGN_RIGHT | wx.TOP, ANTES_DEL_PIE)
+        return
+    aparte.SetMinSize((ancho, -1))
+    exterior = wx.BoxSizer(wx.HORIZONTAL)
+    exterior.Add(aparte, 0)
+    exterior.AddStretchSpacer(1)
+    exterior.Add(fila, 0)
+    contenido.Add(exterior, 0, wx.EXPAND | wx.TOP, ANTES_DEL_PIE)
 
 
 def columnas(contenido, izquierda, derecha):

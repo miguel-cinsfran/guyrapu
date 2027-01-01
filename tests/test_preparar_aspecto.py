@@ -140,6 +140,28 @@ class TestPrepararAspecto(BasePreparar):
                     panel, estado, estado.grupos[0])
                 self.assertEqual(superficie.y, 0)
 
+    def test_p7_la_casilla_de_guy_dice_que_es_el_pajaro_en_los_dos_idiomas(
+            self):
+        esperados = {
+            "es": "&Mostrar a Guy, el pájaro",
+            "en": "Show &Guy, the bird",
+        }
+        for codigo, contexto in IDIOMAS:
+            with self.subTest(idioma=codigo), contexto():
+                self._presentes = ["claude_code"]
+                ventana = self._ventana()
+                try:
+                    indice = ventana._indice_de("aspecto")
+                    paso = self._mostrar(ventana, indice)
+                    self.assertEqual(
+                        paso.chk_guy_mostrar.GetLabel(), esperados[codigo])
+                    self.assertEqual(
+                        paso.chk_guy_mostrar.GetName(),
+                        "Mostrar a Guy, el pájaro" if codigo == "es"
+                        else "Show Guy, the bird")
+                finally:
+                    destruir(ventana)
+
     def test_la_casilla_de_permiso_de_ia_usa_el_texto_nuevo_en_los_dos_idiomas(
             self):
         casos = (

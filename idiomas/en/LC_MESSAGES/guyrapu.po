@@ -4137,22 +4137,6 @@ msgid "{n} MB"
 msgstr "{n} MB"
 
 #: guyrapu/core/voces_disponibles.py
-msgid "Nombre:"
-msgstr "Name:"
-
-#: guyrapu/core/voces_disponibles.py
-msgid "Motor de voz:"
-msgstr "Voice engine:"
-
-#: guyrapu/core/voces_disponibles.py
-msgid "Idioma:"
-msgstr "Language:"
-
-#: guyrapu/core/voces_disponibles.py
-msgid "Voces:"
-msgstr "Voices:"
-
-#: guyrapu/core/voces_disponibles.py
 msgid "Tamaño:"
 msgstr "Size:"
 
@@ -7574,13 +7558,13 @@ msgid ""
 "una tarjeta oscura semitransparente con esquinas redondeadas. La tarjeta "
 "lleva un círculo de color con la inicial de quien escribe. Su nombre va en "
 "ese mismo color y el mensaje en blanco. Los Super Chats y los regalos se "
-"distinguen en dorado. Se ve ordenado y moderno, y deja ver el vídeo detrás."
+"distinguen en dorado. Deja ver el vídeo detrás."
 msgstr ""
 "New messages enter from the lower edge and move up. Each one is on a dark "
 "semi-transparent card with rounded corners. The card has a colored circle "
 "with the initial of whoever writes. Their name is in that same color and "
-"the message in white. Super Chats and gifts stand out in gold. It looks "
-"tidy and modern, and lets the video show through."
+"the message in white. Super Chats and gifts stand out in gold. It lets the "
+"video show through."
 
 #: guyrapu/obs/disenos_chat.py
 msgid "Subtítulos"
@@ -7825,23 +7809,24 @@ msgid "Preparado para transmitir a {destino}"
 msgstr "Ready to broadcast to {destino}"
 
 #: guyrapu/obs/estado_panel.py guyrapu/obs/obs_captura_ia.py
-#: guyrapu/obs/obs_estado.py
+#: guyrapu/obs/obs_estado.py guyrapu/obs/obs_general.py
 #, python-brace-format
 msgid "Escena actual: {escena}"
 msgstr "Current scene: {escena}"
 
 #. Traductores: estado de la fuente de audio; se muestra tras su nombre.
 #: guyrapu/obs/estado_panel.py guyrapu/obs/obs_audio.py
-#: guyrapu/obs/obs_prevuelo.py
+#: guyrapu/obs/obs_general.py guyrapu/obs/obs_prevuelo.py
 msgid "silenciado"
 msgstr "muted"
 
 #. Traductores: estado de la fuente de audio; se muestra tras su nombre.
 #: guyrapu/obs/estado_panel.py guyrapu/obs/obs_audio.py
+#: guyrapu/obs/obs_general.py
 msgid "activado"
 msgstr "on"
 
-#: guyrapu/obs/estado_panel.py
+#: guyrapu/obs/estado_panel.py guyrapu/obs/obs_general.py
 #, python-brace-format
 msgid "Micrófono {nombre}: {estado}"
 msgstr "Microphone {nombre}: {estado}"
@@ -11615,6 +11600,7 @@ msgid "Mensaje original copiado"
 msgstr "Original message copied"
 
 #: guyrapu/ui/chat_acciones.py guyrapu/ui/gui_comentarios.py
+#: guyrapu/ui/obs_pagina_general.py
 msgid "Línea copiada"
 msgstr "Line copied"
 
@@ -12265,6 +12251,7 @@ msgid "&Seguir transmitiendo"
 msgstr "&Keep broadcasting"
 
 #: guyrapu/ui/confirmar_transmision.py guyrapu/ui/cortina_captura.py
+#: guyrapu/ui/gui_transmision.py
 msgid "Antes de transmitir"
 msgstr "Before broadcasting"
 
@@ -12413,7 +12400,7 @@ msgid "No hay descargas terminadas"
 msgstr "No finished downloads"
 
 #. Traductores: fila antes de buscar; «Buscar» es el botón de la búsqueda.
-#: guyrapu/ui/descargas_buscador.py
+#: guyrapu/ui/buscador_lista.py
 msgid ""
 "No hay resultados. Aquí aparecen los vídeos de YouTube que coinciden con tu"
 " búsqueda. Escribe un texto y usa Buscar."
@@ -12422,7 +12409,7 @@ msgstr ""
 "Type text and use Search."
 
 #. Traductores: fila mientras llegan los resultados de la búsqueda.
-#: guyrapu/ui/descargas_buscador.py
+#: guyrapu/ui/buscador_lista.py
 msgid ""
 "Buscando vídeos. Aquí aparecerán los resultados de YouTube. Espera a que "
 "termine la búsqueda."
@@ -12431,7 +12418,7 @@ msgstr ""
 "to finish."
 
 #. Traductores: fila sin resultados; {texto} es lo escrito en el campo.
-#: guyrapu/ui/descargas_buscador.py
+#: guyrapu/ui/buscador_lista.py
 #, python-brace-format
 msgid ""
 "No hay resultados para «{texto}». Aquí aparecen los vídeos de YouTube que "
@@ -12695,8 +12682,8 @@ msgstr "&Preset:"
 msgid "&Cambiar a modo Sencillo"
 msgstr "S&witch to Simple mode"
 
-#: guyrapu/ui/dialogo_ajustes_perfil.py guyrapu/ui/obs_ventana.py
-#: guyrapu/ui/preferencias_transmision.py
+#: guyrapu/obs/obs_general.py guyrapu/ui/dialogo_ajustes_perfil.py
+#: guyrapu/ui/obs_ventana.py guyrapu/ui/preferencias_transmision.py
 msgid "Transmisión"
 msgstr "Broadcast"
 
@@ -12724,7 +12711,8 @@ msgstr "Reconnect dela&y:"
 msgid "Re&intentos:"
 msgstr "Retr&ies:"
 
-#: guyrapu/ui/dialogo_ajustes_perfil.py guyrapu/ui/obs_ventana.py
+#: guyrapu/obs/obs_general.py guyrapu/ui/dialogo_ajustes_perfil.py
+#: guyrapu/ui/obs_ventana.py
 msgid "Grabación"
 msgstr "Recording"
 
@@ -13569,8 +13557,7 @@ msgstr "Disconnect the live stream to test without it."
 msgid "P&lataforma:"
 msgstr "Plat&form:"
 
-#: guyrapu/ui/ensayo_ventana.py guyrapu/ui/medio_cuadro.py
-#: guyrapu/ui/meta_cuadro.py
+#: guyrapu/ui/ensayo_ventana.py guyrapu/ui/meta_cuadro.py
 msgid "&Tipo:"
 msgstr "&Type:"
 
@@ -15318,12 +15305,12 @@ msgstr "Copy all (author: comment)"
 msgid "Responder…"
 msgstr "Reply…"
 
-#: guyrapu/ui/gui_comentarios.py
+#: guyrapu/capture/redaccion.py guyrapu/ui/gui_comentarios.py
 msgid "No hay comentarios para mostrar."
 msgstr "No comments to show."
 
 #. Traductores: motivo de Cargar listas sin sesión de YouTube.
-#: guyrapu/ui/gui_comentarios.py guyrapu/ui/gui_directo_youtube.py
+#: guyrapu/capture/redaccion.py guyrapu/ui/gui_directo_youtube.py
 msgid "Sin sesión de YouTube"
 msgstr "No YouTube session"
 
@@ -17509,7 +17496,8 @@ msgid_plural "El chat tiene {n} mensajes."
 msgstr[0] "The chat has {n} message."
 msgstr[1] "The chat has {n} messages."
 
-#: guyrapu/ui/lista_pura.py guyrapu/ui/usar_voz.py guyrapu/ui/voces_ventana.py
+#. Traductores: motivo de una orden que necesita una sola fila.
+#: guyrapu/ui/lista_pura.py
 msgid "Elige un solo elemento para esta acción"
 msgstr "Choose only one item for this action"
 
@@ -18532,19 +18520,19 @@ msgstr "Show &OBS"
 msgid "&Cerrar OBS"
 msgstr "&Close OBS"
 
-#: guyrapu/ui/obs_pagina_general.py
+#: guyrapu/ui/gui_transmision.py
 msgid "Probar e&quipo…"
 msgstr "Test the co&mputer…"
 
-#: guyrapu/ui/obs_pagina_general.py
+#: guyrapu/ui/gui_transmision.py
 msgid "Probar equipo…"
 msgstr "Test computer…"
 
-#: guyrapu/ui/obs_pagina_general.py
+#: guyrapu/ui/gui_transmision.py
 msgid "Probar co&nexión…"
 msgstr "Test the co&nnection…"
 
-#: guyrapu/ui/obs_pagina_general.py
+#: guyrapu/ui/gui_transmision.py
 msgid "Probar conexión…"
 msgstr "Test connection…"
 
@@ -18662,7 +18650,7 @@ msgstr "Settings saved in profile {nombre}."
 msgid "Panel de OBS"
 msgstr "OBS panel"
 
-#: guyrapu/ui/obs_ventana.py
+#: guyrapu/obs/obs_general.py guyrapu/ui/obs_ventana.py
 msgid "Escena"
 msgstr "Scene"
 
@@ -19388,7 +19376,7 @@ msgstr "On his own and when activated"
 msgid "Solo al activarlo"
 msgstr "Only when activated"
 
-#: guyrapu/ui/preferencias_guy.py guyrapu/ui/preparar_aspecto.py
+#: guyrapu/ui/preferencias_guy.py
 msgid "&Mostrar a Guy"
 msgstr "Show &Guy"
 
@@ -20269,6 +20257,10 @@ msgstr "You can change it anytime in Preferences."
 #: guyrapu/ui/preparar_aspecto.py
 msgid "T&ema de sonido:"
 msgstr "Sound th&eme:"
+
+#: guyrapu/ui/preparar_aspecto.py
+msgid "&Mostrar a Guy, el pájaro"
+msgstr "Show &Guy, the bird"
 
 #: guyrapu/ui/preparar_aspecto.py
 msgid "G&uy suena por su cuenta de vez en cuando"
@@ -21815,6 +21807,16 @@ msgstr "The OBS configuration already has the WebSocket server enabled."
 msgid "Para empezar, pega el enlace de un directo en la ventana principal."
 msgstr "To get started, paste the link to a live stream in the main window."
 
+#: guyrapu/ui/preparar_final.py
+#, python-brace-format
+msgid "Ir a {paso}"
+msgstr "Go to {paso}"
+
+#: guyrapu/ui/preparar_final.py
+#, python-brace-format
+msgid "Ir a {paso}, {falta}"
+msgstr "Go to {paso}, {falta}"
+
 #: guyrapu/core/resumen_asistente.py
 msgid "sin voz"
 msgstr "no voice"
@@ -21984,7 +21986,7 @@ msgstr ""
 msgid "No se encontró la voz recomendada en la lista de paquetes de voces."
 msgstr "The recommended voice was not found in the list of voice packages."
 
-#: guyrapu/ui/preparar_voz.py
+#: guyrapu/core/resumen_asistente.py guyrapu/ui/preparar_voz.py
 msgid "Voz"
 msgstr "Voice"
 
@@ -22606,8 +22608,8 @@ msgstr "&Initial setup wizard…"
 
 #: guyrapu/core/resumen_asistente.py
 #, python-brace-format
-msgid "Sin configurar: {pasos}."
-msgstr "Not configured: {pasos}."
+msgid "Sin configurar: {pasos}"
+msgstr "Not configured: {pasos}"
 
 #: guyrapu/core/resumen_asistente.py
 msgid "Se resuelve en Ayuda, Asistente de configuración inicial."
@@ -22665,12 +22667,8 @@ msgid "Falta poco"
 msgstr "Almost ready"
 
 #: guyrapu/core/resumen_asistente.py
-msgid "Falta:"
-msgstr "Missing:"
-
-#: guyrapu/core/resumen_asistente.py
-msgid "Para empezar:"
-msgstr "To get started:"
+msgid "Teclas:"
+msgstr "Keys:"
 
 #: guyrapu/core/resumen_asistente.py
 msgid "Al terminar:"
@@ -22679,6 +22677,14 @@ msgstr "When you finish:"
 #: guyrapu/core/resumen_asistente.py
 msgid "Elegido:"
 msgstr "Chosen:"
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Sin voz"
+msgstr "No voice"
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Sin sesión iniciada"
+msgstr "Not signed in"
 
 #: guyrapu/ui/preparar_lectura.py
 msgid "Omitir &emojis en la lista y al leer"
@@ -22752,7 +22758,7 @@ msgstr "Volume"
 msgid "Salida y atajos"
 msgstr "Output and shortcuts"
 
-#: guyrapu/ui/preparar_cuentas.py
+#: guyrapu/core/resumen_asistente.py guyrapu/ui/preparar_cuentas.py
 msgid "Cuentas"
 msgstr "Accounts"
 
@@ -23155,7 +23161,8 @@ msgstr ""
 msgid "Agregar micrófono"
 msgstr "Add microphone"
 
-#: guyrapu/obs/obs_microfono_nuevo.py
+#: guyrapu/obs/obs_general.py guyrapu/obs/obs_microfono_nuevo.py
+#: guyrapu/ui/obs_franja.py
 msgid "Micrófono"
 msgstr "Microphone"
 
@@ -23514,7 +23521,7 @@ msgstr ""
 "No notifications. Guyrapu's notifications since it was opened appear here, "
 "so you can read them again."
 
-#: guyrapu/ui/avisos_ventana.py
+#: guyrapu/ui/avisos_ventana.py guyrapu/ui/obs_pagina_general.py
 msgid "&Copiar"
 msgstr "&Copy"
 

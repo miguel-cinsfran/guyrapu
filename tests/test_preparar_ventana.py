@@ -511,22 +511,46 @@ class TestPrepararVentana(unittest.TestCase):
         final = ventana.pasos[6]
         resumen = final.txt_resumen
         wx.Yield()
-        lineas = resumen.GetValue().splitlines()
-        esperado = len(lineas) * resumen.GetCharHeight() + 16
-        self.assertEqual(resumen.GetMinSize().height,
-                         resumen.GetSize().height)
-        self.assertLessEqual(resumen.GetSize().height, esperado)
+        renglon = resumen.GetCharHeight()
+        completo = resumen.GetSize().height
+        self.assertEqual(resumen.GetMinSize().height, completo)
+        self.assertEqual((completo - 16) % renglon, 0)
         self.assertLess(rect_visible(resumen).GetBottom(),
                         final.panel.GetClientSize().height)
-        if resumen.GetSize().height < esperado:
-            self.assertTrue(_tiene_barra(resumen))
 
         ventana.SetClientSize((760, 360))
         wx.Yield()
-        self.assertLess(resumen.GetSize().height, esperado)
+        menor = resumen.GetSize().height
+        self.assertLess(menor, completo)
+        self.assertEqual((menor - 16) % renglon, 0)
         self.assertLessEqual(rect_visible(resumen).GetBottom(),
                              final.panel.GetClientSize().height)
         self.assertTrue(_tiene_barra(resumen))
+
+    def test_p5_omitir_a_la_izquierda_y_siguiente_en_el_mismo_lugar(self):
+        ventana = self._ventana()
+        wx.Yield()
+        rect_siguiente = ventana.btn_siguiente.GetScreenRect()
+        self.assertLess(ventana.btn_omitir.GetScreenRect().x,
+                        ventana.btn_siguiente.GetScreenRect().x)
+        self.assertEqual(ventana.btn_omitir.GetScreenRect().x,
+                         ventana.lbl_frase.GetScreenRect().x)
+        self.assertEqual(rect_siguiente.right,
+                         ventana.lbl_frase.GetScreenRect().right)
+        self._siguiente(ventana)
+        self._siguiente(ventana)
+        self.assertEqual(
+            ventana.pasos[ventana._indice].id, "voz")
+        wx.Yield()
+        self.assertEqual(ventana.btn_siguiente.GetScreenRect(),
+                         rect_siguiente)
+        self.assertEqual(ventana.btn_omitir.GetScreenRect().x,
+                         ventana.lbl_frase.GetScreenRect().x)
+        self._hasta(ventana, "final")
+        wx.Yield()
+        self.assertEqual(ventana.btn_siguiente.GetScreenRect(),
+                         rect_siguiente)
+        self.assertEqual(ventana.btn_siguiente.GetLabel(), "&Finalizar")
 
     def test_p3_el_boton_iniciar_termina_en_el_borde_derecho(self):
         ventana = self._ventana()
@@ -1536,11 +1560,12 @@ class TestPrepararVentana(unittest.TestCase):
         final = ventana.pasos[ventana._indice]
         self.assertEqual(final.id, "final")
         lineas = final.txt_resumen.GetValue().splitlines()
-        self.assertEqual(lineas[0], "Falta:")
-        self.assertIn("Sin configurar: Voz.", lineas)
-        self.assertIn(
-            "Se resuelve en Ayuda, Asistente de configuración inicial.",
-            lineas)
+        self.assertNotIn("Falta:", lineas)
+        self.assertNotIn("Sin voz", lineas)
+        self.assertEqual(
+            [hijo.GetLabel() for hijo in final.panel.GetChildren()
+             if isinstance(hijo, wx.StaticText) and hijo.IsShown()],
+            ["Sin voz"])
         self.assertEqual(final.titulo, "Falta poco")
         self.assertIn("Falta poco", ventana.GetTitle())
         self.assertIn("Falta poco", self.anunciar.call_args.args[0])
@@ -1558,6 +1583,10 @@ class TestPrepararVentana(unittest.TestCase):
         final = ventana.pasos[ventana._indice]
         self.assertEqual(final.id, "final")
         self.assertNotIn("Sin configurar", final.txt_resumen.GetValue())
+        self.assertFalse([
+            hijo for hijo in final.panel.GetChildren()
+            if isinstance(hijo, wx.StaticText) and hijo.IsShown()
+            and hijo.GetLabel().startswith("Sin configurar")])
 
     def test_finalizar_olvida_el_paso_guardado(self):
         ventana = self._ventana()
@@ -1624,10 +1653,20 @@ class TestPrepararVentana(unittest.TestCase):
         self.assertEqual(final.titulo, "Falta poco")
         self.assertIn("Falta poco", ventana.GetTitle())
         lineas = final.txt_resumen.GetValue().splitlines()
-        self.assertEqual(lineas[0], "Falta:")
-        self.assertIn(
-            "Sin sesión iniciada en YouTube ni en TikTok. Se resuelve en "
-            "Preferencias, YouTube y TikTok.", lineas)
+        self.assertNotIn("Falta:", lineas)
+        self.assertFalse(
+            [linea for linea in lineas
+             if "Sin sesión iniciada en YouTube ni en TikTok. Se resuelve en"
+             in linea])
+        self.assertEqual(
+            [hijo.GetLabel() for hijo in final.panel.GetChildren()
+             if isinstance(hijo, wx.StaticText) and hijo.IsShown()],
+            ["Sin sesión iniciada"])
+        botones = [hijo for hijo in final.panel.GetChildren()
+                   if isinstance(hijo, wx.Button) and hijo.IsShown()]
+        self.assertEqual(
+            [boton.GetName() for boton in botones],
+            ["Ir a Cuentas, sin sesión iniciada"])
 
     def test_p5_atajos_globales_en_lectura_solo_al_transmitir(self):
         self._preparar_config(camino="paso")
