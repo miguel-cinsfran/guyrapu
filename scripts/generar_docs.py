@@ -64,6 +64,7 @@ _ESTILO = """<style>
     --acento: #45c9b6; --borde: #2f393c; --codigo-fondo: #1c2427;
   }
 }
+html { background: var(--fondo); }
 html { -webkit-text-size-adjust: 100%; }
 body {
   font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -74,8 +75,13 @@ body {
 h1, h2, h3 { line-height: 1.25; margin-top: 2.2rem; }
 h1 { font-size: 1.9rem; color: var(--acento); border-bottom: 2px solid var(--borde); padding-bottom: .4rem; }
 h2 { font-size: 1.4rem; border-bottom: 1px solid var(--borde); padding-bottom: .3rem; }
-h3 { font-size: 1.15rem; color: var(--tenue); }
+h3 { font-size: 1.25rem; color: var(--acento); }
+h4 {
+  font-size: 1.05rem; color: var(--texto);
+  margin-top: 1.5rem; margin-bottom: .4rem;
+}
 a { color: var(--acento); }
+summary { color: var(--acento); font-weight: 600; cursor: pointer; }
 code {
   background: var(--codigo-fondo); padding: .12em .35em;
   border-radius: 4px; font-size: .9em;
@@ -98,6 +104,8 @@ hr { border: none; border-top: 1px solid var(--borde); margin: 2rem 0; }
 
 _ESQUEMA = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 _HREF = re.compile(r'href="([^"]*)"')
+_H2 = re.compile(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', re.DOTALL)
+_ETIQUETA_INDICE = {"es": "Contenido", "en": "Contents"}
 
 
 def documentos_sueltos():
@@ -139,6 +147,27 @@ def _reescribir_enlaces(html: str) -> str:
     return _HREF.sub(cambiar, html)
 
 
+def _indice_del_manual(html_texto: str, idioma: str) -> str:
+    """Índice desplegable con un enlace por cada h2, antes del primero."""
+    etiqueta = _ETIQUETA_INDICE.get(idioma, _ETIQUETA_INDICE["es"])
+    h2 = _H2.findall(html_texto)
+    if not h2:
+        return html_texto
+    elementos = []
+    for ancla, contenido in h2:
+        texto = re.sub(r"<[^>]*>", "", contenido)
+        texto = re.sub(r"\s+", " ", texto).strip()
+        elementos.append(f'<li><a href="#{ancla}">{texto}</a></li>')
+    indice = (
+        f'<details><summary>{etiqueta}</summary>'
+        f'<nav aria-label="{etiqueta}"><ul>\n'
+        + "\n".join(elementos)
+        + "\n</ul></nav></details>\n"
+    )
+    posicion = html_texto.find("<h2")
+    return html_texto[:posicion] + indice + html_texto[posicion:]
+
+
 def _convertir(md: Path, salida: Path, titulo: str, header: Path,
                idioma: str = "es") -> bool:
     if not md.exists():
@@ -157,8 +186,10 @@ def _convertir(md: Path, salida: Path, titulo: str, header: Path,
     except subprocess.CalledProcessError as exc:
         print(f"  [FALLO] {md.name}: {exc.stderr.strip()}")
         return False
-    html = salida.read_text(encoding="utf-8")
-    salida.write_text(_reescribir_enlaces(html), encoding="utf-8")
+    html = _reescribir_enlaces(salida.read_text(encoding="utf-8"))
+    if md.stem == "MANUAL":
+        html = _indice_del_manual(html, idioma)
+    salida.write_text(html, encoding="utf-8")
     print(f"  [ok] {md.name}  ->  {salida.name}")
     return True
 

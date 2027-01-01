@@ -10729,20 +10729,6 @@ msgstr ""
 msgid "No se pudo completar el inicio de sesión con Restream. Vuelve a intentarlo."
 msgstr "Could not complete the sign-in to Restream. Try again."
 
-#: guyrapu/restream/oauth.py
-#, python-brace-format
-msgid "{app} ya tiene acceso a tu cuenta de Restream. Puedes cerrar esta pestaña."
-msgstr "{app} now has access to your Restream account. You can close this tab."
-
-#: guyrapu/restream/oauth.py
-#, python-brace-format
-msgid ""
-"No se completó el inicio de sesión en Restream. Puedes cerrar esta pestaña "
-"y volver a intentarlo desde {app}."
-msgstr ""
-"The Restream sign-in was not completed. You can close this tab and try "
-"again from {app}."
-
 #: guyrapu/restream/perfiles.py
 msgid "horizontal y vertical a la vez"
 msgstr "horizontal and vertical at the same time"
@@ -23767,4 +23753,22 @@ msgid "Hace un directo privado en YouTube, que nadie ve, para medir la conexión
 msgstr ""
 "Runs a private live stream on YouTube, which nobody sees, to measure the "
 "connection."
+
+#: guyrapu/restream/oauth.py
+msgid "Cuenta de Restream conectada"
+msgstr "Restream account connected"
+
+#: guyrapu/restream/oauth.py
+#, python-brace-format
+msgid "Ya puedes cerrar esta pestaña y volver a {app}."
+msgstr "You can close this tab now and return to {app}."
+
+#: guyrapu/restream/oauth.py
+msgid "No se completó el inicio de sesión"
+msgstr "The sign-in was not completed"
+
+#: guyrapu/restream/oauth.py
+#, python-brace-format
+msgid "Cierra esta pestaña y vuelve a iniciar sesión en Restream desde {app}."
+msgstr "Close this tab and sign in to Restream again from {app}."
 

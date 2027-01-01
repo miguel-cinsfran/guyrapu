@@ -344,6 +344,9 @@ def pagina_overlay() -> Path:
     return carpeta_instalacion() / "web" / "chat.html"
 
 
+def imagen_guyrapu() -> Path:
+    return carpeta_instalacion() / "web" / "guyrapu.png"
+
 def config_predeterminada_ini() -> Path:
     return carpeta_instalacion() / "config.predeterminado.ini"
 

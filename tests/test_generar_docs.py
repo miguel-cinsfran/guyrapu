@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas de las referencias y conversiones de la documentación."""
 
+import re
 import subprocess
 import tempfile
 import unittest
@@ -126,6 +127,96 @@ class ManualDelPaqueteTest(unittest.TestCase):
         self.assertIn("User manual", pagina)
         self.assertNotIn("docs/pt/MANUAL.html", pagina)
         self.assertIn("Los enlaces valen desde la raíz del paquete", pagina)
+
+
+class EstiloTest(unittest.TestCase):
+
+    def test_p1_el_html_tiene_fondo_de_borde_a_borde(self):
+        self.assertIn("html { background: var(--fondo);",
+                      generar_docs._ESTILO)
+        raiz = Path(__file__).resolve().parent.parent
+        rutas = [destino for _, destino, _, _ in generar_docs.documentos()]
+        rutas.append(raiz / "docs" / "manual-paquete.html")
+        for ruta in rutas:
+            with self.subTest(documento=ruta.name):
+                self.assertIn("html { background: var(--fondo);",
+                              ruta.read_text(encoding="utf-8"))
+
+    def test_p2_los_subtitulos_de_novedades_no_pesan_mas_que_su_titulo(self):
+        estilo = generar_docs._ESTILO
+        self.assertRegex(
+            estilo, r"h3\s*\{[^}]*font-size:\s*1\.25rem[^}]*"
+                    r"color:\s*var\(--acento\)")
+        self.assertRegex(
+            estilo, r"h4\s*\{[^}]*font-size:\s*1\.05rem[^}]*"
+                    r"color:\s*var\(--texto\)[^}]*margin-top:\s*1\.5rem"
+                    r"[^}]*margin-bottom:\s*\.4rem")
+        self.assertRegex(estilo, r"summary\s*\{[^}]*color:\s*var\(--acento\)")
+
+
+class IndiceTest(unittest.TestCase):
+
+    def test_p3_el_manual_lleva_indice_abrible_y_novedades_no(self):
+        with tempfile.TemporaryDirectory() as temporal:
+            raiz = Path(temporal)
+            for nombre, cuerpo in (
+                    ("MANUAL", '<h2 id="uno">Uno</h2>\n<h2 id="dos">Dos</h2>'),
+                    ("CHANGELOG", '<h2 id="uno">Uno</h2>\n<h2 id="dos">Dos</h2>')):
+                markdown = raiz / f"{nombre}.md"
+                markdown.write_text("# Documento", encoding="utf-8")
+                (raiz / f"{nombre}.html").write_text(cuerpo, encoding="utf-8")
+
+            def simular_pandoc(*argumentos, **_kwargs):
+                comando = argumentos[0]
+                salida = Path(comando[3])
+                modelo = (raiz / "modelo.html").read_text(encoding="utf-8")
+                salida.write_text(modelo, encoding="utf-8")
+
+            (raiz / "modelo.html").write_text(
+                '<h2 id="uno">Uno</h2>\n<h2 id="dos">Dos</h2>',
+                encoding="utf-8")
+            with patch.object(generar_docs.subprocess, "run",
+                              side_effect=simular_pandoc):
+                self.assertTrue(generar_docs._convertir(
+                    raiz / "MANUAL.md", raiz / "manual.html", "Manual",
+                    raiz / "estilo.html", "es"))
+            manual = (raiz / "manual.html").read_text(encoding="utf-8")
+            self.assertIn(
+                '<details><summary>Contenido</summary><nav aria-label="Contenido">'
+                '<ul>', manual)
+            self.assertNotIn("<details open", manual)
+            self.assertLess(manual.index("<details>"),
+                            manual.index("<h2 id=\"uno\">"))
+
+            (raiz / "modelo.html").write_text(
+                '<h2 id="uno">Uno</h2>', encoding="utf-8")
+            with patch.object(generar_docs.subprocess, "run",
+                              side_effect=simular_pandoc):
+                self.assertTrue(generar_docs._convertir(
+                    raiz / "CHANGELOG.md", raiz / "novedades.html", "Novedades",
+                    raiz / "estilo.html", "es"))
+            self.assertNotIn("<details", (raiz / "novedades.html").read_text(
+                encoding="utf-8"))
+
+        raiz = Path(__file__).resolve().parent.parent
+        for idioma, etiqueta in (("es", "Contenido"), ("en", "Contents")):
+            manual = (raiz / "docs" / idioma / "MANUAL.html").read_text(
+                encoding="utf-8")
+            inicio = manual.index("<details>")
+            bloque = manual[inicio:manual.index("</details>", inicio)]
+            enlaces = re.findall(r'<a href="#([^"]+)">', bloque)
+            h2 = re.findall(r'<h2 id="([^"]+)"', manual)
+            with self.subTest(idioma=idioma):
+                self.assertIn(
+                    f'<details><summary>{etiqueta}</summary>'
+                    f'<nav aria-label="{etiqueta}"><ul>', bloque)
+                self.assertEqual(len(h2), len(enlaces))
+                self.assertEqual(h2, enlaces)
+                for ancla in enlaces:
+                    self.assertIn(f'id="{ancla}"', manual)
+            novedades = (raiz / "docs" / idioma / "CHANGELOG.html").read_text(
+                encoding="utf-8")
+            self.assertNotIn("<details", novedades)
 
 
 class VersionEnDocumentosTest(unittest.TestCase):

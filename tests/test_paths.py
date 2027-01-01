@@ -88,6 +88,7 @@ RUTAS_DE_INSTALACION = [
     ("carpeta_vlc_empaquetada", "vlc"),
     ("carpeta_voces", "voces"),
     ("carpeta_interna", "_internal"),
+    ("imagen_guyrapu", os.path.join("web", "guyrapu.png")),
 ]
 
 TODAS_LAS_FUNCIONES = (

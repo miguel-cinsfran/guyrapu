@@ -10,7 +10,6 @@ registro ni en el texto de un error.
 
 from __future__ import annotations
 
-import html
 import http.server
 import logging
 import secrets
@@ -18,7 +17,7 @@ import threading
 import time
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from guyrapu.core import red_httpx
+from guyrapu.core import pagina_navegador, red_httpx
 from guyrapu.core.config import APP_NAME
 from guyrapu.core.idioma import _, idioma_actual
 from guyrapu.restream import sesion
@@ -82,22 +81,16 @@ def url_autorizacion(redirect_uri, state, client_id=CLIENT_ID):
 
 
 def _pagina(exito):
-    """Página corta que el navegador muestra al volver de Restream."""
+    """Página que el navegador muestra al volver de Restream."""
     if exito:
-        texto = _("{app} ya tiene acceso a tu cuenta de Restream. "
-                  "Puedes cerrar esta pestaña.").format(app=APP_NAME)
+        titulo = _("Cuenta de Restream conectada")
+        texto = _("Ya puedes cerrar esta pestaña y volver a {app}.").format(
+            app=APP_NAME)
     else:
-        texto = _("No se completó el inicio de sesión en Restream. Puedes "
-                  "cerrar esta pestaña y volver a intentarlo desde "
-                  "{app}.").format(app=APP_NAME)
-    idioma = html.escape(idioma_actual() or "")
-    return (
-        "<!DOCTYPE html>\n"
-        f'<html lang="{idioma}">\n'
-        f'<head><meta charset="utf-8"><title>{APP_NAME}</title></head>\n'
-        f"<body><p>{html.escape(texto)}</p></body>\n"
-        "</html>\n"
-    ).encode("utf-8")
+        titulo = _("No se completó el inicio de sesión")
+        texto = _("Cierra esta pestaña y vuelve a iniciar sesión en Restream "
+                  "desde {app}.").format(app=APP_NAME)
+    return pagina_navegador.pagina(titulo, texto, idioma_actual() or "")
 
 
 class _Manejador(http.server.BaseHTTPRequestHandler):

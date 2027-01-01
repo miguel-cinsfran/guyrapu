@@ -10,6 +10,7 @@ import socket
 import threading
 import time
 import unittest
+from unittest import mock
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
@@ -133,6 +134,31 @@ class TestAutorizacion(unittest.TestCase):
         self.assertNotIn("scope", consulta)
 
 
+class TestPagina(unittest.TestCase):
+
+    def test_p4_pagina_buena_y_mala_tienen_titulo_en_h1_sin_pedir_nada(self):
+        casos = (
+            (True, "Cuenta de Restream conectada",
+             "Ya puedes cerrar esta pestaña y volver a Guyrapu."),
+            (False, "No se completó el inicio de sesión",
+             "Cierra esta pestaña y vuelve a iniciar sesión en Restream "
+             "desde Guyrapu."),
+        )
+        for exito, titulo, texto in casos:
+            with self.subTest(exito=exito):
+                html = oauth._pagina(exito).decode("utf-8")
+                self.assertIn(f"<h1>{titulo}</h1>", html)
+                self.assertIn(texto, html)
+                self.assertNotIn("http", html)
+
+    def test_la_pagina_lleva_el_idioma_de_la_aplicacion(self):
+        for idioma in ("es", "en"):
+            with self.subTest(idioma=idioma), mock.patch.object(
+                    oauth, "idioma_actual", return_value=idioma):
+                self.assertIn(f'<html lang="{idioma}">',
+                              oauth._pagina(True).decode("utf-8"))
+
+
 class TestServidorLocal(unittest.TestCase):
 
     def test_p2_p3_p4_vuelta_buena_devuelve_codigo_y_pagina(self):
@@ -148,7 +174,9 @@ class TestServidorLocal(unittest.TestCase):
         self.assertTrue(redirect_uri.endswith(oauth.RUTA_VUELTA))
         self.assertTrue(_hasta(lambda: len(salida) == 1))
         self.assertEqual(salida[0][0], 200)
-        self.assertIn("Guyrapu ya tiene acceso", salida[0][1])
+        self.assertIn("Cuenta de Restream conectada", salida[0][1])
+        self.assertIn("Ya puedes cerrar esta pestaña y volver a Guyrapu.",
+                      salida[0][1])
         self.assertTrue(visto["state"])
 
     def test_p3_ruta_equivocada_responde_404_y_sigue_esperando(self):
@@ -190,6 +218,8 @@ class TestServidorLocal(unittest.TestCase):
         self.assertTrue(_hasta(lambda: len(salida) == 1))
         self.assertEqual(salida[0][0], 200)
         self.assertIn("No se completó el inicio de sesión", salida[0][1])
+        self.assertIn("Cierra esta pestaña y vuelve a iniciar sesión en Restream",
+                      salida[0][1])
 
     def test_p4_plazo_vencido_y_el_servidor_se_cierra(self):
         puerto = {}

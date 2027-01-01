@@ -184,6 +184,7 @@
       --acento: #45c9b6; --borde: #2f393c; --codigo-fondo: #1c2427;
     }
   }
+  html { background: var(--fondo); }
   html { -webkit-text-size-adjust: 100%; }
   body {
     font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -194,8 +195,13 @@
   h1, h2, h3 { line-height: 1.25; margin-top: 2.2rem; }
   h1 { font-size: 1.9rem; color: var(--acento); border-bottom: 2px solid var(--borde); padding-bottom: .4rem; }
   h2 { font-size: 1.4rem; border-bottom: 1px solid var(--borde); padding-bottom: .3rem; }
-  h3 { font-size: 1.15rem; color: var(--tenue); }
+  h3 { font-size: 1.25rem; color: var(--acento); }
+  h4 {
+    font-size: 1.05rem; color: var(--texto);
+    margin-top: 1.5rem; margin-bottom: .4rem;
+  }
   a { color: var(--acento); }
+  summary { color: var(--acento); font-weight: 600; cursor: pointer; }
   code {
     background: var(--codigo-fondo); padding: .12em .35em;
     border-radius: 4px; font-size: .9em;
@@ -229,6 +235,33 @@ people who are blind or have low vision and stream, and it is tested
 with NVDA.</p>
 <p>Version 3.0.0 beta 11 · Windows 10 and 11 · <a
 href="CHANGELOG.html">News</a></p>
+<details><summary>Contents</summary><nav aria-label="Contents"><ul>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#initial-setup-wizard">Initial setup wizard</a></li>
+<li><a href="#the-main-window">The main window</a></li>
+<li><a href="#recent-notifications">Recent notifications</a></li>
+<li><a href="#basics">Basics</a></li>
+<li><a href="#the-chat">The chat</a></li>
+<li><a href="#voices-and-sounds">Voices and sounds</a></li>
+<li><a href="#player">Player</a></li>
+<li><a href="#music">Music</a></li>
+<li><a href="#going-live">Going live</a></li>
+<li><a href="#obs-panel">OBS panel</a></li>
+<li><a href="#restream">Restream</a></li>
+<li><a href="#camera-framing">Camera framing</a></li>
+<li><a href="#interaction">Interaction</a></li>
+<li><a href="#downloads-and-history">Downloads and history</a></li>
+<li><a href="#spoken-status">Spoken status</a></li>
+<li><a href="#asking-the-ai">Asking the AI</a></li>
+<li><a href="#ai-apps">AI apps</a></li>
+<li><a href="#google-session">Google session</a></li>
+<li><a href="#tiktok-session">TikTok session</a></li>
+<li><a href="#preferences">Preferences</a></li>
+<li><a href="#keyboard-shortcuts">Keyboard shortcuts</a></li>
+<li><a href="#updating">Updating</a></li>
+<li><a href="#common-problems">Common problems</a></li>
+<li><a href="#license">License</a></li>
+</ul></nav></details>
 <h2 id="installation">Installation</h2>
 <p>Guyrapu opens from a folder, without installing anything or asking
 for administrator permissions. It reads the chat of live streams and
