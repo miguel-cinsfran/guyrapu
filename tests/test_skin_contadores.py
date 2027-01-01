@@ -58,11 +58,43 @@ class TestContadoresComoLosDemasCampos(unittest.TestCase):
             with self.subTest(control=control.GetName()):
                 self.assertEqual(rect_visible(control).height, alto)
 
-    def test_las_dos_flechas_se_ven(self):
+    def _imagen(self):
         captura_ventana.pintar_completo(
             self.dialogo, (self.dialogo, *_descendientes(self.dialogo)))
         ancho, alto, rgb = captura_ventana._dibujar_ventana_a_rgb(self.dialogo)
-        imagen = wx.Image(ancho, alto, bytes(rgb))
+        return wx.Image(ancho, alto, bytes(rgb))
+
+    def _en_imagen(self, control):
+        """El rectángulo visible del control dentro de la captura."""
+        rect = rect_visible(control)
+        origen = _ventana_rect(self.dialogo.GetHandle())
+        esquina = self.panel.ClientToScreen(rect.GetTopLeft())
+        return wx.Rect(esquina.x - origen.left, esquina.y - origen.top,
+                       rect.width, rect.height)
+
+    def _medio_del_numero(self, imagen, control):
+        """A qué altura del control queda el medio de lo escrito."""
+        rect = self._en_imagen(control)
+        filas = [fila for fila in range(6, rect.height - 6)
+                 if _hay_color(
+                     imagen, wx.Rect(rect.x + 10, rect.y + fila, 24, 1),
+                     _T.text, tolerancia=60)]
+        self.assertTrue(filas, "no se ve el número")
+        return (filas[0] + filas[-1]) / 2
+
+    def test_el_numero_decimal_queda_a_la_altura_del_entero(self):
+        imagen = self._imagen()
+        self.assertAlmostEqual(
+            self._medio_del_numero(imagen, self.decimal),
+            self._medio_del_numero(imagen, self.contador), delta=.5)
+
+    def test_el_decimal_no_deja_ver_el_fondo_de_la_ventana(self):
+        rect = self._en_imagen(self.decimal)
+        rect.Deflate(8, 4)
+        self.assertFalse(_hay_color(self._imagen(), rect, _T.bg, tolerancia=4))
+
+    def test_las_dos_flechas_se_ven(self):
+        imagen = self._imagen()
         origen = _ventana_rect(self.dialogo.GetHandle())
         botones = {"contador": self.contador}
         botones["decimal"] = next(

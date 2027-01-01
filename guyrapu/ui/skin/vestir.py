@@ -18,7 +18,7 @@ PIEZAS = (
     ((wx.ComboBox,), campos.medir_combo_escritura,
      campos.dibujar_combo_escritura),
     ((wx.Choice,), campos.medir_desplegable, campos.dibujar_desplegable),
-    ((wx.SpinCtrlDouble,), contadores.medir_doble, contadores.dibujar_nada),
+    ((wx.SpinCtrlDouble,), contadores.medir_doble, contadores.dibujar_doble),
     ((wx.SpinCtrl,), contadores.medir_contador, contadores.dibujar_contador),
     ((wx.SpinButton,), contadores.medir_nada, contadores.dibujar_flechas),
     ((wx.TextCtrl,), campos.medir_campo, campos.dibujar_nada),

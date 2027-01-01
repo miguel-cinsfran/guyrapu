@@ -49,6 +49,17 @@ def _send_message(w):
     return user32.SendMessageW(w.GetHandle(), 0x46A, 0, None)
 
 
+def _bajada_del_numero(w, alto) -> int:
+    """Cuánto se baja la línea de texto para que el número se vea centrado.
+
+    La letra reserva abajo el espacio de los trazos que bajan, y un número no
+    los tiene: se compensa la mitad de ese espacio.
+    """
+    linea = w.GetCharHeight()
+    deseo = max(0, (linea - w.GetFont().GetPixelSize().height) // 2)
+    return min(max(0, 2 * deseo - 1), max(0, alto - linea))
+
+
 def _centrar_edicion(w, handle) -> int:
     """Baja el texto lo justo sin cambiar el alto del campo ni su borde bajo."""
     user32 = _user32()
@@ -63,12 +74,7 @@ def _centrar_edicion(w, handle) -> int:
         raise OSError("GetWindowRect del contador devolvió falso")
     alto = rect_control.bottom - rect_control.top
     ancho = rect_edicion.right - rect_edicion.left
-    linea = w.GetCharHeight()
-    # La letra reserva abajo el espacio de los trazos que bajan; para que el
-    # número quede centrado a la vista se compensa la mitad de ese espacio.
-    deseo = max(0, (linea - w.GetFont().GetPixelSize().height) // 2)
-    desplazamiento = min(
-        max(0, 2 * deseo - 1), max(0, alto - linea))
+    desplazamiento = _bajada_del_numero(w, alto)
     parent = user32.GetParent(handle)
     if not parent:
         raise OSError("el campo del contador no tiene ventana madre")
@@ -175,6 +181,25 @@ def medir_contador(w) -> None:
         lienzo.fallo(w, "el contador", exc)
 
 
+def _centrar_numero(w, campo) -> None:
+    """Baja el campo de texto y lo estira hasta tocar las flechas."""
+    if not lienzo.sigue(campo):
+        return
+    alto = w.GetClientSize().height
+    # Medido el 31/12/2026: escribe un píxel más abajo que el de un entero.
+    arriba = max(0, _bajada_del_numero(campo, alto) - 1)
+    flechas = next(hijo for hijo in w.GetChildren()
+                   if isinstance(hijo, wx.SpinButton))
+    izquierda = campo.GetPosition().x
+    campo.SetSize(izquierda, arriba,
+                  flechas.GetPosition().x - izquierda, alto - arriba)
+
+
+def _al_estirar_numero(w, evento) -> None:
+    evento.Skip()
+    wx.CallAfter(_centrar_numero, w, evento.GetEventObject())
+
+
 def medir_doble(w) -> None:
     """Prepara un wx.SpinCtrlDouble y el campo de texto de adentro."""
     try:
@@ -192,6 +217,9 @@ def medir_doble(w) -> None:
                 hijo.SetWindowStyleFlag(
                     (hijo.GetWindowStyleFlag() & ~wx.BORDER_MASK)
                     | wx.BORDER_NONE)
+                # wx lo lleva arriba cada vez que acomoda el contador.
+                hijo.Bind(wx.EVT_SIZE,
+                          lambda evento: _al_estirar_numero(w, evento))
     except Exception as exc:
         lienzo.fallo(w, "el contador decimal", exc)
 
@@ -235,6 +263,24 @@ def dibujar_contador(w) -> None:
     """Dibuja las flechas del contador y vuelve a recortar su campo."""
     dibujar_flechas(w)
     _recortar_despues(w)
+
+
+def _zona_de_hijos(w):
+    zona = wx.Region()
+    for hijo in w.GetChildren():
+        zona.Union(hijo.GetRect())
+    return zona
+
+
+def _pintar_fondo(dc, _gc, _tamano) -> None:
+    dc.SetBackground(wx.Brush(_T.field))
+    dc.Clear()
+
+
+def dibujar_doble(w) -> None:
+    """Pinta lo que el campo y las flechas dejan a la vista del contador."""
+    # El color de fondo de un wx.SpinCtrlDouble va a su campo, no a él.
+    lienzo.lienzo(w, _pintar_fondo, hueco=lambda: _zona_de_hijos(w))
 
 
 def medir_nada(w) -> None:
