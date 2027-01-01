@@ -266,7 +266,7 @@ class TestListaConLaPieza(unittest.TestCase):
         items = self._menu_todas().GetMenuItems()
         self.assertEqual(
             [item.GetItemLabel() for item in items],
-            ["&Reproducir\tEnter", "&Agregar a la lista",
+            ["&Reproducir\tEnter", "&Agregar a la lista", "",
              "Agregar &todas a la lista"])
 
     def test_intro_con_la_lista_vacia_no_reproduce(self):

@@ -76,27 +76,28 @@ def _agregar_accion(menu, accion, activo, ejecutar, motivo_extra="") -> None:
     _agregar_item(menu, accion, activo, ejecutar, etiqueta)
 
 
-def _partir_suprimir(acciones):
-    antes = [accion for accion in acciones if accion.tecla != "suprimir"]
-    despues = [accion for accion in acciones if accion.tecla == "suprimir"]
-    return antes, despues
+def _grupos(acciones):
+    """Lo de la fila con Intro primero, lo de la lista entera y Eliminar."""
+    borrar = [accion for accion in acciones if accion.tecla == "suprimir"]
+    resto = [accion for accion in acciones if accion.tecla != "suprimir"]
+    de_la_fila = sorted(
+        (accion for accion in resto if accion.necesita_elemento),
+        key=lambda accion: accion.tecla != "intro")
+    de_la_lista = [accion for accion in resto if not accion.necesita_elemento]
+    return [grupo for grupo in (de_la_fila, de_la_lista, borrar) if grupo]
 
 
 def construir_menu(acciones, estados, ejecutar, motivos=None):
     """El menú contextual de la lista, con sus submenús, estados y motivos."""
     motivos = motivos or {}
     menu = wx.Menu()
-    antes, despues = _partir_suprimir(acciones)
-    for accion in antes:
-        _agregar_accion(
-            menu, accion, estados[accion.clave], ejecutar,
-            motivos.get(accion.clave, ""))
-    if antes and despues:
-        menu.AppendSeparator()
-    for accion in despues:
-        _agregar_accion(
-            menu, accion, estados[accion.clave], ejecutar,
-            motivos.get(accion.clave, ""))
+    for grupo in _grupos(acciones):
+        if menu.GetMenuItemCount():
+            menu.AppendSeparator()
+        for accion in grupo:
+            _agregar_accion(
+                menu, accion, estados[accion.clave], ejecutar,
+                motivos.get(accion.clave, ""))
     return menu
 
 

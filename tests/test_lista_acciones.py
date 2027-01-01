@@ -569,9 +569,10 @@ class PruebaConListaCtrl(unittest.TestCase):
         self.addCleanup(menu.Destroy)
         self.assertEqual(
             [item.GetItemLabel() for item in menu.GetMenuItems()],
-            ["&Renombrar\tF2", "&Nuevo"])
+            ["&Renombrar\tF2", "", "&Nuevo"])
         self.assertEqual(
-            [item.IsEnabled() for item in menu.GetMenuItems()],
+            [item.IsEnabled() for item in menu.GetMenuItems()
+             if not item.IsSeparator()],
             [True, True])
 
     def test_abrir_mas_abre_en_el_borde_de_abajo_y_deja_el_foco(self):

@@ -177,10 +177,10 @@ class TestAcciones(BaseVentana):
         try:
             self.assertEqual(
                 [item.GetItemLabel() for item in menu.GetMenuItems()],
-                ["A&gregar", "&Editar\tEnter", "Cambiar n&ombre\tF2",
+                ["&Editar\tEnter", "Cambiar n&ombre\tF2",
                  "&Duplicar\tCtrl+D", "Escuc&har", "Pro&bar",
-                 "Establecer como &predeterminado…", "Expo&rtar",
-                 "&Importar", "", "E&liminar\tDel"])
+                 "Establecer como &predeterminado…", "", "A&gregar",
+                 "Expo&rtar", "&Importar", "", "E&liminar\tDel"])
         finally:
             menu.Destroy()
 

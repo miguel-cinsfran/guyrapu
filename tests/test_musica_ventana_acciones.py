@@ -326,7 +326,7 @@ class TestMenusReales(unittest.TestCase):
         items = self._items(self.ventana._colecciones)
         self.assertEqual(
             [item.GetItemLabel() for item in items],
-            ["&Reproducir\tEnter", "A&gregar a la cola\tCtrl+Enter",
+            ["&Reproducir\tEnter", "A&gregar a la cola\tCtrl+Enter", "",
              "&Nueva lista…"])
         self.assertTrue(all(item.IsEnabled() for item in items))
 

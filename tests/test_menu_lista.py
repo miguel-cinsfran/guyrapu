@@ -114,6 +114,22 @@ class PruebaConstruirMenu(unittest.TestCase):
         self.assertTrue(items[-2].IsSeparator())
         self.assertEqual(items[-1].GetItemLabel(), "&Eliminar\tDel")
 
+    def test_lo_de_la_fila_va_antes_que_lo_de_la_lista_entera(self):
+        acciones = (
+            _accion("agregar", necesita_elemento=False),
+            _accion("duplicar"),
+            _accion("editar", tecla="intro"),
+            _accion("eliminar", tecla="suprimir"),
+            _accion("importar", necesita_elemento=False))
+        items = self._menu(
+            acciones, {accion.clave: True for accion in acciones}
+        ).GetMenuItems()
+        self.assertEqual(
+            ["Editar", "Duplicar", "---", "Agregar", "Importar", "---",
+             "Eliminar"],
+            ["---" if item.IsSeparator() else item.GetItemLabelText()
+             for item in items])
+
     def test_p4_si_solo_esta_suprimir_no_pone_separador(self):
         items = self._menu(
             (_accion("eliminar", "suprimir"),), {"eliminar": True}

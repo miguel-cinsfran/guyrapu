@@ -631,7 +631,7 @@ class TestMenuComandos(BaseVentana):
         etiquetas = [item.GetItemLabel() for item in items]
         self.assertNotIn("&Duplicar\tCtrl+D", etiquetas)
         self.assertNotIn("E&liminar\tDel", etiquetas)
-        self.assertFalse(any(item.IsSeparator() for item in items))
+        self.assertFalse(items[-1].IsSeparator())
         self.assertIn("&Editar\tEnter", etiquetas)
 
     def test_p5_el_menu_de_un_comando_de_fabrica_dice_el_motivo_corto(self):

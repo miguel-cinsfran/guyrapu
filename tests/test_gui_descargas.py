@@ -2432,7 +2432,9 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
                 mock.patch.object(pagina._acciones,
                                   "abrir_en_navegador") as navegador:
             etiquetas = self._menu_disparado(pagina)
-        self.assertEqual(len(etiquetas), len(menu_items))
+        self.assertEqual(
+            len(etiquetas),
+            sum(not item.IsSeparator() for item in menu_items))
         agregar.assert_called_once_with(
             ["https://www.youtube.com/watch?v=v",
              "https://www.youtube.com/playlist?list=L"], titulo=None)
