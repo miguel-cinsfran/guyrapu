@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "90_asistente_perfiles_base.png",
   "tamano": [
-    644,
-    306
+    456,
+    505
   ],
   "cliente": [
-    628,
-    267
+    440,
+    466
   ],
   "tamano_minimo": [
-    628,
+    440,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        644,
-        306
+        456,
+        505
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        628,
-        267
+        440,
+        466
       ],
       "visible": true,
       "habilitado": true,
@@ -86,8 +86,8 @@
       "rect": [
         34,
         31,
-        560,
-        73
+        372,
+        96
       ],
       "visible": true,
       "habilitado": true,
@@ -113,8 +113,8 @@
       "etiqueta": "Transmitir en horizontal (YouTube)",
       "rect": [
         24,
-        123,
-        286,
+        190,
+        392,
         30
       ],
       "visible": true,
@@ -140,9 +140,9 @@
       "nombre": "Transmitir en vertical (TikTok)",
       "etiqueta": "Transmitir en vertical (TikTok)",
       "rect": [
-        318,
-        123,
-        286,
+        24,
+        232,
+        392,
         30
       ],
       "visible": true,
@@ -169,8 +169,8 @@
       "etiqueta": "Grabar",
       "rect": [
         24,
-        161,
-        286,
+        274,
+        392,
         30
       ],
       "visible": true,
@@ -196,9 +196,9 @@
       "nombre": "Probar cada perfil con el equipo",
       "etiqueta": "Probar cada perfil con el equipo",
       "rect": [
-        318,
-        161,
-        286,
+        24,
+        360,
+        392,
         30
       ],
       "visible": true,
@@ -220,12 +220,68 @@
     {
       "id": -31987,
       "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "Perfiles que se crean",
+      "etiqueta": "Perfiles que se crean",
+      "rect": [
+        24,
+        162,
+        392,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#0B6E63",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 700
+      },
+      "texto_px": [
+        159,
+        23
+      ]
+    },
+    {
+      "id": -31986,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "Prueba",
+      "etiqueta": "Prueba",
+      "rect": [
+        24,
+        332,
+        392,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#0B6E63",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 700
+      },
+      "texto_px": [
+        53,
+        23
+      ]
+    },
+    {
+      "id": -31985,
+      "padre": -31993,
       "clase": "wxButton",
       "nombre": "Preparar",
       "etiqueta": "Preparar",
       "rect": [
-        404,
-        207,
+        216,
+        406,
         96,
         36
       ],
@@ -252,8 +308,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        508,
-        207,
+        320,
+        406,
         96,
         36
       ],

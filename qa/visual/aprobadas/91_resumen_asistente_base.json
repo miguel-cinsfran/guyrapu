@@ -5,12 +5,12 @@
   "pagina": null,
   "png": "91_resumen_asistente_base.png",
   "tamano": [
-    456,
-    341
+    616,
+    422
   ],
   "cliente": [
-    440,
-    302
+    600,
+    383
   ],
   "tamano_minimo": [
     440,
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        456,
-        341
+        616,
+        422
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        440,
-        302
+        600,
+        383
       ],
       "visible": true,
       "habilitado": true,
@@ -86,8 +86,8 @@
       "rect": [
         34,
         31,
-        372,
-        188
+        532,
+        269
       ],
       "visible": true,
       "habilitado": true,
@@ -112,8 +112,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        320,
-        242,
+        480,
+        323,
         96,
         36
       ],

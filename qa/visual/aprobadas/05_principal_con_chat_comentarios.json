@@ -85,9 +85,9 @@
       "etiqueta": "Enlace o ID:",
       "rect": [
         256,
-        62,
-        62,
-        16
+        58,
+        85,
+        24
       ],
       "visible": true,
       "habilitado": true,
@@ -95,14 +95,14 @@
       "fg": "#51625F",
       "bg": "#F0F0F0",
       "fuente": {
-        "cara": "Segoe UI",
-        "puntos": 9,
-        "px": 12,
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
         "peso": 400
       },
       "texto_px": [
-        61,
-        15
+        84,
+        23
       ]
     },
     {
@@ -112,9 +112,9 @@
       "nombre": "Enlace del directo o vídeo (hay una conexión activa)",
       "etiqueta": "",
       "rect": [
-        336,
+        359,
         59,
-        426,
+        403,
         22
       ],
       "visible": true,
@@ -670,11 +670,11 @@
       "padre": -31848,
       "clase": "wxButton",
       "nombre": "RecargarComentarios",
-      "etiqueta": "Recargar comentarios (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)",
+      "etiqueta": "Recargar (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)",
       "rect": [
-        268,
-        206,
-        185,
+        623,
+        162,
+        91,
         36
       ],
       "visible": true,
@@ -689,7 +689,7 @@
         "peso": 700
       },
       "texto_px": [
-        157,
+        63,
         21
       ]
     },
@@ -701,7 +701,7 @@
       "etiqueta": "Comentarios:",
       "rect": [
         268,
-        250,
+        206,
         95,
         24
       ],
@@ -729,9 +729,9 @@
       "etiqueta": "",
       "rect": [
         272,
-        286,
+        242,
         452,
-        258
+        302
       ],
       "visible": true,
       "habilitado": true,
@@ -782,7 +782,7 @@
       "padre": -31848,
       "clase": "wxButton",
       "nombre": "ComentarVideo",
-      "etiqueta": "Comentar en el vídeo (conéctate a un vídeo para poder comentar)",
+      "etiqueta": "Comentar en el vídeo (inicia sesión en Preferencias, categoría YouTube, para comentar)",
       "rect": [
         385,
         564,
@@ -866,7 +866,7 @@
       "padre": -31839,
       "clase": "wxTextCtrl",
       "nombre": "Información del vídeo",
-      "etiqueta": "",
+      "etiqueta": "No hay información. Aquí aparecen el canal, las vistas y la descripción del vídeo. Conecta un vídeo o un directo para verlos.",
       "rect": [
         278,
         201,
@@ -885,8 +885,8 @@
         "peso": 400
       },
       "texto_px": [
-        0,
-        0
+        860,
+        23
       ]
     },
     {
@@ -988,8 +988,8 @@
       "visible": true,
       "habilitado": true,
       "enfocable": true,
-      "fg": "#FFFFFF",
-      "bg": "#0B6E63",
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
         "puntos": 11,
@@ -1997,7 +1997,7 @@
       "habilitado": true,
       "enfocable": false,
       "fg": "#51625F",
-      "bg": "#F0F0F0",
+      "bg": "#F1F5F5",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
         "puntos": 11,

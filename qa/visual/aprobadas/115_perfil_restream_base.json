@@ -6,11 +6,11 @@
   "png": "115_perfil_restream_base.png",
   "tamano": [
     456,
-    475
+    483
   ],
   "cliente": [
     440,
-    436
+    444
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        475
+        483
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        436
+        444
       ],
       "visible": true,
       "habilitado": true,
@@ -197,7 +197,7 @@
       "etiqueta": "Destinos",
       "rect": [
         24,
-        184,
+        192,
         392,
         24
       ],
@@ -225,7 +225,7 @@
       "etiqueta": "TikTok: uno",
       "rect": [
         24,
-        212,
+        220,
         192,
         30
       ],
@@ -253,7 +253,7 @@
       "etiqueta": "YouTube: dos",
       "rect": [
         224,
-        212,
+        220,
         192,
         30
       ],
@@ -281,7 +281,7 @@
       "etiqueta": "YouTube, el canal de tu sesión de Google",
       "rect": [
         24,
-        254,
+        262,
         392,
         30
       ],
@@ -309,7 +309,7 @@
       "etiqueta": "Chat que lee Guyrapu:",
       "rect": [
         24,
-        296,
+        304,
         156,
         24
       ],
@@ -337,7 +337,7 @@
       "etiqueta": "",
       "rect": [
         24,
-        324,
+        332,
         392,
         36
       ],
@@ -365,7 +365,7 @@
       "etiqueta": "Guardar",
       "rect": [
         216,
-        376,
+        384,
         96,
         36
       ],
@@ -393,7 +393,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         320,
-        376,
+        384,
         96,
         36
       ],

@@ -6,11 +6,11 @@
   "png": "38_musica_base.png",
   "tamano": [
     960,
-    700
+    720
   ],
   "cliente": [
     944,
-    661
+    681
   ],
   "tamano_minimo": [
     860,
@@ -31,7 +31,7 @@
         0,
         0,
         960,
-        700
+        720
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         944,
-        661
+        681
       ],
       "visible": true,
       "habilitado": true,
@@ -85,9 +85,9 @@
       "etiqueta": "",
       "rect": [
         28,
-        48,
+        60,
         212,
-        269
+        218
       ],
       "visible": true,
       "habilitado": true,
@@ -283,7 +283,7 @@
         256,
         92,
         660,
-        225
+        186
       ],
       "visible": true,
       "habilitado": true,
@@ -308,8 +308,8 @@
       "nombre": "Ocultar cola",
       "etiqueta": "Ocultar cola",
       "rect": [
-        24,
-        333,
+        805,
+        294,
         115,
         36
       ],
@@ -337,9 +337,9 @@
       "etiqueta": "",
       "rect": [
         28,
-        385,
+        346,
         888,
-        112
+        171
       ],
       "visible": true,
       "habilitado": true,
@@ -421,7 +421,7 @@
       "etiqueta": "Abrir enlace…",
       "rect": [
         24,
-        525,
+        545,
         126,
         36
       ],
@@ -449,7 +449,7 @@
       "etiqueta": "Nueva lista…",
       "rect": [
         158,
-        525,
+        545,
         120,
         36
       ],
@@ -477,7 +477,7 @@
       "etiqueta": "Más acciones",
       "rect": [
         286,
-        525,
+        545,
         140,
         36
       ],
@@ -505,7 +505,7 @@
       "etiqueta": "Cerrar",
       "rect": [
         845,
-        525,
+        545,
         75,
         36
       ],
@@ -533,7 +533,7 @@
       "etiqueta": "",
       "rect": [
         0,
-        573,
+        593,
         944,
         88
       ],
@@ -561,7 +561,7 @@
       "etiqueta": "Segunda canción",
       "rect": [
         80,
-        590,
+        610,
         294,
         28
       ],
@@ -589,7 +589,7 @@
       "etiqueta": "0:00 de 3:07",
       "rect": [
         80,
-        622,
+        642,
         294,
         21
       ],
@@ -617,7 +617,7 @@
       "etiqueta": "Orden aleatorio: desactivado",
       "rect": [
         374,
-        599,
+        619,
         36,
         36
       ],
@@ -645,7 +645,7 @@
       "etiqueta": "Canción anterior",
       "rect": [
         418,
-        597,
+        617,
         40,
         40
       ],
@@ -673,7 +673,7 @@
       "etiqueta": "Reproducir o pausar",
       "rect": [
         466,
-        593,
+        613,
         48,
         48
       ],
@@ -701,7 +701,7 @@
       "etiqueta": "Siguiente canción",
       "rect": [
         522,
-        597,
+        617,
         40,
         40
       ],
@@ -729,7 +729,7 @@
       "etiqueta": "Repetir: no",
       "rect": [
         570,
-        599,
+        619,
         36,
         36
       ],
@@ -757,7 +757,7 @@
       "etiqueta": "BandaVolumen",
       "rect": [
         622,
-        602,
+        622,
         132,
         30
       ],
@@ -785,7 +785,7 @@
       "etiqueta": "",
       "rect": [
         650,
-        602,
+        622,
         104,
         30
       ],
@@ -813,7 +813,7 @@
       "etiqueta": "Colecciones:",
       "rect": [
         24,
-        12,
+        18,
         91,
         24
       ],
@@ -886,6 +886,34 @@
       },
       "texto_px": [
         77,
+        23
+      ]
+    },
+    {
+      "id": -31961,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Cola de reproducción:",
+      "rect": [
+        24,
+        300,
+        156,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        155,
         23
       ]
     }

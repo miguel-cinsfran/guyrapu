@@ -6,11 +6,11 @@
   "png": "92_prueba_equipo_base.png",
   "tamano": [
     596,
-    291
+    374
   ],
   "cliente": [
     580,
-    252
+    335
   ],
   "tamano_minimo": [
     580,
@@ -31,7 +31,7 @@
         0,
         0,
         596,
-        291
+        374
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         580,
-        252
+        335
       ],
       "visible": true,
       "habilitado": true,
@@ -87,7 +87,7 @@
         34,
         31,
         512,
-        96
+        151
       ],
       "visible": true,
       "habilitado": true,
@@ -109,11 +109,11 @@
       "id": -31991,
       "padre": -31993,
       "clase": "wxCheckBox",
-      "nombre": "Incluir el lienzo vertical, para transmitir en horizontal y vertical a la vez",
+      "nombre": "Incluir el lienzo vertical, para transmitir en horizontal y vertical a la vez. Si lo incluyes, se graban los dos lienzos y se borran las dos grabaciones.",
       "etiqueta": "Incluir el lienzo vertical, para transmitir en horizontal y vertical a la vez",
       "rect": [
         24,
-        146,
+        201,
         532,
         30
       ],
@@ -136,12 +136,40 @@
     {
       "id": -31990,
       "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Si lo incluyes, se graban los dos lienzos y se borran las dos grabaciones.",
+      "rect": [
+        24,
+        235,
+        532,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#51625F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        509,
+        23
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31993,
       "clase": "wxButton",
       "nombre": "Iniciar",
       "etiqueta": "Iniciar",
       "rect": [
         356,
-        192,
+        275,
         96,
         36
       ],
@@ -169,7 +197,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         460,
-        192,
+        275,
         96,
         36
       ],

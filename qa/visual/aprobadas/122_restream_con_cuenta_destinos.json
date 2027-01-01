@@ -6,11 +6,11 @@
   "png": "122_restream_con_cuenta_destinos.png",
   "tamano": [
     640,
-    671
+    702
   ],
   "cliente": [
     624,
-    632
+    663
   ],
   "tamano_minimo": [
     -1,
@@ -31,7 +31,7 @@
         0,
         0,
         640,
-        671
+        702
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         624,
-        632
+        663
       ],
       "visible": true,
       "habilitado": true,
@@ -80,14 +80,98 @@
     {
       "id": -31992,
       "padre": -31993,
+      "clase": "wxPanel",
+      "nombre": "BandaRestream",
+      "etiqueta": "",
+      "rect": [
+        0,
+        0,
+        624,
+        77
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#0A3634",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31991,
+      "padre": -31992,
+      "clase": "wxStaticText",
+      "nombre": "Cuenta de Restream conectada",
+      "etiqueta": "Cuenta de Restream conectada",
+      "rect": [
+        80,
+        12,
+        520,
+        28
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#EAF5F3",
+      "bg": "#0A3634",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 15,
+        "px": 20,
+        "peso": 700
+      },
+      "texto_px": [
+        292,
+        28
+      ]
+    },
+    {
+      "id": -31990,
+      "padre": -31992,
+      "clase": "wxStaticText",
+      "nombre": "3 destinos, 2 activos. 3 perfiles.",
+      "etiqueta": "3 destinos, 2 activos. 3 perfiles.",
+      "rect": [
+        80,
+        44,
+        520,
+        21
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#9CC5BF",
+      "bg": "#0A3634",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        220,
+        23
+      ]
+    },
+    {
+      "id": -31989,
+      "padre": -31993,
       "clase": "wxNotebook",
       "nombre": "PestanasRestream",
       "etiqueta": "",
       "rect": [
         20,
-        20,
+        97,
         584,
-        532
+        486
       ],
       "visible": true,
       "habilitado": true,
@@ -106,16 +190,16 @@
       ]
     },
     {
-      "id": -31991,
-      "padre": -31992,
+      "id": -31988,
+      "padre": -31989,
       "clase": "wxPanel",
       "nombre": "PaginaPerfilesRestream",
       "etiqueta": "PaginaPerfilesRestream",
       "rect": [
         24,
-        66,
+        143,
         576,
-        482
+        436
       ],
       "visible": false,
       "habilitado": true,
@@ -134,16 +218,16 @@
       ]
     },
     {
-      "id": -31990,
-      "padre": -31991,
+      "id": -31987,
+      "padre": -31988,
       "clase": "wxListBox",
       "nombre": "Perfiles",
       "etiqueta": "",
       "rect": [
         28,
-        78,
+        155,
         568,
-        402
+        354
       ],
       "visible": false,
       "habilitado": true,
@@ -162,22 +246,22 @@
       ]
     },
     {
-      "id": -31989,
-      "padre": -31991,
+      "id": -31986,
+      "padre": -31988,
       "clase": "wxButton",
-      "nombre": "Nuevo perfil",
+      "nombre": "Nuevo perfil…",
       "etiqueta": "Nuevo perfil…",
       "rect": [
         24,
-        502,
+        525,
         127,
         36
       ],
       "visible": false,
       "habilitado": true,
       "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
         "puntos": 11,
@@ -190,15 +274,15 @@
       ]
     },
     {
-      "id": -31988,
-      "padre": -31991,
+      "id": -31985,
+      "padre": -31988,
       "clase": "wxButton",
       "nombre": "Editar…",
       "etiqueta": "Editar…",
       "rect": [
         159,
-        502,
-        82,
+        525,
+        96,
         36
       ],
       "visible": false,
@@ -218,15 +302,15 @@
       ]
     },
     {
-      "id": -31987,
-      "padre": -31991,
+      "id": -31984,
+      "padre": -31988,
       "clase": "wxButton",
-      "nombre": "Cambiar nombre…",
-      "etiqueta": "Cambiar nombre…",
+      "nombre": "Más acciones",
+      "etiqueta": "Más acciones",
       "rect": [
-        249,
-        502,
-        157,
+        263,
+        525,
+        140,
         36
       ],
       "visible": false,
@@ -241,48 +325,20 @@
         "peso": 700
       },
       "texto_px": [
-        130,
+        97,
         21
       ]
     },
     {
-      "id": -31986,
-      "padre": -31991,
-      "clase": "wxButton",
-      "nombre": "Duplicar",
-      "etiqueta": "Duplicar",
-      "rect": [
-        414,
-        502,
-        87,
-        36
-      ],
-      "visible": false,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 11,
-        "px": 15,
-        "peso": 700
-      },
-      "texto_px": [
-        60,
-        21
-      ]
-    },
-    {
-      "id": -31985,
-      "padre": -31991,
+      "id": -31981,
+      "padre": -31988,
       "clase": "wxButton",
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        509,
-        502,
-        87,
+        427,
+        525,
+        96,
         36
       ],
       "visible": false,
@@ -302,16 +358,16 @@
       ]
     },
     {
-      "id": -31984,
-      "padre": -31992,
+      "id": -31980,
+      "padre": -31989,
       "clase": "wxPanel",
       "nombre": "PaginaDestinosRestream",
       "etiqueta": "PaginaDestinosRestream",
       "rect": [
         24,
-        66,
+        143,
         576,
-        482
+        436
       ],
       "visible": true,
       "habilitado": true,
@@ -330,16 +386,16 @@
       ]
     },
     {
-      "id": -31983,
-      "padre": -31984,
+      "id": -31979,
+      "padre": -31980,
       "clase": "wxListBox",
       "nombre": "Destinos",
       "etiqueta": "",
       "rect": [
         28,
-        78,
+        155,
         568,
-        402
+        362
       ],
       "visible": true,
       "habilitado": true,
@@ -358,22 +414,22 @@
       ]
     },
     {
-      "id": -31982,
-      "padre": -31984,
+      "id": -31978,
+      "padre": -31980,
       "clase": "wxButton",
       "nombre": "Agregar destino",
       "etiqueta": "Agregar destino…",
       "rect": [
         24,
-        502,
+        533,
         154,
         36
       ],
       "visible": true,
       "habilitado": true,
       "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
         "puntos": 11,
@@ -386,14 +442,14 @@
       ]
     },
     {
-      "id": -31981,
-      "padre": -31984,
+      "id": -31977,
+      "padre": -31980,
       "clase": "wxButton",
       "nombre": "Actualizar",
       "etiqueta": "Actualizar",
       "rect": [
         186,
-        502,
+        533,
         100,
         36
       ],
@@ -414,16 +470,44 @@
       ]
     },
     {
-      "id": -31980,
-      "padre": -31992,
+      "id": -31976,
+      "padre": -31980,
+      "clase": "wxButton",
+      "nombre": "Conectar cuenta",
+      "etiqueta": "Conectar cuenta",
+      "rect": [
+        24,
+        143,
+        108,
+        23
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        117,
+        21
+      ]
+    },
+    {
+      "id": -31975,
+      "padre": -31989,
       "clase": "wxPanel",
       "nombre": "PaginaEventosRestream",
       "etiqueta": "PaginaEventosRestream",
       "rect": [
         24,
-        66,
+        143,
         576,
-        482
+        436
       ],
       "visible": false,
       "habilitado": true,
@@ -442,14 +526,14 @@
       ]
     },
     {
-      "id": -31979,
-      "padre": -31980,
+      "id": -31974,
+      "padre": -31975,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Mostrar:",
       "rect": [
         24,
-        80,
+        157,
         59,
         24
       ],
@@ -470,14 +554,14 @@
       ]
     },
     {
-      "id": -31978,
-      "padre": -31980,
+      "id": -31973,
+      "padre": -31975,
       "clase": "wxChoice",
       "nombre": "Mostrar",
       "etiqueta": "",
       "rect": [
         91,
-        74,
+        151,
         124,
         36
       ],
@@ -498,14 +582,14 @@
       ]
     },
     {
-      "id": -31977,
-      "padre": -31980,
+      "id": -31972,
+      "padre": -31975,
       "clase": "wxListBox",
       "nombre": "Eventos",
       "etiqueta": "",
       "rect": [
         28,
-        122,
+        199,
         568,
         162
       ],
@@ -526,14 +610,14 @@
       ]
     },
     {
-      "id": -31976,
-      "padre": -31980,
+      "id": -31971,
+      "padre": -31975,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Detalle del evento:",
       "rect": [
         24,
-        296,
+        373,
         132,
         24
       ],
@@ -554,16 +638,16 @@
       ]
     },
     {
-      "id": -31975,
-      "padre": -31980,
+      "id": -31970,
+      "padre": -31975,
       "clase": "wxTextCtrl",
       "nombre": "Detalle del evento",
       "etiqueta": "",
       "rect": [
         34,
-        335,
+        412,
         556,
-        142
+        96
       ],
       "visible": false,
       "habilitado": true,
@@ -582,14 +666,14 @@
       ]
     },
     {
-      "id": -31974,
-      "padre": -31980,
+      "id": -31969,
+      "padre": -31975,
       "clase": "wxButton",
       "nombre": "Actualizar",
       "etiqueta": "Actualizar",
       "rect": [
         24,
-        502,
+        533,
         100,
         36
       ],
@@ -610,16 +694,44 @@
       ]
     },
     {
-      "id": -31973,
-      "padre": -31992,
+      "id": -31968,
+      "padre": -31975,
+      "clase": "wxButton",
+      "nombre": "Conectar cuenta",
+      "etiqueta": "Conectar cuenta",
+      "rect": [
+        44,
+        173,
+        0,
+        0
+      ],
+      "visible": false,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#FFFFFF",
+      "bg": "#0B6E63",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 11,
+        "px": 15,
+        "peso": 700
+      },
+      "texto_px": [
+        117,
+        21
+      ]
+    },
+    {
+      "id": -31967,
+      "padre": -31989,
       "clase": "wxPanel",
       "nombre": "PaginaCuentaRestream",
       "etiqueta": "PaginaCuentaRestream",
       "rect": [
         24,
-        66,
+        143,
         576,
-        482
+        436
       ],
       "visible": false,
       "habilitado": true,
@@ -638,16 +750,16 @@
       ]
     },
     {
-      "id": -31972,
-      "padre": -31973,
+      "id": -31966,
+      "padre": -31967,
       "clase": "wxTextCtrl",
       "nombre": "Estado de la cuenta",
       "etiqueta": "",
       "rect": [
         34,
-        83,
+        160,
         556,
-        50
+        88
       ],
       "visible": false,
       "habilitado": true,
@@ -666,15 +778,15 @@
       ]
     },
     {
-      "id": -31971,
-      "padre": -31973,
+      "id": -31965,
+      "padre": -31967,
       "clase": "wxButton",
-      "nombre": "Conectar",
-      "etiqueta": "Conectar",
+      "nombre": "Conectar cuenta",
+      "etiqueta": "Conectar cuenta",
       "rect": [
         24,
-        66,
-        75,
+        143,
+        108,
         23
       ],
       "visible": false,
@@ -689,19 +801,19 @@
         "peso": 700
       },
       "texto_px": [
-        64,
+        117,
         21
       ]
     },
     {
-      "id": -31970,
-      "padre": -31973,
+      "id": -31964,
+      "padre": -31967,
       "clase": "wxButton",
       "nombre": "Volver a autorizar",
       "etiqueta": "Volver a autorizar",
       "rect": [
         24,
-        160,
+        275,
         157,
         36
       ],
@@ -722,14 +834,14 @@
       ]
     },
     {
-      "id": -31969,
-      "padre": -31973,
+      "id": -31963,
+      "padre": -31967,
       "clase": "wxButton",
       "nombre": "Desconectar",
       "etiqueta": "Desconectar",
       "rect": [
         189,
-        160,
+        275,
         116,
         36
       ],
@@ -757,7 +869,7 @@
       "etiqueta": "Cerrar",
       "rect": [
         525,
-        572,
+        603,
         75,
         36
       ],

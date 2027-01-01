@@ -670,7 +670,7 @@
       "padre": -31848,
       "clase": "wxButton",
       "nombre": "RecargarComentarios",
-      "etiqueta": "Recargar comentarios (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)",
+      "etiqueta": "Recargar (falta la clave de API para leer comentarios. Escríbela en Preferencias, categoría YouTube)",
       "rect": [
         12,
         54,
@@ -689,7 +689,7 @@
         "peso": 700
       },
       "texto_px": [
-        157,
+        63,
         21
       ]
     },
@@ -866,7 +866,7 @@
       "padre": -31839,
       "clase": "wxTextCtrl",
       "nombre": "Información del vídeo",
-      "etiqueta": "",
+      "etiqueta": "No hay información. Aquí aparecen el canal, las vistas y la descripción del vídeo. Conecta un vídeo o un directo para verlos.",
       "rect": [
         22,
         61,
@@ -885,8 +885,8 @@
         "peso": 400
       },
       "texto_px": [
-        0,
-        0
+        860,
+        23
       ]
     },
     {
@@ -988,8 +988,8 @@
       "visible": false,
       "habilitado": true,
       "enfocable": true,
-      "fg": "#FFFFFF",
-      "bg": "#0B6E63",
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
         "puntos": 11,
@@ -1706,7 +1706,7 @@
       "padre": -31810,
       "clase": "wxStaticText",
       "nombre": "VozGuy",
-      "etiqueta": "Voz: —, velocidad 0",
+      "etiqueta": "Sin voz elegida",
       "rect": [
         20,
         206,
@@ -1725,7 +1725,7 @@
         "peso": 400
       },
       "texto_px": [
-        126,
+        99,
         21
       ]
     },
@@ -1997,7 +1997,7 @@
       "habilitado": true,
       "enfocable": false,
       "fg": "#51625F",
-      "bg": "#F0F0F0",
+      "bg": "#F1F5F5",
       "fuente": {
         "cara": "Atkinson Hyperlegible Next",
         "puntos": 11,

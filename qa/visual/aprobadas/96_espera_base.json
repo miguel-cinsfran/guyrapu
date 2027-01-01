@@ -6,11 +6,11 @@
   "png": "96_espera_base.png",
   "tamano": [
     456,
-    203
+    219
   ],
   "cliente": [
     440,
-    164
+    180
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        203
+        219
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        164
+        180
       ],
       "visible": true,
       "habilitado": true,
@@ -106,6 +106,34 @@
       ]
     },
     {
+      "id": -31991,
+      "padre": -31993,
+      "clase": "wxWindow",
+      "nombre": "",
+      "etiqueta": "panel",
+      "rect": [
+        24,
+        100,
+        392,
+        4
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#000000",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Segoe UI",
+        "puntos": 11,
+        "px": 15,
+        "peso": 400
+      },
+      "texto_px": [
+        33,
+        19
+      ]
+    },
+    {
       "id": 5101,
       "padre": -31993,
       "clase": "wxButton",
@@ -113,7 +141,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         320,
-        104,
+        120,
         96,
         36
       ],

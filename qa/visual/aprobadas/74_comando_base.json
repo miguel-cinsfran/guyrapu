@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "74_comando_base.png",
   "tamano": [
-    1176,
-    599
+    1032,
+    573
   ],
   "cliente": [
-    1160,
-    560
+    1016,
+    534
   ],
   "tamano_minimo": [
-    856,
+    1016,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        1176,
-        599
+        1032,
+        573
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        1160,
-        560
+        1016,
+        534
       ],
       "visible": true,
       "habilitado": true,
@@ -86,7 +86,7 @@
       "rect": [
         24,
         24,
-        540,
+        472,
         24
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         24,
         52,
-        56,
+        228,
         24
       ],
       "visible": true,
@@ -142,7 +142,7 @@
       "rect": [
         34,
         87,
-        520,
+        208,
         22
       ],
       "visible": true,
@@ -168,9 +168,9 @@
       "nombre": "staticText",
       "etiqueta": "Alias:",
       "rect": [
-        24,
-        128,
-        38,
+        268,
+        52,
+        228,
         24
       ],
       "visible": true,
@@ -193,12 +193,12 @@
       "id": -31988,
       "padre": -31993,
       "clase": "wxTextCtrl",
-      "nombre": "Alias",
+      "nombre": "Alias. Separa los alias con comas.",
       "etiqueta": "",
       "rect": [
-        34,
-        163,
-        520,
+        278,
+        87,
+        208,
         22
       ],
       "visible": true,
@@ -222,10 +222,38 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
+      "etiqueta": "Separa los alias con comas.",
+      "rect": [
+        24,
+        120,
+        472,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#51625F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        194,
+        23
+      ]
+    },
+    {
+      "id": -31986,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
       "etiqueta": "Ubicación:",
       "rect": [
         24,
-        204,
+        156,
         74,
         24
       ],
@@ -246,15 +274,15 @@
       ]
     },
     {
-      "id": -31986,
+      "id": -31985,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Ubicación",
       "etiqueta": "",
       "rect": [
         24,
-        232,
-        540,
+        184,
+        472,
         36
       ],
       "visible": true,
@@ -274,14 +302,14 @@
       ]
     },
     {
-      "id": -31985,
+      "id": -31984,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Atajo:",
       "rect": [
         24,
-        280,
+        232,
         40,
         24
       ],
@@ -302,15 +330,15 @@
       ]
     },
     {
-      "id": -31984,
+      "id": -31983,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Atajo",
       "etiqueta": "",
       "rect": [
         24,
-        308,
-        540,
+        260,
+        472,
         36
       ],
       "visible": true,
@@ -330,71 +358,15 @@
       ]
     },
     {
-      "id": -31983,
-      "padre": -31993,
-      "clase": "wxCheckBox",
-      "nombre": "Activado",
-      "etiqueta": "Activado",
-      "rect": [
-        24,
-        356,
-        266,
-        30
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 12,
-        "px": 16,
-        "peso": 400
-      },
-      "texto_px": [
-        60,
-        23
-      ]
-    },
-    {
       "id": -31982,
-      "padre": -31993,
-      "clase": "wxCheckBox",
-      "nombre": "Mostrar en la lista de comandos",
-      "etiqueta": "Mostrar en la lista de comandos",
-      "rect": [
-        298,
-        356,
-        266,
-        30
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 12,
-        "px": 16,
-        "peso": 400
-      },
-      "texto_px": [
-        226,
-        23
-      ]
-    },
-    {
-      "id": -31981,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "Contenido",
       "etiqueta": "Contenido",
       "rect": [
-        580,
+        520,
         24,
-        556,
+        472,
         24
       ],
       "visible": true,
@@ -414,13 +386,13 @@
       ]
     },
     {
-      "id": -31980,
+      "id": -31981,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Texto:",
       "rect": [
-        580,
+        520,
         52,
         44,
         24
@@ -442,15 +414,15 @@
       ]
     },
     {
-      "id": -31979,
+      "id": -31980,
       "padre": -31993,
       "clase": "wxTextCtrl",
       "nombre": "Texto",
       "etiqueta": "",
       "rect": [
-        590,
+        530,
         87,
-        536,
+        452,
         22
       ],
       "visible": true,
@@ -470,15 +442,15 @@
       ]
     },
     {
-      "id": -31978,
+      "id": -31979,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Puedes usar {usuario}, {contador} y {texto}.",
       "rect": [
-        580,
+        520,
         120,
-        556,
+        472,
         24
       ],
       "visible": true,
@@ -498,15 +470,15 @@
       ]
     },
     {
-      "id": -31977,
+      "id": -31978,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Mostrar en:",
       "rect": [
-        580,
+        520,
         156,
-        270,
+        228,
         24
       ],
       "visible": true,
@@ -526,15 +498,15 @@
       ]
     },
     {
-      "id": -31976,
+      "id": -31977,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Mostrar en",
       "etiqueta": "",
       "rect": [
-        580,
+        520,
         184,
-        270,
+        228,
         36
       ],
       "visible": true,
@@ -554,15 +526,15 @@
       ]
     },
     {
-      "id": -31975,
+      "id": -31976,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Medio:",
       "rect": [
-        866,
+        764,
         156,
-        270,
+        228,
         24
       ],
       "visible": true,
@@ -582,15 +554,15 @@
       ]
     },
     {
-      "id": -31974,
+      "id": -31975,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Medio",
       "etiqueta": "",
       "rect": [
-        866,
+        764,
         184,
-        270,
+        228,
         36
       ],
       "visible": true,
@@ -610,15 +582,15 @@
       ]
     },
     {
-      "id": -31973,
+      "id": -31974,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Segundos en pantalla:",
       "rect": [
-        580,
+        520,
         232,
-        270,
+        228,
         24
       ],
       "visible": true,
@@ -638,13 +610,13 @@
       ]
     },
     {
-      "id": -31972,
+      "id": -31973,
       "padre": -31993,
       "clase": "wxSpinCtrl",
       "nombre": "Segundos en pantalla",
       "etiqueta": "",
       "rect": [
-        590,
+        530,
         263,
         76,
         30
@@ -666,15 +638,15 @@
       ]
     },
     {
-      "id": -31971,
+      "id": -31972,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Estilo:",
       "rect": [
-        866,
+        764,
         232,
-        270,
+        228,
         24
       ],
       "visible": true,
@@ -694,15 +666,15 @@
       ]
     },
     {
-      "id": -31970,
+      "id": -31971,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Estilo",
       "etiqueta": "",
       "rect": [
-        866,
+        764,
         260,
-        270,
+        228,
         36
       ],
       "visible": true,
@@ -722,15 +694,15 @@
       ]
     },
     {
-      "id": -31969,
+      "id": -31970,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "Permiso y espera",
       "etiqueta": "Permiso y espera",
       "rect": [
-        580,
-        316,
-        556,
+        24,
+        324,
+        968,
         24
       ],
       "visible": true,
@@ -750,15 +722,15 @@
       ]
     },
     {
-      "id": -31968,
+      "id": -31969,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Permiso:",
       "rect": [
-        580,
-        344,
-        270,
+        24,
+        352,
+        228,
         24
       ],
       "visible": true,
@@ -778,15 +750,15 @@
       ]
     },
     {
-      "id": -31967,
+      "id": -31968,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Permiso",
       "etiqueta": "",
       "rect": [
-        580,
-        372,
-        270,
+        24,
+        380,
+        228,
         36
       ],
       "visible": true,
@@ -806,15 +778,15 @@
       ]
     },
     {
-      "id": -31966,
+      "id": -31967,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Nombres:",
+      "etiqueta": "Nombres permitidos:",
       "rect": [
-        866,
-        344,
-        270,
+        268,
+        352,
+        228,
         24
       ],
       "visible": true,
@@ -829,20 +801,20 @@
         "peso": 400
       },
       "texto_px": [
-        69,
+        150,
         23
       ]
     },
     {
-      "id": -31965,
+      "id": -31966,
       "padre": -31993,
       "clase": "wxTextCtrl",
-      "nombre": "Nombres",
+      "nombre": "Nombres permitidos",
       "etiqueta": "",
       "rect": [
-        876,
-        379,
-        250,
+        278,
+        387,
+        208,
         22
       ],
       "visible": true,
@@ -862,15 +834,15 @@
       ]
     },
     {
-      "id": -31964,
+      "id": -31965,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Espera entre usos (segundos):",
+      "etiqueta": "Espera general (segundos):",
       "rect": [
-        580,
-        420,
-        270,
+        520,
+        352,
+        228,
         24
       ],
       "visible": true,
@@ -885,19 +857,19 @@
         "peso": 400
       },
       "texto_px": [
-        216,
+        194,
         23
       ]
     },
     {
-      "id": -31963,
+      "id": -31964,
       "padre": -31993,
       "clase": "wxSpinCtrl",
-      "nombre": "Espera entre usos (segundos)",
+      "nombre": "Espera general (segundos)",
       "etiqueta": "",
       "rect": [
-        590,
-        451,
+        530,
+        383,
         76,
         30
       ],
@@ -918,15 +890,15 @@
       ]
     },
     {
-      "id": -31962,
+      "id": -31963,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Espera por persona (segundos):",
       "rect": [
-        866,
-        420,
-        270,
+        764,
+        352,
+        228,
         24
       ],
       "visible": true,
@@ -946,14 +918,14 @@
       ]
     },
     {
-      "id": -31961,
+      "id": -31962,
       "padre": -31993,
       "clase": "wxSpinCtrl",
       "nombre": "Espera por persona (segundos)",
       "etiqueta": "",
       "rect": [
-        876,
-        451,
+        774,
+        383,
         76,
         30
       ],
@@ -974,14 +946,70 @@
       ]
     },
     {
+      "id": -31961,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Activado",
+      "etiqueta": "Activado",
+      "rect": [
+        24,
+        428,
+        472,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        60,
+        23
+      ]
+    },
+    {
+      "id": -31960,
+      "padre": -31993,
+      "clase": "wxCheckBox",
+      "nombre": "Mostrar en la lista de comandos",
+      "etiqueta": "Mostrar en la lista de comandos",
+      "rect": [
+        520,
+        428,
+        472,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        226,
+        23
+      ]
+    },
+    {
       "id": 5100,
       "padre": -31993,
       "clase": "wxButton",
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        936,
-        500,
+        792,
+        474,
         96,
         36
       ],
@@ -1008,8 +1036,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        1040,
-        500,
+        896,
+        474,
         96,
         36
       ],

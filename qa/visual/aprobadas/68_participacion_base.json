@@ -115,7 +115,7 @@
         28,
         56,
         448,
-        209
+        201
       ],
       "visible": true,
       "habilitado": true,
@@ -141,7 +141,7 @@
       "etiqueta": "Ordenar por:",
       "rect": [
         24,
-        283,
+        275,
         90,
         24
       ],
@@ -169,7 +169,7 @@
       "etiqueta": "",
       "rect": [
         122,
-        277,
+        269,
         120,
         36
       ],
@@ -196,7 +196,7 @@
       "nombre": "Guardar",
       "etiqueta": "Guardar…",
       "rect": [
-        68,
+        24,
         321,
         96,
         36
@@ -224,7 +224,7 @@
       "nombre": "Abrir carpeta de resúmenes",
       "etiqueta": "Abrir carpeta de resúmenes",
       "rect": [
-        172,
+        128,
         321,
         225,
         36
@@ -252,9 +252,9 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        405,
+        384,
         321,
-        75,
+        96,
         36
       ],
       "visible": true,

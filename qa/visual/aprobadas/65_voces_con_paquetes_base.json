@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "65_voces_con_paquetes_base.png",
   "tamano": [
-    923,
-    639
+    924,
+    663
   ],
   "cliente": [
-    907,
-    600
+    908,
+    624
   ],
   "tamano_minimo": [
-    908,
+    924,
     520
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        923,
-        639
+        924,
+        663
       ],
       "visible": true,
       "habilitado": true,
@@ -143,7 +143,7 @@
         28,
         132,
         228,
-        388
+        412
       ],
       "visible": true,
       "habilitado": true,
@@ -198,7 +198,7 @@
       "rect": [
         284,
         24,
-        599,
+        600,
         24
       ],
       "visible": true,
@@ -226,7 +226,7 @@
       "rect": [
         294,
         59,
-        579,
+        580,
         22
       ],
       "visible": true,
@@ -254,7 +254,7 @@
       "rect": [
         284,
         100,
-        599,
+        600,
         24
       ],
       "visible": true,
@@ -282,8 +282,8 @@
       "rect": [
         288,
         132,
-        591,
-        167
+        592,
+        180
       ],
       "visible": true,
       "habilitado": true,
@@ -309,8 +309,8 @@
       "etiqueta": "Detalles:",
       "rect": [
         284,
-        315,
-        599,
+        328,
+        600,
         24
       ],
       "visible": true,
@@ -337,9 +337,9 @@
       "etiqueta": "",
       "rect": [
         294,
-        350,
-        579,
-        119
+        363,
+        580,
+        130
       ],
       "visible": true,
       "habilitado": true,
@@ -365,7 +365,7 @@
       "etiqueta": "Usar esta voz",
       "rect": [
         284,
-        488,
+        512,
         124,
         36
       ],
@@ -393,7 +393,7 @@
       "etiqueta": "Instalar",
       "rect": [
         416,
-        488,
+        512,
         83,
         36
       ],
@@ -421,7 +421,7 @@
       "etiqueta": "Actualizar",
       "rect": [
         507,
-        488,
+        512,
         100,
         36
       ],
@@ -449,7 +449,7 @@
       "etiqueta": "Vista previa de voz",
       "rect": [
         615,
-        488,
+        512,
         165,
         36
       ],
@@ -477,7 +477,7 @@
       "etiqueta": "Eliminar",
       "rect": [
         796,
-        488,
+        512,
         87,
         36
       ],
@@ -504,8 +504,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        787,
-        540,
+        788,
+        564,
         96,
         36
       ],

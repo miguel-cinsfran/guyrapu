@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "81_disparador_base.png",
   "tamano": [
-    1004,
-    613
+    1032,
+    573
   ],
   "cliente": [
-    988,
-    574
+    1016,
+    534
   ],
   "tamano_minimo": [
-    852,
+    1016,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        1004,
-        613
+        1032,
+        573
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        988,
-        574
+        1016,
+        534
       ],
       "visible": true,
       "habilitado": true,
@@ -86,7 +86,7 @@
       "rect": [
         24,
         24,
-        454,
+        472,
         24
       ],
       "visible": true,
@@ -142,7 +142,7 @@
       "rect": [
         34,
         87,
-        434,
+        452,
         22
       ],
       "visible": true,
@@ -170,7 +170,7 @@
       "rect": [
         24,
         128,
-        52,
+        228,
         24
       ],
       "visible": true,
@@ -198,7 +198,7 @@
       "rect": [
         24,
         156,
-        454,
+        228,
         36
       ],
       "visible": true,
@@ -224,9 +224,9 @@
       "nombre": "Cantidad mínima",
       "etiqueta": "Cantidad mínima:",
       "rect": [
-        24,
-        204,
-        123,
+        268,
+        128,
+        228,
         24
       ],
       "visible": true,
@@ -252,9 +252,9 @@
       "nombre": "Cantidad mínima",
       "etiqueta": "",
       "rect": [
-        34,
-        239,
-        434,
+        278,
+        163,
+        208,
         22
       ],
       "visible": true,
@@ -281,7 +281,7 @@
       "etiqueta": "Nombre del regalo:",
       "rect": [
         24,
-        280,
+        204,
         137,
         24
       ],
@@ -309,8 +309,8 @@
       "etiqueta": "",
       "rect": [
         34,
-        315,
-        434,
+        239,
+        452,
         22
       ],
       "visible": true,
@@ -333,12 +333,40 @@
       "id": -31983,
       "padre": -31993,
       "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Déjalo vacío para cualquier regalo.",
+      "rect": [
+        24,
+        272,
+        472,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#51625F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        242,
+        23
+      ]
+    },
+    {
+      "id": -31982,
+      "padre": -31993,
+      "clase": "wxStaticText",
       "nombre": "Contenido",
       "etiqueta": "Contenido",
       "rect": [
-        494,
+        520,
         24,
-        470,
+        472,
         24
       ],
       "visible": true,
@@ -358,13 +386,13 @@
       ]
     },
     {
-      "id": -31982,
+      "id": -31981,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "Texto. Puedes usar {usuario}, {cantidad}, {regalo}, {texto} y {contador}.",
       "etiqueta": "Texto:",
       "rect": [
-        494,
+        520,
         52,
         44,
         24
@@ -386,15 +414,15 @@
       ]
     },
     {
-      "id": -31981,
+      "id": -31980,
       "padre": -31993,
       "clase": "wxTextCtrl",
       "nombre": "Texto. Puedes usar {usuario}, {cantidad}, {regalo}, {texto} y {contador}.",
       "etiqueta": "",
       "rect": [
-        504,
+        530,
         87,
-        450,
+        452,
         22
       ],
       "visible": true,
@@ -414,15 +442,43 @@
       ]
     },
     {
-      "id": -31980,
+      "id": -31979,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Puedes usar {usuario}, {cantidad}, {regalo}, {texto} y {contador}.",
+      "rect": [
+        520,
+        120,
+        472,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#51625F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        448,
+        23
+      ]
+    },
+    {
+      "id": -31978,
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "Mostrar en",
       "etiqueta": "Mostrar en:",
       "rect": [
-        494,
-        128,
-        227,
+        520,
+        156,
+        228,
         24
       ],
       "visible": true,
@@ -442,71 +498,15 @@
       ]
     },
     {
-      "id": -31979,
+      "id": -31977,
       "padre": -31993,
       "clase": "wxChoice",
       "nombre": "Mostrar en",
       "etiqueta": "",
       "rect": [
-        494,
-        156,
-        227,
-        36
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": true,
-      "fg": "#16211F",
-      "bg": "#FFFFFF",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 12,
-        "px": 16,
-        "peso": 400
-      },
-      "texto_px": [
-        0,
-        0
-      ]
-    },
-    {
-      "id": -31978,
-      "padre": -31993,
-      "clase": "wxStaticText",
-      "nombre": "Medio",
-      "etiqueta": "Medio:",
-      "rect": [
-        737,
-        128,
-        227,
-        24
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#16211F",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 12,
-        "px": 16,
-        "peso": 400
-      },
-      "texto_px": [
-        47,
-        23
-      ]
-    },
-    {
-      "id": -31977,
-      "padre": -31993,
-      "clase": "wxChoice",
-      "nombre": "Medio",
-      "etiqueta": "",
-      "rect": [
-        737,
-        156,
-        227,
+        520,
+        184,
+        228,
         36
       ],
       "visible": true,
@@ -529,12 +529,12 @@
       "id": -31976,
       "padre": -31993,
       "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Segundos en pantalla:",
+      "nombre": "Medio",
+      "etiqueta": "Medio:",
       "rect": [
-        494,
-        204,
-        227,
+        764,
+        156,
+        228,
         24
       ],
       "visible": true,
@@ -549,21 +549,21 @@
         "peso": 400
       },
       "texto_px": [
-        155,
+        47,
         23
       ]
     },
     {
       "id": -31975,
       "padre": -31993,
-      "clase": "wxSpinCtrl",
-      "nombre": "Segundos en pantalla",
+      "clase": "wxChoice",
+      "nombre": "Medio",
       "etiqueta": "",
       "rect": [
-        504,
-        235,
-        76,
-        30
+        764,
+        184,
+        228,
+        36
       ],
       "visible": true,
       "habilitado": true,
@@ -585,12 +585,12 @@
       "id": -31974,
       "padre": -31993,
       "clase": "wxStaticText",
-      "nombre": "Estilo",
-      "etiqueta": "Estilo:",
+      "nombre": "staticText",
+      "etiqueta": "Segundos en pantalla:",
       "rect": [
-        737,
-        204,
-        227,
+        520,
+        232,
+        228,
         24
       ],
       "visible": true,
@@ -605,21 +605,21 @@
         "peso": 400
       },
       "texto_px": [
-        42,
+        155,
         23
       ]
     },
     {
       "id": -31973,
       "padre": -31993,
-      "clase": "wxChoice",
-      "nombre": "Estilo",
+      "clase": "wxSpinCtrl",
+      "nombre": "Segundos en pantalla",
       "etiqueta": "",
       "rect": [
-        737,
-        232,
-        227,
-        36
+        530,
+        263,
+        76,
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -641,40 +641,12 @@
       "id": -31972,
       "padre": -31993,
       "clase": "wxStaticText",
-      "nombre": "Permiso y espera",
-      "etiqueta": "Permiso y espera",
+      "nombre": "Estilo",
+      "etiqueta": "Estilo:",
       "rect": [
-        494,
-        288,
-        470,
-        24
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#0B6E63",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 12,
-        "px": 16,
-        "peso": 700
-      },
-      "texto_px": [
-        130,
-        23
-      ]
-    },
-    {
-      "id": -31971,
-      "padre": -31993,
-      "clase": "wxStaticText",
-      "nombre": "Permiso",
-      "etiqueta": "Permiso:",
-      "rect": [
-        494,
-        316,
-        227,
+        764,
+        232,
+        228,
         24
       ],
       "visible": true,
@@ -689,20 +661,20 @@
         "peso": 400
       },
       "texto_px": [
-        62,
+        42,
         23
       ]
     },
     {
-      "id": -31970,
+      "id": -31971,
       "padre": -31993,
       "clase": "wxChoice",
-      "nombre": "Permiso",
+      "nombre": "Estilo",
       "etiqueta": "",
       "rect": [
-        494,
-        344,
-        227,
+        764,
+        260,
+        228,
         36
       ],
       "visible": true,
@@ -722,15 +694,43 @@
       ]
     },
     {
+      "id": -31970,
+      "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "Permiso y espera",
+      "etiqueta": "Permiso y espera",
+      "rect": [
+        24,
+        324,
+        968,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#0B6E63",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 700
+      },
+      "texto_px": [
+        130,
+        23
+      ]
+    },
+    {
       "id": -31969,
       "padre": -31993,
       "clase": "wxStaticText",
-      "nombre": "Nombres permitidos",
-      "etiqueta": "Nombres permitidos:",
+      "nombre": "Permiso",
+      "etiqueta": "Permiso:",
       "rect": [
-        737,
-        316,
-        227,
+        24,
+        352,
+        228,
         24
       ],
       "visible": true,
@@ -745,21 +745,21 @@
         "peso": 400
       },
       "texto_px": [
-        150,
+        62,
         23
       ]
     },
     {
       "id": -31968,
       "padre": -31993,
-      "clase": "wxTextCtrl",
-      "nombre": "Nombres permitidos",
+      "clase": "wxChoice",
+      "nombre": "Permiso",
       "etiqueta": "",
       "rect": [
-        747,
-        351,
-        207,
-        22
+        24,
+        380,
+        228,
+        36
       ],
       "visible": true,
       "habilitado": true,
@@ -781,12 +781,12 @@
       "id": -31967,
       "padre": -31993,
       "clase": "wxStaticText",
-      "nombre": "staticText",
-      "etiqueta": "Espera general (segundos):",
+      "nombre": "Nombres permitidos",
+      "etiqueta": "Nombres permitidos:",
       "rect": [
-        494,
-        392,
-        227,
+        268,
+        352,
+        228,
         24
       ],
       "visible": true,
@@ -801,21 +801,21 @@
         "peso": 400
       },
       "texto_px": [
-        194,
+        150,
         23
       ]
     },
     {
       "id": -31966,
       "padre": -31993,
-      "clase": "wxSpinCtrl",
-      "nombre": "Espera general (segundos)",
+      "clase": "wxTextCtrl",
+      "nombre": "Nombres permitidos",
       "etiqueta": "",
       "rect": [
-        504,
-        423,
-        76,
-        30
+        278,
+        387,
+        208,
+        22
       ],
       "visible": true,
       "habilitado": true,
@@ -838,11 +838,11 @@
       "padre": -31993,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Espera por persona (segundos):",
+      "etiqueta": "Espera general (segundos):",
       "rect": [
-        737,
-        392,
-        227,
+        520,
+        352,
+        228,
         24
       ],
       "visible": true,
@@ -857,7 +857,7 @@
         "peso": 400
       },
       "texto_px": [
-        226,
+        194,
         23
       ]
     },
@@ -865,11 +865,11 @@
       "id": -31964,
       "padre": -31993,
       "clase": "wxSpinCtrl",
-      "nombre": "Espera por persona (segundos)",
+      "nombre": "Espera general (segundos)",
       "etiqueta": "",
       "rect": [
-        747,
-        423,
+        530,
+        383,
         76,
         30
       ],
@@ -892,13 +892,69 @@
     {
       "id": -31963,
       "padre": -31993,
+      "clase": "wxStaticText",
+      "nombre": "staticText",
+      "etiqueta": "Espera por persona (segundos):",
+      "rect": [
+        764,
+        352,
+        228,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#16211F",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        226,
+        23
+      ]
+    },
+    {
+      "id": -31962,
+      "padre": -31993,
+      "clase": "wxSpinCtrl",
+      "nombre": "Espera por persona (segundos)",
+      "etiqueta": "",
+      "rect": [
+        774,
+        383,
+        76,
+        30
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": true,
+      "fg": "#16211F",
+      "bg": "#FFFFFF",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 400
+      },
+      "texto_px": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": -31961,
+      "padre": -31993,
       "clase": "wxCheckBox",
       "nombre": "Avisar cuando se muestra en el vídeo",
       "etiqueta": "Avisar cuando se muestra en el vídeo",
       "rect": [
-        494,
-        468,
-        470,
+        24,
+        428,
+        968,
         30
       ],
       "visible": true,
@@ -924,8 +980,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        764,
-        514,
+        792,
+        474,
         96,
         36
       ],
@@ -952,8 +1008,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        868,
-        514,
+        896,
+        474,
         96,
         36
       ],

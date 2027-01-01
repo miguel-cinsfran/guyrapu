@@ -5,11 +5,11 @@
   "pagina": null,
   "png": "88_ajustes_perfil_base.png",
   "tamano": [
-    686,
+    710,
     720
   ],
   "cliente": [
-    670,
+    694,
     681
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        686,
+        710,
         720
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        670,
+        694,
         681
       ],
       "visible": true,
@@ -86,7 +86,7 @@
       "rect": [
         24,
         24,
-        622,
+        646,
         581
       ],
       "visible": true,
@@ -108,40 +108,12 @@
     {
       "id": -31991,
       "padre": -31992,
-      "clase": "wxStaticText",
-      "nombre": "Vídeo",
-      "etiqueta": "Vídeo",
-      "rect": [
-        24,
-        24,
-        605,
-        24
-      ],
-      "visible": true,
-      "habilitado": true,
-      "enfocable": false,
-      "fg": "#0B6E63",
-      "bg": "#F0F0F0",
-      "fuente": {
-        "cara": "Atkinson Hyperlegible Next",
-        "puntos": 12,
-        "px": 16,
-        "peso": 700
-      },
-      "texto_px": [
-        43,
-        23
-      ]
-    },
-    {
-      "id": -31990,
-      "padre": -31992,
       "clase": "wxRadioBox",
       "nombre": "Orientación",
       "etiqueta": "Orientación",
       "rect": [
-        40,
-        98,
+        52,
+        78,
         573,
         68
       ],
@@ -162,14 +134,14 @@
       ]
     },
     {
-      "id": -31989,
-      "padre": -31990,
+      "id": -31990,
+      "padre": -31991,
       "clase": "wxRadioButton",
       "nombre": "radioButton",
       "etiqueta": "Horizontal",
       "rect": [
-        40,
-        98,
+        52,
+        78,
         112,
         30
       ],
@@ -190,14 +162,14 @@
       ]
     },
     {
-      "id": -31988,
-      "padre": -31990,
+      "id": -31989,
+      "padre": -31991,
       "clase": "wxRadioButton",
       "nombre": "radioButton",
       "etiqueta": "Vertical",
       "rect": [
-        40,
-        136,
+        52,
+        116,
         93,
         30
       ],
@@ -218,14 +190,14 @@
       ]
     },
     {
-      "id": -31987,
+      "id": -31988,
       "padre": -31992,
       "clase": "wxStaticText",
       "nombre": "Orientación",
       "etiqueta": "Orientación",
       "rect": [
-        24,
-        56,
+        36,
+        36,
         605,
         24
       ],
@@ -246,14 +218,42 @@
       ]
     },
     {
+      "id": -31987,
+      "padre": -31992,
+      "clase": "wxStaticText",
+      "nombre": "Vídeo",
+      "etiqueta": "Vídeo",
+      "rect": [
+        36,
+        180,
+        605,
+        24
+      ],
+      "visible": true,
+      "habilitado": true,
+      "enfocable": false,
+      "fg": "#0B6E63",
+      "bg": "#F0F0F0",
+      "fuente": {
+        "cara": "Atkinson Hyperlegible Next",
+        "puntos": 12,
+        "px": 16,
+        "peso": 700
+      },
+      "texto_px": [
+        43,
+        23
+      ]
+    },
+    {
       "id": -31986,
       "padre": -31992,
       "clase": "wxStaticText",
       "nombre": "staticText",
       "etiqueta": "Lienzo:",
       "rect": [
-        40,
-        204,
+        52,
+        228,
         300,
         23
       ],
@@ -280,8 +280,8 @@
       "nombre": "Lienzo",
       "etiqueta": "",
       "rect": [
-        356,
-        198,
+        368,
+        222,
         257,
         36
       ],
@@ -308,8 +308,8 @@
       "nombre": "staticText",
       "etiqueta": "Salida:",
       "rect": [
-        40,
-        260,
+        52,
+        284,
         300,
         23
       ],
@@ -336,8 +336,8 @@
       "nombre": "Salida",
       "etiqueta": "",
       "rect": [
-        356,
-        254,
+        368,
+        278,
         257,
         36
       ],
@@ -364,8 +364,8 @@
       "nombre": "staticText",
       "etiqueta": "Fotogramas por segundo:",
       "rect": [
-        40,
-        316,
+        52,
+        340,
         300,
         23
       ],
@@ -392,8 +392,8 @@
       "nombre": "Fotogramas por segundo",
       "etiqueta": "",
       "rect": [
-        356,
-        310,
+        368,
+        334,
         257,
         36
       ],
@@ -420,8 +420,8 @@
       "nombre": "staticText",
       "etiqueta": "Codificador:",
       "rect": [
-        40,
-        372,
+        52,
+        396,
         300,
         23
       ],
@@ -448,8 +448,8 @@
       "nombre": "Codificador",
       "etiqueta": "",
       "rect": [
-        356,
-        366,
+        368,
+        390,
         257,
         36
       ],
@@ -476,8 +476,8 @@
       "nombre": "staticText",
       "etiqueta": "Tasa de bits de vídeo (kbps):",
       "rect": [
-        40,
-        428,
+        52,
+        452,
         300,
         23
       ],
@@ -504,8 +504,8 @@
       "nombre": "Tasa de bits de vídeo (kbps)",
       "etiqueta": "",
       "rect": [
-        366,
-        425,
+        378,
+        449,
         76,
         30
       ],
@@ -530,10 +530,10 @@
       "padre": -31992,
       "clase": "wxStaticText",
       "nombre": "staticText",
-      "etiqueta": "Preset:",
+      "etiqueta": "Preajuste:",
       "rect": [
-        40,
-        484,
+        52,
+        508,
         300,
         23
       ],
@@ -549,7 +549,7 @@
         "peso": 400
       },
       "texto_px": [
-        49,
+        70,
         23
       ]
     },
@@ -557,11 +557,11 @@
       "id": -31975,
       "padre": -31992,
       "clase": "wxChoice",
-      "nombre": "Preset",
+      "nombre": "Preajuste",
       "etiqueta": "",
       "rect": [
-        356,
-        478,
+        368,
+        502,
         257,
         36
       ],
@@ -588,8 +588,8 @@
       "nombre": "Transmisión",
       "etiqueta": "Transmisión",
       "rect": [
-        24,
-        548,
+        36,
+        572,
         605,
         24
       ],
@@ -616,8 +616,8 @@
       "nombre": "staticText",
       "etiqueta": "Servidor:",
       "rect": [
-        40,
-        596,
+        52,
+        620,
         300,
         23
       ],
@@ -644,8 +644,8 @@
       "nombre": "Servidor",
       "etiqueta": "",
       "rect": [
-        366,
-        597,
+        378,
+        621,
         237,
         22
       ],
@@ -672,8 +672,8 @@
       "nombre": "staticText",
       "etiqueta": "Clave:",
       "rect": [
-        40,
-        652,
+        52,
+        676,
         300,
         23
       ],
@@ -700,8 +700,8 @@
       "nombre": "Clave",
       "etiqueta": "",
       "rect": [
-        366,
-        653,
+        378,
+        677,
         237,
         22
       ],
@@ -728,8 +728,8 @@
       "nombre": "Tasa de bits dinámica",
       "etiqueta": "Tasa de bits dinámica",
       "rect": [
-        40,
-        705,
+        52,
+        729,
         573,
         30
       ],
@@ -756,8 +756,8 @@
       "nombre": "Reconectar",
       "etiqueta": "Reconectar",
       "rect": [
-        40,
-        745,
+        52,
+        769,
         573,
         30
       ],
@@ -784,8 +784,8 @@
       "nombre": "staticText",
       "etiqueta": "Espera de reconexión:",
       "rect": [
-        40,
-        804,
+        52,
+        828,
         300,
         23
       ],
@@ -812,8 +812,8 @@
       "nombre": "Espera de reconexión",
       "etiqueta": "",
       "rect": [
-        366,
-        801,
+        378,
+        825,
         76,
         30
       ],
@@ -840,8 +840,8 @@
       "nombre": "staticText",
       "etiqueta": "Reintentos:",
       "rect": [
-        40,
-        860,
+        52,
+        884,
         300,
         23
       ],
@@ -868,8 +868,8 @@
       "nombre": "Reintentos",
       "etiqueta": "",
       "rect": [
-        366,
-        857,
+        378,
+        881,
         76,
         30
       ],
@@ -896,8 +896,8 @@
       "nombre": "Grabación",
       "etiqueta": "Grabación",
       "rect": [
-        24,
-        924,
+        36,
+        948,
         605,
         24
       ],
@@ -924,8 +924,8 @@
       "nombre": "staticText",
       "etiqueta": "Carpeta:",
       "rect": [
-        40,
-        972,
+        52,
+        996,
         300,
         23
       ],
@@ -952,8 +952,8 @@
       "nombre": "Carpeta",
       "etiqueta": "",
       "rect": [
-        366,
-        973,
+        378,
+        997,
         237,
         22
       ],
@@ -980,8 +980,8 @@
       "nombre": "staticText",
       "etiqueta": "Formato:",
       "rect": [
-        40,
-        1028,
+        52,
+        1052,
         300,
         23
       ],
@@ -1008,8 +1008,8 @@
       "nombre": "Formato",
       "etiqueta": "",
       "rect": [
-        356,
-        1022,
+        368,
+        1046,
         257,
         36
       ],
@@ -1036,8 +1036,8 @@
       "nombre": "staticText",
       "etiqueta": "Calidad de grabación:",
       "rect": [
-        40,
-        1084,
+        52,
+        1108,
         300,
         23
       ],
@@ -1064,8 +1064,8 @@
       "nombre": "Calidad de grabación",
       "etiqueta": "",
       "rect": [
-        356,
-        1078,
+        368,
+        1102,
         257,
         36
       ],
@@ -1092,8 +1092,8 @@
       "nombre": "Búfer de clips",
       "etiqueta": "Búfer de clips",
       "rect": [
-        40,
-        1137,
+        52,
+        1161,
         573,
         30
       ],
@@ -1120,8 +1120,8 @@
       "nombre": "staticText",
       "etiqueta": "Tiempo del búfer:",
       "rect": [
-        40,
-        1196,
+        52,
+        1220,
         300,
         23
       ],
@@ -1148,8 +1148,8 @@
       "nombre": "Tiempo del búfer",
       "etiqueta": "",
       "rect": [
-        366,
-        1193,
+        378,
+        1217,
         76,
         30
       ],
@@ -1176,8 +1176,8 @@
       "nombre": "Audio",
       "etiqueta": "Audio",
       "rect": [
-        24,
-        1260,
+        36,
+        1284,
         605,
         24
       ],
@@ -1204,8 +1204,8 @@
       "nombre": "staticText",
       "etiqueta": "Tasa de bits de audio:",
       "rect": [
-        40,
-        1308,
+        52,
+        1332,
         300,
         23
       ],
@@ -1232,8 +1232,8 @@
       "nombre": "Tasa de bits de audio",
       "etiqueta": "",
       "rect": [
-        356,
-        1302,
+        368,
+        1326,
         257,
         36
       ],
@@ -1260,8 +1260,8 @@
       "nombre": "staticText",
       "etiqueta": "Muestreo (Hz):",
       "rect": [
-        40,
-        1364,
+        52,
+        1388,
         300,
         23
       ],
@@ -1288,8 +1288,8 @@
       "nombre": "Muestreo (Hz)",
       "etiqueta": "",
       "rect": [
-        356,
-        1358,
+        368,
+        1382,
         257,
         36
       ],
@@ -1316,8 +1316,8 @@
       "nombre": "staticText",
       "etiqueta": "Canales:",
       "rect": [
-        40,
-        1420,
+        52,
+        1444,
         300,
         23
       ],
@@ -1344,8 +1344,8 @@
       "nombre": "Canales",
       "etiqueta": "",
       "rect": [
-        356,
-        1414,
+        368,
+        1438,
         257,
         36
       ],
@@ -1372,8 +1372,8 @@
       "nombre": "staticText",
       "etiqueta": "Dispositivo de escucha del monitoreo:",
       "rect": [
-        40,
-        1476,
+        52,
+        1500,
         300,
         23
       ],
@@ -1400,8 +1400,8 @@
       "nombre": "Dispositivo de escucha del monitoreo",
       "etiqueta": "",
       "rect": [
-        356,
-        1470,
+        368,
+        1494,
         257,
         36
       ],
@@ -1428,7 +1428,7 @@
       "nombre": "Guardar y cerrar",
       "etiqueta": "Guardar y cerrar",
       "rect": [
-        336,
+        360,
         621,
         151,
         36
@@ -1456,7 +1456,7 @@
       "nombre": "Cancelar y volver",
       "etiqueta": "Cancelar y volver",
       "rect": [
-        495,
+        519,
         621,
         151,
         36
