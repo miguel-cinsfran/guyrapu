@@ -64,6 +64,16 @@ class TestFormato(unittest.TestCase):
         self.assertIn("General", texto)
         self.assertIn("Alt+C", texto)
 
+    def test_donde_se_parte_un_texto_no_cambia_la_linea(self):
+        lineas = set()
+        for partido in ("uno dos\ntres cuatro", "uno\r\ndos tres\ncuatro",
+                        "uno dos tres cuatro"):
+            caso = datos()
+            caso["pasos"][0]["habla"][0]["texto"] = partido
+            lineas.add(transcripcion.texto(caso))
+        self.assertEqual(len(lineas), 1)
+        self.assertIn("dijo='uno dos tres cuatro'", lineas.pop())
+
     def test_un_paso_sin_sonidos_ni_espera_escribe_la_linea_de_siempre(self):
         self.assertEqual(
             transcripcion.texto(datos()),

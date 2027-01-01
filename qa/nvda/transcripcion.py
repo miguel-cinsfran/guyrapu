@@ -19,6 +19,7 @@ from qa import valores_de_la_pc
 CARPETA = Path(__file__).resolve().parent / "transcripciones"
 CANDIDATAS = Path(__file__).resolve().parents[2] / "qa" / "salida" / "nvda" / "candidatas"
 
+_SALTO = re.compile(r"[ \t]*\r?\n\s*")
 _TEMPORAL = re.compile(r"[A-Za-z]:\\(?:[^\\]+\\)*Temp\\tmp[^\\]*",
                        re.IGNORECASE)
 
@@ -40,6 +41,8 @@ def _sin_repeticion_final(dicho, nombre):
 def _habla(paso, variable=False) -> str:
     dicho = " ".join(str(evento.get("texto") or "")
                      for evento in paso.get("habla") or ()).strip()
+    # Dónde se parte un texto depende de la pantalla de cada PC y no se oye.
+    dicho = _SALTO.sub(" ", dicho)
     nombre = str((paso.get("foco") or {}).get("nombre") or "").strip()
     dicho = _sin_repeticion_final(dicho, nombre)
     if variable:

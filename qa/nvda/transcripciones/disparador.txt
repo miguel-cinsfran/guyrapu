@@ -1,4 +1,4 @@
-tecla=space fase=pulsar dijo='Agregar alerta diálogo Activación\nContenido\nPermiso y espera Nombre edición Alt+ n en blanco' foco={nombre='Nombre', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
+tecla=space fase=pulsar dijo='Agregar alerta diálogo Activación Contenido Permiso y espera Nombre edición Alt+ n en blanco' foco={nombre='Nombre', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+n'}
 tecla=tab fase=ida dijo='Evento cuadro combinado Super Chats y regalos contraído Alt+ v' foco={nombre='Evento', rol='COMBOBOX', estados=['COLLAPSED', 'FOCUSABLE'], valor='Super Chats y regalos', atajo='Alt+v'}
 tecla=tab fase=ida dijo='Cantidad mínima edición Alt+ i en blanco' foco={nombre='Cantidad mínima', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+i'}
 tecla=tab fase=ida dijo='Nombre del regalo. Déjalo vacío para cualquier regalo. Escribe el nombre tal como lo lee Guyrapu. edición Alt+ b en blanco' foco={nombre='Nombre del regalo. Déjalo vacío para cualquier regalo. Escribe el nombre tal como lo lee Guyrapu.', rol='EDITABLETEXT', estados=['FOCUSABLE'], valor='', atajo='Alt+b'}
