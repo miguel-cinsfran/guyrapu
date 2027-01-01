@@ -21,12 +21,12 @@ for _carpeta in (str(_RAIZ), str(_RAIZ / "qa")):
 
 from guyrapu.obs.overlay_datos import relacion_de_contraste  # noqa: E402
 from visual_reglas_medidas import CONTENEDORES_SIN_TITULO, abajo, area, area_solape  # noqa: E402
-from visual_reglas_medidas import apilados, cabe_dentro, para_ritmo  # noqa: E402
-from visual_reglas_medidas import controles_medibles  # noqa: E402
+from visual_reglas_medidas import apilados, cabe_dentro, para_ritmo, regla_bordes  # noqa: E402
+from visual_reglas_medidas import controles_medibles, visibles  # noqa: E402
 from visual_reglas_medidas import derecha, envolvente, hermanos  # noqa: E402
 from visual_reglas_medidas import contenedor_medible, para_margen, para_recorte  # noqa: E402
 from visual_reglas_medidas import hermanos_por_clase, para_solape  # noqa: E402
-from visual_reglas_medidas import huecos, margen_exterior, texto_cabe, visibles  # noqa: E402
+from visual_reglas_medidas import huecos, margen_exterior, texto_cabe  # noqa: E402
 from qa.visual_paletas import COLORES_SISTEMA, PALETAS  # noqa: E402
 
 ERROR = "error"
@@ -326,7 +326,7 @@ REGLAS = (
     regla_contraste, regla_recorte, regla_solape, regla_letra_chica,
     regla_fuera_de_pantalla, regla_casi_alineados, regla_ritmo,
     regla_margen, regla_pie, regla_principales, regla_familias,
-    regla_color_ajeno, regla_vacio, regla_aplastado,
+    regla_color_ajeno, regla_vacio, regla_aplastado, regla_bordes,
 )
 
 

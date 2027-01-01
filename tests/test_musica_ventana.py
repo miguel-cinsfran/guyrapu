@@ -477,6 +477,28 @@ class TestVentanaMusica(unittest.TestCase):
         self.assertGreaterEqual(rect.y, 0)
         self.assertLessEqual(rect.y + rect.height, alto_panel)
 
+    def test_p4_listas_botones_y_pie_a_24(self):
+        ventana = self._abrir(ControlFalso(
+            biblioteca=_biblioteca_de("Rock"), cola_visible=True))
+        ventana.ShowWithoutActivating()
+        panel = self._panel()
+        panel.SetSize(ventana.GetClientSize())
+        panel.Layout()
+        wx.Yield()
+        margen = panel.FromDIP(formulario.MARGEN)
+        ancho = panel.GetClientSize().width
+        self.assertEqual(rect_visible(ventana.lb_colecciones).x, margen)
+        self.assertEqual(rect_visible(ventana.lb_cola).x, margen)
+        cola = rect_visible(ventana.lb_cola)
+        self.assertEqual(ancho - cola.x - cola.width, margen)
+        canciones = rect_visible(ventana.lb_temas)
+        self.assertEqual(ancho - canciones.x - canciones.width, margen)
+        self.assertEqual(ventana.btn_cola.GetPosition().x, margen)
+        self.assertEqual(ventana.btn_enlace.GetPosition().x, margen)
+        cerrar = ventana.btn_cerrar
+        self.assertEqual(
+            ancho - cerrar.GetPosition().x - cerrar.GetSize().width, margen)
+
     def test_p2_mostrar_filtros_va_a_la_derecha_de_buscar_y_debajo_los_cuadros(
             self):
         ventana = self._abrir(ControlFalso(biblioteca=_biblioteca_de("Rock")))
@@ -667,7 +689,7 @@ class TestVentanaMusica(unittest.TestCase):
             formulario.ENTRE_PARES_EN_RENGLON)
         self.assertEqual(
             casilla.x + casilla.width,
-            panel.GetClientSize().width - 12)
+            panel.GetClientSize().width - formulario.MARGEN)
         mostrar = rect_visible(filtros.cb_mostrar)
         self.assertEqual(
             mostrar.x - (filtros.lb_mostrar.GetPosition().x
@@ -695,7 +717,7 @@ class TestVentanaMusica(unittest.TestCase):
             formulario.ENTRE_PARES_EN_RENGLON)
         self.assertEqual(
             casilla.x + casilla.width,
-            panel.GetClientSize().width - 12)
+            panel.GetClientSize().width - formulario.MARGEN)
 
     def test_colecciones_con_el_color_de_los_campos(self):
         if ALTO_CONTRASTE:

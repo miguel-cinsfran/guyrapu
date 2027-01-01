@@ -633,7 +633,8 @@ class TestLineaDeComando(Base):
         self.assertNotIn("error ", texto)
 
     def test_cero_sin_hallazgos(self):
-        grande = control(rect=[8, 8, 384, 284], etiqueta="", texto_px=[100, 12])
+        grande = control(rect=[24, 24, 352, 252], etiqueta="",
+                         texto_px=[100, 12])
         self.archivo(muestra([grande]))
         codigo, texto = self.correr()
         self.assertEqual(codigo, 0)
@@ -668,6 +669,76 @@ class TestAplastado(Base):
                          etiqueta="B", rect=[40, 20, 10, 10],
                          visible=False)
         self.assertIsNone(self.uno(muestra([justo, oculto]), "aplastado"))
+
+
+class TestBordes(Base):
+
+    def _ventana(self, controles, clase="DialogoPrueba"):
+        return muestra(controles, clase=clase)
+
+    def test_a_24_no_avisa(self):
+        control_ = control(id=1, rect=[24, 24, 352, 252])
+        self.assertIsNone(self.uno(self._ventana([control_]), "bordes"))
+
+    def test_a_16_avisa(self):
+        control_ = control(id=1, rect=[16, 16, 368, 268])
+        encontrado = self.uno(self._ventana([control_]), "bordes")
+        self.assertIsNotNone(encontrado)
+        self.assertEqual(encontrado["gravedad"], "aviso")
+        self.assertIn("16 px", encontrado["detalle"])
+
+    def test_avisa_el_lado_que_se_acerca_al_borde(self):
+        for lado, rect in (("izquierdo", [16, 24, 360, 252]),
+                           ("derecho", [24, 24, 360, 252]),
+                           ("inferior", [24, 24, 352, 260])):
+            with self.subTest(lado=lado):
+                encontrado = self.uno(
+                    self._ventana([control(id=1, rect=rect)]), "bordes")
+                self.assertIsNotNone(encontrado)
+                self.assertIn(f"16 px del borde {lado}",
+                              encontrado["detalle"])
+
+    def test_la_ventana_principal_queda_exceptuada(self):
+        control_ = control(id=1, rect=[0, 0, 100, 24])
+        self.assertIsNone(self.uno(
+            self._ventana([control_], "VentanaPrincipal"), "bordes"))
+
+    def test_la_columna_de_categorias_se_descuenta(self):
+        columna = control(id=1, clase="wxListView", nombre="Categorías",
+                          rect=[0, 0, 200, 300])
+        contenido = control(id=2, rect=[224, 24, 152, 252])
+        self.assertIsNone(self.uno(
+            self._ventana([columna, contenido], "VentanaInteraccion"),
+            "bordes"))
+        cerca = control(id=2, rect=[216, 24, 160, 252])
+        self.assertIsNotNone(self.uno(
+            self._ventana([columna, cerca], "VentanaInteraccion"), "bordes"))
+
+    def test_las_preguntas_quedan_exceptuadas(self):
+        control_ = control(id=1, rect=[84, 24, 292, 252])
+        self.assertIsNone(self.uno(
+            self._ventana([control_], "CuadroMensaje"), "bordes"))
+
+    def test_buscar_en_guyrapu_queda_exceptuado(self):
+        control_ = control(id=1, rect=[8, 8, 384, 284])
+        self.assertIsNone(self.uno(
+            self._ventana([control_], "VentanaBuscar"), "bordes"))
+
+    def test_la_banda_no_cuenta_para_los_bordes(self):
+        banda_ = control(id=1, clase="wxPanel", nombre="BandaMusica",
+                         etiqueta="", rect=[0, 250, 400, 50])
+        dentro = control(id=2, padre=1, rect=[0, 260, 100, 20])
+        contenido = control(id=3, rect=[24, 24, 352, 202])
+        self.assertIsNone(self.uno(
+            self._ventana([banda_, dentro, contenido]), "bordes"))
+
+    def test_el_texto_sin_marco_descuenta_su_sangrado(self):
+        texto = control(id=1, clase="wxTextCtrl", nombre="Estado",
+                        etiqueta="", rect=[34, 24, 332, 252])
+        self.assertIsNone(self.uno(self._ventana([texto]), "bordes"))
+        corrido = control(id=1, clase="wxTextCtrl", nombre="Estado",
+                          etiqueta="", rect=[24, 24, 342, 252])
+        self.assertIsNotNone(self.uno(self._ventana([corrido]), "bordes"))
 
 
 class TestResumen(Base):

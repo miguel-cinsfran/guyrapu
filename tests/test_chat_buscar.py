@@ -242,9 +242,24 @@ class TestCuadroBuscarChat(unittest.TestCase):
             lista.y - (rotulo_resultados.GetPosition().y
                        + rotulo_resultados.GetSize().height),
             formulario.ETIQUETA_A_CONTROL)
-        self.assertEqual(campo.x, 8)
+        self.assertEqual(rotulo_buscar.GetPosition().x, formulario.MARGEN)
+        self.assertEqual(rotulo_buscar.GetPosition().y, formulario.MARGEN)
+        self.assertEqual(campo.x, formulario.MARGEN)
         self.assertEqual(
-            dialogo._panel.GetClientSize().width - campo.x - campo.width, 8)
+            dialogo._panel.GetClientSize().width - campo.x - campo.width,
+            formulario.MARGEN)
+        lista = rect_visible(dialogo.lb_resultados)
+        self.assertEqual(
+            dialogo._panel.GetClientSize().width - lista.x - lista.width,
+            formulario.MARGEN)
+        cliente = dialogo.GetClientSize()
+        cerrar = dialogo.btn_cerrar
+        self.assertEqual(
+            cliente.width - cerrar.GetPosition().x - cerrar.GetSize().width,
+            formulario.MARGEN)
+        self.assertEqual(
+            cliente.height - cerrar.GetPosition().y - cerrar.GetSize().height,
+            formulario.MARGEN)
 
 
 if __name__ == "__main__":

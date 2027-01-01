@@ -16,7 +16,13 @@ from guyrapu.ui import tema
 SECCION_CUANDO = N_("Activación")
 SECCION_ALCANCE = N_("Permiso y espera")
 
-MARGEN = 16
+MARGEN = 24
+# Lo que el Notebook deja alrededor de su página y el Listbook entre su
+# columna y la página; se descuenta para que el contenido quede a 24.
+HUECO_NOTEBOOK = 4
+HUECO_LISTBOOK = 5
+BORDE_NOTEBOOK = MARGEN - HUECO_NOTEBOOK
+BORDE_LISTBOOK = MARGEN - HUECO_LISTBOOK
 ETIQUETA_A_CONTROL = 4
 ETIQUETA_A_CONTROL_EN_RENGLON = 8
 CONTROL_A_ETIQUETA = 12
@@ -40,10 +46,23 @@ ALTO_LISTA_VOCES = 150
 ALTO_MAXIMO = 728
 
 
+def _en_listbook(panel):
+    padre = panel.GetParent()
+    while padre is not None:
+        if isinstance(padre, wx.Listbook):
+            return True
+        padre = padre.GetParent()
+    return False
+
+
 def armar_pagina(panel, contenido):
     """Pone el contenido con el margen común y se lo da a la página."""
     from guyrapu.ui import filas_ajuste
     if filas_ajuste.activa(panel):
+        estado = getattr(panel, "_filas_ajuste", None)
+        if estado is not None and estado.margen == filas_ajuste.MARGEN:
+            estado.margen = (BORDE_LISTBOOK if _en_listbook(panel)
+                             else MARGEN)
         filas_ajuste.armar_pagina(panel, contenido)
         return
     exterior = wx.BoxSizer(wx.VERTICAL)
@@ -207,32 +226,70 @@ def agregar_casillas(sizer, casillas):
     sizer.Add(grilla, 0, wx.EXPAND | wx.TOP, alto)
 
 
-def agregar_pie(contenido, botones, aparte=None):
-    """Botones abajo a la derecha, de igual ancho, y uno aparte a la izquierda."""
+def agregar_pie(contenido, botones, aparte=None, *, igualar=True):
+    """Botones abajo a la derecha y, si los hay, aparte a la izquierda."""
     from guyrapu.ui import filas_ajuste
-    todos = ([aparte] if aparte is not None else []) + list(botones)
+    botones = list(botones)
+    if aparte is None:
+        apartes = []
+    elif isinstance(aparte, (list, tuple)):
+        apartes = list(aparte)
+    else:
+        apartes = [aparte]
+    todos = apartes + botones
     if todos:
         panel = todos[0].GetParent()
         if filas_ajuste.activa(panel):
             filas_ajuste.marcar_ajena(panel, contenido)
-    ancho = max([ANCHO_MINIMO_BOTON]
-                + [boton.GetBestSize().GetWidth() for boton in todos])
-    grupo = (tuple(botones), tuple(boton.GetLabel() for boton in botones))
+    if igualar:
+        ancho = max([ANCHO_MINIMO_BOTON]
+                    + [boton.GetBestSize().GetWidth() for boton in todos])
+        grupo = (tuple(botones), tuple(boton.GetLabel() for boton in botones))
+        for boton in todos:
+            boton.SetMinSize((ancho, -1))
+        for boton in botones:
+            setattr(boton, "_grupo_ancho", grupo)
+    else:
+        for boton in todos:
+            boton.SetMinSize((
+                max(ANCHO_MINIMO_BOTON, boton.GetBestSize().GetWidth()), -1))
     fila = wx.BoxSizer(wx.HORIZONTAL)
     for indice, boton in enumerate(botones):
-        boton.SetMinSize((ancho, -1))
-        setattr(boton, "_grupo_ancho", grupo)
         derecha = ENTRE_BOTONES if indice < len(botones) - 1 else 0
         fila.Add(boton, 0, wx.RIGHT, derecha)
-    if aparte is None:
+    if not apartes:
         contenido.Add(fila, 0, wx.ALIGN_RIGHT | wx.TOP, ANTES_DEL_PIE)
         return
-    aparte.SetMinSize((ancho, -1))
     exterior = wx.BoxSizer(wx.HORIZONTAL)
-    exterior.Add(aparte, 0)
+    for indice, boton in enumerate(apartes):
+        derecha = ENTRE_BOTONES if indice < len(apartes) - 1 else 0
+        exterior.Add(boton, 0, wx.RIGHT, derecha)
     exterior.AddStretchSpacer(1)
     exterior.Add(fila, 0)
     contenido.Add(exterior, 0, wx.EXPAND | wx.TOP, ANTES_DEL_PIE)
+
+
+def con_margen_lateral(control, *, izquierda=None, derecha=None,
+                       expandir=True):
+    """Pone un control o sizer con margen a los costados y sin tocar arriba."""
+    izquierda = MARGEN if izquierda is None else izquierda
+    derecha = MARGEN if derecha is None else derecha
+    fila = wx.BoxSizer(wx.HORIZONTAL)
+    fila.AddSpacer(izquierda)
+    fila.Add(control, 1 if expandir else 0,
+             wx.EXPAND if expandir else 0)
+    fila.AddSpacer(derecha)
+    return fila
+
+
+def fila_de_botones(botones):
+    """Una fila de botones sueltos, con el hueco común entre ellos."""
+    fila = wx.BoxSizer(wx.HORIZONTAL)
+    botones = tuple(botones)
+    for indice, boton in enumerate(botones):
+        derecha = ENTRE_BOTONES if indice < len(botones) - 1 else 0
+        fila.Add(boton, 0, wx.RIGHT, derecha)
+    return fila
 
 
 def columnas(contenido, izquierda, derecha):

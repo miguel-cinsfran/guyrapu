@@ -15,11 +15,10 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import nombres_escena
 from guyrapu.restream import perfiles, resumen_cuenta
-from guyrapu.ui import botonera, confirmar, fila_restream
+from guyrapu.ui import botonera, confirmar, fila_restream, formulario
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.pedir_texto import pedir_texto
-from guyrapu.ui.preferencias_comun import fila_horizontal
 from guyrapu.ui.restream_perfil import DialogoPerfilRestream
 from guyrapu.ui.skin import filas
 
@@ -51,9 +50,10 @@ class PaginaPerfiles(wx.Panel):
         filas.poner(self.lista_perfiles, self._fila_dibujada, negrita=True)
         etiquetas = self._etiquetas()
         self._lista_acciones = self._crear_lista_acciones(etiquetas)
-        vs.Add(self.lista_perfiles, 1, wx.EXPAND | wx.ALL, 8)
+        vs.Add(self.lista_perfiles, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
         self._crear_botones(etiquetas)
-        vs.Add(fila_horizontal(self._botones), 0, wx.ALL, 10)
+        vs.Add(formulario.fila_de_botones(self._botones), 0,
+               wx.TOP | wx.BOTTOM, 10)
         self.SetSizer(vs)
 
     def _etiquetas(self):

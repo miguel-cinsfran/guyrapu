@@ -97,7 +97,7 @@ class CuadroBuscarOpciones(wx.Dialog):
         fila.Add(self.btn_cancelar, 0)
         vs.Add(fila, 0, wx.ALIGN_RIGHT | wx.TOP, formulario.ENTRE_BOTONES)
         exterior = wx.BoxSizer(wx.VERTICAL)
-        exterior.Add(vs, 1, wx.EXPAND | wx.ALL, formulario.ENTRE_CASILLAS)
+        exterior.Add(vs, 1, wx.EXPAND | wx.ALL, formulario.MARGEN)
         panel.SetSizer(exterior)
         self._conectar()
 

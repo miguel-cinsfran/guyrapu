@@ -125,11 +125,16 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         arriba.Add(izquierda, 0, wx.EXPAND | wx.RIGHT, 8)
         arriba.Add(derecha, 1, wx.EXPAND)
         vs = wx.FlexGridSizer(cols=1, vgap=0, hgap=0)
-        vs.Add(arriba, 0, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
-        vs.Add(self.btn_cola, 0, wx.TOP | wx.LEFT | wx.RIGHT, 12)
-        vs.Add(self.lb_cola, 0, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
-        vs.Add(self._fila_igualando(panel), 0, wx.EXPAND | wx.TOP | wx.LEFT | wx.RIGHT, 12)
-        vs.Add(self._fila_pie(panel), 0, wx.EXPAND | wx.ALL, 12)
+        vs.Add(formulario.con_margen_lateral(arriba), 0,
+               wx.EXPAND | wx.TOP, 12)
+        vs.Add(formulario.con_margen_lateral(self.btn_cola, expandir=False),
+               0, wx.TOP, 12)
+        vs.Add(formulario.con_margen_lateral(self.lb_cola), 0,
+               wx.EXPAND | wx.TOP, 12)
+        vs.Add(formulario.con_margen_lateral(self._fila_igualando(panel)), 0,
+               wx.EXPAND | wx.TOP, 12)
+        vs.Add(formulario.con_margen_lateral(self._fila_pie(panel)), 0,
+               wx.EXPAND | wx.TOP | wx.BOTTOM, 12)
         vs.Add(self.banda, 0, wx.EXPAND)
         vs.AddGrowableCol(0, 1)
         vs.AddGrowableRow(0, 3)

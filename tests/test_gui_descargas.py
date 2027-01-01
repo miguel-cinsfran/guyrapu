@@ -278,7 +278,55 @@ class TestPaginaUnica(unittest.TestCase):
         self.assertEqual(
             cliente.GetWidth() - posicion.x - tamano.GetWidth(), 24)
         self.assertEqual(
-            cliente.GetHeight() - posicion.y - tamano.GetHeight(), 16)
+            cliente.GetHeight() - posicion.y - tamano.GetHeight(),
+            dialogo.FromDIP(formulario.MARGEN))
+
+    def _rect_en_ventana(self, ventana, control):
+        rect = rect_visible(control)
+        padre = control.GetParent()
+        punto = padre.ClientToScreen((rect.x, rect.y))
+        origen = ventana.ClientToScreen((0, 0))
+        return wx.Rect(punto.x - origen.x, punto.y - origen.y,
+                       rect.width, rect.height)
+
+    def test_p2_pestanas_contenido_y_pie_a_24(self):
+        dialogo = self._dialogo()
+        dialogo._temporizador.Stop()
+        dialogo.ShowWithoutActivating()
+        self.addCleanup(dialogo.Hide)
+        dialogo.Layout()
+        wx.Yield()
+        cliente = dialogo.GetClientSize()
+        margen = dialogo.FromDIP(formulario.MARGEN)
+        origen = dialogo.ClientToScreen((0, 0))
+        for indice in range(dialogo.pestanas.GetPageCount()):
+            dialogo.pestanas.SetSelection(indice)
+            pagina = dialogo.pestanas.GetPage(indice)
+            pagina.Layout()
+            wx.Yield()
+            with self.subTest(pagina=dialogo.pestanas.GetPageText(indice)):
+                izquierda = pagina.GetScreenPosition().x - origen.x
+                self.assertEqual(izquierda, margen)
+                self.assertEqual(
+                    cliente.width - izquierda - pagina.GetSize().width,
+                    margen)
+                controles = [
+                    hijo for hijo in pagina.GetChildren()
+                    if isinstance(hijo, (wx.StaticText, wx.Button,
+                                         wx.ListCtrl, wx.Choice,
+                                         wx.ComboBox, wx.CheckBox))
+                    and hijo.IsShownOnScreen()]
+                self.assertTrue(controles)
+                rects = [self._rect_en_ventana(dialogo, control)
+                         for control in controles]
+                self.assertEqual(min(rect.x for rect in rects), margen)
+                self.assertEqual(
+                    cliente.width - max(rect.x + rect.width
+                                        for rect in rects), margen)
+        cerrar = self._rect_en_ventana(dialogo, dialogo.btn_cerrar)
+        self.assertEqual(cliente.width - (cerrar.x + cerrar.width), margen)
+        self.assertEqual(
+            cliente.height - (cerrar.y + cerrar.height), margen)
 
     def test_p4_cerrar_queda_a_12_de_lo_que_tiene_arriba(self):
         dialogo = self._dialogo()
@@ -454,7 +502,7 @@ class TestPaginaUnica(unittest.TestCase):
             formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
         self.assertEqual(
             elegir.x + elegir.width,
-            pagina.GetClientSize().width - 8)
+            pagina.GetClientSize().width)
 
     def test_la_lista_de_descargas_anota_el_nombre_para_msaa(self):
         with mock.patch.object(nombre_msaa, "poner",

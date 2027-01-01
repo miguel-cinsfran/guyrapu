@@ -19,7 +19,7 @@ from guyrapu.core.config import APP_NAME
 from guyrapu.core.idioma import _
 from guyrapu.restream import canal_youtube, resumen_cuenta
 from guyrapu.restream.api import ErrorApi
-from guyrapu.ui import ayuda_manual, paleta, tecla_escape
+from guyrapu.ui import ayuda_manual, formulario, paleta, tecla_escape
 from guyrapu.ui import restream_acciones_destino
 from guyrapu.ui.accesibilidad import anunciar, enlazar_anuncio_de_pestana, nombre_accesible
 from guyrapu.ui.aviso_importante import avisar
@@ -93,7 +93,7 @@ class VentanaRestream(wx.Dialog):
         vs = wx.BoxSizer(wx.VERTICAL)
         self.nb = wx.Notebook(panel, name="PestanasRestream")
         self._crear_paginas()
-        vs.Add(self.nb, 1, wx.EXPAND | wx.ALL, 10)
+        vs.Add(self.nb, 1, wx.EXPAND | wx.ALL, formulario.BORDE_NOTEBOOK)
         self._crear_cerrar(panel, vs)
         panel.SetSizer(vs)
         self._enlazar_ventana()
@@ -108,7 +108,7 @@ class VentanaRestream(wx.Dialog):
         self.btn_cerrar = wx.Button(
             panel, wx.ID_CANCEL, _("Cerra&r"), name=_("Cerrar"))
         nombre_accesible(self.btn_cerrar, self.btn_cerrar.GetName())
-        vs.Add(self.btn_cerrar, 0, wx.ALIGN_RIGHT | wx.ALL, 10)
+        vs.Add(self.btn_cerrar, 0, wx.ALIGN_RIGHT | wx.RIGHT | wx.BOTTOM, formulario.MARGEN)
         self.btn_cerrar.Bind(
             wx.EVT_BUTTON, lambda evento: self._cerrar())
 

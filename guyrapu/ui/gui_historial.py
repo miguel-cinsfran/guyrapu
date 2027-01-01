@@ -68,7 +68,8 @@ class HistorialDialog(wx.Dialog):
         self._nota = wx.StaticText(
             panel, name="NotaHistorial", label=self._nota_texto)
         _pintar(self._nota, fg=_T.dim)
-        vs.Add(self._nota, 0, wx.ALL, 10)
+        vs.Add(self._nota, 0,
+               wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, formulario.MARGEN)
 
         self.nb = wx.Notebook(panel, name="PestanasHistorial")
         self._listas: dict[str, wx.ListBox] = {}
@@ -76,7 +77,7 @@ class HistorialDialog(wx.Dialog):
         for titulo, plat in _PLATAFORMAS:
             self._listas[plat] = self._crear_pagina(titulo, plat)
         enlazar_anuncio_de_pestana(self.nb)
-        vs.Add(self.nb, 1, wx.EXPAND | wx.ALL, 10)
+        vs.Add(self.nb, 1, wx.EXPAND | wx.ALL, formulario.BORDE_NOTEBOOK)
 
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.btn_conectar = wx.Button(panel, label=_("&Conectar"), name="ConectarHistorial")
@@ -87,7 +88,8 @@ class HistorialDialog(wx.Dialog):
         row.Add(self.btn_conectar, 0)
         row.AddSpacer(formulario.ENTRE_BOTONES)
         row.Add(self.btn_cerrar, 0)
-        vs.Add(row, 0, wx.EXPAND | wx.ALL, 10)
+        vs.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM,
+               formulario.MARGEN)
 
         panel.SetSizer(vs)
         marco = wx.BoxSizer(wx.VERTICAL)
@@ -107,7 +109,7 @@ class HistorialDialog(wx.Dialog):
     def _ajustar_nota(self):
         self._nota.SetFont(letra.fuente(16))
         ancho = (self.GetClientSize().width
-                 - 2 * self.FromDIP(10) - self.FromDIP(2))
+                 - 2 * self.FromDIP(formulario.MARGEN) - self.FromDIP(2))
         if ancho <= 0 or ancho == self._ancho_nota:
             return
         self._ancho_nota = ancho
@@ -133,7 +135,7 @@ class HistorialDialog(wx.Dialog):
             Accion("eliminar", _("E&liminar"), lambda: self._quitar(),
                    tecla="suprimir"),
         ), vacio)
-        pvs.Add(lb, 1, wx.EXPAND | wx.ALL, 8)
+        pvs.Add(lb, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
         pag.SetSizer(pvs)
         self.nb.AddPage(pag, titulo)
         return lb

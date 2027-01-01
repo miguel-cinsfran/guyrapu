@@ -82,7 +82,7 @@ class BaseMedidas(unittest.TestCase):
 class TestMedidas(BaseMedidas):
 
     def test_las_medidas_viven_en_la_pieza(self):
-        self.assertEqual(formulario.MARGEN, 16)
+        self.assertEqual(formulario.MARGEN, 24)
         self.assertEqual(formulario.ETIQUETA_A_CONTROL, 4)
         self.assertEqual(formulario.CONTROL_A_ETIQUETA, 12)
         self.assertEqual(formulario.ANTES_DE_TITULO, 20)
@@ -104,14 +104,15 @@ class TestMedidas(BaseMedidas):
         formulario.agregar_pie(self.contenido, [aceptar, cancelar])
         self._medir()
         rect_campo = rect_visible(campo)
-        self.assertEqual(rect_campo.x, 16)
+        self.assertEqual(rect_campo.x, formulario.MARGEN)
         self.assertEqual(rect_campo.y - (
             rotulo.GetPosition().y + rotulo.GetSize().height), 4)
         self.assertIsNotNone(segundo)
         rect_segundo = rect_visible(segundo)
-        self.assertEqual(rect_segundo.x, 16)
+        self.assertEqual(rect_segundo.x, formulario.MARGEN)
         ancho = self.panel.GetClientSize().width
-        self.assertEqual(ancho - rect_segundo.x - rect_segundo.width, 16)
+        self.assertEqual(ancho - rect_segundo.x - rect_segundo.width,
+                         formulario.MARGEN)
         self.assertEqual(aceptar.GetPosition().y - (
             rect_segundo.y + rect_segundo.height), 16)
 
@@ -310,7 +311,7 @@ class TestMedidas(BaseMedidas):
             aceptar.GetPosition().x + aceptar.GetSize().width), 8)
         ancho = self.panel.GetClientSize().width
         self.assertEqual(ancho - cancelar.GetPosition().x
-                         - cancelar.GetSize().width, 16)
+                         - cancelar.GetSize().width, formulario.MARGEN)
 
     def test_el_pie_acepta_un_boton_aparte_a_la_izquierda_del_mismo_ancho(
             self):

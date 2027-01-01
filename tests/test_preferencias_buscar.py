@@ -25,7 +25,7 @@ from guyrapu.ui import (formulario, gui_preferencias, paleta,
                         preferencias_transmision, tema)
 from guyrapu.voice import motores, reproductor_pcm
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 class Evento:
@@ -99,6 +99,33 @@ class TestCuadroBuscarOpciones(unittest.TestCase):
         self.assertEqual(
             cuadro.lb_resultados.GetString(0),
             _(preferencias_buscar.TEXTO_ESCRIBE))
+
+    def test_p5_deja_24_en_los_cuatro_lados(self):
+        cuadro = self._cuadro()
+        cuadro.ShowWithoutActivating()
+        self.addCleanup(cuadro.Hide)
+        cuadro.Layout()
+        wx.Yield()
+        panel = cuadro._panel
+        margen = cuadro.FromDIP(formulario.MARGEN)
+        rotulo = panel.GetChildren()[0]
+        self.assertEqual(
+            (rotulo.GetPosition().x, rotulo.GetPosition().y),
+            (margen, margen))
+        ancho, alto = panel.GetClientSize()
+        campo = rect_visible(cuadro.txt_buscar)
+        self.assertEqual(campo.x, margen)
+        self.assertEqual(ancho - campo.x - campo.width, margen)
+        lista = rect_visible(cuadro.lb_resultados)
+        self.assertEqual(lista.x, margen)
+        self.assertEqual(ancho - lista.x - lista.width, margen)
+        cancelar = cuadro.btn_cancelar
+        self.assertEqual(
+            ancho - cancelar.GetPosition().x - cancelar.GetSize().width,
+            margen)
+        self.assertEqual(
+            alto - cancelar.GetPosition().y - cancelar.GetSize().height,
+            margen)
 
     def test_sin_texto_no_lista_las_ciento_quince(self):
         cuadro = self._cuadro()
@@ -373,7 +400,7 @@ class TestPreferenciasBuscarDialogo(_ConPreferenciasDePrueba):
             (0, 0)).x
         self.assertEqual(
             dialogo.btn_buscar.GetPosition().x,
-            x_pagina + dialogo.FromDIP(formulario.MARGEN))
+            x_pagina + dialogo.FromDIP(formulario.BORDE_LISTBOOK))
 
     def test_p4_cancelar_devuelve_el_foco_y_conserva_lo_no_guardado(self):
         dialogo = gui_preferencias.PreferenciasDialog(

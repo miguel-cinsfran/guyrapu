@@ -292,17 +292,17 @@ class TestColumnaDeCategorias(_ConDialogo):
         self.assertTrue(_hay_color(imagen, ultima, _T.rail_on, 2),
                         "la última categoría no se pinta entera")
 
-    def test_r4_el_pie_vuelve_a_diez_y_las_veintiuna_entran_enteras(self):
+    def test_el_pie_deja_doce_y_las_veintiuna_entran_enteras(self):
         dialogo = self._ventana_final("Eventos del directo")
         lista = dialogo.lista_categorias
         panel = dialogo.FindWindowByName("PanelPreferencias")
         borde = dialogo.nb.GetPosition().y + dialogo.nb.GetSize().height
         boton = dialogo.btn_buscar
-        self.assertEqual(boton.GetPosition().y - borde, dialogo.FromDIP(6))
+        self.assertEqual(boton.GetPosition().y - borde, dialogo.FromDIP(12))
         self.assertEqual(
             panel.GetClientSize().height
             - (boton.GetPosition().y + boton.GetSize().height),
-            dialogo.FromDIP(6))
+            dialogo.FromDIP(12))
         ultima = _rect_pintado(lista, 20)
         self.assertLessEqual(ultima.bottom, lista.GetClientSize().height)
         self.assertFalse(lista.HasScrollbar(wx.VERTICAL))
@@ -310,6 +310,21 @@ class TestColumnaDeCategorias(_ConDialogo):
         imagen = _capturar(lista)
         self.assertTrue(_hay_color(imagen, ultima, _T.rail_on, 2),
                         "la última categoría no se pinta entera")
+
+    def test_la_lista_ocupa_el_alto_del_libro_al_abrir_y_al_agrandar(self):
+        dialogo = self._ventana_final()
+        lista = dialogo.lista_categorias
+        barra = wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X)
+        for alto, tapa in ((720, 0), (600, barra), (720, 0)):
+            with self.subTest(alto=alto):
+                dialogo.SetSize((960, alto))
+                self._layout_galeria(dialogo)
+                self._layout_galeria(dialogo)
+                tamano, cliente = lista.GetSize(), lista.GetClientSize()
+                self.assertEqual(
+                    tamano.height, dialogo.nb.GetClientSize().height)
+                self.assertEqual(cliente.height, tamano.height)
+                self.assertEqual(tamano.width - cliente.width, tapa)
 
     def test_p4_un_clic_elige_la_categoria_pintada_y_junto_a_una_linea(self):
         dialogo, lista = self._lista()

@@ -20,7 +20,7 @@ from guyrapu.ui import mensaje_automatico_cuadro, probar_aviso
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.lista_acciones import Accion
 from guyrapu.ui.pagina_de_lista import (
-    BORDE_LISTA, BORDE_ROTULO, ESPACIO_LISTA_BOTONES)
+    BORDE_LISTA, BORDE_ROTULO, ESPACIO_LISTA_BOTONES, en_margen)
 from guyrapu.ui.panel_de_coleccion import PanelDeColeccion
 from guyrapu.ui.preferencias_comun import ANCHO_NOTA
 from guyrapu.ui.tema import _T
@@ -80,7 +80,7 @@ class PanelMensajesAutomaticos(PanelDeColeccion):
             self, name="ExplicacionMensajes", label=_(EXPLICACION))
         nota.SetForegroundColour(_T.dim)
         nota.Wrap(ANCHO_NOTA)
-        vs.Add(nota, 0, wx.LEFT | wx.RIGHT | wx.TOP, BORDE_ROTULO)
+        vs.Add(en_margen(nota), 0, wx.EXPAND | wx.TOP, BORDE_ROTULO)
         vs.AddSpacer(ESPACIO_LISTA_BOTONES)
         self.chk_programados = wx.CheckBox(
             self, label=_("Acti&var mensajes automáticos"),

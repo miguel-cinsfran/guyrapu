@@ -39,8 +39,8 @@ from guyrapu.ui.descargas_listas import PaginaDescargas
 from guyrapu.ui.buscador_acciones import anunciar_agregados
 from guyrapu.ui.descargas_acciones import ofrecer_carpeta
 from guyrapu.ui.gui import anunciar
-from guyrapu.ui import (ayuda_manual, confirmar, paleta, recordar_lugar,
-                        temporizador)
+from guyrapu.ui import (ayuda_manual, confirmar, formulario, paleta,
+                        recordar_lugar, temporizador)
 from guyrapu.ui.accesibilidad import enlazar_anuncio_de_pestana
 from guyrapu.voice import sound_player as _snd
 
@@ -199,9 +199,11 @@ class GestorDescargasDialog(wx.Dialog):
         self._banda = BandaDescargas(panel)
         vs.Add(self._banda, 0, wx.EXPAND)
         vs.AddSpacer(12)
-        vs.Add(self._seccion_listas(panel), 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
+        vs.Add(self._seccion_listas(panel), 1,
+               wx.EXPAND | wx.LEFT | wx.RIGHT, formulario.BORDE_NOTEBOOK)
         vs.AddSpacer(12)
-        vs.Add(self._seccion_botones(panel), 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 24)
+        vs.Add(self._seccion_botones(panel), 0,
+               wx.EXPAND | wx.LEFT | wx.RIGHT, formulario.MARGEN)
         panel.SetSizer(vs)
         self._banda.mostrar(self.pagina_descargas._todas)
 
@@ -223,7 +225,7 @@ class GestorDescargasDialog(wx.Dialog):
                                     name="CerrarGestorDescargas")
         self.btn_cerrar.Bind(wx.EVT_BUTTON, self._on_cerrar)
         fila.AddStretchSpacer(1)
-        fila.Add(self.btn_cerrar, 0, wx.BOTTOM, 16)
+        fila.Add(self.btn_cerrar, 0, wx.BOTTOM, formulario.MARGEN)
         return fila
 
     # ── Callbacks de UI ──────────────────────────────────────────────────────

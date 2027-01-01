@@ -42,29 +42,32 @@ class PaginaDeListaTest(unittest.TestCase):
         pagina_de_lista.agregar_botones(sizer, fila)
         return sizer, rotulo, lista, fila
 
+    def _ventanas_de(self, sizer):
+        ventanas = []
+        for item in sizer.GetChildren():
+            if item.GetWindow() is not None:
+                ventanas.append(item.GetWindow())
+            elif item.GetSizer() is not None:
+                ventanas.extend(self._ventanas_de(item.GetSizer()))
+        return ventanas
+
     def test_cada_control_va_con_el_ritmo_de_formulario(self):
         sizer, rotulo, lista, fila = self._armar()
         items = sizer.GetChildren()
         self.assertEqual(len(items), 6)
-        self.assertIs(items[0].GetWindow(), rotulo)
-        self.assertIs(items[2].GetWindow(), lista)
-        self.assertIs(items[4].GetSizer(), fila)
+        self.assertEqual(self._ventanas_de(items[0].GetSizer()), [rotulo])
+        self.assertEqual(self._ventanas_de(items[2].GetSizer()), [lista])
+        self.assertEqual(self._ventanas_de(items[4].GetSizer()),
+                         [b.GetWindow() for b in fila.GetChildren()])
         self.assertEqual(
-            (items[0].GetProportion(), items[0].GetFlag(),
-             items[0].GetBorder()),
-            (0, wx.LEFT | wx.RIGHT | wx.TOP, formulario.MARGEN))
+            (items[0].GetProportion(), items[0].GetBorder()),
+            (0, formulario.MARGEN))
         self.assertEqual(items[1].GetSpacer().GetHeight(),
                          formulario.ETIQUETA_A_CONTROL)
-        self.assertEqual(
-            (items[2].GetProportion(), items[2].GetFlag(),
-             items[2].GetBorder()),
-            (1, wx.EXPAND | wx.LEFT | wx.RIGHT, formulario.MARGEN))
+        self.assertEqual(items[2].GetProportion(), 1)
         self.assertEqual(items[3].GetSpacer().GetHeight(),
                          formulario.CONTROL_A_ETIQUETA)
-        self.assertEqual(
-            (items[4].GetProportion(), items[4].GetFlag(),
-             items[4].GetBorder()),
-            (0, wx.EXPAND | wx.LEFT | wx.RIGHT, formulario.MARGEN))
+        self.assertEqual(items[4].GetProportion(), 0)
         self.assertEqual(items[5].GetSpacer().GetHeight(),
                          formulario.MARGEN - botonera.HUECO)
 
@@ -72,10 +75,8 @@ class PaginaDeListaTest(unittest.TestCase):
         sizer, _rotulo, _lista, _fila = self._armar(borde_superior=False)
         items = sizer.GetChildren()
         self.assertEqual(
-            (items[0].GetFlag(), items[0].GetBorder()),
-            (wx.LEFT | wx.RIGHT, formulario.MARGEN))
-        self.assertEqual(items[2].GetFlag(),
-                         wx.EXPAND | wx.LEFT | wx.RIGHT)
+            (items[0].GetFlag() & wx.TOP, items[0].GetBorder()),
+            (0, 0))
 
     def test_una_pagina_real_respeta_los_huecos_entre_controles(self):
         with tempfile.TemporaryDirectory() as carpeta:
@@ -85,18 +86,19 @@ class PaginaDeListaTest(unittest.TestCase):
                 panel.SetSize((600, 500))
                 panel.Layout()
                 items = panel.GetSizer().GetChildren()
-                rotulo = items[0].GetWindow()
-                lista = items[2].GetWindow()
-                fila = items[4].GetSizer()
-                boton = fila.GetItem(0).GetWindow()
-                ultimo = fila.GetChildren()[-1].GetWindow()
+                rotulo = self._ventanas_de(items[0].GetSizer())[0]
+                lista = self._ventanas_de(items[2].GetSizer())[0]
+                botones = self._ventanas_de(items[4].GetSizer())
+                boton = botones[0]
+                ultimo = botones[-1]
                 self.assertEqual(_hueco(rotulo, lista),
                                  formulario.ETIQUETA_A_CONTROL)
                 self.assertEqual(
                     _hueco(lista, boton), formulario.CONTROL_A_ETIQUETA)
-                self.assertEqual(rotulo.GetPosition().x, formulario.MARGEN)
-                self.assertEqual(rect_visible(lista).x, formulario.MARGEN)
-                self.assertEqual(boton.GetPosition().x, formulario.MARGEN)
+                izquierda = formulario.MARGEN - formulario.HUECO_LISTBOOK
+                self.assertEqual(rotulo.GetPosition().x, izquierda)
+                self.assertEqual(rect_visible(lista).x, izquierda)
+                self.assertEqual(boton.GetPosition().x, izquierda)
                 self.assertEqual(
                     panel.GetClientSize().height - ultimo.GetPosition().y
                     - ultimo.GetSize().height, formulario.MARGEN)
@@ -113,10 +115,14 @@ class PaginaDeListaTest(unittest.TestCase):
                 panel.SetSize((600, 500))
                 panel.Layout()
                 items = panel.GetSizer().GetChildren()
-                nota = items[0].GetWindow()
+                nota = self._ventanas_de(items[0].GetSizer())[0]
                 casilla = items[2].GetWindow()
-                rotulo = items[4].GetWindow()
+                rotulo = self._ventanas_de(items[4].GetSizer())[0]
                 self.assertEqual(nota.GetPosition().y, formulario.MARGEN)
+                self.assertEqual(
+                    {control.GetPosition().x
+                     for control in (nota, casilla, rotulo)},
+                    {pagina_de_lista.BORDE_LISTA})
                 self.assertEqual(_hueco(nota, casilla),
                                  formulario.CONTROL_A_ETIQUETA)
                 self.assertEqual(_hueco(casilla, rotulo),
@@ -130,7 +136,7 @@ class PaginaDeListaTest(unittest.TestCase):
                 panel.SetSize((600, 500))
                 panel.Layout()
                 items = panel.GetSizer().GetChildren()
-                lista = items[2].GetWindow()
+                lista = self._ventanas_de(items[2].GetSizer())[0]
                 rotulo = items[4].GetWindow()
                 deslizador = items[6].GetWindow()
                 self.assertEqual(_hueco(lista, rotulo),

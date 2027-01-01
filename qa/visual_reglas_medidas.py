@@ -250,3 +250,122 @@ def texto_cabe(control, relleno):
         return False
     renglones = alto // alto_letra
     return renglones > 1 and texto <= renglones * ancho * APROVECHADO
+
+
+BORDE_ESPERADO_PX = 24
+CLASES_BORDE_EXCEPTUADAS = frozenset((
+    "VentanaPrincipal", "VentanaBuscar", "CuadroMensaje"))
+# El texto sin marco va sangrado 10 px dentro del marco que pinta la piel;
+# las listas, 4 px. Se descuenta para medir el borde visible.
+SANGRADO_BORDE = {
+    "wxTextCtrl": (10, 0), "wxSpinCtrl": (10, 0),
+    "wxSpinCtrlDouble": (10, 0),
+    "wxListBox": (4, 4), "wxCheckListBox": (4, 4),
+    "wxListCtrl": (4, 4), "wxListView": (4, 4),
+}
+
+
+def _ancestros(control, por_id):
+    vistos = set()
+    padre = control.get("padre")
+    while padre is not None and padre not in vistos:
+        vistos.add(padre)
+        yield padre
+        nodo = por_id.get(padre)
+        padre = nodo.get("padre") if nodo else None
+
+
+def _bandas(ventana):
+    """Paneles a sangre arriba o abajo, con su rectángulo."""
+    ancho, alto = ventana["cliente"]
+    halladas = {}
+    for c in ventana["controles"]:
+        if not c["visible"] or c["clase"] != "wxPanel":
+            continue
+        x, y, w, h = c["rect"]
+        if (x == 0 and w == ancho and 0 < h < alto
+                and (y == 0 or y + h == alto)):
+            halladas[c["id"]] = c
+    return halladas
+
+
+def _columna(ventana):
+    """El borde final de la columna o dibujo de la izquierda, si lo hay."""
+    ancho, alto = ventana["cliente"]
+    columnas = [
+        c for c in ventana["controles"]
+        if c["visible"] and c["rect"][0] == 0 and c["rect"][1] == 0
+        and 0 < c["rect"][2] < ancho - 50 and c["rect"][3] >= alto * 0.5]
+    if not columnas:
+        return None
+    columna = max(columnas, key=lambda c: c["rect"][2] * c["rect"][3])
+    return columna["rect"][0] + columna["rect"][2]
+
+
+def _sangrado(clase):
+    return SANGRADO_BORDE.get(clase, (0, 0))
+
+
+def controles_de_borde(ventana):
+    """Controles sueltos que cuentan para los bordes y el fondo a medir."""
+    por_id = _por_id(ventana["controles"])
+    bandas = _bandas(ventana)
+    controles = []
+    for c in para_margen(ventana):
+        if c["id"] in bandas:
+            continue
+        if any(a in bandas for a in _ancestros(c, por_id)):
+            continue
+        controles.append(c)
+    fondo = ventana["cliente"][1]
+    for banda in bandas.values():
+        if banda["rect"][1] > 0:
+            fondo = min(fondo, banda["rect"][1])
+    columna = _columna(ventana)
+    if columna is not None:
+        controles = [c for c in controles
+                     if c["rect"][0] + c["rect"][2] > columna]
+    return controles, fondo, columna
+
+
+def _rect_de_borde(control):
+    dx, dy = _sangrado(control["clase"])
+    x, y, w, h = control["rect"]
+    return x - dx, y - dy, w + 2 * dx, h + 2 * dy
+
+
+def regla_bordes(ventana):
+    """El contenido debe dejar 24 px a la izquierda, derecha y abajo."""
+    if ventana.get("clase") in CLASES_BORDE_EXCEPTUADAS:
+        return []
+    controles, fondo, columna = controles_de_borde(ventana)
+    if not controles:
+        return []
+    ancho = ventana["cliente"][0]
+    medidos = [(c, *_rect_de_borde(c)) for c in controles]
+    lados = [
+        ("izquierdo", min(medidos, key=lambda item: item[1] - (columna or 0)),
+         lambda item: item[1] - (columna or 0)),
+    ]
+    if columna is None:
+        lados += [
+            ("derecho", min(
+                medidos, key=lambda item: ancho - item[1] - item[3]),
+             lambda item: ancho - item[1] - item[3]),
+            ("inferior", min(
+                medidos, key=lambda item: fondo - item[2] - item[4]),
+             lambda item: fondo - item[2] - item[4]),
+        ]
+    hallazgos = []
+    for lado, elegido, distancia_de in lados:
+        distancia = distancia_de(elegido)
+        if distancia == BORDE_ESPERADO_PX:
+            continue
+        detalle = (f"a {distancia} px del borde {lado}, "
+                   f"se esperan {BORDE_ESPERADO_PX} px")
+        hallazgos.append({
+            "gravedad": "aviso", "regla": "bordes",
+            "muestra": ventana["muestra"], "pagina": ventana.get("pagina"),
+            "control": elegido[0]["nombre"], "detalle": detalle,
+        })
+    return hallazgos

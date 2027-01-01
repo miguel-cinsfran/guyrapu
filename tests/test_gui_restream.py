@@ -156,6 +156,51 @@ class PruebaVentanaRestream(unittest.TestCase):
         self.addCleanup(destruir, dialogo)
         return dialogo
 
+    def _rect_en_ventana(self, ventana, control):
+        rect = rect_visible(control)
+        padre = control.GetParent()
+        punto = padre.ClientToScreen((rect.x, rect.y))
+        origen = ventana.ClientToScreen((0, 0))
+        return wx.Rect(punto.x - origen.x, punto.y - origen.y,
+                       rect.width, rect.height)
+
+    def test_p2_pestanas_contenido_y_pie_a_24(self):
+        dialogo = self._ventana(cuenta=CuentaFalsa(False))
+        dialogo.ShowWithoutActivating()
+        self.addCleanup(dialogo.Hide)
+        dialogo.Layout()
+        wx.Yield()
+        cliente = dialogo.GetClientSize()
+        margen = dialogo.FromDIP(formulario.MARGEN)
+        origen = dialogo.ClientToScreen((0, 0))
+        for indice in range(dialogo.nb.GetPageCount()):
+            dialogo.nb.SetSelection(indice)
+            pagina = dialogo.nb.GetPage(indice)
+            pagina.Layout()
+            wx.Yield()
+            with self.subTest(pagina=dialogo.nb.GetPageText(indice)):
+                izquierda = pagina.GetScreenPosition().x - origen.x
+                self.assertEqual(izquierda, margen)
+                self.assertEqual(
+                    cliente.width - izquierda - pagina.GetSize().width,
+                    margen)
+                controles = [
+                    hijo for hijo in pagina.GetChildren()
+                    if isinstance(hijo, (wx.StaticText, wx.Button,
+                                         wx.ListBox, wx.Choice, wx.TextCtrl))
+                    and hijo.IsShownOnScreen()]
+                self.assertTrue(controles)
+                rects = [self._rect_en_ventana(dialogo, control)
+                         for control in controles]
+                self.assertEqual(min(rect.x for rect in rects), margen)
+                self.assertEqual(
+                    cliente.width - max(rect.x + rect.width
+                                        for rect in rects), margen)
+        cerrar = self._rect_en_ventana(dialogo, dialogo.btn_cerrar)
+        self.assertEqual(cliente.width - (cerrar.x + cerrar.width), margen)
+        self.assertEqual(
+            cliente.height - (cerrar.y + cerrar.height), margen)
+
     def test_p1_cuatro_pestanas_en_orden_y_abre_en_cuenta_sin_conectar(self):
         dialogo = self._ventana(cuenta=CuentaFalsa(False))
         self.assertEqual("PestanasRestream", dialogo.nb.GetName())

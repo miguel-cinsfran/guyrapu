@@ -14,10 +14,9 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.restream import resumen_cuenta
-from guyrapu.ui import boton_motivo, confirmar, tema
+from guyrapu.ui import boton_motivo, confirmar, formulario, tema
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
-from guyrapu.ui.preferencias_comun import (
-    CampoEstado, fila_horizontal, mostrar_control)
+from guyrapu.ui.preferencias_comun import CampoEstado, mostrar_control
 from guyrapu.ui.skin import desplazamiento
 
 
@@ -42,7 +41,7 @@ class PaginaCuenta(wx.Panel):
             self, _("Estado de la cuenta"), lineas=2)
         nombre_accesible(self.txt_estado, _("Estado de la cuenta"))
         self.txt_estado.Bind(wx.EVT_SIZE, self._al_cambiar_tamano_estado)
-        vs.Add(self.txt_estado, 0, wx.EXPAND | wx.ALL, 10)
+        vs.Add(self.txt_estado, 0, wx.EXPAND | wx.TOP | wx.BOTTOM, 10)
 
         self.btn_conectar = wx.Button(
             self, label=_("&Conectar"), name=_("Conectar"))
@@ -58,8 +57,9 @@ class PaginaCuenta(wx.Panel):
                               (self.btn_reautorizar, self._al_reautorizar),
                               (self.btn_desconectar, self._desconectar)):
             boton.Bind(wx.EVT_BUTTON, partial(self._al_pulsar, accion))
-        vs.Add(fila_horizontal((self.btn_conectar, self.btn_reautorizar,
-                                self.btn_desconectar)), 0, wx.ALL, 10)
+        vs.Add(formulario.fila_de_botones(
+            (self.btn_conectar, self.btn_reautorizar, self.btn_desconectar)),
+            0, wx.TOP | wx.BOTTOM, 10)
         self.SetSizer(vs)
 
     def mostrar(self, conectada, nombre, destinos, perfiles, youtube="",

@@ -63,7 +63,7 @@ class PaginaPerfiles(wx.Panel):
         self._crear_botones(fila)
         caja.AddSpacer(8)
         caja.Add(fila, 0, wx.EXPAND)
-        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        exterior.Add(caja, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 12)
         self.SetSizer(exterior)
 
     def _etiquetas(self):

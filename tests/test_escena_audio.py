@@ -671,9 +671,9 @@ class TestDisenoAudio(BaseAudio):
             rotulo.GetPosition().y + rotulo.GetSize().height,
             lista.y - 4)
         self.assertEqual(rotulo.GetPosition().x, lista.x)
-        self.assertEqual(lista.x, 12)
+        self.assertEqual(lista.x, 0)
         self.assertEqual(
-            lista.width, pagina.GetClientSize().width - 24)
+            lista.width, pagina.GetClientSize().width)
 
     def test_la_fila_de_audio_conserva_el_orden_y_el_espacio(self):
         pagina = self.pagina

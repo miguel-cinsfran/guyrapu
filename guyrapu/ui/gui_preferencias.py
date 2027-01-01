@@ -143,15 +143,15 @@ class PreferenciasDialog(wx.Dialog):
         barra = wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X)
         derecha = wx.BoxSizer(wx.HORIZONTAL)
         derecha.Add(
-            row, 0, wx.RIGHT, self.FromDIP(formulario.MARGEN) + barra)
+            row, 0, wx.RIGHT, self.FromDIP(formulario.BORDE_LISTBOOK) + barra)
         abajo = wx.BoxSizer(wx.HORIZONTAL)
         abajo.Add(PieDeColumna(panel, self.lista_categorias), 0, wx.EXPAND)
         self._hueco_pie = abajo.AddSpacer(self.FromDIP(12))
         abajo.Add(self.btn_buscar, 0,
                   wx.TOP | wx.BOTTOM | wx.ALIGN_CENTER_VERTICAL,
-                  self.FromDIP(6))
+                  self.FromDIP(12))
         abajo.AddStretchSpacer()
-        abajo.Add(derecha, 0, wx.TOP | wx.BOTTOM, self.FromDIP(6))
+        abajo.Add(derecha, 0, wx.TOP | wx.BOTTOM, self.FromDIP(12))
         vs.Add(abajo, 0, wx.EXPAND)
 
         armar_dialogo(self, panel, vs)
@@ -194,6 +194,12 @@ class PreferenciasDialog(wx.Dialog):
     def _envolver(self, titulo, fabrica):
         def armar(parent):
             panel = poner_titulo(fabrica(parent), titulo)
+            for hijo in panel.GetChildren():
+                if getattr(hijo, "_titulo_pagina", False):
+                    item = panel.GetSizer().GetItem(hijo)
+                    if item is not None:
+                        item.SetBorder(formulario.BORDE_LISTBOOK)
+                    break
             if getattr(self, "_perezoso", False):
                 self._cargar_opciones_simples()
                 wx.CallAfter(self._ajustar_minimo)
@@ -229,7 +235,7 @@ class PreferenciasDialog(wx.Dialog):
             alto = acomodar_preferencias(self)
             real = self._libro_perezoso._paneles[0]
             x = (real.GetScreenPosition().x - self.ClientToScreen((0, 0)).x
-                 + self.FromDIP(formulario.MARGEN)
+                 + self.FromDIP(formulario.BORDE_LISTBOOK)
                  - self.lista_categorias.GetSize().width)
             if x > 0 and self._hueco_pie.GetSpacer().width != x:
                 self._hueco_pie.AssignSpacer((x, 0))

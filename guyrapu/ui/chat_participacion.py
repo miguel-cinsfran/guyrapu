@@ -74,7 +74,7 @@ class VentanaParticipacion(wx.Dialog):
         self._crear_botones(panel, vs)
 
         exterior = wx.BoxSizer(wx.VERTICAL)
-        exterior.Add(vs, 1, wx.EXPAND | wx.ALL, 8)
+        exterior.Add(vs, 1, wx.EXPAND | wx.ALL, formulario.MARGEN)
         panel.SetSizer(exterior)
         self._conectar()
 

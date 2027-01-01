@@ -45,7 +45,7 @@ class PaginaEscena(wx.Panel):
         escena = wx.BoxSizer(wx.VERTICAL)
         self._crear_lista(escena)
         self._crear_botones(escena)
-        caja.Add(escena, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 12)
+        caja.Add(escena, 1, wx.EXPAND | wx.TOP, 12)
         self.pagina_fuentes = PaginaFuentes(
             self, ventana, self._gestor, self._operaciones, registro,
             escena_elegida)

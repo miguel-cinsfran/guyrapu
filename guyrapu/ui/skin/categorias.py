@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from functools import partial
+
 import wx
 
 from guyrapu.core import categorias_preferencias
@@ -92,6 +94,29 @@ def _desplazamiento(w):
     return tope * rect.height - rect.y
 
 
+def _reclamar_alto(w) -> None:
+    """Devuelve a la lista el alto del libro si wx se lo recortó.
+
+    Al abrir, wx puede descontarle una barra horizontal que apareció a mitad
+    del acomodo: sin ese alto las filas no entran y las dos barras se quedan.
+    """
+    if not w:
+        return
+    libro = w.GetParent()
+    alto = libro.GetClientSize().height
+    if w.GetSize().height == alto:
+        w._alto_reclamado = None
+    elif getattr(w, "_alto_reclamado", None) != alto:
+        w._alto_reclamado = alto
+        w.SetSize((w.GetSize().width, alto))
+        libro.SendSizeEvent()
+
+
+def _al_acomodar_libro(w, evento) -> None:
+    evento.Skip()
+    wx.CallAfter(_reclamar_alto, w)
+
+
 def medir(w) -> None:
     """Fija la fila, el ancho de la columna y el alto del libro."""
     try:
@@ -118,6 +143,9 @@ def medir(w) -> None:
         alto_libro = max(w.GetItemCount() * alto, _disposicion(w)[1])
         libro.SetMinSize((libro.GetMinSize().x,
                           max(libro.GetMinSize().y, alto_libro)))
+        if not hasattr(w, "_alto_reclamado"):
+            w._alto_reclamado = None
+            libro.Bind(wx.EVT_SIZE, partial(_al_acomodar_libro, w))
         libro.Layout()
     except Exception as exc:
         lienzo.fallo(w, "la lista de categorías", exc)

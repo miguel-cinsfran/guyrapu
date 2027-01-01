@@ -60,7 +60,7 @@ class PaginaTransmision(wx.Panel):
             self, pgettext("pestaña Transmisión", "Re&stream…"),
             _("Restream…"))
         caja.Add(self.btn_restream, 0)
-        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        exterior.Add(caja, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 12)
         self.SetSizer(exterior)
         self.acciones = (self.btn_directo, self.btn_probar_equipo,
                          self.btn_probar_conexion, self.btn_restream)

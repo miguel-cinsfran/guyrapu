@@ -160,9 +160,9 @@ class PaginaDescargas(wx.Panel):
         self._todas: list = []
         self._filtro = filas_descargas.TODAS
         vs = wx.BoxSizer(wx.VERTICAL)
-        vs.Add(self._seccion_filtro(), 0, wx.EXPAND | wx.ALL, 8)
-        vs.Add(self._seccion_lista(), 1, wx.EXPAND | wx.ALL, 8)
-        vs.Add(self._seccion_botones(), 0, wx.ALL, 8)
+        vs.Add(self._seccion_filtro(), 0, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
+        vs.Add(self._seccion_lista(), 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
+        vs.Add(self._seccion_botones(), 0, wx.TOP | wx.BOTTOM, 8)
         self.SetSizer(vs)
         self.refrescar()
 

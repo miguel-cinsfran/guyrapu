@@ -7,7 +7,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.core import diagnostico
-from guyrapu.ui import tema
+from guyrapu.ui import formulario, tema
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.guy import laminas
 from guyrapu.ui.skin import iconos_riel, letra, lienzo
@@ -24,7 +24,7 @@ _COLOR_VIVO = "#5CCFC0"
 _COLOR_AVISO = "#FF8F85"
 # El texto termina donde empieza la rama: su fondo la cortaría.
 ANCHO_RAMA = 190
-MARGEN = 20
+MARGEN = formulario.MARGEN
 
 
 class Banda(wx.Panel):

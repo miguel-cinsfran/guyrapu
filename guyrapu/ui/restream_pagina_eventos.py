@@ -24,7 +24,7 @@ from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.gui import copiar_al_portapapeles
 from guyrapu.ui.lista_acciones import ListaConVacio
-from guyrapu.ui.preferencias_comun import CampoEstado, fila_horizontal
+from guyrapu.ui.preferencias_comun import CampoEstado
 from guyrapu.ui.skin import filas
 from guyrapu.voice import sound_player as _snd
 
@@ -82,7 +82,7 @@ class PaginaEventos(wx.Panel):
         fila_mostrar = wx.BoxSizer(wx.HORIZONTAL)
         formulario.agregar_en_renglon(
             fila_mostrar, self.lbl_mostrar, self.cho_mostrar, expandir=False)
-        vs.Add(fila_mostrar, 0, wx.ALL, 8)
+        vs.Add(fila_mostrar, 0, wx.TOP | wx.BOTTOM, 8)
 
     def _crear_lista(self, vs):
         self.lista = wx.ListBox(
@@ -96,7 +96,7 @@ class PaginaEventos(wx.Panel):
         self.lista.Bind(wx.EVT_KEY_DOWN, self._al_tecla)
         entregar_intro(self.lista, self._al_tecla)
         self.lista.Bind(wx.EVT_CONTEXT_MENU, self._menu_contextual)
-        vs.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        vs.Add(self.lista, 1, wx.EXPAND)
 
     def _crear_detalle(self, vs):
         self.lbl_detalle = wx.StaticText(
@@ -104,8 +104,8 @@ class PaginaEventos(wx.Panel):
         self.detalle = CampoEstado(
             self, _("Detalle del evento"), lineas=6)
         nombre_accesible(self.detalle, self.detalle.GetName())
-        vs.Add(self.lbl_detalle, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        vs.Add(self.detalle, 0, wx.EXPAND | wx.ALL, 8)
+        vs.Add(self.lbl_detalle, 0, wx.TOP, 8)
+        vs.Add(self.detalle, 0, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
 
     def _crear_botones(self, vs):
         self.btn_actualizar = wx.Button(
@@ -114,7 +114,7 @@ class PaginaEventos(wx.Panel):
                          self.btn_actualizar.GetName())
         self.btn_actualizar.Bind(
             wx.EVT_BUTTON, lambda evento: self.actualizar())
-        vs.Add(fila_horizontal((self.btn_actualizar,)), 0, wx.ALL, 10)
+        vs.Add(self.btn_actualizar, 0, wx.TOP | wx.BOTTOM, 10)
 
     def al_mostrarse(self):
         """La primera vez que se muestra la pestaña, lee la lista."""

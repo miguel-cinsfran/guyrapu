@@ -13,7 +13,7 @@ from unittest import mock
 import wx
 
 from tests.pseudo_prueba import con_pseudo
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from guyrapu.core.idioma import _
 from guyrapu.obs import estado_panel, obs_cliente, obs_general, obs_ventana
 from guyrapu.ui import escena_pagina_audio
@@ -26,7 +26,7 @@ from guyrapu.ui import obs_pagina_general
 from guyrapu.ui import obs_pagina_perfiles
 from guyrapu.ui import obs_ventana as panel_obs
 from guyrapu.ui import operaciones_obs
-from guyrapu.ui import banda, tema
+from guyrapu.ui import banda, formulario, tema
 from guyrapu.ui.skin import botones, filas as skin_filas
 from tests.test_gui_transmision import GestorFalso
 
@@ -688,6 +688,66 @@ class TestFranjaEnVentana(unittest.TestCase):
         self.addCleanup(destruir, dialogo)
         return dialogo
 
+    def _descendientes(self, raiz):
+        for hijo in raiz.GetChildren():
+            yield hijo
+            yield from self._descendientes(hijo)
+
+    def _rect_en_ventana(self, ventana, control):
+        rect = rect_visible(control)
+        padre = control.GetParent()
+        punto = padre.ClientToScreen((rect.x, rect.y))
+        origen = ventana.ClientToScreen((0, 0))
+        return wx.Rect(punto.x - origen.x, punto.y - origen.y,
+                       rect.width, rect.height)
+
+    def test_p2_pestanas_contenido_y_pie_a_24(self):
+        ventana = self._crear()
+        ventana._en_hilo = lambda *a, **k: None
+        ventana._pagina_grabacion.releer_lista = lambda: None
+        ventana._pagina_perfiles.releer = lambda: None
+        ventana.ShowWithoutActivating()
+        self.addCleanup(ventana.Hide)
+        ventana.Layout()
+        wx.Yield()
+        cliente = ventana.GetClientSize()
+        margen = ventana.FromDIP(formulario.MARGEN)
+        origen = ventana.ClientToScreen((0, 0))
+        for indice in range(ventana.nb.GetPageCount()):
+            ventana.nb.SetSelection(indice)
+            pagina = ventana.nb.GetPage(indice)
+            pagina.Layout()
+            wx.Yield()
+            with self.subTest(pagina=ventana.nb.GetPageText(indice)):
+                izquierda = pagina.GetScreenPosition().x - origen.x
+                self.assertEqual(izquierda, margen)
+                self.assertEqual(
+                    cliente.width - izquierda - pagina.GetSize().width,
+                    margen)
+                controles = [
+                    control for control in self._descendientes(pagina)
+                    if control.IsShownOnScreen()
+                    and control.GetClassName() not in (
+                        "wxPanel", "wxStaticBox", "wxRadioBox")
+                    and not isinstance(control, wx.Slider)]
+                self.assertTrue(controles)
+                rects = [self._rect_en_ventana(ventana, control)
+                         for control in controles]
+                self.assertEqual(min(rect.x for rect in rects), margen)
+                self.assertLessEqual(
+                    max(rect.x + rect.width for rect in rects),
+                    cliente.width - margen)
+                if any(isinstance(control, (wx.ListBox, wx.ListCtrl,
+                                            wx.TextCtrl))
+                       for control in controles):
+                    self.assertEqual(
+                        cliente.width - max(rect.x + rect.width
+                                            for rect in rects), margen)
+        cerrar = self._rect_en_ventana(ventana, ventana.btn_cerrar)
+        self.assertEqual(cliente.width - (cerrar.x + cerrar.width), margen)
+        self.assertEqual(
+            cliente.height - (cerrar.y + cerrar.height), margen)
+
     def _estado(self, **cambios):
         datos = {
             "escena": "Principal",
@@ -865,7 +925,7 @@ class TestFranjaEnVentana(unittest.TestCase):
                 pagina = ventana.nb.GetPage(indice)
                 with self.subTest(pagina=pagina.GetName()):
                     borde = pagina.ClientToScreen(
-                        wx.Point(pagina.GetClientSize().width - 12, 0))
+                        wx.Point(pagina.GetClientSize().width, 0))
                     self.assertEqual(
                         boton, ventana.ScreenToClient(borde).x)
 

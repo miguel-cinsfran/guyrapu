@@ -1243,7 +1243,8 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
             pagina.FromDIP(12))
         self.assertEqual(
             muestra.GetSize().width,
-            fila_casilla.row_sizer.GetSize().width - 2 * pagina.FromDIP(16))
+            fila_casilla.row_sizer.GetSize().width
+            - 2 * pagina.FromDIP(formulario.MARGEN))
 
     def test_cambiar_el_contador_cambia_la_muestra_y_el_invalido_no(self):
         dialogo = self.dialogo
@@ -1338,7 +1339,41 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
                 rect = rect_visible(primero)
                 self.assertEqual(
                     (rect.x, rect.y),
-                    (formulario.MARGEN, formulario.ENTRE_CASILLAS), titulo)
+                    (formulario.BORDE_LISTBOOK,
+                     formulario.ENTRE_CASILLAS), titulo)
+
+    def test_p6_el_pie_deja_12_arriba_y_12_abajo_y_sus_bordes(self):
+        dialogo = self.dialogo
+        dialogo.ShowWithoutActivating()
+        self.addCleanup(dialogo.Hide)
+        dialogo.Layout()
+        wx.Yield()
+        panel = dialogo.btn_buscar.GetParent()
+        guardar = next(
+            h for h in panel.GetChildren()
+            if h.GetName() == "GuardarPreferencias")
+        cancelar = next(
+            h for h in panel.GetChildren()
+            if h.GetName() == "CancelarPreferencias")
+        margen = dialogo.FromDIP(formulario.BORDE_LISTBOOK)
+        cliente = panel.GetClientSize()
+        self.assertEqual(
+            dialogo.btn_buscar.GetPosition().y
+            - (dialogo.nb.GetPosition().y + dialogo.nb.GetSize().height), 12)
+        for boton in (dialogo.btn_buscar, guardar, cancelar):
+            self.assertEqual(
+                cliente.height - boton.GetPosition().y
+                - boton.GetSize().height, 12)
+        pagina = pagina_por_titulo(dialogo, "Interfaz")
+        pagina.Layout()
+        x_pagina = pagina.GetScreenPosition().x - dialogo.ClientToScreen(
+            (0, 0)).x
+        self.assertEqual(
+            dialogo.btn_buscar.GetPosition().x, x_pagina + margen)
+        barra = wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X)
+        self.assertEqual(
+            cliente.width - cancelar.GetPosition().x
+            - cancelar.GetSize().width, margen + barra)
 
     def test_ningun_control_baja_de_su_ancho_natural(self):
         dialogo = self.dialogo
@@ -1457,8 +1492,9 @@ class TestTituloDeLasPaginas(unittest.TestCase):
         self.assertEqual(titulo.GetForegroundColour(), _T.text)
         pagina.SetSize((760, 900))
         pagina.Layout()
-        self.assertEqual(titulo.GetPosition(),
-                         wx.Point(formulario.MARGEN, formulario.ENTRE_CASILLAS))
+        self.assertEqual(
+            titulo.GetPosition(),
+            wx.Point(formulario.BORDE_LISTBOOK, formulario.ENTRE_CASILLAS))
         contenido = [h for h in pagina.GetChildren()
                      if isinstance(h, wx.Control) and h is not titulo]
         primero = min(contenido,
@@ -1466,11 +1502,11 @@ class TestTituloDeLasPaginas(unittest.TestCase):
         rect = rect_visible(primero)
         from guyrapu.ui import filas_ajuste
         self.assertEqual(
-            rect.x, formulario.MARGEN + filas_ajuste.MARGEN
+            rect.x, formulario.BORDE_LISTBOOK + filas_ajuste.MARGEN
             + filas_ajuste.ANCHO_ROTULO + filas_ajuste.MARGEN)
         self.assertEqual(
             rect.y - (titulo.GetPosition().y + titulo.GetSize().height),
-            formulario.MARGEN + filas_ajuste.MARGEN_FILA)
+            formulario.BORDE_LISTBOOK + filas_ajuste.MARGEN_FILA)
 
     def test_el_titulo_no_entra_en_el_tab_ni_cambia_el_nombre_de_los_controles(self):
         dialogo = self.dialogo

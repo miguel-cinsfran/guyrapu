@@ -8,8 +8,9 @@ from dataclasses import dataclass
 
 from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import N_, _
+from guyrapu.ui import formulario
 
-MARGEN = 24
+MARGEN = formulario.MARGEN
 ANCHO_VENTANA = 760
 ALTO_VENTANA = 520
 ANCHO_FRANJA = 236

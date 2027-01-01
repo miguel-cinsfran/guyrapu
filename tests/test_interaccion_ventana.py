@@ -18,7 +18,7 @@ from guyrapu.ui import (
     atajos_captura, botonera_atajos, comando_comandos_chat, comando_estilos,
     comando_interaccion, comando_mensajes_automaticos, comandos_ventana,
     disparadores_ventana, encuestas_ventana, ensayo_ventana, estilos_ventana,
-    gui, gui_menu, interaccion_ventana, medios_ventana,
+    formulario, gui, gui_menu, interaccion_ventana, medios_ventana,
     mensajes_automaticos_ventana, menu_interaccion, metas_ventana,
     palabras_bloqueadas_ventana, paleta, panel_de_coleccion,
     preguntas_ventana)
@@ -27,7 +27,7 @@ from guyrapu.ui.tema import _T
 from tests.letras_acceso import (
     letras_de_contenedor, letras_repetidas, repetidas_con_lo_de_fuera)
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 BOTONES_POR_PAGINA = {
     "comandos": ["A&gregar", "&Editar", "&Pausar o reanudar",
@@ -238,16 +238,16 @@ class TestPaginas(BaseVentana):
         finally:
             ventana.Hide()
 
-    def test_p2_el_boton_ayuda_va_despues_de_cerrar_y_abre_la_pagina(self):
+    def test_p2_el_boton_ayuda_va_despues_de_probar_y_abre_la_pagina(self):
         ventana = self._ventana("estilos")
         botones = [hijo for hijo in ventana.GetChildren()
                    if isinstance(hijo, wx.Button)]
-        self.assertEqual(botones, [ventana.btn_probar, ventana.btn_cerrar,
-                                   ventana.btn_ayuda])
+        self.assertEqual(botones, [ventana.btn_probar, ventana.btn_ayuda,
+                                   ventana.btn_cerrar])
         self.assertEqual([boton.GetLabel() for boton in botones],
-                         ["Probar sin direc&to", "&Cerrar", "A&yuda"])
+                         ["Probar sin direc&to", "A&yuda", "&Cerrar"])
         self.assertEqual([boton.GetName() for boton in botones],
-                         ["Probar sin directo", "Cerrar", "Ayuda"])
+                         ["Probar sin directo", "Ayuda", "Cerrar"])
         with mock.patch.object(gui_menu, "abrir_documento_paquete") as abrir:
             evento = wx.CommandEvent(wx.EVT_BUTTON.typeId,
                                      ventana.btn_ayuda.GetId())
@@ -255,17 +255,62 @@ class TestPaginas(BaseVentana):
             ventana.btn_ayuda.GetEventHandler().ProcessEvent(evento)
         abrir.assert_called_once_with(ventana, "MANUAL", mock.ANY, "estilos")
 
-    def test_p1_el_pie_tiene_diez_pixeles_de_margen_a_la_derecha_y_abajo(self):
+    def test_p1_el_pie_termina_a_24_de_la_derecha_y_de_abajo(self):
         ventana = self._ventana()
+        ventana.ShowWithoutActivating()
+        self.addCleanup(ventana.Hide)
         ventana.Layout()
+        wx.Yield()
         cliente = ventana.GetClientSize()
-        ayuda = ventana.btn_ayuda
+        margen = ventana.FromDIP(formulario.MARGEN)
+        cerrar = ventana.btn_cerrar
         self.assertEqual(
-            cliente.width - ayuda.GetPosition().x - ayuda.GetSize().width, 10)
-        for boton in (ventana.btn_probar, ventana.btn_cerrar, ayuda):
+            cliente.width - cerrar.GetPosition().x - cerrar.GetSize().width,
+            margen)
+        for boton in (ventana.btn_probar, ventana.btn_ayuda, cerrar):
             self.assertEqual(
                 cliente.height - boton.GetPosition().y - boton.GetSize().height,
-                10)
+                margen)
+
+    def test_p3_la_pagina_y_el_pie_comparten_borde_y_el_pie_va_a_24(self):
+        ventana = self._ventana("comandos")
+        ventana.ShowWithoutActivating()
+        self.addCleanup(ventana.Hide)
+        ventana.Layout()
+        wx.Yield()
+        cliente = ventana.GetClientSize()
+        margen = ventana.FromDIP(formulario.MARGEN)
+        listabox = ventana._paginas["comandos"].lista
+        rect = rect_visible(listabox)
+        padre = listabox.GetParent()
+        punto = padre.ClientToScreen((rect.x, rect.y))
+        origen = ventana.ClientToScreen((0, 0))
+        izquierda = punto.x - origen.x
+        self.assertEqual(cliente.width - (izquierda + rect.width), margen)
+        self.assertEqual(ventana.btn_probar.GetPosition().x, izquierda)
+        self.assertLess(ventana.btn_probar.GetPosition().x,
+                        ventana.btn_ayuda.GetPosition().x)
+        cerrar = ventana.btn_cerrar
+        self.assertEqual(
+            cliente.width - cerrar.GetPosition().x - cerrar.GetSize().width,
+            margen)
+        for boton in (ventana.btn_probar, ventana.btn_ayuda, cerrar):
+            self.assertEqual(
+                cliente.height - boton.GetPosition().y
+                - boton.GetSize().height, margen)
+
+    def test_p3_el_tab_del_pie_va_probar_ayuda_cerrar(self):
+        ventana = self._ventana("comandos")
+        ventana.Show()
+        self.addCleanup(ventana.Hide)
+        wx.Yield()
+        ventana.btn_probar.SetFocus()
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), ventana.btn_probar)
+        ventana.btn_probar.Navigate()
+        self.assertIs(wx.Window.FindFocus(), ventana.btn_ayuda)
+        ventana.btn_ayuda.Navigate()
+        self.assertIs(wx.Window.FindFocus(), ventana.btn_cerrar)
 
     def test_p1_f1_abre_la_pagina_a_la_vista_con_el_foco_dentro_de_ella(self):
         ventana = self._ventana("disparadores")
@@ -366,7 +411,7 @@ class TestPaginas(BaseVentana):
 
     def test_p7_los_botones_entran_en_un_renglon_en_las_nueve_paginas(self):
         ventana = self._ventana()
-        self.assertLessEqual(ventana.GetSize().width, 920)
+        self.assertLessEqual(ventana.GetSize().width, 936)
         ventana.Show()
         paleta.pintar_ventana(ventana)
         try:

@@ -17,10 +17,9 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import (
-    confirmar, fila_del_mouse, fila_restream, restream_menus)
+    confirmar, fila_del_mouse, fila_restream, formulario, restream_menus)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import ListaConVacio
-from guyrapu.ui.preferencias_comun import fila_horizontal
 from guyrapu.ui.skin import filas
 
 # Traductores: fila sin cuenta de Restream; «Cuenta» es el nombre de la pestaña.
@@ -79,7 +78,7 @@ class PaginaDestinos(wx.Panel):
         self.lista.Bind(wx.EVT_KEY_DOWN, self._al_tecla)
         self.lista.Bind(wx.EVT_CONTEXT_MENU, self._menu_contextual)
         self.lista.Bind(wx.EVT_LISTBOX, self._al_elegir_destino)
-        vs.Add(self.lista, 1, wx.EXPAND | wx.ALL, 8)
+        vs.Add(self.lista, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
 
     def _crear_botones(self, vs):
         self.btn_agregar = wx.Button(
@@ -91,8 +90,8 @@ class PaginaDestinos(wx.Panel):
         self.btn_agregar.Bind(wx.EVT_BUTTON, self._abrir_menu_agregar)
         self.btn_actualizar.Bind(
             wx.EVT_BUTTON, lambda evento: self._al_actualizar())
-        vs.Add(fila_horizontal((self.btn_agregar, self.btn_actualizar)),
-               0, wx.ALL, 10)
+        vs.Add(formulario.fila_de_botones(
+            (self.btn_agregar, self.btn_actualizar)), 0, wx.TOP | wx.BOTTOM, 10)
 
     def mostrar(self, destinos, elegido=None):
         self.destinos = list(destinos)

@@ -12,7 +12,7 @@ from guyrapu.ui import lista_acciones
 from guyrapu.ui.skin import filas
 from guyrapu.core import historial
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
 def entrada(plataforma, clave, url):
@@ -414,8 +414,54 @@ class PruebasHistorialDialog(unittest.TestCase):
                                 lista.GetContainingSizer())
                 self.assertIsNotNone(sizer)
                 partida = sizer.GetItem(marco)
-                self.assertTrue(partida.GetFlag() & gui_historial.wx.ALL)
+                self.assertEqual(partida.GetFlag() & gui_historial.wx.ALL,
+                                 gui_historial.wx.TOP | gui_historial.wx.BOTTOM)
                 self.assertEqual(partida.GetBorder(), 8)
+
+    def _en_ventana(self, dialogo, control):
+        import wx
+        rect = rect_visible(control)
+        padre = control.GetParent()
+        punto = padre.ClientToScreen((rect.x, rect.y))
+        origen = dialogo.ClientToScreen((0, 0))
+        return wx.Rect(punto.x - origen.x, punto.y - origen.y,
+                       rect.width, rect.height)
+
+    def test_p2_contenido_raya_nota_y_pie_a_24(self):
+        dialogo = self._dialogo([])
+        dialogo.ShowWithoutActivating()
+        self.addCleanup(dialogo.Hide)
+        dialogo.Layout()
+        gui_historial.wx.Yield()
+        cliente = dialogo.GetClientSize()
+        margen = dialogo.FromDIP(gui_historial.formulario.MARGEN)
+        nota = self._en_ventana(dialogo, dialogo._nota)
+        self.assertEqual(nota.x, margen)
+        self.assertEqual(cliente.width - (nota.x + nota.width), margen)
+        origen = dialogo.ClientToScreen((0, 0))
+        for indice, plataforma in enumerate(("youtube", "tiktok")):
+            dialogo.nb.SetSelection(indice)
+            dialogo.Layout()
+            gui_historial.wx.Yield()
+            pagina = dialogo.nb.GetCurrentPage()
+            izquierda = pagina.GetScreenPosition().x - origen.x
+            self.assertEqual(izquierda, margen)
+            self.assertEqual(
+                cliente.width - izquierda - pagina.GetSize().width, margen)
+            lista = self._en_ventana(
+                dialogo, dialogo._listas[plataforma])
+            self.assertEqual(lista.x, margen)
+            self.assertEqual(
+                cliente.width - (lista.x + lista.width), margen)
+        quitar = self._en_ventana(dialogo, dialogo.btn_quitar)
+        cerrar = self._en_ventana(dialogo, dialogo.btn_cerrar)
+        self.assertEqual(quitar.x, margen)
+        self.assertEqual(cliente.width - (cerrar.x + cerrar.width), margen)
+        for boton in (dialogo.btn_quitar, dialogo.btn_conectar,
+                      dialogo.btn_cerrar):
+            rect = self._en_ventana(dialogo, boton)
+            self.assertEqual(
+                cliente.height - (rect.y + rect.height), margen)
 
     def test_controles_tienen_los_nombres_accesibles_esperados(self):
         dialogo = self._dialogo([])
@@ -511,7 +557,7 @@ class PruebasHistorialDialog(unittest.TestCase):
         self.assertEqual(
             dialogo.GetClientSize().width
             - (cerrar.GetPosition().x + cerrar.GetSize().width),
-            dialogo.FromDIP(10))
+            dialogo.FromDIP(gui_historial.formulario.MARGEN))
 
     def test_p6_el_tab_de_los_botones_sigue_conectar_eliminar_cerrar(self):
         dialogo = self._dialogo([
@@ -531,7 +577,8 @@ class PruebasHistorialDialog(unittest.TestCase):
     def test_la_nota_se_parte_al_ancho_real_del_cuadro_y_no_a_520(self):
         dialogo = self._dialogo([])
         nota = dialogo.FindWindowByName("NotaHistorial")
-        ancho = dialogo.GetClientSize().width - 2 * dialogo.FromDIP(10)
+        ancho = (dialogo.GetClientSize().width
+                 - 2 * dialogo.FromDIP(gui_historial.formulario.MARGEN))
         dc = gui_historial.wx.ClientDC(nota)
         dc.SetFont(nota.GetFont())
         primera = nota.GetLabel().splitlines()[0]
@@ -540,7 +587,8 @@ class PruebasHistorialDialog(unittest.TestCase):
         dialogo.SetClientSize((1100, 540))
         dialogo.Layout()
         gui_historial.wx.Yield()
-        ancho_nuevo = dialogo.GetClientSize().width - 2 * dialogo.FromDIP(10)
+        ancho_nuevo = (dialogo.GetClientSize().width
+                       - 2 * dialogo.FromDIP(gui_historial.formulario.MARGEN))
         dc.SetFont(nota.GetFont())
         lineas = nota.GetLabel().splitlines()
         self.assertGreater(len(lineas[0]), len(primera))

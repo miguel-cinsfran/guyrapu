@@ -18,8 +18,8 @@ from guyrapu.obs.obs_panel import GestorPanelObs
 from guyrapu.obs.restablecimiento import RegistroRestablecimiento
 from guyrapu.ui import (aviso_importante, ayuda_manual,
                         comando_cerrar_obs, dialogo_prueba_equipo,
-                        gui_microfono, obs_preparar, paleta, tecla_escape,
-                        ventana_independiente)
+                        formulario, gui_microfono, obs_preparar, paleta,
+                        tecla_escape, ventana_independiente)
 from guyrapu.ui.accesibilidad import (
     anunciar, anunciar_con_sonido, enlazar_anuncio_de_pestana)
 from guyrapu.ui.escena_pagina_audio import PaginaAudio
@@ -80,9 +80,10 @@ class VentanaObs(wx.Dialog):
         self.nb = wx.Notebook(panel, name="PestanasObs")
         self._crear_paginas()
         self.nb.SetSelection(self._pestana_inicial)
-        caja.Add(self.nb, 1, wx.EXPAND)
+        caja.Add(self.nb, 1, wx.EXPAND | wx.LEFT | wx.RIGHT,
+                 formulario.BORDE_NOTEBOOK)
         self._crear_pie(panel, caja)
-        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        exterior.Add(caja, 1, wx.EXPAND | wx.TOP, 12)
         panel.SetSizer(exterior)
         self._enlazar_eventos()
         self.SetMinSize((620, -1))
@@ -126,7 +127,8 @@ class VentanaObs(wx.Dialog):
         fila.AddStretchSpacer(1)
         fila.Add(self.btn_cerrar, 0)
         caja.AddSpacer(12)
-        caja.Add(fila, 0, wx.EXPAND | wx.RIGHT, panel.FromDIP(16))
+        caja.Add(fila, 0, wx.EXPAND | wx.RIGHT, panel.FromDIP(formulario.MARGEN))
+        caja.AddSpacer(formulario.MARGEN)
 
     def _enlazar_eventos(self):
         enlazar_anuncio_de_pestana(self.nb)

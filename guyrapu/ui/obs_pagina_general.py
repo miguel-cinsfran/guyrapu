@@ -47,7 +47,7 @@ class PaginaGeneral(wx.Panel):
         caja.AddSpacer(8)
         self._crear_botones()
         caja.Add(self._fila_botones(), 0, wx.EXPAND)
-        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        exterior.Add(caja, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 12)
         self.SetSizer(exterior)
 
     def _crear_lista_acciones(self):

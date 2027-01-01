@@ -47,8 +47,11 @@ class PaginaGrabacion(wx.Panel):
         caja.Add(self.chk_grabar, 0)
         caja.AddSpacer(20)
         self.lista = PanelGrabaciones(self)
+        for item in self.lista.GetSizer().GetChildren():
+            if item.GetWindow() is not None:
+                item.SetFlag(wx.EXPAND | wx.TOP | wx.BOTTOM)
         caja.Add(self.lista, 1, wx.EXPAND)
-        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        exterior.Add(caja, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 12)
         self.SetSizer(exterior)
 
     def _nueva_grabacion(self, gestor, operaciones):

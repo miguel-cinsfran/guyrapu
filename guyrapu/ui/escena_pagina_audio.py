@@ -57,7 +57,7 @@ class PaginaAudio(wx.Panel):
         self.chk_escuchar = self._crear_casilla(_("&Escuchar"))
         self._crear_botones()
         caja.Add(self._crear_fila(), 0, wx.EXPAND | wx.TOP, 8)
-        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        exterior.Add(caja, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 12)
         self.SetSizer(exterior)
         self.acciones = (
             self.lst_audio, self.chk_silenciar, self.chk_escuchar,

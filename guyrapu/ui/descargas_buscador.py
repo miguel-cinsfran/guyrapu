@@ -89,7 +89,7 @@ class PaginaBuscador(wx.Panel):
         self.btn_buscar = wx.Button(self, label=_("&Buscar"), name="BuscarYoutube")
         self.btn_buscar.Bind(wx.EVT_BUTTON, self._on_buscar)
         fila.Add(self.btn_buscar, 0, wx.LEFT, 8)
-        vs.Add(fila, 0, wx.EXPAND | wx.ALL, 8)
+        vs.Add(fila, 0, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
         self.filtros = FiltrosBusqueda(self, self._on_orden)
         self.filtros.chk_filtros.Bind(wx.EVT_CHECKBOX, self._on_filtros)
         return fila
@@ -102,7 +102,7 @@ class PaginaBuscador(wx.Panel):
         formulario.agregar_en_renglon(
             fila, lbl_cantidad, self.cho_cantidad, expandir=False)
         self.cho_cantidad.MoveAfterInTabOrder(self.filtros.chk_filtros)
-        vs.Add(self.filtros.sizer, 0, wx.EXPAND | wx.ALL, 8)
+        vs.Add(self.filtros.sizer, 0, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
 
     def _crear_lista(self, vs):
         self.lista = wx.ListCtrl(self, style=wx.LC_REPORT,
@@ -123,7 +123,7 @@ class PaginaBuscador(wx.Panel):
             _(buscador_lista.VACIO))
         self._lista_acciones.fijar([])
         entregar_intro(self.lista, self._on_activar)
-        vs.Add(self.lista, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        vs.Add(self.lista, 1, wx.EXPAND | wx.BOTTOM, 8)
 
     def _crear_pie(self, vs):
         detalles = wx.BoxSizer(wx.HORIZONTAL)
@@ -134,7 +134,7 @@ class PaginaBuscador(wx.Panel):
             name=_("Detalles"))
         self.txt_detalles.SetMinSize((-1, 3 * self.txt_detalles.GetCharHeight() + 8))
         detalles.Add(self.txt_detalles, 1, wx.EXPAND)
-        vs.Add(detalles, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        vs.Add(detalles, 0, wx.EXPAND)
         retorno = wx.BoxSizer(wx.HORIZONTAL)
         self.btn_volver = wx.Button(
             self, label=_("&Volver a los resultados"), name="VolverResultados")
@@ -143,7 +143,7 @@ class PaginaBuscador(wx.Panel):
         for boton in (self.btn_volver, self.btn_todo):
             boton.Show(False)
             retorno.Add(boton, 0, wx.RIGHT, 8)
-        vs.Add(retorno, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        vs.Add(retorno, 0, wx.EXPAND)
         self.selector_formato = descargas_formato.SelectorFormato(self, self._opciones)
         self.btn_descargar = wx.Button(self, label=_("Desc&argar"),
                                        name="DescargarElegidos")
@@ -151,7 +151,7 @@ class PaginaBuscador(wx.Panel):
         self.btn_mas = wx.Button(self, label=_("Mostrar &más"), name="MostrarMas")
         self.btn_mas.Bind(wx.EVT_BUTTON, self._on_mas)
         vs.Add(self.selector_formato.renglon((self.btn_descargar, self.btn_mas)),
-               0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM, 8)
+               0, wx.EXPAND | wx.TOP | wx.BOTTOM, 8)
 
     def _pintar_botones(self):
         hay = not self._lista_acciones.vacia()

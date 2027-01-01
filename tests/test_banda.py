@@ -105,6 +105,10 @@ class TestBanda(unittest.TestCase):
         temporizador.assert_not_called()
         self.assertFalse(hasattr(panel, "_timer"))
 
+    def test_p4_el_circulo_empieza_en_el_margen_comun(self):
+        from guyrapu.ui import formulario
+        self.assertEqual(banda.MARGEN, formulario.MARGEN)
+
     def test_la_banda_no_recibe_el_foco(self):
         _marco, panel = self._crear()
         self.assertFalse(panel.AcceptsFocus())
@@ -148,7 +152,7 @@ class TestBanda(unittest.TestCase):
             banda.AVISO: (0xFF, 0x8F, 0x85),
             banda.APAGADO: (0x0A, 0x36, 0x34),
         }
-        x = panel.FromDIP(24)
+        x = panel.FromDIP(banda.MARGEN) + panel.FromDIP(4)
         y = 38
         for tono, esperado in colores.items():
             with self.subTest(tono=tono):
@@ -190,7 +194,7 @@ class TestBanda(unittest.TestCase):
         panel.poner("Título muy largo " * 12, "Detalle muy largo " * 12)
         ancho = panel.GetClientSize().width
         for texto in (panel._titular, panel._detalle):
-            self.assertEqual(ancho - panel.FromDIP(20) - 1,
+            self.assertEqual(ancho - panel.FromDIP(banda.MARGEN) - 1,
                              texto.GetRect().GetRight())
 
     def test_solo_la_banda_de_musica_dibuja_la_rama(self):

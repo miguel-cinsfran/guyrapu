@@ -81,7 +81,7 @@ class CuadroBuscarChat(wx.Dialog):
             panel, wx.ID_CANCEL, _("&Cerrar"), name=_("Cerrar"))
         vs.Add(self.btn_cerrar, 0, wx.ALIGN_RIGHT | wx.TOP, 8)
         exterior = wx.BoxSizer(wx.VERTICAL)
-        exterior.Add(vs, 1, wx.EXPAND | wx.ALL, 8)
+        exterior.Add(vs, 1, wx.EXPAND | wx.ALL, formulario.MARGEN)
         panel.SetSizer(exterior)
         self._conectar()
 

@@ -59,7 +59,7 @@ class PaginaFuentes(wx.Panel):
         caja = wx.BoxSizer(wx.VERTICAL)
         self._crear_lista(caja)
         self._crear_botones(caja)
-        exterior.Add(caja, 1, wx.EXPAND | wx.ALL, 12)
+        exterior.Add(caja, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 12)
         self.SetSizer(exterior)
 
     def _crear_lista(self, caja):

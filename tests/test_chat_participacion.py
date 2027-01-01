@@ -135,9 +135,20 @@ class TestVentanaParticipacion(unittest.TestCase):
             lista.y - (rotulo.GetPosition().y
                        + rotulo.GetSize().height),
             formulario.ETIQUETA_A_CONTROL)
-        self.assertEqual(lista.x, 8)
+        self.assertEqual(rotulo.GetPosition().x, formulario.MARGEN)
+        self.assertEqual(rotulo.GetPosition().y, formulario.MARGEN)
+        self.assertEqual(lista.x, formulario.MARGEN)
         self.assertEqual(
-            dialogo._panel.GetClientSize().width - lista.x - lista.width, 8)
+            dialogo._panel.GetClientSize().width - lista.x - lista.width,
+            formulario.MARGEN)
+        cliente = dialogo.GetClientSize()
+        cerrar = dialogo.btn_cerrar
+        self.assertEqual(
+            cliente.width - cerrar.GetPosition().x - cerrar.GetSize().width,
+            formulario.MARGEN)
+        self.assertEqual(
+            cliente.height - cerrar.GetPosition().y - cerrar.GetSize().height,
+            formulario.MARGEN)
 
     def test_el_boton_de_resumenes_existe_con_su_nombre(self):
         dialogo = self._abrir()

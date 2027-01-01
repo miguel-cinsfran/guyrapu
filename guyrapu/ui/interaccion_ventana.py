@@ -68,7 +68,7 @@ class VentanaInteraccion(wx.Dialog):
         conversion_disparadores.convertir_en_disco()
         super().__init__(
             padre, title=_("Interacción"), name=_("Interacción"),
-            size=(920, 640),
+            size=(936, 640),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         vs = wx.BoxSizer(wx.VERTICAL)
         self.libro = wx.Listbook(self, name=_("Interacción"))
@@ -86,18 +86,21 @@ class VentanaInteraccion(wx.Dialog):
         self.btn_probar = wx.Button(
             self, label=_("Probar sin direc&to"), name=_("Probar sin directo"))
         self.btn_probar.Bind(wx.EVT_BUTTON, self._al_probar)
-        self.btn_cerrar = wx.Button(
-            self, wx.ID_CANCEL, _("&Cerrar"), name=_("Cerrar"))
-        self.btn_cerrar.Bind(wx.EVT_BUTTON, self._al_cerrar)
         self.btn_ayuda = wx.Button(
             self, label=_("A&yuda"), name=_("Ayuda"))
         self.btn_ayuda.Bind(wx.EVT_BUTTON, self._al_ayuda)
+        self.btn_cerrar = wx.Button(
+            self, wx.ID_CANCEL, _("&Cerrar"), name=_("Cerrar"))
+        self.btn_cerrar.Bind(wx.EVT_BUTTON, self._al_cerrar)
         pie = wx.BoxSizer(wx.VERTICAL)
-        formulario.agregar_pie(pie, [self.btn_probar, self.btn_cerrar,
-                                     self.btn_ayuda])
+        formulario.agregar_pie(
+            pie, [self.btn_cerrar],
+            aparte=[self.btn_probar, self.btn_ayuda], igualar=False)
         abajo = wx.BoxSizer(wx.HORIZONTAL)
         abajo.Add(PieDeColumna(self, self.lista_paginas), 0, wx.EXPAND)
-        abajo.Add(pie, 1, wx.EXPAND | wx.ALL, 10)
+        abajo.AddSpacer(self.FromDIP(formulario.MARGEN))
+        abajo.Add(pie, 1, wx.EXPAND | wx.RIGHT | wx.BOTTOM,
+                  formulario.MARGEN)
         vs.Add(abajo, 0, wx.EXPAND)
         self.SetSizer(vs)
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
