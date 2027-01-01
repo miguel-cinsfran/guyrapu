@@ -88,7 +88,7 @@ class TestUmbralEnSizer(unittest.TestCase):
                          contenido.GetSize().width)
         margen = pagina.FromDIP(filas_ajuste_fila.MARGEN)
         self.assertEqual(rect_visible(rb).x,
-                         pagina.FromDIP(formulario.MARGEN) + margen)
+                         pagina.FromDIP(formulario.BORDE_LISTBOOK) + margen)
         self.assertEqual(rect_visible(rb).width,
                          contenido.GetSize().width - 2 * margen)
 

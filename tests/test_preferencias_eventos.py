@@ -17,7 +17,7 @@ import wx
 from guyrapu.core import avisos_tiktok
 from guyrapu.core import config
 from guyrapu.core import config_predeterminada as pred
-from guyrapu.ui import formulario
+from guyrapu.ui import filas_ajuste_fila, formulario
 from guyrapu.ui import columnas, gui, gui_preferencias
 from guyrapu.ui import preferencias_transmision
 from guyrapu.ui.skin import letra
@@ -310,7 +310,7 @@ class TestTamanioDeFabrica(BaseEventos):
                     rect_contador.x
                     - (etiqueta.GetPosition().x
                        + etiqueta.GetSize().width),
-                    formulario.MARGEN)
+                    filas_ajuste_fila.MARGEN)
                 equis.append(rect_contador.x)
         self.assertEqual(equis[0], equis[1])
 
@@ -331,7 +331,7 @@ class TestTamanioDeFabrica(BaseEventos):
         self.assertEqual(
             cuadro.x
             - (etiqueta.GetPosition().x + etiqueta.GetSize().width),
-            formulario.MARGEN)
+            filas_ajuste_fila.MARGEN)
 
     def test_la_etiqueta_de_aviso_va_a_la_izquierda_del_cuadro(self):
         dialogo = self._a_fabrica()
@@ -350,7 +350,7 @@ class TestTamanioDeFabrica(BaseEventos):
         self.assertEqual(
             cuadro.x
             - (etiqueta.GetPosition().x + etiqueta.GetSize().width),
-            formulario.MARGEN)
+            filas_ajuste_fila.MARGEN)
 
 
 class TestEtiquetasEnElOrden(BaseEventos):

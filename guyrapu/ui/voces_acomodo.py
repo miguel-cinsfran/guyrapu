@@ -16,9 +16,9 @@ from guyrapu.ui.preferencias_comun import (
     fila_label, mostrar_control, nombre_de_etiqueta)
 from guyrapu.ui.skin import filas
 
-ANCHO_CLIENTE = 880
+ANCHO_CLIENTE = 908
 ALTO_CLIENTE = 600
-ANCHO_MINIMO = 908
+ANCHO_MINIMO = 924
 ALTO_MINIMO = 520
 ANCHO_MOTORES = 236
 ENTRE_COLUMNAS = 24

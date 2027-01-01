@@ -103,7 +103,7 @@ class TestCambiosDeLectura(unittest.TestCase):
                          contenido.GetSize().width)
         margen = panel.FromDIP(filas_ajuste_fila.MARGEN)
         self.assertEqual(rect_visible(rb).x,
-                         panel.FromDIP(formulario.MARGEN) + margen)
+                         panel.FromDIP(formulario.BORDE_LISTBOOK) + margen)
         self.assertEqual(rect_visible(rb).width,
                          contenido.GetSize().width - 2 * margen)
 

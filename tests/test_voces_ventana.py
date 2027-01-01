@@ -329,14 +329,14 @@ class TestGeometria(BaseVentana):
                            [_voz("Ana", "es-ES", "female")])
         dialogo = self._armar(paquetes=(paquete,))
         cliente = dialogo.GetClientSize()
-        self.assertEqual((cliente.width, cliente.height), (892, 600))
+        self.assertEqual((cliente.width, cliente.height), (908, 600))
         for control in (dialogo.cho_idioma, dialogo.lista_motores):
             rect = rect_visible(control)
-            self.assertEqual((rect.x, rect.width), (16, 236))
+            self.assertEqual((rect.x, rect.width), (24, 236))
         for control in (dialogo.txt_buscar, dialogo.lista_voces,
                         dialogo.txt_detalles):
             rect = rect_visible(control)
-            self.assertEqual((rect.x, rect.width), (276, 600))
+            self.assertEqual((rect.x, rect.width), (284, 600))
         for etiqueta, control in (
                 ("&Idioma:", dialogo.cho_idioma),
                 ("&Motor de voz:", dialogo.lista_motores),
@@ -450,7 +450,7 @@ class TestGeometria(BaseVentana):
         )
         for nombre, opciones in estados:
             dialogo = self._armar(**opciones)
-            for ancho, alto in ((908, 600), (908, 520)):
+            for ancho, alto in ((924, 600), (924, 520)):
                 with self.subTest(estado=nombre, tamano=(ancho, alto)):
                     dialogo.SetSize((ancho, alto))
                     dialogo.Layout()
@@ -501,10 +501,10 @@ class TestGeometria(BaseVentana):
                 "Usar esta voz", "Instalar", "Actualizar",
                 "Vista previa de voz", "Eliminar", "Cerrar"])
 
-    def test_ventana_abre_cliente_892_por_600_con_botones_enteros(self):
+    def test_ventana_abre_cliente_908_por_600_con_botones_enteros(self):
         dialogo = self._armar()
-        self.assertEqual(dialogo.GetClientSize(), wx.Size(892, 600))
-        self.assertEqual(dialogo.GetMinSize(), wx.Size(908, 520))
+        self.assertEqual(dialogo.GetClientSize(), wx.Size(908, 600))
+        self.assertEqual(dialogo.GetMinSize(), wx.Size(924, 520))
         self.assertTrue(dialogo.GetWindowStyleFlag() & wx.RESIZE_BORDER)
         for boton in (dialogo.btn_usar, dialogo.btn_instalar,
                       dialogo.btn_actualizar, dialogo.btn_previa,
