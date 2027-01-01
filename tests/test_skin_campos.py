@@ -22,7 +22,7 @@ from guyrapu.ui import formulario, paleta, tema
 from guyrapu.ui.accesibilidad import ContadorAccesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import crear_panel, fila_label
-from guyrapu.ui.skin import campo_combo, desplazamiento, vestir
+from guyrapu.ui.skin import campo_combo, campos, desplazamiento, vestir
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
@@ -662,6 +662,8 @@ class TestSkinCampos(unittest.TestCase):
             campo.bottom - campo.top,
             combo.GetCharHeight() + combo.FromDIP(2),
             (momento, campo, control))
+        self.assertEqual(campo.left - control.left,
+                         combo.FromDIP(campos.MARGEN_X), momento)
         hueco = campo_combo._hueco_combo(combo)
         self.assertEqual(
             combo.ClientToScreen(hueco.GetPosition()),

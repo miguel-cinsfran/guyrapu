@@ -82,13 +82,13 @@ def _hueco_combo(w):
 
 
 def _acomodar_campo(w) -> None:
-    """Centra el campo editable en el alto del control, con su alto de letra."""
+    """Centra el campo editable y lo separa del borde como los demás campos."""
     info = _info_combo(w)
     if not info.campo:
         raise OSError("GetComboBoxInfo no dio el campo editable")
     alto = w.GetCharHeight() + w.FromDIP(_MARGEN_CAMPO)
-    izquierda = info.item.left
-    ancho = max(1, info.item.right - info.item.left)
+    izquierda = w.FromDIP(campos.MARGEN_X)
+    ancho = max(1, info.item.right - izquierda)
     alto_control = w.GetClientSize().height
     arriba = max(0, (alto_control - alto) // 2)
     user32 = _user32()
