@@ -23,10 +23,13 @@ CIELOS = {
 }
 HOJA, HOJA_OSCURA = "#4FA36B", "#2A6440"
 SOL_X, PASO = 40, 520
-# (cuál, x, y) y cuánto corre cada nube en cada situación.
+# (cuál, x, y) y cuánto corre y baja cada nube en cada situación: sin conexión
+# se juntan sobre el sol y al aire se abren.
 _NUBES = ((0, 172, -70), (1, 96, -112), (2, 4, 52))
-_VIAJE = {"sin_conexion": (-40, -30, 150), "en_pausa": (-16, -14, 186), "leyendo": (0, 0, 0),
-          "al_aire": (16, -14, 6)}
+_VIAJE = {"sin_conexion": ((-118, 62), (-24, 30), (150, 0)),
+          "en_pausa": ((-34, 26), (-70, 8), (186, 0)),
+          "leyendo": ((0, 0), (0, 0), (0, 0)),
+          "al_aire": ((44, 34), (-104, -2), (6, 0))}
 
 
 # Cuánto deja pasar la luz del lugar en rojo, verde y azul, y el contraste.
@@ -90,8 +93,8 @@ def fondo(L, par, desde=None, t=1.0, gran=0.0, fase=0.0,
     for m, op in {antes[0]: 1 - t, par[0]: t if antes[0] != par[0] else 1}.items():
         _astro(L, m, x_astro, y, e, brillo, fase * 10 * q, op, -98)
         for i, x, alto in _NUBES:
-            a, b = (_VIAJE[q[1]][i] for q in (antes, par))
-            x += a + (b - a) * t
+            (ax, ay), (bx, by) = (_VIAJE[q[1]][i] for q in (antes, par))
+            x, alto = x + ax + (bx - ax) * t, alto + ay + (by - ay) * t
             L.imagen(-97 + .1 * i, Imagen(f"nube_{i}_{m}", x, alto), op)
         v = mudanza if otro else 0
         lapacho.monte(L, m, op, color, otro, v)
