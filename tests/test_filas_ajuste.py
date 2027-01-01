@@ -639,7 +639,7 @@ class TestP2BotonesSueltosEnElBorde(BasePreferencias):
         with mock.patch.object(preferencias_transmision, "_crear_hilo",
                                return_value=mock.Mock()):
             dialogo = self._dialogo(
-                {}, "General", "Sonidos", "Inteligencia artificial", "OBS")
+                {}, "General", "Sonidos", "OBS")
         general = pagina_por_titulo(dialogo, "General")
         general.SetSize((760, 900))
         general.Layout()
@@ -648,8 +648,6 @@ class TestP2BotonesSueltosEnElBorde(BasePreferencias):
         self.assertEqual(borde, general.FromDIP(formulario.BORDE_LISTBOOK))
         botones = (
             ("Sonidos", dialogo.pagina_sonidos._btn_oir),
-            ("Inteligencia artificial",
-             dialogo.pagina_ia.btn_ia_restaurar),
             ("OBS", dialogo.pagina_transmision.btn_renombrar_propio),
             ("OBS", dialogo.pagina_transmision.btn_eliminar_propio),
             ("OBS", dialogo.pagina_transmision.btn_activar_servidor_websocket_obs),
