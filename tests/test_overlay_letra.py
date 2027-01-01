@@ -15,10 +15,10 @@ from guyrapu.obs import overlay_servidor
 from guyrapu.obs.overlay_servidor import OverlayServidor
 
 RAIZ = Path(__file__).resolve().parent.parent
-CONTORNO_SUAVE = (
-    "0 0 2px #000, 0 0 3px #000, 1px 1px 2px #000, "
-    "-1px -1px 2px #000, 1px -1px 2px #000, -1px 1px 2px #000, "
-    "0 2px 6px rgba(0,0,0,.7)"
+CONTORNO_PAREJO = (
+    "1.5px 0 0 #000, -1.5px 0 0 #000, 0 1.5px 0 #000, 0 -1.5px 0 #000, "
+    "1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000, "
+    "0 2px 8px rgba(0,0,0,.6)"
 )
 
 
@@ -126,14 +126,14 @@ class PaginaLetraTests(unittest.TestCase):
         self.assertRegex(regla, r"font-size\s*:\s*var\(--monto-letra")
         self.assertEqual(self._valor(regla, "font-weight"), "700")
 
-    def test_subtitulos_usa_21_y_contorno_suave(self):
+    def test_subtitulos_usa_26_y_contorno_parejo(self):
         bloque = self._bloque("subtitulos")
-        self.assertEqual(self._valor(bloque, "--cuerpo"), "21px")
-        self.assertEqual(self._valor(bloque, "--nombre"), "21px")
-        self.assertEqual(self._valor(bloque, "--monto-letra"), "21px")
+        self.assertEqual(self._valor(bloque, "--cuerpo"), "26px")
+        self.assertEqual(self._valor(bloque, "--nombre"), "26px")
+        self.assertEqual(self._valor(bloque, "--monto-letra"), "26px")
         for nombre in ("--nom-sombra", "--txt-sombra"):
             valor = " ".join(self._valor(bloque, nombre).split())
-            self.assertEqual(valor, CONTORNO_SUAVE)
+            self.assertEqual(valor, CONTORNO_PAREJO)
         self.assertNotIn("paint-order", self.html)
         self.assertNotIn("-webkit-text-stroke", self.html)
 

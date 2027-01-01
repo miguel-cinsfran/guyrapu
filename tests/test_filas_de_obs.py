@@ -144,7 +144,7 @@ class BasePaginas(unittest.TestCase):
         pagina = escena_pagina_escena.PaginaEscena(
             self.marco, SimpleNamespace(_principal=SimpleNamespace(
                 _config={})), GestorEscena(), OperacionesFalsas(),
-            object(), lambda: "", lambda nombre: None)
+            object(), lambda: "", lambda nombre: None, lambda: None)
         self.addCleanup(destruir, pagina)
         pagina.cargar(escenas, actual, actual, filas_fuentes,
                       filas_fuentes[0].nombre if filas_fuentes else "")
@@ -210,11 +210,12 @@ class TestFilasDeObs(BasePaginas):
         pagina_fuentes = self._pagina_fuentes()
         funcion = filas.funcion(pagina_fuentes.lst_fuentes)
         self.assertFalse(filas.compacta(pagina_fuentes.lst_fuentes))
-        for indice, fila in enumerate(FUENTES):
+        tipos = ("", "captura de juego", "navegador")
+        for indice, (fila, tipo) in enumerate(zip(FUENTES, tipos, strict=True)):
             nota = "Oculta" if not fila.visible else ""
             self.assertEqual(
                 funcion(indice),
-                Fila(fila.nombre, fila.detalle, "", "", "", nota))
+                Fila(fila.nombre, fila.detalle, tipo, "", "", nota))
 
         pagina_audio = self._pagina_audio()
         funcion = filas.funcion(pagina_audio.lst_audio)
@@ -300,7 +301,7 @@ class TestFilasDeObs(BasePaginas):
                       "Juego")
         self.assertEqual(
             funcion(0),
-            Fila("Juego", FUENTES[1].detalle))
+            Fila("Juego", FUENTES[1].detalle, "captura de juego"))
         self.assertEqual(
             funcion(1),
             Fila("Cámara", FUENTES[0].detalle, "", "", "", "Oculta"))

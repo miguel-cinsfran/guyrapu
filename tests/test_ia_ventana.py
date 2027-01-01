@@ -267,6 +267,7 @@ class TestVentanaIAVentana(unittest.TestCase):
         popup.assert_called_once()
         self.assertEqual(vistos, [("Ver mensaje completo…\tEnter", True),
                                   ("Copiar mensaje\tCtrl+C", True),
+                                  ("", True),
                                   ("Guardar conversación…\tCtrl+S", True)])
 
     def test_ctrl_s_en_la_lista_guarda_la_conversacion(self):
