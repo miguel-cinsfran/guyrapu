@@ -73,7 +73,6 @@ _FILAS_SIMPLES = (
         ("chk_titulo_estado_obs", "transmision", "titulo_estado_obs"),
     )
 ) + OPCIONES_MUSICA + OPCIONES_MCP
-_PUERTO_FABRICA = catalogo_ajustes.fabrica(catalogo_ajustes.ajuste("overlay", "puerto"))
 _OPCIONES_SIMPLES = tuple(
     catalogo_ajustes.fila(*fila) for fila in _FILAS_SIMPLES)
 
@@ -322,8 +321,7 @@ class PreferenciasDialog(wx.Dialog):
         c = self._config
         self._pendientes = []
         self._fallo_guardado = False
-        registro_detallado_inicial = bool(c.get("registro_detallado", True))
-        puerto_anterior = int(c.get("overlay_puerto", _PUERTO_FABRICA))
+        antes = dict(c)
         motor_no_disponible = self._volcar_controles(c)
 
         if hasattr(self, "pagina_sonidos") and not self.pagina_sonidos.guardar():
@@ -333,11 +331,7 @@ class PreferenciasDialog(wx.Dialog):
 
         _snd.reproducir("error" if self._fallo_guardado else "copiar")
 
-        cambiados = []
-        if c.get("registro_detallado", True) != registro_detallado_inicial:
-            cambiados.append(("diagnostico", "registro_detallado"))
-        if c.get("overlay_puerto", _PUERTO_FABRICA) != puerto_anterior:
-            cambiados.append(("overlay", "puerto"))
+        cambiados = avisos_preferencias.cambios_avisados(antes, c)
         self.avisos = avisos_preferencias.avisos_al_guardar(
             self._fallo_guardado, motor_no_disponible, cambiados, c)
         self.EndModal(wx.ID_OK)

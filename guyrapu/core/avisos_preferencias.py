@@ -7,6 +7,7 @@ La ventana principal los dice al recuperar el foco; acá solo se deciden.
 
 from __future__ import annotations
 
+from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import N_, _
 
 REINICIO = N_(
@@ -14,6 +15,23 @@ REINICIO = N_(
 PUERTO = N_(
     "El puerto del chat en el vídeo se aplica al desactivarlo y volver a "
     "activarlo desde el panel de transmisión.")
+PUERTO_FABRICA = catalogo_ajustes.fabrica(
+    catalogo_ajustes.ajuste("overlay", "puerto"))
+
+
+def cambios_avisados(antes: dict, config: dict) -> list[tuple[str, str]]:
+    """Los pares (sección, clave) que cambiaron entre `antes` y `config`.
+
+    Puro: compara los valores de antes y después de volcar los controles.
+    """
+    cambiados = []
+    if config.get("registro_detallado", True) != bool(
+            antes.get("registro_detallado", True)):
+        cambiados.append(("diagnostico", "registro_detallado"))
+    puerto_anterior = int(antes.get("overlay_puerto", PUERTO_FABRICA))
+    if config.get("overlay_puerto", PUERTO_FABRICA) != puerto_anterior:
+        cambiados.append(("overlay", "puerto"))
+    return cambiados
 
 
 def aviso_de_ajuste(seccion: str, clave: str, config: dict):
