@@ -536,6 +536,22 @@ class TestPanelTransmision(unittest.TestCase):
         self.assertEqual(self.dialogo.btn_directo.GetBackgroundColour(),
                          tema._T.primary)
 
+    def test_finalizar_directo_no_se_pinta_como_principal(self):
+        if tema.ALTO_CONTRASTE:
+            self.skipTest("Windows está en alto contraste")
+        boton = self.dialogo.btn_directo
+        for transmitiendo, deteniendo, fondo, letra in (
+                (True, False, tema._T.btn, tema._T.red),
+                (True, True, tema._T.btn, tema._T.btn_t),
+                (False, False, tema._T.primary, tema._T.primary_t)):
+            with self.subTest(transmitiendo=transmitiendo,
+                              deteniendo=deteniendo):
+                self.gestor.transmitiendo = transmitiendo
+                self.dialogo._directo.sincronizar(transmitiendo, deteniendo)
+                self.assertEqual(
+                    (boton.GetBackgroundColour(), boton.GetForegroundColour()),
+                    (wx.Colour(fondo), wx.Colour(letra)))
+
     def test_no_queda_texto_con_preparar_destino_ni_panel(self):
         raiz = pathlib.Path(__file__).resolve().parents[1]
         for relativo in ("guyrapu/ui/gui_transmision.py",

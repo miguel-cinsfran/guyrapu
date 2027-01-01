@@ -13,6 +13,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.obs import transmision_directa
+from guyrapu.ui import tema
 
 
 class DirectoPanel:
@@ -47,6 +48,12 @@ class DirectoPanel:
             self.transmitiendo, self.deteniendo)
         self._boton.SetLabel(etiqueta)
         self._boton.SetName(nombre)
+        if self.deteniendo:
+            tema.boton_secundario(self._boton)
+        elif self.transmitiendo:
+            tema.boton_peligro(self._boton)
+        else:
+            tema.boton_principal(self._boton)
 
     def _al_cambiar_estado(self) -> None:
         self._actualizar_boton()

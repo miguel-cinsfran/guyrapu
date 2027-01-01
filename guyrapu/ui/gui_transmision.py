@@ -77,7 +77,6 @@ class PaginaTransmision(wx.Panel):
         self.btn_directo = boton(self, etiqueta, nombre)
         self._frase_directo = self._agregar_fila(
             interior, transmision_directa.explicacion(False), self.btn_directo)
-        tema.boton_principal(self.btn_directo)
 
     def _crear_grupo_antes_de_transmitir(self, contenido):
         interior = formulario.agregar_seccion(
