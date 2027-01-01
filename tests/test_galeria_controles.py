@@ -71,9 +71,11 @@ class TestBotonesSinPintar(unittest.TestCase):
 
         controles = [control(1, None, "wxPanel", [0, 0, 100, 50]),
                      control(2, 1, "wxButton", [10, 10, 40, 20]),
-                     control(3, 1, "wxButton", [10, 60, 40, 20])]
+                     control(3, 1, "wxButton", [10, 60, 40, 20]),
+                     control(4, 1, "wxStaticText", [55, 10, 40, 20]),
+                     control(5, 1, "wxListBox", [10, 30, 40, 20])]
         self.assertEqual(captura_ventana.botones_sin_pintar(
-            wx.Image(100, 100), controles, (0, 0)), ["B2"])
+            wx.Image(100, 100), controles, (0, 0)), ["B2", "B4"])
 
     def test_un_icono_de_una_sola_raya_fina_cuenta_como_pintado(self):
         import wx

@@ -172,13 +172,13 @@ def _a_la_vista(control, por_id) -> bool:
 
 
 def botones_sin_pintar(imagen, controles, desplazamiento):
-    """Botones con etiqueta cuyo rectángulo salió liso en el PNG."""
+    """Botones y rótulos con texto cuyo rectángulo salió liso en el PNG."""
     dx, dy = desplazamiento
     ancho_img, alto_img = imagen.GetWidth(), imagen.GetHeight()
     planos = []
     por_id = {c.get("id"): c for c in controles}
     for c in controles:
-        if not (c["visible"] and c["clase"] == "wxButton"
+        if not (c["visible"] and c["clase"] in ("wxButton", "wxStaticText")
                 and c["etiqueta"].strip() and _a_la_vista(c, por_id)):
             continue
         x, y, ancho_c, alto_c = c["rect"]
