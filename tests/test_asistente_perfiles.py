@@ -262,15 +262,47 @@ class TestResumen(unittest.TestCase):
             anterior="Perfil viejo", probado=True,
             cambios="Fotogramas por segundo: 30 a 24.")
         resultado = asistente_perfiles.ResultadoAsistente((perfil,))
-        texto = "\n".join(
-            asistente_perfiles.lineas_resumen(resultado,
-                                              tiktok_sin_restream=True))
+        resumen = asistente_perfiles.lineas_resumen(
+            resultado, tiktok_sin_restream=True)
+        texto = "\n".join(resumen)
+        self.assertEqual(resumen.lineas[0], "Guyrapu vertical")
+        self.assertTrue(
+            resumen.lineas[1].startswith("Para transmitir en vertical: "))
         self.assertIn("Guyrapu vertical", texto)
-        self.assertIn("para transmitir en vertical", texto)
         self.assertIn("Fotogramas por segundo: 30 a 24.", texto)
         self.assertIn("Perfil viejo", texto)
         self.assertIn("Editar ajustes", texto)
         self.assertIn("Crear versión vertical", texto)
+
+    def test_p3_dos_perfiles_en_dos_renglones_y_falta_a_mano(self):
+        horizontal = ajustes_perfil.valores_iniciales(False, "x264")
+        vertical = ajustes_perfil.valores_iniciales(True, "x264")
+        resultado = asistente_perfiles.ResultadoAsistente((
+            asistente_perfiles.PerfilPreparado(
+                "Casa horizontal", "perfil_horizontal", horizontal),
+            asistente_perfiles.PerfilPreparado(
+                "Casa vertical", "perfil_vertical", vertical),
+        ))
+        resumen = asistente_perfiles.lineas_resumen(
+            resultado, tiktok_sin_restream=True)
+        self.assertEqual(resumen.lineas, (
+            "Casa horizontal",
+            "Para transmitir en horizontal: codificador Procesador (x264), "
+            "preset Muy rápido, 30 fotogramas por segundo y salida de 1280 "
+            "por 720.",
+            "",
+            "Casa vertical",
+            "Para transmitir en vertical: codificador Procesador (x264), "
+            "preset Muy rápido, 30 fotogramas por segundo y salida de 720 "
+            "por 1280.",
+            "",
+            "Falta hacer a mano:",
+            "Para TikTok sin Restream, escribe el servidor y la clave en "
+            "«Editar ajustes» del perfil «Casa vertical».",
+            "Crea la versión vertical de las escenas con «Crear versión "
+            "vertical».",
+        ))
+        self.assertEqual(resumen.negritas, (0, 3, 6))
 
 
 if __name__ == "__main__":

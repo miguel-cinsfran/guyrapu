@@ -220,7 +220,7 @@ class TestPrepararChatVideo(BasePreparar):
         ventana = self._ventana()
         final = hasta_paso(ventana, "final", self._click)
         lineas = final.txt_resumen.GetValue().splitlines()
-        self.assertIn("Transmitir desde este equipo: No", lineas)
+        self.assertNotIn("Transmitir desde este equipo: No", lineas)
         self.assertFalse(
             [linea for linea in lineas
              if linea.startswith("Diseño del chat en el vídeo:")])
@@ -236,12 +236,9 @@ class TestPrepararChatVideo(BasePreparar):
         final = ventana.pasos[ventana._indice]
         self.assertEqual(final.id, "final")
         lineas = final.txt_resumen.GetValue().splitlines()
-        indice = lineas.index("Transmitir desde este equipo: Sí")
-        self.assertEqual(
-            lineas[indice + 1],
-            "Diseño del chat en el vídeo: Burbujas.")
+        indice = lineas.index("Diseño del chat en el vídeo: Burbujas.")
         self.assertTrue(
-            lineas[indice + 2].startswith(("Sesión iniciada",
+            lineas[indice + 1].startswith(("Sesión iniciada",
                                            "Sin sesión iniciada")))
         al_terminar = lineas.index("Al terminar:")
         self.assertLess(al_terminar, lineas.index("Elegido:"))

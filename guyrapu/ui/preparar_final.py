@@ -8,15 +8,13 @@ import wx
 
 from guyrapu.capture import tiktok_sesion
 from guyrapu.core import config as cfg
-from guyrapu.core import diagnostico, resumen_asistente
+from guyrapu.core import resumen_asistente
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import formulario, tema, texto_a_medida, tema_de_sonido
+from guyrapu.ui import formulario, texto_a_medida, tema_de_sonido, texto_vestido
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.preparar_paso import Paso
 from guyrapu.ui.skin import desplazamiento
 from guyrapu.youtube import credenciales
-
-logger = diagnostico.obtener_logger(__name__)
 
 ID = "final"
 NOMBRE = N_("Resumen")
@@ -35,13 +33,6 @@ class _BotonFila(wx.Button):
 
     def AcceptsFocusFromKeyboard(self):
         return self.IsShown() and super().AcceptsFocusFromKeyboard()
-
-
-def _atributo(fuente, color):
-    atributo = wx.TextAttr()
-    atributo.SetFont(fuente)
-    atributo.SetTextColour(color)
-    return atributo
 
 
 def _con_letra(texto, desde, ocupadas):
@@ -240,20 +231,8 @@ class PasoFinal(Paso):
         return 0
 
     def _recortar_a_renglones(self, alto, renglones):
-        rect = desplazamiento._rect(self.txt_resumen)
-        ancho = max(1, rect.right - rect.left)
-        total = desplazamiento.alto_texto(self.txt_resumen, ancho)
-        if total <= 0 or renglones <= 0:
-            return
-        renglon = max(1, total // renglones)
-        visible = min(total, max(renglon, (alto // renglon) * renglon))
-        if rect.bottom - rect.top == visible:
-            return
-        rect.bottom = rect.top + visible
-        try:
-            desplazamiento._poner_rect(self.txt_resumen, rect)
-        except OSError:
-            logger.debug("el cuadro de texto no admite recortar renglones")
+        texto_vestido.recortar_a_renglones(
+            self.txt_resumen, alto, renglones)
 
     def _ajustar_alto(self):
         if self.txt_resumen is None or not self._texto:
@@ -287,22 +266,12 @@ class PasoFinal(Paso):
             self._ajustando_alto = False
 
     def _aplicar_estilos(self, lineas):
-        texto = self.txt_resumen.GetValue()
-        if not texto:
-            return
-        color = (wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT)
-                 if tema.ALTO_CONTRASTE else tema._T.text)
-        fuente = self.txt_resumen.GetFont()
-        self.txt_resumen.SetStyle(0, len(texto), _atributo(fuente, color))
-        negrita = _atributo(fuente.Bold(), color)
         titulos = {_(resumen_asistente.GRUPO_TECLAS),
                    _(resumen_asistente.AL_TERMINAR),
                    _(resumen_asistente.ELEGIDO)}
-        pos = 0
-        for linea in lineas:
-            if linea in titulos:
-                self.txt_resumen.SetStyle(pos, pos + len(linea), negrita)
-            pos += len(linea) + 1
+        negritas = [indice for indice, linea in enumerate(lineas)
+                    if linea in titulos]
+        texto_vestido.aplicar_estilos(self.txt_resumen, lineas, negritas)
 
     def _nombre_diseno_chat(self) -> str:
         from guyrapu.core import rutas_escena

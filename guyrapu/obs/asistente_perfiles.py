@@ -31,6 +31,7 @@ MENSAJE_NINGUNO_AGUANTO = N_(
 MENSAJE_SIN_CAMBIOS = N_("Sin cambios.")
 MENSAJE_ELIMINADOS = N_("Se eliminaron los perfiles creados: {nombres}.")
 MENSAJE_NO_ELIMINADOS = N_("No se pudo eliminar: {nombres}.")
+FALTA_A_MANO = N_("Falta hacer a mano:")
 
 
 @dataclass(frozen=True)
@@ -52,6 +53,17 @@ class ResultadoAsistente:
 
     perfiles: tuple = ()
     cancelada: bool = False
+
+
+@dataclass(frozen=True)
+class ResumenPreparacion:
+    """Las líneas del resumen y cuáles van en negrita."""
+
+    lineas: tuple = ()
+    negritas: tuple = ()
+
+    def __iter__(self):
+        return iter(self.lineas)
 
 
 class ErrorAsistente(obs_cliente.ObsError):
@@ -90,14 +102,19 @@ def _describir(perfil):
 
 
 def lineas_resumen(resultado, tiktok_sin_restream=True):
-    """El resumen del asistente, una línea por perfil y lo que falta a mano."""
+    """El resumen del asistente, con dos líneas por perfil y lo que falta."""
     lineas = []
+    negritas = []
     vertical = ""
     for perfil in resultado.perfiles:
-        texto = _("Perfil «{nombre}» {uso}: {ajustes}.").format(
-            nombre=perfil.nombre,
-            uso=usos_perfil.texto_para([perfil.uso]),
-            ajustes=_describir(perfil))
+        if lineas:
+            lineas.append("")
+        negritas.append(len(lineas))
+        lineas.append(perfil.nombre)
+        uso = usos_perfil.texto_para([perfil.uso])
+        uso = uso[:1].upper() + uso[1:]
+        texto = _("{uso}: {ajustes}.").format(
+            uso=uso, ajustes=_describir(perfil))
         if perfil.probado and perfil.cambios:
             texto += " " + _("Prueba del equipo: {cambios}").format(
                 cambios=perfil.cambios)
@@ -107,16 +124,23 @@ def lineas_resumen(resultado, tiktok_sin_restream=True):
         lineas.append(texto)
         if perfil.uso == "perfil_vertical":
             vertical = perfil.nombre
+    pendientes = []
     if vertical:
         if tiktok_sin_restream:
-            lineas.append(_(
+            pendientes.append(_(
                 "Para TikTok sin Restream, escribe el servidor y la clave en "
                 "«Editar ajustes» del perfil «{nombre}».").format(
                     nombre=vertical))
-        lineas.append(_(
+        pendientes.append(_(
             "Crea la versión vertical de las escenas con «Crear versión "
             "vertical»."))
-    return tuple(lineas)
+    if pendientes:
+        if lineas:
+            lineas.append("")
+        negritas.append(len(lineas))
+        lineas.append(_(FALTA_A_MANO))
+        lineas.extend(pendientes)
+    return ResumenPreparacion(tuple(lineas), tuple(negritas))
 
 
 def _probar(cliente, preparado, prueba, disponibles, parada, anunciar):

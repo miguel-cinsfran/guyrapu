@@ -11,7 +11,9 @@ from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from guyrapu.core.idioma import _
 from guyrapu.obs import ajustes_perfil, asistente_perfiles
 from guyrapu.ui import dialogo_asistente_perfiles as modulo
-from guyrapu.ui import formulario, paleta, tema, usos_de_perfiles
+from guyrapu.ui import (formulario, paleta, tema, texto_a_medida,
+                        usos_de_perfiles)
+from guyrapu.ui.skin import desplazamiento
 
 
 def _perfil(nombre, uso):
@@ -124,7 +126,7 @@ class TestAsistenteConEleccion(unittest.TestCase):
                 eventos.append(("terminar", texto, error))
 
         class Resumen:
-            def __init__(self, _padre, _texto):
+            def __init__(self, _padre, _texto, _negritas=()):
                 pass
 
             def ShowModal(self):
@@ -281,15 +283,19 @@ class TestDialogoResumen(unittest.TestCase):
     def setUp(self):
         self.app = app_de_prueba()
 
+    def _crear(self, resultado):
+        resumen = asistente_perfiles.lineas_resumen(resultado)
+        dialogo = modulo.DialogoResumenAsistente(
+            None, "\n".join(resumen.lineas), resumen.negritas)
+        self.addCleanup(destruir, dialogo)
+        return dialogo
+
     def _dialogo(self):
         resultado = asistente_perfiles.ResultadoAsistente((
             _perfil("Guyrapu horizontal", "perfil_horizontal"),
             _perfil("Guyrapu grabación", "perfil_grabar"),
         ))
-        texto = "\n".join(asistente_perfiles.lineas_resumen(resultado))
-        dialogo = modulo.DialogoResumenAsistente(None, texto)
-        self.addCleanup(destruir, dialogo)
-        return dialogo
+        return self._crear(resultado)
 
     def _tecla(self, dialogo, codigo):
         evento = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
@@ -297,19 +303,97 @@ class TestDialogoResumen(unittest.TestCase):
         dialogo.GetEventHandler().ProcessEvent(evento)
         return evento
 
-    def test_muestra_una_linea_por_perfil_y_recibe_el_foco(self):
+    def test_muestra_dos_renglones_por_perfil_y_recibe_el_foco(self):
         resultado = asistente_perfiles.ResultadoAsistente((
             _perfil("Guyrapu horizontal", "perfil_horizontal"),
             _perfil("Guyrapu grabación", "perfil_grabar"),
         ))
-        texto = "\n".join(asistente_perfiles.lineas_resumen(resultado))
-        dialogo = modulo.DialogoResumenAsistente(None, texto)
-        self.addCleanup(destruir, dialogo)
-        self.assertEqual(dialogo.txt_resumen.GetValue().count("\n"), 1)
-        self.assertIn("Guyrapu horizontal", dialogo.txt_resumen.GetValue())
+        dialogo = self._crear(resultado)
+        lineas = dialogo.txt_resumen.GetValue().splitlines()
+        self.assertEqual(lineas[0], "Guyrapu horizontal")
+        self.assertTrue(
+            lineas[1].startswith("Para transmitir en horizontal: "))
+        self.assertEqual(lineas[2], "")
+        self.assertEqual(lineas[3], "Guyrapu grabación")
+        self.assertTrue(lineas[4].startswith("Para grabar: "))
+        self.assertEqual(
+            dialogo.txt_resumen.GetName(), _("Resumen de la preparación"))
         self.assertEqual(dialogo.btn_cerrar.GetLabel(), _("&Cerrar"))
         self.assertEqual(dialogo.btn_cerrar.GetName(), "Cerrar")
         self.assertIs(wx.Window.FindFocus(), dialogo.txt_resumen)
+        self.assertEqual(dialogo.txt_resumen.GetInsertionPoint(), 0)
+
+    def _visible(self, dialogo):
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        wx.Yield()
+        dialogo.Layout()
+        wx.Yield()
+        return dialogo.txt_resumen
+
+    def _cuenta_renglones(self, campo, ancho):
+        dc = wx.ClientDC(campo)
+        dc.SetFont(campo.GetFont())
+        return texto_a_medida.renglones(
+            campo.GetValue(), ancho,
+            lambda texto: dc.GetTextExtent(texto).width)
+
+    def _comprobar(self, cuantos):
+        perfiles = []
+        for indice in range(cuantos):
+            uso = ("perfil_horizontal", "perfil_grabar")[indice % 2]
+            perfiles.append(_perfil("Casa " + str(indice), uso))
+        dialogo = self._crear(
+            asistente_perfiles.ResultadoAsistente(tuple(perfiles)))
+        campo = self._visible(dialogo)
+        self.assertEqual(
+            dialogo.GetClientSize().width, modulo.ANCHO_RESUMEN)
+        renglon = campo.GetCharHeight()
+        alto = campo.GetSize().height
+        self.assertEqual(
+            (alto - modulo.AIRE_RESUMEN) % renglon, 0)
+        visibles = (alto - modulo.AIRE_RESUMEN) // renglon
+        self.assertLessEqual(visibles, modulo.MAX_RENGLONES)
+        rect = desplazamiento._rect(campo)
+        ancho = max(1, rect.right - rect.left)
+        total = desplazamiento.alto_texto(campo, ancho)
+        cuenta = self._cuenta_renglones(campo, ancho)
+        renglon_texto = max(1, total // max(1, cuenta))
+        self.assertEqual(
+            (rect.bottom - rect.top) % renglon_texto, 0, rect)
+        texto = campo.GetValue()
+        for indice in range(cuantos):
+            pos = texto.index("Casa " + str(indice))
+            atributo = wx.TextAttr()
+            self.assertTrue(campo.GetStyle(pos, atributo))
+            self.assertEqual(
+                atributo.GetFont().GetWeight(), wx.FONTWEIGHT_BOLD)
+        inicio = texto.index("\n") + 1
+        atributo = wx.TextAttr()
+        self.assertTrue(campo.GetStyle(inicio, atributo))
+        self.assertNotEqual(
+            atributo.GetFont().GetWeight(), wx.FONTWEIGHT_BOLD)
+        if cuantos > 2:
+            self.assertEqual(visibles, modulo.MAX_RENGLONES)
+
+    def test_p4_dos_perfiles_en_renglones_enteros_y_en_negrita(self):
+        self._comprobar(2)
+
+    def test_p4_cuatro_perfiles_en_renglones_enteros_y_en_negrita(self):
+        self._comprobar(4)
+
+    def test_p4_el_recorrido_le_pasa_a_la_ventana_los_nombres_en_negrita(self):
+        panel = modulo.AsistentePerfilesPanel(
+            None, mock.Mock(), mock.Mock(), {}, mock.Mock())
+        resultado = asistente_perfiles.ResultadoAsistente((
+            _perfil("Casa", "perfil_horizontal"),
+            _perfil("Archivo", "perfil_grabar"),
+        ))
+        with mock.patch.object(modulo, "DialogoResumenAsistente") as ventana:
+            panel._mostrar_resumen(resultado)
+        _padre, texto, negritas = ventana.call_args.args
+        lineas = texto.split("\n")
+        self.assertEqual([lineas[i] for i in negritas], ["Casa", "Archivo"])
 
     def test_escape_cierra_como_el_boton_cerrar(self):
         dialogo = self._dialogo()
@@ -455,8 +539,9 @@ class TestGeometria(unittest.TestCase):
     def _resumen(self):
         resultado = asistente_perfiles.ResultadoAsistente((
             _perfil("Guyrapu horizontal", "perfil_horizontal"),))
-        texto = "\n".join(asistente_perfiles.lineas_resumen(resultado))
-        return modulo.DialogoResumenAsistente(None, texto)
+        resumen = asistente_perfiles.lineas_resumen(resultado)
+        return modulo.DialogoResumenAsistente(
+            None, "\n".join(resumen.lineas), resumen.negritas)
 
 
 if __name__ == "__main__":

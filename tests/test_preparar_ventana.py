@@ -701,14 +701,13 @@ class TestPrepararVentana(unittest.TestCase):
             "Para empezar, pega el enlace de un directo en la ventana "
             "principal.")
         resumen = final.txt_resumen.GetValue()
-        self.assertIn("Voz española, español (España)", resumen)
-        self.assertIn("Velocidad: 50", resumen)
-        self.assertIn("Anunciar nombre de quien escribe: Sí", resumen)
-        self.assertIn("Omitir emojis en la lista y al leer: Sí", resumen)
-        self.assertIn("Omitir enlaces al leer: Sí", resumen)
-        self.assertIn("Tema de sonido: Predeterminado", resumen)
-        self.assertIn("Guy suena por su cuenta de vez en cuando: Sí", resumen)
-        self.assertIn("Transmitir desde este equipo: No", resumen)
+        self.assertIn(
+            "Voz: Voz española, español (España), velocidad 50.", resumen)
+        self.assertIn("Se lee el nombre de quien escribe.", resumen)
+        self.assertIn("Se omiten los emojis y los enlaces.", resumen)
+        self.assertIn("Tema de sonido: Predeterminado.", resumen)
+        self.assertIn("Guy suena por su cuenta de vez en cuando.", resumen)
+        self.assertNotIn("Transmitir desde este equipo", resumen)
         self.assertIn("Preferencias", resumen)
         self.assertEqual(ventana.btn_siguiente.GetLabel(), "&Finalizar")
         self.assertEqual(ventana.btn_siguiente.GetName(), "Finalizar")
@@ -1015,8 +1014,9 @@ class TestPrepararVentana(unittest.TestCase):
         self._siguiente(ventana)
         self._siguiente(ventana)
         final = ventana.pasos[9]
-        self.assertIn("Transmitir desde este equipo: Sí",
-                      final.txt_resumen.GetValue())
+        resumen = final.txt_resumen.GetValue()
+        self.assertIn("Al terminar:", resumen)
+        self.assertIn("Diseño del chat en el vídeo:", resumen)
         self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
         self._click(ventana.btn_atras)
@@ -1123,11 +1123,10 @@ class TestPrepararVentana(unittest.TestCase):
         lineas = final.txt_resumen.GetValue().splitlines()
         self.assertFalse(
             [linea for linea in lineas if linea.startswith("Sin configurar")])
-        for prefijo in ("Voz:", "Velocidad:", "Anunciar nombre de quien "
-                        "escribe:", "Omitir emojis en la lista y al leer:",
-                        "Omitir enlaces al leer:", "Tema de sonido:",
-                        "Guy suena por su cuenta de vez en cuando:",
-                        "Transmitir desde este equipo: Sí",
+        for prefijo in ("Voz:", "Se lee el nombre de quien escribe.",
+                        "Se omiten los emojis y los enlaces.",
+                        "Tema de sonido:",
+                        "Guy suena por su cuenta de vez en cuando.",
                         "Diseño del chat en el vídeo:",
                         "Se instala OBS y se preparan los perfiles.",
                         "Se agrega a OBS: micrófono."):

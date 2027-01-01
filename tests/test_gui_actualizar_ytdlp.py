@@ -210,6 +210,7 @@ class TestPseudoVentanaYtdlp(unittest.TestCase):
             ventana_ytdlp.abrir_ventana_actualizacion(frame)
             ventana = frame._ventana_actualizar_ytdlp
             self.addCleanup(destruir, ventana)
+            self.assertEqual(ventana.GetClientSize().height, 320)
             sin_marcar = textos_sin_marcar(ventana)
         self.assertEqual([], sin_marcar)
 

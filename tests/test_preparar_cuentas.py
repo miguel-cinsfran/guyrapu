@@ -778,10 +778,7 @@ class TestPrepararCuentas(unittest.TestCase):
                 ventana = self._ventana()
                 final = self._al_final(ventana)
                 lineas = final.txt_resumen.GetValue().splitlines()
-                transmitir = next(
-                    i for i, linea in enumerate(lineas)
-                    if linea.startswith("Transmitir desde este equipo:"))
-                self.assertEqual(lineas[transmitir + 1], esperado)
+                self.assertIn(esperado, lineas)
 
 
 if __name__ == "__main__":

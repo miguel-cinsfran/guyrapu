@@ -30,7 +30,7 @@ logger = diagnostico.obtener_logger(__name__)
 _SIN_TERMINAR = object()
 ANCHO = 860
 ALTO = 560
-ALTO_SIN_NOVEDADES = 380
+ALTO_SIN_NOVEDADES = 320
 MARGEN = preparar_pasos.MARGEN
 ANCHO_FRANJA = estampa.ANCHO_FRANJA
 
@@ -106,7 +106,7 @@ class DialogoActualizacion(wx.Dialog):
         self.Layout()
         paleta.pintar_ventana(self)
         texto_a_medida.a_medida(
-            self.txt_estado, 1, 4,
+            self.txt_estado, 1, 4 if con_novedades else 5,
             tramos=texto_vestido.tramos_de_estado)
         self.panel.Layout()
         self.Layout()

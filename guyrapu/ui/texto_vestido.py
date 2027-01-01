@@ -15,7 +15,7 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.ui import tema, texto_de_cuadro
-from guyrapu.ui.skin import letra
+from guyrapu.ui.skin import desplazamiento, letra
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -89,6 +89,41 @@ def _atributo(fuente, color):
     atributo.SetFont(fuente)
     atributo.SetTextColour(color)
     return atributo
+
+
+def aplicar_estilos(control, lineas, negritas=()) -> None:
+    """Pinta las líneas con el color del tema y en negrita las indicadas."""
+    texto = control.GetValue()
+    if not texto:
+        return
+    indices = set(negritas)
+    color = _color("text")
+    fuente = control.GetFont()
+    control.SetStyle(0, len(texto), _atributo(fuente, color))
+    negrita = _atributo(fuente.Bold(), color)
+    pos = 0
+    for indice, linea in enumerate(lineas):
+        if indice in indices:
+            control.SetStyle(pos, pos + len(linea), negrita)
+        pos += len(linea) + 1
+
+
+def recortar_a_renglones(control, alto, renglones) -> None:
+    """Deja visible un número entero de renglones del texto."""
+    rect = desplazamiento._rect(control)
+    ancho = max(1, rect.right - rect.left)
+    total = desplazamiento.alto_texto(control, ancho)
+    if total <= 0 or renglones <= 0:
+        return
+    renglon = max(1, total // renglones)
+    visible = min(total, max(renglon, (alto // renglon) * renglon))
+    if rect.bottom - rect.top == visible:
+        return
+    rect.bottom = rect.top + visible
+    try:
+        desplazamiento._poner_rect(control, rect)
+    except OSError:
+        logger.debug("el cuadro de texto no admite recortar renglones")
 
 
 def _particion_estado(texto):

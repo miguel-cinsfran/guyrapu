@@ -386,11 +386,11 @@ class TestAcabado(unittest.TestCase):
                 fuera.append(control.GetName() or type(control).__name__)
         return fuera
 
-    def test_ventana_fija_de_860_por_560_y_380_sin_novedades(self):
+    def test_ventana_fija_de_860_por_560_y_320_sin_novedades(self):
         cuadro = self._dialogo()
         self.assertEqual(cuadro.GetClientSize(), wx.Size(860, 560))
         corto = self._dialogo(con_novedades=False)
-        self.assertEqual(corto.GetClientSize(), wx.Size(860, 380))
+        self.assertEqual(corto.GetClientSize(), wx.Size(860, 320))
         self._mostrar(cuadro)
         cuadro.notas("Una novedad.")
         cuadro.ofrecer_accion("&Descargar e instalar", lambda: None)
@@ -543,6 +543,22 @@ class TestAcabado(unittest.TestCase):
                         self._abajo_del_ultimo_renglon(dialogo),
                         dialogo.txt_estado.GetClientSize().height,
                         (angosto, barra))
+
+    def test_p5_en_320_entran_estampa_botones_y_barra_con_cinco_renglones(
+            self):
+        dialogo = self._dialogo(con_novedades=False)
+        self._mostrar(dialogo)
+        dialogo.avance("uno\ndos\ntres\ncuatro\ncinco")
+        dialogo.progreso(42)
+        dialogo.ofrecer_accion("&Instalar OBS", lambda: None)
+        dialogo.Layout()
+        wx.Yield()
+        self.assertEqual(dialogo.GetClientSize(), wx.Size(860, 320))
+        self.assertIsNotNone(dialogo.estampa)
+        self.assertEqual(dialogo.estampa.GetSize().height,
+                         dialogo.panel.GetClientSize().height)
+        self.assertTrue(dialogo.gauge.IsShown())
+        self.assertEqual(self._fuera_del_panel(dialogo), [])
 
     def test_el_estado_mide_de_uno_a_cuatro_renglones(self):
         from guyrapu.ui.skin import letra

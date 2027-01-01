@@ -131,7 +131,73 @@ class TestPreguntaInicial(BaseInstalarObs):
         self.assertEqual(ventana.btn_cerrar.GetLabel(), "&Ahora no")
         self.assertEqual(self.anuncios.count(esperado), 1)
         self.assertFalse(ventana.gauge.IsShown())
+        self.assertEqual(ventana.GetClientSize().height, 320)
         self.assertIs(wx.Window.FindFocus(), ventana.btn_accion)
+
+    def test_p5_con_letra_al_150_entra_un_estado_de_cuatro_renglones(self):
+        from guyrapu.ui.skin import letra
+
+        base = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
+        puntos = base.GetFractionalPointSize()
+        grande = wx.Font(base)
+        grande.SetFractionalPointSize(puntos * 1.5)
+        with mock.patch.object(
+                letra, "_sistema",
+                return_value=(grande, puntos * 1.5, 1.5)):
+            letra._fuentes.clear()
+            try:
+                ventana = self._abrir()
+                ventana.progreso(42)
+                textos = (
+                    _visible(_(instalar_obs.TEXTO_INICIAL).format(
+                        megas=round(obs_instalador.VERSION.bytes
+                                    / (1024 * 1024)))),
+                    _visible(_(instalar_obs.TEXTO_PERMISO)),
+                    _visible(_(instalar_obs.TEXTO_ESPERA_PERMISO)),
+                    _visible(_(instalar_obs.TEXTO_INSTALANDO)),
+                    _visible(_(instalar_obs.TEXTO_COMPROBANDO)),
+                    _visible(_(instalar_obs.TEXTO_LISTO)),
+                )
+                for texto in textos:
+                    with self.subTest(texto=texto[:30]):
+                        ventana.avance(texto)
+                        wx.Yield()
+                        self.assertEqual(
+                            ventana.GetClientSize().height, 320)
+                        self.assertGreater(ventana.estampa.GetSize().height, 0)
+                        self.assertEqual(
+                            ventana.estampa.GetSize().height,
+                            ventana.panel.GetClientSize().height)
+                        self.assertTrue(ventana.gauge.IsShown())
+                        campo = ventana.txt_estado
+                        valor = campo.GetValue()
+                        posicion = campo.PositionToCoords(len(valor) - 1)
+                        atributo = wx.TextAttr()
+                        self.assertTrue(campo.GetStyle(
+                            len(valor) - 1, atributo))
+                        dc = wx.ClientDC(campo)
+                        dc.SetFont(atributo.GetFont())
+                        self.assertLessEqual(
+                            posicion.y + dc.GetCharHeight(),
+                            campo.GetClientSize().height,
+                            f"{texto[:40]!r}: {posicion.y} en "
+                            f"{campo.GetClientSize().height}")
+                        self.assertLessEqual(
+                            campo.GetPosition().y
+                            + campo.GetSize().height,
+                            ventana.btn_accion.GetPosition().y,
+                            texto[:40])
+                        area = ventana.panel.GetClientSize()
+                        for control in (campo, ventana.gauge,
+                                        ventana.btn_accion,
+                                        ventana.btn_cerrar):
+                            pos = control.GetPosition()
+                            tam = control.GetSize()
+                            self.assertLessEqual(
+                                pos.y + tam.height, area.height,
+                                texto[:40])
+            finally:
+                letra._fuentes.clear()
 
     def test_con_empezar_va_directo_a_la_descarga(self):
         visto = {}

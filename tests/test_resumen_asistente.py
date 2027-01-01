@@ -216,6 +216,71 @@ class TestResumenAsistente(unittest.TestCase):
             [linea for linea in resultado.lineas
              if linea.startswith("Al terminar: ")])
 
+    def test_p1_al_terminar_va_antes_de_teclas_y_elegido(self):
+        resultado = resumen.armar(_datos(
+            transmitir=True, hay_youtube=True, obs_instalado=True,
+            prepara_perfiles=True))
+        posiciones = [resultado.lineas.index(nombre)
+                      for nombre in ("Al terminar:", "Teclas:", "Elegido:")]
+        self.assertEqual(posiciones, sorted(posiciones))
+        self.assertEqual(posiciones[0] + 1,
+                         resultado.lineas.index("Se preparan los perfiles."))
+        self.assertEqual(resultado.lineas[posiciones[1] - 1], "")
+
+    def test_p2_elegido_en_frases_y_en_orden(self):
+        resultado = resumen.armar(_datos(
+            con_ia=True, mcp_activo=True, transmitir=True,
+            diseno_chat="Burbujas", hay_youtube=True))
+        lineas = resultado.lineas
+        inicio = lineas.index("Elegido:") + 1
+        fin = lineas.index("", inicio)
+        self.assertEqual(lineas[inicio:fin], (
+            "Voz: Voz de prueba, velocidad 50.",
+            "Se lee el nombre de quien escribe.",
+            "Se omiten los emojis y los enlaces.",
+            "Tema de sonido: Predeterminado.",
+            "Guy suena por su cuenta de vez en cuando.",
+            "Una aplicación de IA puede usar Guyrapu.",
+            "Diseño del chat en el vídeo: Burbujas.",
+            "Sesión iniciada: YouTube.",
+        ))
+        self.assertFalse(
+            [linea for linea in lineas
+             if "Transmitir desde este equipo" in linea])
+
+    def test_p2_variantes_de_cada_frase(self):
+        casos = (
+            ({"voz": ""}, "Sin voz elegida."),
+            ({"dice_nombre": False},
+             "No se lee el nombre de quien escribe."),
+            ({"limpiar_emojis": True, "eliminar_urls": False},
+             "Se omiten los emojis."),
+            ({"limpiar_emojis": False, "eliminar_urls": True},
+             "Se omiten los enlaces."),
+            ({"limpiar_emojis": False, "eliminar_urls": False},
+             "Se leen los emojis y los enlaces."),
+            ({"guy_todo": False}, "Guy no suena por su cuenta."),
+            ({"con_ia": True, "mcp_activo": False},
+             "Ninguna aplicación de IA puede usar Guyrapu."),
+        )
+        for cambios, esperada in casos:
+            with self.subTest(cambios=cambios):
+                resultado = resumen.armar(_datos(**cambios))
+                self.assertIn(esperada, resultado.lineas)
+        sin_voz = resumen.armar(_datos(voz=""))
+        self.assertFalse(
+            [linea for linea in sin_voz.lineas if linea.startswith("Voz:")])
+        sin_ia = resumen.armar(_datos(con_ia=False))
+        self.assertFalse(
+            [linea for linea in sin_ia.lineas
+             if "aplicación de IA" in linea])
+        sin_transmitir = resumen.armar(_datos(transmitir=False))
+        self.assertFalse(
+            [linea for linea in sin_transmitir.lineas
+             if linea.startswith("Diseño del chat en el vídeo:")])
+        self.assertIn("Sin sesión iniciada en YouTube ni en TikTok.",
+                      sin_transmitir.lineas)
+
 
 if __name__ == "__main__":
     unittest.main()

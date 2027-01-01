@@ -7408,11 +7408,6 @@ msgstr "recording in {formato} format, high quality for medium file"
 
 #: guyrapu/obs/asistente_perfiles.py
 #, python-brace-format
-msgid "Perfil «{nombre}» {uso}: {ajustes}."
-msgstr "Profile “{nombre}” {uso}: {ajustes}."
-
-#: guyrapu/obs/asistente_perfiles.py
-#, python-brace-format
 msgid "Prueba del equipo: {cambios}"
 msgstr "Computer test: {cambios}"
 
@@ -21823,10 +21818,6 @@ msgid "Ir a {paso}, {falta}"
 msgstr "Go to {paso}, {falta}"
 
 #: guyrapu/core/resumen_asistente.py
-msgid "sin voz"
-msgstr "no voice"
-
-#: guyrapu/core/resumen_asistente.py
 msgid "Se cambia en Preferencias, Voces, Lectura y Guy."
 msgstr "You can change this in Preferences, Voices, Reading, and Guy."
 
@@ -21836,53 +21827,9 @@ msgstr ""
 "You can change this in Preferences, Voices, Reading, Guy, and AI "
 "applications."
 
-#: guyrapu/core/resumen_asistente.py
-#, python-brace-format
-msgid "Permitir que una aplicación de IA use Guyrapu: {valor}"
-msgstr "Allow an AI application to use Guyrapu: {valor}"
-
 #: guyrapu/ui/preparar_final.py
 msgid "Resumen"
 msgstr "Summary"
-
-#: guyrapu/core/resumen_asistente.py
-msgid "Sí"
-msgstr "Yes"
-
-#: guyrapu/core/resumen_asistente.py
-#, python-brace-format
-msgid "Voz: {voz}"
-msgstr "Voice: {voz}"
-
-#: guyrapu/core/resumen_asistente.py
-#, python-brace-format
-msgid "Velocidad: {velocidad}"
-msgstr "Speed: {velocidad}"
-
-#: guyrapu/core/resumen_asistente.py
-#, python-brace-format
-msgid "Anunciar nombre de quien escribe: {valor}"
-msgstr "Announce author name: {valor}"
-
-#: guyrapu/core/resumen_asistente.py
-#, python-brace-format
-msgid "Omitir emojis en la lista y al leer: {valor}"
-msgstr "Skip emojis in the list and when reading: {valor}"
-
-#: guyrapu/core/resumen_asistente.py
-#, python-brace-format
-msgid "Omitir enlaces al leer: {valor}"
-msgstr "Skip links when reading: {valor}"
-
-#: guyrapu/core/resumen_asistente.py
-#, python-brace-format
-msgid "Tema de sonido: {tema}"
-msgstr "Sound theme: {tema}"
-
-#: guyrapu/core/resumen_asistente.py
-#, python-brace-format
-msgid "Guy suena por su cuenta de vez en cuando: {valor}"
-msgstr "Guy makes sounds on his own from time to time: {valor}"
 
 #: guyrapu/ui/preparar_lectura.py
 msgid "Elige qué se lee"
@@ -22157,11 +22104,6 @@ msgstr "Could not install OBS. Try again."
 #: guyrapu/ui/menu_obs.py
 msgid "Insta&lar OBS…"
 msgstr "Insta&ll OBS…"
-
-#: guyrapu/core/resumen_asistente.py
-#, python-brace-format
-msgid "Transmitir desde este equipo: {valor}"
-msgstr "Broadcast from this computer: {valor}"
 
 #: guyrapu/ui/preparar_ia.py
 msgid "Aplicación de IA"
@@ -23731,4 +23673,67 @@ msgstr "Outline and background"
 #: guyrapu/ui/estilo_cuadro.py
 msgid "Animación"
 msgstr "Animation"
+
+#: guyrapu/obs/asistente_perfiles.py
+msgid "Falta hacer a mano:"
+msgstr "Still to do by hand:"
+
+#: guyrapu/obs/asistente_perfiles.py
+#, python-brace-format
+msgid "{uso}: {ajustes}."
+msgstr "{uso}: {ajustes}."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Sin voz elegida."
+msgstr "No voice chosen."
+
+#: guyrapu/core/resumen_asistente.py
+#, python-brace-format
+msgid "Voz: {voz}, velocidad {velocidad}."
+msgstr "Voice: {voz}, speed {velocidad}."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Se lee el nombre de quien escribe."
+msgstr "The author's name is read."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "No se lee el nombre de quien escribe."
+msgstr "The author's name is not read."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Se omiten los emojis y los enlaces."
+msgstr "Emojis and links are skipped."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Se omiten los emojis."
+msgstr "Emojis are skipped."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Se omiten los enlaces."
+msgstr "Links are skipped."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Se leen los emojis y los enlaces."
+msgstr "Emojis and links are read."
+
+#: guyrapu/core/resumen_asistente.py
+#, python-brace-format
+msgid "Tema de sonido: {tema}."
+msgstr "Sound theme: {tema}."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Guy suena por su cuenta de vez en cuando."
+msgstr "Guy makes sounds on his own from time to time."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Guy no suena por su cuenta."
+msgstr "Guy does not make sounds on his own."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Una aplicación de IA puede usar Guyrapu."
+msgstr "An AI application can use Guyrapu."
+
+#: guyrapu/core/resumen_asistente.py
+msgid "Ninguna aplicación de IA puede usar Guyrapu."
+msgstr "No AI application can use Guyrapu."
 

@@ -3,7 +3,7 @@
 """El resumen del último paso del Asistente de configuración inicial, sin wx.
 
 Recibe los datos ya leídos y devuelve el título, las faltas por filas y las
-líneas en orden: las teclas, lo que se hará al terminar, lo elegido y dónde
+líneas en orden: lo que se hará al terminar, las teclas, lo elegido y dónde
 se cambia.
 """
 
@@ -43,16 +43,19 @@ TECLAS = (
 TECLAS_FIJAS = {"region_siguiente": "F6", "manual": "F1"}
 PLANTILLA_TECLA = N_("{tecla}: {accion}")
 
-SIN_VOZ = N_("sin voz")
-VOZ = N_("Voz: {voz}")
-VELOCIDAD = N_("Velocidad: {velocidad}")
-ANUNCIAR_NOMBRE = N_("Anunciar nombre de quien escribe: {valor}")
-EMOJIS = N_("Omitir emojis en la lista y al leer: {valor}")
-ENLACES = N_("Omitir enlaces al leer: {valor}")
-TEMA = N_("Tema de sonido: {tema}")
-GUY = N_("Guy suena por su cuenta de vez en cuando: {valor}")
-PERMISO_IA = N_("Permitir que una aplicación de IA use Guyrapu: {valor}")
-TRANSMITIR = N_("Transmitir desde este equipo: {valor}")
+SIN_VOZ_ELEGIDA = N_("Sin voz elegida.")
+VOZ_VELOCIDAD = N_("Voz: {voz}, velocidad {velocidad}.")
+LEE_NOMBRE = N_("Se lee el nombre de quien escribe.")
+NO_LEE_NOMBRE = N_("No se lee el nombre de quien escribe.")
+OMITE_EMOJIS_ENLACES = N_("Se omiten los emojis y los enlaces.")
+OMITE_EMOJIS = N_("Se omiten los emojis.")
+OMITE_ENLACES = N_("Se omiten los enlaces.")
+LEE_EMOJIS_ENLACES = N_("Se leen los emojis y los enlaces.")
+TEMA = N_("Tema de sonido: {tema}.")
+GUY_SUENA = N_("Guy suena por su cuenta de vez en cuando.")
+GUY_NO_SUENA = N_("Guy no suena por su cuenta.")
+IA_PUEDE = N_("Una aplicación de IA puede usar Guyrapu.")
+IA_NO_PUEDE = N_("Ninguna aplicación de IA puede usar Guyrapu.")
 DISENO_CHAT = N_("Diseño del chat en el vídeo: {diseno}.")
 SESION_AMBOS = N_("Sesión iniciada: YouTube y TikTok.")
 SESION_YOUTUBE = N_("Sesión iniciada: YouTube.")
@@ -107,10 +110,6 @@ class Resumen:
     titulo: str
     lineas: tuple[str, ...]
     faltas: tuple[tuple[str, str, str], ...] = ()
-
-
-def _si_no(valor) -> str:
-    return _("Sí") if valor else _("No")
 
 
 def _faltas(datos: Datos) -> tuple[tuple[str, str, str], ...]:
@@ -183,20 +182,24 @@ def _sesion(datos: Datos) -> str:
 
 
 def _elegido(datos: Datos) -> tuple[str, ...]:
-    voz = str(datos.voz or "").strip() or _(SIN_VOZ)
+    voz = str(datos.voz or "").strip()
     lineas = [
-        _(VOZ).format(voz=voz),
-        _(VELOCIDAD).format(velocidad=datos.velocidad),
-        _(ANUNCIAR_NOMBRE).format(valor=_si_no(datos.dice_nombre)),
-        _(EMOJIS).format(valor=_si_no(datos.limpiar_emojis)),
-        _(ENLACES).format(valor=_si_no(datos.eliminar_urls)),
-        _(TEMA).format(tema=datos.tema),
-        _(GUY).format(valor=_si_no(datos.guy_todo)),
+        _(VOZ_VELOCIDAD).format(voz=voz, velocidad=datos.velocidad)
+        if voz else _(SIN_VOZ_ELEGIDA),
+        _(LEE_NOMBRE if datos.dice_nombre else NO_LEE_NOMBRE),
     ]
+    if datos.limpiar_emojis and datos.eliminar_urls:
+        lineas.append(_(OMITE_EMOJIS_ENLACES))
+    elif datos.limpiar_emojis:
+        lineas.append(_(OMITE_EMOJIS))
+    elif datos.eliminar_urls:
+        lineas.append(_(OMITE_ENLACES))
+    else:
+        lineas.append(_(LEE_EMOJIS_ENLACES))
+    lineas.append(_(TEMA).format(tema=datos.tema))
+    lineas.append(_(GUY_SUENA if datos.guy_todo else GUY_NO_SUENA))
     if datos.con_ia:
-        lineas.append(_(PERMISO_IA).format(
-            valor=_si_no(datos.mcp_activo)))
-    lineas.append(_(TRANSMITIR).format(valor=_si_no(datos.transmitir)))
+        lineas.append(_(IA_PUEDE if datos.mcp_activo else IA_NO_PUEDE))
     if datos.transmitir:
         lineas.append(_(DISENO_CHAT).format(diseno=datos.diseno_chat))
     lineas.append(_sesion(datos))
@@ -221,8 +224,8 @@ def armar(datos: Datos) -> Resumen:
     faltas = _faltas(datos)
     cambio = _(CAMBIO_IA if datos.con_ia else CAMBIO)
     lineas = _con_grupos((
-        (GRUPO_TECLAS, _teclas(datos)),
         (AL_TERMINAR, _al_terminar(datos)),
+        (GRUPO_TECLAS, _teclas(datos)),
         (ELEGIDO, _elegido(datos)),
         (None, (cambio, _(MISMA_VENTANA))),
     ))

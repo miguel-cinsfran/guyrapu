@@ -290,11 +290,11 @@ class TestPasoAspecto(BasePreparar):
             final = ventana.pasos[ventana._indice]
             self.assertEqual(final.id, "final")
             lineas = final.txt_resumen.GetValue().splitlines()
-            self.assertIn("Tema de sonido: Suave", lineas)
+            self.assertIn("Tema de sonido: Suave.", lineas)
             self.assertLess(
-                lineas.index("Tema de sonido: Suave"),
+                lineas.index("Tema de sonido: Suave."),
                 lineas.index(
-                    "Guy suena por su cuenta de vez en cuando: Sí"))
+                    "Guy suena por su cuenta de vez en cuando."))
         finally:
             destruir(ventana)
 

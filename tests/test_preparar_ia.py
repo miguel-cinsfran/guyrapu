@@ -345,11 +345,13 @@ class TestPrepararIA(unittest.TestCase):
 
     def test_p5_resumen_dice_el_permiso_solo_si_corresponde(self):
         casos = (
-            (["claude_code"], False, "No", True),
-            (["claude_code"], True, "Sí", True),
+            (["claude_code"], False,
+             "Ninguna aplicación de IA puede usar Guyrapu.", True),
+            (["claude_code"], True,
+             "Una aplicación de IA puede usar Guyrapu.", True),
             ([], False, None, False),
         )
-        for presentes, activo, valor, corresponde in casos:
+        for presentes, activo, frase, corresponde in casos:
             with self.subTest(presentes=presentes, activo=activo):
                 self._preparar_config(activo=activo)
                 self._cargar()
@@ -358,16 +360,12 @@ class TestPrepararIA(unittest.TestCase):
                 final = self._mostrar(ventana, "final")
                 lineas = final.txt_resumen.GetValue().splitlines()
                 lineas_ia = [linea for linea in lineas
-                             if linea.startswith("Permitir que una "
-                                                 "aplicación de IA")]
+                             if "aplicación de IA" in linea]
                 if corresponde:
-                    self.assertEqual(
-                        lineas_ia,
-                        [f"Permitir que una aplicación de IA use Guyrapu: "
-                         f"{valor}"])
+                    self.assertEqual(lineas_ia, [frase])
                     self.assertLess(
                         lineas.index(
-                            "Guy suena por su cuenta de vez en cuando: Sí"),
+                            "Guy suena por su cuenta de vez en cuando."),
                         lineas.index(lineas_ia[0]))
                     self.assertIn(
                         "Se cambia en Preferencias, Voces, Lectura, Guy y "

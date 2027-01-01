@@ -241,16 +241,31 @@ class TestCuadrosDelDiseno(unittest.TestCase):
             None, titulo="Hola", revision=revision))
         self._comprobar(dialogo.txt_revision, 1, 4)
 
-    def test_asistente_y_resumen_de_dos_a_ocho_renglones(self):
+    def test_asistente_de_dos_a_ocho_renglones(self):
         from guyrapu.ui import dialogo_asistente_perfiles
 
         asistente = self._mostrar(
             dialogo_asistente_perfiles.DialogoAsistentePerfiles(None))
         self._comprobar(asistente.txt_explicacion, 2, 8)
-        resumen = self._mostrar(
+
+    def test_resumen_de_dos_a_catorce_renglones(self):
+        from guyrapu.ui import dialogo_asistente_perfiles
+
+        corto = self._mostrar(
             dialogo_asistente_perfiles.DialogoResumenAsistente(
-                None, "Una línea.\nOtra línea."))
-        self._comprobar(resumen.txt_resumen, 2, 8)
+                None, "Corto."))
+        campo = corto.txt_resumen
+        aire = (dialogo_asistente_perfiles.AIRE_RESUMEN
+                + 2 * campo.FromDIP(7))
+        self.assertEqual(
+            (rect_visible(campo).height - aire) // campo.GetCharHeight(), 2)
+        largo = self._mostrar(
+            dialogo_asistente_perfiles.DialogoResumenAsistente(
+                None, "\n".join(f"Línea {n}" for n in range(20))))
+        campo = largo.txt_resumen
+        self.assertEqual(
+            (rect_visible(campo).height - aire) // campo.GetCharHeight(),
+            dialogo_asistente_perfiles.MAX_RENGLONES)
 
 
 if __name__ == "__main__":

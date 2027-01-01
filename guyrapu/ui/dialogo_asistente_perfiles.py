@@ -17,10 +17,11 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import asistente_perfiles
 from guyrapu.restream import transmitir
 from guyrapu.ui import (agregar_equipo, formulario, paleta,
-                        tecla_escape, tema, texto_a_medida)
+                        tecla_escape, tema, texto_a_medida, texto_vestido)
 from guyrapu.ui import usos_de_perfiles
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
+from guyrapu.ui.skin import desplazamiento
 from guyrapu.ui.ventana_espera import VentanaEspera
 
 _PROPIEDADES_TEXTO = wx.TE_MULTILINE | wx.TE_READONLY
@@ -35,6 +36,11 @@ CASILLAS = usos_de_perfiles.CASILLAS
 SIN_USO = N_("Marca al menos una de las tres primeras casillas.")
 
 MENSAJE_CANCELADO = N_("Preparación cancelada. No se creó ningún perfil.")
+
+ANCHO_RESUMEN = 600
+MIN_RENGLONES = 2
+MAX_RENGLONES = 14
+AIRE_RESUMEN = 16
 
 
 def _boton(dialogo, etiqueta, manejador):
@@ -109,13 +115,15 @@ class DialogoAsistentePerfiles(wx.Dialog):
 class DialogoResumenAsistente(wx.Dialog):
     """Lo que quedó hecho, en un texto de solo lectura que recibe el foco."""
 
-    def __init__(self, padre, texto):
+    def __init__(self, padre, texto, negritas=()):
         super().__init__(padre, title=_("Resumen de la preparación"),
                          name="DialogoResumenAsistente")
+        self._lineas = tuple(texto.split("\n"))
         panel = wx.Panel(self, name="PanelResumenAsistente")
+        self.panel = panel
         caja = wx.BoxSizer(wx.VERTICAL)
         self.txt_resumen = wx.TextCtrl(
-            panel, style=_PROPIEDADES_TEXTO,
+            panel, style=_PROPIEDADES_TEXTO | wx.TE_RICH2,
             name=_("Resumen de la preparación"))
         nombre_accesible(self.txt_resumen, _("Resumen de la preparación"))
         self.txt_resumen.SetValue(texto)
@@ -125,11 +133,47 @@ class DialogoResumenAsistente(wx.Dialog):
         formulario.agregar_pie(caja, [self.btn_cerrar])
         formulario.ajustar_tamano(self, panel, caja)
         paleta.pintar_ventana(self)
-        texto_a_medida.a_medida(self.txt_resumen, 2, 8)
-        texto_a_medida.acomodar_ventana(self)
+        texto_vestido.aplicar_estilos(
+            self.txt_resumen, self._lineas, negritas)
+        self._ajustar_alto()
         self.Centre()
         self.Bind(wx.EVT_CHAR_HOOK, self._al_tecla)
         self.txt_resumen.SetFocus()
+        self.txt_resumen.SetInsertionPoint(0)
+
+    def _ajustar_alto(self):
+        alto = self.GetClientSize().height
+        self.SetClientSize((ANCHO_RESUMEN, alto))
+        self.Layout()
+        control = self.txt_resumen
+        ancho = desplazamiento.ancho_texto(control)
+        if ancho <= 0:
+            ancho = control.GetClientSize().width
+        if ancho <= 0:
+            ancho = ANCHO_RESUMEN - 2 * formulario.MARGEN
+        dc = wx.ClientDC(control)
+        dc.SetFont(control.GetFont())
+        renglones = texto_a_medida.renglones(
+            control.GetValue(), max(1, ancho),
+            lambda texto: dc.GetTextExtent(texto).width)
+        visibles = max(MIN_RENGLONES, min(MAX_RENGLONES, renglones))
+        char = control.GetCharHeight()
+        if char <= 0:
+            return
+        alto_texto = visibles * char + AIRE_RESUMEN
+        minimo = control.GetMinSize()
+        control.SetMinSize((minimo.width, alto_texto))
+        control.InvalidateBestSize()
+        self.panel.Layout()
+        self.Layout()
+        marco = self.GetSizer()
+        alto_cuadro = (marco.CalcMin().height if marco is not None
+                       else self.GetClientSize().height)
+        self.SetClientSize((ANCHO_RESUMEN, max(1, alto_cuadro)))
+        self.panel.Layout()
+        self.Layout()
+        texto_vestido.recortar_a_renglones(
+            control, alto_texto, renglones)
 
     def _cerrar(self, _evento):
         self.EndModal(wx.ID_OK)
@@ -236,9 +280,10 @@ class AsistentePerfilesPanel:
         return not transmitir.es_restream(destino)
 
     def _mostrar_resumen(self, resultado):
-        lineas = asistente_perfiles.lineas_resumen(
+        resumen = asistente_perfiles.lineas_resumen(
             resultado, tiktok_sin_restream=self._sin_restream())
-        dialogo = DialogoResumenAsistente(self._ventana, "\n".join(lineas))
+        dialogo = DialogoResumenAsistente(
+            self._ventana, "\n".join(resumen.lineas), resumen.negritas)
         try:
             dialogo.ShowModal()
         finally:
