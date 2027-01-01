@@ -22,7 +22,7 @@ from guyrapu.ui import formulario, paleta, tema
 from guyrapu.ui.accesibilidad import ContadorAccesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import crear_panel, fila_label
-from guyrapu.ui.skin import desplazamiento, vestir
+from guyrapu.ui.skin import campo_combo, desplazamiento, vestir
 from guyrapu.ui.tema import _T
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
@@ -662,6 +662,14 @@ class TestSkinCampos(unittest.TestCase):
             campo.bottom - campo.top,
             combo.GetCharHeight() + combo.FromDIP(2),
             (momento, campo, control))
+        hueco = campo_combo._hueco_combo(combo)
+        self.assertEqual(
+            combo.ClientToScreen(hueco.GetPosition()),
+            wx.Point(campo.left, campo.top), (momento, campo, control))
+        self.assertEqual(
+            hueco.GetSize(),
+            wx.Size(campo.right - campo.left, campo.bottom - campo.top),
+            (momento, campo, control))
 
     def test_p1_el_campo_del_desplegable_queda_centrado(self):
         dialogo = wx.Dialog(None, title="Combo", name="DialogoCombo",
@@ -693,12 +701,16 @@ class TestSkinCampos(unittest.TestCase):
         combo.SetValue("texto escrito")
         wx.Yield()
         self._centro_del_campo(combo, "después de escribir")
-        fuente = wx.Font(combo.GetFont())
-        fuente.SetFractionalPointSize(
-            fuente.GetFractionalPointSize() * 1.4)
-        combo.SetFont(fuente)
+        puntos = combo.GetFont().GetFractionalPointSize()
+        for escala in (1.4, 1.3, 1.0, 0.8):
+            fuente = wx.Font(combo.GetFont())
+            fuente.SetFractionalPointSize(puntos * escala)
+            combo.SetFont(fuente)
+            wx.Yield()
+            self._centro_del_campo(combo, f"con la letra por {escala}")
+        combo.SetFont(combo.GetFont().Bold())
         wx.Yield()
-        self._centro_del_campo(combo, "al cambiar la letra")
+        self._centro_del_campo(combo, "con la misma letra en negrita")
 
     def test_p1_desplegables_miden_36_al_abrir_al_redimensionar_y_al_mostrarse(
             self):
