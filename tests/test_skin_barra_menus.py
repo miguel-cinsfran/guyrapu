@@ -281,7 +281,7 @@ class TestBarraMenus(unittest.TestCase):
         dc.SetFont(letra.fuente(15))
         ancho, alto = dc.GetTextExtent("Archivo")
         self.assertEqual(datos.mis.itemWidth,
-                         ancho + marco.FromDIP(24))
+                         ancho + marco.FromDIP(20))
         self.assertEqual(datos.mis.itemHeight,
                          alto + marco.FromDIP(16))
         self.assertEqual(datos.mis.itemHeight, marco.FromDIP(37))
