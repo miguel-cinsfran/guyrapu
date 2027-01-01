@@ -19,7 +19,7 @@ except Exception:
     _HAY_WX = False
 
 from guyrapu.core import config
-from guyrapu.ui import (gui_preferencias, interaccion_ventana,
+from guyrapu.ui import (formulario, gui_preferencias, interaccion_ventana,
                         preferencias_ia, preferencias_ia_clave, tema)
 from guyrapu.ui.skin import columna
 from guyrapu.ui.tema import _T
@@ -142,10 +142,10 @@ class TestPieDeColumna(unittest.TestCase):
             self.assertEqual(list(pie.GetChildren()), [])
             self.assertFalse(getattr(pie, "_pintar_skin", None))
             abajo = ventana.GetSizer().GetItem(1).GetSizer()
-            botones = abajo.GetItem(1)
+            botones = abajo.GetItem(abajo.GetItemCount() - 1)
+            margen = ventana.FromDIP(formulario.MARGEN)
             self.assertEqual(abajo.CalcMin().width,
-                             botones.GetSizer().CalcMin().width
-                             + 2 * botones.GetBorder())
+                             botones.GetSizer().CalcMin().width + 2 * margen)
 
     def test_el_pie_no_acepta_foco_y_no_tiene_hijos(self):
         ventana = self._interaccion()

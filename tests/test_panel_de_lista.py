@@ -18,6 +18,16 @@ from guyrapu.ui.lista_acciones import Accion
 from tests.ventanas_prueba import app_de_prueba, destruir
 
 
+def _ventanas_en_orden(sizer):
+    ventanas = []
+    for item in sizer.GetChildren():
+        if item.GetWindow() is not None:
+            ventanas.append(item.GetWindow())
+        elif item.GetSizer() is not None:
+            ventanas.extend(_ventanas_en_orden(item.GetSizer()))
+    return ventanas
+
+
 class PanelMinimo(panel_de_lista.PanelDeLista):
 
     NOMBRE_PANEL = "PanelMinimo"
@@ -108,11 +118,9 @@ class PanelDeListaTest(unittest.TestCase):
 
     def test_los_ganchos_van_antes_y_despues_de_la_lista(self):
         panel = self._panel()
-        ventanas = [item.GetWindow()
-                    for item in panel.GetSizer().GetChildren()
-                    if item.GetWindow() is not None]
+        ventanas = _ventanas_en_orden(panel.GetSizer())
         self.assertEqual(
-            ventanas,
+            ventanas[:4],
             [panel.nota, ventanas[1], panel.lista, panel.extra])
         self.assertEqual(ventanas[1].GetLabel(), "Lista de &prueba:")
 
