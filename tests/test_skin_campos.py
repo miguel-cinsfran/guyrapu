@@ -176,11 +176,7 @@ class TestContadorCentrado(unittest.TestCase):
     def test_p7_el_numero_queda_centrado_en_alto_en_su_campo(self):
         dialogo, contador = self._dialogo()
         campo = rect_visible(contador)
-        esperado = max(
-            contador.GetBestSize().height,
-            contador.FromDIP(36) - 2 * contador.FromDIP(3)
-        ) + 2 * contador.FromDIP(3)
-        self.assertEqual(campo.height, esperado)
+        self.assertEqual(campo.height, contador.FromDIP(36))
         captura_ventana.pintar_completo(
             dialogo, (dialogo, *_descendientes(dialogo)))
         ancho, alto, rgb = captura_ventana._dibujar_ventana_a_rgb(dialogo)

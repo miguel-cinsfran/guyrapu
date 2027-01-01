@@ -14,6 +14,7 @@ from guyrapu.ui.tema import _T
 
 _USER32 = None
 MARCA_SIN_BORDE = "_sin_borde"
+_SE_ESCRIBE = (wx.TextCtrl, wx.SpinCtrl, wx.SpinCtrlDouble)
 MARGEN_X = 10
 MARGEN_Y = 7
 # Medido el 30/12/2026 con una ventana real, wxPython del proyecto y
@@ -114,7 +115,7 @@ def _registrar_marco(padre) -> None:
                 _T.accent if foco else (
                     _T.edge_control
                     if not solo_lectura and (
-                        isinstance(control, wx.TextCtrl)
+                        isinstance(control, _SE_ESCRIBE)
                         or control_en_superficie)
                     else _T.edge),
                 control.FromDIP(2 if foco else 1))

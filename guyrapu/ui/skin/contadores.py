@@ -14,6 +14,7 @@ from guyrapu.ui.skin import campos, letra, lienzo
 from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
+_MARCO_Y = 3
 _USER32 = None
 _GDI32 = None
 _UXTHEME = None
@@ -150,6 +151,12 @@ def _sin_borde_contador(w) -> None:
     _recortar(w, handle)
 
 
+def _alto_sin_marco(w) -> int:
+    """El alto que, con el marco, deja al contador a la par de los otros campos."""
+    return max(w.GetCharHeight() + w.FromDIP(4),
+               w.FromDIP(36) - 2 * w.FromDIP(_MARCO_Y))
+
+
 def medir_contador(w) -> None:
     """Prepara un wx.SpinCtrl: borde recortado y marco del padre."""
     try:
@@ -163,9 +170,7 @@ def medir_contador(w) -> None:
             20 if fuente_actual.GetFractionalPointSize() > 12 else 16,
             fuente_actual.GetNumericWeight() > 500))
         w.InvalidateBestSize()
-        alto = max(w.GetBestSize().height,
-                   w.FromDIP(36) - 2 * w.FromDIP(3))
-        campos.enmarcar(w, 10, 3, estilo=False, alto=alto)
+        campos.enmarcar(w, 10, _MARCO_Y, estilo=False, alto=_alto_sin_marco(w))
     except Exception as exc:
         lienzo.fallo(w, "el contador", exc)
 
@@ -175,9 +180,7 @@ def medir_doble(w) -> None:
     try:
         w.SetFont(letra.fuente(16))
         w.InvalidateBestSize()
-        alto = max(w.GetBestSize().height,
-                   w.FromDIP(36) - 2 * w.FromDIP(5))
-        campos.enmarcar(w, 10, 5, alto=alto)
+        campos.enmarcar(w, 10, _MARCO_Y, alto=_alto_sin_marco(w))
         for hijo in w.GetChildren():
             hijo._medido = True
             if isinstance(hijo, wx.TextCtrl):
