@@ -164,6 +164,30 @@ class TestVentanaParticipacion(unittest.TestCase):
         self.assertEqual(dialogo.btn_resumenes.GetName(),
                          "Abrir carpeta de resúmenes")
 
+    def test_guardar_y_resumenes_a_la_izquierda_y_cerrar_solo_a_la_derecha(
+            self):
+        self._sumar()
+        dialogo = self._abrir()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        dialogo.Layout()
+        wx.SafeYield()
+        panel = dialogo._panel
+        ancho = panel.GetClientSize().width
+        guardar = rect_visible(dialogo.btn_guardar)
+        resumenes = rect_visible(dialogo.btn_resumenes)
+        cerrar = rect_visible(dialogo.btn_cerrar)
+        self.assertEqual(guardar.x, formulario.MARGEN)
+        self.assertEqual(resumenes.x,
+                         guardar.x + guardar.width
+                         + formulario.ENTRE_BOTONES)
+        self.assertGreater(cerrar.x,
+                           resumenes.x + resumenes.width)
+        self.assertEqual(
+            ancho - cerrar.x - cerrar.width, formulario.MARGEN)
+        self.assertEqual(guardar.y, resumenes.y)
+        self.assertEqual(guardar.y, cerrar.y)
+
     def test_cambiar_el_orden_reordena_y_deja_el_foco_en_la_lista(self):
         self._sumar("Ana", "A")
         self._sumar_regalo("Beto", "B", "200 diamantes")

@@ -19,7 +19,7 @@ from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import N_, _
 from guyrapu.music import anuncios, vista
-from guyrapu.ui import (ayuda_manual, botonera, formulario, menu_lista,
+from guyrapu.ui import (ayuda_manual, botonera, menu_lista, musica_disposicion,
                         musica_filtros, musica_regiones, musica_teclas,
                         tecla_escape, temporizador)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
@@ -27,7 +27,6 @@ from guyrapu.ui.banda_musica import BandaMusica
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
 from guyrapu.ui.lista_ctrl import ListaCtrlComoListBox
 from guyrapu.ui import paleta
-from guyrapu.ui.skin import letra, listas
 from guyrapu.ui.musica_colecciones import (
     MOTIVO_CARGANDO, TEXTO_CARGANDO, ColeccionesVentanaMusica)
 from guyrapu.ui.musica_ventana_acciones import AccionesVentanaMusica
@@ -42,13 +41,16 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
                      IgualandoVentanaMusica, wx.Dialog):
 
     def __init__(self, parent, control, abrir_listas=False):
-        super().__init__(None, title=_(TITULO), size=(960, 700),
+        super().__init__(None, title=_(TITULO), size=(960, 752),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.MINIMIZE_BOX
                          | wx.RESIZE_BORDER | wx.MAXIMIZE_BOX,
                          name="VentanaMusica")
         area = wx.Display().GetClientArea()
+        alto = (self.FromDIP(752)
+                if area.height >= self.FromDIP(752)
+                else self.FromDIP(700))
         self.SetSize(min(self.FromDIP(960), area.width),
-                     min(self.FromDIP(700), area.height))
+                     min(alto, area.height))
         self._control = control
         self._abrir_listas = bool(abrir_listas)
         self._biblioteca = None
@@ -63,11 +65,13 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self._temporizador = None
         self._combos = control.combos_atajo() or {}
         self._crear_controles()
-        self._fijar_alto_de_listas()
+        musica_disposicion.fijar_alto_de_listas(self)
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla_atajo)
+        self.Bind(wx.EVT_SIZE, lambda evento: (
+            musica_disposicion.al_redimensionar(self, evento)))
         self._inicio()
         paleta.pintar_ventana(self)
-        self._ajustar_minimo()
+        musica_disposicion.ajustar_minimo(self)
 
     def _crear_controles(self):
         self._panel = panel = wx.Panel(self, name="PanelMusica")
@@ -92,56 +96,10 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self._crear_igualando(panel)
         self._crear_pie(panel)
         self.banda = BandaMusica(panel, self._control)
-        self._disponer(panel)
+        musica_disposicion.disponer(self, panel)
         self._conectar()
         self._reload_colecciones()
         self._poner_cola(self._cola_guardada_visible())
-
-    def _fijar_alto_de_listas(self):
-        """Deja cuatro filas en Canciones y dos en la cola."""
-        for lista, filas in ((self.lb_colecciones, 2), (self.lb_temas, 4), (self.lb_cola, 2)):
-            lista.SetFont(letra.fuente(16))
-            alto = filas * listas.alto_fila(lista) + 2 * lista.FromDIP(4)
-            ancho = lista.GetMinSize().width
-            lista.SetMinSize((ancho, alto))
-
-    def _disponer(self, panel):
-        arriba = wx.BoxSizer(wx.HORIZONTAL)
-        izquierda = wx.BoxSizer(wx.VERTICAL)
-        izquierda.Add(wx.StaticText(panel, label=_("Coleccione&s:")),
-                      0, wx.BOTTOM, 8)
-        izquierda.Add(self.lb_colecciones, 1, wx.EXPAND)
-        derecha = wx.BoxSizer(wx.VERTICAL)
-        fila_buscar = wx.BoxSizer(wx.HORIZONTAL)
-        formulario.agregar_en_renglon(
-            fila_buscar, wx.StaticText(panel, label=_("&Buscar:")),
-            self.txt_buscar)
-        fila_buscar.Add(self.filtros.btn, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT,
-                        formulario.ENTRE_PARES_EN_RENGLON)
-        derecha.Add(fila_buscar, 0, wx.EXPAND | wx.BOTTOM, 8)
-        derecha.Add(self.filtros.sizer, 0, wx.EXPAND | wx.BOTTOM, 8)
-        derecha.Add(wx.StaticText(panel, label=_("C&anciones:")), 0, wx.BOTTOM, 8)
-        derecha.Add(self.lb_temas, 1, wx.EXPAND)
-        arriba.Add(izquierda, 0, wx.EXPAND | wx.RIGHT, 8)
-        arriba.Add(derecha, 1, wx.EXPAND)
-        vs = wx.FlexGridSizer(cols=1, vgap=0, hgap=0)
-        vs.Add(formulario.con_margen_lateral(arriba), 0,
-               wx.EXPAND | wx.TOP, 12)
-        vs.Add(formulario.con_margen_lateral(self.btn_cola, expandir=False),
-               0, wx.TOP, 12)
-        vs.Add(formulario.con_margen_lateral(self.lb_cola), 0,
-               wx.EXPAND | wx.TOP, 12)
-        vs.Add(formulario.con_margen_lateral(self._fila_igualando(panel)), 0,
-               wx.EXPAND | wx.TOP, 12)
-        vs.Add(formulario.con_margen_lateral(self._fila_pie(panel)), 0,
-               wx.EXPAND | wx.TOP | wx.BOTTOM, 12)
-        vs.Add(self.banda, 0, wx.EXPAND)
-        vs.AddGrowableCol(0, 1)
-        vs.AddGrowableRow(0, 3)
-        panel.SetSizer(vs)
-        marco = wx.BoxSizer(wx.VERTICAL)
-        marco.Add(panel, 1, wx.EXPAND)
-        self.SetSizer(marco)
 
     @staticmethod
     def _campo(panel, nombre):
@@ -223,20 +181,6 @@ class VentanaMusica(ColeccionesVentanaMusica, AccionesVentanaMusica,
         self.btn_enlace.Bind(wx.EVT_BUTTON, lambda e: self._abrir_enlace())
         self.btn_nueva.Bind(wx.EVT_BUTTON, lambda e: self._nueva_lista())
         self.btn_cerrar.Bind(wx.EVT_BUTTON, lambda e: self._cerrar())
-
-    def _ajustar_minimo(self):
-        self._panel.Layout()
-        self.banda.ajustar_textos()
-        area = wx.Display().GetClientArea()
-        self.SetMinSize((min(self.FromDIP(860), area.width),
-                         min(self.FromDIP(700), area.height)))
-        fila = listas.alto_fila(self.lb_temas)
-        while (self.lb_temas.GetMinSize().height > fila
-               and self._panel.GetSizer().CalcMin().height
-               > self.GetClientSize().height):
-            ancho, alto = self.lb_temas.GetMinSize()
-            self.lb_temas.SetMinSize((ancho, alto - fila))
-        self._panel.Layout()
 
     def _cola_guardada_visible(self):
         lee = getattr(self._control, "cola_visible", None)

@@ -74,13 +74,46 @@ class TestTextoDeCelda(unittest.TestCase):
                 progreso = "100 %"
             else:
                 progreso = ""
-            esperado = (f"{TEXTOS_HOY[estado]}: motivo"
-                        if estado in FINALES_HOY else TEXTOS_HOY[estado])
+            base = TEXTOS_HOY[estado]
+            celda = base[:1].upper() + base[1:]
+            esperado = (f"{celda}: motivo"
+                        if estado in FINALES_HOY else celda)
             with self.subTest(estado=estado):
                 self.assertEqual(
                     descargas_listas._texto_progreso(fila), progreso)
                 self.assertEqual(
                     descargas_listas._texto_estado_fila(fila), esperado)
+
+    def test_celda_estado_empieza_con_mayuscula(self):
+        for estado in TODOS:
+            with self.subTest(estado=estado):
+                base = TEXTOS_HOY[estado]
+                esperado = base[:1].upper() + base[1:]
+                if estado in FINALES_HOY:
+                    esperado = f"{esperado}: motivo"
+                self.assertEqual(
+                    descargas_listas._celdas(_fila(estado))[1], esperado)
+        item = _item("descargando")
+        item.velocidad = 850 * 1024
+        item.eta = 120
+        self.assertEqual(
+            descargas_listas._celdas(_fila("descargando", item=item))[1],
+            "Descargando, 850 KB/s, quedan 2 minutos")
+        self.assertEqual(
+            descargas_listas._celdas(
+                _fila("error", mensaje="sin espacio en el disco"))[1],
+            "Error: sin espacio en el disco")
+
+    def test_celda_estado_vacia_con_traduccion_vacia(self):
+        with mock.patch.object(descargas_listas, "_", return_value=""):
+            for estado in TODOS:
+                with self.subTest(estado=estado):
+                    self.assertEqual(
+                        descargas_listas._celdas(
+                            _fila(estado, mensaje=""))[1], "")
+            self.assertEqual(
+                descargas_listas._celdas(
+                    _fila("descargando", item=_item("descargando")))[1], "")
 
 
 class TestBarraYAcciones(unittest.TestCase):

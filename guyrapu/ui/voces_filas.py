@@ -56,9 +56,9 @@ class CampoDetalles(wx.TextCtrl):
 
 
 def detalles(padre, nombre):
-    """El texto de solo lectura de la voz elegida, con cinco líneas a la vista."""
+    """El texto de solo lectura de la voz elegida, con seis líneas a la vista."""
     texto = CampoDetalles(
         padre, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_AUTO_URL
         | wx.TE_RICH2, name=nombre)
-    texto_a_medida.a_medida(texto, 5, 5)
+    texto_a_medida.a_medida(texto, 6, 6)
     return texto

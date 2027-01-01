@@ -500,9 +500,9 @@ class TestPaginaUnica(unittest.TestCase):
             elegir.x - (rotulo.GetPosition().x
                         + rotulo.GetSize().width),
             formulario.ETIQUETA_A_CONTROL_EN_RENGLON)
-        self.assertEqual(
-            elegir.x + elegir.width,
-            pagina.GetClientSize().width)
+        self.assertEqual(elegir.width, pagina.FromDIP(220))
+        self.assertLess(elegir.x + elegir.width,
+                        pagina.GetClientSize().width)
 
     def test_la_lista_de_descargas_anota_el_nombre_para_msaa(self):
         with mock.patch.object(nombre_msaa, "poner",

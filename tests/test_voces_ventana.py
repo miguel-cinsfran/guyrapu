@@ -20,6 +20,7 @@ from guyrapu.ui import (abrir_ventanas, formulario, gui,
                         gui_aplicar_preferencias, tema, usar_voz,
                         ventana_espera, voces_acomodo, voces_filas,
                         voces_ventana)
+from guyrapu.ui.skin import desplazamiento
 from guyrapu.ui.skin import filas as skin_filas
 from guyrapu.ui.skin import listas as skin_listas
 from guyrapu.ui.skin.filas import Fila
@@ -329,7 +330,7 @@ class TestGeometria(BaseVentana):
                            [_voz("Ana", "es-ES", "female")])
         dialogo = self._armar(paquetes=(paquete,))
         cliente = dialogo.GetClientSize()
-        self.assertEqual((cliente.width, cliente.height), (908, 600))
+        self.assertEqual((cliente.width, cliente.height), (908, 624))
         for control in (dialogo.cho_idioma, dialogo.lista_motores):
             rect = rect_visible(control)
             self.assertEqual((rect.x, rect.width), (24, 236))
@@ -380,9 +381,20 @@ class TestGeometria(BaseVentana):
             cliente.height - dialogo.btn_cerrar.GetRect().bottom - 1,
             formulario.MARGEN)
         self.assertGreaterEqual(dialogo.txt_detalles.GetMinSize().height,
-                                5 * dialogo.txt_detalles.GetCharHeight())
+                                6 * self._renglon_de(dialogo.txt_detalles))
 
-    def test_p4_detalles_mide_cinco_renglones_y_no_cambia_de_voz(self):
+    @staticmethod
+    def _renglon_de(campo):
+        texto = campo.GetValue()
+        normalizado = texto.replace("\r\n", "\n").replace("\r", "\n")
+        lineas = max(1, normalizado.count("\n") + 1)
+        ancho = max(10000, campo.GetSize().width)
+        total = desplazamiento.alto_texto(campo, ancho)
+        if total <= 0:
+            return campo.GetCharHeight()
+        return max(1, round(total / lineas))
+
+    def test_p4_detalles_mide_seis_renglones_y_no_cambia_de_voz(self):
         paquete = _paquete(
             "phonon-es", "phonon", "Phonon español", "es",
             [dict(_voz("Noa", "es-ES", "female"),
@@ -393,7 +405,7 @@ class TestGeometria(BaseVentana):
         alto = rect_visible(campo).height
         self.assertEqual(
             alto,
-            5 * campo.GetCharHeight() + campo.FromDIP(4)
+            6 * self._renglon_de(campo) + campo.FromDIP(4)
             + 2 * campo.FromDIP(7))
         boton = dialogo.btn_instalar.GetRect().y
         dialogo.lista_voces.SetSelection(1)
@@ -401,6 +413,34 @@ class TestGeometria(BaseVentana):
         wx.Yield()
         self.assertEqual(rect_visible(campo).height, alto)
         self.assertEqual(dialogo.btn_instalar.GetRect().y, boton)
+
+    def test_p6_detalles_muestra_seis_renglones_enteros(self):
+        paquete = _paquete(
+            "phonon-es", "phonon", "Phonon español", "es",
+            [dict(_voz("Noa", "es-ES", "female"),
+                  atributos={"edad": "Young Adult"}),
+             dict(_voz("Marc", "es-MX", "male"), atributos={"edad": "Adult"})])
+        dialogo = self._armar(paquetes=(paquete,))
+        campo = dialogo.txt_detalles
+        textos = (
+            campo.GetValue(),
+            "uno\ndos\ntres\ncuatro\ncinco\nseis",
+            "uno\ndos\ntres\ncuatro\ncinco\nseis\nsiete",
+        )
+        for texto in textos:
+            with self.subTest(lineas=len(texto.splitlines())):
+                campo.SetValue(texto)
+                wx.Yield()
+                rect = desplazamiento._rect(campo)
+                ancho = max(1, rect.right - rect.left)
+                total = desplazamiento.alto_texto(campo, ancho)
+                renglon = max(
+                    1, round(total / len(texto.splitlines())))
+                alto_rect = rect.bottom - rect.top
+                self.assertEqual(alto_rect % renglon, 0)
+                self.assertEqual(alto_rect, 6 * renglon)
+                if len(texto.splitlines()) > 6:
+                    self.assertGreater(total, alto_rect)
 
     def test_p4_detalles_mide_cinco_renglones_con_voz_corta_y_larga(self):
         paquete = _paquete(
@@ -501,9 +541,9 @@ class TestGeometria(BaseVentana):
                 "Usar esta voz", "Instalar", "Actualizar",
                 "Vista previa de voz", "Eliminar", "Cerrar"])
 
-    def test_ventana_abre_cliente_908_por_600_con_botones_enteros(self):
+    def test_ventana_abre_cliente_908_por_624_con_botones_enteros(self):
         dialogo = self._armar()
-        self.assertEqual(dialogo.GetClientSize(), wx.Size(908, 600))
+        self.assertEqual(dialogo.GetClientSize(), wx.Size(908, 624))
         self.assertEqual(dialogo.GetMinSize(), wx.Size(924, 520))
         self.assertTrue(dialogo.GetWindowStyleFlag() & wx.RESIZE_BORDER)
         for boton in (dialogo.btn_usar, dialogo.btn_instalar,

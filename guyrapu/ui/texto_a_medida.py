@@ -18,6 +18,7 @@ from guyrapu.ui.skin import campos, desplazamiento, lienzo
 logger = diagnostico.obtener_logger(__name__)
 AIRE = 4
 ALTO_DE_UNO = 36
+ANCHO_SIN_CORTE = 10000
 
 
 def partir_en_renglones(texto: str, ancho: int, medir) -> list[str]:
@@ -113,11 +114,51 @@ def _margen_y(control) -> int:
     return 0
 
 
-def _alto_visible(control, lineas: int, minimo: int, dy: int) -> int:
+def _es_rico(control) -> bool:
+    estilo = control.GetWindowStyleFlag()
+    return bool(estilo & (wx.TE_RICH | wx.TE_RICH2))
+
+
+def _alto_renglon(control, texto: str, ancho: int) -> int:
+    alto = control.GetCharHeight()
+    if not _es_rico(control) or not texto:
+        return alto
+    normalizado = texto.replace("\r\n", "\n").replace("\r", "\n")
+    duras = max(1, normalizado.count("\n") + 1)
+    try:
+        total = desplazamiento.alto_texto(
+            control, max(ancho, control.FromDIP(ANCHO_SIN_CORTE)))
+    except Exception as exc:
+        logger.debug("sin alto real del renglón, se usa el del carácter: %s",
+                     exc)
+        return alto
+    if total > 0:
+        return max(1, round(total / duras))
+    return alto
+
+
+def _alto_visible(control, lineas: int, minimo: int, dy: int,
+                  alto_renglon: int) -> int:
     if minimo == 1 and lineas == 1:
         return control.FromDIP(ALTO_DE_UNO)
-    return (lineas * control.GetCharHeight()
+    return (lineas * alto_renglon
             + control.FromDIP(AIRE) + 2 * dy)
+
+
+def _recortar_a_renglones(control, alto: int, renglon: int) -> None:
+    if (not _es_rico(control) or renglon <= 0 or alto <= 0
+            or control.GetContainingSizer() is None):
+        return
+    try:
+        rect = desplazamiento._rect(control)
+        visible = max(renglon, (alto // renglon) * renglon)
+        if rect.bottom - rect.top == visible:
+            return
+        rect.bottom = rect.top + visible
+        desplazamiento._poner_rect(control, rect)
+    except Exception as exc:
+        logger.debug("no se pudo recortar el texto a renglones enteros: %s",
+                     exc)
 
 
 def _lineas_en(control, texto: str, ancho: int) -> int:
@@ -182,10 +223,15 @@ def _alto_texto_control(control, texto, ancho, minimo, maximo, tramos, dy):
         medido = _medir_tramos(
             control, texto, ancho, tramos, minimo, maximo)
         if medido is not None:
-            return medido[1] + control.FromDIP(AIRE)
+            return medido[1] + control.FromDIP(AIRE), None
     lineas = _lineas_en(control, texto, ancho)
+    renglon = _alto_renglon(control, texto, ancho)
     lineas = max(minimo, min(maximo, lineas))
-    return max(1, _alto_visible(control, lineas, minimo, dy) - 2 * dy)
+    alto = max(
+        1, _alto_visible(control, lineas, minimo, dy, renglon) - 2 * dy)
+    if minimo == 1 and lineas == 1:
+        return alto, None
+    return alto, renglon
 
 
 def _medir_control(control) -> None:
@@ -202,7 +248,7 @@ def _medir_control(control) -> None:
         clave = (texto, ancho, char, minimo, maximo, piso, id(tramos))
         if clave == getattr(control, "_medida_texto", None):
             return
-        alto = _alto_texto_control(
+        alto, renglon = _alto_texto_control(
             control, texto, ancho, minimo, maximo, tramos, _margen_y(control))
         if piso is not None and alto < piso:
             alto = piso
@@ -211,7 +257,10 @@ def _medir_control(control) -> None:
         control._medida_texto = (
             texto, ancho, char, minimo, maximo,
             getattr(control, "_piso_alto", piso), id(tramos))
-        if not _aplicar_alto(control, alto):
+        cambio = _aplicar_alto(control, alto)
+        if renglon is not None:
+            _recortar_a_renglones(control, alto, renglon)
+        if not cambio:
             return
         padre = control.GetParent()
         if padre is not None and lienzo.sigue(padre):

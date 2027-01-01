@@ -23737,3 +23737,8 @@ msgstr "An AI application can use Guyrapu."
 msgid "Ninguna aplicación de IA puede usar Guyrapu."
 msgstr "No AI application can use Guyrapu."
 
+#. Traductores: título encima de la cola de reproducción; sin letra de acceso.
+#: guyrapu/ui/musica_disposicion.py
+msgid "Cola de reproducción:"
+msgstr "Playback queue:"
+

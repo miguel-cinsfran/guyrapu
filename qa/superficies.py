@@ -150,6 +150,7 @@ SUPERFICIES = {
     "banda_musica.py": "musica",
     "banda_volumen.py": "musica",
     "musica_menus.py": "musica",
+    "musica_disposicion.py": "musica",
     "musica_ventana.py": "musica",
     "musica_ventana_acciones.py": "musica",
     "musica_ventana_igualando.py": "musica",

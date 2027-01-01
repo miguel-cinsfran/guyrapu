@@ -96,7 +96,6 @@ class VentanaParticipacion(wx.Dialog):
         vs.Add(fila, 0, wx.TOP, 8)
 
     def _crear_botones(self, panel, vs):
-        fila = wx.BoxSizer(wx.HORIZONTAL)
         self.btn_guardar = wx.Button(
             panel, wx.ID_SAVE, _("&Guardar…"), name=_("Guardar"))
         self.btn_resumenes = wx.Button(
@@ -104,11 +103,9 @@ class VentanaParticipacion(wx.Dialog):
             name=_("Abrir carpeta de resúmenes"))
         self.btn_cerrar = wx.Button(
             panel, wx.ID_CANCEL, _("&Cerrar"), name=_("Cerrar"))
-        fila.AddStretchSpacer()
-        fila.Add(self.btn_guardar, 0, wx.RIGHT, 8)
-        fila.Add(self.btn_resumenes, 0, wx.RIGHT, 8)
-        fila.Add(self.btn_cerrar)
-        vs.Add(fila, 0, wx.EXPAND | wx.TOP, 8)
+        formulario.agregar_pie(
+            vs, [self.btn_cerrar],
+            aparte=[self.btn_guardar, self.btn_resumenes], igualar=False)
 
     def _conectar(self):
         self.Bind(wx.EVT_CHAR_HOOK, self._tecla_dialogo)

@@ -17,7 +17,7 @@ from guyrapu.ui.preferencias_comun import (
 from guyrapu.ui.skin import filas
 
 ANCHO_CLIENTE = 908
-ALTO_CLIENTE = 600
+ALTO_CLIENTE = 624
 ANCHO_MINIMO = 924
 ALTO_MINIMO = 520
 ANCHO_MOTORES = 236

@@ -109,8 +109,10 @@ def _texto_progreso(fila) -> str:
 
 def _texto_estado_fila(fila) -> str:
     if fila.estado in estados_descarga.ACTIVAS and fila.item is not None:
-        return texto_de_item(fila.item)
-    return _texto_estado(fila.estado, fila.mensaje)
+        texto = texto_de_item(fila.item)
+    else:
+        texto = _texto_estado(fila.estado, fila.mensaje)
+    return texto[:1].upper() + texto[1:]
 
 
 def _celdas(fila) -> tuple:
@@ -175,7 +177,9 @@ class PaginaDescargas(wx.Panel):
             [_texto_filtro(f, 0) for f in _FILTROS_ORDEN], 0)
         _tc(self.cho_mostrar)
         self.cho_mostrar.Bind(wx.EVT_CHOICE, self._on_filtro)
-        formulario.agregar_en_renglon(fila, lbl, self.cho_mostrar)
+        self.cho_mostrar.SetMinSize((self.FromDIP(220), -1))
+        formulario.agregar_en_renglon(
+            fila, lbl, self.cho_mostrar, expandir=False)
         return fila
 
     def _seccion_lista(self):
