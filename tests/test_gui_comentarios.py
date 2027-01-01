@@ -9,8 +9,9 @@ from unittest import mock
 import wx
 
 from guyrapu.capture import redaccion
-from guyrapu.ui import comentarios_lista, gui_comentarios
+from guyrapu.ui import comentarios_lista, fila_comentario, gui_comentarios, tema
 from guyrapu.ui import lista_acciones, paleta
+from guyrapu.ui.skin import filas
 from guyrapu.ui.tema import _T, _pintar
 from guyrapu.youtube import youtube_api
 from tests.dobles import capturar
@@ -474,7 +475,7 @@ class TestBotonesDePagina(unittest.TestCase):
         self.assertEqual(self.panel.btn_mas.GetLabel(),
                          "Car&gar más (no hay más comentarios)")
         self.assertEqual(self.panel.btn_recargar.GetLabel(),
-                         "&Recargar comentarios")
+                         "&Recargar")
         self.assertEqual(self.panel.btn_mas._rotulo_visible, "Car&gar más")
         self.assertEqual(self.panel.btn_mas.GetToolTipText(),
                          "No hay más comentarios")
@@ -482,7 +483,7 @@ class TestBotonesDePagina(unittest.TestCase):
         self.panel._actualizar_botones()
         self.assertEqual(self.panel.btn_mas.GetLabel(), "Car&gar más")
         self.assertEqual(self.panel.btn_recargar.GetLabel(),
-                         "&Recargar comentarios")
+                         "&Recargar")
         self.assertEqual(self.panel.btn_mas._rotulo_visible, "")
         self.assertEqual(self.panel.btn_mas.GetToolTipText(), "")
         self.panel._cargando = True
@@ -490,7 +491,7 @@ class TestBotonesDePagina(unittest.TestCase):
         self.assertEqual(self.panel.btn_mas.GetLabel(),
                          "Car&gar más (cargando comentarios)")
         self.assertEqual(self.panel.btn_recargar.GetLabel(),
-                         "&Recargar comentarios (cargando comentarios)")
+                         "&Recargar (cargando comentarios)")
 
     def test_la_pagina_actualiza_la_etiqueta_de_cargar_mas(self):
         self.panel.set_video("video", autocargar=False)
@@ -515,7 +516,7 @@ class TestBotonesDePagina(unittest.TestCase):
             "Car&gar más (conéctate a un vídeo para poder leer los comentarios)")
         self.assertEqual(
             self.panel.btn_recargar.GetLabel(),
-            "&Recargar comentarios (conéctate a un vídeo para poder leer los "
+            "&Recargar (conéctate a un vídeo para poder leer los "
             "comentarios)")
 
     def test_cargar_mas_con_paginas_pide_la_siguiente(self):
@@ -643,6 +644,46 @@ class TestOrillaComentarios(unittest.TestCase):
         evento = self._tecla(wx.WXK_UP)
         self.reproducir.assert_not_called()
         evento.Skip.assert_called_once_with()
+
+
+    def test_p1_cada_comentario_se_dibuja_con_su_fila(self):
+        c1 = youtube_api.Comentario("Ana", "hola", 4, "", 2, "c1", "canal")
+        c2 = youtube_api.Comentario("Luis", "chau", 0, "", 0, "c2", "canal", True)
+        self.panel.set_video("video", autocargar=False)
+        self.panel._pagina_ok([c1, c2], "", self.panel._generacion)
+        dibujada = filas.funcion(self.panel.lb)
+        self.assertEqual(dibujada(0), fila_comentario.fila(c1))
+        self.assertEqual(dibujada(1), fila_comentario.fila(c2))
+        self.assertTrue(filas.titulo_negrita(self.panel.lb))
+
+    def test_p2_la_respuesta_va_con_sangria_de_24_y_el_comentario_sin(self):
+        c1 = youtube_api.Comentario("Ana", "hola", 4, "", 2, "c1", "canal")
+        c2 = youtube_api.Comentario("Luis", "chau", 0, "", 0, "c2", "canal", True)
+        self.panel.set_video("video", autocargar=False)
+        self.panel._pagina_ok([c1, c2], "", self.panel._generacion)
+        dibujada = filas.funcion(self.panel.lb)
+        self.assertEqual(dibujada(0).sangria, 0)
+        self.assertEqual(dibujada(1).sangria, 24)
+
+    def test_p1_el_aviso_no_tiene_fila_dibujada(self):
+        self.panel.mostrar_no_disponible("Sin comentarios aquí.")
+        self.assertIsNone(filas.funcion(self.panel.lb)(0))
+
+    def test_p3_la_lista_no_tiene_barra_horizontal(self):
+        self.assertFalse(self.panel.lb.GetWindowStyle() & wx.LB_HSCROLL)
+
+    def test_p3_con_contraste_alto_la_lista_conserva_la_barra(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            panel = gui_comentarios.ComentariosPanel(
+                self.frame, queue.Queue(), {"tamanio_fuente_chat": 12})
+        self.addCleanup(destruir, panel)
+        self.assertTrue(panel.lb.GetWindowStyle() & wx.LB_HSCROLL)
+
+    def test_p4_recargar_se_llama_recargar_y_conserva_su_nombre(self):
+        with mock.patch.object(gui_comentarios.credenciales, "hay_lectura", return_value=False):
+            self.panel.set_video("video", autocargar=False)
+        self.assertEqual(self.panel.btn_recargar._rotulo_visible, "&Recargar")
+        self.assertEqual(self.panel.btn_recargar.GetName(), "RecargarComentarios")
 
 
 class TestFormatoPseudo(unittest.TestCase):

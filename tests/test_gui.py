@@ -13,6 +13,7 @@ from unittest import mock
 from guyrapu.ui import gui
 from guyrapu.ui import gui_aplicar_preferencias
 from guyrapu.ui import gui_cierre
+from guyrapu.ui import lista_acciones
 from guyrapu.ui import gui_construccion
 from guyrapu.ui import gui_sesion
 from guyrapu.ui import chat_acciones
@@ -376,7 +377,7 @@ class TestEnterEnListas(unittest.TestCase):
         lista = mock.Mock()
         lista.GetSelection.return_value = 0
         lista.GetWindowStyleFlag.return_value = 0
-        pieza = gui_comentarios.ListaConAcciones(
+        pieza = lista_acciones.ListaConAcciones(
             lista,
             (gui_comentarios.Accion("leer", "Leer en voz alta", manejador,
                                     tecla="intro"),),

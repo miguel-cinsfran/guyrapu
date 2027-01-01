@@ -2278,7 +2278,7 @@ msgid "Proveedor"
 msgstr "Provider"
 
 #: guyrapu/core/ajustes_categorias/inteligencia_artificial.py
-#: guyrapu/ui/preparar_descripciones.py
+#: guyrapu/ui/preferencias_ia.py guyrapu/ui/preparar_descripciones.py
 msgid "Modelo"
 msgstr "Model"
 
@@ -2753,7 +2753,7 @@ msgstr "Interface"
 msgid "Guy"
 msgstr "Guy"
 
-#: guyrapu/core/categorias_preferencias.py
+#: guyrapu/core/categorias_preferencias.py guyrapu/ui/preferencias_camara.py
 msgid "Atajos"
 msgstr "Shortcuts"
 
@@ -2782,6 +2782,7 @@ msgid "Estado (F2)"
 msgstr "Status (F2)"
 
 #: guyrapu/core/categorias_preferencias.py guyrapu/ui/gui_regiones.py
+#: guyrapu/ui/preferencias_mcp_conexion.py
 msgid "Conexión"
 msgstr "Connection"
 
@@ -10705,7 +10706,7 @@ msgstr "Ended: {fecha}"
 msgid "Destinos:"
 msgstr "Destinations:"
 
-#: guyrapu/restream/eventos.py
+#: guyrapu/capture/metadatos.py guyrapu/restream/eventos.py
 msgid "Descripción:"
 msgstr "Description:"
 
@@ -11250,8 +11251,8 @@ msgstr "Not available for this type of result"
 msgid "Algún resultado elegido no se puede descargar"
 msgstr "A selected result cannot be downloaded"
 
-#: guyrapu/ui/buscador_acciones.py guyrapu/ui/escena_pagina_audio.py
-#: guyrapu/ui/preparar_voz.py
+#: guyrapu/ui/buscador_acciones.py guyrapu/ui/escena_menu_audio.py
+#: guyrapu/ui/escena_pagina_audio.py guyrapu/ui/preparar_voz.py
 msgid "&Escuchar"
 msgstr "&Listen"
 
@@ -11945,7 +11946,7 @@ msgstr "&Shortcut:"
 msgid "Espera por pers&ona (segundos):"
 msgstr "Wait per pers&on (seconds):"
 
-#: guyrapu/ui/comando_cuadro.py
+#: guyrapu/ui/comando_cuadro.py guyrapu/ui/mensaje_automatico_cuadro.py
 msgid "Acti&vado"
 msgstr "Acti&vated"
 
@@ -13215,15 +13216,15 @@ msgid ""
 "Guyrapu."
 msgstr "Leave it empty for any gift. Enter the name exactly as Guyrapu reads it."
 
-#: guyrapu/ui/disparador_cuadro.py
+#: guyrapu/ui/comando_cuadro.py guyrapu/ui/disparador_cuadro.py
 msgid "Pe&rmiso:"
 msgstr "Pe&rmission:"
 
-#: guyrapu/ui/disparador_cuadro.py
+#: guyrapu/ui/comando_cuadro.py guyrapu/ui/disparador_cuadro.py
 msgid "Nombres &permitidos:"
 msgstr "Allow&ed names:"
 
-#: guyrapu/ui/disparador_cuadro.py
+#: guyrapu/ui/comando_cuadro.py guyrapu/ui/disparador_cuadro.py
 msgid "Espera &general (segundos):"
 msgstr "&General wait (seconds):"
 
@@ -13716,8 +13717,8 @@ msgstr "Undone: {accion} of {fuente}."
 #: guyrapu/ui/escena_agregar_fuente.py guyrapu/ui/escena_pagina_fuentes.py
 #: guyrapu/ui/gui_historial.py guyrapu/ui/lista_acciones.py
 #: guyrapu/ui/mover_con_flechas.py guyrapu/ui/obs_pagina_perfiles.py
-#: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_eventos.py
-#: guyrapu/ui/restream_pagina_perfiles.py guyrapu/ui/restream_ventana.py
+#: guyrapu/ui/restream_acciones_destino.py guyrapu/ui/restream_pagina_destinos.py
+#: guyrapu/ui/restream_pagina_eventos.py guyrapu/ui/restream_pagina_perfiles.py
 #: guyrapu/ui/usar_voz.py
 msgid "Sin selección"
 msgstr "Nothing selected"
@@ -14240,7 +14241,7 @@ msgstr ""
 "There are no audio sources. The OBS sources you can mute or listen to "
 "appear here. Connect OBS with an audio source to see it here."
 
-#: guyrapu/ui/escena_pagina_audio.py
+#: guyrapu/ui/escena_menu_audio.py guyrapu/ui/escena_pagina_audio.py
 msgid "Si&lenciar"
 msgstr "&Mute"
 
@@ -14252,11 +14253,11 @@ msgstr "&Audio sources:"
 msgid "Elegir &micrófono…"
 msgstr "Choose a &device…"
 
-#: guyrapu/ui/escena_pagina_audio.py
+#: guyrapu/ui/escena_menu_audio.py guyrapu/ui/escena_pagina_audio.py
 msgid "&Probar nivel"
 msgstr "&Test level"
 
-#: guyrapu/ui/escena_pagina_audio.py
+#: guyrapu/ui/escena_menu_audio.py guyrapu/ui/escena_pagina_audio.py
 msgid "&Filtros…"
 msgstr "&Filters…"
 
@@ -15282,18 +15283,18 @@ msgid "Aplicar orden"
 msgstr "Apply order"
 
 #: guyrapu/ui/gui_comentarios.py
-msgid "&Recargar comentarios"
-msgstr "R&eload comments"
+msgid "&Recargar"
+msgstr "R&eload"
 
 #: guyrapu/ui/gui_comentarios.py
 msgid "Co&mentarios:"
 msgstr "Co&mments:"
 
-#: guyrapu/ui/gui_comentarios.py
+#: guyrapu/ui/comentarios_lista.py
 msgid "Lista de comentarios"
 msgstr "Comment list"
 
-#: guyrapu/ui/gui_comentarios.py
+#: guyrapu/ui/comentarios_lista.py
 msgid ""
 "Intro lee el comentario con la voz. Ctrl+C copia. La tecla de aplicaciones "
 "abre el menú."
@@ -15891,7 +15892,8 @@ msgid "Super Chats"
 msgstr "Super Chats"
 
 #. Traductores: filtro del chat que muestra solo los avisos de TikTok.
-#: guyrapu/ui/gui_menu.py
+#. Traductores: título de la sección con el filtro y la lista de sonidos.
+#: guyrapu/ui/gui_menu.py guyrapu/ui/preferencias_sonidos.py
 msgid "Avisos"
 msgstr "Alerts"
 
@@ -18601,7 +18603,7 @@ msgstr "{nombre} no longer has any assigned uses."
 msgid "{nombre}: {usos}."
 msgstr "{nombre}: {usos}."
 
-#: guyrapu/ui/obs_pagina_perfiles.py guyrapu/ui/restream_pagina_perfiles.py
+#: guyrapu/ui/obs_pagina_perfiles.py
 msgid "Nuevo perfil"
 msgstr "New profile"
 
@@ -19810,12 +19812,12 @@ msgid "Inicia sesión en la ventana de Edge y ciérrala cuando termines."
 msgstr "Sign in in the Edge window and close it when you finish."
 
 #. Traductores: {usuario} es la cuenta de TikTok con la sesión.
-#: guyrapu/ui/sesion_tiktok.py
+#: guyrapu/ui/preferencias_tiktok.py guyrapu/ui/sesion_tiktok.py
 #, python-brace-format
 msgid "Sesión iniciada con la cuenta {usuario}."
 msgstr "Signed in with the account {usuario}."
 
-#: guyrapu/ui/sesion_tiktok.py
+#: guyrapu/ui/preferencias_tiktok.py guyrapu/ui/sesion_tiktok.py
 msgid "Sesión iniciada."
 msgstr "Signed in."
 
@@ -20340,7 +20342,9 @@ msgid "&Manual, con servidor y clave…"
 msgstr "&Manual, with server and key…"
 
 #. Traductores: motivo de los botones de la cuenta mientras Restream espera.
-#: guyrapu/ui/restream_pagina_cuenta.py
+#. Traductores: motivo del botón de conectar mientras Restream espera.
+#: guyrapu/ui/restream_pagina_cuenta.py guyrapu/ui/restream_pagina_destinos.py
+#: guyrapu/ui/restream_pagina_eventos.py
 msgid "Esperando a Restream"
 msgstr "Waiting for Restream"
 
@@ -20595,6 +20599,7 @@ msgstr "Restream"
 msgid "Cerra&r"
 msgstr "Cl&ose"
 
+#: guyrapu/ui/preferencias_api.py guyrapu/ui/preferencias_tiktok.py
 #: guyrapu/ui/restream_ventana.py
 msgid "Cuenta"
 msgstr "Account"
@@ -20629,11 +20634,11 @@ msgstr ""
 "Restream opens in the browser. Add the destination there and return to "
 "{app}."
 
-#: guyrapu/ui/restream_ventana.py
+#: guyrapu/ui/restream_acciones_destino.py
 msgid "No se pudo eliminar el destino. Vuelve a intentarlo."
 msgstr "Could not delete the destination. Try again."
 
-#: guyrapu/ui/restream_ventana.py
+#: guyrapu/ui/restream_acciones_destino.py
 msgid "Destino eliminado."
 msgstr "Destination deleted."
 
@@ -21898,7 +21903,7 @@ msgstr "Connected to OBS."
 msgid "Captura"
 msgstr "Screenshot"
 
-#: guyrapu/ui/fila_ia.py
+#: guyrapu/ui/fila_comentario.py guyrapu/ui/fila_ia.py
 msgid "Respuesta"
 msgstr "Answer"
 
@@ -23686,7 +23691,7 @@ msgstr ""
 "Runs a private live stream on YouTube, which nobody sees, to measure the "
 "connection."
 
-#: guyrapu/restream/oauth.py
+#: guyrapu/restream/oauth.py guyrapu/restream/resumen_cuenta.py
 msgid "Cuenta de Restream conectada"
 msgstr "Restream account connected"
 

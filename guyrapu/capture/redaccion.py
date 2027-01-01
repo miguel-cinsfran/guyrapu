@@ -118,16 +118,22 @@ def motivo_responder(hay_sesion, hay_librerias) -> str:
     return _("Sin sesión de YouTube")
 
 
-def fila_comentario(c) -> str:
-    """La fila de la lista: autor, me gusta, respuestas y texto."""
-    if c.es_respuesta:
-        return _("    Respuesta de {autor}: {texto}").format(autor=c.autor, texto=c.texto)
+def cifras_comentario(c) -> str:
+    """Los me gusta y las respuestas del comentario, solo los que haya."""
     extra = []
     if c.likes:
         extra.append(_("{n} me gusta").format(n=c.likes))
     if c.respuestas:
         extra.append(_("{n} respuestas").format(n=c.respuestas))
-    sufijo = _(" [{sufijo}]").format(sufijo=", ".join(extra)) if extra else ""
+    return ", ".join(extra)
+
+
+def fila_comentario(c) -> str:
+    """La fila de la lista: autor, me gusta, respuestas y texto."""
+    if c.es_respuesta:
+        return _("    Respuesta de {autor}: {texto}").format(autor=c.autor, texto=c.texto)
+    cifras = cifras_comentario(c)
+    sufijo = _(" [{sufijo}]").format(sufijo=cifras) if cifras else ""
     return _("{autor}{sufijo}: {texto}").format(autor=c.autor, sufijo=sufijo, texto=c.texto)
 
 
@@ -147,7 +153,7 @@ def motivo_cargar_mas(cargando, hay_siguiente, motivo_lectura,
 
 
 def motivo_recargar(cargando, motivo_lectura) -> str:
-    # Traductores: motivo del botón «Recargar comentarios» mientras se cargan comentarios.
+    # Traductores: motivo del botón «Recargar» mientras se cargan comentarios.
     if cargando:
         return _("Cargando comentarios")
     return motivo_lectura.rstrip(".")

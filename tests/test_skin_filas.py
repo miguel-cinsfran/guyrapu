@@ -288,6 +288,44 @@ class TestFilasChat(_Base):
             _capturar(lista)
         self.assertTrue(entra.called)
 
+    def test_sangria_corre_el_texto_de_los_dos_renglones(self):
+        sangria = {"px": 0}
+        dialogo, _panel, lista = self._dialogo_lista(
+            ["Ana: hola, 12:00"],
+            lambda indice: Fila("Ana", "hola", sangria=sangria["px"]))
+        self._vestir(dialogo)
+        alto = _alto_item(lista)
+        ancho = lista.GetClientSize().x
+        zonas = ((0, 0, ancho, alto // 2), (0, alto // 2, ancho, alto))
+
+        def izquierdas():
+            imagen = _capturar(lista)
+            return [_caja_color(imagen, _T.text, 40, zona)[0] for zona in zonas]
+
+        sin_sangria = izquierdas()
+        sangria["px"] = 24
+        con_sangria = izquierdas()
+        for antes, despues in zip(sin_sangria, con_sangria):
+            self.assertAlmostEqual(despues - antes, lista.FromDIP(24), delta=2)
+
+    def test_detalle_entra_cuenta_la_sangria(self):
+        dialogo, _panel, lista = self._dialogo_lista(
+            ["Ana: hola, 12:00"],
+            lambda indice: Fila("Ana", "hola"))
+        self._vestir(dialogo)
+        dc = wx.ClientDC(lista)
+        try:
+            tamano = lista.GetClientSize()
+            detalle = "hola " * 4
+            dc.SetFont(filas._fuente(lista, 0))
+            fin = lista.FromDIP(14) + dc.GetTextExtent(detalle).x + 2
+            self.assertTrue(filas.detalle_entra(
+                lista, dc, Fila("Ana", detalle), tamano, fin))
+            self.assertFalse(filas.detalle_entra(
+                lista, dc, Fila("Ana", detalle, sangria=24), tamano, fin))
+        finally:
+            del dc
+
     def test_p6_cambiar_la_letra_rehace_el_alto_de_la_fila(self):
         dialogo, panel, lista = self._dialogo_lista(
             ["Ana: hola, 12:00"],

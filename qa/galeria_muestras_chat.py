@@ -49,7 +49,9 @@ def _sembrar_comentarios_e_info(frame, parche):
             "Ana", "Comentario de muestra con me gusta y respuestas", 4,
             "2026-01-15T12:00:00Z", 2, "comentario-1", "canal-ana"),
         youtube_api.Comentario(
-            "Beto", "Segundo comentario de muestra", 0,
+            "Beto", "Segundo comentario de muestra, más largo que el primero, "
+            "para ver cómo se corta en la lista cuando no entra en la pestaña.\n"
+            "Con un salto de línea.", 0,
             "2026-01-15T12:05:00Z", 0, "comentario-2", "canal-beto"),
         youtube_api.Comentario(
             "Cris", "Respuesta de muestra", 0,

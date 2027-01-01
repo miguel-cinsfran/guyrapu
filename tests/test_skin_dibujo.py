@@ -462,14 +462,14 @@ class TestComportamientos(unittest.TestCase):
         for papel in ("normal", "principal", "peligro"):
             with self.subTest(papel=papel):
                 boton, _otro = self._con_dos_controles(lambda panel: (
-                    wx.Button(panel, label="&Recargar comentarios"),
+                    wx.Button(panel, label="&Recargar"),
                     wx.Button(panel, label="Otro")))
                 boton.GetParent().SetBackgroundColour(_T.field)
                 if papel == "principal":
                     tema.boton_principal(boton)
                 elif papel == "peligro":
                     tema.boton_peligro(boton)
-                boton_motivo.poner(boton, "&Recargar comentarios",
+                boton_motivo.poner(boton, "&Recargar",
                                    "falta la clave de API")
                 imagen = _capturar(boton)
                 self.assertTrue(_tiene_color(imagen, _T.bg))

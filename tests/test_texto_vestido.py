@@ -11,6 +11,7 @@ from unittest import mock
 
 import wx
 
+from guyrapu.capture import metadatos
 from guyrapu.ui import tema, texto_vestido
 from guyrapu.ui.skin import letra
 from guyrapu.ui.tema import _T
@@ -24,6 +25,7 @@ _USER32.SendMessageW.restype = ctypes.c_ssize_t
 _EM_GETPARAFORMAT = 0x0400 + 61
 _PFM_SPACEAFTER = 0x00000080
 _PFM_LINESPACING = 0x00000100
+_PFM_SPACEBEFORE = 0x00000040
 
 
 class _ParaFormat2(ctypes.Structure):
@@ -215,6 +217,96 @@ class TestTextoVestido(unittest.TestCase):
             self.assertEqual(self.control.GetValue(), "Una sola frase.")
             self._letra(self._atributo(0), 16, False)
             self.assertEqual(self.control.GetInsertionPoint(), 0)
+
+
+class TestInformacionVestida(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.ventana = wx.Frame(None)
+        self.addCleanup(destruir, self.ventana)
+        self.control = wx.TextCtrl(
+            self.ventana, value="",
+            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_AUTO_URL | wx.TE_RICH2,
+            name="Prueba")
+        self.addCleanup(destruir, self.control)
+
+    def _pintar(self, meta, conectado=False):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", False):
+            texto_vestido.info(self.control, metadatos.tramos(meta, conectado))
+
+    def _atributo(self, posicion):
+        atributo = wx.TextAttr()
+        self.assertTrue(self.control.GetStyle(posicion, atributo))
+        return atributo
+
+    def _espacio_antes(self, posicion):
+        self.control.SetSelection(posicion, posicion + 1)
+        formato = _ParaFormat2()
+        formato.cbSize = ctypes.sizeof(formato)
+        formato.dwMask = _PFM_SPACEBEFORE
+        _USER32.SendMessageW(
+            self.control.GetHandle(), _EM_GETPARAFORMAT, 0,
+            ctypes.addressof(formato))
+        self.control.SetInsertionPoint(0)
+        return formato.dySpaceBefore
+
+    def _letra(self, atributo, pixeles, negrita):
+        esperada = letra.fuente(pixeles, negrita)
+        # El control guarda el tamaño redondeado al punto entero: 17 px son
+        # 12,75 pt y se leen como 13.
+        self.assertAlmostEqual(
+            atributo.GetFont().GetFractionalPointSize(),
+            esperada.GetFractionalPointSize(), places=0)
+        self.assertEqual(
+            atributo.GetFont().GetNumericWeight() > 500, negrita)
+
+    def test_titulo_en_negrita_de_20_etiquetas_en_gris_y_valores_en_texto(self):
+        self._pintar({"titulo": "Un título", "canal": "El Canal"})
+        self.assertEqual(self.control.GetValue(), "Un título\nCanal: El Canal")
+        titulo = self._atributo(0)
+        self._letra(titulo, 20, True)
+        self.assertEqual(titulo.GetTextColour(), _T.text)
+        etiqueta = self._atributo(len("Un título\n"))
+        self.assertEqual(etiqueta.GetTextColour(), _T.dim)
+        valor = self._atributo(len("Un título\nCanal: "))
+        self.assertEqual(valor.GetTextColour(), _T.text)
+
+    def test_descripcion_en_negrita_de_17_con_12_de_aire_arriba(self):
+        self._pintar({"titulo": "T", "descripcion": "Hola"})
+        self.assertEqual(self.control.GetValue(), "T\n\nDescripción:\nHola")
+        encabezado = self._atributo(len("T\n\n"))
+        self._letra(encabezado, 17, True)
+        self.assertEqual(encabezado.GetTextColour(), _T.text)
+        self.assertEqual(self._espacio_antes(len("T\n\n")), 12 * 15)
+        cuerpo = self._atributo(len("T\n\nDescripción:\n"))
+        self.assertEqual(cuerpo.GetTextColour(), _T.text)
+        self.assertFalse(cuerpo.GetFont().GetNumericWeight() > 500)
+
+    def test_sin_informacion_es_el_aviso_sin_estilos_propios(self):
+        self._pintar({})
+        self.assertEqual(self.control.GetValue(), metadatos.texto_vacio(False))
+
+    def test_un_emoji_en_el_titulo_no_corre_los_colores(self):
+        self._pintar({"titulo": "\U0001F534 Hoy", "canal": "C"})
+        # En el control, el emoji ocupa dos posiciones.
+        self._letra(self._atributo(5), 20, True)
+        etiqueta = self._atributo(7)
+        self.assertEqual(etiqueta.GetTextColour(), wx.Colour(tema._T.dim))
+        self.assertEqual(self._atributo(13).GetTextColour(),
+                         wx.Colour(tema._T.dim))
+        self.assertEqual(self._atributo(14).GetTextColour(),
+                         wx.Colour(tema._T.text))
+
+    def test_contraste_alto_usa_los_colores_de_windows(self):
+        with mock.patch.object(tema, "ALTO_CONTRASTE", True):
+            texto_vestido.info(
+                self.control,
+                metadatos.tramos({"titulo": "T", "canal": "C"}))
+        esperado = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT)
+        etiqueta = self._atributo(len("T\n"))
+        self.assertEqual(etiqueta.GetTextColour().GetRGB(), esperado.GetRGB())
+
 
 
 if __name__ == "__main__":

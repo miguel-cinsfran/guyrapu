@@ -1,4 +1,4 @@
-<!-- original: es/MANUAL.md 195e3bd45fa64f9efd716024820293274bc9b452 -->
+<!-- original: es/MANUAL.md ec59572a77196e1953c184ba5698950417b2ef05 -->
 # Guyrapu, user manual
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/MANUAL.md).
@@ -238,7 +238,7 @@ If a message cannot be sent, the text returns to the box to try it again. If Tik
 | `Enter` | Send the message. |
 | `Shift+Enter` | Insert a line break. |
 
-On a published video, *Comments* reads the comments and, with the Google session, lets you comment and reply. *Load more* and *Reload comments* can always be reached with `Tab` and say why they cannot be used. Without a session, *Reply…* always appears and says why it cannot be used.
+On a published video, *Comments* reads the comments and, with the Google session, lets you comment and reply. *Load more* and *Reload* can always be reached with `Tab` and say why they cannot be used. Without a session, *Reply…* always appears and says why it cannot be used.
 
 ## <a id="voces"></a>Voices and sounds
 

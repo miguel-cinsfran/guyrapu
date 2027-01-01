@@ -25,12 +25,12 @@ from guyrapu.ui import comentarios_lista
 from guyrapu.ui import confirmar
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.gui_redactar import DialogoRedactar
-from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.gui import copiar_al_portapapeles
-from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
+from guyrapu.ui.lista_acciones import Accion
 from guyrapu.ui.tema import (
-    _T, _tc, _pintar, boton_secundario, poner_fuente_de_lista)
+    _T, _tc, _pintar, boton_secundario)
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -82,7 +82,7 @@ class ComentariosPanel(wx.Panel):
                                             name=_("Aplicar orden"))
         boton_secundario(self.btn_aplicar_orden)
         self.btn_aplicar_orden.Bind(wx.EVT_BUTTON, lambda e: self._recargar())
-        self.btn_recargar = wx.Button(self, label=_("&Recargar comentarios"),
+        self.btn_recargar = wx.Button(self, label=_("&Recargar"),
                                       name="RecargarComentarios")
         boton_secundario(self.btn_recargar)
         self.btn_recargar.Bind(wx.EVT_BUTTON, lambda e: self._recargar())
@@ -91,18 +91,8 @@ class ComentariosPanel(wx.Panel):
         lbl = wx.StaticText(self, label=_("Co&mentarios:"), name="EtiquetaListaComentarios")
         _pintar(lbl, fg=_T.text)
         vs.Add(lbl, 0, wx.LEFT | wx.RIGHT, 8)
-        self.lb = wx.ListBox(self, style=wx.LB_SINGLE | wx.LB_HSCROLL,
-                             name=_("Lista de comentarios"))
-        _tc(self.lb)
-        pt = int(self._config.get("tamanio_fuente_chat", 12))
-        poner_fuente_de_lista(self.lb, pt)
-        # Leer/copiar/responder van por Enter, Ctrl+C y la tecla Aplicaciones
-        # (menú contextual), igual que el chat del live: no hacen falta botones.
-        self.lb.SetToolTip(_("Intro lee el comentario con la voz. Ctrl+C copia. "
-                             "La tecla de aplicaciones abre el menú."))
-        # msaa=False: lista de contenido dinámico (igual que el chat en vivo);
-        # ver el porqué en gui.nombre_accesible().
-        nombre_accesible(self.lb, _("Lista de comentarios"), msaa=False)
+        self.lb, self._lista_acciones = comentarios_lista.crear_lista(
+            self, self._config, self._coms, self._acciones())
         vs.Add(self.lb, 1, wx.EXPAND | wx.ALL, 8)
 
         # Botones de acción: solo los que NO dependen del comentario seleccionado
@@ -117,23 +107,19 @@ class ComentariosPanel(wx.Panel):
 
         self.btn_mas.Bind(wx.EVT_BUTTON, lambda e: self._cargar_pagina(self._next_token, desde_boton=True))
         self.btn_comentar.Bind(wx.EVT_BUTTON, lambda e: self._comentar())
-        self._crear_lista_acciones()
-
-    def _crear_lista_acciones(self):
-        self._lista_acciones = ListaConAcciones(
-            self.lb,
-            (
-                Accion("leer", _("Leer en voz alta"), self._leer,
-                       tecla="intro"),
-                Accion("copiar", _("Copiar comentario"), self._copiar,
-                       tecla="ctrl+c"),
-                Accion("copiar_todo", _("Copiar todo (autor: comentario)"),
-                       self._copiar_todo),
-                Accion("responder", _("Responder…"), self._responder,
-                       motivo=self._motivo_responder),
-            ),
-            _("No hay comentarios para mostrar."))
         self._reiniciar("")
+
+    def _acciones(self):
+        return (
+            Accion("leer", _("Leer en voz alta"), self._leer,
+                   tecla="intro"),
+            Accion("copiar", _("Copiar comentario"), self._copiar,
+                   tecla="ctrl+c"),
+            Accion("copiar_todo", _("Copiar todo (autor: comentario)"),
+                   self._copiar_todo),
+            Accion("responder", _("Responder…"), self._responder,
+                   motivo=self._motivo_responder),
+        )
 
     def _actualizar_botones(self):
         motivo = redaccion.motivo_comentario(
@@ -145,7 +131,7 @@ class ComentariosPanel(wx.Panel):
                            redaccion.motivo_cargar_mas(
                                self._cargando, bool(self._next_token), lectura,
                                self._comentarios_cerrados))
-        boton_motivo.poner(self.btn_recargar, _("&Recargar comentarios"),
+        boton_motivo.poner(self.btn_recargar, _("&Recargar"),
                            redaccion.motivo_recargar(self._cargando, lectura))
 
     def actualizar_estado(self):

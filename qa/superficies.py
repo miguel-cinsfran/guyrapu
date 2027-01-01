@@ -67,6 +67,7 @@ SUPERFICIES = {
     "texto_vestido.py": "actualizaciones",
     "gui_aplicar_preferencias.py": "preferencias",
     "gui_comentarios.py": "comentarios",
+    "comentarios_lista.py": "comentarios",
     "gui_descargas.py": "descargas",
     "descargas_buscador.py": "descargas",
     "descargas_formato.py": "descargas",

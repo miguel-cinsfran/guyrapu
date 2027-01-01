@@ -56,6 +56,7 @@ from guyrapu.obs import obs_cliente
 from guyrapu.obs.obs_panel import GestorPanelObs
 from guyrapu.player import flujo_tiktok
 from guyrapu.ui import titulo_ventana
+from guyrapu.ui import texto_vestido
 from guyrapu.ui.sesion_conectada import SesionConectada
 
 MAX_ITEMS_CHAT  = 500
@@ -821,8 +822,7 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
             return
         self._metadatos = meta or {}
         try:
-            self.txt_info.SetValue(metadatos.formatear(self._metadatos, bool(self._conectado)))
-            self.txt_info.SetInsertionPoint(0)   # que el lector empiece arriba
+            texto_vestido.info(self.txt_info, metadatos.tramos(self._metadatos, self._conectado))
         except Exception as exc:
             logger.debug("set_metadatos: %s", exc)
 

@@ -5,7 +5,8 @@
 import unittest
 
 from guyrapu.capture import metadatos
-from guyrapu.capture.metadatos import _fmt_num, _fmt_fecha, _fmt_duracion, formatear
+from guyrapu.capture.metadatos import (
+    _fmt_num, _fmt_fecha, _fmt_duracion, formatear, tramos)
 
 
 class TestFormateadores(unittest.TestCase):
@@ -82,6 +83,56 @@ class TestFormatear(unittest.TestCase):
     def test_solo_descripcion_sin_cabecera(self):
         self.assertEqual(formatear({"descripcion": "Algo"}),
                          "Sin información del vídeo.\n\nDescripción:\nAlgo")
+
+
+class TestTramos(unittest.TestCase):
+
+    VOD = {
+        "titulo": "Un título", "canal": "El Canal", "vistas": 30044,
+        "me_gusta": 1500, "comentarios": 87, "fecha": "20240131",
+        "duracion": 1372, "en_vivo": False, "descripcion": "Hola\nmundo",
+    }
+
+    def _unidos(self, meta, conectado=False):
+        return "".join(texto for _clase, texto in tramos(meta, conectado))
+
+    def test_unidos_dan_lo_mismo_que_formatear(self):
+        casos = [
+            (self.VOD, False),
+            ({"titulo": "Directo", "vistas": 120, "en_vivo": True,
+              "duracion": 9999}, False),
+            ({"titulo": "Solo título", "canal": "Canal"}, False),
+            ({"titulo": "T", "descripcion": "Canal: otro"}, False),
+            ({"descripcion": "Algo"}, False),
+            ({}, False),
+            ({}, True),
+            (None, True),
+        ]
+        for meta, conectado in casos:
+            with self.subTest(meta=meta, conectado=conectado):
+                self.assertEqual(self._unidos(meta, conectado),
+                                 formatear(meta, conectado))
+
+    def test_etiqueta_y_valor_van_en_tramos_aparte(self):
+        meta = {"titulo": "Un título", "canal": "El Canal"}
+        self.assertIn(("titulo", "Un título"), tramos(meta))
+        self.assertIn(("etiqueta", "Canal: "), tramos(meta))
+        self.assertIn(("valor", "El Canal"), tramos(meta))
+
+    def test_titulo_de_la_descripcion_y_cuerpo_aparte(self):
+        meta = {"titulo": "T", "descripcion": "Hola\nmundo"}
+        self.assertIn(("descripcion", "Descripción:"), tramos(meta))
+        self.assertIn(("cuerpo", "Hola\nmundo"), tramos(meta))
+
+    def test_descripcion_con_forma_de_etiqueta_no_es_etiqueta(self):
+        meta = {"titulo": "T", "descripcion": "Canal: otro"}
+        clases = [clase for clase, _texto in tramos(meta)]
+        self.assertNotIn("etiqueta", clases)
+        self.assertIn(("cuerpo", "Canal: otro"), tramos(meta))
+
+    def test_sin_datos_es_un_solo_tramo_de_texto(self):
+        self.assertEqual(tramos({}), [("texto", formatear({}))])
+        self.assertEqual(tramos({}, True), [("texto", formatear({}, True))])
 
 
 if __name__ == "__main__":

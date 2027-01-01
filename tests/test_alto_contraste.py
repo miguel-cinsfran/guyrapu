@@ -368,7 +368,7 @@ class TestBotonConMotivoAltoContraste(BaseAltoContraste):
         marco = wx.Frame(None)
         self.addCleanup(destruir, marco)
         panel = wx.Panel(marco)
-        base = "&Recargar comentarios"
+        base = "&Recargar"
         motivo = ("falta la clave de API para leer comentarios. Escríbela "
                   "en Preferencias, categoría YouTube")
         solo = wx.Button(panel, label=base, name="Solo")

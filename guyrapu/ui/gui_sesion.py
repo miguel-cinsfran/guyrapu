@@ -21,6 +21,7 @@ from guyrapu.ui import confirmar
 from guyrapu.ui import gui_construccion
 from guyrapu.ui import menu_habilitado
 from guyrapu.ui import metas_en_vivo
+from guyrapu.ui import texto_vestido
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.participacion_chat import ORDEN_REGALOS
 from guyrapu.ui.sesion_conectada import SesionConectada
@@ -184,8 +185,7 @@ def reiniciar_datos_sesion(ventana) -> None:
     # Panel de información del vídeo.
     ventana._metadatos = {}
     try:
-        ventana.txt_info.SetValue(metadatos.texto_vacio(False))
-        ventana.txt_info.SetInsertionPoint(0)
+        texto_vestido.info(ventana.txt_info, metadatos.tramos({}))
     except Exception as error: logger.debug("no se pudo limpiar la información: %s", error)
     # Reproductor y panel de comentarios.
     try:    ventana._rep_panel.detener_todo()

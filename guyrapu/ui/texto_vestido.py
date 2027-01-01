@@ -13,6 +13,7 @@ from ctypes import wintypes
 
 import wx
 
+from guyrapu.capture import metadatos
 from guyrapu.core import diagnostico
 from guyrapu.ui import tema, texto_de_cuadro
 from guyrapu.ui.skin import desplazamiento, letra
@@ -22,12 +23,14 @@ logger = diagnostico.obtener_logger(__name__)
 _EM_SETPARAFORMAT = 0x0400 + 71
 _PFM_SPACEAFTER = 0x00000080
 _PFM_LINESPACING = 0x00000100
+_PFM_SPACEBEFORE = 0x00000040
 _LINE_SPACING_MULTIPLE = 5
 _TWIPS_POR_PUNTO = 20
 _TWIPS_POR_PIXEL = 15
 _INTERLINEADO = round(1.2 * _TWIPS_POR_PUNTO)
 _ESPACIO_DESPUES = 6 * _TWIPS_POR_PUNTO
 _ESPACIO_ESTADO = 12 * _TWIPS_POR_PIXEL
+_ESPACIO_ANTES_ENCABEZADO = 12 * _TWIPS_POR_PIXEL
 _USER32 = None
 
 
@@ -85,6 +88,7 @@ def _color(rol):
 _PIXELES_PRINCIPAL = 24
 _PIXELES_TITULO = 20
 _PIXELES_TEXTO = 16
+_PIXELES_ENCABEZADO = 17
 
 
 def _atributo(fuente, color):
@@ -226,4 +230,54 @@ def novedades(control, texto) -> None:
             0, len(visible),
             _atributo(letra.fuente(_PIXELES_TEXTO), _color("text")))
         _parrafo_de_novedades(control)
+    _al_principio(control)
+
+
+def _atributo_de_info(clase, base):
+    """La letra y el color de un tramo del panel de información, o None si va
+    con la letra base."""
+    if clase == metadatos.TITULO:
+        return _atributo(letra.fuente(_PIXELES_TITULO, True), _color("text"))
+    if clase == metadatos.ETIQUETA:
+        return _atributo(base, _color("dim"))
+    if clase == metadatos.DESCRIPCION:
+        return _atributo(letra.fuente(_PIXELES_ENCABEZADO, True), _color("text"))
+    return None
+
+
+def _largo(texto):
+    """Lo que ocupa en el control, que cuenta dos posiciones por cada emoji."""
+    return len(texto.encode("utf-16-le", "surrogatepass")) // 2
+
+
+def _aire_antes(control, inicio, fin):
+    formato = _ParaFormat2()
+    formato.cbSize = ctypes.sizeof(formato)
+    formato.dwMask = _PFM_SPACEBEFORE
+    formato.dySpaceBefore = _ESPACIO_ANTES_ENCABEZADO
+    control.SetSelection(inicio, fin)
+    try:
+        _enviar(control, _EM_SETPARAFORMAT, 0, ctypes.addressof(formato))
+    finally:
+        control.SetInsertionPoint(0)
+
+
+def info(control, tramos) -> None:
+    """Pinta el panel de información: título en negrita de 20, etiquetas en
+    `dim`, valores en `text` y «Descripción:» en negrita de 17 con aire arriba.
+    `tramos` sale de `metadatos.tramos`."""
+    texto = "".join(trozo for _clase, trozo in tramos)
+    control.SetValue(texto)
+    base = control.GetFont()
+    if texto:
+        control.SetStyle(0, _largo(texto), _atributo(base, _color("text")))
+    pos = 0
+    for clase, trozo in tramos:
+        fin = pos + _largo(trozo)
+        atributo = _atributo_de_info(clase, base)
+        if atributo is not None and trozo:
+            control.SetStyle(pos, fin, atributo)
+        if clase == metadatos.DESCRIPCION:
+            _aire_antes(control, pos, fin)
+        pos = fin
     _al_principio(control)

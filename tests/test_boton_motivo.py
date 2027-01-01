@@ -49,7 +49,7 @@ class TestBotonMotivo(unittest.TestCase):
         self.frame = wx.Frame(None)
         self.addCleanup(destruir, self.frame)
         self.panel = wx.Panel(self.frame)
-        self.base = "&Recargar comentarios"
+        self.base = "&Recargar"
         self.motivo = ("falta la clave de API para leer comentarios. Escríbela "
                        "en Preferencias, categoría YouTube")
 
@@ -63,7 +63,7 @@ class TestBotonMotivo(unittest.TestCase):
         boton_motivo.poner(boton, self.base, self.motivo)
         self.assertEqual(
             boton.GetLabel(),
-            "&Recargar comentarios (falta la clave de API para leer comentarios. "
+            "&Recargar (falta la clave de API para leer comentarios. "
             "Escríbela en Preferencias, categoría YouTube)")
         self.assertEqual(boton.GetToolTipText(), self.motivo)
         self.assertEqual(getattr(boton, "_rotulo_visible", ""), self.base)
@@ -164,7 +164,7 @@ class TestBotonMotivo(unittest.TestCase):
         self.assertEqual(boton.GetToolTipText(), self.motivo)
         self.assertEqual(
             boton.GetName(),
-            "Recargar comentarios (falta la clave de API para leer comentarios. "
+            "Recargar (falta la clave de API para leer comentarios. "
             "Escríbela en Preferencias, categoría YouTube)")
         self.assertTrue(boton.IsEnabled())
 

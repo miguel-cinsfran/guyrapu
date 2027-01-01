@@ -316,7 +316,7 @@ de que los demás pueden no verlo.
 | `Mayús+Intro` | Insertar salto de línea. |
 
 En un vídeo publicado, *Comentarios* lee los comentarios y, con sesión de
-Google, permite comentar y responder. *Cargar más* y *Recargar comentarios* se
+Google, permite comentar y responder. *Cargar más* y *Recargar* se
 alcanzan siempre con `Tab` y dicen por qué no pueden. Sin sesión, *Responder…*
 aparece siempre y dice por qué no se puede.
 

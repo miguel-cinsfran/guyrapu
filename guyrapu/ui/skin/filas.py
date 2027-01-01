@@ -21,6 +21,7 @@ class Fila(NamedTuple):
     marca: str = ""
     tono: str = ""
     nota: str = ""
+    sangria: int = 0
 
 
 def poner(lista, funcion, negrita=False, compacta=False, columna=0) -> None:
@@ -209,9 +210,15 @@ def _primera(w, dc, gc, fila, x, fin, y, linea, tinta, indice) -> None:
                  wx.ALIGN_CENTER_VERTICAL)
 
 
-def _ancho_detalle(w, tamano, fin=None) -> int:
-    return max(1, (tamano.x - w.FromDIP(26)) if fin is None
-               else fin - w.FromDIP(14))
+def _arranque(w, fila) -> int:
+    """Donde empieza el texto de la fila, con la sangría que pida."""
+    return w.FromDIP(14) + w.FromDIP(fila.sangria)
+
+
+def _ancho_detalle(w, tamano, fila, fin=None) -> int:
+    if fin is None:
+        return max(1, tamano.x - w.FromDIP(26) - w.FromDIP(fila.sangria))
+    return max(1, fin - _arranque(w, fila))
 
 
 def detalle_entra(w, dc, fila, tamano, fin=None) -> bool:
@@ -219,7 +226,7 @@ def detalle_entra(w, dc, fila, tamano, fin=None) -> bool:
     if not fila.detalle:
         return True
     dc.SetFont(_fuente(w, 0))
-    return dc.GetTextExtent(fila.detalle).x <= _ancho_detalle(w, tamano, fin)
+    return dc.GetTextExtent(fila.detalle).x <= _ancho_detalle(w, tamano, fila, fin)
 
 
 def _detalle(w, dc, fila, y, linea, tamano, fin=None) -> None:
@@ -227,13 +234,13 @@ def _detalle(w, dc, fila, y, linea, tamano, fin=None) -> None:
         return
     dc.SetFont(_fuente(w, 0))
     dc.SetTextForeground(_T.text)
-    ancho = _ancho_detalle(w, tamano, fin)
+    ancho = _ancho_detalle(w, tamano, fila, fin)
     if detalle_entra(w, dc, fila, tamano, fin):
         texto = fila.detalle
     else:
         texto = wx.Control.Ellipsize(
             fila.detalle, dc, wx.ELLIPSIZE_END, ancho)
-    dc.DrawLabel(texto, wx.Rect(w.FromDIP(14), y, ancho, linea),
+    dc.DrawLabel(texto, wx.Rect(_arranque(w, fila), y, ancho, linea),
                  wx.ALIGN_CENTER_VERTICAL)
 
 
@@ -359,7 +366,7 @@ def pintar(w, dc, gc, tamano, rect, elegida, fila, indice=None) -> None:
         fin = boton.limite_texto(w, rect, tamano)
     else:
         fin = _derecha(w, dc, fila, y, linea, tamano, _color_hora(fila))
-    _primera(w, dc, gc, fila, w.FromDIP(14), fin, y, linea, tinta, indice)
+    _primera(w, dc, gc, fila, _arranque(w, fila), fin, y, linea, tinta, indice)
     if y_detalle is not None:
         _detalle(w, dc, fila, y_detalle, linea, tamano,
                  fin if con_boton else None)
