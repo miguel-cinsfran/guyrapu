@@ -21,7 +21,8 @@ _FIJOS = (
 
 def anchos_barra_estado(medir):
     """Lista de 4 anchos para SetStatusWidths; medir(texto) da píxeles."""
-    anchos = [-4, -5, 0, 0]
+    # El título del directo ya se ve arriba, así que la voz lleva más lugar.
+    anchos = [-2, -3, 0, 0]
     for indice, muestra in _FIJOS:
         anchos[indice] = medir(muestra) + _MARGEN
     return anchos

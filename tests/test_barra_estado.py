@@ -21,6 +21,10 @@ class TestAnchosBarraEstado(unittest.TestCase):
         self.assertLess(anchos[0], 0)
         self.assertLess(anchos[1], 0)
 
+    def test_la_voz_tiene_una_vez_y_media_el_lugar_del_estado(self):
+        estado, voz, *_ = anchos_barra_estado(medir)
+        self.assertGreaterEqual(voz / estado, 1.5)
+
     def test_fijos_miden_la_muestra_mas_el_margen(self):
         anchos = anchos_barra_estado(medir)
         muestras = {2: "Cola: 9999, leídos: 99999",
