@@ -6,11 +6,11 @@
   "png": "109_nombre_perfil_base.png",
   "tamano": [
     456,
-    331
+    347
   ],
   "cliente": [
     440,
-    292
+    308
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        331
+        347
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        292
+        308
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Nombre:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         62,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Nombre",
       "etiqueta": "",
       "rect": [
-        26,
-        51,
-        388,
+        34,
+        59,
+        372,
         22
       ],
       "visible": true,
@@ -140,9 +140,9 @@
       "nombre": "Orientación",
       "etiqueta": "Orientación",
       "rect": [
-        32,
-        146,
-        376,
+        40,
+        154,
+        360,
         68
       ],
       "visible": true,
@@ -168,8 +168,8 @@
       "nombre": "radioButton",
       "etiqueta": "Horizontal",
       "rect": [
-        32,
-        146,
+        40,
+        154,
         112,
         30
       ],
@@ -196,8 +196,8 @@
       "nombre": "radioButton",
       "etiqueta": "Vertical",
       "rect": [
-        32,
-        184,
+        40,
+        192,
         93,
         30
       ],
@@ -224,9 +224,9 @@
       "nombre": "Orientación",
       "etiqueta": "Orientación",
       "rect": [
-        16,
-        104,
-        408,
+        24,
+        112,
+        392,
         24
       ],
       "visible": true,
@@ -280,8 +280,8 @@
       "nombre": "Crear",
       "etiqueta": "Crear",
       "rect": [
-        224,
-        240,
+        216,
+        248,
         96,
         36
       ],
@@ -308,8 +308,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        328,
-        240,
+        320,
+        248,
         96,
         36
       ],

@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Participación:",
       "rect": [
-        8,
-        8,
+        24,
+        24,
         95,
         24
       ],
@@ -112,10 +112,10 @@
       "nombre": "Participación",
       "etiqueta": "",
       "rect": [
-        12,
-        40,
-        480,
-        241
+        28,
+        56,
+        448,
+        209
       ],
       "visible": true,
       "habilitado": true,
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Ordenar por:",
       "rect": [
-        8,
-        299,
+        24,
+        283,
         90,
         24
       ],
@@ -168,8 +168,8 @@
       "nombre": "Ordenar por",
       "etiqueta": "",
       "rect": [
-        106,
-        293,
+        122,
+        277,
         120,
         36
       ],
@@ -196,8 +196,8 @@
       "nombre": "Guardar",
       "etiqueta": "Guardar…",
       "rect": [
-        84,
-        337,
+        68,
+        321,
         96,
         36
       ],
@@ -224,8 +224,8 @@
       "nombre": "Abrir carpeta de resúmenes",
       "etiqueta": "Abrir carpeta de resúmenes",
       "rect": [
-        188,
-        337,
+        172,
+        321,
         225,
         36
       ],
@@ -252,8 +252,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        421,
-        337,
+        405,
+        321,
         75,
         36
       ],

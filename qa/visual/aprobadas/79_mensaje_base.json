@@ -5,12 +5,12 @@
   "pagina": null,
   "png": "79_mensaje_base.png",
   "tamano": [
-    514,
-    648
+    530,
+    661
   ],
   "cliente": [
-    498,
-    609
+    514,
+    622
   ],
   "tamano_minimo": [
     440,
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        514,
-        648
+        530,
+        661
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        498,
-        609
+        514,
+        622
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Nombre:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         62,
         24
       ],
@@ -112,8 +112,8 @@
       "nombre": "Nombre del mensaje",
       "etiqueta": "",
       "rect": [
-        26,
-        51,
+        34,
+        59,
         446,
         22
       ],
@@ -140,8 +140,8 @@
       "nombre": "Contenido",
       "etiqueta": "Contenido",
       "rect": [
-        16,
-        100,
+        24,
+        108,
         466,
         24
       ],
@@ -168,8 +168,8 @@
       "nombre": "staticText",
       "etiqueta": "Texto:",
       "rect": [
-        16,
-        128,
+        24,
+        136,
         44,
         24
       ],
@@ -196,8 +196,8 @@
       "nombre": "Texto",
       "etiqueta": "",
       "rect": [
-        26,
-        163,
+        34,
+        171,
         446,
         22
       ],
@@ -224,8 +224,8 @@
       "nombre": "staticText",
       "etiqueta": "Mostrar en:",
       "rect": [
-        16,
-        204,
+        24,
+        212,
         225,
         24
       ],
@@ -252,8 +252,8 @@
       "nombre": "Mostrar en",
       "etiqueta": "",
       "rect": [
-        16,
-        232,
+        24,
+        240,
         225,
         36
       ],
@@ -280,8 +280,8 @@
       "nombre": "staticText",
       "etiqueta": "Medio:",
       "rect": [
-        257,
-        204,
+        265,
+        212,
         225,
         24
       ],
@@ -308,8 +308,8 @@
       "nombre": "Medio",
       "etiqueta": "",
       "rect": [
-        257,
-        232,
+        265,
+        240,
         225,
         36
       ],
@@ -336,8 +336,8 @@
       "nombre": "staticText",
       "etiqueta": "Segundos en pantalla:",
       "rect": [
-        16,
-        280,
+        24,
+        288,
         225,
         24
       ],
@@ -364,10 +364,10 @@
       "nombre": "Segundos en pantalla",
       "etiqueta": "",
       "rect": [
-        26,
-        311,
+        34,
+        319,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -392,8 +392,8 @@
       "nombre": "staticText",
       "etiqueta": "Estilo:",
       "rect": [
-        257,
-        280,
+        265,
+        288,
         225,
         24
       ],
@@ -420,8 +420,8 @@
       "nombre": "Estilo",
       "etiqueta": "",
       "rect": [
-        257,
-        308,
+        265,
+        316,
         225,
         36
       ],
@@ -448,8 +448,8 @@
       "nombre": "staticText",
       "etiqueta": "Intervalo mínimo, en minutos:",
       "rect": [
-        16,
-        357,
+        24,
+        364,
         225,
         24
       ],
@@ -476,10 +476,10 @@
       "nombre": "Intervalo mínimo, en minutos",
       "etiqueta": "",
       "rect": [
-        26,
-        388,
+        34,
+        395,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -504,8 +504,8 @@
       "nombre": "staticText",
       "etiqueta": "Intervalo máximo, en minutos:",
       "rect": [
-        257,
-        357,
+        265,
+        364,
         225,
         24
       ],
@@ -532,10 +532,10 @@
       "nombre": "Intervalo máximo, en minutos",
       "etiqueta": "",
       "rect": [
-        267,
-        388,
+        275,
+        395,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -560,8 +560,8 @@
       "nombre": "staticText",
       "etiqueta": "Mensajes del chat entre uno y otro:",
       "rect": [
-        16,
-        434,
+        24,
+        440,
         249,
         24
       ],
@@ -588,10 +588,10 @@
       "nombre": "Mensajes del chat entre uno y otro",
       "etiqueta": "",
       "rect": [
-        26,
-        465,
+        34,
+        471,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -616,8 +616,8 @@
       "nombre": "Activo",
       "etiqueta": "Activo",
       "rect": [
-        16,
-        511,
+        24,
+        516,
         466,
         30
       ],
@@ -644,8 +644,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        282,
-        557,
+        290,
+        562,
         96,
         36
       ],
@@ -672,8 +672,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        386,
-        557,
+        394,
+        562,
         96,
         36
       ],

@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "88_ajustes_perfil_base.png",
   "tamano": [
-    670,
-    728
+    686,
+    720
   ],
   "cliente": [
-    654,
-    689
+    670,
+    681
   ],
   "tamano_minimo": [
-    441,
+    457,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        670,
-        728
+        686,
+        720
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        654,
-        689
+        670,
+        681
       ],
       "visible": true,
       "habilitado": true,
@@ -84,10 +84,10 @@
       "nombre": "panel",
       "etiqueta": "panel",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         622,
-        605
+        581
       ],
       "visible": true,
       "habilitado": true,
@@ -112,8 +112,8 @@
       "nombre": "Vídeo",
       "etiqueta": "Vídeo",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         605,
         24
       ],
@@ -140,8 +140,8 @@
       "nombre": "Orientación",
       "etiqueta": "Orientación",
       "rect": [
-        32,
-        90,
+        40,
+        98,
         573,
         68
       ],
@@ -168,8 +168,8 @@
       "nombre": "radioButton",
       "etiqueta": "Horizontal",
       "rect": [
-        32,
-        90,
+        40,
+        98,
         112,
         30
       ],
@@ -196,8 +196,8 @@
       "nombre": "radioButton",
       "etiqueta": "Vertical",
       "rect": [
-        32,
-        128,
+        40,
+        136,
         93,
         30
       ],
@@ -224,8 +224,8 @@
       "nombre": "Orientación",
       "etiqueta": "Orientación",
       "rect": [
-        16,
-        48,
+        24,
+        56,
         605,
         24
       ],
@@ -252,8 +252,8 @@
       "nombre": "staticText",
       "etiqueta": "Lienzo:",
       "rect": [
-        32,
-        196,
+        40,
+        204,
         300,
         23
       ],
@@ -280,8 +280,8 @@
       "nombre": "Lienzo",
       "etiqueta": "",
       "rect": [
-        348,
-        190,
+        356,
+        198,
         257,
         36
       ],
@@ -308,8 +308,8 @@
       "nombre": "staticText",
       "etiqueta": "Salida:",
       "rect": [
-        32,
-        252,
+        40,
+        260,
         300,
         23
       ],
@@ -336,8 +336,8 @@
       "nombre": "Salida",
       "etiqueta": "",
       "rect": [
-        348,
-        246,
+        356,
+        254,
         257,
         36
       ],
@@ -364,8 +364,8 @@
       "nombre": "staticText",
       "etiqueta": "Fotogramas por segundo:",
       "rect": [
-        32,
-        308,
+        40,
+        316,
         300,
         23
       ],
@@ -392,8 +392,8 @@
       "nombre": "Fotogramas por segundo",
       "etiqueta": "",
       "rect": [
-        348,
-        302,
+        356,
+        310,
         257,
         36
       ],
@@ -420,8 +420,8 @@
       "nombre": "staticText",
       "etiqueta": "Codificador:",
       "rect": [
-        32,
-        364,
+        40,
+        372,
         300,
         23
       ],
@@ -448,8 +448,8 @@
       "nombre": "Codificador",
       "etiqueta": "",
       "rect": [
-        348,
-        358,
+        356,
+        366,
         257,
         36
       ],
@@ -476,8 +476,8 @@
       "nombre": "staticText",
       "etiqueta": "Tasa de bits de vídeo (kbps):",
       "rect": [
-        32,
-        421,
+        40,
+        428,
         300,
         23
       ],
@@ -504,10 +504,10 @@
       "nombre": "Tasa de bits de vídeo (kbps)",
       "etiqueta": "",
       "rect": [
-        358,
-        417,
+        366,
+        425,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -532,8 +532,8 @@
       "nombre": "staticText",
       "etiqueta": "Preset:",
       "rect": [
-        32,
-        477,
+        40,
+        484,
         300,
         23
       ],
@@ -560,8 +560,8 @@
       "nombre": "Preset",
       "etiqueta": "",
       "rect": [
-        348,
-        471,
+        356,
+        478,
         257,
         36
       ],
@@ -588,8 +588,8 @@
       "nombre": "Transmisión",
       "etiqueta": "Transmisión",
       "rect": [
-        16,
-        541,
+        24,
+        548,
         605,
         24
       ],
@@ -616,8 +616,8 @@
       "nombre": "staticText",
       "etiqueta": "Servidor:",
       "rect": [
-        32,
-        589,
+        40,
+        596,
         300,
         23
       ],
@@ -644,8 +644,8 @@
       "nombre": "Servidor",
       "etiqueta": "",
       "rect": [
-        358,
-        590,
+        366,
+        597,
         237,
         22
       ],
@@ -672,8 +672,8 @@
       "nombre": "staticText",
       "etiqueta": "Clave:",
       "rect": [
-        32,
-        645,
+        40,
+        652,
         300,
         23
       ],
@@ -700,8 +700,8 @@
       "nombre": "Clave",
       "etiqueta": "",
       "rect": [
-        358,
-        646,
+        366,
+        653,
         237,
         22
       ],
@@ -728,8 +728,8 @@
       "nombre": "Tasa de bits dinámica",
       "etiqueta": "Tasa de bits dinámica",
       "rect": [
-        32,
-        698,
+        40,
+        705,
         573,
         30
       ],
@@ -756,8 +756,8 @@
       "nombre": "Reconectar",
       "etiqueta": "Reconectar",
       "rect": [
-        32,
-        738,
+        40,
+        745,
         573,
         30
       ],
@@ -784,8 +784,8 @@
       "nombre": "staticText",
       "etiqueta": "Espera de reconexión:",
       "rect": [
-        32,
-        798,
+        40,
+        804,
         300,
         23
       ],
@@ -812,10 +812,10 @@
       "nombre": "Espera de reconexión",
       "etiqueta": "",
       "rect": [
-        358,
-        794,
+        366,
+        801,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -840,8 +840,8 @@
       "nombre": "staticText",
       "etiqueta": "Reintentos:",
       "rect": [
-        32,
-        855,
+        40,
+        860,
         300,
         23
       ],
@@ -868,10 +868,10 @@
       "nombre": "Reintentos",
       "etiqueta": "",
       "rect": [
-        358,
-        851,
+        366,
+        857,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -896,8 +896,8 @@
       "nombre": "Grabación",
       "etiqueta": "Grabación",
       "rect": [
-        16,
-        919,
+        24,
+        924,
         605,
         24
       ],
@@ -924,8 +924,8 @@
       "nombre": "staticText",
       "etiqueta": "Carpeta:",
       "rect": [
-        32,
-        967,
+        40,
+        972,
         300,
         23
       ],
@@ -952,8 +952,8 @@
       "nombre": "Carpeta",
       "etiqueta": "",
       "rect": [
-        358,
-        968,
+        366,
+        973,
         237,
         22
       ],
@@ -980,8 +980,8 @@
       "nombre": "staticText",
       "etiqueta": "Formato:",
       "rect": [
-        32,
-        1023,
+        40,
+        1028,
         300,
         23
       ],
@@ -1008,8 +1008,8 @@
       "nombre": "Formato",
       "etiqueta": "",
       "rect": [
-        348,
-        1017,
+        356,
+        1022,
         257,
         36
       ],
@@ -1036,8 +1036,8 @@
       "nombre": "staticText",
       "etiqueta": "Calidad de grabación:",
       "rect": [
-        32,
-        1079,
+        40,
+        1084,
         300,
         23
       ],
@@ -1064,8 +1064,8 @@
       "nombre": "Calidad de grabación",
       "etiqueta": "",
       "rect": [
-        348,
-        1073,
+        356,
+        1078,
         257,
         36
       ],
@@ -1092,8 +1092,8 @@
       "nombre": "Búfer de clips",
       "etiqueta": "Búfer de clips",
       "rect": [
-        32,
-        1132,
+        40,
+        1137,
         573,
         30
       ],
@@ -1120,8 +1120,8 @@
       "nombre": "staticText",
       "etiqueta": "Tiempo del búfer:",
       "rect": [
-        32,
-        1192,
+        40,
+        1196,
         300,
         23
       ],
@@ -1148,10 +1148,10 @@
       "nombre": "Tiempo del búfer",
       "etiqueta": "",
       "rect": [
-        358,
-        1188,
+        366,
+        1193,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -1176,8 +1176,8 @@
       "nombre": "Audio",
       "etiqueta": "Audio",
       "rect": [
-        16,
-        1256,
+        24,
+        1260,
         605,
         24
       ],
@@ -1204,8 +1204,8 @@
       "nombre": "staticText",
       "etiqueta": "Tasa de bits de audio:",
       "rect": [
-        32,
-        1304,
+        40,
+        1308,
         300,
         23
       ],
@@ -1232,8 +1232,8 @@
       "nombre": "Tasa de bits de audio",
       "etiqueta": "",
       "rect": [
-        348,
-        1298,
+        356,
+        1302,
         257,
         36
       ],
@@ -1260,8 +1260,8 @@
       "nombre": "staticText",
       "etiqueta": "Muestreo (Hz):",
       "rect": [
-        32,
-        1360,
+        40,
+        1364,
         300,
         23
       ],
@@ -1288,8 +1288,8 @@
       "nombre": "Muestreo (Hz)",
       "etiqueta": "",
       "rect": [
-        348,
-        1354,
+        356,
+        1358,
         257,
         36
       ],
@@ -1316,8 +1316,8 @@
       "nombre": "staticText",
       "etiqueta": "Canales:",
       "rect": [
-        32,
-        1416,
+        40,
+        1420,
         300,
         23
       ],
@@ -1344,8 +1344,8 @@
       "nombre": "Canales",
       "etiqueta": "",
       "rect": [
-        348,
-        1410,
+        356,
+        1414,
         257,
         36
       ],
@@ -1372,8 +1372,8 @@
       "nombre": "staticText",
       "etiqueta": "Dispositivo de escucha del monitoreo:",
       "rect": [
-        32,
-        1472,
+        40,
+        1476,
         300,
         23
       ],
@@ -1400,8 +1400,8 @@
       "nombre": "Dispositivo de escucha del monitoreo",
       "etiqueta": "",
       "rect": [
-        348,
-        1466,
+        356,
+        1470,
         257,
         36
       ],
@@ -1428,8 +1428,8 @@
       "nombre": "Guardar y cerrar",
       "etiqueta": "Guardar y cerrar",
       "rect": [
-        328,
-        637,
+        336,
+        621,
         151,
         36
       ],
@@ -1456,8 +1456,8 @@
       "nombre": "Cancelar y volver",
       "etiqueta": "Cancelar y volver",
       "rect": [
-        487,
-        637,
+        495,
+        621,
         151,
         36
       ],

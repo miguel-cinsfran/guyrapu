@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "102_diseno_escena_base.png",
   "tamano": [
-    648,
-    567
+    664,
+    583
   ],
   "cliente": [
-    632,
-    528
+    648,
+    544
   ],
   "tamano_minimo": [
-    496,
+    512,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        648,
-        567
+        664,
+        583
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        632,
-        528
+        648,
+        544
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "Diseño",
       "etiqueta": "",
       "rect": [
-        16,
-        44,
+        24,
+        52,
         600,
         36
       ],
@@ -112,8 +112,8 @@
       "nombre": "staticText",
       "etiqueta": "Diseño:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         54,
         24
       ],
@@ -168,8 +168,8 @@
       "nombre": "staticText",
       "etiqueta": "Fuente principal:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         119,
         24
       ],
@@ -196,8 +196,8 @@
       "nombre": "Fuente principal",
       "etiqueta": "",
       "rect": [
-        16,
-        120,
+        24,
+        128,
         600,
         36
       ],
@@ -224,8 +224,8 @@
       "nombre": "staticText",
       "etiqueta": "Ajuste de la fuente principal:",
       "rect": [
-        16,
-        168,
+        24,
+        176,
         202,
         24
       ],
@@ -252,8 +252,8 @@
       "nombre": "Ajuste de la fuente principal",
       "etiqueta": "",
       "rect": [
-        16,
-        196,
+        24,
+        204,
         600,
         36
       ],
@@ -616,8 +616,8 @@
       "nombre": "staticText",
       "etiqueta": "Fondo:",
       "rect": [
-        16,
-        244,
+        24,
+        252,
         49,
         24
       ],
@@ -644,8 +644,8 @@
       "nombre": "Fondo",
       "etiqueta": "",
       "rect": [
-        16,
-        272,
+        24,
+        280,
         600,
         36
       ],
@@ -672,8 +672,8 @@
       "nombre": "staticText",
       "etiqueta": "Ajuste del fondo:",
       "rect": [
-        16,
-        320,
+        24,
+        328,
         120,
         24
       ],
@@ -700,8 +700,8 @@
       "nombre": "Ajuste del fondo",
       "etiqueta": "",
       "rect": [
-        16,
-        348,
+        24,
+        356,
         600,
         36
       ],
@@ -896,8 +896,8 @@
       "nombre": "staticText",
       "etiqueta": "Chat:",
       "rect": [
-        16,
-        396,
+        24,
+        404,
         36,
         24
       ],
@@ -924,8 +924,8 @@
       "nombre": "Chat",
       "etiqueta": "",
       "rect": [
-        16,
-        424,
+        24,
+        432,
         600,
         36
       ],
@@ -1008,8 +1008,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        328,
-        476,
+        336,
+        484,
         140,
         36
       ],
@@ -1036,8 +1036,8 @@
       "nombre": "Guardar como…",
       "etiqueta": "Guardar como…",
       "rect": [
-        164,
-        476,
+        172,
+        484,
         140,
         36
       ],
@@ -1064,8 +1064,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        16,
-        476,
+        24,
+        484,
         140,
         36
       ],
@@ -1092,8 +1092,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        476,
-        476,
+        484,
+        484,
         140,
         36
       ],

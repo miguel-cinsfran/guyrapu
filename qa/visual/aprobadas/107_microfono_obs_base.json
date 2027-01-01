@@ -6,11 +6,11 @@
   "png": "107_microfono_obs_base.png",
   "tamano": [
     456,
-    263
+    279
   ],
   "cliente": [
     440,
-    224
+    240
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        263
+        279
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        224
+        240
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Fuente de OBS:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         110,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Fuente de OBS",
       "etiqueta": "",
       "rect": [
-        16,
-        44,
-        408,
+        24,
+        52,
+        392,
         36
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Dispositivo:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         82,
         24
       ],
@@ -168,9 +168,9 @@
       "nombre": "Dispositivo",
       "etiqueta": "",
       "rect": [
-        16,
-        120,
-        408,
+        24,
+        128,
+        392,
         36
       ],
       "visible": true,
@@ -196,8 +196,8 @@
       "nombre": "Aplicar",
       "etiqueta": "Aplicar",
       "rect": [
-        224,
-        172,
+        216,
+        180,
         96,
         36
       ],
@@ -224,8 +224,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        328,
-        172,
+        320,
+        180,
         96,
         36
       ],

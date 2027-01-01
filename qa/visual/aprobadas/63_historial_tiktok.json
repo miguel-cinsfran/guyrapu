@@ -84,9 +84,9 @@
       "nombre": "NotaHistorial",
       "etiqueta": "Un directo de YouTube terminado no se vuelve a abrir. Uno de TikTok, solo si la cuenta está en\ndirecto.",
       "rect": [
-        10,
-        10,
-        668,
+        24,
+        24,
+        696,
         47
       ],
       "visible": true,
@@ -112,10 +112,10 @@
       "nombre": "PestanasHistorial",
       "etiqueta": "",
       "rect": [
-        10,
-        77,
-        724,
-        358
+        20,
+        91,
+        704,
+        330
       ],
       "visible": true,
       "habilitado": true,
@@ -140,10 +140,10 @@
       "nombre": "PagHistorial_youtube",
       "etiqueta": "PagHistorial_youtube",
       "rect": [
-        14,
-        123,
-        716,
-        308
+        24,
+        137,
+        696,
+        280
       ],
       "visible": false,
       "habilitado": true,
@@ -168,10 +168,10 @@
       "nombre": "Historial de YouTube",
       "etiqueta": "",
       "rect": [
-        26,
-        135,
-        692,
-        284
+        28,
+        149,
+        688,
+        256
       ],
       "visible": false,
       "habilitado": true,
@@ -196,10 +196,10 @@
       "nombre": "PagHistorial_tiktok",
       "etiqueta": "PagHistorial_tiktok",
       "rect": [
-        14,
-        123,
-        716,
-        308
+        24,
+        137,
+        696,
+        280
       ],
       "visible": true,
       "habilitado": true,
@@ -224,10 +224,10 @@
       "nombre": "Historial de TikTok",
       "etiqueta": "",
       "rect": [
-        26,
-        135,
-        692,
-        284
+        28,
+        149,
+        688,
+        256
       ],
       "visible": true,
       "habilitado": true,
@@ -252,8 +252,8 @@
       "nombre": "ConectarHistorial",
       "etiqueta": "Conectar",
       "rect": [
-        559,
-        455,
+        545,
+        441,
         92,
         36
       ],
@@ -280,8 +280,8 @@
       "nombre": "QuitarHistorial",
       "etiqueta": "Eliminar",
       "rect": [
-        10,
-        455,
+        24,
+        441,
         88,
         36
       ],
@@ -308,8 +308,8 @@
       "nombre": "CerrarHistorial",
       "etiqueta": "Cerrar",
       "rect": [
-        659,
-        455,
+        645,
+        441,
         75,
         36
       ],

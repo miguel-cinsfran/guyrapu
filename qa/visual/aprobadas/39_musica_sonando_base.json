@@ -84,10 +84,10 @@
       "nombre": "Colecciones",
       "etiqueta": "",
       "rect": [
-        16,
+        28,
         48,
         212,
-        278
+        269
       ],
       "visible": true,
       "habilitado": true,
@@ -112,9 +112,9 @@
       "nombre": "Buscar en la música",
       "etiqueta": "",
       "rect": [
-        311,
+        323,
         19,
-        455,
+        431,
         22
       ],
       "visible": true,
@@ -140,7 +140,7 @@
       "nombre": "Mostrar filtros",
       "etiqueta": "Mostrar filtros",
       "rect": [
-        792,
+        780,
         15,
         140,
         30
@@ -280,10 +280,10 @@
       "nombre": "Canciones",
       "etiqueta": "",
       "rect": [
-        244,
+        256,
         92,
-        684,
-        234
+        660,
+        225
       ],
       "visible": true,
       "habilitado": true,
@@ -308,8 +308,8 @@
       "nombre": "Ocultar cola",
       "etiqueta": "Ocultar cola",
       "rect": [
-        12,
-        342,
+        24,
+        333,
         115,
         36
       ],
@@ -336,10 +336,10 @@
       "nombre": "Cola de reproducción",
       "etiqueta": "",
       "rect": [
-        16,
-        394,
-        912,
-        115
+        28,
+        385,
+        888,
+        112
       ],
       "visible": true,
       "habilitado": true,
@@ -420,7 +420,7 @@
       "nombre": "Abrir enlace",
       "etiqueta": "Abrir enlace…",
       "rect": [
-        12,
+        24,
         525,
         126,
         36
@@ -448,7 +448,7 @@
       "nombre": "Nueva lista",
       "etiqueta": "Nueva lista…",
       "rect": [
-        146,
+        158,
         525,
         120,
         36
@@ -476,7 +476,7 @@
       "nombre": "Más acciones",
       "etiqueta": "Más acciones",
       "rect": [
-        274,
+        286,
         525,
         140,
         36
@@ -504,7 +504,7 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        857,
+        845,
         525,
         75,
         36
@@ -812,7 +812,7 @@
       "nombre": "staticText",
       "etiqueta": "Colecciones:",
       "rect": [
-        12,
+        24,
         12,
         91,
         24
@@ -840,7 +840,7 @@
       "nombre": "staticText",
       "etiqueta": "Buscar:",
       "rect": [
-        240,
+        252,
         18,
         53,
         24
@@ -868,7 +868,7 @@
       "nombre": "staticText",
       "etiqueta": "Canciones:",
       "rect": [
-        240,
+        252,
         56,
         78,
         24

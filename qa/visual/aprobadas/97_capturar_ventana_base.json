@@ -6,11 +6,11 @@
   "png": "97_capturar_ventana_base.png",
   "tamano": [
     456,
-    187
+    203
   ],
   "cliente": [
     440,
-    148
+    164
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        187
+        203
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        148
+        164
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Ventana:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         61,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Ventana",
       "etiqueta": "",
       "rect": [
-        16,
-        44,
-        408,
+        24,
+        52,
+        392,
         36
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        224,
-        96,
+        216,
+        104,
         96,
         36
       ],
@@ -168,8 +168,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        328,
-        96,
+        320,
+        104,
         96,
         36
       ],

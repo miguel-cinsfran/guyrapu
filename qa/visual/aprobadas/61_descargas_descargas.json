@@ -114,7 +114,7 @@
       "rect": [
         80,
         12,
-        824,
+        820,
         28
       ],
       "visible": true,
@@ -142,7 +142,7 @@
       "rect": [
         80,
         44,
-        824,
+        820,
         21
       ],
       "visible": true,
@@ -168,10 +168,10 @@
       "nombre": "PestanasDescargas",
       "etiqueta": "",
       "rect": [
-        12,
+        20,
         89,
-        900,
-        508
+        884,
+        500
       ],
       "visible": true,
       "habilitado": true,
@@ -196,10 +196,10 @@
       "nombre": "panel",
       "etiqueta": "panel",
       "rect": [
-        16,
+        24,
         135,
-        892,
-        458
+        876,
+        450
       ],
       "visible": false,
       "habilitado": true,
@@ -364,7 +364,7 @@
       "nombre": "staticText",
       "etiqueta": "Tipo:",
       "rect": [
-        16,
+        24,
         135,
         35,
         24
@@ -392,7 +392,7 @@
       "nombre": "Tipo",
       "etiqueta": "",
       "rect": [
-        16,
+        24,
         135,
         108,
         36
@@ -420,7 +420,7 @@
       "nombre": "staticText",
       "etiqueta": "Duración:",
       "rect": [
-        16,
+        24,
         135,
         68,
         24
@@ -448,7 +448,7 @@
       "nombre": "Duración",
       "etiqueta": "",
       "rect": [
-        16,
+        24,
         135,
         108,
         36
@@ -476,7 +476,7 @@
       "nombre": "staticText",
       "etiqueta": "Fecha:",
       "rect": [
-        16,
+        24,
         135,
         47,
         24
@@ -504,7 +504,7 @@
       "nombre": "Fecha",
       "etiqueta": "",
       "rect": [
-        16,
+        24,
         135,
         108,
         36
@@ -532,7 +532,7 @@
       "nombre": "staticText",
       "etiqueta": "Orden:",
       "rect": [
-        16,
+        24,
         135,
         48,
         24
@@ -560,7 +560,7 @@
       "nombre": "Orden",
       "etiqueta": "",
       "rect": [
-        16,
+        24,
         135,
         108,
         36
@@ -619,7 +619,7 @@
         28,
         191,
         868,
-        338
+        330
       ],
       "visible": false,
       "habilitado": true,
@@ -644,7 +644,7 @@
       "nombre": "staticText",
       "etiqueta": "Detalles:",
       "rect": [
-        16,
+        24,
         135,
         62,
         24
@@ -672,7 +672,7 @@
       "nombre": "Detalles",
       "etiqueta": "",
       "rect": [
-        16,
+        24,
         135,
         127,
         38
@@ -700,7 +700,7 @@
       "nombre": "VolverResultados",
       "etiqueta": "Volver a los resultados",
       "rect": [
-        16,
+        24,
         135,
         138,
         23
@@ -728,7 +728,7 @@
       "nombre": "AgregarListaEntera",
       "etiqueta": "Agregar lista entera",
       "rect": [
-        16,
+        24,
         135,
         123,
         23
@@ -757,7 +757,7 @@
       "etiqueta": "Formato:",
       "rect": [
         24,
-        555,
+        547,
         64,
         24
       ],
@@ -785,7 +785,7 @@
       "etiqueta": "",
       "rect": [
         96,
-        549,
+        541,
         246,
         36
       ],
@@ -813,7 +813,7 @@
       "etiqueta": "Calidad:",
       "rect": [
         358,
-        555,
+        547,
         56,
         24
       ],
@@ -841,7 +841,7 @@
       "etiqueta": "",
       "rect": [
         422,
-        549,
+        541,
         246,
         36
       ],
@@ -869,7 +869,7 @@
       "etiqueta": "Descargar",
       "rect": [
         676,
-        549,
+        541,
         98,
         36
       ],
@@ -897,7 +897,7 @@
       "etiqueta": "Mostrar más (todavía no hay resultados)",
       "rect": [
         782,
-        549,
+        541,
         118,
         36
       ],
@@ -924,10 +924,10 @@
       "nombre": "panel",
       "etiqueta": "panel",
       "rect": [
-        16,
+        24,
         135,
-        892,
-        458
+        876,
+        450
       ],
       "visible": true,
       "habilitado": true,
@@ -1011,7 +1011,7 @@
         28,
         199,
         868,
-        330
+        322
       ],
       "visible": true,
       "habilitado": true,
@@ -1037,7 +1037,7 @@
       "etiqueta": "Cancelar descarga",
       "rect": [
         24,
-        549,
+        541,
         158,
         36
       ],
@@ -1065,7 +1065,7 @@
       "etiqueta": "Vaciar lista",
       "rect": [
         190,
-        549,
+        541,
         109,
         36
       ],
@@ -1093,7 +1093,7 @@
       "etiqueta": "Cerrar",
       "rect": [
         825,
-        609,
+        601,
         75,
         36
       ],

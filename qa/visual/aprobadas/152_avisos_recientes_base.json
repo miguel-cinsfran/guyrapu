@@ -84,10 +84,10 @@
       "nombre": "Avisos recientes",
       "etiqueta": "",
       "rect": [
-        20,
-        20,
-        584,
-        218
+        28,
+        28,
+        568,
+        202
       ],
       "visible": true,
       "habilitado": true,
@@ -112,8 +112,8 @@
       "nombre": "staticText",
       "etiqueta": "Texto completo:",
       "rect": [
-        16,
-        254,
+        24,
+        246,
         115,
         24
       ],
@@ -140,9 +140,9 @@
       "nombre": "Texto completo",
       "etiqueta": "",
       "rect": [
-        26,
-        289,
-        572,
+        34,
+        281,
+        556,
         77
       ],
       "visible": true,
@@ -168,8 +168,8 @@
       "nombre": "Copiar",
       "etiqueta": "Copiar",
       "rect": [
-        408,
-        389,
+        400,
+        381,
         96,
         36
       ],
@@ -196,8 +196,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        512,
-        389,
+        504,
+        381,
         96,
         36
       ],

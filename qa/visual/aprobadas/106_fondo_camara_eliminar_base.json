@@ -6,11 +6,11 @@
   "png": "106_fondo_camara_eliminar_base.png",
   "tamano": [
     440,
-    387
+    403
   ],
   "cliente": [
     424,
-    348
+    364
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         440,
-        387
+        403
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         424,
-        348
+        364
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Fondo:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         49,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Fondo",
       "etiqueta": "",
       "rect": [
-        16,
-        44,
-        392,
+        24,
+        52,
+        376,
         36
       ],
       "visible": true,
@@ -310,7 +310,7 @@
       "rect": [
         0,
         0,
-        79,
+        78,
         23
       ],
       "visible": false,
@@ -336,8 +336,8 @@
       "nombre": "staticText",
       "etiqueta": "Forma de eliminar el fondo:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         196,
         24
       ],
@@ -364,9 +364,9 @@
       "nombre": "Forma de eliminar el fondo",
       "etiqueta": "",
       "rect": [
-        16,
-        120,
-        392,
+        24,
+        128,
+        376,
         36
       ],
       "visible": true,
@@ -392,8 +392,8 @@
       "nombre": "Instalar complemento de IA…",
       "etiqueta": "Instalar complemento de IA…",
       "rect": [
-        16,
-        168,
+        24,
+        176,
         240,
         36
       ],
@@ -420,8 +420,8 @@
       "nombre": "staticText",
       "etiqueta": "Comprobación:",
       "rect": [
-        16,
-        216,
+        24,
+        224,
         108,
         24
       ],
@@ -448,9 +448,9 @@
       "nombre": "Comprobación",
       "etiqueta": "",
       "rect": [
-        26,
-        251,
-        372,
+        34,
+        259,
+        356,
         22
       ],
       "visible": true,
@@ -476,8 +476,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        208,
-        296,
+        200,
+        304,
         96,
         36
       ],
@@ -504,8 +504,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        312,
-        296,
+        304,
+        304,
         96,
         36
       ],

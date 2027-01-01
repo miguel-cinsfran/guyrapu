@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "92_prueba_equipo_base.png",
   "tamano": [
-    580,
-    275
+    596,
+    291
   ],
   "cliente": [
-    564,
-    236
+    580,
+    252
   ],
   "tamano_minimo": [
-    564,
+    580,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        580,
-        275
+        596,
+        291
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        564,
-        236
+        580,
+        252
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "Detalle de la prueba",
       "etiqueta": "",
       "rect": [
-        26,
-        23,
+        34,
+        31,
         512,
         96
       ],
@@ -112,8 +112,8 @@
       "nombre": "Incluir el lienzo vertical, para transmitir en horizontal y vertical a la vez",
       "etiqueta": "Incluir el lienzo vertical, para transmitir en horizontal y vertical a la vez",
       "rect": [
-        16,
-        138,
+        24,
+        146,
         532,
         30
       ],
@@ -140,8 +140,8 @@
       "nombre": "Iniciar",
       "etiqueta": "Iniciar",
       "rect": [
-        348,
-        184,
+        356,
+        192,
         96,
         36
       ],
@@ -168,8 +168,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        452,
-        184,
+        460,
+        192,
         96,
         36
       ],

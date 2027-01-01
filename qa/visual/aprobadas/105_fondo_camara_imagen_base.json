@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "105_fondo_camara_imagen_base.png",
   "tamano": [
-    940,
-    583
+    956,
+    599
   ],
   "cliente": [
-    924,
-    544
+    940,
+    560
   ],
   "tamano_minimo": [
-    689,
+    705,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        940,
-        583
+        956,
+        599
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        924,
-        544
+        940,
+        560
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Fondo:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         49,
         24
       ],
@@ -112,8 +112,8 @@
       "nombre": "Fondo",
       "etiqueta": "",
       "rect": [
-        16,
-        44,
+        24,
+        52,
         892,
         36
       ],
@@ -196,8 +196,8 @@
       "nombre": "staticText",
       "etiqueta": "Galería:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         54,
         24
       ],
@@ -224,8 +224,8 @@
       "nombre": "Galería",
       "etiqueta": "",
       "rect": [
-        20,
-        124,
+        28,
+        132,
         884,
         120
       ],
@@ -252,8 +252,8 @@
       "nombre": "staticText",
       "etiqueta": "Archivo:",
       "rect": [
-        16,
-        260,
+        24,
+        268,
         57,
         24
       ],
@@ -280,8 +280,8 @@
       "nombre": "Archivo",
       "etiqueta": "",
       "rect": [
-        26,
-        295,
+        34,
+        303,
         751,
         22
       ],
@@ -308,8 +308,8 @@
       "nombre": "Examinar…",
       "etiqueta": "Examinar…",
       "rect": [
-        803,
-        288,
+        811,
+        296,
         105,
         36
       ],
@@ -336,8 +336,8 @@
       "nombre": "staticText",
       "etiqueta": "Forma de eliminar el fondo:",
       "rect": [
-        16,
-        336,
+        24,
+        344,
         196,
         24
       ],
@@ -364,8 +364,8 @@
       "nombre": "Forma de eliminar el fondo",
       "etiqueta": "",
       "rect": [
-        16,
-        364,
+        24,
+        372,
         892,
         36
       ],
@@ -420,8 +420,8 @@
       "nombre": "staticText",
       "etiqueta": "Comprobación:",
       "rect": [
-        16,
-        412,
+        24,
+        420,
         108,
         24
       ],
@@ -448,8 +448,8 @@
       "nombre": "Comprobación",
       "etiqueta": "",
       "rect": [
-        26,
-        447,
+        34,
+        455,
         872,
         22
       ],
@@ -476,8 +476,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        708,
-        492,
+        716,
+        500,
         96,
         36
       ],
@@ -504,8 +504,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        812,
-        492,
+        820,
+        500,
         96,
         36
       ],

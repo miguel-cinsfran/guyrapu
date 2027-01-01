@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "74_comando_base.png",
   "tamano": [
-    1160,
-    585
+    1176,
+    599
   ],
   "cliente": [
-    1144,
-    546
+    1160,
+    560
   ],
   "tamano_minimo": [
-    840,
+    856,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        1160,
-        585
+        1176,
+        599
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        1144,
-        546
+        1160,
+        560
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "Activación",
       "etiqueta": "Activación",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         540,
         24
       ],
@@ -112,8 +112,8 @@
       "nombre": "staticText",
       "etiqueta": "Palabra:",
       "rect": [
-        16,
-        44,
+        24,
+        52,
         56,
         24
       ],
@@ -140,8 +140,8 @@
       "nombre": "Palabra",
       "etiqueta": "",
       "rect": [
-        26,
-        79,
+        34,
+        87,
         520,
         22
       ],
@@ -168,8 +168,8 @@
       "nombre": "staticText",
       "etiqueta": "Alias:",
       "rect": [
-        16,
-        120,
+        24,
+        128,
         38,
         24
       ],
@@ -196,8 +196,8 @@
       "nombre": "Alias",
       "etiqueta": "",
       "rect": [
-        26,
-        155,
+        34,
+        163,
         520,
         22
       ],
@@ -224,8 +224,8 @@
       "nombre": "staticText",
       "etiqueta": "Ubicación:",
       "rect": [
-        16,
-        196,
+        24,
+        204,
         74,
         24
       ],
@@ -252,8 +252,8 @@
       "nombre": "Ubicación",
       "etiqueta": "",
       "rect": [
-        16,
-        224,
+        24,
+        232,
         540,
         36
       ],
@@ -280,8 +280,8 @@
       "nombre": "staticText",
       "etiqueta": "Atajo:",
       "rect": [
-        16,
-        272,
+        24,
+        280,
         40,
         24
       ],
@@ -308,8 +308,8 @@
       "nombre": "Atajo",
       "etiqueta": "",
       "rect": [
-        16,
-        300,
+        24,
+        308,
         540,
         36
       ],
@@ -336,8 +336,8 @@
       "nombre": "Activado",
       "etiqueta": "Activado",
       "rect": [
-        16,
-        348,
+        24,
+        356,
         266,
         30
       ],
@@ -364,8 +364,8 @@
       "nombre": "Mostrar en la lista de comandos",
       "etiqueta": "Mostrar en la lista de comandos",
       "rect": [
-        290,
-        348,
+        298,
+        356,
         266,
         30
       ],
@@ -392,8 +392,8 @@
       "nombre": "Contenido",
       "etiqueta": "Contenido",
       "rect": [
-        572,
-        16,
+        580,
+        24,
         556,
         24
       ],
@@ -420,8 +420,8 @@
       "nombre": "staticText",
       "etiqueta": "Texto:",
       "rect": [
-        572,
-        44,
+        580,
+        52,
         44,
         24
       ],
@@ -448,8 +448,8 @@
       "nombre": "Texto",
       "etiqueta": "",
       "rect": [
-        582,
-        79,
+        590,
+        87,
         536,
         22
       ],
@@ -476,8 +476,8 @@
       "nombre": "staticText",
       "etiqueta": "Puedes usar {usuario}, {contador} y {texto}.",
       "rect": [
-        572,
-        112,
+        580,
+        120,
         556,
         24
       ],
@@ -504,8 +504,8 @@
       "nombre": "staticText",
       "etiqueta": "Mostrar en:",
       "rect": [
-        572,
-        148,
+        580,
+        156,
         270,
         24
       ],
@@ -532,8 +532,8 @@
       "nombre": "Mostrar en",
       "etiqueta": "",
       "rect": [
-        572,
-        176,
+        580,
+        184,
         270,
         36
       ],
@@ -560,8 +560,8 @@
       "nombre": "staticText",
       "etiqueta": "Medio:",
       "rect": [
-        858,
-        148,
+        866,
+        156,
         270,
         24
       ],
@@ -588,8 +588,8 @@
       "nombre": "Medio",
       "etiqueta": "",
       "rect": [
-        858,
-        176,
+        866,
+        184,
         270,
         36
       ],
@@ -616,8 +616,8 @@
       "nombre": "staticText",
       "etiqueta": "Segundos en pantalla:",
       "rect": [
-        572,
-        224,
+        580,
+        232,
         270,
         24
       ],
@@ -644,10 +644,10 @@
       "nombre": "Segundos en pantalla",
       "etiqueta": "",
       "rect": [
-        582,
-        255,
+        590,
+        263,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -672,8 +672,8 @@
       "nombre": "staticText",
       "etiqueta": "Estilo:",
       "rect": [
-        858,
-        224,
+        866,
+        232,
         270,
         24
       ],
@@ -700,8 +700,8 @@
       "nombre": "Estilo",
       "etiqueta": "",
       "rect": [
-        858,
-        252,
+        866,
+        260,
         270,
         36
       ],
@@ -728,8 +728,8 @@
       "nombre": "Permiso y espera",
       "etiqueta": "Permiso y espera",
       "rect": [
-        572,
-        309,
+        580,
+        316,
         556,
         24
       ],
@@ -756,8 +756,8 @@
       "nombre": "staticText",
       "etiqueta": "Permiso:",
       "rect": [
-        572,
-        337,
+        580,
+        344,
         270,
         24
       ],
@@ -784,8 +784,8 @@
       "nombre": "Permiso",
       "etiqueta": "",
       "rect": [
-        572,
-        365,
+        580,
+        372,
         270,
         36
       ],
@@ -812,8 +812,8 @@
       "nombre": "staticText",
       "etiqueta": "Nombres:",
       "rect": [
-        858,
-        337,
+        866,
+        344,
         270,
         24
       ],
@@ -840,8 +840,8 @@
       "nombre": "Nombres",
       "etiqueta": "",
       "rect": [
-        868,
-        372,
+        876,
+        379,
         250,
         22
       ],
@@ -868,8 +868,8 @@
       "nombre": "staticText",
       "etiqueta": "Espera entre usos (segundos):",
       "rect": [
-        572,
-        413,
+        580,
+        420,
         270,
         24
       ],
@@ -896,10 +896,10 @@
       "nombre": "Espera entre usos (segundos)",
       "etiqueta": "",
       "rect": [
-        582,
-        444,
+        590,
+        451,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -924,8 +924,8 @@
       "nombre": "staticText",
       "etiqueta": "Espera por persona (segundos):",
       "rect": [
-        858,
-        413,
+        866,
+        420,
         270,
         24
       ],
@@ -952,10 +952,10 @@
       "nombre": "Espera por persona (segundos)",
       "etiqueta": "",
       "rect": [
-        868,
-        444,
+        876,
+        451,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -980,8 +980,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        928,
-        494,
+        936,
+        500,
         96,
         36
       ],
@@ -1008,8 +1008,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        1032,
-        494,
+        1040,
+        500,
         96,
         36
       ],

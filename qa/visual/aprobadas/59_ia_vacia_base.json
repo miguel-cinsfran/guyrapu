@@ -56,8 +56,8 @@
       "nombre": "staticText",
       "etiqueta": "Conversación:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         100,
         24
       ],
@@ -84,10 +84,10 @@
       "nombre": "Conversación",
       "etiqueta": "",
       "rect": [
-        20,
-        48,
-        820,
-        368
+        28,
+        56,
+        804,
+        352
       ],
       "visible": true,
       "habilitado": true,
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Mensaje:",
       "rect": [
-        16,
-        432,
+        24,
+        424,
         64,
         24
       ],
@@ -168,9 +168,9 @@
       "nombre": "Mensaje",
       "etiqueta": "",
       "rect": [
-        26,
-        467,
-        680,
+        34,
+        459,
+        664,
         22
       ],
       "visible": true,
@@ -196,8 +196,8 @@
       "nombre": "Enviar",
       "etiqueta": "Enviar",
       "rect": [
-        724,
-        460,
+        716,
+        452,
         120,
         36
       ],
@@ -224,8 +224,8 @@
       "nombre": "Agregar captura",
       "etiqueta": "Agregar captura",
       "rect": [
-        16,
-        508,
+        24,
+        500,
         171,
         36
       ],
@@ -252,8 +252,8 @@
       "nombre": "Copiar respuesta",
       "etiqueta": "Copiar respuesta",
       "rect": [
-        195,
-        508,
+        203,
+        500,
         171,
         36
       ],
@@ -280,8 +280,8 @@
       "nombre": "Nueva conversación",
       "etiqueta": "Nueva conversación",
       "rect": [
-        374,
-        508,
+        382,
+        500,
         171,
         36
       ],
@@ -308,8 +308,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        748,
-        508,
+        740,
+        500,
         96,
         36
       ],

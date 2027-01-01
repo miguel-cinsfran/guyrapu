@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "135_editor_lista_base.png",
   "tamano": [
-    508,
-    643
+    524,
+    659
   ],
   "cliente": [
-    492,
-    604
+    508,
+    620
   ],
   "tamano_minimo": [
-    492,
+    508,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        508,
-        643
+        524,
+        659
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        492,
-        604
+        508,
+        620
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Nombre:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         62,
         24
       ],
@@ -112,8 +112,8 @@
       "nombre": "Nombre de la lista",
       "etiqueta": "",
       "rect": [
-        26,
-        51,
+        34,
+        59,
         440,
         22
       ],
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Canciones de la lista:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         149,
         24
       ],
@@ -168,8 +168,8 @@
       "nombre": "Canciones de la lista",
       "etiqueta": "",
       "rect": [
-        20,
-        124,
+        28,
+        132,
         452,
         112
       ],
@@ -196,8 +196,8 @@
       "nombre": "staticText",
       "etiqueta": "Buscar:",
       "rect": [
-        16,
-        252,
+        24,
+        260,
         53,
         24
       ],
@@ -224,8 +224,8 @@
       "nombre": "Buscar canciones",
       "etiqueta": "",
       "rect": [
-        26,
-        287,
+        34,
+        295,
         440,
         22
       ],
@@ -252,8 +252,8 @@
       "nombre": "staticText",
       "etiqueta": "Todas las canciones:",
       "rect": [
-        16,
-        328,
+        24,
+        336,
         147,
         24
       ],
@@ -280,8 +280,8 @@
       "nombre": "Todas las canciones",
       "etiqueta": "",
       "rect": [
-        20,
-        360,
+        28,
+        368,
         452,
         172
       ],
@@ -308,8 +308,8 @@
       "nombre": "Guardar",
       "etiqueta": "Guardar",
       "rect": [
-        276,
-        552,
+        284,
+        560,
         96,
         36
       ],
@@ -336,8 +336,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        380,
-        552,
+        388,
+        560,
         96,
         36
       ],

@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "90_asistente_perfiles_base.png",
   "tamano": [
-    628,
-    290
+    644,
+    306
   ],
   "cliente": [
-    612,
-    251
+    628,
+    267
   ],
   "tamano_minimo": [
-    612,
+    628,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        628,
-        290
+        644,
+        306
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        612,
-        251
+        628,
+        267
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "Cómo funciona",
       "etiqueta": "",
       "rect": [
-        26,
-        23,
+        34,
+        31,
         560,
         73
       ],
@@ -112,8 +112,8 @@
       "nombre": "Transmitir en horizontal (YouTube)",
       "etiqueta": "Transmitir en horizontal (YouTube)",
       "rect": [
-        16,
-        115,
+        24,
+        123,
         286,
         30
       ],
@@ -140,8 +140,8 @@
       "nombre": "Transmitir en vertical (TikTok)",
       "etiqueta": "Transmitir en vertical (TikTok)",
       "rect": [
-        310,
-        115,
+        318,
+        123,
         286,
         30
       ],
@@ -168,8 +168,8 @@
       "nombre": "Grabar",
       "etiqueta": "Grabar",
       "rect": [
-        16,
-        153,
+        24,
+        161,
         286,
         30
       ],
@@ -196,8 +196,8 @@
       "nombre": "Probar cada perfil con el equipo",
       "etiqueta": "Probar cada perfil con el equipo",
       "rect": [
-        310,
-        153,
+        318,
+        161,
         286,
         30
       ],
@@ -224,8 +224,8 @@
       "nombre": "Preparar",
       "etiqueta": "Preparar",
       "rect": [
-        396,
-        199,
+        404,
+        207,
         96,
         36
       ],
@@ -252,8 +252,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        500,
-        199,
+        508,
+        207,
         96,
         36
       ],

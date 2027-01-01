@@ -6,11 +6,11 @@
   "png": "28_medio_imagen_base.png",
   "tamano": [
     440,
-    387
+    403
   ],
   "cliente": [
     424,
-    348
+    364
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         440,
-        387
+        403
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         424,
-        348
+        364
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Nombre:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         62,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Nombre",
       "etiqueta": "",
       "rect": [
-        26,
-        51,
-        372,
+        34,
+        59,
+        356,
         22
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Descripción:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         89,
         24
       ],
@@ -168,9 +168,9 @@
       "nombre": "Descripción",
       "etiqueta": "",
       "rect": [
-        26,
-        127,
-        372,
+        34,
+        135,
+        356,
         22
       ],
       "visible": true,
@@ -196,8 +196,8 @@
       "nombre": "Describir imagen",
       "etiqueta": "Describir imagen",
       "rect": [
-        16,
-        168,
+        24,
+        176,
         149,
         36
       ],
@@ -224,8 +224,8 @@
       "nombre": "staticText",
       "etiqueta": "Tipo y duración:",
       "rect": [
-        16,
-        216,
+        24,
+        224,
         112,
         24
       ],
@@ -252,9 +252,9 @@
       "nombre": "Tipo y duración",
       "etiqueta": "",
       "rect": [
-        26,
-        251,
-        372,
+        34,
+        259,
+        356,
         22
       ],
       "visible": true,
@@ -280,8 +280,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        208,
-        296,
+        200,
+        304,
         96,
         36
       ],
@@ -308,8 +308,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        312,
-        296,
+        304,
+        304,
         96,
         36
       ],

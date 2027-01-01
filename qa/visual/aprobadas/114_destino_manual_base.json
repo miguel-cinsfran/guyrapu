@@ -6,11 +6,11 @@
   "png": "114_destino_manual_base.png",
   "tamano": [
     456,
-    415
+    431
   ],
   "cliente": [
     440,
-    376
+    392
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        415
+        431
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        376
+        392
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Plataforma:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         80,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Plataforma",
       "etiqueta": "",
       "rect": [
-        16,
-        44,
-        408,
+        24,
+        52,
+        392,
         36
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Nombre:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         62,
         24
       ],
@@ -168,9 +168,9 @@
       "nombre": "Nombre",
       "etiqueta": "",
       "rect": [
-        26,
-        127,
-        388,
+        34,
+        135,
+        372,
         22
       ],
       "visible": true,
@@ -196,8 +196,8 @@
       "nombre": "staticText",
       "etiqueta": "Servidor:",
       "rect": [
-        16,
-        168,
+        24,
+        176,
         63,
         24
       ],
@@ -224,9 +224,9 @@
       "nombre": "Servidor",
       "etiqueta": "",
       "rect": [
-        26,
-        203,
-        388,
+        34,
+        211,
+        372,
         22
       ],
       "visible": true,
@@ -252,8 +252,8 @@
       "nombre": "staticText",
       "etiqueta": "Clave de transmisión:",
       "rect": [
-        16,
-        244,
+        24,
+        252,
         152,
         24
       ],
@@ -280,9 +280,9 @@
       "nombre": "Clave de transmisión",
       "etiqueta": "",
       "rect": [
-        26,
-        279,
-        388,
+        34,
+        287,
+        372,
         22
       ],
       "visible": true,
@@ -308,8 +308,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        224,
-        324,
+        216,
+        332,
         96,
         36
       ],
@@ -336,8 +336,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        328,
-        324,
+        320,
+        332,
         96,
         36
       ],

@@ -5,12 +5,12 @@
   "pagina": null,
   "png": "77_tipos_base.png",
   "tamano": [
-    454,
-    229
+    470,
+    245
   ],
   "cliente": [
-    438,
-    190
+    454,
+    206
   ],
   "tamano_minimo": [
     440,
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        454,
-        229
+        470,
+        245
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        438,
-        190
+        454,
+        206
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "Comandos",
       "etiqueta": "Comandos",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         199,
         30
       ],
@@ -112,8 +112,8 @@
       "nombre": "Alertas",
       "etiqueta": "Alertas",
       "rect": [
-        223,
-        16,
+        231,
+        24,
         199,
         30
       ],
@@ -140,8 +140,8 @@
       "nombre": "Mensajes automáticos",
       "etiqueta": "Mensajes automáticos",
       "rect": [
-        16,
-        54,
+        24,
+        62,
         199,
         30
       ],
@@ -168,8 +168,8 @@
       "nombre": "Encuestas",
       "etiqueta": "Encuestas",
       "rect": [
-        223,
-        54,
+        231,
+        62,
         199,
         30
       ],
@@ -196,8 +196,8 @@
       "nombre": "Metas",
       "etiqueta": "Metas",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         199,
         30
       ],
@@ -224,8 +224,8 @@
       "nombre": "Preguntas",
       "etiqueta": "Preguntas",
       "rect": [
-        223,
-        92,
+        231,
+        100,
         199,
         30
       ],
@@ -252,8 +252,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        222,
-        138,
+        230,
+        146,
         96,
         36
       ],
@@ -280,8 +280,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        326,
-        138,
+        334,
+        146,
         96,
         36
       ],

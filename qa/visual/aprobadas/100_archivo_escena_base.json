@@ -6,11 +6,11 @@
   "png": "100_archivo_escena_base.png",
   "tamano": [
     456,
-    187
+    203
   ],
   "cliente": [
     440,
-    148
+    164
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        187
+        203
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        148
+        164
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Archivo:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         57,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Archivo",
       "etiqueta": "C:/Vídeos/cabecera.png",
       "rect": [
-        26,
-        51,
-        275,
+        34,
+        59,
+        259,
         22
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "Examinar…",
       "etiqueta": "Examinar…",
       "rect": [
-        319,
-        44,
+        311,
+        52,
         105,
         36
       ],
@@ -168,8 +168,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        224,
-        96,
+        216,
+        104,
         96,
         36
       ],
@@ -196,8 +196,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        328,
-        96,
+        320,
+        104,
         96,
         36
       ],

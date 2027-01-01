@@ -5,11 +5,11 @@
   "pagina": null,
   "png": "65_voces_con_paquetes_base.png",
   "tamano": [
-    908,
+    923,
     639
   ],
   "cliente": [
-    892,
+    907,
     600
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        908,
+        923,
         639
       ],
       "visible": true,
@@ -56,8 +56,8 @@
       "nombre": "staticText",
       "etiqueta": "Idioma:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         236,
         24
       ],
@@ -84,8 +84,8 @@
       "nombre": "Idioma",
       "etiqueta": "",
       "rect": [
-        16,
-        44,
+        24,
+        52,
         236,
         36
       ],
@@ -112,8 +112,8 @@
       "nombre": "staticText",
       "etiqueta": "Motor de voz:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         236,
         24
       ],
@@ -140,10 +140,10 @@
       "nombre": "Motor de voz",
       "etiqueta": "",
       "rect": [
-        20,
-        124,
+        28,
+        132,
         228,
-        404
+        388
       ],
       "visible": true,
       "habilitado": true,
@@ -196,9 +196,9 @@
       "nombre": "staticText",
       "etiqueta": "Buscar voz:",
       "rect": [
-        276,
-        16,
-        600,
+        284,
+        24,
+        599,
         24
       ],
       "visible": true,
@@ -224,9 +224,9 @@
       "nombre": "Buscar voz",
       "etiqueta": "",
       "rect": [
-        286,
-        51,
-        580,
+        294,
+        59,
+        579,
         22
       ],
       "visible": true,
@@ -252,9 +252,9 @@
       "nombre": "staticText",
       "etiqueta": "Voces:",
       "rect": [
-        276,
-        92,
-        600,
+        284,
+        100,
+        599,
         24
       ],
       "visible": true,
@@ -280,10 +280,10 @@
       "nombre": "Voces",
       "etiqueta": "",
       "rect": [
-        280,
-        124,
-        592,
-        183
+        288,
+        132,
+        591,
+        167
       ],
       "visible": true,
       "habilitado": true,
@@ -308,9 +308,9 @@
       "nombre": "staticText",
       "etiqueta": "Detalles:",
       "rect": [
-        276,
-        323,
-        600,
+        284,
+        315,
+        599,
         24
       ],
       "visible": true,
@@ -336,9 +336,9 @@
       "nombre": "Detalles",
       "etiqueta": "",
       "rect": [
-        286,
-        358,
-        580,
+        294,
+        350,
+        579,
         119
       ],
       "visible": true,
@@ -364,8 +364,8 @@
       "nombre": "Usar esta voz",
       "etiqueta": "Usar esta voz",
       "rect": [
-        276,
-        496,
+        284,
+        488,
         124,
         36
       ],
@@ -392,8 +392,8 @@
       "nombre": "Instalar",
       "etiqueta": "Instalar",
       "rect": [
-        408,
-        496,
+        416,
+        488,
         83,
         36
       ],
@@ -420,8 +420,8 @@
       "nombre": "Actualizar",
       "etiqueta": "Actualizar",
       "rect": [
-        499,
-        496,
+        507,
+        488,
         100,
         36
       ],
@@ -448,8 +448,8 @@
       "nombre": "Vista previa de voz",
       "etiqueta": "Vista previa de voz",
       "rect": [
-        607,
-        496,
+        615,
+        488,
         165,
         36
       ],
@@ -476,8 +476,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        788,
-        496,
+        796,
+        488,
         87,
         36
       ],
@@ -504,8 +504,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        780,
-        548,
+        787,
+        540,
         96,
         36
       ],

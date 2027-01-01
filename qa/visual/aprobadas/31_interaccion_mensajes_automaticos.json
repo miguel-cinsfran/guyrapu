@@ -5,11 +5,11 @@
   "pagina": "Mensajes automáticos",
   "png": "31_interaccion_mensajes_automaticos.png",
   "tamano": [
-    920,
+    936,
     640
   ],
   "cliente": [
-    904,
+    920,
     601
   ],
   "tamano_minimo": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        920,
+        936,
         640
       ],
       "visible": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        904,
-        529
+        920,
+        525
       ],
       "visible": true,
       "habilitado": true,
@@ -87,7 +87,7 @@
         0,
         0,
         229,
-        529
+        525
       ],
       "visible": true,
       "habilitado": true,
@@ -114,8 +114,8 @@
       "rect": [
         234,
         0,
-        670,
-        529
+        686,
+        525
       ],
       "visible": false,
       "habilitado": true,
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Lista de comandos:",
       "rect": [
-        250,
-        16,
+        253,
+        24,
         138,
         24
       ],
@@ -168,10 +168,10 @@
       "nombre": "Comandos del chat guardados",
       "etiqueta": "",
       "rect": [
-        254,
-        48,
-        630,
-        413
+        257,
+        56,
+        635,
+        393
       ],
       "visible": false,
       "habilitado": true,
@@ -196,8 +196,8 @@
       "nombre": "Agregar",
       "etiqueta": "Agregar",
       "rect": [
-        250,
-        477,
+        253,
+        465,
         96,
         36
       ],
@@ -224,8 +224,8 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        354,
-        477,
+        357,
+        465,
         96,
         36
       ],
@@ -252,8 +252,8 @@
       "nombre": "Pausar o reanudar",
       "etiqueta": "Pausar o reanudar",
       "rect": [
-        458,
-        477,
+        461,
+        465,
         157,
         36
       ],
@@ -280,8 +280,8 @@
       "nombre": "Más acciones",
       "etiqueta": "Más acciones",
       "rect": [
-        623,
-        477,
+        626,
+        465,
         140,
         36
       ],
@@ -308,8 +308,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        787,
-        477,
+        790,
+        465,
         96,
         36
       ],
@@ -338,8 +338,8 @@
       "rect": [
         234,
         0,
-        670,
-        529
+        686,
+        525
       ],
       "visible": false,
       "habilitado": true,
@@ -364,8 +364,8 @@
       "nombre": "staticText",
       "etiqueta": "Lista de alertas:",
       "rect": [
-        250,
-        16,
+        253,
+        24,
         112,
         24
       ],
@@ -392,10 +392,10 @@
       "nombre": "Alertas guardadas",
       "etiqueta": "",
       "rect": [
-        254,
-        48,
-        630,
-        413
+        257,
+        56,
+        635,
+        393
       ],
       "visible": false,
       "habilitado": true,
@@ -420,8 +420,8 @@
       "nombre": "Agregar",
       "etiqueta": "Agregar",
       "rect": [
-        250,
-        477,
+        253,
+        465,
         96,
         36
       ],
@@ -448,8 +448,8 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        354,
-        477,
+        357,
+        465,
         96,
         36
       ],
@@ -476,8 +476,8 @@
       "nombre": "Pausar o reanudar",
       "etiqueta": "Pausar o reanudar",
       "rect": [
-        458,
-        477,
+        461,
+        465,
         157,
         36
       ],
@@ -504,8 +504,8 @@
       "nombre": "Más acciones",
       "etiqueta": "Más acciones",
       "rect": [
-        623,
-        477,
+        626,
+        465,
         140,
         36
       ],
@@ -532,8 +532,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        787,
-        477,
+        790,
+        465,
         96,
         36
       ],
@@ -562,8 +562,8 @@
       "rect": [
         234,
         0,
-        670,
-        529
+        686,
+        525
       ],
       "visible": true,
       "habilitado": true,
@@ -588,9 +588,9 @@
       "nombre": "ExplicacionMensajes",
       "etiqueta": "Los mensajes automáticos se muestran a intervalos en el chat del directo, en el vídeo\no en los dos. Para el chat se necesita la sesión de Google iniciada y un directo de\nYouTube conectado. El intervalo mínimo es de 5 minutos y cada mensaje admite 200\ncaracteres. YouTube suele bloquear los enlaces en el chat: escribe el nombre de\nusuario en lugar del enlace completo.",
       "rect": [
-        250,
-        16,
-        606,
+        253,
+        24,
+        643,
         116
       ],
       "visible": true,
@@ -616,8 +616,8 @@
       "nombre": "ActivarProgramados",
       "etiqueta": "Activar mensajes automáticos",
       "rect": [
-        250,
-        144,
+        253,
+        152,
         252,
         30
       ],
@@ -644,8 +644,8 @@
       "nombre": "staticText",
       "etiqueta": "Lista de mensajes:",
       "rect": [
-        250,
-        186,
+        253,
+        194,
         133,
         24
       ],
@@ -672,10 +672,10 @@
       "nombre": "Mensajes automáticos guardados",
       "etiqueta": "",
       "rect": [
-        254,
-        218,
-        630,
-        243
+        257,
+        226,
+        635,
+        223
       ],
       "visible": true,
       "habilitado": true,
@@ -700,8 +700,8 @@
       "nombre": "Agregar",
       "etiqueta": "Agregar",
       "rect": [
-        250,
-        477,
+        253,
+        465,
         96,
         36
       ],
@@ -728,8 +728,8 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        354,
-        477,
+        357,
+        465,
         96,
         36
       ],
@@ -756,8 +756,8 @@
       "nombre": "Pausar o reanudar",
       "etiqueta": "Pausar o reanudar",
       "rect": [
-        458,
-        477,
+        461,
+        465,
         157,
         36
       ],
@@ -784,8 +784,8 @@
       "nombre": "Más acciones",
       "etiqueta": "Más acciones",
       "rect": [
-        623,
-        477,
+        626,
+        465,
         140,
         36
       ],
@@ -812,8 +812,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        787,
-        477,
+        790,
+        465,
         96,
         36
       ],
@@ -842,8 +842,8 @@
       "rect": [
         234,
         0,
-        670,
-        529
+        686,
+        525
       ],
       "visible": false,
       "habilitado": true,
@@ -868,8 +868,8 @@
       "nombre": "staticText",
       "etiqueta": "Lista de encuestas:",
       "rect": [
-        250,
-        16,
+        253,
+        24,
         137,
         24
       ],
@@ -896,10 +896,10 @@
       "nombre": "Encuestas guardadas",
       "etiqueta": "",
       "rect": [
-        254,
-        48,
-        630,
-        413
+        257,
+        56,
+        635,
+        393
       ],
       "visible": false,
       "habilitado": true,
@@ -924,8 +924,8 @@
       "nombre": "Agregar",
       "etiqueta": "Agregar",
       "rect": [
-        250,
-        477,
+        253,
+        465,
         96,
         36
       ],
@@ -952,8 +952,8 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        354,
-        477,
+        357,
+        465,
         96,
         36
       ],
@@ -980,8 +980,8 @@
       "nombre": "Iniciar",
       "etiqueta": "Iniciar",
       "rect": [
-        458,
-        477,
+        461,
+        465,
         96,
         36
       ],
@@ -1008,8 +1008,8 @@
       "nombre": "Más acciones",
       "etiqueta": "Más acciones",
       "rect": [
-        562,
-        477,
+        565,
+        465,
         140,
         36
       ],
@@ -1036,8 +1036,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        726,
-        477,
+        729,
+        465,
         96,
         36
       ],
@@ -1066,8 +1066,8 @@
       "rect": [
         234,
         0,
-        670,
-        529
+        686,
+        525
       ],
       "visible": false,
       "habilitado": true,
@@ -1092,8 +1092,8 @@
       "nombre": "staticText",
       "etiqueta": "Preguntas:",
       "rect": [
-        250,
-        16,
+        253,
+        24,
         76,
         24
       ],
@@ -1120,10 +1120,10 @@
       "nombre": "Preguntas del público",
       "etiqueta": "",
       "rect": [
-        254,
-        48,
-        630,
-        413
+        257,
+        56,
+        635,
+        393
       ],
       "visible": false,
       "habilitado": true,
@@ -1148,8 +1148,8 @@
       "nombre": "Mostrar en el vídeo",
       "etiqueta": "Mostrar en el vídeo",
       "rect": [
-        250,
-        477,
+        253,
+        465,
         167,
         36
       ],
@@ -1176,8 +1176,8 @@
       "nombre": "Marcar como respondida",
       "etiqueta": "Marcar como respondida",
       "rect": [
-        425,
-        477,
+        428,
+        465,
         205,
         36
       ],
@@ -1204,8 +1204,8 @@
       "nombre": "Vaciar cola",
       "etiqueta": "Vaciar cola",
       "rect": [
-        638,
-        477,
+        641,
+        465,
         107,
         36
       ],
@@ -1232,8 +1232,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        769,
-        477,
+        772,
+        465,
         96,
         36
       ],
@@ -1262,8 +1262,8 @@
       "rect": [
         234,
         0,
-        670,
-        529
+        686,
+        525
       ],
       "visible": false,
       "habilitado": true,
@@ -1288,8 +1288,8 @@
       "nombre": "staticText",
       "etiqueta": "Lista de metas:",
       "rect": [
-        250,
-        16,
+        253,
+        24,
         108,
         24
       ],
@@ -1316,10 +1316,10 @@
       "nombre": "Metas guardadas",
       "etiqueta": "",
       "rect": [
-        254,
-        48,
-        630,
-        413
+        257,
+        56,
+        635,
+        393
       ],
       "visible": false,
       "habilitado": true,
@@ -1344,8 +1344,8 @@
       "nombre": "Agregar",
       "etiqueta": "Agregar",
       "rect": [
-        250,
-        477,
+        253,
+        465,
         96,
         36
       ],
@@ -1372,8 +1372,8 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        354,
-        477,
+        357,
+        465,
         96,
         36
       ],
@@ -1400,8 +1400,8 @@
       "nombre": "Pausar o reanudar",
       "etiqueta": "Pausar o reanudar",
       "rect": [
-        458,
-        477,
+        461,
+        465,
         157,
         36
       ],
@@ -1428,8 +1428,8 @@
       "nombre": "Más acciones",
       "etiqueta": "Más acciones",
       "rect": [
-        623,
-        477,
+        626,
+        465,
         140,
         36
       ],
@@ -1456,8 +1456,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        787,
-        477,
+        790,
+        465,
         96,
         36
       ],
@@ -1486,8 +1486,8 @@
       "rect": [
         234,
         0,
-        670,
-        529
+        686,
+        525
       ],
       "visible": false,
       "habilitado": true,
@@ -1512,8 +1512,8 @@
       "nombre": "staticText",
       "etiqueta": "Lista de medios:",
       "rect": [
-        250,
-        16,
+        253,
+        24,
         117,
         24
       ],
@@ -1540,10 +1540,10 @@
       "nombre": "Medios guardados",
       "etiqueta": "",
       "rect": [
-        254,
-        48,
-        630,
-        343
+        257,
+        56,
+        635,
+        323
       ],
       "visible": false,
       "habilitado": true,
@@ -1568,8 +1568,8 @@
       "nombre": "staticText",
       "etiqueta": "Volumen de los medios en el vídeo:",
       "rect": [
-        250,
-        407,
+        253,
+        395,
         252,
         24
       ],
@@ -1596,8 +1596,8 @@
       "nombre": "Volumen de los medios en el vídeo",
       "etiqueta": "",
       "rect": [
-        250,
-        435,
+        253,
+        423,
         280,
         30
       ],
@@ -1624,8 +1624,8 @@
       "nombre": "Agregar",
       "etiqueta": "Agregar",
       "rect": [
-        250,
-        477,
+        253,
+        465,
         96,
         36
       ],
@@ -1652,8 +1652,8 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        354,
-        477,
+        357,
+        465,
         96,
         36
       ],
@@ -1680,8 +1680,8 @@
       "nombre": "Escuchar",
       "etiqueta": "Escuchar",
       "rect": [
-        458,
-        477,
+        461,
+        465,
         96,
         36
       ],
@@ -1708,8 +1708,8 @@
       "nombre": "Más acciones",
       "etiqueta": "Más acciones",
       "rect": [
-        562,
-        477,
+        565,
+        465,
         140,
         36
       ],
@@ -1736,8 +1736,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        726,
-        477,
+        729,
+        465,
         96,
         36
       ],
@@ -1766,8 +1766,8 @@
       "rect": [
         234,
         0,
-        670,
-        529
+        686,
+        525
       ],
       "visible": false,
       "habilitado": true,
@@ -1792,8 +1792,8 @@
       "nombre": "staticText",
       "etiqueta": "Estilos del vídeo:",
       "rect": [
-        250,
-        16,
+        253,
+        24,
         119,
         24
       ],
@@ -1820,10 +1820,10 @@
       "nombre": "Estilos del vídeo guardados",
       "etiqueta": "",
       "rect": [
-        254,
-        48,
-        630,
-        413
+        257,
+        56,
+        635,
+        393
       ],
       "visible": false,
       "habilitado": true,
@@ -1848,8 +1848,8 @@
       "nombre": "Agregar",
       "etiqueta": "Agregar",
       "rect": [
-        250,
-        477,
+        253,
+        465,
         96,
         36
       ],
@@ -1876,8 +1876,8 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        354,
-        477,
+        357,
+        465,
         96,
         36
       ],
@@ -1904,8 +1904,8 @@
       "nombre": "Probar",
       "etiqueta": "Probar",
       "rect": [
-        458,
-        477,
+        461,
+        465,
         96,
         36
       ],
@@ -1932,8 +1932,8 @@
       "nombre": "Más acciones",
       "etiqueta": "Más acciones",
       "rect": [
-        562,
-        477,
+        565,
+        465,
         140,
         36
       ],
@@ -1960,8 +1960,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        726,
-        477,
+        729,
+        465,
         96,
         36
       ],
@@ -1990,8 +1990,8 @@
       "rect": [
         234,
         0,
-        670,
-        529
+        686,
+        525
       ],
       "visible": false,
       "habilitado": true,
@@ -2016,8 +2016,8 @@
       "nombre": "staticText",
       "etiqueta": "Palabras bloqueadas:",
       "rect": [
-        250,
-        16,
+        253,
+        24,
         150,
         24
       ],
@@ -2044,10 +2044,10 @@
       "nombre": "Palabras bloqueadas",
       "etiqueta": "",
       "rect": [
-        254,
-        48,
-        630,
-        413
+        257,
+        56,
+        635,
+        393
       ],
       "visible": false,
       "habilitado": true,
@@ -2072,8 +2072,8 @@
       "nombre": "Agregar",
       "etiqueta": "Agregar",
       "rect": [
-        250,
-        477,
+        253,
+        465,
         96,
         36
       ],
@@ -2100,8 +2100,8 @@
       "nombre": "Editar",
       "etiqueta": "Editar",
       "rect": [
-        354,
-        477,
+        357,
+        465,
         96,
         36
       ],
@@ -2128,8 +2128,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        474,
         477,
+        465,
         96,
         36
       ],
@@ -2156,8 +2156,8 @@
       "nombre": "Probar sin directo",
       "etiqueta": "Probar sin directo",
       "rect": [
-        407,
-        555,
+        253,
+        541,
         157,
         36
       ],
@@ -2178,15 +2178,15 @@
       ]
     },
     {
-      "id": 5101,
+      "id": -31878,
       "padre": null,
       "clase": "wxButton",
-      "nombre": "Cerrar",
-      "etiqueta": "Cerrar",
+      "nombre": "Ayuda",
+      "etiqueta": "Ayuda",
       "rect": [
-        572,
-        555,
-        157,
+        418,
+        541,
+        96,
         36
       ],
       "visible": true,
@@ -2206,15 +2206,15 @@
       ]
     },
     {
-      "id": -31878,
+      "id": 5101,
       "padre": null,
       "clase": "wxButton",
-      "nombre": "Ayuda",
-      "etiqueta": "Ayuda",
+      "nombre": "Cerrar",
+      "etiqueta": "Cerrar",
       "rect": [
-        737,
-        555,
-        157,
+        800,
+        541,
+        96,
         36
       ],
       "visible": true,
@@ -2241,9 +2241,9 @@
       "etiqueta": "PieDeColumna",
       "rect": [
         0,
-        529,
+        525,
         229,
-        72
+        76
       ],
       "visible": true,
       "habilitado": true,

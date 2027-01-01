@@ -6,11 +6,11 @@
   "png": "139_formato_base.png",
   "tamano": [
     456,
-    223
+    239
   ],
   "cliente": [
     440,
-    184
+    200
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        223
+        239
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        184
+        200
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Formatos:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         72,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Formatos",
       "etiqueta": "",
       "rect": [
-        20,
-        48,
-        400,
+        28,
+        56,
+        384,
         64
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "Descargar",
       "etiqueta": "Descargar",
       "rect": [
-        220,
-        132,
+        212,
+        140,
         98,
         36
       ],
@@ -168,8 +168,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        326,
-        132,
+        318,
+        140,
         98,
         36
       ],

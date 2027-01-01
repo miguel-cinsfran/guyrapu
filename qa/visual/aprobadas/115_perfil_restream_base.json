@@ -6,11 +6,11 @@
   "png": "115_perfil_restream_base.png",
   "tamano": [
     456,
-    459
+    475
   ],
   "cliente": [
     440,
-    420
+    436
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        459
+        475
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        420
+        436
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Nombre:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         62,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Nombre",
       "etiqueta": "Canal",
       "rect": [
-        26,
-        51,
-        388,
+        34,
+        59,
+        372,
         22
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Orientación:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         86,
         24
       ],
@@ -168,9 +168,9 @@
       "nombre": "Orientación",
       "etiqueta": "",
       "rect": [
-        16,
-        120,
-        408,
+        24,
+        128,
+        392,
         36
       ],
       "visible": true,
@@ -196,9 +196,9 @@
       "nombre": "Destinos",
       "etiqueta": "Destinos",
       "rect": [
-        16,
-        176,
-        408,
+        24,
+        184,
+        392,
         24
       ],
       "visible": true,
@@ -224,9 +224,9 @@
       "nombre": "TikTok: uno",
       "etiqueta": "TikTok: uno",
       "rect": [
-        16,
-        204,
-        200,
+        24,
+        212,
+        192,
         30
       ],
       "visible": true,
@@ -253,8 +253,8 @@
       "etiqueta": "YouTube: dos",
       "rect": [
         224,
-        204,
-        200,
+        212,
+        192,
         30
       ],
       "visible": true,
@@ -280,9 +280,9 @@
       "nombre": "YouTube, el canal de tu sesión de Google",
       "etiqueta": "YouTube, el canal de tu sesión de Google",
       "rect": [
-        16,
-        246,
-        408,
+        24,
+        254,
+        392,
         30
       ],
       "visible": true,
@@ -308,8 +308,8 @@
       "nombre": "staticText",
       "etiqueta": "Chat que lee Guyrapu:",
       "rect": [
-        16,
-        288,
+        24,
+        296,
         156,
         24
       ],
@@ -336,9 +336,9 @@
       "nombre": "Chat que lee Guyrapu",
       "etiqueta": "",
       "rect": [
-        16,
-        316,
-        408,
+        24,
+        324,
+        392,
         36
       ],
       "visible": true,
@@ -364,8 +364,8 @@
       "nombre": "Guardar",
       "etiqueta": "Guardar",
       "rect": [
-        224,
-        368,
+        216,
+        376,
         96,
         36
       ],
@@ -392,8 +392,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        328,
-        368,
+        320,
+        376,
         96,
         36
       ],

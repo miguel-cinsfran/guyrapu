@@ -5,16 +5,16 @@
   "pagina": "Escena",
   "png": "53_obs_conectado_sano_escena.png",
   "tamano": [
-    799,
-    678
+    791,
+    690
   ],
   "cliente": [
-    783,
-    639
+    775,
+    651
   ],
   "tamano_minimo": [
-    799,
-    678
+    791,
+    690
   ],
   "pantalla": [
     1360,
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        799,
-        678
+        791,
+        690
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        783,
-        639
+        775,
+        651
       ],
       "visible": true,
       "habilitado": true,
@@ -86,7 +86,7 @@
       "rect": [
         0,
         0,
-        783,
+        775,
         77
       ],
       "visible": true,
@@ -114,7 +114,7 @@
       "rect": [
         80,
         12,
-        447,
+        435,
         28
       ],
       "visible": true,
@@ -142,7 +142,7 @@
       "rect": [
         80,
         44,
-        683,
+        671,
         21
       ],
       "visible": true,
@@ -168,7 +168,7 @@
       "nombre": "",
       "etiqueta": "panel",
       "rect": [
-        623,
+        611,
         22,
         140,
         8
@@ -196,7 +196,7 @@
       "nombre": "",
       "etiqueta": "Micrófono",
       "rect": [
-        543,
+        531,
         14,
         72,
         24
@@ -224,9 +224,9 @@
       "nombre": "PestanasObs",
       "etiqueta": "",
       "rect": [
-        12,
+        20,
         89,
-        759,
+        735,
         490
       ],
       "visible": true,
@@ -252,9 +252,9 @@
       "nombre": "PaginaTransmision",
       "etiqueta": "PaginaTransmision",
       "rect": [
-        16,
+        24,
         135,
-        751,
+        727,
         440
       ],
       "visible": false,
@@ -280,7 +280,7 @@
       "nombre": "Directo",
       "etiqueta": "Directo",
       "rect": [
-        28,
+        24,
         147,
         727,
         24
@@ -308,7 +308,7 @@
       "nombre": "Transmitir en directo",
       "etiqueta": "Transmitir en directo",
       "rect": [
-        28,
+        24,
         175,
         180,
         36
@@ -336,7 +336,7 @@
       "nombre": "Antes de transmitir",
       "etiqueta": "Antes de transmitir",
       "rect": [
-        28,
+        24,
         231,
         727,
         24
@@ -364,7 +364,7 @@
       "nombre": "Probar equipo…",
       "etiqueta": "Probar equipo…",
       "rect": [
-        28,
+        24,
         259,
         140,
         36
@@ -392,7 +392,7 @@
       "nombre": "Probar conexión…",
       "etiqueta": "Probar conexión…",
       "rect": [
-        176,
+        172,
         259,
         156,
         36
@@ -420,7 +420,7 @@
       "nombre": "Restream…",
       "etiqueta": "Restream…",
       "rect": [
-        28,
+        24,
         315,
         106,
         36
@@ -448,9 +448,9 @@
       "nombre": "PaginaEscena",
       "etiqueta": "PaginaEscena",
       "rect": [
-        16,
+        24,
         135,
-        751,
+        727,
         440
       ],
       "visible": true,
@@ -476,7 +476,7 @@
       "nombre": "staticText",
       "etiqueta": "Escenas:",
       "rect": [
-        28,
+        24,
         147,
         63,
         24
@@ -504,7 +504,7 @@
       "nombre": "Escenas",
       "etiqueta": "",
       "rect": [
-        32,
+        28,
         179,
         719,
         124
@@ -532,7 +532,7 @@
       "nombre": "Cambiar escena",
       "etiqueta": "Cambiar escena",
       "rect": [
-        28,
+        24,
         315,
         141,
         36
@@ -560,7 +560,7 @@
       "nombre": "Agregar escena…",
       "etiqueta": "Agregar escena…",
       "rect": [
-        177,
+        173,
         315,
         150,
         36
@@ -588,9 +588,9 @@
       "nombre": "PaginaFuentes",
       "etiqueta": "PaginaFuentes",
       "rect": [
-        16,
+        24,
         359,
-        751,
+        727,
         216
       ],
       "visible": true,
@@ -616,7 +616,7 @@
       "nombre": "staticText",
       "etiqueta": "Fuentes:",
       "rect": [
-        28,
+        24,
         371,
         62,
         24
@@ -644,7 +644,7 @@
       "nombre": "Fuentes",
       "etiqueta": "",
       "rect": [
-        32,
+        28,
         403,
         719,
         112
@@ -672,7 +672,7 @@
       "nombre": "Aplicar diseño…",
       "etiqueta": "Aplicar diseño…",
       "rect": [
-        28,
+        24,
         527,
         144,
         36
@@ -700,7 +700,7 @@
       "nombre": "Guardar disposición…",
       "etiqueta": "Guardar disposición…",
       "rect": [
-        180,
+        176,
         527,
         186,
         36
@@ -728,7 +728,7 @@
       "nombre": "Agregar fuente…",
       "etiqueta": "Agregar fuente…",
       "rect": [
-        374,
+        370,
         527,
         145,
         36
@@ -756,7 +756,7 @@
       "nombre": "Deshacer todos los cambios",
       "etiqueta": "Deshacer todos los cambios",
       "rect": [
-        527,
+        523,
         527,
         228,
         36
@@ -784,9 +784,9 @@
       "nombre": "PaginaAudio",
       "etiqueta": "PaginaAudio",
       "rect": [
-        16,
+        24,
         135,
-        751,
+        727,
         440
       ],
       "visible": false,
@@ -812,7 +812,7 @@
       "nombre": "staticText",
       "etiqueta": "Fuentes de audio:",
       "rect": [
-        28,
+        24,
         147,
         127,
         24
@@ -840,7 +840,7 @@
       "nombre": "Fuentes de audio",
       "etiqueta": "",
       "rect": [
-        32,
+        28,
         179,
         719,
         336
@@ -868,7 +868,7 @@
       "nombre": "Silenciar",
       "etiqueta": "Silenciar",
       "rect": [
-        28,
+        24,
         530,
         101,
         30
@@ -896,7 +896,7 @@
       "nombre": "Escuchar",
       "etiqueta": "Escuchar",
       "rect": [
-        137,
+        133,
         530,
         105,
         30
@@ -924,7 +924,7 @@
       "nombre": "Elegir micrófono…",
       "etiqueta": "Elegir micrófono…",
       "rect": [
-        250,
+        246,
         527,
         159,
         36
@@ -952,7 +952,7 @@
       "nombre": "Probar nivel",
       "etiqueta": "Probar nivel",
       "rect": [
-        417,
+        413,
         527,
         115,
         36
@@ -980,7 +980,7 @@
       "nombre": "Filtros…",
       "etiqueta": "Filtros…",
       "rect": [
-        540,
+        536,
         527,
         87,
         36
@@ -1008,9 +1008,9 @@
       "nombre": "PaginaGrabacion",
       "etiqueta": "PaginaGrabacion",
       "rect": [
-        16,
+        24,
         135,
-        751,
+        727,
         440
       ],
       "visible": false,
@@ -1036,7 +1036,7 @@
       "nombre": "Iniciar grabación",
       "etiqueta": "Iniciar grabación",
       "rect": [
-        28,
+        24,
         147,
         151,
         36
@@ -1064,7 +1064,7 @@
       "nombre": "Pausar grabación",
       "etiqueta": "Pausar grabación",
       "rect": [
-        186,
+        182,
         147,
         151,
         36
@@ -1092,7 +1092,7 @@
       "nombre": "Grabar también al transmitir",
       "etiqueta": "Grabar también al transmitir",
       "rect": [
-        28,
+        24,
         203,
         239,
         30
@@ -1120,7 +1120,7 @@
       "nombre": "PanelGrabaciones",
       "etiqueta": "PanelGrabaciones",
       "rect": [
-        28,
+        24,
         253,
         727,
         310
@@ -1148,9 +1148,9 @@
       "nombre": "Grabaciones y clips",
       "etiqueta": "",
       "rect": [
-        38,
+        28,
         263,
-        707,
+        719,
         290
       ],
       "visible": false,
@@ -1176,9 +1176,9 @@
       "nombre": "PaginaPerfilesObs",
       "etiqueta": "PaginaPerfilesObs",
       "rect": [
-        16,
+        24,
         135,
-        751,
+        727,
         440
       ],
       "visible": false,
@@ -1204,7 +1204,7 @@
       "nombre": "Perfiles de OBS",
       "etiqueta": "",
       "rect": [
-        32,
+        28,
         151,
         719,
         356
@@ -1232,7 +1232,7 @@
       "nombre": "Usar este perfil",
       "etiqueta": "Usar este perfil",
       "rect": [
-        28,
+        24,
         519,
         138,
         36
@@ -1260,7 +1260,7 @@
       "nombre": "Editar ajustes…",
       "etiqueta": "Editar ajustes…",
       "rect": [
-        174,
+        170,
         519,
         139,
         36
@@ -1288,7 +1288,7 @@
       "nombre": "Nuevo…",
       "etiqueta": "Nuevo…",
       "rect": [
-        321,
+        317,
         519,
         85,
         36
@@ -1316,7 +1316,7 @@
       "nombre": "Más acciones",
       "etiqueta": "Más acciones",
       "rect": [
-        414,
+        410,
         519,
         140,
         36
@@ -1344,7 +1344,7 @@
       "nombre": "Eliminar perfil",
       "etiqueta": "Eliminar perfil",
       "rect": [
-        578,
+        574,
         519,
         131,
         36
@@ -1372,9 +1372,9 @@
       "nombre": "PaginaGeneral",
       "etiqueta": "PaginaGeneral",
       "rect": [
-        16,
+        24,
         135,
-        751,
+        727,
         440
       ],
       "visible": false,
@@ -1400,7 +1400,7 @@
       "nombre": "staticText",
       "etiqueta": "Estado:",
       "rect": [
-        28,
+        24,
         147,
         52,
         24
@@ -1428,7 +1428,7 @@
       "nombre": "Estado",
       "etiqueta": "",
       "rect": [
-        32,
+        28,
         179,
         719,
         336
@@ -1456,7 +1456,7 @@
       "nombre": "Actualizar estado",
       "etiqueta": "Actualizar estado",
       "rect": [
-        28,
+        24,
         527,
         154,
         36
@@ -1484,7 +1484,7 @@
       "nombre": "Mostrar OBS",
       "etiqueta": "Mostrar OBS",
       "rect": [
-        190,
+        186,
         527,
         118,
         36
@@ -1512,7 +1512,7 @@
       "nombre": "Cerrar OBS",
       "etiqueta": "Cerrar OBS",
       "rect": [
-        316,
+        312,
         527,
         106,
         36
@@ -1540,7 +1540,7 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        680,
+        676,
         591,
         75,
         36

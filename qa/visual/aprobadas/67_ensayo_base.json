@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "67_ensayo_base.png",
   "tamano": [
-    881,
-    641
+    897,
+    657
   ],
   "cliente": [
-    865,
-    602
+    881,
+    618
   ],
   "tamano_minimo": [
-    651,
+    667,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        881,
-        641
+        897,
+        657
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        865,
-        602
+        881,
+        618
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Plataforma:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         80,
         24
       ],
@@ -112,8 +112,8 @@
       "nombre": "Plataforma",
       "etiqueta": "",
       "rect": [
-        16,
-        44,
+        24,
+        52,
         833,
         36
       ],
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Tipo:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         35,
         24
       ],
@@ -168,8 +168,8 @@
       "nombre": "Tipo",
       "etiqueta": "",
       "rect": [
-        16,
-        120,
+        24,
+        128,
         833,
         36
       ],
@@ -196,8 +196,8 @@
       "nombre": "staticText",
       "etiqueta": "Rol:",
       "rect": [
-        16,
-        168,
+        24,
+        176,
         27,
         24
       ],
@@ -224,8 +224,8 @@
       "nombre": "Rol",
       "etiqueta": "",
       "rect": [
-        16,
-        196,
+        24,
+        204,
         833,
         36
       ],
@@ -252,8 +252,8 @@
       "nombre": "staticText",
       "etiqueta": "Autor:",
       "rect": [
-        16,
-        244,
+        24,
+        252,
         43,
         24
       ],
@@ -280,8 +280,8 @@
       "nombre": "Autor",
       "etiqueta": "",
       "rect": [
-        26,
-        279,
+        34,
+        287,
         813,
         22
       ],
@@ -308,8 +308,8 @@
       "nombre": "staticText",
       "etiqueta": "Nombre del regalo:",
       "rect": [
-        16,
-        236,
+        24,
+        244,
         137,
         24
       ],
@@ -336,8 +336,8 @@
       "nombre": "Nombre del regalo",
       "etiqueta": "",
       "rect": [
-        16,
-        256,
+        24,
+        264,
         619,
         23
       ],
@@ -364,8 +364,8 @@
       "nombre": "staticText",
       "etiqueta": "Cantidad:",
       "rect": [
-        16,
-        291,
+        24,
+        299,
         66,
         24
       ],
@@ -392,8 +392,8 @@
       "nombre": "Cantidad",
       "etiqueta": "",
       "rect": [
-        16,
-        311,
+        24,
+        319,
         619,
         23
       ],
@@ -420,8 +420,8 @@
       "nombre": "staticText",
       "etiqueta": "Mensaje:",
       "rect": [
-        16,
-        320,
+        24,
+        328,
         64,
         24
       ],
@@ -448,8 +448,8 @@
       "nombre": "Mensaje",
       "etiqueta": "",
       "rect": [
-        26,
-        355,
+        34,
+        363,
         813,
         22
       ],
@@ -476,8 +476,8 @@
       "nombre": "Enviar",
       "etiqueta": "Enviar",
       "rect": [
-        299,
-        400,
+        307,
+        408,
         178,
         36
       ],
@@ -504,8 +504,8 @@
       "nombre": "Describir cómo se ve",
       "etiqueta": "Describir cómo se ve",
       "rect": [
-        485,
-        400,
+        493,
+        408,
         178,
         36
       ],
@@ -532,8 +532,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        671,
-        400,
+        679,
+        408,
         178,
         36
       ],
@@ -560,8 +560,8 @@
       "nombre": "staticText",
       "etiqueta": "Resultados:",
       "rect": [
-        16,
-        448,
+        24,
+        456,
         83,
         24
       ],
@@ -588,8 +588,8 @@
       "nombre": "Resultados",
       "etiqueta": "",
       "rect": [
-        20,
-        480,
+        28,
+        488,
         825,
         102
       ],

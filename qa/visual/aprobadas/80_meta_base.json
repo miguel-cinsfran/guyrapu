@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "80_meta_base.png",
   "tamano": [
-    646,
-    534
+    662,
+    549
   ],
   "cliente": [
-    630,
-    495
+    646,
+    510
   ],
   "tamano_minimo": [
-    468,
+    484,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        646,
-        534
+        662,
+        549
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        630,
-        495
+        646,
+        510
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Nombre:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         62,
         24
       ],
@@ -112,8 +112,8 @@
       "nombre": "Nombre",
       "etiqueta": "",
       "rect": [
-        26,
-        51,
+        34,
+        59,
         578,
         22
       ],
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Tipo:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         35,
         24
       ],
@@ -168,8 +168,8 @@
       "nombre": "Tipo",
       "etiqueta": "",
       "rect": [
-        16,
-        120,
+        24,
+        128,
         598,
         36
       ],
@@ -196,8 +196,8 @@
       "nombre": "staticText",
       "etiqueta": "Objetivo:",
       "rect": [
-        16,
-        168,
+        24,
+        176,
         62,
         24
       ],
@@ -224,10 +224,10 @@
       "nombre": "Objetivo",
       "etiqueta": "",
       "rect": [
-        26,
-        199,
+        34,
+        207,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -252,8 +252,8 @@
       "nombre": "staticText",
       "etiqueta": "Estilo:",
       "rect": [
-        16,
-        245,
+        24,
+        252,
         43,
         24
       ],
@@ -280,8 +280,8 @@
       "nombre": "Estilo",
       "etiqueta": "",
       "rect": [
-        16,
-        273,
+        24,
+        280,
         598,
         36
       ],
@@ -308,8 +308,8 @@
       "nombre": "staticText",
       "etiqueta": "Festejo:",
       "rect": [
-        16,
-        321,
+        24,
+        328,
         57,
         24
       ],
@@ -336,8 +336,8 @@
       "nombre": "Festejo",
       "etiqueta": "",
       "rect": [
-        16,
-        349,
+        24,
+        356,
         598,
         36
       ],
@@ -364,8 +364,8 @@
       "nombre": "Mostrar avance en el vídeo",
       "etiqueta": "Mostrar avance en el vídeo",
       "rect": [
-        16,
-        397,
+        24,
+        404,
         295,
         30
       ],
@@ -392,8 +392,8 @@
       "nombre": "Avisar a la mitad y cerca del objetivo",
       "etiqueta": "Avisar a la mitad y cerca del objetivo",
       "rect": [
-        319,
-        397,
+        327,
+        404,
         295,
         30
       ],
@@ -420,8 +420,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        414,
-        443,
+        422,
+        450,
         96,
         36
       ],
@@ -448,8 +448,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        518,
-        443,
+        526,
+        450,
         96,
         36
       ],

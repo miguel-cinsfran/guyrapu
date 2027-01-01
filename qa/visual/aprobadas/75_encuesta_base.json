@@ -5,12 +5,12 @@
   "pagina": null,
   "png": "75_encuesta_base.png",
   "tamano": [
-    543,
-    676
+    559,
+    692
   ],
   "cliente": [
-    527,
-    637
+    543,
+    653
   ],
   "tamano_minimo": [
     440,
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        543,
-        676
+        559,
+        692
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        527,
-        637
+        543,
+        653
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Pregunta:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         68,
         24
       ],
@@ -112,8 +112,8 @@
       "nombre": "Pregunta",
       "etiqueta": "",
       "rect": [
-        26,
-        51,
+        34,
+        59,
         475,
         22
       ],
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Respuestas, una por línea:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         186,
         24
       ],
@@ -168,8 +168,8 @@
       "nombre": "Respuestas, una por línea",
       "etiqueta": "",
       "rect": [
-        26,
-        127,
+        34,
+        135,
         475,
         165
       ],
@@ -196,8 +196,8 @@
       "nombre": "staticText",
       "etiqueta": "Duración:",
       "rect": [
-        16,
-        311,
+        24,
+        319,
         68,
         24
       ],
@@ -224,8 +224,8 @@
       "nombre": "Duración",
       "etiqueta": "",
       "rect": [
-        16,
-        339,
+        24,
+        347,
         495,
         36
       ],
@@ -252,8 +252,8 @@
       "nombre": "staticText",
       "etiqueta": "Mostrar resultado en:",
       "rect": [
-        16,
-        387,
+        24,
+        395,
         152,
         24
       ],
@@ -280,8 +280,8 @@
       "nombre": "Mostrar resultado en",
       "etiqueta": "",
       "rect": [
-        16,
-        415,
+        24,
+        423,
         495,
         36
       ],
@@ -308,8 +308,8 @@
       "nombre": "staticText",
       "etiqueta": "Estilo:",
       "rect": [
-        16,
-        463,
+        24,
+        471,
         43,
         24
       ],
@@ -336,8 +336,8 @@
       "nombre": "Estilo",
       "etiqueta": "",
       "rect": [
-        16,
-        491,
+        24,
+        499,
         495,
         36
       ],
@@ -364,8 +364,8 @@
       "nombre": "Avisar cuando quedan 10 segundos y cuando cambia quién gana",
       "etiqueta": "Avisar cuando quedan 10 segundos y cuando cambia quién gana",
       "rect": [
-        16,
-        539,
+        24,
+        547,
         495,
         30
       ],
@@ -392,8 +392,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        311,
-        585,
+        319,
+        593,
         96,
         36
       ],
@@ -420,8 +420,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        415,
-        585,
+        423,
+        593,
         96,
         36
       ],

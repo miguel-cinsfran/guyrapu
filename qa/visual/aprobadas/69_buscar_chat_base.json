@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Buscar en el chat:",
       "rect": [
-        8,
-        8,
+        24,
+        24,
         126,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Buscar en el chat",
       "etiqueta": "",
       "rect": [
-        18,
-        43,
-        508,
+        34,
+        59,
+        476,
         22
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Resultados:",
       "rect": [
-        8,
-        84,
+        24,
+        100,
         83,
         24
       ],
@@ -168,10 +168,10 @@
       "nombre": "Resultados",
       "etiqueta": "",
       "rect": [
-        12,
-        116,
-        520,
-        249
+        28,
+        132,
+        488,
+        217
       ],
       "visible": true,
       "habilitado": true,
@@ -196,8 +196,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        461,
-        377,
+        445,
+        361,
         75,
         36
       ],

@@ -1649,8 +1649,8 @@
       "id": -31809,
       "padre": -31810,
       "clase": "wxButton",
-      "nombre": "Guy: desconectado",
-      "etiqueta": "Guy: desconectado",
+      "nombre": "Guy: leyendo el chat",
+      "etiqueta": "Guy: leyendo el chat",
       "rect": [
         0,
         0,
@@ -1669,7 +1669,7 @@
         "peso": 400
       },
       "texto_px": [
-        116,
+        124,
         19
       ]
     },
@@ -1678,7 +1678,7 @@
       "padre": -31810,
       "clase": "wxStaticText",
       "nombre": "EstadoGuy",
-      "etiqueta": "Desconectado",
+      "etiqueta": "Leyendo el chat",
       "rect": [
         20,
         173,
@@ -1697,7 +1697,7 @@
         "peso": 700
       },
       "texto_px": [
-        132,
+        147,
         28
       ]
     },
@@ -1706,7 +1706,7 @@
       "padre": -31810,
       "clase": "wxStaticText",
       "nombre": "VozGuy",
-      "etiqueta": "Voz: —, velocidad 0",
+      "etiqueta": "Voz: Valentina, velocidad 0",
       "rect": [
         20,
         206,
@@ -1725,7 +1725,7 @@
         "peso": 400
       },
       "texto_px": [
-        126,
+        176,
         21
       ]
     },

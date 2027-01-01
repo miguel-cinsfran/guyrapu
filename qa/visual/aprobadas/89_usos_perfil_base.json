@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "89_usos_perfil_base.png",
   "tamano": [
-    664,
-    191
+    680,
+    207
   ],
   "cliente": [
-    648,
-    152
+    664,
+    168
   ],
   "tamano_minimo": [
-    476,
+    494,
     -1
   ],
   "pantalla": [
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        664,
-        191
+        680,
+        207
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        648,
-        152
+        664,
+        168
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "Transmitir en horizontal",
       "etiqueta": "Transmitir en horizontal",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         304,
         30
       ],
@@ -112,8 +112,8 @@
       "nombre": "Transmitir en vertical (ahora: Vertical)",
       "etiqueta": "Transmitir en vertical (ahora: Vertical)",
       "rect": [
-        328,
-        16,
+        336,
+        24,
         304,
         30
       ],
@@ -140,8 +140,8 @@
       "nombre": "Grabar (ahora: Grabación)",
       "etiqueta": "Grabar (ahora: Grabación)",
       "rect": [
-        16,
-        54,
+        24,
+        62,
         304,
         30
       ],
@@ -168,8 +168,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        432,
-        100,
+        440,
+        108,
         96,
         36
       ],
@@ -196,8 +196,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        536,
-        100,
+        544,
+        108,
         96,
         36
       ],

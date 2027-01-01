@@ -6,11 +6,11 @@
   "png": "108_tamano_fuente_base.png",
   "tamano": [
     456,
-    382
+    397
   ],
   "cliente": [
     440,
-    343
+    358
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        382
+        397
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        343
+        358
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Posición:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         64,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Posición",
       "etiqueta": "",
       "rect": [
-        16,
-        44,
-        408,
+        24,
+        52,
+        392,
         36
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Tamaño:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         61,
         24
       ],
@@ -168,9 +168,9 @@
       "nombre": "Tamaño",
       "etiqueta": "",
       "rect": [
-        16,
-        120,
-        408,
+        24,
+        128,
+        392,
         36
       ],
       "visible": true,
@@ -196,8 +196,8 @@
       "nombre": "staticText",
       "etiqueta": "Ancho en porcentaje del vídeo:",
       "rect": [
-        16,
-        168,
+        24,
+        176,
         219,
         24
       ],
@@ -224,10 +224,10 @@
       "nombre": "Ancho en porcentaje del vídeo",
       "etiqueta": "",
       "rect": [
-        26,
-        199,
+        34,
+        207,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -252,9 +252,9 @@
       "nombre": "Mantener proporción",
       "etiqueta": "Mantener proporción",
       "rect": [
-        16,
-        245,
-        408,
+        24,
+        252,
+        392,
         30
       ],
       "visible": true,
@@ -336,8 +336,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        224,
-        291,
+        216,
+        298,
         96,
         36
       ],
@@ -364,8 +364,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        328,
-        291,
+        320,
+        298,
         96,
         36
       ],

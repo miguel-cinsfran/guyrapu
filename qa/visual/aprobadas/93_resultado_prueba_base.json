@@ -6,11 +6,11 @@
   "png": "93_resultado_prueba_base.png",
   "tamano": [
     456,
-    210
+    226
   ],
   "cliente": [
     440,
-    171
+    187
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        210
+        226
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        171
+        187
       ],
       "visible": true,
       "habilitado": true,
@@ -84,9 +84,9 @@
       "nombre": "Resultado de la prueba",
       "etiqueta": "",
       "rect": [
-        26,
-        23,
-        388,
+        34,
+        31,
+        372,
         73
       ],
       "visible": true,
@@ -112,8 +112,8 @@
       "nombre": "Guardar en el perfil",
       "etiqueta": "Guardar en el perfil",
       "rect": [
-        82,
-        119,
+        74,
+        127,
         167,
         36
       ],
@@ -140,8 +140,8 @@
       "nombre": "Dejar como estaba",
       "etiqueta": "Dejar como estaba",
       "rect": [
-        257,
-        119,
+        249,
+        127,
         167,
         36
       ],

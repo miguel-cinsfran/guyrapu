@@ -5,12 +5,12 @@
   "pagina": null,
   "png": "111_pedir_nombre_con_error_base.png",
   "tamano": [
-    440,
-    223
+    444,
+    239
   ],
   "cliente": [
-    424,
-    184
+    428,
+    200
   ],
   "tamano_minimo": [
     440,
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        440,
-        223
+        444,
+        239
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        424,
-        184
+        428,
+        200
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Nombre de la fuente:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         150,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Nombre de la fuente",
       "etiqueta": "",
       "rect": [
-        26,
-        51,
-        372,
+        34,
+        59,
+        360,
         22
       ],
       "visible": true,
@@ -140,9 +140,9 @@
       "nombre": "staticText",
       "etiqueta": "Escribe un nombre.",
       "rect": [
-        16,
-        92,
-        392,
+        24,
+        100,
+        380,
         24
       ],
       "visible": true,
@@ -168,8 +168,8 @@
       "nombre": "Agregar",
       "etiqueta": "Agregar",
       "rect": [
-        208,
-        132,
+        204,
+        140,
         96,
         36
       ],
@@ -196,8 +196,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        312,
-        132,
+        308,
+        140,
         96,
         36
       ],

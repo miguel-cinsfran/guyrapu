@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "138_informe_problema_base.png",
   "tamano": [
-    776,
+    792,
     720
   ],
   "cliente": [
-    760,
+    776,
     681
   ],
   "tamano_minimo": [
-    576,
+    592,
     -1
   ],
   "pantalla": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        776,
+        792,
         720
       ],
       "visible": true,
@@ -58,7 +58,7 @@
       "rect": [
         0,
         0,
-        760,
+        776,
         681
       ],
       "visible": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Descripción del problema:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         187,
         24
       ],
@@ -112,8 +112,8 @@
       "nombre": "Descripción del problema",
       "etiqueta": "",
       "rect": [
-        26,
-        51,
+        34,
+        59,
         708,
         142
       ],
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Resultado esperado:",
       "rect": [
-        16,
-        212,
+        24,
+        220,
         146,
         24
       ],
@@ -168,8 +168,8 @@
       "nombre": "Resultado esperado",
       "etiqueta": "",
       "rect": [
-        26,
-        247,
+        34,
+        255,
         708,
         142
       ],
@@ -196,8 +196,8 @@
       "nombre": "staticText",
       "etiqueta": "Informe de Guyrapu:",
       "rect": [
-        16,
-        408,
+        24,
+        416,
         147,
         24
       ],
@@ -224,10 +224,10 @@
       "nombre": "Informe de Guyrapu",
       "etiqueta": "",
       "rect": [
-        26,
-        443,
+        34,
+        451,
         708,
-        163
+        147
       ],
       "visible": true,
       "habilitado": true,
@@ -252,8 +252,8 @@
       "nombre": "Abrir en GitHub",
       "etiqueta": "Abrir en GitHub",
       "rect": [
-        16,
-        629,
+        24,
+        621,
         176,
         36
       ],
@@ -280,8 +280,8 @@
       "nombre": "Copiar informe",
       "etiqueta": "Copiar informe",
       "rect": [
-        200,
-        629,
+        208,
+        621,
         176,
         36
       ],
@@ -308,8 +308,8 @@
       "nombre": "Guardar en archivo…",
       "etiqueta": "Guardar en archivo…",
       "rect": [
-        384,
-        629,
+        392,
+        621,
         176,
         36
       ],
@@ -336,8 +336,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        568,
-        629,
+        576,
+        621,
         176,
         36
       ],

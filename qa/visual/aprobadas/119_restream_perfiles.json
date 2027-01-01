@@ -5,12 +5,12 @@
   "pagina": "Perfiles",
   "png": "119_restream_perfiles.png",
   "tamano": [
-    644,
-    655
+    640,
+    671
   ],
   "cliente": [
-    628,
-    616
+    624,
+    632
   ],
   "tamano_minimo": [
     -1,
@@ -30,8 +30,8 @@
       "rect": [
         0,
         0,
-        644,
-        655
+        640,
+        671
       ],
       "visible": true,
       "habilitado": true,
@@ -58,8 +58,8 @@
       "rect": [
         0,
         0,
-        628,
-        616
+        624,
+        632
       ],
       "visible": true,
       "habilitado": true,
@@ -84,10 +84,10 @@
       "nombre": "PestanasRestream",
       "etiqueta": "",
       "rect": [
-        10,
-        10,
-        608,
-        540
+        20,
+        20,
+        584,
+        532
       ],
       "visible": true,
       "habilitado": true,
@@ -112,10 +112,10 @@
       "nombre": "PaginaPerfilesRestream",
       "etiqueta": "PaginaPerfilesRestream",
       "rect": [
-        14,
-        56,
-        600,
-        490
+        24,
+        66,
+        576,
+        482
       ],
       "visible": true,
       "habilitado": true,
@@ -140,9 +140,9 @@
       "nombre": "Perfiles",
       "etiqueta": "",
       "rect": [
-        26,
-        68,
-        576,
+        28,
+        78,
+        568,
         402
       ],
       "visible": true,
@@ -168,8 +168,8 @@
       "nombre": "Nuevo perfil",
       "etiqueta": "Nuevo perfil…",
       "rect": [
-        28,
-        496,
+        24,
+        502,
         127,
         36
       ],
@@ -196,8 +196,8 @@
       "nombre": "Editar…",
       "etiqueta": "Editar…",
       "rect": [
-        163,
-        496,
+        159,
+        502,
         82,
         36
       ],
@@ -224,8 +224,8 @@
       "nombre": "Cambiar nombre…",
       "etiqueta": "Cambiar nombre…",
       "rect": [
-        253,
-        496,
+        249,
+        502,
         157,
         36
       ],
@@ -252,8 +252,8 @@
       "nombre": "Duplicar",
       "etiqueta": "Duplicar",
       "rect": [
-        418,
-        496,
+        414,
+        502,
         87,
         36
       ],
@@ -280,8 +280,8 @@
       "nombre": "Eliminar",
       "etiqueta": "Eliminar",
       "rect": [
-        513,
-        496,
+        509,
+        502,
         87,
         36
       ],
@@ -308,10 +308,10 @@
       "nombre": "PaginaDestinosRestream",
       "etiqueta": "PaginaDestinosRestream",
       "rect": [
-        14,
-        56,
-        600,
-        490
+        24,
+        66,
+        576,
+        482
       ],
       "visible": false,
       "habilitado": true,
@@ -336,9 +336,9 @@
       "nombre": "Destinos",
       "etiqueta": "",
       "rect": [
-        26,
-        68,
-        576,
+        28,
+        78,
+        568,
         402
       ],
       "visible": false,
@@ -364,8 +364,8 @@
       "nombre": "Agregar destino",
       "etiqueta": "Agregar destino…",
       "rect": [
-        28,
-        496,
+        24,
+        502,
         154,
         36
       ],
@@ -392,8 +392,8 @@
       "nombre": "Actualizar",
       "etiqueta": "Actualizar",
       "rect": [
-        190,
-        496,
+        186,
+        502,
         100,
         36
       ],
@@ -420,10 +420,10 @@
       "nombre": "PaginaEventosRestream",
       "etiqueta": "PaginaEventosRestream",
       "rect": [
-        14,
-        56,
-        600,
-        490
+        24,
+        66,
+        576,
+        482
       ],
       "visible": false,
       "habilitado": true,
@@ -448,8 +448,8 @@
       "nombre": "staticText",
       "etiqueta": "Mostrar:",
       "rect": [
-        22,
-        70,
+        24,
+        80,
         59,
         24
       ],
@@ -476,8 +476,8 @@
       "nombre": "Mostrar",
       "etiqueta": "",
       "rect": [
-        89,
-        64,
+        91,
+        74,
         124,
         36
       ],
@@ -504,9 +504,9 @@
       "nombre": "Eventos",
       "etiqueta": "",
       "rect": [
-        26,
-        112,
-        576,
+        28,
+        122,
+        568,
         162
       ],
       "visible": false,
@@ -532,8 +532,8 @@
       "nombre": "staticText",
       "etiqueta": "Detalle del evento:",
       "rect": [
-        22,
-        286,
+        24,
+        296,
         132,
         24
       ],
@@ -560,9 +560,9 @@
       "nombre": "Detalle del evento",
       "etiqueta": "",
       "rect": [
-        32,
-        325,
-        564,
+        34,
+        335,
+        556,
         142
       ],
       "visible": false,
@@ -588,8 +588,8 @@
       "nombre": "Actualizar",
       "etiqueta": "Actualizar",
       "rect": [
-        28,
-        496,
+        24,
+        502,
         100,
         36
       ],
@@ -616,10 +616,10 @@
       "nombre": "PaginaCuentaRestream",
       "etiqueta": "PaginaCuentaRestream",
       "rect": [
-        14,
-        56,
-        600,
-        490
+        24,
+        66,
+        576,
+        482
       ],
       "visible": false,
       "habilitado": true,
@@ -645,8 +645,8 @@
       "etiqueta": "",
       "rect": [
         34,
-        73,
-        560,
+        83,
+        556,
         50
       ],
       "visible": false,
@@ -672,8 +672,8 @@
       "nombre": "Conectar",
       "etiqueta": "Conectar",
       "rect": [
-        28,
-        154,
+        24,
+        160,
         92,
         36
       ],
@@ -700,8 +700,8 @@
       "nombre": "Volver a autorizar",
       "etiqueta": "Volver a autorizar",
       "rect": [
-        28,
-        90,
+        44,
+        96,
         0,
         0
       ],
@@ -728,8 +728,8 @@
       "nombre": "Desconectar",
       "etiqueta": "Desconectar",
       "rect": [
-        28,
-        90,
+        44,
+        96,
         0,
         0
       ],
@@ -756,8 +756,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        543,
-        570,
+        525,
+        572,
         75,
         36
       ],

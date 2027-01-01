@@ -6,11 +6,11 @@
   "png": "91_resumen_asistente_base.png",
   "tamano": [
     456,
-    302
+    341
   ],
   "cliente": [
     440,
-    263
+    302
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        302
+        341
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        263
+        302
       ],
       "visible": true,
       "habilitado": true,
@@ -84,10 +84,10 @@
       "nombre": "Resumen de la preparación",
       "etiqueta": "",
       "rect": [
-        26,
-        23,
-        388,
-        165
+        34,
+        31,
+        372,
+        188
       ],
       "visible": true,
       "habilitado": true,
@@ -112,8 +112,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        328,
-        211,
+        320,
+        242,
         96,
         36
       ],

@@ -6,11 +6,11 @@
   "png": "101_texto_escena_base.png",
   "tamano": [
     456,
-    264
+    279
   ],
   "cliente": [
     440,
-    225
+    240
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        264
+        279
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        225
+        240
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Texto:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         44,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Texto",
       "etiqueta": "Bienvenido al directo",
       "rect": [
-        26,
-        51,
-        388,
+        34,
+        59,
+        372,
         22
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Tamaño de letra:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         119,
         24
       ],
@@ -168,10 +168,10 @@
       "nombre": "Tamaño de letra",
       "etiqueta": "",
       "rect": [
-        26,
-        123,
+        34,
+        131,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -196,8 +196,8 @@
       "nombre": "Aceptar",
       "etiqueta": "Aceptar",
       "rect": [
-        224,
-        173,
+        216,
+        180,
         96,
         36
       ],
@@ -224,8 +224,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        328,
-        173,
+        320,
+        180,
         96,
         36
       ],

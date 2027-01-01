@@ -5,15 +5,15 @@
   "pagina": null,
   "png": "116_directo_youtube_base.png",
   "tamano": [
-    841,
+    857,
     700
   ],
   "cliente": [
-    825,
+    841,
     661
   ],
   "tamano_minimo": [
-    841,
+    857,
     300
   ],
   "pantalla": [
@@ -30,7 +30,7 @@
       "rect": [
         0,
         0,
-        841,
+        857,
         700
       ],
       "visible": true,
@@ -56,10 +56,10 @@
       "nombre": "panel",
       "etiqueta": "panel",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         793,
-        577
+        561
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Título:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         44,
         24
       ],
@@ -112,8 +112,8 @@
       "nombre": "Título del directo",
       "etiqueta": "El directo del sábado",
       "rect": [
-        26,
-        51,
+        34,
+        59,
         756,
         22
       ],
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Descripción, opcional:",
       "rect": [
-        16,
-        92,
+        24,
+        100,
         156,
         24
       ],
@@ -168,8 +168,8 @@
       "nombre": "Descripción del directo",
       "etiqueta": "Charlas con la comunidad",
       "rect": [
-        26,
-        127,
+        34,
+        135,
         756,
         73
       ],
@@ -196,8 +196,8 @@
       "nombre": "staticText",
       "etiqueta": "Privacidad:",
       "rect": [
-        16,
-        219,
+        24,
+        227,
         76,
         24
       ],
@@ -224,8 +224,8 @@
       "nombre": "Privacidad",
       "etiqueta": "",
       "rect": [
-        16,
-        247,
+        24,
+        255,
         776,
         36
       ],
@@ -252,8 +252,8 @@
       "nombre": "staticText",
       "etiqueta": "Latencia:",
       "rect": [
-        16,
-        295,
+        24,
+        303,
         64,
         24
       ],
@@ -280,8 +280,8 @@
       "nombre": "Latencia",
       "etiqueta": "",
       "rect": [
-        16,
-        323,
+        24,
+        331,
         776,
         36
       ],
@@ -308,8 +308,8 @@
       "nombre": "Creado para niños",
       "etiqueta": "Creado para niños (YouTube desactiva el chat)",
       "rect": [
-        16,
-        371,
+        24,
+        379,
         384,
         30
       ],
@@ -336,8 +336,8 @@
       "nombre": "Permitir rebobinar",
       "etiqueta": "Permitir rebobinar el directo",
       "rect": [
-        408,
-        371,
+        416,
+        379,
         384,
         30
       ],
@@ -364,8 +364,8 @@
       "nombre": "staticText",
       "etiqueta": "Categoría:",
       "rect": [
-        16,
-        413,
+        24,
+        421,
         72,
         24
       ],
@@ -392,8 +392,8 @@
       "nombre": "Categoría",
       "etiqueta": "",
       "rect": [
-        16,
-        441,
+        24,
+        449,
         776,
         36
       ],
@@ -420,8 +420,8 @@
       "nombre": "staticText",
       "etiqueta": "Etiquetas, separadas por comas:",
       "rect": [
-        16,
-        489,
+        24,
+        497,
         229,
         24
       ],
@@ -448,8 +448,8 @@
       "nombre": "Etiquetas",
       "etiqueta": "música, charlas",
       "rect": [
-        26,
-        524,
+        34,
+        532,
         756,
         22
       ],
@@ -476,8 +476,8 @@
       "nombre": "staticText",
       "etiqueta": "Miniatura:",
       "rect": [
-        16,
-        565,
+        24,
+        573,
         70,
         24
       ],
@@ -504,8 +504,8 @@
       "nombre": "Miniatura",
       "etiqueta": "Ninguna",
       "rect": [
-        26,
-        600,
+        34,
+        608,
         756,
         54
       ],
@@ -532,8 +532,8 @@
       "nombre": "Elegir miniatura",
       "etiqueta": "Elegir miniatura…",
       "rect": [
-        16,
-        665,
+        24,
+        673,
         155,
         36
       ],
@@ -560,8 +560,8 @@
       "nombre": "Eliminar miniatura",
       "etiqueta": "Eliminar miniatura",
       "rect": [
-        179,
-        665,
+        187,
+        673,
         161,
         36
       ],
@@ -588,8 +588,8 @@
       "nombre": "staticText",
       "etiqueta": "Lista de reproducción:",
       "rect": [
-        16,
-        713,
+        24,
+        721,
         159,
         24
       ],
@@ -616,8 +616,8 @@
       "nombre": "Lista de reproducción",
       "etiqueta": "",
       "rect": [
-        16,
-        741,
+        24,
+        749,
         776,
         36
       ],
@@ -644,8 +644,8 @@
       "nombre": "Cargar listas",
       "etiqueta": "Cargar listas (sin sesión de YouTube)",
       "rect": [
-        16,
-        781,
+        24,
+        789,
         120,
         36
       ],
@@ -672,8 +672,8 @@
       "nombre": "staticText",
       "etiqueta": "Revisión de OBS:",
       "rect": [
-        16,
-        829,
+        24,
+        837,
         120,
         24
       ],
@@ -700,8 +700,8 @@
       "nombre": "Revisión de OBS",
       "etiqueta": "",
       "rect": [
-        26,
-        864,
+        34,
+        872,
         756,
         22
       ],
@@ -728,8 +728,8 @@
       "nombre": "Transmitir",
       "etiqueta": "Transmitir",
       "rect": [
-        597,
-        609,
+        605,
+        601,
         102,
         36
       ],
@@ -756,8 +756,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        707,
-        609,
+        715,
+        601,
         102,
         36
       ],

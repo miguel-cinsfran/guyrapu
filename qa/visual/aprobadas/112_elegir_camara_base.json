@@ -6,11 +6,11 @@
   "png": "112_elegir_camara_base.png",
   "tamano": [
     456,
-    301
+    317
   ],
   "cliente": [
     440,
-    262
+    278
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        301
+        317
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        262
+        278
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Cámaras de Windows:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         156,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Cámaras de Windows",
       "etiqueta": "",
       "rect": [
-        20,
-        48,
-        400,
+        28,
+        56,
+        384,
         142
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "Elegir",
       "etiqueta": "Elegir",
       "rect": [
-        224,
-        210,
+        216,
+        218,
         96,
         36
       ],
@@ -168,8 +168,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        328,
-        210,
+        320,
+        218,
         96,
         36
       ],

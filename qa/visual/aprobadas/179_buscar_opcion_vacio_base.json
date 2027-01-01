@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Buscar una opción:",
       "rect": [
-        8,
-        8,
+        24,
+        24,
         135,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Buscar una opción",
       "etiqueta": "",
       "rect": [
-        18,
-        43,
-        508,
+        34,
+        59,
+        476,
         22
       ],
       "visible": true,
@@ -140,8 +140,8 @@
       "nombre": "staticText",
       "etiqueta": "Resultados:",
       "rect": [
-        8,
-        84,
+        24,
+        100,
         83,
         24
       ],
@@ -168,10 +168,10 @@
       "nombre": "Resultados",
       "etiqueta": "",
       "rect": [
-        12,
-        116,
-        520,
-        249
+        28,
+        132,
+        488,
+        217
       ],
       "visible": true,
       "habilitado": true,
@@ -196,8 +196,8 @@
       "nombre": "Ir a la opción",
       "etiqueta": "Ir a la opción",
       "rect": [
-        315,
-        377,
+        299,
+        361,
         124,
         36
       ],
@@ -224,8 +224,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        447,
-        377,
+        431,
+        361,
         89,
         36
       ],

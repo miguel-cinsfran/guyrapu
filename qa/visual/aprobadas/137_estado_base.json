@@ -6,11 +6,11 @@
   "png": "137_estado_base.png",
   "tamano": [
     456,
-    221
+    237
   ],
   "cliente": [
     440,
-    182
+    198
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        221
+        237
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        182
+        198
       ],
       "visible": true,
       "habilitado": true,
@@ -84,9 +84,9 @@
       "nombre": "Estado de la sesión",
       "etiqueta": "",
       "rect": [
-        20,
-        20,
-        400,
+        28,
+        28,
+        384,
         90
       ],
       "visible": true,
@@ -112,8 +112,8 @@
       "nombre": "Cerrar",
       "etiqueta": "Cerrar",
       "rect": [
-        328,
-        130,
+        320,
+        138,
         96,
         36
       ],

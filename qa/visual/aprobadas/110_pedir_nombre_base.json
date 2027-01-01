@@ -6,11 +6,11 @@
   "png": "110_pedir_nombre_base.png",
   "tamano": [
     456,
-    187
+    203
   ],
   "cliente": [
     440,
-    148
+    164
   ],
   "tamano_minimo": [
     440,
@@ -31,7 +31,7 @@
         0,
         0,
         456,
-        187
+        203
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         440,
-        148
+        164
       ],
       "visible": true,
       "habilitado": true,
@@ -84,8 +84,8 @@
       "nombre": "staticText",
       "etiqueta": "Nombre de la fuente:",
       "rect": [
-        16,
-        16,
+        24,
+        24,
         150,
         24
       ],
@@ -112,9 +112,9 @@
       "nombre": "Nombre de la fuente",
       "etiqueta": "Cámara",
       "rect": [
-        26,
-        51,
-        388,
+        34,
+        59,
+        372,
         22
       ],
       "visible": true,
@@ -168,8 +168,8 @@
       "nombre": "Agregar",
       "etiqueta": "Agregar",
       "rect": [
-        224,
-        96,
+        216,
+        104,
         96,
         36
       ],
@@ -196,8 +196,8 @@
       "nombre": "Cancelar",
       "etiqueta": "Cancelar",
       "rect": [
-        328,
-        96,
+        320,
+        104,
         96,
         36
       ],
