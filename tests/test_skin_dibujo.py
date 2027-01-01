@@ -700,6 +700,39 @@ class TestComportamientos(unittest.TestCase):
             self.assertTrue(_tiene_color(sin_foco, _T.edge_control))
             self.assertFalse(_tiene_color(sin_foco, _T.accent))
 
+    def test_p5_los_cuatro_iconos_de_la_columna_son_del_peso_bold(self):
+        from guyrapu.ui.skin import iconos_riel
+
+        bold = {
+            "magnifying-glass": (
+                "M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,"
+                "12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,"
+                "44,112Z"),
+            "broadcast": (
+                "M128,84a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,84Zm0,64a20,"
+                "20,0,1,1,20-20A20,20,0,0,1,128,148Zm77.39,12.7A83.94,83.94,0,"
+                "0,1,190.61,184a12,12,0,0,1-17.89-16,59.92,59.92,0,0,0,0-80,"
+                "12,12,0,0,1,17.89-16,84.07,84.07,0,0,1,14.78,88.7ZM83.28,168"
+                "a12,12,0,0,1-17.89,16,83.94,83.94,0,0,1,0-112A12,12,0,0,1,"
+                "83.28,88a59.92,59.92,0,0,0,0,80ZM252,128a123.63,123.63,0,0,"
+                "1-35.43,86.78A12,12,0,1,1,199.43,198a99.88,99.88,0,0,0,0-"
+                "140,12,12,0,0,1,17.14-16.8A123.63,123.63,0,0,1,252,128ZM"
+                "56.57,198a12,12,0,0,1-17.14,16.8,123.89,123.89,0,0,1,0-"
+                "173.56A12,12,0,0,1,56.57,58a99.88,99.88,0,0,0,0,140Z"),
+            "download-simple": (
+                "M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,"
+                "0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,"
+                "0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,"
+                "0v83L96.49,95.51a12,12,0,0,0-17,17Z"),
+            "list": (
+                "M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,"
+                "1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM"
+                "216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z"),
+        }
+        for nombre, trazo in bold.items():
+            with self.subTest(icono=nombre):
+                self.assertEqual(iconos_riel.TRAZOS[nombre], trazo)
+
     def test_iconos_fila_toma_el_trazo_de_warning_de_iconos_riel(self):
         from guyrapu.ui.skin import iconos_fila, iconos_riel
 

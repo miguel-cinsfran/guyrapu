@@ -21,8 +21,8 @@ from guyrapu.ui.lista_acciones import ListaConVacio
 TITULO = N_("Buscar en el chat")
 # Traductores: fila sin texto escrito; «Buscar en el chat» es el campo de texto.
 TEXTO_ESCRIBE = N_(
-    "No hay mensajes. Aquí aparecen los mensajes del chat que coinciden con lo "
-    "que escribas. Escribe un texto en Buscar en el chat para verlos.")
+    "Escribe para buscar. Aquí aparecen los mensajes del chat que coinciden "
+    "con lo que escribas.")
 # Traductores: fila sin coincidencias; {texto} es lo escrito en el campo.
 TEXTO_SIN_COINCIDENCIAS = N_(
     "No hay mensajes con «{texto}». Aquí aparecen los mensajes del chat que "

@@ -7,10 +7,12 @@ volumen, 2 cola y leídos, 3 total de Super Chats. Los proporcionales reparten
 lo que sobra; los fijos se miden con la fuente real más un margen.
 """
 
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import N_, _
 
 _MARGEN = 24
 RAYA = "—"
+# Traductores: texto de la voz en la columna y en la barra cuando no hay una elegida.
+SIN_VOZ = N_("Sin voz elegida")
 
 # Campo fijo: índice en la barra y muestra que siempre entra entera.
 _FIJOS = (
@@ -55,10 +57,13 @@ def textos_barra_estado(conectado, titulo, silenciada, voz, velocidad,
     else:
         # Traductores: {sin_tts} avisa si la lectura está silenciada.
         estado = _("Desconectado{sin_tts}").format(sin_tts=sin_tts)
-    # Traductores: {nombre} es la voz activa; la raya indica que no hay dato.
-    sonido = _("Voz: {nombre}, velocidad {velocidad}, volumen {volumen} %").format(
-        nombre=_nombre_voz(voz), velocidad=_valor(velocidad),
-        volumen=_valor(volumen))
+    if not voz or voz == RAYA:
+        sonido = _(SIN_VOZ)
+    else:
+        # Traductores: {nombre} es la voz activa; la raya indica que no hay dato.
+        sonido = _("Voz: {nombre}, velocidad {velocidad}, volumen {volumen} %").format(
+            nombre=_nombre_voz(voz), velocidad=_valor(velocidad),
+            volumen=_valor(volumen))
     # Traductores: la raya indica que no hay dato.
     espera = _("Cola: {n}, leídos: {leidos}").format(
         n=_valor(cola), leidos=_valor(leidos))

@@ -77,6 +77,7 @@ SUPERFICIES = {
     "buscador_contenido.py": "descargas",
     "buscador_tandas.py": "descargas",
     "barra_progreso.py": "descargas",
+    "skin/barra_estado.py": "principal",
     "descargas_listas.py": "descargas",
     "descargas_acciones.py": "descargas",
     "aviso_progreso.py": "descargas",

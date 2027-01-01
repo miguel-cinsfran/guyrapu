@@ -11,6 +11,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.capture import chat_adicional
+from guyrapu.capture import metadatos
 from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico
 from guyrapu.core.idioma import _
@@ -30,6 +31,7 @@ from guyrapu.ui.campo_enlace import CampoEnlace
 from guyrapu.ui.chat_vacio import filas_de_chat, poner_linea_vacia
 from guyrapu.ui.chat_vivo import ControladorChat
 from guyrapu.ui.gui_redactar import PanelRedactar
+from guyrapu.ui.skin import barra_estado as piel_barra_estado
 from guyrapu.ui.skin import filas, letra
 from guyrapu.ui.tema import _T, _pintar, _tc, _titulo, poner_fuente_de_lista
 from guyrapu.youtube import cuota_pagina
@@ -77,8 +79,8 @@ def construir(frame):
     if not tema.ALTO_CONTRASTE:
         frame.sb.SetFont(letra.fuente(15))
         frame.sb.SetStatusStyles([wx.SB_FLAT] * 4)
-    # (Sin fondo: la barra de estado nativa lo ignora.)
-    _pintar(frame.sb, fg=_T.dim)
+    _pintar(frame.sb, bg=_T.bg, fg=_T.dim)
+    piel_barra_estado.vestir(frame.sb)
     frame.sb.SetStatusWidths(
         anchos_barra_estado(lambda t: frame.sb.GetTextExtent(t)[0]))
     frame._actualizar_sb()
@@ -231,7 +233,7 @@ def construir_pagina_info(frame, parent) -> wx.Panel:
     # lectura con NVDA, que recorre el cuadro como texto normal (flechas,
     # selección, copiar). Es la opción accesible frente a un wx.html.
     frame.txt_info = wx.TextCtrl(
-        pag, value="", name=_("Información del vídeo"),
+        pag, value=metadatos.texto_vacio(False), name=_("Información del vídeo"),
         style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_AUTO_URL | wx.TE_RICH2)
     frame.txt_info.SetToolTip(
         _("Datos del vídeo: canal, vistas, descripción. Solo lectura. Para "

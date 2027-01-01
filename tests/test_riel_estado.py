@@ -59,8 +59,14 @@ class TestEstado(unittest.TestCase):
             "Voz: Ana, velocidad 45",
             riel_estado.texto_voz("Ana", 45))
         self.assertEqual(
-            "Voz: —, velocidad —",
+            "Voz: Ana, velocidad —",
+            riel_estado.texto_voz("Ana", None))
+        self.assertEqual(
+            "Sin voz elegida",
             riel_estado.texto_voz("", None))
+        self.assertEqual(
+            "Sin voz elegida",
+            riel_estado.texto_voz("—", 0))
 
     def test_recorta_con_puntos_suspensivos_si_no_entra(self):
         medir = lambda texto: len(texto)
@@ -83,7 +89,7 @@ class TestEstado(unittest.TestCase):
                      "mostrar_total_superchats": True},
             _formato_total_sc=lambda: "Super Chats: 0")
         self.assertEqual(
-            ["Desconectado", "Voz: —, velocidad 0, volumen 100 %",
+            ["Desconectado", "Sin voz elegida",
              "Cola: 0, leídos: 0", "Super Chats: 0"],
             riel_estado.textos_barra(marco))
 

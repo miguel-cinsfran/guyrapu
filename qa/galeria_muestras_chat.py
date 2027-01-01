@@ -29,6 +29,35 @@ def destruir(ventana):
         logger.debug("No se pudo destruir la ventana: %s", exc)
 
 
+def _sembrar_comentarios_e_info(frame, parche):
+    from guyrapu.ui import gui_comentarios
+    from guyrapu.youtube import youtube_api
+
+    frame.set_metadatos({
+        "titulo": "Directo de prueba",
+        "canal": "Canal de prueba",
+        "vistas": 120,
+        "en_vivo": True,
+        "descripcion": "Descripción de muestra del directo.",
+    })
+    panel = frame._com_panel
+    panel.set_video("abcdefghijk", autocargar=False)
+    parche(mock.patch.object(gui_comentarios, "anunciar"))
+    parche(mock.patch.object(gui_comentarios._snd, "reproducir"))
+    panel._pagina_ok((
+        youtube_api.Comentario(
+            "Ana", "Comentario de muestra con me gusta y respuestas", 4,
+            "2026-01-15T12:00:00Z", 2, "comentario-1", "canal-ana"),
+        youtube_api.Comentario(
+            "Beto", "Segundo comentario de muestra", 0,
+            "2026-01-15T12:05:00Z", 0, "comentario-2", "canal-beto"),
+        youtube_api.Comentario(
+            "Cris", "Respuesta de muestra", 0,
+            "2026-01-15T12:06:00Z", 0, "comentario-3", "canal-cris",
+            es_respuesta=True),
+    ), "", panel._generacion)
+
+
 def con_directo(datos, frame):
     """Deja la ventana principal con un directo conectado y su chat."""
     from guyrapu.core.idioma import _
@@ -46,6 +75,7 @@ def con_directo(datos, frame):
         "Directo de prueba con un título largo que se corta con puntos "
         "suspensivos al final")
     gui_construccion.fijar_tipo(frame, _("Directo de YouTube"))
+    _sembrar_comentarios_e_info(frame, parche)
     parche(mock.patch.object(chat_vivo.wx, "CallLater",
                              return_value=mock.Mock()))
     for autor, texto, tipo, monto in (("Ana", "¡Hola a todos!", "text", ""),

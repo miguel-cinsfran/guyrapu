@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from guyrapu.core.idioma import _
 from guyrapu.downloads.estados_descarga import DESCARGANDO
+from guyrapu.ui.barra_estado import SIN_VOZ
 from guyrapu.ui.guy import vida
 
 RAYA = "—"
@@ -38,9 +39,11 @@ def nombre_estado(texto):
 
 def texto_voz(nombre, velocidad):
     """El segundo renglón del riel con la voz y su velocidad."""
+    if not nombre or nombre == RAYA:
+        return _(SIN_VOZ)
     # Traductores: {nombre} es la voz activa y {velocidad}, su velocidad.
     return _("Voz: {nombre}, velocidad {velocidad}").format(
-        nombre=nombre or RAYA,
+        nombre=nombre,
         velocidad=RAYA if velocidad is None else velocidad)
 
 

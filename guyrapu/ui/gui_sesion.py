@@ -12,6 +12,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.capture import deteccion
+from guyrapu.capture import metadatos
 from guyrapu.capture import redaccion
 from guyrapu.core import diagnostico, paths, resumen_sesion
 from guyrapu.core.idioma import _
@@ -115,6 +116,7 @@ def set_conectado(ventana, conectado: bool,
             ventana._mostrar_zona(True)
             ventana._region_idx = gui.REG_CONTENIDO
             ventana._anunciar_conectado()
+            ventana.set_metadatos(getattr(ventana, "_metadatos", {}))
             wx.CallAfter(ventana._foco_contenido)
     else:
         ventana._reiniciar_datos_sesion()
@@ -162,7 +164,9 @@ def reiniciar_datos_sesion(ventana) -> None:
     ventana._sc_totales.clear()
     # Panel de información del vídeo.
     ventana._metadatos = {}
-    try:    ventana.txt_info.SetValue("")
+    try:
+        ventana.txt_info.SetValue(metadatos.texto_vacio(False))
+        ventana.txt_info.SetInsertionPoint(0)
     except Exception as error: logger.debug("no se pudo limpiar la información: %s", error)
     # Reproductor y panel de comentarios.
     try:    ventana._rep_panel.detener_todo()

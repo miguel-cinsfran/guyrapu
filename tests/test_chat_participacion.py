@@ -95,10 +95,19 @@ class TestVentanaParticipacion(unittest.TestCase):
     def test_sin_mensajes_muestra_la_linea_vacia(self):
         dialogo = self._abrir()
         self.assertTrue(dialogo.lista_vacia.vacia())
-        self.assertEqual(dialogo.lb_participacion.GetString(0),
-                         "No hay mensajes en este directo. Aquí aparece cuántos "
-                         "mensajes y regalos envió cada persona. Conecta un "
-                         "directo y espera a que lleguen mensajes.")
+        self.assertEqual(
+            dialogo.lb_participacion.GetString(0),
+            "No hay mensajes. Aquí aparece cuántos mensajes y regalos envió "
+            "cada persona. Conecta un directo para verlo.")
+
+    def test_p7_con_directo_conectado_sin_mensajes_dice_su_texto(self):
+        self.frame._conectado = True
+        dialogo = self._abrir()
+        self.assertTrue(dialogo.lista_vacia.vacia())
+        self.assertEqual(
+            dialogo.lb_participacion.GetString(0),
+            "No hay mensajes en este directo. Aquí aparece cuántos mensajes y "
+            "regalos envió cada persona a medida que llegan.")
 
     def test_muestra_las_lineas_ordenadas(self):
         self._sumar("Beto", "B")
@@ -209,9 +218,8 @@ class TestVentanaParticipacion(unittest.TestCase):
             dialogo._guardar()
         crear.assert_not_called()
         anunciar.assert_called_once_with(
-            "No hay mensajes en este directo. Aquí aparece cuántos mensajes y "
-            "regalos envió cada persona. Conecta un directo y espera a que "
-            "lleguen mensajes.")
+            "No hay mensajes. Aquí aparece cuántos mensajes y regalos envió "
+            "cada persona. Conecta un directo para verlo.")
 
     def test_si_falla_avisa_con_el_sonido_de_error(self):
         self._sumar()

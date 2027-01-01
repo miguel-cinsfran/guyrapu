@@ -26,10 +26,14 @@ from guyrapu.voice import sound_player as _snd
 
 # Traductores: título de la ventana con la participación del chat.
 TITULO = N_("Participación en el chat")
-# Traductores: fila de un directo sin mensajes en la lista de participación.
-TEXTO_VACIO = N_(
+# Traductores: fila de un directo conectado sin mensajes en la lista de participación.
+TEXTO_VACIO_DIRECTO = N_(
     "No hay mensajes en este directo. Aquí aparece cuántos mensajes y regalos "
-    "envió cada persona. Conecta un directo y espera a que lleguen mensajes.")
+    "envió cada persona a medida que llegan.")
+# Traductores: fila sin mensajes en la lista de participación sin directo conectado.
+TEXTO_VACIO = N_(
+    "No hay mensajes. Aquí aparece cuántos mensajes y regalos envió cada "
+    "persona. Conecta un directo para verlo.")
 TITULO_GUARDAR = N_("Guardar participación")
 # Traductores: traduce solo «Archivos de texto»; no cambies «(*.txt)|*.txt».
 FILTRO = N_("Archivos de texto (*.txt)|*.txt")
@@ -48,6 +52,9 @@ class VentanaParticipacion(wx.Dialog):
                          name="ParticipacionEnElChat")
         self._acciones = acciones
         self._participacion = acciones.chat_vivo.participacion
+        self._texto_vacio = _(
+            TEXTO_VACIO_DIRECTO if getattr(parent, "_conectado", False)
+            else TEXTO_VACIO)
         self._orden = ORDEN_MENSAJES
         self._lineas = self._participacion.lineas(self._orden)
         self._crear_controles()
@@ -67,7 +74,7 @@ class VentanaParticipacion(wx.Dialog):
             panel, style=wx.LB_SINGLE | wx.LB_HSCROLL, name=_("Participación"))
         nombre_accesible(self.lb_participacion, _("Participación"))
         self.lista_vacia = ListaConVacio(
-            self.lb_participacion, _(TEXTO_VACIO))
+            self.lb_participacion, self._texto_vacio)
         formulario.agregar_lista(vs, rotulo, self.lb_participacion)
 
         self._crear_orden(panel, vs)
@@ -140,7 +147,7 @@ class VentanaParticipacion(wx.Dialog):
 
     def _guardar(self, evento=None):
         if not self._lineas:
-            anunciar(_(TEXTO_VACIO))
+            anunciar(self._texto_vacio)
             return
         with wx.FileDialog(
                 self, _(TITULO_GUARDAR), wildcard=_(FILTRO),

@@ -292,7 +292,7 @@ class TestRielComandos(RielBase):
         self.assertEqual(r.guy.GetName(), "Guy: desconectado")
         self.assertEqual(r.guy.GetLabel(), "Guy: desconectado")
         self.assertEqual(r.guy._vida.situacion, vida.SIN_CONEXION)
-        self.assertEqual(r.voz.GetLabel(), "Voz: —, velocidad 0")
+        self.assertEqual(r.voz.GetLabel(), "Sin voz elegida")
         frame._conectado = True
         frame.sesion.tipo_video = gui.deteccion.LIVE
         frame._actualizar_sb()
@@ -341,6 +341,8 @@ class TestRielComandos(RielBase):
         self.assertTrue(texto.endswith("..."))
         self.assertLessEqual(
             r.voz.GetTextExtent(texto)[0], r.voz.GetSize().width)
+        from tests.test_nombre_msaa import _accesible
+        self.assertEqual(_accesible(r.voz.GetHandle()).accName(0), texto)
         with mock.patch.object(
                 r.guy, "poner_estado",
                 wraps=r.guy.poner_estado) as poner, \
@@ -354,6 +356,22 @@ class TestRielComandos(RielBase):
         rotulo.assert_not_called()
         voz.assert_not_called()
         refresco.assert_not_called()
+
+    def test_p6_sin_voz_elegida_en_columna_barra_y_nombre_accesible(self):
+        from tests.test_nombre_msaa import _accesible
+        frame = self._ventana()
+        r = frame._riel
+        self.assertEqual(r.voz.GetLabel(), "Sin voz elegida")
+        self.assertEqual(frame.sb.GetStatusText(1), "Sin voz elegida")
+        self.assertEqual(
+            _accesible(r.voz.GetHandle()).accName(0), r.voz.GetLabel())
+        frame._voz_nombre = "Ana"
+        frame._actualizar_sb()
+        self.assertEqual(r.voz.GetLabel(), "Voz: Ana, velocidad 0")
+        self.assertEqual(frame.sb.GetStatusText(1),
+                         "Voz: Ana, velocidad 0, volumen 100 %")
+        self.assertEqual(
+            _accesible(r.voz.GetHandle()).accName(0), r.voz.GetLabel())
 
     def test_p4_activar_a_guy_anuncia_y_suena_con_la_familia(self):
         anuncios, sonidos = [], []

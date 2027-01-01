@@ -1416,6 +1416,21 @@ msgstr "Broadcast: {texto}"
 msgid "Sin información del vídeo."
 msgstr "No video information."
 
+#. Traductores: aviso del panel de información con un vídeo conectado que no
+#. trajo datos.
+#: guyrapu/capture/metadatos.py
+msgid "No hay información de este vídeo."
+msgstr "No information for this video."
+
+#. Traductores: aviso del panel de información sin ningún vídeo conectado.
+#: guyrapu/capture/metadatos.py
+msgid ""
+"No hay información. Aquí aparecen el canal, las vistas y la descripción del"
+" vídeo. Conecta un vídeo o un directo para verlos."
+msgstr ""
+"No information. The channel, views and video description appear here. "
+"Connect to a video or a live stream to see them."
+
 #. Traductores: línea del panel de información de un directo. {vistas} es
 #. cuántas personas miran.
 #. Traductores: línea del panel de información de un vídeo. {vistas} es cuántas
@@ -11637,11 +11652,9 @@ msgstr "{autor} is no longer muted"
 #. texto.
 #: guyrapu/ui/chat_buscar.py
 msgid ""
-"No hay mensajes. Aquí aparecen los mensajes del chat que coinciden con lo "
-"que escribas. Escribe un texto en Buscar en el chat para verlos."
-msgstr ""
-"There are no messages. The chat messages matching what you type appear "
-"here. Type text in Search chat to see them."
+"Escribe para buscar. Aquí aparecen los mensajes del chat que coinciden con "
+"lo que escribas."
+msgstr "Type to search. The chat messages that match what you type appear here."
 
 #. Traductores: fila sin coincidencias; {texto} es lo escrito en el campo.
 #: guyrapu/ui/chat_buscar.py
@@ -11692,6 +11705,26 @@ msgstr "Results"
 msgid "&Cerrar"
 msgstr "&Close"
 
+#. Traductores: fila de un directo conectado sin mensajes en la lista de
+#. participación.
+#: guyrapu/ui/chat_participacion.py
+msgid ""
+"No hay mensajes en este directo. Aquí aparece cuántos mensajes y regalos "
+"envió cada persona a medida que llegan."
+msgstr ""
+"There are no messages in this live stream. How many messages and gifts each"
+" person sent appears here as they arrive."
+
+#. Traductores: fila sin mensajes en la lista de participación sin directo
+#. conectado.
+#: guyrapu/ui/chat_participacion.py
+msgid ""
+"No hay mensajes. Aquí aparece cuántos mensajes y regalos envió cada "
+"persona. Conecta un directo para verlo."
+msgstr ""
+"There are no messages. How many messages and gifts each person sent appears"
+" here. Connect to a live stream to see it."
+
 #: guyrapu/ui/avisos_ventana.py guyrapu/ui/chat_buscar.py
 #: guyrapu/ui/chat_participacion.py guyrapu/ui/dialogo_estado.py
 #: guyrapu/ui/dialogo_informe_problema.py guyrapu/ui/gui_actualizacion.py
@@ -11701,15 +11734,6 @@ msgstr "&Close"
 #: guyrapu/ui/voces_acomodo.py
 msgid "Cerrar"
 msgstr "Close"
-
-#. Traductores: fila de un directo sin mensajes en la lista de participación.
-#: guyrapu/ui/chat_participacion.py
-msgid ""
-"No hay mensajes en este directo. Aquí aparece cuántos mensajes y regalos "
-"envió cada persona. Conecta un directo y espera a que lleguen mensajes."
-msgstr ""
-"There are no messages in this live stream. How many messages and gifts each"
-" person sent appears here. Connect to a live stream and wait for messages."
 
 #: guyrapu/ui/chat_participacion.py
 msgid "Guardar participación"
@@ -22216,6 +22240,12 @@ msgstr "You are asked about everything."
 #: guyrapu/ui/banda_musica.py
 msgid "En pausa"
 msgstr "Paused"
+
+#. Traductores: texto de la voz en la columna y en la barra cuando no hay una
+#. elegida.
+#: guyrapu/ui/barra_estado.py
+msgid "Sin voz elegida"
+msgstr "No voice selected"
 
 #. Traductores: crea una lista nueva; segunda, su nombre accesible.
 #: guyrapu/ui/musica_ventana.py

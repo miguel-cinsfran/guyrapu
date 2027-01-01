@@ -597,7 +597,7 @@ class ReproductorPanel(wx.Panel):
         nombre_accesible(self._video, _("Vídeo. Ctrl+F abre la pantalla completa."))
 
         # Transporte con iconos (nombre accesible + tooltip).
-        self._ic_play  = iconos.icono("play", _T.primary_t)
+        self._ic_play  = iconos.icono("play", _T.btn_t)
         self._ic_pause = iconos.icono("pause", _T.primary_t)
         self._ic_mute  = iconos.icono("mute", _T.text)
         self._ic_sound = iconos.icono("sound", _T.text)
@@ -606,7 +606,6 @@ class ReproductorPanel(wx.Panel):
         # atajos Ctrl+… y por Tab+Espacio.
         # Traductores: botones del reproductor.
         self.btn_play  = self._btn_icono(self._ic_play, _("Reproducir"), _("Reproducir o pausar"))
-        tema.boton_principal(self.btn_play)
         self.btn_retro = self._btn_icono(iconos.icono("retro", _T.text),
                                          _("Retroceder 1 min"), _("Retroceder 1 minuto"))
         self.btn_avanz = self._btn_icono(iconos.icono("avanz", _T.text),
@@ -1312,6 +1311,7 @@ class ReproductorPanel(wx.Panel):
     def _mostrar_pausa(self, reproduciendo: bool):
         """Pone icono + texto del botón play/pausa según el estado."""
         self.btn_play.SetBitmap(self._ic_pause if reproduciendo else self._ic_play)
+        (tema.boton_principal if reproduciendo else tema.boton_secundario)(self.btn_play)
         # Traductores: botón de pausa y reproducción.
         self.btn_play.SetLabel(_("Pausar") if reproduciendo else _("Reproducir"))
         if reproduciendo and self._imagen_visible is not None:

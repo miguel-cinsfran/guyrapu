@@ -14,6 +14,17 @@ from guyrapu.core.idioma import N_, _
 
 # Traductores: aviso del panel de información cuando no hay datos.
 _SIN_INFO = N_("Sin información del vídeo.")
+# Traductores: aviso del panel de información con un vídeo conectado que no trajo datos.
+_SIN_INFO_CONECTADO = N_("No hay información de este vídeo.")
+# Traductores: aviso del panel de información sin ningún vídeo conectado.
+_SIN_INFO_VACIO = N_(
+    "No hay información. Aquí aparecen el canal, las vistas y la descripción "
+    "del vídeo. Conecta un vídeo o un directo para verlos.")
+
+
+def texto_vacio(conectado: bool = False) -> str:
+    """Texto del panel de información cuando no hay datos que mostrar."""
+    return _(_SIN_INFO_CONECTADO if conectado else _SIN_INFO_VACIO)
 
 
 def _fmt_num(n) -> str:
@@ -44,12 +55,12 @@ def _fmt_duracion(seg) -> str:
     return f"{h}:{m:02d}:{sec:02d}" if h else f"{m}:{sec:02d}"
 
 
-def formatear(meta: dict) -> str:
+def formatear(meta: dict, conectado: bool = False) -> str:
     """Texto del panel de información, en orden: título, canal, vistas (o
     espectadores si es directo), me gusta, comentarios, fecha, duración y
     descripción. Omite lo que no venga. Devuelve un aviso si no hay nada."""
     if not meta:
-        return _(_SIN_INFO)
+        return texto_vacio(conectado)
 
     lineas = []
     titulo = (meta.get("titulo") or "").strip()

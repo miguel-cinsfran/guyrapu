@@ -469,8 +469,7 @@ class TestAcomodoPrincipal(unittest.TestCase):
         frame = self._ventana()
         self.assertEqual(frame.sb.GetFieldsCount(), 4)
         self.assertEqual(frame.sb.GetStatusText(0), "Desconectado")
-        self.assertEqual(frame.sb.GetStatusText(1),
-                         "Voz: —, velocidad 0, volumen 100 %")
+        self.assertEqual(frame.sb.GetStatusText(1), "Sin voz elegida")
         self.assertEqual(frame.sb.GetStatusText(2), "Cola: 0, leídos: 0")
         self.assertEqual(frame.sb.GetStatusText(3), "Super Chats: 0")
         if not tema.ALTO_CONTRASTE:
@@ -556,22 +555,37 @@ class TestAcomodoPrincipal(unittest.TestCase):
                     return True
         return False
 
-    def test_p5_reproducir_principal_estado_dim_y_iconos_claros(self):
+    def test_p4_reproducir_principal_solo_mientras_reproduce(self):
         if tema.ALTO_CONTRASTE:
             self.skipTest("con alto contraste dibuja Windows")
         frame = self._ventana()
         panel = frame._rep_panel
-        self.assertEqual(panel.btn_play.GetBackgroundColour(), _T.primary)
-        self.assertEqual(panel.btn_play.GetForegroundColour(), _T.primary_t)
+        self.assertEqual(panel.btn_play.GetBackgroundColour(), _T.btn)
+        self.assertEqual(panel.btn_play.GetForegroundColour(), _T.btn_t)
+        self.assertEqual(panel.btn_play.GetName(), "Reproducir")
+        self.assertEqual(panel.btn_play.GetToolTipText(),
+                         "Reproducir o pausar")
         self.assertEqual(panel.lbl_estado.GetForegroundColour(), _T.dim)
-        self.assertTrue(self._tiene_color(panel._ic_play, _T.primary_t))
+        self.assertTrue(self._tiene_color(panel._ic_play, _T.btn_t))
         self.assertTrue(self._tiene_color(panel._ic_pause, _T.primary_t))
         for boton in (panel.btn_retro, panel.btn_avanz, panel.btn_stop,
                       panel.btn_mute, panel.btn_fs):
             self.assertEqual(boton.GetBackgroundColour(), _T.btn)
         panel._mostrar_pausa(True)
+        self.assertEqual(panel.btn_play.GetBackgroundColour(), _T.primary)
+        self.assertEqual(panel.btn_play.GetForegroundColour(), _T.primary_t)
+        self.assertEqual(panel.btn_play.GetLabel(), "Pausar")
+        self.assertEqual(panel.btn_play.GetName(), "Reproducir")
+        self.assertEqual(panel.btn_play.GetToolTipText(),
+                         "Reproducir o pausar")
         self.assertTrue(
             self._tiene_color(panel.btn_play.GetBitmap(), _T.primary_t))
+        panel._mostrar_pausa(False)
+        self.assertEqual(panel.btn_play.GetBackgroundColour(), _T.btn)
+        self.assertEqual(panel.btn_play.GetForegroundColour(), _T.btn_t)
+        self.assertEqual(panel.btn_play.GetLabel(), "Reproducir")
+        self.assertTrue(
+            self._tiene_color(panel.btn_play.GetBitmap(), _T.btn_t))
 
 
 if __name__ == "__main__":

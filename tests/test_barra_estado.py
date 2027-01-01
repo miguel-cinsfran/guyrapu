@@ -72,8 +72,17 @@ class TestTextosBarraEstado(unittest.TestCase):
             conectado=True, titulo="", silenciada=False, voz=None,
             velocidad=None, volumen=None, cola=None, leidos=None,
             superchats="", mostrar_superchats=True)
-        self.assertEqual(textos[1], "Voz: —, velocidad —, volumen — %")
+        self.assertEqual(textos[1], "Sin voz elegida")
         self.assertEqual(textos[2], "Cola: —, leídos: —")
+
+    def test_p6_sin_voz_elegida_es_el_mismo_texto_en_la_barra(self):
+        for voz in ("", None, "—"):
+            with self.subTest(voz=voz):
+                textos = textos_barra_estado(
+                    conectado=True, titulo="", silenciada=False, voz=voz,
+                    velocidad=4, volumen=100, cola=0, leidos=0,
+                    superchats="", mostrar_superchats=True)
+                self.assertEqual(textos[1], "Sin voz elegida")
 
     def test_p6_titulo_cortado_termina_en_puntos_suspensivos(self):
         de_35 = "a" * 35

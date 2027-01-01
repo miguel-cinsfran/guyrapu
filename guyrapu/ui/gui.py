@@ -821,7 +821,7 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
             return
         self._metadatos = meta or {}
         try:
-            self.txt_info.SetValue(metadatos.formatear(self._metadatos))
+            self.txt_info.SetValue(metadatos.formatear(self._metadatos, bool(self._conectado)))
             self.txt_info.SetInsertionPoint(0)   # que el lector empiece arriba
         except Exception as exc:
             logger.debug("set_metadatos: %s", exc)

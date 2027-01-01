@@ -182,6 +182,18 @@ class TestMuestraConChatDeLaGaleria(unittest.TestCase):
             self.assertTrue(con_chat._zona.IsShown(),
                             con_chat.nb.GetPageText(i))
 
+    def test_p9_la_muestra_con_chat_tiene_comentarios_e_informacion(self):
+        con_chat = self._armar("principal_con_chat")
+        self.assertEqual(con_chat._com_panel._video_id, "abcdefghijk")
+        filas = list(con_chat._com_panel.lb.GetStrings())
+        self.assertEqual(len(filas), 3)
+        self.assertTrue(filas[0].startswith("Ana"), filas)
+        self.assertTrue(filas[1].startswith("Beto"), filas)
+        texto = con_chat.txt_info.GetValue()
+        self.assertIn("Directo de prueba", texto)
+        self.assertIn("Canal de prueba", texto)
+        self.assertNotIn("No hay información", texto)
+
 
 if __name__ == "__main__":
     unittest.main()

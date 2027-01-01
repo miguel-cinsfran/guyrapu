@@ -35,8 +35,15 @@ class TestFormateadores(unittest.TestCase):
 class TestFormatear(unittest.TestCase):
 
     def test_vacio(self):
-        self.assertEqual(formatear({}), "Sin información del vídeo.")
-        self.assertEqual(formatear(None), "Sin información del vídeo.")
+        sin_video = (
+            "No hay información. Aquí aparecen el canal, las vistas y la "
+            "descripción del vídeo. Conecta un vídeo o un directo para verlos.")
+        self.assertEqual(formatear({}), sin_video)
+        self.assertEqual(formatear(None), sin_video)
+        self.assertEqual(formatear({}, conectado=True),
+                         "No hay información de este vídeo.")
+        self.assertEqual(formatear(None, conectado=True),
+                         "No hay información de este vídeo.")
 
     def test_orden_y_etiquetas_vod(self):
         meta = {

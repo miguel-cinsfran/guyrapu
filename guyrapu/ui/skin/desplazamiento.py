@@ -97,6 +97,8 @@ def _dpi(hdc):
 
 def alto_texto(w, ancho) -> int:
     """Alto real en píxeles del texto enriquecido al ancho disponible."""
+    if not w.GetValue():
+        return 0
     dc = wx.ClientDC(w)
     hdc = dc.GetHandle()
     dpi_x, dpi_y = _dpi(hdc)

@@ -454,6 +454,16 @@ class TestSkinCampos(unittest.TestCase):
         campo.AppendText("\n" + largo)
         self._esperar_barra(campo, True)
 
+    def test_p3_rico_vacio_sin_barra_y_cien_renglones_con_barra(self):
+        _dialogo, campo = self._un_campo(
+            wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2, "", lineas=4)
+        self._esperar_barra(campo, False)
+        largo = "\n".join(f"línea {n}" for n in range(100))
+        campo.SetValue(largo)
+        self._esperar_barra(campo, True)
+        campo.SetValue("")
+        self._esperar_barra(campo, False)
+
     def test_p1_rico_barra_al_cambiar_el_tamano_de_la_ventana(self):
         dialogo, panel = self._crear_dialogo()
         medio = "\n".join(f"línea {n}" for n in range(20))

@@ -39,6 +39,15 @@ class _BotonFalso:
     def SetBitmap(self, _bmp):
         pass
 
+    def SetBackgroundColour(self, _color):
+        pass
+
+    def SetForegroundColour(self, _color):
+        pass
+
+    def Refresh(self, *_args):
+        pass
+
 
 class _CasillaFalsa:
     def __init__(self):
