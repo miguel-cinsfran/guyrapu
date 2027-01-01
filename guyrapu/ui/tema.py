@@ -257,6 +257,9 @@ def agrandar_letra(control, puntos_sistema: float) -> None:
     fuente.SetFractionalPointSize(base)
     control.SetFont(fuente)
     control.InvalidateBestSize()
+    if isinstance(control, wx.TopLevelWindow):
+        # El mínimo de una ventana son píxeles de pantalla, no renglones.
+        return
     nuevo = control.GetBestSize()
     ancho = nuevo.width if minimo.width == ideal.width else minimo.width
     alto = minimo.height

@@ -176,8 +176,8 @@ def _ancho_necesario(ventana, sizer_raiz, ancho_cliente) -> int:
     return necesario
 
 
-def _agrandar_si_no_entra(ventana) -> None:
-    """Crece la ventana hasta el tamaño que pide su contenido, sin achicarla."""
+def _ajustar_al_contenido_y_a_la_pantalla(ventana) -> None:
+    """Crece hasta lo que pide el contenido, sin pasar nunca de la pantalla."""
     if not isinstance(ventana, wx.TopLevelWindow):
         return
     sizer = _sizer_de_ventana(ventana)
@@ -194,8 +194,13 @@ def _agrandar_si_no_entra(ventana) -> None:
     maximo = ventana.GetMaxSize().height
     if maximo > 0:
         tope_alto = min(tope_alto, maximo)
-    ancho = max(actual.width, min(necesidad.width + borde_x, area.width))
-    alto = max(actual.height, min(necesidad.height + borde_y, tope_alto))
+    ancho = min(area.width, max(actual.width, necesidad.width + borde_x))
+    alto = min(area.height, max(
+        actual.height, min(necesidad.height + borde_y, tope_alto)))
+    minimo = ventana.GetMinSize()
+    if minimo.width > area.width or minimo.height > area.height:
+        ventana.SetMinSize((min(minimo.width, area.width),
+                            min(minimo.height, area.height)))
     if (ancho, alto) == (actual.width, actual.height):
         return
     # Crece desde el centro: las ventanas se centran antes de pintarse, y con
@@ -236,9 +241,9 @@ def pintar_ventana(ventana) -> None:
         tema.agrandar_letra(control, puntos_sistema)
         pendientes.extend(reversed(control.GetChildren()))
     _igualar_anchos(ventana)
-    # Deja al día los anchos y mínimos que lee `_agrandar_si_no_entra`.
+    # Deja al día los anchos y mínimos que lee el ajuste de tamaño.
     _reacomodar(ventana)
-    _agrandar_si_no_entra(ventana)
+    _ajustar_al_contenido_y_a_la_pantalla(ventana)
     for control, inicio, fin in selecciones:
         control.SetSelection(inicio, fin)
     if tema.ALTO_CONTRASTE:

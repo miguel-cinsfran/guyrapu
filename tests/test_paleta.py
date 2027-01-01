@@ -518,6 +518,38 @@ class TestPintarVentana(unittest.TestCase):
         self.assertLessEqual(chico.GetSize().width, area.width)
         self.assertLessEqual(chico.GetSize().height, area.height)
 
+    def test_la_ventana_mas_alta_que_la_pantalla_se_achica(self):
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoAlto",
+                            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        self.addCleanup(destruir, dialogo)
+        dialogo.SetMinSize((500, 672))
+        dialogo.SetSize((500, 700))
+        sizer = wx.BoxSizer(wx.VERTICAL)
+        sizer.Add(200, 300)
+        dialogo.SetSizer(sizer)
+        display = mock.Mock()
+        for alto in (672, 560):
+            with self.subTest(alto=alto):
+                display.GetClientArea.return_value = wx.Rect(0, 0, 1280, alto)
+                with mock.patch.object(
+                        paleta.wx, "Display", return_value=display):
+                    paleta.pintar_ventana(dialogo)
+                self.assertEqual(dialogo.GetSize(), wx.Size(500, alto))
+                self.assertEqual(dialogo.GetMinSize(), wx.Size(500, alto))
+                self.assertGreaterEqual(dialogo.GetPosition().y, 0)
+
+    def test_el_minimo_de_una_ventana_no_crece_con_la_letra(self):
+        # Con la letra de Windows son 672 píxeles: pasaba por un campo de 44
+        # renglones y la ventana pedía 848.
+        dialogo = wx.Dialog(None, title="Prueba", name="DialogoMinimo")
+        self.addCleanup(destruir, dialogo)
+        dialogo.SetFont(wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT))
+        alto = 44 * dialogo.GetCharHeight() + 12
+        dialogo.SetMinSize((500, alto))
+        tema.agrandar_letra(
+            dialogo, dialogo.GetFont().GetFractionalPointSize())
+        self.assertEqual(dialogo.GetMinSize(), wx.Size(500, alto))
+
     def _crecida(self, lugar):
         """Rectángulo de un diálogo de 200 por 100 en `lugar` ya crecido."""
         dialogo = wx.Dialog(None)
@@ -526,7 +558,7 @@ class TestPintarVentana(unittest.TestCase):
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(600, 300)
         dialogo.SetSizer(sizer)
-        paleta._agrandar_si_no_entra(dialogo)
+        paleta._ajustar_al_contenido_y_a_la_pantalla(dialogo)
         rect = dialogo.GetRect()
         self.assertGreaterEqual(rect.width, 600)
         self.assertGreaterEqual(rect.height, 300)

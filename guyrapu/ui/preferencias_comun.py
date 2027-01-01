@@ -11,7 +11,7 @@ from guyrapu.core.idioma import _
 from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.desplegable import crear, llenar as llenar_lista
 from guyrapu.ui import formulario, tema
-from guyrapu.ui.skin import letra
+from guyrapu.ui.skin import categorias, letra
 from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
@@ -258,4 +258,5 @@ def acomodar_preferencias(dialogo) -> int:
         panel.SetSize(dialogo.GetClientSize())
         dialogo.Layout()
         panel.Layout()
+        categorias.reclamar_alto(dialogo.lista_categorias)
     return min(480, wx.Display(dialogo).GetClientArea().height)
