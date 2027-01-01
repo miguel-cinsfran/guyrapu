@@ -206,10 +206,10 @@ class TestBotonGuy(unittest.TestCase):
             mapa = boton._dibujar_mapa(236, 212)
             self._afirmar_cielo(mapa, (momento.DIA, vida.EN_PAUSA))
 
-    def test_el_dibujo_llena_el_ancho_y_se_recorta_solo_por_arriba(self):
+    def test_la_escena_llena_el_ancho_y_se_recorta_solo_por_arriba(self):
         boton = self._crear(mostrar=False)
-        entero = boton._dibujar_mapa(236, 212).ConvertToImage()
-        recortado = boton._dibujar_mapa(236, 120).ConvertToImage()
+        entero = self._mapa_escena(boton, 236, 212, {}).ConvertToImage()
+        recortado = self._mapa_escena(boton, 236, 120, {}).ConvertToImage()
         for fila in range(30):
             for x in range(236):
                 with self.subTest(fila=fila, x=x):

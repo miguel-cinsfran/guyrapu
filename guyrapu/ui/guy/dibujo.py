@@ -105,7 +105,8 @@ class Dibujo:
         dc = wx.MemoryDC(mapa)
         dc.DrawBitmap(escena_mapa, 0, 0)
         if con_guy:
-            self._pintar_guy(dc, mapa, escena_mapa, figura.guy(pose, color, otro, par, desde, t))
+            self._pintar_guy(dc, mapa, escena_mapa, figura.guy(
+                pose, color, otro, par, desde, t, alto * figura.ANCHO / ancho))
             if con_foco:
                 self._dibujar_anillo(dc, ancho, alto, grosor, radio)
         dc.SelectObject(wx.NullBitmap)
