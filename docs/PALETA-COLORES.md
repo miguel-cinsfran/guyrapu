@@ -153,11 +153,11 @@ del nombre, de modo que la misma persona tiene siempre el mismo color. El hash
 recorre puntos de código (no unidades UTF-16), y Python y JavaScript deben dar
 el mismo resultado; hay un test de paridad en `tests/test_overlay_datos.py`.
 Si se cambia la lista, cambiarla en los dos sitios. Todos superan 4,5:1 sobre
-`FONDO_PEOR`: van de 5,04 a 7,45.
+`FONDO_PEOR`: van de 5,04 a 8,20. Ninguno es dorado, que es del dinero.
 
 ```
-#ED8068  #5FBFA8  #E0AE4E  #8FB8E8  #C79BE0  #9CC97E
-#F0908A  #6FD0C4  #D8C06A  #B0A8F0  #E3A277  #7FC8E8
+#ED8068  #5FBFA8  #7FD69A  #8FB8E8  #C79BE0  #9CC97E
+#F0908A  #6FD0C4  #BFD46A  #B0A8F0  #E3A277  #7FC8E8
 ```
 
 ## Documentación HTML: `scripts/generar_docs.py`

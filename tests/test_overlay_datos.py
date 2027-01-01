@@ -1,6 +1,9 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
+import colorsys
+import re
 import unittest
+from pathlib import Path
 
 from guyrapu.obs.overlay_datos import (
     COLOR_CUERPO,
@@ -58,6 +61,22 @@ class OverlayDatosTests(unittest.TestCase):
         for color in colores:
             with self.subTest(color=color):
                 self.assertGreaterEqual(relacion_de_contraste(color, FONDO_PEOR), 4.5)
+
+    def test_ningun_nombre_lleva_el_dorado_del_dinero(self):
+        def tono(color):
+            rojo, verde, azul = (
+                int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+            return colorsys.rgb_to_hsv(rojo, verde, azul)[0] * 360
+        for color in PALETA_NOMBRES:
+            with self.subTest(color=color):
+                self.assertGreater(abs(tono(color) - tono(COLOR_DORADO)), 12)
+
+    def test_la_pagina_y_la_app_usan_los_mismos_colores_de_nombre(self):
+        pagina = (Path(__file__).resolve().parent.parent
+                  / "web" / "chat.html").read_text(encoding="utf-8")
+        lista = re.search(r"var PALETA = \[(.*?)\];", pagina, re.S).group(1)
+        self.assertEqual(
+            tuple(re.findall(r"#[0-9A-F]{6}", lista)), PALETA_NOMBRES)
 
     def test_relacion_es_simetrica_y_esta_en_rango(self):
         relacion = relacion_de_contraste("#000000", "#FFFFFF")

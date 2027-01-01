@@ -7,8 +7,8 @@ from guyrapu.core.tipos_mensaje import (
 )
 
 PALETA_NOMBRES = (
-    "#ED8068", "#5FBFA8", "#E0AE4E", "#8FB8E8", "#C79BE0", "#9CC97E",
-    "#F0908A", "#6FD0C4", "#D8C06A", "#B0A8F0", "#E3A277", "#7FC8E8",
+    "#ED8068", "#5FBFA8", "#7FD69A", "#8FB8E8", "#C79BE0", "#9CC97E",
+    "#F0908A", "#6FD0C4", "#BFD46A", "#B0A8F0", "#E3A277", "#7FC8E8",
 )
 COLOR_YOUTUBE = "#ED8068"
 COLOR_TIKTOK = "#3FB8A8"
