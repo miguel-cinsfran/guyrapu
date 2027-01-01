@@ -6,11 +6,11 @@
   "png": "76_estilo_base.png",
   "tamano": [
     868,
-    619
+    609
   ],
   "cliente": [
     852,
-    580
+    570
   ],
   "tamano_minimo": [
     664,
@@ -31,7 +31,7 @@
         0,
         0,
         868,
-        619
+        609
       ],
       "visible": true,
       "habilitado": true,
@@ -59,7 +59,7 @@
         0,
         0,
         852,
-        580
+        570
       ],
       "visible": true,
       "habilitado": true,
@@ -225,9 +225,9 @@
       "etiqueta": "",
       "rect": [
         26,
-        201,
+        199,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -253,9 +253,9 @@
       "etiqueta": "5.0",
       "rect": [
         26,
-        201,
+        199,
         58,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -281,9 +281,9 @@
       "etiqueta": "",
       "rect": [
         85,
-        201,
+        199,
         17,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -309,7 +309,7 @@
       "etiqueta": "Negrita",
       "rect": [
         16,
-        249,
+        244,
         394,
         30
       ],
@@ -337,7 +337,7 @@
       "etiqueta": "Color del texto:",
       "rect": [
         16,
-        291,
+        286,
         108,
         24
       ],
@@ -365,7 +365,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        319,
+        314,
         394,
         36
       ],
@@ -393,7 +393,7 @@
       "etiqueta": "Color del contorno:",
       "rect": [
         16,
-        367,
+        362,
         189,
         24
       ],
@@ -421,7 +421,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        395,
+        390,
         189,
         36
       ],
@@ -449,7 +449,7 @@
       "etiqueta": "Ancho del contorno:",
       "rect": [
         221,
-        367,
+        362,
         189,
         24
       ],
@@ -477,9 +477,9 @@
       "etiqueta": "",
       "rect": [
         231,
-        398,
+        393,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -505,7 +505,7 @@
       "etiqueta": "Color del fondo:",
       "rect": [
         16,
-        444,
+        438,
         189,
         24
       ],
@@ -533,7 +533,7 @@
       "etiqueta": "",
       "rect": [
         16,
-        472,
+        466,
         189,
         36
       ],
@@ -561,7 +561,7 @@
       "etiqueta": "Opacidad del fondo:",
       "rect": [
         221,
-        444,
+        438,
         189,
         24
       ],
@@ -589,9 +589,9 @@
       "etiqueta": "",
       "rect": [
         231,
-        475,
+        469,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -813,9 +813,9 @@
       "etiqueta": "",
       "rect": [
         436,
-        277,
+        275,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -841,9 +841,9 @@
       "etiqueta": "350",
       "rect": [
         436,
-        277,
+        275,
         58,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -869,9 +869,9 @@
       "etiqueta": "",
       "rect": [
         495,
-        277,
+        275,
         17,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -897,7 +897,7 @@
       "etiqueta": "Animación de salida:",
       "rect": [
         426,
-        325,
+        320,
         146,
         24
       ],
@@ -925,7 +925,7 @@
       "etiqueta": "",
       "rect": [
         426,
-        353,
+        348,
         410,
         36
       ],
@@ -953,7 +953,7 @@
       "etiqueta": "Duración de la salida (milisegundos):",
       "rect": [
         426,
-        401,
+        396,
         261,
         24
       ],
@@ -981,9 +981,9 @@
       "etiqueta": "",
       "rect": [
         436,
-        434,
+        427,
         76,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -1009,9 +1009,9 @@
       "etiqueta": "250",
       "rect": [
         436,
-        434,
+        427,
         58,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -1037,9 +1037,9 @@
       "etiqueta": "",
       "rect": [
         495,
-        434,
+        427,
         17,
-        31
+        30
       ],
       "visible": true,
       "habilitado": true,
@@ -1065,7 +1065,7 @@
       "etiqueta": "Esquinas redondeadas",
       "rect": [
         426,
-        482,
+        472,
         201,
         30
       ],
@@ -1093,7 +1093,7 @@
       "etiqueta": "Sombra",
       "rect": [
         635,
-        482,
+        472,
         201,
         30
       ],
@@ -1121,7 +1121,7 @@
       "etiqueta": "Aceptar",
       "rect": [
         636,
-        528,
+        518,
         96,
         36
       ],
@@ -1149,7 +1149,7 @@
       "etiqueta": "Cancelar",
       "rect": [
         740,
-        528,
+        518,
         96,
         36
       ],
