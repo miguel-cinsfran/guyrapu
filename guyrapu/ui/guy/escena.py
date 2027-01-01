@@ -36,8 +36,8 @@ _VIAJE = {"sin_conexion": ((-118, 62), (-24, 30), (150, 0)),
 _LUZ = {
     (DIA, "sin_conexion"): (1, .96, .90, 1.08), (DIA, "en_pausa"): (1, .985, .95, 1.03),
     (DIA, "leyendo"): (1, 1, 1, 1), (DIA, "al_aire"): (1, .985, .94, 1),
-    (NOCHE, "sin_conexion"): (.64, .73, .88, 1.28), (NOCHE, "en_pausa"): (.67, .76, .90, 1.26),
-    (NOCHE, "leyendo"): (.70, .79, .92, 1.24), (NOCHE, "al_aire"): (.80, .82, .87, 1.18),
+    (NOCHE, "sin_conexion"): (.72, .77, .85, 1.26), (NOCHE, "en_pausa"): (.745, .795, .87, 1.24),
+    (NOCHE, "leyendo"): (.775, .82, .89, 1.22), (NOCHE, "al_aire"): (.83, .84, .87, 1.18),
 }
 _TORMENTA = (.70, .75, .81, 1.16)
 
