@@ -647,7 +647,7 @@
         270,
         257,
         456,
-        169
+        146
       ],
       "visible": true,
       "habilitado": true,
@@ -672,7 +672,7 @@
       "nombre": "Atrás",
       "etiqueta": "Atrás",
       "rect": [
-        432,
+        536,
         460,
         96,
         36
@@ -700,7 +700,7 @@
       "nombre": "Siguiente",
       "etiqueta": "Siguiente",
       "rect": [
-        536,
+        640,
         460,
         96,
         36
@@ -728,7 +728,7 @@
       "nombre": "Omitir",
       "etiqueta": "Omitir",
       "rect": [
-        640,
+        260,
         460,
         96,
         36

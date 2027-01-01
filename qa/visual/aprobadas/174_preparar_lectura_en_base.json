@@ -700,7 +700,7 @@
       "nombre": "Back",
       "etiqueta": "Back",
       "rect": [
-        432,
+        536,
         460,
         96,
         36
@@ -728,7 +728,7 @@
       "nombre": "Next",
       "etiqueta": "Next",
       "rect": [
-        536,
+        640,
         460,
         96,
         36
@@ -756,7 +756,7 @@
       "nombre": "Skip",
       "etiqueta": "Skip",
       "rect": [
-        640,
+        260,
         460,
         96,
         36

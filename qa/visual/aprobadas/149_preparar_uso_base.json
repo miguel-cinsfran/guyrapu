@@ -560,7 +560,7 @@
       "nombre": "Siguiente",
       "etiqueta": "Siguiente",
       "rect": [
-        536,
+        640,
         460,
         96,
         36
@@ -588,7 +588,7 @@
       "nombre": "Omitir",
       "etiqueta": "Omitir",
       "rect": [
-        640,
+        260,
         460,
         96,
         36

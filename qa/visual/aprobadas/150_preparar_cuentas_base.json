@@ -561,8 +561,8 @@
       "etiqueta": "YouTube: sin sesión.",
       "rect": [
         260,
-        144,
-        476,
+        150,
+        251,
         24
       ],
       "visible": true,
@@ -588,8 +588,8 @@
       "nombre": "Iniciar sesión en YouTube, sin sesión",
       "etiqueta": "Iniciar sesión en YouTube",
       "rect": [
-        260,
-        180,
+        519,
+        144,
         217,
         36
       ],
@@ -617,8 +617,8 @@
       "etiqueta": "TikTok: sin sesión.",
       "rect": [
         260,
-        228,
-        476,
+        198,
+        266,
         24
       ],
       "visible": true,
@@ -644,8 +644,8 @@
       "nombre": "Iniciar sesión en TikTok, sin sesión",
       "etiqueta": "Iniciar sesión en TikTok",
       "rect": [
-        260,
-        264,
+        534,
+        192,
         202,
         36
       ],
@@ -672,7 +672,7 @@
       "nombre": "Atrás",
       "etiqueta": "Atrás",
       "rect": [
-        432,
+        536,
         460,
         96,
         36
@@ -700,7 +700,7 @@
       "nombre": "Siguiente",
       "etiqueta": "Siguiente",
       "rect": [
-        536,
+        640,
         460,
         96,
         36
@@ -728,7 +728,7 @@
       "nombre": "Omitir",
       "etiqueta": "Omitir",
       "rect": [
-        640,
+        260,
         460,
         96,
         36
