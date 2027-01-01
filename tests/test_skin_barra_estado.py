@@ -5,6 +5,9 @@
 Abre ventanas reales: se corre en la PC donde no está el dueño.
 """
 
+import ctypes
+import gc
+import time
 import unittest
 from unittest import mock
 
@@ -126,6 +129,77 @@ class TestSkinBarraEstado(unittest.TestCase):
             sb = marco.CreateStatusBar(4, name="BarraEstado")
             barra_estado.vestir(sb)
         self.assertFalse(hasattr(sb, "_pintar_skin"))
+
+
+class TestBarraEstadoPantalla(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self._alto_contraste = tema.ALTO_CONTRASTE
+        self.addCleanup(setattr, tema, "ALTO_CONTRASTE",
+                        self._alto_contraste)
+        tema.ALTO_CONTRASTE = False
+        self.addCleanup(tema.usar_paleta, False)
+        self.addCleanup(self.app.MSWEnableDarkMode, wx.App.DarkMode_Auto)
+        self.addCleanup(gc.collect)
+
+    def _barra(self):
+        marco = wx.Frame(None, title="Barra", size=(640, 200))
+        self.addCleanup(destruir, marco)
+        sb = marco.CreateStatusBar(4, name="BarraEstado")
+        sb.SetStatusWidths([240, 180, 120, 120])
+        sb.SetStatusText("Desconectado", 0)
+        sb.SetStatusText("Sin voz elegida", 1)
+        sb.SetStatusText("Cola: 0, leídos: 0", 2)
+        sb.SetStatusText("Super Chats: 0", 3)
+        barra_estado.vestir(sb)
+        marco.ShowWithoutActivating()
+        marco.Layout()
+        wx.Yield()
+        return sb
+
+    def _colores_en_pantalla(self, sb, plazo=2.0):
+        fin = time.monotonic() + plazo
+        while True:
+            sb.Refresh(False)
+            sb.Update()
+            wx.Yield()
+            ancho, alto = sb.GetClientSize()
+            dc = wx.ClientDC(sb)
+            try:
+                fondo = _rgb(dc.GetPixel(4, max(0, alto - 2)))
+                linea = _rgb(dc.GetPixel(4, 0))
+            finally:
+                del dc
+            if (fondo, linea) == (_rgb(_T.bg), _rgb(_T.edge)):
+                return fondo, linea
+            if time.monotonic() >= fin:
+                return fondo, linea
+            time.sleep(0.01)
+
+    def test_despues_de_dibujarse_no_pide_dibujarse_otra_vez(self):
+        sb = self._barra()
+        sb.Refresh(False)
+        sb.Update()
+        pendiente = ctypes.windll.user32.GetUpdateRect(
+            ctypes.c_void_p(sb.GetHandle()), None, False)
+        self.assertFalse(pendiente)
+
+    def test_p1_en_pantalla_claro_y_oscuro_con_los_colores_de_la_app(self):
+        for oscura in (False, True):
+            with self.subTest(oscura=oscura):
+                tema.usar_paleta(oscura)
+                if oscura:
+                    if not self.app.MSWEnableDarkMode(
+                            wx.App.DarkMode_Always):
+                        raise AssertionError(
+                            "no se pudo activar el modo oscuro de la app")
+                else:
+                    self.app.MSWEnableDarkMode(wx.App.DarkMode_Auto)
+                sb = self._barra()
+                fondo, linea = self._colores_en_pantalla(sb)
+                self.assertEqual(fondo, _rgb(_T.bg))
+                self.assertEqual(linea, _rgb(_T.edge))
 
 
 if __name__ == "__main__":
