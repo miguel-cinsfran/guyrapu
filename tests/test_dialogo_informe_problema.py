@@ -8,8 +8,9 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from unittest import mock
 
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from guyrapu.core.idioma import _
+from guyrapu.ui import formulario
 
 try:
     import wx
@@ -94,6 +95,41 @@ class TestDialogoInformeProblema(unittest.TestCase):
         dialogo.Show()
         try:
             self.assertIs(wx.Window.FindFocus(), dialogo.campo_descripcion)
+        finally:
+            dialogo.Hide()
+
+    def test_p4_acciones_a_la_izquierda_y_cerrar_a_la_derecha(self):
+        dialogo = self._dialogo()
+        dialogo.Show()
+        try:
+            wx.Yield()
+            dialogo.Layout()
+            panel = dialogo.panel
+            acciones = (dialogo.btn_github, dialogo.btn_copiar,
+                        dialogo.btn_guardar)
+            self.assertEqual(rect_visible(acciones[0]).x,
+                             formulario.MARGEN)
+            for boton in acciones:
+                self.assertEqual(
+                    boton.GetSize().width,
+                    max(formulario.ANCHO_MINIMO_BOTON,
+                        boton.GetBestSize().GetWidth()))
+            for anterior, siguiente in zip(acciones, acciones[1:]):
+                self.assertEqual(
+                    siguiente.GetPosition().x
+                    - (anterior.GetPosition().x
+                       + anterior.GetSize().width),
+                    formulario.ENTRE_BOTONES)
+            cerrar = rect_visible(dialogo.btn_cerrar)
+            self.assertEqual(
+                cerrar.x + cerrar.width,
+                panel.GetClientSize().width - formulario.MARGEN)
+            ultimo = acciones[-1]
+            self.assertGreaterEqual(
+                cerrar.x, ultimo.GetPosition().x + ultimo.GetSize().width)
+            self.assertEqual(
+                len({b.GetPosition().y for b in
+                     acciones + (dialogo.btn_cerrar,)}), 1)
         finally:
             dialogo.Hide()
 

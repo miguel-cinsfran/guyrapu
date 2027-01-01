@@ -26,6 +26,7 @@ from guyrapu.ui.preferencias_comun import EleccionTexto, nombre_de_etiqueta
 TEXTO_AVANZADO = N_(
     "Este perfil está en modo Avanzado. El codificador, la tasa de bits de vídeo "
     "y el preset se cambian pasándolo a modo Sencillo.")
+HUECO_BARRA = 12
 
 
 class DialogoAjustesPerfil(wx.Dialog):
@@ -55,19 +56,48 @@ class DialogoAjustesPerfil(wx.Dialog):
         contenido = wx.BoxSizer(wx.VERTICAL)
         zona = wx.ScrolledWindow(panel, style=wx.TAB_TRAVERSAL | wx.VSCROLL)
         zona.SetScrollRate(0, 20)
-        filas_ajuste.declarar(zona, margen=0)
+        self._zona = zona
+        self._filas = filas_ajuste.declarar(zona, margen=0)
         secciones = wx.BoxSizer(wx.VERTICAL)
         self._crear_video(zona, secciones, ajustes)
         self._crear_transmision(zona, secciones, ajustes)
         self._crear_grabacion(zona, secciones, ajustes)
         self._crear_audio(zona, secciones, ajustes)
         formulario.armar_pagina(zona, secciones)
+        zona.Bind(wx.EVT_SIZE, self._al_redimensionar_zona)
         zona.SetMinSize((-1, secciones.GetMinSize().height))
         contenido.Add(zona, 1, wx.EXPAND)
         self._crear_botones(panel, contenido)
         formulario.ajustar_tamano(self, panel, contenido)
+        wx.CallAfter(self._ajustar_hueco_barra)
         self.btn_guardar.SetDefault()
         tema.boton_principal(self.btn_guardar)
+
+    def _al_redimensionar_zona(self, evento):
+        evento.Skip()
+        self._ajustar_hueco_barra()
+        wx.CallAfter(self._ajustar_hueco_barra)
+
+    def _ajustar_hueco_barra(self):
+        try:
+            zona = getattr(self, "_zona", None)
+            if not zona:
+                return
+            exterior = zona.GetSizer()
+            if exterior is None or not exterior.GetChildren():
+                return
+            item = exterior.GetChildren()[0]
+            margen = HUECO_BARRA if zona.HasScrollbar(wx.VERTICAL) else 0
+            if (self._filas.margen == margen
+                    and item.GetBorder() == zona.FromDIP(margen)):
+                return
+            self._filas.margen = margen
+            item.SetFlag(wx.EXPAND | wx.ALL)
+            item.SetBorder(zona.FromDIP(margen))
+            zona.Layout()
+            zona.Refresh(False)
+        except RuntimeError:
+            return
 
     def _eleccion(self, caja, zona, texto, normalizar=None):
         rotulo = wx.StaticText(zona, label=_(texto))
@@ -96,7 +126,6 @@ class DialogoAjustesPerfil(wx.Dialog):
         return control
 
     def _crear_video(self, zona, contenido, ajustes):
-        caja = formulario.agregar_seccion(contenido, zona, _("Vídeo"))
         vertical = ajustes.alto_lienzo > ajustes.ancho_lienzo
         self.rad_orientacion = wx.RadioBox(
             zona, label=_("Orientación"),
@@ -104,7 +133,8 @@ class DialogoAjustesPerfil(wx.Dialog):
             style=wx.RA_SPECIFY_ROWS, name=_("Orientación"))
         nombre_accesible(self.rad_orientacion, _("Orientación"))
         self.rad_orientacion.SetSelection(1 if vertical else 0)
-        formulario.agregar_bloque(caja, self.rad_orientacion)
+        formulario.agregar_bloque(contenido, self.rad_orientacion)
+        caja = formulario.agregar_seccion(contenido, zona, _("Vídeo"))
         self.cho_lienzo = self._eleccion(caja, zona, _("&Lienzo:"))
         self.cho_salida = self._eleccion(caja, zona, _("&Salida:"))
         self._poner_resoluciones(vertical, (ajustes.ancho_lienzo,

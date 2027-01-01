@@ -89,6 +89,8 @@ class TestMedidas(BaseMedidas):
         self.assertEqual(formulario.ANCHO_MINIMO, 440)
         self.assertEqual(formulario.ANCHO_COLUMNA, 300)
         self.assertEqual(formulario.ANCHO_NUMERICO, 96)
+        self.assertEqual(formulario.ENTRE_COLUMNAS, 16)
+        self.assertEqual(formulario.ENTRE_COLUMNAS_DE_CUADRO, 32)
         self.assertEqual(formulario.ENTRE_CASILLAS, 8)
         self.assertEqual(formulario.ENTRE_BOTONES, 8)
         self.assertEqual(formulario.ETIQUETA_A_CONTROL_EN_RENGLON, 8)
@@ -396,11 +398,27 @@ class TestMedidas(BaseMedidas):
                    False) for rotulo in ("&Uno:", "&Dos:")]
         formulario.agregar_par(self.contenido, *campos)
         self._medir()
-        anchos = [rect_visible(control).width for _, control, _ in campos]
+        rect_uno, rect_dos = (rect_visible(control)
+                              for _, control, _ in campos)
+        anchos = [rect_uno.width, rect_dos.width]
         libre = (self.panel.GetClientSize().width - 2 * formulario.MARGEN
                  - formulario.ENTRE_COLUMNAS)
         self.assertLessEqual(abs(anchos[0] - anchos[1]), 1)
         self.assertAlmostEqual(sum(anchos), libre, delta=1)
+        self.assertEqual(rect_dos.x - (rect_uno.x + rect_uno.width), 16)
+        self.assertEqual(formulario.ENTRE_COLUMNAS, 16)
+
+    def test_p1_las_dos_columnas_de_un_cuadro_separan_treinta_y_dos(self):
+        izquierda = wx.BoxSizer(wx.VERTICAL)
+        derecha = wx.BoxSizer(wx.VERTICAL)
+        _, uno = self._fila("&Uno:", wx.TextCtrl(self.panel), sizer=izquierda)
+        _, dos = self._fila("&Dos:", wx.TextCtrl(self.panel), sizer=derecha)
+        formulario.columnas(self.contenido, izquierda, derecha)
+        self._medir()
+        rect_uno, rect_dos = rect_visible(uno), rect_visible(dos)
+        self.assertEqual(rect_dos.x - (rect_uno.x + rect_uno.width),
+                         formulario.ENTRE_COLUMNAS_DE_CUADRO)
+        self.assertEqual(formulario.ENTRE_COLUMNAS_DE_CUADRO, 32)
 
     def test_agregar_bloque_deja_el_hueco_entre_filas(self):
         _, anterior = self._fila("&Uno:", wx.TextCtrl(self.panel))
@@ -657,6 +675,37 @@ class TestCuadrosEnPantalla(BaseCuadros):
         self.assertEqual(
             [control.GetName() for control in _controles_enfocables(cuadro)],
             nombres)
+
+    def test_p2_editar_estilo_entra_en_672_y_los_pares_van_en_un_renglon(
+            self):
+        with _pantalla(1280, 672):
+            cuadro = estilo_cuadro.DialogoEstilo(None, None, ())
+        self._armar(cuadro)
+        self.assertLessEqual(cuadro.GetSize().height, 672)
+        self.assertLessEqual(
+            cuadro.GetSizer().GetMinSize().height,
+            cuadro.GetClientSize().height)
+        for control in (cuadro.sp_tamano, cuadro.sp_ancho, cuadro.sp_opacidad,
+                        cuadro.sp_ms_entrada, cuadro.sp_ms_salida):
+            minimo = max(control.GetMinSize().height,
+                         control.GetBestSize().height)
+            self.assertGreaterEqual(rect_visible(control).height, minimo,
+                                    control.GetName())
+        panel = cuadro.GetChildren()[0]
+        self._par(panel, cuadro.cho_alineacion, cuadro.cho_zona)
+        self._par(panel, cuadro.cho_entrada, cuadro.sp_ms_entrada)
+        self._par(panel, cuadro.cho_salida, cuadro.sp_ms_salida)
+        titulos = {
+            hijo.GetLabel(): hijo for hijo in panel.GetChildren()
+            if isinstance(hijo, wx.StaticText)
+            and formulario.es_titulo_de_seccion(hijo)
+        }
+        self.assertEqual(titulos["Estilo"].GetPosition().y,
+                         titulos["Contorno y fondo"].GetPosition().y)
+        nombre = rect_visible(cuadro.txt_nombre)
+        self.assertGreater(nombre.y,
+                           titulos["Estilo"].GetPosition().y)
+        self.assertEqual(nombre.x, titulos["Estilo"].GetPosition().x)
 
     def test_p1_contenido_empareja_sus_campos_en_los_tres_cuadros(self):
         with _pantalla():
@@ -1023,6 +1072,7 @@ class TestCuadros(BaseCuadros):
                 ("Button", "Cancelar"),
             ],
             "estilo": [
+                ("StaticText", "Estilo"),
                 ("StaticText", "staticText"),
                 ("TextCtrl", "Nombre"),
                 ("StaticText", "Texto"),

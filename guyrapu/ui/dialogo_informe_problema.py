@@ -113,8 +113,9 @@ class DialogoInformeProblema(wx.Dialog):
         self.btn_cerrar = wx.Button(
             panel, wx.ID_CANCEL, _(BTN_CERRAR), name=_(BTN_CERRAR))
         formulario.agregar_pie(
-            vs, [self.btn_github, self.btn_copiar, self.btn_guardar,
-                 self.btn_cerrar])
+            vs, [self.btn_cerrar],
+            aparte=[self.btn_github, self.btn_copiar, self.btn_guardar],
+            igualar=False)
         formulario.ajustar_tamano(self, panel, vs)
 
     def _valores(self):

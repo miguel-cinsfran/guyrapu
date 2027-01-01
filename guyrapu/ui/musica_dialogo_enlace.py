@@ -58,8 +58,10 @@ class DialogoEnlace(wx.Dialog):
             panel, _("Agregar a la &cola"), _("Agregar a la cola"))
         self.btn_cancelar = wx.Button(
             panel, wx.ID_CANCEL, _("Cance&lar"), name=_("Cancelar"))
-        formulario.agregar_pie(vs, [self.btn_ahora, self.btn_continuacion,
-                                    self.btn_cola, self.btn_cancelar])
+        formulario.agregar_pie(
+            vs, [self.btn_cancelar],
+            aparte=[self.btn_ahora, self.btn_continuacion, self.btn_cola],
+            igualar=False)
         formulario.ajustar_tamano(self, panel, vs)
 
         self.btn_ahora.SetDefault()

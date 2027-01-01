@@ -28,6 +28,7 @@ ETIQUETA_A_CONTROL_EN_RENGLON = 8
 CONTROL_A_ETIQUETA = 12
 ANTES_DE_TITULO = 20
 ENTRE_COLUMNAS = 16
+ENTRE_COLUMNAS_DE_CUADRO = 32
 ENTRE_PARES_EN_RENGLON = 16
 ENTRE_CASILLAS = 8
 ENTRE_BOTONES = 8
@@ -297,7 +298,8 @@ def columnas(contenido, izquierda, derecha):
     lado_a_lado = wx.BoxSizer(wx.HORIZONTAL)
     izquierda.SetMinSize((ANCHO_COLUMNA, -1))
     derecha.SetMinSize((ANCHO_COLUMNA, -1))
-    lado_a_lado.Add(izquierda, 1, wx.EXPAND | wx.RIGHT, ENTRE_COLUMNAS)
+    lado_a_lado.Add(izquierda, 1, wx.EXPAND | wx.RIGHT,
+                    ENTRE_COLUMNAS_DE_CUADRO)
     lado_a_lado.Add(derecha, 1, wx.EXPAND)
     contenido.Add(lado_a_lado, 1, wx.EXPAND)
 

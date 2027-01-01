@@ -11,6 +11,7 @@ import wx
 
 from guyrapu.core.idioma import _
 from guyrapu.ui import espera_sonora, formulario, ventana_espera
+from guyrapu.ui.skin import linea_espera
 from guyrapu.ui.tema import _T
 from guyrapu.ui.ventana_espera import VentanaEspera
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
@@ -101,6 +102,39 @@ class TestVentanaEspera(unittest.TestCase):
     def test_sin_parada_no_hay_cancelar(self):
         cuadro = self._abrir()
         self.assertIsNone(cuadro._btn)
+
+    def test_p5_la_linea_va_debajo_del_texto_y_es_la_misma_al_rearmar(self):
+        cuadro = self._abrir(threading.Event())
+        linea = cuadro._linea
+        rect_texto = rect_visible(cuadro.txt_estado)
+        rect_linea = rect_visible(linea)
+        self.assertEqual(
+            rect_linea.y - (rect_texto.y + rect_texto.height),
+            formulario.CONTROL_A_ETIQUETA)
+        self.assertEqual(rect_linea.height, linea.FromDIP(linea_espera.ALTO))
+        self.assertEqual(rect_linea.width, rect_texto.width)
+        self.assertFalse(linea.AcceptsFocus())
+        self.assertFalse(linea.AcceptsFocusFromKeyboard())
+        self.assertFalse(linea.AcceptsFocusRecursively())
+        self.assertEqual(linea.GetName(), "")
+        self.assertIs(wx.Window.FindFocus(), cuadro.txt_estado)
+        cuadro.terminar("La prueba terminó.")
+        wx.Yield()
+        self.assertIs(cuadro._linea, linea)
+        lineas = [hijo for hijo in cuadro._panel.GetChildren()
+                  if isinstance(hijo, linea_espera.LineaEspera)]
+        self.assertEqual(lineas, [linea])
+        self.assertIs(wx.Window.FindFocus(), cuadro._btn)
+
+    def test_p5_terminar_le_pasa_el_error_a_la_linea(self):
+        for error in (False, True):
+            with self.subTest(error=error):
+                cuadro = self._abrir(threading.Event())
+                with mock.patch.object(
+                        cuadro._linea, "terminar") as terminar:
+                    cuadro.terminar("Falló." if error else "Listo.",
+                                    error=error)
+                terminar.assert_called_once_with(error=error)
 
     def test_cancelar_marca_la_parada_detiene_la_espera_sigue_habilitado_y_avisa(
             self):

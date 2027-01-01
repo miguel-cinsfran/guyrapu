@@ -62,9 +62,10 @@ class DialogoEstilo(CuadroEdicion):
         formulario.columnas(self.vertical, izquierda, derecha)
 
     def _crear_nombre(self, panel, columna):
+        vs = formulario.agregar_seccion(columna, panel, _("Estilo"))
         rotulo = fila_label(panel, _("&Nombre:"))
         self.txt_nombre = campo(panel, _("&Nombre:"))
-        formulario.agregar_fila(columna, rotulo, self.txt_nombre)
+        formulario.agregar_fila(vs, rotulo, self.txt_nombre)
 
     def _crear_texto(self, panel, columna):
         vs = formulario.agregar_seccion(columna, panel, _("Texto"))
@@ -86,11 +87,13 @@ class DialogoEstilo(CuadroEdicion):
             self._base.get("color_texto", ""))
         self.cho_color_texto = self._color_texto.control
         formulario.agregar_fila(vs, etiqueta, self.cho_color_texto)
-        self.cho_alineacion = self._fila_eleccion(
-            vs, panel, _("A&lineación:"),
-            estilo_opciones.opciones_alineacion())
-        self.cho_zona = self._fila_eleccion(
-            vs, panel, _("&Zona:"), estilo_opciones.opciones_zona())
+        etiqueta_alineacion, self.cho_alineacion = self._eleccion(
+            panel, _("A&lineación:"), estilo_opciones.opciones_alineacion())
+        etiqueta_zona, self.cho_zona = self._eleccion(
+            panel, _("&Zona:"), estilo_opciones.opciones_zona())
+        formulario.agregar_par(
+            vs, (etiqueta_alineacion, self.cho_alineacion, False),
+            (etiqueta_zona, self.cho_zona, False))
 
     def _crear_contorno_fondo(self, panel, columna):
         vs = formulario.agregar_seccion(
@@ -112,18 +115,24 @@ class DialogoEstilo(CuadroEdicion):
 
     def _crear_animacion(self, panel, columna):
         vs = formulario.agregar_seccion(columna, panel, _("Animación"))
-        self.cho_entrada = self._fila_eleccion(
-            vs, panel, _("Animación de &entrada:"),
+        etiqueta_entrada, self.cho_entrada = self._eleccion(
+            panel, _("Animación de &entrada:"),
             estilo_opciones.opciones_entrada())
-        self.sp_ms_entrada = self._fila_numero(
-            vs, panel,
-            _("Du&ración de la entrada (milisegundos):"), 100, 1000, 350)
-        self.cho_salida = self._fila_eleccion(
-            vs, panel, _("Animación de &salida:"),
+        etiqueta_ms_entrada, self.sp_ms_entrada = self._numero(
+            panel, _("Du&ración de la entrada (milisegundos):"),
+            100, 1000, 350)
+        formulario.agregar_par(
+            vs, (etiqueta_entrada, self.cho_entrada, False),
+            (etiqueta_ms_entrada, self.sp_ms_entrada, True))
+        etiqueta_salida, self.cho_salida = self._eleccion(
+            panel, _("Animación de &salida:"),
             estilo_opciones.opciones_salida())
-        self.sp_ms_salida = self._fila_numero(
-            vs, panel,
-            _("D&uración de la salida (milisegundos):"), 100, 1000, 250)
+        etiqueta_ms_salida, self.sp_ms_salida = self._numero(
+            panel, _("D&uración de la salida (milisegundos):"),
+            100, 1000, 250)
+        formulario.agregar_par(
+            vs, (etiqueta_salida, self.cho_salida, False),
+            (etiqueta_ms_salida, self.sp_ms_salida, True))
 
     def _fila_color_y_contador(self, columna, panel, rotulo_color, codigo,
                                rotulo_contador, maximo):
@@ -135,21 +144,19 @@ class DialogoEstilo(CuadroEdicion):
             (etiqueta_contador, control, True))
         return color, control
 
-    def _fila_eleccion(self, columna, panel, rotulo, opciones):
+    def _eleccion(self, panel, rotulo, opciones):
         etiqueta = fila_label(panel, rotulo)
         control = EleccionTexto(panel, opciones,
                                 name=nombre_de_etiqueta(rotulo))
-        formulario.agregar_fila(columna, etiqueta, control)
-        return control
+        return etiqueta, control
 
-    def _fila_numero(self, columna, panel, rotulo, minimo, maximo, inicial):
+    def _numero(self, panel, rotulo, minimo, maximo, inicial):
         etiqueta = fila_label(panel, rotulo)
         control = DecimalAccesible(
             panel, min=minimo, max=maximo, initial=inicial, inc=50,
             name=nombre_de_etiqueta(rotulo))
         control.SetDigits(0)
-        formulario.agregar_fila(columna, etiqueta, control, numerico=True)
-        return control
+        return etiqueta, control
 
     def _campo_color(self, panel, rotulo, codigo):
         etiqueta = fila_label(panel, rotulo)

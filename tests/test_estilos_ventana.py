@@ -528,8 +528,12 @@ class TestCuadro(BaseVentana):
                        if isinstance(h, wx.StaticText)
                        and formulario.es_titulo_de_seccion(h)]
             self.assertEqual([t.GetLabel() for t in titulos],
-                             ["Texto", "Contorno y fondo", "Animación"])
-            texto, contorno, animacion = titulos
+                             ["Estilo", "Texto", "Contorno y fondo",
+                              "Animación"])
+            estilo, texto, contorno, animacion = titulos
+            self.assertEqual(estilo.GetPosition().x, texto.GetPosition().x)
+            self.assertEqual(estilo.GetPosition().y,
+                             contorno.GetPosition().y)
             self.assertLess(texto.GetPosition().x,
                             contorno.GetPosition().x)
             self.assertGreater(contorno.GetPosition().x - texto.GetPosition().x,

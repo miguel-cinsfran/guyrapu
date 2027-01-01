@@ -12,7 +12,7 @@ from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from guyrapu.core.idioma import _
 from guyrapu.obs import ajustes_perfil
 from guyrapu.obs import textos_perfil
-from guyrapu.ui import formulario, paleta, tema
+from guyrapu.ui import filas_ajuste_dibujo, formulario, paleta, tema
 from guyrapu.ui import dialogo_ajustes_perfil
 from guyrapu.ui.dialogo_ajustes_perfil import DialogoAjustesPerfil
 from guyrapu.ui.preferencias_comun import EleccionTexto
@@ -201,7 +201,7 @@ class TestGeometria(BaseDialogo):
         titulos = [hijo.GetLabel() for hijo in zona.GetChildren()
                    if isinstance(hijo, wx.StaticText)
                    and hijo.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD]
-        self.assertEqual(titulos, [_("Vídeo"), _("Orientación"),
+        self.assertEqual(titulos, [_("Orientación"), _("Vídeo"),
                                    _("Transmisión"), _("Grabación"),
                                    _("Audio")])
         hermanos = zona.GetChildren()
@@ -223,6 +223,65 @@ class TestGeometria(BaseDialogo):
         if not tema.ALTO_CONTRASTE:
             self.assertEqual(dialogo.btn_guardar.GetBackgroundColour(),
                              tema._T.primary)
+
+    def test_p3_orientacion_va_primero_y_video_encabeza_lo_que_sigue(self):
+        display = mock.Mock()
+        display.GetClientArea.return_value = wx.Rect(0, 0, 1920, 1032)
+        with mock.patch.object(wx, "Display", return_value=display):
+            dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        wx.Yield()
+        dialogo.Layout()
+        zona = dialogo.cho_lienzo.GetParent()
+        titulos = [h for h in zona.GetChildren()
+                   if isinstance(h, wx.StaticText)
+                   and h.GetFont().GetWeight() == wx.FONTWEIGHT_BOLD]
+        self.assertEqual([t.GetLabel() for t in titulos],
+                         [_("Orientación"), _("Vídeo"),
+                          _("Transmisión"), _("Grabación"), _("Audio")])
+        self.assertLess(titulos[0].GetPosition().y,
+                        dialogo.rad_orientacion.GetPosition().y)
+        self.assertLess(dialogo.rad_orientacion.GetPosition().y,
+                        titulos[1].GetPosition().y)
+
+    def test_p3_entre_las_tarjetas_y_la_barra_visible_hay_doce_pixeles(self):
+        display = mock.Mock()
+        display.GetClientArea.return_value = wx.Rect(0, 0, 1920, 1032)
+        with mock.patch.object(wx, "Display", return_value=display):
+            dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        wx.Yield()
+        dialogo.Layout()
+        zona = dialogo.cho_lienzo.GetParent()
+        self.assertTrue(zona.HasScrollbar(wx.VERTICAL))
+        estado = zona._filas_ajuste
+        self.assertEqual(estado.margen, 12)
+        grupo = estado.grupos[0]
+        rect = filas_ajuste_dibujo.rect_superficie(zona, estado, grupo)
+        self.assertEqual(
+            zona.GetClientSize().width - (rect.x + rect.width), 12)
+        exterior = zona.GetSizer().GetChildren()[0]
+        self.assertEqual(exterior.GetBorder(), zona.FromDIP(12))
+
+    def test_p3_sin_barra_no_agrega_el_hueco_de_doce(self):
+        dialogo = self._dialogo()
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        wx.Yield()
+        dialogo.SetMaxSize((-1, -1))
+        ancho = dialogo.GetClientSize().width
+        dialogo.SetClientSize((ancho, 3000))
+        dialogo.Layout()
+        wx.Yield()
+        dialogo.Layout()
+        zona = dialogo.cho_lienzo.GetParent()
+        self.assertFalse(zona.HasScrollbar(wx.VERTICAL))
+        estado = zona._filas_ajuste
+        self.assertEqual(estado.margen, 0)
+        exterior = zona.GetSizer().GetChildren()[0]
+        self.assertEqual(exterior.GetBorder(), 0)
 
     def test_guardar_y_cerrar_lleva_el_color_de_la_accion_principal(self):
         with mock.patch.object(paleta, "pintar_ventana"):

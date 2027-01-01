@@ -18,6 +18,7 @@ from guyrapu.ui import formulario, paleta, texto_a_medida
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
+from guyrapu.ui.skin import linea_espera
 
 _PROPIEDADES_TEXTO = wx.TE_MULTILINE | wx.TE_READONLY
 
@@ -52,6 +53,7 @@ class VentanaEspera(wx.Dialog):
             self._panel, style=_PROPIEDADES_TEXTO, name=titulo)
         nombre_accesible(self.txt_estado, titulo)
         self.txt_estado.SetValue(texto_inicial)
+        self._linea = linea_espera.LineaEspera(self._panel)
         if self._al_usar is not None:
             self._btn_usar = self._crear_boton_usar()
             self._btn_usar.Hide()
@@ -89,6 +91,7 @@ class VentanaEspera(wx.Dialog):
                 sizer.Clear(delete_windows=False)
         caja = wx.BoxSizer(wx.VERTICAL)
         formulario.agregar_fila(caja, None, self.txt_estado)
+        formulario.agregar_bloque(caja, self._linea)
         botones = [boton for boton in (self._btn_usar, self._btn)
                    if boton is not None and boton.IsShown()]
         if botones:
@@ -161,6 +164,7 @@ class VentanaEspera(wx.Dialog):
     def terminar(self, texto, error=False, listo=None):
         self._terminada = True
         self._espera.terminar("error" if error else "listo")
+        self._linea.terminar(error=error)
         self.txt_estado.SetValue(texto)
         anunciar(texto)
         if listo is None:

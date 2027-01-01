@@ -76,6 +76,49 @@ class TestDisenioComun(unittest.TestCase):
         self.assertEqual(cuadro.btn_ahora.GetBackgroundColour(),
                          tema._T.primary)
 
+    def test_p4_acciones_juntas_a_la_izquierda_y_cancelar_solo_a_la_derecha(
+            self):
+        cuadro = musica_dialogo_enlace.DialogoEnlace(None)
+        self.addCleanup(destruir, cuadro)
+        cuadro.Show()
+        self.addCleanup(cuadro.Hide)
+        wx.Yield()
+        cuadro.Layout()
+        panel = cuadro.txt_enlace.GetParent()
+        acciones = (cuadro.btn_ahora, cuadro.btn_continuacion,
+                    cuadro.btn_cola)
+        self.assertEqual(rect_visible(acciones[0]).x, formulario.MARGEN)
+        for boton in acciones:
+            self.assertEqual(
+                boton.GetSize().width,
+                max(formulario.ANCHO_MINIMO_BOTON,
+                    boton.GetBestSize().GetWidth()))
+        for anterior, siguiente in zip(acciones, acciones[1:]):
+            self.assertEqual(
+                siguiente.GetPosition().x
+                - (anterior.GetPosition().x + anterior.GetSize().width),
+                formulario.ENTRE_BOTONES)
+        cancelar = rect_visible(cuadro.btn_cancelar)
+        self.assertEqual(
+            cancelar.x + cancelar.width,
+            panel.GetClientSize().width - formulario.MARGEN)
+        ultimo = acciones[-1]
+        self.assertGreaterEqual(
+            cancelar.x, ultimo.GetPosition().x + ultimo.GetSize().width)
+        self.assertEqual(len({b.GetPosition().y for b in
+                              acciones + (cuadro.btn_cancelar,)}), 1)
+
+    def test_p4_orden_de_tab_y_reproducir_ahora_como_predeterminado(self):
+        cuadro = musica_dialogo_enlace.DialogoEnlace(None)
+        self.addCleanup(destruir, cuadro)
+        panel = cuadro.txt_enlace.GetParent()
+        self.assertEqual(
+            [hijo.GetName() for hijo in panel.GetChildren()
+             if hijo.AcceptsFocusFromKeyboard()],
+            ["Enlace de YouTube", "Reproducir ahora", "A continuación",
+             "Agregar a la cola", "Cancelar"])
+        self.assertIs(cuadro.GetDefaultItem(), cuadro.btn_ahora)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -23742,3 +23742,7 @@ msgstr "No AI application can use Guyrapu."
 msgid "Cola de reproducción:"
 msgstr "Playback queue:"
 
+#: guyrapu/ui/estilo_cuadro.py
+msgid "Estilo"
+msgstr "Style"
+
