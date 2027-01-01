@@ -152,6 +152,30 @@ class TestMenuDeColumna(unittest.TestCase):
         }
         self.assertEqual(despues, antes)
 
+    def test_separa_los_grupos_y_deja_la_barra_intacta(self):
+        frame, _barra, menus, _panel, boton = self._marco(MENUS[:4])
+        for menu in menus:
+            menu.Append(wx.ID_ANY, "&Uno")
+        frame.comienzos_de_grupo = [0, 2, 3]
+        manija = barra_escondida.para(frame).manija
+        antes = _foto(manija)
+        etiquetas = []
+
+        def falso(popup, *_args):
+            etiquetas.extend(
+                _texto(popup, indice)
+                for indice in range(_USER32.GetMenuItemCount(popup)))
+            return 1
+
+        with mock.patch.object(
+                menu_de_columna._USER32, "TrackPopupMenu",
+                side_effect=falso):
+            menu_de_columna.abrir(frame, manija, boton)
+        self.assertEqual(
+            etiquetas,
+            ["&Archivo", "Na&vegar", "", "&Chat", "", "Vo&z"])
+        self.assertEqual(_foto(manija), antes)
+
     def test_p3_si_track_popup_falla_saca_los_submenus_y_conserva_la_barra(self):
         frame, _barra, menus, _panel, boton = self._marco(("&Archivo", "Na&vegar"))
         for menu in menus:
@@ -382,14 +406,17 @@ class TestMenuDeColumnaEnVentana(unittest.TestCase):
         registro = {}
 
         def falso(popup, flags, x, y, reservado, hwnd, rect):
-            total = _USER32.GetMenuItemCount(popup)
-            registro["total"] = total
+            submenus = [
+                _USER32.GetSubMenu(popup, indice)
+                for indice in range(_USER32.GetMenuItemCount(popup))]
+            registro["separadores"] = [
+                indice for indice, sub in enumerate(submenus) if not sub]
             registro["etiquetas"] = [
-                _texto(popup, indice) for indice in range(total)]
-            registro["submenus"] = [
-                _USER32.GetSubMenu(popup, indice) for indice in range(total)]
+                _texto(popup, indice)
+                for indice, sub in enumerate(submenus) if sub]
+            registro["submenus"] = [sub for sub in submenus if sub]
             registro["escondida"] = instancia.escondida
-            registro["chat"] = _foto(_USER32.GetSubMenu(popup, 2))
+            registro["chat"] = _foto(registro["submenus"][2])
             return 1
 
         with mock.patch.object(
@@ -398,9 +425,8 @@ class TestMenuDeColumnaEnVentana(unittest.TestCase):
             _pulsar(boton)
             wx.Yield()
 
-        self.assertEqual(registro["total"], 12)
-        self.assertEqual(registro["total"],
-                         _USER32.GetMenuItemCount(manija))
+        self.assertEqual(_USER32.GetMenuItemCount(manija), 12)
+        self.assertEqual(registro["separadores"], [2, 6, 10, 13])
         self.assertEqual(
             registro["etiquetas"],
             [_texto(manija, indice) for indice in range(12)])

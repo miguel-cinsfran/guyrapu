@@ -38,6 +38,7 @@ _USER32.TrackPopupMenu.argtypes = [
 _USER32.TrackPopupMenu.restype = wintypes.BOOL
 
 _MF_POPUP = 0x0010
+_MF_SEPARATOR = 0x0800
 _MF_BYPOSITION = 0x0400
 
 
@@ -49,12 +50,19 @@ def _etiqueta(manija, indice):
 
 
 def abrir(ventana, manija, boton) -> None:
-    """Abre junto al botón un menú con cada menú de la barra como submenú."""
+    """Abre junto al botón un menú con cada menú de la barra como submenú.
+
+    `ventana.comienzos_de_grupo` dice delante de cuáles va un separador.
+    """
+    comienzos = getattr(ventana, "comienzos_de_grupo", ())
     popup = _USER32.CreatePopupMenu()
     puestos = 0
     try:
         total = _USER32.GetMenuItemCount(manija)
         for indice in range(total):
+            if puestos and indice in comienzos:
+                _USER32.AppendMenuW(popup, _MF_SEPARATOR, None, None)
+                puestos += 1
             _USER32.AppendMenuW(
                 popup, _MF_POPUP, _USER32.GetSubMenu(manija, indice),
                 _etiqueta(manija, indice))

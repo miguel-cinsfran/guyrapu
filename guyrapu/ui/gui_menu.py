@@ -46,25 +46,20 @@ FILTROS = [
 
 def construir_menu(frame):
     mb = wx.MenuBar()
-
-    _construir_menu_archivo(frame, mb)
-    _construir_menu_navegar(frame, mb)
-
-    _construir_menu_chat(frame, mb)
-
-    _construir_menu_voz(frame, mb)
-
-    menu_reproductor.construir(frame, mb)
-    menu_transmision.construir(frame, mb)
-    menu_obs.construir(frame, mb)
-    menu_interaccion.construir(frame, mb)
-
-    gui_menu_musica.construir(frame, mb)
-    menu_ia.construir(frame, mb)
-
-    _construir_menu_herramientas(frame, mb)
-
-    _construir_menu_ayuda(frame, mb)
+    grupos = (
+        (_construir_menu_archivo, _construir_menu_navegar),
+        (_construir_menu_chat, _construir_menu_voz,
+         menu_reproductor.construir),
+        (menu_transmision.construir, menu_obs.construir,
+         menu_interaccion.construir),
+        (gui_menu_musica.construir, menu_ia.construir),
+        (_construir_menu_herramientas, _construir_menu_ayuda),
+    )
+    frame.comienzos_de_grupo = []
+    for grupo in grupos:
+        frame.comienzos_de_grupo.append(mb.GetMenuCount())
+        for construir in grupo:
+            construir(frame, mb)
 
     barra_escondida.reemplazar_barra(frame, mb)
     menu_iconos.poner(frame.mi_video_panico, "warning-octagon-fill")
