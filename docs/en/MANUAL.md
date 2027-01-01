@@ -1,4 +1,4 @@
-<!-- original: es/MANUAL.md ea1065738b91b04d042cfd70225b70c18fc0c4ab -->
+<!-- original: es/MANUAL.md 6ed14f8bc7dd443eeac481f0b46646bf8542251a -->
 # Guyrapu, user manual
 
 This is a translation of the Spanish original, made with artificial intelligence. If you find an error, report it at https://github.com/miguel-cinsfran/guyrapu/issues. See the [original in Spanish](../es/MANUAL.md).
