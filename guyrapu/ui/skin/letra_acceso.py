@@ -7,6 +7,8 @@ from __future__ import annotations
 import ctypes
 from ctypes import wintypes
 
+from guyrapu.ui.skin import subclase
+
 _USER32 = ctypes.WinDLL("user32", use_last_error=True)
 _USER32.SendMessageW.argtypes = [
     wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
@@ -19,19 +21,6 @@ _WM_UPDATEUISTATE = 0x0128
 _WM_NCDESTROY = 0x0082
 _UISF_HIDEACCEL = 0x0002
 _ID_SUBCLASE = 0x4C41
-_SUBCLASSPROC = ctypes.WINFUNCTYPE(
-    ctypes.c_ssize_t, wintypes.HWND, wintypes.UINT,
-    wintypes.WPARAM, wintypes.LPARAM, ctypes.c_size_t, ctypes.c_size_t)
-_COMCTL32 = ctypes.WinDLL("comctl32", use_last_error=True)
-_COMCTL32.SetWindowSubclass.argtypes = [
-    wintypes.HWND, _SUBCLASSPROC, ctypes.c_size_t, ctypes.c_size_t]
-_COMCTL32.SetWindowSubclass.restype = wintypes.BOOL
-_COMCTL32.RemoveWindowSubclass.argtypes = [
-    wintypes.HWND, _SUBCLASSPROC, ctypes.c_size_t]
-_COMCTL32.RemoveWindowSubclass.restype = wintypes.BOOL
-_COMCTL32.DefSubclassProc.argtypes = [
-    wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
-_COMCTL32.DefSubclassProc.restype = ctypes.c_ssize_t
 _ESCUCHAS: set[int] = set()
 
 
@@ -51,18 +40,14 @@ def se_subraya(control) -> bool:
 
 # Windows no siempre repinta los controles al cambiar el estado; la subclase
 # avisa sin reemplazar su procedimiento de ventana.
-def _llamar(hwnd, mensaje, wparam, lparam, _identificador, _datos):
+def _atender(hwnd, mensaje, wparam, lparam, seguir):
     if mensaje == _WM_NCDESTROY:
-        _COMCTL32.RemoveWindowSubclass(hwnd, _PROC, _ID_SUBCLASE)
-        _ESCUCHAS.discard(hwnd)
-        return _COMCTL32.DefSubclassProc(hwnd, mensaje, wparam, lparam)
-    resultado = _COMCTL32.DefSubclassProc(hwnd, mensaje, wparam, lparam)
+        _ESCUCHAS.discard(int(hwnd))
+        return seguir()
+    resultado = seguir()
     if mensaje == _WM_UPDATEUISTATE:
         _USER32.InvalidateRect(hwnd, None, False)
     return resultado
-
-
-_PROC = _SUBCLASSPROC(_llamar)
 
 
 def escuchar(control) -> None:
@@ -70,7 +55,7 @@ def escuchar(control) -> None:
     hwnd = int(control.GetHandle())
     if not hwnd or hwnd in _ESCUCHAS:
         return
-    if _COMCTL32.SetWindowSubclass(hwnd, _PROC, _ID_SUBCLASE, 0):
+    if subclase.escuchar(hwnd, _ID_SUBCLASE, _atender):
         _ESCUCHAS.add(hwnd)
 
 

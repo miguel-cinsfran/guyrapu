@@ -220,6 +220,20 @@ def detectar_set_column_width(archivo: str, arbol: ast.Module) -> list[Hallazgo]
     return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
 
 
+def detectar_set_window_subclass(archivo: str,
+                                 arbol: ast.Module) -> list[Hallazgo]:
+    """Escuchar los mensajes de una ventana se hace solo con skin/subclase."""
+    hallazgos = [
+        Hallazgo(archivo, nodo.lineno)
+        for nodo in ast.walk(arbol)
+        if (isinstance(nodo, ast.Attribute)
+            and nodo.attr == "SetWindowSubclass")
+        or (isinstance(nodo, ast.Name)
+            and nodo.id == "SetWindowSubclass")
+    ]
+    return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
+
+
 def detectar_cliente_obs(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
     hallazgos = [
         Hallazgo(archivo, nodo.lineno)
@@ -716,6 +730,14 @@ REGLAS = (
         detectar=detectar_colores_de_paleta,
         pendientes={},
         duenos=("guyrapu/ui/tema.py", "guyrapu/ui/skin/"),
+        ambito=_paquete,
+    ),
+    Regla(
+        id="R39",
+        prohibido="SetWindowSubclass se usa solo en guyrapu/ui/skin/subclase.py",
+        detectar=detectar_set_window_subclass,
+        pendientes={},
+        duenos=("guyrapu/ui/skin/subclase.py",),
         ambito=_paquete,
     ),
 )

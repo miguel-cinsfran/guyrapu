@@ -222,6 +222,19 @@ class TestDetectores(unittest.TestCase):
         self.assertTrue(regla.ambito("guyrapu/player/reproductor.py"))
         self.assertTrue(regla.ambito("guyrapu/ui/preferencias_comun.py"))
 
+    def test_set_window_subclass(self):
+        hallazgos = _hallazgos(reglas.detectar_set_window_subclass, """\
+            _COMCTL32.SetWindowSubclass(hwnd, proc, 1, 0)
+            _COMCTL32.SetWindowSubclass.argtypes = []
+            SetWindowSubclass(hwnd, proc, 1, 0)
+            # _COMCTL32.SetWindowSubclass(hwnd, proc, 1, 0)
+            texto = "_COMCTL32.SetWindowSubclass"
+            otra.SetWindowSubclassX(hwnd, proc, 1, 0)
+            """)
+        self.assertEqual([1, 2, 3], _lineas(hallazgos))
+        regla = next(regla for regla in reglas.REGLAS if regla.id == "R39")
+        self.assertEqual(regla.duenos, ("guyrapu/ui/skin/subclase.py",))
+
     def test_popup_menu_diciendo_donde(self):
         codigo = """\
             lista.PopupMenu(menu)

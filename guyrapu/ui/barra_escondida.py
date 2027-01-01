@@ -17,7 +17,7 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.ui import tema
-from guyrapu.ui.skin import barra_menus
+from guyrapu.ui.skin import barra_menus, subclase
 
 logger = diagnostico.obtener_logger(__name__)
 
@@ -30,11 +30,7 @@ _MF_BYPOSITION = 0x0400
 _MF_POPUP = 0x0010
 _MF_APAGADO = 0x0003
 
-_SUBCLASSPROC = ctypes.WINFUNCTYPE(
-    ctypes.c_ssize_t, wintypes.HWND, wintypes.UINT,
-    wintypes.WPARAM, wintypes.LPARAM, ctypes.c_size_t, ctypes.c_size_t)
 _USER32 = ctypes.WinDLL("user32", use_last_error=True)
-_COMCTL32 = ctypes.WinDLL("comctl32", use_last_error=True)
 _USER32.GetMenu.argtypes = [wintypes.HWND]
 _USER32.GetMenu.restype = wintypes.HMENU
 _USER32.SetMenu.argtypes = [wintypes.HWND, wintypes.HMENU]
@@ -54,15 +50,6 @@ _USER32.ModifyMenuW.argtypes = [
     wintypes.HMENU, wintypes.UINT, wintypes.UINT, wintypes.WPARAM,
     wintypes.LPCWSTR]
 _USER32.ModifyMenuW.restype = wintypes.BOOL
-_COMCTL32.SetWindowSubclass.argtypes = [
-    wintypes.HWND, _SUBCLASSPROC, ctypes.c_size_t, ctypes.c_size_t]
-_COMCTL32.SetWindowSubclass.restype = wintypes.BOOL
-_COMCTL32.RemoveWindowSubclass.argtypes = [
-    wintypes.HWND, _SUBCLASSPROC, ctypes.c_size_t]
-_COMCTL32.RemoveWindowSubclass.restype = wintypes.BOOL
-_COMCTL32.DefSubclassProc.argtypes = [
-    wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
-_COMCTL32.DefSubclassProc.restype = ctypes.c_ssize_t
 
 _BARRAS: dict[int, "BarraEscondida"] = {}
 
@@ -134,9 +121,7 @@ class BarraEscondida:
         self.manija = None
         self.escondida = False
         self.fija = bool(fija)
-        self._procesar = _SUBCLASSPROC(self._llamar)
-        if not _COMCTL32.SetWindowSubclass(
-                hwnd, self._procesar, _ID_SUBCLASE, 0):
+        if not subclase.escuchar(hwnd, _ID_SUBCLASE, self._atender):
             logger.warning("no se pudo enlazar la subclase de la barra de menús")
         else:
             menu = _USER32.GetMenu(hwnd)
@@ -149,15 +134,10 @@ class BarraEscondida:
         """Si la barra sale solo al usarla, esté o no a la vista ahora."""
         return not (self.fija or tema.ALTO_CONTRASTE)
 
-    def _llamar(self, hwnd, mensaje, wparam, lparam,
-                _identificador, _datos):
+    def _atender(self, hwnd, mensaje, wparam, lparam, seguir):
         try:
             if mensaje == _WM_NCDESTROY:
-                try:
-                    barra_menus.atender(self.ventana, mensaje, lparam)
-                finally:
-                    _COMCTL32.RemoveWindowSubclass(
-                        hwnd, self._procesar, _ID_SUBCLASE)
+                barra_menus.atender(self.ventana, mensaje, lparam)
             else:
                 resultado = barra_menus.atender(
                     self.ventana, mensaje, lparam)
@@ -167,14 +147,13 @@ class BarraEscondida:
         except Exception:
             logger.exception("Fallo al atender la barra de menús")
         try:
-            resultado = _COMCTL32.DefSubclassProc(
-                hwnd, mensaje, wparam, lparam)
+            resultado = seguir()
             if not self.escondida:
                 barra_menus.tapar_raya(self.ventana, hwnd, mensaje)
             return resultado
         finally:
             if mensaje == _WM_NCDESTROY:
-                _BARRAS.pop(hwnd, None)
+                _BARRAS.pop(int(hwnd), None)
 
     def _al_recibir(self, hwnd, mensaje, wparam, lparam):
         if (mensaje == _WM_SYSCOMMAND

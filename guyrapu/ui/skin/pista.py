@@ -17,16 +17,13 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.ui import tema
+from guyrapu.ui.skin import subclase
 from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
 
 _USER32 = ctypes.WinDLL("user32", use_last_error=True)
 _GDI32 = ctypes.WinDLL("gdi32", use_last_error=True)
-_COMCTL32 = ctypes.WinDLL("comctl32", use_last_error=True)
-_SUBCLASSPROC = ctypes.WINFUNCTYPE(
-    ctypes.c_ssize_t, wintypes.HWND, wintypes.UINT,
-    wintypes.WPARAM, wintypes.LPARAM, ctypes.c_size_t, ctypes.c_size_t)
 _ID_SUBCLASE = 0x5054
 _WM_NCDESTROY = 0x0082
 _WM_PAINT = 0x000F
@@ -72,15 +69,6 @@ _GDI32.SetTextColor.argtypes = [wintypes.HDC, wintypes.DWORD]
 _GDI32.SetTextColor.restype = wintypes.DWORD
 _GDI32.SetBkMode.argtypes = [wintypes.HDC, ctypes.c_int]
 _GDI32.SetBkMode.restype = ctypes.c_int
-_COMCTL32.SetWindowSubclass.argtypes = [
-    wintypes.HWND, _SUBCLASSPROC, ctypes.c_size_t, ctypes.c_size_t]
-_COMCTL32.SetWindowSubclass.restype = wintypes.BOOL
-_COMCTL32.RemoveWindowSubclass.argtypes = [
-    wintypes.HWND, _SUBCLASSPROC, ctypes.c_size_t]
-_COMCTL32.RemoveWindowSubclass.restype = wintypes.BOOL
-_COMCTL32.DefSubclassProc.argtypes = [
-    wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
-_COMCTL32.DefSubclassProc.restype = ctypes.c_ssize_t
 
 _PISTAS: dict[int, tuple] = {}
 
@@ -154,22 +142,17 @@ def _pintar(hwnd) -> None:
             _USER32.ShowCaret(hwnd)
 
 
-def _llamar(hwnd, mensaje, wparam, lparam, _identificador, _datos):
+def _atender(hwnd, mensaje, wparam, lparam, seguir):
     if mensaje == _WM_NCDESTROY:
-        _COMCTL32.RemoveWindowSubclass(hwnd, _PROC, _ID_SUBCLASE)
         _PISTAS.pop(int(hwnd), None)
-        return _COMCTL32.DefSubclassProc(hwnd, mensaje, wparam, lparam)
-    resultado = _COMCTL32.DefSubclassProc(
-        hwnd, mensaje, wparam, lparam)
+        return seguir()
+    resultado = seguir()
     if mensaje == _WM_PAINT and not tema.ALTO_CONTRASTE:
         try:
             _pintar(hwnd)
         except Exception as exc:
             logger.warning("No se pudo pintar la pista del campo: %s", exc)
     return resultado
-
-
-_PROC = _SUBCLASSPROC(_llamar)
 
 
 def _al_cambiar(evento) -> None:
@@ -197,8 +180,7 @@ def vestir(control, texto=None) -> bool:
     if hwnd in _PISTAS:
         _PISTAS[hwnd] = (control, texto)
         return True
-    if not _COMCTL32.SetWindowSubclass(
-            wintypes.HWND(hwnd), _PROC, _ID_SUBCLASE, 0):
+    if not subclase.escuchar(hwnd, _ID_SUBCLASE, _atender):
         return False
     _PISTAS[hwnd] = (control, texto)
     control.Bind(wx.EVT_TEXT, _al_cambiar)

@@ -17,16 +17,13 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.ui import tema
+from guyrapu.ui.skin import subclase
 from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
 
-_SUBCLASSPROC = ctypes.WINFUNCTYPE(
-    ctypes.c_ssize_t, wintypes.HWND, wintypes.UINT,
-    wintypes.WPARAM, wintypes.LPARAM, ctypes.c_size_t, ctypes.c_size_t)
 _USER32 = ctypes.WinDLL("user32", use_last_error=True)
 _GDI32 = ctypes.WinDLL("gdi32", use_last_error=True)
-_COMCTL32 = ctypes.WinDLL("comctl32", use_last_error=True)
 _ID_SUBCLASE = 0x4342
 _ID_CABECERA = 0x4343
 _WM_NCDESTROY = 0x0082
@@ -73,15 +70,6 @@ _GDI32.SetTextColor.argtypes = [wintypes.HDC, wintypes.DWORD]
 _GDI32.SetTextColor.restype = wintypes.DWORD
 _GDI32.SetBkMode.argtypes = [wintypes.HDC, ctypes.c_int]
 _GDI32.SetBkMode.restype = ctypes.c_int
-_COMCTL32.SetWindowSubclass.argtypes = [
-    wintypes.HWND, _SUBCLASSPROC, ctypes.c_size_t, ctypes.c_size_t]
-_COMCTL32.SetWindowSubclass.restype = wintypes.BOOL
-_COMCTL32.RemoveWindowSubclass.argtypes = [
-    wintypes.HWND, _SUBCLASSPROC, ctypes.c_size_t]
-_COMCTL32.RemoveWindowSubclass.restype = wintypes.BOOL
-_COMCTL32.DefSubclassProc.argtypes = [
-    wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
-_COMCTL32.DefSubclassProc.restype = ctypes.c_ssize_t
 
 
 class _NMHDR(ctypes.Structure):
@@ -131,38 +119,27 @@ class _Cabecera:
     def __init__(self, control, cabecera: int):
         self._control = control
         self._cabecera = int(cabecera)
-        self._procesar = _SUBCLASSPROC(self._llamar)
-        self._procesar_cabecera = _SUBCLASSPROC(self._llamar_cabecera)
-        if not _COMCTL32.SetWindowSubclass(
-                wintypes.HWND(control.GetHandle()), self._procesar,
-                _ID_SUBCLASE, 0):
-            raise OSError("SetWindowSubclass devolvió falso")
-        if not _COMCTL32.SetWindowSubclass(
-                wintypes.HWND(self._cabecera), self._procesar_cabecera,
-                _ID_CABECERA, 0):
-            _COMCTL32.RemoveWindowSubclass(
-                wintypes.HWND(control.GetHandle()), self._procesar,
-                _ID_SUBCLASE)
-            raise OSError("SetWindowSubclass de la cabecera devolvió falso")
+        hwnd = int(control.GetHandle())
+        if not subclase.escuchar(hwnd, _ID_SUBCLASE, self._atender):
+            raise OSError("no se pudo escuchar la tabla")
+        if not subclase.escuchar(
+                self._cabecera, _ID_CABECERA, self._atender_cabecera):
+            subclase.dejar(hwnd, _ID_SUBCLASE)
+            raise OSError("no se pudo escuchar la cabecera")
 
-    def _llamar(self, hwnd, mensaje, wparam, lparam, _identificador, _datos):
+    def _atender(self, hwnd, mensaje, wparam, lparam, seguir):
         if mensaje == _WM_NCDESTROY:
-            _COMCTL32.RemoveWindowSubclass(
-                wintypes.HWND(hwnd), self._procesar, _ID_SUBCLASE)
-            return _COMCTL32.DefSubclassProc(
-                hwnd, mensaje, wparam, lparam)
+            return seguir()
         if mensaje == _WM_NOTIFY and lparam:
             resultado = self._notificar(lparam)
             if resultado is not None:
                 return resultado
-        return _COMCTL32.DefSubclassProc(hwnd, mensaje, wparam, lparam)
+        return seguir()
 
-    def _llamar_cabecera(self, hwnd, mensaje, wparam, lparam,
-                         _identificador, _datos):
+    def _atender_cabecera(self, hwnd, mensaje, wparam, lparam, seguir):
         if mensaje == _WM_NCDESTROY:
-            _COMCTL32.RemoveWindowSubclass(
-                wintypes.HWND(hwnd), self._procesar_cabecera, _ID_CABECERA)
-        elif mensaje == _WM_ERASEBKGND and _puede_pintar():
+            return seguir()
+        if mensaje == _WM_ERASEBKGND and _puede_pintar():
             try:
                 self._fondo(wintypes.HDC(wparam))
                 return 1
@@ -170,14 +147,13 @@ class _Cabecera:
                 logger.warning("No se pudo pintar el fondo de la cabecera: %s",
                                exc)
         elif mensaje == _WM_PAINT and _puede_pintar():
-            resultado = _COMCTL32.DefSubclassProc(
-                hwnd, mensaje, wparam, lparam)
+            resultado = seguir()
             try:
                 self._pintar_derecha()
             except Exception as exc:
                 logger.warning("No se pudo pintar la cabecera: %s", exc)
             return resultado
-        return _COMCTL32.DefSubclassProc(hwnd, mensaje, wparam, lparam)
+        return seguir()
 
     def _notificar(self, lparam):
         if not _puede_pintar():
