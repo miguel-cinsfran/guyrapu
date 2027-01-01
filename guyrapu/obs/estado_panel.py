@@ -65,22 +65,27 @@ class EstadoPanel:
     silenciado: bool = field(default=False, compare=False, repr=False)
     grabacion: str = field(default="", compare=False, repr=False)
     escena: str = field(default="", compare=False, repr=False)
+    en_directo: str = field(default="", compare=False, repr=False)
 
 
 def _titular(destino, transmision, problemas) -> tuple:
     if bool(transmision.get("outputActive", False)):
         duracion = _duracion(int(transmision.get("outputDuration", 0) or 0))
         if not destino:
-            return _("Transmisión activa desde hace {duracion}").format(
-                duracion=duracion), "activo"
+            return (_("Transmisión activa desde hace {duracion}").format(
+                duracion=duracion), _("En directo: {duracion}").format(
+                    duracion=duracion), "activo")
         return (_("Transmisión a {destino} activa desde hace {duracion}").format(
-            destino=destino, duracion=duracion), "activo")
+            destino=destino, duracion=duracion),
+            _("En directo en {destino}: {duracion}").format(
+                destino=destino, duracion=duracion), "activo")
     if not destino:
-        return _("Elige a dónde transmitir"), "listo"
+        return _("Elige a dónde transmitir"), "", "listo"
     if problemas:
         return (_("Revisa antes de transmitir: {primer_problema}").format(
-            primer_problema=problemas[0]), "aviso")
-    return _("Preparado para transmitir a {destino}").format(destino=destino), "listo"
+            primer_problema=problemas[0]), "", "aviso")
+    return (_("Preparado para transmitir a {destino}").format(destino=destino),
+            "", "listo")
 
 
 def _lineas(escena, microfono, silenciado, grabacion) -> tuple:
@@ -117,7 +122,7 @@ def resumir(destino, transmision, grabacion, escena, microfono, silenciado,
     transmision = transmision or {}
     grabacion = grabacion or {}
     problemas = tuple(problemas or ())
-    titular, tono = _titular(destino, transmision, problemas)
+    titular, en_directo, tono = _titular(destino, transmision, problemas)
     return EstadoPanel(
         titular=titular, tono=tono,
         lineas=_lineas(escena, microfono, silenciado, grabacion),
@@ -125,7 +130,8 @@ def resumir(destino, transmision, grabacion, escena, microfono, silenciado,
         microfono=microfono or "",
         silenciado=bool(silenciado),
         grabacion=_grabacion_corta(grabacion),
-        escena=escena or "")
+        escena=escena or "",
+        en_directo=en_directo)
 
 
 def _detalle(estado, sin_sonido=False) -> str:
@@ -161,8 +167,10 @@ def franja(estado, transmision, conectado, sin_sonido=False) -> tuple:
         return (SIMBOLO_AVISO, estado.titular,
                 _detalle(estado, sin_sonido))
     if activa or (estado is not None and estado.tono == "activo"):
-        titular = estado.titular if estado is not None else titular_conexion(
-            CONEXION_SIN_CONEXION)
+        if estado is not None:
+            titular = estado.en_directo or estado.titular
+        else:
+            titular = titular_conexion(CONEXION_SIN_CONEXION)
         return SIMBOLO_TRANSMITIENDO, titular, _detalle(estado, sin_sonido)
     return (SIMBOLO_SIN_TRANSMITIR, _("Sin transmitir"),
             _detalle(estado, sin_sonido))
@@ -175,5 +183,5 @@ def titular_con_duracion(estado, transmision, segundos):
     datos = dict(transmision or {})
     datos["outputActive"] = True
     datos["outputDuration"] = int(segundos)
-    titular, tono = _titular(estado.destino, datos, ())
-    return replace(estado, titular=titular, tono=tono)
+    titular, en_directo, tono = _titular(estado.destino, datos, ())
+    return replace(estado, titular=titular, tono=tono, en_directo=en_directo)

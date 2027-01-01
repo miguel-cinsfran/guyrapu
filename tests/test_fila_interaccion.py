@@ -192,6 +192,36 @@ class TestEstilo(unittest.TestCase):
             fila_interaccion.estilo(estilo, False, {"comando": "mio"}),
             Fila("Mío", "Predeterminado de comandos", "", "", "", ""))
 
+    def test_p9_todos_los_tipos_y_los_que_faltan(self):
+        estilo = _estilo("Mío", "mio")
+        todos = {tipo: "mio" for tipo, _nombre in estilos_aviso.TIPOS}
+        self.assertEqual(
+            fila_interaccion.tipos_predeterminados(estilo, todos),
+            "todos los tipos")
+        self.assertEqual(
+            fila_interaccion.estilo(estilo, False, todos).detalle,
+            "Predeterminado de todos los tipos")
+        sin_meta = dict(todos)
+        sin_meta["meta"] = ""
+        self.assertEqual(
+            fila_interaccion.tipos_predeterminados(estilo, sin_meta),
+            "todos los tipos menos metas")
+        sin_dos = dict(sin_meta)
+        sin_dos["pregunta"] = ""
+        self.assertEqual(
+            fila_interaccion.tipos_predeterminados(estilo, sin_dos),
+            "todos los tipos menos metas y preguntas")
+
+    def test_p9_con_tres_o_mas_de_menos_sigue_la_lista_de_hoy(self):
+        estilo = _estilo("Mío", "mio")
+        resueltos = {
+            "comando": "mio", "disparador": "mio", "mensaje": "mio",
+            "encuesta": "", "meta": "", "pregunta": "",
+        }
+        self.assertEqual(
+            fila_interaccion.tipos_predeterminados(estilo, resueltos),
+            "comandos, alertas y mensajes automáticos")
+
 
 class TestTextosEnIngles(unittest.TestCase):
 

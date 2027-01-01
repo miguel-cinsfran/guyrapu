@@ -68,16 +68,15 @@ class PaginaTransmision(wx.Panel):
     def _agregar_fila(self, caja, texto, control):
         frase = wx.StaticText(self, label=texto)
         formulario.agregar_fila(caja, frase, control)
+        return frase
 
     def _crear_grupo_directo(self, contenido):
         interior = formulario.agregar_seccion(
             contenido, self, _("Directo"))
         etiqueta, nombre = transmision_directa.etiqueta(False)
         self.btn_directo = boton(self, etiqueta, nombre)
-        self._agregar_fila(
-            interior,
-            _("Pregunta a dónde transmitir antes de empezar."),
-            self.btn_directo)
+        self._frase_directo = self._agregar_fila(
+            interior, transmision_directa.explicacion(False), self.btn_directo)
         tema.boton_principal(self.btn_directo)
 
     def _crear_grupo_antes_de_transmitir(self, contenido):
@@ -127,8 +126,15 @@ class PaginaTransmision(wx.Panel):
 
     def _al_cambiar_directo(self, foco=None):
         self._leer_config()
+        self._actualizar_frase_directo()
         self._aplicar_visibilidad()
         self._refrescar_estado()
+
+    def _actualizar_frase_directo(self):
+        texto = transmision_directa.explicacion(
+            self._directo.transmitiendo, self._directo.deteniendo)
+        if self._frase_directo.GetLabel() != texto:
+            self._frase_directo.SetLabel(texto)
 
     def _aplicar_visibilidad(self):
         self.Layout()

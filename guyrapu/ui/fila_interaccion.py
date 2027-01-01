@@ -50,9 +50,19 @@ def unir(textos) -> str:
 
 def tipos_predeterminados(estilo: dict, resueltos: dict) -> str:
     """Los tipos de aviso que tienen ese estilo por predeterminado."""
-    return unir([_(nombre).lower()
-                 for tipo, nombre in estilos_aviso.TIPOS
-                 if resueltos.get(tipo) == estilo["clave"]])
+    usan = [_(nombre).lower()
+            for tipo, nombre in estilos_aviso.TIPOS
+            if resueltos.get(tipo) == estilo["clave"]]
+    faltan = [_(nombre).lower()
+              for tipo, nombre in estilos_aviso.TIPOS
+              if resueltos.get(tipo) != estilo["clave"]]
+    if not faltan:
+        return _("todos los tipos")
+    if len(faltan) <= 2:
+        # Traductores: {faltan} son los tipos de aviso que no usan ese estilo.
+        return _("todos los tipos menos {faltan}").format(
+            faltan=unir(faltan))
+    return unir(usan)
 
 
 def comando(comando: Comando) -> Fila:

@@ -45,6 +45,20 @@ _WS_VSCROLL = 0x00200000
 _EM_GETRECT = 0x00B2
 
 
+class _InfoCombo(ctypes.Structure):
+    _fields_ = [
+        ("cb", wintypes.DWORD), ("item", wintypes.RECT),
+        ("boton", wintypes.RECT), ("estado", wintypes.DWORD),
+        ("combo", wintypes.HWND), ("campo", wintypes.HWND),
+        ("lista", wintypes.HWND),
+    ]
+
+
+_USER32.GetComboBoxInfo.argtypes = [
+    wintypes.HWND, ctypes.POINTER(_InfoCombo)]
+_USER32.GetComboBoxInfo.restype = wintypes.BOOL
+
+
 def _rgb(color):
     return (color.Red(), color.Green(), color.Blue())
 
@@ -628,6 +642,63 @@ class TestSkinCampos(unittest.TestCase):
         dialogo.SetClientSize((520, 260))
         paleta.pintar_ventana(dialogo)
         return dialogo, controles
+
+    def _campo_interno(self, combo):
+        info = _InfoCombo()
+        info.cb = ctypes.sizeof(info)
+        if not _USER32.GetComboBoxInfo(combo.GetHandle(), ctypes.byref(info)):
+            self.fail("GetComboBoxInfo devolvió falso")
+        self.assertTrue(info.campo)
+        return _ventana_rect(info.campo)
+
+    def _centro_del_campo(self, combo, momento):
+        campo = self._campo_interno(combo)
+        control = _ventana_rect(combo.GetHandle())
+        centro_campo = (campo.top + campo.bottom) / 2
+        centro_control = (control.top + control.bottom) / 2
+        self.assertLessEqual(abs(centro_campo - centro_control), 1,
+                             (momento, campo, control))
+        self.assertEqual(
+            campo.bottom - campo.top,
+            combo.GetCharHeight() + combo.FromDIP(2),
+            (momento, campo, control))
+
+    def test_p1_el_campo_del_desplegable_queda_centrado(self):
+        dialogo = wx.Dialog(None, title="Combo", name="DialogoCombo",
+                            size=(460, 220))
+        self.addCleanup(destruir, dialogo)
+        panel = wx.Panel(dialogo, name="PanelCombo")
+        vs = wx.BoxSizer(wx.VERTICAL)
+        combo = wx.ComboBox(panel, choices=["Uno", "Dos"],
+                            style=wx.CB_DROPDOWN, name="Combo")
+        vs.Add(combo, 0, wx.EXPAND | wx.ALL, 12)
+        panel.SetSizer(vs)
+        marco = wx.BoxSizer(wx.VERTICAL)
+        marco.Add(panel, 1, wx.EXPAND)
+        dialogo.SetSizer(marco)
+        paleta.pintar_ventana(dialogo)
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        dialogo.Layout()
+        wx.Yield()
+        self._centro_del_campo(combo, "al abrir")
+        dialogo.SetSize((620, 280))
+        dialogo.Layout()
+        wx.Yield()
+        self._centro_del_campo(combo, "al cambiar la ventana")
+        combo.SetSize((combo.GetSize().width, combo.FromDIP(46)))
+        wx.Yield()
+        self.assertEqual(combo.GetSize().height, combo.FromDIP(46))
+        self._centro_del_campo(combo, "al cambiar el tamaño del control")
+        combo.SetValue("texto escrito")
+        wx.Yield()
+        self._centro_del_campo(combo, "después de escribir")
+        fuente = wx.Font(combo.GetFont())
+        fuente.SetFractionalPointSize(
+            fuente.GetFractionalPointSize() * 1.4)
+        combo.SetFont(fuente)
+        wx.Yield()
+        self._centro_del_campo(combo, "al cambiar la letra")
 
     def test_p1_desplegables_miden_36_al_abrir_al_redimensionar_y_al_mostrarse(
             self):

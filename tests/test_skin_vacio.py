@@ -246,6 +246,39 @@ class TestDibujoVacio(_BaseLista):
         self.assertTrue(vacia.vacia())
         self.assertIsNone(vacia.indice())
 
+    def test_p3_la_flor_sale_solo_con_la_zona_de_filas_de_240_o_mas(self):
+        _dialogo, lista, _vacia = self._lista_vacia()
+        minimo = lista.FromDIP(vacio.ALTO_MINIMO_FLOR)
+        flor = _flor_solida(lista.FromDIP(48))
+        for alto, sale in ((minimo - 1, False), (minimo, True)):
+            with self.subTest(alto=alto):
+                mapa = wx.Bitmap(600, alto)
+                dc = wx.MemoryDC(mapa)
+                with mock.patch.object(
+                        vacio.laminas, "flor",
+                        return_value=flor) as pedir:
+                    self.assertTrue(vacio.pintar(
+                        lista, dc, wx.Size(600, alto), TEXTO))
+                dc.SelectObject(wx.NullBitmap)
+                self.assertEqual(pedir.called, sale)
+
+    def test_p4_la_letra_elegida_es_la_del_chat_con_el_tamano_elegido(self):
+        _dialogo, lista, _vacia = self._lista_vacia()
+        tema.poner_fuente_de_lista(lista, 17)
+        titulo, detalle = vacio.fuentes(lista)
+        esperado_titulo = vacio.letra.fuente_en_puntos(17.0, True)
+        esperado_detalle = vacio.letra.fuente_en_puntos(17.0 * 10.5 / 12)
+        self.assertEqual(titulo.GetFaceName(), esperado_titulo.GetFaceName())
+        self.assertEqual(detalle.GetFaceName(), esperado_detalle.GetFaceName())
+        self.assertAlmostEqual(
+            titulo.GetFractionalPointSize(),
+            esperado_titulo.GetFractionalPointSize(), places=1)
+        self.assertAlmostEqual(
+            detalle.GetFractionalPointSize(),
+            esperado_detalle.GetFractionalPointSize(), places=1)
+        self.assertGreaterEqual(titulo.GetWeight(), 700)
+        self.assertLess(detalle.GetWeight(), 700)
+
     def test_p6_alto_contraste_queda_como_hoy(self):
         _dialogo, lista, _vacia = self._lista_vacia(
             tamano=(220, 240), texto=TEXTO)
@@ -266,9 +299,11 @@ class TestDibujoVacio(_BaseLista):
         _dialogo, lista, _vacia = self._lista_vacia()
         tema.poner_fuente_de_lista(lista, 18)
         titulo, detalle = vacio.fuentes(lista)
-        base = lista.GetFont()
-        self.assertEqual(base.GetFaceName(), titulo.GetFaceName())
-        self.assertEqual(base.GetFaceName(), detalle.GetFaceName())
+        esperada = vacio.letra.fuente_en_puntos(18.0, True)
+        self.assertEqual(esperada.GetFaceName(), titulo.GetFaceName())
+        self.assertEqual(esperada.GetFaceName(), detalle.GetFaceName())
+        self.assertGreaterEqual(titulo.GetWeight(), 700)
+        self.assertLess(detalle.GetWeight(), 700)
         self.assertAlmostEqual(18.0, titulo.GetFractionalPointSize(),
                                places=1)
         self.assertAlmostEqual(18.0 * 10.5 / 12,

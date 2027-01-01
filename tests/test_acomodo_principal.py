@@ -263,6 +263,23 @@ class TestAcomodoPrincipal(unittest.TestCase):
                 self.assertEqual(frame.btn_conectar.GetLabel(),
                                  "&Desconectar")
 
+    def test_p6_con_directo_el_rotulo_tiene_la_letra_de_los_demas(self):
+        frame = self._ventana()
+        frame.SetMaxSize((2000, 1000))
+        frame.SetSize((1200, 700))
+        gui.wx.Yield()
+        self._conectar(frame)
+        for ancho in (1200, 860):
+            with self.subTest(ancho=ancho):
+                frame.SetSize((ancho, 700))
+                gui.wx.Yield()
+                rotulo = frame._etiqueta_enlace.GetFont()
+                otro = frame.lbl_tipo.GetFont()
+                self.assertEqual(rotulo.GetFaceName(), otro.GetFaceName())
+                self.assertAlmostEqual(
+                    rotulo.GetFractionalPointSize(),
+                    otro.GetFractionalPointSize(), places=1)
+
     def test_la_ayuda_se_parte_antes_del_borde_con_y_sin_columna(self):
         frame = self._ventana()
         self._conectar(frame)

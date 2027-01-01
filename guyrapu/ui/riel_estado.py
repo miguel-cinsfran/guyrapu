@@ -13,10 +13,13 @@ from guyrapu.ui.guy import vida
 RAYA = "—"
 
 
-def estado(conectado, hay_chat, pausada, silenciada, transmitiendo):
+def estado(conectado, hay_chat, pausada, silenciada, transmitiendo,
+           conectando=False):
     """Situación de Guy y texto del primer renglón, por prioridad."""
     if transmitiendo:
         return vida.AL_AIRE, _("En directo")
+    if conectando:
+        return vida.SIN_CONEXION, _("Conectando")
     if not conectado:
         return vida.SIN_CONEXION, _("Desconectado")
     if pausada:
@@ -170,7 +173,8 @@ def situacion(frame):
     return estado(
         bool(getattr(frame, "_conectado", False)),
         _hay_chat(frame), pausada(frame), silenciada(frame),
-        transmitiendo(frame))
+        transmitiendo(frame),
+        bool(getattr(frame, "_conectando", False)))
 
 
 def textos_barra(frame):
@@ -199,4 +203,5 @@ def textos_barra(frame):
         cola=cola, leidos=leidos,
         superchats=frame._formato_total_sc(),
         mostrar_superchats=bool(frame._config.get(
-            "mostrar_total_superchats", True)))
+            "mostrar_total_superchats", True)),
+        conectando=bool(getattr(frame, "_conectando", False)))

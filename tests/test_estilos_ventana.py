@@ -85,8 +85,7 @@ class TestVentana(BaseVentana):
         panel = self._panel([_estilo("Mío")])
         self.assertEqual(self._textos(panel), [
             "Clásico (de fábrica)",
-            "Banda (de fábrica), predeterminado de comandos, alertas, "
-            "mensajes automáticos, encuestas, metas y preguntas",
+            "Banda (de fábrica), predeterminado de todos los tipos",
             "Tarjeta (de fábrica)", "Alto contraste (de fábrica)", "Mío"])
 
     def test_p2_la_fila_dice_los_tipos_que_lo_usan(self):
@@ -95,8 +94,7 @@ class TestVentana(BaseVentana):
         panel = self._panel([])
         self.assertEqual(
             self._textos(panel)[1],
-            "Banda (de fábrica), predeterminado de comandos, alertas, "
-            "mensajes automáticos, encuestas, metas y preguntas")
+            "Banda (de fábrica), predeterminado de todos los tipos")
 
     def test_p4_la_fila_sigue_el_predeterminado_del_diseno_del_chat(self):
         for diseno, indice, nombre in (
@@ -111,9 +109,8 @@ class TestVentana(BaseVentana):
                 panel = self._panel([])
                 self.assertEqual(
                     self._textos(panel)[indice],
-                    f"{nombre} (de fábrica), predeterminado de comandos, "
-                    "alertas, mensajes automáticos, encuestas, metas y "
-                    "preguntas")
+                    f"{nombre} (de fábrica), predeterminado de todos los "
+                    "tipos")
 
     def test_p3_lo_guardado_como_clasico_conserva_su_tipo(self):
         estilos_aviso.guardar_por_tipo(
@@ -124,8 +121,8 @@ class TestVentana(BaseVentana):
             "Clásico (de fábrica), predeterminado de comandos")
         self.assertEqual(
             self._textos(panel)[1],
-            "Banda (de fábrica), predeterminado de alertas, mensajes "
-            "automáticos, encuestas, metas y preguntas")
+            "Banda (de fábrica), predeterminado de todos los tipos menos "
+            "comandos")
 
     def test_p2_sin_tipos_la_fila_queda_como_hoy(self):
         panel = self._panel([_estilo("Mío")])
@@ -350,8 +347,7 @@ class TestAcciones(BaseVentana):
             "meta": "", "pregunta": ""})
         self.assertEqual(
             self._textos(panel)[1],
-            "Banda (de fábrica), predeterminado de comandos, alertas, "
-            "mensajes automáticos, encuestas, metas y preguntas")
+            "Banda (de fábrica), predeterminado de todos los tipos")
 
     def test_p6_agregar_un_estilo_deja_los_tipos_sin_marcar(self):
         panel = self._panel([])

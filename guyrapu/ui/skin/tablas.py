@@ -11,7 +11,7 @@ import wx
 
 from guyrapu.core import diagnostico
 from guyrapu.ui.skin import (
-    cabeceras, campos, categorias, filas, letra, lienzo, listas)
+    cabeceras, campos, categorias, filas, letra, lienzo, listas, vacio)
 from guyrapu.ui.tema import _T
 
 logger = diagnostico.obtener_logger(__name__)
@@ -163,23 +163,26 @@ def _pintar_fila_tabla(w, dc, gc, tamano, indice, rect) -> None:
     if fila is not None:
         filas.pintar(w, dc, gc, tamano, rect, elegido, fila, indice)
         return
-    vacio = listas._explica_vacio(w)
+    es_vacio = listas._explica_vacio(w)
     columnas = max(1, w.GetColumnCount())
     x = rect.x
     ancho = (tamano.x - w.FromDIP(4) if columnas == 1
              else min(tamano.x - w.FromDIP(4), rect.width))
     dc.SetFont(letra.fuente(16))
-    color = ((_T.dim if activo else _T.off) if vacio
+    color = ((_T.dim if activo else _T.off) if es_vacio
              else (_T.text if activo else _T.off))
     dc.SetTextForeground(color)
+    texto = w.GetItemText(indice, 0) if es_vacio else ""
+    if es_vacio and indice == 0 and vacio.pintar(
+            w, dc, tamano, texto, arriba=rect.y):
+        return
     lineas = None
     ancho_partido = 0
-    if vacio:
+    if es_vacio:
         inicio = rect.x + w.FromDIP(14)
         ancho_partido = max(1, tamano.x - inicio - w.FromDIP(12))
-        texto = w.GetItemText(indice, 0)
         lineas = listas._envolver(dc, texto, ancho_partido)
-    if elegido and not vacio:
+    if elegido and not es_vacio:
         listas._fondo_elegido(w, gc, rect.y, ancho, rect.height)
     corre = (_pintar_casilla(w, gc, rect, indice)
              + _imagen_de_fila(w, dc, rect, indice))

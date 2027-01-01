@@ -97,7 +97,7 @@ class TestMuestrasDeEstados(unittest.TestCase):
         ventana = self._armar("obs_en_vivo")
         self.assertEqual(
             ventana._franja._titular.GetName(),
-            "Transmisión a YouTube activa desde hace 1 h 12 min")
+            "En directo en YouTube: 1 h 12 min")
         self.assertEqual(ventana._franja._tono, banda.VIVO)
         lineas = list(ventana._pagina_general.lista.GetStrings())
         self.assertIn("Conectado con OBS. Perfil: Casa.", lineas)

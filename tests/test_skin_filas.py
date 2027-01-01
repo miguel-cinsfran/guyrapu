@@ -563,7 +563,7 @@ class TestListasVacias(_Base):
 
     def test_p8_chat_vacio_es_texto_de_ayuda_partido_en_renglones(self):
         dialogo, _panel, lista = self._dialogo_lista(
-            [], lambda indice: None, tamano=(220, 240))
+            [], lambda indice: None, tamano=(260, 300))
         chat_vacio.poner_linea_vacia(lista)
         self._vestir(dialogo)
         self.assertEqual(lista.GetSelection(), 0)
@@ -627,19 +627,22 @@ class TestListasVacias(_Base):
         dialogo.SetSizer(marco)
         self._vestir(dialogo)
         rect = tabla.GetItemRect(0)
-        alto_texto = tabla.GetCharHeight()
         imagen = _capturar(tabla)
         self.assertFalse(_tiene_color(imagen, _T.chosen))
         self.assertFalse(_tiene_color(imagen, _T.accent))
-        y1 = rect.y + tabla.FromDIP(4) + alto_texto
-        y2 = y1 + alto_texto
-        self.assertTrue(_tiene_color(
-            imagen, _T.dim, 60,
-            (tabla.FromDIP(14), y1, imagen.GetWidth() - 4, y2)))
-        self.assertTrue(_tiene_color(
-            imagen, _T.dim, 60,
-            (rect.x + 80, rect.y, imagen.GetWidth() - 4,
-             rect.y + alto_texto)))
+        caja_titulo = _caja_color(
+            imagen, _T.text, 25,
+            (0, rect.y, imagen.GetWidth(), imagen.GetHeight()))
+        self.assertIsNotNone(caja_titulo)
+        caja_detalle = _caja_color(
+            imagen, _T.dim, 40,
+            (0, caja_titulo[3] + 1, imagen.GetWidth(), imagen.GetHeight()))
+        self.assertIsNotNone(caja_detalle)
+        self.assertGreater(
+            caja_detalle[2] - caja_detalle[0],
+            (imagen.GetWidth() - 2 * tabla.FromDIP(48)) // 2)
+        centro = (caja_titulo[0] + caja_titulo[2]) / 2
+        self.assertLess(abs(centro - imagen.GetWidth() / 2), 8)
 
 
 class TestFilasSeguras(_Base):

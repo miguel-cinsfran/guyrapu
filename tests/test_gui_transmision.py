@@ -12,6 +12,7 @@ from guyrapu.obs import consultas_transmision
 from guyrapu.obs import obs_cliente
 from guyrapu.obs import obs_disposicion
 from guyrapu.obs import obs_prevuelo
+from guyrapu.obs import transmision_directa
 from guyrapu.obs.fuente_chat import NOMBRE_FUENTE
 from guyrapu.obs.obs_escena import FilaFuente
 from guyrapu.ui import confirmar_transmision as modulo_confirmar
@@ -985,9 +986,11 @@ class TestPanelTransmision(unittest.TestCase):
                 rect_boton = rect_visible(boton_)
                 self.assertEqual(
                     rect_boton.width, boton_.GetBestSize().width)
+                esperada = transmision_directa.explicacion(
+                    transmitiendo, deteniendo)
                 frase = next(
                     h for h in self._estaticas(pagina)
-                    if h.GetLabel().startswith("Pregunta a dónde"))
+                    if h.GetLabel() == esperada)
                 self.assertLessEqual(
                     rect_visible(frase).x + rect_visible(frase).width,
                     rect_boton.x)

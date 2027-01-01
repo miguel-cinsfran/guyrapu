@@ -42,10 +42,14 @@ def _nombre_voz(nombre):
 
 
 def textos_barra_estado(conectado, titulo, silenciada, voz, velocidad,
-                        volumen, cola, leidos, superchats, mostrar_superchats):
+                        volumen, cola, leidos, superchats, mostrar_superchats,
+                        conectando=False):
     """Los cuatro textos de la barra, sin tocar la ventana ni leer nada."""
     sin_tts = _(" [lectura silenciada]") if silenciada else ""
-    if conectado and titulo:
+    if conectando:
+        # Traductores: {sin_tts} avisa si la lectura está silenciada.
+        estado = _("Conectando{sin_tts}").format(sin_tts=sin_tts)
+    elif conectado and titulo:
         if len(titulo) > 35:
             titulo = titulo[:32] + "..."
         # Traductores: {titulo} es el vídeo; {sin_tts} avisa si la lectura está silenciada.

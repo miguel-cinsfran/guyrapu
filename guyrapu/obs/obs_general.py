@@ -99,7 +99,8 @@ def resumen(estado, perfil, estadisticas) -> list[FilaGeneral]:
             resultado.append(fila)
 
     agregar(FilaGeneral(
-        estado.titular, _("Transmisión"), estado.titular,
+        estado.titular, _("Transmisión"),
+        estado.en_directo or estado.titular,
         not estado.destino or estado.tono == "aviso"))
     if estado.escena:
         agregar(FilaGeneral(

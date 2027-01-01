@@ -20,6 +20,7 @@ SEPARACION_FLOR = 12
 SEPARACION_TEXTO = 4
 AIRE_MINIMO = 16
 PORCENTAJE_ARRIBA = 45
+ALTO_MINIMO_FLOR = 240
 
 
 @dataclass(frozen=True)
@@ -72,12 +73,9 @@ def partir_texto(texto):
 def fuentes(w):
     """La letra del título y la del detalle, en la proporción de la lista."""
     if getattr(w, "_letra_elegida", 0):
-        base = w.GetFont()
-        titulo = base.Bold()
-        detalle = wx.Font(base)
-        detalle.SetFractionalPointSize(
-            max(1.0, base.GetFractionalPointSize() * 10.5 / 12))
-        return titulo, detalle
+        puntos = w.GetFont().GetFractionalPointSize()
+        return (letra.fuente_en_puntos(puntos, True),
+                letra.fuente_en_puntos(max(1.0, puntos * 10.5 / 12)))
     return letra.fuente(16, True), letra.fuente(14)
 
 
@@ -161,13 +159,27 @@ def _dibujar(dc, lineas, rects):
                      wx.ALIGN_CENTER_VERTICAL)
 
 
-def pintar(w, dc, tamano, texto) -> bool:
+def _bajar(reparto, arriba):
+    """Corre todo el reparto lo que ocupa la cabecera de la tabla."""
+    flor = reparto.flor
+    if flor is not None:
+        flor = (flor[0], flor[1] + arriba, flor[2], flor[3])
+
+    def correr(rects):
+        return tuple((x, y + arriba, ancho, alto)
+                     for x, y, ancho, alto in rects)
+
+    return Reparto(flor, correr(reparto.titulo), correr(reparto.detalle))
+
+
+def pintar(w, dc, tamano, texto, arriba=0) -> bool:
     """Dibuja el vacío centrado; si no entra o hay contraste alto, no toca."""
     if tema.ALTO_CONTRASTE:
         return False
     medidas = _medidas(w)
     ancho = ancho_texto(tamano.x, medidas)
-    if ancho < 1:
+    alto = tamano.y - arriba
+    if ancho < 1 or alto < 1:
         return False
     titulo, detalle = partir_texto(texto)
     fuente_titulo, fuente_detalle = fuentes(w)
@@ -177,18 +189,21 @@ def pintar(w, dc, tamano, texto) -> bool:
     if detalle:
         dc.SetFont(fuente_detalle)
         lineas_detalle, medidas_detalle = _medir(dc, detalle, ancho)
-    reparto = repartir((tamano.x, tamano.y), medidas_titulo,
-                       medidas_detalle, medidas)
+    con_flor = alto >= w.FromDIP(ALTO_MINIMO_FLOR)
+    reparto = repartir((tamano.x, alto), medidas_titulo,
+                       medidas_detalle, medidas, con_flor=con_flor)
     if reparto is None:
         return False
     flor = None
     if reparto.flor is not None:
         flor = laminas.flor(reparto.flor[2])
         if flor is None:
-            reparto = repartir((tamano.x, tamano.y), medidas_titulo,
+            reparto = repartir((tamano.x, alto), medidas_titulo,
                                medidas_detalle, medidas, con_flor=False)
             if reparto is None:
                 return False
+    if arriba:
+        reparto = _bajar(reparto, arriba)
     if flor is not None:
         dc.DrawBitmap(flor, reparto.flor[0], reparto.flor[1], True)
     activo = w.IsEnabled()

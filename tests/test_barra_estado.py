@@ -84,6 +84,18 @@ class TestTextosBarraEstado(unittest.TestCase):
                     superchats="", mostrar_superchats=True)
                 self.assertEqual(textos[1], "Sin voz elegida")
 
+    def test_conectando_reemplaza_a_desconectado(self):
+        textos = textos_barra_estado(
+            conectado=False, titulo="", silenciada=False, voz="Sabina",
+            velocidad=4, volumen=100, cola=0, leidos=0,
+            superchats="", mostrar_superchats=True, conectando=True)
+        self.assertEqual(textos[0], "Conectando")
+        silenciada = textos_barra_estado(
+            conectado=False, titulo="", silenciada=True, voz="Sabina",
+            velocidad=4, volumen=100, cola=0, leidos=0,
+            superchats="", mostrar_superchats=True, conectando=True)
+        self.assertEqual(silenciada[0], "Conectando [lectura silenciada]")
+
     def test_p6_titulo_cortado_termina_en_puntos_suspensivos(self):
         de_35 = "a" * 35
         textos = textos_barra_estado(

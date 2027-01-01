@@ -771,7 +771,7 @@ class TestFranjaEnVentana(unittest.TestCase):
         ventana._general_leida((self._estado(
             transmision={"outputActive": True, "outputDuration": 61}), {}))
         renglones = self._renglones(ventana)
-        self.assertIn("Transmisión activa desde hace 1 min", renglones)
+        self.assertIn("En directo: 1 min", renglones)
         self.assertIn(
             "Micrófono activado. Grabación detenida. Escena: Principal",
             renglones)

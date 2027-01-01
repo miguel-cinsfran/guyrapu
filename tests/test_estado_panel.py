@@ -75,6 +75,40 @@ class TestTitular(unittest.TestCase):
         estado = _resumir(destino="", problemas=("Un problema.",))
         self.assertEqual(estado.titular, "Elige a dónde transmitir")
 
+    def test_en_directo_corto_con_destino_y_sin_destino(self):
+        estado = _resumir(
+            destino="YouTube",
+            transmision={"outputActive": True, "outputDuration": 4360})
+        self.assertEqual(estado.titular,
+                         "Transmisión a YouTube activa desde hace 1 h 12 min")
+        self.assertEqual(estado.en_directo,
+                         "En directo en YouTube: 1 h 12 min")
+        sin = _resumir(
+            destino="",
+            transmision={"outputActive": True, "outputDuration": 61})
+        self.assertEqual(sin.en_directo, "En directo: 1 min")
+        self.assertEqual(_resumir().en_directo, "")
+
+    def test_en_directo_no_cuenta_en_la_comparacion_ni_en_el_repr(self):
+        uno = estado_panel.EstadoPanel(
+            titular="x", tono="activo", lineas=(), en_directo="uno")
+        otro = estado_panel.EstadoPanel(
+            titular="x", tono="activo", lineas=(), en_directo="otro")
+        self.assertEqual(uno, otro)
+        self.assertEqual(repr(uno), repr(otro))
+        self.assertNotIn("uno", repr(uno))
+
+    def test_titular_con_duracion_pone_al_dia_en_directo(self):
+        estado = _resumir(
+            destino="YouTube",
+            transmision={"outputActive": True, "outputDuration": 30})
+        nuevo = estado_panel.titular_con_duracion(
+            estado, {"outputActive": True}, 4360)
+        self.assertEqual(nuevo.titular,
+                         "Transmisión a YouTube activa desde hace 1 h 12 min")
+        self.assertEqual(nuevo.en_directo,
+                         "En directo en YouTube: 1 h 12 min")
+
 
 class TestLineas(unittest.TestCase):
 
@@ -124,7 +158,7 @@ class TestFranja(unittest.TestCase):
         estado = _resumir(transmision=transmision)
         self.assertEqual(estado_panel.franja(estado, transmision, True), (
             estado_panel.SIMBOLO_TRANSMITIENDO,
-            "Transmisión a YouTube activa desde hace menos de un minuto",
+            "En directo en YouTube: menos de un minuto",
             "Micrófono activado. Grabación detenida. Escena: Principal"))
 
     def test_sin_transmitir_da_su_simbolo_y_titular(self):

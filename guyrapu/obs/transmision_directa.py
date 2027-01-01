@@ -182,6 +182,15 @@ def etiqueta(transmitiendo, deteniendo=False):
     return (_("Transm&itir en directo"), _("Transmitir en directo"))
 
 
+def explicacion(transmitiendo, deteniendo=False):
+    """Frase junto al botón directo: dice lo que hace en ese momento."""
+    if deteniendo:
+        return _("Esperando a que OBS termine.")
+    if transmitiendo:
+        return _("Detiene la transmisión y termina el directo.")
+    return _("Pregunta a dónde transmitir antes de empezar.")
+
+
 def _perfil_para(destino, actual):
     """Perfil real de OBS al que hay que ir; vacío no cambia el actual."""
     elegido = perfil_por_uso.perfil_elegido(destino)

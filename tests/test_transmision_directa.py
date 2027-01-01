@@ -93,6 +93,27 @@ class EtiquetaTest(unittest.TestCase):
              "Finalizando el directo, esperando a OBS"))
 
 
+class ExplicacionTest(unittest.TestCase):
+
+    def test_sin_transmitir_pregunta_a_donde_transmitir(self):
+        self.assertEqual(
+            transmision_directa.explicacion(False),
+            "Pregunta a dónde transmitir antes de empezar.")
+
+    def test_transmitiendo_dice_que_detiene_y_termina(self):
+        self.assertEqual(
+            transmision_directa.explicacion(True),
+            "Detiene la transmisión y termina el directo.")
+
+    def test_deteniendo_dice_que_espera_a_obs(self):
+        self.assertEqual(
+            transmision_directa.explicacion(True, deteniendo=True),
+            "Esperando a que OBS termine.")
+        self.assertEqual(
+            transmision_directa.explicacion(False, deteniendo=True),
+            "Esperando a que OBS termine.")
+
+
 class GestorFalso:
     def __init__(self, transmitiendo=False, perfil="TikTok", fallo=None,
                  resultado_preparar=None):

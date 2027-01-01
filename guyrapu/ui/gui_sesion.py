@@ -29,6 +29,22 @@ from guyrapu.voice import sound_player as _snd
 logger = diagnostico.obtener_logger(__name__)
 
 
+def _actualizar_barra(ventana) -> None:
+    try:
+        ventana._actualizar_sb()
+    except Exception as error:
+        logger.debug("no se pudo actualizar la barra: %s", error)
+
+
+def _avisar_espera(ventana, conectando: bool) -> None:
+    """La línea, el riel y la barra muestran la espera o vuelven a lo de antes."""
+    from guyrapu.ui import gui
+    texto = (_("Conectando. Puede tardar unos segundos.") if conectando
+             else _(gui.MENSAJE_INICIAL))
+    gui_construccion.fijar_tipo(ventana, texto)
+    _actualizar_barra(ventana)
+
+
 def fijar_campo_enlace(ventana, conectado: bool) -> None:
     """Deja el campo del enlace editable o de solo lectura, con su nombre.
 
@@ -68,6 +84,7 @@ def on_conectar(ventana, event):
             ventana.txt_url.SetFocus()
             return
         ventana._conectando = True
+        _avisar_espera(ventana, True)
         # El botón y «Desconectar» siguen activos para poder cancelar una
         # conexión que no responde.
         ventana.btn_conectar.SetLabel(_("&Cancelar conexión"))
@@ -97,6 +114,7 @@ def url_invalida(ventana):
         return
     _snd.reproducir("error")
     ventana._set_conectado_ui(False)
+    _avisar_espera(ventana, False)
     anunciar(_("No se reconoce el enlace o el ID de YouTube"))
     ventana.txt_url.SetFocus()
     confirmar.avisar(ventana, _("No se reconoce el enlace o el ID de YouTube. Comprueba el enlace pegado."),
@@ -120,12 +138,12 @@ def set_conectado(ventana, conectado: bool,
             wx.CallAfter(ventana._foco_contenido)
     else:
         ventana._reiniciar_datos_sesion()
+        gui_construccion.fijar_tipo(ventana, _(gui.MENSAJE_INICIAL))
         # Solo si veníamos de una conexión real: ocultar, sonar y avisar.
         # (Un fallo de conexión nunca llegó a "conectado", así que no suena.)
         if estaba:
             ventana._mostrar_zona(False)
             ventana.set_titulo_stream("")
-            gui_construccion.fijar_tipo(ventana, _(gui.MENSAJE_INICIAL))
             # El fin del directo de TikTok llega con su propio sonido;
             # el resto de los cortes sigue sonando «desconectado».
             _snd.reproducir(sonido_desconexion)
@@ -136,6 +154,7 @@ def set_conectado(ventana, conectado: bool,
             # panel «se queda» visible hasta que tabulas. Al campo URL.
             wx.CallAfter(ventana.txt_url.SetFocus)
     ventana._set_conectado_ui(conectado)
+    _actualizar_barra(ventana)
     ventana._actualizar_estado_online()
 
 

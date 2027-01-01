@@ -412,7 +412,7 @@ msgid "&Corregir"
 msgstr "&Fix"
 
 #. Traductores: une dos comienzos; {uno} y {otro} son los comienzos.
-#: guyrapu/ai/opciones_ia.py
+#: guyrapu/ai/opciones_ia.py guyrapu/interaction/encuestas.py
 #, python-brace-format
 msgid "{uno} o {otro}"
 msgstr "{uno} or {otro}"
@@ -724,7 +724,8 @@ msgid "Rostro centrado."
 msgstr "Face centered."
 
 #: guyrapu/capture/agrupar_entradas.py guyrapu/capture/batallas.py
-#: guyrapu/capture/encuestas.py guyrapu/ui/fila_interaccion.py
+#: guyrapu/capture/encuestas.py guyrapu/interaction/encuestas.py
+#: guyrapu/ui/fila_interaccion.py
 #, python-brace-format
 msgid "{a} y {b}"
 msgstr "{a} and {b}"
@@ -740,7 +741,7 @@ msgid "{a}, {b}, {c} y {n} más"
 msgstr "{a}, {b}, {c} and {n} more"
 
 #: guyrapu/capture/batallas.py guyrapu/capture/encuestas.py
-#: guyrapu/ui/fila_interaccion.py
+#: guyrapu/interaction/encuestas.py guyrapu/ui/fila_interaccion.py
 #, python-brace-format
 msgid "{primeros} y {ultimo}"
 msgstr "{primeros} and {ultimo}"
@@ -7801,8 +7802,18 @@ msgstr "Broadcast active for {duracion}"
 
 #: guyrapu/obs/estado_panel.py
 #, python-brace-format
+msgid "En directo: {duracion}"
+msgstr "Live: {duracion}"
+
+#: guyrapu/obs/estado_panel.py
+#, python-brace-format
 msgid "Transmisión a {destino} activa desde hace {duracion}"
 msgstr "Broadcast to {destino} active for {duracion}"
+
+#: guyrapu/obs/estado_panel.py
+#, python-brace-format
+msgid "En directo en {destino}: {duracion}"
+msgstr "Live on {destino}: {duracion}"
 
 #: guyrapu/obs/estado_panel.py
 msgid "Elige a dónde transmitir"
@@ -10107,6 +10118,14 @@ msgid "Transmitir en directo"
 msgstr "Broadcast live"
 
 #: guyrapu/obs/transmision_directa.py
+msgid "Esperando a que OBS termine."
+msgstr "Waiting for OBS to finish."
+
+#: guyrapu/obs/transmision_directa.py
+msgid "Detiene la transmisión y termina el directo."
+msgstr "Stops the broadcast and ends the live stream."
+
+#: guyrapu/obs/transmision_directa.py
 #, python-brace-format
 msgid "Preparando OBS para {destino}."
 msgstr "Preparing OBS for {destino}."
@@ -11178,6 +11197,12 @@ msgstr "User manual"
 #: guyrapu/ui/barra_estado.py
 msgid " [lectura silenciada]"
 msgstr " [reading muted]"
+
+#. Traductores: {sin_tts} avisa si la lectura está silenciada.
+#: guyrapu/ui/barra_estado.py
+#, python-brace-format
+msgid "Conectando{sin_tts}"
+msgstr "Connecting{sin_tts}"
 
 #. Traductores: {titulo} es el vídeo; {sin_tts} avisa si la lectura está
 #. silenciada.
@@ -14953,6 +14978,10 @@ msgstr "Connect first to use the panes"
 msgid "{region}: {pagina}"
 msgstr "{region}: {pagina}"
 
+#: guyrapu/ui/gui_sesion.py
+msgid "Conectando. Puede tardar unos segundos."
+msgstr "Connecting. This may take a few seconds."
+
 #: guyrapu/ui/gui.py
 msgid "Conéctate primero"
 msgstr "Connect first"
@@ -16381,7 +16410,7 @@ msgid "&Cancelar conexión"
 msgstr "&Cancel connection"
 
 #. Traductores: aviso mientras se conecta.
-#: guyrapu/ui/gui_sesion.py
+#: guyrapu/ui/gui_sesion.py guyrapu/ui/riel_estado.py
 msgid "Conectando"
 msgstr "Connecting"
 
@@ -18246,7 +18275,7 @@ msgstr "&Playlist songs:"
 msgid "Canciones de la lista"
 msgstr "Playlist songs"
 
-#: guyrapu/ui/musica_editor_lista.py guyrapu/ui/musica_ventana.py
+#: guyrapu/ui/musica_disposicion.py guyrapu/ui/musica_editor_lista.py
 msgid "&Buscar:"
 msgstr "F&ind:"
 
@@ -18415,11 +18444,12 @@ msgstr "Show the queue"
 msgid "Cola de reproducción"
 msgstr "Playback queue"
 
-#: guyrapu/ui/musica_ventana.py
+#. Traductores: rótulo de la lista de colecciones; una sola palabra.
+#: guyrapu/ui/musica_disposicion.py
 msgid "Coleccione&s:"
 msgstr "Coll&ections:"
 
-#: guyrapu/ui/musica_ventana.py
+#: guyrapu/ui/musica_disposicion.py
 msgid "C&anciones:"
 msgstr "Son&gs:"
 
@@ -19135,7 +19165,7 @@ msgstr "Group likes &for (seconds):"
 msgid "Agrupar me gusta durante, en segundos"
 msgstr "Group likes for, in seconds"
 
-#: guyrapu/ui/preferencias_eventos.py
+#: guyrapu/ui/gui_transmision.py guyrapu/ui/preferencias_eventos.py
 msgid "Varias plataformas"
 msgstr "Multiple platforms"
 
@@ -19653,7 +19683,7 @@ msgstr "Play in &random order"
 msgid "&Repetir:"
 msgstr "Repea&t:"
 
-#: guyrapu/core/resumen_asistente.py guyrapu/ui/preferencias_musica.py
+#: guyrapu/ui/preferencias_musica.py
 msgid "No"
 msgstr "No"
 
@@ -21977,6 +22007,16 @@ msgstr "Answer"
 msgid "Pregunta"
 msgstr "Question"
 
+#: guyrapu/ui/fila_interaccion.py
+msgid "todos los tipos"
+msgstr "all types"
+
+#. Traductores: {faltan} son los tipos de aviso que no usan ese estilo.
+#: guyrapu/ui/fila_interaccion.py
+#, python-brace-format
+msgid "todos los tipos menos {faltan}"
+msgstr "all types except {faltan}"
+
 #: guyrapu/downloads/resumen_descargas.py
 #, python-brace-format
 msgid "Última: {nombre}"
@@ -23728,7 +23768,7 @@ msgstr "Playback queue:"
 msgid "Estilo"
 msgstr "Style"
 
-#: guyrapu/ui/gui_transmision.py
+#: guyrapu/obs/transmision_directa.py
 msgid "Pregunta a dónde transmitir antes de empezar."
 msgstr "Asks where to broadcast before starting."
 

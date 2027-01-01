@@ -65,8 +65,6 @@ class Acomodo:
         self._tooltip_inicio = titulo.GetToolTip()
         self._nombre_titulo = None
         self._titulo_stream = getattr(self._frame, "_titulo_stream", "")
-        self._fuente_rotulo = rotulo.GetFont()
-        self._fuente_rotulo_base = self._fuente_rotulo.GetBaseFont()
         self._color_rotulo = rotulo.GetForegroundColour()
         if vs is not None:
             vs.Insert(0, self.bloque, 0, wx.EXPAND, 0)
@@ -119,7 +117,7 @@ class Acomodo:
                     self._frame, "_titulo_stream", self._titulo_stream)
             self._titulo.Show(True)
             self._titulo.SetFont(titulo_directo.fuente(True))
-            self._rotulo.SetFont(self._fuente_rotulo_base)
+            self._rotulo.SetFont(self._rotulo.GetFont().GetBaseFont())
             _pintar(self._rotulo, fg=_T.dim)
             self._preparar_titulo()
             self._en_fila()
@@ -159,7 +157,7 @@ class Acomodo:
             self._titulo.SetToolTip(self._tooltip_inicio)
         nombre_msaa.quitar(self._titulo.GetHandle())
         self._nombre_titulo = None
-        self._rotulo.SetFont(self._fuente_rotulo)
+        self._rotulo.SetFont(self._rotulo.GetFont().Bold())
         _pintar(self._rotulo, fg=self._color_rotulo)
 
     def poner_titulo_stream(self, titulo):

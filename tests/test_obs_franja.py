@@ -204,12 +204,12 @@ class TestFranjaEstado(unittest.TestCase):
             franja._al_tiempo(None)
             self.assertEqual(
                 franja._titular.GetName(),
-                "Transmisión a YouTube activa desde hace 1 min")
+                "En directo en YouTube: 1 min")
             reloj[0] = 190.0
             franja._al_tiempo(None)
             self.assertEqual(
                 franja._titular.GetName(),
-                "Transmisión a YouTube activa desde hace 2 min")
+                "En directo en YouTube: 2 min")
             franja.mostrar(_estado(), {"outputActive": False}, True)
             self.assertFalse(franja._timer.IsRunning())
             franja.mostrar(estado, transmision, True)
@@ -428,6 +428,24 @@ class TestFranjaEstado(unittest.TestCase):
                 franja._rotulo_medidor.UseForegroundColour())
             self.assertFalse(
                 franja._rotulo_medidor.UseBackgroundColour())
+
+    def test_p8_en_directo_el_rotulo_microfono_entra_con_el_ancho_de_fabrica(
+            self):
+        marco, franja = self._crear(ancho=760)
+        marco.Show()
+        wx.Yield()
+        transmision = {"outputActive": True, "outputDuration": 4360}
+        franja.mostrar(_estado(transmision=transmision), transmision, True)
+        franja.SetSize((760, 76))
+        franja.ajustar_textos()
+        self.assertEqual(franja._titular.GetName(),
+                         "En directo en YouTube: 1 h 12 min")
+        self.assertTrue(franja._rotulo_medidor.IsShown())
+        self.assertTrue(franja._medidor_nivel.IsShown())
+        rotulo = franja._rotulo_medidor.GetRect()
+        medidor = franja._medidor_nivel.GetRect()
+        self.assertLessEqual(rotulo.x + rotulo.width, medidor.x)
+        franja.detener()
 
     def test_el_medidor_queda_entero_y_solo_se_corta_la_escena(self):
         marco, franja = self._crear(ancho=900)

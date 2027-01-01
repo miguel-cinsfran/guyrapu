@@ -128,7 +128,7 @@ class TestResumenDeGeneral(unittest.TestCase):
         self.assertEqual(resultado[0].texto,
                          "Transmisión a TikTok activa desde hace 1 min")
         self.assertEqual(resultado[0].nombre, "Transmisión")
-        self.assertEqual(resultado[0].valor, resultado[0].texto)
+        self.assertEqual(resultado[0].valor, "En directo en TikTok: 1 min")
         textos = _textos(resultado)
         self.assertIn("Escena actual: Principal", textos)
         self.assertIn("Micrófono Mic/Aux: activado", textos)

@@ -45,6 +45,20 @@ class TestEstado(unittest.TestCase):
             (vida.EN_PAUSA, "Lectura en pausa"),
             riel_estado.estado(True, False, True, True, False))
 
+    def test_conectando_va_despues_de_transmitir_y_antes_de_desconectado(self):
+        self.assertEqual(
+            (vida.SIN_CONEXION, "Conectando"),
+            riel_estado.estado(False, False, False, False, False, True))
+        self.assertEqual(
+            (vida.AL_AIRE, "En directo"),
+            riel_estado.estado(False, True, True, True, True, True))
+        self.assertEqual(
+            (vida.SIN_CONEXION, "Conectando"),
+            riel_estado.estado(False, True, True, True, False, True))
+        self.assertEqual(
+            (vida.SIN_CONEXION, "Desconectado"),
+            riel_estado.estado(False, False, False, False, False))
+
     def test_nombre_del_estado_en_minuscula_salvo_sigla(self):
         self.assertEqual("desconectado",
                          riel_estado.nombre_estado("Desconectado"))
@@ -92,6 +106,22 @@ class TestEstado(unittest.TestCase):
             ["Desconectado", "Sin voz elegida",
              "Cola: 0, leídos: 0", "Super Chats: 0"],
             riel_estado.textos_barra(marco))
+
+    def test_conectando_llega_a_la_columna_y_a_la_barra(self):
+        marco = SimpleNamespace(
+            _worker=SimpleNamespace(get_rate=lambda: 0,
+                                    get_volume=lambda: 100,
+                                    esta_pausado=lambda: False),
+            _cola=SimpleNamespace(qsize=lambda: 0),
+            _stats=SimpleNamespace(leidos=0),
+            _conectado=False, _conectando=True, _titulo_stream="",
+            _voz_nombre="—",
+            _config={"silenciar_lectura": False,
+                     "mostrar_total_superchats": True},
+            _formato_total_sc=lambda: "Super Chats: 0")
+        self.assertEqual(
+            riel_estado.situacion(marco), (vida.SIN_CONEXION, "Conectando"))
+        self.assertEqual(riel_estado.textos_barra(marco)[0], "Conectando")
 
 
 class TestActividad(unittest.TestCase):
