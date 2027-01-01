@@ -20,8 +20,10 @@ def escena(nombre, cantidad, actual=False) -> Fila:
 
 
 def fuente(fila) -> Fila:
-    """Nombre y, debajo, lo que el texto de la lista dice después del nombre."""
-    return Fila(fila.nombre, fila.detalle)
+    """Nombre, debajo el detalle y, si está oculta, su nota al lado."""
+    # Traductores: nota de una fuente oculta en el Panel de OBS.
+    nota = _("Oculta") if not fila.visible else ""
+    return Fila(fila.nombre, fila.detalle, "", "", "", nota)
 
 
 def audio(nombre, silenciada, filtros) -> Fila:

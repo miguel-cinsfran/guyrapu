@@ -197,7 +197,7 @@ class TestFranja(unittest.TestCase):
             "Conectando con OBS. Si estaba cerrado, puede tardar un poco.")
         self.assertEqual(
             estado_panel.texto_lista(estado_panel.CONEXION_SIN_CONEXION),
-            "Sin conexión con OBS. Ábrelo y usa Conectar, en General.")
+            "Sin conexión con OBS. Abre OBS y elige Conectar, en General.")
         self.assertIsNone(
             estado_panel.texto_lista(estado_panel.CONEXION_CONECTADO))
 
@@ -237,6 +237,40 @@ class TestFranja(unittest.TestCase):
         self.assertEqual(
             estado_panel.franja(estado, {"outputActive": False}, True)[2],
             "Micrófono activado. Grabación detenida")
+
+
+class TestTextoDeAviso(unittest.TestCase):
+
+    def test_agrega_el_paso_cuando_el_motivo_no_lo_trae(self):
+        self.assertEqual(
+            estado_panel.texto_aviso("OBS no está disponible."),
+            "OBS no está disponible. Abre OBS y elige Conectar.")
+        self.assertEqual(
+            estado_panel.texto_aviso("OBS no está disponible"),
+            "OBS no está disponible. Abre OBS y elige Conectar.")
+
+    def test_con_obs_conectado_el_motivo_queda_como_llego(self):
+        motivo = "Ya existe una fuente con ese nombre en OBS."
+        self.assertEqual(
+            estado_panel.texto_aviso(motivo, conectado=True), motivo)
+
+    def test_no_repite_el_paso_si_el_motivo_ya_trae_uno(self):
+        self.assertEqual(
+            estado_panel.texto_aviso(
+                "OBS no está disponible. Abre OBS y elige Conectar."),
+            "OBS no está disponible. Abre OBS y elige Conectar.")
+        self.assertEqual(
+            estado_panel.texto_aviso(
+                "OBS is not available. Open OBS and choose Connect."),
+            "OBS is not available. Open OBS and choose Connect.")
+
+    def test_el_texto_fijo_sin_conexion_cambia_en_general_y_en_las_demas(self):
+        self.assertEqual(
+            estado_panel.TEXTO_SIN_CONEXION,
+            "Sin conexión con OBS. Abre OBS y elige Conectar.")
+        self.assertEqual(
+            estado_panel.texto_lista(estado_panel.CONEXION_SIN_CONEXION),
+            "Sin conexión con OBS. Abre OBS y elige Conectar, en General.")
 
 
 if __name__ == "__main__":

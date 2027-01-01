@@ -14,7 +14,10 @@ import wx
 from guyrapu.obs import escucha_microfono, nivel_microfono, permiso_windows
 from guyrapu.obs.filtros_microfono import Estado
 from guyrapu.obs.obs_cliente import ObsError
-from guyrapu.ui import escena_pagina_audio, lista_acciones
+from guyrapu.ui import (
+    escena_menu_audio, escena_pagina_audio, filas_ajuste, formulario,
+    lista_acciones)
+from guyrapu.ui.skin import filas
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 TEXTO_INICIO = ("Probando Mic/Aux. Prueba del micrófono iniciada. "
@@ -526,8 +529,14 @@ class TestPaginaAudioLista(BaseAudio):
             self.pagina._al_escuchar()
         activar.assert_called_once_with("Audio del escritorio")
 
+    def _menu(self):
+        return escena_menu_audio.menu_de_audio(
+            self.pagina._fila(), self.pagina._silenciar_desde_menu,
+            self.pagina._al_probar, self.pagina._al_filtros,
+            self.pagina._al_escuchar)
+
     def test_el_menu_tiene_las_cuatro_acciones(self):
-        menu = self.pagina._menu_de_audio()
+        menu = self._menu()
         self.addCleanup(menu.Destroy)
         self.assertEqual(
             [item.GetItemLabelText() for item in menu.GetMenuItems()
@@ -539,7 +548,7 @@ class TestPaginaAudioLista(BaseAudio):
         with mock.patch.object(self.pagina, "_al_probar") as probar, \
                 mock.patch.object(self.pagina, "_al_filtros") as filtros, \
                 mock.patch.object(self.pagina, "_al_escuchar") as escuchar:
-            menu = self.pagina._menu_de_audio()
+            menu = self._menu()
             self.addCleanup(menu.Destroy)
             for item in menu.GetMenuItems():
                 if item.GetItemLabelText():
@@ -675,18 +684,41 @@ class TestDisenoAudio(BaseAudio):
         self.assertEqual(
             lista.width, pagina.GetClientSize().width)
 
-    def test_la_fila_de_audio_conserva_el_orden_y_el_espacio(self):
+    def test_p4_la_lista_dibuja_dos_renglones_y_tres_filas_minimas(self):
+        pagina = self.pagina
+        self.assertFalse(filas.compacta(pagina.lst_audio))
+        self.assertEqual(
+            pagina.lst_audio.GetMinSize().height,
+            3 * filas.alto(pagina.lst_audio))
+
+    def test_p4_fuente_elegida_agrupa_las_casillas_en_una_tarjeta(self):
+        pagina = self.pagina
+        titulos = [hijo for hijo in pagina.GetChildren()
+                   if isinstance(hijo, wx.StaticText)
+                   and formulario.es_titulo_de_seccion(hijo)]
+        self.assertEqual([t.GetLabel() for t in titulos], ["Fuente elegida"])
+        self.assertFalse(titulos[0].AcceptsFocus())
+        self.assertFalse(titulos[0].AcceptsFocusFromKeyboard())
+        self.assertTrue(filas_ajuste.activa(pagina))
+        for casilla in (pagina.chk_silenciar, pagina.chk_escuchar):
+            self.assertIn(casilla, [f.control
+                                    for f in pagina._filas_ajuste.filas])
+
+    def test_p4_los_botones_van_en_un_renglon_debajo_de_la_tarjeta(self):
         pagina = self.pagina
         controles = (
-            pagina.chk_silenciar, pagina.chk_escuchar, pagina.btn_microfono,
-            pagina.btn_probar, pagina.btn_filtros)
+            pagina.btn_microfono, pagina.btn_probar, pagina.btn_filtros)
         self.assertEqual(
             [control.GetPosition().x for control in controles],
             sorted(control.GetPosition().x for control in controles))
-        lista = rect_visible(pagina.lst_audio)
         self.assertEqual(
-            min(control.GetPosition().y for control in controles)
-            - (lista.y + lista.height), 12)
+            len({control.GetPosition().y for control in controles}), 1)
+        filas = [f for f in pagina._filas_ajuste.filas
+                 if f.control in (pagina.chk_silenciar,
+                                  pagina.chk_escuchar)]
+        abajo = max(f.row_sizer.GetPosition().y
+                    + f.row_sizer.GetSize().height for f in filas)
+        self.assertEqual(controles[0].GetPosition().y - abajo, 12)
         for anterior, siguiente in zip(controles, controles[1:]):
             self.assertEqual(
                 siguiente.GetPosition().x

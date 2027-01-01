@@ -41,15 +41,15 @@ class PaginaEscena(wx.Panel):
         self._enlazar_eventos()
 
     def _crear_controles(self, ventana, registro, escena_elegida):
-        caja = wx.BoxSizer(wx.VERTICAL)
+        caja = wx.BoxSizer(wx.HORIZONTAL)
         escena = wx.BoxSizer(wx.VERTICAL)
         self._crear_lista(escena)
         self._crear_botones(escena)
-        caja.Add(escena, 1, wx.EXPAND | wx.TOP, 12)
+        caja.Add(escena, 0, wx.EXPAND | wx.TOP | wx.BOTTOM, 12)
+        caja.AddSpacer(self.FromDIP(24))
         self.pagina_fuentes = PaginaFuentes(
             self, ventana, self._gestor, self._operaciones, registro,
             escena_elegida)
-        caja.AddSpacer(8)
         caja.Add(self.pagina_fuentes, 1, wx.EXPAND)
         self.SetSizer(caja)
 
@@ -59,7 +59,7 @@ class PaginaEscena(wx.Panel):
             self, name=nombre_de_etiqueta(_("&Escenas:")))
         nombre_accesible(self.lst_escenas, self.lst_escenas.GetName())
         filas.poner(self.lst_escenas, self._fila_dibujada, compacta=True)
-        self.lst_escenas.SetMinSize((-1, 120))
+        self.lst_escenas.SetMinSize((self.FromDIP(260), 120))
         caja.Add(self.rotulo_escenas, 0)
         caja.AddSpacer(4)
         caja.Add(self.lst_escenas, 1, wx.EXPAND)
@@ -71,9 +71,11 @@ class PaginaEscena(wx.Panel):
         self.btn_cambiar._etiqueta_base = _("Cambiar e&scena")
         tema.boton_principal(self.btn_cambiar)
         self.btn_agregar = boton(
-            self, _("A&gregar escena…"),
+            self, _("A&gregar…"),
             nombre_de_etiqueta(_("A&gregar escena…")))
-        self.btn_agregar._etiqueta_base = _("A&gregar escena…")
+        self.btn_agregar._etiqueta_base = _("A&gregar…")
+        self.btn_agregar._nombre_base = nombre_de_etiqueta(
+            _("A&gregar escena…"))
         fila = wx.WrapSizer(wx.HORIZONTAL, flags=0)
         fila.Add(self.btn_cambiar, 0)
         fila.AddSpacer(8)

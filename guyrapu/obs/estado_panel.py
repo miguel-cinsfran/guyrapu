@@ -22,7 +22,9 @@ CONEXION_CONECTADO = "conectado"
 CONEXION_SIN_CONEXION = "sin_conexion"
 
 TEXTO_SIN_CONEXION = N_(
-    "Sin conexión con OBS. Ábrelo y usa Conectar, en General.")
+    "Sin conexión con OBS. Abre OBS y elige Conectar.")
+TEXTO_SIN_CONEXION_FUERA = N_(
+    "Sin conexión con OBS. Abre OBS y elige Conectar, en General.")
 TEXTO_CONECTANDO = N_(
     "Conectando con OBS. Si estaba cerrado, puede tardar un poco.")
 
@@ -32,7 +34,7 @@ _TEXTO_FRANJA = {
 }
 _TEXTO_LISTA = {
     CONEXION_CONECTANDO: TEXTO_CONECTANDO,
-    CONEXION_SIN_CONEXION: TEXTO_SIN_CONEXION,
+    CONEXION_SIN_CONEXION: TEXTO_SIN_CONEXION_FUERA,
 }
 
 
@@ -47,6 +49,20 @@ def texto_lista(conexion):
     """El texto de las listas vacías, o None si hay conexión."""
     clave = _TEXTO_LISTA.get(normalizar_conexion(conexion))
     return _(clave) if clave else None
+
+
+def texto_aviso(motivo, conectado=False):
+    """El motivo que llegó, con el paso para conectar si hace falta.
+
+    Un motivo con segunda frase ya trae su propio paso, en cualquier idioma.
+    """
+    motivo = str(motivo or "").strip()
+    if not motivo or conectado or ". " in motivo:
+        return motivo
+    if not motivo.endswith("."):
+        motivo += "."
+    paso = _(TEXTO_SIN_CONEXION).split(". ", 1)[1]
+    return f"{motivo} {paso}"
 
 
 def titular_conexion(conexion) -> str:

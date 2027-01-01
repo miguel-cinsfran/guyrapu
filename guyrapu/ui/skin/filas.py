@@ -77,7 +77,7 @@ def alto(w) -> int:
     return 2 * dc.GetCharHeight() + w.FromDIP(8)
 
 
-def _color_de_tono(tono):
+def _color_de_tono(tono, marca=""):
     if tono == "dinero":
         return _T.money, _T.money_t, _T.money_mark
     if tono == "miembro":
@@ -86,7 +86,7 @@ def _color_de_tono(tono):
         return None, _T.accent, None
     if tono == "error":
         return None, _T.red, None
-    return None, _T.dim, None
+    return None, _T.accent if marca == "warning" else _T.dim, None
 
 
 def _color_hora(fila):
@@ -159,7 +159,7 @@ def _solo_icono(w, fila, y, linea, zona) -> bool:
 
 def _marca(w, dc, gc, fila, x, y, linea, tinta, indice) -> int:
     d = w.FromDIP
-    lado = d(16)
+    lado = d(20) if fila.marca == "warning" else d(16)
     if fila.marca == "barras":
         barritas.pintar(w, gc, tinta, x, y + (linea - lado) // 2, lado,
                         indice)
@@ -320,7 +320,7 @@ def _pintar_compacta(w, dc, gc, fila, x, fin, y, linea, tinta,
 def pintar(w, dc, gc, tamano, rect, elegida, fila, indice=None) -> None:
     """Dibuja una fila con tono, marca, nombre, nota, hora y detalle."""
     alto_fila = rect.bottom - rect.top
-    fondo, tinta, franja = _color_de_tono(fila.tono)
+    fondo, tinta, franja = _color_de_tono(fila.tono, fila.marca)
     cuanto = 0.0
     if fondo is None and not elegida and indice is not None:
         enc = encendido(w)

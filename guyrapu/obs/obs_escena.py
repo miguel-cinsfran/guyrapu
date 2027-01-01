@@ -167,10 +167,10 @@ def _partes_sin_imagen(nombre, tipo, visible, al_aire) -> list:
     return partes
 
 
-def _problema_de(elemento, rect, delanteros, lienzo_ancho, lienzo_alto) -> str:
-    """Lo que falla en la fuente: oculta, tapada o fuera del vídeo."""
+def _problema_de(elemento, rect, delanteros, lienzo_ancho, lienzo_alto) -> tuple:
+    """Lo que falla en la fuente: si está oculta y qué la tapa o la saca."""
     if not _visible(elemento):
-        problema = _("oculta")
+        problema = ""
     else:
         tapa, porcentaje = _quien_mas_tapa(rect, delanteros) if rect is not None else (None, 0.0)
         if tapa is not None and porcentaje >= _UMBRAL_TAPA_ENTERA:
@@ -191,7 +191,7 @@ def _problema_de(elemento, rect, delanteros, lienzo_ancho, lienzo_alto) -> str:
                 # Traductores: {p} es un porcentaje.
                 problema = _("fuera del vídeo: {p} por ciento").format(
                     p=int(round(fuera)))
-    return problema
+    return not _visible(elemento), problema
 
 
 def _partes_fuente(elemento, rect, delanteros, lienzo_ancho,
@@ -205,16 +205,17 @@ def _partes_fuente(elemento, rect, delanteros, lienzo_ancho,
     else:
         posicion = _texto_anclaje(rect, lienzo_ancho, lienzo_alto) or _("posición libre")
         tamano = transformar_fuente.texto_de_tamano(rect[2], lienzo_ancho)
-    problema = _problema_de(elemento, rect, delanteros, lienzo_ancho, lienzo_alto)
-    partes = [nombre]
+    oculta, problema = _problema_de(elemento, rect, delanteros,
+                                    lienzo_ancho, lienzo_alto)
+    partes = [nombre, _("oculta")] if oculta else [nombre]
+    partes.append(posicion)
+    if tamano:
+        partes.append(tamano)
     if tipo and str(tipo).casefold() != nombre.casefold():
         partes.append(str(tipo))
     if problema:
         partes.append(problema)
-    partes.append(posicion)
-    if tamano:
-        partes.append(tamano)
-    if not problema:
+    if not oculta and not problema:
         partes.append(_("visible"))
     return partes, posicion, tamano
 
@@ -239,7 +240,9 @@ def _filas_base(elementos, lienzo_ancho, lienzo_alto, tipos,
             partes, posicion, tamano = _partes_fuente(
                 elemento, rect, delanteros, lienzo_ancho, lienzo_alto, tipos)
         texto = ", ".join(partes)
-        detalle = ", ".join(partes[1:])
+        detalle = ", ".join(
+            parte for parte in partes[1:]
+            if parte not in (_("oculta"), _("visible")))
         bloqueada = bool(elemento.get("sceneItemLocked", False))
         filas.append((nombre, texto, detalle, visible, bloqueada, tipo,
                       posicion, tamano))

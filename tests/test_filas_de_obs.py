@@ -25,20 +25,19 @@ ESCENAS = (("Principal", 3), ("Juego", 1), ("Charla", 0),
            ("Vertical", 2))
 FUENTES = (
     FilaFuente(
-        "Cámara", "Cámara, cámara, oculta, abajo a la izquierda, "
-        "29 por ciento del ancho", False, False, tipo="cámara",
+        "Cámara", "Cámara, oculta, abajo a la izquierda, "
+        "29 por ciento del ancho, cámara", False, False, tipo="cámara",
         posicion="abajo a la izquierda", tamano="29 por ciento del ancho",
-        detalle="cámara, oculta, abajo a la izquierda, "
-        "29 por ciento del ancho"),
+        detalle="abajo a la izquierda, 29 por ciento del ancho, cámara"),
     FilaFuente(
-        "Juego", "Juego, captura de juego, en todo el vídeo, visible",
+        "Juego", "Juego, en todo el vídeo, captura de juego, visible",
         True, False, tipo="captura de juego", posicion="en todo el vídeo",
-        detalle="captura de juego, en todo el vídeo, visible"),
+        detalle="en todo el vídeo, captura de juego"),
     FilaFuente(
         "Panel de chat con un nombre bastante largo para la lista",
         "Panel de chat con un nombre bastante largo para la lista, "
         "navegador, visible", True, False, tipo="navegador",
-        detalle="navegador, visible"),
+        detalle="navegador"),
 )
 CONFIG_PERFILES = {"perfil_horizontal": "Casa", "perfil_grabar": "Grabación"}
 PERFILES = ["Casa", "Grabación", "Vertical"]
@@ -210,13 +209,16 @@ class TestFilasDeObs(BasePaginas):
 
         pagina_fuentes = self._pagina_fuentes()
         funcion = filas.funcion(pagina_fuentes.lst_fuentes)
-        self.assertTrue(filas.compacta(pagina_fuentes.lst_fuentes))
+        self.assertFalse(filas.compacta(pagina_fuentes.lst_fuentes))
         for indice, fila in enumerate(FUENTES):
-            self.assertEqual(funcion(indice), Fila(fila.nombre, fila.detalle))
+            nota = "Oculta" if not fila.visible else ""
+            self.assertEqual(
+                funcion(indice),
+                Fila(fila.nombre, fila.detalle, "", "", "", nota))
 
         pagina_audio = self._pagina_audio()
         funcion = filas.funcion(pagina_audio.lst_audio)
-        self.assertTrue(filas.compacta(pagina_audio.lst_audio))
+        self.assertFalse(filas.compacta(pagina_audio.lst_audio))
         for indice, (nombre, silenciada, filtros) in enumerate(AUDIO):
             self.assertEqual(
                 funcion(indice),
@@ -296,8 +298,12 @@ class TestFilasDeObs(BasePaginas):
         cambiadas = (FUENTES[1], FUENTES[0])
         pagina.cargar(ESCENAS, "Principal", "Principal", cambiadas,
                       "Juego")
-        self.assertEqual(funcion(0), Fila("Juego", FUENTES[1].detalle))
-        self.assertEqual(funcion(1), Fila("Cámara", FUENTES[0].detalle))
+        self.assertEqual(
+            funcion(0),
+            Fila("Juego", FUENTES[1].detalle))
+        self.assertEqual(
+            funcion(1),
+            Fila("Cámara", FUENTES[0].detalle, "", "", "", "Oculta"))
 
         borrada = (FilaFuente("Juego", "Juego, visible", True, False,
                               detalle="visible"),)
@@ -306,12 +312,13 @@ class TestFilasDeObs(BasePaginas):
         self.assertEqual(funcion(1), None)
 
         actualizada = (FilaFuente(
-            "Juego", "Juego, captura de juego, oculta", False, False,
-            detalle="captura de juego, oculta"),)
+            "Juego", "Juego, oculta, captura de juego", False, False,
+            detalle="captura de juego"),)
         pagina.cargar(ESCENAS, "Principal", "Principal", actualizada,
                       "Juego")
         self.assertEqual(
-            funcion(0), Fila("Juego", "captura de juego, oculta"))
+            funcion(0),
+            Fila("Juego", "captura de juego", "", "", "", "Oculta"))
 
         pagina_perfiles = self._pagina_perfiles()
         pagina_perfiles.fijar(list(PERFILES), "Grabación")
@@ -367,9 +374,14 @@ class TestFilasDeObs(BasePaginas):
         )
         for nombre, pagina, lista, boton in casos:
             with self.subTest(pagina=nombre):
-                self.assertEqual(
-                    self._hueco_lista_botones(pagina, lista, boton),
-                    lista.FromDIP(12))
+                hueco = self._hueco_lista_botones(pagina, lista, boton)
+                if nombre == "Audio":
+                    abajo = max(
+                        fila.row_sizer.GetPosition().y
+                        + fila.row_sizer.GetSize().height
+                        for fila in pagina._filas_ajuste.filas)
+                    hueco = rect_visible(boton).y - abajo
+                self.assertEqual(hueco, lista.FromDIP(12))
 
     def test_lista_vacia_y_fuera_de_rango_devuelven_none(self):
         pagina_escena = self._pagina_escena()

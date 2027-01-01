@@ -9251,11 +9251,6 @@ msgstr "Frames skipped due to encoding lag: {n} of {total}."
 msgid "Fotogramas perdidos por retraso de procesamiento: {n} de {total}."
 msgstr "Frames lost due to rendering lag: {n} of {total}."
 
-#: guyrapu/obs/obs_general.py
-#, python-brace-format
-msgid "Espacio en disco disponible: {tamano}."
-msgstr "Available disk space: {tamano}."
-
 #: guyrapu/obs/obs_grabacion.py
 msgid ""
 "El perfil de OBS graba con un codificador propio: transmitir y grabar a la "
@@ -21964,10 +21959,6 @@ msgstr "Retr&y"
 msgid "solo emojis"
 msgstr "emojis only"
 
-#: guyrapu/obs/estado_panel.py
-msgid "Sin conexión con OBS. Ábrelo y usa Conectar, en General."
-msgstr "Not connected to OBS. Open it and use Connect, under General."
-
 #: guyrapu/ui/obs_pagina_general.py
 msgid "Conec&tar"
 msgstr "Connec&t"
@@ -23904,4 +23895,39 @@ msgstr ""
 #: guyrapu/ui/preferencias_camara.py
 msgid "Encuadre"
 msgstr "Framing"
+
+#: guyrapu/obs/estado_panel.py
+msgid "Sin conexión con OBS. Abre OBS y elige Conectar."
+msgstr "Not connected to OBS. Open OBS and choose Connect."
+
+#: guyrapu/obs/estado_panel.py
+msgid "Sin conexión con OBS. Abre OBS y elige Conectar, en General."
+msgstr "Not connected to OBS. Open OBS and choose Connect, under General."
+
+#: guyrapu/ui/escena_pagina_audio.py
+msgid "Fuente elegida"
+msgstr "Selected source"
+
+#: guyrapu/ui/escena_pagina_escena.py
+msgid "A&gregar…"
+msgstr "Add sc&ene…"
+
+#: guyrapu/ui/escena_pagina_fuentes.py
+msgid "Ag&regar…"
+msgstr "A&dd…"
+
+#. Traductores: nota de una fuente oculta en el Panel de OBS.
+#: guyrapu/ui/fila_obs.py
+msgid "Oculta"
+msgstr "Hidden"
+
+#: guyrapu/obs/obs_general.py
+msgid ", queda poco espacio"
+msgstr ", low disk space"
+
+#. Traductores: {aviso} es el texto de arriba cuando el disco está lleno.
+#: guyrapu/obs/obs_general.py
+#, python-brace-format
+msgid "Espacio en disco disponible: {tamano}{aviso}."
+msgstr "Available disk space: {tamano}{aviso}."
 

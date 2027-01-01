@@ -188,6 +188,37 @@ class TestFranjaEstado(unittest.TestCase):
         self.assertAlmostEqual(
             titular.y + titular.height / 2, alto / 2, delta=1)
 
+    def test_p5_en_general_con_conexion_solo_titular_y_mismo_alto(self):
+        marco, franja = self._crear()
+        marco.Show()
+        franja.mostrar(_estado(), {"outputActive": False}, True)
+        marco.Layout()
+        alto = franja.GetSize().height
+        detalle = franja._detalle.GetName()
+        franja.fijar_en_general(True)
+        self.assertEqual(franja._titular.GetName(), "Sin transmitir")
+        self.assertEqual(franja._detalle.GetName(), "")
+        self.assertFalse(franja._detalle.IsShown())
+        self.assertEqual(franja.GetSize().height, alto)
+        titular = franja._titular.GetRect()
+        self.assertAlmostEqual(
+            titular.y + titular.height / 2, alto / 2, delta=1)
+        franja.fijar_en_general(False)
+        self.assertEqual(franja._detalle.GetName(), detalle)
+        self.assertTrue(franja._detalle.IsShown())
+        self.assertEqual(franja.GetSize().height, alto)
+
+    def test_p5_sin_conexion_o_conectando_general_conserva_su_estado(self):
+        _marco, franja = self._crear()
+        franja.fijar_en_general(True)
+        franja.mostrar(None, None, estado_panel.CONEXION_CONECTANDO)
+        self.assertEqual(franja._titular.GetName(), "Conectando con OBS")
+        self.assertEqual(franja._detalle.GetName(), "")
+        self.assertFalse(franja._detalle.IsShown())
+        franja.mostrar(None, None, estado_panel.CONEXION_SIN_CONEXION)
+        self.assertEqual(franja._titular.GetName(), "Sin conexión con OBS")
+        self.assertFalse(franja._detalle.IsShown())
+
     def test_el_reloj_avanza_y_se_detiene_al_dejar_de_transmitir(self):
         marco, franja = self._crear()
         marco.Show()

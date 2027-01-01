@@ -38,9 +38,11 @@ class TestFuente(unittest.TestCase):
 
     def test_p1_el_detalle_va_debajo_del_nombre(self):
         fila = FilaFuente(
-            "Cámara", "Cámara, cámara, oculta", False, False,
-            tipo="cámara", detalle="cámara, oculta")
-        self.assertEqual(fila_obs.fuente(fila), Fila("Cámara", "cámara, oculta"))
+            "Cámara", "Cámara, oculta, cámara", False, False,
+            tipo="cámara", posicion="", detalle="cámara")
+        self.assertEqual(
+            fila_obs.fuente(fila),
+            Fila("Cámara", "cámara", "", "", "", "Oculta"))
 
     def test_p1_sin_detalle_el_campo_es_vacio(self):
         fila = FilaFuente("Juego", "Juego", True, False)
@@ -66,11 +68,12 @@ class TestFuente(unittest.TestCase):
             {"Captura": "captura de ventana", "Juego": "imagen"},
             al_aire=False)
         self.assertEqual(
-            captura.detalle,
-            "captura de ventana, oculta, posición bloqueada")
-        self.assertEqual(captura.texto, "Captura, " + captura.detalle)
-        self.assertEqual(juego.detalle, "imagen, en todo el vídeo, visible")
-        self.assertEqual(juego.texto, "Juego, " + juego.detalle)
+            captura.detalle, "captura de ventana, posición bloqueada")
+        self.assertEqual(
+            captura.texto,
+            "Captura, captura de ventana, oculta, posición bloqueada")
+        self.assertEqual(juego.detalle, "en todo el vídeo, imagen")
+        self.assertEqual(juego.texto, "Juego, en todo el vídeo, imagen, visible")
 
 
 class TestAudio(unittest.TestCase):
@@ -122,6 +125,9 @@ class TestTextosEnIngles(unittest.TestCase):
                 fila_obs.audio("Mic/Aux", True, ()).nota, "Muted")
             self.assertEqual(
                 fila_obs.perfil("Casa", True, []).nota, "In use")
+            self.assertEqual(
+                fila_obs.fuente(
+                    FilaFuente("Cámara", "", False, False)).nota, "Hidden")
 
 
 if __name__ == "__main__":

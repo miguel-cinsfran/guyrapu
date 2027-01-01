@@ -80,6 +80,7 @@ class VentanaObs(wx.Dialog):
         self.nb = wx.Notebook(panel, name="PestanasObs")
         self._crear_paginas()
         self.nb.SetSelection(self._pestana_inicial)
+        self._franja.fijar_en_general(self._pestana_inicial == PESTANA_GENERAL)
         caja.Add(self.nb, 1, wx.EXPAND | wx.LEFT | wx.RIGHT,
                  formulario.BORDE_NOTEBOOK)
         self._crear_pie(panel, caja)
@@ -138,6 +139,7 @@ class VentanaObs(wx.Dialog):
 
     def _al_cambiar_pestana(self, evento):
         seleccion = evento.GetSelection()
+        self._franja.fijar_en_general(seleccion == PESTANA_GENERAL)
         if self.nb.GetPage(seleccion) is self._pagina_grabacion:
             self._pagina_grabacion.releer_lista()
         if self.nb.GetPage(seleccion) is self._pagina_perfiles:
@@ -289,6 +291,7 @@ class VentanaObs(wx.Dialog):
     def ir_a_pestana(self, pestana, preparar=False):
         if 0 <= pestana < self.nb.GetPageCount():
             self.nb.SetSelection(pestana)
+            self._franja.fijar_en_general(pestana == PESTANA_GENERAL)
         self._preparar = preparar
         anunciar(_(TEXTO_YA_ABIERTO))
 
@@ -336,7 +339,8 @@ class VentanaObs(wx.Dialog):
         aplicar_conexion(self, conexion)
 
     def _escribir_fallo(self, mensaje):
-        self._pagina_general.mostrar_aviso(mensaje)
+        self._pagina_general.mostrar_aviso(estado_panel.texto_aviso(
+            mensaje, conectado=not self._operaciones.sin_conexion()))
 
     def _anotar_trabajo(self, _resultado=None):
         ventana_independiente.anotar_trabajo(

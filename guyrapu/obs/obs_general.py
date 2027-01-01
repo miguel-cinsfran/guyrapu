@@ -75,8 +75,10 @@ def lineas(perfil, estadisticas) -> list[FilaGeneral]:
             texto, _("Fotogramas perdidos"), _valor_de(texto)))
     espacio = _entero(estadisticas.get("availableDiskSpace"))
     if espacio is not None:
-        texto = _("Espacio en disco disponible: {tamano}.").format(
-            tamano=texto_tamano(espacio * _BYTES_POR_MB))
+        aviso = _(", queda poco espacio") if espacio < _MINIMO_DISCO_MB else ""
+        # Traductores: {aviso} es el texto de arriba cuando el disco está lleno.
+        texto = _("Espacio en disco disponible: {tamano}{aviso}.").format(
+            tamano=texto_tamano(espacio * _BYTES_POR_MB), aviso=aviso)
         resultado.append(FilaGeneral(
             texto, _("Espacio en disco"), _valor_de(texto),
             espacio < _MINIMO_DISCO_MB))

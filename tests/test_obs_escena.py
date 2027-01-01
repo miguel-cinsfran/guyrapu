@@ -50,7 +50,7 @@ class DescribirEscenaTest(unittest.TestCase):
         self.assertEqual(
             frase,
             "Escena actual: Juego. 1 fuente, del frente al fondo.\n"
-            "1: Fondo, imagen, en todo el vídeo, visible.")
+            "1: Fondo, en todo el vídeo, imagen, visible.")
 
     def test_varias_fuentes_en_plural(self):
         frase = obs_escena.describir_escena(
@@ -79,13 +79,15 @@ class DescribirEscenaTest(unittest.TestCase):
         self.assertEqual(
             frase,
             "Escena actual: Principal. 2 fuentes, del frente al fondo.\n"
-            "1: Captura, captura de pantalla, en todo el vídeo, visible.\n"
-            "2: Panel, navegador, tapada entera por Captura, abajo a la "
-            "izquierda, 29 por ciento del ancho.")
+            "1: Captura, en todo el vídeo, captura de pantalla, visible.\n"
+            "2: Panel, abajo a la izquierda, 29 por ciento del ancho, "
+            "navegador, tapada entera por Captura.")
 
     def test_ocultas_no_dicen_tapada(self):
-        casos = ((False, "oculta, abajo a la izquierda, 29 por ciento del ancho"),
-                 (True, "abajo a la izquierda, 29 por ciento del ancho, visible"))
+        casos = ((False, "oculta, abajo a la izquierda, "
+                          "29 por ciento del ancho, navegador"),
+                 (True, "abajo a la izquierda, 29 por ciento del ancho, "
+                        "navegador, visible"))
         for panel_visible, final in casos:
             with self.subTest(final=final):
                 frase = obs_escena.describir_escena(
@@ -96,7 +98,7 @@ class DescribirEscenaTest(unittest.TestCase):
                               visible=not panel_visible)],
                     *LIENZO, {"Panel": "navegador",
                               "Captura": "captura de pantalla"})
-                self.assertIn(f"2: Panel, navegador, {final}.", frase)
+                self.assertIn(f"2: Panel, {final}.", frase)
 
     def test_tapa_leve_no_se_dice(self):
         # El frente cubre 200 por 100 de 460 por 620: 7 %, debajo del aviso.
@@ -105,8 +107,8 @@ class DescribirEscenaTest(unittest.TestCase):
             [elemento(1, "Panel", 0, 32, 882, 460, 620, 9),
              elemento(2, "Aviso", 1, 32, 262, 200, 100, 5)],
             *LIENZO, {"Panel": "navegador", "Aviso": "texto"})
-        self.assertIn("2: Panel, navegador, abajo a la izquierda, "
-                      "29 por ciento del ancho, visible.", frase)
+        self.assertIn("2: Panel, abajo a la izquierda, "
+                      "29 por ciento del ancho, navegador, visible.", frase)
 
     def test_nombra_a_la_que_mas_tapa(self):
         # A cubre la mitad izquierda (50 %), B una franja de arriba (30 %).
@@ -147,9 +149,9 @@ class DescribirEscenaTest(unittest.TestCase):
             *LIENZO, {"Panel": "navegador", "A": "imagen"})
         self.assertEqual(
             filas[1].texto,
-            "Panel, navegador, tapada en parte por A, 50 por ciento y fuera "
-            "del vídeo: 16 por ciento, abajo a la izquierda, "
-            "29 por ciento del ancho")
+            "Panel, abajo a la izquierda, 29 por ciento del ancho, "
+            "navegador, tapada en parte por A, 50 por ciento y fuera del "
+            "vídeo: 16 por ciento")
 
     def test_parcialmente_fuera_de_la_imagen(self):
         # 200 de 800 píxeles a la derecha del lienzo: 25 % fuera.
@@ -159,8 +161,8 @@ class DescribirEscenaTest(unittest.TestCase):
         self.assertEqual(
             frase,
             "Escena actual: Principal. 1 fuente, del frente al fondo.\n"
-            "1: Juego, captura de juego, fuera del vídeo: 25 por ciento, "
-            "centro a la derecha, la mitad del vídeo.")
+            "1: Juego, centro a la derecha, la mitad del vídeo, "
+            "captura de juego, fuera del vídeo: 25 por ciento.")
 
     def test_sin_transformacion_no_rompe_el_resto(self):
         frase = obs_escena.describir_escena(
@@ -171,8 +173,8 @@ class DescribirEscenaTest(unittest.TestCase):
         self.assertEqual(
             frase,
             "Escena actual: Principal. 2 fuentes, del frente al fondo.\n"
-            "1: Captura, captura de pantalla, en todo el vídeo, visible.\n"
-            "2: Rota, imagen, sin posición, visible.")
+            "1: Captura, en todo el vídeo, captura de pantalla, visible.\n"
+            "2: Rota, sin posición, imagen, visible.")
 
     def test_sin_tipo_no_deja_hueco(self):
         frase = obs_escena.describir_escena(
@@ -187,7 +189,7 @@ class DescribirEscenaTest(unittest.TestCase):
                       bounds={"boundsType": "OBS_BOUNDS_SCALE_INNER",
                               "boundsWidth": 1600, "boundsHeight": 900})],
             *LIENZO, {"Foto": "imagen"})
-        self.assertIn("1: Foto, imagen, en todo el vídeo, visible.", frase)
+        self.assertIn("1: Foto, en todo el vídeo, imagen, visible.", frase)
 
     def test_una_oracion_por_linea(self):
         frase = obs_escena.describir_escena(
@@ -308,10 +310,10 @@ class FilasDeEscenaTest(unittest.TestCase):
             {"Chat en el vídeo": "navegador", "Cámara": "cámara"})
         self.assertEqual(
             [fila.texto for fila in filas],
-            ["Chat en el vídeo, navegador, abajo a la derecha, "
-             "29 por ciento del ancho, visible, posición bloqueada",
-             "Cámara, tapada en parte por "
-             "Chat en el vídeo, 20 por ciento, en todo el vídeo"])
+            ["Chat en el vídeo, abajo a la derecha, "
+             "29 por ciento del ancho, navegador, visible, posición bloqueada",
+             "Cámara, en todo el vídeo, tapada en parte por "
+             "Chat en el vídeo, 20 por ciento"])
         self.assertEqual([fila.nombre for fila in filas],
                          ["Chat en el vídeo", "Cámara"])
 
@@ -321,8 +323,8 @@ class FilasDeEscenaTest(unittest.TestCase):
             *LIENZO, {"Panel": "navegador"})
         self.assertEqual(
             filas[0].texto,
-            "Panel, navegador, oculta, abajo a la izquierda, "
-            "29 por ciento del ancho")
+            "Panel, oculta, abajo a la izquierda, "
+            "29 por ciento del ancho, navegador")
         self.assertFalse(filas[0].visible)
 
     def test_una_fraccion_comun_se_dice_con_palabras(self):
@@ -441,6 +443,53 @@ class TestPseudoTextos(unittest.TestCase):
         self.assertIn("Principal", llena)
         self.assertIn("Panel", llena)
         self.assertIn("Captura", llena)
+
+
+class TestPartesNuevasDeLaFuente(unittest.TestCase):
+    """P2: posición y tamaño primero, después el tipo y al final lo que la tapa."""
+
+    def test_fuente_tapada_empieza_por_posicion_y_tamano_y_termina_en_tipo_y_problema(self):
+        elementos = [
+            elemento(1, "Panel", 0, 32, 882, 460, 620, 9),
+            elemento(2, "A", 1, 32, 262, 230, 620, 5),
+        ]
+        filas = obs_escena.filas_de_escena(
+            elementos, *LIENZO, {"Panel": "navegador", "A": "imagen"})
+        panel = filas[1]
+        self.assertEqual(
+            panel.texto,
+            "Panel, abajo a la izquierda, 29 por ciento del ancho, "
+            "navegador, tapada en parte por A, 50 por ciento")
+        self.assertEqual(
+            panel.detalle,
+            "abajo a la izquierda, 29 por ciento del ancho, "
+            "navegador, tapada en parte por A, 50 por ciento")
+
+    def test_fuente_oculta_lleva_oculta_al_lado_del_nombre(self):
+        filas = obs_escena.filas_de_escena(
+            [elemento(1, "Panel", 0, 32, 882, 460, 620, 9, visible=False)],
+            *LIENZO, {"Panel": "navegador"})
+        panel = filas[0]
+        self.assertEqual(
+            panel.texto,
+            "Panel, oculta, abajo a la izquierda, "
+            "29 por ciento del ancho, navegador")
+        self.assertEqual(
+            panel.detalle,
+            "abajo a la izquierda, 29 por ciento del ancho, navegador")
+
+    def test_fuente_sin_problema_termina_en_visible_solo_en_el_texto(self):
+        filas = obs_escena.filas_de_escena(
+            [elemento(1, "Panel", 0, 32, 882, 460, 620, 9)],
+            *LIENZO, {"Panel": "navegador"})
+        panel = filas[0]
+        self.assertEqual(
+            panel.texto,
+            "Panel, abajo a la izquierda, 29 por ciento del ancho, "
+            "navegador, visible")
+        self.assertEqual(
+            panel.detalle,
+            "abajo a la izquierda, 29 por ciento del ancho, navegador")
 
 
 if __name__ == "__main__":

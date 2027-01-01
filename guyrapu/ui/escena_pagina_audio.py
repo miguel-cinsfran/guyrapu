@@ -10,8 +10,9 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.obs import (
     filtros_microfono, nivel_microfono, prueba_microfono)
 from guyrapu.ui import (
-    boton_motivo, escena_escucha, escena_filtros, fila_audio, fila_obs,
-    fila_del_mouse, gui_microfono, lista_acciones, menu_de_fila)
+    boton_motivo, escena_escucha, escena_filtros, escena_menu_audio,
+    fila_audio, fila_obs, fila_del_mouse, filas_ajuste, formulario,
+    gui_microfono, lista_acciones, menu_de_fila)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
 from guyrapu.ui.skin import filas
@@ -50,13 +51,16 @@ class PaginaAudio(wx.Panel):
             lambda: self._refrescar_fila(self.fuente(), True))
 
     def _crear_controles(self):
+        filas_ajuste.declarar(self, margen=0)
         exterior = wx.BoxSizer(wx.VERTICAL)
         caja = wx.BoxSizer(wx.VERTICAL)
         self._crear_lista(caja)
         self.chk_silenciar = self._crear_casilla(_("Si&lenciar"))
         self.chk_escuchar = self._crear_casilla(_("&Escuchar"))
+        self._crear_tarjeta(caja)
         self._crear_botones()
-        caja.Add(self._crear_fila(), 0, wx.EXPAND | wx.TOP, 12)
+        caja.AddSpacer(12)
+        caja.Add(self._crear_fila(), 0, wx.EXPAND)
         exterior.Add(caja, 1, wx.EXPAND | wx.TOP | wx.BOTTOM, 12)
         self.SetSizer(exterior)
         self.acciones = (
@@ -75,13 +79,18 @@ class PaginaAudio(wx.Panel):
         self.lst_audio = wx.ListBox(
             self, name=nombre_de_etiqueta(etiqueta))
         nombre_accesible(self.lst_audio, self.lst_audio.GetName())
-        filas.poner(self.lst_audio, self._fila_dibujada, compacta=True)
-        self.lst_audio.SetMinSize((-1, 120))
+        filas.poner(self.lst_audio, self._fila_dibujada)
+        self.lst_audio.SetMinSize((-1, 3 * filas.alto(self.lst_audio)))
         self.lista_vacia = lista_acciones.ListaConVacio(
             self.lst_audio, _(VACIO))
         caja.Add(self.rotulo_audio, 0)
         caja.AddSpacer(4)
         caja.Add(self.lst_audio, 1, wx.EXPAND)
+
+    def _crear_tarjeta(self, caja):
+        interior = formulario.agregar_seccion(caja, self, _("Fuente elegida"))
+        formulario.agregar_casillas(
+            interior, (self.chk_silenciar, self.chk_escuchar))
 
     def _crear_botones(self):
         etiquetas = (_("Elegir &micrófono…"), _("&Probar nivel"),
@@ -100,11 +109,11 @@ class PaginaAudio(wx.Panel):
 
     def _crear_fila(self):
         fila = wx.BoxSizer(wx.HORIZONTAL)
-        fila.Add(self.chk_silenciar, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        fila.Add(self.chk_escuchar, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        fila.Add(self.btn_microfono, 0, wx.RIGHT, 8)
-        fila.Add(self.btn_probar, 0, wx.RIGHT, 8)
-        fila.Add(self.btn_filtros, 0, wx.RIGHT, 8)
+        for indice, control in enumerate(
+                (self.btn_microfono, self.btn_probar, self.btn_filtros)):
+            if indice:
+                fila.AddSpacer(formulario.ENTRE_BOTONES)
+            fila.Add(control, 0)
         return fila
 
     def _enlazar_eventos(self):
@@ -225,37 +234,11 @@ class PaginaAudio(wx.Panel):
         if self._fila() is None:
             self.lista_vacia.sin_elemento()
             return
-        menu = self._menu_de_audio()
+        menu = escena_menu_audio.menu_de_audio(
+            self._fila(), self._silenciar_desde_menu, self._al_probar,
+            self._al_filtros, self._al_escuchar)
         menu_de_fila.abrir_en_lista(ancla, menu, evento)
         menu.Destroy()
-
-    def _menu_de_audio(self):
-        menu = wx.Menu()
-        self._agregar_silencio(menu)
-        menu.AppendSeparator()
-        for etiqueta, accion in self._acciones_de_menu():
-            self._agregar_accion(menu, etiqueta, accion)
-        return menu
-
-    def _acciones_de_menu(self):
-        return ((_("&Probar nivel"), self._al_probar),
-                (_("&Filtros…"), self._al_filtros),
-                (_("&Escuchar"), self._al_escuchar))
-
-    def _agregar_silencio(self, menu):
-        fila = self._fila()
-        silencio = menu.AppendCheckItem(wx.NewIdRef(), _("Si&lenciar"))
-        silencio.Check(bool(fila[1]))
-        menu.Bind(wx.EVT_MENU,
-                  lambda evento: self._silenciar_desde_menu(evento.IsChecked()),
-                  id=silencio.GetId())
-
-    def _agregar_accion(self, menu, etiqueta, accion):
-        identificador = wx.NewIdRef()
-        menu.Append(identificador, etiqueta)
-        menu.Bind(wx.EVT_MENU,
-                  lambda _evento, accion=accion: accion(),
-                  id=identificador)
 
     def _silenciar_desde_menu(self, marcada):
         self._silencio.fijar(marcada)

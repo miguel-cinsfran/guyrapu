@@ -687,8 +687,9 @@ class TestPanelTransmision(unittest.TestCase):
         gestor = GestorFalso(fallo=True)
         ventana = self._crear(gestor=gestor, asegurar=_asegurar_conecta)
         pagina = ventana._pagina_transmision
-        self.assertEqual(ventana._pagina_general.texto(),
-                         "OBS no está disponible")
+        self.assertEqual(
+            ventana._pagina_general.texto(),
+            "OBS no está disponible. Abre OBS y elige Conectar.")
         self.assertTrue(pagina.btn_restream.IsEnabled())
         self.assertIn("(sin conexión con OBS)",
                       ventana._pagina_escena.btn_cambiar.GetLabel())

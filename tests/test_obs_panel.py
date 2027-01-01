@@ -308,7 +308,7 @@ class GestorPanelObsTest(unittest.TestCase):
                          ["Juego", obs_panel.NOMBRE_FUENTE])
         self.assertEqual(
             filas[0].texto,
-            "Juego, captura de juego, en todo el vídeo, visible")
+            "Juego, en todo el vídeo, captura de juego, visible")
         self.assertTrue(filas[1].texto.endswith(", posición bloqueada"))
         self.assertTrue(filas[1].bloqueada)
 
@@ -352,9 +352,9 @@ class GestorPanelObsTest(unittest.TestCase):
         self.assertEqual(
             frase,
             "Escena actual: Escena. 2 fuentes, del frente al fondo.\n"
-            "1: Juego, captura de juego, en todo el vídeo, visible.\n"
-            "2: Chat en el vídeo, navegador, tapada entera por Juego, "
-            "abajo a la izquierda, 29 por ciento del ancho.")
+            "1: Juego, en todo el vídeo, captura de juego, visible.\n"
+            "2: Chat en el vídeo, abajo a la izquierda, "
+            "29 por ciento del ancho, navegador, tapada entera por Juego.")
 
     def test_descripcion_de_una_escena_pedida_usa_su_nombre(self):
         doble = DobleObs(

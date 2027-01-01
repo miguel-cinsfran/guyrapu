@@ -459,6 +459,21 @@ class TestVentanaObs(unittest.TestCase):
                       if fila.nombre == nombre)
         pagina.lst_fuentes.SetSelection(indice)
 
+    def _elegir_en_mas(self, pagina, etiqueta):
+        elegido = False
+
+        def falso_popup(menu, _posicion=None):
+            nonlocal elegido
+            for item in _items_del_menu(menu):
+                if item.GetItemLabelText() == etiqueta:
+                    elegido = True
+                    item.GetMenu().ProcessEvent(
+                        wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
+
+        with mock.patch.object(pagina.btn_mas, "PopupMenu", falso_popup):
+            self._pulsar(pagina.btn_mas)
+        self.assertTrue(elegido, etiqueta)
+
     def _abrir_menu_de_fuente(self, pagina, al_elegir=None, marcada=None):
         etiquetas = []
 
@@ -619,7 +634,7 @@ class TestVentanaObs(unittest.TestCase):
 
     def test_sin_conexion_las_cuatro_listas_dicen_que_abra_obs(self):
         dialogo = self._crear(gestor=GestorReconecta())
-        aviso = _("Sin conexión con OBS. Ábrelo y usa Conectar, en General.")
+        aviso = _("Sin conexión con OBS. Abre OBS y elige Conectar, en General.")
         for lista in self._cuatro_listas(dialogo):
             with self.subTest(lista=lista.GetName()):
                 self.assertEqual(lista.GetStrings(), [aviso])
@@ -1057,7 +1072,7 @@ class TestVentanaObs(unittest.TestCase):
         self._abrir_menu_de_fuente(
             pagina, "Bloquear posición", marcada=True)
         self._abrir_menu_de_fuente(pagina, "Traer al frente")
-        self._pulsar(pagina.btn_restaurar)
+        self._elegir_en_mas(pagina, "Deshacer todos los cambios")
         self.assertIn(("colocar", "Principal", "inferior-derecha"),
                       self.gestor.llamadas)
         self.assertIn(("redimensionar", "Principal", 800, 1078),
@@ -1304,7 +1319,7 @@ class TestVentanaObs(unittest.TestCase):
             for nombre in self.gestor.fuentes("Principal"))
         with mock.patch.object(self.gestor, "filas_escena",
                                return_value=filas) as releer:
-            self._pulsar(pagina.btn_restaurar)
+            self._elegir_en_mas(pagina, "Deshacer todos los cambios")
         self.assertEqual(pagina.lst_fuentes.GetStrings(),
                          [fila.texto for fila in filas])
         self.assertEqual(pagina.fuente(), "Chat en el vídeo")
@@ -1528,7 +1543,7 @@ class TestVentanaObs(unittest.TestCase):
                 mock.patch.object(
                     escena_pagina_fuentes.disposiciones_propias, "guardar",
                     return_value=[("Foto", foto)]) as guardar:
-            self._pulsar(pagina.btn_guardar_disposicion)
+            self._elegir_en_mas(pagina, "Guardar disposición…")
         pedir.assert_called_once_with(pagina, "Principal")
         capturar.assert_called_once_with(self.gestor, "Principal")
         guardar.assert_called_once_with("Foto", foto)
@@ -1545,7 +1560,7 @@ class TestVentanaObs(unittest.TestCase):
                 mock.patch.object(
                     escena_pagina_fuentes.disposiciones_propias, "guardar",
                     return_value=[("Foto", foto)]):
-            self._pulsar(pagina.btn_guardar_disposicion)
+            self._elegir_en_mas(pagina, "Guardar disposición…")
         self.assertIn("Disposición guardada: Foto.", self.anuncios)
 
     def test_p2_rechaza_un_nombre_de_diseno(self):
@@ -1560,7 +1575,7 @@ class TestVentanaObs(unittest.TestCase):
                     mock.patch.object(
                         escena_pagina_fuentes.disposiciones_propias,
                         "capturar") as capturar:
-                self._pulsar(pagina.btn_guardar_disposicion)
+                self._elegir_en_mas(pagina, "Guardar disposición…")
             capturar.assert_not_called()
             self.assertIn("Ese nombre ya lo usa un diseño. Elige otro.",
                           self.anuncios)
@@ -1583,7 +1598,7 @@ class TestVentanaObs(unittest.TestCase):
                     mock.patch.object(
                         escena_pagina_fuentes.disposiciones_propias,
                         "guardar", return_value=[("Foto", foto)]) as guardar:
-                self._pulsar(pagina.btn_guardar_disposicion)
+                self._elegir_en_mas(pagina, "Guardar disposición…")
             preguntar.assert_called_once()
             if reemplazar:
                 capturar.assert_called_once()
@@ -1613,7 +1628,7 @@ class TestVentanaObs(unittest.TestCase):
             "Quedaron como estaban: Cámara, Chat en el vídeo.", self.anuncios)
         self.assertIn(("transformar", "Juego"), self.gestor.fuentes_enviadas)
         self.gestor.llamadas.clear()
-        self._pulsar(pagina.btn_restaurar)
+        self._elegir_en_mas(pagina, "Deshacer todos los cambios")
         esperado = {"positionX": 32, "positionY": 18, "alignment": 5,
                     "scaleX": 1, "scaleY": 1}
         self.assertIn(("transformar", "Principal", esperado),
@@ -1654,7 +1669,7 @@ class TestVentanaObs(unittest.TestCase):
             self._elegir_fuente(pagina, fuente)
             self._abrir_menu_de_fuente(pagina, etiqueta)
         self.gestor.llamadas.clear()
-        self._pulsar(pagina.btn_restaurar)
+        self._elegir_en_mas(pagina, "Deshacer todos los cambios")
         self.assertEqual(
             len([llamada for llamada in self.gestor.llamadas
                  if llamada[0] == "transformar"]), 3)
@@ -1906,8 +1921,9 @@ class TestVentanaObs(unittest.TestCase):
     def test_si_obs_no_responde_lo_dice_en_general(self):
         self.anuncios.clear()
         dialogo = self._crear(gestor=GestorFalso(fallo=True))
-        self.assertEqual(dialogo._pagina_general.texto(),
-                         "OBS no está disponible")
+        self.assertEqual(
+            dialogo._pagina_general.texto(),
+            "OBS no está disponible. Abre OBS y elige Conectar.")
         self.assertIn("OBS no está disponible", self.anuncios)
 
     def test_nombres_accesibles(self):
@@ -1917,12 +1933,9 @@ class TestVentanaObs(unittest.TestCase):
         self.assertEqual(escena.btn_agregar.GetName(), "Agregar escena…")
         fuentes = self.dialogo._pagina_fuentes
         self.assertEqual(fuentes.lst_fuentes.GetName(), "Fuentes")
-        self.assertEqual(fuentes.btn_diseno.GetName(), "Aplicar diseño…")
-        self.assertEqual(fuentes.btn_guardar_disposicion.GetName(),
-                         "Guardar disposición…")
         self.assertEqual(fuentes.btn_agregar.GetName(), "Agregar fuente…")
-        self.assertEqual(fuentes.btn_restaurar.GetName(),
-                         "Deshacer todos los cambios")
+        self.assertEqual(fuentes.btn_diseno.GetName(), "Aplicar diseño…")
+        self.assertEqual(fuentes.btn_mas.GetName(), "Más acciones")
         audio = self.dialogo._pagina_audio
         self.assertEqual(audio.lst_audio.GetName(), "Fuentes de audio")
         self.assertEqual(audio.chk_silenciar.GetName(), "Silenciar")
@@ -1935,8 +1948,7 @@ class TestVentanaObs(unittest.TestCase):
     def test_orden_de_tab_de_cada_pestana(self):
         self.assertEqual(self._nombres(self.dialogo._pagina_escena), [
             "Escenas", "Cambiar escena", "Agregar escena…", "Fuentes",
-            "Aplicar diseño…", "Guardar disposición…", "Agregar fuente…",
-            "Deshacer todos los cambios"])
+            "Agregar fuente…", "Aplicar diseño…", "Más acciones"])
         self.assertEqual(self._nombres(self.dialogo._pagina_audio), [
             "Fuentes de audio", "Silenciar", "Escuchar",
             "Elegir micrófono…", "Probar nivel", "Filtros…"])
@@ -2330,19 +2342,25 @@ class TestVentanaObs(unittest.TestCase):
         escena = self.dialogo._pagina_escena
         fuentes = self.dialogo._pagina_fuentes
         self.dialogo.Layout()
+        escena.Layout()
+        fuentes.Layout()
         for pagina, rotulo, lista in (
                 (escena, escena.rotulo_escenas, escena.lst_escenas),
                 (fuentes, fuentes.rotulo_fuentes, fuentes.lst_fuentes)):
             with self.subTest(pagina=pagina.GetName()):
-                pagina.Layout()
                 rect_lista = rect_visible(lista)
                 self.assertEqual(
                     rotulo.GetPosition().y + rotulo.GetSize().height,
                     rect_lista.y - 4)
                 self.assertEqual(rotulo.GetPosition().x, rect_lista.x)
                 self.assertEqual(rect_lista.x, 0)
-                self.assertEqual(
-                    rect_lista.width, pagina.GetClientSize().width)
+        self.assertEqual(
+            rect_visible(escena.lst_escenas).width, escena.FromDIP(260))
+        self.assertEqual(
+            fuentes.GetPosition().x, escena.FromDIP(284))
+        self.assertEqual(
+            rect_visible(fuentes.lst_fuentes).width,
+            fuentes.GetClientSize().width)
 
     def test_botones_de_escena_y_fuentes_en_una_fila(self):
         escena = self.dialogo._pagina_escena
@@ -2352,13 +2370,17 @@ class TestVentanaObs(unittest.TestCase):
                 (escena, escena.lst_escenas,
                  (escena.btn_cambiar, escena.btn_agregar)),
                 (fuentes, fuentes.lst_fuentes,
-                 (fuentes.btn_diseno, fuentes.btn_guardar_disposicion,
-                  fuentes.btn_agregar, fuentes.btn_restaurar))):
+                 (fuentes.btn_agregar, fuentes.btn_diseno,
+                  fuentes.btn_mas))):
             with self.subTest(pagina=pagina.GetName()):
                 pagina.Layout()
                 rect_lista = rect_visible(lista)
                 self.assertEqual(
-                    botones[0].GetPosition().y, botones[-1].GetPosition().y)
+                    botones[0].GetPosition().y,
+                    botones[-1].GetPosition().y,
+                    "anchos=" + ",".join(
+                        str(b.GetSize().width) for b in botones)
+                    + f" panel={pagina.GetClientSize().width}")
                 self.assertEqual(
                     botones[0].GetPosition().y
                     - (rect_lista.y + rect_lista.height), 12)
@@ -2375,10 +2397,9 @@ class TestVentanaObs(unittest.TestCase):
                 (escena.lst_escenas, escena.btn_cambiar),
                 (escena.btn_cambiar, escena.btn_agregar),
                 (escena.btn_agregar, fuentes.lst_fuentes),
-                (fuentes.lst_fuentes, fuentes.btn_diseno),
-                (fuentes.btn_diseno, fuentes.btn_guardar_disposicion),
-                (fuentes.btn_guardar_disposicion, fuentes.btn_agregar),
-                (fuentes.btn_agregar, fuentes.btn_restaurar)):
+                (fuentes.lst_fuentes, fuentes.btn_agregar),
+                (fuentes.btn_agregar, fuentes.btn_diseno),
+                (fuentes.btn_diseno, fuentes.btn_mas)):
             with self.subTest(desde=actual.GetName()):
                 actual.SetFocus()
                 actual.Navigate()

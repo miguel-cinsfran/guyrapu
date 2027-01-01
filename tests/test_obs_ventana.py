@@ -298,8 +298,8 @@ class TestPaginaGeneral(unittest.TestCase):
              "Transmisión",
              "Revisa antes de transmitir: El micrófono está silenciado."),
             ("poco disco", self._estado(), 2048,
-             "Espacio en disco disponible: 2,0 GB.", "Espacio en disco",
-             "2,0 GB"),
+             "Espacio en disco disponible: 2,0 GB, queda poco espacio.",
+             "Espacio en disco", "2,0 GB, queda poco espacio"),
         )
         for nombre, estado, disco, texto, rotulo, valor in casos:
             with self.subTest(caso=nombre):
@@ -410,8 +410,9 @@ class TestPaginaGeneral(unittest.TestCase):
         self.assertIn("Uso de CPU: 50 %.", lista.GetStrings())
         self.assertIs(wx.Window.FindFocus(), lista)
         lista.SetSelection(0)
-        self.assertEqual(lista.GetStringSelection(),
-                         "Espacio en disco disponible: 2,0 GB.")
+        self.assertEqual(
+            lista.GetStringSelection(),
+            "Espacio en disco disponible: 2,0 GB, queda poco espacio.")
         self._mostrar(pagina, estado, disco_mb=80 * 1024, cpu=50)
         self.assertEqual(lista.GetSelection(), 8)
         self.assertEqual(lista.GetStringSelection(),
@@ -549,7 +550,6 @@ class TestVentanaSinDeshabilitar(unittest.TestCase):
             dialogo._pagina_grabacion._grabacion.pausar,
             dialogo._pagina_perfiles.btn_usar,
             dialogo._pagina_fuentes.btn_diseno,
-            dialogo._pagina_fuentes.btn_restaurar,
         )
         for control in controles:
             with self.subTest(control=control.GetName()):
@@ -593,6 +593,23 @@ class TestVentanaSinDeshabilitar(unittest.TestCase):
             self._pulsar(dialogo._pagina_transmision.btn_probar_conexion)
         anunciar.assert_called_once_with("Consultando OBS.")
         panel.assert_not_called()
+
+    def test_sin_conexion_guardar_y_deshacer_desde_el_menu_avisan(self):
+        dialogo = self._fallar(self._crear())
+        pagina = dialogo._pagina_fuentes
+        for etiqueta in ("Guardar disposición…", "Deshacer todos los cambios"):
+            with self.subTest(etiqueta=etiqueta):
+                def falso_popup(menu, _posicion=None):
+                    for item in menu.GetMenuItems():
+                        if item.GetItemLabelText() == etiqueta:
+                            item.GetMenu().ProcessEvent(
+                                wx.CommandEvent(
+                                    wx.EVT_MENU.typeId, item.GetId()))
+                with mock.patch.object(pagina.btn_mas, "PopupMenu",
+                                       falso_popup), \
+                        mock.patch.object(operaciones_obs, "anunciar") as aviso:
+                    self._pulsar(pagina.btn_mas)
+                aviso.assert_called_once_with("OBS no está conectado.")
 
     def test_sin_conexion_la_casilla_de_silenciar_vuelve_a_su_valor(self):
         dialogo = self._fallar(self._crear())
@@ -777,6 +794,33 @@ class TestFranjaEnVentana(unittest.TestCase):
             renglones)
         self.assertEqual(ventana._franja._tono, banda.VIVO)
 
+    def _cambiar_pestana(self, ventana, indice):
+        ventana.nb.SetSelection(indice)
+        evento = wx.BookCtrlEvent(
+            wx.EVT_NOTEBOOK_PAGE_CHANGED.typeId, ventana.nb.GetId())
+        evento.SetSelection(indice)
+        ventana.nb.GetEventHandler().ProcessEvent(evento)
+        wx.SafeYield()
+
+    def test_p5_en_general_con_conexion_solo_titular_y_el_alto_no_cambia(self):
+        ventana = self._crear(pestana=panel_obs.PESTANA_GENERAL)
+        ventana._en_hilo = lambda *a, **k: None
+        ventana.ShowWithoutActivating()
+        wx.Yield()
+        ventana._general_leida((self._estado(), {}))
+        alto = ventana._franja.GetSize().height
+        self.assertEqual(ventana._franja._detalle.GetName(), "")
+        self.assertFalse(ventana._franja._detalle.IsShown())
+        self._cambiar_pestana(ventana, panel_obs.PESTANA_ESCENA)
+        self.assertEqual(
+            ventana._franja._detalle.GetName(),
+            "Micrófono activado. Grabación detenida. Escena: Principal")
+        self.assertEqual(ventana._franja.GetSize().height, alto)
+        self._cambiar_pestana(ventana, panel_obs.PESTANA_GENERAL)
+        self.assertEqual(ventana._franja._detalle.GetName(), "")
+        self.assertEqual(ventana._franja.GetSize().height, alto)
+        ventana.Hide()
+
     def test_franja_no_hace_lecturas_propias(self):
         ventana = self._crear()
         GestorConectado.estadisticas.reset_mock()
@@ -840,8 +884,7 @@ class TestFranjaEnVentana(unittest.TestCase):
             "Nuevo…", "Más acciones", "Eliminar perfil"])
         self.assertEqual(nombres["Escena"], [
             "Escenas", "Cambiar escena", "Agregar escena…", "Fuentes",
-            "Aplicar diseño…", "Guardar disposición…", "Agregar fuente…",
-            "Deshacer todos los cambios"])
+            "Agregar fuente…", "Aplicar diseño…", "Más acciones"])
 
     def test_general_usa_lista_con_el_resumen_ordenado(self):
         ventana = self._crear()
@@ -1252,7 +1295,8 @@ class TestConexionPanel(unittest.TestCase):
         gestor.soltar()
         self.assertTrue(self._esperar(
             lambda: not ventana._operaciones.en_vuelo
-            and ventana._pagina_general.texto() == "OBS no está disponible"))
+            and ventana._pagina_general.texto()
+            == "OBS no está disponible. Abre OBS y elige Conectar."))
         gestor.bloquear(falla=False)
         boton = ventana._pagina_general.btn_actualizar
         self.assertEqual(
@@ -1280,7 +1324,7 @@ class TestConexionPanel(unittest.TestCase):
 
     def test_p3_al_fallar_las_listas_la_franja_y_general_dan_el_motivo(self):
         sin_conexion = _(
-            "Sin conexión con OBS. Ábrelo y usa Conectar, en General.")
+            "Sin conexión con OBS. Abre OBS y elige Conectar, en General.")
         gestor = GestorEspera(falla=True)
         ventana = self._abrir(gestor)
         ventana.ShowWithoutActivating()
@@ -1298,10 +1342,12 @@ class TestConexionPanel(unittest.TestCase):
         for control in self._cuatro_listas(ventana):
             with self.subTest(lista=control.GetName()):
                 self.assertEqual(control.GetStrings(), [sin_conexion])
-        self.assertEqual(ventana._pagina_general.texto(),
-                         "OBS no está disponible")
-        self.assertEqual(ventana._pagina_general.lista.GetStrings(),
-                         ["OBS no está disponible"])
+        self.assertEqual(
+            ventana._pagina_general.texto(),
+            "OBS no está disponible. Abre OBS y elige Conectar.")
+        self.assertEqual(
+            ventana._pagina_general.lista.GetStrings(),
+            ["OBS no está disponible. Abre OBS y elige Conectar."])
         self.assertTrue(
             ventana._pagina_general.lista.lista_acciones.vacia())
         self.assertEqual(

@@ -36,6 +36,7 @@ class FranjaEstado(banda.Banda):
         self._transmision = {}
         self._conexion = estado_panel.CONEXION_SIN_CONEXION
         self._conectado = False
+        self._en_general = False
         self._tono = banda.APAGADO
         self._base = 0
         self._leido = 0.0
@@ -89,10 +90,21 @@ class FranjaEstado(banda.Banda):
         self._ajustar_timer()
         self._ajustar_medidor()
 
+    def fijar_en_general(self, en_general):
+        """Dice si la pestaña General está a la vista."""
+        en_general = bool(en_general)
+        if en_general == self._en_general:
+            return
+        self._en_general = en_general
+        if not self._cerrada:
+            self._pintar_estado(self._estado)
+
     def _pintar_estado(self, estado):
         simbolo, titular, detalle = estado_panel.franja(
             estado, self._transmision, self._conexion,
             sin_sonido=self._sin_sonido)
+        if self._en_general and self._conectado:
+            detalle = ""
         self._tono = _TONOS.get(simbolo, banda.NORMAL)
         self.poner(titular, detalle, tono=self._tono)
 

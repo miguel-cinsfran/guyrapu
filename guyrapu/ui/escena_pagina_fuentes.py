@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import wx
 
 from guyrapu.core.idioma import N_, _
@@ -12,10 +14,12 @@ from guyrapu.obs import (
     disenos_fabrica, disenos_guardados, disposiciones_propias,
     obs_disposicion, orden_unica, ultimo_diseno)
 from guyrapu.ui import (
-    confirmar, disenos_nombres, escena_acciones_fuente, escena_agregar_fuente,
-    escena_disenos, escena_menu_fuente, escena_version_vertical, fila_obs,
-    fila_del_mouse, lista_acciones, menu_de_fila)
+    botonera, confirmar, disenos_nombres, escena_acciones_fuente,
+    escena_agregar_fuente, escena_disenos, escena_menu_fuente,
+    escena_version_vertical, fila_obs, fila_del_mouse, lista_acciones,
+    menu_de_fila, menu_lista)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
+from guyrapu.ui.lista_acciones import Accion
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
 from guyrapu.ui.skin import filas
 
@@ -45,9 +49,7 @@ class PaginaFuentes(wx.Panel):
         self._crear_controles()
         self.acciones_fuente = escena_acciones_fuente.AccionesFuente(self)
         self._mover = self.acciones_fuente.mover
-        self.acciones = (
-            self.btn_diseno, self.btn_guardar_disposicion, self.btn_agregar,
-            self.btn_restaurar)
+        self.acciones = (self.btn_agregar, self.btn_diseno, self.btn_mas)
         self._enlazar_eventos()
 
     @property
@@ -67,7 +69,7 @@ class PaginaFuentes(wx.Panel):
         self.lst_fuentes = wx.ListBox(
             self, name=nombre_de_etiqueta(_("&Fuentes:")))
         nombre_accesible(self.lst_fuentes, self.lst_fuentes.GetName())
-        filas.poner(self.lst_fuentes, self._fila_dibujada, compacta=True)
+        filas.poner(self.lst_fuentes, self._fila_dibujada)
         self.lst_fuentes.SetMinSize((-1, 120))
         self.lista_vacia = lista_acciones.ListaConVacio(
             self.lst_fuentes, _(VACIO))
@@ -76,31 +78,66 @@ class PaginaFuentes(wx.Panel):
         caja.Add(self.lst_fuentes, 1, wx.EXPAND)
 
     def _crear_botones(self, caja):
-        self.btn_diseno = _boton_obs(self, _("&Aplicar diseño…"))
-        self.btn_guardar_disposicion = _boton_obs(
-            self, _("Guardar &disposición…"))
         self.btn_agregar = boton(
-            self, _("Agregar f&uente…"),
+            self, _("Ag&regar…"),
             nombre_de_etiqueta(_("Agregar f&uente…")))
-        self.btn_restaurar = _boton_obs(self, _("Deshacer todos los cambi&os"))
-        fila = wx.BoxSizer(wx.HORIZONTAL)
-        controles = (self.btn_diseno, self.btn_guardar_disposicion,
-                     self.btn_agregar, self.btn_restaurar)
-        for indice, control in enumerate(controles):
+        self.btn_diseno = _boton_obs(self, _("&Aplicar diseño…"))
+        self._acciones_menu = (
+            Accion("guardar", _("Guardar &disposición…"),
+                   self._guardar_disposicion, necesita_elemento=False),
+            Accion("restaurar", _("Deshacer todos los cambi&os"),
+                   self._restaurar, necesita_elemento=False))
+        self._lista_botones = SimpleNamespace(
+            ejecutar=self._ejecutar_accion, abrir_mas=self._abrir_mas)
+        self.btn_mas = botonera._crear_boton_mas(
+            self, self._lista_botones, self._acciones_menu)
+        fila = wx.WrapSizer(wx.HORIZONTAL, flags=0)
+        for indice, control in enumerate(
+                (self.btn_agregar, self.btn_diseno, self.btn_mas)):
+            ancho = control.GetBestSize().width
+            if getattr(control, "_abre_menu", False):
+                ancho += control.FromDIP(16)
+            control.SetMinSize((max(botonera.ANCHO_MINIMO, ancho), -1))
             if indice:
-                fila.AddSpacer(8)
+                fila.AddSpacer(botonera.HUECO)
             fila.Add(control, 0)
         caja.AddSpacer(12)
         caja.Add(fila, 0, wx.EXPAND)
+
+    def _ejecutar_accion(self, clave):
+        for accion in self._acciones_menu:
+            if accion.clave == clave:
+                accion.manejador()
+                return
+
+    def _foco_tras_menu(self):
+        if not self.lst_fuentes.HasFocus():
+            self.btn_mas.SetFocus()
+
+    def _abrir_mas(self, boton, claves):
+        acciones = tuple(accion for accion in self._acciones_menu
+                         if accion.clave in claves)
+        elegida = False
+
+        def ejecutar(clave):
+            nonlocal elegida
+            elegida = True
+            self._ejecutar_accion(clave)
+
+        menu = menu_lista.construir_menu(
+            acciones, {accion.clave: True for accion in acciones}, ejecutar)
+        try:
+            menu_de_fila.abrir_en_boton(boton, menu)
+        finally:
+            menu.Destroy()
+        if not elegida or not self.lst_fuentes.HasFocus():
+            boton.SetFocus()
 
     def _enlazar_eventos(self):
         self.lst_fuentes.Bind(wx.EVT_KEY_DOWN, self._tecla_fuente)
         self.lst_fuentes.Bind(wx.EVT_CONTEXT_MENU, self._menu_contextual)
         self.btn_diseno.Bind(wx.EVT_BUTTON, self._aplicar_diseno)
-        self.btn_guardar_disposicion.Bind(
-            wx.EVT_BUTTON, self._guardar_disposicion)
         self.btn_agregar.Bind(wx.EVT_BUTTON, self._agregar_fuente)
-        self.btn_restaurar.Bind(wx.EVT_BUTTON, self._restaurar)
 
     def cargar(self, filas, fuente):
         self._filas = tuple(filas or ())
@@ -178,7 +215,7 @@ class PaginaFuentes(wx.Panel):
         return obs_disposicion.describir_fuente(
             self.fuente(), snap, obs_disposicion.ACTIVOS_DEFECTO)
 
-    def _aplicar_diseno(self, event):
+    def _aplicar_diseno(self, _event=None):
         if not self._operaciones.puede_correr():
             return
         escena = self._escena()
@@ -261,7 +298,7 @@ class PaginaFuentes(wx.Panel):
                 fuentes=", ".join(sin_foto)))
         anunciar(" ".join(partes))
 
-    def _guardar_disposicion(self, _event):
+    def _guardar_disposicion(self, _event=None):
         if not self._operaciones.puede_correr():
             return
         escena = self._escena()
@@ -269,7 +306,7 @@ class PaginaFuentes(wx.Panel):
             anunciar(_("Sin selección"))
             return
         nombre = disenos_nombres.pedir_nombre(self, escena)
-        self.btn_guardar_disposicion.SetFocus()
+        self._foco_tras_menu()
         if nombre is None:
             return
         nombre = disenos_guardados.normalizar_nombre(nombre)
@@ -302,10 +339,10 @@ class PaginaFuentes(wx.Panel):
         return disposiciones_propias.guardar(nombre, foto)
 
     def _disposicion_guardada(self, nombre):
-        self.btn_guardar_disposicion.SetFocus()
+        self._foco_tras_menu()
         anunciar(_("Disposición guardada: {nombre}.").format(nombre=nombre))
 
-    def _agregar_fuente(self, _event):
+    def _agregar_fuente(self, _event=None):
         escena_agregar_fuente.mostrar_menu(self, self.btn_agregar)
 
     def _releer_filas(self, escena, fuente):
@@ -320,7 +357,7 @@ class PaginaFuentes(wx.Panel):
         else:
             self.cargar(filas, nombres[0] if nombres else "")
 
-    def _restaurar(self, event):
+    def _restaurar(self, _event=None):
         if not self._operaciones.puede_correr():
             return
         escena, fuente = self._destino()
@@ -336,4 +373,5 @@ class PaginaFuentes(wx.Panel):
     def _restaurado(self, datos, fuente):
         _snap, filas = datos
         self.cargar(filas, fuente)
+        self._foco_tras_menu()
         anunciar(_("Cambios deshechos"))

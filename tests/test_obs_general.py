@@ -40,8 +40,8 @@ class TestLineasDeGeneral(unittest.TestCase):
                 "5 de 200.",
                 "Fotogramas perdidos", "5 de 200", False),
             obs_general.FilaGeneral(
-                "Espacio en disco disponible: 2,0 GB.",
-                "Espacio en disco", "2,0 GB", True),
+                "Espacio en disco disponible: 2,0 GB, queda poco espacio.",
+                "Espacio en disco", "2,0 GB, queda poco espacio", True),
         ])
 
     def test_sin_perfil_no_escribe_su_linea(self):
@@ -178,7 +178,7 @@ class TestResumenDeGeneral(unittest.TestCase):
         estado = _estado()
         resultado = obs_general.resumen(estado, "TikTok", TODAS)
         self.assertEqual(_textos(resultado), [
-            "Espacio en disco disponible: 2,0 GB.",
+            "Espacio en disco disponible: 2,0 GB, queda poco espacio.",
             "Preparado para transmitir a TikTok",
             "Escena actual: Principal",
             "Micrófono Mic/Aux: activado",
@@ -190,7 +190,7 @@ class TestResumenDeGeneral(unittest.TestCase):
         ])
         self.assertTrue(resultado[0].atencion)
         self.assertEqual((resultado[0].nombre, resultado[0].valor),
-                         ("Espacio en disco", "2,0 GB"))
+                         ("Espacio en disco", "2,0 GB, queda poco espacio"))
         self.assertFalse(any(fila.atencion for fila in resultado[1:]))
 
     def test_las_filas_que_piden_atencion_conservan_su_orden_relativo(self):
@@ -207,6 +207,17 @@ class TestResumenDeGeneral(unittest.TestCase):
                                       "outputDuration": 61})
         resultado = _textos(obs_general.resumen(estado, "TikTok", SANA))
         self.assertEqual(len(resultado), len(set(resultado)))
+
+
+class TestDiscoConPocoEspacio(unittest.TestCase):
+
+    def test_cuando_queda_poco_el_aviso_va_en_la_fila(self):
+        fila = obs_general.lineas("TikTok", TODAS)[-1]
+        self.assertEqual(
+            fila.texto,
+            "Espacio en disco disponible: 2,0 GB, queda poco espacio.")
+        self.assertEqual(fila.valor, "2,0 GB, queda poco espacio")
+        self.assertTrue(fila.atencion)
 
 
 if __name__ == "__main__":
