@@ -120,7 +120,7 @@ _PAGINAS_SIMPLES = {
         "Reproducir audio automáticamente al conectar", "Reproductor"),
     "preferencias_musica": ("Carpeta de música", "Música"),
     "preferencias_descargas": ("Carpeta de descargas", "Descargas"),
-    "preferencias_youtube": ("Clave de API:", "YouTube"),
+    "preferencias_youtube": ("Iniciar sesión", "YouTube"),
 }
 
 
@@ -339,10 +339,7 @@ VENTANAS = (
     _pagina("preferencias_filtros"),
     _pagina("preferencias_estado_f2"),
     _pagina("preferencias_conexion"),
-    _pagina("preferencias_youtube", acciones=[
-        {"control": "Cerrar sesión (no hay sesión iniciada)",
-         "espera": "No hay sesión iniciada"},
-    ]),
+    _pagina("preferencias_youtube"),
     _pagina("preferencias_tiktok", acciones=[
         {"control": "Cerrar sesión (no hay sesión iniciada)",
          "espera": "No hay sesión iniciada"},

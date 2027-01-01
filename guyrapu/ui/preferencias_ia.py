@@ -22,7 +22,8 @@ from guyrapu.core import diagnostico
 from guyrapu.core import paths
 from guyrapu.core.idioma import _
 from guyrapu.ui import formulario, preferencias_comun
-from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar
+from guyrapu.ui.accesibilidad import (ContadorAccesible, anunciar,
+                                      nombre_accesible)
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.tema import _tc
 from guyrapu.ui.preferencias_comun import (
@@ -65,7 +66,8 @@ class PaginaIA:
         servicio = formulario.agregar_seccion(vs, p, _("Servicio"))
         self._ia_proveedor(p, servicio)
         self._ia_clave(p, servicio)
-        self._ia_modelo(p, servicio)
+        modelo = formulario.agregar_seccion(vs, p, _("Modelo"))
+        self._ia_modelo(p, modelo)
         self.ia_lista = ActualizacionModelosIA(
             self.btn_ia_actualizar, self._ia_proveedor_actual,
             self._ia_lista_recibida,
@@ -121,7 +123,8 @@ class PaginaIA:
 
     def _ia_clave(self, p, vs):
         self.ia_clave = SeccionClaveIA(
-            self._ia_proveedor_actual, self._ia_clave_cambiada)
+            self._ia_proveedor_actual, self._ia_clave_cambiada,
+            guardar_propio=False)
         self.ia_clave.construir(p, vs)
         self.btn_ia_probar_clave = self.ia_clave.btn_probar
         self.btn_ia_probar_clave.Bind(
@@ -165,11 +168,16 @@ class PaginaIA:
             name="PreguntaIA")
         self.txt_ia_pregunta.SetMinSize(
             (-1, 4 * self.txt_ia_pregunta.GetCharHeight() + 12))
-        formulario.agregar_fila(vs, rotulo, self.txt_ia_pregunta)
+        campo = wx.BoxSizer(wx.VERTICAL)
+        campo.Add(self.txt_ia_pregunta, 0, wx.EXPAND)
+        formulario.agregar_fila(vs, rotulo, campo, apilada=True)
         self.btn_ia_restaurar = wx.Button(
             p, label=_("Restablecer instrucció&n"), name="RestablecerPreguntaIA")
-        formulario.agregar_fila(vs, None, self.btn_ia_restaurar,
-                                expandir=False)
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        fila.AddStretchSpacer(1)
+        fila.Add(self.btn_ia_restaurar, 0)
+        fila._sin_sangria = True
+        formulario.agregar_fila(vs, None, fila, dentro=True)
         self.btn_ia_restaurar.Bind(wx.EVT_BUTTON, self._on_ia_restaurar)
 
     def _ia_largo(self, p, vs):
@@ -247,11 +255,17 @@ class PaginaIA:
         return None
 
     def _ia_actualizar_aviso(self):
-        texto = opciones_ia.aviso_de_modelo(self._ia_modelo_actual())
+        nombre = preferencias_comun.nombre_de_etiqueta(_("&Modelo:"))
+        if self._ia_modelos_ids:
+            texto = opciones_ia.aviso_de_modelo(self._ia_modelo_actual())
+        else:
+            texto = _(opciones_ia.TEXTO_AYUDA_SIN_MODELOS)
+            nombre = f"{nombre}. {texto}"
         self.lbl_ia_aviso.SetLabel(texto)
         # Vacío no ocupa lugar: el aviso no está en el Tab y ocultarlo no
         # cambia lo que recorre el lector.
         self.lbl_ia_aviso.Show(bool(texto))
+        nombre_accesible(self.cho_ia_modelo, nombre)
         panel = getattr(self, "_pag_ia_panel", None)
         if panel is not None:
             panel.Layout()

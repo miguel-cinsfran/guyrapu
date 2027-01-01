@@ -34,12 +34,17 @@ class SeccionClaveIA:
     """Clave del proveedor elegido: guardada, nueva o por escribir."""
 
     def __init__(self, proveedor_actual, al_cambiar_clave,
-                 permite_borrar=True):
+                 permite_borrar=True, guardar_propio=True):
         self._proveedor_actual = proveedor_actual
         self._al_cambiar_clave = al_cambiar_clave
         self._permite_borrar = permite_borrar
+        self._guardar_propio = guardar_propio
         self._panel = None
         self._escribiendo = False
+        self._botones_clave = ()
+        self._sizer_botones = None
+        self._renglones = []
+        self._firma_botones = None
         self.btn_probar = None
         self.btn_obtener = None
 
@@ -72,15 +77,18 @@ class SeccionClaveIA:
             texto_a_medida.a_medida(self.txt_estado, 1, 2)
 
     def _crear_botones(self, panel, sizer, agregar_botones=True):
-        self.btn_guardar = wx.Button(
-            panel, label=_("G&uardar clave"), name="GuardarClaveIA")
-        self.btn_guardar.Bind(wx.EVT_BUTTON, self._on_guardar)
+        botones = []
+        if self._guardar_propio:
+            self.btn_guardar = wx.Button(
+                panel, label=_("G&uardar clave"), name="GuardarClaveIA")
+            self.btn_guardar.Bind(wx.EVT_BUTTON, self._on_guardar)
+            botones.append(self.btn_guardar)
         etiqueta = _(TEXTO_CAMBIAR_CLAVE)
         self.btn_nueva = wx.Button(
             panel, label=etiqueta,
             name=nombre_de_etiqueta(etiqueta))
         self.btn_nueva.Bind(wx.EVT_BUTTON, self._on_nueva)
-        botones = [self.btn_guardar, self.btn_nueva]
+        botones.append(self.btn_nueva)
         if agregar_botones:
             self.btn_probar = wx.Button(
                 panel, label=_("Compro&bar clave"),
@@ -100,14 +108,78 @@ class SeccionClaveIA:
             self._agregar_fila_botones(sizer, botones)
 
     def _agregar_fila_botones(self, sizer, botones):
-        fila = wx.BoxSizer(wx.HORIZONTAL)
-        fila.AddStretchSpacer(1)
-        for boton in botones:
-            # Con el hueco a la izquierda, el último a la vista termina justo
-            # donde termina el campo, sea cual sea.
-            fila.Add(boton, 0, wx.LEFT | wx.BOTTOM, formulario.ENTRE_BOTONES)
-        fila._sin_sangria = True
-        formulario.agregar_fila(sizer, None, fila, dentro=True)
+        self._botones_clave = tuple(botones)
+        self._sizer_botones = wx.BoxSizer(wx.VERTICAL)
+        self._renglones = []
+        self._firma_botones = None
+        self._armar_renglones(0)
+        formulario.agregar_fila(
+            sizer, None, self._sizer_botones, dentro=True)
+        if self._panel is not None:
+            self._panel.Bind(wx.EVT_SIZE, self._al_redimensionar_botones)
+
+    def _ancho_botones(self):
+        for campo in (self.txt_clave, self.txt_estado):
+            if campo.IsShown():
+                ancho = campo.GetSize().width
+                if ancho > 0:
+                    return ancho
+        return 0
+
+    def _armar_renglones(self, ancho):
+        for fila in self._renglones:
+            fila.Clear(False)
+        self._sizer_botones.Clear(False)
+        self._renglones = []
+        visibles = [boton for boton in self._botones_clave
+                    if boton.IsShown()]
+        if not visibles:
+            return
+        grupos = []
+        if ancho:
+            actual, usado = [], 0
+            for boton in visibles:
+                largo = boton.GetBestSize().width
+                if actual and (usado + formulario.ENTRE_BOTONES + largo
+                               > ancho):
+                    grupos.append(actual)
+                    actual, usado = [], 0
+                if actual:
+                    usado += formulario.ENTRE_BOTONES
+                actual.append(boton)
+                usado += largo
+            if actual:
+                grupos.append(actual)
+        else:
+            grupos = [visibles]
+        for indice, botones in enumerate(grupos):
+            fila = wx.BoxSizer(wx.HORIZONTAL)
+            for posicion, boton in enumerate(botones):
+                derecha = (formulario.ENTRE_BOTONES
+                           if posicion < len(botones) - 1 else 0)
+                fila.Add(boton, 0, wx.RIGHT, derecha)
+            self._sizer_botones.Add(
+                fila, 0, wx.EXPAND | (wx.TOP if indice else 0),
+                formulario.ENTRE_BOTONES if indice else 0)
+            self._renglones.append(fila)
+
+    def _reacomodar_botones(self):
+        if self._sizer_botones is None:
+            return False
+        ancho = self._ancho_botones()
+        firma = (ancho, tuple(boton.IsShown()
+                              for boton in self._botones_clave))
+        if firma == self._firma_botones:
+            return False
+        self._firma_botones = firma
+        self._armar_renglones(ancho)
+        return True
+
+    def _al_redimensionar_botones(self, evento):
+        evento.Skip()
+        self._panel.Layout()
+        if self._reacomodar_botones():
+            self._panel.Layout()
 
     def actualizar(self):
         """Vuelve al estado que corresponde al proveedor elegido."""
@@ -184,13 +256,16 @@ class SeccionClaveIA:
         else:
             self.txt_clave.Show(True)
             self.txt_estado.Show(False)
-        self.btn_guardar.Show(not hay or escribiendo)
+        if self._guardar_propio:
+            self.btn_guardar.Show(not hay or escribiendo)
         self.btn_nueva.Show(hay and not escribiendo)
         if self.btn_borrar is not None:
             self.btn_borrar.Show(hay)
         self._actualizar_obtener()
         if self._panel is not None:
             self._panel.Layout()
+            if self._reacomodar_botones():
+                self._panel.Layout()
 
     def crear_boton_obtener(self, panel):
         """Crea el botón que abre la página del proveedor para obtener la clave."""

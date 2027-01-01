@@ -60,7 +60,7 @@ VENTANAS = (
         ("espera",),
     ),
     _entrada(
-        "espera_youtube", "YouTube", "Clave de API:",
+        "espera_youtube", "YouTube", "Iniciar sesión",
         (
             {"control": "Iniciar sesión", "gesto": "space",
              "espera": "Abriendo el navegador para iniciar sesión",

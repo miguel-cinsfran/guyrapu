@@ -17,6 +17,7 @@ import wx
 from guyrapu.core import config
 from guyrapu.ui import formulario
 from guyrapu.voice import motores
+from guyrapu.youtube import credenciales
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.rutas_temporales import redirigir_rutas
 from tests.ventanas_prueba import (app_de_prueba, armar_preferencias, destruir,
@@ -52,33 +53,70 @@ class TestApiSinTextosSinEnvolver(unittest.TestCase):
 
         self.assertEqual([], sin_marcar)
 
-    def test_p5_conserva_los_mismos_controles_nombres_orden_y_textos(self):
+    def test_p1_no_existe_el_boton_guardar_claves(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_api
+        self.assertFalse(hasattr(pagina, "btn_api_guardar"))
+        panel = self._pagina(dialogo)
+        self.assertNotIn(
+            "GuardarClaves",
+            [hijo.GetName() for hijo in panel.GetChildren()])
+
+    def test_p2_secciones_cuenta_y_claves_de_google(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_api
+        panel = self._pagina(dialogo)
+        titulos = [h.GetLabel() for h in panel.GetChildren()
+                   if isinstance(h, wx.StaticText)
+                   and formulario.es_titulo_de_seccion(h)]
+        self.assertEqual(titulos, ["Cuenta", "Claves de Google"])
+        self.assertEqual(
+            pagina.lbl_estado_api.GetLabel(),
+            "Sin sesión. Solo se leen comentarios, si hay clave de API.")
+        self.assertTrue(pagina.btn_api_login.IsShown())
+        self.assertFalse(pagina.btn_api_logout.IsShown())
+        rotulo_guia = next(
+            h for h in panel.GetChildren()
+            if isinstance(h, wx.StaticText)
+            and h.GetLabel() ==
+            "Pasos para conseguir las claves en Google.")
+        self.assertIsNotNone(rotulo_guia)
+        self.assertEqual(pagina.btn_api_guia.GetLabel(), "Abrir g&uía")
+
+    def test_p2_con_sesion_el_estado_y_el_boton_que_sirve_cambian(self):
+        credenciales.guardar_campo("token", '{"refresh_token": "x"}')
         dialogo = self._dialogo()
         pagina = dialogo.pagina_api
         self.assertEqual(
-            [pagina.btn_api_guardar.GetLabel(),
-             pagina.btn_api_login.GetLabel(),
+            pagina.lbl_estado_api.GetLabel(),
+            "Sesión iniciada. Puedes moderar, escribir en el chat y "
+            "comentar.")
+        self.assertTrue(pagina.btn_api_logout.IsShown())
+        self.assertFalse(pagina.btn_api_login.IsShown())
+
+    def test_p2_conserva_controles_nombres_y_orden(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_api
+        self.assertEqual(
+            [pagina.btn_api_login.GetLabel(),
              pagina.btn_api_logout.GetLabel(),
              pagina.btn_api_guia.GetLabel()],
-            ["Gu&ardar claves", "&Iniciar sesión",
+            ["&Iniciar sesión",
              "Cerrar s&esión (no hay sesión iniciada)", "Abrir g&uía"])
         self.assertEqual(
-            [pagina.btn_api_guardar.GetName(),
-             pagina.btn_api_login.GetName(),
+            [pagina.btn_api_login.GetName(),
              pagina.btn_api_logout.GetName(),
              pagina.btn_api_guia.GetName()],
-            ["GuardarClaves", "IniciarSesion", "CerrarSesion",
-             "AbrirGuia"])
+            ["IniciarSesion", "CerrarSesion", "AbrirGuia"])
         self.assertEqual(
             pagina.lbl_estado_api.GetLabel(),
-            "Estado: sin sesión. Solo lectura de comentarios (si hay clave "
-            "de API).")
+            "Sin sesión. Solo se leen comentarios, si hay clave de API.")
         hijos = list(self._pagina(dialogo).GetChildren())
-        self.assertLess(hijos.index(pagina.btn_api_guardar),
-                        hijos.index(pagina.btn_api_login))
         self.assertLess(hijos.index(pagina.btn_api_login),
                         hijos.index(pagina.btn_api_logout))
         self.assertLess(hijos.index(pagina.btn_api_logout),
+                        hijos.index(pagina.txt_api))
+        self.assertLess(hijos.index(pagina.txt_secret),
                         hijos.index(pagina.btn_api_guia))
 
 
@@ -169,10 +207,10 @@ class TestDisenoDeLosCampos(unittest.TestCase):
                       + rotulo.GetSize().width),
             campo.FromDIP(16))
 
-    def test_guardar_claves_va_a_su_ancho_natural(self):
+    def test_el_boton_de_la_cuenta_va_a_su_ancho_natural(self):
         dialogo = self._dialogo()
         self._medir(pagina_por_titulo(dialogo, "YouTube"))
-        boton = dialogo.pagina_api.btn_api_guardar
+        boton = dialogo.pagina_api.btn_api_login
         self.assertEqual(boton.GetSize().width, boton.GetBestSize().width)
 
 

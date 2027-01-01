@@ -141,7 +141,7 @@ class TestEntradasDeEspera(unittest.TestCase):
     def test_p3_youtube_inicia_sesion_dos_veces_sin_control(self):
         entrada = self._entradas()["espera_youtube"]
         self.assertEqual(entrada["pagina"], "YouTube")
-        self.assertEqual(entrada["primero"], "Clave de API:")
+        self.assertEqual(entrada["primero"], "Iniciar sesión")
         acciones = entrada["acciones"]
         self.assertEqual(len(acciones), 2)
         self._comprueba_accion(acciones[0], "Iniciar sesión")

@@ -413,6 +413,9 @@ class TestApiLoginClienteApp(unittest.TestCase):
         pagina = api.PaginaApi.__new__(api.PaginaApi)
         pagina._ventana = mock.Mock()
         pagina._sesion = sesion
+        pagina._guardadas = {}
+        pagina.txt_api = mock.Mock()
+        pagina.txt_api.GetValue.return_value = ""
         pagina.txt_cid = mock.Mock()
         pagina.txt_cid.GetValue.return_value = cid
         pagina.txt_secret = mock.Mock()
@@ -420,7 +423,6 @@ class TestApiLoginClienteApp(unittest.TestCase):
         pagina.btn_api_login = mock.Mock()
         pagina.btn_api_logout = mock.Mock()
         pagina.lbl_estado_api = mock.Mock()
-        pagina._api_guardar = mock.Mock()
         return pagina
 
     def _escribir_app(self):
@@ -450,10 +452,14 @@ class TestApiLoginClienteApp(unittest.TestCase):
     def test_campos_vacios_usan_el_cliente_de_la_app_sin_guardar(self):
         self._escribir_app()
         pagina = self._dialogo()
-        login, _aviso = self._correr_login(pagina)
+        with mock.patch.object(
+                credenciales, "guardar_campo",
+                wraps=credenciales.guardar_campo) as guardar_campo:
+            login, _aviso = self._correr_login(pagina)
         login.assert_called_once_with("ID-APP", "SEC-APP")
-        pagina._api_guardar.assert_not_called()
-        self.assertEqual(pagina.txt_cid.GetValue.call_count, 1)
+        self.assertEqual(
+            [llamada.args[0] for llamada in guardar_campo.call_args_list],
+            ["token"])
         self.assertTrue(credenciales.hay_sesion())
 
     def test_sin_nadie_avisa_y_no_llama_a_iniciar_sesion(self):
@@ -466,7 +472,9 @@ class TestApiLoginClienteApp(unittest.TestCase):
     def test_campos_propios_guardan_como_hoy(self):
         pagina = self._dialogo(cid="ID-MIO", secret="SEC-MIO")
         login, _aviso = self._correr_login(pagina)
-        pagina._api_guardar.assert_called_once_with(None)
+        guardadas = credenciales.leer_archivo(credenciales.ruta())
+        self.assertEqual(guardadas["oauth_client_id"], "ID-MIO")
+        self.assertEqual(guardadas["oauth_client_secret"], "SEC-MIO")
         login.assert_called_once_with("ID-MIO", "SEC-MIO")
 
     def test_estado_anuncia_el_cliente_de_la_app(self):

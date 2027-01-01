@@ -25,6 +25,7 @@ from guyrapu.ui import preferencias_api
 from guyrapu.ui import preferencias_claves
 from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
+from guyrapu.ui import sesion_youtube
 from guyrapu.voice import motores
 from guyrapu.youtube import credenciales
 from tests.rutas_temporales import redirigir_rutas
@@ -106,6 +107,93 @@ class BasePreferenciasClaves(unittest.TestCase):
 
     def _guardadas(self):
         return credenciales.leer_archivo(paths.credenciales())
+
+
+class TestIniciarSesionGuardaClaves(BasePreferenciasClaves):
+
+    def _pagina(self):
+        credenciales.guardar_campo("oauth_client_id", "ID-VIEJO")
+        credenciales.guardar_campo("oauth_client_secret", "SECRETO-VIEJO")
+        return self._dialogo("YouTube").pagina_api
+
+    @contextlib.contextmanager
+    def _flujo(self, iniciar):
+        hilo = mock.Mock()
+        hilo.start.side_effect = lambda: None
+
+        def crear_hilo(target, nombre):
+            hilo.start.side_effect = target
+            return hilo
+
+        with mock.patch.object(
+                preferencias_api.youtube_api, "google_disponible",
+                return_value=True), \
+                mock.patch.object(
+                    sesion_youtube.youtube_api, "iniciar_sesion",
+                    side_effect=iniciar), \
+                mock.patch.object(
+                    sesion_youtube.diagnostico, "crear_hilo",
+                    side_effect=crear_hilo), \
+                mock.patch.object(
+                    sesion_youtube.wx, "CallAfter",
+                    side_effect=lambda f, *a: f(*a)), \
+                mock.patch.object(sesion_youtube, "anunciar"), \
+                mock.patch.object(sesion_youtube, "avisar"), \
+                mock.patch.object(sesion_youtube._snd, "reproducir"):
+            yield
+
+    def test_p3_login_usa_el_identificador_nuevo_y_guarda_solo_lo_distinto(
+            self):
+        pagina = self._pagina()
+        pagina.txt_cid.SetValue("ID-NUEVO")
+        llamados = []
+
+        def iniciar(cid, secret):
+            llamados.append((cid, secret))
+            return '{"refresh_token": "x"}'
+
+        with self._flujo(iniciar), \
+                mock.patch.object(
+                    credenciales, "guardar_campo",
+                    wraps=credenciales.guardar_campo) as guardar_campo, \
+                mock.patch.object(preferencias_api, "avisar") as avisar:
+            self._disparar(pagina.btn_api_login)
+        self.assertEqual(llamados, [("ID-NUEVO", "SECRETO-VIEJO")])
+        campos = [llamada.args for llamada in guardar_campo.call_args_list
+                  if llamada.args[0] != "token"]
+        self.assertEqual(campos, [("oauth_client_id", "ID-NUEVO")])
+        avisar.assert_not_called()
+        self.assertEqual(self._guardadas()["oauth_client_id"], "ID-NUEVO")
+
+    def test_p3_si_no_se_pueden_guardar_no_inicia_y_avisa(self):
+        pagina = self._pagina()
+        pagina.txt_cid.SetValue("ID-NUEVO")
+        with self._flujo(mock.Mock()), \
+                mock.patch.object(
+                    credenciales, "guardar_campo", return_value=False), \
+                mock.patch.object(
+                    sesion_youtube.youtube_api, "iniciar_sesion") as iniciar, \
+                mock.patch.object(preferencias_api, "avisar") as avisar, \
+                mock.patch.object(pagina.btn_api_login, "SetFocus") as foco:
+            self._disparar(pagina.btn_api_login)
+        iniciar.assert_not_called()
+        self.assertFalse(pagina._sesion.en_curso)
+        avisar.assert_called_once_with(
+            "No se pudieron guardar las claves.", "error", error=True)
+        foco.assert_called_once_with()
+
+    def test_p3_con_motivo_no_escribe_nada(self):
+        pagina = self._pagina()
+        pagina.txt_cid.SetValue("ID-NUEVO")
+        with mock.patch.object(
+                preferencias_api.youtube_api, "google_disponible",
+                return_value=False), \
+                mock.patch.object(
+                    credenciales, "guardar_campo") as guardar_campo, \
+                mock.patch.object(sesion_youtube, "anunciar") as anunciar:
+            self._disparar(pagina.btn_api_login)
+        guardar_campo.assert_not_called()
+        anunciar.assert_called_once_with("Faltan las bibliotecas de Google.")
 
 
 class TestGuardarGeneralClaves(BasePreferenciasClaves):
@@ -238,30 +326,25 @@ class TestGuardarGeneralClaves(BasePreferenciasClaves):
         self.assertEqual(self.almacen, {})
         self.assertFalse(paths.credenciales().exists())
 
-    def test_p6_guardar_claves_y_guardar_clave_siguen_igual(self):
+    def test_p6_el_guardar_general_guarda_las_dos_claves_sin_botones_propios(
+            self):
         dialogo = self._dialogo("YouTube", "Inteligencia artificial")
         pagina = dialogo.pagina_api
+        self.assertFalse(hasattr(pagina, "btn_api_guardar"))
         pagina.txt_api.SetValue("AIzaDIRECTA")
         pagina.txt_cid.SetValue("ID-DIRECTO")
         pagina.txt_secret.SetValue("SECRETO-DIRECTO")
-        with mock.patch.object(
-                credenciales, "guardar_campo",
-                wraps=credenciales.guardar_campo) as guardar_campo, \
-                mock.patch.object(preferencias_api, "avisar") as avisar:
-            self._disparar(pagina.btn_api_guardar)
-        self.assertEqual(
-            [llamada.args for llamada in guardar_campo.call_args_list],
-            [("api_key", "AIzaDIRECTA"),
-             ("oauth_client_id", "ID-DIRECTO"),
-             ("oauth_client_secret", "SECRETO-DIRECTO")])
-        avisar.assert_called_once_with("Claves guardadas", "copiar")
-
         seccion = dialogo.pagina_ia.ia_clave
+        self.assertFalse(hasattr(seccion, "btn_guardar"))
         seccion.txt_clave.SetValue(CLAVE_GEMINI)
-        with mock.patch.object(preferencias_ia_clave, "anunciar") as anunciar:
-            self._disparar(seccion.btn_guardar)
+        with self._al_guardar(dialogo) as (fin, _sonar):
+            pass
+        guardadas = self._guardadas()
+        self.assertEqual(guardadas["api_key"], "AIzaDIRECTA")
+        self.assertEqual(guardadas["oauth_client_id"], "ID-DIRECTO")
+        self.assertEqual(guardadas["oauth_client_secret"], "SECRETO-DIRECTO")
         self.assertEqual(self.almacen, {"gemini": CLAVE_GEMINI})
-        anunciar.assert_called_once_with(opciones_ia.TEXTO_CLAVE_GUARDADA)
+        fin.assert_called_once_with(wx.ID_OK)
 
     def test_p7_pagina_sin_abrir_no_se_construye_ni_se_toca_al_guardar(self):
         dialogo = self._dialogo()

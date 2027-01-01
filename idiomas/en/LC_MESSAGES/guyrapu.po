@@ -18847,10 +18847,6 @@ msgstr "OAuth client sec&ret:"
 msgid "Secreto de cliente OAuth"
 msgstr "OAuth client secret"
 
-#: guyrapu/ui/preferencias_api.py
-msgid "Gu&ardar claves"
-msgstr "Save &keys"
-
 #: guyrapu/ui/preferencias_api.py guyrapu/ui/preferencias_tiktok.py
 msgid "&Iniciar sesión"
 msgstr "S&ign in"
@@ -18864,20 +18860,8 @@ msgid "Abrir g&uía"
 msgstr "Open g&uide"
 
 #: guyrapu/ui/preferencias_api.py
-msgid "Estado: sesión iniciada. Moderación y comentarios activos."
-msgstr "Status: signed in. Moderation and comments active."
-
-#: guyrapu/ui/preferencias_api.py
-msgid "Estado: sin sesión. Solo lectura de comentarios (si hay clave de API)."
-msgstr "Status: not signed in. Comment reading only (with an API key)."
-
-#: guyrapu/ui/preferencias_api.py
 msgid " Se usa el cliente de Google de la aplicación."
 msgstr " The application Google client is used."
-
-#: guyrapu/ui/preferencias_api.py
-msgid "Claves guardadas"
-msgstr "Keys saved"
 
 #: guyrapu/ui/sesion_youtube.py
 msgid "Rellena el ID y el secreto de cliente OAuth antes de iniciar sesión."
@@ -23203,10 +23187,6 @@ msgstr ""
 msgid "Transmitir &en horizontal (YouTube)"
 msgstr "Broadcast &horizontally (YouTube)"
 
-#: guyrapu/ai/opciones_ia.py
-msgid "Sin modelos. Escribe en Otro modelo."
-msgstr "No models. Type in Other model."
-
 #: guyrapu/mcp/listas_mcp.py
 msgid ""
 "Read a checklist of Guyrapu: the sounds that can be muted or the parts that"
@@ -23877,4 +23857,37 @@ msgstr "Won by {opcion}."
 #, python-brace-format
 msgid "Empate entre {opciones}."
 msgstr "Tie between {opciones}."
+
+#: guyrapu/ai/opciones_ia.py
+msgid "Sin modelos"
+msgstr "No models"
+
+#. Traductores: nota de ayuda cuando el proveedor no tiene modelos en la lista.
+#: guyrapu/ai/opciones_ia.py
+msgid ""
+"No hay modelos para este proveedor. Escribe uno en Otro modelo o usa "
+"Actualizar lista de modelos."
+msgstr ""
+"There are no models for this provider. Type one in Other model or use "
+"Update model list."
+
+#: guyrapu/ui/preferencias_api.py
+msgid "Pasos para conseguir las claves en Google."
+msgstr "Steps to get the Google keys."
+
+#: guyrapu/ui/preferencias_api.py
+msgid "Sesión iniciada. Puedes moderar, escribir en el chat y comentar."
+msgstr "Signed in. You can moderate, type in the chat and comment."
+
+#: guyrapu/ui/preferencias_api.py
+msgid "Sin sesión. Solo se leen comentarios, si hay clave de API."
+msgstr "Not signed in. Comments are only read, if there is an API key."
+
+#: guyrapu/ui/preferencias_api.py
+msgid "No se pudieron guardar las claves."
+msgstr "Could not save the keys."
+
+#: guyrapu/ui/preferencias_api.py
+msgid "Claves de Google"
+msgstr "Google keys"
 

@@ -166,6 +166,7 @@ class TestPasoDescripciones(BaseDescripciones):
         self.assertTrue(
             paso.ia_clave.txt_clave.GetWindowStyleFlag() & wx.TE_PASSWORD)
         self.assertIsNone(paso.ia_clave.btn_borrar)
+        self.assertTrue(hasattr(paso.ia_clave, "btn_guardar"))
         enfocables = [hijo.GetName() for hijo in paso.panel.GetChildren()
                       if hijo.AcceptsFocusFromKeyboard() and hijo.IsShown()]
         self.assertEqual(enfocables, [

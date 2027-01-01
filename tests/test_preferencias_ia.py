@@ -21,10 +21,10 @@ from guyrapu.ai import opciones_ia
 from guyrapu.ai import protocolos
 from guyrapu.core.idioma import _
 from guyrapu.ui import confirmar, formulario, gui
+from guyrapu.ui.tema import _T
 from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
 from guyrapu.ui import prueba_clave_ia
-from guyrapu.ui.tema import _T
 from guyrapu.voice import motores
 from tests.letras_acceso import ingles
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
@@ -67,7 +67,36 @@ class TestPseudoIA(unittest.TestCase):
         titulos = [h.GetLabel() for h in panel.GetChildren()
                    if isinstance(h, wx.StaticText)
                    and formulario.es_titulo_de_seccion(h)]
-        self.assertEqual(titulos, ["Servicio", "Respuestas"])
+        self.assertEqual(titulos, ["Servicio", "Modelo", "Respuestas"])
+
+    def test_p4_en_preferencias_no_existe_el_boton_guardar_clave(self):
+        dialogo = self._dialogo()
+        self.assertFalse(
+            hasattr(dialogo.pagina_ia.ia_clave, "btn_guardar"))
+
+    def test_p5_cada_control_queda_en_su_seccion(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_ia
+        panel = pagina_por_titulo(dialogo, "Inteligencia artificial")
+        grupos = panel._filas_ajuste.grupos
+
+        def grupo_de(control):
+            for indice, grupo in enumerate(grupos):
+                if any(control in getattr(fila, "control_windows", ())
+                       for fila in grupo.filas):
+                    return indice
+            return None
+
+        for control in (pagina.cho_ia_proveedor, pagina.txt_ia_direccion,
+                        pagina.ia_clave.txt_clave):
+            self.assertEqual(grupo_de(control), 0, control.GetName())
+        for control in (pagina.cho_ia_modelo, pagina.btn_ia_actualizar,
+                        pagina.chk_ia_gratis, pagina.txt_ia_otro):
+            self.assertEqual(grupo_de(control), 1, control.GetName())
+        for control in (pagina.txt_ia_pregunta, pagina.btn_ia_restaurar,
+                        pagina.cho_ia_largo, pagina.sp_ia_tiempo,
+                        pagina.chk_ia_analizando):
+            self.assertEqual(grupo_de(control), 2, control.GetName())
 
     def test_no_queda_ningun_texto_visible_sin_envolver(self):
         with con_pseudo():
@@ -125,20 +154,18 @@ class TestDisenoIA(unittest.TestCase):
         self.addCleanup(destruir, dialogo)
         return dialogo
 
-    def test_los_botones_de_la_clave_comparten_una_fila_en_orden(self):
+    def test_los_botones_de_la_clave_van_en_orden_en_renglones(self):
         dialogo = self._dialogo()
         seccion = dialogo.pagina_ia.ia_clave
         probar = dialogo.pagina_ia.btn_ia_probar_clave
         obtener = dialogo.pagina_ia.ia_obtener
-        fila = seccion.btn_guardar.GetContainingSizer()
-        self.assertIsNotNone(fila)
-        self.assertIs(probar.GetContainingSizer(), fila)
-        self.assertIs(obtener.GetContainingSizer(), fila)
+        self.assertFalse(hasattr(seccion, "btn_guardar"))
         self.assertEqual(
-            [elemento.GetWindow() for elemento in fila.GetChildren()
-             if elemento.GetWindow() is not None],
-            [seccion.btn_guardar, seccion.btn_nueva, probar, obtener,
-             seccion.btn_borrar])
+            tuple(seccion._botones_clave),
+            (seccion.btn_nueva, probar, obtener, seccion.btn_borrar))
+        self.assertIsInstance(seccion._sizer_botones, wx.BoxSizer)
+        self.assertEqual(
+            seccion._sizer_botones.GetOrientation(), wx.VERTICAL)
 
     def test_los_mnemonicos_en_ingles_no_se_repiten_ni_chocan_con_guardar(
             self):
@@ -157,7 +184,7 @@ class TestDisenoIA(unittest.TestCase):
                 etiqueta = control.GetLabel()
                 if "&" in etiqueta:
                     letras.append(etiqueta.split("&", 1)[1][:1].lower())
-        self.assertEqual(len(letras), 17, letras)
+        self.assertEqual(len(letras), 16, letras)
         self.assertEqual(len(letras), len(set(letras)), letras)
         self.assertNotIn("s", letras)
         self.assertNotIn("c", letras)
@@ -191,8 +218,7 @@ class TestDisenoIA(unittest.TestCase):
         al_principio = (pagina.ia_clave.txt_clave,
                         pagina.ia_clave.txt_estado, pagina.cho_ia_modelo,
                         pagina.btn_ia_actualizar, pagina.txt_ia_otro)
-        botones_clave = (pagina.ia_clave.btn_guardar,
-                         pagina.ia_clave.btn_nueva,
+        botones_clave = (pagina.ia_clave.btn_nueva,
                          pagina.btn_ia_probar_clave, pagina.ia_obtener,
                          pagina.ia_clave.btn_borrar)
         for control in (pagina.ia_clave.txt_clave, pagina.ia_clave.txt_estado,
@@ -208,28 +234,60 @@ class TestDisenoIA(unittest.TestCase):
                     self.assertEqual(rect_visible(control).x, columna)
                 elif control is not pagina.chk_ia_gratis and control.IsShown():
                     self.assertGreater(rect_visible(control).x, columna)
-        self.assertIsNone(
-            getattr(pagina.btn_ia_restaurar, "_fondo_grupo", None))
-        self.assertIsNone(
-            getattr(pagina.txt_ia_pregunta, "_fondo_grupo", None))
+        self.assertEqual(
+            getattr(pagina.btn_ia_restaurar, "_fondo_grupo", None),
+            _T.field)
+        self.assertEqual(
+            getattr(pagina.txt_ia_pregunta, "_fondo_grupo", None),
+            _T.field)
 
-    def test_p4_sin_modelos_el_desplegable_muestra_el_texto_entero(self):
+    def test_p7_sin_modelos_el_desplegable_y_su_nota_de_ayuda(self):
         dialogo = self._dialogo()
         pagina = dialogo.pagina_ia
         panel = pagina_por_titulo(dialogo, "Inteligencia artificial")
         panel.SetSize((760, 900))
         panel.Layout()
-        texto = "Sin modelos. Escribe en Otro modelo."
-        self.assertEqual(opciones_ia.TEXTO_SIN_MODELOS, texto)
+        nota = ("No hay modelos para este proveedor. Escribe uno en Otro "
+                "modelo o usa Actualizar lista de modelos.")
+        self.assertEqual(opciones_ia.TEXTO_SIN_MODELOS, "Sin modelos")
+        self.assertEqual(opciones_ia.TEXTO_AYUDA_SIN_MODELOS, nota)
         choice = pagina.cho_ia_modelo
-        self.assertEqual(choice.GetString(0), texto)
+        self.assertEqual(choice.GetString(0), "Sin modelos")
         self.assertEqual(choice.GetSelection(), 0)
+        self.assertEqual(pagina.lbl_ia_aviso.GetLabel(), nota)
+        self.assertTrue(pagina.lbl_ia_aviso.IsShown())
+        self.assertEqual(choice.GetName(), "Modelo. " + nota)
         dc = wx.ClientDC(choice)
         dc.SetFont(choice.GetFont())
-        ancho_texto = dc.GetTextExtent(texto).x
+        ancho_texto = dc.GetTextExtent("Sin modelos").x
         self.assertLessEqual(
             ancho_texto, choice.GetSize().width - choice.FromDIP(46),
             (ancho_texto, choice.GetSize().width))
+
+    def test_p8_instruccion_y_restablecer_dentro_de_la_tarjeta(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_ia
+        panel = pagina_por_titulo(dialogo, "Inteligencia artificial")
+        panel.SetSize((760, 900))
+        panel.Layout()
+        wx.Yield()
+        self.assertEqual(
+            getattr(pagina.txt_ia_pregunta, "_fondo_grupo", None), _T.field)
+        self.assertEqual(
+            getattr(pagina.btn_ia_restaurar, "_fondo_grupo", None), _T.field)
+        rotulo = next(
+            h for h in panel.GetChildren()
+            if isinstance(h, wx.StaticText)
+            and h.GetLabel() == "&Instrucción para las capturas:")
+        rect_campo = rect_visible(pagina.txt_ia_pregunta)
+        self.assertLessEqual(
+            rotulo.GetPosition().y + rotulo.GetSize().height, rect_campo.y)
+        rect_boton = rect_visible(pagina.btn_ia_restaurar)
+        self.assertGreaterEqual(
+            rect_boton.y, rect_campo.y + rect_campo.height)
+        self.assertEqual(
+            rect_boton.x + rect_boton.width,
+            rect_campo.x + rect_campo.width)
 
     def test_el_proveedor_esta_a_cuatro_pixeles_de_su_rotulo(self):
         dialogo = self._dialogo()
@@ -275,7 +333,8 @@ class TestDisenoIA(unittest.TestCase):
 
 
 class TestBotonesClaveEnUnaFila(unittest.TestCase):
-    """Los botones de la clave en un renglón, en los tres estados y dos idiomas.
+    """Los botones de la clave debajo del campo, en los tres estados y dos
+    idiomas.
 
     Abre ventanas.
     """
@@ -316,32 +375,37 @@ class TestBotonesClaveEnUnaFila(unittest.TestCase):
             dialogo, _("Inteligencia artificial"))
         panel.Layout()
         seccion = pagina.ia_clave
-        todos = (seccion.btn_guardar, seccion.btn_nueva,
-                 pagina.btn_ia_probar_clave, pagina.ia_obtener,
-                 seccion.btn_borrar)
+        todos = (seccion.btn_nueva, pagina.btn_ia_probar_clave,
+                 pagina.ia_obtener, seccion.btn_borrar)
         visibles = [boton for boton in todos if boton.IsShown()]
-        rects = [boton.GetRect() for boton in visibles]
-        self.assertEqual(len({rect.y for rect in rects}), 1, rects)
-        self.assertEqual(len({rect.height for rect in rects}), 1, rects)
-        for antes, despues in zip(rects, rects[1:]):
-            self.assertEqual(
-                despues.x - (antes.x + antes.width),
-                formulario.ENTRE_BOTONES, rects)
-        fila = visibles[0].GetContainingSizer()
         campo = (seccion.txt_clave if seccion.txt_clave.IsShown()
                  else seccion.txt_estado)
-        campo_sizer = campo.GetContainingSizer()
-        self.assertEqual(
-            fila.GetPosition().x + fila.GetSize().width,
-            campo_sizer.GetPosition().x + campo_sizer.GetSize().width)
-        rect_ultimo = rect_visible(visibles[-1])
         rect_campo = rect_visible(campo)
-        self.assertEqual(
-            rect_ultimo.x + rect_ultimo.width,
-            rect_campo.x + rect_campo.width)
+        vertical = seccion._sizer_botones
+        renglones = [hijo.GetSizer()
+                     for hijo in vertical.GetChildren()
+                     if hijo.GetSizer() is not None]
+        ordenados = []
+        for fila in renglones:
+            botones = [hijo.GetWindow() for hijo in fila.GetChildren()
+                       if hijo.GetWindow() is not None]
+            self.assertTrue(botones)
+            self.assertEqual(rect_visible(botones[0]).x, rect_campo.x)
+            for antes, despues in zip(botones, botones[1:]):
+                self.assertEqual(
+                    rect_visible(despues).x - (
+                        rect_visible(antes).x + rect_visible(antes).width),
+                    formulario.ENTRE_BOTONES)
+            self.assertEqual(
+                len({rect_visible(b).height for b in botones}), 1)
+            ordenados.extend(botones)
+        self.assertEqual(ordenados, visibles)
+        for boton in visibles:
+            self.assertGreaterEqual(
+                rect_visible(boton).y, rect_campo.y + rect_campo.height)
         return visibles, campo
 
-    def test_p1_los_botones_visibles_quedan_en_un_renglon_en_los_tres_estados(self):
+    def test_p6_los_botones_visibles_quedan_en_renglones_en_los_tres_estados(self):
         clave = "AIza" + "a" * 35
         for codigo, contexto in (("es", contextlib.nullcontext),
                                  ("en", ingles)):
@@ -351,6 +415,67 @@ class TestBotonesClaveEnUnaFila(unittest.TestCase):
                 con_clave = self._dialogo(clave)
                 self._comprobar_estado(con_clave, False)
                 self._comprobar_estado(con_clave, True)
+
+    def test_p6_botones_debajo_del_campo_desde_su_borde_izquierdo(self):
+        clave = "AIza" + "a" * 35
+        for escribir in (False, True):
+            with self.subTest(escribir=escribir):
+                dialogo = self._dialogo(clave)
+                pagina = dialogo.pagina_ia
+                if escribir:
+                    pagina.ia_clave._on_nueva(None)
+                    wx.Yield()
+                panel = pagina_por_titulo(
+                    dialogo, _("Inteligencia artificial"))
+                panel.SetSize((760, 900))
+                panel.Layout()
+                wx.Yield()
+                seccion = pagina.ia_clave
+                visibles = [boton for boton in (
+                    seccion.btn_nueva, pagina.btn_ia_probar_clave,
+                    pagina.ia_obtener, seccion.btn_borrar)
+                    if boton.IsShown()]
+                campo = (seccion.txt_clave if seccion.txt_clave.IsShown()
+                         else seccion.txt_estado)
+                rect_campo = rect_visible(campo)
+                vertical = getattr(seccion, "_sizer_botones", None)
+                self.assertIsInstance(vertical, wx.BoxSizer)
+                self.assertEqual(vertical.GetOrientation(), wx.VERTICAL)
+                renglones = [hijo.GetSizer()
+                             for hijo in vertical.GetChildren()
+                             if hijo.GetSizer() is not None]
+                self.assertTrue(renglones)
+                for fila in renglones:
+                    self.assertEqual(fila.GetOrientation(), wx.HORIZONTAL)
+                    botones = [hijo.GetWindow()
+                               for hijo in fila.GetChildren()
+                               if hijo.GetWindow() is not None]
+                    self.assertTrue(botones)
+                    self.assertEqual(rect_visible(botones[0]).x,
+                                     rect_campo.x)
+                    for antes, despues in zip(botones, botones[1:]):
+                        self.assertEqual(
+                            rect_visible(despues).x - (
+                                rect_visible(antes).x
+                                + rect_visible(antes).width),
+                            formulario.ENTRE_BOTONES)
+                ordenados = [hijo.GetWindow() for fila in renglones
+                             for hijo in fila.GetChildren()
+                             if hijo.GetWindow() is not None]
+                self.assertEqual(ordenados, visibles)
+                for boton in visibles:
+                    self.assertGreaterEqual(
+                        rect_visible(boton).y,
+                        rect_campo.y + rect_campo.height)
+                campo_windows = (seccion.txt_clave, seccion.txt_estado)
+                filas = panel._filas_ajuste.filas
+                fila_campo = next(
+                    f for f in filas
+                    if any(w in getattr(f, "control_windows", ())
+                           for w in campo_windows))
+                fila_botones = next(
+                    f for f in filas if f.control is vertical)
+                self.assertIs(fila_botones.grupo, fila_campo.grupo)
 
     def test_p1_el_tab_recorre_el_campo_y_los_botones_visibles_en_orden(self):
         clave = "AIza" + "a" * 35
@@ -364,7 +489,7 @@ class TestBotonesClaveEnUnaFila(unittest.TestCase):
                     pagina.ia_clave._on_nueva(None)
                     wx.Yield()
                 seccion = pagina.ia_clave
-                todos = (seccion.btn_guardar, seccion.btn_nueva,
+                todos = (seccion.btn_nueva,
                          pagina.btn_ia_probar_clave, pagina.ia_obtener,
                          seccion.btn_borrar)
                 visibles = [boton for boton in todos if boton.IsShown()]

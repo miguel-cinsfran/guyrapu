@@ -2466,6 +2466,13 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         self.addCleanup(destruir, dialogo)
         return dialogo
 
+    def _guardar_general(self, dialogo):
+        with mock.patch.object(dialogo, "EndModal") as fin, \
+                mock.patch.object(gui_preferencias._snd, "reproducir"), \
+                mock.patch.object(preferencias_transmision, "anunciar"):
+            dialogo._on_guardar(None)
+        return fin
+
     def _pagina(self, dialogo):
         return pagina_por_titulo(dialogo, "Inteligencia artificial")
 
@@ -2506,7 +2513,7 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         boton = dialogo.pagina_ia.ia_clave.btn_nueva
         boton.GetEventHandler().ProcessEvent(self._evento_boton(boton))
         self.assertEqual(self._orden_de_tab(dialogo), [
-            "Proveedor", "ClaveIA", "GuardarClaveIA",
+            "Proveedor", "ClaveIA",
             "Comprobar clave", "Obtener clave", "BorrarClaveIA",
             "Modelo", "ActualizarModelosIA", "OtroModeloIA", "PreguntaIA",
             "RestablecerPreguntaIA", "LargoIA", "TiempoIA", "DecirAnalizandoIA",
@@ -2518,7 +2525,7 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         seccion = dialogo.pagina_ia.ia_clave
         self.assertTrue(seccion.txt_estado.IsShown())
         self.assertFalse(seccion.txt_clave.IsShown())
-        self.assertFalse(seccion.btn_guardar.IsShown())
+        self.assertFalse(hasattr(seccion, "btn_guardar"))
         self.assertTrue(seccion.btn_nueva.IsShown())
         self.assertTrue(seccion.btn_borrar.IsShown())
 
@@ -2684,10 +2691,9 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
             dialogo.pagina_ia.cho_ia_proveedor.SetSelection(
                 self._indice_proveedor("openai"))
             dialogo.pagina_ia.ia_clave.txt_clave.SetValue(clave)
-            boton = dialogo.pagina_ia.ia_clave.btn_guardar
-            boton.GetEventHandler().ProcessEvent(self._evento_boton(boton))
+            self._guardar_general(dialogo)
         guardar.assert_called_once_with("openai", clave)
-        anunciar.assert_called_once_with(opciones_ia.TEXTO_CLAVE_GUARDADA)
+        anunciar.assert_not_called()
 
     def test_guardar_clave_muestra_el_boton_de_borrar(self):
         self.clave_guardada = ""
@@ -2701,11 +2707,11 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
                                side_effect=guardar), \
                 mock.patch.object(preferencias_ia_clave, "anunciar"):
             dialogo.pagina_ia.ia_clave.txt_clave.SetValue(self.CLAVE_GEMINI)
-            boton = dialogo.pagina_ia.ia_clave.btn_guardar
-            boton.GetEventHandler().ProcessEvent(self._evento_boton(boton))
+            self._guardar_general(dialogo)
         self.assertTrue(dialogo.pagina_ia.ia_clave.btn_borrar.IsShown())
 
-    def test_guardar_deja_el_foco_en_el_campo_de_solo_lectura(self):
+    def test_guardar_de_la_seccion_deja_el_foco_en_el_campo_de_solo_lectura(
+            self):
         self.clave_guardada = ""
 
         def guardar(proveedor, clave):
@@ -2714,13 +2720,14 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         dialogo = self._dialogo()
         with mock.patch.object(preferencias_ia_clave.claves, "guardar",
                                side_effect=guardar), \
-                mock.patch.object(preferencias_ia_clave, "anunciar"), \
+                mock.patch.object(
+                    preferencias_ia_clave, "anunciar") as anunciar, \
                 mock.patch.object(dialogo.pagina_ia.ia_clave.txt_estado,
                                   "SetFocus") as foco:
             dialogo.pagina_ia.ia_clave.txt_clave.SetValue(self.CLAVE_GEMINI)
-            boton = dialogo.pagina_ia.ia_clave.btn_guardar
-            boton.GetEventHandler().ProcessEvent(self._evento_boton(boton))
+            self.assertTrue(dialogo.pagina_ia.ia_clave.guardar())
         foco.assert_called_once_with()
+        anunciar.assert_called_once_with(opciones_ia.TEXTO_CLAVE_GUARDADA)
         self.assertTrue(dialogo.pagina_ia.ia_clave.txt_estado.IsShown())
         self.assertFalse(dialogo.pagina_ia.ia_clave.txt_clave.IsShown())
 
@@ -2728,28 +2735,29 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         clave = "AIzaSyAbc def1234567890"
         dialogo = self._dialogo()
         dialogo.pagina_ia.ia_clave.txt_clave.SetValue(clave)
-        boton = dialogo.pagina_ia.ia_clave.btn_guardar
         with mock.patch.object(
                 preferencias_ia_clave.claves, "guardar") as guardar, \
                 mock.patch.object(
                     preferencias_ia_clave, "avisar") as avisar, \
                 mock.patch.object(
-                    dialogo.pagina_ia.ia_clave.txt_clave, "SetFocus") as foco:
-            boton.GetEventHandler().ProcessEvent(self._evento_boton(boton))
+                    dialogo.pagina_ia.ia_clave.txt_clave, "SetFocus") as foco, \
+                mock.patch.object(dialogo, "EndModal") as fin, \
+                mock.patch.object(gui_preferencias._snd, "reproducir"):
+            dialogo._on_guardar(None)
+        fin.assert_not_called()
         guardar.assert_not_called()
         avisar.assert_called_once_with(
             opciones_ia.TEXTO_CLAVE_CARACTERES, "ia_error", error=True)
-        foco.assert_called_once_with()
+        foco.assert_called_with()
         self.assertEqual(dialogo.pagina_ia.ia_clave.txt_clave.GetValue(), clave)
 
     def test_guardar_quita_los_espacios_de_los_bordes(self):
         dialogo = self._dialogo()
         dialogo.pagina_ia.ia_clave.txt_clave.SetValue("  " + self.CLAVE_GEMINI + "  ")
-        boton = dialogo.pagina_ia.ia_clave.btn_guardar
         with mock.patch.object(
                 preferencias_ia_clave.claves, "guardar") as guardar, \
                 mock.patch.object(preferencias_ia_clave, "anunciar"):
-            boton.GetEventHandler().ProcessEvent(self._evento_boton(boton))
+            self._guardar_general(dialogo)
         guardar.assert_called_once_with("gemini", self.CLAVE_GEMINI)
 
     def test_escribir_una_clave_nueva_deja_el_foco_en_el_campo(self):
@@ -2762,7 +2770,7 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         foco.assert_called_once_with()
         self.assertTrue(dialogo.pagina_ia.ia_clave.txt_clave.IsShown())
         self.assertFalse(dialogo.pagina_ia.ia_clave.txt_estado.IsShown())
-        self.assertTrue(dialogo.pagina_ia.ia_clave.btn_guardar.IsShown())
+        self.assertFalse(hasattr(dialogo.pagina_ia.ia_clave, "btn_guardar"))
         self.assertFalse(dialogo.pagina_ia.ia_clave.btn_nueva.IsShown())
         self.assertTrue(dialogo.pagina_ia.ia_clave.btn_borrar.IsShown())
 
@@ -3173,8 +3181,7 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
                                side_effect=guardar), \
                 mock.patch.object(preferencias_ia_clave, "anunciar"):
             dialogo.pagina_ia.ia_clave.txt_clave.SetValue(self.CLAVE_GEMINI)
-            boton = dialogo.pagina_ia.ia_clave.btn_guardar
-            boton.GetEventHandler().ProcessEvent(self._evento_boton(boton))
+            self._guardar_general(dialogo)
         self.assertEqual(sondeo_gratis.leer(paths.gratis_ia(), "gemini"), {})
         self.assertFalse(dialogo.pagina_ia.chk_ia_gratis.IsShown())
 
@@ -3243,7 +3250,7 @@ class TestPaginaInteligenciaArtificialSoloLectura(unittest.TestCase):
     def test_orden_de_tab_sin_clave_guardada(self):
         dialogo = self.dialogo
         self.assertEqual(self._orden_de_tab(dialogo), [
-            "Proveedor", "ClaveIA", "GuardarClaveIA",
+            "Proveedor", "ClaveIA",
             "Comprobar clave", "Obtener clave", "Modelo",
             "ActualizarModelosIA", "OtroModeloIA", "PreguntaIA",
             "RestablecerPreguntaIA", "LargoIA", "TiempoIA",
@@ -3261,7 +3268,7 @@ class TestPaginaInteligenciaArtificialSoloLectura(unittest.TestCase):
             etiqueta = control.GetLabel()
             if "&" in etiqueta:
                 letras.append(etiqueta.split("&", 1)[1][:1].lower())
-        self.assertEqual(len(letras), 17)
+        self.assertEqual(len(letras), 16)
         self.assertEqual(len(letras), len(set(letras)), letras)
         self.assertNotIn("g", letras)
         self.assertNotIn("c", letras)

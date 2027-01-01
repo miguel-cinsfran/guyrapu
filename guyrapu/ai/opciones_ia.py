@@ -83,7 +83,11 @@ TEXTO_INSTRUCCION_RESTAURADA = N_("Instrucción restablecida.")
 TEXTO_CONTRIBUTOR = N_("Este modelo entrena con lo que se le envía.")
 # Traductores: marca de modelo que entrena, se suma a su nombre.
 TEXTO_MARCA_CONTRIBUTOR = N_(", entrena con lo enviado")
-TEXTO_SIN_MODELOS = N_("Sin modelos. Escribe en Otro modelo.")
+TEXTO_SIN_MODELOS = N_("Sin modelos")
+# Traductores: nota de ayuda cuando el proveedor no tiene modelos en la lista.
+TEXTO_AYUDA_SIN_MODELOS = N_(
+    "No hay modelos para este proveedor. Escribe uno en Otro modelo o usa "
+    "Actualizar lista de modelos.")
 
 
 def estado_de_clave(clave):

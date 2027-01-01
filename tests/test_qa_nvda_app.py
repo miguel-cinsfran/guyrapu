@@ -408,18 +408,12 @@ class TestVentanas(unittest.TestCase):
                 esperados.append(etiqueta + " (fija)")
         self.assertEqual(list(ventanas_app.ATAJOS_FIJOS), esperados)
 
-    def test_preferencias_youtube_cerrar_sesion_dice_el_motivo(self):
-        from guyrapu.capture import redaccion
-        from guyrapu.ui import preferencias_api
-
-        motivo = preferencias_api.motivo_cerrar_sesion(False)
+    def test_preferencias_youtube_empieza_por_el_boton_de_la_cuenta(self):
         por_nombre = {entrada["nombre"]: entrada
                       for entrada in ventanas_app.VENTANAS}
-        self.assertEqual(por_nombre["preferencias_youtube"]["acciones"], [{
-            "control": redaccion.etiqueta_con_motivo(
-                "Cerrar sesión", motivo),
-            "espera": motivo,
-        }])
+        entrada = por_nombre["preferencias_youtube"]
+        self.assertEqual(entrada["primero"], "Iniciar sesión")
+        self.assertNotIn("acciones", entrada)
 
     def test_descargas_con_audio_flac_muestra_la_calidad_sin_opciones(self):
         from guyrapu.downloads import opciones_formato

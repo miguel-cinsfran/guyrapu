@@ -221,6 +221,24 @@ class TestAlTerminarElLogin(_PaginaApi):
         self.assertEqual(pagina.btn_api_login.GetLabel(), BASE_LOGIN)
         self.assertEqual(pagina.btn_api_logout.GetLabel(), SIN_SESION)
 
+    def test_p4_el_foco_queda_en_el_boton_del_estado_nuevo(self):
+        pagina = self._pagina()
+        self._con_cliente(pagina)
+        with self._red(iniciar=lambda cid, secret: TOKEN, correr=True), \
+                mock.patch.object(sesion_youtube, "avisar"), \
+                mock.patch.object(pagina.btn_api_logout,
+                                  "SetFocus") as foco_logout, \
+                mock.patch.object(pagina.btn_api_login,
+                                  "SetFocus") as foco_login:
+            self._disparar(pagina.btn_api_login)
+        foco_logout.assert_called_once_with()
+        foco_login.assert_not_called()
+        with mock.patch.object(preferencias_api, "avisar"), \
+                mock.patch.object(pagina.btn_api_login,
+                                  "SetFocus") as foco_login:
+            self._disparar(pagina.btn_api_logout)
+        foco_login.assert_called_once_with()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -19,7 +19,8 @@ from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.sesion_youtube import SesionYouTube, motivo_iniciar_sesion
 from guyrapu.ui.tema import _T, _pintar, _tc
-from guyrapu.ui.preferencias_comun import ANCHO_NOTA, crear_panel, fila_label
+from guyrapu.ui.preferencias_comun import (ANCHO_NOTA, crear_panel,
+                                           fila_label, mostrar_control)
 from guyrapu.youtube import credenciales
 from guyrapu.youtube import youtube_api
 
@@ -67,42 +68,46 @@ class PaginaApi:
             campo: (datos.get(campo, "") or "").strip()
             for campo in _CAMPOS
         }
-        self.txt_api = self._fila_api(p, vs, _("Cla&ve de API:"), _("Clave de API"),
+        cuenta = formulario.agregar_seccion(vs, p, _("Cuenta"))
+        self._crear_cuenta(p, cuenta)
+        claves = formulario.agregar_seccion(vs, p, _("Claves de Google"))
+        self.txt_api = self._fila_api(p, claves, _("Cla&ve de API:"), _("Clave de API"),
                                        datos.get("api_key", ""))
-        self.txt_cid = self._fila_api(p, vs, _("ID de cliente &OAuth:"),
+        self.txt_cid = self._fila_api(p, claves, _("ID de cliente &OAuth:"),
                                        _("ID de cliente OAuth"), datos.get("oauth_client_id", ""))
-        self.txt_secret = self._fila_api(p, vs, _("&Secreto de cliente OAuth:"),
+        self.txt_secret = self._fila_api(p, claves, _("&Secreto de cliente OAuth:"),
                                           _("Secreto de cliente OAuth"),
                                           datos.get("oauth_client_secret", ""), password=True)
-
-        self.lbl_estado_api = wx.StaticText(p, name="EstadoSesion", label="")
-        _pintar(self.lbl_estado_api, fg=_T.accent)
-        formulario.agregar_nota(vs, self.lbl_estado_api)
-
-        self._botones(p, vs)
+        self._fila_guia(p, claves)
         formulario.armar_pagina(p, vs)
         self._api_refrescar_estado()
         return p
 
-    def _botones(self, p, vs):
-        row = wx.BoxSizer(wx.HORIZONTAL)
-        self.btn_api_guardar = wx.Button(p, label=_("Gu&ardar claves"), name="GuardarClaves")
-        self.btn_api_login   = wx.Button(p, label=_("&Iniciar sesión"), name="IniciarSesion")
-        self.btn_api_logout  = wx.Button(p, label=_("Cerrar s&esión"), name="CerrarSesion")
-        self.btn_api_guia    = wx.Button(p, label=_("Abrir g&uía"), name="AbrirGuia")
-        botones = (self.btn_api_guardar, self.btn_api_login,
-                   self.btn_api_logout, self.btn_api_guia)
-        for indice, b in enumerate(botones):
-            _pintar(b, bg=_T.btn, fg=_T.btn_t)
-            separacion = (formulario.ENTRE_BOTONES
-                          if indice < len(botones) - 1 else 0)
-            row.Add(b, 0, wx.RIGHT, separacion)
-        formulario.agregar_fila(vs, None, row, expandir=False)
-
-        self.btn_api_guardar.Bind(wx.EVT_BUTTON, self._api_guardar)
+    def _crear_cuenta(self, p, sizer):
+        self.lbl_estado_api = wx.StaticText(p, name="EstadoSesion", label="")
+        _pintar(self.lbl_estado_api, fg=_T.text)
+        self.btn_api_login = wx.Button(
+            p, label=_("&Iniciar sesión"), name="IniciarSesion")
+        self.btn_api_logout = wx.Button(
+            p, label=_("Cerrar s&esión"), name="CerrarSesion")
+        for boton in (self.btn_api_login, self.btn_api_logout):
+            _pintar(boton, bg=_T.btn, fg=_T.btn_t)
+        botonera = wx.BoxSizer(wx.HORIZONTAL)
+        botonera.Add(self.btn_api_login, 0)
+        botonera.Add(self.btn_api_logout, 0)
+        formulario.agregar_fila(sizer, self.lbl_estado_api, botonera)
         self.btn_api_login.Bind(wx.EVT_BUTTON, self._api_login)
         self.btn_api_logout.Bind(wx.EVT_BUTTON, self._api_logout)
-        self.btn_api_guia.Bind(wx.EVT_BUTTON, lambda e: webbrowser.open(URL_GUIA))
+
+    def _fila_guia(self, p, sizer):
+        rotulo = fila_label(
+            p, _("Pasos para conseguir las claves en Google."))
+        self.btn_api_guia = wx.Button(
+            p, label=_("Abrir g&uía"), name="AbrirGuia")
+        _pintar(self.btn_api_guia, bg=_T.btn, fg=_T.btn_t)
+        formulario.agregar_fila(sizer, rotulo, self.btn_api_guia)
+        self.btn_api_guia.Bind(
+            wx.EVT_BUTTON, lambda e: webbrowser.open(URL_GUIA))
 
     def _fila_api(self, p, vs, etiqueta, nombre, valor, password=False):
         rotulo = fila_label(p, etiqueta)
@@ -113,23 +118,42 @@ class PaginaApi:
         return txt
 
     def _api_refrescar_estado(self):
-        if credenciales.hay_sesion():
-            texto = _("Estado: sesión iniciada. Moderación y comentarios activos.")
+        hay = credenciales.hay_sesion()
+        if hay:
+            texto = _("Sesión iniciada. Puedes moderar, escribir en el chat "
+                      "y comentar.")
         else:
-            texto = _("Estado: sin sesión. Solo lectura de comentarios (si hay clave de API).")
+            texto = _("Sin sesión. Solo se leen comentarios, si hay clave "
+                      "de API.")
         if credenciales.usa_cliente_de_la_app():
             texto += _(" Se usa el cliente de Google de la aplicación.")
         self.lbl_estado_api.SetLabel(texto)
         self._fijar_botones()
+        anterior = getattr(self, "_hay_sesion_mostrada", None)
+        self._hay_sesion_mostrada = hay
+        if anterior is not None and anterior != hay:
+            boton = self.btn_api_logout if hay else self.btn_api_login
+            boton.SetFocus()
 
     def _fijar_botones(self):
         boton_motivo.poner(
             self.btn_api_login, _("&Iniciar sesión"),
             motivo_iniciar_sesion(
                 youtube_api.google_disponible(), self._sesion.en_curso))
+        hay = credenciales.hay_sesion()
         boton_motivo.poner(
             self.btn_api_logout, _("Cerrar s&esión"),
-            motivo_cerrar_sesion(credenciales.hay_sesion()))
+            motivo_cerrar_sesion(hay))
+        if hay:
+            mostrar_control(
+                self.btn_api_logout, True, self.btn_api_login)
+            mostrar_control(
+                self.btn_api_login, False, self.btn_api_logout)
+        else:
+            mostrar_control(
+                self.btn_api_login, True, self.btn_api_logout)
+            mostrar_control(
+                self.btn_api_logout, False, self.btn_api_login)
 
     def _valores(self):
         return {
@@ -150,21 +174,20 @@ class PaginaApi:
                 todas = False
         return todas
 
-    def _api_guardar(self, event):
-        for campo, valor in self._valores().items():
-            if credenciales.guardar_campo(campo, valor):
-                self._guardadas[campo] = valor
-        avisar(_("Claves guardadas"), "copiar")
-        self._api_refrescar_estado()
-
     def _api_login(self, event):
-        if not self._sesion.motivo():
-            cid = self.txt_cid.GetValue().strip()
-            secret = self.txt_secret.GetValue().strip()
-            if cid and secret:
-                self._api_guardar(None)
-                self._sesion.iniciar(cid, secret)
-                return
+        if self._sesion.motivo():
+            self._sesion.iniciar()
+            return
+        if not self.guardar_cambios():
+            avisar(_("No se pudieron guardar las claves."), "error",
+                   error=True)
+            self.btn_api_login.SetFocus()
+            return
+        cid = self.txt_cid.GetValue().strip()
+        secret = self.txt_secret.GetValue().strip()
+        if cid and secret:
+            self._sesion.iniciar(cid, secret)
+            return
         self._sesion.iniciar()
 
     def _api_logout(self, event):
