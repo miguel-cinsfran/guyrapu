@@ -2520,6 +2520,9 @@ class TestMenuYVistaBuscador(BaseMenuYVistaBuscador):
         retorno = rect_visible(pagina.btn_volver)
         formato = rect_visible(pagina.selector_formato.cho_formato)
         self.assertLess(retorno.y + retorno.height, formato.y)
+        detalles = rect_visible(pagina.txt_detalles)
+        self.assertGreaterEqual(
+            retorno.y - (detalles.y + detalles.height), 8)
         orden = [pagina.txt_detalles, pagina.btn_volver, pagina.btn_todo,
                  pagina.selector_formato.cho_formato,
                  pagina.selector_formato.cho_calidad,

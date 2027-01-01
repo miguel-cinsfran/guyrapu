@@ -46,6 +46,14 @@ class TestDisenioComun(unittest.TestCase):
     def setUp(self):
         self.app = app_de_prueba()
 
+    def test_cancelar_no_queda_pegado_a_la_accion_de_al_lado(self):
+        cuadro = musica_dialogo_enlace.DialogoEnlace(None)
+        self.addCleanup(destruir, cuadro)
+        cola = rect_visible(cuadro.btn_cola)
+        cancelar = rect_visible(cuadro.btn_cancelar)
+        self.assertGreaterEqual(cancelar.x - (cola.x + cola.width),
+                                formulario.ENTRE_BOTONES)
+
     def test_geometria_del_cuadro(self):
         cuadro = musica_dialogo_enlace.DialogoEnlace(None)
         self.addCleanup(destruir, cuadro)

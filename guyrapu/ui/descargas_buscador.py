@@ -142,7 +142,7 @@ class PaginaBuscador(wx.Panel):
             self, label=_("Agregar l&ista entera"), name="AgregarListaEntera")
         for boton in (self.btn_volver, self.btn_todo):
             boton.Show(False)
-            retorno.Add(boton, 0, wx.RIGHT, 8)
+            retorno.Add(boton, 0, wx.RIGHT | wx.TOP, 8)
         vs.Add(retorno, 0, wx.EXPAND)
         self.selector_formato = descargas_formato.SelectorFormato(self, self._opciones)
         self.btn_descargar = wx.Button(self, label=_("Desc&argar"),

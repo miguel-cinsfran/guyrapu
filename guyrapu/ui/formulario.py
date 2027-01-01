@@ -271,6 +271,7 @@ def agregar_pie(contenido, botones, aparte=None, *, igualar=True):
     for indice, boton in enumerate(apartes):
         derecha = ENTRE_BOTONES if indice < len(apartes) - 1 else 0
         exterior.Add(boton, 0, wx.RIGHT, derecha)
+    exterior.AddSpacer(ENTRE_BOTONES)
     exterior.AddStretchSpacer(1)
     exterior.Add(fila, 0)
     contenido.Add(exterior, 0, wx.EXPAND | wx.TOP, ANTES_DEL_PIE)
