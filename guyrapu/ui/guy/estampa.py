@@ -13,7 +13,7 @@ from guyrapu.ui.guy import dibujo, estados, figura, momento, movimiento, vida
 
 FONDO = "rosa"
 ANCHO_FRANJA = 260
-_FOCO = 0.58
+_FOCO = 0.42
 
 
 class EstampaGuy(wx.Panel):
@@ -45,7 +45,7 @@ class EstampaGuy(wx.Panel):
         """El mapa de bits que se pinta, según la hora del día.
 
         La escena se dibuja entera al alto pedido y se recorta el ancho
-        pedido con el centro en el 58 % de la escena, sin salirse.
+        pedido con el centro en el 42 % de la escena, donde entran la luna y el sol, sin salirse.
         """
         ancho_escena = math.ceil(figura.ANCHO * alto / figura.ALTO)
         alto_escena = alto

@@ -66,8 +66,8 @@ class TestEstampaGuy(unittest.TestCase):
         panel = self._estampa(datetime.time(12, 0))
         escena = panel.mapa(401, 560).ConvertToImage()
         franja = panel.mapa(260, 560).ConvertToImage()
-        # El 58 % de 401 menos media franja.
-        esperada = escena.GetSubImage(wx.Rect(103, 0, 260, 560))
+        # El 42 % de 401 menos media franja.
+        esperada = escena.GetSubImage(wx.Rect(38, 0, 260, 560))
         self.assertEqual(bytes(franja.GetData()), bytes(esperada.GetData()))
 
     def test_pinta_de_verdad_y_no_deja_relojes_andando(self):
