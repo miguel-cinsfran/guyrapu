@@ -102,7 +102,11 @@ def _acomodar_campo(w) -> None:
 
 
 def _enlazar_campo(w) -> None:
-    """Reacomoda el campo tras cambiar el tamaño o la letra."""
+    """Reacomoda el campo tras cambiar el tamaño.
+
+    Cambiar la letra también pasa por acá: Windows ajusta el alto del
+    control y manda su cambio de tamaño.
+    """
     def al_cambiar_tamano(evento) -> None:
         evento.Skip()
         try:
@@ -112,17 +116,6 @@ def _enlazar_campo(w) -> None:
         except Exception as exc:
             campos._fallo(w, "el desplegable con escritura", exc)
 
-    def al_cambiar_letra(*args, **kwargs):
-        resultado = original(*args, **kwargs)
-        try:
-            if lienzo.sigue(w):
-                _acomodar_campo(w)
-        except Exception as exc:
-            campos._fallo(w, "el desplegable con escritura", exc)
-        return resultado
-
-    original = w.SetFont
-    w.SetFont = al_cambiar_letra
     w.Bind(wx.EVT_SIZE, al_cambiar_tamano)
 
 
