@@ -7,6 +7,7 @@ pantalla, el OBS inventado, la vuelta atrás y que las fichas cierren la
 pregunta encadenada.
 """
 
+import ctypes
 import threading
 import unittest
 from types import SimpleNamespace
@@ -23,6 +24,29 @@ from qa.nvda import (
 def _entrada(nombre):
     return next(entrada for entrada in ventanas_app.VENTANAS
                 if entrada["nombre"] == nombre)
+
+
+def _admite_el_efecto():
+    """Si Windows acepta volver a poner el efecto que ya tiene la pantalla.
+
+    En la PC de la oficina (Windows 11 22631, Intel HD 530) lo rechaza con
+    error 87 con cualquier matriz, medido el 01/01/2027.
+    """
+    biblioteca = dobles_cortina._magnificacion()
+    if not biblioteca.MagInitialize():
+        return False
+    try:
+        actual = dobles_cortina._EfectoDeColor()
+        return (biblioteca.MagGetFullscreenColorEffect(ctypes.byref(actual))
+                and biblioteca.MagSetFullscreenColorEffect(
+                    ctypes.byref(actual)))
+    finally:
+        biblioteca.MagUninitialize()
+
+
+def _exigir_el_efecto(prueba):
+    if not _admite_el_efecto():
+        prueba.skipTest("Windows no deja cambiar el color de esta pantalla")
 
 
 class _BancoEstados:
@@ -103,6 +127,7 @@ class TestEntrada(unittest.TestCase):
 class TestEstado(unittest.TestCase):
 
     def _poner(self, ventana=None):
+        _exigir_el_efecto(self)
         dobles_cortina.poner(ventana)
         self.addCleanup(dobles_cortina.devolver)
 
@@ -175,6 +200,7 @@ class TestEstado(unittest.TestCase):
         self.assertIs(gui_elegir_destino.pedir_destino, pedir_destino)
 
     def test_p5_devolver_no_deja_el_proceso_vivo(self):
+        _exigir_el_efecto(self)
         procesos = []
         lanzar = dobles_cortina.subprocess.Popen
 
@@ -193,6 +219,7 @@ class TestEstado(unittest.TestCase):
         self.assertEqual(procesos[0].poll(), 0)
 
     def test_p5_preparada_quita_la_cortina_si_falla_a_mitad(self):
+        _exigir_el_efecto(self)
         gestor = comando_directo.GestorPanelObs
         conexion = conexion_corta.abierta
         entrada = _entrada("cortina_captura")
