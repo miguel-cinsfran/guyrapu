@@ -159,6 +159,8 @@ class PasoFinal(Paso):
             ocupadas.add(letra)
         boton.SetLabel(etiqueta)
         boton.SetToolTip(wx.Control.RemoveMnemonics(etiqueta))
+        # Con un solo paso pendiente, su nombre ya lo dice «Ir a».
+        falta = falta.removesuffix(f": {nombre}")
         falta = falta[0].lower() + falta[1:] if falta else ""
         nombre_accesible(boton, _(IR_A_NOMBRE).format(
             paso=nombre, falta=falta))

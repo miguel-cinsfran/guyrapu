@@ -168,6 +168,18 @@ class TestPasoFinal(BaseFinal):
             "Se resuelve en Ayuda, Asistente de configuración inicial.",
             lineas)
 
+    def test_con_un_solo_paso_omitido_el_boton_no_repite_su_nombre(self):
+        ventana = self._ventana()
+        hasta_paso(ventana, "aspecto", self._click)
+        self._click(ventana.btn_omitir)
+        final = ventana.pasos[ventana._indice]
+        self.assertEqual(
+            self._rotulos_de_falta(final),
+            ["Sin configurar: Sonidos y aspecto"])
+        self.assertEqual(
+            self._botones_de_falta(final)[0].GetName(),
+            "Ir a Sonidos y aspecto, sin configurar")
+
     def test_p1_voz_omitida_y_sin_voz_dan_una_sola_fila(self):
         _ventana, final = self._voz_omitida_y_sin_voz()
         botones = self._botones_de_falta(final)
