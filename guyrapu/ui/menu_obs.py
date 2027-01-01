@@ -42,6 +42,8 @@ def abrir_obs(frame) -> None:
 def _agregar_encuadre(frame, m):
     """La sección de encuadre: anuncio a pedido y casilla de avisos."""
     m.AppendSeparator()
+    mi_escena = m.Append(
+        wx.ID_ANY, _("Descri&bir escena de OBS") + frame._accel("describir_escena"))
     frame.mi_anunciar_encuadre = m.Append(
         wx.ID_ANY, _("Anunciar en&cuadre de cámara") + frame._accel("anunciar_encuadre"))
     frame.mi_avisos_encuadre = m.AppendCheckItem(
@@ -52,6 +54,7 @@ def _agregar_encuadre(frame, m):
     frame.mi_camara_visible = m.Append(
         wx.ID_ANY,
         _("Mo&strar u ocultar la cámara") + frame._accel("camara_visible"))
+    frame._bind_menu(mi_escena, frame._describir_escena)
     frame._bind_menu(frame.mi_anunciar_encuadre,
                      encuadre_camara.anunciar_encuadre, frame)
     frame._bind_menu(frame.mi_avisos_encuadre,

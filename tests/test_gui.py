@@ -304,7 +304,7 @@ class TestInicioGui(unittest.TestCase):
         frame.GetMenuBar.return_value.Destroy.assert_called_once_with()
         frame._sincronizar_pausa.assert_called_once_with()
         gui.VentanaPrincipal._sincronizar_pausa(frame)
-        frame.mi_pausa.SetItemLabel.assert_called_once_with("&Reanudar lectura")
+        frame.mi_pausa.SetItemLabel.assert_called_once_with("Rea&nudar lectura")
 
     def test_sincronizar_pausa_sin_worker_no_revienta(self):
         frame = mock.Mock()
@@ -705,6 +705,25 @@ class TestVentanaReal(unittest.TestCase):
         preparar.assert_called_once_with(frame)
         evento.Skip.assert_called_once_with()
 
+    def test_la_barra_de_menus_entra_en_un_renglon_al_ancho_de_fabrica(self):
+        import ctypes
+        from ctypes import wintypes
+        from guyrapu.ui import barra_escondida
+        frame = self._ventana()
+        frame.SetSize((gui.ANCHO_DEFECTO, 700))
+        barra_escondida.fijar(frame, True)
+        gui.wx.Yield()
+        hwnd = ctypes.c_void_p(frame.GetHandle())
+        menu = ctypes.c_void_p(ctypes.windll.user32.GetMenu(hwnd))
+        renglones = {}
+        for indice in range(frame.GetMenuBar().GetMenuCount()):
+            caja = wintypes.RECT()
+            self.assertTrue(ctypes.windll.user32.GetMenuItemRect(
+                hwnd, menu, indice, ctypes.byref(caja)))
+            renglones.setdefault(caja.top, []).append(
+                frame.GetMenuBar().GetMenuLabelText(indice))
+        self.assertEqual(len(renglones), 1, renglones)
+
     def test_el_texto_de_tipo_se_parte_al_bloque_y_se_ensancha_con_conexion(self):
         frame = self._ventana()
         # Sin esto, Windows no deja que la ventana sea más ancha que la pantalla.
@@ -899,11 +918,42 @@ class TestVentanaReal(unittest.TestCase):
         frame = self._ventana()
         frame._conectado = False
         frame._actualizar_menus_por_conexion()
-        menus = (list(frame._mi_ver_conexion) + list(frame._mi_voz_conexion)
+        self.assertEqual(len(frame._mi_navegar_conexion), 6)
+        self.assertEqual(len(frame._mi_voz_conexion), 3)
+        menus = (list(frame._mi_navegar_conexion)
+                 + list(frame._mi_voz_conexion)
                  + [frame._mi_filtro_sub])
         self.assertTrue(menus)
         self.assertEqual([False] * len(menus),
                          [item.IsEnabled() for item in menus])
+
+        def buscar(menu, etiqueta):
+            for item in menu.GetMenuItems():
+                if item.IsSeparator():
+                    continue
+                if item.GetItemLabelText().split("\t")[0] == etiqueta:
+                    return item
+                if item.IsSubMenu():
+                    hallado = buscar(item.GetSubMenu(), etiqueta)
+                    if hallado is not None:
+                        return hallado
+            return None
+
+        barra = frame.GetMenuBar()
+        def item_por_etiqueta(etiqueta):
+            for indice in range(barra.GetMenuCount()):
+                hallado = buscar(barra.GetMenu(indice), etiqueta)
+                if hallado is not None:
+                    return hallado
+            return None
+
+        self.assertTrue(item_por_etiqueta("Ir a conexión").IsEnabled())
+        for etiqueta in ("Anunciar estado",
+                         "Anunciar autor del último mensaje",
+                         "Mensajes recientes del chat"):
+            with self.subTest(etiqueta=etiqueta):
+                self.assertTrue(item_por_etiqueta(etiqueta).IsEnabled())
+
         frame._conectado = True
         frame._actualizar_menus_por_conexion()
         self.assertEqual([True] * len(menus),
@@ -1327,7 +1377,7 @@ class TestMenusPorConexion(unittest.TestCase):
     def test_no_apaga_menu_reproductor_sin_conexion(self):
         frame = mock.Mock()
         frame._conectado = False
-        frame._mi_ver_conexion = []
+        frame._mi_navegar_conexion = []
         frame._mi_voz_conexion = []
         frame._mi_filtro_sub = _ControlMenu()
         frame.sesion = SesionConectada(es_tiktok=False)
@@ -5622,7 +5672,7 @@ class TestCopiarEnlaceDirecto(unittest.TestCase):
         esperado = frame._accel("anunciar_autor")
         etiqueta, elemento = next(
             (etiqueta, elemento) for etiqueta, elemento in elementos
-            if "a&utor del último mensaje" in etiqueta)
+            if "último &mensaje" in etiqueta)
         self.assertIn(esperado, etiqueta)
         frame._bind_menu.assert_any_call(elemento, frame._anunciar_autor)
 
@@ -5651,13 +5701,13 @@ class TestCopiarEnlaceDirecto(unittest.TestCase):
         esperado = frame._accel("describir_escena")
         etiqueta, elemento = next(
             (etiqueta, elemento) for etiqueta, elemento in elementos
-            if "Describir escena" in etiqueta)
-        self.assertIn("Describir escena de &OBS", etiqueta)
+            if "escena de OBS" in etiqueta)
+        self.assertIn("Descri&bir escena de OBS", etiqueta)
         self.assertIn(esperado, etiqueta)
         frame._bind_menu.assert_any_call(elemento, frame._describir_escena)
 
     def test_item_de_menu_preguntar_ia_enlazado(self):
-        from guyrapu.ui import gui_menu
+        from guyrapu.ui import menu_ia
         frame = mock.Mock()
         frame._accel.side_effect = (
             lambda accion: "\tCtrl+Shift+I" if accion == "preguntar_ia" else "")
@@ -5685,10 +5735,10 @@ class TestCopiarEnlaceDirecto(unittest.TestCase):
             if "Preguntar a la" in etiqueta)
         self.assertIn("Preguntar a la &IA sobre la imagen", etiqueta)
         self.assertIn(esperado, etiqueta)
-        frame._bind_menu.assert_any_call(elemento, gui_menu._abrir_ia, frame)
+        frame._bind_menu.assert_any_call(elemento, menu_ia.abrir_ia, frame)
 
     def test_item_de_menu_consulta_rapida_enlazado(self):
-        from guyrapu.ui import gui_menu
+        from guyrapu.ui import menu_ia
         frame = mock.Mock()
         frame._accel.side_effect = (
             lambda accion: "\tCtrl+Shift+F2" if accion == "consulta_rapida_ia" else "")
@@ -5717,7 +5767,7 @@ class TestCopiarEnlaceDirecto(unittest.TestCase):
         self.assertIn("Consul&ta rápida a la IA", etiqueta)
         self.assertIn(esperado, etiqueta)
         frame._bind_menu.assert_any_call(
-            elemento, gui_menu._consulta_rapida, frame)
+            elemento, menu_ia.consulta_rapida, frame)
 
     def test_letras_de_acceso_unicas_en_cada_menu(self):
         # Dos entradas del mismo menú con la misma letra no ejecutan nada:

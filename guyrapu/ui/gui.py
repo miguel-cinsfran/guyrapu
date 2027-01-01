@@ -231,7 +231,7 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
         try:    pausado = bool(self._worker.esta_pausado())
         except Exception: return
         self.mi_pausa.SetItemLabel(
-            (_("&Reanudar lectura") if pausado else _("&Pausar lectura")) + self._accel("pausa"))
+            (_("Rea&nudar lectura") if pausado else _("&Pausar lectura")) + self._accel("pausa"))
 
     def _cambiar_overlay(self, encender):
         from guyrapu.ui import gui_transmitir
@@ -903,7 +903,7 @@ class VentanaPrincipal(chat_adicional.MixinChatAdicional, wx.Frame):
         habilita con conexión YouTube NO-live (TikTok y live están deshabilitados
         en v1). Si la URL no se puede obtener del reproductor, se deshabilita."""
         con = bool(self._conectado)
-        habilitar_varios(getattr(self, "_mi_ver_conexion", []), con)
+        habilitar_varios(getattr(self, "_mi_navegar_conexion", []), con)
         habilitar(self._mi_filtro_sub, con)
         habilitar_varios(getattr(self, "_mi_voz_conexion", []), con)
 

@@ -32,7 +32,7 @@ ESTADOS = {ESTADO: _con_avisos, SOLTAR: _sin_avisos}
 
 VENTANA = {
     "nombre": "avisos_recientes",
-    "menu": "Ver > Avisos recientes…",
+    "menu": "Herramientas > Avisos recientes…",
     "titulo": "Avisos recientes",
     "primero": "Error: No se pudo activar el chat en el vídeo, 20:17:12",
     "preparar": [{"clase": "estado", "nombre": ESTADO}],

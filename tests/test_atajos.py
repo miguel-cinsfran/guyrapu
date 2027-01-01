@@ -556,6 +556,7 @@ class TestParsearAtajos(unittest.TestCase):
             "musica_adelantar", "ctrl+alt+shift+p"))
 
     def test_menus_usan_el_sistema_para_los_nuevos_atajos(self):
+        from guyrapu.ui import menu_ia
         from guyrapu.ui import menu_obs
         from guyrapu.ui import menu_reproductor
         from guyrapu.ui import menu_transmision
@@ -565,6 +566,7 @@ class TestParsearAtajos(unittest.TestCase):
         fuente += inspect.getsource(menu_reproductor)
         fuente += inspect.getsource(menu_transmision)
         fuente += inspect.getsource(menu_obs)
+        fuente += inspect.getsource(menu_ia)
         self.assertIn('._accel("ir_lista")', fuente)
         self.assertIn('._accel("pantalla_completa")', fuente)
         self.assertIn('._accel("abrir_historial")', fuente)

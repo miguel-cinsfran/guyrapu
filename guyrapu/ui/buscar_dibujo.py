@@ -8,7 +8,7 @@ import unicodedata
 
 import wx
 
-from guyrapu.core.idioma import _
+from guyrapu.core.idioma import N_, _
 from guyrapu.ui import tema
 from guyrapu.ui.buscar_textos import NO_DISPONIBLE
 from guyrapu.ui.guy import laminas
@@ -361,7 +361,7 @@ def icono_de(resultado) -> str:
         return "gear"
     por_menu = {
         _menu("&Archivo"): "plugs-connected",
-        _menu("&Ver"): "app-window",
+        _menu("Na&vegar"): "app-window",
         _menu("&Chat"): "chat-centered-dots",
         _menu("Vo&z"): "speaker-high",
         _menu("&Reproductor"): "play-circle",
@@ -369,6 +369,7 @@ def icono_de(resultado) -> str:
         _menu("&OBS"): "broadcast",
         _menu("&Interacción"): "hand-waving",
         _menu("&Música"): "music-notes",
+        _menu(N_("Inteligencia arti&ficial")): "magic-wand",
         _menu("&Herramientas"): "sliders-horizontal",
         _menu("A&yuda"): "question",
     }

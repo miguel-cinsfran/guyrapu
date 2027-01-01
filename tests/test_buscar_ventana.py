@@ -553,6 +553,16 @@ class TestBuscarVentana(BaseBuscar):
         comando = _resultado("Grabar", "OBS")
         self.assertEqual(buscar_dibujo.icono_de(comando), "broadcast")
 
+    def test_icono_de_navegar_conserva_el_de_ver_y_ia_lleva_la_varita(self):
+        self.assertEqual(
+            buscar_dibujo.icono_de(_resultado("Región siguiente", "Navegar")),
+            "app-window")
+        self.assertEqual(
+            buscar_dibujo.icono_de(_resultado(
+                "Preguntar a la IA sobre la imagen…",
+                "Inteligencia artificial")),
+            "magic-wand")
+
     def test_icono_en_ingles_usa_rotulos_traducidos(self):
         from tests.letras_acceso import ingles
         with ingles():
@@ -562,6 +572,14 @@ class TestBuscarVentana(BaseBuscar):
             self.assertEqual(
                 buscar_dibujo.icono_de(_resultado("Grabar", "File")),
                 "plugs-connected")
+            self.assertEqual(
+                buscar_dibujo.icono_de(_resultado("Región siguiente",
+                                                  "Navigate")),
+                "app-window")
+            self.assertEqual(
+                buscar_dibujo.icono_de(_resultado("Preguntar a la IA",
+                                                  "Artificial intelligence")),
+                "magic-wand")
 
     def test_p3_lista_con_foco_no_anuncia_al_mover_con_flechas(self):
         _frame, ventana = self._ventana(resultados=self._cuatro())

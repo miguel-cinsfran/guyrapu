@@ -206,7 +206,7 @@ class TestVentanas(unittest.TestCase):
             por_nombre["ia"]["titulo"], _(ia_ventana.TITULO))
         for nombre, menu, primero in (
                 ("musica", "Música > Elegir música…", "Buscar en la música"),
-                ("ia", "Ver > Preguntar a la IA sobre la imagen…",
+                ("ia", "Inteligencia artificial > Preguntar a la IA sobre la imagen…",
                  "Mensaje")):
             with self.subTest(nombre=nombre):
                 entrada = por_nombre[nombre]

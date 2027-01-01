@@ -16,7 +16,7 @@ _GUARDAR = redaccion.etiqueta_con_motivo(
 
 VENTANA = {
     "nombre": "ia",
-    "menu": "Ver > Preguntar a la IA sobre la imagen…",
+    "menu": "Inteligencia artificial > Preguntar a la IA sobre la imagen…",
     "titulo": _("Preguntar a la IA"),
     "primero": "Mensaje",
     "acciones": [

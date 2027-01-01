@@ -49,8 +49,9 @@ MF_CHECKED = 0x0008
 WM_COMMAND = 0x0111
 
 MENUS = (
-    "&Archivo", "&Ver", "&Chat", "Vo&z", "&Reproductor", "&Transmisión",
-    "&OBS", "&Interacción", "&Música", "&Herramientas", "A&yuda",
+    "&Archivo", "Na&vegar", "&Chat", "Vo&z", "&Reproductor", "&Transmisión",
+    "&OBS", "&Interacción", "&Música", "Inteligencia arti&ficial",
+    "&Herramientas", "A&yuda",
 )
 
 
@@ -136,10 +137,10 @@ class TestMenuDeColumna(unittest.TestCase):
         self.assertEqual(registro["etiquetas"],
                          [_texto(manija, indice)
                           for indice in range(_USER32.GetMenuItemCount(manija))])
-        self.assertEqual(len(registro["etiquetas"]), 11)
+        self.assertEqual(len(registro["etiquetas"]), 12)
         self.assertEqual(registro["submenus"],
                          [_USER32.GetSubMenu(manija, indice)
-                          for indice in range(11)])
+                          for indice in range(12)])
         self.assertEqual(registro["flags"], 0)
         self.assertEqual(registro["hwnd"], frame.GetHandle())
         self.assertEqual(
@@ -152,7 +153,7 @@ class TestMenuDeColumna(unittest.TestCase):
         self.assertEqual(despues, antes)
 
     def test_p3_si_track_popup_falla_saca_los_submenus_y_conserva_la_barra(self):
-        frame, _barra, menus, _panel, boton = self._marco(("&Archivo", "&Ver"))
+        frame, _barra, menus, _panel, boton = self._marco(("&Archivo", "Na&vegar"))
         for menu in menus:
             menu.Append(wx.ID_ANY, "&Uno")
             menu.AppendCheckItem(wx.ID_ANY, "&Casilla").Check(True)
@@ -366,7 +367,7 @@ class TestMenuDeColumnaEnVentana(unittest.TestCase):
         wx.Yield()
         self.assertTrue(boton.IsShown())
 
-    def test_p3_p4_boton_menu_abre_los_once_menus_con_estado_y_barra_intacta(self):
+    def test_p3_p4_boton_menu_abre_los_doce_menus_con_estado_y_barra_intacta(self):
         frame = self._ventana()
         instancia = barra_escondida.para(frame)
         self.assertTrue(instancia.escondida)
@@ -397,15 +398,15 @@ class TestMenuDeColumnaEnVentana(unittest.TestCase):
             _pulsar(boton)
             wx.Yield()
 
-        self.assertEqual(registro["total"], 11)
+        self.assertEqual(registro["total"], 12)
         self.assertEqual(registro["total"],
                          _USER32.GetMenuItemCount(manija))
         self.assertEqual(
             registro["etiquetas"],
-            [_texto(manija, indice) for indice in range(11)])
+            [_texto(manija, indice) for indice in range(12)])
         self.assertEqual(
             registro["submenus"],
-            [_USER32.GetSubMenu(manija, indice) for indice in range(11)])
+            [_USER32.GetSubMenu(manija, indice) for indice in range(12)])
         self.assertTrue(registro["escondida"])
         self.assertEqual(registro["etiquetas"][2], "&Chat")
         traducir = next(

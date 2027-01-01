@@ -12,17 +12,21 @@ después sin tocarla.
 """
 
 import sys
+import types
 import unittest
+from contextlib import nullcontext
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import wx
 
-from tests.letras_acceso import ingles
+from tests.letras_acceso import _letra_de_acceso, ingles
 from tests.pseudo_prueba import con_pseudo
 from tests.ventanas_prueba import app_de_prueba, destruir
 from guyrapu.ui import chat_acciones
 from guyrapu.ui import gui
+from guyrapu.ui import gui_menu
 from guyrapu.ui import menu_obs
 from guyrapu.ui.gui_menu import FILTROS
 
@@ -97,14 +101,218 @@ def _construir_lista(accel=None, con_frame=False, ruta_obs=""):
     return [titulo for titulo, _ in barra], lista
 
 
+class _MarcoMenu:
+    """Marco oculto con lo mínimo que pide `construir_menu`."""
+
+    def __init__(self, pausado=False):
+        from guyrapu.core.config import todos_los_atajos_default
+
+        self._real = wx.Frame(None)
+        self._config = {
+            "mostrar_botones_reproductor": True,
+            "avisar_sobrecarga": True,
+            "grabar_al_transmitir": False,
+            "musica_aleatorio": False,
+        }
+        defaults = todos_los_atajos_default()
+        self._accel = lambda accion: (
+            "\t" + gui._fmt_accel(defaults[accion])
+            if defaults.get(accion) else "")
+        self._worker = SimpleNamespace(esta_pausado=lambda: pausado)
+        self._chat_acciones = types.SimpleNamespace(
+            fi_items=[], _aplicar_filtro=lambda _indice: None,
+            _copiar_enlace_directo=lambda: None)
+
+    def __getattr__(self, _nombre):
+        return lambda *_args, **_kwargs: None
+
+    def GetMenuBar(self):
+        return self._real.GetMenuBar()
+
+    def SetMenuBar(self, barra):
+        return self._real.SetMenuBar(barra)
+
+    def Bind(self, *args, **kwargs):
+        return self._real.Bind(*args, **kwargs)
+
+    def Destroy(self):
+        self._real.Destroy()
+
+    def _bind_menu(self, item, fn, *args):
+        self._real.Bind(wx.EVT_MENU,
+                        lambda _evento: wx.CallAfter(fn, *args), item)
+
+    def _sincronizar_pausa(self):
+        gui.VentanaPrincipal._sincronizar_pausa(self)
+
+
+def _letras_repetidas(barra):
+    """Cada letra de acceso repetida en un menú o submenú, con su dueño."""
+    fallas = []
+
+    def revisar(menu, nombre):
+        vistas = {}
+        for item in menu.GetMenuItems():
+            if item.IsSeparator():
+                continue
+            etiqueta = item.GetItemLabelText()
+            letra = _letra_de_acceso(item.GetItemLabel())
+            if letra:
+                if letra in vistas:
+                    fallas.append(
+                        f"{nombre}: «{letra}» en «{vistas[letra]}» "
+                        f"y «{etiqueta}»")
+                else:
+                    vistas[letra] = etiqueta
+            if item.IsSubMenu():
+                revisar(item.GetSubMenu(), f"{nombre} > {etiqueta}")
+
+    for indice in range(barra.GetMenuCount()):
+        revisar(barra.GetMenu(indice), barra.GetMenuLabel(indice))
+    titulos = {}
+    for indice in range(barra.GetMenuCount()):
+        crudo = barra.GetMenuLabel(indice)
+        letra = _letra_de_acceso(crudo)
+        if not letra:
+            continue
+        if letra in titulos:
+            fallas.append(f"barra: «{letra}» en «{titulos[letra]}» y "
+                          f"«{crudo}»")
+        else:
+            titulos[letra] = crudo
+    return fallas
+
+
+class TestLetrasDeAccesoMenuReal(unittest.TestCase):
+    """La barra real no repite letras, en español, en inglés y en pausa."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = app_de_prueba()
+
+    @classmethod
+    def tearDownClass(cls):
+        del cls.app
+
+    def test_sin_letras_repetidas_en_los_cuatro_casos(self):
+        for codigo in ("es", "en"):
+            contexto = ingles() if codigo == "en" else nullcontext()
+            with contexto:
+                for pausado in (False, True):
+                    with self.subTest(idioma=codigo, pausado=pausado):
+                        marco = _MarcoMenu(pausado=pausado)
+                        self.addCleanup(destruir, marco._real)
+                        with mock.patch.object(
+                                menu_obs.obs_lanzador, "ruta_obs",
+                                return_value="C:/OBS/obs64.exe"):
+                            gui_menu.construir_menu(marco)
+                        self.assertEqual(
+                            [], _letras_repetidas(marco.GetMenuBar()))
+
+
+class TestCableadoMenuNavegar(unittest.TestCase):
+    """Cada entrada de Navegar llama a la acción que hacía en Ver."""
+
+    def _navegar(self):
+        etiquetas = {}
+
+        def crear_menu(*_args, **_kwargs):
+            menu = mock.MagicMock()
+
+            def agregar(*args):
+                item = mock.Mock()
+                item._etiqueta = args[-1]
+                etiquetas[item._etiqueta] = item
+                return item
+
+            menu.Append.side_effect = agregar
+            menu.AppendSeparator.side_effect = lambda: None
+            return menu
+
+        frame = mock.Mock()
+        frame._accel.return_value = ""
+        with mock.patch.object(gui.wx, "Menu", side_effect=crear_menu):
+            gui_menu._construir_menu_navegar(frame, mock.Mock())
+        manejadores = {}
+        for llamada in frame.Bind.call_args_list:
+            item = llamada.args[2]
+            manejadores[getattr(item, "_etiqueta", "")] = llamada.args[1]
+        return frame, etiquetas, manejadores
+
+    def test_cada_entrada_llama_a_su_accion(self):
+        frame, _etiquetas, manejadores = self._navegar()
+        for etiqueta in (
+                "Región &siguiente\tF6", "Región &anterior\tShift+F6",
+                "Ir a co&nexión", "Ir a la &lista del panel actual",
+                "Ir al &chat del directo", "Ir a co&mentarios",
+                "Ir al &reproductor"):
+            with self.subTest(etiqueta=etiqueta):
+                self.assertIn(etiqueta, manejadores)
+                manejadores[etiqueta](None)
+        frame._navegar_region.assert_has_calls(
+            [mock.call(1), mock.call(-1)])
+        frame._ir_region.assert_has_calls(
+            [mock.call(gui.REG_CONEXION), mock.call(gui.REG_REPRODUCTOR)])
+        frame._ir_lista.assert_called_once_with()
+        frame._ir_pestana.assert_has_calls(
+            [mock.call(gui.PAG_CHAT), mock.call(gui.PAG_COMENTARIOS)])
+
+    def test_sin_conexion_guarda_las_seis_entradas_que_se_apagan(self):
+        frame, etiquetas, _manejadores = self._navegar()
+        self.assertEqual(
+            frame._mi_navegar_conexion,
+            [etiquetas["Región &siguiente\tF6"],
+             etiquetas["Región &anterior\tShift+F6"],
+             etiquetas["Ir a la &lista del panel actual"],
+             etiquetas["Ir al &chat del directo"],
+             etiquetas["Ir a co&mentarios"],
+             etiquetas["Ir al &reproductor"]])
+        self.assertNotIn(etiquetas["Ir a co&nexión"],
+                         frame._mi_navegar_conexion)
+
+
+class TestCableadoAnunciosVoz(unittest.TestCase):
+    """Los anuncios de Voz y sus diez recientes conservan su acción."""
+
+    def test_cada_anuncio_llama_a_su_accion(self):
+        etiquetas = {}
+
+        def crear_menu(*_args, **_kwargs):
+            menu = mock.MagicMock()
+
+            def agregar(*args):
+                item = mock.Mock()
+                item._etiqueta = args[-1]
+                etiquetas[item._etiqueta] = item
+                return item
+
+            menu.Append.side_effect = agregar
+            menu.AppendCheckItem.side_effect = agregar
+            menu.AppendSubMenu.return_value = mock.Mock()
+            menu.AppendSeparator.side_effect = lambda: None
+            return menu
+
+        frame = mock.Mock()
+        frame._accel.return_value = ""
+        with mock.patch.object(gui.wx, "Menu", side_effect=crear_menu):
+            gui_menu._construir_menu_voz(frame, mock.Mock())
+        enlaces = {
+            llamada.args[0]: llamada.args[1:]
+            for llamada in frame._bind_menu.call_args_list}
+        estado = etiquetas["Anunciar &estado"]
+        autor = etiquetas["Anunciar autor del último &mensaje"]
+        self.assertEqual(enlaces[estado], (frame._anunciar_estado,))
+        self.assertEqual(enlaces[autor], (frame._anunciar_autor,))
+
+
 class TestEquivalenciaMenu(unittest.TestCase):
 
     def test_orden_de_menus(self):
         titulos, _ = _construir_lista()
         self.assertEqual(
-            ["&Archivo", "&Ver", "&Chat", "Vo&z", "&Reproductor",
+            ["&Archivo", "Na&vegar", "&Chat", "Vo&z", "&Reproductor",
              "&Transmisión", "&OBS", "&Interacción", "&Música",
-             "&Herramientas", "A&yuda"],
+             "Inteligencia arti&ficial", "&Herramientas", "A&yuda"],
             titulos)
 
     def test_contenido_completo_en_orden(self):
@@ -118,32 +326,14 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&Archivo", "&Historial de directos…", ANY, "normal"),
             ("&Archivo", "---", None, "sep"),
             ("&Archivo", "&Salir\tAlt+F4", gui.wx.ID_EXIT, "normal"),
-            ("&Ver", "Región &siguiente\tF6", ANY, "normal"),
-            ("&Ver", "Región &anterior\tShift+F6", ANY, "normal"),
-            ("&Ver", "---", None, "sep"),
-            ("&Ver", "Ir a co&nexión", ANY, "normal"),
-            ("&Ver", "Ir a la &lista del panel actual", ANY, "normal"),
-            ("&Ver", "Ir al &chat del directo", ANY, "normal"),
-            ("&Ver", "Ir a co&mentarios", ANY, "normal"),
-            ("&Ver", "Ir al &reproductor", ANY, "normal"),
-            ("&Ver", "---", None, "sep"),
-            ("&Ver", "Anunciar &estado", ANY, "normal"),
-            ("&Ver", "Anunciar a&utor del último mensaje", ANY, "normal"),
-            ("&Ver", "Mensajes recientes &del chat", None, "submenu"),
-            ("Mensajes recientes &del chat", "Leer el último mensaje del chat", ANY, "normal"),
-            ("Mensajes recientes &del chat", "Leer el mensaje 2 desde el final del chat", ANY, "normal"),
-            ("Mensajes recientes &del chat", "Leer el mensaje 3 desde el final del chat", ANY, "normal"),
-            ("Mensajes recientes &del chat", "Leer el mensaje 4 desde el final del chat", ANY, "normal"),
-            ("Mensajes recientes &del chat", "Leer el mensaje 5 desde el final del chat", ANY, "normal"),
-            ("Mensajes recientes &del chat", "Leer el mensaje 6 desde el final del chat", ANY, "normal"),
-            ("Mensajes recientes &del chat", "Leer el mensaje 7 desde el final del chat", ANY, "normal"),
-            ("Mensajes recientes &del chat", "Leer el mensaje 8 desde el final del chat", ANY, "normal"),
-            ("Mensajes recientes &del chat", "Leer el mensaje 9 desde el final del chat", ANY, "normal"),
-            ("Mensajes recientes &del chat", "Leer el mensaje 10 desde el final del chat", ANY, "normal"),
-            ("&Ver", "Describir escena de &OBS", ANY, "normal"),
-            ("&Ver", "Preguntar a la &IA sobre la imagen…", ANY, "normal"),
-            ("&Ver", "Consul&ta rápida a la IA", ANY, "normal"),
-            ("&Ver", "A&visos recientes…", ANY, "normal"),
+            ("Na&vegar", "Región &siguiente\tF6", ANY, "normal"),
+            ("Na&vegar", "Región &anterior\tShift+F6", ANY, "normal"),
+            ("Na&vegar", "---", None, "sep"),
+            ("Na&vegar", "Ir a co&nexión", ANY, "normal"),
+            ("Na&vegar", "Ir a la &lista del panel actual", ANY, "normal"),
+            ("Na&vegar", "Ir al &chat del directo", ANY, "normal"),
+            ("Na&vegar", "Ir a co&mentarios", ANY, "normal"),
+            ("Na&vegar", "Ir al &reproductor", ANY, "normal"),
             ("&Chat", "&Enviar mensaje al chat del directo",
              ANY, "normal"),
             ("&Chat", "---", None, "sep"),
@@ -160,6 +350,20 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("Vo&z", "&Pausar lectura", ANY, "normal"),
             ("Vo&z", "&Detener voz", ANY, "normal"),
             ("Vo&z", "&Vaciar cola de lectura", ANY, "normal"),
+            ("Vo&z", "---", None, "sep"),
+            ("Vo&z", "Anunciar &estado", ANY, "normal"),
+            ("Vo&z", "Anunciar autor del último &mensaje", ANY, "normal"),
+            ("Vo&z", "Mensajes recientes del &chat", None, "submenu"),
+            ("Mensajes recientes del &chat", "Leer el último mensaje del chat", ANY, "normal"),
+            ("Mensajes recientes del &chat", "Leer el mensaje 2 desde el final del chat", ANY, "normal"),
+            ("Mensajes recientes del &chat", "Leer el mensaje 3 desde el final del chat", ANY, "normal"),
+            ("Mensajes recientes del &chat", "Leer el mensaje 4 desde el final del chat", ANY, "normal"),
+            ("Mensajes recientes del &chat", "Leer el mensaje 5 desde el final del chat", ANY, "normal"),
+            ("Mensajes recientes del &chat", "Leer el mensaje 6 desde el final del chat", ANY, "normal"),
+            ("Mensajes recientes del &chat", "Leer el mensaje 7 desde el final del chat", ANY, "normal"),
+            ("Mensajes recientes del &chat", "Leer el mensaje 8 desde el final del chat", ANY, "normal"),
+            ("Mensajes recientes del &chat", "Leer el mensaje 9 desde el final del chat", ANY, "normal"),
+            ("Mensajes recientes del &chat", "Leer el mensaje 10 desde el final del chat", ANY, "normal"),
             ("Vo&z", "---", None, "sep"),
             ("Vo&z", "S&ilenciar lectura", ANY, "check"),
             ("Vo&z", "Silenciar s&onidos", ANY, "check"),
@@ -206,6 +410,7 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&OBS", "Guardar cl&ip", ANY, "normal"),
             ("&OBS", "Silenciar &micrófono de OBS", ANY, "check"),
             ("&OBS", "---", None, "sep"),
+            ("&OBS", "Descri&bir escena de OBS", ANY, "normal"),
             ("&OBS", "Anunciar en&cuadre de cámara", ANY, "normal"),
             ("&OBS", "A&visar si el rostro queda fuera del encuadre", ANY, "check"),
             ("&OBS", "Mo&strar u ocultar la cámara", ANY, "normal"),
@@ -245,7 +450,10 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&Música", "&Detener música", ANY, "normal"),
             ("&Música", "&Orden aleatorio", ANY, "check"),
             ("&Música", "Cambiar &repetición", ANY, "normal"),
+            ("Inteligencia arti&ficial", "Preguntar a la &IA sobre la imagen…", ANY, "normal"),
+            ("Inteligencia arti&ficial", "Consul&ta rápida a la IA", ANY, "normal"),
             ("&Herramientas", "&Buscar en Guyrapu…", ANY, "normal"),
+            ("&Herramientas", "A&visos recientes…", ANY, "normal"),
             ("&Herramientas", "---", None, "sep"),
             ("&Herramientas", "Administrador de &descargas…", ANY, "normal"),
             ("&Herramientas", "&Actualizar yt-dlp…", ANY, "normal"),
@@ -609,10 +817,9 @@ class TestMenuParticipacionChat(unittest.TestCase):
 
 
 class TestMenuRecientes(unittest.TestCase):
-    """El submenú de mensajes recientes: diez ítems que leen 1 a 10."""
+    """El submenú de mensajes recientes en Voz: diez ítems que leen 1 a 10."""
 
-    def _ver(self):
-        from guyrapu.ui import gui_menu
+    def _voz(self):
         creados = []
 
         def crear_menu(*args, **kwargs):
@@ -626,19 +833,19 @@ class TestMenuRecientes(unittest.TestCase):
         frame = mock.Mock()
         frame._accel.return_value = ""
         with mock.patch.object(gui.wx, "Menu", side_effect=crear_menu):
-            gui_menu._construir_menu_ver(frame, mock.Mock())
+            gui_menu._construir_menu_voz(frame, mock.Mock())
         return frame, creados
 
     def test_items_en_orden_con_sus_etiquetas(self):
         from guyrapu.ui.atajos_captura import ETIQUETAS
-        _frame, creados = self._ver()
+        _frame, creados = self._voz()
         sub = creados[1]
         self.assertEqual(
             [args[1] for args in sub._entradas],
             [ETIQUETAS[f"chat_reciente_{n}"] for n in range(1, 11)])
 
     def test_cada_item_llama_a_leer_reciente_con_su_numero(self):
-        frame, _creados = self._ver()
+        frame, _creados = self._voz()
         llamadas = [llamada.args[2] for llamada in
                     frame._bind_menu.call_args_list
                     if len(llamada.args) == 3
@@ -873,6 +1080,7 @@ class TestCableadoRestream(unittest.TestCase):
         frame._boton_directo = mock.Mock()
         frame._actualizar_boton_directo = mock.Mock()
         frame._on_obs_micro = mock.Mock()
+        frame._describir_escena = mock.Mock()
         frame._alternar_aviso_sobrecarga = mock.Mock()
         barra = wx.MenuBar()
         menu_transmision.construir(frame, barra)
@@ -1014,6 +1222,7 @@ class TestMenuObs(unittest.TestCase):
             ("&OBS", "Silenciar &micrófono de OBS	Alt+Shift+M",
              ANY, "check"),
             ("&OBS", "---", None, "sep"),
+            ("&OBS", "Descri&bir escena de OBS	Ctrl+F2", ANY, "normal"),
             ("&OBS", "Anunciar en&cuadre de cámara	Ctrl+F3",
              ANY, "normal"),
              ("&OBS", "A&visar si el rostro queda fuera del encuadre\t"
@@ -1104,6 +1313,7 @@ class TestCableadoInstalarObs(unittest.TestCase):
         frame._bind_menu = gui.VentanaPrincipal._bind_menu.__get__(frame)
         frame._config = {"avisar_sobrecarga": True}
         frame._on_obs_micro = mock.Mock()
+        frame._describir_escena = mock.Mock()
         frame._alternar_aviso_sobrecarga = mock.Mock()
         barra = wx.MenuBar()
         with mock.patch.object(instalar_obs, "abrir") as abrir, \
@@ -1139,6 +1349,7 @@ class TestCableadoPanelObs(unittest.TestCase):
         frame._bind_menu = gui.VentanaPrincipal._bind_menu.__get__(frame)
         frame._config = {"avisar_sobrecarga": True}
         frame._on_obs_micro = mock.Mock()
+        frame._describir_escena = mock.Mock()
         frame._alternar_aviso_sobrecarga = mock.Mock()
         barra = wx.MenuBar()
         menu_obs.construir(frame, barra)
@@ -1181,6 +1392,7 @@ class TestCableadoMostrarObs(unittest.TestCase):
         frame._bind_menu = gui.VentanaPrincipal._bind_menu.__get__(frame)
         frame._config = {"avisar_sobrecarga": True}
         frame._on_obs_micro = mock.Mock()
+        frame._describir_escena = mock.Mock()
         frame._alternar_aviso_sobrecarga = mock.Mock()
         barra = wx.MenuBar()
         menu_obs.construir(frame, barra)
@@ -1228,6 +1440,7 @@ class TestCableadoCerrarObs(unittest.TestCase):
         frame._bind_menu = gui.VentanaPrincipal._bind_menu.__get__(frame)
         frame._config = {"avisar_sobrecarga": True}
         frame._on_obs_micro = mock.Mock()
+        frame._describir_escena = mock.Mock()
         frame._alternar_aviso_sobrecarga = mock.Mock()
         barra = wx.MenuBar()
         menu_obs.construir(frame, barra)
@@ -1272,6 +1485,7 @@ class TestCableadoComandosGrabacion(unittest.TestCase):
         frame._bind_menu = gui.VentanaPrincipal._bind_menu.__get__(frame)
         frame._config = {"avisar_sobrecarga": True}
         frame._on_obs_micro = mock.Mock()
+        frame._describir_escena = mock.Mock()
         frame._alternar_aviso_sobrecarga = mock.Mock()
         barra = wx.MenuBar()
         menu_obs.construir(frame, barra)
@@ -1325,6 +1539,7 @@ class TestCableadoCamaraVisible(unittest.TestCase):
         frame._bind_menu = gui.VentanaPrincipal._bind_menu.__get__(frame)
         frame._config = {"avisar_sobrecarga": True}
         frame._on_obs_micro = mock.Mock()
+        frame._describir_escena = mock.Mock()
         frame._alternar_aviso_sobrecarga = mock.Mock()
         barra = wx.MenuBar()
         menu_obs.construir(frame, barra)
@@ -1436,13 +1651,13 @@ class TestMenuInformeProblema(unittest.TestCase):
 
 
 class TestMenuAvisosRecientes(unittest.TestCase):
-    """La entrada de Ver abre la ventana y su atajo se muestra."""
+    """La entrada de Herramientas abre la ventana y su atajo se muestra."""
 
     def test_la_entrada_llama_a_abrir_con_el_marco(self):
         from guyrapu.ui import abrir_ventanas, avisos_ventana
 
         _, lista, frame = _construir_lista(con_frame=True)
-        self.assertIn(("&Ver", "A&visos recientes…",
+        self.assertIn(("&Herramientas", "A&visos recientes…",
                        gui.wx.ID_ANY, "normal"), lista)
         enlace = next(
             llamada for llamada in frame._bind_menu.call_args_list

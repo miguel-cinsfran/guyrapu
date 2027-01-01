@@ -22,6 +22,7 @@ from guyrapu.ui import barra_escondida
 from guyrapu.ui import confirmar
 from guyrapu.ui import menu_iconos
 from guyrapu.ui import menu_interaccion
+from guyrapu.ui import menu_ia
 from guyrapu.ui import gui_menu_musica
 from guyrapu.ui import menu_obs
 from guyrapu.ui import menu_reproductor
@@ -47,7 +48,7 @@ def construir_menu(frame):
     mb = wx.MenuBar()
 
     _construir_menu_archivo(frame, mb)
-    _construir_menu_ver(frame, mb)
+    _construir_menu_navegar(frame, mb)
 
     _construir_menu_chat(frame, mb)
 
@@ -59,6 +60,7 @@ def construir_menu(frame):
     menu_interaccion.construir(frame, mb)
 
     gui_menu_musica.construir(frame, mb)
+    menu_ia.construir(frame, mb)
 
     _construir_menu_herramientas(frame, mb)
 
@@ -133,8 +135,11 @@ def _construir_menu_voz(frame, mb):
     mi_det = m.Append(wx.ID_ANY, _("&Detener voz") + frame._accel("detener_tts"))
     mi_vac = m.Append(wx.ID_ANY, _("&Vaciar cola de lectura"))
     # Estas tres actúan sobre una lectura en curso: sin conexión no hay nada
-    # que pausar/detener/vaciar. Los ajustes de voz de abajo sí quedan libres.
+    # que pausar/detener/vaciar. Los anuncios y los ajustes de voz de abajo
+    # quedan siempre disponibles.
     frame._mi_voz_conexion = [frame.mi_pausa, mi_det, mi_vac]
+    m.AppendSeparator()
+    _agregar_anuncios_de_voz(frame, m)
     m.AppendSeparator()
     frame.mi_sil_lectura = m.AppendCheckItem(
         wx.ID_ANY, _("S&ilenciar lectura") + frame._accel("silenciar_lectura"))
@@ -155,6 +160,9 @@ def _construir_menu_herramientas(frame, mb):
     m = wx.Menu()
     frame.mi_buscar_general = m.Append(
         wx.ID_ANY, _("&Buscar en Guyrapu…") + frame._accel("buscar_general"))
+    mi_avisos = m.Append(
+        wx.ID_ANY,
+        _("A&visos recientes…") + frame._accel("abrir_avisos_recientes"))
     m.AppendSeparator()
     # Gestor de descargas: SIEMPRE habilitado (funciona sin conexión de
     # chat, abriendo una URL pegada a mano). Ctrl+S es el atajo.
@@ -165,6 +173,7 @@ def _construir_menu_herramientas(frame, mb):
     mi_pref = m.Append(wx.ID_ANY, _("&Preferencias…") + frame._accel("abrir_preferencias"))
     mb.Append(m, _("&Herramientas"))
     frame._bind_menu(frame.mi_buscar_general, abrir_ventanas.buscar, frame)
+    frame._bind_menu(mi_avisos, abrir_ventanas.avisos_recientes, frame)
     frame.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(frame._abrir_descargas), frame.mi_descargas)
     frame.Bind(wx.EVT_MENU, lambda e: wx.CallAfter(frame._on_actualizar_ytdlp, None),
               frame.mi_actualizar_ytdlp)
@@ -195,6 +204,24 @@ def _agregar_ajustes_de_voz(frame, menu):
     frame._bind_menu(mi_volM, frame._ajustar_volume, +5)
     frame._bind_menu(mi_tonom, ajuste_tono.ajustar_tono, frame, -5)
     frame._bind_menu(mi_tonoM, ajuste_tono.ajustar_tono, frame, +5)
+
+
+def _agregar_anuncios_de_voz(frame, menu):
+    """Los anuncios de Voz: estado, autor del último mensaje y recientes."""
+    mi_estado = menu.Append(
+        wx.ID_ANY, _("Anunciar &estado") + frame._accel("anunciar_estado"))
+    mi_autor = menu.Append(
+        wx.ID_ANY,
+        _("Anunciar autor del último &mensaje") + frame._accel("anunciar_autor"))
+    sub_rec = wx.Menu()
+    for n in range(1, 11):
+        accion = f"chat_reciente_{n}"
+        item = sub_rec.Append(
+            wx.ID_ANY, _(ETIQUETAS[accion]) + frame._accel(accion))
+        frame._bind_menu(item, frame._leer_reciente, n)
+    menu.AppendSubMenu(sub_rec, _("Mensajes recientes del &chat"))
+    frame._bind_menu(mi_estado, frame._anunciar_estado)
+    frame._bind_menu(mi_autor, frame._anunciar_autor)
 
 
 def _publicar_menu_voz(frame, menu, barra):
@@ -297,17 +324,7 @@ def _buscar_en_menu(menu, ident: int):
     return None
 
 
-def _abrir_ia(frame):
-    from guyrapu.ui import ia_ventana
-    ia_ventana.abrir_ventana(frame)
-
-
-def _consulta_rapida(frame):
-    from guyrapu.ui import ia_consulta_rapida
-    ia_consulta_rapida.consultar(frame)
-
-
-def _construir_menu_ver(frame, mb):
+def _construir_menu_navegar(frame, mb):
     from guyrapu.ui.gui import (
         PAG_CHAT, PAG_COMENTARIOS, REG_CONEXION, REG_REPRODUCTOR,
     )
@@ -320,22 +337,7 @@ def _construir_menu_ver(frame, mb):
     mi_chat = m.Append(wx.ID_ANY, _("Ir al &chat del directo"))
     mi_com  = m.Append(wx.ID_ANY, _("Ir a co&mentarios"))
     mi_rep  = m.Append(wx.ID_ANY, _("Ir al &reproductor"))
-    m.AppendSeparator()
-    mi_estado = m.Append(wx.ID_ANY, _("Anunciar &estado") + frame._accel("anunciar_estado"))
-    mi_autor = m.Append(wx.ID_ANY, _("Anunciar a&utor del último mensaje") + frame._accel("anunciar_autor"))
-    sub_rec = wx.Menu()
-    for n in range(1, 11):
-        accion = f"chat_reciente_{n}"
-        item = sub_rec.Append(wx.ID_ANY, _(ETIQUETAS[accion]) + frame._accel(accion))
-        frame._bind_menu(item, frame._leer_reciente, n)
-    m.AppendSubMenu(sub_rec, _("Mensajes recientes &del chat"))
-    mi_escena = m.Append(wx.ID_ANY, _("Describir escena de &OBS") + frame._accel("describir_escena"))
-    mi_ia = m.Append(wx.ID_ANY, _("Preguntar a la &IA sobre la imagen…") + frame._accel("preguntar_ia"))
-    mi_rapida = m.Append(wx.ID_ANY, _("Consul&ta rápida a la IA") + frame._accel("consulta_rapida_ia"))
-    mi_avisos = m.Append(
-        wx.ID_ANY,
-        _("A&visos recientes…") + frame._accel("abrir_avisos_recientes"))
-    mb.Append(m, _("&Ver"))
+    mb.Append(m, _("Na&vegar"))
     frame.Bind(wx.EVT_MENU, lambda e: frame._navegar_region(+1), mi_sig)
     frame.Bind(wx.EVT_MENU, lambda e: frame._navegar_region(-1), mi_ant)
     frame.Bind(wx.EVT_MENU, lambda e: frame._ir_region(REG_CONEXION), mi_conx)
@@ -343,12 +345,6 @@ def _construir_menu_ver(frame, mb):
     frame.Bind(wx.EVT_MENU, lambda e: frame._ir_pestana(PAG_CHAT), mi_chat)
     frame.Bind(wx.EVT_MENU, lambda e: frame._ir_pestana(PAG_COMENTARIOS), mi_com)
     frame.Bind(wx.EVT_MENU, lambda e: frame._ir_region(REG_REPRODUCTOR), mi_rep)
-    frame._bind_menu(mi_estado, frame._anunciar_estado)
-    frame._bind_menu(mi_autor, frame._anunciar_autor)
-    frame._bind_menu(mi_escena, frame._describir_escena)
-    frame._bind_menu(mi_ia, _abrir_ia, frame)
-    frame._bind_menu(mi_rapida, _consulta_rapida, frame)
-    frame._bind_menu(mi_avisos, abrir_ventanas.avisos_recientes, frame)
-    # De «Ver», solo tiene sentido con conexión la navegación por paneles;
-    # «Ir a conexión» y «Anunciar estado» quedan siempre disponibles.
-    frame._mi_ver_conexion = [mi_sig, mi_ant, mi_lista, mi_chat, mi_com, mi_rep]
+    # De «Navegar», solo tiene sentido con conexión la navegación por paneles;
+    # «Ir a conexión» queda siempre disponible.
+    frame._mi_navegar_conexion = [mi_sig, mi_ant, mi_lista, mi_chat, mi_com, mi_rep]

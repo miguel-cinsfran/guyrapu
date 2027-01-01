@@ -119,6 +119,7 @@ SUPERFICIES = {
     "guy_en_la_app.py": "principal",
     "gui_menu.py": "menus",
     "gui_menu_musica.py": "menus",
+    "menu_ia.py": "menus",
     "menu_obs.py": "menus",
     "menu_interaccion.py": "menus",
     "interaccion_ventana.py": "mensajes_automaticos",

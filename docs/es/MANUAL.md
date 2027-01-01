@@ -56,7 +56,7 @@ dice y no cierra el panel.
 
 *Avisos recientes* muestra los últimos avisos de Guyrapu desde que se abrió
 la aplicación, con su hora y el más nuevo primero. Se abre desde el menú
-*Ver* o con `Ctrl+Mayús+N`.
+*Herramientas* o con `Ctrl+Mayús+N`.
 
 1. Elige un aviso en la lista para ver su texto completo.
 2. Pulsa *Copiar* o `Ctrl+C` para copiar el texto.
@@ -912,7 +912,7 @@ contextual. Una pestaña vacía dice que no hay entradas de esa plataforma.
 
 ## Estado por voz
 
-*Anunciar estado*, en el menú *Ver*, resume conexión, directo, espectadores,
+*Anunciar estado*, en el menú *Voz*, resume conexión, directo, espectadores,
 mensajes leídos y donaciones con frases cortas y uniformes. Con YouTube y
 TikTok, los espectadores
 son de las dos plataformas. Se elige en *Preferencias*, categoría *Estado (F2)*.
@@ -932,7 +932,7 @@ que se ve en el vídeo y cuántas preguntas esperan. Si no hay nada, lo dice.
 
 ## <a id="ia"></a>Preguntar a la IA
 
-Una inteligencia artificial mira una captura de OBS y describe lo que se ve,
+Una inteligencia artificial mira una captura de OBS y describe lo que ve,
 como una fuente en negro. Necesita OBS abierto y clave de un proveedor.
 
 ### Preparar la consulta
@@ -947,7 +947,7 @@ no es el esperado, avisa y ofrece usarla de todos modos.
 
 ### Consultar
 
-1. Abre *Preguntar a la IA sobre la imagen…*, en el menú *Ver*.
+1. Abre *Preguntar a la IA sobre la imagen…*, en el menú *Inteligencia artificial*.
 2. Con *Agregar captura*, elige una escena, una fuente o el fotograma del
    reproductor, con OBS abierto o cerrado.
 3. Escribe la pregunta en *Mensaje*.

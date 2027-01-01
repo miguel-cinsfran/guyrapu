@@ -18,7 +18,7 @@ import wx
 from guyrapu.downloads import descargas
 from guyrapu.player import reproductor
 from guyrapu.ui import (
-    comando_interaccion, gui, gui_menu, menu_obs, recientes_inicio, riel,
+    comando_interaccion, gui, menu_ia, menu_obs, recientes_inicio, riel,
     tema)
 from guyrapu.ui.guy import textos, vida
 from guyrapu.ui.skin import iconos_riel, iconos_vivos, letra
@@ -269,7 +269,7 @@ class TestRielComandos(RielBase):
                 mock.patch.object(menu_obs, "abrir_obs") as obs, \
                 mock.patch.object(comando_interaccion, "abrir") as interaccion, \
                 mock.patch.object(frame, "_abrir_descargas") as descargas, \
-                mock.patch.object(gui_menu, "_abrir_ia") as ia, \
+                mock.patch.object(menu_ia, "abrir_ia") as ia, \
                 mock.patch.object(frame, "_on_preferencias") as preferencias, \
                 mock.patch.object(menu_de_columna, "abrir") as abrir_menu, \
                 mock.patch.object(buscar_ventana, "abrir") as buscar:

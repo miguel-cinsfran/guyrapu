@@ -47,7 +47,7 @@ says so and does not close the panel.
 ## Recent notifications
 
 *Recent notifications* shows the latest Guyrapu notifications since the app
-was opened, with their time, newest first. Open it from the *View* menu or
+was opened, with their time, newest first. Open it from the *Tools* menu or
 press `Ctrl+Shift+N`.
 
 1. Select a notification in the list to see its full text.
@@ -739,7 +739,7 @@ It has one tab for YouTube and another for TikTok. Each list has a context menu.
 
 ## Spoken status
 
-*Announce status*, in the *View* menu, summarizes the connection, the live stream, the viewers, the messages read and the donations with short and consistent sentences. With YouTube and TikTok, the viewers are from both platforms. It is chosen in *Preferences*, *Status (F2)* category. Twice in a row, it opens *Session status*, with one piece of data per line.
+*Announce status*, in the *Voice* menu, summarizes the connection, the live stream, the viewers, the messages read and the donations with short and consistent sentences. With YouTube and TikTok, the viewers are from both platforms. It is chosen in *Preferences*, *Status (F2)* category. Twice in a row, it opens *Session status*, with one piece of data per line.
 
 In *Preferences*, *What F2 says* is a single list with check boxes.
 
@@ -763,7 +763,7 @@ The key stays in the Windows Credential Manager. If the format is not the expect
 
 ### Asking
 
-1. Open *Ask the AI about the picture…*, in the *View* menu.
+1. Open *Ask the AI about the picture…*, in the *Artificial intelligence* menu.
 2. With *Add screenshot*, choose a scene, a source or the frame of the player, with OBS open or closed.
 3. Type the question in *Message*.
 

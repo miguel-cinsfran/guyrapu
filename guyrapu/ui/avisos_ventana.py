@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Ventana Avisos recientes: los últimos avisos con su hora y su texto completo.
 
-Se abre como cuadro desde el menú Ver y se actualiza sola si llega otro aviso
+Se abre como cuadro desde el menú Herramientas y se actualiza sola si llega otro aviso
 mientras está abierta, sin mover la fila elegida ni el foco.
 """
 

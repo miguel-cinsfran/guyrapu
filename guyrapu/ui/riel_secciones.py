@@ -8,7 +8,7 @@ import wx
 
 from guyrapu.core.idioma import _
 from guyrapu.ui import (
-    abrir_ventanas, comando_interaccion, gui_menu, menu_obs)
+    abrir_ventanas, comando_interaccion, menu_ia, menu_obs)
 
 
 class AccesibleSecciones(wx.Accessible):
@@ -45,5 +45,5 @@ def secciones(frame):
         (_("Descargas"), "download-simple",
          lambda: frame._abrir_descargas()),
         (_("Inteligencia artificial"), "magic-wand",
-         lambda: gui_menu._abrir_ia(frame)),
+         lambda: menu_ia.abrir_ia(frame)),
     )

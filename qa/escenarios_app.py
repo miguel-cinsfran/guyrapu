@@ -267,7 +267,7 @@ def escenario_historial(app: Aplicacion, args, res: Resultado):
 
 
 def escenario_ia(app: Aplicacion, args, res: Resultado):
-    """La ventana Preguntar a la IA, abierta desde el menú Ver.
+    """La ventana Preguntar a la IA, abierta desde el menú Inteligencia artificial.
 
     Solo se abre, se audita y se cierra: no se envía nada, no se pulsa
     Agregar captura ni se toca la casilla. Agregar captura no se abre

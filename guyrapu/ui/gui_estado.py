@@ -6,7 +6,7 @@ Los cuerpos de estas funciones son los antiguos métodos de `VentanaPrincipal`
 movidos sin cambios: `_snapshot_sesion`, `_total_aportes_texto`,
 `_anunciar_estado`, `_anunciar_autor` y `_describir_escena`. En la clase
 quedan delegados de una o dos líneas con el mismo nombre y la misma firma,
-porque los usan el menú Ver, los atajos y las pruebas.
+porque los usan los menús, los atajos y las pruebas.
 
 `_anunciar_descripcion_escena` queda en la clase: son dos líneas que solo
 bajan una bandera y anuncian.

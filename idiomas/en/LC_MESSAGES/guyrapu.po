@@ -14933,10 +14933,6 @@ msgstr ""
 msgid "{app} {version}"
 msgstr "{app} {version}"
 
-#: guyrapu/ui/gui.py
-msgid "&Reanudar lectura"
-msgstr "&Resume reading"
-
 #: guyrapu/ui/gui.py guyrapu/ui/gui_menu.py
 msgid "&Pausar lectura"
 msgstr "&Pause reading"
@@ -16093,19 +16089,7 @@ msgstr "Go to the &player"
 
 #: guyrapu/ui/gui_menu.py
 msgid "Anunciar &estado"
-msgstr "Announce &status"
-
-#: guyrapu/ui/gui_menu.py
-msgid "Anunciar a&utor del último mensaje"
-msgstr "Announce last message a&uthor"
-
-#: guyrapu/ui/gui_menu.py
-msgid "Mensajes recientes &del chat"
-msgstr "&Recent chat messages"
-
-#: guyrapu/ui/gui_menu.py
-msgid "Describir escena de &OBS"
-msgstr "Describe the &OBS scene"
+msgstr "&Announce status"
 
 #: guyrapu/ui/gui_menu.py
 msgid "Preguntar a la &IA sobre la imagen…"
@@ -16114,10 +16098,6 @@ msgstr "Ask &AI about the picture…"
 #: guyrapu/ui/gui_menu.py
 msgid "Consul&ta rápida a la IA"
 msgstr "&Quick AI question"
-
-#: guyrapu/ui/gui_menu.py
-msgid "&Ver"
-msgstr "&View"
 
 #: guyrapu/ui/busqueda_comandos.py guyrapu/ui/gui_menu_musica.py
 msgid "&Elegir música…"
@@ -23684,4 +23664,28 @@ msgstr "C&lip duration:"
 #: guyrapu/ui/preferencias_transmision.py
 msgid "Duración de los clips"
 msgstr "Clip duration"
+
+#: guyrapu/ui/gui.py
+msgid "Rea&nudar lectura"
+msgstr "Resume readi&ng"
+
+#: guyrapu/ui/gui_menu.py
+msgid "Na&vegar"
+msgstr "Na&vigate"
+
+#: guyrapu/ui/gui_menu.py
+msgid "Anunciar autor del último &mensaje"
+msgstr "Announce last message auth&or"
+
+#: guyrapu/ui/gui_menu.py
+msgid "Mensajes recientes del &chat"
+msgstr "Recent &chat messages"
+
+#: guyrapu/ui/menu_ia.py
+msgid "Inteligencia arti&ficial"
+msgstr "Artificial intelli&gence"
+
+#: guyrapu/ui/menu_obs.py
+msgid "Descri&bir escena de OBS"
+msgstr "Descri&be the OBS scene"
 
