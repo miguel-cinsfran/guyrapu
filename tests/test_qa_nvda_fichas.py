@@ -272,6 +272,30 @@ class TestSacar(unittest.TestCase):
         self.assertFalse(salida.exists())
 
 
+class _BancoDePreguntas:
+    """Muestra la segunda pregunta recién después de cerrar la primera."""
+
+    def __init__(self, apariciones):
+        self.apariciones = list(apariciones)
+        self.cerradas = 0
+
+    def ventanas(self):
+        visible = self.apariciones.pop(0) if self.apariciones else False
+        return [{"titulo": "Antes de transmitir", "visible": visible}]
+
+    def pedir(self, orden, **_datos):
+        self.cerradas += orden == "cerrar_ventana"
+
+
+class TestCerrarVentana(unittest.TestCase):
+
+    def test_cierra_la_pregunta_que_aparece_despues_con_el_mismo_titulo(self):
+        banco = _BancoDePreguntas([True, False, True, True, False, False])
+        with mock.patch.object(fichas.time, "sleep"):
+            fichas._cerrar_ventana(banco, "Antes de transmitir")
+        self.assertEqual(banco.cerradas, 2)
+
+
 class TestFichaDeDialogo(unittest.TestCase):
 
     def setUp(self):
