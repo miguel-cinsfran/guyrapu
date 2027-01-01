@@ -196,13 +196,29 @@ def medir_doble(w) -> None:
         lienzo.fallo(w, "el contador decimal", exc)
 
 
+def _ancho_de_flechas(w) -> int:
+    """El ancho de la ventana de las flechas.
+
+    Un wx.SpinCtrl son dos ventanas, el campo y las flechas, y su
+    GetClientSize suma las dos.
+    """
+    rect = wintypes.RECT()
+    user32 = _user32()
+    user32.GetClientRect.argtypes = [
+        wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user32.GetClientRect.restype = wintypes.BOOL
+    if not user32.GetClientRect(w.GetHandle(), ctypes.byref(rect)):
+        raise OSError("GetClientRect de las flechas devolvió falso")
+    return rect.right
+
+
 def _pintar_flechas(w, dc, gc, tamano) -> None:
     gc.SetPen(wx.TRANSPARENT_PEN)
     gc.SetBrush(wx.Brush(_T.field))
     gc.DrawRectangle(0, 0, tamano.x, tamano.y)
     flecha = w.FromDIP(12)
     color = _T.text if w.IsEnabled() else _T.off
-    x = (tamano.x - flecha) // 2
+    x = (_ancho_de_flechas(w) - flecha) // 2
     lienzo.flecha(gc, x, tamano.y // 4 - flecha // 2, flecha, color,
                   arriba=True)
     lienzo.flecha(gc, x, tamano.y * 3 // 4 - flecha // 2, flecha, color)

@@ -12,7 +12,9 @@ from guyrapu.ui.accesibilidad import ContadorAccesible, DecimalAccesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.preferencias_comun import fila_label
 from guyrapu.ui.tema import _T
-from tests.test_skin_campos import _hay_color, _imagen_marco, _marco
+from tests.test_skin_campos import (
+    _descendientes, _hay_color, _imagen_marco, _marco, _ventana_rect,
+    captura_ventana)
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 
@@ -55,6 +57,27 @@ class TestContadoresComoLosDemasCampos(unittest.TestCase):
         for control in (self.contador, self.decimal):
             with self.subTest(control=control.GetName()):
                 self.assertEqual(rect_visible(control).height, alto)
+
+    def test_las_dos_flechas_se_ven(self):
+        captura_ventana.pintar_completo(
+            self.dialogo, (self.dialogo, *_descendientes(self.dialogo)))
+        ancho, alto, rgb = captura_ventana._dibujar_ventana_a_rgb(self.dialogo)
+        imagen = wx.Image(ancho, alto, bytes(rgb))
+        origen = _ventana_rect(self.dialogo.GetHandle())
+        botones = {"contador": self.contador}
+        botones["decimal"] = next(
+            hijo for hijo in self.decimal.GetChildren()
+            if isinstance(hijo, wx.SpinButton))
+        for nombre, boton in botones.items():
+            rect = _ventana_rect(boton.GetHandle())
+            mitad = (rect.bottom - rect.top) // 2
+            for lado, arriba in (("arriba", 0), ("abajo", mitad)):
+                with self.subTest(control=nombre, flecha=lado):
+                    self.assertTrue(_hay_color(
+                        imagen, wx.Rect(rect.left - origen.left,
+                                        rect.top - origen.top + arriba,
+                                        rect.right - rect.left, mitad),
+                        _T.text, tolerancia=60))
 
 
 if __name__ == "__main__":
