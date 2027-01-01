@@ -100,7 +100,8 @@ class TestVentanas(unittest.TestCase):
              "principal", "principal_youtube", "principal_dos_redes",
              "principal_comentarios_sin_clave", "principal_comentarios",
              "principal_comentarios_cerrados", "principal_informacion",
-             "chat_buscar", "chat_participacion", "directo_sin_finalizar"])
+             "chat_buscar", "chat_participacion", "directo_sin_finalizar",
+             "cortina_captura"])
         for entrada in ventanas_app.VENTANAS:
             campos = {"nombre", "titulo", "primero"}
             for clave in ("menu", "pagina", "paginas", "acciones", "ajustes",
@@ -116,7 +117,7 @@ class TestVentanas(unittest.TestCase):
             if "menu" in entrada:
                 self.assertTrue(entrada["menu"])
         self.assertEqual(
-            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 62)
+            len({entrada["nombre"] for entrada in ventanas_app.VENTANAS}), 63)
         self.assertEqual(ventanas_app.VENTANAS[0]["titulo"], "Preferencias")
         self.assertEqual(ventanas_app.VENTANAS[0]["primero"], "General")
         self.assertEqual(ventanas_app.VENTANAS[1]["titulo"], "Interacción")

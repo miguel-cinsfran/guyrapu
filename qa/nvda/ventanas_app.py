@@ -15,9 +15,10 @@ from guyrapu.core.idioma import _
 from guyrapu.downloads.opciones_formato import (
     FORMATOS, etiquetas_de_calidad)
 from qa.nvda import (
-    dobles_aplicaciones_ia, dobles_cierre, dobles_voces, ventanas_avisos,
-    ventanas_ia, ventanas_panel_obs, ventanas_principal)
+    dobles_aplicaciones_ia, dobles_cierre, dobles_cortina, dobles_voces,
+    ventanas_avisos, ventanas_ia, ventanas_panel_obs, ventanas_principal)
 from qa.nvda.ventanas_cierre import VENTANAS as VENTANAS_CIERRE
+from qa.nvda.ventanas_cortina import VENTANAS as VENTANAS_CORTINA
 from qa.nvda.ventanas_esperas import (PAGINAS as PAGINAS_PREFERENCIAS,
                                       VENTANAS as VENTANAS_ESPERA)
 from qa.nvda.ventanas_principal import VENTANAS as VENTANAS_PRINCIPAL
@@ -25,6 +26,7 @@ from guyrapu.ui.busqueda_lista import buscar_prefijo
 
 ventanas_principal.ESTADOS.update(dobles_aplicaciones_ia.ESTADOS)
 ventanas_principal.ESTADOS.update(dobles_cierre.ESTADOS)
+ventanas_principal.ESTADOS.update(dobles_cortina.ESTADOS)
 ventanas_principal.ESTADOS.update(dobles_voces.ESTADOS)
 ventanas_principal.ESTADOS.update(ventanas_avisos.ESTADOS)
 
@@ -382,4 +384,5 @@ VENTANAS = (
     *VENTANAS_ESPERA,
     *VENTANAS_PRINCIPAL,
     *VENTANAS_CIERRE,
+    *VENTANAS_CORTINA,
 )

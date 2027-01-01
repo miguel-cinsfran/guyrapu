@@ -145,15 +145,17 @@ def _ventana_visible(banco, titulo):
 
 
 def _cerrar_ventana(banco, titulo):
-    if not _ventana_visible(banco, titulo):
-        return
-    try:
-        banco.pedir("cerrar_ventana", ventana=titulo, tiempo=10.0)
-    except Exception:
-        return
     limite = time.monotonic() + 5.0
     while time.monotonic() < limite:
         if not _ventana_visible(banco, titulo):
+            # Cerrar una pregunta puede abrir la siguiente con el mismo título.
+            time.sleep(0.2)
+            if not _ventana_visible(banco, titulo):
+                return
+            continue
+        try:
+            banco.pedir("cerrar_ventana", ventana=titulo, tiempo=10.0)
+        except Exception:
             return
         time.sleep(0.05)
 

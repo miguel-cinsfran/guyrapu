@@ -206,7 +206,8 @@ SIN_ESCENARIO: dict[str, str] = {
         "no abre ventana propia."),
     "cortina_captura.py": (
         "ofrece cambiar el método de captura antes de transmitir; el cuadro "
-        "lo cubren las pruebas con wx y no abre una ventana propia."),
+        "lo cubren las pruebas con wx y el carril de NVDA, y no abre una "
+        "ventana propia."),
     "abrir_ventanas.py": (
         "comandos del menú que solo abren una ventana; la escena es la de "
         "cada una."),
