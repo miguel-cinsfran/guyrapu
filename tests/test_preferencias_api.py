@@ -151,11 +151,11 @@ class TestDisenoDeLosCampos(unittest.TestCase):
             with self.subTest(campo=campo.GetName()):
                 rect = rect_visible(campo)
                 self.assertEqual(
-                    rect.x, formulario.MARGEN + filas_ajuste.MARGEN
+                    rect.x, formulario.BORDE_LISTBOOK + filas_ajuste.MARGEN
                     + filas_ajuste.ANCHO_ROTULO + filas_ajuste.MARGEN)
                 self.assertEqual(
                     ancho - (rect.x + rect.width),
-                    formulario.MARGEN + filas_ajuste.MARGEN + barra)
+                    formulario.BORDE_LISTBOOK + filas_ajuste.MARGEN + barra)
 
     def test_la_clave_esta_a_cuatro_pixeles_de_su_rotulo(self):
         dialogo = self._dialogo()

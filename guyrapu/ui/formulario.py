@@ -72,17 +72,23 @@ def armar_pagina(panel, contenido):
 
 
 def agregar_fila(sizer, rotulo, control, *, expandir=True, numerico=False,
-                 dentro=False):
+                 dentro=False, apilada=False):
     """Agrega el rótulo y su control, ya creados en ese orden, con el ritmo común."""
     from guyrapu.ui import filas_ajuste
     panel = filas_ajuste.panel_de(control)
     if panel is not None and filas_ajuste.activa(panel):
         if filas_ajuste.agregar_fila(
                 sizer, rotulo, control, expandir=expandir,
-                numerico=numerico, dentro=dentro):
+                numerico=numerico, dentro=dentro, apilada=apilada):
             return
         filas_ajuste.marcar_ajena(panel, sizer)
     alto = CONTROL_A_ETIQUETA if sizer.GetChildren() else 0
+    if apilada:
+        if rotulo is not None:
+            sizer.Add(rotulo, 0, wx.TOP, alto)
+            alto = ETIQUETA_A_CONTROL
+        sizer.Add(control, 0, (wx.EXPAND if expandir else 0) | wx.TOP, alto)
+        return
     if rotulo is not None:
         sizer.Add(rotulo, 0, wx.TOP, alto)
     if numerico:

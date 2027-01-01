@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import wx
 
-from guyrapu.ui import filas_ajuste_aire, tema
+from guyrapu.ui import filas_ajuste_aire, formulario, tema
 from guyrapu.ui.skin import lienzo
 from guyrapu.ui.tema import _T
 
@@ -136,15 +136,70 @@ def _envolver_en_superficie(fila_sizer, linea, controles, d):
     return arriba, fila_sizer.AddSpacer(d(MARGEN_FILA))
 
 
-def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
-               dentro=True, ancho_rotulo=ANCHO_ROTULO, al_mostrar=None):
-    d = panel.FromDIP
+def _control_ventanas(control):
     if isinstance(control, wx.Sizer):
-        controles = ventanas_de_sizer(control)
-        if not controles:
-            return None
+        return ventanas_de_sizer(control) or None
+    return (control,)
+
+
+def _enlazar_fila(fila, controles, al_mostrar):
+    for ventana in controles:
+        ventana.Bind(
+            wx.EVT_SHOW, lambda evento, f=fila: al_mostrar(f, evento))
+
+
+def _crear_fila_apilada(panel, rotulo, control, controles, dentro,
+                        al_mostrar):
+    d = panel.FromDIP
+    en_superficie = dentro or not _es_boton(control, controles, rotulo)
+    fila_sizer = wx.BoxSizer(wx.VERTICAL)
+    columna = wx.BoxSizer(wx.VERTICAL)
+    ventanas = list(controles)
+    if rotulo is not None:
+        if en_superficie:
+            _fondo_fila(rotulo)
+        columna.Add(rotulo, 0, wx.EXPAND)
+        ventanas.insert(0, rotulo)
+    _preparar_desplegables(control)
+    if en_superficie:
+        for ventana in controles:
+            _fondo_fila(ventana)
+    if rotulo is not None:
+        columna.Add(control, 1, wx.EXPAND | wx.TOP,
+                    d(formulario.ETIQUETA_A_CONTROL))
     else:
-        controles = (control,)
+        columna.Add(control, 1, wx.EXPAND)
+    if en_superficie:
+        marco = wx.BoxSizer(wx.HORIZONTAL)
+        marco.AddSpacer(d(MARGEN))
+        marco.Add(columna, 1, wx.EXPAND)
+        marco.AddSpacer(d(MARGEN))
+        sep_arriba = fila_sizer.AddSpacer(d(MARGEN_FILA))
+        fila_sizer.Add(marco, 0, wx.EXPAND)
+        sep_abajo = fila_sizer.AddSpacer(d(MARGEN_FILA))
+    else:
+        sep_arriba = sep_abajo = None
+        fila_sizer.Add(columna, 0, wx.EXPAND)
+    fila = SimpleNamespace(
+        control=control, kind="campo", windows=tuple(ventanas),
+        control_windows=controles, row_sizer=fila_sizer, sizer=None,
+        grupo=None, visible=True, dentro=en_superficie,
+        sep_arriba=sep_arriba, sep_abajo=sep_abajo,
+        aire=(MARGEN_FILA, MARGEN_FILA))
+    _enlazar_fila(fila, controles, al_mostrar)
+    return fila
+
+
+def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
+               dentro=True, ancho_rotulo=ANCHO_ROTULO, al_mostrar=None,
+               apilada=False):
+    d = panel.FromDIP
+    controles = _control_ventanas(control)
+    if not controles:
+        return None
+    if apilada and not casilla:
+        return _crear_fila_apilada(
+            panel, rotulo, control, controles, dentro, al_mostrar)
     es_boton = _es_boton(control, controles, rotulo)
     en_superficie = dentro or not es_boton
     fila_sizer = wx.BoxSizer(wx.VERTICAL)
@@ -182,9 +237,7 @@ def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
         grupo=None, visible=True, dentro=en_superficie,
         sep_arriba=sep_arriba, sep_abajo=sep_abajo,
         aire=(MARGEN_FILA, MARGEN_FILA))
-    for ventana in controles:
-        ventana.Bind(
-            wx.EVT_SHOW, lambda evento, f=fila: al_mostrar(f, evento))
+    _enlazar_fila(fila, controles, al_mostrar)
     return fila
 
 

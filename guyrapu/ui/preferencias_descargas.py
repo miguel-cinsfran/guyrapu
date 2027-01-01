@@ -61,7 +61,8 @@ class PaginaDescargasPreferencias:
         if hasattr(self.dir_descargas, "GetTextCtrl"):
             nombre_accesible(self.dir_descargas.GetTextCtrl(),
                               _("Carpeta de descargas"))
-        formulario.agregar_fila(vs, rotulo, self.dir_descargas)
+        formulario.agregar_fila(vs, rotulo, self.dir_descargas,
+                                apilada=True)
 
     def _descargas_nombre(self, p, vs):
         rotulo = fila_label(p, _("Nombre de los &archivos:"))

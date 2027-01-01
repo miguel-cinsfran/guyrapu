@@ -16,7 +16,7 @@ from unittest import mock
 import wx
 
 from guyrapu.core import config as cfg
-from guyrapu.ui import atajos_captura, tema
+from guyrapu.ui import atajos_captura, formulario, tema
 from guyrapu.ui import paleta, preferencias_atajos
 from guyrapu.ui.skin import letra, lienzo
 from guyrapu.ui.tema import _T
@@ -303,6 +303,30 @@ class TestDibujoFilaAtajo(_Base):
         self.assertFalse(_tiene_color(imagen, _T.accent, 10))
         self.assertTrue(_tiene_color(imagen, _T.tonal, 2))
 
+    def test_p6_las_filas_forman_una_sola_tarjeta_con_esquinas_en_los_extremos(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_atajos
+        self._mostrar(dialogo)
+        acciones = next(acciones for _titulo, acciones in cfg.ATAJOS_GRUPOS
+                        if len(acciones) >= 3)
+        primera = pagina._botones_atajo[acciones[0]]
+        media = pagina._botones_atajo[acciones[1]]
+        anterior = pagina._botones_atajo[acciones[-2]]
+        ultima = pagina._botones_atajo[acciones[-1]]
+        self.assertEqual(
+            media.GetPosition().y - (primera.GetPosition().y
+                                     + primera.GetSize().height), 0)
+        self.assertEqual(
+            ultima.GetPosition().y - (anterior.GetPosition().y
+                                      + anterior.GetSize().height), 0)
+        imagen_primera = _capturar(primera)
+        imagen_media = _capturar(media)
+        self.assertTrue(_cerca(_pixel(imagen_primera, 2, 2), _T.bg, 8))
+        self.assertTrue(_cerca(_pixel(imagen_media, 2, 2), _T.field, 8))
+        self.assertTrue(_cerca(
+            _pixel(imagen_media, imagen_media.GetWidth() // 2, 0),
+            _T.edge, 30))
+
     def test_p4_filas_a_dos_de_separacion_con_tope_de_640(self):
         panel, pagina = self._pagina_en_cuadro(1100)
         acciones = next(acciones for _titulo, acciones in cfg.ATAJOS_GRUPOS
@@ -313,14 +337,14 @@ class TestDibujoFilaAtajo(_Base):
         self.assertEqual(
             segunda.GetPosition().y - (primera.GetPosition().y
                                        + primera.GetSize().height),
-            primera.FromDIP(2))
-        disponible = panel.GetClientSize().width - 2 * 16
+            0)
+        disponible = panel.GetClientSize().width - 2 * formulario.MARGEN
         for boton in pagina._botones_atajo.values():
             self.assertAlmostEqual(boton.GetSize().width, disponible,
                                    delta=1)
         panel_angosto, _pagina_angosta = self._pagina_en_cuadro(520)
         boton = _pagina_angosta._botones_atajo[acciones[0]]
-        disponible = panel_angosto.GetClientSize().width - 2 * 16
+        disponible = panel_angosto.GetClientSize().width - 2 * formulario.MARGEN
         self.assertAlmostEqual(boton.GetSize().width, disponible, delta=1)
 
     def test_accion_larga_se_corta_y_la_combinacion_sigue_entera(self):

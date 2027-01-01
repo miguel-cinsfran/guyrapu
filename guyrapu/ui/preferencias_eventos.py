@@ -23,6 +23,7 @@ from guyrapu.ui.lista_acciones import ListaConAcciones
 from guyrapu.ui.pagina_declarada import (
     ControlDeclarado, armar_controles, opciones_de)
 from guyrapu.ui.preferencias_comun import EleccionTexto, nombre_de_etiqueta
+from guyrapu.ui.skin import campos
 from guyrapu.ui.tema import _T, _pintar, _tc
 
 
@@ -39,6 +40,10 @@ _EVENTOS = {
     "batalla": N_("Batal&las:"),
     "comando": N_("Comandos del c&hat:"),
 }
+
+# Traductores: rótulo del aviso que se cambia; {evento} es el nombre del
+# evento elegido en la lista.
+AVISO_EVENTO = N_("A&viso para {evento}:")
 
 # Traductores: fila de la lista de eventos sin eventos que mostrar.
 VACIO = N_(
@@ -148,13 +153,26 @@ class PaginaEventos:
         contenido.Add(self.lista_eventos, 0, wx.EXPAND)
 
     def _crear_aviso(self, p, contenido):
-        rotulo = self._fila_label(p, _("A&viso:"))
+        texto = self._texto_aviso(EVENTOS[0][0])
+        self.lbl_aviso = self._fila_label(p, texto)
         self.cho_aviso = EleccionTexto(
             p, [(valor, _(rotulo)) for valor, rotulo in MODOS_EVENTO],
             name=_("Aviso"))
         _tc(self.cho_aviso)
         self.cho_aviso.Bind(wx.EVT_CHOICE, self._al_cambiar_aviso)
-        self._fila_eleccion(contenido, rotulo, self.cho_aviso)
+        nombre_accesible(self.cho_aviso, nombre_de_etiqueta(texto))
+        self._fila_eleccion(contenido, self.lbl_aviso, self.cho_aviso)
+
+    def _texto_aviso(self, clave):
+        evento = nombre_de_etiqueta(_(_EVENTOS[clave]))
+        return _(AVISO_EVENTO).format(evento=evento)
+
+    def _poner_aviso(self, clave):
+        texto = self._texto_aviso(clave)
+        self.lbl_aviso.SetLabel(texto)
+        nombre_accesible(self.cho_aviso, nombre_de_etiqueta(texto))
+        campos.medir_rotulo(self.lbl_aviso)
+        self.lbl_aviso.GetParent().Layout()
 
     def _refrescar_filas(self):
         filas = [
@@ -163,6 +181,7 @@ class PaginaEventos:
             for clave, _fabrica in EVENTOS]
         self._pieza.fijar(filas)
         self.cho_aviso.SetValue(self._avisos[EVENTOS[0][0]])
+        self._poner_aviso(EVENTOS[0][0])
         formulario.mostrar_todas_las_filas(self.lista_eventos)
         columnas.llenar(self.lista_eventos, (0, 1))
 
@@ -176,6 +195,7 @@ class PaginaEventos:
         if 0 <= indice < len(EVENTOS):
             clave = EVENTOS[indice][0]
             self.cho_aviso.SetValue(self._avisos[clave])
+            self._poner_aviso(clave)
         evento.Skip()
 
     def _al_cambiar_aviso(self, evento):

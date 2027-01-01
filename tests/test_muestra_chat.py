@@ -78,17 +78,31 @@ class TestMuestraChat(unittest.TestCase):
         self.assertTrue(all(isinstance(fila, filas.Fila)
                             for fila in dibujadas))
 
-    def test_p1_dibuja_distinto_con_8_y_24_sin_cambiar_el_alto(self):
+    def test_p1_cada_tamano_cambia_el_alto_y_muestra_los_dos_mensajes(self):
         muestra = self._muestra()
-        alto = muestra.GetMinSize().height
-        muestra.poner(8)
-        ocho = self._imagen(muestra)
-        muestra.poner(24)
-        veinticuatro = self._imagen(muestra)
-        self.assertEqual(muestra.GetMinSize().height, alto)
-        self.assertEqual(ocho.GetSize(), veinticuatro.GetSize())
-        self.assertNotEqual(bytes(ocho.GetData()),
-                            bytes(veinticuatro.GetData()))
+        alturas = []
+        for puntos in (8, 12, 24):
+            with self.subTest(puntos=puntos):
+                muestra.poner(puntos)
+                alturas.append(muestra.GetMinSize().height)
+                dibujadas = []
+                original = filas.pintar
+
+                def anotar(w, dc, gc, tamano, rect, elegida, fila,
+                           indice=None):
+                    dibujadas.append(rect)
+                    return original(w, dc, gc, tamano, rect, elegida, fila,
+                                    indice)
+
+                with mock.patch.object(filas, "pintar", new=anotar):
+                    self._imagen(muestra)
+                self.assertEqual(len(dibujadas), 2)
+                self.assertLessEqual(
+                    dibujadas[-1].y + dibujadas[-1].height,
+                    muestra.GetMinSize().height
+                    - 2 * muestra.FromDIP(muestra_chat.MARGEN))
+        self.assertLess(alturas[0], alturas[1])
+        self.assertLess(alturas[1], alturas[2])
 
     def test_p2_el_contador_cambia_la_muestra_solo_con_texto_valido(self):
         muestra = self._muestra()

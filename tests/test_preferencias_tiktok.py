@@ -144,6 +144,27 @@ class TestEstados(_PaginaTikTok):
                 "&Iniciar sesión", "Ya hay una sesión iniciada"))
         self.assertEqual(pagina.btn_logout.GetLabel(), "Cerrar s&esión")
 
+    def test_p7_el_estado_y_los_botones_comparten_una_fila_de_tarjeta(self):
+        pagina, marco = self._pagina()
+        self.panel.SetSize((760, 600))
+        self.panel.Layout()
+        estado = self.panel._filas_ajuste.filas
+        fila = next(f for f in estado if pagina.lbl_estado in f.windows)
+        self.assertTrue(fila.dentro)
+        self.assertIsNotNone(fila.grupo)
+        self.assertIn(pagina.btn_login, fila.control_windows)
+        self.assertIn(pagina.btn_logout, fila.control_windows)
+        rect_estado = pagina.lbl_estado.GetRect()
+        rect_login = pagina.btn_login.GetRect()
+        rect_logout = pagina.btn_logout.GetRect()
+        self.assertLess(rect_estado.x, rect_login.x)
+        self.assertLess(rect_login.x, rect_logout.x)
+        self.assertEqual(rect_login.y, rect_logout.y)
+        self.assertLess(rect_estado.y,
+                        rect_login.y + rect_login.height)
+        self.assertGreater(rect_estado.y + rect_estado.height,
+                           rect_login.y)
+
     def test_introduccion_estado_y_botones_en_orden(self):
         pagina, _ = self._pagina()
         hijos = list(self.panel.GetChildren())

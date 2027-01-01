@@ -53,13 +53,13 @@ class PaginaTikTok:
 
         self.lbl_estado = wx.StaticText(p, name="EstadoSesionTikTok", label="")
         self.lbl_estado.SetForegroundColour(_T.accent)
-        formulario.agregar_nota(vs, self.lbl_estado)
-        self._botones(p, vs)
+        fila_de_botones = self._botones(p)
+        formulario.agregar_fila(vs, self.lbl_estado, fila_de_botones)
         formulario.armar_pagina(p, vs)
         self._refrescar_estado()
         return p
 
-    def _botones(self, p, vs):
+    def _botones(self, p):
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.btn_login = wx.Button(
             p, label=_("&Iniciar sesión"),
@@ -74,9 +74,9 @@ class PaginaTikTok:
             separacion = (formulario.ENTRE_BOTONES
                           if indice < len(botones) - 1 else 0)
             row.Add(b, 0, wx.RIGHT, separacion)
-        formulario.agregar_fila(vs, None, row, expandir=False)
         self.btn_login.Bind(wx.EVT_BUTTON, self._login)
         self.btn_logout.Bind(wx.EVT_BUTTON, self._logout)
+        return row
 
     def _refrescar_estado(self):
         if tiktok_sesion.hay_sesion():

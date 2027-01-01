@@ -244,6 +244,30 @@ class TestPaginaMCP(unittest.TestCase):
             pagina._on_abrir_registro(None)
         abrir.assert_called_once_with(paths.carpeta_datos() / "mcp.log")
 
+    def test_p4_los_tres_botones_comparten_fila_y_se_reparten_si_no_entran(self):
+        dialogo = self._dialogo()
+        pagina = pagina_por_titulo(dialogo, "Aplicaciones de IA")
+        pagina.SetSize((760, 900))
+        pagina.Layout()
+        wx.SafeYield()
+        botones = [dialogo.pagina_mcp.btn_mcp_accion,
+                   dialogo.pagina_mcp.btn_mcp_copiar,
+                   dialogo.pagina_mcp.btn_mcp_registro]
+        rects = [boton.GetRect() for boton in botones]
+        self.assertEqual([rect.y for rect in rects], [rects[0].y] * 3)
+        self.assertEqual(
+            [rects[i + 1].x - (rects[i].x + rects[i].width)
+             for i in range(2)], [8, 8])
+        self.assertLess(rects[0].x, rects[1].x)
+        self.assertLess(rects[1].x, rects[2].x)
+        pagina.SetSize((400, 900))
+        pagina.Layout()
+        rects = [boton.GetRect() for boton in botones]
+        self.assertEqual(rects[0].y, rects[1].y,
+                         (pagina.GetClientSize(), rects))
+        self.assertGreater(rects[2].y, rects[0].y,
+                           (pagina.GetClientSize(), rects))
+
     def test_p2_el_permiso_apagado_no_deja_hueco_entre_la_casilla_y_la_aplicacion(self):
         self.escribir_config(activo=False, solo_mirar=False)
         dialogo = self._dialogo()

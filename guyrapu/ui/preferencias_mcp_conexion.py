@@ -37,7 +37,7 @@ class ConexionMCP:
         self._presentes = set()
         self._panel = None
 
-    def crear(self, p, vs):
+    def crear(self, p, vs, crear_registro=None):
         self._panel = p
         p.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
         rotulo = fila_label(p, _("&Aplicación de IA:"))
@@ -62,8 +62,12 @@ class ConexionMCP:
             p, label=_("Copiar con&figuración"),
             name=nombre_de_etiqueta(_("Copiar con&figuración")))
         self.btn_mcp_copiar.Bind(wx.EVT_BUTTON, self._on_copiar)
-        botones = fila_botones((self.btn_accion, self.btn_mcp_copiar))
-        formulario.agregar_fila(vs, None, botones, expandir=False)
+        botones = [self.btn_accion, self.btn_mcp_copiar]
+        if crear_registro is not None:
+            botones.append(crear_registro(p))
+        fila = fila_botones(tuple(botones),
+                            borde=formulario.ENTRE_BOTONES)
+        formulario.agregar_bloque(vs, fila)
         self._refrescar()
 
     def _indice_inicial(self):

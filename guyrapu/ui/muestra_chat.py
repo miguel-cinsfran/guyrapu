@@ -17,7 +17,7 @@ import wx
 
 from guyrapu.core import catalogo_ajustes
 from guyrapu.core.idioma import N_, _
-from guyrapu.ui import formulario, tema
+from guyrapu.ui import filas_ajuste, formulario, tema
 from guyrapu.ui.skin import filas, letra, lienzo
 from guyrapu.ui.skin.filas import Fila
 
@@ -74,7 +74,6 @@ class MuestraChat(wx.Panel):
         super().__init__(padre, name="")
         self._puntos = POR_DEFECTO
         self._margen = self.FromDIP(MARGEN)
-        self._alto_fila_24 = _alto_de_fila(self, MAXIMO)
         self._contador = None
         self.SetBackgroundStyle(wx.BG_STYLE_PAINT)
         self.SetFont(_fuente_de_puntos(POR_DEFECTO))
@@ -95,8 +94,8 @@ class MuestraChat(wx.Panel):
         return False
 
     def _fijar_alto(self):
-        self.SetMinSize((
-            -1, 2 * self._margen + 2 * self._alto_fila_24))
+        alto_fila = _alto_de_fila(self, self._puntos)
+        self.SetMinSize((-1, 2 * self._margen + 2 * alto_fila))
         self.Refresh(False)
 
     def poner(self, puntos):
@@ -111,7 +110,12 @@ class MuestraChat(wx.Panel):
             return True
         self._puntos = valor
         self.SetFont(_fuente_de_puntos(valor))
-        self.Refresh(False)
+        self._fijar_alto()
+        panel = self.GetParent()
+        if panel is not None:
+            filas_ajuste.actualizar(panel)
+            if isinstance(panel, wx.ScrolledWindow):
+                panel.FitInside()
         return True
 
     def seguir(self, contador):
@@ -198,15 +202,20 @@ class MuestraChat(wx.Panel):
 
 def colocar(panel, contador):
     """Crea la muestra debajo del contador, en su misma superficie."""
-    muestra = MuestraChat(contador.GetParent())
+    padre = contador.GetParent()
+    rotulo = wx.StaticText(padre, label=_("Vista previa:"))
+    tema._pintar(rotulo, fg=tema._T.dim)
+    muestra = MuestraChat(padre)
     estado = getattr(panel, "_filas_ajuste", None)
     fila = next(f for f in estado.filas if f.control is contador)
     sizer = fila.sizer
     d = panel.FromDIP
+    margen = d(filas_ajuste.MARGEN)
     bloque = wx.BoxSizer(wx.VERTICAL)
     bloque.AddSpacer(d(formulario.ETIQUETA_A_CONTROL_EN_RENGLON))
-    bloque.Add(muestra, 0, wx.EXPAND | wx.LEFT | wx.RIGHT,
-               d(formulario.MARGEN))
+    bloque.Add(rotulo, 0, wx.LEFT | wx.RIGHT, margen)
+    bloque.AddSpacer(d(formulario.ETIQUETA_A_CONTROL))
+    bloque.Add(muestra, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, margen)
     bloque.AddSpacer(d(formulario.CONTROL_A_ETIQUETA))
     indice = next(i for i, item in enumerate(sizer.GetChildren())
                   if item.GetSizer() is fila.row_sizer) + 1

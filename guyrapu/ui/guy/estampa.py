@@ -9,21 +9,30 @@ from datetime import datetime
 
 import wx
 
+from guyrapu.core import diagnostico
 from guyrapu.ui.guy import dibujo, estados, figura, momento, movimiento, vida
+from guyrapu.ui.skin import lienzo
+
+logger = diagnostico.obtener_logger(__name__)
 
 FONDO = "rosa"
 ANCHO_FRANJA = 260
 _FOCO = 0.42
+ANCHO_CUADRO = 160
+ALTO_CUADRO = 224
+RADIO_CUADRO = 8
+AIRE_CUADRO = 24
 
 
 class EstampaGuy(wx.Panel):
     """Panel que pinta a Guy con la hora del día de la PC y no recibe foco."""
 
-    def __init__(self, padre, reloj=None):
+    def __init__(self, padre, reloj=None, radio=0):
         super().__init__(padre, name="")
         self._reloj = reloj or (lambda: datetime.now().time())
         self._dibujo = dibujo.Dibujo()
         self._pose = movimiento.pose(None, 0, estados.SIN_CONEXION)
+        self._radio = radio
         self.SetMinSize((figura.ANCHO, -1))
         self.SetBackgroundStyle(wx.BG_STYLE_PAINT)
         self.Bind(wx.EVT_PAINT, self._al_pintar)
@@ -66,5 +75,23 @@ class EstampaGuy(wx.Panel):
         ancho, alto = self.GetClientSize()
         if ancho <= 0 or alto <= 0:
             return
-        dc = wx.PaintDC(self)
-        dc.DrawBitmap(self.mapa(ancho, alto), 0, 0)
+        try:
+            dc = wx.PaintDC(self)
+            mapa = self.mapa(ancho, alto)
+            if not self._radio:
+                dc.DrawBitmap(mapa, 0, 0)
+                return
+            dc.SetBackground(wx.Brush(lienzo.fondo_de(self)))
+            dc.Clear()
+            gc = wx.GraphicsContext.Create(dc)
+            if gc is None:
+                dc.DrawBitmap(mapa, 0, 0)
+                return
+            ruta = gc.CreatePath()
+            ruta.AddRoundedRectangle(
+                0, 0, ancho, alto, self.FromDIP(self._radio))
+            gc.Clip(ruta)
+            gc.DrawBitmap(mapa, 0, 0, ancho, alto)
+            del gc
+        except Exception as exc:
+            logger.warning("No se pudo dibujar la estampa de Guy: %s", exc)

@@ -16,6 +16,7 @@ from guyrapu.core import categorias_preferencias
 from guyrapu.core import config
 from guyrapu.ui import gui_preferencias
 from guyrapu.ui import preferencias_guy
+from guyrapu.ui.guy import estampa
 from guyrapu.ui.skin import iconos_categorias
 from guyrapu.voice import motores
 from tests.letras_acceso import repetidas_con_lo_de_fuera
@@ -100,6 +101,28 @@ class TestPaginaGuy(unittest.TestCase):
         self.assertEqual(pagina.sp_guy_volumen_ambiente.GetMin(), 0)
         self.assertEqual(pagina.sp_guy_volumen_ambiente.GetMax(), 100)
         self.assertEqual(pagina.sp_guy_volumen_ambiente.GetValue(), 50)
+
+    def test_p1_la_estampa_sigue_a_mostrar_a_guy_y_no_entra_en_el_tab(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_guy
+        self.assertIsInstance(pagina.estampa, estampa.EstampaGuy)
+        self.assertTrue(pagina.estampa.IsShown())
+        self.assertFalse(pagina.estampa.AcceptsFocus())
+        self.assertFalse(pagina.estampa.AcceptsFocusFromKeyboard())
+        self.assertFalse(pagina.estampa.AcceptsFocusRecursively())
+        self.assertEqual(pagina.estampa.GetName(), "")
+        self.assertEqual(
+            pagina.estampa.GetMinSize(),
+            (pagina.estampa.FromDIP(160), pagina.estampa.FromDIP(224)))
+        pagina.chk_guy_mostrar.SetValue(False)
+        _tocar(pagina.chk_guy_mostrar)
+        self.assertFalse(pagina.estampa.IsShown())
+        self.assertTrue(pagina.chk_guy_mostrar.IsShown())
+        pagina.chk_guy_mostrar.SetValue(True)
+        _tocar(pagina.chk_guy_mostrar)
+        self.assertTrue(pagina.estampa.IsShown())
+        otro = self._dialogo({"guy_mostrar": False}).pagina_guy
+        self.assertFalse(otro.estampa.IsShown())
 
     def test_p7_oculta_dependientes_y_conserva_el_foco_en_la_casilla(self):
         dialogo = self._dialogo()

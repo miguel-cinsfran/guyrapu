@@ -65,20 +65,21 @@ class PaginaMCP:
             self._marcar_permiso_para_guardar,
             _("Se marcó el permiso para usar Guyrapu. Elige Guardar para "
               "aplicarlo."))
-        self._conexion.crear(p, vs)
+        self.btn_mcp_registro = None
+        self._conexion.crear(p, vs, self._crear_registro)
         self.cho_mcp_cliente = self._conexion.cho_mcp_cliente
         self.btn_mcp_copiar = self._conexion.btn_mcp_copiar
         self.btn_mcp_accion = self._conexion.btn_accion
         self.lbl_mcp_estado = self._conexion.lbl_estado
+        formulario.armar_pagina(p, vs)
+        return p
 
+    def _crear_registro(self, p):
         self.btn_mcp_registro = wx.Button(
             p, label=_("Abrir &registro de pedidos"),
             name=nombre_de_etiqueta(_("Abrir &registro de pedidos")))
         self.btn_mcp_registro.Bind(wx.EVT_BUTTON, self._on_abrir_registro)
-        formulario.agregar_fila(vs, None, self.btn_mcp_registro,
-                                expandir=False)
-        formulario.armar_pagina(p, vs)
-        return p
+        return self.btn_mcp_registro
 
     def _on_activo(self, event=None):
         aplicar_dependencias(self, "chk_mcp_activo")

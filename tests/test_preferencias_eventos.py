@@ -283,6 +283,22 @@ class TestTamanioDeFabrica(BaseEventos):
             dialogo = self._ventana_final("Eventos del directo")
         self._comprobar_lista_entera(dialogo)
 
+    def test_elegir_otra_fila_cambia_el_rotulo_y_el_nombre_del_aviso(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_eventos
+        panel = self._pagina(dialogo, "Eventos del directo")
+        etiqueta = next(h for h in panel.GetChildren()
+                        if isinstance(h, wx.StaticText)
+                        and h.GetLabel().startswith("A&viso"))
+        self.assertEqual(etiqueta.GetLabel(),
+                         "A&viso para Super Chats y regalos:")
+        self.assertEqual(pagina.cho_aviso.GetName(),
+                         "Aviso para Super Chats y regalos")
+        self._elegir_fila(pagina, 1)
+        self.assertEqual(etiqueta.GetLabel(), "A&viso para Membresías:")
+        self.assertEqual(pagina.cho_aviso.GetName(),
+                         "Aviso para Membresías")
+
     def test_p4_cada_contador_va_en_la_fila_de_su_etiqueta(self):
         dialogo = self._a_fabrica()
         pagina = self._pagina(dialogo, "Eventos del directo")
@@ -339,7 +355,8 @@ class TestTamanioDeFabrica(BaseEventos):
         objeto = dialogo.pagina_eventos
         etiqueta = [h for h in pagina.GetChildren()
                     if isinstance(h, wx.StaticText)
-                    and h.GetLabel() == "A&viso:"][0]
+                    and h.GetLabel() ==
+                    "A&viso para Super Chats y regalos:"][0]
         cuadro = rect_visible(objeto.cho_aviso)
         self.assertLess(etiqueta.GetPosition().x, cuadro.x)
         self.assertLess(etiqueta.GetPosition().y,
@@ -360,7 +377,8 @@ class TestEtiquetasEnElOrden(BaseEventos):
         objeto = dialogo.pagina_eventos
         hijos = list(pagina.GetChildren())
         for control, texto in (
-                (objeto.cho_aviso, "A&viso:"),
+                (objeto.cho_aviso,
+                 "A&viso para Super Chats y regalos:"),
                 (objeto.sp_segundos_entradas,
                  "Agrupar entradas durante (segund&os):"),
                 (objeto.sp_segundos_me_gusta,
@@ -398,7 +416,8 @@ class TestListaDeEventos(BaseEventos):
         dialogo = self._dialogo({"evento_superchat": "ocultar"})
         pagina = dialogo.pagina_eventos
         self.assertEqual(pagina.lista_eventos.GetFirstSelected(), 0)
-        self.assertEqual(pagina.cho_aviso.GetName(), "Aviso")
+        self.assertEqual(pagina.cho_aviso.GetName(),
+                         "Aviso para Super Chats y regalos")
         self.assertEqual(pagina.cho_aviso.GetValue(), "ocultar")
 
     def test_elegir_otra_fila_pone_el_cuadro_en_su_aviso(self):

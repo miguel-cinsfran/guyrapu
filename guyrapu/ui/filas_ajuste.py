@@ -176,11 +176,12 @@ def ultimo_es_superficie(panel, sizer) -> bool:
 
 
 def _nueva(estado, sizer, rotulo, control, *, numerico=False, casilla=False,
-           dentro=True):
+           dentro=True, apilada=False):
     fila = crear_fila(
         estado.panel, rotulo, control, numerico=numerico, casilla=casilla,
         dentro=dentro, ancho_rotulo=estado.ancho_rotulo,
-        al_mostrar=lambda f, evento: _al_mostrar(estado, f, evento))
+        al_mostrar=lambda f, evento: _al_mostrar(estado, f, evento),
+        apilada=apilada)
     if fila is None:
         return None
     estado.filas.append(fila)
@@ -192,7 +193,7 @@ def _nueva(estado, sizer, rotulo, control, *, numerico=False, casilla=False,
 
 
 def agregar_fila(sizer, rotulo, control, expandir=True, numerico=False,
-                 dentro=False) -> bool:
+                 dentro=False, apilada=False) -> bool:
     if isinstance(control, wx.Sizer):
         ventanas = ventanas_de_sizer(control)
         if not ventanas:
@@ -206,7 +207,8 @@ def agregar_fila(sizer, rotulo, control, expandir=True, numerico=False,
     if estado is None:
         return False
     _nueva(estado, sizer, rotulo, control, numerico=numerico,
-           casilla=isinstance(control, wx.CheckBox), dentro=dentro)
+           casilla=isinstance(control, wx.CheckBox), dentro=dentro,
+           apilada=apilada)
     return True
 
 

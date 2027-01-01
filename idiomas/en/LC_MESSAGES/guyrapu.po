@@ -19104,10 +19104,6 @@ msgid "Aviso"
 msgstr "Alert"
 
 #: guyrapu/ui/preferencias_eventos.py
-msgid "A&viso:"
-msgstr "A&lert:"
-
-#: guyrapu/ui/preferencias_eventos.py
 msgid "Agrupación"
 msgstr "Grouping"
 
@@ -23771,4 +23767,15 @@ msgstr "The sign-in was not completed"
 #, python-brace-format
 msgid "Cierra esta pestaña y vuelve a iniciar sesión en Restream desde {app}."
 msgstr "Close this tab and sign in to Restream again from {app}."
+
+#. Traductores: rótulo del aviso que se cambia; {evento} es el nombre del
+#. evento elegido en la lista.
+#: guyrapu/ui/preferencias_eventos.py
+#, python-brace-format
+msgid "A&viso para {evento}:"
+msgstr "A&lert for {evento}:"
+
+#: guyrapu/ui/muestra_chat.py
+msgid "Vista previa:"
+msgstr "Preview:"
 

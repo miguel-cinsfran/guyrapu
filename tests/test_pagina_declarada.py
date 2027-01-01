@@ -167,7 +167,8 @@ SNAPSHOT_ESPERADO = {
     ),
     "Eventos del directo": (
         ("lista", "", "Eventos", 11, True),
-        ("desplegable", "", "Aviso", "Voz principal y sonido", True),
+        ("desplegable", "", "Aviso para Super Chats y regalos",
+         "Voz principal y sonido", True),
         ("casilla", "Agrupar ent&radas", "Agrupar entradas", True, True),
         ("contador", "", "Agrupar entradas durante, en segundos", 10, True),
         ("casilla", "Av&isar al momento la primera entrada",
@@ -424,7 +425,8 @@ class TestPaginaInterfaz(unittest.TestCase):
                          "Mostrar siempre la barra de menús")
         rotulos = [hijo.GetLabel() for hijo in panel.GetChildren()
                    if isinstance(hijo, wx.StaticText)]
-        self.assertEqual(rotulos, ["Tamaño de &letra del chat (8 a 24):"])
+        self.assertEqual(rotulos, ["Tamaño de &letra del chat (8 a 24):",
+                                   "Vista previa:"])
         self.assertEqual(
             OPCIONES_INTERFAZ,
             (("sp_fuente", "ui", "tamanio_fuente_chat"),

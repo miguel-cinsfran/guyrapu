@@ -105,7 +105,7 @@ class PaginaAtajos:
     def _crear_grupos(self, p, vs):
         for titulo, acciones in cfg.ATAJOS_GRUPOS:
             interior = formulario.agregar_seccion(vs, p, _(titulo))
-            for accion in acciones:
+            for indice, accion in enumerate(acciones):
                 etiqueta = etiqueta_de_accion(accion)
                 fija = accion in cfg.ATAJOS_FIJOS
                 valor = self._valores_atajo.get(accion, "")
@@ -121,16 +121,20 @@ class PaginaAtajos:
                              lambda e, a=accion, et=etiqueta: self._capturar_atajo(a, et))
                     btn.Bind(wx.EVT_KILL_FOCUS, self._atajo_perdio_foco)
                 self._botones_atajo[accion] = btn
-                self._colocar_fila_atajo(interior, btn, accion, etiqueta)
+                self._colocar_fila_atajo(
+                    interior, btn, accion, etiqueta,
+                    indice == 0, indice == len(acciones) - 1)
 
-    def _colocar_fila_atajo(self, interior, btn, accion, etiqueta):
+    def _colocar_fila_atajo(self, interior, btn, accion, etiqueta,
+                            primera=False, ultima=False):
         if tema.ALTO_CONTRASTE:
             borde = (formulario.CONTROL_A_ETIQUETA
                      if interior.GetChildren() else 0)
             interior.Add(btn, 0, wx.EXPAND | wx.TOP, borde)
             return
         fila_atajo.poner(
-            btn, lambda a=accion, e=etiqueta: self._partes_atajo(a, e))
+            btn, lambda a=accion, e=etiqueta: self._partes_atajo(a, e),
+            primera=primera, ultima=ultima)
         borde = fila_atajo.SEPARACION if interior.GetChildren() else 0
         interior.Add(btn, 0, wx.EXPAND | wx.TOP, borde)
 

@@ -23,6 +23,9 @@ from guyrapu.core import idioma
 from guyrapu.obs import disenos_chat
 from guyrapu.translation import idiomas as idiomas_traduccion
 from guyrapu.ui.accesibilidad import ContadorAccesible
+from guyrapu.ui import filas_ajuste
+from guyrapu.ui import filas_ajuste_dibujo
+from guyrapu.ui import filas_ajuste_fila
 from guyrapu.ui import formulario
 from guyrapu.ui import paleta
 from guyrapu.ui import tema
@@ -791,6 +794,33 @@ class TestPaginaDescargas(unittest.TestCase):
         pagina.construir(marco)
         return pagina
 
+    def test_p3_la_carpeta_ocupa_el_ancho_de_la_tarjeta_con_el_rotulo_encima(self):
+        dialogo = self._dialogo()
+        pagina = pagina_por_titulo(dialogo, "Descargas")
+        pagina.SetSize((760, 900))
+        pagina.Layout()
+        control = dialogo.pagina_descargas.dir_descargas
+        estado = pagina._filas_ajuste
+        fila = next(f for f in estado.filas if f.control is control)
+        superficie = filas_ajuste_dibujo.rect_superficie(
+            pagina, estado, fila.grupo)
+        margen = pagina.FromDIP(filas_ajuste.MARGEN)
+        self.assertEqual(control.GetSize().width,
+                         superficie.width - 2 * margen)
+        rotulo = next(w for w in fila.windows
+                      if isinstance(w, wx.StaticText))
+        self.assertEqual(control.GetPosition().y
+                         - (rotulo.GetPosition().y
+                            + rotulo.GetSize().height),
+                         pagina.FromDIP(formulario.ETIQUETA_A_CONTROL))
+        otra = next(f for f in estado.filas
+                    if f.control is dialogo.pagina_descargas.cho_descargas_plantilla)
+        self.assertEqual(
+            otra.control_windows[0].GetSize().width,
+            superficie.width - pagina.FromDIP(
+                filas_ajuste_fila.MARGEN * 3
+                + filas_ajuste_fila.ANCHO_ROTULO))
+
     def test_pagina_descargas_tras_musica_con_nueve_controles(self):
         dialogo = self._dialogo()
         textos = [dialogo.nb.GetPageText(i)
@@ -1233,27 +1263,61 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
         self.assertLess(grupo.filas.index(fila_muestra),
                         grupo.filas.index(fila_casilla))
         self.assertEqual(
-            muestra.GetPosition().y - (
-                fila_sp.row_sizer.GetPosition().y
-                + fila_sp.row_sizer.GetSize().height),
-            pagina.FromDIP(8))
-        self.assertEqual(
             fila_casilla.row_sizer.GetPosition().y - (
                 muestra.GetPosition().y + muestra.GetSize().height),
             pagina.FromDIP(12))
         self.assertEqual(
             muestra.GetSize().width,
             fila_casilla.row_sizer.GetSize().width
-            - 2 * pagina.FromDIP(formulario.MARGEN))
+            - 2 * pagina.FromDIP(filas_ajuste.MARGEN))
+
+    def test_p2_la_vista_previa_lleva_rotulo_cambia_de_alto_y_queda_alineada(self):
+        dialogo = self.dialogo
+        pagina = pagina_por_titulo(dialogo, "Interfaz")
+        original = (pagina.GetSize(), dialogo.sp_fuente.GetValue())
+        self.addCleanup(pagina.SetSize, original[0])
+        self.addCleanup(dialogo.sp_fuente.SetValue, original[1])
+        pagina.SetSize((760, 200))
+        dialogo.sp_fuente.SetValue(12)
+        pagina.Layout()
+        muestra = dialogo.pagina_interfaz.muestra
+        rotulo = [h for h in pagina.GetChildren()
+                  if isinstance(h, wx.StaticText)
+                  and h.GetLabel() == "Vista previa:"]
+        self.assertEqual(len(rotulo), 1)
+        self.assertEqual(rotulo[0].GetForegroundColour(), tema._T.dim)
+        self.assertLessEqual(rotulo[0].GetPosition().y
+                             + rotulo[0].GetSize().height,
+                             muestra.GetPosition().y)
+        fila_sp = next(f for f in pagina._filas_ajuste.filas
+                       if f.control is dialogo.sp_fuente)
+        izquierda = (fila_sp.row_sizer.GetPosition().x
+                     + pagina.FromDIP(filas_ajuste.MARGEN))
+        derecha = (fila_sp.row_sizer.GetPosition().x
+                   + fila_sp.row_sizer.GetSize().width
+                   - pagina.FromDIP(filas_ajuste.MARGEN))
+        self.assertEqual(muestra.GetPosition().x, izquierda)
+        self.assertEqual(muestra.GetPosition().x + muestra.GetSize().width,
+                         derecha)
+        alturas = {}
+        virtuales = {}
+        for puntos in (8, 12, 24):
+            dialogo.sp_fuente.SetValue(puntos)
+            pagina.Layout()
+            alturas[puntos] = muestra.GetMinSize().height
+            virtuales[puntos] = pagina.GetVirtualSize().height
+        self.assertLess(alturas[8], alturas[12])
+        self.assertLess(alturas[12], alturas[24])
+        self.assertLess(virtuales[8], virtuales[24])
 
     def test_cambiar_el_contador_cambia_la_muestra_y_el_invalido_no(self):
         dialogo = self.dialogo
         self.addCleanup(dialogo.sp_fuente.SetValue,
                         dialogo.sp_fuente.GetValue())
         muestra = dialogo.pagina_interfaz.muestra
-        alto = muestra.GetMinSize().height
         dialogo.sp_fuente.SetValue(18)
         self.assertEqual(muestra.puntos, 18)
+        alto = muestra.GetMinSize().height
         for texto in ("2", "", "30", "1a"):
             with self.subTest(texto=texto), mock.patch.object(
                     dialogo.sp_fuente, "GetTextValue", return_value=texto):
@@ -1270,7 +1334,7 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
             evento.SetEventObject(dialogo.sp_fuente)
             dialogo.sp_fuente.GetEventHandler().ProcessEvent(evento)
         self.assertEqual(muestra.puntos, 24)
-        self.assertEqual(muestra.GetMinSize().height, alto)
+        self.assertGreater(muestra.GetMinSize().height, alto)
 
     def test_la_muestra_no_entra_en_el_tab_y_los_controles_conservan_su_orden(
             self):
