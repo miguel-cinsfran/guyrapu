@@ -44,6 +44,95 @@ class TestPaginaSonidos(unittest.TestCase):
         self.pagina = PaginaSonidos()
         self.panel = self.pagina.construir(self.libro)
 
+    def test_p1_familia_filtra_la_lista_y_arranca_en_todas(self):
+        from guyrapu.core import eventos_sonido
+        from guyrapu.core.idioma import _
+        pagina = self._pagina_con_sonidos(
+            "[sonidos]\nvolumen = 0.7\ntema = default\n")
+        opciones = [pagina.cho_familia.GetString(i)
+                    for i in range(pagina.cho_familia.GetCount())]
+        self.assertEqual(
+            opciones,
+            [_("Todas")] + [_(nombre)
+                            for _clave, nombre in eventos_sonido.FAMILIAS])
+        self.assertEqual(pagina.cho_familia.GetSelection(), 0)
+        self.assertEqual(pagina.cho_familia.GetName(), "Familia")
+        self.assertEqual(pagina._lista.GetItemCount(), len(EVENTOS))
+        self._elegir_familia(pagina, "Error")
+        esperados = [evento.clave for evento in eventos_sonido.CATALOGO
+                     if evento.familia == "error"]
+        self.assertEqual(pagina._eventos_visibles, esperados)
+        self.assertEqual(pagina._lista.GetItemCount(), len(esperados))
+        self.assertEqual(pagina._lista.GetFirstSelected(), 0)
+        for indice, clave in enumerate(esperados):
+            self.assertEqual(
+                pagina._lista.GetItemText(indice, 0),
+                _(eventos_sonido.NOMBRES[clave]))
+
+    def test_p2_secuencia_de_familias_conserva_marcas_y_guarda(self):
+        pagina = self._pagina_con_sonidos(
+            "[sonidos]\nvolumen = 0.7\ntema = default\nerror =\n")
+        self.assertEqual(pagina._callados, {"error"})
+        self.assertEqual(pagina._inicial, {"error"})
+        self._elegir_familia(pagina, "Completado")
+        indice_listo = pagina._eventos_visibles.index("listo")
+        pagina._lista.CheckItem(indice_listo, False)
+        self._elegir_familia(pagina, "Error")
+        indice_error = pagina._eventos_visibles.index("error")
+        self.assertFalse(pagina._lista.IsItemChecked(indice_error))
+        pagina._lista.CheckItem(indice_error, True)
+        with mock.patch.object(tema_de_sonido._snd, "cargar"), \
+                mock.patch.object(tema_de_sonido.cfg, "cargar_sonidos",
+                                  return_value={"eventos": {}}):
+            self.assertTrue(pagina.guardar())
+        texto = self.ruta.read_text(encoding="utf-8")
+        self.assertIn("listo =", texto)
+        self.assertNotIn("error =", texto)
+        self.assertEqual(pagina._inicial, {"listo"})
+
+    def test_p3_familia_se_dibuja_solo_en_la_primera_fila_de_cada_familia(self):
+        from guyrapu.core import eventos_sonido
+        from guyrapu.core.idioma import _
+        from guyrapu.ui.skin import tablas
+        pagina = self._pagina_con_sonidos(
+            "[sonidos]\nvolumen = 0.7\ntema = default\n")
+        por_evento = {evento.clave: evento.familia
+                      for evento in eventos_sonido.CATALOGO}
+        nombres = dict(eventos_sonido.FAMILIAS)
+
+        def comprobar(visibles):
+            lista = pagina._lista
+            for indice, clave in enumerate(visibles):
+                familia = por_evento[clave]
+                esperado = (
+                    "" if indice and por_evento[visibles[indice - 1]] == familia
+                    else _(nombres[familia]))
+                self.assertEqual(
+                    tablas._texto_de(lista, indice, 1), esperado)
+                self.assertEqual(
+                    lista.GetItemText(indice, 1), _(nombres[familia]))
+
+        comprobar(pagina._eventos_visibles)
+        self._elegir_familia(pagina, "Chat")
+        comprobar(pagina._eventos_visibles)
+
+    def _pagina_con_sonidos(self, contenido):
+        self.ruta.write_text(contenido, encoding="utf-8")
+        libro = wx.Notebook(wx.Frame(None), name="LibroPruebaSonidos")
+        self.addCleanup(libro.GetParent().Destroy)
+        pagina = PaginaSonidos()
+        pagina.construir(libro)
+        return pagina
+
+    def _elegir_familia(self, pagina, nombre):
+        opciones = [pagina.cho_familia.GetString(i)
+                    for i in range(pagina.cho_familia.GetCount())]
+        pagina.cho_familia.SetSelection(opciones.index(nombre))
+        evento = wx.CommandEvent(wx.wxEVT_CHOICE,
+                                 pagina.cho_familia.GetId())
+        evento.SetEventObject(pagina.cho_familia)
+        pagina.cho_familia.GetEventHandler().ProcessEvent(evento)
+
     def _pagina_con_temas(self, temas, actual):
         with mock.patch.object(tema_de_sonido.cfg,
                                "listar_temas_sonido", return_value=temas), \

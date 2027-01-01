@@ -146,6 +146,45 @@ class TestPaginaCamara(unittest.TestCase):
         self.assertEqual(casilla.GetName(), "CamaraAtajosGlobales")
         self.assertFalse(casilla.GetValue())
 
+    def test_p5_encuadre_y_atajos_agrupan_sus_controles(self):
+        from guyrapu.ui import formulario
+        dialogo = self._dialogo({})
+        pagina = pagina_por_titulo(dialogo, "Cámara")
+        titulos = [h.GetLabel() for h in pagina.GetChildren()
+                   if isinstance(h, preferencias_camara.wx.StaticText)
+                   and formulario.es_titulo_de_seccion(h)]
+        self.assertEqual(titulos, ["Encuadre", "Atajos"])
+        estado = pagina._filas_ajuste
+        filas = {f.control: f for f in estado.filas}
+        controles = dialogo.pagina_camara
+        encuadre = filas[controles.chk_avisar_encuadre]
+        self.assertIs(filas[controles.cho_camara_obs].grupo, encuadre.grupo)
+        self.assertIs(filas[controles.chk_invertir_camara].grupo,
+                      encuadre.grupo)
+        self.assertIs(filas[controles.cho_sonido_guia].grupo,
+                      encuadre.grupo)
+        self.assertIs(
+            filas[controles.chk_escena_atajos_globales].grupo,
+            filas[controles.chk_camara_atajos_globales].grupo)
+        self.assertIsNot(encuadre.grupo,
+                         filas[controles.chk_camara_atajos_globales].grupo)
+        orden = encuadre.grupo.filas
+        self.assertEqual(
+            [orden.index(filas[control]) for control in (
+                controles.chk_avisar_encuadre, controles.cho_camara_obs,
+                controles.chk_invertir_camara, controles.cho_sonido_guia)],
+            [0, 1, 2, 3])
+
+    def test_p5_el_orden_de_tab_no_cambia(self):
+        dialogo = self._dialogo({})
+        pagina = pagina_por_titulo(dialogo, "Cámara")
+        enfocables = [hijo.GetName() for hijo in pagina.GetChildren()
+                      if hijo.AcceptsFocusFromKeyboard()]
+        self.assertEqual(enfocables, [
+            "AvisarEncuadre", "Cámara de OBS", "InvertirCamara",
+            "Sonido de la guía", "CamaraAtajosGlobales",
+            "EscenaAtajosGlobales"])
+
     def test_los_atajos_globales_quedan_al_final_de_la_pagina(self):
         dialogo = self._dialogo({})
         pagina = pagina_por_titulo(dialogo, "Cámara")

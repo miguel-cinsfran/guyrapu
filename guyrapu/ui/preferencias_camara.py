@@ -64,11 +64,13 @@ class PaginaCamara:
     def construir(self, parent):
         p = crear_panel(parent, "PagCamara")
         vs = wx.BoxSizer(wx.VERTICAL)
-        self._avisos(p, vs)
-        self._camara(p, vs)
-        self._invertir(p, vs)
-        self._sonido(p, vs)
-        self._atajos_globales(p, vs)
+        encuadre = formulario.agregar_seccion(vs, p, _("Encuadre"))
+        self._avisos(p, encuadre)
+        self._camara(p, encuadre)
+        self._invertir(p, encuadre)
+        self._sonido(p, encuadre)
+        atajos = formulario.agregar_seccion(vs, p, _("Atajos"))
+        self._atajos_globales(p, atajos)
         formulario.armar_pagina(p, vs)
         p.Bind(wx.EVT_SHOW, self._al_mostrar)
         return p

@@ -1194,7 +1194,7 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
         ("Reproductor", "sp_cache_video",
          "&Tamaño máximo de la caché de vídeo, en megabytes:"),
         ("Filtros", "txt_palabras",
-         "&Palabras silenciadas (separadas por comas):"),
+         "&Palabras silenciadas, una por renglón:"),
     )
     TITULOS = tuple(pagina[0] for pagina in PAGINAS) + ("Estado (F2)",)
 
@@ -1378,11 +1378,18 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
                             if isinstance(h, wx.StaticText)
                             and h.GetLabel() == texto][0]
                 rect = rect_visible(control)
-                self.assertGreater(rect.x, etiqueta.GetPosition().x)
-                self.assertEqual(
-                    rect.x - (etiqueta.GetPosition().x
-                              + etiqueta.GetSize().width),
-                    control.FromDIP(16))
+                if titulo == "Filtros":
+                    self.assertEqual(rect.x, etiqueta.GetPosition().x)
+                    self.assertEqual(
+                        rect.y - (etiqueta.GetPosition().y
+                                  + etiqueta.GetSize().height),
+                        control.FromDIP(formulario.ETIQUETA_A_CONTROL))
+                else:
+                    self.assertGreater(rect.x, etiqueta.GetPosition().x)
+                    self.assertEqual(
+                        rect.x - (etiqueta.GetPosition().x
+                                  + etiqueta.GetSize().width),
+                        control.FromDIP(16))
 
     def test_la_etiqueta_de_estado_separa_doce_de_la_nota_y_cuatro_de_la_lista(self):
         titulo = "Estado (F2)"

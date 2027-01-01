@@ -107,9 +107,11 @@ class TestEstados(_PaginaTikTok):
 
     def test_sin_sesion_dice_el_estado_y_el_motivo_de_cerrar(self):
         pagina, _ = self._pagina(hay=False)
-        self.assertEqual(pagina.lbl_estado.GetLabel(), "Estado: sin sesión.")
+        self.assertEqual(pagina.lbl_estado.GetLabel(), "Sin sesión.")
         self.assertEqual(pagina.btn_login.GetLabel(), "&Iniciar sesión")
         self.assertEqual(pagina.btn_login.GetName(), "Iniciar sesión")
+        self.assertTrue(pagina.btn_login.IsShown())
+        self.assertFalse(pagina.btn_logout.IsShown())
         self.assertEqual(
             pagina.btn_logout.GetLabel(),
             redaccion.etiqueta_con_motivo(
@@ -123,7 +125,7 @@ class TestEstados(_PaginaTikTok):
         pagina, _ = self._pagina(hay=True, usuario="cuenta_uno")
         self.assertEqual(
             pagina.lbl_estado.GetLabel(),
-            "Estado: sesión iniciada con la cuenta cuenta_uno.")
+            "Sesión iniciada con la cuenta cuenta_uno.")
         self.assertEqual(
             pagina.btn_login.GetLabel(),
             redaccion.etiqueta_con_motivo(
@@ -131,39 +133,112 @@ class TestEstados(_PaginaTikTok):
         self.assertEqual(
             pagina.btn_login.GetName(),
             "Iniciar sesión (ya hay una sesión iniciada)")
+        self.assertFalse(pagina.btn_login.IsShown())
+        self.assertTrue(pagina.btn_logout.IsShown())
         self.assertEqual(pagina.btn_logout.GetLabel(), "Cerrar s&esión")
         self.assertEqual(pagina.btn_logout.GetName(), "Cerrar sesión")
 
     def test_con_sesion_sin_usuario_solo_dice_sesion_iniciada(self):
         pagina, _ = self._pagina(hay=True, usuario="")
         self.assertEqual(
-            pagina.lbl_estado.GetLabel(), "Estado: sesión iniciada.")
+            pagina.lbl_estado.GetLabel(), "Sesión iniciada.")
         self.assertEqual(
             pagina.btn_login.GetLabel(),
             redaccion.etiqueta_con_motivo(
                 "&Iniciar sesión", "Ya hay una sesión iniciada"))
         self.assertEqual(pagina.btn_logout.GetLabel(), "Cerrar s&esión")
+        self.assertFalse(pagina.btn_login.IsShown())
+        self.assertTrue(pagina.btn_logout.IsShown())
 
-    def test_p7_el_estado_y_los_botones_comparten_una_fila_de_tarjeta(self):
-        pagina, marco = self._pagina()
-        self.panel.SetSize((760, 600))
-        self.panel.Layout()
-        estado = self.panel._filas_ajuste.filas
-        fila = next(f for f in estado if pagina.lbl_estado in f.windows)
-        self.assertTrue(fila.dentro)
-        self.assertIsNotNone(fila.grupo)
-        self.assertIn(pagina.btn_login, fila.control_windows)
-        self.assertIn(pagina.btn_logout, fila.control_windows)
-        rect_estado = pagina.lbl_estado.GetRect()
-        rect_login = pagina.btn_login.GetRect()
-        rect_logout = pagina.btn_logout.GetRect()
-        self.assertLess(rect_estado.x, rect_login.x)
-        self.assertLess(rect_login.x, rect_logout.x)
-        self.assertEqual(rect_login.y, rect_logout.y)
-        self.assertLess(rect_estado.y,
-                        rect_login.y + rect_login.height)
-        self.assertGreater(rect_estado.y + rect_estado.height,
-                           rect_login.y)
+    def test_p7_el_estado_y_el_boton_visible_comparten_una_fila_de_tarjeta(
+            self):
+        for hay, visible, oculto in (
+                (False, "btn_login", "btn_logout"),
+                (True, "btn_logout", "btn_login")):
+            with self.subTest(hay=hay):
+                pagina, marco = self._pagina(hay=hay)
+                self.panel.SetSize((760, 600))
+                self.panel.Layout()
+                estado = self.panel._filas_ajuste.filas
+                fila = next(f for f in estado
+                            if pagina.lbl_estado in f.windows)
+                self.assertTrue(fila.dentro)
+                self.assertIsNotNone(fila.grupo)
+                self.assertIn(pagina.btn_login, fila.control_windows)
+                self.assertIn(pagina.btn_logout, fila.control_windows)
+                boton = getattr(pagina, visible)
+                self.assertTrue(boton.IsShown())
+                self.assertFalse(getattr(pagina, oculto).IsShown())
+                rect_estado = pagina.lbl_estado.GetRect()
+                rect_boton = boton.GetRect()
+                self.assertLess(rect_estado.x, rect_boton.x)
+                self.assertLess(rect_estado.y,
+                                rect_boton.y + rect_boton.height)
+                self.assertGreater(rect_estado.y + rect_estado.height,
+                                   rect_boton.y)
+
+    def test_p7_seccion_cuenta_lleva_el_estado_y_el_boton(self):
+        from guyrapu.ui import formulario
+        pagina, _ = self._pagina()
+        titulos = [h.GetLabel() for h in self.panel.GetChildren()
+                   if isinstance(h, wx.StaticText)
+                   and formulario.es_titulo_de_seccion(h)]
+        self.assertEqual(titulos, ["Cuenta"])
+        fila = next(f for f in self.panel._filas_ajuste.filas
+                    if pagina.lbl_estado in f.windows)
+        self.assertEqual(fila.grupo.filas, [fila])
+
+    def test_p7_el_tab_solo_lleva_el_boton_que_se_ve(self):
+        for hay, visible in ((False, "btn_login"), (True, "btn_logout")):
+            with self.subTest(hay=hay):
+                pagina, _ = self._pagina(hay=hay)
+                mostrados = [h for h in self.panel.GetChildren()
+                             if isinstance(h, wx.Control) and h.IsShown()
+                             and h.AcceptsFocusFromKeyboard()]
+                self.assertEqual(mostrados, [getattr(pagina, visible)])
+
+    def test_p7_cambiar_de_sesion_pasa_el_foco_al_boton_que_queda(self):
+        pagina, marco = self._pagina(hay=False)
+        marco.SetClientSize((600, 400))
+        self.panel.SetSize((600, 400))
+        marco.Show()
+        wx.Yield()
+        pagina.btn_login.SetFocus()
+        wx.Yield()
+        self.sesion.update(hay=True, usuario="cuenta_uno")
+        pagina._refrescar_estado()
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), pagina.btn_logout)
+        self.sesion.update(hay=False, usuario="")
+        pagina._refrescar_estado()
+        wx.Yield()
+        self.assertIs(wx.Window.FindFocus(), pagina.btn_login)
+
+    def test_p8_la_introduccion_va_debajo_del_titulo_y_antes_de_la_tarjeta(
+            self):
+        from guyrapu.voice import motores
+        from tests.ventanas_prueba import (armar_preferencias, destruir,
+                                           pagina_por_titulo)
+        with mock.patch.object(motores, "listar_voces", return_value=[]):
+            dialogo = armar_preferencias({}, "TikTok")
+        self.addCleanup(destruir, dialogo)
+        panel = pagina_por_titulo(dialogo, "TikTok")
+        panel.SetSize((760, 900))
+        panel.Layout()
+        titulo = next(h for h in panel.GetChildren()
+                      if isinstance(h, wx.StaticText)
+                      and getattr(h, "_titulo_pagina", False))
+        intro = panel.FindWindowByName("IntroTikTok")
+        self.assertIsNotNone(intro)
+        seccion = next(h for h in panel.GetChildren()
+                       if isinstance(h, wx.StaticText)
+                       and h.GetLabel() == "Cuenta")
+        self.assertLess(
+            titulo.GetPosition().y + titulo.GetSize().height,
+            intro.GetPosition().y)
+        self.assertLess(
+            intro.GetPosition().y + intro.GetSize().height,
+            seccion.GetPosition().y)
 
     def test_introduccion_estado_y_botones_en_orden(self):
         pagina, _ = self._pagina()
@@ -243,7 +318,7 @@ class TestIniciarSesion(_PaginaTikTok):
             ("Sesión iniciada con la cuenta cuenta_uno.", False))
         self.assertEqual(
             pagina.lbl_estado.GetLabel(),
-            "Estado: sesión iniciada con la cuenta cuenta_uno.")
+            "Sesión iniciada con la cuenta cuenta_uno.")
         self.assertEqual(pagina.btn_logout.GetLabel(), "Cerrar s&esión")
 
     def test_iniciar_sin_cuenta_escribe_el_resultado_sin_usuario(self):
@@ -253,7 +328,7 @@ class TestIniciarSesion(_PaginaTikTok):
         self.assertEqual(
             EsperaFalsa.instancias[0].terminado, ("Sesión iniciada.", False))
         self.assertEqual(
-            pagina.lbl_estado.GetLabel(), "Estado: sesión iniciada.")
+            pagina.lbl_estado.GetLabel(), "Sesión iniciada.")
 
     def test_sin_sesion_al_cerrar_edge_es_un_error(self):
         pagina, _ = self._pagina()
@@ -262,7 +337,7 @@ class TestIniciarSesion(_PaginaTikTok):
         self.assertEqual(
             EsperaFalsa.instancias[0].terminado, (SIN_SESION, True))
         self.assertEqual(
-            pagina.lbl_estado.GetLabel(), "Estado: sin sesión.")
+            pagina.lbl_estado.GetLabel(), "Sin sesión.")
 
     def test_cada_fallo_de_iniciar_dice_que_paso_y_que_hacer(self):
         for motivo in (Motivo.SIN_EDGE, Motivo.PERFIL_EN_USO,
@@ -309,18 +384,17 @@ class TestIniciarSesion(_PaginaTikTok):
         cerrar.assert_not_called()
         anunciar.assert_not_called()
         self.assertEqual(
-            pagina.lbl_estado.GetLabel(), "Estado: sin sesión.")
+            pagina.lbl_estado.GetLabel(), "Sin sesión.")
 
-    def test_al_cerrar_la_espera_el_foco_vuelve_a_iniciar_sesion(self):
+    def test_al_cerrar_la_espera_el_foco_queda_en_cerrar_sesion(self):
         pagina, marco = self._pagina()
         marco.SetClientSize((600, 400))
         self.panel.SetSize((600, 400))
         marco.Show()
         wx.Yield()
-        pagina.btn_logout.SetFocus()
         with self._iniciar(pagina, self._iniciar_con("cuenta_uno")):
             pass
-        self.assertIs(wx.Window.FindFocus(), pagina.btn_login)
+        self.assertIs(wx.Window.FindFocus(), pagina.btn_logout)
 
 
 class TestCerrarSesion(_PaginaTikTok):
@@ -348,7 +422,7 @@ class TestCerrarSesion(_PaginaTikTok):
         avisar.assert_not_called()
         self.assertEqual(
             pagina.lbl_estado.GetLabel(),
-            "Estado: sesión iniciada con la cuenta cuenta_uno.")
+            "Sesión iniciada con la cuenta cuenta_uno.")
 
     def test_con_si_borra_una_vez_actualiza_el_estado_y_avisa(self):
         pagina, _ = self._pagina(hay=True, usuario="cuenta_uno")
@@ -374,7 +448,7 @@ class TestCerrarSesion(_PaginaTikTok):
         avisar.assert_called_once_with("Sesión cerrada.", "desconectado")
         anunciar.assert_not_called()
         self.assertEqual(
-            pagina.lbl_estado.GetLabel(), "Estado: sin sesión.")
+            pagina.lbl_estado.GetLabel(), "Sin sesión.")
         self.assertEqual(
             pagina.btn_logout.GetLabel(),
             redaccion.etiqueta_con_motivo(
@@ -404,9 +478,9 @@ class TestCerrarSesion(_PaginaTikTok):
             tiktok_textos.texto(error), "error", error=True)
         self.assertEqual(
             pagina.lbl_estado.GetLabel(),
-            "Estado: sesión iniciada con la cuenta cuenta_uno.")
+            "Sesión iniciada con la cuenta cuenta_uno.")
 
-    def test_al_cerrar_sesion_el_foco_queda_en_cerrar_sesion(self):
+    def test_al_cerrar_sesion_el_foco_queda_en_iniciar_sesion(self):
         pagina, marco = self._pagina(hay=True, usuario="cuenta_uno")
         marco.SetClientSize((600, 400))
         self.panel.SetSize((600, 400))
@@ -428,7 +502,7 @@ class TestCerrarSesion(_PaginaTikTok):
                     side_effect=lambda f, *a: f(*a)), \
                 mock.patch.object(preferencias_tiktok, "avisar"):
             self._disparar(pagina.btn_logout)
-        self.assertIs(wx.Window.FindFocus(), pagina.btn_logout)
+        self.assertIs(wx.Window.FindFocus(), pagina.btn_login)
 
 
 class TestCierreDuranteLaEspera(_PaginaTikTok):

@@ -19,12 +19,14 @@ from guyrapu.core import diagnostico
 from guyrapu.core import paths
 from guyrapu.core import sonidos_ini
 from guyrapu.core import sonidos_tema
-from guyrapu.core.eventos_sonido import CATALOGO, FAMILIAS, NOMBRES
+from guyrapu.core.eventos_sonido import CATALOGO, EVENTOS, FAMILIAS, NOMBRES
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import columnas, formulario
 from guyrapu.ui.accesibilidad import nombre_accesible
+from guyrapu.ui.desplegable import crear
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
-from guyrapu.ui.preferencias_comun import crear_panel
+from guyrapu.ui.preferencias_comun import crear_panel, fila_label
+from guyrapu.ui.skin import tablas
 from guyrapu.ui.tema import _T, _pintar
 from guyrapu.ui.tema_de_sonido import TemaDeSonido
 from guyrapu.voice import sound_player as _snd
@@ -35,6 +37,9 @@ logger = diagnostico.obtener_logger(__name__)
 VACIO = N_(
     "No hay sonidos. Aquí aparecen los avisos de la app con su familia. "
     "La app los carga al abrir Preferencias.")
+
+
+FAMILIA_DE = {evento.clave: evento.familia for evento in CATALOGO}
 
 
 def _ruta_evento(evento: str, tema: str) -> Path:
@@ -70,6 +75,7 @@ class PaginaSonidos:
         self._btn_oir = None
         self._tema = TemaDeSonido()
         self._inicial = set()
+        self._callados = set()
         self._eventos_visibles = []
 
     @property
@@ -80,6 +86,7 @@ class PaginaSonidos:
         self._panel = crear_panel(libro, "PagSonidos")
         vs = wx.BoxSizer(wx.VERTICAL)
         self._tema.crear(self._panel, vs)
+        self._crear_familia(vs)
         rotulo = wx.StaticText(self._panel, label=_("&Sonidos:"))
         self._crear_lista(vs, rotulo)
         self._btn_oir = wx.Button(
@@ -88,8 +95,25 @@ class PaginaSonidos:
         self._btn_oir.Bind(wx.EVT_BUTTON, self._on_oir)
         formulario.agregar_fila(vs, None, self._btn_oir, expandir=False)
         formulario.armar_pagina(self._panel, vs)
+        self._inicial = sonidos_ini.leer_silenciados(paths.sounds_ini())
+        self._callados = set(self._inicial)
         self._cargar_filas()
         return self._panel
+
+    def _crear_familia(self, vs):
+        rotulo = fila_label(self._panel, _("&Familia:"))
+        opciones = [_("Todas")] + [_(nombre) for _clave, nombre in FAMILIAS]
+        self.cho_familia = crear(self._panel, _("Familia"), opciones, 0)
+        self.cho_familia.Bind(wx.EVT_CHOICE, self._al_elegir_familia)
+        formulario.agregar_fila(vs, rotulo, self.cho_familia)
+
+    def _al_elegir_familia(self, evento):
+        if evento is not None:
+            evento.Skip()
+        self._anotar_cambios()
+        indice = self.cho_familia.GetSelection()
+        familia = None if indice <= 0 else FAMILIAS[indice - 1][0]
+        self._cargar_filas(familia)
 
     def tema_cambiado(self) -> bool:
         """Si el combinado difiere del tema guardado en sounds.ini."""
@@ -107,6 +131,7 @@ class PaginaSonidos:
         # Traductores: columna con la familia de cada sonido.
         self._lista.InsertColumn(1, _("Familia"), width=180)
         self._lista.EnableCheckBoxes(True)
+        tablas.poner_texto(self._lista, self._texto_celda)
         # Traductores: acción del menú contextual de la lista de sonidos.
         etiqueta_oir = _("&Reproducir sonido")
         self._pieza = ListaConAcciones(self._lista, (
@@ -114,29 +139,38 @@ class PaginaSonidos:
         ), _(VACIO))
         formulario.agregar_lista(vs, rotulo, self._lista)
 
-    def _cargar_filas(self):
-        self._inicial = sonidos_ini.leer_silenciados(paths.sounds_ini())
+    def _texto_celda(self, indice, columna):
+        if (columna == 1 and 0 < indice < len(self._eventos_visibles)):
+            actual = FAMILIA_DE[self._eventos_visibles[indice]]
+            anterior = FAMILIA_DE[self._eventos_visibles[indice - 1]]
+            if actual == anterior:
+                return ""
+        return self._lista.GetItemText(indice, columna)
+
+    def _cargar_filas(self, familia=None):
         self._eventos_visibles = []
         nombres_familia = dict(FAMILIAS)
         filas = []
         for evento in CATALOGO:
+            if familia is not None and evento.familia != familia:
+                continue
             filas.append((_(NOMBRES[evento.clave]),
                           _(nombres_familia[evento.familia])))
             self._eventos_visibles.append(evento.clave)
         self._pieza.fijar(filas)
-        for indice, evento in enumerate(CATALOGO):
-            self._lista.CheckItem(indice, evento.clave not in self._inicial)
+        for indice, evento in enumerate(self._eventos_visibles):
+            self._lista.CheckItem(indice, evento not in self._callados)
         columnas.llenar(self._lista, (3, 2))
 
-    def _marcados(self) -> set:
-        """Eventos destildados, o sea callados, según la lista."""
-        callados = set()
+    def _anotar_cambios(self):
+        """Pasa a las claves calladas lo marcado en las filas visibles."""
         for indice, evento in enumerate(self._eventos_visibles):
             if indice >= self._lista.GetItemCount():
                 break
-            if not self._lista.IsItemChecked(indice):
-                callados.add(evento)
-        return callados
+            if self._lista.IsItemChecked(indice):
+                self._callados.discard(evento)
+            else:
+                self._callados.add(evento)
 
     def _on_oir(self, _evento=None):
         indice = self._lista.GetFirstSelected()
@@ -154,7 +188,8 @@ class PaginaSonidos:
         vez. Sin cambios no escribe. Un fallo de escritura se registra y
         devuelve False."""
         tema_cambio = self._tema.cambio()
-        callados = self._marcados()
+        self._anotar_cambios()
+        callados = set(self._callados)
         callados_cambio = callados != self._inicial
         if not tema_cambio and not callados_cambio:
             return True
@@ -165,8 +200,7 @@ class PaginaSonidos:
             # Se guarda después del tema, para que con_silenciados no lo pise
             # al reescribir el archivo entero.
             try:
-                sonidos_ini.guardar_silenciados(
-                    ruta, callados, self._eventos_visibles)
+                sonidos_ini.guardar_silenciados(ruta, callados, EVENTOS)
             except OSError as exc:
                 logger.warning("Sonidos: no se pudo escribir %s: %s",
                                ruta, exc)

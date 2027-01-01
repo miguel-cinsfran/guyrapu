@@ -26,6 +26,24 @@ def poner_tono(w, funcion) -> None:
     setattr(w, "_tono_skin", funcion)
 
 
+def poner_texto(w, funcion) -> None:
+    """Guarda en la tabla la función que da el texto dibujado de una celda."""
+    setattr(w, "_texto_skin", funcion)
+
+
+def _texto_de(w, indice, columna):
+    funcion = getattr(w, "_texto_skin", None)
+    if funcion is None:
+        return w.GetItemText(indice, columna)
+    try:
+        return funcion(indice, columna) or ""
+    except Exception as exc:
+        if not getattr(w, "_texto_fallo", False):
+            logger.warning("No se pudo decidir el texto de una celda: %s", exc)
+            w._texto_fallo = True
+        return w.GetItemText(indice, columna)
+
+
 def _tono_de(w, indice, columna):
     funcion = getattr(w, "_tono_skin", None)
     if funcion is None:
@@ -134,7 +152,7 @@ def _pintar_columnas_tabla(w, dc, rect, tamano, indice, x, corre,
         else:
             ancho_columna = tamano.x
         texto = wx.Control.Ellipsize(
-            w.GetItemText(indice, columna), dc, wx.ELLIPSIZE_END,
+            _texto_de(w, indice, columna), dc, wx.ELLIPSIZE_END,
             max(w.FromDIP(10), ancho_columna - corre - w.FromDIP(16)))
         dc.SetTextForeground(
             _T.red if _tono_de(w, indice, columna) == "error" else color)

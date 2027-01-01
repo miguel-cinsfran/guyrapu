@@ -774,6 +774,53 @@ class TestComportamientos(unittest.TestCase):
         self.assertEqual(tablas._tono_de(tabla, 0, 1), "error")
         self.assertEqual(tablas._tono_de(tabla, 0, 0), "")
 
+    def test_poner_texto_sin_funcion_dibuja_el_texto_de_la_celda(self):
+        tabla = type("Tabla", (), {
+            "GetItemText": lambda self, indice, columna:
+            f"{indice}-{columna}"})()
+        self.assertEqual(tablas._texto_de(tabla, 0, 1), "0-1")
+        tablas.poner_texto(tabla, lambda indice, columna:
+                           "" if columna == 1 else "otro")
+        self.assertEqual(tablas._texto_de(tabla, 0, 1), "")
+        self.assertEqual(tablas._texto_de(tabla, 0, 0), "otro")
+
+    def test_poner_texto_si_lanza_usa_la_celda_y_registra_una_vez(self):
+        def falla(indice, columna):
+            raise RuntimeError("falla el texto")
+
+        tabla = type("Tabla", (), {
+            "GetItemText": lambda self, indice, columna: "celda"})()
+        tablas.poner_texto(tabla, falla)
+        with self.assertLogs(tablas.logger, level="WARNING") as registro:
+            self.assertEqual(tablas._texto_de(tabla, 0, 0), "celda")
+            self.assertEqual(tablas._texto_de(tabla, 1, 1), "celda")
+        self.assertEqual(len(registro.records), 1)
+
+    def test_la_tabla_dibuja_el_texto_que_decide_poner_texto(self):
+        class Tabla:
+            def GetItemText(self, indice, columna):
+                return "completo"
+
+            def GetColumnCount(self):
+                return 1
+
+            def GetColumnWidth(self, columna):
+                return 200
+
+            def FromDIP(self, valor):
+                return valor
+
+        tabla = Tabla()
+        tablas.poner_texto(tabla, lambda indice, columna: "corto")
+        dc = mock.Mock()
+        with mock.patch.object(tablas.wx.Control, "Ellipsize",
+                               side_effect=lambda texto, *_resto: texto):
+            tablas._pintar_columnas_tabla(
+                tabla, dc, wx.Rect(0, 0, 200, 30), wx.Size(200, 30), 0, 0,
+                0, 1, wx.Colour(0, 0, 0))
+        dc.DrawLabel.assert_called_once()
+        self.assertEqual(dc.DrawLabel.call_args.args[0], "corto")
+
     def test_poner_tono_si_lanza_devuelve_vacio_y_registra_una_vez(self):
         def falla(indice, columna):
             raise RuntimeError("falla el tono")

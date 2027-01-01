@@ -21,7 +21,8 @@ from guyrapu.ui import formulario
 from guyrapu.ui.accesibilidad import anunciar_con_sonido, nombre_accesible
 from guyrapu.ui.gui import copiar_al_portapapeles
 from guyrapu.ui.preferencias_comun import (
-    fila_botones, fila_label, lista_con_nombre, nombre_de_etiqueta)
+    fila_label, lista_con_nombre, nombre_de_etiqueta)
+from guyrapu.ui.skin import campos
 from guyrapu.ui.tema import _T, _pintar, _tc
 from guyrapu.voice import sound_player as _snd
 
@@ -40,6 +41,7 @@ class ConexionMCP:
     def crear(self, p, vs, crear_registro=None):
         self._panel = p
         p.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
+        conexion = formulario.agregar_seccion(vs, p, _("Conexión"))
         rotulo = fila_label(p, _("&Aplicación de IA:"))
         self.cho_mcp_cliente = lista_con_nombre(
             p, _("&Aplicación de IA:"),
@@ -48,26 +50,30 @@ class ConexionMCP:
         self._presentes = set(clientes_equipo.presentes())
         self.cho_mcp_cliente.SetSelection(self._indice_inicial())
         self.cho_mcp_cliente.Bind(wx.EVT_CHOICE, self._al_elegir_aplicacion)
-        formulario.agregar_fila(vs, rotulo, self.cho_mcp_cliente)
+        formulario.agregar_fila(conexion, rotulo, self.cho_mcp_cliente)
 
         self.lbl_estado = wx.StaticText(p, name="EstadoAplicacionIA", label="")
         _pintar(self.lbl_estado, fg=_T.text)
-        formulario.agregar_nota(vs, self.lbl_estado)
-
         self.btn_accion = wx.Button(
             p, label=_("Agregar G&uyrapu"),
             name=nombre_de_etiqueta(_("Agregar G&uyrapu")))
         self.btn_accion.Bind(wx.EVT_BUTTON, self._on_accion)
+        formulario.agregar_fila(conexion, self.lbl_estado, self.btn_accion)
+
+        rotulo_copiar = fila_label(p, _(
+            "Para una aplicación que no está en la lista, copia la "
+            "configuración y pégala en ella."))
         self.btn_mcp_copiar = wx.Button(
             p, label=_("Copiar con&figuración"),
             name=nombre_de_etiqueta(_("Copiar con&figuración")))
         self.btn_mcp_copiar.Bind(wx.EVT_BUTTON, self._on_copiar)
-        botones = [self.btn_accion, self.btn_mcp_copiar]
+        formulario.agregar_fila(conexion, rotulo_copiar, self.btn_mcp_copiar)
+
         if crear_registro is not None:
-            botones.append(crear_registro(p))
-        fila = fila_botones(tuple(botones),
-                            borde=formulario.ENTRE_BOTONES)
-        formulario.agregar_bloque(vs, fila)
+            rotulo_registro = fila_label(p, _(
+                "Abre la lista de lo que pidieron las aplicaciones de IA."))
+            formulario.agregar_fila(
+                conexion, rotulo_registro, crear_registro(p))
         self._refrescar()
 
     def _indice_inicial(self):
@@ -103,6 +109,8 @@ class ConexionMCP:
         cliente = self.cliente_elegido()
         codigo, texto = self._leer_estado(cliente)
         self.lbl_estado.SetLabel(texto)
+        campos.medir_rotulo(self.lbl_estado)
+        self._panel.Layout()
         base = nombre_de_etiqueta(_("&Aplicación de IA:"))
         estado = texto[:-1] if texto.endswith(".") else texto
         if estado and not estado.startswith("Guyrapu"):

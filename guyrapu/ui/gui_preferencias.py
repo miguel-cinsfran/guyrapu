@@ -17,7 +17,6 @@ from guyrapu.core import diagnostico
 from guyrapu.core import config as cfg
 from guyrapu.core import config_mcp
 from guyrapu.core import paths
-from guyrapu.core.ini_tipado import separar_por_comas
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import (atajos_captura, ayuda_manual, confirmar, formulario,
                         recordar_lugar)
@@ -289,14 +288,12 @@ class PreferenciasDialog(wx.Dialog):
         if hasattr(self, "pagina_voz"):
             motor_no_disponible = self.pagina_voz.guardar(self._set, c)
         for nombre in ("pagina_transmision", "pagina_camara", "pagina_musica",
-                       "pagina_estado", "pagina_eventos"):
+                       "pagina_estado", "pagina_eventos", "pagina_filtros"):
             pagina = getattr(self, nombre, None)
             if pagina is not None:
                 pagina.guardar(self._set, c)
         if hasattr(self, "pagina_descargas"):
             self.pagina_descargas.guardar()
-
-        self._volcar_controles_manuales(c)
 
         # Los atajos ya vienen validados desde la captura (área + conflicto), así
         # que aquí solo se guardan; no hace falta revalidar por escritura.
@@ -307,15 +304,6 @@ class PreferenciasDialog(wx.Dialog):
         if hasattr(self, "pagina_general"):
             self._pendientes.extend(self.pagina_general.cambios_canal())
         return motor_no_disponible
-
-    def _volcar_controles_manuales(self, c):
-        if hasattr(self, "txt_palabras"):
-            palabras = self.txt_palabras.GetValue().strip()
-            self._set("filtros", "palabras_silenciadas", palabras)
-            c["palabras_silenciadas"] = separar_por_comas(palabras)
-            usuarios = self.txt_usuarios.GetValue().strip()
-            self._set("filtros", "usuarios_silenciados", usuarios)
-            c["usuarios_silenciados"] = separar_por_comas(usuarios)
 
     def _on_guardar(self, event):
         c = self._config

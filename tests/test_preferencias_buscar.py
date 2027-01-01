@@ -529,6 +529,22 @@ class TestRecorridoDelCatalogo(_ConPreferenciasDePrueba):
                     and foco.IsShown() and foco.IsEnabled(), ajuste.rotulo)
         self.assertEqual(visitadas, 110)
 
+    def test_ir_a_familia_de_sonidos_encuentra_el_desplegable(self):
+        dialogo = self.dialogo
+        dialogo.ShowWithoutActivating()
+        dialogo.Layout()
+        wx.Yield()
+        self.addCleanup(dialogo.Hide)
+        entrada = Entrada("Familia", _("Sonidos"),
+                          ("opcion", "sonidos", "familia"))
+        preferencias_ir_a.ir_a(dialogo, entrada)
+        wx.Yield()
+        indice = self._indice_de_categoria(dialogo, "Sonidos")
+        panel = dialogo._libro_perezoso._paneles[indice]
+        control = preferencias_ir_a._control_para(panel, entrada)
+        self.assertIs(control, dialogo.pagina_sonidos.cho_familia)
+        self.assertTrue(self._foco_en(control))
+
     def test_las_opciones_ocultas_avisan_y_no_se_muestran(self):
         dialogo = gui_preferencias.PreferenciasDialog(
             None, {}, perezosa=True)

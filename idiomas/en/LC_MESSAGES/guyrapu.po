@@ -19201,22 +19201,6 @@ msgid "Anunciar &qué plataforma tiene cada mensaje cuando hay varios chats"
 msgstr "Announce &which platform each message has when there are multiple chats"
 
 #: guyrapu/ui/preferencias_filtros.py
-msgid "&Palabras silenciadas (separadas por comas):"
-msgstr "Muted &words (separated by commas):"
-
-#: guyrapu/ui/preferencias_filtros.py
-msgid "Palabras silenciadas"
-msgstr "Muted words"
-
-#: guyrapu/ui/preferencias_filtros.py
-msgid "&Usuarios silenciados (separados por comas):"
-msgstr "&Muted users (separated by commas):"
-
-#: guyrapu/ui/preferencias_filtros.py
-msgid "Usuarios silenciados"
-msgstr "Muted users"
-
-#: guyrapu/ui/preferencias_filtros.py
 msgid ""
 "Estos filtros ocultan y no leen los mensajes que contengan esas palabras o "
 "de esos usuarios. Se aplican a partir del próximo mensaje."
@@ -19874,20 +19858,6 @@ msgid ""
 msgstr ""
 "When signed in, you can write in the chat of TikTok live streams. You sign "
 "in once, in a Microsoft Edge window that only Guyrapu uses."
-
-#. Traductores: {usuario} es la cuenta de TikTok con la sesión.
-#: guyrapu/ui/preferencias_tiktok.py
-#, python-brace-format
-msgid "Estado: sesión iniciada con la cuenta {usuario}."
-msgstr "Status: signed in with the account {usuario}."
-
-#: guyrapu/ui/preferencias_tiktok.py
-msgid "Estado: sesión iniciada."
-msgstr "Status: signed in."
-
-#: guyrapu/ui/preferencias_tiktok.py
-msgid "Estado: sin sesión."
-msgstr "Status: not signed in."
 
 #: guyrapu/ui/sesion_tiktok.py
 msgid "Iniciar sesión en TikTok"
@@ -23890,4 +23860,48 @@ msgstr "Could not save the keys."
 #: guyrapu/ui/preferencias_api.py
 msgid "Claves de Google"
 msgstr "Google keys"
+
+#: guyrapu/ui/preferencias_filtros.py
+msgid "&Palabras silenciadas, una por renglón:"
+msgstr "Muted &words, one per line:"
+
+#: guyrapu/ui/preferencias_filtros.py
+msgid "Palabras silenciadas, una por renglón"
+msgstr "Muted words, one per line"
+
+#: guyrapu/ui/preferencias_filtros.py
+msgid "&Usuarios silenciados, uno por renglón:"
+msgstr "&Muted users, one per line:"
+
+#: guyrapu/ui/preferencias_filtros.py
+msgid "Usuarios silenciados, uno por renglón"
+msgstr "Muted users, one per line"
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Abre la lista de lo que pidieron las aplicaciones de IA."
+msgstr "Open the list of what AI applications requested."
+
+#: guyrapu/ui/preferencias_sonidos.py
+msgid "&Familia:"
+msgstr "&Family:"
+
+#: guyrapu/ui/preferencias_sonidos.py
+msgid "Todas"
+msgstr "All"
+
+#: guyrapu/ui/preferencias_tiktok.py
+msgid "Sin sesión."
+msgstr "Not signed in."
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid ""
+"Para una aplicación que no está en la lista, copia la configuración y "
+"pégala en ella."
+msgstr ""
+"For an application that is not in the list, copy the configuration and "
+"paste it into it."
+
+#: guyrapu/ui/preferencias_camara.py
+msgid "Encuadre"
+msgstr "Framing"
 

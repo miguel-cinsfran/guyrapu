@@ -244,29 +244,59 @@ class TestPaginaMCP(unittest.TestCase):
             pagina._on_abrir_registro(None)
         abrir.assert_called_once_with(paths.carpeta_datos() / "mcp.log")
 
-    def test_p4_los_tres_botones_comparten_fila_y_se_reparten_si_no_entran(self):
+    def _fila_de(self, pagina_panel, control):
+        estado = pagina_panel._filas_ajuste
+        return next(f for f in estado.filas if control in f.control_windows)
+
+    def _rotulo_de(self, pagina_panel, control):
+        fila = self._fila_de(pagina_panel, control)
+        return next(w for w in fila.windows
+                    if isinstance(w, wx.StaticText))
+
+    def test_p6_conexion_agrupa_el_desplegable_el_estado_y_los_botones(self):
+        from guyrapu.ui import formulario
         dialogo = self._dialogo()
-        pagina = pagina_por_titulo(dialogo, "Aplicaciones de IA")
-        pagina.SetSize((760, 900))
-        pagina.Layout()
-        wx.SafeYield()
-        botones = [dialogo.pagina_mcp.btn_mcp_accion,
-                   dialogo.pagina_mcp.btn_mcp_copiar,
-                   dialogo.pagina_mcp.btn_mcp_registro]
-        rects = [boton.GetRect() for boton in botones]
-        self.assertEqual([rect.y for rect in rects], [rects[0].y] * 3)
+        pagina_panel = pagina_por_titulo(dialogo, "Aplicaciones de IA")
+        titulos = [h.GetLabel() for h in pagina_panel.GetChildren()
+                   if isinstance(h, wx.StaticText)
+                   and formulario.es_titulo_de_seccion(h)]
+        self.assertEqual(titulos, ["Conexión"])
+        pagina = dialogo.pagina_mcp
+        fila_accion = self._fila_de(pagina_panel, pagina.btn_mcp_accion)
+        self.assertIs(self._rotulo_de(pagina_panel, pagina.btn_mcp_accion),
+                      pagina.lbl_mcp_estado)
+        for control in (pagina.cho_mcp_cliente, pagina.btn_mcp_accion,
+                        pagina.btn_mcp_copiar, pagina.btn_mcp_registro):
+            with self.subTest(control=control.GetName()):
+                self.assertIs(self._fila_de(pagina_panel, control).grupo,
+                              fila_accion.grupo)
         self.assertEqual(
-            [rects[i + 1].x - (rects[i].x + rects[i].width)
-             for i in range(2)], [8, 8])
-        self.assertLess(rects[0].x, rects[1].x)
-        self.assertLess(rects[1].x, rects[2].x)
-        pagina.SetSize((400, 900))
-        pagina.Layout()
-        rects = [boton.GetRect() for boton in botones]
-        self.assertEqual(rects[0].y, rects[1].y,
-                         (pagina.GetClientSize(), rects))
-        self.assertGreater(rects[2].y, rects[0].y,
-                           (pagina.GetClientSize(), rects))
+            wx.Control.RemoveMnemonics(
+                self._rotulo_de(pagina_panel, pagina.btn_mcp_copiar)
+                .GetLabel()),
+            "Para una aplicación que no está en la lista, copia la "
+            "configuración y pégala en ella.")
+        self.assertEqual(
+            wx.Control.RemoveMnemonics(
+                self._rotulo_de(pagina_panel, pagina.btn_mcp_registro)
+                .GetLabel()),
+            "Abre la lista de lo que pidieron las aplicaciones de IA.")
+
+    def test_p6_el_estado_es_el_rotulo_y_cambia_con_la_aplicacion(self):
+        dialogo = self._dialogo()
+        pagina_panel = pagina_por_titulo(dialogo, "Aplicaciones de IA")
+        pagina = dialogo.pagina_mcp
+        self.assertEqual(pagina.lbl_mcp_estado.GetLabel(),
+                         "No se encontró en este equipo.")
+        pagina.cho_mcp_cliente.SetSelection(len(clientes.CLIENTES) - 1)
+        evento = wx.CommandEvent(wx.wxEVT_CHOICE,
+                                 pagina.cho_mcp_cliente.GetId())
+        pagina.cho_mcp_cliente.GetEventHandler().ProcessEvent(evento)
+        self.assertEqual(
+            pagina.lbl_mcp_estado.GetLabel(),
+            "Copia la configuración y pégala en esa aplicación.")
+        self.assertIs(self._rotulo_de(pagina_panel, pagina.btn_mcp_accion),
+                      pagina.lbl_mcp_estado)
 
     def test_p2_el_permiso_apagado_no_deja_hueco_entre_la_casilla_y_la_aplicacion(self):
         self.escribir_config(activo=False, solo_mirar=False)
@@ -281,16 +311,8 @@ class TestPaginaMCP(unittest.TestCase):
             rect_cho = pagina.cho_mcp_cliente.GetRect()
             return rect_cho.y - (rect_casilla.y + rect_casilla.height)
 
-        def juntas(casilla):
-            filas = {f.control: f for f in panel._filas_ajuste.filas}
-            antes = filas[casilla].row_sizer
-            despues = filas[pagina.cho_mcp_cliente].row_sizer
-            return (despues.GetPosition().y
-                    - antes.GetPosition().y - antes.GetSize().height)
-
         alto_inicial = panel.GetSizer().GetMinSize().height
         apagada = distancia(pagina.chk_mcp_activo)
-        self.assertEqual(juntas(pagina.chk_mcp_activo), 0)
 
         pagina.chk_mcp_activo.SetValue(True)
         pagina._on_activo(None)
@@ -299,7 +321,6 @@ class TestPaginaMCP(unittest.TestCase):
         opciones = (pagina.chk_mcp_solo_mirar, pagina.cho_mcp_avisos,
                     pagina.chk_mcp_fuentes_en_vivo)
         self.assertTrue(all(opcion.IsShown() for opcion in opciones))
-        self.assertEqual(juntas(pagina.chk_mcp_fuentes_en_vivo), 0)
         encendida = distancia(pagina.chk_mcp_fuentes_en_vivo)
         self.assertEqual(apagada, encendida)
 

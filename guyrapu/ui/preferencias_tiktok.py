@@ -18,8 +18,9 @@ from guyrapu.ui import boton_motivo, confirmar, formulario
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.preferencias_comun import (
-    ANCHO_NOTA, crear_panel, nombre_de_etiqueta)
+    ANCHO_NOTA, crear_panel, mostrar_control, nombre_de_etiqueta)
 from guyrapu.ui.sesion_tiktok import SesionTikTok, motivo_iniciar_sesion
+from guyrapu.ui.skin import campos
 from guyrapu.ui.tema import _T, _pintar
 
 logger = diagnostico.obtener_logger(__name__)
@@ -51,10 +52,11 @@ class PaginaTikTok:
         intro.Wrap(ANCHO_NOTA)
         formulario.agregar_bloque(vs, intro)
 
+        cuenta = formulario.agregar_seccion(vs, p, _("Cuenta"))
         self.lbl_estado = wx.StaticText(p, name="EstadoSesionTikTok", label="")
-        _pintar(self.lbl_estado, fg=_T.accent)
+        _pintar(self.lbl_estado, fg=_T.text)
         fila_de_botones = self._botones(p)
-        formulario.agregar_fila(vs, self.lbl_estado, fila_de_botones)
+        formulario.agregar_fila(cuenta, self.lbl_estado, fila_de_botones)
         formulario.armar_pagina(p, vs)
         self._refrescar_estado()
         return p
@@ -83,13 +85,14 @@ class PaginaTikTok:
             if usuario:
                 # Traductores: {usuario} es la cuenta de TikTok con la sesión.
                 texto = _(
-                    "Estado: sesión iniciada con la cuenta {usuario}."
+                    "Sesión iniciada con la cuenta {usuario}."
                 ).format(usuario=usuario)
             else:
-                texto = _("Estado: sesión iniciada.")
+                texto = _("Sesión iniciada.")
         else:
-            texto = _("Estado: sin sesión.")
+            texto = _("Sin sesión.")
         self.lbl_estado.SetLabel(texto)
+        campos.medir_rotulo(self.lbl_estado)
         self._fijar_botones()
 
     def _fijar_botones(self):
@@ -100,6 +103,13 @@ class PaginaTikTok:
         self._poner_boton(
             self.btn_logout, _("Cerrar s&esión"),
             motivo_cerrar_sesion(hay_sesion))
+        visible = self.btn_logout if hay_sesion else self.btn_login
+        oculto = self.btn_login if hay_sesion else self.btn_logout
+        mostrar_control(visible, True, oculto)
+        mostrar_control(oculto, False, visible)
+
+    def _boton_visible(self):
+        return self.btn_logout if tiktok_sesion.hay_sesion() else self.btn_login
 
     @staticmethod
     def _poner_boton(boton, base, motivo):
@@ -108,7 +118,7 @@ class PaginaTikTok:
 
     def _login(self, event):
         if self._sesion.iniciar() and self._sesion.viva():
-            self.btn_login.SetFocus()
+            self._boton_visible().SetFocus()
 
     def _logout(self, event):
         motivo = motivo_cerrar_sesion(tiktok_sesion.hay_sesion())
@@ -142,7 +152,7 @@ class PaginaTikTok:
         if not self._sesion.viva():
             return
         self._refrescar_estado()
-        self.btn_logout.SetFocus()
+        self._boton_visible().SetFocus()
         if error is None:
             avisar(_("Sesión cerrada."), "desconectado")
             return
