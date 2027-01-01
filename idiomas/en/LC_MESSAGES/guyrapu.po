@@ -2477,10 +2477,6 @@ msgstr "Play sound only, without the picture"
 msgid "Mostrar botones del reproductor"
 msgstr "Show player buttons"
 
-#: guyrapu/core/ajustes_categorias/reproductor.py
-msgid "Tamaño máximo de la caché de vídeo, en megabytes"
-msgstr "Maximum video cache size, in megabytes"
-
 #: guyrapu/core/ajustes_categorias/voces.py guyrapu/ui/preferencias_voz.py
 #: guyrapu/ui/voces_acomodo.py
 msgid "Motor de voz"
@@ -19158,14 +19154,6 @@ msgstr "Never"
 msgid "Anunciar &qué plataforma tiene cada mensaje cuando hay varios chats"
 msgstr "Announce &which platform each message has when there are multiple chats"
 
-#: guyrapu/ui/preferencias_filtros.py
-msgid ""
-"Estos filtros ocultan y no leen los mensajes que contengan esas palabras o "
-"de esos usuarios. Se aplican a partir del próximo mensaje."
-msgstr ""
-"These filters hide and skip messages containing those words or from those "
-"users. They apply from the next message."
-
 #: guyrapu/ui/preferencias_general.py
 msgid "El idioma nuevo se aplica al reiniciar la aplicación."
 msgstr "The new language takes effect when the application restarts."
@@ -19748,10 +19736,6 @@ msgstr "Play s&ound only, without the picture"
 #: guyrapu/ui/preferencias_reproductor.py
 msgid "Mostrar &botones del reproductor"
 msgstr "Show player &buttons"
-
-#: guyrapu/ui/preferencias_reproductor.py
-msgid "&Tamaño máximo de la caché de vídeo, en megabytes:"
-msgstr "&Maximum video cache size, in megabytes:"
 
 #. Traductores: fila de la lista de sonidos sin eventos que mostrar.
 #: guyrapu/ui/preferencias_sonidos.py
@@ -23811,14 +23795,6 @@ msgstr "&Muted users, one per line:"
 msgid "Usuarios silenciados, uno por renglón"
 msgstr "Muted users, one per line"
 
-#: guyrapu/ui/preferencias_mcp_conexion.py
-msgid "Abre la lista de lo que pidieron las aplicaciones de IA."
-msgstr "Open the list of what AI applications requested."
-
-#: guyrapu/ui/preferencias_sonidos.py
-msgid "&Familia:"
-msgstr "&Family:"
-
 #: guyrapu/ui/preferencias_sonidos.py
 msgid "Todas"
 msgstr "All"
@@ -23964,4 +23940,32 @@ msgstr "Frequency"
 #, python-format
 msgid "&Tamaño (% del vídeo):"
 msgstr "&Size (% of the video):"
+
+#: guyrapu/core/ajustes_categorias/reproductor.py
+msgid "Caché máxima de vídeo (MB)"
+msgstr "Maximum video cache (MB)"
+
+#: guyrapu/ui/preferencias_mcp_conexion.py
+msgid "Lo que pidieron las aplicaciones de IA."
+msgstr "What the AI applications asked for."
+
+#: guyrapu/ui/preferencias_reproductor.py
+msgid "Caché &máxima de vídeo (MB):"
+msgstr "Maximum &video cache (MB):"
+
+#: guyrapu/ui/preferencias_sonidos.py
+msgid "Mostrar &familia:"
+msgstr "Show &family:"
+
+#: guyrapu/ui/preferencias_filtros.py
+msgid ""
+"Los mensajes con estas palabras o de estos usuarios no se muestran ni se "
+"leen. Se aplica a partir del próximo mensaje."
+msgstr ""
+"Messages with these words or from these users are not shown or read. It "
+"applies from the next message."
+
+#: guyrapu/ui/preferencias_sonidos.py
+msgid "Mostrar familia"
+msgstr "Show family"
 

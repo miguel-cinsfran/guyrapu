@@ -24,7 +24,7 @@ CONTROLES_REPRODUCTOR = (
     ControlDeclarado("chk_botones_rep", "ui", "mostrar_botones_reproductor",
                      N_("Mostrar &botones del reproductor"), "casilla"),
     ControlDeclarado("sp_cache_video", "ui", "cache_video_mb",
-                     N_("&Tamaño máximo de la caché de vídeo, en megabytes:"),
+                     N_("Caché &máxima de vídeo (MB):"),
                      "contador"),
 )
 

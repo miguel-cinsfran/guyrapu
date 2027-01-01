@@ -71,7 +71,7 @@ class ConexionMCP:
 
         if crear_registro is not None:
             rotulo_registro = fila_label(p, _(
-                "Abre la lista de lo que pidieron las aplicaciones de IA."))
+                "Lo que pidieron las aplicaciones de IA."))
             formulario.agregar_fila(
                 conexion, rotulo_registro, crear_registro(p))
         self._refrescar()

@@ -20,6 +20,6 @@ AJUSTES: tuple[ajuste.Ajuste, ...] = (
                   rotulo=N_("Mostrar botones del reproductor"),
                   categoria=categorias_preferencias.REPRODUCTOR),
     ajuste.Ajuste("ui", "cache_video_mb", "cache_video_mb", int, 0, 20000,
-                  rotulo=N_("Tamaño máximo de la caché de vídeo, en megabytes"),
+                  rotulo=N_("Caché máxima de vídeo (MB)"),
                   categoria=categorias_preferencias.REPRODUCTOR),
 )

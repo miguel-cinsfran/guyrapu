@@ -1192,7 +1192,7 @@ class TestRitmoDeLasSeisPaginas(unittest.TestCase):
         ("Conexión", "sp_espera_reconexion",
          "&Espera máxima entre intentos, en segundos:"),
         ("Reproductor", "sp_cache_video",
-         "&Tamaño máximo de la caché de vídeo, en megabytes:"),
+         "Caché &máxima de vídeo (MB):"),
         ("Filtros", "txt_palabras",
          "&Palabras silenciadas, una por renglón:"),
     )

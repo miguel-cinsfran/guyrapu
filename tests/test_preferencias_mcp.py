@@ -280,7 +280,7 @@ class TestPaginaMCP(unittest.TestCase):
             wx.Control.RemoveMnemonics(
                 self._rotulo_de(pagina_panel, pagina.btn_mcp_registro)
                 .GetLabel()),
-            "Abre la lista de lo que pidieron las aplicaciones de IA.")
+            "Lo que pidieron las aplicaciones de IA.")
 
     def test_p6_el_estado_es_el_rotulo_y_cambia_con_la_aplicacion(self):
         dialogo = self._dialogo()

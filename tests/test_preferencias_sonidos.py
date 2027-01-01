@@ -56,7 +56,7 @@ class TestPaginaSonidos(unittest.TestCase):
             [_("Todas")] + [_(nombre)
                             for _clave, nombre in eventos_sonido.FAMILIAS])
         self.assertEqual(pagina.cho_familia.GetSelection(), 0)
-        self.assertEqual(pagina.cho_familia.GetName(), "Familia")
+        self.assertEqual(pagina.cho_familia.GetName(), "Mostrar familia")
         self.assertEqual(pagina._lista.GetItemCount(), len(EVENTOS))
         self._elegir_familia(pagina, "Error")
         esperados = [evento.clave for evento in eventos_sonido.CATALOGO
@@ -90,7 +90,7 @@ class TestPaginaSonidos(unittest.TestCase):
         self.assertNotIn("error =", texto)
         self.assertEqual(pagina._inicial, {"listo"})
 
-    def test_p3_familia_se_dibuja_solo_en_la_primera_fila_de_cada_familia(self):
+    def test_p3_cada_fila_muestra_su_familia_aunque_se_repita(self):
         from guyrapu.core import eventos_sonido
         from guyrapu.core.idioma import _
         from guyrapu.ui.skin import tablas
@@ -103,18 +103,54 @@ class TestPaginaSonidos(unittest.TestCase):
         def comprobar(visibles):
             lista = pagina._lista
             for indice, clave in enumerate(visibles):
-                familia = por_evento[clave]
-                esperado = (
-                    "" if indice and por_evento[visibles[indice - 1]] == familia
-                    else _(nombres[familia]))
+                esperado = _(nombres[por_evento[clave]])
                 self.assertEqual(
                     tablas._texto_de(lista, indice, 1), esperado)
-                self.assertEqual(
-                    lista.GetItemText(indice, 1), _(nombres[familia]))
+                self.assertEqual(lista.GetItemText(indice, 1), esperado)
 
         comprobar(pagina._eventos_visibles)
         self._elegir_familia(pagina, "Chat")
         comprobar(pagina._eventos_visibles)
+
+    def test_p2_el_filtro_y_la_lista_van_en_la_seccion_avisos_y_el_tema_aparte(
+            self):
+        pagina = self._pagina_con_sonidos(
+            "[sonidos]\nvolumen = 0.7\ntema = default\n")
+        panel = pagina._panel
+        panel.SetSize((760, 900))
+        panel.Layout()
+        from guyrapu.core.idioma import _
+        titulos = [h.GetLabel() for h in panel.GetChildren()
+                   if isinstance(h, wx.StaticText)
+                   and formulario.es_titulo_de_seccion(h)]
+        self.assertEqual(titulos, [_("Avisos")])
+        rotulos = [h.GetLabel() for h in panel.GetChildren()
+                   if isinstance(h, wx.StaticText)]
+        self.assertIn(_("Mostrar &familia:"), rotulos)
+        grupos = panel._filas_ajuste.grupos
+
+        def grupo_de(control):
+            for indice, grupo in enumerate(grupos):
+                if any(control in getattr(fila, "control_windows", ())
+                       for fila in grupo.filas):
+                    return indice
+            return None
+
+        en_avisos = grupo_de(pagina.cho_familia)
+        self.assertIsNotNone(en_avisos)
+        self.assertNotEqual(grupo_de(pagina.cho_tema), en_avisos)
+        titulo = next(h for h in panel.GetChildren()
+                      if isinstance(h, wx.StaticText)
+                      and formulario.es_titulo_de_seccion(h))
+        rotulo_familia = next(h for h in panel.GetChildren()
+                              if isinstance(h, wx.StaticText)
+                              and h.GetLabel() == _("Mostrar &familia:"))
+        lista = pagina._lista
+        self.assertLess(rect_visible(titulo).y, rect_visible(rotulo_familia).y)
+        self.assertLess(rect_visible(pagina.cho_familia).y,
+                        rect_visible(lista).y)
+        self.assertLess(rect_visible(lista).y, rect_visible(pagina._btn_oir).y)
+        self.assertLess(rect_visible(pagina.cho_tema).y, rect_visible(titulo).y)
 
     def _pagina_con_sonidos(self, contenido):
         self.ruta.write_text(contenido, encoding="utf-8")
@@ -226,12 +262,18 @@ class TestPaginaSonidos(unittest.TestCase):
             control.FromDIP(16))
 
     def test_la_lista_ocupa_el_alto_libre(self):
-        marco = next(it.GetSizer() for it in self.panel.GetSizer().GetChildren()
-                     if it.GetSizer() is not None)
-        contenido = next(it.GetSizer() for it in marco.GetChildren()
-                         if it.GetSizer() is not None)
-        item = next(it for it in contenido.GetChildren()
-                    if it.GetWindow() is self.pagina._lista)
+        def buscar(sizer):
+            for it in sizer.GetChildren():
+                if it.GetWindow() is self.pagina._lista:
+                    return it
+                if it.GetSizer() is not None:
+                    hallado = buscar(it.GetSizer())
+                    if hallado is not None:
+                        return hallado
+            return None
+
+        item = buscar(self.panel.GetSizer())
+        self.assertIsNotNone(item)
         self.assertEqual(item.GetProportion(), 1)
 
     def test_la_lista_esta_alineada_con_el_combinado_del_tema(self):

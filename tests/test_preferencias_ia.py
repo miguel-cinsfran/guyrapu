@@ -20,7 +20,7 @@ from guyrapu.ai import catalogo
 from guyrapu.ai import opciones_ia
 from guyrapu.ai import protocolos
 from guyrapu.core.idioma import _
-from guyrapu.ui import confirmar, formulario, gui
+from guyrapu.ui import confirmar, filas_ajuste_aire, formulario, gui
 from guyrapu.ui.tema import _T
 from guyrapu.ui import preferencias_ia
 from guyrapu.ui import preferencias_ia_clave
@@ -198,7 +198,7 @@ class TestDisenoIA(unittest.TestCase):
         modelo = pagina.cho_ia_modelo
         actualizar = pagina.btn_ia_actualizar
         fila_modelo = next(f for f in panel._filas_ajuste.filas
-                           if f.control is modelo)
+                           if modelo in f.control_windows)
         fila_actualizar = next(f for f in panel._filas_ajuste.filas
                                if f.control is actualizar)
         self.assertIsNot(fila_modelo, fila_actualizar)
@@ -207,6 +207,66 @@ class TestDisenoIA(unittest.TestCase):
         self.assertEqual(rect_actualizar.x, rect_modelo.x)
         self.assertGreaterEqual(rect_actualizar.y,
                                 rect_modelo.y + rect_modelo.height)
+
+    def test_p4_la_ayuda_del_modelo_va_entre_el_desplegable_y_actualizar(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_ia
+        panel = pagina_por_titulo(dialogo, "Inteligencia artificial")
+        panel.SetSize((760, 900))
+        panel.Layout()
+        modelo = rect_visible(pagina.cho_ia_modelo)
+        actualizar = rect_visible(pagina.btn_ia_actualizar)
+        ayuda = rect_visible(pagina.lbl_ia_aviso)
+        self.assertGreaterEqual(ayuda.y, modelo.y + modelo.height)
+        self.assertLessEqual(ayuda.y + ayuda.height, actualizar.y)
+
+    def test_p4_la_ayuda_va_en_la_fila_del_modelo_y_sin_raya_entre_ambas(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_ia
+        panel = pagina_por_titulo(dialogo, "Inteligencia artificial")
+        filas = panel._filas_ajuste.filas
+        fila_modelo = next(f for f in filas
+                           if pagina.cho_ia_modelo in f.control_windows)
+        fila_ayuda = next(f for f in filas
+                          if pagina.lbl_ia_aviso in f.control_windows)
+        self.assertIs(fila_ayuda, fila_modelo)
+
+    def test_p4_el_hueco_bajo_la_ayuda_es_el_comun_entre_filas(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_ia
+        panel = pagina_por_titulo(dialogo, "Inteligencia artificial")
+        panel.SetSize((760, 900))
+        panel.Layout()
+        wx.Yield()
+        ayuda = rect_visible(pagina.lbl_ia_aviso)
+        actualizar = rect_visible(pagina.btn_ia_actualizar)
+        hueco = actualizar.y - (ayuda.y + ayuda.height)
+        self.assertLessEqual(
+            hueco, panel.FromDIP(2 * filas_ajuste_aire.MARGEN_FILA))
+
+    def test_p4_la_ayuda_va_en_el_color_de_ayuda(self):
+        dialogo = self._dialogo()
+        self.assertEqual(
+            dialogo.pagina_ia.lbl_ia_aviso.GetForegroundColour(), _T.dim)
+
+    def test_p4_sin_texto_la_ayuda_del_modelo_no_ocupa_alto(self):
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_ia
+        panel = pagina_por_titulo(dialogo, "Inteligencia artificial")
+        panel.SetSize((760, 900))
+        panel.Layout()
+        modelo = pagina.cho_ia_modelo
+        actualizar = pagina.btn_ia_actualizar
+        ayuda = pagina.lbl_ia_aviso
+        hueco_con_ayuda = (rect_visible(actualizar).y
+                           - rect_visible(modelo).y - rect_visible(modelo).height)
+        alto_ayuda = rect_visible(ayuda).height
+        ayuda.SetLabel("")
+        ayuda.Show(False)
+        panel.Layout()
+        hueco_sin_ayuda = (rect_visible(actualizar).y
+                           - rect_visible(modelo).y - rect_visible(modelo).height)
+        self.assertLessEqual(hueco_sin_ayuda, hueco_con_ayuda - alto_ayuda)
 
     def test_clave_modelo_y_botones_quedan_en_la_superficie(self):
         dialogo = self._dialogo()

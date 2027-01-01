@@ -222,7 +222,7 @@ SNAPSHOT_ESPERADO = {
          "Reproducir solo el audio, sin imagen", True, True),
         ("casilla", "Mostrar &botones del reproductor",
          "Mostrar botones del reproductor", True, True),
-        ("contador", "", "Tamaño máximo de la caché de vídeo, en megabytes",
+        ("contador", "", "Caché máxima de vídeo (MB)",
          1024, True),
     ),
 }
@@ -517,7 +517,7 @@ class TestPaginaReproductor(unittest.TestCase):
         self.assertEqual(
             [hijo.GetLabel() for hijo in panel.GetChildren()
              if isinstance(hijo, wx.StaticText)],
-            ["&Tamaño máximo de la caché de vídeo, en megabytes:"])
+            ["Caché &máxima de vídeo (MB):"])
         self.assertEqual(
             (pagina.sp_cache_video.GetMin(),
              pagina.sp_cache_video.GetMax()), (0, 20000))

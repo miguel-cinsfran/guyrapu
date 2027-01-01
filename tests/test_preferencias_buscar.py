@@ -535,7 +535,7 @@ class TestRecorridoDelCatalogo(_ConPreferenciasDePrueba):
         dialogo.Layout()
         wx.Yield()
         self.addCleanup(dialogo.Hide)
-        entrada = Entrada("Familia", _("Sonidos"),
+        entrada = Entrada("Mostrar familia", _("Sonidos"),
                           ("opcion", "sonidos", "familia"))
         preferencias_ir_a.ir_a(dialogo, entrada)
         wx.Yield()

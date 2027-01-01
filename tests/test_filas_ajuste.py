@@ -213,8 +213,7 @@ class TestP1Filas(BasePreferencias):
         izquierdas = []
         for titulo, atributo, texto in (
                 ("Voces", "pagina_voz", "&Motor de voz:"),
-                ("Reproductor", None, "&Tamaño máximo de la caché de vídeo, "
-                 "en megabytes:")):
+                ("Reproductor", None, "Caché &máxima de vídeo (MB):")):
             panel = pagina_por_titulo(dialogo, titulo)
             panel.SetSize((760, 900))
             panel.Layout()
@@ -333,21 +332,19 @@ class TestP5Voces(BasePreferencias):
 
 class TestP6Rotulos(BasePreferencias):
 
-    def test_un_rotulo_largo_se_parte_en_dos_renglones_sin_cambiar_el_texto(self):
+    def test_un_rotulo_corto_entra_en_un_renglon_sin_cambiar_el_texto(self):
         dialogo = self._dialogo({}, "Reproductor")
         panel = pagina_por_titulo(dialogo, "Reproductor")
         panel.SetSize((760, 700))
         panel.Layout()
-        texto = "&Tamaño máximo de la caché de vídeo, en megabytes:"
+        texto = "Caché &máxima de vídeo (MB):"
         etiqueta = [h for h in panel.GetChildren()
                     if isinstance(h, wx.StaticText)
                     and h.GetLabel() == texto][0]
         self.assertEqual(etiqueta.GetLabel(), texto)
         self.assertNotIn("\n", etiqueta.GetLabel())
         self.assertLessEqual(etiqueta.GetSize().height,
-                             etiqueta.FromDIP(300) * 3)
-        self.assertGreaterEqual(etiqueta.GetSize().height,
-                                2 * etiqueta.GetCharHeight())
+                             etiqueta.GetCharHeight() * 1.5)
         self.assertLessEqual(etiqueta.GetSize().width,
                              etiqueta.FromDIP(300))
 

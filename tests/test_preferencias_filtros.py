@@ -155,6 +155,15 @@ class TestPaginaFiltros(unittest.TestCase):
             nota.GetPosition().y + nota.GetSize().height,
             campo.GetPosition().y)
 
+    def test_p5_la_introduccion_dice_que_se_aplica_al_proximo_mensaje(self):
+        dialogo = self._dialogo()
+        panel = pagina_por_titulo(dialogo, "Filtros")
+        nota = panel.FindWindowByName("NotaFiltros")
+        self.assertEqual(
+            " ".join(nota.GetLabel().split()),
+            "Los mensajes con estas palabras o de estos usuarios no se "
+            "muestran ni se leen. Se aplica a partir del próximo mensaje.")
+
 
 if __name__ == "__main__":
     unittest.main()

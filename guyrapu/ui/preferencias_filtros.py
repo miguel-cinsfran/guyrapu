@@ -46,8 +46,8 @@ class PaginaFiltros:
 
     def _nota(self, p, vs):
         nota = wx.StaticText(p, label=_(
-            "Estos filtros ocultan y no leen los mensajes que contengan esas "
-            "palabras o de esos usuarios. Se aplican a partir del próximo mensaje."),
+            "Los mensajes con estas palabras o de estos usuarios no se muestran "
+            "ni se leen. Se aplica a partir del próximo mensaje."),
             name="NotaFiltros")
         _pintar(nota, fg=_T.dim)
         nota.Wrap(ANCHO_NOTA)

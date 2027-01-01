@@ -26,7 +26,6 @@ from guyrapu.ui.accesibilidad import nombre_accesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.preferencias_comun import crear_panel, fila_label
-from guyrapu.ui.skin import tablas
 from guyrapu.ui.tema import _T, _pintar
 from guyrapu.ui.tema_de_sonido import TemaDeSonido
 from guyrapu.voice import sound_player as _snd
@@ -37,9 +36,6 @@ logger = diagnostico.obtener_logger(__name__)
 VACIO = N_(
     "No hay sonidos. Aquí aparecen los avisos de la app con su familia. "
     "La app los carga al abrir Preferencias.")
-
-
-FAMILIA_DE = {evento.clave: evento.familia for evento in CATALOGO}
 
 
 def _ruta_evento(evento: str, tema: str) -> Path:
@@ -86,14 +82,16 @@ class PaginaSonidos:
         self._panel = crear_panel(libro, "PagSonidos")
         vs = wx.BoxSizer(wx.VERTICAL)
         self._tema.crear(self._panel, vs)
-        self._crear_familia(vs)
+        # Traductores: título de la sección con el filtro y la lista de sonidos.
+        avisos = formulario.agregar_seccion(vs, self._panel, _("Avisos"))
+        self._crear_familia(avisos)
         rotulo = wx.StaticText(self._panel, label=_("&Sonidos:"))
-        self._crear_lista(vs, rotulo)
+        self._crear_lista(avisos, rotulo)
         self._btn_oir = wx.Button(
             self._panel, label=_("&Reproducir sonido elegido"), name="OirSonido")
         _pintar(self._btn_oir, bg=_T.btn, fg=_T.btn_t)
         self._btn_oir.Bind(wx.EVT_BUTTON, self._on_oir)
-        formulario.agregar_fila(vs, None, self._btn_oir, expandir=False)
+        formulario.agregar_fila(avisos, None, self._btn_oir, expandir=False)
         formulario.armar_pagina(self._panel, vs)
         self._inicial = sonidos_ini.leer_silenciados(paths.sounds_ini())
         self._callados = set(self._inicial)
@@ -101,9 +99,9 @@ class PaginaSonidos:
         return self._panel
 
     def _crear_familia(self, vs):
-        rotulo = fila_label(self._panel, _("&Familia:"))
+        rotulo = fila_label(self._panel, _("Mostrar &familia:"))
         opciones = [_("Todas")] + [_(nombre) for _clave, nombre in FAMILIAS]
-        self.cho_familia = crear(self._panel, _("Familia"), opciones, 0)
+        self.cho_familia = crear(self._panel, _("Mostrar familia"), opciones, 0)
         self.cho_familia.Bind(wx.EVT_CHOICE, self._al_elegir_familia)
         formulario.agregar_fila(vs, rotulo, self.cho_familia)
 
@@ -131,21 +129,12 @@ class PaginaSonidos:
         # Traductores: columna con la familia de cada sonido.
         self._lista.InsertColumn(1, _("Familia"), width=180)
         self._lista.EnableCheckBoxes(True)
-        tablas.poner_texto(self._lista, self._texto_celda)
         # Traductores: acción del menú contextual de la lista de sonidos.
         etiqueta_oir = _("&Reproducir sonido")
         self._pieza = ListaConAcciones(self._lista, (
             Accion("oir", etiqueta_oir, self._on_oir),
         ), _(VACIO))
         formulario.agregar_lista(vs, rotulo, self._lista)
-
-    def _texto_celda(self, indice, columna):
-        if (columna == 1 and 0 < indice < len(self._eventos_visibles)):
-            actual = FAMILIA_DE[self._eventos_visibles[indice]]
-            anterior = FAMILIA_DE[self._eventos_visibles[indice - 1]]
-            if actual == anterior:
-                return ""
-        return self._lista.GetItemText(indice, columna)
 
     def _cargar_filas(self, familia=None):
         self._eventos_visibles = []

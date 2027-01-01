@@ -25,7 +25,7 @@ from guyrapu.ui import formulario, preferencias_comun
 from guyrapu.ui.accesibilidad import (ContadorAccesible, anunciar,
                                       nombre_accesible)
 from guyrapu.ui.espera_sonora import EsperaSonora
-from guyrapu.ui.tema import _tc
+from guyrapu.ui.tema import _T, _pintar, _tc
 from guyrapu.ui.preferencias_comun import (
     EleccionTexto, crear_panel, lista_con_nombre, fila_label)
 from guyrapu.ui.preferencias_ia_clave import SeccionClaveIA
@@ -141,7 +141,15 @@ class PaginaIA:
         self.cho_ia_modelo.Bind(wx.EVT_CHOICE, self._on_ia_modelo)
         self.btn_ia_actualizar = wx.Button(p, label=_("&Actualizar lista de modelos"),
                                            name="ActualizarModelosIA")
-        formulario.agregar_fila(vs, rotulo, self.cho_ia_modelo)
+        # La ayuda va apilada bajo el desplegable, en su misma fila: así no
+        # hay raya entre las dos ni un renglón de más cuando está vacía.
+        self.lbl_ia_aviso = wx.StaticText(p, label="", name="AvisoModeloIA")
+        _pintar(self.lbl_ia_aviso, fg=_T.dim)
+        campo = wx.BoxSizer(wx.VERTICAL)
+        campo.Add(self.cho_ia_modelo, 0, wx.EXPAND)
+        campo.Add(self.lbl_ia_aviso, 0, wx.EXPAND | wx.TOP,
+                  formulario.ETIQUETA_A_CONTROL)
+        formulario.agregar_fila(vs, rotulo, campo)
         formulario.agregar_fila(vs, None, self.btn_ia_actualizar,
                                 expandir=False, dentro=True)
         self.chk_ia_gratis = wx.CheckBox(p, label=_("Solo gra&tuitos"), name="SoloGratuitosIA")
@@ -152,8 +160,6 @@ class PaginaIA:
         self.txt_ia_otro = wx.TextCtrl(p, value="", name="OtroModeloIA")
         formulario.agregar_fila(vs, rotulo, self.txt_ia_otro)
         self.txt_ia_otro.Bind(wx.EVT_TEXT, self._on_ia_otro)
-        self.lbl_ia_aviso = wx.StaticText(p, label="", name="AvisoModeloIA")
-        formulario.agregar_nota(vs, self.lbl_ia_aviso)
         filas = self._ia_filas()
         id_lista, texto_otro = opciones_ia.separar_modelo_guardado(
             self._ia_ajustes.modelo, filas)
