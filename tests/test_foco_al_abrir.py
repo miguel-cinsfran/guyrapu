@@ -67,8 +67,11 @@ def control_principal(ventana):
 
 class CuentaFalsa:
 
+    def __init__(self, conectada=False):
+        self._conectada = conectada
+
     def conectada(self):
-        return False
+        return self._conectada
 
 
 def _entrada(plataforma, clave):
@@ -170,13 +173,28 @@ class TestFocoAlAbrir(unittest.TestCase):
         self.assertTrue(_tiene_foco(lista))
 
     def test_restream_abre_en_el_estado_de_la_cuenta(self):
+        for conectada in (False, True):
+            with self.subTest(conectada=conectada):
+                ruta = Path(self.temporal.name) / "perfiles_restream.json"
+                ventana = self._abrir(restream_ventana.VentanaRestream(
+                    None, CuentaFalsa(conectada), lambda: [], ruta,
+                    id_canal=lambda: ""))
+                estado = ventana._pagina_cuenta.txt_estado
+
+                self.assertIs(control_principal(ventana), estado)
+                self.assertTrue(_tiene_foco(estado))
+
+    def test_la_franja_de_restream_queda_fuera_del_tab(self):
         ruta = Path(self.temporal.name) / "perfiles_restream.json"
         ventana = self._abrir(restream_ventana.VentanaRestream(
             None, CuentaFalsa(), lambda: [], ruta, id_canal=lambda: ""))
-        estado = ventana._pagina_cuenta.txt_estado
-
-        self.assertIs(control_principal(ventana), estado)
-        self.assertTrue(_tiene_foco(estado))
+        ventana.btn_cerrar.SetFocus()
+        for hacia in (wx.NavigationKeyEvent.IsForward,
+                      wx.NavigationKeyEvent.IsBackward):
+            for _vuelta in range(12):
+                foco = wx.Window.FindFocus()
+                foco.Navigate(hacia)
+                self.assertIsNot(wx.Window.FindFocus(), ventana._franja)
 
     def test_perfil_de_restream_abre_en_el_nombre(self):
         ventana = self._abrir(restream_perfil.DialogoPerfilRestream(

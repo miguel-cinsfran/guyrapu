@@ -26,9 +26,9 @@ class TestResumenCuenta(unittest.TestCase):
 
     def test_sin_cuenta_dice_el_texto_largo(self):
         self.assertEqual(
-            "Sin cuenta de Restream conectada. Restream transmite a varias "
-            "plataformas a la vez: conecta la cuenta para elegir los destinos "
-            "y armar perfiles.",
+            "Sin cuenta de Restream conectada.\n"
+            "Restream transmite a varias plataformas a la vez. Conecta la "
+            "cuenta para elegir los destinos y armar perfiles.",
             resumen_cuenta.resumen(False, "", [], 0))
 
     def test_con_cuenta_dice_nombre_cantidades_y_plurales(self):
@@ -78,6 +78,55 @@ class TestResumenCuenta(unittest.TestCase):
             "YouTube en Restream: uno.\n"
             "No se pudieron leer los destinos.",
             texto)
+
+
+class TestFranjaCuenta(unittest.TestCase):
+
+    def test_conectando_dice_los_dos_renglones_en_normal(self):
+        self.assertEqual(
+            ("Conectando con Restream…",
+             "Termina de iniciar sesión en el navegador.",
+             resumen_cuenta.TONO_NORMAL),
+            resumen_cuenta.franja(
+                False, "", [], 0, trabajo="conectar"))
+
+    def test_desconectando_no_lleva_segundo_renglon(self):
+        self.assertEqual(
+            ("Desconectando de Restream…", "",
+             resumen_cuenta.TONO_NORMAL),
+            resumen_cuenta.franja(
+                True, "Ana", [_canal(1, "TikTok: uno")], 1,
+                trabajo="desconectar"))
+
+    def test_sin_cuenta_avisa_que_la_conecte(self):
+        self.assertEqual(
+            ("Sin cuenta de Restream",
+             "Conéctala para transmitir a varias plataformas a la vez.",
+             resumen_cuenta.TONO_APAGADO),
+            resumen_cuenta.franja(False, "", [], 0))
+
+    def test_con_cuenta_dice_las_cantidades_sin_el_nombre(self):
+        destinos = [_canal(1, "TikTok: uno"),
+                    _canal(2, "YouTube: dos", activo=False)]
+        titular, detalle, tono = resumen_cuenta.franja(
+            True, "Ana", destinos, 2)
+        self.assertEqual(("Cuenta de Restream conectada",
+                          "2 destinos, 1 activo. 2 perfiles.",
+                          resumen_cuenta.TONO_NORMAL),
+                         (titular, detalle, tono))
+        self.assertNotIn("Ana", titular + detalle)
+
+    def test_con_error_dice_el_titular_que_corresponde_y_el_primer_error(self):
+        for conectada, titular in ((True, "Cuenta de Restream conectada"),
+                                   (False, "Sin cuenta de Restream")):
+            with self.subTest(conectada=conectada):
+                self.assertEqual(
+                    (titular, "No se pudieron leer los destinos.",
+                     resumen_cuenta.TONO_AVISO),
+                    resumen_cuenta.franja(
+                        conectada, "Ana", [], 0,
+                        errores=("No se pudieron leer los destinos.",
+                                 "Otro error.")))
 
 
 class TestFilaPerfil(unittest.TestCase):

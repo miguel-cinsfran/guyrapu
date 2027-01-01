@@ -13,6 +13,10 @@ from types import SimpleNamespace
 from guyrapu.core.idioma import _, ngettext
 from guyrapu.restream.perfiles import texto_orientacion
 
+TONO_NORMAL = "normal"
+TONO_AVISO = "aviso"
+TONO_APAGADO = "apagado"
+
 
 def como_destino(entrada):
     """Un destino con `texto`, `id` y `activo`, venga como venga."""
@@ -25,10 +29,11 @@ def como_destino(entrada):
 def resumen(conectada, nombre, destinos, perfiles, youtube="", errores=()):
     """El texto de la pestaña Cuenta, con los pasos que faltan."""
     if not conectada:
-        lineas = [_(
-            "Sin cuenta de Restream conectada. Restream transmite a varias "
-            "plataformas a la vez: conecta la cuenta para elegir los destinos "
-            "y armar perfiles.")]
+        lineas = [
+            _("Sin cuenta de Restream conectada."),
+            _("Restream transmite a varias plataformas a la vez. Conecta la "
+              "cuenta para elegir los destinos y armar perfiles."),
+        ]
     else:
         lineas = [_cuenta(nombre), _cantidades(destinos, perfiles)]
         paso = _paso(destinos, perfiles)
@@ -38,6 +43,31 @@ def resumen(conectada, nombre, destinos, perfiles, youtube="", errores=()):
             lineas.append(youtube)
     lineas.extend(error for error in errores if error)
     return "\n".join(lineas)
+
+
+def franja(conectada, nombre, destinos, perfiles, youtube="", errores=(),
+           trabajo=None):
+    """Titular, detalle y tono de la franja de estado de Restream."""
+    error = next((texto for texto in errores if texto), "")
+    if trabajo == "conectar":
+        titular = _("Conectando con Restream…")
+        detalle = _("Termina de iniciar sesión en el navegador.")
+        tono = TONO_NORMAL
+    elif trabajo == "desconectar":
+        titular = _("Desconectando de Restream…")
+        detalle = ""
+        tono = TONO_NORMAL
+    elif not conectada:
+        titular = _("Sin cuenta de Restream")
+        detalle = _("Conéctala para transmitir a varias plataformas a la vez.")
+        tono = TONO_APAGADO
+    else:
+        titular = _("Cuenta de Restream conectada")
+        detalle = _cantidades(destinos, perfiles)
+        tono = TONO_NORMAL
+    if error:
+        return titular, error, TONO_AVISO
+    return titular, detalle, tono
 
 
 def _cuenta(nombre):

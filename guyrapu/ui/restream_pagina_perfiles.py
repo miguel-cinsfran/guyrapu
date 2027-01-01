@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pestaña Perfiles de Restream: los perfiles guardados de esta instalación.
 
-Lista, crea, edita, cambia el nombre, duplica y elimina los perfiles. Cada
-acción tiene su botón y su entrada en el menú contextual, con su tecla.
+Lista, crea, edita, cambia el nombre, duplica y elimina los perfiles. Las
+acciones principales tienen su botón y todas su entrada en el menú
+contextual, con su tecla.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ import wx
 from guyrapu.core.idioma import N_, _
 from guyrapu.obs import nombres_escena
 from guyrapu.restream import perfiles, resumen_cuenta
-from guyrapu.ui import botonera, confirmar, fila_restream, formulario
+from guyrapu.ui import botonera, confirmar, fila_restream
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import Accion, ListaConAcciones
 from guyrapu.ui.pedir_texto import pedir_texto
@@ -51,10 +52,12 @@ class PaginaPerfiles(wx.Panel):
         etiquetas = self._etiquetas()
         self._lista_acciones = self._crear_lista_acciones(etiquetas)
         vs.Add(self.lista_perfiles, 1, wx.EXPAND | wx.TOP, 8)
-        self._crear_botones(etiquetas)
+        fila = botonera.armar_pagina(
+            self, self._acciones, self._lista_acciones,
+            ("nuevo", "editar", "eliminar"))
+        self._crear_botones(fila)
         vs.AddSpacer(12)
-        vs.Add(formulario.fila_de_botones(self._botones), 0,
-               wx.BOTTOM, 10)
+        vs.Add(fila, 0, wx.BOTTOM, 10)
         self.SetSizer(vs)
 
     def _etiquetas(self):
@@ -67,39 +70,26 @@ class PaginaPerfiles(wx.Panel):
         }
 
     def _crear_lista_acciones(self, etiquetas):
+        self._acciones = (
+            Accion("nuevo", etiquetas["nuevo"], lambda: self.nuevo(),
+                   necesita_elemento=False),
+            Accion("editar", etiquetas["editar"], lambda: self.editar(),
+                   tecla="intro"),
+            Accion("renombrar", etiquetas["renombrar"],
+                   lambda: self.renombrar(), tecla="f2"),
+            Accion("duplicar", etiquetas["duplicar"],
+                   lambda: self.duplicar(), tecla="ctrl+d"),
+            Accion("eliminar", etiquetas["eliminar"],
+                   lambda: self.eliminar(), tecla="suprimir"),
+        )
         return ListaConAcciones(
-            self.lista_perfiles,
-            (
-                Accion("nuevo", etiquetas["nuevo"], lambda: self.nuevo(),
-                       necesita_elemento=False),
-                Accion("editar", etiquetas["editar"], lambda: self.editar(),
-                       tecla="intro"),
-                Accion("renombrar", etiquetas["renombrar"],
-                       lambda: self.renombrar(), tecla="f2"),
-                Accion("duplicar", etiquetas["duplicar"],
-                       lambda: self.duplicar(), tecla="ctrl+d"),
-                Accion("eliminar", etiquetas["eliminar"],
-                       lambda: self.eliminar(), tecla="suprimir"),
-            ),
-            _(VACIO))
+            self.lista_perfiles, self._acciones, _(VACIO))
 
-    def _crear_botones(self, etiquetas):
-        self.btn_nuevo = wx.Button(
-            self, label=etiquetas["nuevo"], name=_("Nuevo perfil"))
-        nombre_accesible(self.btn_nuevo, self.btn_nuevo.GetName())
-        self.btn_nuevo.Bind(
-            wx.EVT_BUTTON,
-            lambda _evento: self._lista_acciones.ejecutar("nuevo"))
-        self.btn_editar = self._boton(etiquetas["editar"], "editar")
-        self.btn_renombrar = self._boton(etiquetas["renombrar"], "renombrar")
-        self.btn_duplicar = self._boton(etiquetas["duplicar"], "duplicar")
-        self.btn_eliminar = self._boton(etiquetas["eliminar"], "eliminar")
-        self._botones = (self.btn_nuevo, self.btn_editar, self.btn_renombrar,
-                         self.btn_duplicar, self.btn_eliminar)
-
-    def _boton(self, etiqueta, clave):
-        return botonera.boton_de_accion(
-            self, self._lista_acciones, etiqueta, etiqueta, clave)
+    def _crear_botones(self, fila):
+        self.btn_nuevo = fila.botones["nuevo"]
+        self.btn_editar = fila.botones["editar"]
+        self.btn_mas = fila.botones["mas"]
+        self.btn_eliminar = fila.botones["eliminar"]
 
     def cantidad(self):
         return len(self._perfiles)

@@ -25,6 +25,7 @@ from guyrapu.ui.accesibilidad import anunciar, enlazar_anuncio_de_pestana, nombr
 from guyrapu.ui.aviso_importante import avisar
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.voice import sound_player as _snd
+from guyrapu.ui.restream_banda import BandaRestream
 from guyrapu.ui.restream_pagina_cuenta import PaginaCuenta
 from guyrapu.ui.restream_pagina_destinos import PaginaDestinos
 from guyrapu.ui.restream_pagina_eventos import PaginaEventos
@@ -69,6 +70,7 @@ class VentanaRestream(wx.Dialog):
         self._parada = threading.Event()
         self._vivo = True
         self._trabajo_en_curso = False
+        self._accion_en_curso = ""
         self._error_cuenta = ""
         self._error_destinos = ""
         self._error_perfil = ""
@@ -91,6 +93,8 @@ class VentanaRestream(wx.Dialog):
         self._espera = EsperaSonora(self)
         panel = wx.Panel(self, name="PanelRestream")
         vs = wx.BoxSizer(wx.VERTICAL)
+        self._franja = BandaRestream(panel)
+        vs.Add(self._franja, 0, wx.EXPAND)
         self.nb = wx.Notebook(panel, name="PestanasRestream")
         self._crear_paginas()
         vs.Add(self.nb, 1, wx.EXPAND | wx.ALL, formulario.BORDE_NOTEBOOK)
@@ -119,17 +123,20 @@ class VentanaRestream(wx.Dialog):
             destinos_leidos=lambda: self._pagina_destinos.leidos,
             esta_conectada=self._cuenta.conectada)
         self._pagina_destinos = PaginaDestinos(
-            self.nb, self._agregar_destino, self._eliminar_destino,
+            self.nb, self._agregar_destino,
+            lambda: restream_acciones_destino.eliminar(self),
             lambda: self._leer_canales(pedido=True),
             lambda: restream_acciones_destino.alternar(self),
             lambda: restream_acciones_destino.cambiar_titulo(self),
             lambda: restream_acciones_destino.agregar_manual(self),
             lambda: restream_acciones_destino.abrir_enlace(self),
             lambda: restream_acciones_destino.copiar_enlace(self),
-            esta_conectada=self._cuenta.conectada)
+            esta_conectada=self._cuenta.conectada,
+            al_conectar=self._conectar)
         self._pagina_eventos = PaginaEventos(
             self.nb, self._funcion_eventos, self._funcion_estadisticas,
-            self._nombres_destinos, self._cuenta.conectada)
+            self._nombres_destinos, self._cuenta.conectada,
+            al_conectar=self._conectar)
         self._pagina_cuenta = PaginaCuenta(
             self.nb, self._conectar, self._reautorizar, self._desconectar)
         self.nb.AddPage(self._pagina_cuenta, _("Cuenta"))
@@ -144,8 +151,10 @@ class VentanaRestream(wx.Dialog):
         return {destino.id: destino.texto for destino in self._destinos}
 
     def _al_cambiar_pestana(self, evento):
-        if self.nb.GetPage(evento.GetSelection()) is self._pagina_eventos:
+        seleccion = evento.GetSelection()
+        if self.nb.GetPage(seleccion) is self._pagina_eventos:
             self._pagina_eventos.al_mostrarse()
+        self._actualizar_franja(seleccion)
         evento.Skip()
 
     def _actualizar_cuenta(self):
@@ -156,6 +165,24 @@ class VentanaRestream(wx.Dialog):
             canal_youtube.texto(self._destinos, self._id_canal),
             (self._error_cuenta, self._error_destinos, self._error_perfil))
         self._pagina_cuenta.fijar_trabajo_en_curso(self._trabajo_en_curso)
+        self._pagina_destinos.actualizar_cuenta()
+        self._pagina_destinos.fijar_trabajo_en_curso(self._trabajo_en_curso)
+        self._pagina_eventos.actualizar_cuenta()
+        self._pagina_eventos.fijar_trabajo_en_curso(self._trabajo_en_curso)
+        self._pagina_perfiles.actualizar()
+        self._actualizar_franja()
+
+    def _actualizar_franja(self, seleccion=None):
+        if seleccion is None or not 0 <= seleccion < self.nb.GetPageCount():
+            seleccion = self.nb.GetSelection()
+        self._franja.mostrar(
+            bool(self._cuenta.conectada()), self._nombre_cuenta,
+            self._destinos, self._pagina_perfiles.cantidad(),
+            canal_youtube.texto(self._destinos, self._id_canal),
+            (self._error_cuenta, self._error_destinos, self._error_perfil),
+            self._accion_en_curso if self._trabajo_en_curso else None)
+        self._franja.fijar_pagina(
+            self.nb.GetPage(seleccion) is self._pagina_cuenta)
 
     def _conectar(self):
         self._iniciar_cuenta(
@@ -182,6 +209,7 @@ class VentanaRestream(wx.Dialog):
         if funcion is None or self._trabajo_en_curso:
             return
         self._trabajo_en_curso = True
+        self._accion_en_curso = "conectar" if abriendo else "desconectar"
         self._error_cuenta = ""
         self._actualizar_cuenta()
         if abriendo:
@@ -199,6 +227,7 @@ class VentanaRestream(wx.Dialog):
 
     def _terminar_cuenta(self, exito, error):
         self._trabajo_en_curso = False
+        self._accion_en_curso = ""
         self._espera.terminar(None)
         if error is None:
             exito()
@@ -217,7 +246,8 @@ class VentanaRestream(wx.Dialog):
         self._error_perfil = ""
         self._actualizar_cuenta()
         avisar(_("Cuenta de Restream conectada."), "conectado")
-        self._pagina_eventos.reiniciar()
+        if self.nb.GetCurrentPage() is self._pagina_eventos:
+            self._pagina_eventos.al_mostrarse()
         self._leer_canales()
         self._leer_perfil()
 
@@ -228,8 +258,6 @@ class VentanaRestream(wx.Dialog):
         self._destinos = []
         self._id_canal = ""
         self._nombre_cuenta = ""
-        self._pagina_destinos.mostrar([])
-        self._pagina_eventos.reiniciar()
         self._actualizar_cuenta()
         avisar(_("Cuenta de Restream desconectada."), "desconectado")
 
@@ -327,40 +355,6 @@ class VentanaRestream(wx.Dialog):
             self._esperando_destinos = False
             self._leer_canales(anunciar_nuevos=True)
         evento.Skip()
-
-    def _eliminar_destino(self):
-        destino = self._pagina_destinos.seleccionado()
-        if destino is None:
-            anunciar(_("Sin selección"))
-            return
-        if self._funcion_eliminar is None:
-            return
-        if not self._pagina_destinos.confirmar(destino.texto):
-            return
-
-        def _correr():
-            try:
-                self._funcion_eliminar(destino.id)
-            except Exception as exc:
-                self._en_hilo_principal(self._fallo_eliminar, exc)
-            else:
-                self._en_hilo_principal(
-                    self._destino_eliminado, destino.id)
-
-        diagnostico.crear_hilo(_correr, "RestreamEliminar").start()
-
-    def _fallo_eliminar(self, _error):
-        texto = _("No se pudo eliminar el destino. Vuelve a intentarlo.")
-        self._error_destinos = texto
-        self._actualizar_cuenta()
-        avisar(texto, "error", error=True)
-
-    def _destino_eliminado(self, identificador):
-        self._destinos = [destino for destino in self._destinos
-                          if destino.id != identificador]
-        self._pagina_destinos.mostrar(self._destinos)
-        self._actualizar_cuenta()
-        anunciar(_("Destino eliminado."))
 
     def _marcar_cerrada(self):
         self._vivo = False

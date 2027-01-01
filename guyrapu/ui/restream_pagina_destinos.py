@@ -17,20 +17,23 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import (
-    confirmar, fila_del_mouse, fila_restream, formulario, menu_de_fila,
-    restream_menus)
+    boton_motivo, confirmar, fila_del_mouse, fila_restream, formulario,
+    menu_de_fila, restream_menus, tema)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import ListaConVacio
+from guyrapu.ui.preferencias_comun import mostrar_control
 from guyrapu.ui.skin import filas
 
-# Traductores: fila sin cuenta de Restream; «Cuenta» es el nombre de la pestaña.
+# Traductores: fila sin cuenta de Restream; «Conectar cuenta» es el botón.
 SIN_CUENTA = N_(
     "No hay cuenta de Restream. Aquí aparecen los canales conectados a tu "
-    "cuenta. Conecta tu cuenta en la pestaña Cuenta para verlos.")
+    "cuenta. Usa Conectar cuenta para verlos.")
 # Traductores: fila sin destinos; «Agregar destino…» es el botón de la página.
 VACIO = N_(
     "No hay destinos. Aquí aparecen los canales de tu cuenta de Restream. "
     "Usa Agregar destino… para agregar uno.")
+# Traductores: motivo del botón de conectar mientras Restream espera.
+_MOTIVO_ESPERANDO = N_("Esperando a Restream")
 
 # Página donde Restream agrega los canales de la cuenta.
 URL_DESTINOS = "https://app.restream.io/channels"
@@ -48,7 +51,7 @@ class PaginaDestinos(wx.Panel):
     def __init__(self, parent, al_agregar, al_eliminar, al_actualizar,
                  al_activar=None, al_cambiar_titulo=None,
                  al_agregar_manual=None, al_abrir=None, al_copiar=None,
-                 esta_conectada=None):
+                 esta_conectada=None, al_conectar=None):
         super().__init__(parent, name="PaginaDestinosRestream")
         self._al_agregar = al_agregar
         self._al_eliminar = al_eliminar
@@ -59,9 +62,12 @@ class PaginaDestinos(wx.Panel):
         self._al_abrir = al_abrir or (lambda: None)
         self._al_copiar = al_copiar or (lambda: None)
         self._esta_conectada = esta_conectada
+        self._al_conectar = al_conectar or (lambda: None)
+        self._trabajo_en_curso = False
         self.destinos = []
         self.leidos = False
         self._crear_ui()
+        self.actualizar_cuenta()
 
     def _crear_ui(self):
         vs = wx.BoxSizer(wx.VERTICAL)
@@ -86,14 +92,43 @@ class PaginaDestinos(wx.Panel):
             self, label=_("&Agregar destino…"), name=_("Agregar destino"))
         self.btn_actualizar = wx.Button(
             self, label=_("A&ctualizar"), name=_("Actualizar"))
-        for boton in (self.btn_agregar, self.btn_actualizar):
+        self.btn_conectar = wx.Button(
+            self, label=_("Co&nectar cuenta"), name=_("Conectar cuenta"))
+        for boton in (self.btn_agregar, self.btn_actualizar,
+                      self.btn_conectar):
             nombre_accesible(boton, boton.GetName())
+        tema.boton_principal(self.btn_agregar)
+        tema.boton_principal(self.btn_conectar)
         self.btn_agregar.Bind(wx.EVT_BUTTON, self._abrir_menu_agregar)
         self.btn_actualizar.Bind(
             wx.EVT_BUTTON, lambda evento: self._al_actualizar())
+        self.btn_conectar.Bind(wx.EVT_BUTTON, self._al_pulsar_conectar)
         vs.AddSpacer(12)
         vs.Add(formulario.fila_de_botones(
-            (self.btn_agregar, self.btn_actualizar)), 0, wx.BOTTOM, 10)
+            (self.btn_agregar, self.btn_actualizar, self.btn_conectar)),
+            0, wx.BOTTOM, 10)
+
+    def actualizar_cuenta(self):
+        conectada = self._conectada()
+        mostrar_control(self.btn_conectar, not conectada, self.lista)
+        mostrar_control(self.btn_agregar, conectada, self.lista)
+        mostrar_control(self.btn_actualizar, conectada, self.lista)
+        if not conectada:
+            self.destinos = []
+        if not self.destinos:
+            self.lista_vacia.fijar([], vacio=self._texto_vacio())
+
+    def fijar_trabajo_en_curso(self, trabajo_en_curso):
+        self._trabajo_en_curso = bool(trabajo_en_curso)
+        motivo = _(_MOTIVO_ESPERANDO) if trabajo_en_curso else ""
+        boton_motivo.poner(
+            self.btn_conectar, _("Co&nectar cuenta"), motivo)
+
+    def _al_pulsar_conectar(self, _evento):
+        if self._trabajo_en_curso:
+            anunciar(f"{_(_MOTIVO_ESPERANDO)}.")
+            return
+        self._al_conectar()
 
     def mostrar(self, destinos, elegido=None):
         self.destinos = list(destinos)

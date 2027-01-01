@@ -10847,14 +10847,6 @@ msgstr ""
 "Google: YouTube receives the horizontal stream."
 
 #: guyrapu/restream/resumen_cuenta.py
-msgid ""
-"Sin cuenta de Restream conectada. Restream transmite a varias plataformas a"
-" la vez: conecta la cuenta para elegir los destinos y armar perfiles."
-msgstr ""
-"No Restream account connected. Restream broadcasts to several platforms at "
-"once: connect the account to choose the destinations and build profiles."
-
-#: guyrapu/restream/resumen_cuenta.py
 #, python-brace-format
 msgid "Cuenta conectada: {nombre}."
 msgstr "Account connected: {nombre}."
@@ -20421,16 +20413,6 @@ msgstr ""
 msgid "Desconectar cuenta"
 msgstr "Disconnect account"
 
-#. Traductores: fila sin cuenta de Restream; «Cuenta» es el nombre de la
-#. pestaña.
-#: guyrapu/ui/restream_pagina_destinos.py
-msgid ""
-"No hay cuenta de Restream. Aquí aparecen los canales conectados a tu "
-"cuenta. Conecta tu cuenta en la pestaña Cuenta para verlos."
-msgstr ""
-"There is no Restream account. The channels connected to your account appear"
-" here. Connect your account in the Account tab to see them."
-
 #. Traductores: fila sin destinos; «Agregar destino…» es el botón de la página.
 #: guyrapu/ui/restream_pagina_destinos.py
 msgid ""
@@ -20478,16 +20460,6 @@ msgstr ""
 #: guyrapu/ui/restream_pagina_destinos.py
 msgid "Eliminar destino"
 msgstr "Delete destination"
-
-#. Traductores: fila sin cuenta de Restream; «Cuenta» es el nombre de la
-#. pestaña.
-#: guyrapu/ui/restream_pagina_eventos.py
-msgid ""
-"No hay eventos. Aquí aparecen los directos programados en tu cuenta de "
-"Restream. Conecta tu cuenta en la pestaña Cuenta para verlos."
-msgstr ""
-"There are no events. The scheduled live streams in your Restream account "
-"appear here. Connect your account in the Account tab to see them."
 
 #. Traductores: fila de eventos vacía de verdad.
 #: guyrapu/ui/restream_pagina_eventos.py
@@ -23930,4 +23902,62 @@ msgstr ", low disk space"
 #, python-brace-format
 msgid "Espacio en disco disponible: {tamano}{aviso}."
 msgstr "Available disk space: {tamano}{aviso}."
+
+#: guyrapu/restream/resumen_cuenta.py
+msgid "Sin cuenta de Restream conectada."
+msgstr "No Restream account connected."
+
+#: guyrapu/restream/resumen_cuenta.py
+msgid ""
+"Restream transmite a varias plataformas a la vez. Conecta la cuenta para "
+"elegir los destinos y armar perfiles."
+msgstr ""
+"Restream broadcasts to several platforms at once. Connect the account to "
+"choose the destinations and build profiles."
+
+#: guyrapu/restream/resumen_cuenta.py
+msgid "Conectando con Restream…"
+msgstr "Connecting to Restream…"
+
+#: guyrapu/restream/resumen_cuenta.py
+msgid "Termina de iniciar sesión en el navegador."
+msgstr "Complete the sign-in in the browser."
+
+#: guyrapu/restream/resumen_cuenta.py
+msgid "Desconectando de Restream…"
+msgstr "Disconnecting from Restream…"
+
+#: guyrapu/restream/resumen_cuenta.py
+msgid "Sin cuenta de Restream"
+msgstr "No Restream account"
+
+#: guyrapu/restream/resumen_cuenta.py
+msgid "Conéctala para transmitir a varias plataformas a la vez."
+msgstr "Connect it to broadcast to several platforms at once."
+
+#. Traductores: fila sin cuenta de Restream; «Conectar cuenta» es el botón.
+#: guyrapu/ui/restream_pagina_destinos.py
+msgid ""
+"No hay cuenta de Restream. Aquí aparecen los canales conectados a tu "
+"cuenta. Usa Conectar cuenta para verlos."
+msgstr ""
+"There is no Restream account. The channels connected to your account appear"
+" here. Use Connect account to see them."
+
+#: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_eventos.py
+msgid "Co&nectar cuenta"
+msgstr "Co&nnect account"
+
+#: guyrapu/ui/restream_pagina_destinos.py guyrapu/ui/restream_pagina_eventos.py
+msgid "Conectar cuenta"
+msgstr "Connect account"
+
+#. Traductores: fila sin cuenta de Restream; «Conectar cuenta» es el botón.
+#: guyrapu/ui/restream_pagina_eventos.py
+msgid ""
+"No hay eventos. Aquí aparecen los directos programados en tu cuenta de "
+"Restream. Usa Conectar cuenta para verlos."
+msgstr ""
+"There are no events. The scheduled live streams in your Restream account "
+"appear here. Use Connect account to see them."
 

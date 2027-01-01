@@ -182,6 +182,22 @@ class TestMuestraConChatDeLaGaleria(unittest.TestCase):
             self.assertTrue(con_chat._zona.IsShown(),
                             con_chat.nb.GetPageText(i))
 
+    def test_muestras_de_restream_muestran_el_detalle_y_el_conectando(self):
+        nombres = [entrada[0] for entrada in registro.MUESTRAS
+                   if entrada[1] == "VentanaRestream"]
+        self.assertEqual(
+            ["restream", "restream_con_cuenta", "restream_conectando"],
+            nombres)
+        con_cuenta = self._armar("restream_con_cuenta")
+        detalle = con_cuenta._pagina_eventos.detalle.GetValue()
+        self.assertIn("Título: Charla del sábado", detalle)
+        conectando = self._armar("restream_conectando")
+        self.assertEqual(
+            conectando._franja._titular.GetName(),
+            "Conectando con Restream…")
+        self.assertEqual(
+            conectando._franja._detalle.GetName(), "")
+
     def test_p9_la_muestra_con_chat_tiene_comentarios_e_informacion(self):
         con_chat = self._armar("principal_con_chat")
         self.assertEqual(con_chat._com_panel._video_id, "abcdefghijk")

@@ -128,6 +128,28 @@ def _restream_con_cuenta(datos):
     ventana._destinos_listos(destinos, False, "")
     ventana._pagina_eventos._eventos_listos(
         lista_eventos, eventos_restream.TIPO_PROXIMOS)
+    ventana._pagina_eventos.lista.SetSelection(0)
+    ventana._pagina_eventos._mostrar_detalle(lista_eventos[0])
+    return ventana
+
+
+def _restream_conectando(datos):
+    from unittest import mock
+
+    from guyrapu.ui import restream_ventana
+
+    class CuentaFalsa:
+        def conectada(self):
+            return False
+
+    datos.pila.enter_context(mock.patch.object(
+        restream_ventana.wx, "CallAfter", lambda *a, **k: None))
+    ventana = restream_ventana.VentanaRestream(
+        None, CuentaFalsa(), lambda: [],
+        datos.carpeta / "perfiles.json", id_canal=lambda: "")
+    ventana._trabajo_en_curso = True
+    ventana._accion_en_curso = "conectar"
+    ventana._actualizar_cuenta()
     return ventana
 
 
@@ -142,3 +164,5 @@ _registrar("restream", "VentanaRestream", "sin_cuenta",
            _restream_sin_cuenta)
 _registrar("restream_con_cuenta", "VentanaRestream", "con_cuenta",
            _restream_con_cuenta)
+_registrar("restream_conectando", "VentanaRestream", "conectando",
+           _restream_conectando)

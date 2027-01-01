@@ -12,6 +12,7 @@ import tempfile
 import threading
 import time
 import unittest
+from contextlib import nullcontext
 from ctypes import wintypes
 from pathlib import Path
 from types import SimpleNamespace
@@ -32,10 +33,10 @@ from guyrapu.ui import restream_pagina_eventos
 from guyrapu.ui import restream_pagina_perfiles
 from guyrapu.ui import restream_perfil
 from guyrapu.ui import restream_ventana
-from guyrapu.ui import formulario, paleta, tema
+from guyrapu.ui import botonera, formulario, paleta, tema
 from guyrapu.ui.preferencias_comun import nombre_de_etiqueta
 from tests.letras_acceso import (
-    _letra_de_acceso, letras_repetidas, repetidas_con_lo_de_fuera)
+    _letra_de_acceso, ingles, letras_repetidas, repetidas_con_lo_de_fuera)
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from tests.dobles import avisar_de as _avisar_de
@@ -246,9 +247,9 @@ class PruebaVentanaRestream(unittest.TestCase):
     def test_p2_desconectada_muestra_conectar(self):
         dialogo = self._ventana(cuenta=CuentaFalsa(False))
         self.assertEqual(
-            "Sin cuenta de Restream conectada. Restream transmite a varias "
-            "plataformas a la vez: conecta la cuenta para elegir los destinos "
-            "y armar perfiles.",
+            "Sin cuenta de Restream conectada.\n"
+            "Restream transmite a varias plataformas a la vez. Conecta la "
+            "cuenta para elegir los destinos y armar perfiles.",
             dialogo._pagina_cuenta.txt_estado.GetValue())
         self.assertTrue(dialogo._pagina_cuenta.btn_conectar.IsShown())
         self.assertFalse(dialogo._pagina_cuenta.btn_reautorizar.IsShown())
@@ -530,10 +531,9 @@ class PruebaVentanaRestream(unittest.TestCase):
              "TikTok y YouTube, horizontal: TikTok: uno, YouTube: dos"],
             list(lista.GetStrings()))
         self.assertEqual("Nuevo &perfil…", pagina.btn_nuevo.GetLabel())
-        self.assertEqual("Nuevo perfil", pagina.btn_nuevo.GetName())
+        self.assertEqual("Nuevo perfil…", pagina.btn_nuevo.GetName())
         self.assertTrue(hasattr(pagina, "btn_editar"))
-        self.assertTrue(hasattr(pagina, "btn_renombrar"))
-        self.assertTrue(hasattr(pagina, "btn_duplicar"))
+        self.assertTrue(hasattr(pagina, "btn_mas"))
         self.assertTrue(hasattr(pagina, "btn_eliminar"))
 
     def test_perfiles_vacia_muestra_su_linea(self):
@@ -547,19 +547,17 @@ class PruebaVentanaRestream(unittest.TestCase):
             pagina.lista_perfiles.GetString(0))
         self.assertEqual(0, pagina.lista_perfiles.GetSelection())
 
-    def test_los_cinco_botones_en_orden_y_con_nombre_accesible(self):
+    def test_los_cuatro_botones_visibles_en_orden_y_con_nombre_accesible(
+            self):
         dialogo = self._ventana(guardados=[_perfil()])
         pagina = dialogo._pagina_perfiles
-        botones = (pagina.btn_nuevo, pagina.btn_editar,
-                   pagina.btn_renombrar, pagina.btn_duplicar,
+        botones = (pagina.btn_nuevo, pagina.btn_editar, pagina.btn_mas,
                    pagina.btn_eliminar)
         self.assertEqual(
-            ["Nuevo &perfil…", "&Editar…", "Cambiar &nombre…", "&Duplicar",
-             "E&liminar"],
+            ["Nuevo &perfil…", "&Editar…", "Más accio&nes", "E&liminar"],
             [boton.GetLabel() for boton in botones])
         self.assertEqual(
-            ["Nuevo perfil", "Editar…", "Cambiar nombre…", "Duplicar",
-             "Eliminar"],
+            ["Nuevo perfil…", "Editar…", "Más acciones", "Eliminar"],
             [boton.GetName() for boton in botones])
 
     def test_el_boton_eliminar_es_destructivo(self):
@@ -569,7 +567,7 @@ class PruebaVentanaRestream(unittest.TestCase):
         pagina = dialogo._pagina_perfiles
         self.assertEqual(pagina.btn_eliminar.GetForegroundColour(),
                          tema._T.red)
-        self.assertNotEqual(pagina.btn_duplicar.GetForegroundColour(),
+        self.assertNotEqual(pagina.btn_editar.GetForegroundColour(),
                             tema._T.red)
 
     def test_con_alto_contraste_eliminar_queda_como_hoy(self):
@@ -858,7 +856,7 @@ class PruebaVentanaRestream(unittest.TestCase):
         self.assertEqual(1, pagina.lista.GetCount())
         self.assertEqual(
             "No hay cuenta de Restream. Aquí aparecen los canales conectados "
-            "a tu cuenta. Conecta tu cuenta en la pestaña Cuenta para verlos.",
+            "a tu cuenta. Usa Conectar cuenta para verlos.",
             pagina.lista.GetString(0))
 
     def test_destinos_con_cuenta_y_vacios_muestran_el_motivo(self):
@@ -1095,9 +1093,9 @@ class PruebaVentanaRestream(unittest.TestCase):
 
         with mock.patch.object(pagina, "confirmar",
                                return_value=True) as confirmar, \
-                mock.patch.object(restream_ventana,
+                mock.patch.object(restream_acciones_destino,
                                   "anunciar") as anunciar:
-            dialogo._eliminar_destino()
+            restream_acciones_destino.eliminar(dialogo)
             confirmar.assert_called_once_with("TikTok: uno")
             self.assertTrue(_esperar(lambda: eliminados))
             self.assertTrue(_esperar(
@@ -1124,11 +1122,11 @@ class PruebaVentanaRestream(unittest.TestCase):
 
         sonar = mock.Mock()
         with mock.patch.object(pagina, "confirmar", return_value=True), \
-                mock.patch.object(restream_ventana,
+                mock.patch.object(restream_acciones_destino,
                                   "anunciar") as anunciar, \
-                mock.patch.object(restream_ventana, "avisar",
+                mock.patch.object(restream_acciones_destino, "avisar",
                                   _avisar_de(anunciar, sonar)):
-            dialogo._eliminar_destino()
+            restream_acciones_destino.eliminar(dialogo)
             self.assertTrue(_esperar(lambda: sonar.called))
             self.assertTrue(_esperar(lambda: anunciar.called))
 
@@ -1351,6 +1349,329 @@ class PruebaVentanaRestream(unittest.TestCase):
             dialogo._pagina_perfiles._pedir_perfil(None, [])
         self.assertEqual([True], recibidos)
 
+    def _focos_con_tab(self, inicio):
+        inicio.SetFocus()
+        wx.Yield()
+        vistos = []
+        for _vuelta in range(12):
+            actual = wx.Window.FindFocus()
+            if actual is None:
+                break
+            vistos.append(actual)
+            if not actual.Navigate(wx.NavigationKeyEvent.IsForward):
+                break
+            wx.Yield()
+            if wx.Window.FindFocus() is inicio:
+                break
+        return vistos
+
+    def test_p2_franja_muestra_solo_el_titular_en_cuenta_y_conserva_el_alto(
+            self):
+        dialogo = self._ventana(cuenta=CuentaFalsa(False))
+        dialogo.ShowWithoutActivating()
+        self.addCleanup(dialogo.Hide)
+        dialogo.Layout()
+        wx.Yield()
+        franja = dialogo._franja
+        self.assertEqual(franja.GetName(), "BandaRestream")
+        self.assertEqual(franja._titular.GetName(),
+                         "Sin cuenta de Restream")
+        self.assertEqual(franja._detalle.GetName(), "")
+        alto = franja.GetSize().height
+        self.assertGreater(alto, 0)
+
+        dialogo.nb.SetSelection(1)
+        evento = mock.Mock()
+        evento.GetSelection.return_value = 1
+        dialogo._al_cambiar_pestana(evento)
+        dialogo.Layout()
+        wx.Yield()
+        self.assertEqual(franja._titular.GetName(),
+                         "Sin cuenta de Restream")
+        self.assertEqual(
+            franja._detalle.GetName(),
+            "Conéctala para transmitir a varias plataformas a la vez.")
+        self.assertEqual(franja.GetSize().height, alto)
+
+        dialogo.nb.SetSelection(0)
+        evento = mock.Mock()
+        evento.GetSelection.return_value = 0
+        dialogo._al_cambiar_pestana(evento)
+        dialogo.Layout()
+        wx.Yield()
+        self.assertEqual(franja._detalle.GetName(), "")
+        self.assertEqual(franja.GetSize().height, alto)
+
+    def test_p3_sin_cuenta_destinos_muestra_solo_conectar_cuenta_en_orden(
+            self):
+        dialogo = self._ventana(cuenta=CuentaFalsa(False))
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        dialogo.nb.SetSelection(1)
+        wx.Yield()
+        pagina = dialogo._pagina_destinos
+        self.assertTrue(pagina.btn_conectar.IsShown())
+        self.assertTrue(pagina.btn_conectar.IsEnabled())
+        self.assertFalse(pagina.btn_agregar.IsShown())
+        self.assertFalse(pagina.btn_actualizar.IsShown())
+        if not tema.ALTO_CONTRASTE:
+            self.assertEqual(pagina.btn_conectar.GetBackgroundColour(),
+                             tema._T.primary)
+        orden = self._focos_con_tab(pagina.lista)
+        self.assertEqual(
+            ["Destinos", "Conectar cuenta", "Cerrar"],
+            [control.GetName() for control in orden[:3]])
+
+    def test_p4_sin_cuenta_eventos_muestra_lista_y_conectar_cuenta_en_orden(
+            self):
+        dialogo = self._ventana(cuenta=CuentaFalsa(False))
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        dialogo.nb.SetSelection(3)
+        wx.Yield()
+        pagina = dialogo._pagina_eventos
+        self.assertTrue(pagina.lista.IsShown())
+        self.assertEqual(
+            "No hay eventos. Aquí aparecen los directos programados en tu "
+            "cuenta de Restream. Usa Conectar cuenta para verlos.",
+            pagina.lista.GetString(0))
+        self.assertTrue(pagina.btn_conectar.IsShown())
+        self.assertFalse(pagina.btn_actualizar.IsShown())
+        self.assertFalse(pagina.cho_mostrar.IsShown())
+        self.assertFalse(pagina.lbl_mostrar.IsShown())
+        self.assertFalse(pagina.detalle.IsShown())
+        self.assertFalse(pagina.lbl_detalle.IsShown())
+        if not tema.ALTO_CONTRASTE:
+            self.assertEqual(pagina.btn_conectar.GetBackgroundColour(),
+                             tema._T.primary)
+
+        orden = self._focos_con_tab(pagina.lista)
+        self.assertEqual(
+            ["Eventos", "Conectar cuenta", "Cerrar"],
+            [control.GetName() for control in orden[:3]])
+
+    def test_p5_con_cuenta_agregar_y_nuevo_son_principales_y_eliminar_aparte(
+            self):
+        dialogo = self._ventana(
+            cuenta=CuentaFalsa(True), destinos=_destinos,
+            guardados=[_perfil()])
+        dialogo.ShowWithoutActivating()
+        self.addCleanup(dialogo.Hide)
+        dialogo.Layout()
+        wx.Yield()
+        destinos = dialogo._pagina_destinos
+        perfiles_pagina = dialogo._pagina_perfiles
+        self.assertTrue(destinos.btn_agregar.IsShown())
+        self.assertFalse(destinos.btn_conectar.IsShown())
+        if not tema.ALTO_CONTRASTE:
+            self.assertEqual(destinos.btn_agregar.GetBackgroundColour(),
+                             tema._T.primary)
+            self.assertEqual(perfiles_pagina.btn_nuevo.GetBackgroundColour(),
+                             tema._T.primary)
+        self.assertEqual(
+            ["Nuevo &perfil…", "&Editar…", "Más accio&nes", "E&liminar"],
+            [boton.GetLabel() for boton in (
+                perfiles_pagina.btn_nuevo, perfiles_pagina.btn_editar,
+                perfiles_pagina.btn_mas, perfiles_pagina.btn_eliminar)])
+        dialogo.nb.SetSelection(2)
+        dialogo.Layout()
+        perfiles_pagina.Layout()
+        wx.Yield()
+        mas = rect_visible(perfiles_pagina.btn_mas)
+        eliminar = rect_visible(perfiles_pagina.btn_eliminar)
+        self.assertEqual(
+            eliminar.x - (mas.x + mas.width),
+            perfiles_pagina.btn_eliminar.FromDIP(botonera.HUECO_ELIMINAR))
+
+    def test_p5_los_cuatro_botones_de_perfiles_comparten_renglon_en_espanol_e_ingles(
+            self):
+        esperados = (
+            ("es", ["Nuevo &perfil…", "&Editar…", "Más accio&nes",
+                    "E&liminar"]),
+            ("en", ["New &profile…", "&Edit…", "More &actions", "De&lete"]),
+        )
+        for idioma, etiquetas in esperados:
+            with self.subTest(idioma=idioma):
+                with (ingles() if idioma == "en" else nullcontext()):
+                    dialogo = self._ventana(guardados=[_perfil()])
+                    dialogo.ShowWithoutActivating()
+                    self.addCleanup(dialogo.Hide)
+                    dialogo.nb.SetSelection(2)
+                    dialogo.Layout()
+                    pagina = dialogo._pagina_perfiles
+                    pagina.Layout()
+                    wx.Yield()
+                    botones = (pagina.btn_nuevo, pagina.btn_editar,
+                               pagina.btn_mas, pagina.btn_eliminar)
+                    self.assertEqual(
+                        etiquetas,
+                        [boton.GetLabel() for boton in botones])
+                    rects = [rect_visible(boton) for boton in botones]
+                    self.assertEqual(len({rect.y for rect in rects}), 1)
+                    self.assertLessEqual(max(
+                        rect.x + rect.width for rect in rects),
+                        pagina.GetSize().width)
+
+    def test_p5_las_acciones_en_mas_conservan_el_menu_y_alt(self):
+        dialogo = self._ventana(guardados=[_perfil()])
+        pagina = dialogo._pagina_perfiles
+        self.assertEqual({"renombrar", "duplicar"},
+                         set(pagina._aceleradores))
+        for clave in ("renombrar", "duplicar"):
+            with self.subTest(clave=clave):
+                codigo = pagina._aceleradores[clave]
+                evento = wx.CommandEvent(wx.EVT_MENU.typeId, codigo)
+                accion = "renombrar" if clave == "renombrar" else "duplicar"
+                with mock.patch.object(pagina, accion) as llamada:
+                    pagina.GetEventHandler().ProcessEvent(evento)
+                llamada.assert_called_once_with()
+        with mock.patch.object(
+                pagina._lista_acciones, "abrir_mas") as abrir:
+            pagina.btn_mas.GetEventHandler().ProcessEvent(
+                wx.CommandEvent(wx.EVT_BUTTON.typeId,
+                                pagina.btn_mas.GetId()))
+        abrir.assert_called_once_with(
+            pagina.btn_mas, ("renombrar", "duplicar"))
+
+    def test_p4_sin_cuenta_eventos_lista_empieza_como_la_de_destinos(self):
+        dialogo = self._ventana(cuenta=CuentaFalsa(False))
+        dialogo.ShowWithoutActivating()
+        self.addCleanup(dialogo.Hide)
+        alturas = {}
+        for nombre, indice in (("destinos", 1), ("eventos", 3)):
+            dialogo.nb.SetSelection(indice)
+            dialogo.Layout()
+            pagina = dialogo.nb.GetPage(indice)
+            pagina.Layout()
+            wx.Yield()
+            alturas[nombre] = (
+                pagina.lista.GetScreenPosition().y
+                - pagina.GetScreenPosition().y)
+        self.assertEqual(alturas["eventos"], alturas["destinos"])
+
+    def test_al_desconectar_no_quedan_los_destinos_de_la_cuenta_anterior(self):
+        cuenta = CuentaFalsa(True)
+
+        def desconectar():
+            cuenta.estado = False
+
+        dialogo = self._ventana(cuenta=cuenta, al_desconectar=desconectar)
+        pagina = dialogo._pagina_destinos
+        self.assertTrue(_esperar(lambda: pagina.destinos))
+        with mock.patch.object(restream_ventana, "avisar"):
+            dialogo._desconectar()
+            self.assertTrue(_esperar(
+                lambda: not dialogo._trabajo_en_curso))
+        self.assertEqual(pagina.destinos, [])
+        self.assertEqual(pagina.lista.GetStrings(),
+                         [restream_pagina_destinos.SIN_CUENTA])
+
+    def _conectar_y_desconectar_desde(self, indice):
+        cuenta = CuentaFalsa(False)
+        liberar = threading.Event()
+        llamadas = []
+
+        def conectar(_parada):
+            llamadas.append(True)
+            liberar.wait(5)
+            cuenta.estado = True
+
+        def desconectar():
+            cuenta.estado = False
+
+        dialogo = self._ventana(
+            cuenta=cuenta, al_conectar=conectar,
+            al_desconectar=desconectar, canales=lambda: [],
+            destinos=lambda: [])
+        pagina = (dialogo._pagina_destinos if indice == 1
+                  else dialogo._pagina_eventos)
+        boton = pagina.btn_conectar
+        lista = pagina.lista
+        dialogo.Show()
+        self.addCleanup(dialogo.Hide)
+        dialogo.nb.SetSelection(indice)
+        dialogo.Layout()
+        wx.Yield()
+        boton.SetFocus()
+        wx.Yield()
+        self.assertTrue(boton.HasFocus())
+        try:
+            boton.GetEventHandler().ProcessEvent(
+                wx.CommandEvent(wx.EVT_BUTTON.typeId, boton.GetId()))
+            self.assertTrue(_esperar(lambda: llamadas))
+            self.assertEqual(
+                redaccion.etiqueta_con_motivo(
+                    "Co&nectar cuenta", "Esperando a Restream"),
+                boton.GetLabel())
+            with mock.patch(
+                    f"{type(pagina).__module__}.anunciar") as anunciar:
+                boton.GetEventHandler().ProcessEvent(
+                    wx.CommandEvent(wx.EVT_BUTTON.typeId, boton.GetId()))
+            anunciar.assert_called_once_with("Esperando a Restream.")
+            self.assertEqual(len(llamadas), 1)
+            self.assertEqual(dialogo._franja._titular.GetName(),
+                             "Conectando con Restream…")
+            liberar.set()
+            self.assertTrue(_esperar(
+                lambda: dialogo._pagina_destinos.btn_agregar.IsShown()
+                and not dialogo._pagina_destinos.btn_conectar.IsShown()))
+        finally:
+            liberar.set()
+
+        self.assertTrue(_esperar(
+            lambda: dialogo._pagina_destinos.leidos))
+        self.assertIs(wx.Window.FindFocus(), lista)
+        self.assertTrue(
+            dialogo._pagina_cuenta.btn_desconectar.IsShown())
+        self.assertFalse(
+            dialogo._pagina_cuenta.btn_conectar.IsShown())
+        self.assertTrue(dialogo._pagina_cuenta.txt_estado.GetValue()
+                        .startswith("Cuenta de Restream conectada."))
+        self.assertTrue(dialogo._pagina_destinos.btn_agregar.IsShown())
+        self.assertTrue(
+            dialogo._pagina_destinos.btn_actualizar.IsShown())
+        self.assertFalse(dialogo._pagina_destinos.btn_conectar.IsShown())
+        self.assertTrue(
+            dialogo._pagina_perfiles.btn_nuevo.IsShown())
+        eventos = dialogo._pagina_eventos
+        self.assertTrue(eventos.btn_actualizar.IsShown())
+        self.assertTrue(eventos.cho_mostrar.IsShown())
+        self.assertTrue(eventos.detalle.IsShown())
+        self.assertFalse(eventos.btn_conectar.IsShown())
+        self.assertEqual(
+            eventos.lista.GetString(0),
+            "No hay eventos. Aquí aparecen los directos programados en tu "
+            "cuenta de Restream. Usa Actualizar para volver a leerlos.")
+        self.assertEqual(dialogo._franja._titular.GetName(),
+                         "Cuenta de Restream conectada")
+        self.assertIn("0 destinos, 0 activos. 0 perfiles.",
+                      dialogo._franja._detalle.GetName())
+
+        dialogo._desconectar()
+        self.assertTrue(_esperar(
+            lambda: dialogo._pagina_destinos.btn_conectar.IsShown()))
+        self.assertFalse(dialogo._pagina_destinos.btn_agregar.IsShown())
+        self.assertTrue(eventos.btn_conectar.IsShown())
+        self.assertFalse(eventos.btn_actualizar.IsShown())
+        self.assertFalse(eventos.cho_mostrar.IsShown())
+        self.assertEqual(
+            eventos.lista.GetString(0),
+            "No hay eventos. Aquí aparecen los directos programados en tu "
+            "cuenta de Restream. Usa Conectar cuenta para verlos.")
+        self.assertEqual(
+            dialogo._pagina_destinos.lista.GetString(0),
+            "No hay cuenta de Restream. Aquí aparecen los canales conectados "
+            "a tu cuenta. Usa Conectar cuenta para verlos.")
+        self.assertTrue(dialogo._pagina_cuenta.btn_conectar.IsShown())
+        self.assertEqual(dialogo._franja._titular.GetName(),
+                         "Sin cuenta de Restream")
+
+    def test_p6_conectar_o_desconectar_actualiza_las_cuatro_paginas_y_el_foco(
+            self):
+        for indice in (1, 3):
+            with self.subTest(pagina=indice):
+                self._conectar_y_desconectar_desde(indice)
+
     def test_letras_de_acceso_sin_repetir_en_cada_pestana(self):
         dialogo = self._ventana(guardados=[_perfil()])
         for pagina, repetidas in repetidas_con_lo_de_fuera(
@@ -1483,7 +1804,8 @@ class PruebaPaginaEventos(unittest.TestCase):
              ("ListBox", "Eventos"),
              ("StaticText", "&Detalle del evento:"),
              ("CampoEstado", "Detalle del evento"),
-             ("Button", "Actualizar")])
+             ("Button", "Actualizar"),
+             ("Button", "Conectar cuenta")])
         mostrar = rect_visible(pagina.cho_mostrar)
         self.assertEqual(
             mostrar.x - (pagina.lbl_mostrar.GetPosition().x
@@ -1777,8 +2099,7 @@ class PruebaPaginaEventos(unittest.TestCase):
         self.assertEqual(1, pagina.lista.GetCount())
         self.assertEqual(
             "No hay eventos. Aquí aparecen los directos programados en tu "
-            "cuenta de Restream. Conecta tu cuenta en la pestaña Cuenta para "
-            "verlos.",
+            "cuenta de Restream. Usa Conectar cuenta para verlos.",
             pagina.lista.GetString(0))
         self.assertEqual(
             "Conecta una cuenta de Restream en la pestaña Cuenta.",

@@ -111,6 +111,7 @@ SUPERFICIES = {
     "ventana_espera.py": "escena",
     "skin/linea_espera.py": "escena",
     "restream_ventana.py": "restream",
+    "restream_banda.py": "restream",
     "restream_pagina_perfiles.py": "restream",
     "restream_pagina_destinos.py": "restream",
     "restream_pagina_cuenta.py": "restream",

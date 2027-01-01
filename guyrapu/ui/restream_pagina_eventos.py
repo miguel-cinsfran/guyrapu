@@ -19,21 +19,24 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.restream import eventos as eventos_restream
 from guyrapu.restream.api import ErrorApi
 from guyrapu.ui import (
-    fila_del_mouse, fila_restream, formulario, menu_de_fila, restream_menus)
+    boton_motivo, fila_del_mouse, fila_restream, formulario, menu_de_fila,
+    restream_menus, tema)
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.gui import copiar_al_portapapeles
 from guyrapu.ui.lista_acciones import ListaConVacio
-from guyrapu.ui.preferencias_comun import CampoEstado
+from guyrapu.ui.preferencias_comun import CampoEstado, mostrar_control
 from guyrapu.ui.skin import filas
 from guyrapu.voice import sound_player as _snd
 
 abrir_navegador = webbrowser.open
 
-# Traductores: fila sin cuenta de Restream; «Cuenta» es el nombre de la pestaña.
+# Traductores: fila sin cuenta de Restream; «Conectar cuenta» es el botón.
 SIN_CUENTA = N_(
     "No hay eventos. Aquí aparecen los directos programados en tu cuenta de "
-    "Restream. Conecta tu cuenta en la pestaña Cuenta para verlos.")
+    "Restream. Usa Conectar cuenta para verlos.")
+# Traductores: motivo del botón de conectar mientras Restream espera.
+_MOTIVO_ESPERANDO = N_("Esperando a Restream")
 # Traductores: fila de eventos vacía de verdad.
 VACIO = N_(
     "No hay eventos. Aquí aparecen los directos programados en tu cuenta de "
@@ -53,17 +56,21 @@ TIPOS_POR_INDICE = (
 class PaginaEventos(wx.Panel):
 
     def __init__(self, parent, leer_eventos, leer_estadisticas,
-                 obtener_nombres, conectada):
+                 obtener_nombres, conectada, al_conectar=None):
         super().__init__(parent, name="PaginaEventosRestream")
         self._leer_eventos = leer_eventos
         self._leer_estadisticas = leer_estadisticas
         self._obtener_nombres = obtener_nombres
         self._esta_conectada = conectada
+        self._al_conectar = al_conectar or (lambda: None)
+        self._trabajo_en_curso = False
+        self._conectada_antes = None
         self._eventos = []
         self._tipo = eventos_restream.TIPO_PROXIMOS
         self._primera_vez = True
         self._vivo = True
         self._crear_ui()
+        self.actualizar_cuenta()
 
     def _crear_ui(self):
         vs = wx.BoxSizer(wx.VERTICAL)
@@ -82,7 +89,8 @@ class PaginaEventos(wx.Panel):
         fila_mostrar = wx.BoxSizer(wx.HORIZONTAL)
         formulario.agregar_en_renglon(
             fila_mostrar, self.lbl_mostrar, self.cho_mostrar, expandir=False)
-        vs.Add(fila_mostrar, 0, wx.TOP | wx.BOTTOM, 8)
+        vs.Add(fila_mostrar, 0, wx.TOP, 8)
+        vs.AddSpacer(8)
 
     def _crear_lista(self, vs):
         self.lista = wx.ListBox(
@@ -110,11 +118,42 @@ class PaginaEventos(wx.Panel):
     def _crear_botones(self, vs):
         self.btn_actualizar = wx.Button(
             self, label=_("A&ctualizar"), name=_("Actualizar"))
-        nombre_accesible(self.btn_actualizar,
-                         self.btn_actualizar.GetName())
+        self.btn_conectar = wx.Button(
+            self, label=_("Co&nectar cuenta"), name=_("Conectar cuenta"))
+        for boton in (self.btn_actualizar, self.btn_conectar):
+            nombre_accesible(boton, boton.GetName())
+        tema.boton_principal(self.btn_actualizar)
+        tema.boton_principal(self.btn_conectar)
         self.btn_actualizar.Bind(
             wx.EVT_BUTTON, lambda evento: self.actualizar())
-        vs.Add(self.btn_actualizar, 0, wx.TOP | wx.BOTTOM, 10)
+        self.btn_conectar.Bind(wx.EVT_BUTTON, self._al_pulsar_conectar)
+        vs.Add(formulario.fila_de_botones(
+            (self.btn_actualizar, self.btn_conectar)),
+            0, wx.TOP | wx.BOTTOM, 10)
+
+    def actualizar_cuenta(self):
+        conectada = self._conectada()
+        for control in (self.lbl_mostrar, self.cho_mostrar,
+                        self.lbl_detalle, self.detalle):
+            mostrar_control(control, conectada, self.lista)
+        mostrar_control(self.btn_actualizar, conectada, self.lista)
+        mostrar_control(self.btn_conectar, not conectada, self.lista)
+        if conectada == self._conectada_antes:
+            return
+        self._conectada_antes = conectada
+        self.reiniciar()
+
+    def fijar_trabajo_en_curso(self, trabajo_en_curso):
+        self._trabajo_en_curso = bool(trabajo_en_curso)
+        motivo = _(_MOTIVO_ESPERANDO) if trabajo_en_curso else ""
+        boton_motivo.poner(
+            self.btn_conectar, _("Co&nectar cuenta"), motivo)
+
+    def _al_pulsar_conectar(self, _evento):
+        if self._trabajo_en_curso:
+            anunciar(f"{_(_MOTIVO_ESPERANDO)}.")
+            return
+        self._al_conectar()
 
     def al_mostrarse(self):
         """La primera vez que se muestra la pestaña, lee la lista."""

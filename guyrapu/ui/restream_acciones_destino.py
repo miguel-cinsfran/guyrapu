@@ -1,6 +1,7 @@
 # Copyright (C) 2026 Miguel Ángel Insfrán Caballero. Condiciones adicionales en NOTICE.
 # SPDX-License-Identifier: GPL-3.0-only
-"""Acciones de la pestaña Destinos: activar, cambiar el título y agregar.
+"""Acciones de la pestaña Destinos: activar, cambiar el título, agregar y
+eliminar.
 
 Cada llamada a Restream corre en su hilo y vuelve al hilo de la interfaz con
 `VentanaRestream._en_hilo_principal`, que ya descarta lo que llega después de
@@ -59,12 +60,30 @@ def agregar_manual(ventana):
              lambda plataformas: _pedir_manual(ventana, plataformas))
 
 
-def _en_hilo(ventana, nombre, llamada, al_terminar):
+def eliminar(ventana):
+    """Pide confirmación y elimina el destino elegido."""
+    destino = ventana._pagina_destinos.seleccionado()
+    if destino is None:
+        anunciar(_("Sin selección"))
+        return
+    if ventana._funcion_eliminar is None:
+        return
+    if not ventana._pagina_destinos.confirmar(destino.texto):
+        return
+    _en_hilo(
+        ventana, "RestreamEliminar",
+        lambda: ventana._funcion_eliminar(destino.id),
+        lambda _resultado: _destino_eliminado(ventana, destino.id),
+        al_fallar=_fallo_eliminar)
+
+
+def _en_hilo(ventana, nombre, llamada, al_terminar, al_fallar=None):
     def _correr():
         try:
             resultado = llamada()
         except Exception as exc:
-            ventana._en_hilo_principal(_fallo, ventana, exc)
+            ventana._en_hilo_principal(
+                al_fallar or _fallo, ventana, exc)
         else:
             ventana._en_hilo_principal(al_terminar, resultado)
 
@@ -113,6 +132,21 @@ def _titulo_cambiado(ventana):
     ventana._error_destinos = ""
     ventana._actualizar_cuenta()
     avisar(_("Título cambiado."), "listo")
+
+
+def _fallo_eliminar(ventana, _error):
+    texto = _("No se pudo eliminar el destino. Vuelve a intentarlo.")
+    ventana._error_destinos = texto
+    ventana._actualizar_cuenta()
+    avisar(texto, "error", error=True)
+
+
+def _destino_eliminado(ventana, identificador):
+    ventana._destinos = [destino for destino in ventana._destinos
+                         if destino.id != identificador]
+    ventana._pagina_destinos.mostrar(ventana._destinos)
+    ventana._actualizar_cuenta()
+    anunciar(_("Destino eliminado."))
 
 
 def _pedir_manual(ventana, plataformas):
