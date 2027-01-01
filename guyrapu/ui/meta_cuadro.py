@@ -49,26 +49,28 @@ class DialogoMeta(CuadroEdicion):
         formulario.agregar_fila(vs, rotulo, self.txt_nombre)
         rotulo = fila_label(panel, _("&Tipo:"))
         self.cho_que_cuenta = eleccion(panel, _("&Tipo:"), _que_cuenta())
-        formulario.agregar_fila(vs, rotulo, self.cho_que_cuenta)
-        rotulo = fila_label(panel, _("&Objetivo:"))
+        rotulo_objetivo = fila_label(panel, _("&Objetivo:"))
         self.sp_objetivo = contador(
             panel, _("&Objetivo:"), 0, OBJETIVO_MAXIMO, 1)
-        formulario.agregar_fila(vs, rotulo, self.sp_objetivo, numerico=True)
+        formulario.agregar_par(
+            vs, (rotulo, self.cho_que_cuenta, False),
+            (rotulo_objetivo, self.sp_objetivo, True))
         rotulo = fila_label(panel, _("Esti&lo:"))
         self.cho_estilo = eleccion(
             panel, _("Esti&lo:"), self._opciones.opciones_estilo())
-        formulario.agregar_fila(vs, rotulo, self.cho_estilo)
-        rotulo = fila_label(panel, _("&Festejo:"))
+        rotulo_festejo = fila_label(panel, _("&Festejo:"))
         self.cho_festejo = eleccion(
             panel, _("&Festejo:"),
             [_("Ninguno")] + self._opciones.nombres_medios())
-        formulario.agregar_fila(vs, rotulo, self.cho_festejo)
+        formulario.agregar_par(
+            vs, (rotulo, self.cho_estilo, False),
+            (rotulo_festejo, self.cho_festejo, False))
         self.chk_en_video = casilla(
             panel, _("Mostrar a&vance en el vídeo"))
         self.chk_avisar = casilla(
             panel, _("Avisar a la mitad y cerca del o&bjetivo"))
-        formulario.agregar_casillas(
-            vs, (self.chk_en_video, self.chk_avisar))
+        formulario.agregar_casillas(vs, (self.chk_en_video,))
+        formulario.agregar_casillas(vs, (self.chk_avisar,))
 
     def _cargar(self):
         meta = metas_guardadas.a_meta(self._datos)

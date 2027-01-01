@@ -24,6 +24,7 @@ TITULO_AGREGAR = N_("Agregar alerta")
 TITULO_EDITAR = N_("Editar alerta")
 AYUDA_TARJETA = N_(
     "Puedes usar {usuario}, {cantidad}, {regalo}, {texto} y {contador}.")
+AYUDA_REGALO = N_("Déjalo vacío para cualquier regalo.")
 
 
 def _eventos():
@@ -67,9 +68,9 @@ class DialogoDisparador(CuadroEdicion):
         derecha = wx.BoxSizer(wx.VERTICAL)
         self._crear_cuando(panel, izquierda)
         self._crear_contenido(panel, derecha)
-        self._crear_alcance(panel, derecha)
-        self._crear_aviso(panel, derecha)
         formulario.columnas(self.vertical, izquierda, derecha)
+        self._crear_alcance(panel, self.vertical)
+        self._crear_aviso(panel, self.vertical)
 
     def _crear_botones(self):
         super()._crear_botones()
@@ -82,7 +83,8 @@ class DialogoDisparador(CuadroEdicion):
         for indice, hijo in enumerate(hijos[:-1]):
             if (isinstance(hijo, wx.StaticText)
                     and not formulario.es_titulo_de_seccion(hijo)
-                    and not isinstance(hijos[indice + 1], wx.Button)):
+                    and not isinstance(hijos[indice + 1],
+                                       (wx.Button, wx.StaticText))):
                 # El foco de un contador es su edición interna, que NVDA
                 # nombra con el rótulo y sus dos puntos: debe seguir igual.
                 if isinstance(hijos[indice + 1], ContadorAccesible):
@@ -97,22 +99,26 @@ class DialogoDisparador(CuadroEdicion):
         formulario.agregar_fila(vs, rotulo, self.txt_nombre)
         rotulo = fila_label(panel, _("E&vento:"))
         self.cho_evento = eleccion(panel, _("E&vento:"), _eventos())
-        formulario.agregar_fila(vs, rotulo, self.cho_evento)
-        rotulo = fila_label(panel, _("Cantidad mín&ima:"))
+        rotulo_minimo = fila_label(panel, _("Cantidad mín&ima:"))
         self.txt_minimo = campo(panel, _("Cantidad mín&ima:"))
-        formulario.agregar_fila(vs, rotulo, self.txt_minimo)
+        formulario.agregar_par(
+            vs, (rotulo, self.cho_evento, False),
+            (rotulo_minimo, self.txt_minimo, False))
         rotulo = fila_label(panel, _("Nom&bre del regalo:"))
         self.txt_regalo = campo(
             panel, _("Nom&bre del regalo:"),
             ayuda=_("Déjalo vacío para cualquier regalo. Escribe el nombre "
                     "tal como lo lee Guyrapu."))
         formulario.agregar_fila(vs, rotulo, self.txt_regalo)
+        nota = wx.StaticText(panel, label=_(AYUDA_REGALO))
+        formulario.agregar_nota(vs, nota)
 
     def _crear_contenido(self, panel, columna):
         self._contenido = seccion_contenido.SeccionContenido(
             panel, columna,
             ("texto", "mostrar_en", "medio", "segundos", "estilo"),
-            ayuda=_(AYUDA_TARJETA), destinos=_destinos(),
+            ayuda=_(AYUDA_TARJETA), nota=_(AYUDA_TARJETA),
+            destinos=_destinos(),
             medios=self._opciones.nombres_medios(),
             estilos=self._opciones.opciones_estilo())
         self.txt_tarjeta = self._contenido.txt_texto
@@ -129,17 +135,16 @@ class DialogoDisparador(CuadroEdicion):
             panel, _("Pe&rmiso:"), _permisos())
         rotulo_nombres = fila_label(panel, _("Nombres &permitidos:"))
         self.txt_nombres = campo(panel, _("Nombres &permitidos:"))
-        formulario.agregar_par(
-            vs, (rotulo_permiso, self.cho_permiso, False),
-            (rotulo_nombres, self.txt_nombres, False))
         rotulo_uno = fila_label(panel, _("Espera &general (segundos):"))
         self.sp_espera = contador(
             panel, _("Espera &general (segundos):"), 0, 3600, 5)
         rotulo_dos = fila_label(panel, _("Espera por pers&ona (segundos):"))
         self.sp_persona = contador(
             panel, _("Espera por pers&ona (segundos):"), 0, 3600, 30)
-        formulario.agregar_par(
-            vs, (rotulo_uno, self.sp_espera, True),
+        formulario.agregar_cuarteto(
+            vs, (rotulo_permiso, self.cho_permiso, False),
+            (rotulo_nombres, self.txt_nombres, False),
+            (rotulo_uno, self.sp_espera, True),
             (rotulo_dos, self.sp_persona, True))
 
     def _crear_aviso(self, panel, columna):

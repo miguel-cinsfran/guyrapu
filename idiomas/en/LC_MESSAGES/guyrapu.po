@@ -11938,24 +11938,12 @@ msgid "A&lias:"
 msgstr "A&lias:"
 
 #: guyrapu/ui/comando_cuadro.py
-msgid "&Permiso:"
-msgstr "&Permission:"
-
-#: guyrapu/ui/comando_cuadro.py
-msgid "&Nombres:"
-msgstr "&Names:"
-
-#: guyrapu/ui/comando_cuadro.py
 msgid "&Ubicación:"
 msgstr "&Location:"
 
 #: guyrapu/ui/comando_cuadro.py
 msgid "Ata&jo:"
 msgstr "&Shortcut:"
-
-#: guyrapu/ui/comando_cuadro.py
-msgid "Espera ent&re usos (segundos):"
-msgstr "Wait between &uses (seconds):"
 
 #: guyrapu/ui/comando_cuadro.py guyrapu/ui/disparador_cuadro.py
 msgid "Espera por pers&ona (segundos):"
@@ -14584,11 +14572,6 @@ msgid "Editar estilo del vídeo"
 msgstr "Edit video style"
 
 #: guyrapu/ui/estilo_cuadro.py
-#, python-format
-msgid "&Tamaño (% del lado menor del vídeo):"
-msgstr "&Size (% of the video's shorter side):"
-
-#: guyrapu/ui/estilo_cuadro.py
 msgid "Ne&grita"
 msgstr "&Bold"
 
@@ -14625,16 +14608,8 @@ msgid "Animación de &entrada:"
 msgstr "&Entrance animation:"
 
 #: guyrapu/ui/estilo_cuadro.py
-msgid "Du&ración de la entrada (milisegundos):"
-msgstr "Entry dura&tion (milliseconds):"
-
-#: guyrapu/ui/estilo_cuadro.py
 msgid "Animación de &salida:"
 msgstr "&Exit animation:"
-
-#: guyrapu/ui/estilo_cuadro.py
-msgid "D&uración de la salida (milisegundos):"
-msgstr "Exit dur&ation (milliseconds):"
 
 #: guyrapu/ui/estilo_cuadro.py
 msgid "Es&quinas redondeadas"
@@ -17702,10 +17677,6 @@ msgstr "Interval ma&ximum, in minutes:"
 #: guyrapu/ui/mensaje_automatico_cuadro.py
 msgid "Mensajes del c&hat entre uno y otro:"
 msgstr "Chat messa&ges in between:"
-
-#: guyrapu/ui/mensaje_automatico_cuadro.py
-msgid "Acti&vo"
-msgstr "Acti&ve"
 
 # Necesita
 # intervalo
@@ -23960,4 +23931,37 @@ msgid ""
 msgstr ""
 "There are no events. The scheduled live streams in your Restream account "
 "appear here. Use Connect account to see them."
+
+#: guyrapu/ui/comando_cuadro.py
+msgid "Separa los alias con comas."
+msgstr "Separate the aliases with commas."
+
+#: guyrapu/ui/disparador_cuadro.py
+msgid "Déjalo vacío para cualquier regalo."
+msgstr "Leave it empty for any gift."
+
+#: guyrapu/ui/estilo_cuadro.py
+msgid "Según la orientación"
+msgstr "Based on orientation"
+
+#: guyrapu/ui/estilo_cuadro.py
+msgid "Posición"
+msgstr "Position"
+
+#: guyrapu/ui/estilo_cuadro.py
+msgid "Ent&rada (milisegundos):"
+msgstr "Entr&y (milliseconds):"
+
+#: guyrapu/ui/estilo_cuadro.py
+msgid "Sal&ida (milisegundos):"
+msgstr "Ex&it (milliseconds):"
+
+#: guyrapu/ui/mensaje_automatico_cuadro.py
+msgid "Frecuencia"
+msgstr "Frequency"
+
+#: guyrapu/ui/estilo_cuadro.py
+#, python-format
+msgid "&Tamaño (% del vídeo):"
+msgstr "&Size (% of the video):"
 

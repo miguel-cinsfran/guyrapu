@@ -23,6 +23,7 @@ from guyrapu.ui.preferencias_comun import (EleccionTexto, fila_label,
 
 TITULO_AGREGAR = N_("Agregar estilo del vídeo")
 TITULO_EDITAR = N_("Editar estilo del vídeo")
+ZONA_AUTOMATICA = N_("Según la orientación")
 
 
 def clave_nueva(usados) -> str:
@@ -58,8 +59,9 @@ class DialogoEstilo(CuadroEdicion):
         self._crear_nombre(panel, izquierda)
         self._crear_texto(panel, izquierda)
         self._crear_contorno_fondo(panel, derecha)
-        self._crear_animacion(panel, derecha)
+        self._crear_posicion(panel, derecha)
         formulario.columnas(self.vertical, izquierda, derecha)
+        self._crear_animacion(panel, self.vertical)
 
     def _crear_nombre(self, panel, columna):
         vs = formulario.agregar_seccion(columna, panel, _("Estilo"))
@@ -74,23 +76,27 @@ class DialogoEstilo(CuadroEdicion):
             panel, _("&Fuente:"), self._base.get("fuente", ""))
         self.cho_fuente = self._fuente.control
         formulario.agregar_fila(vs, rotulo, self.cho_fuente)
-        rotulo = fila_label(panel, _("&Tamaño (% del lado menor del vídeo):"))
+        rotulo = fila_label(panel, _("&Tamaño (% del vídeo):"))
         self.sp_tamano = DecimalAccesible(
             panel, min=2, max=15, initial=5, inc=0.5,
-            name=nombre_de_etiqueta(_("&Tamaño (% del lado menor del vídeo):")))
+            name=nombre_de_etiqueta(_("&Tamaño (% del vídeo):")))
         self.sp_tamano.SetDigits(1)
-        formulario.agregar_fila(vs, rotulo, self.sp_tamano, numerico=True)
-        self.chk_negrita = casilla(panel, _("Ne&grita"))
-        formulario.agregar_fila(vs, None, self.chk_negrita)
         etiqueta, self._color_texto = self._campo_color(
             panel, _("Color del te&xto:"),
             self._base.get("color_texto", ""))
         self.cho_color_texto = self._color_texto.control
-        formulario.agregar_fila(vs, etiqueta, self.cho_color_texto)
+        formulario.agregar_par(
+            vs, (rotulo, self.sp_tamano, True),
+            (etiqueta, self.cho_color_texto, False))
+        self.chk_negrita = casilla(panel, _("Ne&grita"))
+        formulario.agregar_fila(vs, None, self.chk_negrita)
+
+    def _crear_posicion(self, panel, columna):
+        vs = formulario.agregar_seccion(columna, panel, _("Posición"))
         etiqueta_alineacion, self.cho_alineacion = self._eleccion(
             panel, _("A&lineación:"), estilo_opciones.opciones_alineacion())
         etiqueta_zona, self.cho_zona = self._eleccion(
-            panel, _("&Zona:"), estilo_opciones.opciones_zona())
+            panel, _("&Zona:"), self._opciones_zona())
         formulario.agregar_par(
             vs, (etiqueta_alineacion, self.cho_alineacion, False),
             (etiqueta_zona, self.cho_zona, False))
@@ -111,7 +117,8 @@ class DialogoEstilo(CuadroEdicion):
         self.chk_esquinas = casilla(panel, _("Es&quinas redondeadas"))
         self.chk_sombra = casilla(panel, _("So&mbra"))
         formulario.agregar_casillas(
-            vs, (self.chk_esquinas, self.chk_sombra))
+            vs, (self.chk_esquinas, self.chk_sombra),
+            entre_columnas=formulario.ENTRE_COLUMNAS)
 
     def _crear_animacion(self, panel, columna):
         vs = formulario.agregar_seccion(columna, panel, _("Animación"))
@@ -119,20 +126,21 @@ class DialogoEstilo(CuadroEdicion):
             panel, _("Animación de &entrada:"),
             estilo_opciones.opciones_entrada())
         etiqueta_ms_entrada, self.sp_ms_entrada = self._numero(
-            panel, _("Du&ración de la entrada (milisegundos):"),
-            100, 1000, 350)
-        formulario.agregar_par(
-            vs, (etiqueta_entrada, self.cho_entrada, False),
-            (etiqueta_ms_entrada, self.sp_ms_entrada, True))
+            panel, _("Ent&rada (milisegundos):"), 100, 1000, 350)
         etiqueta_salida, self.cho_salida = self._eleccion(
             panel, _("Animación de &salida:"),
             estilo_opciones.opciones_salida())
         etiqueta_ms_salida, self.sp_ms_salida = self._numero(
-            panel, _("D&uración de la salida (milisegundos):"),
-            100, 1000, 250)
-        formulario.agregar_par(
-            vs, (etiqueta_salida, self.cho_salida, False),
+            panel, _("Sal&ida (milisegundos):"), 100, 1000, 250)
+        formulario.agregar_cuarteto(
+            vs, (etiqueta_entrada, self.cho_entrada, False),
+            (etiqueta_ms_entrada, self.sp_ms_entrada, True),
+            (etiqueta_salida, self.cho_salida, False),
             (etiqueta_ms_salida, self.sp_ms_salida, True))
+
+    def _opciones_zona(self):
+        return [(clave, _(ZONA_AUTOMATICA) if clave == "automatica" else nombre)
+                for clave, nombre in estilo_opciones.opciones_zona()]
 
     def _fila_color_y_contador(self, columna, panel, rotulo_color, codigo,
                                rotulo_contador, maximo):

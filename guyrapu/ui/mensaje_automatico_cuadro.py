@@ -51,6 +51,7 @@ class DialogoMensaje(CuadroEdicion):
             panel, _("&Nombre:"), nombre=_("Nombre del mensaje"))
         formulario.agregar_fila(vs, rotulo, self.txt_nombre)
         self._crear_contenido(panel, vs)
+        frecuencia = formulario.agregar_seccion(vs, panel, _("Frecuencia"))
         rotulo_uno = fila_label(panel, _("Intervalo m&ínimo, en minutos:"))
         self.sp_min = contador(
             panel, _("Intervalo m&ínimo, en minutos:"), 5, 240, 10)
@@ -58,13 +59,14 @@ class DialogoMensaje(CuadroEdicion):
         self.sp_max = contador(
             panel, _("Intervalo má&ximo, en minutos:"), 5, 240, 10)
         formulario.agregar_par(
-            vs, (rotulo_uno, self.sp_min, True),
+            frecuencia, (rotulo_uno, self.sp_min, True),
             (rotulo_dos, self.sp_max, True))
         rotulo = fila_label(panel, _("Mensajes del c&hat entre uno y otro:"))
         self.sp_entre = contador(
             panel, _("Mensajes del c&hat entre uno y otro:"), 0, 100, 0)
-        formulario.agregar_fila(vs, rotulo, self.sp_entre, numerico=True)
-        self.chk_activo = casilla(panel, _("Acti&vo"))
+        formulario.agregar_fila(
+            frecuencia, rotulo, self.sp_entre, numerico=True)
+        self.chk_activo = casilla(panel, _("Acti&vado"))
         formulario.agregar_casillas(vs, (self.chk_activo,))
 
     def _crear_contenido(self, panel, vs):

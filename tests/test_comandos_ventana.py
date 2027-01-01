@@ -195,7 +195,9 @@ class TestCuadro(BaseVentana):
         self.assertEqual([caja.GetLabel() for caja in cajas],
                          ["Activación", "Contenido", "Permiso y espera"])
         self.assertLess(cajas[0].GetPosition().x, cajas[1].GetPosition().x)
-        self.assertEqual(cajas[1].GetPosition().x, cajas[2].GetPosition().x)
+        self.assertEqual(cajas[2].GetPosition().x, cajas[0].GetPosition().x)
+        self.assertGreater(cajas[2].GetPosition().y,
+                           cajas[1].GetPosition().y)
 
     def test_p3_el_orden_de_tab_sigue_el_orden_visual(self):
         cuadro = self._cuadro()
@@ -203,10 +205,10 @@ class TestCuadro(BaseVentana):
                  if not isinstance(hijo, (wx.StaticText, wx.StaticBox))]
         self.assertEqual(hijos, [
             cuadro.txt_palabra, cuadro.txt_alias, cuadro.cho_ubicacion,
-            cuadro.cho_atajo, cuadro.chk_activo, cuadro.chk_en_lista,
-            cuadro.txt_respuesta, cuadro.cho_destino, cuadro.cho_medio,
-            cuadro.sp_segundos, cuadro.cho_estilo, cuadro.cho_permiso,
-            cuadro.txt_nombres, cuadro.sp_espera, cuadro.sp_persona,
+            cuadro.cho_atajo, cuadro.txt_respuesta, cuadro.cho_destino,
+            cuadro.cho_medio, cuadro.sp_segundos, cuadro.cho_estilo,
+            cuadro.cho_permiso, cuadro.txt_nombres, cuadro.sp_espera,
+            cuadro.sp_persona, cuadro.chk_activo, cuadro.chk_en_lista,
             cuadro.btn_aceptar, cuadro.btn_cancelar])
 
     def test_p2_el_cuadro_cabe_y_aceptar_se_ve(self):
@@ -225,11 +227,13 @@ class TestCuadro(BaseVentana):
             self):
         cuadro = self._cuadro()
         hijos = list(cuadro.GetChildren()[0].GetChildren())
-        alias = next(h for h in hijos if h.GetName() == "Alias")
+        alias = next(h for h in hijos
+                     if h.GetName().startswith("Alias"))
         ubicacion = next(h for h in hijos if h.GetName() == "Ubicación")
-        nombres = next(h for h in hijos if h.GetName() == "Nombres")
+        nombres = next(h for h in hijos
+                       if h.GetName() == "Nombres permitidos")
         atajo = next(h for h in hijos if h.GetName() == "Atajo")
-        self.assertEqual(hijos.index(ubicacion), hijos.index(alias) + 2)
+        self.assertEqual(hijos.index(ubicacion), hijos.index(alias) + 3)
         self.assertLess(hijos.index(atajo), hijos.index(nombres))
 
     def test_mostrar_en_va_despues_de_la_respuesta_y_su_nota(self):

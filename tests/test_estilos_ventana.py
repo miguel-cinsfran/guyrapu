@@ -439,7 +439,7 @@ class TestCuadro(BaseVentana):
         nombres = {
             "Nombre": cuadro.txt_nombre,
             "Fuente": cuadro.cho_fuente,
-            "Tamaño (% del lado menor del vídeo)": cuadro.sp_tamano,
+            "Tamaño (% del vídeo)": cuadro.sp_tamano,
             "Negrita": cuadro.chk_negrita,
             "Color del texto": cuadro.cho_color_texto,
             "Color del contorno": cuadro.cho_color_contorno,
@@ -449,9 +449,9 @@ class TestCuadro(BaseVentana):
             "Alineación": cuadro.cho_alineacion,
             "Zona": cuadro.cho_zona,
             "Animación de entrada": cuadro.cho_entrada,
-            "Duración de la entrada (milisegundos)": cuadro.sp_ms_entrada,
+            "Entrada (milisegundos)": cuadro.sp_ms_entrada,
             "Animación de salida": cuadro.cho_salida,
-            "Duración de la salida (milisegundos)": cuadro.sp_ms_salida,
+            "Salida (milisegundos)": cuadro.sp_ms_salida,
             "Esquinas redondeadas": cuadro.chk_esquinas,
             "Sombra": cuadro.chk_sombra,
         }
@@ -525,8 +525,8 @@ class TestCuadro(BaseVentana):
                        and formulario.es_titulo_de_seccion(h)]
             self.assertEqual([t.GetLabel() for t in titulos],
                              ["Estilo", "Texto", "Contorno y fondo",
-                              "Animación"])
-            estilo, texto, contorno, animacion = titulos
+                              "Posición", "Animación"])
+            estilo, texto, contorno, posicion, animacion = titulos
             self.assertEqual(estilo.GetPosition().x, texto.GetPosition().x)
             self.assertEqual(estilo.GetPosition().y,
                              contorno.GetPosition().y)
@@ -534,8 +534,12 @@ class TestCuadro(BaseVentana):
                             contorno.GetPosition().x)
             self.assertGreater(contorno.GetPosition().x - texto.GetPosition().x,
                                300)
-            self.assertEqual(contorno.GetPosition().x,
-                             animacion.GetPosition().x)
+            self.assertEqual(posicion.GetPosition().x,
+                             contorno.GetPosition().x)
+            self.assertGreater(posicion.GetPosition().y,
+                               contorno.GetPosition().y)
+            self.assertEqual(animacion.GetPosition().x,
+                             texto.GetPosition().x)
             nombre = rect_visible(cuadro.txt_nombre)
             fuente = rect_visible(cuadro.cho_fuente)
             self.assertLess(nombre.y, texto.GetPosition().y)
@@ -543,16 +547,14 @@ class TestCuadro(BaseVentana):
             self.assertEqual(nombre.width, fuente.width)
             self.assertLess(nombre.x, contorno.GetPosition().x)
             for control in (cuadro.cho_fuente, cuadro.sp_tamano,
-                            cuadro.chk_negrita, cuadro.cho_color_texto,
-                            cuadro.cho_alineacion, cuadro.cho_zona):
+                            cuadro.chk_negrita, cuadro.cho_color_texto):
                 with self.subTest(control=control.GetName()):
                     self.assertLess(control.GetRect().x,
                                     contorno.GetPosition().x)
-            for control in (cuadro.cho_color_contorno, cuadro.sp_ancho,
+            for control in (cuadro.cho_alineacion, cuadro.cho_zona,
+                            cuadro.cho_color_contorno, cuadro.sp_ancho,
                             cuadro.cho_color_fondo, cuadro.sp_opacidad,
-                            cuadro.chk_esquinas, cuadro.chk_sombra,
-                            cuadro.cho_entrada, cuadro.sp_ms_entrada,
-                            cuadro.cho_salida, cuadro.sp_ms_salida):
+                            cuadro.chk_esquinas, cuadro.chk_sombra):
                 with self.subTest(control=control.GetName()):
                     self.assertGreaterEqual(control.GetRect().x,
                                             contorno.GetPosition().x)
@@ -592,13 +594,13 @@ class TestCuadro(BaseVentana):
                             (codigo, control.GetName(), rect,
                              panel.GetClientSize().height))
                     nombre = rect_visible(cuadro.txt_nombre)
-                    esquinas = rect_visible(cuadro.chk_esquinas)
-                    sombra = rect_visible(cuadro.chk_sombra)
+                    zona = rect_visible(cuadro.cho_zona)
+                    negrita = rect_visible(cuadro.chk_negrita)
                     aire_nombre = texto.GetPosition().y - (
                         nombre.y + nombre.height)
                     aire_animacion = animacion.GetPosition().y - max(
-                        esquinas.y + esquinas.height,
-                        sombra.y + sombra.height)
+                        zona.y + zona.height,
+                        negrita.y + negrita.height)
                     self.assertEqual(aire_nombre, aire_animacion)
                 finally:
                     cuadro.Hide()
@@ -611,23 +613,21 @@ class TestCuadro(BaseVentana):
             esperados = [
                 ("Nombre", cuadro.txt_nombre),
                 ("Fuente", cuadro.cho_fuente),
-                ("Tamaño (% del lado menor del vídeo)", cuadro.sp_tamano),
-                ("Negrita", cuadro.chk_negrita),
+                ("Tamaño (% del vídeo)", cuadro.sp_tamano),
                 ("Color del texto", cuadro.cho_color_texto),
-                ("Alineación", cuadro.cho_alineacion),
-                ("Zona", cuadro.cho_zona),
+                ("Negrita", cuadro.chk_negrita),
                 ("Color del contorno", cuadro.cho_color_contorno),
                 ("Ancho del contorno", cuadro.sp_ancho),
                 ("Color del fondo", cuadro.cho_color_fondo),
                 ("Opacidad del fondo", cuadro.sp_opacidad),
                 ("Esquinas redondeadas", cuadro.chk_esquinas),
                 ("Sombra", cuadro.chk_sombra),
+                ("Alineación", cuadro.cho_alineacion),
+                ("Zona", cuadro.cho_zona),
                 ("Animación de entrada", cuadro.cho_entrada),
-                ("Duración de la entrada (milisegundos)",
-                 cuadro.sp_ms_entrada),
+                ("Entrada (milisegundos)", cuadro.sp_ms_entrada),
                 ("Animación de salida", cuadro.cho_salida),
-                ("Duración de la salida (milisegundos)",
-                 cuadro.sp_ms_salida),
+                ("Salida (milisegundos)", cuadro.sp_ms_salida),
                 ("Aceptar", cuadro.btn_aceptar),
                 ("Cancelar", cuadro.btn_cancelar),
             ]

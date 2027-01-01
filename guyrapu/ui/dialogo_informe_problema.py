@@ -50,10 +50,8 @@ TEXTO_NO_GUARDADO = N_("No se pudo guardar el informe.")
 # Traductores: {motivo} es el error que dio el registro.
 TEXTO_SIN_ARMAR = N_("No se pudo armar el informe: {motivo}")
 
-# Las dos medidas salen de la pieza común: los campos para escribir quedan
-# cortos y el informe ocupa el alto del cuadro.
+# Los campos para escribir quedan cortos.
 ALTO_CAMPO = formulario.ANCHO_NUMERICO
-ALTO_INFORME = formulario.ANCHO_COLUMNA
 
 
 class DialogoInformeProblema(wx.Dialog):
@@ -95,7 +93,7 @@ class DialogoInformeProblema(wx.Dialog):
             panel, style=wx.TE_MULTILINE | wx.TE_READONLY,
             name=nombre_de_etiqueta(_(ROTULO_INFORME)))
         self.campo_informe.SetValue(self._informe)
-        self.campo_informe.SetMinSize((-1, ALTO_INFORME))
+        self.campo_informe.SetMinSize((-1, formulario.ALTO_INFORME))
         formulario.agregar_lista(vs, rotulo_informe, self.campo_informe)
 
         self.btn_github = wx.Button(

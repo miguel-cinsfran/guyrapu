@@ -85,12 +85,12 @@ class TestMedidas(BaseMedidas):
         self.assertEqual(formulario.MARGEN, 24)
         self.assertEqual(formulario.ETIQUETA_A_CONTROL, 4)
         self.assertEqual(formulario.CONTROL_A_ETIQUETA, 12)
-        self.assertEqual(formulario.ANTES_DE_TITULO, 20)
+        self.assertEqual(formulario.ANTES_DE_TITULO, 28)
         self.assertEqual(formulario.ANCHO_MINIMO, 440)
-        self.assertEqual(formulario.ANCHO_COLUMNA, 300)
+        self.assertEqual(formulario.ANCHO_COLUMNA, 472)
         self.assertEqual(formulario.ANCHO_NUMERICO, 96)
         self.assertEqual(formulario.ENTRE_COLUMNAS, 16)
-        self.assertEqual(formulario.ENTRE_COLUMNAS_DE_CUADRO, 32)
+        self.assertEqual(formulario.ENTRE_COLUMNAS_DE_CUADRO, 24)
         self.assertEqual(formulario.ENTRE_CASILLAS, 8)
         self.assertEqual(formulario.ENTRE_BOTONES, 8)
         self.assertEqual(formulario.ETIQUETA_A_CONTROL_EN_RENGLON, 8)
@@ -134,7 +134,7 @@ class TestMedidas(BaseMedidas):
         self.assertEqual(rect_visible(campo).x, formulario.MARGEN)
         self.assertEqual(rotulo.GetPosition().y, formulario.MARGEN)
 
-    def test_el_titulo_de_seccion_separa_veinte_pixeles(self):
+    def test_el_titulo_de_seccion_separa_veintiocho_pixeles(self):
         columna = wx.BoxSizer(wx.VERTICAL)
         _, anterior = self._fila("&Uno:", wx.TextCtrl(self.panel),
                                  sizer=columna)
@@ -144,7 +144,7 @@ class TestMedidas(BaseMedidas):
         titulo = self._titulo()
         rect_anterior = rect_visible(anterior)
         self.assertEqual(titulo.GetPosition().y - (
-            rect_anterior.y + rect_anterior.height), 20)
+            rect_anterior.y + rect_anterior.height), 28)
 
     def test_agregar_seccion_crea_su_titulo_de_seccion_sin_caja(self):
         columna = wx.BoxSizer(wx.VERTICAL)
@@ -290,8 +290,8 @@ class TestMedidas(BaseMedidas):
                          rotulo_dos.GetSize().width)
         ancho_uno, ancho_dos = rect_visible(uno).width, rect_visible(dos).width
         self.assertEqual(ancho_uno, ancho_dos)
-        self.assertEqual(uno.GetMinSize().width, 120)
-        self.assertEqual(dos.GetMinSize().width, 120)
+        self.assertEqual(uno.GetMinSize().width, formulario.ANCHO_CELDA)
+        self.assertEqual(dos.GetMinSize().width, formulario.ANCHO_CELDA)
         self.assertLess(ancho_uno, uno.GetBestSize().width)
 
     def test_las_casillas_se_separan_ocho_pixeles(self):
@@ -408,7 +408,7 @@ class TestMedidas(BaseMedidas):
         self.assertEqual(rect_dos.x - (rect_uno.x + rect_uno.width), 16)
         self.assertEqual(formulario.ENTRE_COLUMNAS, 16)
 
-    def test_p1_las_dos_columnas_de_un_cuadro_separan_treinta_y_dos(self):
+    def test_p1_las_dos_columnas_de_un_cuadro_separan_veinticuatro(self):
         izquierda = wx.BoxSizer(wx.VERTICAL)
         derecha = wx.BoxSizer(wx.VERTICAL)
         _, uno = self._fila("&Uno:", wx.TextCtrl(self.panel), sizer=izquierda)
@@ -418,7 +418,7 @@ class TestMedidas(BaseMedidas):
         rect_uno, rect_dos = rect_visible(uno), rect_visible(dos)
         self.assertEqual(rect_dos.x - (rect_uno.x + rect_uno.width),
                          formulario.ENTRE_COLUMNAS_DE_CUADRO)
-        self.assertEqual(formulario.ENTRE_COLUMNAS_DE_CUADRO, 32)
+        self.assertEqual(formulario.ENTRE_COLUMNAS_DE_CUADRO, 24)
 
     def test_agregar_bloque_deja_el_hueco_entre_filas(self):
         _, anterior = self._fila("&Uno:", wx.TextCtrl(self.panel))
@@ -728,11 +728,12 @@ class TestCuadrosEnPantalla(BaseCuadros):
         panel = cuadro.GetChildren()[0]
         self._par(panel, cuadro.sp_espera, cuadro.sp_persona)
         self._comprobar_cuadro(cuadro, [
-            "Palabra", "Alias", "Ubicación", "Atajo", "Activado",
-            "Mostrar en la lista de comandos", "Texto",
-            "Mostrar en", "Medio", "Segundos en pantalla", "Estilo",
-            "Permiso", "Nombres", "Espera entre usos (segundos)",
-            "Espera por persona (segundos)", "Aceptar", "Cancelar"])
+            "Palabra", "Alias. Separa los alias con comas.", "Ubicación",
+            "Atajo", "Texto", "Mostrar en", "Medio", "Segundos en pantalla",
+            "Estilo", "Permiso", "Nombres permitidos",
+            "Espera general (segundos)", "Espera por persona (segundos)",
+            "Activado", "Mostrar en la lista de comandos", "Aceptar",
+            "Cancelar"])
 
     def test_p2_comando_permiso_y_nombres_lado_a_lado(self):
         with _pantalla():
@@ -782,7 +783,7 @@ class TestCuadrosEnPantalla(BaseCuadros):
             "Nombre del mensaje", "Texto", "Mostrar en", "Medio",
             "Segundos en pantalla", "Estilo",
             "Intervalo mínimo, en minutos", "Intervalo máximo, en minutos",
-            "Mensajes del chat entre uno y otro", "Activo", "Aceptar",
+            "Mensajes del chat entre uno y otro", "Activado", "Aceptar",
             "Cancelar"])
 
     def test_p6_las_mitades_miden_lo_mismo_y_no_cortan_rotulos(self):
@@ -982,13 +983,12 @@ class TestCuadros(BaseCuadros):
                 ("StaticText", "staticText"),
                 ("TextCtrl", "Palabra"),
                 ("StaticText", "staticText"),
-                ("TextCtrl", "Alias"),
+                ("TextCtrl", "Alias. Separa los alias con comas."),
+                ("StaticText", "staticText"),
                 ("StaticText", "staticText"),
                 ("Choice", "Ubicación"),
                 ("StaticText", "staticText"),
                 ("Choice", "Atajo"),
-                ("CheckBox", "Activado"),
-                ("CheckBox", "Mostrar en la lista de comandos"),
                 ("StaticText", "Contenido"),
                 ("StaticText", "staticText"),
                 ("TextCtrl", "Texto"),
@@ -1005,11 +1005,13 @@ class TestCuadros(BaseCuadros):
                 ("StaticText", "staticText"),
                 ("Choice", "Permiso"),
                 ("StaticText", "staticText"),
-                ("TextCtrl", "Nombres"),
+                ("TextCtrl", "Nombres permitidos"),
                 ("StaticText", "staticText"),
-                ("ContadorAccesible", "Espera entre usos (segundos)"),
+                ("ContadorAccesible", "Espera general (segundos)"),
                 ("StaticText", "staticText"),
                 ("ContadorAccesible", "Espera por persona (segundos)"),
+                ("CheckBox", "Activado"),
+                ("CheckBox", "Mostrar en la lista de comandos"),
                 ("Button", "Aceptar"),
                 ("Button", "Cancelar"),
             ],
@@ -1023,9 +1025,11 @@ class TestCuadros(BaseCuadros):
                 ("TextCtrl", "Cantidad mínima"),
                 ("StaticText", registro),
                 ("TextCtrl", registro),
+                ("StaticText", "staticText"),
                 ("StaticText", "Contenido"),
                 ("StaticText", tarjeta),
                 ("TextCtrl", tarjeta),
+                ("StaticText", "staticText"),
                 ("StaticText", "Mostrar en"),
                 ("Choice", "Mostrar en"),
                 ("StaticText", "Medio"),
@@ -1061,13 +1065,14 @@ class TestCuadros(BaseCuadros):
                 ("ContadorAccesible", "Segundos en pantalla"),
                 ("StaticText", "staticText"),
                 ("Choice", "Estilo"),
+                ("StaticText", "Frecuencia"),
                 ("StaticText", "staticText"),
                 ("ContadorAccesible", "Intervalo mínimo, en minutos"),
                 ("StaticText", "staticText"),
                 ("ContadorAccesible", "Intervalo máximo, en minutos"),
                 ("StaticText", "staticText"),
                 ("ContadorAccesible", "Mensajes del chat entre uno y otro"),
-                ("CheckBox", "Activo"),
+                ("CheckBox", "Activado"),
                 ("Button", "Aceptar"),
                 ("Button", "Cancelar"),
             ],
@@ -1079,14 +1084,10 @@ class TestCuadros(BaseCuadros):
                 ("StaticText", "staticText"),
                 ("Choice", "Fuente"),
                 ("StaticText", "staticText"),
-                ("DecimalAccesible", "Tamaño (% del lado menor del vídeo)"),
-                ("CheckBox", "Negrita"),
+                ("DecimalAccesible", "Tamaño (% del vídeo)"),
                 ("StaticText", "staticText"),
                 ("Choice", "Color del texto"),
-                ("StaticText", "staticText"),
-                ("EleccionTexto", "Alineación"),
-                ("StaticText", "staticText"),
-                ("EleccionTexto", "Zona"),
+                ("CheckBox", "Negrita"),
                 ("StaticText", "Contorno y fondo"),
                 ("StaticText", "staticText"),
                 ("Choice", "Color del contorno"),
@@ -1098,17 +1099,20 @@ class TestCuadros(BaseCuadros):
                 ("ContadorAccesible", "Opacidad del fondo"),
                 ("CheckBox", "Esquinas redondeadas"),
                 ("CheckBox", "Sombra"),
+                ("StaticText", "Posición"),
+                ("StaticText", "staticText"),
+                ("EleccionTexto", "Alineación"),
+                ("StaticText", "staticText"),
+                ("EleccionTexto", "Zona"),
                 ("StaticText", "Animación"),
                 ("StaticText", "staticText"),
                 ("EleccionTexto", "Animación de entrada"),
                 ("StaticText", "staticText"),
-                ("DecimalAccesible",
-                 "Duración de la entrada (milisegundos)"),
+                ("DecimalAccesible", "Entrada (milisegundos)"),
                 ("StaticText", "staticText"),
                 ("EleccionTexto", "Animación de salida"),
                 ("StaticText", "staticText"),
-                ("DecimalAccesible",
-                 "Duración de la salida (milisegundos)"),
+                ("DecimalAccesible", "Salida (milisegundos)"),
                 ("Button", "Aceptar"),
                 ("Button", "Cancelar"),
             ],
@@ -1130,7 +1134,7 @@ class TestCuadros(BaseCuadros):
                 "estilo": estilo_cuadro.DialogoEstilo(None, None, ()),
             }
         de_hoy = {"comando": 647, "alerta": 654,
-                  "mensaje": 630, "estilo": 711}
+                  "mensaje": 675, "estilo": 711}
         for nombre, cuadro in cuadros.items():
             self.addCleanup(destruir, cuadro)
             with self.subTest(cuadro=nombre):

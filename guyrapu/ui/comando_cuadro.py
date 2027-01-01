@@ -24,6 +24,7 @@ from guyrapu.ui.preferencias_comun import fila_label
 
 TITULO_AGREGAR = N_("Agregar comando")
 TITULO_EDITAR = N_("Editar comando")
+AYUDA_ALIAS = N_("Separa los alias con comas.")
 _VARIABLE_RE = re.compile(r"\{([^{}]*)\}")
 
 
@@ -71,35 +72,48 @@ class DialogoComando(CuadroEdicion):
         izquierda = wx.BoxSizer(wx.VERTICAL)
         derecha = wx.BoxSizer(wx.VERTICAL)
         self._crear_activacion(panel, izquierda)
-        formulario.agregar_casillas(izquierda, self._crear_casillas(panel))
         self._crear_contenido(panel, derecha)
-        self._crear_permiso_espera(panel, derecha)
         formulario.columnas(self.vertical, izquierda, derecha)
+        self._crear_permiso_espera(panel, self.vertical)
+        formulario.agregar_casillas(
+            self.vertical, self._crear_casillas(panel),
+            entre_columnas=formulario.ENTRE_COLUMNAS_DE_CUADRO)
 
     def _crear_activacion(self, panel, columna):
         vs = formulario.agregar_seccion(
             columna, panel, _(formulario.SECCION_CUANDO))
-        rotulo = fila_label(panel, _("Pala&bra:"))
+        rotulo_palabra = fila_label(panel, _("Pala&bra:"))
         self.txt_palabra = campo(panel, _("Pala&bra:"))
-        formulario.agregar_fila(vs, rotulo, self.txt_palabra)
-        rotulo = fila_label(panel, _("A&lias:"))
-        self.txt_alias = campo(panel, _("A&lias:"))
-        formulario.agregar_fila(vs, rotulo, self.txt_alias)
+        rotulo_alias = fila_label(panel, _("A&lias:"))
+        self.txt_alias = campo(
+            panel, _("A&lias:"), ayuda=_(AYUDA_ALIAS))
+        formulario.agregar_par(
+            vs, (rotulo_palabra, self.txt_palabra, False),
+            (rotulo_alias, self.txt_alias, False))
+        nota = wx.StaticText(panel, label=_(AYUDA_ALIAS))
+        formulario.agregar_nota(vs, nota)
         self._crear_ubicacion(panel, vs)
         self._crear_atajo(panel, vs)
 
     def _crear_permiso_espera(self, panel, columna):
         vs = formulario.agregar_seccion(
             columna, panel, _(formulario.SECCION_ALCANCE))
-        rotulo_permiso = fila_label(panel, _("&Permiso:"))
+        rotulo_permiso = fila_label(panel, _("Pe&rmiso:"))
         self.cho_permiso = eleccion(
-            panel, _("&Permiso:"), _permisos())
-        rotulo_nombres = fila_label(panel, _("&Nombres:"))
-        self.txt_nombres = campo(panel, _("&Nombres:"))
-        formulario.agregar_par(
+            panel, _("Pe&rmiso:"), _permisos())
+        rotulo_nombres = fila_label(panel, _("Nombres &permitidos:"))
+        self.txt_nombres = campo(panel, _("Nombres &permitidos:"))
+        rotulo_uno = fila_label(panel, _("Espera &general (segundos):"))
+        self.sp_espera = contador(
+            panel, _("Espera &general (segundos):"), 0, 3600, 5)
+        rotulo_dos = fila_label(panel, _("Espera por pers&ona (segundos):"))
+        self.sp_persona = contador(
+            panel, _("Espera por pers&ona (segundos):"), 0, 3600, 30)
+        formulario.agregar_cuarteto(
             vs, (rotulo_permiso, self.cho_permiso, False),
-            (rotulo_nombres, self.txt_nombres, False))
-        self._crear_esperas(panel, vs)
+            (rotulo_nombres, self.txt_nombres, False),
+            (rotulo_uno, self.sp_espera, True),
+            (rotulo_dos, self.sp_persona, True))
 
     def _crear_contenido(self, panel, vs):
         self._contenido = seccion_contenido.SeccionContenido(
@@ -127,17 +141,6 @@ class DialogoComando(CuadroEdicion):
 
     def _medio_elegido(self):
         return self._opciones.nombre_de_medio(self.cho_medio.GetSelection())
-
-    def _crear_esperas(self, panel, vs):
-        rotulo_uno = fila_label(panel, _("Espera ent&re usos (segundos):"))
-        self.sp_espera = contador(
-            panel, _("Espera ent&re usos (segundos):"), 0, 3600, 5)
-        rotulo_dos = fila_label(panel, _("Espera por pers&ona (segundos):"))
-        self.sp_persona = contador(
-            panel, _("Espera por pers&ona (segundos):"), 0, 3600, 30)
-        formulario.agregar_par(
-            vs, (rotulo_uno, self.sp_espera, True),
-            (rotulo_dos, self.sp_persona, True))
 
     def _crear_casillas(self, panel):
         self.chk_activo = casilla(panel, _("Acti&vado"))

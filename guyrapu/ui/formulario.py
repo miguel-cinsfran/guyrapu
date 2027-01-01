@@ -26,9 +26,9 @@ BORDE_LISTBOOK = MARGEN - HUECO_LISTBOOK
 ETIQUETA_A_CONTROL = 4
 ETIQUETA_A_CONTROL_EN_RENGLON = 8
 CONTROL_A_ETIQUETA = 12
-ANTES_DE_TITULO = 20
+ANTES_DE_TITULO = 28
 ENTRE_COLUMNAS = 16
-ENTRE_COLUMNAS_DE_CUADRO = 32
+ENTRE_COLUMNAS_DE_CUADRO = 24
 ENTRE_PARES_EN_RENGLON = 16
 ENTRE_CASILLAS = 8
 ENTRE_BOTONES = 8
@@ -37,12 +37,16 @@ ENTRE_BOTONES_SUELTOS = ENTRE_BOTONES
 ANTES_DEL_PIE = 16
 
 ANCHO_MINIMO = 440
-ANCHO_COLUMNA = 300
+ANCHO_CELDA = 228
+# Dos celdas y el hueco entre ellas.
+ANCHO_COLUMNA = 472
 ANCHO_NUMERICO = 96
-ANCHO_MINIMO_CONTROL = 120
 ANCHO_MINIMO_BOTON = 96
 ALTO_LISTA_MOTORES = 75
 ALTO_LISTA_VOCES = 150
+# El informe de un problema es un campo de varias líneas que ocupa el alto
+# del cuadro.
+ALTO_INFORME = 300
 
 ALTO_MAXIMO = 728
 
@@ -113,22 +117,17 @@ def agregar_en_renglon(sizer, rotulo, control, *, expandir=True):
               ETIQUETA_A_CONTROL_EN_RENGLON)
 
 
-def agregar_par(sizer, primero, segundo):
-    """Dos campos lado a lado, cada rótulo arriba de su control."""
+def _agregar_celdas(sizer, campos, huecos):
+    """Coloca los campos en celdas iguales, con los huecos indicados."""
     de_sistema = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
     puntos = de_sistema.GetFractionalPointSize()
-    campos = (primero, segundo)
     for rotulo, _control, _numerico in campos:
         tema.agrandar_letra(rotulo, puntos)
-    anchos = [rotulo.GetBestSize().width
-              for rotulo, _control, _numerico in campos]
-    for rotulo, control, numerico in campos:
-        if numerico:
-            anchos.append(ANCHO_NUMERICO)
-        elif isinstance(control, (wx.Choice, wx.TextCtrl)):
-            anchos.append(ANCHO_MINIMO_CONTROL)
-    ancho = max(anchos)
-    par = wx.BoxSizer(wx.HORIZONTAL)
+    ancho = max([ANCHO_CELDA]
+                + [rotulo.GetTextExtent(
+                    wx.Control.RemoveMnemonics(rotulo.GetLabel()))[0]
+                   for rotulo, _control, _numerico in campos])
+    fila = wx.BoxSizer(wx.HORIZONTAL)
     for indice, (rotulo, control, numerico) in enumerate(campos):
         rotulo.SetMinSize((ancho, -1))
         columna = wx.BoxSizer(wx.VERTICAL)
@@ -138,14 +137,30 @@ def agregar_par(sizer, primero, segundo):
             columna.Add(control, 0, wx.TOP, ETIQUETA_A_CONTROL)
         else:
             if isinstance(control, (wx.Choice, wx.TextCtrl)):
-                control.SetMinSize((ANCHO_MINIMO_CONTROL, -1))
+                control.SetMinSize((ancho, -1))
+            if isinstance(control, wx.Choice):
+                # La piel mide cada desplegable por su opción más larga y
+                # pediría más que la celda; este tope la deja en su ancho.
+                control._ancho_minimo_tope = ancho
             columna.Add(control, 0, wx.EXPAND | wx.TOP, ETIQUETA_A_CONTROL)
         columna.SetMinSize((ancho, -1))
         if indice:
-            par.AddSpacer(ENTRE_COLUMNAS)
-        par.Add(columna, 1, wx.EXPAND)
+            fila.AddSpacer(huecos[indice - 1])
+        fila.Add(columna, 1, wx.EXPAND)
     alto = CONTROL_A_ETIQUETA if sizer.GetChildren() else 0
-    sizer.Add(par, 0, wx.EXPAND | wx.TOP, alto)
+    sizer.Add(fila, 0, wx.EXPAND | wx.TOP, alto)
+
+
+def agregar_par(sizer, primero, segundo):
+    """Dos campos lado a lado, cada uno en una celda del ancho común."""
+    _agregar_celdas(sizer, (primero, segundo), (ENTRE_COLUMNAS,))
+
+
+def agregar_cuarteto(sizer, primero, segundo, tercero, cuarto):
+    """Cuatro campos en un renglón, alineados con las dos columnas."""
+    _agregar_celdas(
+        sizer, (primero, segundo, tercero, cuarto),
+        (ENTRE_COLUMNAS, ENTRE_COLUMNAS_DE_CUADRO, ENTRE_COLUMNAS))
 
 
 def agregar_lista(sizer, rotulo, lista):
@@ -215,8 +230,12 @@ def agregar_seccion(columna, panel, titulo):
     return interior
 
 
-def agregar_casillas(sizer, casillas):
-    """Casillas seguidas, en dos columnas y con el hueco común."""
+def agregar_casillas(sizer, casillas, *, entre_columnas=ENTRE_CASILLAS):
+    """Casillas seguidas, en dos columnas con el hueco que pida el cuadro.
+
+    `entre_columnas` es el hueco horizontal: el cuadro lo iguala al de sus
+    campos, para que la segunda casilla empiece donde empieza su campo.
+    """
     casillas = tuple(casillas)
     from guyrapu.ui import filas_ajuste
     if casillas:
@@ -226,7 +245,7 @@ def agregar_casillas(sizer, casillas):
                 return
             filas_ajuste.marcar_ajena(panel, sizer)
     columnas = 1 if len(casillas) == 1 else 2
-    grilla = wx.GridSizer(0, columnas, ENTRE_CASILLAS, ENTRE_CASILLAS)
+    grilla = wx.GridSizer(0, columnas, ENTRE_CASILLAS, entre_columnas)
     for casilla in casillas:
         grilla.Add(casilla, 0, wx.EXPAND)
     alto = CONTROL_A_ETIQUETA if sizer.GetChildren() else 0
@@ -305,8 +324,8 @@ def columnas(contenido, izquierda, derecha):
     lado_a_lado = wx.BoxSizer(wx.HORIZONTAL)
     izquierda.SetMinSize((ANCHO_COLUMNA, -1))
     derecha.SetMinSize((ANCHO_COLUMNA, -1))
-    lado_a_lado.Add(izquierda, 1, wx.EXPAND | wx.RIGHT,
-                    ENTRE_COLUMNAS_DE_CUADRO)
+    lado_a_lado.Add(izquierda, 1, wx.EXPAND)
+    lado_a_lado.AddSpacer(ENTRE_COLUMNAS_DE_CUADRO)
     lado_a_lado.Add(derecha, 1, wx.EXPAND)
     contenido.Add(lado_a_lado, 1, wx.EXPAND)
 

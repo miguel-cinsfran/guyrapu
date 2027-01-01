@@ -34,8 +34,11 @@ NOMBRES_ACCESIBLES = (
 ETIQUETAS = (
     "Activación",
     "&Nombre:", "E&vento:", "Cantidad mín&ima:", "Nom&bre del regalo:",
+    "Déjalo vacío para cualquier regalo.",
     "Contenido",
-    "&Texto:", "&Mostrar en:", "Me&dio:", "&Segundos en pantalla:", "&Estilo:",
+    "&Texto:", "Puedes usar {usuario}, {cantidad}, {regalo}, {texto} y "
+    "{contador}.", "&Mostrar en:", "Me&dio:", "&Segundos en pantalla:",
+    "&Estilo:",
     "Permiso y espera",
     "Pe&rmiso:", "Nombres &permitidos:", "Espera &general (segundos):",
     "Espera por pers&ona (segundos):")
@@ -79,8 +82,10 @@ class TestCampos(BaseCuadro):
     def test_la_seccion_contenido_tiene_sus_rotulos_en_orden(self):
         self.assertEqual(
             tuple(self._cuadro()._contenido.rotulos()),
-            ("&Texto:", "&Mostrar en:", "Me&dio:", "&Segundos en pantalla:",
-             "&Estilo:"))
+            ("&Texto:",
+             "Puedes usar {usuario}, {cantidad}, {regalo}, {texto} y "
+             "{contador}.",
+             "&Mostrar en:", "Me&dio:", "&Segundos en pantalla:", "&Estilo:"))
 
     def test_cada_control_tiene_el_nombre_accesible_de_su_rotulo(self):
         cuadro = self._cuadro()
@@ -115,7 +120,8 @@ class TestCampos(BaseCuadro):
         for indice, hijo in enumerate(hijos[:-1]):
             if (isinstance(hijo, wx.StaticText)
                     and hijo.GetFont().GetWeight() != wx.FONTWEIGHT_BOLD
-                    and not isinstance(hijos[indice + 1], wx.Button)
+                    and not isinstance(hijos[indice + 1],
+                                       (wx.Button, wx.StaticText))
                     and not isinstance(hijos[indice + 1], ContadorAccesible)):
                 pares += 1
                 self.assertEqual(hijo.GetName(), hijos[indice + 1].GetName())
