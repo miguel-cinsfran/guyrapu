@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guyrapu, el chat de tus directos en voz alta</title>
+<meta name="description" content="Aplicación gratuita para Windows que lee en voz alta el chat de los directos de YouTube y TikTok. Pensada para personas ciegas o con baja visión que transmiten.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="imagenes/icono.png">
+<style>
+:root {
+  --fondo: #f1f5f5; --superficie: #ffffff; --texto: #1c2629; --tenue: #4f5f63;
+  --acento: #0b6e63; --borde: #d5dedd;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #121a1b; --superficie: #1b2526; --texto: #e8f0ef; --tenue: #a9b8b7;
+    --acento: #45c9b6; --borde: #2f3d3e;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--fondo); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--texto); font-size: 1.0625rem; line-height: 1.6;
+  font-family: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+}
+.ancho { max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
+header { background: #0a3634; color: #eaf5f3; padding: 3.5rem 0 11rem; }
+header .nombre { display: flex; align-items: center; gap: 1rem; }
+header img { width: 72px; height: 72px; }
+h1 { font-size: 2.75rem; line-height: 1.1; margin: 0; }
+header p { max-width: 38rem; font-size: 1.25rem; line-height: 1.5; margin: 1.5rem 0 0; }
+.acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.acciones a {
+  padding: .75rem 1.25rem; border-radius: 8px; font-weight: 700; text-decoration: none;
+  border: 2px solid #eaf5f3; color: #eaf5f3;
+}
+.acciones a.principal { background: #eaf5f3; color: #0a3634; }
+header .nota { font-size: 1rem; color: #b9d3cf; margin-top: 1.25rem; }
+.ventana { margin-top: -9rem; }
+.ventana img {
+  display: block; width: 100%; height: auto; border-radius: 8px;
+  border: 1px solid var(--borde); background: var(--superficie);
+}
+main.ancho { padding: 3rem 1.5rem 2rem; }
+.columnas { display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; }
+@media (max-width: 44rem) { .columnas { grid-template-columns: 1fr; gap: 1rem; } h1 { font-size: 2.25rem; } }
+h2 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 .75rem; }
+section { margin-bottom: 2.5rem; }
+nav { margin-bottom: 2.5rem; }
+ul { margin: 0; padding-left: 1.25rem; }
+li { margin-bottom: .6rem; }
+main a, footer a { color: var(--acento); text-underline-offset: .2em; }
+a:focus-visible { outline: 3px solid #e8be62; outline-offset: 3px; }
+footer { border-top: 1px solid var(--borde); padding: 1.5rem 0 3rem; color: var(--tenue); }
+</style>
+</head>
+<body>
+<header>
+  <div class="ancho">
+    <div class="nombre">
+      <img src="imagenes/icono.png" alt="" width="72" height="72">
+      <h1>Guyrapu</h1>
+    </div>
+    <p>Lee en voz alta el chat de tus directos de YouTube y TikTok mientras transmites. El directo, OBS, la música y las descargas se manejan con el teclado.</p>
+    <div class="acciones">
+      <a class="principal" href="https://github.com/miguel-cinsfran/guyrapu/releases">Descargar para Windows</a>
+      <a href="es/MANUAL.html">Manual de uso</a>
+    </div>
+    <p class="nota">Gratis y de código abierto, para Windows 10 y 11.</p>
+  </div>
+</header>
+<div class="ancho ventana">
+  <picture>
+    <source srcset="imagenes/principal-oscuro.png" media="(prefers-color-scheme: dark)">
+    <img src="imagenes/principal-claro.png" width="1000" height="691"
+      alt="Ventana principal durante un directo. A la izquierda, una columna verde con Guy, el pájaro campana de la aplicación, y los botones de las demás ventanas. En el centro, la lista de mensajes del chat. A la derecha, los controles del reproductor.">
+  </picture>
+</div>
+<main class="ancho">
+  <div class="columnas">
+    <div>
+      <section>
+        <h2>Para quién es</h2>
+        <p>Para personas ciegas o con baja visión que hacen directos. Cada ventana se prueba con el lector de pantalla NVDA. Quien no usa lector también ve todo en pantalla.</p>
+      </section>
+      <section>
+        <h2>Qué hace durante el directo</h2>
+        <ul>
+          <li>Lee los mensajes con voces de Windows o con voces naturales que se instalan desde la aplicación, y filtra lo que no quieras oír.</li>
+          <li>Inicia, graba y finaliza el directo con OBS Studio, y avisa si tu rostro sale del encuadre de la cámara.</li>
+          <li>Modera el chat, contesta comandos del público y abre encuestas.</li>
+          <li>Pone música, la baja cuando la voz lee un mensaje y dice qué canción suena.</li>
+          <li>Describe con inteligencia artificial lo que se ve en la escena, si cargas una clave propia.</li>
+        </ul>
+      </section>
+    </div>
+    <nav aria-labelledby="mas">
+      <h2 id="mas">Más información</h2>
+      <ul>
+        <li><a href="es/CHANGELOG.html">Novedades</a></li>
+        <li><a href="CONFIGURACION_API.html">Configurar la API de YouTube</a></li>
+        <li><a href="PRIVACIDAD.html">Política de privacidad</a></li>
+        <li><a href="https://github.com/miguel-cinsfran/guyrapu">Código fuente</a></li>
+      </ul>
+    </nav>
+  </div>
+  <section lang="en">
+    <h2>In English</h2>
+    <p>Guyrapu is a free Windows app that reads YouTube and TikTok live chat aloud for blind and low-vision streamers. The interface is available in English. Read the <a href="en/MANUAL.html">user manual</a> or <a href="en/CHANGELOG.html">what's new</a>.</p>
+  </section>
+</main>
+<footer>
+  <div class="ancho">Guyrapu se publica solo en las <a href="https://github.com/miguel-cinsfran/guyrapu/releases">releases de su repositorio de GitHub</a>. Un paquete bajado de otro lugar no es oficial.</div>
+</footer>
+</body>
+</html>
