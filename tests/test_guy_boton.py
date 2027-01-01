@@ -690,6 +690,8 @@ class TestBotonGuy(unittest.TestCase):
         with mock.patch.object(modulo_boton, "_animaciones_activas",
                                return_value=True):
             boton = self._crear(mostrar=True)
+            # Con menos alto, Guy canta en la rama de abajo.
+            boton.SetSize(boton.FromDIP(wx.Size(236, 330)))
             nombre = boton.GetName()
             with mock.patch.object(modulo_boton, "time") as reloj:
                 reloj.monotonic.return_value = 1000.0
