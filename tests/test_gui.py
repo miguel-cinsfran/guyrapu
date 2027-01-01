@@ -2495,7 +2495,7 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         dialogo = self._dialogo()
         self.assertEqual(self._orden_de_tab(dialogo), [
             "Proveedor", "EstadoClaveIA", "Cambiar clave",
-            "BorrarClaveIA", "Comprobar clave", "Obtener clave",
+            "Comprobar clave", "Obtener clave", "BorrarClaveIA",
             "Modelo", "ActualizarModelosIA", "OtroModeloIA", "PreguntaIA",
             "RestablecerPreguntaIA", "LargoIA", "TiempoIA", "DecirAnalizandoIA",
         ])
@@ -2507,7 +2507,7 @@ class TestPaginaInteligenciaArtificial(unittest.TestCase):
         boton.GetEventHandler().ProcessEvent(self._evento_boton(boton))
         self.assertEqual(self._orden_de_tab(dialogo), [
             "Proveedor", "ClaveIA", "GuardarClaveIA",
-            "BorrarClaveIA", "Comprobar clave", "Obtener clave",
+            "Comprobar clave", "Obtener clave", "BorrarClaveIA",
             "Modelo", "ActualizarModelosIA", "OtroModeloIA", "PreguntaIA",
             "RestablecerPreguntaIA", "LargoIA", "TiempoIA", "DecirAnalizandoIA",
         ])

@@ -5,6 +5,7 @@
 Abre ventanas.
 """
 
+import contextlib
 import json
 import tempfile
 import unittest
@@ -15,14 +16,15 @@ import wx
 
 from guyrapu.capture import programados
 from guyrapu.core import paths
+from guyrapu.core.idioma import _
 from guyrapu.interaction import animacion, paquetes
 from guyrapu.obs import descripcion_estilo, estilos_aviso
-from guyrapu.ui import cuadro_edicion, estilo_cuadro, estilos_ventana
+from guyrapu.ui import cuadro_edicion, estilo_cuadro, estilos_ventana, formulario
 from guyrapu.ui.lista_acciones import clave_de_tecla
-from tests.letras_acceso import letras_repetidas
+from tests.letras_acceso import ingles, letras_repetidas
 from tests.rutas_temporales import redirigir_rutas
 from tests.test_nombre_msaa import _accesible
-from tests.ventanas_prueba import app_de_prueba, destruir
+from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 
 MOTIVO_FABRICA = ("Los estilos de fábrica no se cambian. Usa Duplicar para "
                   "crear uno propio.")
@@ -514,6 +516,154 @@ class TestCuadro(BaseVentana):
         self.assertEqual(datos["ms_salida"], 600)
         self.assertEqual(datos["esquinas"], "rectas")
         self.assertTrue(datos["sombra"])
+
+    def test_p3_el_nombre_arriba_y_los_tres_grupos_con_titulo(self):
+        cuadro = self._cuadro(_estilo("Mío"))
+        cuadro.Show()
+        try:
+            wx.Yield()
+            cuadro.Layout()
+            panel = cuadro.panel
+            titulos = [h for h in panel.GetChildren()
+                       if isinstance(h, wx.StaticText)
+                       and formulario.es_titulo_de_seccion(h)]
+            self.assertEqual([t.GetLabel() for t in titulos],
+                             ["Texto", "Contorno y fondo", "Animación"])
+            texto, contorno, animacion = titulos
+            self.assertLess(texto.GetPosition().x,
+                            contorno.GetPosition().x)
+            self.assertGreater(contorno.GetPosition().x - texto.GetPosition().x,
+                               300)
+            self.assertEqual(contorno.GetPosition().x,
+                             animacion.GetPosition().x)
+            nombre = rect_visible(cuadro.txt_nombre)
+            fuente = rect_visible(cuadro.cho_fuente)
+            self.assertLess(nombre.y, texto.GetPosition().y)
+            self.assertEqual(nombre.x, fuente.x)
+            self.assertEqual(nombre.width, fuente.width)
+            self.assertLess(nombre.x, contorno.GetPosition().x)
+            for control in (cuadro.cho_fuente, cuadro.sp_tamano,
+                            cuadro.chk_negrita, cuadro.cho_color_texto,
+                            cuadro.cho_alineacion, cuadro.cho_zona):
+                with self.subTest(control=control.GetName()):
+                    self.assertLess(control.GetRect().x,
+                                    contorno.GetPosition().x)
+            for control in (cuadro.cho_color_contorno, cuadro.sp_ancho,
+                            cuadro.cho_color_fondo, cuadro.sp_opacidad,
+                            cuadro.chk_esquinas, cuadro.chk_sombra,
+                            cuadro.cho_entrada, cuadro.sp_ms_entrada,
+                            cuadro.cho_salida, cuadro.sp_ms_salida):
+                with self.subTest(control=control.GetName()):
+                    self.assertGreaterEqual(control.GetRect().x,
+                                            contorno.GetPosition().x)
+            self.assertGreater(
+                animacion.GetPosition().y,
+                max(cuadro.chk_esquinas.GetRect().y,
+                    cuadro.chk_sombra.GetRect().y))
+        finally:
+            cuadro.Hide()
+
+    def test_p3_las_columnas_entran_sin_desplazar_y_airean_los_titulos_igual(self):
+        for codigo, contexto in (("es", contextlib.nullcontext),
+                                 ("en", ingles)):
+            with self.subTest(idioma=codigo), contexto():
+                cuadro = self._cuadro(_estilo("Mío"))
+                cuadro.Show()
+                try:
+                    wx.Yield()
+                    cuadro.Layout()
+                    panel = cuadro.panel
+                    self.assertLessEqual(
+                        panel.GetVirtualSize().height,
+                        panel.GetClientSize().height)
+                    titulos = {
+                        h.GetLabel(): h for h in panel.GetChildren()
+                        if isinstance(h, wx.StaticText)
+                        and formulario.es_titulo_de_seccion(h)
+                    }
+                    texto = titulos[_("Texto")]
+                    animacion = titulos[_("Animación")]
+                    for control in (cuadro.cho_zona, cuadro.sp_ms_salida):
+                        rect = rect_visible(control)
+                        self.assertGreaterEqual(rect.y, 0)
+                        self.assertLessEqual(
+                            rect.y + rect.height,
+                            panel.GetClientSize().height,
+                            (codigo, control.GetName(), rect,
+                             panel.GetClientSize().height))
+                    nombre = rect_visible(cuadro.txt_nombre)
+                    esquinas = rect_visible(cuadro.chk_esquinas)
+                    sombra = rect_visible(cuadro.chk_sombra)
+                    aire_nombre = texto.GetPosition().y - (
+                        nombre.y + nombre.height)
+                    aire_animacion = animacion.GetPosition().y - max(
+                        esquinas.y + esquinas.height,
+                        sombra.y + sombra.height)
+                    self.assertEqual(aire_nombre, aire_animacion)
+                finally:
+                    cuadro.Hide()
+
+    def test_p3_el_orden_de_tab_completo(self):
+        cuadro = self._cuadro(_estilo("Mío"))
+        cuadro.Show()
+        try:
+            wx.Yield()
+            esperados = [
+                ("Nombre", cuadro.txt_nombre),
+                ("Fuente", cuadro.cho_fuente),
+                ("Tamaño (% del lado menor del vídeo)", cuadro.sp_tamano),
+                ("Negrita", cuadro.chk_negrita),
+                ("Color del texto", cuadro.cho_color_texto),
+                ("Alineación", cuadro.cho_alineacion),
+                ("Zona", cuadro.cho_zona),
+                ("Color del contorno", cuadro.cho_color_contorno),
+                ("Ancho del contorno", cuadro.sp_ancho),
+                ("Color del fondo", cuadro.cho_color_fondo),
+                ("Opacidad del fondo", cuadro.sp_opacidad),
+                ("Esquinas redondeadas", cuadro.chk_esquinas),
+                ("Sombra", cuadro.chk_sombra),
+                ("Animación de entrada", cuadro.cho_entrada),
+                ("Duración de la entrada (milisegundos)",
+                 cuadro.sp_ms_entrada),
+                ("Animación de salida", cuadro.cho_salida),
+                ("Duración de la salida (milisegundos)",
+                 cuadro.sp_ms_salida),
+                ("Aceptar", cuadro.btn_aceptar),
+                ("Cancelar", cuadro.btn_cancelar),
+            ]
+
+            def control_del_foco(foco):
+                for _nombre, control in esperados:
+                    if foco is control:
+                        return control
+                    if (isinstance(control, wx.SpinCtrlDouble)
+                            and foco is not None
+                            and foco.GetParent() is control):
+                        return control
+                return None
+
+            self.assertIs(wx.Window.FindFocus(), cuadro.txt_nombre)
+            for nombre, esperado in esperados:
+                self.assertEqual(
+                    control_del_foco(wx.Window.FindFocus()), esperado,
+                    nombre)
+                self.assertTrue(wx.Window.FindFocus().Navigate(
+                    wx.NavigationKeyEvent.IsForward))
+                wx.Yield()
+        finally:
+            cuadro.Hide()
+
+    def test_p3_guardar_sin_tocar_nada_devuelve_el_mismo_estilo(self):
+        original = _estilo("Mío")
+        cuadro = self._cuadro(original)
+        self.assertEqual(cuadro.datos(), original)
+        with mock.patch.object(
+                estilo_cuadro.confirmar, "preguntar",
+                return_value=True), \
+                mock.patch.object(cuadro, "EndModal") as cerrar:
+            cuadro._al_aceptar(None)
+        cerrar.assert_called_once_with(wx.ID_OK)
+        self.assertEqual(cuadro.datos(), original)
 
     def test_p4_un_color_personalizado_se_conserva(self):
         cuadro = self._cuadro(_estilo("Mío", color_texto="#123456"))

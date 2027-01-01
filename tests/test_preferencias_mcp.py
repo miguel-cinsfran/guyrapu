@@ -21,7 +21,8 @@ from guyrapu.ui import gui_preferencias
 from guyrapu.ui import preferencias_mcp
 from guyrapu.ui import preferencias_mcp_conexion
 from tests.rutas_temporales import redirigir_rutas
-from tests.ventanas_prueba import app_de_prueba, armar_preferencias, destruir
+from tests.ventanas_prueba import (
+    app_de_prueba, armar_preferencias, destruir, pagina_por_titulo)
 
 
 class TestPaginaMCP(unittest.TestCase):
@@ -242,6 +243,49 @@ class TestPaginaMCP(unittest.TestCase):
         with mock.patch.object(preferencias_mcp.os, "startfile") as abrir:
             pagina._on_abrir_registro(None)
         abrir.assert_called_once_with(paths.carpeta_datos() / "mcp.log")
+
+    def test_p2_el_permiso_apagado_no_deja_hueco_entre_la_casilla_y_la_aplicacion(self):
+        self.escribir_config(activo=False, solo_mirar=False)
+        dialogo = self._dialogo()
+        pagina = dialogo.pagina_mcp
+        panel = pagina_por_titulo(dialogo, "Aplicaciones de IA")
+        panel.SetSize((760, 900))
+        panel.Layout()
+
+        def distancia(casilla):
+            rect_casilla = casilla.GetRect()
+            rect_cho = pagina.cho_mcp_cliente.GetRect()
+            return rect_cho.y - (rect_casilla.y + rect_casilla.height)
+
+        def juntas(casilla):
+            filas = {f.control: f for f in panel._filas_ajuste.filas}
+            antes = filas[casilla].row_sizer
+            despues = filas[pagina.cho_mcp_cliente].row_sizer
+            return (despues.GetPosition().y
+                    - antes.GetPosition().y - antes.GetSize().height)
+
+        alto_inicial = panel.GetSizer().GetMinSize().height
+        apagada = distancia(pagina.chk_mcp_activo)
+        self.assertEqual(juntas(pagina.chk_mcp_activo), 0)
+
+        pagina.chk_mcp_activo.SetValue(True)
+        pagina._on_activo(None)
+        panel.Layout()
+        wx.SafeYield()
+        opciones = (pagina.chk_mcp_solo_mirar, pagina.cho_mcp_avisos,
+                    pagina.chk_mcp_fuentes_en_vivo)
+        self.assertTrue(all(opcion.IsShown() for opcion in opciones))
+        self.assertEqual(juntas(pagina.chk_mcp_fuentes_en_vivo), 0)
+        encendida = distancia(pagina.chk_mcp_fuentes_en_vivo)
+        self.assertEqual(apagada, encendida)
+
+        pagina.chk_mcp_activo.SetValue(False)
+        pagina._on_activo(None)
+        panel.Layout()
+        wx.SafeYield()
+        self.assertFalse(any(opcion.IsShown() for opcion in opciones))
+        self.assertEqual(distancia(pagina.chk_mcp_activo), apagada)
+        self.assertEqual(panel.GetSizer().GetMinSize().height, alto_inicial)
 
     def test_nombres_accesibles_de_los_controles(self):
         pagina = self._dialogo().pagina_mcp

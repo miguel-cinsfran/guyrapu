@@ -52,8 +52,7 @@ class PanelComandos(PanelDeColeccion):
     ACCION_NOMBRE = N_("Cambiar &palabra")
     PREGUNTA_REEMPLAZO = N_(
         "Ya hay comandos llamados {nombres}. ¿Quieres reemplazarlos?")
-    MOTIVO_LISTA = N_(
-        "La lista de comandos no se puede eliminar ni duplicar")
+    MOTIVO_LISTA = N_("No se puede con este comando")
 
     def __init__(self, padre):
         super().__init__(padre)

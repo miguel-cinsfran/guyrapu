@@ -40,6 +40,7 @@ class SeccionClaveIA:
         self._permite_borrar = permite_borrar
         self._panel = None
         self._escribiendo = False
+        self.btn_probar = None
         self.btn_obtener = None
 
     def construir(self, panel, sizer, agregar_botones=True):
@@ -79,9 +80,13 @@ class SeccionClaveIA:
             panel, label=etiqueta,
             name=nombre_de_etiqueta(etiqueta))
         self.btn_nueva.Bind(wx.EVT_BUTTON, self._on_nueva)
+        botones = [self.btn_guardar, self.btn_nueva]
         if agregar_botones:
-            formulario.agregar_fila(sizer, None, self.btn_nueva,
-                                    expandir=False, dentro=True)
+            self.btn_probar = wx.Button(
+                panel, label=_("Compro&bar clave"),
+                name=_("Comprobar clave"))
+            botones.append(self.btn_probar)
+            botones.append(self.crear_boton_obtener(panel))
         self.btn_borrar = None
         if self._permite_borrar:
             self.btn_borrar = wx.Button(
@@ -90,8 +95,19 @@ class SeccionClaveIA:
             self.btn_borrar.Bind(wx.EVT_BUTTON, self._on_borrar)
             tema.boton_peligro(self.btn_borrar)
             if agregar_botones:
-                formulario.agregar_fila(sizer, None, self.btn_borrar,
-                                        expandir=False, dentro=True)
+                botones.append(self.btn_borrar)
+        if agregar_botones:
+            self._agregar_fila_botones(sizer, botones)
+
+    def _agregar_fila_botones(self, sizer, botones):
+        fila = wx.BoxSizer(wx.HORIZONTAL)
+        fila.AddStretchSpacer(1)
+        for boton in botones:
+            # Con el hueco a la izquierda, el último a la vista termina justo
+            # donde termina el campo, sea cual sea.
+            fila.Add(boton, 0, wx.LEFT | wx.BOTTOM, formulario.ENTRE_BOTONES)
+        fila._sin_sangria = True
+        formulario.agregar_fila(sizer, None, fila, dentro=True)
 
     def actualizar(self):
         """Vuelve al estado que corresponde al proveedor elegido."""
@@ -178,6 +194,8 @@ class SeccionClaveIA:
 
     def crear_boton_obtener(self, panel):
         """Crea el botón que abre la página del proveedor para obtener la clave."""
+        if self.btn_obtener is not None:
+            return self.btn_obtener
         etiqueta = _(TEXTO_OBTENER_CLAVE)
         self.btn_obtener = wx.Button(
             panel, label=etiqueta,

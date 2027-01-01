@@ -161,7 +161,7 @@ def crear_fila(panel, rotulo, control, *, numerico=False, casilla=False,
         if rotulo is not None:
             _agregar_rotulo(linea, rotulo, d, en_superficie, ancho_rotulo)
             ventanas.insert(0, rotulo)
-        elif en_superficie:
+        elif en_superficie and not getattr(control, "_sin_sangria", False):
             linea.AddSpacer(d(ancho_rotulo + MARGEN))
         fijo = (isinstance(
             control, (wx.Button, wx.SpinCtrl, wx.SpinCtrlDouble))
@@ -202,7 +202,8 @@ def aplicar_aire(panel, grupo) -> bool:
     cambio = False
     for fila, deseado in zip(grupo.filas,
                              filas_ajuste_aire.repartir(pares)):
-        if fila.kind != "casilla" or fila.sep_arriba is None:
+        if (not fila.visible or fila.kind != "casilla"
+                or fila.sep_arriba is None):
             continue
         if fila.aire == deseado:
             continue

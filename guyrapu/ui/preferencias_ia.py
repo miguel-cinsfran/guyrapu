@@ -26,7 +26,7 @@ from guyrapu.ui.accesibilidad import ContadorAccesible, anunciar
 from guyrapu.ui.espera_sonora import EsperaSonora
 from guyrapu.ui.tema import _tc
 from guyrapu.ui.preferencias_comun import (
-    EleccionTexto, crear_panel, lista_con_nombre, fila_botones, fila_label)
+    EleccionTexto, crear_panel, lista_con_nombre, fila_label)
 from guyrapu.ui.preferencias_ia_clave import SeccionClaveIA
 from guyrapu.ui.preferencias_ia_lista import ActualizacionModelosIA
 from guyrapu.ui.prueba_clave_ia import PruebaClaveIA
@@ -123,8 +123,7 @@ class PaginaIA:
         self.ia_clave = SeccionClaveIA(
             self._ia_proveedor_actual, self._ia_clave_cambiada)
         self.ia_clave.construir(p, vs)
-        self.btn_ia_probar_clave = wx.Button(
-            p, label=_("Compro&bar clave"), name=_("Comprobar clave"))
+        self.btn_ia_probar_clave = self.ia_clave.btn_probar
         self.btn_ia_probar_clave.Bind(
             wx.EVT_BUTTON, self._on_ia_probar_clave)
         self._prueba_clave = PruebaClaveIA(
@@ -132,11 +131,6 @@ class PaginaIA:
             self._espera, self.ia_clave, self._ia_ajustes_de_controles,
             lambda: self._ia_muestra, anunciar=lambda texto: anunciar(texto))
         self.ia_obtener = self.ia_clave.crear_boton_obtener(p)
-        botones = fila_botones((self.ia_clave.btn_guardar,
-                                self.btn_ia_probar_clave,
-                                self.ia_obtener))
-        formulario.agregar_fila(vs, None, botones, expandir=False,
-                                dentro=True)
 
     def _ia_modelo(self, p, vs):
         rotulo = fila_label(p, _("&Modelo:"))

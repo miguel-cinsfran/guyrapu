@@ -197,7 +197,7 @@ class DisenoEscenaDialog(wx.Dialog):
         self._mostrar_opcion("esquina_chat", self._clase is not None and valor(
             self.cho_chat, _OPCIONES_CHAT) == "superpuesto")
         self.nota_disposicion.Show(self._clase is None)
-        self.Layout()
+        formulario.ajustar_alto(self, self._panel, self._contenido)
 
     def _mostrar_fila(self, fila, rotulo, control, visible):
         for ventana in (rotulo, control):

@@ -7,6 +7,7 @@ Construye el diálogo de Preferencias con la pseudotraducción y exige que
 la página no deje ningún texto visible sin envolver.
 """
 
+import contextlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -124,19 +125,20 @@ class TestDisenoIA(unittest.TestCase):
         self.addCleanup(destruir, dialogo)
         return dialogo
 
-    def test_guardar_probar_y_obtener_comparten_una_fila_partible(self):
+    def test_los_botones_de_la_clave_comparten_una_fila_en_orden(self):
         dialogo = self._dialogo()
-        guardar = dialogo.pagina_ia.ia_clave.btn_guardar
+        seccion = dialogo.pagina_ia.ia_clave
         probar = dialogo.pagina_ia.btn_ia_probar_clave
         obtener = dialogo.pagina_ia.ia_obtener
-        fila = guardar.GetContainingSizer()
+        fila = seccion.btn_guardar.GetContainingSizer()
         self.assertIsNotNone(fila)
         self.assertIs(probar.GetContainingSizer(), fila)
         self.assertIs(obtener.GetContainingSizer(), fila)
-        self.assertIsInstance(fila, gui.wx.WrapSizer)
-        self.assertEqual([elemento.GetWindow()
-                          for elemento in fila.GetChildren()],
-                         [guardar, probar, obtener])
+        self.assertEqual(
+            [elemento.GetWindow() for elemento in fila.GetChildren()
+             if elemento.GetWindow() is not None],
+            [seccion.btn_guardar, seccion.btn_nueva, probar, obtener,
+             seccion.btn_borrar])
 
     def test_los_mnemonicos_en_ingles_no_se_repiten_ni_chocan_con_guardar(
             self):
@@ -188,21 +190,21 @@ class TestDisenoIA(unittest.TestCase):
         columna = rect_visible(pagina.cho_ia_proveedor).x
         al_principio = (pagina.ia_clave.txt_clave,
                         pagina.ia_clave.txt_estado, pagina.cho_ia_modelo,
-                        pagina.btn_ia_actualizar,
-                        pagina.ia_clave.btn_guardar,
-                        pagina.ia_clave.btn_nueva, pagina.ia_clave.btn_borrar,
-                        pagina.txt_ia_otro)
+                        pagina.btn_ia_actualizar, pagina.txt_ia_otro)
+        botones_clave = (pagina.ia_clave.btn_guardar,
+                         pagina.ia_clave.btn_nueva,
+                         pagina.btn_ia_probar_clave, pagina.ia_obtener,
+                         pagina.ia_clave.btn_borrar)
         for control in (pagina.ia_clave.txt_clave, pagina.ia_clave.txt_estado,
                         pagina.cho_ia_modelo, pagina.btn_ia_actualizar,
-                        pagina.ia_clave.btn_guardar,
-                        pagina.btn_ia_probar_clave,
-                        pagina.ia_clave.btn_nueva,
-                        pagina.ia_clave.btn_borrar,
-                        pagina.chk_ia_gratis, pagina.txt_ia_otro):
+                        *botones_clave, pagina.chk_ia_gratis,
+                        pagina.txt_ia_otro):
             with self.subTest(control=control.GetName()):
                 self.assertEqual(
                     getattr(control, "_fondo_grupo", None), _T.field)
-                if control in al_principio and control.IsShown():
+                if control in botones_clave:
+                    continue
+                elif control in al_principio and control.IsShown():
                     self.assertEqual(rect_visible(control).x, columna)
                 elif control is not pagina.chk_ia_gratis and control.IsShown():
                     self.assertGreater(rect_visible(control).x, columna)
@@ -270,6 +272,112 @@ class TestDisenoIA(unittest.TestCase):
                 .index("otro"))
             pagina._on_ia_proveedor(None)
             self.assertFalse(boton.IsShown())
+
+
+class TestBotonesClaveEnUnaFila(unittest.TestCase):
+    """Los botones de la clave en un renglón, en los tres estados y dos idiomas.
+
+    Abre ventanas.
+    """
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        parche = redirigir_rutas(Path(self.tmp.name))
+        parche.__enter__()
+        self.addCleanup(parche.__exit__, None, None, None)
+        catalogo_vacio = mock.patch.object(
+            preferencias_ia.catalogo, "cargar",
+            return_value={"version": catalogo.VERSION, "fecha": None,
+                          "proveedores": {}})
+        catalogo_vacio.start()
+        self.addCleanup(catalogo_vacio.stop)
+
+    def _dialogo(self, clave):
+        with mock.patch.object(preferencias_ia_clave.claves, "leer",
+                               return_value=clave), \
+                mock.patch.object(motores, "listar_voces",
+                                  return_value=["Voz de prueba"]):
+            dialogo = armar_preferencias(
+                {}, _("Inteligencia artificial"))
+        self.addCleanup(destruir, dialogo)
+        dialogo.ShowWithoutActivating()
+        dialogo.Layout()
+        wx.Yield()
+        return dialogo
+
+    def _comprobar_estado(self, dialogo, escribir):
+        pagina = dialogo.pagina_ia
+        if escribir:
+            pagina.ia_clave._on_nueva(None)
+            wx.Yield()
+        panel = pagina_por_titulo(
+            dialogo, _("Inteligencia artificial"))
+        panel.Layout()
+        seccion = pagina.ia_clave
+        todos = (seccion.btn_guardar, seccion.btn_nueva,
+                 pagina.btn_ia_probar_clave, pagina.ia_obtener,
+                 seccion.btn_borrar)
+        visibles = [boton for boton in todos if boton.IsShown()]
+        rects = [boton.GetRect() for boton in visibles]
+        self.assertEqual(len({rect.y for rect in rects}), 1, rects)
+        self.assertEqual(len({rect.height for rect in rects}), 1, rects)
+        for antes, despues in zip(rects, rects[1:]):
+            self.assertEqual(
+                despues.x - (antes.x + antes.width),
+                formulario.ENTRE_BOTONES, rects)
+        fila = visibles[0].GetContainingSizer()
+        campo = (seccion.txt_clave if seccion.txt_clave.IsShown()
+                 else seccion.txt_estado)
+        campo_sizer = campo.GetContainingSizer()
+        self.assertEqual(
+            fila.GetPosition().x + fila.GetSize().width,
+            campo_sizer.GetPosition().x + campo_sizer.GetSize().width)
+        rect_ultimo = rect_visible(visibles[-1])
+        rect_campo = rect_visible(campo)
+        self.assertEqual(
+            rect_ultimo.x + rect_ultimo.width,
+            rect_campo.x + rect_campo.width)
+        return visibles, campo
+
+    def test_p1_los_botones_visibles_quedan_en_un_renglon_en_los_tres_estados(self):
+        clave = "AIza" + "a" * 35
+        for codigo, contexto in (("es", contextlib.nullcontext),
+                                 ("en", ingles)):
+            with self.subTest(idioma=codigo), contexto():
+                vacio = self._dialogo("")
+                self._comprobar_estado(vacio, False)
+                con_clave = self._dialogo(clave)
+                self._comprobar_estado(con_clave, False)
+                self._comprobar_estado(con_clave, True)
+
+    def test_p1_el_tab_recorre_el_campo_y_los_botones_visibles_en_orden(self):
+        clave = "AIza" + "a" * 35
+        for guardada, escribir in (("", False), (clave, False),
+                                   (clave, True)):
+            with self.subTest(guardada=bool(guardada),
+                              escribir=escribir):
+                dialogo = self._dialogo(guardada)
+                pagina = dialogo.pagina_ia
+                if escribir:
+                    pagina.ia_clave._on_nueva(None)
+                    wx.Yield()
+                seccion = pagina.ia_clave
+                todos = (seccion.btn_guardar, seccion.btn_nueva,
+                         pagina.btn_ia_probar_clave, pagina.ia_obtener,
+                         seccion.btn_borrar)
+                visibles = [boton for boton in todos if boton.IsShown()]
+                campo = (seccion.txt_clave if seccion.txt_clave.IsShown()
+                         else seccion.txt_estado)
+                campo.SetFocus()
+                wx.Yield()
+                self.assertIs(wx.Window.FindFocus(), campo)
+                for esperado in visibles:
+                    self.assertTrue(wx.Window.FindFocus().Navigate(
+                        wx.NavigationKeyEvent.IsForward))
+                    wx.Yield()
+                    self.assertIs(wx.Window.FindFocus(), esperado)
 
 
 class TestClaveConFormatoAjeno(unittest.TestCase):

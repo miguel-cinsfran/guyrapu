@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Pruebas del cuadro de diseños de escena, sin conectar con OBS."""
 
+import contextlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -363,20 +364,99 @@ class DisenoEscenaDialogTest(unittest.TestCase):
         self.assertIs(wx.Window.FindFocus(), dialogo.btn_aplicar)
         dialogo.Hide()
 
-    def test_la_disposicion_cubre_el_cuadro_y_muestra_la_nota(self):
+    def _alto_del_contenido(self, dialogo):
+        borde = dialogo.GetSize().height - dialogo.GetClientSize().height
+        return min(dialogo.GetSizer().GetMinSize().height,
+                   formulario.ALTO_MAXIMO - borde)
+
+    def test_la_disposicion_ajusta_el_alto_y_muestra_la_nota(self):
         dialogo = self._dialogo(disposiciones=[("Foto", _disposicion())])
-        tamano = dialogo.GetClientSize()
-        self._elegir(dialogo, len(dialogo._entradas) - 1)
         dialogo.Show()
         wx.SafeYield()
         dialogo.Layout()
-        self.assertEqual(dialogo.GetClientSize(), tamano)
+        tamano = dialogo.GetClientSize()
+        self._elegir(dialogo, len(dialogo._entradas) - 1)
+        dialogo.Layout()
+        self.assertEqual(dialogo.GetClientSize().width, tamano.width)
+        self.assertLess(dialogo.GetClientSize().height, tamano.height)
+        self.assertEqual(dialogo.GetClientSize().height,
+                         self._alto_del_contenido(dialogo))
         self.assertEqual(dialogo._panel.GetSize(), dialogo.GetClientSize())
         self.assertTrue(dialogo.nota_disposicion.IsShownOnScreen())
         self._elegir(dialogo, 0)
         dialogo.Layout()
         self.assertFalse(dialogo.nota_disposicion.IsShownOnScreen())
         dialogo.Hide()
+
+    def test_p4_el_alto_sigue_al_contenido_al_cambiar_de_clase_o_chat(self):
+        dialogo = self._dialogo(disposiciones=[("Foto", _disposicion())])
+        dialogo.Show()
+        wx.SafeYield()
+        dialogo.Layout()
+        ancho = dialogo.GetSize().width
+        alto_inicial = dialogo.GetClientSize().height
+        self.assertEqual(alto_inicial,
+                         self._alto_del_contenido(dialogo))
+
+        self._elegir(dialogo, len(dialogo._entradas) - 1)
+        dialogo.Layout()
+        alto_disposicion = dialogo.GetClientSize().height
+        self.assertEqual(alto_disposicion,
+                         self._alto_del_contenido(dialogo))
+        self.assertNotEqual(alto_disposicion, alto_inicial)
+
+        self._elegir(dialogo, _indice("imagen_en_imagen"))
+        dialogo.Layout()
+        alto_imagen = dialogo.GetClientSize().height
+        self.assertEqual(alto_imagen, self._alto_del_contenido(dialogo))
+        self.assertNotEqual(alto_imagen, alto_disposicion)
+        self.assertEqual(dialogo.GetSize().width, ancho)
+
+        self._elegir(dialogo, _indice("pantalla_completa"))
+        self._cambiar_chat(dialogo, 0)
+        dialogo.Layout()
+        alto_sin_esquina = dialogo.GetClientSize().height
+        self.assertEqual(alto_sin_esquina,
+                         self._alto_del_contenido(dialogo))
+        self._cambiar_chat(dialogo, 1)
+        dialogo.Layout()
+        alto_con_esquina = dialogo.GetClientSize().height
+        self.assertEqual(alto_con_esquina,
+                         self._alto_del_contenido(dialogo))
+        self.assertGreater(alto_con_esquina, alto_sin_esquina)
+        self.assertEqual(dialogo.GetSize().width, ancho)
+        dialogo.Hide()
+
+    def test_p4_pegado_abajo_no_se_sale_de_la_pantalla(self):
+        @contextlib.contextmanager
+        def pantalla():
+            display = mock.Mock()
+            display.GetClientArea.return_value = wx.Rect(0, 0, 1200, 900)
+            with mock.patch.object(wx, "Display", return_value=display):
+                yield
+
+        with pantalla():
+            dialogo = self._dialogo(
+                disposiciones=[("Foto", _disposicion())])
+            dialogo.Show()
+            wx.SafeYield()
+            dialogo.Layout()
+            self._elegir(dialogo, len(dialogo._entradas) - 1)
+            dialogo.Layout()
+            wx.SafeYield()
+            dialogo.SetPosition(
+                (40, 900 - dialogo.GetSize().height))
+            wx.Yield()
+            x = dialogo.GetPosition().x
+            self._elegir(dialogo, _indice("imagen_en_imagen"))
+            dialogo.Layout()
+            posicion = dialogo.GetPosition()
+            self.assertEqual(posicion.x, x)
+            self.assertLessEqual(
+                posicion.y + dialogo.GetSize().height, 900)
+            self.assertEqual(
+                posicion.y, 900 - dialogo.GetSize().height)
+            dialogo.Hide()
 
     def test_p5_aceptar_con_una_disposicion_la_devuelve(self):
         dialogo = self._dialogo(disposiciones=[("Foto", _disposicion())])

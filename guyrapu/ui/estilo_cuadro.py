@@ -53,49 +53,77 @@ class DialogoEstilo(CuadroEdicion):
 
     def _crear_controles(self):
         panel = self.panel
-        izquierda = self._columna_izquierda(panel)
-        derecha = self._columna_derecha(panel)
+        izquierda = wx.BoxSizer(wx.VERTICAL)
+        derecha = wx.BoxSizer(wx.VERTICAL)
+        self._crear_nombre(panel, izquierda)
+        self._crear_texto(panel, izquierda)
+        self._crear_contorno_fondo(panel, derecha)
+        self._crear_animacion(panel, derecha)
         formulario.columnas(self.vertical, izquierda, derecha)
 
-    def _columna_izquierda(self, panel):
-        columna = wx.BoxSizer(wx.VERTICAL)
+    def _crear_nombre(self, panel, columna):
         rotulo = fila_label(panel, _("&Nombre:"))
         self.txt_nombre = campo(panel, _("&Nombre:"))
         formulario.agregar_fila(columna, rotulo, self.txt_nombre)
 
+    def _crear_texto(self, panel, columna):
+        vs = formulario.agregar_seccion(columna, panel, _("Texto"))
         rotulo = fila_label(panel, _("&Fuente:"))
         self._fuente = estilo_opciones.Fuente(
             panel, _("&Fuente:"), self._base.get("fuente", ""))
         self.cho_fuente = self._fuente.control
-        formulario.agregar_fila(columna, rotulo, self.cho_fuente)
-
+        formulario.agregar_fila(vs, rotulo, self.cho_fuente)
         rotulo = fila_label(panel, _("&Tamaño (% del lado menor del vídeo):"))
         self.sp_tamano = DecimalAccesible(
             panel, min=2, max=15, initial=5, inc=0.5,
             name=nombre_de_etiqueta(_("&Tamaño (% del lado menor del vídeo):")))
         self.sp_tamano.SetDigits(1)
-        formulario.agregar_fila(
-            columna, rotulo, self.sp_tamano, numerico=True)
-
+        formulario.agregar_fila(vs, rotulo, self.sp_tamano, numerico=True)
         self.chk_negrita = casilla(panel, _("Ne&grita"))
-        formulario.agregar_fila(columna, None, self.chk_negrita)
-
+        formulario.agregar_fila(vs, None, self.chk_negrita)
         etiqueta, self._color_texto = self._campo_color(
             panel, _("Color del te&xto:"),
             self._base.get("color_texto", ""))
         self.cho_color_texto = self._color_texto.control
-        formulario.agregar_fila(columna, etiqueta, self.cho_color_texto)
+        formulario.agregar_fila(vs, etiqueta, self.cho_color_texto)
+        self.cho_alineacion = self._fila_eleccion(
+            vs, panel, _("A&lineación:"),
+            estilo_opciones.opciones_alineacion())
+        self.cho_zona = self._fila_eleccion(
+            vs, panel, _("&Zona:"), estilo_opciones.opciones_zona())
+
+    def _crear_contorno_fondo(self, panel, columna):
+        vs = formulario.agregar_seccion(
+            columna, panel, _("Contorno y fondo"))
         self._color_contorno, self.sp_ancho = self._fila_color_y_contador(
-            columna, panel, _("Color del c&ontorno:"),
+            vs, panel, _("Color del c&ontorno:"),
             self._base.get("color_contorno", ""),
             _("Anc&ho del contorno:"), 12)
         self.cho_color_contorno = self._color_contorno.control
         self._color_fondo, self.sp_opacidad = self._fila_color_y_contador(
-            columna, panel, _("Color del fon&do:"),
+            vs, panel, _("Color del fon&do:"),
             self._base.get("color_fondo", ""),
             _("O&pacidad del fondo:"), 100)
         self.cho_color_fondo = self._color_fondo.control
-        return columna
+        self.chk_esquinas = casilla(panel, _("Es&quinas redondeadas"))
+        self.chk_sombra = casilla(panel, _("So&mbra"))
+        formulario.agregar_casillas(
+            vs, (self.chk_esquinas, self.chk_sombra))
+
+    def _crear_animacion(self, panel, columna):
+        vs = formulario.agregar_seccion(columna, panel, _("Animación"))
+        self.cho_entrada = self._fila_eleccion(
+            vs, panel, _("Animación de &entrada:"),
+            estilo_opciones.opciones_entrada())
+        self.sp_ms_entrada = self._fila_numero(
+            vs, panel,
+            _("Du&ración de la entrada (milisegundos):"), 100, 1000, 350)
+        self.cho_salida = self._fila_eleccion(
+            vs, panel, _("Animación de &salida:"),
+            estilo_opciones.opciones_salida())
+        self.sp_ms_salida = self._fila_numero(
+            vs, panel,
+            _("D&uración de la salida (milisegundos):"), 100, 1000, 250)
 
     def _fila_color_y_contador(self, columna, panel, rotulo_color, codigo,
                                rotulo_contador, maximo):
@@ -122,31 +150,6 @@ class DialogoEstilo(CuadroEdicion):
         control.SetDigits(0)
         formulario.agregar_fila(columna, etiqueta, control, numerico=True)
         return control
-
-    def _columna_derecha(self, panel):
-        columna = wx.BoxSizer(wx.VERTICAL)
-        self.cho_alineacion = self._fila_eleccion(
-            columna, panel, _("A&lineación:"),
-            estilo_opciones.opciones_alineacion())
-        self.cho_zona = self._fila_eleccion(
-            columna, panel, _("&Zona:"), estilo_opciones.opciones_zona())
-        self.cho_entrada = self._fila_eleccion(
-            columna, panel, _("Animación de &entrada:"),
-            estilo_opciones.opciones_entrada())
-        self.sp_ms_entrada = self._fila_numero(
-            columna, panel,
-            _("Du&ración de la entrada (milisegundos):"), 100, 1000, 350)
-        self.cho_salida = self._fila_eleccion(
-            columna, panel, _("Animación de &salida:"),
-            estilo_opciones.opciones_salida())
-        self.sp_ms_salida = self._fila_numero(
-            columna, panel,
-            _("D&uración de la salida (milisegundos):"), 100, 1000, 250)
-        self.chk_esquinas = casilla(panel, _("Es&quinas redondeadas"))
-        self.chk_sombra = casilla(panel, _("So&mbra"))
-        formulario.agregar_casillas(
-            columna, (self.chk_esquinas, self.chk_sombra))
-        return columna
 
     def _campo_color(self, panel, rotulo, codigo):
         etiqueta = fila_label(panel, rotulo)

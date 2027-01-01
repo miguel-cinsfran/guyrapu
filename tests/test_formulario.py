@@ -501,6 +501,82 @@ def _pantalla(ancho=1920, alto=1032):
         yield
 
 
+class TestReajustarAltoDeCuadro(unittest.TestCase):
+
+    def setUp(self):
+        self.app = app_de_prueba()
+        self.cuadro = wx.Frame(None)
+        self.addCleanup(destruir, self.cuadro)
+        self.panel = wx.Panel(self.cuadro)
+        self.contenido = wx.BoxSizer(wx.VERTICAL)
+        rotulo = fila_label(self.panel, "&Uno:")
+        self.primero = wx.TextCtrl(self.panel, name="Primero")
+        formulario.agregar_fila(self.contenido, rotulo, self.primero)
+        self.extra = wx.BoxSizer(wx.VERTICAL)
+        self.rotulo_extra = fila_label(self.panel, "&Dos:")
+        self.segundo = wx.TextCtrl(self.panel, name="Segundo")
+        formulario.agregar_fila(
+            self.extra, self.rotulo_extra, self.segundo)
+        formulario.agregar_bloque(self.contenido, self.extra)
+        formulario.ajustar_tamano(
+            self.cuadro, self.panel, self.contenido)
+        self.cuadro.Show()
+        wx.Yield()
+        self.cuadro.Layout()
+
+    def test_p4_el_alto_sigue_al_contenido_sin_cambiar_el_ancho(self):
+        ancho = self.cuadro.GetSize().width
+        self.cuadro.SetPosition((40, 60))
+        posicion = self.cuadro.GetPosition()
+        alto_con_dos = self.cuadro.GetClientSize().height
+        self.extra.Show(self.segundo, False)
+        self.extra.Show(self.rotulo_extra, False)
+        self.contenido.Layout()
+        self.cuadro.Layout()
+        formulario.ajustar_alto(
+            self.cuadro, self.panel, self.contenido)
+        self.cuadro.Layout()
+        self.assertLess(self.cuadro.GetClientSize().height,
+                        alto_con_dos)
+        self.assertEqual(self.cuadro.GetSize().width, ancho)
+        self.assertEqual(self.cuadro.GetPosition(), posicion)
+
+    def test_p4_si_no_cabe_en_el_tope_conserva_el_alto_maximo(self):
+        self.contenido.Add((0, 2000), 0)
+        self.contenido.Layout()
+        formulario.ajustar_alto(
+            self.cuadro, self.panel, self.contenido)
+        self.cuadro.Layout()
+        self.assertEqual(self.cuadro.GetSize().height,
+                         formulario.ALTO_MAXIMO)
+
+    def test_p4_pegado_abajo_de_la_pantalla_sube_lo_justo(self):
+        with _pantalla(1000, 500):
+            self.extra.Show(self.segundo, False)
+            self.extra.Show(self.rotulo_extra, False)
+            self.contenido.Layout()
+            self.cuadro.Layout()
+            formulario.ajustar_alto(
+                self.cuadro, self.panel, self.contenido)
+            self.cuadro.Layout()
+            alto = self.cuadro.GetSize().height
+            self.cuadro.SetPosition((40, 500 - alto))
+            wx.Yield()
+            x, y = self.cuadro.GetPosition()
+            self.extra.Show(self.segundo, True)
+            self.extra.Show(self.rotulo_extra, True)
+            self.contenido.Layout()
+            self.cuadro.Layout()
+            formulario.ajustar_alto(
+                self.cuadro, self.panel, self.contenido)
+            self.cuadro.Layout()
+            posicion = self.cuadro.GetPosition()
+            self.assertEqual(posicion.x, x)
+            self.assertLess(posicion.y, y)
+            self.assertEqual(
+                posicion.y + self.cuadro.GetSize().height, 500)
+
+
 class _CuadroComun(cuadro_edicion.CuadroEdicion):
     def _crear_controles(self):
         rotulo = fila_label(self.panel, "&Nombre:")
@@ -948,6 +1024,7 @@ class TestCuadros(BaseCuadros):
             "estilo": [
                 ("StaticText", "staticText"),
                 ("TextCtrl", "Nombre"),
+                ("StaticText", "Texto"),
                 ("StaticText", "staticText"),
                 ("Choice", "Fuente"),
                 ("StaticText", "staticText"),
@@ -956,6 +1033,11 @@ class TestCuadros(BaseCuadros):
                 ("StaticText", "staticText"),
                 ("Choice", "Color del texto"),
                 ("StaticText", "staticText"),
+                ("EleccionTexto", "Alineación"),
+                ("StaticText", "staticText"),
+                ("EleccionTexto", "Zona"),
+                ("StaticText", "Contorno y fondo"),
+                ("StaticText", "staticText"),
                 ("Choice", "Color del contorno"),
                 ("StaticText", "staticText"),
                 ("ContadorAccesible", "Ancho del contorno"),
@@ -963,10 +1045,9 @@ class TestCuadros(BaseCuadros):
                 ("Choice", "Color del fondo"),
                 ("StaticText", "staticText"),
                 ("ContadorAccesible", "Opacidad del fondo"),
-                ("StaticText", "staticText"),
-                ("EleccionTexto", "Alineación"),
-                ("StaticText", "staticText"),
-                ("EleccionTexto", "Zona"),
+                ("CheckBox", "Esquinas redondeadas"),
+                ("CheckBox", "Sombra"),
+                ("StaticText", "Animación"),
                 ("StaticText", "staticText"),
                 ("EleccionTexto", "Animación de entrada"),
                 ("StaticText", "staticText"),
@@ -977,8 +1058,6 @@ class TestCuadros(BaseCuadros):
                 ("StaticText", "staticText"),
                 ("DecimalAccesible",
                  "Duración de la salida (milisegundos)"),
-                ("CheckBox", "Esquinas redondeadas"),
-                ("CheckBox", "Sombra"),
                 ("Button", "Aceptar"),
                 ("Button", "Cancelar"),
             ],
@@ -1000,7 +1079,7 @@ class TestCuadros(BaseCuadros):
                 "estilo": estilo_cuadro.DialogoEstilo(None, None, ()),
             }
         de_hoy = {"comando": 647, "alerta": 654,
-                  "mensaje": 630, "estilo": 598}
+                  "mensaje": 630, "estilo": 711}
         for nombre, cuadro in cuadros.items():
             self.addCleanup(destruir, cuadro)
             with self.subTest(cuadro=nombre):

@@ -261,6 +261,27 @@ def ajustar_tamano(cuadro, panel, contenido):
     cuadro.SetClientSize((ancho, min(alto, ALTO_MAXIMO - borde)))
 
 
+def ajustar_alto(cuadro, panel, contenido):
+    """Vuelve a calcular el alto del cuadro con lo que se ve en este momento."""
+    marco = cuadro.GetSizer()
+    if marco is None or panel.GetSizer() is None:
+        return
+    contenido.Layout()
+    panel.Layout()
+    cuadro.Layout()
+    borde = cuadro.GetSize().height - cuadro.GetClientSize().height
+    alto = min(marco.CalcMin().height, ALTO_MAXIMO - borde)
+    ancho_cliente = cuadro.GetClientSize().width
+    posicion = cuadro.GetPosition()
+    cuadro.SetClientSize((ancho_cliente, alto))
+    cuadro.Layout()
+    area = wx.Display(cuadro).GetClientArea()
+    x, y = posicion
+    sobra = y + cuadro.GetSize().height - (area.y + area.height)
+    if sobra > 0:
+        cuadro.SetPosition((x, max(area.y, y - sobra)))
+
+
 def mostrar_todas_las_filas(lista) -> None:
     """Le da a una lista con columnas el alto de su encabezado y sus filas.
 

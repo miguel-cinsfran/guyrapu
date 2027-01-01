@@ -563,8 +563,7 @@ class TestAcciones(BaseVentana):
         self.assertEqual(decir.call_count, 2)
         for llamada in decir.call_args_list:
             self.assertEqual(
-                llamada.args[0],
-                "La lista de comandos no se puede eliminar ni duplicar.")
+                llamada.args[0], "No se puede con este comando.")
 
     def test_un_paquete_no_trae_otro_comando_de_lista(self):
         ruta = self._paquete([_datos("externo", especial="lista")])
@@ -634,6 +633,26 @@ class TestMenuComandos(BaseVentana):
         self.assertNotIn("E&liminar\tDel", etiquetas)
         self.assertFalse(any(item.IsSeparator() for item in items))
         self.assertIn("&Editar\tEnter", etiquetas)
+
+    def test_p5_el_menu_de_un_comando_de_fabrica_dice_el_motivo_corto(self):
+        panel = self._panel([_datos("A")])
+        panel.lista.SetSelection(self._indice(panel, "commands"))
+        vistos = []
+
+        def popup(menu, _posicion=None):
+            vistos.extend((item.GetItemLabel(), item.IsEnabled())
+                          for item in menu.GetMenuItems()
+                          if not item.IsSeparator())
+
+        boton = wx.Button(panel, label="Más accione&s")
+        self.addCleanup(destruir, boton)
+        with mock.patch.object(boton, "PopupMenu", side_effect=popup):
+            panel.lista_acciones.abrir_mas(
+                boton, ("duplicar", "eliminar"))
+        self.assertEqual(vistos, [
+            ("&Duplicar (no se puede con este comando)\tCtrl+D", False),
+            ("E&liminar (no se puede con este comando)\tDel", False),
+        ])
 
 
 class TestPanelSuelto(BaseVentana):

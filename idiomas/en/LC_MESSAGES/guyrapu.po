@@ -23689,3 +23689,15 @@ msgstr "Artificial intelli&gence"
 msgid "Descri&bir escena de OBS"
 msgstr "Descri&be the OBS scene"
 
+#: guyrapu/ui/comandos_ventana.py
+msgid "No se puede con este comando"
+msgstr "Not available for this command"
+
+#: guyrapu/ui/estilo_cuadro.py
+msgid "Contorno y fondo"
+msgstr "Outline and background"
+
+#: guyrapu/ui/estilo_cuadro.py
+msgid "Animación"
+msgstr "Animation"
+
