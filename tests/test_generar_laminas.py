@@ -74,6 +74,19 @@ class TestGenerarLaminas(unittest.TestCase):
         self.assertLessEqual(
             float(diferencia[sin_estrella].max()), 2.0)
 
+    def test_la_parte_en_sombra_de_la_luna_se_confunde_con_el_cielo(self):
+        noche = cielo.fondo_liso(("noche", "leyendo"))
+        fondo = noche[noche.shape[0] * 2 // 5, 0][::-1]
+        imagen = cv2.imread(
+            str(laminas.CARPETA / "luna.webp"),
+            cv2.IMREAD_UNCHANGED).astype(np.float32) / 255
+        centro = imagen.shape[0] // 2
+        sombra = imagen[centro - 16:centro + 4, centro + 24:centro + 44]
+        alfa = sombra[..., 3:4]
+        puesta = sombra[..., :3] * alfa + fondo * (1 - alfa)
+        self.assertLessEqual(
+            float(np.abs(puesta.mean((0, 1)) - fondo).max()) * 255, 8)
+
     def test_p4_no_quedan_las_flores_viejas(self):
         for nombre in ("flor", "pompon", "_tubo", "_quieto",
                        "capullo", "_petalo", "_garganta"):

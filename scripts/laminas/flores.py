@@ -144,6 +144,7 @@ def racimo(c, x, y, R, tono, semilla):
         toque(c, x + R * .22 * math.cos(t), y + R * .22 * math.sin(t),
               R * .7, R * .5, t, caliz * .8, az)
     cuantas = int(9 + R * .42)
+    giro2, giro3 = az.uniform(0, 6.28), az.uniform(0, 6.28)
     flores = []
     for i in range(cuantas):
         z = 1 - .98 * (i + .5) / cuantas
@@ -153,7 +154,11 @@ def racimo(c, x, y, R, tono, semilla):
     for z, dx, dy in sorted(flores):
         # las del borde se abren y cuelgan: el ramo no es una pelota
         sale = R * az.uniform(.56, .74) * (1 + (1 - z) * az.uniform(-.06, .34))
-        px, py = x + dx * sale * 1.08, y + dy * sale * .88 + R * .08 + R * .10 * (1 - z)
+        rumbo = math.atan2(dy, dx)
+        bulto = .24 * math.cos(2 * rumbo + giro2) + .16 * math.cos(3 * rumbo + giro3)
+        sale *= 1 + (1 - z) * bulto
+        cae = R * .06 + R * .20 * (1 - z) * az.uniform(.2, 1)
+        px, py = x + dx * sale * 1.12, y + dy * sale * .84 + cae
         luz = .53 - .24 * dx - .36 * dy + .10 * z + az.normal(0, .05)
         r = R * az.uniform(.38, .47)
         if z < .55:

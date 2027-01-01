@@ -144,10 +144,13 @@ def luna(c, x, y, r, dorada=0.0):
     n1 = cv2.GaussianBlur(
         ruido(2 * k + 1, 2 * k + 1, k * .62, 21, octavas=4),
         (0, 0), k * .02)
+    # La parte en sombra es cielo: el resplandor no pasa por delante de ella.
+    filas, columnas = np.ogrid[:c.H, :c.W]
+    c.a *= suave(.975, 1.012, np.hypot(columnas - X, filas - Y) / R)
     c.poner(
         int(round(X)) - k, int(round(Y)) - k,
-        (disco * .80).astype(np.float32),
-        (mez("#33485A", "#55584F", dorada)
+        (disco * .55).astype(np.float32),
+        (mez("#26394B", "#3A4247", dorada)
          * (.86 + .28 * n1[..., None])).astype(np.float32))
     corte = np.hypot(xx - .50, yy + .16)
     ilum = suave(.84, 1.02, corte)
