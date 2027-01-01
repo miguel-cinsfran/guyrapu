@@ -23,7 +23,7 @@ from guyrapu.ui import (atajos_captura, ayuda_manual, confirmar, formulario,
                         recordar_lugar)
 from guyrapu.ui import entradas_preferencias
 from guyrapu.ui import gui_aplicar_preferencias
-from guyrapu.ui import preferencias_buscar, preferencias_ir_a
+from guyrapu.ui import preferencias_buscar, preferencias_claves, preferencias_ir_a
 from guyrapu.voice import sound_player as _snd
 from guyrapu.ui.gui import _T, _tc, nombre_accesible
 from guyrapu.ui.libro_perezoso import LibroPerezoso
@@ -321,6 +321,10 @@ class PreferenciasDialog(wx.Dialog):
         c = self._config
         self._pendientes = []
         self._fallo_guardado = False
+        if not preferencias_claves.guardar_ia(self):
+            return
+        if not preferencias_claves.guardar_api(self):
+            self._fallo_guardado = True
         antes = dict(c)
         motor_no_disponible = self._volcar_controles(c)
 

@@ -25,6 +25,7 @@ from guyrapu.youtube import youtube_api
 
 
 URL_GUIA = f"{URL_REPOSITORIO}/blob/main/docs/CONFIGURACION_API.md"
+_CAMPOS = ("api_key", "oauth_client_id", "oauth_client_secret")
 
 
 def motivo_cerrar_sesion(hay_sesion) -> str:
@@ -39,6 +40,7 @@ class PaginaApi:
 
     def __init__(self, ventana):
         self._ventana = ventana
+        self._guardadas = {}
         self._sesion = SesionYouTube(ventana, self._api_refrescar_estado)
 
     def construir(self, parent):
@@ -61,6 +63,10 @@ class PaginaApi:
             formulario.agregar_bloque(vs, aviso)
 
         datos = credenciales.cargar()
+        self._guardadas = {
+            campo: (datos.get(campo, "") or "").strip()
+            for campo in _CAMPOS
+        }
         self.txt_api = self._fila_api(p, vs, _("Cla&ve de API:"), _("Clave de API"),
                                        datos.get("api_key", ""))
         self.txt_cid = self._fila_api(p, vs, _("ID de cliente &OAuth:"),
@@ -125,10 +131,29 @@ class PaginaApi:
             self.btn_api_logout, _("Cerrar s&esión"),
             motivo_cerrar_sesion(credenciales.hay_sesion()))
 
+    def _valores(self):
+        return {
+            "api_key": self.txt_api.GetValue().strip(),
+            "oauth_client_id": self.txt_cid.GetValue().strip(),
+            "oauth_client_secret": self.txt_secret.GetValue().strip(),
+        }
+
+    def guardar_cambios(self) -> bool:
+        """Escribe en credenciales solo los campos distintos, sin bordes."""
+        todas = True
+        for campo, valor in self._valores().items():
+            if valor == self._guardadas.get(campo, ""):
+                continue
+            if credenciales.guardar_campo(campo, valor):
+                self._guardadas[campo] = valor
+            else:
+                todas = False
+        return todas
+
     def _api_guardar(self, event):
-        credenciales.guardar_campo("api_key", self.txt_api.GetValue().strip())
-        credenciales.guardar_campo("oauth_client_id", self.txt_cid.GetValue().strip())
-        credenciales.guardar_campo("oauth_client_secret", self.txt_secret.GetValue().strip())
+        for campo, valor in self._valores().items():
+            if credenciales.guardar_campo(campo, valor):
+                self._guardadas[campo] = valor
         avisar(_("Claves guardadas"), "copiar")
         self._api_refrescar_estado()
 
