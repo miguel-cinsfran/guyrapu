@@ -17,7 +17,7 @@ from guyrapu.ui.guy.medidor import INTERVALO_LENTO, Medidor
 from guyrapu.ui.guy.ritmo import Ritmo, Sonido
 from guyrapu.ui.guy.vida import (
     FAMILIA_DE_SONIDO, LARGOS, NINGUNO, SIN_CONEXION, TODO, Vida,
-    demora_del_sonido)
+    demora_del_sonido, gesto_que_entra)
 
 INTERVALO = 42
 PARPADEO_MS = 160
@@ -193,7 +193,7 @@ class BotonGuy(wx.Button):
             if cortado:
                 self._gesto = None
             return
-        self._gesto = gesto
+        self._gesto = gesto_que_entra(gesto, *self.GetClientSize())
         self._inicio = ahora
         if gesto == "mudarse":
             self._otro = lapacho.otro_color(self._color, self._azar)
@@ -332,12 +332,12 @@ class BotonGuy(wx.Button):
                 self._empezar_gesto(gesto, ahora)
                 if sonar:
                     self._sonido.pedir(
-                        gesto, FAMILIA_DE_SONIDO[gesto], ahora, True)
+                        self._gesto, FAMILIA_DE_SONIDO[gesto], ahora, True)
                 if (self._puede_anunciar_solo is not None
                         and self._puede_anunciar_solo()
                         and gesto in textos.TEXTOS):
                     self._anunciar(textos.texto_de_gesto(
-                        gesto, self._azar, self._vida.momento))
+                        self._gesto, self._azar, self._vida.momento))
                 self._enlazar(vista, ahora)
         self._programar_ocio()
 

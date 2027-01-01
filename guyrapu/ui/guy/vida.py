@@ -3,7 +3,7 @@
 """La conducta de Guy: gestos, cosquillas, espera y sueño, sin wx ni reloj."""
 import random
 
-from guyrapu.ui.guy import estados
+from guyrapu.ui.guy import estados, figura
 from guyrapu.ui.guy.gestos_monte import SUENA_A
 from guyrapu.ui.guy.gestos_viaje import SUBIR
 from guyrapu.ui.guy.momento import DIA
@@ -42,6 +42,9 @@ ALTOS = {
     "gran_campanada": "gran_campanada_alto",
     "afinar": "afinar_alto",
 }
+_ABAJO = {alto: abajo for abajo, alto in ALTOS.items()}
+# Con menos escena a la vista, Guy subiría a cantar fuera del cuadro.
+ALTO_DE_LA_RAMA = 240
 
 
 def _familias():
@@ -83,6 +86,13 @@ def demora_del_sonido(gesto):
     if gesto in ALTOS.values():
         return SUBIR[0] / 1000.0
     return 0.0
+
+
+def gesto_que_entra(gesto, ancho, alto):
+    """El gesto pedido, o el mismo en la rama de abajo si la de arriba no se ve."""
+    if alto * figura.ANCHO >= ALTO_DE_LA_RAMA * ancho:
+        return gesto
+    return _ABAJO.get(gesto, gesto)
 
 
 class Vida:
