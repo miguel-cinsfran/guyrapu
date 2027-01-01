@@ -1,5 +1,108 @@
 # Novedades de Guyrapu
 
+## 3.0.0 beta 12, sin publicar
+
+Guyrapu tiene un aspecto nuevo en todas sus ventanas y un asistente que deja todo listo la primera vez. También escribe en el chat de TikTok e instala OBS.
+
+### Novedades
+
+#### Primeros pasos
+
+- El *Asistente de configuración inicial* se abre la primera vez y prepara la voz, la lectura, las cuentas y OBS. Cada paso se puede omitir, y está también en *Ayuda*.
+- El camino *Recomendada* deja que Guyrapu elija casi todo, y *Paso a paso* pregunta cada cosa.
+- El asistente instala con un botón la voz natural recomendada para el equipo, lee un mensaje de ejemplo y prueba el micrófono.
+- *Instalar OBS…*, en el menú *OBS*, descarga OBS, lo instala y lo deja configurado para transmitir.
+- El resumen final dice qué falta, con un botón que lleva a resolverlo, y las teclas para empezar.
+
+#### Aspecto
+
+- Todas las ventanas estrenan aspecto, con una letra pensada para baja visión. El modo claro u oscuro sigue al de Windows.
+- Una columna en la ventana principal reúne los botones de las demás ventanas y los de la voz. Es una sola parada de `Tab` y se recorre con las flechas.
+- Los avisos que solo decía el lector de pantalla se ven también unos segundos en la ventana. Se desactivan en *Preferencias*, categoría *General*.
+- El vídeo del directo se muestra u oculta con un botón. En una instalación nueva viene a la vista si no hay un lector de pantalla abierto.
+- Las ventanas recuerdan su tamaño y su lugar.
+
+#### Guy
+
+- Guy, un pájaro campana, vive en la columna y es también el icono de Guyrapu. Muestra cómo va el directo y reacciona a regalos, seguidores y metas.
+- Nunca suena por su cuenta mientras se transmite o se graba. La categoría *Guy* de *Preferencias* decide si se ve, cómo se mueve y cómo suena.
+
+#### Buscar y moverse
+
+- *Buscar en Guyrapu*, con `Ctrl+Mayús+B`, encuentra cualquier comando u opción con unas pocas letras y dice su atajo.
+- *Buscar una opción…*, con `Ctrl+F`, hace lo mismo dentro de *Preferencias*.
+- *Avisos recientes*, con `Ctrl+Mayús+N`, guarda los últimos avisos para volver a leerlos o copiarlos.
+- `F6` llega también a la columna y, en *Música*, pasa entre las colecciones, las canciones, la cola y los botones.
+- *Música* y el *Panel de OBS* pueden quedar abiertos mientras se usa la ventana principal. Se cambia de una ventana a otra con `Alt+Tab`.
+
+#### Chat
+
+- El cuadro *Mensaje* también escribe en los directos de TikTok. La sesión se inicia una sola vez, en la categoría *TikTok* de *Preferencias*.
+- Con YouTube y TikTok conectados, *Enviar a* elige una red o todas.
+- *Responder a*, en el menú de cada mensaje, escribe la mención y elige la red de esa persona.
+- La voz lee los pagos con el nombre de la moneda, como «20000 guaraníes».
+
+#### Chat en el vídeo
+
+- El público puede ver el chat con tres diseños: *Tarjetas*, *Subtítulos* y *Burbujas*. Cada uno trae una descripción de cómo se ve, y el cambio llega a OBS al momento.
+- Los diseños propios se eligen en la misma lista de *Preferencias*, categoría *OBS*.
+- En una instalación nueva, el estilo de los avisos combina con el diseño del chat.
+
+#### OBS
+
+- El *Panel de OBS* empieza por decir si se transmite, a dónde y desde cuándo, con la escena, el micrófono y la grabación.
+- Un medidor muestra el sonido del micrófono, y un aviso escrito aparece si pasan cinco segundos en silencio.
+- La lista *Estado* pone primero lo que pide atención, como el poco espacio para grabar.
+- Si OBS no tiene micrófono, *Elegir micrófono…* ofrece agregar el de Windows.
+
+#### Música
+
+- La ventana *Música* muestra qué canción suena y por dónde va, con botones para pausar, cambiar de canción, repetir, mezclar y ajustar el volumen.
+
+#### Voces
+
+- Las voces naturales de Windows (Dalia, Jorge, Elvira y Álvaro) se instalan desde *Administrar voces*, en Windows 10 y 11.
+- *Usar esta voz* deja la voz elegida como voz principal, también al terminar de instalarla.
+
+#### Aplicaciones de IA
+
+Una aplicación de IA del equipo puede hacer más cosas, y se conecta con un botón en Claude Code, Codex, opencode, Claude Desktop y Cursor:
+
+- Saber qué pasa en la sesión y manejar la música.
+- Crear, cambiar y eliminar comandos, alertas, mensajes automáticos, encuestas y metas.
+- Iniciar y cerrar una encuesta, y leer los votos.
+- Mirar, crear y probar diseños del chat en el vídeo, y describir cómo se ven.
+- Desactivar sonidos y elegir qué dice `F2`.
+
+### Cambios
+
+- La barra de menús está escondida y aparece con `Alt`. La opción *Mostrar siempre la barra de menús*, en *Preferencias*, categoría *Interfaz*, la deja fija.
+- El menú *Ver* se llama *Navegar* y solo lleva de una parte a otra de la ventana. Los atajos no cambian.
+- Los anuncios pasaron al menú *Voz*, *Describir escena de OBS* al menú *OBS* y *Avisos recientes* a *Herramientas*. La inteligencia artificial tiene su propio menú.
+- *Probar equipo…* y *Probar conexión…* están en la pestaña *Transmisión* del *Panel de OBS*.
+- En el *Administrador de descargas*, *Agregar a la cola* se llama *Descargar*, con el formato y la calidad al lado.
+- Cada página de *Interacción* muestra cinco botones como mucho. Los demás comandos están en *Más acciones* y en el menú de la tecla Aplicaciones.
+- Los menús de las listas muestran solo lo que sirve para el elemento elegido, con *Eliminar* siempre al final.
+- En *Música*, `Alt+S` lleva a *Colecciones*.
+- Las categorías de *Preferencias* están agrupadas por tema, y la ventana no cambia de tamaño al pasar de una a otra.
+- Guyrapu solo instala actualizaciones firmadas por su autor y nunca vuelve a una versión anterior.
+- La aplicación y sus ventanas se abren más rápido, y gasta menos procesador en reposo.
+
+### Arreglos
+
+- Si un mensaje no se puede enviar, el texto vuelve al cuadro. Si TikTok lo acepta pero no lo muestra, Guyrapu avisa.
+- El chat de un directo de TikTok con restricción de edad, o recién empezado, se lee desde el primer momento.
+- Con un directo conectado, el enlace está en el recorrido con `Tab` para leerlo o copiarlo.
+- Los mensajes que solo tienen emojis se ven en la lista del chat.
+- Si Windows bloquea la cámara o el micrófono, Guyrapu lo dice y explica dónde permitirlo.
+- Un nombre que no sirve se avisa sin cerrar el cuadro ni perder lo escrito.
+- Un pedido a OBS no interrumpe otro que todavía no terminó.
+- Al cambiar el nombre de un medio, los comandos, alertas y metas que lo usan lo conservan. Al eliminarlo, Guyrapu dice cuántos lo usan.
+- Las canciones de una lista de YouTube pasan de una a otra sin silencio en el medio.
+- Guyrapu avisa antes de descargar una voz de Phonon que el procesador no admite.
+- Al abrir un cuadro, el lector de pantalla empieza por el primer campo, sin leer antes todos los rótulos.
+- En *Restream*, `Mayús+F10` abre una sola vez el menú de un destino o de un evento.
+
 ## 3.0.0 beta 11, diciembre de 2026
 
 Una aplicación de IA del equipo puede consultar y manejar Guyrapu. Los diseños de OBS admiten un fondo, se pueden agregar páginas web y capturar la ventana activa, y *Informar de un problema…* arma un informe para GitHub.
