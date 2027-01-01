@@ -464,9 +464,11 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("A&yuda", "Asistente de &configuración inicial…", ANY, "normal"),
             ("A&yuda", "&Guía de configuración de la API", ANY, "normal"),
             ("A&yuda", "&Licencias de las voces", ANY, "normal"),
+            ("A&yuda", "---", None, "sep"),
             ("A&yuda", "&Marcar incidencia", ANY, "normal"),
             ("A&yuda", "Informar de un &problema…", ANY, "normal"),
             ("A&yuda", "Abrir carpeta de &registros", ANY, "normal"),
+            ("A&yuda", "---", None, "sep"),
             ("A&yuda", "&Buscar actualizaciones…", ANY, "normal"),
             ("A&yuda", "&Acerca de…", gui.wx.ID_ABOUT, "normal"),
         ], lista)

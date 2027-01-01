@@ -104,6 +104,22 @@ class TestMenuOrden(unittest.TestCase):
             "Activar mensajes automáticos",
         ], etiquetas)
 
+    def test_ayuda_separa_los_documentos_los_problemas_y_la_version(self):
+        self.assertEqual([
+            "Manual de uso",
+            "Novedades",
+            "Asistente de configuración inicial…",
+            "Guía de configuración de la API",
+            "Licencias de las voces",
+            "---",
+            "Marcar incidencia",
+            "Informar de un problema…",
+            "Abrir carpeta de registros",
+            "---",
+            "Buscar actualizaciones…",
+            "Acerca de…",
+        ], _etiquetas_de(self._barra(), "Ayuda"))
+
     def test_subir_va_antes_que_bajar_en_voz_y_reproductor(self):
         barra = self._barra()
         voz = _etiquetas_de(barra, "Voz")
