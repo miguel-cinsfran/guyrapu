@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from guyrapu.capture import deteccion
 from guyrapu.core.idioma import _
 from guyrapu.downloads.estados_descarga import DESCARGANDO
 from guyrapu.ui.barra_estado import SIN_VOZ
@@ -123,6 +124,53 @@ def activos(frame, transmitiendo=False):
     if _descarga_en_curso():
         encontrados.add("download-simple")
     return encontrados
+
+
+def transmitiendo(frame):
+    """Si la ventana está transmitiendo, según OBS o la supervisión."""
+    if getattr(frame, "_obs_transmitiendo", False):
+        return True
+    if getattr(frame, "_supervisor", None):
+        return True
+    try:
+        vigilante = getattr(frame, "_obs_vigilante", None)
+        estado = vigilante.estado() if vigilante is not None else None
+        if estado is None:
+            return False
+        return bool((getattr(estado, "transmision", None) or {}).get(
+            "outputActive"))
+    except Exception:
+        return False
+
+
+def _hay_chat(frame):
+    sesion = getattr(frame, "sesion", None)
+    if sesion is None:
+        return False
+    return bool(getattr(sesion, "live_chat_id", "")
+                or getattr(sesion, "tipo_video", "") == deteccion.LIVE)
+
+
+def pausada(frame):
+    """Si la lectura está en pausa según el hilo de voz."""
+    try:
+        return bool(frame._worker.esta_pausado())
+    except Exception:
+        return False
+
+
+def silenciada(frame):
+    """Si la lectura está silenciada según la configuración."""
+    return bool((getattr(frame, "_config", None) or {}).get(
+        "silenciar_lectura", False))
+
+
+def situacion(frame):
+    """Situación de Guy y texto del riel, leídos de la ventana."""
+    return estado(
+        bool(getattr(frame, "_conectado", False)),
+        _hay_chat(frame), pausada(frame), silenciada(frame),
+        transmitiendo(frame))
 
 
 def textos_barra(frame):

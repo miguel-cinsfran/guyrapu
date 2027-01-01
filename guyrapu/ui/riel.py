@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.capture import deteccion
 from guyrapu.core.idioma import _
 from guyrapu.ui import (
     barra_escondida, guy_en_la_app, menu_de_columna, riel_estado, riel_foco,
@@ -23,6 +22,8 @@ ANCHO_TIRA = 56
 CORTE_OCULTO = 880
 ALTO_GUY_MIN = 160
 ALTO_GUY_MAX = 330
+# Guy en la app consulta el estado de transmisión por este nombre.
+_transmitiendo = riel_estado.transmitiendo
 
 
 class _BotonGuy(riel_foco.Enfocable, BotonGuy):
@@ -31,30 +32,6 @@ class _BotonGuy(riel_foco.Enfocable, BotonGuy):
 
 class _BotonRiel(riel_foco.Enfocable, wx.Button):
     pass
-
-
-def _transmitiendo(frame):
-    if getattr(frame, "_obs_transmitiendo", False):
-        return True
-    if getattr(frame, "_supervisor", None):
-        return True
-    try:
-        vigilante = getattr(frame, "_obs_vigilante", None)
-        estado = vigilante.estado() if vigilante is not None else None
-        if estado is None:
-            return False
-        return bool((getattr(estado, "transmision", None) or {}).get(
-            "outputActive"))
-    except Exception:
-        return False
-
-
-def _hay_chat(frame):
-    sesion = getattr(frame, "sesion", None)
-    if sesion is None:
-        return False
-    return bool(getattr(sesion, "live_chat_id", "")
-                or getattr(sesion, "tipo_video", "") == deteccion.LIVE)
 
 
 class Riel:
@@ -347,25 +324,17 @@ class Riel:
     def poner_al_dia(self):
         frame = self._frame
         try:
-            pausada = bool(frame._worker.esta_pausado())
-        except Exception:
-            pausada = False
-        try:
             velocidad = frame._worker.get_rate()
         except Exception:
             velocidad = None
-        silenciada = bool((getattr(frame, "_config", None) or {}).get(
-            "silenciar_lectura", False))
-        situacion, texto = riel_estado.estado(
-            bool(getattr(frame, "_conectado", False)),
-            _hay_chat(frame), pausada, silenciada,
-            _transmitiendo(frame))
+        situacion, texto = riel_estado.situacion(frame)
         self._poner_estado(situacion, texto)
         self._poner_voz(riel_estado.texto_voz(
             getattr(frame, "_voz_nombre", "") or "—", velocidad))
-        self.fila_voz.poner_al_dia(silenciada, pausada)
+        self.fila_voz.poner_al_dia(
+            riel_estado.silenciada(frame), riel_estado.pausada(frame))
         self._vivos.actualizar(
-            riel_estado.activos(frame, _transmitiendo(frame)))
+            riel_estado.activos(frame, riel_estado.transmitiendo(frame)))
         if self._guy_app is not None:
             self._guy_app.poner_al_dia()
 

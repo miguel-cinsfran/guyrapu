@@ -61,7 +61,7 @@ def _sembrar_comentarios_e_info(frame, parche):
 def con_directo(datos, frame):
     """Deja la ventana principal con un directo conectado y su chat."""
     from guyrapu.core.idioma import _
-    from guyrapu.ui import chat_vivo, gui, gui_construccion, riel
+    from guyrapu.ui import chat_vivo, gui, gui_construccion, riel_estado
     from guyrapu.ui.guy import boton
 
     parche = datos.pila.enter_context
@@ -85,7 +85,7 @@ def con_directo(datos, frame):
         frame.agregar_mensaje_chat(autor, texto, "20:15:00", tipo, monto, plataforma="youtube")
     parche(mock.patch.object(chat_vivo.wx.Window, "FindFocus", return_value=None))
     frame.chat_vivo.volcar()
-    parche(mock.patch.object(riel, "_hay_chat", return_value=True))
+    parche(mock.patch.object(riel_estado, "_hay_chat", return_value=True))
     # Sin esto, Guy sale en la captura a mitad de un gesto, distinto cada vez.
     with mock.patch.object(boton, "_animaciones_activas", return_value=False):
         frame._actualizar_sb()
