@@ -38,6 +38,7 @@ class Contexto:
     obs_instalado: bool | None = None
     visibles: tuple[str, ...] | None = None
     ir_a: object = None
+    al_cambiar_cuenta: object = None
 
 
 def _oculta(clase, contexto) -> bool:

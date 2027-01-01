@@ -10029,6 +10029,7 @@ msgid "&Texto…"
 msgstr "&Text…"
 
 #: guyrapu/obs/tipos_fuente.py guyrapu/ui/escena_propiedades.py
+#: guyrapu/ui/estilo_cuadro.py
 msgid "Texto"
 msgstr "Text"
 
@@ -12058,7 +12059,7 @@ msgstr ""
 "exclamation mark before them, such as hello, appear here. What each one "
 "replies appears here too. Use Add to create one."
 
-#: guyrapu/mcp/interaccion_tipos.py guyrapu/ui/comandos_ventana.py
+#: guyrapu/mcp/interaccion_tipos.py
 msgid "La lista de comandos no se puede eliminar ni duplicar"
 msgstr "The command list cannot be deleted or duplicated"
 
@@ -16091,11 +16092,11 @@ msgstr "Go to the &player"
 msgid "Anunciar &estado"
 msgstr "&Announce status"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/menu_ia.py
 msgid "Preguntar a la &IA sobre la imagen…"
 msgstr "Ask &AI about the picture…"
 
-#: guyrapu/ui/gui_menu.py
+#: guyrapu/ui/menu_ia.py
 msgid "Consul&ta rápida a la IA"
 msgstr "&Quick AI question"
 
@@ -19388,12 +19389,12 @@ msgstr "&Provider:"
 msgid "&Dirección del servicio:"
 msgstr "Ser&vice address:"
 
-#: guyrapu/ui/preferencias_ia.py guyrapu/ui/preferencias_voz_eleven.py
-#: guyrapu/ui/preparar_descripciones.py
+#: guyrapu/ui/preferencias_ia.py guyrapu/ui/preferencias_ia_clave.py
+#: guyrapu/ui/preferencias_voz_eleven.py guyrapu/ui/preparar_descripciones.py
 msgid "Compro&bar clave"
 msgstr "C&heck key"
 
-#: guyrapu/ui/preferencias_ia.py guyrapu/ui/preferencias_voz_eleven.py
+#: guyrapu/ui/preferencias_ia_clave.py guyrapu/ui/preferencias_voz_eleven.py
 msgid "Comprobar clave"
 msgstr "Check key"
 
@@ -23681,7 +23682,7 @@ msgstr "Announce last message auth&or"
 msgid "Mensajes recientes del &chat"
 msgstr "Recent &chat messages"
 
-#: guyrapu/ui/menu_ia.py
+#: guyrapu/ui/buscar_dibujo.py guyrapu/ui/menu_ia.py
 msgid "Inteligencia arti&ficial"
 msgstr "Artificial intelli&gence"
 

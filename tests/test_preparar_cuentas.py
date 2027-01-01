@@ -120,6 +120,14 @@ class TestPrepararCuentas(unittest.TestCase):
         self._siguiente(ventana)
         return ventana, ventana.pasos[ventana._indice]
 
+    def _en_cuentas_transmitiendo(self):
+        ventana = self._ventana()
+        uso = ventana.pasos[ventana._indice]
+        uso.rad_uso.SetSelection(1)
+        uso.rad_camino.SetSelection(0)
+        self._siguiente(ventana)
+        return ventana, ventana.pasos[ventana._indice]
+
     def _al_final(self, ventana):
         return hasta_paso(ventana, "final", self._click)
 
@@ -581,6 +589,180 @@ class TestPrepararCuentas(unittest.TestCase):
             self.assertLessEqual(
                 paso.lbl_tiktok.GetTextExtent(linea).width,
                 rect_etiqueta.width)
+
+    def test_p1_youtube_con_resumen_a_la_vista_actualiza_fila_texto_y_titulos(
+            self):
+        def iniciar(_cid, _secret):
+            self.sesion["youtube"] = True
+            return TOKEN
+
+        HiloGuardado.creado = None
+        ventana, paso = self._en_cuentas_transmitiendo()
+        parches = self._youtube(iniciar)
+        parches[0] = mock.patch.object(
+            sesion_youtube.diagnostico, "crear_hilo", HiloGuardado)
+        with self._parchear(parches) as (
+                _crear, _disponible, _efectivas, _login, _call,
+                _anunciar, avisar, _confirmar, _sonar, _guardar):
+            self._click(paso.btn_youtube)
+            final = self._al_final(ventana)
+            self.assertIn("Sin sesión iniciada",
+                          self._rotulos_de_falta(final))
+            self.assertEqual(final.titulo, "Falta poco")
+            antes = self.anunciar.call_count
+            HiloGuardado.creado.target()
+        self.assertEqual(final.id, "final")
+        self.assertNotIn("Sin sesión iniciada",
+                         self._rotulos_de_falta(final))
+        lineas = final.txt_resumen.GetValue().splitlines()
+        self.assertIn("Sesión iniciada: YouTube.", lineas)
+        self.assertNotIn(
+            "Sin sesión iniciada en YouTube ni en TikTok.", lineas)
+        self.assertEqual(final.titulo, "Todo listo")
+        self.assertEqual(ventana.lbl_titulo.GetLabel(), "Todo listo")
+        total = len(ventana.pasos)
+        self.assertEqual(
+            ventana.GetTitle(),
+            f"Paso {total} de {total}, Todo listo. "
+            "Asistente de configuración inicial")
+        self.assertIs(wx.Window.FindFocus(), final.txt_resumen)
+        self.assertEqual(self.anunciar.call_count, antes + 1)
+        self.assertTrue(self.anunciar.call_args.args[0].startswith(
+            f"Paso {total} de {total}. Todo listo."))
+        avisar.assert_called_once_with(
+            "Sesión iniciada correctamente.", "conectado")
+
+    def test_p2_tiktok_con_resumen_a_la_vista_actualiza_fila_texto_y_titulos(
+            self):
+        def iniciar(_parada):
+            self.sesion.update(tiktok=True, usuario="cuenta_uno")
+            return True
+
+        EsperaFalsa.instancias = []
+        ventana, paso = self._en_cuentas_transmitiendo()
+        final = self._al_final(ventana)
+        self.assertIn("Sin sesión iniciada", self._rotulos_de_falta(final))
+        self.assertEqual(final.titulo, "Falta poco")
+        antes = self.anunciar.call_count
+        with self._parchear(self._tiktok(iniciar)):
+            paso._iniciar_tiktok()
+        self.assertNotIn("Sin sesión iniciada",
+                         self._rotulos_de_falta(final))
+        lineas = final.txt_resumen.GetValue().splitlines()
+        self.assertIn("Sesión iniciada: TikTok.", lineas)
+        self.assertNotIn(
+            "Sin sesión iniciada en YouTube ni en TikTok.", lineas)
+        self.assertEqual(final.titulo, "Todo listo")
+        self.assertEqual(ventana.lbl_titulo.GetLabel(), "Todo listo")
+        total = len(ventana.pasos)
+        self.assertEqual(
+            ventana.GetTitle(),
+            f"Paso {total} de {total}, Todo listo. "
+            "Asistente de configuración inicial")
+        self.assertIs(wx.Window.FindFocus(), final.txt_resumen)
+        self.assertEqual(self.anunciar.call_count, antes + 1)
+        self.assertTrue(self.anunciar.call_args.args[0].startswith(
+            f"Paso {total} de {total}. Todo listo."))
+
+    def test_p3_omitir_cuentas_destruye_panel_y_youtube_igual_actualiza_resumen(
+            self):
+        def iniciar(_cid, _secret):
+            self.sesion["youtube"] = True
+            return TOKEN
+
+        HiloGuardado.creado = None
+        ventana, paso = self._en_cuentas_transmitiendo()
+        parches = self._youtube(iniciar)
+        parches[0] = mock.patch.object(
+            sesion_youtube.diagnostico, "crear_hilo", HiloGuardado)
+        with self._parchear(parches):
+            self._click(paso.btn_youtube)
+            self._click(ventana.btn_omitir)
+            self.assertIsNone(paso.panel)
+            final = self._al_final(ventana)
+            self.assertIn("Sin sesión iniciada",
+                          self._rotulos_de_falta(final))
+            antes = self.anunciar.call_count
+            HiloGuardado.creado.target()
+        self.assertNotIn("Sin sesión iniciada",
+                         self._rotulos_de_falta(final))
+        lineas = final.txt_resumen.GetValue().splitlines()
+        self.assertIn("Sesión iniciada: YouTube.", lineas)
+        self.assertNotIn(
+            "Sin sesión iniciada en YouTube ni en TikTok.", lineas)
+        self.assertEqual(self.anunciar.call_count, antes + 1)
+
+    def test_p4_en_otro_paso_youtube_no_cambia_foco_titulos_ni_anuncia(self):
+        def iniciar(_cid, _secret):
+            self.sesion["youtube"] = True
+            return TOKEN
+
+        HiloGuardado.creado = None
+        ventana, paso = self._en_cuentas_transmitiendo()
+        parches = self._youtube(iniciar)
+        parches[0] = mock.patch.object(
+            sesion_youtube.diagnostico, "crear_hilo", HiloGuardado)
+        with self._parchear(parches):
+            self._click(paso.btn_youtube)
+            self._siguiente(ventana)
+            self.assertEqual(ventana.pasos[ventana._indice].id, "voz")
+            ventana.btn_siguiente.SetFocus()
+            wx.Yield()
+            titulos = (ventana.lbl_paso.GetLabel(),
+                       ventana.lbl_titulo.GetLabel(),
+                       ventana.lbl_frase.GetLabel(),
+                       ventana.GetTitle())
+            anuncios = self.anunciar.call_count
+            HiloGuardado.creado.target()
+        self.assertIs(wx.Window.FindFocus(), ventana.btn_siguiente)
+        self.assertEqual(
+            (ventana.lbl_paso.GetLabel(), ventana.lbl_titulo.GetLabel(),
+             ventana.lbl_frase.GetLabel(), ventana.GetTitle()),
+            titulos)
+        self.assertEqual(self.anunciar.call_count, anuncios)
+
+    def test_p4_al_volver_atras_desde_el_resumen_no_lo_trae_de_nuevo(self):
+        def iniciar(_cid, _secret):
+            self.sesion["youtube"] = True
+            return TOKEN
+
+        HiloGuardado.creado = None
+        ventana, paso = self._en_cuentas_transmitiendo()
+        parches = self._youtube(iniciar)
+        parches[0] = mock.patch.object(
+            sesion_youtube.diagnostico, "crear_hilo", HiloGuardado)
+        with self._parchear(parches):
+            self._click(paso.btn_youtube)
+            final = self._al_final(ventana)
+            self._click(ventana.btn_atras)
+            anterior = ventana.pasos[ventana._indice].id
+            self.assertNotEqual(anterior, final.id)
+            anuncios = self.anunciar.call_count
+            HiloGuardado.creado.target()
+        self.assertEqual(ventana.pasos[ventana._indice].id, anterior)
+        self.assertEqual(self.anunciar.call_count, anuncios)
+
+    def test_p5_asistente_cerrado_con_resumen_a_la_vista_no_toca_controles(
+            self):
+        def iniciar(_cid, _secret):
+            self.sesion["youtube"] = True
+            return TOKEN
+
+        HiloGuardado.creado = None
+        ventana, paso = self._en_cuentas_transmitiendo()
+        parches = self._youtube(iniciar)
+        parches[0] = mock.patch.object(
+            sesion_youtube.diagnostico, "crear_hilo", HiloGuardado)
+        with self._parchear(parches) as (
+                _crear, _disponible, _efectivas, _login, _call,
+                _anunciar, avisar, _confirmar, _sonar, _guardar):
+            self._click(paso.btn_youtube)
+            self._al_final(ventana)
+            anuncios = self.anunciar.call_count
+            destruir(ventana)
+            HiloGuardado.creado.target()
+        avisar.assert_not_called()
+        self.assertEqual(self.anunciar.call_count, anuncios)
 
     def test_p7_resumen_dice_que_cuentas_tienen_sesion(self):
         casos = (

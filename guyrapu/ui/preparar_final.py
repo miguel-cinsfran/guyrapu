@@ -73,6 +73,14 @@ class PasoFinal(Paso):
         self._texto = ""
         self._recorte = None
         self._ajustando_alto = False
+        contexto.al_cambiar_cuenta = self._al_cambiar_cuenta
+
+    def _al_cambiar_cuenta(self):
+        if self.panel is None or not self.panel.IsShown():
+            return
+        ir_a = getattr(self.contexto, "ir_a", None)
+        if callable(ir_a):
+            ir_a(ID)
 
     def _armar(self, vs):
         self._filas_sizer = wx.BoxSizer(wx.VERTICAL)

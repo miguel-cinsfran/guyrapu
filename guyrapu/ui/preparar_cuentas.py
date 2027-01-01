@@ -109,17 +109,24 @@ class PasoCuentas(Paso):
             logger.debug("no se pudo enfocar el botón de la cuenta: %s", exc)
 
     def _al_cambiar_youtube(self):
-        if self.panel is None:
+        if self.panel is not None:
+            self.refrescar()
+            if (not self._sesion_youtube.en_curso
+                    and self._sesion_youtube.viva()):
+                self._enfocar(self.btn_youtube)
+        if self._sesion_youtube.en_curso or not self._sesion_youtube.viva():
             return
-        self.refrescar()
-        if (not self._sesion_youtube.en_curso
-                and self._sesion_youtube.viva()):
-            self._enfocar(self.btn_youtube)
+        self._avisar_cambio_cuenta()
 
     def _al_cambiar_tiktok(self):
-        if self.panel is None:
-            return
-        self.refrescar()
+        if self.panel is not None:
+            self.refrescar()
+        self._avisar_cambio_cuenta()
+
+    def _avisar_cambio_cuenta(self):
+        aviso = getattr(self.contexto, "al_cambiar_cuenta", None)
+        if callable(aviso):
+            aviso()
 
     def _iniciar_youtube(self, evento=None):
         if self._sesion_youtube is None:
