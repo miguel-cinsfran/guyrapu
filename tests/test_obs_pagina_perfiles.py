@@ -348,8 +348,8 @@ class TestPestana(BasePagina):
                                side_effect=popup):
             self.pagina.lista.GetEventHandler().ProcessEvent(evento)
         self.assertEqual(vistos, [
-            "&Usar este perfil", "Usar p&ara…", "&Nuevo…",
-            "&Duplicar…\tCtrl+D", "Editar a&justes…\tEnter",
+            "Editar a&justes…\tEnter", "&Usar este perfil",
+            "Usar p&ara…", "&Duplicar…\tCtrl+D", "", "&Nuevo…",
             "&Preparar perfiles…", "", "&Eliminar perfil\tDel"])
 
     def test_ctrl_d_duplica_el_perfil_elegido(self):
