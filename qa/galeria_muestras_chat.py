@@ -38,6 +38,7 @@ def con_directo(datos, frame):
     frame.txt_url.SetValue("https://www.youtube.com/watch?v=abcdefghijk")
     frame._conectado = True
     frame._voz_nombre = "Valentina"
+    frame._stats.superchats = 1
     frame._mostrar_zona(True)
     frame._set_conectado_ui(True)
     frame.set_titulo_stream(
