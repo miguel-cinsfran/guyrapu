@@ -15,6 +15,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import wx
+
 from guyrapu.core.idioma import _
 from guyrapu.ui import chat_vacio
 from guyrapu.voice import sound_player
@@ -34,6 +36,7 @@ class TestMuestrasDeEstados(unittest.TestCase):
 
     def setUp(self):
         app_de_prueba()
+        self.addCleanup(self._comprobar_cierre, len(wx.GetTopLevelWindows()))
         self.temporal = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporal.cleanup)
         self.pila = contextlib.ExitStack()
@@ -42,11 +45,16 @@ class TestMuestrasDeEstados(unittest.TestCase):
         self.pila.enter_context(
             mock.patch.object(sound_player, "reproducir"))
 
+    def _comprobar_cierre(self, antes):
+        self.assertLessEqual(len(wx.GetTopLevelWindows()), antes)
+
     def _armar(self, nombre):
         entrada = next(e for e in registro.MUESTRAS if e[0] == nombre)
         ventana = entrada[3](SimpleNamespace(
             pila=self.pila, carpeta=Path(self.temporal.name)))
         ventana.ShowWithoutActivating()
+        # Las muestras de diálogos crean también la ventana de la que cuelgan.
+        self.addCleanup(destruir, ventana.GetParent())
         self.addCleanup(destruir, ventana)
         return ventana
 
