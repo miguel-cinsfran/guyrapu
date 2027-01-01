@@ -677,7 +677,7 @@ class TestPuntos7Y8(unittest.TestCase):
         from guyrapu.ui.guy import boton as modulo_boton
         self.wx = wx
         self.modulo_boton = modulo_boton
-        self.ventana = wx.Frame(None)
+        self.ventana = wx.Frame(None, size=(320, 600))
         self.addCleanup(destruir, self.ventana)
         self.anuncios = []
         self.sonidos = []
