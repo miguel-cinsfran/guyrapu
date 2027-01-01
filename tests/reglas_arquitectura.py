@@ -246,6 +246,19 @@ def detectar_temporizadores_wx(archivo: str, arbol: ast.Module) -> list[Hallazgo
     return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
 
 
+def detectar_popup_menu(archivo: str, arbol: ast.Module) -> list[Hallazgo]:
+    """PopupMenu se llama diciendo dónde abrir el menú."""
+    hallazgos = []
+    for nodo in ast.walk(arbol):
+        if not (isinstance(nodo, ast.Call)
+                and isinstance(nodo.func, ast.Attribute)
+                and nodo.func.attr == "PopupMenu"):
+            continue
+        if len(nodo.args) + len(nodo.keywords) < 2:
+            hallazgos.append(Hallazgo(archivo, nodo.lineno))
+    return sorted(hallazgos, key=lambda hallazgo: hallazgo.linea)
+
+
 def _musica(archivo: str) -> bool:
     return archivo.startswith("guyrapu/music/")
 
@@ -687,5 +700,13 @@ REGLAS = (
                 "guyrapu/ui/skin/iconos_vivos.py": 1,
             }),
         duenos=("guyrapu/ui/temporizador.py",),
+    ),
+    Regla(
+        id="R37",
+        prohibido="PopupMenu se llama solo desde guyrapu/ui/menu_de_fila.py o diciendo dónde",
+        detectar=detectar_popup_menu,
+        pendientes={},
+        duenos=("guyrapu/ui/menu_de_fila.py",),
+        ambito=_paquete,
     ),
 )

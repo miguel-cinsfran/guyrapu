@@ -146,7 +146,7 @@ class PruebaEjecutarConOpciones(unittest.TestCase):
         pieza = self._pieza(acciones)
         etiquetas = []
 
-        def popup(menu):
+        def popup(menu, _posicion=None):
             items = menu.GetMenuItems()
             etiquetas.extend(item.GetItemLabel() for item in items)
             menu.ProcessEvent(wx.CommandEvent(

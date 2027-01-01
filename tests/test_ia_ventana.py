@@ -255,7 +255,7 @@ class TestVentanaIAVentana(unittest.TestCase):
         dialogo._rehacer_lista()
         vistos = []
 
-        def _popup(menu):
+        def _popup(menu, _posicion=None):
             vistos.extend((item.GetItemLabel(), item.IsEnabled())
                           for item in menu.GetMenuItems())
 
@@ -293,7 +293,7 @@ class TestVentanaIAVentana(unittest.TestCase):
         anunciar.assert_called_once_with("La conversación está vacía.")
         vistos = []
 
-        def _popup(menu):
+        def _popup(menu, _posicion=None):
             vistos.extend((item.GetItemLabel(), item.IsEnabled())
                           for item in menu.GetMenuItems())
 

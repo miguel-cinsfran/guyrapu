@@ -14,7 +14,8 @@ from guyrapu.obs import (
     chat_en_video, consultas_transmision, fuente_chat, fuente_nueva,
     tipos_fuente)
 from guyrapu.ui import (
-    agregar_camara, confirmar, escena_captura_ventana, escena_propiedades)
+    agregar_camara, confirmar, escena_captura_ventana, escena_propiedades,
+    menu_de_fila)
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.pedir_texto import pedir_texto
 
@@ -35,7 +36,7 @@ def mostrar_menu(pagina, ancla):
             wx.EVT_MENU,
             lambda _evento, clave=tipo.clave: agregar(pagina, clave),
             id=identificador)
-    ancla.PopupMenu(menu)
+    menu_de_fila.abrir_en_boton(ancla, menu)
     menu.Destroy()
 
 

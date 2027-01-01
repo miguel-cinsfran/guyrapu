@@ -376,7 +376,7 @@ class TestPaginaGeneral(unittest.TestCase):
         self._mostrar(pagina, self._estado())
         etiquetas = []
 
-        def popup(menu):
+        def popup(menu, _posicion=None):
             etiquetas.extend(
                 item.GetItemLabel() for item in menu.GetMenuItems())
             return 0

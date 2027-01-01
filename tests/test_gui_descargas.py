@@ -2283,7 +2283,7 @@ class BaseMenuYVistaBuscador(unittest.TestCase):
     def _menu_disparado(self, pagina):
         etiquetas = []
 
-        def falso_popup(menu):
+        def falso_popup(menu, _posicion=None):
             for it in menu.GetMenuItems():
                 if it.GetKind() != wx.ITEM_NORMAL:
                     continue

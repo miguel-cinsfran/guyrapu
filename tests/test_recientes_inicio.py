@@ -205,14 +205,14 @@ class TestRecientesVentana(unittest.TestCase):
         with mock.patch.object(
                 recientes._lista_acciones, "_abrir_menu") as abrir:
             recientes.lista.ProcessEvent(evento)
-        abrir.assert_called_once_with()
+        abrir.assert_called_once_with(evento)
 
     def test_la_tecla_de_aplicaciones_abre_el_menu_con_las_tres_acciones(self):
         _m, _p, _s, _z, recientes, _c = self._marco(self._entradas(2))
         recientes.lista.SetSelection(0)
         items = []
 
-        def falso_popup(menu):
+        def falso_popup(menu, _posicion=None):
             for item in menu.GetMenuItems():
                 if item.GetKind() != self.wx.ITEM_NORMAL:
                     continue
@@ -242,7 +242,7 @@ class TestRecientesVentana(unittest.TestCase):
         recientes.lista.SetSelection(self.wx.NOT_FOUND)
         items = []
 
-        def falso_popup(menu):
+        def falso_popup(menu, _posicion=None):
             items.extend((item.GetItemLabel(), item.IsEnabled())
                          for item in menu.GetMenuItems()
                          if item.GetKind() == self.wx.ITEM_NORMAL)

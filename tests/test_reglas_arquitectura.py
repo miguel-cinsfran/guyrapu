@@ -29,14 +29,14 @@ def _lineas(hallazgos):
 
 class TestTabla(unittest.TestCase):
 
-    def test_las_treinta_y_seis_reglas_estan_en_la_tabla(self):
+    def test_las_treinta_y_siete_reglas_estan_en_la_tabla(self):
         self.assertEqual([regla.id for regla in reglas.REGLAS],
                          ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8",
                           "R9", "R10", "R11", "R12", "R13", "R14", "R15",
                           "R16", "R17", "R18", "R19", "R20", "R21",
                           "R22", "R23", "R24", "R25", "R26", "R27", "R28",
                           "R29", "R30", "R31", "R32", "R33", "R34", "R35",
-                          "R36"])
+                          "R36", "R37"])
         for regla in reglas.REGLAS:
             with self.subTest(regla=regla.id):
                 self.assertTrue(regla.prohibido)
@@ -214,6 +214,20 @@ class TestDetectores(unittest.TestCase):
             "guyrapu/ui/columnas.py",
             "guyrapu/ui/preferencias_comun.py",
             "guyrapu/ui/skin/categorias.py"))
+
+    def test_popup_menu_diciendo_donde(self):
+        codigo = """\
+            lista.PopupMenu(menu)
+            lista.PopupMenu(menu, wx.Point(1, 2))
+            lista.PopupMenu(menu, pos=wx.Point(1, 2))
+            # lista.PopupMenu(menu)
+            texto = "lista.PopupMenu(menu)"
+            otro.PopupMenu(menu, x, y)
+            """
+        hallazgos = _hallazgos(reglas.detectar_popup_menu, codigo)
+        self.assertEqual([1], _lineas(hallazgos))
+        regla = next(regla for regla in reglas.REGLAS if regla.id == "R37")
+        self.assertEqual(regla.duenos, ("guyrapu/ui/menu_de_fila.py",))
 
     def test_temporizadores_wx(self):
         codigo = """            reloj = __WX__.Timer(self)

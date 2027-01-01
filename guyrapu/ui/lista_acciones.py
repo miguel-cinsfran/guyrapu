@@ -16,7 +16,7 @@ import wx
 from guyrapu.core import pasos_lista
 from guyrapu.core import sonidos_eventos
 from guyrapu.core.idioma import _, ngettext
-from guyrapu.ui import fila_del_mouse
+from guyrapu.ui import fila_del_mouse, menu_de_fila
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro
 from guyrapu.ui.busqueda_teclado import instalar_busqueda_tipo
 from guyrapu.ui.lista_ctrl import ListaCtrlEnvuelta
@@ -335,13 +335,13 @@ class ListaConAcciones:
 
     def _al_contexto(self, evento):
         fila_del_mouse.preparar(self._lista, evento)
-        self._abrir_menu()
+        self._abrir_menu(evento)
 
     def _abrir_opciones(self, accion):
         """Muestra las opciones de la acción sobre la lista."""
         mostrar_opciones(self._lista, accion.opciones)
 
-    def _abrir_menu(self):
+    def _abrir_menu(self, evento=None):
         ahora = time.monotonic()
         if (self._ultimo_menu is not None
                 and ahora - self._ultimo_menu < _SEGUNDOS_MENU):
@@ -349,7 +349,7 @@ class ListaConAcciones:
         self._ultimo_menu = ahora
         menu = self._construir_menu()
         try:
-            self._lista.PopupMenu(menu)
+            menu_de_fila.abrir_en_lista(self._lista, menu, evento)
         finally:
             menu.Destroy()
 
@@ -379,9 +379,8 @@ class ListaConAcciones:
             return self.ejecutar(clave)
 
         menu = self._construir_menu(claves, ejecutar, respaldo=True)
-        posicion = wx.Point(0, boton.GetSize().height)
         try:
-            boton.PopupMenu(menu, posicion)
+            menu_de_fila.abrir_en_boton(boton, menu)
         finally:
             menu.Destroy()
         if not elegida:

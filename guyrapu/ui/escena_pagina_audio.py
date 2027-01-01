@@ -11,7 +11,7 @@ from guyrapu.obs import (
     filtros_microfono, nivel_microfono, prueba_microfono)
 from guyrapu.ui import (
     boton_motivo, escena_escucha, escena_filtros, fila_audio, fila_obs,
-    fila_del_mouse, gui_microfono, lista_acciones)
+    fila_del_mouse, gui_microfono, lista_acciones, menu_de_fila)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.preferencias_comun import boton, nombre_de_etiqueta
 from guyrapu.ui.skin import filas
@@ -214,19 +214,19 @@ class PaginaAudio(wx.Panel):
 
     def _menu_contextual(self, evento):
         fila_del_mouse.preparar(self.lst_audio, evento)
-        self._mostrar_menu_audio(self.lst_audio)
+        self._mostrar_menu_audio(self.lst_audio, evento)
 
     def _sin_fuente(self):
         if self.lista_vacia.vacia():
             return self.lista_vacia.sin_elemento()
         anunciar(_("Elige una fuente de audio."))
 
-    def _mostrar_menu_audio(self, ancla):
+    def _mostrar_menu_audio(self, ancla, evento=None):
         if self._fila() is None:
             self.lista_vacia.sin_elemento()
             return
         menu = self._menu_de_audio()
-        ancla.PopupMenu(menu)
+        menu_de_fila.abrir_en_lista(ancla, menu, evento)
         menu.Destroy()
 
     def _menu_de_audio(self):

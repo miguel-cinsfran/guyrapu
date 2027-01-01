@@ -1160,7 +1160,7 @@ class TestVentanaMusica(unittest.TestCase):
             self.ventana._canciones.ejecutar(accion)
             self.assertIn((nombre, temas), control.llamadas)
 
-        def elegir(menu):
+        def elegir(menu, _posicion=None):
             for item in menu.GetMenuItems():
                 if item.GetItemLabelText() == "Mía":
                     menu.ProcessEvent(wx.CommandEvent(
@@ -2113,7 +2113,7 @@ class TestVentanaMusica(unittest.TestCase):
 
         tema = control._biblio.temas()[0]
 
-        def elegir(menu):
+        def elegir(menu, _posicion=None):
             for item in menu.GetMenuItems():
                 if item.GetItemLabelText() == "Mía":
                     menu.ProcessEvent(wx.CommandEvent(

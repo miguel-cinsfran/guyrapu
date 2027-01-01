@@ -338,7 +338,7 @@ class TestPestana(BasePagina):
         self._fijar()
         vistos = []
 
-        def popup(menu):
+        def popup(menu, _posicion=None):
             vistos.extend(item.GetItemLabel()
                           for item in menu.GetMenuItems())
 

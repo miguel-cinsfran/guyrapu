@@ -19,7 +19,7 @@ from guyrapu.core import paths, plataformas, sonidos_eventos
 from guyrapu.core.config import guardar_opcion
 from guyrapu.core.idioma import _
 from guyrapu.translation.proveedores.base import Traduccion
-from guyrapu.ui import confirmar, fila_del_mouse, menu_moderacion
+from guyrapu.ui import confirmar, fila_del_mouse, menu_de_fila, menu_moderacion
 from guyrapu.ui.accesibilidad import anunciar
 from guyrapu.ui.pedir_texto import pedir_texto
 from guyrapu.ui.chat_vacio import es_linea_vacia, filas_de_chat
@@ -148,9 +148,9 @@ class AccionesChat:
 
     def _on_chat_menu(self, event):
         fila_del_mouse.preparar(self.lb_chat, event)
-        self._mostrar_menu_chat()
+        self._mostrar_menu_chat(evento=event)
 
-    def _mostrar_menu_chat(self, boton=None):
+    def _mostrar_menu_chat(self, boton=None, evento=None):
         registro_sel = self._get_selected_data()
         if registro_sel is None:
             return
@@ -194,9 +194,9 @@ class AccionesChat:
         self._bind_menu((menu, id_alias), self._editar_alias_autor, autor)
 
         if boton is None:
-            self.lb_chat.PopupMenu(menu)
+            menu_de_fila.abrir_en_lista(self.lb_chat, menu, evento)
         else:
-            self.lb_chat.PopupMenu(menu, boton.posicion_menu(menu))
+            boton.abrir_menu(menu)
         menu.Destroy()
 
     def _agregar_entradas_traduccion(self, menu, registro) -> None:

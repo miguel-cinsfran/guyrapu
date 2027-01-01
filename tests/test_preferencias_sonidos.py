@@ -369,7 +369,7 @@ class TestPaginaSonidos(unittest.TestCase):
         indice = self.pagina._eventos_visibles.index("chat_cortado")
         self.pagina._lista.Select(indice)
 
-        def hacer_clic(menu):
+        def hacer_clic(menu, _posicion=None):
             items = menu.GetMenuItems()
             self.assertEqual([item.GetItemLabel() for item in items],
                              ["&Reproducir sonido"])
@@ -381,7 +381,7 @@ class TestPaginaSonidos(unittest.TestCase):
             self.pagina._on_oir(None)
             del_boton = oir.call_args.args[0]
             oir.reset_mock()
-            with mock.patch.object(self.pagina._pieza._lista, "PopupMenu",
+            with mock.patch.object(self.pagina._lista, "PopupMenu",
                                    side_effect=hacer_clic):
                 self.pagina._pieza._abrir_menu()
             oir.assert_called_once_with(del_boton)

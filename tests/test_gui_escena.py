@@ -462,7 +462,7 @@ class TestVentanaObs(unittest.TestCase):
     def _abrir_menu_de_fuente(self, pagina, al_elegir=None, marcada=None):
         etiquetas = []
 
-        def falso_popup(menu):
+        def falso_popup(menu, _posicion=None):
             for item in _items_del_menu(menu):
                 etiqueta = item.GetItemLabelText()
                 etiquetas.append(etiqueta)
@@ -525,7 +525,7 @@ class TestVentanaObs(unittest.TestCase):
     def _abrir_menu_agregar(self, pagina, al_elegir=None):
         etiquetas = []
 
-        def falso_popup(menu):
+        def falso_popup(menu, _posicion=None):
             for item in _items_del_menu(menu):
                 etiqueta = item.GetItemLabelText()
                 etiquetas.append(etiqueta)
@@ -993,7 +993,7 @@ class TestVentanaObs(unittest.TestCase):
         pagina = dialogo._pagina_escena
         campos = []
 
-        def falso_popup(menu):
+        def falso_popup(menu, _posicion=None):
             campos.extend(item.IsEnabled() for item in _items_del_menu(menu))
 
         evento = wx.KeyEvent(wx.wxEVT_KEY_DOWN)

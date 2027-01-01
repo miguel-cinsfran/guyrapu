@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import wx
 
-from guyrapu.ui import fila_del_mouse, tema
+from guyrapu.ui import fila_del_mouse, menu_de_fila, tema
 from guyrapu.ui.skin import iconos_fila, lienzo
 from guyrapu.ui.tema import _T
 
@@ -14,16 +14,6 @@ DIAMETRO = 28
 MARGEN = 8
 LADO_ICONO = 20
 HUECO_TEXTO = 8
-
-
-def _rect_de_fila(lista, indice):
-    if isinstance(lista, wx.ListCtrl):
-        rect = lista.GetItemRect(indice)
-        return wx.Rect(rect.x, rect.y, rect.width, rect.height)
-    from guyrapu.ui.skin import listas
-    rect = listas._rect_fila(lista, indice)
-    return wx.Rect(rect.left, rect.top, rect.right - rect.left,
-                   rect.bottom - rect.top)
 
 
 def _caja_boton(w, rect, tamano):
@@ -37,48 +27,6 @@ def _caja_boton(w, rect, tamano):
     return wx.Rect(tamano.x - margen - diametro,
                    arriba + (alto - diametro) // 2,
                    diametro, diametro)
-
-
-def _medida_menu(menu, w):
-    d = w.FromDIP
-    dc = wx.ScreenDC()
-    dc.SetFont(wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT))
-    alto_linea = dc.GetCharHeight()
-    ancho = d(120)
-    alto = d(8)
-    for item in menu.GetMenuItems():
-        if item.IsSeparator():
-            alto += max(d(8), alto_linea // 2)
-            continue
-        etiqueta = item.GetItemLabel()
-        texto, _tab, atajo = etiqueta.partition("\t")
-        ancho_item = dc.GetTextExtent(texto.replace("&", "")).x
-        if atajo:
-            ancho_item += d(24) + dc.GetTextExtent(atajo).x
-        if item.GetSubMenu() is not None:
-            ancho_item += d(16)
-        ancho = max(ancho, ancho_item + d(36))
-        alto += max(d(24), alto_linea + d(8))
-    return ancho, alto
-
-
-def _posicion_menu(control, caja, ancho, alto):
-    origen = control.ClientToScreen(wx.Point(caja.x, caja.y))
-    derecha = origen.x + caja.width
-    abajo = origen.y + caja.height
-    pantalla = wx.Display.GetFromPoint(wx.Point(derecha, abajo))
-    if pantalla == wx.NOT_FOUND:
-        pantalla = 0
-    area = wx.Display(pantalla).GetClientArea()
-    x = derecha - ancho
-    if x < area.x:
-        x = area.x
-    y = abajo
-    if y + alto > area.y + area.height:
-        y = origen.y - alto
-        if y < area.y:
-            y = area.y
-    return control.ScreenToClient(wx.Point(x, y))
 
 
 class BotonDeFila:
@@ -119,7 +67,7 @@ class BotonDeFila:
 
     def centro(self, indice):
         """Un punto en pantalla dentro de la fila, para la galería."""
-        rect = _rect_de_fila(self._lista, indice)
+        rect = menu_de_fila.rect_de_fila(self._lista, indice)
         punto = wx.Point(rect.x + rect.width // 2,
                          rect.y + rect.height // 2)
         return self._lista.ClientToScreen(punto)
@@ -143,11 +91,12 @@ class BotonDeFila:
         dc.DrawBitmap(icono, caja.x + (caja.width - lado) // 2,
                       caja.y + (caja.height - lado) // 2, True)
 
-    def posicion_menu(self, menu):
-        if self._rect is None or not isinstance(self._lista, wx.Window):
-            return wx.DefaultPosition
-        ancho, alto = _medida_menu(menu, self._lista)
-        return _posicion_menu(self._lista, self._rect, ancho, alto)
+    def abrir_menu(self, menu):
+        if self._rect is None:
+            self._lista.PopupMenu(menu, wx.DefaultPosition)
+            return
+        menu_de_fila.abrir_en_boton(
+            self._lista, menu, self._rect, a_la_derecha=True)
 
     def sincronizar(self, punto=None):
         if self._abierto:
@@ -174,7 +123,7 @@ class BotonDeFila:
         caja = None
         en_boton = False
         if indice is not None:
-            rect = _rect_de_fila(control, indice)
+            rect = menu_de_fila.rect_de_fila(control, indice)
             caja = _caja_boton(control, rect, cliente)
             en_boton = caja.Contains(punto)
         self._fijar(indice, en_boton, caja)
@@ -262,7 +211,7 @@ class BotonDeFila:
             total = self._lista.GetCount()
         if not 0 <= indice < total:
             return
-        rect = _rect_de_fila(self._lista, indice)
+        rect = menu_de_fila.rect_de_fila(self._lista, indice)
         cliente = self._lista.GetClientSize()
         if rect.bottom <= 0 or rect.y >= cliente.y:
             return

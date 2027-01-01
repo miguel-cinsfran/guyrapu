@@ -17,7 +17,8 @@ import wx
 
 from guyrapu.core.idioma import N_, _
 from guyrapu.ui import (
-    confirmar, fila_del_mouse, fila_restream, formulario, restream_menus)
+    confirmar, fila_del_mouse, fila_restream, formulario, menu_de_fila,
+    restream_menus)
 from guyrapu.ui.accesibilidad import anunciar, nombre_accesible
 from guyrapu.ui.lista_acciones import ListaConVacio
 from guyrapu.ui.skin import filas
@@ -167,7 +168,7 @@ class PaginaDestinos(wx.Panel):
     def _abrir_menu_agregar(self, evento):
         menu = restream_menus.menu_agregar(self._agregar,
                                            self._agregar_manual)
-        self.btn_agregar.PopupMenu(menu)
+        menu_de_fila.abrir_en_boton(self.btn_agregar, menu)
         menu.Destroy()
 
     def _menu_contextual(self, evento):
@@ -183,7 +184,7 @@ class PaginaDestinos(wx.Panel):
             copiar=self._copiar_enlace,
             eliminar=self._al_eliminar)
         menu = restream_menus.menu_destino(destino, acciones)
-        self.lista.PopupMenu(menu)
+        menu_de_fila.abrir_en_lista(self.lista, menu, evento)
         menu.Destroy()
 
     def _al_tecla(self, evento):

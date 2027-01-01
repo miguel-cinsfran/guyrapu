@@ -81,7 +81,7 @@ class TestPanelGrabaciones(unittest.TestCase):
     def _etiquetas_del_menu(self, panel):
         etiquetas = []
 
-        def popup(menu):
+        def popup(menu, _posicion=None):
             etiquetas.extend(item.GetItemLabel()
                              for item in menu.GetMenuItems())
 
@@ -90,7 +90,7 @@ class TestPanelGrabaciones(unittest.TestCase):
         return etiquetas
 
     def _elegir_en_menu(self, panel, etiqueta):
-        def popup(menu):
+        def popup(menu, _posicion=None):
             for item in menu.GetMenuItems():
                 if item.GetItemLabelText().split("\t")[0] == etiqueta:
                     menu.ProcessEvent(
@@ -217,7 +217,7 @@ class TestPanelGrabaciones(unittest.TestCase):
                            ahora=1000)
         panel = self._panel()
 
-        def popup(menu):
+        def popup(menu, _posicion=None):
             for item in menu.GetMenuItems():
                 if item.IsSeparator():
                     continue

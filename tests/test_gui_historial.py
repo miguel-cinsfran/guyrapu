@@ -50,7 +50,7 @@ class PruebasHistorialDialog(unittest.TestCase):
         lista.GetEventHandler().ProcessEvent(evento)
 
     def _elegir_en_menu(self, lista, textos):
-        def popup(menu):
+        def popup(menu, _posicion=None):
             for item in menu.GetMenuItems():
                 if item.GetItemLabelText().split("\t")[0] in textos:
                     menu.ProcessEvent(gui_historial.wx.CommandEvent(
@@ -97,7 +97,7 @@ class PruebasHistorialDialog(unittest.TestCase):
             entrada("youtube", "yt", "https://youtube.com/watch?v=yt")])
         etiquetas = []
 
-        def popup(menu):
+        def popup(menu, _posicion=None):
             etiquetas.extend(item.GetItemLabel()
                              for item in menu.GetMenuItems())
 

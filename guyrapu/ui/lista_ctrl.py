@@ -112,8 +112,8 @@ class ListaCtrlEnvuelta:
     def Bind(self, evento, manejador):
         self._control.Bind(evento, manejador)
 
-    def PopupMenu(self, menu):
-        self._control.PopupMenu(menu)
+    def PopupMenu(self, menu, posicion=wx.DefaultPosition):
+        self._control.PopupMenu(menu, posicion)
 
 
 class ListaCtrlComoListBox(wx.ListCtrl):

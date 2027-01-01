@@ -185,7 +185,7 @@ class TestAvisosRecientesVentana(BaseAvisos):
         dialogo = self._ventana()
         vistos = []
 
-        def _popup(menu):
+        def _popup(menu, _posicion=None):
             vistos.extend((item.GetItemLabel(), item.IsEnabled())
                           for item in menu.GetMenuItems())
             menu.ProcessEvent(wx.CommandEvent(

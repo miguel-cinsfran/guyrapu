@@ -12,6 +12,7 @@ from __future__ import annotations
 import wx
 
 from guyrapu.capture import redaccion
+from guyrapu.ui import menu_de_fila
 from guyrapu.ui.menu_habilitado import habilitar
 
 _SUFIJOS = {
@@ -104,6 +105,6 @@ def mostrar_opciones(lista, opciones) -> None:
     menu = wx.Menu()
     try:
         _agregar_opciones(menu, opciones)
-        lista.PopupMenu(menu)
+        menu_de_fila.abrir_en_lista(lista, menu)
     finally:
         menu.Destroy()

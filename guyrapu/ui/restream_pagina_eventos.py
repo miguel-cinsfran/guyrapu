@@ -19,7 +19,7 @@ from guyrapu.core.idioma import N_, _
 from guyrapu.restream import eventos as eventos_restream
 from guyrapu.restream.api import ErrorApi
 from guyrapu.ui import (
-    fila_del_mouse, fila_restream, formulario, restream_menus)
+    fila_del_mouse, fila_restream, formulario, menu_de_fila, restream_menus)
 from guyrapu.ui.accesibilidad import anunciar, entregar_intro, nombre_accesible
 from guyrapu.ui.desplegable import crear
 from guyrapu.ui.gui import copiar_al_portapapeles
@@ -337,7 +337,7 @@ class PaginaEventos(wx.Panel):
             estadisticas=self.estadisticas)
         menu = restream_menus.menu_evento(
             acciones, self._enlaces_nombrados(evento_actual))
-        self.lista.PopupMenu(menu)
+        menu_de_fila.abrir_en_lista(self.lista, menu, evento)
         menu.Destroy()
 
     def _al_tecla(self, evento):
