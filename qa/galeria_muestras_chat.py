@@ -29,6 +29,33 @@ def destruir(ventana):
         logger.debug("No se pudo destruir la ventana: %s", exc)
 
 
+def con_directo(datos, frame):
+    """Deja la ventana principal con un directo conectado y su chat."""
+    from guyrapu.core.idioma import _
+    from guyrapu.ui import chat_vivo, gui, gui_construccion
+
+    parche = datos.pila.enter_context
+    frame.txt_url.SetValue("https://www.youtube.com/watch?v=abcdefghijk")
+    frame._conectado = True
+    frame._mostrar_zona(True)
+    frame._set_conectado_ui(True)
+    frame.set_titulo_stream(
+        "Directo de prueba con un título largo que se corta con puntos "
+        "suspensivos al final")
+    gui_construccion.fijar_tipo(frame, _("Directo de YouTube"))
+    parche(mock.patch.object(chat_vivo.wx, "CallLater",
+                             return_value=mock.Mock()))
+    for autor, texto, tipo, monto in (("Ana", "¡Hola a todos!", "text", ""),
+        ("Beto", "Buen directo", "text", ""), ("Cris", "Gracias por venir", "text", ""),
+        ("Dani", "Mensaje muy largo que sigue y sigue " * 4, "text", ""),
+        ("Eva", "¡Genial!", "superchat", "$5")):
+        frame.agregar_mensaje_chat(autor, texto, "20:15:00", tipo, monto, plataforma="youtube")
+    parche(mock.patch.object(chat_vivo.wx.Window, "FindFocus", return_value=None))
+    frame.chat_vivo.volcar()
+    parche(mock.patch.object(gui.wx, "GetMousePosition",
+                             side_effect=lambda: frame._boton_chat.centro(1)))
+
+
 def _acciones_chat(datos):
     import wx
     from guyrapu.ui import chat_acciones

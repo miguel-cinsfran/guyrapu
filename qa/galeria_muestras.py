@@ -14,7 +14,8 @@ import threading
 from types import SimpleNamespace
 from unittest import mock
 
-from galeria_muestras_chat import MUESTRAS as MUESTRAS_CHAT, destruir
+from galeria_muestras_chat import (MUESTRAS as MUESTRAS_CHAT, con_directo,
+                                   destruir)
 from galeria_muestras_cuadros import MUESTRAS as MUESTRAS_MENSAJES
 from galeria_muestras_interaccion import MUESTRAS as MUESTRAS_CUADROS
 from galeria_muestras_musica import MUESTRAS as MUESTRAS_MUSICA
@@ -105,8 +106,7 @@ def _padre_interaccion():
 
 
 def _principal(datos, con_chat=False):
-    from guyrapu.core.idioma import _
-    from guyrapu.ui import chat_vivo, gui, gui_construccion
+    from guyrapu.ui import gui
 
     config = {
         "atajos_raw": {}, "filtro_activo": "todos",
@@ -124,23 +124,7 @@ def _principal(datos, con_chat=False):
     frame = gui.VentanaPrincipal(None, config, queue.Queue(), stats, worker,
                                  threading.Event())
     if con_chat:
-        frame.txt_url.SetValue("https://www.youtube.com/watch?v=abcdefghijk")
-        frame._conectado = True
-        frame._mostrar_zona(True)
-        frame._set_conectado_ui(True)
-        frame.set_titulo_stream(
-            "Directo de prueba con un título largo que se corta con puntos "
-            "suspensivos al final")
-        gui_construccion.fijar_tipo(frame, _("Directo de YouTube"))
-        _parche(datos, chat_vivo.wx, "CallLater", return_value=mock.Mock())
-        for autor, texto, tipo, monto in (("Ana", "¡Hola a todos!", "text", ""),
-            ("Beto", "Buen directo", "text", ""), ("Cris", "Gracias por venir", "text", ""),
-            ("Dani", "Mensaje muy largo que sigue y sigue " * 4, "text", ""),
-            ("Eva", "¡Genial!", "superchat", "$5")):
-            frame.agregar_mensaje_chat(autor, texto, "20:15:00", tipo, monto, plataforma="youtube")
-        _parche(datos, chat_vivo.wx.Window, "FindFocus", return_value=None)
-        frame.chat_vivo.volcar()
-        _parche(datos, gui.wx, "GetMousePosition", side_effect=lambda: frame._boton_chat.centro(1))
+        con_directo(datos, frame)
     return frame
 
 
