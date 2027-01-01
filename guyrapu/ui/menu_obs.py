@@ -40,10 +40,10 @@ def abrir_obs(frame) -> None:
 
 
 def _agregar_encuadre(frame, m):
-    """La sección de encuadre: anuncio a pedido y casilla de avisos."""
-    m.AppendSeparator()
-    mi_escena = m.Append(
-        wx.ID_ANY, _("Descri&bir escena de OBS") + frame._accel("describir_escena"))
+    """La sección de la cámara: mostrarla, anunciar el encuadre y avisarlo."""
+    frame.mi_camara_visible = m.Append(
+        wx.ID_ANY,
+        _("Mo&strar u ocultar la cámara") + frame._accel("camara_visible"))
     frame.mi_anunciar_encuadre = m.Append(
         wx.ID_ANY, _("Anunciar en&cuadre de cámara") + frame._accel("anunciar_encuadre"))
     frame.mi_avisos_encuadre = m.AppendCheckItem(
@@ -51,10 +51,6 @@ def _agregar_encuadre(frame, m):
         _("A&visar si el rostro queda fuera del encuadre")
         + frame._accel("avisos_encuadre"))
     frame.mi_avisos_encuadre.Check(bool(frame._config.get("avisar_encuadre", False)))
-    frame.mi_camara_visible = m.Append(
-        wx.ID_ANY,
-        _("Mo&strar u ocultar la cámara") + frame._accel("camara_visible"))
-    frame._bind_menu(mi_escena, frame._describir_escena)
     frame._bind_menu(frame.mi_anunciar_encuadre,
                      encuadre_camara.anunciar_encuadre, frame)
     frame._bind_menu(frame.mi_avisos_encuadre,
@@ -62,7 +58,6 @@ def _agregar_encuadre(frame, m):
     frame._bind_menu(frame.mi_camara_visible,
                      camara_atajos.alternar_camara, frame)
     encuadre_camara.sincronizar(frame)
-    m.AppendSeparator()
 
 
 def _agregar_comandos(m, frame):
@@ -73,10 +68,10 @@ def _agregar_comandos(m, frame):
             wx.ID_ANY, _("Insta&lar OBS…"))
     frame.mi_obs_panel = m.Append(
         wx.ID_ANY, _("Panel de &OBS…") + frame._accel("abrir_obs"))
-    frame.mi_obs_volver_diseno = m.Append(
-        wx.ID_ANY,
-        _("Volver a aplicar el &diseño")
-        + frame._accel("diseno_volver_a_aplicar"))
+    frame.mi_mostrar_obs = m.Append(
+        wx.ID_ANY, _("Mos&trar OBS") + frame._accel("mostrar_obs"))
+    frame.mi_obs_cerrar = m.Append(wx.ID_ANY, _("C&errar OBS"))
+    m.AppendSeparator()
     frame.mi_obs_grabar = m.Append(
         wx.ID_ANY,
         _("Iniciar o detener g&rabación") + frame._accel("obs_grabar"))
@@ -86,12 +81,19 @@ def _agregar_comandos(m, frame):
         _("Pa&usar o reanudar grabación") + frame._accel("obs_pausar_grabacion"))
     frame.mi_obs_guardar_clip = m.Append(
         wx.ID_ANY, _("Guardar cl&ip") + frame._accel("guardar_clip"))
+    m.AppendSeparator()
+    frame.mi_obs_volver_diseno = m.Append(
+        wx.ID_ANY,
+        _("Volver a aplicar el &diseño")
+        + frame._accel("diseno_volver_a_aplicar"))
+    mi_escena = m.Append(
+        wx.ID_ANY, _("Descri&bir escena de OBS") + frame._accel("describir_escena"))
+    frame._bind_menu(mi_escena, frame._describir_escena)
     frame.mi_obs_micro = m.AppendCheckItem(
         wx.ID_ANY, _("Silenciar &micrófono de OBS") + frame._accel("obs_micro"))
+    m.AppendSeparator()
     _agregar_encuadre(frame, m)
-    frame.mi_mostrar_obs = m.Append(
-        wx.ID_ANY, _("Mos&trar OBS") + frame._accel("mostrar_obs"))
-    frame.mi_obs_cerrar = m.Append(wx.ID_ANY, _("C&errar OBS"))
+    m.AppendSeparator()
     frame.mi_avisos_sobrecarga = m.AppendCheckItem(
         wx.ID_ANY,
         _("&Avisar si OBS se sobrecarga") + frame._accel("avisos_sobrecarga"))

@@ -404,22 +404,25 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&Transmisión", "&Grabar también al transmitir", ANY, "check"),
             ("&OBS", "Insta&lar OBS…", ANY, "normal"),
             ("&OBS", "Panel de &OBS…", ANY, "normal"),
-            ("&OBS", "Volver a aplicar el &diseño", ANY, "normal"),
+            ("&OBS", "Mos&trar OBS", ANY, "normal"),
+            ("&OBS", "C&errar OBS", ANY, "normal"),
+            ("&OBS", "---", None, "sep"),
             ("&OBS", "Iniciar o detener g&rabación", ANY, "normal"),
             ("&OBS", "Pa&usar o reanudar grabación", ANY, "normal"),
             ("&OBS", "Guardar cl&ip", ANY, "normal"),
+            ("&OBS", "---", None, "sep"),
+            ("&OBS", "Volver a aplicar el &diseño", ANY, "normal"),
+            ("&OBS", "Descri&bir escena de OBS", ANY, "normal"),
             ("&OBS", "Silenciar &micrófono de OBS", ANY, "check"),
             ("&OBS", "---", None, "sep"),
-            ("&OBS", "Descri&bir escena de OBS", ANY, "normal"),
+            ("&OBS", "Mo&strar u ocultar la cámara", ANY, "normal"),
             ("&OBS", "Anunciar en&cuadre de cámara", ANY, "normal"),
             ("&OBS", "A&visar si el rostro queda fuera del encuadre", ANY, "check"),
-            ("&OBS", "Mo&strar u ocultar la cámara", ANY, "normal"),
             ("&OBS", "---", None, "sep"),
-            ("&OBS", "Mos&trar OBS", ANY, "normal"),
-            ("&OBS", "C&errar OBS", ANY, "normal"),
             ("&OBS", "&Avisar si OBS se sobrecarga", ANY, "check"),
             ("&Interacción", "&Abrir Interacción…", ANY, "normal"),
             ("&Interacción", "Probar sin &directo…", ANY, "normal"),
+            ("&Interacción", "---", None, "sep"),
             ("&Interacción", "&Mensajes automáticos…", ANY, "normal"),
             ("&Interacción", "&Comandos del chat…", ANY, "normal"),
             ("&Interacción", "Es&tilos del vídeo…", ANY, "normal"),
@@ -430,11 +433,13 @@ class TestEquivalenciaMenu(unittest.TestCase):
             ("&Interacción", "&Pausar cola del vídeo", ANY, "check"),
             ("&Interacción", "Omitir m&ensaje del vídeo", ANY, "normal"),
             ("&Interacción", "Vaciar co&la del vídeo", ANY, "normal"),
+            ("&Interacción", "---", None, "sep"),
             ("&Interacción", "Pa&usar comandos", ANY, "check"),
+            ("&Interacción", "Acti&var mensajes automáticos", ANY, "check"),
+            ("&Interacción", "---", None, "sep"),
             ("&Interacción", "Cerrar e&ncuesta", ANY, "normal"),
             ("&Interacción", "Leer si&guiente pregunta", ANY, "normal"),
             ("&Interacción", "E&stado de la interacción", ANY, "normal"),
-            ("&Interacción", "Acti&var mensajes automáticos", ANY, "check"),
             ("&Música", "&Elegir música…", ANY, "normal"),
             ("&Música", "---", None, "sep"),
             ("&Música", "Reproducir o &pausar", ANY, "normal"),
@@ -629,6 +634,7 @@ class TestMenuInteraccionEnDirecto(unittest.TestCase):
             ("&Interacción", "&Abrir Interacción…\tCtrl+Shift+A",
              ANY, "normal"),
             ("&Interacción", "Probar sin &directo…", ANY, "normal"),
+            ("&Interacción", "---", None, "sep"),
             ("&Interacción", "&Mensajes automáticos…", ANY, "normal"),
             ("&Interacción", "&Comandos del chat…", ANY, "normal"),
             ("&Interacción", "Es&tilos del vídeo…", ANY, "normal"),
@@ -645,17 +651,19 @@ class TestMenuInteraccionEnDirecto(unittest.TestCase):
              ANY, "normal"),
             ("&Interacción",
              "Vaciar co&la del vídeo\tCtrl+Alt+Shift+V", ANY, "normal"),
+            ("&Interacción", "---", None, "sep"),
             ("&Interacción",
              "Pa&usar comandos\tCtrl+Alt+Shift+C", ANY, "check"),
+            ("&Interacción",
+             "Acti&var mensajes automáticos\tCtrl+Alt+Shift+A",
+             ANY, "check"),
+            ("&Interacción", "---", None, "sep"),
             ("&Interacción",
              "Cerrar e&ncuesta\tCtrl+Alt+Shift+E", ANY, "normal"),
             ("&Interacción",
              "Leer si&guiente pregunta\tCtrl+Alt+Shift+R", ANY, "normal"),
             ("&Interacción",
              "E&stado de la interacción\tCtrl+Alt+Shift+I", ANY, "normal"),
-            ("&Interacción",
-             "Acti&var mensajes automáticos\tCtrl+Alt+Shift+A",
-             ANY, "check"),
         ], self._entradas())
 
     def test_la_letra_no_se_repite_en_el_menu(self):
@@ -1214,37 +1222,40 @@ class TestMenuObs(unittest.TestCase):
         self.assertEqual([
             ("&OBS", "Insta&lar OBS…", ANY, "normal"),
             ("&OBS", "Panel de &OBS…	Ctrl+Shift+O", ANY, "normal"),
-            ("&OBS", "Volver a aplicar el &diseño	Ctrl+Alt+Shift+D",
-             ANY, "normal"),
+            ("&OBS", "Mos&trar OBS	Alt+Shift+O", ANY, "normal"),
+            ("&OBS", "C&errar OBS", ANY, "normal"),
+            ("&OBS", "---", None, "sep"),
             ("&OBS", "Iniciar o detener g&rabación	Alt+Shift+G",
              ANY, "normal"),
             ("&OBS", "Pa&usar o reanudar grabación	Alt+Shift+P",
              ANY, "normal"),
             ("&OBS", "Guardar cl&ip	Alt+Shift+R", ANY, "normal"),
+            ("&OBS", "---", None, "sep"),
+            ("&OBS", "Volver a aplicar el &diseño	Ctrl+Alt+Shift+D",
+             ANY, "normal"),
+            ("&OBS", "Descri&bir escena de OBS	Ctrl+F2", ANY, "normal"),
             ("&OBS", "Silenciar &micrófono de OBS	Alt+Shift+M",
              ANY, "check"),
             ("&OBS", "---", None, "sep"),
-            ("&OBS", "Descri&bir escena de OBS	Ctrl+F2", ANY, "normal"),
+            ("&OBS", "Mo&strar u ocultar la cámara\tAlt+F3",
+             ANY, "normal"),
             ("&OBS", "Anunciar en&cuadre de cámara	Ctrl+F3",
              ANY, "normal"),
              ("&OBS", "A&visar si el rostro queda fuera del encuadre\t"
              "Ctrl+Shift+F3", ANY, "check"),
-            ("&OBS", "Mo&strar u ocultar la cámara\tAlt+F3",
-             ANY, "normal"),
             ("&OBS", "---", None, "sep"),
-            ("&OBS", "Mos&trar OBS	Alt+Shift+O", ANY, "normal"),
-            ("&OBS", "C&errar OBS", ANY, "normal"),
             ("&OBS", "&Avisar si OBS se sobrecarga	Alt+Shift+A",
              ANY, "check"),
         ], _entradas_de("&OBS"))
 
-    def test_mostrar_u_ocultar_va_despues_del_aviso_y_con_alt_f3(self):
+    def test_mostrar_u_ocultar_abre_el_grupo_de_la_camara_con_alt_f3(self):
         entradas = _entradas_de("&OBS")
         etiquetas = [fila[1] for fila in entradas]
         indice = next(i for i, texto in enumerate(etiquetas)
-                      if texto.startswith("A&visar si el rostro"))
-        self.assertEqual(etiquetas[indice + 1],
-                         "Mo&strar u ocultar la cámara\tAlt+F3")
+                      if texto.startswith("Mo&strar u ocultar"))
+        self.assertEqual(
+            ["---", "Mo&strar u ocultar la cámara\tAlt+F3"],
+            etiquetas[indice - 1:indice + 1])
 
     def test_la_letra_no_se_repite_en_el_menu(self):
         letras = [texto[texto.index("&") + 1].lower()

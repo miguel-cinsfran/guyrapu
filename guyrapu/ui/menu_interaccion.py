@@ -115,17 +115,20 @@ def _en_directo(frame, m):
     _en_directo_medios(frame, m)
     m.AppendSeparator()
     _en_directo_cola(frame, m)
+    m.AppendSeparator()
     _comandos(frame, m)
+    _programados(frame, m)
+    m.AppendSeparator()
     _encuesta(frame, m)
     _pregunta(frame, m)
     _estado(frame, m)
-    _programados(frame, m)
 
 
 def construir(frame, mb):
     m = wx.Menu()
     _abrir(frame, m)
     _probar(frame, m)
+    m.AppendSeparator()
     _mensajes(frame, m)
     comando_comandos_chat.agregar_al_menu(frame, m)
     _estilos(frame, m)

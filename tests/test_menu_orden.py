@@ -87,6 +87,7 @@ class TestMenuOrden(unittest.TestCase):
         self.assertEqual([
             "Abrir Interacción…",
             "Probar sin directo…",
+            "---",
             "Mensajes automáticos…",
             "Comandos del chat…",
             "Estilos del vídeo…",
@@ -97,12 +98,36 @@ class TestMenuOrden(unittest.TestCase):
             "Pausar cola del vídeo",
             "Omitir mensaje del vídeo",
             "Vaciar cola del vídeo",
+            "---",
             "Pausar comandos",
+            "Activar mensajes automáticos",
+            "---",
             "Cerrar encuesta",
             "Leer siguiente pregunta",
             "Estado de la interacción",
-            "Activar mensajes automáticos",
         ], etiquetas)
+
+    def test_obs_agrupa_el_programa_lo_que_graba_la_escena_y_la_camara(self):
+        etiquetas = _etiquetas_de(self._barra(), "OBS")
+        self.assertEqual([
+            "Panel de OBS…",
+            "Mostrar OBS",
+            "Cerrar OBS",
+            "---",
+            "Iniciar o detener grabación",
+            "Pausar o reanudar grabación",
+            "Guardar clip",
+            "---",
+            "Volver a aplicar el diseño",
+            "Describir escena de OBS",
+            "Silenciar micrófono de OBS",
+            "---",
+            "Mostrar u ocultar la cámara",
+            "Anunciar encuadre de cámara",
+            "Avisar si el rostro queda fuera del encuadre",
+            "---",
+            "Avisar si OBS se sobrecarga",
+        ], [texto for texto in etiquetas if texto != "Instalar OBS…"])
 
     def test_ayuda_separa_los_documentos_los_problemas_y_la_version(self):
         self.assertEqual([
