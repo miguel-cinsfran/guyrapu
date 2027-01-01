@@ -186,7 +186,6 @@ class PaginaDestinos(wx.Panel):
         menu = restream_menus.menu_destino(destino, acciones)
         self.lista.PopupMenu(menu)
         menu.Destroy()
-        evento.Skip()
 
     def _al_tecla(self, evento):
         tecla = evento.GetKeyCode()

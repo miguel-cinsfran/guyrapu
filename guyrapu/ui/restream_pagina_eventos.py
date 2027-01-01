@@ -339,7 +339,6 @@ class PaginaEventos(wx.Panel):
             acciones, self._enlaces_nombrados(evento_actual))
         self.lista.PopupMenu(menu)
         menu.Destroy()
-        evento.Skip()
 
     def _al_tecla(self, evento):
         tecla = evento.GetKeyCode()

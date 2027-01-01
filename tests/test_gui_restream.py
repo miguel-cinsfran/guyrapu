@@ -7,10 +7,12 @@ la del dueño. La cuenta y los destinos son dobles; los perfiles viven en una
 carpeta temporal.
 """
 
+import ctypes
 import tempfile
 import threading
 import time
 import unittest
+from ctypes import wintypes
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -37,6 +39,10 @@ from tests.letras_acceso import (
 from tests.pseudo_prueba import con_pseudo, textos_sin_marcar
 from tests.ventanas_prueba import app_de_prueba, destruir, rect_visible
 from tests.dobles import avisar_de as _avisar_de
+
+WM_SYSKEYDOWN = 0x0104
+VK_SHIFT = 0x10
+VK_F10 = 0x79
 
 
 class CuentaFalsa:
@@ -73,6 +79,24 @@ def _esperar(prueba, limite=5.0):
         time.sleep(0.01)
     wx.Yield()
     return prueba()
+
+
+def _menus_con_mayus_f10(lista):
+    """Cuántas veces se abre el menú de la lista con una pulsación."""
+    usuario = ctypes.windll.user32
+    antes = (ctypes.c_ubyte * 256)()
+    usuario.GetKeyboardState(antes)
+    pulsado = (ctypes.c_ubyte * 256)(*antes)
+    pulsado[VK_SHIFT] = 0x80
+    with mock.patch.object(lista, "PopupMenu") as abrir:
+        usuario.SetKeyboardState(pulsado)
+        try:
+            # Windows pide el menú contextual al procesar este mensaje.
+            usuario.SendMessageW(
+                wintypes.HWND(lista.GetHandle()), WM_SYSKEYDOWN, VK_F10, 1)
+        finally:
+            usuario.SetKeyboardState(antes)
+    return abrir.call_count
 
 
 def _es_hilo_principal():
@@ -835,12 +859,7 @@ class PruebaVentanaRestream(unittest.TestCase):
                 pagina._al_tecla(evento)
             llamada.assert_called_once_with()
 
-        evento = mock.Mock()
-        evento.GetEventObject.return_value = pagina.lista
-        evento.GetKeyCode.return_value = wx.WXK_WINDOWS_MENU
-        with mock.patch.object(pagina, "_menu_contextual") as menu:
-            pagina._al_tecla(evento)
-        menu.assert_called_once_with(evento)
+        self.assertEqual(1, _menus_con_mayus_f10(pagina.lista))
 
     def test_p6_el_menu_contextual_de_destino_en_orden_y_con_teclas(self):
         from guyrapu.ui import restream_menus
@@ -1381,7 +1400,10 @@ class PruebaPaginaEventos(unittest.TestCase):
         self.assertEqual(rect_visible(pagina.cho_mostrar).width, ancho)
 
     def test_p12_cada_tecla_llama_a_su_accion(self):
-        pagina = self._pagina()
+        pagina = self._pagina(leer_eventos=lambda tipo: [self._evento()])
+        pagina.al_mostrarse()
+        self.assertTrue(_esperar(lambda: pagina._eventos))
+        pagina.lista.SetSelection(0)
         eventos = (
             (wx.WXK_F5, "actualizar"),
             (wx.WXK_RETURN, "estadisticas"),
@@ -1402,12 +1424,7 @@ class PruebaPaginaEventos(unittest.TestCase):
             pagina._al_tecla(evento)
         copiar.assert_called_once_with()
 
-        evento = mock.Mock()
-        evento.GetEventObject.return_value = pagina.lista
-        evento.GetKeyCode.return_value = wx.WXK_WINDOWS_MENU
-        with mock.patch.object(pagina, "_menu_contextual") as menu:
-            pagina._al_tecla(evento)
-        menu.assert_called_once_with(evento)
+        self.assertEqual(1, _menus_con_mayus_f10(pagina.lista))
 
     def test_intro_por_char_hook_pide_las_estadisticas(self):
         pagina = self._pagina()
